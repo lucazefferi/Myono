@@ -487,7 +487,9 @@ mandare a capo.
   dal 04/12 gli esercizi della palestra** (*«E scheda palestra a righe strette»*): nella creazione con le stesse regole
   (`[data-plan-create-exercise-list].is-glance`), sulla scheda salvata con una piega per carta (`[data-plan-read-fold]`, lo stato
   aperto in `is-open` sul `<li>`). Non è un elenco da usare altrove, e un elenco nuovo non la prende come modello; **l'eccezione scritta è la proposta di più schede** (06/12, Luca: *«come nella singola con disegni degli esercizi e blocchi espandibili»*), che prende le righe della scheda salvata in sola lettura, con le scatole fatte di testo (`.gym-card-box`) e senza `data-plan-create-exercise-list` (DECISIONI 2026-12-06 (2)). **E le righe
-  si trascinano** (04/12): la presa (`data-row-grip`) sta nel sommario, posizionata a sinistra; uno spostamento manda
+  si trascinano** (04/12), **solo nella creazione** (09/12, Luca: *«Le schede spostabili devono essere solo nella sezione di
+  creazione e modifica schede»*: sulla scheda salvata si riordina con «Riordina», e chi include l'editor lì passa
+  `rowsStill=true`, che toglie la presa e mette `data-rows-still` sull'elenco): la presa (`data-row-grip`) sta nel sommario, posizionata a sinistra; uno spostamento manda
   `plan-rows-moved` all'elenco, e chi ne conosce i campi li rinumera lì. Un elenco nuovo di righe da scrivere che si
   trascinano entra in `LISTS` del modulo di `app.js`, non in un gesto suo (`TheRowsAreDraggedTest`).
 - **Le sedute di un piano** (`.record-tile.plan-session-row`, pagina del piano, 03/10) sono righe senza comandi: la

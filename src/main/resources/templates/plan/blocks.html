@@ -118,7 +118,7 @@
             <!--/* I blocchi con l'editor della creazione (plan-blocks :: blocksEditor, 04/12): righe strette, un blocco aperto alla
                  volta, i comandi nello script. Niente si salva da solo: «Salva modifiche» compare al primo cambio e chiede
                  dove (sotto, il foglio della scelta). */-->
-            <th:block th:with="scheduleSport=${plan.sport()}">
+            <th:block th:with="scheduleSport=${plan.sport()}, rowsStill=true">
                 <th:block th:replace="~{fragments/plan-blocks :: blocksEditor(${blocksTyped.blocks})}">The blocks.</th:block>
             </th:block>
             </th:block>
