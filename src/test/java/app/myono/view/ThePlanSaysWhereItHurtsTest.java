@@ -77,28 +77,36 @@ class ThePlanSaysWhereItHurtsTest {
         assertThat(page).doesNotContain("plan-pain").doesNotContain("dove ti fa male");
     }
 
+    /**
+     * Sulla home la riga del dolore stava sopra le carte in programma (06/10) fino al 09/12: ripeteva la carta «Attenzione
+     * alla scheda di oggi» (Luca: «Elimina questo messaggio che è di troppo ora»). Con un dolore e la palestra di oggi la
+     * pagina non la scrive più; la pagina della scheda sì, sopra.
+     */
     @Test
-    @DisplayName("sulla home: sopra il titolo «In programma», con il nome della scheda; senza dolore, niente")
-    void theHomeSaysItAboveThePlanned() throws Exception {
+    @DisplayName("sulla home la riga del dolore non c'è più, anche con un dolore e la palestra di oggi")
+    void theHomeLeavesItToTheCard() throws Exception {
         HomePages home = new HomePages();
         java.util.UUID plan = java.util.UUID.randomUUID();
         when(home.planned.gymToday(BodyPages.ATHLETE)).thenReturn(Optional.of(new app.myono.dto.PlannedSessionView(
                 java.util.UUID.randomUUID(), app.myono.model.SportType.STRENGTH, BodyPages.NOW.today(), null, null,
                 (short) 60, plan, "Gambe A", null, app.myono.model.PlannedStatus.PLANNED, null, null,
                 app.myono.model.SessionKind.STRENGTH, null)));
-        when(home.workouts.painOfPlan(eq(BodyPages.ATHLETE), eq(plan), any(), any())).thenReturn(Optional.of(KNEE));
+        // Ogni forma di painOfPlan dice il dolore: con una firma sola la prova era verde anche quando la home ne chiamava
+        // un'altra e la riga c'era (09/12).
+        for (java.lang.reflect.Method painOfPlan : app.myono.service.WorkoutSessionService.class.getMethods()) {
+            if (painOfPlan.getName().equals("painOfPlan")) {
+                // Prima il mock in stubbing, poi i matcher: Mockito li lega alla chiamata che viene dopo di loro.
+                Object stubbing = org.mockito.Mockito.doReturn(Optional.of(KNEE)).when(home.workouts);
+                Object[] anything = new Object[painOfPlan.getParameterCount()];
+                for (int i = 0; i < anything.length; i++) {
+                    anything[i] = any();
+                }
+                painOfPlan.invoke(stubbing, anything);
+            }
+        }
 
         String page = home.render(Map.of());
 
-        assertThat(page).contains("La scheda di oggi, «Gambe A», carica dove ti fa male (ginocchio, lato destro, 5 su"
-                + " 10). Quando apri l&#39;allenamento ti dico come alleggerire gli esercizi che caricano la zona"
-                + " (Squat, Affondi).");
-        int line = page.indexOf("home-pain");
-        // Sopra le carte in programma; il titolo «In programma» sopra cui stava non c'e' dal 02/11.
-        assertThat(line).as("sopra le carte in programma").isPositive()
-                .isLessThan(page.indexOf("id=\"sezione-programma\""));
-
-        when(home.workouts.painOfPlan(any(), any(), any(), any())).thenReturn(Optional.empty());
-        assertThat(home.render(Map.of())).doesNotContain("home-pain");
+        assertThat(page).doesNotContain("carica dove ti fa male").doesNotContain("class=\"alert alert-notice home-pain\"");
     }
 }

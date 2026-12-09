@@ -2814,17 +2814,11 @@ public class WorkoutSessionService {
     }
 
     /**
-     * I dolori aperti che questa scheda carica, e con quali esercizi (lotto 2, 06/10): la riga della home nel giorno di
-     * palestra e quella della pagina della scheda. Vuoto quando nessun dolore c'entra.
+     * I dolori aperti che questa scheda carica, e con quali esercizi (lotto 2, 06/10): la riga della pagina della scheda.
+     * Vuoto quando nessun dolore c'entra. Quella della home nel giorno di palestra non c'è più dal 09/12.
      */
     public Optional<GymPain.PlanUnderPain> painOfPlan(UUID userId, UUID planId, java.util.Locale locale) {
         return gymPain.forPlan(userId, planId, locale);
-    }
-
-    /** Lo stesso per la home, con i dolori aperti che ha già letto per «Come va?» (06/10). */
-    public Optional<GymPain.PlanUnderPain> painOfPlan(UUID userId, UUID planId,
-            List<app.myono.repository.PainReportRepository.PainReport> openPains, java.util.Locale locale) {
-        return gymPain.forPlan(userId, planId, openPains, locale);
     }
 
     /**

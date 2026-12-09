@@ -155,43 +155,30 @@ class TheHomeBannersAreLitTest {
     }
 
     /**
-     * Il dolore, lotto 2 (06/10): la scheda di oggi carica dove fa male, e la home lo legge - ma non fra gli avvisi in
-     * cima (Luca, sulle catture: «non mi piacciono molto gli avvisi lì in alto»). Lo disegna sopra «In programma»
-     * ({@code ThePlanSaysWhereItHurtsTest}).
+     * Il dolore e la scheda di oggi (lotto 2, 06/10): la home lo diceva in una riga sua fino al 09/12, e lo dice ora solo la
+     * carta «Attenzione alla scheda di oggi» (Luca: «Elimina questo messaggio che è di troppo ora»). La home non rilegge la
+     * scheda per quella riga, e i dolori li legge una volta, per «Come va?».
      */
     @Test
-    @DisplayName("un dolore e una scheda di oggi che lo carica: la home lo legge, e non è un avviso in cima")
+    @DisplayName("un dolore e una scheda di oggi che lo carica: la home non rilegge la scheda per una riga in più")
     void aPainAndTodaysPlan() {
         UUID plan = UUID.randomUUID();
         when(planned.gymToday(ATHLETE)).thenReturn(java.util.Optional.of(gymOn(plan,
                 app.myono.model.PlannedStatus.PLANNED)));
-        app.myono.service.GymPain.PlanUnderPain knee = new app.myono.service.GymPain.PlanUnderPain(
-                "ginocchio, lato destro, 5 su 10", List.of("Squat", "Affondi"));
         List<app.myono.repository.PainReportRepository.PainReport> open = List.of(
                 new app.myono.repository.PainReportRepository.PainReport(app.myono.model.BodyArea.KNEE,
                         app.myono.model.BodyArea.Side.RIGHT, 5, java.time.LocalDate.of(2026, 10, 5),
                         java.time.Instant.parse("2026-10-05T18:00:00Z")));
         when(painFollowUp.open(ATHLETE)).thenReturn(open);
-        when(workouts.painOfPlan(eq(ATHLETE), eq(plan), org.mockito.ArgumentMatchers.same(open), any()))
-                .thenReturn(java.util.Optional.of(knee));
 
         ExtendedModelMap model = homeModel();
-        assertThat(model.getAttribute("painGymToday")).isEqualTo(knee);
+        assertThat(model.getAttribute("painGymToday")).isNull();
         assertThat(model.getAttribute("setupBanners")).asList().isEmpty();
-        // I dolori si leggono una volta, per «Come va?» e per questa riga: nei giorni di palestra erano due (06/10).
+        // Per nome e non per firma: fino al 09/12 la home chiamava un'altra forma di painOfPlan, e un never() su una sola
+        // firma era verde anche allora.
+        assertThat(org.mockito.Mockito.mockingDetails(workouts).getInvocations())
+                .noneMatch(call -> call.getMethod().getName().equals("painOfPlan"));
         org.mockito.Mockito.verify(painFollowUp).open(ATHLETE);
-        org.mockito.Mockito.verify(painFollowUp).dueFor(org.mockito.ArgumentMatchers.same(open), any(), any());
-    }
-
-    @Test
-    @DisplayName("una palestra già fatta non chiede del dolore: «quando apri l'allenamento» sarebbe tardi")
-    void aDoneGymSaysNothingAboutThePain() {
-        UUID plan = UUID.randomUUID();
-        when(planned.gymToday(ATHLETE)).thenReturn(java.util.Optional.of(gymOn(plan,
-                app.myono.model.PlannedStatus.DONE)));
-
-        assertThat(homeModel().getAttribute("painGymToday")).isNull();
-        org.mockito.Mockito.verify(workouts, org.mockito.Mockito.never()).painOfPlan(any(), any(), any(), any());
     }
 
     private ExtendedModelMap homeModel() {
