@@ -242,7 +242,9 @@
         <p class="muted box-comment-note box-coach-back" th:unless="${boxOnlyTheHome == true}"
            th:text="#{${boxCoachBack.coachBackKey()}(${backDay})}">The coach is back tomorrow.</p>
     </th:block>
-    <th:block th:if="${box.name() == 'LOAD'}">
+    <!--/* La riga per rispondere sotto ogni lettura (10/12, Davide: «Aggiungi box per rispondere alle valutazioni e
+         approfondire»): sotto quella di oggi sempre, sotto le altre quando c'è una lettura. */-->
+    <th:block th:if="${box.name() == 'LOAD' or boxAdvice != null}">
         <th:block th:replace="~{fragments/box-comment :: loadAsk}"></th:block>
     </th:block>
 </div>
@@ -323,9 +325,12 @@
 </th:block>
 
 <!--/* La riga «Chiedi» della carta Oggi (Luca, 17/11: «Carta deve SEMPRE avere riga chiedi»): un fragment a parte, perché
-     la home la mette anche quando il commento del coach non c'è e al suo posto sta la frase di riserva. */-->
-<th:block th:fragment="loadAsk" th:with="box=${T(app.myono.model.DashboardBox).LOAD}">
-    <form class="box-chat-ask" th:if="${box.name() == 'LOAD'}"
+     la home la mette anche quando il commento del coach non c'è e al suo posto sta la frase di riserva. Dal 10/12 è anche
+     la riga per rispondere sotto la lettura di ogni carta: il riquadro che la include le passa il suo, la home nessuno. */-->
+<th:block th:fragment="loadAsk"
+          th:with="box=${box != null and box instanceof T(app.myono.model.DashboardBox)} ? ${box} : ${T(app.myono.model.DashboardBox).LOAD},
+                   asking=${box == null or box.name() == 'LOAD'} ? #{chat.ask.placeholder} : #{box.reply.placeholder}">
+    <form class="box-chat-ask"
           th:action="@{/chat/ask}" method="post">
         <!--/*
           Which card is being answered, and nothing more than that.
@@ -347,7 +352,7 @@
              nel campo che ha accanto, e lo accende solo dove il browser sa trascrivere -, e la risposta parte con la freccia. */-->
         <span class="box-chat-field">
             <input class="box-chat-ask-input" type="text" name="ask" th:maxlength="${T(app.myono.dto.TextLimits).QUICK_QUESTION}"
-                   th:attr="aria-label=#{chat.ask.placeholder},placeholder=#{chat.ask.placeholder}">
+                   th:attr="aria-label=${asking},placeholder=${asking}">
             <button type="button" class="box-chat-mic" data-dictate hidden
                     th:attr="aria-label=#{chat.dictate},data-listening-label=#{chat.dictateStop}">
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
