@@ -143,6 +143,8 @@ stesso fianco, da due (erano quattro, e le caselle tre). Un riquadro nuovo si sc
 ha finito; una classe nuova che disegna una scatola per conto suo e' una superficie che il resto
 dell'applicazione non ha.
 
+**Una barra di avanzamento è nel colore dell'accento, mai a gradiente** (10/12, Davide, sulla barra delle serie: *«devono sempre
+essere color accento mai gradiente, fa schifo»*).
 **Ogni elemento interagibile batte al tocco, sempre: regola obbligatoria** (10/12, Davide, sulle pastiglie del box
 dell'alimentazione che aprivano lo storico senza muoversi: *«tutti gli elementi interagibili in app devono averlo sempre,
 nuova regola obbligatoria»*). Un bottone, un collegamento, una piega, un'etichetta di un campo battono da soli (`TAPPABLE` in

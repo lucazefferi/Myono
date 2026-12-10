@@ -22921,8 +22921,7 @@ html.is-typing .actions-bar { visibility: hidden; }
 
 /*
   Il gradiente del mock A (10/12, Davide: «nel mock A c'era gradiente di colori nei bottoni, qua no»): dall'accento al
-  secondo colore della tavolozza, sui tre posti dove il mock lo metteva - «Termina allenamento», la barra delle serie e la
-  casella «Gamba singola» / «Braccio singolo» spuntata. Solo nell'esecuzione: il vetro degli altri bottoni resta com'e'.
+  secondo colore della tavolozza, su «Termina allenamento» e sulla casella «Gamba singola» / «Braccio singolo» spuntata. Solo nell'esecuzione: il vetro degli altri bottoni resta com'e'.
   Con l'id del tracker, che pesa piu' delle regole di Galassia sul bottone pieno.
 */
 /* Leggibile in ogni tavolozza (10/12, Davide: «su alcuni tipi di gradienti è illeggibile»): in Chrome e Tiffany il secondo
@@ -22942,10 +22941,8 @@ html.is-typing .actions-bar { visibility: hidden; }
   box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--accent) 70%, transparent),
               0 10px 26px -14px color-mix(in srgb, var(--accent-2) 70%, transparent);
 }
-#workout-tracker .session-meter > .is-done,
-#workout-tracker .session-meter > .is-current {
-  background: linear-gradient(90deg, var(--accent), var(--accent-2));
-}
+/* La barra delle serie no: sempre nel colore dell'accento, mai a gradiente (10/12, Davide, sulla seduta finita: «Queste
+   devono sempre essere color accento mai gradiente, fa schifo»). */
 #workout-tracker .session-single > .session-single-box {
   appearance: none;
   -webkit-appearance: none;
