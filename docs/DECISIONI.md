@@ -60237,7 +60237,7 @@ singola)»* e *«un box di testo dove poterli appuntare eventuali modifiche sull
   dicono alla griglia quali comandi ci sono.
 - **Un esercizio aperto alla volta** (variante A): aprirne uno chiude gli altri, in qualunque ordine (`app.js`, in fondo). Senza
   script ogni carta si apre da sola, come prima.
-- **L'etichetta del catalogo** `limb` (`LEGS`, `ARMS`, `NEUTRAL`) su tutti i 282 esercizi, obbligatoria: il catalogo non parte
+- **L'etichetta del catalogo** `limb` (`LEGS`, `ARMS`, `NEUTRAL`) su tutti gli esercizi, obbligatoria: il catalogo non parte
   senza (`ExerciseCatalog.check`). Prima stesura dal carico: gambe pesanti e leggere sono gambe, il busto braccia, core,
   condizionamento e altro neutri. Un esercizio scritto a mano prende l'etichetta dal nome, se il catalogo lo riconosce; se no
   non è neutro ma sconosciuto, e la casella dice «Lato singolo» (Davide: *«se non capiamo, piuttosto che lasciarlo neutro, ci
