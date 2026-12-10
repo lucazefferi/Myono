@@ -65,6 +65,10 @@ public class TrainingPlanExercise {
     @Column(name = "notes", length = 300)
     private String notes;
 
+    /** The athlete's note kept with «Memorizza appunto» (V280, 10/12): copied into every workout of this schedule. */
+    @Column(name = "kept_note", length = 500)
+    private String keptNote;
+
     /**
      * Che cosa carica, letto dal nome una volta sola ({@code ExerciseReader}). Null finché non è
      * stato letto: chi lo legge lo tratta come sconosciuto, non come leggero.
@@ -353,6 +357,15 @@ public class TrainingPlanExercise {
 
     public String getNotes() {
         return notes;
+    }
+
+    public String getKeptNote() {
+        return keptNote;
+    }
+
+    /** Keeps the athlete's note for the next workouts, or forgets it with null («Memorizza appunto» unticked). */
+    public void keepNote(String note) {
+        this.keptNote = note;
     }
 
     /**

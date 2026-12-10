@@ -7624,20 +7624,61 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
    nella meta' destra della stessa riga, in cima; da solo (nessun testo da leggere), a sinistra. Il selettore porta
    l'antenato e anche :active: button[class] da' a ogni bottone con una classe la faccia metallica, e pesa quanto
    button.session-tool. */
+/* Dal 10/12 tre comandi, con «Trend» (Davide: «Trend carichi spostalo lì così accorciamo le card degli esercizi»): tre
+   colonne, la centrale più larga per «Sostituisci» e il suo «?». Le classi has-how e has-swap dicono quali ci sono, e
+   ciascuno prende la colonna dopo quelli che ha davanti: a seduta finita restano «Come si fa» e «Trend». */
 .session-exercise > .session-tools {
   display: grid;
-  /* Nove a undici: «Sostituisci per oggi» e' piu' lungo di «Come si esegue», e a 360 in due meta' uguali si tagliava. */
-  grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
-  gap: 8px;
-  margin: 4px 0 16px;
+  grid-template-columns: minmax(0, 10fr) minmax(0, 13fr) minmax(0, 9fr);
+  gap: 6px;
+  margin: 4px 0 12px;
 }
 .session-tools > .session-how { grid-column: 1 / -1; grid-row: 1; min-width: 0; }
-.session-tools > .session-how > summary { width: calc((100% - 10px) * 9 / 20); list-style: none; }
+.session-tools > .session-how > summary { width: calc((100% - 12px) * 10 / 32); list-style: none; }
 .session-tools > .session-how > summary::-webkit-details-marker { display: none; }
 .session-tools > .session-how > summary::marker { content: ""; }
-.session-tools > .session-swap { grid-column: 2; grid-row: 1; align-self: start; display: flex; align-items: center; gap: 4px;
+.session-tools > .session-swap { grid-column: 1; grid-row: 1; align-self: start; display: flex; align-items: center; gap: 4px;
   min-width: 0; }
-.session-tools > .session-swap:only-child { grid-column: 1; }
+.session-tools.has-how > .session-swap { grid-column: 2; }
+.session-tools > .session-trend-entry { grid-column: 1; grid-row: 1; align-self: start; }
+.session-tools.has-how > .session-trend-entry,
+.session-tools.has-swap > .session-trend-entry { grid-column: 2; }
+.session-tools.has-how.has-swap > .session-trend-entry { grid-column: 3; }
+.session-tools > .session-trend-entry > .trend-badge { flex: none; overflow: visible; }
+/* «Braccio singolo» / «Gamba singola» (10/12): una riga-casella sotto i comandi, accesa quando è spuntata. */
+.session-single {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 0 0 4px;
+  padding: 0 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  font-size: 15px;
+  cursor: pointer;
+}
+.session-single.is-on { border-color: var(--accent); }
+.session-single > .session-single-box { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--accent); }
+.session-single > small { margin-left: auto; color: var(--mut); font-size: 12.5px; white-space: nowrap; }
+/* Le etichette dei moduli della carta sono occhielli maiuscoli (RIP, KG, NOTA): queste due sono caselle da leggere. */
+.session-exercise label.session-single,
+.session-exercise label.session-keep-note {
+  margin-bottom: 0;
+  font-family: var(--sans);
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+.session-exercise label.session-single { color: var(--ink); font-size: 15px; }
+.session-exercise label.session-keep-note { color: var(--mut); font-size: 14px; }
+/* Due spunte per serie, sinistra e destra: le tre scatole cedono quattro punti a testa. */
+.session-grid-sides { grid-template-columns: 22px repeat(3, minmax(0, 1fr)) 40px 40px; gap: 6px; }
+.session-grid-sides .plan-tick { width: 40px; min-width: 40px; }
+/* «Memorizza appunto», sotto il campo dell'appunto (10/12). */
+.session-keep-note { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; color: var(--mut);
+  cursor: pointer; }
+.session-keep-note > input { width: 20px; height: 20px; margin: 0 4px 0 0; accent-color: var(--accent); }
 /* Il «?» accanto a «Sostituisci per oggi» (06/11): il bottone cede, il «?» no. */
 .session-swap > .session-swap-open { flex: 1 1 0; min-width: 0; }
 .session-swap > .explain { flex: none; margin: 0; }

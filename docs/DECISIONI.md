@@ -643,6 +643,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-08 (5) — Nel calendario del mese la casella di un giorno con un allenamento apre quell'allenamento
 - 2026-12-09 (1) — Sulla home la riga del dolore sulla scheda di oggi è tolta: la dice la carta «Attenzione alla scheda di oggi»
 - 2026-12-09 (4) — La presa per trascinare righe resta solo nella creazione: la scheda salvata si riordina con «Riordina»
+- 2026-12-10 (7) — L'esecuzione della scheda più corta: «Trend» fra i comandi, un esercizio aperto alla volta, «Gamba singola» / «Braccio singolo» con due spunte, e l'appunto che si memorizza
 
 ### Nutrizione, peso, check-up e salute
 
@@ -60218,3 +60219,40 @@ stesso tetto.
 prima di C), `HealthRequestFilterTest.aFullServerAnswersBusyBeforeTheDatabaseLimit` (vista rossa con il solo costruttore) e
 `thePlaceIsGivenBackEvenWhenTheRequestFails`, `mobile/tests/sync-under-load.test.mjs` (i secondi a caso e l'attesa del 503, viste
 rosse prima dello script).
+
+## 2026-12-10 (7) — L'esecuzione della scheda più corta: «Trend» fra i comandi, un esercizio aperto alla volta, «Gamba singola» / «Braccio singolo» con due spunte, e l'appunto che si memorizza
+
+Davide, 10/12, sulla seduta finita: *«Trend carichi spostalo lì così accorciamo le card degli esercizi, fai ok redesign completo
+della esecuzione scheda»*, con i mock prima; e *«avevamo deciso che ogni esercizio deve esserci la spinta per segnare esecuzione.
+Braccio o gamba singola, perché non la vedo?»*. Non c'era: nel repo nessuna traccia di quella decisione, e il campo `unilateral`
+del catalogo serviva solo ai minuti dello scheletro. Dai mock ha scelto la **A** (*«così decide utente se vuole fare prima un
+esercizio piuttosto che un altro»*), con due correzioni: *«le due spunte devono uscire solo se uno spunta braccio/gamba singola. E
+non "due lati sx e dx" che fa schifo ma "braccio singolo" "gamba singola" in base a dove colpisce l'esercizio»*; e poi *«ogni
+esercizio a database deve venire etichettato se esercizio per gambe, braccia o neutro (neutro non offre spunta braccio o gamba
+singola)»* e *«un box di testo dove poterli appuntare eventuali modifiche sull'esecuzione con spunta "memorizza appunto"»*.
+
+- **«Trend» fra i comandi.** Era una riga a tutta larghezza sotto le serie; ora è il terzo comando sotto il nome, accanto a «Come
+  si fa» e «Sostituisci» (le parole accorciate per starci in tre a 360), anche a seduta finita. Le classi `has-how` e `has-swap`
+  dicono alla griglia quali comandi ci sono.
+- **Un esercizio aperto alla volta** (variante A): aprirne uno chiude gli altri, in qualunque ordine (`app.js`, in fondo). Senza
+  script ogni carta si apre da sola, come prima.
+- **L'etichetta del catalogo** `limb` (`LEGS`, `ARMS`, `NEUTRAL`) su tutti i 282 esercizi, obbligatoria: il catalogo non parte
+  senza (`ExerciseCatalog.check`). Prima stesura dal carico: gambe pesanti e leggere sono gambe, il busto braccia, core,
+  condizionamento e altro neutri. Un esercizio aggiunto a mano prende l'etichetta dal nome, se il catalogo lo riconosce; se no
+  è neutro (`ExerciseCatalog.limbOf`).
+- **«Gamba singola» / «Braccio singolo»** (V280, `single_limb`, `left_done`, `right_done`): la casella sopra le serie, che parte
+  vuota. Spuntata, ogni serie ha due spunte, Sx e Dx, ognuna un bottone suo (`toggleLeft`, `toggleRight`); la serie è fatta con
+  tutte e due, e l'ultima conclude l'esercizio come sempre. Accenderla o spegnerla non cambia quali serie sono fatte
+  (`WorkoutExerciseLog.singleLimb`). Le ripetizioni sono per lato: il totale dei kg le conta due volte, e il coach lo legge
+  (`GymCoachPrompt`).
+- **«Appunti» con «Memorizza appunto»** (V280, `note_kept`, `training_plan_exercises.kept_note`): il campo nota dell'esercizio
+  si chiama «Appunti». Spuntata la casella, l'appunto va sulla riga della scheda subito e a ogni modifica, e «Esegui» lo rimette
+  nelle sedute dopo, con la casella spuntata; tolta, la scheda lo dimentica. Solo su un esercizio della scheda.
+
+**Prove**: `OneArmOrOneLegTest` (due spunte per la serie, la casella che non cambia le serie fatte, il totale doppio),
+`EveryExerciseSaysWhereItWorksTest` (l'etichetta su ogni esercizio, le gambe mai braccia, la lettura dal nome).
+
+*Non fatto, di proposito*: le etichette sono quelle derivate dal carico, da rivedere a mano da Davide (il renegade row è
+neutro, una panca con il bilanciere è braccia anche se non si fa a un braccio); il rest timer non dice ancora il lato che viene
+dopo, come nel mock; le righe chiuse restano le carte di prima, senza il ridisegno più basso del mock. **La suite non è stata
+lanciata in questa sessione**: Maven Central non è raggiungibile da qui, e va lanciata in locale prima della pull request.

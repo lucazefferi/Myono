@@ -144,7 +144,7 @@ final class TrackerPages {
     }
 
     Answer note(UUID sessionId, UUID exerciseId, boolean htmx) {
-        return answer((model, flash, response) -> controller.updateNote(sessionId, exerciseId, "Bene.",
+        return answer((model, flash, response) -> controller.updateNote(sessionId, exerciseId, "Bene.", null, null,
                 htmx ? "true" : null, model, flash, response));
     }
 

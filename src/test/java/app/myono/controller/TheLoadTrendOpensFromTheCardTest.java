@@ -58,7 +58,7 @@ class TheLoadTrendOpensFromTheCardTest {
     }
 
     /**
-     * <b>La voce sta fuori dal modulo delle serie</b>, ed è la parte che non si vede leggendo: un
+     * <b>La voce sta fuori dal modulo delle serie</b> (dal 10/12 prima, fra i comandi), ed è la parte che non si vede leggendo: un
      * bottone dentro a un {@code <form>} è un invio, e su questa carta la stessa forma è già
      * costata una sessione — «rimuovi esercizio» finiva per salvare l'esercizio.
      */
@@ -69,9 +69,11 @@ class TheLoadTrendOpensFromTheCardTest {
 
         int voce = html.indexOf("session-trend-entry");
         assertThat(voce).as("la voce c'e'").isGreaterThan(0);
-        assertThat(html.substring(0, voce))
-                .as("e il modulo delle serie si e' gia' chiuso")
-                .contains("</form>");
+        // Dal 10/12 sta fra i comandi sotto il nome, prima del modulo delle serie: fuori da ogni modulo, aperto o chiuso.
+        String prima = html.substring(0, voce);
+        assertThat(prima.split("<form", -1).length)
+                .as("nessun modulo aperto attorno alla voce")
+                .isEqualTo(prima.split("</form>", -1).length);
         String bottone = html.substring(voce, html.indexOf("</button>", voce));
         assertThat(bottone)
                 .as("non e' un invio, e chiede il foglio dove il foglio sta")
@@ -112,7 +114,7 @@ class TheLoadTrendOpensFromTheCardTest {
                 .doesNotContain("trend-line");
 
         assertThat(html)
-                .as("ma la voce che apre il foglio c'e', in fondo alla carta")
+                .as("ma la voce che apre il foglio c'e', fra i comandi sotto il nome")
                 .contains("session-trend-entry");
     }
 

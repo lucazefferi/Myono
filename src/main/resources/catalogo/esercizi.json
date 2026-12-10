@@ -35,6 +35,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CYCLING",
@@ -77,6 +78,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CYCLING",
@@ -120,6 +122,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "RUNNING",
@@ -165,6 +168,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "RUNNING",
@@ -210,6 +214,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "RUNNING",
@@ -250,6 +255,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CYCLING",
@@ -294,6 +300,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "FULL_GYM",
    "serves": [
     "RUNNING",
@@ -338,6 +345,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "FULL_GYM",
    "serves": [
     "CYCLING"
@@ -380,6 +388,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "FULL_GYM",
    "serves": [
     "CYCLING"
@@ -421,6 +430,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "HYROX",
@@ -462,6 +472,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "WALKING",
@@ -501,6 +512,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT"
@@ -546,6 +558,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CYCLING",
@@ -593,6 +606,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "RUNNING",
@@ -637,6 +651,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "RUNNING",
@@ -678,6 +693,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "FULL_GYM",
    "serves": [
     "CYCLING",
@@ -717,6 +733,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT"
@@ -763,6 +780,7 @@
    "technique": 2,
    "unilateral": true,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "RUNNING",
@@ -805,6 +823,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT"
@@ -844,6 +863,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "RUNNING",
@@ -886,6 +906,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "RUNNING",
@@ -928,6 +949,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "RUNNING",
@@ -969,6 +991,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "FULL_GYM",
    "serves": [
     "RUNNING",
@@ -1011,6 +1034,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "RUNNING",
@@ -1049,6 +1073,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "FULL_GYM",
    "serves": [
     "RUNNING",
@@ -1084,6 +1109,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "SWIMMING",
@@ -1124,6 +1150,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "RUNNING",
@@ -1164,6 +1191,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "RUNNING",
@@ -1207,6 +1235,7 @@
    "technique": 2,
    "unilateral": true,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "RUNNING",
@@ -1248,6 +1277,7 @@
    "technique": 2,
    "unilateral": true,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "RUNNING",
@@ -1291,6 +1321,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "RUNNING",
@@ -1336,6 +1367,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "RUNNING",
@@ -1377,6 +1409,7 @@
    "technique": 2,
    "unilateral": true,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "RUNNING",
@@ -1417,6 +1450,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "RUNNING",
@@ -1461,6 +1495,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "RUNNING",
@@ -1505,6 +1540,7 @@
    "technique": 2,
    "unilateral": true,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "RUNNING",
@@ -1549,6 +1585,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "RUNNING",
@@ -1592,6 +1629,7 @@
    "technique": 2,
    "unilateral": true,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "RUNNING",
@@ -1637,6 +1675,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "FULL_GYM",
    "serves": [
     "HYROX",
@@ -1680,6 +1719,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "RUNNING",
@@ -1725,6 +1765,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "HYROX",
@@ -1767,6 +1808,7 @@
    "technique": 3,
    "unilateral": true,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "CROSSFIT",
@@ -1811,6 +1853,7 @@
    "technique": 2,
    "unilateral": true,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT"
@@ -1853,6 +1896,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "FULL_GYM",
    "serves": [
     "CYCLING",
@@ -1893,6 +1937,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "FULL_GYM",
    "serves": [
     "RUNNING",
@@ -1932,6 +1977,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "FULL_GYM",
    "serves": [
     "RUNNING",
@@ -1971,6 +2017,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "RUNNING",
@@ -2012,6 +2059,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "FULL_GYM",
    "serves": [
     "RUNNING",
@@ -2051,6 +2099,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "FULL_GYM",
    "serves": [
     "RUNNING",
@@ -2088,6 +2137,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "RUNNING",
@@ -2127,6 +2177,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "FULL_GYM",
    "serves": [
     "RUNNING",
@@ -2165,6 +2216,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "RUNNING",
@@ -2203,6 +2255,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "RUNNING",
@@ -2243,6 +2296,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT"
@@ -2283,6 +2337,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT"
@@ -2323,6 +2378,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "SWIMMING",
@@ -2364,6 +2420,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "SWIMMING"
@@ -2403,6 +2460,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "FULL_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -2441,6 +2499,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "FULL_GYM",
    "serves": [
     "SWIMMING",
@@ -2481,6 +2540,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "FULL_GYM",
    "serves": [
     "SWIMMING"
@@ -2520,6 +2580,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT"
@@ -2562,6 +2623,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "RUNNING",
@@ -2609,6 +2671,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "WALKING",
@@ -2650,6 +2713,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "SWIMMING",
@@ -2691,6 +2755,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "CROSSFIT"
@@ -2731,6 +2796,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "OCR",
@@ -2772,6 +2838,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "FULL_GYM",
    "serves": [
     "CROSSFIT",
@@ -2812,6 +2879,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [],
    "primaryMuscles": [
@@ -2846,6 +2914,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [],
    "primaryMuscles": [
@@ -2883,6 +2952,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -2920,6 +2990,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -2959,6 +3030,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "FULL_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -2993,6 +3065,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -3028,6 +3101,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "HYROX",
@@ -3068,6 +3142,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT"
@@ -3107,6 +3182,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "SWIMMING",
@@ -3146,6 +3222,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [],
    "primaryMuscles": [
@@ -3182,6 +3259,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "FULL_GYM",
    "serves": [
     "SWIMMING"
@@ -3219,6 +3297,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "HYROX",
@@ -3259,6 +3338,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "HYROX",
@@ -3299,6 +3379,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "OCR",
@@ -3340,6 +3421,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "SWIMMING",
@@ -3382,6 +3464,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT"
@@ -3425,6 +3508,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT"
@@ -3469,6 +3553,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "CROSSFIT"
@@ -3511,6 +3596,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "CROSSFIT"
@@ -3553,6 +3639,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [],
    "primaryMuscles": [
@@ -3586,6 +3673,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [],
    "primaryMuscles": [
@@ -3620,6 +3708,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -3657,6 +3746,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [],
    "primaryMuscles": [
@@ -3693,6 +3783,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "SWIMMING"
@@ -3729,6 +3820,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "FULL_GYM",
    "serves": [
     "SWIMMING"
@@ -3765,6 +3857,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "SWIMMING"
@@ -3801,6 +3894,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "SWIMMING",
@@ -3840,6 +3934,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "OCR"
@@ -3876,6 +3971,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "OCR"
@@ -3915,6 +4011,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "SWIMMING",
@@ -3952,6 +4049,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "SWIMMING",
@@ -3990,6 +4088,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "SWIMMING"
@@ -4029,6 +4128,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "SWIMMING"
@@ -4066,6 +4166,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "SWIMMING",
@@ -4108,6 +4209,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "SWIMMING",
@@ -4153,6 +4255,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "SWIMMING",
@@ -4196,6 +4299,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "SWIMMING",
@@ -4239,6 +4343,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "SWIMMING",
@@ -4283,6 +4388,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "FULL_GYM",
    "serves": [
     "OCR"
@@ -4323,6 +4429,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "FULL_GYM",
    "serves": [
     "SWIMMING"
@@ -4363,6 +4470,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "SWIMMING",
@@ -4404,6 +4512,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "SWIMMING"
@@ -4444,6 +4553,7 @@
    "technique": 2,
    "unilateral": true,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "OCR",
@@ -4490,6 +4600,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "SWIMMING",
@@ -4533,6 +4644,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "SWIMMING",
@@ -4575,6 +4687,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "SWIMMING",
@@ -4619,6 +4732,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "SWIMMING",
@@ -4662,6 +4776,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "SWIMMING"
@@ -4702,6 +4817,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "SWIMMING"
@@ -4742,6 +4858,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "SWIMMING"
@@ -4782,6 +4899,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "SWIMMING",
@@ -4819,6 +4937,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "FULL_GYM",
    "serves": [
     "OCR",
@@ -4863,6 +4982,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "FULL_GYM",
    "serves": [
     "CROSSFIT"
@@ -4909,6 +5029,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT"
@@ -4952,6 +5073,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT"
@@ -4994,6 +5116,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT"
@@ -5035,6 +5158,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -5072,6 +5196,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -5107,6 +5232,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "OCR"
@@ -5146,6 +5272,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "OCR"
@@ -5182,6 +5309,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [],
    "primaryMuscles": [
@@ -5216,6 +5344,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "FULL_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -5250,6 +5379,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [],
    "primaryMuscles": [
@@ -5286,6 +5416,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -5321,6 +5452,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -5355,6 +5487,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -5389,6 +5522,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -5423,6 +5557,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -5459,6 +5594,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [],
    "primaryMuscles": [
@@ -5493,6 +5629,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [],
    "primaryMuscles": [
@@ -5530,6 +5667,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "OCR",
@@ -5571,6 +5709,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BODYWEIGHT",
    "serves": [],
    "primaryMuscles": [
@@ -5608,6 +5747,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "RUNNING",
@@ -5650,6 +5790,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "RUNNING",
@@ -5690,6 +5831,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "BASIC_GYM",
    "serves": [
     "RUNNING",
@@ -5735,6 +5877,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "BASIC_GYM",
    "serves": [
     "OCR",
@@ -5774,6 +5917,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "SWIMMING"
@@ -5812,6 +5956,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "HYROX",
@@ -5851,6 +5996,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT"
@@ -5890,6 +6036,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -5926,6 +6073,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "BODYWEIGHT",
    "serves": [],
    "primaryMuscles": [
@@ -5959,6 +6107,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "BODYWEIGHT",
    "serves": [],
    "primaryMuscles": [
@@ -5992,6 +6141,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "SWIMMING",
@@ -6032,6 +6182,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "CONDITIONING",
+   "limb": "NEUTRAL",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "RUNNING",
@@ -6076,6 +6227,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "SWIMMING",
@@ -6113,6 +6265,7 @@
    "technique": 3,
    "unilateral": true,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "BASIC_GYM",
    "serves": [
     "OCR",
@@ -6157,6 +6310,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "RUNNING",
@@ -6202,6 +6356,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "SWIMMING",
@@ -6239,6 +6394,7 @@
    "technique": 2,
    "unilateral": true,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "RUNNING",
@@ -6278,6 +6434,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "RUNNING",
@@ -6323,6 +6480,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "CROSSFIT"
@@ -6361,6 +6519,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT",
@@ -6402,6 +6561,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "FULL_GYM",
    "serves": [
     "CROSSFIT"
@@ -6443,6 +6603,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "OTHER",
+   "limb": "NEUTRAL",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "HYROX",
@@ -6488,6 +6649,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "FULL_GYM",
    "serves": [
     "HYROX",
@@ -6533,6 +6695,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "OTHER",
+   "limb": "NEUTRAL",
    "minPlace": "BASIC_GYM",
    "serves": [
     "OCR",
@@ -6574,6 +6737,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "CONDITIONING",
+   "limb": "NEUTRAL",
    "minPlace": "BASIC_GYM",
    "serves": [
     "RUNNING",
@@ -6621,6 +6785,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "RUNNING",
@@ -6666,6 +6831,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "RUNNING",
@@ -6709,6 +6875,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "CONDITIONING",
+   "limb": "NEUTRAL",
    "minPlace": "BASIC_GYM",
    "serves": [
     "HYROX",
@@ -6749,6 +6916,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "SWIMMING"
@@ -6781,6 +6949,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "HYROX",
@@ -6821,6 +6990,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "HYROX",
@@ -6861,6 +7031,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT"
@@ -6904,6 +7075,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT"
@@ -6945,6 +7117,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "HYROX",
@@ -6989,6 +7162,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "HYROX",
@@ -7029,6 +7203,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "FULL_GYM",
    "serves": [
     "HYROX",
@@ -7075,6 +7250,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT"
@@ -7122,6 +7298,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT"
@@ -7169,6 +7346,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT"
@@ -7214,6 +7392,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT"
@@ -7259,6 +7438,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT"
@@ -7303,6 +7483,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT"
@@ -7341,6 +7522,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT"
@@ -7380,6 +7562,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT"
@@ -7421,6 +7604,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT",
@@ -7465,6 +7649,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT"
@@ -7507,6 +7692,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "CONDITIONING",
+   "limb": "NEUTRAL",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "CROSSFIT",
@@ -7553,6 +7739,7 @@
    "technique": 2,
    "unilateral": true,
    "load": "CONDITIONING",
+   "limb": "NEUTRAL",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "CROSSFIT"
@@ -7597,6 +7784,7 @@
    "technique": 2,
    "unilateral": true,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [
     "CROSSFIT"
@@ -7641,6 +7829,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "CONDITIONING",
+   "limb": "NEUTRAL",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT",
@@ -7682,6 +7871,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "FULL_GYM",
    "serves": [
     "HYROX",
@@ -7723,6 +7913,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "FULL_GYM",
    "serves": [
     "HYROX",
@@ -7758,6 +7949,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "FULL_GYM",
    "serves": [
     "HYROX"
@@ -7800,6 +7992,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "CONDITIONING",
+   "limb": "NEUTRAL",
    "minPlace": "FULL_GYM",
    "serves": [
     "HYROX",
@@ -7847,6 +8040,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "CONDITIONING",
+   "limb": "NEUTRAL",
    "minPlace": "FULL_GYM",
    "serves": [
     "CYCLING",
@@ -7890,6 +8084,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "CONDITIONING",
+   "limb": "NEUTRAL",
    "minPlace": "BASIC_GYM",
    "serves": [
     "RUNNING",
@@ -7933,6 +8128,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "CONDITIONING",
+   "limb": "NEUTRAL",
    "minPlace": "FULL_GYM",
    "serves": [
     "CYCLING",
@@ -7974,6 +8170,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [
     "HYROX",
@@ -8018,6 +8215,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "CONDITIONING",
+   "limb": "NEUTRAL",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "HYROX",
@@ -8061,6 +8259,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BODYWEIGHT",
    "serves": [
     "HYROX",
@@ -8104,6 +8303,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "CONDITIONING",
+   "limb": "NEUTRAL",
    "minPlace": "FULL_GYM",
    "serves": [
     "HYROX",
@@ -8147,6 +8347,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "FULL_GYM",
    "serves": [
     "HYROX"
@@ -8190,6 +8391,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "FULL_GYM",
    "serves": [
     "HYROX",
@@ -8231,6 +8433,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "CONDITIONING",
+   "limb": "NEUTRAL",
    "minPlace": "FULL_GYM",
    "serves": [
     "CROSSFIT",
@@ -8274,6 +8477,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "CONDITIONING",
+   "limb": "NEUTRAL",
    "minPlace": "BASIC_GYM",
    "serves": [
     "CROSSFIT"
@@ -8311,6 +8515,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -8347,6 +8552,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "BODYWEIGHT",
    "serves": [],
    "primaryMuscles": [
@@ -8386,6 +8592,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -8424,6 +8631,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "BODYWEIGHT",
    "serves": [],
    "primaryMuscles": [
@@ -8460,6 +8668,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -8497,6 +8706,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -8535,6 +8745,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -8572,6 +8783,7 @@
    "technique": 2,
    "unilateral": true,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -8610,6 +8822,7 @@
    "technique": 2,
    "unilateral": true,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [],
    "primaryMuscles": [
@@ -8647,6 +8860,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -8681,6 +8895,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -8719,6 +8934,7 @@
    "technique": 2,
    "unilateral": true,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -8754,6 +8970,7 @@
    "technique": 2,
    "unilateral": true,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -8790,6 +9007,7 @@
    "technique": 2,
    "unilateral": true,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -8828,6 +9046,7 @@
    "technique": 2,
    "unilateral": true,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -8866,6 +9085,7 @@
    "technique": 3,
    "unilateral": true,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -8905,6 +9125,7 @@
    "technique": 2,
    "unilateral": true,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BODYWEIGHT",
    "serves": [],
    "primaryMuscles": [
@@ -8944,6 +9165,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "LIGHT_LEGS",
+   "limb": "LEGS",
    "minPlace": "FULL_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -8980,6 +9202,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -9014,6 +9237,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -9049,6 +9273,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -9084,6 +9309,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -9123,6 +9349,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "FULL_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -9162,6 +9389,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BODYWEIGHT",
    "serves": [],
    "primaryMuscles": [
@@ -9199,6 +9427,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BODYWEIGHT",
    "serves": [],
    "primaryMuscles": [
@@ -9236,6 +9465,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "FULL_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -9273,6 +9503,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -9308,6 +9539,7 @@
    "technique": 2,
    "unilateral": true,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -9344,6 +9576,7 @@
    "technique": 2,
    "unilateral": true,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -9381,6 +9614,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -9419,6 +9653,7 @@
    "technique": 2,
    "unilateral": true,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -9456,6 +9691,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -9493,6 +9729,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -9532,6 +9769,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -9566,6 +9804,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -9600,6 +9839,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "FULL_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -9637,6 +9877,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "FULL_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -9674,6 +9915,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -9711,6 +9953,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -9748,6 +9991,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -9787,6 +10031,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -9825,6 +10070,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -9861,6 +10107,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -9897,6 +10144,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -9931,6 +10179,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -9965,6 +10214,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -9999,6 +10249,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -10033,6 +10284,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -10066,6 +10318,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -10102,6 +10355,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -10136,6 +10390,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -10167,6 +10422,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -10200,6 +10456,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -10231,6 +10488,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -10265,6 +10523,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -10299,6 +10558,7 @@
    "technique": 2,
    "unilateral": true,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -10338,6 +10598,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [],
    "primaryMuscles": [
@@ -10370,6 +10631,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -10408,6 +10670,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -10444,6 +10707,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "FULL_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -10481,6 +10745,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "CORE",
+   "limb": "NEUTRAL",
    "minPlace": "FULL_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -10519,6 +10784,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "OTHER",
+   "limb": "NEUTRAL",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -10560,6 +10826,7 @@
    "technique": 2,
    "unilateral": true,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -10598,6 +10865,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -10636,6 +10904,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "HOME_DUMBBELLS",
    "serves": [],
    "primaryMuscles": [
@@ -10673,6 +10942,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -10709,6 +10979,7 @@
    "technique": 1,
    "unilateral": true,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -10748,6 +11019,7 @@
    "technique": 2,
    "unilateral": true,
    "load": "UPPER",
+   "limb": "ARMS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -10783,6 +11055,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "OTHER",
+   "limb": "NEUTRAL",
    "minPlace": "FULL_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -10821,6 +11094,7 @@
    "technique": 2,
    "unilateral": true,
    "load": "CONDITIONING",
+   "limb": "NEUTRAL",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -10860,6 +11134,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -10898,6 +11173,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -10938,6 +11214,7 @@
    "technique": 2,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -10976,6 +11253,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -11014,6 +11292,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -11052,6 +11331,7 @@
    "technique": 3,
    "unilateral": false,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BASIC_GYM",
    "serves": [],
    "primaryMuscles": [
@@ -11092,6 +11372,7 @@
    "technique": 2,
    "unilateral": true,
    "load": "HEAVY_LEGS",
+   "limb": "LEGS",
    "minPlace": "BODYWEIGHT",
    "serves": [],
    "primaryMuscles": [
@@ -11130,6 +11411,7 @@
    "technique": 1,
    "unilateral": false,
    "load": "CONDITIONING",
+   "limb": "NEUTRAL",
    "minPlace": "FULL_GYM",
    "serves": [],
    "primaryMuscles": [

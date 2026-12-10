@@ -128,6 +128,9 @@ public class GymCoachPrompt {
                 context.append('\n');
             }
         }
+        if (exercise.isSingleLimb()) {
+            context.append("Done one arm or one leg at a time: the reps of each set are per side.\n");
+        }
         if (exercise.getNote() != null && !exercise.getNote().isBlank()) {
             context.append("Athlete's note: ").append(exercise.getNote().strip()).append('\n');
         }

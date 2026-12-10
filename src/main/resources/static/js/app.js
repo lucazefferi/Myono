@@ -13815,3 +13815,19 @@ document.addEventListener('toggle', function (event) {
     window.location.href = '/dashboard';
   });
 })();
+
+/* ---------------------------------------------------------------------------
+ * One exercise open at a time on the tracker (10/12, Davide, variant A of the mock: «così decide utente se vuole fare
+ * prima un esercizio piuttosto che un altro»). Opening a card closes the others, so the page is the list of exercises
+ * with the one being done open; any card can be opened, in any order. Without a script every card opens on its own.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+  document.addEventListener('toggle', function (event) {
+    var card = event.target;
+    if (!card.matches || !card.matches('details.session-exercise') || !card.open) return;
+    document.querySelectorAll('details.session-exercise[open]').forEach(function (other) {
+      if (other !== card) other.open = false;
+    });
+  }, true);
+})();

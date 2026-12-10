@@ -1,0 +1,227 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Jost;src:url(../../../../src/main/resources/static/fonts/jost-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Jost;src:url(../../../../src/main/resources/static/fonts/jost-latin-500-normal.woff2);font-weight:500}
+:root{--bg:#070a16;--card:#0f1328;--card2:#151a36;--line:rgba(255,255,255,.09);--ink:#eef0ff;--mut:#8f95b8;--pk:#ff2d9b;--cy:#39cdfe;--gr:linear-gradient(90deg,#ff2d9b,#39cdfe);--ok:#3ee08f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#020309;font-family:Jost,sans-serif;color:var(--ink);padding:28px;display:flex;gap:28px;align-items:flex-start;width:fit-content}
+.col{width:390px}
+.lbl{font-size:15px;letter-spacing:.14em;color:var(--mut);margin:0 6px 6px;text-transform:uppercase}
+.lbl b{color:var(--pk);font-weight:500}
+.cap{font-size:13.5px;color:#b9bedb;margin:0 6px 12px;line-height:1.4;min-height:57px}
+.phone{width:390px;height:844px;border-radius:44px;overflow:hidden;border:1px solid #232850;position:relative;background:var(--bg)}
+.scroll{position:absolute;inset:0;overflow:hidden;padding-bottom:120px}
+/* testata fissa */
+.head{position:sticky;top:0;padding:54px 16px 12px;background:linear-gradient(180deg,#0b0f22 70%,rgba(11,15,34,.92));border-bottom:1px solid var(--line);z-index:3}
+.hrow{display:flex;align-items:center;gap:12px}
+.time{font-size:30px;font-weight:400;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.sets{margin-left:auto;text-align:right;font-size:13px;color:var(--mut);line-height:1.1}
+.sets b{font-size:22px;color:var(--ink);font-weight:500}
+.end{height:38px;padding:0 14px;border-radius:12px;background:var(--gr);color:#fff;font-size:14px;font-weight:500;display:flex;align-items:center;border:0}
+.bar{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:34%;background:var(--gr)}
+/* binario esercizi (B) */
+.rail{display:flex;gap:8px;margin-top:12px}
+.rail span{flex:1;height:34px;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--mut);background:var(--card)}
+.rail span.d{color:var(--ok);border-color:rgba(62,224,143,.35)}
+.rail span.on{color:#fff;border-color:var(--pk);background:rgba(255,45,155,.16);font-weight:500}
+.wrap{padding:12px 12px 0}
+/* righe chiuse (A) */
+.row{display:flex;align-items:center;gap:12px;height:58px;padding:0 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
+.row .n{width:26px;height:26px;border-radius:8px;background:rgba(255,255,255,.06);font-size:13px;display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.row .nm{font-size:16px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .st{font-size:14px;color:var(--mut)}
+.row.d{opacity:.55}.row.d .st{color:var(--ok)}
+.row .chev{width:10px;height:10px;border-right:2px solid var(--pk);border-bottom:2px solid var(--pk);transform:rotate(45deg);margin:-4px 2px 0}
+/* carta aperta */
+.ex{border-radius:20px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid rgba(255,45,155,.45);box-shadow:0 0 0 1px rgba(255,45,155,.08),0 14px 30px -12px rgba(255,45,155,.35);padding:14px;margin-bottom:8px}
+.exh{display:flex;gap:12px;align-items:center}
+.th{width:52px;height:52px;border-radius:12px;background:linear-gradient(135deg,#2a3160,#1a1f3d);display:flex;align-items:center;justify-content:center}
+.th svg{width:30px;height:30px;color:#aab3ea}
+.eyb{font-size:11.5px;letter-spacing:.16em;color:var(--mut)}
+.exn{font-size:21px;line-height:1.15}
+.raise{color:var(--pk);font-size:15px;margin-left:4px}
+.tools{display:flex;gap:6px;margin-top:12px}
+.tool{flex:1;height:36px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px;color:#d2d6f3;white-space:nowrap}
+.tool svg{width:15px;height:15px;flex:none}
+.tool.tr{border-color:rgba(57,205,254,.45);color:var(--cy)}
+.tool .up{color:var(--ok);font-size:12px}
+.side{display:flex;margin-top:10px;border-radius:12px;background:rgba(255,255,255,.04);padding:3px;border:1px solid var(--line)}
+.side span{flex:1;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13.5px;color:var(--mut);gap:6px}
+.side span.on{background:var(--gr);color:#fff;font-weight:500}
+.hint{font-size:12px;color:var(--mut);margin:6px 2px 0}
+.hint b{color:var(--cy);font-weight:500}
+/* serie */
+.grid{display:grid;align-items:center;column-gap:8px;row-gap:8px;margin-top:12px}
+.g2{grid-template-columns:24px 1fr 1fr 64px 44px}
+.g3{grid-template-columns:24px 1fr 1fr 44px 44px}
+.gh{font-size:11px;letter-spacing:.14em;color:var(--mut);text-align:center}
+.sn{font-size:14px;color:var(--mut);text-align:center}
+.sn.d{color:var(--ok)}
+.box{height:46px;border-radius:12px;background:#0a0d1e;border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:19px;position:relative}
+.box small{position:absolute;top:3px;right:7px;font-size:10px;color:var(--mut)}
+.box.d{border-color:rgba(62,224,143,.35);color:#c9f7df}
+.box.now{border-color:var(--pk)}
+.box.r{font-size:15px;color:#c8cbe6}
+.tick{height:46px;border-radius:12px;border:1.5px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:20px;color:rgba(255,255,255,.25);flex-direction:column;line-height:1}
+.tick small{font-size:10px;letter-spacing:.08em;margin-top:2px}
+.tick.on{background:var(--ok);border-color:var(--ok);color:#04130b}
+.tick.half{border-color:var(--ok);color:var(--ok)}
+.add{margin-top:10px;height:40px;border-radius:12px;border:1px dashed rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--mut)}
+.note{margin-top:10px;height:40px;border-radius:12px;background:#0a0d1e;border:1px solid var(--line);display:flex;align-items:center;padding:0 12px;font-size:14px;color:var(--mut);gap:8px}
+.note svg{width:16px;height:16px}
+/* timer recupero */
+.rest{position:absolute;left:12px;right:12px;bottom:104px;height:56px;border-radius:18px;background:rgba(18,22,48,.92);border:1px solid rgba(57,205,254,.4);display:flex;align-items:center;padding:0 8px 0 16px;gap:12px;backdrop-filter:blur(10px);z-index:4}
+.rest .rt{font-size:24px;font-variant-numeric:tabular-nums}
+.rest .rl{font-size:12px;color:var(--mut);line-height:1.2}
+.rest .rb{margin-left:auto;display:flex;gap:6px}
+.rest .rb span{height:40px;padding:0 12px;border-radius:11px;border:1px solid var(--line);display:flex;align-items:center;font-size:14px}
+.rest .rb span.p{background:rgba(57,205,254,.15);border-color:rgba(57,205,254,.5);color:var(--cy)}
+.ring{width:34px;height:34px}
+/* navigazione B */
+.nav{display:flex;gap:8px;margin-top:12px}
+.nav span{flex:1;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:15px;border:1px solid var(--line);color:#d2d6f3;background:var(--card)}
+.nav span.p{background:var(--gr);border:0;color:#fff;font-weight:500}
+.next{margin-top:10px;font-size:13px;color:var(--mut);padding:0 4px}
+.next b{color:var(--ink);font-weight:400}
+/* barra in basso */
+.bb{position:absolute;left:24px;right:24px;bottom:20px;height:68px;border-radius:30px;background:rgba(10,12,28,.9);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:space-around;z-index:5}
+.bb i{width:24px;height:24px;border:2px solid #dfe2f7;border-radius:6px;opacity:.85}
+.bb i.pl{width:56px;height:46px;border-radius:15px;border-color:rgba(255,255,255,.25);background:#121634}
+/* fine seduta */
+.sum{border-radius:18px;background:var(--card);border:1px solid var(--line);padding:12px 14px;margin-bottom:8px}
+.sum .t{display:flex;align-items:center;gap:10px}
+.sum .t .nm{font-size:17px;flex:1}
+.sum .t .kg{font-size:13px;color:var(--pk);letter-spacing:.06em}
+.chips{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.chip{height:28px;padding:0 10px;border-radius:9px;font-size:12.5px;display:flex;align-items:center;gap:5px;border:1px solid var(--line);color:#cfd3f0}
+.chip.tr{border-color:rgba(57,205,254,.45);color:var(--cy)}
+.chip.lat{border-color:rgba(255,45,155,.45);color:#ff7cc0}
+.line{font-size:13.5px;color:var(--mut);margin-top:6px}
+.sec{font-size:13px;letter-spacing:.16em;color:var(--pk);margin:14px 4px 10px}
+.coach{border-radius:18px;border:1px solid rgba(255,45,155,.35);background:#140c26;padding:12px 14px;font-size:14px;line-height:1.45;color:#e3e5f7}
+.coach .more{color:var(--cy);margin-top:4px;font-size:13px}
+.kpi{display:flex;gap:8px;margin-top:2px}
+.kpi div{flex:1;border-radius:14px;background:var(--card);border:1px solid var(--line);padding:10px 12px}
+.kpi b{display:block;font-size:22px;font-weight:400}
+.kpi span{font-size:11px;letter-spacing:.12em;color:var(--mut)}
+.single{display:flex;align-items:center;gap:10px;margin-top:10px;height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:15px;color:#d2d6f3}
+.single .cb{width:22px;height:22px;border-radius:6px;border:1.5px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:14px;color:transparent}
+.single.on{border-color:rgba(255,45,155,.5);background:rgba(255,45,155,.08);color:#fff}
+.single.on .cb{background:var(--gr);border:0;color:#fff}
+.single small{margin-left:auto;font-size:12px;color:var(--mut)}
+.g1{grid-template-columns:24px 1fr 1fr 64px 52px}
+</style></head><body>
+
+<!-- ICONE -->
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+<symbol id="swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h14l-3-3M20 16H6l3 3"/></symbol>
+<symbol id="trend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></symbol>
+<symbol id="pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+<symbol id="db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h20M5 8v8M8 6v12M16 6v12M19 8v8"/></symbol>
+</defs></svg>
+
+<!-- ================= A ================= -->
+<div class="col">
+<p class="lbl"><b>A</b> · Elenco compatto</p>
+<p class="cap">Un esercizio aperto alla volta, gli altri sono righe da 58 punti. «Trend» sale nella riga dei comandi: sotto le serie non c'è più la riga a tutta larghezza. Qui «Gamba singola» è spuntata: compaiono le due spunte, Sx e Dx.</p>
+<div class="phone"><div class="scroll">
+  <div class="head">
+    <div class="hrow"><span class="time">32:14</span><span class="sets"><b>12</b> / 35<br>serie</span><span class="end">Termina</span></div>
+    <div class="bar"><i></i></div>
+  </div>
+  <div class="wrap">
+    <div class="row d"><span class="n">1</span><span class="nm">Crunch</span><span class="st">✓ 630 kg</span><span class="chev"></span></div>
+    <div class="row d"><span class="n">2</span><span class="nm">Hip thrust</span><span class="st">✓ 2.400 kg</span><span class="chev"></span></div>
+    <div class="ex">
+      <div class="exh"><span class="th"><svg><use href="#db"/></svg></span>
+        <div><p class="eyb">ESERCIZIO 3 · 4 SERIE</p><p class="exn">Affondi bulgari<span class="raise">↑+</span></p></div></div>
+      <div class="tools">
+        <span class="tool"><svg><use href="#info"/></svg>Come si fa</span>
+        <span class="tool"><svg><use href="#swap"/></svg>Sostituisci</span>
+        <span class="tool tr"><svg><use href="#trend"/></svg>Trend <span class="up">▲</span></span>
+      </div>
+      <div class="single on"><span class="cb">✓</span>Gamba singola<small>rip. per gamba</small></div>
+      <div class="grid g3">
+        <span></span><span class="gh">RIP</span><span class="gh">KG</span><span class="gh">SX</span><span class="gh">DX</span>
+        <span class="sn d">1</span><span class="box d">10<small>10</small></span><span class="box d">16<small>16</small></span><span class="tick on">✓</span><span class="tick on">✓</span>
+        <span class="sn">2</span><span class="box now">10<small>10</small></span><span class="box">16<small>16</small></span><span class="tick on">✓</span><span class="tick">✓</span>
+        <span class="sn">3</span><span class="box">10<small>10</small></span><span class="box">16<small>16</small></span><span class="tick">✓</span><span class="tick">✓</span>
+        <span class="sn">4</span><span class="box">10<small>10</small></span><span class="box">16<small>16</small></span><span class="tick">✓</span><span class="tick">✓</span>
+      </div>
+      <div class="add">+ Aggiungi serie</div>
+      <div class="note"><svg><use href="#pen"/></svg>Nota sull'esercizio…</div>
+    </div>
+    <div class="row"><span class="n">4</span><span class="nm">Leg curl</span><span class="st">0/4</span><span class="chev"></span></div>
+  </div>
+</div>
+<div class="rest"><svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="#39cdfe" stroke-width="3" stroke-dasharray="94" stroke-dashoffset="38" transform="rotate(-90 18 18)" stroke-linecap="round"/></svg>
+  <div><div class="rt">0:54</div><div class="rl">Recupero · poi gamba Dx</div></div>
+  <div class="rb"><span>+30s</span><span class="p">Salta</span></div></div>
+<div class="bb"><i></i><i></i><i class="pl"></i><i></i><i></i></div>
+</div></div>
+
+<!-- ================= B ================= -->
+<div class="col">
+<p class="lbl"><b>B</b> · Un esercizio a schermo</p>
+<p class="cap">Un binario di numeri in alto per saltare fra gli esercizi; un esercizio intero sullo schermo, con «Precedente / Prossimo» grandi per il pollice. Qui «Braccio singolo» non è spuntato: una spunta sola, come oggi.</p>
+<div class="phone"><div class="scroll">
+  <div class="head">
+    <div class="hrow"><span class="time">32:14</span><span class="sets"><b>12</b> / 35<br>serie</span><span class="end">Termina</span></div>
+    <div class="bar"><i></i></div>
+    <div class="rail"><span class="d">1 ✓</span><span class="d">2 ✓</span><span class="on">3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+  </div>
+  <div class="wrap">
+    <div class="ex" style="padding:16px">
+      <div class="exh"><span class="th" style="width:64px;height:64px"><svg><use href="#db"/></svg></span>
+        <div><p class="eyb">3 DI 7 · 4 SERIE</p><p class="exn" style="font-size:23px">Rematore con manubrio</p></div></div>
+      <div class="tools">
+        <span class="tool"><svg><use href="#info"/></svg>Come si fa</span>
+        <span class="tool"><svg><use href="#swap"/></svg>Sostituisci</span>
+        <span class="tool tr"><svg><use href="#trend"/></svg>Trend <span class="up">▲</span></span>
+      </div>
+      <div class="single"><span class="cb">✓</span>Braccio singolo</div>
+      
+      <div class="grid g1">
+        <span></span><span class="gh">RIP</span><span class="gh">KG</span><span class="gh">REC</span><span></span>
+        <span class="sn d">1</span><span class="box d">12<small>12</small></span><span class="box d">22<small>20</small></span><span class="box r d">90</span><span class="tick on">✓</span>
+        <span class="sn">2</span><span class="box now">12<small>12</small></span><span class="box">22<small>20</small></span><span class="box r">90</span><span class="tick">✓</span>
+        <span class="sn">3</span><span class="box">12<small>12</small></span><span class="box">22<small>20</small></span><span class="box r">90</span><span class="tick">✓</span>
+        <span class="sn">4</span><span class="box">12<small>12</small></span><span class="box">22<small>20</small></span><span class="box r">90</span><span class="tick">✓</span>
+      </div>
+      <div class="add">+ Aggiungi serie</div>
+      <div class="note"><svg><use href="#pen"/></svg>Nota sull'esercizio…</div>
+    </div>
+  </div>
+</div>
+<div style="position:absolute;left:12px;right:12px;bottom:100px;z-index:4;background:rgba(7,10,22,.94);padding:8px 0 6px;border-radius:16px"><div class="nav" style="margin:0"><span>‹ Precedente</span><span class="p">Prossimo: Leg curl ›</span></div></div>
+<div class="bb"><i></i><i></i><i class="pl"></i><i></i><i></i></div>
+</div></div>
+
+<!-- ================= FINE SEDUTA ================= -->
+<div class="col">
+<p class="lbl"><b>A+B</b> · A seduta finita</p>
+<p class="cap">Le carte di «Cosa hai fatto» perdono la riga del trend: diventa un chip accanto al totale, con «Gamba singola» o «Braccio singolo» quando era spuntata. Il riepilogo del coach resta, accorciato con «Leggi tutto».</p>
+<div class="phone"><div class="scroll">
+  <div class="head">
+    <div class="hrow"><span class="time">1:39:07</span><span class="sets"><b>32</b> / 35<br>serie</span></div>
+    <div class="bar"><i style="width:91%"></i></div>
+  </div>
+  <div class="wrap">
+    <div class="kpi"><div><b>8.940</b><span>KG TOTALI</span></div><div><b>32</b><span>SERIE</span></div><div><b>↑ 3</b><span>CARICHI SU</span></div></div>
+    <p class="sec">RIEPILOGO DEL COACH</p>
+    <div class="coach">Hai completato 32 delle 35 serie: il crunch è salito a 18 kg, mentre le sostituzioni per risparmiare le gambe non sono confrontabili…<p class="more">Leggi tutto</p></div>
+    <p class="sec">COSA HAI FATTO</p>
+    <div class="sum"><div class="t"><span class="th" style="width:40px;height:40px"><svg><use href="#db"/></svg></span><span class="nm">Crunch <span class="raise">↑+</span></span><span class="chev" style="width:10px;height:10px;border-right:2px solid var(--pk);border-bottom:2px solid var(--pk);transform:rotate(45deg)"></span></div>
+      <p class="line">3 × 15 · 18 kg</p>
+      <div class="chips"><span class="chip">Totale 630 kg</span><span class="chip tr"><svg width="13" height="13"><use href="#trend"/></svg>Trend ▲</span></div></div>
+    <div class="sum"><div class="t"><span class="th" style="width:40px;height:40px"><svg><use href="#db"/></svg></span><span class="nm">Affondi bulgari</span><span class="chev" style="width:10px;height:10px;border-right:2px solid var(--pk);border-bottom:2px solid var(--pk);transform:rotate(45deg)"></span></div>
+      <p class="line">4 × 10 per gamba · 16 kg</p>
+      <div class="chips"><span class="chip">Totale 1.280 kg</span><span class="chip lat">Gamba singola</span><span class="chip tr"><svg width="13" height="13"><use href="#trend"/></svg>Trend</span></div></div>
+  </div>
+</div>
+<div class="bb"><i></i><i></i><i class="pl"></i><i></i><i></i></div>
+</div></div>
+
+</body></html>

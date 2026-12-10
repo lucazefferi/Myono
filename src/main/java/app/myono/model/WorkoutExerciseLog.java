@@ -113,6 +113,14 @@ public class WorkoutExerciseLog {
     @Column(name = "pain_eased")
     private Boolean painEased;
 
+    /** «Braccio singolo» / «Gamba singola» ticked (V280, 10/12): every set is ticked once per side, reps are per side. */
+    @Column(name = "single_limb", nullable = false)
+    private boolean singleLimb;
+
+    /** «Memorizza appunto» ticked (V280, 10/12): the note is kept on the exercise of the schedule for next times. */
+    @Column(name = "note_kept", nullable = false)
+    private boolean noteKept;
+
     /**
      * La nota dell'atleta su questo esercizio. <b>Si legge e non si scrive più.</b>
      *
@@ -321,6 +329,30 @@ public class WorkoutExerciseLog {
 
     public boolean isKeptInPlan() {
         return keepInPlan;
+    }
+
+    public boolean isNoteKept() {
+        return noteKept;
+    }
+
+    public void noteKept(boolean kept) {
+        this.noteKept = kept;
+    }
+
+    public boolean isSingleLimb() {
+        return singleLimb;
+    }
+
+    /**
+     * Ticks or unticks «Braccio singolo» / «Gamba singola». Each set keeps whether it is done: a done set has both sides
+     * done, an undone one neither, so switching never turns a set done or undone behind the athlete's back.
+     */
+    public void singleLimb(boolean single) {
+        if (single == singleLimb) {
+            return;
+        }
+        this.singleLimb = single;
+        sets.forEach(WorkoutSetLog::sidesFollowTheTick);
     }
 
     private short nextPosition() {
