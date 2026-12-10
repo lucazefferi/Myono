@@ -93,6 +93,26 @@ class MuscleWorkTest {
     }
 
     @Test
+    @DisplayName("un esercizio scritto a mano lavora sul gruppo scelto dall'atleta, o su quelli letti dal modello")
+    void aHandWrittenExerciseLiftsOnItsGroup() {
+        WorkoutExerciseLog mine = done("Spinte strane", "10", "40");
+        mine.muscle("CHEST");
+
+        MuscleMap map = MuscleWork.of(List.of(mine), e -> Optional.empty(),
+                e -> MuscleWork.groupNamed(e.getMuscle()).map(m -> Map.of(m, 1.0)).orElse(Map.of()), null, false)
+                .orElseThrow();
+
+        assertThat(map.groups()).extracting(MuscleMap.Group::muscle).containsExactly(Muscle.CHEST);
+        assertThat(map.totalKg()).isEqualTo(400);
+        assertThat(MuscleWork.groupNamed("NON_UN_MUSCOLO")).isEmpty();
+        assertThat(MuscleWork.mainOf(java.util.EnumSet.of(app.myono.model.BodyArea.KNEE, app.myono.model.BodyArea.QUADS)))
+                .contains(Muscle.QUADRICEPS);
+        assertThat(MuscleWork.mainOf(java.util.EnumSet.of(app.myono.model.BodyArea.SHOULDER, app.myono.model.BodyArea.CHEST,
+                app.myono.model.BodyArea.TRICEPS))).contains(Muscle.CHEST);
+        assertThat(MuscleWork.mainOf(java.util.EnumSet.of(app.myono.model.BodyArea.ELBOW))).isEmpty();
+    }
+
+    @Test
     @DisplayName("la scala va dal blu al rosso passando per giallo e arancione")
     void theScale() {
         assertThat(MuscleMap.colour(0, 10)).isEqualTo("#3d7bff");

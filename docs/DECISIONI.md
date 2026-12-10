@@ -60301,7 +60301,19 @@ il dietro»*); il quarto con le sue, che ha mandato lui (*«Usa queste»*), con 
 
 **Prove**: `MuscleWorkTest` (principali e aiutanti, il peso corporeo, «Gamba singola», quello che non si colloca, la scala).
 
-*Non fatto, di proposito*: un esercizio che il catalogo non riconosce, né per collegamento né per nome, non colora niente; uno a
+**Sera, l'esercizio scritto a mano** (Davide: *«il modello deve capire quell'esercizio scritto a cosa, che muscoli allena. Se
+non può capirlo [...] qualsiasi esercizio scritto a mano si deve chiedere all'utente di inserire che gruppo muscolare tocca
+tramite un menu a tendina»*, con la frase che dice a cosa serve). Prima un esercizio che il catalogo non riconosce non colorava
+niente. Ora la carta di ogni esercizio che il catalogo non colloca ha, sopra le serie, «Che gruppo muscolare allena? Così il
+riepilogo e il coach sanno cosa hai fatto.» e una tendina con i diciotto gruppi. Parte da quello che il modello ha già letto nel
+nome quando la scheda è stata scritta (le zone di `ExerciseReader`, 04/11, tradotte in gruppi: le articolazioni no; il gruppo
+più grande davanti), altrimenti vuota. La scelta vale per la seduta e resta sulla riga della scheda (V281,
+`workout_exercise_notes.muscle` e `training_plan_exercises.muscle`), quindi la prossima volta parte già scelta; si cambia anche
+a seduta finita, perché decide «Muscoli al lavoro». Nel conto: il gruppo scelto, pieno; senza scelta, tutti i gruppi letti dal
+modello, pieni; senza niente, l'esercizio resta fuori. Nessuna chiamata in più al modello: la lettura del nome c'era già.
+**Prove**: `MuscleWorkTest` (il gruppo scelto, una scelta che non è un gruppo, il gruppo principale fra le zone).
+
+*Non fatto, di proposito*: un esercizio che il catalogo non riconosce e senza gruppo, né scelto né letto, non colora niente; uno a
 tempo o a metri (un plank, una slitta) nemmeno, perché ripetizioni × kg lì non vuol dire niente. Le posizioni dei gruppi sono a
 occhio sul suo disegno: da ritoccare sulle catture se un gruppo cade fuori posto. Le immagini vengono dalla sua cattura a
 risoluzione ridotta: con il file originale si rifanno uguali.
