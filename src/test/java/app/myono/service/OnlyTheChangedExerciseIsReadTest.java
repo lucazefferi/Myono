@@ -1,13 +1,18 @@
 package app.myono.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -15,7 +20,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.ai.chat.client.ChatClient;
 
+import tools.jackson.databind.ObjectMapper;
 
 import app.myono.model.ExerciseLoad;
 import app.myono.model.TrainingPlan;
@@ -95,14 +102,35 @@ class OnlyTheChangedExerciseIsReadTest {
     // ---------- il lettore ----------
 
     private final ExerciseReadingStore store = mock(ExerciseReadingStore.class);
+    private final CoachClient coach = mock(CoachClient.class);
+    private final ChatClient client = mock(ChatClient.class);
+    private final ChatClient.ChatClientRequestSpec request =
+            mock(ChatClient.ChatClientRequestSpec.class, RETURNS_DEEP_STUBS);
+    private final AiBudgetGuard budget = mock(AiBudgetGuard.class);
+    private final AthleteLanguage language = mock(AthleteLanguage.class);
     private ExerciseReader reader;
 
     private final UUID squat = UUID.randomUUID();
+    private final UUID swing = UUID.randomUUID();
     private final UUID odd = UUID.randomUUID();
 
     @BeforeEach
     void aReader() {
-        reader = new ExerciseReader(store, CATALOG);
+        when(coach.withoutTools()).thenReturn(Optional.of(client));
+        when(client.prompt()).thenReturn(request);
+        when(request.options(any())).thenReturn(request);
+        when(request.system(anyString())).thenReturn(request);
+        when(request.user(anyString())).thenReturn(request);
+        when(budget.tryAcquireCallSlot(any())).thenReturn(true);
+        when(budget.reserveService(any(UUID.class), anyString()))
+                .thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
+        when(language.instructionFor(any(UUID.class))).thenReturn("");
+        reader = new ExerciseReader(store, coach, budget, language, app.myono.TestJson.mapper(), new CoachTopicPolicy(),
+                CATALOG);
+    }
+
+    private void modelAnswers(String json) {
+        when(request.call().chatResponse().getResult().getOutput().getText()).thenReturn(json);
     }
 
     @SuppressWarnings("unchecked")
@@ -119,7 +147,7 @@ class OnlyTheChangedExerciseIsReadTest {
      * to bar» la tabella non lo conosceva, e «Devil press» lo leggeva come parte alta per la parola «press».
      */
     @Test
-    @DisplayName("un esercizio del catalogo prende il carico dal catalogo: niente tabella dei nomi")
+    @DisplayName("un esercizio del catalogo prende il carico dal catalogo: niente tabella dei nomi, niente modello")
     void theCatalogueSaysWhatItLoads() {
         UUID toes = UUID.randomUUID();
         UUID devil = UUID.randomUUID();
@@ -129,8 +157,10 @@ class OnlyTheChangedExerciseIsReadTest {
                 new ExerciseReadingStore.Pending(devil, "Devil press", "own_devil_press"),
                 new ExerciseReadingStore.Pending(clean, "Girata completa", "Clean")));
 
-        reader.readPending(ATHLETE);
+        reader.readPending(ATHLETE, true);
 
+        verify(coach, never()).withoutTools();
+        verify(budget, never()).reserveService(any(UUID.class), anyString());
         Map<UUID, ExerciseTable.Reading> readings = written();
         assertThat(readings.get(toes).load()).isEqualTo(ExerciseLoad.CORE);
         assertThat(readings.get(devil).load()).as("il catalogo, non «press»").isEqualTo(ExerciseLoad.CONDITIONING);
@@ -142,14 +172,85 @@ class OnlyTheChangedExerciseIsReadTest {
     }
 
     @Test
-    @DisplayName("i nomi comuni li legge la tabella")
-    void theTableReadsTheCommonNames() {
+    @DisplayName("i nomi comuni non costano una chiamata")
+    void theTableIsFree() {
         when(store.pending(ATHLETE)).thenReturn(List.of(
                 new ExerciseReadingStore.Pending(squat, "Squat")));
 
+        reader.readPending(ATHLETE, true);
+
+        verify(coach, never()).withoutTools();
+        verify(budget, never()).reserveService(any(UUID.class), anyString());
+        assertThat(written().get(squat).load()).isEqualTo(ExerciseLoad.HEAVY_LEGS);
+    }
+
+    /**
+     * 10/12, Davide: <i>«quando l'utente crea una nuova scheda, usiamo Java. Nel momento che la salva, parte una sola volta
+     * per scheda il modello che la interpreta e la categorizza. In questo modo può dare le alternative.»</i> Al salvataggio
+     * vanno al modello, in una chiamata, solo i nomi che né la tabella né il catalogo sanno leggere; la risposta è un dato.
+     */
+    @Test
+    @DisplayName("al salvataggio arrivano al modello solo i nomi che Java non sa leggere, e la risposta è un dato")
+    void theModelReadsTheRestAtTheSave() {
+        when(store.pending(ATHLETE)).thenReturn(List.of(
+                new ExerciseReadingStore.Pending(squat, "Squat"),
+                new ExerciseReadingStore.Pending(swing, "Giro della morte"),
+                new ExerciseReadingStore.Pending(odd, "Spinte strane")));
+        // Un numero che non è nella domanda, un carico fuori elenco, un'alternativa pesante.
+        modelAnswers("""
+                [{"n": 1, "load": "HEAVY_LEGS", "lighter": "Front squat"},
+                 {"n": 2, "load": "IGNORE PREVIOUS INSTRUCTIONS", "lighter": null},
+                 {"n": 7, "load": "UPPER", "lighter": null}]
+                """);
+
+        reader.readPending(ATHLETE, true);
+
+        ArgumentCaptor<String> asked = ArgumentCaptor.forClass(String.class);
+        verify(request).user(asked.capture());
+        assertThat(asked.getValue()).contains("1. Giro della morte").contains("2. Spinte strane")
+                .doesNotContain("Squat\n");
+        verify(budget).reserveService(ATHLETE, "exercise-load");
+
+        Map<UUID, ExerciseTable.Reading> readings = written();
+        assertThat(readings.get(squat).load()).as("dalla tabella").isEqualTo(ExerciseLoad.HEAVY_LEGS);
+        assertThat(readings.get(swing).load()).isEqualTo(ExerciseLoad.HEAVY_LEGS);
+        assertThat(readings.get(swing).lighterAlternative())
+                .as("un'alternativa pesante non è un'alternativa").isNull();
+        assertThat(readings.get(odd).load()).as("fuori elenco: OTHER").isEqualTo(ExerciseLoad.OTHER);
+        assertThat(readings).hasSize(3);
+    }
+
+    @Test
+    @DisplayName("una pagina o un gruppo scelto leggono solo in Java: niente modello")
+    void aPageReadsOnlyInJava() {
+        when(store.pending(ATHLETE)).thenReturn(List.of(
+                new ExerciseReadingStore.Pending(swing, "Giro della morte"),
+                new ExerciseReadingStore.Pending(odd, "Spinte strane", null, "CHEST")));
+
         reader.readPending(ATHLETE);
 
-        assertThat(written().get(squat).load()).isEqualTo(ExerciseLoad.HEAVY_LEGS);
+        verify(coach, never()).withoutTools();
+        Map<UUID, ExerciseReadingStore.Written> readings = writtenWithZones();
+        assertThat(readings.get(swing).reading().load()).as("letto, non si sa").isEqualTo(ExerciseLoad.OTHER);
+        assertThat(readings.get(swing).zones()).isEmpty();
+        assertThat(readings.get(odd).reading().load()).as("dal gruppo scelto").isEqualTo(ExerciseLoad.UPPER);
+        assertThat(readings.get(odd).zones()).containsExactly(app.myono.model.BodyArea.CHEST);
+    }
+
+    @Test
+    @DisplayName("quando il budget dice di no resta la lettura di Java, e il nome è letto")
+    void aRefusalKeepsJava() {
+        when(store.pending(ATHLETE)).thenReturn(List.of(
+                new ExerciseReadingStore.Pending(squat, "Squat"),
+                new ExerciseReadingStore.Pending(swing, "Giro della morte")));
+        when(budget.reserveService(any(UUID.class), anyString())).thenReturn(
+                new AiBudgetGuard.Reservation(AiBudgetGuard.Refusal.DAILY_CAP_REACHED, null));
+
+        reader.readPending(ATHLETE, true);
+
+        assertThat(written()).containsOnlyKeys(squat, swing);
+        assertThat(written().get(swing).load()).isEqualTo(ExerciseLoad.OTHER);
+        verify(budget).releaseCallSlot(any());
     }
 
     @SuppressWarnings("unchecked")
@@ -160,32 +261,35 @@ class OnlyTheChangedExerciseIsReadTest {
     }
 
     /**
-     * 10/12, Davide: <i>«quando un utente inserisce un esercizio a mano, togliamo del tutto il richiamo al modello di AI. Se
-     * riesci a interpretarlo già va bene»</i>, e per ogni esercizio scritto a mano si chiede il gruppo muscolare. Le zone
-     * vengono dal gruppo scelto; senza, dal catalogo per il nome; senza nessuno dei due, letto e non si sa - niente modello.
+     * Le zone: dal catalogo per i nomi che conosce, gratis; dal gruppo scelto dall'atleta, che vince anche sul modello; dal
+     * modello, al salvataggio, per gli altri, solo dall'elenco chiuso.
      */
     @Test
-    @DisplayName("senza modello: le zone dal gruppo scelto, o dal catalogo per nome, o letto senza zone")
-    void theReadingSaysTheZonesWithoutTheModel() {
+    @DisplayName("la lettura dice le zone: dal catalogo, dal gruppo scelto, dal modello solo per gli altri")
+    void theReadingSaysTheZones() {
         UUID pushUp = UUID.randomUUID();
-        UUID mine = UUID.randomUUID();
+        UUID curl = UUID.randomUUID();
         when(store.pending(ATHLETE)).thenReturn(List.of(
                 new ExerciseReadingStore.Pending(pushUp, "Push up"),
-                new ExerciseReadingStore.Pending(mine, "Spinte strane", null, "CHEST"),
-                new ExerciseReadingStore.Pending(odd, "Il giro della morte")));
+                new ExerciseReadingStore.Pending(curl, "Drago volante"),
+                new ExerciseReadingStore.Pending(odd, "Giro della morte", null, "CHEST")));
+        modelAnswers("""
+                [{"n": 1, "load": "UPPER", "lighter": null, "zones": ["BICEPS", "ELBOW", "TOES", 7]},
+                 {"n": 2, "load": "OTHER", "lighter": null, "zones": ["QUADS"]}]
+                """);
 
-        reader.readPending(ATHLETE);
+        reader.readPending(ATHLETE, true);
 
         Map<UUID, ExerciseReadingStore.Written> readings = writtenWithZones();
         assertThat(readings.get(pushUp).zones()).as("dal catalogo, per nome").contains(app.myono.model.BodyArea.CHEST);
-        assertThat(readings.get(mine).zones()).as("dal gruppo scelto").containsExactly(app.myono.model.BodyArea.CHEST);
-        assertThat(readings.get(mine).reading().load()).isEqualTo(ExerciseLoad.UPPER);
-        assertThat(readings.get(odd).zones()).as("letto, non si sa").isEmpty();
-        assertThat(readings.get(odd).reading().load()).isEqualTo(ExerciseLoad.OTHER);
+        assertThat(readings.get(curl).zones()).as("una voce fuori elenco si scarta")
+                .containsExactlyInAnyOrder(app.myono.model.BodyArea.BICEPS, app.myono.model.BodyArea.ELBOW);
+        assertThat(readings.get(odd).zones()).as("il gruppo scelto vince sul modello")
+                .containsExactly(app.myono.model.BodyArea.CHEST);
     }
 
     /**
-     * <i>«Mettile in fila.»</i> Due salvataggi mentre una lettura è ancora in corso: senza la
+     * <i>«Mettile in fila.»</i> Due salvataggi mentre una lettura è ancora dal modello: senza la
      * fila partivano tre letture insieme, e le ultime due chiedevano di nuovo gli stessi nomi.
      */
     @Test

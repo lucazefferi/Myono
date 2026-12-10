@@ -33,10 +33,12 @@ class AHandWrittenNameIsRecognisedTest {
     }
 
     @Test
-    @DisplayName("una parola sola vale solo come prima parola: «presa» non è la pressa")
+    @DisplayName("una parola sola vale solo come prima parola, finale a parte: «presa» non è la pressa")
     void aOneWordKeyMustBeTheFirstWord() {
         assertThat(idOf("Distensioni - presa stretta")).isEqualTo("Close-Grip_Barbell_Bench_Press");
         assertThat(idOf("Rematore con barra lat - busto eretto")).isEqualTo("Seated_Cable_Rows");
+        assertThat(idOf("Spinte strane")).as("«spinte» non è «spinning»").isNull();
+        assertThat(idOf("Abduzioni")).isEqualTo("hip-abduction");
     }
 
     @Test
