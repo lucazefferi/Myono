@@ -175,6 +175,18 @@ public class MealEstimateService {
             - If the athlete states an amount, use theirs. They weighed it; you are guessing.
             - If it is not food or drink, or you cannot tell what it is, reply exactly
               {"description":null}
+
+            WHAT A PHOTOGRAPH MUST SHOW. When images are attached, add "photo" to your answer:
+            - "food": real food or drink in front of the camera - a plate, a bowl, a glass, a snack in
+              the hand.
+            - "label": the packaging or the nutrition label of a product.
+            - "other": ANYTHING ELSE. A screenshot of a phone or computer screen, an app, a chart, a
+              menu, a recipe, a shopping list, a diet plan, a written or printed list of foods, a
+              person, a room. Words that NAME food are not food: a screenshot that lists "cod 180 g,
+              potatoes 250 g" is "other", and you must not estimate the foods it lists.
+            When "photo" is "other", reply exactly {"description":null,"photo":"other"}. When the
+            athlete also typed what they ate, estimate from the typed words only if every image is
+            "food" or "label"; otherwise reply {"description":null,"photo":"other"}.
             - No comment on the meal and no advice: the figures and the description, nothing else.
             """;
 
@@ -314,6 +326,14 @@ public class MealEstimateService {
             budget.recordSpend(callId, response);
 
             String answer = ModelReply.text(response);
+            // A photo that is not a meal is refused by the server too (10/12, Davide: «ho caricato quello screen per
+            // testare e ha stimato quella roba lì»): a screenshot of the nutrition box was read as the dinner of the
+            // plan it showed. The prompt alone had said so, and the model estimated anyway.
+            if (!media.isEmpty() && !photoShowsAMeal(answer)) {
+                budget.photoUnread(callId);
+                log.info("Meal photo refused for user {}: not a meal", userId);
+                return MealEstimate.unavailable("nutrition.error.notAMealPhoto");
+            }
             MealEstimate estimate = parse(answer);
             // Prima se c'e' una stima, poi il controllo della sua descrizione (03/10). Al contrario, una risposta
             // senza descrizione - {"description":null}, prosa, JSON senza il campo - arrivava al controllo con un
@@ -422,6 +442,23 @@ public class MealEstimateService {
             // Not JSON at all — the model answered in prose, or the reply was cut short.
             log.info("Meal estimate reply was not usable JSON: {}", e.getClass().getSimpleName());
             return MealEstimate.unavailable("nutrition.error.notReadable");
+        }
+    }
+
+    /**
+     * Whether the model said the photographs show food or a label (10/12). Anything else - "other", no "photo" at all, a
+     * reply that does not read - is not a meal: with photos attached, the field is what the server checks, so its absence
+     * refuses rather than lets through.
+     */
+    boolean photoShowsAMeal(String reply) {
+        if (reply == null || reply.isBlank()) {
+            return false;
+        }
+        try {
+            String photo = json.readTree(theObjectIn(AiPhotoRules.stripFences(reply))).path("photo").asString("");
+            return "food".equals(photo) || "label".equals(photo);
+        } catch (RuntimeException unreadable) {
+            return false;
         }
     }
 

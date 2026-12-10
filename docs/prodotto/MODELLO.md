@@ -776,6 +776,12 @@ nel testo non lo cambia più** (prima un'ipotesi con la chiusura era `OK`). Il d
   > ieri appena aggiunta a dire un totale che non c'era più. Conta l'ora in cui il pasto è stato scritto, per oggi e per ieri,
   > i due giorni che il parere legge (`NutritionService.lastMealAt`); un pasto su due o tre giorni fa non lo tocca. Il prompt
   > non cambia (`docs/DECISIONI.md`, 2026-11-14 (3)).
+  > **[10/12]** **Una foto che non mostra un pasto non si stima** (Davide: *«ho caricato quello screen per testare e ha
+  > stimato quella roba lì»*: la cattura del box dell'alimentazione, con la cena del piano scritta, è diventata la cena). Con
+  > delle foto il modello aggiunge `photo`: `food`, `label` o `other` - una schermata, un menu, una ricetta, un elenco di cibi
+  > scritto sono `other`, e le parole che nominano cibi non sono cibo. Il server rifiuta tutto ciò che non è `food` o
+  > `label`, anche senza il campo, con «Nella foto non vedo un pasto» (`MealEstimateService.photoShowsAMeal`), e la foto
+  > non conta fra quelle del giorno (`docs/DECISIONI.md`, 2026-12-10 (12)).
   > **[03/10]** **Una risposta della stima che non si legge è «non leggibile», non «fornitore giù»**, e il JSON con del
   > testo intorno si legge lo stesso (`MealEstimateService.theObjectIn`). Prima una risposta senza descrizione spezzava il
   > controllo della descrizione (*«cannot invoke String.split because text is null»*) e il pasto non si registrava, con il

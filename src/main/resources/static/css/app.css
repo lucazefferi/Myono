@@ -19820,18 +19820,21 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
    chevron delle pieghe ruota di 180 gradi per dire aperto/chiuso, e una animazione su `transform` lo raddrizzerebbe per
    un istante), e non tocca la barra in basso, che di transform non ne vuole (`BottomBarTest`). Un elemento in linea (un
    link dentro a una riga di testo) ignora `scale`: non batte. Con «riduci movimento» niente. */
+/* Dal 10/12 cinque punti piu' fondi (Davide: «aumenta di un 5% l'animazione così si vede meglio»): l'icona del 25% (era 20),
+   la scritta del 15% (era 10), la carta del 9% (era 4). */
 @keyframes tap-beat {
   0%, 100% { scale: 1; }
-  40% { scale: .8; }
+  40% { scale: .75; }
 }
 @keyframes tap-beat-soft {
   0%, 100% { scale: 1; }
-  40% { scale: .9; }
+  40% { scale: .85; }
 }
-/* Una carta che si tocca tutta batte del 4% (04/11): il 10% su una carta larga quanto lo schermo e' uno scatto. */
+/* Una carta che si tocca tutta batte del 9% (04/11, 4%; 10/12, +5): il 15% della scritta su una carta larga quanto lo
+   schermo sarebbe uno scatto. */
 @keyframes tap-beat-card {
   0%, 100% { scale: 1; }
-  40% { scale: .96; }
+  40% { scale: .91; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .is-tapped-icon { animation: tap-beat .28s ease-in-out; }

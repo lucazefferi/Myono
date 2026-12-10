@@ -218,9 +218,10 @@
              `pathLength="100"`: l'arco è la percentuale, senza conti sul raggio.
              id e data-anchor-wins: «Pasto» della barra delle azioni porta qui, e ci deve arrivare sempre (Luca, 02/11; app.js,
              «la pagina si ricorda dov'era»). */-->
-        <ul class="macro-rings" id="macro-oggi" data-anchor-wins data-when-seen
-            th:attr="data-opens-history=@{${foodPage}(settimana=true)} + '#settimana'">
+        <ul class="macro-rings" id="macro-oggi" data-anchor-wins data-when-seen>
+            <!--/* Ogni pastiglia apre lo storico e batte da sola al tocco (10/12): l'attributo sulla casella, non sull'elenco. */-->
             <li th:each="macro : ${nutrition.macros()}" class="macro-ring"
+                th:attr="data-opens-history=@{${foodPage}(settimana=true)} + '#settimana'"
                 th:classappend="'macro-' + ${macro.id()} + (${macro.target() != null and macro.bar().over()} ? ' is-over' : '')">
                 <span class="macro-ring-dial">
                     <svg viewBox="0 0 44 44" aria-hidden="true" focusable="false">

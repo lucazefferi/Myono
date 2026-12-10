@@ -9665,7 +9665,10 @@ window.myonoDito = (function () {
 
   var TAPPABLE = 'button, [role="button"], .btn, summary, label[for], .orb-x, .page-top-sign, .week-nav, '
       + '.mic-fab, .bottom-bar a, [data-sheet-open], [data-sheet-close], a.running-workout, '
-      + 'a.record-open, a.event-row-open, a.memory-row-edit, a.plan-read-replace, a.tile-open, a[href]';
+      + 'a.record-open, a.event-row-open, a.memory-row-edit, a.plan-read-replace, a.tile-open, a[href], '
+      // Un elemento che si tocca senza essere un bottone o un collegamento (10/12, Davide: «tutti gli elementi interagibili
+      // in app devono averlo sempre»): le pastiglie del box dell'alimentazione, e ogni nuovo con data-tappable.
+      + '[data-opens-history], [data-tappable]';
   /*
    * Le caselle che SONO il comando (23/10, cerchiate sulla home: «devono presentare la stessa animazione di "battito"
    * degli altri elementi interagibili»): «Bruciate oggi», «Passi» e «Sonno», e le medie della pagina dell'andamento,

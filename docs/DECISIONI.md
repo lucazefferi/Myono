@@ -732,6 +732,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 (21) — Le barre di avanzamento sono onde fin dove sono cariche, sette gobbe su una barra piena
 - 2026-12-10 (2) — Il promemoria del piano alimentare si apre: i piatti del prossimo pasto, poi «Il tuo piano di oggi»; il piano lascia «Dettagli alimentazione»
 - 2026-12-10 (11) — Il box dell'alimentazione: un numero apre lo storico; Galleria e File si aprono sopra l'inquadratura e la stima parte da sola
+- 2026-12-10 (12) — Una foto che non mostra un pasto non si stima: il modello dice cosa vede, e il server rifiuta schermate, menu ed elenchi
 - 2026-11-30 (9) — L'indolenzimento e il posto di un dolore già detto non sono una diagnosi: il commento di «Oggi» non viene più scartato
 
 ### Interfaccia e marchio
@@ -1115,6 +1116,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-10 (3) — Ogni piega si apre toccandola tutta, non solo la V: una regola sola, `pieghe.js`
 - 2026-12-10 (4) — «Sincronizza» in alto: frecce più grandi, l'anello che si riempie, la durata doppia e la spunta alla fine
 - 2026-12-10 (5) — Gli avvisi a comparsa stanno sotto la barra in alto anche nell'app: la barra di stato del telefono si conta
+- 2026-12-10 (13) — Ogni elemento interagibile batte al tocco, regola obbligatoria, e il battito è cinque punti più fondo
 - 2026-12-10 (6) — La sincronizzazione del telefono regge la folla: un tetto per tutto il server, la lettura all'apertura sparsa di qualche secondo, e i giorni uguali non si riscrivono
 
 ### Mobile e integrazioni
@@ -60431,4 +60433,39 @@ Ora:
 pagina non può aprire dritta la libreria. Ci vorrebbe un plugin nativo (`@capacitor/camera`) e una build nuova delle app; il
 menu almeno ora sta sopra l'inquadratura. Dove il telefono non lascia scrivere i file di un campo, Galleria e File fanno come
 prima.
+
+## 2026-12-10 (12) — Una foto che non mostra un pasto non si stima: il modello dice cosa vede, e il server rifiuta schermate, menu ed elenchi
+
+Davide, alle 22:26, subito dopo la stima che parte da sola per le foto della galleria (2026-12-10 (11)): *«Abbiamo un ENORME
+problema, ho caricato quello screen per testare e ha stimato quella roba lì»*. La foto era la cattura del box
+dell'alimentazione; sotto gli anelli «Oggi dal piano · Cena: merluzzo in umido con pomodorini 180 g, patate prezzemolate
+250 g, zucchine trifolate». Il modello l'ha letta come la cena mangiata: 580 kcal registrate. Il prompt diceva già «se non è
+cibo, {"description":null}», e non è bastato: le parole che nominano dei cibi, con le grammature, sono state prese per i cibi.
+
+Ora, con delle foto, il modello deve dire che cosa mostrano (`photo`): `food` (cibo o bevanda davanti alla fotocamera),
+`label` (la confezione o l'etichetta), `other` per tutto il resto - una schermata di telefono o di computer, un'app, un grafico,
+un menu, una ricetta, una lista della spesa, un piano alimentare, un elenco scritto. **Il server non si fida della
+descrizione**: con delle foto stima solo se `photo` è `food` o `label`, e senza il campo rifiuta. Il rifiuto dice «Nella foto
+non vedo un pasto: fotografa il piatto o l'etichetta, oppure scrivi cosa hai mangiato.», toglie la foto dalla casella come gli
+altri rifiuti della foto, e la foto non conta fra quelle del giorno (`photoUnread`). Con delle parole scritte accanto a una foto
+che non è un pasto, si rifiuta lo stesso: è più facile riscrivere senza foto che capire quale delle due voleva dire.
+
+**Prove**: `TheModelsFreeTextIsCheckedTest` (una schermata stimata con `other`, una senza il campo, un `null`: tutte e tre
+rifiutate, e la foto torna fra quelle del giorno).
+
+*Non fatto, di proposito*: il pasto delle 22:26 resta registrato; si toglie dalla sua riga. Il controllo è del modello che
+guarda la foto: una schermata che il modello chiama `food` passerebbe, ma deve sbagliare due volte, sul campo e sulla regola.
+
+## 2026-12-10 (13) — Ogni elemento interagibile batte al tocco, regola obbligatoria, e il battito è cinque punti più fondo
+
+Davide, 10/12 sera: *«Le pastiglie del box alimentazione devono avere animazione [di] battito a tocco, tutti gli elementi
+interagibili in app devono averlo sempre, nuova regola obbligatoria e aumenta di un 5% l'animazione così si vede meglio»*. Le
+tre pastiglie dei macro e la testata delle calorie aprivano lo storico (2026-12-10 (11)) ma non battevano: non sono bottoni né
+collegamenti, e `TAPPABLE` non le conosceva.
+
+- **La regola** (in `src/main/resources/CLAUDE.md`): ogni elemento che risponde al tocco batte. Bottoni, collegamenti, pieghe ed
+  etichette lo fanno da soli; un elemento qualsiasi che si tocca per uno script porta `data-tappable`, o un attributo già in
+  `TAPPABLE` come `data-opens-history`. `EveryTapIsFeltTest` tiene i due attributi in `TAPPABLE` e le pastiglie con il loro.
+- **Le pastiglie battono una per una**: `data-opens-history` sta su ogni casella e non sull'elenco.
+- **Cinque punti più fondo**: l'icona si stringe del 25% (era 20), la scritta del 15% (era 10), la carta del 9% (era 4).
 
