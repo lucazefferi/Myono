@@ -39,6 +39,10 @@
     <div class="muscle-map-scale" aria-hidden="true">
         <span th:text="#{musclemap.less}">meno</span><span class="muscle-map-bar"></span><span th:text="#{musclemap.more}">più</span>
     </div>
+    <!--/* Il riepilogo del coach, sotto le figure e sopra i gruppi (10/12): solo sulla pagina della seduta, dove c'è workout. */-->
+    <th:block th:if="${workout != null}" th:with="inCard=true">
+        <div th:replace="~{fragments/workout-tracker :: summaryBox}"></div>
+    </th:block>
     <ul class="muscle-map-list">
         <th:block th:each="group : ${map.top(6)}">
             <li th:replace="~{fragments/muscle-map :: row(${group})}"></li>
