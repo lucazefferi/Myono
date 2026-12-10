@@ -29,10 +29,26 @@ public class ExercisePhotoController {
         this.catalog = catalog;
     }
 
+    /** Says whether the name is hand-written: neither linked nor recognised, so the card asks for its muscle group. */
+    static final String HAND_WRITTEN = "X-Hand-Written";
+
+    /**
+     * The thumbnail of the exercise, by its id or, without one, by the name Java recognises (10/12); the header
+     * {@link #HAND_WRITTEN} tells the card of a schedule being written whether to ask for the muscle group.
+     */
     @GetMapping("/esercizi/miniatura")
-    public String thumb(@RequestParam(name = "id", required = false) String id, Model model) {
+    public String thumb(@RequestParam(name = "id", required = false) String id,
+            @RequestParam(name = "nome", required = false) String name, Model model,
+            jakarta.servlet.http.HttpServletResponse response) {
         boolean wellFormed = id != null && ExerciseCatalog.ID.matcher(id).matches();
-        model.addAttribute("photo", wellFormed ? catalog.withPhotos(id) : null);
+        String linked = wellFormed ? id : null;
+        String typed = name == null ? null : name.strip();
+        if (typed != null && typed.length() > app.myono.dto.TextLimits.EXERCISE_NAME) {
+            typed = typed.substring(0, app.myono.dto.TextLimits.EXERCISE_NAME);
+        }
+        model.addAttribute("photo", catalog.withPhotos(linked, typed));
+        response.setHeader(HAND_WRITTEN, catalog.isHandWritten(linked, typed) && typed != null && !typed.isEmpty()
+                ? "1" : "0");
         return THUMB;
     }
 }

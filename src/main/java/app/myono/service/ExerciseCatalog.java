@@ -329,6 +329,14 @@ public final class ExerciseCatalog {
     }
 
     /**
+     * A row neither linked nor recognised by its name (10/12, Davide, circling the list on «Crunch su panca»: a name the
+     * catalogue reads is not asked about). The one that asks for its muscle group and how it is done.
+     */
+    public boolean isHandWritten(String id, String name) {
+        return id == null && recognised(name).isEmpty();
+    }
+
+    /**
      * How the exercise of a row is done, from the catalogue: its link, or else the exercise its name is (10/12); null when
      * neither. What «Come si esegue» shows while nobody has written their own.
      */

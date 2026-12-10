@@ -282,7 +282,6 @@ public class WorkoutSessionController {
                     }
                     model.addAttribute("trends", sessions.loadTrends(userId, sessionId));
                     model.addAttribute("howTo", sessions.howTo(userId, sessionId));
-                    model.addAttribute("muscleChoices", sessions.muscleChoices(userId, sessionId));
                     addMuscleMap(model, userId, workout);
                     addHeavyLegs(model, userId, sessionId);
                     model.addAttribute("painAdvice", sessions.painAdvice(userId, workout,
@@ -581,35 +580,6 @@ public class WorkoutSessionController {
      * tracker intero con «già chiuso», e {@code HX-Retarget} lo mette al suo posto
      * ({@link #answerWithCard}).
      */
-    /**
-     * The muscle group of an exercise the catalogue does not know, from the list of its card (10/12, Davide). In any state
-     * of the workout: it decides «Muscoli al lavoro», which a finished workout shows. With the script nothing is swapped.
-     */
-    @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/muscle")
-    public String chooseMuscle(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
-            @RequestParam(name = "muscle", required = false) String muscle,
-            @RequestHeader(value = "HX-Request", required = false) String htmx, HttpServletResponse response) {
-        sessions.chooseMuscle(currentUser.get().id(), sessionId, exerciseId, muscle);
-        if (htmx != null) {
-            response.setStatus(HttpServletResponse.SC_NO_CONTENT);
-            return null;
-        }
-        return "redirect:/sessions/" + sessionId + "#session-exercise-" + exerciseId;
-    }
-
-    /** «Come si esegue» of a hand-written exercise, from its card (10/12, Davide). Like the muscle group: in any state. */
-    @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/how")
-    public String writeHowTo(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
-            @RequestParam(name = "how", required = false) String how,
-            @RequestHeader(value = "HX-Request", required = false) String htmx, HttpServletResponse response) {
-        sessions.writeHowTo(currentUser.get().id(), sessionId, exerciseId, how);
-        if (htmx != null) {
-            response.setStatus(HttpServletResponse.SC_NO_CONTENT);
-            return null;
-        }
-        return "redirect:/sessions/" + sessionId + "#session-exercise-" + exerciseId;
-    }
-
     @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/note")
     public String updateNote(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
             @RequestParam(required = false) String note,
@@ -1385,8 +1355,6 @@ public class WorkoutSessionController {
         model.addAttribute("trends", sessions.loadTrends(reader, workout.id()));
         // «Come si esegue» della scheda (12/10): viaggia con ogni carta, come le miniature, o sparirebbe dopo una spunta.
         model.addAttribute("howTo", sessions.howTo(reader, workout.id()));
-        // Il gruppo muscolare di un esercizio scritto a mano (10/12): viaggia con ogni carta, come «Come si esegue».
-        model.addAttribute("muscleChoices", sessions.muscleChoices(reader, workout.id()));
         addHeavyLegs(model, reader, workout.id());
         // L'avviso del dolore sopra gli esercizi (lotto 2, 06/10): viaggia con ogni carta, come le miniature.
         model.addAttribute("painAdvice", sessions.painAdvice(reader, workout, LocaleContextHolder.getLocale()));

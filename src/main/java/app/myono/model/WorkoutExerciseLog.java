@@ -125,10 +125,6 @@ public class WorkoutExerciseLog {
     @Column(name = "muscle", length = 20)
     private String muscle;
 
-    /** How a hand-written exercise added at the gym is done, in the athlete's words (V281, 10/12); null until written. */
-    @Column(name = "how_to", length = 300)
-    private String howTo;
-
     /**
      * La nota dell'atleta su questo esercizio. <b>Si legge e non si scrive più.</b>
      *
@@ -345,14 +341,6 @@ public class WorkoutExerciseLog {
 
     public void muscle(String muscle) {
         this.muscle = muscle;
-    }
-
-    public String getHowTo() {
-        return howTo;
-    }
-
-    public void howTo(String howTo) {
-        this.howTo = howTo;
     }
 
     public boolean isNoteKept() {

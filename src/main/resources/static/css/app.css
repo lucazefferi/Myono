@@ -22913,24 +22913,8 @@ html.is-typing .actions-bar { visibility: hidden; }
 .muscle-map .ai-summary .ai-feedback-body { padding: 0; border: 0; background: none; box-shadow: none; font-size: 15px; line-height: 1.5; }
 .muscle-map .ai-summary .ai-feedback-foot { margin-top: 4px; padding: 0; }
 .muscle-map .ai-summary .advice-more > summary { min-height: 44px; }
-/* Il gruppo muscolare di un esercizio scritto a mano (10/12): la frase e la tendina sopra le serie. */
-.session-muscle { display: grid; gap: 6px; margin: 0 0 10px; }
-.session-exercise label.session-muscle-ask {
-  margin: 0;
-  font-family: var(--sans);
-  font-size: 13.5px;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--mut);
-  line-height: 1.35;
-}
 .session-muscle-select { min-height: 44px; width: 100%; }
 .session-muscle-select.is-empty { color: var(--mut); border-color: var(--accent-line); }
-/* Un esercizio scritto a mano (10/12): il gruppo e «Come si esegue» insieme, sopra le serie. */
-.session-handmade { display: grid; gap: 12px; margin: 0 0 12px; }
-.session-handmade .session-muscle { margin: 0; }
-.session-how-write { display: grid; gap: 6px; }
-.session-how-field { width: 100%; min-height: 64px; resize: vertical; font-size: 15px; line-height: 1.4; }
 /* La stessa domanda sulla carta di una scheda (fragments/muscle-ask.html). */
 .muscle-ask[hidden] { display: none; }
 .muscle-ask { display: grid; gap: 6px; margin: 12px 0 0; }
@@ -22941,10 +22925,18 @@ html.is-typing .actions-bar { visibility: hidden; }
   casella «Gamba singola» / «Braccio singolo» spuntata. Solo nell'esecuzione: il vetro degli altri bottoni resta com'e'.
   Con l'id del tracker, che pesa piu' delle regole di Galassia sul bottone pieno.
 */
+/* Leggibile in ogni tavolozza (10/12, Davide: «su alcuni tipi di gradienti è illeggibile»): in Chrome e Tiffany il secondo
+   colore è quasi bianco, e la scritta bianca spariva. Un velo scuro sopra il gradiente e l'ombra della scritta. */
 #workout-tracker .session-actions-finish .btn-primary:not(:disabled) {
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(rgb(8 10 22 / .28), rgb(8 10 22 / .28)),
     linear-gradient(90deg, var(--accent), var(--accent-2));
+  text-shadow: 0 1px 2px rgb(0 0 0 / .6), 0 0 12px rgb(0 0 0 / .35);
+  font-weight: 500;
+  /* Dal bordo, senza ripetersi (10/12, Davide, con le due estremita' cerchiate): con l'origine nel riquadro interno il
+     gradiente ricominciava nel bordo trasparente di 1,5 punti, e ai due capi si vedeva una striscia dell'altro colore. */
+  background-origin: border-box;
+  background-repeat: no-repeat;
   border-color: transparent;
   color: #fff;
   box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--accent) 70%, transparent),
@@ -22967,7 +22959,7 @@ html.is-typing .actions-bar { visibility: hidden; }
 #workout-tracker .session-single > .session-single-box:checked {
   border-color: transparent;
   background: url('/img/segni/spunta-bianca.svg') center / 16px no-repeat,
-              linear-gradient(135deg, var(--accent), var(--accent-2));
+              linear-gradient(135deg, var(--accent), var(--accent-2)) border-box no-repeat;
 }
 #workout-tracker .session-single > .session-single-box:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 /* La testata delle calorie e i tre anelli aprono lo storico (10/12): si toccano. */

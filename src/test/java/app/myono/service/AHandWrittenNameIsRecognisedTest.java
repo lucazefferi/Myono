@@ -48,5 +48,7 @@ class AHandWrittenNameIsRecognisedTest {
         assertThat(CATALOG.recognised("")).isEmpty();
         assertThat(CATALOG.withPhotos(null, "Il giro della morte")).isNull();
         assertThat(CATALOG.groupOf("Il giro della morte")).isNull();
+        assertThat(CATALOG.isHandWritten(null, "Il giro della morte")).as("non si riconosce: si chiede").isTrue();
+        assertThat(CATALOG.isHandWritten(null, "Crunch su panca")).as("si riconosce: non si chiede").isFalse();
     }
 }
