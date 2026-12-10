@@ -265,11 +265,14 @@
         </form>
     </details>
     <!--/* Sync with the phone's health store (10/12, Luca: «Aggiungi un bottone così in alto a dx che sincronizza con stessa
-         animazione»): only in the app, after the palette (Luca: «Bottone sincro e palette invertili»). It turns while a read
-         runs (health-sync.js says so); a tap away from the Home goes there and reads (app.js, «Sincronizza in alto»). */-->
+         animazione»): only in the app, after the palette (Luca: «Bottone sincro e palette invertili»). While a read runs the
+         arrows turn and the ring fills, then the ring closes and the tick shows (health-sync.js, markTop); a tap away from
+         the Home goes there and reads (app.js, «Sincronizza in alto»). */-->
     <a th:if="${nativeApp == true}" class="rbtn top-sync" th:href="@{/dashboard}" data-health-sync-top
        th:attr="aria-label=#{health.sync},title=#{health.sync}">
         <th:block th:replace="~{fragments/icons :: icon('sync')}"></th:block>
+        <svg class="top-sync-ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20.75" pathLength="100"/></svg>
+        <svg class="top-sync-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 12.3l2.3 2.3 4.5-4.7" pathLength="1"/></svg>
     </a>
 
     <!--/*

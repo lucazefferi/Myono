@@ -74,11 +74,24 @@ class TheSyncSitsAtTheTopTest {
         assertThat(page(false)).doesNotContain("data-health-sync-top");
     }
 
-    /** What a tap does is run for real in mobile/tests/top-sync.test.mjs; here, only the turn the button wears. */
+    /** What a tap does, and when the ring closes and the tick shows, run for real in mobile/tests/top-sync.test.mjs. */
     @Test
     void itTurnsWhileAReadRuns() throws Exception {
         assertThat(Path.of("mobile/tests/top-sync.test.mjs")).exists();
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"));
         assertThat(css).contains("nav.top .top-sync.is-syncing .ico { animation: top-sync-turn 1s linear infinite; }");
+        assertThat(css).contains("nav.top .top-sync.is-closing .top-sync-ring circle { animation: none; "
+                + "transition: stroke-dashoffset var(--sync-close, 600ms) linear; }");
+        assertThat(css).contains("nav.top .top-sync.is-done .top-sync-tick path { opacity: 1;");
+    }
+
+    /** The ring and the tick are inside the button, so the class health-sync.js puts on it reaches them. */
+    @Test
+    void theRingAndTheTickAreInTheButton() throws Exception {
+        String app = page(true);
+        int sync = app.indexOf("data-health-sync-top");
+        String button = app.substring(sync, app.indexOf("</a>", sync));
+        assertThat(button).contains("<svg class=\"top-sync-ring\"").contains("pathLength=\"100\"");
+        assertThat(button).contains("<svg class=\"top-sync-tick\"");
     }
 }

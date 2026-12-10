@@ -2,18 +2,25 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
 
 // The sync button at the top of the app (10/12) runs health-sync.js for real here, on a fake page and a fake phone: the
 // review found a tap that read and never redrew the Home, and a tap that did nothing for ever when the phone did not answer.
 const SOURCE = readFileSync(new URL('../../src/main/resources/static/js/health-sync.js', import.meta.url), 'utf8');
 const TODAY = '2026-12-10';
 
-function page({ path = '/dashboard', off = '', consented = 'true', phone = 'ok', readBlock = false, flag = null } = {}) {
+function page({ path = '/dashboard', off = '', consented = 'true', phone = 'ok', readBlock = false, flag = null,
+  clock = null } = {}) {
+  const ring = { style: {}, getBoundingClientRect: () => ({}) };
   const top = {
     classes: new Set(),
     attributes: {},
+    style: { setProperty(name, value) { top.style[name] = value; } },
     classList: { toggle(name, on) { if (on) top.classes.add(name); else top.classes.delete(name); } },
     setAttribute(name, value) { top.attributes[name] = value; },
+    querySelector: (selector) => (selector === '.top-sync-ring circle' ? ring : null),
   };
   const card = {
     // Read seconds ago: the automatic read on opening is not due, so every read here is the tap's.
@@ -33,7 +40,8 @@ function page({ path = '/dashboard', off = '', consented = 'true', phone = 'ok',
   status.catch(() => {});
   const native = phone === 'none' ? undefined : {
     status: () => status,
-    readSteps: () => Promise.resolve({ version: 1, provider: 'HEALTHKIT', days: [{ date: TODAY, steps: 4200 }] }),
+    readSteps: () => (phone === 'breaks' ? Promise.reject(new Error('BROKEN'))
+      : Promise.resolve({ version: 1, provider: 'HEALTHKIT', days: [{ date: TODAY, steps: 4200 }] })),
   };
   const window = {
     document: {
@@ -67,13 +75,32 @@ function page({ path = '/dashboard', off = '', consented = 'true', phone = 'ok',
       }
       return { status: 204, ok: true, type: 'basic', json: async () => null };
     },
-    setTimeout, clearTimeout, setInterval: () => 0, AbortController, Date, Promise, Number, JSON, String, Array, Set,
+    setTimeout: clock ? clock.setTimeout : setTimeout, clearTimeout: clock ? clock.clearTimeout : clearTimeout,
+    setInterval: () => 0, getComputedStyle: () => ({ strokeDashoffset: '57' }), AbortController, Date, Promise, Number, JSON, String, Array, Set,
     Error, Object, Math, RegExp,
   };
   window.window = window;
   window.globalThis = window;
   vm.runInNewContext(SOURCE, window);
-  return { window, top, redraws, went, session };
+  return { window, top, ring, redraws, went, session };
+}
+
+// A clock the test moves by hand: the button's timers wait for it, the read's own never fire.
+function handClock() {
+  const pending = new Map();
+  let next = 1;
+  return {
+    pending,
+    setTimeout(work, ms) { pending.set(next, { work, ms }); return next++; },
+    clearTimeout(id) { pending.delete(id); },
+    // Runs the one timer waiting for exactly this long, and says it was there.
+    fire(ms) {
+      for (const [id, timer] of pending) {
+        if (timer.ms === ms) { pending.delete(id); timer.work(); return true; }
+      }
+      return false;
+    },
+  };
 }
 
 const settle = () => new Promise((done) => setTimeout(done, 20));
@@ -134,4 +161,55 @@ test('a tap from another page landing on a phone that refuses goes to Sincronizz
   await settle();
   assert.deepEqual(went, ['/connections#salute']);
   assert.equal(top.classes.has('is-syncing'), false);
+});
+
+test('the ring closes for as long again as the read lasted, never in a flash and never for minutes', () => {
+  const { topCloseMs } = require('../../src/main/resources/static/js/health-sync.js');
+  assert.equal(topCloseMs(1500), 1500);
+  assert.equal(topCloseMs(40), 600);
+  assert.equal(topCloseMs(90000), 6000);
+  assert.equal(topCloseMs(Number.NaN), 600);
+});
+
+test('a read that worked: the arrows keep turning while the ring closes, then the tick shows for five seconds', async () => {
+  const clock = handClock();
+  const { window, top, ring } = page({ clock });
+  await settle();
+  window.myonoHealthSyncNow();
+  await settle();
+  assert.equal(top.classes.has('is-syncing'), true, 'still turning after the read');
+  assert.equal(top.classes.has('is-closing'), true);
+  assert.equal(ring.style.strokeDashoffset, '0', 'the ring closes from where the fill got to');
+  assert.equal(top.attributes['aria-busy'], 'false', 'the read itself is over');
+  assert.equal(clock.fire(Number.parseInt(top.style['--sync-close'], 10)), true);
+  assert.equal(top.classes.has('is-syncing'), false);
+  assert.equal(top.classes.has('is-done'), true);
+  assert.equal(clock.fire(5000), true);
+  assert.equal(top.classes.has('is-done'), false);
+  assert.equal([...clock.pending.values()].some((t) => t.ms === 5000), false, 'nothing left waiting');
+});
+
+test('a read that failed stops at once, with no tick', async () => {
+  const clock = handClock();
+  const { window, top } = page({ clock, phone: 'breaks' });
+  await settle();
+  window.myonoHealthSyncNow();
+  await settle();
+  assert.equal(top.classes.has('is-syncing'), false);
+  assert.equal(top.classes.has('is-closing'), false);
+  assert.equal(top.classes.has('is-done'), false);
+});
+
+test('a new read during the tick starts the ring again and drops the old timers', async () => {
+  const clock = handClock();
+  const { window, top } = page({ clock });
+  await settle();
+  window.myonoHealthSyncNow();
+  await settle();
+  clock.fire(Number.parseInt(top.style['--sync-close'], 10));
+  assert.equal(top.classes.has('is-done'), true);
+  window.myonoHealthSyncNow();
+  assert.equal(top.classes.has('is-done'), false);
+  assert.equal(top.classes.has('is-syncing'), true);
+  assert.equal(clock.fire(5000), false, 'the old tick does not put the button out under the new read');
 });
