@@ -34,7 +34,7 @@ class DietReminderTest {
         assertThat(reminder.when()).isEqualTo(DietReminder.When.NEXT);
         assertThat(reminder.meal().name()).isEqualTo("Pasto 3");
         assertThat(reminder.day()).as("the card opens today's list").isSameAs(today);
-        assertThat(today.pastCount()).isEqualTo(2);
+        assertThat(today.meals()).filteredOn(DietToday.Meal::past).hasSize(2);
         assertThat(today.meals()).extracting(DietToday.Meal::past).containsExactly(true, true, false);
     }
 
@@ -56,7 +56,20 @@ class DietReminderTest {
         assertThat(today.when()).isEqualTo(DietReminder.When.TODAY);
         assertThat(today.when().dayTitle()).isEqualTo("nutrition.plan.day.today");
         assertThat(today.meal().name()).isEqualTo("Pasto 1");
-        assertThat(untimed.pastCount()).isZero();
+        assertThat(untimed.meals()).filteredOn(DietToday.Meal::past).isEmpty();
+    }
+
+    /** Review of 10/12: a plan from Monday to Friday left Friday evening with no way to today's plan from the Home. */
+    @Test
+    @DisplayName("dopo l'ultimo pasto e niente domani, l'ultimo di oggi: il piano del giorno si apre ancora")
+    void afterTheLastWithNothingTomorrow() {
+        DietToday evening = DietToday.of(plan("08:00", "13:00", "20:00"), DayOfWeek.FRIDAY, LocalTime.of(22, 0));
+        DietReminder reminder = DietReminder.of(evening, () -> new DietToday(List.of()));
+
+        assertThat(reminder).isNotNull();
+        assertThat(reminder.when()).isEqualTo(DietReminder.When.TODAY);
+        assertThat(reminder.meal().name()).isEqualTo("Pasto 3");
+        assertThat(reminder.day()).isSameAs(evening);
     }
 
     @Test
@@ -91,7 +104,7 @@ class DietReminderTest {
             DietReminder reminder = DietReminder.of(today, () -> null);
             assertThat(reminder.meal().name()).as("alle %s", at.now()).isEqualTo(at.meal());
             assertThat(reminder.when()).isEqualTo(DietReminder.When.TODAY);
-            assertThat(today.pastCount()).as("alle %s", at.now()).isEqualTo(at.past());
+            assertThat(today.meals()).filteredOn(DietToday.Meal::past).as("alle %s", at.now()).hasSize((int) at.past());
             assertThat(today.untimed()).isFalse();
         }
         assertThat(DietToday.windowOf("Spuntino serale")).as("dopo cena").isEqualTo(LocalTime.of(21, 0));

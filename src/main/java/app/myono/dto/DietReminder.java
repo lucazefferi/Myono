@@ -9,7 +9,8 @@ package app.myono.dto;
  * meals have no time: the card vanished exactly when the athlete opened the app in the evening. Now it always has a meal when
  * the plan has any: the next one today, or - with no time written - the one of now by the window of its name (breakfast from
  * midnight, a snack from 9, lunch from 12, an afternoon snack from 15, dinner from 19; {@link DietToday#windowOf}), or the
- * first of today when a name is not one of those, or after the last one the first of tomorrow.
+ * first of today when a name is not one of those, or after the last one the first of tomorrow - and with
+ * nothing tomorrow today's last, so the day's plan still opens.
  *
  * <p>{@code day} is the plan of the day the meal belongs to: tapping the card opens the meal's dishes and then the list of
  * that day (Luca, 10/12).
@@ -37,7 +38,7 @@ public record DietReminder(DietToday.Meal meal, When when, DietToday day) {
     }
 
     /**
-     * The reminder for the home, or null when the plan has nothing to remind.
+     * The reminder for the home, or null when the plan has no meal today nor tomorrow.
      *
      * @param today    the plan read against today's weekday and the athlete's clock
      * @param tomorrow the plan read against tomorrow's weekday, from midnight; asked only when today has nothing left
@@ -55,9 +56,14 @@ public record DietReminder(DietToday.Meal meal, When when, DietToday day) {
         }
         DietToday after = tomorrow.get();
         if (after == null || after.isEmpty()) {
-            return null;
+            return today == null || today.isEmpty() ? null : lastOf(today);
         }
         DietToday.Meal first = after.next() != null ? after.next() : after.meals().get(0);
         return new DietReminder(first, When.TOMORROW, after);
+    }
+
+    /** Today's last meal, past: with nothing tomorrow the day's plan still opens from the Home (review of 10/12). */
+    private static DietReminder lastOf(DietToday today) {
+        return new DietReminder(today.meals().get(today.meals().size() - 1), When.TODAY, today);
     }
 }

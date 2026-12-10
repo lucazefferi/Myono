@@ -35,11 +35,6 @@ public record DietToday(List<Meal> meals, boolean byWindow) {
     static final LocalTime DINNER = LocalTime.of(19, 0);
     static final LocalTime EVENING_SNACK = LocalTime.of(21, 0);
 
-    /** How many of the day's meals have their time behind: «4 di 5» beside «Dal tuo piano». */
-    public long pastCount() {
-        return meals == null ? 0 : meals.stream().filter(Meal::past).count();
-    }
-
     /**
      * Whether the clock cannot tell which meal is the one of now: no meal says when, and their names are not the ones the
      * windows know ({@link #byWindow} false).
@@ -67,7 +62,7 @@ public record DietToday(List<Meal> meals, boolean byWindow) {
 
     /**
      * @param kcal the calories the plan writes for the meal, or null where it writes none
-     * @param past whether its time has gone by: the tick of «Dal tuo piano» on the home (01/12, the approved mock). Only the
+     * @param past whether its time has gone by: the tick in the day's list of the open reminder (01/12, the approved mock). Only the
      *             clock says it, not the meals logged: a plan's «Pranzo» and a photo of a plate are not matched to each other
      * @param items the dishes one by one, for the detail of the meal that opens from the reminder (10/12)
      */

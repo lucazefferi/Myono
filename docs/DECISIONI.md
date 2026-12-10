@@ -60065,6 +60065,9 @@ tutti i pasti, con la spunta, in fondo ai dettagli, dove si arrivava solo aprend
   `DietReminder.day()`. Aprire «Domani dal piano» e trovare i pasti di oggi tutti spuntati non diceva niente.
 - **Senza pasti né oggi né domani** il promemoria dice «Oggi dal piano» e «Nessuna ricetta per oggi», e non si apre: la
   regola dell'11/10 («se c'è ma non per quel giorno indica "nessuna ricetta per oggi"») stava nei dettagli, e resta.
+- **Dopo l'ultimo pasto, con niente domani** (un piano dal lunedì al venerdì, il venerdì sera) il promemoria ricorda l'ultimo
+  pasto di oggi, con la spunta, e si apre sul piano di oggi: senza, quella sera il piano del giorno non si raggiungeva più
+  dalla Home, mentre fino a oggi stava nei dettagli (revisione indipendente del 10/12, `DietReminder.lastOf`).
 - **Esce il conto «4 di 5»** accanto a «DAL TUO PIANO»: con l'occhiello sulla carta il titoletto non c'è più, e le spunte
   dicono la stessa cosa (`nutrition.plan.past` tolta).
 - «Oggi mangi» di «Piano alimentare» (`/diet`) non cambia.
