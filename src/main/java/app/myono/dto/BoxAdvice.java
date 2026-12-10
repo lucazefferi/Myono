@@ -199,6 +199,22 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
      * @return the closing question, or null when the advice does not end in one
      */
     public String closingQuestion() {
+        String text = plainText();
+        if (text == null || !text.endsWith("?")) {
+            return null;
+        }
+        // Back to the start of the last sentence. Not the whole paragraph: the card says several
+        // things and only the last of them was addressed to the athlete.
+        String question = text.substring(lastSentenceStart(text)).strip();
+        return question.length() < 2 ? null : question;
+    }
+
+    /**
+     * The advice as the athlete read it on the card, without the tags and without the diagnosis note; null without advice.
+     * What the chat puts before an answer typed under a card that does not end in a question (10/12, Davide: «box per
+     * rispondere alle valutazioni e approfondire»), so the coach knows what is being answered.
+     */
+    public String plainText() {
         if (html == null) {
             return null;
         }
@@ -209,13 +225,7 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
                 .replace("&nbsp;", " ").replace("&#39;", "'").replace("&amp;", "&")
                 .replaceAll("\s+", " ")
                 .strip();
-        if (!text.endsWith("?")) {
-            return null;
-        }
-        // Back to the start of the last sentence. Not the whole paragraph: the card says several
-        // things and only the last of them was addressed to the athlete.
-        String question = text.substring(lastSentenceStart(text)).strip();
-        return question.length() < 2 ? null : question;
+        return text.isEmpty() ? null : text;
     }
 
     /**

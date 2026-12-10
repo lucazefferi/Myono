@@ -711,6 +711,11 @@ dentro a un `summary` e' un titolo che si apre, e la spiegazione spingeva giu' l
 all'angolo quando la loro testata si ritocca (verifica delle regole del taglio 7, B6, 27/09; il `+` e il «?»
 misurati in `CoachAndChatTakeAFingerTest`).
 
+**Una spiegazione sta solo dove serve davvero** (Davide, 10/12, sulla frase sotto la scala dei muscoli: *«smettila di fare over
+explaining ovunque, non trattiamo l'utente come un idiota per favore, le spiegazioni solo dove davvero servono»*): una carta dice
+il dato, non come leggerlo. Niente frase sotto un grafico o una scala che ripete quello che il disegno mostra, niente «qui
+puoi…» accanto a un comando che si capisce. Il perché e le regole stanno nei documenti; all'atleta serve, al più, il «?».
+
 **Ogni piega si apre toccandola tutta, non solo la V** (Luca, 10/12: *«in qualsiasi pastiglia espandibile e richiudibile deve
 bastare toccarla per aprirla [...] in tutte»*): lo fa `static/js/pieghe.js` per ogni `<details>`, margine compreso. Una piega
 nuova la cui V sta in un contenitore (una carta attorno, una barra con un bottone) mette `data-fold-face` sul contenitore, con

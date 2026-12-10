@@ -645,6 +645,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-09 (4) — La presa per trascinare righe resta solo nella creazione: la scheda salvata si riordina con «Riordina»
 - 2026-12-10 (7) — L'esecuzione della scheda più corta: «Trend» fra i comandi, un esercizio aperto alla volta, «Gamba singola» / «Braccio singolo» con due spunte, e l'appunto che si memorizza
 - 2026-12-10 (8) — «Muscoli al lavoro»: la silhouette dell'atleta con i gruppi colorati per quota del tonnellaggio, nella pagina dell'allenamento
+- 2026-12-10 (9) — Il catalogo da 282 a 462 esercizi, i comandi in fondo sotto la tastiera, meno spiegazioni, e la risposta sotto ogni lettura del coach
 
 ### Nutrizione, peso, check-up e salute
 
@@ -60293,3 +60294,30 @@ il dietro»*); il quarto con le sue, che ha mandato lui (*«Usa queste»*), con 
 tempo o a metri (un plank, una slitta) nemmeno, perché ripetizioni × kg lì non vuol dire niente. Le posizioni dei gruppi sono a
 occhio sul suo disegno: da ritoccare sulle catture se un gruppo cade fuori posto. Le immagini vengono dalla sua cattura a
 risoluzione ridotta: con il file originale si rifanno uguali.
+
+## 2026-12-10 (9) — Il catalogo da 282 a 462 esercizi, i comandi in fondo sotto la tastiera, meno spiegazioni, e la risposta sotto ogni lettura del coach
+
+Davide, 10/12 sera, con quattro catture.
+
+- **«Mancano un sacco di esercizi. Non c'è tapis roulant [...] abbiamo un database enorme e perché mancano??»** Il catalogo era
+  la scelta del 04/10 (*«scegli tu quelli più famosi, magari non tutti e 800»*) più i 78 di RepDB del 24/11: 282. RepDB ne ha
+  708 con il disegno, e 462 non erano entrati. Ne entrano **180**, quelli da palestra: le macchine cardio (tapis roulant, camminata
+  in salita, ellittica, stair climber), il multipower, il bilanciere EZ, le macchine e i cavi, le varianti a un braccio e a una
+  gamba, trazioni e piegamenti, addominali, glutei, TRX. Nome italiano, sinonimi e indicazione scritti a mano; schema, attrezzo,
+  luogo, carico, muscoli e livello dalle regole di RepDB (`tools/exercise-photos.py` per i disegni). Sei avevano già un
+  esercizio uguale con un altro nome e restano fuori; stretching, yoga, pilates e la «balance dome» pure, di proposito.
+  **Costo**: il catalogo intero è il contesto di chi progetta la scheda (`GymDesigner`), che ora legge circa il 60% di righe in
+  più a ogni scheda: da guardare in `LIMITI.md` alla prossima lettura dei costi.
+- **«Tessera salva scheda deve rimanere sotto la tastiera altrimenti lo spazio rimanente è pochissimo»**: con la tastiera aperta
+  le barre appiccicate in fondo («Crea scheda», «Avanti» dei passi, l'ingresso) tornano al loro posto nel modulo, e quelle fisse
+  (il salva fluttuante, «c'è altro sotto», le barre in basso) si nascondono finché si scrive. Nell'app su iPhone lo dice il guscio
+  (`keyboard-open`); in un browser del telefono `app.js` mette `is-typing` con il fuoco in un campo di testo.
+- **«Elimina questo messaggio e smettila di fare over explaining ovunque»**: via la frase sotto la scala dei muscoli; la regola
+  è in `src/main/resources/CLAUDE.md` («Una spiegazione sta solo dove serve davvero»).
+- **«Aggiungi box per rispondere alle valutazioni e approfondire»**: la riga «Rispondi o chiedi di più», quella di «Oggi», sta
+  sotto la lettura di ogni carta della Home. La risposta va in chat con davanti, come turno del coach, la domanda finale della
+  lettura o, senza domanda, la lettura intera (`BoxAdvice.plainText`), sempre letta dai consigli salvati dell'atleta e mai dal
+  modulo.
+
+*Non fatto, di proposito*: la riga per rispondere sotto il riepilogo della seduta (nella sua pagina) non c'è ancora: il riepilogo
+non è un consiglio della Home, e la chat sa ricevere solo quelli.

@@ -13836,3 +13836,26 @@ document.addEventListener('toggle', function (event) {
     });
   }, true);
 })();
+
+/* ---------------------------------------------------------------------------
+ * «is-typing» on the root while a text field has the focus on a touch screen (10/12, Davide: the save of a schedule stood
+ * on top of the keyboard and left almost no room). The app on iPhone says the same with «keyboard-open»; a phone browser
+ * that shrinks the page for the keyboard would otherwise keep every bar pinned to the bottom above it. The style sheet
+ * puts those bars back in the flow. Not on a desktop, where there is no keyboard to cover anything.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+  if (!window.matchMedia || !window.matchMedia('(pointer: coarse)').matches) return;
+  var TEXT = 'textarea, input:not([type]), input[type="text"], input[type="search"], input[type="email"],'
+    + ' input[type="number"], input[type="tel"], input[type="url"], input[type="password"], [contenteditable="true"]';
+  document.addEventListener('focusin', function (event) {
+    if (event.target.matches && event.target.matches(TEXT)) document.documentElement.classList.add('is-typing');
+  });
+  document.addEventListener('focusout', function () {
+    // The next field takes the focus right after: look once it has.
+    setTimeout(function () {
+      var now = document.activeElement;
+      if (!(now && now.matches && now.matches(TEXT))) document.documentElement.classList.remove('is-typing');
+    }, 0);
+  });
+})();

@@ -265,7 +265,9 @@ public class ChatController {
                 // mostra l'invito al suo posto, e la casella sotto mandava in chat la domanda di ieri, che l'atleta non vede.
                 .filter(advice -> clock == null || !DashboardBox.LOAD.name().equalsIgnoreCase(box.strip())
                         || clock.now(userId).today().equals(advice.day()))
-                .map(BoxAdvice::closingQuestion)
+                // Con la domanda finale, la domanda; senza, la lettura intera (10/12, Davide: «box per rispondere alle
+                // valutazioni e approfondire»): la risposta scritta sotto a una carta arriva al coach con quello a cui risponde.
+                .map(advice -> advice.closingQuestion() != null ? advice.closingQuestion() : advice.plainText())
                 .orElse(null);
     }
 

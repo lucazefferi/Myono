@@ -35,11 +35,6 @@ public record MuscleMap(boolean female, long totalKg, List<Group> groups) {
         }
     }
 
-    /** The whole tonnage in the language of the page. */
-    public String totalLabel(Locale locale) {
-        return kg(totalKg, locale);
-    }
-
     /** The blur of the spots, for the page. */
     public double blur() {
         return MuscleFigure.BLUR;

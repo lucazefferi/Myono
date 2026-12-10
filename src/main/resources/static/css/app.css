@@ -22855,7 +22855,6 @@ details.session-exercise:not([open]) > summary > .session-source > .badge-conclu
   border-radius: 4px;
   background: linear-gradient(90deg, #3d7bff, #ffc828 35%, #ff801e 68%, #f01e32);
 }
-.muscle-map-how { margin: 6px 0 0; font-size: 12.5px; line-height: 1.4; }
 .muscle-map-list { list-style: none; margin: 12px 0 0; padding: 0; }
 .muscle-map-row {
   display: grid;
@@ -22871,3 +22870,17 @@ details.session-exercise:not([open]) > summary > .session-source > .badge-conclu
 .muscle-map-kg { text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .muscle-map-dot { display: block; width: 12px; height: 12px; }
 .muscle-map-more > summary { min-height: 44px; display: flex; align-items: center; color: var(--accent-text); cursor: pointer; }
+
+/* Con la tastiera aperta i comandi fermi in fondo restano sotto la tastiera (10/12, Davide, sul «Crea scheda» sopra la
+   tastiera: «deve rimanere sotto la tastiera altrimenti lo spazio rimanente è pochissimo»). Le barre appiccicate tornano al
+   loro posto nel flusso, in fondo al modulo; quelle fisse si nascondono finché si scrive. «keyboard-open» lo scrive il guscio
+   dell'app su iPhone, «is-typing» app.js nel browser di un telefono, con il fuoco in un campo di testo. */
+html:is(.keyboard-open, .is-typing) .plan-create-wizard.is-stepped .plan-create-nav,
+html:is(.keyboard-open, .is-typing) .plan-create-wizard-ready .gym-brief > .plan-create-nav,
+html:is(.keyboard-open, .is-typing) .plan-create-wizard-ready .gym-proposal > .plan-create-nav,
+html:is(.keyboard-open, .is-typing) .plan-steps.is-stepped .plan-steps-foot,
+html:is(.keyboard-open, .is-typing) .onboarding .onboarding-go { position: static; }
+html:is(.keyboard-open, .is-typing) .more-below,
+html:is(.keyboard-open, .is-typing) .save-float,
+html.is-typing .bottom-bar,
+html.is-typing .actions-bar { visibility: hidden; }

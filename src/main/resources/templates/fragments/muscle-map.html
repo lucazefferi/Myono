@@ -41,7 +41,6 @@
     <div class="muscle-map-scale" aria-hidden="true">
         <span th:text="#{musclemap.less}">meno</span><span class="muscle-map-bar"></span><span th:text="#{musclemap.more}">più</span>
     </div>
-    <p class="muscle-map-how muted" th:text="#{musclemap.how(${map.totalLabel(#locale)})}">Rosso il gruppo che ha lavorato di più.</p>
     <ul class="muscle-map-list">
         <th:block th:each="group : ${map.top(6)}">
             <li th:replace="~{fragments/muscle-map :: row(${group})}"></li>
