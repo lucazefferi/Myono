@@ -60025,14 +60025,22 @@ accende nell'accento; lo dice `health-sync.js` da `setBusy`, quindi gira anche p
 ritorno in primo piano, ogni cinque minuti), come quello di Garmin. Con «riduci movimento» non gira, si spegne un poco.
 **Un tocco**:
 - dove sulla pagina c'è una carta che legge (la Home con il consenso, Sincronizzazioni) legge subito, come «Sincronizza»,
-  senza guardare l'orologio (`window.myonoHealthSyncNow`);
-- altrove porta alla Home, che legge appena il telefono risponde (un segno in `sessionStorage`, valido un minuto);
-- sulla Home senza niente da leggere (nessun consenso) porta a Sincronizzazioni, dove si dà.
+  senza guardare l'orologio (`window.myonoHealthSyncNow`), e **la Home si ridisegna con quello che è arrivato**;
+  Sincronizzazioni no, lì si riscrive il blocco dei dati letti;
+- altrove porta alla Home, che legge appena il telefono risponde (un segno in `sessionStorage`, valido un minuto, che conta
+  solo sulla Home);
+- toccato prima che il telefono risponda, gira subito e legge quando risponde;
+- senza niente da leggere - nessun consenso, tutte le letture spente, un telefono che non risponde o un'app di prima - porta a
+  Sincronizzazioni, dove si sistema. Un tocco non resta mai in attesa per sempre.
+
+La revisione indipendente (10/12) aveva trovato la prima versione che leggeva senza ridisegnare la Home, e un tocco che
+aspettava per sempre un telefono che non rispondeva. Quello che fa un tocco ora si prova facendolo girare, con una pagina e un
+telefono finti (`mobile/tests/top-sync.test.mjs`). Il tondo dei colori si chiama «Colori e stile» per chi legge lo schermo.
 È un collegamento a `/dashboard`: senza script porta alla Home, che legge da sé se è il momento.
 
 **Non fatto, di proposito**: il bottone non chiede al server se l'atleta ha dato il consenso, perché sarebbe una lettura in
 più su ogni pagina; lo scopre la Home. E non c'è un segno di «fatto» a lettura finita: si ferma, e la pagina si aggiorna con
 quello che è arrivato.
 
-`TheSyncSitsAtTheTopTest`, `GalassiaTest.theSelectorOffersBoth`.
+`TheSyncSitsAtTheTopTest`, `GalassiaTest.theSelectorOffersBoth`, `mobile/tests/top-sync.test.mjs`.
 

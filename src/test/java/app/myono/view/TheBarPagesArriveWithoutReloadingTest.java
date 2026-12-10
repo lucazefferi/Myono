@@ -136,9 +136,11 @@ class TheBarPagesArriveWithoutReloadingTest {
         String salute = withoutCodeComments(read(HEALTH));
         // Ogni lettura che ha portato qualcosa ridisegna subito, dentro al giro di passi e sonno (23/11, Luca: «dev'essere
         // immediato l'import»): prima si aspettavano tutti e due.
-        assertThat(salute).as("solo la lettura automatica che ha portato qualcosa chiede di ridisegnare, una per una")
+        // Dal 10/12 anche il tondo in alto fuori da Sincronizzazioni (mobile/tests/top-sync.test.mjs lo fa girare).
+        assertThat(salute).as("solo la lettura automatica, o quella del tondo in alto, che ha portato qualcosa ridisegna")
+                .contains("var redraws = automatic || (fromTop && !root.document.querySelector('[data-health-read]'));")
                 .containsPattern("for \\(var o = 0; o < order\\.length; o\\+\\+\\) \\{[\\s\\S]*?"
-                        + "if \\(automatic && brought && typeof root\\.myonoRidisegnaQui === 'function'\\) \\{"
+                        + "if \\(redraws && brought && typeof root\\.myonoRidisegnaQui === 'function'\\) \\{"
                         + "\\s*root\\.myonoRidisegnaQui\\(\\);");
         // I passi e il sonno ridisegnano la Home prima della lettura lunga degli allenamenti (09/11, «La home non è aggiornata»).
         assertThat(salute.indexOf("root.myonoRidisegnaQui();")).as("il primo ridisegno viene prima degli allenamenti")

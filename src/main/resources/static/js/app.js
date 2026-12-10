@@ -4908,10 +4908,8 @@ window.myonoDito = (function () {
     if (!button) {
       return;
     }
-    // Only the palette is chosen here since 29/09, and the attribute is set at once - the page changes and nothing
-    // waits for the answer. The light/dark switch is off ("per ora"), and the background's three buttons went with
-    // d89b28d. A control this handler does not know is left to the form, which is a real form and posts it correctly
-    // on its own.
+    // The palette and, since 10/12, the style are chosen here, and the attribute is set at once - the page changes and
+    // nothing waits for the answer. A control this handler does not know is left to the form, which posts it on its own.
     var field = button.name;
     if (field !== 'accent' && field !== 'style') {
       return;
@@ -13820,9 +13818,9 @@ document.addEventListener('toggle', function (event) {
  * Sincronizza in alto (10/12, Luca: «Aggiungi un bottone così in alto a dx che sincronizza con stessa animazione»).
  *
  * The round button in the app's top bar. Where a health card is on the page (the Home, Sincronizzazioni) a tap reads now,
- * as «Sincronizza» does; anywhere else it goes to the Home and the Home reads on arrival (health-sync.js, the flag). With
- * nothing to read on the Home either - no consent yet, or every reading off - it goes where that is changed. The turning is health-sync.js's:
- * it marks the button while any read runs, the automatic ones too.
+ * as «Sincronizza» does, and the Home is drawn again with what arrived; anywhere else it goes to the Home and the Home reads
+ * on arrival (health-sync.js, the flag). With nothing to read there either - no consent yet, every reading off, a phone that
+ * cannot be read - it goes to Sincronizzazioni. The turning is health-sync.js's: from the tap, while any read runs.
  * ------------------------------------------------------------------------ */
 (function () {
   document.addEventListener('click', function (event) {
@@ -13830,8 +13828,9 @@ document.addEventListener('toggle', function (event) {
     if (!button || event.defaultPrevented) return;
     event.preventDefault();
     if (typeof window.myonoHealthSyncNow === 'function' && window.myonoHealthSyncNow()) return;
-    // On the Home and still nothing to read: no consent, or every reading off.
-    if (window.location.pathname === '/dashboard') {
+    // On the Home or Sincronizzazioni and still nothing to read: no consent, every reading off, or a phone that cannot be read.
+    var here = window.location.pathname;
+    if (here === '/dashboard' || here === '/connections') {
       window.location.href = '/connections#salute';
       return;
     }

@@ -74,21 +74,10 @@ class TheSyncSitsAtTheTopTest {
         assertThat(page(false)).doesNotContain("data-health-sync-top");
     }
 
+    /** What a tap does is run for real in mobile/tests/top-sync.test.mjs; here, only the turn the button wears. */
     @Test
-    @DisplayName("gira mentre una lettura va, e un tocco lontano dalla Home porta alla Home che legge")
     void itTurnsWhileAReadRuns() throws Exception {
-        String sync = Files.readString(Path.of("src/main/resources/static/js/health-sync.js"));
-        String setBusy = sync.substring(sync.indexOf("function setBusy(value)"), sync.indexOf("async function api("));
-        assertThat(setBusy).as("ogni lettura, anche quella automatica, lo fa girare").contains("markTop(value);");
-        assertThat(sync).contains("button.classList.toggle('is-syncing', value);")
-                .contains("if ((askedFromTop() || pendingTop) && !nothingToSync) run(false);");
-
-        String app = Files.readString(Path.of("src/main/resources/static/js/app.js"));
-        String top = app.substring(app.indexOf("closest('[data-health-sync-top]')"));
-        assertThat(top).contains("window.myonoHealthSyncNow()")
-                .contains("sessionStorage.setItem('myono-sync-top'")
-                .contains("window.myonoVersoLaHome('/dashboard')");
-
+        assertThat(Path.of("mobile/tests/top-sync.test.mjs")).exists();
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"));
         assertThat(css).contains("nav.top .top-sync.is-syncing .ico { animation: top-sync-turn 1s linear infinite; }");
     }

@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 /**
- * The two appearance selectors in the top bar: which palette, and which style (Bento or Galassia, since 12/11).
+ * The appearance choice in the top bar: which palette, and which style (Bento or Galassia, since 12/11; one panel since 10/12).
  *
  * <p>Validated against a closed enum before anything is stored, and written into an attribute on the
  * {@code <html>} element. That is the reason for the enum rather than a free string: an unrecognised
