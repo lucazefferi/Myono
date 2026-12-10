@@ -11432,6 +11432,6790 @@
     "repdb": "battle-rope-double-slam",
     "poses": 2
    }
+  },
+  {
+   "id": "treadmill-running",
+   "source": "repdb",
+   "nameIt": "Tapis roulant (corsa)",
+   "nameEn": "Treadmill Running",
+   "aliases": [
+    "tapis roulant",
+    "treadmill",
+    "corsa sul tapis"
+   ],
+   "searchWords": [
+    "cardio",
+    "macchina"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CONDITIONING",
+   "limb": "NEUTRAL",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "CALVES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "GLUTES",
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Corri al centro del nastro con passo corto e busto dritto, senza aggrapparti ai corrimano.",
+   "cueEn": "Clip the safety key to your waistband — it is the only thing that stops the belt if you lose your footing.",
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "treadmill-running",
+    "poses": 1
+   }
+  },
+  {
+   "id": "incline-treadmill-walk",
+   "source": "repdb",
+   "nameIt": "Camminata in salita sul tapis roulant",
+   "nameEn": "Incline Treadmill Walk",
+   "aliases": [
+    "tapis roulant in salita",
+    "camminata inclinata",
+    "incline walk"
+   ],
+   "searchWords": [
+    "cardio",
+    "macchina"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CONDITIONING",
+   "limb": "NEUTRAL",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "CALVES",
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Pendenza alta e passo regolare: busto dritto, mani lontane dai corrimano.",
+   "cueEn": "Pick a speed you can still walk at. As soon as you need a flight phase to keep up, drop the speed or the incline — it is a walk, not a run.",
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "incline-treadmill-walk",
+    "poses": 1
+   }
+  },
+  {
+   "id": "elliptical-trainer",
+   "source": "repdb",
+   "nameIt": "Ellittica",
+   "nameEn": "Elliptical Trainer",
+   "aliases": [
+    "ellittico",
+    "cross trainer",
+    "elliptical"
+   ],
+   "searchWords": [
+    "cardio",
+    "macchina"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CONDITIONING",
+   "limb": "NEUTRAL",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "CALVES",
+    "HAMSTRINGS",
+    "LATS",
+    "CHEST",
+    "TRICEPS"
+   ],
+   "cueIt": "Spingi con tutto il piede e accompagna con le braccia, ritmo costante e busto dritto.",
+   "cueEn": "Drive the handles rather than letting the legs push them for you — the arm work is most of what makes the elliptical a full-body machine.",
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "elliptical-trainer",
+    "poses": 1
+   }
+  },
+  {
+   "id": "stair-climber",
+   "source": "repdb",
+   "nameIt": "Stair climber",
+   "nameEn": "Stair Climber",
+   "aliases": [
+    "scale mobili",
+    "stepper",
+    "scaliera"
+   ],
+   "searchWords": [
+    "cardio",
+    "macchina"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CONDITIONING",
+   "limb": "NEUTRAL",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "CALVES",
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Sali gradino per gradino con tutto il piede, busto dritto e mani leggere sui corrimano.",
+   "cueEn": "Do not lean on the rails or hook your forearms over them — supporting your weight there takes the load off the legs and the readout stops meaning anything.",
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "stair-climber",
+    "poses": 1
+   }
+  },
+  {
+   "id": "running",
+   "source": "repdb",
+   "nameIt": "Corsa",
+   "nameEn": "Running",
+   "aliases": [
+    "corsetta",
+    "jogging"
+   ],
+   "searchWords": [
+    "cardio",
+    "corpo libero"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CONDITIONING",
+   "limb": "NEUTRAL",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "CALVES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "GLUTES",
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Passo corto e leggero sotto il bacino, braccia rilassate che oscillano avanti e indietro.",
+   "cueEn": "Build weekly distance gradually. Almost every running injury comes from adding volume faster than the tendons and bones adapt, not from a single hard run.",
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "running",
+    "poses": 1
+   }
+  },
+  {
+   "id": "walking",
+   "source": "repdb",
+   "nameIt": "Camminata",
+   "nameEn": "Walking",
+   "aliases": [
+    "camminata veloce",
+    "passeggiata"
+   ],
+   "searchWords": [
+    "cardio",
+    "corpo libero"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CONDITIONING",
+   "limb": "NEUTRAL",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "CALVES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "GLUTES",
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Passo svelto e regolare, braccia che accompagnano e busto dritto.",
+   "cueEn": "Pace is the whole variable here. A stroll and a brisk walk are different training stimuli, so pick one deliberately instead of drifting.",
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "walking",
+    "poses": 1
+   }
+  },
+  {
+   "id": "cycling",
+   "source": "repdb",
+   "nameIt": "Bici",
+   "nameEn": "Cycling",
+   "aliases": [
+    "ciclismo",
+    "pedalata"
+   ],
+   "searchWords": [
+    "cardio",
+    "macchina"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CONDITIONING",
+   "limb": "NEUTRAL",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "CALVES",
+    "GLUTES",
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Pedalata rotonda e costante, ginocchia in linea con i piedi e spalle rilassate.",
+   "cueEn": "Keep your knees tracking in line with your feet; knees that fall in or out usually mean the saddle or cleats need adjusting.",
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "cycling",
+    "poses": 1
+   }
+  },
+  {
+   "id": "jumping-jacks",
+   "source": "repdb",
+   "nameIt": "Jumping jack",
+   "nameEn": "Jumping Jacks",
+   "aliases": [
+    "saltelli divaricati"
+   ],
+   "searchWords": [
+    "cardio",
+    "corpo libero"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CONDITIONING",
+   "limb": "NEUTRAL",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "CALVES",
+    "GLUTES",
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "ABDUCTORS",
+    "QUADRICEPS"
+   ],
+   "cueIt": "Salta aprendo gambe e braccia insieme, poi richiudi: atterra morbido sugli avampiedi.",
+   "cueEn": "Land softly on the balls of your feet to absorb impact.",
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "jumping-jacks",
+    "poses": 2
+   }
+  },
+  {
+   "id": "high-knees",
+   "source": "repdb",
+   "nameIt": "Skip alto",
+   "nameEn": "High Knees",
+   "aliases": [
+    "ginocchia alte"
+   ],
+   "searchWords": [
+    "cardio",
+    "corpo libero"
+   ],
+   "pattern": "CONDITIONING",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CONDITIONING",
+   "limb": "NEUTRAL",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "CALVES",
+    "ABDOMINALS"
+   ],
+   "cueIt": "Corri sul posto portando le ginocchia all'altezza dell'anca, busto dritto e braccia attive.",
+   "cueEn": "Drive the knees up to at least hip height.",
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "high-knees",
+    "poses": 1
+   }
+  },
+  {
+   "id": "bear-crawl",
+   "source": "repdb",
+   "nameIt": "Camminata dell'orso",
+   "nameEn": "Bear Crawl",
+   "aliases": [
+    "orso"
+   ],
+   "searchWords": [
+    "addominali",
+    "core",
+    "corpo libero"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CORE",
+   "limb": "NEUTRAL",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS",
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [
+    "QUADRICEPS",
+    "TRICEPS"
+   ],
+   "cueIt": "A quattro zampe con le ginocchia sollevate, avanza mano e piede opposti tenendo la schiena piatta.",
+   "cueEn": "Move opposite hand and foot together, like an exaggerated crawl.",
+   "dose": "METRES",
+   "illustration": {
+    "repdb": "bear-crawl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "smith-machine-bench-press",
+   "source": "repdb",
+   "nameIt": "Panca piana al multipower",
+   "nameEn": "Smith Machine Bench Press",
+   "aliases": [
+    "panca smith",
+    "panca al multipower",
+    "smith bench press"
+   ],
+   "searchWords": [
+    "petto",
+    "spinta",
+    "macchina"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "TRICEPS"
+   ],
+   "cueIt": "Scapole strette sulla panca, scendi alla parte bassa del petto e spingi su con i gomiti a 45 gradi.",
+   "cueEn": "Align the bench so the bar lands at mid-chest, not the neck.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "smith-machine-bench-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "smith-machine-incline-bench-press",
+   "source": "repdb",
+   "nameIt": "Panca inclinata al multipower",
+   "nameEn": "Smith Machine Incline Bench Press",
+   "aliases": [
+    "panca inclinata smith"
+   ],
+   "searchWords": [
+    "petto",
+    "spinta",
+    "macchina"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS",
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "TRICEPS"
+   ],
+   "cueIt": "Panca a 30 gradi, scendi alla parte alta del petto e spingi su senza staccare le scapole.",
+   "cueEn": "Position the bench so the bar lands on the upper chest, not the throat.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "smith-machine-incline-bench-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "smith-machine-decline-bench-press",
+   "source": "repdb",
+   "nameIt": "Panca declinata al multipower",
+   "nameEn": "Smith Machine Decline Bench Press",
+   "aliases": [
+    "panca declinata smith"
+   ],
+   "searchWords": [
+    "petto",
+    "spinta",
+    "macchina"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "TRICEPS"
+   ],
+   "cueIt": "Piedi bloccati, scendi alla parte bassa del petto e spingi su controllando il bilanciere.",
+   "cueEn": "Line the bench up before you load it. The bar only moves in one plane, so if the bench is a few centimetres out the bar will meet your throat or your stomach instead of your lower chest.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "smith-machine-decline-bench-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "smith-machine-shoulder-press",
+   "source": "repdb",
+   "nameIt": "Lento in piedi al multipower",
+   "nameEn": "Smith Machine Shoulder Press",
+   "aliases": [
+    "military press smith",
+    "shoulder press smith"
+   ],
+   "searchWords": [
+    "spalle",
+    "spinta",
+    "macchina"
+   ],
+   "pattern": "VERTICAL_PUSH",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "TRAPS",
+    "TRICEPS"
+   ],
+   "cueIt": "Glutei e addome stretti, spingi il bilanciere sopra la testa senza inarcare la schiena.",
+   "cueEn": "Stand directly under the bar path before unracking.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "smith-machine-shoulder-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "seated-smith-machine-shoulder-press",
+   "source": "repdb",
+   "nameIt": "Lento seduto al multipower",
+   "nameEn": "Seated Smith Machine Shoulder Press",
+   "aliases": [
+    "lento avanti al multipower",
+    "shoulder press seduto smith"
+   ],
+   "searchWords": [
+    "spalle",
+    "spinta",
+    "macchina"
+   ],
+   "pattern": "VERTICAL_PUSH",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "TRAPS",
+    "TRICEPS"
+   ],
+   "cueIt": "Schiena appoggiata allo schienale, scendi al mento e spingi su fino a braccia quasi tese.",
+   "cueEn": "Align the bench so the bar tracks just in front of your nose.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "seated-smith-machine-shoulder-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "smith-machine-front-squat",
+   "source": "repdb",
+   "nameIt": "Squat frontale al multipower",
+   "nameEn": "Smith Machine Front Squat",
+   "aliases": [
+    "front squat smith"
+   ],
+   "searchWords": [
+    "squat",
+    "gambe",
+    "macchina"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "LOWER_BACK",
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Bilanciere sulle spalle davanti, gomiti alti: scendi con il busto dritto e risali spingendo con tutto il piede.",
+   "cueEn": "High elbows are the whole exercise. As soon as they drop, the bar rolls off your shoulders onto your hands and the rack position collapses.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "smith-machine-front-squat",
+    "poses": 2
+   }
+  },
+  {
+   "id": "smith-machine-bulgarian-split",
+   "source": "repdb",
+   "nameIt": "Affondo bulgaro al multipower",
+   "nameEn": "Smith Machine Bulgarian Split Squat",
+   "aliases": [
+    "bulgaro smith",
+    "bulgarian split squat smith"
+   ],
+   "searchWords": [
+    "gambe",
+    "affondi",
+    "macchina"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "MACHINE",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Piede dietro sulla panca, scendi dritto sulla gamba davanti e risali spingendo con il tallone.",
+   "cueEn": "The Smith machine guides the bar path.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "smith-machine-bulgarian-split",
+    "poses": 2
+   }
+  },
+  {
+   "id": "smith-machine-split-squat",
+   "source": "repdb",
+   "nameIt": "Split squat al multipower",
+   "nameEn": "Smith Machine Split Squat",
+   "aliases": [
+    "affondo statico smith"
+   ],
+   "searchWords": [
+    "gambe",
+    "affondi",
+    "macchina"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "MACHINE",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Gambe sfalsate, scendi in verticale fino a sfiorare il pavimento con il ginocchio dietro.",
+   "cueEn": "Set the stride length first, unloaded. Once the bar is on your back the fixed path will not let you shuffle forward to fix a stance that is too short.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "smith-machine-split-squat",
+    "poses": 2
+   }
+  },
+  {
+   "id": "smith-machine-reverse-lunge",
+   "source": "repdb",
+   "nameIt": "Affondo indietro al multipower",
+   "nameEn": "Smith Machine Reverse Lunge",
+   "aliases": [
+    "reverse lunge smith"
+   ],
+   "searchWords": [
+    "gambe",
+    "affondi",
+    "macchina"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "MACHINE",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Fai un passo indietro e scendi controllato, poi torna spingendo con la gamba davanti.",
+   "cueEn": "Step back far enough. A short step puts the front knee well past the toes, which the fixed bar path will not let you correct once you are loaded.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "smith-machine-reverse-lunge",
+    "poses": 2
+   }
+  },
+  {
+   "id": "smith-machine-rdl",
+   "source": "repdb",
+   "nameIt": "Stacco rumeno al multipower",
+   "nameEn": "Smith Machine Romanian Deadlift",
+   "aliases": [
+    "rdl smith",
+    "romanian deadlift smith"
+   ],
+   "searchWords": [
+    "glutei",
+    "femorali",
+    "macchina"
+   ],
+   "pattern": "HINGE",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "HAMSTRINGS"
+   ],
+   "secondaryMuscles": [
+    "LOWER_BACK",
+    "GLUTES",
+    "TRAPS"
+   ],
+   "cueIt": "Ginocchia morbide, porta indietro il bacino con la schiena piatta e risali stringendo i glutei.",
+   "cueEn": "The bar is locked to a straight path — use that to groove the hinge pattern.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "smith-machine-rdl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "smith-machine-hip-thrust",
+   "source": "repdb",
+   "nameIt": "Hip thrust al multipower",
+   "nameEn": "Smith Machine Hip Thrust",
+   "aliases": [
+    "hip thrust smith"
+   ],
+   "searchWords": [
+    "glutei",
+    "femorali",
+    "macchina"
+   ],
+   "pattern": "HINGE",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Spalle sulla panca e bilanciere sul bacino: spingi su fino all'anca tesa e stringi i glutei in alto.",
+   "cueEn": "Line the bench up before you load the bar. The bar can only move straight up and down, so if the bench is out of place the bar lands on your stomach or your thighs and there is no adjusting mid-set.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "smith-machine-hip-thrust",
+    "poses": 2
+   }
+  },
+  {
+   "id": "smith-machine-bent-over-row",
+   "source": "repdb",
+   "nameIt": "Rematore al multipower",
+   "nameEn": "Smith Machine Bent Over Row",
+   "aliases": [
+    "rematore smith"
+   ],
+   "searchWords": [
+    "schiena",
+    "tirata",
+    "macchina"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS",
+    "MIDDLE_BACK"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "LOWER_BACK",
+    "TRAPS"
+   ],
+   "cueIt": "Busto inclinato e schiena piatta, tira il bilanciere all'ombelico stringendo le scapole.",
+   "cueEn": "Hold your hip hinge steady rather than rising as you fatigue.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "smith-machine-bent-over-row",
+    "poses": 2
+   }
+  },
+  {
+   "id": "smith-machine-calf-raise",
+   "source": "repdb",
+   "nameIt": "Calf raise al multipower",
+   "nameEn": "Smith Machine Calf Raise",
+   "aliases": [
+    "polpacci smith",
+    "calf smith"
+   ],
+   "searchWords": [
+    "polpacci",
+    "macchina"
+   ],
+   "pattern": "CALVES",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "CALVES"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Avampiedi sul rialzo, sali più in alto che puoi e scendi lento sotto il gradino.",
+   "cueEn": "Avoid bouncing out of the bottom stretch position.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "smith-machine-calf-raise",
+    "poses": 2
+   }
+  },
+  {
+   "id": "smith-machine-shrug",
+   "source": "repdb",
+   "nameIt": "Scrollate al multipower",
+   "nameEn": "Smith Machine Shrug",
+   "aliases": [
+    "shrug smith",
+    "scrollate smith"
+   ],
+   "searchWords": [
+    "spalle",
+    "macchina"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "TRAPS"
+   ],
+   "secondaryMuscles": [
+    "FOREARMS"
+   ],
+   "cueIt": "Braccia tese, porta le spalle verso le orecchie e scendi lento, senza ruotarle.",
+   "cueEn": "Keep your arms straight so the traps, not the biceps, do the work.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "smith-machine-shrug",
+    "poses": 2
+   }
+  },
+  {
+   "id": "smith-machine-upright-row",
+   "source": "repdb",
+   "nameIt": "Tirate al mento al multipower",
+   "nameEn": "Smith Machine Upright Row",
+   "aliases": [
+    "tirata al mento smith"
+   ],
+   "searchWords": [
+    "spalle",
+    "macchina"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS",
+    "TRAPS"
+   ],
+   "secondaryMuscles": [
+    "BICEPS"
+   ],
+   "cueIt": "Presa media, tira il bilanciere fino al petto con i gomiti che guidano verso l'alto.",
+   "cueEn": "Stop at chest height. Pulling the bar to the collarbone rotates the shoulder into the position that causes the impingement this exercise is known for.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "smith-machine-upright-row",
+    "poses": 2
+   }
+  },
+  {
+   "id": "smith-machine-good-morning",
+   "source": "repdb",
+   "nameIt": "Good morning al multipower",
+   "nameEn": "Smith Machine Good Morning",
+   "aliases": [
+    "good morning smith"
+   ],
+   "searchWords": [
+    "glutei",
+    "femorali",
+    "macchina"
+   ],
+   "pattern": "HINGE",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LOWER_BACK",
+    "HAMSTRINGS"
+   ],
+   "secondaryMuscles": [
+    "GLUTES"
+   ],
+   "cueIt": "Bilanciere sulle spalle, piega il busto in avanti portando indietro il bacino con la schiena piatta.",
+   "cueEn": "Use much less weight than you would for a squat. The bar is a long way from your hips at the bottom, and that lever, not the number on the bar, is what the exercise costs you.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "smith-machine-good-morning",
+    "poses": 2
+   }
+  },
+  {
+   "id": "ez-bar-bench-press",
+   "source": "repdb",
+   "nameIt": "Panca piana con bilanciere EZ",
+   "nameEn": "EZ-Bar Bench Press",
+   "aliases": [
+    "panca ez"
+   ],
+   "searchWords": [
+    "petto",
+    "spinta",
+    "bilanciere ez"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "EZ_BAR",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "TRICEPS"
+   ],
+   "cueIt": "Scapole strette, scendi al petto e spingi su con i polsi in linea con i gomiti.",
+   "cueEn": "Keep your feet flat on the floor and maintain a slight arch in your lower back for a stable base.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "ez-bar-bench-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "ez-bar-overhead-extension",
+   "source": "repdb",
+   "nameIt": "Estensioni sopra la testa con bilanciere EZ",
+   "nameEn": "EZ-Bar Overhead Tricep Extension",
+   "aliases": [
+    "french press in piedi",
+    "overhead extension ez"
+   ],
+   "searchWords": [
+    "tricipiti",
+    "braccia",
+    "bilanciere ez"
+   ],
+   "pattern": "TRICEPS",
+   "equipment": "EZ_BAR",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Gomiti vicini alla testa, scendi dietro la nuca e distendi le braccia senza aprirli.",
+   "cueEn": "If the elbows flare out, drop the load — flared elbows mean shoulders are assisting.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "ez-bar-overhead-extension",
+    "poses": 2
+   }
+  },
+  {
+   "id": "ez-bar-reverse-curl",
+   "source": "repdb",
+   "nameIt": "Curl inverso con bilanciere EZ",
+   "nameEn": "EZ-Bar Reverse Curl",
+   "aliases": [
+    "reverse curl ez"
+   ],
+   "searchWords": [
+    "bicipiti",
+    "braccia",
+    "bilanciere ez"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "EZ_BAR",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS",
+    "FOREARMS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Presa prona, gomiti fermi ai fianchi: sali senza dondolare e scendi lento.",
+   "cueEn": "Keep elbows close to your torso.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "ez-bar-reverse-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "ez-bar-spider-curl",
+   "source": "repdb",
+   "nameIt": "Spider curl con bilanciere EZ",
+   "nameEn": "EZ Bar Spider Curl",
+   "aliases": [
+    "spider curl ez"
+   ],
+   "searchWords": [
+    "bicipiti",
+    "braccia",
+    "bilanciere ez"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "EZ_BAR",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS"
+   ],
+   "secondaryMuscles": [
+    "FOREARMS"
+   ],
+   "cueIt": "Petto sulla panca inclinata e braccia giù: sali stringendo i bicipiti e scendi controllato.",
+   "cueEn": "Let your arms hang straight down and keep the upper arms fixed.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "ez-bar-spider-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "close-grip-ez-bar-curl",
+   "source": "repdb",
+   "nameIt": "Curl con bilanciere EZ presa stretta",
+   "nameEn": "Close-Grip EZ-Bar Curl",
+   "aliases": [
+    "curl ez stretto"
+   ],
+   "searchWords": [
+    "bicipiti",
+    "braccia",
+    "bilanciere ez"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "EZ_BAR",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Presa stretta, gomiti fermi ai fianchi: sali senza slancio e scendi lento.",
+   "cueEn": "Keep the elbows pinned — do not let them flare forward.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "close-grip-ez-bar-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "ez-bar-upright-row",
+   "source": "repdb",
+   "nameIt": "Tirate al mento con bilanciere EZ",
+   "nameEn": "EZ-Bar Upright Row",
+   "aliases": [
+    "tirata al mento ez"
+   ],
+   "searchWords": [
+    "spalle",
+    "bilanciere ez"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "EZ_BAR",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS",
+    "TRAPS"
+   ],
+   "secondaryMuscles": [
+    "BICEPS"
+   ],
+   "cueIt": "Tira il bilanciere lungo il corpo fino al petto, gomiti più alti dei polsi.",
+   "cueEn": "Pull only as high as your shoulders allow without pinching.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "ez-bar-upright-row",
+    "poses": 2
+   }
+  },
+  {
+   "id": "ez-bar-romanian-deadlift",
+   "source": "repdb",
+   "nameIt": "Stacco rumeno con bilanciere EZ",
+   "nameEn": "EZ-Bar Romanian Deadlift",
+   "aliases": [
+    "rdl ez"
+   ],
+   "searchWords": [
+    "glutei",
+    "femorali",
+    "bilanciere ez"
+   ],
+   "pattern": "HINGE",
+   "equipment": "EZ_BAR",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "HAMSTRINGS"
+   ],
+   "secondaryMuscles": [
+    "LOWER_BACK",
+    "FOREARMS",
+    "TRAPS"
+   ],
+   "cueIt": "Bilanciere vicino alle gambe, porta indietro il bacino con la schiena piatta e risali con i glutei.",
+   "cueEn": "The movement is a hip hinge, not a squat — knees barely bend.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "ez-bar-romanian-deadlift",
+    "poses": 2
+   }
+  },
+  {
+   "id": "ez-bar-front-raise",
+   "source": "repdb",
+   "nameIt": "Alzate frontali con bilanciere EZ",
+   "nameEn": "EZ-Bar Front Raise",
+   "aliases": [
+    "front raise ez"
+   ],
+   "searchWords": [
+    "spalle",
+    "bilanciere ez"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "EZ_BAR",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Braccia quasi tese, sali fino all'altezza delle spalle senza slancio e scendi lento.",
+   "cueEn": "Raise and lower the bar along the same smooth arc, without swinging it away from the body.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "ez-bar-front-raise",
+    "poses": 2
+   }
+  },
+  {
+   "id": "ez-bar-pullover",
+   "source": "repdb",
+   "nameIt": "Pullover con bilanciere EZ",
+   "nameEn": "EZ Bar Pullover",
+   "aliases": [
+    "pullover ez"
+   ],
+   "searchWords": [
+    "schiena",
+    "tirata",
+    "bilanciere ez"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "EZ_BAR",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS",
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "TRICEPS"
+   ],
+   "cueIt": "Sdraiato, braccia leggermente piegate: porta il bilanciere dietro la testa e ritorna sopra il petto.",
+   "cueEn": "Keep your core braced to prevent arching your lower back excessively.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "ez-bar-pullover",
+    "poses": 2
+   }
+  },
+  {
+   "id": "bent-over-ez-bar-row",
+   "source": "repdb",
+   "nameIt": "Rematore con bilanciere EZ",
+   "nameEn": "Bent-Over EZ-Bar Row",
+   "aliases": [
+    "rematore ez"
+   ],
+   "searchWords": [
+    "schiena",
+    "tirata",
+    "bilanciere ez"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "EZ_BAR",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS",
+    "MIDDLE_BACK"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "SHOULDERS"
+   ],
+   "cueIt": "Busto inclinato e schiena piatta, tira il bilanciere all'ombelico con i gomiti vicini.",
+   "cueEn": "Keep your back flat throughout.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "bent-over-ez-bar-row",
+    "poses": 2
+   }
+  },
+  {
+   "id": "machine-bicep-curl",
+   "source": "repdb",
+   "nameIt": "Curl alla macchina",
+   "nameEn": "Machine Bicep Curl",
+   "aliases": [
+    "curl macchina"
+   ],
+   "searchWords": [
+    "bicipiti",
+    "braccia",
+    "macchina"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Gomiti sul cuscino in linea con il perno, sali stringendo e scendi controllato.",
+   "cueEn": "Keep your upper arms pressed into the pad throughout the set.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "machine-bicep-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "machine-preacher-curl",
+   "source": "repdb",
+   "nameIt": "Curl alla panca Scott alla macchina",
+   "nameEn": "Machine Preacher Curl",
+   "aliases": [
+    "scott alla macchina"
+   ],
+   "searchWords": [
+    "bicipiti",
+    "braccia",
+    "macchina"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Braccia sul cuscino, sali senza staccare i gomiti e scendi fino a braccia quasi tese.",
+   "cueEn": "Do not let the elbows lift off the pad at the top.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "machine-preacher-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "machine-triceps-extension",
+   "source": "repdb",
+   "nameIt": "Estensioni tricipiti alla macchina",
+   "nameEn": "Machine Triceps Extension",
+   "aliases": [
+    "tricipiti macchina"
+   ],
+   "searchWords": [
+    "tricipiti",
+    "braccia",
+    "macchina"
+   ],
+   "pattern": "TRICEPS",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Gomiti fermi sul cuscino, distendi le braccia e torna lento.",
+   "cueEn": "Set the seat height so your upper arms lie flat on the pad and your elbows line up with the machine's pivot — that alignment is what keeps the work on the triceps.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "machine-triceps-extension",
+    "poses": 2
+   }
+  },
+  {
+   "id": "hip-abduction",
+   "source": "repdb",
+   "nameIt": "Abductor machine",
+   "nameEn": "Machine Hip Abduction",
+   "aliases": [
+    "abduttori macchina",
+    "macchina abduttori",
+    "abductor"
+   ],
+   "searchWords": [
+    "gambe",
+    "corpo libero"
+   ],
+   "pattern": "KNEE_ISOLATION",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES"
+   ],
+   "secondaryMuscles": [
+    "ABDUCTORS"
+   ],
+   "cueIt": "Schiena appoggiata, apri le gambe contro i cuscinetti e torna lento senza farle sbattere.",
+   "cueEn": "Sit tall and keep your back against the pad.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "hip-abduction",
+    "poses": 2
+   }
+  },
+  {
+   "id": "hip-adduction",
+   "source": "repdb",
+   "nameIt": "Adductor machine",
+   "nameEn": "Hip Adduction",
+   "aliases": [
+    "adduttori macchina",
+    "macchina adduttori",
+    "adductor"
+   ],
+   "searchWords": [
+    "gambe",
+    "corpo libero"
+   ],
+   "pattern": "KNEE_ISOLATION",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "ADDUCTORS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Schiena appoggiata, chiudi le gambe contro i cuscinetti e riapri lento.",
+   "cueEn": "Choose a start width that stretches without straining your groin.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "hip-adduction",
+    "poses": 2
+   }
+  },
+  {
+   "id": "machine-back-extension",
+   "source": "repdb",
+   "nameIt": "Hyperextension alla macchina",
+   "nameEn": "Machine Back Extension",
+   "aliases": [
+    "lombari macchina",
+    "back extension macchina"
+   ],
+   "searchWords": [
+    "glutei",
+    "femorali",
+    "macchina"
+   ],
+   "pattern": "HINGE",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LOWER_BACK"
+   ],
+   "secondaryMuscles": [
+    "GLUTES",
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Piega il busto sul cuscino e risali fino alla schiena dritta, senza iperestendere.",
+   "cueEn": "Set the pad across your upper back just below the shoulder blades — too high and it presses on your neck, too low and you lose range of motion.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "machine-back-extension",
+    "poses": 2
+   }
+  },
+  {
+   "id": "machine-seated-crunch",
+   "source": "repdb",
+   "nameIt": "Crunch alla macchina",
+   "nameEn": "Machine Seated Crunch",
+   "aliases": [
+    "crunch machine",
+    "addominali macchina"
+   ],
+   "searchWords": [
+    "addominali",
+    "core",
+    "macchina"
+   ],
+   "pattern": "CORE",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CORE",
+   "limb": "NEUTRAL",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Arrotola il busto verso le ginocchia contraendo l'addome, poi torna lento.",
+   "cueEn": "Initiate the movement with your abs, not your arms.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "machine-seated-crunch",
+    "poses": 2
+   }
+  },
+  {
+   "id": "seated-dip-machine",
+   "source": "repdb",
+   "nameIt": "Dip machine",
+   "nameEn": "Seated Dip Machine",
+   "aliases": [
+    "dip alla macchina",
+    "parallele macchina"
+   ],
+   "searchWords": [
+    "tricipiti",
+    "braccia",
+    "macchina"
+   ],
+   "pattern": "TRICEPS",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "CHEST"
+   ],
+   "cueIt": "Spalle basse e busto dritto, spingi le maniglie verso il basso fino a braccia tese.",
+   "cueEn": "Keep the elbows close to your sides so the work stays on the triceps.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "seated-dip-machine",
+    "poses": 2
+   }
+  },
+  {
+   "id": "assisted-dips",
+   "source": "repdb",
+   "nameIt": "Dip assistiti",
+   "nameEn": "Machine Assisted Dips",
+   "aliases": [
+    "parallele assistite",
+    "dip assistiti macchina"
+   ],
+   "searchWords": [
+    "tricipiti",
+    "braccia",
+    "macchina"
+   ],
+   "pattern": "TRICEPS",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "CHEST",
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "MIDDLE_BACK"
+   ],
+   "cueIt": "Ginocchia sulla pedana, scendi con il busto dritto fino ai gomiti a 90 gradi e risali.",
+   "cueEn": "Keep your elbows tracking back rather than flaring out wide.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "assisted-dips",
+    "poses": 2
+   }
+  },
+  {
+   "id": "horizontal-leg-press",
+   "source": "repdb",
+   "nameIt": "Pressa orizzontale",
+   "nameEn": "Horizontal Leg Press",
+   "aliases": [
+    "leg press orizzontale"
+   ],
+   "searchWords": [
+    "squat",
+    "gambe",
+    "macchina"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Schiena appoggiata, piega le ginocchia verso il petto e spingi senza bloccarle in fondo.",
+   "cueEn": "Do not let your lower back lift off the seat.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "horizontal-leg-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "single-leg-press",
+   "source": "repdb",
+   "nameIt": "Pressa a una gamba",
+   "nameEn": "Single Leg Press",
+   "aliases": [
+    "leg press monopodalica",
+    "pressa singola"
+   ],
+   "searchWords": [
+    "gambe",
+    "affondi",
+    "macchina"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "MACHINE",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Un piede al centro della pedana: scendi controllato e spingi con il tallone senza ruotare il bacino.",
+   "cueEn": "Keep your foot flat and centered on the platform.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "single-leg-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "wide-stance-leg-press",
+   "source": "repdb",
+   "nameIt": "Pressa con piedi larghi",
+   "nameEn": "Wide-Stance Leg Press",
+   "aliases": [
+    "leg press piedi larghi"
+   ],
+   "searchWords": [
+    "squat",
+    "gambe",
+    "macchina"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "ADDUCTORS"
+   ],
+   "secondaryMuscles": [
+    "GLUTES",
+    "HAMSTRINGS",
+    "QUADRICEPS"
+   ],
+   "cueIt": "Piedi larghi e punte un po' aperte, scendi con le ginocchia sopra i piedi e spingi.",
+   "cueEn": "Use a width and toe angle that your hips can control; wider is not automatically better.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "wide-stance-leg-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "close-stance-leg-press",
+   "source": "repdb",
+   "nameIt": "Pressa con piedi stretti",
+   "nameEn": "Close-Stance Leg Press",
+   "aliases": [
+    "leg press piedi stretti"
+   ],
+   "searchWords": [
+    "squat",
+    "gambe",
+    "macchina"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "GLUTES",
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Piedi vicini al centro della pedana, scendi fin dove la schiena resta appoggiata e spingi.",
+   "cueEn": "Use only as narrow a stance as lets the knees track comfortably over the toes.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "close-stance-leg-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "high-foot-leg-press",
+   "source": "repdb",
+   "nameIt": "Pressa con piedi alti",
+   "nameEn": "High-Foot Leg Press",
+   "aliases": [
+    "leg press piedi alti"
+   ],
+   "searchWords": [
+    "squat",
+    "gambe",
+    "macchina"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS",
+    "QUADRICEPS"
+   ],
+   "cueIt": "Piedi in alto sulla pedana: scendi portando le ginocchia al petto e spingi con i talloni.",
+   "cueEn": "Keep the pelvis heavy against the pad; a high foot position does not justify rounding the lower back at the bottom.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "high-foot-leg-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "single-leg-extension",
+   "source": "repdb",
+   "nameIt": "Leg extension a una gamba",
+   "nameEn": "Single Leg Extension",
+   "aliases": [
+    "leg extension monopodalica"
+   ],
+   "searchWords": [
+    "gambe",
+    "corpo libero"
+   ],
+   "pattern": "KNEE_ISOLATION",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": true,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Una gamba alla volta, distendi il ginocchio fino in alto e scendi lento.",
+   "cueEn": "Squeeze the quadriceps hard at the top of the movement.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "single-leg-extension",
+    "poses": 2
+   }
+  },
+  {
+   "id": "single-leg-lying-leg-curl",
+   "source": "repdb",
+   "nameIt": "Leg curl sdraiato a una gamba",
+   "nameEn": "Single Leg Lying Leg Curl",
+   "aliases": [
+    "leg curl monopodalico"
+   ],
+   "searchWords": [
+    "gambe",
+    "corpo libero"
+   ],
+   "pattern": "KNEE_ISOLATION",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": true,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "HAMSTRINGS"
+   ],
+   "secondaryMuscles": [
+    "CALVES"
+   ],
+   "cueIt": "Bacino fermo sulla panca, porta il tallone verso il gluteo e scendi lento.",
+   "cueEn": "Keep your hips pressed into the bench throughout the curl.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "single-leg-lying-leg-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "plate-loaded-glute-drive",
+   "source": "repdb",
+   "nameIt": "Glute drive",
+   "nameEn": "Plate-Loaded Glute Drive",
+   "aliases": [
+    "hip thrust macchina",
+    "glute machine"
+   ],
+   "searchWords": [
+    "glutei",
+    "femorali",
+    "macchina"
+   ],
+   "pattern": "HINGE",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS",
+    "QUADRICEPS"
+   ],
+   "cueIt": "Schiena sul cuscino, spingi il bacino in alto fino all'anca tesa e stringi i glutei.",
+   "cueEn": "Get the pad on the hip crease. Sitting it up on the stomach is the only genuinely uncomfortable thing this machine does, and it is fixed by moving the pad, not by adding padding.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "plate-loaded-glute-drive",
+    "poses": 2
+   }
+  },
+  {
+   "id": "plate-loaded-shrug",
+   "source": "repdb",
+   "nameIt": "Scrollate alla macchina",
+   "nameEn": "Plate-Loaded Shrug",
+   "aliases": [
+    "shrug macchina"
+   ],
+   "searchWords": [
+    "spalle",
+    "macchina"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "TRAPS"
+   ],
+   "secondaryMuscles": [
+    "FOREARMS"
+   ],
+   "cueIt": "Braccia tese, porta le spalle verso le orecchie e scendi lento.",
+   "cueEn": "Shrug straight up. Rolling the shoulders adds travel but no extra trap work, and it takes the shoulder joint through a loaded circle for nothing.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "plate-loaded-shrug",
+    "poses": 2
+   }
+  },
+  {
+   "id": "hack-squat-calf-raise",
+   "source": "repdb",
+   "nameIt": "Calf raise all'hack squat",
+   "nameEn": "Hack Squat Calf Raise",
+   "aliases": [
+    "polpacci hack"
+   ],
+   "searchWords": [
+    "polpacci",
+    "macchina"
+   ],
+   "pattern": "CALVES",
+   "equipment": "MACHINE",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "CALVES"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Avampiedi sul bordo della pedana, sali più che puoi e scendi lento.",
+   "cueEn": "Rise as high onto the balls of your feet as possible.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "hack-squat-calf-raise",
+    "poses": 2
+   }
+  },
+  {
+   "id": "donkey-calf-raise",
+   "source": "repdb",
+   "nameIt": "Donkey calf raise",
+   "nameEn": "Donkey Calf Raise",
+   "aliases": [
+    "calf asino",
+    "polpacci donkey"
+   ],
+   "searchWords": [
+    "polpacci",
+    "macchina"
+   ],
+   "pattern": "CALVES",
+   "equipment": "MACHINE",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "CALVES"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Busto piegato e avampiedi sul rialzo: sali sulle punte e scendi in allungamento.",
+   "cueEn": "Pause briefly at the top to maximize the contraction.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "donkey-calf-raise",
+    "poses": 2
+   }
+  },
+  {
+   "id": "single-arm-machine-shoulder-press",
+   "source": "repdb",
+   "nameIt": "Shoulder press alla macchina a un braccio",
+   "nameEn": "Single-Arm Machine Shoulder Press",
+   "aliases": [
+    "lento macchina un braccio"
+   ],
+   "searchWords": [
+    "spalle",
+    "spinta",
+    "macchina"
+   ],
+   "pattern": "VERTICAL_PUSH",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": true,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "TRAPS",
+    "TRICEPS"
+   ],
+   "cueIt": "Un braccio alla volta, spingi sopra la testa senza inclinare il busto.",
+   "cueEn": "Start with the weaker arm and let it set the weight and repetitions for both sides.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "single-arm-machine-shoulder-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "chest-supported-smith-machine-row",
+   "source": "repdb",
+   "nameIt": "Rematore al multipower con petto appoggiato",
+   "nameEn": "Chest-Supported Smith Machine Row",
+   "aliases": [
+    "rematore smith su panca"
+   ],
+   "searchWords": [
+    "schiena",
+    "tirata",
+    "macchina"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS",
+    "MIDDLE_BACK"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "SHOULDERS"
+   ],
+   "cueIt": "Petto sulla panca inclinata, tira il bilanciere stringendo le scapole e scendi lento.",
+   "cueEn": "Keep your chest on the pad for every repetition. The moment you push off it to move the weight you have turned this back into a bent-over row and given up the reason for the setup.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "chest-supported-smith-machine-row",
+    "poses": 2
+   }
+  },
+  {
+   "id": "cable-chest-press",
+   "source": "repdb",
+   "nameIt": "Chest press ai cavi",
+   "nameEn": "Cable Chest Press",
+   "aliases": [
+    "spinte ai cavi",
+    "distensioni ai cavi"
+   ],
+   "searchWords": [
+    "petto",
+    "spinta",
+    "cavi"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "CABLE",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "TRICEPS"
+   ],
+   "cueIt": "Un piede avanti, spingi le maniglie davanti al petto e torna lento con i gomiti a 45 gradi.",
+   "cueEn": "Press both handles evenly to avoid twisting your torso.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "cable-chest-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "cable-bent-over-row",
+   "source": "repdb",
+   "nameIt": "Rematore ai cavi a busto flesso",
+   "nameEn": "Cable Bent-Over Row",
+   "aliases": [
+    "rematore cavi in piedi"
+   ],
+   "searchWords": [
+    "schiena",
+    "tirata",
+    "cavi"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "CABLE",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS",
+    "MIDDLE_BACK"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "SHOULDERS"
+   ],
+   "cueIt": "Busto inclinato e schiena piatta, tira verso l'ombelico stringendo le scapole.",
+   "cueEn": "Hold the hinge position steady instead of standing up as you pull.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "cable-bent-over-row",
+    "poses": 2
+   }
+  },
+  {
+   "id": "cable-front-raise",
+   "source": "repdb",
+   "nameIt": "Alzate frontali ai cavi",
+   "nameEn": "Cable Front Raise",
+   "aliases": [
+    "front raise cavi"
+   ],
+   "searchWords": [
+    "spalle",
+    "cavi"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "CABLE",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": true,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "CHEST"
+   ],
+   "cueIt": "Braccio quasi teso, sali fino all'altezza della spalla e scendi lento.",
+   "cueEn": "Avoid swinging or using momentum to lift the handle.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "cable-front-raise",
+    "poses": 2
+   }
+  },
+  {
+   "id": "cable-hammer-curl",
+   "source": "repdb",
+   "nameIt": "Curl a martello ai cavi",
+   "nameEn": "Cable Hammer Curl",
+   "aliases": [
+    "hammer curl cavi",
+    "curl corda"
+   ],
+   "searchWords": [
+    "bicipiti",
+    "braccia",
+    "cavi"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "CABLE",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS",
+    "FOREARMS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Corda con presa neutra, gomiti fermi ai fianchi: sali e scendi lento.",
+   "cueEn": "Keep your elbows stationary throughout the movement.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "cable-hammer-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "cable-kickback",
+   "source": "repdb",
+   "nameIt": "Slanci ai cavi per glutei",
+   "nameEn": "Cable Glute Kickback",
+   "aliases": [
+    "kickback glutei cavi",
+    "glute kickback cavo"
+   ],
+   "searchWords": [
+    "gambe",
+    "cavi"
+   ],
+   "pattern": "KNEE_ISOLATION",
+   "equipment": "CABLE",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": true,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Cavigliera al cavo basso, spingi la gamba indietro con l'anca e torna lento senza inarcare.",
+   "cueEn": "Lead with the heel to maximize glute activation over hamstrings.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "cable-kickback",
+    "poses": 2
+   }
+  },
+  {
+   "id": "cable-tricep-kickback",
+   "source": "repdb",
+   "nameIt": "Kickback tricipiti ai cavi",
+   "nameEn": "Cable Tricep Kickback",
+   "aliases": [
+    "kickback cavi"
+   ],
+   "searchWords": [
+    "tricipiti",
+    "braccia",
+    "cavi"
+   ],
+   "pattern": "TRICEPS",
+   "equipment": "CABLE",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS"
+   ],
+   "cueIt": "Busto inclinato e gomito fermo al fianco, distendi il braccio indietro e torna lento.",
+   "cueEn": "Move only your forearm; keep the upper arm completely still.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "cable-tricep-kickback",
+    "poses": 2
+   }
+  },
+  {
+   "id": "cable-upright-row",
+   "source": "repdb",
+   "nameIt": "Tirate al mento ai cavi",
+   "nameEn": "Cable Upright Row",
+   "aliases": [
+    "tirata al mento cavi"
+   ],
+   "searchWords": [
+    "spalle",
+    "cavi"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "CABLE",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS",
+    "TRAPS"
+   ],
+   "secondaryMuscles": [
+    "BICEPS"
+   ],
+   "cueIt": "Tira la barra lungo il corpo fino al petto, gomiti più alti dei polsi.",
+   "cueEn": "Keep elbows higher than your wrists.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "cable-upright-row",
+    "poses": 2
+   }
+  },
+  {
+   "id": "cable-external-rotation",
+   "source": "repdb",
+   "nameIt": "Extrarotazioni ai cavi",
+   "nameEn": "Cable External Rotation",
+   "aliases": [
+    "extrarotazione spalla",
+    "cuffia dei rotatori"
+   ],
+   "searchWords": [
+    "spalle",
+    "cavi"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "CABLE",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": true,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Gomito fermo al fianco a 90 gradi, ruota l'avambraccio verso l'esterno e torna lento.",
+   "cueEn": "Use a light weight to keep the rotation strict and controlled.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "cable-external-rotation",
+    "poses": 2
+   }
+  },
+  {
+   "id": "single-arm-tricep-pushdown",
+   "source": "repdb",
+   "nameIt": "Pushdown a un braccio",
+   "nameEn": "Single Arm Tricep Pushdown",
+   "aliases": [
+    "push down un braccio"
+   ],
+   "searchWords": [
+    "tricipiti",
+    "braccia",
+    "cavi"
+   ],
+   "pattern": "TRICEPS",
+   "equipment": "CABLE",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": true,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [
+    "FOREARMS"
+   ],
+   "cueIt": "Gomito fermo al fianco, spingi la maniglia giù fino a braccio teso e torna lento.",
+   "cueEn": "Keep your elbow pinned to your side throughout.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "single-arm-tricep-pushdown",
+    "poses": 2
+   }
+  },
+  {
+   "id": "v-bar-tricep-pushdown",
+   "source": "repdb",
+   "nameIt": "Pushdown con barra a V",
+   "nameEn": "V-Bar Tricep Pushdown",
+   "aliases": [
+    "pushdown barra v",
+    "push down v"
+   ],
+   "searchWords": [
+    "tricipiti",
+    "braccia",
+    "cavi"
+   ],
+   "pattern": "TRICEPS",
+   "equipment": "CABLE",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Gomiti stretti ai fianchi, spingi la barra giù fino alle braccia tese e torna lento.",
+   "cueEn": "Keep the elbows pinned to the sides the entire set.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "v-bar-tricep-pushdown",
+    "poses": 2
+   }
+  },
+  {
+   "id": "one-arm-lat-pulldown",
+   "source": "repdb",
+   "nameIt": "Lat machine a un braccio",
+   "nameEn": "One-Arm Lat Pulldown",
+   "aliases": [
+    "lat pulldown un braccio"
+   ],
+   "searchWords": [
+    "schiena",
+    "dorsali",
+    "cavi"
+   ],
+   "pattern": "VERTICAL_PULL",
+   "equipment": "CABLE",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "SHOULDERS",
+    "MIDDLE_BACK"
+   ],
+   "cueIt": "Tira la maniglia verso la spalla portando il gomito al fianco, poi risali lento.",
+   "cueEn": "Lean slightly away from the cable to increase lat stretch at the top.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "one-arm-lat-pulldown",
+    "poses": 2
+   }
+  },
+  {
+   "id": "one-arm-seated-cable-row",
+   "source": "repdb",
+   "nameIt": "Pulley a un braccio",
+   "nameEn": "One-Arm Seated Cable Row",
+   "aliases": [
+    "rematore cavo un braccio"
+   ],
+   "searchWords": [
+    "schiena",
+    "tirata",
+    "cavi"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "CABLE",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS",
+    "MIDDLE_BACK"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "SHOULDERS",
+    "TRAPS"
+   ],
+   "cueIt": "Busto fermo, tira la maniglia verso il fianco stringendo la scapola.",
+   "cueEn": "Keep both shoulders facing forward throughout the repetition.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "one-arm-seated-cable-row",
+    "poses": 2
+   }
+  },
+  {
+   "id": "wide-grip-seated-cable-row",
+   "source": "repdb",
+   "nameIt": "Pulley presa larga",
+   "nameEn": "Wide Grip Seated Cable Row",
+   "aliases": [
+    "rematore seduto presa larga"
+   ],
+   "searchWords": [
+    "schiena",
+    "tirata",
+    "cavi"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "CABLE",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS",
+    "MIDDLE_BACK"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "SHOULDERS"
+   ],
+   "cueIt": "Presa larga, tira la barra al petto con i gomiti aperti e stringi le scapole.",
+   "cueEn": "Keep your torso upright and avoid rocking back and forth.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "wide-grip-seated-cable-row",
+    "poses": 2
+   }
+  },
+  {
+   "id": "kneeling-cable-row",
+   "source": "repdb",
+   "nameIt": "Rematore ai cavi in ginocchio",
+   "nameEn": "Kneeling Cable Row",
+   "aliases": [
+    "rematore in ginocchio"
+   ],
+   "searchWords": [
+    "schiena",
+    "tirata",
+    "cavi"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "CABLE",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "SHOULDERS",
+    "MIDDLE_BACK",
+    "TRAPS"
+   ],
+   "cueIt": "In ginocchio con il busto dritto, tira verso il petto stringendo le scapole.",
+   "cueEn": "Stay tall — no leaning back to finish the rep.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "kneeling-cable-row",
+    "poses": 2
+   }
+  },
+  {
+   "id": "behind-the-neck-lat-pulldown",
+   "source": "repdb",
+   "nameIt": "Lat machine dietro la nuca",
+   "nameEn": "Behind-the-Neck Lat Pulldown",
+   "aliases": [
+    "lat dietro"
+   ],
+   "searchWords": [
+    "schiena",
+    "dorsali",
+    "cavi"
+   ],
+   "pattern": "VERTICAL_PULL",
+   "equipment": "CABLE",
+   "level": "EXPERT",
+   "role": "ASSISTANCE",
+   "technique": 3,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "MIDDLE_BACK",
+    "TRAPS"
+   ],
+   "cueIt": "Solo con spalle mobili: scendi dietro la nuca senza spingere la testa avanti, poi risali lento.",
+   "cueEn": "Only perform this if you have full, pain-free overhead shoulder mobility.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "behind-the-neck-lat-pulldown",
+    "poses": 2
+   }
+  },
+  {
+   "id": "db-goblet-squat",
+   "source": "repdb",
+   "nameIt": "Goblet squat con manubrio",
+   "nameEn": "Dumbbell Goblet Squat",
+   "aliases": [
+    "squat a calice"
+   ],
+   "searchWords": [
+    "squat",
+    "gambe",
+    "manubri"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "ADDUCTORS",
+    "HAMSTRINGS",
+    "ABDOMINALS"
+   ],
+   "cueIt": "Manubrio al petto e gomiti dentro le ginocchia: scendi con il busto dritto e risali.",
+   "cueEn": "Keep your elbows inside your knees at the bottom; they can lightly press the knees out and help you sit deeper.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "db-goblet-squat",
+    "poses": 2
+   }
+  },
+  {
+   "id": "db-sumo-squat",
+   "source": "repdb",
+   "nameIt": "Squat sumo con manubrio",
+   "nameEn": "Dumbbell Sumo Squat",
+   "aliases": [
+    "sumo squat manubrio"
+   ],
+   "searchWords": [
+    "squat",
+    "gambe",
+    "manubri"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "ADDUCTORS",
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Piedi larghi e punte aperte, manubrio tra le gambe: scendi dritto e risali stringendo i glutei.",
+   "cueEn": "Track the knees over the toes — do not let them cave in.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "db-sumo-squat",
+    "poses": 2
+   }
+  },
+  {
+   "id": "dumbbell-front-squat",
+   "source": "repdb",
+   "nameIt": "Squat frontale con manubri",
+   "nameEn": "Dumbbell Front Squat",
+   "aliases": [
+    "front squat manubri"
+   ],
+   "searchWords": [
+    "squat",
+    "gambe",
+    "manubri"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "LOWER_BACK",
+    "HAMSTRINGS",
+    "ABDOMINALS"
+   ],
+   "cueIt": "Manubri sulle spalle e gomiti alti: scendi con il busto dritto e risali con tutto il piede.",
+   "cueEn": "Keep your elbows high so the dumbbells stay racked on your shoulders.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "dumbbell-front-squat",
+    "poses": 2
+   }
+  },
+  {
+   "id": "dumbbell-deadlift",
+   "source": "repdb",
+   "nameIt": "Stacco con manubri",
+   "nameEn": "Dumbbell Deadlift",
+   "aliases": [
+    "deadlift manubri"
+   ],
+   "searchWords": [
+    "glutei",
+    "femorali",
+    "manubri"
+   ],
+   "pattern": "HINGE",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "LOWER_BACK",
+    "GLUTES",
+    "HAMSTRINGS"
+   ],
+   "secondaryMuscles": [
+    "LATS",
+    "QUADRICEPS",
+    "TRAPS"
+   ],
+   "cueIt": "Manubri ai lati dei piedi, schiena piatta: spingi il pavimento e risali stringendo i glutei.",
+   "cueEn": "Brace your core before each rep to keep your spine stable.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "dumbbell-deadlift",
+    "poses": 2
+   }
+  },
+  {
+   "id": "dumbbell-hip-thrust",
+   "source": "repdb",
+   "nameIt": "Hip thrust con manubrio",
+   "nameEn": "Dumbbell Hip Thrust",
+   "aliases": [
+    "hip thrust manubrio"
+   ],
+   "searchWords": [
+    "glutei",
+    "femorali",
+    "manubri"
+   ],
+   "pattern": "HINGE",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS",
+    "QUADRICEPS"
+   ],
+   "cueIt": "Spalle sulla panca e manubrio sul bacino: spingi su fino all'anca tesa e stringi i glutei.",
+   "cueEn": "Keep your chin tucked towards your chest to maintain a neutral spine throughout the movement.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "dumbbell-hip-thrust",
+    "poses": 2
+   }
+  },
+  {
+   "id": "db-pullover",
+   "source": "repdb",
+   "nameIt": "Pullover con manubrio",
+   "nameEn": "Dumbbell Pullover",
+   "aliases": [
+    "pullover manubrio"
+   ],
+   "searchWords": [
+    "schiena",
+    "tirata",
+    "manubri"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS",
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "TRICEPS"
+   ],
+   "cueIt": "Sdraiato sulla panca, porta il manubrio dietro la testa con le braccia morbide e ritorna sopra il petto.",
+   "cueEn": "Cup one end of the dumbbell with both hands for a secure grip.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "db-pullover",
+    "poses": 2
+   }
+  },
+  {
+   "id": "db-skull-crusher",
+   "source": "repdb",
+   "nameIt": "French press con manubri",
+   "nameEn": "Dumbbell Skull Crusher",
+   "aliases": [
+    "skull crusher manubri"
+   ],
+   "searchWords": [
+    "tricipiti",
+    "braccia",
+    "manubri"
+   ],
+   "pattern": "TRICEPS",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Gomiti fermi verso il soffitto, scendi ai lati della testa e distendi le braccia.",
+   "cueEn": "Keep elbows pointing toward the ceiling.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "db-skull-crusher",
+    "poses": 2
+   }
+  },
+  {
+   "id": "dumbbell-tricep-extension",
+   "source": "repdb",
+   "nameIt": "Estensioni tricipiti sopra la testa con manubrio",
+   "nameEn": "Dumbbell Tricep Extension",
+   "aliases": [
+    "french press manubrio in piedi"
+   ],
+   "searchWords": [
+    "tricipiti",
+    "braccia",
+    "manubri"
+   ],
+   "pattern": "TRICEPS",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Manubrio a due mani sopra la testa, scendi dietro la nuca con i gomiti vicini e distendi.",
+   "cueEn": "Move only your forearms, keeping the upper arms still.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "dumbbell-tricep-extension",
+    "poses": 2
+   }
+  },
+  {
+   "id": "seated-dumbbell-tricep-extension",
+   "source": "repdb",
+   "nameIt": "Estensioni tricipiti seduto con manubrio",
+   "nameEn": "Seated Dumbbell Tricep Extension",
+   "aliases": [
+    "french press seduto"
+   ],
+   "searchWords": [
+    "tricipiti",
+    "braccia",
+    "manubri"
+   ],
+   "pattern": "TRICEPS",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS"
+   ],
+   "cueIt": "Seduto con la schiena dritta, scendi dietro la nuca con i gomiti stretti e distendi le braccia.",
+   "cueEn": "Keep your upper arms vertical next to your ears.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "seated-dumbbell-tricep-extension",
+    "poses": 2
+   }
+  },
+  {
+   "id": "single-arm-dumbbell-overhead-tricep-extension",
+   "source": "repdb",
+   "nameIt": "Estensione tricipite a un braccio con manubrio",
+   "nameEn": "Single-Arm Dumbbell Overhead Tricep Extension",
+   "aliases": [
+    "french press un braccio"
+   ],
+   "searchWords": [
+    "tricipiti",
+    "braccia",
+    "manubri"
+   ],
+   "pattern": "TRICEPS",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": true,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "cueIt": "Gomito fermo vicino alla testa, scendi dietro la nuca e distendi il braccio.",
+   "cueEn": "Only the forearm moves — the upper arm stays glued in place.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "single-arm-dumbbell-overhead-tricep-extension",
+    "poses": 2
+   }
+  },
+  {
+   "id": "seated-db-press",
+   "source": "repdb",
+   "nameIt": "Lento seduto con manubri",
+   "nameEn": "Seated Dumbbell Shoulder Press",
+   "aliases": [
+    "shoulder press manubri seduto"
+   ],
+   "searchWords": [
+    "spalle",
+    "spinta",
+    "corpo libero"
+   ],
+   "pattern": "VERTICAL_PUSH",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "TRAPS",
+    "TRICEPS"
+   ],
+   "cueIt": "Schiena sullo schienale, spingi i manubri sopra la testa e scendi all'altezza delle orecchie.",
+   "cueEn": "Keep your lower back against the pad instead of arching excessively.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "seated-db-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "one-arm-dumbbell-shoulder-press",
+   "source": "repdb",
+   "nameIt": "Lento con manubrio a un braccio",
+   "nameEn": "One Arm Dumbbell Shoulder Press",
+   "aliases": [
+    "shoulder press un braccio"
+   ],
+   "searchWords": [
+    "spalle",
+    "spinta",
+    "manubri"
+   ],
+   "pattern": "VERTICAL_PUSH",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS",
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [
+    "ABDOMINALS",
+    "TRAPS"
+   ],
+   "cueIt": "Addome stretto, spingi il manubrio sopra la testa senza inclinare il busto.",
+   "cueEn": "Keep the ribs down and the glutes tight; do not lean sideways to push the weight up.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "one-arm-dumbbell-shoulder-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "dumbbell-push-press",
+   "source": "repdb",
+   "nameIt": "Push press con manubri",
+   "nameEn": "Dumbbell Push Press",
+   "aliases": [
+    "push press manubri"
+   ],
+   "searchWords": [
+    "spalle",
+    "spinta",
+    "manubri"
+   ],
+   "pattern": "VERTICAL_PUSH",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS",
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS",
+    "TRAPS"
+   ],
+   "cueIt": "Piccola piegata delle gambe e spinta esplosiva: porta i manubri sopra la testa e scendi controllato.",
+   "cueEn": "Use a shallow dip — this is not a full squat.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "dumbbell-push-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "dumbbell-upright-row",
+   "source": "repdb",
+   "nameIt": "Tirate al mento con manubri",
+   "nameEn": "Dumbbell Upright Row",
+   "aliases": [
+    "tirata al mento manubri"
+   ],
+   "searchWords": [
+    "spalle",
+    "manubri"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS",
+    "TRAPS"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "MIDDLE_BACK"
+   ],
+   "cueIt": "Tira i manubri lungo il corpo fino al petto, gomiti più alti dei polsi.",
+   "cueEn": "Keep the dumbbells close to your body throughout.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "dumbbell-upright-row",
+    "poses": 2
+   }
+  },
+  {
+   "id": "dumbbell-reverse-fly",
+   "source": "repdb",
+   "nameIt": "Alzate posteriori con manubri",
+   "nameEn": "Dumbbell Reverse Fly",
+   "aliases": [
+    "deltoide posteriore manubri"
+   ],
+   "searchWords": [
+    "spalle",
+    "manubri"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "MIDDLE_BACK",
+    "TRAPS"
+   ],
+   "cueIt": "Busto inclinato e braccia morbide, apri fino all'altezza delle spalle stringendo le scapole.",
+   "cueEn": "Use a light weight so the rear delts do the work, not momentum.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "dumbbell-reverse-fly",
+    "poses": 2
+   }
+  },
+  {
+   "id": "dumbbell-side-bend",
+   "source": "repdb",
+   "nameIt": "Piegamenti laterali con manubrio",
+   "nameEn": "Dumbbell Side Bend",
+   "aliases": [
+    "side bend",
+    "flessioni laterali"
+   ],
+   "searchWords": [
+    "addominali",
+    "core",
+    "manubri"
+   ],
+   "pattern": "CORE",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": true,
+   "load": "CORE",
+   "limb": "NEUTRAL",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [
+    "LOWER_BACK"
+   ],
+   "cueIt": "Manubrio in una mano, piega il busto di lato e risali senza ruotare.",
+   "cueEn": "Avoid leaning forward or backward — move strictly sideways.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "dumbbell-side-bend",
+    "poses": 2
+   }
+  },
+  {
+   "id": "dumbbell-floor-press",
+   "source": "repdb",
+   "nameIt": "Floor press con manubri",
+   "nameEn": "Dumbbell Floor Press",
+   "aliases": [
+    "distensioni a terra manubri"
+   ],
+   "searchWords": [
+    "petto",
+    "spinta",
+    "manubri"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "TRICEPS"
+   ],
+   "cueIt": "Sdraiato a terra, scendi finché i gomiti toccano il pavimento e spingi su.",
+   "cueEn": "The floor limits shoulder strain at the bottom.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "dumbbell-floor-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "close-grip-db-bench-press",
+   "source": "repdb",
+   "nameIt": "Panca con manubri presa stretta",
+   "nameEn": "Close-Grip Dumbbell Bench Press",
+   "aliases": [
+    "panca stretta manubri"
+   ],
+   "searchWords": [
+    "petto",
+    "spinta",
+    "corpo libero"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "CHEST"
+   ],
+   "cueIt": "Manubri vicini e paralleli, scendi al petto con i gomiti stretti e spingi su.",
+   "cueEn": "Press the dumbbells together throughout the movement.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "close-grip-db-bench-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "single-arm-dumbbell-bench-press",
+   "source": "repdb",
+   "nameIt": "Panca con manubrio a un braccio",
+   "nameEn": "Single Arm Dumbbell Bench Press",
+   "aliases": [
+    "panca un braccio"
+   ],
+   "searchWords": [
+    "petto",
+    "spinta",
+    "manubri"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "CHEST",
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "ABDOMINALS"
+   ],
+   "cueIt": "Un manubrio solo: addome stretto per non ruotare, scendi al petto e spingi su.",
+   "cueEn": "Squeeze the glutes and keep the shoulder blades pinned to the bench to resist rotation.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "single-arm-dumbbell-bench-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "decline-db-fly",
+   "source": "repdb",
+   "nameIt": "Croci su panca declinata",
+   "nameEn": "Decline Dumbbell Fly",
+   "aliases": [
+    "croci declinate"
+   ],
+   "searchWords": [
+    "petto",
+    "corpo libero"
+   ],
+   "pattern": "CHEST_ISOLATION",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS"
+   ],
+   "cueIt": "Braccia leggermente piegate, apri fino all'altezza del petto e richiudi sopra.",
+   "cueEn": "Do not fully lock out the elbows.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "decline-db-fly",
+    "poses": 2
+   }
+  },
+  {
+   "id": "db-preacher-curl",
+   "source": "repdb",
+   "nameIt": "Curl alla panca Scott con manubri",
+   "nameEn": "Dumbbell Preacher Curl",
+   "aliases": [
+    "scott manubri"
+   ],
+   "searchWords": [
+    "bicipiti",
+    "braccia",
+    "manubri"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS"
+   ],
+   "secondaryMuscles": [
+    "FOREARMS"
+   ],
+   "cueIt": "Braccia sul cuscino, sali senza staccare i gomiti e scendi fino quasi a distendere.",
+   "cueEn": "Stop just short of full extension at the bottom to keep tension on the biceps and protect the elbows.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "db-preacher-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "one-arm-dumbbell-preacher-curl",
+   "source": "repdb",
+   "nameIt": "Curl alla panca Scott a un braccio",
+   "nameEn": "One Arm Dumbbell Preacher Curl",
+   "aliases": [
+    "scott un braccio"
+   ],
+   "searchWords": [
+    "bicipiti",
+    "braccia",
+    "manubri"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": true,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS"
+   ],
+   "secondaryMuscles": [
+    "FOREARMS"
+   ],
+   "cueIt": "Un braccio sul cuscino, sali stringendo il bicipite e scendi lento.",
+   "cueEn": "Stop just short of lockout at the bottom to keep tension on the biceps and spare the elbow.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "one-arm-dumbbell-preacher-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "seated-dumbbell-curl",
+   "source": "repdb",
+   "nameIt": "Curl seduto con manubri",
+   "nameEn": "Seated Dumbbell Curl",
+   "aliases": [
+    "curl manubri seduto"
+   ],
+   "searchWords": [
+    "bicipiti",
+    "braccia",
+    "manubri"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS"
+   ],
+   "secondaryMuscles": [
+    "FOREARMS"
+   ],
+   "cueIt": "Seduto con la schiena dritta, sali ruotando il palmo verso l'alto e scendi lento.",
+   "cueEn": "Keep your elbows pinned at your sides throughout.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "seated-dumbbell-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "incline-hammer-curl",
+   "source": "repdb",
+   "nameIt": "Curl a martello su panca inclinata",
+   "nameEn": "Incline Hammer Curl",
+   "aliases": [
+    "hammer curl inclinato"
+   ],
+   "searchWords": [
+    "bicipiti",
+    "braccia",
+    "manubri"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS"
+   ],
+   "secondaryMuscles": [
+    "FOREARMS"
+   ],
+   "cueIt": "Schiena sulla panca inclinata e presa neutra: sali senza spostare i gomiti.",
+   "cueEn": "The incline provides a greater stretch.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "incline-hammer-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "single-arm-hammer-curl",
+   "source": "repdb",
+   "nameIt": "Curl a martello a un braccio",
+   "nameEn": "Single-Arm Hammer Curl",
+   "aliases": [
+    "hammer curl un braccio"
+   ],
+   "searchWords": [
+    "bicipiti",
+    "braccia",
+    "corpo libero"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": true,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS",
+    "FOREARMS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Presa neutra e gomito fermo al fianco, sali e scendi lento.",
+   "cueEn": "Let the weaker arm set the repetitions and weight so both sides receive the same work.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "single-arm-hammer-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "cross-body-hammer-curl",
+   "source": "repdb",
+   "nameIt": "Curl a martello trasversale",
+   "nameEn": "Cross Body Hammer Curl",
+   "aliases": [
+    "curl incrociato",
+    "cross body curl"
+   ],
+   "searchWords": [
+    "bicipiti",
+    "braccia",
+    "manubri"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS",
+    "FOREARMS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Presa neutra, porta il manubrio verso la spalla opposta e scendi lento.",
+   "cueEn": "Keep your elbow pinned at your side throughout the curl.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "cross-body-hammer-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "zottman-curl",
+   "source": "repdb",
+   "nameIt": "Zottman curl",
+   "nameEn": "Zottman Curl",
+   "aliases": [
+    "curl zottman"
+   ],
+   "searchWords": [
+    "bicipiti",
+    "braccia",
+    "manubri"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS"
+   ],
+   "secondaryMuscles": [
+    "FOREARMS"
+   ],
+   "cueIt": "Sali con i palmi in su, ruota in alto e scendi lento con i palmi in giù.",
+   "cueEn": "Use less weight than for a standard dumbbell curl; the palms-down lowering phase is usually the limiting part.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "zottman-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "spider-curl",
+   "source": "repdb",
+   "nameIt": "Spider curl con manubri",
+   "nameEn": "Spider Curl",
+   "aliases": [],
+   "searchWords": [
+    "bicipiti",
+    "braccia",
+    "manubri"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Petto sulla panca inclinata, braccia giù: sali stringendo i bicipiti e scendi controllato.",
+   "cueEn": "Keep your chest glued to the pad for the whole set.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "spider-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "db-reverse-curl",
+   "source": "repdb",
+   "nameIt": "Curl inverso con manubri",
+   "nameEn": "Dumbbell Reverse Curl",
+   "aliases": [
+    "reverse curl manubri"
+   ],
+   "searchWords": [
+    "bicipiti",
+    "braccia",
+    "manubri"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS",
+    "FOREARMS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Presa prona e gomiti fermi, sali senza slancio e scendi lento.",
+   "cueEn": "Keep wrists neutral throughout.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "db-reverse-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "dumbbell-wrist-curl",
+   "source": "repdb",
+   "nameIt": "Curl per i polsi con manubri",
+   "nameEn": "Dumbbell Wrist Curl",
+   "aliases": [
+    "avambracci manubri"
+   ],
+   "searchWords": [
+    "bicipiti",
+    "braccia",
+    "manubri"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": true,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "FOREARMS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Avambracci appoggiati, fletti i polsi verso l'alto e scendi lento.",
+   "cueEn": "Move only at the wrist — keep the forearm still.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "dumbbell-wrist-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "single-arm-chest-supported-dumbbell-row",
+   "source": "repdb",
+   "nameIt": "Rematore a un braccio con petto appoggiato",
+   "nameEn": "Single-Arm Chest-Supported Dumbbell Row",
+   "aliases": [
+    "rematore su panca un braccio"
+   ],
+   "searchWords": [
+    "schiena",
+    "tirata",
+    "manubri"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS",
+    "MIDDLE_BACK"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "SHOULDERS"
+   ],
+   "cueIt": "Petto sulla panca inclinata, tira il manubrio al fianco stringendo la scapola.",
+   "cueEn": "Working one side at a time lets you focus on a full contraction without the other arm compensating.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "single-arm-chest-supported-dumbbell-row",
+    "poses": 2
+   }
+  },
+  {
+   "id": "dumbbell-face-pull",
+   "source": "repdb",
+   "nameIt": "Face pull con manubri",
+   "nameEn": "Dumbbell Face Pull",
+   "aliases": [
+    "face pull manubri"
+   ],
+   "searchWords": [
+    "spalle",
+    "manubri"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS",
+    "MIDDLE_BACK"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "TRAPS"
+   ],
+   "cueIt": "Busto inclinato, tira i manubri verso le orecchie aprendo i gomiti e stringi le scapole.",
+   "cueEn": "Lead with your elbows, not your hands.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "dumbbell-face-pull",
+    "poses": 2
+   }
+  },
+  {
+   "id": "dumbbell-pistol-squat",
+   "source": "repdb",
+   "nameIt": "Pistol squat con manubrio",
+   "nameEn": "Dumbbell Pistol Squat",
+   "aliases": [
+    "squat a una gamba con peso"
+   ],
+   "searchWords": [
+    "gambe",
+    "affondi",
+    "manubri"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "DUMBBELL",
+   "level": "EXPERT",
+   "role": "ASSISTANCE",
+   "technique": 3,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Su una gamba con il manubrio davanti come contrappeso, scendi controllato e risali.",
+   "cueEn": "Start with bodyweight pistol squats to master the movement pattern before adding dumbbells.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "dumbbell-pistol-squat",
+    "poses": 2
+   }
+  },
+  {
+   "id": "single-leg-romanian-deadlift",
+   "source": "repdb",
+   "nameIt": "Stacco rumeno a una gamba",
+   "nameEn": "Single Leg Romanian Deadlift",
+   "aliases": [
+    "rdl monopodalico",
+    "single leg rdl"
+   ],
+   "searchWords": [
+    "gambe",
+    "affondi",
+    "corpo libero"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "HAMSTRINGS"
+   ],
+   "secondaryMuscles": [
+    "LOWER_BACK"
+   ],
+   "cueIt": "Su una gamba, porta indietro l'altra e scendi con la schiena piatta, poi risali stringendo il gluteo.",
+   "cueEn": "Keep your hips square to the floor as you hinge.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "single-leg-romanian-deadlift",
+    "poses": 2
+   }
+  },
+  {
+   "id": "wide-grip-bench-press",
+   "source": "repdb",
+   "nameIt": "Panca piana presa larga",
+   "nameEn": "Wide-Grip Bench Press",
+   "aliases": [
+    "panca larga"
+   ],
+   "searchWords": [
+    "petto",
+    "spinta",
+    "bilanciere"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "TRICEPS"
+   ],
+   "cueIt": "Presa larga e scapole strette, scendi al petto controllato e spingi su.",
+   "cueEn": "A wider grip reduces triceps involvement.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "wide-grip-bench-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "close-grip-incline-bench",
+   "source": "repdb",
+   "nameIt": "Panca inclinata presa stretta",
+   "nameEn": "Close-Grip Incline Bench Press",
+   "aliases": [
+    "inclinata stretta"
+   ],
+   "searchWords": [
+    "petto",
+    "spinta",
+    "bilanciere"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "CHEST"
+   ],
+   "cueIt": "Presa alla larghezza delle spalle, scendi alla parte alta del petto con i gomiti stretti.",
+   "cueEn": "The incline increases the stretch on the long head of the triceps.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "close-grip-incline-bench",
+    "poses": 2
+   }
+  },
+  {
+   "id": "paused-bench-press",
+   "source": "repdb",
+   "nameIt": "Panca piana con fermo al petto",
+   "nameEn": "Paused Bench Press",
+   "aliases": [
+    "panca con pausa",
+    "paused bench"
+   ],
+   "searchWords": [
+    "petto",
+    "spinta",
+    "bilanciere"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "BARBELL",
+   "level": "EXPERT",
+   "role": "ASSISTANCE",
+   "technique": 3,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "TRICEPS"
+   ],
+   "cueIt": "Scendi al petto, fermati un secondo senza rimbalzare e spingi su.",
+   "cueEn": "Stay tight during the pause instead of letting the bar sink.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "paused-bench-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "floor-press",
+   "source": "repdb",
+   "nameIt": "Floor press con bilanciere",
+   "nameEn": "Floor Press",
+   "aliases": [
+    "distensioni a terra"
+   ],
+   "searchWords": [
+    "petto",
+    "spinta",
+    "bilanciere"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "TRICEPS"
+   ],
+   "cueIt": "Sdraiato a terra, scendi finché i gomiti toccano il pavimento e spingi su.",
+   "cueEn": "Elbows touching the floor provides a natural stopping point.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "floor-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "barbell-preacher-curl",
+   "source": "repdb",
+   "nameIt": "Curl alla panca Scott con bilanciere",
+   "nameEn": "Barbell Preacher Curl",
+   "aliases": [
+    "scott bilanciere"
+   ],
+   "searchWords": [
+    "bicipiti",
+    "braccia",
+    "bilanciere"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Braccia sul cuscino, sali senza staccare i gomiti e scendi fino quasi a distendere.",
+   "cueEn": "Maintain constant tension on the biceps throughout the entire range of motion.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "barbell-preacher-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "close-grip-barbell-curl",
+   "source": "repdb",
+   "nameIt": "Curl con bilanciere presa stretta",
+   "nameEn": "Close-Grip Barbell Curl",
+   "aliases": [
+    "curl stretto"
+   ],
+   "searchWords": [
+    "bicipiti",
+    "braccia",
+    "bilanciere"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "BARBELL",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS"
+   ],
+   "secondaryMuscles": [
+    "FOREARMS"
+   ],
+   "cueIt": "Presa stretta, gomiti fermi ai fianchi: sali senza slancio e scendi lento.",
+   "cueEn": "Keep the elbows pinned to the sides — do not let them drift forward.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "close-grip-barbell-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "reverse-curl",
+   "source": "repdb",
+   "nameIt": "Curl inverso con bilanciere",
+   "nameEn": "Reverse Curl",
+   "aliases": [],
+   "searchWords": [
+    "bicipiti",
+    "braccia",
+    "bilanciere"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "BARBELL",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS",
+    "FOREARMS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Presa prona, gomiti fermi: sali senza dondolare e scendi lento.",
+   "cueEn": "Keep wrists straight.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "reverse-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "drag-curl",
+   "source": "repdb",
+   "nameIt": "Drag curl",
+   "nameEn": "Drag Curl",
+   "aliases": [
+    "curl trascinato"
+   ],
+   "searchWords": [
+    "bicipiti",
+    "braccia",
+    "bilanciere"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Trascina il bilanciere lungo il busto portando i gomiti indietro, poi scendi lento.",
+   "cueEn": "Use significantly less weight than a standard curl — the altered mechanics make it much harder.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "drag-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "upright-row",
+   "source": "repdb",
+   "nameIt": "Tirate al mento con bilanciere",
+   "nameEn": "Barbell Upright Row",
+   "aliases": [
+    "tirata al mento",
+    "upright row"
+   ],
+   "searchWords": [
+    "spalle",
+    "bilanciere"
+   ],
+   "pattern": "SHOULDER_ISOLATION",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS",
+    "TRAPS"
+   ],
+   "secondaryMuscles": [
+    "BICEPS"
+   ],
+   "cueIt": "Presa media, tira il bilanciere lungo il corpo fino al petto con i gomiti alti.",
+   "cueEn": "Use a lighter weight if you feel pinching in your shoulders.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "upright-row",
+    "poses": 2
+   }
+  },
+  {
+   "id": "barbell-calf-raise",
+   "source": "repdb",
+   "nameIt": "Calf raise con bilanciere",
+   "nameEn": "Barbell Calf Raise",
+   "aliases": [
+    "polpacci bilanciere"
+   ],
+   "searchWords": [
+    "polpacci",
+    "bilanciere"
+   ],
+   "pattern": "CALVES",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "CALVES"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Bilanciere sulle spalle e avampiedi sul rialzo: sali sulle punte e scendi lento.",
+   "cueEn": "Avoid bouncing out of the bottom stretch position.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "barbell-calf-raise",
+    "poses": 2
+   }
+  },
+  {
+   "id": "barbell-bulgarian-split-squat",
+   "source": "repdb",
+   "nameIt": "Affondo bulgaro con bilanciere",
+   "nameEn": "Barbell Bulgarian Split Squat",
+   "aliases": [
+    "bulgaro bilanciere"
+   ],
+   "searchWords": [
+    "gambe",
+    "affondi",
+    "bilanciere"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "BARBELL",
+   "level": "EXPERT",
+   "role": "ASSISTANCE",
+   "technique": 3,
+   "unilateral": true,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "ADDUCTORS",
+    "LOWER_BACK",
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Piede dietro sulla panca, scendi dritto sulla gamba davanti e risali spingendo con il tallone.",
+   "cueEn": "Keep most of the weight on the front leg; the back foot is only there for balance.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "barbell-bulgarian-split-squat",
+    "poses": 2
+   }
+  },
+  {
+   "id": "barbell-pullover",
+   "source": "repdb",
+   "nameIt": "Pullover con bilanciere",
+   "nameEn": "Barbell Pullover",
+   "aliases": [
+    "pullover bilanciere"
+   ],
+   "searchWords": [
+    "schiena",
+    "tirata",
+    "bilanciere"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS",
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "TRICEPS"
+   ],
+   "cueIt": "Sdraiato, braccia morbide: porta il bilanciere dietro la testa e ritorna sopra il petto.",
+   "cueEn": "Keep a slight bend in the elbows.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "barbell-pullover",
+    "poses": 2
+   }
+  },
+  {
+   "id": "barbell-wrist-curl",
+   "source": "repdb",
+   "nameIt": "Curl per i polsi con bilanciere",
+   "nameEn": "Barbell Wrist Curl",
+   "aliases": [
+    "wrist curl bilanciere"
+   ],
+   "searchWords": [
+    "bicipiti",
+    "braccia",
+    "bilanciere"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "BARBELL",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "FOREARMS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Avambracci sulla panca, fletti i polsi verso l'alto e scendi lento.",
+   "cueEn": "Move only at the wrist — keep the forearms still.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "barbell-wrist-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "lying-tricep-extension",
+   "source": "repdb",
+   "nameIt": "French press con bilanciere",
+   "nameEn": "Lying Tricep Extension",
+   "aliases": [
+    "french press bilanciere"
+   ],
+   "searchWords": [
+    "tricipiti",
+    "braccia",
+    "bilanciere"
+   ],
+   "pattern": "TRICEPS",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS"
+   ],
+   "cueIt": "Gomiti fermi verso il soffitto, scendi alla fronte e distendi le braccia.",
+   "cueEn": "Keep your elbows pointing up and tucked in rather than flaring out to the sides.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "lying-tricep-extension",
+    "poses": 2
+   }
+  },
+  {
+   "id": "pendlay-row",
+   "source": "repdb",
+   "nameIt": "Pendlay row",
+   "nameEn": "Pendlay Row",
+   "aliases": [
+    "rematore pendlay"
+   ],
+   "searchWords": [
+    "schiena",
+    "tirata",
+    "bilanciere"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS",
+    "MIDDLE_BACK",
+    "TRAPS"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "LOWER_BACK",
+    "SHOULDERS"
+   ],
+   "cueIt": "Busto parallelo al pavimento, strappa il bilanciere al petto e riappoggialo a ogni ripetizione.",
+   "cueEn": "Dead-stop each rep on the floor — no touch-and-go.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "pendlay-row",
+    "poses": 2
+   }
+  },
+  {
+   "id": "reverse-grip-bent-over-row",
+   "source": "repdb",
+   "nameIt": "Rematore con bilanciere presa inversa",
+   "nameEn": "Reverse Grip Bent Over Row",
+   "aliases": [
+    "rematore supino"
+   ],
+   "searchWords": [
+    "schiena",
+    "tirata",
+    "bilanciere"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS",
+    "MIDDLE_BACK"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "LOWER_BACK",
+    "TRAPS"
+   ],
+   "cueIt": "Presa supina e busto inclinato, tira all'ombelico con i gomiti vicini ai fianchi.",
+   "cueEn": "Keep your back flat and your core braced throughout.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "reverse-grip-bent-over-row",
+    "poses": 2
+   }
+  },
+  {
+   "id": "rack-pull",
+   "source": "repdb",
+   "nameIt": "Rack pull",
+   "nameEn": "Rack Pull",
+   "aliases": [
+    "stacco dai blocchi",
+    "stacco parziale"
+   ],
+   "searchWords": [
+    "glutei",
+    "femorali",
+    "bilanciere"
+   ],
+   "pattern": "HINGE",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LOWER_BACK",
+    "GLUTES",
+    "HAMSTRINGS",
+    "TRAPS"
+   ],
+   "secondaryMuscles": [
+    "FOREARMS",
+    "LATS"
+   ],
+   "cueIt": "Bilanciere sui supporti all'altezza delle ginocchia, schiena piatta: estendi l'anca fino in piedi.",
+   "cueEn": "Use a hip-hinge pattern — keep the bar close to your body throughout.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "rack-pull",
+    "poses": 2
+   }
+  },
+  {
+   "id": "stiff-leg-deadlift",
+   "source": "repdb",
+   "nameIt": "Stacco a gambe tese",
+   "nameEn": "Stiff Leg Deadlift",
+   "aliases": [
+    "stacco gambe tese",
+    "stiff leg"
+   ],
+   "searchWords": [
+    "glutei",
+    "femorali",
+    "bilanciere"
+   ],
+   "pattern": "HINGE",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "HAMSTRINGS"
+   ],
+   "secondaryMuscles": [
+    "LOWER_BACK",
+    "TRAPS"
+   ],
+   "cueIt": "Ginocchia quasi tese, scendi con la schiena piatta fino all'allungamento dei femorali e risali.",
+   "cueEn": "Push your hips back and keep the bar close to your legs.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "stiff-leg-deadlift",
+    "poses": 2
+   }
+  },
+  {
+   "id": "deficit-deadlift",
+   "source": "repdb",
+   "nameIt": "Stacco in deficit",
+   "nameEn": "Deficit Deadlift",
+   "aliases": [
+    "deadlift in deficit"
+   ],
+   "searchWords": [
+    "glutei",
+    "femorali",
+    "bilanciere"
+   ],
+   "pattern": "HINGE",
+   "equipment": "BARBELL",
+   "level": "EXPERT",
+   "role": "ASSISTANCE",
+   "technique": 3,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LOWER_BACK",
+    "GLUTES",
+    "HAMSTRINGS"
+   ],
+   "secondaryMuscles": [
+    "LATS",
+    "QUADRICEPS",
+    "TRAPS"
+   ],
+   "cueIt": "In piedi su un rialzo, parti più in basso con la schiena piatta e spingi il pavimento.",
+   "cueEn": "Keep your back flat; the extra depth makes rounding more likely.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "deficit-deadlift",
+    "poses": 2
+   }
+  },
+  {
+   "id": "pause-squat",
+   "source": "repdb",
+   "nameIt": "Squat con fermo",
+   "nameEn": "Pause Squat",
+   "aliases": [
+    "squat con pausa",
+    "paused squat"
+   ],
+   "searchWords": [
+    "squat",
+    "gambe",
+    "bilanciere"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "LOWER_BACK",
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Scendi in fondo, fermati due secondi tenendo il busto compatto e risali.",
+   "cueEn": "Stay braced and tight during the pause rather than relaxing.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "pause-squat",
+    "poses": 2
+   }
+  },
+  {
+   "id": "zercher-squat",
+   "source": "repdb",
+   "nameIt": "Zercher squat",
+   "nameEn": "Zercher Squat",
+   "aliases": [
+    "squat zercher"
+   ],
+   "searchWords": [
+    "squat",
+    "gambe",
+    "bilanciere"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "BARBELL",
+   "level": "EXPERT",
+   "role": "ASSISTANCE",
+   "technique": 3,
+   "unilateral": false,
+   "load": "HEAVY_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "LOWER_BACK",
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Bilanciere nell'incavo dei gomiti, busto dritto: scendi e risali spingendo con tutto il piede.",
+   "cueEn": "Wrap the bar in a pad or towel; the elbow crease is sensitive and can bruise.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "zercher-squat",
+    "poses": 2
+   }
+  },
+  {
+   "id": "landmine-press",
+   "source": "repdb",
+   "nameIt": "Landmine press",
+   "nameEn": "Landmine Press",
+   "aliases": [
+    "spinta landmine"
+   ],
+   "searchWords": [
+    "spalle",
+    "spinta",
+    "bilanciere"
+   ],
+   "pattern": "VERTICAL_PUSH",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS",
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "TRICEPS"
+   ],
+   "cueIt": "Spingi la punta del bilanciere in alto e avanti, addome stretto e busto fermo.",
+   "cueEn": "Keep your torso upright and avoid leaning excessively into the press.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "landmine-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "behind-the-neck-press",
+   "source": "repdb",
+   "nameIt": "Lento dietro la nuca",
+   "nameEn": "Behind the Neck Press",
+   "aliases": [
+    "lento dietro"
+   ],
+   "searchWords": [
+    "spalle",
+    "spinta",
+    "bilanciere"
+   ],
+   "pattern": "VERTICAL_PUSH",
+   "equipment": "BARBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "TRAPS",
+    "TRICEPS"
+   ],
+   "cueIt": "Solo con spalle mobili: scendi dietro la testa all'altezza delle orecchie e spingi su.",
+   "cueEn": "Lower the bar only as far as your shoulders allow comfortably.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "behind-the-neck-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "wide-grip-pull-ups",
+   "source": "repdb",
+   "nameIt": "Trazioni presa larga",
+   "nameEn": "Wide Grip Pull Ups",
+   "aliases": [
+    "trazioni larghe",
+    "pull up presa larga"
+   ],
+   "searchWords": [
+    "schiena",
+    "dorsali",
+    "corpo libero"
+   ],
+   "pattern": "VERTICAL_PULL",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "SHOULDERS",
+    "MIDDLE_BACK",
+    "TRAPS"
+   ],
+   "cueIt": "Presa larga, tira il petto verso la sbarra portando i gomiti in basso e scendi lento.",
+   "cueEn": "Initiate each rep by depressing your shoulder blades before bending the arms.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "wide-grip-pull-ups",
+    "poses": 2
+   }
+  },
+  {
+   "id": "neutral-grip-pull-ups",
+   "source": "repdb",
+   "nameIt": "Trazioni presa neutra",
+   "nameEn": "Neutral Grip Pull Ups",
+   "aliases": [
+    "pull up neutre"
+   ],
+   "searchWords": [
+    "schiena",
+    "dorsali",
+    "corpo libero"
+   ],
+   "pattern": "VERTICAL_PULL",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "FOREARMS",
+    "MIDDLE_BACK"
+   ],
+   "cueIt": "Palmi uno di fronte all'altro, tira il petto alla sbarra e scendi fino alle braccia tese.",
+   "cueEn": "Initiate each rep by pulling your shoulder blades down and back.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "neutral-grip-pull-ups",
+    "poses": 2
+   }
+  },
+  {
+   "id": "close-grip-pull-ups",
+   "source": "repdb",
+   "nameIt": "Trazioni presa stretta",
+   "nameEn": "Close-Grip Pull-Ups",
+   "aliases": [
+    "trazioni strette"
+   ],
+   "searchWords": [
+    "schiena",
+    "dorsali",
+    "corpo libero"
+   ],
+   "pattern": "VERTICAL_PULL",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS",
+    "LATS"
+   ],
+   "secondaryMuscles": [
+    "MIDDLE_BACK"
+   ],
+   "cueIt": "Mani vicine, tira fino al mento sopra la sbarra e scendi controllato.",
+   "cueEn": "The narrow grip increases biceps involvement.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "close-grip-pull-ups",
+    "poses": 2
+   }
+  },
+  {
+   "id": "weighted-pull-up",
+   "source": "repdb",
+   "nameIt": "Trazioni zavorrate",
+   "nameEn": "Weighted Pull-Up",
+   "aliases": [
+    "trazioni con peso",
+    "pull up zavorrate"
+   ],
+   "searchWords": [
+    "schiena",
+    "dorsali",
+    "zavorra"
+   ],
+   "pattern": "VERTICAL_PULL",
+   "equipment": "OTHER",
+   "level": "EXPERT",
+   "role": "ASSISTANCE",
+   "technique": 3,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "SHOULDERS",
+    "MIDDLE_BACK",
+    "TRAPS"
+   ],
+   "cueIt": "Zavorra alla cintura, tira il petto alla sbarra senza slancio e scendi lento.",
+   "cueEn": "Add weight only once you can do clean bodyweight pull-ups through a full range — small jumps of 2.5–5 kg are enough, since the load stacks on top of your own bodyweight.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "weighted-pull-up",
+    "poses": 2
+   }
+  },
+  {
+   "id": "negative-pull-ups",
+   "source": "repdb",
+   "nameIt": "Trazioni negative",
+   "nameEn": "Negative Pull Ups",
+   "aliases": [
+    "negative",
+    "eccentriche trazioni"
+   ],
+   "searchWords": [
+    "schiena",
+    "dorsali",
+    "corpo libero"
+   ],
+   "pattern": "VERTICAL_PULL",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "FOREARMS",
+    "SHOULDERS",
+    "MIDDLE_BACK"
+   ],
+   "cueIt": "Parti con il mento sopra la sbarra e scendi lentamente, in tre-cinque secondi.",
+   "cueEn": "Fight for control during the final third of the descent.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "negative-pull-ups",
+    "poses": 2
+   }
+  },
+  {
+   "id": "weighted-dips",
+   "source": "repdb",
+   "nameIt": "Dip zavorrati",
+   "nameEn": "Weighted Dips",
+   "aliases": [
+    "parallele zavorrate",
+    "dip con peso"
+   ],
+   "searchWords": [
+    "tricipiti",
+    "braccia",
+    "zavorra"
+   ],
+   "pattern": "TRICEPS",
+   "equipment": "OTHER",
+   "level": "EXPERT",
+   "role": "ACCESSORY",
+   "technique": 3,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "CHEST",
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS"
+   ],
+   "cueIt": "Zavorra alla cintura, scendi con il busto un po' avanti fino ai gomiti a 90 gradi e risali.",
+   "cueEn": "Add weight only once you can do clean bodyweight dips through a full range — small jumps of 2.5–5 kg are enough, since the load stacks on top of your own bodyweight.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "weighted-dips",
+    "poses": 2
+   }
+  },
+  {
+   "id": "diamond-push-ups",
+   "source": "repdb",
+   "nameIt": "Piegamenti a diamante",
+   "nameEn": "Diamond Push Ups",
+   "aliases": [
+    "flessioni diamante"
+   ],
+   "searchWords": [
+    "tricipiti",
+    "braccia",
+    "corpo libero"
+   ],
+   "pattern": "TRICEPS",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "CHEST",
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS"
+   ],
+   "cueIt": "Mani unite sotto il petto a formare un diamante, scendi con i gomiti stretti e risali.",
+   "cueEn": "Keep your elbows tracking back along your sides, not flared out.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "diamond-push-ups",
+    "poses": 2
+   }
+  },
+  {
+   "id": "wide-grip-push-ups",
+   "source": "repdb",
+   "nameIt": "Piegamenti presa larga",
+   "nameEn": "Wide Grip Push Ups",
+   "aliases": [
+    "flessioni larghe"
+   ],
+   "searchWords": [
+    "petto",
+    "spinta",
+    "corpo libero"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "TRICEPS"
+   ],
+   "cueIt": "Mani più larghe delle spalle, corpo dritto: scendi al pavimento e spingi su.",
+   "cueEn": "Keep your elbows at roughly 45 degrees from your torso.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "wide-grip-push-ups",
+    "poses": 2
+   }
+  },
+  {
+   "id": "knee-push-ups",
+   "source": "repdb",
+   "nameIt": "Piegamenti sulle ginocchia",
+   "nameEn": "Knee Push Ups",
+   "aliases": [
+    "flessioni sulle ginocchia"
+   ],
+   "searchWords": [
+    "petto",
+    "spinta",
+    "corpo libero"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "ABDOMINALS",
+    "TRICEPS"
+   ],
+   "cueIt": "Ginocchia a terra e corpo dritto dalle ginocchia alla testa: scendi e spingi su.",
+   "cueEn": "Squeeze your glutes to keep your hips from sagging.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "knee-push-ups",
+    "poses": 2
+   }
+  },
+  {
+   "id": "deficit-push-ups",
+   "source": "repdb",
+   "nameIt": "Piegamenti in deficit",
+   "nameEn": "Deficit Push Ups",
+   "aliases": [
+    "flessioni in deficit"
+   ],
+   "searchWords": [
+    "petto",
+    "spinta",
+    "corpo libero"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "BODY_ONLY",
+   "level": "EXPERT",
+   "role": "ASSISTANCE",
+   "technique": 3,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "TRICEPS"
+   ],
+   "cueIt": "Mani su due rialzi, scendi più in basso delle mani e spingi su con il corpo dritto.",
+   "cueEn": "Avoid letting your hips sag during the deep stretch.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "deficit-push-ups",
+    "poses": 2
+   }
+  },
+  {
+   "id": "archer-push-ups",
+   "source": "repdb",
+   "nameIt": "Piegamenti ad arciere",
+   "nameEn": "Archer Push Ups",
+   "aliases": [
+    "archer push up"
+   ],
+   "searchWords": [
+    "petto",
+    "spinta",
+    "corpo libero"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "BODY_ONLY",
+   "level": "EXPERT",
+   "role": "ASSISTANCE",
+   "technique": 3,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "ABDOMINALS",
+    "TRICEPS"
+   ],
+   "cueIt": "Mani molto larghe, scendi verso un braccio tenendo l'altro teso, poi alterna.",
+   "cueEn": "Keep your hips square to the floor as you shift sideways.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "archer-push-ups",
+    "poses": 2
+   }
+  },
+  {
+   "id": "clap-push-ups",
+   "source": "repdb",
+   "nameIt": "Piegamenti con battuta di mani",
+   "nameEn": "Clap Push-Ups",
+   "aliases": [
+    "flessioni battuta"
+   ],
+   "searchWords": [
+    "esplosivo",
+    "corpo libero"
+   ],
+   "pattern": "POWER",
+   "equipment": "BODY_ONLY",
+   "level": "EXPERT",
+   "role": "ASSISTANCE",
+   "technique": 3,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "TRICEPS"
+   ],
+   "cueIt": "Spingi esplosivo da terra, batti le mani e atterra morbido con i gomiti piegati.",
+   "cueEn": "Land with soft elbows to absorb impact.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "clap-push-ups",
+    "poses": 2
+   }
+  },
+  {
+   "id": "hanging-knee-raise",
+   "source": "repdb",
+   "nameIt": "Ginocchia al petto alla sbarra",
+   "nameEn": "Hanging Knee Raise",
+   "aliases": [
+    "knee raise",
+    "sollevamento ginocchia sbarra"
+   ],
+   "searchWords": [
+    "addominali",
+    "core",
+    "corpo libero"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CORE",
+   "limb": "NEUTRAL",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [
+    "FOREARMS"
+   ],
+   "cueIt": "Appeso alla sbarra, porta le ginocchia al petto arrotolando il bacino e scendi senza dondolare.",
+   "cueEn": "Avoid swinging — initiate the movement from your core.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "hanging-knee-raise",
+    "poses": 2
+   }
+  },
+  {
+   "id": "captains-chair-knee-raise",
+   "source": "repdb",
+   "nameIt": "Ginocchia al petto alla sedia romana",
+   "nameEn": "Captain's Chair Knee Raise",
+   "aliases": [
+    "sedia romana ginocchia",
+    "knee raise sedia"
+   ],
+   "searchWords": [
+    "addominali",
+    "core",
+    "macchina"
+   ],
+   "pattern": "CORE",
+   "equipment": "MACHINE",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CORE",
+   "limb": "NEUTRAL",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Avambracci sui cuscini e schiena appoggiata, porta le ginocchia al petto e scendi lento.",
+   "cueEn": "Avoid swinging the legs for momentum.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "captains-chair-knee-raise",
+    "poses": 2
+   }
+  },
+  {
+   "id": "captains-chair-leg-raise",
+   "source": "repdb",
+   "nameIt": "Gambe tese alla sedia romana",
+   "nameEn": "Captain's Chair Leg Raise",
+   "aliases": [
+    "sedia romana gambe tese",
+    "leg raise sedia"
+   ],
+   "searchWords": [
+    "addominali",
+    "core",
+    "macchina"
+   ],
+   "pattern": "CORE",
+   "equipment": "MACHINE",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "CORE",
+   "limb": "NEUTRAL",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Avambracci sui cuscini, sali con le gambe tese fino all'anca a 90 gradi e scendi lento.",
+   "cueEn": "Keep your legs as straight as possible throughout.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "captains-chair-leg-raise",
+    "poses": 2
+   }
+  },
+  {
+   "id": "bicycle-crunch",
+   "source": "repdb",
+   "nameIt": "Crunch bicicletta",
+   "nameEn": "Bicycle Crunch",
+   "aliases": [
+    "crunch incrociato"
+   ],
+   "searchWords": [
+    "addominali",
+    "core",
+    "corpo libero"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CORE",
+   "limb": "NEUTRAL",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Gomito verso il ginocchio opposto mentre l'altra gamba si distende, alternando senza tirare il collo.",
+   "cueEn": "Avoid pulling on your neck with your hands.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "bicycle-crunch",
+    "poses": 2
+   }
+  },
+  {
+   "id": "decline-crunch",
+   "source": "repdb",
+   "nameIt": "Crunch su panca declinata",
+   "nameEn": "Decline Crunch",
+   "aliases": [
+    "crunch declinato"
+   ],
+   "searchWords": [
+    "addominali",
+    "core",
+    "corpo libero"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "CORE",
+   "limb": "NEUTRAL",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Piedi bloccati, arrotola il busto verso le ginocchia e scendi lento.",
+   "cueEn": "Curl your spine up rather than pulling on your neck.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "decline-crunch",
+    "poses": 2
+   }
+  },
+  {
+   "id": "v-ups",
+   "source": "repdb",
+   "nameIt": "V-up",
+   "nameEn": "V Ups",
+   "aliases": [
+    "sit up a v"
+   ],
+   "searchWords": [
+    "addominali",
+    "core",
+    "corpo libero"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "CORE",
+   "limb": "NEUTRAL",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Sdraiato, sali insieme con busto e gambe tese a toccare i piedi, poi scendi lento.",
+   "cueEn": "Keep your legs straight as you lift them.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "v-ups",
+    "poses": 2
+   }
+  },
+  {
+   "id": "flutter-kicks",
+   "source": "repdb",
+   "nameIt": "Flutter kick",
+   "nameEn": "Flutter Kicks",
+   "aliases": [
+    "forbici verticali"
+   ],
+   "searchWords": [
+    "addominali",
+    "core",
+    "corpo libero"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "CORE",
+   "limb": "NEUTRAL",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Schiena bassa a terra e gambe tese sollevate, batti le gambe su e giù in piccolo.",
+   "cueEn": "Press your lower back into the floor for the whole set.",
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "flutter-kicks",
+    "poses": 2
+   }
+  },
+  {
+   "id": "scissor-kicks",
+   "source": "repdb",
+   "nameIt": "Forbici",
+   "nameEn": "Scissor Kicks",
+   "aliases": [],
+   "searchWords": [
+    "addominali",
+    "core",
+    "corpo libero"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "CORE",
+   "limb": "NEUTRAL",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Gambe tese sollevate e schiena a terra, incrocia le gambe una sopra l'altra.",
+   "cueEn": "Press your lower back into the floor throughout.",
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "scissor-kicks",
+    "poses": 2
+   }
+  },
+  {
+   "id": "heel-touches",
+   "source": "repdb",
+   "nameIt": "Tocchi ai talloni",
+   "nameEn": "Heel Touches",
+   "aliases": [
+    "obliqui a terra"
+   ],
+   "searchWords": [
+    "addominali",
+    "core",
+    "corpo libero"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "CORE",
+   "limb": "NEUTRAL",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Spalle sollevate, inclina il busto di lato a toccare un tallone alla volta.",
+   "cueEn": "Keep the neck long and the chin off the chest; lead with the ribcage, not the head.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "heel-touches",
+    "poses": 2
+   }
+  },
+  {
+   "id": "jackknife-sit-up",
+   "source": "repdb",
+   "nameIt": "Jackknife",
+   "nameEn": "Jackknife Sit-Up",
+   "aliases": [
+    "sit up a coltello"
+   ],
+   "searchWords": [
+    "addominali",
+    "core",
+    "corpo libero"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "CORE",
+   "limb": "NEUTRAL",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Braccia e gambe tese, chiuditi a libro toccando i piedi e torna giù lento.",
+   "cueEn": "Arms and legs move at the same speed — avoid a kick-first cheat.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "jackknife-sit-up",
+    "poses": 2
+   }
+  },
+  {
+   "id": "dragon-flag",
+   "source": "repdb",
+   "nameIt": "Dragon flag",
+   "nameEn": "Dragon Flag",
+   "aliases": [],
+   "searchWords": [
+    "addominali",
+    "core",
+    "corpo libero"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "EXPERT",
+   "role": "ACCESSORY",
+   "technique": 3,
+   "unilateral": false,
+   "load": "CORE",
+   "limb": "NEUTRAL",
+   "minPlace": "BASIC_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [
+    "LOWER_BACK"
+   ],
+   "cueIt": "Spalle sulla panca e corpo dritto, scendi lento senza piegare l'anca.",
+   "cueEn": "Keep your body rigid from shoulders to toes and move only at the shoulders.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "dragon-flag",
+    "poses": 2
+   }
+  },
+  {
+   "id": "plank-knee-tuck",
+   "source": "repdb",
+   "nameIt": "Plank con ginocchio al petto",
+   "nameEn": "Plank Knee Tuck",
+   "aliases": [
+    "knee tuck plank"
+   ],
+   "searchWords": [
+    "addominali",
+    "core",
+    "corpo libero"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "CORE",
+   "limb": "NEUTRAL",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS"
+   ],
+   "cueIt": "In plank sulle mani, porta un ginocchio al petto alla volta tenendo il bacino fermo.",
+   "cueEn": "Keep the hips level with the shoulders; letting them lift turns this into a pike.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "plank-knee-tuck",
+    "poses": 2
+   }
+  },
+  {
+   "id": "high-plank",
+   "source": "repdb",
+   "nameIt": "Plank sulle mani",
+   "nameEn": "High Plank",
+   "aliases": [
+    "plank braccia tese"
+   ],
+   "searchWords": [
+    "addominali",
+    "core",
+    "corpo libero"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "CORE",
+   "limb": "NEUTRAL",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "secondaryMuscles": [
+    "LOWER_BACK"
+   ],
+   "cueIt": "Mani sotto le spalle e corpo dritto dalla testa ai talloni, addome e glutei stretti.",
+   "cueEn": "Stack your shoulders directly above your wrists.",
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "high-plank",
+    "poses": 1
+   }
+  },
+  {
+   "id": "reverse-plank",
+   "source": "repdb",
+   "nameIt": "Plank inverso",
+   "nameEn": "Reverse Plank",
+   "aliases": [],
+   "searchWords": [
+    "addominali",
+    "core",
+    "corpo libero"
+   ],
+   "pattern": "CORE",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "CORE",
+   "limb": "NEUTRAL",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "LOWER_BACK",
+    "GLUTES"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS",
+    "SHOULDERS",
+    "TRICEPS"
+   ],
+   "cueIt": "Mani dietro e talloni a terra, solleva il bacino fino al corpo dritto e tienilo.",
+   "cueEn": "Don't let your hips sag as the hold progresses.",
+   "dose": "SECONDS",
+   "illustration": {
+    "repdb": "reverse-plank",
+    "poses": 1
+   }
+  },
+  {
+   "id": "glute-bridge",
+   "source": "repdb",
+   "nameIt": "Ponte glutei",
+   "nameEn": "Glute Bridge",
+   "aliases": [
+    "ponte"
+   ],
+   "searchWords": [
+    "glutei",
+    "femorali",
+    "corpo libero"
+   ],
+   "pattern": "HINGE",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Sdraiato con i piedi vicini ai glutei, spingi il bacino in alto e stringi i glutei.",
+   "cueEn": "Push through your heels rather than your toes.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "glute-bridge",
+    "poses": 2
+   }
+  },
+  {
+   "id": "single-leg-hip-thrust",
+   "source": "repdb",
+   "nameIt": "Hip thrust a una gamba",
+   "nameEn": "Single-Leg Hip Thrust",
+   "aliases": [
+    "hip thrust monopodalico"
+   ],
+   "searchWords": [
+    "gambe",
+    "affondi",
+    "corpo libero"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS",
+    "QUADRICEPS"
+   ],
+   "cueIt": "Spalle sulla panca e un piede a terra, spingi il bacino in alto senza farlo ruotare.",
+   "cueEn": "Keep the planted shin close to vertical at the top so the glute, rather than the hamstring, does most of the work.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "single-leg-hip-thrust",
+    "poses": 2
+   }
+  },
+  {
+   "id": "banded-hip-thrust",
+   "source": "repdb",
+   "nameIt": "Hip thrust con elastico",
+   "nameEn": "Banded Hip Thrust",
+   "aliases": [
+    "hip thrust elastico"
+   ],
+   "searchWords": [
+    "glutei",
+    "femorali",
+    "elastico"
+   ],
+   "pattern": "HINGE",
+   "equipment": "BANDS",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Elastico sopra il bacino, spingi su fino all'anca tesa e stringi i glutei.",
+   "cueEn": "Maintain constant tension on the band throughout the movement.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "banded-hip-thrust",
+    "poses": 2
+   }
+  },
+  {
+   "id": "glute-kickback",
+   "source": "repdb",
+   "nameIt": "Slanci posteriori",
+   "nameEn": "Glute Kickback",
+   "aliases": [
+    "kickback glutei",
+    "slanci glutei"
+   ],
+   "searchWords": [
+    "gambe",
+    "corpo libero"
+   ],
+   "pattern": "KNEE_ISOLATION",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": true,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES"
+   ],
+   "secondaryMuscles": [
+    "LOWER_BACK",
+    "HAMSTRINGS"
+   ],
+   "cueIt": "A quattro zampe, spingi una gamba indietro e in alto con il gluteo, senza inarcare.",
+   "cueEn": "Keep your hips square to the floor — avoid rotating.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "glute-kickback",
+    "poses": 2
+   }
+  },
+  {
+   "id": "fire-hydrant",
+   "source": "repdb",
+   "nameIt": "Fire hydrant",
+   "nameEn": "Fire Hydrant",
+   "aliases": [
+    "idrante",
+    "apertura laterale"
+   ],
+   "searchWords": [
+    "gambe",
+    "corpo libero"
+   ],
+   "pattern": "KNEE_ISOLATION",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": true,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "ABDUCTORS",
+    "GLUTES"
+   ],
+   "secondaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "cueIt": "A quattro zampe, apri il ginocchio di lato fino all'altezza dell'anca e torna lento.",
+   "cueEn": "Move only at the hip; if the lower back twists or the torso tips, the range is too big.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "fire-hydrant",
+    "poses": 2
+   }
+  },
+  {
+   "id": "clamshells",
+   "source": "repdb",
+   "nameIt": "Clamshell",
+   "nameEn": "Clamshells",
+   "aliases": [
+    "conchiglia",
+    "clam shell"
+   ],
+   "searchWords": [
+    "gambe",
+    "corpo libero"
+   ],
+   "pattern": "KNEE_ISOLATION",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "ABDUCTORS",
+    "GLUTES"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Sdraiato su un fianco con le ginocchia piegate, apri il ginocchio di sopra tenendo i piedi uniti.",
+   "cueEn": "Place a hand on your top hip to check for unwanted rolling.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "clamshells",
+    "poses": 2
+   }
+  },
+  {
+   "id": "side-lying-hip-abduction",
+   "source": "repdb",
+   "nameIt": "Abduzioni da sdraiato",
+   "nameEn": "Side-Lying Hip Abduction",
+   "aliases": [
+    "slanci laterali a terra"
+   ],
+   "searchWords": [
+    "gambe",
+    "corpo libero"
+   ],
+   "pattern": "KNEE_ISOLATION",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": true,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "ABDUCTORS",
+    "GLUTES"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Su un fianco, solleva la gamba di sopra tesa e scendi lento senza ruotare il bacino.",
+   "cueEn": "Keep hips stacked throughout.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "side-lying-hip-abduction",
+    "poses": 2
+   }
+  },
+  {
+   "id": "standing-hip-abduction",
+   "source": "repdb",
+   "nameIt": "Abduzioni in piedi",
+   "nameEn": "Standing Hip Abduction",
+   "aliases": [
+    "slanci laterali in piedi"
+   ],
+   "searchWords": [
+    "gambe",
+    "corpo libero"
+   ],
+   "pattern": "KNEE_ISOLATION",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": true,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "ABDUCTORS",
+    "GLUTES"
+   ],
+   "secondaryMuscles": [
+    "LOWER_BACK"
+   ],
+   "cueIt": "In piedi con una mano d'appoggio, apri la gamba di lato senza inclinare il busto.",
+   "cueEn": "Keep your hips square and your trunk still; leaning away from the lifted leg takes the work away from the hip.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "standing-hip-abduction",
+    "poses": 2
+   }
+  },
+  {
+   "id": "single-leg-calf-raise",
+   "source": "repdb",
+   "nameIt": "Calf raise a una gamba",
+   "nameEn": "Single Leg Calf Raise",
+   "aliases": [
+    "polpacci una gamba"
+   ],
+   "searchWords": [
+    "polpacci",
+    "corpo libero"
+   ],
+   "pattern": "CALVES",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": true,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "CALVES"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Avampiede sul gradino, sali più che puoi e scendi lento sotto il bordo.",
+   "cueEn": "Pause at the top to maximize the contraction.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "single-leg-calf-raise",
+    "poses": 2
+   }
+  },
+  {
+   "id": "bodyweight-calf-raise",
+   "source": "repdb",
+   "nameIt": "Calf raise a corpo libero",
+   "nameEn": "Bodyweight Calf Raise",
+   "aliases": [
+    "sollevamenti sulle punte"
+   ],
+   "searchWords": [
+    "polpacci",
+    "corpo libero"
+   ],
+   "pattern": "CALVES",
+   "equipment": "BODY_ONLY",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "CALVES"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "In piedi sugli avampiedi, sali sulle punte e scendi lento.",
+   "cueEn": "Use light fingertip support for balance if needed.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "bodyweight-calf-raise",
+    "poses": 2
+   }
+  },
+  {
+   "id": "lunge",
+   "source": "repdb",
+   "nameIt": "Affondo",
+   "nameEn": "Lunge",
+   "aliases": [
+    "affondi",
+    "affondo in avanti"
+   ],
+   "searchWords": [
+    "gambe",
+    "affondi",
+    "corpo libero"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "LOWER_BACK",
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Passo avanti e scendi fino a sfiorare il pavimento con il ginocchio dietro, poi torna.",
+   "cueEn": "Take a stride long enough for both knees to reach about 90 degrees.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "lunge",
+    "poses": 2
+   }
+  },
+  {
+   "id": "cossack-squat",
+   "source": "repdb",
+   "nameIt": "Cossack squat",
+   "nameEn": "Cossack Squat",
+   "aliases": [
+    "squat cosacco"
+   ],
+   "searchWords": [
+    "gambe",
+    "affondi",
+    "corpo libero"
+   ],
+   "pattern": "SINGLE_LEG",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "ADDUCTORS",
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Piedi larghi, scendi su una gamba tenendo l'altra tesa con la punta in su, poi cambia lato.",
+   "cueEn": "Keep the working heel planted -- do not roll onto the toes.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "cossack-squat",
+    "poses": 2
+   }
+  },
+  {
+   "id": "sissy-squat",
+   "source": "repdb",
+   "nameIt": "Sissy squat",
+   "nameEn": "Sissy Squat",
+   "aliases": [
+    "sissy"
+   ],
+   "searchWords": [
+    "gambe",
+    "corpo libero"
+   ],
+   "pattern": "KNEE_ISOLATION",
+   "equipment": "BODY_ONLY",
+   "level": "EXPERT",
+   "role": "ACCESSORY",
+   "technique": 3,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "cueIt": "Sulle punte con le ginocchia avanti, scendi inclinando il corpo indietro dritto e risali.",
+   "cueEn": "Hold on to a wall or a sturdy post with one hand at first to keep your balance.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "sissy-squat",
+    "poses": 2
+   }
+  },
+  {
+   "id": "sumo-squat",
+   "source": "repdb",
+   "nameIt": "Squat sumo",
+   "nameEn": "Sumo Squat",
+   "aliases": [
+    "sumo squat a corpo libero"
+   ],
+   "searchWords": [
+    "squat",
+    "gambe",
+    "corpo libero"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "LOWER_BACK",
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Piedi larghi e punte aperte, scendi con il busto dritto e risali stringendo i glutei.",
+   "cueEn": "Push your knees outward in line with your toes.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "sumo-squat",
+    "poses": 2
+   }
+  },
+  {
+   "id": "heel-elevated-squat",
+   "source": "repdb",
+   "nameIt": "Squat con talloni rialzati",
+   "nameEn": "Heel-Elevated Squat",
+   "aliases": [
+    "squat talloni alti"
+   ],
+   "searchWords": [
+    "squat",
+    "gambe",
+    "corpo libero"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "ADDUCTORS",
+    "LOWER_BACK",
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Talloni su un rialzo, scendi profondo con il busto dritto e risali.",
+   "cueEn": "The elevated heels allow a more upright torso and greater knee travel.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "heel-elevated-squat",
+    "poses": 2
+   }
+  },
+  {
+   "id": "reverse-nordic-curl",
+   "source": "repdb",
+   "nameIt": "Reverse nordic",
+   "nameEn": "Reverse Nordic Curl",
+   "aliases": [
+    "nordic inverso"
+   ],
+   "searchWords": [
+    "gambe",
+    "corpo libero"
+   ],
+   "pattern": "KNEE_ISOLATION",
+   "equipment": "BODY_ONLY",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "BODYWEIGHT",
+   "serves": [],
+   "primaryMuscles": [
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "ABDOMINALS"
+   ],
+   "cueIt": "In ginocchio con il corpo dritto, inclinati indietro lento e risali con i quadricipiti.",
+   "cueEn": "Keep your hips extended throughout — don't let them fold.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "reverse-nordic-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "trx-row",
+   "source": "repdb",
+   "nameIt": "Rematore al TRX",
+   "nameEn": "TRX Row",
+   "aliases": [
+    "tirate al trx"
+   ],
+   "searchWords": [
+    "schiena",
+    "tirata",
+    "trx"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "RINGS",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS",
+    "MIDDLE_BACK"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "SHOULDERS",
+    "TRAPS"
+   ],
+   "cueIt": "Corpo dritto e talloni a terra, tira il petto verso le maniglie stringendo le scapole.",
+   "cueEn": "Adjust your foot position: the closer your feet are to the anchor point, the harder the exercise.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "trx-row",
+    "poses": 2
+   }
+  },
+  {
+   "id": "trx-chest-press",
+   "source": "repdb",
+   "nameIt": "Spinte al TRX",
+   "nameEn": "TRX Chest Press",
+   "aliases": [
+    "piegamenti trx"
+   ],
+   "searchWords": [
+    "petto",
+    "spinta",
+    "trx"
+   ],
+   "pattern": "HORIZONTAL_PUSH",
+   "equipment": "RINGS",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "CHEST"
+   ],
+   "secondaryMuscles": [
+    "SHOULDERS",
+    "ABDOMINALS",
+    "TRICEPS"
+   ],
+   "cueIt": "Corpo inclinato e dritto, scendi aprendo i gomiti e spingi tornando su.",
+   "cueEn": "Keep your core engaged throughout the movement to maintain a rigid plank.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "trx-chest-press",
+    "poses": 2
+   }
+  },
+  {
+   "id": "trx-squat",
+   "source": "repdb",
+   "nameIt": "Squat al TRX",
+   "nameEn": "TRX Squat",
+   "aliases": [
+    "squat trx"
+   ],
+   "searchWords": [
+    "squat",
+    "gambe",
+    "trx"
+   ],
+   "pattern": "SQUAT",
+   "equipment": "RINGS",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": false,
+   "load": "LIGHT_LEGS",
+   "limb": "LEGS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS"
+   ],
+   "secondaryMuscles": [
+    "HAMSTRINGS"
+   ],
+   "cueIt": "Maniglie in mano come appoggio, scendi con il busto dritto e risali.",
+   "cueEn": "Keep your chest up and gaze forward throughout the movement to maintain a neutral spine.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "trx-squat",
+    "poses": 2
+   }
+  },
+  {
+   "id": "trx-bicep-curl",
+   "source": "repdb",
+   "nameIt": "Curl al TRX",
+   "nameEn": "TRX Bicep Curl",
+   "aliases": [
+    "curl trx"
+   ],
+   "searchWords": [
+    "bicipiti",
+    "braccia",
+    "trx"
+   ],
+   "pattern": "BICEPS",
+   "equipment": "RINGS",
+   "level": "BEGINNER",
+   "role": "ACCESSORY",
+   "technique": 1,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "BICEPS"
+   ],
+   "secondaryMuscles": [
+    "FOREARMS"
+   ],
+   "cueIt": "Corpo inclinato, porta le mani verso la fronte piegando i gomiti e torna lento.",
+   "cueEn": "Adjust your body angle to increase or decrease difficulty; leaning further back makes it harder.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "trx-bicep-curl",
+    "poses": 2
+   }
+  },
+  {
+   "id": "trx-tricep-extension",
+   "source": "repdb",
+   "nameIt": "Estensioni tricipiti al TRX",
+   "nameEn": "TRX Triceps Extension",
+   "aliases": [
+    "tricipiti trx"
+   ],
+   "searchWords": [
+    "tricipiti",
+    "braccia",
+    "trx"
+   ],
+   "pattern": "TRICEPS",
+   "equipment": "RINGS",
+   "level": "INTERMEDIATE",
+   "role": "ACCESSORY",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "TRICEPS"
+   ],
+   "secondaryMuscles": [],
+   "cueIt": "Corpo inclinato in avanti, piega i gomiti portando le mani alla fronte e distendi.",
+   "cueEn": "Adjust your body angle to increase or decrease difficulty; the more horizontal, the harder the exercise.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "trx-tricep-extension",
+    "poses": 2
+   }
+  },
+  {
+   "id": "rings-inverted-row",
+   "source": "repdb",
+   "nameIt": "Rematore inverso agli anelli",
+   "nameEn": "Rings Inverted Row",
+   "aliases": [
+    "inverted row anelli"
+   ],
+   "searchWords": [
+    "schiena",
+    "tirata",
+    "trx"
+   ],
+   "pattern": "HORIZONTAL_PULL",
+   "equipment": "RINGS",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": false,
+   "load": "UPPER",
+   "limb": "ARMS",
+   "minPlace": "FULL_GYM",
+   "serves": [],
+   "primaryMuscles": [
+    "LATS",
+    "MIDDLE_BACK",
+    "TRAPS"
+   ],
+   "secondaryMuscles": [
+    "BICEPS",
+    "FOREARMS",
+    "SHOULDERS",
+    "ABDOMINALS"
+   ],
+   "cueIt": "Corpo dritto sotto gli anelli, tira il petto verso le mani stringendo le scapole.",
+   "cueEn": "Keep the body in a straight line — heels through head.",
+   "dose": "REPS",
+   "illustration": {
+    "repdb": "rings-inverted-row",
+    "poses": 2
+   }
+  },
+  {
+   "id": "suitcase-carry",
+   "source": "repdb",
+   "nameIt": "Camminata con un peso (suitcase carry)",
+   "nameEn": "Suitcase Carry",
+   "aliases": [
+    "farmer a un braccio"
+   ],
+   "searchWords": [
+    "trasporto",
+    "manubri"
+   ],
+   "pattern": "CARRY",
+   "equipment": "DUMBBELL",
+   "level": "BEGINNER",
+   "role": "ASSISTANCE",
+   "technique": 1,
+   "unilateral": true,
+   "load": "OTHER",
+   "limb": "NEUTRAL",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "FOREARMS",
+    "ABDOMINALS",
+    "LOWER_BACK"
+   ],
+   "secondaryMuscles": [
+    "GLUTES",
+    "QUADRICEPS",
+    "TRAPS"
+   ],
+   "cueIt": "Un peso in una mano sola, cammina dritto senza inclinarti verso il peso.",
+   "cueEn": "Do the same distance on both sides. The whole value is in the asymmetry, and it only works if you load both directions equally.",
+   "dose": "METRES",
+   "illustration": {
+    "repdb": "suitcase-carry",
+    "poses": 1
+   }
+  },
+  {
+   "id": "db-overhead-carry",
+   "source": "repdb",
+   "nameIt": "Camminata con manubri sopra la testa",
+   "nameEn": "Dumbbell Overhead Carry",
+   "aliases": [
+    "overhead carry"
+   ],
+   "searchWords": [
+    "trasporto",
+    "manubri"
+   ],
+   "pattern": "CARRY",
+   "equipment": "DUMBBELL",
+   "level": "INTERMEDIATE",
+   "role": "ASSISTANCE",
+   "technique": 2,
+   "unilateral": true,
+   "load": "OTHER",
+   "limb": "NEUTRAL",
+   "minPlace": "HOME_DUMBBELLS",
+   "serves": [],
+   "primaryMuscles": [
+    "SHOULDERS"
+   ],
+   "secondaryMuscles": [
+    "ABDOMINALS",
+    "LOWER_BACK",
+    "TRAPS",
+    "TRICEPS"
+   ],
+   "cueIt": "Manubri sopra la testa a braccia tese, cammina con addome stretto e costole basse.",
+   "cueEn": "Match the distance on both arms so the asymmetric load does not become an asymmetric adaptation.",
+   "dose": "METRES",
+   "illustration": {
+    "repdb": "db-overhead-carry",
+    "poses": 1
+   }
   }
  ]
 }
