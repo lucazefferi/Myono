@@ -3,8 +3,8 @@
 <body>
 <!--/*
   «Muscoli al lavoro» (10/12, Davide): the athlete's silhouette, front and back, from the drawing he sent, with the muscle
-  groups that worked coloured from blue to red (MuscleWork). The spots are ellipses blurred so that neighbouring groups
-  blend, multiplied onto the white figure so that the drawing's lines stay visible, and masked by the figure itself. No
+  groups that worked coloured from blue to red (MuscleWork). The groups are their drawn shapes (MuscleShapes), the edges
+  softened so that neighbouring groups blend, multiplied onto the white figure so that the drawing's lines stay visible, and masked by the figure itself. No
   style attributes: style-src 'self' blocks them, so the blend and the sizes are in app.css.
   Used on the page of a finished gym workout and on the page of its activity; the caller wraps it in its own th:if.
 */-->
@@ -29,9 +29,7 @@
                 <image x="0" y="0" th:attr="href=${picture}, width=${map.width()}, height=${map.height()}"/>
                 <g class="muscle-map-heat" th:attr="mask='url(#muscle-mask-' + ${view} + ')'">
                     <g th:attr="filter='url(#muscle-blur-' + ${view} + ')'">
-                        <ellipse th:each="spot : ${map.spots(view)}"
-                                 th:attr="cx=${spot.cx()}, cy=${spot.cy()}, rx=${spot.rx()}, ry=${spot.ry()},
-                                          fill=${spot.colour()}, transform=${spot.transform()}"/>
+                        <path th:each="shape : ${map.shapes(view)}" th:attr="d=${shape.path()}, fill=${shape.colour()}"/>
                     </g>
                 </g>
             </svg>

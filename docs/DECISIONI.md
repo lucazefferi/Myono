@@ -60287,6 +60287,12 @@ il dietro»*); il quarto con le sue, che ha mandato lui (*«Usa queste»*), con 
   (*«il gruppo che ha lavorato di più in quella seduta»*), poi arancione, giallo, blu. Sotto, i primi sei con la % e i kg, e gli
   altri in «Tutti i N gruppi».
 - **Costo**: nessuna chiamata al modello, una lettura della seduta con l'atleta nella query e una dell'atleta.
+- **[10/12 sera] I gruppi seguono le linee del disegno** (Davide: *«i colori dei gruppi muscolari devono essere aderenti alle
+  linee presenti nel disegno!!»*): non più ellissi sfocate messe a occhio, ma la forma di ogni gruppo ricavata dal disegno -
+  uno spartiacque da un seme al centro del muscolo che si ferma sulle linee, un limite dove la linea manca, i due lati mediati -
+  in tracciati SVG (`MuscleShapes`, generato da `tools/muscle-shapes.py`, da non toccare a mano). I bordi restano appena
+  ammorbiditi (1,6 punti) perché due gruppi vicini sfumino, più netti di prima. Abduttori e tibiale davanti non hanno una forma
+  nel disegno: non si colorano.
 
 **Prove**: `MuscleWorkTest` (principali e aiutanti, il peso corporeo, «Gamba singola», quello che non si colloca, la scala).
 
