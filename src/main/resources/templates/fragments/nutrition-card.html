@@ -90,7 +90,10 @@
              percentuale e «Deficit calorico» o «Surplus calorico». Fino ad allora accanto al numero c'era l'anello (dal 29/09), e
              la barra «Calorie» con le assunte stava fra le quattro caselle sotto (Davide, 20/11): le assunte le dice la riga
              piccola a destra. Con la sottrazione la riga si divide in due colonne: una classe dalla pagina e non un :has(). */-->
-        <div class="nutrition-head">
+        <!--/* Toccare un numero apre lo storico (10/12, Davide: «Toccare una qualsiasi dei valori in box alimentare apre storico
+             alimentazione»): la testata delle calorie e i tre anelli, lo stesso foglio della riga «Storico alimentazione»
+             (app.js, «Un numero apre lo storico»). Il «?» resta il suo. */-->
+        <div class="nutrition-head" th:attr="data-opens-history=@{${foodPage}(settimana=true)} + '#settimana'">
           <!--/* figureOver: le effettive oltre l'obiettivo, e il numero grande è arancione (01/12; la barra sotto no). */-->
           <div class="nutrition-head-row" th:classappend="${nutritionBalance.hasBurn()} ? 'nutrition-head-split'"
                th:with="figureOver=${nutritionBalance.netBar(nutrition.targets().kcal())?.over() == true}">
@@ -215,7 +218,8 @@
              `pathLength="100"`: l'arco è la percentuale, senza conti sul raggio.
              id e data-anchor-wins: «Pasto» della barra delle azioni porta qui, e ci deve arrivare sempre (Luca, 02/11; app.js,
              «la pagina si ricorda dov'era»). */-->
-        <ul class="macro-rings" id="macro-oggi" data-anchor-wins data-when-seen>
+        <ul class="macro-rings" id="macro-oggi" data-anchor-wins data-when-seen
+            th:attr="data-opens-history=@{${foodPage}(settimana=true)} + '#settimana'">
             <li th:each="macro : ${nutrition.macros()}" class="macro-ring"
                 th:classappend="'macro-' + ${macro.id()} + (${macro.target() != null and macro.bar().over()} ? ' is-over' : '')">
                 <span class="macro-ring-dial">
@@ -683,6 +687,10 @@
             class="cam-corner is-bl"></i><i class="cam-corner is-br"></i><i class="cam-line"></i></div>
     <p class="cam-hint" data-cam-hint th:text="#{nutrition.cam.hint}">Frame the whole plate, from above</p>
     <p class="cam-hint is-off" data-cam-off hidden th:text="#{nutrition.cam.off}">The camera is not available.</p>
+    <!--/* Il selettore di Galleria e File, dentro al foglio (10/12, Davide: «se premo galleria deve aprire pop-up sempre sulla
+         schermata della scan, e una volta selezionate le foto e premuto la spunta [...] partire in automatico la stima come
+         per la foto scattata»): si apre sopra l'inquadratura, e le foto scelte passano nel campo del modulo come lo scatto. */-->
+    <input type="file" class="sr-only" multiple tabindex="-1" aria-hidden="true" data-cam-picker>
     <div class="cam-bar">
         <button type="button" class="cam-opt" data-cam-pick="gallery" data-cam-accept="image/*">
             <span class="cam-opt-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"

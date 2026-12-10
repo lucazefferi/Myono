@@ -731,6 +731,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 (20) — La barra delle calorie resta nel colore della tavolozza anche oltre l'obiettivo, e il neon degli anelli si disegna anche su iPhone
 - 2026-12-01 (21) — Le barre di avanzamento sono onde fin dove sono cariche, sette gobbe su una barra piena
 - 2026-12-10 (2) — Il promemoria del piano alimentare si apre: i piatti del prossimo pasto, poi «Il tuo piano di oggi»; il piano lascia «Dettagli alimentazione»
+- 2026-12-10 (11) — Il box dell'alimentazione: un numero apre lo storico; Galleria e File si aprono sopra l'inquadratura e la stima parte da sola
 - 2026-11-30 (9) — L'indolenzimento e il posto di un dolore già detto non sono una diagnosi: il commento di «Oggi» non viene più scartato
 
 ### Interfaccia e marchio
@@ -60406,3 +60407,28 @@ nomi che Java non sa, una pagina solo Java, il rifiuto del budget che lascia Jav
 *Non fatto, di proposito*: la bozza di una scheda proposta da Myono (`ScannedExercise`)
 non porta il gruppo: i suoi esercizi sono del catalogo. Il riconoscimento non collega la riga: una miniatura sbagliata è un
 aiuto sbagliato, un collegamento sbagliato cambierebbe i carichi e il trend.
+
+## 2026-12-10 (11) — Il box dell'alimentazione: un numero apre lo storico; Galleria e File si aprono sopra l'inquadratura e la stima parte da sola
+
+Davide, la sera del 10/12, con la cattura del box cerchiata e una registrazione: *«Toccare una qualsiasi dei valori in box
+alimentare apre storico alimentazione. Quando apro fotocamera per scansionare se premo galleria deve aprire pop-up sempre sulla
+schermata della scan, e una volta selezionate le foto e premuto la spunta del sistema del telefono [deve] partire in automatico
+la stima come per la foto scattata»*.
+
+Prima: la testata delle calorie e i tre anelli non facevano niente al tocco; lo storico si apriva solo dalla riga «Storico
+alimentazione». Galleria chiudeva l'inquadratura e tornava alla home con il menu del telefono sopra, e le foto scelte restavano
+nella casella con «Analizza foto» da premere.
+
+Ora:
+
+- **La testata delle calorie e i tre anelli aprono lo storico** (`data-opens-history`): lo stesso foglio della riga, o
+  l'indirizzo che lo apre dal server dove la riga non c'è. Il «?» della testata resta il suo.
+- **Galleria e File aprono un selettore dentro al foglio della fotocamera** (`data-cam-picker`): il menu del telefono compare
+  sopra l'inquadratura, e annullato si resta lì. Le foto scelte passano nel campo del modulo come lo scatto, il foglio si
+  chiude e la stima parte da sola (`estimateNow`, la strada di «Analizza foto», che non parte sopra una stima in corso).
+
+*Non fatto, di proposito*: sull'iPhone il selettore è sempre il menu del telefono (Libreria foto, Scatta foto, Scegli file): una
+pagina non può aprire dritta la libreria. Ci vorrebbe un plugin nativo (`@capacitor/camera`) e una build nuova delle app; il
+menu almeno ora sta sopra l'inquadratura. Dove il telefono non lascia scrivere i file di un campo, Galleria e File fanno come
+prima.
+

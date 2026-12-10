@@ -256,6 +256,29 @@ window.myonoSchermoAcceso = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * Un numero apre lo storico (10/12).
+ *
+ * Davide: «Toccare una qualsiasi dei valori in box alimentare apre storico alimentazione». La testata delle calorie e i tre
+ * anelli portano data-opens-history: un tocco apre il foglio della riga «Storico alimentazione» quando c'e' nella pagina,
+ * altrimenti va all'indirizzo, che lo apre dal server. Il «?» e i suoi link restano loro.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  document.addEventListener('click', function (event) {
+    if (!event.target.closest) return;
+    var box = event.target.closest('[data-opens-history]');
+    if (!box || event.target.closest('details, summary, a, button, input, select, textarea, label')) return;
+    var row = document.querySelector('[data-sheet-open="settimana"]');
+    if (row) {
+      row.click();
+    } else {
+      window.location.href = box.getAttribute('data-opens-history');
+    }
+  });
+})();
+
+/* ---------------------------------------------------------------------------
  * Il gruppo di un esercizio scritto a mano (10/12).
  *
  * Sulla carta di una scheda, in creazione o salvata, la domanda «Che gruppo muscolare allena?» c'e' solo per un nome
@@ -3708,10 +3731,13 @@ window.myonoDito = (function () {
  * (`label[data-scanner]`) non apre più il menu del telefono: apre il foglio `dialog.cam` con l'inquadratura dal vivo
  * (getUserMedia, la fotocamera dietro). Lo scatto è una foto JPEG messa nel campo `photo` del modulo, accanto a quelle già
  * scelte, e un `change` lanciato a mano fa il resto come per una foto scelta: il nome nella casella, la X, il tetto dei
- * file; poi la stima parte da sola, senza «Analizza foto» (`estimateNow`). Galleria e File chiudono il foglio e aprono il
- * selettore di sempre, nel tocco stesso (un selettore si apre solo dentro un gesto): Galleria con `image/*`, File con i due
- * tipi che il server prende, che su Android apre i File e non le Foto; i tipi stanno sui bottoni (`data-cam-accept`).
- * Sull'iPhone il selettore resta uno, il menu del telefono.
+ * file; poi la stima parte da sola, senza «Analizza foto» (`estimateNow`). Galleria e File aprono un selettore dentro al
+ * foglio (`data-cam-picker`, 10/12), nel tocco stesso (un selettore si apre solo dentro un gesto), sopra l'inquadratura: le
+ * foto scelte passano nel campo come lo scatto, e la stima parte da sola anche per loro. Galleria con `image/*`, File con i
+ * due tipi che il server prende, che su Android apre i File e non le Foto; i tipi stanno sui bottoni (`data-cam-accept`).
+ * Sull'iPhone il selettore resta il menu del telefono (Libreria foto, Scatta foto, Scegli file): andare dritti alla libreria
+ * chiede un plugin nativo e una build nuova delle app. Dove il telefono non lascia scrivere i file di un campo, Galleria e
+ * File chiudono il foglio e aprono il selettore di sempre.
  *
  * DOVE LA FOTOCAMERA NON C'È il tocco resta quello di prima: senza getUserMedia (una pagina non sicura, un browser vecchio) il
  * click passa all'etichetta e si apre il selettore. Negata, o rifiutata dal telefono, il foglio lo dice e restano Galleria e
@@ -3805,8 +3831,9 @@ window.myonoDito = (function () {
   /*
    * Lo scatto parte da solo (07/12, Luca: «Appena scattata una foto [...] deve automaticamente partire la stima senza
    * richiedere di premere analizza foto»). Dopo il change, per la strada di «Analizza foto»: requestSubmit con quel bottone,
-   * cosi' passano la foto che si rimpicciolisce (aspetta lei), la validazione e htmx, come per un tocco. Solo lo scatto:
-   * Galleria e File aprono il selettore, e una foto scelta lascia ancora il tempo di scriverci accanto. Una scelta svuotata
+   * cosi' passano la foto che si rimpicciolisce (aspetta lei), la validazione e htmx, come per un tocco. Lo scatto, e dal
+   * 10/12 anche le foto scelte da Galleria e File dentro al foglio («partire in automatico la stima come per la foto
+   * scattata»); una foto scelta con il selettore fuori dal foglio lascia ancora il tempo di scriverci accanto. Una scelta svuotata
    * dal tetto dei file non parte. E NON PARTE SOPRA UNA STIMA IN CORSO: hx-disabled-elt spegne «Analizza foto» mentre la
    * richiesta va, ma requestSubmit manda lo stesso, e htmx metteva la seconda in coda - due stime pagate dopo un rifiuto, o
    * lo scatto perso dopo una risposta (revisione del 07/12). La foto resta nella casella, con «Analizza foto».
@@ -3844,12 +3871,53 @@ window.myonoDito = (function () {
     } else if (event.target.closest('[data-cam-shoot]')) {
       takePhoto(sheet, event.target.closest('[data-cam-shoot]'));
     } else if (event.target.closest('[data-cam-pick]')) {
+      var accept = event.target.closest('[data-cam-pick]').getAttribute('data-cam-accept');
+      var inside = sheet.querySelector('[data-cam-picker]');
+      if (inside && canWriteFiles()) {
+        // Sopra l'inquadratura: il foglio resta aperto, e se la scelta si annulla si resta qui.
+        inside.accept = accept;
+        inside.value = '';
+        inside.click();
+        return;
+      }
       var picker = cameraField(sheet);
       if (!picker) return;
-      picker.accept = event.target.closest('[data-cam-pick]').getAttribute('data-cam-accept');
+      picker.accept = accept;
       closeCamera(sheet);
       picker.click();
     }
+  });
+
+  function canWriteFiles() {
+    try {
+      return typeof DataTransfer === 'function' && !!new DataTransfer().items;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /*
+   * Le foto scelte da Galleria o File dentro al foglio (10/12): passano nel campo del modulo accanto a quelle già scelte, come
+   * lo scatto, e la stima parte da sola (estimateNow). Nessuna scelta, e il foglio resta com'era.
+   */
+  document.addEventListener('change', function (event) {
+    var inside = event.target;
+    if (!inside.matches || !inside.matches('[data-cam-picker]')) return;
+    var sheet = inside.closest('dialog.cam');
+    var field = sheet ? cameraField(sheet) : null;
+    if (!field || !inside.files || !inside.files.length) return;
+    try {
+      var chosen = new DataTransfer();
+      Array.prototype.forEach.call(field.files || [], function (kept) { chosen.items.add(kept); });
+      Array.prototype.forEach.call(inside.files, function (picked) { chosen.items.add(picked); });
+      field.files = chosen.files;
+    } catch (e) {
+      return;
+    }
+    inside.value = '';
+    closeCamera(sheet);
+    field.dispatchEvent(new Event('change', { bubbles: true }));
+    estimateNow(field);
   });
 
   // Il tasto indietro di Android e Esc chiudono il foglio da soli: la fotocamera si spegne anche così.
