@@ -472,11 +472,16 @@
   }
   root.myonoHealthSync = start;
   // The sync button at the top of the app (10/12): a tap reads now where a card is on the page, and says false where
-  // there is nothing to read here, so the caller goes to the Home. The flag is a tap made on another page.
+  // there is nothing to read here, so the caller goes to the Home or to Sincronizzazioni. The flag is a tap made on
+  // another page, honoured only on the Home.
   var syncNow = null;
   var TOP_KEY = 'myono-sync-top';
-  root.myonoHealthSyncNow = function () { return syncNow ? syncNow() : false; };
+  root.myonoHealthSyncNow = function () {
+    start();
+    return syncNow ? syncNow() : false;
+  };
   function askedFromTop() {
+    if (!root.location || root.location.pathname !== '/dashboard') return false;
     try {
       var at = Number(root.sessionStorage.getItem(TOP_KEY));
       root.sessionStorage.removeItem(TOP_KEY);
@@ -804,11 +809,14 @@
    * nessuno - chi importa gli allenamenti vuole anche i passi, e chi vuole i passi non ha motivo di
    * lasciare indietro gli allenamenti.
    */
-  async function run(automatic) {
+  async function run(automatic, fromTop) {
     if (busy || !provider) return;
     if (automatic) lastAttempt = Date.now();
     // Le letture spente in «I tuoi consensi» non si chiedono al telefono (23/10); tutte spente, non si parte nemmeno.
     var wanted = readsOn(card.dataset.off);
+    // A read asked from the top button redraws the page as the automatic one does, except where the read block is
+    // rewritten in place (Sincronizzazioni).
+    var redraws = automatic || (fromTop && !root.document.querySelector('[data-health-read]'));
     if (!wanted.any) {
       if (!automatic) message('allOff');
       return;
@@ -845,7 +853,7 @@
           nights = await readNights(context, wanted, ask, startedAt);
           brought = nights;
         }
-        if (automatic && brought && typeof root.myonoRidisegnaQui === 'function') {
+        if (redraws && brought && typeof root.myonoRidisegnaQui === 'function') {
           root.myonoRidisegnaQui();
           drawn = true;
         }
@@ -900,7 +908,7 @@
       // adesso bisogna [...] refreshare l'app per vedere i dati aggiornati»). Il bottone di Connessioni no: li' il blocco
       // di quello che e' stato letto lo riscrive gia' refreshRead. La pagina ridisegnata ha l'ultima lettura di adesso,
       // quindi non rilegge.
-      if (automatic && (workouts || (!drawn && (days.length || nights))) && typeof root.myonoRidisegnaQui === 'function') {
+      if (redraws && (workouts || (!drawn && (days.length || nights))) && typeof root.myonoRidisegnaQui === 'function') {
         root.myonoRidisegnaQui();
       }
       detail(days.length, nights, workouts, failed, unfinished, heartDays);
@@ -958,15 +966,30 @@
     if (busy || !provider || nothingToSync) return;
     run(false);
   });
-  // Before the phone has answered, the tap is kept and read when it does.
+  // Before the phone has answered, the tap is kept and read when it does; a phone that cannot be read gives it back.
   var pendingTop = false;
+  var statusSettled = false;
   syncNow = function () {
-    if (!card.isConnected || nothingToSync) return false;
+    if (!card.isConnected || nothingToSync || !consented || !readsOn(card.dataset.off).any) return false;
     if (busy) return true;
-    if (!provider) { pendingTop = true; return true; }
-    run(false);
+    if (!provider) {
+      if (statusSettled) return false;
+      pendingTop = true;
+      markTop(true);
+      return true;
+    }
+    run(false, true);
     return true;
   };
+  // The phone answered without a read to make: a kept tap stops turning, and off Sincronizzazioni goes there.
+  function settleWithoutPhone() {
+    statusSettled = true;
+    var asked = askedFromTop() || pendingTop;
+    pendingTop = false;
+    if (!asked) return;
+    markTop(false);
+    if (!status) root.location.href = '/connections#salute';
+  }
 
   /**
    * La sincronizzazione all'apertura.
@@ -1045,12 +1068,13 @@
   // No request during page load: what was read is on the page already, written by the server.
   if (native && typeof native.status === 'function' && typeof native.readSteps === 'function') {
     withTimeout(native.status(), 10000).then(function (result) {
-      if (result.version !== 1) { message('update'); return; }
+      if (result.version !== 1) { message('update'); settleWithoutPhone(); return; }
       // Prima di dire "non disponibile": quella frase nomina il magazzino, e dirla con il nome
       // sbagliato manda a cercare un'app che su quel telefono non esiste.
       if (providers[result.provider]) speakFor(result.provider);
-      if (!result.available || !providers[result.provider]) { message('unavailable'); return; }
+      if (!result.available || !providers[result.provider]) { message('unavailable'); settleWithoutPhone(); return; }
       provider = result.provider;
+      statusSettled = true;
       if (Array.isArray(result.reads)) {
         reads = result.reads.filter(function (one) { return /^[a-z]{1,16}$/.test(one); });
       }
@@ -1075,9 +1099,12 @@
       reveal('[data-health-quick-grant]', typeof native.requestWorkoutAccess === 'function');
       reveal('[data-health-quick-open]', canOpenSettings);
       message('ready');
-      if ((askedFromTop() || pendingTop) && !nothingToSync) run(false);
-      else maybeAuto();
-    }).catch(failure);
-  }
+      if ((askedFromTop() || pendingTop) && !nothingToSync) {
+        pendingTop = false;
+        markTop(false);
+        run(false, true);
+      } else maybeAuto();
+    }).catch(function (error) { failure(error); settleWithoutPhone(); });
+  } else settleWithoutPhone();
   }
 })(typeof window === 'undefined' ? globalThis : window);

@@ -4480,7 +4480,8 @@ informativo senza vendor lock-in.
   > nell'ingresso e non lo vede (`users.phone_reads_seen`, V279; `docs/DECISIONI.md`, 2026-12-09 (7)).
   > **[v4.756] (2026-12-10)** **«Sincronizza» in alto a destra, nell'app**: un tondo con le due frecce fra quello dei colori e
   > il profilo, che gira mentre il telefono legge (anche le letture automatiche); toccato legge subito dove c'è la carta, o
-  > porta alla Home che legge. Bento e Galassia stanno nel pannello dei colori (`docs/DECISIONI.md`, 2026-12-10 (1)).
+  > porta alla Home che legge, e la Home si ridisegna con quello che è arrivato; senza niente da leggere porta a
+  > Sincronizzazioni. Bento e Galassia stanno nel pannello dei colori (`docs/DECISIONI.md`, 2026-12-10 (1)).
 
 > **[v1.2] (2026-09-15)** Il precedente «Apple e Google non implementate» è sostituito dal pilota
 > passi descritto in `APP-MOBILE.md`: contenitore con origin HTTPS remoto, bridge read-only v1 e tabella
