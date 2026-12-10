@@ -3,6 +3,7 @@ package app.myono.view;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
+import java.util.List;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -195,10 +196,29 @@ class BottomBarAndSavedTest {
 
         assertThat(toast)
                 .contains("position: fixed;")
-                .contains("top: calc(var(--bar-h) + 10px);")
                 .contains("z-index: 100;")
                 .contains("color: var(--ok);")
                 .contains("pointer-events: none;");
+    }
+
+    /**
+     * Sotto la barra in alto anche nell'app (10/12, Luca con due catture del telefono: «Gli avvisi si vedono male» - «Seduta
+     * eliminata.» e «I tuoi dati sono stati azzerati» tagliati in cima). Nell'app la barra prende dentro di sé la barra di stato
+     * del telefono (`--safe-top`), e l'avviso stava a `--bar-h` + 10 dal bordo dello schermo: con 32 punti di barra di stato la
+     * barra finiva a 93 e l'avviso cominciava a 80, sotto di lei (che sta sopra, z-index 30 contro il 2 del guscio). Nel
+     * browser `--safe-top` è zero, e non si vedeva. Si chiede alla cascata, perché una regola scritta dopo può spostarlo.
+     */
+    @Test
+    @DisplayName("l'avviso sta sotto la barra in alto anche con la barra di stato del telefono")
+    void theToastClearsTheStatusBar() throws IOException {
+        Cascade sheet = Cascade.app();
+        for (String cls : List.of("div.alert.alert-success", "span.saved-flash", "p.note-saved")) {
+            Cascade.Winner top = sheet.winner(Cascade.chain("html", "body", "main.app-shell", cls), "top",
+                    Cascade.Context.PHONE);
+            assertThat(top).as(cls).isNotNull();
+            assertThat(top.value().replaceAll("\\s+", "")).as("vince «%s»", top.selector())
+                    .isEqualTo("calc(var(--safe-top)+var(--bar-h)+10px)");
+        }
     }
 
     /**
