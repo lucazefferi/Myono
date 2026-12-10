@@ -2672,6 +2672,9 @@ informativo senza vendor lock-in.
   > singolo» su un nome scritto a mano che il catalogo non riconosce; niente su un esercizio del catalogo neutro): spuntata, ogni serie ha due spunte, Sx e Dx, le ripetizioni sono per lato e il totale dei kg conta tutti e
   > due. Sotto, il campo «Appunti» con «Memorizza appunto», che lo riporta nelle prossime sedute della scheda. Un esercizio
   > aperto alla volta: aprirne uno chiude gli altri (`docs/DECISIONI.md`, 2026-12-10 (7)).
+  > **[v4.760] (2026-12-10)** A seduta finita, fra il riepilogo del coach e «Cosa hai fatto», e sulla pagina della sua attività,
+  > la carta «Muscoli al lavoro»: la silhouette dell'atleta, fronte e retro, con i gruppi colorati dal blu al rosso per quota del
+  > tonnellaggio, e i gruppi in ordine con la % e i kg (`docs/DECISIONI.md`, 2026-12-10 (8)).
   > **[v4.29] (2026-09-26)** Questo punto diceva che lo scarto dei carichi stava sulla riga del nome:
   > non ci sta più da tempo, e dal ridisegno del tracker quella riga ha il disco con il numero, il nome
   > e il segno della piega ([v4.28]). Il segno dell'andamento sta sulla voce «Trend carichi».

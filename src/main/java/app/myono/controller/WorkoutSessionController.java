@@ -282,6 +282,7 @@ public class WorkoutSessionController {
                     }
                     model.addAttribute("trends", sessions.loadTrends(userId, sessionId));
                     model.addAttribute("howTo", sessions.howTo(userId, sessionId));
+                    addMuscleMap(model, userId, workout);
                     addHeavyLegs(model, userId, sessionId);
                     model.addAttribute("painAdvice", sessions.painAdvice(userId, workout,
                             LocaleContextHolder.getLocale()));
@@ -1312,6 +1313,21 @@ public class WorkoutSessionController {
     }
 
     /** What the whole tracker reads, for the swap and the retarget alike. */
+    /** «Muscoli al lavoro» on a finished gym workout (10/12); nothing while it runs, or on a workout of blocks. */
+    private void addMuscleMap(Model model, UUID userId, WorkoutSessionView workout) {
+        if (muscleWork != null && workout.isFinished() && !workout.usesBlocks()) {
+            muscleWork.ofSession(userId, workout.id()).ifPresent(map -> model.addAttribute("muscleMap", map));
+        }
+    }
+
+    /** Injected by setter: the tests that build this controller by hand are many, and those that leave it out draw no map. */
+    private app.myono.service.MuscleWork muscleWork;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void setMuscleWork(app.myono.service.MuscleWork muscleWork) {
+        this.muscleWork = muscleWork;
+    }
+
     private void fill(Model model, WorkoutSessionView workout, String errorKey) {
         UUID reader = currentUser.get().id();
         model.addAttribute("workout", workout);
@@ -1319,6 +1335,7 @@ public class WorkoutSessionController {
         // «Termina» chiede o no di confermare a seconda del foglio «Fine allenamento» (14/11): viaggia con ogni risposta.
         model.addAttribute("keepOffer", workout.isFinished() || workout.usesBlocks() ? null
                 : sessions.keepOffer(reader, workout.id()).orElse(null));
+        addMuscleMap(model, reader, workout);
         // «Quanto hai spinto?» con lo scambio di «Termina» (07/11): la riga di activities la seduta la scrive lì.
         if (workout.isFinished()) {
             activities.activityOfSession(reader, workout.id())

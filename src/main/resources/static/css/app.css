@@ -22828,3 +22828,46 @@ details.session-exercise:not([open]) > summary > .session-source > :not(.session
   justify-self: start;
 }
 details.session-exercise:not([open]) > summary > .session-source > .badge-concluded { display: none; }
+
+/* ---------------------------------------------------------------------------
+   «Muscoli al lavoro» (10/12, Davide, con le sue silhouette): fronte e retro affiancati, i gruppi colorati dal blu al rosso
+   e moltiplicati sulla figura bianca, così le linee del disegno restano sotto il colore. La scala dei colori è un'eccezione
+   scritta all'accento, come il semaforo della corsa: blu, giallo, arancione, rosso, uguali in ogni tavolozza.
+   ------------------------------------------------------------------------- */
+.muscle-map-eyebrow { margin: 0; }
+.muscle-map > h3 { margin: 2px 0 8px; }
+.muscle-map-figures { display: flex; justify-content: space-around; gap: 8px; }
+.muscle-map-figure { margin: 0; text-align: center; flex: 1 1 0; min-width: 0; }
+.muscle-map-figure > svg { display: block; width: auto; height: 300px; max-width: 100%; margin: 0 auto; }
+.muscle-map-figure > figcaption {
+  margin-top: 6px;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.muscle-map-heat { mix-blend-mode: multiply; opacity: .94; }
+.muscle-map-scale { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 12px; color: var(--mut); }
+.muscle-map-bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #3d7bff, #ffc828 35%, #ff801e 68%, #f01e32);
+}
+.muscle-map-how { margin: 6px 0 0; font-size: 12.5px; line-height: 1.4; }
+.muscle-map-list { list-style: none; margin: 12px 0 0; padding: 0; }
+.muscle-map-row {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) 48px 76px;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 15px;
+}
+.muscle-map-row > b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+.muscle-map-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.muscle-map-kg { text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.muscle-map-dot { display: block; width: 12px; height: 12px; }
+.muscle-map-more > summary { min-height: 44px; display: flex; align-items: center; color: var(--accent-text); cursor: pointer; }

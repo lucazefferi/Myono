@@ -119,6 +119,10 @@
             </div>
         </div>
     </div>
+    <!--/* «Muscoli al lavoro» (10/12, Davide): under the figures of a gym workout done here, from the session behind it. */-->
+    <th:block th:if="${muscleMap != null}">
+        <section th:replace="~{fragments/muscle-map :: card(${muscleMap})}"></section>
+    </th:block>
 
     <!--/*
       Il tempo effettivo: quello che l'atleta scrive quando anche il tempo in movimento e'

@@ -644,6 +644,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-09 (1) — Sulla home la riga del dolore sulla scheda di oggi è tolta: la dice la carta «Attenzione alla scheda di oggi»
 - 2026-12-09 (4) — La presa per trascinare righe resta solo nella creazione: la scheda salvata si riordina con «Riordina»
 - 2026-12-10 (7) — L'esecuzione della scheda più corta: «Trend» fra i comandi, un esercizio aperto alla volta, «Gamba singola» / «Braccio singolo» con due spunte, e l'appunto che si memorizza
+- 2026-12-10 (8) — «Muscoli al lavoro»: la silhouette dell'atleta con i gruppi colorati per quota del tonnellaggio, nella pagina dell'allenamento
 
 ### Nutrizione, peso, check-up e salute
 
@@ -60263,3 +60264,32 @@ singola)»* e *«un box di testo dove poterli appuntare eventuali modifiche sull
 *Non fatto, di proposito*: le etichette sono quelle derivate dal carico, da rivedere a mano da Davide (il renegade row è
 neutro, una panca con il bilanciere è braccia anche se non si fa a un braccio). **La suite non è stata
 lanciata in questa sessione**: Maven Central non è raggiungibile da qui, e va lanciata in locale prima della pull request.
+
+## 2026-12-10 (8) — «Muscoli al lavoro»: la silhouette dell'atleta con i gruppi colorati per quota del tonnellaggio, nella pagina dell'allenamento
+
+Davide, 10/12: *«Storico/dettagli allenamento/guarda com'è andata voglio ci sia un disegno stilizzato di una silouette umana,
+maschio o femmina in base a sesso del profilo, con evidenziati i gruppi muscolari che hanno lavorato e un colore dal rosso al blu
+(rosso, arancione, giallo, blu) in base alla % del tonnellaggio totale che ha sollevato quel gruppo muscolare, con sfumatura tra
+un gruppo e l'altro»*. Tre mock con silhouette disegnate da Claude, bocciati (*«non si capisce neanche qual è il davanti e qual è
+il dietro»*); il quarto con le sue, che ha mandato lui (*«Usa queste»*), con le sfumature più nette; poi *«Implementa tutto ora»*.
+
+- **Dove**: la carta «Muscoli al lavoro» sulla pagina di una seduta di palestra finita, fra il riepilogo del coach e «Cosa hai
+  fatto», e sulla pagina della sua attività (quella di «Guarda com'è andata» e dello storico), sotto le cifre. Niente su una
+  seduta aperta o a blocchi.
+- **Le figure**: le quattro sue, ritagliate dallo sfondo, bianche, alte 700 (`static/img/corpo/`). La femmina per un profilo
+  femmina, il maschio altrimenti, anche senza sesso (*«Ok»*). I gruppi sono ellissi messe a occhio sul disegno
+  (`MuscleFigure`), sfocate perché i vicini sfumano, moltiplicate sulla figura così le linee del disegno restano, e
+  ritagliate dalla figura stessa (una maschera SVG). Niente attributi `style`: la fusione sta in `app.css`.
+- **Il calcolo** (`MuscleWork`, sue le regole): ogni serie spuntata solleva ripetizioni × kg, due volte con «Gamba singola»; senza
+  carico il peso del profilo (*«Tre, ok»*); il tonnellaggio va ai muscoli dell'esercizio del catalogo, i principali pieni e gli
+  aiutanti metà, ripartito così che le quote facciano il tutto; il rosso è il gruppo che ha lavorato di più in quella seduta
+  (*«il gruppo che ha lavorato di più in quella seduta»*), poi arancione, giallo, blu. Sotto, i primi sei con la % e i kg, e gli
+  altri in «Tutti i N gruppi».
+- **Costo**: nessuna chiamata al modello, una lettura della seduta con l'atleta nella query e una dell'atleta.
+
+**Prove**: `MuscleWorkTest` (principali e aiutanti, il peso corporeo, «Gamba singola», quello che non si colloca, la scala).
+
+*Non fatto, di proposito*: un esercizio che il catalogo non riconosce, né per collegamento né per nome, non colora niente; uno a
+tempo o a metri (un plank, una slitta) nemmeno, perché ripetizioni × kg lì non vuol dire niente. Le posizioni dei gruppi sono a
+occhio sul suo disegno: da ritoccare sulle catture se un gruppo cade fuori posto. Le immagini vengono dalla sua cattura a
+risoluzione ridotta: con il file originale si rifanno uguali.
