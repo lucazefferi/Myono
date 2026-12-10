@@ -180,6 +180,10 @@ della palestra): «Salva modifiche» guardava l'elenco delle carte per i comandi
 l'`input` riscrive il sommario della carta, che è un cambio dell'elenco. Al primo carico scritto la pagina non rispondeva più. Un
 osservatore guarda solo quello che conta (le righe aggiunte o tolte, `isRow` in `app.js`), mai «qualunque cosa cambi».
 
+**Una cosa fissa sotto la barra in alto conta la barra di stato del telefono** (10/12, gli avvisi tagliati in cima nell'app): la barra
+prende `--safe-top` dentro di sé, quindi `top: calc(var(--safe-top) + var(--bar-h) + …)`, mai il solo `--bar-h`. Nel browser vale zero,
+e il difetto si vede solo nell'app: si prova dando a `--safe-top` un valore (`BottomBarAndSavedTest.theToastClearsTheStatusBar`).
+
 **`<details>` does not space its children with `gap`.** The content lives in an anonymous
 `::details-content` box, so `gap` only separates summary from content. Use margins on the children.
 

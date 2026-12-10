@@ -8558,7 +8558,9 @@ input, select, textarea { color-scheme: inherit; }
 .note-saved,
 .saved-flash {
   position: fixed;
-  top: calc(var(--bar-h) + 10px);
+  /* Piu' la barra di stato del telefono (10/12): nell'app la barra in alto la prende dentro di se' (--safe-top), e senza
+     l'avviso cominciava sotto di lei, tagliato in cima («Gli avvisi si vedono male»). Nel browser vale zero. */
+  top: calc(var(--safe-top) + var(--bar-h) + 10px);
   left: 12px;
   right: 12px;
   z-index: 100;

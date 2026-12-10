@@ -1109,6 +1109,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-10 (1) — «Sincronizza» in alto a destra nell'app, che gira mentre legge; Bento e Galassia dentro al tondo dei colori
 - 2026-12-10 (3) — Ogni piega si apre toccandola tutta, non solo la V: una regola sola, `pieghe.js`
 - 2026-12-10 (4) — «Sincronizza» in alto: frecce più grandi, l'anello che si riempie, la durata doppia e la spunta alla fine
+- 2026-12-10 (5) — Gli avvisi a comparsa stanno sotto la barra in alto anche nell'app: la barra di stato del telefono si conta
 
 ### Mobile e integrazioni
 
@@ -60145,3 +60146,20 @@ riprende la chiusura dal punto a cui era arrivato (il valore dell'animazione si 
 
 `mobile/tests/top-sync.test.mjs` (la chiusura doppia, la spunta per cinque secondi, niente spunta su un errore, una lettura
 nuova durante la spunta), `TheSyncSitsAtTheTopTest`.
+
+## 2026-12-10 (5) — Gli avvisi a comparsa stanno sotto la barra in alto anche nell'app: la barra di stato del telefono si conta
+
+Luca, 10/12, con due catture del telefono, «Seduta eliminata.» sulla Home e «I tuoi dati sono stati azzerati…» sul profilo,
+tutti e due tagliati in cima: *«Gli avvisi si vedono male»*.
+
+**La causa.** L'avviso a comparsa (`.alert-success`, `.note-saved`, `.saved-flash`: una regola sola) è fisso a `--bar-h` + 10
+punti dal bordo dello schermo. Nell'app la barra in alto prende dentro di sé la barra di stato del telefono, l'ora e la batteria
+(`padding-top: var(--safe-top)`, dal 20/10), quindi finisce più in basso; l'avviso no, e cominciava sotto di lei, che gli sta
+sopra (lo `z-index` 30 della barra contro il 2 del guscio). Nel browser `--safe-top` è zero, e non si vedeva mai. Riprodotto in
+Chromium dando a `--safe-top` 32 punti: la barra finiva a 93, l'avviso cominciava a 80.
+
+**Cosa cambia.** L'avviso conta anche la barra di stato: `top: calc(var(--safe-top) + var(--bar-h) + 10px)`. Nell'app sta 19 punti
+sotto la barra, come nel browser, dove non si muove.
+
+**Prove**: `BottomBarAndSavedTest.theToastClearsTheStatusBar`, alla cascata per le tre classi (vista rossa con la regola di prima).
+Nel browser a 360, Bento e Galassia, con e senza barra di stato: l'avviso intero sotto la barra.
