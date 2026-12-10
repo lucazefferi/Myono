@@ -413,6 +413,14 @@
       BRANDS: BRANDS, MOST_HEART_POINTS: MOST_HEART_POINTS, topCloseMs: topCloseMs, TOP_TICK_MS: TOP_TICK_MS };
     return;
   }
+  // Loaded a second time (10/12): the Home's script tag goes with its <main>, so a Home that comes back without a reload
+  // loads this file again. The first copy holds the card and answers the top button; the second one would take the button
+  // and, finding the card taken, say there was nothing to read - every tap went to Sincronizzazioni (Luca: «se premo la
+  // seconda volta mi porta alla pagina sincronizzazioni»). So the second load hands over to the first and stops.
+  if (typeof root.myonoHealthSyncNow === 'function' && typeof root.myonoHealthSync === 'function') {
+    root.myonoHealthSync();
+    return;
+  }
   // Una radice sola per due pagine: la carta delle connessioni, che ha i comandi, e un elemento
   // vuoto sulla home, che non ne ha. E' lo stesso lavoro - leggi, valida, carica - e la differenza
   // e' solo se c'e' qualcuno che guarda. Tutto cio' che disegna e' facoltativo piu' sotto, perche'
