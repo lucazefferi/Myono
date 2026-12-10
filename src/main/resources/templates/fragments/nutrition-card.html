@@ -615,7 +615,8 @@
      th:with="refused=${nutritionSheet == 'pasto'}, oggi=${nutrition.day()}, indietro=${T(app.myono.service.NutritionService).DAYS_BACK},
               scelto=${refused ? mealWhen : null}, giorno=${refused ? mealDay : null},
               aperto=${scelto == 'yesterday' or scelto == 'date' or not #strings.isEmpty(giorno)}"
-     th:class="'meal-past' + (${aperto} ? ' is-open' : '') + (${formId != null} ? ' is-bar' : '')">
+     th:class="'meal-past' + (${aperto} ? ' is-open' : '') + (${formId != null} ? ' is-bar' : '')"
+     th:data-fold-face="${formId != null} ? '[data-meal-past-toggle]'" th:data-fold-body="${formId != null} ? '.meal-past-choice'">
     <button type="button" class="btn btn-secondary btn-small meal-past-toggle" data-meal-past-toggle
             aria-controls="meal-past-choice" th:attr="aria-expanded=${aperto}">
         <span th:replace="~{fragments/icons :: icon('calendar')}"></span>

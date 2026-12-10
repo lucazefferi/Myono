@@ -375,6 +375,10 @@ scritto come `name`, e il modulo parte), il campo di `data-catalog-for` (vuoto: 
 (`data-catalog-cards`). Una pagina nuova che lo usa ha il suo `#trend-slot` fuori da ogni bersaglio di scambio, e senza script il
 comando fa quello di prima. Le regole del filtro sono funzioni pure, provate in `mobile/tests/catalogo.test.mjs`.
 
+**Il tocco su una piega passa da `pieghe.js`** (10/12): un ascolto solo sul documento, che fa clic sul comando della piega
+quando il dito cade sulla sua faccia. Uno script nuovo non scrive un suo «tocca la testata e apri»: segna la faccia con
+`data-fold-face`. Le regole sono funzioni pure, provate in `mobile/tests/pieghe.test.mjs`.
+
 **Su iPhone un tocco toglie il fuoco al campo prima del click.** WebKit manda il `mousedown` anche dopo un `pointerdown`
 fermato, Chromium no: un elenco che si chiude all'uscita dal campo si chiudeva sotto al dito, e il nome scelto restava
 quello scritto a metà (12/10, il menu del catalogo). Chi chiude qualcosa su `focusout` guarda se il dito è lì sopra e

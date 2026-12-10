@@ -286,7 +286,7 @@
 <!--/* La foto delle medaglie (01/11, Luca: «usa l'immagine allegata per creare una scheda sia per "gara" che per la scheda di
      inserimento risultati»): la stessa per ogni gara, di qualunque disciplina, e per la carta «Risultati» qui sotto. Era la
      foto della disciplina, come una seduta. */-->
-<div class="card next-planned week-plan race-card" th:if="${raceCard != null}" th:attr="data-photo=${raceCard.cardPhoto()}">
+<div class="card next-planned week-plan race-card" th:if="${raceCard != null}" th:attr="data-photo=${raceCard.cardPhoto()},data-fold-face='.next-planned-more summary'">
     <div class="card-head">
         <span class="card-eyebrow next-planned-head">
             <span class="next-planned-eyebrow"><span class="race-card-flag"
@@ -338,7 +338,7 @@
   triangolo giallo (test-card). Senza la durata: a 360 la riga piccola la tagliava. Nella piega cosa fare, la nota del piano.
 */-->
 <th:block th:fragment="testCard">
-<div class="card next-planned week-plan race-card test-card" th:if="${testCard != null}" th:attr="data-photo=${testCard.cardPhoto()}">
+<div class="card next-planned week-plan race-card test-card" th:if="${testCard != null}" th:attr="data-photo=${testCard.cardPhoto()},data-fold-face='.next-planned-more summary'">
     <div class="card-head">
         <span class="card-eyebrow next-planned-head">
             <span class="next-planned-eyebrow"><span class="race-card-flag"
@@ -406,7 +406,7 @@
 <th:block th:if="${racesWaiting != null}">
 <!--/* Il risultato di un test (03/11, mock B): giallo, con la foto della sua disciplina e il cronometro, «Risultato». */-->
 <div class="card next-planned week-plan race-card result-card" th:classappend="${race.isTest()} ? 'test-card'"
-     th:attr="data-photo=${race.cardPhoto()}" th:each="race : ${racesWaiting}">
+     th:attr="data-photo=${race.cardPhoto()},data-fold-face='.next-planned-more summary'" th:each="race : ${racesWaiting}">
     <div class="card-head">
         <span class="card-eyebrow next-planned-head">
             <span class="next-planned-eyebrow"><span class="race-card-flag"
@@ -552,7 +552,7 @@
         <div class="card next-planned week-plan"
              th:with="photo=${booked.photo(trainingPhoto)}"
              th:classappend="${booked.isDone()} ? 'next-planned-done'"
-             th:attr="data-photo=${photo},data-variant=${photoDeck?.next(photo)}">
+             th:attr="data-photo=${photo},data-variant=${photoDeck?.next(photo)},data-fold-face='.next-planned-more summary'">
 
             <!--/* Fra le carte sotto la settimana (lead, fino al 06/12 «In programma») l'occhiello e' il giorno e basta, senza «In programma» e senza la data (03/11, Luca,
                  mock C: «togli la scritta blu in programma, togli il numero a fianco al giorno e lasci solo la scritta del

@@ -711,6 +711,12 @@ dentro a un `summary` e' un titolo che si apre, e la spiegazione spingeva giu' l
 all'angolo quando la loro testata si ritocca (verifica delle regole del taglio 7, B6, 27/09; il `+` e il «?»
 misurati in `CoachAndChatTakeAFingerTest`).
 
+**Ogni piega si apre toccandola tutta, non solo la V** (Luca, 10/12: *«in qualsiasi pastiglia espandibile e richiudibile deve
+bastare toccarla per aprirla [...] in tutte»*): lo fa `static/js/pieghe.js` per ogni `<details>`, margine compreso. Una piega
+nuova la cui V sta in un contenitore (una carta attorno, una barra con un bottone) mette `data-fold-face` sul contenitore, con
+il selettore del comando, e `data-fold-body` se il comando non è un `<summary>`; un comando dentro alla faccia resta suo
+(`TheWholeCardOpensTest`, DECISIONI 2026-12-10 (3)).
+
 **Ogni «?» apre un fumetto, e uno solo** (Luca, 30/09: *«tutti i ? devono seguire nuova regola [...] un solo fumetto a schermo
 alla volta»*). Una «?» si scrive come sempre, `<details class="explain">` con la spiegazione in `.explain-body` (o `<p>` nella
 testata): e' app.js («Le «?» sono fumetti») a non aprire la piega e a mettere il testo in un fumetto figlio di `<body>`, largo

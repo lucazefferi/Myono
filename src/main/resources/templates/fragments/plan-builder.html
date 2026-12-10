@@ -148,7 +148,7 @@
       sulle sue, nasce chiusa - "perche' questa scheda deve essere espandibile e chiudibile". <details>
       e' nativo: si apre senza JavaScript.
     */-->
-    <div class="card plan-why-card" th:if="${plan.hasSummary()}">
+    <div class="card plan-why-card" data-fold-face="summary" th:if="${plan.hasSummary()}">
         <details class="plan-why">
             <summary class="plan-why-label">
                 <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>

@@ -10122,30 +10122,6 @@ window.myonoDito = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
- * Le carte «In programma · oggi» (e «Dettagli alimentazione», fatta uguale) si aprono toccando la carta, non solo la V (Luca, 30/09:
- * «devono espandersi cliccandoci sopra, non solo cliccando la V»).
- *
- * La V resta il <summary> della piega, cioe' il comando vero, da tastiera e senza script. Toccare la testata della carta - l'occhiello
- * e il nome - fa quello che fa la V: un click sul <summary>, cosi' il browser apre o chiude come sempre e il resto (il segno che gira,
- * il battito del tocco) non sa che il dito era altrove. Solo la testata: dentro alla piega aperta ci sono collegamenti e righe che si
- * toccano per conto loro.
- * ------------------------------------------------------------------------- */
-(function () {
-  "use strict";
-
-  document.addEventListener('click', function (event) {
-    var head = event.target.closest('.week-plan > .card-head');
-    if (!head || event.target.closest('a, button, input, select, textarea, summary')) {
-      return;
-    }
-    var summary = head.parentElement.querySelector(':scope > .next-planned-more > summary');
-    if (summary) {
-      summary.click();
-    }
-  });
-})();
-
-/* ---------------------------------------------------------------------------
  * Le feste (Luca, 02/10, il quinto gruppo dei mock «Myono in movimento»).
  *
  * Quattro occasioni - allenamento chiuso, record battuto, settimana completata, gara fatta - e dal 10/10 la quinta, una
