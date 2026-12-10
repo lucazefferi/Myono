@@ -9,7 +9,7 @@
 
   /** Whether a tap on this element belongs to the element itself. */
   function isControl(node) {
-    return CONTROLS.indexOf(node.tagName) >= 0 || node.hasAttribute('data-row-grip') || node.hasAttribute('data-sheet-open')
+    return CONTROLS.indexOf(String(node.tagName).toUpperCase()) >= 0 || node.hasAttribute('data-row-grip') || node.hasAttribute('data-sheet-open')
         || node.getAttribute('role') === 'button' || node.isContentEditable === true;
   }
 
@@ -55,16 +55,17 @@
     return null;
   }
 
+  /** The face's toggle; the content is data-fold-body where it says, else the children of the toggle's <details>. */
   function faceToggle(face, target, y) {
-    var toggle = face.querySelector(face.getAttribute('data-fold-face') || 'summary');
+    var selector = face.getAttribute('data-fold-face');
+    var toggle = selector ? face.querySelector(selector) : null;
     if (!toggle) return null;
-    if (toggle.tagName === 'SUMMARY') {
-      var details = toggle.parentElement;
-      return decide(toggle, details.open, detailsBody(details), target, y);
-    }
     var bodySelector = face.getAttribute('data-fold-body');
-    var body = bodySelector ? Array.prototype.slice.call(face.querySelectorAll(bodySelector)) : [];
-    return decide(toggle, toggle.getAttribute('aria-expanded') === 'true', body, target, y);
+    var isSummary = toggle.tagName === 'SUMMARY';
+    var body = bodySelector ? Array.prototype.slice.call(face.querySelectorAll(bodySelector))
+        : (isSummary ? detailsBody(toggle.parentElement) : []);
+    var open = isSummary ? toggle.parentElement.open : toggle.getAttribute('aria-expanded') === 'true';
+    return decide(toggle, open, body, target, y);
   }
 
   if (typeof module === 'object' && module.exports) {
@@ -74,6 +75,7 @@
 
   root.document.addEventListener('click', function (event) {
     if (event.defaultPrevented || !(event.target instanceof root.Element)) return;
+    if (root.getSelection && String(root.getSelection())) return;
     var toggle = foldToggle(event.target, event.clientY);
     if (toggle) toggle.click();
   });

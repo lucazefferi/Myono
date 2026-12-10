@@ -159,7 +159,8 @@
           corpo lo perde solo quando e' dentro questo contenitore - le altre tre schede che usano
           .ai-feedback-body, e che un'ora non ce l'hanno, restano come sono.
         */-->
-        <div class="ai-feedback-box" th:data-fold-face="${boxAdvice.isLong()} ? '.advice-more summary'">
+        <div class="ai-feedback-box" th:data-fold-face="${boxAdvice.isLong()} ? '.advice-more summary'"
+             th:data-fold-body="${boxAdvice.isLong()} ? '.ai-feedback-body'">
             <div class="ai-feedback-body" th:utext="${boxAdvice.html()}">Solid week.</div>
             <!--/*
               La riga in fondo al riquadro: "leggi tutto" a sinistra, l'ora a destra.
