@@ -1105,6 +1105,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-08 (4) — Il menu laterale ridisegnato: le voci in tessere, la testata col gradiente
 - 2026-12-08 (6) — La revisione di accessibilità: bersagli a 44, «Vai al contenuto», nomi alle barre; lo zoom resta bloccato
 - 2026-12-09 (6) — Sotto passi e sonno, sulla Home, la sola data: «del giorno» e «notte del» sono tolti
+- 2026-12-10 (1) — «Sincronizza» in alto a destra nell'app, che gira mentre legge; Bento e Galassia dentro al tondo dei colori
 
 ### Mobile e integrazioni
 
@@ -60004,3 +60005,34 @@ il pop-up la copre tutta; un cancello come quello dell'ingresso avrebbe chiuso a
 pagine aperte durante il rilascio. Senza script il pop-up è un riquadro sopra la Home, con lo stesso comando.
 
 `TheNewPhoneReadingIsAskedOnTheHomeTest` (chi lo vede, il pop-up senza X, l'apertura dei consensi), `TheConsentsPageTest.theNewsIsSaidAtTheTop`.
+
+## 2026-12-10 (1) — «Sincronizza» in alto a destra nell'app, che gira mentre legge; Bento e Galassia dentro al tondo dei colori
+
+Luca, 09/12 sera, con la cattura della barra di Garmin Connect e il suo bottone cerchiato: *«Aggiungi un bottone così in
+alto a dx che sincronizza con stessa animazione»*. Nella barra in alto c'erano già tre tondi - lo stile, la tavolozza, il
+profilo - e con un quarto, a 390 punti, il profilo usciva dallo schermo (a 360 di più). Visto il mock, la scelta di Luca:
+*«Bottone sincro e palette invertili, bottone tema bento e galassia sta dentro a quello della palette»*.
+
+**La barra.** Il marchio a sinistra, a destra il tondo dei colori, la sincronizzazione e il profilo. **Bento e Galassia
+stanno nel pannello dei colori**, sotto i pallini, nello stesso modulo verso `/appearance` e con lo stesso script: un tocco
+cambia subito e salva in sottofondo, come la tavolozza. Fino a oggi erano due tondi uno accanto all'altro (dal 12/11), con due
+moduli; lo script della tavolozza agganciava il primo `.appearance` della barra, che dal 23/11 era quello dello stile, e un
+colore scelto ricaricava la pagina: con un modulo solo non succede più.
+
+**Il bottone** (`a.rbtn.top-sync`, `data-health-sync-top`, l'icona `sync` di casa) **c'è solo nell'app**, su iPhone e su
+Android: la web app non può leggere Salute né Health Connect. **Gira mentre una lettura va**, una volta al secondo, e si
+accende nell'accento; lo dice `health-sync.js` da `setBusy`, quindi gira anche per le letture automatiche (all'apertura, al
+ritorno in primo piano, ogni cinque minuti), come quello di Garmin. Con «riduci movimento» non gira, si spegne un poco.
+**Un tocco**:
+- dove sulla pagina c'è una carta che legge (la Home con il consenso, Sincronizzazioni) legge subito, come «Sincronizza»,
+  senza guardare l'orologio (`window.myonoHealthSyncNow`);
+- altrove porta alla Home, che legge appena il telefono risponde (un segno in `sessionStorage`, valido un minuto);
+- sulla Home senza niente da leggere (nessun consenso) porta a Sincronizzazioni, dove si dà.
+È un collegamento a `/dashboard`: senza script porta alla Home, che legge da sé se è il momento.
+
+**Non fatto, di proposito**: il bottone non chiede al server se l'atleta ha dato il consenso, perché sarebbe una lettura in
+più su ogni pagina; lo scopre la Home. E non c'è un segno di «fatto» a lettura finita: si ferma, e la pagina si aggiorna con
+quello che è arrivato.
+
+`TheSyncSitsAtTheTopTest`, `GalassiaTest.theSelectorOffersBoth`.
+

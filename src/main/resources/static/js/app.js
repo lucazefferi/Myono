@@ -4913,14 +4913,19 @@ window.myonoDito = (function () {
     // d89b28d. A control this handler does not know is left to the form, which is a real form and posts it correctly
     // on its own.
     var field = button.name;
-    if (field !== 'accent') {
+    if (field !== 'accent' && field !== 'style') {
       return;
     }
     event.preventDefault();
 
     var value = button.value;
-    root.setAttribute('data-accent', value);
-    markCurrentAccent(value);
+    if (field === 'accent') {
+      root.setAttribute('data-accent', value);
+      markCurrentAccent(value);
+    } else {
+      root.setAttribute('data-style', value);
+      markCurrentStyle(button);
+    }
     panel.open = false;
     // In Galassia la luce dell'anello e' una tela con i colori di prima: si ridisegna con quelli nuovi.
     if (window.myonoAnello) window.myonoAnello.riaccendi();
@@ -4936,44 +4941,16 @@ window.myonoDito = (function () {
     }).catch(function () { /* offline: applied for this visit, not stored */ });
   });
 
-  /*
-   * Lo stile, Bento o Galassia (12/11), allo stesso modo: l'attributo subito e il salvataggio in sottofondo. Il selettore e'
-   * il secondo .appearance della testata, con il suo modulo; senza script resta il modulo vero, che manda e torna qui.
-   */
-  var stylePanel = document.querySelector('.appearance-style');
-  var styleForm = stylePanel ? stylePanel.querySelector('form.appearance-panel') : null;
-  if (styleForm) {
-    styleForm.addEventListener('click', function (event) {
-      var button = event.target.closest('button[name="style"]');
-      if (!button) {
-        return;
+  /* Bento or Galassia (12/11), in the palette's panel since 10/12: the attribute at once, saved in the background. */
+  function markCurrentStyle(button) {
+    form.querySelectorAll('button.style-choice').forEach(function (choice) {
+      var mine = choice === button;
+      choice.classList.toggle('is-current', mine);
+      if (mine) {
+        choice.setAttribute('aria-current', 'true');
+      } else {
+        choice.removeAttribute('aria-current');
       }
-      event.preventDefault();
-      var value = button.value;
-      root.setAttribute('data-style', value);
-      styleForm.querySelectorAll('button.style-choice').forEach(function (choice) {
-        var mine = choice === button;
-        choice.classList.toggle('is-current', mine);
-        if (mine) {
-          choice.setAttribute('aria-current', 'true');
-        } else {
-          choice.removeAttribute('aria-current');
-        }
-      });
-      var dot = stylePanel.querySelector('summary .style-dot');
-      if (dot) {
-        dot.className = 'style-dot style-dot-' + value;
-      }
-      stylePanel.open = false;
-      if (window.myonoAnello) window.myonoAnello.riaccendi();
-
-      var body = new URLSearchParams();
-      body.set('style', value);
-      var headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
-      headers[header.content] = token.content;
-      fetch(styleForm.action, {
-        method: 'POST', headers: headers, body: body.toString(), credentials: 'same-origin',
-      }).catch(function () { /* offline: applied for this visit, not stored */ });
     });
   }
 
@@ -13837,4 +13814,29 @@ document.addEventListener('toggle', function (event) {
   document.addEventListener('toggle', function () { setTimeout(update, 80); }, true);
   if (document.fonts) document.fonts.ready.then(update);
   update();
+})();
+
+/* ---------------------------------------------------------------------------
+ * Sincronizza in alto (10/12, Luca: «Aggiungi un bottone così in alto a dx che sincronizza con stessa animazione»).
+ *
+ * The round button in the app's top bar. Where a health card is on the page (the Home, Sincronizzazioni) a tap reads now,
+ * as «Sincronizza» does; anywhere else it goes to the Home and the Home reads on arrival (health-sync.js, the flag). With
+ * nothing to read on the Home either - no consent yet, or every reading off - it goes where that is changed. The turning is health-sync.js's:
+ * it marks the button while any read runs, the automatic ones too.
+ * ------------------------------------------------------------------------ */
+(function () {
+  document.addEventListener('click', function (event) {
+    var button = event.target.closest && event.target.closest('[data-health-sync-top]');
+    if (!button || event.defaultPrevented) return;
+    event.preventDefault();
+    if (typeof window.myonoHealthSyncNow === 'function' && window.myonoHealthSyncNow()) return;
+    // On the Home and still nothing to read: no consent, or every reading off.
+    if (window.location.pathname === '/dashboard') {
+      window.location.href = '/connections#salute';
+      return;
+    }
+    try { window.sessionStorage.setItem('myono-sync-top', String(Date.now())); } catch (blocked) { /* reads on the next tap */ }
+    if (window.myonoVersoLaHome && window.myonoVersoLaHome('/dashboard')) return;
+    window.location.href = '/dashboard';
+  });
 })();

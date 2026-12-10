@@ -471,6 +471,25 @@
     return raw === 'NAVIGATED' || raw === 'CLOSED';
   }
   root.myonoHealthSync = start;
+  // The sync button at the top of the app (10/12): a tap reads now where a card is on the page, and says false where
+  // there is nothing to read here, so the caller goes to the Home. The flag is a tap made on another page.
+  var syncNow = null;
+  var TOP_KEY = 'myono-sync-top';
+  root.myonoHealthSyncNow = function () { return syncNow ? syncNow() : false; };
+  function askedFromTop() {
+    try {
+      var at = Number(root.sessionStorage.getItem(TOP_KEY));
+      root.sessionStorage.removeItem(TOP_KEY);
+      return at > 0 && Date.now() - at < 60000;
+    } catch (blocked) { return false; }
+  }
+  function markTop(value) {
+    if (typeof root.document.querySelectorAll !== 'function') return;
+    root.document.querySelectorAll('[data-health-sync-top]').forEach(function (button) {
+      button.classList.toggle('is-syncing', value);
+      button.setAttribute('aria-busy', String(value));
+    });
+  }
   start();
 
   function start() {
@@ -521,6 +540,7 @@
   }
   function setBusy(value) {
     busy = value;
+    markTop(value);
     if (sync) sync.disabled = value || nothingToSync;
     card.setAttribute('aria-busy', String(value));
   }
@@ -938,6 +958,15 @@
     if (busy || !provider || nothingToSync) return;
     run(false);
   });
+  // Before the phone has answered, the tap is kept and read when it does.
+  var pendingTop = false;
+  syncNow = function () {
+    if (!card.isConnected || nothingToSync) return false;
+    if (busy) return true;
+    if (!provider) { pendingTop = true; return true; }
+    run(false);
+    return true;
+  };
 
   /**
    * La sincronizzazione all'apertura.
@@ -1046,7 +1075,8 @@
       reveal('[data-health-quick-grant]', typeof native.requestWorkoutAccess === 'function');
       reveal('[data-health-quick-open]', canOpenSettings);
       message('ready');
-      maybeAuto();
+      if ((askedFromTop() || pendingTop) && !nothingToSync) run(false);
+      else maybeAuto();
     }).catch(failure);
   }
   }

@@ -206,36 +206,10 @@
       pallino dell'accento e' uscito dal riassunto: la scelta del colore e' dentro al pannello, e
       averla anche fuori faceva della barra tre cose invece di due.
     */-->
-    <!--/*
-      Lo stile, accanto alla tavolozza (Luca, 12/11: «imposta un selettore affianco a quello delle palette che permette di
-      passare dallo stile attuale (bento, un pallino color accento pieno) e uno per passare a questo (stile galassia, pallino
-      con alone glow)»). Lo stesso controllo della tavolozza, e per le stesse ragioni: una <details>, e ogni scelta un bottone
-      d'invio dello stesso modulo verso /appearance, che legge solo il campo che riceve. Chiuso dice lo stile in uso: il
-      pallino pieno di Bento, il pallino con l'alone di Galassia. Il valore viene da LookStyle, un elenco chiuso.
-      Prima della tavolozza dal 23/11 (Davide, con la cattura: «Inverti queste due»).
-    */-->
-    <details class="appearance appearance-style" name="appearance">
-        <summary th:attr="aria-label=#{appearance.style.open},title=#{appearance.style.open}">
-            <span class="style-dot" aria-hidden="true" th:classappend="'style-dot-' + ${style}"></span>
-        </summary>
-
-        <form class="appearance-panel" method="post" th:action="@{/appearance}">
-            <input type="hidden" name="from" th:value="${currentPath}">
-            <button th:each="choice : ${styles}" type="submit" name="style" th:value="${choice.id()}"
-                    class="style-choice" th:classappend="${choice.id() == style} ? 'is-current'"
-                    th:attr="aria-current=${choice.id() == style} ? 'true' : null">
-                <span class="style-dot" aria-hidden="true" th:classappend="'style-dot-' + ${choice.id()}"></span>
-                <span class="style-choice-words">
-                    <span class="style-choice-name" th:text="#{'style.' + ${choice.id()}}">Bento</span>
-                    <span class="style-choice-hint" th:text="#{'style.' + ${choice.id()} + '.hint'}">Tessere piene</span>
-                </span>
-            </button>
-        </form>
-    </details>
-
-    <!--/* name="appearance" anche sullo stile, qui sotto: due <details> con lo stesso nome si aprono uno alla volta, e i due
-         pannelli stanno nello stesso punto (12/11, revisione: aperto lo stile, la tavolozza restava aperta sotto). */-->
-    <details class="appearance" name="appearance">
+    <!--/* One round control for the look (10/12, Luca: «bottone tema bento e galassia sta dentro a quello della palette»): the
+         palette and, below it, Bento and Galassia, in one form towards /appearance. They were two controls side by side
+         until 10/12; one went to make room for the sync button. */-->
+    <details class="appearance">
         <summary th:attr="aria-label=#{appearance.open},title=#{appearance.open}">
             <!--/* Il pallino dice quale colore e' in uso adesso, senza aprire niente. Chiesto
                  indietro dopo averlo tolto: da solo il controllo diceva "qui si cambia aspetto" ma
@@ -256,6 +230,17 @@
                         th:attr="aria-current=${choice.id() == accent} ? 'true' : null,
                                  aria-label=#{'accent.' + ${choice.messageSuffix()}},
                                  title=#{'accent.' + ${choice.messageSuffix()}}"></button>
+            </span>
+            <span class="appearance-styles">
+                <button th:each="choice : ${styles}" type="submit" name="style" th:value="${choice.id()}"
+                        class="style-choice" th:classappend="${choice.id() == style} ? 'is-current'"
+                        th:attr="aria-current=${choice.id() == style} ? 'true' : null">
+                    <span class="style-dot" aria-hidden="true" th:classappend="'style-dot-' + ${choice.id()}"></span>
+                    <span class="style-choice-words">
+                        <span class="style-choice-name" th:text="#{'style.' + ${choice.id()}}">Bento</span>
+                        <span class="style-choice-hint" th:text="#{'style.' + ${choice.id()} + '.hint'}">Tessere piene</span>
+                    </span>
+                </button>
             </span>
 
             <!--/*
@@ -279,6 +264,13 @@
             */-->
         </form>
     </details>
+    <!--/* Sync with the phone's health store (10/12, Luca: «Aggiungi un bottone così in alto a dx che sincronizza con stessa
+         animazione»): only in the app, after the palette (Luca: «Bottone sincro e palette invertili»). It turns while a read
+         runs (health-sync.js says so); a tap away from the Home goes there and reads (app.js, «Sincronizza in alto»). */-->
+    <a th:if="${nativeApp == true}" class="rbtn top-sync" th:href="@{/dashboard}" data-health-sync-top
+       th:attr="aria-label=#{health.sync},title=#{health.sync}">
+        <th:block th:replace="~{fragments/icons :: icon('sync')}"></th:block>
+    </a>
 
     <!--/*
       ---------- qui c'era l'hamburger, e adesso c'e' il profilo ----------

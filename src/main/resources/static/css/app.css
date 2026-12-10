@@ -5787,8 +5787,8 @@ nav.top button.rbtn:active {
   box-shadow: none;
 }
 
-/* Lo spazio si apre prima della tavolozza, non prima del profilo: cosi' i controlli (dal 12/11 tre: la tavolozza, lo
-   stile e il profilo) stanno insieme a destra e il marchio ha tutta la sinistra. Con l'auto sull'ultimo dei due la luna restava
+/* Lo spazio si apre prima della tavolozza, non prima del profilo: cosi' i controlli (dal 10/12 la tavolozza, nell'app la
+   sincronizzazione, e il profilo) stanno insieme a destra e il marchio ha tutta la sinistra. Con l'auto sull'ultimo dei due la luna restava
    appiccicata al logo, in mezzo al niente. */
 .top .appearance { margin-left: auto; }
 
@@ -6272,8 +6272,19 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 .appearance {
   margin: 0;
 }
-/* Il secondo dei due, lo stile, sta accanto alla tavolozza: il margine automatico lo prende solo il primo. */
-.top .appearance + .appearance { margin-left: 0; }
+/* Bento and Galassia under the colours, in the same panel since 10/12 (layout.html). */
+.appearance .appearance-styles { display: flex; flex-direction: column; gap: 8px; }
+
+/* The sync button in the app (10/12): the round control of the profile, with the two arrows that turn while a read runs.
+   The spin is a progress sign, not a transition: one turn a second for as long as the read lasts, and none with reduced
+   motion, where the icon just dims. */
+nav.top .top-sync .ico { display: block; width: 22px; height: 22px; stroke-width: 2.2; }
+nav.top .top-sync.is-syncing { color: var(--accent-text); border-color: var(--accent-line); }
+nav.top .top-sync.is-syncing .ico { animation: top-sync-turn 1s linear infinite; }
+@keyframes top-sync-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  nav.top .top-sync.is-syncing .ico { animation: none; opacity: .6; }
+}
 
 /*
   ---------- the language, beside the colours ----------
