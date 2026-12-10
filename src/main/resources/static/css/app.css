@@ -22899,3 +22899,15 @@ html.is-typing .actions-bar { visibility: hidden; }
 .muscle-map .ai-summary .ai-feedback-body { padding: 0; border: 0; background: none; box-shadow: none; font-size: 15px; line-height: 1.5; }
 .muscle-map .ai-summary .ai-feedback-foot { margin-top: 4px; padding: 0; }
 .muscle-map .ai-summary .advice-more > summary { min-height: 44px; }
+/* Il gruppo muscolare di un esercizio scritto a mano (10/12): la frase e la tendina sopra le serie. */
+.session-muscle { display: grid; gap: 6px; margin: 0 0 10px; }
+.session-exercise label.session-muscle-ask {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--mut);
+  line-height: 1.35;
+}
+.session-muscle-select { min-height: 44px; width: 100%; }

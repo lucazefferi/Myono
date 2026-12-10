@@ -2675,6 +2675,8 @@ informativo senza vendor lock-in.
   > **[v4.760] (2026-12-10)** A seduta finita, fra il riepilogo del coach e «Cosa hai fatto», e sulla pagina della sua attività,
   > la carta «Muscoli al lavoro»: la silhouette dell'atleta, fronte e retro, con i gruppi colorati dal blu al rosso per quota del
   > tonnellaggio, e i gruppi in ordine con la % e i kg (`docs/DECISIONI.md`, 2026-12-10 (8)).
+  > **[v4.762] (2026-12-10)** Un esercizio che il catalogo non colloca chiede, sulla sua carta, il gruppo muscolare da una tendina,
+  > che parte da quello letto dal modello nel nome; la scelta resta sulla scheda e conta in «Muscoli al lavoro» (2026-12-10 (8), sera).
   > **[v4.29] (2026-09-26)** Questo punto diceva che lo scarto dei carichi stava sulla riga del nome:
   > non ci sta più da tempo, e dal ridisegno del tracker quella riga ha il disco con il numero, il nome
   > e il segno della piega ([v4.28]). Il segno dell'andamento sta sulla voce «Trend carichi».

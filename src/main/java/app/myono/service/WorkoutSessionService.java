@@ -39,6 +39,7 @@ import app.myono.event.PlanExercisesWritten;
 import app.myono.model.SportType;
 import app.myono.model.TrainingPlan;
 import app.myono.model.TrainingPlanBlock;
+import app.myono.model.TrainingPlanExercise;
 import app.myono.model.WorkoutBlockLog;
 import app.myono.model.WorkoutBlockRep;
 import app.myono.model.WorkoutExerciseLog;
@@ -379,6 +380,7 @@ public class WorkoutSessionService {
                 exerciseLog.updateNote(exercise.getKeptNote());
                 exerciseLog.noteKept(true);
             }
+            exerciseLog.muscle(exercise.getMuscle());
             exercise.getSets().forEach(set -> exerciseLog.addSet(ids.newId(), set.getReps(), set.getWeightKg(),
                     set.getRestSeconds(), set.getRestUpToSeconds()));
             // The suggestion the last finished workout left ready: apply the increase now, mark the
@@ -1169,6 +1171,59 @@ public class WorkoutSessionService {
                 .filter(exercise -> exercise.getSession().getPlanId() != null)
                 .filter(WorkoutExerciseLog::offersToKeep)
                 .ifPresent(exercise -> exercise.keepInPlan(keep));
+    }
+
+    /**
+     * The muscle group of an exercise the catalogue does not know, chosen by the athlete from the list (10/12, Davide). Kept
+     * on the exercise of the schedule too, so the next workouts start with it. In any state of the workout, a finished one
+     * included: it decides «Muscoli al lavoro». A value that is not one of the eighteen groups is ignored.
+     */
+    @Transactional
+    public void chooseMuscle(UUID userId, UUID sessionId, UUID exerciseLogId, String muscle) {
+        String chosen = MuscleWork.groupNamed(muscle).map(Enum::name).orElse(null);
+        if (chosen == null) {
+            return;
+        }
+        sessions.findByIdAndUserId(sessionId, userId)
+                .flatMap(session -> session.getExercises().stream()
+                        .filter(exercise -> exercise.getId().equals(exerciseLogId)).findFirst())
+                .ifPresent(exercise -> {
+                    exercise.muscle(chosen);
+                    UUID planId = exercise.getSession().getPlanId();
+                    if (planId != null && exercise.getPlanExerciseId() != null) {
+                        plans.findByIdAndUserId(planId, userId)
+                                .flatMap(plan -> plan.exercise(exercise.getPlanExerciseId()))
+                                .ifPresent(line -> line.muscle(chosen));
+                    }
+                });
+    }
+
+    /**
+     * What the list of an exercise the catalogue does not know starts on: the athlete's choice, or else the group the model
+     * read from the name (the zones of {@link ExerciseReader}), or nothing. By exercise of the workout.
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, String> muscleChoices(UUID userId, UUID sessionId) {
+        Map<UUID, String> choices = new java.util.HashMap<>();
+        sessions.findByIdAndUserId(sessionId, userId).ifPresent(session -> {
+            Map<UUID, TrainingPlanExercise> lines = new java.util.HashMap<>();
+            if (session.getPlanId() != null) {
+                plans.findByIdAndUserId(session.getPlanId(), userId)
+                        .ifPresent(plan -> plan.getExercises().forEach(line -> lines.put(line.getId(), line)));
+            }
+            for (WorkoutExerciseLog exercise : session.getExercises()) {
+                String choice = exercise.getMuscle();
+                if (choice == null && exercise.getPlanExerciseId() != null) {
+                    TrainingPlanExercise line = lines.get(exercise.getPlanExerciseId());
+                    choice = line == null ? null : line.getLoadedZones()
+                            .flatMap(MuscleWork::mainOf).map(Enum::name).orElse(null);
+                }
+                if (choice != null) {
+                    choices.put(exercise.getId(), choice);
+                }
+            }
+        });
+        return choices;
     }
 
     /**

@@ -69,6 +69,10 @@ public class TrainingPlanExercise {
     @Column(name = "kept_note", length = 500)
     private String keptNote;
 
+    /** The muscle group the athlete chose for this hand-written exercise (V281, 10/12): the next workouts start with it. */
+    @Column(name = "muscle", length = 20)
+    private String muscle;
+
     /**
      * Che cosa carica, letto dal nome una volta sola ({@code ExerciseReader}). Null finché non è
      * stato letto: chi lo legge lo tratta come sconosciuto, non come leggero.
@@ -357,6 +361,14 @@ public class TrainingPlanExercise {
 
     public String getNotes() {
         return notes;
+    }
+
+    public String getMuscle() {
+        return muscle;
+    }
+
+    public void muscle(String muscle) {
+        this.muscle = muscle;
     }
 
     public String getKeptNote() {

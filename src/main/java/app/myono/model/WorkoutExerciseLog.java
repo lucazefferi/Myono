@@ -121,6 +121,10 @@ public class WorkoutExerciseLog {
     @Column(name = "note_kept", nullable = false)
     private boolean noteKept;
 
+    /** The muscle group the athlete chose for an exercise the catalogue does not know (V281, 10/12); null until then. */
+    @Column(name = "muscle", length = 20)
+    private String muscle;
+
     /**
      * La nota dell'atleta su questo esercizio. <b>Si legge e non si scrive più.</b>
      *
@@ -329,6 +333,14 @@ public class WorkoutExerciseLog {
 
     public boolean isKeptInPlan() {
         return keepInPlan;
+    }
+
+    public String getMuscle() {
+        return muscle;
+    }
+
+    public void muscle(String muscle) {
+        this.muscle = muscle;
     }
 
     public boolean isNoteKept() {
