@@ -2304,7 +2304,8 @@ informativo senza vendor lock-in.
   > **[v4.757] (2026-12-10)** **Il promemoria del piano si apre toccandolo**, con la V a destra: prima i piatti del pasto che
   > ricorda, uno per riga con la quantità, poi la riga «Il tuo piano di oggi» e sotto una riga per pasto del giorno di cui parla
   > (oggi, o domani dopo l'ultimo pasto, «Il tuo piano di domani»), la spunta quando l'ora è passata. Esce da «Dettagli
-  > alimentazione», che tiene i pasti registrati, lo storico e gli obiettivi. Con un piano senza pasti né oggi né domani il
+  > alimentazione», che tiene i pasti registrati, lo storico e gli obiettivi. Dopo l'ultimo pasto, con niente domani, ricorda
+  > l'ultimo di oggi e si apre sul piano di oggi. Con un piano senza pasti né oggi né domani il
   > promemoria dice «Nessuna ricetta per oggi» e non si apre (`docs/DECISIONI.md`, 2026-12-10 (2)).
   > **[v4.746] (2026-12-07)** **Scattata la foto dalla fotocamera del pasto, la stima parte da sola**: il foglio si chiude e
   > la foto parte («Sto inviando la foto…», poi «Sto stimando…»), senza toccare «Analizza foto». Galleria e File no: la foto

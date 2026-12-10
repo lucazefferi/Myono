@@ -9075,8 +9075,8 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 .macro-ring-amount { font-size: 16px; color: var(--ink); white-space: nowrap; }
 .macro-ring-amount .macro-over { color: var(--over); }
 .macro-ring-amount small { font-size: 12px; color: var(--mut); }
-/* «Prossimo dal piano»: una tessera con il filo nel colore di dettaglio, come nel mock. Dal 10/12 una piega: il promemoria è
-   il sommario con la V, e dentro c'è il piano del giorno (Luca: «fai in modo che l'elenco si apra cliccando la voce»). */
+/* «Prossimo dal piano»: a tile with the detail-coloured line, as in the mock; since 10/12 a fold, the reminder in the summary
+   and the day's plan inside (Luca: «fai in modo che l'elenco si apra cliccando la voce»). */
 .nutrition-next {
   padding: 16px;
   border-color: color-mix(in srgb, var(--accent-2) 45%, transparent);
@@ -9093,15 +9093,15 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 .nutrition-next-sum > .nutrition-fold-v { flex: 0 0 auto; align-self: center; }
 .nutrition-next[open] .nutrition-fold-v { transform: translateY(2px) rotate(225deg); }
 .nutrition-next .plan-meals { margin-top: 8px; }
-/* The open reminder (10/12): the next meal's dishes, food left and amount right, then the day's list under its line. */
-/* Open, the head says the whole name with its time, and the dishes are the rows below instead of the line. */
+/* Open (10/12): the head says the whole name with its time, then the next meal's dishes as rows, food left and amount
+   right, then the day's list under its line. */
 .nutrition-next[open] .nutrition-next-head { flex-wrap: wrap; }
 .nutrition-next[open] .nutrition-next-head > .nutrition-next-meal { flex-basis: 100%; white-space: normal; }
 .nutrition-next[open] .nutrition-next-dot,
 .nutrition-next[open] .nutrition-next-list { display: none; }
 .plan-next-items { list-style: none; margin: 16px 0 0; padding: 0; padding-left: 52px; display: flex; flex-direction: column; gap: 8px; }
 .plan-next-item { display: flex; align-items: baseline; gap: 8px; font-size: 15px; color: var(--ink); }
-.plan-next-food { flex: 1 1 0; min-width: 0; }
+.plan-next-food { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
 .plan-next-amount { flex: 0 0 auto; color: var(--mut); font-variant-numeric: tabular-nums; }
 .plan-meals-title { margin: 16px 0 0; padding-top: 16px; border-top: 1px solid var(--line-soft); font-family: var(--cond);
   font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent-2-text); }
@@ -19540,7 +19540,7 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .nutrition-fold .nutrition-meals { padding: 4px 0 0; }
 /* I titoli dentro i dettagli, otto punti dentro (Luca, 01/12: «E i titoli dentro dettagli dagli un po di margine»), e dalla
    sera dello stesso giorno come nel mock: piccoli, maiuscoli e grigi, con il totale a destra («I PASTI DI OGGI · 2885 kcal»;
-   «DAL TUO PIANO · 4 di 5» fino al 10/12, quando il piano è andato nel promemoria). */
+   «DAL TUO PIANO · 4 di 5»). */
 .nutrition-fold .nutrition-meals-h {
   display: flex;
   align-items: baseline;
@@ -19557,8 +19557,8 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 /* Il segno di ogni riga dei dettagli su una tessera tinta dell'accento, come nel mock; il segno resta quello della casa, in
    due dimensioni e di un colore (Luca, 01/12: «le icone 2d monocolore»). */
 .nutrition-fold .record-ico { background: color-mix(in srgb, var(--accent) 14%, transparent); }
-/* «Dal tuo piano» come nel mock (dal 10/12 dentro al promemoria «Oggi dal piano»): una riga per pasto con la spunta a sinistra (piena nel dettaglio quando l'ora è passata), il
-   nome e i piatti, le calorie del piano a destra, un filo fra le righe. */
+/* The plan's meals, inside the open reminder since 10/12: one row per meal with the tick on the left (filled in the detail
+   colour once its time is behind), the name and the dishes, the plan's calories on the right, a line between rows. */
 .plan-meals { list-style: none; margin: 0; padding: 0; }
 .plan-meal { display: flex; align-items: center; gap: 16px; padding: 8px; border-top: 1px solid var(--line-soft); }
 .plan-meal:first-child { border-top: 0; }
