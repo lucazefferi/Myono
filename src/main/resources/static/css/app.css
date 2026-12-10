@@ -22888,8 +22888,11 @@ html.is-typing .actions-bar { visibility: hidden; }
    home»): la piega dei pareri della Home, a due righe invece di tre, senza la cornice di un riquadro suo dentro alla carta. */
 .muscle-map .ai-summary-box { margin-top: 14px; }
 .muscle-map .ai-summary { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+/* Due righe piene, senza sfumatura (Davide, 10/12: «Due righe piene senza sfumatura»): il taglio cade fra la seconda riga e la
+   terza, alla misura della riga, e il primo paragrafo non ha margine sopra. */
 @media (scripting: enabled) {
-  .ai-summary.advice-fold .ai-feedback-body { max-height: calc(1.5em * 2); }
+  .ai-summary.advice-fold .ai-feedback-body { max-height: calc(1.5em * 2); -webkit-mask: none; mask: none; }
+  .ai-summary.advice-fold .ai-feedback-body > :first-child { margin-top: 0; }
 }
 .ai-summary .ai-feedback-foot { margin-top: 6px; }
 .muscle-map .ai-summary-box { padding: 0; border: 0; background: none; box-shadow: none; }

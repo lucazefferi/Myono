@@ -60294,7 +60294,8 @@ il dietro»*); il quarto con le sue, che ha mandato lui (*«Usa queste»*), con 
   ammorbiditi (1,6 punti) perché due gruppi vicini sfumino, più netti di prima. Abduttori e tibiale davanti non hanno una forma
   nel disegno: non si colorano.
 - **[10/12 sera] Il riepilogo del coach sta dentro la carta**, sotto le figure e sopra i gruppi (Davide: *«deve stare sotto alle
-  silhouette e sopra le percentuali, massimo due righe poi bottone leggi tutto come commento home»*): due righe che sfumano e
+  silhouette e sopra le percentuali, massimo due righe poi bottone leggi tutto come commento home»*, poi *«Due righe piene senza
+  sfumatura»*): due righe piene, tagliate senza sfumatura, e
   «Leggi tutto», la piega dei pareri della Home (`box-comment`, `advice-fold`), con la nota della diagnosi solo aperto. Senza la
   carta (una seduta senza niente da disegnare) resta dov'era, con il suo titolo.
 
