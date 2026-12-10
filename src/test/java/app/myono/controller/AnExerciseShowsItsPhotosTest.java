@@ -227,16 +227,39 @@ class AnExerciseShowsItsPhotosTest {
         ExercisePhotoController controller = new ExercisePhotoController(CATALOG);
 
         org.springframework.ui.ExtendedModelMap squat = new org.springframework.ui.ExtendedModelMap();
-        assertThat(controller.thumb(SQUAT, squat)).isEqualTo(ExercisePhotoController.THUMB);
+        assertThat(controller.thumb(SQUAT, null, squat, new org.springframework.mock.web.MockHttpServletResponse())).isEqualTo(ExercisePhotoController.THUMB);
         hasTheSquatPhotos(thumb(TemplatePages.view(ExercisePhotoController.THUMB, new java.util.HashMap<>(squat))));
 
         // Dal 24/11 ogni esercizio del catalogo ha la sua immagine: il manubrio resta per quello che il catalogo non ha.
         for (String id : java.util.Arrays.asList("", null, "non-esiste", "<b>x</b>")) {
             org.springframework.ui.ExtendedModelMap model = new org.springframework.ui.ExtendedModelMap();
-            controller.thumb(id, model);
+            controller.thumb(id, null, model, new org.springframework.mock.web.MockHttpServletResponse());
             assertThat(model.get("photo")).as(String.valueOf(id)).isNull();
             hasTheDumbbell(thumb(TemplatePages.view(ExercisePhotoController.THUMB, new java.util.HashMap<>(model))));
         }
+    }
+
+    /**
+     * 10/12: senza id la miniatura viene dal nome che Java riconosce, e l'intestazione dice alla carta della creazione se
+     * chiedere il gruppo muscolare - solo per un nome che il catalogo non riconosce.
+     */
+    @Test
+    @DisplayName("senza id la miniatura viene dal nome riconosciuto, e l'intestazione dice se chiedere il gruppo")
+    void aNameWithoutAnIdSaysWhetherItIsHandWritten() {
+        ExercisePhotoController controller = new ExercisePhotoController(CATALOG);
+        org.springframework.mock.web.MockHttpServletResponse known = new org.springframework.mock.web.MockHttpServletResponse();
+        org.springframework.ui.ExtendedModelMap model = new org.springframework.ui.ExtendedModelMap();
+        controller.thumb("", "Leg extension BFR", model, known);
+        assertThat(model.get("photo")).as("riconosciuto: la sua immagine").isNotNull();
+        assertThat(known.getHeader(ExercisePhotoController.HAND_WRITTEN)).isEqualTo("0");
+
+        org.springframework.mock.web.MockHttpServletResponse unknown = new org.springframework.mock.web.MockHttpServletResponse();
+        controller.thumb("", "Il giro della morte", new org.springframework.ui.ExtendedModelMap(), unknown);
+        assertThat(unknown.getHeader(ExercisePhotoController.HAND_WRITTEN)).isEqualTo("1");
+
+        org.springframework.mock.web.MockHttpServletResponse empty = new org.springframework.mock.web.MockHttpServletResponse();
+        controller.thumb("", "", new org.springframework.ui.ExtendedModelMap(), empty);
+        assertThat(empty.getHeader(ExercisePhotoController.HAND_WRITTEN)).as("nessun nome: niente da chiedere").isEqualTo("0");
     }
 
     /**
@@ -251,7 +274,7 @@ class AnExerciseShowsItsPhotosTest {
         assertThat(CATALOG.find("own_thruster").orElseThrow().onePose()).isFalse();
         for (String id : List.of("own_thruster", "own_wall_ball")) {
             org.springframework.ui.ExtendedModelMap model = new org.springframework.ui.ExtendedModelMap();
-            controller.thumb(id, model);
+            controller.thumb(id, null, model, new org.springframework.mock.web.MockHttpServletResponse());
             String thumb = thumb(TemplatePages.view(ExercisePhotoController.THUMB, new java.util.HashMap<>(model)));
             app.myono.dto.CatalogExercise exercise = CATALOG.find(id).orElseThrow();
             assertThat(thumb).as(id).startsWith("<a class=\"exercise-thumb has-photos\"")

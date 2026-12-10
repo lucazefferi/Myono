@@ -60499,3 +60499,9 @@ Supera, per dove si chiede, il 10/12 (10):
 - **La barra delle serie torna nel colore dell'accento** (Davide, 22:35, sulla seduta finita: *«Queste devono sempre essere
   color accento mai gradiente, fa schifo»*): il gradiente del mock A resta solo su «Termina allenamento» e sulla casella del
   lato singolo. Una barra di avanzamento non è mai a gradiente.
+- **Il deploy della #351 non è partito** (22:38, Davide: *«Vedo sempre 1.27.0»*): `AnExerciseShowsItsPhotosTest` chiamava
+  ancora `ExercisePhotoController.thumb(id, model)`, e il `Dockerfile` compila anche le prove (`-DskipTests` le salta, non
+  le toglie dalla compilazione). La CI della PR era rossa per questo, e si è unito senza guardarla: qui Maven non si raggiunge,
+  e `javac` sui soli file toccati non vede chi li chiama. Ora la prova passa il nome e la risposta, e ne controlla
+  l'intestazione `X-Hand-Written`.
+
