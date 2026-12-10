@@ -9075,14 +9075,24 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 .macro-ring-amount { font-size: 16px; color: var(--ink); white-space: nowrap; }
 .macro-ring-amount .macro-over { color: var(--over); }
 .macro-ring-amount small { font-size: 12px; color: var(--mut); }
-/* «Prossimo dal piano»: una tessera con il filo nel colore di dettaglio, come nel mock. */
+/* «Prossimo dal piano»: una tessera con il filo nel colore di dettaglio, come nel mock. Dal 10/12 una piega: il promemoria è
+   il sommario con la V, e dentro c'è il piano del giorno (Luca: «fai in modo che l'elenco si apra cliccando la voce»). */
 .nutrition-next {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
   padding: 16px;
   border-color: color-mix(in srgb, var(--accent-2) 45%, transparent);
 }
+.nutrition-next-sum,
+.nutrition-next.is-empty {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.nutrition-next-sum { cursor: pointer; list-style: none; }
+.nutrition-next-sum::-webkit-details-marker { display: none; }
+.nutrition-next-sum::marker { content: ''; }
+.nutrition-next-sum > .nutrition-fold-v { flex: 0 0 auto; align-self: center; }
+.nutrition-next[open] .nutrition-fold-v { transform: translateY(2px) rotate(225deg); }
+.nutrition-next .plan-meals { margin-top: 16px; }
 .nutrition-next-ico { display: flex; align-items: center; justify-content: center; flex: 0 0 36px; height: 36px; border-radius: 12px;
   background: color-mix(in srgb, var(--accent-2) 14%, transparent); color: var(--accent-2-text); }
 .nutrition-next-ico .ico { display: block; width: 20px; height: 20px; }
@@ -19517,8 +19527,8 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .nutrition-fold[open] .nutrition-fold-v { transform: translateY(2px) rotate(225deg); }
 .nutrition-fold .nutrition-meals { padding: 4px 0 0; }
 /* I titoli dentro i dettagli, otto punti dentro (Luca, 01/12: «E i titoli dentro dettagli dagli un po di margine»), e dalla
-   sera dello stesso giorno come nel mock: piccoli, maiuscoli e grigi, con il totale a destra («I PASTI DI OGGI · 2885 kcal»,
-   «DAL TUO PIANO · 4 di 5»). */
+   sera dello stesso giorno come nel mock: piccoli, maiuscoli e grigi, con il totale a destra («I PASTI DI OGGI · 2885 kcal»;
+   «DAL TUO PIANO · 4 di 5» fino al 10/12, quando il piano è andato nel promemoria). */
 .nutrition-fold .nutrition-meals-h {
   display: flex;
   align-items: baseline;
@@ -19535,7 +19545,7 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 /* Il segno di ogni riga dei dettagli su una tessera tinta dell'accento, come nel mock; il segno resta quello della casa, in
    due dimensioni e di un colore (Luca, 01/12: «le icone 2d monocolore»). */
 .nutrition-fold .record-ico { background: color-mix(in srgb, var(--accent) 14%, transparent); }
-/* «Dal tuo piano» come nel mock: una riga per pasto con la spunta a sinistra (piena nel dettaglio quando l'ora è passata), il
+/* «Dal tuo piano» come nel mock (dal 10/12 dentro al promemoria «Oggi dal piano»): una riga per pasto con la spunta a sinistra (piena nel dettaglio quando l'ora è passata), il
    nome e i piatti, le calorie del piano a destra, un filo fra le righe. */
 .plan-meals { list-style: none; margin: 0; padding: 0; }
 .plan-meal { display: flex; align-items: center; gap: 16px; padding: 8px; border-top: 1px solid var(--line-soft); }
@@ -19560,8 +19570,6 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .plan-meal-dishes { font-size: 13px; color: var(--mut); }
 .plan-meal-kcal { flex: 0 0 auto; font-size: 14px; color: var(--mut); font-variant-numeric: tabular-nums; }
 .nutrition-fold .nutrition-more { margin: 16px 0 8px; }
-/* «Dal tuo piano» (11/10): i pasti del piano per oggi, sotto i pasti registrati, staccati come le righe. */
-.nutrition-fold .nutrition-plan-today { margin-top: 16px; }
 .nutrition-fold .nutrition-more .record-list { display: flex; flex-direction: column; gap: 8px; margin: 0; }
 .nutrition-fold .nutrition-more .record-tile { margin: 0; padding: 4px; }
 /* E le regole delle due righe e dei pasti che valevano per i figli diretti del contenitore (`.nutrition-today > ...`): il nome
