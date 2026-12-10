@@ -856,7 +856,9 @@
                 <th:block th:replace="~{fragments/exercise-photo :: thumb(${photo})}"></th:block>
             </th:block>
             <h3 class="session-exercise-name">
-                <span class="exercise-order" aria-hidden="true" th:text="#{exercise.order(${exerciseNumber})}">Esercizio 1</span>
+<span class="exercise-order" aria-hidden="true" th:text="#{exercise.order(${exerciseNumber})}">Esercizio 1</span>
+                <!--/* The number alone, in a small square, on a closed card (mock A, 10/12): closed cards are one short row. */-->
+                <span class="session-row-no" aria-hidden="true" th:text="${exerciseNumber}">1</span>
                 <span th:text="${exercise.exerciseName()}">Panca piana</span>
                 <!--/* UN TONO PIU' BASSO NON SI SENTE. La carta spenta dice "fatto" a chi guarda e
                      non dice niente a chi legge con uno screen reader, quindi la parola c'e' lo
@@ -933,7 +935,7 @@
                      «modificato», perche' il piano da cui si scosta l'ha scelto l'atleta di lasciarlo. */-->
                 <span class="badge-added" th:if="${exercise.painEased() == true}"
                       th:text="#{session.exercise.painEased}">Alleggerito</span>
-                <span class="badge-added" th:if="${exercise.concluded() and !workout.isFinished()}"
+                <span class="badge-added badge-concluded" th:if="${exercise.concluded() and !workout.isFinished()}"
                       th:text="#{session.exercise.concluded}">Concluso</span>
                 <!--/* «Gamba singola» / «Braccio singolo» on a card that is read and not written (10/12): the reps were per side. */-->
                 <span class="badge-added" th:if="${locked and exercise.singleLimb()}"
@@ -1351,7 +1353,7 @@
                 <span class="session-grid-h" aria-hidden="true"></span>
                 <span class="session-grid-h" th:text="#{plan.field.repsShort}">Rip</span>
                 <span class="session-grid-h" th:text="#{plan.field.weight}">Kg</span>
-                <span class="session-grid-h" th:text="#{plan.field.restShort}">Sec</span>
+                <span class="session-grid-h" th:unless="${exercise.singleLimb()}" th:text="#{plan.field.restShort}">Sec</span>
                 <span class="session-grid-h" th:unless="${exercise.singleLimb()}" aria-hidden="true"></span>
                 <span class="session-grid-h" th:if="${exercise.singleLimb()}" th:text="#{session.single.left}">Sx</span>
                 <span class="session-grid-h" th:if="${exercise.singleLimb()}" th:text="#{session.single.right}">Dx</span>
@@ -1449,7 +1451,9 @@
                          passava il browser e non il server, che rifiutava l'esercizio intero sopra un
                          60 che si vedeva (26/09). Ogni valore che il server prende passa: prima ancora
                          lo step era 15, e una scheda con 20 secondi bloccava la spunta. */-->
-                    <span class="session-cell"
+                    <!--/* With «Gamba singola» the rest column is not drawn (the mock A, 10/12): the field stays in the form,
+                         so it is saved and the rest pill still reads it. */-->
+                    <span class="session-cell session-cell-rest"
                           th:classappend="(${set.completed()} ? 'is-done ' : (${locked} ? 'is-skipped ' : ''))
                                           + (${set.restDiffers()} ? 'is-changed' : '')">
                         <!--/* «90-120» quando la scheda dice un intervallo (01/11): il timer parte dal primo. */-->
@@ -1495,16 +1499,20 @@
                     </button>
                     <!--/* One arm or one leg at a time (10/12): a tick per side, each its own button, so one press sends one
                          side. The set is done when both are (WorkoutSetLog.toggle(Side)). */-->
-                    <th:block th:if="${exercise.singleLimb()}">
+                    <th:block th:if="${exercise.singleLimb()}"
+                              th:with="side=${exercisePhotos?.limbOf(exercise.catalogId(), exercise.exerciseName())}">
+                        <!--/* data-rest-then: the rest pill says which side comes next (mock A, «poi gamba Dx»). */-->
                         <button class="plan-tick" type="submit" name="toggleLeft" th:value="${set.id()}"
                                 th:disabled="${workout.isFinished()}"
                                 th:attr="aria-pressed=${set.leftDone()}, data-set-n=${setStat.count},
+                                         data-rest-then=${set.rightDone()} ? null : #{${'session.single.next.' + side + '.right'}},
                                          aria-label=#{session.single.toggleLeft(${setStat.count})}">
                             <span aria-hidden="true">&#10003;</span>
                         </button>
                         <button class="plan-tick" type="submit" name="toggleRight" th:value="${set.id()}"
                                 th:disabled="${workout.isFinished()}"
                                 th:attr="aria-pressed=${set.rightDone()}, data-set-n=${setStat.count},
+                                         data-rest-then=${set.leftDone()} ? null : #{${'session.single.next.' + side + '.left'}},
                                          aria-label=#{session.single.toggleRight(${setStat.count})}">
                             <span aria-hidden="true">&#10003;</span>
                         </button>

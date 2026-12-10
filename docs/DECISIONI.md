@@ -60254,7 +60254,12 @@ singola)»* e *«un box di testo dove poterli appuntare eventuali modifiche sull
 **Prove**: `OneArmOrOneLegTest` (due spunte per la serie, la casella che non cambia le serie fatte, il totale doppio),
 `EveryExerciseSaysWhereItWorksTest` (l'etichetta su ogni esercizio, le gambe mai braccia, la lettura dal nome).
 
+- **Come il mock A** (Davide, con la sua cattura: *«Scheda esecuzione così»*): le carte chiuse sono righe basse - il numero
+  in un quadratino al posto della miniatura e di «Esercizio 1», il nome, il totale dei kg e la spunta a destra, gli altri
+  segni sotto, «Concluso» no perché la spunta lo dice; con «Gamba singola» la colonna dei secondi non si disegna (il campo
+  resta nel modulo, si salva e la pillola del recupero lo legge); e dopo il primo lato la pillola dice quale viene
+  (*«poi gamba Dx»*, `data-rest-then`).
+
 *Non fatto, di proposito*: le etichette sono quelle derivate dal carico, da rivedere a mano da Davide (il renegade row è
-neutro, una panca con il bilanciere è braccia anche se non si fa a un braccio); il rest timer non dice ancora il lato che viene
-dopo, come nel mock; le righe chiuse restano le carte di prima, senza il ridisegno più basso del mock. **La suite non è stata
+neutro, una panca con il bilanciere è braccia anche se non si fa a un braccio). **La suite non è stata
 lanciata in questa sessione**: Maven Central non è raggiungibile da qui, e va lanciata in locale prima della pull request.

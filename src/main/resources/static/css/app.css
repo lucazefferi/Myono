@@ -7673,8 +7673,10 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
 .session-exercise label.session-single { color: var(--ink); font-size: 15px; }
 .session-exercise label.session-keep-note { color: var(--mut); font-size: 14px; }
 /* Due spunte per serie, sinistra e destra: le tre scatole cedono quattro punti a testa. */
-.session-grid-sides { grid-template-columns: 22px repeat(3, minmax(0, 1fr)) 40px 40px; gap: 6px; }
-.session-grid-sides .plan-tick { width: 40px; min-width: 40px; }
+/* Due spunte per serie, sinistra e destra, e niente colonna dei secondi (mock A, 10/12): il campo resta nel modulo. */
+.session-grid-sides { grid-template-columns: 22px repeat(2, minmax(0, 1fr)) 52px 52px; }
+.session-grid-sides .plan-tick { width: 52px; min-width: 52px; }
+.session-grid-sides .session-cell-rest { display: none; }
 /* «Memorizza appunto», sotto il campo dell'appunto (10/12). */
 .session-keep-note { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; color: var(--mut);
   cursor: pointer; }
@@ -22776,3 +22778,53 @@ details.plan-create-exercise-card[data-block-kind][open] {
 /* Fra «Avanti» e la barra in basso il colore della carta: quello che scorre sotto non si legge fra i due (come «Nuovo piano»). */
 .plan-create-wizard.is-stepped .plan-create-nav::after { content: ""; position: absolute; left: 0; right: 0; top: 100%;
   height: 96px; background: var(--solid); pointer-events: none; }
+
+/* ---------------------------------------------------------------------------
+   Le carte chiuse dell'esecuzione sono righe basse (10/12, Davide, la variante A del mock: «Scheda esecuzione così»):
+   il numero in un quadratino al posto della miniatura e dell'occhiello «Esercizio 1», il nome su una riga, lo stato a
+   destra. Aperta, la carta torna quella di sempre, con la miniatura. Solo con lo script si chiude da sola (app.js), ma la
+   riga bassa vale per ogni carta chiusa.
+   ------------------------------------------------------------------------- */
+.session-row-no { display: none; }
+details.session-exercise:not([open]) { padding-top: 12px; padding-bottom: 12px; }
+details.session-exercise:not([open]) > summary > .exercise-thumb,
+details.session-exercise:not([open]) > summary .exercise-order { display: none; }
+details.session-exercise:not([open]) > summary > h3 {
+  grid-column: 1 / 3;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  font-size: 17px;
+}
+details.session-exercise:not([open]) > summary > h3 > span:not(.session-row-no):not(.sr-only) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+details.session-exercise:not([open]) .session-row-no {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--mut);
+  font-family: var(--sans);
+  font-size: 13px;
+  letter-spacing: 0;
+}
+/* Sulla riga bassa il totale dei kg sta accanto al nome, prima della spunta (mock A: «✓ 630 kg»); gli altri segni vanno
+   sotto. «Concluso» no: la spunta lo dice già. */
+details.session-exercise:not([open]) > summary { grid-template-columns: minmax(0, 1fr) auto auto auto; }
+details.session-exercise:not([open]) > summary > h3 { grid-column: 1; }
+details.session-exercise:not([open]) > summary > .session-source { display: contents; }
+details.session-exercise:not([open]) > summary > .session-source > .session-lifted { grid-column: 2; grid-row: 1; }
+details.session-exercise:not([open]) > summary > .session-source > :not(.session-lifted) {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-self: start;
+}
+details.session-exercise:not([open]) > summary > .session-source > .badge-concluded { display: none; }
