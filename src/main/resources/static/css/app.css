@@ -22967,3 +22967,5 @@ html.is-typing .actions-bar { visibility: hidden; }
               linear-gradient(135deg, var(--accent), var(--accent-2));
 }
 #workout-tracker .session-single > .session-single-box:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+/* La testata delle calorie e i tre anelli aprono lo storico (10/12): si toccano. */
+[data-opens-history] { cursor: pointer; -webkit-tap-highlight-color: transparent; }

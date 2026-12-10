@@ -2312,6 +2312,9 @@ informativo senza vendor lock-in.
   > scelta aspetta «Analizza foto», e lascia il tempo di scriverci accanto. Uno scatto fatto mentre una stima è in corso non ne
   > fa partire una seconda: resta nella casella, con «Analizza foto». Sostituisce, per lo scatto, il tocco su «Analizza foto»
   > dopo una foto scelta (`docs/DECISIONI.md`, 2026-12-07 (5)).
+  > **[v4.764] (2026-12-10)** Il passaggio sopra non vale più per Galleria e File: si aprono sopra l'inquadratura, e le foto
+  > scelte partono da sole come lo scatto. La testata delle calorie e i tre anelli aprono lo storico (`docs/DECISIONI.md`,
+  > 2026-12-10 (11)).
   > **[v4.669] (2026-12-01)** **In cima allo storico («Storico alimentazione», era «Il tuo storico») il grafico «Deficit e
   > surplus»**: le calorie effettive di ogni giorno con dei pasti, oggi compreso, contro l'obiettivo di quel giorno, con la
   > linea dell'obiettivo a gradini, il campo arancione sopra e azzurro sotto, la media al giorno e i giorni in deficit; le
