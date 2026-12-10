@@ -60048,15 +60048,16 @@ quello che è arrivato.
 
 `TheSyncSitsAtTheTopTest`, `GalassiaTest.theSelectorOffersBoth`, `mobile/tests/top-sync.test.mjs`.
 
-
 **Il tocco che portava a Sincronizzazioni** (10/12, con la v1.25.90 in mano, Luca: *«Mi sembra che non aggiorni nulla la
 sincronizzazione, perché i passi rimangono fissi. Oltretutto, se premo la seconda volta mi porta alla pagina
 sincronizzazioni»*). La causa: il tag di `health-sync.js` sta nel `<main>` della Home, e se ne va con lui quando si cambia
-pagina senza ricaricare; tornando alla Home, lo scambio non lo trovava più nel documento e caricava lo script **una seconda
-volta**. La prima copia si era già presa la carta nuova (`myonoHealthSync`), la seconda la trovava presa e restava senza
+pagina senza ricaricare, e anche quando la Home si ridisegna sul posto dopo una lettura; al giro dopo lo scambio non lo
+trovava più nel documento e caricava lo script **una seconda volta**. Bastava una lettura: il primo tocco leggeva, il
+secondo no. La prima copia si era già presa la carta nuova (`myonoHealthSync`), la seconda la trovava presa e restava senza
 niente, ma era lei a rispondere al bottone in alto: «niente da leggere qui», e il bottone portava a Sincronizzazioni senza
 leggere. Per questo i passi restavano fermi. Ora una seconda copia passa la mano alla prima e si ferma (in cima allo script,
 `mobile/tests/top-sync.test.mjs` la carica due volte).
+
 ## 2026-12-10 (2) — Il promemoria del piano alimentare si apre: i piatti del prossimo pasto, poi «Il tuo piano di oggi»; il piano lascia «Dettagli alimentazione»
 
 Luca, 10/12, con due catture della Home: in «Dettagli alimentazione» l'elenco «DAL TUO PIANO» barrato con una X, e il

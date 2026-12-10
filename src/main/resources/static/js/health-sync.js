@@ -413,8 +413,8 @@
       BRANDS: BRANDS, MOST_HEART_POINTS: MOST_HEART_POINTS, topCloseMs: topCloseMs, TOP_TICK_MS: TOP_TICK_MS };
     return;
   }
-  // Loaded a second time (10/12): the Home's script tag goes with its <main>, so a Home that comes back without a reload
-  // loads this file again. The first copy holds the card and answers the top button; the second one would take the button
+  // Loaded a second time (10/12): the Home's script tag goes with its <main>, so a Home that comes back or is redrawn after
+  // a read loads this file again. The first copy holds the card and answers the top button; the second one would take the button
   // and, finding the card taken, say there was nothing to read - every tap went to Sincronizzazioni (Luca: «se premo la
   // seconda volta mi porta alla pagina sincronizzazioni»). So the second load hands over to the first and stops.
   if (typeof root.myonoHealthSyncNow === 'function' && typeof root.myonoHealthSync === 'function') {
@@ -429,8 +429,8 @@
   // E si rifa' su un contenitore nuovo (04/11). Nell'app la Home ha questo elemento, e la Home arriva senza ricaricare
   // (app.js, «Fra Home, Calendario e Chat»): fino ad allora il cambio di pagina non sapeva rifare questo script, e ogni
   // tocco della barra da o verso la Home ricaricava la pagina intera, con il nero in mezzo (Luca: «La barra stuttera e
-  // ricarica sempre la pagina con una schermata nera in mezzo»). Ora il file si carica una volta, e app.js chiama
-  // myonoHealthSync() sul <main> nuovo: start si aggancia al contenitore che trova, una volta per contenitore.
+  // ricarica sempre la pagina con una schermata nera in mezzo»). Ora app.js chiama myonoHealthSync() sul <main> nuovo:
+  // start si aggancia al contenitore che trova, una volta per contenitore (and a second load of the file stops, above).
   //
   // Fuori da start quello che vale per il documento e non per il contenitore: quando e' stata tentata l'ultima lettura
   // automatica (sotto, maybeAuto: una Home ritrovata non riparte a leggere dopo un tentativo appena fallito) e l'ascolto
