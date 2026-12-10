@@ -94,27 +94,23 @@ class GalassiaTest {
     }
 
     @Test
-    @DisplayName("il selettore offre i due stili, segna quello in uso e lo dice chiuso con il suo pallino")
+    @DisplayName("i due stili stanno nel pannello della tavolozza, un tondo solo, e quello in uso è segnato")
     void theSelectorOffersBoth() throws Exception {
         String page = page(LookStyle.GALASSIA);
-        Matcher selector = Pattern.compile("(?s)<details class=\"appearance appearance-style\"[^>]*>.*?</details>").matcher(page);
-        assertThat(selector.find()).as("il selettore dello stile, accanto a quello della tavolozza").isTrue();
+        Matcher selector = Pattern.compile("(?s)<details class=\"appearance\">.*?</details>").matcher(page);
+        assertThat(selector.find()).as("il tondo dell'aspetto").isTrue();
         String html = selector.group();
 
-        assertThat(html).contains("<span class=\"style-dot style-dot-galassia\" aria-hidden=\"true\"></span>");
         for (LookStyle style : LookStyle.values()) {
             assertThat(html).as(style.id()).containsPattern(
                     "<button type=\"submit\" name=\"style\" value=\"" + style.id() + "\"[^>]*class=\"style-choice[^\"]*\"");
         }
         assertThat(html).containsPattern("value=\"galassia\"[^>]*class=\"style-choice is-current\"[^>]*aria-current=\"true\"");
         assertThat(html).doesNotContainPattern("value=\"bento\"[^>]*aria-current");
-        assertThat(html).as("lo stesso modulo della tavolozza, verso /appearance").contains("action=\"/appearance\"");
-        // I due pannelli stanno nello stesso punto: con lo stesso nome si aprono uno alla volta (revisione del 13/11).
-        assertThat(page).contains("<details class=\"appearance\" name=\"appearance\">")
-                .contains("<details class=\"appearance appearance-style\" name=\"appearance\">");
-        assertThat(page.indexOf("<details class=\"appearance appearance-style\""))
-                .as("lo stile prima della tavolozza (23/11, Davide: «Inverti queste due»)")
-                .isLessThan(page.indexOf("<details class=\"appearance\" name=\"appearance\">"));
+        assertThat(html).as("i colori e gli stili, nello stesso modulo verso /appearance")
+                .containsPattern("(?s)<form class=\"appearance-panel\"[^>]*action=\"/appearance\".*name=\"accent\".*name=\"style\".*</form>");
+        // 10/12, Luca: «bottone tema bento e galassia sta dentro a quello della palette».
+        assertThat(page.split("<details class=\"appearance", -1)).as("un controllo solo per l'aspetto").hasSize(2);
     }
 
     @Test

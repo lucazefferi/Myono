@@ -270,7 +270,7 @@ curvatura negli spigoli delle schede»*): `--r-button`, sui bottoni con una paro
 pastiglie. Un bottone nuovo con una parola lo prende da `.btn`, o scrive `var(--r-button)`, mai `999px`. Restano tondi i segni a sola
 icona e le pastiglie di scelta, che non sono comandi.
 
-**Due stili, Bento e Galassia, accanto alla tavolozza** (13/11, `docs/DECISIONI.md` 2026-11-13 (1)): `<html data-style>`, dal profilo.
+**Due stili, Bento e Galassia, nel pannello della tavolozza** (13/11, `docs/DECISIONI.md` 2026-11-13 (1); un tondo solo con i colori dal 10/12, per fare posto a «Sincronizza»): `<html data-style>`, dal profilo.
 Galassia è un blocco solo in fondo ad `app.css`, sotto `:root[data-style="galassia"]`, ed è l'unico posto dove un alone c'è
 (`NoGlowTest` guarda tutto il resto), con due eccezioni scritte lì: la vetrina, e dal 01/12 l'alone arancione degli anelli dei macro
 oltre l'obiettivo, in tutti e due gli stili (Luca: *«fai un alone arancione agli anelli fuori limite»*). Fermo, mai su qualcosa che si ridisegna a ogni fotogramma. L'anello acceso è una tela disegnata
