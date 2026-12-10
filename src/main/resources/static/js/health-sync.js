@@ -395,6 +395,7 @@
   var TOP_CLOSE_LEAST_MS = 600;
   var TOP_CLOSE_MOST_MS = 6000;
   var TOP_TICK_MS = 5000;
+  var TOP_FADE_MS = 240;
   function topCloseMs(lasted) {
     var ms = Number.isFinite(lasted) && lasted > 0 ? lasted : 0;
     return Math.round(Math.min(Math.max(ms, TOP_CLOSE_LEAST_MS), TOP_CLOSE_MOST_MS));
@@ -511,16 +512,18 @@
   function topRing(button) {
     return typeof button.querySelector === 'function' ? button.querySelector('.top-sync-ring circle') : null;
   }
-  function topClasses(button, syncing, closing, done) {
+  function topClasses(button, syncing, closing, done, fading) {
     button.classList.toggle('is-syncing', syncing);
     button.classList.toggle('is-closing', closing);
     button.classList.toggle('is-done', done);
+    button.classList.toggle('is-fading', Boolean(fading));
   }
   function later(work, milliseconds) { topTimers.push(setTimeout(work, milliseconds)); }
   /**
    * The top button's look (10/12, Luca: «anello esterno che [...] parte da 0 poi cresce in senso orario», «raddoppiala, solo
    * nell'animazione», «a fine animazione appare una spunta»): 'on' turns and fills the ring, 'done' keeps turning while the
-   * ring closes for as long again as the read lasted (topCloseMs), then shows the tick for TOP_TICK_MS; 'off' stops at once,
+   * ring closes for as long again as the read lasted (topCloseMs), then shows the tick for TOP_TICK_MS and fades both out
+   * (TOP_FADE_MS, the stylesheet's --motion-in); 'off' stops at once,
    * with no tick, for a read that failed or never started.
    */
   function markTop(state) {
@@ -561,11 +564,14 @@
     later(function () {
       eachTop(function (button) { topClasses(button, false, false, true); });
       later(function () {
-        eachTop(function (button) {
-          var ring = topRing(button);
-          if (ring) ring.style.strokeDashoffset = '';
-          topClasses(button, false, false, false);
-        });
+        eachTop(function (button) { topClasses(button, false, false, false, true); });
+        later(function () {
+          eachTop(function (button) {
+            var ring = topRing(button);
+            if (ring) ring.style.strokeDashoffset = '';
+            topClasses(button, false, false, false);
+          });
+        }, TOP_FADE_MS);
       }, TOP_TICK_MS);
     }, closeMs);
   }

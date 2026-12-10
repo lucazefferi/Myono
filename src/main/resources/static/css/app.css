@@ -6278,11 +6278,14 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 /* The sync button in the app (10/12): the round control of the profile, with the two arrows. While a read runs they turn
    and the ring round the edge fills clockwise from the top, slowing down because the end of a read is not known; when it
    ends the ring closes in --sync-close (as long again as the read, health-sync.js) and a tick draws itself in the middle,
-   for five seconds. The ring and the tick are only paint over the button: they take no room and no finger. */
+   for five seconds, then both fade. The ring and the tick are only paint over the button: they take no room and no finger.
+   The turn, the fill and the closing are progress signs, not transitions, so their times are their own (the closing one comes
+   from the read); the tick is drawn with ease-out because the snap's overshoot would wrap its dash, and pops with the snap. */
 nav.top .top-sync { position: relative; }
 nav.top .top-sync .ico { display: block; width: 28px; height: 28px; stroke-width: 2; }
 nav.top .top-sync.is-syncing,
-nav.top .top-sync.is-done { color: var(--accent-text); border-color: var(--accent-line); }
+nav.top .top-sync.is-done,
+nav.top .top-sync.is-fading { color: var(--accent-text); border-color: var(--accent-line); }
 nav.top .top-sync.is-syncing .ico { animation: top-sync-turn 1s linear infinite; }
 nav.top .top-sync-ring,
 nav.top .top-sync-tick { position: absolute; pointer-events: none; overflow: visible; }
@@ -6295,6 +6298,8 @@ nav.top .top-sync-ring circle {
 nav.top .top-sync.is-syncing .top-sync-ring circle { opacity: 1; animation: top-sync-fill 8s cubic-bezier(.2, .6, .3, 1) forwards; }
 nav.top .top-sync.is-closing .top-sync-ring circle { animation: none; transition: stroke-dashoffset var(--sync-close, 600ms) linear; }
 nav.top .top-sync.is-done .top-sync-ring circle { opacity: 1; stroke-dashoffset: 0; }
+nav.top .top-sync.is-fading .top-sync-ring circle,
+nav.top .top-sync.is-fading .top-sync-tick path { stroke-dashoffset: 0; }
 nav.top .top-sync-tick { inset: 0; margin: auto; width: 28px; height: 28px; }
 nav.top .top-sync-tick path {
   fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
