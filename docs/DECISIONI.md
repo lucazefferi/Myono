@@ -60293,6 +60293,10 @@ il dietro»*); il quarto con le sue, che ha mandato lui (*«Usa queste»*), con 
   in tracciati SVG (`MuscleShapes`, generato da `tools/muscle-shapes.py`, da non toccare a mano). I bordi restano appena
   ammorbiditi (1,6 punti) perché due gruppi vicini sfumino, più netti di prima. Abduttori e tibiale davanti non hanno una forma
   nel disegno: non si colorano.
+- **[10/12 sera] Il riepilogo del coach sta dentro la carta**, sotto le figure e sopra i gruppi (Davide: *«deve stare sotto alle
+  silhouette e sopra le percentuali, massimo due righe poi bottone leggi tutto come commento home»*): due righe che sfumano e
+  «Leggi tutto», la piega dei pareri della Home (`box-comment`, `advice-fold`), con la nota della diagnosi solo aperto. Senza la
+  carta (una seduta senza niente da disegnare) resta dov'era, con il suo titolo.
 
 **Prove**: `MuscleWorkTest` (principali e aiutanti, il peso corporeo, «Gamba singola», quello che non si colloca, la scala).
 

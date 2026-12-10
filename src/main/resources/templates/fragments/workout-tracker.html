@@ -311,12 +311,19 @@
          arriva con summaryPending e si chiede da se', appena e' sullo schermo, e la risposta lo rimpiazza
          (WorkoutSessionController.summary). Solo allora: riaperta dopo, una seduta senza riepilogo dice che non
          c'e', come prima, e non spende una chiamata a ogni visita. */-->
-    <div th:fragment="summaryBox" class="ai-feedback ai-summary" th:if="${workout.isFinished() and !workout.usesBlocks()}"
-         th:with="asking=${summaryPending == true and workout.aiSummary() == null}"
+    <!--/* DAL 10/12 DENTRO A «MUSCOLI AL LAVORO» (Davide: «deve stare sotto alle silhouette e sopra le percentuali, massimo due
+         righe poi bottone leggi tutto come commento home»): con la carta dei muscoli il riepilogo non si disegna qui ma nella
+         carta (inCard), piegato a due righe con «Leggi tutto», come i pareri della Home (box-comment, advice-fold, la
+         stessa piega di app.js). Senza la carta resta qui, con il suo titolo. */-->
+    <div th:fragment="summaryBox" class="box-comment ai-summary-box"
+         th:if="${workout.isFinished() and !workout.usesBlocks() and (muscleMap == null or inCard == true)}"
+         th:with="asking=${summaryPending == true and workout.aiSummary() == null},
+                  folds=${workout.aiSummary() != null and #strings.length(workout.aiSummary()) > 160}"
          th:attr="hx-post=${asking} ? @{'/sessions/' + ${workout.id()} + '/summary'} : null,
                   hx-trigger=${asking} ? 'load' : null,
                   hx-swap=${asking} ? 'outerHTML' : null">
-        <h3 th:text="#{session.summary.heading}">Coach's summary</h3>
+        <h3 th:unless="${inCard == true}" th:text="#{session.summary.heading}">Coach's summary</h3>
+        <div class="ai-feedback ai-summary" th:classappend="${folds} ? 'advice-fold'">
         <div class="ai-feedback-body" th:if="${workout.aiSummary() != null}"
              th:utext="${workout.aiSummary()}">Overall analysis.</div>
         <!--/* Un'analisi scritta prima del 01/12 non ha la nota in coda: la mette la pagina (coachNote), come i referti. */-->
@@ -329,6 +336,15 @@
            th:text="${errorAt == 'summary' and gymError != null} ? #{${gymError}} : #{session.summary.unavailable}">
             No comment available for this workout.
         </p>
+        <div class="ai-feedback-foot" th:if="${folds}">
+            <details class="advice-more">
+                <summary>
+                    <span class="advice-more-open" th:text="#{dashboard.comment.expand}">Read it all</span>
+                    <span class="advice-more-close" th:text="#{dashboard.comment.collapse}">Collapse</span>
+                </summary>
+            </details>
+        </div>
+        </div>
     </div>
     <!--/* «Muscoli al lavoro» (10/12, Davide): between the coach's summary and «Cosa hai fatto», on a finished gym workout
          that has something to draw (muscleMap, from MuscleWork). */-->
