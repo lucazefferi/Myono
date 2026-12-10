@@ -23,13 +23,16 @@ import org.springframework.ai.chat.prompt.Prompt;
 import tools.jackson.databind.ObjectMapper;
 
 import app.myono.dto.MealEstimate;
+import app.myono.model.ExerciseLoad;
 
 /**
  * Il testo libero che il modello mette dentro a una risposta strutturata passa dal controllo, e solo
  * il testo libero, con la regola giusta per ognuno.
  *
- * <p>Scan S-127 riguardava anche l'alternativa più leggera di un esercizio, scritta dal modello: dal 10/12 gli esercizi
- * scritti a mano li legge solo Java ({@code ExerciseReader}), e quel testo non c'è più.
+ * <p>Scan S-127: l'alternativa più leggera di un esercizio è testo libero, e l'atleta la legge - è il
+ * bottone «fai {alternativa}» e il nome dell'esercizio nella seduta. La prova diceva che era
+ * «un'etichetta da un elenco chiuso». Adesso quello che il controllo non mostrerebbe non diventa un
+ * bottone, e il carico dell'esercizio resta.
  *
  * <p>La stima di un pasto ha due campi di testo, e non sono la stessa cosa (scan S-103, caso F23):
  * la descrizione è il pasto dell'atleta ridetto - una giornata scritta tutta insieme si legge come un
@@ -38,6 +41,27 @@ import app.myono.dto.MealEstimate;
 class TheModelsFreeTextIsCheckedTest {
 
     private static final UUID ATHLETE = UUID.randomUUID();
+
+    @Test
+    @DisplayName("un'alternativa che il controllo non mostrerebbe non diventa un bottone")
+    void aLighterAlternativeIsChecked() {
+        ExerciseReader reader = new ExerciseReader(mock(ExerciseReadingStore.class),
+                mock(CoachClient.class), mock(AiBudgetGuard.class), mock(AthleteLanguage.class),
+                app.myono.TestJson.mapper(), new CoachTopicPolicy(), new ExerciseCatalog(app.myono.TestJson.mapper()));
+        List<ExerciseReadingStore.Pending> asked = List.of(
+                new ExerciseReadingStore.Pending(UUID.randomUUID(), "Squat"),
+                new ExerciseReadingStore.Pending(UUID.randomUUID(), "Affondi"));
+
+        List<ExerciseReadingStore.Written> read = reader.parse("""
+                [{"n":1,"load":"HEAVY_LEGS","lighter":"Leg extension"},
+                 {"n":2,"load":"HEAVY_LEGS","lighter":"Riposo e un Oki"}]
+                """, asked);
+
+        assertThat(read).extracting(written -> written.forName() + "=" + written.reading().lighterAlternative())
+                .containsExactlyInAnyOrder("Squat=Leg extension", "Affondi=null");
+        assertThat(read).allSatisfy(written ->
+                assertThat(written.reading().load()).isEqualTo(ExerciseLoad.HEAVY_LEGS));
+    }
 
     private static MealEstimate estimated(String reply) {
         return estimated("colazione yogurt, spuntino mela, pranzo riso e pollo, cena pesce", reply);

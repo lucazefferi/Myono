@@ -1193,7 +1193,7 @@ public class WorkoutSessionService {
                         plans.findByIdAndUserId(planId, userId)
                                 .flatMap(plan -> plan.exercise(exercise.getPlanExerciseId()))
                                 .ifPresent(line -> line.muscle(chosen));
-                        events.publishEvent(new app.myono.event.PlanExercisesWritten(userId));
+                        events.publishEvent(new app.myono.event.PlanExercisesWritten(userId, false));
                     }
                 });
     }

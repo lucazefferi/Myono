@@ -293,7 +293,8 @@ public final class ExerciseCatalog {
      * The exercise a hand-written name most likely is, with no model (10/12, Davide: «togliamo del tutto il richiamo al
      * modello [...] se riesci a interpretarlo già va bene»). A name or alias of the catalogue whose every word starts like a
      * word of the name, the one with most words winning: «Leg extension BFR» is the leg extension, «Crunch con peso» the
-     * weighted crunch. A one-word key must match the first word, or «Distensioni presa stretta» would be the leg press.
+     * weighted crunch. A one-word key must be the first word, but for its ending, or «Distensioni presa stretta» would be the
+     * leg press and «Spinte strane» the spinning bike.
      * For the picture, the cue and the muscles; the exercise stays hand-written, and the athlete still says its group.
      */
     public Optional<CatalogExercise> recognised(String name) {
@@ -307,7 +308,7 @@ public final class ExerciseCatalog {
         }
         Key best = null;
         for (Key key : keys) {
-            if (key.words().isEmpty() || (key.words().size() == 1 && !alike(key.words().get(0), words.get(0)))) {
+            if (key.words().isEmpty() || (key.words().size() == 1 && !sameWord(key.words().get(0), words.get(0)))) {
                 continue;
             }
             boolean all = key.words().stream().allMatch(part -> words.stream().anyMatch(word -> alike(part, word)));
@@ -333,6 +334,19 @@ public final class ExerciseCatalog {
      */
     public String cueOf(String id, String name, String language) {
         return find(id).or(() -> recognised(name)).map(found -> found.cue(language)).orElse(null);
+    }
+
+    /**
+     * The same word but for its ending: «crunch» and «crunches», «abduzioni» and «abduzione». Stricter than {@link #alike},
+     * for a key of one word alone: «spinte» is not «spinning».
+     */
+    static boolean sameWord(String one, String other) {
+        int shorter = Math.min(one.length(), other.length());
+        int common = 0;
+        while (common < shorter && one.charAt(common) == other.charAt(common)) {
+            common++;
+        }
+        return shorter >= 3 && common >= shorter - 1 && Math.abs(one.length() - other.length()) <= 2;
     }
 
     /** {@link #withPhotos(String)} for a row that may be hand-written: its link, or else the exercise its name is. */

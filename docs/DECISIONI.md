@@ -646,7 +646,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-10 (7) — L'esecuzione della scheda più corta: «Trend» fra i comandi, un esercizio aperto alla volta, «Gamba singola» / «Braccio singolo» con due spunte, e l'appunto che si memorizza
 - 2026-12-10 (8) — «Muscoli al lavoro»: la silhouette dell'atleta con i gruppi colorati per quota del tonnellaggio, nella pagina dell'allenamento
 - 2026-12-10 (9) — Il catalogo da 282 a 462 esercizi, i comandi in fondo sotto la tastiera, meno spiegazioni, e la risposta sotto ogni lettura del coach
-- 2026-12-10 (10) — Gli esercizi scritti a mano senza modello: Java riconosce il nome, l'atleta sceglie il gruppo e scrive come si esegue; «Come si esegue» torna ovunque
+- 2026-12-10 (10) — Gli esercizi scritti a mano: Java riconosce il nome, l'atleta sceglie il gruppo e scrive come si esegue, il modello legge una volta al salvataggio; «Come si esegue» torna ovunque
 
 ### Nutrizione, peso, check-up e salute
 
@@ -60339,7 +60339,7 @@ Davide, 10/12 sera, con quattro catture.
 *Non fatto, di proposito*: la riga per rispondere sotto il riepilogo della seduta (nella sua pagina) non c'è ancora: il riepilogo
 non è un consiglio della Home, e la chat sa ricevere solo quelli.
 
-## 2026-12-10 (10) — Gli esercizi scritti a mano senza modello: Java riconosce il nome, l'atleta sceglie il gruppo e scrive come si esegue; «Come si esegue» torna ovunque
+## 2026-12-10 (10) — Gli esercizi scritti a mano: Java riconosce il nome, l'atleta sceglie il gruppo e scrive come si esegue, il modello legge una volta al salvataggio; «Come si esegue» torna ovunque
 
 Davide, la sera del 10/12, con tre catture: la scheda «Metabolico» con nove esercizi su dieci senza immagine (*«guarda quanti
 esercizi senza immagine»*), l'esecuzione senza «Come si fa» (*«è sparito "come si esegue" ovunque. Come si esegue è importante,
@@ -60369,11 +60369,18 @@ Cosa cambia:
   busto eretto). Il riconoscimento dà la **miniatura** (`withPhotos(id, nome)`, ovunque c'è una miniatura), la **spiegazione del
   catalogo**, il **punto di partenza della tendina** del gruppo, e il conto di «Muscoli al lavoro» quando l'atleta non ha scelto.
   La riga resta scritta a mano: niente si collega da solo.
-- **Il modello non legge più gli esercizi.** `ExerciseReader` è tutto Java: un esercizio collegato copia il catalogo; uno scritto
-  a mano prende il carico dalla tabella dei nomi o dall'esercizio riconosciuto, o dal gruppo scelto (gambe e glutei = gambe
-  leggere, addome e lombari = core, il resto parte alta), e le zone dal gruppo scelto o dal catalogo; quello che nessuno sa resta
-  «altro» senza zone, letto. Scegliere il gruppo lo fa rileggere (`TrainingPlanExercise.muscle` azzera `read_name`). Niente più
-  `service:exercise-load`.
+- **Prima Java, poi il modello una volta, al salvataggio.** Davide prima: *«togliamo del tutto il richiamo al modello»*; poi,
+  sull'alternativa più leggera che senza modello spariva: *«è assolutamente necessario che il meccanismo funzioni ancora. Io
+  proporrei [...] quando l'utente crea una nuova scheda, usiamo Java. Nel momento che la salva, parte una sola volta per
+  scheda il modello che la interpreta e la categorizza. In questo modo può dare le alternative.»* Così `ExerciseReader`: ogni
+  giro legge tutto in Java - un esercizio collegato copia il catalogo; uno scritto a mano prende il carico dalla tabella dei
+  nomi, dall'esercizio riconosciuto o dal gruppo scelto (gambe e glutei = gambe leggere, Davide: *«ok»*; addome e lombari =
+  core; il resto parte alta), e le zone dal gruppo scelto o dal catalogo. Solo un giro partito dal **salvataggio di una
+  scheda** (`PlanExercisesWritten.askTheModel`) manda al modello, in una chiamata, i nomi scritti a mano che né la tabella né
+  il catalogo sanno leggere, e ne tiene carico e alternativa; le zone del modello solo dove l'atleta non ha scelto il gruppo.
+  Una pagina, o un gruppo scelto nell'esecuzione, leggono solo in Java. Se il modello non risponde resta Java, e il nome è
+  letto: non si richiede a ogni pagina come prima. Scegliere il gruppo fa rileggere l'esercizio
+  (`TrainingPlanExercise.muscle` azzera `read_name`), in Java.
 - **Il gruppo si chiede sempre, per ogni esercizio scritto a mano** (senza id del catalogo): nell'esecuzione sopra le serie, anche
   a seduta finita; sulla carta della scheda salvata e nella creazione guidata, dove la domanda sparisce quando il nome si sceglie
   dal menu e torna quando diventa libero (`fragments/muscle-ask.html`, app.js). Parte dal gruppo scelto o da quello
@@ -60391,12 +60398,11 @@ Cosa cambia:
 - **Il gradiente del mock A** nell'esecuzione: «Termina allenamento», la barra delle serie e la casella «Gamba singola» /
   «Braccio singolo» spuntata, dall'accento al secondo colore della tavolozza. Solo lì: il vetro degli altri bottoni resta.
 
-**Prove**: `AHandWrittenNameIsRecognisedTest`, `OnlyTheChangedExerciseIsReadTest` (riscritta senza modello: le zone dal gruppo
-scelto, dal catalogo, o vuote), `MuscleWorkTest`. Tolte con il modello: l'alternativa del modello in
-`TheModelsFreeTextIsCheckedTest`, `ExerciseReader` nei registri delle chiamate (`LedgerRecordsSpendTest`,
-`EveryCoachKeepsTheHealthBoundaryTest`).
+**Prove**: `AHandWrittenNameIsRecognisedTest` (anche «Spinte strane» che non è lo spinning: una chiave di una parola sola vale
+solo come la stessa parola, finale a parte), `OnlyTheChangedExerciseIsReadTest` (il modello solo al salvataggio e solo per i
+nomi che Java non sa, una pagina solo Java, il rifiuto del budget che lascia Java, le zone del gruppo scelto che vincono),
+`MuscleWorkTest`.
 
-*Non fatto, di proposito*: un nome scritto a mano che la tabella non conosce e che è gambe pesanti non ha più un'alternativa
-proposta dal modello per il giorno prima di una corsa: resta «togli». La bozza di una scheda proposta da Myono (`ScannedExercise`)
+*Non fatto, di proposito*: la bozza di una scheda proposta da Myono (`ScannedExercise`)
 non porta il gruppo: i suoi esercizi sono del catalogo. Il riconoscimento non collega la riga: una miniatura sbagliata è un
 aiuto sbagliato, un collegamento sbagliato cambierebbe i carichi e il trend.

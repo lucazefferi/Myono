@@ -2677,7 +2677,8 @@ informativo senza vendor lock-in.
   > tonnellaggio, e i gruppi in ordine con la % e i kg (`docs/DECISIONI.md`, 2026-12-10 (8)).
   > **[v4.762] (2026-12-10)** Ogni esercizio scritto a mano chiede il gruppo muscolare da una tendina e ha un campo «Come si
   > esegue», nell'esecuzione, sulla scheda e nella creazione; la tendina parte dall'esercizio del catalogo che il nome è,
-  > riconosciuto da Java, senza modello; la scelta resta sulla scheda e conta in «Muscoli al lavoro». **[v4.763]** «Come si fa»
+  > riconosciuto da Java; la scelta resta sulla scheda e conta in «Muscoli al lavoro». Il modello legge una volta, al salvataggio
+  > della scheda, i nomi che Java non sa leggere, per il carico e l'alternativa più leggera. **[v4.763]** «Come si fa»
   > c'è per ogni esercizio collegato o riconosciuto, con la spiegazione del catalogo quando la scheda non ne ha una
   > (`docs/DECISIONI.md`, 2026-12-10 (10)).
   > **[v4.29] (2026-09-26)** Questo punto diceva che lo scarto dei carichi stava sulla riga del nome:

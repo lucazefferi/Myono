@@ -1478,8 +1478,9 @@ riconosce per nome gratis, gli altri con una chiamata `service:exercise-load` pe
 servizio (`AiBudgetGuard.SERVICE_CALLS_PER_DAY = 12` per atleta), quando l'atleta salva una scheda o apre una pagina che le
 legge. Una libreria grande si legge quindi in qualche giorno, non in uno: niente da fare su Railway, ma nel registro le
 chiamate `service:exercise-load` salgono per qualche giorno. Si annulla senza danni: un'immagine di prima non mappa la colonna.
-**Dal 10/12 (V281) il modello non c'è più**: un nome libero si legge in Java, dal gruppo scelto dall'atleta o dal catalogo, e
-quello che non si sa resta «altro» senza zone; dopo il deploy le righe `service:exercise-load` nel registro vanno a zero. V281
+**Dal 10/12 (V281) il modello solo al salvataggio**: un nome libero si legge prima in Java, dal gruppo scelto dall'atleta o dal
+catalogo; al modello va, una chiamata per salvataggio, solo quello che Java non sa, e una pagina non lo chiama più. Dopo il
+deploy le righe `service:exercise-load` nel registro calano. V281
 aggiunge tre colonne vuote (`muscle` su `workout_exercise_notes` e `training_plan_exercises`, `how_to` su
 `workout_exercise_notes`): istantanea, niente da fare su Railway.
 Quanti esercizi aspettano ancora le zone, in sola lettura:
