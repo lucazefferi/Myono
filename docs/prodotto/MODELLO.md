@@ -1695,7 +1695,9 @@ gonfio; e la domanda con cui il coach chiude non è sul dolore, ma su cosa l'atl
   esercizi scritti a mano non è più «non so cosa carica» per un esercizio solo**: le zone di un nome libero le dice il
   catalogo per nome (o gli esercizi che il nome vuole dire, sulla zona su cui sono d'accordo), e per i nomi che Java non
   colloca la lettura degli esercizi (`ExerciseReader`, `service:exercise-load`) restituisce anche le zone, dall'elenco
-  chiuso delle 17 zone, una volta per esercizio e per nome (V200); una voce fuori elenco si scarta. Quello che resta non
+  chiuso delle 17 zone, una volta per esercizio e per nome (V200); una voce fuori elenco si scarta. **[10/12] Il modello non
+  legge più gli esercizi**: le zone di un nome libero vengono dal gruppo muscolare scelto dall'atleta o dall'esercizio del
+  catalogo che il nome è, riconosciuto da Java (`docs/DECISIONI.md`, 2026-12-10 (10)). Quello che resta non
   collocato si dice per nome, «non so cosa caricano Burpee e Rematore con elastico.», così l'atleta sa a cosa rispondere
   (`docs/DECISIONI.md`, 2026-11-04 (4)).
 - (06/10) «Come va?» sulla home: il numero toccato lì entra nella conversazione come un tocco sulle pillole, con la

@@ -873,14 +873,14 @@
                  answerWithCard), perche' la carta sola non sa dove sta. aria-hidden: il lettore di schermo legge il
                  nome. Sulla carta fatta si spengono con la testata - mai una spunta: "la spunta accanto al nome non mi
                  piace tanto". */-->
-            <th:block th:with="photo=${exercisePhotos?.withPhotos(exercise.catalogId())}">
+            <th:block th:with="photo=${exercisePhotos?.withPhotos(exercise.catalogId(), exercise.exerciseName())}">
                 <th:block th:replace="~{fragments/exercise-photo :: thumb(${photo})}"></th:block>
             </th:block>
             <h3 class="session-exercise-name">
 <span class="exercise-order" aria-hidden="true" th:text="#{exercise.order(${exerciseNumber})}">Esercizio 1</span>
                 <!--/* The number alone, in a small square, on a closed card (mock A, 10/12): closed cards are one short row. */-->
                 <span class="session-row-no" aria-hidden="true" th:text="${exerciseNumber}">1</span>
-                <span th:text="${exercise.exerciseName()}">Panca piana</span>
+                <span class="session-exercise-label" th:text="${exercise.exerciseName()}">Panca piana</span>
                 <!--/* UN TONO PIU' BASSO NON SI SENTE. La carta spenta dice "fatto" a chi guarda e
                      non dice niente a chi legge con uno screen reader, quindi la parola c'e' lo
                      stesso, invisibile: e' la stessa frase che portava la spunta. */-->
@@ -1005,7 +1005,7 @@
           il suo comando), e su uno concluso solo «Come si esegue»: cambiarlo non si puo' piu' (21/10).
         */-->
         <th:block th:with="how=${howTo?.get(exercise.id())},
-                           showHow=${how != null and !exercise.leftOut()},
+                           showHow=${how != null and !exercise.leftOut() and exercise.catalogId() != null},
                            showSwap=${!locked and !exercise.leftOut()}">
         <div class="session-tools" th:classappend="${(showHow ? 'has-how ' : '') + (showSwap ? 'has-swap' : '')}">
             <details class="session-how" th:if="${showHow}">
@@ -1262,27 +1262,40 @@
              a un salvataggio di questo modulo: un numero che non prende, e niente e' stato scritto.
              Arriva solo a un cliente passato oltre i suoi controlli (una pagina rimasta aperta da
              prima di loro); scritta dal server, come ogni frase. */-->
-        <!--/* Il gruppo muscolare di un esercizio che il catalogo non conosce (10/12, Davide: «qualsiasi esercizio scritto a mano
-             si deve chiedere all'utente di inserire che gruppo muscolare tocca tramite un menu a tendina», con la frase che dice
-             a cosa serve). La tendina parte dalla scelta dell'atleta o da quello che il modello ha letto nel nome
-             (muscleChoices); un modulo suo, fuori da quello delle serie, che vale anche a seduta finita: decide «Muscoli al
-             lavoro». */-->
-        <th:block th:with="placed=${exercisePhotos?.limbOf(exercise.catalogId(), exercise.exerciseName())},
-                           choice=${muscleChoices?.get(exercise.id())}">
-        <form th:if="${placed == 'UNKNOWN' and !exercise.leftOut()}" class="session-muscle" method="post"
-              th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/muscle'}"
-              th:attr="hx-post=@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/muscle'}"
+        <!--/* Un esercizio scritto a mano (10/12, Davide: «ogni volta che un esercizio viene inserito a mano, se non viene
+             selezionato da quelli già consigliati dal database [...] si deve sempre chiedere quale gruppo muscolare colpisce
+             [...] e si deve mettere [...] un box per mettere un appunto su come eseguire l'esercizio»). Ogni riga senza
+             collegamento al catalogo, anche quando il nome si riconosce: la tendina parte dal gruppo scelto o da quello
+             dell'esercizio riconosciuto (muscleChoices), il box da «Come si esegue» della scheda, o da quello del catalogo. Un
+             modulo per ciascuno, fuori da quello delle serie: valgono anche a seduta finita, e decidono «Muscoli al lavoro». */-->
+        <th:block th:if="${exercise.catalogId() == null and !exercise.leftOut()}"
+                  th:with="choice=${muscleChoices?.get(exercise.id())},
+                           muscleAt=@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/muscle'},
+                           howAt=@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/how'}">
+        <div class="session-handmade">
+        <form class="session-muscle" method="post" th:action="${muscleAt}" th:attr="hx-post=${muscleAt}"
               hx-trigger="change" hx-swap="none">
             <label class="session-muscle-ask" th:for="'muscle-' + ${exercise.id()}"
-                   th:text="#{session.muscle.ask}">Scegli il gruppo muscolare: così il riepilogo e il coach sanno cosa hai allenato.</label>
-            <select class="session-muscle-select" name="muscle" th:id="'muscle-' + ${exercise.id()}">
-                <option value="" th:selected="${choice == null}" th:text="#{session.muscle.none}">Gruppo muscolare</option>
+                   th:text="#{session.muscle.ask}">Che gruppo muscolare allena?</label>
+            <select class="session-muscle-select" name="muscle" th:id="'muscle-' + ${exercise.id()}"
+                    th:classappend="${choice == null} ? 'is-empty'">
+                <option value="" th:selected="${choice == null}" th:text="#{session.muscle.none}">Scegli il gruppo muscolare</option>
                 <option th:each="group : ${T(app.myono.dto.CatalogExercise.Muscle).values()}" th:value="${group.name()}"
                         th:selected="${group.name() == choice}"
                         th:text="#{${'musclemap.muscle.' + group.name()}}">Quadricipiti</option>
             </select>
             <noscript><button class="btn btn-secondary btn-small" type="submit" th:text="#{session.notes.save}">Save</button></noscript>
         </form>
+        <form class="session-how-write" method="post" th:action="${howAt}" th:attr="hx-post=${howAt}"
+              hx-trigger="change, keyup changed delay:1200ms" hx-swap="none">
+            <label class="session-muscle-ask" th:for="'how-' + ${exercise.id()}" th:text="#{plan.read.how}">Come si esegue</label>
+            <textarea class="session-how-field" name="how" rows="2" th:id="'how-' + ${exercise.id()}"
+                      th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NOTES}"
+                      th:attr="placeholder=#{session.how.placeholder}"
+                      th:text="${howTo?.get(exercise.id())}"></textarea>
+            <noscript><button class="btn btn-secondary btn-small" type="submit" th:text="#{session.notes.save}">Save</button></noscript>
+        </form>
+        </div>
         </th:block>
         <form th:if="${!exercise.leftOut()}" class="session-exercise-form" data-autosave
               th:id="'exercise-form-' + ${exercise.id()}"

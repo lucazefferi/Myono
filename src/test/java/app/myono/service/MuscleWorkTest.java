@@ -93,7 +93,7 @@ class MuscleWorkTest {
     }
 
     @Test
-    @DisplayName("un esercizio scritto a mano lavora sul gruppo scelto dall'atleta, o su quelli letti dal modello")
+    @DisplayName("un esercizio scritto a mano lavora sul gruppo scelto dall'atleta")
     void aHandWrittenExerciseLiftsOnItsGroup() {
         WorkoutExerciseLog mine = done("Spinte strane", "10", "40");
         mine.muscle("CHEST");
@@ -105,11 +105,6 @@ class MuscleWorkTest {
         assertThat(map.groups()).extracting(MuscleMap.Group::muscle).containsExactly(Muscle.CHEST);
         assertThat(map.totalKg()).isEqualTo(400);
         assertThat(MuscleWork.groupNamed("NON_UN_MUSCOLO")).isEmpty();
-        assertThat(MuscleWork.mainOf(java.util.EnumSet.of(app.myono.model.BodyArea.KNEE, app.myono.model.BodyArea.QUADS)))
-                .contains(Muscle.QUADRICEPS);
-        assertThat(MuscleWork.mainOf(java.util.EnumSet.of(app.myono.model.BodyArea.SHOULDER, app.myono.model.BodyArea.CHEST,
-                app.myono.model.BodyArea.TRICEPS))).contains(Muscle.CHEST);
-        assertThat(MuscleWork.mainOf(java.util.EnumSet.of(app.myono.model.BodyArea.ELBOW))).isEmpty();
     }
 
     @Test

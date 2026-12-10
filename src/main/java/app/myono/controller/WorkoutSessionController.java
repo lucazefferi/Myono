@@ -597,6 +597,19 @@ public class WorkoutSessionController {
         return "redirect:/sessions/" + sessionId + "#session-exercise-" + exerciseId;
     }
 
+    /** «Come si esegue» of a hand-written exercise, from its card (10/12, Davide). Like the muscle group: in any state. */
+    @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/how")
+    public String writeHowTo(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
+            @RequestParam(name = "how", required = false) String how,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, HttpServletResponse response) {
+        sessions.writeHowTo(currentUser.get().id(), sessionId, exerciseId, how);
+        if (htmx != null) {
+            response.setStatus(HttpServletResponse.SC_NO_CONTENT);
+            return null;
+        }
+        return "redirect:/sessions/" + sessionId + "#session-exercise-" + exerciseId;
+    }
+
     @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/note")
     public String updateNote(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
             @RequestParam(required = false) String note,

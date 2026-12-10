@@ -7640,6 +7640,9 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
 .session-tools > .session-swap { grid-column: 1; grid-row: 1; align-self: start; display: flex; align-items: center; gap: 4px;
   min-width: 0; }
 .session-tools.has-how > .session-swap { grid-column: 2; }
+/* Senza «Come si fa» (un esercizio scritto a mano, che lo ha sopra le serie) le due colonne sono uguali: in 10/32 della riga
+   «Sostituisci» con il suo «?» diventava «Sostit…». */
+.session-exercise > .session-tools:not(.has-how) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .session-tools > .session-trend-entry { grid-column: 1; grid-row: 1; align-self: start; }
 .session-tools.has-how > .session-trend-entry,
 .session-tools.has-swap > .session-trend-entry { grid-column: 2; }
@@ -22789,15 +22792,23 @@ details.plan-create-exercise-card[data-block-kind][open] {
 details.session-exercise:not([open]) { padding-top: 12px; padding-bottom: 12px; }
 details.session-exercise:not([open]) > summary > .exercise-thumb,
 details.session-exercise:not([open]) > summary .exercise-order { display: none; }
+/* Il nome resta accanto al numero (10/12, Davide, con la cattura di «Flessioni delle braccia - presa a martello» finito sotto
+   il quadratino): niente a capo fra i due, e un nome lungo finisce con i puntini, su una riga come nel mock A. Il troncamento
+   su due righe non regge in una fila flessibile (il box del troncamento diventa un blocco qualsiasi). */
 details.session-exercise:not([open]) > summary > h3 {
   grid-column: 1 / 3;
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 12px;
   min-width: 0;
   font-size: 17px;
 }
-details.session-exercise:not([open]) > summary > h3 > span:not(.session-row-no):not(.sr-only) {
+details.session-exercise:not([open]) > summary > h3 > span:not(.session-row-no):not(.sr-only):not(.session-exercise-label) {
+  flex: none;
+}
+details.session-exercise:not([open]) > summary > h3 > span.session-exercise-label {
+  flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -22911,3 +22922,48 @@ html.is-typing .actions-bar { visibility: hidden; }
   line-height: 1.35;
 }
 .session-muscle-select { min-height: 44px; width: 100%; }
+.session-muscle-select.is-empty { color: var(--mut); border-color: var(--accent-line); }
+/* Un esercizio scritto a mano (10/12): il gruppo e «Come si esegue» insieme, sopra le serie. */
+.session-handmade { display: grid; gap: 12px; margin: 0 0 12px; }
+.session-handmade .session-muscle { margin: 0; }
+.session-how-write { display: grid; gap: 6px; }
+.session-how-field { width: 100%; min-height: 64px; resize: vertical; font-size: 15px; line-height: 1.4; }
+/* La stessa domanda sulla carta di una scheda (fragments/muscle-ask.html). */
+.muscle-ask[hidden] { display: none; }
+.muscle-ask { display: grid; gap: 6px; margin: 12px 0 0; }
+
+/*
+  Il gradiente del mock A (10/12, Davide: «nel mock A c'era gradiente di colori nei bottoni, qua no»): dall'accento al
+  secondo colore della tavolozza, sui tre posti dove il mock lo metteva - «Termina allenamento», la barra delle serie e la
+  casella «Gamba singola» / «Braccio singolo» spuntata. Solo nell'esecuzione: il vetro degli altri bottoni resta com'e'.
+  Con l'id del tracker, che pesa piu' delle regole di Galassia sul bottone pieno.
+*/
+#workout-tracker .session-actions-finish .btn-primary:not(:disabled) {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(90deg, var(--accent), var(--accent-2));
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--accent) 70%, transparent),
+              0 10px 26px -14px color-mix(in srgb, var(--accent-2) 70%, transparent);
+}
+#workout-tracker .session-meter > .is-done,
+#workout-tracker .session-meter > .is-current {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+}
+#workout-tracker .session-single > .session-single-box {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1.5px solid var(--line-strong, var(--line));
+  background: var(--field);
+  cursor: pointer;
+}
+#workout-tracker .session-single > .session-single-box:checked {
+  border-color: transparent;
+  background: url('/img/segni/spunta-bianca.svg') center / 16px no-repeat,
+              linear-gradient(135deg, var(--accent), var(--accent-2));
+}
+#workout-tracker .session-single > .session-single-box:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }

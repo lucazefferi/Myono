@@ -76,11 +76,21 @@ public final class ExerciseCatalog {
     private record Entry(CatalogExercise exercise, List<String> names, List<String> words, int order) {
     }
 
+    /** A name or alias split into the words that carry meaning, for {@link #recognised}. */
+    private record Key(CatalogExercise exercise, List<String> words, int length) {
+    }
+
+    /** The joining words of a name, Italian and English: «Curl al cavo» and «Curl cavo» are the same name. */
+    private static final java.util.Set<String> JOINERS = java.util.Set.of("a", "ad", "al", "alla", "allo", "ai", "agli",
+            "alle", "con", "su", "sul", "sulla", "sui", "di", "del", "della", "dei", "da", "in", "il", "lo", "la", "i",
+            "gli", "le", "e", "the", "with", "on", "of", "to", "an", "at", "per");
+
     private final List<CatalogExercise> all;
     private final Map<String, CatalogExercise> byId;
     private final Map<String, CatalogExercise> byName;
     private final List<Entry> entries;
     private final Map<String, Entry> entryById;
+    private final List<Key> keys;
 
     /** Il catalogo dell'applicazione, dal file nel jar. */
     @Autowired
@@ -120,6 +130,19 @@ public final class ExerciseCatalog {
         Map<String, Entry> entryOf = new HashMap<>();
         keys.forEach(entry -> entryOf.put(entry.exercise().id(), entry));
         this.entryById = Map.copyOf(entryOf);
+        List<Key> meaning = new ArrayList<>();
+        for (Entry entry : keys) {
+            if (!entry.exercise().retired()) {
+                entry.names().forEach(name -> meaning.add(new Key(entry.exercise(), meaningful(name), name.length())));
+            }
+        }
+        this.keys = List.copyOf(meaning);
+    }
+
+    private static List<String> meaningful(String name) {
+        return java.util.Arrays.stream(normalize(name).split(" "))
+                .filter(word -> !word.isEmpty() && !JOINERS.contains(word))
+                .toList();
     }
 
     /** Un catalogo da queste righe: per le prove, senza file e senza database. */
@@ -249,7 +272,7 @@ public final class ExerciseCatalog {
      * singolo». Una stringa, perché lo chiede una pagina ({@code ${exercisePhotos.limbOf(...)}}).
      */
     public String limbOf(String id, String name) {
-        Optional<CatalogExercise> exercise = find(id).or(() -> named(name));
+        Optional<CatalogExercise> exercise = find(id).or(() -> recognised(name));
         return exercise.map(found -> found.limb().name()).orElse(UNKNOWN_LIMB);
     }
 
@@ -264,6 +287,61 @@ public final class ExerciseCatalog {
     public Optional<CatalogExercise> named(String name) {
         CatalogExercise found = byName.get(normalize(name));
         return found == null || found.retired() ? Optional.empty() : Optional.of(found);
+    }
+
+    /**
+     * The exercise a hand-written name most likely is, with no model (10/12, Davide: «togliamo del tutto il richiamo al
+     * modello [...] se riesci a interpretarlo già va bene»). A name or alias of the catalogue whose every word starts like a
+     * word of the name, the one with most words winning: «Leg extension BFR» is the leg extension, «Crunch con peso» the
+     * weighted crunch. A one-word key must match the first word, or «Distensioni presa stretta» would be the leg press.
+     * For the picture, the cue and the muscles; the exercise stays hand-written, and the athlete still says its group.
+     */
+    public Optional<CatalogExercise> recognised(String name) {
+        Optional<CatalogExercise> exact = named(name);
+        if (exact.isPresent()) {
+            return exact;
+        }
+        List<String> words = meaningful(name);
+        if (words.isEmpty()) {
+            return Optional.empty();
+        }
+        Key best = null;
+        for (Key key : keys) {
+            if (key.words().isEmpty() || (key.words().size() == 1 && !alike(key.words().get(0), words.get(0)))) {
+                continue;
+            }
+            boolean all = key.words().stream().allMatch(part -> words.stream().anyMatch(word -> alike(part, word)));
+            if (all && (best == null || key.words().size() > best.words().size()
+                    || (key.words().size() == best.words().size() && key.length() < best.length()))) {
+                best = key;
+            }
+        }
+        return best == null ? Optional.empty() : Optional.of(best.exercise());
+    }
+
+    /**
+     * The main muscle group of the exercise a hand-written name is, for its list to start on (10/12); null when the name
+     * is not recognised. A string, because a page asks for it.
+     */
+    public String groupOf(String name) {
+        return recognised(name).flatMap(found -> found.primaryMuscles().stream().findFirst()).map(Enum::name).orElse(null);
+    }
+
+    /**
+     * How the exercise of a row is done, from the catalogue: its link, or else the exercise its name is (10/12); null when
+     * neither. What «Come si esegue» shows while nobody has written their own.
+     */
+    public String cueOf(String id, String name, String language) {
+        return find(id).or(() -> recognised(name)).map(found -> found.cue(language)).orElse(null);
+    }
+
+    /** {@link #withPhotos(String)} for a row that may be hand-written: its link, or else the exercise its name is. */
+    public CatalogExercise withPhotos(String id, String name) {
+        CatalogExercise linked = withPhotos(id);
+        if (linked != null || id != null) {
+            return linked;
+        }
+        return recognised(name).filter(CatalogExercise::hasPhotos).orElse(null);
     }
 
     /**

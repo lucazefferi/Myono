@@ -367,7 +367,11 @@ public class TrainingPlanExercise {
         return muscle;
     }
 
+    /** The chosen group; a different one asks the load and the zones again ({@code ExerciseReader} reads them from it). */
     public void muscle(String muscle) {
+        if (!java.util.Objects.equals(this.muscle, muscle)) {
+            this.readName = null;
+        }
         this.muscle = muscle;
     }
 

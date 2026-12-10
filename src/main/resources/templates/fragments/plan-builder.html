@@ -351,7 +351,7 @@
     */-->
     <details class="plan-read-fold" data-plan-read-fold th:attr="open=${cardOpen == true} ? 'open' : null">
         <summary class="plan-create-exercise-summary has-thumb plan-read-summary">
-            <span class="exercise-thumb-slot" th:with="photo=${exercisePhotos?.withPhotos(exercise.catalogId())}">
+            <span class="exercise-thumb-slot" th:with="photo=${exercisePhotos?.withPhotos(exercise.catalogId(), exercise.name())}">
                 <th:block th:replace="~{fragments/exercise-photo :: thumb(${photo})}"></th:block>
             </span>
             <span class="plan-create-exercise-summary-copy">
@@ -461,16 +461,21 @@
                th:text="${builderError != null and refusedExerciseId == exercise.id()} ? #{${builderError}} : ''"></p>
 
             <!--/* Come si esegue: la nota dentro alla piega, sempre nel modulo anche chiusa - un salvataggio
-                 che non la portasse la cancellerebbe. Aperta quando non c'e' ancora niente da leggere? No:
-                 chiusa, e dentro il campo per scriverla. */-->
-            <details class="plan-read-how">
+                 che non la portasse la cancellerebbe. Chiusa, e dentro il campo per scriverla; aperta per un esercizio
+                 scritto a mano (10/12, Davide: «si deve mettere [...] un box per mettere un appunto su come eseguire
+                 l'esercizio»). Vuota, mostra in grigio quella del catalogo, che l'esecuzione legge al suo posto. */-->
+            <label th:replace="~{fragments/muscle-ask :: ask('exercises[0].muscle',
+                    ${exercise.muscle() != null ? exercise.muscle() : exercisePhotos?.groupOf(exercise.name())},
+                    ${exercise.catalogId() != null})}"></label>
+            <details class="plan-read-how" th:attr="open=${exercise.catalogId() == null} ? 'open' : null">
                 <summary>
                     <th:block th:replace="~{fragments/icons :: icon('info')}"></th:block>
                     <span th:text="#{plan.read.how}">Come si esegue</span>
                 </summary>
                 <textarea class="plan-line-notes" rows="3" name="exercises[0].notes"
                           th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NOTES}"
-                          th:attr="aria-label=#{plan.field.notes}, placeholder=#{plan.field.notes}"
+                          th:with="cue=${exercisePhotos?.cueOf(exercise.catalogId(), exercise.name(), #locale.language)}"
+                          th:attr="aria-label=#{plan.read.how}, placeholder=${cue != null ? cue : #messages.msg('session.how.placeholder')}"
                           th:text="${exercise.notes()}">Scapole addotte.</textarea>
             </details>
 
@@ -552,7 +557,7 @@
      nome, e un nome riscritto o scelto dal menu porta la foto dell'altro esercizio, o il manubrio. */-->
 <div th:fragment="thumb(oob)" class="exercise-thumb-slot" th:id="'exercise-' + ${exercise.id()} + '-thumb'"
      th:attr="hx-swap-oob=${oob} ? 'true' : null"
-     th:with="photo=${exercisePhotos?.withPhotos(exercise.catalogId())}">
+     th:with="photo=${exercisePhotos?.withPhotos(exercise.catalogId(), exercise.name())}">
     <th:block th:replace="~{fragments/exercise-photo :: thumb(${photo})}"></th:block>
 </div>
 
