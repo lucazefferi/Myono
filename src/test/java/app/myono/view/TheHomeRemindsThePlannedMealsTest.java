@@ -122,4 +122,29 @@ class TheHomeRemindsThePlannedMealsTest {
         assertThat(fold.substring(fold.indexOf("</summary>"))).contains("class=\"plan-meal-tick\"")
                 .contains("plan-meal-dishes").contains("Pasta 90 g").contains("· 13:00");
     }
+
+    /**
+     * Opened, the reminder shows first what the next meal holds, dish by dish, then the line «Il tuo piano di oggi», then the
+     * day (Luca, 10/12: «premendo prossimo dal piano deve aprire il dettaglio di cosa è previsto prossimo dal piano, poi una
+     * riga "il tuo piano di oggi" e sotto elencare tutto»).
+     */
+    @Test
+    @DisplayName("aperto: i piatti del prossimo pasto, poi «Il tuo piano di oggi», poi la giornata")
+    void openedTheNextMealComesFirst() throws Exception {
+        HomePages home = new HomePages();
+        when(home.dietPlans.current(BodyPages.ATHLETE)).thenReturn(BodyPages.Diet.plan());
+
+        String fold = reminderOn(home);
+        String body = fold.substring(fold.indexOf("</summary>"));
+
+        int items = body.indexOf("class=\"plan-next-items\"");
+        int title = body.indexOf("class=\"plan-meals-title\"");
+        int rows = body.indexOf("class=\"plan-meals\"");
+        assertThat(items).as("il dettaglio del prossimo pasto").isNotNegative();
+        assertThat(title).as("dopo il dettaglio, la riga").isGreaterThan(items);
+        assertThat(rows).as("e sotto la giornata").isGreaterThan(title);
+        assertThat(body.substring(items, title)).contains("<span class=\"plan-next-food\">Pasta</span>")
+                .contains("<span class=\"plan-next-amount\">90 g</span>");
+        assertThat(body.substring(title, rows)).contains("Il tuo piano di oggi");
+    }
 }

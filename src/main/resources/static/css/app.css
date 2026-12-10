@@ -9092,7 +9092,19 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 .nutrition-next-sum::marker { content: ''; }
 .nutrition-next-sum > .nutrition-fold-v { flex: 0 0 auto; align-self: center; }
 .nutrition-next[open] .nutrition-fold-v { transform: translateY(2px) rotate(225deg); }
-.nutrition-next .plan-meals { margin-top: 16px; }
+.nutrition-next .plan-meals { margin-top: 8px; }
+/* The open reminder (10/12): the next meal's dishes, food left and amount right, then the day's list under its line. */
+/* Open, the head says the whole name with its time, and the dishes are the rows below instead of the line. */
+.nutrition-next[open] .nutrition-next-head { flex-wrap: wrap; }
+.nutrition-next[open] .nutrition-next-head > .nutrition-next-meal { flex-basis: 100%; white-space: normal; }
+.nutrition-next[open] .nutrition-next-dot,
+.nutrition-next[open] .nutrition-next-list { display: none; }
+.plan-next-items { list-style: none; margin: 16px 0 0; padding: 0; padding-left: 52px; display: flex; flex-direction: column; gap: 8px; }
+.plan-next-item { display: flex; align-items: baseline; gap: 8px; font-size: 15px; color: var(--ink); }
+.plan-next-food { flex: 1 1 0; min-width: 0; }
+.plan-next-amount { flex: 0 0 auto; color: var(--mut); font-variant-numeric: tabular-nums; }
+.plan-meals-title { margin: 16px 0 0; padding-top: 16px; border-top: 1px solid var(--line-soft); font-family: var(--cond);
+  font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent-2-text); }
 .nutrition-next-ico { display: flex; align-items: center; justify-content: center; flex: 0 0 36px; height: 36px; border-radius: 12px;
   background: color-mix(in srgb, var(--accent-2) 14%, transparent); color: var(--accent-2-text); }
 .nutrition-next-ico .ico { display: block; width: 20px; height: 20px; }

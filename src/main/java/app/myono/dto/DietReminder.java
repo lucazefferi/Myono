@@ -11,7 +11,8 @@ package app.myono.dto;
  * midnight, a snack from 9, lunch from 12, an afternoon snack from 15, dinner from 19; {@link DietToday#windowOf}), or the
  * first of today when a name is not one of those, or after the last one the first of tomorrow.
  *
- * <p>{@code day} is the plan of the day the meal belongs to: tapping the card opens its list (Luca, 10/12).
+ * <p>{@code day} is the plan of the day the meal belongs to: tapping the card opens the meal's dishes and then the list of
+ * that day (Luca, 10/12).
  */
 public record DietReminder(DietToday.Meal meal, When when, DietToday day) {
 
@@ -27,6 +28,11 @@ public record DietReminder(DietToday.Meal meal, When when, DietToday day) {
         /** The message key of the eyebrow. */
         public String eyebrow() {
             return "nutrition.plan." + name().toLowerCase(java.util.Locale.ROOT);
+        }
+
+        /** The message key of the line over the day's list: «Il tuo piano di oggi», or of tomorrow. */
+        public String dayTitle() {
+            return this == TOMORROW ? "nutrition.plan.day.tomorrow" : "nutrition.plan.day.today";
         }
     }
 
