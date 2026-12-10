@@ -60092,7 +60092,9 @@ si riconosce in due modi: il margine di un `<details>` (il tocco arriva al `<det
 `data-fold-face="<selettore del comando>"`, e `data-fold-body` dove il comando non è un `<summary>`. Un collegamento, un
 bottone, un campo, un'etichetta o la presa di una riga restano loro. **Aperta, la chiude solo la fascia della testata**: un
 tocco accanto a una serie o a una riga non piega via la carta. Il gestore della testata delle carte della giornata in
-`app.js` è tolto: la regola è la stessa, e due gestori avrebbero fatto due clic. Le regole sono funzioni pure, provate in
+`app.js` è tolto: la regola è la stessa, e due gestori avrebbero fatto due clic. **Il testo del coach piegato** si apre toccandolo, e aperto lo
+chiude solo «Riduci»: un tocco su una parola per leggerla o copiarla non lo richiude (`data-fold-body` sul testo, revisione
+indipendente del 10/12). E un tocco che finisce una selezione di testo non apre e non chiude niente. Le regole sono funzioni pure, provate in
 `mobile/tests/pieghe.test.mjs`; nel browser, col dito via CDP sulla Home, «Prossimo dal piano» e la barra del pasto passato
 si aprivano dal margine solo con lo script nuovo.
 

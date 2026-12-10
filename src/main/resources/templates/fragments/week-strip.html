@@ -406,7 +406,7 @@
 <th:block th:if="${racesWaiting != null}">
 <!--/* Il risultato di un test (03/11, mock B): giallo, con la foto della sua disciplina e il cronometro, «Risultato». */-->
 <div class="card next-planned week-plan race-card result-card" th:classappend="${race.isTest()} ? 'test-card'"
-     th:attr="data-photo=${race.cardPhoto()},data-fold-face='.next-planned-more summary'" th:each="race : ${racesWaiting}">
+     th:attr="data-photo=${race.cardPhoto()}" th:each="race : ${racesWaiting}">
     <div class="card-head">
         <span class="card-eyebrow next-planned-head">
             <span class="next-planned-eyebrow"><span class="race-card-flag"

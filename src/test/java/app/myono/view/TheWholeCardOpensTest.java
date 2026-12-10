@@ -36,7 +36,8 @@ class TheWholeCardOpensTest {
     @Test
     @DisplayName("every card of the day with a fold names its V")
     void theCardsOfTheDayNameTheirV() throws Exception {
-        Matcher card = Pattern.compile("<div class=\"card next-planned week-plan[^>]*>").matcher(template("fragments/week-strip.html"));
+        String strip = template("fragments/week-strip.html");
+        Matcher card = Pattern.compile("<div class=\"card next-planned week-plan[^>]*>").matcher(strip);
         int named = 0;
         while (card.find()) {
             if (card.group().contains("data-fold-face")) {
@@ -44,7 +45,8 @@ class TheWholeCardOpensTest {
                 named++;
             }
         }
-        assertThat(named).as("the session, the race, the test and the result cards").isEqualTo(4);
+        int folds = strip.split("<details class=\"next-planned-more\">", -1).length - 1;
+        assertThat(named).as("one named V per card with a fold: the session, the race, the test").isEqualTo(folds).isEqualTo(3);
     }
 
     @Test
@@ -54,6 +56,7 @@ class TheWholeCardOpensTest {
                 List.of("fragments/plan-builder.html", "class=\"card plan-why-card\" data-fold-face=\"summary\""),
                 List.of("fragments/nutrition-card.html", "th:data-fold-face=\"${formId != null} ? '[data-meal-past-toggle]'\""),
                 List.of("fragments/memory-list.html", "th:data-fold-face=\"${entry.folds()} ? '.memory-row-fold summary'\""),
+                List.of("fragments/box-comment.html", "th:data-fold-body=\"${boxAdvice.isLong()} ? '.ai-feedback-body'\""),
                 List.of("fragments/box-comment.html", "th:data-fold-face=\"${boxAdvice.isLong()} ? '.advice-more summary'\""))) {
             assertThat(template(pair.get(0))).as(pair.get(0)).contains(pair.get(1));
         }

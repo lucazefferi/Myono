@@ -19077,7 +19077,7 @@ label.error-page-menu {
   color: var(--accent-text);
 }
 .week-plan .next-planned-more > summary::-webkit-details-marker { display: none; }
-/* E la testata della carta apre come la V (Luca, 30/09: «devono espandersi cliccandoci sopra»): lo fa app.js, e qui il dito lo capisce. */
+/* The card's head opens like the V (Luca, 30/09): pieghe.js does it, and the pointer says so. */
 .week-plan:has(> .next-planned-more) > .card-head { cursor: pointer; }
 .week-plan .next-planned-more[open] > summary .session-detail-mark { transform: rotate(-135deg) translateY(3px); }
 .week-plan .next-planned-more > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

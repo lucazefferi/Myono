@@ -104,6 +104,29 @@ test('a bar opened by its button: closed from all of it, open only above what it
   assert.equal(pieghe.foldToggle(bar, 100), null, 'open, beside the choice nothing happens');
 });
 
+test('a text that opens from a «read all» below it: anywhere opens it, and open only the summary closes it', () => {
+  const text = el('DIV', { classes: ['ai-feedback-body'], top: 0, height: 200 });
+  const word = el('SPAN', { top: 40 });
+  text.children.push(word); word.parentElement = text;
+  const more = el('SUMMARY', { top: 210, height: 24 });
+  const fold = el('DETAILS', { top: 210, height: 24, children: [more] });
+  const when = el('SPAN', { top: 212 });
+  const box = el('DIV', { attrs: { 'data-fold-face': 'summary', 'data-fold-body': '.ai-feedback-body' },
+    top: 0, height: 240, children: [text, fold, when] });
+  assert.equal(pieghe.foldToggle(word, 40), more, 'closed, the text opens it');
+  fold.open = true;
+  assert.equal(pieghe.foldToggle(word, 40), null, 'open, a tap on the text to read or copy it leaves it open');
+  assert.equal(pieghe.foldToggle(when, 212), null, 'open, the hour beside «read all» leaves it open');
+  assert.equal(pieghe.foldToggle(box, 120), null);
+});
+
+test('a face that names no toggle does nothing', () => {
+  const v = el('SUMMARY', { top: 0, height: 44 });
+  const span = el('SPAN', { top: 4 });
+  el('DIV', { attrs: { 'data-fold-face': '' }, children: [span, el('DETAILS', { children: [v] })] });
+  assert.equal(pieghe.foldToggle(span, 10), null);
+});
+
 test('outside any fold nothing is clicked', () => {
   const span = el('SPAN');
   el('DIV', { children: [span] });
