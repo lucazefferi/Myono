@@ -69,8 +69,15 @@ public record DietToday(List<Meal> meals, boolean byWindow) {
      * @param kcal the calories the plan writes for the meal, or null where it writes none
      * @param past whether its time has gone by: the tick of «Dal tuo piano» on the home (01/12, the approved mock). Only the
      *             clock says it, not the meals logged: a plan's «Pranzo» and a photo of a plate are not matched to each other
+     * @param items the dishes one by one, for the detail of the meal that opens from the reminder (10/12)
      */
-    public record Meal(String name, String at, String dishes, boolean next, Integer kcal, boolean past) {
+    public record Meal(String name, String at, String dishes, boolean next, Integer kcal, boolean past,
+                       List<WrittenDiet.Dish> items) {
+
+        /** The dishes received, copied: the record does not change with whoever passed them. */
+        public Meal {
+            items = items == null ? List.of() : List.copyOf(items);
+        }
 
         public boolean hasTime() {
             return at != null && !at.isBlank();
@@ -105,7 +112,7 @@ public record DietToday(List<Meal> meals, boolean byWindow) {
             WrittenDiet.Meal meal = mealsForToday.get(i);
             LocalTime at = timeOf(meal.at());
             meals.add(new Meal(meal.name(), meal.at(), dishesOf(meal), i == nextIndex, meal.kcal(),
-                    at != null && at.isBefore(now)));
+                    at != null && at.isBefore(now), itemsOf(meal)));
         }
         return new DietToday(List.copyOf(meals));
     }
@@ -130,7 +137,7 @@ public record DietToday(List<Meal> meals, boolean byWindow) {
         for (int i = 0; i < mealsForToday.size(); i++) {
             WrittenDiet.Meal meal = mealsForToday.get(i);
             boolean past = current >= 0 && i != current && starts.get(i).isBefore(starts.get(current));
-            meals.add(new Meal(meal.name(), meal.at(), dishesOf(meal), i == current, meal.kcal(), past));
+            meals.add(new Meal(meal.name(), meal.at(), dishesOf(meal), i == current, meal.kcal(), past, itemsOf(meal)));
         }
         return new DietToday(List.copyOf(meals), true);
     }
@@ -191,7 +198,15 @@ public record DietToday(List<Meal> meals, boolean byWindow) {
         }
     }
 
-    /** The dishes on one line; the complete plan below keeps the full list. */
+    /** The meal's dishes with a food, in the plan's order. */
+    private static List<WrittenDiet.Dish> itemsOf(WrittenDiet.Meal meal) {
+        if (meal.dishes() == null) {
+            return List.of();
+        }
+        return meal.dishes().stream().filter(dish -> dish != null && dish.food() != null && !dish.food().isBlank()).toList();
+    }
+
+    /** The dishes on one line, for the closed reminder and the rows of the day; opened, the reminder lists them one by one. */
     private static String dishesOf(WrittenDiet.Meal meal) {
         if (meal.dishes() == null || meal.dishes().isEmpty()) {
             return "";

@@ -49,10 +49,12 @@ class DietReminderTest {
         assertThat(tomorrow.when().eyebrow()).isEqualTo("nutrition.plan.tomorrow");
         assertThat(tomorrow.day()).as("the card opens tomorrow's list").isNotSameAs(evening);
         assertThat(tomorrow.day().meals()).extracting(DietToday.Meal::past).containsOnly(false);
+        assertThat(tomorrow.when().dayTitle()).as("«Il tuo piano di domani» over its list").isEqualTo("nutrition.plan.day.tomorrow");
 
         DietToday untimed = DietToday.of(plan(null, null), DayOfWeek.TUESDAY, LocalTime.of(22, 16));
         DietReminder today = DietReminder.of(untimed, () -> null);
         assertThat(today.when()).isEqualTo(DietReminder.When.TODAY);
+        assertThat(today.when().dayTitle()).isEqualTo("nutrition.plan.day.today");
         assertThat(today.meal().name()).isEqualTo("Pasto 1");
         assertThat(untimed.pastCount()).isZero();
     }

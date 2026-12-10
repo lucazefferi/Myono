@@ -47,6 +47,8 @@ class SpacingIsOnTheScaleTest {
             // Le righe dello storico: la cifra nello stesso punto su ogni riga, dalla colonna da 44 (44 + 8, 44 - 8; 88 - 8 = 80 e' in scala),
             // e condividi che tiene il posto della X che manca (44).
             "padding-right: 52px", "padding-right: 36px", "padding-right: 44px",
+            // The dishes of the open plan reminder start under its text: the 36 of the icon and the 16 of the gap (10/12).
+            "padding-left: 52px",
             // La scatola del carico a 360: «102,5» ci sta solo con 2 per lato.
             "padding-inline: 2px");
 

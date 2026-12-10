@@ -298,9 +298,11 @@
              quando c'e' (dal 30/09: il bottone resta, e il parere sta sotto; vedi box-comment :: ask). Fino ad allora il
              bottone stava dentro al parere, e una classe `quiet` scritta qui nascondeva il parere vuoto; ora lo nasconde il
              foglio di stile quando non ha niente dentro. */-->
-        <!--/* The reminder opens the day's plan when tapped (Luca, 10/12: «Elimina ciò che è previsto dal piano da dettagli
-             alimentazione e fai in modo che l'elenco si apra cliccando la voce»): the list of the day the meal belongs to, one
-             row per meal with the tick when its time is behind. With no meal today nor tomorrow the card says so, not open. */-->
+        <!--/* The reminder opens when tapped (Luca, 10/12: «Elimina ciò che è previsto dal piano da dettagli alimentazione e
+             fai in modo che l'elenco si apra cliccando la voce», then «premendo prossimo dal piano deve aprire il dettaglio di
+             cosa è previsto prossimo dal piano, poi una riga "il tuo piano di oggi" e sotto elencare tutto»): the meal's dishes
+             one by one, then the list of the day it belongs to, one row per meal with the tick when its time is behind. With no
+             meal today nor tomorrow the card says so, not open. */-->
         <th:block th:if="${foodPage == '/dashboard' and dietReminder != null}"
                   th:with="nextMeal=${dietReminder.meal()}, nextEyebrow=${dietReminder.when().eyebrow()}">
         <details class="nutrition-next">
@@ -314,11 +316,20 @@
                             class="nutrition-next-at" th:if="${nextMeal.hasTime()}" th:text="'· ' + ${nextMeal.at()}">· 22:00</span></span>
                 </span>
                 <span class="nutrition-next-dishes"><span class="nutrition-next-kcal" th:if="${nextMeal.kcal() != null}"
-                        th:text="${nextMeal.kcal()} + ' kcal · '">230 kcal · </span><th:block
-                        th:text="${nextMeal.dishes()}">Greek yoghurt 150 g, walnuts 15 g</th:block></span>
+                        th:text="${nextMeal.kcal()} + ' kcal'">230 kcal</span><span class="nutrition-next-list"
+                        th:unless="${#strings.isEmpty(nextMeal.dishes())}"><th:block th:if="${nextMeal.kcal() != null}"
+                        th:text="' · '"> · </th:block><th:block
+                        th:text="${nextMeal.dishes()}">Greek yoghurt 150 g, walnuts 15 g</th:block></span></span>
             </span>
             <span class="nutrition-fold-v" aria-hidden="true"></span>
             </summary>
+            <ul class="plan-next-items" th:unless="${nextMeal.items().isEmpty()}">
+                <li th:each="dish : ${nextMeal.items()}" class="plan-next-item">
+                    <span class="plan-next-food" th:text="${dish.food()}">Greek yoghurt</span>
+                    <span class="plan-next-amount" th:if="${dish.hasAmount()}" th:text="${dish.amount()}">150 g</span>
+                </li>
+            </ul>
+            <p class="plan-meals-title" th:text="#{${dietReminder.when().dayTitle()}}">Your plan for today</p>
             <ul class="plan-meals">
                 <li th:each="meal : ${dietReminder.day().meals()}" class="plan-meal"
                     th:classappend="${meal.past()} ? 'is-past' : (${meal.next()} ? 'is-next' : '')">
