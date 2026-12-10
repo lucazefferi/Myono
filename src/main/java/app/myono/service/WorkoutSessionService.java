@@ -374,6 +374,11 @@ public class WorkoutSessionService {
             WorkoutExerciseLog exerciseLog =
                     session.addExercise(ids.newId(), exercise.getId(), exercise.getName());
             exerciseLog.linkToCatalog(exercise.getCatalogId());
+            // «Memorizza appunto» (10/12): the note kept on the schedule comes back, with its box ticked.
+            if (exercise.getKeptNote() != null) {
+                exerciseLog.updateNote(exercise.getKeptNote());
+                exerciseLog.noteKept(true);
+            }
             exercise.getSets().forEach(set -> exerciseLog.addSet(ids.newId(), set.getReps(), set.getWeightKg(),
                     set.getRestSeconds(), set.getRestUpToSeconds()));
             // The suggestion the last finished workout left ready: apply the increase now, mark the
@@ -850,12 +855,23 @@ public class WorkoutSessionService {
     @Transactional
     public ExerciseSave saveExercise(UUID userId, UUID sessionId, UUID exerciseLogId,
             Map<String, String> fields, UUID toggle, String name, String catalogId) {
+        return saveExercise(userId, sessionId, exerciseLogId, fields, toggle, null, name, catalogId);
+    }
+
+    /**
+     * The same save, with the tick of one side of a set done one arm or one leg at a time (10/12).
+     *
+     * @param side the side the tick is for, or null for the set's own tick; ignored unless the exercise is single-limb
+     */
+    @Transactional
+    public ExerciseSave saveExercise(UUID userId, UUID sessionId, UUID exerciseLogId,
+            Map<String, String> fields, UUID toggle, WorkoutSetLog.Side side, String name, String catalogId) {
         Optional<WorkoutExerciseLog> concluded = sessions.findByIdAndUserId(sessionId, userId)
                 .filter(session -> !session.isFinished())
                 .flatMap(session -> session.exercise(exerciseLogId))
                 .filter(WorkoutExerciseLog::isConcluded);
         if (concluded.isPresent()) {
-            return reopenedByAnUntick(concluded.get(), toggle) ? ExerciseSave.SAVED : ExerciseSave.NOT_OPEN;
+            return reopenedByAnUntick(concluded.get(), toggle, side) ? ExerciseSave.SAVED : ExerciseSave.NOT_OPEN;
         }
         Optional<WorkoutExerciseLog> open = openExercise(userId, sessionId, exerciseLogId);
         if (open.isEmpty()) {
@@ -884,7 +900,7 @@ public class WorkoutSessionService {
                 .forEach((setId, typed) -> exercise.set(setId).ifPresent(set ->
                         set.update(typed.reps(), typed.weightKg(), typed.restSeconds())));
         if (toggle != null) {
-            exercise.set(toggle).ifPresent(WorkoutSetLog::toggle);
+            exercise.set(toggle).ifPresent(set -> flip(exercise, set, side));
             // L'ultima spunta conclude (Luca, 24/10: «l'esercizio è considerato terminato quando ha spuntato tutte le
             // serie»), nella stessa transazione della spunta: fra le due non passa un'altra richiesta.
             if (exercise.everySetTicked()) {
@@ -896,14 +912,23 @@ public class WorkoutSessionService {
     }
 
     /** La spunta tolta da una serie di un esercizio concluso: lo riapre (24/10). Una serie non spuntata non lo fa. */
-    private static boolean reopenedByAnUntick(WorkoutExerciseLog exercise, UUID toggle) {
+    private static boolean reopenedByAnUntick(WorkoutExerciseLog exercise, UUID toggle, WorkoutSetLog.Side side) {
         Optional<WorkoutSetLog> ticked = toggle == null ? Optional.empty()
                 : exercise.set(toggle).filter(WorkoutSetLog::isCompleted);
         ticked.ifPresent(set -> {
-            set.toggle();
+            flip(exercise, set, side);
             exercise.reopen();
         });
         return ticked.isPresent();
+    }
+
+    /** One side of a single-limb set, or the set's own tick: a side sent for an exercise on both sides flips the set. */
+    private static void flip(WorkoutExerciseLog exercise, WorkoutSetLog set, WorkoutSetLog.Side side) {
+        if (side != null && exercise.isSingleLimb()) {
+            set.toggle(side);
+        } else {
+            set.toggle();
+        }
     }
 
     /**
@@ -1144,6 +1169,15 @@ public class WorkoutSessionService {
                 .filter(exercise -> exercise.getSession().getPlanId() != null)
                 .filter(WorkoutExerciseLog::offersToKeep)
                 .ifPresent(exercise -> exercise.keepInPlan(keep));
+    }
+
+    /**
+     * «Braccio singolo» / «Gamba singola», messa o tolta (10/12, Davide): con la casella ogni serie ha due spunte, una per
+     * lato. Solo su un esercizio aperto: concluso o in una seduta chiusa non cambia più.
+     */
+    @Transactional
+    public void singleLimb(UUID userId, UUID sessionId, UUID exerciseLogId, boolean single) {
+        openExercise(userId, sessionId, exerciseLogId).ifPresent(exercise -> exercise.singleLimb(single));
     }
 
     /**
@@ -2894,8 +2928,35 @@ public class WorkoutSessionService {
      */
     @Transactional
     public void updateExerciseNote(UUID userId, UUID sessionId, UUID exerciseLogId, String note) {
-        withOpenExercise(userId, sessionId, exerciseLogId,
-                exercise -> exercise.updateNote(clean(note, TextLimits.EXERCISE_NOTE)));
+        updateExerciseNote(userId, sessionId, exerciseLogId, note, null);
+    }
+
+    /**
+     * The note, and «Memorizza appunto» when the form showed it (10/12, Davide: «spunta "memorizza appunto" che lo mantiene
+     * memorizzato per prossime volte che si fa la scheda»). Ticked, the note is written on the exercise of the schedule at
+     * once, and again at every change; unticked, the schedule forgets it. Only for an exercise that comes from the
+     * schedule: one added at the gym has nowhere to keep it.
+     *
+     * @param keep the box, or null when the form did not show it
+     */
+    @Transactional
+    public void updateExerciseNote(UUID userId, UUID sessionId, UUID exerciseLogId, String note, Boolean keep) {
+        withOpenExercise(userId, sessionId, exerciseLogId, exercise -> {
+            exercise.updateNote(clean(note, TextLimits.EXERCISE_NOTE));
+            if (keep != null) {
+                exercise.noteKept(keep);
+            }
+            if (keep == null && !exercise.isNoteKept()) {
+                return;
+            }
+            UUID planId = exercise.getSession().getPlanId();
+            if (planId == null || exercise.getPlanExerciseId() == null) {
+                return;
+            }
+            plans.findByIdAndUserId(planId, userId)
+                    .flatMap(plan -> plan.exercise(exercise.getPlanExerciseId()))
+                    .ifPresent(line -> line.keepNote(exercise.isNoteKept() ? exercise.getNote() : null));
+        });
     }
 
     private void withOpenExercise(UUID userId, UUID sessionId, UUID exerciseLogId,
@@ -2964,7 +3025,8 @@ public class WorkoutSessionService {
                         .map(set -> toView(set, exercise.getReplacedFrom() != null)).toList(),
                 exercise.isLeftOut(), exercise.getReplacedFrom(),
                 exercise.offersToKeep(), exercise.isKeptInPlan(), exercise.getCatalogId(),
-                exercise.getPlanExerciseId(), exercise.getPainEased(), exercise.isConcluded());
+                exercise.getPlanExerciseId(), exercise.getPainEased(), exercise.isConcluded(), exercise.isSingleLimb(),
+                exercise.isNoteKept());
     }
 
     /**
@@ -2979,6 +3041,6 @@ public class WorkoutSessionService {
         return new WorkoutSetLogView(set.getId(),
                 set.getPlannedReps(), replaced ? null : set.getPlannedWeightKg(), set.getPlannedRestSeconds(),
                 set.getReps(), set.getWeightKg(), set.getRestSeconds(), set.isCompleted(), set.isAddedDuringSession(),
-                set.getPlannedRestUpToSeconds());
+                set.getPlannedRestUpToSeconds(), set.isLeftDone(), set.isRightDone());
     }
 }

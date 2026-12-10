@@ -87,6 +87,14 @@ public class WorkoutSetLog {
      * When the set was ticked, null when it is not: the end of a workout nobody closed is the last
      * of these (S-080, V118).
      */
+    /** The left side ticked, on an exercise done one arm or one leg at a time (V280). */
+    @Column(name = "left_done", nullable = false)
+    private boolean leftDone;
+
+    /** The right side ticked (V280). */
+    @Column(name = "right_done", nullable = false)
+    private boolean rightDone;
+
     @Column(name = "completed_at")
     private Instant completedAt;
 
@@ -145,6 +153,41 @@ public class WorkoutSetLog {
     public void toggle() {
         this.completed = !this.completed;
         this.completedAt = completed ? Instant.now() : null;
+        sidesFollowTheTick();
+    }
+
+    /** Which side of a one-arm or one-leg set a tick is for. */
+    public enum Side { LEFT, RIGHT }
+
+    /**
+     * Flips one side of a set done one arm or one leg at a time (10/12, Davide). The set is done when both sides are,
+     * so the last side ticked concludes the exercise exactly like the tick of a set on both sides.
+     */
+    public void toggle(Side side) {
+        if (side == Side.LEFT) {
+            leftDone = !leftDone;
+        } else {
+            rightDone = !rightDone;
+        }
+        boolean both = leftDone && rightDone;
+        if (both != completed) {
+            completed = both;
+            completedAt = completed ? Instant.now() : null;
+        }
+    }
+
+    /** Both sides as the set's own tick says: switching «Braccio singolo» on or off leaves a done set done. */
+    void sidesFollowTheTick() {
+        leftDone = completed;
+        rightDone = completed;
+    }
+
+    public boolean isLeftDone() {
+        return leftDone;
+    }
+
+    public boolean isRightDone() {
+        return rightDone;
     }
 
     /**

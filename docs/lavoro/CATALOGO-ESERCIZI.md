@@ -166,6 +166,7 @@ L'unica sorgente, rivista da Davide in un diff. Per ogni esercizio:
 | `equipment`, `level` | dalla sorgente; dal 25/11 gli attrezzi che free-exercise-db chiamava tutti `OTHER` hanno il loro (`RINGS` 9, `SLED` 5, `ROPE` 5 - la fune, la corda per saltare, le battle rope -, `SANDBAG` 3, e la trazione con l'elastico in `BANDS`), perché il filtro «Attrezzo» li cerca per nome; in `OTHER` restano i 10 senza un attrezzo suo (trap bar, ruota, sbarra, box, TRX). `TheCatalogFiltersTest` rifiuta un `OTHER` che nel nome dice il suo attrezzo | 1 |
 | `retired` | tolto: non si propone più, non si cancella mai | 1 |
 | `role`, `technique`, `unilateral`, `load`, `minPlace`, `serves` | ruolo nella seduta, tecnica 1-3, un lato, cosa carica (`ExerciseLoad`), il luogo più povero dove si fa (corretto a mano: le trazioni vogliono una sbarra), le discipline che serve (§5.9) | 2 |
+| `limb` | dove lavora (10/12, Davide): `LEGS`, `ARMS` o `NEUTRAL`, obbligatorio. Decide la casella della seduta - «Gamba singola», «Braccio singolo», niente sul neutro. Prima stesura dal carico (`HEAVY_LEGS` e `LIGHT_LEGS` gambe, `UPPER` braccia, il resto neutro), da correggere a mano voce per voce | 2 |
 | `cueIt`, `cueEn` | come si esegue, una o due frasi, testo semplice | 2 |
 | `dose` | come si conta una serie: `REPS`, `SECONDS` (un plank, il vogatore), `METRES` (la slitta, i trasporti) | 2 |
 

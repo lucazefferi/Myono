@@ -47,12 +47,15 @@ import app.myono.model.SportType;
  *                     quindici di free-exercise-db senza equivalente, che tengono la loro foto. Dal 04/12 un disegno
  *                     può essere nostro: l'id con il prefisso {@code own-} (il thruster con kettlebell), che non viene da
  *                     RepDB
+ * @param limb        gambe, braccia o neutro (10/12): decide se la seduta offre «Gamba singola», «Braccio singolo» o
+ *                    niente. Scritto per ogni esercizio; alla prima stesura dal carico ({@code load}), le gambe pesanti
+ *                    e leggere sono gambe, il busto è braccia, il resto neutro
  */
 public record CatalogExercise(String id, String source, String nameIt, String nameEn, List<String> aliases,
         List<String> searchWords, Pattern pattern, Equipment equipment, Level level, Role role, int technique,
         boolean unilateral, ExerciseLoad load, GymPlace minPlace, List<SportType> serves, Dose dose, String cueIt,
         String cueEn, List<Muscle> primaryMuscles, List<Muscle> secondaryMuscles, boolean retired,
-        Illustration illustration) {
+        Illustration illustration, app.myono.model.Limb limb) {
 
     public CatalogExercise {
         aliases = aliases == null ? List.of() : List.copyOf(aliases);

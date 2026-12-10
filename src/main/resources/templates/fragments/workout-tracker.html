@@ -684,16 +684,17 @@
   modulo vale per qualunque cosa lo faccia partire - compreso l'invio da tastiera.
 */-->
 <!--/*
-  La voce che apre il trend carichi di un esercizio: sulla carta della seduta in corso e, a seduta
-  finita, sotto a ogni esercizio di «Cosa hai fatto» - "deve mantenere il tasto del trend come
-  durante l'esecuzione" (25/09). Un frammento solo, perche' due copie della stessa voce si
-  allontanano alla prima modifica. Legge workout e trends dal modello della pagina.
+  The command that opens an exercise's load trend: one of the tools under the name, beside «Come si fa» and «Sostituisci»,
+  while training and on a finished workout (10/12, Davide: «Trend carichi spostalo lì così accorciamo le card degli
+  esercizi»). Until then a full-width row under the sets. One fragment, read with workout and trends from the page model.
 */-->
-<button th:fragment="trendEntry(exercise)" class="session-trend-entry" type="button"
+<button th:fragment="trendEntry(exercise)" class="session-tool session-trend-entry" type="button"
         th:hx-get="@{'/sessions/' + ${workout.id()} + '/exercises/'
                      + ${exercise.id()} + '/trend'}"
-        hx-target="#trend-slot" hx-swap="innerHTML">
-    <span class="microlbl" th:text="#{trend.open}">Load trend</span>
+        hx-target="#trend-slot" hx-swap="innerHTML"
+        th:attr="aria-label=#{trend.open}">
+    <th:block th:replace="~{fragments/icons :: icon('bars')}"></th:block>
+    <span th:text="#{session.tool.trend}">Trend</span>
     <!--/* Il segno dell'andamento, se c'e' un cambiamento da segnalare: verde in
          salita, rosso in discesa, niente se il carico e' fermo o se l'esercizio non ha
          ancora due sedute. A decidere e' il frammento, che e' l'unico posto in cui quella
@@ -701,7 +702,6 @@
     <th:block th:with="andamento=${trends?.get(exercise.id())}">
         <span th:replace="~{fragments/load-trend :: badge(${andamento})}"></span>
     </th:block>
-    <span class="session-trend-go" aria-hidden="true">&rsaquo;</span>
 </button>
 
 <form th:fragment="deleteWorkout(extraClass, label)" th:class="${extraClass}"
@@ -935,6 +935,10 @@
                       th:text="#{session.exercise.painEased}">Alleggerito</span>
                 <span class="badge-added" th:if="${exercise.concluded() and !workout.isFinished()}"
                       th:text="#{session.exercise.concluded}">Concluso</span>
+                <!--/* «Gamba singola» / «Braccio singolo» on a card that is read and not written (10/12): the reps were per side. */-->
+                <span class="badge-added" th:if="${locked and exercise.singleLimb()}"
+                      th:with="limb=${exercisePhotos?.limbOf(exercise.catalogId(), exercise.exerciseName())}"
+                      th:text="${limb == 'LEGS'} ? #{session.single.leg} : #{session.single.arm}">Gamba singola</span>
                 <!--/*
                   IL SEGNO C'E' SEMPRE NEL MARKUP, nascosto finche' non serve: "modificato rispetto
                   al piano deve apparire anche se inserisci un valore differente al piano, non c'e'
@@ -980,11 +984,11 @@
         <th:block th:with="how=${howTo?.get(exercise.id())},
                            showHow=${how != null and !exercise.leftOut()},
                            showSwap=${!locked and !exercise.leftOut()}">
-        <div class="session-tools" th:if="${showHow or showSwap}">
+        <div class="session-tools" th:classappend="${(showHow ? 'has-how ' : '') + (showSwap ? 'has-swap' : '')}">
             <details class="session-how" th:if="${showHow}">
                 <summary class="session-tool">
                     <th:block th:replace="~{fragments/icons :: icon('info')}"></th:block>
-                    <span th:text="#{plan.read.how}">Come si esegue</span>
+                    <span th:text="#{session.tool.how}">Come si fa</span>
                 </summary>
                 <p class="session-how-text" th:text="${how}">Scapole addotte.</p>
             </details>
@@ -995,7 +999,7 @@
                         th:hx-get="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/similar'}"
                         hx-target="#trend-slot" hx-swap="innerHTML">
                     <th:block th:replace="~{fragments/icons :: icon('swap')}"></th:block>
-                    <span th:text="#{session.swap.open}">Sostituisci per oggi</span>
+                    <span th:text="#{session.tool.swap}">Sostituisci</span>
                 </button>
                 <details class="explain">
                     <summary>
@@ -1005,6 +1009,7 @@
                     <p class="explain-body" th:text="#{session.swap.help}">Solo per questa volta.</p>
                 </details>
             </div>
+            <button th:replace="~{fragments/workout-tracker :: trendEntry(${exercise})}"></button>
         </div>
         </th:block>
 
@@ -1322,12 +1327,34 @@
               da 64 punti, dove una frase alta 156 spostava la spunta di ottanta punti fra il tocco e
               il click (app.js, show).
             */-->
-            <div class="session-grid session-grid-kg" data-invalid-below>
+            <!--/* «Braccio singolo» / «Gamba singola» (10/12, Davide): the word follows where the exercise works, from the
+                 catalogue (ExerciseCatalog.limbOf); a neutral one has no box. Ticked, every set has two ticks, left and
+                 right, and the reps are per side. Saved on change like «Memorizza per prossime sedute», and the card comes
+                 back with its ticks. singleLimbAsked says the box was there: an unticked box is not sent at all. */-->
+            <th:block th:with="limb=${exercisePhotos?.limbOf(exercise.catalogId(), exercise.exerciseName())}">
+            <th:block th:if="${limb != null and limb != 'NEUTRAL' and !locked}">
+                <input type="hidden" name="singleLimbAsked" value="1">
+                <label class="session-single" th:classappend="${exercise.singleLimb()} ? 'is-on'">
+                    <input class="session-single-box" type="checkbox" name="singleLimb" value="1"
+                           th:checked="${exercise.singleLimb()}"
+                           th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/save'}"
+                           th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML"
+                           hx-trigger="change" hx-include="closest form">
+                    <span th:text="${limb == 'LEGS'} ? #{session.single.leg} : #{session.single.arm}">Gamba singola</span>
+                    <small th:if="${exercise.singleLimb()}"
+                           th:text="${limb == 'LEGS'} ? #{session.single.perLeg} : #{session.single.perArm}">rip. per gamba</small>
+                </label>
+            </th:block>
+            </th:block>
+            <div class="session-grid session-grid-kg" data-invalid-below
+                 th:classappend="${exercise.singleLimb()} ? 'session-grid-sides'">
                 <span class="session-grid-h" aria-hidden="true"></span>
                 <span class="session-grid-h" th:text="#{plan.field.repsShort}">Rip</span>
                 <span class="session-grid-h" th:text="#{plan.field.weight}">Kg</span>
                 <span class="session-grid-h" th:text="#{plan.field.restShort}">Sec</span>
-                <span class="session-grid-h" aria-hidden="true"></span>
+                <span class="session-grid-h" th:unless="${exercise.singleLimb()}" aria-hidden="true"></span>
+                <span class="session-grid-h" th:if="${exercise.singleLimb()}" th:text="#{session.single.left}">Sx</span>
+                <span class="session-grid-h" th:if="${exercise.singleLimb()}" th:text="#{session.single.right}">Dx</span>
 
                 <th:block th:each="set, setStat : ${exercise.sets()}">
                     <!--/* Il numero della serie e' il suo posto nell'elenco, 1..n: e' quello che si
@@ -1460,11 +1487,28 @@
                          suo occhiello: il numero ce l'ha solo la riga, e l'aria-label non si legge
                          con un'espressione regolare per ricavarlo. */-->
                     <button class="plan-tick" type="submit" name="toggle" th:value="${set.id()}" th:disabled="${workout.isFinished()}"
+                            th:unless="${exercise.singleLimb()}"
                             th:attr="aria-pressed=${set.completed()},
                                      data-set-n=${setStat.count},
                                      aria-label=#{plan.set.toggle(${setStat.count})}">
                         <span aria-hidden="true">&#10003;</span>
                     </button>
+                    <!--/* One arm or one leg at a time (10/12): a tick per side, each its own button, so one press sends one
+                         side. The set is done when both are (WorkoutSetLog.toggle(Side)). */-->
+                    <th:block th:if="${exercise.singleLimb()}">
+                        <button class="plan-tick" type="submit" name="toggleLeft" th:value="${set.id()}"
+                                th:disabled="${workout.isFinished()}"
+                                th:attr="aria-pressed=${set.leftDone()}, data-set-n=${setStat.count},
+                                         aria-label=#{session.single.toggleLeft(${setStat.count})}">
+                            <span aria-hidden="true">&#10003;</span>
+                        </button>
+                        <button class="plan-tick" type="submit" name="toggleRight" th:value="${set.id()}"
+                                th:disabled="${workout.isFinished()}"
+                                th:attr="aria-pressed=${set.rightDone()}, data-set-n=${setStat.count},
+                                         aria-label=#{session.single.toggleRight(${setStat.count})}">
+                            <span aria-hidden="true">&#10003;</span>
+                        </button>
+                    </th:block>
                 </th:block>
             </div>
 
@@ -1581,27 +1625,6 @@
             </div>
         </form>
 
-        <!--/*
-          ---------- la voce che apre il trend carichi ----------
-
-          Subito sotto le serie, come una voce di menu: parola a sinistra, freccia a destra, una
-          riga di separazione sopra. E' il posto in cui si guarda quando si e' finito di segnare, e
-          si legge come qualcosa che porta altrove invece che come un'etichetta.
-
-          type="button" e FUORI dal modulo delle serie: dentro, un bottone sarebbe un invio - e' la
-          trappola che su questa carta e' gia' costata una sessione, quando "rimuovi esercizio"
-          finiva per salvare l'esercizio.
-
-          Il foglio arriva su richiesta dentro #trend-slot, che sta una volta sola in fondo alla
-          pagina: otto esercizi vorrebbero dire otto fogli nel markup per l'unico che forse verra'
-          aperto. Stessa strada della cartolina da condividere.
-
-          C'E' SEMPRE, anche dove un andamento non c'e' ancora - "falla comparire sempre con quel
-          messaggio". Il segno accanto compare solo con almeno due sedute, quindi senza questa riga
-          la funzione sembrava non esistere invece che non avere ancora dati da mostrare: e' il
-          foglio a dire cosa manca, che e' un'informazione, mentre l'assenza non dice niente.
-        */-->
-        <button th:replace="~{fragments/workout-tracker :: trendEntry(${exercise})}"></button>
 
         <!--/*
           ---------- la nota di questo esercizio ----------
@@ -1637,12 +1660,23 @@
               th:action="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/note'}"
               method="post" hx-swap="none" hx-disabled-elt="unset">
             <label th:for="'note-' + ${exercise.id()}"
-                   th:text="#{session.exercise.noteLabel}">Note</label>
+                   th:text="#{session.exercise.appuntoLabel}">Appunti</label>
             <textarea th:id="'note-' + ${exercise.id()}" name="note" th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NOTE}" rows="2"
                       th:text="${exercise.note()}"
-                      th:attr="placeholder=#{session.exercise.notePlaceholder}"
+                      th:attr="placeholder=#{session.exercise.appuntoPlaceholder}"
                       th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/note'}"
                       hx-trigger="blur changed"></textarea>
+            <!--/* «Memorizza appunto» (10/12, Davide): the note comes back in the next workouts of this schedule. Only on an
+                 exercise of the schedule; saved on change, and with every save of the note, which the form sends whole. */-->
+            <th:block th:if="${exercise.planExerciseId() != null and !workout.free()}">
+                <input type="hidden" name="keepNoteAsked" value="1">
+                <label class="session-keep-note">
+                    <input type="checkbox" name="keepNote" value="1" th:checked="${exercise.noteKept()}"
+                           th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/note'}"
+                           hx-trigger="change" hx-swap="none" hx-include="closest form">
+                    <span th:text="#{session.note.keep}">Memorizza appunto</span>
+                </label>
+            </th:block>
             <span class="note-saved" hidden th:text="#{session.note.saved}">Saved</span>
             <button class="btn btn-secondary btn-small" type="submit" data-autosave-fallback
                     th:text="#{session.notes.save}">Save note</button>

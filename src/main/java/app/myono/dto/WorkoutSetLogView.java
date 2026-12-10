@@ -12,11 +12,21 @@ import java.util.UUID;
  * @param added       la serie è stata aggiunta in seduta, non viene dalla scheda
  * @param plannedRestUpToSeconds il recupero più lungo, quando la scheda l'ha scritto come intervallo («90/120»); null
  *                    per un recupero solo
+ * @param leftDone    il lato sinistro spuntato, su un esercizio a braccio o gamba singola (V280)
+ * @param rightDone   il lato destro spuntato
  */
 public record WorkoutSetLogView(UUID id,
         String plannedReps, BigDecimal plannedWeightKg, Short plannedRestSeconds,
         String reps, BigDecimal weightKg, Short restSeconds, boolean completed, boolean added,
-        Short plannedRestUpToSeconds) {
+        Short plannedRestUpToSeconds, boolean leftDone, boolean rightDone) {
+
+    /** A set ticked on both sides at once: views built before V280, in the tests. */
+    public WorkoutSetLogView(UUID id, String plannedReps, BigDecimal plannedWeightKg, Short plannedRestSeconds,
+            String reps, BigDecimal weightKg, Short restSeconds, boolean completed, boolean added,
+            Short plannedRestUpToSeconds) {
+        this(id, plannedReps, plannedWeightKg, plannedRestSeconds, reps, weightKg, restSeconds, completed, added,
+                plannedRestUpToSeconds, completed, completed);
+    }
 
     /** Una serie con un recupero solo: le viste costruite prima del 01/11, nelle prove. */
     public WorkoutSetLogView(UUID id, String plannedReps, BigDecimal plannedWeightKg, Short plannedRestSeconds,

@@ -22,6 +22,7 @@ import app.myono.dto.GymCoachReply;
 import app.myono.dto.Pages;
 import app.myono.dto.WorkoutExerciseLogView;
 import app.myono.dto.WorkoutSessionView;
+import app.myono.model.WorkoutSetLog;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.TrainingHistoryService;
 import app.myono.service.WatchLaps;
@@ -358,6 +359,10 @@ public class WorkoutSessionController {
      *
      * @param addSet present when «+ Aggiungi serie» was pressed; {@code removeSet} in {@code fields} (the «×» in place of the
      *               number of a set added by mistake, 08/10) carries the set's id
+     * <p>In {@code fields} also {@code toggleLeft} and {@code toggleRight}, the set whose left or right side is ticked on an
+     * exercise with «Braccio singolo» or «Gamba singola» (10/12), each a button of its own; and {@code singleLimb}, that
+     * box, written only when {@code singleLimbAsked} says the form showed it.
+     *
      * @param fields every field of the form, including the CSRF token and the toggle, which
      *               {@code SetFields} ignores because they do not match its prefixes
      */
@@ -374,13 +379,24 @@ public class WorkoutSessionController {
             RedirectAttributes redirect, HttpServletResponse response) {
 
         UUID userId = currentUser.get().id();
+        // «Braccio singolo» / «Gamba singola» (10/12): the box redraws the card, with one tick or two per set. Read from the
+        // whole form, like removeSet: an unticked box is not sent, singleLimbAsked says the form showed it.
+        if (fields.containsKey("singleLimbAsked")) {
+            sessions.singleLimb(userId, sessionId, exerciseId, fields.containsKey("singleLimb"));
+        }
+        UUID toggleLeft = idOf(fields.get("toggleLeft"));
+        UUID toggleRight = idOf(fields.get("toggleRight"));
         // «Memorizza per prossime sedute» prima del resto: la spunta dell'ultima serie conclude l'esercizio (24/10), e
         // dopo non si scrive piu' niente, nemmeno la casella che viaggiava con lei.
         if (keepAsked != null) {
             sessions.keepInPlan(userId, sessionId, exerciseId, keep != null);
         }
         WorkoutSessionService.ExerciseSave saved =
-                sessions.saveExercise(userId, sessionId, exerciseId, fields, toggle, name, catalogId);
+                toggleLeft == null && toggleRight == null
+                        ? sessions.saveExercise(userId, sessionId, exerciseId, fields, toggle, name, catalogId)
+                        : sessions.saveExercise(userId, sessionId, exerciseId, fields,
+                                toggleLeft != null ? toggleLeft : toggleRight,
+                                toggleLeft != null ? WorkoutSetLog.Side.LEFT : WorkoutSetLog.Side.RIGHT, name, catalogId);
         if (saved == WorkoutSessionService.ExerciseSave.REFUSED) {
             if (htmx != null) {
                 response.setStatus(HttpStatus.UNPROCESSABLE_ENTITY.value());
@@ -411,7 +427,7 @@ public class WorkoutSessionController {
             return concluded(sessionId, exerciseId, sessions.nextToOpen(userId, sessionId, exerciseId).orElse(null),
                     htmx, model, redirect, response);
         }
-        if (toggle == null) {
+        if (toggle == null && toggleLeft == null && toggleRight == null) {
             model.addAttribute("savedExerciseId", exerciseId);
             redirect.addFlashAttribute("savedExerciseId", exerciseId);
         }
@@ -566,9 +582,13 @@ public class WorkoutSessionController {
     @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/note")
     public String updateNote(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
             @RequestParam(required = false) String note,
+            @RequestParam(name = "keepNote", required = false) String keepNote,
+            @RequestParam(name = "keepNoteAsked", required = false) String keepNoteAsked,
             @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
             RedirectAttributes redirect, HttpServletResponse response) {
-        sessions.updateExerciseNote(currentUser.get().id(), sessionId, exerciseId, note);
+        // «Memorizza appunto» travels with every save of the note, and counts only where the form showed it.
+        sessions.updateExerciseNote(currentUser.get().id(), sessionId, exerciseId, note,
+                keepNoteAsked == null ? null : keepNote != null);
         return answerWithCard(sessionId, exerciseId, htmx, model, redirect, response);
     }
 

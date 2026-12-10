@@ -2666,6 +2666,12 @@ informativo senza vendor lock-in.
 - **[v1.4] (2026-09-20) Trend carichi per esercizio.** Una voce sotto le serie di ogni esercizio,
   «Trend carichi», porta il segno dell'andamento e apre il foglio: il grafico per esteso e l'elenco
   seduta per seduta.
+  > **[v4.759] (2026-12-10)** Non più una voce sotto le serie: «Trend» è il terzo comando sotto il nome, accanto a «Come si
+  > fa» e «Sostituisci» (Davide: *«Trend carichi spostalo lì così accorciamo le card degli esercizi»*), anche a seduta finita.
+  > Nella stessa carta, sopra le serie, la casella «Gamba singola» o «Braccio singolo» (dall'etichetta del catalogo; niente su un
+  > esercizio neutro): spuntata, ogni serie ha due spunte, Sx e Dx, le ripetizioni sono per lato e il totale dei kg conta tutti e
+  > due. Sotto, il campo «Appunti» con «Memorizza appunto», che lo riporta nelle prossime sedute della scheda. Un esercizio
+  > aperto alla volta: aprirne uno chiude gli altri (`docs/DECISIONI.md`, 2026-12-10 (7)).
   > **[v4.29] (2026-09-26)** Questo punto diceva che lo scarto dei carichi stava sulla riga del nome:
   > non ci sta più da tempo, e dal ridisegno del tracker quella riga ha il disco con il numero, il nome
   > e il segno della piega ([v4.28]). Il segno dell'andamento sta sulla voce «Trend carichi».

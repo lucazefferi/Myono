@@ -156,6 +156,9 @@ public final class ExerciseCatalog {
         for (String other : concat(exercise.aliases(), exercise.searchWords())) {
             text(other, id);
         }
+        if (exercise.limb() == null) {
+            throw new IllegalStateException("catalogo: gambe, braccia o neutro mancante in " + id);
+        }
         if (exercise.pattern() == null || exercise.equipment() == null || exercise.level() == null) {
             throw new IllegalStateException("catalogo: schema, attrezzo o livello mancante in " + id);
         }
@@ -237,6 +240,16 @@ public final class ExerciseCatalog {
     public CatalogExercise withPhotos(String id) {
         CatalogExercise exercise = id == null ? null : byId.get(id);
         return exercise != null && exercise.hasPhotos() ? exercise : null;
+    }
+
+    /**
+     * Gambe, braccia o neutro di un esercizio della seduta (10/12): dal suo esercizio del catalogo, o dal nome quando non è
+     * collegato (un esercizio aggiunto in palestra a mano). Neutro quando non si sa: la seduta non offre la casella. Una
+     * stringa, perché lo chiede una pagina ({@code ${exercisePhotos.limbOf(...)}}).
+     */
+    public String limbOf(String id, String name) {
+        Optional<CatalogExercise> exercise = find(id).or(() -> named(name));
+        return exercise.map(CatalogExercise::limb).orElse(app.myono.model.Limb.NEUTRAL).name();
     }
 
     /**

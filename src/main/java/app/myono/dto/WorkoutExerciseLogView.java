@@ -17,16 +17,27 @@ import java.util.UUID;
  * @param catalogId   l'esercizio del catalogo a cui è collegato, o null (04/10): il campo nascosto accanto al nome di
  *                   un esercizio aggiunto in palestra
  * @param concluded   concluso (21/10; dal 24/10 dalla spunta dell'ultima serie): la carta si legge e non si scrive
+ * @param singleLimb  «Braccio singolo» / «Gamba singola» spuntata (V280, 10/12): due spunte per serie, ripetizioni per lato
+ * @param noteKept    «Memorizza appunto» spuntata (V280): la nota torna nelle prossime sedute della scheda
  */
 public record WorkoutExerciseLogView(UUID id, String exerciseName, String note,
         boolean addedDuringSession,
         java.math.BigDecimal coachRaiseStepKg, boolean coachRaisePending,
         List<WorkoutSetLogView> sets, boolean leftOut, String replacedFrom,
         boolean offersToKeep, boolean keepInPlan, String catalogId, UUID planExerciseId, Boolean painEased,
-        boolean concluded) {
+        boolean concluded, boolean singleLimb, boolean noteKept) {
     /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
     public WorkoutExerciseLogView {
         sets = sets == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(sets));
+    }
+
+    /** Both arms or both legs together: views built before V280, in the tests. */
+    public WorkoutExerciseLogView(UUID id, String exerciseName, String note, boolean addedDuringSession,
+            java.math.BigDecimal coachRaiseStepKg, boolean coachRaisePending, List<WorkoutSetLogView> sets,
+            boolean leftOut, String replacedFrom, boolean offersToKeep, boolean keepInPlan, String catalogId,
+            UUID planExerciseId, Boolean painEased, boolean concluded) {
+        this(id, exerciseName, note, addedDuringSession, coachRaiseStepKg, coachRaisePending, sets, leftOut,
+                replacedFrom, offersToKeep, keepInPlan, catalogId, planExerciseId, painEased, concluded, false, false);
     }
 
     /** Non concluso: le viste costruite prima del 21/10, nelle prove. */
@@ -134,6 +145,8 @@ public record WorkoutExerciseLogView(UUID id, String exerciseName, String note,
      * <p>Scritto qui e non nel template, con il separatore delle migliaia della lingua: «1.620» in italiano, «1,620» in
      * inglese, e al più un decimale («187,5»).
      *
+     * <p>A braccio o gamba singola le ripetizioni sono per lato, e il totale conta tutti e due (10/12).
+     *
      * @return il totale, o null quando non c'è niente da sommare (un esercizio a corpo libero, o non fatto)
      */
     public String liftedLabel(java.util.Locale locale) {
@@ -145,6 +158,9 @@ public record WorkoutExerciseLogView(UUID id, String exerciseName, String note,
                 })
                 .filter(java.util.Objects::nonNull)
                 .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+        if (singleLimb) {
+            total = total.multiply(java.math.BigDecimal.TWO);
+        }
         if (total.signum() <= 0) {
             return null;
         }
