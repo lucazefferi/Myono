@@ -60238,8 +60238,10 @@ singola)»* e *«un box di testo dove poterli appuntare eventuali modifiche sull
   script ogni carta si apre da sola, come prima.
 - **L'etichetta del catalogo** `limb` (`LEGS`, `ARMS`, `NEUTRAL`) su tutti i 282 esercizi, obbligatoria: il catalogo non parte
   senza (`ExerciseCatalog.check`). Prima stesura dal carico: gambe pesanti e leggere sono gambe, il busto braccia, core,
-  condizionamento e altro neutri. Un esercizio aggiunto a mano prende l'etichetta dal nome, se il catalogo lo riconosce; se no
-  è neutro (`ExerciseCatalog.limbOf`).
+  condizionamento e altro neutri. Un esercizio scritto a mano prende l'etichetta dal nome, se il catalogo lo riconosce; se no
+  non è neutro ma sconosciuto, e la casella dice «Lato singolo» (Davide: *«se non capiamo, piuttosto che lasciarlo neutro, ci
+  mettiamo il lato singolo selezionabile dall'utente»*; `ExerciseCatalog.limbOf`, `UNKNOWN_LIMB`). Solo un esercizio del
+  catalogo etichettato neutro resta senza casella.
 - **«Gamba singola» / «Braccio singolo»** (V280, `single_limb`, `left_done`, `right_done`): la casella sopra le serie, che parte
   vuota. Spuntata, ogni serie ha due spunte, Sx e Dx, ognuna un bottone suo (`toggleLeft`, `toggleRight`); la serie è fatta con
   tutte e due, e l'ultima conclude l'esercizio come sempre. Accenderla o spegnerla non cambia quali serie sono fatte

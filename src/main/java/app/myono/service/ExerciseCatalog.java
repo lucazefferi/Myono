@@ -244,13 +244,17 @@ public final class ExerciseCatalog {
 
     /**
      * Gambe, braccia o neutro di un esercizio della seduta (10/12): dal suo esercizio del catalogo, o dal nome quando non è
-     * collegato (un esercizio aggiunto in palestra a mano). Neutro quando non si sa: la seduta non offre la casella. Una
-     * stringa, perché lo chiede una pagina ({@code ${exercisePhotos.limbOf(...)}}).
+     * collegato (un esercizio scritto a mano). {@link #UNKNOWN_LIMB} quando il nome non si riconosce (Davide: «se non capiamo,
+     * piuttosto che lasciarlo neutro, ci mettiamo il lato singolo selezionabile dall'utente»): la seduta offre «Lato
+     * singolo». Una stringa, perché lo chiede una pagina ({@code ${exercisePhotos.limbOf(...)}}).
      */
     public String limbOf(String id, String name) {
         Optional<CatalogExercise> exercise = find(id).or(() -> named(name));
-        return exercise.map(CatalogExercise::limb).orElse(app.myono.model.Limb.NEUTRAL).name();
+        return exercise.map(found -> found.limb().name()).orElse(UNKNOWN_LIMB);
     }
+
+    /** An exercise whose name the catalogue does not recognise: neither arm nor leg is known, and the box says «Lato singolo». */
+    public static final String UNKNOWN_LIMB = "UNKNOWN";
 
     /**
      * L'esercizio che questo nome indica senza dubbi: uno dei suoi due nomi o un suo sinonimo, nelle due lingue. Mai
