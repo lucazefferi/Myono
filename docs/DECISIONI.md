@@ -1108,6 +1108,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-09 (6) — Sotto passi e sonno, sulla Home, la sola data: «del giorno» e «notte del» sono tolti
 - 2026-12-10 (1) — «Sincronizza» in alto a destra nell'app, che gira mentre legge; Bento e Galassia dentro al tondo dei colori
 - 2026-12-10 (3) — Ogni piega si apre toccandola tutta, non solo la V: una regola sola, `pieghe.js`
+- 2026-12-10 (4) — «Sincronizza» in alto: frecce più grandi, l'anello che si riempie, la durata doppia e la spunta alla fine
 
 ### Mobile e integrazioni
 
@@ -60024,7 +60025,7 @@ colore scelto ricaricava la pagina: con un modulo solo non succede più.
 **Il bottone** (`a.rbtn.top-sync`, `data-health-sync-top`, l'icona `sync` di casa) **c'è solo nell'app**, su iPhone e su
 Android: la web app non può leggere Salute né Health Connect. **Gira mentre una lettura va**, una volta al secondo, e si
 accende nell'accento; lo dice `health-sync.js` da `setBusy`, quindi gira anche per le letture automatiche (all'apertura, al
-ritorno in primo piano, ogni cinque minuti), come quello di Garmin. Con «riduci movimento» non gira, si spegne un poco.
+ritorno in primo piano, ogni cinque minuti), come quello di Garmin. Con «riduci movimento» non gira, si spegne un poco. (Dal 10/12 sera anche l'anello che si riempie e la spunta alla fine: 2026-12-10 (4).)
 **Un tocco**:
 - dove sulla pagina c'è una carta che legge (la Home con il consenso, Sincronizzazioni) legge subito, come «Sincronizza»,
   senza guardare l'orologio (`window.myonoHealthSyncNow`), e **la Home si ridisegna con quello che è arrivato**;
@@ -60104,3 +60105,32 @@ foto di un esercizio fanno la loro cosa. Le righe aperte di una scheda salvata s
 la testata è un modulo. Aperta, la metà sinistra di «Dettagli alimentazione» è il bottone «Come sto andando?».
 
 `TheWholeCardOpensTest` (lo script sulla pagina, i contenitori che nominano il comando), `mobile/tests/pieghe.test.mjs`.
+
+## 2026-12-10 (4) — «Sincronizza» in alto: frecce più grandi, l'anello che si riempie, la durata doppia e la spunta alla fine
+
+Luca, provato il bottone della v1.25.89: *«Diametro delle frecce più grande, anello esterno che mostra processo quindi parte
+da 0 poi cresce in senso orario per chiudere il cerchio alla fine, aumenta un pochino la durata della sincronizzazione che ora
+è troppo veloce e sembra non fare nulla, raddoppiala, solo nell'animazione»*, e poi *«a fine animazione appare una spunta al
+centro delle frecce che rimane 5 sec poi scompare, appare con animazione»*. Una lettura veloce durava meno di un secondo: le
+frecce facevano mezzo giro e si fermavano, e sembrava che il tocco non avesse fatto niente.
+
+**Le frecce** sono da 28 punti (erano 22) nel tondo da 44. **L'anello** sta sul bordo del tondo, nell'accento: parte da zero in
+cima e cresce in senso orario mentre il telefono legge, rallentando, perché quando finisce una lettura non si sa
+(`top-sync-fill`, fino al 60% in otto secondi). **Finita la lettura, le frecce continuano a girare mentre l'anello si chiude
+per lo stesso tempo che la lettura è durata**: tutto il giro dura il doppio della lettura, ma solo il disegno. La lettura non
+aspetta: il bottone e la carta tornano liberi subito, e i dati sono già sulla pagina. La chiusura non dura mai meno di 0,6
+secondi (una lettura da un decimo resterebbe un lampo) né più di 6 (una prima lettura lunga girerebbe per minuti dopo la fine):
+`topCloseMs` in `health-sync.js`. **Chiuso l'anello, al centro delle frecce si disegna una spunta** con un piccolo scatto, resta
+cinque secondi e se ne va insieme all'anello.
+
+**Solo una lettura riuscita ha la spunta**: una lettura fallita (anche solo gli allenamenti), o che non è nemmeno partita, si
+ferma subito, senza anello che si chiude: la spunta su un errore direbbe il falso, e la frase della carta dice cosa non è
+andato. Una lettura nuova durante la spunta riparte da zero, e i tempi della spunta di prima non spengono la nuova
+(`markTop` in `health-sync.js`, con tre stati: `on`, `done`, `off`). Con «riduci movimento» le frecce non girano, l'anello
+resta fermo a metà mentre legge, e la spunta compare senza disegnarsi.
+
+L'anello e la spunta sono due SVG dentro al bottone, sopra il bordo: non occupano posto e non prendono il dito. L'anello
+riprende la chiusura dal punto a cui era arrivato (il valore dell'animazione si ferma in linea prima della transizione).
+
+`mobile/tests/top-sync.test.mjs` (la chiusura doppia, la spunta per cinque secondi, niente spunta su un errore, una lettura
+nuova durante la spunta), `TheSyncSitsAtTheTopTest`.

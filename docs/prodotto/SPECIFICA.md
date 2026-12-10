@@ -4488,6 +4488,10 @@ informativo senza vendor lock-in.
   > il profilo, che gira mentre il telefono legge (anche le letture automatiche); toccato legge subito dove c'è la carta, o
   > porta alla Home che legge, e la Home si ridisegna con quello che è arrivato; senza niente da leggere porta a
   > Sincronizzazioni. Bento e Galassia stanno nel pannello dei colori (`docs/DECISIONI.md`, 2026-12-10 (1)).
+  > **[v4.758] (2026-12-10)** Il tondo di «Sincronizza» ha le frecce più grandi e un anello sul bordo che si riempie mentre il
+  > telefono legge; finita la lettura le frecce girano ancora mentre l'anello si chiude, per lo stesso tempo che è durata
+  > (fra 0,6 e 6 secondi), e al centro compare una spunta per cinque secondi. Una lettura fallita si ferma subito, senza spunta
+  > (`docs/DECISIONI.md`, 2026-12-10 (4)).
 
 > **[v1.2] (2026-09-15)** Il precedente «Apple e Google non implementate» è sostituito dal pilota
 > passi descritto in `APP-MOBILE.md`: contenitore con origin HTTPS remoto, bridge read-only v1 e tabella

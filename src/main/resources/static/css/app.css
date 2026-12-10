@@ -6275,15 +6275,44 @@ input[type="file"]:hover { border-color: var(--accent-line); }
 /* Bento and Galassia under the colours, in the same panel since 10/12 (layout.html). */
 .appearance .appearance-styles { display: flex; flex-direction: column; gap: 8px; }
 
-/* The sync button in the app (10/12): the round control of the profile, with the two arrows that turn while a read runs.
-   The spin is a progress sign, not a transition: one turn a second for as long as the read lasts, and none with reduced
-   motion, where the icon just dims. */
-nav.top .top-sync .ico { display: block; width: 22px; height: 22px; stroke-width: 2.2; }
-nav.top .top-sync.is-syncing { color: var(--accent-text); border-color: var(--accent-line); }
+/* The sync button in the app (10/12): the round control of the profile, with the two arrows. While a read runs they turn
+   and the ring round the edge fills clockwise from the top, slowing down because the end of a read is not known; when it
+   ends the ring closes in --sync-close (as long again as the read, health-sync.js) and a tick draws itself in the middle,
+   for five seconds. The ring and the tick are only paint over the button: they take no room and no finger. */
+nav.top .top-sync { position: relative; }
+nav.top .top-sync .ico { display: block; width: 28px; height: 28px; stroke-width: 2; }
+nav.top .top-sync.is-syncing,
+nav.top .top-sync.is-done { color: var(--accent-text); border-color: var(--accent-line); }
 nav.top .top-sync.is-syncing .ico { animation: top-sync-turn 1s linear infinite; }
+nav.top .top-sync-ring,
+nav.top .top-sync-tick { position: absolute; pointer-events: none; overflow: visible; }
+nav.top .top-sync-ring { inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); transform: rotate(-90deg); }
+nav.top .top-sync-ring circle {
+  fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round;
+  stroke-dasharray: 100; stroke-dashoffset: 100; opacity: 0;
+  transition: opacity var(--motion-in) var(--ease-exit);
+}
+nav.top .top-sync.is-syncing .top-sync-ring circle { opacity: 1; animation: top-sync-fill 8s cubic-bezier(.2, .6, .3, 1) forwards; }
+nav.top .top-sync.is-closing .top-sync-ring circle { animation: none; transition: stroke-dashoffset var(--sync-close, 600ms) linear; }
+nav.top .top-sync.is-done .top-sync-ring circle { opacity: 1; stroke-dashoffset: 0; }
+nav.top .top-sync-tick { inset: 0; margin: auto; width: 28px; height: 28px; }
+nav.top .top-sync-tick path {
+  fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0;
+  transition: opacity var(--motion-in) var(--ease-exit);
+}
+nav.top .top-sync.is-done .top-sync-tick { animation: top-sync-pop var(--motion-big) var(--ease-snap); }
+nav.top .top-sync.is-done .top-sync-tick path { opacity: 1; animation: top-sync-tick var(--motion-in) ease-out forwards; }
 @keyframes top-sync-turn { to { transform: rotate(360deg); } }
+@keyframes top-sync-fill { to { stroke-dashoffset: 40; } }
+@keyframes top-sync-tick { to { stroke-dashoffset: 0; } }
+@keyframes top-sync-pop { from { scale: .4; } }
 @media (prefers-reduced-motion: reduce) {
   nav.top .top-sync.is-syncing .ico { animation: none; opacity: .6; }
+  nav.top .top-sync.is-syncing .top-sync-ring circle { animation: none; stroke-dashoffset: 40; }
+  nav.top .top-sync.is-closing .top-sync-ring circle { transition: none; }
+  nav.top .top-sync.is-done .top-sync-tick,
+  nav.top .top-sync.is-done .top-sync-tick path { animation: none; stroke-dashoffset: 0; }
 }
 
 /*

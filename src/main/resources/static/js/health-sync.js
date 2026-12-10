@@ -386,6 +386,20 @@
       two(when.getHours()) + ':' + two(when.getMinutes());
   }
 
+  /**
+   * How long the top button's ring takes to close after a read: as long again as the read lasted, so the whole turn is
+   * twice the read (10/12, Luca: «troppo veloce e sembra non fare nulla, raddoppiala»). Never under TOP_CLOSE_LEAST_MS,
+   * or a read of a tenth of a second is still a flash; never over TOP_CLOSE_MOST_MS, or a long first read keeps turning
+   * for minutes after it is done.
+   */
+  var TOP_CLOSE_LEAST_MS = 600;
+  var TOP_CLOSE_MOST_MS = 6000;
+  var TOP_TICK_MS = 5000;
+  function topCloseMs(lasted) {
+    var ms = Number.isFinite(lasted) && lasted > 0 ? lasted : 0;
+    return Math.round(Math.min(Math.max(ms, TOP_CLOSE_LEAST_MS), TOP_CLOSE_MOST_MS));
+  }
+
   // Export the protocol validator for executable tests, without introducing a frontend build step.
   if (typeof module === 'object' && module.exports) {
     module.exports = { validateResult: validateResult, validateWorkoutResult: validateWorkoutResult,
@@ -395,7 +409,7 @@
       askedOf: askedOf, readOrder: readOrder, AUTO_WINDOW_MS: AUTO_WINDOW_MS, workoutBatches: workoutBatches,
       recentWorkoutWindow: recentWorkoutWindow, RECENT_WORKOUTS_MS: RECENT_WORKOUTS_MS,
       validateHeartRateResult: validateHeartRateResult, seriesToRead: seriesToRead, SERIES_PER_READ: SERIES_PER_READ,
-      BRANDS: BRANDS, MOST_HEART_POINTS: MOST_HEART_POINTS };
+      BRANDS: BRANDS, MOST_HEART_POINTS: MOST_HEART_POINTS, topCloseMs: topCloseMs, TOP_TICK_MS: TOP_TICK_MS };
     return;
   }
   // Una radice sola per due pagine: la carta delle connessioni, che ha i comandi, e un elemento
@@ -488,12 +502,72 @@
       return at > 0 && Date.now() - at < 60000;
     } catch (blocked) { return false; }
   }
-  function markTop(value) {
+  var topStartedAt = 0;
+  var topTimers = [];
+  function eachTop(work) {
     if (typeof root.document.querySelectorAll !== 'function') return;
-    root.document.querySelectorAll('[data-health-sync-top]').forEach(function (button) {
-      button.classList.toggle('is-syncing', value);
-      button.setAttribute('aria-busy', String(value));
+    root.document.querySelectorAll('[data-health-sync-top]').forEach(work);
+  }
+  function topRing(button) {
+    return typeof button.querySelector === 'function' ? button.querySelector('.top-sync-ring circle') : null;
+  }
+  function topClasses(button, syncing, closing, done) {
+    button.classList.toggle('is-syncing', syncing);
+    button.classList.toggle('is-closing', closing);
+    button.classList.toggle('is-done', done);
+  }
+  function later(work, milliseconds) { topTimers.push(setTimeout(work, milliseconds)); }
+  /**
+   * The top button's look (10/12, Luca: «anello esterno che [...] parte da 0 poi cresce in senso orario», «raddoppiala, solo
+   * nell'animazione», «a fine animazione appare una spunta»): 'on' turns and fills the ring, 'done' keeps turning while the
+   * ring closes for as long again as the read lasted (topCloseMs), then shows the tick for TOP_TICK_MS; 'off' stops at once,
+   * with no tick, for a read that failed or never started.
+   */
+  function markTop(state) {
+    topTimers.forEach(clearTimeout);
+    topTimers = [];
+    if (state === 'on') {
+      if (!topStartedAt) topStartedAt = Date.now();
+      eachTop(function (button) {
+        var ring = topRing(button);
+        if (ring) ring.style.strokeDashoffset = '';
+        topClasses(button, true, false, false);
+        button.setAttribute('aria-busy', 'true');
+      });
+      return;
+    }
+    var closeMs = state === 'done' && topStartedAt ? topCloseMs(Date.now() - topStartedAt) : 0;
+    topStartedAt = 0;
+    eachTop(function (button) {
+      button.setAttribute('aria-busy', 'false');
+      var ring = topRing(button);
+      if (!closeMs) {
+        if (ring) ring.style.strokeDashoffset = '';
+        topClasses(button, false, false, false);
+        return;
+      }
+      // The fill is a CSS animation: its value is pinned inline before the transition takes over from where it got to.
+      if (ring && typeof root.getComputedStyle === 'function') {
+        ring.style.strokeDashoffset = root.getComputedStyle(ring).strokeDashoffset;
+      }
+      button.style.setProperty('--sync-close', closeMs + 'ms');
+      topClasses(button, true, true, false);
+      if (ring) {
+        ring.getBoundingClientRect();
+        ring.style.strokeDashoffset = '0';
+      }
     });
+    if (!closeMs) return;
+    later(function () {
+      eachTop(function (button) { topClasses(button, false, false, true); });
+      later(function () {
+        eachTop(function (button) {
+          var ring = topRing(button);
+          if (ring) ring.style.strokeDashoffset = '';
+          topClasses(button, false, false, false);
+        });
+      }, TOP_TICK_MS);
+    }, closeMs);
   }
   start();
 
@@ -543,9 +617,9 @@
   function message(key) {
     if (status) status.textContent = card.dataset[key] || card.dataset.error;
   }
-  function setBusy(value) {
+  function setBusy(value, done) {
     busy = value;
-    markTop(value);
+    markTop(value ? 'on' : done ? 'done' : 'off');
     if (sync) sync.disabled = value || nothingToSync;
     card.setAttribute('aria-busy', String(value));
   }
@@ -821,6 +895,7 @@
       if (!automatic) message('allOff');
       return;
     }
+    var readOk = false;
     setBusy(true);
     message(automatic ? 'autoSync' : 'reading');
     try {
@@ -927,8 +1002,9 @@
         : partial ? 'partial'
         : workouts || unfinished ? 'success'
         : days.length || nights ? 'stepsOnly' : 'empty');
+      readOk = !failed;
     } catch (error) { failure(error); }
-    finally { setBusy(false); }
+    finally { setBusy(false, readOk); }
   }
 
   // Apre Health Connect senza far attraversare le impostazioni di sistema a mano. Il bottone
@@ -975,7 +1051,7 @@
     if (!provider) {
       if (statusSettled) return false;
       pendingTop = true;
-      markTop(true);
+      markTop('on');
       return true;
     }
     run(false, true);
@@ -987,7 +1063,7 @@
     var asked = askedFromTop() || pendingTop;
     pendingTop = false;
     if (!asked) return;
-    markTop(false);
+    markTop('off');
     if (!status) root.location.href = '/connections#salute';
   }
 
@@ -1101,7 +1177,6 @@
       message('ready');
       if ((askedFromTop() || pendingTop) && !nothingToSync) {
         pendingTop = false;
-        markTop(false);
         run(false, true);
       } else maybeAuto();
     }).catch(function (error) { failure(error); settleWithoutPhone(); });
