@@ -938,7 +938,7 @@
                 <!--/* «Gamba singola» / «Braccio singolo» on a card that is read and not written (10/12): the reps were per side. */-->
                 <span class="badge-added" th:if="${locked and exercise.singleLimb()}"
                       th:with="limb=${exercisePhotos?.limbOf(exercise.catalogId(), exercise.exerciseName())}"
-                      th:text="${limb == 'LEGS'} ? #{session.single.leg} : #{session.single.arm}">Gamba singola</span>
+                      th:text="${limb == 'LEGS'} ? #{session.single.leg} : (${limb == 'ARMS'} ? #{session.single.arm} : #{session.single.side})">Gamba singola</span>
                 <!--/*
                   IL SEGNO C'E' SEMPRE NEL MARKUP, nascosto finche' non serve: "modificato rispetto
                   al piano deve apparire anche se inserisci un valore differente al piano, non c'e'
@@ -1340,9 +1340,9 @@
                            th:hx-post="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/save'}"
                            th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML"
                            hx-trigger="change" hx-include="closest form">
-                    <span th:text="${limb == 'LEGS'} ? #{session.single.leg} : #{session.single.arm}">Gamba singola</span>
+                    <span th:text="${limb == 'LEGS'} ? #{session.single.leg} : (${limb == 'ARMS'} ? #{session.single.arm} : #{session.single.side})">Gamba singola</span>
                     <small th:if="${exercise.singleLimb()}"
-                           th:text="${limb == 'LEGS'} ? #{session.single.perLeg} : #{session.single.perArm}">rip. per gamba</small>
+                           th:text="${limb == 'LEGS'} ? #{session.single.perLeg} : (${limb == 'ARMS'} ? #{session.single.perArm} : #{session.single.perSide})">rip. per gamba</small>
                 </label>
             </th:block>
             </th:block>

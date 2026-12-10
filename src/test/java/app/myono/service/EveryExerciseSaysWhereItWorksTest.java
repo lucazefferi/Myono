@@ -28,12 +28,12 @@ class EveryExerciseSaysWhereItWorksTest {
     }
 
     @Test
-    @DisplayName("la seduta legge l'etichetta dall'id, o dal nome di un esercizio aggiunto a mano; senza, neutro")
+    @DisplayName("la seduta legge l'etichetta dall'id, o dal nome di un esercizio scritto a mano; un nome sconosciuto non è neutro")
     void theWorkoutReadsTheLabel() {
         CatalogExercise legs = CATALOG.all().stream().filter(e -> e.limb() == Limb.LEGS && !e.retired()).findFirst()
                 .orElseThrow();
         assertThat(CATALOG.limbOf(legs.id(), null)).isEqualTo("LEGS");
         assertThat(CATALOG.limbOf(null, legs.nameIt())).isEqualTo("LEGS");
-        assertThat(CATALOG.limbOf(null, "Un esercizio che non esiste")).isEqualTo("NEUTRAL");
+        assertThat(CATALOG.limbOf(null, "Un esercizio che non esiste")).isEqualTo(ExerciseCatalog.UNKNOWN_LIMB);
     }
 }

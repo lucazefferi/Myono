@@ -2668,8 +2668,8 @@ informativo senza vendor lock-in.
   seduta per seduta.
   > **[v4.759] (2026-12-10)** Non più una voce sotto le serie: «Trend» è il terzo comando sotto il nome, accanto a «Come si
   > fa» e «Sostituisci» (Davide: *«Trend carichi spostalo lì così accorciamo le card degli esercizi»*), anche a seduta finita.
-  > Nella stessa carta, sopra le serie, la casella «Gamba singola» o «Braccio singolo» (dall'etichetta del catalogo; niente su un
-  > esercizio neutro): spuntata, ogni serie ha due spunte, Sx e Dx, le ripetizioni sono per lato e il totale dei kg conta tutti e
+  > Nella stessa carta, sopra le serie, la casella «Gamba singola» o «Braccio singolo» (dall'etichetta del catalogo; «Lato
+  > singolo» su un nome scritto a mano che il catalogo non riconosce; niente su un esercizio del catalogo neutro): spuntata, ogni serie ha due spunte, Sx e Dx, le ripetizioni sono per lato e il totale dei kg conta tutti e
   > due. Sotto, il campo «Appunti» con «Memorizza appunto», che lo riporta nelle prossime sedute della scheda. Un esercizio
   > aperto alla volta: aprirne uno chiude gli altri (`docs/DECISIONI.md`, 2026-12-10 (7)).
   > **[v4.29] (2026-09-26)** Questo punto diceva che lo scarto dei carichi stava sulla riga del nome:
