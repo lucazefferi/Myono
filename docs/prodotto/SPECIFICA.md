@@ -2679,7 +2679,8 @@ informativo senza vendor lock-in.
   > la carta «Muscoli al lavoro»: la silhouette dell'atleta, fronte e retro, con i gruppi colorati dal blu al rosso per quota del
   > tonnellaggio, e i gruppi in ordine con la % e i kg (`docs/DECISIONI.md`, 2026-12-10 (8)).
   > **[v4.762] (2026-12-10)** Ogni esercizio scritto a mano chiede il gruppo muscolare da una tendina e ha un campo «Come si
-  > esegue», nell'esecuzione, sulla scheda e nella creazione; la tendina parte dall'esercizio del catalogo che il nome è,
+  > esegue», nell'esecuzione, sulla scheda e nella creazione (**[v4.765]** dal 10/12 sera solo nella creazione e nella
+  > modifica, e solo per un nome che il catalogo non riconosce: `docs/DECISIONI.md`, 2026-12-10 (14)); la tendina parte dall'esercizio del catalogo che il nome è,
   > riconosciuto da Java; la scelta resta sulla scheda e conta in «Muscoli al lavoro». Il modello legge una volta, al salvataggio
   > della scheda, i nomi che Java non sa leggere, per il carico e l'alternativa più leggera. **[v4.763]** «Come si fa»
   > c'è per ogni esercizio collegato o riconosciuto, con la spiegazione del catalogo quando la scheda non ne ha una

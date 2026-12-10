@@ -647,6 +647,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-10 (8) — «Muscoli al lavoro»: la silhouette dell'atleta con i gruppi colorati per quota del tonnellaggio, nella pagina dell'allenamento
 - 2026-12-10 (9) — Il catalogo da 282 a 462 esercizi, i comandi in fondo sotto la tastiera, meno spiegazioni, e la risposta sotto ogni lettura del coach
 - 2026-12-10 (10) — Gli esercizi scritti a mano: Java riconosce il nome, l'atleta sceglie il gruppo e scrive come si esegue, il modello legge una volta al salvataggio; «Come si esegue» torna ovunque
+- 2026-12-10 (14) — Il gruppo muscolare si chiede solo creando o modificando una scheda, e solo per un nome che il catalogo non riconosce; «Termina» leggibile e senza strisce
 
 ### Nutrizione, peso, check-up e salute
 
@@ -60469,3 +60470,29 @@ collegamenti, e `TAPPABLE` non le conosceva.
 - **Le pastiglie battono una per una**: `data-opens-history` sta su ogni casella e non sull'elenco.
 - **Cinque punti più fondo**: l'icona si stringe del 25% (era 20), la scritta del 15% (era 10), la carta del 9% (era 4).
 
+## 2026-12-10 (14) — Il gruppo muscolare si chiede solo creando o modificando una scheda, e solo per un nome che il catalogo non riconosce; «Termina» leggibile e senza strisce
+
+Davide, 22:30, con le catture della v1.27.0 in cinque tavolozze: cerchiate la domanda del gruppo e «Come si esegue» sul
+«Crunch su panca», e i due capi di «Termina allenamento». Poi: *«Termina allenamento su alcuni tipi di gradienti è
+illeggibile [...] ci sono due spicchietti laterali sul bottone, bianchi [...] che senso ha che su una scheda già salvata,
+oltretutto con esercizi scelti dal catalogo, tu chiedi all'utente che gruppo muscolare allena ogni volta? No, va chiesto solo
+ed esclusivamente durante la creazione e modifica della scheda. Nell'esecuzione non ci deve essere, e neanche quando io apro
+la scheda per vedere com'è fatta. E soprattutto deve essere solo negli esercizi inseriti a mano dall'utente. Tutti gli altri
+esercizi presenti a database o derivati da Java già lo sanno quale gruppo toccano.»*
+
+Supera, per dove si chiede, il 10/12 (10):
+
+- **Il gruppo si chiede solo nella creazione e nella modifica di una scheda** (`plan-create.html`, che è anche il modulo della
+  matita sulla scheda salvata), **e solo per un nome né collegato né riconosciuto** (`ExerciseCatalog.isHandWritten`). Non
+  nell'esecuzione, non sulla scheda che si guarda (`plan-builder.html`). Quando il nome cambia, la risposta della miniatura
+  (`/esercizi/miniatura?id=&nome=`) dice con `X-Hand-Written` se chiederlo: un nome che Java riconosce non lo chiede, uno
+  scelto dal menu nemmeno.
+- **Il campo «Come si esegue» nell'esecuzione è tolto**, con i suoi due indirizzi (`/muscle`, `/how`) e i metodi del servizio.
+  «Come si fa» resta su ogni esercizio con una spiegazione: della scheda, o del catalogo. La colonna
+  `workout_exercise_notes.how_to` di V281 resta vuota e non letta (una migrazione non si annulla): si può togliere con la
+  prossima che tocca la tabella. Il gruppo della scheda passa alla seduta (`copyInto`) e conta in «Muscoli al lavoro».
+- **«Termina allenamento» leggibile in ogni tavolozza**: in Chrome e Tiffany il secondo colore è quasi bianco e la scritta
+  bianca spariva. Un velo scuro sopra il gradiente e l'ombra della scritta.
+- **Niente spicchi ai capi**: con l'origine nel riquadro interno il gradiente ricominciava nel bordo trasparente di 1,5 punti, e
+  ai due capi si vedeva una striscia chiara. Ora parte dal bordo e non si ripete (`background-origin: border-box`), anche nella
+  casella del lato singolo.

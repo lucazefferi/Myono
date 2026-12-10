@@ -395,7 +395,8 @@
                         <p class="explain-body" th:text="#{exercise.catalog.why}">Why a name from the list.</p>
                     </details>
                     <label th:replace="~{fragments/muscle-ask :: ask(${'exercises[' + exRow.index + '].muscle'},
-                            ${exercisePhotos?.groupOf(ex.name())}, ${ex.catalogId() != null})}"></label>
+                            ${exercisePhotos?.groupOf(ex.name())},
+                            ${exercisePhotos == null or !exercisePhotos.isHandWritten(ex.catalogId(), ex.name())})}"></label>
 
                     <label class="plan-create-field plan-create-exercise-notes">
                         <span class="plan-field-label" th:text="#{plan.read.how}">Come si esegue</span>

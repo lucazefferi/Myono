@@ -238,17 +238,28 @@ window.myonoSchermoAcceso = (function () {
     var idCampo = campo.parentNode && campo.parentNode.querySelector('[data-catalog-id]');
     if (!posto || !idCampo) return;
     var id = idCampo.value || '';
-    if ((posto.getAttribute('data-exercise-thumb-id') || '') === id) return;
-    posto.setAttribute('data-exercise-thumb-id', id);
-    fetch('/esercizi/miniatura?id=' + encodeURIComponent(id), { credentials: 'same-origin' })
-      .then(function (risposta) { return risposta.ok ? risposta.text() : null; })
+    // Senza id conta il nome (10/12): Java lo riconosce o no, e la risposta dice anche se chiedere il gruppo muscolare.
+    var nome = id ? '' : (campo.value || '').trim();
+    var chiave = id || ('?' + nome);
+    if ((posto.getAttribute('data-exercise-thumb-id') || '') === chiave) return;
+    posto.setAttribute('data-exercise-thumb-id', chiave);
+    var domanda = carta.querySelector('[data-muscle-ask]');
+    fetch('/esercizi/miniatura?id=' + encodeURIComponent(id) + '&nome=' + encodeURIComponent(nome),
+      { credentials: 'same-origin' })
+      .then(function (risposta) {
+        if (!risposta.ok) return null;
+        if (domanda && posto.getAttribute('data-exercise-thumb-id') === chiave) {
+          domanda.hidden = risposta.headers.get('X-Hand-Written') !== '1';
+        }
+        return risposta.text();
+      })
       .then(function (html) {
-        if (posto.getAttribute('data-exercise-thumb-id') !== id) return;
+        if (posto.getAttribute('data-exercise-thumb-id') !== chiave) return;
         if (html !== null) posto.innerHTML = html;
         else posto.setAttribute('data-exercise-thumb-id', '?');
       })
       // Resta la miniatura di prima, e il prossimo cambio la richiede: il nome conta, la foto e' un aiuto.
-      .catch(function () { if (posto.getAttribute('data-exercise-thumb-id') === id) posto.setAttribute('data-exercise-thumb-id', '?'); });
+      .catch(function () { if (posto.getAttribute('data-exercise-thumb-id') === chiave) posto.setAttribute('data-exercise-thumb-id', '?'); });
   }
 
   document.addEventListener('catalog-picked', aggiorna);
@@ -281,32 +292,17 @@ window.myonoSchermoAcceso = (function () {
 /* ---------------------------------------------------------------------------
  * Il gruppo di un esercizio scritto a mano (10/12).
  *
- * Sulla carta di una scheda, in creazione o salvata, la domanda «Che gruppo muscolare allena?» c'e' solo per un nome
- * libero (fragments/muscle-ask.html): quando il nome sceglie un esercizio dal menu l'id accanto si riempie e la domanda
- * se ne va; quando diventa un nome libero l'id si svuota e la domanda torna. La tendina vuota ha il suo colore finche'
- * non si sceglie (.is-empty).
+ * Nella creazione e nella modifica di una scheda la domanda «Che gruppo muscolare allena?» c'e' solo per un nome che il
+ * catalogo non riconosce (fragments/muscle-ask.html): la decide il server, e quando il nome cambia la risposta della
+ * miniatura qui sopra (X-Hand-Written). Qui solo il colore della tendina vuota, finche' non si sceglie (.is-empty).
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
 
-  function aggiorna(event) {
-    var target = event.target;
-    if (!target || !target.closest) return;
-    var tendina = target.closest('[data-muscle-field], .session-muscle-select');
+  document.addEventListener('change', function (event) {
+    var tendina = event.target && event.target.closest && event.target.closest('[data-muscle-field]');
     if (tendina) tendina.classList.toggle('is-empty', !tendina.value);
-    var campo = target.closest('[data-catalog-field]');
-    if (!campo) return;
-    var carta = campo.closest('[data-plan-create-exercise-row], [data-plan-line]');
-    var domanda = carta && carta.querySelector('[data-muscle-ask]');
-    var idCampo = campo.parentNode && campo.parentNode.querySelector('[data-catalog-id]');
-    if (!idCampo) idCampo = carta && carta.querySelector('[data-catalog-id]');
-    if (!domanda || !idCampo) return;
-    domanda.hidden = !!idCampo.value;
-  }
-
-  document.addEventListener('catalog-picked', aggiorna);
-  document.addEventListener('change', aggiorna);
-  document.addEventListener('input', aggiorna);
+  });
 })();
 
 /* ---------------------------------------------------------------------------
