@@ -145,4 +145,93 @@ class HealthRequestFilterTest {
         assertThat(HealthRequestFilter.WORKOUTS_IN_MEMORY_PER_MINUTE)
                 .isGreaterThanOrEqualTo(2 * HealthRequestFilter.WORKOUTS_PER_MINUTE);
     }
+
+    /**
+     * The whole server has a ceiling on syncs in flight (10/12): with the database pool at ten, a crowd of phones opening
+     * at once waited for a connection and failed after three seconds. Beyond the ceiling the answer is 503 with a wait,
+     * before the database limit is charged, so the phone's retry is not a spent request there.
+     */
+    @Test
+    void aFullServerAnswersBusyBeforeTheDatabaseLimit() throws Exception {
+        var current = mock(CurrentUserProvider.class);
+        when(current.find()).thenReturn(Optional.of(new CurrentUser(UUID.randomUUID(), "test@example.com", "Test", Role.USER)));
+        var limiter = mock(HealthRateLimiter.class);
+        var full = new java.util.concurrent.Semaphore(1);
+        full.acquire();
+        var filter = new HealthRequestFilter(limiter, new app.myono.util.RateLimiter(), current, true, full,
+                java.time.Duration.ofMillis(20));
+        var request = new MockHttpServletRequest();
+        request.setMethod("POST");
+        request.setRequestURI("/api/health/steps");
+        var response = new MockHttpServletResponse();
+
+        filter.doFilter(request, response, (req, res) -> { throw new AssertionError("Must not run when the server is full"); });
+
+        assertThat(response.getStatus()).isEqualTo(503);
+        assertThat(response.getHeader("Retry-After")).isEqualTo("5");
+        assertThat(response.getContentAsString()).isEqualTo("{\"code\":\"BUSY\"}");
+        verifyNoInteractions(limiter);
+    }
+
+    @Test
+    void thePlaceIsGivenBackEvenWhenTheRequestFails() throws Exception {
+        var current = mock(CurrentUserProvider.class);
+        when(current.find()).thenReturn(Optional.of(new CurrentUser(UUID.randomUUID(), "test@example.com", "Test", Role.USER)));
+        var limiter = mock(HealthRateLimiter.class);
+        when(limiter.tryConsume(any(), anyString(), anyInt())).thenReturn(true);
+        var places = new java.util.concurrent.Semaphore(1);
+        var filter = new HealthRequestFilter(limiter, new app.myono.util.RateLimiter(), current, true, places,
+                java.time.Duration.ofMillis(20));
+        var request = new MockHttpServletRequest();
+        request.setMethod("POST");
+        request.setRequestURI("/api/health/context");
+
+        try {
+            filter.doFilter(request, new MockHttpServletResponse(), (req, res) -> { throw new IllegalStateException("boom"); });
+        } catch (Exception expected) {
+            // The chain failed; the place must still come back.
+        }
+        assertThat(places.availablePermits()).isEqualTo(1);
+    }
+
+    /**
+     * Only a request that may run waits for a place (10/12): the athlete's bucket in memory and the body's bound answer
+     * first, so one client cannot park threads on a full server, and a slow upload does not hold a place.
+     */
+    @Test
+    void aRequestThatMayNotRunDoesNotWaitForAPlace() throws Exception {
+        var current = mock(CurrentUserProvider.class);
+        when(current.find()).thenReturn(Optional.of(new CurrentUser(UUID.randomUUID(), "test@example.com", "Test", Role.USER)));
+        var full = new java.util.concurrent.Semaphore(1);
+        full.acquire();
+        var memory = new app.myono.util.RateLimiter();
+        var waiting = java.time.Duration.ofSeconds(30);
+        var filter = new HealthRequestFilter(mock(HealthRateLimiter.class), memory, current, true, full, waiting);
+        long started = System.nanoTime();
+
+        var tooBig = new MockHttpServletRequest();
+        tooBig.setMethod("POST");
+        tooBig.setRequestURI("/api/health/steps");
+        tooBig.setContent(new byte[HealthRequestFilter.MAX_BYTES + 1]);
+        var refused = new MockHttpServletResponse();
+        filter.doFilter(tooBig, refused, (req, res) -> { throw new AssertionError("Must not run"); });
+        assertThat(refused.getStatus()).isEqualTo(413);
+
+        var open = new HealthRequestFilter(mock(HealthRateLimiter.class), memory, current, true,
+                new java.util.concurrent.Semaphore(1), waiting);
+        for (int i = 1; i < HealthRequestFilter.HEALTH_IN_MEMORY_PER_MINUTE; i++) {
+            open.doFilter(context(), new MockHttpServletResponse(), (req, res) -> { });
+        }
+        var hammered = new MockHttpServletResponse();
+        filter.doFilter(context(), hammered, (req, res) -> { throw new AssertionError("Must not run"); });
+        assertThat(hammered.getStatus()).isEqualTo(429);
+        assertThat(java.time.Duration.ofNanos(System.nanoTime() - started)).isLessThan(java.time.Duration.ofSeconds(5));
+    }
+
+    private static MockHttpServletRequest context() {
+        var request = new MockHttpServletRequest();
+        request.setMethod("GET");
+        request.setRequestURI("/api/health/context");
+        return request;
+    }
 }

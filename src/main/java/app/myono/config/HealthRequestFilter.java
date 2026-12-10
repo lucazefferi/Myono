@@ -35,17 +35,47 @@ public class HealthRequestFilter extends OncePerRequestFilter {
     static final int HEALTH_IN_MEMORY_PER_MINUTE = 24;
     /** Lo stesso per i lotti di allenamenti: il doppio di {@link #WORKOUTS_PER_MINUTE}. */
     static final int WORKOUTS_IN_MEMORY_PER_MINUTE = 12;
+    /**
+     * Phone syncs in flight across the whole server (10/12): six of the ten database connections, so pages keep the other
+     * four when a crowd of phones opens the app at once. From {@code app.health.most-at-once}; docs/prodotto/LIMITI.md.
+     */
+    static final int MOST_AT_ONCE = 6;
     private final HealthRateLimiter limiter;
     private final RateLimiter memory;
     private final CurrentUserProvider currentUser;
     private final boolean enabled;
 
+    /** How long a request waits for a place before the 503: the place is free in a few tens of milliseconds. */
+    static final java.time.Duration MOST_WAIT = java.time.Duration.ofSeconds(2);
+    private final java.util.concurrent.Semaphore places;
+    private final java.time.Duration wait;
+
+    @org.springframework.beans.factory.annotation.Autowired
     public HealthRequestFilter(HealthRateLimiter limiter, RateLimiter memory, CurrentUserProvider currentUser,
-            @Value("${app.health.enabled:false}") boolean enabled) {
+            @Value("${app.health.enabled:false}") boolean enabled,
+            @Value("${app.health.most-at-once:" + MOST_AT_ONCE + "}") int mostAtOnce) {
         this.limiter = limiter;
         this.memory = memory;
         this.currentUser = currentUser;
         this.enabled = enabled;
+        this.places = new java.util.concurrent.Semaphore(mostAtOnce, true);
+        this.wait = MOST_WAIT;
+    }
+
+    /** With the default ceiling, for the tests that are not about it. */
+    public HealthRequestFilter(HealthRateLimiter limiter, RateLimiter memory, CurrentUserProvider currentUser,
+            boolean enabled) {
+        this(limiter, memory, currentUser, enabled, MOST_AT_ONCE);
+    }
+
+    HealthRequestFilter(HealthRateLimiter limiter, RateLimiter memory, CurrentUserProvider currentUser, boolean enabled,
+            java.util.concurrent.Semaphore places, java.time.Duration wait) {
+        this.limiter = limiter;
+        this.memory = memory;
+        this.currentUser = currentUser;
+        this.enabled = enabled;
+        this.places = places;
+        this.wait = wait;
     }
 
     /**
@@ -82,24 +112,58 @@ public class HealthRequestFilter extends OncePerRequestFilter {
         // (un INSERT ... ON CONFLICT), e un client che martella le richieste rifiutate scriveva WAL e lavoro per il
         // vacuum a ogni colpo. Il secchio in memoria è più largo e si svuota a ogni rilascio: ferma il martello senza
         // toccare il disco, e il conto che vale fra le repliche e i rilasci resta quello del database.
-        boolean allowed = memory.tryConsumeFor(user.get().id(), workouts ? "health-workouts" : "health",
-                workouts ? WORKOUTS_IN_MEMORY_PER_MINUTE : HEALTH_IN_MEMORY_PER_MINUTE, java.time.Duration.ofMinutes(1));
-        if (!allowed || !limiter.tryConsume(user.get().id(), workouts ? "workouts" : "health",
-                workouts ? WORKOUTS_PER_MINUTE : HEALTH_PER_MINUTE)) {
-            response.setHeader("Retry-After", "60");
-            response.setStatus(429);
+        if (!memory.tryConsumeFor(user.get().id(), workouts ? "health-workouts" : "health",
+                workouts ? WORKOUTS_IN_MEMORY_PER_MINUTE : HEALTH_IN_MEMORY_PER_MINUTE, java.time.Duration.ofMinutes(1))) {
+            tooMany(response);
             return;
         }
+        HttpServletRequest bounded = bounded(request, path, workouts);
+        if (bounded == null) { response.setStatus(413); return; }
+        // The place comes after the body is read, so a slow upload does not hold one, and before the database limit, so the
+        // phone's retry after a busy answer is not a spent request there.
+        if (!takeAPlace()) {
+            response.setHeader("Retry-After", String.valueOf(app.myono.exception.ServerBusyException.RETRY_AFTER.toSeconds()));
+            response.setStatus(503);
+            response.setContentType("application/json");
+            response.getWriter().write("{\"code\":\"BUSY\"}");
+            return;
+        }
+        try {
+            if (!limiter.tryConsume(user.get().id(), workouts ? "workouts" : "health",
+                    workouts ? WORKOUTS_PER_MINUTE : HEALTH_PER_MINUTE)) {
+                tooMany(response);
+                return;
+            }
+            chain.doFilter(bounded, response);
+        } finally {
+            places.release();
+        }
+    }
+
+    private static void tooMany(HttpServletResponse response) {
+        response.setHeader("Retry-After", "60");
+        response.setStatus(429);
+    }
+
+    /** A place among the syncs in flight, waiting at most {@link #wait}. */
+    private boolean takeAPlace() {
+        try {
+            return places.tryAcquire(wait.toNanos(), java.util.concurrent.TimeUnit.NANOSECONDS);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
+    }
+
+    /** The request with its body read within the bound, or null when the body is over it; other requests as they came. */
+    private static HttpServletRequest bounded(HttpServletRequest request, String path, boolean workouts) throws IOException {
         // Il sonno e il battito a riposo hanno lo stesso tetto dei passi: sette giorni, non cento riepiloghi.
         boolean steps = path.endsWith("/steps") || path.endsWith("/sleep") || path.endsWith("/heart");
-        if (!"POST".equals(request.getMethod()) || !steps && !workouts) {
-            chain.doFilter(request, response);
-            return;
-        }
+        if (!"POST".equals(request.getMethod()) || !steps && !workouts) return request;
         // A byte limit is enforced even for chunked requests with no Content-Length (BoundedBody).
         byte[] body = app.myono.util.BoundedBody.read(request, workouts ? MAX_WORKOUT_BYTES : MAX_BYTES);
-        if (body == null) { response.setStatus(413); return; }
-        chain.doFilter(new HttpServletRequestWrapper(request) {
+        if (body == null) return null;
+        return new HttpServletRequestWrapper(request) {
             @Override public ServletInputStream getInputStream() {
                 var input = new ByteArrayInputStream(body);
                 return new ServletInputStream() {
@@ -112,6 +176,6 @@ public class HealthRequestFilter extends OncePerRequestFilter {
                     }
                 };
             }
-        }, response);
+        };
     }
 }
