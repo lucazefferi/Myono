@@ -18,10 +18,8 @@ public class HealthStepsRepository {
     public HealthStepsRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
     /**
-     * I giorni letti, uno per giorno e per provider: la lettura più recente vince.
-     *
-     * <p>La finestra del giorno non si scrive: serve a controllare che il giorno sia uno di quelli
-     * chiesti, e nessuno la rileggeva (scan S-164).
+     * One row per day and provider; the latest read wins, and only when it changes a figure (10/12: every opening of the app
+     * rewrote the last seven days with the same numbers). The day's window is checked by the caller, not stored (S-164).
      */
     public void save(UUID userId, String provider, String zone, Instant observedAt,
             List<HealthStepsUpload.Day> days) {
@@ -37,6 +35,12 @@ public class HealthStepsRepository {
                     basal_kcal = COALESCE(EXCLUDED.basal_kcal, health_daily_steps.basal_kcal),
                     observed_at = EXCLUDED.observed_at
                 WHERE health_daily_steps.observed_at < EXCLUDED.observed_at
+                  AND (health_daily_steps.steps IS DISTINCT FROM EXCLUDED.steps
+                    OR health_daily_steps.time_zone IS DISTINCT FROM EXCLUDED.time_zone
+                    OR COALESCE(EXCLUDED.active_kcal, health_daily_steps.active_kcal)
+                        IS DISTINCT FROM health_daily_steps.active_kcal
+                    OR COALESCE(EXCLUDED.basal_kcal, health_daily_steps.basal_kcal)
+                        IS DISTINCT FROM health_daily_steps.basal_kcal)
                 """, days, 7, (statement, day) -> {
                     statement.setObject(1, userId);
                     statement.setString(2, provider);

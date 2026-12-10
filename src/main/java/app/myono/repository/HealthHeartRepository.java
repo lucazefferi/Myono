@@ -20,7 +20,10 @@ public class HealthHeartRepository {
 
     public HealthHeartRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
-    /** One row per day and provider, the latest read wins; a value the phone did not send leaves the stored one. */
+    /**
+     * One row per day and provider; the latest read wins, only when it changes a figure (10/12), and a value the phone did
+     * not send leaves the stored one.
+     */
     public void save(UUID userId, String provider, String zone, Instant observedAt, List<HealthHeartUpload.Day> days) {
         jdbc.batchUpdate("""
                 INSERT INTO health_heart_days (user_id, provider, day, time_zone, resting_bpm, hrv_ms, observed_at)
@@ -31,6 +34,10 @@ public class HealthHeartRepository {
                     hrv_ms = COALESCE(EXCLUDED.hrv_ms, health_heart_days.hrv_ms),
                     observed_at = EXCLUDED.observed_at
                 WHERE health_heart_days.observed_at < EXCLUDED.observed_at
+                  AND (health_heart_days.time_zone IS DISTINCT FROM EXCLUDED.time_zone
+                    OR COALESCE(EXCLUDED.resting_bpm, health_heart_days.resting_bpm)
+                        IS DISTINCT FROM health_heart_days.resting_bpm
+                    OR COALESCE(EXCLUDED.hrv_ms, health_heart_days.hrv_ms) IS DISTINCT FROM health_heart_days.hrv_ms)
                 """, days, 7, (statement, day) -> {
                     statement.setObject(1, userId);
                     statement.setString(2, provider);

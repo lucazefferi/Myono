@@ -145,4 +145,52 @@ class HealthRequestFilterTest {
         assertThat(HealthRequestFilter.WORKOUTS_IN_MEMORY_PER_MINUTE)
                 .isGreaterThanOrEqualTo(2 * HealthRequestFilter.WORKOUTS_PER_MINUTE);
     }
+
+    /**
+     * The whole server has a ceiling on syncs in flight (10/12): with the database pool at ten, a crowd of phones opening
+     * at once waited for a connection and failed after three seconds. Beyond the ceiling the answer is 503 with a wait,
+     * before the athlete's limit is charged, so the phone's retry is not a spent request.
+     */
+    @Test
+    void aFullServerAnswersBusyWithoutChargingTheAthlete() throws Exception {
+        var current = mock(CurrentUserProvider.class);
+        when(current.find()).thenReturn(Optional.of(new CurrentUser(UUID.randomUUID(), "test@example.com", "Test", Role.USER)));
+        var limiter = mock(HealthRateLimiter.class);
+        var full = new java.util.concurrent.Semaphore(1);
+        full.acquire();
+        var filter = new HealthRequestFilter(limiter, new app.myono.util.RateLimiter(), current, true, full,
+                java.time.Duration.ofMillis(20));
+        var request = new MockHttpServletRequest();
+        request.setMethod("POST");
+        request.setRequestURI("/api/health/steps");
+        var response = new MockHttpServletResponse();
+
+        filter.doFilter(request, response, (req, res) -> { throw new AssertionError("Must not run when the server is full"); });
+
+        assertThat(response.getStatus()).isEqualTo(503);
+        assertThat(response.getHeader("Retry-After")).isEqualTo("5");
+        assertThat(response.getContentAsString()).isEqualTo("{\"code\":\"BUSY\"}");
+        verifyNoInteractions(limiter);
+    }
+
+    @Test
+    void thePlaceIsGivenBackEvenWhenTheRequestFails() throws Exception {
+        var current = mock(CurrentUserProvider.class);
+        when(current.find()).thenReturn(Optional.of(new CurrentUser(UUID.randomUUID(), "test@example.com", "Test", Role.USER)));
+        var limiter = mock(HealthRateLimiter.class);
+        when(limiter.tryConsume(any(), anyString(), anyInt())).thenReturn(true);
+        var places = new java.util.concurrent.Semaphore(1);
+        var filter = new HealthRequestFilter(limiter, new app.myono.util.RateLimiter(), current, true, places,
+                java.time.Duration.ofMillis(20));
+        var request = new MockHttpServletRequest();
+        request.setMethod("POST");
+        request.setRequestURI("/api/health/context");
+
+        try {
+            filter.doFilter(request, new MockHttpServletResponse(), (req, res) -> { throw new IllegalStateException("boom"); });
+        } catch (Exception expected) {
+            // The chain failed; the place must still come back.
+        }
+        assertThat(places.availablePermits()).isEqualTo(1);
+    }
 }

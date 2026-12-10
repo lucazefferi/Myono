@@ -292,6 +292,30 @@
   var AUTO_WINDOW_MS = 60 * 1000;
 
   /**
+   * The automatic read starts at a random moment in the first few seconds after the opening (10/12, the sync under load): a
+   * notification sent to everyone makes thousands of phones open together, and they all wrote to the server in the same
+   * second. A few seconds keep the read near the opening, which is what Luca and Davide asked for.
+   */
+  var AUTO_SPREAD_MS = 6000;
+  function autoDelayMs(random) {
+    var share = Number.isFinite(random) ? Math.min(Math.max(random, 0), 1) : 0;
+    return Math.floor(share * AUTO_SPREAD_MS);
+  }
+
+  /**
+   * A busy server (503, the ceiling of syncs in flight) is asked again after the wait it gave, plus a random spread so the
+   * phones it turned away do not come back together; at most half a minute, and {@code BUSY_TRIES} times.
+   */
+  var BUSY_SPREAD_MS = 3000;
+  var BUSY_TRIES = 2;
+  function busyWaitMs(retryAfter, random) {
+    var seconds = parseInt(retryAfter, 10);
+    if (!Number.isFinite(seconds) || seconds < 1) seconds = 5;
+    var share = Number.isFinite(random) ? Math.min(Math.max(random, 0), 1) : 0;
+    return Math.min(seconds * 1000, 30000) + Math.floor(share * BUSY_SPREAD_MS);
+  }
+
+  /**
    * Gli allenamenti degli ultimi 7 giorni, dentro la finestra che il server ha dato (27/11, Davide: «iPhone ma anche Android
    * deve sincronizzare immediatamente!», e poi «Deve importare allenamenti degli ultimi 7 giorni non 48 ore»: i giorni di
    * passi e sonno). Fino ad allora la lettura automatica rileggeva gli allenamenti solo ogni mezz'ora (FULL_EVERY_MS: trenta
@@ -406,7 +430,8 @@
     module.exports = { validateResult: validateResult, validateWorkoutResult: validateWorkoutResult,
       validateSleepResult: validateSleepResult, validateHeartDaysResult: validateHeartDaysResult,
       validateEnergyResult: validateEnergyResult, withEnergy: withEnergy,
-      withTimeout: withTimeout, dueForAutoSync: dueForAutoSync, stamped: stamped, readsOn: readsOn,
+      withTimeout: withTimeout, dueForAutoSync: dueForAutoSync, autoDelayMs: autoDelayMs, AUTO_SPREAD_MS: AUTO_SPREAD_MS,
+      busyWaitMs: busyWaitMs, BUSY_SPREAD_MS: BUSY_SPREAD_MS, BUSY_TRIES: BUSY_TRIES, stamped: stamped, readsOn: readsOn,
       askedOf: askedOf, readOrder: readOrder, AUTO_WINDOW_MS: AUTO_WINDOW_MS, workoutBatches: workoutBatches,
       recentWorkoutWindow: recentWorkoutWindow, RECENT_WORKOUTS_MS: RECENT_WORKOUTS_MS,
       validateHeartRateResult: validateHeartRateResult, seriesToRead: seriesToRead, SERIES_PER_READ: SERIES_PER_READ,
@@ -638,7 +663,19 @@
     card.setAttribute('aria-busy', String(value));
   }
 
+  /** One request to the health API, asked again after the server's wait while it says it is busy (10/12). */
   async function api(path, method, payload, timeoutMs) {
+    for (var tried = 0; ; tried++) {
+      try {
+        return await apiOnce(path, method, payload, timeoutMs);
+      } catch (error) {
+        if (codeOf(error) !== 'BUSY' || tried >= BUSY_TRIES) throw error;
+        await new Promise(function (resolve) { setTimeout(resolve, busyWaitMs(error.retryAfter, Math.random())); });
+      }
+    }
+  }
+
+  async function apiOnce(path, method, payload, timeoutMs) {
     var token = root.document.querySelector('meta[name="_csrf"]');
     var header = root.document.querySelector('meta[name="_csrf_header"]');
     var headers = { Accept: 'application/json' };
@@ -665,6 +702,11 @@
       }
       if (response.type === 'opaqueredirect' || [401, 403].includes(response.status)) throw new Error('SESSION');
       if (response.status === 429) throw new Error('RATE_LIMIT');
+      if (response.status === 503) {
+        var busy = new Error('BUSY');
+        busy.retryAfter = response.headers && response.headers.get('Retry-After');
+        throw busy;
+      }
       if (response.status === 422) throw new Error('STORED_LIMIT');
       if (!response.ok) throw new Error('REQUEST_FAILED');
       return response.status === 204 ? null : await response.json();
@@ -677,7 +719,7 @@
     return /^[A-Z_]{1,24}$/.test(raw) ? raw : 'ERROR';
   }
   function messageKey(code) {
-    return code === 'SESSION' ? 'session' : code === 'RATE_LIMIT' ? 'rateLimit' :
+    return code === 'SESSION' ? 'session' : code === 'RATE_LIMIT' ? 'rateLimit' : code === 'BUSY' ? 'busy' :
       code === 'PERMISSION' ? 'permission' : code === 'UNAVAILABLE' ? 'unavailable' :
       code === 'UPDATE' ? 'update' : code === 'STORED_LIMIT' ? 'storedLimit' :
       code === 'CONSENT' ? 'noConsent' : 'error';
@@ -1148,10 +1190,19 @@
     hint.hidden = false;
   }
 
-  function maybeAuto() {
+  /** The automatic read, at a random moment of the first seconds (autoDelayMs), asked again when that moment comes. */
+  var autoPending = null;
+  function dueNow() {
     var now = Date.now();
-    if (card.isConnected && provider && !busy && !root.document.hidden && now - lastAttempt > AUTO_WINDOW_MS &&
-        dueForAutoSync(consented, lastRead, now)) run(true);
+    return card.isConnected && provider && !busy && !root.document.hidden && now - lastAttempt > AUTO_WINDOW_MS &&
+      dueForAutoSync(consented, lastRead, now);
+  }
+  function maybeAuto() {
+    if (autoPending || !dueNow()) return;
+    autoPending = setTimeout(function () {
+      autoPending = null;
+      if (dueNow()) run(true);
+    }, autoDelayMs(Math.random()));
   }
   awake = maybeAuto;
 

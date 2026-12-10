@@ -19,10 +19,8 @@ public class HealthSleepRepository {
     public HealthSleepRepository(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
     /**
-     * Le notti lette, una per giorno e per provider: la lettura più recente vince.
-     *
-     * <p>La finestra della notte non si scrive: serve a controllare che la notte sia una di quelle
-     * chieste, e nessuno la rileggeva (scan S-164).
+     * One row per night and provider; the latest read wins, and only when it changes the night (10/12, as for the steps).
+     * The night's window is checked by the caller, not stored (S-164).
      */
     public void save(UUID userId, String provider, String zone, Instant observedAt,
             List<HealthSleepUpload.Night> nights) {
@@ -34,6 +32,8 @@ public class HealthSleepRepository {
                     time_zone = EXCLUDED.time_zone, minutes_asleep = EXCLUDED.minutes_asleep,
                     observed_at = EXCLUDED.observed_at
                 WHERE health_sleep_nights.observed_at < EXCLUDED.observed_at
+                  AND (health_sleep_nights.minutes_asleep IS DISTINCT FROM EXCLUDED.minutes_asleep
+                    OR health_sleep_nights.time_zone IS DISTINCT FROM EXCLUDED.time_zone)
                 """, nights, 7, (statement, night) -> {
                     statement.setObject(1, userId);
                     statement.setString(2, provider);

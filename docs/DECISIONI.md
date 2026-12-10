@@ -1109,6 +1109,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-10 (1) — «Sincronizza» in alto a destra nell'app, che gira mentre legge; Bento e Galassia dentro al tondo dei colori
 - 2026-12-10 (3) — Ogni piega si apre toccandola tutta, non solo la V: una regola sola, `pieghe.js`
 - 2026-12-10 (4) — «Sincronizza» in alto: frecce più grandi, l'anello che si riempie, la durata doppia e la spunta alla fine
+- 2026-12-10 (6) — La sincronizzazione del telefono regge la folla: un tetto per tutto il server, la lettura all'apertura sparsa di qualche secondo, e i giorni uguali non si riscrivono
 
 ### Mobile e integrazioni
 
@@ -60145,3 +60146,41 @@ riprende la chiusura dal punto a cui era arrivato (il valore dell'animazione si 
 
 `mobile/tests/top-sync.test.mjs` (la chiusura doppia, la spunta per cinque secondi, niente spunta su un errore, una lettura
 nuova durante la spunta), `TheSyncSitsAtTheTopTest`.
+
+## 2026-12-10 (6) — La sincronizzazione del telefono regge la folla: un tetto per tutto il server, la lettura all'apertura sparsa di qualche secondo, e i giorni uguali non si riscrivono
+
+Luca, 10/12: *«Se tante persone la premono insieme il bottone sincronizzazione rapido? [...] in lettura dei dati non sia un
+problema perché tanto legge il telefono ma poi la scrittura invece pesa sul nostro server, [...] lo stesso ragionamento vale ogni
+volta che si fa Sync all'apertura app»*. Alle quattro proposte: *«Abc assieme poi proviamo D»*.
+
+**Cosa c'era prima.** Ogni atleta aveva i suoi limiti (12 richieste al minuto, 6 lotti di allenamenti, il bottone che non riparte
+mentre legge, la lettura all'apertura al più una volta al minuto), ma niente limitava le sincronizzazioni di tutti insieme: il
+tetto vero era il pool di 10 connessioni al database, e una richiesta che non ne trovava una in 3 secondi falliva con
+«Non riuscito, riprova». La lettura all'apertura partiva nell'istante in cui l'app si apriva: una notifica a tutti (la chiusura
+delle 20) faceva scrivere migliaia di telefoni nello stesso secondo. E ogni lettura riscriveva i sette giorni di passi, sonno e
+battito anche con gli stessi numeri: la condizione guardava solo l'ora della lettura, sempre più nuova.
+
+**Cosa cambia.**
+- **A, la lettura all'apertura parte in un momento a caso dei primi 6 secondi** (`health-sync.js`, `autoDelayMs`), e al momento
+  ricontrolla se serve ancora. Il bottone no: chi tocca vuole adesso. Pochi secondi e non venti, perché la lettura all'apertura
+  deve restare vicina all'apertura (Luca e Davide, 20/10 e 23/11): la folla vera la regge B.
+- **B, al più `app.health.most-at-once` (6) richieste della salute insieme su tutto il server** (`HealthRequestFilter`): sei delle
+  dieci connessioni, le altre quattro restano alle pagine. Una richiesta aspetta il posto al più 2 secondi, poi 503 con
+  `Retry-After: 5`, **prima** di contare i limiti dell'atleta, quindi il nuovo tentativo non è una richiesta spesa; il posto si
+  rende anche quando la richiesta fallisce. Il telefono riprova dopo l'attesa più fino a 3 secondi a caso, al più due volte, poi
+  dice «Tanti stanno sincronizzando in questo momento: riprova fra un minuto».
+- **C, un giorno con gli stessi numeri non si riscrive** (`HealthStepsRepository`, `HealthSleepRepository`,
+  `HealthHeartRepository`): la riga cambia solo se cambia un numero o il fuso. Le calorie e i battiti che una lettura non porta
+  contano come quelli che c'erano, come già per la scrittura.
+
+**Cosa non si fa, e perché.**
+- **Con due telefoni dello stesso atleta**, un giorno mostra la lettura che l'ha cambiato per ultima, non quella chiesta per
+  ultima: una lettura uguale non aggiorna più l'ora della riga. Due telefoni con numeri diversi nello stesso giorno sono rari, e
+  la lettura che ha portato qualcosa di nuovo è quella giusta da mostrare.
+- **Il contatore dei limiti nel database scrive ancora una riga per richiesta**: è il conto che vale fra le repliche, e ora sta
+  dentro il tetto di B.
+
+**Prove**: `AnUnchangedDayIsNotWrittenAgainIT` (la versione della riga, `xmin`, non cambia con gli stessi numeri; vista rossa
+prima di C), `HealthRequestFilterTest.aFullServerAnswersBusyWithoutChargingTheAthlete` (vista rossa con il solo costruttore) e
+`thePlaceIsGivenBackEvenWhenTheRequestFails`, `mobile/tests/sync-under-load.test.mjs` (i secondi a caso e l'attesa del 503, viste
+rosse prima dello script).
