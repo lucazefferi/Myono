@@ -31,7 +31,7 @@ public record MuscleMap(boolean female, long totalKg, List<Group> groups) {
 
         /** The kg in the language of the page: «2.324» in Italian. */
         public String kgLabel(Locale locale) {
-            return kg(kg, locale);
+            return MuscleMap.kg(kg, locale);
         }
     }
 
