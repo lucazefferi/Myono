@@ -112,7 +112,15 @@ public class HealthRequestFilter extends OncePerRequestFilter {
         // (un INSERT ... ON CONFLICT), e un client che martella le richieste rifiutate scriveva WAL e lavoro per il
         // vacuum a ogni colpo. Il secchio in memoria è più largo e si svuota a ogni rilascio: ferma il martello senza
         // toccare il disco, e il conto che vale fra le repliche e i rilasci resta quello del database.
-        // A busy server answers before either limit is charged: the phone's retry after the wait is not a spent request.
+        if (!memory.tryConsumeFor(user.get().id(), workouts ? "health-workouts" : "health",
+                workouts ? WORKOUTS_IN_MEMORY_PER_MINUTE : HEALTH_IN_MEMORY_PER_MINUTE, java.time.Duration.ofMinutes(1))) {
+            tooMany(response);
+            return;
+        }
+        HttpServletRequest bounded = bounded(request, path, workouts);
+        if (bounded == null) { response.setStatus(413); return; }
+        // The place comes after the body is read, so a slow upload does not hold one, and before the database limit, so the
+        // phone's retry after a busy answer is not a spent request there.
         if (!takeAPlace()) {
             response.setHeader("Retry-After", String.valueOf(app.myono.exception.ServerBusyException.RETRY_AFTER.toSeconds()));
             response.setStatus(503);
@@ -121,10 +129,20 @@ public class HealthRequestFilter extends OncePerRequestFilter {
             return;
         }
         try {
-            limited(request, response, chain, path, user.get().id(), workouts);
+            if (!limiter.tryConsume(user.get().id(), workouts ? "workouts" : "health",
+                    workouts ? WORKOUTS_PER_MINUTE : HEALTH_PER_MINUTE)) {
+                tooMany(response);
+                return;
+            }
+            chain.doFilter(bounded, response);
         } finally {
             places.release();
         }
+    }
+
+    private static void tooMany(HttpServletResponse response) {
+        response.setHeader("Retry-After", "60");
+        response.setStatus(429);
     }
 
     /** A place among the syncs in flight, waiting at most {@link #wait}. */
@@ -137,27 +155,15 @@ public class HealthRequestFilter extends OncePerRequestFilter {
         }
     }
 
-    /** The athlete's limits, the body's bound and the chain, once the request holds a place. */
-    private void limited(HttpServletRequest request, HttpServletResponse response, FilterChain chain, String path,
-            java.util.UUID athlete, boolean workouts) throws IOException, ServletException {
-        boolean allowed = memory.tryConsumeFor(athlete, workouts ? "health-workouts" : "health",
-                workouts ? WORKOUTS_IN_MEMORY_PER_MINUTE : HEALTH_IN_MEMORY_PER_MINUTE, java.time.Duration.ofMinutes(1));
-        if (!allowed || !limiter.tryConsume(athlete, workouts ? "workouts" : "health",
-                workouts ? WORKOUTS_PER_MINUTE : HEALTH_PER_MINUTE)) {
-            response.setHeader("Retry-After", "60");
-            response.setStatus(429);
-            return;
-        }
+    /** The request with its body read within the bound, or null when the body is over it; other requests as they came. */
+    private static HttpServletRequest bounded(HttpServletRequest request, String path, boolean workouts) throws IOException {
         // Il sonno e il battito a riposo hanno lo stesso tetto dei passi: sette giorni, non cento riepiloghi.
         boolean steps = path.endsWith("/steps") || path.endsWith("/sleep") || path.endsWith("/heart");
-        if (!"POST".equals(request.getMethod()) || !steps && !workouts) {
-            chain.doFilter(request, response);
-            return;
-        }
+        if (!"POST".equals(request.getMethod()) || !steps && !workouts) return request;
         // A byte limit is enforced even for chunked requests with no Content-Length (BoundedBody).
         byte[] body = app.myono.util.BoundedBody.read(request, workouts ? MAX_WORKOUT_BYTES : MAX_BYTES);
-        if (body == null) { response.setStatus(413); return; }
-        chain.doFilter(new HttpServletRequestWrapper(request) {
+        if (body == null) return null;
+        return new HttpServletRequestWrapper(request) {
             @Override public ServletInputStream getInputStream() {
                 var input = new ByteArrayInputStream(body);
                 return new ServletInputStream() {
@@ -170,6 +176,6 @@ public class HealthRequestFilter extends OncePerRequestFilter {
                     }
                 };
             }
-        }, response);
+        };
     }
 }

@@ -60166,8 +60166,10 @@ battito anche con gli stessi numeri: la condizione guardava solo l'ora della let
   deve restare vicina all'apertura (Luca e Davide, 20/10 e 23/11): la folla vera la regge B.
 - **B, al più `app.health.most-at-once` (6) richieste della salute insieme su tutto il server** (`HealthRequestFilter`): sei delle
   dieci connessioni, le altre quattro restano alle pagine. Una richiesta aspetta il posto al più 2 secondi, poi 503 con
-  `Retry-After: 5`, **prima** di contare i limiti dell'atleta, quindi il nuovo tentativo non è una richiesta spesa; il posto si
-  rende anche quando la richiesta fallisce. Il telefono riprova dopo l'attesa più fino a 3 secondi a caso, al più due volte, poi
+  `Retry-After: 5`. L'ordine conta: prima il secchio in memoria dell'atleta e la lettura del corpo, poi il posto, poi il
+  contatore nel database. Così un client che martella non parcheggia richieste ad aspettare, un caricamento lento non tiene un
+  posto (visto nella revisione prima del push), e il nuovo tentativo dopo un «occupato» non è una richiesta spesa nel database;
+  il posto si rende anche quando la richiesta fallisce. Il telefono riprova dopo l'attesa più fino a 3 secondi a caso, al più due volte, poi
   dice «Tanti stanno sincronizzando in questo momento: riprova fra un minuto».
 - **C, un giorno con gli stessi numeri non si riscrive** (`HealthStepsRepository`, `HealthSleepRepository`,
   `HealthHeartRepository`): la riga cambia solo se cambia un numero o il fuso. Le calorie e i battiti che una lettura non porta
@@ -60180,7 +60182,21 @@ battito anche con gli stessi numeri: la condizione guardava solo l'ora della let
 - **Il contatore dei limiti nel database scrive ancora una riga per richiesta**: è il conto che vale fra le repliche, e ora sta
   dentro il tetto di B.
 
-**Prove**: `AnUnchangedDayIsNotWrittenAgainIT` (la versione della riga, `xmin`, non cambia con gli stessi numeri; vista rossa
-prima di C), `HealthRequestFilterTest.aFullServerAnswersBusyWithoutChargingTheAthlete` (vista rossa con il solo costruttore) e
+**D, misurato** (il banco in `docs/lavoro/carico-sync/`, l'app locale con il pool di 10 come in produzione): atleti finti che
+entrano una volta e poi sincronizzano tutti nello stesso istante - contesto, passi, sonno e battito.
+- **999 insieme, codice di prima (`main`)**: 461 sincronizzazioni riuscite e **538 fallite** con un 500, tutte
+  «Connection is not available» del pool (758 volte nel registro); metà delle richieste oltre 1,8 secondi, il 95% entro 5.
+- **999 insieme, codice nuovo**: **999 riuscite su 999** in 11,5 secondi; 138 richieste hanno avuto «occupato», hanno riprovato
+  e sono passate; metà entro 1,2 secondi, il 95% entro 2,1. (Con il posto preso prima della lettura del corpo, la prima
+  versione, gli «occupato» erano 306.)
+- **300 insieme, codice nuovo**: tutte riuscite in 2,3 secondi, senza un «occupato».
+- **C**: un giro con i passi cambiati scrive 2.100 righe (i passi; sonno e battito uguali, zero); lo stesso giro con gli stessi
+  numeri **zero righe**, e metà delle richieste scende da 551 a 372 ms.
+Non misurato: gli allenamenti (il lotto e la serie del battito), che il banco non manda; il loro peso è più alto, e passano dallo
+stesso tetto.
+
+**Prove**: `HealthRequestFilterTest.aRequestThatMayNotRunDoesNotWaitForAPlace` (vista rossa con il posto preso per primo: il
+413 aspettava i 30 secondi), `AnUnchangedDayIsNotWrittenAgainIT` (la versione della riga, `xmin`, non cambia con gli stessi numeri; vista rossa
+prima di C), `HealthRequestFilterTest.aFullServerAnswersBusyBeforeTheDatabaseLimit` (vista rossa con il solo costruttore) e
 `thePlaceIsGivenBackEvenWhenTheRequestFails`, `mobile/tests/sync-under-load.test.mjs` (i secondi a caso e l'attesa del 503, viste
 rosse prima dello script).
