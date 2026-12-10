@@ -9104,7 +9104,7 @@ window.myonoDito = (function () {
     }
   }
 
-  function parti(secondi, quantesima, nome, schemaSuo) {
+  function parti(secondi, quantesima, nome, schemaSuo, poi) {
     if (!(secondi > 0)) {
       return;
     }
@@ -9122,6 +9122,10 @@ window.myonoDito = (function () {
     if (serie) {
       var forma = schemaSuo || schema;
       serie.textContent = (quantesima && forma) ? forma.replace('{0}', quantesima) : '';
+      // One arm or one leg at a time (10/12): after the first side the pill says which side comes next.
+      if (poi) {
+        serie.textContent = poi;
+      }
     }
     pillola.hidden = false;
     ricorda();
@@ -9135,7 +9139,8 @@ window.myonoDito = (function () {
   // e questo listener deve solo guardarlo passare.
   document.addEventListener('submit', function (event) {
     var premuto = event.submitter;
-    if (!premuto || !premuto.matches || !premuto.matches('button[name="toggle"]')) {
+    if (!premuto || !premuto.matches
+        || !premuto.matches('button[name="toggle"], button[name="toggleLeft"], button[name="toggleRight"]')) {
       return;
     }
     // Una spunta che la validazione ferma non parte, e il recupero nemmeno. La validazione sta sullo
@@ -9165,7 +9170,7 @@ window.myonoDito = (function () {
       return;
     }
     parti(secondi, premuto.dataset.setN, modulo ? modulo.dataset.exerciseName : null,
-      modulo ? modulo.dataset.restPattern : null);
+      modulo ? modulo.dataset.restPattern : null, premuto.dataset.restThen);
   }, true);
 
   /*
