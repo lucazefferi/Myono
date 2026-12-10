@@ -1,6 +1,6 @@
 ---
 name: rilascio
-description: Portare un cambiamento di Myono dal codice alla produzione - suite verde da pulito, documenti nello stesso commit, commit su un ramo, pull request verso main con la CI verde, la revisione indipendente e l'ok di Luca, deploy SUCCESS su Railway. Da usare per ogni commit che va pubblicato.
+description: Portare un cambiamento di Myono dal codice alla produzione - suite verde da pulito, documenti nello stesso commit, commit su un ramo, pull request verso main con la revisione del codice e l'ok di Luca, deploy SUCCESS su Railway. Da usare per ogni commit che va pubblicato.
 ---
 
 # Il rilascio
@@ -47,9 +47,9 @@ description: Portare un cambiamento di Myono dal codice alla produzione - suite 
      Il ramo riscritto si ripubblica con `git push --force-with-lease`, e solo su un ramo nostro.
    - **La pull request verso `main`** si apre quando Luca la chiede o dà il via al rilascio: dice cosa cambia per chi usa
      l'app, i documenti toccati e come è stato provato.
-   - **La revisione indipendente**, per ogni PR che cambia del codice (applicazione, SQL, JavaScript, CSS, app mobile, workflow):
-     un agente che non ha scritto quel codice rilegge il diff della PR e cerca errori di correttezza e di sicurezza. Ogni
-     problema si corregge, o si spiega a Luca perché no. Una PR di soli documenti non la chiede. Non sostituisce il passo 3b.
+   - **La revisione del codice della PR la fa Claude**, con il passo 3b su tutto il diff (Davide, 10/12: *«fai te la revisione
+     del codice ma d'ora in poi non sta obbligatoria sempre, solo quando dico io»*). **Un agente indipendente** che rilegge il
+     diff si chiama solo quando Davide o Luca lo chiedono; fino al 10/12 era per ogni PR di codice.
    - **Il merge, solo con l'ok di Luca**: prima gli si mostra un riepilogo - cosa cambia, esito della revisione, esito
      della CI sull'ultimo commit - e si unisce dopo il suo «ok», con la PR e con **«Rebase and merge»**: i commit del
      ramo arrivano su `main` com'erano, in fila, e in cima resta l'ultimo con il suo messaggio. Un commit di merge
@@ -58,7 +58,7 @@ description: Portare un cambiamento di Myono dal codice alla produzione - suite 
    - Se la rete cade, si riprova con attese crescenti (2, 4, 8, 16 secondi).
 5. **La CI non ferma l'unione, dal 27/11** (Davide: *«D'ora in poi ignora sempre la CI»*, dopo il 26/11 di Luca, *«Unisci
    senza ci»*, e la #223, *«Ignora la ci»*). Si unisce con la suite intera verde in locale (passo 1: le IT e SpotBugs
-   compresi), la revisione indipendente e l'ok; nella risposta si dice com'era la CI - verde, rossa (e cosa), o non partita -
+   compresi), la revisione del codice e l'ok; nella risposta si dice com'era la CI - verde, rossa (e cosa), o non partita -
    perché chi legge sappia cosa non è stato controllato qui (l'immagine con Trivy, Dependency-Check, Gitleaks). Quello che
    segue resta come funziona la CI quando gira.
    **La CI**: il workflow `CI` parte **solo sulle pull request verso `main`**, e a ogni push sul ramo della PR; non parte sul

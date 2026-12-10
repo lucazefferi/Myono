@@ -61,7 +61,7 @@ Chiesto il 24/09: *«mi interessa creare un flusso di lavoro standard»*. Vale p
 5. **Documentare nello stesso commit**, con la tabella qui sopra.
 6. **Un ramo nuovo da `main` per ogni sviluppo nuovo**; una richiesta semplice o legata alla precedente resta sul ramo
    in corso. **Su `main` si arriva solo con una pull request, mai con un push diretto** (Luca, 12/11, come in Fedelix): la CI parte sulla PR, e si unisce
-   con il ramo aggiornato a `main`, la revisione indipendente fatta e l'ok di Luca; **dal 27/11 la CI non ferma l'unione** (Davide: *«ignora sempre la CI»*): conta la suite intera verde in locale, con le IT e SpotBugs, e si dice com'era la CI (skill `rilascio`). Poi deploy `SUCCESS`, che arriva a webapp, iOS e Android. **Un lavoro finito si committa subito** sul
+   con il ramo aggiornato a `main`, la revisione del codice e l'ok di Luca (**dal 10/12 la revisione la fa Claude stesso; quella di un agente indipendente solo quando Davide o Luca la chiedono**); **dal 27/11 la CI non ferma l'unione** (Davide: *«ignora sempre la CI»*): conta la suite intera verde in locale, con le IT e SpotBugs, e si dice com'era la CI (skill `rilascio`). Poi deploy `SUCCESS`, che arriva a webapp, iOS e Android. **Un lavoro finito si committa subito** sul
    suo ramo (27/09). **Un'interfaccia nuova si mostra prima** (30/09: *«attendi mia
    conferma per fare push e merge su main, prima voglio i mockup»*): mock o catture, poi si aspetta il via.
    **Prima di ogni push, una revisione del codice** di quello che si spinge, e i dubbi si dicono (Luca, 08/11; skill `rilascio`, passo 3b). **Dopo ogni unione su `main` la risposta dice la versione da vedere in app** (Davide, 27/11; skill `rilascio`, passo 8).
