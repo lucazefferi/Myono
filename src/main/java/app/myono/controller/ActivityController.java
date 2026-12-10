@@ -93,7 +93,19 @@ public class ActivityController {
         // «Carica foto o file .FIT» in fondo alla pagina (24/10, Luca: «Anche nella pagina dell'allenamento»): ?dati apre il
         // suo foglio, come sulla home.
         model.addAttribute("openSheet", DashboardController.addDataSheet(dati));
+        // «Muscoli al lavoro» (10/12): only for a gym workout done here, through the session behind the activity.
+        if (muscleWork != null) {
+            muscleWork.ofActivity(user.id(), id).ifPresent(map -> model.addAttribute("muscleMap", map));
+        }
         return "activity/detail";
+    }
+
+    /** Injected by setter, like the map on the workout page: the hand-built controllers of the tests draw none. */
+    private app.myono.service.MuscleWork muscleWork;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    void setMuscleWork(app.myono.service.MuscleWork muscleWork) {
+        this.muscleWork = muscleWork;
     }
 
     /**

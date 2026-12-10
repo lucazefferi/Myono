@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<body>
+<!--/*
+  «Muscoli al lavoro» (10/12, Davide): the athlete's silhouette, front and back, from the drawing he sent, with the muscle
+  groups that worked coloured from blue to red (MuscleWork). The spots are ellipses blurred so that neighbouring groups
+  blend, multiplied onto the white figure so that the drawing's lines stay visible, and masked by the figure itself. No
+  style attributes: style-src 'self' blocks them, so the blend and the sizes are in app.css.
+  Used on the page of a finished gym workout and on the page of its activity; the caller wraps it in its own th:if.
+*/-->
+<section th:fragment="card(map)" class="card muscle-map">
+    <p class="eyebrow muscle-map-eyebrow" th:text="#{musclemap.eyebrow}">Cosa hai allenato</p>
+    <h3 th:text="#{musclemap.title}">Muscoli al lavoro</h3>
+    <div class="muscle-map-figures">
+        <figure class="muscle-map-figure" th:each="view : ${ {'front', 'back'} }"
+                th:with="side=${view == 'front'} ? #{musclemap.front} : #{musclemap.back},
+                         picture=@{${map.image(view)}}, blur=${map.blur()}">
+            <svg role="img" xmlns="http://www.w3.org/2000/svg"
+                 th:attr="viewBox='0 0 ' + ${map.width()} + ' ' + ${map.height()},
+                          aria-label=#{musclemap.figureLabel(${side})}">
+                <defs>
+                    <mask th:id="'muscle-mask-' + ${view}">
+                        <image x="0" y="0" th:attr="href=${picture}, width=${map.width()}, height=${map.height()}"/>
+                    </mask>
+                    <filter th:id="'muscle-blur-' + ${view}" x="-20%" y="-20%" width="140%" height="140%">
+                        <feGaussianBlur th:attr="stdDeviation=${blur}"/>
+                    </filter>
+                </defs>
+                <image x="0" y="0" th:attr="href=${picture}, width=${map.width()}, height=${map.height()}"/>
+                <g class="muscle-map-heat" th:attr="mask='url(#muscle-mask-' + ${view} + ')'">
+                    <g th:attr="filter='url(#muscle-blur-' + ${view} + ')'">
+                        <ellipse th:each="spot : ${map.spots(view)}"
+                                 th:attr="cx=${spot.cx()}, cy=${spot.cy()}, rx=${spot.rx()}, ry=${spot.ry()},
+                                          fill=${spot.colour()}, transform=${spot.transform()}"/>
+                    </g>
+                </g>
+            </svg>
+            <figcaption th:text="${side}">Fronte</figcaption>
+        </figure>
+    </div>
+    <div class="muscle-map-scale" aria-hidden="true">
+        <span th:text="#{musclemap.less}">meno</span><span class="muscle-map-bar"></span><span th:text="#{musclemap.more}">più</span>
+    </div>
+    <p class="muscle-map-how muted" th:text="#{musclemap.how(${map.totalLabel(#locale)})}">Rosso il gruppo che ha lavorato di più.</p>
+    <ul class="muscle-map-list">
+        <th:block th:each="group : ${map.top(6)}">
+            <li th:replace="~{fragments/muscle-map :: row(${group})}"></li>
+        </th:block>
+    </ul>
+    <th:block th:unless="${map.rest(6).isEmpty()}">
+        <details class="muscle-map-more">
+            <summary th:text="#{musclemap.all(${map.groups().size()})}">Tutti gli 11 gruppi</summary>
+            <ul class="muscle-map-list">
+                <th:block th:each="group : ${map.rest(6)}">
+                    <li th:replace="~{fragments/muscle-map :: row(${group})}"></li>
+                </th:block>
+            </ul>
+        </details>
+    </th:block>
+</section>
+
+<!--/* One group: the dot in its colour (an SVG circle, whose fill is an attribute and not a style), the name, the share
+     and the kg. */-->
+<li th:fragment="row(group)" class="muscle-map-row"
+    th:with="name=#{${'musclemap.muscle.' + group.muscle().name()}}">
+    <svg class="muscle-map-dot" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="6" th:attr="fill=${group.colour()}"/></svg>
+    <span class="muscle-map-name" th:text="${name}">Quadricipiti</span>
+    <b th:text="${group.percent()} + '%'">26%</b>
+    <span class="muscle-map-kg muted" th:text="#{musclemap.kg(${group.kgLabel(#locale)})}">2.324 kg</span>
+</li>
+</body>
+</html>

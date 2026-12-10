@@ -330,6 +330,11 @@
             No comment available for this workout.
         </p>
     </div>
+    <!--/* «Muscoli al lavoro» (10/12, Davide): between the coach's summary and «Cosa hai fatto», on a finished gym workout
+         that has something to draw (muscleMap, from MuscleWork). */-->
+    <th:block th:if="${workout.isFinished() and muscleMap != null}">
+        <section th:replace="~{fragments/muscle-map :: card(${muscleMap})}"></section>
+    </th:block>
     <h2 class="home-section-title session-done-title" th:if="${workout.isFinished() and !workout.usesBlocks()}"
         th:text="#{session.recap.heading}">What you did</h2>
 
