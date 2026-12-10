@@ -133,6 +133,23 @@ public class TrainingPlanService {
     }
 
     /**
+     * The muscle group of a hand-written exercise, from the list of its card (10/12, Davide: «si deve sempre chiedere quale
+     * gruppo muscolare colpisce [...] sia che lo inserisca durante l'esecuzione, sia che lo inserisca durante la creazione
+     * delle schede»). A row the form did not send a group for keeps its own; one linked to the catalogue has none.
+     *
+     * @return true when the group changed, and the exercise is to be read again
+     */
+    private static boolean chooseMuscle(TrainingPlanExercise item, PlanSaveForm.ExerciseRow row) {
+        String before = item.getMuscle();
+        if (item.getCatalogId() != null) {
+            item.muscle(null);
+        } else if (row.getMuscle() != null) {
+            item.muscle(MuscleWork.groupNamed(row.getMuscle()).map(Enum::name).orElse(null));
+        }
+        return !java.util.Objects.equals(before, item.getMuscle());
+    }
+
+    /**
      * The first few schedules of the athlete's library, for the dashboard card.
      *
      * <p>Returns records rather than entities: {@code open-in-view} is off, so an entity reaching a
@@ -964,6 +981,7 @@ public class TrainingPlanService {
 
             TrainingPlanExercise added = addNamed(plan, userId, row.getName(),
                     clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES), row.getCatalogId());
+            chooseMuscle(added, row);
 
             int addedSets = 0;
             if (row.getSets() != null) {
@@ -1479,6 +1497,7 @@ public class TrainingPlanService {
                 item = addNamed(plan, userId, row.getName(), clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES),
                         row.getCatalogId());
             }
+            chooseMuscle(item, row);
             writeTheSets(item, row);
             if (fresh) {
                 // Una voce nuova, come «+ Aggiungi esercizio» della carta di prima: se l'esercizio è già stato fatto, i chili
@@ -1647,7 +1666,7 @@ public class TrainingPlanService {
                 app.myono.dto.ExerciseKey was = app.myono.dto.ExerciseKey.ofLine(item.getCatalogId(), before);
                 item.update(exerciseName(row.getName()), clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES));
                 links.follow(item, before, row.getCatalogId(), userId);
-                renamed |= !item.getName().equals(before);
+                renamed |= !item.getName().equals(before) | chooseMuscle(item, row);
                 if (!app.myono.dto.ExerciseKey.ofLine(item.getCatalogId(), item.getName()).equals(was)) {
                     // Un altro esercizio sulla stessa riga: il consiglio di salire era di quello di prima.
                     item.setCoachRaiseStep(null);
@@ -1858,7 +1877,7 @@ public class TrainingPlanService {
                 exercise.getSets().stream()
                         .map(set -> new PlanSetView(set.getId(), set.getPosition(), set.getReps(),
                                 set.getWeightKg(), set.getRestSeconds(), set.getRestUpToSeconds()))
-                        .toList(), exercise.getCatalogId());
+                        .toList(), exercise.getCatalogId(), exercise.getMuscle());
     }
 
     /**

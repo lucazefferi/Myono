@@ -39,7 +39,6 @@ import app.myono.event.PlanExercisesWritten;
 import app.myono.model.SportType;
 import app.myono.model.TrainingPlan;
 import app.myono.model.TrainingPlanBlock;
-import app.myono.model.TrainingPlanExercise;
 import app.myono.model.WorkoutBlockLog;
 import app.myono.model.WorkoutBlockRep;
 import app.myono.model.WorkoutExerciseLog;
@@ -1194,36 +1193,41 @@ public class WorkoutSessionService {
                         plans.findByIdAndUserId(planId, userId)
                                 .flatMap(plan -> plan.exercise(exercise.getPlanExerciseId()))
                                 .ifPresent(line -> line.muscle(chosen));
+                        events.publishEvent(new app.myono.event.PlanExercisesWritten(userId));
                     }
                 });
     }
 
     /**
-     * What the list of an exercise the catalogue does not know starts on: the athlete's choice, or else the group the model
-     * read from the name (the zones of {@link ExerciseReader}), or nothing. By exercise of the workout.
+     * What the list of a hand-written exercise starts on: the athlete's choice, or else the main group of the catalogue
+     * exercise its name is ({@link ExerciseCatalog#recognised}), or nothing. Java only (10/12). By exercise of the workout.
      */
     @Transactional(readOnly = true)
     public Map<UUID, String> muscleChoices(UUID userId, UUID sessionId) {
         Map<UUID, String> choices = new java.util.HashMap<>();
         sessions.findByIdAndUserId(sessionId, userId).ifPresent(session -> {
-            Map<UUID, TrainingPlanExercise> lines = new java.util.HashMap<>();
-            if (session.getPlanId() != null) {
-                plans.findByIdAndUserId(session.getPlanId(), userId)
-                        .ifPresent(plan -> plan.getExercises().forEach(line -> lines.put(line.getId(), line)));
-            }
             for (WorkoutExerciseLog exercise : session.getExercises()) {
-                String choice = exercise.getMuscle();
-                if (choice == null && exercise.getPlanExerciseId() != null) {
-                    TrainingPlanExercise line = lines.get(exercise.getPlanExerciseId());
-                    choice = line == null ? null : line.getLoadedZones()
-                            .flatMap(MuscleWork::mainOf).map(Enum::name).orElse(null);
+                if (exercise.getCatalogId() != null) {
+                    continue;
                 }
+                String choice = exercise.getMuscle() != null ? exercise.getMuscle()
+                        : catalog == null ? null : catalog.recognised(exercise.getExerciseName())
+                                .flatMap(found -> found.primaryMuscles().stream().findFirst())
+                                .map(Enum::name).orElse(null);
                 if (choice != null) {
                     choices.put(exercise.getId(), choice);
                 }
             }
         });
         return choices;
+    }
+
+    /** The catalogue, for the cue and the group of a hand-written exercise. A setter, like {@link #setStarts}. */
+    private ExerciseCatalog catalog;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setCatalog(ExerciseCatalog catalog) {
+        this.catalog = catalog;
     }
 
     /**
@@ -2097,35 +2101,68 @@ public class WorkoutSessionService {
     // ---------- «Come si esegue» nell'esecuzione ----------
 
     /**
-     * La spiegazione di ogni esercizio della seduta, quella che la scheda ha sotto «Come si esegue»: la stessa, letta
-     * dalla scheda (Luca, 12/10: <i>«inserisci un comando rapido per ottenere la stessa identica spiegazione anche nella
-     * sezione per l'esecuzione»</i>). Letta e non copiata nella seduta: una correzione sulla scheda arriva anche alla
-     * seduta aperta, e niente si scrive due volte.
+     * La spiegazione di ogni esercizio della seduta. Prima quella della scheda, sotto «Come si esegue» (Luca, 12/10: <i>«la
+     * stessa identica spiegazione anche nella sezione per l'esecuzione»</i>), letta e non copiata: una correzione sulla scheda
+     * arriva anche alla seduta aperta. Poi quella scritta in palestra per un esercizio aggiunto a mano (V281). Poi, dal 10/12,
+     * quella del catalogo per l'esercizio che la riga è, collegata o riconosciuta per nome (Davide: «è sparito "come si
+     * esegue" ovunque. Come si esegue è importante, perché nella versione B2B ci sarà quello che gli ha scritto il PT»).
      *
-     * <p>Solo per un esercizio della scheda che oggi è ancora lui: uno sostituito per oggi si fa in un altro modo, e la
-     * spiegazione dello squat sopra al goblet squat sarebbe sbagliata. Né per uno aggiunto in palestra, che una voce
-     * della scheda non ce l'ha. Seduta e scheda dell'atleta: la proprietà sta nelle due query.
+     * <p>La scheda solo per un esercizio che oggi è ancora lui: uno sostituito per oggi si fa in un altro modo, e la
+     * spiegazione dello squat sopra al goblet squat sarebbe sbagliata. Seduta e scheda dell'atleta: la proprietà sta nelle
+     * due query.
      *
      * @return per id della riga della seduta, solo le spiegazioni non vuote
      */
     @Transactional(readOnly = true)
     public Map<UUID, String> howTo(UUID userId, UUID sessionId) {
-        return sessions.findByIdAndUserId(sessionId, userId)
-                .filter(session -> session.getPlanId() != null)
-                .flatMap(session -> plans.findByIdAndUserId(session.getPlanId(), userId).map(plan -> {
-                    Map<UUID, String> how = new java.util.HashMap<>();
-                    for (WorkoutExerciseLog exercise : session.getExercises()) {
-                        if (exercise.getPlanExerciseId() == null || exercise.getReplacedFrom() != null) {
-                            continue;
-                        }
-                        plan.exercise(exercise.getPlanExerciseId())
-                                .map(app.myono.model.TrainingPlanExercise::getNotes)
-                                .filter(notes -> !notes.isBlank())
-                                .ifPresent(notes -> how.put(exercise.getId(), notes));
+        String language = org.springframework.context.i18n.LocaleContextHolder.getLocale().getLanguage();
+        return sessions.findByIdAndUserId(sessionId, userId).map(session -> {
+            Optional<TrainingPlan> plan = session.getPlanId() == null ? Optional.empty()
+                    : plans.findByIdAndUserId(session.getPlanId(), userId);
+            Map<UUID, String> how = new java.util.HashMap<>();
+            for (WorkoutExerciseLog exercise : session.getExercises()) {
+                Optional<String> fromThePlan = exercise.getPlanExerciseId() == null || exercise.getReplacedFrom() != null
+                        ? Optional.empty()
+                        : plan.flatMap(found -> found.exercise(exercise.getPlanExerciseId()))
+                                .map(app.myono.model.TrainingPlanExercise::getNotes);
+                fromThePlan.filter(notes -> !notes.isBlank())
+                        .or(() -> Optional.ofNullable(exercise.getHowTo()).filter(notes -> !notes.isBlank()))
+                        .or(() -> catalog == null ? Optional.empty()
+                                : catalog.find(exercise.getCatalogId())
+                                        .or(() -> catalog.recognised(exercise.getExerciseName()))
+                                        .map(found -> found.cue(language)))
+                        .ifPresent(text -> how.put(exercise.getId(), text));
+            }
+            return Map.copyOf(how);
+        }).orElseGet(Map::of);
+    }
+
+    /**
+     * What the athlete writes under «Come si esegue» of a hand-written exercise (10/12, Davide: «si deve mettere [...] un box
+     * per mettere un appunto su come eseguire l'esercizio»): on the exercise of the schedule when it comes from one, so the
+     * next workouts and the schedule page read it; on the workout's row when it was added at the gym. In any state of the
+     * workout, like the muscle group.
+     */
+    @Transactional
+    public void writeHowTo(UUID userId, UUID sessionId, UUID exerciseLogId, String text) {
+        String clean = clean(text, TextLimits.EXERCISE_NOTES);
+        sessions.findByIdAndUserId(sessionId, userId)
+                .flatMap(session -> session.getExercises().stream()
+                        .filter(exercise -> exercise.getId().equals(exerciseLogId)).findFirst())
+                .filter(exercise -> exercise.getCatalogId() == null)
+                .ifPresent(exercise -> {
+                    UUID planId = exercise.getSession().getPlanId();
+                    Optional<app.myono.model.TrainingPlanExercise> line =
+                            planId == null || exercise.getPlanExerciseId() == null || exercise.getReplacedFrom() != null
+                                    ? Optional.empty()
+                                    : plans.findByIdAndUserId(planId, userId)
+                                            .flatMap(plan -> plan.exercise(exercise.getPlanExerciseId()));
+                    if (line.isPresent()) {
+                        line.get().update(line.get().getName(), clean);
+                    } else {
+                        exercise.howTo(clean);
                     }
-                    return Map.copyOf(how);
-                }))
-                .orElseGet(Map::of);
+                });
     }
 
     // ---------- gambe pesanti prima di una corsa dura ----------

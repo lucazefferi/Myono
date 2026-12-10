@@ -36,7 +36,6 @@ class EveryCoachKeepsTheHealthBoundaryTest {
     private static final Map<String, String> EXEMPT = Map.of(
             "ChatService.java", "il prompt e' SecureCoachPrompt.systemPrompt, provato qui sotto dal vivo",
             "SelfReportNotes.java", "estrae una nota da cio' che l'atleta ha scritto, non consiglia",
-            "ExerciseReader.java", "classifica il carico di un esercizio, risponde in JSON",
             "GoalTextReader.java", "legge l'obiettivo scritto dall'atleta, risponde in JSON",
             "ScheduleVisionService.java", "trascrive una scheda fotografata, di palestra o a blocchi, in JSON",
             "PlanNoteReader.java", "traduce il riquadro di «Nuovo piano» in giorni della settimana e discipline del piano,"
@@ -142,9 +141,6 @@ class EveryCoachKeepsTheHealthBoundaryTest {
                     + " said con topicPolicy.screen prima che vada nella richiesta, e se non passa non si mostra",
             "ChatService.java", "callModel prepara la chiamata; il turno che la chiama controlla la"
                     + " risposta prima di salvarla (NoDietLeavesTheChatTest)",
-            "ExerciseReader.java", "il carico e' un'etichetta da un elenco chiuso; l'alternativa piu'"
-                    + " leggera, l'unico testo libero, si controlla in parse"
-                    + " (TheModelsFreeTextIsCheckedTest)",
             "SafeRewrite.java", "rewrite fa la chiamata; withinTheBoundary controlla ogni riscrittura con le"
                     + " regole e il secondo controllo, mealWithinTheBoundary con la regola della descrizione del"
                     + " pasto, prima di restituirla (SafeRewriteTest, TheModelsFreeTextIsCheckedTest)",

@@ -216,7 +216,7 @@
                     <details class="plan-read-fold" data-plan-read-fold>
                         <summary class="plan-create-exercise-summary has-thumb plan-read-summary">
                             <span class="exercise-thumb-slot"
-                                  th:with="photo=${exercisePhotos?.withPhotos(exercise.catalogId())}">
+                                  th:with="photo=${exercisePhotos?.withPhotos(exercise.catalogId(), exercise.name())}">
                                 <th:block th:replace="~{fragments/exercise-photo :: thumb(${photo})}"></th:block>
                             </span>
                             <span class="plan-create-exercise-summary-copy">
@@ -229,7 +229,7 @@
                         </summary>
                         <div class="plan-read-top gym-card-top">
                             <span class="exercise-thumb-slot"
-                                  th:with="photo=${exercisePhotos?.withPhotos(exercise.catalogId())}">
+                                  th:with="photo=${exercisePhotos?.withPhotos(exercise.catalogId(), exercise.name())}">
                                 <th:block th:replace="~{fragments/exercise-photo :: thumb(${photo})}"></th:block>
                             </span>
                             <div class="plan-line-name">
@@ -339,7 +339,7 @@
                          posto segnato data-exercise-thumb; data-exercise-thumb-id dice l'id della miniatura che c'e'
                          (nessuno: il manubrio). */-->
                     <span class="exercise-thumb-slot" data-exercise-thumb
-                          th:with="photo=${exercisePhotos?.withPhotos(ex.catalogId())}"
+                          th:with="photo=${exercisePhotos?.withPhotos(ex.catalogId(), ex.name())}"
                           th:attr="data-exercise-thumb-id=${ex.catalogId()}">
                         <th:block th:replace="~{fragments/exercise-photo :: thumb(${photo})}"></th:block>
                     </span>
@@ -394,17 +394,18 @@
                         </summary>
                         <p class="explain-body" th:text="#{exercise.catalog.why}">Why a name from the list.</p>
                     </details>
+                    <label th:replace="~{fragments/muscle-ask :: ask(${'exercises[' + exRow.index + '].muscle'},
+                            ${exercisePhotos?.groupOf(ex.name())}, ${ex.catalogId() != null})}"></label>
 
                     <label class="plan-create-field plan-create-exercise-notes">
-                        <span class="plan-field-label"
-                              th:text="#{plan.createWizard.exerciseNotes}">Exercise notes</span>
+                        <span class="plan-field-label" th:text="#{plan.read.how}">Come si esegue</span>
                         <!--/* th:text e non th:value: un textarea tiene il suo contenuto fra i
                              tag, e th:value su un textarea non scrive niente senza dare errore. */-->
                         <textarea th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NOTES}" rows="4"
                                   th:name="'exercises[' + ${exRow.index} + '].notes'"
                                   th:text="${ex.notes()}"
                                   th:attr="placeholder=#{plan.createWizard.notesPlaceholder},
-                                           aria-label=#{plan.createWizard.exerciseNotes}"></textarea>
+                                           aria-label=#{plan.read.how}"></textarea>
                     </label>
 
                     <!--/* Le serie come nella carta della scheda e del tracker (Luca, 05/10: la creazione guidata
@@ -545,12 +546,13 @@
                         <p class="explain-body" th:text="#{exercise.catalog.why}">Why a name from the list.</p>
                     </details>
 
+                    <label th:replace="~{fragments/muscle-ask :: ask(null, null, false)}"></label>
+
                     <label class="plan-create-field plan-create-exercise-notes">
-                        <span class="plan-field-label"
-                              th:text="#{plan.createWizard.exerciseNotes}">Exercise notes</span>
+                        <span class="plan-field-label" th:text="#{plan.read.how}">Come si esegue</span>
                         <textarea th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_NOTES}" rows="4"
                                   th:attr="placeholder=#{plan.createWizard.notesPlaceholder},
-                                           aria-label=#{plan.createWizard.exerciseNotes}"></textarea>
+                                           aria-label=#{plan.read.how}"></textarea>
                     </label>
 
                     <div class="plan-create-set-block">

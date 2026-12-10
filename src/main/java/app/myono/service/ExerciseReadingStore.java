@@ -28,13 +28,19 @@ class ExerciseReadingStore {
 
     /**
      * Un esercizio da leggere, per id e con il nome di adesso, e l'esercizio del catalogo a cui il nome è collegato
-     * (null se non lo è): quello non si legge, si copia dal catalogo.
+     * (null se non lo è): quello non si legge, si copia dal catalogo. E il gruppo muscolare scelto dall'atleta per un
+     * nome libero (V281), o null.
      */
-    record Pending(UUID id, String name, String catalogId) {
+    record Pending(UUID id, String name, String catalogId, String muscle) {
+
+        /** Senza gruppo scelto. */
+        Pending(UUID id, String name, String catalogId) {
+            this(id, name, catalogId, null);
+        }
 
         /** Un nome libero, senza catalogo. */
         Pending(UUID id, String name) {
-            this(id, name, null);
+            this(id, name, null, null);
         }
     }
 
@@ -64,7 +70,8 @@ class ExerciseReadingStore {
     public List<Pending> pending(UUID userId) {
         return exercises.toRead(userId, TrainingPlanService.NEW_EXERCISE_NAME,
                         PageRequest.of(0, MOST_PER_ROUND)).stream()
-                .map(exercise -> new Pending(exercise.getId(), exercise.getName(), exercise.getCatalogId()))
+                .map(exercise -> new Pending(exercise.getId(), exercise.getName(), exercise.getCatalogId(),
+                        exercise.getMuscle()))
                 .toList();
     }
 

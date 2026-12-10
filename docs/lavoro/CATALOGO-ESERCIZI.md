@@ -897,3 +897,11 @@ tabella della §5.9. Davide la rivede (`DA-FARE.md` §33): togliere, aggiungere,
 - [La forza pesante negli sport di resistenza, sintesi che riprende Rønnestad e Mujika 2014](https://www.frontiersin.org/articles/10.3389/fspor.2022.860685/full)
 - [La spalla dei nuotatori e il lavoro a secco sui rotatori](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10679734/)
 - [Le otto stazioni dell'Hyrox](https://fitnessvolt.com/roxrace/stations/)
+
+## Il nome scritto a mano riconosciuto (10/12)
+
+`ExerciseCatalog.recognised(nome)` riconosce in Java un nome scritto a mano: la chiave (nome o sinonimo) più specifica le cui
+parole, senza le parole di legame, cominciano tutte come una parola del nome; una chiave di una parola sola solo come prima
+parola. Dà la miniatura, la spiegazione e il gruppo di partenza di una riga scritta a mano, senza collegarla. Un nome vero che non
+si riconosce o si riconosce male si aggiusta con un sinonimo qui, non con una regola nuova (`docs/DECISIONI.md`, 2026-12-10 (10)).
+

@@ -95,6 +95,8 @@ public class PlanSaveForm {
         /** L'id del catalogo scelto dalla lista, o null: lo controlla {@code CatalogLink}, non il modulo. */
         private String catalogId;
         private String notes;
+        /** The muscle group of a hand-written exercise, from its list (10/12); ignored on one linked to the catalogue. */
+        private String muscle;
         private List<SetRow> sets = new ArrayList<>();
 
         public UUID getId() {
@@ -119,6 +121,14 @@ public class PlanSaveForm {
 
         public void setCatalogId(String catalogId) {
             this.catalogId = catalogId;
+        }
+
+        public String getMuscle() {
+            return muscle;
+        }
+
+        public void setMuscle(String muscle) {
+            this.muscle = muscle;
         }
 
         public String getNotes() {

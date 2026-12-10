@@ -256,6 +256,37 @@ window.myonoSchermoAcceso = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * Il gruppo di un esercizio scritto a mano (10/12).
+ *
+ * Sulla carta di una scheda, in creazione o salvata, la domanda «Che gruppo muscolare allena?» c'e' solo per un nome
+ * libero (fragments/muscle-ask.html): quando il nome sceglie un esercizio dal menu l'id accanto si riempie e la domanda
+ * se ne va; quando diventa un nome libero l'id si svuota e la domanda torna. La tendina vuota ha il suo colore finche'
+ * non si sceglie (.is-empty).
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  function aggiorna(event) {
+    var target = event.target;
+    if (!target || !target.closest) return;
+    var tendina = target.closest('[data-muscle-field], .session-muscle-select');
+    if (tendina) tendina.classList.toggle('is-empty', !tendina.value);
+    var campo = target.closest('[data-catalog-field]');
+    if (!campo) return;
+    var carta = campo.closest('[data-plan-create-exercise-row], [data-plan-line]');
+    var domanda = carta && carta.querySelector('[data-muscle-ask]');
+    var idCampo = campo.parentNode && campo.parentNode.querySelector('[data-catalog-id]');
+    if (!idCampo) idCampo = carta && carta.querySelector('[data-catalog-id]');
+    if (!domanda || !idCampo) return;
+    domanda.hidden = !!idCampo.value;
+  }
+
+  document.addEventListener('catalog-picked', aggiorna);
+  document.addEventListener('change', aggiorna);
+  document.addEventListener('input', aggiorna);
+})();
+
+/* ---------------------------------------------------------------------------
  * Il tablet gira (09/11).
  *
  * La webapp installata sta in verticale (manifest.json, "orientation": "portrait"): sul telefono girata si stringeva in
@@ -7830,6 +7861,8 @@ window.myonoDito = (function () {
       // L'esercizio scelto dal menu a tendina viaggia con il suo nome, nella stessa riga.
       if (catalog) catalog.name = 'exercises[' + exerciseIndex + '].catalogId';
       if (notes) notes.name = 'exercises[' + exerciseIndex + '].notes';
+      var muscle = exercise.querySelector('[data-muscle-field]');
+      if (muscle) muscle.name = 'exercises[' + exerciseIndex + '].muscle';
 
       // Per marcatore e non per inputmode: la riga ha tre campi da quando ci sono anche le
       // ripetizioni, e distinguerli per "decimal" contro "numeric" era gia' un indovinello - il

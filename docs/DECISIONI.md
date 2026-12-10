@@ -646,6 +646,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-10 (7) — L'esecuzione della scheda più corta: «Trend» fra i comandi, un esercizio aperto alla volta, «Gamba singola» / «Braccio singolo» con due spunte, e l'appunto che si memorizza
 - 2026-12-10 (8) — «Muscoli al lavoro»: la silhouette dell'atleta con i gruppi colorati per quota del tonnellaggio, nella pagina dell'allenamento
 - 2026-12-10 (9) — Il catalogo da 282 a 462 esercizi, i comandi in fondo sotto la tastiera, meno spiegazioni, e la risposta sotto ogni lettura del coach
+- 2026-12-10 (10) — Gli esercizi scritti a mano senza modello: Java riconosce il nome, l'atleta sceglie il gruppo e scrive come si esegue; «Come si esegue» torna ovunque
 
 ### Nutrizione, peso, check-up e salute
 
@@ -60301,19 +60302,12 @@ il dietro»*); il quarto con le sue, che ha mandato lui (*«Usa queste»*), con 
 
 **Prove**: `MuscleWorkTest` (principali e aiutanti, il peso corporeo, «Gamba singola», quello che non si colloca, la scala).
 
-**Sera, l'esercizio scritto a mano** (Davide: *«il modello deve capire quell'esercizio scritto a cosa, che muscoli allena. Se
-non può capirlo [...] qualsiasi esercizio scritto a mano si deve chiedere all'utente di inserire che gruppo muscolare tocca
-tramite un menu a tendina»*, con la frase che dice a cosa serve). Prima un esercizio che il catalogo non riconosce non colorava
-niente. Ora la carta di ogni esercizio che il catalogo non colloca ha, sopra le serie, «Che gruppo muscolare allena? Così il
-riepilogo e il coach sanno cosa hai fatto.» e una tendina con i diciotto gruppi. Parte da quello che il modello ha già letto nel
-nome quando la scheda è stata scritta (le zone di `ExerciseReader`, 04/11, tradotte in gruppi: le articolazioni no; il gruppo
-più grande davanti), altrimenti vuota. La scelta vale per la seduta e resta sulla riga della scheda (V281,
-`workout_exercise_notes.muscle` e `training_plan_exercises.muscle`), quindi la prossima volta parte già scelta; si cambia anche
-a seduta finita, perché decide «Muscoli al lavoro». Nel conto: il gruppo scelto, pieno; senza scelta, tutti i gruppi letti dal
-modello, pieni; senza niente, l'esercizio resta fuori. Nessuna chiamata in più al modello: la lettura del nome c'era già.
-**Prove**: `MuscleWorkTest` (il gruppo scelto, una scelta che non è un gruppo, il gruppo principale fra le zone).
+**Sera, l'esercizio scritto a mano**: prima un esercizio che il catalogo non riconosceva non colorava niente. Ora conta sul
+gruppo che l'atleta sceglie dalla tendina della sua carta, o, senza scelta, sull'esercizio del catalogo che il nome è, letto da
+Java: il modello non c'entra (2026-12-10 (10)).
 
-*Non fatto, di proposito*: un esercizio che il catalogo non riconosce e senza gruppo, né scelto né letto, non colora niente; uno a
+*Non fatto, di proposito*: un esercizio scritto a mano senza gruppo scelto e con un nome che il catalogo non riconosce non colora
+niente; uno a
 tempo o a metri (un plank, una slitta) nemmeno, perché ripetizioni × kg lì non vuol dire niente. Le posizioni dei gruppi sono a
 occhio sul suo disegno: da ritoccare sulle catture se un gruppo cade fuori posto. Le immagini vengono dalla sua cattura a
 risoluzione ridotta: con il file originale si rifanno uguali.
@@ -60344,3 +60338,65 @@ Davide, 10/12 sera, con quattro catture.
 
 *Non fatto, di proposito*: la riga per rispondere sotto il riepilogo della seduta (nella sua pagina) non c'è ancora: il riepilogo
 non è un consiglio della Home, e la chat sa ricevere solo quelli.
+
+## 2026-12-10 (10) — Gli esercizi scritti a mano senza modello: Java riconosce il nome, l'atleta sceglie il gruppo e scrive come si esegue; «Come si esegue» torna ovunque
+
+Davide, la sera del 10/12, con tre catture: la scheda «Metabolico» con nove esercizi su dieci senza immagine (*«guarda quanti
+esercizi senza immagine»*), l'esecuzione senza «Come si fa» (*«è sparito "come si esegue" ovunque. Come si esegue è importante,
+perché nella versione B2B ci sarà quello che gli ha scritto il PT, come eseguirlo, quindi deve tornare»*) e una riga chiusa con il
+nome finito sotto il quadratino del numero. Poi: *«Quando un utente inserisce un esercizio a mano, togliamo del tutto il richiamo
+al modello di AI. Se riesci a interpretarlo già va bene. Comunque in ogni caso, ogni volta che un esercizio viene inserito a mano,
+se non viene selezionato da quelli già consigliati dal database [...] si deve sempre chiedere quale gruppo muscolare colpisce, sia
+che lo inserisca durante l'esecuzione, sia che lo inserisca durante la creazione delle schede, e si deve mettere [...] un box per
+mettere un appunto su come eseguire l'esercizio.»* E Luca, sui muscoli: *«una mappa con chiave valore, gruppo muscolare e numero,
+in base a numero sceglie il colore [...] basta Java per farlo. Può prendere spunto dal json del catalogo»*.
+
+Cosa c'era che non andava:
+
+- **Le immagini mancavano perché la riga non era collegata.** La miniatura si cercava solo per id del catalogo; un nome scritto a
+  mano, o letto da una foto, non ne ha. «Leg extension BFR», «Tirate al viso», «Femorali alla macchina» restavano il manubrio.
+- **«Come si fa» c'era solo con una nota della scheda.** `WorkoutSessionService.howTo` leggeva solo `training_plan_exercises.notes`:
+  una scheda senza note non aveva il comando su nessun esercizio, anche quando il catalogo sa come si fa.
+- **Un esercizio scritto a mano andava al modello** (`ExerciseReader`, `service:exercise-load`, dal 04/11 anche per le zone).
+
+Cosa cambia:
+
+- **`ExerciseCatalog.recognised(nome)`**: Java riconosce un nome scritto a mano dai nomi e dai sinonimi del catalogo. Vince la
+  chiave più specifica le cui parole (senza «con», «al», «su»...) cominciano tutte come una parola del nome: «Leg extension BFR»
+  è il leg extension, «Crunch con peso» il crunch con peso. Una chiave di una parola sola vale solo come prima parola del nome,
+  o «Distensioni presa stretta» sarebbe stata la pressa e «Rematore con barra lat» la lat machine. Cinque sinonimi nuovi nel
+  catalogo, dalle schede vere (tirate al viso, croci al cavo basso, femorali alla macchina, distensioni presa stretta, rematore
+  busto eretto). Il riconoscimento dà la **miniatura** (`withPhotos(id, nome)`, ovunque c'è una miniatura), la **spiegazione del
+  catalogo**, il **punto di partenza della tendina** del gruppo, e il conto di «Muscoli al lavoro» quando l'atleta non ha scelto.
+  La riga resta scritta a mano: niente si collega da solo.
+- **Il modello non legge più gli esercizi.** `ExerciseReader` è tutto Java: un esercizio collegato copia il catalogo; uno scritto
+  a mano prende il carico dalla tabella dei nomi o dall'esercizio riconosciuto, o dal gruppo scelto (gambe e glutei = gambe
+  leggere, addome e lombari = core, il resto parte alta), e le zone dal gruppo scelto o dal catalogo; quello che nessuno sa resta
+  «altro» senza zone, letto. Scegliere il gruppo lo fa rileggere (`TrainingPlanExercise.muscle` azzera `read_name`). Niente più
+  `service:exercise-load`.
+- **Il gruppo si chiede sempre, per ogni esercizio scritto a mano** (senza id del catalogo): nell'esecuzione sopra le serie, anche
+  a seduta finita; sulla carta della scheda salvata e nella creazione guidata, dove la domanda sparisce quando il nome si sceglie
+  dal menu e torna quando diventa libero (`fragments/muscle-ask.html`, app.js). Parte dal gruppo scelto o da quello
+  dell'esercizio riconosciuto; vuota ha il bordo dell'accento finché non si sceglie. Nella scheda il gruppo si salva con la carta
+  (`PlanSaveForm.ExerciseRow.muscle`); su una riga collegata si cancella.
+- **«Come si esegue» per ogni esercizio scritto a mano**: nell'esecuzione un campo sotto il gruppo, che scrive su «Come si esegue»
+  della scheda quando l'esercizio viene da lì, e sulla riga della seduta quando è aggiunto in palestra (V281,
+  `workout_exercise_notes.how_to`); sulla scheda la piega «Come si esegue» è aperta per un esercizio scritto a mano, e vuota
+  mostra in grigio la spiegazione del catalogo; nella creazione guidata il campo «Note esercizio» si chiama «Come si esegue»,
+  perché è lo stesso campo.
+- **«Come si fa» torna ovunque**: per ogni esercizio, la nota della scheda (quella del PT, nella versione B2B), poi quella scritta
+  in palestra, poi quella del catalogo, collegato o riconosciuto. Su un esercizio scritto a mano il comando non c'è: il campo
+  sopra le serie la mostra già.
+- **La riga chiusa** tiene il nome accanto al numero: su due righe se è lungo, poi i puntini.
+- **Il gradiente del mock A** nell'esecuzione: «Termina allenamento», la barra delle serie e la casella «Gamba singola» /
+  «Braccio singolo» spuntata, dall'accento al secondo colore della tavolozza. Solo lì: il vetro degli altri bottoni resta.
+
+**Prove**: `AHandWrittenNameIsRecognisedTest`, `OnlyTheChangedExerciseIsReadTest` (riscritta senza modello: le zone dal gruppo
+scelto, dal catalogo, o vuote), `MuscleWorkTest`. Tolte con il modello: l'alternativa del modello in
+`TheModelsFreeTextIsCheckedTest`, `ExerciseReader` nei registri delle chiamate (`LedgerRecordsSpendTest`,
+`EveryCoachKeepsTheHealthBoundaryTest`).
+
+*Non fatto, di proposito*: un nome scritto a mano che la tabella non conosce e che è gambe pesanti non ha più un'alternativa
+proposta dal modello per il giorno prima di una corsa: resta «togli». La bozza di una scheda proposta da Myono (`ScannedExercise`)
+non porta il gruppo: i suoi esercizi sono del catalogo. Il riconoscimento non collega la riga: una miniatura sbagliata è un
+aiuto sbagliato, un collegamento sbagliato cambierebbe i carichi e il trend.

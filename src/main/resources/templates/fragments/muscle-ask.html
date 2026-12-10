@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="it">
+<body>
+<!--/*
+  The muscle group of a hand-written exercise, on the card of a schedule being created or edited (10/12, Davide: «ogni volta
+  che un esercizio viene inserito a mano, se non viene selezionato da quelli già consigliati dal database [...] si deve
+  sempre chiedere quale gruppo muscolare colpisce [...] sia che lo inserisca durante l'esecuzione, sia che lo inserisca
+  durante la creazione delle schede»). Hidden while the name is linked to the catalogue: app.js («Il gruppo di un esercizio
+  scritto a mano») shows it when the link empties, and hides it when a name is picked from the list. The execution has its
+  own form, which saves on its own (workout-tracker.html).
+
+  field: the name of the select, or null in the template the script clones and renumbers; chosen: the group to start on;
+  linked: true when the row is linked to the catalogue.
+*/-->
+<label th:fragment="ask(field, chosen, linked)" class="plan-create-field muscle-ask" data-muscle-ask
+       th:attr="hidden=${linked} ? 'hidden' : null">
+    <span class="plan-field-label" th:text="#{session.muscle.ask}">Che gruppo muscolare allena?</span>
+    <select class="session-muscle-select" data-muscle-field th:name="${field}"
+            th:classappend="${chosen == null} ? 'is-empty'">
+        <option value="" th:selected="${chosen == null}" th:text="#{session.muscle.none}">Scegli il gruppo muscolare</option>
+        <option th:each="group : ${T(app.myono.dto.CatalogExercise.Muscle).values()}" th:value="${group.name()}"
+                th:selected="${group.name() == chosen}"
+                th:text="#{${'musclemap.muscle.' + group.name()}}">Quadricipiti</option>
+    </select>
+</label>
+</body>
+</html>

@@ -11,9 +11,16 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
  * @param catalogId l'esercizio del catalogo a cui è collegato, o null (04/10): il campo nascosto accanto al nome nella
  *                  carta della scheda. Non va al modello ({@code CoachOperations.getGymPlans}): un id è un
  *                  gettone pagato per niente, e il nome dice già tutto
+ * @param muscle    il gruppo muscolare scelto dall'atleta per un esercizio scritto a mano (V281, 10/12), o null
  */
 public record PlanExerciseView(UUID id, String name, String notes, List<PlanSetView> sets,
-        @JsonIgnore String catalogId) {
+        @JsonIgnore String catalogId, @JsonIgnore String muscle) {
+
+    /** Without a chosen group: every row of the catalogue, and the tests. */
+    public PlanExerciseView(UUID id, String name, String notes, List<PlanSetView> sets, String catalogId) {
+        this(id, name, notes, sets, catalogId, null);
+    }
+
     /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
     public PlanExerciseView {
         sets = sets == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(sets));
