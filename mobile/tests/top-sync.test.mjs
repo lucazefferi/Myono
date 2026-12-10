@@ -186,7 +186,10 @@ test('a read that worked: the arrows keep turning while the ring closes, then th
   assert.equal(top.classes.has('is-done'), true);
   assert.equal(clock.fire(5000), true);
   assert.equal(top.classes.has('is-done'), false);
-  assert.equal([...clock.pending.values()].some((t) => t.ms === 5000), false, 'nothing left waiting');
+  assert.equal(top.classes.has('is-fading'), true, 'the tick and the ring fade, they do not vanish');
+  assert.equal(clock.fire(240), true);
+  assert.equal(top.classes.has('is-fading'), false);
+  assert.equal(clock.pending.size, 0, 'nothing left waiting');
 });
 
 test('a read that failed stops at once, with no tick', async () => {
