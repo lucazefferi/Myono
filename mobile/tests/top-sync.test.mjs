@@ -22,13 +22,14 @@ function page({ path = '/dashboard', off = '', consented = 'true', phone = 'ok',
     setAttribute(name, value) { top.attributes[name] = value; },
     querySelector: (selector) => (selector === '.top-sync-ring circle' ? ring : null),
   };
-  const card = {
-    // Read seconds ago: the automatic read on opening is not due, so every read here is the tap's.
+  // Read seconds ago: the automatic read on opening is not due, so every read here is the tap's.
+  const newCard = () => ({
     dataset: { consented, off, lastRead: String(Date.now() - 5000) },
     isConnected: true,
     querySelector: () => null,
     setAttribute() {},
-  };
+  });
+  let card = newCard();
   const meta = { _csrf: { content: 'token' }, _csrf_header: { content: 'X-CSRF' } };
   const redraws = [];
   const went = [];
@@ -82,7 +83,15 @@ function page({ path = '/dashboard', off = '', consented = 'true', phone = 'ok',
   window.window = window;
   window.globalThis = window;
   vm.runInNewContext(SOURCE, window);
-  return { window, top, ring, redraws, went, session };
+  // The Home arriving without a reload: a new <main> with a new card, app.js calling myonoHealthSync, and the script tag
+  // in the new <main> loaded again when the one of the first page went with its <main>.
+  const arrive = ({ loadsAgain }) => {
+    card.isConnected = false;
+    card = newCard();
+    window.myonoHealthSync();
+    if (loadsAgain) vm.runInContext(SOURCE, window);
+  };
+  return { window, top, ring, redraws, went, session, arrive };
 }
 
 // A clock the test moves by hand: the button's timers wait for it, the read's own never fire.
@@ -215,4 +224,15 @@ test('a new read during the tick starts the ring again and drops the old timers'
   assert.equal(top.classes.has('is-done'), false);
   assert.equal(top.classes.has('is-syncing'), true);
   assert.equal(clock.fire(5000), false, 'the old tick does not put the button out under the new read');
+});
+
+test('the Home arrived again and the script loaded a second time: a tap still reads there', async () => {
+  const { window, redraws, went, arrive } = page();
+  await settle();
+  arrive({ loadsAgain: true });
+  await settle();
+  assert.equal(window.myonoHealthSyncNow(), true, 'it does not send the tap to Sincronizzazioni');
+  await settle();
+  assert.equal(redraws.length, 1, 'the read ran and the Home was drawn again');
+  assert.deepEqual(went, []);
 });

@@ -274,7 +274,8 @@ un ascolto sul documento, accende un intervallo) si registra in `myonoPagina` - 
 intervalli con `pagina.ogni` - e si chiama da solo al caricamento; o cerca gli elementi quando gli servono, o si riaggancia a
 `htmx:afterSwap`, che arriva anche sul `<main>` nuovo. Altrimenti resta legato alla pagina di prima: la barra «Salva» del calendario
 avrebbe acceso `has-save-float` sulla chat al primo tasto premuto. **E uno script nuovo dentro a una delle tre pagine** va in `SCRIPT_NOTI` e deve sapersi
-caricare una volta sola (`story.js`), e se si aggancia a un elemento della pagina rifarsi su quello nuovo (`health-sync.js`,
+caricare una volta sola (`story.js`; `health-sync.js` dal 10/12, perché il suo tag sta nel `<main>` e se ne va con lui, e la Home che
+torna lo carica di nuovo: la seconda copia passa la mano alla prima e si ferma), e se si aggancia a un elemento della pagina rifarsi su quello nuovo (`health-sync.js`,
 `window.myonoHealthSync`, che lo scambio richiama), o la sua pagina si carica intera (`TheBarPagesArriveWithoutReloadingTest`).
 Fino al 04/11 la Home dell'app si caricava intera così, e ogni tocco della barra era una pagina nera (DECISIONI 2026-11-04 (28)).
 **Dal 09/11 le tre arrivano così da ogni pagina con la barra**, non solo fra loro (Alimentazione→Home era una pagina intera), e
