@@ -3,6 +3,7 @@ package app.myono.dto;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * «Muscoli al lavoro» of one gym workout (10/12, Davide): the silhouette of the athlete's sex, front and back, with every
@@ -35,7 +36,7 @@ public record MuscleMap(boolean female, long totalKg, List<Group> groups) {
         }
     }
 
-    /** The blur of the spots, for the page. */
+    /** The softening of the shapes' edges, for the page. */
     public double blur() {
         return MuscleFigure.BLUR;
     }
@@ -64,12 +65,16 @@ public record MuscleMap(boolean female, long totalKg, List<Group> groups) {
         return MuscleFigure.HEIGHT;
     }
 
-    /** The coloured spots of one side, in the SVG's coordinates: only the groups that worked. */
-    public List<MuscleFigure.Spot> spots(String view) {
-        List<MuscleFigure.Spot> out = new ArrayList<>();
-        for (MuscleFigure.Spot spot : MuscleFigure.spots("back".equals(view), width())) {
-            groups.stream().filter(group -> group.muscle() == spot.muscle()).findFirst()
-                    .ifPresent(group -> out.add(spot.coloured(group.colour())));
+    /** The groups that worked on one side of the figure, with their colour; the heaviest is drawn last, on top. */
+    public List<MuscleFigure.Shape> shapes(String view) {
+        Map<CatalogExercise.Muscle, String> drawn = MuscleFigure.shapes(female, "back".equals(view));
+        List<MuscleFigure.Shape> out = new ArrayList<>();
+        for (int i = groups.size() - 1; i >= 0; i--) {
+            Group group = groups.get(i);
+            String path = drawn.get(group.muscle());
+            if (path != null) {
+                out.add(new MuscleFigure.Shape(group.muscle(), path, group.colour()));
+            }
         }
         return out;
     }
