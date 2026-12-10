@@ -2301,6 +2301,10 @@ informativo senza vendor lock-in.
   > foto scelte del pasto. Galleria e File aprono il selettore del telefono; senza fotocamera (negata, o l'app Android di prima)
   > il foglio lo dice e restano loro. Il foglio del pasto di `/diet` resta al selettore. Sostituisce il menu del telefono al
   > tocco della macchina fotografica (`docs/DECISIONI.md`, 2026-12-07 (5)).
+  > **[v4.757] (2026-12-10)** **Il piano di oggi si apre dal promemoria «Oggi dal piano»**, toccandolo, con la V a destra: una riga
+  > per pasto del giorno di cui parla (oggi, o domani dopo l'ultimo pasto), la spunta quando l'ora è passata. Esce da «Dettagli
+  > alimentazione», che tiene i pasti registrati, lo storico e gli obiettivi. Con un piano senza pasti né oggi né domani il
+  > promemoria dice «Nessuna ricetta per oggi» e non si apre (`docs/DECISIONI.md`, 2026-12-10 (2)).
   > **[v4.746] (2026-12-07)** **Scattata la foto dalla fotocamera del pasto, la stima parte da sola**: il foglio si chiude e
   > la foto parte («Sto inviando la foto…», poi «Sto stimando…»), senza toccare «Analizza foto». Galleria e File no: la foto
   > scelta aspetta «Analizza foto», e lascia il tempo di scriverci accanto. Uno scatto fatto mentre una stima è in corso non ne

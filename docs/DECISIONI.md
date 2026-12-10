@@ -726,6 +726,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 (19) — Un piano senza orari scorre con le fasce dei nomi: colazione da mezzanotte, spuntino dalle 9, pranzo dalle 12, merenda dalle 15, cena dalle 19
 - 2026-12-01 (20) — La barra delle calorie resta nel colore della tavolozza anche oltre l'obiettivo, e il neon degli anelli si disegna anche su iPhone
 - 2026-12-01 (21) — Le barre di avanzamento sono onde fin dove sono cariche, sette gobbe su una barra piena
+- 2026-12-10 (2) — Il piano alimentare di oggi si apre toccando il promemoria «Oggi dal piano», e lascia «Dettagli alimentazione»
 - 2026-11-30 (9) — L'indolenzimento e il posto di un dolore già detto non sono una diagnosi: il commento di «Oggi» non viene più scartato
 
 ### Interfaccia e marchio
@@ -60044,3 +60045,22 @@ quello che è arrivato.
 
 `TheSyncSitsAtTheTopTest`, `GalassiaTest.theSelectorOffersBoth`, `mobile/tests/top-sync.test.mjs`.
 
+## 2026-12-10 (2) — Il piano alimentare di oggi si apre toccando il promemoria «Oggi dal piano», e lascia «Dettagli alimentazione»
+
+Luca, 10/12, con due catture della Home: in «Dettagli alimentazione» l'elenco «DAL TUO PIANO» barrato con una X, e il
+promemoria «Oggi dal piano · Colazione» cerchiato: *«Elimina ciò che è previsto dal piano da dettagli alimentazione e fai in
+modo che l'elenco si apra cliccando la voce»*. Il piano di oggi stava due volte nel box: il pasto di adesso nel promemoria, e
+tutti i pasti, con la spunta, in fondo ai dettagli, dove si arrivava solo aprendo la tessera.
+
+- **Il promemoria è una piega** (`<details class="nutrition-next">`): il sommario è la carta di prima, con l'occhiello, il
+  pasto e i piatti su due righe, più la V di «Dettagli alimentazione» a destra (la regola del 13/10: la V dice che si apre).
+  Dentro le righe del mock del 01/12: la spunta quando l'ora è passata, il nome con l'ora, i piatti interi, le calorie.
+- **L'elenco è del giorno di cui parla il promemoria**: oggi, e dopo l'ultimo pasto domani («Domani dal piano»), da
+  `DietReminder.day()`. Aprire «Domani dal piano» e trovare i pasti di oggi tutti spuntati non diceva niente.
+- **Senza pasti né oggi né domani** il promemoria dice «Oggi dal piano» e «Nessuna ricetta per oggi», e non si apre: la
+  regola dell'11/10 («se c'è ma non per quel giorno indica "nessuna ricetta per oggi"») stava nei dettagli, e resta.
+- **Esce il conto «4 di 5»** accanto a «DAL TUO PIANO»: con l'occhiello sulla carta il titoletto non c'è più, e le spunte
+  dicono la stessa cosa (`nutrition.plan.past` tolta).
+- «Oggi mangi» di «Piano alimentare» (`/diet`) non cambia.
+
+`TheHomeRemindsThePlannedMealsTest`, `DietReminderTest`.

@@ -18,37 +18,50 @@ import app.myono.dto.WrittenDiet;
  */
 class TheHomeRemindsThePlannedMealsTest {
 
+    /** The plan reminder of the home, the fold or the empty card, or null when there is none. */
     private static String reminderOn(HomePages home) throws Exception {
         String page = home.render(Map.of());
-        int at = page.indexOf("class=\"nutrition-plan-today\"");
-        return at < 0 ? null : TemplatePages.element(page, "class=\"nutrition-plan-today\"");
+        int at = page.indexOf("class=\"nutrition-next");
+        if (at < 0) {
+            return null;
+        }
+        return page.contains("<details class=\"nutrition-next\"")
+                ? TemplatePages.element(page, "<details class=\"nutrition-next\"")
+                : TemplatePages.element(page, "<div class=\"nutrition-next is-empty\"");
     }
 
+    /**
+     * Luca, 10/12, with the home's food box and the plan list crossed out in «Dettagli alimentazione»: <i>«Elimina ciò che è
+     * previsto dal piano da dettagli alimentazione e fai in modo che l'elenco si apra cliccando la voce»</i>. The plan of the
+     * day is inside the reminder, closed; «Dettagli alimentazione» no longer has it.
+     */
     @Test
-    @DisplayName("con un piano che ha il sabato: i pasti di oggi del piano, sotto i pasti registrati")
+    @DisplayName("con un piano che ha il sabato: i pasti di oggi dentro al promemoria, chiuso, e non in «Dettagli alimentazione»")
     void thePlanSaysWhatIsOnToday() throws Exception {
         HomePages home = new HomePages();
         when(home.dietPlans.current(BodyPages.ATHLETE)).thenReturn(BodyPages.Diet.plan());
 
         String reminder = reminderOn(home);
 
-        assertThat(reminder).isNotNull().contains("Dal tuo piano").contains("Pranzo").contains("13:00").contains("Pasta 90 g")
+        assertThat(reminder).isNotNull().startsWith("<details class=\"nutrition-next\">")
+                .contains("<summary class=\"nutrition-next-sum\">").contains("class=\"plan-meals\"")
+                .contains("Pranzo").contains("13:00").contains("Pasta 90 g")
                 .as("il lunedì non è oggi").doesNotContain("Fiocchi d&#39;avena").doesNotContain("Riso 100 g");
         String page = home.render(Map.of());
-        assertThat(page.indexOf("class=\"nutrition-plan-today\"")).as("sotto i pasti di oggi")
-                .isGreaterThan(page.indexOf("id=\"pasti\""));
+        assertThat(TemplatePages.element(page, "<details class=\"nutrition-fold\""))
+                .as("«Dettagli alimentazione» senza il piano").doesNotContain("plan-meals").doesNotContain("Dal tuo piano");
     }
 
     @Test
-    @DisplayName("con un piano senza pasti per oggi: «Nessuna ricetta per oggi»")
+    @DisplayName("con un piano senza pasti per oggi né domani: «Nessuna ricetta per oggi», una carta che non si apre")
     void aPlanWithNothingToday() throws Exception {
         HomePages home = new HomePages();
         WrittenDiet full = BodyPages.Diet.plan();
         when(home.dietPlans.current(BodyPages.ATHLETE)).thenReturn(new WrittenDiet(full.writtenAt(), full.kcal(),
                 full.proteinG(), full.carbsG(), full.fatG(), List.of(full.meals().get(0)), null, full.source()));
 
-        assertThat(reminderOn(home)).isNotNull().contains("Dal tuo piano").contains("Nessuna ricetta per oggi")
-                .doesNotContain("diet-today-list");
+        assertThat(reminderOn(home)).isNotNull().contains("Oggi dal piano").contains("Nessuna ricetta per oggi")
+                .doesNotContain("<details").doesNotContain("plan-meals");
     }
 
     @Test
@@ -93,24 +106,20 @@ class TheHomeRemindsThePlannedMealsTest {
     }
 
     /**
-     * Sulla home, dal 01/12, il piano di oggi come nel mock del box (Luca: «le grafiche di dettagli alimentazione [...] deve
-     * essere uguale come stile grafico»): righe aperte, con la spunta, il nome, i piatti sotto e le calorie, e accanto al titolo
-     * quanti pasti hanno l'ora alle spalle. Niente pieghe. La giornata della prova è sabato alle 8:30: il pranzo delle 13 è da
-     * venire, e dice l'ora.
+     * Inside the reminder the rows of the box's mock (01/12): the tick, the name with the time, the dishes, the kcal. The day of
+     * the test is Saturday at 8:30, so lunch at 13 is still to come and says its time; the summary names it.
      */
     @Test
-    @DisplayName("sulla home il piano di oggi è a righe aperte: la spunta, il nome con l'ora, i piatti, il conto accanto al titolo")
+    @DisplayName("aperto, il promemoria ha le righe del piano: la spunta, il nome con l'ora, i piatti")
     void onTheHomeTheRowsOfTheMock() throws Exception {
         HomePages home = new HomePages();
         when(home.dietPlans.current(BodyPages.ATHLETE)).thenReturn(BodyPages.Diet.plan());
 
-        String list = reminderOn(home);
+        String fold = reminderOn(home);
 
-        assertThat(list).doesNotContain("<details").contains("class=\"plan-meals\"").contains("class=\"plan-meal-tick\"")
-                .contains("plan-meal-dishes").contains("Pasta 90 g").contains("· 13:00")
-                .containsPattern("class=\"nutrition-meals-total\">\\d+ di \\d+<");
-        // E il promemoria sopra ai comandi: alle 8:30 il prossimo pasto di oggi (DietReminder, DietReminderTest per le altre strade).
-        String page = home.render(Map.of());
-        assertThat(TemplatePages.element(page, "<div class=\"nutrition-next\"")).contains("Prossimo dal piano").contains("Pranzo");
+        String summary = fold.substring(0, fold.indexOf("</summary>"));
+        assertThat(summary).contains("Prossimo dal piano").contains("Pranzo").contains("nutrition-fold-v");
+        assertThat(fold.substring(fold.indexOf("</summary>"))).contains("class=\"plan-meal-tick\"")
+                .contains("plan-meal-dishes").contains("Pasta 90 g").contains("· 13:00");
     }
 }

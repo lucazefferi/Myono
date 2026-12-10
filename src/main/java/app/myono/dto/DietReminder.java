@@ -10,8 +10,10 @@ package app.myono.dto;
  * the plan has any: the next one today, or - with no time written - the one of now by the window of its name (breakfast from
  * midnight, a snack from 9, lunch from 12, an afternoon snack from 15, dinner from 19; {@link DietToday#windowOf}), or the
  * first of today when a name is not one of those, or after the last one the first of tomorrow.
+ *
+ * <p>{@code day} is the plan of the day the meal belongs to: tapping the card opens its list (Luca, 10/12).
  */
-public record DietReminder(DietToday.Meal meal, When when) {
+public record DietReminder(DietToday.Meal meal, When when, DietToday day) {
 
     /** Which day and which meal: the eyebrow of the card says it. */
     public enum When {
@@ -39,10 +41,10 @@ public record DietReminder(DietToday.Meal meal, When when) {
             DietToday.Meal next = today.next();
             if (next != null) {
                 // Un piano senza orari, letto dalle fasce dei nomi: il pasto di adesso, «Oggi dal piano».
-                return new DietReminder(next, today.byWindow() ? When.TODAY : When.NEXT);
+                return new DietReminder(next, today.byWindow() ? When.TODAY : When.NEXT, today);
             }
             if (today.untimed()) {
-                return new DietReminder(today.meals().get(0), When.TODAY);
+                return new DietReminder(today.meals().get(0), When.TODAY, today);
             }
         }
         DietToday after = tomorrow.get();
@@ -50,6 +52,6 @@ public record DietReminder(DietToday.Meal meal, When when) {
             return null;
         }
         DietToday.Meal first = after.next() != null ? after.next() : after.meals().get(0);
-        return new DietReminder(first, When.TOMORROW);
+        return new DietReminder(first, When.TOMORROW, after);
     }
 }

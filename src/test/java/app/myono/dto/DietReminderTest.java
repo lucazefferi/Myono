@@ -33,6 +33,7 @@ class DietReminderTest {
 
         assertThat(reminder.when()).isEqualTo(DietReminder.When.NEXT);
         assertThat(reminder.meal().name()).isEqualTo("Pasto 3");
+        assertThat(reminder.day()).as("the card opens today's list").isSameAs(today);
         assertThat(today.pastCount()).isEqualTo(2);
         assertThat(today.meals()).extracting(DietToday.Meal::past).containsExactly(true, true, false);
     }
@@ -46,6 +47,8 @@ class DietReminderTest {
         assertThat(tomorrow.when()).isEqualTo(DietReminder.When.TOMORROW);
         assertThat(tomorrow.meal().name()).isEqualTo("Pasto 1");
         assertThat(tomorrow.when().eyebrow()).isEqualTo("nutrition.plan.tomorrow");
+        assertThat(tomorrow.day()).as("the card opens tomorrow's list").isNotSameAs(evening);
+        assertThat(tomorrow.day().meals()).extracting(DietToday.Meal::past).containsOnly(false);
 
         DietToday untimed = DietToday.of(plan(null, null), DayOfWeek.TUESDAY, LocalTime.of(22, 16));
         DietReminder today = DietReminder.of(untimed, () -> null);
