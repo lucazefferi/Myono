@@ -60496,3 +60496,6 @@ Supera, per dove si chiede, il 10/12 (10):
 - **Niente spicchi ai capi**: con l'origine nel riquadro interno il gradiente ricominciava nel bordo trasparente di 1,5 punti, e
   ai due capi si vedeva una striscia chiara. Ora parte dal bordo e non si ripete (`background-origin: border-box`), anche nella
   casella del lato singolo.
+- **La barra delle serie torna nel colore dell'accento** (Davide, 22:35, sulla seduta finita: *«Queste devono sempre essere
+  color accento mai gradiente, fa schifo»*): il gradiente del mock A resta solo su «Termina allenamento» e sulla casella del
+  lato singolo. Una barra di avanzamento non è mai a gradiente.
