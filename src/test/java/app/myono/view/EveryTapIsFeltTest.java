@@ -39,18 +39,18 @@ class EveryTapIsFeltTest {
     }
 
     @Test
-    @DisplayName("l'icona si stringe del 20%, la scritta e il riquadro del 10%, con la proprieta' scale e non transform")
+    @DisplayName("l'icona si stringe del 25%, la scritta del 15% (10/12: cinque punti in piu'), con scale e non transform")
     void theBeatIsTwentyForIconsAndTenForTheRest() throws IOException {
         String css = css();
         int at = css.indexOf("@keyframes tap-beat {");
         assertThat(at).as("il battito dell'icona c'e'").isPositive();
         assertThat(css.substring(at, css.indexOf("\n}", at)))
-                .containsPattern("0%,\\s*100%\\s*\\{\\s*scale:\\s*1;").containsPattern("40%\\s*\\{\\s*scale:\\s*\\.8;")
+                .containsPattern("0%,\\s*100%\\s*\\{\\s*scale:\\s*1;").containsPattern("40%\\s*\\{\\s*scale:\\s*\\.75;")
                 .as("la proprieta' `scale`, indipendente: `transform` raddrizzerebbe il chevron delle pieghe")
                 .doesNotContain("transform").doesNotContain("rotate");
         int soft = css.indexOf("@keyframes tap-beat-soft {");
         assertThat(soft).as("il battito piu' lieve c'e'").isPositive();
-        assertThat(css.substring(soft, css.indexOf("\n}", soft))).containsPattern("40%\\s*\\{\\s*scale:\\s*\\.9;")
+        assertThat(css.substring(soft, css.indexOf("\n}", soft))).containsPattern("40%\\s*\\{\\s*scale:\\s*\\.85;")
                 .doesNotContain("transform");
         assertThat(css).as("la rotazione non c'e' piu'").doesNotContain("tap-rotate").doesNotContain("is-tapped-soft")
                 .doesNotContain("is-tapped-static");
@@ -186,7 +186,7 @@ class EveryTapIsFeltTest {
         assertThat(js).contains("'is-tapped-card'").contains("box.width > CARD_WIDTH || box.height > CARD_HEIGHT");
         String css = new String(java.nio.file.Files.readAllBytes(java.nio.file.Path.of("src/main/resources/static/css/app.css")),
                 java.nio.charset.StandardCharsets.UTF_8);
-        assertThat(css).contains(".is-tapped-card { animation: tap-beat-card ").contains("40% { scale: .96; }");
+        assertThat(css).contains(".is-tapped-card { animation: tap-beat-card ").contains("40% { scale: .91; }");
     }
 
     /**
@@ -221,5 +221,27 @@ class EveryTapIsFeltTest {
             assertThat(taken).as("batte: " + door.group()).isTrue();
         }
         assertThat(doors).as("il trend").isEqualTo(1);
+    }
+
+    /**
+     * 10/12, Davide, sulle pastiglie del box dell'alimentazione che aprivano lo storico senza muoversi: <i>«tutti gli
+     * elementi interagibili in app devono averlo sempre, nuova regola obbligatoria»</i>. Un elemento che si tocca senza essere
+     * un bottone o un collegamento batte con {@code data-tappable}, o con un attributo già in {@code TAPPABLE}; e ogni
+     * elemento dei template che apre lo storico porta quell'attributo.
+     */
+    @Test
+    @DisplayName("un elemento che si tocca senza essere un bottone batte: data-tappable e data-opens-history")
+    void everyTouchableElementBeats() throws IOException {
+        String js = js();
+        int from = js.indexOf("var TAPPABLE");
+        String tappable = js.substring(from, js.indexOf(";", from));
+        assertThat(tappable).contains("[data-tappable]").contains("[data-opens-history]");
+        String card = new String(java.nio.file.Files.readAllBytes(
+                java.nio.file.Path.of("src/main/resources/templates/fragments/nutrition-card.html")),
+                java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(card).as("la testata delle calorie e ogni pastiglia dei macro").containsPattern(
+                "class=\"nutrition-head\"[^>]*data-opens-history");
+        int rings = card.indexOf("class=\"macro-ring\"");
+        assertThat(card.substring(rings, card.indexOf(">", rings))).contains("data-opens-history");
     }
 }

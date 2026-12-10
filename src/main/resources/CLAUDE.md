@@ -143,15 +143,22 @@ stesso fianco, da due (erano quattro, e le caselle tre). Un riquadro nuovo si sc
 ha finito; una classe nuova che disegna una scatola per conto suo e' una superficie che il resto
 dell'applicazione non ha.
 
+**Ogni elemento interagibile batte al tocco, sempre: regola obbligatoria** (10/12, Davide, sulle pastiglie del box
+dell'alimentazione che aprivano lo storico senza muoversi: *«tutti gli elementi interagibili in app devono averlo sempre,
+nuova regola obbligatoria»*). Un bottone, un collegamento, una piega, un'etichetta di un campo battono da soli (`TAPPABLE` in
+`app.js`); **un elemento qualsiasi che risponde al tocco con uno script** (un `div`, un `li`, una casella) porta
+`data-tappable`, o un attributo già in `TAPPABLE` come `data-opens-history`: senza, al tocco sta fermo, ed è un difetto
+(`EveryTapIsFeltTest`).
 **Ogni comando che si preme risponde al tocco con un piccolo battito, e mai un riquadro** (Luca, 29/09, al posto di una
-rotazione): **toccata un'icona si stringe lei sola, del 20%** (`is-tapped-icon`, `tap-beat`; anche un comando tutto icona); **una
-scritta - il comando - del 10%** (`is-tapped`, `tap-beat-soft`), sulla proprieta' `scale`, mai `transform`: il chevron delle pieghe ha
+rotazione): **toccata un'icona si stringe lei sola, del 25%** (`is-tapped-icon`, `tap-beat`; anche un comando tutto icona; era il
+20% fino al 10/12, Davide: *«aumenta di un 5% l'animazione così si vede meglio»*); **una
+scritta - il comando - del 15%** (`is-tapped`, `tap-beat-soft`; era il 10%), sulla proprieta' `scale`, mai `transform`: il chevron delle pieghe ha
 gia' il suo. La carta o la tessera che contiene il comando sta ferma. **Tranne la casella che e' essa stessa il comando**
 (23/10, le quattro della home cerchiate e le medie dell'andamento): un collegamento steso sopra (`a.tile-open`) fa battere
 la casella che lo porta, del 10%. Le carte di «Oggi» (06/12, il carosello sotto passi e sonno, `DayPlan.slides`) battono come le altre carte; «Questa settimana», che non batteva (*«Questa settimana togli effetto battito»*), non c'è più. **Dal 04/11 batte ogni cosa che si tocca, collegamenti compresi, e una riga di elenco batte intera** (Luca: *«deve farlo
 qualsiasi elemento interagibile dell'app»*; batteva il collegamento dentro alla riga, con la penna, e la cornice restava
 ferma): `a[href]` in `TAPPABLE`, la `.record-tile` al posto del suo `.record-open`, e oltre 200 per 120 il battito della
-carta, del 4% (`is-tapped-card`). Le voci del menu laterale e il suo pannello non si muovono mai
+carta, del 9% (`is-tapped-card`; era il 4% fino al 10/12). Le voci del menu laterale e il suo pannello non si muovono mai
 (`NEVER_MOVES`), e dal 04/11 nemmeno le icone della barra in basso (Luca: *«le icone devono rimanere immobili col tocco normale»*), che salgono solo col dito tenuto. Le classi le mette `app.js` al `pointerdown`. Dove il telefono lo sa fare c'e' una vibrazione: **nell'app, su iPhone e su Android,
 il comando `haptic` del plugin di casa con lo stile `tap`** (02/11: il tick dell'interruttore in WKWebView non vibra, e gli 8 ms di
 `navigator.vibrate` su molti Android non muovono il motore - *«ora non va»*); nel browser `navigator.vibrate` su Android e su iOS il tick di un

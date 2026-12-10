@@ -76,7 +76,7 @@ public class NutritionController {
 
     /** The refusals that are about the photograph: sending the same one again would be refused again. */
     private static final Set<String> ABOUT_THE_PHOTO = Set.of("nutrition.error.notReadable",
-            "nutrition.error.tooManyPhotos");
+            "nutrition.error.tooManyPhotos", "nutrition.error.notAMealPhoto");
 
     private final NutritionService nutrition;
     private final PhotoUploadLimit photoLimit;

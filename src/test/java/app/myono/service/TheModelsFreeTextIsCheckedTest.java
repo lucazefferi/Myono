@@ -123,7 +123,8 @@ class TheModelsFreeTextIsCheckedTest {
     @DisplayName("la foto di un pasto che il modello non legge non conta: torna fra le foto, e una letta no")
     void anUnreadPhotoGivesThePhotoBack() {
         for (boolean readable : new boolean[] {false, true}) {
-            String reply = readable ? "{\"description\":\"Pasta al pomodoro\",\"kcal\":520}" : "Non vedo un piatto.";
+            String reply = readable ? "{\"description\":\"Pasta al pomodoro\",\"kcal\":520,\"photo\":\"food\"}"
+                    : "Non vedo un piatto.";
             ChatClient client = ChatClient.builder(new Model(reply, null)).build();
             CoachClient coach = mock(CoachClient.class);
             when(coach.withoutTools()).thenReturn(Optional.of(client));
@@ -138,6 +139,37 @@ class TheModelsFreeTextIsCheckedTest {
 
             assertThat(meal.isEstimated()).as("letta: %s", readable).isEqualTo(readable);
             org.mockito.Mockito.verify(budget, org.mockito.Mockito.times(readable ? 0 : 1)).photoUnread(callId);
+        }
+    }
+
+    /**
+     * 10/12, Davide: <i>«ho caricato quello screen per testare e ha stimato quella roba lì»</i>. La cattura del box
+     * dell'alimentazione, con «Oggi dal piano · Cena: merluzzo, patate, zucchine», è diventata la cena. Con una foto il server
+     * vuole dal modello che cosa mostra: una schermata, un elenco o un menu non sono un pasto, anche se il modello li stima;
+     * senza il campo, nemmeno. La foto non conta fra quelle del giorno.
+     */
+    @Test
+    @DisplayName("una schermata che elenca dei cibi non è un pasto, anche se il modello la stima")
+    void aScreenshotIsNotAMeal() {
+        for (String reply : new String[] {
+                "{\"description\":\"Merluzzo in umido 180 g, patate 250 g\",\"kcal\":580,\"photo\":\"other\"}",
+                "{\"description\":\"Merluzzo in umido 180 g, patate 250 g\",\"kcal\":580}",
+                "{\"description\":null,\"photo\":\"other\"}"}) {
+            ChatClient client = ChatClient.builder(new Model(reply, null)).build();
+            CoachClient coach = mock(CoachClient.class);
+            when(coach.withoutTools()).thenReturn(Optional.of(client));
+            AiBudgetGuard budget = mock(AiBudgetGuard.class);
+            when(budget.tryAcquireCallSlot(any())).thenReturn(true);
+            UUID callId = UUID.randomUUID();
+            when(budget.reservePhoto(any(), anyString())).thenReturn(new AiBudgetGuard.Reservation(null, callId));
+            MealEstimate meal = new MealEstimateService(coach, budget, app.myono.TestJson.mapper(),
+                    mock(AthleteLanguage.class), new CoachTopicPolicy(), SecondChecks.noRewrite())
+                    .estimate(ATHLETE, "", List.of(new app.myono.dto.UploadedImage("image/jpeg",
+                            new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1})));
+
+            assertThat(meal.isEstimated()).as(reply).isFalse();
+            assertThat(meal.messageKey()).as(reply).isEqualTo("nutrition.error.notAMealPhoto");
+            org.mockito.Mockito.verify(budget).photoUnread(callId);
         }
     }
 
