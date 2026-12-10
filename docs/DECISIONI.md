@@ -1107,6 +1107,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-08 (6) — La revisione di accessibilità: bersagli a 44, «Vai al contenuto», nomi alle barre; lo zoom resta bloccato
 - 2026-12-09 (6) — Sotto passi e sonno, sulla Home, la sola data: «del giorno» e «notte del» sono tolti
 - 2026-12-10 (1) — «Sincronizza» in alto a destra nell'app, che gira mentre legge; Bento e Galassia dentro al tondo dei colori
+- 2026-12-10 (3) — Ogni piega si apre toccandola tutta, non solo la V: una regola sola, `pieghe.js`
 
 ### Mobile e integrazioni
 
@@ -60073,3 +60074,31 @@ tutti i pasti, con la spunta, in fondo ai dettagli, dove si arrivava solo aprend
 - «Oggi mangi» di «Piano alimentare» (`/diet`) non cambia.
 
 `TheHomeRemindsThePlannedMealsTest`, `DietReminderTest`.
+
+## 2026-12-10 (3) — Ogni piega si apre toccandola tutta, non solo la V: una regola sola, `pieghe.js`
+
+**Cosa non andava.** Luca, 10/12: *«D'ora in poi in qualsiasi pastiglia espandibile e richiudibile deve bastare toccarla per
+aprirla, non deve essere necessario toccare solamente la V, in tutte. Verifica non ci siano pastiglie che causano problemi con
+questa nuova logica»*. Il giro su tutte le pieghe dell'app ne ha trovate 32 che si aprivano già da tutta la faccia (il
+`<summary>` la copre) e una ventina che si aprivano solo da una parte: il margine interno di una carta `details.card` (le
+carte degli esercizi della seduta, i record, le discipline di «Obiettivi», «Il tuo parere», il referto, «Salta», le date
+segnate, «Dettagli alimentazione», gli utenti degli admin), una carta che ha la piega dentro («Perché questa scheda»), le
+carte della giornata (la sola V, con la testata passata dal 30/09 da un gestore suo in `app.js`), la barra «Un pasto di un
+altro giorno», le note lunghe (l'icona e il margine), il testo del coach piegato («Leggi tutto» soltanto).
+
+**Com'è adesso.** Una regola sola, `static/js/pieghe.js`, caricata su ogni pagina: un tocco sulla faccia di una piega che non
+cade su un comando fa clic sul suo `<summary>` (o sul bottone che la apre), e il browser apre o chiude come sempre. La faccia
+si riconosce in due modi: il margine di un `<details>` (il tocco arriva al `<details>` stesso), o un contenitore con
+`data-fold-face="<selettore del comando>"`, e `data-fold-body` dove il comando non è un `<summary>`. Un collegamento, un
+bottone, un campo, un'etichetta o la presa di una riga restano loro. **Aperta, la chiude solo la fascia della testata**: un
+tocco accanto a una serie o a una riga non piega via la carta. Il gestore della testata delle carte della giornata in
+`app.js` è tolto: la regola è la stessa, e due gestori avrebbero fatto due clic. Le regole sono funzioni pure, provate in
+`mobile/tests/pieghe.test.mjs`; nel browser, col dito via CDP sulla Home, «Prossimo dal piano» e la barra del pasto passato
+si aprivano dal margine solo con lo script nuovo.
+
+**Lasciate come sono, di proposito.** I giorni della settimana sulla Home e il disco di una seduta nel calendario sono radio,
+non pieghe: un giorno è sempre aperto, e il disco è anche la presa per trascinare. La presa delle righe e la miniatura con la
+foto di un esercizio fanno la loro cosa. Le righe aperte di una scheda salvata si chiudono dalla loro riga in alto, perché
+la testata è un modulo. Aperta, la metà sinistra di «Dettagli alimentazione» è il bottone «Come sto andando?».
+
+`TheWholeCardOpensTest` (lo script sulla pagina, i contenitori che nominano il comando), `mobile/tests/pieghe.test.mjs`.

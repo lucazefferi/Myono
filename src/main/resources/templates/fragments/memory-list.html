@@ -188,7 +188,7 @@
 <th:block th:fragment="rows(entries)">
     <ul class="record-list" th:unless="${#lists.isEmpty(entries)}">
             <li class="record-tile memory-row has-edit" th:each="entry : ${entries}"
-                th:id="'nota-' + ${entry.id()}">
+                th:id="'nota-' + ${entry.id()}" th:data-fold-face="${entry.folds()} ? '.memory-row-fold summary'">
                 <div class="record-open">
                     <!--/* Where it comes from, as a sign: what the athlete said or wrote, what the coach
                          noticed, the profile. Three icons that exist; no new ones (T7-D5). */-->
