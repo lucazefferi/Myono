@@ -111,23 +111,31 @@ class TheReplanSheetRendersTest {
                 .isGreaterThan(sheet.indexOf("</form>", box)).isGreaterThan(sheet.lastIndexOf("ripianifica-giorni"));
     }
 
-    /** The marked dates of the week in the strip, as in the month (11/12, a tester: «nel giorno venerdì non mette il test»). */
+    /**
+     * A test is drawn as its session, in yellow, and a race keeps its star (11/12, a tester: «nel giorno venerdì non mette il
+     * test»; Luca: «Il test VALE come una seduta! Devono essere trattati allo stesso modo»).
+     */
     @Test
-    @DisplayName("la stellina del test nella settimana del foglio, come nel calendario del mese")
-    void theTestHasItsStar() {
+    @DisplayName("nella settimana del foglio il test è la sua seduta in giallo, la gara ha la stellina")
+    void theTestIsDrawnAsItsSession() {
         List<app.myono.service.PlannedSessionService.MonthCell> week = new ArrayList<>();
         for (int col = 0; col < 7; col++) {
             LocalDate day = MONDAY.plusDays(col);
-            List<app.myono.dto.AthleteEventView> marked = col != 4 ? List.of() : List.of(new app.myono.dto.AthleteEventView(
+            List<app.myono.dto.AthleteEventView> marked = col == 4 ? List.of(new app.myono.dto.AthleteEventView(
                     java.util.UUID.randomUUID(), day, app.myono.model.EventKind.TEST, "Test di forza", null,
-                    app.myono.model.SportType.STRENGTH, 4, null, null, null, false));
+                    app.myono.model.SportType.STRENGTH, 4, null, null, null, false))
+                    : col == 6 ? List.of(new app.myono.dto.AthleteEventView(java.util.UUID.randomUUID(), day,
+                    app.myono.model.EventKind.RACE, "10 km di Genova", null, app.myono.model.SportType.RUNNING, 6, null, null,
+                    null, false)) : List.of();
             week.add(new app.myono.service.PlannedSessionService.MonthCell(day, true, false, false,
                     col == 4 ? List.of("strength") : List.of(), marked));
         }
         String sheet = sheet(Map.of("replanWeek", week));
         String strip = sheet.substring(sheet.indexOf("<ol class=\"replan-week-strip\""), sheet.indexOf("</ol>",
                 sheet.indexOf("<ol class=\"replan-week-strip\"")));
-        assertThat(strip).containsOnlyOnce("class=\"replan-week-star\"").contains("- Test di forza\"");
+        assertThat(strip).containsPattern("class=\"sport-ink agenda-month-sport is-test\" data-sport=\"strength\"")
+                .as("la stellina solo sulla gara").containsOnlyOnce("class=\"replan-week-star\"")
+                .contains("- 10 km di Genova\"").doesNotContain("- Test di forza");
     }
 
     @Test
@@ -162,12 +170,19 @@ class TheReplanSheetRendersTest {
         String stepOne = sheet.substring(sheet.indexOf("<div class=\"replan-step"), sheet.indexOf("data-replan-step=\"2\""));
         assertThat(stepOne).as("il passo 1, lontano, con il suo bottone").contains("is-away").contains("class=\"replan-act\"");
         assertThat(sheet).doesNotContain(">Lascia così<").containsOnlyOnce("data-replan-apply");
-        String card = sheet.substring(sheet.indexOf("class=\"card adapt-card replan-preview\""));
-        assertThat(card.indexOf("data-replan-apply")).as("nella carta, sopra «Il piano»").isPositive()
-                .isLessThan(card.indexOf(">Il piano<"));
-        assertThat(card).containsPattern("(?s)class=\"replan-confirm\">\\s*<button class=\"btn btn-primary checkin-submit\"[^>]*"
+        // Dall'11/12 in fondo al passo 2, come nel passo 1 (Luca: «togliere il bottone sotto nuova proposta [...] mettendo due
+        // bottoni [...] con un ordine gerarchico simile a quello del primo step»): il pieno, poi «Nuova proposta» secondario.
+        String foot = sheet.substring(sheet.indexOf("class=\"replan-act replan-act-two\""));
+        assertThat(sheet.indexOf("replan-act replan-act-two")).as("dopo la seconda casella")
+                .isGreaterThan(sheet.indexOf("id=\"ripianifica-ancora-parole\""));
+        assertThat(foot).containsPattern("(?s)class=\"replan-confirm\">\\s*<button class=\"btn btn-primary checkin-submit\"[^>]*"
                 + "form=\"ripianifica-applica\"[^>]*data-replan-apply[^>]*>\\s*<svg.*?"
-                + "<span data-sheet-save-label>Conferma la riorganizzazione</span>");
+                + "<span data-sheet-save-label>Conferma la riorganizzazione</span>.*?"
+                + "<button class=\"btn btn-secondary replan-again-send\" type=\"submit\" form=\"ripianifica-ancora\"[^>]*><span"
+                + "\\s*data-sheet-save-label>Nuova proposta</span>");
+        String again = sheet.substring(sheet.indexOf("<form id=\"ripianifica-ancora\""),
+                sheet.indexOf("</form>", sheet.indexOf("<form id=\"ripianifica-ancora\"")));
+        assertThat(again).as("niente bottone dentro la casella").doesNotContain("type=\"submit\"");
         assertThat(sheet).as("«riposo» solo sul giorno in cui non può").containsOnlyOnce(">riposo<");
     }
 
@@ -220,9 +235,8 @@ class TheReplanSheetRendersTest {
         String why = sheet.substring(sheet.indexOf("class=\"replan-why\""), sheet.indexOf("</div>",
                 sheet.indexOf("class=\"replan-why\"")));
         assertThat(why).contains(">Perché<").contains("Domani doni il sangue: oggi riposo, e sabato solo cose leggere.");
-        // Il bottone fra il perché e il piano (Luca, 06/12).
-        assertThat(sheet.indexOf("data-replan-apply")).isGreaterThan(sheet.indexOf("class=\"replan-why\""))
-                .isLessThan(sheet.indexOf(">Il piano<"));
+        // Il bottone in fondo, dopo il perché e il piano (11/12).
+        assertThat(sheet.indexOf("data-replan-apply")).isGreaterThan(sheet.indexOf(">Il piano<"));
         assertThat(sheet).contains("name=\"togli\" value=\"" + LONG_RUN + "\"")
                 .contains("name=\"leggero\" value=\"2026-10-31\"")
                 .contains("name=\"perche\" value=\"Domani doni il sangue: oggi riposo, e sabato solo cose leggere.\"");
@@ -322,9 +336,8 @@ class TheReplanSheetRendersTest {
                 .as("niente si sposta: nessuna linea (Luca, 04/11: «quelle che rimangono ugual non mettere linee dritte»)")
                 .doesNotContain("adapt-arc").doesNotContain("adapt-stay").doesNotContain(">La tua settimana<")
                 .contains("va già bene");
-        // E il bottone c'è, anche qui (Luca, 04/11: «non permette di salvarla»), nella carta sopra il piano (06/12).
-        assertThat(card.substring(0, card.indexOf(">Il piano<")))
-                .containsPattern("checkin-submit\"[^>]*form=\"ripianifica-applica\"[^>]*data-replan-apply");
+        // E il bottone c'è, anche qui (Luca, 04/11: «non permette di salvarla»), in fondo al passo 2 (11/12).
+        assertThat(sheet).containsPattern("checkin-submit\"[^>]*form=\"ripianifica-applica\"[^>]*data-replan-apply");
     }
 
     /**
@@ -555,10 +568,9 @@ class TheReplanSheetRendersTest {
                 .contains("name=\"risposta\" value=\"lascia\"").contains(">Lasciale così<")
                 .containsPattern("name=\"risposta\"\\s+value=\"sposta\"").contains(">Spostale<")
                 .doesNotContain("Conferma la riorganizzazione").doesNotContain(">Lascia così<").doesNotContain("name=\"amano\"");
-        // La domanda e le due risposte al posto del bottone, nella carta sopra il piano (06/12).
-        String card = asking.substring(asking.indexOf("class=\"card adapt-card replan-preview\""));
-        assertThat(card.substring(0, card.indexOf(">Il piano<"))).contains("Hai spostato manualmente delle sedute")
-                .contains(">Lasciale così<").contains(">Spostale<");
+        // La domanda e le due risposte al posto del bottone, in fondo al passo 2 (11/12).
+        String foot = asking.substring(asking.indexOf("class=\"replan-act replan-act-two\""));
+        assertThat(foot).contains("Hai spostato manualmente delle sedute").contains(">Lasciale così<").contains(">Spostale<");
 
         String kept = sheet(Map.of("replanText", "Sabato sono via", "replanRequest", request.answering(false),
                 "replanPreview", new AdaptedWeekService.Preview(longRunToSunday(), true)));

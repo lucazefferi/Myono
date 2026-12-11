@@ -924,9 +924,24 @@ public class PlannedSessionService {
             return sports.size() <= 3 ? sports : sports.subList(0, 3);
         }
 
-        /** Se su questa casella c'e' una data segnata. */
+        /**
+         * The marked dates drawn as a date (the star, the ring, the link to the date): races and events. Not a test with its
+         * session that day, which is drawn as that session, in yellow (11/12, Luca: «Il test VALE come una seduta!»).
+         */
+        public List<app.myono.dto.AthleteEventView> marks() {
+            return events.stream().filter(event -> !(event.kind() == app.myono.model.EventKind.TEST
+                    && event.sportSuffix() != null && sports.contains(event.sportSuffix()))).toList();
+        }
+
+        /** Whether the session of this discipline on this day is a test: drawn in the test's yellow (11/12). */
+        public boolean isTest(String discipline) {
+            return events.stream().anyMatch(event -> event.kind() == app.myono.model.EventKind.TEST
+                    && discipline != null && discipline.equals(event.sportSuffix()));
+        }
+
+        /** Se su questa casella c'e' una data segnata da disegnare come data ({@link #marks}). */
         public boolean hasEvent() {
-            return !events.isEmpty();
+            return !marks().isEmpty();
         }
 
         /**
@@ -937,7 +952,8 @@ public class PlannedSessionService {
          * le mostra tutte. Sceglierne una e' meglio che non essere cliccabili affatto.
          */
         public java.util.UUID eventId() {
-            return events.isEmpty() ? null : events.get(0).id();
+            List<app.myono.dto.AthleteEventView> marks = marks();
+            return marks.isEmpty() ? null : marks.get(0).id();
         }
 
         /**
@@ -947,7 +963,7 @@ public class PlannedSessionService {
          * "17" letto senza "Mezza di Verona" e' il numero di un giorno qualunque.
          */
         public String eventTitles() {
-            return events.stream().map(app.myono.dto.AthleteEventView::title)
+            return marks().stream().map(app.myono.dto.AthleteEventView::title)
                     .collect(java.util.stream.Collectors.joining(", "));
         }
 

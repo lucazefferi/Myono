@@ -11200,6 +11200,9 @@ body.is-dragging-session * {
 .agenda-month-legend li { display: flex; align-items: center; gap: 8px; }
 .agenda-month-legend .ico { width: 12px; height: 12px; color: var(--accent-2-text); }
 .agenda-month-legend-box { width: 12px; height: 12px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--accent); }
+.agenda-month-legend-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--corner-test); }
+/* A test is drawn as its session, in the test's yellow (11/12): three classes, over the white of the month's shapes. */
+.sport-ink.agenda-month-sport.is-test { color: var(--corner-test); }
 .agenda-month-cell > * > .ico {
   position: absolute;
   right: 3px;
@@ -20475,10 +20478,11 @@ fieldset.effort-rating { display: block; border: 0; padding: 0; margin: 0; min-w
 /* «Vedi proposta» in fondo al passo 1 (11/12; dal 06/12 era «Lascia così», sotto la casella), a tutta larghezza. */
 .replan-act { display: flex; margin-top: 24px; }
 .replan-act > .btn { flex: 1 1 auto; width: auto; min-height: 52px; margin: 0; }
-/* «Conferma la riorganizzazione» nell'anteprima, fra il perché e il piano (06/12, Luca: «deve stare lì perché rimane alto e
-   sembra fuori»): a tutta larghezza come «Lascia così», 16 dal perché e 24 dal piano, che è un'altra parte della carta. La
-   domanda delle sedute spostate a mano mette le due risposte in fila. */
-.replan-confirm { margin: 16px 0 24px; }
+/* Nel passo 2 (11/12) due, uno sotto l'altro: «Conferma la riorganizzazione» pieno, «Nuova proposta» secondario. */
+.replan-act.replan-act-two { flex-direction: column; gap: 8px; }
+/* «Conferma la riorganizzazione» a tutta larghezza (dall'11/12 in fondo al passo 2; dal 06/12 nell'anteprima). La domanda delle
+   sedute spostate a mano mette le due risposte in fila. */
+.replan-confirm { margin: 0; }
 .replan-confirm > .btn,
 .replan-confirm-pair > .btn { width: 100%; min-height: 52px; margin: 0; }
 .replan-confirm > .checkin-submit .ico { width: 18px; height: 18px; margin-right: 8px; }

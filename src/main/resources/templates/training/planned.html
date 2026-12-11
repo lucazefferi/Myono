@@ -415,11 +415,13 @@
                     </span>
                 </li>
             </ol>
-            <!--/* THE LEGEND (11/12, Luca: «Cos'è la stellina? Metterei delle legende anche per quei simboli»): the star of a marked
-                 date, the ring of a day with one, and today's. The discipline shapes say themselves. */-->
+            <!--/* THE LEGEND (11/12, Luca: «Cos'è la stellina? Metterei delle legende anche per quei simboli»): the star of a race or an
+                 event, the test's yellow (a test is drawn as its session), and today's ring. The discipline shapes say themselves. */-->
             <ul class="agenda-month-legend">
                 <li class="is-star"><th:block th:replace="~{fragments/icons :: icon('star')}"></th:block><span
-                        th:text="#{month.legend.marked}">Race, test or event</span></li>
+                        th:text="#{month.legend.marked}">Race or marked event</span></li>
+                <li class="is-test"><span class="agenda-month-legend-dot" aria-hidden="true"></span><span
+                        th:text="#{month.legend.test}">Test</span></li>
                 <li class="is-today"><span class="agenda-month-legend-box" aria-hidden="true"></span><span
                         th:text="#{month.legend.today}">Today</span></li>
             </ul>
@@ -1202,7 +1204,7 @@
                         <input type="hidden" name="prima" th:value="${replanText}">
                         <label for="ripianifica-ancora-parole" th:text="#{replan.again.label}">Not quite right? Say what to
                             change</label>
-                        <span class="replan-field">
+                        <span class="replan-field replan-field-solo">
                             <textarea id="ripianifica-ancora-parole" name="testo" rows="3"
                                       th:maxlength="${T(app.myono.dto.TextLimits).WEEK_REQUEST}"
                                       th:attr="placeholder=#{replan.again.placeholder}"></textarea>
@@ -1214,13 +1216,18 @@
                                     <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
                                 </svg>
                             </button>
-                            <button class="replan-send" type="submit" data-sheet-save
-                                    th:attr="data-saving-label=#{replan.reading}"><span
-                                    data-sheet-save-label th:text="#{replan.again.send}">New proposal</span></button>
                         </span>
                         <p class="replan-hint" th:text="#{replan.again.hint}">I read what you wrote before together with this,
                             and propose another week.</p>
                     </form>
+                    <!--/* I DUE BOTTONI IN FONDO, COME NEL PASSO 1 (Luca, 11/12): «Conferma la riorganizzazione» pieno, poi «Nuova
+                         proposta», che manda la casella qui sopra (vuota, rilegge le parole di prima). */-->
+                    <div class="replan-act replan-act-two">
+                        <th:block th:replace="~{fragments/replan-preview :: confirm(${anteprima}, ${replanAskHand == true})}"></th:block>
+                        <button class="btn btn-secondary replan-again-send" type="submit" form="ripianifica-ancora"
+                                data-sheet-save th:attr="data-saving-label=#{replan.reading}"><span
+                                data-sheet-save-label th:text="#{replan.again.send}">New proposal</span></button>
+                    </div>
                 </div>
             </div>
 
@@ -1365,7 +1372,7 @@
     <span class="agenda-month-sports" th:if="${cell.sessions() > 0}"
           th:attr="data-more=${cell.sessions() > 3} ? ${cell.sessions() - 3} : null">
         <span class="sport-ink agenda-month-sport" th:each="disc : ${cell.shownSports()}"
-              th:attr="data-sport=${disc}">
+              th:classappend="${cell.isTest(disc)} ? 'is-test'" th:attr="data-sport=${disc}">
             <span th:switch="${disc}">
                 <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
                 <span th:case="'trail'"><span th:replace="~{fragments/icons :: icon('sport-trail')}"></span></span>

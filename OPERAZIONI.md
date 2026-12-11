@@ -1487,6 +1487,11 @@ Quanti esercizi aspettano ancora le zone, in sola lettura:
 `SELECT count(*) FROM training_plan_exercises WHERE catalog_id IS NULL AND loaded_zones IS NULL AND NOT load_set_by_athlete;`. V282 (11/12) aggiunge `training_plan_exercises.single_limb`, BOOLEAN NOT NULL DEFAULT FALSE: istantanea su
 PostgreSQL, niente da fare.
 
+**V283 (11/12): ogni test da oggi in poi ha la sua seduta** (DECISIONI 2026-12-11 (2)). Scrive una riga in `planned_sessions` per
+ogni test con una disciplina, da oggi in poi, che nel suo giorno non ha una seduta di quella disciplina (da fare o fatta): poche
+righe, un `INSERT ... SELECT` solo. Niente da fare su Railway; quante ne ha scritte, in sola lettura:
+`SELECT count(*) FROM planned_sessions s JOIN athlete_events e ON e.user_id = s.user_id AND e.event_on = s.planned_on AND e.kind = 'TEST' AND e.sport = s.sport_type WHERE s.note = left(e.title, 300) AND s.created_at > now() - interval '1 day';`
+
 **V202: ogni versione che parte ha un numero** (04/11, DECISIONI 2026-11-04 (20)). Crea `app_releases` (numero dalla
 sequenza, `build_key` unico, `created_at` quando è partita), vuota: istantanea. All'avvio l'applicazione scrive la riga del suo commit
 (`RAILWAY_GIT_COMMIT_SHA`, che Railway mette da sé a ogni deploy da GitHub; fuori da Railway l'ora della build) e il numero
