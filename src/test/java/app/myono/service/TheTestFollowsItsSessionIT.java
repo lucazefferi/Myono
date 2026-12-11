@@ -99,4 +99,31 @@ class TheTestFollowsItsSessionIT extends DatabaseIntegrationTestBase {
         assertThat(dayOf(runTest)).as("l'inverso riporta anche il test").isEqualTo(from);
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
     }
+
+    /**
+     * A test is a session (11/12, Luca: «Il test VALE come una seduta! Devono essere trattati allo stesso modo»): marked by
+     * hand, or moved to a day without one, it has a session of its discipline on its day, and one only.
+     */
+    @Test
+    @DisplayName("un test segnato a mano o spostato ha la sua seduta, una sola")
+    void aTestAlwaysHasItsSession() {
+        UUID athlete = app.myono.ItUsers.insert(jdbc, "test-has-its-session");
+        LocalDate day = LocalDate.now().plusDays(9);
+        UUID test = events.add(athlete, day, EventKind.TEST, "Test dei 5 km", null, SportType.RUNNING).orElseThrow();
+        assertThat(runsOn(athlete, day)).as("segnato a mano").isEqualTo(1);
+
+        LocalDate later = day.plusDays(2);
+        events.change(athlete, test, later, EventKind.TEST, "Test dei 5 km", null, SportType.RUNNING, null, null);
+        assertThat(runsOn(athlete, later)).as("spostato: la sua seduta va con lui").isEqualTo(1);
+        assertThat(runsOn(athlete, day)).isZero();
+
+        events.add(athlete, later, EventKind.TEST, "Test dei 5 km, ancora", null, SportType.RUNNING);
+        assertThat(runsOn(athlete, later)).as("un secondo test lo stesso giorno non ne aggiunge un'altra").isEqualTo(1);
+        jdbc.update("DELETE FROM users WHERE id = ?", athlete);
+    }
+
+    private int runsOn(UUID athlete, LocalDate day) {
+        return jdbc.queryForObject("SELECT count(*) FROM planned_sessions WHERE user_id = ? AND planned_on = ?"
+                + " AND sport_type = 'RUNNING' AND status = 'PLANNED'", Integer.class, athlete, day);
+    }
 }

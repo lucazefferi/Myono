@@ -32,7 +32,7 @@ import app.myono.repository.PlannedSessionRepository;
  * toglie dal calendario»), annullare la corsa di lunedì, aggiungere una corsa da 5 km lunedì - e al «Sì» ha risposto
  * <i>«Non ho applicato niente: questa non si può più fare»</i>, nominando il secondo. <i>«È così difficile?»</i>
  *
- * <p>Il primo passo toglie già la corsa che il secondo annulla: al «Sì» il secondo non la trovava più, e con «tutti o
+ * <p>Il primo passo toglie già la corsa che il secondo annulla (e dall'11/12 al suo posto mette la seduta del test): al «Sì» il secondo non la trovava più, e con «tutti o
  * nessuno» tornava indietro anche il primo. Qui sul database vero, con gli strumenti veri del coach chiamati come li ha
  * chiamati il modello: la proposta che esce è un passo solo, e il «Sì» fa quello che dice. Nei due ordini, perché il modello
  * non ne promette uno.
@@ -100,9 +100,10 @@ class ATestMovedOntoASessionIsOneStepIT extends DatabaseIntegrationTestBase {
                 .as("il test è nel giorno nuovo").isEqualTo(monday);
         assertThat(jdbc.queryForList("SELECT id FROM planned_sessions WHERE id = ?", UUID.class, threshold))
                 .as("la soglia se n'è andata: il test ha preso il suo posto").isEmpty();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM planned_sessions WHERE user_id = ? AND planned_on = ?"
-                + " AND sport_type = 'RUNNING'", Integer.class, athlete, monday))
-                .as("nessuna corsa accanto al test: quel giorno la corsa è lui").isZero();
+        // Dall'11/12 il test ha sempre la sua seduta (Luca: «Il test VALE come una seduta!»): quel giorno una corsa sola, la sua.
+        assertThat(jdbc.queryForList("SELECT note FROM planned_sessions WHERE user_id = ? AND planned_on = ?"
+                + " AND sport_type = 'RUNNING'", String.class, athlete, monday))
+                .as("nessuna corsa accanto al test: quel giorno la corsa è lui").containsExactly("Test dei 5 km");
         assertThat(jdbc.queryForObject("SELECT planned_on FROM planned_sessions WHERE id = ?", LocalDate.class, gym))
                 .as("un'altra disciplina resta").isEqualTo(monday);
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);

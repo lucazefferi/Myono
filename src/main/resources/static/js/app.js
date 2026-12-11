@@ -10256,11 +10256,11 @@ window.myonoDito = (function () {
     if (corpo) corpo.scrollTop = 0;
   });
 
-  /* Con la proposta il colorato è «Conferma la riorganizzazione», nell'anteprima dal 06/12; scrivendo ancora nella casella se
-     ne va, e le parole nuove si rileggono con «Vedi proposta» prima di confermare (04/11, e dal 06/12 senza un «Riorganizza»
-     nel piede). */
+  /* With a proposal the filled button is «Conferma la riorganizzazione», at the foot of step 2 since 11/12: writing again in
+     either box hides it, and the new words are read with «Vedi proposta» or «Nuova proposta» before confirming (04/11). */
   document.addEventListener('input', function (event) {
-    if (!(event.target instanceof Element) || event.target.id !== 'ripianifica-parole') return;
+    if (!(event.target instanceof Element)
+        || ['ripianifica-parole', 'ripianifica-ancora-parole'].indexOf(event.target.id) < 0) return;
     var foglio = event.target.closest('#ripianifica');
     if (!foglio) return;
     foglio.querySelectorAll('[data-replan-apply]').forEach(function (conferma) { conferma.hidden = true; });

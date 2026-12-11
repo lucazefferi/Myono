@@ -382,7 +382,6 @@
                        th:attr="aria-label=${cell.isoDay()} + ' - ' + ${cell.eventTitles()}">
                         <span class="agenda-month-num" th:text="${cell.number()}">22</span>
                         <th:block th:replace="~{training/planned :: monthSports(${cell})}"></th:block>
-                        <th:block th:replace="~{fragments/icons :: icon('star')}"></th:block>
                     </a>
 
                     <!--/* UNA CASELLA CON UN ALLENAMENTO APRE QUELL'ALLENAMENTO (08/12, Luca, con un video: «Se clicco un
@@ -415,11 +414,17 @@
                     </span>
                 </li>
             </ol>
-            <!--/* THE LEGEND (11/12, Luca: «Cos'è la stellina? Metterei delle legende anche per quei simboli»): the star of a marked
-                 date, the ring of a day with one, and today's. The discipline shapes say themselves. */-->
+            <!--/* THE LEGEND (11/12, Luca: «Cos'è la stellina? Metterei delle legende anche per quei simboli»): the three signs a
+                 discipline takes - the T of a test, the flag of a race, the star of another event - and today's ring. */-->
             <ul class="agenda-month-legend">
-                <li class="is-star"><th:block th:replace="~{fragments/icons :: icon('star')}"></th:block><span
-                        th:text="#{month.legend.marked}">Race, test or event</span></li>
+                <li><span class="agenda-month-sign is-test" aria-hidden="true">T</span><span
+                        th:text="#{month.legend.test}">Test</span></li>
+                <li><span class="agenda-month-sign is-race" aria-hidden="true"><th:block
+                        th:replace="~{fragments/icons :: icon('race-flag')}"></th:block></span><span
+                        th:text="#{month.legend.race}">Race</span></li>
+                <li><span class="agenda-month-sign is-event" aria-hidden="true"><th:block
+                        th:replace="~{fragments/icons :: icon('star')}"></th:block></span><span
+                        th:text="#{month.legend.event}">Other event</span></li>
                 <li class="is-today"><span class="agenda-month-legend-box" aria-hidden="true"></span><span
                         th:text="#{month.legend.today}">Today</span></li>
             </ul>
@@ -1109,12 +1114,9 @@
                     <li class="replan-week-day" th:each="cell : ${replanWeek}" th:classappend="${cell.isToday()} ? 'is-today'"
                         th:attr="aria-label=#{replan.weekStrip.day(${when.formatDate(cell.day(), 'EEEE d')}, ${cell.sessions()})}
                                  + (${cell.hasEvent()} ? ' - ' + ${cell.eventTitles()} : '')">
-                        <!--/* The star of a marked date, as in the month calendar (11/12: the Friday test was not there). */-->
-                        <span class="replan-week-star" th:if="${cell.hasEvent()}" aria-hidden="true"><th:block
-                                th:replace="~{fragments/icons :: icon('star')}"></th:block></span>
-                        <th:block th:if="${cell.sessions() > 0}"
-                                  th:replace="~{training/planned :: monthSports(${cell})}"></th:block>
-                        <span class="replan-week-l" th:unless="${cell.sessions() > 0}" aria-hidden="true"
+                        <!--/* The shapes and signs of the month calendar (11/12): a test, a race, an event are their discipline. */-->
+                        <th:block th:replace="~{training/planned :: monthSports(${cell})}"></th:block>
+                        <span class="replan-week-l" th:if="${cell.glyphs().isEmpty()}" aria-hidden="true"
                               th:text="${#strings.toUpperCase(when.formatDate(cell.day(), 'EEEEE'))}">L</span>
                     </li>
                 </ol>
@@ -1202,7 +1204,7 @@
                         <input type="hidden" name="prima" th:value="${replanText}">
                         <label for="ripianifica-ancora-parole" th:text="#{replan.again.label}">Not quite right? Say what to
                             change</label>
-                        <span class="replan-field">
+                        <span class="replan-field replan-field-solo">
                             <textarea id="ripianifica-ancora-parole" name="testo" rows="3"
                                       th:maxlength="${T(app.myono.dto.TextLimits).WEEK_REQUEST}"
                                       th:attr="placeholder=#{replan.again.placeholder}"></textarea>
@@ -1214,13 +1216,18 @@
                                     <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
                                 </svg>
                             </button>
-                            <button class="replan-send" type="submit" data-sheet-save
-                                    th:attr="data-saving-label=#{replan.reading}"><span
-                                    data-sheet-save-label th:text="#{replan.again.send}">New proposal</span></button>
                         </span>
                         <p class="replan-hint" th:text="#{replan.again.hint}">I read what you wrote before together with this,
                             and propose another week.</p>
                     </form>
+                    <!--/* I DUE BOTTONI IN FONDO, COME NEL PASSO 1 (Luca, 11/12): «Conferma la riorganizzazione» pieno, poi «Nuova
+                         proposta», che manda la casella qui sopra (vuota, rilegge le parole di prima). */-->
+                    <div class="replan-act replan-act-two">
+                        <th:block th:replace="~{fragments/replan-preview :: confirm(${anteprima}, ${replanAskHand == true})}"></th:block>
+                        <button class="btn btn-secondary replan-again-send" type="submit" form="ripianifica-ancora"
+                                data-sheet-save th:attr="data-saving-label=#{replan.reading}"><span
+                                data-sheet-save-label th:text="#{replan.again.send}">New proposal</span></button>
+                    </div>
                 </div>
             </div>
 
@@ -1362,11 +1369,14 @@
   disciplina. E' il difetto che la striscia della home ha gia' avuto.
 */-->
 <th:block th:fragment="monthSports(cell)">
-    <span class="agenda-month-sports" th:if="${cell.sessions() > 0}"
-          th:attr="data-more=${cell.sessions() > 3} ? ${cell.sessions() - 3} : null">
-        <span class="sport-ink agenda-month-sport" th:each="disc : ${cell.shownSports()}"
-              th:attr="data-sport=${disc}">
-            <span th:switch="${disc}">
+    <!--/* A DISCIPLINE AND ITS SIGN (11/12, Luca: «non va bene mai che sia solo la stellina in un angolino della casella, mai.
+         Deve essere sempre associato all'icona della disciplina»): every session and every marked date is the shape of its
+         discipline, and a test takes a T, a race a flag, another event a star, a sign in the top right corner of the cell, one per cell (MonthCell.glyphs, sign). */-->
+    <span class="agenda-month-sports" th:if="${!cell.glyphs().isEmpty()}" th:classappend="${cell.sign() != null} ? 'has-sign'"
+          th:attr="data-more=${cell.glyphsMore() > 0} ? ${cell.glyphsMore()} : null">
+        <span class="sport-ink agenda-month-sport" th:each="g : ${cell.glyphs()}"
+              th:classappend="${g.sign() != null} ? 'is-' + ${g.sign()}" th:attr="data-sport=${g.sport()}">
+            <span th:switch="${g.sport()}">
                 <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
                 <span th:case="'trail'"><span th:replace="~{fragments/icons :: icon('sport-trail')}"></span></span>
                 <span th:case="'hyrox'"><span th:replace="~{fragments/icons :: icon('sport-hyrox')}"></span></span>
@@ -1378,9 +1388,14 @@
                 <span th:case="'swimming'"><span th:replace="~{fragments/icons :: icon('sport-swimming')}"></span></span>
                 <span th:case="'cycling'"><span th:replace="~{fragments/icons :: icon('sport-cycling')}"></span></span>
                 <span th:case="'other'"><span th:replace="~{fragments/icons :: icon('sport-other')}"></span></span>
-                <span th:case="*"><span th:replace="~{fragments/icons :: icon('star')}"></span></span>
+                <span th:case="*"><span th:replace="~{fragments/icons :: icon('sport-other')}"></span></span>
             </span>
         </span>
+        <span class="agenda-month-sign is-test" th:if="${cell.sign() == 'test'}" aria-hidden="true">T</span>
+        <span class="agenda-month-sign is-race" th:if="${cell.sign() == 'race'}" aria-hidden="true"><th:block
+                th:replace="~{fragments/icons :: icon('race-flag')}"></th:block></span>
+        <span class="agenda-month-sign is-event" th:if="${cell.sign() == 'event'}" aria-hidden="true"><th:block
+                th:replace="~{fragments/icons :: icon('star')}"></th:block></span>
     </span>
 </th:block>
 </body>

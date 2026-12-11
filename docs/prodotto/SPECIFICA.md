@@ -280,6 +280,14 @@ informativo senza vendor lock-in.
 > non si riapriva)*. **Un infortunio registrato oggi limita per i giorni della sua natura da oggi**, anche se è cominciato prima.
 > E palestra e catalogo contano il giorno nel fuso dell'atleta, come il resto dell'app (`docs/DECISIONI.md`, 2026-11-30 (11)).
 
+> **[v4.752] (2026-12-11)** **Il test è una seduta**: segnato a mano o spostato, ha sempre una seduta della sua disciplina nel
+> suo giorno (quello di forza con la sua scheda), e i test futuri rimasti soli la ricevono una volta. Nel calendario del mese e
+> nella settimana di «Riorganizza» **ogni data è l'icona della sua disciplina con un segno** nell'angolo in alto a destra della
+> casella: la T per un test (in giallo, come la sua seduta), la bandiera per una gara, la stella per un altro evento; la stella da sola nell'angolo della casella non c'è
+> più. La legenda dice «Test», «Gara», «Altro evento», «Oggi». **Il passo 2 di «Riorganizza»** ha la seconda casella senza bottone
+> dentro, e in fondo «Conferma la riorganizzazione» e sotto «Nuova proposta», come il passo 1; quello che la v4.739 dice di
+> «Conferma» nella carta è superato (`docs/DECISIONI.md`, 2026-12-11 (2)).
+
 > **[v4.751] (2026-12-11)** **Il test segue la sua seduta anche quando la sposta «Riorganizza la settimana»** (o la chat, o il
 > controllo del mattino): fino alla v4.750 la seduta andava al giorno nuovo e la data «Test» restava sul vecchio. **Nel passo 1**
 > la casella non ha più «Vedi proposta» dentro e sotto dice «Puoi anche lasciare vuoto.»; i giorni stanno subito dopo, con il

@@ -33,34 +33,6 @@
                 th:text="#{replan.missing(${m.dayName(#locale)}, ${#strings.toLowerCase(#messages.msg(m.sportKey()))})}">Monday: no
                 running session to put there this week.</li>
         </ul>
-        <!--/* «CONFERMA LA RIORGANIZZAZIONE», FRA IL PERCHÉ E IL PIANO (Luca, 06/12, con la cattura dell'anteprima: «il bottone
-             conferma la riorganizzazione, chiamalo così, deve stare lì perché rimane alto e sembra fuori»). Fino ad allora
-             «Conferma» stava sotto la casella, al posto di «Lascia così», lontano dalla proposta che confermava. Si legge il
-             perché, si conferma, e sotto c'è il disegno. SEMPRE con una proposta possibile, anche quando la settimana non cambia
-             (04/11: «non permette di salvarla quindi settimana rimane uguale»). Se dopo si scrive ancora nella casella lo script
-             lo nasconde (data-replan-apply): le parole nuove si rileggono con «Vedi proposta». Quando ha chiesto delle sedute
-             spostate a mano (30/10), al suo posto la domanda e le due risposte: «Lasciale così» e «Spostale». */-->
-        <div class="replan-confirm" th:if="${anteprima.possible()}">
-            <button class="btn btn-primary checkin-submit" type="submit" form="ripianifica-applica" th:unless="${chiede}"
-                    data-sheet-save data-replan-apply th:attr="data-saving-label=#{records.saving}">
-                <span th:replace="~{fragments/icons :: icon('sync')}"></span>
-                <span data-sheet-save-label th:text="#{replan.apply}">Confirm the reorganisation</span>
-                <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
-            </button>
-            <th:block th:if="${chiede}">
-                <p class="alert alert-notice replan-ask" role="alert" data-arrive-here th:text="#{replan.ask.handMoved}">You
-                    moved some sessions by hand: move them, or leave them as they are?</p>
-                <div class="replan-confirm-pair">
-                    <button class="btn btn-secondary" type="submit" form="ripianifica-applica" name="risposta" value="lascia"
-                            th:text="#{replan.ask.keep}">Leave them</button>
-                    <button class="btn btn-primary checkin-submit" type="submit" form="ripianifica-applica" name="risposta"
-                            value="sposta" data-sheet-save th:attr="data-saving-label=#{records.saving}">
-                        <span data-sheet-save-label th:text="#{replan.ask.move}">Move them</span>
-                        <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
-                    </button>
-                </div>
-            </th:block>
-        </div>
         <p class="adapt-summary" th:unless="${anteprima.possible()}" th:text="#{replan.notPossible}">No week
             keeps your rules with that.</p>
         <th:block th:if="${anteprima.possible()}">
@@ -126,6 +98,35 @@
                    th:value="${giorno.key} + ':' + ${sport.name()}">
         </th:block>
     </form>
+</th:block>
+<!--/* «CONFERMA LA RIORGANIZZAZIONE» IN FONDO AL PASSO 2 (Luca, 11/12: «utilizzare la stessa logica [del passo 1], quindi di
+     togliere il bottone sotto nuova proposta [...] mettendo due bottoni [...] conferma la riorganizzazione [...] un altro nuova
+     proposta [...] con un ordine gerarchico simile a quello del primo step»). Dal 06/12 all'11/12 stava nella carta, fra il perché
+     e il piano. Il pieno conferma, sotto il secondario manda la seconda casella. Con una proposta possibile, anche quando la
+     settimana non cambia (04/11); scrivendo ancora in una casella lo script lo nasconde (data-replan-apply). Quando ha chiesto
+     delle sedute spostate a mano (30/10), al suo posto la domanda e le due risposte. */-->
+<th:block th:fragment="confirm(anteprima, chiede)">
+    <div class="replan-confirm" th:if="${anteprima != null and anteprima.possible()}">
+        <button class="btn btn-primary checkin-submit" type="submit" form="ripianifica-applica" th:unless="${chiede}"
+                data-sheet-save data-replan-apply th:attr="data-saving-label=#{records.saving}">
+            <span th:replace="~{fragments/icons :: icon('sync')}"></span>
+            <span data-sheet-save-label th:text="#{replan.apply}">Confirm the reorganisation</span>
+            <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+        </button>
+        <th:block th:if="${chiede}">
+            <p class="alert alert-notice replan-ask" role="alert" data-arrive-here th:text="#{replan.ask.handMoved}">You
+                moved some sessions by hand: move them, or leave them as they are?</p>
+            <div class="replan-confirm-pair">
+                <button class="btn btn-secondary" type="submit" form="ripianifica-applica" name="risposta" value="lascia"
+                        th:text="#{replan.ask.keep}">Leave them</button>
+                <button class="btn btn-primary checkin-submit" type="submit" form="ripianifica-applica" name="risposta"
+                        value="sposta" data-sheet-save th:attr="data-saving-label=#{records.saving}">
+                    <span data-sheet-save-label th:text="#{replan.ask.move}">Move them</span>
+                    <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+                </button>
+            </div>
+        </th:block>
+    </div>
 </th:block>
 </body>
 </html>

@@ -244,9 +244,45 @@ public class AthleteEventService {
         AthleteEvent event = new AthleteEvent(userId, when, kind, name, extra, sport);
         event.planTiming(startsAt, minutesWithin(expectedMinutes));
         events.save(event);
+        giveTheTestItsSession(userId, event);
         // La stessa invalidazione delle sedute: la lettura del coach cambia, quindi va rifatta.
         dashboard.invalidate(userId);
         return java.util.Optional.of(event.getId());
+    }
+
+    /** The strength test's card, for the session of a strength test; lazy, because the card service sits above this one. */
+    private org.springframework.beans.factory.ObjectProvider<StrengthTestCard> strengthTestCard;
+
+    /** A setter, so the tests that build this service by hand stay as they are. */
+    @Autowired
+    void setStrengthTestCard(org.springframework.beans.factory.ObjectProvider<StrengthTestCard> strengthTestCard) {
+        this.strengthTestCard = strengthTestCard;
+    }
+
+    /**
+     * A test is a session (11/12, Luca: «Il test VALE come una seduta! Devono essere trattati allo stesso modo»): a test with a
+     * discipline has a session of it on its day, so the week, «In programma», «Riorganizza» and the calendar see one. Only when
+     * that day has none, planned or done; a strength test's session opens the strength test card.
+     */
+    private void giveTheTestItsSession(UUID userId, AthleteEvent test) {
+        if (sessions == null || test.getKind() != EventKind.TEST || test.getSport() == null) {
+            return;
+        }
+        LocalDate day = test.getEventOn();
+        SportType sport = test.getSport();
+        if (!sessions.findByUserIdAndPlannedOnAndSportAndStatus(userId, day, sport, app.myono.model.PlannedStatus.PLANNED)
+                .isEmpty()
+                || !sessions.findByUserIdAndPlannedOnAndSportAndStatus(userId, day, sport, app.myono.model.PlannedStatus.DONE)
+                        .isEmpty()) {
+            return;
+        }
+        PlannedSession own = new PlannedSession(userId);
+        own.describe(sport, day, null, null, null, null, test.getTitle());
+        StrengthTestCard card = strengthTestCard == null ? null : strengthTestCard.getIfAvailable();
+        if (sport == SportType.STRENGTH && card != null) {
+            card.idFor(userId, org.springframework.context.i18n.LocaleContextHolder.getLocale()).ifPresent(own::openWith);
+        }
+        sessions.save(own);
     }
 
     /**
@@ -376,6 +412,7 @@ public class AthleteEventService {
             if (wasTheSameTest && !when.equals(before)) {
                 moveTheTestSession(userId, kept, before, when);
             }
+            giveTheTestItsSession(userId, event);
             event.planTiming(startsAt, minutesWithin(expectedMinutes));
                 dashboard.invalidate(userId);
             return Change.CHANGED;

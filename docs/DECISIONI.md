@@ -649,6 +649,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-10 (10) — Gli esercizi scritti a mano: Java riconosce il nome, l'atleta sceglie il gruppo e scrive come si esegue, il modello legge una volta al salvataggio; «Come si esegue» torna ovunque
 - 2026-12-10 (14) — Il gruppo muscolare si chiede solo creando o modificando una scheda, e solo per un nome che il catalogo non riconosce; «Termina» leggibile e senza strisce
 - 2026-12-11 (1) — «Riorganizza la settimana»: il test segue la sua seduta spostata, la stellina nei giorni, «Vedi proposta» in fondo senza «Lascia così»; la legenda del calendario
+- 2026-12-11 (2) — Il test è una seduta: ha sempre la sua; nel calendario ogni data è l'icona della sua disciplina con la T, la bandiera o la stella; e il passo 2 di «Riorganizza» con i due bottoni in fondo
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
 
 ### Nutrizione, peso, check-up e salute
@@ -60594,3 +60595,51 @@ Le prove della pagina della scheda aprono l'editor come dopo «Modifica» (`GymP
 singolo prima di essere salvate: la si spunta dopo, con «Modifica». Una scheda a blocchi (corsa, CrossFit) resta scrivibile
 dove si legge.
 
+## 2026-12-11 (2) — Il test è una seduta: ha sempre la sua; nel calendario ogni data è l'icona della sua disciplina con la T, la bandiera o la stella; e il passo 2 di «Riorganizza» con i due bottoni in fondo
+
+Luca, sulla risposta della (1), che diceva che il test del tester era rimasto su venerdì e andava spostato a mano: *«Il test VALE
+come una seduta! Devono essere trattati allo stesso modo»*. Alla domanda su come, *«Sempre con la seduta»*. Poi, con la cattura
+del passo 2: *«utilizzare la stessa logica [del passo 1], quindi di togliere il bottone sotto nuova proposta e di adattare
+mettendo due bottoni [...] c'è già conferma la riorganizzazione, metterei un altro nuova proposta [...] con un ordine gerarchico
+simile a quello del primo step»*.
+
+**Cosa c'era prima.** Un test era due pezzi: la data «Test» e la seduta della sua disciplina nello stesso giorno, che il piano
+scrive insieme. Un test segnato a mano non aveva la seduta, e uno separato dalla sua (come quello del tester, prima della (1))
+restava solo: per la settimana, «In programma» («Niente in programma questo giorno» con il test di oggi sotto), «Riorganizza» e
+il calendario non era una seduta, ma una data come una gara, con la stellina.
+
+**Cosa cambia.**
+- **Un test con una disciplina ha sempre la sua seduta** (`AthleteEventService.giveTheTestItsSession`): segnato a mano, o
+  spostato su un giorno che non ne ha una, ne riceve una della sua disciplina, con il nome del test come nota; quello di forza
+  apre la scheda del test (`StrengthTestCard`). Una sola: un giorno che ha già una seduta di quella disciplina, da fare o fatta,
+  resta com'è. Con la (1), che lo fa seguire alla sua seduta, i due pezzi non si separano più.
+- **I test già rimasti soli, da oggi in poi, la ricevono una volta** (V283), compreso quello del tester.
+- **Un test spostato su un giorno con sedute della sua disciplina** le toglie ancora (13/11, `takeTheDay`), ma non resta più
+  senza: quel giorno ha una seduta sola, la sua (`ATestMovedOntoASessionIsOneStepIT`, che fino a qui chiedeva zero corse).
+- **Nel calendario del mese e nella settimana di «Riorganizza» ogni data segnata è l'icona della sua disciplina con un segno**
+  (Luca, sulle catture: *«Perché ci sono stelle da sole? [...] non va bene mai che sia solo la stellina in un angolino della
+  casella, mai. Deve essere sempre associato all'icona della disciplina. Semplicemente l'icona della disciplina prende in più la
+  T, la stellina o la bandiera»*): **la T** per un test (la sagoma e la T nel giallo del test, `--corner-test`, come sulla Home),
+  **la bandiera** per una gara (il rosso della sua carta), **la stella** per un altro evento (il secondo colore). Il segno sta **nell'angolo
+  in alto a destra della casella, uno solo, più grande** (Luca, viste le prime catture: *«Icone in basso a dx del blocchetto e
+  più grandi quelle relative a cosa è»*, poi, viste in basso, *«Rimettile in alto a dx»*; `MonthCell.sign`), di fronte al numero
+  del giorno, e la sagoma scende un poco per lasciare la fila in alto a tutti e due. Il segno della casella è quello che conta di più (gara, poi test, poi il resto); una data senza disciplina prende la sagoma generica. La stella da sola nell'angolo della casella non c'è più. La
+  casella di un test apre la sua seduta; quella di una gara o di un evento la data (`MonthCell.marks`). La legenda dice «Test»,
+  «Gara», «Altro evento», «Oggi».
+- **Il passo 2 di «Riorganizza» come il passo 1**: la seconda casella senza bottone dentro, e in fondo «Conferma la
+  riorganizzazione», pieno, e sotto «Nuova proposta», secondario. «Conferma» non sta più nella carta fra il perché e il piano
+  (06/12); scrivendo in una delle due caselle si nasconde, come prima nella prima. La domanda delle sedute spostate a mano
+  prende il suo posto in fondo.
+
+**Cosa non si fa, e perché.**
+- **Togliere un test non toglie la sua seduta**, come prima: la seduta può essere del piano, e resta un allenamento da fare.
+- **Un test senza disciplina resta una data**, con la sagoma generica e la T: non c'è una seduta da dargli.
+- **La striscia della Home e la settimana dell'agenda** hanno già la sagoma della disciplina per ogni data, nel colore del suo
+  tipo, e il puntino del giorno: la T, la bandiera e la stella sopra la sagoma lì non ci sono ancora.
+- **I test passati rimasti soli non si toccano**: sono storia, e una seduta nel passato sarebbe una seduta saltata.
+
+**Prove**: `TheTestFollowsItsSessionIT.aTestAlwaysHasItsSession` (vista rossa: il test segnato a mano non aveva sedute),
+`TheReplanSheetRendersTest.theTestIsDrawnAsItsSession` (la T sul test, la bandiera sulla gara, nessuna stella d'angolo) e le
+prove del passo 2 riscritte; la V283 provata sul database locale in
+una transazione annullata (il test solo riceve la seduta, il giorno che l'ha già no). Il calendario e il passo 2 guardati a 360,
+in Bento e Galassia.

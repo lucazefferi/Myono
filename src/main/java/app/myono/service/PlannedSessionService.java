@@ -913,20 +913,66 @@ public class PlannedSessionService {
             return sports.size();
         }
 
+
         /**
-         * Quante disegnarne: tre, e poi basta.
-         *
-         * <p>Una casella del mese è larga circa trentacinque pixel su un telefono. Tre sagome da
-         * dieci ci stanno; la quarta le schiaccerebbe tutte, e un giorno con quattro discipline
-         * diverse non esiste. Il conto completo resta nell'etichetta.
+         * The marked dates drawn as a date (the star, the ring, the link to the date): races and events. Not a test with its
+         * session that day, which is drawn as that session, in yellow (11/12, Luca: «Il test VALE come una seduta!»).
          */
-        public List<String> shownSports() {
-            return sports.size() <= 3 ? sports : sports.subList(0, 3);
+        public List<app.myono.dto.AthleteEventView> marks() {
+            return events.stream().filter(event -> !(event.kind() == app.myono.model.EventKind.TEST
+                    && event.sportSuffix() != null && sports.contains(event.sportSuffix()))).toList();
         }
 
-        /** Se su questa casella c'e' una data segnata. */
+        /**
+         * What the cell draws, three at most: the discipline of every session and of every marked date, one per discipline, each
+         * with its sign - «test» (a T), «race» (a flag), «event» (a star), or none (11/12, Luca: «non va bene mai che sia solo la
+         * stellina in un angolino della casella [...] l'icona della disciplina prende in più la T, la stellina o la bandiera»).
+         * A date without a discipline takes the generic shape. A race wins over a test, a test over another event. Three
+         * because a month cell is about thirty-five pixels wide on a phone; the full count stays in the label.
+         */
+        public List<Glyph> glyphs() {
+            java.util.LinkedHashMap<String, String> signs = new java.util.LinkedHashMap<>();
+            sports.forEach(sport -> signs.putIfAbsent(sport, null));
+            for (app.myono.dto.AthleteEventView event : events) {
+                String sport = event.sportSuffix() == null ? "other" : event.sportSuffix();
+                String sign = event.kind() == app.myono.model.EventKind.TEST ? "test"
+                        : event.kind() == app.myono.model.EventKind.RACE ? "race" : "event";
+                String had = signs.get(sport);
+                if (!signs.containsKey(sport) || rank(sign) > rank(had)) {
+                    signs.put(sport, sign);
+                }
+            }
+            return signs.entrySet().stream().limit(3).map(entry -> new Glyph(entry.getKey(), entry.getValue())).toList();
+        }
+
+        /** A discipline drawn in a cell, and its sign: «test», «race», «event», or null for a session. */
+        public record Glyph(String sport, String sign) {
+        }
+
+        /** The one sign of the cell, in its top right corner: the strongest of its dates' (a race, a test, an event), or null. */
+        public String sign() {
+            return glyphs().stream().map(Glyph::sign).filter(java.util.Objects::nonNull).max(java.util.Comparator.comparingInt(MonthCell::rank))
+                    .orElse(null);
+        }
+
+        /** How many disciplines the cell does not draw, past the three of {@link #glyphs}. */
+        public int glyphsMore() {
+            java.util.Set<String> all = new java.util.HashSet<>(sports);
+            events.forEach(event -> all.add(event.sportSuffix() == null ? "other" : event.sportSuffix()));
+            return Math.max(0, all.size() - 3);
+        }
+
+        private static int rank(String sign) {
+            return sign == null ? 0 : switch (sign) {
+                case "race" -> 3;
+                case "test" -> 2;
+                default -> 1;
+            };
+        }
+
+        /** Se su questa casella c'e' una data segnata da disegnare come data ({@link #marks}). */
         public boolean hasEvent() {
-            return !events.isEmpty();
+            return !marks().isEmpty();
         }
 
         /**
@@ -937,7 +983,8 @@ public class PlannedSessionService {
          * le mostra tutte. Sceglierne una e' meglio che non essere cliccabili affatto.
          */
         public java.util.UUID eventId() {
-            return events.isEmpty() ? null : events.get(0).id();
+            List<app.myono.dto.AthleteEventView> marks = marks();
+            return marks.isEmpty() ? null : marks.get(0).id();
         }
 
         /**
@@ -947,7 +994,7 @@ public class PlannedSessionService {
          * "17" letto senza "Mezza di Verona" e' il numero di un giorno qualunque.
          */
         public String eventTitles() {
-            return events.stream().map(app.myono.dto.AthleteEventView::title)
+            return marks().stream().map(app.myono.dto.AthleteEventView::title)
                     .collect(java.util.stream.Collectors.joining(", "));
         }
 
