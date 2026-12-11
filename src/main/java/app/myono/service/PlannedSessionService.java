@@ -949,6 +949,12 @@ public class PlannedSessionService {
         public record Glyph(String sport, String sign) {
         }
 
+        /** The one sign of the cell, in its bottom right corner: the strongest of its dates' (a race, a test, an event), or null. */
+        public String sign() {
+            return glyphs().stream().map(Glyph::sign).filter(java.util.Objects::nonNull).max(java.util.Comparator.comparingInt(MonthCell::rank))
+                    .orElse(null);
+        }
+
         /** How many disciplines the cell does not draw, past the three of {@link #glyphs}. */
         public int glyphsMore() {
             java.util.Set<String> all = new java.util.HashSet<>(sports);

@@ -707,7 +707,7 @@ validazione ferma l'invio, o resta sopra alla frase.
 **mai un bollo pieno** — accanto a una parola un cerchio pieno pesa piu' della parola. *L'eccezione scritta* e' il «+» di «Le tue schede» in «Scegli la scheda» (`.start-plus`, 06/12, Luca: *«Il + deve essere molto più evidente»*): li' il «+» e' il comando della riga, da solo. Venti pixel e
 non quindici: sotto, sono segni che si indovinano. Le sagome delle discipline prendono l'accento
 ovunque, **tranne nel calendario mensile, dove sono bianche** (e gialle quelle di un test, che è la sua seduta: 11/12, `is-test`; **e una data segnata è la sagoma della sua disciplina con il
-suo segno**, la T, la bandiera o la stella, mai una stella da sola in un angolo - Luca, 11/12, *«mai»*: `MonthCell.glyphs`) (06/11, Luca: «icone nel calendario tutte bianche»;
+suo segno**, la T, la bandiera o la stella, uno per casella in basso a destra, mai una stella da sola - Luca, 11/12, *«mai»*: `MonthCell.glyphs`, `sign`) (06/11, Luca: «icone nel calendario tutte bianche»;
 fino ad allora una tinta per disciplina): la regola ha due classi, `.sport-ink.agenda-month-sport`, perche' con una
 sola vince l'accento scritto dopo (`TheDisciplineWearsItsColourTest`, sulla cascata).
 
