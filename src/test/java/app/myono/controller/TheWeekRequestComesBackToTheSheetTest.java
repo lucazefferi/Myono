@@ -178,14 +178,13 @@ class TheWeekRequestComesBackToTheSheetTest {
     }
 
     @Test
-    @DisplayName("una riorganizzazione confermata fa riscrivere subito il consiglio della Home; rifiutata o «Lascia così», no")
+    @DisplayName("una riorganizzazione confermata fa riscrivere subito il consiglio della Home; rifiutata, no")
     void aConfirmedReorganisationRewritesTheHomeAdvice() {
         // Luca, 06/12: «ho spostato le sedute, lui però il consiglio ce lo ferma come avevo le sedute prima di riorganizzare».
         when(adaptedWeeks.applyRequest(eq(ATHLETE), eq(MONDAY), any(), eq("vecchia"), any(), any()))
                 .thenReturn("replan.error.changed");
         controller.apply(List.of("2026-10-31"), null, null, "vecchia", null, "sabato", null, null, null, null, null, null, null,
                 null, null, null, null, Locale.ITALIAN, new RedirectAttributesModelMap());
-        controller.keep(null, new RedirectAttributesModelMap());
         verify(advice, never()).markStale(any(), any(app.myono.model.DashboardBox[].class));
 
         when(adaptedWeeks.applyRequest(eq(ATHLETE), eq(MONDAY), any(), eq("abc"), any(), any())).thenReturn(null);
@@ -310,24 +309,6 @@ class TheWeekRequestComesBackToTheSheetTest {
         controller.apply(null, null, null, "vecchia", null, "", null, null, null, null, null, null, null, null, null, null, null, Locale.ITALIAN,
                 new RedirectAttributesModelMap());
         verify(weeks, never()).confirm(eq(ATHLETE), any(), eq(MONDAY));
-    }
-
-    /**
-     * Luca, 06/12: <i>«aggiunto un bottone "lascia così" se utente non vuole cambiare nulla»</i>. Niente si scrive sulle sedute,
-     * e la settimana è sistemata come con «Applica»: la carta «Sistema la settimana» se ne va.
-     */
-    @Test
-    @DisplayName("«Lascia così» non tocca le sedute, sistema la settimana e chiude il foglio")
-    void keepItAsItIs() {
-        LocalDate next = MONDAY.plusWeeks(1);
-        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
-        assertThat(controller.keep(1, redirect)).isEqualTo("redirect:/planned?settimana=1");
-        verify(weeks).confirm(eq(ATHLETE), any(), eq(next));
-        verify(adaptedWeeks, never()).applyRequest(any(), any(), any(), any(), any(), any());
-        assertThat(redirect.getFlashAttributes().get("successKey")).isEqualTo("replan.kept");
-
-        assertThat(controller.keep(null, new RedirectAttributesModelMap())).isEqualTo("redirect:/planned");
-        verify(weeks).confirm(eq(ATHLETE), any(), eq(MONDAY));
     }
 
     @Test

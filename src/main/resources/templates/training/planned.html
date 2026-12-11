@@ -415,6 +415,14 @@
                     </span>
                 </li>
             </ol>
+            <!--/* THE LEGEND (11/12, Luca: «Cos'è la stellina? Metterei delle legende anche per quei simboli»): the star of a marked
+                 date, the ring of a day with one, and today's. The discipline shapes say themselves. */-->
+            <ul class="agenda-month-legend">
+                <li class="is-star"><th:block th:replace="~{fragments/icons :: icon('star')}"></th:block><span
+                        th:text="#{month.legend.marked}">Race, test or event</span></li>
+                <li class="is-today"><span class="agenda-month-legend-box" aria-hidden="true"></span><span
+                        th:text="#{month.legend.today}">Today</span></li>
+            </ul>
 
         </div>
 
@@ -1099,7 +1107,11 @@
                     sessions</p>
                 <ol class="replan-week-strip" th:if="${replanWeek != null}" th:attr="aria-label=#{replan.weekStrip}">
                     <li class="replan-week-day" th:each="cell : ${replanWeek}" th:classappend="${cell.isToday()} ? 'is-today'"
-                        th:attr="aria-label=#{replan.weekStrip.day(${when.formatDate(cell.day(), 'EEEE d')}, ${cell.sessions()})}">
+                        th:attr="aria-label=#{replan.weekStrip.day(${when.formatDate(cell.day(), 'EEEE d')}, ${cell.sessions()})}
+                                 + (${cell.hasEvent()} ? ' - ' + ${cell.eventTitles()} : '')">
+                        <!--/* The star of a marked date, as in the month calendar (11/12: the Friday test was not there). */-->
+                        <span class="replan-week-star" th:if="${cell.hasEvent()}" aria-hidden="true"><th:block
+                                th:replace="~{fragments/icons :: icon('star')}"></th:block></span>
                         <th:block th:if="${cell.sessions() > 0}"
                                   th:replace="~{training/planned :: monthSports(${cell})}"></th:block>
                         <span class="replan-week-l" th:unless="${cell.sessions() > 0}" aria-hidden="true"
@@ -1109,13 +1121,12 @@
                 <form id="ripianifica-testo" th:action="@{/planned/ripianifica}" method="post" data-send-once>
                     <input type="hidden" name="settimana" value="1" th:if="${replanNext == true}">
                     <label for="ripianifica-parole" th:text="#{replan.label}">What changes, and why?</label>
-                    <!--/* LA VOCE E LA FRECCIA (Luca, 04/11, con la cattura della casella cerchiata nell'angolo in basso a destra:
-                         «deve esserci il tasto di invio del testo e anche il microfono per parlare»). Il microfono è quello della
+                    <!--/* LA VOCE (Luca, 04/11: «deve esserci [...] anche il microfono per parlare»). Il microfono è quello della
                          casella del pasto (app.js, «Dettare in una casella»: data-dictate, nasce nascosto e si accende solo dove il
-                         browser sa trascrivere; toccato detta e continua da solo, tenuto e alzato manda). La freccia, poi «Vedi
-                         proposta», manda le parole e dice «Leggo…»: dal 06/12 è l'unico bottone che le legge. Tutti e due figli diretti della
-                         casella, perché il microfono cerca il campo nel suo genitore. */-->
-                    <span class="replan-field">
+                         browser sa trascrivere). Figlio diretto della casella, perché cerca il campo nel suo genitore. Dall'11/12 la
+                         casella non ha più «Vedi proposta» dentro (Luca: «il bottone messo dentro la input mi dà l'impressione che
+                         devo per forza compilare il testo ma non è così»): è il bottone grande in fondo al passo. */-->
+                    <span class="replan-field replan-field-solo">
                         <textarea id="ripianifica-parole" name="testo" rows="3"
                                   th:maxlength="${T(app.myono.dto.TextLimits).WEEK_REQUEST}"
                                   th:attr="placeholder=#{replan.placeholder}" th:text="${replanText}"></textarea>
@@ -1127,47 +1138,24 @@
                                 <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
                             </svg>
                         </button>
-                        <!--/* «Vedi proposta» al posto della freccia (Luca, 09/11, cerchiando la freccia: «deve avere un bottone "vedi
-                             proposta" anziché la freccia e anche icona microfono per dettare»): una parola dice che cosa arriva, una
-                             freccia no. Il microfono passa nell'angolo di sinistra, così una parola lunga non gli finisce sopra. Dal 06/12 è lui
-                             il salva del foglio, e premuto dice «Leggo…». */-->
-                        <button class="replan-send" type="submit" data-sheet-save th:attr="data-saving-label=#{replan.reading}"><span
-                                data-sheet-save-label th:text="#{replan.see}">See the proposal</span></button>
                     </span>
-                    <p class="replan-hint" th:text="#{replan.hint}">Write or say what changes and tap "See the proposal". If the
-                        week is already fine, "Leave it as it is".</p>
+                    <p class="replan-hint" th:text="#{replan.hint}">You can leave it empty.</p>
                 </form>
 
-                <!--/* IL BOTTONE SOTTO LA CASELLA, COLOR ACCENTO (Luca, 06/12: «Lascia così spostalo di sotto al box di testo, color
-                     accento, nel momento in cui utente clicca vedi proposta sparisce»): «Lascia così» (Luca: «Se l'utente vede che
-                     la settimana che lui ha programmato va già bene, lascia così e non chiede neanche anteprime, nulla»), un modulo
-                     suo, niente anteprima e niente modello. Con la proposta non c'è: il suo posto lo prende «Conferma la
-                     riorganizzazione», dentro l'anteprima sopra il piano (fragments/replan-preview, 06/12). */-->
-                <div class="replan-act" th:unless="${anteprima != null and anteprima.possible()}">
-                    <form id="ripianifica-lascia" th:action="@{/planned/ripianifica/lascia}" method="post" hidden>
-                        <input type="hidden" name="settimana" value="1" th:if="${replanNext == true}">
-                    </form>
-                    <button class="btn btn-primary checkin-submit replan-keep" type="submit" form="ripianifica-lascia"
-                            data-sheet-save th:attr="data-saving-label=#{records.saving}">
-                        <span data-sheet-save-label th:text="#{replan.keepAsIs}">Leave it as it is</span>
-                        <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
-                    </button>
-                </div>
-
                 <!--/*
-                  I GIORNI DA SPUNTARE, DOPO LE PAROLE dal 29/11 (senza la scritta «I tuoi giorni» dal 30/11) (Luca: «sposta il box in cui scrivere sopra alle caselle da spuntare,
-                  puntiamo maggiormente alla fruizione frictionless e immediata del testo»); fino ad allora prima (02/11: «deve
-                  sempre offrire menù settimana con giorni da selezionare [...] deve sempre essere prioritario»). I giorni restano,
-                  sempre, sotto. DAL 13/11 SENZA LE ORE (Luca: «togli la selezione delle ore disponibili da riorganizza la
-                  settimana»): un giorno è sì o no. Senza un tocco lo dicono i giorni «no» dei piani; un tocco qui vale per questa
-                  settimana sola (WeekAvailabilityService).
+                  I GIORNI DA SPUNTARE, SUBITO SOTTO LA CASELLA (Luca, 11/12: «Questa lista dei giorni da spuntare la metterei sotto
+                  il box di testo»), con il titolo e la frase che dice a cosa servono (*«Myono li userà per capire in quali giorni
+                  spostare le sedute»*). Dal 13/11 senza le ore: un giorno è sì o no. Senza un tocco lo dicono i giorni «no» dei
+                  piani; un tocco qui vale per questa settimana sola (WeekAvailabilityService).
 
-                  UN TOCCO SELEZIONA, UN ALTRO DESELEZIONA (Luca, 04/11: «Tocco, seleziona, lo ritocco, lo deseleziono»). Ogni giorno
-                  è un bottone del modulo del tocco (WeekRequestController.touchDay), che torna qui con il giorno toccato acceso. Con
-                  lo script il foglio resta aperto (app.js, «Il foglio Riorganizza resta aperto»).
+                  UN TOCCO SELEZIONA, UN ALTRO DESELEZIONA (Luca, 04/11). Ogni giorno è un bottone del modulo del tocco
+                  (WeekRequestController.touchDay), che torna qui con il giorno toccato acceso. Con lo script il foglio resta aperto
+                  (app.js, «Il foglio Riorganizza resta aperto»). «availability» porta le regole dei giorni (avail-*).
                 */-->
-                <!--/* «availability» porta le regole dei giorni (avail-*): lo stesso disegno della carta del piano nuovo. */-->
                 <section class="replan-days availability" id="ripianifica-giorni" th:if="${replanDays != null}">
+                    <h3 class="replan-days-h" th:text="#{replan.days.title}">Which days can you train?</h3>
+                    <p class="replan-hint replan-days-lead" th:text="#{replan.days.hint}">Myono uses them to know where to move
+                        the sessions.</p>
                     <form id="ripianifica-tocco" th:action="@{/planned/ripianifica/giorno}" method="post">
                         <input type="hidden" name="settimana" value="1" th:if="${replanNext == true}">
                         <input type="hidden" name="anteprima" value="1" th:if="${replanShown == true}">
@@ -1186,9 +1174,20 @@
                             </button>
                         </th:block>
                     </div>
-                    <p class="replan-hint" th:text="#{replan.days.hint}">Tick the days you can train: the others are rest
-                        days. It counts for this week only; your plans' days off stay the rule.</p>
                 </section>
+
+                <!--/* «VEDI PROPOSTA», IL BOTTONE PRINCIPALE, IN FONDO AL PASSO (Luca, 11/12: «Farei in modo che vedi proposta diventi
+                     il bottone principale, una volta premuto si deve nascondere»): manda le parole, anche nessuna - senza parole la
+                     proposta viene dai giorni, senza chiamare il modello (WeekRequestController.read) - e dice «Leggo…». Con la
+                     proposta il passo 1 è lontano, e con lui il bottone. «Lascia così» non c'è più (Luca: «non serve a molto basta
+                     andare indietro»). */-->
+                <div class="replan-act">
+                    <button class="btn btn-primary checkin-submit replan-see" type="submit" form="ripianifica-testo"
+                            data-sheet-save th:attr="data-saving-label=#{replan.reading}">
+                        <span data-sheet-save-label th:text="#{replan.see}">See the proposal</span>
+                        <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+                    </button>
+                </div>
                 </div>
 
                 <!--/* IL PASSO 2: la proposta - il perché, «Conferma la riorganizzazione», le linee - e sotto una seconda casella

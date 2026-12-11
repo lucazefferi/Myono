@@ -280,6 +280,13 @@ informativo senza vendor lock-in.
 > non si riapriva)*. **Un infortunio registrato oggi limita per i giorni della sua natura da oggi**, anche se è cominciato prima.
 > E palestra e catalogo contano il giorno nel fuso dell'atleta, come il resto dell'app (`docs/DECISIONI.md`, 2026-11-30 (11)).
 
+> **[v4.751] (2026-12-11)** **Il test segue la sua seduta anche quando la sposta «Riorganizza la settimana»** (o la chat, o il
+> controllo del mattino): fino alla v4.750 la seduta andava al giorno nuovo e la data «Test» restava sul vecchio. **Nel passo 1**
+> la casella non ha più «Vedi proposta» dentro e sotto dice «Puoi anche lasciare vuoto.»; i giorni stanno subito dopo, con il
+> titolo «Quali giorni puoi allenarti?», e **«Vedi proposta» è il bottone grande in fondo**. **«Lascia così» non c'è più**: quello
+> che le note qui sotto dicono di lui è superato. La riga «Le tue attività programmate» ha la stellina dei giorni con un test o
+> una gara, e **il calendario del mese ha la sua legenda** (`docs/DECISIONI.md`, 2026-12-11 (1)).
+
 > **[v4.739] (2026-12-06)** **«Riorganizza la settimana» è a due passi**, con i trattini e «Passo N di 2»: il primo è quello di
 > prima (le settimane, la casella, «Lascia così», i giorni); «Vedi proposta» porta al secondo, con la proposta e sotto una seconda
 > casella, «Non ti convince? Scrivi cosa cambiare», e «Nuova proposta», che legge le parole nuove insieme a quelle di prima. La

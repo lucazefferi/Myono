@@ -648,6 +648,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-10 (9) — Il catalogo da 282 a 462 esercizi, i comandi in fondo sotto la tastiera, meno spiegazioni, e la risposta sotto ogni lettura del coach
 - 2026-12-10 (10) — Gli esercizi scritti a mano: Java riconosce il nome, l'atleta sceglie il gruppo e scrive come si esegue, il modello legge una volta al salvataggio; «Come si esegue» torna ovunque
 - 2026-12-10 (14) — Il gruppo muscolare si chiede solo creando o modificando una scheda, e solo per un nome che il catalogo non riconosce; «Termina» leggibile e senza strisce
+- 2026-12-11 (1) — «Riorganizza la settimana»: il test segue la sua seduta spostata, la stellina nei giorni, «Vedi proposta» in fondo senza «Lascia così»; la legenda del calendario
 
 ### Nutrizione, peso, check-up e salute
 
@@ -60505,3 +60506,47 @@ Supera, per dove si chiede, il 10/12 (10):
   e `javac` sui soli file toccati non vede chi li chiama. Ora la prova passa il nome e la risposta, e ne controlla
   l'intestazione `X-Hand-Written`.
 
+## 2026-12-11 (1) — «Riorganizza la settimana»: il test segue la sua seduta spostata, la stellina nei giorni, «Vedi proposta» in fondo senza «Lascia così»; la legenda del calendario
+
+Un tester, l'11/12 a mezzanotte, con le catture: *«ho fatto un piano di allenamento per i giorni lunedì mercoledì e venerdì [...]
+poi ho usato la funzione riorganizza settimana perché voglio spostare la seduta che mi ha messo per oggi 11 (venerdì come da
+piano) a sabato [...] mi sposta la seduta ma a calendario rimane l'icona sul giorno 11 [...] sotto invece mi dice che ho ancora
+il test/allenamento che in realtà è stato spostato a sabato»*, e *«nel giorno venerdì non mette il test. Non li calcola proprio
+nel riordino settimana»*. Poi Luca, con un mock da cui prendere spunto: *«Farei in modo che vedi proposta diventi il bottone
+principale [...] Il bottone messo dentro la input mi dà l'impressione che devo per forza compilare il testo ma non è così, il
+bottone "lascia così" non serve a molto basta andare indietro»*, la lista dei giorni *«sotto il box di testo»* con *«Myono li
+userà per capire in quali giorni spostare le sedute»*; e sul calendario *«Cos'è la stellina? Metterei delle legende anche per
+quei simboli»*.
+
+**La causa.** Dal 06/11 la data «Test» segue la sua seduta quando la si sposta dall'agenda (`AthleteEventService.testsFollow`), ma
+«Riorganizza» sposta le sedute da un'altra strada, `WeekRearrangementService.apply`, che non lo chiedeva: la palestra di venerdì è
+andata a sabato e il test di forza è rimasto venerdì, con la Home che diceva «Test forza, oggi». La riga «Le tue attività
+programmate» del foglio, poi, leggeva le sole sedute: la stellina del calendario del mese non c'era.
+
+**Cosa cambia.**
+- **Il test segue la sua seduta anche da «Riorganizza»** - e dalla chat, dal mattino e da «Annulla», che passano dallo stesso
+  `apply`: una seduta da fare che lascia il giorno del suo test lo porta con sé, se nel giorno di partenza non resta un'altra
+  seduta della sua disciplina (la stessa regola di `moveAll`). I test che la richiesta sposta a parole si scrivono prima delle
+  sedute, così la loro seduta non ne porta un altro; e se poi una seduta non si può scrivere la transazione si annulla, test
+  compresi.
+- **La stellina dei giorni con una data segnata** nella riga del foglio, nell'angolo come nel calendario del mese, con il nome
+  letto ad alta voce.
+- **Il passo 1 come nel mock**: la casella senza bottone dentro, con il microfono nell'angolo e «Puoi anche lasciare vuoto.»
+  sotto; subito dopo i giorni, con il titolo «Quali giorni puoi allenarti?» e la frase di Luca; in fondo **«Vedi proposta», il
+  bottone grande**, che con la proposta se ne va con il passo 1. Senza parole la proposta viene dai giorni e il modello non si
+  chiama, come prima. **«Lascia così» è tolto**, con il suo indirizzo (`/planned/ripianifica/lascia`) e le due frasi. Il passo 2
+  resta com'era (Luca: *«lascia stare lo step 2»*).
+- **La legenda sotto il calendario del mese**: la stellina («Gara, test o evento segnato») e il bordo di oggi. Le sagome delle
+  discipline si dicono da sole.
+
+**Cosa non si fa, e perché.**
+- **Il test del tester resta su venerdì** finché non lo sposta lui (dal calendario, toccando il giorno, o con un'altra
+  riorganizzazione): la correzione vale dagli spostamenti di adesso in poi, e i dati di un atleta non si correggono a mano.
+- **Senza «Lascia così» la carta «Sistema la settimana» della Home** se ne va con «Conferma la riorganizzazione», che c'è
+  anche quando la settimana non cambia, e allora non scrive niente.
+- **Dal mock non si prendono** il riquadro «1. Settimana» attorno alle due pastiglie e la freccia nel bottone: le pastiglie e
+  il salva sono quelli di tutti i fogli della casa.
+
+**Prove**: `TheTestFollowsItsSessionIT.theTestFollowsARearrangement` (vista rossa: il test restava sul giorno di partenza),
+`TheReplanSheetRendersTest.theTestHasItsStar` e le prove del foglio riscritte sul disegno nuovo. Rifatto in locale il percorso
+del tester nel browser: venerdì tolto, «Vedi proposta», «Conferma» - la seduta e il test sono tutti e due a sabato.

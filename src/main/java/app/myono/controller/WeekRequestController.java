@@ -275,20 +275,6 @@ public class WeekRequestController {
     }
 
     /**
-     * «Lascia così» (Luca, 06/12: <i>«un bottone "lascia così" se utente non vuole cambiare nulla»</i>; e <i>«deve essere prima
-     * ancora dell'anteprima»</i>): il bottone sotto la casella finché non c'è una proposta, poi «Conferma» al suo posto. Le
-     * sedute restano dove sono, niente si ricalcola e il modello non si chiama. La settimana però è sistemata, come dopo
-     * «Conferma»: la carta «Sistema la settimana» della Home non la chiede più.
-     */
-    @PostMapping("/planned/ripianifica/lascia")
-    public String keep(@RequestParam(required = false) Integer settimana, RedirectAttributes redirect) {
-        LocalDate today = athlete.now().today();
-        weeks.confirm(currentUser.get().id(), today, mondayFor(today, settimana));
-        redirect.addFlashAttribute("successKey", "replan.kept");
-        return isNext(settimana) ? "redirect:/planned?settimana=1" : "redirect:/planned";
-    }
-
-    /**
      * Al foglio, con la settimana in cima: si arriva ai giorni, non al foglio, perche' si scrive guardandoli (30/10). La
      * settimana dopo torna sulla settimana dopo, che l'agenda mostra con {@code settimana=1}. E con {@code anteprima}: dopo
      * «Riorganizza» il foglio mostra sempre l'anteprima, anche quando poi si toccano i giorni (04/11).

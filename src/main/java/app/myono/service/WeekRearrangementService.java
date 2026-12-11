@@ -127,6 +127,15 @@ public class WeekRearrangementService {
         this.memory = memory;
     }
 
+    /** The marked dates, so a test follows its session (11/12); lazy, because the rearranger sits under the coach's tools. */
+    private org.springframework.beans.factory.ObjectProvider<AthleteEventService> markedDates;
+
+    /** A setter, so the tests that build this service by hand stay as they are. */
+    @org.springframework.beans.factory.annotation.Autowired
+    void setMarkedDates(org.springframework.beans.factory.ObjectProvider<AthleteEventService> markedDates) {
+        this.markedDates = markedDates;
+    }
+
     /**
      * Cosa si propone, e con quali regole.
      *
@@ -1150,6 +1159,8 @@ public class WeekRearrangementService {
         // E i minuti di prima, per l'inverso di un accorciamento: un conto all'indietro arrotonderebbe (02/11).
         Map<UUID, Short> minutesBefore = new java.util.HashMap<>();
         rows.values().forEach(row -> minutesBefore.put(row.getId(), row.getDurationMin()));
+        Map<UUID, LocalDate> dayBefore = new java.util.HashMap<>();
+        rows.values().forEach(row -> dayBefore.put(row.getId(), row.getPlannedOn()));
         Map<UUID, Ease> known = eases.of(userId, rows.keySet());
         // La lingua delle note, per la virgola dei km che una seduta accorciata riscrive (13/10).
         app.myono.model.SupportedLanguage speaks = users.getPreferredLanguage(userId);
@@ -1218,8 +1229,40 @@ public class WeekRearrangementService {
                 default -> throw new IllegalStateException("validated above");
             }
         }
+        testsFollow(userId, rows.values(), dayBefore);
         planned.agendaChanged(userId);
         return new Applied(null, inverseOf(steps, movedBefore, minutesBefore));
+    }
+
+    /**
+     * A test's date goes with its session when the session leaves the test's day, as from the agenda (11/12, a tester: «Riorganizza»
+     * moved Friday's session to Saturday and the strength test stayed on Friday). Not when another session of its discipline stays
+     * on that day: that one is the test ({@link PlannedSessionService#moveAll}).
+     */
+    private void testsFollow(UUID userId, java.util.Collection<PlannedSession> rows, Map<UUID, LocalDate> dayBefore) {
+        AthleteEventService marked = markedDates == null ? null : markedDates.getIfAvailable();
+        if (marked == null) {
+            return;
+        }
+        List<PlannedSessionService.Moved> moves = new ArrayList<>();
+        List<UUID> movedIds = new ArrayList<>();
+        for (PlannedSession row : rows) {
+            LocalDate from = dayBefore.get(row.getId());
+            if (from == null || from.equals(row.getPlannedOn()) || row.getStatus() != PlannedStatus.PLANNED) {
+                continue;
+            }
+            movedIds.add(row.getId());
+            if (row.getSport() != null
+                    && sessions.findByUserIdAndPlannedOnAndSportAndStatus(userId, from, row.getSport(), PlannedStatus.PLANNED)
+                            .isEmpty()
+                    && sessions.findByUserIdAndPlannedOnAndSportAndStatus(userId, from, row.getSport(), PlannedStatus.DONE)
+                            .isEmpty()) {
+                moves.add(new PlannedSessionService.Moved(row.getId(), row.getSport(), from, row.getPlannedOn()));
+            }
+        }
+        if (!moves.isEmpty()) {
+            marked.testsFollow(userId, moves, movedIds);
+        }
     }
 
     /**

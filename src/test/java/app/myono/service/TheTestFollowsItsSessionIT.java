@@ -36,6 +36,7 @@ class TheTestFollowsItsSessionIT extends DatabaseIntegrationTestBase {
     @Autowired private AthleteEventService events;
     @Autowired private PlannedSessionRepository sessions;
     @Autowired private AthleteEventRepository marked;
+    @Autowired private WeekRearrangementService rearrangement;
 
     private UUID run(UUID athlete, LocalDate day) {
         PlannedSession session = new PlannedSession(athlete);
@@ -73,6 +74,29 @@ class TheTestFollowsItsSessionIT extends DatabaseIntegrationTestBase {
         var again = planned.moveAll(athlete, Map.of(first, later.plusDays(1)));
         events.testsFollow(athlete, again.moves(), again.movedIds());
         assertThat(dayOf(stays)).as("l'altra corsa resta, e resta il test").isEqualTo(later);
+        jdbc.update("DELETE FROM users WHERE id = ?", athlete);
+    }
+
+    /**
+     * «Riorganizza la settimana» moves the test's session and the test goes with it (11/12, a tester: the session went to
+     * Saturday, the strength test stayed on Friday and the home still said «Test forza, oggi»). Moving it back brings it back.
+     */
+    @Test
+    @DisplayName("la seduta del test spostata da Riorganizza porta il test, e l'inverso lo riporta")
+    void theTestFollowsARearrangement() {
+        UUID athlete = app.myono.ItUsers.insert(jdbc, "test-follows-replan");
+        LocalDate from = LocalDate.now().plusDays(9);
+        LocalDate to = from.plusDays(1);
+        UUID session = run(athlete, from);
+        UUID runTest = test(athlete, from, SportType.RUNNING);
+
+        var applied = rearrangement.apply(athlete, java.util.List.of(new WeekRearrangementService.Step("MOVE", session,
+                from.toString(), null, to.toString(), null)), to.plusDays(7));
+        assertThat(applied.problem()).isNull();
+        assertThat(dayOf(runTest)).isEqualTo(to);
+
+        assertThat(rearrangement.apply(athlete, applied.inverse(), to.plusDays(7)).problem()).isNull();
+        assertThat(dayOf(runTest)).as("l'inverso riporta anche il test").isEqualTo(from);
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
     }
 }

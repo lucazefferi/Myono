@@ -11194,6 +11194,12 @@ body.is-dragging-session * {
    piccole e storte.
 
    IN ALTO A DESTRA, perche' l'angolo di sinistra adesso e' del numero del giorno. */
+/* The legend under the month (11/12): the star in the colour of the marked dates, today's box with the accent ring. */
+.agenda-month-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 16px 0 0; padding: 0; list-style: none;
+  font-size: 13px; color: var(--mut); }
+.agenda-month-legend li { display: flex; align-items: center; gap: 8px; }
+.agenda-month-legend .ico { width: 12px; height: 12px; color: var(--accent-2-text); }
+.agenda-month-legend-box { width: 12px; height: 12px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--accent); }
 .agenda-month-cell > * > .ico {
   position: absolute;
   right: 3px;
@@ -20415,9 +20421,12 @@ fieldset.effort-rating { display: block; border: 0; padding: 0; margin: 0; min-w
   font-size: 15px;
   white-space: nowrap;
 }
-/* Il riquadro di «Nuovo piano» (05/11): il microfono senza la freccia, quindi nell'angolo; si manda con «Crea il piano». */
-.plan-note-field textarea { padding-bottom: 48px; }
-.replan-field.plan-note-field .replan-mic { left: auto; right: 4px; bottom: 4px; }
+/* Il riquadro di «Nuovo piano» (05/11) e, dall'11/12, la prima casella di «Riorganizza»: il microfono senza l'invio, quindi
+   nell'angolo; si manda con il bottone grande sotto. */
+.plan-note-field textarea,
+.replan-field-solo textarea { padding-bottom: 48px; }
+.replan-field.plan-note-field .replan-mic,
+.replan-field.replan-field-solo .replan-mic { left: auto; right: 4px; bottom: 4px; }
 /* Questa settimana o la prossima (30/10): due pastiglie di scelta a mezza riga, quella scelta piena nell'accento, come le
    cifre della pagina del telefono. */
 .replan-weeks { display: flex; gap: 8px; margin: 0 0 16px; }
@@ -20444,6 +20453,10 @@ fieldset.effort-rating { display: block; border: 0; padding: 0; margin: 0; min-w
 .replan-week-day { display: flex; align-items: center; justify-content: center; min-width: 0; height: 44px;
   border: 1px solid var(--line); border-radius: 12px; background: var(--field); color: var(--mut); }
 .replan-week-day.is-today { border-color: var(--accent-line); }
+/* The star of a marked date in the corner, as in the month calendar (11/12). */
+.replan-week-day { position: relative; }
+.replan-week-star { position: absolute; top: 4px; right: 4px; display: flex; color: var(--accent-2-text); }
+.replan-week-star .ico { width: 11px; height: 11px; }
 .replan-week-l { font-family: var(--cond); font-size: 13px; letter-spacing: 1px; }
 .replan-hint { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: var(--mut); }
 .replan-sheet .card.adapt-card { margin-top: 24px; padding-left: 8px; padding-right: 8px; }
@@ -20459,8 +20472,8 @@ fieldset.effort-rating { display: block; border: 0; padding: 0; margin: 0; min-w
 @media (scripting: enabled) { .replan-step.is-away { display: none; } }
 @media (scripting: none) { .replan-back { display: none; } }
 .replan-again { margin-top: 24px; }
-/* Il bottone sotto la casella (06/12): «Lascia così», uno, a tutta larghezza. */
-.replan-act { display: flex; margin-top: 16px; }
+/* «Vedi proposta» in fondo al passo 1 (11/12; dal 06/12 era «Lascia così», sotto la casella), a tutta larghezza. */
+.replan-act { display: flex; margin-top: 24px; }
 .replan-act > .btn { flex: 1 1 auto; width: auto; min-height: 52px; margin: 0; }
 /* «Conferma la riorganizzazione» nell'anteprima, fra il perché e il piano (06/12, Luca: «deve stare lì perché rimane alto e
    sembra fuori»): a tutta larghezza come «Lascia così», 16 dal perché e 24 dal piano, che è un'altra parte della carta. La
@@ -20566,6 +20579,9 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 /* I giorni da spuntare nel foglio «Riorganizza» (02/11), con le regole delle caselle dei giorni (.availability). Dal 29/11 sotto
    la casella delle parole: l'aria sopra li separa dalla sua frase. Senza la scritta «I tuoi giorni» dal 30/11. */
 .replan-days { margin: 24px 0; }
+/* Il titolo dei giorni e la sua frase (11/12, dal mock di Luca: «Quali giorni puoi allenarti?»). */
+.replan-days-h { margin: 0; font-size: 17px; }
+.replan-days .replan-days-lead { margin: 4px 0 16px; }
 .replan-doubles p { margin: 0; }
 .replan-doubles-actions { display: grid; gap: 8px; margin-top: 16px; }
 /* Con lo script: i perche' si leggono al tocco, uno per volta, e il giorno toccato tiene i suoi collegamenti. */

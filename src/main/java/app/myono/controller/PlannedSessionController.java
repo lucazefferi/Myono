@@ -452,7 +452,9 @@ public class PlannedSessionController {
         model.addAttribute("replanMonday", monday);
         model.addAttribute("replanNext", WeekRequestController.isNext(settimana));
         model.addAttribute("replanDays", availability.week(userId, monday));
-        model.addAttribute("replanWeek", planned.week(userId, monday));
+        // With the marked dates (11/12, a tester: «nel giorno venerdì non mette il test»): the star of the month calendar.
+        var marked = events.between(userId, monday, monday.plusDays(6));
+        model.addAttribute("replanWeek", planned.week(userId, monday).stream().map(cell -> cell.withEvents(marked)).toList());
         java.time.DayOfWeek open = dayOf(giorno);
         model.addAttribute("replanOpenDay", open == null ? null : open.name());
         app.myono.dto.WeekRequest request = model.getAttribute("replanRequest") instanceof app.myono.dto.WeekRequest asked
