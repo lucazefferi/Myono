@@ -116,7 +116,7 @@ class TheReplanSheetRendersTest {
      * test»; Luca: «Il test VALE come una seduta! Devono essere trattati allo stesso modo»).
      */
     @Test
-    @DisplayName("nella settimana del foglio il test è la sua seduta in giallo, la gara ha la stellina")
+    @DisplayName("nella settimana del foglio il test è la sua seduta con la T, la gara la sua disciplina con la bandiera")
     void theTestIsDrawnAsItsSession() {
         List<app.myono.service.PlannedSessionService.MonthCell> week = new ArrayList<>();
         for (int col = 0; col < 7; col++) {
@@ -133,8 +133,13 @@ class TheReplanSheetRendersTest {
         String sheet = sheet(Map.of("replanWeek", week));
         String strip = sheet.substring(sheet.indexOf("<ol class=\"replan-week-strip\""), sheet.indexOf("</ol>",
                 sheet.indexOf("<ol class=\"replan-week-strip\"")));
-        assertThat(strip).containsPattern("class=\"sport-ink agenda-month-sport is-test\" data-sport=\"strength\"")
-                .as("la stellina solo sulla gara").containsOnlyOnce("class=\"replan-week-star\"")
+        // 11/12, Luca: «non va bene mai che sia solo la stellina in un angolino della casella [...] l'icona della disciplina
+        // prende in più la T, la stellina o la bandiera».
+        assertThat(strip).containsPattern("(?s)class=\"sport-ink agenda-month-sport is-test\" data-sport=\"strength\">.*?"
+                        + "<span class=\"agenda-month-sign\" aria-hidden=\"true\">T</span>")
+                .containsPattern("(?s)class=\"sport-ink agenda-month-sport is-race\" data-sport=\"running\">.*?"
+                        + "<span class=\"agenda-month-sign\" aria-hidden=\"true\">\\s*<svg")
+                .as("niente stellina d'angolo").doesNotContain("replan-week-star")
                 .contains("- 10 km di Genova\"").doesNotContain("- Test di forza");
     }
 

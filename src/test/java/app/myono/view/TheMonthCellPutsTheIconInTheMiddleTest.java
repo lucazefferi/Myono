@@ -52,20 +52,20 @@ class TheMonthCellPutsTheIconInTheMiddleTest {
     }
 
     /**
-     * La stella prende <b>il figlio diretto</b> della casella, che è lei sola: le sagome delle
-     * discipline stanno tre livelli più in fondo.
+     * Dall'11/12 la stella d'angolo non c'è più: il segno di una data (la T, la bandiera, la stella) è <b>il figlio diretto
+     * della sagoma</b>, e solo lui sta appeso a un angolo. Una regola su un discendente qualunque della casella le
+     * inchioderebbe di nuovo tutte.
      */
     @Test
-    @DisplayName("la regola della stella non raggiunge le sagome delle discipline")
+    @DisplayName("il segno di una data sta sulla sua sagoma, e nessuna regola inchioda le sagome all'angolo")
     void theStarRuleDoesNotReachTheSportIcons() throws IOException {
         String css = foglio();
 
         assertThat(css)
                 .as("un discendente qualunque prende anche le discipline, e le inchioda all'angolo")
-                .doesNotContain(".agenda-month-cell .ico {");
-        assertThat(css)
-                .as("il figlio diretto e' la stella e nient'altro")
-                .contains(".agenda-month-cell > * > .ico {");
+                .doesNotContain(".agenda-month-cell .ico {").doesNotContain(".agenda-month-cell > * > .ico {");
+        assertThat(regola(".agenda-month-sport > .agenda-month-sign"))
+                .as("il segno, figlio diretto della sagoma, e' l'unico appeso").contains("position: absolute");
         assertThat(regola(".agenda-month-sport .ico"))
                 .as("e la sagoma dichiara di non stare appesa a un angolo, qualunque cosa le"
                         + " arrivi addosso da sopra")

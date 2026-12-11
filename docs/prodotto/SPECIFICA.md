@@ -282,8 +282,9 @@ informativo senza vendor lock-in.
 
 > **[v4.752] (2026-12-11)** **Il test è una seduta**: segnato a mano o spostato, ha sempre una seduta della sua disciplina nel
 > suo giorno (quello di forza con la sua scheda), e i test futuri rimasti soli la ricevono una volta. Nel calendario del mese e
-> nella settimana di «Riorganizza» si disegna come la sua seduta, in giallo, e non con la stellina, che resta alle gare: la
-> legenda dice «Gara o evento segnato», «Test», «Oggi». **Il passo 2 di «Riorganizza»** ha la seconda casella senza bottone
+> nella settimana di «Riorganizza» **ogni data è l'icona della sua disciplina con un segno**: la T per un test (in giallo, come
+> la sua seduta), la bandiera per una gara, la stella per un altro evento; la stella da sola nell'angolo della casella non c'è
+> più. La legenda dice «Test», «Gara», «Altro evento», «Oggi». **Il passo 2 di «Riorganizza»** ha la seconda casella senza bottone
 > dentro, e in fondo «Conferma la riorganizzazione» e sotto «Nuova proposta», come il passo 1; quello che la v4.739 dice di
 > «Conferma» nella carta è superato (`docs/DECISIONI.md`, 2026-12-11 (2)).
 

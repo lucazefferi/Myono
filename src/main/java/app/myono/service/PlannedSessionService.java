@@ -913,16 +913,6 @@ public class PlannedSessionService {
             return sports.size();
         }
 
-        /**
-         * Quante disegnarne: tre, e poi basta.
-         *
-         * <p>Una casella del mese è larga circa trentacinque pixel su un telefono. Tre sagome da
-         * dieci ci stanno; la quarta le schiaccerebbe tutte, e un giorno con quattro discipline
-         * diverse non esiste. Il conto completo resta nell'etichetta.
-         */
-        public List<String> shownSports() {
-            return sports.size() <= 3 ? sports : sports.subList(0, 3);
-        }
 
         /**
          * The marked dates drawn as a date (the star, the ring, the link to the date): races and events. Not a test with its
@@ -933,10 +923,45 @@ public class PlannedSessionService {
                     && event.sportSuffix() != null && sports.contains(event.sportSuffix()))).toList();
         }
 
-        /** Whether the session of this discipline on this day is a test: drawn in the test's yellow (11/12). */
-        public boolean isTest(String discipline) {
-            return events.stream().anyMatch(event -> event.kind() == app.myono.model.EventKind.TEST
-                    && discipline != null && discipline.equals(event.sportSuffix()));
+        /**
+         * What the cell draws, three at most: the discipline of every session and of every marked date, one per discipline, each
+         * with its sign - «test» (a T), «race» (a flag), «event» (a star), or none (11/12, Luca: «non va bene mai che sia solo la
+         * stellina in un angolino della casella [...] l'icona della disciplina prende in più la T, la stellina o la bandiera»).
+         * A date without a discipline takes the generic shape. A race wins over a test, a test over another event. Three
+         * because a month cell is about thirty-five pixels wide on a phone; the full count stays in the label.
+         */
+        public List<Glyph> glyphs() {
+            java.util.LinkedHashMap<String, String> signs = new java.util.LinkedHashMap<>();
+            sports.forEach(sport -> signs.putIfAbsent(sport, null));
+            for (app.myono.dto.AthleteEventView event : events) {
+                String sport = event.sportSuffix() == null ? "other" : event.sportSuffix();
+                String sign = event.kind() == app.myono.model.EventKind.TEST ? "test"
+                        : event.kind() == app.myono.model.EventKind.RACE ? "race" : "event";
+                String had = signs.get(sport);
+                if (!signs.containsKey(sport) || rank(sign) > rank(had)) {
+                    signs.put(sport, sign);
+                }
+            }
+            return signs.entrySet().stream().limit(3).map(entry -> new Glyph(entry.getKey(), entry.getValue())).toList();
+        }
+
+        /** A discipline drawn in a cell, and its sign: «test», «race», «event», or null for a session. */
+        public record Glyph(String sport, String sign) {
+        }
+
+        /** How many disciplines the cell does not draw, past the three of {@link #glyphs}. */
+        public int glyphsMore() {
+            java.util.Set<String> all = new java.util.HashSet<>(sports);
+            events.forEach(event -> all.add(event.sportSuffix() == null ? "other" : event.sportSuffix()));
+            return Math.max(0, all.size() - 3);
+        }
+
+        private static int rank(String sign) {
+            return sign == null ? 0 : switch (sign) {
+                case "race" -> 3;
+                case "test" -> 2;
+                default -> 1;
+            };
         }
 
         /** Se su questa casella c'e' una data segnata da disegnare come data ({@link #marks}). */

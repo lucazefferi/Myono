@@ -11177,40 +11177,25 @@ body.is-dragging-session * {
 /* Oggi resta oggi: l'anello dell'accento vince su quello della data segnata quando cadono insieme,
    perche' "dove sono" si legge prima di "cosa c'e'". */
 .agenda-month-today.agenda-month-event > * { box-shadow: inset 0 0 0 1.5px var(--accent); }
-/* La stella del giorno con una data segnata. Era un puntino, che diceva "qui c'e' qualcosa" senza
-   dire cosa - e nella stessa casella c'e' gia' un altro pallino, quello che conta le sedute: due
-   punti di due colori in un quadratino da quaranta pixel sono due cose da imparare.
-
-   IN ALTO A SINISTRA E FUORI DAL FLUSSO. In fila con il numero lo spingeva fuori centro, e il
-   numero e' la cosa per cui la casella esiste. L'angolo in basso a destra e' preso dal conto delle
-   sedute, e i due possono capitare sullo stesso giorno. */
-/* FIGLIO DIRETTO, e non un discendente qualunque: la stella e' scritta dentro alla casella, le
-   sagome delle discipline stanno tre livelli piu' in fondo. Con `.agenda-month-cell .ico` questa
-   regola le prendeva tutte e due, e delle due dichiarazioni in conflitto - misura e posizione -
-   la regola delle sagome piu' in giu' rifaceva solo la MISURA: il `position: absolute; left: 3px;
-   top: 3px` restava addosso a ogni disciplina, che finiva inchiodata all'angolo della sua cella
-   invece di stare al centro. Riferito cosi': "l'icona della disciplina deve essere centrata, cosi'
-   le icone sono compresse male". Non si vedeva come un errore di CSS: si vedeva come icone
-   piccole e storte.
-
-   IN ALTO A DESTRA, perche' l'angolo di sinistra adesso e' del numero del giorno. */
-/* The legend under the month (11/12): the star in the colour of the marked dates, today's box with the accent ring. */
+/* The legend under the month (11/12): the three signs and today's box with the accent ring. */
 .agenda-month-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 16px 0 0; padding: 0; list-style: none;
   font-size: 13px; color: var(--mut); }
 .agenda-month-legend li { display: flex; align-items: center; gap: 8px; }
-.agenda-month-legend .ico { width: 12px; height: 12px; color: var(--accent-2-text); }
+.agenda-month-legend .agenda-month-sign { font-size: 13px; }
+.agenda-month-legend .agenda-month-sign > svg.ico { width: 12px; height: 12px; }
 .agenda-month-legend-box { width: 12px; height: 12px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--accent); }
-.agenda-month-legend-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--corner-test); }
-/* A test is drawn as its session, in the test's yellow (11/12): three classes, over the white of the month's shapes. */
+/* A DISCIPLINE AND ITS SIGN (11/12, Luca: «non va bene mai che sia solo la stellina in un angolino della casella, mai»): the T
+   of a test, the flag of a race, the star of another event, a little over the top right of the discipline's shape. Until
+   11/12 a marked date was a star in the corner of the cell, alone. A test is its session, and the shape is the test's
+   yellow; the flag is the red of the race's corner, the star the second colour. */
 .sport-ink.agenda-month-sport.is-test { color: var(--corner-test); }
-.agenda-month-cell > * > .ico {
-  position: absolute;
-  right: 3px;
-  top: 3px;
-  width: 11px;
-  height: 11px;
-  color: var(--accent-2-text);
-}
+.agenda-month-sport { position: relative; }
+.agenda-month-sign { display: flex; align-items: center; font-family: var(--cond); font-weight: 500; line-height: 1; }
+.agenda-month-sport > .agenda-month-sign { position: absolute; top: -5px; right: -6px; font-size: 10px; }
+.agenda-month-sports .agenda-month-sport > .agenda-month-sign > svg.ico { width: 9px; height: 9px; }
+.is-test > .agenda-month-sign { color: var(--corner-test); }
+.is-race > .agenda-month-sign { color: var(--corner-race); }
+.is-event > .agenda-month-sign { color: var(--accent-2-text); }
 /* ---------- le discipline in fondo alla casella, al posto del pallino col numero ----------
 
    Il pallino portava un conto - "2" - e un conto non dice se quel giorno sono due corse o una
@@ -20456,10 +20441,6 @@ fieldset.effort-rating { display: block; border: 0; padding: 0; margin: 0; min-w
 .replan-week-day { display: flex; align-items: center; justify-content: center; min-width: 0; height: 44px;
   border: 1px solid var(--line); border-radius: 12px; background: var(--field); color: var(--mut); }
 .replan-week-day.is-today { border-color: var(--accent-line); }
-/* The star of a marked date in the corner, as in the month calendar (11/12). */
-.replan-week-day { position: relative; }
-.replan-week-star { position: absolute; top: 4px; right: 4px; display: flex; color: var(--accent-2-text); }
-.replan-week-star .ico { width: 11px; height: 11px; }
 .replan-week-l { font-family: var(--cond); font-size: 13px; letter-spacing: 1px; }
 .replan-hint { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: var(--mut); }
 .replan-sheet .card.adapt-card { margin-top: 24px; padding-left: 8px; padding-right: 8px; }

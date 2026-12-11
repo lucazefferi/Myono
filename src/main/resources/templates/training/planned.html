@@ -382,7 +382,6 @@
                        th:attr="aria-label=${cell.isoDay()} + ' - ' + ${cell.eventTitles()}">
                         <span class="agenda-month-num" th:text="${cell.number()}">22</span>
                         <th:block th:replace="~{training/planned :: monthSports(${cell})}"></th:block>
-                        <th:block th:replace="~{fragments/icons :: icon('star')}"></th:block>
                     </a>
 
                     <!--/* UNA CASELLA CON UN ALLENAMENTO APRE QUELL'ALLENAMENTO (08/12, Luca, con un video: «Se clicco un
@@ -415,13 +414,17 @@
                     </span>
                 </li>
             </ol>
-            <!--/* THE LEGEND (11/12, Luca: «Cos'è la stellina? Metterei delle legende anche per quei simboli»): the star of a race or an
-                 event, the test's yellow (a test is drawn as its session), and today's ring. The discipline shapes say themselves. */-->
+            <!--/* THE LEGEND (11/12, Luca: «Cos'è la stellina? Metterei delle legende anche per quei simboli»): the three signs a
+                 discipline takes - the T of a test, the flag of a race, the star of another event - and today's ring. */-->
             <ul class="agenda-month-legend">
-                <li class="is-star"><th:block th:replace="~{fragments/icons :: icon('star')}"></th:block><span
-                        th:text="#{month.legend.marked}">Race or marked event</span></li>
-                <li class="is-test"><span class="agenda-month-legend-dot" aria-hidden="true"></span><span
+                <li class="is-test"><span class="agenda-month-sign" aria-hidden="true">T</span><span
                         th:text="#{month.legend.test}">Test</span></li>
+                <li class="is-race"><span class="agenda-month-sign" aria-hidden="true"><th:block
+                        th:replace="~{fragments/icons :: icon('race-flag')}"></th:block></span><span
+                        th:text="#{month.legend.race}">Race</span></li>
+                <li class="is-event"><span class="agenda-month-sign" aria-hidden="true"><th:block
+                        th:replace="~{fragments/icons :: icon('star')}"></th:block></span><span
+                        th:text="#{month.legend.event}">Other event</span></li>
                 <li class="is-today"><span class="agenda-month-legend-box" aria-hidden="true"></span><span
                         th:text="#{month.legend.today}">Today</span></li>
             </ul>
@@ -1111,12 +1114,10 @@
                     <li class="replan-week-day" th:each="cell : ${replanWeek}" th:classappend="${cell.isToday()} ? 'is-today'"
                         th:attr="aria-label=#{replan.weekStrip.day(${when.formatDate(cell.day(), 'EEEE d')}, ${cell.sessions()})}
                                  + (${cell.hasEvent()} ? ' - ' + ${cell.eventTitles()} : '')">
-                        <!--/* The star of a marked date, as in the month calendar (11/12: the Friday test was not there). */-->
-                        <span class="replan-week-star" th:if="${cell.hasEvent()}" aria-hidden="true"><th:block
-                                th:replace="~{fragments/icons :: icon('star')}"></th:block></span>
-                        <th:block th:if="${cell.sessions() > 0}"
+                        <!--/* The shapes and signs of the month calendar (11/12): a test, a race, an event are their discipline. */-->
+                        <th:block th:if="${!cell.glyphs().isEmpty()}"
                                   th:replace="~{training/planned :: monthSports(${cell})}"></th:block>
-                        <span class="replan-week-l" th:unless="${cell.sessions() > 0}" aria-hidden="true"
+                        <span class="replan-week-l" th:if="${cell.glyphs().isEmpty()}" aria-hidden="true"
                               th:text="${#strings.toUpperCase(when.formatDate(cell.day(), 'EEEEE'))}">L</span>
                     </li>
                 </ol>
@@ -1369,11 +1370,14 @@
   disciplina. E' il difetto che la striscia della home ha gia' avuto.
 */-->
 <th:block th:fragment="monthSports(cell)">
-    <span class="agenda-month-sports" th:if="${cell.sessions() > 0}"
-          th:attr="data-more=${cell.sessions() > 3} ? ${cell.sessions() - 3} : null">
-        <span class="sport-ink agenda-month-sport" th:each="disc : ${cell.shownSports()}"
-              th:classappend="${cell.isTest(disc)} ? 'is-test'" th:attr="data-sport=${disc}">
-            <span th:switch="${disc}">
+    <!--/* A DISCIPLINE AND ITS SIGN (11/12, Luca: «non va bene mai che sia solo la stellina in un angolino della casella, mai.
+         Deve essere sempre associato all'icona della disciplina»): every session and every marked date is the shape of its
+         discipline, and a test takes a T, a race a flag, another event a star, a little over the shape (MonthCell.glyphs). */-->
+    <span class="agenda-month-sports" th:if="${!cell.glyphs().isEmpty()}"
+          th:attr="data-more=${cell.glyphsMore() > 0} ? ${cell.glyphsMore()} : null">
+        <span class="sport-ink agenda-month-sport" th:each="g : ${cell.glyphs()}"
+              th:classappend="${g.sign() != null} ? 'is-' + ${g.sign()}" th:attr="data-sport=${g.sport()}">
+            <span th:switch="${g.sport()}">
                 <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
                 <span th:case="'trail'"><span th:replace="~{fragments/icons :: icon('sport-trail')}"></span></span>
                 <span th:case="'hyrox'"><span th:replace="~{fragments/icons :: icon('sport-hyrox')}"></span></span>
@@ -1385,8 +1389,13 @@
                 <span th:case="'swimming'"><span th:replace="~{fragments/icons :: icon('sport-swimming')}"></span></span>
                 <span th:case="'cycling'"><span th:replace="~{fragments/icons :: icon('sport-cycling')}"></span></span>
                 <span th:case="'other'"><span th:replace="~{fragments/icons :: icon('sport-other')}"></span></span>
-                <span th:case="*"><span th:replace="~{fragments/icons :: icon('star')}"></span></span>
+                <span th:case="*"><span th:replace="~{fragments/icons :: icon('sport-other')}"></span></span>
             </span>
+            <span class="agenda-month-sign" th:if="${g.sign() == 'test'}" aria-hidden="true">T</span>
+            <span class="agenda-month-sign" th:if="${g.sign() == 'race'}" aria-hidden="true"><th:block
+                    th:replace="~{fragments/icons :: icon('race-flag')}"></th:block></span>
+            <span class="agenda-month-sign" th:if="${g.sign() == 'event'}" aria-hidden="true"><th:block
+                    th:replace="~{fragments/icons :: icon('star')}"></th:block></span>
         </span>
     </span>
 </th:block>
