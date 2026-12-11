@@ -199,7 +199,7 @@
                th:with="writing=${editing == true or gymTyped != null}"
                th:href="${writing} ? @{'/plans/' + ${plan.id()}} + '#plan-read' : @{'/plans/' + ${plan.id()}(modifica='1')} + '#plan-read'"
                th:classappend="${writing} ? 'is-on'">
-                <th:block th:unless="${writing}" th:replace="~{fragments/icons :: icon('edit')}"></th:block>
+                <th:block th:unless="${writing}"><th:block th:replace="~{fragments/icons :: icon('edit')}"></th:block></th:block>
                 <span th:text="${writing} ? #{plan.edit.done} : #{plan.edit.open}">Modifica</span>
             </a>
             <a class="plan-reorder-open" th:if="${reordering != true and plan.exercises().size() > 1}"

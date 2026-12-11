@@ -23,7 +23,7 @@ class TheHowToTravelsWithTheWorkoutTest {
     private static final String HOW = "Piedi alla larghezza delle spalle.\nScendi sotto il parallelo.";
 
     @Test
-    @DisplayName("la piega «Come si esegue» c'è, con il testo della scheda, sulla pagina e sulla carta sola")
+    @DisplayName("la piega «Come si fa» c'è, con il testo della scheda, sulla pagina e sulla carta sola")
     void theHowToIsOnTheCard() {
         WorkoutSessionView workout = TrackerPages.inCorso();
         WorkoutExerciseLogView squat = workout.exercises().get(0);
@@ -35,14 +35,14 @@ class TheHowToTravelsWithTheWorkoutTest {
 
         String page = pages.open(workout.id()).page();
         String squatCard = card(page, squat.id().toString());
-        assertThat(squatCard).contains("class=\"session-how\"").contains("Come si esegue")
+        assertThat(squatCard).contains("class=\"session-how\"").contains("Come si fa")
                 .contains(HOW);
-        // Dal 26/10 i due comandi stanno nella stessa riga sotto la testa della carta (dai mock la B): «Come si esegue»
-        // per primo, a sinistra.
-        String tools = app.myono.view.TemplatePages.element(squatCard, "class=\"session-tools\"");
-        assertThat(tools).contains("Come si esegue").contains("Sostituisci per oggi");
-        assertThat(tools.indexOf("Come si esegue")).as("a sinistra di «Sostituisci per oggi»")
-                .isLessThan(tools.indexOf("Sostituisci per oggi"));
+        // Dal 26/10 i comandi stanno nella stessa riga sotto la testa della carta; dal 10/12 con le parole corte
+        // (la variante A del mock): «Come si fa» per primo, a sinistra.
+        String tools = app.myono.view.TemplatePages.element(squatCard, "class=\"session-tools");
+        assertThat(tools).contains("Come si fa").contains(">Sostituisci</span>");
+        assertThat(tools.indexOf("Come si fa")).as("a sinistra di «Sostituisci»")
+                .isLessThan(tools.indexOf(">Sostituisci</span>"));
         assertThat(squatCard.indexOf("session-tools")).as("subito sotto la testa della carta")
                 .isGreaterThan(squatCard.indexOf("</summary>")).isLessThan(squatCard.indexOf("session-grid"));
         assertThat(card(page, rower.id().toString())).as("senza spiegazione nella scheda, niente piega")

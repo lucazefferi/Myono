@@ -428,7 +428,11 @@ public class WorkoutSessionController {
             return concluded(sessionId, exerciseId, sessions.nextToOpen(userId, sessionId, exerciseId).orElse(null),
                     htmx, model, redirect, response);
         }
-        if (toggle == null && toggleLeft == null && toggleRight == null) {
+        // A side ticked answers for itself like a set: the same as a toggle.
+        if (toggleLeft != null || toggleRight != null) {
+            toggle = toggleLeft != null ? toggleLeft : toggleRight;
+        }
+        if (toggle == null) {
             model.addAttribute("savedExerciseId", exerciseId);
             redirect.addFlashAttribute("savedExerciseId", exerciseId);
         }

@@ -45,7 +45,8 @@ class TheCoachAtTheEndIsSaidOnceTest {
         String html = pages.finish(closed.id(), true).html();
 
         org.mockito.Mockito.verify(pages.sessions, org.mockito.Mockito.never()).summarise(any(), any());
-        String box = app.myono.view.TemplatePages.element(html, "class=\"ai-feedback ai-summary\"");
+        // La richiesta sta sul riquadro esterno dal 10/12 (il riepilogo dentro la carta dei muscoli): si rimpiazza tutto.
+        String box = app.myono.view.TemplatePages.element(html, "class=\"box-comment ai-summary-box\"");
         assertThat(box).contains("hx-post=\"/sessions/" + closed.id() + "/summary\"")
                 .contains("hx-trigger=\"load\"").contains("Myono sta scrivendo il riepilogo");
         assertThat(count(html, NO_COMMENT)).as("non ancora: lo sta scrivendo").isZero();
