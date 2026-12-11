@@ -53,7 +53,7 @@ class TheMonthCellPutsTheIconInTheMiddleTest {
 
     /**
      * Dall'11/12 la stella d'angolo non c'è più: il segno di una data (la T, la bandiera, la stella) è uno per casella, nel suo
-     * angolo in basso a destra, e solo lui sta appeso a un angolo. Una regola su un discendente qualunque della casella le
+     * angolo in alto a destra, e solo lui sta appeso a un angolo. Una regola su un discendente qualunque della casella le
      * inchioderebbe di nuovo tutte.
      */
     @Test
@@ -65,8 +65,8 @@ class TheMonthCellPutsTheIconInTheMiddleTest {
                 .as("un discendente qualunque prende anche le discipline, e le inchioda all'angolo")
                 .doesNotContain(".agenda-month-cell .ico {").doesNotContain(".agenda-month-cell > * > .ico {");
         assertThat(regola(".agenda-month-sports > .agenda-month-sign"))
-                .as("il segno, uno per casella, e' l'unico appeso: in basso a destra").contains("position: absolute")
-                .contains("right: 3px").contains("bottom: 3px");
+                .as("il segno, uno per casella, e' l'unico appeso: in alto a destra").contains("position: absolute")
+                .contains("right: 3px").contains("top: 3px");
         assertThat(regola(".agenda-month-sport .ico"))
                 .as("e la sagoma dichiara di non stare appesa a un angolo, qualunque cosa le"
                         + " arrivi addosso da sopra")

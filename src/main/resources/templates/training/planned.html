@@ -1371,7 +1371,7 @@
 <th:block th:fragment="monthSports(cell)">
     <!--/* A DISCIPLINE AND ITS SIGN (11/12, Luca: «non va bene mai che sia solo la stellina in un angolino della casella, mai.
          Deve essere sempre associato all'icona della disciplina»): every session and every marked date is the shape of its
-         discipline, and a test takes a T, a race a flag, another event a star, a sign in the bottom right corner of the cell, one per cell (MonthCell.glyphs, sign). */-->
+         discipline, and a test takes a T, a race a flag, another event a star, a sign in the top right corner of the cell, one per cell (MonthCell.glyphs, sign). */-->
     <span class="agenda-month-sports" th:if="${!cell.glyphs().isEmpty()}" th:classappend="${cell.sign() != null} ? 'has-sign'"
           th:attr="data-more=${cell.glyphsMore() > 0} ? ${cell.glyphsMore()} : null">
         <span class="sport-ink agenda-month-sport" th:each="g : ${cell.glyphs()}"

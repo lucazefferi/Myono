@@ -60621,9 +60621,9 @@ il calendario non era una seduta, ma una data come una gara, con la stellina.
   casella, mai. Deve essere sempre associato all'icona della disciplina. Semplicemente l'icona della disciplina prende in più la
   T, la stellina o la bandiera»*): **la T** per un test (la sagoma e la T nel giallo del test, `--corner-test`, come sulla Home),
   **la bandiera** per una gara (il rosso della sua carta), **la stella** per un altro evento (il secondo colore). Il segno sta **nell'angolo
-  in basso a destra della casella, uno solo, più grande della sagoma piccola** (Luca, viste le prime catture: *«Icone in basso
-  a dx del blocchetto e più grandi quelle relative a cosa è»*; `MonthCell.sign`), e la sagoma si sposta un poco a sinistra per
-  lasciargli l'angolo. Il segno della casella è quello che conta di più (gara, poi test, poi il resto); una data senza disciplina prende la sagoma generica. La stella da sola nell'angolo della casella non c'è più. La
+  in alto a destra della casella, uno solo, più grande** (Luca, viste le prime catture: *«Icone in basso a dx del blocchetto e
+  più grandi quelle relative a cosa è»*, poi, viste in basso, *«Rimettile in alto a dx»*; `MonthCell.sign`), di fronte al numero
+  del giorno, e la sagoma scende un poco per lasciare la fila in alto a tutti e due. Il segno della casella è quello che conta di più (gara, poi test, poi il resto); una data senza disciplina prende la sagoma generica. La stella da sola nell'angolo della casella non c'è più. La
   casella di un test apre la sua seduta; quella di una gara o di un evento la data (`MonthCell.marks`). La legenda dice «Test»,
   «Gara», «Altro evento», «Oggi».
 - **Il passo 2 di «Riorganizza» come il passo 1**: la seconda casella senza bottone dentro, e in fondo «Conferma la
