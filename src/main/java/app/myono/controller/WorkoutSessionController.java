@@ -1312,7 +1312,6 @@ public class WorkoutSessionController {
         });
     }
 
-    /** What the whole tracker reads, for the swap and the retarget alike. */
     /** «Muscoli al lavoro» on a finished gym workout (10/12); nothing while it runs, or on a workout of blocks. */
     private void addMuscleMap(Model model, UUID userId, WorkoutSessionView workout) {
         if (muscleWork != null && workout.isFinished() && !workout.usesBlocks()) {
@@ -1328,6 +1327,7 @@ public class WorkoutSessionController {
         this.muscleWork = muscleWork;
     }
 
+    /** What the whole tracker reads, for the swap and the retarget alike. */
     private void fill(Model model, WorkoutSessionView workout, String errorKey) {
         UUID reader = currentUser.get().id();
         model.addAttribute("workout", workout);

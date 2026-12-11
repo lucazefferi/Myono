@@ -518,7 +518,8 @@ stessa `create`, in una transazione che si annulla, con le settimane lette da `P
 vale da sola anche per la proposta, e niente di quello che `create` fa deve uscire dal database prima del commit. **E il no
 dell'atleta su due palestre uguali di fila** pesa `MixedWeeks.ALIKE_SAID_NO`, più di ogni regola di carico (06/11). **E nel calendario il test segue la sua seduta** (06/11): spostata
 dall'agenda la seduta della sua disciplina, la data «Test» va con lei (`AthleteEventService.testsFollow`); chi sposta sedute in
-un modo nuovo decide se il test le segue. **E le settimane non si
+un modo nuovo decide se il test le segue. **Dall'11/12 lo chiede anche `WeekRearrangementService.apply`** («Riorganizza», la chat,
+il mattino, «Annulla»): il test restava sul venerdì da cui la sua palestra era partita (`TheTestFollowsItsSessionIT`). **E le settimane non si
 dispongono da sole** (05/11): le sedute dure stanno ad almeno `ProgrammeWriter.HARD_DAYS_APART` giorni anche fra la domenica e
 il lunedì (`ProgrammeWriter.spacedFrom`, `MixedWeeks.acrossTheWeek`), e il test d'inizio è la prima seduta che il piano scrive
 davvero, non la prima di un giorno già occupato (`StartTest.of(…, taken)`, `MixedWeeks.withTests`). **E un test della disciplina nei

@@ -829,14 +829,7 @@ public class PlannedSessionService {
             if (marked == null || marked.isEmpty()) {
                 return this;
             }
-            return new MonthGrid(month, cells.stream()
-                    .map(cell -> new MonthCell(cell.day(), cell.inMonth(), cell.isToday(),
-                            cell.isPast(), cell.sports(),
-                            marked.stream()
-                                    .filter(event -> event.eventOn().equals(cell.day()))
-                                    .toList(),
-                            cell.sessionId(), cell.activityId()))
-                    .toList());
+            return new MonthGrid(month, cells.stream().map(cell -> cell.withEvents(marked)).toList());
         }
 
         /**
@@ -890,6 +883,13 @@ public class PlannedSessionService {
         public MonthCell(LocalDate day, boolean inMonth, boolean isToday, boolean isPast,
                 List<String> sports, List<app.myono.dto.AthleteEventView> events) {
             this(day, inMonth, isToday, isPast, sports, events, null, null);
+        }
+
+        /** The same cell with the marked dates of its day among {@code marked}: the month and, since 11/12, «Riorganizza». */
+        public MonthCell withEvents(List<app.myono.dto.AthleteEventView> marked) {
+            return new MonthCell(day, inMonth, isToday, isPast, sports,
+                    marked == null ? List.of() : marked.stream().filter(event -> event.eventOn().equals(day)).toList(),
+                    sessionId, activityId);
         }
 
         /**

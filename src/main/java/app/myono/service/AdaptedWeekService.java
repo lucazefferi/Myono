@@ -220,10 +220,15 @@ public class AdaptedWeekService {
         if (!rearrangement.testsStillThere(userId, week, tests)) {
             return "replan.error.changed";
         }
+        // The tests the request names move first: their sessions then carry nothing, and a test does not follow a session the
+        // request put on another day (11/12, WeekRearrangementService#testsFollow).
+        rearrangement.moveTests(userId, week, tests);
         if (rearrangement.apply(userId, steps, TrainingWeek.containing(monday).sunday()).problem() != null) {
+            if (org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive()) {
+                org.springframework.transaction.interceptor.TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+            }
             return "replan.error.changed";
         }
-        rearrangement.moveTests(userId, week, tests);
         if (solution != null && solution.kind() == PlanReconciliation.Kind.REPLAN) {
             calendar.replanFrom(userId, week.planOf(reconciled.key().id()), monday.plusWeeks(1), locale);
         }

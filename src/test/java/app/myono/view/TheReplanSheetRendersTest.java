@@ -82,7 +82,7 @@ class TheReplanSheetRendersTest {
     }
 
     @Test
-    @DisplayName("aperto, senza anteprima: la settimana nell'occhiello, la casella con il suo tetto, e sotto solo «Lascia così»")
+    @DisplayName("aperto, senza anteprima: la settimana nell'occhiello, la casella con il suo tetto, e in fondo «Vedi proposta»")
     void theEmptySheet() {
         String sheet = sheet(Map.of());
 
@@ -95,20 +95,39 @@ class TheReplanSheetRendersTest {
                 // Luca, 06/12: «Non ha senso che ci sia il bottone "vedi proposta" nel coso e sotto già "riorganizza"».
                 .doesNotContain(">Riorganizza<").doesNotContain("replan-foot")
                 // e una frase sola, sintetica (06/12: «ingloba i due, spiega come riorganizzare o se va bene cliccare lascia così»)
-                .contains(">Scrivi o detta cosa cambia e tocca «Vedi proposta». Se la settimana va già bene, «Lascia così».<")
+                // 11/12, Luca: «Il bottone messo dentro la input mi dà l'impressione che devo per forza compilare il testo».
+                .contains(">Puoi anche lasciare vuoto.<")
                 // A passi (Luca, 06/12: «facciamo a blocchi anche questa sezione»): senza proposta è il passo 1, senza freccia.
                 .contains(">Passo 1 di 2<").doesNotContain("data-replan-step=\"2\"").doesNotContain("data-replan-back")
                 .doesNotContain("is-away");
-        // Luca, 06/12: «Lascia così, deve essere prima ancora dell'anteprima» e «spostalo di sotto al box di testo, color
-        // accento»: il bottone sotto la casella, prima dei giorni, ed è l'unico salva.
-        assertThat(sheet).contains("<form id=\"ripianifica-lascia\" action=\"/planned/ripianifica/lascia\" method=\"post\" hidden>")
-                .containsPattern("class=\"btn btn-primary checkin-submit replan-keep\"[^>]*form=\"ripianifica-lascia\"[^>]*>"
-                        + "\\s*<span data-sheet-save-label>Lascia così</span>")
+        // Luca, 11/12: «Farei in modo che vedi proposta diventi il bottone principale», «il bottone "lascia così" non serve a
+        // molto basta andare indietro», e i giorni «sotto il box di testo»: la casella senza bottone, i giorni, poi il bottone.
+        assertThat(sheet).doesNotContain("ripianifica-lascia").doesNotContain("Lascia così").doesNotContain("replan-send")
+                .containsPattern("class=\"btn btn-primary checkin-submit replan-see\" type=\"submit\" form=\"ripianifica-testo\""
+                        + "[^>]*>\\s*<span data-sheet-save-label>Vedi proposta</span>")
                 .containsOnlyOnce("checkin-submit");
-        int act = sheet.indexOf("class=\"replan-act\"");
         int box = sheet.indexOf("<form id=\"ripianifica-testo\"");
-        assertThat(act).as("subito dopo la casella").isGreaterThan(sheet.indexOf("</form>", box))
-                .isLessThan(sheet.indexOf("<form", sheet.indexOf("</form>", box) + 1) + 1);
+        assertThat(sheet.indexOf("class=\"replan-act\"")).as("in fondo, dopo la casella e dopo i giorni")
+                .isGreaterThan(sheet.indexOf("</form>", box)).isGreaterThan(sheet.lastIndexOf("ripianifica-giorni"));
+    }
+
+    /** The marked dates of the week in the strip, as in the month (11/12, a tester: «nel giorno venerdì non mette il test»). */
+    @Test
+    @DisplayName("la stellina del test nella settimana del foglio, come nel calendario del mese")
+    void theTestHasItsStar() {
+        List<app.myono.service.PlannedSessionService.MonthCell> week = new ArrayList<>();
+        for (int col = 0; col < 7; col++) {
+            LocalDate day = MONDAY.plusDays(col);
+            List<app.myono.dto.AthleteEventView> marked = col != 4 ? List.of() : List.of(new app.myono.dto.AthleteEventView(
+                    java.util.UUID.randomUUID(), day, app.myono.model.EventKind.TEST, "Test di forza", null,
+                    app.myono.model.SportType.STRENGTH, 4, null, null, null, false));
+            week.add(new app.myono.service.PlannedSessionService.MonthCell(day, true, false, false,
+                    col == 4 ? List.of("strength") : List.of(), marked));
+        }
+        String sheet = sheet(Map.of("replanWeek", week));
+        String strip = sheet.substring(sheet.indexOf("<ol class=\"replan-week-strip\""), sheet.indexOf("</ol>",
+                sheet.indexOf("<ol class=\"replan-week-strip\"")));
+        assertThat(strip).containsOnlyOnce("class=\"replan-week-star\"").contains("- Test di forza\"");
     }
 
     @Test
@@ -139,8 +158,10 @@ class TheReplanSheetRendersTest {
         // "conferma" col logo delle frecce che girano».
         // E dal 06/12 dentro l'anteprima, sopra «Il piano» (Luca, con la cattura: «il bottone conferma la riorganizzazione,
         // chiamalo così, deve stare lì perché rimane alto e sembra fuori»): sotto la casella non resta niente.
-        assertThat(sheet).as("sotto la casella non c'è più un bottone").doesNotContain("class=\"replan-act\"")
-                .doesNotContain(">Lascia così<").containsOnlyOnce("data-replan-apply");
+        // Dall'11/12 «Vedi proposta» è il bottone in fondo al passo 1, che con la proposta è lontano: la freccia lo riporta.
+        String stepOne = sheet.substring(sheet.indexOf("<div class=\"replan-step"), sheet.indexOf("data-replan-step=\"2\""));
+        assertThat(stepOne).as("il passo 1, lontano, con il suo bottone").contains("is-away").contains("class=\"replan-act\"");
+        assertThat(sheet).doesNotContain(">Lascia così<").containsOnlyOnce("data-replan-apply");
         String card = sheet.substring(sheet.indexOf("class=\"card adapt-card replan-preview\""));
         assertThat(card.indexOf("data-replan-apply")).as("nella carta, sopra «Il piano»").isPositive()
                 .isLessThan(card.indexOf(">Il piano<"));
@@ -653,22 +674,18 @@ class TheReplanSheetRendersTest {
     }
 
     @Test
-    @DisplayName("la casella ha il microfono e «Vedi proposta» al posto della freccia (Luca, 04/11 e 09/11)")
-    void theBoxSpeaksAndSends() throws Exception {
+    @DisplayName("la casella ha il microfono, nell'angolo; «Vedi proposta» non è più dentro (Luca, 04/11 e 11/12)")
+    void theBoxSpeaks() throws Exception {
         String sheet = sheet(Map.of());
         int form = sheet.indexOf("<form id=\"ripianifica-testo\"");
         String box = sheet.substring(form, sheet.indexOf("</form>", form));
 
-        assertThat(box).as("«deve esserci il tasto di invio del testo e anche il microfono per parlare»")
-                .containsPattern("(?s)<span class=\"replan-field\">\\s*<textarea id=\"ripianifica-parole\".*?</textarea>"
+        assertThat(box).as("«deve esserci [...] anche il microfono per parlare»")
+                .containsPattern("(?s)<span class=\"replan-field replan-field-solo\">\\s*<textarea id=\"ripianifica-parole\".*?</textarea>"
                         + "\\s*<button type=\"button\" class=\"replan-mic\" data-dictate hidden[^>]*aria-label=\"Detta cosa cambia\""
-                        + "[^>]*data-listening-label=\"Smetti di dettare\".*?</button>"
-                        + "\\s*<button class=\"replan-send\" type=\"submit\" data-sheet-save data-saving-label=\"Leggo…\"><span"
-                        + "\\s*data-sheet-save-label>Vedi proposta</span></button>");
-        // Luca, 09/11, cerchiando la freccia: «deve avere un bottone "vedi proposta" anziché la freccia».
-        String send = box.substring(box.indexOf("class=\"replan-send\""));
-        assertThat(send.substring(0, send.indexOf("</button>"))).as("una parola, non una freccia").doesNotContain("<svg");
-        assertThat(sheet).as("sotto la casella un salva solo, «Lascia così»").containsOnlyOnce("checkin-submit");
+                        + "[^>]*data-listening-label=\"Smetti di dettare\".*?</button>\\s*</span>")
+                // 11/12: «Il bottone messo dentro la input mi dà l'impressione che devo per forza compilare il testo».
+                .doesNotContain("type=\"submit\"");
 
         String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"));
         int rule = css.indexOf(".replan-field .replan-mic {");

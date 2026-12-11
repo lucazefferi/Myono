@@ -83,10 +83,6 @@ public class WorkoutSetLog {
     @Column(name = "completed", nullable = false)
     private boolean completed;
 
-    /**
-     * When the set was ticked, null when it is not: the end of a workout nobody closed is the last
-     * of these (S-080, V118).
-     */
     /** The left side ticked, on an exercise done one arm or one leg at a time (V280). */
     @Column(name = "left_done", nullable = false)
     private boolean leftDone;
@@ -95,6 +91,10 @@ public class WorkoutSetLog {
     @Column(name = "right_done", nullable = false)
     private boolean rightDone;
 
+    /**
+     * When the set was ticked, null when it is not: the end of a workout nobody closed is the last
+     * of these (S-080, V118).
+     */
     @Column(name = "completed_at")
     private Instant completedAt;
 
