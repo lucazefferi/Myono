@@ -72,7 +72,8 @@ class ASwapForTodayIsOfferedUnderEveryExerciseTest {
         // Dal 26/10 «Sostituisci per oggi», con la sua icona, accanto a «Come si esegue» in una riga sotto la testa della
         // carta (Luca: «compatta la sezione cerchiata», dai mock la B); dal 06/11 di nuovo con il suo «?» accanto (Davide:
         // «Metti ? affianco a sostituisci per oggi»), con la spiegazione di prima.
-        assertThat(page).contains("hx-target=\"#trend-slot\"").contains(">Sostituisci per oggi</span>");
+        // Dal 10/12 la parola corta, nella riga dei comandi (la variante A del mock): «Sostituisci».
+        assertThat(page).contains("hx-target=\"#trend-slot\"").contains(">Sostituisci</span>");
         String swap = TemplatePages.element(page, "class=\"session-swap\"");
         assertThat(swap).contains("session-swap-open").contains("class=\"explain\"")
                 .contains("Serve a cambiare l&#39;esercizio solo per questa volta");

@@ -181,11 +181,13 @@ class DashboardBoxesTest {
      * moment HTMX re-renders the comment.
      */
     @Test
-    @DisplayName("the overall reading carries a line that sends the question to the chat")
+    @DisplayName("every reading carries a line that sends the question to the chat")
     void theOverallReadingLeadsToTheChat() throws IOException {
         String fragment = read(COMMENT);
 
-        assertThat(fragment).contains("<form class=\"box-chat-ask\" th:if=\"${box.name() == 'LOAD'}\"");
+        // Dal 10/12 sotto ogni lettura, non solo quella generale (Davide: «Aggiungi box per rispondere alle valutazioni e
+        // approfondire»): la riga resta la stessa, e manda alla chat.
+        assertThat(fragment).contains("<form class=\"box-chat-ask\"").doesNotContain("th:if=\"${box.name() == 'LOAD'}\"");
         assertThat(fragment)
                 .as("the endpoint that sends it, not the one that answers in the card")
                 .contains("th:action=\"@{/chat/ask}\" method=\"post\"");
@@ -209,7 +211,7 @@ class DashboardBoxesTest {
         assertThat(read(Path.of("src/main/java/app/myono/controller/ChatController.java")))
                 .as("the card's question is read from this athlete's own stored advice, not the form")
                 .contains("comments.stored(userId).get(asking)")
-                .contains("map(BoxAdvice::closingQuestion)");
+                .contains("advice.closingQuestion()");
         // The endpoint the four folds posted to, which nothing can reach now. An unreachable POST
         // that spends a completion is worse than no endpoint: it is billable surface with no
         // caller to explain it.

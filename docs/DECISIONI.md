@@ -650,6 +650,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-10 (14) — Il gruppo muscolare si chiede solo creando o modificando una scheda, e solo per un nome che il catalogo non riconosce; «Termina» leggibile e senza strisce
 - 2026-12-11 (1) — «Riorganizza la settimana»: il test segue la sua seduta spostata, la stellina nei giorni, «Vedi proposta» in fondo senza «Lascia così»; la legenda del calendario
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
+- 2026-12-11 (3) — La suite di nuovo verde: quello che i rami del 10-11/12 avevano lasciato rosso
 
 ### Nutrizione, peso, check-up e salute
 
@@ -60594,3 +60595,27 @@ Le prove della pagina della scheda aprono l'editor come dopo «Modifica» (`GymP
 singolo prima di essere salvate: la si spunta dopo, con «Modifica». Una scheda a blocchi (corsa, CrossFit) resta scrivibile
 dove si legge.
 
+## 2026-12-11 (3) — La suite di nuovo verde: quello che i rami del 10-11/12 avevano lasciato rosso
+
+**Cosa era rotto.** Le PR #349-#353 sono state unite con la CI rossa (*«ignora sempre la CI»*), e senza la suite intera
+in locale: la sessione nel cloud non raggiunge Maven. Ventiquattro prove rosse, di tre tipi.
+
+- **Regole dell'interfaccia infrante dal codice nuovo**: spaziature fuori scala (6, 10, 12, 14 px nella riga dei comandi,
+  nel lato singolo, nella carta dei muscoli, nel riepilogo, nella domanda del gruppo), un peso 600 e un grassetto fuori dai
+  titoli (il tonnellaggio, le righe dei muscoli, «Termina»), un'ombra colorata sotto «Termina» (ora un'ombra neutra), un
+  `th:unless` accanto a un `th:replace` (l'icona di «Modifica»), la galleria del pasto senza il suo `data-files-most`, due
+  chiavi di testo che nessuna pagina diceva più (`plan.field.notes`, `session.swap.open`).
+- **Registri da aggiornare**: le tre migrazioni V280-V282 nel registro dei checksum, i 180 id nuovi del catalogo in
+  `catalogo-id-pubblicati.txt`, quattro esercizi sopra la testa in `GymCatalogue.OVERHEAD` (estensione con bilanciere EZ,
+  estensione a un braccio, ginocchia al petto alla sbarra, trasporto sopra la testa): chi ha una spalla da proteggere non
+  li riceve più nella scheda.
+- **Prove che chiedevano la forma di prima**: le parole corte della riga dei comandi («Come si fa», «Sostituisci»),
+  l'icona delle barre in «Trend», le intestazioni Sx/Dx del lato singolo, la richiesta del riepilogo sul riquadro esterno,
+  la firma nuova della miniatura, il primo esercizio da fare scritto senza la seduta finita (che ora non disegna le carte),
+  il riquadro del pasto che apre lo storico della settimana come la Home.
+
+Il comportamento non cambia, salvo i quattro esercizi tolti a chi protegge la spalla e il pasto, che dalla Home apre la
+settimana (`/diet?settimana=true#settimana`).
+
+*Non fatto*: la suite intera non è girata qui (niente Maven nel cloud); i file toccati sono stati compilati e le regole
+replicate a mano. La CI della PR è il controllo.

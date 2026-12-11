@@ -271,10 +271,11 @@ class TheLoadTrendOpensFromTheCardTest {
                     .contains(caso.tratto())
                     .as("%s: con il suo nome per chi non lo vede", caso.classe())
                     .contains(caso.etichetta());
+            // Dal 10/12 la voce porta anche l'icona delle barre di «Trend» (la riga dei comandi): il segno resta uno.
             assertThat(voce.split("<svg", -1).length - 1)
-                    .as("%s: un'icona sola - con due th:if sullo stesso tag ne uscirebbero due",
+                    .as("%s: le barre e un segno solo - con due th:if sullo stesso tag ne uscirebbero due",
                             caso.classe())
-                    .isEqualTo(1);
+                    .isEqualTo(2);
         }
     }
 

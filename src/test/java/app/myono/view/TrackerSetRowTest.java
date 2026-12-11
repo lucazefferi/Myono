@@ -195,8 +195,8 @@ class TrackerSetRowTest {
         assertThat(count(html, "class=\"session-grid-h\""))
                 .as("una riga di testa, e la tabella e' una: a seduta finita le serie si leggono in"
                         + " «Cosa hai fatto», e la carta non si disegna (la tabella in lettura se n'e'"
-                        + " andata il 26/09 con il ramo che la rendeva)")
-                .isEqualTo(5);
+                        + " andata il 26/09 con il ramo che la rendeva); Sx e Dx al posto di sec e spunta (10/12)")
+                .isEqualTo(7);
         // Nelle tabelle il nome della colonna sta in testa, una volta sola: nessuna scatola si
         // porta la didascalia sotto. Ce n'erano - quelle del modulo che aggiungeva un esercizio -
         // e sono sparite con il modulo, da quando il comando crea la carta e basta.
@@ -261,8 +261,9 @@ class TrackerSetRowTest {
                 .doesNotContain("session-grid-plain");
         assertThat(count(html, "class=\"session-grid-h\""))
                 .as("cinque intestazioni - numero, rip, kg, sec, spunta - sulla tabella dell'allenamento"
-                        + " aperto, l'unica: a seduta finita le serie fatte sono in «Cosa hai fatto»")
-                .isEqualTo(5);
+                        + " aperto, l'unica: a seduta finita le serie fatte sono in «Cosa hai fatto»; con il lato"
+                        + " singolo (10/12) sec e spunta diventano Sx e Dx, due intestazioni scritte al loro posto")
+                .isEqualTo(7);
         assertThat(Files.readString(CSS, StandardCharsets.UTF_8))
                 .as("e il foglio di stile non ha piu' la griglia stretta")
                 .doesNotContain(".session-grid-plain");
@@ -471,7 +472,8 @@ class TrackerSetRowTest {
         assertThat(html)
                 .as("il primo non concluso della lista (dal 21/10), piu' quella appena creata, deciso dove la lista"
                         + " si scrive - e quale sia la nuova lo dice il server, non lo script")
-                .contains("toDo=${workout.isFinished()} ? null : ${workout.firstExerciseToDo()}")
+                // Dall'11/12 una seduta finita non disegna le carte (la scheda corta): il primo da fare e' della seduta aperta.
+                .contains("toDo=${workout.firstExerciseToDo()}")
                 .contains("cardOpen=${exercise == toDo or (openExerciseId != null"
                         + " and openExerciseId == exercise.id())}")
                 .as("e la carta e' aperta a meno che non si dica di no, o che non si scriva piu'")

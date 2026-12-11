@@ -1408,10 +1408,14 @@
                 <span class="session-grid-h" aria-hidden="true"></span>
                 <span class="session-grid-h" th:text="#{plan.field.repsShort}">Rip</span>
                 <span class="session-grid-h" th:text="#{plan.field.weight}">Kg</span>
-                <span class="session-grid-h" th:unless="${exercise.singleLimb()}" th:text="#{plan.field.restShort}">Sec</span>
-                <span class="session-grid-h" th:unless="${exercise.singleLimb()}" aria-hidden="true"></span>
-                <span class="session-grid-h" th:if="${exercise.singleLimb()}" th:text="#{session.single.left}">Sx</span>
-                <span class="session-grid-h" th:if="${exercise.singleLimb()}" th:text="#{session.single.right}">Dx</span>
+                <th:block th:unless="${exercise.singleLimb()}">
+                <span class="session-grid-h" th:text="#{plan.field.restShort}">Sec</span>
+                <span class="session-grid-h" aria-hidden="true"></span>
+                </th:block>
+                <th:block th:if="${exercise.singleLimb()}">
+                <span class="session-grid-h" th:text="#{session.single.left}">Sx</span>
+                <span class="session-grid-h" th:text="#{session.single.right}">Dx</span>
+                </th:block>
 
                 <th:block th:each="set, setStat : ${exercise.sets()}">
                     <!--/* Il numero della serie e' il suo posto nell'elenco, 1..n: e' quello che si
