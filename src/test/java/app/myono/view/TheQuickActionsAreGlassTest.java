@@ -19,12 +19,12 @@ class TheQuickActionsAreGlassTest {
     private static final Cascade.Context PHONE = Cascade.Context.PHONE;
 
     /**
-     * In the title row, small, the sentence on two lines (11/12, Luca: «fallo un po' più piccolo lì, in alto a destra», and of
-     * the two mocks the whole sentence): at 360 it does not fit on one line beside the title.
+     * In the title row, on the right: only the square, on the photo (11/12, Luca: «copre troppo l'immagine sotto e fa schifo»;
+     * before, the whole sentence on two lines in a tile). The words stay for a screen reader, the target is 44 points.
      */
     @Test
-    @DisplayName("«Avvia o registra un allenamento»: nella riga del titolo, il più da 24, la frase su due righe")
-    void theAddTileSitsInTheTitleRow() throws Exception {
+    @DisplayName("«Avvia o registra un allenamento»: nella riga del titolo, il solo quadrato da 32 in un bersaglio da 44")
+    void theAddSquareSitsInTheTitleRow() throws Exception {
         Cascade css = Cascade.app();
         List<Cascade.El> head = Cascade.chain("html", "body", "main.app-shell", "section#sezione-allenamenti.card.home-section",
                 "div.recent-head");
@@ -32,11 +32,14 @@ class TheQuickActionsAreGlassTest {
         assertThat(css.winner(head, "justify-content", PHONE).value()).isEqualTo("space-between");
         List<Cascade.El> open = withChild(head, "div.next-commands.next-commands-one.recent-add");
         open = withChild(open, "a.manual-entry.manual-entry-open");
-        assertThat(css.winner(open, "min-height", PHONE).value()).isEqualTo("0");
-        assertThat(css.winner(open, "padding", PHONE).value()).isEqualTo("4px 8px 4px 4px");
-        assertThat(css.winner(withChild(open, "span.manual-entry-plus"), "width", PHONE).value()).isEqualTo("24px");
-        assertThat(css.winner(withChild(open, "span.manual-entry-what"), "white-space", PHONE).value()).isEqualTo("normal");
-        assertThat(css.winner(withChild(open, "span.manual-entry-what"), "max-width", PHONE).value()).isEqualTo("104px");
+        for (Cascade.Context where : List.of(PHONE)) {
+            assertThat(css.winner(open, "min-width", where).value()).isEqualTo("44px");
+            assertThat(css.winner(open, "min-height", where).value()).isEqualTo("44px");
+            assertThat(css.winner(open, "background", where).value()).as("no tile over the photo").isEqualTo("none");
+        }
+        assertThat(css.winner(withChild(open, "span.manual-entry-plus"), "width", PHONE).value()).isEqualTo("32px");
+        assertThat(css.winner(withChild(open, "span.manual-entry-what"), "clip-path", PHONE).value())
+                .as("the words are there for a screen reader, not on the photo").isEqualTo("inset(50%)");
     }
 
     private static List<Cascade.El> withChild(List<Cascade.El> chain, String child) {
