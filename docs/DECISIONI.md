@@ -60604,7 +60604,8 @@ in locale: la sessione nel cloud non raggiunge Maven. Ventiquattro prove rosse, 
   nel lato singolo, nella carta dei muscoli, nel riepilogo, nella domanda del gruppo), un peso 600 e un grassetto fuori dai
   titoli (il tonnellaggio, le righe dei muscoli, «Termina»), un'ombra colorata sotto «Termina» (ora un'ombra neutra), un
   `th:unless` accanto a un `th:replace` (l'icona di «Modifica»), la galleria del pasto senza il suo `data-files-most`, due
-  chiavi di testo che nessuna pagina diceva più (`plan.field.notes`, `session.swap.open`).
+  chiavi di testo che nessuna pagina diceva più (`plan.field.notes`, `session.swap.open`), e `.replan-week-day` scritta
+  due volte (la stellina di #355: la sua riga è entrata nella prima).
 - **Registri da aggiornare**: le tre migrazioni V280-V282 nel registro dei checksum, i 180 id nuovi del catalogo in
   `catalogo-id-pubblicati.txt`, quattro esercizi sopra la testa in `GymCatalogue.OVERHEAD` (estensione con bilanciere EZ,
   estensione a un braccio, ginocchia al petto alla sbarra, trasporto sopra la testa): chi ha una spalla da proteggere non

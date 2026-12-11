@@ -20449,11 +20449,10 @@ fieldset.effort-rating { display: block; border: 0; padding: 0; margin: 0; min-w
    giorno dove non c'è niente. Oggi ha il bordo dell'accento. */
 .replan-week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0 0 16px; padding: 0;
   list-style: none; }
-.replan-week-day { display: flex; align-items: center; justify-content: center; min-width: 0; height: 44px;
+.replan-week-day { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; height: 44px;
   border: 1px solid var(--line); border-radius: 12px; background: var(--field); color: var(--mut); }
 .replan-week-day.is-today { border-color: var(--accent-line); }
 /* The star of a marked date in the corner, as in the month calendar (11/12). */
-.replan-week-day { position: relative; }
 .replan-week-star { position: absolute; top: 4px; right: 4px; display: flex; color: var(--accent-2-text); }
 .replan-week-star .ico { width: 11px; height: 11px; }
 .replan-week-l { font-family: var(--cond); font-size: 13px; letter-spacing: 1px; }
