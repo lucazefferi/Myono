@@ -433,20 +433,19 @@
          invariata la distanza dalla scheda sopra»): la carta resta dove cominciava il titolo, a --stacco-sezione dalla tessera
          sopra. */-->
     <section class="card home-section" id="sezione-allenamenti" aria-labelledby="sezione-allenamenti-titolo">
-    <h2 class="home-section-title" id="sezione-allenamenti-titolo" th:text="#{home.section.recent}">Attività recenti</h2>
-    <!--/* «AVVIA, REGISTRA O PROGRAMMA UN'ATTIVITÀ» (03/11, Luca, scegliendo la piccola scheda fra i mock: «mettilo lì su quella
-         scheda prima dell'ultima attività eseguita», «Il più colorato uguale al più che ti ho mandato prima», e nel testo «avvia,
-         registra o programma un'attività»). Il più apre «Che attività aggiungi?», il foglio che sta nella carta del piano
-         (fragments/next-workout :: add-activity); senza script l'indirizzo lo apre lo stesso. Era sotto la settimana come «Aggiungi
-         attività», dove ora c'è «Crea un piano». Dal 04/11 su una riga sola, con il più da 32 e la tessera bassa (Luca: «Il testo sta
-         su una riga sola, così riempie meglio sennò card mezza vuota [...] Ridimensiona anche il bottone + e rendi la card meno
-         alta»); fino ad allora su due righe volute. */-->
-    <div class="next-commands next-commands-one recent-add">
-        <a class="manual-entry manual-entry-open" data-sheet-open="add-activity"
-           th:href="@{/dashboard(aggiungi='')} + '#aggiungi-attivita'">
-            <span class="manual-entry-plus" aria-hidden="true">+</span>
-            <span class="manual-entry-what" th:text="#{home.recent.add}">Start or log a workout</span>
-        </a>
+    <!--/* «Avvia o registra un allenamento» in the title row, on the right and small (11/12, Luca: «fallo un po' più piccolo lì,
+         in alto a destra», and of the two mocks the whole sentence on two lines). From 03/11 to 11/12 a tile of its own under
+         the title. The plus opens «Che attività aggiungi?» (fragments/next-workout :: add-activity); without script the
+         address opens it all the same. */-->
+    <div class="recent-head">
+        <h2 class="home-section-title" id="sezione-allenamenti-titolo" th:text="#{home.section.recent}">Attività recenti</h2>
+        <div class="next-commands next-commands-one recent-add">
+            <a class="manual-entry manual-entry-open" data-sheet-open="add-activity"
+               th:href="@{/dashboard(aggiungi='')} + '#aggiungi-attivita'">
+                <span class="manual-entry-plus" aria-hidden="true">+</span>
+                <span class="manual-entry-what" th:text="#{home.recent.add}">Start or log a workout</span>
+            </a>
+        </div>
     </div>
     <div th:replace="~{fragments/last-session :: lastSession}"></div>
     <!--/* «Registra un allenamento» qui sotto non c'è più (22/11, Davide: «ridondante»): resta il suo foglio, che apre «Avvia o

@@ -1122,6 +1122,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-10 (5) — Gli avvisi a comparsa stanno sotto la barra in alto anche nell'app: la barra di stato del telefono si conta
 - 2026-12-10 (13) — Ogni elemento interagibile batte al tocco, regola obbligatoria, e il battito è cinque punti più fondo
 - 2026-12-10 (6) — La sincronizzazione del telefono regge la folla: un tetto per tutto il server, la lettura all'apertura sparsa di qualche secondo, e i giorni uguali non si riscrivono
+- 2026-12-11 (3) — «Attività recenti»: il comando nella riga del titolo, niente «Ultima sessione · giorno», ogni allenamento una tessera sola; le stelline che brillano
 
 ### Mobile e integrazioni
 
@@ -60643,3 +60644,30 @@ il calendario non era una seduta, ma una data come una gara, con la stellina.
 prove del passo 2 riscritte; la V283 provata sul database locale in
 una transazione annullata (il test solo riceve la seduta, il giorno che l'ha già no). Il calendario e il passo 2 guardati a 360,
 in Bento e Galassia.
+
+## 2026-12-11 (3) — «Attività recenti»: il comando nella riga del titolo, niente «Ultima sessione · giorno», ogni allenamento una tessera sola; le stelline che brillano
+
+Luca, sulla carta della Home in v1.28.1: *«Avvia un registro in allenamento, fallo un po' più piccolo lì, in alto a destra. Togli
+la scritta ultimo allenamento, giorno, già la data ce l'ha sulla scheda dell'ultimo allenamento, e l'ultimo allenamento rendi un
+po' più evidente che è una scheda unica con varie informazioni»*. Dai mock: *«Bordo esterno uguale a quello interno»*, *«Non è
+abbastanza evidente che sia una scheda unica, le stelline del valuta devono essere animate come quelle del box nutrizione»*, e
+dei due bottoni *«la frase intera su due righe»*.
+
+- **«Avvia o registra un allenamento» sta nella riga del titolo, a destra** (`div.recent-head`): il quadrato col «+» da 24, la
+  frase a 12 punti su due righe. Accanto al titolo a 360 la frase intera chiede 159 punti e ne ha 106; l'altro mock diceva solo
+  «Aggiungi», ed è stato scartato. Dal 03/11 era una tessera sua sotto il titolo.
+- **Niente occhiello «Ultima sessione · giovedì 10 dicembre».** La riga dell'allenamento in realtà diceva solo l'ora: ora dice
+  «gio 10 dic · 16:22», e l'origine («MYONO+GARMIN») va nella riga sotto, perché accanto al giorno a 360 non ci stava. Lo stesso
+  sulla riga di una gara finita e dentro la piega del giorno prima. La chiave `lastSession.heading` è tolta.
+- **Ogni allenamento è una tessera sola** (`.last-session-block`): faccia, bordo, fianco e ombra di una carta attorno alla riga,
+  alle quattro caselle e al caricamento; la riga perde la sua cornice e tiene un filo sotto. È **l'eccezione scritta** a «una carta
+  dentro una carta non ha faccia» (29/09): un filo solo, la prima prova, non bastava a farla leggere come una cosa sola. La cornice
+  sta a 16 punti dal bordo della sezione come le caselle dalla cornice (era 20 fuori e 12 dentro; il 12 è fuori dalla scala).
+- **Le stelline di «Valuta questo allenamento» brillano** come il segno «magia» (`magic-twinkle`). Nel codice quelle del box
+  nutrizione erano ferme: brillano anche loro, perché tutte e due sono `.box-ask-icon`. Ferme con «riduci movimento».
+
+**Non fatto**: il filo vuoto del riquadro del commento sotto la tessera (`.box-comment.is-empty`) resta com'era.
+
+**Prove**: `LastSessionLayoutTest` (`theRowSaysTheDay`, `theWorkoutIsOneCard`, `theAssessStarsTwinkle`, lo stacco a 16),
+`TheQuickActionsAreGlassTest.theAddTileSitsInTheTitleRow`, `TheHomeTellsPlanningFromRecordingTest`, `ARaceIsARecentActivityTest`:
+viste rosse senza la modifica. Guardato a 360 in Bento e Galassia.

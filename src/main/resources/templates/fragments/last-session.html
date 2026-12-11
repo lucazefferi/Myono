@@ -27,18 +27,8 @@
          th:with="latest=${trainingDays[0]},
                   earlier=${#lists.size(trainingDays) > 1 ? trainingDays[1] : null}">
 
-    <!--/*
-      The eyebrow says which day, in words.
-
-      Not decoration: the card shows a whole day now, so "ultima sessione" over three workouts would
-      be counting wrong. The date is what makes the block one thing - "Wednesday: weights and a walk"
-      rather than two answers that happen to be adjacent.
-    */-->
-    <span class="card-eyebrow">
-        <span th:text="#{lastSession.heading}">Last session</span>
-        <span class="last-session-day"
-              th:text="${when.formatDate(latest.day(), 'EEEE d MMMM')}">Wednesday 12 August</span>
-    </span>
+    <!--/* No eyebrow since 11/12 (Luca: «Togli la scritta ultimo allenamento, giorno, già la data ce l'ha sulla scheda»):
+         each workout's row says its day and time, and the workout is one framed card. */-->
 
     <!--/*
       Every workout of that day, open. The locals go on a wrapping block: th:replace has the higher
@@ -53,14 +43,14 @@
          allenamenti»): la domenica della mezza si ricorda per la mezza, anche quando l'orologio ha
          registrato la corsa sotto. */-->
     <th:block th:each="race : ${latest.races()}">
-        <th:block th:with="raced=${race}, withDate=false">
+        <th:block th:with="raced=${race}, withDate=true">
             <th:block th:replace="~{fragments/last-session :: raceBlock}"></th:block>
         </th:block>
     </th:block>
     <!--/* `assessHere`: l'allenamento in cima, di cui parla «Valuta questo allenamento» (02/12): la sua quarta casella è il
          bottone (fourthTile). */-->
     <th:block th:each="done, doneAt : ${latest.sessions()}">
-        <th:block th:with="block=${done}, withDate=false, assessHere=${doneAt.first}">
+        <th:block th:with="block=${done}, withDate=true, assessHere=${doneAt.first}">
             <th:block th:replace="~{fragments/last-session :: sessionBlock}"></th:block>
         </th:block>
     </th:block>
@@ -240,7 +230,7 @@
                      scrive il foglio di stile sul pezzo che separa. Corta e senza anno: «24 SET 09:10».
                      La data per esteso c'e' gia' in cima, o sulla riga della piega. */-->
                 <span class="record-sub last-session-sub">
-                    <span><th:block th:if="${withDate}" th:text="${when.format(block.activity().startTime(), 'd MMM')} + ' '">14 set </th:block><th:block
+                    <span><th:block th:if="${withDate}" th:text="${when.format(block.activity().startTime(), 'EEE d MMM')} + ' · '">lun 14 set · </th:block><th:block
                           th:text="${when.format(block.activity().startTime(), 'HH:mm')}">07:12</th:block></span>
                     <!--/* Da dove viene: «Garmin», «Myono+Garmin», «Myono+Salute» (05/12, Luca: «Etichetta myono+salute o
                          myono+garmin, myono+suunto ecc»). La chiave la sceglie ActivitySummary.sourceKey. */-->
@@ -577,7 +567,7 @@
                 <span class="record-sub last-session-sub"
                       th:with="timed=${withDate or raced.event().startsAt() != null}">
                     <span th:if="${timed}"><th:block th:if="${withDate}"
-                          th:text="${when.formatDate(raced.event().eventOn(), 'd MMM')} + (${raced.event().startsAt() != null} ? ' ' : '')">27 set </th:block><th:block
+                          th:text="${when.formatDate(raced.event().eventOn(), 'EEE d MMM')} + (${raced.event().startsAt() != null} ? ' · ' : '')">sab 27 set · </th:block><th:block
                           th:if="${raced.event().startsAt() != null}" th:text="${raced.startsAtLabel()}">09:30</th:block></span>
                     <span th:classappend="${timed} ? 'last-session-source' : ''"
                           th:text="#{'event.kind.' + ${raced.event().kind().messageSuffix()}}">Gara</span>

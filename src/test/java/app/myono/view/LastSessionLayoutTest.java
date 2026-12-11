@@ -102,28 +102,55 @@ class LastSessionLayoutTest {
     }
 
     /**
-     * The date is printed once per day, not once per workout.
-     *
-     * <p>The block used to carry "dd/MM HH:mm". With a whole day on the card that is the same date
-     * under every workout on it, so the day moved up to the eyebrow and each row keeps its time. The
-     * rows inside the fold add the short date (<i>«aggiungi la data affianco all'orario»</i>): opened
-     * and scrolled, a time alone is cut off from the line that dates it. And the fold's own row says the
-     * day in full, like the eyebrow (27/09: «Giovedì 24 settembre · 1 allenamento»).
+     * Each workout's row says its day and its time (11/12, Luca: «Togli la scritta ultimo allenamento, giorno, già la data ce
+     * l'ha sulla scheda dell'ultimo allenamento»). Until then the day was an eyebrow over the card, «Ultima sessione · giovedì
+     * 10 dicembre», and the row said only the time; the fold's own row still names the day in full.
      */
     @Test
-    @DisplayName("a row says the time; the day says the date")
-    void theDateBelongsToTheDay() throws IOException {
+    @DisplayName("a row says its day and its time; no eyebrow over the card")
+    void theRowSaysTheDay() throws IOException {
         String card = read(CARD);
 
-        assertThat(card).contains("${when.format(block.activity().startTime(), 'HH:mm')}");
-        assertThat(card)
-                .as("the short date, only where the row is drawn inside the fold")
-                .contains("th:if=\"${withDate}\"")
-                .contains("${when.format(block.activity().startTime(), 'd MMM')}");
-        assertThat(card)
-                .as("the eyebrow and the fold name the day the rows under them belong to")
-                .contains("${when.formatDate(latest.day(), 'EEEE d MMMM')}")
+        assertThat(card).contains("${when.format(block.activity().startTime(), 'HH:mm')}")
+                .contains("${when.format(block.activity().startTime(), 'EEE d MMM')} + ' · '")
+                .as("the newest day's rows say the date too")
+                .contains("block=${done}, withDate=true, assessHere=${doneAt.first}")
+                .contains("raced=${race}, withDate=true\">")
+                .doesNotContain("lastSession.heading")
+                .doesNotContain("${when.formatDate(latest.day(), 'EEEE d MMMM')}")
                 .contains("when.formatDate(earlier.day(), 'EEEE d MMMM')");
+    }
+
+    /**
+     * One workout is one card: a face, the edge and the shadow of a card round its row, its four tiles and its upload, 16 from
+     * the section's edge as the tiles are 16 from the frame (11/12, Luca: «rendi un po' più evidente che è una scheda unica»,
+     * «Bordo esterno uguale a quello interno», «non è abbastanza evidente»).
+     */
+    @Test
+    @DisplayName("one workout is one card, its frame as far from the edge as the tiles from the frame")
+    void theWorkoutIsOneCard() throws Exception {
+        Cascade css = Cascade.app();
+        java.util.List<Cascade.El> block = Cascade.chain("html", "body", "main.app-shell",
+                "section#sezione-allenamenti.card.home-section", "section#last-session.card.last-session", "div.last-session-block");
+        Cascade.Context phone = Cascade.Context.PHONE;
+        assertThat(css.winner(block, "border", phone).value()).isEqualTo("1px solid var(--line)");
+        assertThat(css.winner(block, "box-shadow", phone).value()).contains("var(--shadow-card)");
+        assertThat(css.winner(block, "padding", phone).value()).isEqualTo("0 16px 16px");
+        assertThat(css.winner(block, "margin-inline", phone).value())
+                .as("the section and the card around the block leave 20: the frame takes back 4").isEqualTo("-4px");
+        java.util.List<Cascade.El> row = new java.util.ArrayList<>(block);
+        row.addAll(Cascade.chain("div.record-tile.last-session-row"));
+        assertThat(css.winner(row, "border-bottom", phone).value()).isEqualTo("1px solid var(--line-soft)");
+        assertThat(css.winner(row, "box-shadow", phone).value()).isEqualTo("none");
+    }
+
+    /** The stars of «Valuta questo allenamento» twinkle like the magic (11/12, Luca: «le stelline del valuta devono essere animate»). */
+    @Test
+    @DisplayName("the stars of the assess tile twinkle, and stop with reduced motion")
+    void theAssessStarsTwinkle() throws IOException {
+        String css = read(Path.of("src/main/resources/static/css/app.css"));
+        assertThat(css).contains(".box-ask-icon .ico path { transform-box: fill-box; transform-origin: center; animation: magic-twinkle")
+                .containsPattern("prefers-reduced-motion: reduce\\) \\{\\s*\\.ico-magic path,\\s*\\.box-ask-icon \\.ico path \\{ animation: none; \\}");
     }
 
     /**
@@ -253,7 +280,7 @@ class LastSessionLayoutTest {
      *
      * <p>Dal 13/10 lo stacco era di quaranta, anche sopra al primo blocco nella piega: la X di un allenamento stava sopra
      * alla sua riga, in quello spazio. Dal 24/10 la X e' nella riga e il blocco finisce con «Carica foto o file .FIT»:
-     * ventotto.
+     * ventotto. Dal 11/12 ogni allenamento e' una tessera con la sua cornice, e sedici bastano.
      */
     @Test
     @DisplayName("consecutive sessions are separated wherever they are drawn")
@@ -264,7 +291,7 @@ class LastSessionLayoutTest {
 
         assertThat(css)
                 .as("two sessions on the newest day are kept apart")
-                .containsPattern("\\.last-session-block \\+ \\.last-session-block,\\s*\\.last-session-more > \\.last-session-block \\{ margin-top: 32px; \\}")
+                .containsPattern("\\.last-session-block \\+ \\.last-session-block,\\s*\\.last-session-more > \\.last-session-block \\{ margin-top: 16px; \\}")
                 .as("and the rule over each block went with the framed row")
                 .doesNotContain(".last-session-more .last-session-block");
         java.util.List<Cascade.El> row = Cascade.chain("html", "body", "main.app-shell",
@@ -272,7 +299,7 @@ class LastSessionLayoutTest {
                 "div.last-session-block", "div.record-tile.last-session-row");
         row.set(row.size() - 1, row.get(row.size() - 1).at(true, false));
         assertThat(Cascade.px(Cascade.app().winner(row, "margin-top", Cascade.Context.PHONE)))
-                .as("the row keeps its own margin, first child or not").isEqualTo(16);
+                .as("the row is the head of its card, flush with the frame, first child or not").isEqualTo(0);
     }
 
     /**

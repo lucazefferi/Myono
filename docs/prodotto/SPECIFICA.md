@@ -3664,6 +3664,11 @@ informativo senza vendor lock-in.
 > **[v4.731] (2026-12-06)** **Il consiglio in testa è corto**: il verdetto, poi due o tre punti di una frase sulle aree che contano
 > di più oggi, in 60-120 parole, e la domanda; sostituisce «da tre a sei aree in 200-250 parole» del [v4.587] (`docs/DECISIONI.md`,
 > 2026-12-06 (5)).
+> **[v4.767] (2026-12-11)** **«Attività recenti»: «Avvia o registra un allenamento» nella riga del titolo, a destra, piccolo e su
+> due righe; niente più «Ultima sessione · giorno» sopra la carta**: la riga di ogni allenamento dice il giorno e l'ora («gio 10
+> dic · 16:22») e sotto da dove viene; **ogni allenamento è una tessera sola**, con faccia, bordo e ombra attorno alla riga, alle
+> quattro caselle e al caricamento, a 16 punti dal bordo della sezione come le caselle dal suo; e le stelline di «Valuta questo
+> allenamento» e di «Come sto andando?» brillano (`docs/DECISIONI.md`, 2026-12-11 (3)). Sostituisce «in cima» del [v4.586].
 > **[v4.586] (2026-11-22)** **«Attività recenti»**: in cima «Avvia o registra un allenamento» (il foglio ha Avvia e Registra;
 > programmare sta nel Calendario); sotto l'ultima seduta «Carica foto, screen o file .FIT», la stessa tessera
 > con il caricamento nel quadrato di dettaglio al posto del «+», poi «Myono dice» e la richiesta

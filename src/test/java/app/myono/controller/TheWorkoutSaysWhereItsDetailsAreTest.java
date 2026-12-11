@@ -186,11 +186,11 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
                 .doesNotContain("mark");
         assertThat(card).doesNotContain("Altri 1");
 
-        // Dentro, le righe del giorno prima dicono anche il giorno; quelle in cima no.
+        // Ogni riga dice il suo giorno e l'ora, dentro e in cima (dal 11/12 la carta non ha più l'occhiello col giorno).
         String inside = card.substring(card.indexOf("</summary>"), card.indexOf("</details>"));
         String outside = card.substring(0, card.indexOf("<details"));
-        assertThat(text(element(inside, "span", "record-sub"))).isEqualTo("24 set 11:35 File .FIT");
-        assertThat(text(element(outside, "span", "record-sub"))).isEqualTo("11:35 File .FIT");
+        assertThat(text(element(inside, "span", "record-sub"))).isEqualTo("gio 24 set · 11:35 File .FIT");
+        assertThat(text(element(outside, "span", "record-sub"))).isEqualTo("ven 25 set · 11:35 File .FIT");
         assertThat(inside).as("e in fondo lo storico intero").contains("href=\"/sessions\"");
     }
 
