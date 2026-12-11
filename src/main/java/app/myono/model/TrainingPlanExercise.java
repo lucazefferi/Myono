@@ -73,6 +73,10 @@ public class TrainingPlanExercise {
     @Column(name = "muscle", length = 20)
     private String muscle;
 
+    /** Done one arm or one leg at a time (V282, 11/12): every workout of the schedule starts with the box ticked. */
+    @Column(name = "single_limb", nullable = false)
+    private boolean singleLimb;
+
     /**
      * Che cosa carica, letto dal nome una volta sola ({@code ExerciseReader}). Null finché non è
      * stato letto: chi lo legge lo tratta come sconosciuto, non come leggero.
@@ -365,6 +369,14 @@ public class TrainingPlanExercise {
 
     public String getMuscle() {
         return muscle;
+    }
+
+    public boolean isSingleLimb() {
+        return singleLimb;
+    }
+
+    public void singleLimb(boolean singleLimb) {
+        this.singleLimb = singleLimb;
     }
 
     /** The chosen group; a different one asks the load and the zones again ({@code ExerciseReader} reads them from it). */

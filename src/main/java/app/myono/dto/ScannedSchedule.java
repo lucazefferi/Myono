@@ -50,12 +50,21 @@ public record ScannedSchedule(List<ScannedExercise> exercises, String messageKey
      *     scrive un nome, e il nome si collega da sé ({@code CatalogLink.byName}). Con l'id la scheda nasce
      *     collegata per scelta, non per somiglianza
      */
-    public record ScannedExercise(String name, List<ScannedSet> sets, String notes, String catalogId) implements java.io.Serializable {
+    public record ScannedExercise(String name, List<ScannedSet> sets, String notes, String catalogId, String muscle,
+            boolean singleLimb) implements java.io.Serializable {
 
         /** Le collezioni copiate: vedi il commento dentro. */
         public ScannedExercise {
             // Copiate: questo record esce dalla richiesta (sessione o cache). Il perché in DECISIONI 2026-11-13 (10).
             sets = sets == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(sets));
+        }
+
+        /**
+         * Senza il gruppo scelto e senza il lato singolo (11/12): tutto quello che non viene dall'editor della scheda. Un
+         * record salvato prima, letto da una sessione, ha i due campi vuoti: la serializzazione dei record li lascia così.
+         */
+        public ScannedExercise(String name, List<ScannedSet> sets, String notes, String catalogId) {
+            this(name, sets, notes, catalogId, null, false);
         }
 
         /** Un esercizio letto o scritto per nome: una foto, la chat, lo scrittore senza catalogo. */

@@ -251,6 +251,16 @@ window.myonoSchermoAcceso = (function () {
         if (domanda && posto.getAttribute('data-exercise-thumb-id') === chiave) {
           domanda.hidden = risposta.headers.get('X-Hand-Written') !== '1';
         }
+        // «Braccio singolo» o «Gamba singola» secondo dove lavora il nome nuovo; nessuna casella per uno neutro (11/12).
+        var lato = carta.querySelector('[data-single-limb]');
+        var arto = risposta.headers.get('X-Limb');
+        if (lato && arto && posto.getAttribute('data-exercise-thumb-id') === chiave) {
+          lato.hidden = arto === 'NEUTRAL';
+          Array.prototype.forEach.call(lato.querySelectorAll('[data-single-limb-words]'), function (parole) {
+            var mie = parole.getAttribute('data-single-limb-words');
+            parole.hidden = mie === 'UNKNOWN' ? (arto === 'LEGS' || arto === 'ARMS') : mie !== arto;
+          });
+        }
         return risposta.text();
       })
       .then(function (html) {
@@ -264,6 +274,33 @@ window.myonoSchermoAcceso = (function () {
 
   document.addEventListener('catalog-picked', aggiorna);
   document.addEventListener('change', aggiorna);
+})();
+
+/* ---------------------------------------------------------------------------
+ * La scheda in lettura (11/12).
+ *
+ * Davide: «non si capisce come attivare la modifica, mettere evidente comando di modifica da abilitare, se non cliccato è
+ * solo lettura». La scheda di palestra salvata si apre in lettura (form.is-reading, dal server): qui i campi diventano di
+ * sola lettura e le caselle e le tendine si spengono, cosi' un tocco su un numero non lo cambia; i comandi che aggiungono
+ * o tolgono li nasconde app.css. Il trend e le foto restano: non sono campi. «Modifica» apre la stessa pagina con
+ * ?modifica=1, senza is-reading.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  function inLettura(radice) {
+    Array.prototype.forEach.call((radice || document).querySelectorAll('form.is-reading'), function (scheda) {
+      Array.prototype.forEach.call(scheda.querySelectorAll('input, textarea, select'), function (campo) {
+        if (campo.type === 'hidden') return;
+        if (campo.type === 'checkbox' || campo.tagName === 'SELECT') campo.disabled = true;
+        else campo.readOnly = true;
+        campo.tabIndex = -1;
+      });
+    });
+  }
+
+  inLettura(document);
+  document.addEventListener('htmx:afterSettle', function (event) { inLettura(event.target); });
 })();
 
 /* ---------------------------------------------------------------------------
@@ -7927,6 +7964,10 @@ window.myonoDito = (function () {
       if (notes) notes.name = 'exercises[' + exerciseIndex + '].notes';
       var muscle = exercise.querySelector('[data-muscle-field]');
       if (muscle) muscle.name = 'exercises[' + exerciseIndex + '].muscle';
+      var single = exercise.querySelector('[data-single-limb-field]');
+      if (single) single.name = 'exercises[' + exerciseIndex + '].singleLimb';
+      var marker = exercise.querySelector('[data-single-limb-marker]');
+      if (marker) marker.name = '_exercises[' + exerciseIndex + '].singleLimb';
 
       // Per marcatore e non per inputmode: la riga ha tre campi da quando ci sono anche le
       // ripetizioni, e distinguerli per "decimal" contro "numeric" era gia' un indovinello - il

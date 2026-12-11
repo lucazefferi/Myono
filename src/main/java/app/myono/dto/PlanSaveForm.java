@@ -97,6 +97,8 @@ public class PlanSaveForm {
         private String notes;
         /** The muscle group of a hand-written exercise, from its list (10/12); ignored on one linked to the catalogue. */
         private String muscle;
+        /** «Braccio singolo» / «Gamba singola» (11/12); null when the form did not ask, and the exercise keeps its own. */
+        private Boolean singleLimb;
         private List<SetRow> sets = new ArrayList<>();
 
         public UUID getId() {
@@ -121,6 +123,14 @@ public class PlanSaveForm {
 
         public void setCatalogId(String catalogId) {
             this.catalogId = catalogId;
+        }
+
+        public Boolean getSingleLimb() {
+            return singleLimb;
+        }
+
+        public void setSingleLimb(Boolean singleLimb) {
+            this.singleLimb = singleLimb;
         }
 
         public String getMuscle() {

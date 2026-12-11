@@ -140,7 +140,7 @@ public final class GymPages {
             when(plans.find(ATHLETE, plan.id())).thenReturn(Optional.of(plan));
             ExtendedModelMap model = new ExtendedModelMap();
             model.addAllAttributes(flash);
-            String view = controller.open(plan.id(), riordina, null, model);
+            String view = controller.open(plan.id(), riordina, null, null, model);
             if (!"plan/blocks".equals(view)) {
                 throw new IllegalStateException("la scheda a blocchi non si e' aperta: " + view);
             }
@@ -176,6 +176,17 @@ public final class GymPages {
             return view;
         }
 
+        /** {@code /plans/{id}} senza «Modifica»: la scheda in lettura (11/12). */
+        public Map<String, Object> reading(TrainingPlanView plan) {
+            when(plans.find(ATHLETE, plan.id())).thenReturn(Optional.of(plan));
+            ExtendedModelMap model = new ExtendedModelMap();
+            String view = controller.open(plan.id(), null, null, null, model);
+            if (!"plan/index".equals(view)) {
+                throw new IllegalStateException("la scheda non si e' aperta: " + view);
+            }
+            return new HashMap<>(model);
+        }
+
         /** {@code /plans/{id}?sostituisci=}: il foglio «Sostituisci» di quell'esercizio, aperto dal server. */
         public Map<String, Object> replacing(TrainingPlanView plan, UUID exerciseId) {
             return open(plan, null, exerciseId, Map.of());
@@ -186,7 +197,8 @@ public final class GymPages {
             when(plans.find(ATHLETE, plan.id())).thenReturn(Optional.of(plan));
             ExtendedModelMap model = new ExtendedModelMap();
             model.addAllAttributes(flash);
-            String view = controller.open(plan.id(), riordina, sostituisci, model);
+            // Gli esercizi aperti alla scrittura, come dopo «Modifica» (11/12): le prove dell'editor guardano quello.
+            String view = controller.open(plan.id(), riordina, "1", sostituisci, model);
             if (!"plan/index".equals(view)) {
                 throw new IllegalStateException("la scheda non si e' aperta: " + view);
             }

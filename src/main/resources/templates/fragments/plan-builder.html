@@ -191,6 +191,17 @@
             <!--/* L'ordine si cambia da una vista sua, di righe corte con la presa: una carta piena di campi
                  alta trecento punti non si trascina con un dito che intanto scorre la pagina - "due gesti
                  su un dito" (critica dell'architetto, 05/10). Un collegamento: funziona senza script. */-->
+            <!--/* «Modifica» (11/12, Davide: «non si capisce come attivare la modifica, mettere evidente comando di modifica da
+                 abilitare, se non cliccato è solo lettura»): gli esercizi si leggono, e questo comando li apre alla scrittura;
+                 «Fine» li richiude. Un collegamento: funziona senza script, e una modifica non salvata la ricorda la barra
+                 «Non salvato». */-->
+            <a class="btn btn-secondary btn-small plan-edit-toggle" th:if="${reordering != true and !plan.exercises().isEmpty()}"
+               th:with="writing=${editing == true or gymTyped != null}"
+               th:href="${writing} ? @{'/plans/' + ${plan.id()}} + '#plan-read' : @{'/plans/' + ${plan.id()}(modifica='1')} + '#plan-read'"
+               th:classappend="${writing} ? 'is-on'">
+                <th:block th:unless="${writing}" th:replace="~{fragments/icons :: icon('edit')}"></th:block>
+                <span th:text="${writing} ? #{plan.edit.done} : #{plan.edit.open}">Modifica</span>
+            </a>
             <a class="plan-reorder-open" th:if="${reordering != true and plan.exercises().size() > 1}"
                th:href="@{'/plans/' + ${plan.id()}(riordina='1')} + '#plan-read'"
                th:text="#{plan.reorder.open}">Reorder</a>
@@ -220,11 +231,14 @@
         */-->
         <form id="palestra" class="plan-create-wizard plan-gym-draft" data-plan-create-wizard data-draft method="post"
               th:unless="${reordering == true}" th:action="@{'/plans/' + ${plan.id()} + '/gym'}"
+              th:classappend="${editing == true or gymTyped != null or plan.exercises().isEmpty()} ? 'is-writing' : 'is-reading'"
               data-plan-create-max-exercises="12" data-plan-create-max-sets="12"
               th:with="gymDraft=${gymTyped != null} ? ${gymTyped} : ${plan.gymDraft()}, draft=${gymDraft.draft()}, draftIds=${gymDraft.ids()}, draftSetIds=${gymDraft.setIds()}, rowsStill=true"
               th:attr="data-plan-create-exercise-label=#{plan.field.exercise},
                        data-plan-create-set-one=#{plan.createWizard.oneSet},
                        data-plan-create-set-many=#{plan.createWizard.manySets('{count}')}">
+            <!--/* In lettura (is-reading) i campi si leggono e non si scrivono - app.js («La scheda in lettura») li mette in sola
+                 lettura - e i comandi che cambiano la scheda non ci sono (app.css); il trend e le foto restano. */-->
             <th:block th:replace="~{fragments/plan-create :: exerciseEditor}"></th:block>
             <button class="btn btn-primary plan-blocks-save" type="submit" name="saveAs" value="this"
                     th:text="#{save.changes}">Save changes</button>

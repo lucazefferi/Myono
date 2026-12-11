@@ -59,7 +59,8 @@ public record SavedGymDraft(PlanDraftView draft, List<UUID> ids, List<List<UUID>
                 sets.add(new ScannedSet(null, null, null));
                 mine.add(null);
             }
-            exercises.add(new ScannedExercise(row.getName(), sets, row.getNotes(), row.getCatalogId()));
+            exercises.add(new ScannedExercise(row.getName(), sets, row.getNotes(), row.getCatalogId(), row.getMuscle(),
+                    Boolean.TRUE.equals(row.getSingleLimb())));
             ids.add(row.getId());
             setIds.add(mine);
         }
@@ -107,7 +108,8 @@ public record SavedGymDraft(PlanDraftView draft, List<UUID> ids, List<List<UUID>
                 sets.add(new ScannedSet(null, null, null));
                 mine.add(null);
             }
-            exercises.add(new ScannedExercise(line.name(), sets, line.notes(), line.catalogId()));
+            exercises.add(new ScannedExercise(line.name(), sets, line.notes(), line.catalogId(), line.muscle(),
+                    line.singleLimb()));
             ids.add(line.id());
             setIds.add(mine);
         }

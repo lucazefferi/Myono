@@ -79,6 +79,11 @@ public record MuscleMap(boolean female, long totalKg, List<Group> groups) {
         return out;
     }
 
+    /** The whole tonnage in the language of the page, for the head of the card (11/12). */
+    public String totalLabel(Locale locale) {
+        return kg(totalKg, locale);
+    }
+
     /** The kg in the language of the page: «2.324» in Italian. */
     public static String kg(long kg, Locale locale) {
         java.text.NumberFormat format = java.text.NumberFormat.getIntegerInstance(locale);

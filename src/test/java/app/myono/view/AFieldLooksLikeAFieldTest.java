@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Test;
  * <p><b>Dal 05/10 la scheda si modifica dove si legge</b> (il mock approvato da Luca): i numeri stanno
  * nelle scatole del tracker, sempre disegnate (la sera stessa la carta ha preso il disegno di quella
  * dell'allenamento), la nota è un campo con il suo bordo, e il nome e il titolo si leggono
- * come titoli - a dire che si toccano è la riga «Tocca un nome o un numero per cambiarlo» in cima
+ * come titoli - a dire come si cambiano è la riga «Premi «Modifica» per cambiare nomi, serie e carichi» (11/12) in cima
  * alla carta (la matita accanto a ogni nome è stata tolta la sera stessa). La prova segue quel disegno, e chiede
  * alla cascata (non a una regola) che niente di tutto questo aspetti un puntatore.
  */
@@ -89,8 +89,8 @@ class AFieldLooksLikeAFieldTest {
         String page = GymPages.planPage(new GymPages.Server().open(GymPages.forzaA(), null));
         // Dal 26/10 lo dice il «?» accanto a «Esercizi», una volta per la pagina (la parte alta della scheda, mock A).
         assertThat(TemplatePages.element(page, "class=\"plan-exercise-list-title\""))
-                .contains("Tocca un nome o un numero per cambiarlo");
-        assertThat(page.split("Tocca un nome o un numero per cambiarlo", -1)).as("una volta").hasSize(2);
+                .contains("Premi «Modifica» per cambiare nomi, serie e carichi");
+        assertThat(page.split("Premi «Modifica» per cambiare nomi, serie e carichi", -1)).as("una volta").hasSize(2);
         assertThat(page).as("nessuna matita accanto ai nomi").doesNotContain("plan-line-pen");
 
         List<Cascade.El> name = inTheCard("form.plan-line", "div.plan-read-top", "div.plan-line-name",

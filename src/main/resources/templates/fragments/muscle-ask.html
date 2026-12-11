@@ -23,5 +23,26 @@
                 th:text="#{${'musclemap.muscle.' + group.name()}}">Quadricipiti</option>
     </select>
 </label>
+
+<!--/*
+  «Braccio singolo» / «Gamba singola» on the card of a schedule being created or edited (11/12, Davide: «In modifica scheda
+  [...] non c'è possibilità di selezionare se unilaterale o no»): every workout of the schedule starts with it ticked. The
+  words follow where the exercise works (limb: LEGS, ARMS, UNKNOWN for a name nobody reads), and a NEUTRAL one has no box. The
+  hidden marker with the leading underscore makes an unticked box a «no» (Spring's field marker); app.js renumbers both
+  names, and the answer of the thumbnail (X-Limb) changes the words when the name changes.
+
+  field: the name of the checkbox, or null in the template the script clones; checked: as the schedule says; limb: as above.
+*/-->
+<label th:fragment="side(field, checked, limb)" class="session-single plan-create-single" data-single-limb
+       th:classappend="${checked} ? 'is-on'"
+       th:attr="hidden=${limb == 'NEUTRAL'} ? 'hidden' : null, data-limb=${limb}">
+    <input type="hidden" value="on" data-single-limb-marker th:name="${field == null} ? null : '_' + ${field}">
+    <input class="session-single-box" type="checkbox" value="true" data-single-limb-field th:name="${field}"
+           th:checked="${checked}">
+    <span data-single-limb-words="LEGS" th:hidden="${limb != 'LEGS'}" th:text="#{session.single.leg}">Gamba singola</span>
+    <span data-single-limb-words="ARMS" th:hidden="${limb != 'ARMS'}" th:text="#{session.single.arm}">Braccio singolo</span>
+    <span data-single-limb-words="UNKNOWN" th:hidden="${limb == 'LEGS' or limb == 'ARMS'}"
+          th:text="#{session.single.side}">Lato singolo</span>
+</label>
 </body>
 </html>
