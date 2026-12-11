@@ -72,7 +72,7 @@ class TheHomeTellsPlanningFromRecordingTest {
      * seconda riga»*): la seconda è una riga sua.
      */
     @Test
-    @DisplayName("in «Attività recenti», sopra l'ultima sessione, la scheda col più apre «Che attività aggiungi?»")
+    @DisplayName("in «Attività recenti», nella riga del titolo, il più apre «Che attività aggiungi?»")
     void addingSitsAboveTheLastSession() throws Exception {
         String recent = TemplatePages.element(home(), "id=\"sezione-allenamenti\"");
         String tile = TemplatePages.element(recent, "class=\"next-commands next-commands-one recent-add\"");
@@ -80,8 +80,8 @@ class TheHomeTellsPlanningFromRecordingTest {
                 .contains("href=\"/dashboard?aggiungi=#aggiungi-attivita\"")
                 .contains("<span class=\"manual-entry-plus\" aria-hidden=\"true\">+</span>")
                 .contains("<span class=\"manual-entry-what\">Avvia o registra un allenamento</span>");
-        assertThat(recent.indexOf("recent-add")).as("sotto il titolo, sopra l'ultima sessione")
-                .isGreaterThan(recent.indexOf("sezione-allenamenti-titolo"));
+        assertThat(TemplatePages.element(recent, "class=\"recent-head\"")).as("nella riga del titolo, dal 11/12")
+                .contains("sezione-allenamenti-titolo").contains("recent-add");
     }
 
     @Test

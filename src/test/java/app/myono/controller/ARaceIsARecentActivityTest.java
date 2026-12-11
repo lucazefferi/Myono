@@ -81,7 +81,7 @@ class ARaceIsARecentActivityTest {
 
         assertThat(race).contains("href=\"/programma?risultato=" + event.id() + "#gare\"");
         assertThat(text(race))
-                .contains("Mezza di Verona 09:30 Gara")
+                .contains("Mezza di Verona dom 27 set · 09:30 Gara")
                 .contains("Distanza 21,1 km")
                 .contains("Tempo 1:42:07")
                 .contains("Passo medio 4:50/km")
@@ -102,8 +102,8 @@ class ARaceIsARecentActivityTest {
                 List.of(new TrainingDay(SUNDAY, List.of(), List.of(new FinishedRace(event, null, null, null)))));
 
         assertThat(text(raceBlock(card)))
-                .as("senza ora il tipo è il primo pezzo, senza il punto davanti")
-                .contains("Mezza di Verona Test")
+                .as("senza ora il giorno e poi il tipo, senza il punto davanti")
+                .contains("Mezza di Verona dom 27 set Test")
                 .contains("Com'è andata? Da scrivere");
     }
 
@@ -126,7 +126,7 @@ class ARaceIsARecentActivityTest {
         assertThat(fold.indexOf("last-session-race"))
                 .as("la gara prima della corsa dello stesso giorno")
                 .isLessThan(fold.indexOf("session-delete"));
-        assertThat(text(raceBlock(fold))).contains("Mezza di Verona 27 set 09:30 Gara");
+        assertThat(text(raceBlock(fold))).contains("Mezza di Verona dom 27 set · 09:30 Gara");
     }
 
     /**
@@ -150,7 +150,7 @@ class ARaceIsARecentActivityTest {
                 .contains("href=\"/programma?risultato=" + event.id() + "#gare\"")
                 .doesNotContain("session-delete");
         assertThat(text(race))
-                .contains("Mezza di Verona 09:30 Gara File .FIT")
+                .contains("Mezza di Verona dom 27 set · 09:30 Gara File .FIT")
                 .contains("Distanza 6,0 km")
                 .contains("Tempo 28:59")
                 .contains("Passo medio 4:49/km")

@@ -463,7 +463,10 @@ mandare a capo.
   STIMATA» toglieva al nome «Frequenza massima» i suoi punti a 360, e ora il numero sta a destra e «stimata
   dall'età» nella riga piccola. La riga che fa una cosa che non si annulla è `.is-danger`, in fondo, e apre un
   foglio con la conferma; «Esci» è un modulo con il bottone a forma di riga (`.record-open-form`).
-- **La carta «Ultima sessione» è allineata dal 27/09** (`.record-tile.last-session-row`, mock A): la riga dello
+- **La carta «Ultima sessione» è allineata dal 27/09** (`.record-tile.last-session-row`, mock A). **Dal 11/12 ogni allenamento
+  è una tessera sola** (`.last-session-block`: faccia, bordo e ombra di una carta, l'eccezione scritta a «una tessera dentro una
+  carta ha un filo», Luca: *«rendi più evidente che è una scheda unica»*), la riga ne è la testa con un filo sotto e dice il giorno
+  e l'ora, senza occhiello sopra la carta; «Avvia o registra un allenamento» sta nella riga del titolo della sezione. La riga dello
   storico in cima a ogni allenamento, con i comandi **in una colonna sorella**, alti quanto la riga. Qui non c'è una
   cifra da incolonnare, quindi la colonna è larga quanto quello che ha (senza script condividi non c'è, e il nome
   prende il posto). **Dal 24/10 i comandi sono condividi, i grafici (dritti alla pagina) e la X**, alla stessa distanza

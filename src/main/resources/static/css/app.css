@@ -4295,26 +4295,6 @@ body button.keyboard-done.is-android:active { background: #4a5151; }
 /* La piega del giorno prima, sulla carta dell'ultima sessione: dal 27/09 una riga-piega, nel blocco
    «la carta dell'ultima sessione» in fondo al foglio. */
 
-/* The eyebrow belongs to the card, not to the block, so the first block's own heading sits directly
-   under it without the gap a second card head would carry. */
-.last-session > .card-eyebrow {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  margin-bottom: 4px;
-}
-/* Which day the workouts under it are from. In the ink colour, not the eyebrow's muted grey: the
-   eyebrow labels the card and this is a fact about the training, so it has to outrank the label
-   beside it rather than read as more of it. Dal 27/09 solo nell'occhiello: la riga-piega del giorno
-   prima dice il suo giorno da se' (.last-session-fold-day), e le righe degli allenamenti dicono l'ora
-   nella loro riga piccola. */
-.last-session-day {
-  font-family: var(--cond);
-  letter-spacing: 1.2px;
-  color: var(--ink-2);
-  text-transform: none;
-}
 .last-session-more .btn { margin-top: 8px; }
 
 /* The chat page gives the thread the screen. On the dashboard it had whatever was left under a bar
@@ -17332,15 +17312,35 @@ button.plan-create-remove-exercise.badge-delete {
   padding: 16px 0 16px 8px;
 }
 .record-tile.last-session-row .record-what { font-size: 15px; }
-/* UN ALLENAMENTO DALL'ALTRO: lo stacco, e niente filo. Era «un filo e un po' d'aria» fra due blocchi
-   e sopra al primo dentro alla piega («Sistema la spaziatura, non deve sovrapporsi alla scheda sopra»:
-   due allenamenti nello stesso pomeriggio sono il caso normale). Dal 27/09 ogni blocco comincia con la
-   sua riga incorniciata, che dice gia' dove comincia: un filo sopra a una cornice erano due righe, e
-   sotto alla piega un filo, trentatre punti vuoti e la riga. Dal 13/10 al 24/10 lo stacco era di quaranta,
-   per la X sopra alla riga; dal 24/10 la X e' nella riga, il blocco finisce con «Carica foto o file .FIT», e
-   ventotto bastano a dire dove comincia il prossimo. */
+/* Two workouts of the same day are two framed cards, 16 apart. */
 .last-session-block + .last-session-block,
-.last-session-more > .last-session-block { margin-top: 32px; }
+.last-session-more > .last-session-block { margin-top: 16px; }
+/* ONE WORKOUT, ONE CARD (11/12, Luca: «rendi un po' più evidente che è una scheda unica con varie informazioni», then «non è
+   abbastanza evidente»): a face, the edge and the shadow of a card round the row, the four tiles and the upload, and the row
+   keeps only a line under it. The written exception to «a card inside a card has no face». The frame sits as far from the
+   section's edge as the tiles sit from the frame, 16 («Bordo esterno uguale a quello interno»). */
+.last-session-block {
+  margin-inline: -4px;
+  padding: 0 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface-2) 92%, transparent);
+  --solid: var(--surface-2);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
+}
+/* The head of the card says the day and the time, and under it where the workout came from: «MYONO+GARMIN» beside the day
+   did not fit at 360. */
+.last-session-block:not(.last-session-race) .last-session-sub { height: auto; }
+.last-session-block:not(.last-session-race) .last-session-source { flex-basis: 100%; }
+.last-session-block:not(.last-session-race) .last-session-source::before { content: none; }
+.last-session-block > .record-tile.last-session-row {
+  margin: 0 -16px;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  border-radius: 16px 16px 0 0;
+  background: none;
+  box-shadow: none;
+}
 .last-session-ico .ico { width: 22px; height: 22px; }
 /* La riga di una gara finita (04/10) non ha la X: tutta la riga porta al suo risultato. Senza una corsa
    collegata non ha nessun comando in coda, e il nome si ferma a dieci punti dal bordo, come davanti alla
@@ -17921,12 +17921,17 @@ html.scambio-fermo { overflow-anchor: none; }
 .ico-magic path { transform-box: fill-box; transform-origin: center; animation: magic-twinkle 2.4s ease-in-out infinite; }
 .ico-magic .magic-2 { animation-delay: .6s; }
 .ico-magic .magic-3 { animation-delay: 1.2s; }
+/* The stars of the two asks of the home - «Valuta questo allenamento» and the nutrition box - twinkle like the magic
+   (11/12, Luca: «le stelline del valuta devono essere animate come quelle del box nutrizione»). */
+.box-ask-icon .ico path { transform-box: fill-box; transform-origin: center; animation: magic-twinkle 2.4s ease-in-out infinite; }
+.box-ask-icon .ico path + path { animation-delay: 1.2s; }
 @keyframes magic-twinkle {
   0%, 100% { opacity: 1; scale: 1; }
   50% { opacity: .35; scale: .55; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ico-magic path { animation: none; }
+  .ico-magic path,
+  .box-ask-icon .ico path { animation: none; }
 }
 
 /* SENZA SCRIPT un foglio che il server manda aperto e' un pannello nel flusso (checkin.css), e qui sta
@@ -19990,20 +19995,29 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 .manual-entry-done .ico { display: block; width: 58%; height: 58%; }
 /* In «Attività recenti» la tessera e' una sola, a tutta riga, staccata dall'ultima sessione. */
 .next-commands-one { grid-template-columns: minmax(0, 1fr); margin-top: 16px; }
-/* «Avvia, registra o programma un'attività» in cima ad «Attività recenti» (03/11): sotto il titolo, e 16 sopra l'ultima sessione. */
-#sezione-allenamenti > .recent-add { margin: 0 0 16px; }
-/* Su una riga sola dal 04/11 (Luca: «Il testo sta su una riga sola, così riempie meglio sennò card mezza vuota [...]
-   Ridimensiona anche il bottone + e rendi la card meno alta»): il piu' da 32 con il raggio 8, concentrico ai 16 della tessera
-   con gli 8 di rientro, e la tessera alta 48 (era 68). Fino al 04/11 due righe volute. */
-#sezione-allenamenti > .recent-add .manual-entry-open {
-  grid-template-columns: 32px minmax(0, 1fr);
-  /* Otto e non sedici: a 360 la frase chiede 226 punti, e con sedici ne aveva 220 (misurato il 04/11). */
+/* «Avvia o registra un allenamento» in the title row of «Attività recenti», on the right and small (11/12, Luca: «fallo un po'
+   più piccolo lì, in alto a destra»). From 03/11 to 11/12 a full-width tile under the title. */
+#sezione-allenamenti > .recent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+#sezione-allenamenti > .recent-head > h2.home-section-title { margin: 0 4px; flex: none; }
+.recent-head > .recent-add { margin: 0; min-width: 0; }
+.recent-head > .recent-add .manual-entry-open {
+  grid-template-columns: 24px auto;
   column-gap: 8px;
   min-height: 0;
-  padding: 8px 16px 8px 8px;
+  padding: 4px 8px 4px 4px;
+  border-radius: 12px;
 }
-#sezione-allenamenti > .recent-add .manual-entry-plus { width: 32px; height: 32px; border-radius: 8px; }
-#sezione-allenamenti > .recent-add .manual-entry-what { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recent-head > .recent-add .manual-entry-plus { width: 24px; height: 24px; border-radius: 8px; }
+.recent-head > .recent-add .manual-entry-plus::before { width: 11px; height: 2.2px; }
+.recent-head > .recent-add .manual-entry-plus::after { width: 2.2px; height: 11px; }
+/* Two lines at 12: the whole sentence does not fit beside the title at 360 (159 points against 106). */
+.recent-head > .recent-add .manual-entry-what { max-width: 104px; font-size: 12px; line-height: 1.15; white-space: normal; }
 .manual-entry-kicker { display: none; }
 /* Il titolo a destra del segno, e basta: l'occhiello («Attivita'», «Gara o evento») ripeteva la stessa cosa e costava una
    riga (Luca, 29/09: le tessere piu' basse, perche' nella stessa schermata si veda la prima attivita' in programma). Nel
@@ -20178,7 +20192,7 @@ h2.home-section-title {
    prendeva l'accento dell'occhiello di «Oggi». Quello del piano dal 06/12 nel colore di dettaglio (Luca: «Piano di allenamento
    color dettaglio»), con --accent-2-text come ogni testo nel dettaglio: guardato nelle cinque tavolozze, il blu del neon fa 5 a
    1 sul suo fondo. */
-#sezione-allenamenti > h2.home-section-title { color: var(--ink); }
+#sezione-allenamenti h2.home-section-title { color: var(--ink); }
 #sezione-programma > h2.home-section-title { color: var(--accent-2-text); }
 .nutrition-today > .nutrition-details { margin-top: calc(var(--stacco-sezione) - 16px); }
 /* «Come va?» (lotto 3 del dolore, 06/10), con le pillole della chat (pain-pills :: scale, che porta con sé le sue
