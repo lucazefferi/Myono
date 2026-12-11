@@ -22865,7 +22865,11 @@ details.session-exercise:not([open]) > summary > .session-source > .badge-conclu
    scritta all'accento, come il semaforo della corsa: blu, giallo, arancione, rosso, uguali in ogni tavolozza.
    ------------------------------------------------------------------------- */
 .muscle-map-eyebrow { margin: 0; }
-.muscle-map > h3 { margin: 2px 0 8px; }
+/* «Cosa hai allenato» a sinistra, il tonnellaggio a destra sopra la figura di dietro (11/12). */
+.muscle-map-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0 0 8px; }
+.muscle-map-total { margin: 0; display: grid; justify-items: end; gap: 2px; text-align: right; }
+.muscle-map-total > .eyebrow { margin: 0; }
+.muscle-map-total > strong { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; color: var(--ink); }
 .muscle-map-figures { display: flex; justify-content: space-around; gap: 8px; }
 .muscle-map-figure { margin: 0; text-align: center; flex: 1 1 0; min-width: 0; }
 .muscle-map-figure > svg { display: block; width: auto; height: 300px; max-width: 100%; margin: 0 auto; }
@@ -22918,10 +22922,14 @@ html.is-typing .actions-bar { visibility: hidden; }
    home»): la piega dei pareri della Home, a due righe invece di tre, senza la cornice di un riquadro suo dentro alla carta. */
 .muscle-map .ai-summary-box { margin-top: 14px; }
 .muscle-map .ai-summary { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
-/* Due righe piene, senza sfumatura (Davide, 10/12: «Due righe piene senza sfumatura»): il taglio cade fra la seconda riga e la
-   terza, alla misura della riga, e il primo paragrafo non ha margine sopra. */
+/* Tre righe, la terza sfumata (Davide, 11/12: «Commento tre righe, la terza sfumata»; fino al 10/12 sera erano due righe piene):
+   il taglio cade alla fine della terza riga, che sfuma tutta, e il primo paragrafo non ha margine sopra. */
 @media (scripting: enabled) {
-  .ai-summary.advice-fold .ai-feedback-body { max-height: calc(1.5em * 2); -webkit-mask: none; mask: none; }
+  .ai-summary.advice-fold .ai-feedback-body {
+    max-height: calc(1.5em * 3);
+    -webkit-mask: linear-gradient(#000 66%, transparent);
+    mask: linear-gradient(#000 66%, transparent);
+  }
   .ai-summary.advice-fold .ai-feedback-body > :first-child { margin-top: 0; }
 }
 .ai-summary .ai-feedback-foot { margin-top: 6px; }
@@ -22977,3 +22985,55 @@ html.is-typing .actions-bar { visibility: hidden; }
 #workout-tracker .session-single > .session-single-box:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 /* La testata delle calorie e i tre anelli aprono lo storico (10/12): si toccano. */
 [data-opens-history] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* La scheda corta della seduta finita (11/12): le righe strette della scheda salvata, in un riquadro solo con un filo fra le
+   righe; spenta, in grigio, quella senza una serie fatta, come una serie non fatta dentro a una riga aperta. */
+.session-recap {
+  margin: 0 0 16px;
+  padding: 4px 12px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-2);
+}
+.session-recap-row { border-bottom: 1px solid var(--line-soft); }
+.session-recap-row:last-child { border-bottom: 0; }
+.session-recap-head {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  list-style: none;
+  cursor: pointer;
+}
+.session-recap-head::-webkit-details-marker { display: none; }
+.session-recap-head .exercise-thumb { width: 32px; height: 32px; flex-basis: 32px; border-radius: 8px; pointer-events: none; }
+.session-recap-head .exercise-thumb .ico { width: 18px; height: 18px; }
+.session-recap-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; color: var(--ink); }
+.session-recap-meta { font-size: 14px; color: var(--mut); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.session-recap-sets { margin: 0 0 10px 42px; padding: 0; list-style: none; display: grid; gap: 4px; }
+.session-recap-sets > li { display: flex; gap: 10px; font-size: 14.5px; font-variant-numeric: tabular-nums; color: var(--ink); }
+.session-recap-set-no { width: 16px; color: var(--mut); }
+.session-recap-note { margin: 0 0 10px 42px; font-size: 13.5px; }
+.session-recap-row.is-skipped .session-recap-head,
+.session-recap-sets > li.is-skipped { opacity: .42; filter: grayscale(1); }
+.session-recap-tools { margin: 0 0 12px 42px; display: flex; }
+.session-recap-tools > .session-tool { min-height: 44px; padding-inline: 16px; }
+/* «Braccio singolo» / «Gamba singola» sulla carta della scheda (11/12). */
+.plan-create-single[hidden] { display: none; }
+.plan-create-single { margin: 12px 0 0; }
+/* La scheda in lettura (11/12): i comandi che la cambiano non ci sono, finche' non si preme «Modifica». I campi restano, in
+   sola lettura (app.js), senza il contorno di una casella da scrivere. */
+.plan-gym-draft.is-reading :is(.plan-create-add-exercise, .plan-create-remove-exercise-wrap, .session-add-set,
+  .plan-create-remove-set, .catalog-hint, .catalog-browse, .plan-create-load-later, [data-muscle-ask], .plan-blocks-save) {
+  display: none;
+}
+.plan-gym-draft.is-reading .plan-create-single:not(.is-on) { display: none; }
+.plan-gym-draft.is-reading :is(input:not([type="hidden"]):not([type="checkbox"]), textarea) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.plan-edit-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+.plan-edit-toggle .ico { width: 18px; height: 18px; }
+.plan-edit-toggle.is-on { background: var(--accent); color: var(--on-accent); border-color: transparent; }

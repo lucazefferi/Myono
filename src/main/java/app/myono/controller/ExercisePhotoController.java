@@ -32,6 +32,9 @@ public class ExercisePhotoController {
     /** Says whether the name is hand-written: neither linked nor recognised, so the card asks for its muscle group. */
     static final String HAND_WRITTEN = "X-Hand-Written";
 
+    /** Where the exercise works (LEGS, ARMS, NEUTRAL, UNKNOWN): the words of its «Braccio singolo» box (11/12). */
+    static final String LIMB = "X-Limb";
+
     /**
      * The thumbnail of the exercise, by its id or, without one, by the name Java recognises (10/12); the header
      * {@link #HAND_WRITTEN} tells the card of a schedule being written whether to ask for the muscle group.
@@ -49,6 +52,7 @@ public class ExercisePhotoController {
         model.addAttribute("photo", catalog.withPhotos(linked, typed));
         response.setHeader(HAND_WRITTEN, catalog.isHandWritten(linked, typed) && typed != null && !typed.isEmpty()
                 ? "1" : "0");
+        response.setHeader(LIMB, catalog.limbOf(linked, typed));
         return THUMB;
     }
 }

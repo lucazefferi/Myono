@@ -140,6 +140,10 @@ public class TrainingPlanService {
      * @return true when the group changed, and the exercise is to be read again
      */
     private static boolean chooseMuscle(TrainingPlanExercise item, PlanSaveForm.ExerciseRow row) {
+        // «Braccio singolo» / «Gamba singola» from the same card (11/12); a form that did not ask leaves it as it was.
+        if (row.getSingleLimb() != null) {
+            item.singleLimb(row.getSingleLimb());
+        }
         String before = item.getMuscle();
         if (item.getCatalogId() != null) {
             item.muscle(null);
@@ -1082,7 +1086,9 @@ public class TrainingPlanService {
                     sets.add(new ScannedSet(null, null, null));
                 }
                 exercises.add(new ScannedExercise(clean(row.getName(), null, TextLimits.EXERCISE_NAME), sets,
-                        clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES), row.getCatalogId()));
+                        clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES), row.getCatalogId(),
+                        MuscleWork.groupNamed(row.getMuscle()).map(Enum::name).orElse(null),
+                        Boolean.TRUE.equals(row.getSingleLimb())));
             }
         }
         if (exercises.isEmpty()) {
@@ -1877,7 +1883,7 @@ public class TrainingPlanService {
                 exercise.getSets().stream()
                         .map(set -> new PlanSetView(set.getId(), set.getPosition(), set.getReps(),
                                 set.getWeightKg(), set.getRestSeconds(), set.getRestUpToSeconds()))
-                        .toList(), exercise.getCatalogId(), exercise.getMuscle());
+                        .toList(), exercise.getCatalogId(), exercise.getMuscle(), exercise.isSingleLimb());
     }
 
     /**

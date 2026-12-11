@@ -12,13 +12,14 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
  *                  carta della scheda. Non va al modello ({@code CoachOperations.getGymPlans}): un id è un
  *                  gettone pagato per niente, e il nome dice già tutto
  * @param muscle    il gruppo muscolare scelto dall'atleta per un esercizio scritto a mano (V281, 10/12), o null
+ * @param singleLimb a braccio o gamba singola, come dice la scheda (V282, 11/12)
  */
 public record PlanExerciseView(UUID id, String name, String notes, List<PlanSetView> sets,
-        @JsonIgnore String catalogId, @JsonIgnore String muscle) {
+        @JsonIgnore String catalogId, @JsonIgnore String muscle, @JsonIgnore boolean singleLimb) {
 
-    /** Without a chosen group: every row of the catalogue, and the tests. */
+    /** Without a chosen group or one side: every row of the catalogue, and the tests. */
     public PlanExerciseView(UUID id, String name, String notes, List<PlanSetView> sets, String catalogId) {
-        this(id, name, notes, sets, catalogId, null);
+        this(id, name, notes, sets, catalogId, null, false);
     }
 
     /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */

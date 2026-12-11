@@ -313,12 +313,12 @@
          c'e', come prima, e non spende una chiamata a ogni visita. */-->
     <!--/* DAL 10/12 DENTRO A «MUSCOLI AL LAVORO» (Davide: «deve stare sotto alle silhouette e sopra le percentuali, massimo due
          righe poi bottone leggi tutto come commento home»): con la carta dei muscoli il riepilogo non si disegna qui ma nella
-         carta (inCard), piegato a due righe con «Leggi tutto», come i pareri della Home (box-comment, advice-fold, la
+         carta (inCard), piegato a tre righe, la terza sfumata (11/12), con «Leggi tutto», come i pareri della Home (box-comment, advice-fold, la
          stessa piega di app.js). Senza la carta resta qui, con il suo titolo. */-->
     <div th:fragment="summaryBox" class="box-comment ai-summary-box"
          th:if="${workout.isFinished() and !workout.usesBlocks() and (muscleMap == null or inCard == true)}"
          th:with="asking=${summaryPending == true and workout.aiSummary() == null},
-                  folds=${workout.aiSummary() != null and #strings.length(workout.aiSummary()) > 160}"
+                  folds=${workout.aiSummary() != null and #strings.length(workout.aiSummary()) > 120}"
          th:attr="hx-post=${asking} ? @{'/sessions/' + ${workout.id()} + '/summary'} : null,
                   hx-trigger=${asking} ? 'load' : null,
                   hx-swap=${asking} ? 'outerHTML' : null">
@@ -419,8 +419,42 @@
          (Luca: «con tutti gli esercizi come in esecuzione ma chiusi di default»). Dal 25/09 al 21/10 c'erano solo
          durante la seduta, per la richiesta opposta («non deve ripetere lo stesso form»). Su una seduta a blocchi no:
          ha le sue carte. */-->
-    <th:block th:unless="${workout.usesBlocks()}">
-    <th:block th:with="toDo=${workout.isFinished()} ? null : ${workout.firstExerciseToDo()}">
+    <!--/* DAL 11/12 A SEDUTA FINITA LA SCHEDA CORTA (Davide, cerchiando le carte sotto «Cosa hai fatto»: «Nel riepilogo di cosa
+         hai fatto deve essere mostrata la scheda corta, con in grigio spenti gli esercizi non fatti»): le righe strette della
+         scheda salvata, con le serie fatte e il totale, e spente quelle senza una serie spuntata. Una riga si apre sulle sue
+         serie. Le carte dell'esecuzione restano per la seduta aperta. */-->
+    <ul class="session-recap" th:if="${workout.isFinished() and !workout.usesBlocks()}">
+        <li th:each="exercise : ${workout.exercises()}" class="session-recap-row"
+            th:classappend="${!exercise.wasTrained() or exercise.leftOut()} ? 'is-skipped'">
+            <details class="session-recap-fold">
+                <summary class="session-recap-head">
+                    <span class="exercise-thumb-slot"
+                          th:with="photo=${exercisePhotos?.withPhotos(exercise.catalogId(), exercise.exerciseName())}">
+                        <th:block th:replace="~{fragments/exercise-photo :: thumb(${photo})}"></th:block>
+                    </span>
+                    <span class="session-recap-name" th:text="${exercise.exerciseName()}">Crunch</span>
+                    <span class="session-recap-meta" th:with="lifted=${exercise.liftedLabel(#locale)}"
+                          th:text="#{session.recap.sets(${exercise.doneCount()}, ${exercise.setCount()})}
+                                   + (${lifted == null} ? '' : ' · ' + #{session.recap.kg(${lifted})})">3/3 serie · 630 kg</span>
+                </summary>
+                <ol class="session-recap-sets">
+                    <li th:each="set, s : ${exercise.sets()}" th:classappend="${!set.completed()} ? 'is-skipped'">
+                        <span class="session-recap-set-no" th:text="${s.count}">1</span>
+                        <span th:with="actual=${set.describeActual(#locale)}"
+                              th:text="${#strings.isEmpty(actual)} ? #{session.recap.notDone} : ${actual}">10 × 16 kg</span>
+                    </li>
+                </ol>
+                <p class="session-recap-note muted" th:if="${exercise.replacedFrom() != null}"
+                   th:text="#{session.recap.insteadOf(${exercise.replacedFrom()})}">al posto di Distensione su panca</p>
+                <!--/* Il trend dei carichi resta anche qui (Luca, 21/10: «deve esserci l'opzione trend dei carichi»). */-->
+                <div class="session-recap-tools" th:if="${!exercise.leftOut()}">
+                    <button th:replace="~{fragments/workout-tracker :: trendEntry(${exercise})}"></button>
+                </div>
+            </details>
+        </li>
+    </ul>
+    <th:block th:unless="${workout.usesBlocks() or workout.isFinished()}">
+    <th:block th:with="toDo=${workout.firstExerciseToDo()}">
     <th:block th:each="exercise, ex : ${workout.exercises()}"
               th:with="cardOpen=${exercise == toDo or (openExerciseId != null and openExerciseId == exercise.id())},
                        exerciseNumber=${ex.count}">

@@ -9,8 +9,15 @@
   Used on the page of a finished gym workout and on the page of its activity; the caller wraps it in its own th:if.
 */-->
 <section th:fragment="card(map)" class="card muscle-map">
-    <p class="eyebrow muscle-map-eyebrow" th:text="#{musclemap.eyebrow}">Cosa hai allenato</p>
-    <h3 th:text="#{musclemap.title}">Muscoli al lavoro</h3>
+    <!--/* Il titolo «Muscoli al lavoro» è tolto, e sopra la figura di destra c'è il tonnellaggio totale (11/12, Davide: «elimina
+         scritta muscoli al lavoro e a destra, lì, sopra la silhouette di destra, voglio che ci sia il tonnellaggio totale»). */-->
+    <div class="muscle-map-head">
+        <p class="eyebrow muscle-map-eyebrow" th:text="#{musclemap.eyebrow}">Cosa hai allenato</p>
+        <p class="muscle-map-total">
+            <span class="eyebrow" th:text="#{musclemap.total}">Tonnellaggio</span>
+            <strong th:text="#{musclemap.kg(${map.totalLabel(#locale)})}">7.192 kg</strong>
+        </p>
+    </div>
     <div class="muscle-map-figures">
         <figure class="muscle-map-figure" th:each="view : ${ {'front', 'back'} }"
                 th:with="side=${view == 'front'} ? #{musclemap.front} : #{musclemap.back},

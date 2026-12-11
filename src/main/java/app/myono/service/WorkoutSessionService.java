@@ -382,6 +382,8 @@ public class WorkoutSessionService {
             exerciseLog.muscle(exercise.getMuscle());
             exercise.getSets().forEach(set -> exerciseLog.addSet(ids.newId(), set.getReps(), set.getWeightKg(),
                     set.getRestSeconds(), set.getRestUpToSeconds()));
+            // One arm or one leg, as the schedule says (V282, 11/12): after the sets, so they follow the tick.
+            exerciseLog.singleLimb(exercise.isSingleLimb());
             // The suggestion the last finished workout left ready: apply the increase now, mark the
             // exercise so the tracker draws the raise arrow, and leave it awaiting the athlete's
             // confirmation. Nothing is computed here - the verdict was worked out on finishing, so

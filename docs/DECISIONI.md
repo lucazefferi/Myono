@@ -649,6 +649,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-10 (10) — Gli esercizi scritti a mano: Java riconosce il nome, l'atleta sceglie il gruppo e scrive come si esegue, il modello legge una volta al salvataggio; «Come si esegue» torna ovunque
 - 2026-12-10 (14) — Il gruppo muscolare si chiede solo creando o modificando una scheda, e solo per un nome che il catalogo non riconosce; «Termina» leggibile e senza strisce
 - 2026-12-11 (1) — «Riorganizza la settimana»: il test segue la sua seduta spostata, la stellina nei giorni, «Vedi proposta» in fondo senza «Lascia così»; la legenda del calendario
+- 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
 
 ### Nutrizione, peso, check-up e salute
 
@@ -60550,3 +60551,46 @@ programmate» del foglio, poi, leggeva le sole sedute: la stellina del calendari
 **Prove**: `TheTestFollowsItsSessionIT.theTestFollowsARearrangement` (vista rossa: il test restava sul giorno di partenza),
 `TheReplanSheetRendersTest.theTestHasItsStar` e le prove del foglio riscritte sul disegno nuovo. Rifatto in locale il percorso
 del tester nel browser: venerdì tolto, «Vedi proposta», «Conferma» - la seduta e il test sono tutti e due a sabato.
+## 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
+
+Davide, la sera del 10/12, con le catture della v1.27.0 e della v1.27.1:
+
+- *«Nel riepilogo di cosa hai fatto deve essere mostrata la scheda corta, con in grigio spenti gli esercizi non fatti»*,
+  cerchiando le carte dell'esecuzione chiuse sotto «Cosa hai fatto» (con due etichette una sopra l'altra, «Alleggerito» e «Al
+  posto di Pendulum squat»).
+- *«In modifica scheda (che comunque non si capisce come attivare la modifica, mettere evidente comando di modifica da
+  abilitare, se non cliccato è solo lettura) non c'è possibilità di selezionare se unilaterale o no»*.
+- *«Commento tre righe, la terza sfumata»*.
+- *«elimina scritta muscoli al lavoro e a destra, lì, sopra la silhouette di destra, voglio che ci sia il tonnellaggio
+  totale»*.
+
+Cosa cambia:
+
+- **«Cosa hai fatto» è la scheda corta** (`session-recap`): una riga per esercizio, con la miniatura, il nome, le serie fatte
+  su quelle della scheda e il totale dei kg; spenta in grigio quella senza una serie spuntata. Una riga si apre sulle sue
+  serie, spenta quella non fatta, con «Al posto di …» quando era stato sostituito e il trend dei carichi (Luca, 21/10).
+  Supera il 21/10 («con tutti gli esercizi come in esecuzione ma chiusi di default»): le carte dell'esecuzione restano per
+  la seduta aperta. Una seduta a blocchi ha le sue carte, come prima.
+- **La scheda di palestra salvata si apre in lettura.** Sopra agli esercizi c'è «Modifica» (`?modifica=1`), che apre lo
+  stesso editor alla scrittura e diventa «Fine». In lettura i campi sono di sola lettura (app.js, «La scheda in lettura») e
+  i comandi che aggiungono o tolgono non ci sono (app.css); il trend e le foto restano. Senza script la scheda resta
+  scrivibile come prima. Una scheda vuota e un salvataggio rifiutato si aprono alla scrittura. Il «?» accanto a «Esercizi»
+  dice «Premi «Modifica» per cambiare nomi, serie e carichi».
+- **«Braccio singolo» / «Gamba singola» sulla scheda** (V282, `training_plan_exercises.single_limb`): una casella su ogni
+  esercizio dell'editor, con le parole di dove lavora l'esercizio (`limbOf`; «Lato singolo» per un nome che nessuno
+  riconosce; nessuna per uno neutro, e la risposta della miniatura `X-Limb` le cambia quando cambia il nome). Ogni
+  esecuzione della scheda parte con la casella spuntata (`copyInto`). Il marcatore di Spring (`_exercises[i].singleLimb`)
+  fa di una casella non spuntata un «no»; un modulo che non la manda lascia l'esercizio com'era.
+- **Il riepilogo del coach** dentro la carta dei muscoli: tre righe, la terza sfumata, poi «Leggi tutto» (era due righe
+  piene dal 10/12); si piega oltre i 120 caratteri.
+- **La carta dei muscoli** non ha più il titolo «Muscoli al lavoro»: a sinistra «Cosa hai allenato», a destra, sopra la
+  figura di dietro, il tonnellaggio (`MuscleMap.totalLabel`, la somma di quello che il catalogo colloca sui muscoli).
+
+**Prove**: `AFinishedWorkoutReadsTest` e `AFinishedWorkoutIsItsRecapTest` (riscritte per la scheda corta), 
+`TheScheduleOpensToReadTest` (lettura, «Modifica», la casella del lato singolo), `AFieldLooksLikeAFieldTest` (il «?»).
+Le prove della pagina della scheda aprono l'editor come dopo «Modifica» (`GymPages`).
+
+*Non fatto, di proposito*: la bozza di una scheda proposta in chat e la creazione da una foto non hanno la casella del lato
+singolo prima di essere salvate: la si spunta dopo, con «Modifica». Una scheda a blocchi (corsa, CrossFit) resta scrivibile
+dove si legge.
+

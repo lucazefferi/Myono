@@ -1484,7 +1484,8 @@ deploy le righe `service:exercise-load` nel registro calano. V281
 aggiunge tre colonne vuote (`muscle` su `workout_exercise_notes` e `training_plan_exercises`, `how_to` su
 `workout_exercise_notes`): istantanea, niente da fare su Railway.
 Quanti esercizi aspettano ancora le zone, in sola lettura:
-`SELECT count(*) FROM training_plan_exercises WHERE catalog_id IS NULL AND loaded_zones IS NULL AND NOT load_set_by_athlete;`.
+`SELECT count(*) FROM training_plan_exercises WHERE catalog_id IS NULL AND loaded_zones IS NULL AND NOT load_set_by_athlete;`. V282 (11/12) aggiunge `training_plan_exercises.single_limb`, BOOLEAN NOT NULL DEFAULT FALSE: istantanea su
+PostgreSQL, niente da fare.
 
 **V202: ogni versione che parte ha un numero** (04/11, DECISIONI 2026-11-04 (20)). Crea `app_releases` (numero dalla
 sequenza, `build_key` unico, `created_at` quando è partita), vuota: istantanea. All'avvio l'applicazione scrive la riga del suo commit

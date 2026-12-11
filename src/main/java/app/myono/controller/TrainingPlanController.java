@@ -232,21 +232,26 @@ public class TrainingPlanController {
      * <p>A schedule that is not the caller's produces the same redirect as one that never existed:
      * telling the two apart would confirm that somebody else's id is real.
      *
-     * <p>Since 05/10 the page is edited where it is read: there is no edit sheet, and a {@code ?modifica}
-     * left in an old bookmark is simply ignored.
+     * <p>Since 05/10 the page is edited where it is read: there is no edit sheet. Since 11/12 a gym schedule opens to
+     * read, and {@code ?modifica=1} - the «Modifica» command over its exercises - opens the same editor to write (Davide:
+     * «non si capisce come attivare la modifica, mettere evidente comando di modifica da abilitare, se non cliccato è solo
+     * lettura»).
      *
+     * @param modifica {@code "1"} for the exercises open to editing; anything else reads them
      * @param riordina {@code "1"} for the order of the exercises - or of the blocks, on a schedule of another sport
      *                 (09/10) - with the grip and the arrows; anything else - absent, garbage - is the schedule
      */
     @GetMapping("/plans/{planId}")
     public String open(@PathVariable UUID planId,
             @RequestParam(required = false) String riordina,
+            @RequestParam(required = false) String modifica,
             @RequestParam(name = "sostituisci", required = false) UUID sostituisci, Model model) {
         UUID userId = currentUser.get().id();
         return plans.find(userId, planId)
                 .map(plan -> {
                     model.addAttribute("plan", plan);
                     model.addAttribute("reordering", "1".equals(riordina));
+                    model.addAttribute("editing", "1".equals(modifica));
                     if (plan.usesBlocks()) {
                         return blocksPage(plan, model);
                     }

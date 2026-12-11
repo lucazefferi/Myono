@@ -124,7 +124,7 @@ class ThePlanIsEditedWhereItIsReadTest {
         UUID theirs = UUID.randomUUID();
         when(server.plans.find(GymPages.ATHLETE, theirs)).thenReturn(Optional.empty());
         ExtendedModelMap model = new ExtendedModelMap();
-        assertThat(server.controller.open(theirs, null, null, model)).isEqualTo("redirect:/allenamento");
+        assertThat(server.controller.open(theirs, null, null, null, model)).isEqualTo("redirect:/allenamento");
         assertThat(model).doesNotContainKeys("plan", "typedSheet");
     }
 
