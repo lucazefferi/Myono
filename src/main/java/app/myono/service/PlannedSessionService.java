@@ -663,6 +663,11 @@ public class PlannedSessionService {
                 .toList();
     }
 
+    /** The last day {@link #outsideTheWeek} reaches, from the athlete's today: a rest day after it is not known to be one. */
+    public static LocalDate outsideReachesTo(LocalDate today) {
+        return today.plusDays(AGENDA_DAYS_AHEAD);
+    }
+
     // ---------- il mese, come calendario ----------
 
     /**

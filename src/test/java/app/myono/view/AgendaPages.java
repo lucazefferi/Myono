@@ -71,6 +71,14 @@ public final class AgendaPages {
                 s.actualMin());
     }
 
+    /** «Le prossime settimane» as the controller writes them, from the sessions outside the week (11/12). */
+    public static void fuori(Map<String, Object> model, PlannedSessionView... sedute) {
+        model.put("plannedWeeks", app.myono.dto.OutsideWeek.group(List.of(sedute), OGGI,
+                app.myono.service.PlannedSessionService.outsideReachesTo(OGGI), List.of(),
+                model.get("openSession") instanceof UUID open ? open : null));
+        model.put("plannedTotal", sedute.length);
+    }
+
     /** La settimana in pagina, con le sedute dove le si mette. */
     public static List<AgendaDay> settimana(PlannedSessionView... sedute) {
         return IntStream.range(0, 7)
@@ -97,7 +105,7 @@ public final class AgendaPages {
         model.put("month", mese());
         model.put("sports", SportType.plannable());
         model.put("plans", List.of());
-        model.put("planned", List.of());
+        model.put("plannedWeeks", List.of());
         model.put("plannedTotal", 0);
         model.put("plannedPage", 0);
         model.put("plannedBack", null);

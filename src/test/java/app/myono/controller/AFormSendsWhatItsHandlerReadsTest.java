@@ -253,7 +253,7 @@ class AFormSendsWhatItsHandlerReadsTest {
         app.myono.dto.PlannedSessionView far = app.myono.view.AgendaPages.corsa(app.myono.view.AgendaPages.OGGI.plusDays(20));
         String page = app.myono.view.AgendaPages.planned(model -> {
             model.put("agendaWeek", app.myono.view.AgendaPages.settimana(week));
-            model.put("planned", List.of(far));
+            app.myono.view.AgendaPages.fuori(model, far);
             model.put("plans", List.of(new app.myono.dto.TrainingPlanView(gambe, "Gambe", null, List.of(), 0)));
         });
         Set<String> read = readBy(PlannedSessionController.class, "edit");

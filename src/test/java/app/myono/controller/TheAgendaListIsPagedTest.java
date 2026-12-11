@@ -22,6 +22,7 @@ import org.springframework.ui.ExtendedModelMap;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import app.myono.dto.OutsideWeek;
 import app.myono.dto.PlannedSessionView;
 import app.myono.model.PlannedStatus;
 import app.myono.model.Role;
@@ -34,9 +35,9 @@ import app.myono.service.ProgrammeService;
 import app.myono.service.TrainingPlanService;
 
 /**
- * «Fuori da questa settimana» si sfoglia, dieci righe per volta (Luca, 28/09: <i>«aggiungi una logica di
- * paginazione di 10 elementi per volta»</i>). L'elenco arriva fino a un mese avanti piu' tutto cio' che e'
- * rimasto indietro, e ogni riga porta il suo pannello: trenta righe erano trenta pannelli in pagina.
+ * «Le prossime settimane» si sfoglia a settimane (11/12; dal 28/09 erano dieci righe, Luca: <i>«aggiungi una logica di
+ * paginazione di 10 elementi per volta»</i>): cinque settimane per pagina, un mese, quanto arriva l'elenco - quasi sempre
+ * una pagina sola, e il pager resta per il mese che ne ha di più.
  *
  * <p>Quello che va tenuto fermo, oltre al taglio: la pagina si limita (una fuori dalla fine e' l'ultima, non
  * una pagina vuota), la seduta chiesta apre la pagina che la contiene, e dopo eliminare, saltare o spostare si
@@ -73,11 +74,11 @@ class TheAgendaListIsPagedTest {
         RequestContextHolder.resetRequestAttributes();
     }
 
-    /** {@code n} sedute fuori settimana, dopo la domenica in pagina, una al giorno. */
+    /** {@code n} settimane fuori da quella in pagina, una seduta ciascuna. */
     private List<PlannedSessionView> outside(int n) {
         List<PlannedSessionView> rows = IntStream.range(0, n)
                 .mapToObj(i -> new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING,
-                        MONDAY.plusDays(7 + i), null, null, null, null, null, null,
+                        MONDAY.plusWeeks(1 + i), null, null, null, null, null, null,
                         PlannedStatus.PLANNED, null, null))
                 .toList();
         when(planned.outsideTheWeek(eq(ATHLETE), any())).thenReturn(rows);
@@ -91,35 +92,37 @@ class TheAgendaListIsPagedTest {
         return model;
     }
 
+    /** The sessions of the weeks on the page. */
     @SuppressWarnings("unchecked")
     private static List<PlannedSessionView> shown(ExtendedModelMap model) {
-        return (List<PlannedSessionView>) model.getAttribute("planned");
+        return ((List<OutsideWeek>) model.getAttribute("plannedWeeks")).stream()
+                .flatMap(w -> w.sessions().stream()).toList();
     }
 
     @Test
-    @DisplayName("venticinque righe fuori settimana: dieci, dieci e cinque, e il pager sa quante sono")
-    void tenAtATime() {
-        List<PlannedSessionView> rows = outside(25);
+    @DisplayName("dodici settimane fuori: cinque, cinque e due, e il pager sa quante sedute sono")
+    void fiveWeeksAtATime() {
+        List<PlannedSessionView> rows = outside(12);
 
         ExtendedModelMap first = arrive(null, null, null);
-        assertThat(shown(first)).containsExactlyElementsOf(rows.subList(0, 10));
-        assertThat(first.getAttribute("plannedTotal")).isEqualTo(25);
+        assertThat(shown(first)).containsExactlyElementsOf(rows.subList(0, 5));
+        assertThat(first.getAttribute("plannedTotal")).isEqualTo(12);
         assertThat(first.getAttribute("plannedPage")).isEqualTo(0);
 
-        assertThat(shown(arrive(null, null, 1))).containsExactlyElementsOf(rows.subList(10, 20));
+        assertThat(shown(arrive(null, null, 1))).containsExactlyElementsOf(rows.subList(5, 10));
         ExtendedModelMap last = arrive(null, null, 2);
-        assertThat(shown(last)).containsExactlyElementsOf(rows.subList(20, 25));
+        assertThat(shown(last)).containsExactlyElementsOf(rows.subList(10, 12));
         assertThat(last.getAttribute("plannedForward")).as("la terza e' l'ultima").isNull();
     }
 
     @Test
     @DisplayName("una pagina oltre la fine e' l'ultima, sotto zero e' la prima: mai una pagina vuota")
     void thePageIsHeldToTheList() {
-        List<PlannedSessionView> rows = outside(25);
+        List<PlannedSessionView> rows = outside(12);
 
         ExtendedModelMap far = arrive(null, null, 99);
         assertThat(far.getAttribute("plannedPage")).isEqualTo(2);
-        assertThat(shown(far)).containsExactlyElementsOf(rows.subList(20, 25));
+        assertThat(shown(far)).containsExactlyElementsOf(rows.subList(10, 12));
         assertThat(arrive(null, null, -3).getAttribute("plannedPage")).isEqualTo(0);
         assertThat(arrive(null, null, Integer.MAX_VALUE).getAttribute("plannedPage")).isEqualTo(2);
     }
@@ -127,7 +130,7 @@ class TheAgendaListIsPagedTest {
     @Test
     @DisplayName("le frecce portano la settimana e il mese che si guardano, l'ancora, e la pagina a zero non si scrive")
     void theArrowsKeepTheWeekAndTheMonth() {
-        outside(25);
+        outside(12);
 
         ExtendedModelMap first = arrive(null, null, null);
         assertThat(first.getAttribute("plannedBack")).isNull();
@@ -148,9 +151,9 @@ class TheAgendaListIsPagedTest {
     }
 
     @Test
-    @DisplayName("dieci righe o meno: una pagina sola, e niente in piu'")
+    @DisplayName("cinque settimane o meno: una pagina sola, e niente in piu'")
     void aShortListIsOnePage() {
-        List<PlannedSessionView> rows = outside(10);
+        List<PlannedSessionView> rows = outside(5);
 
         ExtendedModelMap model = arrive(null, null, null);
         assertThat(shown(model)).containsExactlyElementsOf(rows);
@@ -165,8 +168,8 @@ class TheAgendaListIsPagedTest {
     @Test
     @DisplayName("una seduta chiesta apre la pagina che la contiene, salvo che la pagina sia scritta")
     void theRequestedSessionOpensItsPage() {
-        List<PlannedSessionView> rows = outside(25);
-        UUID onThirdPage = rows.get(23).id();
+        List<PlannedSessionView> rows = outside(12);
+        UUID onThirdPage = rows.get(11).id();
 
         ExtendedModelMap model = arrive(null, onThirdPage, null);
         assertThat(model.getAttribute("plannedPage")).isEqualTo(2);
@@ -182,7 +185,7 @@ class TheAgendaListIsPagedTest {
     @Test
     @DisplayName("dopo un gesto sulla riga si torna alla pagina che si leggeva, insieme a settimana e mese")
     void aGestureComesBackToThePage() {
-        outside(25);
+        outside(12);
         arrive(null, null, 1);
         assertThat(PlannedSessionController.agendaWhereItWas()).isEqualTo("/planned?pagina=1");
 
@@ -199,16 +202,16 @@ class TheAgendaListIsPagedTest {
     }
 
     @Test
-    @DisplayName("eliminata l'ultima riga dell'ultima pagina si torna alla pagina di prima, non a una vuota")
+    @DisplayName("eliminata l'ultima seduta dell'ultima pagina si torna alla pagina di prima, non a una vuota")
     void deletingTheLastRowOfTheLastPage() {
-        outside(21);
+        outside(11);
         arrive(null, null, 2);
         assertThat(PlannedSessionController.agendaWhereItWas()).isEqualTo("/planned?pagina=2");
 
-        List<PlannedSessionView> rows = outside(20);
+        List<PlannedSessionView> rows = outside(10);
         ExtendedModelMap after = arrive(null, null, 2);
         assertThat(after.getAttribute("plannedPage")).isEqualTo(1);
-        assertThat(shown(after)).containsExactlyElementsOf(rows.subList(10, 20));
+        assertThat(shown(after)).containsExactlyElementsOf(rows.subList(5, 10));
         assertThat(PlannedSessionController.agendaWhereItWas()).isEqualTo("/planned?pagina=1");
     }
 }
