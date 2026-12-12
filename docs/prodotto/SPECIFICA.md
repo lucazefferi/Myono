@@ -3669,6 +3669,9 @@ informativo senza vendor lock-in.
 > **[v4.731] (2026-12-06)** **Il consiglio in testa è corto**: il verdetto, poi due o tre punti di una frase sulle aree che contano
 > di più oggi, in 60-120 parole, e la domanda; sostituisce «da tre a sei aree in 200-250 parole» del [v4.587] (`docs/DECISIONI.md`,
 > 2026-12-06 (5)).
+> **[v4.769] (2026-12-11)** **I titoli delle sezioni della Home a 15 punti; «Avvia o registra un allenamento» è il solo «+»**
+> nell'angolo di «Attività recenti», sopra la foto; **le note grigie di spiegazione hanno una misura e una distanza sole** (13
+> punti, a 8 da quello che spiegano) (`docs/DECISIONI.md`, 2026-12-11 (5)). Sostituisce «piccolo e su due righe» del [v4.767].
 > **[v4.767] (2026-12-11)** **«Attività recenti»: «Avvia o registra un allenamento» nella riga del titolo, a destra, piccolo e su
 > due righe; niente più «Ultima sessione · giorno» sopra la carta**: la riga di ogni allenamento dice il giorno e l'ora («gio 10
 > dic · 16:22») e sotto da dove viene; **ogni allenamento è una tessera sola**, con faccia, bordo e ombra attorno alla riga, alle

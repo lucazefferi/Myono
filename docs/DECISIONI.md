@@ -1124,6 +1124,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-10 (13) — Ogni elemento interagibile batte al tocco, regola obbligatoria, e il battito è cinque punti più fondo
 - 2026-12-10 (6) — La sincronizzazione del telefono regge la folla: un tetto per tutto il server, la lettura all'apertura sparsa di qualche secondo, e i giorni uguali non si riscrivono
 - 2026-12-11 (3) — «Attività recenti»: il comando nella riga del titolo, niente «Ultima sessione · giorno», ogni allenamento una tessera sola; le stelline che brillano
+- 2026-12-11 (5) — I titoli delle sezioni della Home più grandi, il solo «+» in «Attività recenti», e una regola per le note grigie
 
 ### Mobile e integrazioni
 
@@ -60699,3 +60700,26 @@ leggere (una settimana alla volta, quanto pesa, cosa c'è giorno per giorno), no
 **Prove**: `OutsideWeekTest` (il raggruppamento, il riposo, la finestra, la gara, l'apertura); `TheAgendaRowsTest`,
 `TheAgendaListPagerTest`, `TheWholePageRendersTest` spostate sulla forma nuova e viste rosse con il template di prima;
 `TheAgendaListIsPagedTest` a settimane. Guardato a 360 in Bento e Galassia, e il tocco su una riga apre il foglio.
+
+## 2026-12-11 (5) — I titoli delle sezioni della Home più grandi, il solo «+» in «Attività recenti», e una regola per le note grigie
+
+Luca, sulla v1.28.2: *«Titolo più grande, avvia o registra un allenamento copre troppo l'immagine sotto e fa schifo, tutti i
+messaggi grigi di spiegazione in app sono spaziati male e messi a caso: dai una regola gradevole anche per quello»*.
+
+- **I titoli delle sezioni della Home da 12 a 15 punti** («Oggi», «Piano di allenamento», «Attività recenti»): una regola sola,
+  `h2.home-section-title`.
+- **«Avvia o registra un allenamento» è il solo quadrato col «+»**, da 32 in un bersaglio da 44, senza tessera sotto: con il titolo
+  a 15 la frase andava su tre righe, sopra la foto. La frase resta nel collegamento per chi usa un lettore di schermo. Sostituisce
+  la frase su due righe di 2026-12-11 (3).
+- **Le note grigie**: erano da 12,5 a 15 punti secondo la classe, e molte stavano attaccate a quello che avevano sopra (margine 0,
+  misurato). Ora un `p.muted` direttamente sotto una carta, una sezione, un modulo o un foglio è 13 con interlinea 1,5, e ogni
+  nota sta a 8 punti da quello che spiega. «Usi un Garmin?» sta a 16 sotto la tessera dell'allenamento. Le classi dei suggerimenti
+  (`.plan-help`, `.avail-hint`, `.replan-hint`, `.session-when-hint`, `.manual-entry-hint`) prendono la stessa misura.
+- **Non fatto, di proposito**: un `p.muted` dentro a un componente (le cifre grigie della carta delle calorie) non è una nota e
+  tiene la sua misura; la prima stesura li prendeva tutti, e «di 2600 kcal» si rimpiccioliva (visto confrontando le pagine prima
+  e dopo). Lo stacco «16 sotto ogni tessera» scritto con i fratelli non c'è: le prove della cascata non leggono i fratelli, e una
+  regola che non si può provare su tutte le carte è una regola che nessuno vede rompersi.
+
+**Prove**: `TheGreyNotesHaveOneRuleTest` (13 e 1,5 sotto carta, sezione, modulo e foglio; la cifra dentro al componente resta
+14; le distanze), `TheQuickActionsAreGlassTest` riscritta per il quadrato. Guardato a 360 in Bento e Galassia: la Home,
+l'alimentazione, il calendario, «Nuovo piano», il profilo e il check-up, prima e dopo.

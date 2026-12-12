@@ -472,7 +472,8 @@ mandare a capo.
 - **La carta «Ultima sessione» è allineata dal 27/09** (`.record-tile.last-session-row`, mock A). **Dal 11/12 ogni allenamento
   è una tessera sola** (`.last-session-block`: faccia, bordo e ombra di una carta, l'eccezione scritta a «una tessera dentro una
   carta ha un filo», Luca: *«rendi più evidente che è una scheda unica»*), la riga ne è la testa con un filo sotto e dice il giorno
-  e l'ora, senza occhiello sopra la carta; «Avvia o registra un allenamento» sta nella riga del titolo della sezione. La riga dello
+  e l'ora, senza occhiello sopra la carta; «Avvia o registra un allenamento» sta nella riga del titolo della sezione, dal 11/12 sera
+  il solo quadrato col «+» (la frase resta per il lettore di schermo), perché sulla foto la frase la copriva. La riga dello
   storico in cima a ogni allenamento, con i comandi **in una colonna sorella**, alti quanto la riga. Qui non c'è una
   cifra da incolonnare, quindi la colonna è larga quanto quello che ha (senza script condividi non c'è, e il nome
   prende il posto). **Dal 24/10 i comandi sono condividi, i grafici (dritti alla pagina) e la X**, alla stessa distanza
@@ -729,6 +730,12 @@ piano - stanno invece dopo il suo nome** (05/11, `.page-title-row` con `.page-ti
 dentro a un `summary` e' un titolo che si apre, e la spiegazione spingeva giu' la pagina. Gli import passano
 all'angolo quando la loro testata si ritocca (verifica delle regole del taglio 7, B6, 27/09; il `+` e il «?»
 misurati in `CoachAndChatTakeAFingerTest`).
+
+**Una nota grigia ha una regola sola** (11/12, Luca: *«tutti i messaggi grigi di spiegazione in app sono spaziati male e messi
+a caso, dai una regola gradevole»*): un paragrafo `p.muted` direttamente sotto una carta, una sezione, un modulo o un foglio è
+13 punti con interlinea 1,5, in `--mut`, e sta a 8 punti da quello che spiega (`:where(* + p.muted)`), mai attaccato; sotto una
+tessera incorniciata 16, con la sua classe (`.last-session-garmin`). Una cifra grigia dentro a un componente («di 2600 kcal») non
+è una nota e tiene la sua misura. Una nota nuova si scrive `p.muted` e ha finito (`TheGreyNotesHaveOneRuleTest`).
 
 **Una spiegazione sta solo dove serve davvero** (Davide, 10/12, sulla frase sotto la scala dei muscoli: *«smettila di fare over
 explaining ovunque, non trattiamo l'utente come un idiota per favore, le spiegazioni solo dove davvero servono»*): una carta dice
