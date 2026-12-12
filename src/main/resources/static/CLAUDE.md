@@ -473,7 +473,9 @@ La chat vocale e il suo ponte sono stati rinominati lo stesso giorno (DECISIONI 
 
 **La proposta di un piano ha uno script suo, `plan-proposal.js`** (12/12): il fumetto di un giorno del mese. Mostra e nasconde
 le carte che il server ha scritto (`[data-proposal-day]` sulla casella, `[data-tip-day]` sulla carta, nello stesso
-`.agenda-month`), una alla volta; un secondo tocco, un tocco fuori o Escape la chiudono. Non scrive una parola sua.
+`.agenda-month`), una alla volta; un secondo tocco, un tocco fuori o Escape la chiudono. Non scrive una parola sua. **E i due
+caroselli** (12/12 sera): lo scorrimento è del browser (scroll-snap), lo script tiene testata, frecce e pallini sulla pagina in
+vista, con le parole che la pagina porta, e chiude il fumetto quando la pagina cambia.
 
 **«Nuovo piano» ha uno script suo, `plan-new.js`** (30/11), con i nomi in inglese: il modulo di prima in `app.js` è tolto. Una
 pagina sola, non una delle tre della barra: si carica intera. I passi, le parti da spegnere, le tessere che stanno da sole, le

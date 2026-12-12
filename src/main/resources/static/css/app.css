@@ -11151,9 +11151,6 @@ body.is-dragging-session * {
 /* Nella proposta di un piano, le sedute che c'erano già (29/11): spente, senza il riempimento e con la sagoma grigia, così
    non si leggono come sedute del piano nuovo. Il filo solo dove non c'è già un anello: oggi e una data segnata tengono il
    loro (revisione del 29/11: con lo stesso box-shadow e più peso, il test di un altro piano perdeva la sua cornice). */
-/* La piega dei mesi dopo i primi tre (29/11): il bottone dice «Mostra…» chiuso e «Nascondi…» aperto, senza script. */
-.plan-proposal-more-months[open] > summary .plan-months-show,
-.plan-proposal-more-months:not([open]) > summary .plan-months-hide { display: none; }
 .plan-proposal-month .plan-proposal-theirs > * { background: none; color: var(--mut2); }
 .plan-proposal-month .plan-proposal-theirs:not(.agenda-month-today):not(.agenda-month-event) > * {
   box-shadow: inset 0 0 0 1px var(--line-soft);
@@ -23278,5 +23275,46 @@ html.is-typing .actions-bar { visibility: hidden; }
 .plan-day-tip-when { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--mut); }
 .plan-day-tip-name { font-size: 16px; color: var(--ink); }
 .plan-day-tip-how { font-size: 13px; line-height: 1.45; color: var(--mut); }
-.plan-proposal-weeks { margin-top: 24px; }
-.plan-proposal-weeks .coming-day-meta.plan-proposal-how { display: block; white-space: normal; line-height: 1.45; }
+
+/* THE PROPOSAL'S TWO CAROUSELS (12/12, Luca: «Il calendario mensile e settimana spiegata un solo blocco per ognuno, scorribile
+   come carosello, reso ben comprensibile», and «I vari allenamenti devono stare in tessere ben visibili che li suddivide»; the
+   mock approved the same evening). One card each, a track that snaps a slide at a time, the name between the arrows and the
+   dots below; the arrows, the head and the dots follow the slide in view (plan-proposal.js). Without script the head goes
+   and each slide says its own name. In the weeks every session is a tile with the face, the frame and the short shadow of a
+   tile: the written exception to «a tile inside a card has a thread», like the blocks of «Ultima sessione». */
+.plan-carousel { padding-left: 0; padding-right: 0; }
+.plan-carousel-head { display: flex; align-items: center; gap: 8px; padding: 0 8px; }
+.plan-carousel-title { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; text-align: center; }
+.plan-carousel-title .card-h { margin: 0; color: var(--accent-text); font-size: 17px; letter-spacing: .04em; text-transform: uppercase; }
+.plan-carousel-count { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--mut); }
+.plan-carousel-arrow { font-size: 22px; line-height: 1; color: var(--accent-text); }
+.plan-carousel-arrow.is-off { visibility: hidden; }
+.plan-carousel-track { display: flex; margin-top: 16px; overflow-x: auto; scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain; scrollbar-width: none; }
+.plan-carousel-track::-webkit-scrollbar { display: none; }
+.plan-carousel-slide { flex: 0 0 100%; min-width: 0; box-sizing: border-box; padding: 0 16px; scroll-snap-align: start;
+  scroll-snap-stop: always; }
+.plan-carousel-dots { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
+.plan-carousel-dots > span { width: 6px; height: 6px; border-radius: 50%; background: var(--line-soft); }
+.plan-carousel-dots > span.is-on { width: 16px; border-radius: 3px; background: var(--accent); }
+.plan-carousel-slide-h { display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px; font-size: 17px; }
+@media (scripting: enabled) {
+  .plan-carousel-slide-h,
+  .plan-carousel .agenda-month-nav { display: none; }
+}
+@media (scripting: none) {
+  .plan-carousel-head,
+  .plan-carousel-dots { display: none; }
+}
+.plan-week-sum { margin: 0; padding: 8px 16px; border: 1px solid var(--line-soft); border-radius: 16px;
+  background: rgba(255, 255, 255, .04); font-size: 13px; line-height: 1.45; color: var(--mut); }
+.plan-week-sum-key { color: var(--ink); }
+.plan-weeks-carousel .coming-week-days { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 0; padding: 0; }
+.plan-weeks-carousel .coming-day { border-bottom: 0; }
+.plan-weeks-carousel .plan-week-tile { border: 1px solid var(--frame); border-radius: 16px; background: var(--metal-face);
+  box-shadow: var(--shadow-tile); }
+.plan-weeks-carousel .plan-week-tile .coming-day-open { padding: 16px; }
+.plan-weeks-carousel .plan-week-tile .coming-day-ring { border-style: solid; }
+.plan-weeks-carousel .plan-week-tile .coming-day-name { font-size: 17px; }
+.plan-weeks-carousel .coming-day.is-rest { padding: 4px 16px; opacity: .7; }
+.plan-weeks-carousel .coming-day-meta.plan-proposal-how { display: block; white-space: normal; line-height: 1.45; }

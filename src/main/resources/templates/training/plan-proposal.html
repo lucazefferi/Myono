@@ -110,76 +110,105 @@
             </li>
         </ul>
     </section>
-    <th:block th:each="month : ${proposal.openMonths()}">
-        <th:block th:replace="~{training/plan-proposal :: proposalMonth(${month})}"></th:block>
-    </th:block>
-    <!--/* Gli altri mesi, ripiegati (29/11, Luca: «non mi fa vedere tutto il calendario ma solo i primi tre mesi», e fra le due
-         strade «i primi tre aperti, gli altri ripiegati»): si aprono qui, senza cambiare pagina e senza script. Il comando è
-         quello di «No, cambio qualcosa» più sotto, un bottone secondario, e dice quanti sono e fino a quando. */-->
-    <details class="plan-proposal-more-months" th:if="${!proposal.foldedMonths().isEmpty()}"
-             th:with="last=${proposal.foldedMonths()[proposal.foldedMonths().size() - 1]}">
-        <!--/* Due frasi, una per stato, scambiate dal foglio di stile su [open]: aperta, «Mostra gli altri…» sopra ai mesi già
-             aperti diceva il contrario di quello che fa il tocco (revisione del 29/11). */-->
-        <summary class="btn btn-secondary">
-            <span class="plan-months-show" th:text="#{trainingPlan.proposal.moreMonths(${proposal.foldedMonths().size()},
-                    ${last.label(#locale)})}">Show the other months, until June 2027</span>
-            <span class="plan-months-hide" th:text="#{trainingPlan.proposal.lessMonths(${proposal.foldedMonths().size()})}">Hide
-                them</span>
-        </summary>
-        <th:block th:each="month : ${proposal.foldedMonths()}">
-            <th:block th:replace="~{training/plan-proposal :: proposalMonth(${month})}"></th:block>
-        </th:block>
-    </details>
+    <!--/* THE MONTHS ARE ONE CARD THAT SCROLLS SIDEWAYS (12/12, Luca: «Il calendario mensile e settimana spiegata un solo blocco
+         per ognuno, scorribile come carosello, reso ben comprensibile»): a slide per month, the name and «Mese 1 di 2» on
+         top between the arrows, the dots below. Until then the first three months stood open and the others were folded.
+         Without script the head goes and each month says its name; plan-proposal.js moves the head and the dots. */-->
+    <section class="card plan-carousel plan-months-carousel" data-carousel
+             th:unless="${proposal.drawnMonths().isEmpty()}"
+             th:with="total=${proposal.drawnMonths().size()}, first=${proposal.drawnMonths()[0]}"
+             th:attr="aria-roledescription=#{trainingPlan.proposal.carousel}, aria-label=#{trainingPlan.proposal.months.title}">
+        <div class="plan-carousel-head">
+            <button class="orb-x plan-carousel-arrow is-off" type="button" data-carousel-prev
+                    th:attr="aria-label=#{trainingPlan.proposal.month.prev}">‹</button>
+            <div class="plan-carousel-title">
+                <h2 class="card-h" data-carousel-title th:text="${first.label(#locale)}">December 2026</h2>
+                <span class="plan-carousel-count" data-carousel-count
+                      th:text="#{trainingPlan.proposal.month.count(1, ${total})}">Month 1 of 2 · swipe</span>
+            </div>
+            <button class="orb-x plan-carousel-arrow" type="button" data-carousel-next th:classappend="${total == 1} ? 'is-off'"
+                    th:attr="aria-label=#{trainingPlan.proposal.month.next}">›</button>
+        </div>
+        <div class="plan-carousel-track" data-carousel-track>
+            <div class="plan-carousel-slide plan-proposal-month" th:each="month, at : ${proposal.drawnMonths()}"
+                 th:attr="data-title=${month.label(#locale)}, data-count=#{trainingPlan.proposal.month.count(${at.count}, ${total})}">
+                <th:block th:replace="~{training/plan-proposal :: monthGrid(${month})}"></th:block>
+            </div>
+        </div>
+        <div class="plan-carousel-dots" aria-hidden="true" th:if="${total > 1}">
+            <span th:each="month, at : ${proposal.drawnMonths()}" th:classappend="${at.first} ? 'is-on'"></span>
+        </div>
+    </section>
     <!--/* Oltre i mesi che si disegnano (un piano verso una gara lontana fino a due anni): quanti sono, e dove si vedono. */-->
     <p class="muted plan-proposal-more" th:if="${proposal.laterMonths() > 0}"
        th:text="#{trainingPlan.proposal.laterMonths(${proposal.laterMonths()})}">The other months are on the plan's page.</p>
-    <!--/* Accese le sedute di questo piano, spente quelle che c'erano già (29/11): disegnate uguali, il 2 e il 4 dicembre di
-         un altro piano sembravano del piano nuovo. La legenda solo quando ce ne sono. */-->
-    <!--/* WEEK BY WEEK (12/12, Luca: «Elenco sotto»): the tiles of «Le prossime settimane», a row per day with its session or
-         the rest; the second week open, the others folded. Nothing opens: nothing is written yet. */-->
-    <section class="plan-proposal-weeks" th:unless="${#lists.isEmpty(proposal.weeks())}">
-        <h2 class="section-h" th:text="#{trainingPlan.proposal.weeks.title}">Week by week</h2>
-        <div class="coming-weeks">
-            <th:block th:each="w, at : ${proposal.weeks()}">
-                <details class="coming-week" th:unless="${w.isEmpty()}" th:attr="open=${at.index == 0} ? 'open' : null">
-                    <summary class="coming-week-head">
-                        <span class="coming-week-top">
-                            <span class="coming-week-kicker" th:text="#{trainingPlan.proposal.week.kicker(${w.number()})}">Week
-                                1</span>
-                            <span class="coming-week-count" th:text="#{planned.outside.count(${w.rows().size()})}">4 sessions</span>
-                        </span>
-                        <span class="coming-week-dates" th:text="${w.fromLabel()} + ' – ' + ${w.toLabel()}">14 Dec – 20 Dec</span>
-                    </summary>
-                    <ul class="coming-week-days">
-                        <th:block th:each="d : ${proposal.daysOf(w)}">
-                            <li class="coming-day is-rest" th:if="${d.isRest()}">
-                                <span class="coming-day-ring" aria-hidden="true">Zz</span>
-                                <span class="coming-day-body">
-                                    <span class="coming-day-when" th:text="${d.label(#locale)}">Monday 14</span>
-                                    <span class="coming-day-rest" th:text="#{planned.weeks.rest}">Rest</span>
+    <!--/* WEEK BY WEEK, ONE CARD THAT SCROLLS SIDEWAYS (12/12, Luca: «Elenco sotto», then «un solo blocco per ognuno, scorribile
+         come carosello» and «I vari allenamenti devono stare in tessere ben visibili che li suddivide»): a slide per week, a
+         line that sums it up, each session a tile of its own and the days of rest small between them. The rows are those of
+         «Le prossime settimane» (coming-*); nothing opens, nothing is written yet. */-->
+    <section class="card plan-carousel plan-weeks-carousel" data-carousel th:unless="${proposal.weekSlides().isEmpty()}"
+             th:with="total=${proposal.weekSlides().size()}, first=${proposal.weekSlides()[0]}"
+             th:attr="aria-roledescription=#{trainingPlan.proposal.carousel}, aria-label=#{trainingPlan.proposal.weeks.title}">
+        <div class="plan-carousel-head">
+            <button class="orb-x plan-carousel-arrow is-off" type="button" data-carousel-prev
+                    th:attr="aria-label=#{trainingPlan.proposal.week.prev}">‹</button>
+            <div class="plan-carousel-title">
+                <h2 class="card-h" data-carousel-title th:text="#{trainingPlan.proposal.week.kicker(${first.number()})}">Week 1</h2>
+                <span class="plan-carousel-count" data-carousel-count
+                      th:text="#{trainingPlan.proposal.week.count(${first.fromLabel() + ' – ' + first.toLabel()}, 1, ${total})}">14 Dec
+                    – 20 Dec · 1 of 8</span>
+            </div>
+            <button class="orb-x plan-carousel-arrow" type="button" data-carousel-next th:classappend="${total == 1} ? 'is-off'"
+                    th:attr="aria-label=#{trainingPlan.proposal.week.next}">›</button>
+        </div>
+        <div class="plan-carousel-track" data-carousel-track>
+            <div class="plan-carousel-slide" th:each="w, at : ${proposal.weekSlides()}"
+                 th:with="dates=${w.fromLabel() + ' – ' + w.toLabel()}"
+                 th:attr="data-title=#{trainingPlan.proposal.week.kicker(${w.number()})},
+                          data-count=#{trainingPlan.proposal.week.count(${dates}, ${at.count}, ${total})}">
+                <h3 class="plan-carousel-slide-h">
+                    <th:block th:text="#{trainingPlan.proposal.week.kicker(${w.number()})}">Week 1</th:block>
+                    <span class="plan-carousel-count" th:text="${dates}">14 Dec – 20 Dec</span>
+                </h3>
+                <p class="plan-week-sum"><th:block th:each="part, pi : ${proposal.summaryOf(w)}"
+                        th:with="word=${part.sportName()} ?: ${#messages.msgOrNull('sport.' + part.sport())}"><th:block
+                        th:unless="${pi.first}"> · </th:block><span class="plan-week-sum-key" th:if="${part.namedAsItsSport(word)}"
+                        th:text="${part.count() > 1} ? ${part.count()} + ' ' + ${word} : ${word}">2 Football</span><th:block
+                        th:unless="${part.namedAsItsSport(word)}"
+                        th:text="(${word != null} ? ${word} + ': ' : '') + ${#strings.listJoin(part.names(), ', ')}">Gym: Strength
+                        and stability</th:block></th:block></p>
+                <ul class="coming-week-days">
+                    <th:block th:each="d : ${proposal.daysOf(w)}">
+                        <li class="coming-day is-rest" th:if="${d.isRest()}">
+                            <span class="coming-day-ring" aria-hidden="true">Zz</span>
+                            <span class="coming-day-body">
+                                <span class="coming-day-when" th:text="${d.label(#locale)}">Monday 14</span>
+                                <span class="coming-day-rest" th:text="#{planned.weeks.rest}">Rest</span>
+                            </span>
+                        </li>
+                        <li class="coming-day plan-week-tile" th:each="row : ${d.rows()}" th:with="sign=${proposal.signOn(d.day())}"
+                            th:classappend="${sign != null} ? 'is-' + ${sign}">
+                            <div class="coming-day-open">
+                                <span class="coming-day-ring sport-ink" th:attr="data-sport=${row.sportKey()}" aria-hidden="true">
+                                    <span th:replace="~{fragments/icons :: icon(${row.icon()})}"></span>
+                                    <span class="coming-day-sign" th:if="${sign == 'race'}"><th:block
+                                          th:replace="~{fragments/icons :: icon('race-flag')}"></th:block></span>
+                                    <span class="coming-day-sign" th:if="${sign == 'test'}">T</span>
                                 </span>
-                            </li>
-                            <li class="coming-day" th:each="row : ${d.rows()}" th:with="sign=${proposal.signOn(d.day())}"
-                                th:classappend="${sign != null} ? 'is-' + ${sign}">
-                                <div class="coming-day-open">
-                                    <span class="coming-day-ring sport-ink" th:attr="data-sport=${row.sportKey()}" aria-hidden="true">
-                                        <span th:replace="~{fragments/icons :: icon(${row.icon()})}"></span>
-                                        <span class="coming-day-sign" th:if="${sign == 'race'}"><th:block
-                                              th:replace="~{fragments/icons :: icon('race-flag')}"></th:block></span>
-                                        <span class="coming-day-sign" th:if="${sign == 'test'}">T</span>
-                                    </span>
-                                    <span class="coming-day-body">
-                                        <span class="coming-day-when" th:text="${d.label(#locale)}">Tuesday 15</span>
-                                        <span class="coming-day-name" th:text="${row.name()}">Changes of pace</span>
-                                        <span class="coming-day-meta plan-proposal-how" th:unless="${#strings.isEmpty(row.how())}"
-                                              th:text="${row.how()}">35′ of running</span>
-                                    </span>
-                                </div>
-                            </li>
-                        </th:block>
-                    </ul>
-                </details>
-            </th:block>
+                                <span class="coming-day-body">
+                                    <span class="coming-day-when" th:text="${d.label(#locale)}">Tuesday 15</span>
+                                    <span class="coming-day-name" th:text="${row.name()}">Changes of pace</span>
+                                    <span class="coming-day-meta plan-proposal-how" th:unless="${#strings.isEmpty(row.how())}"
+                                          th:text="${row.how()}">35′ of running</span>
+                                </span>
+                            </div>
+                        </li>
+                    </th:block>
+                </ul>
+            </div>
+        </div>
+        <div class="plan-carousel-dots" aria-hidden="true" th:if="${total > 1}">
+            <span th:each="w, at : ${proposal.weekSlides()}" th:classappend="${at.first} ? 'is-on'"></span>
         </div>
     </section>
 
@@ -215,11 +244,12 @@
 </main>
 
 <!--/*
-  Un mese della proposta: la griglia di «Attività programmate» (training/planned :: monthCard), senza le frecce e senza i
-  collegamenti delle caselle - qui si guarda, non si programma. Le sagome delle discipline sono le stesse (monthSports), e la
+  Un mese della proposta, una pagina del carosello dei mesi (12/12): la griglia di «Attività programmate» (training/planned ::
+  monthCard), senza le frecce e senza i collegamenti delle caselle - qui si guarda, non si programma. Il nome del mese in cima
+  si vede solo senza script: con lo script lo dice la testata del carosello. Le sagome delle discipline sono le stesse (monthSports), e la
   stella dove c'è una data segnata.
 */-->
-<section th:fragment="proposalMonth(month)" class="card agenda-month-card plan-proposal-month">
+<th:block th:fragment="monthGrid(month)">
     <div class="agenda-month">
         <div class="agenda-month-nav">
             <h3 class="agenda-month-h" th:text="${month.label(#locale)}">November 2026</h3>
@@ -260,7 +290,7 @@
             </th:block>
         </ul>
     </div>
-</section>
+</th:block>
 
 <!--/*
   Quante sedute il piano non ha potuto inserire, e perché (29/11, Luca sceglie «Ho inserito 1 seduta su 8: negli altri giorni hai

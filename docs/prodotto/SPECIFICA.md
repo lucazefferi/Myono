@@ -3435,6 +3435,11 @@ informativo senza vendor lock-in.
 > aerobico; per il CrossFit «For time» e «Intenso»); Myono prende dal catalogo degli allenamenti quello per il livello e il luogo
 > dell'atleta e apre il passo «Scheda» già riempito, con «Un altro». Senza il modello. *Fino alla v4.616 la carta era spenta e
 > «A breve» per ogni sport a blocchi; lo resta per gli altri.*
+> **[v4.779] (2026-12-12)** **La proposta di un piano, mesi e settimane in un carosello** (DECISIONI 2026-12-12 (11)): i mesi
+> sono una carta che scorre di lato, una pagina per mese, con il nome fra le frecce, «Mese 1 di 2» e i pallini; le settimane
+> anche, con una riga che le riassume per disciplina e ogni allenamento in una tessera sua, i riposi piccoli fra l'una e
+> l'altra. *Fino alla v4.778 i primi tre mesi erano aperti uno sotto l'altro, gli altri ripiegati, e le settimane erano pieghe
+> con le sedute in righe a filo.*
 > **[v4.778] (2026-12-12)** **La proposta di un piano dice ogni giorno** (DECISIONI 2026-12-12 (10)): sopra il mese la
 > legenda delle sagome che il piano disegna, con i nomi delle sue sedute, la T del test e la bandiera della gara; toccando un
 > giorno del piano una carta sotto il mese dice il giorno, la seduta e cosa si fa; sotto i mesi le settimane, un giorno per
