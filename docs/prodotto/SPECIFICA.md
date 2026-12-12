@@ -3435,12 +3435,12 @@ informativo senza vendor lock-in.
 > aerobico; per il CrossFit «For time» e «Intenso»); Myono prende dal catalogo degli allenamenti quello per il livello e il luogo
 > dell'atleta e apre il passo «Scheda» già riempito, con «Un altro». Senza il modello. *Fino alla v4.616 la carta era spenta e
 > «A breve» per ogni sport a blocchi; lo resta per gli altri.*
-> **[v4.779] (2026-12-12)** **La proposta di un piano, mesi e settimane in un carosello** (DECISIONI 2026-12-12 (13)): i mesi
+> **[v4.779] (2026-12-12)** **La proposta di un piano, mesi e settimane in un carosello** (DECISIONI 2026-12-12 (14)): i mesi
 > sono una carta che scorre di lato, una pagina per mese, con il nome fra le frecce, «Mese 1 di 2» e i pallini; le settimane
 > anche, con una riga che le riassume per disciplina e ogni allenamento in una tessera sua, i riposi piccoli fra l'una e
 > l'altra. *Fino alla v4.778 i primi tre mesi erano aperti uno sotto l'altro, gli altri ripiegati, e le settimane erano pieghe
 > con le sedute in righe a filo.*
-> **[v4.778] (2026-12-12)** **La proposta di un piano dice ogni giorno** (DECISIONI 2026-12-12 (12)): sopra il mese la
+> **[v4.778] (2026-12-12)** **La proposta di un piano dice ogni giorno** (DECISIONI 2026-12-12 (13)): sopra il mese la
 > legenda delle sagome che il piano disegna, con i nomi delle sue sedute, la T del test e la bandiera della gara; toccando un
 > giorno del piano una carta sotto il mese dice il giorno, la seduta e cosa si fa; sotto i mesi le settimane, un giorno per
 > riga con la seduta o «Riposo». Uno sport scritto a mano ha la sua iniziale anche nelle caselle del mese. Per uno sport scritto
@@ -3448,7 +3448,7 @@ informativo senza vendor lock-in.
 > nessuna da 5), che cambiano di settimana in settimana: tre corse e due palestre a rotazione. *Fino alla v4.777 la legenda
 > era una frase grigia sotto il mese, la seduta di un giorno non si vedeva prima del sì, e due volte di calcio erano calcio e
 > una palestra uguale per tutte le settimane.*
-> **[v4.777] (2026-12-12)** **«Nuovo piano», una domanda per passo** (DECISIONI 2026-12-12 (11)): lo scopo, la gara, la gara
+> **[v4.777] (2026-12-12)** **«Nuovo piano», una domanda per passo** (DECISIONI 2026-12-12 (12)): lo scopo, la gara, la gara
 > nuova, che gara è, gli sport, lo sport scritto a mano, la durata, quante volte, i giorni, da quando, la corsa, la palestra e
 > ognuna delle sue domande, i giorni di fila, il nome, la nota e il riepilogo, ognuno sulla sua schermata. Una scelta sola va
 > avanti al tocco; indietro (la freccia, «Indietro», il gesto del telefono) torna sempre al passo prima, e dalla proposta
