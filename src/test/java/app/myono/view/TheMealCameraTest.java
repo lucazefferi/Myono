@@ -98,8 +98,11 @@ class TheMealCameraTest {
                 .isLessThan(now.indexOf("requestSubmit(analyse)"));
         assertThat(now.indexOf("analyse.disabled")).as("né sopra una stima in corso: la seconda andava in coda, pagata")
                 .isPositive().isLessThan(now.indexOf("requestSubmit(analyse)"));
-        assertThat(code.split("estimateNow\\(", -1)).as("solo lo scatto: Galleria e File lasciano il tempo di scrivere")
-                .hasSize(3);
+        // lo scatto, e dal 10/12 anche Galleria e File dentro al foglio (Davide: «una volta selezionate le foto e premuto la
+        // spunta [...] partire in automatico la stima come per la foto scattata»): la funzione e le sue due chiamate
+        assertThat(code.split("estimateNow\\(", -1)).as("lo scatto e la scelta dentro al foglio fanno partire la stima")
+                .hasSize(4);
+        assertThat(ScriptSource.handler(code, "change", "data-cam-picker")).contains("estimateNow(field)");
         assertThat(shoot.indexOf("if (shooting ||")).as("uno scatto alla volta: un doppio tocco mandava due foto uguali")
                 .isPositive().isLessThan(shoot.indexOf("shooting = true"));
         assertThat(shoot.indexOf("shooting = true")).isLessThan(shoot.indexOf("toBlob"));

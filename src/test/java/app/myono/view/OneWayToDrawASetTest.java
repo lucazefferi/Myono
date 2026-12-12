@@ -46,7 +46,9 @@ class OneWayToDrawASetTest {
                     .contains("session-grid session-grid-kg")
                     .contains("<span class=\"session-grid-h\" th:text=\"#{plan.field.repsShort}\">")
                     .contains("<span class=\"session-grid-h\" th:text=\"#{plan.field.weight}\">")
-                    .contains("<span class=\"session-grid-h\" th:text=\"#{plan.field.restShort}\">")
+                    // nel tracker Sec esce senza il lato singolo (10/12: con il lato singolo ci sono Sx e Dx)
+                    .containsPattern("<span class=\"session-grid-h\"( th:unless=\"\\$\\{exercise.singleLimb\\(\\)\\}\")?"
+                            + " th:text=\"#\\{plan.field.restShort\\}\">")
                     .contains("class=\"session-row-n\"")
                     .containsPattern("<input class=\"session-box\"")
                     .containsPattern("<button class=\"session-add-set\" type=\"(submit|button)\"");

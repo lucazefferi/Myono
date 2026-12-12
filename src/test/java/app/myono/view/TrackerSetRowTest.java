@@ -192,7 +192,7 @@ class TrackerSetRowTest {
                 "#{plan.field.repsShort}", "#{plan.field.weight}", "#{plan.field.restShort}" }) {
             assertThat(html).as("il nome della colonna, scritto").contains(name);
         }
-        assertThat(count(html, "class=\"session-grid-h\""))
+        assertThat(count(html, "class=\"session-grid-h\"") - singleLimbOnly(html))
                 .as("una riga di testa, e la tabella e' una: a seduta finita le serie si leggono in"
                         + " «Cosa hai fatto», e la carta non si disegna (la tabella in lettura se n'e'"
                         + " andata il 26/09 con il ramo che la rendeva)")
@@ -259,10 +259,15 @@ class TrackerSetRowTest {
                 .doesNotContain("usesWeight")
                 .as("ne' la griglia a due colonne che le stava dietro")
                 .doesNotContain("session-grid-plain");
-        assertThat(count(html, "class=\"session-grid-h\""))
+        assertThat(count(html, "class=\"session-grid-h\"") - singleLimbOnly(html))
                 .as("cinque intestazioni - numero, rip, kg, sec, spunta - sulla tabella dell'allenamento"
                         + " aperto, l'unica: a seduta finita le serie fatte sono in «Cosa hai fatto»")
                 .isEqualTo(5);
+        // Un lato alla volta (10/12, «Gamba singola» / «Braccio singolo»): Sx e Dx prendono il posto di Sec e della spunta,
+        // quindi sono cinque anche lì - due che escono solo con il lato singolo, due che escono solo senza.
+        assertThat(singleLimbOnly(html)).as("Sx e Dx, solo per un lato alla volta").isEqualTo(2);
+        assertThat(count(html, "class=\"session-grid-h\" th:unless=\"${exercise.singleLimb()}\""))
+                .as("Sec e la spunta, solo senza").isEqualTo(2);
         assertThat(Files.readString(CSS, StandardCharsets.UTF_8))
                 .as("e il foglio di stile non ha piu' la griglia stretta")
                 .doesNotContain(".session-grid-plain");
@@ -471,7 +476,8 @@ class TrackerSetRowTest {
         assertThat(html)
                 .as("il primo non concluso della lista (dal 21/10), piu' quella appena creata, deciso dove la lista"
                         + " si scrive - e quale sia la nuova lo dice il server, non lo script")
-                .contains("toDo=${workout.isFinished()} ? null : ${workout.firstExerciseToDo()}")
+                .contains("<th:block th:unless=\"${workout.usesBlocks() or workout.isFinished()}\">\n"
+                        + "    <th:block th:with=\"toDo=${workout.firstExerciseToDo()}\">")
                 .contains("cardOpen=${exercise == toDo or (openExerciseId != null"
                         + " and openExerciseId == exercise.id())}")
                 .as("e la carta e' aperta a meno che non si dica di no, o che non si scriva piu'")
@@ -496,5 +502,10 @@ class TrackerSetRowTest {
     /** Thymeleaf commenta con {@code <!--/* ... *&#47;-->}; un commento normale è {@code <!-- -->}. */
     private static String stripComments(String html) {
         return html.replaceAll("(?s)<!--.*?-->", "");
+    }
+
+    /** Le intestazioni che escono solo per un esercizio fatto un lato alla volta (Sx e Dx, dal 10/12). */
+    private static int singleLimbOnly(String html) {
+        return count(html, "class=\"session-grid-h\" th:if=\"${exercise.singleLimb()}\"");
     }
 }
