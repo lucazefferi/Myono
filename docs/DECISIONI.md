@@ -656,6 +656,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-12 (2) — Le pastiglie di scelta in griglia a colonne uguali; le tre stelline animate su ogni comando che usa il modello
 - 2026-12-12 (3) — Nuoto e bici escono dalle scelte dell'app; lo storico resta
 - 2026-12-12 (4) — Il calisthenics è un luogo della palestra: le sue schede le scrive il modello con il corpo, la sbarra e gli anelli
+- 2026-12-12 (6) — La lunghezza di una scheda di corsa la mette Java: il modello sceglie la forma, Java fa la somma
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
 
 ### Nutrizione, peso, check-up e salute
@@ -60882,3 +60883,31 @@ esplicite nel conto dei km) e l'eccezione del log di `saveExercise` (13/11) port
 dipendevano dal giorno o dal nuoto e sono corrette. **Restano rosse su `main` da prima, e non le correggo qui**: tre IT dei
 piani (`AHandMovedSessionStaysIT.aTestMovedByHandKeepsItsDate`, `APlanSitsBesideTheOthersIT`, due), dove riscrivere il
 piano aggiunge un test accanto a quello che l'atleta ha spostato a mano. Sono un difetto da capire a parte.
+
+## 2026-12-12 (6) — La lunghezza di una scheda di corsa la mette Java: il modello sceglie la forma, Java fa la somma
+
+Il giorno stesso del rilascio, Luca su «Me la scrive Myono», zona 2 e poi facile: *«Comunque non va»*, con l'errore
+«Myono non è riuscito a scrivere una scheda utilizzabile». Il registro di produzione diceva perché: chiesti 10 km, la
+scheda ne copriva circa 3, e dopo la richiesta di correzione ancora 3; la seconda volta la correzione è tornata senza
+blocchi leggibili. Il modello doveva trasformare i 10 km in blocchi a tempo o a metri, al passo della sua zona: è il conto
+che la regola del progetto toglie al modello (*«Do not make the model derive a number»*), e con il ragionamento basso lo
+sbagliava due volte su due.
+
+- **La forma la sceglie il modello, la lunghezza la mette Java** (`RunDesigner.fitted`): letti i blocchi, Java misura la
+  scheda come fa il controllo (i blocchi a tempo al passo della loro zona) e allunga o accorcia i blocchi fatti una volta
+  sola - il lavoro continuo, o il riscaldamento e il defaticamento quando il lavoro è a ripetute - a minuti interi o a
+  centinaia di metri. Le ripetute e i recuperi non cambiano mai.
+- **Quando non si può** - niente da allungare, o le ripetute da sole già più lunghe di quanto chiesto - la scheda resta
+  com'è e il controllo la rimanda al modello, come prima.
+- **La correzione vede la risposta di prima**, in breve (tipo, ripetizioni, metri o secondi, zona), e le si ricorda la
+  chiave `blocks`. Una risposta che è un elenco di blocchi senza la chiave, o con i blocchi un livello più in giù, si legge
+  lo stesso.
+- **Il registro dice cosa non andava**: una scheda rifiutata scrive i suoi blocchi in breve, e una risposta senza blocchi
+  quanto era lunga. Niente dell'atleta: solo tipi, numeri e zone.
+
+**Non fatto**: provarla contro il modello vero da qui, dove la chiave non c'è. La prova è sui conti (`RunDesignerTest`),
+e la conferma è la prova di Luca dopo il rilascio.
+
+**Prove**: `RunDesignerTest.javaFitsTheLength` (i 10 km chiesti e i 3 scritti, il caso di produzione) e
+`aBareListIsRead`, viste rosse senza la correzione.
+

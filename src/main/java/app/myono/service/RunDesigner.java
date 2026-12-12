@@ -250,21 +250,22 @@ public class RunDesigner {
             return RunDraft.problem(answer.errorKey());
         }
         progress.checking();
-        List<Written> written = read(answer.text());
+        List<Written> written = fitted(read(answer.text()), brief, zones);
         List<String> faults = faults(written, brief, zones);
         for (int round = 0; round < REPAIRS && !faults.isEmpty(); round++) {
             log.info("Run card for user {}: asking again, {} fault(s)", userId, faults.size());
             Answer again = ask(userId, client, system,
-                    athlete + request + "\nYOUR LAST ANSWER WAS REFUSED, for these reasons:\n- "
-                            + String.join("\n- ", faults) + "\nAnswer again with the whole card, in the same JSON.\n");
+                    athlete + request + "\nYOUR LAST ANSWER:\n" + summary(written)
+                            + "\nIT WAS REFUSED, for these reasons:\n- " + String.join("\n- ", faults)
+                            + "\nAnswer again with the whole card, in the same JSON, with the key \"blocks\".\n");
             if (again.failed()) {
                 return RunDraft.problem(again.errorKey());
             }
-            written = read(again.text());
+            written = fitted(read(again.text()), brief, zones);
             faults = faults(written, brief, zones);
         }
         if (!faults.isEmpty()) {
-            log.info("Run card for user {}: not usable, {}", userId, faults);
+            log.info("Run card for user {}: not usable, {}; blocks {}", userId, faults, summary(written));
             return RunDraft.problem("plan.write.error.notUsable");
         }
         Locale locale = LocaleContextHolder.getLocale();
@@ -304,15 +305,23 @@ public class RunDesigner {
             Integer recoveryS, TrainingPlanBlock.Recovery recovering) {
     }
 
-    /** The blocks of an answer, or an empty list when it is not the JSON asked. */
+    /**
+     * The blocks of an answer, or an empty list when it is not the JSON asked. A bare list of blocks, or the blocks one level
+     * down, are read too: on 12/12 a repair came back with no "blocks" at the top and the card was refused.
+     */
     List<Written> read(String reply) {
         List<Written> blocks = new ArrayList<>();
         if (reply == null || reply.isBlank()) {
+            log.info("Run card answer is empty");
             return blocks;
         }
         try {
-            JsonNode root = json.readTree(AiPhotoRules.stripFences(reply));
-            for (JsonNode block : root.path("blocks")) {
+            JsonNode list = blocksIn(json.readTree(AiPhotoRules.stripFences(reply)));
+            if (list == null) {
+                log.info("Run card answer has no blocks: {} characters", reply.length());
+                return blocks;
+            }
+            for (JsonNode block : list) {
                 if (blocks.size() > MOST_BLOCKS) {
                     break;
                 }
@@ -327,6 +336,104 @@ public class RunDesigner {
             return new ArrayList<>();
         }
         return blocks;
+    }
+
+    private static JsonNode blocksIn(JsonNode root) {
+        if (root == null) {
+            return null;
+        }
+        if (root.isArray()) {
+            return root;
+        }
+        if (root.path("blocks").isArray()) {
+            return root.path("blocks");
+        }
+        for (JsonNode inner : root) {
+            if (inner.isObject() && inner.path("blocks").isArray()) {
+                return inner.path("blocks");
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The blocks stretched or shortened to the length asked: the model picks the shape, Java does the sum (12/12: asked
+     * for 10 km, the model wrote about 3 twice and the card was refused). Only the blocks run once change - the single
+     * WORK blocks, or the warm-up and cool-down when the work is repeats - in whole minutes or hundreds of metres; when
+     * nothing can stretch, or the repeats alone are already too long, the card stays as written and {@link #faults} asks
+     * the model again.
+     */
+    static List<Written> fitted(List<Written> blocks, RunBrief brief, Zones zones) {
+        boolean far = brief.byDistance();
+        boolean singleWork = blocks.stream()
+                .anyMatch(block -> block.repeats() == 1 && block.kind() == TrainingPlanBlock.Kind.WORK);
+        double fixed = 0;
+        double stretch = 0;
+        for (Written block : blocks) {
+            if (block.zone() == null || (block.metres() == null) == (block.seconds() == null) || block.repeats() < 1) {
+                return blocks;
+            }
+            double one = far ? metresOf(block, zones) : secondsOf(block, zones);
+            if (stretches(block, singleWork)) {
+                stretch += one;
+            } else {
+                fixed += one * block.repeats();
+                if (!far && block.repeats() > 1 && block.recoveryS() != null) {
+                    fixed += (double) block.recoveryS() * (block.repeats() - 1);
+                }
+            }
+        }
+        double target = far ? brief.km() * 1000.0 : brief.minutes() * 60.0;
+        if (stretch <= 0 || target - fixed <= 0 || Math.abs(fixed + stretch - target) < target * 0.02) {
+            return blocks;
+        }
+        double factor = (target - fixed) / stretch;
+        List<Written> out = new ArrayList<>();
+        for (Written block : blocks) {
+            if (!stretches(block, singleWork)) {
+                out.add(block);
+                continue;
+            }
+            Integer metres = block.metres() == null ? null : rounded(block.metres() * factor, 100);
+            Integer seconds = block.seconds() == null ? null : rounded(block.seconds() * factor, 60);
+            out.add(new Written(block.kind(), 1, metres, seconds, block.zone(), block.recoveryS(), block.recovering()));
+        }
+        return out;
+    }
+
+    private static boolean stretches(Written block, boolean singleWork) {
+        return block.repeats() == 1 && (!singleWork || block.kind() == TrainingPlanBlock.Kind.WORK);
+    }
+
+    private static double metresOf(Written block, Zones zones) {
+        return block.metres() != null ? block.metres().doubleValue()
+                : block.seconds() * 1000.0 / zones.secondsPerKm(block.zone());
+    }
+
+    private static double secondsOf(Written block, Zones zones) {
+        return block.seconds() != null ? block.seconds().doubleValue()
+                : block.metres() * zones.secondsPerKm(block.zone()) / 1000.0;
+    }
+
+    private static int rounded(double value, int step) {
+        return (int) Math.max(step, Math.round(value / step) * step);
+    }
+
+    /** The blocks in a few words, for the repair and the log: nothing of the athlete is in them. */
+    static String summary(List<Written> blocks) {
+        if (blocks.isEmpty()) {
+            return "none";
+        }
+        StringBuilder text = new StringBuilder();
+        for (Written block : blocks) {
+            text.append(text.isEmpty() ? "" : "; ").append(block.kind()).append(' ').append(block.repeats()).append('x')
+                    .append(block.metres() != null ? block.metres() + "m" : block.seconds() + "s").append(' ')
+                    .append(block.zone());
+            if (block.recoveryS() != null) {
+                text.append(" rest ").append(block.recoveryS()).append('s');
+            }
+        }
+        return text.toString();
     }
 
     private static Integer whole(JsonNode node) {
