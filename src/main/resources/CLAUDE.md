@@ -676,8 +676,16 @@ perche' cambiano con gli scopi scelti.
   decide il server**: con la proposta è il 2, perché la proposta arriva da una lettura del server («Vedi proposta», «Nuova
   proposta»). Il passo 1 resta nel markup con `is-away`, nascosto solo sotto `@media (scripting: enabled)`: la freccia lo
   riporta senza una richiesta (`data-replan-back`, `app.js`), e senza script si vedono tutti e due.
-- **«Nuovo piano» è a passi dal 30/11** (`training/plan-new.html`, `static/js/plan-new.js`): cinque `fieldset.plan-step` in un
-  modulo solo, e **il passo lontano lo nasconde una classe** (`is-away`, con `inert`), **mai `[hidden]`**: le parti nascoste da
+- **«Nuovo piano» è a passi dal 30/11, e dal 12/12 una domanda per passo** (`training/plan-new.html`, `static/js/plan-new.js`;
+  Luca: *«OGNI STEP DEVE AVERE UN SOLO BLOCCO»*): ventitré `fieldset.plan-step` numerati in un modulo solo, e ci sono solo quelli
+  che le scelte chiedono (`stepsOf`: niente passo dentro una parte `[hidden]`). **Un passo con una scelta sola va avanti al
+  tocco** (`data-plan-step-auto`, anche toccando la scelta già accesa); **ogni passo è una voce della storia del browser**:
+  la freccia, «Indietro», il gesto del telefono (che tocca `a.back-link`, `indietro.js`) e quello del browser tornano al
+  passo prima, mai all'inizio, e dal passo 1 si esce; **le risposte stanno in sessionStorage** e tornano su una pagina
+  ricaricata o tornata indietro, mai quando il server ha già rimesso il modulo (un rifiuto, il ritorno dalla proposta, che
+  apre l'ultimo passo, con la freccia e con «No, cambio qualcosa»). La corsa è un passo suo, aperto, non una piega. Un passo
+  nuovo prende un numero, e se un rifiuto lo riapre entra nella tabella (`TheNewPlanStepsTest` legge i numeri dalla pagina).
+  Un modulo solo, e **il passo lontano lo nasconde una classe** (`is-away`, con `inert`), **mai `[hidden]`**: le parti nascoste da
   una scelta spengono i loro campi, e un passo che si spegnesse uguale non manderebbe le sue risposte. Il riepilogo
   dell'ultimo passo è la terza eccezione a «il contenuto lo scrive il server»: lo compone lo script dalle parole delle scelte
   che la pagina ha già, con le frasi lasciate dal server (`data-weeks`, `data-until`, `data-gym-*`). Il passo su cui torna un

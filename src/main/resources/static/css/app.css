@@ -22253,11 +22253,11 @@ details.plan-create-exercise-card[data-block-kind][open] {
   text-align: center; font-size: 64px; line-height: 1; color: var(--ink); }
 .plan-big-unit, .plan-big-until { font-family: var(--cond); font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase;
   color: var(--mut2); }
-.plan-step .plan-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 24px; }
+.plan-step .plan-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
 .plan-days > legend { grid-column: 1 / -1; }
 .plan-day { position: relative; display: grid; place-items: center; aspect-ratio: 1; min-height: 44px; border-radius: 50%;
-  border: 1px solid var(--line-soft); font-size: 15px; color: var(--mut2); cursor: pointer; text-transform: uppercase;
-  letter-spacing: 0; }
+  border: 1px solid var(--frame); background: var(--solid); font-size: 15px; color: var(--ink); cursor: pointer;
+  text-transform: uppercase; letter-spacing: 0; }
 .plan-day:has(input:checked) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 /* Una fila che scorre sfuma a destra: la pastiglia tagliata dice che ce n'è un'altra. */
 .plan-chips-row { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none;
@@ -22281,10 +22281,8 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .plan-range-value { font-family: inherit; color: var(--ink); text-transform: none; }
 .plan-range input[type="range"] { width: 100%; margin: 8px 0 0; accent-color: var(--accent); }
 .plan-range-ticks { display: flex; justify-content: space-between; margin: 4px 0 0; font-size: 13px; color: var(--mut2); }
-.plan-fold { margin: 24px 0 0; padding: 16px; border-radius: 16px; border: 1px solid var(--line-soft); background: var(--solid); }
-.plan-fold > summary { display: flex; flex-direction: column; cursor: pointer; list-style: none; }
-.plan-fold-name { font-size: 15px; color: var(--ink); }
-.plan-fold-copy { font-size: 13px; color: var(--mut2); }
+/* Senza script i passi delle domande della palestra stanno uno sotto l'altro, con il passo delle domande. */
+.plan-gym-steps, .plan-gym-brief { display: flex; flex-direction: column; gap: 24px; }
 .plan-summary { display: flex; flex-direction: column; gap: 8px; margin: 0 0 8px; }
 .plan-summary-row { display: flex; align-items: center; gap: 16px; min-height: 60px; padding: 16px; border-radius: 16px;
   border: 1px solid var(--line-soft); background: var(--solid); color: var(--ink); text-decoration: none; }

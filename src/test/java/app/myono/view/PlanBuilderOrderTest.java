@@ -97,7 +97,8 @@ class PlanBuilderOrderTest {
                 // Dal 30/11 le domande della palestra di «Nuovo piano»; dal 05/12 a schermate, con la carta delle tre domande
                 // nell'ultima.
                 .contains("~{fragments/gym-brief :: goal}").contains("~{fragments/intake :: card}");
-        assertThat(Files.readString(Path.of("src/main/resources/templates/fragments/gym-brief.html"), StandardCharsets.UTF_8))
+        assertThat(Files.readString(Path.of("src/main/resources/templates/training/plan-new.html"), StandardCharsets.UTF_8))
+                .as("«Nuovo piano» has the card on a step of its own since 12/12")
                 .contains("~{fragments/intake :: card}");
     }
 }

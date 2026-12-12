@@ -197,57 +197,71 @@ class ThePlansPagesRenderTest {
         });
 
         assertThat(html).doesNotContain("??").endsWith("</main>").contains("action=\"/piani\"");
-        assertThat(java.util.regex.Pattern.compile("<fieldset class=\"plan-step[^\"]*\" id=\"plan-step-(\\d)\"")
+        // 12/12, Luca: «OGNI STEP DEVE AVERE UN SOLO BLOCCO». Una domanda per passo; quelli della palestra ci sono solo con la
+        // palestra, e qui non c'è.
+        assertThat(java.util.regex.Pattern.compile("<fieldset class=\"plan-step[^\"]*\" id=\"plan-step-(\\d+)\"")
                 .matcher(html).results().map(found -> found.group(1)).toList())
-                .as("cinque passi, in ordine; il quarto c'è solo con la palestra, e qui non c'è").containsExactly("1", "2", "3", "5");
+                .as("un passo per domanda, in ordine")
+                .containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "20", "21", "22", "23");
         assertThat(html).as("i passi li mostra lo script, uno per volta: senza, si vedono tutti")
-                .doesNotContain("class=\"plan-step is-away")
-                .contains("data-step-label=\"Passo %N% di %OF%\"");
+                .doesNotContain("is-away")
+                .contains("data-step-label=\"Passo %N% di %OF%\"")
+                .as("niente più pieghe da aprire: la corsa è un passo suo (Luca, 12/12)").doesNotContain("<details");
 
-        String one = TemplatePages.element(html, "<fieldset class=\"plan-step\" id=\"plan-step-1\"");
-        assertThat(one).as("lo scopo: una riga per scopo, una sola scelta, la gara già scelta")
+        String one = step(html, 1);
+        assertThat(one).as("lo scopo: una riga per scopo, una sola scelta, la gara già scelta, e si va avanti al tocco")
+                .contains("data-plan-step-auto")
                 .containsPattern("<input type=\"radio\" name=\"scopo\" value=\"RACE\" data-plan-purpose\\s+checked")
                 .contains(">Rientro da un infortunio<").contains(">Migliorare in uno sport<")
                 .doesNotContain("<select").doesNotContain("type=\"checkbox\" name=\"scopo\"");
 
-        String two = TemplatePages.element(html, "<fieldset class=\"plan-step\" id=\"plan-step-2\"");
-        assertThat(two).as("«Che gara?» al secondo passo (Luca, 30/11), con il giorno nel calendario del telefono")
-                .contains(">Che gara?<").contains("name=\"gara\" value=\"" + RACE + "\"")
-                .contains("<input type=\"date\" id=\"plan-race-day\" name=\"giornoGara\"")
-                .contains("name=\"goal\" value=\"MARATHON\"")
-                .as("una tessera per ogni sport che si dichiara, e «Altro»: caselle «altra», con le volte sotto")
+        assertThat(step(html, 2)).as("«Che gara?»: le gare segnate e «Una gara nuova», al tocco")
+                .contains(">Che gara?<").contains("data-plan-step-auto").contains("name=\"gara\" value=\"" + RACE + "\"")
+                .contains("name=\"gara\" value=\"nuova\"").doesNotContain("name=\"giornoGara\"");
+        assertThat(step(html, 3)).as("la gara nuova, con il giorno nel calendario del telefono")
+                .contains("data-plan-race-new").contains("<input type=\"date\" id=\"plan-race-day\" name=\"giornoGara\"");
+        assertThat(step(html, 4)).as("che gara è, al tocco").contains("data-plan-step-auto")
+                .contains("name=\"goal\" value=\"MARATHON\"");
+        assertThat(step(html, 5)).as("una tessera per ogni sport che si dichiara, e «Altro»: caselle «altra», con le volte sotto")
                 .contains("name=\"altra\" value=\"TRAIL\"").contains("name=\"altra\" value=\"ALTRO\"")
-                .contains("data-sport=\"trail\"").doesNotContain("value=\"SWIMMING\"").contains("name=\"volte_STRENGTH\"").contains("name=\"volte_OTHER\"")
+                .contains("data-sport=\"trail\"").doesNotContain("value=\"SWIMMING\"").contains("name=\"volte_STRENGTH\"")
+                .contains("name=\"volte_OTHER\"")
                 .doesNotContain("value=\"MIX\"").doesNotContain("name=\"disciplina\"")
                 .as("le tessere che il mix incastra lo dicono, le altre si scelgono da sole")
                 .containsPattern("data-plan-tile=\"RUNNING\" data-mixable=\"1\"")
                 .containsPattern("data-plan-tile=\"TRAIL\">")
                 .contains("data-mix-most=\"7\"");
+        assertThat(step(html, 6)).as("lo sport scritto a mano, solo lui").contains("data-plan-other-sport")
+                .doesNotContain("data-plan-tile-box");
 
-        String three = TemplatePages.element(html, "<fieldset class=\"plan-step\" id=\"plan-step-3\"");
-        assertThat(three).as("la durata: settimane con il numero grande, o fino a un giorno")
+        assertThat(step(html, 7)).as("la durata: settimane con il numero grande, o fino a un giorno")
                 .contains("id=\"plan-weeks\" name=\"settimane\"").contains("Settimane, da 1 a 52")
                 .contains("<input type=\"date\" id=\"plan-until\" name=\"fine\"")
-                .contains("name=\"daysPerWeek\" value=\"5\" checked")
+                .doesNotContain("name=\"giorni\"");
+        assertThat(step(html, 8)).as("quante volte a settimana, al tocco").contains("data-plan-step-auto")
+                .contains("name=\"daysPerWeek\" value=\"5\" checked");
+        assertThat(step(html, 9))
                 .as("i giorni in cui puoi allenarti (13/11), tutti spenti in partenza (25/11), e il valore vuoto che arriva sempre")
                 .contains("Scegli i giorni in cui puoi allenarti")
-                .contains("name=\"giorni\" value=\"MONDAY\">").contains("name=\"giorni\" value=\"SUNDAY\">")
-                .doesNotContainPattern("name=\"giorni\" value=\"[A-Z]+\" checked")
-                .contains("<input type=\"hidden\" name=\"giorni\" value=\"\">")
-                .as("il passo e la settimana più alta solo dove si corre, ripiegati e aperti senza script")
-                .contains("data-plan-running open").contains("name=\"paceMin\"").contains("name=\"paceSec\"")
+                .contains("name=\"giorni\" value=\"MONDAY\"").contains("name=\"giorni\" value=\"SUNDAY\"")
+                .doesNotContainPattern("name=\"giorni\" value=\"[A-Z]+\"[^>]*checked")
+                .contains("<input type=\"hidden\" name=\"giorni\" value=\"\">");
+        assertThat(step(html, 10)).as("da quando, al tocco").contains("data-plan-step-auto")
                 .contains("name=\"start\" value=\"next\"");
-        assertThat(three.indexOf("I chilometri della tua settimana più carica"))
-                .as("la spiegazione della settimana più alta sopra la sua casella, sotto il titolo")
-                .isGreaterThan(three.indexOf("La tua settimana più alta"))
-                .isLessThan(three.indexOf("id=\"plan-baseline\""));
+        String running = step(html, 11);
+        assertThat(running).as("la corsa: un passo suo, aperto, con il passo e la settimana più alta")
+                .contains("data-plan-running").contains(">La corsa<")
+                .contains("name=\"paceMin\"").contains("name=\"paceSec\"").contains("id=\"plan-baseline\"");
+        assertThat(running.indexOf("I chilometri della tua settimana più carica"))
+                .as("la spiegazione della settimana più alta sotto la sua casella")
+                .isGreaterThan(running.indexOf("id=\"plan-baseline\""));
 
-        String five = TemplatePages.element(html, "<fieldset class=\"plan-step\" id=\"plan-step-5\"");
-        assertThat(five).as("il riepilogo lo compone lo script; il nome, la nota con il microfono (05/11)")
-                .contains("data-plan-summary hidden").contains("id=\"plan-title\" name=\"titolo\"")
-                .contains("indipendente dal nome della gara")
+        assertThat(step(html, 21)).as("il nome").contains("id=\"plan-title\" name=\"titolo\"")
+                .contains("indipendente dal nome della gara");
+        assertThat(step(html, 22)).as("la nota con il microfono (05/11)")
                 .containsPattern("<textarea id=\"plan-note\" name=\"nota\" rows=\"3\"\\s+maxlength=\"400\"")
                 .contains("domenica sempre corsa, lunedì sempre palestra, mai attività pesanti al giovedì");
+        assertThat(step(html, 23)).as("il riepilogo lo compone lo script").contains("data-plan-summary hidden");
         assertThat(TemplatePages.element(html, "<span class=\"replan-field plan-note-field\""))
                 .contains("data-dictate").doesNotContain("type=\"submit\"");
 
@@ -259,7 +273,7 @@ class ThePlansPagesRenderTest {
                 .hasSize(3).allMatch(tag -> tag.contains("data-invalid-below") || tag.contains("data-invalid-above"));
         assertThat(TemplatePages.element(html, "<div class=\"plan-purpose-rows\"")).as("lo scopo: in cima (Luca, 30/11)")
                 .startsWith("<div class=\"plan-purpose-rows\" data-invalid-above");
-        assertThat(html).as("i giorni: sotto ai cerchi").contains("<fieldset class=\"plan-days\" data-invalid-below");
+        assertThat(html).as("i giorni: sotto ai cerchi").contains("<div class=\"plan-days\" data-invalid-below");
         // 30/11, Luca: «Se non completo alcune cose nello step precedente, che sono cose obbligatorie, non posso andare nello
         // step successivo». I tre controlli del server che plan-new.js fa prima di «Avanti», con la frase del server.
         for (String id : List.of("plan-race-day", "plan-weeks", "plan-until")) {
@@ -321,7 +335,7 @@ class ThePlansPagesRenderTest {
                 .contains("data-week-many=\"%N% palestre a settimana\"").contains("data-rotate-head=\"%K% schede per %G%\"")
                 .doesNotContain("data-toccate");
         String alike = html.substring(html.indexOf("data-plan-alike"));
-        assertThat(alike).contains("Due attività uguali di fila")
+        assertThat(alike).contains("Due palestre uguali di fila?")
                 .contains("name=\"giorniDiFila\" value=\"mai\" checked")
                 .doesNotContain("name=\"giorniDiFila\" value=\"si\" checked")
                 .as("Luca, 05/11: «Aggiungi qua un bottone quando approvo io»")
@@ -1115,5 +1129,10 @@ class ThePlansPagesRenderTest {
                 new ThymeleafEvaluationContext(spring, null));
         model.accept(context);
         return ((TemplateEngine) engine).process(template, Set.of("main"), context).strip();
+    }
+
+    /** One step of «Nuovo piano», whole, by its number. */
+    private static String step(String html, int n) {
+        return TemplatePages.element(html, "id=\"plan-step-" + n + "\" data-plan-step=");
     }
 }

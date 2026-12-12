@@ -100,14 +100,14 @@ class TheNewPlanStepsTest {
     }
 
     @Test
-    @DisplayName("uno sport solo prende le volte della sua tessera; fuori da 1..7 il piano è rifiutato sul passo 2")
+    @DisplayName("uno sport solo prende le volte della sua tessera; fuori da 1..7 il piano è rifiutato sul passo delle tessere")
     void aSingleSportTakesItsTimes() {
         send(List.of("RUNNING"), null, Map.of("volte_RUNNING", "4"));
         assertThat(created().daysPerWeek()).isEqualTo((short) 4);
 
         RedirectAttributesModelMap refused = send(List.of("RUNNING"), null, Map.of("volte_RUNNING", "9"));
         assertThat(refused.getFlashAttributes().get("planError")).isEqualTo("trainingPlan.error.times");
-        assertThat(refused.getFlashAttributes().get("planStep")).isEqualTo(2);
+        assertThat(refused.getFlashAttributes().get("planStep")).isEqualTo(stepAsking("data-plan-tile-box"));
     }
 
     @Test
@@ -156,18 +156,26 @@ class TheNewPlanStepsTest {
         assertThat(intake.getValue().isNoDietConditions()).isTrue();
     }
 
+    /**
+     * A refusal reopens the step that asks its question. Since 12/12 every question is a step of its own, so the numbers are
+     * read from the page: the step around the field the refusal is about, never a number written twice.
+     */
     @Test
-    @DisplayName("un rifiuto riapre il passo della sua domanda: lo scopo e il Pro al primo, la gara al secondo, i giorni al terzo")
-    void aRefusalOpensItsStep() {
-        assertThat(PlanBookController.stepOf("trainingPlan.error.purpose")).isEqualTo(1);
+    @DisplayName("un rifiuto riapre il passo della sua domanda, letto dalla pagina: lo scopo, la gara, gli sport, la durata, i giorni, le schede")
+    void aRefusalOpensItsStep() throws IOException {
+        assertThat(PlanBookController.stepOf("trainingPlan.error.purpose")).isEqualTo(stepAsking("name=\"scopo\""));
         assertThat(PlanBookController.stepOf(PlanFeatures.Feature.RACE_PLANS.messageKey()))
-                .as("il Pro sta sotto lo scopo, non in «Che gara?»").isEqualTo(1);
-        assertThat(PlanBookController.stepOf("trainingPlan.error.raceDate")).isEqualTo(2);
-        assertThat(PlanBookController.stepOf("trainingPlan.error.noDays")).isEqualTo(3);
-        assertThat(PlanBookController.stepOf("trainingPlan.error.cards")).isEqualTo(4);
+                .as("il Pro sta sotto lo scopo, non nella gara").isEqualTo(stepAsking("name=\"scopo\""));
+        assertThat(PlanBookController.stepOf("trainingPlan.error.event")).isEqualTo(stepAsking("name=\"gara\""));
+        assertThat(PlanBookController.stepOf("trainingPlan.error.raceDate")).isEqualTo(stepAsking("data-plan-race-new"));
+        assertThat(PlanBookController.stepOf("trainingPlan.error.mix")).isEqualTo(stepAsking("data-plan-tile-box"));
+        assertThat(PlanBookController.stepOf("trainingPlan.error.duration")).isEqualTo(stepAsking("data-plan-duration"));
+        assertThat(PlanBookController.stepOf("trainingPlan.error.noDays")).isEqualTo(stepAsking("name=\"giorni\""));
+        assertThat(PlanBookController.stepOf("trainingPlan.error.cards")).isEqualTo(stepAsking("data-plan-gym-mine"));
         assertThat(PlanBookController.stepOf("event.error.tooFast")).as("un tetto, non una domanda")
                 .isEqualTo(PlanBookController.LAST_STEP);
         assertThat(PlanBookController.stepOf("qualcos'altro")).isEqualTo(PlanBookController.LAST_STEP);
+        assertThat(PlanBookController.LAST_STEP).as("l'ultimo passo è il riepilogo").isEqualTo(stepAsking("data-plan-summary"));
 
         when(book.create(any(), any())).thenReturn(new PlanBookService.Outcome(null, "trainingPlan.error.purpose", null));
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
@@ -219,8 +227,26 @@ class TheNewPlanStepsTest {
     @DisplayName("verso una gara «durata» è il giorno della gara: si riapre «Che gara?», non le settimane")
     void aRaceDurationOpensTheRaceStep() {
         PlanBookController.PlanDraft race = PlanBookController.PlanDraft.fresh(app.myono.model.EventKind.RACE);
-        assertThat(PlanBookController.stepOf("trainingPlan.error.duration", race)).isEqualTo(2);
-        assertThat(PlanBookController.stepOf("trainingPlan.error.duration", null)).isEqualTo(3);
+        assertThat(PlanBookController.stepOf("trainingPlan.error.duration", race)).isEqualTo(stepAsking("data-plan-race-new"));
+        assertThat(PlanBookController.stepOf("trainingPlan.error.duration", null)).isEqualTo(stepAsking("data-plan-duration"));
+    }
+
+    /** The number of the step of «Nuovo piano» that holds the first {@code marker}: the last step opened before it. */
+    private static int stepAsking(String marker) {
+        String page;
+        try {
+            page = Files.readString(Path.of("src/main/resources/templates/training/plan-new.html"), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+        int at = page.indexOf(marker, page.indexOf("data-plan-steps"));
+        assertThat(at).as("la pagina ha %s", marker).isPositive();
+        var steps = Pattern.compile("data-plan-step=\"(\\d+)\"").matcher(page.substring(0, at));
+        int step = 0;
+        while (steps.find()) {
+            step = Integer.parseInt(steps.group(1));
+        }
+        return step;
     }
 
     @Test

@@ -473,12 +473,15 @@ La chat vocale e il suo ponte sono stati rinominati lo stesso giorno (DECISIONI 
 
 **«Nuovo piano» ha uno script suo, `plan-new.js`** (30/11), con i nomi in inglese: il modulo di prima in `app.js` è tolto. Una
 pagina sola, non una delle tre della barra: si carica intera. I passi, le parti da spegnere, le tessere che stanno da sole, le
-volte con − e +, i controlli di «Avanti» e il riepilogo stanno lì (lo slider e le tre domande in `gym-brief.js`, sotto); la validazione è quella di casa (`myonoShowInvalid`), un
+volte con − e +, i controlli di «Avanti», il riepilogo, l'avanti al tocco, la storia di un passo per voce e le risposte tenute in
+sessionStorage (12/12) stanno lì (lo slider e le tre domande in `gym-brief.js`, sotto); la validazione è quella di casa (`myonoShowInvalid`), un
 passo alla volta, e `data-plan-need` porta la frase di una scelta che manca. Le prove che guardano lo script lo leggono da lì
 (`TheDurationIsReadFromItsChoiceTest`).
 
 **Le domande della palestra hanno uno script loro, `gym-brief.js`** (30/11): la durata a slider e la carta delle tre domande con
-i suoi tre fogli, per «Nuovo piano» e per il builder, che includono `fragments/gym-brief :: questions`. Una pagina nuova con
+i suoi tre fogli, per «Nuovo piano» e per il builder. Il builder include `goal`, `session` e `wishes`; «Nuovo piano», una
+domanda per passo dal 12/12, i pezzi uno a uno (`goalTiles`, `minutes`, `split`, `place`, `preferences`, con `quiet` a vero:
+la domanda la fa il titolo del passo) e la carta `fragments/intake :: card` in un passo suo. Una pagina nuova con
 quelle domande include il frammento e carica lo script; non ricopia le funzioni.
 
 **Chi ascolta o legge ad alta voce non chiede al browser: prende quello che il modulo del microfono ha in mano** (25/11,

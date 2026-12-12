@@ -3435,6 +3435,13 @@ informativo senza vendor lock-in.
 > aerobico; per il CrossFit «For time» e «Intenso»); Myono prende dal catalogo degli allenamenti quello per il livello e il luogo
 > dell'atleta e apre il passo «Scheda» già riempito, con «Un altro». Senza il modello. *Fino alla v4.616 la carta era spenta e
 > «A breve» per ogni sport a blocchi; lo resta per gli altri.*
+> **[v4.777] (2026-12-12)** **«Nuovo piano», una domanda per passo** (DECISIONI 2026-12-12 (9)): lo scopo, la gara, la gara
+> nuova, che gara è, gli sport, lo sport scritto a mano, la durata, quante volte, i giorni, da quando, la corsa, la palestra e
+> ognuna delle sue domande, i giorni di fila, il nome, la nota e il riepilogo, ognuno sulla sua schermata. Una scelta sola va
+> avanti al tocco; indietro (la freccia, «Indietro», il gesto del telefono) torna sempre al passo prima, e dalla proposta
+> all'ultimo; le risposte restano tornando indietro o ricaricando. I giorni non scelti sono cerchi pieni con il bordo, non
+> grigi. *Fino alla v4.776 i passi erano cinque, con più domande ciascuno, la corsa in una piega chiusa, e la freccia della
+> proposta riapriva il primo passo.*
 > **[v4.776] (2026-12-12)** **«Altro» in «Nuovo piano»** (DECISIONI 2026-12-12 (8)): un nome che è un nostro sport fa il
 > piano di quello sport («Trail running» → trail); gli altri hanno le loro sedute, che Myono conta e non scrive (90′ per uno
 > sport di squadra, 60′ gli altri), una palestra di forza e potenza e una corsa che li prepara secondo la famiglia dello sport,
