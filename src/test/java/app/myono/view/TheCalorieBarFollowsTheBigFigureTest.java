@@ -242,7 +242,8 @@ class TheCalorieBarFollowsTheBigFigureTest {
 
     /** One ring of the monitor, by its macro class: what the athlete reads in that tile. */
     private static String row(String html, String rowClass) {
-        Matcher li = Pattern.compile("(?s)<li class=\"macro-ring\\s[^\"]*\\b" + rowClass + "\\b[^\"]*\">.*?</li>")
+        // Dal 10/12 ogni pastiglia porta anche data-opens-history: dopo la classe possono venire altri attributi.
+        Matcher li = Pattern.compile("(?s)<li class=\"macro-ring\\s[^\"]*\\b" + rowClass + "\\b[^\"]*\"[^>]*>.*?</li>")
                 .matcher(html);
         assertThat(li.find()).as("la riga " + rowClass).isTrue();
         return li.group();

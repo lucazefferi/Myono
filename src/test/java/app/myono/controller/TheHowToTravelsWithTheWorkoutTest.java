@@ -37,12 +37,12 @@ class TheHowToTravelsWithTheWorkoutTest {
         String squatCard = card(page, squat.id().toString());
         assertThat(squatCard).contains("class=\"session-how\"").contains("Come si esegue")
                 .contains(HOW);
-        // Dal 26/10 i due comandi stanno nella stessa riga sotto la testa della carta (dai mock la B): «Come si esegue»
-        // per primo, a sinistra.
-        String tools = app.myono.view.TemplatePages.element(squatCard, "class=\"session-tools\"");
-        assertThat(tools).contains("Come si esegue").contains("Sostituisci per oggi");
-        assertThat(tools.indexOf("Come si esegue")).as("a sinistra di «Sostituisci per oggi»")
-                .isLessThan(tools.indexOf("Sostituisci per oggi"));
+        // Dal 26/10 i comandi stanno nella stessa riga sotto la testa della carta (dai mock la B): «Come si fa» per primo,
+        // a sinistra. Dal 10/12 sono tre, con «Trend», e le scritte sono corte: «Come si fa», «Sostituisci».
+        String tools = app.myono.view.TemplatePages.element(squatCard, "class=\"session-tools ");
+        assertThat(tools).contains("Come si fa").contains("Sostituisci");
+        assertThat(tools.indexOf("Come si fa")).as("a sinistra di «Sostituisci»")
+                .isLessThan(tools.indexOf("Sostituisci"));
         assertThat(squatCard.indexOf("session-tools")).as("subito sotto la testa della carta")
                 .isGreaterThan(squatCard.indexOf("</summary>")).isLessThan(squatCard.indexOf("session-grid"));
         assertThat(card(page, rower.id().toString())).as("senza spiegazione nella scheda, niente piega")

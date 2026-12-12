@@ -185,7 +185,9 @@ class DashboardBoxesTest {
     void theOverallReadingLeadsToTheChat() throws IOException {
         String fragment = read(COMMENT);
 
-        assertThat(fragment).contains("<form class=\"box-chat-ask\" th:if=\"${box.name() == 'LOAD'}\"");
+        // Dal 10/12 la riga c'è sotto la lettura di ogni carta, non solo di Oggi (DECISIONI 2026-12-10 (9)): la carta
+        // risposta viaggia nel campo «box» qui sotto.
+        assertThat(fragment).contains("<form class=\"box-chat-ask\"\n          th:action=");
         assertThat(fragment)
                 .as("the endpoint that sends it, not the one that answers in the card")
                 .contains("th:action=\"@{/chat/ask}\" method=\"post\"");
@@ -209,7 +211,8 @@ class DashboardBoxesTest {
         assertThat(read(Path.of("src/main/java/app/myono/controller/ChatController.java")))
                 .as("the card's question is read from this athlete's own stored advice, not the form")
                 .contains("comments.stored(userId).get(asking)")
-                .contains("map(BoxAdvice::closingQuestion)");
+                // Dal 10/12 una lettura senza domanda finale va in chat intera, come turno del coach (DECISIONI 2026-12-10 (9)).
+                .contains(".map(advice -> advice.closingQuestion() != null ? advice.closingQuestion() : advice.plainText())");
         // The endpoint the four folds posted to, which nothing can reach now. An unreachable POST
         // that spends a completion is worse than no endpoint: it is billable surface with no
         // caller to explain it.

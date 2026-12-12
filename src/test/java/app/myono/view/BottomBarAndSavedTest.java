@@ -178,7 +178,8 @@ class BottomBarAndSavedTest {
                 Path.of("src/main/java/app/myono/controller/WorkoutSessionController.java"));
 
         assertThat(withoutComments(controller))
-                .contains("if (toggle == null) {")
+                // Dal 11/12 una serie ha anche le spunte del lato sinistro e del destro (un lato alla volta): nessuna conferma.
+                .contains("if (toggle == null && toggleLeft == null && toggleRight == null) {")
                 .contains("model.addAttribute(\"savedExerciseId\", exerciseId);")
                 .as("and it survives the redirect a browser without scripting follows")
                 .contains("redirect.addFlashAttribute(\"savedExerciseId\", exerciseId);");

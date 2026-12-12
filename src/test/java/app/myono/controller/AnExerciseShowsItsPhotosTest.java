@@ -294,7 +294,8 @@ class AnExerciseShowsItsPhotosTest {
     @DisplayName("app.js chiede la miniatura nuova all'indirizzo del controller, quando il nome sceglie o lascia un esercizio")
     void theCreationAsksForTheNewThumb() throws IOException, NoSuchMethodException {
         String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
-        String path = ExercisePhotoController.class.getMethod("thumb", String.class, org.springframework.ui.Model.class)
+        String path = ExercisePhotoController.class.getMethod("thumb", String.class, String.class,
+                        org.springframework.ui.Model.class, jakarta.servlet.http.HttpServletResponse.class)
                 .getAnnotation(org.springframework.web.bind.annotation.GetMapping.class).value()[0];
         int at = js.indexOf("fetch('" + path + "?id=' + encodeURIComponent(id)");
         assertThat(at).as("la stessa strada sui due lati").isNotNegative();
