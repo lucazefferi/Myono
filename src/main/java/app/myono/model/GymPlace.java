@@ -23,7 +23,16 @@ public enum GymPlace {
     HOME_DUMBBELLS("Where they train: at home, with dumbbells and a bench only. Use nothing else."),
 
     /** Corpo libero. */
-    BODYWEIGHT("Where they train: bodyweight only, no equipment at all apart from a chair or a step.");
+    BODYWEIGHT("Where they train: bodyweight only, no equipment at all apart from a chair or a step."),
+
+    /**
+     * Calisthenics (12/12, Luca: «anche calisthenics»): il corpo, una sbarra, le parallele e gli anelli, con le skill e le loro
+     * progressioni. Le sue schede sono di palestra, eseguite con il tracker; il catalogo dà solo quello che si fa così
+     * ({@code GymCatalogue}).
+     */
+    CALISTHENICS("Where they train: calisthenics - their bodyweight, a pull-up bar, parallel bars or a dip station and"
+            + " gymnastic rings. Skills and their progressions belong (L-sit, muscle-up, pistol squat, handstand work,"
+            + " lever tucks), with the athlete's level deciding the step. No barbells, dumbbells, machines or cables.");
 
     private final String instruction;
 
@@ -33,11 +42,11 @@ public enum GymPlace {
 
     /**
      * I luoghi che le domande della scheda propongono (05/12, Luca: «Come opzioni metti palestra, casa con manubri, corpo
-     * libero»): la palestra piccola resta un valore valido - il profilo la offre, e chi l'aveva scelta la tiene - ma non si
+     * libero»; dal 12/12 anche il calisthenics): la palestra piccola resta un valore valido - il profilo la offre, e chi l'aveva scelta la tiene - ma non si
      * propone più lì.
      */
     public static List<GymPlace> offered() {
-        return List.of(FULL_GYM, HOME_DUMBBELLS, BODYWEIGHT);
+        return List.of(FULL_GYM, HOME_DUMBBELLS, BODYWEIGHT, CALISTHENICS);
     }
 
     /** Il suffisso della chiave di messaggio, che è anche il valore che arriva dal modulo. */

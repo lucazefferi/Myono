@@ -42,7 +42,9 @@ class APlanWritesEveryWeekTest {
     /** Un lunedi': le settimane si leggono intere. */
     private static final LocalDate MONDAY = LocalDate.of(2026, 10, 5);
 
-    private static final List<SportType> DISCIPLINES = SportType.declarable();
+    // Il nuoto non si sceglie più dal 12/12, ma un piano che lo aveva si riscrive ancora con le sue sedute.
+    private static final List<SportType> DISCIPLINES = java.util.stream.Stream.concat(SportType.declarable().stream(),
+            java.util.stream.Stream.of(SportType.SWIMMING)).toList();
 
     private static PlanWriter.Spec spec(PlanPurpose purpose, SportType discipline, int perWeek, int weeks) {
         return new PlanWriter.Spec(purpose, discipline, discipline == null ? PlanWriter.Family.RACKET : null,

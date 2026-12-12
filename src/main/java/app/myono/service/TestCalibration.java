@@ -49,7 +49,7 @@ public class TestCalibration {
     static final double RIEGEL = AthleteDiscipline.Level.RIEGEL;
     /** Il passo di chi non l'ha dichiarato, come i piani e i modelli. */
     static final int RUN_IF_UNSAID = ScheduleTemplates.PACE_IF_UNSAID;
-    static final int SWIM_IF_UNSAID = ScheduleTemplates.SWIM_PACE_IF_UNSAID;
+    static final int SWIM_IF_UNSAID = PlanWriter.SWIM_PACE_IF_UNSAID;
 
     /** Cosa propone. */
     public enum Verdict { UP, DOWN, RETEST }

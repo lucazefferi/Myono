@@ -46,11 +46,11 @@ class GoalsFormDisciplinesTest {
     void everySportIsOffered() {
         GoalsForm form = formWith(List.of());
 
-        // Le nove, e in fondo la riga della disciplina che l'app non ha (28/11, V261), che non è una tessera.
+        // Le otto (il nuoto è uscito il 12/12), e in fondo la riga della disciplina che l'app non ha (28/11, V261), che non è una tessera.
         assertThat(form.getDisciplines()).hasSize(SportType.declarable().size() + 1);
         assertThat(form.getDisciplines())
                 .extracting(DisciplineChoice::getSport)
-                .containsExactly("RUNNING", "TRAIL", "STRENGTH", "WALKING", "HIKING", "SWIMMING", "HYROX", "OCR", "CROSSFIT",
+                .containsExactly("RUNNING", "TRAIL", "STRENGTH", "WALKING", "HIKING", "HYROX", "OCR", "CROSSFIT",
                         "OTHER");
         assertThat(form.getDisciplines()).filteredOn(row -> !row.isOwnDiscipline())
                 .allSatisfy(row -> assertThat(row.isSelected()).isFalse());

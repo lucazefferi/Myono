@@ -77,11 +77,11 @@ class TheRunStartsFromTodaysCardTest {
     @DisplayName("una seduta di oggi senza scheda apre «Scegli la scheda» sul suo sport; con la scheda, una gara o fatta no")
     void aSessionWithoutAPlanOpensItsLibrary() {
         PlannedSessionView gym = session(SportType.STRENGTH, null, null, PlannedStatus.PLANNED);
-        PlannedSessionView swim = session(SportType.SWIMMING, null, null, PlannedStatus.PLANNED);
+        PlannedSessionView swim = session(SportType.OCR, null, null, PlannedStatus.PLANNED);
         PlannedSessionView run = easy(SportType.RUNNING);
 
         assertThat(LiveWorkoutController.startsOf(List.of(gym, swim, run))).containsExactlyInAnyOrderEntriesOf(
-                java.util.Map.of(gym.id(), "/allenamento?sport=STRENGTH", swim.id(), "/allenamento?sport=SWIMMING",
+                java.util.Map.of(gym.id(), "/allenamento?sport=STRENGTH", swim.id(), "/allenamento?sport=OCR",
                         run.id(), "/allenamento/corsa?sport=RUNNING&seduta=" + run.id() + "&da=home"));
         for (PlannedSessionView other : List.of(session(SportType.STRENGTH, null, UUID.randomUUID(), PlannedStatus.PLANNED),
                 session(SportType.HYROX, SessionKind.RACE, null, PlannedStatus.PLANNED),

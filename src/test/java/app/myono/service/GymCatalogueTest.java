@@ -50,6 +50,24 @@ class GymCatalogueTest {
     }
 
     /**
+     * Il calisthenics (12/12, Luca: «anche calisthenics»): il corpo, la sbarra, le parallele e gli anelli. Le trazioni e i dip
+     * ci sono, che il corpo libero di casa non ha; il bilanciere, i manubri e le macchine no.
+     */
+    @Test
+    @DisplayName("calisthenics: corpo libero e anelli, con le trazioni; niente bilanciere, manubri, cavi o macchine")
+    void calisthenicsIsTheBodyTheBarAndTheRings() {
+        GymCatalogue.Allowed calisthenics = GymCatalogue.allowed(ALL, GymPlace.CALISTHENICS, NO_PAIN, false);
+
+        assertThat(calisthenics.exercises()).isNotEmpty().extracting(CatalogExercise::equipment)
+                .doesNotContain(Equipment.BARBELL, Equipment.DUMBBELL, Equipment.CABLE, Equipment.MACHINE,
+                        Equipment.KETTLEBELL);
+        assertThat(ids(calisthenics)).contains("Pullups");
+        assertThat(calisthenics.exercises()).anyMatch(exercise -> exercise.equipment() == Equipment.RINGS);
+        assertThat(GymPlace.offered()).contains(GymPlace.CALISTHENICS);
+        assertThat(GymPlace.CALISTHENICS.instruction()).contains("pull-up bar").contains("rings");
+    }
+
+    /**
      * Un dolore medio, o un infortunio, toglie solo i pesanti della zona (dal 30/11 per il dolore forte, DA-FARE §115 B; dal
      * 01/12 per il medio): restano le varianti guidate, che sono le sostitute. Roberto, trainer della prova, su «ogni
      * esercizio della zona»: <i>«non ti fa fare più niente»</i>; Luca: <i>«non possiamo correre il rischio che consigli di
