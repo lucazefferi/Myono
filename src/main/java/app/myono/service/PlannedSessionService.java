@@ -2536,7 +2536,9 @@ public class PlannedSessionService {
         }
 
         UUID planId = null;
-        if (sport.asksSchedule() && isFilled(form.planId())) {
+        // La disciplina che la seduta ha già vale anche qui, come per lo sport sopra: una nuotata con la sua scheda,
+        // salvata prima che il nuoto uscisse dall'app (12/12), non perde la scheda a ogni modifica.
+        if ((sport.asksSchedule() || sport == alreadyStored) && isFilled(form.planId())) {
             try {
                 planId = UUID.fromString(form.planId().strip());
             } catch (IllegalArgumentException notAnId) {

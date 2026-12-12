@@ -60807,8 +60807,14 @@ OCR»*, e poi *«Fai tutto ciò che abbiamo deciso finora»*.
 - **Quello che offriva il nuoto se ne va con lui**: i tre modelli di scheda (vasche facili, 10×100, nuotata lunga), che non si
   potevano più salvare; la tessera dell'ingresso (`DisciplineChoice.ONBOARDING_GRID`, otto); la distanza nell'allenamento scritto a
   mano; il nuoto fra i record nuovi (`RecordChoice.all`), mentre i record di nuoto già scritti si vedono ancora. Una seduta di
-  nuoto di un piano di prima non apre più «Scegli la scheda» del nuoto, che non c'è. I piani già scritti con il nuoto si
+  nuoto di un piano di prima apre «Scegli la scheda» del nuoto solo se l'atleta ha schede di nuoto. I piani già scritti con il nuoto si
   riscrivono come prima (`PlanWriter`, `APlanWritesEveryWeekTest`).
+- **Trovato dalla revisione del ramo, prima dell'unione**: le schede di nuoto già salvate non comparivano più in «Scegli la
+  scheda», che costruiva le pastiglie solo dalle discipline offerte, e da nessun'altra parte si aprivano o si cancellavano.
+  Ora uno sport uscito dalle scelte ha la sua pastiglia finché l'atleta ne ha schede, senza «+ Nuova scheda»
+  (`StartChoice.of`). E modificare una nuotata salvata le staccava la scheda, perché la scheda si leggeva solo per gli sport
+  programmabili: vale anche la disciplina che la seduta ha già (`PlannedSessionService.parse`). Prove: `StartChoiceTest`,
+  `EachDisciplineAsksItsOwnTest`.
 - **Non fatto, di proposito**: niente migrazione dei dati e niente `CHECK` cambiato: le righe di nuoto e bici restano valide. Il
   nuoto dichiarato da chi l'aveva scelto resta nella sua riga, e sparisce dalla pagina; salvando le discipline non torna.
 

@@ -87,6 +87,28 @@ class EachDisciplineAsksItsOwnTest {
         assertThat(written.getValue().getPlanId()).isEqualTo(running);
     }
 
+    /**
+     * Il nuoto è uscito dalle scelte il 12/12, e una nuotata salvata prima si modifica ancora (la disciplina che la seduta ha
+     * già passa): la sua scheda di nuoto deve restare. Trovato dalla revisione del ramo: salvare il foglio la staccava.
+     */
+    @Test
+    @DisplayName("una nuotata salvata prima del 12/12 tiene la sua scheda di nuoto quando la si modifica")
+    void aSavedSwimKeepsItsCard() {
+        java.util.UUID swimCard = java.util.UUID.randomUUID();
+        PlannedSessionService planned = service();
+        when(plans.find(ATHLETE, swimCard)).thenReturn(java.util.Optional.of(new app.myono.dto.TrainingPlanView(swimCard,
+                "Tecnica", null, java.util.List.of(), 0, SportType.SWIMMING, java.util.List.of())));
+        PlannedSession swim = new PlannedSession(ATHLETE);
+        swim.describe(SportType.SWIMMING, TODAY.plusDays(1), null, null, (short) 45, swimCard, null, null);
+        java.util.UUID id = java.util.UUID.randomUUID();
+        when(sessions.findByIdAndUserId(id, ATHLETE)).thenReturn(java.util.Optional.of(swim));
+
+        assertThat(planned.update(ATHLETE, id, new PlannedSessionForm(TODAY.plusDays(2).toString(), null, "SWIMMING",
+                null, "45", swimCard.toString(), null, null))).isNull();
+        assertThat(swim.getSport()).isEqualTo(SportType.SWIMMING);
+        assertThat(swim.getPlanId()).isEqualTo(swimCard);
+    }
+
     private PlannedSessionRepository sessions;
     private TrainingPlanService plans;
 

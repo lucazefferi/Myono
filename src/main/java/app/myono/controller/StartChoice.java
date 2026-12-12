@@ -143,6 +143,13 @@ public record StartChoice(List<Discipline> disciplines, SportType open) {
             List<TrainingPlanView> mine = library.stream().filter(plan -> plan.sport() == sport).toList();
             all.add(discipline(sport, mine, lastDone, now, todaysPlan));
         }
+        // Uno sport uscito dalle scelte (il nuoto, 12/12) con schede già salvate: la sua pastiglia resta, perché sono il solo
+        // posto da cui una scheda si apre, si sposta e si cancella; senza «+ Nuova scheda» (forSchedules non lo ha più).
+        // Senza schede sue non c'è. Trovato dalla revisione del ramo: un nuotatore apriva «Scegli la scheda» e non le vedeva.
+        library.stream().map(TrainingPlanView::sport).distinct()
+                .filter(sport -> !ORDER.contains(sport) && scope.shows(sport))
+                .forEach(sport -> all.add(discipline(sport,
+                        library.stream().filter(plan -> plan.sport() == sport).toList(), lastDone, now, todaysPlan)));
         SportType open = opened(all, today, todaysPlan, asked);
         List<Discipline> ordered = new ArrayList<>();
         all.stream().filter(one -> one.sport() == open).forEach(ordered::add);

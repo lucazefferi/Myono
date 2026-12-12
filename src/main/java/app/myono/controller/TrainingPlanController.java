@@ -352,7 +352,7 @@ public class TrainingPlanController {
      * «Calisthenics» di «Crea nuova scheda» (12/12): la creazione della palestra con il luogo già scelto, e «Me la scrive Myono»
      * se il modello c'è. Un luogo che non è fra quelli offerti è la palestra.
      */
-    @GetMapping(value = "/plans/new", params = {"sport", "luogo"})
+    @GetMapping(value = "/plans/new", params = {"sport", "luogo", "!scrive"})
     public String newPlanAt(@RequestParam String sport, @RequestParam String luogo, Model model) {
         GymPlace place = GymPlace.fromId(luogo);
         if (GymPlace.offered().contains(place)) {

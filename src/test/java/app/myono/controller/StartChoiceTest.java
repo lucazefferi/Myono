@@ -137,6 +137,27 @@ class StartChoiceTest {
                 .doesNotContain(SportType.SWIMMING, SportType.CYCLING);
     }
 
+    /**
+     * Il nuoto è uscito dalle scelte il 12/12, ma una scheda di nuoto già salvata si apre, si sposta e si cancella: la sua
+     * pastiglia resta finché l'atleta ne ha, senza «+ Nuova scheda». Trovato dalla revisione del ramo: le schede sparivano.
+     */
+    @Test
+    @DisplayName("una scheda di nuoto già salvata resta in «Scegli la scheda», senza «+ Nuova scheda»; senza schede il nuoto non c'è")
+    void aSavedSwimCardStays() {
+        TrainingPlanView swim = new TrainingPlanView(UUID.randomUUID(), "Tecnica", null, List.of(), 0,
+                SportType.SWIMMING, List.of());
+        StartChoice choice = StartChoice.of(List.of(gym("Gambe"), swim), Map.of(), NOW, null, null);
+
+        StartChoice.Discipline swimming = of(choice, SportType.SWIMMING);
+        assertThat(swimming.plans()).extracting(option -> option.plan().name()).containsExactly("Tecnica");
+        assertThat(swimming.schedulable()).as("niente schede nuove di nuoto").isFalse();
+        assertThat(StartChoice.of(List.of(gym("Gambe")), Map.of(), NOW, null, null).disciplines())
+                .extracting(StartChoice.Discipline::sport).doesNotContain(SportType.SWIMMING);
+        assertThat(StartChoice.of(List.of(swim), Map.of(), NOW, null, null, StartChoice.Scope.GYM).disciplines())
+                .as("non fra le schede di palestra").extracting(StartChoice.Discipline::sport)
+                .doesNotContain(SportType.SWIMMING);
+    }
+
     @Test
     @DisplayName("le pastiglie: l'aperta, poi quelle con schede, poi le altre, nell'ordine della libreria, e «Altro sport» in fondo")
     void theChipsOrder() {
