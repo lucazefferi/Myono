@@ -187,7 +187,7 @@ class ThePlansPagesRenderTest {
      */
     @Test
     @DisplayName("«Nuovo piano»: cinque passi in un modulo, lo scopo a righe, gli sport a tessere, i giorni, il riepilogo")
-    void theNewPlanFormRenders() {
+    void theNewPlanFormRenders() throws java.io.IOException {
         String html = render("training/plan-new", model -> {
             newPlanPage(model);
             model.setVariable("draft", PlanBookController.PlanDraft.fresh(EventKind.RACE));
@@ -231,6 +231,15 @@ class ThePlansPagesRenderTest {
                 .containsPattern("data-plan-tile=\"RUNNING\" data-mixable=\"1\"")
                 .containsPattern("data-plan-tile=\"TRAIL\">")
                 .contains("data-mix-most=\"7\"");
+        // A ticked tile asks what its number is (12/12, Luca: «non si capisce a cosa si riferisce il numero»).
+        String five = step(html, 5);
+        assertThat(five.split("class=\"plan-tile-name\"", -1).length - 1).as("una domanda per ogni tessera")
+                .isEqualTo(five.split("<span class=\"plan-tile-ask\" aria-hidden=\"true\">Quante volte a settimana\\?</span>", -1).length - 1)
+                .isPositive();
+        String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"));
+        assertThat(css).as("spuntata, la tessera dice la domanda al posto del nome, e le volte entrano con un battito")
+                .contains(".plan-steps.is-stepped .plan-tile-cell:has(input:checked) .plan-tile-ask { display: block;")
+                .contains(".plan-steps.is-stepped .plan-tile-cell:has(input:checked) .plan-times { animation: plan-times-beat");
         assertThat(step(html, 6)).as("lo sport scritto a mano, solo lui").contains("data-plan-other-sport")
                 .doesNotContain("data-plan-tile-box");
 

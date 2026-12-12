@@ -177,6 +177,7 @@
                         <input type="checkbox" name="altra" th:value="${one.name()}" data-plan-tile-box
                                th:checked="${draft.discipline() == one.name() or draft.others().contains(one.name())}">
                         <span class="plan-tile-name" th:text="${sportName}">Running</span>
+                        <span class="plan-tile-ask" aria-hidden="true" th:text="#{trainingPlan.form.times.ask}">How many times a week?</span>
                         <span class="plan-tile-check" aria-hidden="true"></span>
                     </label>
                     <span class="plan-times" data-plan-times>
@@ -197,6 +198,7 @@
                         <input type="checkbox" name="altra" value="ALTRO" data-plan-tile-box
                                th:checked="${draft.discipline() == 'ALTRO'}">
                         <span class="plan-tile-name" th:text="#{trainingPlan.form.sport.other}">Another sport</span>
+                        <span class="plan-tile-ask" aria-hidden="true" th:text="#{trainingPlan.form.times.ask}">How many times a week?</span>
                         <span class="plan-tile-check" aria-hidden="true"></span>
                     </label>
                     <span class="plan-times" data-plan-times>

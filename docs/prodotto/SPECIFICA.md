@@ -3435,6 +3435,9 @@ informativo senza vendor lock-in.
 > aerobico; per il CrossFit «For time» e «Intenso»); Myono prende dal catalogo degli allenamenti quello per il livello e il luogo
 > dell'atleta e apre il passo «Scheda» già riempito, con «Un altro». Senza il modello. *Fino alla v4.616 la carta era spenta e
 > «A breve» per ogni sport a blocchi; lo resta per gli altri.*
+> **[v4.780] (2026-12-12)** **«Nuovo piano», la tessera spuntata chiede le volte** (DECISIONI 2026-12-12 (15)): spuntata una
+> disciplina, la tessera dice «Quante volte a settimana?» al posto del nome, e il selettore delle volte entra con un battito.
+> *Fino alla v4.779 restava il nome, e il numero sotto non diceva a cosa si riferiva.*
 > **[v4.779] (2026-12-12)** **La proposta di un piano, mesi e settimane in un carosello** (DECISIONI 2026-12-12 (14)): i mesi
 > sono una carta che scorre di lato, una pagina per mese, con il nome fra le frecce, «Mese 1 di 2» e i pallini; le settimane
 > anche, con una riga che le riassume per disciplina e ogni allenamento in una tessera sua, i riposi piccoli fra l'una e

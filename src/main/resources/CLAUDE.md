@@ -683,7 +683,7 @@ perche' cambiano con gli scopi scelti.
   la freccia, «Indietro», il gesto del telefono (che tocca `a.back-link`, `indietro.js`) e quello del browser tornano al
   passo prima, mai all'inizio, e dal passo 1 si esce; **le risposte stanno in sessionStorage** e tornano su una pagina
   ricaricata o tornata indietro, mai quando il server ha già rimesso il modulo (un rifiuto, il ritorno dalla proposta, che
-  apre l'ultimo passo, con la freccia e con «No, cambio qualcosa»). La corsa è un passo suo, aperto, non una piega. Un passo
+  apre l'ultimo passo, con la freccia e con «No, cambio qualcosa»). La corsa è un passo suo, aperto, non una piega. **Una tessera spuntata dice «Quante volte a settimana?» al posto del nome**, e il selettore delle volte entra con un battito (12/12): il nome resta, nascosto alla vista, per il lettore di schermo. Un passo
   nuovo prende un numero, e se un rifiuto lo riapre entra nella tabella (`TheNewPlanStepsTest` legge i numeri dalla pagina).
   Un modulo solo, e **il passo lontano lo nasconde una classe** (`is-away`, con `inert`), **mai `[hidden]`**: le parti nascoste da
   una scelta spengono i loro campi, e un passo che si spegnesse uguale non manderebbe le sue risposte. Il riepilogo
