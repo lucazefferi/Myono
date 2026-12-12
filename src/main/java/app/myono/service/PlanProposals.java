@@ -237,7 +237,7 @@ public class PlanProposals {
         static final int MOST_NAMES = 3;
 
         public Key {
-            names = names == null ? List.of() : java.util.Collections.unmodifiableList(new ArrayList<>(names));
+            names = names == null ? List.of() : List.copyOf(names);
         }
 
         public boolean isLetter() {
@@ -263,7 +263,7 @@ public class PlanProposals {
      */
     public record Part(String sport, String sportName, List<String> names, int count) {
         public Part {
-            names = names == null ? List.of() : java.util.Collections.unmodifiableList(new ArrayList<>(names));
+            names = names == null ? List.of() : List.copyOf(names);
         }
 
         /** Whether the part is its discipline alone, «2 Calcio»: one name, and it is the discipline's word. */
@@ -275,7 +275,7 @@ public class PlanProposals {
     /** A day of a week of the proposal: its sessions, none on a day of rest. */
     public record Day(java.time.LocalDate day, List<PlanWeekView.Row> rows) {
         public Day {
-            rows = rows == null ? List.of() : java.util.Collections.unmodifiableList(new ArrayList<>(rows));
+            rows = rows == null ? List.of() : List.copyOf(rows);
         }
 
         public boolean isRest() {
