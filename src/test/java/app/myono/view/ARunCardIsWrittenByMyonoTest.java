@@ -50,7 +50,12 @@ class ARunCardIsWrittenByMyonoTest {
 
     private static String page(String sport, Map<String, Object> flash) {
         GymPages.Server server = new GymPages.Server();
-        server.controller.setRunDesigner(designer());
+        @SuppressWarnings("unchecked")
+        org.springframework.beans.factory.ObjectProvider<RunDesigner> provider =
+                mock(org.springframework.beans.factory.ObjectProvider.class);
+        RunDesigner designer = designer();
+        when(provider.getIfAvailable()).thenReturn(designer);
+        server.controller.setRunDesigner(provider);
         Map<String, Object> model = new HashMap<>(flash);
         assertThat(server.newPlan(sport, model)).isEqualTo("plan/new");
         return TemplatePages.main("plan/new", model);

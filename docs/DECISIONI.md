@@ -60876,4 +60876,9 @@ presa (si aggiorna la prova, citando la decisione) o se il codice aveva rotto un
 **Non fatto**: rimettere la CI a fermare l'unione. È una decisione di Davide del 27/11 e resta sua; la regola che vale è
 quella della skill `rilascio`, la suite intera verde in locale prima del commit, ed è quella che è saltata.
 
-**Prove**: la suite intera da pulito, verde.
+**Prove**: la suite intera da pulito, verde. Con Docker acceso anche le IT, e SpotBugs a zero: tre segnalazioni del ramo
+corrette (`RunDesigner` arriva al controller con un `ObjectProvider`, come `DailyCheckInService.setDoms`; due conversioni
+esplicite nel conto dei km) e l'eccezione del log di `saveExercise` (13/11) portata sulla firma che ha dal 10/12. Due IT
+dipendevano dal giorno o dal nuoto e sono corrette. **Restano rosse su `main` da prima, e non le correggo qui**: tre IT dei
+piani (`AHandMovedSessionStaysIT.aTestMovedByHandKeepsItsDate`, `APlanSitsBesideTheOthersIT`, due), dove riscrivere il
+piano aggiunge un test accanto a quello che l'atleta ha spostato a mano. Sono un difetto da capire a parte.

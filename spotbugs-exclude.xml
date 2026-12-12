@@ -250,6 +250,7 @@
   <Match>
     <Bug pattern="CRLF_INJECTION_LOGS"/>
     <Class name="app.myono.service.WorkoutSessionService"/>
-    <Method name="saveExercise" params="java.util.UUID,java.util.UUID,java.util.UUID,java.util.Map,java.util.UUID,java.lang.String,java.lang.String" returns="app.myono.service.WorkoutSessionService$ExerciseSave"/>
+    <!-- Dal 10/12 il log sta nella versione con il lato della serie (un lato alla volta): la stessa riga, la firma nuova. -->
+    <Method name="saveExercise" params="java.util.UUID,java.util.UUID,java.util.UUID,java.util.Map,java.util.UUID,app.myono.model.WorkoutSetLog$Side,java.lang.String,java.lang.String" returns="app.myono.service.WorkoutSessionService$ExerciseSave"/>
   </Match>
 </FindBugsFilter>

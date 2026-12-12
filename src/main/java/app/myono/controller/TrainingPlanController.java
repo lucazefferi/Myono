@@ -175,11 +175,13 @@ public class TrainingPlanController {
     }
 
     /** The coach that writes run and trail cards (12/12): without one, «Me la scrive Myono» stays «Soon» for them. */
-    private app.myono.service.RunDesigner runDesigner;
+    private org.springframework.beans.factory.ObjectProvider<app.myono.service.RunDesigner> runDesigners;
 
+    /** Through a provider, like DailyCheckInService.setDoms: the bean itself in a setter is EI_EXPOSE_REP2 for SpotBugs. */
     @org.springframework.beans.factory.annotation.Autowired(required = false)
-    public void setRunDesigner(app.myono.service.RunDesigner runDesigner) {
-        this.runDesigner = runDesigner;
+    public void setRunDesigner(
+            org.springframework.beans.factory.ObjectProvider<app.myono.service.RunDesigner> runDesigners) {
+        this.runDesigners = runDesigners;
     }
 
     public TrainingPlanController(
@@ -454,6 +456,7 @@ public class TrainingPlanController {
      * sentence with what was chosen.
      */
     private void runWrite(UUID userId, SportType sport, String strada, Model model) {
+        app.myono.service.RunDesigner runDesigner = runDesigners == null ? null : runDesigners.getIfAvailable();
         if (runDesigner == null || !app.myono.dto.RunBrief.SPORTS.contains(sport) || !runDesigner.isAvailable()) {
             return;
         }
