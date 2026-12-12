@@ -25,6 +25,7 @@ import app.myono.dto.TrainingPlanView;
 import app.myono.model.PlannedSession;
 import app.myono.model.PlannedStatus;
 import app.myono.model.SessionKind;
+import app.myono.model.WorkoutSession;
 import app.myono.repository.PlannedSessionRepository;
 import app.myono.repository.WorkoutSessionRepository;
 
@@ -112,6 +113,21 @@ public class ScheduledSessions {
             + " pain or an injury that still limits, lighter loads. If the facts say it was already eased or a change was proposed for that pain, say"
             + " whether that is enough rather than inventing another change. When it is today's session, this is the first"
             + " thing to say about today.\n";
+
+    /**
+     * A done session closed by another card of its sport (12/12): what was planned was not done, and the coach speaks of the card
+     * that was. In the boxes' fingerprint like the others.
+     */
+    public static final String DONE_WITH_ANOTHER = "  DONE WITH ANOTHER SCHEDULE: they did %s instead of the planned one."
+            + " Speak only of what they did, shown below; what was planned was not done.\n";
+
+    /**
+     * The test's session closed by a gym workout that was not the test (12/12, Luca: «in chat mi dice che oggi ho fatto il test
+     * e che ho caricato molto le gambe, ma non è assolutamente vero»). In the boxes' fingerprint like the others.
+     */
+    public static final String TEST_NOT_DONE = "  THE TEST \"%s\" WAS NOT DONE: the session of its day was closed by %s,"
+            + " which is not the test. Never say they did the test or any of its lifts; speak only of what they did, shown"
+            + " below.\n";
 
     /** I posti che fanno male oggi; vuoto nelle prove che costruiscono la classe a mano. */
     private org.springframework.beans.factory.ObjectProvider<OpenInjuries> hurts;
@@ -202,8 +218,11 @@ public class ScheduledSessions {
         if (rows.isEmpty()) {
             return;
         }
+        Map<UUID, List<WorkoutSession>> ranInstead = ranInstead(userId, rows, today, zone, marked);
         Set<UUID> planIds = rows.stream().map(PlannedSession::getPlanId).filter(java.util.Objects::nonNull)
                 .collect(Collectors.toCollection(LinkedHashSet::new));
+        ranInstead.values().stream().flatMap(List::stream).map(WorkoutSession::getPlanId)
+                .filter(java.util.Objects::nonNull).forEach(planIds::add);
         Map<UUID, SessionLoads.Load> byPlan = loads.ofPlans(userId, planIds);
         Map<String, SportLoad> named = namedOf(userId, rows);
         text.append(HEADER);
@@ -214,6 +233,26 @@ public class ScheduledSessions {
         Map<LocalDate, Set<SessionLoads.Region>> freshOn = new LinkedHashMap<>();
         for (PlannedSession row : rows) {
             Optional<MarkedDates.Race> test = MarkedDates.testOn(marked, row.getPlannedOn(), row.getSport());
+            List<WorkoutSession> ran = ranInstead.getOrDefault(row.getId(), List.of());
+            if (!ran.isEmpty()) {
+                SessionKind planned = WeekRearranger.kindOf(row.getSessionKind(), row.getSport(), row.getNote(),
+                        row.getDistanceKm(), null);
+                SessionLoads.Load load = ran.stream().map(WorkoutSession::getPlanId).filter(byPlan::containsKey)
+                        .findFirst().map(byPlan::get).orElseGet(() -> SessionLoads.ofSession(row.getSport(), planned, null));
+                loadedOn.computeIfAbsent(row.getPlannedOn(), day -> new ArrayList<>()).add(load);
+                String names = namesOf(ran);
+                text.append("- ").append(row.getPlannedOn()).append(row.getPlannedOn().equals(today) ? " (today) " : " (tomorrow) ")
+                        .append(row.getSport() == null ? "" : row.getSport().id()).append(", done\n")
+                        .append(test.isPresent() ? app.myono.util.TextTemplate.fill(TEST_NOT_DONE, test.get().title(), names)
+                                : app.myono.util.TextTemplate.fill(DONE_WITH_ANOTHER, names))
+                        .append("  loads: ").append(SessionLoads.describe(load)).append('\n');
+                hurtsMarked |= appendHurts(text, PainAdaptation.loadedBy(load), hurting);
+                for (UUID card : ran.stream().map(WorkoutSession::getPlanId).filter(java.util.Objects::nonNull)
+                        .distinct().toList()) {
+                    plans.find(userId, card).ifPresent(plan -> appendSchedule(text, userId, plan, zone, "  "));
+                }
+                continue;
+            }
             SessionKind kind = test.isPresent() ? SessionKind.QUALITY : WeekRearranger.kindOf(row.getSessionKind(),
                     row.getSport(), row.getNote(), row.getDistanceKm(), null);
             // Una scheda a blocchi non ha esercizi da cui leggere il carico: «nessun carico» sarebbe falso, e la seduta di
@@ -264,6 +303,58 @@ public class ScheduledSessions {
         if (hurtsMarked) {
             text.append(HURTS_TODAY);
         }
+    }
+
+    /**
+     * Today's test sessions closed by a workout that was not the test (12/12): for the Home's lines, which say the test of the
+     * day and must not say it done ({@code DashboardCommentService#appendPlannedOrTest}). Two queries, and only when called.
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, String> testsNotRun(UUID userId, LocalDate today, ZoneId zone, List<MarkedDates.Race> marked) {
+        List<PlannedSession> rows = rowsOf(userId, today).stream()
+                .filter(row -> MarkedDates.testOn(marked, row.getPlannedOn(), row.getSport()).isPresent()).toList();
+        Map<UUID, String> out = new LinkedHashMap<>();
+        ranInstead(userId, rows, today, zone, marked).forEach((id, ran) -> out.put(id, namesOf(ran)));
+        return out;
+    }
+
+    /** What was run, named for the coach: «"Parte alta B"», or a session without a schedule. */
+    static String namesOf(List<WorkoutSession> ran) {
+        return ran.stream().map(one -> one.getPlanName() == null || one.getPlanName().isBlank()
+                ? "a session without a schedule" : "\"" + one.getPlanName() + "\"").distinct()
+                .collect(Collectors.joining(" and "));
+    }
+
+    /**
+     * The app's gym sessions that closed a done session of today in place of its own card (12/12), by the session's id: the
+     * finished sessions of its sport that day, when none ran its card. For a strength test's session, when none is the test either
+     * ({@link StrengthTestCard#isTheTest}: since 07/11 a test done with another card counts by its lifts). One query, and none
+     * without such a session.
+     */
+    private Map<UUID, List<WorkoutSession>> ranInstead(UUID userId, List<PlannedSession> rows, LocalDate today, ZoneId zone,
+            List<MarkedDates.Race> marked) {
+        List<PlannedSession> done = rows.stream().filter(row -> row.getStatus() == PlannedStatus.DONE
+                && row.getPlanId() != null && row.getSport() != null && !row.getPlannedOn().isAfter(today)).toList();
+        if (done.isEmpty()) {
+            return Map.of();
+        }
+        List<WorkoutSession> finished = sessions.findByUserIdAndFinishedAtIsNotNullAndStartedAtBetweenOrderByStartedAtAsc(
+                userId, today.atStartOfDay(zone).toInstant(), today.plusDays(1).atStartOfDay(zone).toInstant());
+        Map<UUID, List<WorkoutSession>> out = new LinkedHashMap<>();
+        for (PlannedSession row : done) {
+            List<WorkoutSession> ofSport = finished.stream().filter(one -> one.getSport() == row.getSport()
+                    && row.getPlannedOn().equals(one.getStartedAt().atZone(zone).toLocalDate())).toList();
+            if (ofSport.isEmpty() || ofSport.stream().anyMatch(one -> row.getPlanId().equals(one.getPlanId()))) {
+                continue;
+            }
+            boolean aTest = MarkedDates.testOn(marked, row.getPlannedOn(), row.getSport()).isPresent();
+            if (aTest && (row.getSport() != app.myono.model.SportType.STRENGTH
+                    || StrengthTestCard.isTheTest(ofSport, row.getPlanId()))) {
+                continue;
+            }
+            out.put(row.getId(), ofSport);
+        }
+        return out;
     }
 
     /**

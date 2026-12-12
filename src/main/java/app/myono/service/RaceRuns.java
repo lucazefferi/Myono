@@ -132,7 +132,10 @@ public class RaceRuns {
     /**
      * Le corse delle gare che una pagina disegna con il loro foglio del risultato: per ognuna le attività del
      * suo giorno e quella collegata, e per un test di forza le alzate della seduta della sua scheda
-     * ({@link StrengthTestCard#liftsFor}). Una query sola per tutte, e due in più solo con un test di forza.
+     * ({@link StrengthTestCard#liftsFor}). Una query sola per tutte, e tre in più solo con un test di forza.
+     *
+     * <p>A strength test is not linked to a gym workout of its day that was not the test ({@link StrengthTestCard#notRunBy}),
+     * unless the athlete chose it: another card of the plan is not the test (12/12).
      */
     @Transactional(readOnly = true)
     public Map<UUID, RaceRun> forRaces(UUID userId, List<AthleteEventView> races) {
@@ -144,12 +147,16 @@ public class RaceRuns {
                 races.stream().map(AthleteEventView::eventOn).toList(), zone, MOST_ROWS);
         Map<UUID, app.myono.dto.ResultView.Test> lifts = strengthTestCard == null ? Map.of()
                 : strengthTestCard.liftsFor(userId, races);
+        java.util.Set<UUID> notRun = strengthTestCard == null ? java.util.Set.of()
+                : strengthTestCard.notRunBy(userId, races);
         Map<UUID, RaceRun> runs = new LinkedHashMap<>();
         for (AthleteEventView race : races) {
             List<ActivitySummary> sameDay = onTheirDays.stream()
                     .filter(run -> race.eventOn().equals(run.startTime().atZone(zone).toLocalDate()))
                     .toList();
-            runs.put(race.id(), new RaceRun(sameDay, linkedFrom(race, sameDay, zone), lifts.get(race.id())));
+            ActivitySummary linked = notRun.contains(race.id()) && !race.activityChosen() ? null
+                    : linkedFrom(race, sameDay, zone);
+            runs.put(race.id(), new RaceRun(sameDay, linked, lifts.get(race.id())));
         }
         return runs;
     }

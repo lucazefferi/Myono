@@ -1015,6 +1015,9 @@ public class DashboardCommentService {
                     // La seduta che è il test del suo giorno (13/11): il commento scritto prima metteva il test e il lungo
                     // di sabato uno accanto all'altro, e senza questa frase nell'impronta restava lì fino al test.
                     + MarkedDates.THE_TEST
+                    // A done session closed by another card, and a test that was not run (12/12): the coach said the test
+                    // was done, «con squat e stacco», over «Parte alta B».
+                    + ScheduledSessions.DONE_WITH_ANOTHER + ScheduledSessions.TEST_NOT_DONE
                     // I giorni di riposo senza le ore (13/11): un commento scritto prima parlava del tempo di un giorno.
                     + DaysOff.HEADER
                     // La forma del consiglio in testa e l'argomento di ogni riquadro (revisione del 22/11): erano scritti
@@ -2521,7 +2524,16 @@ public class DashboardCommentService {
                     .append(" never write that they missed today's session, and never name a")
                     .append(" discipline as \"today's\" when the athlete did not put it there.\n");
         } else {
-            todays.forEach(session -> appendPlannedOrTest(text, session, today, contents, tests));
+            Map<UUID, String> notRun = todays.stream().anyMatch(session -> session.isDone()
+                    && MarkedDates.testOn(tests, session.plannedOn(), session.sport()).isPresent())
+                    ? scheduled.testsNotRun(userId, today, now.zone(), tests) : Map.of();
+            todays.forEach(session -> {
+                if (notRun.containsKey(session.id())) {
+                    appendTestNotRun(text, session, notRun.get(session.id()), tests);
+                } else {
+                    appendPlannedOrTest(text, session, today, contents, tests);
+                }
+            });
             text.append("- That is today's plan, and nothing else is. Do not name another discipline")
                     .append(" as today's session.\n");
             /*
@@ -3076,6 +3088,17 @@ public class DashboardCommentService {
                 .limit(MAX_EXERCISES_IN_PROMPT)
                 .map(PlanExerciseView::name)
                 .collect(Collectors.joining(", "));
+    }
+
+    /**
+     * Today's test session closed by a workout that was not the test (12/12): said done, and the test not, without the test's
+     * schedule - its lifts read as what was done, and the coach said «squat e stacco» over «Parte alta B».
+     */
+    static void appendTestNotRun(StringBuilder text, PlannedSessionView session, String ran, List<MarkedDates.Race> tests) {
+        String title = MarkedDates.testOn(tests, session.plannedOn(), session.sport()).map(MarkedDates.Race::title).orElse("");
+        text.append("- TODAY (").append(session.plannedOn().getDayOfWeek().name().toLowerCase(Locale.ROOT)).append("): ")
+                .append(session.sport().name().toLowerCase(Locale.ROOT)).append(", done\n")
+                .append(app.myono.util.TextTemplate.fill(ScheduledSessions.TEST_NOT_DONE, title, ran));
     }
 
     /**
