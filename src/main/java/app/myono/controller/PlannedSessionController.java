@@ -22,7 +22,6 @@ import app.myono.model.SportType;
 import app.myono.security.CurrentUser;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.AthleteEventService;
-import app.myono.service.HistoryAndRecordsService;
 import app.myono.service.PlannedSessionService;
 import app.myono.service.TrainingPlanService;
 
@@ -107,9 +106,8 @@ public class PlannedSessionController {
      *     {@code allenamento} o {@code nota}, i fogli delle caselle del suo pannello (06/10). E' il
      *     collegamento di una casella per chi non ha lo script, e il ritorno di un foglio respinto
      *     ({@link #refuse}). Un altro valore, o senza la seduta, non apre niente.
-     * @param pagina la pagina di «Fuori da questa settimana», da zero, dieci righe l'una. Nullo e' la
-     *     prima, salvo che si arrivi da una seduta che sta in un'altra: allora e' quella. Una pagina
-     *     oltre la fine e' l'ultima ({@link Pages#within}).
+     * @param pagina the page of «Le prossime settimane», from zero, {@link #WEEKS_A_PAGE} weeks each. Null is the first,
+     *     unless the session asked for is on another: then that one. A page past the end is the last ({@link Pages#within}).
      * @param nuova presente quando il foglio «Nuova seduta» deve arrivare aperto: vuoto dalla riga
      *     «Programma una seduta» senza script e da «Aggiungi attivita'» della home, con il giorno dal
      *     {@code +} o dalla casella del mese. Il giorno non si crede oltre l'essere ristampato in un campo
@@ -272,35 +270,6 @@ public class PlannedSessionController {
         // drew, not a count of weeks, so the two cannot read two different todays (see
         // outsideTheWeek).
         var everyOutside = planned.outsideTheWeek(user.id(), bareWeek.get(0).day());
-        /*
-          «FUORI DA QUESTA SETTIMANA» SI SFOGLIA, dieci righe per volta (Luca, 28/09: «aggiungi una logica di
-          paginazione di 10 elementi per volta»): l'elenco arriva fino a un mese avanti piu' tutto cio' che
-          e' rimasto indietro, e ogni riga porta con se' il suo pannello - trenta righe erano trenta pannelli
-          in pagina. La lista e' gia' limitata dal servizio (una finestra, non uno storico), quindi si taglia
-          qui e non con una query. Il numero della pagina e' quello di casa (HistoryAndRecordsService.A_PAGE):
-          un pager che conta dieci di qua e trenta di la' e' un pager da imparare due volte.
-
-          La pagina la sceglie chi scrive l'indirizzo, e si limita: sotto zero e' la prima, oltre la fine e'
-          l'ultima - dopo aver eliminato l'ultima riga dell'ultima pagina si torna li', non su una pagina
-          vuota. Senza ?pagina= e con una seduta chiesta, e' la pagina che la contiene: il pannello che la
-          apre esiste solo se la riga e' in pagina, come per la settimana (weekOffsetOf).
-        */
-        int perPage = HistoryAndRecordsService.A_PAGE;
-        int lastPage = Math.max(0, (everyOutside.size() - 1) / perPage);
-        int wantedPage = pagina != null ? Pages.within(pagina) : pageOf(everyOutside, seduta, perPage);
-        int shownPage = Math.min(wantedPage, lastPage);
-        var outside = everyOutside.subList(Math.min(everyOutside.size(), shownPage * perPage),
-                Math.min(everyOutside.size(), (shownPage + 1) * perPage));
-        model.addAttribute("planned", outside);
-        model.addAttribute("plannedTotal", everyOutside.size());
-        model.addAttribute("plannedPage", shownPage);
-        // Le due frecce dell'elenco portano la settimana e il mese che si guardano (sfogliare l'elenco non
-        // deve riportare a oggi) e l'ancora, cosi' lo schermo resta sull'elenco.
-        model.addAttribute("plannedBack", shownPage > 0
-                ? agendaAt(week, centreMonth(mese), shownPage - 1) + "#fuori" : null);
-        model.addAttribute("plannedForward", shownPage < lastPage
-                ? agendaAt(week, centreMonth(mese), shownPage + 1) + "#fuori" : null);
-        rememberWhereTheAgendaIs(AGENDA_PAGE, shownPage);
         int centre = centreMonth(mese);
         var bareMonth = planned.month(user.id(), centre);
         LocalDate firstShown = earliest(bareWeek.get(0).day(), bareMonth.cells().get(0).day());
@@ -313,12 +282,37 @@ public class PlannedSessionController {
           Dall'intervallo che la pagina mostra, e non dalla finestra della home: il mese si sfoglia
           di un anno per parte, e una gara fuori da -60/+180 giorni spariva dal calendario (S-064).
         */
-        var marked = events.between(user.id(), firstShown, lastShown);
+        LocalDate today = athlete.now().today();
+        LocalDate reachesTo = PlannedSessionService.outsideReachesTo(today);
+        var marked = events.between(user.id(), earliest(firstShown, bareWeek.get(0).day().minusDays(7)),
+                latest(lastShown, reachesTo));
+        /*
+          «LE PROSSIME SETTIMANE» (11/12, the mock after Bevel's plan): the sessions outside the grid by week, a page of
+          WEEKS_A_PAGE weeks (it was ten rows, 28/09). The list reaches a month ahead plus what was left behind, so it is
+          one page almost always; the pager stays for the month that holds more. Without ?pagina= and with a session
+          asked, the page is the one that holds it: its panel exists only if its row is on the page.
+        */
+        var everyWeek = app.myono.dto.OutsideWeek.group(everyOutside, today, reachesTo, marked, seduta);
+        int lastPage = Math.max(0, (everyWeek.size() - 1) / WEEKS_A_PAGE);
+        int wantedPage = pagina != null ? Pages.within(pagina) : pageOf(everyWeek, seduta);
+        int shownPage = Math.min(wantedPage, lastPage);
+        var shownWeeks = everyWeek.subList(Math.min(everyWeek.size(), shownPage * WEEKS_A_PAGE),
+                Math.min(everyWeek.size(), (shownPage + 1) * WEEKS_A_PAGE));
+        model.addAttribute("plannedWeeks", shownWeeks);
+        model.addAttribute("plannedTotal", everyOutside.size());
+        model.addAttribute("plannedPage", shownPage);
+        // The two arrows carry the week and the month being looked at, and the anchor keeps the screen on the list.
+        model.addAttribute("plannedBack", shownPage > 0
+                ? agendaAt(week, centreMonth(mese), shownPage - 1) + "#fuori" : null);
+        model.addAttribute("plannedForward", shownPage < lastPage
+                ? agendaAt(week, centreMonth(mese), shownPage + 1) + "#fuori" : null);
+        rememberWhereTheAgendaIs(AGENDA_PAGE, shownPage);
         var agendaWeek = bareWeek.stream()
                 .map(slot -> slot.withEvents(marked))
                 .toList();
         model.addAttribute("agendaWeek", agendaWeek);
-        whereTheOpenSessionIs(agendaWeek, outside, model);
+        whereTheOpenSessionIs(agendaWeek,
+                shownWeeks.stream().flatMap(w -> w.sessions().stream()).toList(), model);
         model.addAttribute("agendaWeekRange",
                 weekRange(agendaWeek.get(0).day(), agendaWeek.get(6).day()));
         model.addAttribute("agendaHasRecorded",
@@ -368,14 +362,17 @@ public class PlannedSessionController {
         return Math.max(-FURTHEST_MONTH, Math.min(FURTHEST_MONTH, requested == null ? 0 : requested));
     }
 
-    /** La pagina che contiene la seduta chiesta, o la prima se non e' nell'elenco. */
-    private static int pageOf(List<app.myono.dto.PlannedSessionView> every, UUID session, int perPage) {
+    /** Weeks on a page of «Le prossime settimane»: a month, which is as far as the list reaches. */
+    static final int WEEKS_A_PAGE = 5;
+
+    /** The page that holds the week of the session asked for, or the first. */
+    private static int pageOf(List<app.myono.dto.OutsideWeek> weeks, UUID session) {
         if (session == null) {
             return 0;
         }
-        for (int i = 0; i < every.size(); i++) {
-            if (session.equals(every.get(i).id())) {
-                return i / perPage;
+        for (int i = 0; i < weeks.size(); i++) {
+            if (weeks.get(i).sessions().stream().anyMatch(s -> session.equals(s.id()))) {
+                return i / WEEKS_A_PAGE;
             }
         }
         return 0;
@@ -409,23 +406,10 @@ public class PlannedSessionController {
         }
     }
 
-    /**
-     * Il lunedi' e la domenica di una settimana, scritti come si leggono.
-     *
-     * <p>Il mese si nomina una volta sola quando i sette giorni ci stanno dentro — <i>"5 - 12
-     * ottobre"</i> — e due volte quando la settimana scavalca — <i>"29 settembre - 5 ottobre"</i>.
-     * Senza quella distinzione una settimana a cavallo direbbe "29 - 5 ottobre", che e' una data
-     * che non esiste.
-     *
-     * <p>Dai nomi dei mesi di Java e non da dodici chiavi per lingua: i nomi dei mesi non sono una
-     * cosa di cui questa applicazione debba mantenere una traduzione.
-     */
+    /** The agenda's week as it is read, by the same rule as the weeks of the list ({@link app.myono.dto.OutsideWeek#range}). */
     private static String weekRange(java.time.LocalDate monday, java.time.LocalDate sunday) {
-        java.util.Locale locale = org.springframework.context.i18n.LocaleContextHolder.getLocale();
-        var withMonth = java.time.format.DateTimeFormatter.ofPattern("d MMMM", locale);
-        var dayOnly = java.time.format.DateTimeFormatter.ofPattern("d", locale);
-        return (monday.getMonth() == sunday.getMonth() ? dayOnly : withMonth).format(monday)
-                + " – " + withMonth.format(sunday);
+        return app.myono.dto.OutsideWeek.range(monday, sunday,
+                org.springframework.context.i18n.LocaleContextHolder.getLocale());
     }
 
     /**

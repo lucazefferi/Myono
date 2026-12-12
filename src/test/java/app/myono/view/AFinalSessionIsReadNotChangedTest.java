@@ -31,8 +31,8 @@ class AFinalSessionIsReadNotChangedTest {
             OGGI.minusDays(3), SportType.RUNNING, new BigDecimal("8.0"), (short) 45, "Lento", PlannedStatus.SKIPPED);
 
     private static String page() {
-        return AgendaPages.planned(model -> model.put("planned",
-                List.of(DIECI_GIORNI_FA_APERTA, QUATTRO_GIORNI_FA_SALTATA, TRE_GIORNI_FA_SALTATA)));
+        return AgendaPages.planned(model -> AgendaPages.fuori(model,
+                DIECI_GIORNI_FA_APERTA, QUATTRO_GIORNI_FA_SALTATA, TRE_GIORNI_FA_SALTATA));
     }
 
     private static String sheetOf(String page, PlannedSessionView session) {

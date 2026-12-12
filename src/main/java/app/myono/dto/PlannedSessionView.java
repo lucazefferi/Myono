@@ -96,6 +96,11 @@ public record PlannedSessionView(
         return sport.name().toLowerCase(Locale.ROOT);
     }
 
+    /** The discipline's shape, by the rule the history and the last session read ({@link SportType#iconFor}). */
+    public String iconName() {
+        return SportType.iconFor(sportSuffix());
+    }
+
     /**
      * Il nome che l'atleta ha scritto per uno sport che l'app non ha («Motocross», 08/11), o null: le pagine scrivono
      * {@code ${s.ownName()} ?: #{'sport.' + ${s.sportSuffix()}}}, e dove l'atleta non ha scritto niente resta «Altro sport».

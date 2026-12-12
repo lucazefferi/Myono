@@ -17144,20 +17144,10 @@ button.plan-create-remove-exercise.badge-delete {
 .agenda-state-missed { color: var(--danger-ink); }
 .agenda-state-skipped { color: var(--mut2); }
 .agenda-state-on { color: var(--accent-text); }
-/* LO STATO IN CODA ALLA RIGA PICCOLA, come «Modifica» nella riga di una gara (.event-row-end): fatta,
-   saltata, non registrata. Stava in una colonna sua a destra del nome, e a 360 punti la colonna si
-   prendeva il nome - «Forza…» su «Forza A — spinta» (verifiche del 26/09). A destra resta il numero
-   dove c'e', e la X. Il resto della riga piccola cede prima di lui: lo stato non si taglia. */
-.agenda-row-line { display: flex; align-items: baseline; gap: .8em; }
-.agenda-row-line > .agenda-row-sub { flex: 0 1 auto; min-width: 0; }
-.agenda-row-end { flex: none; margin-left: auto; }
 /* I chilometri staccati dalla X (Davide, via Luca, 28/09: «magari stacca anche un po' i km dalla x»): la X si
    sposta di otto punti verso l'interno per stare in colonna con quella della carta «Ultima sessione», e i
    numeri le arrivavano addosso. Otto punti di margine dal lato del numero, e la X non si muove. */
 .agenda-row .record-time { margin-right: 8px; }
-/* Il foglio di una seduta fuori settimana sta dentro la sua riga (un <dialog>, chiuso non occupa niente; senza
-   script il server lo manda aperto, e allora e' un pannello sotto la riga: la riga va a capo). */
-.agenda-row { flex-wrap: wrap; }
 /* La X del pannello sotto la settimana e' un segno da 44, come quella del foglio. */
 .agenda-sheet-head > .orb-x { width: 44px; height: 44px; min-width: 44px; min-height: 44px; flex: 0 0 44px; margin: 0; }
 
@@ -17835,8 +17825,7 @@ html.scambio-fermo { overflow-anchor: none; }
    collegamento, e l'unico modo di chiudere il foglio: 44 per 44, come la X del foglio di una gara (verifica
    col dito del taglio 8, 27/09: misurata 34×31 su tutte le righe). */
 .record-tile.injury-row .checkin-dialog-head > .orb-x,
-.record-tile.pr-row .checkin-dialog-head > .orb-x,
-.record-tile.agenda-row .checkin-dialog-head > .orb-x {
+.record-tile.pr-row .checkin-dialog-head > .orb-x {
   width: 44px;
   height: 44px;
   min-width: 44px;
@@ -23038,3 +23027,108 @@ html.is-typing .actions-bar { visibility: hidden; }
 .plan-edit-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
 .plan-edit-toggle .ico { width: 18px; height: 18px; }
 .plan-edit-toggle.is-on { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+
+/* «LE PROSSIME SETTIMANE» (11/12, Luca, from the mock after Bevel's plan, with «font più piccoli» and more air): a framed card
+   per week, the face of the last workout's card, its head a fold with when, how many, the dates, a segment per session and
+   the totals; under it a row per day, the discipline in a dashed ring that fills when the session is done. */
+.coming-weeks { display: flex; flex-direction: column; gap: 16px; margin-top: 16px; }
+.coming-week {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface-2) 92%, transparent);
+  --solid: var(--surface-2);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
+}
+.coming-week-head { position: relative; display: grid; gap: 8px; padding: 16px; list-style: none; cursor: pointer; }
+.coming-week-head::-webkit-details-marker { display: none; }
+.coming-week-head::after {
+  content: "";
+  position: absolute;
+  right: 20px;
+  top: 36px;
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid var(--accent-text);
+  border-bottom: 2px solid var(--accent-text);
+  rotate: 45deg;
+}
+.coming-week[open] > .coming-week-head { border-bottom: 1px solid var(--line-soft); }
+.coming-week[open] > .coming-week-head::after { rotate: 225deg; top: 40px; }
+.coming-week-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-right: 24px; }
+.coming-week-kicker,
+.coming-week-count { font-family: var(--cond); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+.coming-week-kicker { color: var(--accent-text); }
+.coming-week-count { color: var(--mut); }
+.coming-week-dates { padding-right: 24px; font-size: 17px; font-weight: 500; line-height: 1.2; color: var(--ink); }
+.coming-week-bar { display: flex; gap: 4px; }
+.coming-week-bar > i { flex: 1; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 14%, transparent); }
+.coming-week-bar > i.is-lit { background: var(--accent); }
+.coming-week-totals { display: flex; gap: 16px; font-size: 12px; color: var(--mut); }
+.coming-week-totals > span,
+.coming-day-meta > span { display: inline-flex; align-items: center; gap: 4px; }
+.coming-week-totals b { font-weight: 400; color: var(--ink); }
+.coming-week-totals .ico,
+.coming-day-meta .ico { width: 13px; height: 13px; }
+.coming-week-days { margin: 0; padding: 4px 8px 8px; list-style: none; }
+.coming-day { list-style: none; border-bottom: 1px solid var(--line-soft); }
+.coming-week-days > :last-child { border-bottom: 0; }
+.coming-day.is-rest,
+.coming-day-open { display: flex; align-items: center; gap: 16px; padding: 16px 8px; }
+.coming-day-open,
+.coming-day-open:hover,
+.coming-day-open:focus { color: inherit; text-decoration: none; }
+.coming-day-ring {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 70%, transparent);
+  border-radius: 50%;
+  color: var(--accent-text);
+}
+.coming-day-ring > .ico,
+.coming-day-ring > span > .ico { width: 17px; height: 17px; display: block; }
+.coming-day.is-done .coming-day-ring { border-style: solid; border-color: var(--accent); }
+.coming-day.is-race .coming-day-ring { border-color: var(--corner-race); }
+.coming-day.is-test .coming-day-ring { border-color: var(--corner-test); }
+.coming-day.is-rest .coming-day-ring {
+  width: 28px;
+  height: 28px;
+  margin-inline: 4px;
+  border: 1px solid var(--line-soft);
+  font-family: var(--cond);
+  font-size: 10px;
+  color: var(--mut);
+}
+.coming-day-sign,
+.coming-day-tick {
+  position: absolute;
+  top: -4px;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  font-family: var(--cond);
+  font-size: 11px;
+}
+.coming-day.is-race .coming-day-sign { color: var(--corner-race); }
+.coming-day.is-test .coming-day-sign { color: var(--corner-test); }
+.coming-day-tick { top: auto; bottom: -4px; background: var(--accent); color: var(--on-accent); }
+.coming-day-sign .ico,
+.coming-day-tick .ico { width: 11px; height: 11px; }
+.coming-day-body { flex: 1 1 0; min-width: 0; display: grid; gap: 4px; }
+.coming-day-when { display: flex; flex-wrap: wrap; gap: 0 8px; font-family: var(--cond); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--mut); }
+.coming-day.is-race .coming-day-when { color: var(--corner-race); }
+/* The dot that parts the pieces is the sheet's, on the piece it parts: when a piece wraps the dot goes with it. */
+.coming-day-when > * + *::before { content: "\00b7"; margin-right: 8px; }
+.coming-day-state { color: var(--accent-text); }
+.coming-day.is-missed .coming-day-state { color: var(--corner-race); }
+.coming-day-name { overflow: hidden; font-size: 15px; line-height: 1.2; color: var(--ink); white-space: nowrap; text-overflow: ellipsis; }
+.coming-day-rest { font-size: 13px; color: var(--mut); }
+.coming-day-meta { display: flex; gap: 16px; font-size: 12px; color: var(--mut); }
+.coming-day-go { flex: none; padding-right: 4px; font-size: 20px; color: var(--accent-text); }

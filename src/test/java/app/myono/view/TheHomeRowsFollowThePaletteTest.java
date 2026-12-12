@@ -64,7 +64,8 @@ class TheHomeRowsFollowThePaletteTest {
             // il corpo del pannello - nuove del taglio e fuori elenco. Dal 06/10 le caselle del pannello al posto
             // della frase sopra la tendina.
             ".agenda-habits", ".agenda-empty", ".agenda-cell", ".agenda-manage-body",
-            ".agenda-row-end",
+            // «Le prossime settimane» (11/12), where the rows outside the week were (.agenda-row-end, gone with them).
+            ".coming-week", ".coming-day",
             // Il taglio 4a (le schede, 26/09): la riga della libreria e la sua riga di Myono, le
             // tre carte e il pannello della foto di /plans/new, l'occhiello della testata. (Il disco del
             // numero della scheda e' dal 05/10 quello del tracker, .session-exercise-n, qui sotto.)
