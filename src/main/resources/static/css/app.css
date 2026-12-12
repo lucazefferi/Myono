@@ -17936,13 +17936,20 @@ html.scambio-fermo { overflow-anchor: none; }
    (11/12, Luca: «le stelline del valuta devono essere animate come quelle del box nutrizione»). */
 .box-ask-icon .ico path { transform-box: fill-box; transform-origin: center; animation: magic-twinkle 2.4s ease-in-out infinite; }
 .box-ask-icon .ico path + path { animation-delay: 1.2s; }
+/* Le stelline di ogni comando che usa il modello (12/12, Luca: «ogni comando che consuma AI deve avere stelline»): davanti alla
+   parola, nel colore della parola, e brillano come le altre. */
+.ai-mark { display: inline-flex; flex: none; align-items: center; }
+.ai-mark .ico { display: block; width: 18px; height: 18px; }
+.ai-mark .ico path { transform-box: fill-box; transform-origin: center; animation: magic-twinkle 2.4s ease-in-out infinite; }
+.ai-mark .ico path + path { animation-delay: 1.2s; }
 @keyframes magic-twinkle {
   0%, 100% { opacity: 1; scale: 1; }
   50% { opacity: .35; scale: .55; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ico-magic path,
-  .box-ask-icon .ico path { animation: none; }
+  .box-ask-icon .ico path,
+  .ai-mark .ico path { animation: none; }
 }
 
 /* SENZA SCRIPT un foglio che il server manda aperto e' un pannello nel flusso (checkin.css), e qui sta
