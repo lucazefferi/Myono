@@ -84,7 +84,8 @@ public class GymCatalogue {
             "double-kettlebell-overhead-carry", "double-db-overhead-carry", "kettlebell-overhead-hold",
             "kettlebell-lunge-press", "kettlebell-offset-reverse-lunge-and-press", "kettlebell-windmills",
             "kettlebell-overhead-tricep-extension", "ring-dead-hang", "hanging-l-sit", "battle-rope-double-slam",
-            "kettlebell-halo");
+            "kettlebell-halo", "ez-bar-overhead-extension", "single-arm-dumbbell-overhead-tricep-extension",
+            "hanging-knee-raise", "db-overhead-carry");
 
     /** Il luogo più povero prima: un esercizio si fa dove c'è il suo luogo o uno più ricco. */
     static final List<GymPlace> PLACES = List.of(GymPlace.BODYWEIGHT, GymPlace.HOME_DUMBBELLS,

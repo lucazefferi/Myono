@@ -63,6 +63,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-23 (10) — La home apre con 50 istruzioni: le schede e gli obiettivi letti una volta
 - 2026-11-12 (6) — La CI parte solo sulle pull request verso `main`, e su `main` si arriva solo da lì: verde, rivista, con l'ok di Luca
 - 2026-11-13 (3) — La CI è quella di Fedelix: l'immagine passa da Trivy, le librerie da Dependency-Check, la storia da Gitleaks, e SpotBugs per ora scrive senza bloccare
+- 2026-12-12 (5) — Main aveva 24 prove rosse: due difetti veri, regole della casa rotte nel foglio di stile, e prove rimaste indietro
 
 ### Il coach e il modello
 
@@ -60840,3 +60841,33 @@ secondi, i carichi con la cintura) e, sulle schede che scrive Myono, *«Anche ca
 calisthenics senza il corpo libero); `WhereTheAthleteTrainsTest` legge il vincolo dall'ultima migrazione che lo scrive (V284, non
 più V253); `TheGoalComesInScreensTest` con i quattro luoghi; `AGymRecordNameOffersTheCatalogueTest` conta le aree offerte, senza
 il nuoto.
+
+## 2026-12-12 (5) — Main aveva 24 prove rosse: due difetti veri, regole della casa rotte nel foglio di stile, e prove rimaste indietro
+
+Il 12/12, riprendendo il ramo `schede-corsa-modello`, la suite intera aveva 28 prove rosse: 4 erano del ramo, e **24 erano
+rosse anche su `main`**. Da quando la CI non ferma l'unione (27/11) sono arrivate su `main` una dopo l'altra, quasi tutte
+con i commit del 10 e dell'11/12 (la seduta più corta, la seduta finita come scheda corta, la fotocamera del pasto). Luca:
+*«Sistema te le prove rosse poi push»*. Una per una, la domanda è stata se la prova era indietro rispetto a una decisione
+presa (si aggiorna la prova, citando la decisione) o se il codice aveva rotto una regola (si corregge il codice).
+
+- **Due difetti veri nei template.** In «Modifica» della scheda (`plan-builder.html`) l'icona della matita aveva il
+  `th:unless` sullo stesso tag del `th:replace`, che pesa di più: la condizione non decideva niente e la matita restava
+  anche a modifica aperta (`FragmentPrecedenceTest`). La galleria della fotocamera del pasto non diceva quante foto si
+  possono scegliere (`data-files-most`, `EveryFileChooserHasItsMostTest`): ora lo dice, come ogni altro scelta-file.
+- **Regole della casa rotte nel foglio di stile**: distanze fuori dalla scala dell'8 (la riga dei comandi, «Muscoli al
+  lavoro», la scheda corta della seduta finita), tre testi a peso 500 e 600 che non sono titoli, il bagliore colorato
+  sotto «Termina», e `.replan-week-day` scritta due volte. Corretti nel CSS; a occhio non cambia quasi niente, qualche
+  pixel di spazio.
+- **Registri non aggiornati**: le firme delle migrazioni V280-V283, i 180 id del catalogo pubblicati il 10/12, e quattro
+  esercizi sopra la testa che `GymCatalogue.OVERHEAD` non teneva lontani da una spalla dolorante.
+  E due testi che nessuna schermata dice più, tolti dai due file dei messaggi: «Note» della scheda e «Sostituisci per
+  oggi», diventato «Sostituisci» il 10/12 (`UnusedMessageKeyTest`).
+- **Prove rimaste indietro** rispetto a decisioni prese: «Sostituisci» e «Come si fa» al posto delle scritte lunghe e la
+  riga dei tre comandi con «Trend» (10/12), la riga per rispondere sotto ogni lettura del coach (10/12 (9)), il
+  riepilogo del coach dentro «Muscoli al lavoro», le pastiglie e la testata dell'alimentazione che aprono lo storico, le
+  spunte del lato sinistro e destro (11/12), le carte degli esercizi che si disegnano solo a seduta aperta (11/12).
+
+**Non fatto**: rimettere la CI a fermare l'unione. È una decisione di Davide del 27/11 e resta sua; la regola che vale è
+quella della skill `rilascio`, la suite intera verde in locale prima del commit, ed è quella che è saltata.
+
+**Prove**: la suite intera da pulito, verde.

@@ -7626,11 +7626,11 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
 .session-exercise > .session-tools {
   display: grid;
   grid-template-columns: minmax(0, 10fr) minmax(0, 13fr) minmax(0, 9fr);
-  gap: 6px;
-  margin: 4px 0 12px;
+  gap: 8px;
+  margin: 4px 0 16px;
 }
 .session-tools > .session-how { grid-column: 1 / -1; grid-row: 1; min-width: 0; }
-.session-tools > .session-how > summary { width: calc((100% - 12px) * 10 / 32); list-style: none; }
+.session-tools > .session-how > summary { width: calc((100% - 16px) * 10 / 32); list-style: none; }
 .session-tools > .session-how > summary::-webkit-details-marker { display: none; }
 .session-tools > .session-how > summary::marker { content: ""; }
 .session-tools > .session-swap { grid-column: 1; grid-row: 1; align-self: start; display: flex; align-items: center; gap: 4px;
@@ -7648,10 +7648,10 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
 .session-single {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-height: 44px;
   margin: 0 0 4px;
-  padding: 0 12px;
+  padding: 0 16px;
   border: 1px solid var(--line-soft);
   border-radius: 12px;
   font-size: 15px;
@@ -11184,7 +11184,7 @@ body.is-dragging-session * {
    date is - the T of a test, the flag of a race, the star of another event - one per cell, in its top right corner (bottom right for an hour on 11/12, then «Rimettile in alto a dx»). A test
    is its session, and the shape is the test's yellow; the flag is the red of the race's corner, the star the second colour. */
 .sport-ink.agenda-month-sport.is-test { color: var(--corner-test); }
-.agenda-month-sign { display: flex; align-items: center; font-family: var(--cond); font-weight: 500; line-height: 1; }
+.agenda-month-sign { display: flex; align-items: center; font-family: var(--cond); font-weight: 400; line-height: 1; }
 .agenda-month-sports > .agenda-month-sign { position: absolute; right: 3px; top: 3px; font-size: 14px; }
 .agenda-month-sign > svg.ico { width: 13px; height: 13px; }
 /* With a sign the shapes step down, so the top corners are the day number's and the sign's. */
@@ -20482,11 +20482,10 @@ fieldset.effort-rating { display: block; border: 0; padding: 0; margin: 0; min-w
    giorno dove non c'è niente. Oggi ha il bordo dell'accento. */
 .replan-week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0 0 16px; padding: 0;
   list-style: none; }
-.replan-week-day { display: flex; align-items: center; justify-content: center; min-width: 0; height: 44px;
+/* The sign of a date sits in the top right corner of the day, as in the month (11/12): hence the position. */
+.replan-week-day { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; height: 44px;
   border: 1px solid var(--line); border-radius: 12px; background: var(--field); color: var(--mut); }
 .replan-week-day.is-today { border-color: var(--accent-line); }
-/* The sign of a date sits in the top right corner of the day, as in the month (11/12). */
-.replan-week-day { position: relative; }
 .replan-week-l { font-family: var(--cond); font-size: 13px; letter-spacing: 1px; }
 .replan-hint { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: var(--mut); }
 .replan-sheet .card.adapt-card { margin-top: 24px; padding-left: 8px; padding-right: 8px; }
@@ -22843,7 +22842,7 @@ details.plan-create-exercise-card[data-block-kind][open] {
    riga bassa vale per ogni carta chiusa.
    ------------------------------------------------------------------------- */
 .session-row-no { display: none; }
-details.session-exercise:not([open]) { padding-top: 12px; padding-bottom: 12px; }
+details.session-exercise:not([open]) { padding-top: 8px; padding-bottom: 8px; }
 details.session-exercise:not([open]) > summary > .exercise-thumb,
 details.session-exercise:not([open]) > summary .exercise-order { display: none; }
 /* Il nome resta accanto al numero (10/12, Davide, con la cattura di «Flessioni delle braccia - presa a martello» finito sotto
@@ -22854,7 +22853,7 @@ details.session-exercise:not([open]) > summary > h3 {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   min-width: 0;
   font-size: 17px;
 }
@@ -22901,15 +22900,15 @@ details.session-exercise:not([open]) > summary > .session-source > .badge-conclu
    ------------------------------------------------------------------------- */
 .muscle-map-eyebrow { margin: 0; }
 /* «Cosa hai allenato» a sinistra, il tonnellaggio a destra sopra la figura di dietro (11/12). */
-.muscle-map-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0 0 8px; }
-.muscle-map-total { margin: 0; display: grid; justify-items: end; gap: 2px; text-align: right; }
+.muscle-map-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+.muscle-map-total { margin: 0; display: grid; justify-items: end; gap: 4px; text-align: right; }
 .muscle-map-total > .eyebrow { margin: 0; }
-.muscle-map-total > strong { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; color: var(--ink); }
+.muscle-map-total > strong { font-size: 22px; font-weight: 400; font-variant-numeric: tabular-nums; line-height: 1.1; color: var(--ink); }
 .muscle-map-figures { display: flex; justify-content: space-around; gap: 8px; }
 .muscle-map-figure { margin: 0; text-align: center; flex: 1 1 0; min-width: 0; }
 .muscle-map-figure > svg { display: block; width: auto; height: 300px; max-width: 100%; margin: 0 auto; }
 .muscle-map-figure > figcaption {
-  margin-top: 6px;
+  margin-top: 8px;
   font-family: var(--cond);
   font-size: 12px;
   letter-spacing: 1.4px;
@@ -22917,24 +22916,24 @@ details.session-exercise:not([open]) > summary > .session-source > .badge-conclu
   color: var(--mut);
 }
 .muscle-map-heat { mix-blend-mode: multiply; opacity: .94; }
-.muscle-map-scale { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 12px; color: var(--mut); }
+.muscle-map-scale { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 12px; color: var(--mut); }
 .muscle-map-bar {
   flex: 1;
   height: 8px;
   border-radius: 4px;
   background: linear-gradient(90deg, #3d7bff, #ffc828 35%, #ff801e 68%, #f01e32);
 }
-.muscle-map-list { list-style: none; margin: 12px 0 0; padding: 0; }
+.muscle-map-list { list-style: none; margin: 16px 0 0; padding: 0; }
 .muscle-map-row {
   display: grid;
   grid-template-columns: 12px minmax(0, 1fr) 48px 76px;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-height: 40px;
   border-bottom: 1px solid var(--line-soft);
   font-size: 15px;
 }
-.muscle-map-row > b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+.muscle-map-row > b { font-weight: 400; text-align: right; font-variant-numeric: tabular-nums; }
 .muscle-map-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .muscle-map-kg { text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .muscle-map-dot { display: block; width: 12px; height: 12px; }
@@ -22955,7 +22954,7 @@ html.is-typing .bottom-bar,
 html.is-typing .actions-bar { visibility: hidden; }
 /* Il riepilogo del coach dentro «Muscoli al lavoro» (10/12, Davide: «massimo due righe poi bottone leggi tutto come commento
    home»): la piega dei pareri della Home, a due righe invece di tre, senza la cornice di un riquadro suo dentro alla carta. */
-.muscle-map .ai-summary-box { margin-top: 14px; }
+.muscle-map .ai-summary-box { margin-top: 16px; }
 .muscle-map .ai-summary { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
 /* Tre righe, la terza sfumata (Davide, 11/12: «Commento tre righe, la terza sfumata»; fino al 10/12 sera erano due righe piene):
    il taglio cade alla fine della terza riga, che sfuma tutta, e il primo paragrafo non ha margine sopra. */
@@ -22967,7 +22966,7 @@ html.is-typing .actions-bar { visibility: hidden; }
   }
   .ai-summary.advice-fold .ai-feedback-body > :first-child { margin-top: 0; }
 }
-.ai-summary .ai-feedback-foot { margin-top: 6px; }
+.ai-summary .ai-feedback-foot { margin-top: 8px; }
 .muscle-map .ai-summary-box { padding: 0; border: 0; background: none; box-shadow: none; }
 .muscle-map .ai-summary .ai-feedback-body { padding: 0; border: 0; background: none; box-shadow: none; font-size: 15px; line-height: 1.5; }
 .muscle-map .ai-summary .ai-feedback-foot { margin-top: 4px; padding: 0; }
@@ -22976,7 +22975,7 @@ html.is-typing .actions-bar { visibility: hidden; }
 .session-muscle-select.is-empty { color: var(--mut); border-color: var(--accent-line); }
 /* La stessa domanda sulla carta di una scheda (fragments/muscle-ask.html). */
 .muscle-ask[hidden] { display: none; }
-.muscle-ask { display: grid; gap: 6px; margin: 12px 0 0; }
+.muscle-ask { display: grid; gap: 8px; margin: 16px 0 0; }
 
 /*
   Il gradiente del mock A (10/12, Davide: «nel mock A c'era gradiente di colori nei bottoni, qua no»): dall'accento al
@@ -22990,15 +22989,12 @@ html.is-typing .actions-bar { visibility: hidden; }
     linear-gradient(rgb(8 10 22 / .28), rgb(8 10 22 / .28)),
     linear-gradient(90deg, var(--accent), var(--accent-2));
   text-shadow: 0 1px 2px rgb(0 0 0 / .6), 0 0 12px rgb(0 0 0 / .35);
-  font-weight: 500;
   /* Dal bordo, senza ripetersi (10/12, Davide, con le due estremita' cerchiate): con l'origine nel riquadro interno il
      gradiente ricominciava nel bordo trasparente di 1,5 punti, e ai due capi si vedeva una striscia dell'altro colore. */
   background-origin: border-box;
   background-repeat: no-repeat;
   border-color: transparent;
   color: #fff;
-  box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--accent) 70%, transparent),
-              0 10px 26px -14px color-mix(in srgb, var(--accent-2) 70%, transparent);
 }
 /* La barra delle serie no: sempre nel colore dell'accento, mai a gradiente (10/12, Davide, sulla seduta finita: «Queste
    devono sempre essere color accento mai gradiente, fa schifo»). */
@@ -23024,7 +23020,7 @@ html.is-typing .actions-bar { visibility: hidden; }
    righe; spenta, in grigio, quella senza una serie fatta, come una serie non fatta dentro a una riga aperta. */
 .session-recap {
   margin: 0 0 16px;
-  padding: 4px 12px;
+  padding: 4px 16px;
   list-style: none;
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -23036,7 +23032,7 @@ html.is-typing .actions-bar { visibility: hidden; }
   display: grid;
   grid-template-columns: 32px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-height: 48px;
   list-style: none;
   cursor: pointer;
@@ -23046,17 +23042,17 @@ html.is-typing .actions-bar { visibility: hidden; }
 .session-recap-head .exercise-thumb .ico { width: 18px; height: 18px; }
 .session-recap-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; color: var(--ink); }
 .session-recap-meta { font-size: 14px; color: var(--mut); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.session-recap-sets { margin: 0 0 10px 42px; padding: 0; list-style: none; display: grid; gap: 4px; }
-.session-recap-sets > li { display: flex; gap: 10px; font-size: 14.5px; font-variant-numeric: tabular-nums; color: var(--ink); }
+.session-recap-sets { margin: 0 0 8px 40px; padding: 0; list-style: none; display: grid; gap: 4px; }
+.session-recap-sets > li { display: flex; gap: 8px; font-size: 14.5px; font-variant-numeric: tabular-nums; color: var(--ink); }
 .session-recap-set-no { width: 16px; color: var(--mut); }
-.session-recap-note { margin: 0 0 10px 42px; font-size: 13.5px; }
+.session-recap-note { margin: 0 0 8px 40px; font-size: 13.5px; }
 .session-recap-row.is-skipped .session-recap-head,
 .session-recap-sets > li.is-skipped { opacity: .42; filter: grayscale(1); }
-.session-recap-tools { margin: 0 0 12px 42px; display: flex; }
+.session-recap-tools { margin: 0 0 16px 40px; display: flex; }
 .session-recap-tools > .session-tool { min-height: 44px; padding-inline: 16px; }
 /* «Braccio singolo» / «Gamba singola» sulla carta della scheda (11/12). */
 .plan-create-single[hidden] { display: none; }
-.plan-create-single { margin: 12px 0 0; }
+.plan-create-single { margin: 16px 0 0; }
 /* La scheda in lettura (11/12): i comandi che la cambiano non ci sono, finche' non si preme «Modifica». I campi restano, in
    sola lettura (app.js), senza il contorno di una casella da scrivere. */
 .plan-gym-draft.is-reading :is(.plan-create-add-exercise, .plan-create-remove-exercise-wrap, .session-add-set,
@@ -23069,7 +23065,7 @@ html.is-typing .actions-bar { visibility: hidden; }
   background: transparent;
   box-shadow: none;
 }
-.plan-edit-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+.plan-edit-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; }
 .plan-edit-toggle .ico { width: 18px; height: 18px; }
 .plan-edit-toggle.is-on { background: var(--accent); color: var(--on-accent); border-color: transparent; }
 

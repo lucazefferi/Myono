@@ -175,8 +175,10 @@ class TheHomeHoldsTheMonitorTest {
             assertThat(head).as("la testata sulla home, con %d kcal di allenamento", burned).isNotEmpty()
                     .contains(burned > 0 ? "Calorie effettive" : "Calorie assunte")
                     .containsPattern(">" + (burned > 0 ? 1060 - burned : 1060) + "<");
-            assertThat(head).isEqualTo(TemplatePages.element(onTheFoodPage, "class=\"nutrition-head"));
-            assertThat(TemplatePages.element(onTheHome, "class=\"macro-rings\""))
+            // Dal 10/12 la testata e le pastiglie aprono lo storico della pagina in cui stanno (data-opens-history): a meno
+            // di quel collegamento, sono le stesse.
+            assertThat(toTheFoodPage(head)).isEqualTo(TemplatePages.element(onTheFoodPage, "class=\"nutrition-head"));
+            assertThat(toTheFoodPage(TemplatePages.element(onTheHome, "class=\"macro-rings\"")))
                     .isEqualTo(TemplatePages.element(onTheFoodPage, "class=\"macro-rings\""));
         }
     }
