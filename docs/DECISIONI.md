@@ -664,6 +664,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-12 (12) — «Nuovo piano», una domanda per passo: avanti al tocco, indietro sempre al passo prima, le risposte tenute
 - 2026-12-12 (13) — La proposta di un piano dice ogni giorno: la legenda sopra, il fumetto toccando un giorno, le settimane sotto; e uno sport scritto varia
 - 2026-12-12 (14) — La proposta di un piano, mesi e settimane in un carosello ciascuno; ogni allenamento una tessera
+- 2026-12-12 (15) — «Nuovo piano»: una tessera spuntata chiede «Quante volte a settimana?» al posto del nome, e le volte entrano con un battito
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
 
 ### Nutrizione, peso, check-up e salute
@@ -61189,3 +61190,23 @@ nell'accento sopra la casella (a 360 la casella del sabato lo mandava fuori sche
 secondo giro),
 `TheProposalIsTheMonthTest.theOthersAreDimmedAndTheDroppedAreSaid` (le sedute d'altri nella legenda). Il fumetto con un dito
 vero (CDP) in Bento e Galassia a 360: si apre, un altro giorno lo sostituisce, un tocco fuori lo chiude.
+
+## 2026-12-12 (15) — «Nuovo piano»: una tessera spuntata chiede «Quante volte a settimana?» al posto del nome, e le volte entrano con un battito
+
+Luca, sulla v1.31.0 con la tessera dell'OCR spuntata e il nome cerchiato: *«Quando seleziono una disciplina il nome deve
+diventare "quante volte a settimana?" Sennò non si capisce a cosa si riferisce il numero. E dagli in animazione di entrata
+tipo battito che si espande e poi torna dimensione normale»*, e subito dopo: *«Animazione al selettore dei numeri non alla
+scritta»*.
+
+- Spuntata, la tessera del passo «Quali sport?» mostra «Quante volte a settimana?» (`trainingPlan.form.times.ask`) dove c'era
+  il nome; il nome resta nel markup, nascosto solo alla vista, perché è il nome della casella per un lettore di schermo (la
+  domanda ha `aria-hidden`). A 16 punti su due righe, e lontana dal cerchio della spunta: a 17 su due righe ci finiva sotto.
+- Il selettore − N + entra con un battito: da 0,9 a 1,08 e torna a 1, in `--motion-big` con `--ease-snap` (`plan-times-beat`,
+  sulla proprietà `scale`); spento con «riduci movimento». La scritta non si muove.
+- Senza script le tessere restano come prima, con il nome e le volte sotto: la domanda c'è solo dove lo script fa i passi
+  (`is-stepped`).
+- Non si fa: animare di nuovo il selettore quando si cambia il numero. Il battito è l'ingresso; il tocco su − e + batte già da sé.
+
+**Prove**: `ThePlansPagesRenderTest.theNewPlanFormRenders` (una domanda per tessera, e le due regole del foglio di stile), vista
+rossa senza la domanda nel template. Col dito vero a 390, Bento e Galassia: spuntata l'OCR, la domanda al posto del nome, e il
+selettore misurato a 0,9, 1,09, 1,0 nei primi 400 ms.
