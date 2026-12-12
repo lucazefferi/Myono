@@ -3435,6 +3435,9 @@ informativo senza vendor lock-in.
 > aerobico; per il CrossFit «For time» e «Intenso»); Myono prende dal catalogo degli allenamenti quello per il livello e il luogo
 > dell'atleta e apre il passo «Scheda» già riempito, con «Un altro». Senza il modello. *Fino alla v4.616 la carta era spenta e
 > «A breve» per ogni sport a blocchi; lo resta per gli altri.*
+> **[v4.771] (2026-12-12)** **Le pastiglie di scelta sono una griglia a colonne uguali**, alte uguale, con la parola com'è
+> scritta e la scelta col bordo nell'accento; **ogni comando che usa il modello ha le tre stelline**, che brillano (DECISIONI
+> 2026-12-12 (2)). *Fino alla v4.770 le pastiglie andavano a capo a scalini, e le stelline c'erano solo su «Valuta» e sul cibo.*
 > **[v4.770] (2026-12-12)** **«Me la scrive Myono» per la corsa e il trail la scrive il modello** (DECISIONI 2026-12-12 (1)):
 > la carta si sceglie e apre un pannello con la seduta (Zona 2, Facile, Lungo, Progressivo, Soglia, Ripetute, Fartlek, Salite,
 > Scegli tu; il trail Zona 2, Facile, Lungo, Salite, Scegli tu), **i km o il tempo** - due tendine, quella che non si usa è grigia -

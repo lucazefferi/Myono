@@ -509,7 +509,8 @@
                           data-photo-watch data-photo-one-by-one data-read-seconds="4"
                           th:attr="data-photo-sending=#{photo.sending},data-photo-lost=#{photo.lost},data-photo-sending-many=#{photo.sending.many},data-photo-lost-many=#{photo.lost.many}">
                         <label class="record-open" th:for="${'carica-foto-' + sid}" th:classappend="${photosOff != null} ? 'photo-off'" th:attr="aria-disabled=${photosOff != null} ? 'true' : null">
-                            <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('camera')}"></span></span>
+                            <!--/* Lo screenshot lo legge il modello: le stelline (12/12, ogni comando che lo usa le ha). */-->
+                            <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
                             <span class="record-head">
                                 <span class="record-what" th:text="#{lastSession.addData.screenshot}">Upload a screenshot of the data</span>
                                 <span class="record-sub" th:text="#{lastSession.addData.screenshot.sub}">From the watch or its app</span>

@@ -145,10 +145,7 @@
                     </span>
                 </div>
 
-                <button class="btn btn-primary btn-block" type="submit"
-                        th:text="#{onboarding.gym.writeNow}">
-                    Have Myono write it
-                </button>
+                <button class="btn btn-primary btn-block" type="submit"><span class="ai-mark" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span><span th:text="#{onboarding.gym.writeNow}">Have Myono write it</span></button>
                 <p class="waiting-wrap" id="gym-write-wait" hidden>
                     <th:block th:replace="~{fragments/waiting :: wait('sheet', #{onboarding.gym.writing})}"></th:block>
                 </p>
@@ -207,8 +204,8 @@
                     <p class="magic-fill-chosen" hidden th:attr="data-many=#{photo.chosen.many}"></p>
                     <th:block th:if="${photosOff != null}"><div th:replace="~{fragments/plan-limit :: photos(${photosOff})}"></div></th:block>
                     <div th:id="${'gym-day-error-' + k}" data-photo-lost-here></div>
-                    <button class="btn btn-secondary" type="submit" th:text="#{plan.scan.submit}"
-                            th:disabled="${photosOff != null}">Analyse</button>
+                    <button class="btn btn-secondary" type="submit"
+                            th:disabled="${photosOff != null}"><span class="ai-mark" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span><span th:text="#{plan.scan.submit}">Analyse</span></button>
                     <p class="magic-fill-status waiting-wrap htmx-indicator" th:id="${'gym-day-wait-' + k}">
                         <th:block th:replace="~{fragments/waiting :: wait('runner', #{plan.scan.analyzing})}"></th:block>
                     </p>
