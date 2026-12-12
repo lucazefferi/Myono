@@ -691,7 +691,7 @@
     <!--/* Il selettore di Galleria e File, dentro al foglio (10/12, Davide: «se premo galleria deve aprire pop-up sempre sulla
          schermata della scan, e una volta selezionate le foto e premuto la spunta [...] partire in automatico la stima come
          per la foto scattata»): si apre sopra l'inquadratura, e le foto scelte passano nel campo del modulo come lo scatto. */-->
-    <input type="file" class="sr-only" multiple tabindex="-1" aria-hidden="true" data-cam-picker>
+    <input type="file" class="sr-only" multiple tabindex="-1" aria-hidden="true" data-cam-picker th:with="filesMost=${T(app.myono.controller.PhotoIntake).MEAL.photos()}" th:attr="data-files-most=${filesMost},data-files-most-said=#{photo.most.chosen}">
     <div class="cam-bar">
         <button type="button" class="cam-opt" data-cam-pick="gallery" data-cam-accept="image/*">
             <span class="cam-opt-ico"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"

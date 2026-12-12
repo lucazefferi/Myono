@@ -271,7 +271,10 @@ class TheLoadTrendOpensFromTheCardTest {
                     .contains(caso.tratto())
                     .as("%s: con il suo nome per chi non lo vede", caso.classe())
                     .contains(caso.etichetta());
-            assertThat(voce.split("<svg", -1).length - 1)
+            // Dal 10/12 la voce è il comando «Trend» con la sua icona (le barre): si contano le icone del segno, non
+            // quelle del bottone.
+            String segno = voce.substring(voce.indexOf("trend-badge"));
+            assertThat(segno.split("<svg", -1).length - 1)
                     .as("%s: un'icona sola - con due th:if sullo stesso tag ne uscirebbero due",
                             caso.classe())
                     .isEqualTo(1);
