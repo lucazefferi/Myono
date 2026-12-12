@@ -17934,22 +17934,22 @@ html.scambio-fermo { overflow-anchor: none; }
 .ico-magic .magic-3 { animation-delay: 1.2s; }
 /* The stars of the two asks of the home - «Valuta questo allenamento» and the nutrition box - twinkle like the magic
    (11/12, Luca: «le stelline del valuta devono essere animate come quelle del box nutrizione»). */
-.box-ask-icon .ico path { transform-box: fill-box; transform-origin: center; animation: magic-twinkle 2.4s ease-in-out infinite; }
-.box-ask-icon .ico path + path { animation-delay: 1.2s; }
+/* Le stelline brillano ovunque, come in home (12/12, Luca: «Stelline animate ovunque come in home»): l'animazione è dell'icona
+   stessa (`ico-ai`, sempre tre stelline), quindi ogni posto che la usa brilla senza una regola sua. */
+.ico-ai path { transform-box: fill-box; transform-origin: center; animation: magic-twinkle 2.4s ease-in-out infinite; }
+.ico-ai path:nth-of-type(2) { animation-delay: .6s; }
+.ico-ai path:nth-of-type(3) { animation-delay: 1.2s; }
 /* Le stelline di ogni comando che usa il modello (12/12, Luca: «ogni comando che consuma AI deve avere stelline»): davanti alla
-   parola, nel colore della parola, e brillano come le altre. */
+   parola, nel colore della parola; brillano perché brilla l'icona. */
 .ai-mark { display: inline-flex; flex: none; align-items: center; }
 .ai-mark .ico { display: block; width: 18px; height: 18px; }
-.ai-mark .ico path { transform-box: fill-box; transform-origin: center; animation: magic-twinkle 2.4s ease-in-out infinite; }
-.ai-mark .ico path + path { animation-delay: 1.2s; }
 @keyframes magic-twinkle {
   0%, 100% { opacity: 1; scale: 1; }
   50% { opacity: .35; scale: .55; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ico-magic path,
-  .box-ask-icon .ico path,
-  .ai-mark .ico path { animation: none; }
+  .ico-ai path { animation: none; }
 }
 
 /* SENZA SCRIPT un foglio che il server manda aperto e' un pannello nel flusso (checkin.css), e qui sta
@@ -23189,3 +23189,51 @@ html.is-typing .actions-bar { visibility: hidden; }
 .plan-create-run .run-write-length .plan-field-label { margin: 0 0 8px; }
 .plan-create-run .run-write-length select { width: 100%; }
 .plan-create-run .run-write-length select:disabled { opacity: 0.4; }
+
+/* ---------- LE PASTIGLIE A (12/12) ----------
+   Luca, con una cattura dei modelli di «Nome e blocchi» segnata a matita: «L'app è piena di queste pastiglie brutte e disordinate
+   senza allineamento, rifalle tutte in stile mobile più belle graficamente», e fra le due varianti dei mock «Pill A per tutto».
+   Erano larghe quanto la loro parola e andavano a capo a scalini. Adesso un gruppo di scelte è una griglia a colonne uguali
+   (due a 360, tre o quattro dove le parole sono corte e lo spazio c'è), ogni pastiglia alta uguale, con la parola com'è scritta e
+   il raggio dei bottoni; la scelta ha il bordo nell'accento e un fondo leggero. Restano come sono la lista in colonna di un foglio
+   del profilo (.profile-picks, qui sotto rimessa in colonna) e le cinque tessere con l'icona delle date (.event-kinds), che hanno
+   una griglia loro più specifica. Le regole che una pagina scrive con un antenato restano sue. */
+.programme-kinds,
+.plan-filter {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr));
+  gap: 8px;
+}
+.programme-kinds.profile-picks { grid-template-columns: minmax(0, 1fr); }
+.programme-kinds > .programme-pill,
+.plan-filter > .programme-pill {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  margin: 0;
+  padding: 8px;
+  border-radius: var(--r-button);
+  justify-content: center;
+  text-align: center;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+.programme-kinds > .programme-pill:has(input:checked),
+.plan-filter > .programme-pill[aria-current="page"],
+.plan-filter > .programme-pill:has(input:checked) {
+  --solid: color-mix(in srgb, var(--accent) 16%, var(--field));
+  background: var(--plain-face);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+/* I giorni (LUN…DOM) e le settimane del foglio «Programma» tengono le loro colonne, sette e quattro, e i giorni il maiuscolo: una
+   riga di giorni a due colonne non è più una settimana. La faccia è quella delle pastiglie qui sopra. */
+.plan-filter.schedule-plan-days { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.plan-filter.schedule-plan-weeks { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.plan-filter.schedule-plan-days > .programme-pill,
+.plan-filter.schedule-plan-weeks > .programme-pill { padding: 8px 4px; font-size: 14px; }
+.plan-filter.schedule-plan-days > .programme-pill { text-transform: uppercase; }

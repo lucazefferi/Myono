@@ -149,8 +149,13 @@ class LastSessionLayoutTest {
     @DisplayName("the stars of the assess tile twinkle, and stop with reduced motion")
     void theAssessStarsTwinkle() throws IOException {
         String css = read(Path.of("src/main/resources/static/css/app.css"));
-        assertThat(css).contains(".box-ask-icon .ico path { transform-box: fill-box; transform-origin: center; animation: magic-twinkle")
-                .containsPattern("prefers-reduced-motion: reduce\\) \\{\\s*\\.ico-magic path,\\s*\\.box-ask-icon \\.ico path \\{ animation: none; \\}");
+        // Since 12/12 the icon itself twinkles, everywhere it is drawn (Luca: «Stelline animate ovunque come in home»).
+        assertThat(read(Path.of("src/main/resources/templates/fragments/box-comment.html"))).contains("box-ask-icon")
+                .contains("icon('ai')");
+        assertThat(css).contains(".ico-ai path { transform-box: fill-box; transform-origin: center; animation: magic-twinkle")
+                .containsPattern("prefers-reduced-motion: reduce\\) \\{\\s*\\.ico-magic path,\\s*\\.ico-ai path \\{ animation: none; \\}");
+        assertThat(read(Path.of("src/main/resources/templates/fragments/icons.html")))
+                .as("always three stars (12/12)").containsPattern("th:case=\"'ai'\" class=\"ico ico-ai\"[\\s\\S]*?(<path[^>]*>[\\s\\S]*?){3}</svg>");
     }
 
     /**
