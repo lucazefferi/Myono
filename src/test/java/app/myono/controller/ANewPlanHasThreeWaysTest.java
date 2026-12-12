@@ -422,13 +422,13 @@ class ANewPlanHasThreeWaysTest {
         GymPages.Server read = new GymPages.Server();
         when(read.intake.from(org.mockito.ArgumentMatchers.eq(photos), org.mockito.ArgumentMatchers.any())).thenReturn(new PhotoIntake.Taken(List.of(image), null));
         app.myono.dto.PlanBlocksForm form = new app.myono.dto.PlanBlocksForm();
-        form.setSport("SWIMMING");
+        form.setSport("WALKING");
         form.getBlocks().add(new app.myono.dto.PlanBlocksForm.BlockRow());
-        when(read.vision.readBlocks(eq(GymPages.ATHLETE), eq(app.myono.model.SportType.SWIMMING), any()))
+        when(read.vision.readBlocks(eq(GymPages.ATHLETE), eq(app.myono.model.SportType.WALKING), any()))
                 .thenReturn(app.myono.dto.ScannedBlocks.read(form));
         RedirectAttributesModelMap ok = new RedirectAttributesModelMap();
-        assertThat(read.controller.importBlocks("SWIMMING", photos, ok, plain, new MockHttpServletResponse()))
-                .isEqualTo("redirect:/plans/new?sport=SWIMMING#blocchi");
+        assertThat(read.controller.importBlocks("WALKING", photos, ok, plain, new MockHttpServletResponse()))
+                .isEqualTo("redirect:/plans/new?sport=WALKING#blocchi");
         assertThat(flash(ok)).containsEntry("blocksTyped", form).containsEntry("blocksScanned", true);
         assertThat(form.isImported()).as("letta da una foto: la scheda nasce fra le importate (06/12)").isTrue();
         org.mockito.Mockito.verifyNoInteractions(read.plans);
@@ -450,7 +450,7 @@ class ANewPlanHasThreeWaysTest {
         Map<String, Object> back = new java.util.HashMap<>();
         back.put("blocksTyped", form);
         back.put("blocksScanned", true);
-        new GymPages.Server().newPlan("SWIMMING", null, back);
+        new GymPages.Server().newPlan("WALKING", null, back);
         assertThat(TemplatePages.main("plan/new", back)).contains("Letta dalla foto")
                 .contains("action=\"/plans/new/blocks\"").contains("data-plan-create-start=\"2\"")
                 .contains("<input type=\"hidden\" name=\"imported\" value=\"true\">");
@@ -462,8 +462,8 @@ class ANewPlanHasThreeWaysTest {
     void aRefusedBlockScheduleComesBackToItsStep() {
         GymPages.Server server = new GymPages.Server();
         app.myono.dto.PlanBlocksForm typed = new app.myono.dto.PlanBlocksForm();
-        typed.setSport("SWIMMING");
-        typed.setName("Vasche");
+        typed.setSport("WALKING");
+        typed.setName("Camminata");
         app.myono.dto.PlanBlocksForm.BlockRow row = app.myono.dto.PlanBlocksForm.BlockRow.uniform(
                 app.myono.model.TrainingPlanBlock.Kind.WORK, 1, null, null, null, null, null);
         row.getSets().get(0).setAmount("cento");
@@ -471,14 +471,14 @@ class ANewPlanHasThreeWaysTest {
         when(server.plans.createBlocks(GymPages.ATHLETE, typed, null))
                 .thenReturn(new app.myono.service.TrainingPlanService.BlocksCreated(null, "plan.blocks.error.distance"));
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
-        assertThat(server.controller.createBlocks(typed, null, redirect)).isEqualTo("redirect:/plans/new?sport=SWIMMING#blocchi");
+        assertThat(server.controller.createBlocks(typed, null, redirect)).isEqualTo("redirect:/plans/new?sport=WALKING#blocchi");
         assertThat(flash(redirect)).containsEntry("blocksTyped", typed)
                 .containsEntry("builderError", "plan.blocks.error.distance");
 
         Map<String, Object> back = new java.util.HashMap<>(flash(redirect));
-        new GymPages.Server().newPlan("SWIMMING", null, back);
+        new GymPages.Server().newPlan("WALKING", null, back);
         assertThat(TemplatePages.element(TemplatePages.main("plan/new", back), "id=\"blocchi\""))
-                .contains("nella scheda i metri interi").contains("value=\"Vasche\"")
+                .contains("nella scheda i metri interi").contains("value=\"Camminata\"")
                 .contains("value=\"cento\"");
     }
 

@@ -188,24 +188,12 @@ class ScheduleTemplatesTest {
                 .isEqualTo("5:10/km");
     }
 
-    /**
-     * Il passo del nuoto si dichiara sui 100 m dal 31/10 (V190, «Cosa alleni»), e il passo sul km del nuoto non c'e' piu':
-     * i modelli lo leggevano da li', diviso dieci, e davano a tutti il ripiego di 2:00 (trovato rileggendo, 03/11).
-     */
+    /** Swimming left the choices on 12/12: no template is offered for it, since a swim schedule can't be saved. */
     @Test
-    @DisplayName("il nuoto al passo dichiarato sui 100 m: 1:45, le serie a 1:40, il lento a 1:55")
-    void theSwimTakesThePaceOverAHundred() {
-        UserDisciplineRepository disciplines = mock(UserDisciplineRepository.class);
-        when(disciplines.findFor(ATHLETE)).thenReturn(List.of(new AthleteDiscipline(SportType.SWIMMING, null, 3,
-                new AthleteDiscipline.Level(null, null, null, null, null, 105, null, null, null))));
-        ScheduleTemplates templates = withCatalogues(disciplines, null);
-
-        assertThat(templates.fill(ATHLETE, ScheduleTemplates.Template.SWIM_PACE, Locale.ITALIAN).getBlocks().get(1)
-                .getSets().get(0).getTarget()).isEqualTo("1:40/100m");
-        assertThat(templates.fill(ATHLETE, ScheduleTemplates.Template.SWIM_EASY, Locale.ITALIAN).getBlocks().get(1)
-                .getSets().get(0).getTarget()).isEqualTo("1:55/100m");
-        assertThat(templates(null).fill(ATHLETE, ScheduleTemplates.Template.SWIM_PACE, Locale.ITALIAN).getBlocks()
-                .get(1).getSets().get(0).getTarget()).as("chi non l'ha detto: 2:00 sui 100 m").isEqualTo("1:55/100m");
+    @DisplayName("il nuoto non ha modelli: dal 12/12 una scheda di nuoto non si crea")
+    void swimmingHasNoTemplates() {
+        assertThat(ScheduleTemplates.Template.of(SportType.SWIMMING)).isEmpty();
+        assertThat(ScheduleTemplates.Template.of(SportType.CYCLING)).isEmpty();
     }
 
     @Test

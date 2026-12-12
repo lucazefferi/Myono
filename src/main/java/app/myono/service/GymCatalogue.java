@@ -165,7 +165,14 @@ public class GymCatalogue {
         return new Allowed(kept);
     }
 
+    /** What calisthenics is done with: the body (with a bar or parallel bars, which the catalogue calls bodyweight) and rings. */
+    static final Set<CatalogExercise.Equipment> CALISTHENICS_EQUIPMENT = EnumSet.of(CatalogExercise.Equipment.BODY_ONLY,
+            CatalogExercise.Equipment.NONE, CatalogExercise.Equipment.RINGS);
+
     private static boolean fitsThePlace(CatalogExercise exercise, GymPlace place) {
+        if (place == GymPlace.CALISTHENICS) {
+            return CALISTHENICS_EQUIPMENT.contains(exercise.equipment());
+        }
         return PLACES.indexOf(exercise.minPlace()) <= PLACES.indexOf(place);
     }
 

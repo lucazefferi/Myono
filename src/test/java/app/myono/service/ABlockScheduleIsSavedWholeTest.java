@@ -374,12 +374,12 @@ class ABlockScheduleIsSavedWholeTest {
     @Test
     @DisplayName("una scheda si crea dello sport chiesto, con un blocco; uno sport che non e' di una scheda e' palestra")
     void aScheduleIsBornOfItsSport() {
-        assertThat(service.create(ATHLETE, "Vasche", SportType.SWIMMING)).isPresent();
+        assertThat(service.create(ATHLETE, "Camminata", SportType.WALKING)).isPresent();
         assertThat(service.create(ATHLETE, "Giro", SportType.CYCLING)).isPresent();
         org.mockito.ArgumentCaptor<TrainingPlan> saved = org.mockito.ArgumentCaptor.forClass(TrainingPlan.class);
         Mockito.verify(repository, Mockito.times(2)).save(saved.capture());
         assertThat(saved.getAllValues()).extracting(TrainingPlan::getSport)
-                .containsExactly(SportType.SWIMMING, SportType.STRENGTH);
+                .containsExactly(SportType.WALKING, SportType.STRENGTH);
         assertThat(saved.getAllValues().get(0).getBlocks()).hasSize(1);
         assertThat(saved.getAllValues().get(0).getBlocks().get(0).getSets()).as("con una serie da scrivere").hasSize(1);
         assertThat(saved.getAllValues().get(1).getBlocks()).isEmpty();

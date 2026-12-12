@@ -38,7 +38,7 @@ class APaceIsTypedInBoxesTest {
                 .contains("placeholder=\"5\"");
         assertThat(OnboardingPages.field(page, "disciplines0.oneKmS")).contains("placeholder=\"30\"");
         assertThat(list).containsPattern("disciplines\\[\\d+\\]\\.fullH").containsPattern("disciplines\\[\\d+\\]\\.halfS")
-                .containsPattern("disciplines\\[\\d+\\]\\.hundredM");
+                .doesNotContainPattern("disciplines\\[\\d+\\]\\.hundredM");
     }
 
     @Test

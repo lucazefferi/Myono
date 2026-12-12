@@ -23,7 +23,8 @@
          la spunta. Il nome è quello della disciplina: «Crea nuova scheda» lo dice il titolo. */-->
     <ul class="plan-tiles plan-create-tiles">
         <li th:each="choice : ${createChoices}">
-            <a class="plan-tile" th:href="@{/plans/new(sport=${choice.sport().id()})}"
+            <a class="plan-tile" th:href="${choice.place() != null} ? @{/plans/new(sport=${choice.sport().id()}, luogo=${choice.place()})}
+                                      : @{/plans/new(sport=${choice.sport().id()})}"
                th:attr="data-sport=${choice.key()},aria-label=#{'live.choice.new.' + ${choice.key()}}">
                 <span class="plan-tile-name" th:text="#{'sport.' + ${choice.key()}}">Gym</span>
             </a>

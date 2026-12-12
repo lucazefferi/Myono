@@ -114,8 +114,8 @@ class EveryOnboardingStepRendersTest {
                         .containsPattern("disciplines\\[\\d+\\]\\.fiveKmS\"[^>]*value=\"15\"")
                         .as("i massimali della palestra")
                         .contains("110")
-                        .as("e per ogni altra disciplina il suo dato (31/10): nuoto, Hyrox, CrossFit, camminata")
-                        .contains("Passo sui 100 m").contains("Miglior tempo mezzo Hyrox").contains("Principiante")
+                        .as("e per ogni altra disciplina il suo dato (31/10): Hyrox, CrossFit, camminata; il nuoto è uscito il 12/12")
+                        .doesNotContain("Passo sui 100 m").contains("Miglior tempo mezzo Hyrox").contains("Principiante")
                         .contains("Km medi a settimana");
             }
 

@@ -118,7 +118,7 @@ class StartChoiceTest {
     }
 
     @Test
-    @DisplayName("in una disciplina col GPS la prima carta e' l'attivita' libera; la bici c'e' anche senza schede")
+    @DisplayName("in una disciplina col GPS la prima carta e' l'attivita' libera; nuoto e bici non ci sono piu' (12/12)")
     void aGpsDisciplineStartsFree() {
         TrainingPlanView intervals = run("Ripetute 6×1000");
         StartChoice choice = StartChoice.of(List.of(gym("Gambe"), intervals), Map.of(), NOW,
@@ -129,11 +129,12 @@ class StartChoiceTest {
         assertThat(running.gps()).isTrue();
         assertThat(running.plans()).noneMatch(StartChoice.Option::isDue);
 
-        StartChoice.Discipline ride = of(choice, SportType.CYCLING);
-        assertThat(ride.gps()).isTrue();
-        assertThat(ride.schedulable()).as("la bici non ha schede: niente «+ Nuova scheda»").isFalse();
-        assertThat(ride.isEmpty()).isFalse();
-        assertThat(of(choice, SportType.SWIMMING).isEmpty()).as("il nuoto senza schede: solo «+ Nuova scheda»").isTrue();
+        StartChoice.Discipline walk = of(choice, SportType.WALKING);
+        assertThat(walk.gps()).isTrue();
+        assertThat(walk.isEmpty()).as("senza schede c'e' l'attivita' libera").isFalse();
+        assertThat(of(choice, SportType.CROSSFIT).isEmpty()).as("il CrossFit senza schede: solo «+ Nuova scheda»").isTrue();
+        assertThat(choice.disciplines()).extracting(StartChoice.Discipline::sport)
+                .doesNotContain(SportType.SWIMMING, SportType.CYCLING);
     }
 
     @Test
@@ -145,8 +146,8 @@ class StartChoiceTest {
 
         assertThat(choice.open()).as("la disciplina chiesta dall'indirizzo").isEqualTo(SportType.CROSSFIT);
         assertThat(choice.disciplines()).extracting(StartChoice.Discipline::sport).containsExactly(SportType.CROSSFIT,
-                SportType.STRENGTH, SportType.HYROX, SportType.RUNNING, SportType.SWIMMING, SportType.TRAIL,
-                SportType.CYCLING, SportType.WALKING, SportType.HIKING, SportType.OCR, SportType.OTHER);
+                SportType.STRENGTH, SportType.HYROX, SportType.RUNNING, SportType.TRAIL, SportType.WALKING,
+                SportType.HIKING, SportType.OCR, SportType.OTHER);
         assertThat(StartChoice.of(List.of(), Map.of(), NOW, null, "garbage").open()).as("niente schede, niente oggi")
                 .isEqualTo(SportType.RUNNING);
         assertThat(StartChoice.of(List.of(), Map.of(), NOW, today(SportType.TRAINING, null), null).open())
@@ -177,7 +178,7 @@ class StartChoiceTest {
 
         StartChoice others = StartChoice.of(List.of(), Map.of(), NOW, null, "STRENGTH", StartChoice.Scope.of("altre"));
         assertThat(others.disciplines()).extracting(StartChoice.Discipline::sport).doesNotContain(SportType.STRENGTH)
-                .contains(SportType.RUNNING, SportType.SWIMMING);
+                .contains(SportType.RUNNING, SportType.TRAIL);
         assertThat(others.open()).as("la palestra chiesta non c'è: una delle altre").isNotEqualTo(SportType.STRENGTH);
         assertThat(others.single()).isFalse();
 

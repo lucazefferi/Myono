@@ -44,12 +44,15 @@ public record HistoryFilter(List<Chip> chips, SportType chosen, long all) {
     static HistoryFilter of(Map<SportType, Long> counts, String asked) {
         // Dopo quelle di «Scegli la scheda», le altre nell'ordine dell'enum (oggi «Altro allenamento» e «Altro»): una
         // disciplina che nessun elenco nomina conta lo stesso, o «Tutti» direbbe meno di quello che c'e'.
+        // «Altro» resta in fondo anche dopo il 12/12, quando nuoto e bici sono usciti dalle scelte ma restano nello storico.
         List<SportType> order = new ArrayList<>(StartChoice.ORDER);
+        order.remove(SportType.OTHER);
         for (SportType sport : SportType.values()) {
-            if (!order.contains(sport)) {
+            if (!order.contains(sport) && sport != SportType.OTHER) {
                 order.add(sport);
             }
         }
+        order.add(SportType.OTHER);
         List<Chip> chips = new ArrayList<>();
         SportType chosen = null;
         long all = 0;

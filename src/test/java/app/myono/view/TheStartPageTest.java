@@ -130,8 +130,7 @@ class TheStartPageTest {
         assertThat(gym).as("il tratteggio non c'e' piu'").doesNotContain("start-new");
         assertThat(page).as("niente segni nella testata").doesNotContain("page-top-signs");
 
-        assertThat(TemplatePages.element(page, "data-start-panel=\"CYCLING\"")).as("la bici schede non ne ha")
-                .doesNotContain("start-plus").doesNotContain("Le tue schede");
+        assertThat(page).as("la bici non c'e' piu' (12/12)").doesNotContain("data-start-panel=\"CYCLING\"");
     }
 
     @Test
@@ -210,7 +209,8 @@ class TheStartPageTest {
                 .contains("Palestra").contains("75 min").contains("data-photo=\"gym\"").contains("Venerdì 23/10");
 
         String chips = TemplatePages.element(page, "class=\"programme-kinds sport-chips\"");
-        assertThat(chips).contains(">Palestra<").contains(">Corsa<").contains(">Bici<").contains(">Nuoto<")
+        assertThat(chips).contains(">Palestra<").contains(">Corsa<").contains(">Trail<")
+                .as("nuoto e bici fuori dalle scelte (12/12)").doesNotContain(">Bici<").doesNotContain(">Nuoto<")
                 .containsPattern("value=\"STRENGTH\"\\s+checked=\"checked\"");
         assertThat(chips.indexOf(">Palestra<")).as("l'aperta per prima").isLessThan(chips.indexOf(">Corsa<"));
         assertThat(chips).as("il conto delle schede, e niente «0» dove non ce n'e'").contains("<small>3</small>")
@@ -239,7 +239,7 @@ class TheStartPageTest {
     }
 
     @Test
-    @DisplayName("nella corsa la prima carta e' l'attivita' libera, che parte da li'; un nuoto senza schede dice cosa fare")
+    @DisplayName("nella corsa la prima carta e' l'attivita' libera, che parte da li'; un CrossFit senza schede dice cosa fare")
     void theFreeRunAndAnEmptyDiscipline() {
         StartChoice choice = StartChoice.of(List.of(gym("Gambe")), Map.of(), NOW, null, "RUNNING");
         String page = page(choice, null, Map.of());
@@ -254,18 +254,17 @@ class TheStartPageTest {
                 .contains("Senza scheda · col GPS").contains("Tempo, distanza e passo").contains("class=\"start-play\"")
                 .doesNotContain("start-open");
         assertThat(run).as("la corsa la crea il «+»").contains("<a class=\"start-plus\" href=\"/plans/new?sport=RUNNING\"");
-        assertThat(TemplatePages.element(page, "data-start-panel=\"CYCLING\"")).contains(">Bici libera<")
-                .contains("href=\"/allenamento/corsa?sport=CYCLING\"")
-                .contains("Tempo, distanza e velocità").doesNotContain("/plans/new");
-        String swim = TemplatePages.element(page, "data-start-panel=\"SWIMMING\"");
+        assertThat(page).as("la bici non si sceglie piu' (12/12)").doesNotContain("data-start-panel=\"CYCLING\"")
+                .doesNotContain("data-start-panel=\"SWIMMING\"");
+        String swim = TemplatePages.element(page, "data-start-panel=\"CROSSFIT\"");
         // Luca, 24/10: «Migliora la schermata quando non ci sono ancora schede»: una carta con la sagoma, il titolo, le tre
         // strade e il comando pieno, al posto della riga grigia e del tratteggio.
         String empty = TemplatePages.element(swim, "class=\"card start-empty\"");
         assertThat(empty).contains(">Ancora nessuna scheda<").contains("la scrivi tu, te la scrive Myono o la fotografi")
-                .contains("class=\"btn btn-primary start-empty-go\"").contains("Nuova scheda di nuoto")
+                .contains("class=\"btn btn-primary start-empty-go\"").contains("Nuova scheda di CrossFit")
                 .contains("start-empty-ico");
         assertThat(swim).as("niente tratteggio sotto: il comando e' nella carta").doesNotContain("class=\"start-new\"")
-                .contains("href=\"/plans/new?sport=SWIMMING\"").doesNotContain("start-card");
+                .contains("href=\"/plans/new?sport=CROSSFIT\"").doesNotContain("start-card");
     }
 
     /**

@@ -302,16 +302,27 @@ public class TrainingPlanController {
      */
     @GetMapping("/plans/crea")
     public String createAnySport(Model model) {
-        model.addAttribute("createChoices", SportType.forSchedules().stream()
+        List<CreateChoice> choices = new java.util.ArrayList<>(SportType.forSchedules().stream()
                 .map(sport -> new CreateChoice(sport, SportType.iconFor(sport.id()),
                         sport.name().toLowerCase(java.util.Locale.ROOT)))
                 .toList());
+        // Calisthenics (12/12): una scheda di palestra con il suo luogo, subito dopo la palestra.
+        choices.add(1, new CreateChoice(SportType.STRENGTH, "goal-calisthenics", CALISTHENICS));
+        model.addAttribute("createChoices", choices);
         return "training/plan-create";
     }
 
     /** Una riga di «Crea nuova scheda»: lo sport, la sua sagoma, e il suffisso della sua frase ({@code live.choice.new.*}). */
     public record CreateChoice(SportType sport, String icon, String key) {
+
+        /** Il calisthenics apre la palestra con il suo luogo ({@code luogo=calisthenics}). */
+        public String place() {
+            return CALISTHENICS.equals(key) ? GymPlace.CALISTHENICS.id() : null;
+        }
     }
+
+    /** La chiave della tessera del calisthenics in «Crea nuova scheda». */
+    static final String CALISTHENICS = "calisthenics";
 
     /** Lo sport di una scheda dal suo id; uno che non e' di una scheda, o nessuno, e' la palestra. */
     private static SportType scheduleSport(String id) {
@@ -335,6 +346,19 @@ public class TrainingPlanController {
     public String newPlan(@RequestParam(required = false) String strada, @RequestParam String sport,
             @RequestParam(name = "modello", required = false) String modello, Model model) {
         return newPlan(strada, sport, modello, null, null, model);
+    }
+
+    /**
+     * «Calisthenics» di «Crea nuova scheda» (12/12): la creazione della palestra con il luogo già scelto, e «Me la scrive Myono»
+     * se il modello c'è. Un luogo che non è fra quelli offerti è la palestra.
+     */
+    @GetMapping(value = "/plans/new", params = {"sport", "luogo"})
+    public String newPlanAt(@RequestParam String sport, @RequestParam String luogo, Model model) {
+        GymPlace place = GymPlace.fromId(luogo);
+        if (GymPlace.offered().contains(place)) {
+            model.addAttribute("placeChosen", place);
+        }
+        return newPlan(place == GymPlace.CALISTHENICS ? "coach" : null, sport, null, model);
     }
 
     /**
@@ -513,7 +537,12 @@ public class TrainingPlanController {
             model.addAttribute("gymPlaces", GymPlace.offered());
             model.addAttribute("gymMinutes", GymBrief.MINUTES);
             if (!model.containsAttribute("gymForm")) {
-                model.addAttribute("gymForm", new GymBriefForm());
+                GymBriefForm form = new GymBriefForm();
+                // «Calisthenics» di «Crea nuova scheda» (12/12): il luogo è già scelto.
+                if (model.getAttribute("placeChosen") instanceof GymPlace chosen) {
+                    form.setGymPlace(chosen.id());
+                }
+                model.addAttribute("gymForm", form);
             }
         }
     }

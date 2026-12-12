@@ -43,10 +43,16 @@ public record RecordChoice(RecordArea area, boolean longest) {
         return area.fixedLabels().isEmpty() ? "free" : "fixed";
     }
 
-    /** Ogni voce, nell'ordine delle aree: l'area, e subito dopo la sua distanza più lunga dove c'è. */
+    /**
+     * Every choice for a new record, in area order, each followed by its longest distance where it has one. Swimming left
+     * the choices on 12/12: its records still show, a new one is not offered.
+     */
     public static List<RecordChoice> all() {
         List<RecordChoice> choices = new ArrayList<>();
         for (RecordArea area : RecordArea.values()) {
+            if (area == RecordArea.SWIM) {
+                continue;
+            }
             choices.add(new RecordChoice(area, false));
             if (area.hasLongest()) {
                 choices.add(new RecordChoice(area, true));

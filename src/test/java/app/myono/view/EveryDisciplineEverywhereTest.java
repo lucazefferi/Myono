@@ -106,12 +106,12 @@ class EveryDisciplineEverywhereTest {
     @Test
     @DisplayName("una tendina dei record con tutte le discipline, e la distanza più lunga dove serve")
     void theRecordsHaveEveryDiscipline() {
-        assertThat(app.myono.model.RecordArea.values()).as("una per disciplina, più «Altro»")
-                .hasSize(SportType.declarable().size() + 1);
+        assertThat(app.myono.model.RecordArea.values()).as("una per disciplina, più il nuoto di prima e «Altro»")
+                .hasSize(SportType.declarable().size() + 2);
         assertThat(app.myono.model.RecordChoice.all().stream()
                         .filter(app.myono.model.RecordChoice::longest)
                         .map(choice -> choice.area().name()).toList())
-                .containsExactly("RUN", "TRAIL", "WALK", "HIKE", "SWIM");
+                .as("il nuoto non si offre più (12/12)").containsExactly("RUN", "TRAIL", "WALK", "HIKE");
         app.myono.model.RecordChoice longest = app.myono.model.RecordChoice.from("run-longest");
         assertThat(longest.measure()).isEqualTo(app.myono.model.RecordMeasure.DISTANCE);
         assertThat(longest.labels()).isEqualTo("none");
