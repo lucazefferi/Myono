@@ -95,8 +95,11 @@ class CatalogSessionsTest {
                 for (int week = 1; week <= 12; week++) {
                     CatalogWorkout one = CatalogSessions.pick(ALL, SportType.HYROX, asked, week, 12, last, false, where)
                             .orElseThrow(() -> new AssertionError(place + " " + asked + ": nessun allenamento"));
+                    // il calisthenics fa gli allenamenti a corpo libero (12/12): non sta sulla scala del catalogo
+                    app.myono.model.GymPlace rung = place == app.myono.model.GymPlace.CALISTHENICS
+                            ? app.myono.model.GymPlace.BODYWEIGHT : place;
                     assertThat(CATALOG.placeOf(one).ordinal()).as(place + " " + asked + " " + one.id())
-                            .isGreaterThanOrEqualTo(place.ordinal());
+                            .isGreaterThanOrEqualTo(rung.ordinal());
                     assertThat(one.standIn()).as(place + ": gli allenamenti al posto delle stazioni")
                             .isEqualTo(one.standIn() && place != app.myono.model.GymPlace.FULL_GYM);
                     last = one.id();

@@ -31,8 +31,8 @@ class WhereTheAthleteTrainsTest {
     @Test
     @DisplayName("ogni luogo che il codice scrive è uno che il vincolo accetta, e viceversa")
     void theEnumAndTheConstraintAgree() throws Exception {
-        String migration = Files.readString(
-                Path.of("src/main/resources/db/migration/V253__where_the_athlete_trains.sql"), StandardCharsets.UTF_8);
+        // il vincolo nasce in V253 e si riscrive quando arriva un luogo (V284, il calisthenics): vale l'ultima migrazione
+        String migration = lastMigrationWith("chk_users_training_place");
         Matcher check = Pattern.compile("(?is)chk_users_training_place\\s+CHECK\\s*\\([^)]*IN\\s*\\(([^)]*)\\)")
                 .matcher(migration);
         assertThat(check.find()).isTrue();
@@ -71,4 +71,21 @@ class WhereTheAthleteTrainsTest {
         return state.group(1).strip();
     }
 
+
+    /** L'ultima migrazione, in ordine di versione, che scrive {@code constraint}. */
+    private static String lastMigrationWith(String constraint) throws java.io.IOException {
+        String last = null;
+        int version = -1;
+        try (java.util.stream.Stream<Path> files = Files.list(Path.of("src/main/resources/db/migration"))) {
+            for (Path file : files.toList()) {
+                Matcher v = Pattern.compile("^V(\\d+)__").matcher(file.getFileName().toString());
+                String sql = Files.readString(file, StandardCharsets.UTF_8);
+                if (v.find() && sql.contains(constraint) && Integer.parseInt(v.group(1)) > version) {
+                    version = Integer.parseInt(v.group(1));
+                    last = sql;
+                }
+            }
+        }
+        return last;
+    }
 }
