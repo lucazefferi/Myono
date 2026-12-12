@@ -3435,6 +3435,13 @@ informativo senza vendor lock-in.
 > aerobico; per il CrossFit «For time» e «Intenso»); Myono prende dal catalogo degli allenamenti quello per il livello e il luogo
 > dell'atleta e apre il passo «Scheda» già riempito, con «Un altro». Senza il modello. *Fino alla v4.616 la carta era spenta e
 > «A breve» per ogni sport a blocchi; lo resta per gli altri.*
+> **[v4.770] (2026-12-12)** **«Me la scrive Myono» per la corsa e il trail la scrive il modello** (DECISIONI 2026-12-12 (1)):
+> la carta si sceglie e apre un pannello con la seduta (Zona 2, Facile, Lungo, Progressivo, Soglia, Ripetute, Fartlek, Salite,
+> Scegli tu; il trail Zona 2, Facile, Lungo, Salite, Scegli tu), **i km o il tempo** - due tendine, quella che non si usa è grigia -
+> e «Vuoi aggiungere qualcosa?». La scrittura gira sul server con l'attesa e la barra vera della palestra («Scrivo i blocchi»),
+> poi si apre il passo «Scheda» con il nome («Zona 2 · 8 km») e i blocchi: i passi dal chilometro secco dell'atleta e **la zona 2
+> sul suo battito**, il 60-70% della massima, dichiarata o dall'età («Z2 · 114–133 bpm»). Niente si salva finché non si crea.
+> *Fino alla v4.769 per la corsa e il trail la carta era «A breve»; lo resta per camminata, escursione e nuoto.*
 > **[v4.619] (2026-11-25)** **«Quanto dura» mostra un campo solo**: «In settimane» le settimane, «Fino a un giorno» il
 > giorno, e il piano legge solo quello della scelta (DECISIONI 2026-11-25 (11)). *Fino alla v4.618 si vedevano tutti e due, e
 > le settimane scritte con «Fino a un giorno» scelto non contavano.*

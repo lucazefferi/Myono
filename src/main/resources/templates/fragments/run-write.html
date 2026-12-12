@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!--
+  The wait of a run or trail card written by Myono (12/12, RunCardController): the same full screen and the same real bar as
+  the gym's (fragments/proposal-wait), and a poller of its own that asks /plans/new/run/ready. The poller takes its own place
+  while the card is being written, with the bar out of band, and the finished card arrives with HX-Redirect.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<th:block th:fragment="pending">
+    <div class="plan-create-pending">
+        <th:block th:replace="~{fragments/proposal-wait :: screen(null)}"></th:block>
+        <th:block th:replace="~{fragments/run-write :: poll}"></th:block>
+    </div>
+</th:block>
+
+<span th:fragment="poll" id="run-write-poll" class="plan-create-poll" aria-hidden="true"
+      th:hx-get="@{/plans/new/run/ready(sport=${runSport})}" hx-trigger="load delay:1s" hx-target="this"
+      hx-swap="outerHTML"></span>
+
+<th:block th:fragment="polled">
+    <th:block th:replace="~{fragments/run-write :: poll}"></th:block>
+    <th:block th:replace="~{fragments/proposal-wait :: progress(true)}"></th:block>
+</th:block>
+
+</body>
+</html>

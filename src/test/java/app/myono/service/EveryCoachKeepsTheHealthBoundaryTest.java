@@ -152,7 +152,10 @@ class EveryCoachKeepsTheHealthBoundaryTest {
                     + " controllano ogni nota che ne esce con topicPolicy.passes prima di restituirla",
             "GymDesigner.java", "ask fa la chiamata, una per il progetto e le sostituzioni (28/11); design controlla"
                     + " il nome, il perche' e le note di ogni scheda finita con topicPolicy.passes e il secondo"
-                    + " controllo, prima di restituirle");
+                    + " controllo, prima di restituirle",
+            "RunDesigner.java", "ask fa la chiamata (12/12); la risposta e' JSON di valori da elenchi chiusi e numeri con"
+                    + " i loro limiti, che read e faults controllano in design prima di restituirla: nessun testo libero"
+                    + " del modello arriva all'atleta, il nome e i passi li scrive Java (RunDesignerTest)");
 
     /**
      * Chiesto il 23/09: <i>«le regole devono essere generali, ovunque c'è interazione AI ci deve

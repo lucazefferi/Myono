@@ -11,6 +11,9 @@
   frase che cambia ogni tre secondi su quello che Myono sta facendo. Tutto in CSS (app.css, «La schermata d'attesa della
   proposta»), solo transform e opacity, ferma con «riduci movimento»: nessuno script e niente per la CSP da aprire.
 
+  Dal 12/12 anche la scheda di corsa e trail scritta da Myono (fragments/run-write): con `runWait` nel modello la sagoma è
+  quella della corsa e il passo di scrittura dice «Scrivo i blocchi».
+
   TRE USI, UN PEZZO. Con `waitId` è l'attesa di htmx di un bottone, con quell'id, e si vede dal tocco finché il server non
   risponde: «Fammi la proposta» (plan-create-wait) e dal 05/12 «Rifai la proposta» (gym-revise-wait; Luca: «Schermata anche a
   rifai la proposta»). Senza (null) è dentro alla proposta che gira sul server (plan-create :: steps, draftPending), e resta
@@ -32,7 +35,7 @@
                 <span class="proposal-wait-orbit"><span class="proposal-wait-dot"></span></span>
                 <span class="proposal-wait-orbit is-second"><span class="proposal-wait-dot"></span></span>
                 <span class="proposal-wait-card">
-                    <span class="proposal-wait-head"><span th:replace="~{fragments/icons :: icon('gym')}"></span></span>
+                    <span class="proposal-wait-head"><span th:replace="~{fragments/icons :: icon(${runWait == true} ? 'sport-running' : 'gym')}"></span></span>
                     <span class="proposal-wait-row" th:each="n : ${#numbers.sequence(1, 5)}">
                         <span class="proposal-wait-thumb"></span><span class="proposal-wait-line"></span><span
                             class="proposal-wait-tick"></span>
@@ -66,7 +69,8 @@
          th:with="shown=${draftProgress != null} ? ${draftProgress} : ${T(app.myono.service.GymProgress.Shown).START}">
         <p class="proposal-wait-step">
             <span class="proposal-wait-step-label"
-                  th:text="${shown.countsParts()} ? #{plan.wait.step.WRITE.parts(${shown.partsDone()}, ${shown.parts()})} : #{${'plan.wait.step.' + shown.step().name()}}">Reading your profile</span>
+                  th:text="${shown.countsParts()} ? #{plan.wait.step.WRITE.parts(${shown.partsDone()}, ${shown.parts()})}
+                         : (${runWait == true and shown.step().name() == 'WRITE'} ? #{run.wait.step.WRITE} : #{${'plan.wait.step.' + shown.step().name()}})">Reading your profile</span>
             <span class="proposal-wait-percent" th:text="${shown.percent()} + '%'">0%</span>
         </p>
         <span class="ai-left-track" aria-hidden="true">
