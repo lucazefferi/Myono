@@ -651,6 +651,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-11 (1) — «Riorganizza la settimana»: il test segue la sua seduta spostata, la stellina nei giorni, «Vedi proposta» in fondo senza «Lascia così»; la legenda del calendario
 - 2026-12-11 (2) — Il test è una seduta: ha sempre la sua; nel calendario ogni data è l'icona della sua disciplina con la T, la bandiera o la stella; e il passo 2 di «Riorganizza» con i due bottoni in fondo
 - 2026-12-11 (4) — «Fuori da questa settimana» diventa «Le prossime settimane»: una tessera per settimana, una riga per giorno, la X nel foglio
+- 2026-12-12 (1) — Le schede di corsa e trail le scrive il modello: la seduta, i km o il tempo, la zona 2 sul battito dell'atleta
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
 
 ### Nutrizione, peso, check-up e salute
@@ -60723,3 +60724,42 @@ messaggi grigi di spiegazione in app sono spaziati male e messi a caso: dai una 
 **Prove**: `TheGreyNotesHaveOneRuleTest` (13 e 1,5 sotto carta, sezione, modulo e foglio; la cifra dentro al componente resta
 14; le distanze), `TheQuickActionsAreGlassTest` riscritta per il quadrato. Guardato a 360 in Bento e Galassia: la Home,
 l'alimentazione, il calendario, «Nuovo piano», il profilo e il check-up, prima e dopo.
+
+## 2026-12-12 (1) — Le schede di corsa e trail le scrive il modello: la seduta, i km o il tempo, la zona 2 sul battito dell'atleta
+
+Luca: *«Le schede devono potersi fare anche di corsa e trail running, da Myono scritte o upload»*; alla scelta fra un catalogo di
+allenamenti da scrivere con Davide e il modello, *«B le crea il modello»*; poi *«Per corsa mettere anche sedute di corsa zona 2 in
+base a dati dell'utente»* e, sulla durata, *«box per inserire km con tendina, anche il tempo, e selezionando uno l'altro diventa
+grigio»*. La foto c'era già (`ScheduleVisionService.readBlocks`); «Me la scrive Myono» per la corsa e il trail era «A breve».
+
+- **Java i numeri, il modello la forma** (`RunDesigner`). Java calcola le zone dell'atleta: i passi dal chilometro secco con gli
+  stessi scarti del piano (`PlanWriter`, `ScheduleTemplates.flatPaceOf`), e **la zona 2 come battiti**, il 60-70% della massima
+  dichiarata o, senza, 220 meno l'età (`HeartRateZoneCalculator`, le stesse fasce dell'analisi degli allenamenti). Il modello
+  sceglie i blocchi e nomina per ognuno una zona (Z2, EASY, LONG, PROGRESSIVE, THRESHOLD, INTERVALS, STRIDES, UPHILL, DOWNHILL,
+  WALK): mai un numero suo. Nel blocco Java scrive il passo («5:10/km»), la zona 2 con i battiti («Z2 · 114–133 bpm») o una parola
+  («salita forte»). La risposta è solo JSON di valori chiusi e numeri limitati, e il nome della scheda lo scrive Java
+  («Zona 2 · 8 km», «Ripetute · 60′»): nessun testo libero del modello arriva all'atleta.
+- **Java controlla** (`RunDesigner.faults`): i tipi dei blocchi, i limiti (ripetizioni 1-30, metri 100-50.000, secondi 10-14.400,
+  recuperi 10-900), metri o secondi e non tutti e due, almeno un blocco di lavoro, la zona che la seduta chiede (una zona 2 tiene
+  ogni blocco di lavoro in Z2, le ripetute ne hanno uno in INTERVALS…), e **quanto dura**: dal 70% al 125% dei minuti chiesti, o
+  dall'85% al 115% dei km (i blocchi a tempo contati al passo della loro zona). Quello che non va torna al modello una volta, con le
+  ragioni; quello che ancora non va non è una scheda, e la pagina lo dice. Una chiamata, ragionamento basso
+  (`app.ai.reasoning.run-cards`), corsia `run-plan`.
+- **I km o il tempo, uno dei due**: due tendine; scelta una, lo script spegne l'altra (grigia, e una tendina spenta non parte).
+  Senza script partono tutte e due e il server rifiuta con la frase (`RunBrief.read`).
+- **L'attesa è quella della palestra**: la proposta è un lavoro sul server, la pagina chiede ogni due secondi, la barra dice i
+  passi veri (`GymProgress`, con una media sua per la scrittura di una scheda di corsa: non sposta quella della palestra).
+  `GymProposals` e `RunProposals` stanno su una base sola, `ProposalJobs` (la lingua fotografata, la coda piena, i 15 minuti), e
+  l'attesa ha la sagoma della corsa e «Scrivo i blocchi». Finita, la pagina si riapre sul passo «Scheda» con i blocchi, da
+  controllare prima di «Crea l'attività»: niente è salvato prima.
+- **Trovato strada facendo**: con la casella dei desideri vuota il server rispondeva 500 (`TextLimits.clip` di una stringa vuota
+  è null); e la striscia del colore della carta sotto «Avanti» (alta 96 punti, per quando il bottone sta fermo sopra la barra in
+  basso) sbordava di 72 punti sulla carta dopo e ne copriva la testata, anche quella di «Fotografa un'attività»: le carte sorelle
+  sotto la creazione le stanno sopra (`.card.plan-create ~ .plan-create-photo`).
+- **Non fatto, di proposito**: camminata, escursione e nuoto restano «A breve» (il nuoto esce dall'app); le sedute di corsa del
+  piano restano quelle del conto di Java (`PlanWriter`, `PlannedSessionCards`), senza costi.
+
+**Prove**: `RunBriefTest` (i km o il tempo, la casella vuota), `RunDesignerTest` (le zone, i controlli, la lettura della risposta,
+il passo «Scheda», il nome), `ARunCardIsWrittenByMyonoTest` (il pannello, la scheda che torna, il rifiuto, il controller con
+l'attesa e la pagina), `EveryCoachKeepsTheHealthBoundaryTest`: viste rosse senza le correzioni. Guardato a 360 in Bento e Galassia
+con un modello finto, dalla scelta all'attesa alla scheda scritta.

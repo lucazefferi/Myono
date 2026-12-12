@@ -8221,7 +8221,7 @@ window.myonoDito = (function () {
     if (writerPanel && way !== 'coach') writerPanel.hidden = true;
     // Avanti c'e' per la scheda scritta a mano e per Myono, che ha i suoi passi: non per la foto. Solo Avanti:
     // «Indietro», allo sport, resta (09/10).
-    if (ownNav) ownNav.hidden = way === 'photo' || way === 'catalog';
+    if (ownNav) ownNav.hidden = way === 'photo' || way === 'catalog' || way === 'write';
     // La foto ha il suo modulo e nessun passo 2: la barra dei passi ne annuncerebbe uno che non arriva.
     if (progress) progress.hidden = way === 'photo';
     if (photo) photo.hidden = way !== 'photo';
@@ -8229,6 +8229,9 @@ window.myonoDito = (function () {
     // «Scheda» con l'allenamento scelto; Avanti non ha niente da portare.
     var catalog = form.querySelector('[data-plan-create-catalog]');
     if (catalog) catalog.hidden = way !== 'catalog';
+    // «Me la scrive Myono» per corsa e trail (12/12): il suo modulo sta fuori, come la foto.
+    var runWrite = document.querySelector('[data-plan-create-run]');
+    if (runWrite) runWrite.hidden = way !== 'write';
   }
 
   function prepare(form) {
@@ -13999,4 +14002,30 @@ document.addEventListener('toggle', function (event) {
       if (!(now && now.matches && now.matches(TEXT))) document.documentElement.classList.remove('is-typing');
     }, 0);
   });
+})();
+
+/* ---------------------------------------------------------------------------
+ * Kilometres or time (12/12, Luca, on «Me la scrive Myono» for a run: «box per inserire km con tendina, anche il tempo, e
+ * selezionando uno l'altro diventa grigio»): in a [data-run-length] group, once one dropdown has a value the others are
+ * switched off - grey, and not sent. Back to «—», they come back. Without a script both stay on, and the server refuses the
+ * two together.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+  function settle(group) {
+    if (!group) return;
+    var picks = group.querySelectorAll('[data-run-length-pick]');
+    var chosen = null;
+    picks.forEach(function (pick) { if (!chosen && pick.value) chosen = pick; });
+    picks.forEach(function (pick) { pick.disabled = chosen !== null && pick !== chosen; });
+  }
+  document.addEventListener('change', function (event) {
+    var pick = event.target;
+    if (pick.matches && pick.matches('[data-run-length-pick]')) settle(pick.closest('[data-run-length]'));
+  });
+  function settleAll() {
+    document.querySelectorAll('[data-run-length]').forEach(settle);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', settleAll);
+  else settleAll();
 })();

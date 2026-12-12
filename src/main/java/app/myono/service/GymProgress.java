@@ -29,10 +29,10 @@ public final class GymProgress {
 
     /**
      * Quanto dura un passo, in secondi: la partenza dai tempi dei log del 05/12 (una scheda in una chiamata, 63 secondi), poi la
-     * media delle proposte vere. Cinque chiavi fisse: la mappa non cresce.
+     * media delle proposte vere. Sei chiavi fisse (la sesta, dal 12/12, la scrittura di una scheda di corsa): la mappa non cresce.
      */
     static final Map<String, Double> STARTING_SECONDS = Map.of(
-            "PROFILE", 1.0, "PLAN", 20.0, "WRITE_ONE", 60.0, "WRITE_PARTS", 35.0, "CHECK", 10.0);
+            "PROFILE", 1.0, "PLAN", 20.0, "WRITE_ONE", 60.0, "WRITE_PARTS", 35.0, "CHECK", 10.0, "RUN_WRITE", 25.0);
 
     private static final Map<String, Double> SECONDS = new ConcurrentHashMap<>(STARTING_SECONDS);
 
@@ -51,6 +51,7 @@ public final class GymProgress {
     private final ReentrantLock lock = new ReentrantLock();
     private final LongSupplier nanos;
     private final boolean counts;
+    private final boolean run;
     private Step step = Step.PROFILE;
     private long stepStarted;
     private boolean planned;
@@ -61,14 +62,27 @@ public final class GymProgress {
     private boolean finished;
 
     GymProgress(LongSupplier nanos, boolean counts) {
+        this(nanos, counts, false);
+    }
+
+    private GymProgress(LongSupplier nanos, boolean counts, boolean run) {
         this.nanos = nanos;
         this.counts = counts;
+        this.run = run;
         this.stepStarted = nanos.getAsLong();
     }
 
     /** La barra di un lavoro di {@link GymProposals}: i suoi tempi entrano nelle medie. */
     public static GymProgress forAJob() {
         return new GymProgress(System::nanoTime, true);
+    }
+
+    /**
+     * The bar of a run or trail card job ({@link RunProposals}, 12/12): one call, so its writing has an average of its own and
+     * does not move the gym's.
+     */
+    public static GymProgress forARunJob() {
+        return new GymProgress(System::nanoTime, true, true);
     }
 
     /** La barra del lavoro in corso su questo thread, o una che nessuno legge. */
@@ -179,6 +193,9 @@ public final class GymProgress {
     }
 
     private String keyOf(Step of) {
+        if (of == Step.WRITE && run) {
+            return "RUN_WRITE";
+        }
         return of == Step.WRITE ? (inParts ? "WRITE_PARTS" : "WRITE_ONE") : of.name();
     }
 

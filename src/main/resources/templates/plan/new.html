@@ -88,7 +88,19 @@
                             </span>
                         </span>
                     </label>
-                    <div class="plan-create-choice-card is-soon" aria-disabled="true" th:if="${#lists.isEmpty(catalogPicks)}">
+                    <!--/* Corsa e trail (12/12): «Me la scrive Myono» la scrive il modello (RunDesigner), dal pannello sotto. */-->
+                    <label class="plan-create-choice-card" th:if="${runWrite == true}">
+                        <input type="radio" name="how" value="write" data-plan-create-how th:checked="${how == 'write'}">
+                        <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
+                        <span class="plan-create-choice-body">
+                            <span class="plan-create-choice-title" th:text="#{${'plan.noun.myono.' + noun}}">Myono writes it</span>
+                            <span class="plan-create-choice-copy" th:text="#{run.write.how}">
+                                Written for you, on your paces and your heart rate.
+                            </span>
+                        </span>
+                    </label>
+                    <div class="plan-create-choice-card is-soon" aria-disabled="true"
+                         th:if="${#lists.isEmpty(catalogPicks) and runWrite != true}">
                         <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
                         <span class="plan-create-choice-body">
                             <span class="plan-create-choice-head">
@@ -166,6 +178,8 @@
                 </div>
                 <!--/* Letta da una foto (06/12, V275): il campo resta anche dopo un rifiuto, che rimanda il modulo com'era. */-->
                 <input type="hidden" name="imported" value="true" th:if="${blocksTyped.imported}">
+                <p class="alert alert-notice" role="status" th:if="${runWritten == true}"
+                   th:text="#{run.write.written}">Written by Myono: check the blocks and create it.</p>
                 <p class="alert alert-notice" role="status" th:if="${blocksScanned == true}"
                    th:text="#{${'plan.noun.scanned.' + noun}}">Read from the photo: check the blocks and create it.</p>
                 <label class="plan-create-field plan-create-name">
@@ -558,6 +572,65 @@
         </form>
     </section>
     </th:block>
+
+    <!--/*
+      ---------- «Me la scrive Myono» per corsa e trail (12/12) ----------
+
+      Un modulo suo, FRATELLO di quello della creazione come la foto: dentro, il nome richiesto del passo «Scheda» fermerebbe
+      l'invio. Con lo script si vede quando la carta è scelta (showTheWay, app.js); senza, sempre. Con htmx l'invio mette
+      l'attesa a schermo intero nel posto qui sotto (#run-write-slot) e la proposta gira sul server (RunProposals); finita,
+      la pagina si riapre sul passo «Scheda» con i blocchi scritti. Senza script la richiesta la aspetta.
+    */-->
+    <section class="card plan-create-photo plan-create-run" id="scrivi" data-plan-create-run
+             th:if="${runWrite == true}" th:with="noun=${scheduleSport.planNoun()}">
+        <h2 class="plan-create-photo-title" th:text="#{${'plan.noun.myono.' + noun}}">Myono writes it</h2>
+        <div class="alert alert-error" role="alert" data-arrive-here th:if="${runError != null}"
+             th:text="#{${runError}}">Myono could not write it.</div>
+        <form method="post" th:action="@{/plans/new/run}" th:hx-post="@{/plans/new/run}" hx-target="#run-write-slot"
+              hx-swap="innerHTML" hx-disabled-elt="find button[type='submit']">
+            <input type="hidden" name="sport" th:value="${scheduleSport.id()}">
+            <p class="plan-field-label" th:text="#{run.write.kindTitle}">Which session?</p>
+            <fieldset class="programme-kinds run-write-kinds">
+                <label class="programme-pill" th:each="kind : ${runKinds}">
+                    <input type="radio" name="kind" th:value="${kind.name()}" th:checked="${kind == runKind}">
+                    <span th:text="#{${'run.write.kind.' + kind.name()}}">Zone 2</span>
+                </label>
+            </fieldset>
+            <p class="muted" th:if="${runZone2 != null}" th:text="#{run.write.zone2(${runZone2})}">Zone 2 for you: 117–137 bpm.</p>
+            <!--/* Quanto: i km O il tempo (12/12, Luca: «box per inserire km con tendina, anche il tempo, e selezionando uno
+                 l'altro diventa grigio»). Lo script spegne la tendina che non si usa (app.js, «Km o tempo»), e una tendina
+                 spenta non parte; senza script il server rifiuta le due insieme. */-->
+            <p class="plan-field-label" th:text="#{run.write.lengthTitle}">How much?</p>
+            <div class="run-write-length" data-run-length>
+                <label class="plan-create-field">
+                    <span class="plan-field-label" th:text="#{run.write.kmLabel}">Kilometres</span>
+                    <select name="km" data-run-length-pick>
+                        <option value="" th:text="#{run.write.none}">—</option>
+                        <option th:each="km : ${runKms}" th:value="${km}" th:selected="${km == runKmChosen}"
+                                th:text="#{run.write.km(${km})}">10 km</option>
+                    </select>
+                </label>
+                <label class="plan-create-field">
+                    <span class="plan-field-label" th:text="#{run.write.timeLabel}">Time</span>
+                    <select name="minutes" data-run-length-pick>
+                        <option value="" th:text="#{run.write.none}">—</option>
+                        <option th:each="minutes : ${runMinutes}" th:value="${minutes}"
+                                th:selected="${minutes == runMinutesChosen}"
+                                th:text="#{run.write.minutes(${minutes})}">45 min</option>
+                    </select>
+                </label>
+            </div>
+            <label class="plan-create-field">
+                <span class="plan-field-label" th:text="#{run.write.wishesTitle}">Anything to add?</span>
+                <textarea name="wishes" rows="3" th:maxlength="${T(app.myono.dto.TextLimits).RUN_WISHES}"
+                          th:attr="placeholder=#{run.write.wishesPlaceholder}" th:text="${runWishes}"></textarea>
+            </label>
+            <div class="plan-create-nav">
+                <button class="btn btn-primary" type="submit" th:text="#{run.write.go}">Write it</button>
+            </div>
+        </form>
+    </section>
+    <div id="run-write-slot"></div>
 
     <!--/*
       ---------- la terza strada: la foto ----------
