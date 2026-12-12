@@ -380,9 +380,9 @@ public class RunDesigner {
                 faults.add("block " + n + ": recoverySeconds must be 10-900");
             }
             if (block.zone() != null && metres != timed && block.repeats() >= 1) {
-                double one = timed ? block.seconds() : block.metres() * zones.secondsPerKm(block.zone()) / 1000.0;
+                double one = timed ? block.seconds().doubleValue() : block.metres() * zones.secondsPerKm(block.zone()) / 1000.0;
                 seconds += one * block.repeats();
-                metresRun += (metres ? block.metres() : block.seconds() * 1000.0 / zones.secondsPerKm(block.zone()))
+                metresRun += (metres ? block.metres().doubleValue() : block.seconds() * 1000.0 / zones.secondsPerKm(block.zone()))
                         * block.repeats();
                 if (block.repeats() > 1 && block.recoveryS() != null) {
                     seconds += (double) block.recoveryS() * (block.repeats() - 1);
