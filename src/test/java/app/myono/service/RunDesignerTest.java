@@ -97,6 +97,40 @@ class RunDesignerTest {
     }
 
     @Test
+    @DisplayName("la lunghezza la mette Java: chiesti 10 km, il modello ne scrive 3, e il lavoro si allunga fino a 10")
+    void javaFitsTheLength() {
+        // Production, 12/12: «the session covers about 3 km; it must cover about 10 km», twice, and the card was refused.
+        List<Written> written = List.of(block(Kind.WARMUP, 1, null, 300, Zone.EASY, null),
+                block(Kind.WORK, 1, null, 900, Zone.Z2, null));
+        RunBrief tenKm = brief(RunBrief.Kind.ZONE2, null, 10);
+        assertThat(RunDesigner.faults(written, tenKm, ZONES)).anyMatch(fault -> fault.contains("must cover about 10 km"));
+        List<Written> fitted = RunDesigner.fitted(written, tenKm, ZONES);
+        assertThat(RunDesigner.faults(fitted, tenKm, ZONES)).isEmpty();
+        assertThat(fitted.get(0)).as("il riscaldamento resta com'è: si allunga il lavoro").isEqualTo(written.get(0));
+        assertThat(fitted.get(1).seconds() % 60).as("minuti interi").isZero();
+
+        // An hour asked, twenty minutes written: the work grows, the intervals never change.
+        List<Written> intervals = List.of(block(Kind.WARMUP, 1, null, 300, Zone.EASY, null),
+                block(Kind.WORK, 6, 1000, null, Zone.INTERVALS, 90), block(Kind.COOLDOWN, 1, null, 300, Zone.EASY, null));
+        RunBrief anHour = brief(RunBrief.Kind.INTERVALS, 60, null);
+        List<Written> stretched = RunDesigner.fitted(intervals, anHour, ZONES);
+        assertThat(stretched.get(1)).isEqualTo(intervals.get(1));
+        assertThat(RunDesigner.faults(stretched, anHour, ZONES)).isEmpty();
+
+        // Ten 1000 m repeats are already more than 5 km: nothing to stretch, the model is asked again.
+        List<Written> tooMuch = List.of(block(Kind.WORK, 10, 1000, null, Zone.INTERVALS, 90));
+        assertThat(RunDesigner.fitted(tooMuch, brief(RunBrief.Kind.INTERVALS, null, 5), ZONES)).isEqualTo(tooMuch);
+    }
+
+    @Test
+    @DisplayName("i blocchi si leggono anche da un elenco senza la chiave «blocks»")
+    void aBareListIsRead() {
+        assertThat(designer().read("[{\"kind\":\"WORK\",\"repeats\":1,\"metres\":10000,\"zone\":\"Z2\"}]")).hasSize(1);
+        assertThat(designer().read("{\"card\":{\"blocks\":[{\"kind\":\"WORK\",\"repeats\":1,\"seconds\":600,"
+                + "\"zone\":\"Z2\"}]}}")).hasSize(1);
+    }
+
+    @Test
     @DisplayName("la risposta del modello si legge in valori chiusi: un valore sconosciuto è null, e i controlli lo dicono")
     void theAnswerIsRead() {
         List<Written> read = designer().read("```json\n{\"blocks\":[{\"kind\":\"work\",\"repeats\":6,\"metres\":1000,"
