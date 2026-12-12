@@ -69,7 +69,10 @@ class ARunCardIsWrittenByMyonoTest {
                 .as("la zona 2 dell'atleta, dalla sua massima").contains("La tua zona 2: 114–133 bpm.")
                 .as("due tendine, una spegne l'altra").contains("data-run-length").contains("<select name=\"km\" data-run-length-pick>")
                 .contains("<select name=\"minutes\" data-run-length-pick>").contains(">10 km<").contains(">45 min<")
-                .contains("name=\"wishes\"").contains(">Scrivimela<");
+                .contains("name=\"wishes\"").contains(">Scrivimela<")
+                .as("ogni comando che usa il modello ha le stelline (12/12): «Scegli tu» e «Scrivimela»")
+                .containsPattern("value=\"ANY\">\\s*<span class=\"ai-mark\"")
+                .containsPattern("<button class=\"btn btn-primary\" type=\"submit\"><span class=\"ai-mark\"");
         assertThat(run).as("il posto dell'attesa, fuori dai moduli").contains("<div id=\"run-write-slot\"></div>");
 
         String trail = TemplatePages.element(page("TRAIL", Map.of()), "id=\"scrivi\"");

@@ -593,6 +593,8 @@
             <fieldset class="programme-kinds run-write-kinds">
                 <label class="programme-pill" th:each="kind : ${runKinds}">
                     <input type="radio" name="kind" th:value="${kind.name()}" th:checked="${kind == runKind}">
+                    <!--/* «Scegli tu» la sceglie il modello: le stelline di ogni comando che lo usa (12/12). */-->
+                    <span class="ai-mark" aria-hidden="true" th:if="${kind.name() == 'ANY'}"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
                     <span th:text="#{${'run.write.kind.' + kind.name()}}">Zone 2</span>
                 </label>
             </fieldset>
@@ -626,7 +628,8 @@
                           th:attr="placeholder=#{run.write.wishesPlaceholder}" th:text="${runWishes}"></textarea>
             </label>
             <div class="plan-create-nav">
-                <button class="btn btn-primary" type="submit" th:text="#{run.write.go}">Write it</button>
+                <button class="btn btn-primary" type="submit"><span class="ai-mark" aria-hidden="true"><span
+                        th:replace="~{fragments/icons :: icon('ai')}"></span></span><span th:text="#{run.write.go}">Write it</span></button>
             </div>
         </form>
     </section>
