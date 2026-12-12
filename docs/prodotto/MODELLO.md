@@ -1082,7 +1082,9 @@ telefono non ha ancora mandato è detta «not received», e l'ultima misurata ha
 divieto di farla passare per stanotte: il buongiorno delle 8 la scambiava, `RecoveryFacts`; DECISIONI 2026-11-23 (3); dal 09/12
 anche il battito a riposo e la HRV dell'ultimo giorno letto, ognuno con la media dell'atleta sugli ultimi sette giorni, la HRV
 con il nome della misura (SDNN dall'iPhone, RMSSD da Android), e l'istruzione di leggerli solo contro la sua media, mai un
-giorno da solo e mai contro altri, `RecoveryFacts.HEART_INSTRUCTIONS` nell'impronta dei riquadri; DECISIONI 2026-12-09 (5)),
+giorno da solo e mai contro altri, `RecoveryFacts.HEART_INSTRUCTIONS` nell'impronta dei riquadri; DECISIONI 2026-12-09 (5); dal 12/12 la sola chat riceve anche i passi di oggi fin qui, il numero della Home, con la riga «Steps TODAY so far»: aveva
+solo l'ultimo giorno intero, e a «Quanto ho camminato oggi?» diceva i passi di ieri come di oggi; i riquadri restano senza,
+perché un numero che cresce a ogni lettura li farebbe riscrivere; DECISIONI 2026-12-12 (11)),
 le ultime cinque sedute (dal 04/10 con ogni cifra dei grafici: frequenza media e massima, passo, cadenza,
 potenza, dislivello), otto settimane di volume e ventisei settimane di chilometri in una riga, la
 settimana in programma, le date segnate da 180 giorni fa a 180 avanti (erano 60 indietro fino al 03/10:

@@ -151,6 +151,53 @@ class TheCoachKnowsHowTheySleptTest {
     }
 
     /**
+     * The chat gets today's steps so far, the Home's number (12/12): asked «Quanto ho camminato oggi?» it had only yesterday's
+     * 2.922 and said them as today's, with 7.529 on the Home.
+     */
+    @Test
+    @DisplayName("la chat riceve i passi di oggi fin qui, il numero della Home")
+    void theChatGetsTodaySoFar() {
+        StringBuilder text = new StringBuilder();
+        RecoveryFacts.appendTo(text, List.of(), List.of(
+                giorno(OGGI, 7529, "HEALTH_CONNECT"),
+                giorno(OGGI, 7100, "HEALTHKIT"),
+                giorno(OGGI.minusDays(1), 2922, "HEALTH_CONNECT")), List.of(), OGGI, OGGI);
+
+        assertThat(text.toString())
+                .contains("Steps on 2026-09-20: 2922")
+                .contains("Steps TODAY so far (2026-09-21, the day is not over")
+                .contains("): 7529\n")
+                .doesNotContain("7100");
+    }
+
+    @Test
+    @DisplayName("i passi di oggi bastano per il blocco della chat")
+    void todayAloneMakesTheChatBlock() {
+        StringBuilder text = new StringBuilder();
+        RecoveryFacts.appendTo(text, List.of(), List.of(giorno(OGGI, 1200, "HEALTHKIT")), List.of(), OGGI, OGGI);
+
+        assertThat(text.toString()).contains("Steps TODAY so far (2026-09-21").contains("): 1200");
+    }
+
+    /** Before 04:00 the Home's day is yesterday, which is already the last full day: it is not said twice. */
+    @Test
+    @DisplayName("prima delle 4 il giorno della Home è ieri, e non si ripete")
+    void beforeFourYesterdayIsNotTodayAgain() {
+        StringBuilder text = new StringBuilder();
+        RecoveryFacts.appendTo(text, List.of(), List.of(giorno(OGGI.minusDays(1), 9000, "HEALTHKIT")), List.of(), OGGI,
+                OGGI.minusDays(1));
+
+        assertThat(text.toString()).contains("Steps on 2026-09-20: 9000").doesNotContain("TODAY so far");
+    }
+
+    @Test
+    @DisplayName("la chat chiede i passi con il giorno della Home")
+    void theChatAsksWithTheHomesDay() throws IOException {
+        String source = Files.readString(Path.of("src/main/java/app/myono/service/ChatService.java"), StandardCharsets.UTF_8);
+        assertThat(source).contains("now.today(),\n                AthleteClock.dayOfEatingAt(now.moment()));");
+    }
+
+    /**
      * Senza letture non c'è blocco, e non una riga che dice che non ce n'è.
      *
      * <p>Una riga «non so quanto dormi» è una riga pagata a ogni chiamata per dire una cosa che il

@@ -246,6 +246,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-08 (7) — La chiusura delle 20 rifiutata dal tetto della corsia del servizio: il riordino di notte delle note è tolto, e la notte lascia al giorno metà della corsia
 - 2026-12-08 (8) — In chat quello che l'atleta chiede si fa subito, con «Annulla»; quello che propone l'app chiede «Confermo»
 - 2026-12-12 (10) — Un test di forza chiuso da un'altra scheda non è fatto: il coach legge la scheda eseguita, e la palestra del giorno non è il risultato del test
+- 2026-12-12 (11) — In chat i passi di oggi sono quelli della Home: il coach non dice più quelli di ieri come di oggi
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -61050,3 +61051,20 @@ scheda eseguita solo per le sedute che non sono un test.
 
 **Prove**: `ATestClosedByAnotherCardIsNotDoneTest`, tre casi visti rossi sul codice di prima (il test chiuso da «Parte alta B»,
 la seduta del piano chiusa da un'altra scheda, la palestra collegata al test); il test fatto con la sua scheda resta il test.
+
+## 2026-12-12 (11) — In chat i passi di oggi sono quelli della Home: il coach non dice più quelli di ieri come di oggi
+
+Segnalato il 12/12 con due catture: sulla Home «PASSI 7529», in chat a «Nei passi intendo» il coach rispondeva «oggi il
+telefono ha registrato 2.922 passi». La causa: a ogni superficie `RecoveryFacts` dà solo l'ultimo giorno intero («Steps on
+2026-12-11: 2922»), per scelta - a metà giornata un numero di passi non è una conclusione - e il modello, chiesto di oggi, ha
+detto il numero di ieri come di oggi.
+
+- **La sola chat riceve anche i passi di oggi fin qui** (`RecoveryFacts.todaySoFar`, «Steps TODAY so far (…, the day is not
+  over; counted at the phone's last reading, the number on their Home)»), il più alto fra le fonti come per i giorni interi,
+  con il giorno della Home (`AthleteClock.dayOfEatingAt`, che comincia alle 4). Prima delle 4 quel giorno è ieri, già l'ultimo
+  giorno intero, e non si ripete.
+- **I riquadri della Home e il ritratto restano senza**: un numero che cresce a ogni sincronizzazione cambierebbe l'impronta
+  dei fatti e farebbe riscrivere i riquadri di continuo. Le istruzioni del blocco non cambiano, quindi nessun riquadro si
+  riscrive per questo.
+- Non si fa: dire al modello di non chiamare «oggi» l'ultimo giorno intero. Con il numero di oggi davanti non serve, e
+  sarebbe una frase in più nell'impronta.

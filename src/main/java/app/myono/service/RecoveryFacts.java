@@ -50,8 +50,21 @@ final class RecoveryFacts {
     /** With the resting heart rate and HRV of each day too (09/12): their lines and their reading rule only when present. */
     static void appendTo(StringBuilder text, List<HealthSleepView> nights,
             List<HealthStepsView> days, List<HealthHeartView> heart, LocalDate today) {
+        appendTo(text, nights, days, heart, today, null);
+    }
+
+    /**
+     * The same, with today's steps so far for the chat (12/12): asked «Quanto ho camminato oggi?», the chat had only the last
+     * full day and said yesterday's 2.922 as today's, with 7.529 on the Home. Not for the Home's boxes, which would be
+     * rewritten at every reading.
+     *
+     * @param stepsDay the day of the Home's steps box ({@code AthleteClock.dayOfEatingAt}), or null for none; before 04:00 it
+     *     is yesterday, already the last full day, and nothing is added
+     */
+    static void appendTo(StringBuilder text, List<HealthSleepView> nights,
+            List<HealthStepsView> days, List<HealthHeartView> heart, LocalDate today, LocalDate stepsDay) {
         String sleep = sleepLine(nights, today);
-        String steps = stepsLine(days, today);
+        String steps = join(stepsLine(days, today), today.equals(stepsDay) ? todaySoFar(days, today) : null);
         String resting = restingLine(heart, today);
         String hrv = hrvLine(heart, today);
         if (sleep == null && steps == null && resting == null && hrv == null) {
@@ -207,6 +220,25 @@ final class RecoveryFacts {
                     .append(" of the last ").append(WINDOW_DAYS).append(" full days");
         }
         return line.append('\n').toString();
+    }
+
+    /** Today's steps so far, the highest reading of that day as for the full days; null without one. */
+    static String todaySoFar(List<HealthStepsView> days, LocalDate day) {
+        Integer best = null;
+        for (HealthStepsView row : days) {
+            if (day.equals(row.date()) && (best == null || row.steps() > best)) {
+                best = row.steps();
+            }
+        }
+        return best == null ? null : "- Steps TODAY so far (" + day + ", the day is not over; counted at the phone's last"
+                + " reading, the number on their Home): " + best + "\n";
+    }
+
+    private static String join(String first, String second) {
+        if (first == null) {
+            return second;
+        }
+        return second == null ? first : first + second;
     }
 
     /**
