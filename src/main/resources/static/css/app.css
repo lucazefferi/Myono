@@ -22824,6 +22824,9 @@ details.plan-create-exercise-card[data-block-kind][open] {
 /* Fra «Avanti» e la barra in basso il colore della carta: quello che scorre sotto non si legge fra i due (come «Nuovo piano»). */
 .plan-create-wizard.is-stepped .plan-create-nav::after { content: ""; position: absolute; left: 0; right: 0; top: 100%;
   height: 96px; background: var(--solid); pointer-events: none; }
+/* Con «Avanti» al suo posto, in fondo alla carta, quella striscia sborda di 72 punti sulla carta che viene dopo e ne copriva la
+   testata («Fotografa un'attività», «Me la scrive Myono»: 12/12). Le carte sorelle sotto la creazione le stanno sopra. */
+.card.plan-create ~ .plan-create-photo { z-index: 4; }
 
 /* ---------------------------------------------------------------------------
    Le carte chiuse dell'esecuzione sono righe basse (10/12, Davide, la variante A del mock: «Scheda esecuzione così»):
@@ -23166,3 +23169,16 @@ html.is-typing .actions-bar { visibility: hidden; }
 .coming-day-rest { font-size: 13px; color: var(--mut); }
 .coming-day-meta { display: flex; gap: 16px; font-size: 12px; color: var(--mut); }
 .coming-day-go { flex: none; padding-right: 4px; font-size: 20px; color: var(--accent-text); }
+
+/* «Me la scrive Myono» per corsa e trail (12/12, plan/new.html #scrivi): le tre domande con la loro aria, sulla scala degli 8. */
+.plan-create-run .plan-field-label { display: block; margin: 24px 0 8px; }
+.plan-create-run form > .plan-field-label:first-of-type { margin-top: 8px; }
+.plan-create-run .plan-create-field { display: block; margin-top: 24px; }
+.plan-create-run .plan-create-field .plan-field-label { margin-top: 0; }
+.plan-create-run .plan-create-nav { margin-top: 24px; }
+/* I km e il tempo uno accanto all'altro, e quello che non si usa grigio (app.js, «Km o tempo»). */
+.plan-create-run .run-write-length { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.plan-create-run .run-write-length .plan-create-field { margin-top: 0; }
+.plan-create-run .run-write-length .plan-field-label { margin: 0 0 8px; }
+.plan-create-run .run-write-length select { width: 100%; }
+.plan-create-run .run-write-length select:disabled { opacity: 0.4; }

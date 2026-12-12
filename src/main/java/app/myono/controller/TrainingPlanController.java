@@ -174,6 +174,14 @@ public class TrainingPlanController {
         this.proposals = proposals;
     }
 
+    /** The coach that writes run and trail cards (12/12): without one, «Me la scrive Myono» stays «Soon» for them. */
+    private app.myono.service.RunDesigner runDesigner;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setRunDesigner(app.myono.service.RunDesigner runDesigner) {
+        this.runDesigner = runDesigner;
+    }
+
     public TrainingPlanController(
             TrainingPlanService plans, WorkoutSessionService sessions,
             ScheduleVisionService vision, UserService users,
@@ -349,6 +357,7 @@ public class TrainingPlanController {
             model.addAttribute("how", scanAvailable && "photo".equals(wayOf(strada)) ? "photo" : "own");
             fromTheCatalogue(userId, chosen, scrive, dopo,
                     app.myono.service.ScheduleTemplates.find(chosen, modello), model);
+            runWrite(userId, chosen, strada, model);
             blocksStep(userId, chosen, modello, model);
             return "plan/new";
         }
@@ -413,6 +422,33 @@ public class TrainingPlanController {
             model.addAttribute("catalogPicked", picked.workout());
             model.addAttribute("catalogAnother", picked.another());
         }, () -> model.addAttribute("catalogNone", true));
+    }
+
+    /**
+     * «Me la scrive Myono» for running and trail (12/12): the sessions on offer, the lengths, the athlete's zone 2, and what
+     * {@link RunCardController} sent back - the written card (in {@code blocksTyped}, read by {@link #blocksStep}) or the
+     * sentence with what was chosen.
+     */
+    private void runWrite(UUID userId, SportType sport, String strada, Model model) {
+        if (runDesigner == null || !app.myono.dto.RunBrief.SPORTS.contains(sport) || !runDesigner.isAvailable()) {
+            return;
+        }
+        model.addAttribute("runWrite", true);
+        model.addAttribute("runKinds", app.myono.dto.RunBrief.Kind.of(sport));
+        model.addAttribute("runMinutes", app.myono.dto.RunBrief.MINUTES);
+        model.addAttribute("runKms", app.myono.dto.RunBrief.KM);
+        if (!model.containsAttribute("runKindSaid")) {
+            model.addAttribute("runKind", app.myono.dto.RunBrief.Kind.ZONE2);
+        } else {
+            model.addAttribute("runKind", model.getAttribute("runKindSaid"));
+        }
+        model.addAttribute("runMinutesChosen", model.getAttribute("runMinutesSaid"));
+        model.addAttribute("runKmChosen", model.getAttribute("runKmSaid"));
+        app.myono.service.RunDesigner.Zones zones = runDesigner.zonesOf(userId);
+        model.addAttribute("runZone2", zones.z2Low() + "–" + zones.z2High());
+        if (model.containsAttribute("runError") || "scrivi".equals(strada)) {
+            model.addAttribute("how", "write");
+        }
     }
 
     /**
@@ -580,7 +616,7 @@ public class TrainingPlanController {
             HttpSession session, HttpServletResponse response) {
         UUID userId = currentUser.get().id();
         boolean polled = DRAFT_POLL_ID.equals(target);
-        var job = proposals == null ? java.util.Optional.<app.myono.service.GymProposals.Job>empty()
+        var job = proposals == null ? java.util.Optional.<app.myono.service.ProposalJobs.Job<GymBrief, GymDraft>>empty()
                 : proposals.take(userId);
         if (job.isPresent() && !job.get().done()) {
             model.addAttribute("draftProgress", job.get().progress());
