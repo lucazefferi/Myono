@@ -36,9 +36,11 @@ class AGymRecordNameOffersTheCatalogueTest {
             assertThat(option.group(0).contains("data-catalog=\"true\"")).as(option.group(1))
                     .isEqualTo("gym".equals(option.group(1)));
         }
-        // Un'area per disciplina più «Altro» dal 05/10; le voci «… · distanza più lunga» («run-longest») il motivo qui
-        // sopra non le prende, e non accendono il catalogo (il loro nome è fisso).
-        assertThat(areas).as("le aree").isEqualTo(app.myono.model.RecordArea.values().length);
+        // Un'area per disciplina più «Altro» dal 05/10, senza il nuoto dal 12/12 (i suoi record si vedono, uno nuovo non si
+        // offre); le voci «… · distanza più lunga» («run-longest») il motivo qui sopra non le prende, e non accendono il
+        // catalogo (il loro nome è fisso).
+        assertThat(areas).as("le aree").isEqualTo(
+                (int) app.myono.model.RecordChoice.all().stream().filter(choice -> !choice.longest()).count());
         assertThat(page).as("la distanza più lunga non accende il catalogo")
                 .doesNotContainPattern("<option[^>]*value=\"[a-z]+-longest\"[^>]*data-catalog=\"true\"");
         assertThat(page).containsPattern("<input id=\"rec-label\"[^>]*data-record-label")

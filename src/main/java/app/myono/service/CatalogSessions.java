@@ -104,12 +104,19 @@ final class CatalogSessions {
         /**
          * Chi si allena in {@code place}: gli allenamenti che vi si fanno, e - fuori dalla palestra completa - quelli al
          * posto delle stazioni che mancano. Senza un luogo detto vale la palestra completa: la scelta di prima.
+         *
+         * <p>Il calisthenics (12/12) non sta sulla scala dei luoghi del catalogo, che va dalla palestra completa al corpo
+         * libero: per gli allenamenti di Hyrox e di CrossFit vale il corpo libero, che nel catalogo comprende già la sbarra
+         * e le parallele. Senza, il confronto degli ordinali non lasciava passare niente, e chi aveva scelto il calisthenics
+         * nel profilo restava senza allenamento in ogni seduta del piano.
          */
         static Where at(app.myono.model.GymPlace place, WorkoutCatalog catalog) {
             if (place == null || place == app.myono.model.GymPlace.FULL_GYM) {
                 return EVERYTHING;
             }
-            return new Where(workout -> catalog.placeOf(workout).ordinal() >= place.ordinal(), true);
+            app.myono.model.GymPlace rung = place == app.myono.model.GymPlace.CALISTHENICS
+                    ? app.myono.model.GymPlace.BODYWEIGHT : place;
+            return new Where(workout -> catalog.placeOf(workout).ordinal() >= rung.ordinal(), true);
         }
     }
 

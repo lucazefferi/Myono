@@ -60831,4 +60831,12 @@ secondi, i carichi con la cintura) e, sulle schede che scrive Myono, *«Anche ca
   da aggiungere al catalogo con le loro immagini; il modello scrive quelle che ci sono. Il calisthenics non è una disciplina di
   «Nuovo piano»: le sue sedute sono palestre.
 
-**Prove**: `GymCatalogueTest.calisthenicsIsTheBodyTheBarAndTheRings`.
+- **Trovato rileggendo il ramo**: chi sceglieva il calisthenics nel profilo e aveva un piano di Hyrox o di CrossFit restava
+  senza allenamento in ogni seduta. La scelta del catalogo confronta i luoghi sulla loro scala (`CatalogSessions.Where.at`), dalla
+  palestra completa al corpo libero, e il calisthenics, aggiunto in fondo, ne stava fuori: nessun allenamento passava. Per quella
+  scelta ora vale il corpo libero, che nel catalogo comprende già la sbarra e le parallele.
+
+**Prove**: `GymCatalogueTest.calisthenicsIsTheBodyTheBarAndTheRings`; `CatalogSessionsTest.wherePicks` (rossa con il
+calisthenics senza il corpo libero); `WhereTheAthleteTrainsTest` legge il vincolo dall'ultima migrazione che lo scrive (V284, non
+più V253); `TheGoalComesInScreensTest` con i quattro luoghi; `AGymRecordNameOffersTheCatalogueTest` conta le aree offerte, senza
+il nuoto.

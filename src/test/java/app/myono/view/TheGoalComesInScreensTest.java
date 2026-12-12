@@ -64,7 +64,7 @@ class TheGoalComesInScreensTest {
     }
 
     @Test
-    @DisplayName("niente esperienza; la divisione e il luogo a tendina, e i luoghi sono tre")
+    @DisplayName("niente esperienza; la divisione e il luogo a tendina, e i luoghi sono quattro")
     void theQuestionsAreFewerAndDropDowns() {
         String page = builder();
         String session = TemplatePages.element(page, "data-plan-create-step=\"brief\"");
@@ -79,7 +79,7 @@ class TheGoalComesInScreensTest {
             places.add(option.group(1) + "=" + option.group(2));
         }
         assertThat(places).containsExactly("full_gym=Palestra", "home_dumbbells=Casa con manubri",
-                "bodyweight=Corpo libero");
+                "bodyweight=Corpo libero", "calisthenics=Calisthenics");
         assertThat(place).containsPattern("<option value=\"full_gym\"[^>]*selected");
     }
 
