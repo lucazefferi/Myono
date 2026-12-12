@@ -126,12 +126,17 @@ public enum SportType {
      * activity can BE once imported, and a ride from a watch is a ride whether or not anybody
      * declared cycling. Only the declaring is narrowed.
      *
+     * <p><b>Dal 12/12 il nuoto è di nuovo fuori, e la bici resta fuori</b> (Luca: <i>«Nuoto bici escono dall'app, d'ora in poi
+     * solo palestra corsa camminata trekking trail running CrossFit Hyrox calisthenics OCR»</i>). Uscono dalle scelte - le
+     * discipline, le sedute, le schede - non dallo storico: una nuotata o un giro in bici importati restano quello che sono
+     * ({@link #selectable()}), e una seduta o una scheda di nuoto già salvata si legge, si sposta e si cancella.
+     *
      * <p>Fino al 03/10 il trail era {@link #HIKING}; ora è {@link #TRAIL}, e HIKING è il trekking. Prima: trail was stored as
      * HIKING, which is what a watch calls it — the label on the page
      * says "trail running (trekking)" because that is what an athlete calls it.
      */
     public static List<SportType> declarable() {
-        return List.of(RUNNING, TRAIL, STRENGTH, WALKING, HIKING, SWIMMING, HYROX, OCR, CROSSFIT);
+        return List.of(RUNNING, TRAIL, STRENGTH, WALKING, HIKING, HYROX, OCR, CROSSFIT);
     }
 
     /**
@@ -362,11 +367,12 @@ public enum SportType {
 
     /**
      * Gli sport di una scheda, nell'ordine in cui la libreria li filtra e «Nuova scheda» li offre (DA-FARE §37, 08/10):
-     * la palestra, poi corsa, nuoto e Hyrox (l'ordine della decisione 3), poi il resto delle programmabili. Lo stesso
+     * la palestra, poi corsa, trail e Hyrox (fino al 12/12 il nuoto al posto del trail, uscito dall'app), poi il resto delle
+     * programmabili. Lo stesso
      * insieme di {@link #plannable()}, che e' anche il {@code CHECK} di {@code training_plans.sport} (V149).
      */
     public static List<SportType> forSchedules() {
-        List<SportType> first = List.of(STRENGTH, RUNNING, SWIMMING, HYROX);
+        List<SportType> first = List.of(STRENGTH, RUNNING, TRAIL, HYROX);
         List<SportType> order = new java.util.ArrayList<>(first);
         plannable().stream().filter(sport -> !first.contains(sport)).forEach(order::add);
         return List.copyOf(order);

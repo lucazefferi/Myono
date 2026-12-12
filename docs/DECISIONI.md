@@ -653,6 +653,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-11 (4) — «Fuori da questa settimana» diventa «Le prossime settimane»: una tessera per settimana, una riga per giorno, la X nel foglio
 - 2026-12-12 (1) — Le schede di corsa e trail le scrive il modello: la seduta, i km o il tempo, la zona 2 sul battito dell'atleta
 - 2026-12-12 (2) — Le pastiglie di scelta in griglia a colonne uguali; le tre stelline animate su ogni comando che usa il modello
+- 2026-12-12 (3) — Nuoto e bici escono dalle scelte dell'app; lo storico resta
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
 
 ### Nutrizione, peso, check-up e salute
@@ -60789,3 +60790,17 @@ senza allineamento, rifalle tutte in stile mobile più belle graficamente»*; fr
 
 **Prove**: `EveryModelCommandHasItsStarsTest` (vista rossa senza le stelline della chat), `LastSessionLayoutTest`,
 `ARaceMarkedFromThePlanGoesBackToItTest` (i giorni restano in maiuscolo). Guardato a 360 in Bento e Galassia.
+
+## 2026-12-12 (3) — Nuoto e bici escono dalle scelte dell'app; lo storico resta
+
+Luca: *«Nuoto bici escono dall'app, d'ora in poi solo palestra corsa camminata trekking trail running CrossFit Hyrox calisthenics
+OCR»*, e poi *«Fai tutto ciò che abbiamo deciso finora»*.
+
+- **Le scelte**: il nuoto esce da `SportType.declarable()` (le discipline del profilo, dell'ingresso e degli obiettivi), quindi da
+  `plannable()` (le sedute, «Nuovo piano») e da `forSchedules()` (le schede, dove il trail prende il suo posto nell'ordine). La bici
+  era già fuori dalle discipline, ed esce dalle attività libere di «Scegli la scheda» (`StartChoice.ORDER`).
+- **Lo storico resta**: una nuotata o un giro in bici importati da un orologio, da Salute o da un `.FIT` restano quello che sono
+  (`selectable()`), e una seduta o una scheda di nuoto già salvate si leggono, si spostano e si cancellano. La corsa dal vivo
+  accetta ancora un giro in bici (`LiveWorkoutService.LIVE_SPORTS`): una registrazione a metà durante il rilascio non si perde.
+- **Non fatto, di proposito**: niente migrazione dei dati e niente `CHECK` cambiato: le righe di nuoto e bici restano valide. Il
+  nuoto dichiarato da chi l'aveva scelto resta nella sua riga, e sparisce dalla pagina; salvando le discipline non torna.
