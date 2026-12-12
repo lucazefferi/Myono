@@ -462,8 +462,7 @@
              passi). Il primo bottone d'invio del modulo è «Visiona proposta del piano»: Invio in un campo non manda altro. */-->
         <th:block th:replace="~{fragments/more-below :: pill}"></th:block>
         <div class="plan-steps-foot">
-            <button class="btn btn-primary plan-steps-go" type="submit" data-plan-submit
-                    th:text="#{trainingPlan.form.submit}">See the plan proposal</button>
+            <button class="btn btn-primary plan-steps-go" type="submit" data-plan-submit><span class="ai-mark" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span><span th:text="#{trainingPlan.form.submit}">See the plan proposal</span></button>
             <button class="btn btn-secondary plan-steps-back" type="button" data-plan-back hidden
                     th:text="#{trainingPlan.step.back}">Back</button>
             <button class="btn btn-primary plan-steps-go" type="button" data-plan-next hidden

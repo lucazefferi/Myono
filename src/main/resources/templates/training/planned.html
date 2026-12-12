@@ -1185,7 +1185,7 @@
                      andare indietro»). */-->
                 <div class="replan-act">
                     <button class="btn btn-primary checkin-submit replan-see" type="submit" form="ripianifica-testo"
-                            data-sheet-save th:attr="data-saving-label=#{replan.reading}">
+                            data-sheet-save th:attr="data-saving-label=#{replan.reading}"><span class="ai-mark" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
                         <span data-sheet-save-label th:text="#{replan.see}">See the proposal</span>
                         <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
                     </button>
@@ -1225,7 +1225,7 @@
                     <div class="replan-act replan-act-two">
                         <th:block th:replace="~{fragments/replan-preview :: confirm(${anteprima}, ${replanAskHand == true})}"></th:block>
                         <button class="btn btn-secondary replan-again-send" type="submit" form="ripianifica-ancora"
-                                data-sheet-save th:attr="data-saving-label=#{replan.reading}"><span
+                                data-sheet-save th:attr="data-saving-label=#{replan.reading}"><span class="ai-mark" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span><span
                                 data-sheet-save-label th:text="#{replan.again.send}">New proposal</span></button>
                     </div>
                 </div>

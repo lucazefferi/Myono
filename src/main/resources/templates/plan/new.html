@@ -562,8 +562,7 @@
                             th:hx-post="@{/plans/new/draft}"
                             hx-target="#plan-create-steps" hx-swap="outerHTML"
                             hx-indicator="#plan-create-wait"
-                            hx-disabled-elt="this"
-                            th:text="#{plan.createWizard.how.myono.submit}">Propose my cards</button>
+                            hx-disabled-elt="this"><span class="ai-mark" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span><span th:text="#{plan.createWizard.how.myono.submit}">Propose my cards</span></button>
                 </div>
             </fieldset>
             </div>
@@ -694,8 +693,7 @@
             </p>
             <th:block th:if="${photosOff != null}"><div th:replace="~{fragments/plan-limit :: photos(${photosOff})}"></div></th:block>
             <div id="plan-import-error" data-photo-lost-here></div>
-            <button class="btn btn-secondary" type="submit" th:disabled="${photosOff != null}"
-                    th:text="#{plan.scan.submit}">Analyse</button>
+            <button class="btn btn-secondary" type="submit" th:disabled="${photosOff != null}"><span class="ai-mark" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span><span th:text="#{plan.scan.submit}">Analyse</span></button>
             <p class="magic-fill-status waiting-wrap htmx-indicator" id="plan-import-wait">
                 <th:block th:replace="~{fragments/waiting :: wait('runner', #{plan.scan.analyzing})}"></th:block>
             </p>

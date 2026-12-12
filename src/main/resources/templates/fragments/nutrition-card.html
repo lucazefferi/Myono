@@ -811,7 +811,7 @@
                     </svg>
                 </button>
             </span>
-            <button class="meal-send" type="submit" th:if="${folded}" th:attr="aria-label=#{nutrition.log.send}">
+            <button class="meal-send" type="submit" th:if="${folded}" th:attr="aria-label=#{nutrition.log.send}"><span class="ai-mark ai-mark-corner" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
                      stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                      aria-hidden="true">
@@ -824,8 +824,7 @@
         <th:block th:if="${photosOff != null}"><div th:replace="~{fragments/plan-limit :: photos(${photosOff})}"></div></th:block>
         <!--/* What to do with the photograph just chosen, in the fold: the arrow beside an empty field does not
              read as "now analyse this" (reported with a screenshot, before the taglio). */-->
-        <button class="btn btn-primary meal-analyse" type="submit" hidden th:if="${folded}"
-                th:text="#{nutrition.log.analyse}">Analyse photo</button>
+        <button class="btn btn-primary meal-analyse" type="submit" hidden th:if="${folded}"><span class="ai-mark" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span><span th:text="#{nutrition.log.analyse}">Analyse photo</span></button>
         <!--/* Sulla home il pasto passato sta in fondo al box, fuori dal modulo (07/12): qui solo nel foglio di /diet, e così la
              frase delle quantità, che sulla home non c'è più («elimina le scritte sopra e sotto»). */-->
         <th:block th:unless="${folded}">
@@ -847,14 +846,14 @@
     </div>
     <div class="checkin-save-row" th:unless="${folded}">
         <button class="btn btn-primary checkin-submit meal-log-save" type="submit" data-sheet-save
-                th:attr="data-saving-label=#{records.saving},data-idle-label=#{nutrition.log.send}">
+                th:attr="data-saving-label=#{records.saving},data-idle-label=#{nutrition.log.send}"><span class="ai-mark" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
             <span data-sheet-save-label th:text="#{nutrition.log.send}">Log</span>
             <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
         </button>
         <!--/* What to do with the photograph just chosen: "Analizza foto" takes the place of "Registra" once
              a file is picked (the same handler that prints the file's name). */-->
         <button class="btn btn-primary checkin-submit meal-analyse" type="submit" hidden data-sheet-save
-                th:attr="data-saving-label=#{records.saving},data-idle-label=#{nutrition.log.analyse}">
+                th:attr="data-saving-label=#{records.saving},data-idle-label=#{nutrition.log.analyse}"><span class="ai-mark" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
             <span data-sheet-save-label th:text="#{nutrition.log.analyse}">Analyse photo</span>
             <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
         </button>

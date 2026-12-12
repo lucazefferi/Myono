@@ -67,8 +67,8 @@
                     The photos are processed once and are not stored.</p>
             </div>
             <div class="checkin-save-row">
-                <button class="btn btn-primary checkin-submit" type="submit" th:text="#{paper.scan.action}"
-                        th:disabled="${photosOff != null}">Read them</button>
+                <button class="btn btn-primary checkin-submit" type="submit"
+                        th:disabled="${photosOff != null}"><span class="ai-mark" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span><span th:text="#{paper.scan.action}">Read them</span></button>
             </div>
         </form>
     </dialog>

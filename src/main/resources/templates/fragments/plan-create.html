@@ -306,7 +306,7 @@
     <button class="btn btn-secondary gym-revise-send" type="submit" formnovalidate
             th:formaction="@{/plans/new/revise}" th:hx-post="@{/plans/new/revise}"
             hx-target="#plan-create-steps" hx-swap="outerHTML" hx-indicator="#gym-revise-wait"
-            hx-disabled-elt="this" th:text="#{plan.brief.revise.send}">Rewrite the proposal</button>
+            hx-disabled-elt="this"><span class="ai-mark" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span><span th:text="#{plan.brief.revise.send}">Rewrite the proposal</span></button>
 </div>
 
 <!--/*

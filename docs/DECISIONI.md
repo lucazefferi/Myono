@@ -652,6 +652,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-11 (2) — Il test è una seduta: ha sempre la sua; nel calendario ogni data è l'icona della sua disciplina con la T, la bandiera o la stella; e il passo 2 di «Riorganizza» con i due bottoni in fondo
 - 2026-12-11 (4) — «Fuori da questa settimana» diventa «Le prossime settimane»: una tessera per settimana, una riga per giorno, la X nel foglio
 - 2026-12-12 (1) — Le schede di corsa e trail le scrive il modello: la seduta, i km o il tempo, la zona 2 sul battito dell'atleta
+- 2026-12-12 (2) — Le pastiglie di scelta in griglia a colonne uguali; le tre stelline animate su ogni comando che usa il modello
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
 
 ### Nutrizione, peso, check-up e salute
@@ -60763,3 +60764,28 @@ grigio»*. La foto c'era già (`ScheduleVisionService.readBlocks`); «Me la scri
 il passo «Scheda», il nome), `ARunCardIsWrittenByMyonoTest` (il pannello, la scheda che torna, il rifiuto, il controller con
 l'attesa e la pagina), `EveryCoachKeepsTheHealthBoundaryTest`: viste rosse senza le correzioni. Guardato a 360 in Bento e Galassia
 con un modello finto, dalla scelta all'attesa alla scheda scritta.
+
+## 2026-12-12 (2) — Le pastiglie di scelta in griglia a colonne uguali; le tre stelline animate su ogni comando che usa il modello
+
+Luca, con una cattura dei modelli di «Nome e blocchi» segnata a matita: *«L'app è piena di queste pastiglie brutte e disordinate
+senza allineamento, rifalle tutte in stile mobile più belle graficamente»*; fra due mock (A, la griglia; B, la riga che scorre)
+*«Pill A per tutto»*. E sulle stelline: *«ogni comando che consuma AI deve avere stelline»*, *«Stelline devono essere sempre 3»*,
+*«Stelline animate ovunque come in home»*.
+
+- **Le pastiglie**: erano larghe quanto la loro parola e andavano a capo a scalini. Ora `.programme-kinds` e `.plan-filter` sono
+  una griglia (`auto-fill`, colonne da almeno 128 punti: due a 360), ogni pastiglia alta 48, la parola com'è scritta (non più in
+  maiuscolo condensato), il raggio dei bottoni (16); la scelta ha il bordo nell'accento e un fondo leggero, anche nei filtri che
+  prima erano pieni. Restano loro la lista in colonna di un foglio del profilo, le cinque tessere con l'icona delle date e le righe
+  dei giorni (sette, in maiuscolo) e delle settimane (quattro) di «Programma».
+- **Le stelline**: l'icona `ai` ha tre stelline e brilla da sé (`ico-ai`), quindi brilla ovunque sia disegnata: le carte «Me la
+  scrive Myono», «Valuta», «Come sto andando?». Ogni comando che chiama il modello la porta davanti alla parola (`.ai-mark`):
+  «Analizza» delle foto di schede, dieta, referti e obiettivi, «Proponimi le schede» e «Rifai la proposta», «Scrivimela», «Vedi
+  proposta» e «Nuova proposta» di «Riorganizza», «Visiona proposta del piano», «Registra» e «Analizza foto» del pasto, «Spiegamelo»
+  (dove l'icona chiesta, `sparkle`, non esisteva e non si vedeva niente), lo screenshot dei dati dell'allenamento; e nell'angolo
+  della freccia della chat, del check-up e del pasto (`.ai-mark-corner`). `EveryModelCommandHasItsStarsTest` tiene l'elenco delle
+  strade e chiede le stelline al loro comando.
+- **Non fatto, di proposito**: le letture in sottofondo (le note, i carichi, il nome di uno sport) non hanno un comando: niente
+  stelline. Il bottone della chat vocale resta il microfono.
+
+**Prove**: `EveryModelCommandHasItsStarsTest` (vista rossa senza le stelline della chat), `LastSessionLayoutTest`,
+`ARaceMarkedFromThePlanGoesBackToItTest` (i giorni restano in maiuscolo). Guardato a 360 in Bento e Galassia.

@@ -731,6 +731,18 @@ dentro a un `summary` e' un titolo che si apre, e la spiegazione spingeva giu' l
 all'angolo quando la loro testata si ritocca (verifica delle regole del taglio 7, B6, 27/09; il `+` e il «?»
 misurati in `CoachAndChatTakeAFingerTest`).
 
+**Ogni comando che usa il modello ha le tre stelline, e brillano** (12/12, Luca: *«ogni comando che consuma AI deve avere
+stelline»*, *«Stelline devono essere sempre 3»*, *«Stelline animate ovunque come in home»*): l'icona `ai` (tre stelline, `ico-ai`,
+che brillano da sé) davanti alla parola in un `.ai-mark`, o nell'angolo di un comando a sola icona (`.ai-mark-corner`: la freccia
+della chat, del check-up e del pasto). Una strada nuova che chiama il modello entra in `EveryModelCommandHasItsStarsTest.ROADS`, e
+il suo comando prende le stelline.
+
+**Le pastiglie di scelta sono una griglia a colonne uguali** (12/12, Luca: *«pastiglie brutte e disordinate senza allineamento»*,
+*«Pill A per tutto»*): `.programme-kinds` e `.plan-filter` mettono le pastiglie in colonne da almeno 128 punti, alte 48, con la
+parola com'è scritta e il raggio dei bottoni; la scelta ha il bordo nell'accento e un fondo leggero. Restano loro la lista in
+colonna di un foglio del profilo, le cinque tessere delle date e le righe dei giorni e delle settimane. Un gruppo nuovo di scelte
+usa uno di quei due contenitori, non una fila sua.
+
 **Una nota grigia ha una regola sola** (11/12, Luca: *«tutti i messaggi grigi di spiegazione in app sono spaziati male e messi
 a caso, dai una regola gradevole»*): un paragrafo `p.muted` direttamente sotto una carta, una sezione, un modulo o un foglio è
 13 punti con interlinea 1,5, in `--mut`, e sta a 8 punti da quello che spiega (`:where(* + p.muted)`), mai attaccato; sotto una
