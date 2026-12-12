@@ -650,6 +650,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-10 (14) — Il gruppo muscolare si chiede solo creando o modificando una scheda, e solo per un nome che il catalogo non riconosce; «Termina» leggibile e senza strisce
 - 2026-12-11 (1) — «Riorganizza la settimana»: il test segue la sua seduta spostata, la stellina nei giorni, «Vedi proposta» in fondo senza «Lascia così»; la legenda del calendario
 - 2026-12-11 (2) — Il test è una seduta: ha sempre la sua; nel calendario ogni data è l'icona della sua disciplina con la T, la bandiera o la stella; e il passo 2 di «Riorganizza» con i due bottoni in fondo
+- 2026-12-11 (4) — «Fuori da questa settimana» diventa «Le prossime settimane»: una tessera per settimana, una riga per giorno, la X nel foglio
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
 
 ### Nutrizione, peso, check-up e salute
@@ -60672,6 +60673,33 @@ dei due bottoni *«la frase intera su due righe»*.
 **Prove**: `LastSessionLayoutTest` (`theRowSaysTheDay`, `theWorkoutIsOneCard`, `theAssessStarsTwinkle`, lo stacco a 16),
 `TheQuickActionsAreGlassTest.theAddTileSitsInTheTitleRow`, `TheHomeTellsPlanningFromRecordingTest`, `ARaceIsARecentActivityTest`:
 viste rosse senza la modifica. Guardato a 360 in Bento e Galassia.
+
+## 2026-12-11 (4) — «Fuori da questa settimana» diventa «Le prossime settimane»: una tessera per settimana, una riga per giorno, la X nel foglio
+
+Luca, con le schermate dei piani di Bevel: *«Cosa possiamo copiare da qua? Sicuramente l'elenco delle attività nel piano di
+allenamento che il nostro fa schifo, soprattutto graficamente»*. Dei mock: *«gli altri sono belli ma font troppo grandi, caricano
+troppo le schermate e c'è poca aria, falli più piccoli»*, e con la v1.28.2 in mano *«È sempre così»*. Si è preso il modo di
+leggere (una settimana alla volta, quanto pesa, cosa c'è giorno per giorno), non il loro disegno.
+
+- **Una tessera per settimana** (`OutsideWeek`, nel calendario sotto «La tua settimana»): la testata è una piega con quando
+  («Prossima settimana», «Fra 2 settimane», «Settimana scorsa»), quante sedute (o «2 di 4» quando qualcuna è fatta), le date, una
+  barra con un segmento per seduta acceso quando è fatta, e i totali di tempo e km. Arriva aperta la prima settimana che viene, e
+  quella della seduta chiesta con `?seduta=`; le altre piegate.
+- **Una riga per giorno**: la sagoma della disciplina in un cerchio tratteggiato (pieno con la spunta quando è fatta; rosso con la
+  bandiera quando una gara della sua disciplina cade quel giorno, e il nome della gara al posto di quello della seduta), il giorno
+  e l'ora in piccolo, il nome, durata e km, «›». I giorni vuoti di una settimana che viene sono «Riposo», fino alla fine della
+  finestra dell'elenco (un mese): dopo non si sa. Una settimana passata mostra solo quello che è rimasto indietro, con lo stato.
+- **La X esce dalle righe**: «Elimina», con la domanda, sta nel foglio che la riga apre. Venti X in colonna erano rumore, e un tocco
+  sbagliato a un passo da una cancellazione.
+- **Si sfoglia a settimane, cinque per pagina** (`WEEKS_A_PAGE`): dieci righe tagliavano una settimana a metà. L'elenco arriva a un
+  mese, quindi la pagina è quasi sempre una; il pager e `?pagina=` restano per il resto.
+- **Uno scostamento dal mock**: la settimana in corso non c'è, perché la disegna già «La tua settimana» sopra (Davide, 26/09:
+  *«ripete le stesse cose»*). La barra a segmenti non è l'onda delle barre di avanzamento: è un conteggio, un pezzo per seduta.
+- Le classi sono `coming-*`: con `week-day` e `week-card` la prima stesura prendeva le regole della settimana in alto.
+
+**Prove**: `OutsideWeekTest` (il raggruppamento, il riposo, la finestra, la gara, l'apertura); `TheAgendaRowsTest`,
+`TheAgendaListPagerTest`, `TheWholePageRendersTest` spostate sulla forma nuova e viste rosse con il template di prima;
+`TheAgendaListIsPagedTest` a settimane. Guardato a 360 in Bento e Galassia, e il tocco su una riga apre il foglio.
 
 ## 2026-12-11 (5) — I titoli delle sezioni della Home più grandi, il solo «+» in «Attività recenti», e una regola per le note grigie
 

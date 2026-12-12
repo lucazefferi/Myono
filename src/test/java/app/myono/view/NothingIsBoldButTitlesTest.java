@@ -36,6 +36,8 @@ class NothingIsBoldButTitlesTest {
             ".week-plan .next-planned-title", ".today-slide-name",
             "h2.home-section-title", ".plan-line-name select.plan-block-kind-name", ".plan-block-title-text",
             ".checkin-today-title",
+            // The dates of a week in «Le prossime settimane» (11/12): the title of its card.
+            ".coming-week-dates",
             ".lp h1, .lp h2", ".lp h3", ".live-draft-title", ".live-today-title", ".start-card-name",
             // «Le tue schede» sopra le schede di «Scegli la scheda», accanto al «+» (06/12, Luca: «sotto il testo "le tue
             // schede" e il +»).

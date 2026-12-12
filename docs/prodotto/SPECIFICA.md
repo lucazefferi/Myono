@@ -3272,6 +3272,11 @@ informativo senza vendor lock-in.
 > preferisci lasciarle così?», con «Spostale» (applica quello che si è visto) e «Lasciale così» (l'anteprima di nuovo, con
 > quelle sedute ferme, e poi «Applica»).
 > `docs/DECISIONI.md`, 2026-10-30 (5).
+> **[v4.768] (2026-12-11)** **«Fuori da questa settimana» diventa «Le prossime settimane»**: una tessera per settimana, con
+> quando, quante sedute, le date, una barra con un segmento per seduta e i totali di tempo e km, che si apre e si chiude (arriva
+> aperta la prima settimana che viene, e quella della seduta chiesta); sotto una riga per giorno, con la sagoma, il giorno e l'ora,
+> il nome, durata e km, e «Riposo» nei giorni vuoti di una settimana che viene. La X esce dalle righe: «Elimina» sta nel foglio che
+> la riga apre. Si sfoglia a settimane, cinque per pagina, non più dieci righe (`docs/DECISIONI.md`, 2026-12-11 (4)).
 > **[v4.52] (2026-09-29)** **«Fuori da questa settimana» si sfoglia, dieci righe per volta** (`?pagina=`, da
 > zero), con il pager di tutti gli elenchi e il conto («25 sedute»): l'elenco arriva fino a un mese avanti più
 > tutto ciò che è rimasto indietro, e ogni riga porta il suo pannello. Le frecce tengono la settimana e il mese

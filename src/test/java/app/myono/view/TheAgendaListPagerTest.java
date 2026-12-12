@@ -13,8 +13,7 @@ import org.junit.jupiter.api.Test;
 import app.myono.dto.PlannedSessionView;
 
 /**
- * Il pager di «Fuori da questa settimana», reso davvero (Luca, 28/09: <i>«paginazione di 10 elementi per
- * volta»</i>). Il taglio lo fa il controller ({@code TheAgendaListIsPagedTest}); qui c'e' quello che la pagina
+ * Il pager di «Le prossime settimane» (dal 11/12 a settimane, cinque per pagina; dal 28/09 dieci righe), reso davvero. Il taglio lo fa il controller ({@code TheAgendaListIsPagedTest}); qui c'e' quello che la pagina
  * ne fa: le frecce giuste in ogni pagina, gli indirizzi che portano la settimana e il mese che si guardano
  * (sfogliare l'elenco non deve riportare a oggi), l'ancora, e il conto scritto per intero.
  */
@@ -26,7 +25,7 @@ class TheAgendaListPagerTest {
 
     private static String outside(int page, int total, String back, String forward) {
         String all = AgendaPages.planned(model -> {
-            model.put("planned", rows(Math.min(10, total - page * 10)));
+            AgendaPages.fuori(model, rows(Math.min(10, total - page * 10)).toArray(PlannedSessionView[]::new));
             model.put("plannedTotal", total);
             model.put("plannedPage", page);
             model.put("plannedBack", back);
@@ -52,7 +51,6 @@ class TheAgendaListPagerTest {
     @DisplayName("prima pagina: solo «Successivi» e il conto")
     void theFirstPage() {
         String section = outside(0, 25, null, "/planned?pagina=1#fuori");
-        assertThat(section).doesNotContainPattern("(?s)(<li class=\"record-tile agenda-row\".*){11}");
         String pager = pager(section);
         assertThat(pager).contains("25 sedute").contains("Successivi").doesNotContain("Precedenti");
         assertThat(hrefs(pager)).containsExactly("/planned?pagina=1#fuori");
@@ -73,7 +71,7 @@ class TheAgendaListPagerTest {
     }
 
     @Test
-    @DisplayName("dieci righe o meno: niente pager")
+    @DisplayName("una pagina sola: niente pager")
     void noPagerForOnePage() {
         assertThat(outside(0, 10, null, null)).doesNotContain("history-pager").doesNotContain("Successivi");
     }
@@ -83,7 +81,7 @@ class TheAgendaListPagerTest {
     void theCountAgrees() {
         assertThat(pager(outside(0, 11, null, "/planned?pagina=1#fuori"))).contains("11 sedute");
         String one = AgendaPages.planned(model -> {
-            model.put("planned", rows(1));
+            AgendaPages.fuori(model, rows(1).toArray(PlannedSessionView[]::new));
             model.put("plannedTotal", 1);
             model.put("plannedPage", 0);
             model.put("plannedForward", "/planned?pagina=1#fuori");

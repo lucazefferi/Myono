@@ -77,72 +77,71 @@ class TheAgendaRowsTest {
                 .contains("ico-training");
     }
 
+    /**
+     * <b>«Le prossime settimane»</b> (11/12, Luca, dal mock dopo il piano di Bevel: «l'elenco delle attività nel piano [...]
+     * fa schifo, soprattutto graficamente»): una tessera per settimana, la testata con quando, quante sedute, le date e i
+     * totali, e sotto una riga per giorno. Una seduta rimasta indietro dice lo stato; un giorno senza sedute di una
+     * settimana che viene è «Riposo». La X della riga se n'è andata: «Elimina» sta nel foglio che la riga apre.
+     */
     @Test
-    @DisplayName("fuori da questa settimana: giorno e mese nella casella, lo stato, e la X che chiede prima")
-    void theSessionsOutsideTheWeekAreRows() {
+    @DisplayName("le prossime settimane: una tessera per settimana, la riga per giorno, lo stato, il riposo e la X nel foglio")
+    void theSessionsOutsideTheWeekAreWeeks() {
         PlannedSessionView avanti = AgendaPages.corsa(LocalDate.of(2026, 10, 20));
         PlannedSessionView mancata = AgendaPages.seduta(LocalDate.of(2026, 9, 29), SportType.STRENGTH,
                 null, (short) 60, null, PlannedStatus.PLANNED);
-        PlannedSessionView lontana = AgendaPages.corsa(LocalDate.of(2027, 1, 12));
-        String page = AgendaPages.planned(model -> model.put("planned", List.of(mancata, avanti, lontana)));
+        String page = AgendaPages.planned(model -> AgendaPages.fuori(model, mancata, avanti));
 
-        assertThat(page).contains("Fuori da questa settimana");
-        String row = AgendaPages.whole(page, page.lastIndexOf("<li",
+        assertThat(page).contains("Le prossime settimane").doesNotContain("Fuori da questa settimana");
+        String week = AgendaPages.whole(page, page.lastIndexOf("<details",
                 page.indexOf("data-sheet-open=\"seduta-" + avanti.id() + "\"")));
-        assertThat(row).containsPattern("record-ico-day\">\\s*<b[^>]*>20</b>\\s*<span[^>]*>OTT</span>")
-                .contains("8 km")
+        assertThat(week).as("la settimana che viene arriva aperta, con quando, quante e le date")
+                .startsWith("<details class=\"coming-week\" open=\"open\"")
+                .contains(">Fra 2 settimane<").contains(">1 seduta<").contains(">19 – 25 ottobre<")
+                .as("e i giorni senza sedute sono riposo")
+                .contains(">Riposo<");
+        String row = AgendaPages.whole(week, week.lastIndexOf("<li",
+                week.indexOf("data-sheet-open=\"seduta-" + avanti.id() + "\"")));
+        assertThat(row).contains(">martedì 20<").contains("8 km")
                 .as("la riga si apre toccandola: il foglio della seduta, dal basso, dentro la sua riga")
-                .contains("id=\"seduta-" + avanti.id() + "\"");
-        String cross = AgendaPages.element(row, "class=\"record-erase\"");
-        assertThat(cross).contains("action=\"/planned/" + avanti.id() + "/delete\"")
+                .contains("id=\"seduta-" + avanti.id() + "\"")
+                .as("la X non sta più sulla riga: «Elimina» è nel foglio, con la domanda")
+                .doesNotContain("record-erase");
+        assertThat(AgendaPages.element(row, "<dialog")).contains("action=\"/planned/" + avanti.id() + "/delete\"")
                 .contains("data-confirm=\"Sei sicuro di voler eliminare questa seduta in programma?");
 
-        String missed = AgendaPages.whole(page, page.lastIndexOf("<li",
+        String gone = AgendaPages.whole(page, page.lastIndexOf("<details",
                 page.indexOf("data-sheet-open=\"seduta-" + mancata.id() + "\"")));
-        assertThat(missed).as("la seduta rimasta indietro lo dice").contains("Non registrata");
-        String missedLabel = AgendaPages.element(missed, "class=\"record-open\"");
-        assertThat(AgendaPages.element(missedLabel, "class=\"record-sub"))
-                .as("nella riga piccola, in coda, come «Modifica» nella home: a destra una colonna"
-                        + " di stato si prendeva il nome («Forza…» a 360 punti)")
-                .containsPattern("agenda-row-end[^\"]*\"[^>]*>Non registrata<");
-        assertThat(missedLabel)
-                .as("e a destra del nome niente colonna di stato: il numero dove c'e', altrimenti la sola X")
-                .doesNotContainPattern("class=\"[^\"]*\\brecord-state\\b");
-        assertThat(AgendaPages.element(row, "class=\"record-open\""))
-                .as("«in programma» non si scrive: e' quello che una seduta e' finche' non e' altro")
-                .doesNotContain("In programma");
-
-        String far = AgendaPages.whole(page, page.lastIndexOf("<li",
-                page.indexOf("data-sheet-open=\"seduta-" + lontana.id() + "\"")));
-        assertThat(far).as("l'anno sotto il mese, quando non è quest'anno").contains(">2027<");
-        assertThat(row).doesNotContain(">2026<");
+        assertThat(gone).as("la settimana passata è piegata, e non inventa giorni di riposo")
+                .startsWith("<details class=\"coming-week\">").contains(">Settimana scorsa<")
+                .doesNotContain(">Riposo<");
+        assertThat(AgendaPages.element(gone, "class=\"coming-day-when\""))
+                .as("la seduta rimasta indietro lo dice, nella riga piccola")
+                .containsPattern("coming-day-state\"[^>]*>Non registrata<");
 
         assertThat(AgendaPages.planned(model -> { }))
                 .as("senza niente fuori settimana la carta non si disegna")
-                .doesNotContain("Fuori da questa settimana");
+                .doesNotContain("Le prossime settimane");
     }
 
     /**
      * <b>Un tocco sulla riga apre il suo foglio dal basso</b> (Davide, via Luca, 28/09: <i>«quando clicchi
-     * l'elemento si deve aprire il foglio dal basso»</i>). Era un pannello dentro la riga, aperto da un radio,
-     * con due X una sopra l'altra quando era aperto (verifica nel browser, 26/09): ora la riga e' un
-     * collegamento, il foglio e' un {@code <dialog>} come quello delle altre righe, e la X della riga resta una
-     * sola. Senza script il collegamento porta a {@code ?seduta=ID}, con la settimana, il mese e la pagina
-     * scritti - senza, la pagina salta alla settimana della seduta - e il server manda il foglio aperto.
+     * l'elemento si deve aprire il foglio dal basso»</i>). La riga e' un collegamento, il foglio un {@code <dialog>}
+     * come quello delle altre righe. Senza script il collegamento porta a {@code ?seduta=ID}, con la settimana, il
+     * mese e la pagina scritti - senza, la pagina salta alla settimana della seduta - e il server manda il foglio aperto.
      */
     @Test
     @DisplayName("la riga fuori settimana apre un foglio dal basso: un collegamento, il suo dialog, e nessun radio")
     void aRowOpensItsSheetFromTheBottom() {
         PlannedSessionView avanti = AgendaPages.corsa(LocalDate.of(2026, 10, 20));
-        String page = AgendaPages.planned(model -> model.put("planned", List.of(avanti)));
+        String page = AgendaPages.planned(model -> AgendaPages.fuori(model, avanti));
         String row = AgendaPages.whole(page, page.lastIndexOf("<li",
                 page.indexOf("data-sheet-open=\"seduta-" + avanti.id() + "\"")));
 
-        assertThat(AgendaPages.element(row, "class=\"record-open\""))
+        assertThat(AgendaPages.element(row, "class=\"coming-day-open\""))
                 .as("un collegamento e non un'etichetta: senza script porta al foglio aperto")
                 .startsWith("<a ")
                 .contains("href=\"/planned?seduta=" + avanti.id() + "&amp;settimana=0&amp;mese=0&amp;pagina=0#seduta-" + avanti.id() + "\"");
-        assertThat(row).as("nessun radio: la riga non apre piu' un pannello nel gruppo della settimana")
+        assertThat(row).as("nessun radio: la riga non apre un pannello nel gruppo della settimana")
                 .doesNotContain("agenda-manage-toggle").doesNotContain("for=\"manage-");
         String sheet = AgendaPages.element(row, "<dialog");
         assertThat(sheet).contains("class=\"checkin-dialog agenda-dialog\"").contains("id=\"seduta-" + avanti.id() + "\"")
@@ -163,27 +162,28 @@ class TheAgendaRowsTest {
                 .as("«Quando» di una seduta lontana non ha le pastiglie di questa settimana: i suoi giorni sono altri")
                 .doesNotContain("data-day-field").doesNotContain("Un altro giorno")
                 .containsPattern(">Giorno</label>\\s*<input type=\"date\"");
-        assertThat(AgendaPages.element(row, "class=\"record-erase\""))
-                .as("e la X della riga e' una sola, fuori dal foglio").contains("/delete");
     }
 
     @Test
     @DisplayName("una seduta fuori settimana chiesta arriva con il suo foglio aperto, e dice quale parametro togliere")
     void theRequestedRowArrivesOpen() {
         PlannedSessionView avanti = AgendaPages.corsa(LocalDate.of(2026, 10, 20));
-        PlannedSessionView altra = AgendaPages.corsa(LocalDate.of(2026, 10, 21));
+        PlannedSessionView altra = AgendaPages.corsa(LocalDate.of(2026, 10, 28));
         String page = AgendaPages.planned(model -> {
-            model.put("planned", List.of(avanti, altra));
-            model.put("openSession", avanti.id());
+            model.put("openSession", altra.id());
             model.put("sessionError", "planned.error.distance");
+            AgendaPages.fuori(model, avanti, altra);
         });
-        String open = AgendaPages.element(page, "<dialog class=\"checkin-dialog agenda-dialog\" id=\"seduta-" + avanti.id() + "\"");
+        String open = AgendaPages.element(page, "<dialog class=\"checkin-dialog agenda-dialog\" id=\"seduta-" + altra.id() + "\"");
         assertThat(open.substring(0, open.indexOf('>')))
                 .containsPattern("\\sopen=\"open\"").contains("data-sheet-autoopen=\"1\"")
                 .contains("data-sheet-autoopen-drop=\"seduta\"");
         assertThat(open).as("la frase del rifiuto sta dentro al foglio, dove si legge").contains("data-arrive-here");
+        String week = AgendaPages.whole(page, page.lastIndexOf("<details", page.indexOf("id=\"seduta-" + altra.id() + "\"")));
+        assertThat(week).as("e la sua settimana arriva aperta, anche se non è la prima")
+                .startsWith("<details class=\"coming-week\" open=\"open\"");
 
-        String shut = AgendaPages.element(page, "<dialog class=\"checkin-dialog agenda-dialog\" id=\"seduta-" + altra.id() + "\"");
+        String shut = AgendaPages.element(page, "<dialog class=\"checkin-dialog agenda-dialog\" id=\"seduta-" + avanti.id() + "\"");
         assertThat(shut.substring(0, shut.indexOf('>'))).doesNotContain("open=").doesNotContain("data-sheet-autoopen");
         assertThat(shut).doesNotContain("data-arrive-here");
     }
@@ -198,10 +198,10 @@ class TheAgendaRowsTest {
     void theSheetOfACellOpensOverTheRow() {
         PlannedSessionView avanti = AgendaPages.corsa(LocalDate.of(2026, 10, 20));
         String page = AgendaPages.planned(model -> {
-            model.put("planned", List.of(avanti));
             model.put("openSession", avanti.id());
             model.put("openSheet", "allenamento-" + avanti.id());
             model.put("sessionError", "planned.error.distance");
+            AgendaPages.fuori(model, avanti);
         });
         String row = AgendaPages.element(page, "<dialog class=\"checkin-dialog agenda-dialog\" id=\"seduta-" + avanti.id() + "\"");
         assertThat(row.substring(0, row.indexOf('>'))).containsPattern("\\sopen=\"open\"")
@@ -214,10 +214,10 @@ class TheAgendaRowsTest {
     }
 
     @Test
-    @DisplayName("i chilometri sono staccati dalla X: otto punti di margine sul numero")
+    @DisplayName("i chilometri degli allenamenti registrati sono staccati dalla X: otto punti di margine sul numero")
     void theKilometresAreApartFromTheCross() throws Exception {
         Cascade css = Cascade.app();
-        java.util.List<Cascade.El> number = Cascade.chain("html", "body", "main.app-shell", "section.card.agenda-outside",
+        java.util.List<Cascade.El> number = Cascade.chain("html", "body", "main.app-shell", "section.card.agenda-week-card",
                 "ul.record-list.agenda-list", "li.record-tile.agenda-row", "a.record-open", "span.record-time");
         for (Cascade.Context where : java.util.List.of(Cascade.Context.PHONE, Cascade.Context.PHONE_WITHOUT_SCRIPT)) {
             assertThat(Cascade.px(css.winner(number, "margin-right", where))).isGreaterThanOrEqualTo(8);
@@ -253,10 +253,10 @@ class TheAgendaRowsTest {
         PlannedSessionView palestra = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH,
                 LocalDate.of(2026, 10, 21), null, null, (short) 50, UUID.randomUUID(), "Forza B",
                 null, PlannedStatus.PLANNED, null, null);
-        String page = AgendaPages.planned(model -> model.put("planned", List.of(palestra)));
+        String page = AgendaPages.planned(model -> AgendaPages.fuori(model, palestra));
         String row = AgendaPages.whole(page, page.lastIndexOf("<li",
                 page.indexOf("data-sheet-open=\"seduta-" + palestra.id() + "\"")));
 
-        assertThat(row).containsPattern("record-what\">Forza B<").contains("50 min");
+        assertThat(row).containsPattern("coming-day-name\">Forza B<").contains("50m");
     }
 }

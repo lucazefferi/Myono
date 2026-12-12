@@ -97,7 +97,8 @@ class TheWholePageRendersTest {
             context.setVariable("month", mese());
             context.setVariable("sports", SportType.plannable());
             context.setVariable("plans", List.of());
-            context.setVariable("planned", List.of(seduta(LUNEDI.plusDays(20))));
+            context.setVariable("plannedWeeks", app.myono.dto.OutsideWeek.group(List.of(seduta(LUNEDI.plusDays(20))),
+                    LUNEDI, LUNEDI.plusDays(31), List.of(), null));
             context.setVariable("plansInAgenda", 0L);
             context.setVariable("chosenDay", null);
         });
@@ -217,7 +218,7 @@ class TheWholePageRendersTest {
             context.setVariable("month", mese());
             context.setVariable("sports", SportType.plannable());
             context.setVariable("plans", List.of());
-            context.setVariable("planned", List.of());
+            context.setVariable("plannedWeeks", List.of());
         });
 
         java.util.regex.Matcher discs = java.util.regex.Pattern

@@ -52,7 +52,7 @@ class OneSessionAtATimeTest {
     private static String page() {
         return AgendaPages.planned(model -> {
             model.put("agendaWeek", AgendaPages.settimana(GIOVEDI, SABATO));
-            model.put("planned", List.of(LONTANA));
+            AgendaPages.fuori(model, LONTANA);
         });
     }
 

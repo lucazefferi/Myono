@@ -1261,60 +1261,88 @@
       sotto la griglia, che serve viva e visibile mentre si modifica. Dentro, dal 06/10, le caselle del pannello;
       il foglio «Quando» senza le pastiglie, perche' i giorni di questa settimana non sono i suoi.
     */-->
-    <section class="card agenda-outside" id="fuori" th:unless="${#lists.isEmpty(planned)}">
-        <h2 class="card-h" th:text="#{planned.outside.heading}">Outside this week</h2>
-        <ul class="record-list agenda-list">
-            <li class="record-tile agenda-row" th:each="entry : ${planned}"
-                th:with="stato=${entry.isDone()} ? 'done' : (${entry.isOverdue(today)} ? 'missed'
-                                : (${entry.isOpen()} ? null : 'skipped'))">
-                <!--/* Settimana, mese e pagina espliciti, anche a zero: con ?seduta e senza ?settimana la pagina
-                     salta alla settimana della seduta, e sfogliando non deve. */-->
-                <a class="record-open" th:attr="data-sheet-open='seduta-' + ${entry.id()}"
-                   th:href="@{/planned(seduta=${entry.id()}, settimana=${agendaWeekOffset}, mese=${monthOffset}, pagina=${plannedPage})} + '#seduta-' + ${entry.id()}">
-                    <span class="record-ico record-ico-day">
-                        <b aria-hidden="true" th:text="${entry.dayNumber()}">12</b>
-                        <span aria-hidden="true" th:text="${entry.monthLabel(#locale)}">OCT</span>
-                        <span aria-hidden="true" th:if="${entry.yearLabel(today) != null}"
-                              th:text="${entry.yearLabel(today)}">2027</span>
+    <!--/* «LE PROSSIME SETTIMANE» (11/12, Luca, from the mock after Bevel's plan: «l'elenco delle attività nel piano [...] fa
+         schifo, soprattutto graficamente», and on the mock «font più piccoli»): a framed card per week - when, how many
+         sessions, the dates, a segment per session lit when done, the time and the kilometres - and under it a row per day,
+         a session or a rest day. The rows open the session's sheet, which holds «Elimina»: the X left the rows. The weeks
+         are OutsideWeek; a week to come arrives open, the others fold. */-->
+    <section class="card agenda-outside" id="fuori" th:unless="${#lists.isEmpty(plannedWeeks)}">
+        <h2 class="card-h" th:text="#{planned.weeks.heading}">Coming weeks</h2>
+        <div class="coming-weeks">
+            <details class="coming-week" th:each="w : ${plannedWeeks}" th:attr="open=${w.open()} ? 'open' : null">
+                <summary class="coming-week-head">
+                    <span class="coming-week-top">
+                        <span class="coming-week-kicker" th:text="#{${w.kickerKey()}(${w.distance()})}">Next week</span>
+                        <span class="coming-week-count" th:if="${w.doneCount() > 0}"
+                              th:text="#{planned.weeks.done(${w.doneCount()}, ${w.count()})}">2 of 4 sessions</span>
+                        <span class="coming-week-count" th:unless="${w.doneCount() > 0}"
+                              th:text="#{planned.outside.count(${w.count()})}">4 sessions</span>
                     </span>
-                    <span class="record-head">
-                        <span class="record-what"
-                              th:text="${entry.hasPlan()} ? ${entry.planName()} : (${entry.ownName()} ?: #{'sport.' + ${entry.sportSuffix()}})">Corsa</span>
-                        <span class="record-sub agenda-row-line">
-                            <span class="agenda-row-sub">
-                                <span aria-hidden="true" th:if="${entry.nearnessKey(today) != null}"
-                                      th:text="#{${entry.nearnessKey(today)}}">domani</span>
-                                <span aria-hidden="true" th:unless="${entry.nearnessKey(today) != null}"
-                                      th:text="${entry.dayShort(#locale)}">gio</span>
-                                <span th:if="${entry.hasPlan()}" th:text="(${entry.ownName()} ?: #{'sport.' + ${entry.sportSuffix()}})">Palestra</span>
-                                <span th:if="${entry.hasDistance() and entry.hasDuration()}"
-                                      th:text="#{planned.minutes(${entry.durationMin()})}">45 min</span>
-                                <span th:if="${entry.hasTime()}" th:text="${entry.timeLabel()}">18:30</span>
-                                <span class="sr-only" th:text="${entry.dayName(#locale)} + ' ' + ${entry.dayLabel()}">giovedì 12/10</span>
+                    <span class="coming-week-dates" th:text="${w.rangeLabel(#locale)}">14 – 20 December</span>
+                    <span class="coming-week-bar" aria-hidden="true"><i th:each="lit : ${w.segments()}"
+                            th:classappend="${lit} ? 'is-lit'"></i></span>
+                    <span class="coming-week-totals" th:if="${w.timeLabel() != null or w.kmLabel(#locale) != null}">
+                        <span th:if="${w.timeLabel() != null}"><span th:replace="~{fragments/icons :: icon('clock')}"></span><b
+                              th:text="${w.timeLabel()}">4h 05m</b></span>
+                        <span th:if="${w.kmLabel(#locale) != null}"><span th:replace="~{fragments/icons :: icon('distance')}"></span><b
+                              th:text="${w.kmLabel(#locale)} + ' km'">21,5 km</b></span>
+                    </span>
+                </summary>
+                <ul class="coming-week-days">
+                    <th:block th:each="row : ${w.rows()}">
+                        <li class="coming-day is-rest" th:if="${row.isRest()}">
+                            <span class="coming-day-ring" aria-hidden="true">Zz</span>
+                            <span class="coming-day-body">
+                                <span class="coming-day-when" th:text="${row.dayLabel(#locale)}">Monday 14</span>
+                                <span class="coming-day-rest" th:text="#{planned.weeks.rest}">Rest</span>
                             </span>
-                            <span class="agenda-row-end" th:if="${stato != null}"
-                                  th:classappend="'agenda-state-' + ${stato}"
-                                  th:text="#{'planned.status.' + ${stato}}">Done</span>
-                        </span>
-                    </span>
-                    <span class="record-time" th:if="${entry.hasDistance()}"
-                          th:text="${entry.distanceLabel(#locale)} + ' km'">8 km</span>
-                    <span class="record-time" th:if="${!entry.hasDistance() and entry.hasDuration()}"
-                          th:text="#{planned.minutes(${entry.durationMin()})}">45 min</span>
-                </a>
-                <form class="record-erase" th:action="@{'/planned/' + ${entry.id()} + '/delete'}" method="post">
-                    <button class="orb-x" type="submit"
-                            th:attr="data-confirm=#{planned.deleteConfirm},aria-label=#{planned.delete}">
-                        <span th:replace="~{fragments/icons :: icon('remove')}"></span>
-                    </button>
-                </form>
-                <th:block th:replace="~{fragments/planned-actions :: sheet(${entry})}"></th:block>
-            </li>
-        </ul>
-        <!--/* Dieci righe per volta, con il pager di tutti gli elenchi (Luca, 28/09). Gli indirizzi li scrive il
-             controller (plannedBack, plannedForward): portano la settimana e il mese che si guardano e
-             l'ancora dell'elenco, e Thymeleaf non sa omettere un parametro nullo. Le parole sono risolte
-             qui sopra, per la regola dei #{...} dentro un altro #{...}. */-->
+                        </li>
+                        <li class="coming-day" th:unless="${row.isRest()}"
+                            th:with="entry=${row.session()},
+                                     stato=${entry.isDone()} ? 'done' : (${entry.isOverdue(today)} ? 'missed'
+                                            : (${entry.isOpen()} ? null : 'skipped'))"
+                            th:classappend="(${stato != null} ? ' is-' + ${stato} : '') + (${row.sign() != null} ? ' is-' + ${row.sign()} : '')">
+                            <!--/* The week, the month and the page written out, even at zero: with ?seduta and no ?settimana
+                                 the page jumps to the session's week, and browsing must not. */-->
+                            <a class="coming-day-open" th:attr="data-sheet-open='seduta-' + ${entry.id()}"
+                               th:href="@{/planned(seduta=${entry.id()}, settimana=${agendaWeekOffset}, mese=${monthOffset}, pagina=${plannedPage})} + '#seduta-' + ${entry.id()}">
+                                <th:block th:with="ico=${entry.iconName()}">
+                                    <span class="coming-day-ring sport-ink" th:attr="data-sport=${entry.sportSuffix()}">
+                                        <span th:replace="~{fragments/icons :: icon(${ico})}"></span>
+                                        <span class="coming-day-sign" th:if="${row.sign() == 'race'}" aria-hidden="true"><th:block
+                                              th:replace="~{fragments/icons :: icon('race-flag')}"></th:block></span>
+                                        <span class="coming-day-sign" th:if="${row.sign() == 'test'}" aria-hidden="true">T</span>
+                                        <span class="coming-day-tick" th:if="${stato == 'done'}" aria-hidden="true"><th:block
+                                              th:replace="~{fragments/icons :: icon('check')}"></th:block></span>
+                                    </span>
+                                </th:block>
+                                <span class="coming-day-body">
+                                    <span class="coming-day-when">
+                                        <span th:text="${row.dayLabel(#locale)}">Tuesday 15</span>
+                                        <span th:if="${entry.hasTime()}" th:text="${entry.timeLabel()}">18:30</span>
+                                        <span class="coming-day-state" th:if="${stato != null}"
+                                              th:text="#{'planned.status.' + ${stato}}">Done</span>
+                                    </span>
+                                    <span class="coming-day-name"
+                                          th:text="${row.eventTitle() != null and row.sign() == 'race'} ? ${row.eventTitle()}
+                                                   : (${entry.hasPlan()} ? ${entry.planName()} : (${entry.ownName()} ?: #{'sport.' + ${entry.sportSuffix()}}))">Full body</span>
+                                    <span class="coming-day-meta" th:if="${row.timeLabel() != null or entry.hasDistance()}">
+                                        <span th:if="${row.timeLabel() != null}"><span th:replace="~{fragments/icons :: icon('clock')}"></span><th:block
+                                              th:text="${row.timeLabel()}">1h 05m</th:block></span>
+                                        <span th:if="${entry.hasDistance()}"><span th:replace="~{fragments/icons :: icon('distance')}"></span><th:block
+                                              th:text="${entry.distanceLabel(#locale)} + ' km'">11,5 km</th:block></span>
+                                    </span>
+                                </span>
+                                <span class="coming-day-go" aria-hidden="true">›</span>
+                            </a>
+                            <th:block th:replace="~{fragments/planned-actions :: sheet(${entry})}"></th:block>
+                        </li>
+                    </th:block>
+                </ul>
+            </details>
+        </div>
+        <!--/* A page is five weeks (PlannedSessionController.WEEKS_A_PAGE): a month, as far as the list reaches. The
+             addresses carry the week and the month being looked at, and the anchor of the list. */-->
         <th:block th:with="quanti=#{planned.outside.count(${plannedTotal})}, indietro=#{pager.prev}, avanti=#{pager.next}">
             <div th:replace="~{fragments/pager :: pager(
                     back=${plannedBack}, forward=${plannedForward},

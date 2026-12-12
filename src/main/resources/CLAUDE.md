@@ -397,12 +397,18 @@ mandare a capo.
   o il suo risultato stanno in coda alla riga piccola, allineati a destra, e non in una colonna
   accanto alla X: li' si prendevano il nome («Hyrox Mila…» a 360 punti, 26/09).
 - **L'agenda e' allineata dal 26/09** (`.record-tile.agenda-row`): gli allenamenti registrati, le
-  righe dei collegamenti, le sedute fuori settimana. Una riga che apre un pannello nella pagina e non
+  righe dei collegamenti (le sedute fuori settimana fino al 11/12: ora sono «Le prossime settimane», sotto). Una riga che apre un pannello nella pagina e non
   un'altra pagina e' un `<label>` per il radio del pannello: le etichette sono maiuscole e spaziate
   per la regola dei moduli, e la riga lo annulla. E una riga che porta altrove non ha la freccia a
   destra quando il nome non ci starebbe: misurato a 360, «Chiedi una settimana a Myono» (la riga tolta il
-  09/10) chiedeva 220 punti e ne aveva 186. Le sedute fuori settimana dicono lo stato in coda alla riga piccola, come le
-  gare: in una colonna a destra si prendeva il nome («Forza…», 26/09).
+  09/10) chiedeva 220 punti e ne aveva 186.
+- **«Le prossime settimane» sono tessere per settimana dal 11/12** (`training/planned.html` `#fuori`, `OutsideWeek`; Luca, dal mock
+  dopo il piano di Bevel, *«font più piccoli»*): la testata è una piega con quando («Prossima settimana»), quante sedute, le date,
+  una barra con un segmento per seduta acceso quando è fatta e i totali di tempo e km; sotto una riga per giorno, la sagoma in un
+  cerchio tratteggiato (pieno con la spunta quando è fatta, rosso con la bandiera per una gara), il giorno e l'ora in piccolo, il
+  nome, durata e km, «›». I giorni vuoti di una settimana che viene sono «Riposo», fino alla fine della finestra; una settimana
+  passata mostra solo quello che è rimasto indietro, con lo stato in coda alla riga piccola. **La riga non ha la X**: «Elimina»
+  sta nel foglio che apre. Le classi sono `coming-*`: `week-day` e `week-card` erano già della settimana in alto.
 - **Le righe di «Riordina» in una scheda sono allineate dal 26/09** (`.record-tile.plan-row`, nate con la libreria delle
   schede, tolta il 24/10): la presa a sinistra e
   prima nel markup (nessun `order`: `.plan-grip` non ne ha piu'), il collegamento con il nome e la riga
@@ -796,7 +802,8 @@ documento faceva scorrere la pagina fino in fondo (`TheActionsBarTest`).
 usano lo stesso numero (`HistoryAndRecordsService.A_PAGE`) e lo stesso pager
 (`fragments/pager :: pager`), perche' un pager che conta dieci di qua e trenta di la' e' un pager da
 imparare due volte. **Un'eccezione sola**: «Utenti» degli admin ha venti righe (`AdminUsers.A_PAGE`, Luca 28/11; dal 22/11 al 28/11 cinquanta,
-quando la riga era una riga sola), con lo stesso pager e una ricerca. Tre cose, e ognuna e' costata:
+quando la riga era una riga sola), con lo stesso pager e una ricerca. **E «Le prossime settimane» si sfoglia a settimane**, cinque per
+pagina (`PlannedSessionController.WEEKS_A_PAGE`, dal 11/12): una settimana non si spezza fra due pagine. Tre cose, e ognuna e' costata:
 
 - **Un tetto senza pager e' peggio della paginazione.** Gli infortuni si leggevano `PageRequest.of(0,
   50)` e basta: il cinquantunesimo non esisteva per nessuno, e niente lo diceva. Un tetto che
