@@ -165,6 +165,44 @@ public class StrengthTestCard {
     }
 
     /**
+     * Strength tests whose day has finished gym sessions in the app and none of them is the test: not the test's card, and no
+     * squat, bench or deadlift read (12/12: «Parte alta B» closed the test's session, and the coach said the test was done,
+     * «con squat e stacco»). One query, and none without a strength test.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Set<UUID> notRunBy(UUID userId, List<AthleteEventView> events) {
+        Map<UUID, LocalDate> tests = new java.util.LinkedHashMap<>();
+        if (events != null) {
+            events.stream().filter(event -> event.kind() == EventKind.TEST && event.sport() == SportType.STRENGTH)
+                    .forEach(event -> tests.put(event.id(), event.eventOn()));
+        }
+        if (userId == null || tests.isEmpty()) {
+            return java.util.Set.of();
+        }
+        ZoneId zone = clock.zoneOf(userId);
+        LocalDate first = tests.values().stream().min(LocalDate::compareTo).orElseThrow();
+        LocalDate last = tests.values().stream().max(LocalDate::compareTo).orElseThrow();
+        List<WorkoutSession> done = sessions.findByUserIdAndFinishedAtIsNotNullAndStartedAtBetweenOrderByStartedAtAsc(
+                userId, first.atStartOfDay(zone).toInstant(), last.plusDays(1).atStartOfDay(zone).toInstant());
+        UUID card = existing(userId).orElse(null);
+        java.util.Set<UUID> notRun = new java.util.HashSet<>();
+        tests.forEach((id, day) -> {
+            List<WorkoutSession> thatDay = done.stream().filter(one -> one.getSport() == SportType.STRENGTH
+                    && day.equals(one.getStartedAt().atZone(zone).toLocalDate())).toList();
+            if (!thatDay.isEmpty() && !isTheTest(thatDay, card)) {
+                notRun.add(id);
+            }
+        });
+        return java.util.Set.copyOf(notRun);
+    }
+
+    /** Whether the gym sessions of a day are the test: one ran the test's card, or a lift of the test was read from them. */
+    static boolean isTheTest(List<WorkoutSession> thatDay, UUID card) {
+        return thatDay.stream().anyMatch(one -> card != null && card.equals(one.getPlanId()))
+                || saysAnything(liftsOf(thatDay));
+    }
+
+    /**
      * Le alzate lette in una riga, come le dice il coach: «Squat 80×5, Panca piana 90×5, Stacco da terra 100×5» (07/11). Solo
      * quelle lette; le ripetizioni quando ci sono.
      */

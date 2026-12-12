@@ -521,7 +521,7 @@ dall'agenda la seduta della sua disciplina, la data «Test» va con lei (`Athlet
 un modo nuovo decide se il test le segue. **Dall'11/12 lo chiede anche `WeekRearrangementService.apply`** («Riorganizza», la chat,
 il mattino, «Annulla»): il test restava sul venerdì da cui la sua palestra era partita (`TheTestFollowsItsSessionIT`). **E un test ha sempre la sua seduta**
 (11/12, Luca: *«Il test VALE come una seduta!»*): chi scrive o sposta una data «Test» passa da `AthleteEventService.add`/`change`,
-che gliene danno una se il giorno non ne ha (`giveTheTestItsSession`); una strada nuova che scrive un test fa lo stesso. **E le settimane non si
+che gliene danno una se il giorno non ne ha (`giveTheTestItsSession`); una strada nuova che scrive un test fa lo stesso. **E una seduta chiusa da un'altra scheda non è quella prevista** (12/12): il coach legge la scheda eseguita, e il test di forza chiuso da una palestra che non è il test (`StrengthTestCard.isTheTest`) non è fatto - né nelle sedute di oggi (`ScheduledSessions.ranInstead`) né come risultato collegato (`StrengthTestCard.notRunBy`); chi dice al modello che una seduta è fatta guarda cosa l'ha chiusa. **E le settimane non si
 dispongono da sole** (05/11): le sedute dure stanno ad almeno `ProgrammeWriter.HARD_DAYS_APART` giorni anche fra la domenica e
 il lunedì (`ProgrammeWriter.spacedFrom`, `MixedWeeks.acrossTheWeek`), e il test d'inizio è la prima seduta che il piano scrive
 davvero, non la prima di un giorno già occupato (`StartTest.of(…, taken)`, `MixedWeeks.withTests`). **E un test della disciplina nei

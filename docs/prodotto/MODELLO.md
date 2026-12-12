@@ -1011,6 +1011,11 @@ una riga `chat` del registro, nello stesso secchio di una domanda scritta (`LIMI
   il giorno del «Test dei 5 km» - arriva al modello come «THIS SESSION IS THE TEST», non come quello che il piano aveva scritto
   (`MarkedDates.THE_TEST`, nella scheda di oggi e domani e nelle righe della settimana dei riquadri; `docs/DECISIONI.md`,
   2026-11-13 (22)).
+  **E una seduta di oggi chiusa da un'altra scheda si dice con quella eseguita** (12/12, *«in chat mi dice che oggi ho fatto il
+  test e che ho caricato molto le gambe, ma non è assolutamente vero»*): «DONE WITH ANOTHER SCHEDULE» con la scheda fatta e il
+  suo carico; per il test di forza, se nessuna delle tre alzate è stata letta e la scheda non era quella del test, «THE TEST …
+  WAS NOT DONE», e la palestra del giorno non è collegata al test come suo risultato (`ScheduledSessions.DONE_WITH_ANOTHER`,
+  `TEST_NOT_DONE`, `StrengthTestCard.notRunBy`; `docs/DECISIONI.md`, 2026-12-12 (10)).
 - **Una seduta che carica un posto che fa male lo dice Java, accanto alla seduta** (01/12, Luca: *«La condizione generale è
   appunto condizione generale ma se io segnalo un dolore forte alle gambe e oggi ho in programma corsa e ripetute, deve
   capirlo e dire qualcosa tipo "gli 83 punti di condizione indicano che sei riposato ma il dolore alla tibia dx non si concilia

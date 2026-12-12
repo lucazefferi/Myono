@@ -245,6 +245,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-08 (1) — Il messaggio delle 20 può consigliare di alleggerire: il server ferma solo un annullamento
 - 2026-12-08 (7) — La chiusura delle 20 rifiutata dal tetto della corsia del servizio: il riordino di notte delle note è tolto, e la notte lascia al giorno metà della corsia
 - 2026-12-08 (8) — In chat quello che l'atleta chiede si fa subito, con «Annulla»; quello che propone l'app chiede «Confermo»
+- 2026-12-12 (10) — Un test di forza chiuso da un'altra scheda non è fatto: il coach legge la scheda eseguita, e la palestra del giorno non è il risultato del test
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -61011,3 +61012,41 @@ tabella degli admin vanno tenute fuori dal conto una per una, e una larghezza fi
 
 **Prove**: `SideMenuTest.theDrawerIsNoWiderThanItsEntries` e `EachPhoneFigureHasItsLineColourTest.theCostLineHasItsColour`,
 viste rosse sul foglio di stile di prima.
+
+## 2026-12-12 (10) — Un test di forza chiuso da un'altra scheda non è fatto: il coach legge la scheda eseguita, e la palestra del giorno non è il risultato del test
+
+Luca, 12/12, da un messaggio di un atleta: *«Oggi aveva il test di forza che non ho fatto, ho fatto una delle schede del piano, in
+chat mi dice che oggi ho fatto il test e che ho caricato molto le gambe, ma non è assolutamente vero, infatti nello storico non
+c'è nessun test ma l'allenamento di oggi»*. Alle 20 la chiusura diceva *«Hai completato la seduta di forza, con carico importante
+sulle gambe»*, e a «Gambe?» la chat rispondeva *«nel test di oggi hai caricato parecchio le gambe con squat e stacco»*.
+
+**La causa.** «Parte alta B» ha chiuso la palestra del giorno, che era la seduta del test: dal 05/12 ogni palestra chiude la
+palestra in programma (*«palestra se faccio una scheda diversa comunque chiude l'attività in programma»*), e questo resta. Ma
+il coach poi la leggeva da due parti come il test fatto:
+
+- **le sedute di oggi** (`ScheduledSessions`, nella chat, nella chiusura delle 20 e nei riquadri) dicevano la seduta *done* con
+  `THIS SESSION IS THE TEST` e sotto la scheda del test, squat, panca e stacco: da lì «gambe»;
+- **le date segnate** collegavano al test l'allenamento di palestra del giorno, qualunque fosse (`RaceRuns.pick`), con il
+  segno `DONE`.
+
+**Cosa cambia.**
+
+- Una seduta di oggi chiusa da una scheda diversa dalla sua, eseguita nell'app, si dice con la scheda eseguita: la frase
+  `DONE_WITH_ANOTHER`, il suo carico e la sua scheda, mai quella prevista. Se era il test di forza, la frase è
+  `TEST_NOT_DONE`: il test non è stato fatto, e il coach non deve dire né il test né le sue alzate.
+- **Un test di forza fatto con un'altra scheda resta il test** quando una delle tre alzate è stata letta (regola del 07/11,
+  *«Correzione 1 ok»*), o la seduta era della scheda del test (`StrengthTestCard.isTheTest`). Quindi «Parte alta B» con la
+  panca piana spuntata conta ancora come test, con la sola panca: è la regola del 07/11, e cambiarla è una decisione di Davide.
+- **La palestra del giorno non è il risultato del test** quando nell'app quel giorno ci sono solo sedute che non sono il test
+  (`StrengthTestCard.notRunBy`, in `RaceRuns.forRaces`): il test resta senza allenamento collegato e non è segnato fatto, a meno
+  che l'atleta l'abbia scelto lui nel foglio del risultato.
+- Nei riquadri della Home la riga del test di oggi non fatto dice lo stesso, senza la scheda del test
+  (`DashboardCommentService.appendTestNotRun`).
+- Le due frasi sono nell'impronta del prompt: i riquadri scritti prima si riscrivono.
+
+**Non fatto**: una palestra registrata solo da un orologio, senza una seduta nell'app, non dice che scheda era; lì il test resta
+collegato come prima, perché non si sa. Gli altri test (corsa, Hyrox) non cambiano: una seduta chiusa da un'altra scheda dice la
+scheda eseguita solo per le sedute che non sono un test.
+
+**Prove**: `ATestClosedByAnotherCardIsNotDoneTest`, tre casi visti rossi sul codice di prima (il test chiuso da «Parte alta B»,
+la seduta del piano chiusa da un'altra scheda, la palestra collegata al test); il test fatto con la sua scheda resta il test.
