@@ -43,14 +43,13 @@ public record StartChoice(List<Discipline> disciplines, SportType open) {
     }
 
     /**
-     * L'ordine delle pastiglie: quello della libreria, con la bici dopo il trail (col GPS, senza schede), e in fondo «Altro
-     * sport» (senza schede, a tempo).
+     * L'ordine delle pastiglie: quello della libreria, e in fondo «Altro sport» (senza schede, a tempo). La bici, dopo il trail
+     * fino al 12/12, è uscita dalle scelte con il nuoto (Luca: «Nuoto bici escono dall'app»); un giro già salvato resta.
      */
     static final List<SportType> ORDER = order();
 
     private static List<SportType> order() {
         List<SportType> order = new ArrayList<>(TrainingPlanController.LIBRARY_ORDER);
-        order.add(order.indexOf(SportType.TRAIL) + 1, SportType.CYCLING);
         // In fondo, «Altro sport»: lo sport che l'app non ha, scritto dall'atleta e misurato a tempo (08/11, il motocross).
         order.add(SportType.OTHER);
         return List.copyOf(order);
