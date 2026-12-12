@@ -228,10 +228,11 @@ public class ChatService {
      * servizio raggiunge quella superficie e nessun'altra: e' cosi' che le caselle hanno avuto le
      * date segnate e la chat no, ed e' la ragione per cui {@link RecoveryFacts} e' una classe.
      */
-    private String measuredRecovery(java.util.UUID userId, java.time.LocalDate today) {
+    private String measuredRecovery(java.util.UUID userId, AthleteNow now) {
         StringBuilder text = new StringBuilder();
         RecoveryFacts.appendTo(text, sleepReadings.forThePrompt(userId),
-                stepReadings.forThePrompt(userId), heartForThePrompt(userId), today);
+                stepReadings.forThePrompt(userId), heartForThePrompt(userId), now.today(),
+                AthleteClock.dayOfEatingAt(now.moment()));
         return text.toString();
     }
 
@@ -1204,7 +1205,7 @@ public class ChatService {
      * esami - che la chat tiene fuori dal blocco dei dati dell'atleta (09/11, anche per {@link DayBookends}).
      */
     public String measuredFactsFor(UUID userId, AthleteNow now) {
-        return weightTrend(userId) + measuredRecovery(userId, now.today()) + energyBalance(userId)
+        return weightTrend(userId) + measuredRecovery(userId, now) + energyBalance(userId)
                 + labResults(userId, now.today());
     }
 
