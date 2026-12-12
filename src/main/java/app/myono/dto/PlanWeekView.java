@@ -31,14 +31,20 @@ public record PlanWeekView(int number, int total, int current, String fromLabel,
      * @param card la scheda dell'atleta che la seduta porta, letta dalla sua libreria, o null: la riga apre la scheda
      *     ({@code /plans/{id}}, 03/11), da dove si cambia e si esegue
      * @param sportName the name of a sport the athlete wrote, said in place of «Altro» (12/12), or null
+     * @param on the session's day, for the bubble of the proposal's month (12/12), or null
      */
     public record Row(UUID id, String day, String sportKey, String icon, String title, String how,
-            boolean done, boolean skipped, String tag, UUID card, String sportName) {
+            boolean done, boolean skipped, String tag, UUID card, String sportName, java.time.LocalDate on) {
 
         /** A row of one of our sports, without a written name. */
         public Row(UUID id, String day, String sportKey, String icon, String title, String how,
                 boolean done, boolean skipped, String tag, UUID card) {
-            this(id, day, sportKey, icon, title, how, done, skipped, tag, card, null);
+            this(id, day, sportKey, icon, title, how, done, skipped, tag, card, null, null);
+        }
+
+        /** The name the row is known by: the written sport's, or the title. */
+        public String name() {
+            return title == null || title.isBlank() ? sportName : title;
         }
     }
 

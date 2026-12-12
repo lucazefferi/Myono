@@ -114,6 +114,91 @@ public class PlanProposals {
             return months != null && months.stream().flatMap(month -> month.cells().stream()).anyMatch(this::othersOn);
         }
 
+        /** The plan's own sessions on a day, for the bubble a tap on the month opens (12/12). */
+        public List<PlanWeekView.Row> rowsOn(java.time.LocalDate day) {
+            if (weeks == null || day == null || !ownDays.contains(day)) {
+                return List.of();
+            }
+            return weeks.stream().flatMap(week -> week.rows().stream()).filter(row -> day.equals(row.on())).toList();
+        }
+
+        /**
+         * What the icons of the months mean (12/12, Luca: «Leggenda sopra con le icone che appaiono e spiegazione»): one line per
+         * discipline and sign drawn on the plan's own days, in the order they first appear, with the names of its sessions.
+         */
+        public List<Key> legend() {
+            if (months == null) {
+                return List.of();
+            }
+            java.util.LinkedHashMap<String, Key> keys = new java.util.LinkedHashMap<>();
+            java.util.Map<String, List<String>> names = new java.util.HashMap<>();
+            java.util.Set<java.time.LocalDate> seen = new java.util.HashSet<>();
+            for (PlannedSessionService.MonthGrid month : months) {
+                for (PlannedSessionService.MonthCell cell : month.cells()) {
+                    if (!ownDays.contains(cell.day()) || !seen.add(cell.day())) {
+                        continue;
+                    }
+                    List<PlanWeekView.Row> rows = rowsOn(cell.day());
+                    for (PlannedSessionService.MonthCell.Glyph glyph : cell.glyphs()) {
+                        String id = glyph.sport() + "|" + glyph.sign();
+                        Key key = keys.computeIfAbsent(id, any -> new Key(glyph.sport(), glyph.sign(),
+                                glyph.isLetter() ? writtenName(rows) : null, List.of()));
+                        List<String> said = names.computeIfAbsent(id, any -> new ArrayList<>());
+                        if (glyph.sign() == null) {
+                            rows.stream().filter(row -> glyph.sport().equals(row.icon()) || glyph.sport().equals(row.sportKey()))
+                                    .map(PlanWeekView.Row::name).filter(name -> name != null && !name.isBlank()
+                                            && !name.equalsIgnoreCase(key.name()) && !said.contains(name)
+                                            && said.size() < Key.MOST_NAMES)
+                                    .forEach(said::add);
+                        } else if ("race".equals(glyph.sign()) && said.isEmpty()) {
+                            cell.events().stream().filter(event -> event.kind() == app.myono.model.EventKind.RACE)
+                                    .map(app.myono.dto.AthleteEventView::title).filter(java.util.Objects::nonNull)
+                                    .findFirst().ifPresent(said::add);
+                        }
+                    }
+                }
+            }
+            return keys.entrySet().stream().map(entry -> new Key(entry.getValue().glyph(), entry.getValue().sign(),
+                    entry.getValue().name(), names.get(entry.getKey()))).toList();
+        }
+
+        private static String writtenName(List<PlanWeekView.Row> rows) {
+            return rows.stream().map(PlanWeekView.Row::sportName).filter(java.util.Objects::nonNull).findFirst().orElse(null);
+        }
+
+        /** A day as the bubble says it, «sabato 19 dicembre»: a date, so no zone to mind. */
+        public String longDay(java.time.LocalDate day, java.util.Locale locale) {
+            return java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM", locale == null ? java.util.Locale.ROOT : locale)
+                    .format(day);
+        }
+
+        /** The sign of a day in the months, «test» or «race», for its row in the list below: null on a plain day. */
+        public String signOn(java.time.LocalDate day) {
+            if (months == null || day == null) {
+                return null;
+            }
+            return months.stream().flatMap(month -> month.cells().stream()).filter(cell -> day.equals(cell.day()))
+                    .map(PlannedSessionService.MonthCell::sign).filter(sign -> "test".equals(sign) || "race".equals(sign))
+                    .findFirst().orElse(null);
+        }
+
+        /**
+         * The seven days of a week of the plan, with its sessions and the days of rest (12/12, «Elenco sotto»); empty for a week
+         * without sessions.
+         */
+        public List<Day> daysOf(PlanWeekView week) {
+            if (week == null || week.rows().isEmpty() || week.rows().get(0).on() == null) {
+                return List.of();
+            }
+            java.time.LocalDate monday = week.rows().get(0).on().with(java.time.DayOfWeek.MONDAY);
+            List<Day> days = new ArrayList<>(7);
+            for (int i = 0; i < 7; i++) {
+                java.time.LocalDate day = monday.plusDays(i);
+                days.add(new Day(day, week.rows().stream().filter(row -> day.equals(row.on())).toList()));
+            }
+            return days;
+        }
+
         /** Le sedute che il piano ha scritto. */
         public int written() {
             return outcome == null ? 0 : outcome.written();
@@ -126,6 +211,52 @@ public class PlanProposals {
 
         public boolean created() {
             return outcome.created();
+        }
+    }
+
+    /**
+     * A line of the proposal's legend: the glyph as the month draws it, its sign, and what it is.
+     *
+     * @param glyph the discipline as {@code MonthCell.Glyph} names it, «running» or «letter-C»
+     * @param sign  «test», «race», «event», or null for a session
+     * @param name  the written sport's name for a letter, or null: the page says the discipline or the sign
+     * @param names the names of its sessions in the plan, «Cambi di ritmo», at most {@link #MOST_NAMES}
+     */
+    public record Key(String glyph, String sign, String name, List<String> names) {
+        static final int MOST_NAMES = 3;
+
+        public Key {
+            names = names == null ? List.of() : java.util.Collections.unmodifiableList(new ArrayList<>(names));
+        }
+
+        public boolean isLetter() {
+            return glyph != null && glyph.startsWith("letter-");
+        }
+
+        /** The icon to draw: the letter, or the discipline's shape. */
+        public String icon() {
+            return isLetter() ? glyph : app.myono.model.SportType.iconFor(glyph);
+        }
+
+        /** The discipline the colour rules read: a letter is «other». */
+        public String sport() {
+            return isLetter() ? "other" : glyph;
+        }
+    }
+
+    /** A day of a week of the proposal: its sessions, none on a day of rest. */
+    public record Day(java.time.LocalDate day, List<PlanWeekView.Row> rows) {
+        public Day {
+            rows = rows == null ? List.of() : java.util.Collections.unmodifiableList(new ArrayList<>(rows));
+        }
+
+        public boolean isRest() {
+            return rows.isEmpty();
+        }
+
+        public String label(java.util.Locale locale) {
+            return java.time.format.DateTimeFormatter.ofPattern("EEEE d", locale == null ? java.util.Locale.ROOT : locale)
+                    .format(day);
         }
     }
 

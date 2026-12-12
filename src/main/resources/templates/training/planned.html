@@ -1403,8 +1403,10 @@
     <span class="agenda-month-sports" th:if="${!cell.glyphs().isEmpty()}" th:classappend="${cell.sign() != null} ? 'has-sign'"
           th:attr="data-more=${cell.glyphsMore() > 0} ? ${cell.glyphsMore()} : null">
         <span class="sport-ink agenda-month-sport" th:each="g : ${cell.glyphs()}"
-              th:classappend="${g.sign() != null} ? 'is-' + ${g.sign()}" th:attr="data-sport=${g.sport()}">
-            <span th:switch="${g.sport()}">
+              th:classappend="${g.sign() != null} ? 'is-' + ${g.sign()}" th:attr="data-sport=${g.isLetter()} ? 'other' : ${g.sport()}">
+            <!--/* A sport the athlete wrote wears its initial (12/12), like on the plan's page. */-->
+            <span th:if="${g.isLetter()}"><span th:replace="~{fragments/icons :: icon(${g.sport()})}"></span></span>
+            <span th:unless="${g.isLetter()}" th:switch="${g.sport()}">
                 <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
                 <span th:case="'trail'"><span th:replace="~{fragments/icons :: icon('sport-trail')}"></span></span>
                 <span th:case="'hyrox'"><span th:replace="~{fragments/icons :: icon('sport-hyrox')}"></span></span>

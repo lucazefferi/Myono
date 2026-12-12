@@ -232,7 +232,7 @@ class TheProposalIsTheMonthTest {
     /**
      * Luca, 29/11: otto settimane e la proposta mostrava solo novembre con tre palestre, due delle quali di un altro piano -
      * *«non c'è il rischio che confondi quelle sedute che già ci sono con le sedute che avrebbe dovuto inserire il piano?»*.
-     * Le sedute d'altro sono spente, c'è la legenda, e prima del sì la frase su quelle che non ci stavano.
+     * Le sedute d'altro sono spente, la legenda in cima le nomina (dal 12/12), e prima del sì la frase su quelle che non ci stavano.
      */
     @Test
     @DisplayName("le sedute che c'erano già sono spente, con la legenda; e quelle che non ci stavano si dicono prima del sì")
@@ -241,13 +241,13 @@ class TheProposalIsTheMonthTest {
 
         assertThat(page).containsPattern("class=\"agenda-month-cell agenda-month-busy plan-proposal-theirs\"[^>]*>\\s*<span aria-label=\"2026-11-12")
                 .doesNotContainPattern("plan-proposal-theirs\"[^>]*>\\s*<span aria-label=\"2026-11-10");
-        assertThat(page).contains("Accese: le sedute di questo piano. Spente: quelle che hai già in calendario.");
+        assertThat(page).as("la legenda in cima la dice (12/12)").contains("Già nel calendario").contains("di un altro piano, spente");
         assertThat(page).as("al presente: niente è ancora nel calendario").contains("Metto 16 sedute su 21: negli altri giorni hai già altri allenamenti.");
         assertThat(page.indexOf("plan-proposal-dropped")).as("prima del sì").isLessThan(page.indexOf("/piani/conferma"));
 
         String alone = page(0, java.util.Set.of(LocalDate.of(2026, 11, 10), LocalDate.of(2026, 11, 12)));
         assertThat(alone).as("senza sedute d'altro niente legenda, e niente frase").doesNotContain("plan-proposal-theirs")
-                .doesNotContain("plan-proposal-legend").doesNotContain("plan-proposal-dropped");
+                .doesNotContain("Già nel calendario").doesNotContain("plan-proposal-dropped");
     }
 
     /** La frase conta giusto ai bordi (29/11): una seduta sola fuori, e nessuna dentro. */

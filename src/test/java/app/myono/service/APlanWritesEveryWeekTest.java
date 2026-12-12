@@ -306,14 +306,30 @@ class APlanWritesEveryWeekTest {
 
         List<Week> weeks = PlanWriter.write(spec(PlanPurpose.IMPROVE_SPORT, null, 7, 8));
         assertThat(all(weeks)).allSatisfy(one -> assertThat(one.workout().name()).matches("SUPPORT_.*|OTHER_TEST|OTHER_OWN"));
-        // Quattro giorni (12/12, il mock di Luca): due sedute dello sport, una palestra e una corsa che lo preparano.
-        List<Week> four = PlanWriter.write(spec(PlanPurpose.IMPROVE_SPORT, null, 4, 8));
+        // The times on the tile are the sport's own (12/12, Luca): two times are the mock's week, the sport twice, a gym and
+        // a run that prepare it.
+        List<Week> four = PlanWriter.write(spec(PlanPurpose.IMPROVE_SPORT, null, 2, 8));
         assertThat(four.get(1).sessions()).extracting(Session::workout).containsExactlyInAnyOrder(Workout.OTHER_OWN,
                 Workout.SUPPORT_POWER, Workout.SUPPORT_RUN, Workout.OTHER_OWN);
         assertThat(four.get(1).sessions()).filteredOn(one -> one.workout() == Workout.OTHER_OWN)
                 .allSatisfy(one -> assertThat(one.sport()).isEqualTo(SportType.OTHER));
         assertThat(four.get(1).sessions()).filteredOn(one -> one.workout() == Workout.SUPPORT_RUN)
                 .allSatisfy(one -> assertThat(one.sport()).isEqualTo(SportType.RUNNING));
+        assertThat(PlanWriter.write(spec(PlanPurpose.IMPROVE_SPORT, null, 4, 8)).get(1).sessions())
+                .extracting(Session::workout).as("four times: the sport four times and a gym")
+                .containsExactlyInAnyOrder(Workout.OTHER_OWN, Workout.OTHER_OWN, Workout.OTHER_OWN, Workout.OTHER_OWN,
+                        Workout.SUPPORT_POWER);
+        assertThat(PlanWriter.write(spec(PlanPurpose.IMPROVE_SPORT, null, 1, 8)).get(1).sessions())
+                .extracting(Session::workout).as("once: the sport, a gym and a run")
+                .containsExactlyInAnyOrder(Workout.OTHER_OWN, Workout.SUPPORT_POWER, Workout.SUPPORT_RUN);
+        // The weeks are not alike (12/12, «non c'è un minimo di variabilità»): the run turns over three kinds of work, the
+        // gym over two cards.
+        List<Object> runs = four.stream().flatMap(week -> week.sessions().stream())
+                .filter(one -> one.workout() == Workout.SUPPORT_RUN).map(one -> one.args().get(1)).distinct().toList();
+        assertThat(runs).hasSize(PlanWriter.RUN_TURNS);
+        List<Object> gyms = four.stream().flatMap(week -> week.sessions().stream())
+                .filter(one -> one.workout() == Workout.SUPPORT_POWER).map(one -> one.args().get(1)).distinct().toList();
+        assertThat(gyms).hasSize(PlanWriter.POWER_TURNS);
         // Il test anche per gli sport senza un test loro (03/11, Luca: «Test e carta test devono esserci per tutte le
         // discipline disponibili nei piani»): venti minuti a tutta nel proprio sport, la prima settimana e l'ultima.
         assertThat(weeks.get(0).sessions()).anyMatch(one -> one.workout() == PlanWriter.Workout.OTHER_TEST);

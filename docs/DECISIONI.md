@@ -662,6 +662,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-12 (7) — «Altro» in «Crea nuova scheda»: la disciplina si scrive a mano, e «Me la scrive Myono» chiede una cosa per passo, per ogni sport
 - 2026-12-12 (8) — «Altro» in «Nuovo piano»: le sedute dello sport scritto, la corsa e la forza che lo preparano, e l'iniziale come icona
 - 2026-12-12 (9) — «Nuovo piano», una domanda per passo: avanti al tocco, indietro sempre al passo prima, le risposte tenute
+- 2026-12-12 (10) — La proposta di un piano dice ogni giorno: la legenda sopra, il fumetto toccando un giorno, le settimane sotto; e uno sport scritto varia
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
 
 ### Nutrizione, peso, check-up e salute
@@ -60989,6 +60990,9 @@ la famiglia dello sport la riconosce Java da un elenco chiuso di parole (`PlanWr
 che non c'è va a «resistenza»; i pallini della settimana in alto, il riorganizzatore, il mattino e la carta della proposta in
 chat tengono la sagoma di «Altro», perché lì la seduta non porta il nome.
 
+> **Dal (10)**: «quante volte» di uno sport scritto conta le sue sedute, non tutte; corsa e palestra cambiano di settimana in
+> settimana; l'iniziale c'è anche nelle caselle del mese, dove fino al (10) restava la sagoma di «Altro».
+
 **Prove**: `APlanWritesEveryWeekTest.anotherSportIsSupported` (la settimana da 4 giorni), `AWrittenSportHasItsPlanTest`
 (calcio: le sue sedute con il nome e la nota, la corsa a cambi di ritmo, vista rossa senza il nome sulle righe),
 `AMixedPlanIsReadFromTheFormTest.aWrittenSportOfOursIsItsPlan`, `AWrittenSportWearsItsInitialTest` (vista rossa senza
@@ -61105,3 +61109,50 @@ Invio va avanti); il builder delle schede (`plan/new.html`) resta com'era, a sch
 freccia che riapriva il primo passo). Il comportamento nel browser con un dito vero (CDP): avanti al tocco, la freccia,
 «Indietro» e il tasto del browser un passo alla volta, la riga del riepilogo e poi indietro, le risposte dopo una ricarica;
 lo script di prima, sulla stessa pagina, usciva a «Piani» con «Indietro».
+
+## 2026-12-12 (10) — La proposta di un piano dice ogni giorno: la legenda sopra, il fumetto toccando un giorno, le settimane sotto; e uno sport scritto varia
+
+Luca, sulla proposta di un piano di calcio della v1.30.0: *«Non c'è un minimo di variabilità inoltre non fa vedere in
+anteprima il contenuto degli allenamenti fissati. Elenco sotto e Toccando icone appare fumetto che dice cosa è previsto quel
+giorno. Leggenda sopra con le icone che appaiono e spiegazione (esempio test corsa, test forza, palestra, corsa ecc)»*. Mock
+approvato con *«Via, fallo così»*, per tutti i piani; la varietà come nel mock (decisione di allenamento: chiesta, *«Sì, come
+nel mock»*), e «quante volte» di uno sport scritto conta le sue sedute (*«Le sedute dello sport»*).
+
+Prima: con calcio due volte a settimana la proposta aveva calcio e una palestra «Forza e potenza», uguali per otto
+settimane, senza corsa; il mese mostrava sagome senza dire cosa fossero, e la seduta di un giorno non si vedeva da nessuna
+parte prima del sì.
+
+- **«Quante volte» di uno sport scritto conta le sue sedute** (`PlanWriter.writtenSportRoles`): 2 volte sono 2 sedute di
+  calcio, e Myono aggiunge corsa e palestra negli altri giorni scelti, quante il numero lascia (`supportFor`: due fino a 3
+  volte, una a 4, nessuna da 5). Il test d'inizio, senza un giorno di corsa, mobilità o palestra, va su un giorno dello
+  sport (`placeTest`).
+- **Corsa e palestra cambiano di settimana in settimana**: la corsa gira su tre sedute per famiglia (`RUN_TURNS`: per uno
+  sport di squadra cambi di ritmo, ripetute brevi, fartlek), la palestra su due («Forza e potenza», «Forza e stabilità»,
+  `POWER_TURNS`), e la durata cresce come già faceva (`Frame.factor`). Le parole sono `planFamily.<famiglia>.<run|power>.N` e
+  `planFamily.power.title.N`, scelte da `PlanWriter.Turn` e `TurnTitle`.
+- **La legenda sopra il mese** (`PlanProposals.Proposal.legend`, `.plan-key`): una riga per sagoma e segno che il piano
+  disegna nei suoi giorni, con il nome delle sue sedute sotto («Corsa · cambi di ritmo, ripetute brevi, fartlek»), la C con
+  il nome scritto, «Test · Palestra» con la T gialla, la gara; e «Già nel calendario» quando ci sono sedute d'altri, al posto
+  della frase grigia di prima.
+- **Il fumetto di un giorno** (`static/js/plan-proposal.js`, `.plan-day-tip`): toccando una casella con una seduta del piano
+  si apre sotto il mese una carta con il giorno, il nome e cosa si fa (`rowsOn`); un altro giorno la sostituisce, un secondo
+  tocco o un tocco fuori la chiude, ed Escape. Le carte le scrive il server, nascoste, una per giorno: lo script mostra e
+  nasconde. La casella toccata ha il bordo dell'accento (`is-asked`).
+- **Le settimane sotto il mese** («Settimana per settimana», `daysOf`): le tessere di «Le prossime settimane» (`coming-*`),
+  una riga per giorno con la seduta o «Riposo», la prima settimana aperta. Niente si apre da lì: niente è ancora scritto.
+- **L'iniziale nelle caselle del mese** (`PlannedSessionService.MonthCell.glyphOf`): la C del calcio nel mese della
+  proposta, in «Attività programmate», nella pagina del piano e nella settimana di «Riorganizza», che usano tutti
+  `planned :: monthSports`.
+- **Un difetto trovato strada facendo**: con uno sport scritto `MixedWeeks` non ha parti (`DisciplineMix.NONE`), e la strada
+  delle settimane miste non scriveva niente per lui; ora prende quella semplice (`PlanCalendar`).
+
+**Scostamenti dal mock**: la seconda palestra si chiama «Forza e stabilità», non «Forza · gambe e tronco» (il « · » divide il
+titolo nella riga piccola); il fumetto è una carta piena con il bordo dell'accento sotto il mese, non un fumetto pieno
+nell'accento sopra la casella (a 360 la casella del sabato lo mandava fuori schermo); nell'elenco niente «›».
+
+**Prove**: `TheProposalSaysWhatEachDayIsTest` (legenda, fumetto, elenco, iniziale nel mese: viste rosse senza il codice),
+`APlanWritesEveryWeekTest.anotherSportIsSupported` (le volte, e che corsa e palestra cambino nelle otto settimane),
+`AWrittenSportHasItsPlanTest` (calcio due volte: due sedute sue, una palestra, una corsa che nella seconda settimana è il
+secondo giro),
+`TheProposalIsTheMonthTest.theOthersAreDimmedAndTheDroppedAreSaid` (le sedute d'altri nella legenda). Il fumetto con un dito
+vero (CDP) in Bento e Galassia a 360: si apre, un altro giorno lo sostituisce, un tocco fuori lo chiude.

@@ -40,7 +40,7 @@ class AWrittenSportWearsItsInitialTest {
     void thePlanRowSaysTheName() {
         java.util.Map<String, Object> model = new HashMap<>();
         model.put("r", new app.myono.dto.PlanWeekView.Row(null, "lun 9", "other", SportType.iconFor("other", "Calcio"),
-                "Calcio", "90′", false, false, null, null, "Calcio"));
+                "Calcio", "90′", false, false, null, null, "Calcio", null));
         String row = TemplatePages.view("training/plan :: planSessionBody(row=${r})", model);
         assertThat(row).contains(" · Calcio").doesNotContain(" · Altro").containsPattern(">\\s*C\\s*</text>");
     }

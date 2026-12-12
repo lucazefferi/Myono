@@ -3435,6 +3435,14 @@ informativo senza vendor lock-in.
 > aerobico; per il CrossFit «For time» e «Intenso»); Myono prende dal catalogo degli allenamenti quello per il livello e il luogo
 > dell'atleta e apre il passo «Scheda» già riempito, con «Un altro». Senza il modello. *Fino alla v4.616 la carta era spenta e
 > «A breve» per ogni sport a blocchi; lo resta per gli altri.*
+> **[v4.778] (2026-12-12)** **La proposta di un piano dice ogni giorno** (DECISIONI 2026-12-12 (10)): sopra il mese la
+> legenda delle sagome che il piano disegna, con i nomi delle sue sedute, la T del test e la bandiera della gara; toccando un
+> giorno del piano una carta sotto il mese dice il giorno, la seduta e cosa si fa; sotto i mesi le settimane, un giorno per
+> riga con la seduta o «Riposo». Uno sport scritto a mano ha la sua iniziale anche nelle caselle del mese. Per uno sport scritto
+> «quante volte» conta le sue sedute, e Myono aggiunge corsa e palestra negli altri giorni (due fino a 3 volte, una a 4,
+> nessuna da 5), che cambiano di settimana in settimana: tre corse e due palestre a rotazione. *Fino alla v4.777 la legenda
+> era una frase grigia sotto il mese, la seduta di un giorno non si vedeva prima del sì, e due volte di calcio erano calcio e
+> una palestra uguale per tutte le settimane.*
 > **[v4.777] (2026-12-12)** **«Nuovo piano», una domanda per passo** (DECISIONI 2026-12-12 (9)): lo scopo, la gara, la gara
 > nuova, che gara è, gli sport, lo sport scritto a mano, la durata, quante volte, i giorni, da quando, la corsa, la palestra e
 > ognuna delle sue domande, i giorni di fila, il nome, la nota e il riepilogo, ognuno sulla sua schermata. Una scelta sola va

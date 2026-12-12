@@ -747,20 +747,19 @@ public final class PlanWriter {
         int n = Math.max(2, Math.min(7, spec.sessionsPerWeek()));
         boolean injury = spec.purpose() == PlanPurpose.INJURY_RETURN;
         if (spec.discipline() == null) {
-            // A written sport (12/12, Luca: «deve capire che disciplina è e smistarla sensatamente nel piano»): its own
-            // sessions, and the gym and the run that prepare it, in the days given. Four days are the mock's: the sport, the
-            // gym, the run, the sport. A return from an injury keeps rehab and mobility only.
+            // A written sport (12/12, Luca: «deve capire che disciplina è e smistarla sensatamente nel piano»): the times on
+            // its tile are its own sessions, and the gym and the run that prepare it come on top. A return from an injury
+            // keeps rehab and mobility only.
             List<Role> roles = injury
                     ? new ArrayList<>(List.of(Role.REHAB, Role.MOBILITY, Role.REHAB, Role.MOBILITY).subList(0, Math.min(4, n)))
-                    : new ArrayList<>(List.of(Role.OWN, Role.POWER, Role.RUN, Role.OWN, Role.MOBILITY, Role.OWN, Role.POWER)
-                            .subList(0, n));
+                    : writtenSportRoles(Math.max(1, Math.min(7, spec.sessionsPerWeek())));
             if (frame.quality() == 0) {
                 roles.replaceAll(role -> role == Role.RUN ? Role.MOBILITY : role);
             }
             // Il test nel proprio sport (03/11, «Test e carta test devono esserci per tutte le discipline»): al posto della
             // corsa, o della mobilità; mai in un rientro da infortunio, che non si misura a tutta.
             if (!injury && testDue(spec, frame)) {
-                placeTest(roles, frame, indexOf(roles, Role.RUN, Role.MOBILITY, Role.POWER));
+                placeTest(roles, frame, indexOf(roles, Role.RUN, Role.MOBILITY, Role.POWER, Role.OWN));
             }
             return roles;
         }
@@ -782,6 +781,34 @@ public final class PlanWriter {
             int at = indexOf(roles, Role.STRENGTH, Role.EASY);
             if (at >= 0) {
                 roles.set(at, Role.REHAB);
+            }
+        }
+        return roles;
+    }
+
+    /**
+     * How many gym and run sessions prepare a written sport, by how many times a week the athlete plays it (12/12, Luca: the
+     * times on the tile are the sport's own). Up to three times, a gym and a run; four times, the gym alone; from five, the
+     * sport is the week.
+     */
+    static int supportFor(int own) {
+        return own <= 3 ? 2 : own == 4 ? 1 : 0;
+    }
+
+    /** The sport first, then the gym and the run between its sessions: two times are the mock's sport, gym, run, sport. */
+    private static List<Role> writtenSportRoles(int own) {
+        int support = Math.min(supportFor(own), 7 - own);
+        List<Role> roles = new ArrayList<>();
+        int owned = 0;
+        int supported = 0;
+        for (Role role : List.of(Role.OWN, Role.POWER, Role.RUN, Role.OWN, Role.OWN, Role.OWN, Role.OWN, Role.OWN,
+                Role.OWN)) {
+            if (role == Role.OWN && owned < own) {
+                roles.add(role);
+                owned++;
+            } else if (role != Role.OWN && supported < support) {
+                roles.add(role);
+                supported++;
             }
         }
         return roles;
@@ -967,7 +994,8 @@ public final class PlanWriter {
             case HYB_AEROBIC -> gym(day, workout, sport, minutes(40 * f), null);
             case HYB_TEST -> new Session(day, sport, workout.kind(), workout, null, 45, List.of());
             case SUPPORT_POWER -> new Session(day, sport, workout.kind(), workout, null, minutes(50 * f),
-                    List.of(minutes(50 * f), familyOf(spec)));
+                    List.of(minutes(50 * f), new Turn(familyOf(spec), true, (frame.number() - 1) % POWER_TURNS),
+                            new TurnTitle((frame.number() - 1) % POWER_TURNS)));
             case SUPPORT_MOBILITY -> gym(day, workout, sport, 25, null);
             case OTHER_TEST -> new Session(day, sport, workout.kind(), workout, null, 35, List.of());
             case OTHER_OWN -> {
@@ -975,7 +1003,7 @@ public final class PlanWriter {
                 yield new Session(day, sport, workout.kind(), workout, null, own, List.of(OWN_SPORT, own));
             }
             case SUPPORT_RUN -> new Session(day, sport, workout.kind(), workout, null, minutes(35 * f),
-                    List.of(minutes(35 * f), familyOf(spec)));
+                    List.of(minutes(35 * f), new Turn(familyOf(spec), false, (frame.number() - 1) % RUN_TURNS)));
             case PRE_RACE -> gym(day, workout, sport, 25, null);
         };
     }
@@ -988,6 +1016,27 @@ public final class PlanWriter {
 
     /** The placeholder of the written sport's name in a note: the calendar puts the plan's name there (12/12). */
     public static final String OWN_SPORT = "sport.own";
+
+    /**
+     * The weeks of a written sport are not all alike (12/12, Luca: «non c'è un minimo di variabilità»): the run turns over
+     * three kinds of work for the family, the gym over two cards.
+     */
+    static final int RUN_TURNS = 3;
+    static final int POWER_TURNS = 2;
+
+    /** Which turn of a family's gym or run a week has: its words are {@code planFamily.<family>.<run|power>[.<n>]}. */
+    public record Turn(Family family, boolean power, int n) {
+        public String messageKey() {
+            return "planFamily." + family.messageSuffix() + (power ? ".power" : ".run") + (n > 0 ? "." + n : "");
+        }
+    }
+
+    /** The title of the gym of a written sport in a turn: {@code planFamily.power.title.<n>}. */
+    public record TurnTitle(int n) {
+        public String messageKey() {
+            return "planFamily.power.title." + n;
+        }
+    }
 
     private static Family familyOf(Spec spec) {
         return spec.family() == null ? Family.ENDURANCE : spec.family();
