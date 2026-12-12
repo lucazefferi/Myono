@@ -68,4 +68,20 @@ class EachPhoneFigureHasItsLineColourTest {
         assertThat(value(css, in.apply("circle.trend-dot.is-last"), "fill")).isEqualTo("var(--phone-line)");
         assertThat(value(css, in.apply("circle.trend-dot.is-out"), "fill")).isEqualTo("var(--warn)");
     }
+
+    /**
+     * Admin «Costi» borrows the phone-trend card, whose line reads --phone-line: without its own value the stroke resolved
+     * to nothing and the cost line was gone, with a black dot at the end (12/12, Luca: «La scheda dei costi non mostra
+     * grafico costi»).
+     */
+    @Test
+    @DisplayName("costi: la linea della spesa nell'accento, non senza colore")
+    void theCostLineHasItsColour() throws IOException {
+        Cascade css = Cascade.app();
+        List<El> card = Cascade.chain("html", "body", "main.app-shell.admin-costs", "section.card.phone-trend.cost-trend");
+        assertThat(value(css, card, "--phone-line")).isEqualTo("var(--accent)");
+        List<El> line = new java.util.ArrayList<>(card);
+        line.addAll(Cascade.chain("svg.trend-chart.cost-chart", "path.trend-line"));
+        assertThat(value(css, line, "stroke")).isEqualTo("var(--phone-line)");
+    }
 }

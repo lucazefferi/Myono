@@ -36,6 +36,8 @@ La pagina della corsa scrive solo testo (`th:text`, e `textContent` nello script
 09/12 battito a riposo rosso e HRV viola):
 `--phone-line` per numero, con un tono più scuro nel tema chiaro, solo sulla linea e sui pallini della pagina
 dell'andamento. È la stessa eccezione: non si rimette l'accento (`EachPhoneFigureHasItsLineColourTest`).
+**Una pagina che prende la carta `.phone-trend` per un grafico suo dà il suo `--phone-line`** (`.lab-trend`, `.cost-trend`): senza,
+la linea non ha colore e non si vede (i «Costi», 12/12).
 **E i tipi dei blocchi di una scheda** (26/10, Luca: *«riscaldamento azzurro, lavoro arancione, recupero bianco,
 defaticamento verde»*): `[data-block-kind]` dà il tono al bordo, al fondo leggero e al nome del blocco, uguale in ogni
 tavolozza; lo script lo cambia quando cambia la tendina del tipo. Dal 04/12 la leggenda sopra l'elenco dei blocchi (`.plan-blocks-legend`) li
