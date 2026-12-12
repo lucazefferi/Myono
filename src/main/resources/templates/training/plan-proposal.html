@@ -72,6 +72,44 @@
                 ${proposal.dropped()}, '/piani/proposta/accanto', ${proposal.beside().possible()},
                 ${proposal.beside().possible()})}"></th:block>
     </th:block>
+    <!--/* WHAT THE ICONS MEAN (12/12, Luca: «Leggenda sopra con le icone che appaiono e spiegazione (esempio test corsa, test
+         forza, palestra, corsa ecc)»): one line per discipline and sign drawn on the plan's days, with the names of its
+         sessions, and the dimmed days of other plans when there are some. A tap on a day opens its bubble (plan-proposal.js). */-->
+    <section class="card plan-key" th:unless="${proposal.legend().isEmpty()}">
+        <h2 class="card-h" th:text="#{trainingPlan.proposal.key.title}">What is in the plan</h2>
+        <p class="muted" th:text="#{trainingPlan.proposal.key.tap}">Tap a day to see the session.</p>
+        <ul class="plan-key-list">
+            <li class="plan-key-row" th:each="key : ${proposal.legend()}"
+                th:with="sportWord=${#messages.msgOrNull('sport.' + key.sport())}">
+                <span class="plan-key-ico sport-ink" th:classappend="${key.sign() != null} ? 'is-' + ${key.sign()}"
+                      th:attr="data-sport=${key.sport()}" aria-hidden="true">
+                    <span th:replace="~{fragments/icons :: icon(${key.icon()})}"></span>
+                    <span class="agenda-month-sign is-test" th:if="${key.sign() == 'test'}">T</span>
+                    <span class="agenda-month-sign is-race" th:if="${key.sign() == 'race'}"><th:block
+                            th:replace="~{fragments/icons :: icon('race-flag')}"></th:block></span>
+                    <span class="agenda-month-sign is-event" th:if="${key.sign() == 'event'}"><th:block
+                            th:replace="~{fragments/icons :: icon('star')}"></th:block></span>
+                </span>
+                <span class="plan-key-words">
+                    <span class="plan-key-name" th:if="${key.sign() == null}" th:text="${key.name()} ?: ${sportWord}">Running</span>
+                    <span class="plan-key-name" th:if="${key.sign() == 'test'}"
+                          th:text="#{trainingPlan.proposal.key.test(${key.name()} ?: ${sportWord})}">Running test</span>
+                    <span class="plan-key-name" th:if="${key.sign() == 'race'}" th:text="#{trainingPlan.proposal.key.race}">Race</span>
+                    <span class="plan-key-name" th:if="${key.sign() == 'event'}" th:text="#{trainingPlan.proposal.key.event}">Marked
+                        date</span>
+                    <span class="plan-key-sub" th:unless="${key.names().isEmpty()}"
+                          th:text="${#strings.listJoin(key.names(), ', ')}">changes of pace, short repeats</span>
+                </span>
+            </li>
+            <li class="plan-key-row" th:if="${proposal.hasOthers()}">
+                <span class="plan-key-ico is-theirs" aria-hidden="true"><span class="plan-key-box"></span></span>
+                <span class="plan-key-words">
+                    <span class="plan-key-name" th:text="#{trainingPlan.proposal.key.theirs}">Already on the calendar</span>
+                    <span class="plan-key-sub" th:text="#{trainingPlan.proposal.key.theirs.sub}">another plan's, dimmed</span>
+                </span>
+            </li>
+        </ul>
+    </section>
     <th:block th:each="month : ${proposal.openMonths()}">
         <th:block th:replace="~{training/plan-proposal :: proposalMonth(${month})}"></th:block>
     </th:block>
@@ -97,8 +135,53 @@
        th:text="#{trainingPlan.proposal.laterMonths(${proposal.laterMonths()})}">The other months are on the plan's page.</p>
     <!--/* Accese le sedute di questo piano, spente quelle che c'erano già (29/11): disegnate uguali, il 2 e il 4 dicembre di
          un altro piano sembravano del piano nuovo. La legenda solo quando ce ne sono. */-->
-    <p class="muted plan-proposal-legend" th:if="${proposal.hasOthers()}" th:text="#{trainingPlan.proposal.legend}">Lit: the
-        sessions of this plan. Dimmed: the ones you already have.</p>
+    <!--/* WEEK BY WEEK (12/12, Luca: «Elenco sotto»): the tiles of «Le prossime settimane», a row per day with its session or
+         the rest; the second week open, the others folded. Nothing opens: nothing is written yet. */-->
+    <section class="plan-proposal-weeks" th:unless="${#lists.isEmpty(proposal.weeks())}">
+        <h2 class="section-h" th:text="#{trainingPlan.proposal.weeks.title}">Week by week</h2>
+        <div class="coming-weeks">
+            <th:block th:each="w, at : ${proposal.weeks()}">
+                <details class="coming-week" th:unless="${w.isEmpty()}" th:attr="open=${at.index == 0} ? 'open' : null">
+                    <summary class="coming-week-head">
+                        <span class="coming-week-top">
+                            <span class="coming-week-kicker" th:text="#{trainingPlan.proposal.week.kicker(${w.number()})}">Week
+                                1</span>
+                            <span class="coming-week-count" th:text="#{planned.outside.count(${w.rows().size()})}">4 sessions</span>
+                        </span>
+                        <span class="coming-week-dates" th:text="${w.fromLabel()} + ' – ' + ${w.toLabel()}">14 Dec – 20 Dec</span>
+                    </summary>
+                    <ul class="coming-week-days">
+                        <th:block th:each="d : ${proposal.daysOf(w)}">
+                            <li class="coming-day is-rest" th:if="${d.isRest()}">
+                                <span class="coming-day-ring" aria-hidden="true">Zz</span>
+                                <span class="coming-day-body">
+                                    <span class="coming-day-when" th:text="${d.label(#locale)}">Monday 14</span>
+                                    <span class="coming-day-rest" th:text="#{planned.weeks.rest}">Rest</span>
+                                </span>
+                            </li>
+                            <li class="coming-day" th:each="row : ${d.rows()}" th:with="sign=${proposal.signOn(d.day())}"
+                                th:classappend="${sign != null} ? 'is-' + ${sign}">
+                                <div class="coming-day-open">
+                                    <span class="coming-day-ring sport-ink" th:attr="data-sport=${row.sportKey()}" aria-hidden="true">
+                                        <span th:replace="~{fragments/icons :: icon(${row.icon()})}"></span>
+                                        <span class="coming-day-sign" th:if="${sign == 'race'}"><th:block
+                                              th:replace="~{fragments/icons :: icon('race-flag')}"></th:block></span>
+                                        <span class="coming-day-sign" th:if="${sign == 'test'}">T</span>
+                                    </span>
+                                    <span class="coming-day-body">
+                                        <span class="coming-day-when" th:text="${d.label(#locale)}">Tuesday 15</span>
+                                        <span class="coming-day-name" th:text="${row.name()}">Changes of pace</span>
+                                        <span class="coming-day-meta plan-proposal-how" th:unless="${#strings.isEmpty(row.how())}"
+                                              th:text="${row.how()}">35′ of running</span>
+                                    </span>
+                                </div>
+                            </li>
+                        </th:block>
+                    </ul>
+                </details>
+            </th:block>
+        </div>
+    </section>
 
     <!--/* LA RISPOSTA: «Sì» scrive il piano; «No, cambio qualcosa» torna al modulo (PlanBookController.resume). */-->
     <section class="card plan-proposal-answer" id="risposta">
@@ -128,6 +211,7 @@
         <a class="btn btn-secondary plan-proposal-no" th:href="@{/piani/nuovo(riprendi='',cambia='')}"
            th:text="#{trainingPlan.proposal.no}">No, I'll change something</a>
     </section>
+    <script th:src="@{/js/plan-proposal.js}" defer></script>
 </main>
 
 <!--/*
@@ -149,16 +233,32 @@
                         + (${cell.isPast()} ? 'agenda-month-past ' : '')
                         + (${cell.hasEvent()} ? 'agenda-month-event ' : '')
                         + (${cell.sessions() > 0} ? 'agenda-month-busy ' : '')
-                        + (${proposal != null and proposal.othersOn(cell)} ? 'plan-proposal-theirs' : '')">
+                        + (${proposal != null and proposal.othersOn(cell)} ? 'plan-proposal-theirs' : '')"
+                th:with="tip=${proposal != null and !proposal.rowsOn(cell.day()).isEmpty()}"
+                th:attr="data-proposal-day=${tip} ? ${cell.isoDay()} : null, data-tappable=${tip} ? 'day' : null,
+                         tabindex=${tip} ? '0' : null, role=${tip} ? 'button' : null">
                 <span th:attr="aria-label=${cell.isoDay()} + (${cell.hasEvent()} ? ' - ' + ${cell.eventTitles()} : '')">
                     <span class="agenda-month-num" th:text="${cell.number()}">22</span>
                     <th:block th:replace="~{training/planned :: monthSports(${cell})}"></th:block>
-                    <th:block th:if="${cell.hasEvent()}">
-                        <th:block th:replace="~{fragments/icons :: icon('star')}"></th:block>
-                    </th:block>
                 </span>
             </li>
         </ol>
+        <!--/* THE BUBBLE OF A DAY (12/12, Luca: «Toccando icone appare fumetto che dice cosa è previsto quel giorno»): written by
+             the server, one per day with the plan's sessions; plan-proposal.js shows the one of the tapped day under the grid. */-->
+        <ul class="plan-day-tips" th:if="${proposal != null}">
+            <th:block th:each="cell : ${month.cells()}">
+                <li class="plan-day-tip" th:if="${cell.inMonth() and !proposal.rowsOn(cell.day()).isEmpty()}"
+                    th:attr="data-tip-day=${cell.isoDay()}" role="status" hidden>
+                    <span class="plan-day-tip-when"
+                          th:text="${proposal.longDay(cell.day(), #locale)}">Wednesday 16 December</span>
+                    <th:block th:each="row : ${proposal.rowsOn(cell.day())}">
+                        <span class="plan-day-tip-name" th:text="${row.name()}">Football</span>
+                        <span class="plan-day-tip-how" th:unless="${#strings.isEmpty(row.how())}" th:text="${row.how()}">90′ · With
+                            your team.</span>
+                    </th:block>
+                </li>
+            </th:block>
+        </ul>
     </div>
 </section>
 

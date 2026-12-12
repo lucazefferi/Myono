@@ -747,7 +747,7 @@ public class PlannedSessionService {
             if (session.getStatus() != PlannedStatus.SKIPPED) {
                 byDay.computeIfAbsent(session.getPlannedOn(),
                                 day -> new java.util.LinkedHashSet<>())
-                        .add(session.getSport().name().toLowerCase(java.util.Locale.ROOT));
+                        .add(MonthCell.glyphOf(session.getSport(), session.getSportName()));
                 if (session.getDoneActivityId() != null) {
                     firstActivity.putIfAbsent(session.getPlannedOn(), session.getDoneActivityId());
                 } else if (!session.getPlannedOn().isBefore(lastWeek)) {
@@ -952,6 +952,20 @@ public class PlannedSessionService {
 
         /** A discipline drawn in a cell, and its sign: «test», «race», «event», or null for a session. */
         public record Glyph(String sport, String sign) {
+            /** The initial of a sport the athlete wrote, drawn in place of the generic shape: «letter-C». */
+            public boolean isLetter() {
+                return sport != null && sport.startsWith("letter-");
+            }
+        }
+
+        /**
+         * What a session puts in a cell: its discipline, or the initial of a sport the athlete wrote (12/12, Luca: «icona della
+         * disciplina nel piano prende l'iniziale della disciplina»), «letter-C» for «Calcio», one per sport in a day.
+         */
+        public static String glyphOf(SportType sport, String writtenName) {
+            String suffix = sport.name().toLowerCase(java.util.Locale.ROOT);
+            String icon = SportType.iconFor(suffix, writtenName);
+            return icon.startsWith("letter-") ? icon : suffix;
         }
 
         /** The one sign of the cell, in its top right corner: the strongest of its dates' (a race, a test, an event), or null. */

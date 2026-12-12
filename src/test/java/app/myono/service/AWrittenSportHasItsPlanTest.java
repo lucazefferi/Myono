@@ -43,7 +43,7 @@ class AWrittenSportHasItsPlanTest {
     private final PlannedSessionRepository sessions = mock(PlannedSessionRepository.class);
 
     @Test
-    @DisplayName("calcio, quattro giorni: due sedute di calcio con il nome, una palestra e i cambi di ritmo di corsa")
+    @DisplayName("calcio due volte a settimana: due sedute di calcio con il nome, e in più una palestra e una corsa (12/12)")
     @SuppressWarnings("unchecked")
     void theSportAndWhatPreparesIt() {
         ResourceBundleMessageSource words = new ResourceBundleMessageSource();
@@ -58,7 +58,7 @@ class AWrittenSportHasItsPlanTest {
                 mock(app.myono.repository.MacroCycleCardRepository.class), mock(PlanTests.class));
         when(clock.now(ATHLETE)).thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), MONDAY, LocalTime.of(9, 0)));
         MacroCycle plan = new MacroCycle(ATHLETE, null, MONDAY, MONDAY.plusWeeks(4).minusDays(1));
-        plan.startFrom((short) 4, null, new BigDecimal("25"), (short) 300);
+        plan.startFrom((short) 2, null, new BigDecimal("25"), (short) 300);
         plan.describe(Set.of(PlanPurpose.IMPROVE_SPORT), null, null, "Calcio");
         when(plans.findByIdAndUserId(plan.getId(), ATHLETE)).thenReturn(Optional.of(plan));
 
@@ -79,7 +79,8 @@ class AWrittenSportHasItsPlanTest {
             assertThat(row.getNote()).startsWith("Calcio · 90′ · Con la squadra");
         });
         assertThat(second).filteredOn(row -> row.getSport() == SportType.RUNNING)
-                .allSatisfy(row -> assertThat(row.getNote()).startsWith("Cambi di ritmo · "));
+                .as("la seconda settimana ha il secondo giro della corsa: le ripetute brevi (12/12)")
+                .allSatisfy(row -> assertThat(row.getNote()).startsWith("Ripetute brevi · "));
         assertThat(rows).filteredOn(row -> row.getSport() != SportType.OTHER)
                 .allSatisfy(row -> assertThat(row.getSportName()).isNull());
     }

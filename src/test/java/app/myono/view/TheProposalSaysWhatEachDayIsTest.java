@@ -1,0 +1,113 @@
+package app.myono.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import app.myono.dto.PlanWeekView;
+import app.myono.model.SportType;
+import app.myono.service.PlanBookService;
+import app.myono.service.PlanProposals;
+import app.myono.service.PlannedSessionService;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The proposal of a plan says what each day is (12/12, Luca on the «Calcio» proposal: «non fa vedere in anteprima il contenuto
+ * degli allenamenti fissati. Elenco sotto e Toccando icone appare fumetto che dice cosa è previsto quel giorno. Leggenda sopra
+ * con le icone che appaiono e spiegazione»): a legend of the month's icons above, a bubble per day, the weeks listed below, and
+ * the initial of a sport written by hand in the month.
+ */
+class TheProposalSaysWhatEachDayIsTest {
+
+    private static final LocalDate TUE = LocalDate.of(2026, 12, 15);
+    private static final LocalDate THU = LocalDate.of(2026, 12, 17);
+    private static final LocalDate SAT = LocalDate.of(2026, 12, 19);
+
+    private static PlannedSessionService.MonthGrid december() {
+        YearMonth month = YearMonth.of(2026, 12);
+        LocalDate first = LocalDate.of(2026, 11, 30);
+        List<PlannedSessionService.MonthCell> cells = new ArrayList<>();
+        for (int i = 0; i < 42; i++) {
+            LocalDate day = first.plusDays(i);
+            List<String> sports = day.equals(TUE) ? List.of("letter-C") : day.equals(THU) ? List.of("running")
+                    : day.equals(SAT) ? List.of("letter-C") : List.of();
+            cells.add(new PlannedSessionService.MonthCell(day, YearMonth.from(day).equals(month), false, false, sports));
+        }
+        return new PlannedSessionService.MonthGrid(month, cells);
+    }
+
+    private static PlanWeekView.Row row(LocalDate on, String sport, String icon, String title, String how, String name) {
+        return new PlanWeekView.Row(UUID.randomUUID(), "mar", sport, icon, title, how, false, false, null, null, name, on);
+    }
+
+    private static PlanProposals.Proposal proposal() {
+        var week = new PlanWeekView(1, 8, 1, "14 dic", "20 dic", List.of(
+                row(TUE, "other", "letter-C", "Calcio", "90′ · la tua seduta", "Calcio"),
+                row(THU, "running", "running", "Cambi di ritmo", "35′ · 6 × 1′ veloce, 1′ facile", null),
+                row(SAT, "other", "letter-C", "Calcio", "90′ · la tua seduta", "Calcio")));
+        var outcome = new PlanBookService.Outcome(UUID.randomUUID(), null, null, 3, 0, 0);
+        return new PlanProposals.Proposal(outcome, null, List.of(week), List.of(), List.of(december()), 0, Set.of(TUE, THU, SAT));
+    }
+
+    private static String page() {
+        Map<String, Object> model = new HashMap<>();
+        model.put("proposal", proposal());
+        model.put("myonoCards", 0);
+        model.put("generatorOn", true);
+        return TemplatePages.main("training/plan-proposal", model);
+    }
+
+    @Test
+    @DisplayName("la leggenda dice ogni icona del mese, una volta, con le sedute che ha: la C è «Calcio»")
+    void theLegendSaysTheIcons() {
+        List<PlanProposals.Key> legend = proposal().legend();
+        assertThat(legend).extracting(PlanProposals.Key::glyph).containsExactly("letter-C", "running");
+        assertThat(legend.get(0).name()).isEqualTo("Calcio");
+        assertThat(legend.get(1).names()).containsExactly("Cambi di ritmo");
+
+        String page = page();
+        assertThat(page).contains("Cosa c&#39;è nel piano").contains("plan-key-list").contains("ico-letter")
+                .containsPattern("(?s)plan-key-name\">Calcio<").containsPattern("(?s)plan-key-sub\">Cambi di ritmo<");
+        assertThat(page.indexOf("plan-key-list")).as("sopra il mese").isLessThan(page.indexOf("agenda-month-grid"));
+    }
+
+    @Test
+    @DisplayName("un giorno del piano si tocca e ha il suo fumetto con la seduta; un giorno vuoto no")
+    void aDayHasItsBubble() {
+        assertThat(proposal().rowsOn(THU)).extracting(PlanWeekView.Row::title).containsExactly("Cambi di ritmo");
+        assertThat(proposal().rowsOn(LocalDate.of(2026, 12, 16))).isEmpty();
+
+        String page = page();
+        assertThat(page).containsPattern("data-proposal-day=\"2026-12-17\"[^>]*data-tappable")
+                .doesNotContain("data-proposal-day=\"2026-12-16\"")
+                .containsPattern("(?s)hidden data-tip-day=\"2026-12-17\">.*?plan-day-tip-name\">Cambi di ritmo<.*?"
+                        + "plan-day-tip-how\">35′ · 6 × 1′ veloce, 1′ facile<")
+                .contains("/js/plan-proposal.js");
+    }
+
+    @Test
+    @DisplayName("sotto il mese le settimane in elenco, con i giorni di riposo")
+    void theWeeksAreListedBelow() {
+        String page = page();
+        assertThat(page).contains("Settimana per settimana").containsPattern("coming-week-kicker\">Settimana 1<")
+                .contains("Riposo");
+        assertThat(page.indexOf("Settimana per settimana")).as("sotto il mese")
+                .isGreaterThan(page.indexOf("agenda-month-grid"));
+    }
+
+    @Test
+    @DisplayName("nel mese uno sport scritto a mano è la sua iniziale, e le nostre discipline restano la loro sagoma")
+    void aWrittenSportIsItsInitial() {
+        assertThat(PlannedSessionService.MonthCell.glyphOf(SportType.OTHER, "Calcio")).isEqualTo("letter-C");
+        assertThat(PlannedSessionService.MonthCell.glyphOf(SportType.OTHER, null)).isEqualTo("other");
+        assertThat(PlannedSessionService.MonthCell.glyphOf(SportType.RUNNING, "Calcio")).isEqualTo("running");
+        assertThat(page()).containsPattern("(?s)aria-label=\"2026-12-15[^\"]*\".*?data-sport=\"other\".*?ico-letter");
+    }
+}

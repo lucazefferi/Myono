@@ -473,8 +473,9 @@ public class PlanCalendar {
             for (int i = 0; i < kept.size(); i++) {
                 keptSessions.add(new MixedWeeks.Kept(keptRead.get(i), kept.get(i).getMovedFrom()));
             }
-            if (plan.disciplineMix().isMixed() || !pinned.isEmpty() || !cards.isEmpty() || !wishes.isEmpty()
-                    || !aside.isEmpty() || !keptSessions.isEmpty()) {
+            // A written sport has no part for MixedWeeks, which would write nothing for it: it keeps the plain weeks.
+            if (!mix.parts().isEmpty() && (plan.disciplineMix().isMixed() || !pinned.isEmpty() || !cards.isEmpty()
+                    || !wishes.isEmpty() || !aside.isEmpty() || !keptSessions.isEmpty())) {
                 // Più discipline (31/10, DA-FARE §55): l'incastro di MixedWeeks, e in coda alla nota il perché del giorno -
                 // in coda, perché la riga del piano prende il titolo da quello che sta prima del primo « · » (rowOf).
                 MixedWeeks.Extras extras = new MixedWeeks.Extras(pinned, alikeInARow(userId), cards, wishes,
@@ -1765,9 +1766,10 @@ public class PlanCalendar {
                 words.add(say("planWorkout.station.any", locale));
             } else if (PlanWriter.OWN_SPORT.equals(arg)) {
                 words.add(sportName != null && !sportName.isBlank() ? sportName : say("planWorkout.sport.own", locale));
-            } else if (arg instanceof PlanWriter.Family family) {
-                words.add(say("planFamily." + family.messageSuffix()
-                        + (workout == PlanWriter.Workout.SUPPORT_RUN ? ".run" : ".power"), locale));
+            } else if (arg instanceof PlanWriter.Turn turn) {
+                words.add(say(turn.messageKey(), locale));
+            } else if (arg instanceof PlanWriter.TurnTitle title) {
+                words.add(say(title.messageKey(), locale));
             } else {
                 words.add(arg);
             }
@@ -1831,7 +1833,7 @@ public class PlanCalendar {
         }
         return new PlanWeekView.Row(one.getId(), day, sport, SportType.iconFor(sport, one.getSportName()), title, how,
                 one.getStatus() == PlannedStatus.DONE, one.getStatus() == PlannedStatus.SKIPPED, tag,
-                card == null ? null : card.id(), one.getSportName());
+                card == null ? null : card.id(), one.getSportName(), one.getPlannedOn());
     }
 
 }

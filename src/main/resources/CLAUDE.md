@@ -697,6 +697,13 @@ perche' cambiano con gli scopi scelti.
   una fila sola (i giorni: `data-invalid-below`). Senza il segno `app.js` la scrive dopo la casella, che è nascosta dentro alla
   riga: fra due righe degli scopi, sopra la foto della prima tessera, in colonna in una cella dei giorni. Un gruppo nuovo con
   `data-plan-need` porta uno dei due (`ThePlansPagesRenderTest`).
+- **La proposta di un piano dice ogni giorno** (12/12, Luca: *«Elenco sotto e Toccando icone appare fumetto [...] Leggenda
+  sopra»*; `training/plan-proposal.html`): la legenda sopra il mese la calcola `PlanProposals.Proposal.legend` dalle caselle
+  dei giorni del piano, quindi una sagoma o un segno nuovo nel mese ci entra da sé; il fumetto di un giorno è una carta scritta
+  dal server, nascosta, una per giorno con le sue sedute (`rowsOn`), e `static/js/plan-proposal.js` la mostra e la nasconde,
+  una a schermo; sotto, le settimane con le classi di «Le prossime settimane» (`coming-*`) e niente che si apre. **Nelle caselle
+  del mese uno sport scritto a mano è la sua iniziale** (`MonthCell.glyphOf`), bianca come le altre sagome
+  (`TheProposalSaysWhatEachDayIsTest`).
 - **Una pagina che nasconde parti secondo una scelta** («Nuovo piano», `[data-plan-for]`) **spegne** i campi
   delle parti che nasconde (`disabled`): un campo spento non ferma l'invio e non parte. Cosi' le date possono
   essere il calendario del telefono (`type="date"`, chiesto da Luca il 03/10), che scritto a meta' in una parte
