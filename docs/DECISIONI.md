@@ -661,6 +661,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-12 (6) — La lunghezza di una scheda di corsa la mette Java: il modello sceglie la forma, Java fa la somma
 - 2026-12-12 (7) — «Altro» in «Crea nuova scheda»: la disciplina si scrive a mano, e «Me la scrive Myono» chiede una cosa per passo, per ogni sport
 - 2026-12-12 (8) — «Altro» in «Nuovo piano»: le sedute dello sport scritto, la corsa e la forza che lo preparano, e l'iniziale come icona
+- 2026-12-12 (9) — «Nuovo piano», una domanda per passo: avanti al tocco, indietro sempre al passo prima, le risposte tenute
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
 
 ### Nutrizione, peso, check-up e salute
@@ -61068,3 +61069,39 @@ detto il numero di ieri come di oggi.
   riscrive per questo.
 - Non si fa: dire al modello di non chiamare «oggi» l'ultimo giorno intero. Con il numero di oggi davanti non serve, e
   sarebbe una frase in più nell'impronta.
+
+## 2026-12-12 (9) — «Nuovo piano», una domanda per passo: avanti al tocco, indietro sempre al passo prima, le risposte tenute
+
+Luca, sulle catture della v1.29.0: *«Ti ho detto che ogni scelta deve avere uno step suo, così da non confondere utente, io
+stesso non avevo capito di dover inserire i giorni perché non si vede che sono grigi. [...] Cosa vuoi fare, toccando uno deve
+mandare immediatamente allo step dopo, se torno indietro devo sempre essere mandato allo step precedente non all'inizio della
+funzionalità, ovunque sempre, ogni step va salvato quando concluso così non si perde nulla tornando indietro. [...] OGNI STEP
+DEVE AVERE UN SOLO BLOCCO»*, e *«La corsa deve essere in un blocco suo, inoltre così chiuso non si capiva nemmeno andasse aperto
+e compilato»*. I passi erano cinque, con la durata, le volte, i giorni, da quando e la corsa (una piega chiusa) sullo stesso;
+la freccia della proposta riapriva il primo passo; il gesto del telefono usciva dalla pagina.
+
+- **Ventitré passi numerati, ognuno una domanda** (`training/plan-new.html`): ci sono solo quelli che le scelte chiedono, e
+  «Passo N di M» conta quelli. Le domande della palestra sono pezzi del frammento (`gym-brief :: goalTiles`, `minutes`,
+  `split`, `place`, `preferences`, con la domanda nel titolo del passo), le tre domande una carta in un passo suo.
+- **Avanti al tocco** su ogni passo con una scelta sola (`data-plan-step-auto`): lo scopo, la gara, che gara è, quante volte,
+  da quando, i giorni di fila; anche toccando la scelta già accesa. Fino ad allora solo lo scopo, e solo cambiando scelta.
+- **Indietro sempre al passo prima**: ogni passo è una voce della storia del browser (`history.pushState`), quindi la freccia,
+  «Indietro» della pagina, il gesto dal bordo di iPhone (che tocca il collegamento «Indietro», `indietro.js`) e il tasto del
+  browser fanno la stessa cosa; una riga del riepilogo torna indietro di quante voci servono, così dopo «Indietro» porta al
+  passo prima di lei. Dal passo 1 si esce. Dalla proposta, con la freccia o con «No, cambio qualcosa», si torna all'ultimo
+  passo (`PlanBookController.resume`).
+- **Le risposte tenute**: in sessionStorage, a ogni scelta e a ogni passo, e rimesse solo su una pagina ricaricata o tornata
+  con la storia; mai quando il server ha già rimesso il modulo (un rifiuto, il ritorno dalla proposta), che vince. Non escono
+  dal telefono, e le tre domande ne restano fuori (hanno i loro fogli).
+- **I giorni non scelti sono cerchi pieni con il bordo della cornice e la lettera bianca** (erano un filo grigio su grigio).
+- **Il passo di un rifiuto** è nella tabella di `PlanBookController.STEP_OF_A_REFUSAL` con i numeri nuovi, e
+  `TheNewPlanStepsTest` li legge dalla pagina, dal campo di cui il rifiuto parla.
+
+**Cosa non si fa**: «Avanti» resta anche sui passi che vanno avanti al tocco (con la tastiera si sceglie con le frecce, e
+Invio va avanti); il builder delle schede (`plan/new.html`) resta com'era, a schermate sue.
+
+**Prove**: `TheNewPlanStepsTest.aRefusalOpensItsStep` (i numeri dalla pagina), `ThePlansPagesRenderTest.theNewPlanFormRenders`
+(un passo per domanda, niente pieghe), `ThePlanIsProposedBeforeItIsWrittenTest.noTakesYouBackToTheForm` (vista rossa con la
+freccia che riapriva il primo passo). Il comportamento nel browser con un dito vero (CDP): avanti al tocco, la freccia,
+«Indietro» e il tasto del browser un passo alla volta, la riga del riepilogo e poi indietro, le risposte dopo una ricarica;
+lo script di prima, sulla stessa pagina, usciva a «Piani» con «Indietro».

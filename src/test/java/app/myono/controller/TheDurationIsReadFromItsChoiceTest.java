@@ -101,7 +101,7 @@ class TheDurationIsReadFromItsChoiceTest {
         String script = Files.readString(Path.of("src/main/resources/static/js/plan-new.js"), StandardCharsets.UTF_8);
         assertThat(script).as("lo script nasconde il campo dell'altra scelta, e riguarda quando la scelta cambia")
                 .contains("'[data-plan-duration-for]'").contains("[data-plan-duration]:checked")
-                .containsPattern("addEventListener\\('change'[\\s\\S]*?refresh\\(form\\);\\s*\\}\\);");
+                .containsPattern("addEventListener\\('change'[\\s\\S]*?refresh\\(form\\);\\s*(keep\\(form\\);\\s*)?\\}\\);");
     }
 
     private static String between(String text, String from, String to) {

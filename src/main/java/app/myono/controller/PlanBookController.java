@@ -253,22 +253,17 @@ public class PlanBookController {
     }
 
     /**
-     * Indietro dalla proposta, con la freccia in cima (06/11) o con «No, cambio qualcosa» (01/12, Luca: *«deve riportarmi
-     * indietro non aprire la input sotto»*): il modulo torna com'era scritto, poi è il modulo di sempre. Con il bottone
-     * ({@code cambia}) sull'ultimo passo - il riepilogo e il riquadro delle parole, dove si dice cosa cambiare -; con la
-     * freccia dal primo, come prima (revisione dell'01/12: solo il bottone era stato chiesto). E la scelta sui giorni con altri
-     * allenamenti («Mettile lo stesso», «Saltale») torna nel modulo come campo nascosto, o la proposta rifatta la perde.
-     *
-     * @param change se si arriva da «No, cambio qualcosa»
+     * Back from the proposal, by the top arrow or by «No, cambio qualcosa»: the form comes back as it was written, on its last
+     * step, the summary (12/12: the arrow opened step 1, and «back always goes to the step before»). The choice about days
+     * with other sessions comes back as a hidden field, or the proposal made again loses it.
      */
     @GetMapping(value = "/piani/nuovo", params = "riprendi")
-    public String resume(@RequestParam(name = "cambia", required = false) String change,
-            jakarta.servlet.http.HttpSession session, Locale locale, Model model) {
+    public String resume(jakarta.servlet.http.HttpSession session, Locale locale, Model model) {
         PendingPlan back = pendingOf(session, currentUser.get().id());
         if (back != null && !model.containsAttribute("draft")) {
             model.addAttribute("draft", back.draft());
         }
-        if (back != null && change != null && !model.containsAttribute("planStep")) {
+        if (back != null && !model.containsAttribute("planStep")) {
             model.addAttribute("planStep", LAST_STEP);
         }
         if (back != null && back.request().besideOthers()) {
@@ -947,12 +942,12 @@ public class PlanBookController {
     }
 
     /**
-     * Come {@link #stepOf(String)}, con lo scopo della bozza: verso una gara «durata» è il giorno della gara (passato, o
-     * troppo lontano: {@code PlanBookService.create}), che sta in «Che gara?», non le settimane del passo 3.
+     * Like {@link #stepOf(String)}, with the draft's purpose: towards a race «duration» is the race day (past, or too far),
+     * which sits in «La gara nuova», not in the weeks.
      */
     static int stepOf(String why, PlanDraft draft) {
         if ("trainingPlan.error.duration".equals(why) && draft != null && draft.is(PlanPurpose.RACE.name())) {
-            return 2;
+            return STEP_NEW_RACE;
         }
         return stepOf(why);
     }
@@ -988,23 +983,25 @@ public class PlanBookController {
         return refused(why == null ? "trainingPlan.error.gone" : why, draft, redirect);
     }
 
-    /** L'ultimo passo di «Nuovo piano»: il riepilogo, la nota e «Visiona proposta del piano». */
-    static final int LAST_STEP = 5;
+    /** The last step of «Nuovo piano»: the summary and «Visiona proposta del piano» (one question per step since 12/12). */
+    static final int LAST_STEP = 23;
 
-    /** I rifiuti di «Nuovo piano» e il passo che fa la loro domanda. */
+    /** «La gara nuova»: its name and day. */
+    static final int STEP_NEW_RACE = 3;
+
+    /** The refusals of «Nuovo piano» and the step that asks their question ({@code training/plan-new.html}). */
     static final java.util.Map<String, Integer> STEP_OF_A_REFUSAL = java.util.Map.ofEntries(
             java.util.Map.entry("trainingPlan.error.purpose", 1),
             java.util.Map.entry(app.myono.service.PlanFeatures.Feature.RACE_PLANS.messageKey(), 1),
-            // Per una gara il secondo passo è «Che gara?» (Luca, 30/11): la gara, il giorno, il tipo, e gli sport.
-            java.util.Map.entry("trainingPlan.error.raceDate", 2),
             java.util.Map.entry("trainingPlan.error.event", 2),
             java.util.Map.entry("trainingPlan.error.notOpened", 2),
-            java.util.Map.entry("trainingPlan.error.mix", 2),
-            java.util.Map.entry("trainingPlan.error.times", 2),
-            java.util.Map.entry("trainingPlan.error.noDays", 3),
-            java.util.Map.entry("trainingPlan.error.duration", 3),
-            java.util.Map.entry("trainingPlan.error.cards", 4),
-            java.util.Map.entry("trainingPlan.error.cards.tooMany", 4),
+            java.util.Map.entry("trainingPlan.error.raceDate", STEP_NEW_RACE),
+            java.util.Map.entry("trainingPlan.error.mix", 5),
+            java.util.Map.entry("trainingPlan.error.times", 5),
+            java.util.Map.entry("trainingPlan.error.duration", 7),
+            java.util.Map.entry("trainingPlan.error.noDays", 9),
+            java.util.Map.entry("trainingPlan.error.cards", 13),
+            java.util.Map.entry("trainingPlan.error.cards.tooMany", 13),
             java.util.Map.entry("trainingPlan.error.tooMany", LAST_STEP),
             java.util.Map.entry("trainingPlan.error.incomplete", LAST_STEP),
             java.util.Map.entry("event.error.tooFast", LAST_STEP));

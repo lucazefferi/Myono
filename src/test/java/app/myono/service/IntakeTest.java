@@ -155,7 +155,8 @@ class IntakeTest {
                 // Dal 30/11 le domande della palestra di «Nuovo piano»; dal 05/12 a schermate, con la carta delle tre domande
                 // nell'ultima.
                 .contains("~{fragments/gym-brief :: goal}").contains("~{fragments/intake :: card}");
-        assertThat(Files.readString(Path.of("src/main/resources/templates/fragments/gym-brief.html"), StandardCharsets.UTF_8))
+        // Dal 12/12 in «Nuovo piano» la carta delle tre domande è un passo suo, dopo quelli della palestra.
+        assertThat(Files.readString(Path.of("src/main/resources/templates/training/plan-new.html"), StandardCharsets.UTF_8))
                 .contains("~{fragments/intake :: card}");
     }
 

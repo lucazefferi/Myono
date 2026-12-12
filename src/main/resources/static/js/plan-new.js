@@ -1,10 +1,15 @@
 /* ---------------------------------------------------------------------------
  * «Nuovo piano» a passi (30/11, Luca: «deve essere più interattivo e mobile»): training/plan-new.html.
  *
- * Il modulo arriva intero, e senza script si vede tutto: i cinque passi uno sotto l'altro, e il server sceglie da sé
- * cosa leggere (PlanBookController.save). Qui:
- *   - un passo alla volta, con i trattini e «Passo N di M» dai segnaposto del server (%N%, %OF%): un passo lontano si
- *     toglie con una classe (is-away) e inert, MAI con [hidden], che spegne i campi delle parti nascoste;
+ * Il modulo arriva intero, e senza script si vede tutto: i passi uno sotto l'altro, e il server sceglie da sé cosa leggere
+ * (PlanBookController.save). Qui:
+ *   - un passo alla volta, una domanda per passo (12/12), con i trattini e «Passo N di M» dai segnaposto del server (%N%,
+ *     %OF%): un passo lontano si toglie con una classe (is-away) e inert, MAI con [hidden], che spegne i campi delle parti
+ *     nascoste;
+ *   - ogni passo è una voce della storia del browser: «Indietro», la freccia, il gesto del telefono e «Indietro» della pagina
+ *     tornano al passo prima, mai all'inizio; e le risposte si tengono in sessionStorage, così una pagina tornata indietro
+ *     o ricaricata riparte com'era (Luca, 12/12: «ogni step va salvato quando concluso così non si perde nulla»);
+ *   - un passo con una scelta sola (data-plan-step-auto) va avanti al tocco;
  *   - le parti che le scelte non chiedono si nascondono e i loro campi si spengono (disabled): un campo spento non ferma
  *     l'invio e non parte, quindi una data scritta a metà in una parte nascosta non ferma «Visiona proposta del piano»;
  *   - le tessere degli sport, con le volte a settimana sotto (− e +), quelli che il piano misto non incastra da soli;
@@ -45,6 +50,10 @@
     var countedRace = purpose === 'RACE' && goal !== null && goal.value !== '';
     all(form, '[data-plan-for]').forEach(function (p) { p.hidden = p.getAttribute('data-plan-for') !== purpose; });
     all(form, '[data-plan-unless]').forEach(function (p) { p.hidden = p.getAttribute('data-plan-unless') === purpose; });
+    // La gara nuova: senza gare segnate c'è solo lei, altrimenti la chiede «Una gara nuova».
+    var newRace = !form.querySelector('input[type="radio"][name="gara"]')
+      || form.querySelector('input[name="gara"][value="nuova"]:checked') !== null;
+    all(form, '[data-plan-race-new]').forEach(function (p) { p.hidden = purpose !== 'RACE' || !newRace; });
     all(form, '[data-plan-sport-part]').forEach(function (p) { p.hidden = purpose === '' || countedRace; });
     all(form, '[data-plan-goal-days]').forEach(function (p) { p.hidden = !countedRace; });
     var chosen = purpose === '' || countedRace ? [] : sports(form);
@@ -199,8 +208,18 @@
 
   /* ---------- i passi ---------- */
 
+  /* I passi che le scelte chiedono: un passo dentro una parte nascosta (la palestra, le sue domande) non c'è. */
   function stepsOf(form) {
-    return all(form, '[data-plan-step]').filter(function (step) { return !step.hidden; });
+    return all(form, '[data-plan-step]').filter(function (step) { return step.closest('[hidden]') === null; });
+  }
+
+  function numberOf(step) { return parseInt(step.getAttribute('data-plan-step'), 10) || 0; }
+
+  /* L'indice del passo con quel numero, o del primo prima di lui che c'è ancora. */
+  function indexOfNumber(form, number) {
+    var at = 0;
+    stepsOf(form).forEach(function (step, n) { if (numberOf(step) <= number) at = n; });
+    return at;
   }
 
   function current(form) {
@@ -241,8 +260,7 @@
     if (next) {
       next.hidden = last;
       var count = parseInt(form.dataset.perWeek || '0', 10);
-      var sportStep = list[i] && list[i].getAttribute('data-plan-step') === '2' && count > 0
-        && !form.querySelector('[data-plan-sport-part]').hidden;
+      var sportStep = list[i] && list[i].hasAttribute('data-plan-sport-part') && count > 0;
       next.textContent = sportStep ? (next.getAttribute('data-count') || '').replace('%N%', String(count))
         : next.dataset.word;
     }
@@ -329,16 +347,114 @@
     return true;
   }
 
-  function goTo(form, a) {
+  /*
+   * La storia del browser, un passo per voce (12/12, Luca: «se torno indietro devo sempre essere mandato allo step precedente
+   * non all'inizio della funzionalità, ovunque sempre»). Ogni voce dice il numero del passo e quante voci ha sotto di sé
+   * (depth): avanti si aggiunge una voce, indietro si torna a quella prima, e un salto dal riepilogo torna indietro di
+   * quante voci servono, così dopo il passo saltato «Indietro» porta al passo prima di lui e non al riepilogo.
+   */
+  function stateOf() {
+    var state = window.history.state;
+    return state && typeof state.planStep === 'number' ? state : null;
+  }
+
+  function remember(form, how) {
+    var step = stepsOf(form)[current(form)];
+    var state = stateOf();
+    var depth = state ? state.planDepth : 0;
+    var entry = { planStep: step ? numberOf(step) : 1, planDepth: how === 'push' ? depth + 1 : depth };
+    try {
+      if (how === 'push') window.history.pushState(entry, '');
+      else window.history.replaceState(entry, '');
+    } catch (e) { /* una storia che non si scrive lascia i passi com'erano: i comandi della pagina funzionano lo stesso */ }
+  }
+
+  function goTo(form, a, how) {
     form.dataset.step = String(a);
     showStep(form, true);
+    remember(form, how || 'replace');
+    keep(form);
+  }
+
+  /* Indietro di un passo: la voce prima nella storia, che è il passo prima; senza voci, il passo prima e basta. */
+  function back(form) {
+    var i = current(form);
+    if (i === 0) return false;
+    var state = stateOf();
+    if (state && state.planDepth > 0) window.history.back();
+    else goTo(form, i - 1, 'replace');
+    return true;
+  }
+
+  /* Un salto all'indietro (una riga del riepilogo, l'invio che torna al primo passo sbagliato): le voci in mezzo si tolgono. */
+  function backTo(form, a) {
+    var i = current(form);
+    var state = stateOf();
+    var steps = i - a;
+    if (steps > 0 && state && state.planDepth >= steps) window.history.go(-steps);
+    else goTo(form, a, 'replace');
   }
 
   function next(form) {
     var list = stepsOf(form);
     var i = current(form);
     if (!isValid(form, list[i])) return;
-    goTo(form, Math.min(list.length - 1, i + 1));
+    if (i >= list.length - 1) return;
+    goTo(form, i + 1, 'push');
+  }
+
+  /*
+   * Le risposte in sessionStorage, a ogni passo e a ogni scelta: una pagina tornata con il gesto del telefono, o ricaricata,
+   * le rimette. Non quelle che il server ha già rimesso (un rifiuto, «riprendi» dalla proposta: il passo da aprire c'è), e
+   * non le tre domande, che sono un foglio loro e si salvano altrove. Solo per questa scheda del browser, e mai al server.
+   */
+  var KEPT = 'myonoNewPlan';
+
+  function keep(form) {
+    var values = {};
+    all(form, 'input[name], select[name], textarea[name]').forEach(function (field) {
+      if (field.type === 'hidden' || field.type === 'file' || field.closest('[data-plan-intake-sheet]')) return;
+      var list = values[field.name] || (values[field.name] = []);
+      if (field.type === 'checkbox' || field.type === 'radio') {
+        if (field.checked) list.push(field.value);
+      } else {
+        list.push(field.value);
+      }
+    });
+    try {
+      window.sessionStorage.setItem(KEPT, JSON.stringify({ values: values, step: stepsOf(form)[current(form)]
+        ? numberOf(stepsOf(form)[current(form)]) : 1 }));
+    } catch (e) { /* senza sessionStorage si perde solo il ritorno: il modulo resta quello della pagina */ }
+  }
+
+  function keptFor(form) {
+    if (form.hasAttribute('data-plan-step-open')) return null;
+    var nav = window.performance && typeof window.performance.getEntriesByType === 'function'
+      ? window.performance.getEntriesByType('navigation')[0] : null;
+    if (!nav || (nav.type !== 'back_forward' && nav.type !== 'reload')) return null;
+    try {
+      var kept = JSON.parse(window.sessionStorage.getItem(KEPT) || 'null');
+      return kept && kept.values ? kept : null;
+    } catch (e) { return null; }
+  }
+
+  function putBack(form, kept) {
+    var counters = {};
+    all(form, 'input[name], select[name], textarea[name]').forEach(function (field) {
+      if (field.type === 'hidden' || field.type === 'file' || field.closest('[data-plan-intake-sheet]')) return;
+      if (!Object.prototype.hasOwnProperty.call(kept.values, field.name)) return;
+      var said = kept.values[field.name];
+      if (field.type === 'checkbox' || field.type === 'radio') {
+        field.checked = said.indexOf(field.value) >= 0;
+      } else {
+        var n = counters[field.name] || 0;
+        counters[field.name] = n + 1;
+        if (n < said.length) field.value = said[n];
+      }
+    });
+    all(form, '[data-plan-range]').forEach(function (range) {
+      range.dispatchEvent(new Event('input', { bubbles: true }));
+    });
   }
 
   /* Il riepilogo: una riga per passo, con le parole delle scelte, che riporta al passo. */
@@ -357,29 +473,31 @@
       function labelOf(box) {
         var label = box.closest('label');
         if (!label) return '';
-        var name = label.querySelector('.plan-tile-name, .plan-purpose-name');
+        var name = label.querySelector('.plan-tile-name, .plan-purpose-name, .record-what');
         return (name || label).textContent.trim();
       }
+      function dayOf(value) {
+        var lang = document.documentElement.lang || undefined;
+        var day = new Date(value + 'T12:00:00');
+        return isNaN(day) ? value : day.toLocaleDateString(lang, { day: 'numeric', month: 'short' });
+      }
       var weeksField = step.querySelector('#plan-weeks:not([disabled])');
-      if (weeksField && weeksField.value) {
+      var byWeeks = step.querySelector('[data-plan-duration][value="settimane"]:checked');
+      if (weeksField && weeksField.value && byWeeks) {
         add((where.getAttribute('data-weeks') || '').replace('%N%', weeksField.value));
         var until = step.querySelector('[data-plan-weeks-until]');
         if (until) add(until.textContent.trim());
       }
       var untilField = step.querySelector('#plan-until:not([disabled])');
-      if (untilField && untilField.value) {
-        var lang = document.documentElement.lang || undefined;
-        var day = new Date(untilField.value + 'T12:00:00');
-        add((where.getAttribute('data-until') || '').replace('%D%', isNaN(day) ? untilField.value
-          : day.toLocaleDateString(lang, { day: 'numeric', month: 'short' })));
+      if (untilField && untilField.value && !byWeeks) {
+        add((where.getAttribute('data-until') || '').replace('%D%', dayOf(untilField.value)));
       }
       var source = step.querySelector('[data-plan-gym-source]:checked:not([disabled]), input[type="hidden"][data-plan-gym-source]');
       if (source) add(where.getAttribute(source.value === 'nuove' ? 'data-gym-new' : 'data-gym-mine'));
-      var quiet = ['gymSplit', 'gymPlace', 'giorniDiFila', 'scheda', 'noDietConditions', 'start', 'giorni'];
       all(step, 'input:checked:not([disabled])').forEach(function (box) {
         // Le scelte dei fogli delle tre domande («No / Sì», form="plan-intake-local") non sono risposte del piano.
         if (box.type === 'hidden' || box.matches('[data-plan-duration], [data-plan-gym-source], [form]')) return;
-        if (quiet.indexOf(box.name) >= 0) return;
+        if (box.name === 'giorni' || box.name === 'noDietConditions') return;
         if (box.name === 'gymFocus' && box.value === 'coach_decides') return;
         var text = labelOf(box);
         if (box.matches('[data-plan-tile-box]')) text += ' ' + timesOf(form, box.value);
@@ -388,12 +506,31 @@
       var days = all(step, 'input[name="giorni"]:checked:not([disabled])').filter(function (box) { return box.value; })
         .map(function (box) { var shown = box.parentNode.querySelector('[title]'); return shown ? shown.title : box.value; });
       if (days.length) add(days.join(', '));
+      all(step, 'select:not([disabled])').forEach(function (menu) {
+        var picked = menu.options[menu.selectedIndex];
+        if (picked) add(picked.textContent.trim());
+      });
+      all(step, '.programme-pace').forEach(function (pace) {
+        var parts = all(pace, 'input:not([disabled])').map(function (f) { return f.value.trim(); });
+        if (parts.length === 2 && parts[0] && parts[1]) add(parts[0] + ':' + parts[1]);
+      });
+      all(step, 'input[type="text"]:not([disabled]), input[type="date"]:not([disabled]), textarea:not([disabled])')
+        .forEach(function (field) {
+          if (field.closest('.programme-pace, .plan-times, .plan-big, [data-plan-duration-for]') || field.closest('[form]')) return;
+          var value = field.value.trim();
+          if (!value || field.closest('[data-plan-intake-sheet]')) return;
+          add(field.type === 'date' ? dayOf(value) : value.length > 40 ? value.slice(0, 39) + '…' : value);
+        });
       var minutes = step.querySelector('[data-plan-range]:not([disabled])');
       var out = minutes && step.querySelector('[data-plan-range-out]');
       if (out && !minutes.closest('[hidden]')) add(out.textContent.trim());
       return bits.slice(0, 4).join(' · ');
     }
-    var rows = list.slice(0, -1).map(function (step, n) {
+    // Una riga per ogni passo che ha una risposta: quelli lasciati vuoti (il nome, la nota, la corsa) non si dicono.
+    var rows = [];
+    list.slice(0, -1).forEach(function (step, n) {
+      var said = wordsOf(step);
+      if (!said) return;
       var title = step.querySelector('.plan-step-title');
       var shown = title ? all(title, 'span').filter(function (s) { return !s.hidden; })[0] || title : null;
       var a = document.createElement('a');
@@ -403,7 +540,7 @@
       // Come nel mock: la risposta è la riga, la domanda la riga piccola sotto, e il «›» dice che si tocca.
       var answer = document.createElement('span');
       answer.className = 'plan-summary-name';
-      answer.textContent = wordsOf(step);
+      answer.textContent = said;
       var asked = document.createElement('span');
       asked.className = 'plan-summary-what';
       asked.textContent = shown ? shown.textContent.trim() : '';
@@ -415,7 +552,7 @@
       go.setAttribute('aria-hidden', 'true');
       go.textContent = '›';
       a.replaceChildren(words, go);
-      return a;
+      rows.push(a);
     });
     where.replaceChildren.apply(where, rows);
   }
@@ -435,18 +572,50 @@
     if (nextButton) nextButton.dataset.word = nextButton.textContent;
     all(form, '[data-plan-times-minus], [data-plan-times-plus], [data-plan-weeks-minus], [data-plan-weeks-plus]')
       .forEach(function (b) { b.hidden = false; });
-    // Aperte senza script (sono campi senza vincoli), chiuse con lo script: chi corre sa già i suoi numeri.
-    all(form, '[data-plan-running]').forEach(function (fold) { fold.open = false; });
+    // Il passo da aprire: quello di un rifiuto o del ritorno dalla proposta (PlanBookController.stepOf, LAST_STEP); se no
+    // quello della voce della storia o delle risposte tenute (una pagina tornata indietro o ricaricata); se no il primo.
+    var kept = keptFor(form);
+    if (kept) putBack(form, kept);
     weeksInStep(form, null);
-    // Il passo da aprire: quello di un rifiuto (PlanBookController.stepOf), se no il primo.
     var open = parseInt(form.getAttribute('data-plan-step-open') || '', 10);
+    var state = stateOf();
+    if (!(open > 0) && state) open = state.planStep;
+    else if (!(open > 0) && kept) open = kept.step;
     refresh(form);
     if (open > 0) {
       var list = stepsOf(form);
-      var where = list.findIndex(function (p) { return parseInt(p.getAttribute('data-plan-step'), 10) >= open; });
+      var where = list.findIndex(function (p) { return numberOf(p) >= open; });
       form.dataset.step = String(where < 0 ? list.length - 1 : where);
     }
     showStep(form, false);
+    // La storia: se la pagina si apre su un passo che non è il primo senza voci sue (un rifiuto, il ritorno dalla proposta),
+    // ne mette una per ogni passo prima, così «Indietro» li ripercorre uno a uno.
+    if (!state) {
+      var at = current(form);
+      var first = stepsOf(form)[0];
+      try {
+        window.history.replaceState({ planStep: first ? numberOf(first) : 1, planDepth: 0 }, '');
+        stepsOf(form).slice(1, at + 1).forEach(function (step, n) {
+          window.history.pushState({ planStep: numberOf(step), planDepth: n + 1 }, '');
+        });
+      } catch (e) { /* senza storia restano i comandi della pagina */ }
+    }
+    keep(form);
+    window.addEventListener('popstate', function () {
+      var entry = stateOf();
+      if (!entry) return;
+      form.dataset.step = String(indexOfNumber(form, entry.planStep));
+      showStep(form, true);
+      keep(form);
+    });
+    // «Indietro» della pagina (e il gesto dal bordo su iPhone, che lo tocca: indietro.js) da un passo che non è il primo
+    // torna al passo prima, non a «Piani».
+    var leaveLink = document.querySelector('a.back-link');
+    if (leaveLink) {
+      leaveLink.addEventListener('click', function (event) {
+        if (back(form)) event.preventDefault();
+      });
+    }
 
     form.addEventListener('change', function (event) {
       var t = event.target;
@@ -456,6 +625,7 @@
         if (part) part.dataset.toccate = '1';
       }
       refresh(form);
+      keep(form);
     });
     form.addEventListener('input', function (event) {
       // La frase di un controllo di «Avanti» resta sul campo fino al tocco dopo: chi lo corregge non la deve trascinare.
@@ -471,15 +641,22 @@
     // La freccia in cima (04/12) fa quello che fa «Indietro»: sta fuori dal modulo, nella testata dei passi.
     var arrow = document.querySelector('[data-plan-steps-back]');
     if (arrow) {
-      arrow.addEventListener('click', function () { goTo(form, Math.max(0, current(form) - 1)); });
+      arrow.addEventListener('click', function () { back(form); });
     }
 
     form.addEventListener('click', function (event) {
       var t = event.target;
-      // Il primo passo va avanti da sé, con il dito o il clic: le frecce della tastiera cambiano scelta e basta.
-      if (t.matches('[data-plan-purpose]') && event.detail > 0) {
-        refresh(form);
-        setTimeout(function () { next(form); }, 180);
+      // Un passo con una scelta sola va avanti al tocco (12/12, Luca: «toccando uno deve mandare immediatamente allo step
+      // dopo»), anche sulla scelta che era già accesa. Il tocco arriva sull'etichetta: il clic che lei gira alla casella, e
+      // quello della tastiera (spazio), non contano, e le frecce cambiano scelta e basta.
+      var choice = t.closest('label');
+      var radio = choice && choice.querySelector('input[type="radio"]');
+      if (radio && choice.closest('[data-plan-step-auto]') && (t !== radio || event.detail > 0)) {
+        var from = current(form);
+        setTimeout(function () {
+          refresh(form);
+          if (current(form) === from && radio.checked) next(form);
+        }, 180);
         return;
       }
       var step = t.closest('[data-plan-times-minus], [data-plan-times-plus]');
@@ -501,11 +678,11 @@
         return;
       }
       if (t.closest('[data-plan-next]')) { next(form); return; }
-      if (t.closest('[data-plan-back]')) { goTo(form, Math.max(0, current(form) - 1)); return; }
+      if (t.closest('[data-plan-back]')) { back(form); return; }
       var row = t.closest('[data-plan-goto]');
       if (row) {
         event.preventDefault();
-        goTo(form, parseInt(row.getAttribute('data-plan-goto'), 10) || 0);
+        backTo(form, parseInt(row.getAttribute('data-plan-goto'), 10) || 0);
       }
     });
     // Invio in un campo va avanti di un passo: «Visiona proposta del piano» c'è solo all'ultimo.
@@ -525,8 +702,8 @@
       for (var i = 0; i < list.length; i++) {
         if (!isValid(form, list[i])) {
           event.preventDefault();
-          goTo(form, i);
-          isValid(form, list[i]);
+          backTo(form, i);
+          setTimeout(function () { isValid(form, stepsOf(form)[current(form)]); }, 60);
           return;
         }
       }

@@ -102,25 +102,21 @@ class ThePlanIsProposedBeforeItIsWrittenTest {
 
     /**
      * «No, cambio qualcosa» riporta al modulo (01/12, Luca, con la proposta sul telefono: *«"no cambia qualcosa" deve
-     * riportarmi indietro non aprire la input sotto»*). Fino ad allora apriva un riquadro per scrivere le modifiche, che
-     * rifaceva la proposta dalle parole. Ora il modulo torna com'era scritto, sull'ultimo passo - il riepilogo e il riquadro
-     * delle parole -, e la proposta resta finché non se ne chiede un'altra. Niente si scrive.
+     * riportarmi indietro non aprire la input sotto»*): il modulo com'era scritto, sull'ultimo passo, e niente si scrive. Dal
+     * 12/12 anche la freccia in cima (Luca: *«se torno indietro devo sempre essere mandato allo step precedente non
+     * all'inizio»*): fino ad allora riapriva il primo passo.
      */
     @Test
-    @DisplayName("«No, cambio qualcosa»: il modulo com'era scritto, sull'ultimo passo; la freccia dal primo; niente si scrive")
+    @DisplayName("Indietro dalla proposta, con il bottone o con la freccia: il modulo com'era scritto, sull'ultimo passo")
     void noTakesYouBackToTheForm() {
         send();
         var model = new org.springframework.ui.ExtendedModelMap();
 
-        assertThat(controller.resume("", session, Locale.ITALIAN, model)).isEqualTo("training/plan-new");
+        assertThat(controller.resume(session, Locale.ITALIAN, model)).isEqualTo("training/plan-new");
         assertThat(model.getAttribute("draft")).as("le risposte di prima")
                 .isEqualTo(((PlanBookController.PendingPlan) session.getAttribute(PlanBookController.PENDING)).draft());
-        assertThat(model.getAttribute("planStep")).as("sull'ultimo passo, con il riepilogo e le parole")
+        assertThat(model.getAttribute("planStep")).as("sull'ultimo passo, il riepilogo")
                 .isEqualTo(PlanBookController.LAST_STEP);
-
-        var arrow = new org.springframework.ui.ExtendedModelMap();
-        controller.resume(null, session, Locale.ITALIAN, arrow);
-        assertThat(arrow.getAttribute("planStep")).as("la freccia in cima riapre dal primo, come prima").isNull();
         verify(book, never()).create(any(), any());
     }
 
@@ -135,7 +131,7 @@ class ThePlanIsProposedBeforeItIsWrittenTest {
         send();
         controller.beside("true", session, new RedirectAttributesModelMap());
         var model = new org.springframework.ui.ExtendedModelMap();
-        controller.resume("", session, Locale.ITALIAN, model);
+        controller.resume(session, Locale.ITALIAN, model);
         assertThat(model.getAttribute("besideKept")).isEqualTo("true");
 
         controller.save("IMPROVE_SPORT", "Forza", "STRENGTH", null, "settimane", "8", null, null, null, null, null,
