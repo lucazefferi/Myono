@@ -86,6 +86,13 @@ public class WorkoutBlockLog {
     @Column(name = "catalog_id", length = 80, updatable = false)
     private String catalogId;
 
+    /** The block's name and how it is done, copied from a card of another sport (V285). */
+    @Column(name = "title", length = 60, updatable = false)
+    private String title;
+
+    @Column(name = "how", length = 400, updatable = false)
+    private String how;
+
     @Column(name = "added_during_session", nullable = false, updatable = false)
     private boolean addedDuringSession;
 
@@ -128,6 +135,19 @@ public class WorkoutBlockLog {
     }
 
     /** L'esercizio del catalogo della scheda (V251): si scrive alla nascita del blocco, come il resto del piano. */
+    void tell(String title, String how) {
+        this.title = title;
+        this.how = how;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getHow() {
+        return how;
+    }
+
     void name(String catalogId) {
         this.catalogId = station == null ? catalogId : null;
     }

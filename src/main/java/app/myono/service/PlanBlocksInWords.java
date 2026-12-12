@@ -66,6 +66,13 @@ final class PlanBlocksInWords {
                 .replace("cooldown", "cool-down"));
         // La stazione di Hyrox, o l'esercizio del catalogo che il blocco nomina (V251), col suo nome inglese. Mai tutti e
         // due: un blocco ha un nome solo.
+        // A block of another sport is told in words (V285): its title, and how it is done.
+        if (block.title() != null) {
+            words.append(" \"").append(block.title()).append('"');
+        }
+        if (block.how() != null) {
+            words.append(" (").append(block.how()).append(')');
+        }
         String station = block.station() != null
                 ? " " + block.station().name().toLowerCase(Locale.ROOT).replace('_', ' ')
                 : block.exerciseEn() != null ? " " + block.exerciseEn().toLowerCase(Locale.ROOT).strip() : "";

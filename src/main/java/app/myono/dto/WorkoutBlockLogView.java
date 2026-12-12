@@ -33,10 +33,19 @@ import app.myono.model.TrainingPlanBlock.Kind;
 public record WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distanceM, Integer durationS, String target,
         Integer recoveryS, HyroxStation station, String note, boolean added, SportType sport,
         List<WorkoutBlockRepView> reps, app.myono.model.TrainingPlanBlock.Recovery recovery, Integer recoveryM,
-        String catalogId) {
+        String catalogId, String title, String how) {
     /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
     public WorkoutBlockLogView {
         reps = reps == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(reps));
+    }
+
+    /** Without words (V285): every block but one of another sport. */
+    public WorkoutBlockLogView(UUID id, int number, Kind kind, Integer distanceM, Integer durationS, String target,
+            Integer recoveryS, HyroxStation station, String note, boolean added, SportType sport,
+            List<WorkoutBlockRepView> reps, app.myono.model.TrainingPlanBlock.Recovery recovery, Integer recoveryM,
+            String catalogId) {
+        this(id, number, kind, distanceM, durationS, target, recoveryS, station, note, added, sport, reps, recovery,
+                recoveryM, catalogId, null, null);
     }
 
     /** Senza il modo del recupero (V178): un blocco di prima, o di una scheda che non lo dice. */

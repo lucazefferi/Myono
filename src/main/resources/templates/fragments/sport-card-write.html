@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!--
+  The wait of a card of a sport written by hand (12/12, SportCardController): the same full screen and real bar as the
+  gym's and the run's (fragments/proposal-wait), with a poller that asks /plans/new/other/ready. The finished card arrives
+  with HX-Redirect.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<th:block th:fragment="pending">
+    <div class="plan-create-pending">
+        <th:block th:replace="~{fragments/proposal-wait :: screen(null)}"></th:block>
+        <th:block th:replace="~{fragments/sport-card-write :: poll}"></th:block>
+    </div>
+</th:block>
+
+<span th:fragment="poll" id="sport-card-poll" class="plan-create-poll" aria-hidden="true"
+      th:hx-get="@{/plans/new/other/ready(nome=${sportCardName})}" hx-trigger="load delay:1s" hx-target="this"
+      hx-swap="outerHTML"></span>
+
+<th:block th:fragment="polled">
+    <th:block th:replace="~{fragments/sport-card-write :: poll}"></th:block>
+    <th:block th:replace="~{fragments/proposal-wait :: progress(true)}"></th:block>
+</th:block>
+
+</body>
+</html>

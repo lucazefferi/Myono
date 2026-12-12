@@ -126,9 +126,9 @@ class PlanCreateWizardTest {
                 .contains("class=\"sr-only\" th:text=\"#{plan.brief.stepDays}\"")
                 .doesNotContain("plan-add-progress");
         assertThat(css).as("i pallini non ci sono piu'").doesNotContain("plan-add-progress");
-        assertThat(read(JS)).contains("item.classList.toggle('is-current', number === step)")
+        assertThat(read(JS)).contains("item.classList.toggle('is-current', number === step + before)")
                 .as("lo sport si sceglie in «Scegli la scheda» (24/10): i passi sono solo quelli della pagina")
-                .contains(".replace('%N%', String(step)).replace('%OF%', String(number))");
+                .contains(".replace('%N%', String(step + before)).replace('%OF%', String(number))");
         assertThat(html).doesNotContain("data-plan-create-progress-before");
     }
 

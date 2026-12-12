@@ -20995,6 +20995,17 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 .plan-create-wizard:has(> input[name="sport"][value="CROSSFIT"]) .plan-block-exercise,
 .plan-create-wizard:has(> input[name="sport"][value="HYROX"]) .plan-block-exercise,
 .plan-create-wizard:has(> input[name="sport"][value="OCR"]) .plan-block-exercise { display: block; margin-bottom: 16px; }
+/* Il blocco detto a parole (V285, 12/12): il titolo e il «come si fa» solo per una disciplina scritta a mano, «Altro»
+   (TrainingPlanBlock.TOLD_IN_WORDS), in cima ai campi del blocco. */
+.plan-block-told { display: none; }
+.plan-blocks[data-sport="OTHER"] .plan-block-told,
+.plan-create-wizard:has(> input[name="sport"][value="OTHER"]) .plan-block-told { display: block; margin-bottom: 16px; }
+.plan-block-told textarea { width: 100%; }
+/* «Cosa vuoi allenare?» di «Altro» (12/12, mock 2): la riga sotto le tessere c'è solo con «Myono sceglie». */
+.sport-card-focus:not(:has([value="ANY"]:checked)) .gym-what { display: none; }
+/* «Quanto?» della corsa a passi (12/12, mock 4): con lo script si vede la sola tendina del segmento scelto (app.js). */
+[data-run-length] .plan-segment-field + .plan-create-field { margin-top: 16px; }
+
 /* Come si recupera: corsa e trail (V165), e dal 26/10 CrossFit (Recovery.SAID_IN; l'Hyrox fino al 03/12, quando il recupero
    se n'e' andato); dalla V179 e' la tendina della riga di recupero di ogni serie. */
 .plan-blocks[data-sport="RUNNING"] .plan-block-recovery,

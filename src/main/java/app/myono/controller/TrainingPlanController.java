@@ -184,6 +184,15 @@ public class TrainingPlanController {
         this.runDesigners = runDesigners;
     }
 
+    /** The coach that writes a card of another sport (12/12): without one, «Me la scrive Myono» is not drawn for it. */
+    private org.springframework.beans.factory.ObjectProvider<app.myono.service.SportCardDesigner> sportCardDesigners;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setSportCardDesigner(
+            org.springframework.beans.factory.ObjectProvider<app.myono.service.SportCardDesigner> sportCardDesigners) {
+        this.sportCardDesigners = sportCardDesigners;
+    }
+
     public TrainingPlanController(
             TrainingPlanService plans, WorkoutSessionService sessions,
             ScheduleVisionService vision, UserService users,
@@ -310,6 +319,8 @@ public class TrainingPlanController {
                 .toList());
         // Calisthenics (12/12): una scheda di palestra con il suo luogo, subito dopo la palestra.
         choices.add(1, new CreateChoice(SportType.STRENGTH, "goal-calisthenics", CALISTHENICS));
+        // «Altro» (12/12, Luca: «deve esserci anche tessera "altro"»): the sport is written by hand, on the next page.
+        choices.add(new CreateChoice(SportType.OTHER, SportType.iconFor(SportType.OTHER.id()), "other"));
         model.addAttribute("createChoices", choices);
         return "training/plan-create";
     }
@@ -348,6 +359,65 @@ public class TrainingPlanController {
     public String newPlan(@RequestParam(required = false) String strada, @RequestParam String sport,
             @RequestParam(name = "modello", required = false) String modello, Model model) {
         return newPlan(strada, sport, modello, null, null, model);
+    }
+
+    /**
+     * «Altro» of «Crea nuova scheda» (12/12, Luca: «deve esserci anche tessera "altro" per permettere a utente di inserire la
+     * disciplina a mano»). Without a name, the step «Che disciplina è?»; with a name that is one of our sports («corsa a
+     * ostacoli»), that sport's creation; with any other name, the creation of a card of that sport, written by hand or by
+     * Myono ({@link app.myono.service.SportCardDesigner}), one question per step.
+     *
+     * @param nome the sport as the athlete wrote it
+     */
+    @GetMapping(value = "/plans/new", params = {"sport=OTHER", "!luogo", "!scrive"})
+    public String newOtherPlan(@RequestParam(required = false) String strada,
+            @RequestParam(required = false) String nome, Model model) {
+        String name = app.myono.dto.SportCardBrief.nameOf(nome);
+        if (name == null && model.getAttribute("blocksTyped") instanceof app.myono.dto.PlanBlocksForm typed) {
+            name = app.myono.dto.SportCardBrief.nameOf(typed.getSportName());
+        }
+        if (name == null) {
+            model.addAttribute("sportPicks", app.myono.dto.SportCardBrief.PICKS);
+            return "plan/other-sport";
+        }
+        java.util.Optional<app.myono.dto.SportCardBrief.Ours> ours = app.myono.dto.SportCardBrief.ours(name);
+        if (ours.isPresent()) {
+            return "redirect:/plans/new?sport=" + ours.get().sport().id()
+                    + (ours.get().place() != null ? "&luogo=" + ours.get().place() : "");
+        }
+        UUID userId = currentUser.get().id();
+        model.addAttribute("scheduleSport", SportType.OTHER);
+        model.addAttribute("sportName", name);
+        // No photo yet: the reading of a photo does not know the blocks told in words (12/12).
+        model.addAttribute("scanAvailable", false);
+        model.addAttribute("how", "own");
+        model.addAttribute("catalogPicks", List.of());
+        app.myono.service.SportCardDesigner designer =
+                sportCardDesigners == null ? null : sportCardDesigners.getIfAvailable();
+        if (designer != null && designer.isAvailable()) {
+            model.addAttribute("sportWrite", true);
+            model.addAttribute("sportMinutes", app.myono.dto.SportCardBrief.MINUTES);
+            model.addAttribute("sportFocuses", app.myono.dto.SportCardBrief.Focus.values());
+            model.addAttribute("sportLevels", app.myono.dto.SportCardBrief.Level.values());
+            if (!model.containsAttribute("sportMinutesChosen")) {
+                model.addAttribute("sportMinutesChosen", app.myono.dto.SportCardBrief.MINUTES_FIRST);
+            }
+            if (!model.containsAttribute("sportFocusChosen")) {
+                model.addAttribute("sportFocusChosen", app.myono.dto.SportCardBrief.Focus.ANY);
+            }
+            if (!model.containsAttribute("sportLevelChosen")) {
+                model.addAttribute("sportLevelChosen", app.myono.dto.SportCardBrief.Level.INTERMEDIATE);
+            }
+            if (model.containsAttribute("sportCardError") || "scrivi".equals(strada)) {
+                model.addAttribute("how", "write");
+            }
+        }
+        blocksStep(userId, SportType.OTHER, null, model);
+        if (model.getAttribute("blocksTyped") instanceof app.myono.dto.PlanBlocksForm typed
+                && typed.getSportName() == null) {
+            typed.setSportName(name);
+        }
+        return "plan/new";
     }
 
     /**
@@ -471,8 +541,6 @@ public class TrainingPlanController {
         }
         model.addAttribute("runMinutesChosen", model.getAttribute("runMinutesSaid"));
         model.addAttribute("runKmChosen", model.getAttribute("runKmSaid"));
-        app.myono.service.RunDesigner.Zones zones = runDesigner.zonesOf(userId);
-        model.addAttribute("runZone2", zones.z2Low() + "–" + zones.z2High());
         if (model.containsAttribute("runError") || "scrivi".equals(strada)) {
             model.addAttribute("how", "write");
         }
@@ -1110,6 +1178,7 @@ public class TrainingPlanController {
             app.myono.dto.PlanBlocksForm typed = new app.myono.dto.PlanBlocksForm();
             typed.setName(plan.name());
             typed.setSport(plan.sport().id());
+            typed.setSportName(plan.sportName());
             if (plan.blocks().isEmpty()) {
                 typed.getBlocks().add(app.myono.dto.PlanBlocksForm.BlockRow.uniform(
                         app.myono.model.TrainingPlanBlock.Kind.WORK, 1, null, null, null, null, null));
@@ -1126,6 +1195,7 @@ public class TrainingPlanController {
                         org.springframework.context.i18n.LocaleContextHolder.getLocale()), block.catalogId());
                 row.setRecoveryMeasure(block.recoveryMeasure() == null ? null : block.recoveryMeasure().name());
                 row.timed(block.timing());
+                row.told(block.title(), block.how());
                 for (app.myono.dto.PlanBlockView.SetView set : block.sets()) {
                     app.myono.dto.PlanBlocksForm.SetRow typedSet = new app.myono.dto.PlanBlocksForm.SetRow();
                     typedSet.setAmount(set.amountForInput());

@@ -155,7 +155,10 @@ class EveryCoachKeepsTheHealthBoundaryTest {
                     + " controllo, prima di restituirle",
             "RunDesigner.java", "ask fa la chiamata (12/12); la risposta e' JSON di valori da elenchi chiusi e numeri con"
                     + " i loro limiti, che read e faults controllano in design prima di restituirla: nessun testo libero"
-                    + " del modello arriva all'atleta, il nome e i passi li scrive Java (RunDesignerTest)");
+                    + " del modello arriva all'atleta, il nome e i passi li scrive Java (RunDesignerTest)",
+            "SportCardDesigner.java", "ask fa la chiamata (12/12); design controlla il perche', il nome e il testo di"
+                    + " ogni blocco con topicPolicy.passes e il secondo controllo prima di restituirli, e un blocco che"
+                    + " non passa si richiede (SportCardDesignerTest)");
 
     /**
      * Chiesto il 23/09: <i>«le regole devono essere generali, ovunque c'è interazione AI ci deve

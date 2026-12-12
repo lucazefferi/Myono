@@ -8109,9 +8109,13 @@ window.myonoDito = (function () {
   // E dal 04/10 i passi dipendono dalla strada: il builder di Myono ha i giorni e l'obiettivo, che la
   // scheda scritta a mano non ha (data-plan-create-only="coach"). Quindi un passo e' la sua posizione fra
   // quelli della strada scelta, nell'ordine del markup, e non il numero scritto sull'attributo.
+  // data-plan-create-only and data-plan-create-not may name several ways, separated by spaces (12/12: the «Scheda» step is
+  // not on the «write» way, whose last step sends the brief to Myono).
   function onTheWay(element, way) {
+    var not = element.getAttribute('data-plan-create-not');
+    if (not && not.split(' ').indexOf(way) >= 0) return false;
     var only = element.getAttribute('data-plan-create-only');
-    return !only || only === way;
+    return !only || only.split(' ').indexOf(way) >= 0;
   }
 
   function stepsOf(form) {
@@ -8143,16 +8147,22 @@ window.myonoDito = (function () {
     // I trattini della strada scelta: 2 per la scheda scritta a mano, 4 per Myono. Fatti pieni, quello in corso
     // largo; sopra, «Passo 2 di 4 · Giorni», con il nome che il trattino porta per chi non lo vede.
     var way = chosenWay(form);
-    var number = 0;
+    // The steps done on a page before this one («Altro»: the sport, 12/12) count, always done.
+    var before = form.querySelectorAll('[data-plan-create-before]').length;
+    var number = before;
     var current = '';
     form.querySelectorAll('[data-plan-create-progress-step]').forEach(function (item) {
+      if (item.hasAttribute('data-plan-create-before')) {
+        item.classList.add('is-done');
+        return;
+      }
       var mine = onTheWay(item, way);
       item.hidden = !mine;
       if (!mine) return;
       number++;
-      item.classList.toggle('is-done', number < step);
-      item.classList.toggle('is-current', number === step);
-      if (number === step) {
+      item.classList.toggle('is-done', number < step + before);
+      item.classList.toggle('is-current', number === step + before);
+      if (number === step + before) {
         item.setAttribute('aria-current', 'step');
         current = item.textContent.trim();
       } else {
@@ -8162,7 +8172,7 @@ window.myonoDito = (function () {
     var count = form.querySelector('[data-plan-create-count]');
     if (count) {
       count.textContent = way === 'photo' ? '' : (count.getAttribute('data-step-label') || '')
-          .replace('%N%', String(step)).replace('%OF%', String(number)).replace('%NAME%', current);
+          .replace('%N%', String(step + before)).replace('%OF%', String(number)).replace('%NAME%', current);
     }
 
     if (focus) {
@@ -8221,7 +8231,8 @@ window.myonoDito = (function () {
     if (writerPanel && way !== 'coach') writerPanel.hidden = true;
     // Avanti c'e' per la scheda scritta a mano e per Myono, che ha i suoi passi: non per la foto. Solo Avanti:
     // «Indietro», allo sport, resta (09/10).
-    if (ownNav) ownNav.hidden = way === 'photo' || way === 'catalog' || way === 'write';
+    // «Me la scrive Myono» of a run or of «Altro» has its steps since 12/12, and Avanti leads to them.
+    if (ownNav) ownNav.hidden = way === 'photo' || way === 'catalog';
     // La foto ha il suo modulo e nessun passo 2: la barra dei passi ne annuncerebbe uno che non arriva.
     if (progress) progress.hidden = way === 'photo';
     if (photo) photo.hidden = way !== 'photo';
@@ -8229,9 +8240,6 @@ window.myonoDito = (function () {
     // «Scheda» con l'allenamento scelto; Avanti non ha niente da portare.
     var catalog = form.querySelector('[data-plan-create-catalog]');
     if (catalog) catalog.hidden = way !== 'catalog';
-    // «Me la scrive Myono» per corsa e trail (12/12): il suo modulo sta fuori, come la foto.
-    var runWrite = document.querySelector('[data-plan-create-run]');
-    if (runWrite) runWrite.hidden = way !== 'write';
   }
 
   function prepare(form) {
@@ -8455,6 +8463,14 @@ window.myonoDito = (function () {
     return exercise.value.trim();
   }
 
+  // The title a block of a sport written by hand says (V285, 12/12), or empty: the field is in every card, shown only for
+  // «Altro», so its rule is read, as for the exercise.
+  function titleToldIn(card) {
+    var title = card.querySelector('[data-block-field="title"]');
+    if (!title || window.getComputedStyle(title.parentElement).display === 'none') return '';
+    return title.value.trim();
+  }
+
   // Il sommario di una carta: il nome - l'esercizio che nomina, la stazione, «Corsa» per un lavoro di Hyrox, «Ripetute» per un lavoro ripetuto,
   // altrimenti il tipo: la regola di BlockFields.titleKey, la stessa del server - e sotto la misura con il passo,
   // «6 × 1000 m · 4:30/km», «4 sessioni» quando le serie non sono uguali, o «da scrivere».
@@ -8478,10 +8494,11 @@ window.myonoDito = (function () {
     var many = sets.length > 1;
     var station = row.querySelector('[data-block-field="station"]');
     var named = exerciseNamedIn(row);
+    var told = titleToldIn(row);
     // Il nome e' quello dell'esercizio (24/11): data-run-label c'e' solo per Hyrox.
     if (name && kind) {
       var run = name.getAttribute('data-run-label');
-      name.textContent = named ? named
+      name.textContent = told ? told : named ? named
           : station && station.value ? station.options[station.selectedIndex].text
           : run && kind.value === 'WORK' ? run
           : kind.value === 'WORK' && many ? kind.getAttribute('data-repeats-label')
@@ -14006,22 +14023,29 @@ document.addEventListener('toggle', function (event) {
 
 /* ---------------------------------------------------------------------------
  * Kilometres or time (12/12, Luca, on «Me la scrive Myono» for a run: «box per inserire km con tendina, anche il tempo, e
- * selezionando uno l'altro diventa grigio»): in a [data-run-length] group, once one dropdown has a value the others are
- * switched off - grey, and not sent. Back to «—», they come back. Without a script both stay on, and the server refuses the
- * two together.
+ * selezionando uno l'altro diventa grigio»; since the steps, mock 4: a «Km | Minuti» segment). In a [data-run-length]
+ * group the segment shows the dropdown it names and switches the other off, which is not sent; a dropdown left on «—» takes
+ * its data-run-length-first. Without a script both stay on, and the server refuses the two together.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
   function settle(group) {
     if (!group) return;
-    var picks = group.querySelectorAll('[data-run-length-pick]');
-    var chosen = null;
-    picks.forEach(function (pick) { if (!chosen && pick.value) chosen = pick; });
-    picks.forEach(function (pick) { pick.disabled = chosen !== null && pick !== chosen; });
+    var picked = group.querySelector('[data-run-measure]:checked');
+    if (!picked) return;
+    group.querySelectorAll('[data-run-measure-for]').forEach(function (field) {
+      var mine = field.getAttribute('data-run-measure-for') === picked.value;
+      field.hidden = !mine;
+      var pick = field.querySelector('[data-run-length-pick]');
+      if (!pick) return;
+      pick.disabled = !mine;
+      var first = pick.getAttribute('data-run-length-first');
+      if (mine && !pick.value && first) pick.value = first;
+    });
   }
   document.addEventListener('change', function (event) {
-    var pick = event.target;
-    if (pick.matches && pick.matches('[data-run-length-pick]')) settle(pick.closest('[data-run-length]'));
+    var measure = event.target;
+    if (measure.matches && measure.matches('[data-run-measure]')) settle(measure.closest('[data-run-length]'));
   });
   function settleAll() {
     document.querySelectorAll('[data-run-length]').forEach(settle);

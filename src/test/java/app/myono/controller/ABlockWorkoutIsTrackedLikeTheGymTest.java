@@ -112,6 +112,20 @@ class ABlockWorkoutIsTrackedLikeTheGymTest {
     }
 
     @Test
+    @DisplayName("nel tracker un blocco detto a parole («Altro», 12/12) dice il suo titolo e, sotto, come si fa")
+    void aToldBlockSaysItsWords() {
+        WorkoutBlockLogView told = new WorkoutBlockLogView(UUID.randomUUID(), 1, Kind.WORK, null, 180, null, 60, null,
+                null, false, SportType.OTHER, List.of(rep(1, null, false)), null, null, null, "Shadow boxing",
+                "Jab, diretto, gancio.");
+        WorkoutSessionView workout = new WorkoutSessionView(UUID.randomUUID(), "MMA · 60′", Instant.now().minusSeconds(600),
+                null, null, null, List.of(), null, SportType.OTHER, List.of(told));
+        String card = app.myono.view.TemplatePages.element(new TrackerPages().with(workout).open(workout.id()).page(),
+                "id=\"session-block-" + told.id() + "\"");
+        assertThat(card).contains(">Shadow boxing · 3:00<").doesNotContain(">Lavoro")
+                .contains(">Jab, diretto, gancio.</p>");
+    }
+
+    @Test
     @DisplayName("le caselle per sport: il nuoto per cento metri, gli ergometri per cinquecento, CrossFit tempo e recupero")
     void theColumnsFollowTheSport() {
         WorkoutBlockLogView swim = new WorkoutBlockLogView(UUID.randomUUID(), 1, Kind.WORK, 100, null, "1:45/100m", 20,

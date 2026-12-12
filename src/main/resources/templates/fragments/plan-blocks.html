@@ -80,6 +80,25 @@
          (TrainingPlanService.exerciseOf). Lo mostra il foglio di stile per CrossFit e, dal 25/11, per Hyrox accanto alla
          stazione (un esercizio che e' una stazione diventa la stazione, e i due insieme si rifiutano); il server lo butta su
          ogni altro sport. Il titolo della carta prende il suo nome (app.js: summarise, titleOf). */-->
+    <!--/* IL BLOCCO DETTO A PAROLE (V285, 12/12): una disciplina scritta a mano - MMA, nuoto, calcio - non ha un catalogo,
+         e il blocco dice cosa si fa con un titolo e una riga («Sacco: pugni e calci», «Combinazioni jab-diretto-gancio»).
+         Li mostra il foglio di stile solo per «Altro» (TrainingPlanBlock.TOLD_IN_WORDS); il server li butta altrove. */-->
+    <span class="planned-field plan-block-target plan-block-told">
+        <label th:attr="for=${index == null} ? null : ${'title-' + index}" th:text="#{plan.blocks.field.title}">Title</label>
+        <input type="text" autocomplete="off" data-block-field="title"
+               th:placeholder="#{plan.blocks.title.placeholder}"
+               th:attr="id=${index == null} ? null : ${'title-' + index}, name=${base == null} ? null : ${base + 'title'}"
+               th:value="${row == null} ? null : ${row.title}"
+               th:maxlength="${T(app.myono.dto.TextLimits).BLOCK_TITLE}">
+    </span>
+    <span class="planned-field plan-block-target plan-block-told">
+        <label th:attr="for=${index == null} ? null : ${'how-' + index}" th:text="#{plan.blocks.field.how}">How</label>
+        <textarea rows="3" data-block-field="how"
+                  th:attr="id=${index == null} ? null : ${'how-' + index}, name=${base == null} ? null : ${base + 'how'},
+                           placeholder=#{plan.blocks.how.placeholder}"
+                  th:text="${row == null} ? null : ${row.how}"
+                  th:maxlength="${T(app.myono.dto.TextLimits).BLOCK_HOW}"></textarea>
+    </span>
     <span class="planned-field plan-block-target plan-block-exercise">
         <label th:attr="for=${index == null} ? null : ${'exercise-' + index}" th:text="#{plan.blocks.field.exercise}">Exercise</label>
         <input type="text" autocomplete="off" list="exercise-names" data-block-field="exercise"
@@ -390,7 +409,7 @@
     <span class="plan-create-exercise-summary-copy">
         <strong class="plan-create-exercise-summary-name" data-block-summary-name
                 th:attr="data-run-label=${hyrox} ? #{sport.running} : null"
-                th:text="${named} ? ${row.exercise} : #{${titleKey}}">Work</strong>
+                th:text="${row != null and !#strings.isEmpty(row.title)} ? ${row.title} : (${named} ? ${row.exercise} : #{${titleKey}})">Work</strong>
         <span class="plan-create-exercise-summary-meta" data-block-summary-what
               th:attr="data-empty=#{plan.blocks.toFill}, data-sets=#{plan.blocks.setsCount(99)},
                        data-no-pace=${noPace} ? 'true' : null"><th:block

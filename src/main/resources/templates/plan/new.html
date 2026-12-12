@@ -6,7 +6,9 @@
 </head>
 <body>
 <main class="app-shell">
-    <div th:replace="~{fragments/back-link :: back(@{/allenamento(sport=${scheduleSport.id()})})}">Back.</div>
+    <th:block th:with="backTo=${scheduleSport.name() == 'OTHER'} ? @{/plans/new(sport='OTHER')} : @{/allenamento(sport=${scheduleSport.id()})}">
+    <div th:replace="~{fragments/back-link :: back(${backTo})}">Back.</div>
+    </th:block>
 
     <!--/*
       Dal 24/10 lo sport lo sceglie «Scegli la scheda» (/allenamento), dove ogni disciplina ha la sua «+ Nuova scheda» che
@@ -32,7 +34,7 @@
       dalla proposta che rimpiazza #plan-create-steps. Vedi fragments/plan-create.html.
     */-->
     <header class="page-top">
-        <p class="eyebrow" th:text="#{${'plan.noun.new.' + scheduleSport.planNoun()}}">New workout</p>
+        <p class="eyebrow" th:text="${sportName != null} ? (${sportCardWritten == true} ? #{sportCard.eyebrowWritten(${sportName})} : #{sportCard.eyebrow(${sportName})}) : #{${'plan.noun.new.' + scheduleSport.planNoun()}}">New workout</p>
         <h1 class="page-title" th:text="#{plan.createNew}">Create a new schedule</h1>
         <p class="muted" th:text="#{plan.createWizard.intro}">
             Choose how to build it, then the name and the exercises.
@@ -47,8 +49,10 @@
     <section class="card plan-create" th:if="${scheduleSport.usesBlocks()}"
              th:with="noun=${scheduleSport.planNoun()}">
         <form class="plan-create-wizard" data-plan-create-wizard data-step="1" th:action="@{/plans/new/blocks}" method="post"
-              th:attr="data-plan-create-start=${blocksStart == true} ? '2' : null">
+              th:attr="data-plan-create-start=${blocksStart == true} ? '2' : (${runError != null} ? '4' : (${sportCardError != null} ? '5' : null))">
             <input type="hidden" name="sport" th:value="${scheduleSport.id()}">
+            <!--/* «Altro» (12/12): la disciplina scritta a mano viaggia con ogni invio, la scheda e «Me la scrive Myono». */-->
+            <input type="hidden" name="sportName" th:if="${sportName != null}" th:value="${sportName}">
             <!--/* La freccia in cima (04/12, il mock dei moduli a passi): «Indietro» del passo, dal secondo; lo script la mostra. */-->
             <button class="orb-x plan-create-arrow" type="button" data-plan-create-back data-plan-create-arrow hidden
                     th:attr="aria-label=#{plan.add.back}"><span th:replace="~{fragments/icons :: icon('chev-left')}"></span></button>
@@ -56,8 +60,23 @@
                th:attr="data-step-label=#{plan.createWizard.stepCount('%N%', '%OF%', '%NAME%')}"></p>
             <ol class="dash-progress plan-create-progress" data-plan-create-progress
                 th:attr="aria-label=#{plan.createWizard.progress}">
+                <!--/* «Altro» (12/12): la disciplina è stata la pagina prima, e conta fra i passi, già fatta (app.js, data-plan-create-before). */-->
+                <li data-plan-create-progress-step="0" data-plan-create-before class="is-done" th:if="${sportName != null}"><span class="sr-only" th:text="#{sportCard.nameTitle}">Sport</span></li>
                 <li data-plan-create-progress-step="1" class="is-current" aria-current="step"><span class="sr-only" th:text="#{plan.createWizard.stepHow}">How</span></li>
-                <li data-plan-create-progress-step="2"><span class="sr-only" th:text="#{${'plan.noun.one.' + noun}}">Activity</span></li>
+                <!--/* «Me la scrive Myono» a passi (12/12, Luca: «deve essere a step, la creazione per tutte le discipline, stile
+                     onboarding una operazione alla volta»): i passi della sua strada, e niente passo «Scheda», che arriva scritto. */-->
+                <th:block th:if="${runWrite == true}">
+                    <li data-plan-create-progress-step="w" data-plan-create-only="write"><span class="sr-only" th:text="#{run.write.kindTitle}">Which session?</span></li>
+                    <li data-plan-create-progress-step="w" data-plan-create-only="write"><span class="sr-only" th:text="#{run.write.lengthTitle}">How much?</span></li>
+                    <li data-plan-create-progress-step="w" data-plan-create-only="write"><span class="sr-only" th:text="#{run.write.wishesTitle}">Anything to add?</span></li>
+                </th:block>
+                <th:block th:if="${sportWrite == true}">
+                    <li data-plan-create-progress-step="w" data-plan-create-only="write"><span class="sr-only" th:text="#{sportCard.minutesTitle}">How long?</span></li>
+                    <li data-plan-create-progress-step="w" data-plan-create-only="write"><span class="sr-only" th:text="#{sportCard.focusTitle}">What do you want to train?</span></li>
+                    <li data-plan-create-progress-step="w" data-plan-create-only="write"><span class="sr-only" th:text="#{sportCard.levelShort}">Your level</span></li>
+                    <li data-plan-create-progress-step="w" data-plan-create-only="write"><span class="sr-only" th:text="#{sportCard.wishesTitle}">Anything else for Myono?</span></li>
+                </th:block>
+                <li data-plan-create-progress-step="2" data-plan-create-not="write"><span class="sr-only" th:text="#{${'plan.noun.one.' + noun}}">Activity</span></li>
             </ol>
             <fieldset class="plan-create-step" data-plan-create-step="1">
                 <legend class="plan-create-step-title" th:text="#{${'plan.noun.how.' + noun}}">How do you want to build it?</legend>
@@ -89,18 +108,19 @@
                         </span>
                     </label>
                     <!--/* Corsa e trail (12/12): «Me la scrive Myono» la scrive il modello (RunDesigner), dal pannello sotto. */-->
-                    <label class="plan-create-choice-card" th:if="${runWrite == true}">
+                    <!--/* E dal 12/12 per una disciplina scritta a mano (SportCardDesigner), con le sue domande. */-->
+                    <label class="plan-create-choice-card" th:if="${runWrite == true or sportWrite == true}">
                         <input type="radio" name="how" value="write" data-plan-create-how th:checked="${how == 'write'}">
                         <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
                         <span class="plan-create-choice-body">
                             <span class="plan-create-choice-title" th:text="#{${'plan.noun.myono.' + noun}}">Myono writes it</span>
-                            <span class="plan-create-choice-copy" th:text="#{run.write.how}">
+                            <span class="plan-create-choice-copy" th:text="${runWrite == true} ? #{run.write.how} : #{sportCard.how(${sportName})}">
                                 Written for you, on your paces and your heart rate.
                             </span>
                         </span>
                     </label>
                     <div class="plan-create-choice-card is-soon" aria-disabled="true"
-                         th:if="${#lists.isEmpty(catalogPicks) and runWrite != true}">
+                         th:if="${#lists.isEmpty(catalogPicks) and runWrite != true and sportWrite != true}">
                         <span class="plan-create-choice-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
                         <span class="plan-create-choice-body">
                             <span class="plan-create-choice-head">
@@ -147,6 +167,171 @@
             </fieldset>
 
             <!--/*
+              «Me la scrive Myono» per corsa e trail, a passi (12/12): che seduta, quanto, la riga libera. Fino ad allora un
+              pannello sotto il modulo con tutte e tre insieme. «Scrivila» manda questo modulo a /plans/new/run
+              (RunCardController) senza la validazione della scheda: il nome non c'è ancora.
+            */-->
+            <th:block th:if="${runWrite == true}">
+            <fieldset class="plan-create-step" data-plan-create-step="w" data-plan-create-only="write">
+                <legend class="plan-create-step-title" th:text="#{run.write.kindTitle}">Which session?</legend>
+                <p class="plan-create-step-copy" th:text="#{run.write.zone2Copy}">Myono works out zone 2 from your heart rate.</p>
+                <div class="programme-kinds run-write-kinds">
+                    <label class="programme-pill" th:each="kind : ${runKinds}">
+                        <input type="radio" name="kind" th:value="${kind.name()}" th:checked="${kind == runKind}">
+                        <span class="ai-mark" aria-hidden="true" th:if="${kind.name() == 'ANY'}"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
+                        <span th:text="#{${'run.write.kind.' + kind.name()}}">Zone 2</span>
+                    </label>
+                </div>
+                <div class="plan-create-nav">
+                    <button class="btn btn-secondary" type="button" data-plan-create-back th:text="#{plan.add.back}">Back</button>
+                    <button class="btn btn-primary" type="button" data-plan-create-next th:text="#{plan.add.next}">Next</button>
+                </div>
+            </fieldset>
+            <!--/* Quanto: i km O il tempo, scelti con il segmento (12/12, mock 4). Lo script mostra la tendina scelta e spegne
+                 l'altra, che non parte (app.js, «Km o tempo»); senza script si vedono tutte e due, e il server rifiuta le due
+                 insieme. */-->
+            <fieldset class="plan-create-step" data-plan-create-step="w" data-plan-create-only="write">
+                <legend class="plan-create-step-title" th:text="#{run.write.lengthTitle}">How much?</legend>
+                <div class="plan-step" data-run-length
+                     th:with="byTime=${runMinutesChosen != null and runKmChosen == null}">
+                    <fieldset class="plan-segment-field">
+                        <legend class="plan-q" th:text="#{run.write.measuredIn}">Measured in</legend>
+                        <div class="plan-segment">
+                            <label><input type="radio" name="runMeasure" value="km" data-run-measure th:checked="${!byTime}"><span th:text="#{run.write.measure.km}">Km</span></label>
+                            <label><input type="radio" name="runMeasure" value="minutes" data-run-measure th:checked="${byTime}"><span th:text="#{run.write.measure.minutes}">Minutes</span></label>
+                        </div>
+                    </fieldset>
+                    <label class="plan-create-field" data-run-measure-for="km">
+                        <span class="plan-field-label" th:text="#{run.write.distance}">Distance</span>
+                        <select name="km" data-run-length-pick data-run-length-first="10">
+                            <option value="" th:text="#{run.write.none}">—</option>
+                            <option th:each="km : ${runKms}" th:value="${km}"
+                                    th:selected="${runKmChosen != null ? km == runKmChosen : (!byTime and km == 10)}"
+                                    th:text="#{run.write.km(${km})}">10 km</option>
+                        </select>
+                    </label>
+                    <label class="plan-create-field" data-run-measure-for="minutes">
+                        <span class="plan-field-label" th:text="#{run.write.duration}">Duration</span>
+                        <select name="minutes" data-run-length-pick data-run-length-first="45">
+                            <option value="" th:text="#{run.write.none}">—</option>
+                            <option th:each="minutes : ${runMinutes}" th:value="${minutes}"
+                                    th:selected="${minutes == runMinutesChosen}"
+                                    th:text="#{run.write.minutes(${minutes})}">45 min</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="plan-create-nav">
+                    <button class="btn btn-secondary" type="button" data-plan-create-back th:text="#{plan.add.back}">Back</button>
+                    <button class="btn btn-primary" type="button" data-plan-create-next th:text="#{plan.add.next}">Next</button>
+                </div>
+            </fieldset>
+            <fieldset class="plan-create-step" id="scrivi" data-plan-create-step="w" data-plan-create-only="write">
+                <legend class="plan-create-step-title" th:text="#{run.write.wishesTitle}">Anything to add?</legend>
+                <p class="plan-create-step-copy" th:text="#{sportCard.optional}">Optional.</p>
+                <div class="alert alert-error" role="alert" data-arrive-here th:if="${runError != null}"
+                     th:text="#{${runError}}">Myono could not write it.</div>
+                <label class="plan-create-field">
+                    <span class="plan-field-label" th:text="#{sportCard.forMyono}">For Myono</span>
+                    <textarea name="wishes" rows="4" th:maxlength="${T(app.myono.dto.TextLimits).RUN_WISHES}"
+                              th:attr="placeholder=#{run.write.wishesPlaceholder}" th:text="${runWishes}"></textarea>
+                </label>
+                <div class="plan-create-nav">
+                    <button class="btn btn-secondary" type="button" data-plan-create-back th:text="#{plan.add.back}">Back</button>
+                    <button class="btn btn-primary" type="submit" formnovalidate
+                            th:attr="formaction=@{/plans/new/run}" th:hx-post="@{/plans/new/run}"
+                            hx-target="#run-write-slot" hx-swap="innerHTML" hx-disabled-elt="this"><span class="ai-mark" aria-hidden="true"><span
+                            th:replace="~{fragments/icons :: icon('ai')}"></span></span><span th:text="#{run.write.go}">Write it</span></button>
+                </div>
+            </fieldset>
+            </th:block>
+
+            <!--/*
+              «Me la scrive Myono» per una disciplina scritta a mano (12/12, mock 2): quanto dura, cosa alleni, il livello,
+              la riga libera, una domanda per passo. «Scrivila» manda questo modulo a /plans/new/other (SportCardController).
+            */-->
+            <th:block th:if="${sportWrite == true}">
+            <fieldset class="plan-create-step" data-plan-create-step="w" data-plan-create-only="write">
+                <legend class="plan-create-step-title" th:text="#{sportCard.minutesTitle}">How long?</legend>
+                <div class="plan-step" data-gym-brief>
+                    <div class="plan-range" th:with="first=${sportMinutes[0]}, last=${sportMinutes[sportMinutes.size() - 1]},
+                            stepBy=${sportMinutes[1] - sportMinutes[0]}">
+                        <label class="plan-q" for="sport-card-minutes">
+                            <span th:text="#{sportCard.minutesLabel}">A session</span>
+                            <output class="plan-range-value" for="sport-card-minutes" data-plan-range-out
+                                    th:text="#{plan.brief.minutes.value(${sportMinutesChosen})}">60'</output>
+                        </label>
+                        <input type="range" id="sport-card-minutes" name="sportMinutes" data-plan-range
+                               th:min="${first}" th:max="${last}" th:step="${stepBy}" th:value="${sportMinutesChosen}"
+                               th:attr="data-format=#{plan.brief.minutes.value('%N%')}">
+                        <p class="plan-range-ticks" aria-hidden="true">
+                            <span th:each="m : ${sportMinutes}" th:text="#{plan.brief.minutes.value(${m})}">60'</span>
+                        </p>
+                        <p class="plan-help" th:text="#{plan.brief.minutes.copy}">Warm-up included.</p>
+                    </div>
+                </div>
+                <div class="plan-create-nav">
+                    <button class="btn btn-secondary" type="button" data-plan-create-back th:text="#{plan.add.back}">Back</button>
+                    <button class="btn btn-primary" type="button" data-plan-create-next th:text="#{plan.add.next}">Next</button>
+                </div>
+            </fieldset>
+            <fieldset class="plan-create-step" data-plan-create-step="w" data-plan-create-only="write">
+                <legend class="plan-create-step-title" th:text="#{sportCard.focusTitle}">What do you want to train?</legend>
+                <div class="plan-step">
+                    <fieldset class="plan-choices plan-goal-tiles gym-group sport-card-focus">
+                        <legend class="plan-q sr-only" th:text="#{sportCard.focusTitle}">What do you want to train?</legend>
+                        <label class="plan-goal-tile" th:each="focus : ${sportFocuses}"
+                               th:with="icon=${focus.name() == 'ANY' ? 'magic' : focus.name() == 'TECHNIQUE' ? 'compass'
+                                        : focus.name() == 'ENDURANCE' ? 'heart' : focus.name() == 'STRENGTH' ? 'sport-strength'
+                                        : focus.name() == 'POWER' ? 'raise' : 'pulse'}">
+                            <input type="radio" name="focus" th:value="${focus.name()}" th:checked="${focus == sportFocusChosen}">
+                            <span th:replace="~{fragments/icons :: icon(${icon})}"></span>
+                            <span th:text="#{${'sportCard.focus.' + focus.name()}}">Myono chooses</span>
+                        </label>
+                        <p class="gym-what" th:text="#{sportCard.focus.ANY.what}">Myono chooses from what it knows about you.</p>
+                    </fieldset>
+                </div>
+                <div class="plan-create-nav">
+                    <button class="btn btn-secondary" type="button" data-plan-create-back th:text="#{plan.add.back}">Back</button>
+                    <button class="btn btn-primary" type="button" data-plan-create-next th:text="#{plan.add.next}">Next</button>
+                </div>
+            </fieldset>
+            <fieldset class="plan-create-step" data-plan-create-step="w" data-plan-create-only="write">
+                <legend class="plan-create-step-title" th:text="#{sportCard.levelTitle(${sportName})}">Your level in MMA</legend>
+                <div class="plan-create-choice">
+                    <label class="plan-create-choice-card" th:each="level : ${sportLevels}">
+                        <input type="radio" name="level" th:value="${level.name()}" th:checked="${level == sportLevelChosen}">
+                        <span class="plan-create-choice-body">
+                            <span class="plan-create-choice-title" th:text="#{${'sportCard.level.' + level.name()}}">Intermediate</span>
+                            <span class="plan-create-choice-copy" th:text="#{${'sportCard.level.' + level.name() + '.copy'}}">Steadily for a few months.</span>
+                        </span>
+                    </label>
+                </div>
+                <div class="plan-create-nav">
+                    <button class="btn btn-secondary" type="button" data-plan-create-back th:text="#{plan.add.back}">Back</button>
+                    <button class="btn btn-primary" type="button" data-plan-create-next th:text="#{plan.add.next}">Next</button>
+                </div>
+            </fieldset>
+            <fieldset class="plan-create-step" id="scrivi" data-plan-create-step="w" data-plan-create-only="write">
+                <legend class="plan-create-step-title" th:text="#{sportCard.wishesTitle}">Anything else for Myono?</legend>
+                <p class="plan-create-step-copy" th:text="#{sportCard.optional}">Optional.</p>
+                <div class="alert alert-error" role="alert" data-arrive-here th:if="${sportCardError != null}"
+                     th:text="#{${sportCardError}}">Myono could not write it.</div>
+                <label class="plan-create-field">
+                    <span class="plan-field-label" th:text="#{sportCard.forMyono}">For Myono</span>
+                    <textarea name="wishes" rows="4" th:maxlength="${T(app.myono.dto.TextLimits).SPORT_CARD_WISHES}"
+                              th:attr="placeholder=#{sportCard.wishesPlaceholder}" th:text="${sportWishes}"></textarea>
+                </label>
+                <div class="plan-create-nav">
+                    <button class="btn btn-secondary" type="button" data-plan-create-back th:text="#{plan.add.back}">Back</button>
+                    <button class="btn btn-primary" type="submit" formnovalidate
+                            th:attr="formaction=@{/plans/new/other}" th:hx-post="@{/plans/new/other}"
+                            hx-target="#sport-write-slot" hx-swap="innerHTML" hx-disabled-elt="this"><span class="ai-mark" aria-hidden="true"><span
+                            th:replace="~{fragments/icons :: icon('ai')}"></span></span><span th:text="#{sportCard.go}">Write it</span></button>
+                </div>
+            </fieldset>
+            </th:block>
+
+            <!--/*
               Il passo «Scheda»: il nome e i blocchi, con la grafica della palestra (fragments/plan-create :: steps) - una
               carta che si apre per blocco, «+ Aggiungi blocco» pieno, «Indietro» e «Crea l'attività» (dal 12/10 i nomi
               sono dello sport, SportType.planNoun: attività, WOD, circuito). I campi di un blocco
@@ -154,7 +339,7 @@
               fa lo script (app.js, «I blocchi di una scheda nuova»); senza, la scheda nasce con i blocchi e le serie che
               ci sono e il resto si aggiunge sulla scheda.
             */-->
-            <fieldset class="plan-create-step" id="blocchi" data-plan-create-step="2">
+            <fieldset class="plan-create-step" id="blocchi" data-plan-create-step="2" data-plan-create-not="write">
                 <legend class="plan-create-step-title" th:text="#{plan.createWizard.blocksTitle}">Name and blocks</legend>
                 <th:block th:if="${builderError != null}">
                     <div class="alert alert-error" role="alert" data-arrive-here
@@ -180,6 +365,8 @@
                 <input type="hidden" name="imported" value="true" th:if="${blocksTyped.imported}">
                 <p class="alert alert-notice" role="status" th:if="${runWritten == true}"
                    th:text="#{run.write.written}">Written by Myono: check the blocks and create it.</p>
+                <!--/* Scritta da Myono per una disciplina scritta a mano (12/12, mock 3): perché è fatta così, in una riga. */-->
+                <p class="muted" th:if="${sportCardWritten == true and sportCardWhy != null}" th:text="${sportCardWhy}">Built for an intermediate.</p>
                 <p class="alert alert-notice" role="status" th:if="${blocksScanned == true}"
                    th:text="#{${'plan.noun.scanned.' + noun}}">Read from the photo: check the blocks and create it.</p>
                 <label class="plan-create-field plan-create-name">
@@ -215,10 +402,15 @@
                 <th:block th:replace="~{fragments/plan-blocks :: blocksEditor(${blocksTyped.blocks})}">The blocks.</th:block>
                 <th:block th:replace="~{fragments/more-below :: pill}"></th:block>
                 <div class="plan-create-nav">
-                    <button class="btn btn-secondary" type="button" data-plan-create-back
+                    <button class="btn btn-secondary" type="button" data-plan-create-back th:unless="${sportCardWritten == true}"
                             th:text="#{plan.add.back}">Back</button>
+                    <!--/* «Rifalla» (mock 3): le risposte dei passi di Myono sono ancora nel modulo, nascoste, e ripartono. */-->
+                    <button class="btn btn-secondary" type="submit" formnovalidate th:if="${sportCardWritten == true}"
+                            th:attr="formaction=@{/plans/new/other}" th:hx-post="@{/plans/new/other}"
+                            hx-target="#sport-write-slot" hx-swap="innerHTML" hx-disabled-elt="this"><span class="ai-mark" aria-hidden="true"><span
+                            th:replace="~{fragments/icons :: icon('ai')}"></span></span><span th:text="#{sportCard.again}">Redo it</span></button>
                     <button class="btn btn-primary" type="submit"
-                            th:text="#{${'plan.noun.create.' + noun}}">Create the activity</button>
+                            th:text="${sportCardWritten == true} ? #{sportCard.save} : #{${'plan.noun.create.' + noun}}">Create the activity</button>
                 </div>
             </fieldset>
         </form>
@@ -572,67 +764,9 @@
     </section>
     </th:block>
 
-    <!--/*
-      ---------- «Me la scrive Myono» per corsa e trail (12/12) ----------
-
-      Un modulo suo, FRATELLO di quello della creazione come la foto: dentro, il nome richiesto del passo «Scheda» fermerebbe
-      l'invio. Con lo script si vede quando la carta è scelta (showTheWay, app.js); senza, sempre. Con htmx l'invio mette
-      l'attesa a schermo intero nel posto qui sotto (#run-write-slot) e la proposta gira sul server (RunProposals); finita,
-      la pagina si riapre sul passo «Scheda» con i blocchi scritti. Senza script la richiesta la aspetta.
-    */-->
-    <section class="card plan-create-photo plan-create-run" id="scrivi" data-plan-create-run
-             th:if="${runWrite == true}" th:with="noun=${scheduleSport.planNoun()}">
-        <h2 class="plan-create-photo-title" th:text="#{${'plan.noun.myono.' + noun}}">Myono writes it</h2>
-        <div class="alert alert-error" role="alert" data-arrive-here th:if="${runError != null}"
-             th:text="#{${runError}}">Myono could not write it.</div>
-        <form method="post" th:action="@{/plans/new/run}" th:hx-post="@{/plans/new/run}" hx-target="#run-write-slot"
-              hx-swap="innerHTML" hx-disabled-elt="find button[type='submit']">
-            <input type="hidden" name="sport" th:value="${scheduleSport.id()}">
-            <p class="plan-field-label" th:text="#{run.write.kindTitle}">Which session?</p>
-            <fieldset class="programme-kinds run-write-kinds">
-                <label class="programme-pill" th:each="kind : ${runKinds}">
-                    <input type="radio" name="kind" th:value="${kind.name()}" th:checked="${kind == runKind}">
-                    <!--/* «Scegli tu» la sceglie il modello: le stelline di ogni comando che lo usa (12/12). */-->
-                    <span class="ai-mark" aria-hidden="true" th:if="${kind.name() == 'ANY'}"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
-                    <span th:text="#{${'run.write.kind.' + kind.name()}}">Zone 2</span>
-                </label>
-            </fieldset>
-            <p class="muted" th:if="${runZone2 != null}" th:text="#{run.write.zone2(${runZone2})}">Zone 2 for you: 117–137 bpm.</p>
-            <!--/* Quanto: i km O il tempo (12/12, Luca: «box per inserire km con tendina, anche il tempo, e selezionando uno
-                 l'altro diventa grigio»). Lo script spegne la tendina che non si usa (app.js, «Km o tempo»), e una tendina
-                 spenta non parte; senza script il server rifiuta le due insieme. */-->
-            <p class="plan-field-label" th:text="#{run.write.lengthTitle}">How much?</p>
-            <div class="run-write-length" data-run-length>
-                <label class="plan-create-field">
-                    <span class="plan-field-label" th:text="#{run.write.kmLabel}">Kilometres</span>
-                    <select name="km" data-run-length-pick>
-                        <option value="" th:text="#{run.write.none}">—</option>
-                        <option th:each="km : ${runKms}" th:value="${km}" th:selected="${km == runKmChosen}"
-                                th:text="#{run.write.km(${km})}">10 km</option>
-                    </select>
-                </label>
-                <label class="plan-create-field">
-                    <span class="plan-field-label" th:text="#{run.write.timeLabel}">Time</span>
-                    <select name="minutes" data-run-length-pick>
-                        <option value="" th:text="#{run.write.none}">—</option>
-                        <option th:each="minutes : ${runMinutes}" th:value="${minutes}"
-                                th:selected="${minutes == runMinutesChosen}"
-                                th:text="#{run.write.minutes(${minutes})}">45 min</option>
-                    </select>
-                </label>
-            </div>
-            <label class="plan-create-field">
-                <span class="plan-field-label" th:text="#{run.write.wishesTitle}">Anything to add?</span>
-                <textarea name="wishes" rows="3" th:maxlength="${T(app.myono.dto.TextLimits).RUN_WISHES}"
-                          th:attr="placeholder=#{run.write.wishesPlaceholder}" th:text="${runWishes}"></textarea>
-            </label>
-            <div class="plan-create-nav">
-                <button class="btn btn-primary" type="submit"><span class="ai-mark" aria-hidden="true"><span
-                        th:replace="~{fragments/icons :: icon('ai')}"></span></span><span th:text="#{run.write.go}">Write it</span></button>
-            </div>
-        </form>
-    </section>
+    <!--/* Le attese di «Me la scrive Myono» (12/12): fuori dal modulo, che l'attesa copre a schermo intero. */-->
     <div id="run-write-slot"></div>
+    <div id="sport-write-slot"></div>
 
     <!--/*
       ---------- la terza strada: la foto ----------
