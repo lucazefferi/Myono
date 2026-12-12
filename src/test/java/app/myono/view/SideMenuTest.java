@@ -368,4 +368,20 @@ class SideMenuTest {
         var panel = Cascade.chain("html", "body", "aside.menu-panel");
         assertThat(css.winner(panel, "overscroll-behavior", Cascade.Context.PHONE).value()).isEqualTo("contain");
     }
+
+    /**
+     * The drawer is as wide as its longest entry needs, not more (12/12, Luca: «Perché il menu laterale ha quello spazio
+     * vuoto a destra se nessuna voce ne necessita? Facciamolo più stretto»): it was 318 points, with 90 empty on the right
+     * of every row. The two coach boxes and the admin spend table were measured to fit at 280.
+     */
+    @Test
+    @DisplayName("il cassetto non è più largo di 280 punti")
+    void theDrawerIsNoWiderThanItsEntries() throws java.io.IOException {
+        Cascade css = Cascade.app();
+        var panel = Cascade.chain("html", "body", "aside.menu-panel");
+        String width = css.winner(panel, "width", Cascade.Context.PHONE).value();
+        java.util.regex.Matcher points = java.util.regex.Pattern.compile("(\\d+)px").matcher(width);
+        assertThat(points.find()).as(width).isTrue();
+        assertThat(Integer.parseInt(points.group(1))).as(width).isLessThanOrEqualTo(280);
+    }
 }

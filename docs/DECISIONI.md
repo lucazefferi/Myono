@@ -1133,6 +1133,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-10 (6) — La sincronizzazione del telefono regge la folla: un tetto per tutto il server, la lettura all'apertura sparsa di qualche secondo, e i giorni uguali non si riscrivono
 - 2026-12-11 (3) — «Attività recenti»: il comando nella riga del titolo, niente «Ultima sessione · giorno», ogni allenamento una tessera sola; le stelline che brillano
 - 2026-12-11 (5) — I titoli delle sezioni della Home più grandi, il solo «+» in «Attività recenti», e una regola per le note grigie
+- 2026-12-12 (9) — Il menu laterale più stretto, 280 punti; la linea del grafico dei «Costi» torna a vedersi
 
 ### Mobile e integrazioni
 
@@ -60989,3 +60990,24 @@ chat tengono la sagoma di «Altro», perché lì la seduta non porta il nome.
 (calcio: le sue sedute con il nome e la nota, la corsa a cambi di ritmo, vista rossa senza il nome sulle righe),
 `AMixedPlanIsReadFromTheFormTest.aWrittenSportOfOursIsItsPlan`, `AWrittenSportWearsItsInitialTest` (vista rossa senza
 l'iniziale).
+
+## 2026-12-12 (9) — Il menu laterale più stretto, 280 punti; la linea del grafico dei «Costi» torna a vedersi
+
+Luca, 12/12, con quattro catture: *«Perché il menu laterale ha quello spazio vuoto a destra se nessuna voce ne
+necessita? Facciamolo più stretto»* e *«La scheda dei costi non mostra grafico costi»*.
+
+- **Il menu laterale passa da 318 a 280 punti** (`min(280px, 86vw)`). Misurato nel browser con tutte le pieghe aperte:
+  la voce più lunga in italiano, «Riorganizza la settimana», aveva 90 punti vuoti a destra. A 280 ci stanno ancora la
+  voce inglese più lunga («Weight and body composition») e le due cose in cima che erano la vera misura: i due riquadri
+  del coach, dove «Questa settimana» ora ha mezzo punto di carattere e meno spaziatura e il riquadro più largo dei due
+  (6 a 5), e la tabella del consumo degli admin, che tiene le sue colonne con 8 punti di margine invece di 16.
+- **La linea della spesa nel grafico dei «Costi» non c'era.** La carta prende le regole del grafico del telefono
+  (`.phone-trend`), che colorano linea e punti con `--phone-line`; la pagina dei costi non lo dichiarava, un `var()`
+  senza valore è come non scrivere niente, e la linea restava senza colore, con un pallino nero in fondo. Ora la carta
+  dei costi dà il suo, l'accento (`.cost-trend`). Le analisi lo facevano già (`.lab-trend`).
+
+**Non fatto**: un menu che si misura da solo sulla voce più lunga (`fit-content`). Provato: le note lunghe in fondo e la
+tabella degli admin vanno tenute fuori dal conto una per una, e una larghezza fissa misurata è più semplice da tenere.
+
+**Prove**: `SideMenuTest.theDrawerIsNoWiderThanItsEntries` e `EachPhoneFigureHasItsLineColourTest.theCostLineHasItsColour`,
+viste rosse sul foglio di stile di prima.
