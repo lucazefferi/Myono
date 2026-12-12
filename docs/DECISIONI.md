@@ -661,9 +661,9 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-12 (6) — La lunghezza di una scheda di corsa la mette Java: il modello sceglie la forma, Java fa la somma
 - 2026-12-12 (7) — «Altro» in «Crea nuova scheda»: la disciplina si scrive a mano, e «Me la scrive Myono» chiede una cosa per passo, per ogni sport
 - 2026-12-12 (8) — «Altro» in «Nuovo piano»: le sedute dello sport scritto, la corsa e la forza che lo preparano, e l'iniziale come icona
-- 2026-12-12 (9) — «Nuovo piano», una domanda per passo: avanti al tocco, indietro sempre al passo prima, le risposte tenute
-- 2026-12-12 (10) — La proposta di un piano dice ogni giorno: la legenda sopra, il fumetto toccando un giorno, le settimane sotto; e uno sport scritto varia
-- 2026-12-12 (11) — La proposta di un piano, mesi e settimane in un carosello ciascuno; ogni allenamento una tessera
+- 2026-12-12 (11) — «Nuovo piano», una domanda per passo: avanti al tocco, indietro sempre al passo prima, le risposte tenute
+- 2026-12-12 (12) — La proposta di un piano dice ogni giorno: la legenda sopra, il fumetto toccando un giorno, le settimane sotto; e uno sport scritto varia
+- 2026-12-12 (13) — La proposta di un piano, mesi e settimane in un carosello ciascuno; ogni allenamento una tessera
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
 
 ### Nutrizione, peso, check-up e salute
@@ -60991,7 +60991,7 @@ la famiglia dello sport la riconosce Java da un elenco chiuso di parole (`PlanWr
 che non c'è va a «resistenza»; i pallini della settimana in alto, il riorganizzatore, il mattino e la carta della proposta in
 chat tengono la sagoma di «Altro», perché lì la seduta non porta il nome.
 
-> **Dal (10)**: «quante volte» di uno sport scritto conta le sue sedute, non tutte; corsa e palestra cambiano di settimana in
+> **Dal (12)**: «quante volte» di uno sport scritto conta le sue sedute, non tutte; corsa e palestra cambiano di settimana in
 > settimana; l'iniziale c'è anche nelle caselle del mese, dove fino al (10) restava la sagoma di «Altro».
 
 **Prove**: `APlanWritesEveryWeekTest.anotherSportIsSupported` (la settimana da 4 giorni), `AWrittenSportHasItsPlanTest`
@@ -61077,6 +61077,8 @@ detto il numero di ieri come di oggi.
 
 ## 2026-12-12 (9) — «Nuovo piano», una domanda per passo: avanti al tocco, indietro sempre al passo prima, le risposte tenute
 
+## 2026-12-12 (11) — «Nuovo piano», una domanda per passo: avanti al tocco, indietro sempre al passo prima, le risposte tenute
+
 Luca, sulle catture della v1.29.0: *«Ti ho detto che ogni scelta deve avere uno step suo, così da non confondere utente, io
 stesso non avevo capito di dover inserire i giorni perché non si vede che sono grigi. [...] Cosa vuoi fare, toccando uno deve
 mandare immediatamente allo step dopo, se torno indietro devo sempre essere mandato allo step precedente non all'inizio della
@@ -61111,9 +61113,9 @@ freccia che riapriva il primo passo). Il comportamento nel browser con un dito v
 «Indietro» e il tasto del browser un passo alla volta, la riga del riepilogo e poi indietro, le risposte dopo una ricarica;
 lo script di prima, sulla stessa pagina, usciva a «Piani» con «Indietro».
 
-## 2026-12-12 (11) — La proposta di un piano, mesi e settimane in un carosello ciascuno; ogni allenamento una tessera
+## 2026-12-12 (13) — La proposta di un piano, mesi e settimane in un carosello ciascuno; ogni allenamento una tessera
 
-Luca, la stessa sera, sulla proposta della (10): *«Il calendario mensile e settimana spiegata un solo blocco per ognuno,
+Luca, la stessa sera, sulla proposta della (12): *«Il calendario mensile e settimana spiegata un solo blocco per ognuno,
 scorribile come carosello, reso ben comprensibile»*, e mentre il mock si faceva *«I vari allenamenti devono stare in tessere
 ben visibili che li suddivide»*. Mock approvato con *«Va bene»*.
 
@@ -61142,7 +61144,7 @@ solo dei titoli, `NothingIsBoldButTitlesTest`).
 carosello e delle tessere. Con un dito vero (CDP) a 360, in Bento e Galassia: lo scorrimento porta alla settimana 2 e la
 testata dice «21 dic – 27 dic · 2 di 8», la freccia porta a gennaio e chiude il fumetto, la pagina non sborda.
 
-## 2026-12-12 (10) — La proposta di un piano dice ogni giorno: la legenda sopra, il fumetto toccando un giorno, le settimane sotto; e uno sport scritto varia
+## 2026-12-12 (12) — La proposta di un piano dice ogni giorno: la legenda sopra, il fumetto toccando un giorno, le settimane sotto; e uno sport scritto varia
 
 Luca, sulla proposta di un piano di calcio della v1.30.0: *«Non c'è un minimo di variabilità inoltre non fa vedere in
 anteprima il contenuto degli allenamenti fissati. Elenco sotto e Toccando icone appare fumetto che dice cosa è previsto quel
@@ -61172,7 +61174,7 @@ parte prima del sì.
   nasconde. La casella toccata ha il bordo dell'accento (`is-asked`).
 - **Le settimane sotto il mese** («Settimana per settimana», `daysOf`): le tessere di «Le prossime settimane» (`coming-*`),
   una riga per giorno con la seduta o «Riposo», la prima settimana aperta. Niente si apre da lì: niente è ancora scritto.
-  > **Dal (11)** mesi e settimane sono un carosello ciascuno, e ogni allenamento è una tessera.
+  > **Dal (13)** mesi e settimane sono un carosello ciascuno, e ogni allenamento è una tessera.
 - **L'iniziale nelle caselle del mese** (`PlannedSessionService.MonthCell.glyphOf`): la C del calcio nel mese della
   proposta, in «Attività programmate», nella pagina del piano e nella settimana di «Riorganizza», che usano tutti
   `planned :: monthSports`.
