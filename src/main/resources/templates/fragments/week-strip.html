@@ -574,7 +574,7 @@
                      immediatamente comprensibile», e poi «in minuscolo con iniziale maiuscola»). Il tipo scende nella riga
                      sotto, perche' il nome resti uno solo e grande; sotto la settimana la carta resta com'era. */-->
                 <h3 class="next-planned-title" th:classappend="${lead} ? 'is-big'"><th:block th:if="${lead}"
-                    th:with="sagoma=${booked.sportSuffix() == 'training' ? 'session' : 'sport-' + booked.sportSuffix()}"><span
+                    th:with="sagoma=${booked.ownName() != null ? booked.iconName() : (booked.sportSuffix() == 'training' ? 'session' : 'sport-' + booked.sportSuffix())}"><span
                     class="next-planned-sport" aria-hidden="true"
                     th:insert="~{fragments/icons :: icon(${sagoma})}"></span></th:block><span
                     th:text="(${booked.ownName()} ?: #{'sport.' + ${booked.sportSuffix()}})">Running</span><th:block

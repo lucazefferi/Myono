@@ -412,11 +412,17 @@ public final class PlanWriter {
         HYB_AEROBIC(null, null, false),
         HYB_TEST(null, SessionKind.METCON, true),
         SUPPORT_POWER(SportType.STRENGTH, SessionKind.STRENGTH, false),
-        SUPPORT_CONDITIONING(SportType.TRAINING, SessionKind.METCON, true),
         SUPPORT_MOBILITY(SportType.TRAINING, null, false),
         /** Il test di chi fa un altro sport di resistenza (03/11): venti minuti a tutta nel suo sport. */
         OTHER_TEST(SportType.TRAINING, SessionKind.QUALITY, true),
-        PRE_RACE(null, null, false);
+        PRE_RACE(null, null, false),
+        /**
+         * A session of the written sport itself (12/12): Myono does not write it, it counts it. Last with SUPPORT_RUN: their
+         * notes open on a placeholder, and PlannedSessionCards.read tries the workouts in order.
+         */
+        OTHER_OWN(SportType.OTHER, null, false),
+        /** The run that prepares a written sport (12/12): changes of pace for a match, hills for the mountain. */
+        SUPPORT_RUN(SportType.RUNNING, SessionKind.QUALITY, true);
 
         private final SportType sport;
         private final SessionKind kind;
@@ -452,8 +458,8 @@ public final class PlanWriter {
 
     /** Il posto di una seduta nella settimana, prima di sapere quale seduta e'. */
     private enum Role {
-        TEST(0), Q1(1), SOFT(1), LONG(2), PRE_RACE(2), STRENGTH(3), REHAB(3), POWER(3), CONDITIONING(4),
-        Q2(5), EASY(6), MOBILITY(7);
+        TEST(0), OWN(1), Q1(1), SOFT(1), LONG(2), PRE_RACE(2), STRENGTH(3), REHAB(3), POWER(3),
+        RUN(4), Q2(5), EASY(6), MOBILITY(7);
 
         /** Chi resta quando i giorni liberi sono meno delle sedute: prima i numeri bassi. */
         private final int keep;
@@ -741,17 +747,20 @@ public final class PlanWriter {
         int n = Math.max(2, Math.min(7, spec.sessionsPerWeek()));
         boolean injury = spec.purpose() == PlanPurpose.INJURY_RETURN;
         if (spec.discipline() == null) {
-            List<Role> support = injury
-                    ? List.of(Role.REHAB, Role.MOBILITY, Role.REHAB, Role.MOBILITY)
-                    : List.of(Role.POWER, Role.CONDITIONING, Role.POWER, Role.MOBILITY);
-            List<Role> roles = new ArrayList<>(support.subList(0, Math.min(4, n)));
+            // A written sport (12/12, Luca: «deve capire che disciplina è e smistarla sensatamente nel piano»): its own
+            // sessions, and the gym and the run that prepare it, in the days given. Four days are the mock's: the sport, the
+            // gym, the run, the sport. A return from an injury keeps rehab and mobility only.
+            List<Role> roles = injury
+                    ? new ArrayList<>(List.of(Role.REHAB, Role.MOBILITY, Role.REHAB, Role.MOBILITY).subList(0, Math.min(4, n)))
+                    : new ArrayList<>(List.of(Role.OWN, Role.POWER, Role.RUN, Role.OWN, Role.MOBILITY, Role.OWN, Role.POWER)
+                            .subList(0, n));
             if (frame.quality() == 0) {
-                roles.replaceAll(role -> role == Role.CONDITIONING ? Role.MOBILITY : role);
+                roles.replaceAll(role -> role == Role.RUN ? Role.MOBILITY : role);
             }
-            // Il test nel proprio sport (03/11, «Test e carta test devono esserci per tutte le discipline»): al posto del
-            // condizionamento, o della mobilità; mai in un rientro da infortunio, che non si misura a tutta.
+            // Il test nel proprio sport (03/11, «Test e carta test devono esserci per tutte le discipline»): al posto della
+            // corsa, o della mobilità; mai in un rientro da infortunio, che non si misura a tutta.
             if (!injury && testDue(spec, frame)) {
-                placeTest(roles, frame, indexOf(roles, Role.CONDITIONING, Role.MOBILITY));
+                placeTest(roles, frame, indexOf(roles, Role.RUN, Role.MOBILITY, Role.POWER));
             }
             return roles;
         }
@@ -959,10 +968,14 @@ public final class PlanWriter {
             case HYB_TEST -> new Session(day, sport, workout.kind(), workout, null, 45, List.of());
             case SUPPORT_POWER -> new Session(day, sport, workout.kind(), workout, null, minutes(50 * f),
                     List.of(minutes(50 * f), familyOf(spec)));
-            case SUPPORT_CONDITIONING -> new Session(day, sport, workout.kind(), workout, null,
-                    minutes(35 * f), List.of(minutes(35 * f), familyOf(spec)));
             case SUPPORT_MOBILITY -> gym(day, workout, sport, 25, null);
             case OTHER_TEST -> new Session(day, sport, workout.kind(), workout, null, 35, List.of());
+            case OTHER_OWN -> {
+                int own = familyOf(spec) == Family.TEAM ? 90 : 60;
+                yield new Session(day, sport, workout.kind(), workout, null, own, List.of(OWN_SPORT, own));
+            }
+            case SUPPORT_RUN -> new Session(day, sport, workout.kind(), workout, null, minutes(35 * f),
+                    List.of(minutes(35 * f), familyOf(spec)));
             case PRE_RACE -> gym(day, workout, sport, 25, null);
         };
     }
@@ -972,6 +985,9 @@ public final class PlanWriter {
      * generica, o con le stazioni della gara dove il generatore le conosce.
      */
     public static final String STATION_ANY = "station.any";
+
+    /** The placeholder of the written sport's name in a note: the calendar puts the plan's name there (12/12). */
+    public static final String OWN_SPORT = "sport.own";
 
     private static Family familyOf(Spec spec) {
         return spec.family() == null ? Family.ENDURANCE : spec.family();
@@ -987,7 +1003,8 @@ public final class PlanWriter {
         if (spec.discipline() == null) {
             return switch (role) {
                 case POWER -> Workout.SUPPORT_POWER;
-                case CONDITIONING -> Workout.SUPPORT_CONDITIONING;
+                case OWN -> Workout.OTHER_OWN;
+                case RUN -> Workout.SUPPORT_RUN;
                 // Il test nel proprio sport (03/11): prima la settimana di test dava una seduta di mobilità.
                 case TEST -> Workout.OTHER_TEST;
                 default -> Workout.SUPPORT_MOBILITY;

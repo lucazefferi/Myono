@@ -19,7 +19,14 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<th:block th:fragment="icon(name)" th:switch="${name}">
+<th:block th:fragment="icon(name)">
+<!--/* A sport the athlete wrote by hand wears its initial in a circle (12/12, Luca: «icona della disciplina nel piano prende
+     l'iniziale della disciplina»): the name is «letter-C», from SportType.iconFor(suffix, writtenName). */-->
+<svg th:if="${name != null and name.startsWith('letter-')}" class="ico ico-letter" viewBox="0 0 24 24" fill="none"
+     stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><text
+     x="12" y="12.8" text-anchor="middle" dominant-baseline="middle" fill="currentColor" stroke="none" font-size="13"
+     font-weight="500" th:text="${name.substring(7)}">C</text></svg>
+<th:block th:unless="${name != null and name.startsWith('letter-')}" th:switch="${name}">
 
     <!--/* ---------- sections ---------- */-->
 
@@ -759,6 +766,7 @@
       grey square repeated down a column.
     */-->
     <th:block th:case="*"></th:block>
+</th:block>
 </th:block>
 
 </body>

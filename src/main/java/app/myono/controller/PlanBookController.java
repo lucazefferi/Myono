@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
@@ -25,6 +26,7 @@ import app.myono.dto.AthleteDiscipline;
 import app.myono.dto.GymBriefForm;
 import app.myono.dto.AthleteEventView;
 import app.myono.dto.Pages;
+import app.myono.dto.SportCardBrief;
 import app.myono.dto.TextLimits;
 import app.myono.dto.WeekdayChoice;
 import app.myono.model.BesideChoice;
@@ -509,6 +511,17 @@ public class PlanBookController {
             discipline = chosenMix.parts().get(0).sport();
             perWeek = (short) chosenMix.total();
         }
+        // A written sport that is one of our plan's tiles is that plan (12/12): «trail running» typed in «Altro» is the trail.
+        // Any other name stays the written sport, with its own sessions and the gym and run that prepare it.
+        String sportName = sport;
+        if (discipline == null && others.isEmpty() && "ALTRO".equals(disciplina)) {
+            Optional<SportType> ours = SportCardBrief.ours(sport).map(SportCardBrief.Ours::sport)
+                    .filter(SportType.declarable()::contains);
+            if (ours.isPresent()) {
+                discipline = ours.get();
+                sportName = null;
+            }
+        }
         // Il riquadro (05/11, Luca: «deve essere proprio solo un riquadro in cui l'utente può scrivere cose e la creazione del
         // piano le tiene in considerazione»): le parole lette una volta in un elenco chiuso, per le discipline del piano. I
         // giorni «no» vanno con quelli spuntati; il resto lo tiene il piano. Senza lettura il piano nasce lo stesso, e lo dice.
@@ -526,7 +539,7 @@ public class PlanBookController {
         allOff.addAll(note.wishes().off());
         PlanBookService.Request asked = new PlanBookService.Request(
                 purposes, titolo, discipline,
-                sport, weeks, until, chosenRace, nomeGara, raceOn,
+                sportName, weeks, until, chosenRace, nomeGara, raceOn,
                 RaceGoal.fromId(goal).orElse(null), perWeek, ProgrammeController.number(baselineKm),
                 runPace(userId, whole(paceMin, TextLimits.TIME_BOX), whole(paceSec, TextLimits.TIME_BOX),
                         whole(paceFiveMin, TextLimits.TIME_BOX), whole(paceFiveSec, TextLimits.TIME_BOX)),

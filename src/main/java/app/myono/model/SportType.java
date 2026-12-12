@@ -90,6 +90,18 @@ public enum SportType {
         return hasSilhouette(suffix) ? "sport-" + suffix : "session";
     }
 
+    /**
+     * The icon of a session, with the initial of a sport the athlete wrote (12/12, Luca: «icona della disciplina nel piano
+     * prende l'iniziale della disciplina»): {@code letter-C} for «Calcio», drawn as the letter in a circle by the icon set.
+     */
+    public static String iconFor(String sportSuffix, String writtenName) {
+        if ("other".equalsIgnoreCase(sportSuffix) && writtenName != null && !writtenName.isBlank()) {
+            String first = new String(Character.toChars(writtenName.strip().codePointAt(0)));
+            return "letter-" + first.toUpperCase(Locale.ROOT);
+        }
+        return iconFor(sportSuffix);
+    }
+
     /** The value written to {@code activities.sport_type}, and the suffix of its message key. */
     public String id() {
         return name();

@@ -30,9 +30,16 @@ public record PlanWeekView(int number, int total, int current, String fromLabel,
      *     che il piano conta fra le sue (02/11) - o null per una seduta del piano
      * @param card la scheda dell'atleta che la seduta porta, letta dalla sua libreria, o null: la riga apre la scheda
      *     ({@code /plans/{id}}, 03/11), da dove si cambia e si esegue
+     * @param sportName the name of a sport the athlete wrote, said in place of «Altro» (12/12), or null
      */
     public record Row(UUID id, String day, String sportKey, String icon, String title, String how,
-            boolean done, boolean skipped, String tag, UUID card) {
+            boolean done, boolean skipped, String tag, UUID card, String sportName) {
+
+        /** A row of one of our sports, without a written name. */
+        public Row(UUID id, String day, String sportKey, String icon, String title, String how,
+                boolean done, boolean skipped, String tag, UUID card) {
+            this(id, day, sportKey, icon, title, how, done, skipped, tag, card, null);
+        }
     }
 
     public boolean hasPrevious() {
