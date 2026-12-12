@@ -147,6 +147,25 @@ class AMixedPlanIsReadFromTheFormTest {
     }
 
     @Test
+    @DisplayName("«Altro» scritto come una nostra disciplina è il suo piano; un altro nome resta lo sport scritto, con le sue volte")
+    void aWrittenSportOfOursIsItsPlan() {
+        controller.save("IMPROVE_SPORT", null, "ALTRO", "Trail running", "settimane", "4", null, null, null, null, null, null,
+                (short) 3, null, null, null, null, null, List.of(), null, null, null, null, null, Map.of("volte_OTHER", "4"),
+                Locale.ITALIAN, new RedirectAttributesModelMap());
+        controller.save("IMPROVE_SPORT", null, "ALTRO", "Calcio", "settimane", "4", null, null, null, null, null, null,
+                (short) 3, null, null, null, null, null, List.of(), null, null, null, null, null, Map.of("volte_OTHER", "4"),
+                Locale.ITALIAN, new RedirectAttributesModelMap());
+
+        ArgumentCaptor<PlanBookService.Request> asked = ArgumentCaptor.forClass(PlanBookService.Request.class);
+        verify(book, org.mockito.Mockito.times(2)).create(eq(ATHLETE), asked.capture());
+        assertThat(asked.getAllValues().get(0).discipline()).isEqualTo(SportType.TRAIL);
+        assertThat(asked.getAllValues().get(0).sportName()).isNull();
+        assertThat(asked.getAllValues().get(0).daysPerWeek()).isEqualTo((short) 4);
+        assertThat(asked.getAllValues().get(1).discipline()).isNull();
+        assertThat(asked.getAllValues().get(1).sportName()).isEqualTo("Calcio");
+    }
+
+    @Test
     @DisplayName("corsa 2 e palestra 2: il mix al servizio, quattro sedute a settimana, la prima disciplina come quella del piano")
     void theMixReachesTheService() {
         send(List.of("RUNNING", "STRENGTH"), Map.of("volte_RUNNING", "2", "volte_STRENGTH", "2"));

@@ -294,7 +294,7 @@ class APlanWritesEveryWeekTest {
     }
 
     @Test
-    @DisplayName("uno sport che non e' di Myono: la famiglia dallo sport scritto, e al piu' quattro sedute di sostegno")
+    @DisplayName("uno sport che non e' di Myono: la famiglia dallo sport scritto, le sue sedute, e la palestra e la corsa che lo preparano")
     void anotherSportIsSupported() {
         assertThat(PlanWriter.Family.of("Padel")).isEqualTo(PlanWriter.Family.RACKET);
         assertThat(PlanWriter.Family.of("calcetto con gli amici")).isEqualTo(PlanWriter.Family.TEAM);
@@ -305,8 +305,15 @@ class APlanWritesEveryWeekTest {
                 .isEqualTo(PlanWriter.Family.ENDURANCE);
 
         List<Week> weeks = PlanWriter.write(spec(PlanPurpose.IMPROVE_SPORT, null, 7, 8));
-        assertThat(weeks).allSatisfy(week -> assertThat(week.sessions()).hasSizeLessThanOrEqualTo(4));
-        assertThat(all(weeks)).allSatisfy(one -> assertThat(one.workout().name()).matches("SUPPORT_.*|OTHER_TEST"));
+        assertThat(all(weeks)).allSatisfy(one -> assertThat(one.workout().name()).matches("SUPPORT_.*|OTHER_TEST|OTHER_OWN"));
+        // Quattro giorni (12/12, il mock di Luca): due sedute dello sport, una palestra e una corsa che lo preparano.
+        List<Week> four = PlanWriter.write(spec(PlanPurpose.IMPROVE_SPORT, null, 4, 8));
+        assertThat(four.get(1).sessions()).extracting(Session::workout).containsExactlyInAnyOrder(Workout.OTHER_OWN,
+                Workout.SUPPORT_POWER, Workout.SUPPORT_RUN, Workout.OTHER_OWN);
+        assertThat(four.get(1).sessions()).filteredOn(one -> one.workout() == Workout.OTHER_OWN)
+                .allSatisfy(one -> assertThat(one.sport()).isEqualTo(SportType.OTHER));
+        assertThat(four.get(1).sessions()).filteredOn(one -> one.workout() == Workout.SUPPORT_RUN)
+                .allSatisfy(one -> assertThat(one.sport()).isEqualTo(SportType.RUNNING));
         // Il test anche per gli sport senza un test loro (03/11, Luca: «Test e carta test devono esserci per tutte le
         // discipline disponibili nei piani»): venti minuti a tutta nel proprio sport, la prima settimana e l'ultima.
         assertThat(weeks.get(0).sessions()).anyMatch(one -> one.workout() == PlanWriter.Workout.OTHER_TEST);

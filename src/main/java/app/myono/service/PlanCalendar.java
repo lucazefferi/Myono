@@ -501,7 +501,7 @@ public class PlanCalendar {
                                     fromCatalog.get(), false, placed.why(), locale)));
                             continue;
                         }
-                        String note = note(one.workout(), one.args(), locale);
+                        String note = note(one.workout(), one.args(), locale, plan.getSportName());
                         if (PlanTests.Test.is(one.workout())) {
                             testDays.add(new PlanTests.Test(one.day(), one.sport(), one.workout(), one.args(), note,
                                     one.minutes()));
@@ -529,7 +529,7 @@ public class PlanCalendar {
                                             || week.load() == PlanWriter.Load.RACE_WEEK, null, locale)));
                             continue;
                         }
-                        String note = note(one.workout(), one.args(), locale);
+                        String note = note(one.workout(), one.args(), locale, plan.getSportName());
                         if (PlanTests.Test.is(one.workout())) {
                             testDays.add(new PlanTests.Test(one.day(), one.sport(), one.workout(), one.args(), note,
                                     one.minutes()));
@@ -545,6 +545,8 @@ public class PlanCalendar {
         if (strengthTestCard != null && testDays.stream().anyMatch(PlanCalendar::isGymTest)) {
             strengthTestCard.idFor(userId, locale).ifPresent(card -> giveTheTestItsCard(rows, testDays, card));
         }
+        // The sessions of a written sport carry its name (12/12): the calendar and the week show it, with its initial.
+        rows.forEach(one -> one.nameTheSport(plan.getSportName()));
         sessions.saveAll(rows);
         // I test del piano anche come date «Test», come una gara (03/11): le sue da oggi senza risultato si rimettono, quelle
         // dei test spostati a mano restano.
@@ -1752,13 +1754,20 @@ public class PlanCalendar {
      * segnaposto della stazione e la famiglia di uno sport diventano parole qui, nella lingua dell'atleta.
      */
     String note(PlanWriter.Workout workout, List<Object> args, Locale locale) {
+        return note(workout, args, locale, null);
+    }
+
+    /** The same, with the name of the plan's written sport where the note says it (12/12), or «your sport» without. */
+    String note(PlanWriter.Workout workout, List<Object> args, Locale locale, String sportName) {
         List<Object> words = new ArrayList<>(args.size());
         for (Object arg : args) {
             if (PlanWriter.STATION_ANY.equals(arg)) {
                 words.add(say("planWorkout.station.any", locale));
+            } else if (PlanWriter.OWN_SPORT.equals(arg)) {
+                words.add(sportName != null && !sportName.isBlank() ? sportName : say("planWorkout.sport.own", locale));
             } else if (arg instanceof PlanWriter.Family family) {
                 words.add(say("planFamily." + family.messageSuffix()
-                        + (workout == PlanWriter.Workout.SUPPORT_CONDITIONING ? ".conditioning" : ".power"), locale));
+                        + (workout == PlanWriter.Workout.SUPPORT_RUN ? ".run" : ".power"), locale));
             } else {
                 words.add(arg);
             }
@@ -1820,9 +1829,9 @@ public class PlanCalendar {
             String exercises = exercisesOf(card, locale);
             how = how.isEmpty() ? exercises : exercises + " " + how;
         }
-        return new PlanWeekView.Row(one.getId(), day, sport, SportType.iconFor(sport), title, how,
+        return new PlanWeekView.Row(one.getId(), day, sport, SportType.iconFor(sport, one.getSportName()), title, how,
                 one.getStatus() == PlannedStatus.DONE, one.getStatus() == PlannedStatus.SKIPPED, tag,
-                card == null ? null : card.id());
+                card == null ? null : card.id(), one.getSportName());
     }
 
 }

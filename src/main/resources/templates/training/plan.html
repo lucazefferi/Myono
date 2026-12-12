@@ -409,7 +409,7 @@
         <span class="record-sub">
             <span th:text="${row.day()}">Tue 14</span>
             <span th:if="${row.sportKey() != null and row.tag() == null}" th:with="sport=${'sport.' + row.sportKey()}"
-                  th:text="' · ' + ${#messages.msg(sport)}"> · Running</span>
+                  th:text="' · ' + (${row.sportName()} ?: ${#messages.msg(sport)})"> · Running</span>
             <!--/* Chi l'ha scritta, al posto della disciplina (mock del 02/11): una seduta scritta a mano che il
                  piano conta fra le sue, o una scheda che Myono ha scritto per il piano. */-->
             <span class="plan-session-tag" th:if="${row.tag() != null}"

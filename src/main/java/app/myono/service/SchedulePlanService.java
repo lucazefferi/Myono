@@ -731,7 +731,7 @@ public class SchedulePlanService {
         };
         String sport = one.getSport() == null ? null : one.getSport().name().toLowerCase(Locale.ROOT);
         Integer exercises = schedule != null && !schedule.usesBlocks() ? schedule.exercises().size() : null;
-        return new SchedulePlanView.Row(one.getId(), dayOf(one.getPlannedOn(), locale), SportType.iconFor(sport), name,
+        return new SchedulePlanView.Row(one.getId(), dayOf(one.getPlannedOn(), locale), SportType.iconFor(sport, one.getSportName()), name,
                 sport, one.getDistanceKm(), one.getDurationMin(), one.getStations(), exercises, state,
                 deltaOf(one, schedule));
     }

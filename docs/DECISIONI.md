@@ -658,6 +658,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-12 (4) — Il calisthenics è un luogo della palestra: le sue schede le scrive il modello con il corpo, la sbarra e gli anelli
 - 2026-12-12 (6) — La lunghezza di una scheda di corsa la mette Java: il modello sceglie la forma, Java fa la somma
 - 2026-12-12 (7) — «Altro» in «Crea nuova scheda»: la disciplina si scrive a mano, e «Me la scrive Myono» chiede una cosa per passo, per ogni sport
+- 2026-12-12 (8) — «Altro» in «Nuovo piano»: le sedute dello sport scritto, la corsa e la forza che lo preparano, e l'iniziale come icona
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
 
 ### Nutrizione, peso, check-up e salute
@@ -60951,3 +60952,40 @@ l'occhiello della corsa resta quello di prima; la disciplina è una pagina sua, 
 vista rossa senza il controllo), `ACardOfAnotherSportTest` (la tessera, i passi, la proposta, il rifiuto, la scheda
 salvata, il controller), `ABlockWorkoutIsTrackedLikeTheGymTest.aToldBlockSaysItsWords`, `ARunCardIsWrittenByMyonoTest`
 riscritta sui passi.
+
+## 2026-12-12 (8) — «Altro» in «Nuovo piano»: le sedute dello sport scritto, la corsa e la forza che lo preparano, e l'iniziale come icona
+
+Luca: *«non solo crea schede ma anche in creazione piano di allenamento, deve capire che disciplina è e smistarla
+sensatamente nel piano [...] e creare anche schede e allenamenti di discipline nostre ma volte al miglioramento e
+preparazione nella disciplina aggiunta»*, e *«icona della disciplina nel piano prende l'iniziale della disciplina»*. Alla
+domanda su quanto pesa lo sport scritto: *«Il coach decide»*. Mock s11 e s12, approvati con *«Via»*.
+
+Prima un piano «Altro» scriveva solo palestra di sostegno, condizionamento e mobilità: lo sport dell'atleta non c'era
+mai in calendario, e le righe non avevano il nome.
+
+- **Un nome che è un nostro sport diventa quel piano** (`PlanBookController.save`, `SportCardBrief.ours`, la stessa regola
+  delle schede): «Trail running» fa un piano di trail, «corsa a ostacoli» di OCR. Il resto resta «Altro» con il suo nome.
+- **La settimana di uno sport scritto** (`PlanWriter.roles`, discipline nulla): le sue sedute (`OTHER_OWN`), una palestra di
+  forza ed esplosività (`SUPPORT_POWER`), una corsa che lo prepara (`SUPPORT_RUN`), poi mobilità e di nuovo le sue sedute,
+  nei giorni dati: con 4 giorni sono due sue, una palestra, una corsa. **La corsa cambia per famiglia** (`planFamily.*.run`):
+  cambi di ritmo per uno sport di squadra, salite per la montagna, e così via. `SUPPORT_CONDITIONING` non c'è più: la corsa
+  ha preso il suo posto.
+- **Le sedute dello sport scritto Myono non le scrive, le conta** (`OTHER_OWN`, non dura): 90′ per uno sport di squadra (gli
+  allenamenti con la squadra), 60′ per gli altri, con la nota «Con la squadra o per conto tuo». Le righe portano il nome
+  (`planned_sessions.sport_name`, `PlannedSession.nameTheSport`), che il calendario e la settimana mostrano.
+- **L'icona di uno sport scritto è la sua iniziale in un cerchio** (`SportType.iconFor(suffix, nome)`, `letter-C` nel set di
+  icone): nella pagina del piano e nella proposta, nel calendario, nelle carte della Home sotto la settimana e nelle righe
+  di un piano di schede. Nella riga piccola la seduta dice il nome scritto, «Lun 9 · Calcio», non «Altro»
+  (`PlanWeekView.Row.sportName`).
+
+**Scostamenti dai mock**: niente giorno «partita» e niente «il giorno prima niente gambe» (il piano non sa quando si gioca);
+i titoli sono quelli del catalogo delle sedute («Calcio», «Forza e potenza») e non «Calcio · allenamento», «Gambe ed
+esplosività»; le righe senza scheda non hanno il «›», come ogni seduta senza scheda della pagina del piano;
+la famiglia dello sport la riconosce Java da un elenco chiuso di parole (`PlanWriter.Family`), non il modello, e uno sport
+che non c'è va a «resistenza»; i pallini della settimana in alto, il riorganizzatore, il mattino e la carta della proposta in
+chat tengono la sagoma di «Altro», perché lì la seduta non porta il nome.
+
+**Prove**: `APlanWritesEveryWeekTest.anotherSportIsSupported` (la settimana da 4 giorni), `AWrittenSportHasItsPlanTest`
+(calcio: le sue sedute con il nome e la nota, la corsa a cambi di ritmo, vista rossa senza il nome sulle righe),
+`AMixedPlanIsReadFromTheFormTest.aWrittenSportOfOursIsItsPlan`, `AWrittenSportWearsItsInitialTest` (vista rossa senza
+l'iniziale).
