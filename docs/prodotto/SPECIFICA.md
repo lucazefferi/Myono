@@ -3435,6 +3435,19 @@ informativo senza vendor lock-in.
 > aerobico; per il CrossFit «For time» e «Intenso»); Myono prende dal catalogo degli allenamenti quello per il livello e il luogo
 > dell'atleta e apre il passo «Scheda» già riempito, con «Un altro». Senza il modello. *Fino alla v4.616 la carta era spenta e
 > «A breve» per ogni sport a blocchi; lo resta per gli altri.*
+> **[v4.776] (2026-12-12)** **«Altro» in «Nuovo piano»** (DECISIONI 2026-12-12 (8)): un nome che è un nostro sport fa il
+> piano di quello sport («Trail running» → trail); gli altri hanno le loro sedute, che Myono conta e non scrive (90′ per uno
+> sport di squadra, 60′ gli altri), una palestra di forza e potenza e una corsa che li prepara secondo la famiglia dello sport,
+> nei giorni dati. Una seduta di uno sport scritto ha per icona la sua iniziale in un cerchio e dice il suo nome al posto di
+> «Altro». *Fino alla v4.775 un piano «Altro» scriveva solo palestra di sostegno, condizionamento e mobilità.*
+> **[v4.775] (2026-12-12)** **«Altro» in «Crea nuova scheda», e la creazione a passi** (DECISIONI 2026-12-12 (7)): la tessera
+> «Altro» porta a «Che disciplina è?»; un nome che è un nostro sport apre quello, gli altri hanno «Me la scrive Myono» a passi
+> (quanto dura, cosa allenare, il livello, la riga libera) e una scheda di blocchi detti a parole, con un titolo e come si fa.
+> La corsa e il trail chiedono «Che seduta?» e «Quanto?» uno per schermata. *Fino alla v4.774 «Altro» non c'era, e la corsa
+> aveva un pannello con tutto insieme.*
+> **[v4.774] (2026-12-12)** **La lunghezza di una scheda di corsa la mette Java** (DECISIONI 2026-12-12 (6)): il modello
+> sceglie la forma della seduta, e Java allunga o accorcia il lavoro continuo fino ai km o ai minuti chiesti. *Fino alla v4.773
+> la somma la faceva il modello, e 10 km chiesti diventavano una seduta di 3 km che l'app rifiutava.*
 > **[v4.773] (2026-12-12)** **Il calisthenics**: un luogo della palestra (corpo libero, sbarra, parallele, anelli) fra quelli
 > delle domande della scheda e del profilo, con la sua tessera in «Crea nuova scheda»; Myono scrive le sue schede con quegli
 > esercizi e le loro progressioni, e si eseguono con il tracker (DECISIONI 2026-12-12 (4)).
