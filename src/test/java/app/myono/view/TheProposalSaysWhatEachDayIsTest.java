@@ -92,14 +92,40 @@ class TheProposalSaysWhatEachDayIsTest {
                 .contains("/js/plan-proposal.js");
     }
 
+    /**
+     * Luca, 12/12: «Il calendario mensile e settimana spiegata un solo blocco per ognuno, scorribile come carosello, reso ben
+     * comprensibile», and «I vari allenamenti devono stare in tessere ben visibili che li suddivide». Each week is a slide of
+     * one card, with a line that sums it up and a tile per session; the days of rest stay rows.
+     */
     @Test
-    @DisplayName("sotto il mese le settimane in elenco, con i giorni di riposo")
-    void theWeeksAreListedBelow() {
+    @DisplayName("sotto il mese le settimane sono un carosello: una riga che le riassume, una tessera per seduta, i riposi")
+    void theWeeksAreACarousel() {
+        assertThat(proposal().summaryOf(proposal().weeks().get(0))).extracting(PlanProposals.Part::count).containsExactly(2, 1);
+
         String page = page();
-        assertThat(page).contains("Settimana per settimana").containsPattern("coming-week-kicker\">Settimana 1<")
-                .contains("Riposo");
-        assertThat(page.indexOf("Settimana per settimana")).as("sotto il mese")
-                .isGreaterThan(page.indexOf("agenda-month-grid"));
+        int weeks = page.indexOf("plan-weeks-carousel");
+        assertThat(weeks).as("sotto il mese").isGreaterThan(page.indexOf("agenda-month-grid"));
+        String card = page.substring(weeks, page.indexOf("plan-proposal-answer"));
+        assertThat(card).contains("data-carousel").contains("data-carousel-track")
+                .containsPattern("data-carousel-title>Settimana 1<").contains("14 dic – 20 dic · 1 di 1")
+                .containsPattern("(?s)plan-week-sum\"><span class=\"plan-week-sum-key\">2 Calcio</span> · Corsa: Cambi di ritmo</p>")
+                .contains("Riposo").doesNotContain("<details");
+        assertThat(card.split("coming-day plan-week-tile", -1)).as("una tessera per seduta").hasSize(4);
+        assertThat(card).as("una settimana sola: niente frecce e niente pallini")
+                .containsPattern("plan-carousel-arrow is-off\"[^>]*data-carousel-next|data-carousel-next[^>]*is-off")
+                .doesNotContain("plan-carousel-dots");
+    }
+
+    @Test
+    @DisplayName("i mesi sono un carosello anche loro, con il nome fra le frecce e «Mese 1 di N · scorri»")
+    void theMonthsAreACarousel() {
+        String page = page();
+        int months = page.indexOf("plan-months-carousel");
+        assertThat(months).as("il carosello dei mesi").isPositive();
+        String card = page.substring(months, page.indexOf("plan-weeks-carousel"));
+        assertThat(card).containsPattern("data-carousel-title>dicembre 2026<").contains("Mese 1 di 1 · scorri")
+                .contains("plan-carousel-slide plan-proposal-month").contains("agenda-month-grid")
+                .as("il fumetto del giorno sta nella pagina del suo mese").contains("data-tip-day=\"2026-12-17\"");
     }
 
     @Test

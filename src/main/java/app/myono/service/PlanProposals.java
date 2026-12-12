@@ -36,13 +36,6 @@ public class PlanProposals {
     static final int MOST_WEEKS = 26;
 
     /**
-     * Quanti mesi si mostrano aperti (07/11): i primi tre, che sono quelli che l'atleta guarda per dire «sì». Gli altri dal
-     * 29/11 stanno ripiegati sotto, nella stessa pagina (Luca, con un piano di otto mesi: «non mi fa vedere tutto il
-     * calendario ma solo i primi tre mesi, perché?»); fino ad allora si vedevano solo dopo la conferma.
-     */
-    static final int OPEN_MONTHS = 3;
-
-    /**
      * Quanti mesi al più si disegnano: un piano senza gara dura al più 52 settimane, cioè 13 o 14 mesi di calendario, ma uno
      * verso una gara arriva a {@code PlanBookService.MOST_DAYS_AHEAD} (due anni). Ogni mese sono due letture (il mese e le sue
      * date segnate), quindi oltre questo numero i mesi non si disegnano e la pagina dice quanti sono e dove si vedono
@@ -59,9 +52,8 @@ public class PlanProposals {
      * @param gymsInARow le coppie di giorni di fila con due palestre («mer 11 e gio 12 nov»), che la proposta segnala
      *                (06/11, Davide: «Anche palestre di fila deve essere segnalato»)
      * @param months  i mesi del piano come il calendario di «Attività programmate», con le date segnate (07/11, Luca: «la
-     *                prima schermata del piano [...] deve mostrarmi il calendario mensile»), al più {@link #MOST_MONTHS}: i
-     *                primi {@link #OPEN_MONTHS} si mostrano aperti, gli altri ripiegati ({@link #openMonths},
-     *                {@link #foldedMonths}); vuoto se il piano non è nato
+     *                prima schermata del piano [...] deve mostrarmi il calendario mensile»), al più {@link #MOST_MONTHS}, in un
+     *                carosello dal 12/12 ({@link #drawnMonths}); vuoto se il piano non è nato
      * @param laterMonths i mesi del piano oltre {@link #MOST_MONTHS}, che la pagina non disegna e nomina: zero quasi sempre
      * @param beside  le sedute nei giorni con altri allenamenti (30/11): se il piano le mette accanto, se può, e quante sono
      * @param ownDays i giorni in cui scrive questo piano: nel calendario le sue sedute sono accese, quelle che c'erano già
@@ -94,14 +86,33 @@ public class PlanProposals {
             return beside.possible() && !beside.on() && dropped() > 0;
         }
 
-        /** I mesi che si vedono subito: i primi {@link #OPEN_MONTHS}. */
-        public List<PlannedSessionService.MonthGrid> openMonths() {
-            return months == null ? List.of() : months.subList(0, Math.min(OPEN_MONTHS, months.size()));
+        /** The months the page draws, one slide of the carousel each (12/12): never null. */
+        public List<PlannedSessionService.MonthGrid> drawnMonths() {
+            return months == null ? List.of() : months;
         }
 
-        /** I mesi dopo i primi, sotto «Mostra gli altri N mesi»; vuoto per un piano di tre mesi o meno. */
-        public List<PlannedSessionService.MonthGrid> foldedMonths() {
-            return months == null || months.size() <= OPEN_MONTHS ? List.of() : months.subList(OPEN_MONTHS, months.size());
+        /** The weeks with sessions, one slide of the weeks' carousel each (12/12). */
+        public List<PlanWeekView> weekSlides() {
+            return weeks == null ? List.of() : weeks.stream().filter(week -> !week.isEmpty()).toList();
+        }
+
+        /**
+         * The line on top of a week (12/12, Luca: «reso ben comprensibile»): its sessions grouped by discipline, in the order
+         * they come, «2 Calcio · Palestra: Forza e stabilità · Corsa: Ripetute brevi».
+         */
+        public List<Part> summaryOf(PlanWeekView week) {
+            if (week == null) {
+                return List.of();
+            }
+            java.util.LinkedHashMap<String, List<PlanWeekView.Row>> groups = new java.util.LinkedHashMap<>();
+            for (PlanWeekView.Row row : week.rows()) {
+                String sport = row.sportKey() == null ? "" : row.sportKey();
+                String key = sport + "|" + (row.sportName() == null ? "" : row.sportName().strip().toLowerCase(java.util.Locale.ROOT));
+                groups.computeIfAbsent(key, any -> new ArrayList<>()).add(row);
+            }
+            return groups.values().stream().map(rows -> new Part(rows.get(0).sportKey(), rows.get(0).sportName(),
+                    rows.stream().map(PlanWeekView.Row::name).filter(name -> name != null && !name.isBlank()).distinct()
+                            .toList(), rows.size())).toList();
         }
 
         /** Se una casella del calendario ha sedute che c'erano già, e non di questo piano: si disegnano spente. */
@@ -241,6 +252,23 @@ public class PlanProposals {
         /** The discipline the colour rules read: a letter is «other». */
         public String sport() {
             return isLetter() ? "other" : glyph;
+        }
+    }
+
+    /**
+     * A piece of a week's line: one discipline, the names of its sessions and how many there are.
+     *
+     * @param sport     the discipline's key, «running»
+     * @param sportName the written sport's name, said in place of «Altro», or null
+     */
+    public record Part(String sport, String sportName, List<String> names, int count) {
+        public Part {
+            names = names == null ? List.of() : java.util.Collections.unmodifiableList(new ArrayList<>(names));
+        }
+
+        /** Whether the part is its discipline alone, «2 Calcio»: one name, and it is the discipline's word. */
+        public boolean namedAsItsSport(String word) {
+            return names.isEmpty() || names.size() == 1 && word != null && names.get(0).equalsIgnoreCase(word);
         }
     }
 

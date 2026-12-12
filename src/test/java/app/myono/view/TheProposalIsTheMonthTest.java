@@ -173,37 +173,25 @@ class TheProposalIsTheMonthTest {
     }
 
     /**
-     * Luca, 29/11, con un piano di otto mesi: *«non mi fa vedere tutto il calendario ma solo i primi tre mesi, perché?»*, e
-     * fra le due strade la seconda: i primi tre aperti, gli altri ripiegati sotto, che si aprono lì senza cambiare pagina.
-     * Fino ad allora gli altri mesi si vedevano solo dopo il sì.
+     * Luca, 29/11, con un piano di otto mesi: *«non mi fa vedere tutto il calendario ma solo i primi tre mesi, perché?»*. Dal
+     * 29/11 i primi tre aperti e gli altri ripiegati; dal 12/12 tutti in un carosello, una pagina per mese (*«un solo blocco
+     * per ognuno, scorribile come carosello»*), fino all'ultimo disegnato, con un pallino per mese.
      */
     @Test
-    @DisplayName("i primi tre mesi aperti, gli altri ripiegati sotto «Mostra gli altri N mesi», fino all'ultimo")
-    void theOtherMonthsAreFolded() {
+    @DisplayName("tutti i mesi disegnati in un carosello, un pallino per mese; oltre, quanti e dove")
+    void everyMonthIsASlide() {
         List<PlannedSessionService.MonthGrid> eight = new ArrayList<>();
         for (int i = 0; i < 8; i++) {
             eight.add(month(YearMonth.of(2026, 11).plusMonths(i)));
         }
         String page = page(0, java.util.Set.of(), 0, eight);
-        int fold = page.indexOf("plan-proposal-more-months");
-        assertThat(fold).as("la piega c'è").isPositive();
-        String before = page.substring(0, fold);
-        String folded = page.substring(fold, page.indexOf("</details>", fold));
-        assertThat(before.split("plan-proposal-month\"", -1)).as("tre mesi aperti").hasSize(4);
-        assertThat(folded.split("plan-proposal-month\"", -1)).as("cinque ripiegati").hasSize(6);
-        assertThat(folded).contains("Mostra gli altri 5 mesi, fino a giugno 2027")
-                .containsPattern("<summary class=\"btn btn-secondary\">")
-                .as("chiusa finché non la si tocca").doesNotContain(" open");
-        assertThat(page).as("niente più rimando alla pagina del piano").doesNotContain("li vedi nella pagina del piano");
-        assertThat(folded).as("aperta dice «Nascondi», chiusa «Mostra»: le scambia il foglio di stile")
-                .contains("<span class=\"plan-months-show\">").contains("<span class=\"plan-months-hide\">Nascondi gli altri 5 mesi</span>");
+        assertThat(page.split("plan-carousel-slide plan-proposal-month\"", -1)).as("otto pagine").hasSize(9);
+        assertThat(page).contains("Mese 1 di 8 · scorri").contains("data-count=\"Mese 8 di 8 · scorri\"")
+                .containsPattern("data-title=\"giugno 2027\"").doesNotContain("plan-proposal-more-months");
+        String dots = page.substring(page.indexOf("plan-carousel-dots"));
+        assertThat(dots.substring(0, dots.indexOf("</div>")).split("<span", -1)).as("un pallino per mese").hasSize(9);
         assertThat(page(0, java.util.Set.of(), 0, eight, 11)).as("una gara lontana: oltre i mesi disegnati, quanti e dove")
                 .contains("Gli altri 11 mesi li vedi nella pagina del piano, dopo il sì.");
-
-        String one = page(0, java.util.Set.of(), 0, eight.subList(0, 4));
-        assertThat(one).contains("Mostra l’altro mese, fino a febbraio 2027");
-        assertThat(page(0, java.util.Set.of(), 0, eight.subList(0, 3))).as("tre mesi: niente piega")
-                .doesNotContain("plan-proposal-more-months");
     }
 
     /**

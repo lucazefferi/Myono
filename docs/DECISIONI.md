@@ -663,6 +663,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-12 (8) — «Altro» in «Nuovo piano»: le sedute dello sport scritto, la corsa e la forza che lo preparano, e l'iniziale come icona
 - 2026-12-12 (9) — «Nuovo piano», una domanda per passo: avanti al tocco, indietro sempre al passo prima, le risposte tenute
 - 2026-12-12 (10) — La proposta di un piano dice ogni giorno: la legenda sopra, il fumetto toccando un giorno, le settimane sotto; e uno sport scritto varia
+- 2026-12-12 (11) — La proposta di un piano, mesi e settimane in un carosello ciascuno; ogni allenamento una tessera
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
 
 ### Nutrizione, peso, check-up e salute
@@ -61110,6 +61111,37 @@ freccia che riapriva il primo passo). Il comportamento nel browser con un dito v
 «Indietro» e il tasto del browser un passo alla volta, la riga del riepilogo e poi indietro, le risposte dopo una ricarica;
 lo script di prima, sulla stessa pagina, usciva a «Piani» con «Indietro».
 
+## 2026-12-12 (11) — La proposta di un piano, mesi e settimane in un carosello ciascuno; ogni allenamento una tessera
+
+Luca, la stessa sera, sulla proposta della (10): *«Il calendario mensile e settimana spiegata un solo blocco per ognuno,
+scorribile come carosello, reso ben comprensibile»*, e mentre il mock si faceva *«I vari allenamenti devono stare in tessere
+ben visibili che li suddivide»*. Mock approvato con *«Va bene»*.
+
+Prima: i primi tre mesi aperti uno sotto l'altro e gli altri dentro «Mostra gli altri N mesi» (dal 29/11); sotto, una piega
+per settimana, con le sedute in righe a filo come in «Le prossime settimane», che in una settimana di quattro sedute e tre
+riposi si leggevano come sette righe uguali.
+
+- **I mesi sono una carta sola che scorre di lato** (`.plan-months-carousel`, `Proposal.drawnMonths`): una pagina per mese,
+  fino ai quattordici che si disegnano; in cima il nome del mese fra le frecce e «Mese 1 di 2 · scorri», sotto i pallini. Il
+  fumetto di un giorno resta nella pagina del suo mese, e cambiando mese si chiude. `OPEN_MONTHS`, `openMonths`,
+  `foldedMonths` e le frasi «Mostra/Nascondi gli altri mesi» sono tolti.
+- **Le settimane anche** (`.plan-weeks-carousel`, `weekSlides`): «Settimana 2», «21 dic – 27 dic · 2 di 8», una riga che la
+  riassume per disciplina (`summaryOf`: «2 Calcio · Palestra: Forza e stabilità · Corsa: Ripetute brevi»), poi **ogni
+  allenamento in una tessera** (`.plan-week-tile`: faccia, cornice e ombra corta di una tessera) e i riposi piccoli e spenti
+  fra l'una e l'altra. È l'eccezione scritta a «una tessera dentro una carta ha un filo», come i blocchi di «Ultima
+  sessione» (11/12): Luca le vuole ben visibili.
+- **Lo scorrimento è del browser** (scroll-snap, una pagina per volta); `plan-proposal.js` tiene la testata, le frecce e i
+  pallini sulla pagina in vista, con le parole che ogni pagina porta (`data-title`, `data-count`, scritte dal server). Senza
+  script testata e pallini non ci sono, e ogni pagina dice il suo nome.
+
+**Scostamento dal mock**: «2 Calcio» nella riga della settimana è più chiaro del resto ma non in grassetto (il grassetto è
+solo dei titoli, `NothingIsBoldButTitlesTest`).
+
+**Prove**: `TheProposalSaysWhatEachDayIsTest.theWeeksAreACarousel` e `theMonthsAreACarousel`,
+`TheProposalIsTheMonthTest.everyMonthIsASlide` (al posto della piega dei mesi): viste rosse togliendo le classi del
+carosello e delle tessere. Con un dito vero (CDP) a 360, in Bento e Galassia: lo scorrimento porta alla settimana 2 e la
+testata dice «21 dic – 27 dic · 2 di 8», la freccia porta a gennaio e chiude il fumetto, la pagina non sborda.
+
 ## 2026-12-12 (10) — La proposta di un piano dice ogni giorno: la legenda sopra, il fumetto toccando un giorno, le settimane sotto; e uno sport scritto varia
 
 Luca, sulla proposta di un piano di calcio della v1.30.0: *«Non c'è un minimo di variabilità inoltre non fa vedere in
@@ -61140,6 +61172,7 @@ parte prima del sì.
   nasconde. La casella toccata ha il bordo dell'accento (`is-asked`).
 - **Le settimane sotto il mese** («Settimana per settimana», `daysOf`): le tessere di «Le prossime settimane» (`coming-*`),
   una riga per giorno con la seduta o «Riposo», la prima settimana aperta. Niente si apre da lì: niente è ancora scritto.
+  > **Dal (11)** mesi e settimane sono un carosello ciascuno, e ogni allenamento è una tessera.
 - **L'iniziale nelle caselle del mese** (`PlannedSessionService.MonthCell.glyphOf`): la C del calcio nel mese della
   proposta, in «Attività programmate», nella pagina del piano e nella settimana di «Riorganizza», che usano tutti
   `planned :: monthSports`.
