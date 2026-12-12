@@ -50,7 +50,9 @@ class ACoachChangeIsUndoneIT extends DatabaseIntegrationTestBase {
         conversation = UUID.randomUUID();
         jdbc.update("INSERT INTO chat_conversations (id, user_id, title, created_at) VALUES (?, ?, 'La corsa', now())",
                 conversation, athlete);
-        tomorrow = clock.today(athlete).plusDays(1);
+        // Il lunedì della settimana prossima, non domani: le prove spostano fino a tre giorni avanti, e una seduta si sposta
+        // solo dentro la sua settimana. Con «domani» erano rosse il venerdì, il sabato e la domenica (trovato sabato 12/12).
+        tomorrow = clock.today(athlete).with(java.time.temporal.TemporalAdjusters.next(java.time.DayOfWeek.MONDAY));
     }
 
     @AfterEach
