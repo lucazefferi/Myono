@@ -3029,7 +3029,8 @@ public class WorkoutSessionService {
                         rep.getTimeS(), rep.getDistanceM(), rep.getRecoveryS(), rep.isCompleted(),
                         rep.isAddedDuringSession(), rep.getFromLap() == null ? null : rep.getFromLap().intValue(),
                         rep.getPlan(), rep.getRounds()))
-                        .toList(), block.getRecoveryMode(), block.getRecoveryM(), block.getCatalogId());
+                        .toList(), block.getRecoveryMode(), block.getRecoveryM(), block.getCatalogId(), block.getTitle(),
+                block.getHow());
     }
 
     private static WorkoutExerciseLogView toView(WorkoutExerciseLog exercise) {

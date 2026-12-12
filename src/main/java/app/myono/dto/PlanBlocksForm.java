@@ -38,6 +38,17 @@ public class PlanBlocksForm {
     private String name;
     private String sport;
 
+    /** The sport's name as the athlete wrote it, for a card of another sport (V285); ignored on any other card. */
+    private String sportName;
+
+    public String getSportName() {
+        return sportName;
+    }
+
+    public void setSportName(String sportName) {
+        this.sportName = sportName;
+    }
+
     /**
      * Se le righe vengono da una foto letta (06/12, V275): un campo nascosto che il controller mette solo dopo una lettura
      * riuscita, perché «Scegli la scheda» la metta fra le importate. Lo scrive il mittente, quindi decide solo il gruppo in
@@ -107,6 +118,8 @@ public class PlanBlocksForm {
         private String station;
         private String exercise;
         private String catalogId;
+        private String title;
+        private String how;
         private String recoveryMeasure;
         private String timing;
         private List<SetRow> sets = new ArrayList<>();
@@ -192,6 +205,31 @@ public class PlanBlocksForm {
 
         public UUID getId() {
             return id;
+        }
+
+        /** The block's name, on a card of another sport (V285). */
+        public String getTitle() {
+            return title;
+        }
+
+        public void setTitle(String title) {
+            this.title = title;
+        }
+
+        /** How the block is done, in words, on a card of another sport (V285). */
+        public String getHow() {
+            return how;
+        }
+
+        public void setHow(String how) {
+            this.how = how;
+        }
+
+        /** The same block with its words: a block of another sport written by Myono. */
+        public BlockRow told(String title, String how) {
+            this.title = title;
+            this.how = how;
+            return this;
         }
 
         public void setId(UUID id) {

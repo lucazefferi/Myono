@@ -93,6 +93,10 @@ public class TrainingPlan {
     @Column(name = "sport", nullable = false, length = 10)
     private SportType sport = SportType.STRENGTH;
 
+    /** The sport's name as the athlete wrote it, on an {@link SportType#OTHER} card only (V285): «MMA», «Calcio». */
+    @Column(name = "sport_name", length = 40)
+    private String sportName;
+
     /**
      * La scheda del test di forza dell'atleta (06/11, V211): una per atleta, scritta da {@code StrengthTestCard}. La
      * riconosce questo segno, non il nome.
@@ -276,6 +280,10 @@ public class TrainingPlan {
         if (!TrainingPlanBlock.NAMES_AN_EXERCISE.contains(next)) {
             blocks.forEach(TrainingPlanBlock::forgetExercise);
         }
+        if (next != SportType.OTHER) {
+            sportName = null;
+            blocks.forEach(block -> block.tell(null, null));
+        }
         sport = next;
         touch();
     }
@@ -300,6 +308,7 @@ public class TrainingPlan {
             copy.update(source.getKind(), source.getMeasure(), source.getStation(),
                     source.getSets().stream().map(TrainingPlanBlockSet::plan).toList(), ids);
             copy.name(source.getCatalogId());
+            copy.tell(source.getTitle(), source.getHow());
             copy.time(source.getTiming());
             copy.measureRecoveryIn(source.getRecoveryMeasure());
         }
@@ -462,6 +471,18 @@ public class TrainingPlan {
 
     public SportType getSport() {
         return sport;
+    }
+
+    public String getSportName() {
+        return sportName;
+    }
+
+    /** Names the sport of an {@link SportType#OTHER} card; on any other card the name is dropped (V285 refuses it). */
+    public void nameTheSport(String name) {
+        String clean = name == null ? null : name.strip();
+        sportName = sport == SportType.OTHER && clean != null && !clean.isEmpty()
+                ? clean.substring(0, Math.min(clean.length(), app.myono.dto.TextLimits.OTHER_SPORT_NAME)) : null;
+        touch();
     }
 
     /**

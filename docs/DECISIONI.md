@@ -657,6 +657,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-12 (3) — Nuoto e bici escono dalle scelte dell'app; lo storico resta
 - 2026-12-12 (4) — Il calisthenics è un luogo della palestra: le sue schede le scrive il modello con il corpo, la sbarra e gli anelli
 - 2026-12-12 (6) — La lunghezza di una scheda di corsa la mette Java: il modello sceglie la forma, Java fa la somma
+- 2026-12-12 (7) — «Altro» in «Crea nuova scheda»: la disciplina si scrive a mano, e «Me la scrive Myono» chiede una cosa per passo, per ogni sport
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
 
 ### Nutrizione, peso, check-up e salute
@@ -60911,3 +60912,42 @@ e la conferma è la prova di Luca dopo il rilascio.
 **Prove**: `RunDesignerTest.javaFitsTheLength` (i 10 km chiesti e i 3 scritti, il caso di produzione) e
 `aBareListIsRead`, viste rosse senza la correzione.
 
+
+
+## 2026-12-12 (7) — «Altro» in «Crea nuova scheda»: la disciplina si scrive a mano, e «Me la scrive Myono» chiede una cosa per passo, per ogni sport
+
+Luca, sulla creazione delle schede: *«deve essere a step, la creazione per tutte le discipline, stile onboarding una
+operazione alla volta»*, e poi *«deve esserci anche tessera "altro" per permettere a utente di inserire la disciplina a
+mano, e modello deve capire che disciplina e creare delle schede opportune, situazionalmente (tipo per corsa a ostacoli,
+bicicletta, nuoto, calcio, mma ecc)»*. Alle domande: nuoto e bici solo da «Altro», a passi le schede e il piano, nel piano
+decide il coach, e per «Altro» quanto dura, cosa allenare, il livello e una riga libera. I mock (dodici schermate, Bento e
+Galassia) li ha approvati con *«Via»*.
+
+- **La tessera «Altro»** chiude le discipline di «Crea nuova scheda». Porta a «Che disciplina è?» (`plan/other-sport`): un
+  campo (`TextLimits.OTHER_SPORT_NAME`, 40) e sei scelte rapide, nuoto, bici, calcio, MMA, tennis, boxe. **Un nome che è un
+  nostro sport va lì** (`SportCardBrief.ours`, parole intere): «corsa a ostacoli» apre l'OCR, «calisthenics» la palestra con
+  il suo luogo. Il modello fa lo stesso per i nomi che Java non conosce («skyrunning» → trail, `{"ours":…}`).
+- **Una scheda «Altro» ha i blocchi detti a parole** (V285): un titolo e come si fa per ogni blocco
+  (`TextLimits.BLOCK_TITLE`, `BLOCK_HOW`), con le ripetute, il tempo o i metri e il recupero di ogni blocco. La scheda tiene il
+  nome della disciplina (`training_plans.sport_name`), e la seduta copia titolo e testo (`workout_blocks`): nel tracker il
+  titolo è quello del blocco e sotto c'è come si fa. Si scrivono anche a mano, con «La scrivo io».
+- **«Me la scrive Myono» a passi** (`SportCardDesigner`, corsia `sport-card`): quanto dura (da 30 a 120 minuti, ogni 15),
+  cosa allenare, il livello, la riga libera e «Scrivila». Il modello legge la disciplina e scrive i blocchi; Java controlla
+  tipi, limiti e la lunghezza, allungando il lavoro fatto una volta fino ai minuti chiesti, come per la corsa (12/12 (6)).
+  **Le parole sono testo libero del coach**: passano le regole e il secondo controllo, una risposta rifiutata si richiede una
+  volta con le ragioni, e quella che passa ancora il confine della salute non si mostra (`CoachTopicPolicy.WITHHELD_KEY`).
+  La proposta riapre il passo «Scheda» con l'occhiello «MMA · proposta di Myono», il perché, «Rifalla» e «Salva la scheda».
+- **La corsa e il trail a passi**: «Che seduta?», «Quanto?» (Km o Minuti, una tendina sola), la riga libera. Fino ad allora
+  un pannello con tutto insieme sotto il modulo.
+
+**Scostamenti dai mock, detti prima delle catture**: per «Altro» niente «Fotografa una scheda» (la lettura delle foto non
+conosce i blocchi a parole); la proposta tiene il campo del nome («MMA · 60′») invece del nome come titolo della pagina;
+l'occhiello della corsa resta quello di prima; la disciplina è una pagina sua, prima del modulo; «Rifalla» prende il posto di
+«Indietro» sotto la proposta.
+
+**Non fatto**: provarla contro il modello vero da qui, dove la chiave non c'è.
+
+**Prove**: `SportCardDesignerTest` (il nome nostro, i controlli, la lunghezza, la correzione, il confine della salute,
+vista rossa senza il controllo), `ACardOfAnotherSportTest` (la tessera, i passi, la proposta, il rifiuto, la scheda
+salvata, il controller), `ABlockWorkoutIsTrackedLikeTheGymTest.aToldBlockSaysItsWords`, `ARunCardIsWrittenByMyonoTest`
+riscritta sui passi.

@@ -266,6 +266,7 @@ public class WorkoutSession {
                     first.durationS(), first.target(), rest.recoveryS(), planned.getStation(), true);
             block.recoverBy(rest.recoveryM(), rest.recoveryMode());
             block.name(planned.getCatalogId());
+            block.tell(planned.getTitle(), planned.getHow());
             for (TrainingPlanBlock.SetPlan set : sets) {
                 block.addRep(ids.get(), set);
             }

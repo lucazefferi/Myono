@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{plan.createWizard.title}">Create schedule</title>
+</head>
+<body>
+<main class="app-shell">
+    <div th:replace="~{fragments/back-link :: back(@{/plans/crea})}">Back.</div>
+
+    <!--/*
+      «Altro» di «Crea nuova scheda» (12/12, mock 1): il primo passo, la disciplina scritta a mano o una delle scelte rapide.
+      È una pagina e non un passo del modulo dopo: quello che viene dopo dipende dal nome (una nostra disciplina va alla
+      sua creazione, TrainingPlanController.newOtherPlan). Il conto dei passi è quello della strada più lunga, «Me la
+      scrive Myono»: la disciplina, come, quanto dura, cosa alleni, il livello, la riga libera.
+    */-->
+    <header class="page-top">
+        <p class="eyebrow" th:text="#{plan.noun.new.attivita}">New activity</p>
+        <h1 class="page-title" th:text="#{plan.createNew}">Create a new schedule</h1>
+    </header>
+
+    <section class="card plan-create">
+        <form class="plan-create-wizard" method="get" th:action="@{/plans/new}">
+            <input type="hidden" name="sport" value="OTHER">
+            <p class="dash-progress-count" th:with="stepName=#{sportCard.nameTitle}"
+               th:text="#{plan.createWizard.stepCount(1, 6, ${stepName})}">Step 1 of 6</p>
+            <ol class="dash-progress plan-create-progress" th:attr="aria-label=#{plan.createWizard.progress}">
+                <li class="is-current" aria-current="step"></li><li></li><li></li><li></li><li></li><li></li>
+            </ol>
+            <fieldset class="plan-create-step">
+                <legend class="plan-create-step-title" th:text="#{sportCard.nameTitle}">Which sport is it?</legend>
+                <p class="plan-create-step-copy" th:text="#{sportCard.nameCopy}">Write it the way you call it: Myono understands.</p>
+                <label class="plan-create-field plan-create-name">
+                    <span class="plan-field-label" th:text="#{sportCard.nameLabel}">Sport</span>
+                    <input type="text" name="nome" required autocomplete="off"
+                           th:maxlength="${T(app.myono.dto.TextLimits).OTHER_SPORT_NAME}" th:attr="placeholder=#{sportCard.namePlaceholder}">
+                </label>
+                <p class="plan-field-label plan-create-templates-label" th:text="#{sportCard.picks}">Or choose</p>
+                <nav class="plan-filter" th:attr="aria-label=#{sportCard.picks}">
+                    <a class="programme-pill" th:each="pick : ${sportPicks}"
+                       th:href="@{/plans/new(sport='OTHER', nome=#{${'sportCard.pick.' + pick}})}"
+                       th:text="#{${'sportCard.pick.' + pick}}">Swimming</a>
+                </nav>
+                <div class="plan-create-nav plan-create-nav-next">
+                    <a class="btn btn-secondary" th:href="@{/plans/crea}" th:text="#{plan.add.back}">Back</a>
+                    <button class="btn btn-primary" type="submit" th:text="#{plan.add.next}">Next</button>
+                </div>
+            </fieldset>
+        </form>
+    </section>
+</main>
+</body>
+</html>

@@ -502,6 +502,7 @@ public class TrainingPlanService {
         }
         TrainingPlan plan = new TrainingPlan(ids.newId(), userId, clean(form.getName(), "Scheda", TextLimits.PLAN_NAME),
                 sport);
+        plan.nameTheSport(form.getSportName());
         if (form.isImported()) {
             // Letta da una foto (06/12, V275): fra le importate di «Scegli la scheda».
             plan.markImported();
@@ -710,6 +711,9 @@ public class TrainingPlanService {
 
     /** Uno sport a blocchi fra quelli di una scheda, dall'id della pastiglia; null per ogni altro valore. */
     private static SportType blockSportOf(String id) {
+        if (SportType.OTHER.id().equals(id)) {
+            return SportType.OTHER;
+        }
         return SportType.forSchedules().stream().filter(sport -> sport.usesBlocks() && sport.id().equals(id))
                 .findFirst().orElse(null);
     }
@@ -722,11 +726,12 @@ public class TrainingPlanService {
     /** Un blocco letto e controllato, con le sue serie; si scrive dopo, quando tutte le righe sono state lette. */
     private record ParsedBlock(TrainingPlanBlock.Kind kind, TrainingPlanBlock.Measure measure, HyroxStation station,
             List<TrainingPlanBlock.SetPlan> sets, TrainingPlanBlock.Measure recoveryMeasure, String catalogId,
-            TrainingPlanBlock.Timing timing) {
+            TrainingPlanBlock.Timing timing, String title, String how) {
 
         void writeOn(TrainingPlanBlock block, IdGenerator ids) {
             block.update(kind, measure, station, sets, ids::newId);
             block.name(catalogId);
+            block.tell(title, how);
             block.time(timing);
             block.measureRecoveryIn(recoveryMeasure);
         }
@@ -840,7 +845,14 @@ public class TrainingPlanService {
         // AMRAP ed EMOM (V273) solo nei WOD e nei circuiti; dove il blocco li può portare lo decide TrainingPlanBlock.time, sul
         // blocco scritto. Un valore che non è uno dei due non si scrive.
         TrainingPlanBlock.Timing timing = TrainingPlanBlock.TIMED.contains(sport) ? timingOf(row.getTiming()) : null;
-        return new ParsedBlock(kind, measure, station, sets, recoveryMeasure, catalogId, timing);
+        // The block's words (V285) only on a card of another sport; too long refuses, like a pace.
+        boolean told = TrainingPlanBlock.TOLD_IN_WORDS.contains(sport);
+        if (told && (longerThan(row.getTitle(), TextLimits.BLOCK_TITLE) || longerThan(row.getHow(), TextLimits.BLOCK_HOW))) {
+            throw new BlockFields.Unreadable("plan.refused.tooLong");
+        }
+        return new ParsedBlock(kind, measure, station, sets, recoveryMeasure, catalogId, timing,
+                told ? clean(row.getTitle(), null, TextLimits.BLOCK_TITLE) : null,
+                told ? clean(row.getHow(), null, TextLimits.BLOCK_HOW) : null);
     }
 
     /** Il segno del tempo scritto nel modulo, o null per ogni valore che non è AMRAP o EMOM. */
@@ -1865,8 +1877,9 @@ public class TrainingPlanService {
                                         set.getTarget(), set.getRecoveryS(), set.getRecoveryM(), set.getRecoveryMode(),
                                         set.getReps(), set.getWeightKg()))
                                 .toList(), block.getRecoveryMeasure(), block.getCatalogId(),
-                        links.englishName(block.getCatalogId()), block.getTiming())).toList(),
-                plan.isMyonoWrote(), plan.isImported(), plan.getCreatedAt());
+                        links.englishName(block.getCatalogId()), block.getTiming(), block.getTitle(), block.getHow()))
+                        .toList(),
+                plan.isMyonoWrote(), plan.isImported(), plan.getCreatedAt(), plan.getSportName());
     }
 
     /**

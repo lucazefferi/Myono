@@ -62,25 +62,30 @@ class ARunCardIsWrittenByMyonoTest {
     }
 
     @Test
-    @DisplayName("corsa: la carta si sceglie, e il pannello chiede la seduta, i km o il tempo, e cosa aggiungere")
-    void theRunPanel() {
+    @DisplayName("corsa: la carta si sceglie, e i passi chiedono la seduta, i km o il tempo, e cosa aggiungere, uno per volta")
+    void theRunSteps() {
         String run = page("RUNNING", Map.of());
         String form = TemplatePages.element(run, "class=\"plan-create-wizard\"");
-        assertThat(form).contains("value=\"write\"").as("la carta non è più «A breve»").doesNotContain("A breve");
-        String panel = TemplatePages.element(run, "id=\"scrivi\"");
-        assertThat(panel).contains("action=\"/plans/new/run\"").contains("hx-post=\"/plans/new/run\"")
-                .contains("hx-target=\"#run-write-slot\"").contains("value=\"RUNNING\"")
+        assertThat(form).contains("value=\"write\"").as("la carta non è più «A breve»").doesNotContain("A breve")
+                .as("tre passi della strada di Myono, contati solo su quella strada (12/12, «a step»)")
+                .containsPattern("(data-plan-create-step=\"w\" data-plan-create-only=\"write\"[^>]*>(?s).*){3}")
+                .as("il passo «Scheda» non c'è sulla strada di Myono").contains("data-plan-create-not=\"write\"")
+                .contains("Che seduta?").contains("La zona 2 la calcola Myono dal tuo battito.")
                 .contains("value=\"ZONE2\" checked").contains("value=\"INTERVALS\"")
-                .as("la zona 2 dell'atleta, dalla sua massima").contains("La tua zona 2: 114–133 bpm.")
-                .as("due tendine, una spegne l'altra").contains("data-run-length").contains("<select name=\"km\" data-run-length-pick>")
-                .contains("<select name=\"minutes\" data-run-length-pick>").contains(">10 km<").contains(">45 min<")
+                .contains("Quanto?").contains("name=\"runMeasure\" value=\"km\" data-run-measure checked")
+                .contains("<select name=\"km\" data-run-length-pick data-run-length-first=\"10\">")
+                .contains("<select name=\"minutes\" data-run-length-pick data-run-length-first=\"45\">")
+                .containsPattern("value=\"10\"\\s+selected").contains(">45 min<")
                 .contains("name=\"wishes\"").contains(">Scrivimela<")
-                .as("ogni comando che usa il modello ha le stelline (12/12): «Scegli tu» e «Scrivimela»")
+                .as("ogni comando che usa il modello ha le stelline (12/12): «Myono sceglie» e «Scrivimela»")
                 .containsPattern("value=\"ANY\">\\s*<span class=\"ai-mark\"")
-                .containsPattern("<button class=\"btn btn-primary\" type=\"submit\"><span class=\"ai-mark\"");
+                .containsPattern("hx-target=\"#run-write-slot\"[^>]*><span class=\"ai-mark\"");
+        String wishes = TemplatePages.element(run, "id=\"scrivi\"");
+        assertThat(wishes).contains("formaction=\"/plans/new/run\"").contains("hx-post=\"/plans/new/run\"")
+                .contains("formnovalidate");
         assertThat(run).as("il posto dell'attesa, fuori dai moduli").contains("<div id=\"run-write-slot\"></div>");
 
-        String trail = TemplatePages.element(page("TRAIL", Map.of()), "id=\"scrivi\"");
+        String trail = TemplatePages.element(page("TRAIL", Map.of()), "class=\"plan-create-wizard\"");
         assertThat(trail).contains("value=\"HILLS\"").as("niente ripetute in pista nel trail").doesNotContain("value=\"INTERVALS\"");
 
         Map<String, Object> noModel = new HashMap<>();
@@ -90,7 +95,7 @@ class ARunCardIsWrittenByMyonoTest {
     }
 
     @Test
-    @DisplayName("la scheda scritta riapre il passo «Scheda» con i blocchi; un rifiuto torna nel pannello, con la frase")
+    @DisplayName("la scheda scritta riapre il passo «Scheda» con i blocchi; un rifiuto torna sull'ultimo passo, con la frase")
     void theCardComesBack() {
         RunDraft draft = RunDraft.of("Zona 2 · 8 km", List.of(new RunDraft.Block(Kind.WORK, 1, null, 3000,
                 "Z2 · 114–133 bpm", null, null)));
@@ -98,10 +103,12 @@ class ARunCardIsWrittenByMyonoTest {
         assertThat(TemplatePages.element(written, "class=\"plan-create-wizard\"")).contains("data-plan-create-start=\"2\"")
                 .contains("Scritta da Myono").contains("value=\"Zona 2 · 8 km\"").contains("Z2 · 114–133 bpm");
 
-        String refused = page("RUNNING", Map.of("runError", "run.write.error.length", "runKmSaid", 10));
-        assertThat(TemplatePages.element(refused, "class=\"plan-create-wizard\"")).contains("value=\"write\" data-plan-create-how checked");
-        assertThat(TemplatePages.element(refused, "id=\"scrivi\"")).contains("Scegli i km o il tempo, uno dei due.")
-                .contains("value=\"10\" selected");
+        String refused = page("RUNNING", Map.of("runError", "run.write.error.length", "runMinutesSaid", 45));
+        assertThat(TemplatePages.element(refused, "class=\"plan-create-wizard\"")).contains("value=\"write\" data-plan-create-how checked")
+                .as("il passo della riga libera, il quarto").contains("data-plan-create-start=\"4\"")
+                .as("i minuti detti tornano scelti, e il segmento con loro")
+                .contains("name=\"runMeasure\" value=\"minutes\" data-run-measure checked").containsPattern("value=\"45\"\\s+selected");
+        assertThat(TemplatePages.element(refused, "id=\"scrivi\"")).contains("Scegli i km o il tempo, uno dei due.");
     }
 
     private static MockHttpServletRequest htmx(String method, String path) {

@@ -29,14 +29,19 @@ import app.myono.model.SportType;
  */
 public record TrainingPlanView(UUID id, String name, String summary,
         List<PlanExerciseView> exercises, long totalSets, SportType sport, List<PlanBlockView> blocks,
-        boolean myonoWrote, boolean imported, Instant createdAt) {
+        boolean myonoWrote, boolean imported, Instant createdAt, String sportName) {
     /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
     public TrainingPlanView {
         blocks = blocks == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(blocks));
         exercises = exercises == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(exercises));
     }
 
-    /** Senza sapere se è importata né quando è nata: chi non mostra «Scegli la scheda». */
+    /** A card without a written sport name: every card but one of another sport (V285). */
+    public TrainingPlanView(UUID id, String name, String summary, List<PlanExerciseView> exercises, long totalSets,
+            SportType sport, List<PlanBlockView> blocks, boolean myonoWrote, boolean imported, Instant createdAt) {
+        this(id, name, summary, exercises, totalSets, sport, blocks, myonoWrote, imported, createdAt, null);
+    }
+
     public TrainingPlanView(UUID id, String name, String summary, List<PlanExerciseView> exercises, long totalSets,
             SportType sport, List<PlanBlockView> blocks, boolean myonoWrote) {
         this(id, name, summary, exercises, totalSets, sport, blocks, myonoWrote, false, null);

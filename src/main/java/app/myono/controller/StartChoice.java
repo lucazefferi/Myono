@@ -173,7 +173,8 @@ public record StartChoice(List<Discipline> disciplines, SportType open) {
         List<Option> options = mine.stream().map(plan -> new Option(plan, daysAgo(lastDone.get(plan.id()), now),
                 plan.id().equals(todaysPlan) ? Mark.TODAY : plan.id().equals(dueMarked) ? Mark.DUE : Mark.NONE))
                 .toList();
-        return new Discipline(sport, gps, SportType.forSchedules().contains(sport), options);
+        // «Altro» has its «+ Nuova scheda» since 12/12: the sport is written by hand on the next page.
+        return new Discipline(sport, gps, SportType.forSchedules().contains(sport) || sport == SportType.OTHER, options);
     }
 
     /** Quanti giorni del calendario dell'atleta fa: oggi 0, ieri 1. Mai fatta, {@code null}. */

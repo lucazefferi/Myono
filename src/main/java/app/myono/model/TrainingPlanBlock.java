@@ -72,6 +72,12 @@ public class TrainingPlanBlock {
             SportType.HYROX, SportType.OCR);
 
     /**
+     * The sports whose blocks are told in words (V285, 12/12): a title and how it is done. A sport the app does not have
+     * («MMA», «Calcio») has no stations, exercises or paces to name its blocks by; what a block is lives in its words.
+     */
+    public static final java.util.Set<SportType> TOLD_IN_WORDS = java.util.EnumSet.of(SportType.OTHER);
+
+    /**
      * Se le serie di un blocco si contano a ripetizioni e si caricano a chili (V272, 03/12): un blocco che nomina un esercizio
      * del catalogo, o una stazione che non è un ergometro ({@link HyroxStation#takesLoad}). La corsa, lo SkiErg e il vogatore
      * no: metri o tempo, e il passo. Una regola sola per il salvataggio, la pagina e la seduta.
@@ -233,6 +239,14 @@ public class TrainingPlanBlock {
     @Column(name = "catalog_id", length = 80)
     private String catalogId;
 
+    /** The block's name, on a card of {@link #TOLD_IN_WORDS} only (V285). */
+    @Column(name = "title", length = 60)
+    private String title;
+
+    /** How the block is done, in words, on a card of {@link #TOLD_IN_WORDS} only (V285). */
+    @Column(name = "how", length = 400)
+    private String how;
+
     /** Come si usa il suo tempo (V273): AMRAP, EMOM, o null per ogni altro blocco. */
     @Enumerated(EnumType.STRING)
     @Column(name = "timing", length = 5)
@@ -370,6 +384,20 @@ public class TrainingPlanBlock {
 
     public String getCatalogId() {
         return catalogId;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getHow() {
+        return how;
+    }
+
+    /** The block's words (V285): blank is none. The service keeps them only on a card of {@link #TOLD_IN_WORDS}. */
+    public void tell(String title, String how) {
+        this.title = title == null || title.isBlank() ? null : title.strip();
+        this.how = how == null || how.isBlank() ? null : how.strip();
     }
 
     public Timing getTiming() {

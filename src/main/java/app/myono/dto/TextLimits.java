@@ -153,6 +153,13 @@ public final class TextLimits {
      * cinque caratteri si fermavano a meta'). I numeri li legge {@code BlockFields}, che rifiuta quello che non sa leggere.
      */
     public static final int BLOCK_TARGET = 40;
+
+    /** The name of a block of another sport («Shadow boxing»), and how it is done (V285). */
+    public static final int BLOCK_TITLE = 60;
+    public static final int BLOCK_HOW = 400;
+
+    /** What the athlete adds for Myono when it writes a card of another sport. */
+    public static final int SPORT_CARD_WISHES = 400;
     public static final int BLOCK_DISTANCE = 9;
     public static final int BLOCK_DURATION = 8;
     public static final int BLOCK_RECOVERY = 8;

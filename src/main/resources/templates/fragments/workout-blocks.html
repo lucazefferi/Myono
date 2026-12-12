@@ -41,7 +41,7 @@
          th:id="'session-block-' + ${block.id()}"
          th:with="finished=${workout.isFinished()},
                   named=${exercisePhotos?.nameOf(block.catalogId(), #locale.language)},
-                  title=${named != null} ? ${named} : #{${block.titleKey()}},
+                  title=${!#strings.isEmpty(block.title())} ? ${block.title()} : (${named != null} ? ${named} : #{${block.titleKey()}}),
                   counted=${block.measure().isEmpty() and (named != null or block.station() != null) and !#strings.isEmpty(block.target())},
                   heading=${block.uniform()} ? (${counted} ? ${title} + ' · ' + ${block.target()} : (${block.measure().isEmpty()} ? ${title} : ${title} + ' · ' + ${block.measure()}))
                           : ${title} + ' · ' + #{plan.blocks.setsCount(${block.reps().size()})}">
@@ -68,6 +68,8 @@
         <th:block th:if="${!block.paceRange().isEmpty()}"><span th:text="#{session.blocks.paceWord}">passo</span>
             <b th:text="${block.paceRange()}">4:25–4:40</b></th:block>
     </p>
+    <!--/* Un blocco detto a parole (12/12, una scheda «Altro»): come si fa, sotto il titolo. */-->
+    <p class="session-block-target muted" th:if="${!#strings.isEmpty(block.how())}" th:text="${block.how()}">Jab, diretto, gancio.</p>
     <!--/* Le ripetizioni e i chili della scheda (V272): «50 × 6 kg», sopra il passo e il recupero. */-->
     <p class="session-block-target muted" th:if="${block.load() != null}"><b th:text="${block.load()}">50 × 6 kg</b></p>
     <!--/* E come si recupera, dalla scheda (V178, 26/10: «Il recupero si deve sempre poter selezionare se camminata jogging o

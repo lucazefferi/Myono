@@ -285,3 +285,4 @@ V281__the_muscle_of_a_hand_written_exercise.sql -492997130
 V282__one_arm_or_one_leg_on_the_schedule.sql 574135924
 V283__every_test_has_its_session.sql 688321417
 V284__calisthenics_is_a_place.sql 1203507655
+V285__a_card_of_another_sport.sql -1346049474
