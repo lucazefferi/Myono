@@ -3435,6 +3435,9 @@ informativo senza vendor lock-in.
 > aerobico; per il CrossFit «For time» e «Intenso»); Myono prende dal catalogo degli allenamenti quello per il livello e il luogo
 > dell'atleta e apre il passo «Scheda» già riempito, con «Un altro». Senza il modello. *Fino alla v4.616 la carta era spenta e
 > «A breve» per ogni sport a blocchi; lo resta per gli altri.*
+> **[v4.773] (2026-12-12)** **Il calisthenics**: un luogo della palestra (corpo libero, sbarra, parallele, anelli) fra quelli
+> delle domande della scheda e del profilo, con la sua tessera in «Crea nuova scheda»; Myono scrive le sue schede con quegli
+> esercizi e le loro progressioni, e si eseguono con il tracker (DECISIONI 2026-12-12 (4)).
 > **[v4.772] (2026-12-12)** **Nuoto e bici non si scelgono più**: non sono fra le discipline, le sedute, le schede e le attività
 > libere; quello che è già salvato resta (DECISIONI 2026-12-12 (3)). *Fino alla v4.771 il nuoto si dichiarava e si programmava, e
 > la bici si registrava dal vivo da «Scegli la scheda».*

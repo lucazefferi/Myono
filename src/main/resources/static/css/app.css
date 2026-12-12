@@ -22147,6 +22147,7 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .plan-tile[data-sport="hyrox"] { background-image: url('/img/home/hyrox-slitta.webp'); }
 .plan-tile[data-sport="ocr"] { background-image: url('/img/home/ocr-fango.webp'); }
 .plan-tile[data-sport="crossfit"] { background-image: url('/img/home/crossfit-squat.webp'); }
+.plan-tile[data-sport="calisthenics"] { background-image: url('/img/home/crossfit-lsit.webp'); }
 .plan-tile[data-sport="other"] { background-image: url('/img/home/altro-attivita-riquadro.webp'); }
 .plan-tile-name { position: absolute; left: 16px; bottom: 8px; z-index: 1; font-size: 17px; color: #fff; }
 .plan-tile-check { position: absolute; top: 8px; right: 8px; z-index: 1; width: 28px; height: 28px; border-radius: 50%;

@@ -36,13 +36,13 @@ class EachDisciplineAsksItsOwnTest {
     void theRuleIsOne() {
         for (SportType sport : SportType.plannable()) {
             assertThat(sport.asksDistance()).as(sport.name()).isEqualTo(java.util.Set.of(SportType.RUNNING,
-                    SportType.TRAIL, SportType.WALKING, SportType.HIKING, SportType.SWIMMING).contains(sport));
+                    SportType.TRAIL, SportType.WALKING, SportType.HIKING).contains(sport));
             assertThat(sport.asksSchedule()).as(sport.name() + ": dal 09/10 ogni disciplina ha le sue schede").isTrue();
             assertThat(sport.asksStations()).as(sport.name()).isEqualTo(sport == SportType.HYROX);
         }
         assertThat(SportType.askedBy("stations")).isEqualTo("HYROX");
-        assertThat(SportType.askedBy("distance").split(" ")).contains("RUNNING", "TRAIL", "SWIMMING")
-                .doesNotContain("CROSSFIT", "OCR", "HYROX", "STRENGTH");
+        assertThat(SportType.askedBy("distance").split(" ")).contains("RUNNING", "TRAIL")
+                .doesNotContain("SWIMMING", "CROSSFIT", "OCR", "HYROX", "STRENGTH");
     }
 
     @Test

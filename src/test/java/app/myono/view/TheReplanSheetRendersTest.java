@@ -103,8 +103,9 @@ class TheReplanSheetRendersTest {
         // Luca, 11/12: «Farei in modo che vedi proposta diventi il bottone principale», «il bottone "lascia così" non serve a
         // molto basta andare indietro», e i giorni «sotto il box di testo»: la casella senza bottone, i giorni, poi il bottone.
         assertThat(sheet).doesNotContain("ripianifica-lascia").doesNotContain("Lascia così").doesNotContain("replan-send")
-                .containsPattern("class=\"btn btn-primary checkin-submit replan-see\" type=\"submit\" form=\"ripianifica-testo\""
-                        + "[^>]*>\\s*<span data-sheet-save-label>Vedi proposta</span>")
+                .containsPattern("(?s)class=\"btn btn-primary checkin-submit replan-see\" type=\"submit\" form=\"ripianifica-testo\""
+                        + "[^>]*>\\s*<span class=\"ai-mark\" aria-hidden=\"true\">\\s*<svg.*?</svg>\\s*</span>\\s*"
+                        + "<span data-sheet-save-label>Vedi proposta</span>")
                 .containsOnlyOnce("checkin-submit");
         int box = sheet.indexOf("<form id=\"ripianifica-testo\"");
         assertThat(sheet.indexOf("class=\"replan-act\"")).as("in fondo, dopo la casella e dopo i giorni")
@@ -183,7 +184,9 @@ class TheReplanSheetRendersTest {
         assertThat(foot).containsPattern("(?s)class=\"replan-confirm\">\\s*<button class=\"btn btn-primary checkin-submit\"[^>]*"
                 + "form=\"ripianifica-applica\"[^>]*data-replan-apply[^>]*>\\s*<svg.*?"
                 + "<span data-sheet-save-label>Conferma la riorganizzazione</span>.*?"
-                + "<button class=\"btn btn-secondary replan-again-send\" type=\"submit\" form=\"ripianifica-ancora\"[^>]*><span"
+                + "<button class=\"btn btn-secondary replan-again-send\" type=\"submit\" form=\"ripianifica-ancora\"[^>]*>"
+                // Dal 12/12 con le tre stelline davanti: «Nuova proposta» chiama il modello.
+                + "<span class=\"ai-mark\" aria-hidden=\"true\">\\s*<svg.*?</svg>\\s*</span><span"
                 + "\\s*data-sheet-save-label>Nuova proposta</span>");
         String again = sheet.substring(sheet.indexOf("<form id=\"ripianifica-ancora\""),
                 sheet.indexOf("</form>", sheet.indexOf("<form id=\"ripianifica-ancora\"")));

@@ -42,8 +42,6 @@ public class ScheduleTemplates {
 
     /** Il chilometro secco di chi non l'ha detto né si ricava ({@link #flatPaceOf}): lo stesso ripiego di {@code PlanCalendar.specOf}. */
     static final int PACE_IF_UNSAID = 300;
-    /** I cento metri in vasca di chi non l'ha detto: quelli del piano ({@link PlanWriter#SWIM_PACE_IF_UNSAID}). */
-    static final int SWIM_PACE_IF_UNSAID = PlanWriter.SWIM_PACE_IF_UNSAID;
 
     private final UserDisciplineRepository disciplines;
     private final org.springframework.context.MessageSource messages;
@@ -69,7 +67,7 @@ public class ScheduleTemplates {
         RUN_LONG(SportType.RUNNING), RUN_PROGRESSIVE(SportType.RUNNING), RUN_FARTLEK(SportType.RUNNING),
         TRAIL_EASY(SportType.TRAIL), TRAIL_LONG(SportType.TRAIL),
         WALK_BRISK(SportType.WALKING), HIKE_LONG(SportType.HIKING),
-        SWIM_EASY(SportType.SWIMMING), SWIM_PACE(SportType.SWIMMING), SWIM_LONG(SportType.SWIMMING),
+
         HYROX_SIMULATION(SportType.HYROX, "hyrox_full_simulation"),
         HYROX_STATIONS(SportType.HYROX, "hyrox_run_wall_balls"),
         CROSSFIT_AMRAP(SportType.CROSSFIT, "cf_amrap_pull_push_squat"),
@@ -132,7 +130,6 @@ public class ScheduleTemplates {
         }
         Integer declared = flatPaceOf(disciplines.findFor(userId));
         int flat = declared != null ? declared : PACE_IF_UNSAID;
-        int swim = swimPaceOf(userId);
         List<PlanBlocksForm.BlockRow> rows = new ArrayList<>();
         switch (template) {
             case RUN_EASY, TRAIL_EASY -> {
@@ -171,19 +168,6 @@ public class ScheduleTemplates {
             }
             case HIKE_LONG -> {
                 rows.add(row(Kind.WORK, 1, 12000, null, "Z2", null, null));
-            }
-            case SWIM_EASY -> {
-                rows.add(row(Kind.WARMUP, 1, 200, null, null, null, null));
-                rows.add(row(Kind.WORK, 1, 1000, null, hundred(swim + PlanWriter.SWIM_EASY_OFFSET), null, null));
-                rows.add(row(Kind.COOLDOWN, 1, 200, null, null, null, null));
-            }
-            case SWIM_PACE -> {
-                rows.add(row(Kind.WARMUP, 1, 300, null, null, null, null));
-                rows.add(row(Kind.WORK, 10, 100, null, hundred(swim + PlanWriter.SWIM_PACE_OFFSET), 20, null));
-                rows.add(row(Kind.COOLDOWN, 1, 200, null, null, null, null));
-            }
-            case SWIM_LONG -> {
-                rows.add(row(Kind.WORK, 1, 2000, null, hundred(swim + PlanWriter.SWIM_LONG_OFFSET), null, null));
             }
             // I modelli di Hyrox e di CrossFit sono usciti sopra: vengono dal catalogo degli allenamenti.
             case HYROX_SIMULATION, HYROX_STATIONS, CROSSFIT_AMRAP, CROSSFIT_FOR_TIME, CROSSFIT_EMOM -> { }
@@ -361,20 +345,6 @@ public class ScheduleTemplates {
                         race != null ? race : flat + PlanWriter.HYROX_RUN_OVER_FLAT,
                         flat + PlanWriter.THRESHOLD_OFFSET, flat + PlanWriter.INTERVALS_OFFSET),
                 sex, locale, sport);
-    }
-
-    /**
-     * Il passo del nuoto sui 100 m: quello dichiarato in «Cosa alleni» (V190, 31/10), o per una riga scritta prima il passo sul
-     * km di allora diviso dieci, o il ripiego. Leggeva solo il secondo, vuoto per chi ha salvato il nuoto dopo il 31/10: i
-     * modelli davano a tutti 2:00 (03/11, trovato rileggendo).
-     */
-    private int swimPaceOf(UUID userId) {
-        return disciplines.findFor(userId).stream()
-                .filter(row -> row.sport() == SportType.SWIMMING && row.level() != null)
-                .map(row -> row.level().paceHundredM() != null ? row.level().paceHundredM()
-                        : row.level().paceOneKm() != null ? Integer.valueOf(row.level().paceOneKm() / 10) : null)
-                .filter(pace -> pace != null && pace > 0)
-                .findFirst().orElse(SWIM_PACE_IF_UNSAID);
     }
 
     /** Un blocco del modello: {@code repeats} serie uguali, i metri o i secondi di ognuna, il recupero fra l'una e l'altra. */

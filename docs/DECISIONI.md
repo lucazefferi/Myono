@@ -654,6 +654,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-12 (1) — Le schede di corsa e trail le scrive il modello: la seduta, i km o il tempo, la zona 2 sul battito dell'atleta
 - 2026-12-12 (2) — Le pastiglie di scelta in griglia a colonne uguali; le tre stelline animate su ogni comando che usa il modello
 - 2026-12-12 (3) — Nuoto e bici escono dalle scelte dell'app; lo storico resta
+- 2026-12-12 (4) — Il calisthenics è un luogo della palestra: le sue schede le scrive il modello con il corpo, la sbarra e gli anelli
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
 
 ### Nutrizione, peso, check-up e salute
@@ -60802,5 +60803,32 @@ OCR»*, e poi *«Fai tutto ciò che abbiamo deciso finora»*.
 - **Lo storico resta**: una nuotata o un giro in bici importati da un orologio, da Salute o da un `.FIT` restano quello che sono
   (`selectable()`), e una seduta o una scheda di nuoto già salvate si leggono, si spostano e si cancellano. La corsa dal vivo
   accetta ancora un giro in bici (`LiveWorkoutService.LIVE_SPORTS`): una registrazione a metà durante il rilascio non si perde.
+- **Quello che offriva il nuoto se ne va con lui**: i tre modelli di scheda (vasche facili, 10×100, nuotata lunga), che non si
+  potevano più salvare; la tessera dell'ingresso (`DisciplineChoice.ONBOARDING_GRID`, otto); la distanza nell'allenamento scritto a
+  mano; il nuoto fra i record nuovi (`RecordChoice.all`), mentre i record di nuoto già scritti si vedono ancora. Una seduta di
+  nuoto di un piano di prima non apre più «Scegli la scheda» del nuoto, che non c'è. I piani già scritti con il nuoto si
+  riscrivono come prima (`PlanWriter`, `APlanWritesEveryWeekTest`).
 - **Non fatto, di proposito**: niente migrazione dei dati e niente `CHECK` cambiato: le righe di nuoto e bici restano valide. Il
   nuoto dichiarato da chi l'aveva scelto resta nella sua riga, e sparisce dalla pagina; salvando le discipline non torna.
+
+## 2026-12-12 (4) — Il calisthenics è un luogo della palestra: le sue schede le scrive il modello con il corpo, la sbarra e gli anelli
+
+Luca: *«d'ora in poi solo palestra corsa camminata trekking trail running CrossFit Hyrox calisthenics OCR»*, *«Calisthenics
+riusciamo a gestirlo con il database attuale?»* (sì: un centinaio di esercizi a corpo libero e quindici agli anelli, le tenute a
+secondi, i carichi con la cintura) e, sulle schede che scrive Myono, *«Anche calisthenics»*.
+
+- **Un luogo, non uno sport nuovo** (`GymPlace.CALISTHENICS`, V284 per la colonna del profilo): una scheda di calisthenics è una
+  scheda di palestra, con le serie, le ripetizioni, le tenute e il tracker di sempre. Uno sport nuovo in `SportType` avrebbe
+  chiesto ottanta controlli della palestra (`== STRENGTH`) da rivedere uno per uno, con il rischio di una scheda che non si esegue.
+  L'obiettivo «Calisthenics» c'era già (`AthleteGoal.CALISTHENICS`).
+- **Il catalogo lo filtra Java** (`GymCatalogue.CALISTHENICS_EQUIPMENT`): il corpo libero (con la sbarra e le parallele, che il
+  catalogo chiama così) e gli anelli; via bilanciere, manubri, cavi e macchine. **Il modello lo sa** dalla riga del luogo: le skill e
+  le loro progressioni (L-sit, muscle-up, pistol, verticale, le leve raccolte) al passo del livello dell'atleta.
+- **Dove si sceglie**: fra i luoghi delle domande della scheda («Palestra, Casa con manubri, Corpo libero, Calisthenics»), nel
+  profilo, e con la sua tessera in «Crea nuova scheda» (la foto della L-sit), che apre la creazione con il luogo già scelto e
+  «Me la scrive Myono».
+- **Non fatto, di proposito**: le skill avanzate che il catalogo non ha (planche, front e back lever completi, bandiera) restano
+  da aggiungere al catalogo con le loro immagini; il modello scrive quelle che ci sono. Il calisthenics non è una disciplina di
+  «Nuovo piano»: le sue sedute sono palestre.
+
+**Prove**: `GymCatalogueTest.calisthenicsIsTheBodyTheBarAndTheRings`.

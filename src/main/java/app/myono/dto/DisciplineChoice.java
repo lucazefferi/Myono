@@ -155,14 +155,14 @@ public class DisciplineChoice {
     private static final int MAX_WEEKLY_KM = 2000;
 
     /**
-     * L'ordine delle nove tessere di «Cosa alleni» nell'ingresso, tre righe da tre (28/11, Davide: «corsa, palestra, hyrox,
-     * trail running, crossfit, OCR, camminata», poi «il trekking mettilo a fianco alla camminata, il nuoto per ultimo»).
+     * L'ordine delle otto tessere di «Cosa alleni» nell'ingresso (28/11, Davide: «corsa, palestra, hyrox, trail running,
+     * crossfit, OCR, camminata», poi «il trekking mettilo a fianco alla camminata»; il nuoto, ultimo, è uscito il 12/12).
      * Solo lì: {@link app.myono.model.SportType#declarable()} resta l'ordine delle altre pagine e del prompt.
      */
     public static final java.util.List<SportType> ONBOARDING_GRID = java.util.List.of(
             SportType.RUNNING, SportType.STRENGTH, SportType.HYROX,
             SportType.TRAIL, SportType.CROSSFIT, SportType.OCR,
-            SportType.WALKING, SportType.HIKING, SportType.SWIMMING);
+            SportType.WALKING, SportType.HIKING);
 
     /**
      * Le quattro fasce degli anni di pratica nell'ingresso (28/11, il ridisegno: Davide ha voluto quattro tessere, «meno di
