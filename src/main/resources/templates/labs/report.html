@@ -126,8 +126,8 @@
                     <p class="magic-fill-status waiting-wrap htmx-indicator" id="integra-wait">
                         <th:block th:replace="~{fragments/waiting :: wait('sheet', #{labs.scan.waiting})}"></th:block>
                     </p>
-                    <button class="btn btn-primary lab-add-read" type="submit" th:text="#{labs.report.add.photo}"
-                            th:disabled="${photosOff != null}">Read the photos</button>
+                    <button class="btn btn-primary lab-add-read" type="submit"
+                            th:disabled="${photosOff != null}"><span class="ai-mark" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span><span th:text="#{labs.report.add.photo}">Read the photos</span></button>
                     <p class="muted lab-add-or" th:text="#{labs.report.add.or}">or</p>
                 </th:block>
                 <a class="btn btn-secondary lab-add-manual"

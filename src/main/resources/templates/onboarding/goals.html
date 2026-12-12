@@ -219,8 +219,7 @@
                     <!--/* Una lettura del modello, qualche secondo: dice che sta leggendo, da solo e non il
                          modulo intero - «Avanti» accanto non legge niente (critica della pagina E11). */-->
                     <button class="btn btn-secondary" type="submit" data-waiting="goal-read-wait"
-                            th:attr="formaction=@{/welcome/goals/read}"
-                            th:text="#{onboarding.goals.read}">Read it</button>
+                            th:attr="formaction=@{/welcome/goals/read}"><span class="ai-mark" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span><span th:text="#{onboarding.goals.read}">Read it</span></button>
                     <p class="waiting-wrap" id="goal-read-wait" hidden>
                         <th:block th:replace="~{fragments/waiting :: wait('runner', #{onboarding.goals.reading})}"></th:block>
                     </p>

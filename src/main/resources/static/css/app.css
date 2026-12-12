@@ -23237,3 +23237,9 @@ html.is-typing .actions-bar { visibility: hidden; }
 .plan-filter.schedule-plan-days > .programme-pill,
 .plan-filter.schedule-plan-weeks > .programme-pill { padding: 8px 4px; font-size: 14px; }
 .plan-filter.schedule-plan-days > .programme-pill { text-transform: uppercase; }
+/* Le stelline di un comando a sola icona (la freccia della chat, del check-up e del pasto): nell'angolo in alto a destra, fuori
+   dal cerchio, nel colore del testo dell'accento. Non prendono il dito: il comando resta la freccia. */
+.chat-send,
+.meal-send { position: relative; }
+.ai-mark-corner { position: absolute; top: -8px; right: -8px; color: var(--accent-text); pointer-events: none; }
+.ai-mark-corner .ico { width: 16px; height: 16px; }

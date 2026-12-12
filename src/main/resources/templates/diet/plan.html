@@ -270,10 +270,8 @@
                 </p>
             </div>
             <div class="checkin-save-row">
-                <button class="btn btn-primary checkin-submit" type="submit" th:text="#{diet.scan.action}"
-                        th:disabled="${photosOff != null}">
-                    Read it
-                </button>
+                <button class="btn btn-primary checkin-submit" type="submit"
+                        th:disabled="${photosOff != null}"><span class="ai-mark" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span><span th:text="#{diet.scan.action}">Read it</span></button>
             </div>
         </form>
     </dialog>
