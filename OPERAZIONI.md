@@ -1492,6 +1492,11 @@ ogni test con una disciplina, da oggi in poi, che nel suo giorno non ha una sedu
 righe, un `INSERT ... SELECT` solo. Niente da fare su Railway; quante ne ha scritte, in sola lettura:
 `SELECT count(*) FROM planned_sessions s JOIN athlete_events e ON e.user_id = s.user_id AND e.event_on = s.planned_on AND e.kind = 'TEST' AND e.sport = s.sport_type WHERE s.note = left(e.title, 300) AND s.created_at > now() - interval '1 day';`
 
+**V285 (12/12): la scheda di uno sport che l'app non ha** (DECISIONI 2026-12-12 (7)). Rifà il vincolo di `training_plans.sport`
+con `OTHER`, aggiunge `training_plans.sport_name` (`VARCHAR(40)`, solo su una scheda `OTHER`) e `title`, `how` su
+`training_plan_blocks` e `workout_blocks`, tutte vuote: istantanea, con `lock_timeout` di 5 secondi sul vincolo. Niente da fare
+su Railway; quante schede «Altro» ci sono, in sola lettura: `SELECT count(*) FROM training_plans WHERE sport = 'OTHER';`
+
 **V202: ogni versione che parte ha un numero** (04/11, DECISIONI 2026-11-04 (20)). Crea `app_releases` (numero dalla
 sequenza, `build_key` unico, `created_at` quando è partita), vuota: istantanea. All'avvio l'applicazione scrive la riga del suo commit
 (`RAILWAY_GIT_COMMIT_SHA`, che Railway mette da sé a ogni deploy da GitHub; fuori da Railway l'ora della build) e il numero
