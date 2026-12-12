@@ -142,12 +142,13 @@ class ABlockScheduleIsKeptIT extends DatabaseIntegrationTestBase {
     @DisplayName("il servizio crea, salva e rilegge i blocchi pigri, fuori da una transazione di chi chiama")
     void theServiceReadsTheLazyBlocks() {
         UUID athlete = ItUsers.insert(jdbc, "block-service");
-        UUID id = service.create(athlete, "Vasche", SportType.SWIMMING).orElseThrow();
+        // Una scheda di trail: dal 12/12 il nuoto non si crea più (create lo fa diventare palestra), e questa prova era sul nuoto.
+        UUID id = service.create(athlete, "Salite", SportType.TRAIL).orElseThrow();
         UUID first = service.find(athlete, id).orElseThrow().blocks().get(0).id();
 
         app.myono.dto.PlanBlocksForm form = new app.myono.dto.PlanBlocksForm();
         app.myono.dto.PlanBlocksForm.BlockRow row = app.myono.dto.PlanBlocksForm.BlockRow.uniform(
-                TrainingPlanBlock.Kind.WORK, 10, 100, null, "1:45/100m", 20, null);
+                TrainingPlanBlock.Kind.WORK, 10, 100, null, "5:30/km", 20, null);
         row.setId(first);
         form.getBlocks().add(row);
         assertThat(service.saveBlocks(athlete, id, form, "addBlock")).isEmpty();
@@ -158,9 +159,9 @@ class ABlockScheduleIsKeptIT extends DatabaseIntegrationTestBase {
             assertThat(plan.blockSummary().metres()).isEqualTo(1000);
         });
         assertThat(service.all(athlete).get(0).blocks()).as("all() non legge i blocchi").isEmpty();
-        assertThat(service.gym(athlete)).as("una scheda di nuoto non e' di palestra").isEmpty();
+        assertThat(service.gym(athlete)).as("una scheda di trail non e' di palestra").isEmpty();
         assertThat(jdbc.queryForList("SELECT target FROM training_plan_block_sets WHERE block_id = ?", String.class,
-                first)).hasSize(10).containsOnly("1:45/100m");
+                first)).hasSize(10).containsOnly("5:30/km");
 
         // «Nuova scheda» di corsa: nasce al primo invio, con il blocco scritto e quello aggiunto dal comando.
         app.myono.dto.PlanBlocksForm fresh = new app.myono.dto.PlanBlocksForm();
