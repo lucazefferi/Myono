@@ -190,7 +190,8 @@ class AnInvalidHealthUploadIsRefusedNotBrokenTest {
     @DisplayName("il battito di un allenamento passa la validazione solo come coppie di interi in ordine")
     void theHeartRateIsValidatedLikeEverythingElse() throws Exception {
         for (String good : new String[] {series("[0,5,10]", "[120,130,140]"), series("[]", "[]"),
-                series("[0,5]", "[120,null]").replace("}", ",\"speed\":[3.1,2.9],\"altitude\":[210.5,null]}")}) {
+                series("[0,5]", "[120,null]").replace("}", ",\"speed\":[3.1,2.9],\"altitude\":[210.5,null]}"),
+                series("[]", "[]").replace("}", ",\"failed\":\"PERMISSION\"}")}) {
             mvc.perform(post("/api/health/series").contentType(MediaType.APPLICATION_JSON).content(good))
                     .andExpect(status().isConflict());
         }
@@ -207,7 +208,8 @@ class AnInvalidHealthUploadIsRefusedNotBrokenTest {
                 {"[-1,5,10]", "[120,130,140]"},
                 {many, manyBeats}};
         for (String other : new String[] {"\"speed\":[3.1]", "\"speed\":[\"3\",2,1]", "\"speed\":[41,2,1]",
-                "\"cadence\":[170.5,170,170]", "\"altitude\":[9001,1,1]", "\"strideLength\":[6,1,1]"}) {
+                "\"cadence\":[170.5,170,170]", "\"altitude\":[9001,1,1]", "\"strideLength\":[6,1,1]",
+                "\"failed\":\"no permission\""}) {
             mvc.perform(post("/api/health/series").contentType(MediaType.APPLICATION_JSON)
                             .content(series("[0,5,10]", "[120,130,140]").replace("}", "," + other + "}")))
                     .andExpect(status().isBadRequest())

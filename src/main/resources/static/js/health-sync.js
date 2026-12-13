@@ -304,6 +304,12 @@
    * lotto, non si legge.
    */
   var SERIES_PER_READ = 3;
+  /** A series read that stopped on the phone: no readings, only why. The code is the bridge's, as codeOf gives it. */
+  function seriesFailure(body, code) {
+    return { ticket: body.ticket, consent: true, provider: body.provider, externalId: body.externalId, offsets: [],
+      failed: /^[A-Z_]{1,24}$/.test(code) ? code : 'ERROR' };
+  }
+
   function seriesToRead(sent, asked, most) {
     var wanted = new Set((Array.isArray(asked) ? asked : []).filter(function (id) {
       return typeof id === 'string' && /^[A-Za-z0-9._:-]{1,120}$/.test(id);
@@ -503,7 +509,7 @@
       askedOf: askedOf, readOrder: readOrder, AUTO_WINDOW_MS: AUTO_WINDOW_MS, workoutBatches: workoutBatches,
       recentWorkoutWindow: recentWorkoutWindow, RECENT_WORKOUTS_MS: RECENT_WORKOUTS_MS,
       validateHeartRateResult: validateHeartRateResult,
-      validateWorkoutSeriesResult: validateWorkoutSeriesResult, thinSeries: thinSeries, SERIES_BYTES: SERIES_BYTES, seriesToRead: seriesToRead, SERIES_PER_READ: SERIES_PER_READ,
+      validateWorkoutSeriesResult: validateWorkoutSeriesResult, thinSeries: thinSeries, SERIES_BYTES: SERIES_BYTES, seriesToRead: seriesToRead, seriesFailure: seriesFailure, SERIES_PER_READ: SERIES_PER_READ,
       BRANDS: BRANDS, MOST_HEART_POINTS: MOST_HEART_POINTS, topCloseMs: topCloseMs, TOP_TICK_MS: TOP_TICK_MS };
     return;
   }
@@ -986,12 +992,15 @@
    */
   async function readSeries(context, sent, asked, ask) {
     var full = canRead('series', 'readWorkoutSeries');
-    if (!full && !canRead('heartRate', 'readHeartRate')) return;
     var chosen = seriesToRead(sent, asked, SERIES_PER_READ);
     for (var i = 0; i < chosen.length; i++) {
       var workout = chosen[i];
+      var body = { ticket: context.ticket, consent: true, provider: provider, externalId: workout.externalId };
+      if (!full && !canRead('heartRate', 'readHeartRate')) {
+        await sayWhySeriesFailed(body, 'UPDATE');
+        continue;
+      }
       try {
-        var body = { ticket: context.ticket, consent: true, provider: provider, externalId: workout.externalId };
         if (full) {
           var series = validateWorkoutSeriesResult(await withTimeout(native.readWorkoutSeries({ start: workout.startTime,
             end: workout.endTime, ask: ask, externalId: workout.externalId }), 60000), provider, workout);
@@ -1005,8 +1014,16 @@
         await api('series', 'POST', body, 60000);
       } catch (error) {
         if (interrupted(error)) return;
+        await sayWhySeriesFailed(body, codeOf(error));
       }
     }
+  }
+
+  /** Tells the server a series read stopped on the phone, with its code, so the log says where (13/12). Best effort. */
+  async function sayWhySeriesFailed(body, code) {
+    try {
+      await api('series', 'POST', seriesFailure(body, code), 15000);
+    } catch (ignored) { /* the report is not the read: nothing more to say */ }
   }
 
   /**

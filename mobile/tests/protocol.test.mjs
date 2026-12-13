@@ -5,7 +5,7 @@ const require = createRequire(import.meta.url);
 const { validateResult, validateWorkoutResult, validateSleepResult, validateEnergyResult, withEnergy, withTimeout,
   dueForAutoSync, stamped, AUTO_WINDOW_MS, workoutBatches, readsOn, askedOf, readOrder, validateHeartRateResult,
   validateHeartDaysResult, validateWorkoutSeriesResult, thinSeries, SERIES_BYTES,
-  seriesToRead, SERIES_PER_READ, MOST_HEART_POINTS, BRANDS } = require('../../src/main/resources/static/js/health-sync.js');
+  seriesToRead, seriesFailure, SERIES_PER_READ, MOST_HEART_POINTS, BRANDS } = require('../../src/main/resources/static/js/health-sync.js');
 const windows = [{ date: '2026-09-14' }, { date: '2026-09-15' }];
 
 test('missing HealthKit read access is not turned into a zero step count', () => {
@@ -151,6 +151,13 @@ test('only the workouts the server asked for are read, newest first and a few pe
   assert.deepEqual(seriesToRead(sent, ['a', 'b', 'c', 'd', 'zzz', '../x'], SERIES_PER_READ).map(w => w.externalId),
     ['b', 'd', 'c']);
   assert.deepEqual(seriesToRead(sent, undefined, 3), [], 'un server di prima non chiede niente');
+});
+
+test('a read that stops on the phone tells the server why, with no readings', () => {
+  const body = { ticket: 't', consent: true, provider: 'HEALTHKIT', externalId: 'a', offsets: [0], heartRate: [120] };
+  assert.deepEqual(seriesFailure(body, 'PERMISSION'),
+    { ticket: 't', consent: true, provider: 'HEALTHKIT', externalId: 'a', offsets: [], failed: 'PERMISSION' });
+  assert.equal(seriesFailure(body, 'not a code').failed, 'ERROR');
 });
 
 test('rejects unsafe, duplicate, contradictory and out-of-window workouts', () => {

@@ -61376,9 +61376,24 @@ workflow `mobile` della pull request. Su Android il primo invio chiede il permes
 alla dichiarazione di Health Connect nella Play Console quando l'app Android si pubblica, che al 13/12 non lo è ancora
 (`OPERAZIONI.md` 6.1septies).
 
+**Dopo il rilascio, la sera del 13/12: nessuna serie arriva, e niente diceva dove si ferma.** Luca, con l'app nuova di
+TestFlight: *«non chiede nessun nuovo consenso»*. Il registro di Railway mostra il telefono che manda gli allenamenti e un
+secondo dopo ridisegna la Home, senza mai una richiesta a `/api/health/series` (non ce n'è una dal 05/12, nemmeno il solo
+battito). Il foglio di Salute non compare perché il permesso dei tipi nuovi si chiede solo quando parte la lettura delle serie:
+la lettura non parte. Restano due posti, e nessuno dei due lasciava traccia: il server che non la chiede (`wanted`), o il
+telefono che si ferma in silenzio (`readSeries` ingoiava ogni errore). Quindi:
+- il server scrive a ogni lotto quante serie chiede e quanti allenamenti ne sono ancora senza (`Phone series for user … : N
+  asked, M of K workouts still without a series`, o `none asked, no workout of the upload is known`);
+- il telefono, quando una lettura si ferma, lo dice con il codice del ponte (`failed`: `PERMISSION`, `BUSY`, `TIMEOUT`,
+  `INVALID`, e `UPDATE` se l'app installata non sa leggere le serie), senza valori; il server lo scrive
+  (`the phone could not read it (CODE)`) e non scrive niente sull'allenamento.
+Lo script arriva dal server, quindi vale dal deploy, con l'app che c'è già. Non è la correzione: è quello che serve per
+trovarla alla prossima sincronizzazione.
+
 **Prove**: `HealthSeriesServiceTest.everySeriesOfThePhoneArrives` (passo, cadenza per gamba, rapporto verticale) e
 `nothingFoundWritesNothing`, viste rosse senza le conversioni; `TheSlopeComesFromTheHeightTest`, rossa senza il buco da fermi;
-`AnInvalidHealthUploadIsRefusedNotBrokenTest` (gli elenchi nuovi, i loro limiti, l'invio vuoto);
+`AnInvalidHealthUploadIsRefusedNotBrokenTest` (gli elenchi nuovi, i loro limiti, l'invio vuoto, il codice `failed`);
+`HealthSeriesServiceTest.aFailedReadWritesNothing`, vista rossa senza il controllo;
 `mobile/tests/protocol.test.mjs` (la lettura nel telefono e il taglio ai byte) e `native-projects.test.mjs` (i due plugin la
 espongono, e nessuna coordinata passa il ponte).
 

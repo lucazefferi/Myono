@@ -826,6 +826,12 @@ telefono ha trovato; `the phone found nothing in its store` dice che nel magazzi
 leggere (l'orologio non l'ha scritto, o la lettura è spenta nelle impostazioni del telefono). Solo id e nomi delle serie, mai
 valori.
 
+Dal 13/12 sera anche (DECISIONI 2026-12-13 (5), «Dopo il rilascio»): `Phone series for user … : N asked, M of K workouts still
+without a series` a ogni lotto di allenamenti dice se il server ha chiesto le serie (con `0 asked` il motivo è sul server);
+`the phone could not read it (CODE)` dice che il telefono si è fermato, con il codice: `PERMISSION` (il foglio di Salute o di
+Health Connect negato o non mostrato), `BUSY` (un'altra lettura in corso), `TIMEOUT`, `INVALID`, `UPDATE` (l'app installata è
+di prima e non sa leggere le serie).
+
 ### 6.1quinquies AMRAP ed EMOM (V273, dal 04/12/2026)
 
 Una colonna vuota su `training_plan_blocks` (`timing`: AMRAP, EMOM o niente) e una su `workout_block_reps` (`rounds`, i giri di
