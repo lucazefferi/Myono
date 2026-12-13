@@ -5904,9 +5904,16 @@ al più 500 persone seguite.
 2. **Cosa vede chi ti segue** — *fatto il 13/12*: sul profilo l'età, le discipline e «Attività recenti» con le righe della home
    (i muscoli per la palestra, la linea del battito e i km per il resto), «Tutti gli allenamenti» dieci per pagina, la foto
    grande al tocco, «Tutti» nella ricerca e il numero di follower accanto ai nomi. Informativa 1.44. Luca ha deciso niente
-   avviso a chi c'è già e niente «Nascondi a chi mi segue».
-3. **Il carosello in Home**: gli ultimi allenamenti di chi segui, una query sola per tutti; senza nessuno seguito, al suo
-   posto «Cerca chi conosci».
+   avviso a chi c'è già e niente «Nascondi a chi mi segue». **Da ridurre** (Luca, 13/12, sotto): km, tempo e passo non si
+   mostrano più a chi segue.
+3. **Gli allenamenti di chi segui (il feed)** — *fermo dal 13/12* (Luca: *«poi ci ragioniamo bene di nuovo. Per ora lasciamo
+   da parte»*): cinque giri di mock, tutti scartati, l'ultimo sul modello dei feed social con la foto della disciplina sotto a
+   ogni post. Quello che resta deciso (Luca, 13/12): **un post mostra solo il giorno, la disciplina, l'anteprima (i muscoli per
+   la palestra, la linea del battito per il resto) e la foto caricata dall'atleta**, più le fiammelle («Tu e altri 11»).
+   Niente distanza, tempo, passo, serie, esercizi: *«sono dati troppo specifici»*, e con quelli un PT vedrebbe già come si è
+   allenato l'atleta senza pagare il B2B. La regola vale anche per il profilo del passo 2. **La foto dell'atleta oggi non
+   esiste**: le foto degli allenamenti si leggono e si buttano, e mostrarle vuol dire salvarle (informativa, cancellazione,
+   spazio): da decidere prima del codice.
 4. **Il «mi piace»**: un tocco, niente commenti (vorrebbero moderazione e segnalazioni per il regolamento europeo sui servizi
    digitali); arriva come notifica, al più una al giorno per persona, con una frase scritta in Java.
 5. **«Allena un tuo amico»: l'associazione allenatore-atleta** — *deciso da Luca il 13/12, da fare*. Sostituisce i vecchi
@@ -5921,7 +5928,9 @@ al più 500 persone seguite.
 
    **Due meccanismi distinti.**
    - *Il follow* (passi 1-4): sociale e leggero. Ti seguo e vedo molto in sintesi gli allenamenti fatti, nessun dato
-     sensibile, nessun potere sull'altro. Gratis e senza limiti: serve a far tornare le persone.
+     sensibile, nessun potere sull'altro. Serve a far tornare le persone. **Con il Premium si seguono al più 10 persone**
+     (Luca, 13/12: *«se tu ne vuoi seguire di più sei obbligato a pagare il piano PT B2B»*); quante per chi è gratis è da
+     decidere. Oggi il tetto è 500 per tutti, finché i pagamenti sono segnaposto.
    - *L'associazione allenatore-atleta*, la base del B2B: una relazione separata dal follow, con un codice univoco. Il PT o
      l'amico esperto dà il codice, l'atleta lo inserisce e accetta. Nessuna ricerca per nome o email: chi non ha il codice
      non ti trova. Permette di mandare schede e di seguire l'atleta.
@@ -5965,9 +5974,17 @@ al più 500 persone seguite.
      1. **si contano le persone allenate, non quelle a cui si è mandato qualcosa**: una persona occupa un posto per tutto il
         tempo in cui l'associazione è attiva, e per 30 giorni dopo che si chiude. Chi vuole vedere e correggere l'atleta
         mentre fa i tre mesi tiene il posto per tre mesi; per ruotare dovrebbe staccarsi e non vederlo più;
-     2. **una scheda mandata entra nel calendario dell'atleta al più 4-5 settimane avanti**: le altre restano fra le sue
-        schede, e se le rimette a mano.
+     2. ~~una scheda mandata entra nel calendario dell'atleta al più 4-5 settimane avanti~~ — **tolta il 13/12** (Luca: *«può
+        comunque mandargliele su WhatsApp e loro se le ricreano, quello ha poco senso»*): l'atleta fotografa la scheda e
+        Myono la legge, quindi la regola non ferma niente e dà fastidio solo a chi la usa onestamente.
    - *Nella comunicazione*: «chi allena in modo informale», mai «PT in nero».
+   - *Le schede del PT B2B* (Luca, 13/12): **restano ai suoi atleti finché il PT paga la piattaforma; se disdice spariscono a
+     tutti**. Spariscono le sue schede e le sedute future del piano che ha mandato; gli allenamenti già fatti restano
+     all'atleta, con il loro storico: sono dati suoi (e il diritto alla portabilità). Il B2B si paga per la dashboard e i
+     dati degli atleti; chi allena col Premium vede solo il riepilogo che vede chiunque lo segua.
+   - **Il problema aperto** (Luca, 13/12: *«è da lì che nasce tutto il problema»*): un PT professionista può lasciare la
+     dashboard, prendere il Premium a 99 € l'anno e mandare le schede a tutti i suoi atleti. Con il Premium «senza limiti»
+     qui sopra la strada è aperta: da decidere come chiuderla prima del codice.
 
    **La linea del battito nel follow resta** (Luca, 13/12: *«sì perché diventa un segno grafico»*): è la forma, senza assi né
    numeri, e non conta come dato sensibile del follow. **Prima del codice**: oggi i pagamenti sono segnaposto (non si
