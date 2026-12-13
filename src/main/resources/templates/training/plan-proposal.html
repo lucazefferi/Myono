@@ -113,7 +113,7 @@
     <!--/* THE MONTHS ARE ONE CARD THAT SCROLLS SIDEWAYS (12/12, Luca: «Il calendario mensile e settimana spiegata un solo blocco
          per ognuno, scorribile come carosello, reso ben comprensibile»): a slide per month, the name and «Mese 1 di 2» on
          top between the arrows, the dots below. Until then the first three months stood open and the others were folded.
-         Without script the head goes and each month says its name; plan-proposal.js moves the head and the dots. */-->
+         Without script the head goes and each month says its name; carousel.js moves the head and the dots. */-->
     <section class="card plan-carousel plan-months-carousel" data-carousel
              th:unless="${proposal.drawnMonths().isEmpty()}"
              th:with="total=${proposal.drawnMonths().size()}, first=${proposal.drawnMonths()[0]}"
@@ -240,6 +240,7 @@
         <a class="btn btn-secondary plan-proposal-no" th:href="@{/piani/nuovo(riprendi='',cambia='')}"
            th:text="#{trainingPlan.proposal.no}">No, I'll change something</a>
     </section>
+    <script th:src="@{/js/carousel.js}" defer></script>
     <script th:src="@{/js/plan-proposal.js}" defer></script>
 </main>
 

@@ -1,104 +1,246 @@
 #!/usr/bin/env python3
-"""Le forme dei gruppi muscolari sulle quattro silhouette di «Muscoli al lavoro» (10/12, Davide: «i colori dei gruppi
-muscolari devono essere aderenti alle linee presenti nel disegno»). Dal disegno che ha mandato lui (le quattro figure su
-fondo scuro, 2576 x 1449): per ogni gruppo un seme al centro, uno spartiacque che si ferma sulle linee del disegno, un
-limite attorno al gruppo dove una linea manca, i due lati mediati (la figura è simmetrica), e i contorni come tracciati
-SVG nelle coordinate delle immagini alte 700 di static/img/corpo. Scrive src/main/java/app/myono/dto/MuscleShapes.java.
+"""Le figure e le forme dei gruppi muscolari di «Cosa hai allenato» (13/12, i due disegni di Luca).
 
-    python3 tools/muscle-shapes.py <disegno.jpg>
+Due disegni, quattro figure ciascuno (uomo fronte e retro, donna fronte e retro, su fondo bianco):
 
-Serve OpenCV (cv2) e numpy. Le figure ritagliate in static/img/corpo vengono dallo stesso disegno, con lo stesso margine.
+- il disegno PIATTO (muscoli grigi pieni, linee bianche fra l'uno e l'altro, 1536 x 1024) per la carta: ogni muscolo è
+  una macchia scura a sé, e il gruppo è l'elenco delle sue macchie (GROUPS, per numero di componente);
+- il disegno STRIATO (muscoli con le fibre, 1536 x 1024) per la vista grande: i gruppi da un seme per gruppo (SEEDS) e uno
+  spartiacque sul disegno sfocato; i lombari sono la zona chiara al centro della schiena (LUMBAR).
+
+Scrive in static/img/corpo le figure piatte (alte 700), le figure striate e il loro strato delle fibre (alti 955), e
+src/main/java/app/myono/dto/MuscleShapes.java con i tracciati SVG nelle coordinate delle immagini.
+
+    python3 tools/muscle-shapes.py <disegno-piatto.png> <disegno-striato.png>
+
+Serve OpenCV (cv2), numpy e Pillow. Un numero di componente cambia solo se cambia il disegno: allora si rifà l'elenco
+guardando le macchie numerate (il terzo argomento facoltativo, una cartella, ne scrive le immagini).
 """
-import json, sys
+import sys
 from pathlib import Path
 import cv2
 import numpy as np
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "src/main/java/app/myono/dto/MuscleShapes.java"
-boxes={'maschio-fronte':(183,593,129,1319),'maschio-retro':(806,1216,129,1318),'femmina-fronte':(1453,1817,172,1319),'femmina-retro':(2028,2392,172,1318)}
-# seeds: (muscle, fx, fy, rx, ry) - discs at muscle centres, mirrored when fx != .5
-FRONT=[('SHOULDERS',.13,.24,.03,.02),('CHEST',.38,.29,.06,.02),('BICEPS',.12,.33,.015,.03),('FOREARMS',.07,.44,.012,.035),
- ('ABDOMINALS',.5,.39,.05,.06),('ADDUCTORS',.44,.60,.012,.025),('QUADRICEPS',.36,.66,.04,.07),('TIBIALIS',.38,.85,.012,.03),('NECK',.44,.165,.01,.008)]
-BACK=[('TRAPS',.5,.23,.06,.02),('SHOULDERS',.13,.24,.03,.02),('MIDDLE_BACK',.43,.30,.025,.02),('LATS',.30,.36,.035,.035),
- ('LOWER_BACK',.5,.45,.03,.02),('TRICEPS',.11,.33,.015,.03),('FOREARMS',.07,.44,.012,.035),('GLUTES',.38,.55,.06,.03),
- ('HAMSTRINGS',.37,.69,.03,.06),('CALVES',.37,.83,.025,.04)]
-NEUTRAL_FRONT=[(.5,.05),(.5,.10),(.05,.57),(.06,.51),(.10,.385),(.37,.97),(.38,.92),(.37,.76),(.5,.52),(.46,.50),(.25,.47),(.30,.40),(.38,.20)]
-NEUTRAL_BACK=[(.5,.05),(.5,.10),(.05,.57),(.06,.51),(.10,.385),(.37,.97),(.38,.92),(.37,.765),(.5,.38),(.22,.45),(.5,.60)]
-ENV={'SHOULDERS':(.075,.05),'CHEST':(.14,.05),'BICEPS':(.05,.065),'FOREARMS':(.045,.075),'ABDOMINALS':(.12,.11),'ADDUCTORS':(.04,.065),
- 'QUADRICEPS':(.11,.14),'TIBIALIS':(.04,.075),'NECK':(.04,.03),'TRAPS':(.16,.07),'MIDDLE_BACK':(.08,.065),'LATS':(.10,.09),
- 'LOWER_BACK':(.08,.055),'TRICEPS':(.05,.07),'GLUTES':(.13,.07),'HAMSTRINGS':(.09,.12),'CALVES':(.07,.08)}
-def segment(im, name, spec, neutral):
-    x0,x1,y0,y1=boxes[name]; pad=4
-    c=im[y0-pad:y1+pad+1, x0-pad:x1+pad+1].copy()
-    h,w=c.shape[:2]; W=x1-x0; H=y1-y0
-    g=cv2.cvtColor(c,cv2.COLOR_BGR2GRAY)
-    fig=(g>150).astype(np.uint8)
-    fig=cv2.morphologyEx(fig,cv2.MORPH_CLOSE,np.ones((5,5),np.uint8))
-    markers=np.zeros((h,w),np.int32)
-    markers[cv2.erode(fig,np.ones((3,3),np.uint8))==0]=0
-    markers[cv2.dilate(fig,np.ones((7,7),np.uint8))==0]=1
-    labels={}
-    for k,(m,fx,fy,rx,ry) in enumerate(spec):
-        lab=labels.setdefault(m,10+len(labels))
-        for x in ([fx] if abs(fx-.5)<.01 else [fx,1-fx]):
-            cv2.ellipse(markers,(int(pad+x*W),int(pad+fy*H)),(max(2,int(rx*W)),max(2,int(ry*H))),0,0,360,lab,-1)
-    for fx,fy in neutral:
-        for x in ([fx] if abs(fx-.5)<.01 else [fx,1-fx]):
-            cv2.circle(markers,(int(pad+x*W),int(pad+fy*H)),4,2,-1)
-    markers[fig==0]=np.where(markers[fig==0]==1,1,1)
-    # emphasise the drawing's lines: darker = edge
-    edge=cv2.cvtColor(255-np.clip((255-g.astype(np.int32))*4,0,255).astype(np.uint8),cv2.COLOR_GRAY2BGR)
-    ws=cv2.watershed(edge,markers.copy())
-    # each group stays near where it is: the watershed follows the lines, the envelope stops a leak where a line is missing
-    for m,lab in labels.items():
-        env=np.zeros((h,w),np.uint8)
-        for (mm,fx,fy,rx,ry) in spec:
-            if mm!=m: continue
-            ex,ey=ENV[m]
-            for x in ([fx] if abs(fx-.5)<.01 else [fx,1-fx]):
-                cv2.ellipse(env,(int(pad+x*W),int(pad+fy*H)),(int(ex*W*1.25),int(ey*H*1.25)),0,0,360,1,-1)
-        ws[(ws==lab)&(env==0)]=2
-    ws[fig==0]=1
+IMG = ROOT / "src/main/resources/static/img/corpo"
+FILES = {'male_front': 'maschio-fronte', 'male_back': 'maschio-retro',
+         'female_front': 'femmina-fronte', 'female_back': 'femmina-retro'}
+KEYS = {'male_front': 'MALE_FRONT', 'male_back': 'MALE_BACK', 'female_front': 'FEMALE_FRONT', 'female_back': 'FEMALE_BACK'}
 
-    return ws,labels,(h,w,W,H,pad)
+# --- the flat drawing: one component per muscle
+FLAT_BOX = {'male_front': (57, 422), 'male_back': (452, 800), 'female_front': (848, 1157), 'female_back': (1191, 1498)}
+FLAT_Y = (25, 978)
+FLAT_HEIGHT = 700
+GROUPS = {
+    'male_front': {'NECK': [1, 2], 'TRAPS': [3, 4], 'SHOULDERS': [5, 6], 'CHEST': [7, 8], 'BICEPS': [9, 10], 'TRICEPS': [11, 12],
+                   'FOREARMS': [19, 20, 23, 24, 25, 26], 'ABDOMINALS': [13, 14, 15, 16, 17, 18, 21, 22, 27, 28],
+                   'ADDUCTORS': [31, 32], 'QUADRICEPS': [29, 30, 33, 34, 35, 36, 38, 39], 'TIBIALIS': [40, 41],
+                   'CALVES': [42, 43, 44, 45]},
+    'male_back': {'TRAPS': [1, 2, 3, 4, 11, 12], 'SHOULDERS': [7, 8, 9, 10], 'MIDDLE_BACK': [13, 14], 'LATS': [17, 18],
+                  'LOWER_BACK': [21, 22], 'TRICEPS': [15, 16], 'FOREARMS': [19, 20, 23, 24, 25], 'ABDUCTORS': [26, 27],
+                  'GLUTES': [28, 29], 'HAMSTRINGS': [30, 31, 32, 33, 34, 35], 'CALVES': [36, 37, 38, 39, 40, 41, 42, 43, 44, 45]},
+    'female_front': {'NECK': [1, 2], 'TRAPS': [3, 4], 'SHOULDERS': [5, 6], 'CHEST': [7, 8], 'BICEPS': [9, 10],
+                     'TRICEPS': [11, 12], 'FOREARMS': [19, 20, 23, 24, 25, 26],
+                     'ABDOMINALS': [13, 14, 15, 16, 17, 18, 21, 22, 27, 28], 'ADDUCTORS': [31, 32],
+                     'QUADRICEPS': [29, 30, 35, 36, 37, 38, 39, 40], 'TIBIALIS': [41, 42], 'CALVES': [43, 44]},
+    # The right arm's triceps and forearm are one piece in the drawing: cut where the left forearm (13) begins.
+    'female_back': {'TRAPS': [2, 4], 'SHOULDERS': [5, 6], 'MIDDLE_BACK': [7, 8], 'LATS': [11, 12], 'TRICEPS': [10, '9top'],
+                    'FOREARMS': [13, 14, 15, 16, '9bottom'], 'ABDUCTORS': [17, 18], 'GLUTES': [19, 20],
+                    'HAMSTRINGS': [22, 23, 24, 25, 26, 27], 'CALVES': [28, 29, 30, 31, 32, 33, 34, 35, 36, 37]},
+}
 
-KEYS = {'maschio-fronte': 'MALE_FRONT', 'maschio-retro': 'MALE_BACK', 'femmina-fronte': 'FEMALE_FRONT', 'femmina-retro': 'FEMALE_BACK'}
+# --- the striated drawing: a seed per group, left side, mirrored
+STRIPED_BOX = {'male_front': (80, 432), 'male_back': (473, 823), 'female_front': (859, 1156), 'female_back': (1201, 1506)}
+STRIPED_CENTRE = {'male_front': 256, 'male_back': 648, 'female_front': 1007.5, 'female_back': 1353.5}
+STRIPED_Y = (20, 975)
+SEEDS = {
+    'male_front': {'TRAPS': [(120, 167)], 'NECK': [(152, 150)], 'SHOULDERS': [(60, 207)], 'CHEST': [(123, 227)],
+                   'BICEPS': [(67, 293)], 'TRICEPS': [(37, 287)], 'FOREARMS': [(37, 383), (17, 420)],
+                   'ABDOMINALS': [(153, 287), (153, 400), (113, 333)], 'QUADRICEPS': [(93, 510), (123, 570), (137, 490)],
+                   'TIBIALIS': [(73, 747)], 'CALVES': [(110, 760)]},
+    'male_back': {'TRAPS': [(120, 153), (160, 280)], 'SHOULDERS': [(45, 215), (70, 200)], 'MIDDLE_BACK': [(113, 213)],
+                  'LATS': [(127, 287), (140, 347)], 'TRICEPS': [(40, 285), (60, 280), (45, 315)],
+                  'FOREARMS': [(25, 400), (45, 380), (15, 420), (30, 440)], 'GLUTES': [(133, 453)],
+                  'HAMSTRINGS': [(107, 587), (140, 587), (87, 550)],
+                  'CALVES': [(87, 747), (123, 747), (93, 833), (120, 833)]},
+    'female_front': {'TRAPS': [(107, 200)], 'NECK': [(130, 173)], 'SHOULDERS': [(57, 227)], 'CHEST': [(107, 253)],
+                     'BICEPS': [(57, 300)], 'FOREARMS': [(37, 400), (27, 433)],
+                     'ABDOMINALS': [(127, 320), (133, 433), (93, 347)], 'QUADRICEPS': [(80, 520), (105, 500), (115, 600)],
+                     'TIBIALIS': [(83, 767)], 'CALVES': [(117, 753)]},
+    'female_back': {'TRAPS': [(120, 200), (143, 240)], 'SHOULDERS': [(67, 220)], 'MIDDLE_BACK': [(107, 260)],
+                    'LATS': [(117, 313)], 'TRICEPS': [(60, 287)], 'FOREARMS': [(40, 400), (27, 427)],
+                    'GLUTES': [(113, 480)], 'HAMSTRINGS': [(87, 633), (120, 633), (70, 600)],
+                    'CALVES': [(83, 760), (113, 760), (87, 847), (110, 847)]},
+}
+LUMBAR = {'male_back': (30, 300, 395), 'female_back': (28, 280, 410)}
 
 
-def shapes(im, name):
-    front = name.endswith('fronte')
-    ws, labels, (h, w, W, H, pad) = segment(im, name, FRONT if front else BACK, NEUTRAL_FRONT if front else NEUTRAL_BACK)
-    x0, x1, y0, y1 = boxes[name]
-    g = cv2.cvtColor(im[y0-pad:y1+pad+1, x0-pad:x1+pad+1], cv2.COLOR_BGR2GRAY)
-    fig = (g > 150).astype(np.uint8)
-    scale = 700 / h
-    out = {}
-    for m, lab in labels.items():
-        mask = (ws == lab).astype(np.float32)
-        mask = (mask + mask[:, ::-1]) / 2
-        mask = cv2.GaussianBlur(mask, (0, 0), 7)
-        mask = ((mask > 0.5) & (fig > 0)).astype(np.uint8)
-        mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
-        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-        parts = []
-        for c in contours:
-            if cv2.contourArea(c) < 60:
-                continue
-            c = cv2.approxPolyDP(c, 1.2, True)
-            parts.append('M' + ' L'.join('%.1f %.1f' % (p[0][0] * scale, p[0][1] * scale) for p in c) + 'Z')
-        if parts:
-            out[m] = ''.join(parts)
-    return out
+def silhouette_alpha(grey):
+    """The figure's own outline, filled, as an alpha channel: the white lines inside it stay part of the figure."""
+    full = (cv2.GaussianBlur(grey, (0, 0), 0.8) < 246).astype(np.uint8)
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(full)
+    full = (labels == 1 + np.argmax(stats[1:, 4])).astype(np.uint8)
+    flood = full.copy()
+    cv2.floodFill(flood, np.zeros((grey.shape[0] + 2, grey.shape[1] + 2), np.uint8), (0, 0), 2)
+    return cv2.GaussianBlur(((flood != 2) * 255).astype(np.uint8), (0, 0), 0.7)
+
+
+def path(mask, scale, epsilon, min_area):
+    """The outline of a mask as an SVG path, smoothed on a four-times grid."""
+    big = cv2.resize(mask.astype(np.uint8) * 255, None, fx=4, fy=4, interpolation=cv2.INTER_LINEAR)
+    big = (cv2.GaussianBlur(big, (0, 0), 2) > 127).astype(np.uint8)
+    contours, _ = cv2.findContours(big, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    parts = []
+    for c in contours:
+        if cv2.contourArea(c) < min_area * 16:
+            continue
+        c = cv2.approxPolyDP(c, epsilon * 4, True)
+        parts.append('M' + ' L'.join('%.1f %.1f' % (p[0][0] * scale / 4, p[0][1] * scale / 4) for p in c) + 'Z')
+    return ''.join(parts)
+
+
+def save_grey(grey, alpha, file):
+    Image.fromarray(np.dstack([grey, alpha]), 'LA').save(file, optimize=True)
+
+
+def flat(drawing, name, debug):
+    x0, x1 = FLAT_BOX[name]
+    grey = drawing[FLAT_Y[0]:FLAT_Y[1], x0:x1]
+    h, w = grey.shape
+    muscles = (cv2.GaussianBlur(grey, (0, 0), 0.8) < 165).astype(np.uint8)
+    n, labels, stats, centres = cv2.connectedComponentsWithStats(muscles, connectivity=4)
+    if debug:
+        vis = cv2.resize(cv2.cvtColor(grey, cv2.COLOR_GRAY2BGR), None, fx=2, fy=2)
+        for i in range(1, n):
+            if stats[i, 4] >= 30:
+                cv2.putText(vis, str(i), (int(centres[i][0] * 2) - 8, int(centres[i][1] * 2) + 5),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.45, (0, 0, 255), 1)
+        cv2.imwrite(str(Path(debug) / f'macchie-{name}.png'), vis)
+    split = np.nonzero(labels == 13)[0].min() if name == 'female_back' else 0
+    used, out = set(), {}
+    for muscle, ids in GROUPS[name].items():
+        mask = np.zeros((h, w), bool)
+        for i in ids:
+            if i == '9top':
+                piece = labels == 9
+                piece[split:] = False
+            elif i == '9bottom':
+                piece = labels == 9
+                piece[:split] = False
+            else:
+                piece = labels == i
+            used.add(9 if isinstance(i, str) else i)
+            mask |= piece
+        out[muscle] = path(mask, FLAT_HEIGHT / h, 0.5, 12)
+    missed = [i for i in range(1, n) if i not in used and stats[i, 4] >= 30]
+    if missed:
+        sys.exit(f'{name}: macchie senza gruppo {missed}: il disegno è cambiato, rifai GROUPS')
+    width = round(w * FLAT_HEIGHT / h)
+    small = cv2.resize(grey, (width, FLAT_HEIGHT), interpolation=cv2.INTER_AREA)
+    alpha = cv2.resize(silhouette_alpha(grey), (width, FLAT_HEIGHT), interpolation=cv2.INTER_AREA)
+    save_grey(small, alpha, IMG / f'{FILES[name]}.png')
+    return width, FLAT_HEIGHT, out
+
+
+def striped(drawing, name):
+    x0, x1 = STRIPED_BOX[name]
+    grey = cv2.cvtColor(drawing, cv2.COLOR_BGR2GRAY)[STRIPED_Y[0]:STRIPED_Y[1], x0:x1]
+    h, w = grey.shape
+    cx = STRIPED_CENTRE[name] - x0
+    blurred = cv2.GaussianBlur(grey, (0, 0), 1.0)
+    figure = blurred < 238
+    muscles = cv2.morphologyEx((blurred < 192).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)).astype(bool)
+    markers = np.zeros((h, w), np.int32)
+    labels = {}
+    for muscle, points in SEEDS[name].items():
+        labels[muscle] = 10 + len(labels)
+        for (x, y) in points:
+            for xx in (x, 2 * cx - x):
+                cv2.circle(markers, (int(xx), int(y)), 3, labels[muscle], -1)
+    markers[~muscles] = 1
+    ws = cv2.watershed(cv2.cvtColor(blurred, cv2.COLOR_GRAY2BGR), markers)
+    ring = np.ones((3, 3), np.uint8)
+    groups = {m: (ws == l) | ((ws == -1) & muscles & (cv2.dilate((ws == l).astype(np.uint8), ring) > 0))
+              for m, l in labels.items()}
+    # A piece no seed reached goes to the nearest group.
+    owner = np.zeros((h, w), np.int32)
+    names = list(groups)
+    for i, m in enumerate(names):
+        owner[groups[m]] = i + 1
+    alone = muscles & (owner == 0)
+    if alone.any():
+        _, nearest = cv2.distanceTransformWithLabels((owner == 0).astype(np.uint8), cv2.DIST_L2, 5,
+                                                     labelType=cv2.DIST_LABEL_PIXEL)
+        ys, xs = np.nonzero(owner > 0)
+        lut = np.zeros(nearest.max() + 1, np.int32)
+        lut[nearest[ys, xs]] = owner[ys, xs]
+        for i, m in enumerate(names):
+            groups[m] = groups[m] | (alone & (lut[nearest] == i + 1))
+    if name in LUMBAR:
+        half, top, bottom = LUMBAR[name]
+        box = np.zeros((h, w), bool)
+        box[top:bottom, int(cx - half):int(cx + half)] = True
+        lumbar = cv2.morphologyEx((figure & ~muscles & box).astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+        groups['LOWER_BACK'] = lumbar.astype(bool)
+    out = {m: path(mask, 1, 0.5, 6) for m, mask in groups.items()}
+    alpha = silhouette_alpha(grey)
+    save_grey(grey, alpha, IMG / f'{FILES[name]}-striato.png')
+    # The fibres: the muscles brightened so that their middle grey is white, alone; multiplied onto the colour they keep the
+    # drawing's lines and shading, and as the colour's mask they keep the white separations white.
+    fibre_alpha = ((cv2.GaussianBlur(grey, (0, 0), 1.0) < 196) * 255).astype(np.uint8)
+    lumbar_alpha = (groups.get('LOWER_BACK', np.zeros((h, w), bool)) * 255).astype(np.uint8)
+    fibres = np.clip(grey.astype(np.float32) * 255 / 176, 0, 255).astype(np.uint8)
+    fibres[lumbar_alpha > 0] = 255
+    save_grey(fibres, np.maximum(fibre_alpha, lumbar_alpha), IMG / f'{FILES[name]}-fibre.png')
+    return w, h, out
+
+
+def literal(d, width=600):
+    """A path as Java string literals of at most `width` characters joined with +: one literal of thousands of characters
+    overflows the regex of the tests that read the sources (TheBudgetLockDoesNotPinTest)."""
+    chunks, rest = [], d
+    while len(rest) > width:
+        cut = rest.rfind(' ', 0, width) + 1
+        chunks.append(rest[:cut])
+        rest = rest[cut:]
+    chunks.append(rest)
+    return '\n                            + '.join(f'"{c}"' for c in chunks)
+
+
+def block(key, width, height, shapes):
+    entries = ',\n'.join(f'                    Map.entry(Muscle.{m}, {literal(d)})' for m, d in sorted(shapes.items()) if d)
+    return (f'    static final MuscleFigure.Drawn {key} = new MuscleFigure.Drawn({width}, {height},\n'
+            f'            Map.ofEntries(\n{entries}));\n')
 
 
 def main():
-    im = cv2.imread(sys.argv[1])
+    flat_drawing = cv2.imread(sys.argv[1], cv2.IMREAD_GRAYSCALE)
+    striped_drawing = cv2.imread(sys.argv[2])
+    debug = sys.argv[3] if len(sys.argv) > 3 else None
     blocks = []
     for name, key in KEYS.items():
-        entries = ',\n'.join(f'            Map.entry(Muscle.{m}, "{d}")' for m, d in sorted(shapes(im, name).items()))
-        blocks.append(f'    static final Map<Muscle, String> {key} = Map.ofEntries(\n{entries});\n')
-    head = OUT.read_text(encoding='utf-8').split('    static final Map<Muscle, String>')[0]
+        blocks.append(block(key, *flat(flat_drawing, name, debug)))
+    for name, key in KEYS.items():
+        blocks.append(block(key + '_STRIPED', *striped(striped_drawing, name)))
+    head = '''package app.myono.dto;
+
+import java.util.Map;
+
+import app.myono.dto.CatalogExercise.Muscle;
+
+/**
+ * The four figures of «Cosa hai allenato», twice: flat for the card, striated for the large view (13/12, Luca's two
+ * drawings). Each muscle group as an SVG path in the coordinates of its image in {@code static/img/corpo}. Generated by
+ * {@code tools/muscle-shapes.py}: do not edit by hand, run the tool again.
+ */
+final class MuscleShapes {
+
+    private MuscleShapes() {
+    }
+
+'''
     OUT.write_text(head + '\n'.join(blocks) + '}\n', encoding='utf-8')
     print('scritto', OUT)
 

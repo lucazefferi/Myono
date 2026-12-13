@@ -665,6 +665,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-12 (13) — La proposta di un piano dice ogni giorno: la legenda sopra, il fumetto toccando un giorno, le settimane sotto; e uno sport scritto varia
 - 2026-12-12 (14) — La proposta di un piano, mesi e settimane in un carosello ciascuno; ogni allenamento una tessera
 - 2026-12-12 (15) — «Nuovo piano»: una tessera spuntata chiede «Quante volte a settimana?» al posto del nome, e le volte entrano con un battito
+- 2026-12-13 (1) — La mappa dei muscoli è il disegno di Luca: piatta sulla carta dal verde salvia al rosso, striata in grande al tocco
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
 
 ### Nutrizione, peso, check-up e salute
@@ -61210,3 +61211,39 @@ scritta»*.
 **Prove**: `ThePlansPagesRenderTest.theNewPlanFormRenders` (una domanda per tessera, e le due regole del foglio di stile), vista
 rossa senza la domanda nel template. Col dito vero a 390, Bento e Galassia: spuntata l'OCR, la domanda al posto del nome, e il
 selettore misurato a 0,9, 1,09, 1,0 nei primi 400 ms.
+
+## 2026-12-13 (1) — La mappa dei muscoli è il disegno di Luca: piatta sulla carta dal verde salvia al rosso, striata in grande al tocco
+
+Luca, guardando «Cosa hai allenato»: i colori passavano dal blu al giallo mescolandosi, e a metà strada uscivano grigi, così
+i glutei sembravano meno allenati dei bicipiti; poi *«c'è poca differenza tra meno e più allenati, se la facessimo partire da
+verde, giallo arancione rosso»*, e *«il verde risalta troppo»*: verde salvia. Sulle forme: *«Le tue non sono anatomicamente
+corrette. E ad esempio i trapezi allenati da dietro si vedono anche gli spicchi davanti. Idem i polpacci»*, e due disegni suoi,
+uno piatto (*«il retro è più allineato al fronte, e tricipiti e avambracci devono essere distretti diversi»*) e uno striato
+(*«Grande deve essere anatomica più dettagliata striata»*). Poi *«E metti grande al tocco»*, e il carosello nella vista grande.
+
+- **Le figure sono i disegni di Luca**, non forme disegnate a occhio: `tools/muscle-shapes.py` legge i due disegni e scrive le
+  immagini (`static/img/corpo/`: la piatta, la striata e le fibre) e `MuscleShapes`, i contorni di ogni gruppo. Sulla figura
+  piatta ogni gruppo è l'insieme dei pezzi del disegno, a tinta piena fra le sue linee bianche; sulla striata i pezzi sono
+  trovati a partire da semi messi a mano. Uno strumento che trova un pezzo senza gruppo si ferma.
+- **I gruppi**: tricipiti e avambracci sono due gruppi; trapezi e polpacci si vedono davanti e dietro. Scelte confermate da
+  Luca: la striscia interna della coscia negli adduttori, i pezzi sopra i glutei negli abduttori, i rombi dietro il ginocchio
+  nei polpacci, il grande pezzo in alto sulla schiena della donna nella schiena alta; i lombari dell'uomo sono i due triangoli
+  ai fianchi, e sulla figura piatta della donna non c'è un pezzo per i lombari, quindi non si colorano.
+- **La scala**: verde salvia `#96b88c`, giallo, arancione, rosso `#e81c24`, mescolati in OKLab (`MuscleMap.colour`), così a
+  metà strada non esce mai un grigio. La barra «meno – più» ha undici fermate che sono la stessa scala.
+- **La carta** ha la figura piatta, senza sfumatura e senza fibre: a 150 punti di larghezza i pezzi pieni si distinguono uno
+  per uno, e il colore è quello della barra e del pallino nell'elenco.
+- **La vista grande**: toccando le figure si apre il foglio dal basso con la figura striata, fronte e retro in un carosello
+  (`carousel.js`, ora uno script suo, che usa anche la proposta del piano). Le fibre sono la maschera del colore (le linee
+  bianche restano bianche) e ci si moltiplicano sopra. Toccando un muscolo lo si borda di bianco e sotto si leggono nome, % e
+  kg (`muscle-map.js`); il primo detto è il gruppo che ha lavorato di più, anche senza script. Senza script `?mappa` apre il
+  foglio, e la X torna alla pagina.
+- Non si fa: le due versioni nella carta, piatta e striata, in un carosello (proposto da Luca e sconsigliato: gli stessi numeri
+  due volte, e con le fibre i colori sono più scuri della barra). L'opzione per i daltonici (una scala dal giallo al blu viola)
+  è proposta e non decisa.
+
+**Prove**: `TheMuscleMapIsLucasDrawingTest` (la scala senza grigi, la barra uguale alla scala, tricipiti e avambracci divisi
+e trapezi e polpacci davanti e dietro su ogni figura, le immagini della misura dei contorni, la carta che apre la vista
+grande con il gruppo più allenato bordato, `?mappa`), vista rossa con il template e la barra di prima; `MuscleWorkTest.theScale`.
+Col dito vero a 390, uomo e donna, Bento e Galassia: il tocco apre il foglio, lo scorrimento porta al retro, il tocco sul
+tricipite lo borda e dice «Tricipiti 10% 738 kg»; la pagina non sborda.
