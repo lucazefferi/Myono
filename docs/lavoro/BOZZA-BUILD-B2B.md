@@ -129,6 +129,29 @@ conferma con un gesto suo.
   categorie aperte.
 - **Un riassunto settimanale per atleta**, scritto dal modello su dati preparati da Java: l'unica parte della dashboard che costa.
 
+### 3.1 Quello che la rende indispensabile (proposta di Claude, Luca 13/12: *«le sette mettile in bozza b2b»*)
+
+Il perché sta in DA-FARE §124: un PT professionista può prendere il Premium a 99 € l'anno, e il tetto delle 5 persone non gli
+impedisce di mandare trenta schede in una volta (Luca: *«dobbiamo fare in modo che la dashboard sia veramente un must have per
+il personal trainer, che gli semplifica la vita»*). La creazione guidata col modello è già nel Premium, quindi non basta: servono
+cose che a chi segue 20-40 clienti tolgono ore ogni settimana. Le prime quattro fanno la differenza, e tre usano quello che
+Myono sa già fare per l'atleta.
+
+1. **«Chi ha bisogno di te oggi»**: una lista sola, in ordine di urgenza, al posto di trenta atleti da aprire uno per uno: chi ha
+   saltato due sedute, un dolore nuovo, la condizione in calo, il piano che finisce questa settimana, l'app non aperta da cinque
+   giorni, un record. Regole in Java, zero modello: sono gli avvisi dell'elenco qui sopra, messi in fila.
+2. **La progressione dei carichi fatta da Myono**: dalle serie registrate propone i carichi della settimana dopo per ogni atleta,
+   e il PT approva con un tocco. Oggi lo fa a mano, su un foglio di calcolo.
+3. **Una scheda, venti atleti, ognuno con i suoi numeri**: il PT la scrive una volta in percentuali del massimale, e Myono la
+   adatta a ognuno con i suoi massimali, i dolori aperti (il controllo che c'è già) e l'attrezzatura che ha.
+4. **Le modifiche col sì del PT**: un atleta salta, si fa male o cambia i giorni, e Myono propone la settimana sistemata; il PT
+   risponde «Confermo» o «Annulla», come l'atleta in chat oggi, invece di riscriverla. È il motore della settimana adattiva.
+5. **Il piano resta del PT**: cambia una scheda una volta, e cambia nelle sedute future di tutti gli atleti che ce l'hanno (la
+   regola «vince il piano del trainer», §4).
+6. **Il resoconto del mese per il cliente**, con il logo del PT: costanza, record e progressi, pronto da mandare. Al PT serve per
+   giustificare quanto si fa pagare e per non perdere i clienti; scritto da Java, al più una frase del modello.
+7. **Il calendario di tutti gli atleti insieme**, con le sedute da spostare trascinandole.
+
 ## 4. I piani e le schede: la bozza del trainer
 
 1. Il trainer scrive le indicazioni - obiettivo, giorni, vincoli, quello che gli ha detto l'atleta - con le domande di «Nuovo piano».
