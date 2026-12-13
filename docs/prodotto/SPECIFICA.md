@@ -4854,7 +4854,7 @@ informativo senza vendor lock-in.
   cifre, punto e trattino basso, unico) e non serve per seguire: chi non ne ha uno si trova solo col link. Si sceglie in un
   foglio dal basso la prima volta che si apre la pagina, e si cambia al più dieci volte al giorno. Anche chi ha 16 o 17 anni
   si cerca per nome.
-- **Bloccare**: dal profilo, sotto «Altro». Toglie i follow nei due versi, e chi è bloccato non trova più, non apre e non segue
+- **Bloccare**: dal profilo, in fondo, con la conferma. Toglie i follow nei due versi, e chi è bloccato non trova più, non apre e non segue
   chi l'ha bloccato. Si sblocca dalla piega «Bloccati» in fondo alla pagina.
 - **Cosa vede un altro atleta**: il nome che si mostra, la foto del profilo se è stata caricata (sulle righe e sul
   profilo, al posto dell'iniziale; servita da `/persone/p/{codice}/foto` solo dove il profilo si apre), il nome utente, e chi
