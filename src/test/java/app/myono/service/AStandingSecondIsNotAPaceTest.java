@@ -59,6 +59,17 @@ class AStandingSecondIsNotAPaceTest {
     }
 
     @Test
+    @DisplayName("un battito letto ogni tanto fra le righe della distanza arriva come le sue letture, senza i buchi (13/12)")
+    void aSparseHeartRateIsItsReadings() {
+        TelemetrySeries heart = seriesOf(TelemetryMetric.HEART_RATE,
+                new Sample(0, 141.0), new Sample(5, null), new Sample(10, null), new Sample(15, null),
+                new Sample(20, 150.0), new Sample(25, null), new Sample(30, null), new Sample(35, 158.0));
+
+        assertThat(heart.values()).containsExactly(141.0, 150.0, 158.0);
+        assertThat(heart.offsets()).containsExactly(0, 20, 35);
+    }
+
+    @Test
     @DisplayName("la regola è del passo: una potenza di 950 watt resta com'è")
     void onlyThePace() {
         TelemetrySeries power = seriesOf(TelemetryMetric.POWER, new Sample(0, 950.0), new Sample(1, 400.0));

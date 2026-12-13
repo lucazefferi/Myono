@@ -1210,6 +1210,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-05 (2) — La cartolina con un video sotto al posto della foto: le scritte restano quelle, esce un video di al più 15 secondi
 - 2026-12-05 (3) — Il battito e la marca dal telefono: «Garmin» e «Myono+Garmin», e il grafico di un allenamento di Salute
 - 2026-12-13 (5) — Ogni grafico di un allenamento dal telefono, da qualunque orologio: passo, cadenza, potenza, quota, dinamica di corsa e la pendenza
+- 2026-12-13 (8) — I grafici veri e basta: passo e cadenza fatti a blocchi dal telefono non si disegnano, e una corsa registrata in Myono porta il suo passo accanto al battito dell'orologio
 - 2026-12-05 (5) — Su iPhone il video della cartolina non arrivava: WebKit non fa partire un video invisibile
 - 2026-12-05 (6) — Su iPhone il video della cartolina restava fermo e non si salvava: col risparmio energetico parte solo dentro a un tocco
 - 2026-12-05 (7) — Il video della cartolina esce con i fotogrammi del video, fino a 60 al secondo: un disegno per fotogramma, e uno solo
@@ -61484,3 +61485,51 @@ segno per chi smette di seguire.
 
 **Prove**: `PeopleFollowEachOtherIT` (la ricerca per un pezzo del nome con gli accenti, il conto dei nuovi e la visita),
 `PeopleServiceTest`, `ThePeoplePagesRenderTest` («Nuovo» sulle righe), `TheDrawerHasTheMockGroupsTest` (la voce sua).
+
+## 2026-12-13 (8) — I grafici veri e basta: passo e cadenza fatti a blocchi dal telefono non si disegnano, e una corsa registrata in Myono porta il suo passo accanto al battito dell'orologio
+
+Dopo la (5), alle 20:05 il telefono di Luca ha mandato davvero le serie di sei allenamenti, e il grafico era brutto: un passo
+piatto a 5:51 per mezz'ora, una cadenza a gradini, il battito che sembrava vuoto. La causa sta nei dati, non nella pagina:
+**Garmin Connect scrive in Salute e in Health Connect la distanza e i passi a blocchi di qualche minuto**, e il battito solo ogni
+tanto; passo, cadenza, potenza e dinamica di corsa non li scrive. Il telefono spalmava ogni blocco sui suoi secondi, e il server
+salvava un passo e una cadenza che erano numeri ricostruiti. Luca ha detto sì alle due proposte (*«Ok 1 e 2»*), per ogni orologio
+che scrive nel telefono, non solo Garmin.
+
+**1. Si disegna solo quello che è stato letto.** `HealthSeriesService.withoutChunks`: velocità, cadenza e potenza che per più di
+metà del tempo stanno ferme sullo stesso valore per almeno un minuto (`CHUNK_SECONDS`, `madeOfChunks`) non si salvano; il battito,
+la quota e la distanza restano. Un sensore letto secondo per secondo non tiene mai un passo fermo per un minuto; lo zero (fermi) non
+conta. Il registro lo dice: `dropped as chunks of minutes, not readings (speed, cadence)`. **Il battito rado è una linea**:
+`TelemetryQueryService.onlyReadingsWhenSparse` tiene solo le letture di una serie presente su meno di metà delle righe, perché il
+diradamento prendeva i buchi per zeri e li teneva al posto dei punti veri. Una serie presente su quasi tutte le righe tiene i suoi
+buchi, che sono una pausa o un sensore caduto. **E le serie già scritte si rifanno**: la V288 cancella le serie del telefono con
+velocità o cadenza (prima del 13/12 il telefono mandava solo il battito, che resta), mai su un allenamento che ha anche un `.FIT` o
+un fornitore suo; alla prossima apertura dell'app il server le richiede (`wantingSeries`: l'allenamento non ha più campioni).
+
+**2. Una corsa registrata in Myono ha il suo passo.** Mentre si corre, `run.js` tiene i metri ogni cinque secondi
+(`addToTrail`: secondi dall'inizio e metri, **mai una posizione**; al più 1440 punti, oltre si dimezzano e il passo raddoppia), li
+tiene nella copia sul telefono e li manda con «Salva allenamento» (`trailSeconds`, `trailMeters`), solo quando la distanza è quella
+del GPS. Il server li controlla come ogni numero del telefono (`LiveWorkoutService.trailSamples`: in ordine, dentro alla corsa,
+non oltre la distanza salvata) e calcola velocità e passo su trenta secondi, togliendo il passo a un istante più veloce di
+quanto lo sport permette e a una pausa; una traccia
+che non regge si lascia fuori e la corsa si salva lo stesso (`its trail did not hold`). Entra da `TelemetryIntake.acceptFromTheRun`,
+la stessa porta di ogni serie, e l'allenamento lo segna (`activities.series_from_live`, V288). **Quando arriva l'orologio, le due
+serie si uniscono secondo per secondo** (`TelemetryIntake.joined`): il battito dell'orologio, la distanza e il passo della corsa,
+interpolati fra due punti a non più di trenta secondi. In qualunque ordine arrivino. Un orologio che ha un passo suo letto davvero
+(velocità su almeno metà delle righe) resta da solo, perché è più preciso del GPS del telefono; due serie dello stesso lato tengono
+la prima, come prima. La serie unita si scrive come quella di un dispositivo, quindi non si unisce una seconda volta.
+
+**Il corpo del salvataggio cambia, e la pagina di prima no.** Due campi nuovi nel lettore severo: il corpo di prima, quello del
+lotto 1b con `distanceTyped`, lo legge `RunBodyBefore` (riga `Live run sent with the body of before 13/12, without the trail`), e
+quello del lotto 1, senza `distanceTyped`, ora è un 400: la sua pagina non esiste più da due mesi. Il tetto del corpo sale da 4 a
+32 KiB (`MOST_BYTES`), per 1440 punti.
+
+**Cosa non si fa, di proposito.** Il percorso GPS non si salva ancora (Luca: *«Prima la quota, poi il percorso»*): è un lavoro suo,
+con consenso, informativa e cancellazione. Su Android la quota resta rara (la (5)). La palestra e una corsa senza GPS non hanno
+traccia. La pagina vecchia della corsa, aperta durante il rilascio, salva senza traccia: niente passo in quella corsa.
+
+**Prove**: `HealthSeriesServiceTest.chunksOfMinutesAreNotAPace` e `aMeasuredSpeedStays`, `AStandingSecondIsNotAPaceTest.aSparseHeartRateIsItsReadings`,
+`TelemetryIntakeTest` (`aDeviceJoinsTheRunsPace`, `theRunJoinsADevice`, `twoOfTheSameSideKeepTheFirst`, `aDeviceWithItsOwnPaceStaysAlone`),
+`LiveWorkoutServiceTest.aTrailIsItsPace` e `aTrailThatDoesNotHoldIsLeftOut`, `ALiveRunSavesOnlyWhatThePageSendsTest.theTrailReachesTheService`
+e `theBodyOfBeforeStillSaves`, `mobile/tests/run.test.mjs` (la traccia, la chiusura all'ultimo punto, il salvataggio, la copia
+rotta); `ALiveRunMeetsTheWatchIT` sul database vero, nei due ordini. Viste rosse senza la correzione.
+

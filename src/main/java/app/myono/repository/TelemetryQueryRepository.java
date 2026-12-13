@@ -68,7 +68,8 @@ public class TelemetryQueryRepository {
 
     /**
      * Quali di questi allenamenti aspettano ancora una serie misurata (05/12): nessun campione, o solo quelli ricostruiti
-     * da uno screenshot, che la prima serie di un dispositivo sostituisce ({@code TelemetryIntake}). Una query per il
+     * da uno screenshot, che la prima serie di un dispositivo sostituisce, o solo il passo della corsa registrata in Myono,
+     * a cui si unisce (13/12, {@code TelemetryIntake}). Una query per il
      * lotto del telefono, non una per allenamento: l'{@code EXISTS} va per allenamento sull'indice {@code (activity_id,
      * time)}.
      */
@@ -79,7 +80,7 @@ public class TelemetryQueryRepository {
         return new java.util.HashSet<>(jdbc.query("""
                 SELECT a.id FROM activities a
                 WHERE a.user_id = ? AND a.id = ANY(CAST(? AS uuid[]))
-                  AND (a.series_from_photo
+                  AND (a.series_from_photo OR a.series_from_live
                        OR NOT EXISTS (SELECT 1 FROM telemetry_samples t WHERE t.activity_id = a.id AND t.user_id = a.user_id))
                 """, (rs, row) -> rs.getObject(1, UUID.class), userId, SqlArrays.uuids(activityIds)));
     }
@@ -93,6 +94,43 @@ public class TelemetryQueryRepository {
                 "SELECT series_from_photo FROM activities WHERE id = ? AND user_id = ?",
                 resultSet -> resultSet.next() ? Boolean.valueOf(resultSet.getBoolean(1)) : Boolean.FALSE, activityId, userId);
         return Boolean.TRUE.equals(estimate);
+    }
+
+    /**
+     * Whether the series of this workout is the pace and distance of Myono's own live recording (V288): a device's series
+     * that arrives later is joined to it second by second.
+     */
+    public boolean isLive(UUID activityId, UUID userId) {
+        Boolean live = jdbc.query(
+                "SELECT series_from_live FROM activities WHERE id = ? AND user_id = ?",
+                resultSet -> resultSet.next() ? Boolean.valueOf(resultSet.getBoolean(1)) : Boolean.FALSE, activityId, userId);
+        return Boolean.TRUE.equals(live);
+    }
+
+    /** Every stored reading of one workout, in time order: what a join with a second series starts from. */
+    public List<app.myono.dto.ParsedSample> samplesOf(UUID activityId, UUID userId) {
+        return jdbc.query("""
+                SELECT time, hr, speed_m_s, pace_s_km, power_w, cadence, altitude_m, distance_m,
+                       vertical_oscillation_mm, vertical_ratio, ground_contact_ms
+                FROM telemetry_samples
+                WHERE activity_id = ? AND user_id = ?
+                ORDER BY time
+                """, (rs, row) -> new app.myono.dto.ParsedSample(rs.getTimestamp("time").toInstant(),
+                        integer(rs, "hr"), real(rs, "speed_m_s"), real(rs, "pace_s_km"), integer(rs, "power_w"),
+                        integer(rs, "cadence"), real(rs, "altitude_m"), real(rs, "distance_m"),
+                        real(rs, "vertical_oscillation_mm"), real(rs, "vertical_ratio"),
+                        integer(rs, "ground_contact_ms")),
+                activityId, userId);
+    }
+
+    private static Integer integer(java.sql.ResultSet rs, String column) throws java.sql.SQLException {
+        int value = rs.getInt(column);
+        return rs.wasNull() ? null : value;
+    }
+
+    private static Float real(java.sql.ResultSet rs, String column) throws java.sql.SQLException {
+        float value = rs.getFloat(column);
+        return rs.wasNull() ? null : value;
     }
 
     /**

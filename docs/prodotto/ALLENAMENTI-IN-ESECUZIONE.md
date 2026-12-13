@@ -144,9 +144,12 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
   `client_key`), e da lì l'allenamento dello storico come per ogni seduta dell'app (`InAppWorkoutHistory`): passo,
   calorie e carico da `ManualEffort`, sul tempo in movimento. Il nome è lo sport («Corsa», «Trail», «Bici»), senza titolo:
   un orologio che si unisce tiene il suo.
-- **Il corpo** si legge con un tetto di 4 KiB prima di Jackson (`BoundedBody`), con un lettore severo: un campo in più o
+- **Il corpo** si legge con un tetto di 32 KiB (4 fino al 13/12) prima di Jackson (`BoundedBody`), con un lettore severo: un campo in più o
   in meno, una chiave doppia, un decimale, un null sono un 400. Zero metri sono «senza GPS». Dieci salvataggi in dieci
   minuti e venti al giorno per atleta.
+- **La traccia** (13/12): con la distanza del GPS il corpo porta anche i metri ogni cinque secondi (`trailSeconds`,
+  `trailMeters`, al più 1440 punti, **mai una posizione**); il server ne fa il grafico del passo e lo unisce al battito
+  dell'orologio che arriva dopo (DECISIONI 2026-12-13 (8)). Una traccia che non regge si lascia fuori, e la corsa si salva.
 - **Le risposte**: la seduta da aprire; 422 `IMPLAUSIBLE` (la distanza non è possibile per lo sport: «Salva senza
   distanza»); 409 `OWNER` (la corsa è di un altro atleta: il corpo porta l'impronta di chi l'ha fatta, e su un browser
   condiviso un'altra atleta può essere entrata da un'altra scheda); 400 (un corpo che una pagina vera non manda, o che non

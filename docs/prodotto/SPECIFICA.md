@@ -5327,10 +5327,17 @@ feature mappa): aggiungerli dopo è una migrazione additiva banale.
 > distanza e passo, e al server arrivano solo i totali (Luca: «resta sul telefono»). Una traccia salvata sarebbe una
 > decisione nuova (`docs/lavoro/DA-FARE.md` §13.2).
 
+> **[v4.786] (2026-12-13)** Dal 13/12 arrivano anche i metri ogni cinque secondi della corsa, per il grafico del passo:
+> secondi e metri, mai una posizione (DECISIONI 2026-12-13 (8)). Il percorso resta sul telefono.
+
 > **[v4.223] (2026-10-14)** Tre colonne in più, la dinamica di corsa: `vertical_oscillation_mm` (REAL),
 > `vertical_ratio` (REAL, percento), `ground_contact_ms` (SMALLINT), nullabili (V163). E le serie di un allenamento
 > possono essere una **stima** ricostruita dai grafici di uno screenshot (`activities.series_from_photo`): l'unico caso in
 > cui una serie si cancella per scriverne un'altra, quando arriva quella di un dispositivo.
+
+> **[v4.787] (2026-12-13)** Il secondo caso: il passo di una corsa registrata in Myono (`activities.series_from_live`,
+> V288) si unisce secondo per secondo al battito di un dispositivo che arriva prima o dopo, invece di restare la sola
+> serie. E una velocità o una cadenza che il telefono ricostruisce da blocchi di minuti non si salva (DECISIONI 2026-12-13 (8)).
 
 > **Perché questa scelta.** Una tabella Postgres "liscia" da centinaia di milioni di
 > righe degrada su insert (indici globali sempre più profondi) e su query per

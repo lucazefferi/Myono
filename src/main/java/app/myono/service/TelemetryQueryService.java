@@ -144,6 +144,7 @@ public class TelemetryQueryService {
         if (metric == TelemetryMetric.PACE) {
             samples = withoutStandingPaces(samples);
         }
+        samples = onlyReadingsWhenSparse(samples);
         List<TelemetryQueryRepository.Sample> thinned = Downsampler.largestTriangleThreeBuckets(
                 samples,
                 MAX_POINTS,
@@ -163,6 +164,17 @@ public class TelemetryQueryService {
         }
         String unit = sport == null ? metric.unit() : Cadence.unitFor(sport).code();
         return new TelemetrySeries(metric.column(), unit, offsets, values);
+    }
+
+    /**
+     * A series read on fewer than half of the workout's rows keeps only its readings (13/12): a watch's heart rate in the
+     * phone's store comes now and then, between the rows of the distance, and drawn with the gaps it was dots nobody
+     * could see - the thinning took the gaps as zeros and kept them over the readings. A series read on most rows keeps
+     * its gaps, which are a pause or a sensor that dropped out.
+     */
+    static List<TelemetryQueryRepository.Sample> onlyReadingsWhenSparse(List<TelemetryQueryRepository.Sample> samples) {
+        List<TelemetryQueryRepository.Sample> read = samples.stream().filter(sample -> sample.value() != null).toList();
+        return read.size() * 2 < samples.size() ? read : samples;
     }
 
     /**

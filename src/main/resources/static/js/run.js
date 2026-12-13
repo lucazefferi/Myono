@@ -144,6 +144,12 @@
     closed.movingMs = run.wholeMovingMs || 0;
     closed.meters = run.wholeMeters || 0;
     closed.pauses = run.wholePauses || 0;
+    // Il passo si ferma allo stesso momento: un punto dopo la chiusura il server lo rifiuterebbe, con tutto il passo.
+    if (isTrail(run.trail)) {
+      closed.trail = run.trail.filter(function (point) {
+        return run.startedAt + point[0] * 1000 <= closed.stoppedAt && point[1] <= closed.meters;
+      });
+    }
     if (tooLong(closed, limits) || closed.movingMs < SHORTEST_MOVING_MS) {
       return { run: null };
     }
@@ -266,7 +272,15 @@
     'byDistance',
     // L'ultima volta che la pagina ha visto la registrazione dentro i tetti del server (seenWhole): quando, e il tempo in
     // movimento, i metri e le pause di allora. Numeri, come il resto.
-    'wholeAt', 'wholeMovingMs', 'wholeMeters', 'wholePauses'];
+    'wholeAt', 'wholeMovingMs', 'wholeMeters', 'wholePauses',
+    // Il passo (13/12): coppie [secondi da START, metri fatti], un punto ogni trailStep secondi. Numeri, mai una
+    // posizione: le coordinate restano in track e se ne vanno con il GPS.
+    'trail', 'trailStep'];
+
+  /** Al piu' tanti punti del passo (LiveWorkoutService.MOST_TRAIL_POINTS): oltre, uno ogni due e il passo raddoppia. */
+  var TRAIL_MOST = 1440;
+  /** Un punto del passo ogni tanti secondi, all'inizio. */
+  var TRAIL_STEP_S = 5;
 
   /**
    * Il nome scritto di «Altro sport» non e' piu' lungo di quello che il server tiene (TextLimits.OTHER_SPORT_NAME, la
@@ -284,7 +298,7 @@
    * dell'atleta.
    */
   var SAVE_KEYS = ['key', 'sport', 'startedAt', 'stoppedAt', 'movingSeconds', 'distanceMeters', 'pauses', 'sentAt',
-    'owner', 'distanceTyped'];
+    'owner', 'distanceTyped', 'trailSeconds', 'trailMeters'];
 
   /**
    * I km scritti a mano (lotto 1b, 10/10): le soglie del server (LiveWorkoutService.FASTEST_RUN_MPS, FASTEST_RIDE_MPS,
@@ -613,7 +627,46 @@
     if (draft.owner !== owner || now - draft.startedAt > DRAFT_LIFE_MS) {
       return { draft: null, forget: true };
     }
+    // Un passo rotto si toglie, la corsa no: senza, si salva con i soli totali.
+    if (draft.trail !== undefined && !isTrail(draft.trail)) {
+      delete draft.trail;
+    }
+    if (draft.trailStep !== undefined && !(Number.isInteger(draft.trailStep) && draft.trailStep >= TRAIL_STEP_S)) {
+      delete draft.trailStep;
+    }
     return { draft: draftOf(draft), forget: false };
+  }
+
+  /** Un passo come lo scrive addToTrail: al piu' TRAIL_MOST coppie di interi non negativi. */
+  function isTrail(trail) {
+    return Array.isArray(trail) && trail.length <= TRAIL_MOST && trail.every(function (point) {
+      return Array.isArray(point) && point.length === 2 && Number.isInteger(point[0]) && point[0] >= 0 &&
+        Number.isInteger(point[1]) && point[1] >= 0;
+    });
+  }
+
+  /**
+   * Un punto del passo (13/12, il grafico del passo vero accanto al battito dell'orologio): i secondi da START e i metri
+   * fatti, al piu' uno ogni trailStep secondi. Oltre TRAIL_MOST punti se ne tiene uno ogni due, l'ultimo compreso, e il
+   * passo raddoppia: una corsa di cinque ore sta nello stesso corpo di una di due.
+   */
+  function addToTrail(run, at) {
+    var second = Math.floor((at - run.startedAt) / 1000);
+    if (!(second >= 0)) {
+      return;
+    }
+    var trail = run.trail || (run.trail = []);
+    var step = run.trailStep || TRAIL_STEP_S;
+    var last = trail.length ? trail[trail.length - 1] : null;
+    if (last && second - last[0] < step) {
+      return;
+    }
+    var meters = Math.max(Math.floor(run.meters), last ? last[1] : 0);
+    trail.push([second, meters]);
+    if (trail.length > TRAIL_MOST) {
+      run.trail = trail.filter(function (point, index) { return index % 2 === 0; });
+      run.trailStep = step * 2;
+    }
   }
 
   /**
@@ -807,8 +860,15 @@
       pauses: run.pauses,
       sentAt: Math.round(now),
       owner: run.owner,
-      distanceTyped: !withoutDistance && typed > 0
+      distanceTyped: !withoutDistance && typed > 0,
+      // Il passo, solo con i metri del GPS: senza distanza, o con i km scritti, non c'e' un passo da mostrare.
+      trailSeconds: null,
+      trailMeters: null
     };
+    if (!withoutDistance && !(typed > 0) && meters !== null && isTrail(run.trail) && run.trail.length >= 2) {
+      body.trailSeconds = run.trail.map(function (point) { return point[0]; });
+      body.trailMeters = run.trail.map(function (point) { return Math.min(point[1], meters); });
+    }
     var only = {};
     SAVE_KEYS.forEach(function (key) { only[key] = body[key]; });
     return only;
@@ -1108,7 +1168,8 @@
       worthGoingBackTo: worthGoingBackTo, TYPED: TYPED,
       targetReached: targetReached, draftOf: draftOf, readDraft: readDraft, unsavedRun: unsavedRun,
       endOf: endOf,
-      anotherTabHasIt: anotherTabHasIt, takenOver: takenOver, saveBody: saveBody, savedRedirect: savedRedirect,
+      anotherTabHasIt: anotherTabHasIt, takenOver: takenOver, saveBody: saveBody, addToTrail: addToTrail,
+      TRAIL_MOST: TRAIL_MOST, savedRedirect: savedRedirect,
       reopenedFor: reopenedFor, wrongPageFor: wrongPageFor, homeCard: homeCard, draftAddress: draftAddress,
       counterLabel: counterLabel, decimals: decimals, byTime: byTime, measureAgain: measureAgain,
       drawnFor: drawnFor, tooLong: tooLong, seenWhole: seenWhole, wholeFromLastSeen: wholeFromLastSeen,
@@ -1596,6 +1657,7 @@
       if (next.add > 0) {
         run.meters += next.add;
         recent.push({ t: fix.t, meters: run.meters });
+        addToTrail(run, fix.t);
       }
       if (next.gapMs > 0) {
         // Lo schermo spento, la pagina dietro a un'altra, una galleria: il tratto in linea retta se era possibile, o niente.

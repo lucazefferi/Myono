@@ -810,6 +810,25 @@ se l'allenamento l'aveva già (un `.FIT` prima), e `no workout of this athlete i
 mai valori. Il tetto al minuto è quello dei lotti di allenamenti (`WORKOUTS_PER_MINUTE`, sei): tre serie e un lotto per
 lettura ci stanno; un 429 lascia quell'allenamento senza grafico fino all'apertura dopo.
 
+### 6.1decies Il passo della corsa registrata in Myono, e niente passo fatto a blocchi (V288, dal 13/12/2026)
+
+**La V288 cancella** le serie del telefono che hanno velocità o cadenza, sugli allenamenti di Salute o Health Connect senza un
+`.FIT` o un fornitore loro: sono passo e cadenza ricostruiti dai blocchi di minuti che Garmin Connect scrive nel telefono
+(DECISIONI 2026-12-13 (8)). Al più qualche migliaio di righe, con `statement_timeout` di cinque minuti. Il telefono le rimanda
+alla prossima apertura dell'app, senza quei due; il battito torna com'era. E aggiunge `activities.series_from_live`, vuota.
+**Niente da fare a mano**, e nessuna versione nuova dell'app: `run.js` arriva dal server.
+
+**Cosa guardare nel registro**: `dropped as chunks of minutes, not readings (speed, cadence)` - una serie del telefono che non si
+disegna, ed è giusto; `Live run … : pace of N points` - una corsa di Myono che porta il suo passo; `its trail did not hold` - una
+traccia che non ha passato i controlli, e la corsa salvata senza (se compare spesso, c'è un difetto in `run.js`). Solo id e
+numeri di punti, mai una posizione: la traccia non ne ha.
+
+**Dopo il rilascio:** il corpo di «Salva allenamento» ha due campi nuovi, e il lettore severo rifiuterebbe quello di una pagina
+aperta prima: lo legge `LiveWorkoutController.RunBodyBefore` (`RUN_READER_BEFORE`), con la riga `Live run sent with the body of
+before 13/12, without the trail`. **Si toglie 48 ore dopo il deploy `SUCCESS`** (la vita della copia sul telefono), quando la
+riga non compare più: il record, il lettore, la riga e il caso `theBodyOfBeforeStillSaves`. Il corpo del lotto 1 (senza
+`distanceTyped`) da oggi è un 400.
+
 ### 6.1septies Ogni serie di un allenamento dal telefono (dal 13/12/2026)
 
 Nessuna migrazione. **Niente da fare a mano sul server**: `POST /api/health/series` accetta da subito gli elenchi nuovi
@@ -1146,7 +1165,7 @@ un'immagine di prima ignora la colonna, e una corsa con i km a mano vi si vede c
 corsa aperta col lotto 1b manda `distanceTyped`, che il lettore severo di prima rifiuta (400, «eliminalo e riprova»): chi ha
 una corsa a metà la perde. Si annulla quindi solo se serve davvero, e chi corre ricarica la pagina prima di salvare. Niente da
 fare su Railway. **Dopo il rilascio:**
-- **Il corpo di prima del salvataggio si toglie dal 13/10 alle 02:08** (48 ore dopo il deploy `SUCCESS` dell'11/10 alle 02:08,
+- *(Dal 13/12 `RunBodyBefore` legge il corpo del lotto 1b, e si toglie con la 6.1decies.)* **Il corpo di prima del salvataggio si toglie dal 13/10 alle 02:08** (48 ore dopo il deploy `SUCCESS` dell'11/10 alle 02:08,
   ora italiana: la vita della copia sul telefono), e quando nel registro non compare piu' `Live run sent with the body of before lot 1b`:
   `LiveWorkoutController.RunBodyBefore` e `RUN_READER_BEFORE`, che leggono «Salva allenamento» da una pagina aperta prima del
   lotto 1b; con la prova `theBodyOfBeforeStillSaves` e la riga del registro. Promemoria in `docs/lavoro/DA-FARE.md` §40.

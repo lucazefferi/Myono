@@ -54,8 +54,12 @@ public class LiveWorkoutController {
 
     private static final Logger log = LoggerFactory.getLogger(LiveWorkoutController.class);
 
-    /** Il corpo di un salvataggio: sette numeri e una chiave stanno in duecento byte; quattro KiB sono il tetto. */
-    static final int MOST_BYTES = 4096;
+    /**
+     * Il corpo di un salvataggio: sette numeri e una chiave stanno in duecento byte, e dal 13/12 il passo della corsa,
+     * al più {@code LiveWorkoutService.MOST_TRAIL_POINTS} coppie di interi da una dozzina di byte, sotto i diciotto KiB;
+     * trentadue sono il tetto.
+     */
+    static final int MOST_BYTES = 32_768;
 
     /**
      * Il corpo delle ripetute (lotto 2): i numeri della corsa e tre per serie, al piu' {@code RunSteps.MOST_STEPS} serie -
@@ -109,10 +113,10 @@ public class LiveWorkoutController {
     private static final ObjectReader INTERVALS_READER_BEFORE = strictReaderFor(IntervalsBodyBefore.class);
 
     /**
-     * Il corpo del lotto 1, senza il segno dei km a mano, con lo stesso lettore: lo manda una pagina aperta prima del
-     * rilascio del lotto 1b, con una corsa a meta'. Da togliere quando una copia sul telefono di prima non puo' piu'
-     * esistere - 48 ore dopo il deploy, {@link LiveWorkoutService#OLDEST_START} - e il registro non mostra piu' la riga
-     * di {@link #parse}, come dice OPERAZIONI.md.
+     * Il corpo senza il passo della corsa, con lo stesso lettore: lo manda una pagina aperta prima del rilascio del 13/12,
+     * con una corsa a metà. Da togliere quando una copia sul telefono di prima non può più esistere - 48 ore dopo il
+     * deploy, {@link LiveWorkoutService#OLDEST_START} - e il registro non mostra più la riga di {@link #parse}, come dice
+     * OPERAZIONI.md. Fino al 13/12 era il corpo del lotto 1, senza il segno dei km a mano.
      */
     private static final ObjectReader RUN_READER_BEFORE = strictReaderFor(RunBodyBefore.class);
 
@@ -336,18 +340,57 @@ public class LiveWorkoutController {
      * @param distanceTyped se {@code distanceMeters} l'ha scritta l'atleta: i km del tapis roulant, dei rulli, della
      *               cyclette, in una corsa senza GPS (lotto 1b, 10/10). Il server non sa se il GPS c'era: controlla i km
      *               come gli altri, e la seduta li dice scritti a mano
+     * @param trailSeconds i secondi da START di ogni punto del passo (13/12), o null
+     * @param trailMeters  i metri fatti a ogni punto, o null: mai una coordinata
      */
     record RunBody(UUID key, String sport, long startedAt, long stoppedAt, int movingSeconds, Integer distanceMeters,
-            int pauses, long sentAt, String owner, boolean distanceTyped) {
+            int pauses, long sentAt, String owner, boolean distanceTyped, int[] trailSeconds, int[] trailMeters) {
+
+        /** Copies of the arrays: the record keeps what it read. */
+        RunBody {
+            trailSeconds = trailSeconds == null ? null : trailSeconds.clone();
+            trailMeters = trailMeters == null ? null : trailMeters.clone();
+        }
+
+        @Override
+        public int[] trailSeconds() {
+            return trailSeconds == null ? null : trailSeconds.clone();
+        }
+
+        @Override
+        public int[] trailMeters() {
+            return trailMeters == null ? null : trailMeters.clone();
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            return other instanceof RunBody body && java.util.Objects.equals(key, body.key) && sport.equals(body.sport)
+                    && startedAt == body.startedAt && stoppedAt == body.stoppedAt && movingSeconds == body.movingSeconds
+                    && java.util.Objects.equals(distanceMeters, body.distanceMeters) && pauses == body.pauses
+                    && sentAt == body.sentAt && java.util.Objects.equals(owner, body.owner)
+                    && distanceTyped == body.distanceTyped && java.util.Arrays.equals(trailSeconds, body.trailSeconds)
+                    && java.util.Arrays.equals(trailMeters, body.trailMeters);
+        }
+
+        @Override
+        public int hashCode() {
+            return java.util.Objects.hash(key, sport, startedAt, stoppedAt, movingSeconds, distanceMeters, pauses, sentAt,
+                    owner, distanceTyped, java.util.Arrays.hashCode(trailSeconds), java.util.Arrays.hashCode(trailMeters));
+        }
+
+        @Override
+        public String toString() {
+            return "RunBody[" + sport + ", " + (trailSeconds == null ? 0 : trailSeconds.length) + " points]";
+        }
     }
 
-    /** Il corpo del lotto 1, letto da {@link #RUN_READER_BEFORE}: una corsa senza km scritti a mano. */
+    /** Il corpo di prima del 13/12, letto da {@link #RUN_READER_BEFORE}: una corsa senza il passo. */
     record RunBodyBefore(UUID key, String sport, long startedAt, long stoppedAt, int movingSeconds,
-            Integer distanceMeters, int pauses, long sentAt, String owner) {
+            Integer distanceMeters, int pauses, long sentAt, String owner, boolean distanceTyped) {
 
-        RunBody withoutTypedDistance() {
+        RunBody withoutTrail() {
             return new RunBody(key, sport, startedAt, stoppedAt, movingSeconds, distanceMeters, pauses, sentAt, owner,
-                    false);
+                    distanceTyped, null, null);
         }
     }
 
@@ -367,14 +410,11 @@ public class LiveWorkoutController {
                         .map(run -> {
                             String seduta = request.getParameter("seduta");
                             String ownName = ownNameOf(userId, run.sport(), seduta);
-                            if (ownName == null) {
-                                return live.save(userId, run, Instant.now(), LocaleContextHolder.getLocale());
-                            }
                             // La distanza di «Altro sport» la decide il server, dalla seduta dell'indirizzo (15/11).
-                            UUID id = sessionIdOf(seduta);
-                            return id != null && planned.measuredByDistance(userId, id)
-                                    ? live.save(userId, run, Instant.now(), LocaleContextHolder.getLocale(), ownName, true)
-                                    : live.save(userId, run, Instant.now(), LocaleContextHolder.getLocale(), ownName);
+                            UUID id = ownName == null ? null : sessionIdOf(seduta);
+                            boolean byDistance = id != null && planned.measuredByDistance(userId, id);
+                            return live.save(userId, run, Instant.now(), LocaleContextHolder.getLocale(), ownName,
+                                    byDistance, trailOf(parsed));
                         }))));
     }
 
@@ -625,8 +665,8 @@ public class LiveWorkoutController {
 
     /**
      * Il corpo letto, o niente: malformato, o con un campo in piu' o in meno. Quello di adesso, o quello di una pagina
-     * aperta prima del lotto 1b ({@link #RUN_READER_BEFORE}); tutti e due con il lettore severo. Nel registro una riga
-     * quando passa il corpo di prima, senza valori - dice quando si puo' togliere (scan del lotto 1b) -; e nient'altro:
+     * aperta prima del 13/12, senza il passo ({@link #RUN_READER_BEFORE}); tutti e due con il lettore severo. Nel registro una riga
+     * quando passa il corpo di prima, senza valori - dice quando si puo' togliere -; e nient'altro:
      * i messaggi di Jackson contengono i valori.
      */
     static Optional<RunBody> parse(byte[] body) {
@@ -638,12 +678,23 @@ public class LiveWorkoutController {
                 if (before == null) {
                     return Optional.empty();
                 }
-                log.info("Live run sent with the body of before lot 1b");
-                return Optional.of(before.withoutTypedDistance());
+                log.info("Live run sent with the body of before 13/12, without the trail");
+                return Optional.of(before.withoutTrail());
             } catch (RuntimeException malformed) {
                 return Optional.empty();
             }
         }
+    }
+
+    /** Il passo del corpo, o null quando la pagina non l'ha mandato: lo controlla il servizio. */
+    static LiveWorkoutService.RunTrail trailOf(RunBody parsed) {
+        int[] seconds = parsed.trailSeconds();
+        int[] meters = parsed.trailMeters();
+        if (seconds == null || meters == null) {
+            return null;
+        }
+        return new LiveWorkoutService.RunTrail(java.util.Arrays.stream(seconds).boxed().toList(),
+                java.util.Arrays.stream(meters).boxed().toList());
     }
 
     /** La corsa del corpo, o niente senza una chiave, o con uno sport che non si registra dal vivo. */

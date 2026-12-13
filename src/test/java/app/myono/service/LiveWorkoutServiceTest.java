@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
@@ -231,5 +232,52 @@ class LiveWorkoutServiceTest {
         when(sessions.saveAndFlush(any())).thenThrow(new DataIntegrityViolationException("uq_workout_sessions_client_key"));
 
         assertThat(live.save(ATHLETE, sent, NOW, Locale.ITALIAN).sessionId()).isEqualTo(first);
+    }
+
+    /**
+     * Il passo della corsa (13/12): la distanza a ogni punto, e velocita' e passo sugli ultimi trenta secondi. Mai una
+     * posizione: i punti sono secondi e metri.
+     */
+    @Test
+    @DisplayName("il passo si legge dai secondi e dai metri, e si ferma a una pausa")
+    void aTrailIsItsPace() {
+        LiveWorkoutService.LiveRun sent = run(SportType.RUNNING, 3000, 10_000);
+        var samples = LiveWorkoutService.trailSamples(sent, new LiveWorkoutService.RunTrail(
+                List.of(0, 10, 20, 30, 100, 110), List.of(0, 30, 60, 90, 90, 120))).orElseThrow();
+
+        assertThat(samples).hasSize(6);
+        assertThat(samples.get(0).time()).isEqualTo(sent.startedAt());
+        assertThat(samples.get(0).speedMs()).as("one point is no pace").isNull();
+        assertThat(samples.get(3).speedMs()).isEqualTo(3.0f);
+        assertThat(samples.get(3).paceSecKm()).isCloseTo(333.3f, org.assertj.core.data.Offset.offset(0.1f));
+        assertThat(samples.get(3).distanceM()).isEqualTo(90f);
+        assertThat(samples.get(4).speedMs()).as("after a pause there is no pace").isNull();
+        assertThat(samples).allSatisfy(sample -> {
+            assertThat(sample.heartRate()).isNull();
+            assertThat(sample.altitudeM()).isNull();
+        });
+    }
+
+    @Test
+    @DisplayName("un passo che non regge non si scrive: secondi fermi, metri indietro, oltre la distanza o i km scritti")
+    void aTrailThatDoesNotHoldIsLeftOut() {
+        LiveWorkoutService.LiveRun sent = run(SportType.RUNNING, 3000, 10_000);
+        assertThat(LiveWorkoutService.trailSamples(sent,
+                new LiveWorkoutService.RunTrail(List.of(0, 10, 10), List.of(0, 30, 60)))).isEmpty();
+        assertThat(LiveWorkoutService.trailSamples(sent,
+                new LiveWorkoutService.RunTrail(List.of(0, 10, 20), List.of(0, 30, 20)))).isEmpty();
+        assertThat(LiveWorkoutService.trailSamples(sent,
+                new LiveWorkoutService.RunTrail(List.of(0, 10), List.of(0, 20_000)))).isEmpty();
+        assertThat(LiveWorkoutService.trailSamples(sent,
+                new LiveWorkoutService.RunTrail(List.of(0, 100_000), List.of(0, 30)))).as("past the run's end").isEmpty();
+        assertThat(LiveWorkoutService.trailSamples(sent,
+                new LiveWorkoutService.RunTrail(List.of(0, 10), List.of(0)))).isEmpty();
+        LiveWorkoutService.LiveRun typed = new LiveWorkoutService.LiveRun(sent.key(), sent.sport(), sent.startedAt(),
+                sent.stoppedAt(), sent.movingSeconds(), sent.distanceMeters(), sent.pauses(), sent.phoneNow(), true);
+        assertThat(LiveWorkoutService.trailSamples(typed,
+                new LiveWorkoutService.RunTrail(List.of(0, 10), List.of(0, 30)))).as("typed kilometres").isEmpty();
+        assertThat(LiveWorkoutService.trailSamples(sent,
+                new LiveWorkoutService.RunTrail(List.of(0, 10), List.of(0, 200)))).get()
+                .satisfies(samples -> assertThat(samples.get(1).speedMs()).as("20 m/s is no run").isNull());
     }
 }

@@ -105,6 +105,13 @@ test('a copy of another athlete, an old one or a broken one is forgotten, not re
   assert.equal(run.readDraft(good, 'mine', now + run.DRAFT_LIFE_MS).forget, true);
   assert.equal(run.readDraft('{not json', 'mine', now).forget, true);
   assert.equal(run.readDraft(JSON.stringify({ v: 1, owner: 'mine', sport: 'SWIMMING' }), 'mine', now).forget, true);
+  // Un passo rotto si toglie, la corsa resta (13/12).
+  const broken = run.readDraft(JSON.stringify({ ...JSON.parse(good), trail: [[0, 'x']], trailStep: 2 }), 'mine', now);
+  assert.equal(broken.forget, false);
+  assert.equal(broken.draft.trail, undefined);
+  assert.equal(broken.draft.trailStep, undefined);
+  const kept = run.readDraft(JSON.stringify({ ...JSON.parse(good), trail: [[0, 0], [5, 12]], trailStep: 5 }), 'mine', now);
+  assert.deepEqual(kept.draft.trail, [[0, 0], [5, 12]]);
 });
 
 /*
@@ -180,11 +187,56 @@ test('the save carries the server\'s keys only, whole numbers, and no distance w
   const body = run.saveBody(finished, 3605000, false);
   assert.deepEqual(Object.keys(body), run.SAVE_KEYS);
   assert.deepEqual(body, { key: 'k', sport: 'TRAIL', startedAt: 1000, stoppedAt: 3601001, movingSeconds: 3000,
-    distanceMeters: 8022, pauses: 2, sentAt: 3605000, owner: 'impronta', distanceTyped: false });
+    distanceMeters: 8022, pauses: 2, sentAt: 3605000, owner: 'impronta', distanceTyped: false, trailSeconds: null,
+    trailMeters: null });
   assert.equal(run.saveBody({ ...finished, movingMs: 3000900 }, 0, false).movingSeconds, 3000,
     'the server truncates the duration: rounded up, the moving time could pass it');
   assert.equal(run.saveBody({ ...finished, meters: 0 }, 0, false).distanceMeters, null);
   assert.equal(run.saveBody(finished, 0, true).distanceMeters, null);
+});
+
+/*
+ * Il passo (13/12): secondi e metri, mai una posizione. Un punto ogni cinque secondi, al piu' TRAIL_MOST: oltre, uno ogni due
+ * e il passo raddoppia. Va con i soli metri del GPS: con i km scritti o senza distanza non parte.
+ */
+test('the trail keeps seconds and metres, one point a step, and halves past its most', () => {
+  const t = { startedAt: 0, meters: 0 };
+  for (let s = 0; s <= 60; s++) {
+    t.meters = s * 3.2;
+    run.addToTrail(t, s * 1000);
+  }
+  assert.deepEqual(t.trail.map((p) => p[0]), [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]);
+  assert.deepEqual(t.trail[1], [5, 16]);
+  assert.ok(t.trail.every((p) => p.length === 2 && Number.isInteger(p[0]) && Number.isInteger(p[1])), 'numbers only');
+  const long = { startedAt: 0, meters: 0 };
+  for (let s = 0; s <= (run.TRAIL_MOST + 1) * 5; s += 5) {
+    long.meters = s * 3;
+    run.addToTrail(long, s * 1000);
+  }
+  assert.ok(long.trail.length <= run.TRAIL_MOST, 'never past its most');
+  assert.equal(long.trailStep, 10, 'and the step doubles');
+  run.addToTrail(long, (long.trail[long.trail.length - 1][0] + 5) * 1000);
+  assert.ok(long.trail.length <= run.TRAIL_MOST);
+});
+
+test('a run closed at its last sight keeps the trail up to there', () => {
+  const long = { key: 'k', sport: 'RUNNING', phase: 'paused', startedAt: 0, stoppedAt: 9000000, movingMs: 5000000,
+    pauses: 0, meters: 20000, wholeAt: 1800000, wholeMovingMs: 1700000, wholeMeters: 5000, wholePauses: 0,
+    trail: [[0, 0], [600, 1500], [1800, 5000], [3000, 9000]] };
+  const closed = run.closedWhole(long, { movingS: 3600, elapsedS: 7200 });
+  assert.deepEqual(closed.run.trail, [[0, 0], [600, 1500], [1800, 5000]]);
+  assert.equal(long.trail.length, 4, 'the run itself is left as it was');
+});
+
+test('the save carries the trail only with the GPS metres', () => {
+  const finished = { key: 'k', sport: 'RUNNING', startedAt: 0, stoppedAt: 60000, movingMs: 60000, pauses: 0,
+    meters: 200.4, owner: 'o', trail: [[0, 0], [5, 17], [10, 34], [60, 205]] };
+  const body = run.saveBody(finished, 61000, false);
+  assert.deepEqual(body.trailSeconds, [0, 5, 10, 60]);
+  assert.deepEqual(body.trailMeters, [0, 17, 34, 200], 'never past the distance it saves');
+  assert.equal(run.saveBody(finished, 0, true).trailSeconds, null, 'without distance, no trail');
+  assert.equal(run.saveBody({ ...finished, trail: [[0, 0]] }, 0, false).trailSeconds, null, 'one point is no pace');
+  assert.equal(run.saveBody({ ...finished, trail: [[0, 'x']] }, 0, false).trailSeconds, null, 'a broken trail stays home');
 });
 
 test('only a session of ours counts as saved', () => {
