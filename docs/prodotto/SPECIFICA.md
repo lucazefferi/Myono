@@ -4856,7 +4856,7 @@ informativo senza vendor lock-in.
   un pezzo del nome con cui si è iscritta, dalle prime due lettere, senza maiuscole né accenti, al più 20 risultati. Anche chi
   ha 16 o 17 anni si cerca per nome.
 - **I nuovi follower**: chi ha cominciato a seguire dopo l'ultima apertura della pagina è contato in una pastiglia rossa con
-  la sagoma e il numero, in basso a destra dell'icona del profilo (toccata apre il menu) e accanto a «Follower» nel menu; sulla
+  la sagoma e il numero, in alto a destra dell'icona del menu nella barra in basso (toccata apre il menu) e accanto a «Follower» nel menu; sulla
   pagina la sua riga dice «Nuovo». Aprendo la pagina il conto torna a zero.
 - **Bloccare**: dal profilo, in fondo, con la conferma. Toglie i follow nei due versi, e chi è bloccato non trova più, non apre e non segue
   chi l'ha bloccato. Si sblocca dalla piega «Bloccati» in fondo alla pagina.

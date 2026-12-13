@@ -61473,8 +61473,9 @@ mette quando gli account diventano decine di migliaia.
 ricerca, «Ti seguono» e «Segui». La pagina resta `/persone`.
 
 **Il segno rosso dei nuovi follower**: una pastiglia rossa con la sagoma e il numero (99+ oltre), come quella di Instagram, in
-basso a destra dell'icona del profilo nella barra in alto, e la stessa accanto a «Follower» nel menu. Toccata sul profilo apre il
-menu laterale. È nuovo chi ha cominciato a seguire dopo l'ultima volta che l'atleta ha aperto la pagina (`users.followers_seen_at`,
+alto a destra dell'icona del menu nella barra in basso, e la stessa accanto a «Follower» nel menu: toccata apre il menu
+laterale. Il primo giro l'aveva messa sull'icona del profilo in alto, leggendo «icona profilo»; Luca, cerchiando l'angolo
+dell'icona del menu: *«Ti ho detto qua»*. È nuovo chi ha cominciato a seguire dopo l'ultima volta che l'atleta ha aperto la pagina (`users.followers_seen_at`,
 V287; un account non attivo non conta): aprendo la pagina il segno sparisce, e le righe di chi è arrivato nel frattempo dicono
 «Nuovo», nel colore dell'accento. Il conto è una query sola per pagina, saltata per le richieste HTMX (`NewFollowersAdvice`).
 
