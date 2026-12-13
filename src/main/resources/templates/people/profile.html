@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   A person's profile (13/12), from a shared link or a row of «Follower»: one main command, and «Togli dai follower» and «Blocca»
-  small underneath. No workouts yet: they come with step 2.
+  small underneath. A follower also sees the age, the disciplines and the newest workouts (13/12, `ProfileRecap`).
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -18,12 +18,28 @@
          th:text="#{${peopleRefused}}">Not now.</div>
 
     <section class="card follow-profile">
-        <th:block th:replace="~{fragments/person-face :: face(${who}, true)}"></th:block>
+        <button class="follow-face-open" type="button" th:if="${who.photoAt() != null}" data-sheet-open="foto-profilo"
+                th:attr="aria-label=#{people.photo.open(${who.name()})}">
+            <th:block th:replace="~{fragments/person-face :: face(${who}, true)}"></th:block>
+        </button>
+        <th:block th:unless="${who.photoAt() != null}">
+            <th:block th:replace="~{fragments/person-face :: face(${who}, true)}"></th:block>
+        </th:block>
         <h1 class="page-title" th:text="${who.name()}">Marco Rossi</h1>
         <p class="follow-profile-sub">
             <span class="follow-profile-back" th:if="${who.followsMe() and !who.iBlocked()}"
                   th:text="#{people.followsYou}">follows you</span>
         </p>
+
+        <p class="follow-profile-age" th:if="${recap.age() != null}" th:text="#{people.age(${recap.age()})}">32 anni</p>
+        <ul class="follow-sports" th:if="${!#lists.isEmpty(recap.sports())}">
+            <li th:each="sport : ${recap.sports()}" th:with="iconOf=${T(app.myono.model.SportType).iconFor(sport)}">
+                <span class="sport-ink" th:attr="data-sport=${#strings.toLowerCase(sport)}">
+                    <th:block th:replace="~{fragments/icons :: icon(${iconOf})}"></th:block>
+                </span>
+                <span th:text="#{'sport.' + ${#strings.toLowerCase(sport)}}">Run</span>
+            </li>
+        </ul>
 
         <form class="follow-wide" method="post" th:if="${who.iBlocked()}"
               th:action="@{'/persone/p/' + ${who.code()} + '/sblocca'}">
@@ -61,6 +77,29 @@
                         th:text="#{people.block}">Block</button>
             </form>
         </div>
+    </section>
+
+    <dialog class="photo-view" id="foto-profilo" th:if="${who.photoAt() != null}"
+            th:attr="aria-label=#{people.photo.open(${who.name()})}">
+        <img class="photo-view-img" alt="" loading="lazy" decoding="async"
+             th:src="@{/persone/p/{c}/foto(c=${who.code()},v=${who.photoAt()})}">
+        <button class="orb-x" type="button" data-sheet-close th:attr="aria-label=#{people.photo.close}">
+            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+        </button>
+    </dialog>
+
+    <section class="card home-section follow-recent" th:unless="${who.iBlocked()}" aria-labelledby="follow-recent-title">
+        <h2 class="home-section-title" id="follow-recent-title" th:text="#{home.section.recent}">Attività recenti</h2>
+        <p class="muted" th:unless="${recap.visible()}" th:text="#{people.recent.locked(${who.name()})}">Follow to see.</p>
+        <p class="muted" th:if="${recap.visible() and #lists.isEmpty(recap.workouts())}"
+           th:text="#{people.recent.none}">Nothing yet.</p>
+        <th:block th:if="${recap.visible()}">
+            <th:block th:each="done : ${recap.workouts()}">
+                <div th:replace="~{fragments/follow-workouts :: row(${done})}"></div>
+            </th:block>
+            <a class="btn btn-secondary follow-recent-all" th:if="${recap.more()}"
+               th:href="@{'/persone/p/' + ${who.code()} + '/allenamenti'}" th:text="#{lastSession.allHistory}">All workouts</a>
+        </th:block>
     </section>
 </main>
 </body>

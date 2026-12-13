@@ -4861,9 +4861,10 @@ informativo senza vendor lock-in.
 > **[v4.785] (2026-12-13)** La voce si chiama «Follower» ed è sua nel menu, non più in «Account»; il nome utente non c'è più e si
 > cerca il nome dell'iscrizione; il segno rosso dei nuovi follower sul profilo e nel menu (DECISIONI 2026-12-13 (7)).
 
-- **Dove:** «Follower», voce sua del menu laterale subito sotto la home (`/persone`). In cima la ricerca per nome, sotto il proprio
-  nome con «Condividi il profilo» (la condivisione del telefono, o la copia del link), poi le due liste «Ti seguono» e «Segui»,
-  dieci righe per pagina con il pager di casa.
+- **Dove:** «Follower», voce sua del menu laterale subito sotto la home (`/persone`). In cima la ricerca per nome con «Cerca» e
+  «Tutti» (ogni atleta visibile in ordine di nome, dieci per pagina), sotto il proprio nome con «Condividi il profilo» (la
+  condivisione del telefono, o la copia del link), poi le due liste «Ti seguono» e «Segui», dieci righe per pagina con il pager
+  di casa. Accanto al nome di ogni persona, in ogni elenco, la sagoma delle due persone con quanti la seguono (solo account attivi).
 - **Seguire è diretto**: un tocco su «Segui», senza chiedere; chi è seguito vede «Ricambia» sulla riga e segue a sua volta.
   «Segui già» toccato smette di seguire; la X su una riga di «Ti seguono» toglie quel follower. Al più 500 persone seguite.
 - **Trovare una persona**: dal link del suo profilo (`/persone/p/{codice}`, un codice a caso per account, mai l'id) o cercando
@@ -4875,13 +4876,20 @@ informativo senza vendor lock-in.
 - **Bloccare**: dal profilo, in fondo, con la conferma. Toglie i follow nei due versi, e chi è bloccato non trova più, non apre e non segue
   chi l'ha bloccato. Si sblocca dalla piega «Bloccati» in fondo alla pagina.
 - **Cosa vede un altro atleta**: il nome che si mostra, la foto del profilo se è stata caricata (sulle righe e sul
-  profilo, al posto dell'iniziale; servita da `/persone/p/{codice}/foto` solo dove il profilo si apre) e chi segue chi.
-  **Niente degli allenamenti** finché non c'è il passo 2 (DA-FARE §124), e mai dolori, peso, check-up, battito, note, referti
-  o la chat.
+  profilo, al posto dell'iniziale; servita da `/persone/p/{codice}/foto` solo dove il profilo si apre; toccata sul profilo si apre
+  grande) e chi segue chi. **Chi lo segue vede anche** l'età (per tutti, anche a 16-17 anni), le discipline dichiarate e
+  «Attività recenti»: gli ultimi cinque allenamenti nelle righe della home (sagoma, nome, giorno, ora e provenienza), con le
+  sagome dei muscoli per una palestra fatta in Myono e, per gli altri, la linea rossa del battito durante l'allenamento (24
+  medie, una query per pagina) accanto ai km o, senza distanza, alla durata. «Tutti gli allenamenti» li elenca dieci per pagina
+  (`/persone/p/{codice}/allenamenti`; chi non segue torna al profilo). Le righe non si aprono. Mai dolori, peso, check-up, sonno,
+  battito a riposo, HRV, note, referti o la chat. Niente avviso a chi c'è già e niente «Nascondi» sul singolo allenamento
+  (Luca, 13/12).
+  > **[v4.788] (2026-12-13)** Diceva «Niente degli allenamenti finché non c'è il passo 2»: il passo 2 è fatto.
 - **Limiti**: 120 azioni l'ora, 30 ricerche al minuto. Un account non attivo non si trova, non si apre e non conta fra i nuovi.
 - **Dati**: `follows` e `follow_blocks` (V286) cadono con l'uno o con l'altro account; il reset li tiene, come il profilo;
   l'esportazione porta chi l'atleta segue e chi ha bloccato, con il nome dell'altro e mai il suo id. `users.followers_seen_at`
-  (V287) è l'ultima apertura della pagina. Informativa 1.43.
+  (V287) è l'ultima apertura della pagina. Informativa 1.44. La foto del profilo si salva a 768 pixel (fino al 13/12 a 256,
+  sfocata aperta grande); quelle di prima restano com'erano.
 
 ## 2.3 Flussi funzionali chiave
 

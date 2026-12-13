@@ -26,7 +26,7 @@ class ThePeoplePagesRenderTest {
     private static final Instant SEEN = Instant.parse("2026-12-13T10:00:00Z");
 
     private static Person marco(boolean iFollow, boolean followsMe) {
-        return new Person(UUID.randomUUID(), "0123456789ab", "Marco Rossi", iFollow, followsMe, false, null, null);
+        return new Person(UUID.randomUUID(), "0123456789ab", "Marco Rossi", iFollow, followsMe, false, null, null, 0);
     }
 
     private static String page(PeopleService.Page people) {
@@ -37,7 +37,7 @@ class ThePeoplePagesRenderTest {
 
     private static PeopleService.Page followers(List<Person> rows) {
         return new PeopleService.Page(new PeopleMe("Luca Zefferi", "abcdef012345", rows.size(), 0, 0), Tab.FOLLOWERS, rows,
-                0, false, "", List.of(), false, false, List.of(), SEEN);
+                0, false, "", List.of(), false, false, List.of(), SEEN, null, 0, false);
     }
 
     @Test
@@ -56,7 +56,7 @@ class ThePeoplePagesRenderTest {
     @DisplayName("chi segui già ha «Segui già», che smette con una conferma, e senza la X fra chi segui")
     void someoneYouFollow() {
         PeopleService.Page following = new PeopleService.Page(new PeopleMe("Luca", "abcdef012345", 0, 1, 0), Tab.FOLLOWING,
-                List.of(marco(true, false)), 0, false, "", List.of(), false, false, List.of(), SEEN);
+                List.of(marco(true, false)), 0, false, "", List.of(), false, false, List.of(), SEEN, null, 0, false);
         String page = page(following);
 
         assertThat(page).contains("Segui già").contains("/persone/p/0123456789ab/smetti")
@@ -75,9 +75,9 @@ class ThePeoplePagesRenderTest {
     @DisplayName("chi ti segue da dopo l'ultima visita ha «Nuovo», chi c'era già no")
     void theNewOnesSaySo() {
         Person fresh = new Person(UUID.randomUUID(), "0123456789ab", "Marco", false, true, false,
-                SEEN.plusSeconds(60), null);
+                SEEN.plusSeconds(60), null, 0);
         Person old = new Person(UUID.randomUUID(), "ba9876543210", "Elena", false, true, false,
-                SEEN.minusSeconds(60), null);
+                SEEN.minusSeconds(60), null, 0);
 
         String page = page(followers(List.of(fresh, old)));
         assertThat(page.split("follow-new\"", -1)).as("una sola riga nuova").hasSize(2);
@@ -88,6 +88,7 @@ class ThePeoplePagesRenderTest {
     @DisplayName("il profilo: un comando solo, e «Blocca» piccolo sotto")
     void theProfile() {
         Map<String, Object> model = new HashMap<>();
+        model.put("recap", app.myono.dto.ProfileRecap.hidden());
         model.put("person", marco(false, true));
         String page = TemplatePages.main("people/profile", model);
 
@@ -99,7 +100,8 @@ class ThePeoplePagesRenderTest {
     @DisplayName("un profilo bloccato ha solo «Sblocca»")
     void aBlockedProfile() {
         Map<String, Object> model = new HashMap<>();
-        model.put("person", new Person(UUID.randomUUID(), "0123456789ab", "Marco", false, false, true, null, null));
+        model.put("recap", app.myono.dto.ProfileRecap.hidden());
+        model.put("person", new Person(UUID.randomUUID(), "0123456789ab", "Marco", false, false, true, null, null, 0));
         String page = TemplatePages.main("people/profile", model);
 
         assertThat(page).contains("/sblocca").doesNotContain("/segui\"").doesNotContain("/blocca\"");
@@ -109,14 +111,15 @@ class ThePeoplePagesRenderTest {
     @DisplayName("chi ha caricato la foto profilo ha la sua foto sulla riga e sul profilo, chi no l'iniziale")
     void theFaceIsTheirPhoto() {
         Person withPhoto = new Person(UUID.randomUUID(), "0123456789ab", "Marco Rossi", false, true, false,
-                null, 1765600000L);
-        Person without = new Person(UUID.randomUUID(), "ba9876543210", "Elena", false, true, false, null, null);
+                null, 1765600000L, 0);
+        Person without = new Person(UUID.randomUUID(), "ba9876543210", "Elena", false, true, false, null, null, 0);
 
         String list = page(followers(List.of(withPhoto, without)));
         assertThat(list).contains("src=\"/persone/p/0123456789ab/foto?v=1765600000\"")
                 .doesNotContain("/persone/p/ba9876543210/foto").contains(">E</span>");
 
         Map<String, Object> model = new HashMap<>();
+        model.put("recap", app.myono.dto.ProfileRecap.hidden());
         model.put("person", withPhoto);
         assertThat(TemplatePages.main("people/profile", model))
                 .containsPattern("<img[^>]*follow-face-big[^>]*/persone/p/0123456789ab/foto\\?v=1765600000");

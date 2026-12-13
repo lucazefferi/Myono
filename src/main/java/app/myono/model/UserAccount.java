@@ -172,7 +172,7 @@ public class UserAccount {
      * che le due pagine scrivono in cima ({@code TheConsentNamesTheTextItWasGivenToTest} le tiene
      * uguali). Chi cambia il testo la alza.
      */
-    public static final String POLICY_VERSION = "1.43";
+    public static final String POLICY_VERSION = "1.44";
 
     /**
      * The set of phone readings the application has (V279): 1 until 09/12, 2 with resting heart rate and HRV. Raise it

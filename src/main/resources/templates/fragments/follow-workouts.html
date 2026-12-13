@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!--
+  The workouts another athlete sees on a profile (13/12): the home's folded rows («Il giorno prima»), never their tiles. The
+  sport, its name, the day and the time and where it came from; on the right the muscles of a gym workout, and for the rest
+  the line of the heart rate with the km beside it (Luca: «Km e battito, così se non c'è battito ci sono comunque i km»),
+  or the duration where there is no distance. Not a link: a follower has no page of somebody else's workout.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<div th:fragment="row(block)" class="last-session-block follow-workout">
+    <div class="record-tile last-session-row">
+        <div class="record-open">
+            <span class="last-session-ico sport-ink" th:attr="data-sport=${block.sportSuffix()}">
+                <th:block th:replace="~{fragments/icons :: icon(${block.iconName()})}"></th:block>
+            </span>
+            <span class="record-head">
+                <span class="record-what"
+                      th:text="${block.ownName()} ?: #{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}">Run</span>
+                <span class="record-sub last-session-sub">
+                    <span th:text="${when.format(block.activity().startTime(), 'd MMM')} + ' · ' + ${when.format(block.activity().startTime(), 'HH:mm')}">10 dic · 07:10</span>
+                    <span class="last-session-source" th:text="#{${block.activity().sourceKey()}}">Garmin</span>
+                </span>
+            </span>
+        </div>
+        <div class="follow-workout-pic" th:if="${block.muscles() != null}" th:with="map=${block.muscles()}" aria-hidden="true">
+            <svg th:each="view : ${ {'front', 'back'} }" xmlns="http://www.w3.org/2000/svg"
+                 th:with="w=${map.width(view, false)}, h=${map.height(view, false)}"
+                 th:attr="viewBox='0 0 ' + ${w} + ' ' + ${h}">
+                <image x="0" y="0" th:attr="href=@{${map.image(view, false)}}, width=${w}, height=${h}"/>
+                <path th:each="shape : ${map.shapes(view, false)}" th:attr="d=${shape.path()}, fill=${shape.colour()}"/>
+            </svg>
+        </div>
+        <span class="follow-workout-figure" th:if="${block.muscles() == null}">
+            <svg class="follow-workout-heart" th:if="${block.heart() != null}" xmlns="http://www.w3.org/2000/svg"
+                 aria-hidden="true" preserveAspectRatio="none" th:attr="viewBox=${block.heart().viewBox()}">
+                <path th:attr="d=${block.heart().path()}"/>
+            </svg>
+            <span th:text="${block.activity().distanceMeters() != null} ? ${#numbers.formatDecimal(block.activity().distanceMeters() / 1000.0, 1, 1)} + ' km' : (${block.showsDuration()} ? ${block.describeDuration()} : '')">6,0 km</span>
+        </span>
+    </div>
+</div>
+</body>
+</html>

@@ -75,10 +75,10 @@ class ProfilePhotoServiceTest {
         assertThat(Math.max(decoded.getWidth(), decoded.getHeight()))
                 .isEqualTo(ProfilePhotoService.MAX_EDGE_PX);
         // The aspect ratio survives: 4:3 in, 4:3 out, so nobody comes out stretched.
-        assertThat(decoded.getWidth()).isEqualTo(256);
-        assertThat(decoded.getHeight()).isEqualTo(192);
-        // "Not high quality" in bytes: a coin-sized avatar has no business being 100 kB.
-        assertThat(stored.length).isLessThan(40_000);
+        assertThat(decoded.getWidth()).isEqualTo(768);
+        assertThat(decoded.getHeight()).isEqualTo(576);
+        // Big enough to open full screen, still far from the 2400 pixels that arrived.
+        assertThat(stored.length).isLessThan(200_000);
     }
 
     @Test

@@ -45,6 +45,8 @@ public class FollowRepository {
                    EXISTS (SELECT 1 FROM follows f WHERE f.user_id = u.id AND f.followed_id = ?) AS follows_me,
                    EXISTS (SELECT 1 FROM follow_blocks b WHERE b.user_id = ? AND b.blocked_id = u.id) AS i_blocked,
                    (SELECT extract(epoch FROM ph.updated_at)::bigint FROM user_photos ph WHERE ph.user_id = u.id) AS photo_at,
+                   (SELECT count(*) FROM follows c WHERE c.followed_id = u.id AND EXISTS
+                     (SELECT 1 FROM users o WHERE o.id = c.user_id AND o.account_status = 'ACTIVE')) AS followers,
             """;
 
     private final JdbcTemplate jdbc;
@@ -117,6 +119,16 @@ public class FollowRepository {
         return jdbc.query(PERSON + " NULL::timestamptz AS since FROM users u WHERE translate(lower(u.display_name), '"
                 + ACCENTED + "', '" + PLAIN + "') LIKE ? AND u.id <> ? AND " + VISIBLE + " ORDER BY u.display_name, u.id LIMIT ?",
                 FollowRepository::person, viewer, viewer, viewer, inside, viewer, viewer, viewer, most);
+    }
+
+    /**
+     * Every athlete the viewer may see, one page in the order of the name (Luca, 13/12: «la ricerca deve far vedere tutti
+     * gli utenti, bottone "tutti"»), the viewer and the blocked left out.
+     */
+    public List<Person> everyone(UUID viewer, int offset, int most) {
+        return jdbc.query(PERSON + " NULL::timestamptz AS since FROM users u WHERE u.id <> ? AND " + VISIBLE
+                + " ORDER BY lower(u.display_name), u.id OFFSET ? LIMIT ?",
+                FollowRepository::person, viewer, viewer, viewer, viewer, viewer, viewer, offset, most);
     }
 
     /** The accented letters a name folds, one to one with {@link #PLAIN}, the same in SQL and in {@link #folded}. */
@@ -222,6 +234,6 @@ public class FollowRepository {
         return new Person(rs.getObject("id", UUID.class), rs.getString("profile_code"), rs.getString("display_name"),
                 rs.getBoolean("i_follow"), rs.getBoolean("follows_me"),
                 rs.getBoolean("i_blocked"), since == null ? null : since.toInstant(),
-                rs.getObject("photo_at") == null ? null : rs.getLong("photo_at"));
+                rs.getObject("photo_at") == null ? null : rs.getLong("photo_at"), rs.getInt("followers"));
     }
 }

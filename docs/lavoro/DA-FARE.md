@@ -5889,7 +5889,7 @@ se è pronta, e al ritorno dal sottofondo la ritrova. La proposta resta sul serv
 l'attesa, che chiede ogni due secondi se è pronta; la pagina riaperta la ritrova. **Resta**: «Rifai la proposta» (la casella
 sotto la proposta) aspetta ancora nella richiesta; la stessa strada vale anche per lei, quando servirà.
 
-## 124. «Persone»: i follower, a passi — *passo 1 fatto il 13/12 (DECISIONI 2026-12-13 (6)); dal 2 in poi da fare*
+## 124. «Persone»: i follower, a passi — *passi 1 e 2 fatti il 13/12 (DECISIONI 2026-12-13 (6) e (10)); dal 3 in poi da fare*
 
 Luca, 13/12: *«Dobbiamo implementare follow tra utenti b2c, riprendi bozza ed elabora un piano di implementazione in step»*. La
 bozza era la §106 punto 7 del DA-FARE del ramo `value-proposition-retention` (mai unito; su `main` la §106 è un’altra voce), con l'amicizia reciproca; Luca l'ha cambiata in
@@ -5901,10 +5901,10 @@ al più 500 persone seguite.
 
 1. **Chi segue chi** — *fatto il 13/12*: «Follower», voce sua del menu, la ricerca per nome, la foto del profilo, il link del
    profilo, seguire, ricambiare, togliere un follower, bloccare, e il segno rosso dei nuovi follower. Informativa 1.43.
-2. **Cosa vede chi ti segue**: la sua pagina del profilo mostra gli allenamenti fatti, solo sport, data, durata e il numero
-   principale (km, tonnellaggio o tempo), dieci per pagina; «Nascondi a chi mi segue» sul singolo allenamento. Mai dolori,
-   peso, check-up, battito, HRV, note, referti, analisi o la chat. È il passo che cambia l'informativa (1.44): chi l'ha già
-   accettata lo vede detto prima che succeda.
+2. **Cosa vede chi ti segue** — *fatto il 13/12*: sul profilo l'età, le discipline e «Attività recenti» con le righe della home
+   (i muscoli per la palestra, la linea del battito e i km per il resto), «Tutti gli allenamenti» dieci per pagina, la foto
+   grande al tocco, «Tutti» nella ricerca e il numero di follower accanto ai nomi. Informativa 1.44. Luca ha deciso niente
+   avviso a chi c'è già e niente «Nascondi a chi mi segue».
 3. **Il carosello in Home**: gli ultimi allenamenti di chi segui, una query sola per tutti; senza nessuno seguito, al suo
    posto «Cerca chi conosci».
 4. **Il «mi piace»**: un tocco, niente commenti (vorrebbero moderazione e segnalazioni per il regolamento europeo sui servizi

@@ -1149,6 +1149,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-11 (5) — I titoli delle sezioni della Home più grandi, il solo «+» in «Attività recenti», e una regola per le note grigie
 - 2026-12-12 (9) — Il menu laterale più stretto, 280 punti; la linea del grafico dei «Costi» torna a vedersi
 - 2026-12-13 (9) — Nella barra in basso ristretta il pallino della chat e il segno dei follower si stringono con le icone
+- 2026-12-13 (12) — Il profilo di chi segui mostra età, discipline e gli ultimi allenamenti, e la foto si apre grande
 
 ### Mobile e integrazioni
 
@@ -61610,3 +61611,30 @@ calistenics)»*. Mock approvato con «Via, implementa e unisci».
 (il foglio solo per oggi), `MuscleWorkTest.aWodLiftsByItsBlocks`, vista rossa togliendo i blocchi dal conto.
 `WeekVerdictWordingTest` è passata da `lastSession.before.count`, tolta con la piega, a `plan.blocks.count`. Catture della
 carta vera a 360 e 390, in Bento e in Galassia.
+
+## 2026-12-13 (12) — Il profilo di chi segui mostra età, discipline e gli ultimi allenamenti, e la foto si apre grande
+
+**Prima**: il profilo di un altro atleta mostrava foto, nome e «Ricambia», e niente dei suoi allenamenti (passo 1,
+2026-12-13 (6)). Luca, 13/12: *«cliccando immagine profilo di un utente si veda un recap dei suoi ultimi allenamenti con le
+schede come in homepage. Anche dati come età e discipline che fa»*, poi con la cattura delle righe della home *«Così si deve
+vedere il recap»*, *«Devo poter cliccare e vedere immagine profilo estesa»*, e *«km e battito, così se non c'è battito ci sono
+comunque i km»*, il numero di follower a destra del nome e un bottone «Tutti» nella ricerca.
+
+**Ora**: chi segue un atleta ne vede, sul profilo, l'età, le discipline dichiarate e «Attività recenti», gli ultimi cinque
+allenamenti con le righe di «Attività recenti» della home (`fragments/follow-workouts`): per la palestra le due sagome dei
+muscoli, per il resto la linea del battito durante l'allenamento (la stessa della home, 2026-12-13 (10): `HeartPreview` e
+`TelemetryQueryRepository.heartRatesOf`, una query sola per tutte le righe, nello stesso colore) e i km, o il tempo dove la distanza non c'è. «Tutti gli allenamenti» li sfoglia a
+dieci per pagina (`/persone/p/{codice}/allenamenti`). Chi non lo segue vede solo foto, nome e «Segui per vedere i suoi
+allenamenti», e il server non legge niente (`ProfileRecapService.mayWatch`, prima di ogni lettura). La foto, toccata, si apre
+grande; da oggi si salva a 768 punti (era 256, sfocata a schermo intero), quelle già caricate restano come sono. Nella ricerca
+«Tutti» elenca ogni atleta attivo in ordine di nome, tranne chi ti ha bloccato; accanto a ogni nome la sagoma con il numero di
+follower (un numero scritto per intero tagliava i nomi a 360). Informativa 1.44: dice cosa vede chi ti segue.
+
+**Non fatto, per decisione di Luca**: *«Niente popup né avviso, niente nascondi a chi mi segue»* - chi c'è già non riceve un
+avviso e l'informativa non si riaccetta; un allenamento non si nasconde da solo. *«Età sempre»*: anche per chi ha 16-17 anni. Le
+righe non si aprono: la pagina di un allenamento di un altro atleta non esiste. Il battito durante l'allenamento è un dato di
+salute (art. 9 GDPR) mostrato a terzi con la sola informativa: il rischio è scritto, la scelta è di Luca.
+
+**Prove**: `ProfileRecapServiceTest`, `HeartLineTest`, `TheProfileRecapRendersTest`, `PeopleWorkoutsGateTest`,
+`ProfileRecapReadsIT` (chi non è seguito, il blocco, gli account non attivi, la telemetria di un altro utente), viste rosse
+togliendo il controllo; `ProfilePhotoServiceTest` sui 768.

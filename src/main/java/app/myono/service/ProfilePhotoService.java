@@ -44,11 +44,10 @@ public class ProfilePhotoService {
     /**
      * The longest edge of the stored image, in pixels.
      *
-     * <p>Deliberately small. It is drawn at 40 pixels in the top bar and at 96 in the profile, so
-     * 256 covers a high-density screen twice over and anything beyond it is bytes nobody sees. The
-     * athlete asked for it not to be high quality; this is what that means in practice.
+     * <p>768 since 13/12, when another athlete's profile started opening the photo full screen:
+     * at 256 it was blurred on a phone (Luca: «ok» to 768). Photos stored before keep their size.
      */
-    static final int MAX_EDGE_PX = 256;
+    static final int MAX_EDGE_PX = 768;
 
     /** JPEG quality of the stored image. 0.75 is where the artefacts stop being visible at this size. */
     private static final float JPEG_QUALITY = 0.75f;
