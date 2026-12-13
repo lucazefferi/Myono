@@ -63,6 +63,15 @@ public class ActivityQueryRepository {
     }
 
     /**
+     * One page of the athlete's activities, newest first: the workouts a follower pages through on a profile (13/12).
+     * On the {@code (user_id, start_time DESC)} index like {@link #findNewest}.
+     */
+    public List<ActivitySummary> findNewestPage(UUID userId, int offset, int limit) {
+        return jdbc.query("SELECT " + SUMMARY_COLUMNS + " FROM activities a WHERE user_id = ?" + NEWEST_FIRST + " OFFSET ?",
+                this::mapSummary, userId, limit, offset);
+    }
+
+    /**
      * The two orders a list of workouts is read in, whole: each ends on the id, because two workouts
      * at the same instant (a watch and the phone, a manual entry) are a tie the database may break
      * differently on each query, and a limit falling between them keeps one or the other at random

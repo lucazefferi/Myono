@@ -23427,3 +23427,55 @@ html.is-typing .actions-bar { visibility: hidden; }
 .bar-follow-badge { position: absolute; top: 0; right: 0; transform-origin: top right; pointer-events: none; }
 .bar-follow-badge .follow-badge { height: 16px; min-width: 16px; gap: 0; padding: 0 4px; border-radius: 8px; font-size: 11px; }
 .bar-follow-badge .follow-badge svg { width: 9px; height: 9px; }
+
+/* ---------- Another athlete's profile: age, disciplines and the newest workouts (13/12) ----------
+   Luca: «cliccando immagine profilo di un utente si veda un recap dei suoi ultimi allenamenti con le schede come in
+   homepage. Anche dati come età e discipline», and the mock: the home's folded rows, with the muscles of a gym workout on
+   the right. The rows are the home's framed cards with no tiles under them, so the head keeps no line beneath it. */
+.follow-profile-age { margin: 0; color: var(--mut); font-size: 14px; }
+.follow-sports { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.follow-sports > li {
+  display: inline-flex; align-items: center; gap: 8px; padding: 4px 16px 4px 8px;
+  border: 1px solid var(--line-soft); border-radius: 16px; font-size: 13px;
+}
+.follow-sports .sport-ink .ico { width: 18px; height: 18px; }
+.follow-recent .follow-workout { padding-bottom: 0; }
+.follow-recent .follow-workout > .record-tile.last-session-row { border-bottom: 0; border-radius: 16px; }
+.follow-recent .follow-workout:first-of-type { margin-top: 16px; }
+/* As in the mock, the day, the time and where it came from on one line: «10 DIC · 18:40 · MYONO». */
+.follow-recent .follow-workout .last-session-source { flex-basis: auto; }
+.follow-recent .follow-workout .last-session-source::before { content: "\00b7\00a0"; }
+.follow-recent .follow-workout .record-open { padding: 16px 0 16px 8px; }
+/* The face on another athlete's profile opens it large (13/12, Luca: «Devo poter cliccare e vedere immagine profilo
+   estesa»). The picture is kept at 256 pixels on its longest side, so it is shown no larger than that. */
+.follow-profile > button.follow-face-open,
+.follow-profile > button.follow-face-open:active {
+  width: auto; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; cursor: zoom-in;
+}
+dialog.photo-view {
+  position: fixed; inset: 0; margin: auto; padding: 48px 16px 16px; border: 0; background: transparent;
+  width: fit-content; height: fit-content; max-width: none; max-height: none; overflow: visible;
+}
+.photo-view::backdrop { background: rgba(0, 0, 0, .85); }
+.photo-view-img { display: block; width: min(256px, calc(100vw - 32px)); height: auto; border-radius: 16px; }
+.photo-view .orb-x { position: absolute; top: 0; right: 0; }
+.follow-workout-pic { display: flex; gap: 4px; align-items: center; flex: 0 0 auto; padding: 8px 8px 8px 0; }
+.follow-workout-pic > svg { display: block; height: 56px; width: auto; }
+.follow-workout-figure { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; padding: 0 8px 0 8px; font-size: 17px; white-space: nowrap; }
+.follow-recent-all { margin-top: 16px; width: 100%; }
+
+/* The followers' count right of the name in a people row (Luca, 13/12): the name gives way, the count never does. */
+.follow-name-line { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.follow-name-line .record-what { flex: 0 1 auto; }
+.follow-count { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; color: var(--mut); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.follow-count .ico { display: block; width: 16px; height: 16px; }
+/* The heart-rate line of a followed athlete's run is the red of the heart pages («rosso», 09/12), the km beside it. */
+.follow-workout-heart { display: block; width: 48px; height: 24px; flex: 0 0 auto; }
+.follow-workout-heart path {
+  fill: none;
+  stroke: #ff1e8e;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}

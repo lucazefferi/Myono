@@ -5889,7 +5889,7 @@ se è pronta, e al ritorno dal sottofondo la ritrova. La proposta resta sul serv
 l'attesa, che chiede ogni due secondi se è pronta; la pagina riaperta la ritrova. **Resta**: «Rifai la proposta» (la casella
 sotto la proposta) aspetta ancora nella richiesta; la stessa strada vale anche per lei, quando servirà.
 
-## 124. «Persone»: i follower, a passi — *passo 1 fatto il 13/12 (DECISIONI 2026-12-13 (6)); dal 2 in poi da fare*
+## 124. «Persone»: i follower, a passi — *passi 1 e 2 fatti il 13/12 (DECISIONI 2026-12-13 (6) e (12)); dal 3 in poi da fare*
 
 Luca, 13/12: *«Dobbiamo implementare follow tra utenti b2c, riprendi bozza ed elabora un piano di implementazione in step»*. La
 bozza era la §106 punto 7 del DA-FARE del ramo `value-proposition-retention` (mai unito; su `main` la §106 è un’altra voce), con l'amicizia reciproca; Luca l'ha cambiata in
@@ -5901,17 +5901,57 @@ al più 500 persone seguite.
 
 1. **Chi segue chi** — *fatto il 13/12*: «Follower», voce sua del menu, la ricerca per nome, la foto del profilo, il link del
    profilo, seguire, ricambiare, togliere un follower, bloccare, e il segno rosso dei nuovi follower. Informativa 1.43.
-2. **Cosa vede chi ti segue**: la sua pagina del profilo mostra gli allenamenti fatti, solo sport, data, durata e il numero
-   principale (km, tonnellaggio o tempo), dieci per pagina; «Nascondi a chi mi segue» sul singolo allenamento. Mai dolori,
-   peso, check-up, battito, HRV, note, referti, analisi o la chat. È il passo che cambia l'informativa (1.44): chi l'ha già
-   accettata lo vede detto prima che succeda.
+2. **Cosa vede chi ti segue** — *fatto il 13/12*: sul profilo l'età, le discipline e «Attività recenti» con le righe della home
+   (i muscoli per la palestra, la linea del battito e i km per il resto), «Tutti gli allenamenti» dieci per pagina, la foto
+   grande al tocco, «Tutti» nella ricerca e il numero di follower accanto ai nomi. Informativa 1.44. Luca ha deciso niente
+   avviso a chi c'è già e niente «Nascondi a chi mi segue».
 3. **Il carosello in Home**: gli ultimi allenamenti di chi segui, una query sola per tutti; senza nessuno seguito, al suo
    posto «Cerca chi conosci».
 4. **Il «mi piace»**: un tocco, niente commenti (vorrebbero moderazione e segnalazioni per il regolamento europeo sui servizi
    digitali); arriva come notifica, al più una al giorno per persona, con una frase scritta in Java.
-5. **«Manda a chi segui» una scheda**: arriva una copia con «da …», che si cambia senza toccare l'originale.
-6. **«Aiutami», chi ti segue fa da mentore** (vede le sedute, propone schede): con i permessi del B2B, che è lo stesso
-   meccanismo. Tetti e piano li decidono Luca e Davide.
+5. **«Allena un tuo amico»: l'associazione allenatore-atleta** — *deciso da Luca il 13/12, da fare*. Sostituisce i vecchi
+   passi «Manda a chi segui una scheda» e «Aiutami». Le decisioni, come le ha scritte Luca:
+
+   **Posizionamento.** Oltre alla versione B2B per personal trainer, la comunicazione «allena un tuo amico»: chi è esperto in
+   uno sport manda schede eseguibili agli amici meno esperti e vede quello che fanno. Succede già in palestra e nella corsa:
+   l'esperto si porta dietro l'amico che inizia e gli dice «il giorno tale fai le ripetute, la soglia, il lungo». Vantaggi:
+   l'esperto crea e manda, il principiante esegue soltanto, e così si aggira il «troppo complessa, troppe informazioni»; ogni
+   esperto porta due o tre amici, quindi è un canale di acquisizione; è la stessa meccanica del B2B su due mercati, il PT a
+   pagamento e l'amico esperto gratis.
+
+   **Due meccanismi distinti.**
+   - *Il follow* (passi 1-4): sociale e leggero. Ti seguo e vedo molto in sintesi gli allenamenti fatti, nessun dato
+     sensibile, nessun potere sull'altro. Gratis e senza limiti: serve a far tornare le persone.
+   - *L'associazione allenatore-atleta*, la base del B2B: una relazione separata dal follow, con un codice univoco. Il PT o
+     l'amico esperto dà il codice, l'atleta lo inserisce e accetta. Nessuna ricerca per nome o email: chi non ha il codice
+     non ti trova. Permette di mandare schede e di seguire l'atleta.
+   - *I nomi*: in italiano «follow» e «seguire» sono la stessa parola, quindi servono due etichette: «Segui» per il follow,
+     «Allena» e «I tuoi atleti» per l'associazione, e «Il mio allenatore» dal lato dell'atleta.
+
+   **Gratis e a pagamento.**
+   - Gratis: schede a **al più 3 persone al mese**. Si contano le **persone distinte**, non le schede: alla stessa persona gli
+     aggiornamenti sono illimitati. Il mese è **mobile, gli ultimi 30 giorni**, non quello del calendario, perché a cavallo
+     di due mesi si aggirerebbe. Il follow da solo non consuma posti.
+   - Scartato il limite sugli «attivi»: un PT potrebbe seguire, mandare la scheda, smettere di seguire e ruotare i clienti
+     restando sotto. Con il limite mensile chi ha 4-5 clienti fissi lo supera e paga.
+   - A pagamento, **12,99 € al mese o 99 € all'anno**: nessun limite. Pensato anche per chi fa le schede o il PT in nero:
+     paga l'abbonamento e le manda a tutti i suoi senza storie.
+   - **Il limite è su chi manda, non su chi riceve**: il principiante entra gratis e non trova muri, e il giro degli inviti
+     resta aperto.
+   - Al limite la frase è del tipo «Stai allenando più di 3 persone: passa a Pro e seguili tutti», mai «hai finito i crediti».
+   - La scala: l'amico gratis fino a 3 persone al mese, poi l'esperto o il PT informale a pagamento senza limiti, poi il B2B per
+     PT e strutture.
+
+   **Privacy e consensi.**
+   - Peso, sonno e referti si vedono **solo nel B2B per PT**, con il consenso dell'atleta. In «allena un amico», gratis o a
+     pagamento, non si vedono mai: per vederli il PT passa al B2B.
+   - Il consenso è **separato per categoria**, non tutto o niente: allenamenti e schede (il consenso base dell'associazione);
+     peso e sonno (un interruttore suo); referti (un interruttore suo: sono dati sanitari, categoria particolare).
+   - Ogni consenso si revoca in qualsiasi momento, e quando l'atleta accetta gli si dice in chiaro cosa vede l'allenatore.
+
+   **La linea del battito nel follow resta** (Luca, 13/12: *«sì perché diventa un segno grafico»*): è la forma, senza assi né
+   numeri, e non conta come dato sensibile del follow. **Prima del codice**: oggi i pagamenti sono segnaposto (non si
+   presentano come funzionanti), quindi il piano a pagamento aspetta che esistano.
 
 **Su ogni passo**: l'esportazione, il reset e la cancellazione dell'account; un follow tolto o un blocco non lascia niente
 visibile; ogni query nuova ha la sua `*IT`. Per i passi 1-4 non serve una build nuova dell'app.

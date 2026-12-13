@@ -31,7 +31,8 @@ class PeoplePhotoTest {
     private final PeopleService people = mock(PeopleService.class);
     private final ProfilePhotoService photos = mock(ProfilePhotoService.class);
     private final CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
-    private final PeopleController controller = new PeopleController(people, photos, currentUser);
+    private final PeopleController controller = new PeopleController(people, photos,
+            mock(app.myono.service.ProfileRecapService.class), currentUser);
     private final UUID viewer = UUID.randomUUID();
     private final UUID marco = UUID.randomUUID();
 
@@ -40,7 +41,7 @@ class PeoplePhotoTest {
     void aVisibleFace() {
         when(currentUser.get()).thenReturn(new CurrentUser(viewer, "io@example.com", "Io", Role.USER));
         when(people.person(viewer, "0123456789ab")).thenReturn(Optional.of(
-                new Person(marco, "0123456789ab", "Marco", false, false, false, null, 1L)));
+                new Person(marco, "0123456789ab", "Marco", false, false, false, null, 1L, 0)));
         when(photos.find(marco)).thenReturn(Optional.of(
                 new ProfilePhoto("image/jpeg", new byte[] {1, 2}, Instant.parse("2026-12-13T10:00:00Z"))));
 

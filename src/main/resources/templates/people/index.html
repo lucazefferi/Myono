@@ -31,7 +31,31 @@
                th:value="${p.typed()}" th:maxlength="${T(app.myono.dto.TextLimits).DISPLAY_NAME}"
                th:attr="aria-label=#{people.search.hint}" th:placeholder="#{people.search.hint}">
         <button class="btn btn-primary btn-small" type="submit" th:text="#{people.search.go}">Search</button>
+        <a class="btn btn-secondary btn-small" th:href="@{/persone(tutti=0)}"
+           th:attr="aria-current=${p.everyone() != null} ? 'page' : null"
+           th:text="#{people.everyone}">All</a>
     </form>
+
+    <!--/* «Tutti» (Luca, 13/12): every athlete one page at a time, in the order of the name. */-->
+    <section class="follow-found" th:if="${p.everyone() != null}"
+             th:with="allHere=${'/persone?tutti=' + p.everyonePage()}">
+        <p class="eyebrow" th:text="#{people.everyone}">All</p>
+        <p class="muted" th:if="${#lists.isEmpty(p.everyone())}" th:text="#{people.everyone.none}">Nobody else yet.</p>
+        <div class="card history-rows" th:unless="${#lists.isEmpty(p.everyone())}">
+            <ul class="record-list">
+                <li class="record-tile follow-row" th:each="who : ${p.everyone()}">
+                    <th:block th:replace="~{people/index :: personRow(${who}, ${allHere}, false, false)}"></th:block>
+                </li>
+            </ul>
+            <th:block th:with="indietro=#{pager.prev}, avanti=#{pager.next},
+                               quale=#{people.everyone.page(${p.everyonePage() + 1})}">
+                <div th:replace="~{fragments/pager :: pager(
+                        back=${p.everyonePage() > 0} ? @{/persone(tutti=${p.everyonePage() - 1})} : null,
+                        forward=${p.everyoneMore()} ? @{/persone(tutti=${p.everyonePage() + 1})} : null,
+                        count=${quale}, backWord=${indietro}, forwardWord=${avanti})}"></div>
+            </th:block>
+        </div>
+    </section>
 
     <!--/* Search results, or the sentence that says there are none. */-->
     <section class="follow-found" th:if="${p.searched() or p.searchRefused()}">
@@ -119,13 +143,20 @@
     <script th:src="@{/js/persone.js}" defer></script>
 </main>
 
-<!--/* One row: the link to the profile and the command beside it, «Nuovo» under a follower who came since the last visit.
+<!--/* One row: the link to the profile with the followers' count right of the name (Luca, 13/12), the command beside it,
+     «Nuovo» under a follower who came since the last visit.
      After </main> because it takes parameters. */-->
 <th:block th:fragment="personRow(who, back, removable, fresh)">
     <a class="record-open" th:href="@{/persone/p/{c}(c=${who.code()})}">
         <th:block th:replace="~{fragments/person-face :: face(${who}, false)}"></th:block>
         <span class="record-head">
-            <span class="record-what" th:text="${who.name()}">Marco Rossi</span>
+            <span class="follow-name-line">
+                <span class="record-what" th:text="${who.name()}">Marco Rossi</span>
+                <span class="follow-count" th:title="#{people.followers.count(${who.followers()})}"
+                      th:aria-label="#{people.followers.count(${who.followers()})}"><span
+                      th:replace="~{fragments/icons :: icon('people')}"></span><span aria-hidden="true"
+                      th:text="${who.followers()}">12</span></span>
+            </span>
             <span class="record-sub follow-new" th:if="${fresh}" th:text="#{people.new}">New</span>
             <span class="record-sub" th:if="${!removable and who.followsMe()}" th:text="#{people.followsYou}">follows you</span>
         </span>

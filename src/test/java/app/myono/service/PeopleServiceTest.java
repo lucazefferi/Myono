@@ -48,16 +48,16 @@ class PeopleServiceTest {
         when(follows.seeTheFollowers(me)).thenReturn(Optional.empty());
         allowed(true);
 
-        PeopleService.Page one = people.page(me, Tab.FOLLOWERS, 0, "M");
+        PeopleService.Page one = people.page(me, Tab.FOLLOWERS, 0, "M", null);
         assertThat(one.searched()).as("una lettera sola: troppo poco").isTrue();
         verify(follows, never()).search(any(), anyString(), anyInt());
 
-        PeopleService.Page two = people.page(me, Tab.FOLLOWERS, 0, "  Nicolò   Rossi ");
+        PeopleService.Page two = people.page(me, Tab.FOLLOWERS, 0, "  Nicolò   Rossi ", null);
         verify(follows).search(me, "nicolo rossi", PeopleService.MOST_FOUND);
         assertThat(two.typed()).as("nella casella resta com'è scritto").isEqualTo("Nicolò   Rossi");
 
         allowed(false);
-        assertThat(people.page(me, Tab.FOLLOWERS, 0, "marco").searchRefused()).isTrue();
+        assertThat(people.page(me, Tab.FOLLOWERS, 0, "marco", null).searchRefused()).isTrue();
     }
 
     @Test
@@ -68,12 +68,12 @@ class PeopleServiceTest {
         when(follows.followers(eq(me), anyInt(), anyInt())).thenReturn(List.of());
         when(follows.seeTheFollowers(me)).thenReturn(Optional.of(before));
 
-        PeopleService.Page page = people.page(me, Tab.FOLLOWERS, 0, null);
+        PeopleService.Page page = people.page(me, Tab.FOLLOWERS, 0, null, null);
         verify(follows).seeTheFollowers(me);
-        assertThat(page.isNew(new Person(UUID.randomUUID(), "c", "Nuovo", false, true, false, before.plusSeconds(1), null)))
+        assertThat(page.isNew(new Person(UUID.randomUUID(), "c", "Nuovo", false, true, false, before.plusSeconds(1), null, 0)))
                 .isTrue();
-        assertThat(page.isNew(new Person(UUID.randomUUID(), "c", "Vecchio", false, true, false, before, null))).isFalse();
-        assertThat(page.isNew(new Person(UUID.randomUUID(), "c", "Seguito", true, false, false, before.plusSeconds(1), null)))
+        assertThat(page.isNew(new Person(UUID.randomUUID(), "c", "Vecchio", false, true, false, before, null, 0))).isFalse();
+        assertThat(page.isNew(new Person(UUID.randomUUID(), "c", "Seguito", true, false, false, before.plusSeconds(1), null, 0)))
                 .as("chi segui tu non è un follower").isFalse();
     }
 
@@ -84,11 +84,11 @@ class PeopleServiceTest {
         when(follows.seeTheFollowers(me)).thenReturn(Optional.empty());
         List<Person> eleven = new java.util.ArrayList<>();
         for (int i = 0; i < PeopleService.A_PAGE + 1; i++) {
-            eleven.add(new Person(UUID.randomUUID(), "abcdef01234" + (i % 10), "P" + i, true, false, false, null, null));
+            eleven.add(new Person(UUID.randomUUID(), "abcdef01234" + (i % 10), "P" + i, true, false, false, null, null, 0));
         }
         when(follows.following(me, 0, PeopleService.A_PAGE + 1)).thenReturn(eleven);
 
-        PeopleService.Page page = people.page(me, Tab.FOLLOWING, 0, null);
+        PeopleService.Page page = people.page(me, Tab.FOLLOWING, 0, null, null);
         assertThat(page.more()).isTrue();
         assertThat(page.rows()).hasSize(PeopleService.A_PAGE);
     }
@@ -99,7 +99,7 @@ class PeopleServiceTest {
         allowed(true);
         assertThat(people.act(me, "../../x", Act.FOLLOW)).isEqualTo(Acted.NOT_THERE);
         when(follows.byCode(me, "abcdef012345")).thenReturn(Optional.of(
-                new Person(me, "abcdef012345", "Io", false, false, false, null, null)));
+                new Person(me, "abcdef012345", "Io", false, false, false, null, null, 0)));
         assertThat(people.act(me, "abcdef012345", Act.BLOCK)).isEqualTo(Acted.NOT_THERE);
         verify(follows, never()).block(any(), any());
     }
@@ -109,7 +109,7 @@ class PeopleServiceTest {
     void fullAndTooOften() {
         UUID marco = UUID.randomUUID();
         when(follows.byCode(me, "abcdef012345")).thenReturn(Optional.of(
-                new Person(marco, "abcdef012345", "Marco", false, true, false, null, null)));
+                new Person(marco, "abcdef012345", "Marco", false, true, false, null, null, 0)));
         allowed(true);
         when(follows.follow(me, marco)).thenReturn(Followed.FULL);
         assertThat(people.act(me, "abcdef012345", Act.FOLLOW)).isEqualTo(Acted.FULL);
@@ -125,9 +125,9 @@ class PeopleServiceTest {
     @Test
     @DisplayName("la faccia di una riga è la prima lettera intera del nome")
     void theInitial() {
-        assertThat(new Person(me, "c", "élodie", false, false, false, null, null).initial()).isEqualTo("É");
-        assertThat(new Person(me, "c", "🏃 Run", false, false, false, null, null).initial())
+        assertThat(new Person(me, "c", "élodie", false, false, false, null, null, 0).initial()).isEqualTo("É");
+        assertThat(new Person(me, "c", "🏃 Run", false, false, false, null, null, 0).initial())
                 .isEqualTo("🏃");
-        assertThat(new Person(me, "c", " ", false, false, false, null, null).initial()).isEqualTo("?");
+        assertThat(new Person(me, "c", " ", false, false, false, null, null, 0).initial()).isEqualTo("?");
     }
 }

@@ -64,16 +64,19 @@ public class PeopleService {
     }
 
     /**
-     * The people page: the athlete's own line, the list of the tab, the search, the blocked, and when the followers had
-     * been seen before this visit (null if never), which tells the new ones.
+     * The people page: the athlete's own line, the list of the tab, the search, the blocked, when the followers had been
+     * seen before this visit (null if never), which tells the new ones, and «Tutti» when it was asked ({@code everyone}
+     * null otherwise).
      */
     public record Page(PeopleMe me, Tab tab, List<Person> rows, int page, boolean more, String typed, List<Person> found,
-            boolean searched, boolean searchRefused, List<Person> blocked, Instant seenBefore) {
+            boolean searched, boolean searchRefused, List<Person> blocked, Instant seenBefore, List<Person> everyone,
+            int everyonePage, boolean everyoneMore) {
 
         public Page {
             rows = rows == null ? null : Collections.unmodifiableList(new ArrayList<>(rows));
             found = found == null ? null : Collections.unmodifiableList(new ArrayList<>(found));
             blocked = blocked == null ? null : Collections.unmodifiableList(new ArrayList<>(blocked));
+            everyone = everyone == null ? null : Collections.unmodifiableList(new ArrayList<>(everyone));
         }
 
         /** A follower who came after the last visit to «Follower». */
@@ -102,10 +105,11 @@ public class PeopleService {
     }
 
     /**
-     * The page as the athlete asked for it: the tab, its page, and a search when something was typed. Opening it sees the
-     * followers, so the count on the profile icon goes out.
+     * The page as the athlete asked for it: the tab, its page, a search when something was typed, and every athlete one
+     * page at a time when {@code everyonePage} is not null and nothing was typed. Opening it sees the followers, so the
+     * count on the menu goes out.
      */
-    public Page page(UUID viewer, Tab tab, int page, String typed) {
+    public Page page(UUID viewer, Tab tab, int page, String typed, Integer everyonePage) {
         Instant seenBefore = follows.seeTheFollowers(viewer).orElse(null);
         PeopleMe me = follows.me(viewer);
         int offset = page * A_PAGE;
@@ -135,7 +139,19 @@ public class PeopleService {
             searched = true;
         }
         List<Person> blocked = me.blocked() > 0 ? follows.blocked(viewer, MOST_BLOCKED_LISTED) : List.of();
-        return new Page(me, tab, rows, page, more, written, found, searched, refused, blocked, seenBefore);
+        List<Person> everyone = null;
+        int allPage = 0;
+        boolean allMore = false;
+        if (everyonePage != null && written.isEmpty()) {
+            allPage = Math.max(0, everyonePage);
+            everyone = follows.everyone(viewer, allPage * A_PAGE, A_PAGE + 1);
+            allMore = everyone.size() > A_PAGE;
+            if (allMore) {
+                everyone = everyone.subList(0, A_PAGE);
+            }
+        }
+        return new Page(me, tab, rows, page, more, written, found, searched, refused, blocked, seenBefore, everyone,
+                allPage, allMore);
     }
 
     /** How many followed the athlete since «Follower» was last opened. */

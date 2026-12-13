@@ -25,6 +25,7 @@ import app.myono.exception.NotFoundException;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.PeopleService;
 import app.myono.service.ProfilePhotoService;
+import app.myono.service.ProfileRecapService;
 import app.myono.service.PeopleService.Act;
 import app.myono.service.PeopleService.Acted;
 import app.myono.service.PeopleService.Tab;
@@ -47,20 +48,28 @@ public class PeopleController {
 
     private final PeopleService people;
     private final ProfilePhotoService photos;
+    private final ProfileRecapService recaps;
     private final CurrentUserProvider currentUser;
 
-    public PeopleController(PeopleService people, ProfilePhotoService photos, CurrentUserProvider currentUser) {
+    public PeopleController(PeopleService people, ProfilePhotoService photos, ProfileRecapService recaps,
+            CurrentUserProvider currentUser) {
         this.people = people;
+        this.recaps = recaps;
         this.photos = photos;
         this.currentUser = currentUser;
     }
 
-    /** The page: a tab, its page, and a search. Opening it sees the new followers, so their count goes out here too. */
+    /**
+     * The page: a tab, its page, a search, and «Tutti» ({@code tutti} the page of every athlete). Opening it sees the new
+     * followers, so their count goes out here too.
+     */
     @GetMapping("/persone")
     public String page(@RequestParam(name = "tab", required = false) String tab,
             @RequestParam(name = "pagina", required = false) String page,
-            @RequestParam(name = "q", required = false) String typed, Model model) {
-        model.addAttribute("people", people.page(currentUser.get().id(), Tab.of(tab), Pages.read(page), typed));
+            @RequestParam(name = "q", required = false) String typed,
+            @RequestParam(name = "tutti", required = false) String everyone, Model model) {
+        model.addAttribute("people", people.page(currentUser.get().id(), Tab.of(tab), Pages.read(page), typed,
+                everyone == null ? null : Pages.read(everyone)));
         model.addAttribute("newFollowers", 0);
         return "people/index";
     }
@@ -74,7 +83,25 @@ public class PeopleController {
             return "redirect:/persone";
         }
         model.addAttribute("person", person);
+        model.addAttribute("recap", recaps.recap(viewer, person));
         return "people/profile";
+    }
+
+    /** «Tutti gli allenamenti» of a followed athlete, one page at a time; anybody else is sent back to the profile. */
+    @GetMapping("/persone/p/{code}/allenamenti")
+    public String workouts(@PathVariable String code, @RequestParam(name = "pagina", required = false) String page,
+            Model model) {
+        UUID viewer = currentUser.get().id();
+        var person = people.person(viewer, code).orElseThrow(() -> new NotFoundException("No person"));
+        if (person.id().equals(viewer)) {
+            return "redirect:/sessions";
+        }
+        if (!ProfileRecapService.mayWatch(person)) {
+            return "redirect:/persone/p/" + person.code();
+        }
+        model.addAttribute("person", person);
+        model.addAttribute("workouts", recaps.workouts(viewer, person, Pages.read(page)));
+        return "people/workouts";
     }
 
     /**

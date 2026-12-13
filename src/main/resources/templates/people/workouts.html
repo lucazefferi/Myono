@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!--
+  «Tutti gli allenamenti» of a followed athlete (13/12): the profile's rows, ten to a page with the house pager. Only for a
+  follower: the controller sends anybody else back to the profile.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="${person.name()}">Marco Rossi</title>
+</head>
+<body>
+<main class="app-shell people-page" th:with="who=${person}, w=${workouts}">
+    <div th:replace="~{fragments/back-link :: back(@{/persone/p/{c}(c=${who.code()})})}">Back.</div>
+
+    <header class="page-top">
+        <h1 class="page-title" th:text="${who.name()}">Marco Rossi</h1>
+    </header>
+
+    <section class="card home-section follow-recent" aria-labelledby="follow-all-title">
+        <h2 class="home-section-title" id="follow-all-title" th:text="#{lastSession.allHistory}">All workouts</h2>
+        <p class="muted" th:if="${#lists.isEmpty(w.workouts())}" th:text="#{people.recent.none}">Nothing yet.</p>
+        <th:block th:each="done : ${w.workouts()}">
+            <div th:replace="~{fragments/follow-workouts :: row(${done})}"></div>
+        </th:block>
+        <th:block th:with="indietro=#{pager.newer}, avanti=#{pager.older},
+                           quale=#{people.everyone.page(${w.page() + 1})}">
+            <div th:replace="~{fragments/pager :: pager(
+                    back=${w.page() > 0} ? @{/persone/p/{c}/allenamenti(c=${who.code()}, pagina=${w.page() - 1})} : null,
+                    forward=${w.more()} ? @{/persone/p/{c}/allenamenti(c=${who.code()}, pagina=${w.page() + 1})} : null,
+                    count=${quale}, backWord=${indietro}, forwardWord=${avanti})}"></div>
+        </th:block>
+    </section>
+</main>
+</body>
+</html>
