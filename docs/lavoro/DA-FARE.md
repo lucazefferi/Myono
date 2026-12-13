@@ -5949,6 +5949,17 @@ al più 500 persone seguite.
      peso e sonno (un interruttore suo); referti (un interruttore suo: sono dati sanitari, categoria particolare).
    - Ogni consenso si revoca in qualsiasi momento, e quando l'atleta accetta gli si dice in chiaro cosa vede l'allenatore.
 
+   **Le risposte di Luca alle domande sul documento (13/12)**:
+   - *Dolori e infortuni*: **solo nel B2B**, con il loro interruttore come peso e sonno; in «allena un amico» non si vedono.
+   - *Una scheda mandata da un amico passa dal controllo* che oggi adatta le schede ai dolori aperti: **sì**.
+   - *Chi ha 16-17 anni*: **nessuna regola in più**; vale quella di tutti.
+   - *L'abbonamento è uno solo*: il Pro di oggi, con quello che è già deciso, **più** seguire e allenare altre persone senza
+     limiti.
+   - *Gli aggiornamenti alla stessa persona*: **da decidere** se illimitati o con un massimo al mese. La proposta: illimitati,
+     perché un tetto punisce chi corregge la scheda dopo ogni seduta e non ferma niente; un freno contro gli abusi solo se il
+     controllo della scheda chiama il modello (ogni invio costerebbe una chiamata), per esempio venti al giorno per persona.
+   - *Nella comunicazione*: «chi allena in modo informale», mai «PT in nero».
+
    **La linea del battito nel follow resta** (Luca, 13/12: *«sì perché diventa un segno grafico»*): è la forma, senza assi né
    numeri, e non conta come dato sensibile del follow. **Prima del codice**: oggi i pagamenti sono segnaposto (non si
    presentano come funzionanti), quindi il piano a pagamento aspetta che esistano.
