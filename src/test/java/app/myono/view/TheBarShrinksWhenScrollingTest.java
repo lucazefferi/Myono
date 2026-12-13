@@ -72,7 +72,18 @@ class TheBarShrinksWhenScrollingTest {
         // deve essere più immediato a partire ora ha un delay»). ease-out fa subito la maggior parte della corsa.
         assertThat(moving).contains("width var(--motion-in) ease-out").contains("height var(--motion-in) ease-out")
                 .doesNotContain("ease-exit").doesNotContain("transform");
-        assertThat(css.substring(transition)).contains(".bottom-bar > .mic-fab svg { transition: none; }");
+        assertThat(css.substring(transition)).contains(".bottom-bar .bar-follow-badge { transition: none; }");
+    }
+
+    // What sits on an icon shrinks with it (13/12, Luca: «le icone devono rimpicciolirsi in proporzione, anche pallino chat»):
+    // the coach's dot and the followers' bubble by 20 on 24, and only the icon's own svg takes 20 pixels, not the bubble's.
+    @Test
+    void theDotAndTheBubbleShrinkWithTheIcons() throws IOException {
+        String css = css();
+        assertThat(css).contains(".actions-toggle:not(:checked) ~ .bottom-bar.is-small > .bar-icon > svg,")
+                .doesNotContain(".bottom-bar.is-small > .bar-icon svg");
+        assertThat(rule(css, ".actions-toggle:not(:checked) ~ .bottom-bar.is-small .bar-dot")).contains("scale: 0.83");
+        assertThat(rule(css, ".actions-toggle:not(:checked) ~ .bottom-bar.is-small .bar-follow-badge")).contains("scale: 0.83");
     }
 
     @Test
