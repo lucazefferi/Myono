@@ -25,7 +25,8 @@ import app.myono.service.ProfilePhotoService;
  *
  * <p>The picture is served from a route that takes no id. It always belongs to whoever is signed in,
  * which means there is nothing to guess and no ownership check that can be forgotten — the usual way
- * an avatar endpoint becomes a way to enumerate other people's faces.
+ * an avatar endpoint becomes a way to enumerate other people's faces. Another athlete sees it only through
+ * «Persone», by the opaque code of the profile link and where the profile opens ({@code PeopleController#photo}).
  *
  * <p>Cached privately and revalidated by ETag. It is drawn on every page, so re-sending fifteen
  * kilobytes each time would be waste; but a URL cached without a validator would keep showing the

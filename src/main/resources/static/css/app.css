@@ -23350,3 +23350,41 @@ html.is-typing .actions-bar { visibility: hidden; }
 .plan-weeks-carousel .plan-week-tile .coming-day-name { font-size: 17px; }
 .plan-weeks-carousel .coming-day.is-rest { padding: 4px 16px; opacity: .7; }
 .plan-weeks-carousel .coming-day-meta.plan-proposal-how { display: block; white-space: normal; line-height: 1.45; }
+
+/* «Persone» (13/12): follow with follow-back. The rows are the house rows; the face is a round initial, the command at the
+   right has a floor so the names line up, and the user name under the name stays as it was typed. */
+.follow-search { display: flex; gap: 8px; align-items: center; margin: 0 0 16px; }
+.follow-search input { flex: 1 1 0; min-width: 0; }
+.follow-search .btn { flex: 0 0 auto; }
+.follow-found { margin: 0 0 16px; }
+.follow-me { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.follow-me .btn { flex: 0 0 auto; }
+.follow-me-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.follow-me-text strong { font-size: 18px; font-weight: 400; overflow-wrap: anywhere; }
+.follow-me-text a { color: var(--accent-text); font-size: 14px; }
+.follow-tabs { margin: 16px 0; }
+.follow-row { display: flex; align-items: center; }
+.follow-row .record-open { flex: 1 1 0; min-width: 0; }
+.record-ico.follow-face {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--accent-text);
+}
+.record-sub.follow-handle { text-transform: none; letter-spacing: 0; }
+.follow-act { flex: 0 0 auto; margin: 0 8px 0 0; }
+.follow-act .btn { min-width: 96px; }
+.follow-profile { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+.follow-profile .page-title { margin: 0; overflow-wrap: anywhere; }
+.record-ico.follow-face-big { width: 72px; height: 72px; font-size: 32px; }
+.record-ico.follow-face-photo { display: block; object-fit: cover; padding: 0; }
+.follow-profile-sub { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; color: var(--mut); }
+.follow-profile-back { color: var(--accent-text); }
+.follow-wide { width: 100%; margin: 8px 0 0; }
+.follow-wide .btn { width: 100%; }
+.follow-profile-more { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0 0; }
+.follow-profile-more .link-button.is-danger { color: var(--danger); border-color: rgba(255, 92, 92, .5); }
+.follow-blocked { margin: 24px 0 0; }
+.follow-blocked > summary { cursor: pointer; color: var(--mut); font-size: 14px; padding: 8px 0; }

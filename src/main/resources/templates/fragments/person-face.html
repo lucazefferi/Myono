@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<!--/* The round face of a person in «Persone»: their profile picture when they uploaded one, otherwise the first letter.
+       The picture's address carries when it last changed, so a new face is fetched (13/12). */-->
+<th:block th:fragment="face(who, big)">
+    <img class="record-ico follow-face follow-face-photo" th:if="${who.photoAt() != null}"
+         th:classappend="${big} ? 'follow-face-big' : ''" alt="" aria-hidden="true" loading="lazy" decoding="async"
+         th:src="@{/persone/p/{c}/foto(c=${who.code()},v=${who.photoAt()})}">
+    <span class="record-ico follow-face" th:unless="${who.photoAt() != null}"
+          th:classappend="${big} ? 'follow-face-big' : ''" aria-hidden="true" th:text="${who.initial()}">M</span>
+</th:block>
+</body>
+</html>

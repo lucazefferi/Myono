@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<!--
+  «Persone» (13/12, follow with follow-back): search by user name, your own user name with «Condividi il profilo», the two
+  tabs and the house rows. «Blocca» lives on the profile so it is not tapped by mistake. Plain forms and redirects: it all
+  works without script.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{people.title}">People</title>
+</head>
+<body>
+<main class="app-shell people-page"
+      th:with="p=${people}, me=${people.me()},
+               here=${'/persone' + (people.tab().code() == 'segui' or people.page() > 0
+                       ? '?tab=' + people.tab().code() + (people.page() > 0 ? '&pagina=' + people.page() : '') : '')}">
+    <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
+
+    <header class="page-top">
+        <h1 class="page-title" th:text="#{people.title}">People</h1>
+    </header>
+
+    <div class="alert alert-success" role="status" data-arrive-here th:if="${peopleSaid != null}"
+         th:text="#{${peopleSaid}}">Done.</div>
+    <div class="alert alert-notice" role="status" data-arrive-here th:if="${peopleRefused != null}"
+         th:text="#{${peopleRefused}}">Not now.</div>
+
+    <form class="follow-search" role="search" method="get" th:action="@{/persone}">
+        <input type="hidden" name="tab" th:value="${p.tab().code()}" th:if="${p.tab().code() == 'segui'}">
+        <input type="search" name="q" autocomplete="off" autocapitalize="none" spellcheck="false"
+               th:value="${p.typed()}" th:maxlength="${T(app.myono.dto.TextLimits).HANDLE_TYPED}"
+               th:attr="aria-label=#{people.search.hint}" th:placeholder="#{people.search.hint}">
+        <button class="btn btn-primary btn-small" type="submit" th:text="#{people.search.go}">Search</button>
+    </form>
+
+    <!--/* Search results, or the sentence that says there are none. */-->
+    <section class="follow-found" th:if="${p.searched() or p.searchRefused()}">
+        <div class="alert alert-notice" role="status" th:if="${p.searchRefused()}"
+             th:text="#{people.search.refused}">Too many searches.</div>
+        <p class="eyebrow" th:if="${!#lists.isEmpty(p.found())}"
+           th:text="#{people.search.count(${#lists.size(p.found())})}">3 people</p>
+        <p class="muted" th:if="${p.searched() and #lists.isEmpty(p.found())}"
+           th:text="#{people.search.none}">Nobody with this user name.</p>
+        <div class="card history-rows" th:if="${!#lists.isEmpty(p.found())}">
+            <ul class="record-list">
+                <li class="record-tile follow-row" th:each="who : ${p.found()}">
+                    <th:block th:replace="~{people/index :: personRow(${who}, ${here + (here.contains('?') ? '&' : '?') + 'q=' + p.typed()}, false)}"></th:block>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <div class="card follow-me">
+        <div class="follow-me-text">
+            <span class="eyebrow" th:text="#{people.me.handle}">Your user name</span>
+            <strong th:if="${me.handle() != null}" th:text="'@' + ${me.handle()}">@luca.z</strong>
+            <a class="follow-me-choose" th:unless="${me.handle() != null}" th:href="@{/persone(nome=1)} + '#nome'"
+               data-sheet-open="nome" th:text="#{people.me.choose}">Choose one</a>
+            <a class="follow-me-change" th:if="${me.handle() != null}" th:href="@{/persone(nome=1)} + '#nome'"
+               data-sheet-open="nome" th:text="#{people.me.change}">Change</a>
+        </div>
+        <button class="btn btn-secondary btn-sm" type="button" data-share-profile
+                th:attr="data-share-path=@{/persone/p/{code}(code=${me.code()})},
+                         data-share-title=#{people.share.title},
+                         data-share-done=#{people.share.copied}"
+                th:text="#{people.share}">Share your profile</button>
+    </div>
+
+    <nav class="plan-filter follow-tabs" th:attr="aria-label=#{people.title}">
+        <a class="programme-pill" th:href="@{/persone}"
+           th:classappend="${p.tab().code() == 'seguono'} ? 'is-on'"
+           th:attr="aria-current=${p.tab().code() == 'seguono'} ? 'page' : null"
+           th:text="#{people.tab.followers(${me.followers()})}">Followers · 3</a>
+        <a class="programme-pill" th:href="@{/persone(tab='segui')}"
+           th:classappend="${p.tab().code() == 'segui'} ? 'is-on'"
+           th:attr="aria-current=${p.tab().code() == 'segui'} ? 'page' : null"
+           th:text="#{people.tab.following(${me.following()})}">Following · 4</a>
+    </nav>
+
+    <div class="card history-rows" th:if="${!#lists.isEmpty(p.rows())}">
+        <ul class="record-list">
+            <li class="record-tile follow-row" th:each="who : ${p.rows()}">
+                <th:block th:replace="~{people/index :: personRow(${who}, ${here}, ${p.tab().code() == 'seguono'})}"></th:block>
+            </li>
+        </ul>
+        <th:block th:with="indietro=#{pager.newer}, avanti=#{pager.older},
+                           quante=${p.tab().code() == 'segui'} ? #{people.tab.following(${me.following()})} : #{people.tab.followers(${me.followers()})}">
+            <div th:replace="~{fragments/pager :: pager(
+                    back=${p.page() > 0} ? @{/persone(tab=${p.tab().code()}, pagina=${p.page() - 1})} : null,
+                    forward=${p.more()} ? @{/persone(tab=${p.tab().code()}, pagina=${p.page() + 1})} : null,
+                    count=${quante}, backWord=${indietro}, forwardWord=${avanti})}"></div>
+        </th:block>
+    </div>
+
+    <div class="card" th:if="${#lists.isEmpty(p.rows())}">
+        <p class="muted" th:if="${p.tab().code() == 'seguono'}" th:text="#{people.followers.empty}">Nobody follows you yet.</p>
+        <p class="muted" th:if="${p.tab().code() == 'segui'}" th:text="#{people.following.empty}">You follow nobody yet.</p>
+    </div>
+
+    <!--/* The people you blocked, folded at the bottom, only when there are some. */-->
+    <details class="follow-blocked" th:if="${!#lists.isEmpty(p.blocked())}">
+        <summary th:text="#{people.blocked(${me.blocked()})}">Blocked · 1</summary>
+        <div class="card history-rows">
+            <ul class="record-list">
+                <li class="record-tile follow-row" th:each="who : ${p.blocked()}">
+                    <span class="record-open">
+                        <th:block th:replace="~{fragments/person-face :: face(${who}, false)}"></th:block>
+                        <span class="record-head">
+                            <span class="record-what" th:text="${who.name()}">Marco Rossi</span>
+                            <span class="record-sub follow-handle" th:if="${who.handle() != null}"
+                                  th:text="'@' + ${who.handle()}">@marco.r</span>
+                        </span>
+                    </span>
+                    <form class="follow-act" method="post" th:action="@{'/persone/p/' + ${who.code()} + '/sblocca'}">
+                        <input type="hidden" name="back" th:value="${here}">
+                        <button class="btn btn-secondary btn-sm" type="submit" th:text="#{people.unblock}">Unblock</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </details>
+
+    <dialog class="checkin-dialog" id="nome"
+            th:attr="aria-label=#{people.name.title}, open=${openSheet == 'nome'} ? 'open' : null,
+                     data-sheet-autoopen=${openSheet == 'nome'} ? '1' : null,
+                     data-sheet-autoopen-drop=${openSheet == 'nome'} ? 'nome' : null">
+        <form class="checkin-form" method="post" th:action="@{/persone/nome}">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="#{people.title}">People</p>
+                    <h2 th:text="#{people.name.title}">Choose your user name</h2>
+                </div>
+                <a class="orb-x" data-sheet-close th:href="@{/persone}" th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </a>
+            </header>
+            <div class="record-sheet-body">
+                <div class="alert alert-error" role="alert" data-arrive-here th:if="${peopleNameError != null}"
+                     th:text="#{${peopleNameError}}">Already taken.</div>
+                <label>
+                    <span th:text="#{people.name.label}">User name</span>
+                    <input type="text" name="handle" autocomplete="off" autocapitalize="none" spellcheck="false"
+                           th:maxlength="${T(app.myono.dto.TextLimits).HANDLE}"
+                           th:value="${peopleNameTyped != null ? peopleNameTyped : me.handle()}">
+                </label>
+                <p class="muted" th:text="#{people.name.hint}">Letters, digits, dot and underscore.</p>
+            </div>
+            <div class="checkin-save-row">
+                <button class="btn btn-primary checkin-submit" type="submit" data-sheet-save
+                        th:attr="data-saving-label=#{records.saving}">
+                    <span data-sheet-save-label th:text="#{people.name.save}">Save</span>
+                    <span class="checkin-save-mark" aria-hidden="true">&#10003;</span>
+                </button>
+            </div>
+        </form>
+    </dialog>
+
+    <script th:src="@{/js/persone.js}" defer></script>
+</main>
+
+<!--/* One row: the link to the profile and the command beside it. After </main> because it takes parameters. */-->
+<th:block th:fragment="personRow(who, back, removable)">
+    <a class="record-open" th:href="@{/persone/p/{c}(c=${who.code()})}">
+        <th:block th:replace="~{fragments/person-face :: face(${who}, false)}"></th:block>
+        <span class="record-head">
+            <span class="record-what" th:text="${who.name()}">Marco Rossi</span>
+            <span class="record-sub follow-handle" th:if="${who.handle() != null}"
+                  th:text="'@' + ${who.handle()}">@marco.r</span>
+        </span>
+    </a>
+    <form class="follow-act" method="post" th:if="${!who.iFollow()}"
+          th:action="@{'/persone/p/' + ${who.code()} + '/segui'}">
+        <input type="hidden" name="back" th:value="${back}">
+        <button class="btn btn-primary btn-sm" type="submit"
+                th:text="${who.followsMe()} ? #{people.followBack} : #{people.follow}">Follow back</button>
+    </form>
+    <form class="follow-act" method="post" th:if="${who.iFollow()}"
+          th:action="@{'/persone/p/' + ${who.code()} + '/smetti'}">
+        <input type="hidden" name="back" th:value="${back}">
+        <button class="btn btn-secondary btn-sm" type="submit"
+                th:attr="data-confirm=#{people.unfollow.confirm(${who.name()})},
+                         data-confirm-yes=#{people.unfollow}, data-confirm-no=#{people.keep}"
+                th:text="#{people.following}">Following</button>
+    </form>
+    <form class="record-erase" method="post" th:if="${removable}"
+          th:action="@{'/persone/p/' + ${who.code()} + '/togli'}">
+        <input type="hidden" name="back" th:value="${back}">
+        <button class="orb-x" type="submit"
+                th:attr="data-confirm=#{people.remove.confirm(${who.name()})},
+                         data-confirm-yes=#{people.remove}, data-confirm-no=#{people.keep},
+                         aria-label=#{people.remove}">
+            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+        </button>
+    </form>
+</th:block>
+</body>
+</html>

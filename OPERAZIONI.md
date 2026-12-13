@@ -1513,6 +1513,13 @@ con `OTHER`, aggiunge `training_plans.sport_name` (`VARCHAR(40)`, solo su una sc
 `training_plan_blocks` e `workout_blocks`, tutte vuote: istantanea, con `lock_timeout` di 5 secondi sul vincolo. Niente da fare
 su Railway; quante schede «Altro» ci sono, in sola lettura: `SELECT count(*) FROM training_plans WHERE sport = 'OTHER';`
 
+**V286 (13/12): «Persone»** (DECISIONI 2026-12-13 (6)). Aggiunge a `users` il nome utente (`handle`, vuoto) e il codice del
+link del profilo (`profile_code`, `NOT NULL` con un valore a caso per riga): il valore predefinito non è costante, quindi
+**PostgreSQL riscrive la tabella `users`** sotto un blocco esclusivo. Con poche centinaia di account è questione di millisecondi,
+con il `lock_timeout` di 5 secondi; se scade, la migrazione fallisce e l'app non parte: si rilancia il deploy. Crea `follows` e
+`follow_blocks`, vuote. Niente da fare su Railway; in sola lettura, quante persone si seguono:
+`SELECT count(*) FROM follows;`
+
 **V202: ogni versione che parte ha un numero** (04/11, DECISIONI 2026-11-04 (20)). Crea `app_releases` (numero dalla
 sequenza, `build_key` unico, `created_at` quando è partita), vuota: istantanea. All'avvio l'applicazione scrive la riga del suo commit
 (`RAILWAY_GIT_COMMIT_SHA`, che Railway mette da sé a ogni deploy da GitHub; fuori da Railway l'ora della build) e il numero

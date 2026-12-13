@@ -5887,3 +5887,33 @@ se è pronta, e al ritorno dal sottofondo la ritrova. La proposta resta sul serv
 **Fatto** (05/12, Luca: *«poi fai 123»*): «Proponimi le schede» con lo script avvia la proposta in `GymProposals` e torna con
 l'attesa, che chiede ogni due secondi se è pronta; la pagina riaperta la ritrova. **Resta**: «Rifai la proposta» (la casella
 sotto la proposta) aspetta ancora nella richiesta; la stessa strada vale anche per lei, quando servirà.
+
+## 124. «Persone»: i follower, a passi — *passo 1 fatto il 13/12 (DECISIONI 2026-12-13 (6)); dal 2 in poi da fare*
+
+Luca, 13/12: *«Dobbiamo implementare follow tra utenti b2c, riprendi bozza ed elabora un piano di implementazione in step»*. La
+bozza era la §106 punto 7 del DA-FARE del ramo `value-proposition-retention` (mai unito; su `main` la §106 è un’altra voce), con l'amicizia reciproca; Luca l'ha cambiata in
+*«follower diretti con ricambio»*.
+
+**Deciso da Luca**: si segue senza chiedere, con «Ricambia»; una persona si trova col link o cercando il nome utente; **tutti i
+follower vedono gli allenamenti**; il nome utente non serve per seguire; chi ha 16-17 anni si cerca per nome; al più 500
+persone seguite.
+
+1. **Chi segue chi** — *fatto il 13/12*: «Persone», il nome utente, la foto del profilo, il link del profilo, seguire, ricambiare, togliere un
+   follower, bloccare. Informativa 1.43.
+2. **Cosa vede chi ti segue**: la sua pagina del profilo mostra gli allenamenti fatti, solo sport, data, durata e il numero
+   principale (km, tonnellaggio o tempo), dieci per pagina; «Nascondi a chi mi segue» sul singolo allenamento. Mai dolori,
+   peso, check-up, battito, HRV, note, referti, analisi o la chat. È il passo che cambia l'informativa (1.44): chi l'ha già
+   accettata lo vede detto prima che succeda.
+3. **Il carosello in Home**: gli ultimi allenamenti di chi segui, una query sola per tutti; senza nessuno seguito, al suo
+   posto «Cerca chi conosci».
+4. **Il «mi piace»**: un tocco, niente commenti (vorrebbero moderazione e segnalazioni per il regolamento europeo sui servizi
+   digitali); arriva come notifica, al più una al giorno per persona, con una frase scritta in Java.
+5. **«Manda a chi segui» una scheda**: arriva una copia con «da …», che si cambia senza toccare l'originale.
+6. **«Aiutami», chi ti segue fa da mentore** (vede le sedute, propone schede): con i permessi del B2B, che è lo stesso
+   meccanismo. Tetti e piano li decidono Luca e Davide.
+
+**Su ogni passo**: l'esportazione, il reset e la cancellazione dell'account; un follow tolto o un blocco non lascia niente
+visibile; ogni query nuova ha la sua `*IT`. Per i passi 1-4 non serve una build nuova dell'app.
+
+**Se non si fa.** Con una trentina di tester il carosello resterebbe vuoto quasi per tutti: per questo prima il passo 2, che dà
+un motivo per condividere il link.
