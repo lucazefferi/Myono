@@ -79,4 +79,30 @@ class TheTelemetryReadsAsItWasRecordedIT extends DatabaseIntegrationTestBase {
 
         assertThat(seconds).containsExactly(10, 15 + TelemetryQueryRepository.MOST_SECONDS_PER_READING, 2);
     }
+
+    /**
+     * The heart rates of the home's card in one read (13/12): only readings, each workout's seconds from its own first
+     * reading, nothing of a workout that is not the athlete's.
+     */
+    @Test
+    @DisplayName("il battito di più allenamenti in una lettura: solo le letture, i secondi di ognuno, niente d'altri")
+    void theHeartRatesOfTheCardInOneRead() {
+        UUID athlete = app.myono.ItUsers.insert(jdbc, "anteprima");
+        UUID first = activity(athlete);
+        UUID second = activity(athlete);
+        reading(first, athlete, 0, null);
+        reading(first, athlete, 10, 120);
+        reading(first, athlete, 70, 140);
+        reading(second, athlete, 0, 100);
+        UUID stranger = app.myono.ItUsers.insert(jdbc, "estraneo");
+        UUID theirs = activity(stranger);
+        reading(theirs, stranger, 0, 150);
+
+        var read = telemetry.heartRatesOf(athlete, java.util.List.of(first, second, theirs));
+
+        assertThat(read).containsOnlyKeys(first, second);
+        assertThat(read.get(first)).containsExactly(new TelemetryQueryRepository.Sample(0, 120.0),
+                new TelemetryQueryRepository.Sample(60, 140.0));
+        assertThat(read.get(second)).containsExactly(new TelemetryQueryRepository.Sample(0, 100.0));
+    }
 }

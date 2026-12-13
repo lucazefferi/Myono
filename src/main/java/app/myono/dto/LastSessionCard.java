@@ -25,14 +25,22 @@ package app.myono.dto;
  *                      contano. Null quando non si possono dire: senza calorie, senza durata, senza peso
  * @param muscles       the muscle map of a gym workout done here, drawn in place of the tonnage (13/12); null when
  *                      nothing in it is placed on a muscle, or it is not a gym workout done here
+ * @param heart         the heart-rate line of a workout that is not a gym session (13/12), a tile of its own before
+ *                      «Valuta questo allenamento»; null without readings
  */
 public record LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRating rating,
-        Integer volumeKg, Integer activeKcal, MuscleMap muscles) {
+        Integer volumeKg, Integer activeKcal, MuscleMap muscles, HeartPreview heart) {
+
+    /** Without the heart-rate line. */
+    public LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRating rating, Integer volumeKg,
+            Integer activeKcal, MuscleMap muscles) {
+        this(activity, zone, rating, volumeKg, activeKcal, muscles, null);
+    }
 
     /** Without the muscle map. */
     public LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRating rating, Integer volumeKg,
             Integer activeKcal) {
-        this(activity, zone, rating, volumeKg, activeKcal, null);
+        this(activity, zone, rating, volumeKg, activeKcal, null, null);
     }
 
     /** Senza le attive: per chi costruisce una carta che non le mostra. */
@@ -42,7 +50,17 @@ public record LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRat
 
     /** The same card with its muscle map. */
     public LastSessionCard withMuscles(MuscleMap map) {
-        return new LastSessionCard(activity, zone, rating, volumeKg, activeKcal, map);
+        return new LastSessionCard(activity, zone, rating, volumeKg, activeKcal, map, heart);
+    }
+
+    /** The same card with its heart-rate line. */
+    public LastSessionCard withHeart(HeartPreview line) {
+        return new LastSessionCard(activity, zone, rating, volumeKg, activeKcal, muscles, line);
+    }
+
+    /** Where the heart-rate line opens (13/12): the workout's page, at its charts. */
+    public String heartHref() {
+        return detailsHref() + "#charts";
     }
 
     /**

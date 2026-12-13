@@ -372,6 +372,18 @@
             <span class="metric-value" th:if="${block.zone() == null}"
                   th:text="${block.activity().avgHeartRate()} + ' bpm'">158 bpm</span>
         </li>
+        <!--/* The heart-rate line in a tile of its own, before «Valuta questo allenamento» (13/12, Luca: «il bottone
+             valutazione si sposti a dx e il grafico del battito venga mostrato nella casella in cui era, come ora mostriamo
+             anteprima muscoli»): the shape alone, a tap opens the workout's charts. Without readings there is no tile. */-->
+        <li class="metric metric-heart" th:if="${block.heart() != null}">
+            <a class="metric-heart-open" th:href="@{${block.heartHref()}}" th:attr="aria-label=#{lastSession.heart.open}">
+                <span class="metric-label"><span th:replace="~{fragments/icons :: icon('heart')}"></span><span th:text="#{lastSession.heart}">Heart rate</span></span>
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"
+                     th:attr="viewBox=${block.heart().viewBox()}">
+                    <path th:attr="d=${block.heart().path()}"/>
+                </svg>
+            </a>
+        </li>
 
         <th:block th:replace="~{fragments/last-session :: fourthTile}"></th:block>
     </ul>

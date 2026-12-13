@@ -671,6 +671,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-13 (1) — La mappa dei muscoli è il disegno di Luca: piatta sulla carta dal verde salvia al rosso, striata in grande al tocco
 - 2026-12-13 (2) — Le figure piatte della mappa hanno un nome nuovo: il telefono teneva la sagoma bianca di prima sotto i muscoli nuovi
 - 2026-12-13 (4) — «Attività recenti»: nel blocco della palestra le sagome dei muscoli al posto del tonnellaggio
+- 2026-12-13 (10) — «Attività recenti»: nel blocco di una corsa la linea del battito, e «Valuta questo allenamento» passa a destra
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
 
 ### Nutrizione, peso, check-up e salute
@@ -61548,3 +61549,25 @@ dell'icona più piccola. Si muovono con la barra, con la stessa curva, e stanno 
 `transform`: la barra è fissa, e un `transform` la fa tremare (2026-11-02 (16)).
 
 **Prove**: `TheBarShrinksWhenScrollingTest.theDotAndTheBubbleShrinkWithTheIcons`, vista rossa sul foglio di stile di prima.
+
+## 2026-12-13 (10) — «Attività recenti»: nel blocco di una corsa la linea del battito, e «Valuta questo allenamento» passa a destra
+
+Luca, con la carta di una corsa in «Attività recenti» e «Valuta questo allenamento» cerchiato: *«voglio che il bottone
+valutazione si sposti a dx e il grafico del battito venga mostrato nella casella in cui era, come ora mostriamo anteprima
+muscoli lavorati per palestra»*.
+
+- Su un allenamento che non è palestra e ha almeno tre letture del battito, la terza casella è «Battito», con l'icona del
+  cuore e la linea del battito dell'allenamento (40 punti, `Downsampler.largestTriangleThreeBuckets`, disegnata con
+  `SmoothPath`), nel rosa dei grafici della pagina. «Valuta questo allenamento» va nella casella a destra.
+- Un tocco sulla linea apre i grafici della seduta (`LastSessionCard.heartHref`, `#charts`).
+- Senza battito la carta resta com'era: la linea non si inventa da una media.
+- Il battito di tutte le carte si legge in una volta (`TelemetryQueryRepository.heartRatesOf`, una query per la carta), mai
+  uno per blocco.
+- Differenza dalle sagome della palestra: qui c'è l'etichetta «Battito», perché una linea sola, senza la scritta, non dice
+  cosa misura.
+- Non si fa: la stessa anteprima nello storico allenamenti, per la stessa ragione delle sagome (2026-12-13 (4)).
+
+**Prove**: `ARunCardHasItsTimeAndGradeTest.theHeartLineSitsBeforeTheAssessButton` (la casella prima del bottone, il
+collegamento ai grafici, niente casella senza letture), vista rossa togliendo la casella dal template, e
+`tooFewReadingsDrawNothing`; `TheTelemetryReadsAsItWasRecordedIT.theHeartRatesOfTheCardInOneRead` sul database vero (solo le
+letture, i secondi per allenamento, fuori l'allenamento di un altro atleta).
