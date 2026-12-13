@@ -2696,6 +2696,9 @@ informativo senza vendor lock-in.
   > **[v4.760] (2026-12-10)** A seduta finita, fra il riepilogo del coach e «Cosa hai fatto», e sulla pagina della sua attività,
   > la carta «Muscoli al lavoro»: la silhouette dell'atleta, fronte e retro, con i gruppi colorati dal blu al rosso per quota del
   > tonnellaggio, e i gruppi in ordine con la % e i kg (`docs/DECISIONI.md`, 2026-12-10 (8)).
+  > **[v4.781] (2026-12-13)** Non più dal blu al rosso né la silhouette sfumata: la figura è il disegno di Luca, piatta sulla carta
+  > con i gruppi a tinta piena dal verde salvia al rosso, e toccandola si apre in grande la figura striata, fronte e retro in un
+  > carosello, con il muscolo toccato detto sotto (`docs/DECISIONI.md`, 2026-12-13 (1)).
   > **[v4.762] (2026-12-10)** Ogni esercizio scritto a mano chiede il gruppo muscolare da una tendina e ha un campo «Come si
   > esegue», nell'esecuzione, sulla scheda e nella creazione (**[v4.765]** dal 10/12 sera solo nella creazione e nella
   > modifica, e solo per un nome che il catalogo non riconosce: `docs/DECISIONI.md`, 2026-12-10 (14)); la tendina parte dall'esercizio del catalogo che il nome è,

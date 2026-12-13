@@ -6,8 +6,8 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * «Muscoli al lavoro» of one gym workout (10/12, Davide): the silhouette of the athlete's sex, front and back, with every
- * muscle group that worked coloured from blue to red by its share of the workout's tonnage, red for the group that worked
+ * «Cosa hai allenato» of one gym workout (10/12, Davide): the figure of the athlete's sex, front and back, with every
+ * muscle group that worked coloured from sage to red by its share of the workout's tonnage, red for the group that worked
  * most, and the groups in order under it.
  *
  * @param female  the female silhouette; the male one otherwise, also when the profile does not say (Davide, 10/12)
@@ -15,6 +15,9 @@ import java.util.Map;
  * @param groups  every group that worked, heaviest first; empty means there is nothing to draw
  */
 public record MuscleMap(boolean female, long totalKg, List<Group> groups) {
+
+    /** The id of the large view's sheet in the page, and what {@code ?mappa} opens (13/12). */
+    public static final String SHEET = "muscoli";
 
     public MuscleMap {
         groups = List.copyOf(groups);
@@ -26,7 +29,7 @@ public record MuscleMap(boolean female, long totalKg, List<Group> groups) {
      * @param muscle  the catalogue's group
      * @param kg      its share of the tonnage, rounded
      * @param percent its share of the total, rounded
-     * @param colour  where it sits between blue and red, relative to the group that worked most
+     * @param colour  where it sits between sage and red, relative to the group that worked most
      */
     public record Group(CatalogExercise.Muscle muscle, long kg, int percent, String colour) {
 
@@ -34,11 +37,6 @@ public record MuscleMap(boolean female, long totalKg, List<Group> groups) {
         public String kgLabel(Locale locale) {
             return MuscleMap.kg(kg, locale);
         }
-    }
-
-    /** The softening of the shapes' edges, for the page. */
-    public double blur() {
-        return MuscleFigure.BLUR;
     }
 
     /** The first {@code n} groups, for the list under the figure. */
@@ -51,23 +49,30 @@ public record MuscleMap(boolean female, long totalKg, List<Group> groups) {
         return groups.size() <= n ? List.of() : groups.subList(n, groups.size());
     }
 
-    /** The image of one side of the silhouette, {@code front} or {@code back}. */
-    public String image(String view) {
-        return "/img/corpo/" + (female ? "femmina-" : "maschio-") + ("back".equals(view) ? "retro" : "fronte") + ".png";
+    /** The image of one side of the figure, {@code front} or {@code back}: flat for the card, striated for the large view. */
+    public String image(String view, boolean striped) {
+        return "/img/corpo/" + (female ? "femmina-" : "maschio-") + ("back".equals(view) ? "retro" : "fronte")
+                + (striped ? "-striato" : "") + ".png";
     }
 
-    /** The silhouette's width in the SVG, the image's own pixels: 245 male, 226 female, both 700 tall. */
-    public int width() {
-        return female ? MuscleFigure.FEMALE_WIDTH : MuscleFigure.MALE_WIDTH;
+    /** The fibres of the striated figure, multiplied onto the colour and its mask (13/12). */
+    public String fibres(String view) {
+        return "/img/corpo/" + (female ? "femmina-" : "maschio-") + ("back".equals(view) ? "retro" : "fronte")
+                + "-fibre.png";
     }
 
-    public int height() {
-        return MuscleFigure.HEIGHT;
+    /** The size of one figure's image, which is the SVG's own coordinates. */
+    public int width(String view, boolean striped) {
+        return MuscleFigure.drawn(female, "back".equals(view), striped).width();
     }
 
-    /** The groups that worked on one side of the figure, with their colour; the heaviest is drawn last, on top. */
-    public List<MuscleFigure.Shape> shapes(String view) {
-        Map<CatalogExercise.Muscle, String> drawn = MuscleFigure.shapes(female, "back".equals(view));
+    public int height(String view, boolean striped) {
+        return MuscleFigure.drawn(female, "back".equals(view), striped).height();
+    }
+
+    /** The groups that worked on one side of a figure, with their colour; the heaviest is drawn last, on top. */
+    public List<MuscleFigure.Shape> shapes(String view, boolean striped) {
+        Map<CatalogExercise.Muscle, String> drawn = MuscleFigure.drawn(female, "back".equals(view), striped).paths();
         List<MuscleFigure.Shape> out = new ArrayList<>();
         for (int i = groups.size() - 1; i >= 0; i--) {
             Group group = groups.get(i);
@@ -77,6 +82,16 @@ public record MuscleMap(boolean female, long totalKg, List<Group> groups) {
             }
         }
         return out;
+    }
+
+    /** One group of the workout, by muscle; null when it did not work. */
+    public Group group(CatalogExercise.Muscle muscle) {
+        return groups.stream().filter(g -> g.muscle() == muscle).findFirst().orElse(null);
+    }
+
+    /** The group the large view shows first: the one that worked most. */
+    public Group first() {
+        return groups.get(0);
     }
 
     /** The whole tonnage in the language of the page, for the head of the card (11/12). */
@@ -93,28 +108,58 @@ public record MuscleMap(boolean female, long totalKg, List<Group> groups) {
 
     /**
      * The colour of a share, relative to the group that worked most (Davide: «il gruppo che ha lavorato di più in quella
-     * seduta»): blue, yellow, orange, red, blended in between.
+     * seduta»): sage, yellow, orange, red (13/12, Luca: «Verde salvia»), blended in OKLab so that no step turns grey on the
+     * way. Until 13/12 it ran from blue to red in RGB, and halfway it was grey: «il grigio sembra meno del blu».
      */
     public static String colour(double share, double most) {
         double t = most <= 0 ? 0 : Math.max(0, Math.min(1, share / most));
         for (int i = 1; i < STOPS.length; i++) {
             if (t <= STOPS[i][0] || i == STOPS.length - 1) {
-                double[] a = STOPS[i - 1];
-                double[] b = STOPS[i];
-                double f = (t - a[0]) / (b[0] - a[0]);
-                return String.format(Locale.ROOT, "#%02x%02x%02x", mix(a[1], b[1], f), mix(a[2], b[2], f),
-                        mix(a[3], b[3], f));
+                double[] a = oklab(STOPS[i - 1]);
+                double[] b = oklab(STOPS[i]);
+                double f = Math.max(0, Math.min(1, (t - STOPS[i - 1][0]) / (STOPS[i][0] - STOPS[i - 1][0])));
+                return rgb(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f);
             }
         }
-        return "#f01e32";
-    }
-
-    private static int mix(double a, double b, double f) {
-        return (int) Math.round(a + (b - a) * Math.max(0, Math.min(1, f)));
+        return rgb(oklab(STOPS[STOPS.length - 1]));
     }
 
     /** Where each colour sits, and its red, green and blue. */
     private static final double[][] STOPS = {
-        {0, 61, 123, 255}, {0.35, 255, 200, 40}, {0.68, 255, 128, 30}, {1, 240, 30, 50},
+        {0, 150, 184, 140}, {0.36, 240, 206, 80}, {0.68, 255, 140, 0}, {1, 232, 28, 36},
     };
+
+    private static double[] oklab(double[] stop) {
+        double r = linear(stop[1]);
+        double g = linear(stop[2]);
+        double b = linear(stop[3]);
+        double l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+        double m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+        double s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+        return new double[] {
+            0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+            1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+            0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s,
+        };
+    }
+
+    private static String rgb(double... lab) {
+        double l = Math.pow(lab[0] + 0.3963377774 * lab[1] + 0.2158037573 * lab[2], 3);
+        double m = Math.pow(lab[0] - 0.1055613458 * lab[1] - 0.0638541728 * lab[2], 3);
+        double s = Math.pow(lab[0] - 0.0894841775 * lab[1] - 1.2914855480 * lab[2], 3);
+        return String.format(Locale.ROOT, "#%02x%02x%02x",
+                gamma(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+                gamma(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+                gamma(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s));
+    }
+
+    private static double linear(double c) {
+        double v = c / 255;
+        return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    }
+
+    private static int gamma(double c) {
+        double v = c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+        return (int) Math.round(Math.max(0, Math.min(255, v * 255)));
+    }
 }

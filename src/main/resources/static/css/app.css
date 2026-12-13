@@ -22913,9 +22913,10 @@ details.session-exercise:not([open]) > summary > .session-source > :not(.session
 details.session-exercise:not([open]) > summary > .session-source > .badge-concluded { display: none; }
 
 /* ---------------------------------------------------------------------------
-   «Muscoli al lavoro» (10/12, Davide, con le sue silhouette): fronte e retro affiancati, i gruppi colorati dal blu al rosso
-   e moltiplicati sulla figura bianca, così le linee del disegno restano sotto il colore. La scala dei colori è un'eccezione
-   scritta all'accento, come il semaforo della corsa: blu, giallo, arancione, rosso, uguali in ogni tavolozza.
+   «Cosa hai allenato» (10/12, Davide; dal 13/12 i due disegni di Luca): fronte e retro affiancati, nella carta il disegno
+   piatto con i gruppi pieni fra le sue linee bianche, toccando la vista grande con il disegno striato. La scala dei colori è
+   un'eccezione scritta all'accento, come il semaforo della corsa: salvia, giallo, arancione, rosso, uguali in ogni tavolozza
+   (13/12, Luca: «Verde salvia»; fino ad allora dal blu al rosso, e a metà strada il grigio «sembra meno del blu»).
    ------------------------------------------------------------------------- */
 .muscle-map-eyebrow { margin: 0; }
 /* «Cosa hai allenato» a sinistra, il tonnellaggio a destra sopra la figura di dietro (11/12). */
@@ -22923,7 +22924,7 @@ details.session-exercise:not([open]) > summary > .session-source > .badge-conclu
 .muscle-map-total { margin: 0; display: grid; justify-items: end; gap: 4px; text-align: right; }
 .muscle-map-total > .eyebrow { margin: 0; }
 .muscle-map-total > strong { font-size: 22px; font-weight: 400; font-variant-numeric: tabular-nums; line-height: 1.1; color: var(--ink); }
-.muscle-map-figures { display: flex; justify-content: space-around; gap: 8px; }
+.muscle-map-figures { display: flex; justify-content: space-around; gap: 8px; color: inherit; text-decoration: none; }
 .muscle-map-figure { margin: 0; text-align: center; flex: 1 1 0; min-width: 0; }
 .muscle-map-figure > svg { display: block; width: auto; height: 300px; max-width: 100%; margin: 0 auto; }
 .muscle-map-figure > figcaption {
@@ -22934,14 +22935,27 @@ details.session-exercise:not([open]) > summary > .session-source > .badge-conclu
   text-transform: uppercase;
   color: var(--mut);
 }
-.muscle-map-heat { mix-blend-mode: multiply; opacity: .94; }
 .muscle-map-scale { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: 12px; color: var(--mut); }
 .muscle-map-bar {
   flex: 1;
   height: 8px;
   border-radius: 4px;
-  background: linear-gradient(90deg, #3d7bff, #ffc828 35%, #ff801e 68%, #f01e32);
+  background: linear-gradient(90deg, #96b88c, #b0bf80 10%, #c9c571 20%, #e1cb5e 30%, #f3c649 40%, #f8b238 50%, #fd9d21 60%, #fe8706 70%, #f86b18 80%, #f04b20 90%, #e81c24);
 }
+/* La vista grande (13/12): il disegno striato alto quanto lo schermo lascia, il colore sotto le fibre - lo strato delle fibre
+   è la maschera del colore (le linee bianche restano bianche) e ci si moltiplica sopra -, fronte e retro in un carosello,
+   il muscolo toccato bordato di bianco, e sotto il suo nome. */
+.muscle-sheet-figure { margin: 0; }
+.muscle-sheet-figure > svg { display: block; width: auto; height: min(56vh, 460px); max-width: 100%; margin: 0 auto; }
+.muscle-sheet-figure mask { mask-type: alpha; }
+.muscle-sheet-heat path { cursor: pointer; transform-box: fill-box; transform-origin: center; }
+.muscle-sheet-fibres { mix-blend-mode: multiply; pointer-events: none; }
+.muscle-sheet-mark { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linejoin: round; pointer-events: none; visibility: hidden; }
+.muscle-sheet-mark.is-on { visibility: visible; }
+.muscle-sheet-pick { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto auto; align-items: center; gap: 8px;
+  margin: 16px 0 0; padding: 16px; border: 1px solid var(--line-soft); border-radius: 16px; font-size: 17px; }
+.muscle-sheet-pick > b { font-weight: 400; font-variant-numeric: tabular-nums; }
+.muscle-sheet-hint { margin: 8px 0 0; font-size: 13px; color: var(--mut); text-align: center; }
 .muscle-map-list { list-style: none; margin: 16px 0 0; padding: 0; }
 .muscle-map-row {
   display: grid;
@@ -23290,7 +23304,7 @@ html.is-typing .actions-bar { visibility: hidden; }
 /* THE PROPOSAL'S TWO CAROUSELS (12/12, Luca: «Il calendario mensile e settimana spiegata un solo blocco per ognuno, scorribile
    come carosello, reso ben comprensibile», and «I vari allenamenti devono stare in tessere ben visibili che li suddivide»; the
    mock approved the same evening). One card each, a track that snaps a slide at a time, the name between the arrows and the
-   dots below; the arrows, the head and the dots follow the slide in view (plan-proposal.js). Without script the head goes
+   dots below; the arrows, the head and the dots follow the slide in view (carousel.js). Without script the head goes
    and each slide says its own name. In the weeks every session is a tile with the face, the frame and the short shadow of a
    tile: the written exception to «a tile inside a card has a thread», like the blocks of «Ultima sessione». */
 .plan-carousel { padding-left: 0; padding-right: 0; }

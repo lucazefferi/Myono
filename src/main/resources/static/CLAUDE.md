@@ -475,7 +475,12 @@ La chat vocale e il suo ponte sono stati rinominati lo stesso giorno (DECISIONI 
 le carte che il server ha scritto (`[data-proposal-day]` sulla casella, `[data-tip-day]` sulla carta, nello stesso
 `.agenda-month`), una alla volta; un secondo tocco, un tocco fuori o Escape la chiudono. Non scrive una parola sua. **E i due
 caroselli** (12/12 sera): lo scorrimento è del browser (scroll-snap), lo script tiene testata, frecce e pallini sulla pagina in
-vista, con le parole che la pagina porta, e chiude il fumetto quando la pagina cambia.
+vista, con le parole che la pagina porta, e chiude il fumetto quando la pagina cambia. **Dal 13/12 il carosello è uno script
+suo, `carousel.js`**, perché lo usa anche la vista grande della mappa dei muscoli: imposta ogni `[data-carousel]` una volta
+(anche quando arriva con HTMX) e manda `carousel-change` quando la pagina cambia; `plan-proposal.js` lo ascolta per il fumetto.
+
+**La mappa dei muscoli ha uno script suo, `muscle-map.js`** (13/12): nella vista grande un tocco su un muscolo lo borda e
+scrive sotto nome, quota e chili, presi dagli attributi che il server ha messo sul tracciato. Non scrive una parola sua.
 
 **«Nuovo piano» ha uno script suo, `plan-new.js`** (30/11), con i nomi in inglese: il modulo di prima in `app.js` è tolto. Una
 pagina sola, non una delle tre della barra: si carica intera. I passi, le parti da spegnere, le tessere che stanno da sole, le

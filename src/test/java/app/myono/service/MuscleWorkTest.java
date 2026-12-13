@@ -61,7 +61,7 @@ class MuscleWorkTest {
         assertThat(map.groups()).extracting(MuscleMap.Group::muscle).containsExactly(Muscle.QUADRICEPS, Muscle.GLUTES);
         assertThat(map.groups()).extracting(MuscleMap.Group::kg).containsExactly(400L, 200L);
         assertThat(map.groups()).extracting(MuscleMap.Group::percent).containsExactly(67, 33);
-        assertThat(map.groups().get(0).colour()).as("il più lavorato è rosso").isEqualTo("#f01e32");
+        assertThat(map.groups().get(0).colour()).as("il più lavorato è rosso").isEqualTo("#e81c24");
     }
 
     @Test
@@ -108,10 +108,10 @@ class MuscleWorkTest {
     }
 
     @Test
-    @DisplayName("la scala va dal blu al rosso passando per giallo e arancione")
+    @DisplayName("la scala va dal verde salvia al rosso passando per giallo e arancione")
     void theScale() {
-        assertThat(MuscleMap.colour(0, 10)).isEqualTo("#3d7bff");
-        assertThat(MuscleMap.colour(10, 10)).isEqualTo("#f01e32");
-        assertThat(MuscleMap.colour(3.5, 10)).isEqualTo("#ffc828");
+        assertThat(MuscleMap.colour(0, 10)).isEqualTo("#96b88c");
+        assertThat(MuscleMap.colour(10, 10)).isEqualTo("#e81c24");
+        assertThat(MuscleMap.colour(3.5, 10)).isEqualTo("#eecd53");
     }
 }

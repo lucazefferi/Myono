@@ -2,10 +2,11 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="it">
 <body>
 <!--/*
-  «Muscoli al lavoro» (10/12, Davide): the athlete's silhouette, front and back, from the drawing he sent, with the muscle
-  groups that worked coloured from blue to red (MuscleWork). The groups are their drawn shapes (MuscleShapes), the edges
-  softened so that neighbouring groups blend, multiplied onto the white figure so that the drawing's lines stay visible, and masked by the figure itself. No
-  style attributes: style-src 'self' blocks them, so the blend and the sizes are in app.css.
+  «Cosa hai allenato» (10/12, Davide; the figures since 13/12 are Luca's two drawings): the athlete's figure, front and back,
+  with the muscle groups that worked filled from sage to red (MuscleWork). On the card the flat drawing, each group its
+  pieces filled solid between the drawing's white lines; a tap on the figures opens the large view, the striated drawing
+  with the colour under its fibres, front and back in a carousel, and a tap on a muscle says its share. No style attributes:
+  style-src 'self' blocks them, so the blend and the sizes are in app.css.
   Used on the page of a finished gym workout and on the page of its activity; the caller wraps it in its own th:if.
 */-->
 <section th:fragment="card(map)" class="card muscle-map">
@@ -18,31 +19,20 @@
             <strong th:text="#{musclemap.kg(${map.totalLabel(#locale)})}">7.192 kg</strong>
         </p>
     </div>
-    <div class="muscle-map-figures">
+    <!--/* The figures open the large view (13/12, Luca: «E metti grande al tocco»); without script ?mappa sends it open. */-->
+    <a class="muscle-map-figures" href="?mappa#muscoli" data-sheet-open="muscoli"
+       th:attr="aria-label=#{musclemap.open}">
         <figure class="muscle-map-figure" th:each="view : ${ {'front', 'back'} }"
                 th:with="side=${view == 'front'} ? #{musclemap.front} : #{musclemap.back},
-                         picture=@{${map.image(view)}}, blur=${map.blur()}">
+                         picture=@{${map.image(view, false)}}, w=${map.width(view, false)}, h=${map.height(view, false)}">
             <svg role="img" xmlns="http://www.w3.org/2000/svg"
-                 th:attr="viewBox='0 0 ' + ${map.width()} + ' ' + ${map.height()},
-                          aria-label=#{musclemap.figureLabel(${side})}">
-                <defs>
-                    <mask th:id="'muscle-mask-' + ${view}">
-                        <image x="0" y="0" th:attr="href=${picture}, width=${map.width()}, height=${map.height()}"/>
-                    </mask>
-                    <filter th:id="'muscle-blur-' + ${view}" x="-20%" y="-20%" width="140%" height="140%">
-                        <feGaussianBlur th:attr="stdDeviation=${blur}"/>
-                    </filter>
-                </defs>
-                <image x="0" y="0" th:attr="href=${picture}, width=${map.width()}, height=${map.height()}"/>
-                <g class="muscle-map-heat" th:attr="mask='url(#muscle-mask-' + ${view} + ')'">
-                    <g th:attr="filter='url(#muscle-blur-' + ${view} + ')'">
-                        <path th:each="shape : ${map.shapes(view)}" th:attr="d=${shape.path()}, fill=${shape.colour()}"/>
-                    </g>
-                </g>
+                 th:attr="viewBox='0 0 ' + ${w} + ' ' + ${h}, aria-label=#{musclemap.figureLabel(${side})}">
+                <image x="0" y="0" th:attr="href=${picture}, width=${w}, height=${h}"/>
+                <path th:each="shape : ${map.shapes(view, false)}" th:attr="d=${shape.path()}, fill=${shape.colour()}"/>
             </svg>
             <figcaption th:text="${side}">Fronte</figcaption>
         </figure>
-    </div>
+    </a>
     <div class="muscle-map-scale" aria-hidden="true">
         <span th:text="#{musclemap.less}">meno</span><span class="muscle-map-bar"></span><span th:text="#{musclemap.more}">più</span>
     </div>
@@ -65,7 +55,90 @@
             </ul>
         </details>
     </th:block>
+    <dialog th:replace="~{fragments/muscle-map :: sheet(${map})}"></dialog>
 </section>
+
+<!--/* THE LARGE VIEW (13/12, Luca: «Grande deve essere anatomica più dettagliata striata»): the sheet from the bottom, the
+     striated figure front and back in a carousel (carousel.js), the colour of each group under the drawing's fibres - the
+     fibre layer is both the colour's mask, so the white lines stay white, and multiplied on top. A tap on a muscle outlines
+     it and says its name, share and kg under the figure (muscle-map.js); the group that worked most is the one said first,
+     also without script. ?mappa sends it open, and its X goes back to the page without it. */-->
+<dialog th:fragment="sheet(map)" class="checkin-dialog muscle-sheet" id="muscoli"
+        th:with="apre=${openSheet == 'muscoli'}, first=${map.first()}"
+        th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
+                 data-sheet-autoopen-drop=${apre} ? 'mappa' : null, aria-label=#{musclemap.eyebrow}">
+    <div class="checkin-form">
+        <header class="checkin-dialog-head">
+            <div>
+                <p class="eyebrow" th:text="#{musclemap.eyebrow}">Cosa hai allenato</p>
+                <h2 th:text="#{musclemap.kg(${map.totalLabel(#locale)})}">7.187 kg</h2>
+            </div>
+            <a class="orb-x" data-sheet-close href="?" th:attr="aria-label=#{records.edit.close}">
+                <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+            </a>
+        </header>
+        <div class="record-sheet-body">
+            <section class="plan-carousel muscle-sheet-carousel" data-carousel
+                     th:attr="aria-roledescription=#{trainingPlan.proposal.carousel}, aria-label=#{musclemap.eyebrow}">
+                <div class="plan-carousel-head">
+                    <button class="orb-x plan-carousel-arrow is-off" type="button" data-carousel-prev
+                            th:attr="aria-label=#{musclemap.front}">‹</button>
+                    <div class="plan-carousel-title">
+                        <p class="card-h" data-carousel-title th:text="#{musclemap.front}">Fronte</p>
+                        <span class="plan-carousel-count" data-carousel-count th:text="#{musclemap.count(1)}">1 di 2 · scorri</span>
+                    </div>
+                    <button class="orb-x plan-carousel-arrow" type="button" data-carousel-next
+                            th:attr="aria-label=#{musclemap.back}">›</button>
+                </div>
+                <div class="plan-carousel-track" data-carousel-track>
+                    <figure class="plan-carousel-slide muscle-sheet-figure" th:each="view, at : ${ {'front', 'back'} }"
+                            th:with="side=${view == 'front'} ? #{musclemap.front} : #{musclemap.back},
+                                     picture=@{${map.image(view, true)}}, fibres=@{${map.fibres(view)}},
+                                     w=${map.width(view, true)}, h=${map.height(view, true)}"
+                            th:attr="data-title=${side}, data-count=#{musclemap.count(${at.count})}">
+                        <figcaption class="plan-carousel-slide-h" th:text="${side}">Fronte</figcaption>
+                        <svg role="img" xmlns="http://www.w3.org/2000/svg"
+                             th:attr="viewBox='0 0 ' + ${w} + ' ' + ${h}, aria-label=#{musclemap.figureLabel(${side})}">
+                            <defs>
+                                <mask th:id="'muscle-fibres-' + ${view}">
+                                    <image x="0" y="0" th:attr="href=${fibres}, width=${w}, height=${h}"/>
+                                </mask>
+                            </defs>
+                            <image x="0" y="0" th:attr="href=${picture}, width=${w}, height=${h}"/>
+                            <g class="muscle-sheet-heat" th:attr="mask='url(#muscle-fibres-' + ${view} + ')'">
+                                <path th:each="shape : ${map.shapes(view, true)}" data-tappable
+                                      th:with="group=${map.group(shape.muscle())}"
+                                      th:attr="d=${shape.path()}, fill=${shape.colour()}, data-muscle=${shape.muscle().name()},
+                                               data-name=#{${'musclemap.muscle.' + shape.muscle().name()}},
+                                               data-percent=${group.percent()} + '%',
+                                               data-kg=#{musclemap.kg(${group.kgLabel(#locale)})}"/>
+                            </g>
+                            <image class="muscle-sheet-fibres" x="0" y="0" th:attr="href=${fibres}, width=${w}, height=${h}"/>
+                            <path th:each="shape : ${map.shapes(view, true)}" class="muscle-sheet-mark"
+                                  th:classappend="${shape.muscle() == first.muscle()} ? 'is-on'"
+                                  th:attr="d=${shape.path()}, data-mark=${shape.muscle().name()}"/>
+                        </svg>
+                    </figure>
+                </div>
+                <div class="plan-carousel-dots" aria-hidden="true"><span class="is-on"></span><span></span></div>
+            </section>
+            <div class="muscle-map-scale" aria-hidden="true">
+                <span th:text="#{musclemap.less}">meno</span><span class="muscle-map-bar"></span><span th:text="#{musclemap.more}">più</span>
+            </div>
+            <p class="muscle-sheet-pick" aria-live="polite">
+                <svg class="muscle-map-dot" viewBox="0 0 12 12" aria-hidden="true">
+                    <circle cx="6" cy="6" r="6" data-pick-dot th:attr="fill=${first.colour()}"/>
+                </svg>
+                <span class="muscle-map-name" data-pick-name th:text="#{${'musclemap.muscle.' + first.muscle().name()}}">Pettorali</span>
+                <b data-pick-percent th:text="${first.percent()} + '%'">11%</b>
+                <span class="muscle-map-kg muted" data-pick-kg th:text="#{musclemap.kg(${first.kgLabel(#locale)})}">800 kg</span>
+            </p>
+            <p class="muscle-sheet-hint" th:text="#{musclemap.tapHint}">Tocca un muscolo per vedere quanto ha lavorato</p>
+        </div>
+    </div>
+    <script th:src="@{/js/carousel.js}" defer></script>
+    <script th:src="@{/js/muscle-map.js}" defer></script>
+</dialog>
 
 <!--/* One group: the dot in its colour (an SVG circle, whose fill is an attribute and not a style), the name, the share
      and the kg. */-->

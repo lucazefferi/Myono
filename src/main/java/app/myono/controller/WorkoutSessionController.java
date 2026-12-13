@@ -264,11 +264,12 @@ public class WorkoutSessionController {
      *
      * <p>{@code ?fine} manda aperto il foglio «Fine allenamento» (14/11), dove «Termina» porta una seduta che può diventare
      * una scheda ({@link #finish}): con lo script e senza, perché il foglio lo scrive il server con la seduta com'è adesso.
-     * Su una seduta che non ne ha uno - chiusa, o tornata com'era - il parametro non apre niente.
+     * Su una seduta che non ne ha uno - chiusa, o tornata com'era - il parametro non apre niente. {@code ?mappa} manda aperta
+     * la vista grande della mappa dei muscoli (13/12).
      */
     @GetMapping("/sessions/{sessionId}")
     public String open(@PathVariable UUID sessionId, @RequestParam(required = false) String dati,
-            @RequestParam(required = false) String fine, Model model) {
+            @RequestParam(required = false) String fine, @RequestParam(required = false) String mappa, Model model) {
         UUID userId = currentUser.get().id();
         return sessions.find(userId, sessionId)
                 .map(workout -> {
@@ -317,6 +318,7 @@ public class WorkoutSessionController {
                             }
                         });
                     }
+                    openMuscleMap(model, mappa);
                     return "session/index";
                 })
                 .orElse("redirect:" + START_CHOICE);
@@ -1316,6 +1318,13 @@ public class WorkoutSessionController {
     private void addMuscleMap(Model model, UUID userId, WorkoutSessionView workout) {
         if (muscleWork != null && workout.isFinished() && !workout.usesBlocks()) {
             muscleWork.ofSession(userId, workout.id()).ifPresent(map -> model.addAttribute("muscleMap", map));
+        }
+    }
+
+    /** {@code ?mappa} sends the large muscle map open (13/12), when there is one and no other sheet is open. */
+    static void openMuscleMap(Model model, String mappa) {
+        if (mappa != null && model.getAttribute("muscleMap") != null && model.getAttribute("openSheet") == null) {
+            model.addAttribute("openSheet", app.myono.dto.MuscleMap.SHEET);
         }
     }
 
