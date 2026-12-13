@@ -147,7 +147,12 @@ Myono sa già fare per l'atleta.
 4. **Le modifiche col sì del PT**: un atleta salta, si fa male o cambia i giorni, e Myono propone la settimana sistemata; il PT
    risponde «Confermo» o «Annulla», come l'atleta in chat oggi, invece di riscriverla. È il motore della settimana adattiva.
 5. **Il piano resta del PT**: cambia una scheda una volta, e cambia nelle sedute future di tutti gli atleti che ce l'hanno (la
-   regola «vince il piano del trainer», §4).
+   regola «vince il piano del trainer», §4). **Da fare con attenzione** (Luca, 13/12: *«deve poter modificare una scheda solo
+   per un singolo atleta e non per tutti»*): salvando, il PT sceglie «Solo per Marco» o «Per tutti i 12 che ce l'hanno», come
+   la scelta di oggi fra «questa» e «una nuova» sulla scheda salvata. «Solo per Marco» stacca la scheda di Marco da quella
+   comune: da lì le modifiche per tutti non lo toccano più, e la riga dell'atleta lo dice («scheda sua»), così il PT sa chi ha
+   lasciato fuori. Gli adattamenti automatici del punto 3 (massimali, dolori, attrezzatura) non la staccano: si rifanno sopra
+   la scheda comune.
 6. **Il resoconto del mese per il cliente**, con il logo del PT: costanza, record e progressi, pronto da mandare. Al PT serve per
    giustificare quanto si fa pagare e per non perdere i clienti; scritto da Java, al più una frase del modello.
 7. **Il calendario di tutti gli atleti insieme**, con le sedute da spostare trascinandole.
