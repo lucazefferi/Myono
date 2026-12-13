@@ -92,11 +92,13 @@ public class LastSessionsService {
     private final AthleteClock clock;
     private final app.myono.repository.PlannedSessionRepository planned;
     private final MuscleWork muscles;
+    private final app.myono.repository.TelemetryQueryRepository telemetry;
 
     public LastSessionsService(ActivityQueryRepository activities,
             WorkoutSessionRepository sessions,
             HeartRateZoneCalculator zones, UserService users, AthleteResultService results,
-            AthleteClock clock, app.myono.repository.PlannedSessionRepository planned, MuscleWork muscles) {
+            AthleteClock clock, app.myono.repository.PlannedSessionRepository planned, MuscleWork muscles,
+            app.myono.repository.TelemetryQueryRepository telemetry) {
         this.activities = activities;
         this.sessions = sessions;
         this.zones = zones;
@@ -105,6 +107,7 @@ public class LastSessionsService {
         this.clock = clock;
         this.planned = planned;
         this.muscles = muscles;
+        this.telemetry = telemetry;
     }
 
     /**
@@ -160,6 +163,7 @@ public class LastSessionsService {
         }
 
         withMuscles(userId, byDay, profile);
+        withHeart(userId, byDay);
 
         // The races and tests that have ended inside the same window, by their day.
         Map<LocalDate, List<AthleteEventView>> racesByDay = new LinkedHashMap<>();
@@ -292,6 +296,32 @@ public class LastSessionsService {
         java.math.BigDecimal lifted = sessions.volumeLifted(workout.inAppSessionId(), userId);
         return lifted == null ? 0
                 : lifted.setScale(0, java.math.RoundingMode.HALF_UP).intValue();
+    }
+
+    /**
+     * The heart-rate lines of the workouts that are not gym sessions, in one read for the whole card (13/12: the line in a
+     * tile, like the silhouettes of a gym workout). Read for the days drawn only, never per block.
+     */
+    private void withHeart(UUID userId, Map<LocalDate, List<LastSessionCard>> byDay) {
+        List<UUID> moving = byDay.values().stream().flatMap(List::stream)
+                .filter(card -> !card.isGym())
+                .map(card -> card.activity().id())
+                .toList();
+        if (moving.isEmpty()) {
+            return;
+        }
+        Map<UUID, List<app.myono.repository.TelemetryQueryRepository.Sample>> read = telemetry.heartRatesOf(userId, moving);
+        if (read.isEmpty()) {
+            return;
+        }
+        byDay.replaceAll((day, cards) -> cards.stream()
+                .map(card -> {
+                    var samples = read.get(card.activity().id());
+                    return samples == null ? card : card.withHeart(app.myono.dto.HeartPreview.of(
+                            samples.stream().map(app.myono.repository.TelemetryQueryRepository.Sample::offsetSeconds).toList(),
+                            samples.stream().map(app.myono.repository.TelemetryQueryRepository.Sample::value).toList()));
+                })
+                .collect(java.util.stream.Collectors.toCollection(ArrayList::new)));
     }
 
     /**

@@ -116,6 +116,41 @@ class ARunCardHasItsTimeAndGradeTest {
         assertThat(html).contains("Non valutato");
     }
 
+    /**
+     * The heart-rate line in a tile of its own, with «Valuta questo allenamento» after it, on the right (13/12, Luca: «il
+     * bottone valutazione si sposti a dx e il grafico del battito venga mostrato nella casella in cui era»): the tile comes
+     * right before the button, holds the curve and opens the workout's charts. Without readings there is no tile.
+     */
+    @Test
+    @DisplayName("con il battito, la sua linea in una casella prima di «Valuta questo allenamento», e apre i grafici")
+    void theHeartLineSitsBeforeTheAssessButton() {
+        ActivitySummary run = trail();
+        app.myono.dto.HeartPreview line = app.myono.dto.HeartPreview.of(
+                java.util.List.of(0, 60, 120, 180, 240), java.util.List.of(80.0, 120.0, 131.0, 128.0, 142.0));
+        String html = TheGymCardAlwaysHasFourTilesTest.renderNewest(new LastSessionCard(run, null, WorkoutRating.none(),
+                null, 236).withHeart(line));
+        String grid = html.substring(html.indexOf("<ul class=\"metric-grid\""),
+                html.indexOf("</ul>", html.indexOf("<ul class=\"metric-grid\"")));
+
+        int heart = grid.indexOf("class=\"metric metric-heart\"");
+        int assess = grid.indexOf("metric-ask-slot");
+        assertThat(heart).as("la casella del battito").isPositive();
+        assertThat(assess).as("«Valuta» viene dopo, a destra").isGreaterThan(heart);
+        assertThat(grid).contains("href=\"/activities/" + run.id() + "#charts\"").contains("d=\"M");
+
+        String without = TheGymCardAlwaysHasFourTilesTest.renderNewest(
+                new LastSessionCard(run, null, WorkoutRating.none(), null, 236));
+        assertThat(without).doesNotContain("metric-heart");
+    }
+
+    /** Two readings are not a line, and readings all at the same second are not either. */
+    @Test
+    @DisplayName("due letture, o tutte nello stesso secondo, non fanno una linea")
+    void tooFewReadingsDrawNothing() {
+        assertThat(app.myono.dto.HeartPreview.of(java.util.List.of(0, 60), java.util.List.of(90.0, 120.0))).isNull();
+        assertThat(app.myono.dto.HeartPreview.of(java.util.List.of(5, 5, 5), java.util.List.of(90.0, 120.0, 110.0))).isNull();
+    }
+
     /** 6 km in 33:49, scritto a mano: il trail della cattura. */
     private static ActivitySummary trail() {
         return new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-10-13T16:33:00Z"), SportType.TRAIL.id(),

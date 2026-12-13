@@ -67,6 +67,27 @@ public class TelemetryQueryRepository {
     }
 
     /**
+     * The heart-rate readings of several workouts in one read (13/12, the preview on the home's card): readings only, with
+     * each workout's seconds counted from its first reading, in order. One statement for the card, never one per block.
+     */
+    public java.util.Map<UUID, List<Sample>> heartRatesOf(UUID userId, java.util.Collection<UUID> activityIds) {
+        java.util.Map<UUID, List<Sample>> out = new java.util.HashMap<>();
+        if (activityIds == null || activityIds.isEmpty()) {
+            return out;
+        }
+        jdbc.query("""
+                SELECT activity_id, EXTRACT(EPOCH FROM (time - MIN(time) OVER (PARTITION BY activity_id)))::int AS offset_s, hr
+                FROM telemetry_samples
+                WHERE user_id = ? AND activity_id = ANY(CAST(? AS uuid[])) AND hr IS NOT NULL
+                ORDER BY activity_id, time
+                """, rs -> {
+            out.computeIfAbsent(rs.getObject("activity_id", UUID.class), id -> new ArrayList<>())
+                    .add(new Sample(rs.getInt("offset_s"), rs.getDouble("hr")));
+        }, userId, SqlArrays.uuids(activityIds));
+        return out;
+    }
+
+    /**
      * Quali di questi allenamenti aspettano ancora una serie misurata (05/12): nessun campione, o solo quelli ricostruiti
      * da uno screenshot, che la prima serie di un dispositivo sostituisce, o solo il passo della corsa registrata in Myono,
      * a cui si unisce (13/12, {@code TelemetryIntake}). Una query per il

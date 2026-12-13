@@ -3071,6 +3071,10 @@ informativo senza vendor lock-in.
   > fronte e retro, con i soli colori dei gruppi: niente scritte né chili, e un tocco apre la mappa grande sulla pagina della
   > seduta. Il tonnellaggio resta dove la mappa non c'è (niente sui muscoli, o una palestra dell'orologio senza esercizi)
   > (`docs/DECISIONI.md`, 2026-12-13 (4)).
+  > **[v4.788] (2026-12-13)** Su un allenamento che non è palestra e ha il battito registrato, la terza casella è
+  > «Battito», con la linea del battito dell'allenamento; «Valuta questo allenamento» passa nella casella a destra. Un tocco
+  > sulla linea apre i grafici della seduta. Senza battito (meno di tre letture) la casella è quella di prima
+  > (`docs/DECISIONI.md`, 2026-12-13 (10)).
 - **[v3.14] (2026-09-23) Le calorie di una seduta di palestra fatta nell'app vengono dal lavoro
   fatto**: il tempo delle sole serie spuntate (preparazione + ripetizioni a ritmo fisso, più il
   recupero di ognuna, entro la durata vera), l'intensità dal battito — misurato se arriva da un

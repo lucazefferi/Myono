@@ -176,6 +176,15 @@ class TheGymCardAlwaysHasFourTilesTest {
         });
     }
 
+    /** A block as the newest of the card, with «Valuta questo allenamento» as its last tile. */
+    static String renderNewest(LastSessionCard block) {
+        return process("fragments/last-session", "sessionBlock", context -> {
+            context.setVariable("block", block);
+            context.setVariable("assessHere", true);
+            context.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome")));
+        });
+    }
+
     /**
      * Nell'app, sotto l'ultima sessione, la frase per chi usa un Garmin (30/11, Luca: «apri Garmin Connect e aspetta che
      * ricarichi per mandare l'allenamento a Myono»); nel browser no, perche' li' il telefono non si legge.

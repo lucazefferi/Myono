@@ -22942,6 +22942,10 @@ details.session-exercise:not([open]) > summary > .session-source > .badge-conclu
 .metric-muscles { padding: 8px; }
 .metric-muscles-open { display: flex; justify-content: center; align-items: center; gap: 8px; height: 100%; color: inherit; text-decoration: none; }
 .metric-muscles-open > svg { display: block; height: 104px; width: auto; }
+/* The heart-rate line on a workout that is not a gym session (13/12), in the colour of its chart on the workout's page. */
+.metric-heart-open { display: flex; flex-direction: column; gap: 8px; height: 100%; color: inherit; text-decoration: none; }
+.metric-heart-open > svg { display: block; width: 100%; height: 48px; overflow: visible; }
+.metric-heart-open > svg > path { fill: none; stroke: #ff1e8e; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .muscle-map-figure { margin: 0; text-align: center; flex: 1 1 0; min-width: 0; }
 .muscle-map-figure > svg { display: block; width: auto; height: 300px; max-width: 100%; margin: 0 auto; }
 .muscle-map-figure > figcaption {
