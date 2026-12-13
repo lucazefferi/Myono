@@ -5949,9 +5949,9 @@ al più 500 persone seguite.
      peso e sonno (un interruttore suo); referti (un interruttore suo: sono dati sanitari, categoria particolare).
    - Ogni consenso si revoca in qualsiasi momento, e quando l'atleta accetta gli si dice in chiaro cosa vede l'allenatore.
 
-   **Da decidere prima del codice**: il follow «senza dati sensibili» non torna con il passo 2 già fatto, che mostra a chi ti
-   segue la linea del battito durante l'allenamento; e oggi i pagamenti sono segnaposto (non si presentano come funzionanti),
-   quindi il piano a pagamento aspetta che esistano.
+   **La linea del battito nel follow resta** (Luca, 13/12: *«sì perché diventa un segno grafico»*): è la forma, senza assi né
+   numeri, e non conta come dato sensibile del follow. **Prima del codice**: oggi i pagamenti sono segnaposto (non si
+   presentano come funzionanti), quindi il piano a pagamento aspetta che esistano.
 
 **Su ogni passo**: l'esportazione, il reset e la cancellazione dell'account; un follow tolto o un blocco non lascia niente
 visibile; ogni query nuova ha la sua `*IT`. Per i passi 1-4 non serve una build nuova dell'app.

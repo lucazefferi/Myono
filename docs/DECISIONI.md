@@ -61633,8 +61633,9 @@ follower (un numero scritto per intero tagliava i nomi a 360). Informativa 1.44:
 **Non fatto, per decisione di Luca**: *«Niente popup né avviso, niente nascondi a chi mi segue»* - chi c'è già non riceve un
 avviso e l'informativa non si riaccetta; un allenamento non si nasconde da solo. *«Età sempre»*: anche per chi ha 16-17 anni. Le
 righe non si aprono: la pagina di un allenamento di un altro atleta non esiste. Il battito durante l'allenamento è un dato di
-salute (art. 9 GDPR) mostrato a terzi con la sola informativa: il rischio è scritto, la scelta è di Luca.
+salute (art. 9 GDPR) mostrato a terzi con la sola informativa: il rischio è stato detto, e Luca lo tiene - *«sì perché diventa
+un segno grafico»*: la sola forma della linea, senza assi né numeri.
 
-**Prove**: `ProfileRecapServiceTest`, `HeartLineTest`, `TheProfileRecapRendersTest`, `PeopleWorkoutsGateTest`,
+**Prove**: `ProfileRecapServiceTest`, `TheProfileRecapRendersTest`, `PeopleWorkoutsGateTest`,
 `ProfileRecapReadsIT` (chi non è seguito, il blocco, gli account non attivi, la telemetria di un altro utente), viste rosse
 togliendo il controllo; `ProfilePhotoServiceTest` sui 768.
