@@ -37,6 +37,10 @@
 
     <div class="alert alert-success" role="status" th:if="${reportSaved}" data-arrive-here th:text="#{reports.saved}">Saved.</div>
     <div class="alert alert-success" role="status" th:if="${reportEdited}" th:text="#{reports.edited}">Saved.</div>
+    <div class="alert alert-success" role="status" th:if="${reportInjury == 'reports.injury.opened'}"
+         th:text="#{reports.injury.opened}">Injury opened.</div>
+    <p class="alert alert-error" role="alert" th:if="${reportInjury == 'reports.injury.full'}"
+       th:text="#{reports.injury.full}">Ten injuries are open.</p>
     <p class="alert alert-error" role="alert" data-arrive-here th:if="${reportExplainError}"
        th:text="#{${reportExplainError}}">The coach could not answer.</p>
 

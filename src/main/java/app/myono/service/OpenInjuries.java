@@ -99,6 +99,33 @@ public class OpenInjuries {
         return hurts;
     }
 
+    /** For how many days a new injury is the health subject (13/12): no question about an old note meanwhile. */
+    static final int FRESH_DAYS = 14;
+
+    /**
+     * Whether an open injury began or was registered in the last {@value #FRESH_DAYS} days (13/12): with a suspected C6
+     * fracture just in, the home closed by asking about the left shoulder with dumbbells, from an old note. While one is
+     * fresh, no question about an old note, on the home ({@code DashboardCommentService}) or in the chat ({@link NoteFollowUp}).
+     */
+    static boolean anyFresh(List<AthleteInjury> open, LocalDate today, java.time.ZoneId zone) {
+        if (today == null) {
+            return false;
+        }
+        LocalDate since = today.minusDays(FRESH_DAYS);
+        for (AthleteInjury injury : open) {
+            LocalDate registered = injury.getCreatedAt() == null ? null : injury.getCreatedAt().atZone(zone).toLocalDate();
+            if (!injury.getStartedOn().isBefore(since) || registered != null && !registered.isBefore(since)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** {@link #anyFresh} for this athlete. */
+    public boolean anyFresh(UUID userId, LocalDate today) {
+        return anyFresh(history.openInjuries(userId), today, clock == null ? java.time.ZoneOffset.UTC : clock.zoneOf(userId));
+    }
+
     /** Da quanti giorni un dolore passato arriva ai coach (27/11): due settimane, il tempo in cui una nota o un check-up di prima
      * lo può ancora riportare. La tabella lo tiene trenta ({@code NightlyJobs.KEEP_PASSED_PAINS_FOR_DAYS}). */
     static final int PASSED_FOR_DAYS = 14;

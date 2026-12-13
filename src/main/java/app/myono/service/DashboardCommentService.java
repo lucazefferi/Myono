@@ -927,6 +927,14 @@ public class DashboardCommentService {
             """;
 
     /**
+     * No question about an old note while a new injury is open (13/12): with a suspected C6 fracture just in, the home asked
+     * about the left shoulder with dumbbells. In the fingerprint.
+     */
+    static final String FRESH_INJURY_NO_ASK = "DO NOT ASK ABOUT THE OLD NOTES NOW, and do not end with a question about"
+            + " them: an injury opened in the last days is the athlete's health subject, and a question about an older"
+            + " complaint next to it reads as not having heard it.\n";
+
+    /**
      * L'impronta del testo del prompt, e quindi la generazione del consiglio. <b>Si calcola da sé.</b>
      *
      * <p>L'impronta dei fatti risponde a una domanda sola — <i>«i fatti si sono mossi da quando
@@ -1017,7 +1025,7 @@ public class DashboardCommentService {
                     + MarkedDates.THE_TEST
                     // A done session closed by another card, and a test that was not run (12/12): the coach said the test
                     // was done, «con squat e stacco», over «Parte alta B».
-                    + ScheduledSessions.DONE_WITH_ANOTHER + ScheduledSessions.TEST_NOT_DONE
+                    + ScheduledSessions.DONE_WITH_ANOTHER + ScheduledSessions.TEST_NOT_DONE + FRESH_INJURY_NO_ASK
                     // I giorni di riposo senza le ore (13/11): un commento scritto prima parlava del tempo di un giorno.
                     + DaysOff.HEADER
                     // La forma del consiglio in testa e l'argomento di ogni riquadro (revisione del 22/11): erano scritti
@@ -2035,6 +2043,10 @@ public class DashboardCommentService {
         // La riga per rispondere sta sotto il commento della scheda del carico - una sola in tutta
         // la home, per la ragione scritta in box-comment.html - e in chat. Quindi la domanda la fa
         // il coach li', e le altre schede commentano i loro numeri e basta.
+        if (anyToCheck && injuries != null && injuries.anyFresh(userId, now.today())) {
+            text.append(FRESH_INJURY_NO_ASK);
+            return;
+        }
         if (anyToCheck && box == DashboardBox.LOAD) {
             // Il seguito che mancava. Constatare di non sapere e non chiedere e' il modo in cui un
             // vincolo diventa perpetuo: "non puo' rimanere mesi bloccato su un infortunio ma deve

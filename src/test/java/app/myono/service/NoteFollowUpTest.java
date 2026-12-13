@@ -153,4 +153,40 @@ class NoteFollowUpTest {
         assertThat(followUps.questionFor(ATHLETE, new AthleteNow(ROME, TODAY, LocalTime.of(8, 0)))).isEmpty();
         verify(memories, never()).ask(any(), any(), anyString());
     }
+
+    /**
+     * A suspected C6 fracture just in, and the home closed asking about the left shoulder with dumbbells, from an old note
+     * (13/12). While an injury opened or registered in the last two weeks is open, no question about an old note.
+     */
+    @Test
+    @DisplayName("con un infortunio aperto nelle ultime due settimane non si chiede di una nota vecchia; con uno vecchio sì")
+    void notNextToAFreshInjury() {
+        AiMemoryRepository memories = mock(AiMemoryRepository.class);
+        AthleteInjuryRepository injuries = mock(AthleteInjuryRepository.class);
+        OneShotCoach coach = mock(OneShotCoach.class);
+        MemoryEntry shoulder = note("Dolore alla spalla sinistra con i manubri.", TODAY.minusDays(40), MemorySource.SELF_REPORT);
+        when(memories.pendingQuestion(eq(ATHLETE), any())).thenReturn(Optional.empty());
+        when(memories.findOpen(eq(ATHLETE), org.mockito.ArgumentMatchers.anyInt())).thenReturn(List.of(shoulder));
+        when(memories.followUps(ATHLETE)).thenReturn(Map.of());
+        when(coach.writeForTheChat(any(), anyString(), anyString(), anyString()))
+                .thenReturn(Optional.of(new OneShotCoach.Said("Come va la spalla con i manubri?", null)));
+        NoteFollowUp followUps = new NoteFollowUp(memories, mock(PainReportRepository.class), injuries, coach);
+        AthleteNow now = new AthleteNow(ROME, TODAY, LocalTime.of(8, 0));
+
+        app.myono.model.AthleteInjury neck = new app.myono.model.AthleteInjury(ATHLETE, "Sospetta infrazione C6",
+                TODAY.minusDays(3), null);
+        neck.recordedAt(NOW);
+        when(injuries.findByUserIdAndResolvedOnIsNullOrderByStartedOnDesc(ATHLETE)).thenReturn(List.of(neck));
+        assertThat(followUps.questionFor(ATHLETE, now)).as("il collo di tre giorni fa").isEmpty();
+
+        app.myono.model.AthleteInjury old = new app.myono.model.AthleteInjury(ATHLETE, "Tendinite rotulea",
+                TODAY.minusDays(60), null);
+        old.recordedAt(NOW.minusSeconds(86_400L * 60));
+        when(injuries.findByUserIdAndResolvedOnIsNullOrderByStartedOnDesc(ATHLETE)).thenReturn(List.of(old));
+        assertThat(followUps.questionFor(ATHLETE, now)).as("un infortunio di due mesi fa non la ferma").isPresent();
+
+        old.recordedAt(NOW.minusSeconds(86_400L * 2));
+        assertThat(OpenInjuries.anyFresh(List.of(old), TODAY, ROME)).as("iniziato due mesi fa, registrato ieri l'altro")
+                .isTrue();
+    }
 }

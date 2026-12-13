@@ -303,4 +303,56 @@ class MedicalReportServiceTest {
         assertThat(MedicalReportService.sidesAgree(BodyArea.Side.BOTH, BodyArea.Side.RIGHT)).isTrue();
         assertThat(MedicalReportService.sidesAgree(BodyArea.Side.LEFT, BodyArea.Side.RIGHT)).isFalse();
     }
+
+    /**
+     * A report of a suspected C6 fracture left the condition at 100 and the sessions as they were (13/12): only an open
+     * injury moves them. Saved with the box ticked, the injury opens with the report's zone, side and exam date, and the
+     * report is linked to it.
+     */
+    @Test
+    @DisplayName("un referto salvato con la casella spuntata apre l'infortunio, con zona, lato e data, e ci si collega")
+    void aTickedReportOpensItsInjury() {
+        HistoryAndRecordsService history = mock(HistoryAndRecordsService.class);
+        service.setHistory(history);
+        UUID injury = UUID.randomUUID();
+        when(repository.saveUnderConsent(eq(ATHLETE), any())).thenReturn(true);
+        when(history.hurt(eq(ATHLETE), any(), any(), any(), any(), any())).thenReturn(Optional.of(injury));
+        ReportDraft neck = new ReportDraft("Visita ortopedica cervicale", MedicalReport.Kind.VISIT, BodyArea.NECK,
+                BodyArea.Side.NONE, TODAY.minusDays(3), null, null, "Sospetta infrazione di C6.", null,
+                "Sospetta infrazione C6");
+
+        MedicalReportService.Saved saved = service.save(ATHLETE, neck, TODAY, Locale.ITALIAN);
+
+        assertThat(saved.injuryKey()).isEqualTo("reports.injury.opened");
+        verify(history).hurt(eq(ATHLETE), eq("Sospetta infrazione C6"), eq(TODAY.minusDays(3)),
+                eq("Dal referto «Visita ortopedica cervicale» del 17/11/2026."), eq(BodyArea.NECK), eq(BodyArea.Side.NONE));
+        verify(repository).linkInjury(ATHLETE, saved.reportId(), injury);
+        verify(events).publishEvent(new ReportSaved(ATHLETE));
+    }
+
+    @Test
+    @DisplayName("senza un nome l'infortunio prende la zona; senza casella o già collegato non se ne apre nessuno; con dieci aperti il referto resta")
+    void theInjuryOnlyWhenAsked() {
+        HistoryAndRecordsService history = mock(HistoryAndRecordsService.class);
+        service.setHistory(history);
+        when(repository.saveUnderConsent(eq(ATHLETE), any())).thenReturn(true);
+        when(history.hurt(eq(ATHLETE), any(), any(), any(), any(), any())).thenReturn(Optional.of(UUID.randomUUID()));
+
+        service.save(ATHLETE, new ReportDraft("RM", MedicalReport.Kind.MRI, BodyArea.KNEE, BodyArea.Side.RIGHT, TODAY, null,
+                null, BODY, null, ""), TODAY, Locale.ITALIAN);
+        verify(history).hurt(eq(ATHLETE), eq("Ginocchio, lato destro"), any(), any(), eq(BodyArea.KNEE), eq(BodyArea.Side.RIGHT));
+
+        MedicalReportService.Saved unticked = service.save(ATHLETE, draft("RM", TODAY, BODY), TODAY, Locale.ITALIAN);
+        assertThat(unticked.injuryKey()).isNull();
+        MedicalReportService.Saved linked = service.save(ATHLETE, new ReportDraft("RM", MedicalReport.Kind.MRI, BodyArea.KNEE,
+                BodyArea.Side.RIGHT, TODAY, null, null, BODY, UUID.randomUUID(), "Menisco"), TODAY, Locale.ITALIAN);
+        assertThat(linked.injuryKey()).as("già collegato a uno che c'è").isNull();
+        verify(history, org.mockito.Mockito.times(1)).hurt(any(), any(), any(), any(), any(), any());
+
+        when(history.hurt(eq(ATHLETE), any(), any(), any(), any(), any())).thenReturn(Optional.empty());
+        MedicalReportService.Saved full = service.save(ATHLETE, new ReportDraft("RM", MedicalReport.Kind.MRI, BodyArea.KNEE,
+                BodyArea.Side.RIGHT, TODAY, null, null, BODY, null, "Menisco"), TODAY, Locale.ITALIAN);
+        assertThat(full.errorKey()).as("il referto si salva lo stesso").isNull();
+        assertThat(full.injuryKey()).isEqualTo("reports.injury.full");
+    }
 }

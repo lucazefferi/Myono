@@ -77,6 +77,30 @@ class TheReportNoticeIsAnsweredOnceIT extends DatabaseIntegrationTestBase {
         assertThat(reports.ofReport(athlete, id).orElseThrow().injuryId()).as("il referto resta, senza collegamento").isNull();
     }
 
+    /** The injury opened from a report on save (13/12) is linked to it; another athlete's injury is never linked. */
+    @Test
+    @DisplayName("il referto salvato si collega all'infortunio appena aperto; a quello di un altro atleta no")
+    void aSavedReportIsLinkedToItsNewInjury() {
+        UUID athlete = ItUsers.insert(jdbc, "referto-nuovo-infortunio");
+        UUID other = ItUsers.insert(jdbc, "referto-nuovo-infortunio-altro");
+        UUID mine = UUID.randomUUID();
+        UUID theirs = UUID.randomUUID();
+        jdbc.update("INSERT INTO athlete_injuries (id, user_id, name, started_on) VALUES (?, ?, 'Sospetta infrazione C6', current_date)", mine, athlete);
+        jdbc.update("INSERT INTO athlete_injuries (id, user_id, name, started_on) VALUES (?, ?, 'Altro', current_date)", theirs, other);
+        reports.grantConsent(athlete, Instant.parse("2026-12-10T09:00:00Z"));
+        UUID id = UUID.randomUUID();
+        assertThat(reports.saveUnderConsent(athlete, new app.myono.dto.MedicalReport(id, "Visita cervicale",
+                app.myono.dto.MedicalReport.Kind.VISIT, app.myono.model.BodyArea.NECK, app.myono.model.BodyArea.Side.NONE,
+                java.time.LocalDate.of(2026, 12, 10), null, null, "testo", null, null, null, null, null))).isTrue();
+
+        assertThat(reports.linkInjury(athlete, id, theirs)).isTrue();
+        assertThat(reports.ofReport(athlete, id).orElseThrow().injuryId()).as("l'infortunio di un altro non si lega").isNull();
+        assertThat(reports.linkInjury(other, id, theirs)).as("il referto di un altro").isFalse();
+
+        assertThat(reports.linkInjury(athlete, id, mine)).isTrue();
+        assertThat(reports.ofReport(athlete, id).orElseThrow().injuryName()).isEqualTo("Sospetta infrazione C6");
+    }
+
     @Autowired
     private UserActivitySummaryRepository activity;
 

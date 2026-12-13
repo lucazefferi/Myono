@@ -414,6 +414,12 @@ anche al modello. Una superficie nuova che propone sulle sedute per un dolore gu
 domani Java dice al modello se carica un posto che fa male** (01/12, `ScheduledSessions.HURTS`, `OpenInjuries.hurting`): il
 modello non mette insieme da sé i dolori di un blocco e le sedute di un altro, e la condizione alta non copre il dolore.
 
+**Un referto che trova o sospetta un infortunio lo apre, ma solo dal foglio salvato** (13/12, DECISIONI 2026-12-13 (3)): la
+lettura della foto dice il nome (`ReportDraft.newInjury`), il foglio «Controlla» lo mostra spuntato, e lo apre il salvataggio
+(`MedicalReportService.openTheInjury`, per `HistoryAndRecordsService.hurt`, la strada di «Dolori e infortuni»). Una strada nuova
+che apre un infortunio da un testo del modello passa da un foglio che l'atleta vede, mai alle sue spalle. E per due settimane da
+un infortunio nuovo nessuna domanda sulle note vecchie (`OpenInjuries.anyFresh`, in `NoteFollowUp` e nel riquadro sotto l'anello).
+
 **Un allenamento si apre prima di commentarlo** (12/11, Luca: *«continua a dire che non sa cosa c'è nel test forza [...]
 OGNI VOLTA che deve commentare o analizzare un allenamento deve cercarlo aprirlo leggerlo e interpretarlo»*). Per Java: chi
 dice cosa carica una seduta la legge da dentro - la scheda della palestra del giorno, e per il test di forza senza palestra

@@ -96,6 +96,7 @@ class ThePromptDecidesItsOwnGenerationTest {
                 + MarkedDates.THE_TEST
                 // La seduta chiusa da un'altra scheda, e il test non fatto (12/12): in ScheduledSessions.
                 + ScheduledSessions.DONE_WITH_ANOTHER + ScheduledSessions.TEST_NOT_DONE
+                + DashboardCommentService.FRESH_INJURY_NO_ASK
                 // I giorni di riposo senza le ore (13/11): in DaysOff.
                 + DaysOff.HEADER
                 // La forma del consiglio in testa, l'argomento di ogni riquadro e la seduta rimasta aperta (revisione

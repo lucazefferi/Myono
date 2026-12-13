@@ -44,9 +44,11 @@ class OnlyTheCoachAsksTest {
     private static final UUID ATHLETE = UUID.randomUUID();
 
     private DashboardCommentService service;
+    private HistoryAndRecordsService history;
 
     @BeforeEach
     void setUp() {
+        history = mock(HistoryAndRecordsService.class);
         MemoryService memory = mock(MemoryService.class);
         // Una nota vecchia di mesi: e' la condizione che accende la richiesta di chiedere.
         Instant longAgo = Instant.now().minus(200, ChronoUnit.DAYS);
@@ -73,7 +75,7 @@ class OnlyTheCoachAsksTest {
                 mock(WeightLogService.class, RETURNS_DEEP_STUBS),
                 mock(HealthSleepService.class),
                 mock(HealthStepsService.class),
-                mock(AthleteEventService.class, RETURNS_DEEP_STUBS), new OpenInjuries(mock(HistoryAndRecordsService.class), org.mockito.Mockito.mock(app.myono.repository.PainReportRepository.class)), new CoachTopicPolicy(),
+                mock(AthleteEventService.class, RETURNS_DEEP_STUBS), new OpenInjuries(history, org.mockito.Mockito.mock(app.myono.repository.PainReportRepository.class)), new CoachTopicPolicy(),
                 mock(ActivityQueryService.class), new DaysOff(new app.myono.service.WeekAvailabilityService(mock(app.myono.repository.WeekAvailabilityRepository.class))));
     }
 
@@ -103,5 +105,21 @@ class OnlyTheCoachAsksTest {
                 .as("ma chiedere qui e' chiedere dove non si puo' rispondere")
                 .doesNotContain("SO ASK")
                 .contains("DO NOT ASK ABOUT THEM HERE");
+    }
+
+    /**
+     * A suspected C6 fracture just in, and the box under the ring closed asking about the left shoulder (13/12): with an
+     * injury opened in the last two weeks the coach is told not to ask about the old notes at all.
+     */
+    @Test
+    @DisplayName("con un infortunio di pochi giorni nemmeno sotto l'anello si chiede della nota vecchia")
+    void notNextToAFreshInjury() {
+        when(history.openInjuries(ATHLETE)).thenReturn(List.of(new app.myono.model.AthleteInjury(ATHLETE,
+                "Sospetta infrazione C6", LocalDate.now().minusDays(2), null)));
+
+        assertThat(notesFor(DashboardBox.LOAD))
+                .contains("scapola")
+                .doesNotContain("SO ASK")
+                .contains(DashboardCommentService.FRESH_INJURY_NO_ASK);
     }
 }
