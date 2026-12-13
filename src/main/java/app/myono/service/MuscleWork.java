@@ -18,6 +18,8 @@ import app.myono.dto.CatalogExercise;
 import app.myono.dto.MuscleMap;
 import app.myono.model.Sex;
 import app.myono.model.UserAccount;
+import app.myono.model.WorkoutBlockLog;
+import app.myono.model.WorkoutBlockRep;
 import app.myono.model.WorkoutExerciseLog;
 import app.myono.model.WorkoutSetLog;
 import app.myono.repository.ActivitySourceRepository;
@@ -36,6 +38,10 @@ import app.myono.repository.WorkoutSessionRepository;
  * the exercise of the catalogue its name is ({@link ExerciseCatalog#recognised}); with neither it lifts nothing. Java only,
  * no model (10/12, Luca: «una mappa con chiave valore, gruppo muscolare e numero [...] basta Java»). One counted in seconds or
  * metres (a plank, a sled) lifts nothing, where reps × kg means nothing.
+ *
+ * <p>A CrossFit workout (13/12, Luca: «muscoli anche su CrossFit») lifts by its blocks that name an exercise of the catalogue:
+ * every ticked set of the block lifts its planned reps × kg, the body weight without a load, once per round of an AMRAP. A
+ * block without reps (a run, a row for time) lifts nothing, like a plank.
  *
  * <p>No call to the model and one read of the workout, with the athlete inside the query.
  */
@@ -61,8 +67,8 @@ public class MuscleWork {
         Optional<UserAccount> athlete = users.findById(userId);
         BigDecimal body = athlete.map(UserAccount::getWeightKg).orElse(null);
         boolean female = athlete.map(UserAccount::getSex).orElse(null) == Sex.FEMALE;
-        return sessions.findByIdAndUserId(sessionId, userId)
-                .flatMap(session -> of(session.getExercises(), this::exerciseOf, MuscleWork::chosen, body, female));
+        return sessions.findByIdAndUserId(sessionId, userId).flatMap(session -> of(session.getExercises(), this::exerciseOf,
+                MuscleWork::chosen, session.getBlocks(), this::blockExercise, body, female));
     }
 
     /**
@@ -79,8 +85,8 @@ public class MuscleWork {
         }
         Map<UUID, MuscleMap> maps = new java.util.HashMap<>();
         for (app.myono.model.WorkoutSession session : sessions.findByUserIdAndIdIn(userId, sessionIds)) {
-            of(session.getExercises(), this::exerciseOf, MuscleWork::chosen, bodyKg, female)
-                    .ifPresent(map -> maps.put(session.getId(), map));
+            of(session.getExercises(), this::exerciseOf, MuscleWork::chosen, session.getBlocks(), this::blockExercise, bodyKg,
+                    female).ifPresent(map -> maps.put(session.getId(), map));
         }
         return maps;
     }
@@ -117,6 +123,14 @@ public class MuscleWork {
         return catalog.find(exercise.getCatalogId()).or(() -> catalog.recognised(exercise.getExerciseName()));
     }
 
+    /** The exercise of the catalogue a block names, or the one its title is; empty for a station or a free block. */
+    private Optional<CatalogExercise> blockExercise(WorkoutBlockLog block) {
+        if (block.getStation() != null) {
+            return Optional.empty();
+        }
+        return catalog.find(block.getCatalogId()).or(() -> catalog.recognised(block.getTitle()));
+    }
+
     /**
      * The map from the exercises of a workout.
      *
@@ -135,27 +149,45 @@ public class MuscleWork {
     static Optional<MuscleMap> of(List<WorkoutExerciseLog> exercises,
             Function<WorkoutExerciseLog, Optional<CatalogExercise>> lookup,
             Function<WorkoutExerciseLog, Map<CatalogExercise.Muscle, Double>> unknown, BigDecimal bodyKg, boolean female) {
+        return of(exercises, lookup, unknown, List.of(), block -> Optional.empty(), bodyKg, female);
+    }
+
+    /**
+     * The same, with the blocks of a CrossFit workout.
+     *
+     * @param blockLookup the exercise of the catalogue a block names; empty leaves the block out
+     */
+    static Optional<MuscleMap> of(List<WorkoutExerciseLog> exercises,
+            Function<WorkoutExerciseLog, Optional<CatalogExercise>> lookup,
+            Function<WorkoutExerciseLog, Map<CatalogExercise.Muscle, Double>> unknown, List<WorkoutBlockLog> blocks,
+            Function<WorkoutBlockLog, Optional<CatalogExercise>> blockLookup, BigDecimal bodyKg, boolean female) {
         Map<CatalogExercise.Muscle, Double> kg = new EnumMap<>(CatalogExercise.Muscle.class);
+        for (WorkoutBlockLog block : blocks) {
+            Optional<CatalogExercise> found = blockLookup.apply(block);
+            if (found.isEmpty() || found.get().dose() != CatalogExercise.Dose.REPS) {
+                continue;
+            }
+            double lifted = 0;
+            for (WorkoutBlockRep rep : block.getReps()) {
+                if (rep.isCompleted()) {
+                    lifted += lifted(rep, bodyKg);
+                }
+            }
+            place(kg, weights(found.get()), lifted);
+        }
         for (WorkoutExerciseLog exercise : exercises) {
             Optional<CatalogExercise> found = lookup.apply(exercise);
             if (found.isPresent() && found.get().dose() != CatalogExercise.Dose.REPS) {
                 continue;
             }
             Map<CatalogExercise.Muscle, Double> weights = found.isPresent() ? weights(found.get()) : unknown.apply(exercise);
-            double total = weights.values().stream().mapToDouble(Double::doubleValue).sum();
-            if (total == 0) {
-                continue;
-            }
             double lifted = 0;
             for (WorkoutSetLog set : exercise.getSets()) {
                 if (set.isCompleted()) {
                     lifted += lifted(set, bodyKg) * (exercise.isSingleLimb() ? 2 : 1);
                 }
             }
-            double share = lifted / total;
-            if (share > 0) {
-                weights.forEach((muscle, weight) -> kg.merge(muscle, weight * share, Double::sum));
-            }
+            place(kg, weights, lifted);
         }
         double sum = kg.values().stream().mapToDouble(Double::doubleValue).sum();
         if (sum <= 0) {
@@ -168,6 +200,17 @@ public class MuscleWork {
                 .forEach(entry -> groups.add(new MuscleMap.Group(entry.getKey(), Math.round(entry.getValue()),
                         (int) Math.round(entry.getValue() * 100 / sum), MuscleMap.colour(entry.getValue(), most))));
         return Optional.of(new MuscleMap(female, Math.round(sum), groups));
+    }
+
+    /** Shares what was lifted among the muscles by their weights, so the shares add up to the whole. */
+    private static void place(Map<CatalogExercise.Muscle, Double> kg, Map<CatalogExercise.Muscle, Double> weights,
+            double lifted) {
+        double total = weights.values().stream().mapToDouble(Double::doubleValue).sum();
+        if (total == 0 || lifted <= 0) {
+            return;
+        }
+        double share = lifted / total;
+        weights.forEach((muscle, weight) -> kg.merge(muscle, weight * share, Double::sum));
     }
 
     /** Main muscles 1, helping ones ½ (Davide, 10/12: «ok»). A muscle listed in both counts once, as main. */
@@ -189,6 +232,20 @@ public class MuscleWork {
         }
         BigDecimal kg = set.getWeightKg() != null && set.getWeightKg().signum() > 0 ? set.getWeightKg() : bodyKg;
         return kg == null ? 0 : kg.doubleValue() * Integer.parseInt(reps.group(1));
+    }
+
+    /**
+     * The planned reps × kg of a ticked set of a block, the body weight without a load, times the rounds of an AMRAP; zero for
+     * a set without reps.
+     */
+    private static double lifted(WorkoutBlockRep rep, BigDecimal bodyKg) {
+        app.myono.model.TrainingPlanBlock.SetPlan plan = rep.getPlan();
+        if (plan == null || plan.reps() == null || plan.reps() <= 0) {
+            return 0;
+        }
+        BigDecimal kg = plan.weightKg() != null && plan.weightKg().signum() > 0 ? plan.weightKg() : bodyKg;
+        int rounds = rep.getRounds() == null || rep.getRounds() <= 0 ? 1 : rep.getRounds();
+        return kg == null ? 0 : kg.doubleValue() * plan.reps() * rounds;
     }
 
     private static final Pattern LEADING_REPS = Pattern.compile("^\\s*(\\d{1,4})");

@@ -471,7 +471,7 @@ mandare a capo.
   STIMATA» toglieva al nome «Frequenza massima» i suoi punti a 360, e ora il numero sta a destra e «stimata
   dall'età» nella riga piccola. La riga che fa una cosa che non si annulla è `.is-danger`, in fondo, e apre un
   foglio con la conferma; «Esci» è un modulo con il bottone a forma di riga (`.record-open-form`).
-- **La carta «Ultima sessione» è allineata dal 27/09** (`.record-tile.last-session-row`, mock A). **Dal 13/12 la terza casella di una palestra fatta qui sono le due sagome della mappa dei muscoli**, solo colori, che aprono la mappa grande (`.metric-muscles`; le mappe della carta si leggono in una volta, `MuscleWork.ofSessions`), e il tonnellaggio resta dove la mappa non c'è. **E la terza casella di un allenamento che non è palestra, con il battito, è la sua linea** (13/12, `.metric-heart`, una lettura per la carta, `TelemetryQueryRepository.heartRatesOf`), che apre i grafici, e «Valuta questo allenamento» passa a destra. **Dal 11/12 ogni allenamento
+- **La carta «Ultima sessione» è allineata dal 27/09** (`.record-tile.last-session-row`, mock A). **Dal 13/12 la terza casella di una palestra fatta qui sono le due sagome della mappa dei muscoli**, solo colori, che aprono la mappa grande (`.metric-muscles`; le mappe della carta si leggono in una volta, `MuscleWork.ofSessions`), e il tonnellaggio resta dove la mappa non c'è. **E la terza casella di un allenamento che non è palestra, con il battito, è la sua linea** (13/12, `.metric-heart`, una lettura per la carta, `TelemetryQueryRepository.heartRatesOf`), che apre i grafici, e «Valuta questo allenamento» passa a destra. **Dal 13/12 sera la riga piccola è una sola, giorno · fonte · ora** (a 360 cede l'ora), **e il giorno prima sono tessere piccole** (`last-session :: miniBlock`, `.last-session-mini`: sagoma, nome, giorno · ora · fonte, l'anteprima a destra, la tessera intera apre l'allenamento; niente comandi né caricamento, che restano sugli allenamenti di oggi). Il CrossFit fatto in app ha la mappa anche lui (`LastSessionCard.liftsMuscles`). **Dal 11/12 ogni allenamento
   è una tessera sola** (`.last-session-block`: faccia, bordo e ombra di una carta, l'eccezione scritta a «una tessera dentro una
   carta ha un filo», Luca: *«rendi più evidente che è una scheda unica»*), la riga ne è la testa con un filo sotto e dice il giorno
   e l'ora, senza occhiello sopra la carta; «Avvia o registra un allenamento» sta nella riga del titolo della sezione, dal 11/12 sera
@@ -490,7 +490,7 @@ mandare a capo.
   ogni X. **I comandi a 360 costano al nome**: gli restano 196 punti sulla home («Altro allenamento» nel corpo 15 ne
   chiede 119,7). Chi aggiunge un comando o una disciplina dal nome più lungo rifà il
   conto (`TheLastSessionTakesAFingerTest`).
-- **Due pezzi che vanno a capo senza lasciare il punto appeso** (la riga-piega del giorno prima, 27/09): la riga
+- **Due pezzi che vanno a capo senza lasciare il punto appeso** (nata il 27/09 per la riga-piega del giorno prima, che dal 13/12 non c'è più): la riga
   sta 1,2em a sinistra della sua colonna, ogni pezzo ha 1,2em di margine, il punto lo scrive `::before` in quel
   margine, e la colonna taglia (`overflow: hidden`). Sulla stessa riga il punto sta fra i due pezzi; a capo resta
   fuori dalla colonna. Dove una riga deve restare alta una riga, invece, i pezzi vanno dove non si vede

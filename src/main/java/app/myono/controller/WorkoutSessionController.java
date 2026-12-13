@@ -1314,9 +1314,10 @@ public class WorkoutSessionController {
         });
     }
 
-    /** «Muscoli al lavoro» on a finished gym workout (10/12); nothing while it runs, or on a workout of blocks. */
+    /** «Muscoli al lavoro» on a finished gym or CrossFit workout (10/12, 13/12); nothing while it runs, or on other blocks. */
     private void addMuscleMap(Model model, UUID userId, WorkoutSessionView workout) {
-        if (muscleWork != null && workout.isFinished() && !workout.usesBlocks()) {
+        if (muscleWork != null && workout.isFinished()
+                && (!workout.usesBlocks() || workout.sport() == app.myono.model.SportType.CROSSFIT)) {
             muscleWork.ofSession(userId, workout.id()).ifPresent(map -> model.addAttribute("muscleMap", map));
         }
     }

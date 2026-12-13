@@ -112,8 +112,8 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
         assertThat(element(row, "a", "last-session-charts")).contains("href=\"/sessions/" + session + "\"");
         assertThat(element(row, "a", "record-open")).contains("href=\"/sessions/" + session + "\"");
         assertThat(row).doesNotContain("href=\"/activities/" + gym.id() + "\"");
-        // La riga piccola: l'ora e l'origine, «17:41 · MYONO» (maiuscolo lo fa il foglio di stile).
-        assertThat(text(element(row, "span", "record-sub"))).isEqualTo("17:41 Myono");
+        // The small line (13/12): day, source, time - «25 SET · MYONO · 17:41», the capitals are the stylesheet's.
+        assertThat(text(element(row, "span", "record-sub"))).isEqualTo("25 set Myono 17:41");
     }
 
     @Test
@@ -160,43 +160,35 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
     }
 
     /**
-     * <b>Il giorno prima</b>: al posto di <i>«› ALTRI 1 gio 24 set ⌄»</i> - la parola che non piaceva, e
-     * una seconda freccia accanto alla data - una riga-piega: sopra, piccolo, «Il giorno prima»; sotto il
-     * giorno e quanti allenamenti, contati; una freccia sola, che il foglio di stile disegna in fondo.
+     * The day before (13/12, Luca: «L'allenamento precedente così fa schifo»): no longer a fold opening the big blocks, but a
+     * small line with the full day and one small card per workout - name, day · time · source - that opens the workout.
      */
     @Test
-    @DisplayName("il giorno prima: il giorno per esteso e il conteggio, senza «altri» e senza una seconda freccia")
-    void theDayBeforeIsOneFold() {
+    @DisplayName("il giorno prima: la riga con il giorno per esteso e una tessera piccola per allenamento")
+    void theDayBeforeIsSmallCards() {
         LocaleContextHolder.setLocale(Locale.ITALIAN);
+        UUID before = UUID.randomUUID();
         String card = TheGymCardAlwaysHasFourTilesTest.renderCard(List.of(
                 new TrainingDay(LocalDate.of(2026, 9, 25), List.of(
                         new LastSessionCard(run(UUID.randomUUID()), 4, WorkoutRating.none(), null)), List.of()),
                 new TrainingDay(LocalDate.of(2026, 9, 24), List.of(
-                        new LastSessionCard(run(UUID.randomUUID(), "2026-09-24T09:35:00Z"), 4,
+                        new LastSessionCard(run(before, "2026-09-24T09:35:00Z"), 4,
                                 WorkoutRating.none(), null)), List.of())));
 
-        Matcher summary = Pattern.compile("(?s)<summary[^>]*>(.*?)</summary>").matcher(card);
-        assertThat(summary.find()).as("la piega ha la sua riga").isTrue();
-        // Il punto fra il giorno e il conteggio lo scrive il foglio di stile, che a 360 lo toglie quando
-        // il conteggio va a capo (TheLastSessionTakesAFingerTest).
-        assertThat(text(summary.group(1))).isEqualTo("Il giorno prima Giovedì 24 settembre 1 attività");
-        assertThat(summary.group(1))
-                .as("una freccia sola, quella del foglio di stile: nessun segno nel markup")
-                .doesNotContain("<svg")
-                .doesNotContain("mark");
-        assertThat(card).doesNotContain("Altri 1");
-
-        // Ogni riga dice il suo giorno e l'ora, dentro e in cima (dal 11/12 la carta non ha più l'occhiello col giorno).
-        String inside = card.substring(card.indexOf("</summary>"), card.indexOf("</details>"));
-        String outside = card.substring(0, card.indexOf("<details"));
-        assertThat(text(element(inside, "span", "record-sub"))).isEqualTo("gio 24 set · 11:35 File .FIT");
-        assertThat(text(element(outside, "span", "record-sub"))).isEqualTo("ven 25 set · 11:35 File .FIT");
-        assertThat(inside).as("e in fondo lo storico intero").contains("href=\"/sessions\"");
+        assertThat(card).doesNotContain("<summary").doesNotContain("Altri 1");
+        String earlier = card.substring(card.indexOf("class=\"last-session-before\""));
+        String outside = card.substring(0, card.indexOf("class=\"last-session-before\""));
+        assertThat(text(element(earlier, "p", "last-session-before-head"))).isEqualTo("Il giorno prima giovedì 24 settembre");
+        String mini = element(earlier, "a", "last-session-mini");
+        assertThat(mini).contains("href=\"/activities/" + before + "\"");
+        assertThat(text(element(mini, "span", "last-session-mini-sub"))).isEqualTo("24 set · 11:35 File .FIT");
+        assertThat(text(element(outside, "span", "record-sub"))).isEqualTo("25 set File .FIT 11:35");
+        assertThat(earlier).as("e in fondo lo storico intero").contains("href=\"/sessions\"");
     }
 
     @Test
-    @DisplayName("due allenamenti il giorno prima: «2 attività» (dal 04/10 il giorno può avere anche una gara)")
-    void twoWorkoutsAreCounted() {
+    @DisplayName("due allenamenti il giorno prima: due tessere piccole")
+    void twoWorkoutsAreTwoCards() {
         LocaleContextHolder.setLocale(Locale.ITALIAN);
         LastSessionCard one = new LastSessionCard(run(UUID.randomUUID()), 4, WorkoutRating.none(), null);
         String card = TheGymCardAlwaysHasFourTilesTest.renderCard(List.of(
@@ -207,9 +199,9 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
                         new LastSessionCard(run(UUID.randomUUID(), "2026-09-23T07:00:00Z"), 4,
                                 WorkoutRating.none(), null)), List.of())));
 
-        Matcher summary = Pattern.compile("(?s)<summary[^>]*>(.*?)</summary>").matcher(card);
-        assertThat(summary.find()).isTrue();
-        assertThat(text(summary.group(1))).endsWith("Mercoledì 23 settembre 2 attività");
+        String earlier = card.substring(card.indexOf("class=\"last-session-before\""));
+        assertThat(text(element(earlier, "p", "last-session-before-head"))).endsWith("mercoledì 23 settembre");
+        assertThat(Pattern.compile("class=\"last-session-mini\"").matcher(earlier).results().count()).isEqualTo(2);
     }
 
     /** La riga in cima al blocco: dal suo tag d'apertura alla chiusura del div. */

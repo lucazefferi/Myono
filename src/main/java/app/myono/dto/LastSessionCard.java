@@ -135,6 +135,12 @@ public record LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRat
                 == app.myono.model.SportType.STRENGTH;
     }
 
+    /** A workout whose muscles can be drawn when it was done here: the gym, and CrossFit by its blocks (13/12). */
+    public boolean liftsMuscles() {
+        app.myono.model.SportType sport = app.myono.model.SportType.normalize(activity.sportType());
+        return sport == app.myono.model.SportType.STRENGTH || sport == app.myono.model.SportType.CROSSFIT;
+    }
+
     /**
      * Se stampare le calorie: la stima dell'applicazione per una seduta fatta qui, quella
      * dell'orologio per una che arriva da li'. Zero non si stampa — nessuna seduta ne brucia zero, e

@@ -75,20 +75,17 @@ class LastSessionLayoutTest {
     /**
      * One block per workout, drawn from one piece of markup.
      *
-     * <p>The card renders the last day's workouts at the top and the previous day's inside the fold,
-     * which is two call sites for the same block. They go through a fragment rather than being
-     * written out twice: a block carries a delete form, and two copies of a delete form is two forms
-     * that will disagree within a month.
+     * <p>The last day's workouts are big blocks; since 13/12 the previous day's are small cards (`miniBlock`), each drawn
+     * from one fragment.
      */
     @Test
-    @DisplayName("one block per workout, from one definition, drawn in both places")
+    @DisplayName("one block per workout of the last day, one small card per workout of the day before")
     void everyWorkoutGetsItsOwnBlock() throws IOException {
         String card = read(CARD);
 
-        assertThat(card).contains("th:fragment=\"sessionBlock\"");
-        assertThat(count(card, "last-session :: sessionBlock"))
-                .as("the last day at the top, the day before inside the fold")
-                .isEqualTo(2);
+        assertThat(card).contains("th:fragment=\"sessionBlock\"").contains("th:fragment=\"miniBlock\"");
+        assertThat(count(card, "last-session :: sessionBlock")).as("the last day only").isEqualTo(1);
+        assertThat(count(card, "last-session :: miniBlock")).as("the day before only").isEqualTo(1);
         assertThat(card)
                 .as("a whole day, not one workout of it: a Wednesday of weights and a walk is two")
                 .contains("th:each=\"done : ${latest.sessions()}\"")
@@ -104,21 +101,27 @@ class LastSessionLayoutTest {
     /**
      * Each workout's row says its day and its time (11/12, Luca: «Togli la scritta ultimo allenamento, giorno, già la data ce
      * l'ha sulla scheda dell'ultimo allenamento»). Until then the day was an eyebrow over the card, «Ultima sessione · giovedì
-     * 10 dicembre», and the row said only the time; the fold's own row still names the day in full.
+     * 10 dicembre». Since 13/12 the day is «Oggi», «Ieri» or the date (`dayWord`), then the source, then the time, on one line
+     * (Luca: «data orario e fonte» su una riga); the head of the day before names its day in full.
      */
     @Test
-    @DisplayName("a row says its day and its time; no eyebrow over the card")
+    @DisplayName("a row says its day, its source and its time; no eyebrow over the card")
     void theRowSaysTheDay() throws IOException {
-        String card = read(CARD);
+        String card = read(CARD).replaceAll("(?s)<!--.*?-->", "");
 
-        assertThat(card).contains("${when.format(block.activity().startTime(), 'HH:mm')}")
-                .contains("${when.format(block.activity().startTime(), 'EEE d MMM')} + ' · '")
-                .as("the newest day's rows say the date too")
-                .contains("block=${done}, withDate=true, assessHere=${doneAt.first}")
-                .contains("raced=${race}, withDate=true\">")
+        assertThat(card).contains("th:fragment=\"dayWord(moment)\"")
+                .contains("#{lastSession.today}").contains("#{lastSession.yesterday}")
+                .contains("dayWord(${block.activity().startTime()})")
+                .containsPattern("class=\"last-session-time\"\\s+th:text=\"\\$\\{when.format\\(block.activity\\(\\).startTime\\(\\), 'HH:mm'\\)\\}\"")
+                .contains("block=${done}, assessHere=${doneAt.first}")
                 .doesNotContain("lastSession.heading")
                 .doesNotContain("${when.formatDate(latest.day(), 'EEEE d MMMM')}")
                 .contains("when.formatDate(earlier.day(), 'EEEE d MMMM')");
+        String sub = card.substring(card.indexOf("<span class=\"record-sub last-session-sub\">"));
+        sub = sub.substring(0, sub.indexOf("</span>\n", sub.indexOf("last-session-time")));
+        assertThat(sub.indexOf("dayWord")).as("the day first").isLessThan(sub.indexOf("last-session-source"));
+        assertThat(sub.indexOf("last-session-source")).as("then the source, then the time")
+                .isLessThan(sub.indexOf("last-session-time"));
     }
 
     /**
@@ -182,41 +185,34 @@ class LastSessionLayoutTest {
     }
 
     /**
-     * The fold over the day before looks like something that opens, and says what it holds.
-     *
-     * <p>It was an uppercase line in muted type with no marker, read as a heading; then «› ALTRI 1 gio 24
-     * set ⌄», and Luca on 27/09: <i>«non mi piace "altri" perché di fianco c'è la data con un altro
-     * simbolo espandi»</i>. Now a row: «Il giorno prima» small above, the day and its count below, one
-     * arrow at the end ({@code TheLastSessionTakesAFingerTest} asks the cascade for the arrow).
+     * The day before is small cards under its own head, and nothing folds (13/12, Luca: «L'allenamento precedente così fa
+     * schifo, sistema con icona, disciplina, data e anteprima palestra o corsa»). Until then it was a fold, «Il giorno prima ·
+     * giovedì 24 settembre · 1 allenamento», that opened the same big blocks as the day on top.
      */
     @Test
-    @DisplayName("the fold over the day before says which day and how many, in words")
-    void theFoldAdvertisesItself() throws IOException {
+    @DisplayName("the day before is small cards under a head with its day, and a way to the whole history")
+    void theDayBeforeIsSmallCards() throws IOException {
         String card = read(CARD).replaceAll("(?s)<!--.*?-->", "");
 
         assertThat(card)
-                .as("it counts the workouts of the day it holds, with a key that agrees in number")
-                .contains("#{lastSession.before.count(${earlier.count()})}")
+                .contains("class=\"last-session-before\" th:if=\"${earlier != null}\"")
                 .contains("#{lastSession.before}")
-                .doesNotContain("lastSession.others");
-        assertThat(card)
-                .as("and it is not drawn at all when there is no earlier day")
-                .contains("th:if=\"${earlier != null}\"");
-        String summary = card.substring(card.indexOf("<summary"), card.indexOf("</summary>"));
-        assertThat(summary)
-                .as("one arrow: the stylesheet draws it, and nothing in the markup draws a second")
-                .doesNotContain("icons ::")
-                .doesNotContain("mark");
+                .contains("#{lastSession.allHistory}")
+                .doesNotContain("lastSession.before.count")
+                .doesNotContain("last-session-more")
+                .doesNotContain("<details");
+        String mini = card.substring(card.indexOf("th:fragment=\"miniBlock\""), card.indexOf("th:fragment=\"miniRace\""));
+        assertThat(mini)
+                .as("the whole card opens the workout").contains("th:href=\"@{${block.detailsHref()}}\"")
+                .as("the sport's icon, the name, day and time and the source").contains("last-session-ico")
+                .contains("last-session-mini-name").contains("dayWord(").contains("last-session-mini-src")
+                .as("the silhouettes of a gym workout, the heart line of the others")
+                .contains("is-muscles").contains("is-heart")
+                .as("no share and no X: they are on the workout's page").doesNotContain("orb-x");
 
-        // Styled in one place: the row of the fold is one rule, not a member of the family of the
-        // right-aligned folds (which would push the day to the right) plus a second rule undoing it.
         String css = read(STYLESHEET).replaceAll("(?s)/\\*.*?\\*/", "");
-        assertThat(count(css, ".last-session-more > summary {"))
-                .as("one rule lays the row out").isEqualTo(1);
-        assertThat(css)
-                .as("and no group of selectors carries it along")
-                .doesNotContainPattern("\\.last-session-more > summary,")
-                .doesNotContainPattern(",\\s*\\.last-session-more > summary\\s*[,{]");
+        assertThat(css).as("the fold's rules went with it")
+                .doesNotContain("last-session-more").doesNotContain("last-session-fold");
     }
 
     /**
@@ -242,10 +238,7 @@ class LastSessionLayoutTest {
             assertThat(word.matcher(css).find()).as("a rule for %s, which nothing draws", dead).isFalse();
         }
         assertThat(css)
-                .as("the chevron before the fold's label, and the date inside it")
-                .doesNotContain(".last-session-more > summary::before")
-                .doesNotContain(".last-session-more > summary .last-session-day")
-                .as("and the 34-point share of the old title row")
+                .as("the 34-point share of the old title row")
                 .doesNotContainPattern("button\\.session-share\\s*\\{");
     }
 
@@ -296,11 +289,9 @@ class LastSessionLayoutTest {
 
         assertThat(css)
                 .as("two sessions on the newest day are kept apart")
-                .containsPattern("\\.last-session-block \\+ \\.last-session-block,\\s*\\.last-session-more > \\.last-session-block \\{ margin-top: 16px; \\}")
-                .as("and the rule over each block went with the framed row")
-                .doesNotContain(".last-session-more .last-session-block");
+                .contains(".last-session-block + .last-session-block { margin-top: 16px; }");
         java.util.List<Cascade.El> row = Cascade.chain("html", "body", "main.app-shell",
-                "section#last-session.card.last-session", "details.last-session-more[open]",
+                "section#last-session.card.last-session",
                 "div.last-session-block", "div.record-tile.last-session-row");
         row.set(row.size() - 1, row.get(row.size() - 1).at(true, false));
         assertThat(Cascade.px(Cascade.app().winner(row, "margin-top", Cascade.Context.PHONE)))
@@ -325,7 +316,8 @@ class LastSessionLayoutTest {
     void theNameOpensTheWorkout() throws IOException {
         String card = read(CARD).replaceAll("(?s)<!--.*?-->", "");
 
-        int titolo = card.indexOf("#{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}");
+        int titolo = card.indexOf("#{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}",
+                card.indexOf("th:fragment=\"sessionBlock\""));
         assertThat(titolo).as("il nome della disciplina c'e'").isGreaterThan(0);
 
         // Il collegamento avvolge PROPRIO quel nome: un <a> altrove nella carta non renderebbe
@@ -369,6 +361,11 @@ class LastSessionLayoutTest {
                 ".last-session-block > .metric-grid > .metric:last-child:nth-child(odd)",
                 // 02/12: «Valuta questo allenamento» è la quarta casella dell'allenamento in cima, un bottone nella griglia.
                 ".metric-grid > .metric-ask-slot",
+                // 13/12: in «Attività recenti» le etichette non vanno a capo e la cifra è un po' più piccola, perché a 360
+                // «CALORIE TOTALI» stia nella casella - solo nei blocchi della home.
+                ".last-session-block .metric",
+                ".last-session-block .metric-label",
+                ".last-session-block .metric-value",
                 ".metric",
                 ".metric-label",
                 ".metric-value",

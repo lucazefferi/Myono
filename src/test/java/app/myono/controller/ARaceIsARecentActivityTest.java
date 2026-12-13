@@ -108,11 +108,11 @@ class ARaceIsARecentActivityTest {
     }
 
     /**
-     * Il giorno della gara e della corsa: la gara prima, poi la corsa; e nella piega il giorno prima conta
-     * le attività, gara compresa, con la data corta sulla riga della gara.
+     * Il giorno della gara e della corsa: la gara prima, poi la corsa, anche il giorno prima, dove dal 13/12 sono due carte
+     * piccole (fino ad allora una piega che le contava): la gara con la data corta e il suo tipo.
      */
     @Test
-    @DisplayName("la gara viene prima della corsa del suo giorno, e la piega conta le attività")
+    @DisplayName("la gara viene prima della corsa del suo giorno, anche fra le carte del giorno prima")
     void theRaceComesFirstAndTheFoldCountsIt() {
         LocaleContextHolder.setLocale(Locale.ITALIAN);
         AthleteEventView event = half(EventKind.RACE, LocalTime.of(9, 30));
@@ -121,12 +121,13 @@ class ARaceIsARecentActivityTest {
                 new TrainingDay(SUNDAY.plusDays(2), List.of(run("2026-09-29T16:00:00Z")), List.of()),
                 new TrainingDay(SUNDAY, List.of(run("2026-09-27T07:31:00Z")), List.of(withResult(event)))));
 
-        String fold = card.substring(card.indexOf("<details class=\"last-session-more\""));
-        assertThat(text(fold)).contains("Domenica 27 settembre 2 attività");
-        assertThat(fold.indexOf("last-session-race"))
-                .as("la gara prima della corsa dello stesso giorno")
-                .isLessThan(fold.indexOf("session-delete"));
-        assertThat(text(raceBlock(fold))).contains("Mezza di Verona dom 27 set · 09:30 Gara");
+        String before = card.substring(card.indexOf("class=\"last-session-before\""));
+        assertThat(text(before)).containsIgnoringCase("Il giorno prima domenica 27 settembre");
+        String first = before.substring(before.indexOf("class=\"last-session-mini\""));
+        first = first.substring(0, first.indexOf("</a>"));
+        assertThat(text(first)).as("la gara prima della corsa dello stesso giorno")
+                .contains("Mezza di Verona 27 set · 09:30 Gara");
+        assertThat(before.indexOf("Mezza di Verona")).isLessThan(before.indexOf("href=\"/activities/"));
     }
 
     /**

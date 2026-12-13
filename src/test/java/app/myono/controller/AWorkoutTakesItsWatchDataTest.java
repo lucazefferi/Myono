@@ -53,8 +53,9 @@ import app.myono.util.RateLimiter;
  * opzione "carica file fit" e "carica screenshot dei dati" [...] associandoli a quell'allenamento così che coach possa
  * valutarli»</i>.
  *
- * <p>Tre cose, ognuna resa o chiamata e non letta: la carta ha un «+» e un foglio per ogni allenamento, fuori dalla
- * piega, con le due strade verso l'id giusto; il file va in coda legato a quell'allenamento; lo screenshot va in chat
+ * <p>Tre cose, ognuna resa o chiamata e non letta: la carta ha un «+» e un foglio per ogni allenamento del giorno in
+ * cima (dal 13/12 quelli del giorno prima si caricano dalla loro pagina), con le due strade verso l'id giusto; il file va
+ * in coda legato a quell'allenamento; lo screenshot va in chat
  * con lo stesso legame. E un allenamento che non e' dell'atleta non prende niente, a nessuna delle due porte.
  */
 class AWorkoutTakesItsWatchDataTest {
@@ -99,22 +100,19 @@ class AWorkoutTakesItsWatchDataTest {
     }
 
     @Test
-    @DisplayName("ogni allenamento ha «Carica foto o file .FIT» e il suo foglio, fuori dalla piega, con le due strade verso il suo id")
+    @DisplayName("ogni allenamento del giorno in cima ha «Carica screen o file .FIT» e il suo foglio, con le due strade verso il suo id")
     void everyWorkoutHasItsPlusAndItsSheet() {
         UUID today = UUID.randomUUID();
         UUID before = UUID.randomUUID();
         String html = card(today, before, context -> { });
 
-        int fold = html.indexOf("<details class=\"last-session-more\"");
-        int foldEnd = html.indexOf("</details>", fold);
-        for (UUID id : List.of(today, before)) {
+        // Dal 13/12 il giorno prima sono carte piccole senza il caricamento: si carica dalla pagina dell'allenamento.
+        assertThat(html).doesNotContain("id=\"carica-" + before + "\"").doesNotContain("?dati=" + before);
+        for (UUID id : List.of(today)) {
             assertThat(html)
                     .as("«Carica foto o file .FIT»: un collegamento a ?dati, che con lo script apre il foglio")
                     .contains("href=\"/dashboard?dati=" + id + "#carica-" + id + "\"")
                     .contains("data-sheet-open=\"carica-" + id + "\"");
-            int sheet = html.indexOf("id=\"carica-" + id + "\"");
-            assertThat(sheet < fold || sheet > foldEnd)
-                    .as("il foglio di %s sta fuori dalla piega: in un <details> chiuso non si disegna", id).isTrue();
 
             String one = dialog(html, id);
             assertThat(one)
@@ -149,7 +147,7 @@ class AWorkoutTakesItsWatchDataTest {
 
         assertThat(html).doesNotContain("last-session-ask").doesNotContain("Carica gli screenshot del tuo dispositivo");
         assertThat(html).contains("Carica screen o file .FIT del tuo allenamento");
-        int giornoPrima = html.indexOf("<details class=\"last-session-more\"");
+        int giornoPrima = html.indexOf("class=\"last-session-before\"");
         assertThat(html.indexOf("id=\"comment-last_session\"")).as("il commento sopra «Il giorno prima»").isPositive()
                 .isLessThan(giornoPrima);
     }
@@ -160,10 +158,10 @@ class AWorkoutTakesItsWatchDataTest {
         UUID today = UUID.randomUUID();
         UUID before = UUID.randomUUID();
         String html = card(today, before, context -> context.setVariable("openSheet",
-                DashboardController.addDataSheet(before.toString())));
+                DashboardController.addDataSheet(today.toString())));
 
-        assertThat(dialog(html, before)).contains("open=\"open\"").contains("data-sheet-autoopen-drop=\"dati\"");
-        assertThat(dialog(html, today)).doesNotContain("open=\"open\"");
+        assertThat(dialog(html, today)).contains("open=\"open\"").contains("data-sheet-autoopen-drop=\"dati\"");
+        assertThat(html.split("open=\"open\"", -1)).as("solo quello").hasSize(2);
         assertThat(DashboardController.addDataSheet("../etc")).isNull();
         assertThat(DashboardController.addDataSheet(" ")).isNull();
         assertThat(DashboardController.addDataSheet(null)).isNull();
@@ -175,15 +173,16 @@ class AWorkoutTakesItsWatchDataTest {
         UUID today = UUID.randomUUID();
         UUID before = UUID.randomUUID();
         String html = card(today, before, context -> {
-            context.setVariable("dataFor", before);
+            context.setVariable("dataFor", today);
             context.setVariable("dataKey", "activity.addData.fit.queued");
         });
 
         int said = html.indexOf("File ricevuto");
         assertThat(said).isPositive();
         assertThat(html.indexOf("File ricevuto", said + 1)).as("una volta sola").isNegative();
-        assertThat(html.lastIndexOf("/activities/" + before + "/delete", said))
-                .as("sotto la riga dell'allenamento giusto").isGreaterThan(html.lastIndexOf("/activities/" + today + "/delete", said));
+        assertThat(html.lastIndexOf("/activities/" + today + "/delete", said))
+                .as("sotto la riga dell'allenamento giusto").isPositive();
+        assertThat(said).as("e non fra le carte del giorno prima").isLessThan(html.indexOf("class=\"last-session-before\""));
     }
 
     // ---------- il file ----------

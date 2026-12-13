@@ -331,7 +331,7 @@ public class LastSessionsService {
     private void withMuscles(UUID userId, Map<LocalDate, List<LastSessionCard>> byDay,
             app.myono.dto.AthleteProfile profile) {
         List<UUID> gym = byDay.values().stream().flatMap(List::stream)
-                .filter(card -> card.isGym() && card.activity().inAppSessionId() != null)
+                .filter(card -> card.liftsMuscles() && card.activity().inAppSessionId() != null)
                 .map(card -> card.activity().inAppSessionId())
                 .toList();
         if (gym.isEmpty()) {
