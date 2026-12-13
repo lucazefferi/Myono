@@ -49,10 +49,14 @@ public record MuscleMap(boolean female, long totalKg, List<Group> groups) {
         return groups.size() <= n ? List.of() : groups.subList(n, groups.size());
     }
 
-    /** The image of one side of the figure, {@code front} or {@code back}: flat for the card, striated for the large view. */
+    /**
+     * The image of one side of the figure, {@code front} or {@code back}: flat for the card, striated for the large view.
+     * A changed image takes a new name: under /img a file stays a year in the cache, and the flat one kept the old white
+     * silhouette's name on 13/12, so the phone drew the new muscles on the old body.
+     */
     public String image(String view, boolean striped) {
         return "/img/corpo/" + (female ? "femmina-" : "maschio-") + ("back".equals(view) ? "retro" : "fronte")
-                + (striped ? "-striato" : "") + ".png";
+                + (striped ? "-striato" : "-piatta") + ".png";
     }
 
     /** The fibres of the striated figure, multiplied onto the colour and its mask (13/12). */

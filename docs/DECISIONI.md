@@ -666,6 +666,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-12 (14) — La proposta di un piano, mesi e settimane in un carosello ciascuno; ogni allenamento una tessera
 - 2026-12-12 (15) — «Nuovo piano»: una tessera spuntata chiede «Quante volte a settimana?» al posto del nome, e le volte entrano con un battito
 - 2026-12-13 (1) — La mappa dei muscoli è il disegno di Luca: piatta sulla carta dal verde salvia al rosso, striata in grande al tocco
+- 2026-12-13 (2) — Le figure piatte della mappa hanno un nome nuovo: il telefono teneva la sagoma bianca di prima sotto i muscoli nuovi
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
 
 ### Nutrizione, peso, check-up e salute
@@ -61247,3 +61248,20 @@ e trapezi e polpacci davanti e dietro su ogni figura, le immagini della misura d
 grande con il gruppo più allenato bordato, `?mappa`), vista rossa con il template e la barra di prima; `MuscleWorkTest.theScale`.
 Col dito vero a 390, uomo e donna, Bento e Galassia: il tocco apre il foglio, lo scorrimento porta al retro, il tocco sul
 tricipite lo borda e dice «Tricipiti 10% 738 kg»; la pagina non sborda.
+
+## 2026-12-13 (2) — Le figure piatte della mappa hanno un nome nuovo: il telefono teneva la sagoma bianca di prima sotto i muscoli nuovi
+
+Luca, sulla v1.31.2, con la carta accanto alla vista grande: *«La silhouette del piatto è diversa»*. La vista grande era giusta,
+la carta no: sotto i muscoli nuovi c'era la sagoma bianca di prima, senza i pezzi grigi dei muscoli che non hanno lavorato.
+
+- La causa: le immagini sotto `/img` non hanno l'impronta del contenuto nell'indirizzo e restano un anno nella cache
+  (`cachecontrol.max-age=365d`), e `tools/muscle-shapes.py` aveva scritto le figure piatte con i nomi di quelle vecchie
+  (`maschio-fronte.png`…). Il telefono non le ha richieste; le figure striate, con nomi nuovi, sì. È la regola già scritta in
+  `static/CLAUDE.md` dal 30/09 (l'onda del saluto), che lo strumento non seguiva.
+- Ora le figure piatte sono `*-piatta.png`, lo strumento le scrive con quel nome e lo dice in testa, e i quattro nomi vecchi
+  non tornano.
+- Non si fa: mettere l'impronta del contenuto anche sulle immagini della mappa. Funzionerebbe, ma è una seconda regola per le
+  immagini accanto a quella del nome nuovo, che vale per tutte.
+
+**Prove**: `TheMuscleMapIsLucasDrawingTest.theFlatFiguresHaveNewNames` (nessuna figura piatta con un nome vecchio, e i file
+vecchi non ci sono), vista rossa con il nome di prima.
