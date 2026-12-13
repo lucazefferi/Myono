@@ -79,7 +79,7 @@ class TheMenuCameDownToTheBarTest {
 
         assertThat(bar)
                 .contains("<label for=\"menu-toggle\" class=\"bar-icon bar-menu\"")
-                .contains("aria-label=#{nav.menu}")
+                .contains("aria-label=").contains(": #{nav.menu}")
                 .as("e il profilo ha lasciato il posto")
                 .doesNotContain("@{/profile}");
         assertThat(markup)
