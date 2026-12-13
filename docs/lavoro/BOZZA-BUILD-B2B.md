@@ -148,14 +148,34 @@ Myono sa già fare per l'atleta.
    risponde «Confermo» o «Annulla», come l'atleta in chat oggi, invece di riscriverla. È il motore della settimana adattiva.
 5. **Il piano resta del PT**: cambia una scheda una volta, e cambia nelle sedute future di tutti gli atleti che ce l'hanno (la
    regola «vince il piano del trainer», §4). **Da fare con attenzione** (Luca, 13/12: *«deve poter modificare una scheda solo
-   per un singolo atleta e non per tutti»*): salvando, il PT sceglie «Solo per Marco» o «Per tutti i 12 che ce l'hanno», come
-   la scelta di oggi fra «questa» e «una nuova» sulla scheda salvata. «Solo per Marco» stacca la scheda di Marco da quella
-   comune: da lì le modifiche per tutti non lo toccano più, e la riga dell'atleta lo dice («scheda sua»), così il PT sa chi ha
-   lasciato fuori. Gli adattamenti automatici del punto 3 (massimali, dolori, attrezzatura) non la staccano: si rifanno sopra
-   la scheda comune.
+   per un singolo atleta e non per tutti»*, e poi *«in modo che non si trovi poi 8000 schede uguali, ma leggermente variate»*):
+   salvando, il PT sceglie «Solo per Marco» o «Per tutti i 12 che ce l'hanno». **«Solo per Marco» non fa una copia: salva solo
+   la differenza**, sopra la scheda comune (Luca, 13/12, «sì»).
+   - **In libreria ci sono solo le schede comuni**, mai una copia per atleta, ognuna con la sua riga: «Forza A · 12 atleti · 3
+     con modifiche».
+   - **Aprendo la scheda**, sopra le facce dei suoi atleti; toccando Marco si vede la scheda comune con le sue modifiche
+     evidenziate («Squat 4×6 → 3×8», «Stacco → Hip thrust»).
+   - **Una modifica per tutti arriva anche a Marco**: cambia la scheda comune, e le sue modifiche restano sopra. Myono chiede
+     solo davanti a un conflitto (si toglie dalla comune proprio l'esercizio che per Marco era cambiato).
+   - **Sulla modifica di un atleta due comandi**: «Riporta alla scheda comune» la toglie, «Vale per tutti» la porta nella
+     comune, così un'idea nata per Giulia non resta chiusa nella sua scheda.
+   - **Gli adattamenti di Myono** del punto 3 (massimali, dolori, attrezzatura) non sono modifiche e non si mostrano come tali:
+     se ogni atleta avesse «modifiche», il segnale non direbbe più niente.
+   - **Un filtro «Con modifiche»** nella dashboard mostra solo chi si discosta; quando un piano finisce, le sue modifiche
+     finiscono con lui.
 6. **Il resoconto del mese per il cliente**, con il logo del PT: costanza, record e progressi, pronto da mandare. Al PT serve per
    giustificare quanto si fa pagare e per non perdere i clienti; scritto da Java, al più una frase del modello.
 7. **Il calendario di tutti gli atleti insieme**, con le sedute da spostare trascinandole.
+
+### 3.2 Facile da usare (Luca, 13/12: *«rendere la dashboard estremamente accessibile, intuitiva e facile da usare»*)
+
+- **Una cosa da fare per schermata**: la pagina d'ingresso è «Chi ha bisogno di te oggi», non un elenco di menu.
+- **Ogni avviso ha il suo comando dentro**: «Marco ha saltato due sedute» → «Sistema la settimana» → «Confermo». Tre tocchi, mai
+  una ricerca.
+- **Le parole e i gesti dell'app**: «Confermo» e «Annulla», le tessere delle discipline, le righe, Bento e Galassia. Chi usa
+  Myono da atleta sa già usare la dashboard.
+- **Prima del codice, una prova con due o tre PT veri**: li si guarda fare le cose di tutti i giorni (mandare una scheda,
+  cambiarla per uno, controllare la settimana) e si contano i tocchi.
 
 ## 4. I piani e le schede: la bozza del trainer
 
