@@ -61593,7 +61593,7 @@ calistenics)»*. Mock approvato con «Via, implementa e unisci».
 - **I comandi e il caricamento restano solo sugli allenamenti di oggi**: le tessere del giorno prima non hanno condividi, X
   né «Carica screen o file .FIT», e il foglio (`addDataSheet`) si scrive solo per quelli di oggi. Sulla pagina
   dell'allenamento il caricamento c'è.
-- **Il CrossFit fatto in app ha la mappa dei muscoli** (regola scelta da Claude, da confermare con Davide): ogni ripetizione
+- **Il CrossFit fatto in app ha la mappa dei muscoli** (regola proposta da Claude, approvata da Davide il 13/12): ogni ripetizione
   spuntata di un blocco che nomina un esercizio del catalogo (`catalogId`, o il titolo riconosciuto; le stazioni no) solleva
   ripetizioni del piano × chili (il peso del corpo senza carico) × giri (un AMRAP con i giri scritti; altrimenti uno), divisi
   fra i muscoli come per la palestra (`MuscleWork.of`, principale 1, aiuto ½). Una ripetizione senza ripetizioni nel piano non
