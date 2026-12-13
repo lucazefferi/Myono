@@ -320,13 +320,18 @@ distanza e velocità per sport prima di scrivere, sposta gli istanti sull'orolog
 non è palestra - a blocchi o dal vivo - si unisce a un dispositivo dello stesso sport solo se hanno in comune metà della
 registrazione più corta (`DuplicateWorkoutMerge`): con lo sport e i venti minuti soltanto, un riscaldamento registrato a parte
 prendeva il posto della corsa; con metà della più lunga, le ripetute chiuse con «Termina» un'ora dopo l'orologio restavano
-due. E la posizione non arriva mai qui: al server vanno solo i totali.
+due. E la posizione non arriva mai qui: al server vanno i totali e, dal 13/12, i metri ogni cinque secondi
+(`RunTrail`, mai una coordinata), da cui `trailSamples` fa il passo.
 
 **Ogni serie secondo per secondo entra da `TelemetryIntake`.** Il `.FIT`, gli screenshot dei grafici, e dal 05/12 il battito
 del telefono (`HealthSeriesService`; dal 13/12 ogni serie, da qualunque orologio, e la pendenza calcolata da `Grade`): una porta sola, con le stesse regole - dentro all'allenamento, al più 3.600 punti,
 niente valori impossibili, una serie sola per allenamento (vince la prima arrivata, sotto un
 lucchetto), e solo la dinamica dell'allenamento, mai la posizione. Chiamare `TelemetryBatchWriter`
 da un'altra parte è saltare le regole: `EverySeriesComesThroughTheIntakeTest` lo rifiuta.
+**L'eccezione a «vince la prima» è una, scritta** (13/12, DECISIONI 2026-12-13 (8)): il passo di una corsa registrata in Myono
+(`acceptFromTheRun`, `series_from_live`) e la serie di un dispositivo senza un passo suo si uniscono secondo per secondo
+(`TelemetryIntake.joined`), in qualunque ordine arrivino; e il passo o la cadenza che il telefono ricostruisce da blocchi di
+minuti non entrano (`HealthSeriesService.withoutChunks`).
 
 **Un esame di laboratorio ha una chiave fatta di tre cose, e un nome nuovo si prova prima di cambiare il catalogo**
 (25/10). Il nome (il codice del laboratorio prima delle parole), il campione (le urine sono `urine-`) e la percentuale

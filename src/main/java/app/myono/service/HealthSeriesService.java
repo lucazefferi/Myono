@@ -49,6 +49,9 @@ public class HealthSeriesService {
      */
     public static final int MOST_ASKED = 3;
 
+    /** A value held this long is a chunk of the phone's store, not a reading ({@link #madeOfChunks}). */
+    static final int CHUNK_SECONDS = 60;
+
     private final ActivitySourceRepository sources;
     private final ActivityRepository activities;
     private final HealthConsentRepository consents;
@@ -145,16 +148,98 @@ public class HealthSeriesService {
                     activity.getId(), userId, upload.provider());
             return TelemetryIntake.Outcome.NOTHING_USABLE;
         }
+        HealthSeriesUpload measured = withoutChunks(upload);
+        if (measured != upload) {
+            log.info("Phone series on activity {} for user {} from {}: dropped as chunks of minutes, not readings ({})",
+                    activity.getId(), userId, upload.provider(), String.join(", ", chunked(upload)));
+        }
         SportType sport = SportType.normalize(activity.getSportType());
-        List<ParsedSample> samples = new ArrayList<>(upload.offsets().size());
+        List<ParsedSample> samples = new ArrayList<>(measured.offsets().size());
         for (int i = 0; i < upload.offsets().size(); i++) {
-            samples.add(sampleAt(upload, i, start.plusSeconds(upload.offsets().get(i)), sport));
+            samples.add(sampleAt(measured, i, start.plusSeconds(measured.offsets().get(i)), sport));
         }
         TelemetryIntake.Result taken = intake.accept(userId, activity.getId(), activity.getStartTime(),
                 activity.getDurationSeconds(), samples);
         log.info("Phone series on activity {} for user {} from {}: {} ({} readings; found {})", activity.getId(),
                 userId, upload.provider(), taken.outcome(), taken.written(), String.join(", ", found));
         return taken.outcome();
+    }
+
+    /**
+     * The upload without the series that are chunks spread over the readings rather than readings (13/12): Garmin Connect
+     * writes distance and steps to the phone's store in blocks of minutes, and the phone shares each block evenly over
+     * its seconds, so speed, cadence and power come out as flat steps - a pace of 5:51 for half an hour. A chart of
+     * those is a number made up, so it is not drawn. The heart rate, the height and the distance stay.
+     */
+    static HealthSeriesUpload withoutChunks(HealthSeriesUpload upload) {
+        List<String> chunked = chunked(upload);
+        if (chunked.isEmpty()) {
+            return upload;
+        }
+        return new HealthSeriesUpload(upload.ticket(), upload.consent(), upload.provider(), upload.externalId(),
+                upload.offsets(), upload.heartRate(), chunked.contains("speed") ? null : upload.speed(),
+                chunked.contains("cadence") ? null : upload.cadence(), chunked.contains("power") ? null : upload.power(),
+                upload.altitude(), upload.distance(), upload.groundContact(), upload.verticalOscillation(),
+                upload.strideLength(), upload.failed());
+    }
+
+    /** Which of speed, cadence and power came as chunks ({@link #madeOfChunks}), by their JSON names. */
+    static List<String> chunked(HealthSeriesUpload upload) {
+        List<String> chunked = new ArrayList<>(3);
+        if (madeOfChunks(upload.offsets(), upload.speed())) {
+            chunked.add("speed");
+        }
+        if (madeOfChunks(upload.offsets(), upload.cadence())) {
+            chunked.add("cadence");
+        }
+        if (madeOfChunks(upload.offsets(), upload.power())) {
+            chunked.add("power");
+        }
+        return chunked;
+    }
+
+    /**
+     * Whether more than half of a series' time sits in stretches of at least {@link #CHUNK_SECONDS} with the same value.
+     * A sensor read second by second never holds a speed or a cadence that still for a minute; standing still (zero) does,
+     * and is not counted. A series shorter than two chunks is not judged.
+     */
+    static boolean madeOfChunks(List<Integer> offsets, List<? extends Number> values) {
+        if (offsets == null || values == null) {
+            return false;
+        }
+        List<Integer> read = new ArrayList<>();
+        for (int i = 0; i < values.size() && i < offsets.size(); i++) {
+            if (values.get(i) != null) {
+                read.add(i);
+            }
+        }
+        if (read.size() < 2) {
+            return false;
+        }
+        int total = offsets.get(read.get(read.size() - 1)) - offsets.get(read.get(0));
+        if (total < 2 * CHUNK_SECONDS) {
+            return false;
+        }
+        int inChunks = 0;
+        int from = 0;
+        while (from < read.size()) {
+            double value = values.get(read.get(from)).doubleValue();
+            int to = from;
+            while (to + 1 < read.size() && same(value, values.get(read.get(to + 1)).doubleValue())) {
+                to++;
+            }
+            int endsAt = to + 1 < read.size() ? read.get(to + 1) : read.get(to);
+            int lasted = offsets.get(endsAt) - offsets.get(read.get(from));
+            if (lasted >= CHUNK_SECONDS && value > 0) {
+                inChunks += lasted;
+            }
+            from = to + 1;
+        }
+        return inChunks * 2 > total;
+    }
+
+    private static boolean same(double a, double b) {
+        return Math.abs(a - b) <= Math.max(Math.abs(a) * 0.005, 1e-6);
     }
 
     /**

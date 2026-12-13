@@ -177,6 +177,47 @@ public class LiveWorkoutService {
         }
     }
 
+    /**
+     * Il passo della corsa (13/12, Luca: il grafico del passo vero accanto al battito dell'orologio): i metri contati dal
+     * GPS del telefono, a un punto ogni pochi secondi, e i secondi da START. Mai una coordinata: il telefono la tiene per
+     * sé e manda solo quanta strada ha fatto. Null quando la pagina non ne ha, o li ha scritti a mano.
+     *
+     * @param seconds i secondi da START di ogni punto, in salita
+     * @param meters  i metri fatti fino a quel punto, mai in discesa
+     */
+    public record RunTrail(List<Integer> seconds, List<Integer> meters) {
+        /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+        public RunTrail {
+            seconds = seconds == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(seconds));
+            meters = meters == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(meters));
+        }
+    }
+
+    /** At most this many points of a run's trail: one every five seconds for two hours, thinned by the page beyond. */
+    public static final int MOST_TRAIL_POINTS = 1_440;
+
+    /** A trail's metres may pass the run's distance by this share, plus {@link #TRAIL_SLACK_M}: the last few seconds. */
+    static final double TRAIL_OVER_SHARE = 0.05;
+    static final int TRAIL_SLACK_M = 50;
+
+    /** The pace of a point is read over at most this many seconds behind it, and at least {@link #SHORTEST_PACE_S}. */
+    static final int PACE_WINDOW_S = 30;
+    static final int SHORTEST_PACE_S = 5;
+
+    /** Faster than this in one window is the GPS jumping, not the athlete: a sprint, or a fast descent on a bike. */
+    static final double FASTEST_MOMENT_RUN_MPS = 10.5;
+    static final double FASTEST_MOMENT_RIDE_MPS = 25.0;
+
+    private TelemetryIntake intake;
+    private app.myono.repository.ActivitySourceRepository activitySources;
+
+    /** Where the run's trail goes once the run is saved (13/12): a setter, so the tests that build the service stay as they are. */
+    @org.springframework.beans.factory.annotation.Autowired
+    void setTrailWriting(TelemetryIntake intake, app.myono.repository.ActivitySourceRepository activitySources) {
+        this.intake = intake;
+        this.activitySources = activitySources;
+    }
+
     /** Com'e' andata: salvata (con la seduta da aprire), o rifiutata con il perche'. */
     public record Saved(UUID sessionId, Refusal refusal) {
 
@@ -322,8 +363,19 @@ public class LiveWorkoutService {
      * @param byDistance se il nome scritto e' di uno sport che si misura in distanza
      */
     public Saved save(UUID userId, LiveRun sent, Instant now, Locale locale, String ownName, boolean byDistance) {
+        return save(userId, sent, now, locale, ownName, byDistance, null);
+    }
+
+    /**
+     * Lo stesso, con il passo della corsa (13/12): dopo la seduta, la sua serie. Un passo che non torna si lascia
+     * fuori e la corsa si salva lo stesso ({@link #trailSamples}).
+     *
+     * @param trail i metri della corsa secondo per secondo, o null
+     */
+    public Saved save(UUID userId, LiveRun sent, Instant now, Locale locale, String ownName, boolean byDistance,
+            RunTrail trail) {
         return saveChecked(userId, sent, now, byDistance, run -> Optional.empty(),
-                run -> write(userId, run, locale, ownName));
+                run -> write(userId, run, locale, ownName, trail));
     }
 
     /**
@@ -452,7 +504,7 @@ public class LiveWorkoutService {
         return transactions.execute(status -> sessions.findByUserIdAndClientKey(userId, key).map(WorkoutSession::getId));
     }
 
-    private UUID write(UUID userId, LiveRun run, Locale locale, String ownName) {
+    private UUID write(UUID userId, LiveRun run, Locale locale, String ownName, RunTrail trail) {
         String name = ownName != null && !ownName.isBlank() ? ownName : nameOf(run.sport(), locale);
         WorkoutSession session = WorkoutSession.recordedLive(ids.newId(), userId, run.sport(), name,
                 new WorkoutSession.Live(run.startedAt(), run.stoppedAt(), run.movingSeconds(), run.distanceMeters(),
@@ -462,7 +514,77 @@ public class LiveWorkoutService {
         history.record(userId, session);
         log.info("Live {} workout {} saved for user {} (distance: {})", run.sport(), session.getId(), userId,
                 run.distanceMeters() == null ? "none" : run.distanceTyped() ? "typed" : "GPS");
+        writeTheTrail(userId, run, session, trail);
         return session.getId();
+    }
+
+    /**
+     * The run's pace as the workout's series, through the one door every series takes ({@link TelemetryIntake}): in the
+     * save's transaction, so the workout and its pace commit together. A trail that does not hold leaves a line and no
+     * series; the run is saved all the same.
+     */
+    private void writeTheTrail(UUID userId, LiveRun run, WorkoutSession session, RunTrail trail) {
+        if (trail == null || intake == null) {
+            return;
+        }
+        Optional<List<app.myono.dto.ParsedSample>> samples = trailSamples(run, trail);
+        if (samples.isEmpty()) {
+            log.info("Live workout {} for user {}: its trail did not hold, saved without the pace", session.getId(), userId);
+            return;
+        }
+        Optional<UUID> activity = activitySources.activityOf(userId, session.getId());
+        if (activity.isEmpty()) {
+            return;
+        }
+        TelemetryIntake.Result result = intake.acceptFromTheRun(userId, activity.get(), run.startedAt(),
+                (int) Duration.between(run.startedAt(), run.stoppedAt()).toSeconds(), samples.get());
+        log.info("Live workout {} for user {}: pace of {} points, {} ({} rows)", session.getId(), userId,
+                samples.get().size(), result.outcome(), result.written());
+    }
+
+    /**
+     * The trail as readings: the distance at every point, and the speed and pace over the last {@link #PACE_WINDOW_S}
+     * seconds (null across a pause, under {@link #SHORTEST_PACE_S} seconds, or faster than the sport goes). Empty when the
+     * trail does not hold: two lists of different lengths, more than {@link #MOST_TRAIL_POINTS}, seconds that do not rise
+     * inside the run, metres that go down or pass the run's distance, or a run without GPS metres.
+     */
+    static Optional<List<app.myono.dto.ParsedSample>> trailSamples(LiveRun run, RunTrail trail) {
+        List<Integer> seconds = trail.seconds();
+        List<Integer> meters = trail.meters();
+        if (seconds == null || meters == null || seconds.size() != meters.size() || seconds.size() < 2
+                || seconds.size() > MOST_TRAIL_POINTS || run.distanceMeters() == null || run.distanceTyped()
+                || seconds.contains(null) || meters.contains(null)) {
+            return Optional.empty();
+        }
+        long elapsed = Duration.between(run.startedAt(), run.stoppedAt()).toSeconds();
+        double most = run.distanceMeters() * (1 + TRAIL_OVER_SHARE) + TRAIL_SLACK_M;
+        for (int i = 0; i < seconds.size(); i++) {
+            boolean rises = i == 0 ? seconds.get(0) >= 0 : seconds.get(i) > seconds.get(i - 1);
+            boolean onward = i == 0 ? meters.get(0) >= 0 : meters.get(i) >= meters.get(i - 1);
+            if (!rises || !onward || seconds.get(i) > elapsed + 5 || meters.get(i) > most) {
+                return Optional.empty();
+            }
+        }
+        double fastest = run.sport() == SportType.CYCLING ? FASTEST_MOMENT_RIDE_MPS : FASTEST_MOMENT_RUN_MPS;
+        boolean paced = !TIME_ONLY.contains(run.sport());
+        List<app.myono.dto.ParsedSample> samples = new java.util.ArrayList<>(seconds.size());
+        int from = 0;
+        for (int i = 0; i < seconds.size(); i++) {
+            while (seconds.get(i) - seconds.get(from) > PACE_WINDOW_S) {
+                from++;
+            }
+            int span = seconds.get(i) - seconds.get(from);
+            boolean paused = i > 0 && seconds.get(i) - seconds.get(i - 1) > PACE_WINDOW_S;
+            Double speed = paused || span < SHORTEST_PACE_S ? null : (meters.get(i) - meters.get(from)) / (double) span;
+            if (speed != null && speed > fastest) {
+                speed = null;
+            }
+            Float speedMs = speed == null ? null : speed.floatValue();
+            Float pace = speed == null || !paced || speed < 0.3 ? null : (float) (1000 / speed);
+            samples.add(new app.myono.dto.ParsedSample(run.startedAt().plusSeconds(seconds.get(i)), null, speedMs, pace,
+                    null, null, null, meters.get(i).floatValue(), null, null, null));
+        }
+        return Optional.of(samples);
     }
 
     /**

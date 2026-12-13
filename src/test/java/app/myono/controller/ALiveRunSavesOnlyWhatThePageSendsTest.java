@@ -2,6 +2,7 @@ package app.myono.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -36,9 +37,10 @@ class ALiveRunSavesOnlyWhatThePageSendsTest {
     private static final String GOOD = """
             {"key":"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b","sport":"RUNNING","startedAt":1760100000000,
              "stoppedAt":1760103300000,"movingSeconds":3000,"distanceMeters":10020,"pauses":2,"sentAt":1760103310000,
-             "owner":"%s","distanceTyped":false}""".formatted(LiveWorkoutController.draftOwnerOf(ATHLETE));
-    /** Il corpo del lotto 1, senza i km a mano: lo manda una pagina aperta prima del rilascio del lotto 1b. */
-    private static final String BEFORE = GOOD.replace(",\"distanceTyped\":false", "");
+             "owner":"%s","distanceTyped":false,"trailSeconds":null,"trailMeters":null}"""
+            .formatted(LiveWorkoutController.draftOwnerOf(ATHLETE));
+    /** Il corpo di prima del 13/12, senza il passo: lo manda una pagina aperta prima del rilascio. */
+    private static final String BEFORE = GOOD.replace(",\"trailSeconds\":null,\"trailMeters\":null", "");
 
     private final LiveWorkoutService live = mock(LiveWorkoutService.class);
     private final CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
@@ -47,7 +49,7 @@ class ALiveRunSavesOnlyWhatThePageSendsTest {
 
     ALiveRunSavesOnlyWhatThePageSendsTest() {
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "a@example.com", "A", Role.USER));
-        when(live.save(eq(ATHLETE), any(), any(), any()))
+        when(live.save(eq(ATHLETE), any(), any(), any(), any(), anyBoolean(), any()))
                 .thenReturn(new LiveWorkoutService.Saved(UUID.randomUUID(), null));
         controller = new LiveWorkoutController(currentUser, mock(CurrentAthlete.class),
                 mock(PlannedSessionService.class), live, mock(app.myono.service.TrainingPlanService.class),
@@ -81,7 +83,7 @@ class ALiveRunSavesOnlyWhatThePageSendsTest {
         assertThat(answer.getStatusCode().value()).isEqualTo(200);
         assertThat(answer.getBody().get("redirect")).matches("^/sessions/[0-9a-f-]{36}$");
         ArgumentCaptor<LiveWorkoutService.LiveRun> sent = ArgumentCaptor.forClass(LiveWorkoutService.LiveRun.class);
-        verify(live).save(eq(ATHLETE), sent.capture(), any(), any());
+        verify(live).save(eq(ATHLETE), sent.capture(), any(), any(), any(), anyBoolean(), any());
         assertThat(sent.getValue().sport()).isEqualTo(SportType.RUNNING);
         assertThat(sent.getValue().distanceMeters()).isEqualTo(10_020);
         assertThat(sent.getValue().phoneNow().toEpochMilli()).isEqualTo(1760103310000L);
@@ -107,7 +109,7 @@ class ALiveRunSavesOnlyWhatThePageSendsTest {
         for (String body : refused) {
             assertThat(fresh().save(post(body)).getStatusCode().value()).as(body).isEqualTo(400);
         }
-        verify(live, never()).save(any(), any(), any(), any());
+        verify(live, never()).save(any(), any(), any(), any(), any(), anyBoolean(), any());
     }
 
     /**
@@ -124,7 +126,7 @@ class ALiveRunSavesOnlyWhatThePageSendsTest {
         assertThat(answer.getBody()).containsEntry("code", "OWNER");
         assertThat(fresh().save(post(GOOD.replaceAll(",\\s*\"owner\":\"[0-9a-f]+\"", ""))).getStatusCode().value())
                 .as("senza impronta, un campo che manca").isEqualTo(400);
-        verify(live, never()).save(any(), any(), any(), any());
+        verify(live, never()).save(any(), any(), any(), any(), any(), anyBoolean(), any());
     }
 
     /**
@@ -138,7 +140,7 @@ class ALiveRunSavesOnlyWhatThePageSendsTest {
         String typed = GOOD.replace("\"distanceTyped\":false", "\"distanceTyped\":true");
         assertThat(status(typed)).isEqualTo(200);
         ArgumentCaptor<LiveWorkoutService.LiveRun> sent = ArgumentCaptor.forClass(LiveWorkoutService.LiveRun.class);
-        verify(live).save(eq(ATHLETE), sent.capture(), any(), any());
+        verify(live).save(eq(ATHLETE), sent.capture(), any(), any(), any(), anyBoolean(), any());
         assertThat(sent.getValue().distanceTyped()).isTrue();
         assertThat(sent.getValue().distanceMeters()).isEqualTo(10_020);
 
@@ -153,19 +155,37 @@ class ALiveRunSavesOnlyWhatThePageSendsTest {
     }
 
     /**
-     * Una pagina aperta prima del rilascio del lotto 1b manda il corpo di prima, senza il segno dei km a mano: una corsa a
-     * meta' durante il rilascio prendeva un 400, «eliminalo e riprova». Si legge come una corsa senza km a mano, finche' la
-     * copia sul telefono di prima puo' esistere (48 ore).
+     * Una pagina aperta prima del 13/12 manda il corpo di prima, senza il passo: una corsa a meta' durante il rilascio
+     * prendeva un 400, «eliminalo e riprova». Si legge come una corsa senza passo, finche' la copia sul telefono di prima
+     * puo' esistere (48 ore).
      */
     @Test
-    @DisplayName("il corpo di una pagina aperta prima del lotto 1b si salva ancora, senza km a mano")
+    @DisplayName("il corpo di una pagina aperta prima del 13/12 si salva ancora, senza il passo")
     void theBodyOfBeforeStillSaves() throws Exception {
         assertThat(status(BEFORE)).isEqualTo(200);
         ArgumentCaptor<LiveWorkoutService.LiveRun> sent = ArgumentCaptor.forClass(LiveWorkoutService.LiveRun.class);
-        verify(live).save(eq(ATHLETE), sent.capture(), any(), any());
+        verify(live).save(eq(ATHLETE), sent.capture(), any(), any(), any(), anyBoolean(),
+                org.mockito.ArgumentMatchers.isNull());
         assertThat(sent.getValue().distanceTyped()).isFalse();
         assertThat(fresh().save(post(BEFORE.replace("\"pauses\":2", "\"pauses\":2,\"lat\":45.4")))
                 .getStatusCode().value()).as("lo stesso lettore severo").isEqualTo(400);
+    }
+
+    /** Il passo della corsa (13/12): secondi e metri, due elenchi di interi; il servizio li controlla. */
+    @Test
+    @DisplayName("il passo arriva al servizio com'e' scritto; un decimale o un elenco solo sono un 400")
+    void theTrailReachesTheService() throws Exception {
+        String withTrail = GOOD.replace("\"trailSeconds\":null,\"trailMeters\":null",
+                "\"trailSeconds\":[0,5,10],\"trailMeters\":[0,17,34]");
+        assertThat(status(withTrail)).isEqualTo(200);
+        ArgumentCaptor<LiveWorkoutService.RunTrail> trail = ArgumentCaptor.forClass(LiveWorkoutService.RunTrail.class);
+        verify(live).save(eq(ATHLETE), any(), any(), any(), any(), anyBoolean(), trail.capture());
+        assertThat(trail.getValue().seconds()).containsExactly(0, 5, 10);
+        assertThat(trail.getValue().meters()).containsExactly(0, 17, 34);
+        assertThat(fresh().save(post(withTrail.replace("[0,17,34]", "[0,17.5,34]"))).getStatusCode().value())
+                .isEqualTo(400);
+        assertThat(fresh().save(post(GOOD.replace("\"trailMeters\":null,", "").replace(",\"trailMeters\":null", "")
+                .replace("\"trailSeconds\":null", "\"trailSeconds\":[0,5]"))).getStatusCode().value()).isEqualTo(400);
     }
 
     @Test
@@ -187,23 +207,23 @@ class ALiveRunSavesOnlyWhatThePageSendsTest {
     void zeroMetresAreTimeOnly() throws Exception {
         assertThat(status(GOOD.replace("\"distanceMeters\":10020", "\"distanceMeters\":0"))).isEqualTo(200);
         ArgumentCaptor<LiveWorkoutService.LiveRun> sent = ArgumentCaptor.forClass(LiveWorkoutService.LiveRun.class);
-        verify(live).save(eq(ATHLETE), sent.capture(), any(), any());
+        verify(live).save(eq(ATHLETE), sent.capture(), any(), any(), any(), anyBoolean(), any());
         assertThat(sent.getValue().distanceMeters()).isNull();
     }
 
     @Test
-    @DisplayName("oltre quattro KiB e' 413, anche senza Content-Length, prima di Jackson")
+    @DisplayName("oltre il tetto e' 413, anche senza Content-Length, prima di Jackson")
     void aBodyHasACeiling() throws Exception {
-        String padded = GOOD.substring(0, GOOD.length() - 1) + ",\"x\":\"" + "a".repeat(5000) + "\"}";
+        String padded = GOOD.substring(0, GOOD.length() - 1) + ",\"x\":\"" + "a".repeat(LiveWorkoutController.MOST_BYTES) + "\"}";
         MockHttpServletRequest request = post(padded);
         assertThat(controller.save(request).getStatusCode().value()).isEqualTo(413);
-        verify(live, never()).save(any(), any(), any(), any());
+        verify(live, never()).save(any(), any(), any(), any(), any(), anyBoolean(), any());
     }
 
     @Test
     @DisplayName("una distanza impossibile per lo sport e' 422 IMPLAUSIBLE: il telefono offre di salvare senza")
     void anImpossibleDistanceIsTheOneThePhoneCanFix() throws Exception {
-        when(live.save(eq(ATHLETE), any(), any(), any()))
+        when(live.save(eq(ATHLETE), any(), any(), any(), any(), anyBoolean(), any()))
                 .thenReturn(new LiveWorkoutService.Saved(null, LiveWorkoutService.Refusal.IMPLAUSIBLE));
         var answer = controller.save(post(GOOD));
         assertThat(answer.getStatusCode().value()).isEqualTo(422);
@@ -247,9 +267,7 @@ class ALiveRunSavesOnlyWhatThePageSendsTest {
         when(planned.ownNameOf(ATHLETE, motocross)).thenReturn("Motocross");
         when(planned.ownNameOf(ATHLETE, yoga)).thenReturn("Yoga");
         when(planned.measuredByDistance(ATHLETE, motocross)).thenReturn(true);
-        when(live.save(eq(ATHLETE), any(), any(), any(), any()))
-                .thenReturn(new LiveWorkoutService.Saved(UUID.randomUUID(), null));
-        when(live.save(eq(ATHLETE), any(), any(), any(), any(), eq(true)))
+        when(live.save(eq(ATHLETE), any(), any(), any(), any(), anyBoolean(), any()))
                 .thenReturn(new LiveWorkoutService.Saved(UUID.randomUUID(), null));
         LiveWorkoutController mine = new LiveWorkoutController(currentUser, mock(CurrentAthlete.class), planned, live,
                 mock(app.myono.service.TrainingPlanService.class), mock(app.myono.service.WorkoutSessionService.class),
@@ -260,12 +278,12 @@ class ALiveRunSavesOnlyWhatThePageSendsTest {
         MockHttpServletRequest byDistance = post(other);
         byDistance.setParameter("seduta", motocross.toString());
         assertThat(mine.save(byDistance).getStatusCode().value()).isEqualTo(200);
-        org.mockito.Mockito.verify(live).save(eq(ATHLETE), any(), any(), any(), eq("Motocross"), eq(true));
+        org.mockito.Mockito.verify(live).save(eq(ATHLETE), any(), any(), any(), eq("Motocross"), eq(true), any());
 
         MockHttpServletRequest byTime = post(other);
         byTime.setParameter("seduta", yoga.toString());
         assertThat(mine.save(byTime).getStatusCode().value()).isEqualTo(200);
-        org.mockito.Mockito.verify(live).save(eq(ATHLETE), any(), any(), any(), eq("Yoga"));
+        org.mockito.Mockito.verify(live).save(eq(ATHLETE), any(), any(), any(), eq("Yoga"), eq(false), any());
     }
 
     /**

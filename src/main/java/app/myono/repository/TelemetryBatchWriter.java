@@ -70,9 +70,15 @@ public class TelemetryBatchWriter {
                 estimate, activityId, userId);
     }
 
+    /** Says whether the series now on this workout is the pace of Myono's own live recording, waiting for a device's (V288). */
+    public void markLive(UUID activityId, UUID userId, boolean live) {
+        jdbcTemplate.update("UPDATE activities SET series_from_live = ? WHERE id = ? AND user_id = ?",
+                live, activityId, userId);
+    }
+
     /**
-     * Drops the series of one workout, to write a better one in its place: only ever an estimate from a screenshot
-     * ({@code TelemetryIntake}). TimescaleDB 2.13 deletes from a compressed chunk too.
+     * Drops the series of one workout, to write a better one in its place: an estimate from a screenshot, or the live
+     * recording's pace once a device's series is joined to it ({@code TelemetryIntake}). TimescaleDB 2.13 deletes from a compressed chunk too.
      */
     public int forget(UUID activityId, UUID userId) {
         return jdbcTemplate.update("DELETE FROM telemetry_samples WHERE activity_id = ? AND user_id = ?",

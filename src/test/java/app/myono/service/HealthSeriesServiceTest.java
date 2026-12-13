@@ -85,6 +85,55 @@ class HealthSeriesServiceTest {
     }
 
     @Test
+    @DisplayName("passo e cadenza a blocchi di minuti (Garmin Connect in Salute) non si scrivono; il battito e la distanza sì")
+    void chunksOfMinutesAreNotAPace() {
+        when(sources.findObserved(USER, "HEALTHKIT", List.of("watch-1")))
+                .thenReturn(Map.of("watch-1", new Observed(MERGED, observed("watch-1", WATCH_START))));
+        // Twenty minutes at one reading every 10 s: the speed and the cadence hold for 4 minutes at a time, as the phone
+        // shares a block of Garmin's distance and steps over its seconds; the heart rate moves like a heart.
+        java.util.List<Integer> offsets = new java.util.ArrayList<>();
+        java.util.List<Integer> heart = new java.util.ArrayList<>();
+        java.util.List<Double> speed = new java.util.ArrayList<>();
+        java.util.List<Integer> cadence = new java.util.ArrayList<>();
+        java.util.List<Double> distance = new java.util.ArrayList<>();
+        for (int i = 0; i < 120; i++) {
+            offsets.add(i * 10);
+            heart.add(i % 7 == 0 ? 140 + i % 13 : null);
+            speed.add(i / 24 % 2 == 0 ? 2.849 : 3.1);
+            cadence.add(i / 24 % 2 == 0 ? 170 : 174);
+            distance.add(i * 29.0);
+        }
+        var upload = new HealthSeriesUpload("t", true, "HEALTHKIT", "watch-1", offsets, heart, speed, cadence, null,
+                null, distance, null, null, null, null);
+
+        assertThat(service.save(USER, upload, window())).isEqualTo(TelemetryIntake.Outcome.WRITTEN);
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<ParsedSample>> samples = ArgumentCaptor.forClass(List.class);
+        verify(intake).accept(eq(USER), eq(MERGED), eq(LIVE_START), eq(3700), samples.capture());
+        assertThat(samples.getValue()).extracting(ParsedSample::speedMs).containsOnlyNulls();
+        assertThat(samples.getValue()).extracting(ParsedSample::paceSecKm).containsOnlyNulls();
+        assertThat(samples.getValue()).extracting(ParsedSample::cadence).containsOnlyNulls();
+        assertThat(samples.getValue()).extracting(ParsedSample::heartRate).filteredOn(java.util.Objects::nonNull)
+                .hasSize(18);
+        assertThat(samples.getValue().get(5).distanceM()).isEqualTo(145f);
+    }
+
+    @Test
+    @DisplayName("una velocità letta secondo per secondo resta, anche con un minuto fermo al semaforo")
+    void aMeasuredSpeedStays() {
+        java.util.List<Integer> offsets = new java.util.ArrayList<>();
+        java.util.List<Double> speed = new java.util.ArrayList<>();
+        for (int i = 0; i < 600; i++) {
+            offsets.add(i);
+            speed.add(i >= 200 && i < 280 ? 0.0 : 3 + Math.sin(i / 7.0) * 0.2);
+        }
+        assertThat(HealthSeriesService.madeOfChunks(offsets, speed)).isFalse();
+        assertThat(HealthSeriesService.madeOfChunks(List.of(0, 30), List.of(3.0, 3.0)))
+                .as("troppo corta per dirlo").isFalse();
+    }
+
+    @Test
     @DisplayName("ogni serie del telefono arriva: passo dalla velocità, cadenza per gamba, rapporto verticale dalla falcata")
     void everySeriesOfThePhoneArrives() {
         when(sources.findObserved(USER, "HEALTHKIT", List.of("watch-1")))

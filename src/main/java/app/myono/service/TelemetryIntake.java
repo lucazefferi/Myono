@@ -37,7 +37,9 @@ import app.myono.repository.TelemetryQueryRepository;
  *       già scritti, e ogni secondo conterebbe due volte nei grafici e nel tempo per zona - è
  *       successo il 24/09, con lo stesso file riletto. <b>Tranne una stima</b> (14/10): le serie che il
  *       server ricostruisce dai grafici di uno screenshot ({@link #acceptEstimate}) lasciano il posto alla
- *       prima serie di un dispositivo, e a quelle di uno screenshot dopo.</li>
+ *       prima serie di un dispositivo, e a quelle di uno screenshot dopo. <b>E il passo della corsa registrata in
+ *       Myono</b> (13/12, {@link #acceptFromTheRun}) si unisce secondo per secondo alla serie di un dispositivo
+ *       ({@link #joined}): Garmin in Salute scrive il battito e non il passo, la corsa di Myono il passo e non il battito.</li>
  * </ul>
  *
  * <p><b>Solo la dinamica dell'allenamento</b>: battito, velocità e passo, potenza, cadenza, quota,
@@ -72,6 +74,14 @@ public class TelemetryIntake {
         NOTHING_USABLE
     }
 
+    /** Who measured a series: a device (a {@code .FIT}, the phone's store), a screenshot, or Myono's own live recording. */
+    enum Kind {
+        DEVICE, ESTIMATE, RUN
+    }
+
+    /** How far from a point of the live recording a device's reading may be and still take its pace. */
+    static final int JOIN_SECONDS = 30;
+
     /** The outcome, and how many rows it wrote. */
     public record Result(Outcome outcome, int written) {
     }
@@ -102,7 +112,18 @@ public class TelemetryIntake {
     @Transactional
     public Result accept(UUID userId, UUID activityId, Instant start, Integer durationSeconds,
             List<ParsedSample> samples) {
-        return take(userId, activityId, start, durationSeconds, samples, false);
+        return take(userId, activityId, start, durationSeconds, samples, Kind.DEVICE);
+    }
+
+    /**
+     * Takes the pace and the distance of Myono's own live recording (13/12): the only series it has, never the position.
+     * It takes the place of an estimate; a device's series already there is joined to it, and a device's that arrives
+     * later joins it ({@link #joined}).
+     */
+    @Transactional
+    public Result acceptFromTheRun(UUID userId, UUID activityId, Instant start, Integer durationSeconds,
+            List<ParsedSample> samples) {
+        return take(userId, activityId, start, durationSeconds, samples, Kind.RUN);
     }
 
     /**
@@ -129,37 +150,97 @@ public class TelemetryIntake {
     @Transactional
     public Result acceptEstimate(UUID userId, UUID activityId, Instant start, Integer durationSeconds,
             List<ParsedSample> samples) {
-        return take(userId, activityId, start, durationSeconds, samples, true);
+        return take(userId, activityId, start, durationSeconds, samples, Kind.ESTIMATE);
     }
 
     private Result take(UUID userId, UUID activityId, Instant start, Integer durationSeconds,
-            List<ParsedSample> samples, boolean estimate) {
+            List<ParsedSample> samples, Kind kind) {
         writer.lock(activityId);
-        if (telemetry.hasSamples(activityId, userId)) {
-            if (!telemetry.isEstimate(activityId, userId)) {
-                return new Result(Outcome.ALREADY_THERE, 0);
-            }
-            List<ParsedSample> better = samplesToKeep(start, durationSeconds, samples);
-            if (better.isEmpty()) {
+        List<ParsedSample> kept = samplesToKeep(start, durationSeconds, samples);
+        if (!telemetry.hasSamples(activityId, userId)) {
+            return kept.isEmpty() ? new Result(Outcome.NOTHING_USABLE, 0) : write(userId, activityId, kept, kind);
+        }
+        if (telemetry.isEstimate(activityId, userId)) {
+            if (kept.isEmpty()) {
                 return new Result(Outcome.NOTHING_USABLE, 0);
             }
             // The estimate goes, and only once there is something to put in its place.
             writer.forget(activityId, userId);
-            return write(userId, activityId, better, estimate);
+            return write(userId, activityId, kept, kind);
         }
-        List<ParsedSample> kept = samplesToKeep(start, durationSeconds, samples);
+        boolean live = telemetry.isLive(activityId, userId);
+        // The run's pace and a device's series meet once, whichever arrives first; any other pair keeps the first.
+        if (kind == Kind.ESTIMATE || live == (kind == Kind.RUN)) {
+            return new Result(Outcome.ALREADY_THERE, 0);
+        }
         if (kept.isEmpty()) {
             return new Result(Outcome.NOTHING_USABLE, 0);
         }
-        return write(userId, activityId, kept, estimate);
+        List<ParsedSample> there = telemetry.samplesOf(activityId, userId);
+        List<ParsedSample> both = samplesToKeep(start, durationSeconds,
+                kind == Kind.RUN ? joined(kept, there) : joined(there, kept));
+        writer.forget(activityId, userId);
+        return write(userId, activityId, both, Kind.DEVICE);
     }
 
-    private Result write(UUID userId, UUID activityId, List<ParsedSample> kept, boolean estimate) {
+    private Result write(UUID userId, UUID activityId, List<ParsedSample> kept, Kind kind) {
         int written = writer.write(activityId, userId, kept);
-        writer.markEstimate(activityId, userId, estimate);
+        writer.markEstimate(activityId, userId, kind == Kind.ESTIMATE);
+        writer.markLive(activityId, userId, kind == Kind.RUN);
         // A chart asked for before the series existed would otherwise stay empty in the cache.
         charts.forget(userId, activityId);
         return new Result(Outcome.WRITTEN, written);
+    }
+
+    /**
+     * The live recording's pace and a device's readings, as one series (13/12). A device that measured its own speed on
+     * most readings - a {@code .FIT} - is kept alone: its pace is the watch's, second by second. Otherwise every device
+     * reading takes the distance, speed and pace of the recording at its second, read between the two points around it
+     * when they are at most {@link #JOIN_SECONDS} apart; the recording's points stay as they are, between them.
+     */
+    static List<ParsedSample> joined(List<ParsedSample> run, List<ParsedSample> device) {
+        long measured = device.stream().filter(sample -> sample.speedMs() != null).count();
+        if (measured * 2 >= device.size()) {
+            return device;
+        }
+        List<ParsedSample> paced = run.stream().filter(sample -> sample.distanceM() != null)
+                .sorted(Comparator.comparing(ParsedSample::time)).toList();
+        java.util.Set<Instant> taken = new java.util.HashSet<>();
+        List<ParsedSample> both = new ArrayList<>(run.size() + device.size());
+        for (ParsedSample reading : device) {
+            ParsedSample at = at(paced, reading.time());
+            taken.add(reading.time());
+            both.add(new ParsedSample(reading.time(), reading.heartRate(),
+                    at == null ? null : at.speedMs(), at == null ? null : at.paceSecKm(), reading.powerWatts(),
+                    reading.cadence(), reading.altitudeM(), at == null ? null : at.distanceM(),
+                    reading.verticalOscillationMm(), reading.verticalRatio(), reading.groundContactMs()));
+        }
+        paced.stream().filter(point -> !taken.contains(point.time())).forEach(both::add);
+        both.sort(Comparator.comparing(ParsedSample::time));
+        return both;
+    }
+
+    /** The recording at one instant, between the two points around it, or null where it has none close enough. */
+    static ParsedSample at(List<ParsedSample> paced, Instant time) {
+        int after = 0;
+        while (after < paced.size() && paced.get(after).time().isBefore(time)) {
+            after++;
+        }
+        if (after < paced.size() && paced.get(after).time().equals(time)) {
+            return paced.get(after);
+        }
+        if (after == 0 || after == paced.size()) {
+            return null;
+        }
+        ParsedSample before = paced.get(after - 1);
+        ParsedSample next = paced.get(after);
+        double span = Duration.between(before.time(), next.time()).toMillis() / 1000.0;
+        if (span > JOIN_SECONDS) {
+            return null;
+        }
+        double share = Duration.between(before.time(), time).toMillis() / 1000.0 / span;
+        float distance = (float) (before.distanceM() + (next.distanceM() - before.distanceM()) * share);
+        return new ParsedSample(time, null, next.speedMs(), next.paceSecKm(), null, null, null, distance, null, null, null);
     }
 
     /**

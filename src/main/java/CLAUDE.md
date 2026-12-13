@@ -228,7 +228,7 @@ solo da `ClientIpResolver.resolve`, che le toglie. Letto altrove, ogni indirizzo
   seguito fino alla pagina d'accesso è un 200 (`health-sync.js`, `run.js`). **Un campo nuovo in quel corpo rompe le pagine già
   aperte**: il lettore severo rifiuta il corpo di prima, e una corsa a metà durante il rilascio prendeva un 400. Il corpo di
   prima si legge con un secondo lettore, altrettanto severo, finché una pagina di prima può esistere, e poi si toglie
-  (`RunBodyBefore`, lotto 1b; `OPERAZIONI.md`).
+  (`RunBodyBefore`: dal lotto 1b, e dal 13/12 il corpo di prima della traccia; `OPERAZIONI.md` 6.1decies).
 - **The CSP is strict and fails silently**, CSRF stays on for `/api/**` because those endpoints are
   called with the session cookie and are exactly as forgeable as a form, and the session is
   server-side on purpose (instant revocation, no token in the browser). Any of these is easy to

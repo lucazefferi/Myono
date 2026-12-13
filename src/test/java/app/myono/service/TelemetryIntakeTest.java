@@ -137,6 +137,79 @@ class TelemetryIntakeTest {
                 .isSorted();
     }
 
+    // ---------- il passo della corsa registrata in Myono (13/12) ----------
+
+    /** Un punto della registrazione: i metri e il passo, niente battito. */
+    private static ParsedSample paced(long second, float meters, float speed) {
+        return new ParsedSample(START.plusSeconds(second), null, speed, 1000f / speed, null, null, null, meters, null,
+                null, null);
+    }
+
+    /** Una lettura di un orologio attraverso Salute: il battito, rado, senza passo. */
+    private static ParsedSample beat(long second, int heartRate) {
+        return new ParsedSample(START.plusSeconds(second), heartRate, null, null, null, null, null, null, null, null,
+                null);
+    }
+
+    @Test
+    @DisplayName("il battito dell'orologio arriva su una corsa di Myono: si uniscono, il passo resta quello della corsa")
+    void aDeviceJoinsTheRunsPace() {
+        when(telemetry.hasSamples(WORKOUT, ATHLETE)).thenReturn(true);
+        when(telemetry.isLive(WORKOUT, ATHLETE)).thenReturn(true);
+        when(telemetry.samplesOf(WORKOUT, ATHLETE)).thenReturn(List.of(paced(0, 0, 3f), paced(10, 30, 3f),
+                paced(20, 60, 3f)));
+        when(writer.write(eq(WORKOUT), eq(ATHLETE), anyList())).thenAnswer(call -> call.<List<?>>getArgument(2).size());
+
+        TelemetryIntake.Result result = intake.accept(ATHLETE, WORKOUT, START, 1739, List.of(beat(5, 140), beat(20, 150)));
+
+        assertThat(result.outcome()).isEqualTo(TelemetryIntake.Outcome.WRITTEN);
+        org.mockito.ArgumentCaptor<List<ParsedSample>> written = org.mockito.ArgumentCaptor.forClass(List.class);
+        org.mockito.InOrder order = org.mockito.Mockito.inOrder(writer);
+        order.verify(writer).forget(WORKOUT, ATHLETE);
+        order.verify(writer).write(eq(WORKOUT), eq(ATHLETE), written.capture());
+        order.verify(writer).markLive(WORKOUT, ATHLETE, false);
+        assertThat(written.getValue()).extracting(ParsedSample::time)
+                .containsExactly(START, START.plusSeconds(5), START.plusSeconds(10), START.plusSeconds(20));
+        ParsedSample five = written.getValue().get(1);
+        assertThat(five.heartRate()).isEqualTo(140);
+        assertThat(five.distanceM()).as("between the two points around it").isEqualTo(15f);
+        assertThat(five.speedMs()).isEqualTo(3f);
+        assertThat(written.getValue().get(3).heartRate()).isEqualTo(150);
+    }
+
+    @Test
+    @DisplayName("la corsa di Myono arriva dopo il battito dell'orologio: si uniscono lo stesso")
+    void theRunJoinsADevice() {
+        when(telemetry.hasSamples(WORKOUT, ATHLETE)).thenReturn(true);
+        when(telemetry.samplesOf(WORKOUT, ATHLETE)).thenReturn(List.of(beat(5, 140)));
+        when(writer.write(eq(WORKOUT), eq(ATHLETE), anyList())).thenReturn(3);
+
+        TelemetryIntake.Result result = intake.acceptFromTheRun(ATHLETE, WORKOUT, START, 1739,
+                List.of(paced(0, 0, 3f), paced(10, 30, 3f)));
+
+        assertThat(result.outcome()).isEqualTo(TelemetryIntake.Outcome.WRITTEN);
+        verify(writer).forget(WORKOUT, ATHLETE);
+        verify(writer).markLive(WORKOUT, ATHLETE, false);
+    }
+
+    @Test
+    @DisplayName("due serie della stessa parte non si uniscono: la prima resta")
+    void twoOfTheSameSideKeepTheFirst() {
+        when(telemetry.hasSamples(WORKOUT, ATHLETE)).thenReturn(true);
+        when(telemetry.isLive(WORKOUT, ATHLETE)).thenReturn(true);
+
+        assertThat(intake.acceptFromTheRun(ATHLETE, WORKOUT, START, 1739, List.of(paced(0, 0, 3f), paced(10, 30, 3f)))
+                .outcome()).isEqualTo(TelemetryIntake.Outcome.ALREADY_THERE);
+        verify(writer, never()).forget(any(), any());
+    }
+
+    @Test
+    @DisplayName("un dispositivo che misura il passo da se' (un .FIT) resta solo: il passo e' quello dell'orologio")
+    void aDeviceWithItsOwnPaceStaysAlone() {
+        List<ParsedSample> fit = run(30);
+        assertThat(TelemetryIntake.joined(List.of(paced(0, 0, 3f), paced(10, 30, 3f)), fit)).isSameAs(fit);
+    }
+
     // ---------- le stime dagli screenshot (14/10) ----------
 
     @Test
