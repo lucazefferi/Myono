@@ -59,16 +59,16 @@ public record HealthSeriesUpload(
 
     /** Copies what it receives, keeping the nulls (DECISIONI 2026-11-13 (17)). */
     public HealthSeriesUpload {
-        offsets = copy(offsets);
-        heartRate = copy(heartRate);
-        speed = copy(speed);
-        cadence = copy(cadence);
-        power = copy(power);
-        altitude = copy(altitude);
-        distance = copy(distance);
-        groundContact = copy(groundContact);
-        verticalOscillation = copy(verticalOscillation);
-        strideLength = copy(strideLength);
+        offsets = offsets == null ? null : Collections.unmodifiableList(new ArrayList<>(offsets));
+        heartRate = heartRate == null ? null : Collections.unmodifiableList(new ArrayList<>(heartRate));
+        speed = speed == null ? null : Collections.unmodifiableList(new ArrayList<>(speed));
+        cadence = cadence == null ? null : Collections.unmodifiableList(new ArrayList<>(cadence));
+        power = power == null ? null : Collections.unmodifiableList(new ArrayList<>(power));
+        altitude = altitude == null ? null : Collections.unmodifiableList(new ArrayList<>(altitude));
+        distance = distance == null ? null : Collections.unmodifiableList(new ArrayList<>(distance));
+        groundContact = groundContact == null ? null : Collections.unmodifiableList(new ArrayList<>(groundContact));
+        verticalOscillation = verticalOscillation == null ? null : Collections.unmodifiableList(new ArrayList<>(verticalOscillation));
+        strideLength = strideLength == null ? null : Collections.unmodifiableList(new ArrayList<>(strideLength));
     }
 
     /** A heart-rate series alone, the shape of the app before 13/12. */
@@ -114,9 +114,5 @@ public record HealthSeriesUpload(
     private Stream<List<?>> series() {
         return Stream.of(heartRate, speed, cadence, power, altitude, distance, groundContact, verticalOscillation,
                 strideLength);
-    }
-
-    private static <T> List<T> copy(List<T> list) {
-        return list == null ? null : Collections.unmodifiableList(new ArrayList<>(list));
     }
 }
