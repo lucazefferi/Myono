@@ -5933,7 +5933,8 @@ al più 500 persone seguite.
      aggiornamenti sono illimitati. Il mese è **mobile, gli ultimi 30 giorni**, non quello del calendario, perché a cavallo
      di due mesi si aggirerebbe. Il follow da solo non consuma posti.
    - Scartato il limite sugli «attivi»: un PT potrebbe seguire, mandare la scheda, smettere di seguire e ruotare i clienti
-     restando sotto. Con il limite mensile chi ha 4-5 clienti fissi lo supera e paga.
+     restando sotto. Con il limite mensile chi ha 4-5 clienti fissi lo supera e paga. *Il conteggio poi deciso (sotto, «il
+     buco della rotazione») tiene le due cose: il posto vale finché l'associazione è attiva **e** 30 giorni dopo.*
    - A pagamento, **12,99 € al mese o 99 € all'anno**: nessun limite. Pensato anche per chi fa le schede o il PT in nero:
      paga l'abbonamento e le manda a tutti i suoi senza storie.
    - **Il limite è su chi manda, non su chi riceve**: il principiante entra gratis e non trova muri, e il giro degli inviti
@@ -5955,9 +5956,17 @@ al più 500 persone seguite.
    - *Chi ha 16-17 anni*: **nessuna regola in più**; vale quella di tutti.
    - *L'abbonamento è uno solo*: il Pro di oggi, con quello che è già deciso, **più** seguire e allenare altre persone senza
      limiti.
-   - *Gli aggiornamenti alla stessa persona*: **da decidere** se illimitati o con un massimo al mese. La proposta: illimitati,
-     perché un tetto punisce chi corregge la scheda dopo ogni seduta e non ferma niente; un freno contro gli abusi solo se il
-     controllo della scheda chiama il modello (ogni invio costerebbe una chiamata), per esempio venti al giorno per persona.
+   - *Gli aggiornamenti alla stessa persona*: **illimitati**. Un freno contro gli abusi solo se il controllo della scheda chiama
+     il modello (ogni invio costerebbe una chiamata), per esempio venti al giorno per persona.
+   - *Il buco della rotazione* (Luca: *«un allenatore potrebbe mandare 9 schede insieme e dire "fai le prime tre a gennaio, le
+     altre a febbraio e le ultime a marzo"»*): a gennaio tre mesi di schede ad A, B e C, a febbraio a D, E e F, a marzo a G, H e I,
+     sempre sotto le 3 persone al mese. Chiudere del tutto non si può (l'atleta si ricopia una scheda a mano): la strada comoda
+     per chi allena davvero deve essere pagare. Deciso (Luca, 13/12, «ok»), le due regole insieme:
+     1. **si contano le persone allenate, non quelle a cui si è mandato qualcosa**: una persona occupa un posto per tutto il
+        tempo in cui l'associazione è attiva, e per 30 giorni dopo che si chiude. Chi vuole vedere e correggere l'atleta
+        mentre fa i tre mesi tiene il posto per tre mesi; per ruotare dovrebbe staccarsi e non vederlo più;
+     2. **una scheda mandata entra nel calendario dell'atleta al più 4-5 settimane avanti**: le altre restano fra le sue
+        schede, e se le rimette a mano.
    - *Nella comunicazione*: «chi allena in modo informale», mai «PT in nero».
 
    **La linea del battito nel follow resta** (Luca, 13/12: *«sì perché diventa un segno grafico»*): è la forma, senza assi né
