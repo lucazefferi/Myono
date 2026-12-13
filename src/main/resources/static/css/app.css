@@ -23358,7 +23358,7 @@ html.is-typing .actions-bar { visibility: hidden; }
 .follow-search .btn { flex: 0 0 auto; }
 .follow-found { margin: 0 0 16px; }
 .follow-me { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.follow-me .btn { flex: 0 0 auto; }
+.follow-me .btn { flex: 0 0 auto; width: auto; }
 .follow-me-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .follow-me-text strong { font-size: 18px; font-weight: 400; overflow-wrap: anywhere; }
 .follow-me-text a { color: var(--accent-text); font-size: 14px; }
