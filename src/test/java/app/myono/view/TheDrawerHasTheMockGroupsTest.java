@@ -38,7 +38,7 @@ class TheDrawerHasTheMockGroupsTest {
     private static Map<String, List<String>> groups(String drawer) {
         Map<String, List<String>> found = new LinkedHashMap<>();
         String entries = drawer.substring(0, drawer.indexOf("menu-sep"));
-        Matcher part = Pattern.compile("(?s)<details class=\"menu-group\"[^>]*>(.*?)</details>|<a class=\"menu-top\" href=\"([^\"]+)\"")
+        Matcher part = Pattern.compile("(?s)<details class=\"menu-group\"[^>]*>(.*?)</details>|<a class=\"menu-top[^\"]*\" href=\"([^\"]+)\"")
                 .matcher(entries);
         int single = 0;
         while (part.find()) {
@@ -82,8 +82,9 @@ class TheDrawerHasTheMockGroupsTest {
                 + " gli orari se ne sono andati il 13/11")
                 .containsExactly("/organizza", "/planned?ripianifica=");
         assertThat(groups.get("singole-0")).containsExactly("/dashboard");
-        // Il Cestino da solo in fondo (20/11, Davide: «una voce a parte nel menu laterale, chiamarla cestino»).
-        assertThat(groups.get("singole-9")).containsExactly("/cestino");
+        // «Follower» e il Cestino da soli in fondo (13/12, Luca: «voglio una voce a sé nel menu laterale, follower»; 20/11,
+        // Davide: «una voce a parte nel menu laterale, chiamarla cestino»).
+        assertThat(groups.get("singole-9")).containsExactly("/persone", "/cestino");
         // «Schede palestra» e «Altre discipline» sotto «Inizia un allenamento» (06/11, Davide: «Schede palestra: dedicato solo
         // alla palestra / Altre discipline: tutte le altre schede»).
         // «Crea nuova scheda» sotto «Inizia un allenamento» (Luca, 03/12: «voglio un comando "crea nuova scheda" che permette
@@ -106,7 +107,7 @@ class TheDrawerHasTheMockGroupsTest {
         assertThat(groups.get("Dispositivi")).containsExactly("/connections", "/import");
         assertThat(groups.get("Account")).as("gli orari erano in «Organizza» dal 30/10 al 13/11; il messaggio del test si rilegge qui "
                 + "(04/11); «I tuoi consensi» qui dal 28/11 («devono stare sotto account»); «Persone» dal 13/12, accanto al profilo")
-                .containsExactly("/profile", "/persone", "/consensi", "/il-test");
+                .containsExactly("/profile", "/consensi", "/il-test");
         assertThat(drawer("/dashboard")).as("niente «Abbonamento»: i pagamenti sono un segnaposto")
                 .doesNotContainIgnoringCase("abbonamento");
     }

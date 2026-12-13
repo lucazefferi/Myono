@@ -27,12 +27,11 @@ import app.myono.service.PeopleService;
 import app.myono.service.ProfilePhotoService;
 import app.myono.service.PeopleService.Act;
 import app.myono.service.PeopleService.Acted;
-import app.myono.service.PeopleService.Named;
 import app.myono.service.PeopleService.Tab;
 
 /**
- * «Persone» (13/12): who follows the athlete and whom they follow, the search by user name, the profile behind a shared
- * link, and the acts on a person. Plain forms with a redirect, so everything works without a script.
+ * «Follower» (13/12): who follows the athlete and whom they follow, the search by name, the profile behind a shared link,
+ * and the acts on a person. Plain forms with a redirect, so everything works without a script.
  */
 @Controller
 public class PeopleController {
@@ -56,32 +55,14 @@ public class PeopleController {
         this.currentUser = currentUser;
     }
 
-    /** The people page: a tab, its page, a search, and the user-name sheet with {@code ?nome}. */
+    /** The page: a tab, its page, and a search. Opening it sees the new followers, so their count goes out here too. */
     @GetMapping("/persone")
     public String page(@RequestParam(name = "tab", required = false) String tab,
             @RequestParam(name = "pagina", required = false) String page,
-            @RequestParam(name = "q", required = false) String typed,
-            @RequestParam Map<String, String> asked, Model model) {
-        UUID viewer = currentUser.get().id();
-        model.addAttribute("people", people.page(viewer, Tab.of(tab), Pages.read(page), typed));
-        model.addAttribute("openSheet",
-                asked.containsKey("nome") || model.getAttribute("peopleNameError") != null ? "nome" : null);
+            @RequestParam(name = "q", required = false) String typed, Model model) {
+        model.addAttribute("people", people.page(currentUser.get().id(), Tab.of(tab), Pages.read(page), typed));
+        model.addAttribute("newFollowers", 0);
         return "people/index";
-    }
-
-    /** Saves, changes or clears the user name. */
-    @PostMapping("/persone/nome")
-    public String name(@RequestParam(name = "handle", required = false) String handle, RedirectAttributes flash) {
-        Named named = people.name(currentUser.get().id(), handle);
-        switch (named) {
-            case SAVED -> flash.addFlashAttribute("peopleSaid", "people.name.saved");
-            case CLEARED -> flash.addFlashAttribute("peopleSaid", "people.name.cleared");
-            default -> {
-                flash.addFlashAttribute("peopleNameError", "people.name." + named.name().toLowerCase(Locale.ROOT));
-                flash.addFlashAttribute("peopleNameTyped", handle);
-            }
-        }
-        return "redirect:/persone";
     }
 
     /** The profile behind a shared link. A code that is nobody's, or of somebody who blocked the athlete, is a 404. */

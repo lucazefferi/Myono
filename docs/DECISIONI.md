@@ -249,6 +249,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-12 (11) — In chat i passi di oggi sono quelli della Home: il coach non dice più quelli di ieri come di oggi
 - 2026-12-13 (3) — Un referto che trova o sospetta un infortunio lo apre: il modello lo legge, la casella parte spuntata, e accanto a un infortunio nuovo niente domande sulle note vecchie
 - 2026-12-13 (6) — «Persone»: gli atleti si seguono senza chiedere, con «Ricambia», e per ora non vedono niente degli allenamenti
+- 2026-12-13 (7) — «Follower»: si cerca il nome dell'iscrizione, una voce sua nel menu, e il segno rosso dei nuovi follower sul profilo
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -61452,3 +61453,33 @@ seguire, niente ricerca per nome o email, niente notifiche di un nuovo follower.
 **Prove**: `PeopleFollowEachOtherIT` (seguire e ricambiare, il blocco, il prefisso con il trattino basso, solo account attivi,
 il tetto di 500, il codice di ogni account), viste rosse rompendo la query; `PeopleServiceTest`, `ThePeoplePagesRenderTest`,
 `PeopleControllerBackTest`, `PeoplePhotoTest` (la foto e il 404, viste rosse togliendo il controllo); la cancellazione e l'esportazione nelle loro IT di sempre.
+
+## 2026-12-13 (7) — «Follower»: si cerca il nome dell'iscrizione, una voce sua nel menu, e il segno rosso dei nuovi follower sul profilo
+
+Luca, il giorno stesso del passo 1: *«Devo poter trovare le persone col nome con cui si sono iscritte, quello deve essere il nome
+utente»*, e *«voglio una voce a sé nel menu laterale, follower che racchiude ricerca e nuovi follow e una notifica in basso a dx
+sulla icona profilo, per ogni nuovo follower un'icona uguale a quella di IG che clicca apre menu laterale con stessa icona in
+prossimità della voce "follower"»*.
+
+**Il nome utente non c'è più.** Si cerca `users.display_name`, il nome dell'iscrizione: un pezzo qualunque, dalle prime due
+lettere, senza maiuscole né accenti (`FollowRepository.folded` e `translate` nella query, sugli stessi accenti), con `_` e `%`
+presi alla lettera, al più 20 risultati, solo account attivi e non bloccati. V287 toglie `users.handle`, il suo indice e il suo
+`CHECK`, e con loro il foglio del nome utente e il tetto dei dieci cambi al giorno. Il nome si cambia dal profilo, come prima.
+Quindi **ogni atleta si trova per nome**, non solo chi ne aveva scelto uno: è la richiesta, e l'informativa 1.43 lo dice. La
+ricerca non ha un indice: con poche centinaia di account una scansione costa meno di un millisecondo; un indice trigramma si
+mette quando gli account diventano decine di migliaia.
+
+**«Follower» è una voce sua del menu laterale**, fuori da «Account», prima del Cestino, con l'icona delle due persone: dentro la
+ricerca, «Ti seguono» e «Segui». La pagina resta `/persone`.
+
+**Il segno rosso dei nuovi follower**: una pastiglia rossa con la sagoma e il numero (99+ oltre), come quella di Instagram, in
+basso a destra dell'icona del profilo nella barra in alto, e la stessa accanto a «Follower» nel menu. Toccata sul profilo apre il
+menu laterale. È nuovo chi ha cominciato a seguire dopo l'ultima volta che l'atleta ha aperto la pagina (`users.followers_seen_at`,
+V287; un account non attivo non conta): aprendo la pagina il segno sparisce, e le righe di chi è arrivato nel frattempo dicono
+«Nuovo», nel colore dell'accento. Il conto è una query sola per pagina, saltata per le richieste HTMX (`NewFollowersAdvice`).
+
+**Non si fa, di proposito**: niente notifica sul telefono per un nuovo follower (la decide Luca, ed è il passo 4), niente
+segno per chi smette di seguire.
+
+**Prove**: `PeopleFollowEachOtherIT` (la ricerca per un pezzo del nome con gli accenti, il conto dei nuovi e la visita),
+`PeopleServiceTest`, `ThePeoplePagesRenderTest` («Nuovo» sulle righe), `TheDrawerHasTheMockGroupsTest` (la voce sua).

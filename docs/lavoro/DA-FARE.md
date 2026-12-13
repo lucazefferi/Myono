@@ -5894,12 +5894,12 @@ Luca, 13/12: *«Dobbiamo implementare follow tra utenti b2c, riprendi bozza ed e
 bozza era la §106 punto 7 del DA-FARE del ramo `value-proposition-retention` (mai unito; su `main` la §106 è un’altra voce), con l'amicizia reciproca; Luca l'ha cambiata in
 *«follower diretti con ricambio»*.
 
-**Deciso da Luca**: si segue senza chiedere, con «Ricambia»; una persona si trova col link o cercando il nome utente; **tutti i
-follower vedono gli allenamenti**; il nome utente non serve per seguire; chi ha 16-17 anni si cerca per nome; al più 500
-persone seguite.
+**Deciso da Luca**: si segue senza chiedere, con «Ricambia»; una persona si trova col link o cercando il nome dell'iscrizione
+(dal 13/12 sera: il nome utente non c'è più); **tutti i follower vedono gli allenamenti**; chi ha 16-17 anni si cerca per nome;
+al più 500 persone seguite.
 
-1. **Chi segue chi** — *fatto il 13/12*: «Persone», il nome utente, la foto del profilo, il link del profilo, seguire, ricambiare, togliere un
-   follower, bloccare. Informativa 1.43.
+1. **Chi segue chi** — *fatto il 13/12*: «Follower», voce sua del menu, la ricerca per nome, la foto del profilo, il link del
+   profilo, seguire, ricambiare, togliere un follower, bloccare, e il segno rosso dei nuovi follower. Informativa 1.43.
 2. **Cosa vede chi ti segue**: la sua pagina del profilo mostra gli allenamenti fatti, solo sport, data, durata e il numero
    principale (km, tonnellaggio o tempo), dieci per pagina; «Nascondi a chi mi segue» sul singolo allenamento. Mai dolori,
    peso, check-up, battito, HRV, note, referti, analisi o la chat. È il passo che cambia l'informativa (1.44): chi l'ha già

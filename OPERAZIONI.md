@@ -1520,7 +1520,12 @@ con `OTHER`, aggiunge `training_plans.sport_name` (`VARCHAR(40)`, solo su una sc
 `training_plan_blocks` e `workout_blocks`, tutte vuote: istantanea, con `lock_timeout` di 5 secondi sul vincolo. Niente da fare
 su Railway; quante schede «Altro» ci sono, in sola lettura: `SELECT count(*) FROM training_plans WHERE sport = 'OTHER';`
 
-**V286 (13/12): «Persone»** (DECISIONI 2026-12-13 (6)). Aggiunge a `users` il nome utente (`handle`, vuoto) e il codice del
+**V287 (13/12): «Follower» per nome** (DECISIONI 2026-12-13 (7)). Toglie `users.handle` con il suo indice e il suo `CHECK`, e
+aggiunge `users.followers_seen_at`, vuota: istantanea, con il `lock_timeout` di 5 secondi. La versione di prima legge `handle`:
+nei pochi secondi in cui le due versioni convivono durante il deploy, «Persone» della vecchia può rispondere con un errore, e
+basta ricaricare. Niente da fare su Railway.
+
+**V286 (13/12): «Persone»** (DECISIONI 2026-12-13 (6)). Aggiunge a `users` il nome utente (`handle`, vuoto, tolto da V287) e il codice del
 link del profilo (`profile_code`, `NOT NULL` con un valore a caso per riga): il valore predefinito non è costante, quindi
 **PostgreSQL riscrive la tabella `users`** sotto un blocco esclusivo. Con poche centinaia di account è questione di millisecondi,
 con il `lock_timeout` di 5 secondi; se scade, la migrazione fallisce e l'app non parte: si rilancia il deploy. Crea `follows` e

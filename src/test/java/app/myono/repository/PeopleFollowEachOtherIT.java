@@ -57,7 +57,8 @@ class PeopleFollowEachOtherIT extends DatabaseIntegrationTestBase {
     void aBlockHidesTheBlocker() {
         UUID luca = ItUsers.insert(jdbc, "block-luca");
         UUID marco = ItUsers.insert(jdbc, "block-marco");
-        follows.setHandle(luca, "luca.block" + luca.toString().substring(0, 4));
+        String name = "Blocco" + Long.toString(System.nanoTime(), 36);
+        jdbc.update("UPDATE users SET display_name = ? WHERE id = ?", name, luca);
         follows.follow(luca, marco);
         follows.follow(marco, luca);
 
@@ -66,7 +67,7 @@ class PeopleFollowEachOtherIT extends DatabaseIntegrationTestBase {
         assertThat(follows.following(luca, 0, 10)).isEmpty();
         assertThat(follows.followers(luca, 0, 10)).isEmpty();
         assertThat(follows.byCode(marco, codeOf(luca))).as("Marco non apre il link di Luca").isEmpty();
-        assertThat(follows.search(marco, "luca.block", 20)).as("né lo trova").isEmpty();
+        assertThat(follows.search(marco, FollowRepository.folded(name), 20)).as("né lo trova").isEmpty();
         assertThat(follows.follow(marco, luca)).isEqualTo(Followed.NOT_THERE);
         assertThat(follows.byCode(luca, codeOf(marco))).as("Luca vede chi ha bloccato, per sbloccarlo")
                 .hasValueSatisfying(p -> assertThat(p.iBlocked()).isTrue());
@@ -77,34 +78,56 @@ class PeopleFollowEachOtherIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("la ricerca va per l'inizio del nome utente, e il trattino basso è una lettera, non un jolly")
-    void theSearchIsAPrefix() {
+    @DisplayName("si cerca un pezzo del nome dell'iscrizione, senza maiuscole né accenti, e il trattino basso è una lettera")
+    void theSearchIsByTheName() {
         String tag = Long.toString(System.nanoTime(), 36);
         UUID me = ItUsers.insert(jdbc, "search-me");
-        UUID exact = ItUsers.insert(jdbc, "search-exact");
+        UUID nicolo = ItUsers.insert(jdbc, "search-nicolo");
         UUID other = ItUsers.insert(jdbc, "search-other");
-        follows.setHandle(exact, "q_" + tag);
-        follows.setHandle(other, "qx" + tag);
+        jdbc.update("UPDATE users SET display_name = ? WHERE id = ?", "Nicolò Rossi_" + tag, nicolo);
+        jdbc.update("UPDATE users SET display_name = ? WHERE id = ?", "Nicola Rossix" + tag, other);
 
-        assertThat(follows.search(me, "q_", 20)).extracting(Person::id).contains(exact).doesNotContain(other);
-        assertThat(follows.search(me, "q_" + tag, 20)).extracting(Person::id).containsExactly(exact);
+        assertThat(follows.search(me, FollowRepository.folded("NICOLÒ"), 20)).extracting(Person::id)
+                .contains(nicolo).doesNotContain(other);
+        assertThat(follows.search(me, FollowRepository.folded("rossi_" + tag), 20)).extracting(Person::id)
+                .containsExactly(nicolo);
+        assertThat(follows.search(nicolo, FollowRepository.folded("rossi_" + tag), 20)).as("non trova sé stesso").isEmpty();
     }
 
     @Test
-    @DisplayName("un nome utente è di uno solo, e un account non attivo non si vede")
-    void aNameIsOnesAndOnlyActiveAccountsShow() {
+    @DisplayName("un account non attivo non si trova, non si apre e non si segue")
+    void onlyActiveAccountsShow() {
         String name = "solo" + Long.toString(System.nanoTime(), 36);
         UUID first = ItUsers.insert(jdbc, "name-first");
-        UUID second = ItUsers.insert(jdbc, "name-second");
         UUID viewer = ItUsers.insert(jdbc, "name-viewer");
-
-        assertThat(follows.setHandle(first, name)).isTrue();
-        assertThat(follows.setHandle(second, name)).isFalse();
+        jdbc.update("UPDATE users SET display_name = ? WHERE id = ?", name, first);
+        assertThat(follows.search(viewer, name, 20)).extracting(Person::id).containsExactly(first);
 
         jdbc.update("UPDATE users SET account_status = 'SUSPENDED' WHERE id = ?", first);
         assertThat(follows.search(viewer, name, 20)).isEmpty();
         assertThat(follows.byCode(viewer, codeOf(first))).isEmpty();
         assertThat(follows.follow(viewer, first)).isEqualTo(Followed.NOT_THERE);
+    }
+
+    @Test
+    @DisplayName("i nuovi follower si contano finché non si apre la pagina, e dopo solo chi arriva dopo")
+    void theNewFollowersAreCountedUntilSeen() {
+        UUID me = ItUsers.insert(jdbc, "new-me");
+        UUID one = ItUsers.insert(jdbc, "new-one");
+        UUID two = ItUsers.insert(jdbc, "new-two");
+        UUID gone = ItUsers.insert(jdbc, "new-gone");
+        follows.follow(one, me);
+        follows.follow(gone, me);
+        jdbc.update("UPDATE users SET account_status = 'SUSPENDED' WHERE id = ?", gone);
+        assertThat(follows.newFollowers(me)).as("mai aperta: tutti, tranne un account non attivo").isEqualTo(1);
+
+        assertThat(follows.seeTheFollowers(me)).as("la prima volta non c'era una visita").isEmpty();
+        assertThat(follows.newFollowers(me)).isZero();
+        follows.follow(two, me);
+        jdbc.update("UPDATE follows SET created_at = now() + interval '1 minute' WHERE user_id = ? AND followed_id = ?",
+                two, me);
+        assertThat(follows.newFollowers(me)).isEqualTo(1);
+        assertThat(follows.seeTheFollowers(me)).as("la visita prima").isPresent();
     }
 
     @Test

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!--
+  The new followers, as a red bubble with a person and the count (13/12, Luca: «un'icona uguale a quella di IG»): on the
+  profile icon in the top bar, where tapping it opens the drawer, and beside «Follower» in the drawer. The count is the
+  server's (NewFollowersAdvice); the words for a screen reader are on the element that carries the badge.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<span th:fragment="badge(count)" class="follow-badge" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true">
+        <circle cx="12" cy="7.6" r="4.2"/><path d="M3.6 21.5a8.4 8.4 0 0 1 16.8 0z"/>
+    </svg>
+    <span class="follow-badge-count" th:text="${count > 99} ? '99+' : ${count}">3</span>
+</span>
+</body>
+</html>

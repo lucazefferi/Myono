@@ -1,5 +1,5 @@
 package app.myono.dto;
 
-/** The athlete's own name in the people page: the user name, if chosen, and the code of their link. */
-public record PeopleMe(String handle, String code, int followers, int following, int blocked) {
+/** The athlete's own line in the people page: the name others find them by, and the code of their link. */
+public record PeopleMe(String name, String code, int followers, int following, int blocked) {
 }

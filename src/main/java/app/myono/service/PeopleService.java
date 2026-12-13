@@ -1,13 +1,12 @@
 package app.myono.service;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Service;
 
@@ -19,18 +18,15 @@ import app.myono.repository.FollowRepository.Followed;
 import app.myono.util.RateLimiter;
 
 /**
- * Athletes following each other (13/12, Luca: «follower diretti con ricambio»): the user name, the search, following
- * without asking, following back, removing a follower and blocking. The rules live here; who may see whom lives in the
+ * Athletes following each other (13/12, Luca: «follower diretti con ricambio»): the search by the name they signed up
+ * with, following without asking, following back, removing a follower and blocking. The rules live here; who may see whom lives in the
  * queries ({@link FollowRepository}).
  */
 @Service
 public class PeopleService {
 
-    /** A user name: lowercase letters, digits, dot and underscore, 3 to {@link TextLimits#HANDLE}. */
-    public static final Pattern HANDLE = Pattern.compile("[a-z0-9._]{3," + TextLimits.HANDLE + "}");
-
-    /** What a search may be: the start of a user name, at least two characters. */
-    static final Pattern TYPED = Pattern.compile("[a-z0-9._]{2," + TextLimits.HANDLE + "}");
+    /** The fewest characters a search looks for: one letter would list half the athletes. */
+    static final int FEWEST_TYPED = 2;
 
     /** One page of a list, like every other list of the app. */
     public static final int A_PAGE = HistoryAndRecordsService.A_PAGE;
@@ -46,9 +42,6 @@ public class PeopleService {
 
     /** Searches in a minute. */
     static final int SEARCHES_A_MINUTE = 30;
-
-    /** User name changes in a day. */
-    static final int NAMES_A_DAY = 10;
 
     /** Which list the page shows. */
     public enum Tab {
@@ -70,20 +63,24 @@ public class PeopleService {
         }
     }
 
-    /** The people page: the athlete's own line, the list of the tab, the search and the blocked. */
+    /**
+     * The people page: the athlete's own line, the list of the tab, the search, the blocked, and when the followers had
+     * been seen before this visit (null if never), which tells the new ones.
+     */
     public record Page(PeopleMe me, Tab tab, List<Person> rows, int page, boolean more, String typed, List<Person> found,
-            boolean searched, boolean searchRefused, List<Person> blocked) {
+            boolean searched, boolean searchRefused, List<Person> blocked, Instant seenBefore) {
 
         public Page {
             rows = rows == null ? null : Collections.unmodifiableList(new ArrayList<>(rows));
             found = found == null ? null : Collections.unmodifiableList(new ArrayList<>(found));
             blocked = blocked == null ? null : Collections.unmodifiableList(new ArrayList<>(blocked));
         }
-    }
 
-    /** What saving the user name came to. */
-    public enum Named {
-        SAVED, CLEARED, BAD, TAKEN, TOO_OFTEN
+        /** A follower who came after the last visit to «Follower». */
+        public boolean isNew(Person follower) {
+            return follower.followsMe() && follower.since() != null
+                    && (seenBefore == null || follower.since().isAfter(seenBefore));
+        }
     }
 
     /** What an act on a person came to. */
@@ -104,8 +101,12 @@ public class PeopleService {
         this.limits = limits;
     }
 
-    /** The page as the athlete asked for it: the tab, its page, and a search when something was typed. */
+    /**
+     * The page as the athlete asked for it: the tab, its page, and a search when something was typed. Opening it sees the
+     * followers, so the count on the profile icon goes out.
+     */
     public Page page(UUID viewer, Tab tab, int page, String typed) {
+        Instant seenBefore = follows.seeTheFollowers(viewer).orElse(null);
         PeopleMe me = follows.me(viewer);
         int offset = page * A_PAGE;
         List<Person> rows = tab == Tab.FOLLOWING
@@ -115,11 +116,15 @@ public class PeopleService {
         if (more) {
             rows = rows.subList(0, A_PAGE);
         }
-        String cleaned = typed == null ? "" : cleaned(typed);
+        String written = typed == null ? "" : typed.strip();
+        if (written.length() > TextLimits.DISPLAY_NAME) {
+            written = written.substring(0, TextLimits.DISPLAY_NAME);
+        }
+        String cleaned = FollowRepository.folded(written);
         List<Person> found = List.of();
         boolean searched = false;
         boolean refused = false;
-        if (TYPED.matcher(cleaned).matches()) {
+        if (cleaned.length() >= FEWEST_TYPED) {
             if (limits.tryConsumeFor(viewer, "people-search", SEARCHES_A_MINUTE, Duration.ofMinutes(1))) {
                 found = follows.search(viewer, cleaned, MOST_FOUND);
                 searched = true;
@@ -130,23 +135,12 @@ public class PeopleService {
             searched = true;
         }
         List<Person> blocked = me.blocked() > 0 ? follows.blocked(viewer, MOST_BLOCKED_LISTED) : List.of();
-        return new Page(me, tab, rows, page, more, cleaned, found, searched, refused, blocked);
+        return new Page(me, tab, rows, page, more, written, found, searched, refused, blocked, seenBefore);
     }
 
-    /** Chooses, changes or clears the user name; an empty one clears it. */
-    public Named name(UUID viewer, String typed) {
-        String handle = typed == null ? "" : cleaned(typed);
-        if (!handle.isEmpty() && !HANDLE.matcher(handle).matches()) {
-            return Named.BAD;
-        }
-        if (!limits.tryConsumeFor(viewer, "people-name", NAMES_A_DAY, Duration.ofDays(1))) {
-            return Named.TOO_OFTEN;
-        }
-        if (handle.isEmpty()) {
-            follows.setHandle(viewer, null);
-            return Named.CLEARED;
-        }
-        return follows.setHandle(viewer, handle) ? Named.SAVED : Named.TAKEN;
+    /** How many followed the athlete since «Follower» was last opened. */
+    public int newFollowers(UUID viewer) {
+        return follows.newFollowers(viewer);
     }
 
     /** The person behind a link, or empty when the athlete may not see them. */
@@ -185,12 +179,4 @@ public class PeopleService {
         return Acted.DONE;
     }
 
-    /** What was typed, as a user name is written: no spaces, no leading «@», lowercase. */
-    static String cleaned(String typed) {
-        String text = typed.strip().toLowerCase(Locale.ROOT);
-        if (text.startsWith("@")) {
-            text = text.substring(1);
-        }
-        return text.length() > TextLimits.HANDLE_TYPED ? text.substring(0, TextLimits.HANDLE_TYPED) : text;
-    }
 }

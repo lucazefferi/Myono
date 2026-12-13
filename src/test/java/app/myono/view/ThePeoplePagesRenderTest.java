@@ -2,6 +2,7 @@ package app.myono.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,34 +17,36 @@ import app.myono.service.PeopleService;
 import app.myono.service.PeopleService.Tab;
 
 /**
- * «Persone» and the profile behind a link (13/12), rendered with the real templates and messages: «Ricambia» on whoever
+ * «Follower» and the profile behind a link (13/12), rendered with the real templates and messages: «Ricambia» on whoever
  * follows you and you do not follow, «Segui già» on whoever you follow, the X only on your followers, «Blocca» only on the
- * profile, and the user name as it was typed.
+ * profile, «Nuovo» on a follower since the last visit, and your own name the one you signed up with.
  */
 class ThePeoplePagesRenderTest {
 
+    private static final Instant SEEN = Instant.parse("2026-12-13T10:00:00Z");
+
     private static Person marco(boolean iFollow, boolean followsMe) {
-        return new Person(UUID.randomUUID(), "0123456789ab", "Marco Rossi", "marco.r", iFollow, followsMe, false, null, null);
+        return new Person(UUID.randomUUID(), "0123456789ab", "Marco Rossi", iFollow, followsMe, false, null, null);
     }
 
-    private static String page(PeopleService.Page people, String openSheet) {
+    private static String page(PeopleService.Page people) {
         Map<String, Object> model = new HashMap<>();
         model.put("people", people);
-        model.put("openSheet", openSheet);
         return TemplatePages.main("people/index", model);
     }
 
     private static PeopleService.Page followers(List<Person> rows) {
-        return new PeopleService.Page(new PeopleMe("Luca.Z", "abcdef012345", rows.size(), 0, 0), Tab.FOLLOWERS, rows, 0,
-                false, "", List.of(), false, false, List.of());
+        return new PeopleService.Page(new PeopleMe("Luca Zefferi", "abcdef012345", rows.size(), 0, 0), Tab.FOLLOWERS, rows,
+                0, false, "", List.of(), false, false, List.of(), SEEN);
     }
 
     @Test
-    @DisplayName("chi ti segue e non segui ha «Ricambia» e la X; il nome utente com'è scritto")
+    @DisplayName("chi ti segue e non segui ha «Ricambia» e la X; il tuo nome è quello dell'iscrizione")
     void aFollowerToFollowBack() {
-        String page = page(followers(List.of(marco(false, true))), null);
+        String page = page(followers(List.of(marco(false, true))));
 
-        assertThat(page).contains("Ricambia").contains("@marco.r").contains("/persone/p/0123456789ab/segui")
+        assertThat(page).contains("Ricambia").contains("Luca Zefferi").contains("/profile?nome=true#nome")
+                .doesNotContain("@").contains("/persone/p/0123456789ab/segui")
                 .contains("/persone/p/0123456789ab/togli").doesNotContain("/blocca");
         assertThat(page).contains("data-share-path=\"/persone/p/abcdef012345\"");
         assertThat(page).as("il segno della X ha la sua conferma").contains("data-confirm=");
@@ -52,22 +55,33 @@ class ThePeoplePagesRenderTest {
     @Test
     @DisplayName("chi segui già ha «Segui già», che smette con una conferma, e senza la X fra chi segui")
     void someoneYouFollow() {
-        PeopleService.Page following = new PeopleService.Page(new PeopleMe(null, "abcdef012345", 0, 1, 0), Tab.FOLLOWING,
-                List.of(marco(true, false)), 0, false, "", List.of(), false, false, List.of());
-        String page = page(following, null);
+        PeopleService.Page following = new PeopleService.Page(new PeopleMe("Luca", "abcdef012345", 0, 1, 0), Tab.FOLLOWING,
+                List.of(marco(true, false)), 0, false, "", List.of(), false, false, List.of(), SEEN);
+        String page = page(following);
 
         assertThat(page).contains("Segui già").contains("/persone/p/0123456789ab/smetti")
-                .doesNotContain("/persone/p/0123456789ab/togli");
-        assertThat(page).as("senza nome utente si sceglie dal foglio").contains("data-sheet-open=\"nome\"");
+                .doesNotContain("/persone/p/0123456789ab/togli").doesNotContain("class=\"checkin-dialog\"");
     }
 
     @Test
-    @DisplayName("una lista vuota dice cosa fare, e il foglio del nome si apre dal server")
-    void emptyAndTheSheet() {
-        String page = page(followers(List.of()), "nome");
+    @DisplayName("una lista vuota dice cosa fare, e la ricerca prende un nome lungo quanto un nome")
+    void emptyAndTheSearch() {
+        String page = page(followers(List.of()));
 
-        assertThat(page).contains("data-sheet-autoopen").contains("name=\"handle\"").contains("maxlength=\"24\"");
-        assertThat(page).contains("Condividi");
+        assertThat(page).contains("Cerca per nome").contains("maxlength=\"80\"").contains("Condividi");
+    }
+
+    @Test
+    @DisplayName("chi ti segue da dopo l'ultima visita ha «Nuovo», chi c'era già no")
+    void theNewOnesSaySo() {
+        Person fresh = new Person(UUID.randomUUID(), "0123456789ab", "Marco", false, true, false,
+                SEEN.plusSeconds(60), null);
+        Person old = new Person(UUID.randomUUID(), "ba9876543210", "Elena", false, true, false,
+                SEEN.minusSeconds(60), null);
+
+        String page = page(followers(List.of(fresh, old)));
+        assertThat(page.split("follow-new\"", -1)).as("una sola riga nuova").hasSize(2);
+        assertThat(page.substring(page.indexOf("Marco"), page.indexOf("Elena"))).contains(">Nuovo<");
     }
 
     @Test
@@ -85,7 +99,7 @@ class ThePeoplePagesRenderTest {
     @DisplayName("un profilo bloccato ha solo «Sblocca»")
     void aBlockedProfile() {
         Map<String, Object> model = new HashMap<>();
-        model.put("person", new Person(UUID.randomUUID(), "0123456789ab", "Marco", null, false, false, true, null, null));
+        model.put("person", new Person(UUID.randomUUID(), "0123456789ab", "Marco", false, false, true, null, null));
         String page = TemplatePages.main("people/profile", model);
 
         assertThat(page).contains("/sblocca").doesNotContain("/segui\"").doesNotContain("/blocca\"");
@@ -94,11 +108,11 @@ class ThePeoplePagesRenderTest {
     @Test
     @DisplayName("chi ha caricato la foto profilo ha la sua foto sulla riga e sul profilo, chi no l'iniziale")
     void theFaceIsTheirPhoto() {
-        Person withPhoto = new Person(UUID.randomUUID(), "0123456789ab", "Marco Rossi", "marco.r", false, true, false,
+        Person withPhoto = new Person(UUID.randomUUID(), "0123456789ab", "Marco Rossi", false, true, false,
                 null, 1765600000L);
-        Person without = new Person(UUID.randomUUID(), "ba9876543210", "Elena", null, false, true, false, null, null);
+        Person without = new Person(UUID.randomUUID(), "ba9876543210", "Elena", false, true, false, null, null);
 
-        String list = page(followers(List.of(withPhoto, without)), null);
+        String list = page(followers(List.of(withPhoto, without)));
         assertThat(list).contains("src=\"/persone/p/0123456789ab/foto?v=1765600000\"")
                 .doesNotContain("/persone/p/ba9876543210/foto").contains(">E</span>");
 
