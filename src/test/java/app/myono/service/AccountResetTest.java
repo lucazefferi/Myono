@@ -80,7 +80,10 @@ public class AccountResetTest {
             "app_opens", "account_changes",
             // I telefoni delle notifiche dei messaggi del coach (V258, 27/11): un collegamento del telefono, come la sessione,
             // non un dato dell'allenamento. Ricominciare da capo non deve spegnere le notifiche.
-            "push_devices");
+            "push_devices",
+            // Who the athlete follows and has blocked (V286, 13/12): people, like the profile, not training data. Starting
+            // over must not unfollow everybody or let a blocked person back in.
+            "follows", "follow_blocks");
 
     /**
      * Che il lettore delle migrazioni stia davvero leggendo.

@@ -145,6 +145,11 @@ class EveryFormHasADoorTest {
         for (app.myono.controller.ProfileSheet sheet : app.myono.controller.ProfileSheet.values()) {
             doors.add("/profile/" + sheet.id());
         }
+        // And /persone/p/{code}/{act} answers only the five words of the acts (13/12); any other is a 404.
+        doors.remove(shape("/persone/p/{code}/{act}"));
+        for (String act : app.myono.controller.PeopleController.actWords()) {
+            doors.add("/persone/p/{}/" + act);
+        }
 
         Set<String> orphans = new LinkedHashSet<>();
         for (Path template : filesUnder(TEMPLATES, ".html")) {

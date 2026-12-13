@@ -116,7 +116,10 @@ class TheResetSaysWhatItErasesTest {
             Map.entry("app_opens", List.of("aperture dell'app", "app openings")),
             Map.entry("account_changes", List.of("cambi di piano", "plan changes")),
             // I telefoni delle notifiche (V258, 27/11): un collegamento del telefono, come la sessione.
-            Map.entry("push_devices", List.of("telefoni delle notifiche", "notification phones")));
+            Map.entry("push_devices", List.of("telefoni delle notifiche", "notification phones")),
+            // Chi segue e chi ha bloccato (V286, 13/12): persone, come il profilo.
+            Map.entry("follows", List.of("chi segui", "who you follow")),
+            Map.entry("follow_blocks", List.of("chi hai bloccato", "who you blocked")));
 
     @Test
     @DisplayName("ogni tabella che il reset svuota ha la sua parola in «cosa se ne va», nei due pacchetti")

@@ -300,6 +300,10 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
 | Punti del battito di un allenamento dal telefono (05/12) | medie di cinque secondi o più, fatte dal telefono; lo stesso tetto di ogni serie (`TelemetryIntake.MOST_SAMPLES_KEPT`) | `HealthSeriesUpload.MOST_POINTS = 3_600` | 3.600 |
 | Lavori di sfondo in attesa, in tutto e per atleta e tipo (14/11) | ogni `@Async`; oltre si scartano, come oltre la coda di tutti | `ImportExecutorConfig.ASYNC_BACKLOG = 100` di tutti, `ImportExecutorConfig.ASYNC_QUEUED_PER_ATHLETE = 3` per atleta e tipo | 100 / 3 |
 | Istruzioni al database per aprire la home | il tetto di una prova, non un blocco | `TheHomeCountsItsQueriesIT` | 50 |
+| «Persone»: seguire, smettere, togliere, bloccare | ogni azione su una persona, per atleta, in un'ora (dal 13/12) | `PeopleService.ACTS_AN_HOUR = 120` | 120 |
+| «Persone»: ricerche al minuto | ricerche per nome utente, per atleta (dal 13/12) | `PeopleService.SEARCHES_A_MINUTE = 30` | 30 |
+| «Persone»: cambi del nome utente al giorno | per atleta (dal 13/12) | `PeopleService.NAMES_A_DAY = 10` | 10 |
+| «Persone»: persone seguite | al più, per atleta; il conto sta nella query che scrive il follow (dal 13/12) | `FollowRepository.MOST_FOLLOWED = 500` | 500 |
 
 - **I due tetti dell'applicazione si annunciano** (dal 14/11): una riga `SECURITY` WARN quando le chiamate o i token
   passano l'`AiBudgetGuard.ALARM_PERCENT = 80` per cento, e una quando arrivano al tetto, una volta per soglia ogni

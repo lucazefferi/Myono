@@ -116,3 +116,5 @@ INSERT INTO trash_items (id, user_id, kind, title, payload) VALUES (gen_random_u
 INSERT INTO trash_items (id, user_id, kind, title, payload) VALUES (gen_random_uuid(), '{B}', 'MEAL', 'pasto di B', '{"tables":[],"links":[]}'::jsonb);
 INSERT INTO push_devices (id, user_id, platform, token) VALUES (gen_random_uuid(), '{A}', 'APNS', md5('{A}' || 'a') || md5('{A}' || 'b'));
 INSERT INTO push_devices (id, user_id, platform, token) VALUES (gen_random_uuid(), '{B}', 'APNS', md5('{B}' || 'a') || md5('{B}' || 'b'));
+INSERT INTO follows (user_id, followed_id) VALUES ('{A}', '{B}'), ('{B}', '{A}');
+INSERT INTO follow_blocks (user_id, blocked_id) VALUES ('{A}', '{B}');

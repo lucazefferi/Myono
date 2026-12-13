@@ -18,7 +18,8 @@
 --   - il percorso di un .FIT sul disco: e' nostro, e il file e' gia' stato cancellato;
 --   - il vettore di una nota: e' la nota ridotta a numeri, e la nota esce per intero;
 --   - i dispositivi ricordati: non sono dati che l'atleta ci ha dato;
---   - chi ha cambiato il piano o lo stato dell'account (account_changes.actor_id, V246): e' un admin, un'altra persona.
+--   - chi ha cambiato il piano o lo stato dell'account (account_changes.actor_id, V246): e' un admin, un'altra persona;
+--   - l'id di chi l'atleta segue o ha bloccato (V286): esce il suo nome utente, e chi segue l'atleta non esce.
 --
 -- Una tabella nuova con i dati di un atleta va aggiunta qui: la prova e' rossa finche' manca.
 SELECT line FROM (
@@ -157,6 +158,16 @@ UNION ALL
 SELECT jsonb_build_object('table', 'weight_entries', 'row', to_jsonb(t))::text FROM weight_entries t JOIN me ON t.user_id = me.id
 UNION ALL
 SELECT jsonb_build_object('table', 'workout_sessions', 'row', to_jsonb(t))::text FROM workout_sessions t JOIN me ON t.user_id = me.id
+-- Chi segue e chi ha bloccato (V286): l'altra persona esce con il suo nome utente, mai con il suo id (vuoto se non ne ha uno).
+-- Chi segue l'atleta non esce: sono righe dell'altra persona.
+UNION ALL
+SELECT jsonb_build_object('table', 'follows', 'row',
+           to_jsonb(t) || jsonb_build_object('followed_id', o.handle))::text
+  FROM follows t JOIN me ON t.user_id = me.id LEFT JOIN users o ON o.id = t.followed_id
+UNION ALL
+SELECT jsonb_build_object('table', 'follow_blocks', 'row',
+           to_jsonb(t) || jsonb_build_object('blocked_id', o.handle))::text
+  FROM follow_blocks t JOIN me ON t.user_id = me.id LEFT JOIN users o ON o.id = t.blocked_id
 -- Le tabelle figlie non hanno uno user_id: si arriva a loro dalla madre, che e' dell'atleta.
 UNION ALL
 SELECT jsonb_build_object('table', 'macro_cycle_feedback', 'row', to_jsonb(t))::text

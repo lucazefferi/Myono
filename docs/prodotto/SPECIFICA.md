@@ -4840,6 +4840,30 @@ informativo senza vendor lock-in.
   usano lo stesso toast verde globale, in cima alla viewport e sopra gli altri livelli z, delle altre
   azioni di salvataggio.
 
+### RF-22 — «Persone»: seguire e farsi seguire
+
+> **[v4.784] (2026-12-13)** Nuovo. Fino a oggi un atleta non vedeva nessun altro atleta (DECISIONI 2026-12-13 (6)).
+
+- **Dove:** «Persone» nel menu laterale (`/persone`). In cima la ricerca per nome utente, sotto il proprio nome utente con
+  «Condividi il profilo» (la condivisione del telefono, o la copia del link), poi le due liste «Ti seguono» e «Segui», dieci
+  righe per pagina con il pager di casa.
+- **Seguire è diretto**: un tocco su «Segui», senza chiedere; chi è seguito vede «Ricambia» sulla riga e segue a sua volta.
+  «Segui già» toccato smette di seguire; la X su una riga di «Ti seguono» toglie quel follower. Al più 500 persone seguite.
+- **Trovare una persona**: dal link del suo profilo (`/persone/p/{codice}`, un codice a caso per account, mai l'id) o cercando
+  il suo nome utente, dalle prime due lettere, al più 20 risultati. Il nome utente è facoltativo (3-24 fra lettere minuscole,
+  cifre, punto e trattino basso, unico) e non serve per seguire: chi non ne ha uno si trova solo col link. Si sceglie in un
+  foglio dal basso la prima volta che si apre la pagina, e si cambia al più dieci volte al giorno. Anche chi ha 16 o 17 anni
+  si cerca per nome.
+- **Bloccare**: dal profilo, sotto «Altro». Toglie i follow nei due versi, e chi è bloccato non trova più, non apre e non segue
+  chi l'ha bloccato. Si sblocca dalla piega «Bloccati» in fondo alla pagina.
+- **Cosa vede un altro atleta**: il nome che si mostra, la foto del profilo se è stata caricata (sulle righe e sul
+  profilo, al posto dell'iniziale; servita da `/persone/p/{codice}/foto` solo dove il profilo si apre), il nome utente, e chi
+  segue chi. **Niente degli allenamenti** finché
+  non c'è il passo 2 (DA-FARE §124), e mai dolori, peso, check-up, battito, note, referti o la chat.
+- **Limiti**: 120 azioni l'ora, 30 ricerche al minuto. Un account non attivo non si trova e non si apre.
+- **Dati**: `follows` e `follow_blocks` (V286) cadono con l'uno o con l'altro account; il reset li tiene, come il profilo;
+  l'esportazione porta chi l'atleta segue e chi ha bloccato, con il nome utente dell'altro e mai il suo id. Informativa 1.43.
+
 ## 2.3 Flussi funzionali chiave
 
 ### 2.3.1 Import dello storico (happy path)

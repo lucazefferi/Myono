@@ -248,6 +248,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-12 (10) — Un test di forza chiuso da un'altra scheda non è fatto: il coach legge la scheda eseguita, e la palestra del giorno non è il risultato del test
 - 2026-12-12 (11) — In chat i passi di oggi sono quelli della Home: il coach non dice più quelli di ieri come di oggi
 - 2026-12-13 (3) — Un referto che trova o sospetta un infortunio lo apre: il modello lo legge, la casella parte spuntata, e accanto a un infortunio nuovo niente domande sulle note vecchie
+- 2026-12-13 (6) — «Persone»: gli atleti si seguono senza chiedere, con «Ricambia», e per ora non vedono niente degli allenamenti
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -61380,3 +61381,46 @@ alla dichiarazione di Health Connect nella Play Console quando l'app Android si 
 `AnInvalidHealthUploadIsRefusedNotBrokenTest` (gli elenchi nuovi, i loro limiti, l'invio vuoto);
 `mobile/tests/protocol.test.mjs` (la lettura nel telefono e il taglio ai byte) e `native-projects.test.mjs` (i due plugin la
 espongono, e nessuna coordinata passa il ponte).
+
+## 2026-12-13 (6) — «Persone»: gli atleti si seguono senza chiedere, con «Ricambia», e per ora non vedono niente degli allenamenti
+
+Luca, 13/12: *«Dobbiamo implementare follow tra utenti b2c, riprendi bozza ed elabora un piano di implementazione in step»*. La
+bozza era la §106 punto 7 del DA-FARE del ramo `value-proposition-retention`, mai unito (su `main` la §106 è un’altra voce): *«L'amicizia è reciproca, non
+follower»*. Luca l'ha cambiata: *«Metti follower diretti con ricambio»*; poi, alle domande, una persona si trova col link **e**
+cercando il nome utente, e **tutti i follower** vedono gli allenamenti (passo 2). Sui mock: il nome utente non serve per
+seguire, chi ha 16-17 anni si cerca per nome, al più 500 persone seguite (*«1 no / 2 nome / 3 ok»*).
+
+**Il passo 1, fatto oggi: chi segue chi, e come ci si trova.**
+- `/persone`, nel menu laterale: la ricerca, il proprio nome utente con «Condividi il profilo», «Ti seguono» e «Segui» a
+  pagine da dieci. Sulle righe «Ricambia», «Segui già» (che smette) e la X che toglie un follower; «Blocca» sta nel profilo,
+  sotto «Altro», perché non si tocchi per sbaglio.
+- Il link del profilo porta un codice a caso per account (`users.profile_code`), mai l'id: un link inoltrato non dice niente
+  di interno, e funziona anche per chi non ha un nome utente.
+- Il nome utente (`users.handle`) è unico, minuscolo, 3-24, e si cambia al più dieci volte al giorno (`RateLimiter`); la
+  ricerca è un prefisso, con `_` e `%` presi alla lettera, dalle prime due lettere, al più 20 risultati, e trova solo account
+  attivi e non bloccati nei due versi. La query è una, con l'indice unico parziale.
+- Bloccare toglie i follow nei due versi nella stessa transazione, e da lì chi è bloccato non trova, non apre e non segue.
+- Ogni lista è una query sola con lo stato del ricambio dentro (un `EXISTS`), mai una lettura per riga.
+- Il tetto di 500 sta nella query che scrive il follow (`INSERT ... SELECT ... WHERE (count) < 500`), così due tocchi insieme non
+  lo superano.
+
+**La foto del profilo** (Luca, sui mock: *«Profilo follower deve avere la foto profilo caricata da utente»*): sulle righe e sul
+profilo c'è la foto caricata dall'atleta, e l'iniziale solo per chi non ne ha una. La serve `/persone/p/{codice}/foto`, con il
+codice del link e solo dove il profilo si apre: un account non attivo, o chi ha bloccato, è un 404 come un codice di nessuno,
+senza leggere la foto. L'indirizzo porta quando è cambiata (`photo_at`, letto nella stessa query delle righe), così una foto
+nuova arriva e una vecchia resta in cache privata.
+
+**Cosa vede un altro atleta, oggi**: il nome mostrato, la foto del profilo, il nome utente e chi segue chi. Niente altro: nessun allenamento finché
+non c'è il passo 2, e mai i dati sulla salute. L'informativa passa alla 1.43 e lo dice (§3 e §6); chi l'ha già accettata non
+deve riaccettarla, perché i dati del coach e della salute non cambiano.
+
+**Il reset tiene** `follows` e `follow_blocks`, come il profilo: azzerare gli allenamenti non deve togliere le persone. La
+cancellazione dell'account li porta via dai due lati (`ON DELETE CASCADE`). L'esportazione porta chi l'atleta segue e chi ha
+bloccato con il nome utente dell'altro e mai il suo id; chi segue l'atleta non esce, perché sono righe dell'altra persona.
+
+**Non si fa, di proposito**: niente conteggi sul profilo di un altro (quanti lo seguono), niente suggerimenti di persone da
+seguire, niente ricerca per nome o email, niente notifiche di un nuovo follower. I passi dopo sono in DA-FARE §124.
+
+**Prove**: `PeopleFollowEachOtherIT` (seguire e ricambiare, il blocco, il prefisso con il trattino basso, solo account attivi,
+il tetto di 500, il codice di ogni account), viste rosse rompendo la query; `PeopleServiceTest`, `ThePeoplePagesRenderTest`,
+`PeopleControllerBackTest`, `PeoplePhotoTest` (la foto e il 404, viste rosse togliendo il controllo); la cancellazione e l'esportazione nelle loro IT di sempre.

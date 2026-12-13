@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<!--
+  A person's profile (13/12), from a shared link or a row of «Persone»: one main command, and «Togli dai follower» and «Blocca»
+  small underneath. No workouts yet: they come with step 2.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="${person.name()}">Marco Rossi</title>
+</head>
+<body>
+<main class="app-shell people-page" th:with="who=${person}, here=${'/persone/p/' + person.code()}">
+    <div th:replace="~{fragments/back-link :: back(@{/persone})}">Back.</div>
+
+    <div class="alert alert-success" role="status" data-arrive-here th:if="${peopleSaid != null}"
+         th:text="#{${peopleSaid}}">Done.</div>
+    <div class="alert alert-notice" role="status" data-arrive-here th:if="${peopleRefused != null}"
+         th:text="#{${peopleRefused}}">Not now.</div>
+
+    <section class="card follow-profile">
+        <th:block th:replace="~{fragments/person-face :: face(${who}, true)}"></th:block>
+        <h1 class="page-title" th:text="${who.name()}">Marco Rossi</h1>
+        <p class="follow-profile-sub">
+            <span th:if="${who.handle() != null}" th:text="'@' + ${who.handle()}">@marco.r</span>
+            <span class="follow-profile-back" th:if="${who.followsMe() and !who.iBlocked()}"
+                  th:text="#{people.followsYou}">follows you</span>
+        </p>
+
+        <form class="follow-wide" method="post" th:if="${who.iBlocked()}"
+              th:action="@{'/persone/p/' + ${who.code()} + '/sblocca'}">
+            <input type="hidden" name="back" th:value="${here}">
+            <button class="btn btn-secondary" type="submit" th:text="#{people.unblock}">Unblock</button>
+        </form>
+        <form class="follow-wide" method="post" th:if="${!who.iBlocked() and !who.iFollow()}"
+              th:action="@{'/persone/p/' + ${who.code()} + '/segui'}">
+            <input type="hidden" name="back" th:value="${here}">
+            <button class="btn btn-primary" type="submit"
+                    th:text="${who.followsMe()} ? #{people.followBack} : #{people.follow}">Follow back</button>
+        </form>
+        <form class="follow-wide" method="post" th:if="${!who.iBlocked() and who.iFollow()}"
+              th:action="@{'/persone/p/' + ${who.code()} + '/smetti'}">
+            <input type="hidden" name="back" th:value="${here}">
+            <button class="btn btn-secondary" type="submit"
+                    th:attr="data-confirm=#{people.unfollow.confirm(${who.name()})},
+                             data-confirm-yes=#{people.unfollow}, data-confirm-no=#{people.keep}"
+                    th:text="#{people.following}">Following</button>
+        </form>
+
+        <div class="follow-profile-more" th:unless="${who.iBlocked()}">
+            <form method="post" th:if="${who.followsMe()}" th:action="@{'/persone/p/' + ${who.code()} + '/togli'}">
+                <input type="hidden" name="back" th:value="${here}">
+                <button class="link-button" type="submit"
+                        th:attr="data-confirm=#{people.remove.confirm(${who.name()})},
+                                 data-confirm-yes=#{people.remove}, data-confirm-no=#{people.keep}"
+                        th:text="#{people.remove}">Remove from followers</button>
+            </form>
+            <form method="post" th:action="@{'/persone/p/' + ${who.code()} + '/blocca'}">
+                <input type="hidden" name="back" th:value="${here}">
+                <button class="link-button is-danger" type="submit"
+                        th:attr="data-confirm=#{people.block.confirm(${who.name()})},
+                                 data-confirm-yes=#{people.block}, data-confirm-no=#{people.keep}"
+                        th:text="#{people.block}">Block</button>
+            </form>
+        </div>
+    </section>
+</main>
+</body>
+</html>
