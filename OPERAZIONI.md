@@ -817,8 +817,8 @@ Nessuna migrazione. **Niente da fare a mano sul server**: `POST /api/health/seri
 e dal rilascio anche quando non ne trova (DECISIONI 2026-12-13 (5)).
 
 **Serve una versione nuova dell'app, su iPhone e su Android** (`readWorkoutSeries`, non compilata qui: la compila il workflow
-`mobile` sulla PR). **Nella Play Console** la dichiarazione dei permessi di Health Connect aggiunge `READ_SPEED` (velocità), il
-solo permesso nuovo; il primo invio dopo l'aggiornamento apre la schermata di Health Connect per quello. Su iPhone il foglio di
+`mobile` sulla PR). **Nella Play Console**, quando l'app Android si pubblica (al 13/12 non lo è ancora), la dichiarazione dei permessi
+di Health Connect elenca anche `READ_SPEED` (velocità), il solo permesso nuovo di questo lotto; il primo invio dopo l'aggiornamento apre la schermata di Health Connect per quello. Su iPhone il foglio di
 Salute chiede i tipi nuovi una volta (velocità, potenza e dinamica di corsa, percorso), con la frase che c'è già.
 
 **Cosa guardare nel registro**: `Phone series on activity … : WRITTEN (n readings; found heartRate, speed, …)` dice quali serie il

@@ -61372,7 +61372,8 @@ finestra dell'allenamento, e lo script lasciava perdere senza dirlo. Nessuno pot
 
 **Serve una versione nuova dell'app**, su iPhone e su Android: il codice nativo non è stato compilato qui, lo compila il
 workflow `mobile` della pull request. Su Android il primo invio chiede il permesso della velocità (`READ_SPEED`), da aggiungere
-alla dichiarazione di Health Connect nella Play Console (`OPERAZIONI.md` 6.1septies).
+alla dichiarazione di Health Connect nella Play Console quando l'app Android si pubblica, che al 13/12 non lo è ancora
+(`OPERAZIONI.md` 6.1septies).
 
 **Prove**: `HealthSeriesServiceTest.everySeriesOfThePhoneArrives` (passo, cadenza per gamba, rapporto verticale) e
 `nothingFoundWritesNothing`, viste rosse senza le conversioni; `TheSlopeComesFromTheHeightTest`, rossa senza il buco da fermi;
