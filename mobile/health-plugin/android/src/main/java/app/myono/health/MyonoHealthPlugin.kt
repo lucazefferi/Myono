@@ -31,12 +31,15 @@ import androidx.health.connect.client.records.CyclingPedalingCadenceRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ElevationGainedRecord
 import androidx.health.connect.client.records.ExerciseLap
+import androidx.health.connect.client.records.ExerciseRouteResult
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord
 import androidx.health.connect.client.records.PowerRecord
+import androidx.health.connect.client.records.Record as HealthRecord
 import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.SleepSessionRecord
+import androidx.health.connect.client.records.SpeedRecord
 import androidx.health.connect.client.records.StepsCadenceRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
@@ -70,12 +73,16 @@ import kotlinx.coroutines.*
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import kotlin.reflect.KClass
+import org.json.JSONObject
 
 /**
- * Foreground summaries, and since 05/12 the heart rate of a workout averaged over a few seconds ([readHeartRate]). No
- * route, write or raw-sample health API crosses the bridge, nor the package of the app that recorded a workout: only a
- * brand from a closed list ([brandOf]). The one thing that runs in the background is the GPS of a run the athlete started
- * (lotto 5, 15/10: [RunTrackingService]), and its points go to the run page only - never to the network from here.
+ * Foreground summaries, the heart rate of a workout averaged over a few seconds ([readHeartRate], 05/12), and since 13/12
+ * every series of a workout bucketed the same way ([readWorkoutSeries]). A workout's route is read on the device for its
+ * altitude and distance only: no coordinate, write or raw-sample health API crosses the bridge, nor the package of the
+ * app that recorded a workout: only a brand from a closed list ([brandOf]). The one thing that runs in the background is
+ * the GPS of a run the athlete started (lotto 5, 15/10: [RunTrackingService]), and its points go to the run page only -
+ * never to the network from here.
  */
 @CapacitorPlugin(name = "MyonoHealth")
 class MyonoHealthPlugin : Plugin() {
@@ -89,6 +96,10 @@ class MyonoHealthPlugin : Plugin() {
         const val MAX_HEART_POINTS = 3_600
         /** Un tetto ai battiti letti per un allenamento: un'ultra al secondo ci sta. */
         const val MAX_HEART_SAMPLES = 100_000
+        /** At most this many buckets per workout series, like the heart rate. */
+        const val MAX_SERIES_POINTS = 3_600
+        /** A ceiling on the samples read per record type for one workout's series. */
+        const val MAX_SERIES_SAMPLES = 100_000
         /** A ceiling on the HRV records read for one day: a watch writes a few dozen. */
         const val MAX_HRV_RECORDS = 5_000
         /**
@@ -97,7 +108,7 @@ class MyonoHealthPlugin : Plugin() {
          */
         val BRAND_MARKS = listOf("garmin", "suunto", "polar", "coros", "wahoo", "strava", "zwift")
     }
-    private enum class ReadKind { STEPS, ENERGY, SLEEP, WORKOUTS, HEART_RATE, HEART_DAYS, GRANT }
+    private enum class ReadKind { STEPS, ENERGY, SLEEP, WORKOUTS, HEART_RATE, SERIES, HEART_DAYS, GRANT }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val stepPermissions = setOf(HealthPermission.getReadPermission(StepsRecord::class))
@@ -113,6 +124,19 @@ class MyonoHealthPlugin : Plugin() {
     private val sleepPermissions = setOf(HealthPermission.getReadPermission(SleepSessionRecord::class))
     /** Il battito di un allenamento (05/12): lo stesso permesso che gli allenamenti chiedono gia', nessuna schermata nuova. */
     private val heartRatePermissions = setOf(HealthPermission.getReadPermission(HeartRateRecord::class))
+    /**
+     * Every series of a workout (13/12): the workout permissions plus speed. No route permission: connect-client 1.1.0
+     * has no READ_EXERCISE_ROUTES, so a route is used only when Health Connect already hands it over.
+     */
+    private val seriesPermissions = setOf(
+        HealthPermission.getReadPermission(ExerciseSessionRecord::class),
+        HealthPermission.getReadPermission(HeartRateRecord::class),
+        HealthPermission.getReadPermission(SpeedRecord::class),
+        HealthPermission.getReadPermission(StepsCadenceRecord::class),
+        HealthPermission.getReadPermission(CyclingPedalingCadenceRecord::class),
+        HealthPermission.getReadPermission(PowerRecord::class),
+        HealthPermission.getReadPermission(DistanceRecord::class)
+    )
     /** Resting heart rate and HRV of each day (09/12): Health Connect's HRV is RMSSD. */
     private val heartDayPermissions = setOf(
         HealthPermission.getReadPermission(RestingHeartRateRecord::class),
@@ -222,7 +246,7 @@ class MyonoHealthPlugin : Plugin() {
             // e' il motivo per cui e' un campo in piu' e non un cambio.
             call.resolve(JSObject().put("version", 1).put("provider", "HEALTH_CONNECT")
                 .put("available", status == HealthConnectClient.SDK_AVAILABLE)
-                .put("reads", JSArray().apply { put("steps"); put("energy"); put("sleep"); put("workouts"); put("heartRate"); put("heart") })
+                .put("reads", JSArray().apply { put("steps"); put("energy"); put("sleep"); put("workouts"); put("heartRate"); put("heart"); put("series") })
                 .put("canOpenSettings", true)
                 .put("runTracking", true)
                 .put("updateRequired", status == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED))
@@ -1002,6 +1026,23 @@ class MyonoHealthPlugin : Plugin() {
         beginRead(call, ReadKind.HEART_RATE, heartRatePermissions)
     }
 
+    /**
+     * Every series of one workout the server asked for (13/12): heart rate, speed, cadence, power, altitude and distance,
+     * from any app that wrote to Health Connect, one read at a time like the heart rate.
+     */
+    @PluginMethod
+    fun readWorkoutSeries(call: PluginCall) {
+        try { workoutSpan(call); seriesSessionId(call) } catch (_: Exception) { call.reject("Invalid read window", "INVALID"); return }
+        beginRead(call, ReadKind.SERIES, seriesPermissions)
+    }
+
+    /** The exercise session id the workout was sent with (its metadata.id), or null when the page sent none. */
+    private fun seriesSessionId(call: PluginCall): String? {
+        val id = call.getString("externalId") ?: return null
+        require(id.matches(Regex("[A-Za-z0-9._:-]{1,120}")))
+        return id
+    }
+
     /** Resting heart rate and HRV of each day (09/12), on the server's calendar days. */
     @PluginMethod
     fun readHeartDays(call: PluginCall) {
@@ -1103,6 +1144,8 @@ class MyonoHealthPlugin : Plugin() {
             ReadKind.SLEEP -> if (granted.containsAll(sleepPermissions)) readSleepNow(call)
                 else cancel("PERMISSION")
             ReadKind.HEART_RATE -> if (granted.containsAll(heartRatePermissions)) readHeartRateNow(call)
+                else cancel("PERMISSION")
+            ReadKind.SERIES -> if (granted.any { it in seriesPermissions }) readWorkoutSeriesNow(call, granted)
                 else cancel("PERMISSION")
             ReadKind.HEART_DAYS -> if (granted.any { it in heartDayPermissions }) readHeartDaysNow(call, granted)
                 else cancel("PERMISSION")
@@ -1344,6 +1387,257 @@ class MyonoHealthPlugin : Plugin() {
               catch (_: SecurityException) { if (pending === call) cancel("PERMISSION") }
               catch (_: Exception) { if (pending === call) cancel("READ_FAILED") }
         }
+    }
+
+    /** Per-bucket sums of one series. */
+    private class SeriesBuckets(size: Int) {
+        val sums = DoubleArray(size)
+        val counts = IntArray(size)
+        fun add(index: Int, value: Double) { sums[index] += value; counts[index]++ }
+        fun any() = counts.any { it > 0 }
+        fun mean(index: Int): Double? = if (counts[index] > 0) sums[index] / counts[index] else null
+    }
+
+    /**
+     * One series read from every app, kept apart for the app that recorded the session: when two apps wrote the same
+     * workout (a watch and the phone), the session's own app wins, so samples are not mixed or distance counted twice.
+     */
+    private class SeriesSources(size: Int) {
+        val own = SeriesBuckets(size)
+        val other = SeriesBuckets(size)
+        fun any() = own.any() || other.any()
+        fun chosen() = if (own.any()) own else other
+    }
+
+    /** Metres and covered seconds per bucket, for the cumulative distance and the speed derived from it. */
+    private class SeriesTrack(size: Int) {
+        val meters = DoubleArray(size)
+        val seconds = DoubleArray(size)
+        val seen = BooleanArray(size)
+        fun add(index: Int, metres: Double, covered: Double) { meters[index] += metres; seconds[index] += covered; seen[index] = true }
+        fun any() = seen.any { it }
+    }
+
+    /**
+     * Reads one workout's series into buckets of `step` seconds from its start, like [readHeartRateNow]: the step is five
+     * seconds or wider to stay within [MAX_SERIES_POINTS]. Every series stays null where nothing was recorded, and a value
+     * out of the server's bounds never enters. Health Connect has no ground contact, vertical oscillation or stride length.
+     */
+    private fun readWorkoutSeriesNow(call: PluginCall, granted: Set<String>) {
+        readJob = scope.launch {
+            try {
+                val span = workoutSpan(call)
+                val sessionId = seriesSessionId(call)
+                val result = withTimeout(60_000) {
+                    withContext(Dispatchers.IO) {
+                        workoutSeries(HealthConnectClient.getOrCreate(context), span, sessionId, granted)
+                    }
+                }
+                finish(call, result)
+            } catch (_: TimeoutCancellationException) { if (pending === call) cancel("TIMEOUT") }
+              catch (_: CancellationException) { /* Navigation already rejected the pending call. */ }
+              catch (_: SecurityException) { if (pending === call) cancel("PERMISSION") }
+              catch (_: Exception) { if (pending === call) cancel("READ_FAILED") }
+        }
+    }
+
+    /**
+     * The series themselves. The session (by its id) gives the app that recorded it, the sport for the cadence and the
+     * route: the route's coordinates stay in this function, only altitude and distance numbers leave it. A record type
+     * that fails to read leaves its series null instead of failing the others.
+     */
+    private suspend fun workoutSeries(client: HealthConnectClient, span: WorkoutWindow, sessionId: String?,
+        granted: Set<String>): JSObject {
+        val seconds = Duration.between(span.start, span.end).seconds
+        val step = maxOf(5L, (seconds + MAX_SERIES_POINTS) / MAX_SERIES_POINTS)
+        val size = (seconds / step + 1).toInt()
+        val range = TimeRangeFilter.between(span.start, span.end)
+        fun readable(type: KClass<out HealthRecord>) = HealthPermission.getReadPermission(type) in granted
+        fun bucket(time: Instant): Int? {
+            if (time < span.start || time > span.end) return null
+            val index = (Duration.between(span.start, time).seconds / step).toInt()
+            return if (index in 0 until size) index else null
+        }
+
+        val session = if (sessionId != null && readable(ExerciseSessionRecord::class))
+            orNull { client.readRecord(ExerciseSessionRecord::class, sessionId).record } else null
+        val origin = session?.metadata?.dataOrigin?.packageName
+        fun own(record: HealthRecord) = origin != null && record.metadata.dataOrigin.packageName == origin
+
+        val heart = SeriesSources(size)
+        if (readable(HeartRateRecord::class)) eachRecord(client, HeartRateRecord::class, range) { record ->
+            val into = if (own(record)) heart.own else heart.other
+            for (sample in record.samples) {
+                if (sample.beatsPerMinute !in 25L..250L) continue
+                bucket(sample.time)?.let { into.add(it, sample.beatsPerMinute.toDouble()) }
+            }
+            record.samples.size
+        }
+        val speed = SeriesSources(size)
+        if (readable(SpeedRecord::class)) eachRecord(client, SpeedRecord::class, range) { record ->
+            val into = if (own(record)) speed.own else speed.other
+            for (sample in record.samples) {
+                val value = sample.speed.inMetersPerSecond
+                if (!value.isFinite() || value !in 0.0..30.0) continue
+                bucket(sample.time)?.let { into.add(it, value) }
+            }
+            record.samples.size
+        }
+        // Steps per minute for running and the rest, pedal rpm for cycling; with no session, pedalling only if no steps.
+        val cycling = session?.let { sport(it.exerciseType) == "CYCLING" }
+        val cadence = SeriesSources(size)
+        if (cycling != true && readable(StepsCadenceRecord::class))
+            eachRecord(client, StepsCadenceRecord::class, range) { record ->
+                val into = if (own(record)) cadence.own else cadence.other
+                for (sample in record.samples) {
+                    if (!sample.rate.isFinite() || sample.rate !in 0.0..250.0) continue
+                    bucket(sample.time)?.let { into.add(it, sample.rate) }
+                }
+                record.samples.size
+            }
+        if (cycling != false && !cadence.any() && readable(CyclingPedalingCadenceRecord::class))
+            eachRecord(client, CyclingPedalingCadenceRecord::class, range) { record ->
+                val into = if (own(record)) cadence.own else cadence.other
+                for (sample in record.samples) {
+                    val value = sample.revolutionsPerMinute
+                    if (!value.isFinite() || value !in 0.0..250.0) continue
+                    bucket(sample.time)?.let { into.add(it, value) }
+                }
+                record.samples.size
+            }
+        val power = SeriesSources(size)
+        if (readable(PowerRecord::class)) eachRecord(client, PowerRecord::class, range) { record ->
+            val into = if (own(record)) power.own else power.other
+            for (sample in record.samples) {
+                val value = sample.power.inWatts
+                if (!value.isFinite() || value !in 0.0..2500.0) continue
+                bucket(sample.time)?.let { into.add(it, value) }
+            }
+            record.samples.size
+        }
+
+        // Distance intervals spread over the buckets they cover, in proportion to time.
+        val ownTrack = SeriesTrack(size)
+        val otherTrack = SeriesTrack(size)
+        if (readable(DistanceRecord::class)) eachRecord(client, DistanceRecord::class, range) { record ->
+            val metres = record.distance.inMeters
+            if (metres.isFinite() && metres in 0.0..1_000_000.0) {
+                val into = if (own(record)) ownTrack else otherTrack
+                val total = Duration.between(record.startTime, record.endTime).toMillis()
+                if (total <= 0) bucket(record.startTime)?.let { into.add(it, metres, 0.0) }
+                else {
+                    val from = maxOf(record.startTime, span.start)
+                    val to = minOf(record.endTime, span.end)
+                    val first = bucket(from)
+                    val last = bucket(to)
+                    if (to > from && first != null && last != null) {
+                        for (index in first..last) {
+                            val bucketStart = span.start.plusSeconds(index * step)
+                            val bucketEnd = bucketStart.plusSeconds(step)
+                            val overlap = Duration.between(maxOf(from, bucketStart), minOf(to, bucketEnd)).toMillis()
+                            if (overlap > 0) into.add(index, metres * overlap / total, overlap / 1000.0)
+                        }
+                    }
+                }
+            }
+            1
+        }
+
+        // The route only when Health Connect hands it over; ConsentRequired or NoData leave altitude null.
+        val route = (session?.exerciseRouteResult as? ExerciseRouteResult.Data)?.exerciseRoute?.route.orEmpty()
+            .sortedBy { it.time }
+        val altitude = SeriesBuckets(size)
+        for (point in route) {
+            val metres = point.altitude?.inMeters ?: continue
+            if (!metres.isFinite() || metres !in -500.0..9000.0) continue
+            bucket(point.time)?.let { altitude.add(it, metres) }
+        }
+        var track = if (ownTrack.any()) ownTrack else otherTrack
+        if (!track.any() && route.size > 1) {
+            val fromRoute = SeriesTrack(size)
+            val result = FloatArray(1)
+            for (index in 1 until route.size) {
+                val a = route[index - 1]
+                val b = route[index]
+                val covered = Duration.between(a.time, b.time).toMillis() / 1000.0
+                if (covered <= 0) continue
+                android.location.Location.distanceBetween(a.latitude, a.longitude, b.latitude, b.longitude, result)
+                val metres = result[0].toDouble()
+                if (!metres.isFinite() || metres < 0 || metres / covered > 30) continue
+                bucket(b.time)?.let { fromRoute.add(it, metres, covered) }
+            }
+            track = fromRoute
+        }
+
+        val heartRate = heart.chosen()
+        val speedFound = speed.any()
+        val speedRate = speed.chosen()
+        val cadenceRate = cadence.chosen()
+        val powerRate = power.chosen()
+        val keys = listOf("heartRate", "speed", "cadence", "power", "altitude", "distance")
+        val columns = keys.map { JSArray() }
+        val found = IntArray(keys.size)
+        val offsets = JSArray()
+        var cumulative = 0.0
+        for (index in 0 until size) {
+            cumulative += track.meters[index]
+            val derived = if (track.seen[index] && track.seconds[index] >= 1.0)
+                (track.meters[index] / track.seconds[index]).takeIf { it.isFinite() && it in 0.0..30.0 } else null
+            val values = listOf<Any?>(
+                heartRate.mean(index)?.let { Math.round(it).toInt() },
+                (if (speedFound) speedRate.mean(index) else derived)?.let { Math.round(it * 1000) / 1000.0 },
+                cadenceRate.mean(index)?.let { Math.round(it).toInt() },
+                powerRate.mean(index)?.let { Math.round(it).toInt() },
+                altitude.mean(index)?.let { Math.round(it * 10) / 10.0 },
+                if (track.seen[index] && cumulative.isFinite()) Math.round(cumulative * 10) / 10.0 else null
+            )
+            if (values.all { it == null }) continue
+            offsets.put((index * step).toInt())
+            values.forEachIndexed { column, value ->
+                columns[column].put(value ?: JSONObject.NULL)
+                if (value != null) found[column]++
+            }
+        }
+        val empty = { JSArray().apply { repeat(offsets.length()) { put(JSONObject.NULL) } } }
+        val result = JSObject().put("version", 1).put("provider", "HEALTH_CONNECT").put("step", step.toInt())
+            .put("offsets", offsets)
+        val counts = JSObject()
+        keys.forEachIndexed { column, key -> result.put(key, columns[column]); counts.put(key, found[column]) }
+        for (key in listOf("groundContact", "verticalOscillation", "strideLength")) {
+            result.put(key, empty())
+            counts.put(key, 0)
+        }
+        return result.put("found", counts)
+    }
+
+    /** Every record of one type in the window, from every app, a page at a time up to [MAX_SERIES_SAMPLES] samples. */
+    private suspend fun <T : HealthRecord> eachRecord(client: HealthConnectClient, type: KClass<T>,
+        range: TimeRangeFilter, use: (T) -> Int) {
+        try {
+            var read = 0
+            var pageToken: String? = null
+            do {
+                val response = client.readRecords(ReadRecordsRequest(
+                    recordType = type,
+                    timeRangeFilter = range,
+                    pageSize = 1000,
+                    pageToken = pageToken
+                ))
+                for (record in response.records) read += use(record)
+                pageToken = response.pageToken
+            } while (pageToken != null && response.records.isNotEmpty() && read < MAX_SERIES_SAMPLES)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) { /* This series stays null; the others still arrive. */ }
+    }
+
+    /** A read whose failure means "not there", without swallowing a cancellation. */
+    private suspend fun <T> orNull(read: suspend () -> T): T? = try {
+        read()
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        null
     }
 
     /**

@@ -85,6 +85,47 @@ class HealthSeriesServiceTest {
     }
 
     @Test
+    @DisplayName("ogni serie del telefono arriva: passo dalla velocità, cadenza per gamba, rapporto verticale dalla falcata")
+    void everySeriesOfThePhoneArrives() {
+        when(sources.findObserved(USER, "HEALTHKIT", List.of("watch-1")))
+                .thenReturn(Map.of("watch-1", new Observed(MERGED, observed("watch-1", WATCH_START))));
+        var upload = new HealthSeriesUpload("t", true, "HEALTHKIT", "watch-1", List.of(0, 5),
+                java.util.Arrays.asList(150, null), List.of(3.2, 0.05), List.of(172, 176), List.of(280, 290),
+                List.of(210.5, 211.0), List.of(0.0, 16.0), List.of(240, 250), List.of(80.0, 82.0),
+                java.util.Arrays.asList(1.10, null));
+
+        assertThat(service.save(USER, upload, window())).isEqualTo(TelemetryIntake.Outcome.WRITTEN);
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<ParsedSample>> samples = ArgumentCaptor.forClass(List.class);
+        verify(intake).accept(eq(USER), eq(MERGED), eq(LIVE_START), eq(3700), samples.capture());
+        ParsedSample first = samples.getValue().get(0);
+        assertThat(first.heartRate()).isEqualTo(150);
+        assertThat(first.speedMs()).isEqualTo(3.2f);
+        assertThat(first.paceSecKm()).isCloseTo(312.5f, org.assertj.core.data.Offset.offset(0.01f));
+        assertThat(first.cadence()).as("la corsa si salva per gamba, come un .FIT").isEqualTo(86);
+        assertThat(first.powerWatts()).isEqualTo(280);
+        assertThat(first.altitudeM()).isEqualTo(210.5f);
+        assertThat(first.groundContactMs()).isEqualTo(240);
+        assertThat(first.verticalOscillationMm()).isEqualTo(80f);
+        assertThat(first.verticalRatio()).isCloseTo(7.27f, org.assertj.core.data.Offset.offset(0.01f));
+        ParsedSample second = samples.getValue().get(1);
+        assertThat(second.paceSecKm()).as("fermo: niente passo").isNull();
+        assertThat(second.verticalRatio()).as("senza falcata niente rapporto").isNull();
+        assertThat(second.heartRate()).isNull();
+    }
+
+    @Test
+    @DisplayName("un telefono che non ha trovato niente non scrive, e lo dice")
+    void nothingFoundWritesNothing() {
+        when(sources.findObserved(USER, "HEALTHKIT", List.of("watch-1")))
+                .thenReturn(Map.of("watch-1", new Observed(MERGED, observed("watch-1", WATCH_START))));
+        assertThat(service.save(USER, series("watch-1", List.of(), List.of()), window()))
+                .isEqualTo(TelemetryIntake.Outcome.NOTHING_USABLE);
+        verify(intake, never()).accept(any(), any(), any(), any(), anyList());
+    }
+
+    @Test
     @DisplayName("un id che questo atleta non ha, o fuori dalla lettura, non scrive niente")
     void anUnknownWorkoutWritesNothing() {
         when(sources.findObserved(any(), any(), any())).thenReturn(Map.of());
@@ -145,7 +186,7 @@ class HealthSeriesServiceTest {
     }
 
     private static HealthSeriesUpload series(String id, List<Integer> offsets, List<Integer> beats) {
-        return new HealthSeriesUpload("t", true, "HEALTHKIT", id, offsets, beats);
+        return HealthSeriesUpload.ofHeartRate("t", "HEALTHKIT", id, offsets, beats);
     }
 
     private static HealthWorkoutWindow window() {

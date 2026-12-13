@@ -1,51 +1,91 @@
 package app.myono.dto;
 
 import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.stream.Stream;
 import tools.jackson.databind.annotation.JsonDeserialize;
 
 /**
- * Il battito di un allenamento del telefono, secondo per secondo (05/12, Luca: <i>«Battito e grafici da Salute strada
- * A»</i>): un allenamento per richiesta, dopo il suo riepilogo ({@link HealthWorkoutUpload}). Il telefono lo legge da Salute o
- * da Health Connect e lo riduce lui a medie di qualche secondo, al più {@code TelemetryIntake.MOST_SAMPLES_KEPT}
- * punti: 3.600 coppie stanno sotto i 64 KiB del corpo ({@code HealthRequestFilter.MAX_WORKOUT_BYTES}).
+ * The series of a phone workout, read from Health or Health Connect, whatever device wrote them (05/12 the heart rate;
+ * 13/12 every series the workout has: Luca, «tutti quei grafici dobbiamo tramite Salute o tramite Health Connect
+ * prenderli»). One workout per request, after its summary ({@link HealthWorkoutUpload}); the phone thins the points so
+ * the body stays under {@code HealthRequestFilter.MAX_WORKOUT_BYTES}.
  *
- * <p>Due elenchi della stessa lunghezza, in secondi dall'inizio dell'allenamento come il telefono l'ha mandato e in battiti al
- * minuto; numeri interi veri ({@link HealthWorkoutUpload.StrictInteger}), mai testo o decimali. Nessuna posizione e
- * nessun istante assoluto: l'inizio è quello del riepilogo già arrivato, e l'allenamento lo trova il server dal suo id.
- * Un'app installata prima del 05/12 questa richiesta non la fa.
+ * <p>{@code offsets} are seconds from the workout's start; every other list is optional, as long as the offsets, and
+ * may hold nulls where that series has no reading. Real numbers only ({@link HealthWorkoutUpload.StrictInteger},
+ * {@link HealthWorkoutUpload.StrictDouble}). Cadence is as a phone counts it, both feet for running. No position and
+ * no absolute instant ever: the altitude is the route's height alone, the coordinates stay on the phone. Empty
+ * offsets are the phone saying it found nothing, so the server can write that down.
  */
 public record HealthSeriesUpload(
         @NotBlank @Size(max = 36) String ticket,
         @NotNull @AssertTrue Boolean consent,
         @NotBlank @Pattern(regexp = "HEALTHKIT|HEALTH_CONNECT") String provider,
         @NotBlank @Pattern(regexp = "[A-Za-z0-9._:-]{1,120}") String externalId,
-        @NotNull @Size(min = 1, max = MOST_POINTS)
+        @NotNull @Size(max = MOST_POINTS)
         @JsonDeserialize(contentUsing = HealthWorkoutUpload.StrictInteger.class)
         List<@NotNull @Min(0) @Max(604800) Integer> offsets,
-        @NotNull @Size(min = 1, max = MOST_POINTS)
-        @JsonDeserialize(contentUsing = HealthWorkoutUpload.StrictInteger.class)
-        List<@NotNull @Min(25) @Max(250) Integer> heartRate) {
+        @Size(max = MOST_POINTS) @JsonDeserialize(contentUsing = HealthWorkoutUpload.StrictInteger.class)
+        List<@Min(25) @Max(250) Integer> heartRate,
+        @Size(max = MOST_POINTS) @JsonDeserialize(contentUsing = HealthWorkoutUpload.StrictDouble.class)
+        List<@DecimalMin("0") @DecimalMax("40") Double> speed,
+        @Size(max = MOST_POINTS) @JsonDeserialize(contentUsing = HealthWorkoutUpload.StrictInteger.class)
+        List<@Min(0) @Max(400) Integer> cadence,
+        @Size(max = MOST_POINTS) @JsonDeserialize(contentUsing = HealthWorkoutUpload.StrictInteger.class)
+        List<@Min(0) @Max(3000) Integer> power,
+        @Size(max = MOST_POINTS) @JsonDeserialize(contentUsing = HealthWorkoutUpload.StrictDouble.class)
+        List<@DecimalMin("-500") @DecimalMax("9000") Double> altitude,
+        @Size(max = MOST_POINTS) @JsonDeserialize(contentUsing = HealthWorkoutUpload.StrictDouble.class)
+        List<@DecimalMin("0") @DecimalMax("1000000") Double> distance,
+        @Size(max = MOST_POINTS) @JsonDeserialize(contentUsing = HealthWorkoutUpload.StrictInteger.class)
+        List<@Min(0) @Max(2000) Integer> groundContact,
+        @Size(max = MOST_POINTS) @JsonDeserialize(contentUsing = HealthWorkoutUpload.StrictDouble.class)
+        List<@DecimalMin("0") @DecimalMax("400") Double> verticalOscillation,
+        @Size(max = MOST_POINTS) @JsonDeserialize(contentUsing = HealthWorkoutUpload.StrictDouble.class)
+        List<@DecimalMin("0") @DecimalMax("5") Double> strideLength) {
 
-    /** Come {@code TelemetryIntake.MOST_SAMPLES_KEPT}: il telefono non ne manda di più, e il server non ne tiene di più. */
+    /** As {@code TelemetryIntake.MOST_SAMPLES_KEPT}: the phone sends no more, and the server keeps no more. */
     public static final int MOST_POINTS = 3_600;
 
-    /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
+    /** Copies what it receives, keeping the nulls (DECISIONI 2026-11-13 (17)). */
     public HealthSeriesUpload {
-        offsets = offsets == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(offsets));
-        heartRate = heartRate == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(heartRate));
+        offsets = copy(offsets);
+        heartRate = copy(heartRate);
+        speed = copy(speed);
+        cadence = copy(cadence);
+        power = copy(power);
+        altitude = copy(altitude);
+        distance = copy(distance);
+        groundContact = copy(groundContact);
+        verticalOscillation = copy(verticalOscillation);
+        strideLength = copy(strideLength);
     }
 
-    /** Le due liste vanno in coppia, e i secondi solo avanti: un corpo che non lo fa non è un battito, è un rifiuto. */
+    /** A heart-rate series alone, the shape of the app before 13/12. */
+    public static HealthSeriesUpload ofHeartRate(String ticket, String provider, String externalId,
+            List<Integer> offsets, List<Integer> heartRate) {
+        return new HealthSeriesUpload(ticket, true, provider, externalId, offsets, heartRate,
+                null, null, null, null, null, null, null, null);
+    }
+
+    /** Every list the same length as the offsets, and the seconds only forward: otherwise it is a refusal. */
     @AssertTrue
     public boolean isPaired() {
-        if (offsets == null || heartRate == null || offsets.size() != heartRate.size()) {
+        if (offsets == null) {
+            return false;
+        }
+        boolean sameLength = series().allMatch(list -> list == null || list.size() == offsets.size());
+        if (!sameLength) {
             return false;
         }
         for (int i = 1; i < offsets.size(); i++) {
@@ -54,5 +94,29 @@ public record HealthSeriesUpload(
             }
         }
         return true;
+    }
+
+    /** Which series came with at least one reading, by their JSON names: what the log says was found. */
+    public List<String> found() {
+        List<String> found = new ArrayList<>();
+        String[] names = {"heartRate", "speed", "cadence", "power", "altitude", "distance", "groundContact",
+                "verticalOscillation", "strideLength"};
+        List<List<?>> lists = series().toList();
+        for (int i = 0; i < names.length; i++) {
+            List<?> list = lists.get(i);
+            if (list != null && list.stream().anyMatch(java.util.Objects::nonNull)) {
+                found.add(names[i]);
+            }
+        }
+        return found;
+    }
+
+    private Stream<List<?>> series() {
+        return Stream.of(heartRate, speed, cadence, power, altitude, distance, groundContact, verticalOscillation,
+                strideLength);
+    }
+
+    private static <T> List<T> copy(List<T> list) {
+        return list == null ? null : Collections.unmodifiableList(new ArrayList<>(list));
     }
 }

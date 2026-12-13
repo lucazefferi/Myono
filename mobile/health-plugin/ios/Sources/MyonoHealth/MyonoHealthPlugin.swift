@@ -1,16 +1,18 @@
 import AVFoundation
 import Capacitor
 import CoreImage
+import CoreLocation
 import HealthKit
 import Photos
 import UIKit
 import UserNotifications
 import WebKit
 
-/// Foreground summaries, and since 05/12 the heart rate of a workout averaged over a few seconds (`readHeartRate`). No
-/// write, route or raw-sample health API crosses the bridge, nor the name of the app that recorded a workout: only a brand
-/// from a closed list (`brandOf`). The one thing that runs in the background is the GPS of a run the athlete started
-/// (lotto 5, 15/10: RunTracker), and its points go to the run page only - never to the network from here.
+/// Foreground summaries, and since 05/12 the heart rate of a workout averaged over a few seconds (`readHeartRate`); since
+/// 13/12 every series the watch recorded, averaged the same way (`readWorkoutSeries`). A workout's route is read on the
+/// device for its altitude and distance only: no coordinate, raw sample or write crosses the bridge, nor the name of the
+/// app that recorded a workout: only a brand from a closed list (`brandOf`). The one thing that runs in the background is
+/// the GPS of a run the athlete started (lotto 5, 15/10: RunTracker), and its points go to the run page only - never to the network from here.
 @objc(MyonoHealthPlugin)
 public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "MyonoHealthPlugin"
@@ -22,6 +24,7 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "readEnergy", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readWorkouts", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readHeartRate", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "readWorkoutSeries", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "readHeartDays", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestWorkoutAccess", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openHealthSettings", returnType: CAPPluginReturnPromise),
@@ -565,7 +568,7 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
             // sui metodi: e' il motivo per cui la lista e' un campo in piu' e non un cambio.
             call.resolve(["version": 1, "provider": "HEALTHKIT",
                           "available": HKHealthStore.isHealthDataAvailable(),
-                          "reads": ["steps", "energy", "sleep", "workouts", "heartRate", "heart"],
+                          "reads": ["steps", "energy", "sleep", "workouts", "heartRate", "heart", "series"],
                           "canOpenSettings": true, "runTracking": true])
         }
     }
@@ -590,6 +593,12 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
     /// con le altre (`begin`: una per volta), e solo di quelli che il server ha chiesto.
     @objc func readHeartRate(_ call: CAPPluginCall) {
         DispatchQueue.main.async { self.startHeartRateRead(call) }
+    }
+
+    /// Every series a watch wrote to Health for one workout (13/12): pace, cadence, power, running dynamics, altitude,
+    /// whatever the brand. One read at a time like the others (`begin`); the athlete asked for every chart the watch records.
+    @objc func readWorkoutSeries(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { self.startSeriesRead(call) }
     }
 
     /// Resting heart rate and HRV of each day (09/12): the day's average of each, on the server's calendar days.
@@ -1201,6 +1210,328 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         queries.append(query)
         store.execute(query)
+    }
+
+    // MARK: - The series of a workout (13/12)
+
+    /// One quantity a workout series reads: buckets sum it (steps, distance) or average it (everything else).
+    private struct SeriesKind {
+        let key: String
+        let type: HKQuantityType
+        let unit: HKUnit
+        let sum: Bool
+    }
+
+    /// The state of one series read, on the main queue only. The route's last location lives here and nowhere else:
+    /// it is needed for the distance between fixes, and never leaves this object.
+    private final class SeriesRead {
+        let start: Date
+        let seconds: Double
+        let step: Int
+        let most: Int
+        var workout: HKWorkout?
+        var values: [String: [Int: Double]] = [:]
+        var altitudeSum: [Int: Double] = [:]
+        var altitudeCount: [Int: Int] = [:]
+        var routeMoved: [Int: Double] = [:]
+        var last: CLLocation?
+
+        init(start: Date, end: Date, step: Int, most: Int) {
+            self.start = start
+            self.seconds = end.timeIntervalSince(start)
+            self.step = step
+            self.most = most
+        }
+
+        /// The bucket of a moment; the epsilon keeps a bucket start computed by HealthKit off the previous bucket.
+        func bucket(_ date: Date) -> Int? {
+            let offset = date.timeIntervalSince(start)
+            guard offset >= 0, offset <= seconds else { return nil }
+            let index = Int(offset / Double(step) + 1e-6)
+            return index < most ? index : nil
+        }
+
+        /// How long a bucket really is: the last one ends with the workout.
+        func length(_ index: Int) -> Double? {
+            let value = min(Double(step), seconds - Double(index * step))
+            return value >= 1 ? value : nil
+        }
+
+        /// Altitude per bucket, and the distance between consecutive valid fixes.
+        func add(_ locations: [CLLocation]) {
+            for location in locations {
+                guard let index = bucket(location.timestamp) else { continue }
+                if location.verticalAccuracy >= 0, location.altitude.isFinite {
+                    altitudeSum[index, default: 0] += location.altitude
+                    altitudeCount[index, default: 0] += 1
+                }
+                guard location.horizontalAccuracy >= 0 else { continue }
+                if let previous = last {
+                    let metres = location.distance(from: previous)
+                    if metres.isFinite, metres >= 0 { routeMoved[index, default: 0] += metres }
+                }
+                last = location
+            }
+        }
+    }
+
+    /// The quantities a series reads, only those the running iOS knows: running dynamics from iOS 16, cycling from 17.
+    private func seriesKinds() -> [SeriesKind] {
+        var kinds: [SeriesKind] = []
+        func add(_ key: String, _ identifier: HKQuantityTypeIdentifier, _ unit: HKUnit, sum: Bool = false) {
+            if let type = HKQuantityType.quantityType(forIdentifier: identifier) {
+                kinds.append(SeriesKind(key: key, type: type, unit: unit, sum: sum))
+            }
+        }
+        let perMinute = HKUnit.count().unitDivided(by: .minute())
+        let metresPerSecond = HKUnit.meter().unitDivided(by: .second())
+        add("heartRate", .heartRate, perMinute)
+        add("steps", .stepCount, .count(), sum: true)
+        add("walkRunDistance", .distanceWalkingRunning, .meter(), sum: true)
+        add("cycleDistance", .distanceCycling, .meter(), sum: true)
+        if #available(iOS 16.0, *) {
+            add("runningSpeed", .runningSpeed, metresPerSecond)
+            add("runningPower", .runningPower, .watt())
+            add("groundContact", .runningGroundContactTime, .secondUnit(with: .milli))
+            add("verticalOscillation", .runningVerticalOscillation, .meterUnit(with: .centi))
+            add("strideLength", .runningStrideLength, .meter())
+        }
+        if #available(iOS 17.0, *) {
+            add("cyclingSpeed", .cyclingSpeed, metresPerSecond)
+            add("cyclingCadence", .cyclingCadence, perMinute)
+            add("cyclingPower", .cyclingPower, .watt())
+        }
+        return kinds
+    }
+
+    /// Asks for the workout, its route and every series type in the one sheet, then reads the workout (its sport and
+    /// source), the series and the route, in this order. Any brand: nothing is filtered by the app that wrote it.
+    private func startSeriesRead(_ call: CAPPluginCall) {
+        let rawId = call.getString("externalId")
+        let id = rawId.flatMap { UUID(uuidString: $0) }
+        guard let span = workoutSpan(call), rawId == nil || id != nil
+            else { call.reject("Invalid read window", "INVALID"); return }
+        let kinds = seriesKinds()
+        var own: Set<HKObjectType> = [HKObjectType.workoutType(), HKSeriesType.workoutRoute()]
+        for kind in kinds { own.insert(kind.type) }
+        let asked = askedTypes(call, own: own)
+        // By name, as above.
+        guard begin(call,
+                    confirmed: { [weak self] in
+            guard let self = self else { return }
+            self.store.requestAuthorization(toShare: [], read: asked) { [weak self] completed, error in
+                DispatchQueue.main.async {
+                    guard let self = self, self.pending === call else { return }
+                    guard completed, error == nil else { self.cancelRead("PERMISSION"); return }
+                    let seconds = span.end.timeIntervalSince(span.start)
+                    let step = max(5, Int(((seconds + 1) / Double(self.mostHeartRatePoints)).rounded(.up)))
+                    let read = SeriesRead(start: span.start, end: span.end, step: step, most: self.mostHeartRatePoints)
+                    self.findWorkout(id, read: read, call: call) { [weak self] in
+                        self?.readSeriesKinds(kinds[...], read: read, call: call) { [weak self] in
+                            self?.readRoutes(read, call: call) { [weak self] in
+                                guard let self = self else { return }
+                                self.finish(call, self.seriesResult(read))
+                            }
+                        }
+                    }
+                }
+            }
+        }) else { return }
+    }
+
+    /// The workout the page names by the id `readWorkouts` sent; none found leaves sport and route unknown.
+    private func findWorkout(_ id: UUID?, read: SeriesRead, call: CAPPluginCall, then: @escaping () -> Void) {
+        guard pending === call else { return }
+        guard let id = id else { then(); return }
+        let query = HKSampleQuery(sampleType: HKObjectType.workoutType(), predicate: HKQuery.predicateForObject(with: id),
+                                  limit: 1, sortDescriptors: nil) { [weak self] _, samples, _ in
+            DispatchQueue.main.async {
+                guard let self = self, self.pending === call else { return }
+                read.workout = samples?.first as? HKWorkout
+                then()
+            }
+        }
+        queries.append(query)
+        store.execute(query)
+    }
+
+    /// One bucketed statistic per type, one after another, every source in the window. Where sources overlap (a watch
+    /// and the phone) the workout's own source wins for the whole series when it wrote any, so one chart never mixes
+    /// two devices; otherwise HealthKit's merge of all of them. A type that fails or is denied stays empty.
+    private func readSeriesKinds(_ kinds: ArraySlice<SeriesKind>, read: SeriesRead, call: CAPPluginCall,
+                                 then: @escaping () -> Void) {
+        guard pending === call else { return }
+        guard let kind = kinds.first else { then(); return }
+        var interval = DateComponents()
+        interval.second = read.step
+        let end = read.start.addingTimeInterval(read.seconds)
+        let predicate = HKQuery.predicateForSamples(withStart: read.start, end: end, options: [])
+        let options: HKStatisticsOptions = kind.sum ? [.cumulativeSum, .separateBySource]
+                                                    : [.discreteAverage, .separateBySource]
+        let query = HKStatisticsCollectionQuery(quantityType: kind.type, quantitySamplePredicate: predicate,
+                                                options: options, anchorDate: read.start,
+                                                intervalComponents: interval)
+        query.initialResultsHandler = { [weak self] _, collection, _ in
+            DispatchQueue.main.async {
+                guard let self = self, self.pending === call else { return }
+                let source = read.workout?.sourceRevision.source.bundleIdentifier
+                var mine: [Int: Double] = [:]
+                var all: [Int: Double] = [:]
+                collection?.enumerateStatistics(from: read.start, to: end) { statistics, _ in
+                    guard let index = read.bucket(statistics.startDate) else { return }
+                    let merged = kind.sum ? statistics.sumQuantity() : statistics.averageQuantity()
+                    if let value = self.seriesValue(merged, kind.unit) { all[index] = value }
+                    if let source = source,
+                       let match = statistics.sources?.first(where: { $0.bundleIdentifier == source }) {
+                        let own = kind.sum ? statistics.sumQuantity(for: match) : statistics.averageQuantity(for: match)
+                        if let value = self.seriesValue(own, kind.unit) { mine[index] = value }
+                    }
+                }
+                let chosen = mine.isEmpty ? all : mine
+                if !chosen.isEmpty { read.values[kind.key] = chosen }
+                self.readSeriesKinds(kinds.dropFirst(), read: read, call: call, then: then)
+            }
+        }
+        queries.append(query)
+        store.execute(query)
+    }
+
+    /// A quantity in the unit asked; an incompatible unit would raise an Objective-C exception, so it is checked first.
+    private func seriesValue(_ quantity: HKQuantity?, _ unit: HKUnit) -> Double? {
+        guard let quantity = quantity, quantity.is(compatibleWith: unit) else { return nil }
+        let value = quantity.doubleValue(for: unit)
+        return value.isFinite ? value : nil
+    }
+
+    /// The workout's own routes, oldest first; no workout or no route leaves altitude null.
+    private func readRoutes(_ read: SeriesRead, call: CAPPluginCall, then: @escaping () -> Void) {
+        guard pending === call else { return }
+        guard let workout = read.workout else { then(); return }
+        let order = NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)
+        let query = HKSampleQuery(sampleType: HKSeriesType.workoutRoute(),
+                                  predicate: HKQuery.predicateForObjects(from: workout),
+                                  limit: 20, sortDescriptors: [order]) { [weak self] _, samples, _ in
+            DispatchQueue.main.async {
+                guard let self = self, self.pending === call else { return }
+                let routes = samples as? [HKWorkoutRoute] ?? []
+                self.readRoute(routes[...], read: read, call: call, then: then)
+            }
+        }
+        queries.append(query)
+        store.execute(query)
+    }
+
+    /// The locations of one route arrive in batches until `done`; each batch is folded into altitude and distance
+    /// and dropped. The gap between two routes (a pause) is not counted as distance.
+    private func readRoute(_ routes: ArraySlice<HKWorkoutRoute>, read: SeriesRead, call: CAPPluginCall,
+                           then: @escaping () -> Void) {
+        guard pending === call else { return }
+        guard let route = routes.first else { then(); return }
+        read.last = nil
+        var ended = false
+        let query = HKWorkoutRouteQuery(route: route) { [weak self] _, locations, done, error in
+            DispatchQueue.main.async {
+                guard let self = self, self.pending === call, !ended else { return }
+                read.add(locations ?? [])
+                guard done || error != nil else { return }
+                ended = true
+                self.readRoute(routes.dropFirst(), read: read, call: call, then: then)
+            }
+        }
+        queries.append(query)
+        store.execute(query)
+    }
+
+    private func seriesInt(_ value: Double, _ low: Double, _ high: Double) -> JSValue? {
+        guard let number = boundedInt(value, low, high) else { return nil }
+        return number
+    }
+
+    private func seriesDouble(_ value: Double, _ low: Double, _ high: Double, places: Double) -> JSValue? {
+        guard value.isFinite, value >= low, value <= high else { return nil }
+        return (value * places).rounded() / places
+    }
+
+    /// The page's arrays: one offset per bucket with at least one value, every key the same length, null where a
+    /// series has nothing or a value is out of range. The sport picks the source first; the other is the fallback.
+    private func seriesResult(_ read: SeriesRead) -> JSObject {
+        let cycling = read.workout?.workoutActivityType == .cycling
+        func first(_ keys: [String]) -> [Int: Double] {
+            for key in keys { if let values = read.values[key], !values.isEmpty { return values } }
+            return [:]
+        }
+        var moved = first(cycling ? ["cycleDistance", "walkRunDistance"] : ["walkRunDistance", "cycleDistance"])
+        if moved.isEmpty { moved = read.routeMoved }
+        var speed = first(cycling ? ["cyclingSpeed", "runningSpeed"] : ["runningSpeed", "cyclingSpeed"])
+        if speed.isEmpty {
+            for (index, metres) in moved {
+                if let length = read.length(index) { speed[index] = metres / length }
+            }
+        }
+        let steps = read.values["steps"] ?? [:]
+        let rpm = read.values["cyclingCadence"] ?? [:]
+        var cadence: [Int: Double] = [:]
+        let useSteps = cycling ? rpm.isEmpty : !steps.isEmpty
+        if useSteps {
+            for (index, count) in steps {
+                if let length = read.length(index) { cadence[index] = count * 60 / length }
+            }
+        } else {
+            cadence = rpm
+        }
+        var distance: [Int: Double] = [:]
+        var travelled = 0.0
+        for index in moved.keys.sorted() {
+            guard let metres = moved[index], metres >= 0 else { continue }
+            travelled += metres
+            distance[index] = travelled
+        }
+        var altitude: [Int: Double] = [:]
+        for (index, sum) in read.altitudeSum {
+            if let count = read.altitudeCount[index], count > 0 { altitude[index] = sum / Double(count) }
+        }
+
+        var columns: [String: [Int: JSValue]] = [:]
+        func put(_ key: String, _ source: [Int: Double], _ convert: (Double) -> JSValue?) {
+            var column: [Int: JSValue] = [:]
+            for (index, value) in source {
+                if let out = convert(value) { column[index] = out }
+            }
+            columns[key] = column
+        }
+        put("heartRate", read.values["heartRate"] ?? [:]) { self.seriesInt($0, 25, 250) }
+        put("speed", speed) { self.seriesDouble($0, 0, 30, places: 1000) }
+        put("cadence", cadence) { self.seriesInt($0, 0, 250) }
+        put("power", first(cycling ? ["cyclingPower", "runningPower"] : ["runningPower", "cyclingPower"])) {
+            self.seriesInt($0, 0, 2500)
+        }
+        put("altitude", altitude) { self.seriesDouble($0, -500, 9000, places: 10) }
+        put("distance", distance) { self.seriesDouble($0, 0, 1_000_000, places: 10) }
+        put("groundContact", read.values["groundContact"] ?? [:]) { self.seriesInt($0, 100, 2000) }
+        // HealthKit keeps vertical oscillation in centimetres; the page and the server want millimetres.
+        put("verticalOscillation", read.values["verticalOscillation"] ?? [:]) {
+            self.seriesDouble($0 * 10, 0, 300, places: 10)
+        }
+        put("strideLength", read.values["strideLength"] ?? [:]) { self.seriesDouble($0, 0.2, 3, places: 1000) }
+
+        let keys = ["heartRate", "speed", "cadence", "power", "altitude", "distance", "groundContact",
+                    "verticalOscillation", "strideLength"]
+        var buckets = Set<Int>()
+        for key in keys {
+            if let column = columns[key] { buckets.formUnion(column.keys) }
+        }
+        let ordered = buckets.sorted()
+        let offsets: [Int] = ordered.map { $0 * read.step }
+        var result: JSObject = ["version": 1, "provider": "HEALTHKIT", "step": read.step, "offsets": offsets]
+        var found = JSObject()
+        for key in keys {
+            let column = columns[key] ?? [:]
+            let values: [JSValue] = ordered.map { index -> JSValue in column[index] ?? (NSNull() as JSValue) }
+            result[key] = values
+            found[key] = column.count
+        }
+        result["found"] = found
+        return result
     }
 
     // MARK: - I lap

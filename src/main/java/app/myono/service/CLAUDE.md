@@ -323,7 +323,7 @@ prendeva il posto della corsa; con metà della più lunga, le ripetute chiuse co
 due. E la posizione non arriva mai qui: al server vanno solo i totali.
 
 **Ogni serie secondo per secondo entra da `TelemetryIntake`.** Il `.FIT`, gli screenshot dei grafici, e dal 05/12 il battito
-del telefono (`HealthSeriesService`; la potenza e la cadenza in DA-FARE §22): una porta sola, con le stesse regole - dentro all'allenamento, al più 3.600 punti,
+del telefono (`HealthSeriesService`; dal 13/12 ogni serie, da qualunque orologio, e la pendenza calcolata da `Grade`): una porta sola, con le stesse regole - dentro all'allenamento, al più 3.600 punti,
 niente valori impossibili, una serie sola per allenamento (vince la prima arrivata, sotto un
 lucchetto), e solo la dinamica dell'allenamento, mai la posizione. Chiamare `TelemetryBatchWriter`
 da un'altra parte è saltare le regole: `EverySeriesComesThroughTheIntakeTest` lo rifiuta.

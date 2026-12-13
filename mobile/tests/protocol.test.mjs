@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { validateResult, validateWorkoutResult, validateSleepResult, validateEnergyResult, withEnergy, withTimeout,
   dueForAutoSync, stamped, AUTO_WINDOW_MS, workoutBatches, readsOn, askedOf, readOrder, validateHeartRateResult,
-  validateHeartDaysResult,
+  validateHeartDaysResult, validateWorkoutSeriesResult, thinSeries, SERIES_BYTES,
   seriesToRead, SERIES_PER_READ, MOST_HEART_POINTS, BRANDS } = require('../../src/main/resources/static/js/health-sync.js');
 const windows = [{ date: '2026-09-14' }, { date: '2026-09-15' }];
 
@@ -116,6 +116,32 @@ test('the heart rate of a workout keeps its good points and refuses what is not 
     { ...answer, offsets: many, heartRate: many.map(() => 120) }]) {
     assert.throws(() => validateHeartRateResult(bad, 'HEALTHKIT', workout));
   }
+});
+
+// Ogni serie dell'allenamento (13/12, Luca: «tutti quei grafici [...] da Salute o da Health Connect»), da qualunque
+// dispositivo: un valore fuori misura diventa un buco, un punto senza niente esce, una serie vuota non si manda, gli
+// interi si arrotondano (il server vuole interi veri), e tutto sta nei byte di una richiesta.
+test('every series of a workout keeps its readings, turns the impossible into gaps and fits a request', () => {
+  const answer = { version: 1, provider: 'HEALTH_CONNECT', offsets: [0, 5, 5, 10, 15, 2701],
+    heartRate: [120.4, 300, 121, null, null, 130], speed: [3.1, 3.2, 3.3, null, null, 3.4],
+    power: [null, null, null, null, null, null], altitude: [210.5, 211, 211, 212, null, 213],
+    groundContact: [240.6, 'x', 250, 255, null, 260] };
+  assert.deepEqual(validateWorkoutSeriesResult(answer, 'HEALTH_CONNECT', workout), {
+    offsets: [0, 5, 10], heartRate: [120, null, null], speed: [3.1, 3.2, null], altitude: [210.5, 211, 212],
+    groundContact: [241, null, 255] }, 'il doppione, il punto vuoto e quello fuori dall\'allenamento escono; la potenza vuota non va');
+  assert.deepEqual(validateWorkoutSeriesResult({ version: 1, provider: 'HEALTHKIT', offsets: [] }, 'HEALTHKIT', workout),
+    { offsets: [] }, 'niente trovato: si manda vuoto, e il server lo scrive');
+  for (const bad of [null, { ...answer, version: 2 }, { ...answer, provider: 'HEALTHKIT' },
+    { ...answer, speed: [1] }, { ...answer, offsets: 'x' }]) {
+    assert.throws(() => validateWorkoutSeriesResult(bad, 'HEALTH_CONNECT', workout));
+  }
+  const n = 3600;
+  const long = { offsets: Array.from({ length: n }, (_, i) => i * 2), heartRate: Array(n).fill(150),
+    speed: Array(n).fill(3.456789), altitude: Array(n).fill(1234.56789), distance: Array.from({ length: n }, (_, i) => i * 7.123456) };
+  const thin = thinSeries(long, 3600, SERIES_BYTES);
+  assert.ok(new TextEncoder().encode(JSON.stringify(thin)).length <= SERIES_BYTES, 'sta nei byte');
+  assert.equal(thin.offsets[thin.offsets.length - 1], (n - 1) * 2, 'l\'ultimo punto resta');
+  assert.ok(thin.offsets.length < n && thin.offsets.length === thin.heartRate.length);
 });
 
 test('only the workouts the server asked for are read, newest first and a few per read', () => {

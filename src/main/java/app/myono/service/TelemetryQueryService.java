@@ -136,7 +136,11 @@ public class TelemetryQueryService {
     public TelemetrySeries series(UUID activityId, UUID userId, TelemetryMetric metric) {
         var activity = activities.requireOwned(activityId, userId);
 
-        List<TelemetryQueryRepository.Sample> samples = telemetry.readSeries(activityId, userId, metric);
+        List<TelemetryQueryRepository.Sample> samples = metric == TelemetryMetric.GRADE
+                ? Grade.of(telemetry.readSeries(activityId, userId, TelemetryMetric.ALTITUDE),
+                        telemetry.readSeries(activityId, userId, TelemetryMetric.DISTANCE),
+                        telemetry.readSeries(activityId, userId, TelemetryMetric.SPEED))
+                : telemetry.readSeries(activityId, userId, metric);
         if (metric == TelemetryMetric.PACE) {
             samples = withoutStandingPaces(samples);
         }

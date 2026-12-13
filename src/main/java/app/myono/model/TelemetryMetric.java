@@ -31,7 +31,12 @@ public enum TelemetryMetric {
     /** The oscillation over the step length. */
     VERTICAL_RATIO("vertical_ratio", "%"),
     /** How long the foot stays on the ground each step. */
-    GROUND_CONTACT("ground_contact_ms", "ms");
+    GROUND_CONTACT("ground_contact_ms", "ms"),
+    /**
+     * The slope, in percent (13/12): not a column but worked out from the height and the distance
+     * ({@code Grade}), for a phone workout as for a {@code .FIT}.
+     */
+    GRADE("grade_pct", "%");
 
     private final String column;
     private final String unit;
@@ -39,6 +44,11 @@ public enum TelemetryMetric {
     TelemetryMetric(String column, String unit) {
         this.column = column;
         this.unit = unit;
+    }
+
+    /** True for a series computed from others, which no query reads as a column. */
+    public boolean derived() {
+        return this == GRADE;
     }
 
     /** The database column, safe to place in SQL because it can only come from this enum. */

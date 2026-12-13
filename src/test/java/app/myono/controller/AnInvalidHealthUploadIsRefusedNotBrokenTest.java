@@ -189,9 +189,11 @@ class AnInvalidHealthUploadIsRefusedNotBrokenTest {
     @Test
     @DisplayName("il battito di un allenamento passa la validazione solo come coppie di interi in ordine")
     void theHeartRateIsValidatedLikeEverythingElse() throws Exception {
-        mvc.perform(post("/api/health/series").contentType(MediaType.APPLICATION_JSON)
-                        .content(series("[0,5,10]", "[120,130,140]")))
-                .andExpect(status().isConflict());
+        for (String good : new String[] {series("[0,5,10]", "[120,130,140]"), series("[]", "[]"),
+                series("[0,5]", "[120,null]").replace("}", ",\"speed\":[3.1,2.9],\"altitude\":[210.5,null]}")}) {
+            mvc.perform(post("/api/health/series").contentType(MediaType.APPLICATION_JSON).content(good))
+                    .andExpect(status().isConflict());
+        }
         String many = "[" + String.join(",", java.util.stream.IntStream.range(0, 3601).mapToObj(String::valueOf)
                 .toList()) + "]";
         String manyBeats = "[" + String.join(",", java.util.Collections.nCopies(3601, "120")) + "]";
@@ -203,8 +205,14 @@ class AnInvalidHealthUploadIsRefusedNotBrokenTest {
                 {"[0,5,10]", "[120,130.5,140]"},
                 {"[0,\"5\",10]", "[120,130,140]"},
                 {"[-1,5,10]", "[120,130,140]"},
-                {"[]", "[]"},
                 {many, manyBeats}};
+        for (String other : new String[] {"\"speed\":[3.1]", "\"speed\":[\"3\",2,1]", "\"speed\":[41,2,1]",
+                "\"cadence\":[170.5,170,170]", "\"altitude\":[9001,1,1]", "\"strideLength\":[6,1,1]"}) {
+            mvc.perform(post("/api/health/series").contentType(MediaType.APPLICATION_JSON)
+                            .content(series("[0,5,10]", "[120,130,140]").replace("}", "," + other + "}")))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("INVALID_HEALTH_DATA"));
+        }
         for (String[] one : bad) {
             mvc.perform(post("/api/health/series").contentType(MediaType.APPLICATION_JSON)
                             .content(series(one[0], one[1])))

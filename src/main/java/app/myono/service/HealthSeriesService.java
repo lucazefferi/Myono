@@ -1,11 +1,13 @@
 package app.myono.service;
 
+import app.myono.dto.Cadence;
 import app.myono.dto.HealthSeriesUpload;
 import app.myono.dto.HealthWorkoutUpload;
 import app.myono.dto.HealthWorkoutWindow;
 import app.myono.dto.ParsedSample;
 import app.myono.model.Activity;
 import app.myono.model.PhoneRead;
+import app.myono.model.SportType;
 import app.myono.repository.ActivityRepository;
 import app.myono.repository.ActivitySourceRepository;
 import app.myono.repository.HealthConsentRepository;
@@ -89,7 +91,9 @@ public class HealthSeriesService {
     }
 
     /**
-     * Il battito di un allenamento del telefono, sull'allenamento che lo tiene, dalla porta di tutte le serie.
+     * The series of a phone workout (heart rate, speed, cadence, power, height, running dynamics: whatever the device
+     * wrote to the phone's store), on the workout that holds it, through the door of every series. A read that found
+     * nothing is written to the log and stops there.
      *
      * <p>Lo stesso cancello dei riepiloghi: la lettura spenta in «I tuoi consensi» non scrive niente, e il consenso è
      * quello tenuto dal server, letto qui ({@code readUnderConsent}). L'allenamento lo trova l'id del telefono fra le
@@ -100,7 +104,7 @@ public class HealthSeriesService {
     @Transactional
     public TelemetryIntake.Outcome save(UUID userId, HealthSeriesUpload upload, HealthWorkoutWindow window) {
         if (consents.isOff(userId, PhoneRead.WORKOUTS)) {
-            log.info("Phone heart rate for user {} from {}: not written (the reading is off)", userId, upload.provider());
+            log.info("Phone series for user {} from {}: not written (the reading is off)", userId, upload.provider());
             return TelemetryIntake.Outcome.NOTHING_USABLE;
         }
         if (!consents.readUnderConsent(userId, HealthConsentRepository.WORKOUTS, Instant.now())) {
@@ -112,19 +116,53 @@ public class HealthSeriesService {
                 : activities.findByIdAndUserId(seen.activityId(), userId).orElse(null);
         Instant start = seen == null ? null : seen.activity().startTime();
         if (activity == null || start == null || start.isBefore(window.start()) || start.isAfter(window.end())) {
-            log.info("Phone heart rate for user {} from {}: no workout of this athlete in the read to put it on",
+            log.info("Phone series for user {} from {}: no workout of this athlete in the read to put it on",
                     userId, upload.provider());
             return TelemetryIntake.Outcome.NOTHING_USABLE;
         }
+        List<String> found = upload.found();
+        if (upload.offsets().isEmpty() || found.isEmpty()) {
+            log.info("Phone series on activity {} for user {} from {}: the phone found nothing in its store",
+                    activity.getId(), userId, upload.provider());
+            return TelemetryIntake.Outcome.NOTHING_USABLE;
+        }
+        SportType sport = SportType.normalize(activity.getSportType());
         List<ParsedSample> samples = new ArrayList<>(upload.offsets().size());
         for (int i = 0; i < upload.offsets().size(); i++) {
-            samples.add(new ParsedSample(start.plusSeconds(upload.offsets().get(i)), upload.heartRate().get(i),
-                    null, null, null, null, null, null));
+            samples.add(sampleAt(upload, i, start.plusSeconds(upload.offsets().get(i)), sport));
         }
         TelemetryIntake.Result taken = intake.accept(userId, activity.getId(), activity.getStartTime(),
                 activity.getDurationSeconds(), samples);
-        log.info("Phone heart rate on activity {} for user {} from {}: {} ({} readings)", activity.getId(), userId,
-                upload.provider(), taken.outcome(), taken.written());
+        log.info("Phone series on activity {} for user {} from {}: {} ({} readings; found {})", activity.getId(),
+                userId, upload.provider(), taken.outcome(), taken.written(), String.join(", ", found));
         return taken.outcome();
+    }
+
+    /**
+     * One reading of the phone as a sample. The pace comes from the speed as in a {@code .FIT} (none standing still);
+     * the cadence is stored as the sport stores it ({@link Cadence#asStored}, per leg for running); the vertical ratio
+     * is the oscillation over the stride, as a watch computes it.
+     */
+    static ParsedSample sampleAt(HealthSeriesUpload upload, int i, Instant time, SportType sport) {
+        Float speed = asFloat(at(upload.speed(), i));
+        Float pace = speed == null || speed <= 0.1f ? null : 1000f / speed;
+        Double cadenceRead = at(upload.cadence(), i) == null ? null : at(upload.cadence(), i).doubleValue();
+        Double cadenceStored = Cadence.asStored(sport, cadenceRead);
+        Integer cadence = cadenceStored == null ? null : (int) Math.round(cadenceStored);
+        Float oscillation = asFloat(at(upload.verticalOscillation(), i));
+        Double stride = at(upload.strideLength(), i);
+        Float ratio = oscillation == null || stride == null || stride < 0.2
+                ? null : (float) (oscillation / (stride * 1000) * 100);
+        return new ParsedSample(time, at(upload.heartRate(), i), speed, pace, at(upload.power(), i), cadence,
+                asFloat(at(upload.altitude(), i)), asFloat(at(upload.distance(), i)), oscillation, ratio,
+                at(upload.groundContact(), i));
+    }
+
+    private static <T> T at(List<T> list, int i) {
+        return list == null ? null : list.get(i);
+    }
+
+    private static Float asFloat(Double value) {
+        return value == null ? null : value.floatValue();
     }
 }

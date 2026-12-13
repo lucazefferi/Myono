@@ -805,10 +805,26 @@ dell'allenamento ha il grafico del battito e le zone. Il foglio dei permessi di 
 tipi chiesti con gli allenamenti); cambia la frase del permesso in `prepare.mjs`, che dice anche l'andamento del battito
 (DECISIONI 2026-12-05 (3)).
 
-**Cosa guardare nel registro**: `Phone heart rate on activity … : WRITTEN (n readings)` a ogni serie arrivata, `ALREADY_THERE`
+**Cosa guardare nel registro** (dal 13/12 la riga dice `Phone series on activity …`, 6.1septies): `Phone heart rate on activity … : WRITTEN (n readings)` a ogni serie arrivata, `ALREADY_THERE`
 se l'allenamento l'aveva già (un `.FIT` prima), e `no workout of this athlete in the read` se l'id non corrisponde - solo id,
 mai valori. Il tetto al minuto è quello dei lotti di allenamenti (`WORKOUTS_PER_MINUTE`, sei): tre serie e un lotto per
 lettura ci stanno; un 429 lascia quell'allenamento senza grafico fino all'apertura dopo.
+
+### 6.1septies Ogni serie di un allenamento dal telefono (dal 13/12/2026)
+
+Nessuna migrazione. **Niente da fare a mano sul server**: `POST /api/health/series` accetta da subito gli elenchi nuovi
+(velocità, cadenza, potenza, quota, distanza, dinamica di corsa) e l'invio vuoto; l'app installata manda ancora il solo battito,
+e dal rilascio anche quando non ne trova (DECISIONI 2026-12-13 (5)).
+
+**Serve una versione nuova dell'app, su iPhone e su Android** (`readWorkoutSeries`, non compilata qui: la compila il workflow
+`mobile` sulla PR). **Nella Play Console** la dichiarazione dei permessi di Health Connect aggiunge `READ_SPEED` (velocità), il
+solo permesso nuovo; il primo invio dopo l'aggiornamento apre la schermata di Health Connect per quello. Su iPhone il foglio di
+Salute chiede i tipi nuovi una volta (velocità, potenza e dinamica di corsa, percorso), con la frase che c'è già.
+
+**Cosa guardare nel registro**: `Phone series on activity … : WRITTEN (n readings; found heartRate, speed, …)` dice quali serie il
+telefono ha trovato; `the phone found nothing in its store` dice che nel magazzino, per quell'allenamento, non c'era niente da
+leggere (l'orologio non l'ha scritto, o la lettura è spenta nelle impostazioni del telefono). Solo id e nomi delle serie, mai
+valori.
 
 ### 6.1quinquies AMRAP ed EMOM (V273, dal 04/12/2026)
 
