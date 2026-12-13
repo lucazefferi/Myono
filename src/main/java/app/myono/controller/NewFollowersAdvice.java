@@ -8,9 +8,9 @@ import app.myono.security.CurrentUserProvider;
 import app.myono.service.PeopleService;
 
 /**
- * The new followers on the profile icon and beside «Follower» in the drawer (13/12, Luca: «una notifica in basso a dx sulla
+ * The new followers on the bottom bar's menu icon and beside «Follower» in the drawer (13/12, Luca: «una notifica in basso a dx sulla
  * icona profilo, per ogni nuovo follower»): how many followed since «Follower» was last opened. An advice, like
- * {@link CoachUnreadAdvice}, because the top bar is on every page; one read on the index of the followed, nothing for an
+ * {@link CoachUnreadAdvice}, because the bottom bar is on every page; one read on the index of the followed, nothing for an
  * HTMX request or for whoever is not signed in. «Follower» puts it out itself, after seeing them.
  */
 @ControllerAdvice(annotations = Controller.class)
