@@ -303,14 +303,6 @@ public final class TextLimits {
     /** Ciascuna risposta libera del check-up. */
     public static final int CHECKIN_FEEDBACK = 500;
 
-    // ---------- persone ----------
-
-    /** The user name others search for; {@code users.handle VARCHAR(24)}. */
-    public static final int HANDLE = 24;
-
-    /** A user name as typed: one more than {@link #HANDLE}, for the «@» people write in front of it. */
-    public static final int HANDLE_TYPED = HANDLE + 1;
-
     private TextLimits() {
     }
 

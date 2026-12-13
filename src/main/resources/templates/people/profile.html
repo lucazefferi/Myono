@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  A person's profile (13/12), from a shared link or a row of «Persone»: one main command, and «Togli dai follower» and «Blocca»
+  A person's profile (13/12), from a shared link or a row of «Follower»: one main command, and «Togli dai follower» and «Blocca»
   small underneath. No workouts yet: they come with step 2.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
@@ -21,7 +21,6 @@
         <th:block th:replace="~{fragments/person-face :: face(${who}, true)}"></th:block>
         <h1 class="page-title" th:text="${who.name()}">Marco Rossi</h1>
         <p class="follow-profile-sub">
-            <span th:if="${who.handle() != null}" th:text="'@' + ${who.handle()}">@marco.r</span>
             <span class="follow-profile-back" th:if="${who.followsMe() and !who.iBlocked()}"
                   th:text="#{people.followsYou}">follows you</span>
         </p>

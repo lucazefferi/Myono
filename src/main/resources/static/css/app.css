@@ -23351,8 +23351,8 @@ html.is-typing .actions-bar { visibility: hidden; }
 .plan-weeks-carousel .coming-day.is-rest { padding: 4px 16px; opacity: .7; }
 .plan-weeks-carousel .coming-day-meta.plan-proposal-how { display: block; white-space: normal; line-height: 1.45; }
 
-/* «Persone» (13/12): follow with follow-back. The rows are the house rows; the face is a round initial, the command at the
-   right has a floor so the names line up, and the user name under the name stays as it was typed. */
+/* «Follower» (13/12): follow with follow-back. The rows are the house rows; the face is a round initial, the command at the
+   right has a floor so the names line up, and «Nuovo» under a follower who came since the last visit is in the accent. */
 .follow-search { display: flex; gap: 8px; align-items: center; margin: 0 0 16px; }
 .follow-search input { flex: 1 1 0; min-width: 0; }
 .follow-search .btn { flex: 0 0 auto; }
@@ -23373,7 +23373,6 @@ html.is-typing .actions-bar { visibility: hidden; }
   font-weight: 400;
   color: var(--accent-text);
 }
-.record-sub.follow-handle { text-transform: none; letter-spacing: 0; }
 .follow-act { flex: 0 0 auto; margin: 0 8px 0 0; }
 .follow-act .btn { min-width: 96px; }
 .follow-profile { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
@@ -23388,3 +23387,30 @@ html.is-typing .actions-bar { visibility: hidden; }
 .follow-profile-more .link-button.is-danger { color: var(--danger); border-color: rgba(255, 92, 92, .5); }
 .follow-blocked { margin: 24px 0 0; }
 .follow-blocked > summary { cursor: pointer; color: var(--mut); font-size: 14px; padding: 8px 0; }
+.record-sub.follow-new { color: var(--accent-text); }
+
+/* The new followers' bubble (13/12, Luca: «un'icona uguale a quella di IG»): red, a person and the count, fixed in every
+   palette like a notification. On the profile icon it sits on the bottom right and opens the drawer; in the drawer it sits
+   at the end of «Follower». */
+.follow-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  min-width: 20px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: #ff3040;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.follow-badge svg { flex: 0 0 auto; }
+.top-profile { position: relative; display: inline-flex; flex: 0 0 auto; }
+.top-follow-badge { position: absolute; right: -4px; bottom: -4px; margin: 0; cursor: pointer; text-transform: none;
+  letter-spacing: 0; }
+.menu-panel .menu-followers .follow-badge { flex: 0 0 auto; margin: 0 0 0 8px; }
+.top-follow-badge .follow-badge { height: 16px; min-width: 16px; gap: 0; padding: 0 4px; border-radius: 8px; font-size: 11px; }
+.top-follow-badge .follow-badge svg { width: 9px; height: 9px; }

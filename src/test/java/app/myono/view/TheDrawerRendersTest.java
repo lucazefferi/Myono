@@ -111,7 +111,7 @@ class TheDrawerRendersTest {
         String html = render(AthleteType.HYBRID, "/dashboard");
         String cassetto = html.substring(html.indexOf("<aside class=\"menu-panel\""),
                 html.indexOf("</aside>", html.indexOf("<aside class=\"menu-panel\"")));
-        int voci = cassetto.split("class=\"menu-top\"", -1).length - 1;
+        int voci = cassetto.split("class=\"menu-top[\" ]", -1).length - 1;
         int icone = cassetto.split("<svg[^>]*class=\"ico", -1).length - 1;
         // Sette dal 25/10: la home e i sei gruppi (TheDrawerHasTheMockGroupsTest); erano nove dal 30/09 (la home, cinque
         // gruppi e tre voci di sistema), undici dal taglio 9. Un pavimento: una voce in piu' non fa rosso.

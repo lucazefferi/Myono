@@ -3,11 +3,12 @@ package app.myono.repository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -15,7 +16,7 @@ import app.myono.dto.PeopleMe;
 import app.myono.dto.Person;
 
 /**
- * Who follows whom, who blocked whom, and the user name and link code people are found by (V286, 13/12).
+ * Who follows whom, who blocked whom, the name and link code people are found by, and who is new (V286, V287, 13/12).
  *
  * <p>Every query starts from the athlete asking ({@code viewer}): a person is only ever read when their account is
  * active and neither of the two blocked the other, so a blocked athlete cannot find, open or follow the one who blocked
@@ -39,7 +40,7 @@ public class FollowRepository {
                              WHERE (b.user_id = ? AND b.blocked_id = u.id) OR (b.user_id = u.id AND b.blocked_id = ?))""";
 
     private static final String PERSON = """
-            SELECT u.id, u.profile_code, u.display_name, u.handle,
+            SELECT u.id, u.profile_code, u.display_name,
                    EXISTS (SELECT 1 FROM follows f WHERE f.user_id = ? AND f.followed_id = u.id) AS i_follow,
                    EXISTS (SELECT 1 FROM follows f WHERE f.user_id = u.id AND f.followed_id = ?) AS follows_me,
                    EXISTS (SELECT 1 FROM follow_blocks b WHERE b.user_id = ? AND b.blocked_id = u.id) AS i_blocked,
@@ -52,32 +53,45 @@ public class FollowRepository {
         this.jdbc = jdbc;
     }
 
-    /** The athlete's own line: user name, link code and the three counts, in one query. */
+    /** The athlete's own line: the name, the link code and the three counts, in one query. */
     public PeopleMe me(UUID viewer) {
         return jdbc.queryForObject("""
-                SELECT u.handle, u.profile_code,
+                SELECT u.display_name, u.profile_code,
                        (SELECT count(*) FROM follows f WHERE f.followed_id = u.id AND EXISTS
                          (SELECT 1 FROM users o WHERE o.id = f.user_id AND o.account_status = 'ACTIVE')) AS followers,
                        (SELECT count(*) FROM follows f WHERE f.user_id = u.id AND EXISTS
                          (SELECT 1 FROM users o WHERE o.id = f.followed_id AND o.account_status = 'ACTIVE')) AS following,
                        (SELECT count(*) FROM follow_blocks b WHERE b.user_id = u.id) AS blocked
                   FROM users u WHERE u.id = ?""",
-                (rs, row) -> new PeopleMe(rs.getString("handle"), rs.getString("profile_code"), rs.getInt("followers"),
+                (rs, row) -> new PeopleMe(rs.getString("display_name"), rs.getString("profile_code"), rs.getInt("followers"),
                         rs.getInt("following"), rs.getInt("blocked")), viewer);
     }
 
     /**
-     * Chooses or changes the athlete's user name, or clears it with null.
-     *
-     * @return false when somebody else already has it
+     * How many followed the athlete since they last opened «Follower» (all of them if they never did), the inactive left
+     * out: the count on the profile icon and beside the drawer entry. One read on the index of the followed.
      */
-    public boolean setHandle(UUID viewer, String handle) {
-        try {
-            jdbc.update("UPDATE users SET handle = ? WHERE id = ?", handle, viewer);
-            return true;
-        } catch (DuplicateKeyException taken) {
-            return false;
-        }
+    public int newFollowers(UUID viewer) {
+        Integer count = jdbc.queryForObject("""
+                SELECT count(*) FROM follows f
+                 WHERE f.followed_id = ?
+                   AND f.created_at > COALESCE((SELECT s.followers_seen_at FROM users s WHERE s.id = ?), '-infinity')
+                   AND EXISTS (SELECT 1 FROM users o WHERE o.id = f.user_id AND o.account_status = 'ACTIVE')""",
+                Integer.class, viewer, viewer);
+        return count == null ? 0 : count;
+    }
+
+    /**
+     * Marks the followers as seen now, and says when they had been seen before: whoever followed after that is new on
+     * the page being drawn. Empty when the athlete had never opened «Follower».
+     */
+    public Optional<Instant> seeTheFollowers(UUID viewer) {
+        List<Timestamp> before = jdbc.query("""
+                UPDATE users u SET followers_seen_at = now()
+                  FROM (SELECT followers_seen_at FROM users WHERE id = ?) b
+                 WHERE u.id = ?
+                RETURNING b.followers_seen_at""", (rs, row) -> rs.getTimestamp(1), viewer, viewer);
+        return before.isEmpty() || before.get(0) == null ? Optional.empty() : Optional.of(before.get(0).toInstant());
     }
 
     /**
@@ -93,12 +107,33 @@ public class FollowRepository {
                 FollowRepository::person, viewer, viewer, viewer, code, viewer).stream().findFirst();
     }
 
-    /** The people whose user name starts with what was typed, the viewer and the blocked left out. */
+    /**
+     * The people whose name, the one they signed up with, holds what was typed, the viewer and the blocked left out.
+     * {@code typed} is already folded ({@link #folded}): the name is folded the same way here, case and accents aside.
+     * No index: a substring needs a scan, and a thousand names under a limit is nothing.
+     */
     public List<Person> search(UUID viewer, String typed, int most) {
-        String prefix = typed.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
-        return jdbc.query(PERSON + " NULL::timestamptz AS since FROM users u WHERE u.handle LIKE ? AND u.id <> ? AND "
-                + VISIBLE + " ORDER BY u.handle LIMIT ?",
-                FollowRepository::person, viewer, viewer, viewer, prefix, viewer, viewer, viewer, most);
+        String inside = "%" + typed.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
+        return jdbc.query(PERSON + " NULL::timestamptz AS since FROM users u WHERE translate(lower(u.display_name), '"
+                + ACCENTED + "', '" + PLAIN + "') LIKE ? AND u.id <> ? AND " + VISIBLE + " ORDER BY u.display_name, u.id LIMIT ?",
+                FollowRepository::person, viewer, viewer, viewer, inside, viewer, viewer, viewer, most);
+    }
+
+    /** The accented letters a name folds, one to one with {@link #PLAIN}, the same in SQL and in {@link #folded}. */
+    static final String ACCENTED = "àáâäãåèéêëìíîïòóôöõùúûüýÿñç";
+
+    /** What each letter of {@link #ACCENTED} becomes. */
+    static final String PLAIN = "aaaaaaeeeeiiiiooooouuuuyync";
+
+    /** A name as the search compares it: lowercase, the accents of {@link #ACCENTED} taken off, spaces made one. */
+    public static String folded(String text) {
+        String lower = text.strip().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
+        StringBuilder out = new StringBuilder(lower.length());
+        for (char c : lower.toCharArray()) {
+            int at = ACCENTED.indexOf(c);
+            out.append(at < 0 ? c : PLAIN.charAt(at));
+        }
+        return out.toString();
     }
 
     /** Who follows the viewer, newest first, one page. */
@@ -185,7 +220,7 @@ public class FollowRepository {
     private static Person person(ResultSet rs, int row) throws SQLException {
         Timestamp since = rs.getTimestamp("since");
         return new Person(rs.getObject("id", UUID.class), rs.getString("profile_code"), rs.getString("display_name"),
-                rs.getString("handle"), rs.getBoolean("i_follow"), rs.getBoolean("follows_me"),
+                rs.getBoolean("i_follow"), rs.getBoolean("follows_me"),
                 rs.getBoolean("i_blocked"), since == null ? null : since.toInstant(),
                 rs.getObject("photo_at") == null ? null : rs.getLong("photo_at"));
     }

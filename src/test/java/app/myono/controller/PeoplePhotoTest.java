@@ -40,7 +40,7 @@ class PeoplePhotoTest {
     void aVisibleFace() {
         when(currentUser.get()).thenReturn(new CurrentUser(viewer, "io@example.com", "Io", Role.USER));
         when(people.person(viewer, "0123456789ab")).thenReturn(Optional.of(
-                new Person(marco, "0123456789ab", "Marco", null, false, false, false, null, 1L)));
+                new Person(marco, "0123456789ab", "Marco", false, false, false, null, 1L)));
         when(photos.find(marco)).thenReturn(Optional.of(
                 new ProfilePhoto("image/jpeg", new byte[] {1, 2}, Instant.parse("2026-12-13T10:00:00Z"))));
 
