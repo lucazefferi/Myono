@@ -25,7 +25,8 @@ import tools.jackson.databind.annotation.JsonDeserialize;
  * may hold nulls where that series has no reading. Real numbers only ({@link HealthWorkoutUpload.StrictInteger},
  * {@link HealthWorkoutUpload.StrictDouble}). Cadence is as a phone counts it, both feet for running. No position and
  * no absolute instant ever: the altitude is the route's height alone, the coordinates stay on the phone. Empty
- * offsets are the phone saying it found nothing, so the server can write that down.
+ * offsets are the phone saying it found nothing, so the server can write that down; with {@code failed}, the code of
+ * why the phone could not read at all (13/12: no series ever reached the server, and nothing said where it stopped).
  */
 public record HealthSeriesUpload(
         @NotBlank @Size(max = 36) String ticket,
@@ -52,7 +53,8 @@ public record HealthSeriesUpload(
         @Size(max = MOST_POINTS) @JsonDeserialize(contentUsing = HealthWorkoutUpload.StrictDouble.class)
         List<@DecimalMin("0") @DecimalMax("400") Double> verticalOscillation,
         @Size(max = MOST_POINTS) @JsonDeserialize(contentUsing = HealthWorkoutUpload.StrictDouble.class)
-        List<@DecimalMin("0") @DecimalMax("5") Double> strideLength) {
+        List<@DecimalMin("0") @DecimalMax("5") Double> strideLength,
+        @Pattern(regexp = "[A-Z_]{1,24}") String failed) {
 
     /** As {@code TelemetryIntake.MOST_SAMPLES_KEPT}: the phone sends no more, and the server keeps no more. */
     public static final int MOST_POINTS = 3_600;
@@ -75,7 +77,7 @@ public record HealthSeriesUpload(
     public static HealthSeriesUpload ofHeartRate(String ticket, String provider, String externalId,
             List<Integer> offsets, List<Integer> heartRate) {
         return new HealthSeriesUpload(ticket, true, provider, externalId, offsets, heartRate,
-                null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null);
     }
 
     /** Every list the same length as the offsets, and the seconds only forward: otherwise it is a refusal. */

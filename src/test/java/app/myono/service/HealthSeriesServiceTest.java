@@ -92,7 +92,7 @@ class HealthSeriesServiceTest {
         var upload = new HealthSeriesUpload("t", true, "HEALTHKIT", "watch-1", List.of(0, 5),
                 java.util.Arrays.asList(150, null), List.of(3.2, 0.05), List.of(172, 176), List.of(280, 290),
                 List.of(210.5, 211.0), List.of(0.0, 16.0), List.of(240, 250), List.of(80.0, 82.0),
-                java.util.Arrays.asList(1.10, null));
+                java.util.Arrays.asList(1.10, null), null);
 
         assertThat(service.save(USER, upload, window())).isEqualTo(TelemetryIntake.Outcome.WRITTEN);
 
@@ -122,6 +122,17 @@ class HealthSeriesServiceTest {
                 .thenReturn(Map.of("watch-1", new Observed(MERGED, observed("watch-1", WATCH_START))));
         assertThat(service.save(USER, series("watch-1", List.of(), List.of()), window()))
                 .isEqualTo(TelemetryIntake.Outcome.NOTHING_USABLE);
+        verify(intake, never()).accept(any(), any(), any(), any(), anyList());
+    }
+
+    @Test
+    @DisplayName("una lettura che il telefono non ha potuto fare dice il perché e non scrive niente")
+    void aFailedReadWritesNothing() {
+        when(sources.findObserved(USER, "HEALTHKIT", List.of("watch-1")))
+                .thenReturn(Map.of("watch-1", new Observed(MERGED, observed("watch-1", WATCH_START))));
+        var upload = new HealthSeriesUpload("t", true, "HEALTHKIT", "watch-1", List.of(0), List.of(120),
+                null, null, null, null, null, null, null, null, "PERMISSION");
+        assertThat(service.save(USER, upload, window())).isEqualTo(TelemetryIntake.Outcome.NOTHING_USABLE);
         verify(intake, never()).accept(any(), any(), any(), any(), anyList());
     }
 

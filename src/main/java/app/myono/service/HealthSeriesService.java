@@ -65,13 +65,16 @@ public class HealthSeriesService {
     /**
      * Gli id degli allenamenti di un lotto appena salvato di cui il server vuole il battito: arrivati, senza una serie
      * misurata, i più recenti per primi, al più {@link #MOST_ASKED}. Due allenamenti dello stesso telefono uniti in uno
-     * contano una volta. Due query per il lotto, nessuna per allenamento.
+     * contano una volta. Due query per il lotto, nessuna per allenamento. Il registro dice quante ne chiede (13/12: senza,
+     * non si sapeva se la serie mancava perché il server non la chiedeva o perché il telefono non la leggeva).
      */
     @Transactional(readOnly = true)
     public List<String> wanted(UUID userId, HealthWorkoutUpload upload) {
         List<String> ids = upload.workouts().stream().map(HealthWorkoutUpload.Workout::externalId).toList();
         var observed = sources.findObserved(userId, upload.provider(), ids);
         if (observed.isEmpty()) {
+            log.info("Phone series for user {} from {}: none asked, no workout of the upload is known", userId,
+                    upload.provider());
             return List.of();
         }
         Set<UUID> wanting = intake.wantingSeries(userId,
@@ -87,6 +90,8 @@ public class HealthSeriesService {
                         result.add(workout.externalId());
                     }
                 });
+        log.info("Phone series for user {} from {}: {} asked, {} of {} workouts still without a series", userId,
+                upload.provider(), result.size(), wanting.size(), observed.size());
         return result;
     }
 
@@ -118,6 +123,11 @@ public class HealthSeriesService {
         if (activity == null || start == null || start.isBefore(window.start()) || start.isAfter(window.end())) {
             log.info("Phone series for user {} from {}: no workout of this athlete in the read to put it on",
                     userId, upload.provider());
+            return TelemetryIntake.Outcome.NOTHING_USABLE;
+        }
+        if (upload.failed() != null) {
+            log.info("Phone series on activity {} for user {} from {}: the phone could not read it ({})",
+                    activity.getId(), userId, upload.provider(), upload.failed());
             return TelemetryIntake.Outcome.NOTHING_USABLE;
         }
         List<String> found = upload.found();
