@@ -61392,8 +61392,8 @@ seguire, chi ha 16-17 anni si cerca per nome, al più 500 persone seguite (*«1 
 
 **Il passo 1, fatto oggi: chi segue chi, e come ci si trova.**
 - `/persone`, nel menu laterale: la ricerca, il proprio nome utente con «Condividi il profilo», «Ti seguono» e «Segui» a
-  pagine da dieci. Sulle righe «Ricambia», «Segui già» (che smette) e la X che toglie un follower; «Blocca» sta nel profilo,
-  sotto «Altro», perché non si tocchi per sbaglio.
+  pagine da dieci. Sulle righe «Ricambia», «Segui già» (che smette) e la X che toglie un follower; «Blocca» sta in fondo al
+  profilo, piccolo e con la conferma, perché non si tocchi per sbaglio.
 - Il link del profilo porta un codice a caso per account (`users.profile_code`), mai l'id: un link inoltrato non dice niente
   di interno, e funziona anche per chi non ha un nome utente.
 - Il nome utente (`users.handle`) è unico, minuscolo, 3-24, e si cambia al più dieci volte al giorno (`RateLimiter`); la
