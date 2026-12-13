@@ -50,7 +50,7 @@
     <!--/* `assessHere`: l'allenamento in cima, di cui parla «Valuta questo allenamento» (02/12): la sua quarta casella è il
          bottone (fourthTile). */-->
     <th:block th:each="done, doneAt : ${latest.sessions()}">
-        <th:block th:with="block=${done}, withDate=true, assessHere=${doneAt.first}">
+        <th:block th:with="block=${done}, assessHere=${doneAt.first}">
             <th:block th:replace="~{fragments/last-session :: sessionBlock}"></th:block>
         </th:block>
     </th:block>
@@ -61,25 +61,6 @@
          nell'app: dal browser il telefono non si legge. */-->
     <p class="muted last-session-garmin" th:if="${nativeApp == true}" th:text="#{phone.garminHint}">Using a Garmin?</p>
 
-    <!--/*
-      ---------- il giorno prima: una riga-piega ----------
-
-      Una riga, come nel mock A scelto da Luca il 27/09: sopra, piccolo, «Il giorno prima»; sotto il
-      giorno per esteso e quanti allenamenti ha, «Giovedì 24 settembre · 1 allenamento»; una freccia
-      sola in fondo, che gira quando la piega e' aperta (la disegna il foglio di stile, e nel markup
-      non ce n'e' una seconda).
-
-      SUPERATO «› ALTRI 1 gio 24 set ⌄», del 20/09: un conteggio al posto della parola «espandi», con
-      la data accanto. Il conteggio resta - il numero e' la ragione per premerla, e un controllo che
-      conta quello che nasconde non si legge come un titolo - ma «altri» non diceva di cosa, e le
-      frecce erano due: «non mi piace "altri" perche' di fianco c'e' la data con un altro simbolo
-      espandi» (Luca, 27/09). Ora dice il giorno e «allenamento», accordato nel pacchetto.
-
-      Resta un <details>: si apre anche senza script.
-
-      The link out is inside, at the foot: /sessions is where the rest of the history is, and it is
-      the answer to "and before these" rather than to "what did I just do".
-    */-->
     <!--/* SUBITO SOTTO L'ULTIMA SEDUTA, SOPRA «IL GIORNO PRIMA» (Davide, 22/11: «Il commento nella home deve stare sopra alla
          carta che dice [...] la volta precedente»): il commento è di questa seduta, e sotto al giorno prima si leggeva come suo. */-->
     <!--/*
@@ -95,53 +76,96 @@
     <!--/* Sotto il commento non c'è più la richiesta degli screenshot (28/11, Luca: tolta, con la tessera del caricamento
          che dice «del dispositivo»): dal 22/11 c'era per l'ultimo allenamento con la sola distanza, il tempo e il passo, e
          ripeteva quello che la tessera sopra fa già. */-->
-    <details class="last-session-more" th:if="${earlier != null}">
-        <summary>
-            <span class="last-session-fold">
-                <span class="last-session-fold-label" th:text="#{lastSession.before}">The day before</span>
-                <!--/* In due pezzi che non cedono: a 360 «Giovedì 24 settembre · 1 allenamento» non sta
-                     in una riga, e va a capo fra il giorno e il conteggio, non dentro a «1 allenamento».
-                     Il punto lo scrive il foglio di stile sul conteggio, e a capo non pende. */-->
-                <span class="last-session-fold-day">
-                    <span th:text="${#strings.capitalize(when.formatDate(earlier.day(), 'EEEE d MMMM'))}">Thursday 24 September</span>
-                    <span class="last-session-fold-count"
-                          th:text="#{lastSession.before.count(${earlier.count()})}">1 workout</span>
-                </span>
-            </span>
-        </summary>
-
+    <!--/* The day before as small cards, one per workout (13/12, Luca: «L'allenamento precedente così fa schifo, sistema con
+         icona, disciplina, data e anteprima palestra o corsa»): the sport, its name, day · time · source on one line and the
+         preview on the right - the silhouettes of a gym workout, the heart line of the others. No fold: it was a row that
+         opened the same big blocks as the day on top. Share and the X are on the workout's page. */-->
+    <div class="last-session-before" th:if="${earlier != null}">
+        <p class="last-session-before-head"><span th:text="#{lastSession.before}">The day before</span>
+            <span class="last-session-before-day"
+                  th:text="${when.formatDate(earlier.day(), 'EEEE d MMMM')}">Thursday 24 September</span></p>
         <th:block th:each="race : ${earlier.races()}">
-            <th:block th:with="raced=${race}, withDate=true">
-                <th:block th:replace="~{fragments/last-session :: raceBlock}"></th:block>
+            <th:block th:with="raced=${race}">
+                <th:block th:replace="~{fragments/last-session :: miniRace}"></th:block>
             </th:block>
         </th:block>
         <th:block th:each="done : ${earlier.sessions()}">
-            <th:block th:with="block=${done}, withDate=true">
-                <th:block th:replace="~{fragments/last-session :: sessionBlock}"></th:block>
+            <th:block th:with="block=${done}">
+                <th:block th:replace="~{fragments/last-session :: miniBlock}"></th:block>
             </th:block>
         </th:block>
-
         <!--/* Straight to the full history, which is where the rest of them are. */-->
-        <a class="btn btn-secondary" th:href="@{/sessions}"
+        <a class="btn btn-secondary last-session-all" th:href="@{/sessions}"
            th:text="#{lastSession.allHistory}">All workouts</a>
-    </details>
+    </div>
 
-    <!--/* I fogli di «Carica foto o file .FIT», uno per allenamento, FUORI dalla piega: un foglio dentro a un <details>
-         chiuso non si disegna, e senza script ?dati=id di un allenamento del giorno prima arriverebbe aperto in una piega
-         chiusa. */-->
+    <!--/* The sheets of «Carica screen o file .FIT», one per workout of the day on top: the small cards of the day before
+         have no upload (13/12), it is on the workout's page. */-->
     <th:block th:each="done : ${latest.sessions()}">
         <th:block th:replace="~{fragments/last-session :: addDataSheet(${done.activity().id()},
                   ${done.activity().sportType()}, ${done.activity().startTime()}, '/dashboard#last-session', null)}"></th:block>
     </th:block>
-    <th:block th:if="${earlier != null}">
-        <th:block th:each="done : ${earlier.sessions()}">
-            <th:block th:replace="~{fragments/last-session :: addDataSheet(${done.activity().id()},
-                      ${done.activity().sportType()}, ${done.activity().startTime()}, '/dashboard#last-session', null)}"></th:block>
-        </th:block>
-    </th:block>
 
 </section>
 
+
+<!--/* «Oggi», «Ieri» or «10 dic» for a moment, in the athlete's zone (13/12). `today` is the athlete's own day (ThemeAdvice). */-->
+<span th:fragment="dayWord(moment)"
+      th:with="isToday=${today != null and when.isOn(moment, today)},
+               isYesterday=${today != null and when.isOn(moment, today.minusDays(1))}"
+      th:text="${isToday} ? #{lastSession.today} : (${isYesterday} ? #{lastSession.yesterday} : ${when.format(moment, 'd MMM')})">Today</span>
+
+<!--/*
+  A workout of the day before as a small card (13/12): the sport, the name, day · time · source on one line, and on the right
+  the preview - the flat silhouettes of the muscles, or the heart line - when there is one. The whole card opens the workout,
+  like the name of the big one. It reads `block` (LastSessionCard) from the context.
+*/-->
+<a th:fragment="miniBlock" class="last-session-mini" th:href="@{${block.detailsHref()}}">
+    <span class="last-session-ico sport-ink" th:attr="data-sport=${block.sportSuffix()}">
+        <th:block th:replace="~{fragments/icons :: icon(${block.iconName()})}"></th:block>
+    </span>
+    <span class="last-session-mini-text">
+        <span class="last-session-mini-name"
+              th:text="${block.ownName()} ?: #{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}">Run</span>
+        <span class="last-session-mini-sub">
+            <span><th:block th:replace="~{fragments/last-session :: dayWord(${block.activity().startTime()})}"></th:block><th:block
+                  th:text="' · ' + ${when.format(block.activity().startTime(), 'HH:mm')}"> · 07:12</th:block></span>
+            <span class="last-session-mini-src" th:text="#{${block.activity().sourceKey()}}">Garmin</span>
+        </span>
+    </span>
+    <span class="last-session-mini-preview is-muscles" th:if="${block.muscles() != null}" th:with="map=${block.muscles()}">
+        <svg th:each="view : ${ {'front', 'back'} }" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+             th:with="w=${map.width(view, false)}, h=${map.height(view, false)}"
+             th:attr="viewBox='0 0 ' + ${w} + ' ' + ${h}">
+            <image x="0" y="0" th:attr="href=@{${map.image(view, false)}}, width=${w}, height=${h}"/>
+            <path th:each="shape : ${map.shapes(view, false)}" th:attr="d=${shape.path()}, fill=${shape.colour()}"/>
+        </svg>
+    </span>
+    <span class="last-session-mini-preview is-heart" th:if="${block.muscles() == null and block.heart() != null}">
+        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"
+             th:attr="viewBox=${block.heart().viewBox()}">
+            <path th:attr="d=${block.heart().path()}"/>
+        </svg>
+    </span>
+</a>
+
+<!--/* A race or a test of the day before, as the same small card (13/12): it opens its result, like the big row; on the
+     right the time written, when there is one. It reads `raced` (FinishedRace) from the context. */-->
+<a th:fragment="miniRace" class="last-session-mini" th:href="@{/programma(risultato=${raced.event().id()})} + '#gare'">
+    <span class="last-session-ico sport-ink" th:attr="data-sport=${raced.event().sportSuffix()}">
+        <th:block th:replace="~{fragments/icons :: icon('race-flag')}"></th:block>
+    </span>
+    <span class="last-session-mini-text">
+        <span class="last-session-mini-name" th:text="${raced.event().title()}">Mezza di Verona</span>
+        <span class="last-session-mini-sub">
+            <span th:text="${when.formatDate(raced.event().eventOn(), 'd MMM')}
+                           + (${raced.event().startsAt() != null} ? ' · ' + ${raced.startsAtLabel()} : '')">27 set · 09:30</span>
+            <span class="last-session-mini-src"
+                  th:text="#{'event.kind.' + ${raced.event().kind().messageSuffix()}}">Gara</span>
+        </span>
+    </span>
+    <span class="last-session-mini-time" th:if="${raced.time() != null}" th:text="${raced.time()}">1:42:07</span>
+</a>
 
 <!--/*
   La quarta casella di un allenamento (02/12, Luca: «Box valutazione allenamento fallo diventare bottone con simbolo AI
@@ -171,11 +195,7 @@
 </th:block>
 
 <!--/*
-  One workout: its row, and its four figures.
-
-  A fragment because the card draws it in two places - the last day at the top, the day before it
-  inside the fold - and two copies of a block carrying a delete form is two blocks that will
-  disagree. `withDate` says which of the two: inside the fold the row says the day too.
+  One workout of the day on top: its row, and its figures. The day before draws small cards instead (miniBlock, 13/12).
 */-->
 <div th:fragment="sessionBlock" class="last-session-block">
 
@@ -229,13 +249,16 @@
                      dove. Quello che non ci sta va a capo dove non si vede, e il punto che separa lo
                      scrive il foglio di stile sul pezzo che separa. Corta e senza anno: «24 SET 09:10».
                      La data per esteso c'e' gia' in cima, o sulla riga della piega. */-->
+                <!--/* Day, source and time on ONE line (13/12, Luca: «le informazioni sotto mettile tutte su una riga»): «Oggi»,
+                     «Ieri» or «10 dic», then where it came from - «Garmin», «Myono+Garmin», «Myono+Salute» (05/12; the key is
+                     ActivitySummary.sourceKey) - then the time, the piece that leaves where the line is short (at 360 beside
+                     the three commands). */-->
                 <span class="record-sub last-session-sub">
-                    <span><th:block th:if="${withDate}" th:text="${when.format(block.activity().startTime(), 'EEE d MMM')} + ' · '">lun 14 set · </th:block><th:block
-                          th:text="${when.format(block.activity().startTime(), 'HH:mm')}">07:12</th:block></span>
-                    <!--/* Da dove viene: «Garmin», «Myono+Garmin», «Myono+Salute» (05/12, Luca: «Etichetta myono+salute o
-                         myono+garmin, myono+suunto ecc»). La chiave la sceglie ActivitySummary.sourceKey. */-->
+                    <span th:replace="~{fragments/last-session :: dayWord(${block.activity().startTime()})}">Today</span>
                     <span class="last-session-source"
                           th:text="#{${block.activity().sourceKey()}}">Salute</span>
+                    <span class="last-session-time"
+                          th:text="${when.format(block.activity().startTime(), 'HH:mm')}">07:12</span>
                 </span>
             </span>
         </a>
@@ -320,7 +343,8 @@
         <!--/* The silhouettes in place of the tonnage (13/12, Luca: «anziché tonnellaggio metti anteprima silouette, solo
              silouette e colori»): the card's flat figures, front and back, without words; a tap opens the large map on the
              workout's page. Without a map - nothing placed on a muscle, or a gym workout from a watch - the tonnage stays. */-->
-        <li class="metric metric-muscles" th:if="${block.muscles() != null}" th:with="map=${block.muscles()}">
+        <li th:fragment="musclesTile" class="metric metric-muscles" th:if="${block.muscles() != null}"
+            th:with="map=${block.muscles()}">
             <a class="metric-muscles-open" th:href="@{${block.musclesHref()}}" th:attr="aria-label=#{musclemap.open}">
                 <svg th:each="view : ${ {'front', 'back'} }" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
                      th:with="w=${map.width(view, false)}, h=${map.height(view, false)}"
@@ -375,7 +399,9 @@
         <!--/* The heart-rate line in a tile of its own, before «Valuta questo allenamento» (13/12, Luca: «il bottone
              valutazione si sposti a dx e il grafico del battito venga mostrato nella casella in cui era, come ora mostriamo
              anteprima muscoli»): the shape alone, a tap opens the workout's charts. Without readings there is no tile. */-->
-        <li class="metric metric-heart" th:if="${block.heart() != null}">
+        <!--/* A CrossFit workout done here draws its muscles in that place, from its blocks (13/12). */-->
+        <li th:replace="~{fragments/last-session :: musclesTile}"></li>
+        <li class="metric metric-heart" th:if="${block.muscles() == null and block.heart() != null}">
             <a class="metric-heart-open" th:href="@{${block.heartHref()}}" th:attr="aria-label=#{lastSession.heart.open}">
                 <span class="metric-label"><span th:replace="~{fragments/icons :: icon('heart')}"></span><span th:text="#{lastSession.heart}">Heart rate</span></span>
                 <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"

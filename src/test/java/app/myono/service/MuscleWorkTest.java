@@ -14,6 +14,8 @@ import app.myono.dto.CatalogExercise;
 import app.myono.dto.CatalogExercise.Muscle;
 import app.myono.dto.MuscleMap;
 import app.myono.model.Limb;
+import app.myono.model.TrainingPlanBlock;
+import app.myono.model.WorkoutBlockLog;
 import app.myono.model.WorkoutExerciseLog;
 import app.myono.model.WorkoutSession;
 
@@ -113,5 +115,42 @@ class MuscleWorkTest {
         assertThat(MuscleMap.colour(0, 10)).isEqualTo("#96b88c");
         assertThat(MuscleMap.colour(10, 10)).isEqualTo("#e81c24");
         assertThat(MuscleMap.colour(3.5, 10)).isEqualTo("#eecd53");
+    }
+
+    private WorkoutBlockLog block(Integer reps, String kg, boolean done) {
+        WorkoutBlockLog block = session.addBlock(UUID.randomUUID(), TrainingPlanBlock.Kind.WORK, null, null, null, null, null,
+                true);
+        var rep = block.addRep(UUID.randomUUID(), new TrainingPlanBlock.SetPlan(null, null, null, null, null, null, reps,
+                kg == null ? null : new BigDecimal(kg)));
+        if (done) {
+            rep.toggle();
+        }
+        return block;
+    }
+
+    /**
+     * CrossFit by its blocks (13/12, Luca: «muscoli anche su CrossFit»): a ticked set of a block that names an exercise of the
+     * catalogue lifts its planned reps × kg, the body weight without a load, once per round of an AMRAP; a block without reps,
+     * or not ticked, lifts nothing.
+     */
+    @Test
+    @DisplayName("un WOD lavora sui muscoli dei suoi blocchi del catalogo, giri compresi")
+    void aWodLiftsByItsBlocks() {
+        WorkoutBlockLog thrusters = block(10, "40", true);
+        WorkoutBlockLog situps = block(20, null, true);
+        situps.getReps().get(0).roundsDone(3);
+        WorkoutBlockLog notDone = block(10, "100", false);
+        WorkoutBlockLog forTime = block(null, null, true);
+        Map<WorkoutBlockLog, CatalogExercise> known = Map.of(thrusters, SQUAT, situps, CRUNCH, notDone, SQUAT, forTime, SQUAT);
+
+        MuscleMap map = MuscleWork.of(List.of(), e -> Optional.empty(), e -> Map.of(),
+                List.of(thrusters, situps, notDone, forTime), b -> Optional.ofNullable(known.get(b)), new BigDecimal("75"),
+                false).orElseThrow();
+
+        assertThat(map.totalKg()).as("10 × 40, e 20 × 75 per tre giri").isEqualTo(400 + 4500);
+        assertThat(map.groups()).extracting(MuscleMap.Group::muscle)
+                .containsExactly(Muscle.ABDOMINALS, Muscle.QUADRICEPS, Muscle.GLUTES);
+        assertThat(MuscleWork.of(List.of(), e -> Optional.empty(), e -> Map.of(), List.of(thrusters),
+                b -> Optional.empty(), null, false)).as("un blocco senza esercizio del catalogo non porta niente").isEmpty();
     }
 }

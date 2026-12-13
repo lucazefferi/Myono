@@ -122,18 +122,18 @@ class WeekVerdictWordingTest {
     }
 
     /**
-     * La riga-piega del giorno prima sulla carta «Ultima sessione» (27/09): «Giovedì 24 settembre · 1
-     * allenamento». Era «Altri 1», che non accordava niente perché non diceva di cosa; ora dice
-     * «allenamento», e un giorno con un allenamento solo è il caso di tutti i giorni. Dal 04/10 dice
-     * «attività»: il giorno prima può essere quello di una gara, e la sezione si chiama «Attività recenti».
+     * Quanti blocchi ha una scheda, sulla riga di una scheda a blocchi: «1 blocco», «nessun blocco». Fino al 13/12 questa prova
+     * guardava il conteggio della piega del giorno prima su «Attività recenti» («1 attività»), che se n'è andata con la piega:
+     * la regola delle chiavi contate resta, su un'altra chiave.
      */
     @Test
-    @DisplayName("the day before on the home card reads \"1 attività\", and \"2 attività\"")
-    void theDayBeforeAgrees() {
-        assertThat(render(IT, "lastSession.before.count", 1)).isEqualTo("1 attività");
-        assertThat(render(IT, "lastSession.before.count", 2)).isEqualTo("2 attività");
-        assertThat(render(Locale.ENGLISH, "lastSession.before.count", 1)).isEqualTo("1 activity");
-        assertThat(render(Locale.ENGLISH, "lastSession.before.count", 3)).isEqualTo("3 activities");
+    @DisplayName("the blocks of a plan read \"1 blocco\", \"2 blocchi\", and none")
+    void theBlocksAgree() {
+        assertThat(render(IT, "plan.blocks.count", 0)).isEqualTo("nessun blocco");
+        assertThat(render(IT, "plan.blocks.count", 1)).isEqualTo("1 blocco");
+        assertThat(render(IT, "plan.blocks.count", 2)).isEqualTo("2 blocchi");
+        assertThat(render(Locale.ENGLISH, "plan.blocks.count", 1)).isEqualTo("1 block");
+        assertThat(render(Locale.ENGLISH, "plan.blocks.count", 3)).isEqualTo("3 blocks");
     }
 
     /**

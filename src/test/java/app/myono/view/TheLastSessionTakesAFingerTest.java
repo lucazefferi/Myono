@@ -23,23 +23,18 @@ import app.myono.view.Cascade.Winner;
  * Ordine: condividi, grafici, x»</i>. Tre comandi piccoli in coda a una riga sono tre bersagli da
  * mancare, e una regola scritta dopo con un altro selettore - {@code .record-tile .orb-x}, 34 per 30,
  * c'e' gia' - li rimpicciolirebbe senza che una prova che cerca «una regola con 44» se ne accorga. Quindi
- * si chiede alla cascata ({@link Cascade}), sulla catena vera: la riga in cima e quella dentro alla
- * piega aperta del giorno prima, con e senza script.
- *
- * <p>E la piega del giorno prima ha <b>una freccia sola</b>: <i>«non mi piace "altri" perché di fianco
- * c'è la data con un altro simbolo espandi»</i> - erano due, un «›» davanti e la «v» delle pieghe dopo.
+ * si chiede alla cascata ({@link Cascade}), sulla catena vera: la riga in cima a ogni allenamento, con e senza
+ * script, e dal 13/12 le carte piccole del giorno prima.
  */
 class TheLastSessionTakesAFingerTest {
 
     private static final List<El> CARD = Cascade.chain("html", "body", "main.app-shell",
             "section#last-session.card.last-session");
 
-    /** La riga in cima, e quella dentro alla piega aperta del giorno prima. */
+    /** La riga in cima a ogni allenamento dell'ultimo giorno: il giorno prima, dal 13/12, sono carte piccole senza comandi. */
     private static List<List<El>> rows() {
         List<El> top = with(CARD, El.of("div.last-session-block"));
-        List<El> fold = with(with(CARD, El.of("details.last-session-more[open]")), El.of("div.last-session-block"));
-        return List.of(with(top, El.of("div.record-tile.last-session-row").at(true, false)),
-                with(fold, El.of("div.record-tile.last-session-row").at(true, false)));
+        return List.of(with(top, El.of("div.record-tile.last-session-row").at(true, false)));
     }
 
     private static List<El> link(List<El> row) {
@@ -100,7 +95,7 @@ class TheLastSessionTakesAFingerTest {
     }
 
     @Test
-    @DisplayName("il margine sta sul collegamento e non sulla tessera, in cima e nella piega")
+    @DisplayName("il margine sta sul collegamento e non sulla tessera")
     void theMarginIsOnTheLink() throws IOException {
         Cascade css = Cascade.app();
         for (Context context : List.of(Context.PHONE, Context.PHONE_WITHOUT_SCRIPT)) {
@@ -275,44 +270,23 @@ class TheLastSessionTakesAFingerTest {
     }
 
     /**
-     * <b>Una freccia sola</b>, in fondo alla riga-piega, che gira quando la piega è aperta; e niente
-     * binario: dentro ci sono righe della stessa carta, e i sedici punti del binario erano i punti che il
-     * nome «Trail e trekking» chiede a 360 (lo stesso caso di «e altri N» dei pasti, 26/09).
+     * <b>Una carta piccola del giorno prima è un bersaglio solo</b> (13/12): un collegamento alto almeno 72, che non si
+     * stringe sotto i 44 di un dito, con la fonte grigia come quella delle righe grandi; e il giorno, la fonte e l'ora su una
+     * riga sola, che non va a capo.
      */
     @Test
-    @DisplayName("la piega del giorno prima ha una freccia sola, che gira, e nessun binario")
-    void theFoldHasOneArrow() throws IOException {
+    @DisplayName("una carta del giorno prima è un collegamento solo, alto più di un dito, e la riga piccola non va a capo")
+    void theDayBeforeCardIsOneTarget() throws IOException {
         Cascade css = Cascade.app();
-        List<El> closed = with(with(CARD, El.of("details.last-session-more")), El.of("summary").at(true, false));
-        List<El> open = with(with(CARD, El.of("details.last-session-more[open]")), El.of("summary").at(true, false));
-        for (List<El> summary : List.of(closed, open)) {
-            Winner before = css.winner(summary, "content", Context.PHONE, "::before");
-            assertThat(before == null || "none".equals(before.value()))
-                    .as("nessun segno davanti: «%s»", before == null ? null : before.selector()).isTrue();
-            assertThat(value(css, summary, "justify-content", Context.PHONE))
-                    .as("il giorno a sinistra, la freccia in fondo").isEqualTo("space-between");
+        List<El> mini = with(with(CARD, El.of("div.last-session-before")), El.of("a.last-session-mini"));
+        List<El> sub = with(with(mini, El.of("span.last-session-mini-text")), El.of("span.last-session-mini-sub"));
+        for (Context context : List.of(Context.PHONE, Context.PHONE_WITHOUT_SCRIPT)) {
+            assertThat(value(css, mini, "display", context)).isEqualTo("flex");
+            assertThat(px(css, mini, "min-height", context)).isGreaterThanOrEqualTo(72);
+            assertThat(value(css, sub, "white-space", context)).isEqualTo("nowrap");
+            assertThat(value(css, with(sub, El.of("span.last-session-mini-src")), "color", context))
+                    .as("la fonte").isEqualTo("var(--mut)");
         }
-        Winner after = css.winner(closed, "content", Context.PHONE, "::after");
-        assertThat(after).as("la freccia").isNotNull();
-        assertThat(after.value()).isEqualTo("\"\"");
-        assertThat(css.winner(open, "transform", Context.PHONE, "::after").value())
-                .as("aperta, la freccia gira")
-                .isNotEqualTo(css.winner(closed, "transform", Context.PHONE, "::after").value());
-
-        // Il punto fra il giorno e il conteggio lo scrive il foglio sul conteggio, nel margine davanti: a
-        // 360 il conteggio va a capo intero, e il punto resta fuori dalla colonna, che taglia.
-        List<El> column = with(closed, El.of("span.last-session-fold"));
-        List<El> count = with(with(column, El.of("span.last-session-fold-day")),
-                El.of("span.last-session-fold-count").at(false, true));
-        assertThat(css.winner(count, "content", Context.PHONE, "::before").value()).isEqualTo("\"\\00b7\"");
-        assertThat(value(css, column, "overflow", Context.PHONE)).isEqualTo("hidden");
-        assertThat(value(css, with(column, El.of("span.last-session-fold-day")), "flex-wrap", Context.PHONE))
-                .isEqualTo("wrap");
-
-        List<El> fold = with(CARD, El.of("details.last-session-more[open]"));
-        Integer rail = Cascade.px(css.winner(fold, "padding-left", Context.PHONE));
-        assertThat(rail == null || rail == 0).as("nessun rientro del binario: %s", rail).isTrue();
-        assertThat(value(css, fold, "border-left", Context.PHONE)).isIn(null, "0", "none");
     }
 
     /**

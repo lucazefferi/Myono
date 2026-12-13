@@ -672,6 +672,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-13 (2) — Le figure piatte della mappa hanno un nome nuovo: il telefono teneva la sagoma bianca di prima sotto i muscoli nuovi
 - 2026-12-13 (4) — «Attività recenti»: nel blocco della palestra le sagome dei muscoli al posto del tonnellaggio
 - 2026-12-13 (10) — «Attività recenti»: nel blocco di una corsa la linea del battito, e «Valuta questo allenamento» passa a destra
+- 2026-12-13 (11) — «Attività recenti» ridisegnata: una riga giorno · fonte · ora, il giorno prima a tessere piccole con l'anteprima, e la mappa dei muscoli anche sul CrossFit
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
 
 ### Nutrizione, peso, check-up e salute
@@ -61571,3 +61572,41 @@ muscoli lavorati per palestra»*.
 collegamento ai grafici, niente casella senza letture), vista rossa togliendo la casella dal template, e
 `tooFewReadingsDrawNothing`; `TheTelemetryReadsAsItWasRecordedIT.theHeartRatesOfTheCardInOneRead` sul database vero (solo le
 letture, i secondi per allenamento, fuori l'allenamento di un altro atleta).
+
+## 2026-12-13 (11) — «Attività recenti» ridisegnata: una riga giorno · fonte · ora, il giorno prima a tessere piccole con l'anteprima, e la mappa dei muscoli anche sul CrossFit
+
+Luca, con due catture della carta: *«Sposta queste informazioni più a destra, icona compresa che non è allineata alle Box
+sotto, le informazioni sotto mettile tutte su una riga (data orario e fonte) / Migliora la grafica di tutta la scheda ultimi
+allenamenti con ottima mobile [...] L'allenamento precedente così fa schifo, sistema [...] con icona, disciplina, data e
+anteprima palestra o corsa (anteprima battito va anche su allenamenti di Hyrox e OCR e trail, muscoli anche su CrossFit e
+calistenics)»*. Mock approvato con «Via, implementa e unisci».
+
+- **La testa di un allenamento** è allineata al bordo delle caselle sotto, e la riga piccola è una sola: il giorno
+  («Oggi», «Ieri», altrimenti «10 dic», `lastSession.today`, `lastSession.yesterday`), la fonte e l'ora. A 360 punti cede
+  l'ora, che è il pezzo che si legge meno. Le caselle hanno l'etichetta su una riga con i puntini e il numero a 20 punti.
+- **Il giorno prima è fatto di tessere piccole** (`last-session :: miniBlock`, `miniRace`): sopra «Il giorno prima ·» e la
+  data per intero; una tessera per allenamento, alta 72, con la sagoma, il nome, giorno · ora · fonte e a destra l'anteprima
+  - le sagome dei muscoli per palestra e CrossFit, la linea del battito per gli altri - e la tessera intera apre
+  l'allenamento. In fondo «Tutti gli allenamenti» (`/sessions`). Fino a oggi era una riga-piega che apriva gli stessi blocchi
+  grandi di oggi, con le caselle e i comandi.
+- **I comandi e il caricamento restano solo sugli allenamenti di oggi**: le tessere del giorno prima non hanno condividi, X
+  né «Carica screen o file .FIT», e il foglio (`addDataSheet`) si scrive solo per quelli di oggi. Sulla pagina
+  dell'allenamento il caricamento c'è.
+- **Il CrossFit fatto in app ha la mappa dei muscoli** (regola scelta da Claude, da confermare con Davide): ogni ripetizione
+  spuntata di un blocco che nomina un esercizio del catalogo (`catalogId`, o il titolo riconosciuto; le stazioni no) solleva
+  ripetizioni del piano × chili (il peso del corpo senza carico) × giri (un AMRAP con i giri scritti; altrimenti uno), divisi
+  fra i muscoli come per la palestra (`MuscleWork.of`, principale 1, aiuto ½). Una ripetizione senza ripetizioni nel piano non
+  solleva niente, e un esercizio del catalogo a tempo o a distanza si salta: una stima, non un'invenzione. La mappa compare
+  sulla carta e nella pagina della seduta (`WorkoutSessionController.addMuscleMap`).
+- Il calisthenics la mappa l'aveva già: è una palestra con il luogo «Calisthenics». L'anteprima del battito su Hyrox, OCR e
+  trail c'era già, quando arrivano le letture.
+- **Scostamenti dal mock**, detti a Luca prima: niente giorno della settimana nella riga di oggi; a 360 cede l'ora; l'icona
+  non ha un disco colorato; le tessere del giorno prima non hanno condividi, X né «›».
+- Non si fa: la stessa forma nello storico allenamenti, che ha le sue righe.
+
+**Prove**: `LastSessionLayoutTest` (la riga giorno < fonte < ora, `theDayBeforeIsSmallCards` al posto della piega),
+`TheLastSessionTakesAFingerTest.theDayBeforeCardIsOneTarget` (la tessera è un bersaglio solo, alta almeno 72),
+`DashboardShapeTest.oneDayIsOpenAndTheDayBeforeIsSmallCards`, `TheWorkoutSaysWhereItsDetailsAreTest.theDayBeforeIsSmallCards`, `ARaceIsARecentActivityTest`, `AWorkoutTakesItsWatchDataTest`
+(il foglio solo per oggi), `MuscleWorkTest.aWodLiftsByItsBlocks`, vista rossa togliendo i blocchi dal conto.
+`WeekVerdictWordingTest` è passata da `lastSession.before.count`, tolta con la piega, a `plan.blocks.count`. Catture della
+carta vera a 360 e 390, in Bento e in Galassia.

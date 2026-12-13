@@ -2969,6 +2969,16 @@ informativo senza vendor lock-in.
   > **[v4.716] (2026-12-05)** Al posto della carta «Vedi i grafici», i grafici sono disegnati nella pagina della seduta, già
   > aperti, gli stessi della pagina dell'allenamento; la carta «Dall'orologio» sopra ha il testo piccolo.
   > `docs/DECISIONI.md`, 2026-12-05 (4).
+  >
+  > **[v4.789] (2026-12-13)** Sotto il nome una riga sola: il giorno («Oggi», «Ieri» o «10 dic»), la fonte e l'ora; a 360
+  > punti, se non ci sta, cede l'ora. Le caselle hanno l'etichetta su una riga e il numero più grande. **Il giorno prima non
+  > è più una riga-piega** che apriva gli stessi blocchi grandi: sotto la carta di oggi c'è «Il giorno prima · sabato 12
+  > dicembre» e una tessera piccola per allenamento, con la sagoma, il nome, giorno · ora · fonte e a destra l'anteprima
+  > (le sagome dei muscoli di una palestra o di un CrossFit, la linea del battito degli altri); la tessera apre
+  > l'allenamento. In fondo «Tutti gli allenamenti» porta allo storico. Il caricamento di screen e `.FIT` e il foglio sono
+  > solo sugli allenamenti di oggi: quelli di prima si caricano dalla loro pagina. **E il CrossFit fatto in app ha la mappa
+  > dei muscoli**, sulla carta e nella sua pagina, dai blocchi che nominano un esercizio del catalogo. `docs/DECISIONI.md`,
+  > 2026-12-13 (11).
 - **[v3.12] (2026-09-23) Il menu laterale ha in testata la foto del profilo e il nome** (solo il
   primo, al posto di «MENU»), con l'iniziale quando la foto non c'è; la foto si carica solo quando
   il menu si apre. Le voci di primo livello hanno la loro icona, bianca o nera secondo il tema.

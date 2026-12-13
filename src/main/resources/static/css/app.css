@@ -4308,10 +4308,6 @@ body button.keyboard-done.is-android:active { background: #4a5151; }
 .load-estimate-note { margin-top: 8px; font-size: 13px; }
 .load-estimate-note a { margin-left: 4px; }
 
-/* La piega del giorno prima, sulla carta dell'ultima sessione: dal 27/09 una riga-piega, nel blocco
-   «la carta dell'ultima sessione» in fondo al foglio. */
-
-.last-session-more .btn { margin-top: 8px; }
 
 /* The chat page gives the thread the screen. On the dashboard it had whatever was left under a bar
    chart, which is not a place to read six sentences. */
@@ -12247,13 +12243,11 @@ body.is-dragging-session * {
   text-align: right;
 }
 .card-fold > summary::-webkit-details-marker,
-.advice-more > summary::-webkit-details-marker,
-.last-session-more > summary::-webkit-details-marker { display: none; }
+.advice-more > summary::-webkit-details-marker { display: none; }
 .card-fold > summary:hover,
 .advice-more > summary:hover { color: var(--accent); }
 .card-fold > summary:focus-visible,
 .advice-more > summary:focus-visible,
-.last-session-more > summary:focus-visible,
 .diet-today-fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* Le quattro che non avevano una freccina se la prendono qui: il segno e' del controllo, non della
@@ -12264,7 +12258,6 @@ body.is-dragging-session * {
    e la v e' tornata quella di tutte le altre - la parola accanto, "leggi tutto", basta da sola a
    dire cosa succede a premerla. */
 .advice-more > summary::after,
-.last-session-more > summary::after,
 .diet-today-fold > summary::after {
   content: "";
   flex: 0 0 auto;
@@ -12276,10 +12269,9 @@ body.is-dragging-session * {
   transition: transform .15s ease;
 }
 .advice-more[open] > summary::after,
-.last-session-more[open] > summary::after,
 .diet-today-fold[open] > summary::after { transform: rotate(-135deg) translateY(3px); }
 @media (prefers-reduced-motion: reduce) {
-  .advice-more > summary::after, .last-session-more > summary::after,
+  .advice-more > summary::after,
   .diet-today-fold > summary::after { transition: none; }
 }
 
@@ -17325,15 +17317,16 @@ button.plan-create-remove-exercise.badge-delete {
   gap: 0;
   margin-top: 16px;
 }
+/* The sport's icon at the tiles' left edge, 16 from the frame (13/12, Luca: «icona compresa che non è allineata alle Box
+   sotto»): it sat at 8. */
 .record-tile.last-session-row > .record-open {
   align-self: stretch;
-  gap: 4px;
-  padding: 16px 0 16px 8px;
+  gap: 8px;
+  padding: 16px 0 16px 16px;
 }
 .record-tile.last-session-row .record-what { font-size: 15px; }
 /* Two workouts of the same day are two framed cards, 16 apart. */
-.last-session-block + .last-session-block,
-.last-session-more > .last-session-block { margin-top: 16px; }
+.last-session-block + .last-session-block { margin-top: 16px; }
 /* ONE WORKOUT, ONE CARD (11/12, Luca: «rendi un po' più evidente che è una scheda unica con varie informazioni», then «non è
    abbastanza evidente»): a face, the edge and the shadow of a card round the row, the four tiles and the upload, and the row
    keeps only a line under it. The written exception to «a card inside a card has no face». The frame sits as far from the
@@ -17347,11 +17340,11 @@ button.plan-create-remove-exercise.badge-delete {
   --solid: var(--surface-2);
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
 }
-/* The head of the card says the day and the time, and under it where the workout came from: «MYONO+GARMIN» beside the day
-   did not fit at 360. */
-.last-session-block:not(.last-session-race) .last-session-sub { height: auto; }
-.last-session-block:not(.last-session-race) .last-session-source { flex-basis: 100%; }
-.last-session-block:not(.last-session-race) .last-session-source::before { content: none; }
+/* The head of the card says day, source and time on ONE line (13/12, Luca: «data orario e fonte» on one line; until then
+   the source had a line of its own, «MYONO+GARMIN» beside «24 SET 09:10» did not fit at 360): «OGGI · MYONO+GARMIN · 16:27»,
+   tighter letters, and the time is the piece that goes where it is not seen when the line is short. */
+.last-session-block:not(.last-session-race) .last-session-sub { font-size: 11.5px; letter-spacing: .4px; }
+.last-session-time::before { content: "\00b7\00a0"; margin-left: .35em; color: var(--mut2); }
 .last-session-block > .record-tile.last-session-row {
   margin: 0 -16px;
   border: 0;
@@ -17360,7 +17353,8 @@ button.plan-create-remove-exercise.badge-delete {
   background: none;
   box-shadow: none;
 }
-.last-session-ico .ico { width: 22px; height: 22px; }
+.last-session-ico { flex: 0 0 24px; display: grid; place-items: center; }
+.last-session-ico .ico { width: 24px; height: 24px; }
 /* La riga di una gara finita (04/10) non ha la X: tutta la riga porta al suo risultato. Senza una corsa
    collegata non ha nessun comando in coda, e il nome si ferma a dieci punti dal bordo, come davanti alla
    sagoma; con la corsa porta condividi e grafici, come la riga di un allenamento. */
@@ -17454,64 +17448,71 @@ button.plan-create-remove-exercise.badge-delete {
 /* «Usi un Garmin?» under the last workout's card: 16 from the frame, like the tiles from it (11/12). */
 .last-session > p.muted.last-session-garmin { margin: 16px 4px 0; }
 
-/* LA PIEGA DEL GIORNO PRIMA E' UNA RIGA: sopra, piccolo, «Il giorno prima»; sotto il giorno e quanti
-   allenamenti; una freccia sola in fondo, quella delle pieghe (la disegna ::after nel gruppo delle
-   pieghe di testo), che gira aperta. Era «› ALTRI 1 gio 24 set ⌄», due frecce: «non mi piace "altri"
-   perche' di fianco c'e' la data con un altro simbolo espandi».
+/* THE TILES OF A WORKOUT (13/12, Luca: «migliora la grafica di tutta la scheda»): the label on one line, the figure larger. */
+.last-session-block .metric { padding: 16px 8px 16px 16px; }
+.last-session-block .metric-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 11px; letter-spacing: .3px; }
+.last-session-block .metric-value { font-size: 20px; letter-spacing: -.4px; }
 
-   NIENTE BINARIO: dentro ci sono righe della stessa carta, e i sedici punti del rientro erano i punti
-   del nome a 360 (come «e altri N» dei pasti). */
-.last-session-more { margin-top: 16px; padding-top: 4px; border-top: 1px solid var(--line-soft); }
-.last-session-more > summary {
+/* THE DAY BEFORE AS SMALL CARDS (13/12, Luca: «L'allenamento precedente così fa schifo»): over them a small line with the
+   day, then one framed card per workout - the face of the big ones, 12 high padding - with the sport, the name, day · time ·
+   source on one line and the preview on the right. It was a fold that opened the same big blocks. */
+.last-session-before { margin-top: 24px; }
+.last-session-before-head {
+  margin: 0 4px 8px;
+  font-family: var(--cond);
+  font-size: 12px;
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  color: var(--mut2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.last-session-before-day { color: var(--mut); }
+.last-session-before-day::before { content: "\00b7\00a0"; color: var(--mut2); }
+.last-session-mini {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 16px;
-  min-height: 56px;
-  padding: 4px 0;
+  min-height: 72px;
+  margin: 8px -4px 0;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface-2) 92%, transparent);
+  --solid: var(--surface-2);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
   color: var(--ink);
-  cursor: pointer;
-  list-style: none;
+  text-decoration: none;
 }
-.last-session-fold {
+.last-session-mini-text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.last-session-mini-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; }
+.last-session-mini-sub {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
   overflow: hidden;
-}
-.last-session-fold-label {
+  white-space: nowrap;
   font-family: var(--cond);
   font-size: 11.5px;
-  letter-spacing: 1.2px;
+  letter-spacing: .4px;
   text-transform: uppercase;
   color: var(--mut2);
 }
-/* Il giorno e il conteggio: due pezzi che non cedono, e a 360 il conteggio va a capo intero
-   («Mercoledì 23 settembre · 2 allenamenti» chiede circa 280 punti e ne ha 255). IL PUNTO LO SCRIVE IL
-   FOGLIO, nello spazio prima del conteggio: la riga sta 1,2em a sinistra della colonna, ogni pezzo ha
-   1,2em di margine, e il punto sta in quel margine - accanto al giorno sulla stessa riga, fuori dalla
-   colonna (che taglia) quando il conteggio comincia la riga sua. Non pende e non apre una riga. */
-.last-session-fold-day {
-  display: flex;
-  flex-wrap: wrap;
-  margin-left: -1.2em;
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 1.3;
+.last-session-mini-sub > span:first-child { flex: none; }
+.last-session-mini-src { overflow: hidden; text-overflow: ellipsis; color: var(--mut); }
+.last-session-mini-src::before { content: "\00b7\00a0"; margin-left: .35em; color: var(--mut2); }
+.last-session-mini-preview { flex: none; display: flex; align-items: center; gap: 4px; }
+.last-session-mini-preview.is-muscles svg { display: block; width: auto; height: 48px; }
+.last-session-mini-preview.is-heart svg { display: block; width: 64px; height: 32px; overflow: visible; }
+.last-session-mini-preview.is-heart path {
+  fill: none;
+  stroke: #ff1e8e;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
 }
-.last-session-fold-day > * { flex: none; margin-left: 1.2em; }
-.last-session-fold-count::before {
-  content: "\00b7";
-  display: inline-block;
-  width: 1.2em;
-  margin-left: -1.2em;
-  text-align: center;
-}
-/* La V sulla riga del giorno (Luca, 29/09: «le V che aprono le schede, allineate tra loro e allineate verticalmente al testo a cui
-   fanno riferimento»): in basso, dove sta «Venerdi' 25 settembre · 1 allenamento» (15 di corpo, riga da 19,5) e non a meta' fra
-   l'occhiello e il giorno; e alla distanza dal bordo della V di «In programma» (misurata nel browser). */
-.last-session-more > summary::after { color: var(--accent-text); align-self: flex-end; margin: 0 -1px 4px 0; }
+.last-session-mini-time { flex: none; font-size: 15px; }
+.last-session-all { display: flex; width: 100%; margin-top: 16px; justify-content: center; }
 
 /* Il «+» sotto la testata dello storico: la stessa scatola della home, alta 44 (sulla home e' 37, in
    una carta: in DA-FARE §23). E' un collegamento, quindi niente sottolineatura. */
