@@ -22,6 +22,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import app.myono.dto.MedicalReport;
 import app.myono.dto.ReportDraft;
+import app.myono.dto.TextLimits;
 import app.myono.exception.NotFoundException;
 import app.myono.model.BodyArea;
 import app.myono.security.CurrentUserProvider;
@@ -133,6 +134,7 @@ public class MedicalReportController {
             return next;
         }
         redirect.addFlashAttribute("reportSaved", true);
+        redirect.addFlashAttribute("reportInjury", saved.injuryKey());
         return "redirect:/referti/" + saved.reportId();
     }
 
@@ -144,14 +146,15 @@ public class MedicalReportController {
             throw new NotFoundException("referto");
         }
         ReportDraft typed = draftOf(form);
-        String errorKey = reports.edit(currentUser.get().id(), reportId, typed, athlete.now().today(),
+        MedicalReportService.Saved saved = reports.edit(currentUser.get().id(), reportId, typed, athlete.now().today(),
                 LocaleContextHolder.getLocale());
-        if (errorKey != null) {
-            redirect.addFlashAttribute("reportSaveError", errorKey);
+        if (saved.errorKey() != null) {
+            redirect.addFlashAttribute("reportSaveError", saved.errorKey());
             redirect.addFlashAttribute("reportSheet", typed);
             return "redirect:/referti/" + reportId + "?modifica#controlla";
         }
         redirect.addFlashAttribute("reportEdited", true);
+        redirect.addFlashAttribute("reportInjury", saved.injuryKey());
         return "redirect:/referti/" + reportId;
     }
 
@@ -230,7 +233,17 @@ public class MedicalReportController {
         BodyArea area = BodyArea.from(form.get("area")).orElse(null);
         return new ReportDraft(form.get("name"), MedicalReport.Kind.of(form.get("kind")), area,
                 BodyArea.Side.from(form.get("side")).orElse(BodyArea.Side.NONE), dateOf(form.get("takenOn")),
-                dateOf(form.get("reportedOn")), form.get("center"), form.get("body"), idOf(form.get("injury")));
+                dateOf(form.get("reportedOn")), form.get("center"), form.get("body"), idOf(form.get("injury")),
+                newInjuryOf(form));
+    }
+
+    /** The injury to open (13/12): its name when the box is ticked, "" for the zone's, null when it is not ticked. */
+    static String newInjuryOf(Map<String, String> form) {
+        if (!"true".equals(form.get("newInjury"))) {
+            return null;
+        }
+        String name = form.get("newInjuryName");
+        return name == null ? "" : TextLimits.clip(TextLimits.oneLine(name), TextLimits.INJURY_NAME);
     }
 
     private static LocalDate dateOf(String iso) {

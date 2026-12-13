@@ -169,6 +169,14 @@ public class MedicalReportRepository {
                 report.injuryId(), userId, report.body(), report.body(), userId, report.id()) == 1;
     }
 
+    /** Links a report to an injury of the same athlete (13/12, the injury its saving opened). */
+    public boolean linkInjury(UUID userId, UUID reportId, UUID injuryId) {
+        return jdbc.update("""
+                UPDATE medical_reports SET injury_id = (SELECT i.id FROM athlete_injuries i WHERE i.id = ? AND i.user_id = ?)
+                WHERE user_id = ? AND id = ?
+                """, injuryId, userId, userId, reportId) == 1;
+    }
+
     /** Scrive la spiegazione di un referto. */
     public boolean setExplanation(UUID userId, UUID reportId, String explanation, Instant when) {
         return jdbc.update("UPDATE medical_reports SET explanation = ?, explained_at = ? WHERE user_id = ? AND id = ?",

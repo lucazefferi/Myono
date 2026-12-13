@@ -247,6 +247,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-08 (8) — In chat quello che l'atleta chiede si fa subito, con «Annulla»; quello che propone l'app chiede «Confermo»
 - 2026-12-12 (10) — Un test di forza chiuso da un'altra scheda non è fatto: il coach legge la scheda eseguita, e la palestra del giorno non è il risultato del test
 - 2026-12-12 (11) — In chat i passi di oggi sono quelli della Home: il coach non dice più quelli di ieri come di oggi
+- 2026-12-13 (3) — Un referto che trova o sospetta un infortunio lo apre: il modello lo legge, la casella parte spuntata, e accanto a un infortunio nuovo niente domande sulle note vecchie
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -61265,3 +61266,50 @@ la carta no: sotto i muscoli nuovi c'era la sagoma bianca di prima, senza i pezz
 
 **Prove**: `TheMuscleMapIsLucasDrawingTest.theFlatFiguresHaveNewNames` (nessuna figura piatta con un nome vecchio, e i file
 vecchi non ci sono), vista rossa con il nome di prima.
+
+## 2026-12-13 (3) — Un referto che trova o sospetta un infortunio lo apre: il modello lo legge, la casella parte spuntata, e accanto a un infortunio nuovo niente domande sulle note vecchie
+
+Segnalato il 13/12 da Luca per un atleta, con quattro catture: caricato un referto cervicale con una sospetta microfrattura di una
+vertebra, *«non gli si è aggiornato nulla nella home e non ha scritto nessuna osservazione, niente. Perché? È gravissima
+questa cosa.»* La condizione restava a 100, «Pronto a spingere»; «Myono dice» citava il referto (sospetta infrazione di C6,
+collare, risonanza) e chiudeva chiedendo della spalla sinistra con i manubri; nessuna osservazione nuova.
+
+La causa non era un guasto, era il disegno del 20/11 (2): un referto non apriva mai un infortunio («il collegamento con gli
+infortuni: proposto, non deciso») né una nota (una nota è un fatto dell'atleta, un referto un'ipotesi del medico). La
+condizione e le sedute si muovono solo con un dolore o un infortunio aperto, quindi un referto da solo non le toccava. La
+domanda sulla spalla veniva dalla strada delle note vecchie da ricontrollare («SO ASK»), che non sa niente dei referti.
+
+Proposto un bottone «Segna come infortunio» sulla pagina del referto; Luca: *«Proposta ok»*, e subito dopo *«Però io farei fare
+tutto automaticamente al modello...»*. Quindi:
+
+- **La lettura della foto dice l'infortunio** (`ReportVisionService`, campo `injury`, regola 9b): un nome corto con le parole
+  del referto quando il referto stesso trova o sospetta un danno (frattura, lesione, distorsione, infiammazione) o prescrive
+  riposo, un tutore, lo stop dai carichi; vuoto per un esame nella norma o un controllo. Mai una parola che il referto non
+  sostiene. Nessuna chiamata in più: è la stessa lettura.
+- **Nel foglio «Controlla» la casella «Segna come infortunio» parte spuntata** con quel nome, che si corregge; vuoto, prende il
+  nome della zona. L'atleta la può togliere: un controllo andato bene letto male non diventa un infortunio senza che lo veda.
+  Il foglio c'è comunque prima di salvare, quindi «automatico» qui vuol dire deciso dal modello e confermato dal salva, non
+  scritto alle spalle. C'è anche in «Modifica», non spuntata, finché il referto non è collegato: il referto già salvato si
+  sistema così, senza rileggere la foto.
+- **Salvato, l'infortunio si apre e il referto ci si collega** (`MedicalReportService.openTheInjury`): la zona, il lato e la
+  data dell'esame del referto, la nota «Dal referto «…» del …», per la stessa strada di «Dolori e infortuni»
+  (`HistoryAndRecordsService.hurt`, al più dieci aperti). Da lì condizione e sedute fanno quello che fanno per ogni
+  infortunio, con le regole che ci sono (`InjuryNature`, `InjuryWindow`). Il collegamento lo scrive
+  `MedicalReportRepository.linkInjury`, con l'infortunio dell'atleta nella query. Con un infortunio aperto della stessa zona
+  già preselezionato (20/11, `withTheLikelyInjury`) la casella non c'è: si collega a quello, non se ne apre un doppione.
+- **Con dieci aperti** il referto si salva e l'infortunio no, e la pagina lo dice con il rimando a «Dolori e infortuni».
+- **Accanto a un infortunio nuovo niente domande sulle note vecchie**: con un infortunio aperto iniziato o registrato negli
+  ultimi 14 giorni (`OpenInjuries.anyFresh`) `NoteFollowUp` non scrive la domanda in chat, e il riquadro sotto l'anello riceve
+  `FRESH_INJURY_NO_ASK` al posto di «SO ASK» (nell'impronta del prompt, quindi «Myono dice» si riscrive una volta per tutti).
+  Non è legato alla zona del referto: la domanda era sulla spalla, il referto sul collo.
+
+*Non fatto, di proposito*: il referto non apre un infortunio senza il foglio (lo deciderebbe il testo del modello su una cosa
+medica, senza che l'atleta lo veda); la gravità non cambia con il referto (una sospetta frattura e una distorsione seguono le
+regole di ogni infortunio: se una frattura va trattata più severa lo decide Davide); i referti già salvati non si rileggono.
+Il 20/11 (2) resta com'era: questo lo supera.
+
+**Prove**: `MedicalReportServiceTest.aTickedReportOpensItsInjury` e `theInjuryOnlyWhenAsked`,
+`AMedicalReportIsTranscribedTest.theReadingNamesTheInjury`, `TheReportPagesRenderTest.theNewInjuryBox`, `theReportSaysTheInjury` e
+`theFormSaysTheInjury`, `NoteFollowUpTest.notNextToAFreshInjury`, `OnlyTheCoachAsksTest.notNextToAFreshInjury`,
+`TheReportNoticeIsAnsweredOnceIT.aSavedReportIsLinkedToItsNewInjury` (PostgreSQL vero): ognuna vista rossa togliendo la
+correzione.

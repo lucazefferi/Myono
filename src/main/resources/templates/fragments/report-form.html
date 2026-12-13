@@ -72,6 +72,20 @@
                                 th:selected="${reportSheet.injuryId() != null and reportSheet.injuryId() == injury.id()}"
                                 th:text="${injury.resolved()} ? ${injury.name()} + ' (' + #{reports.injury.resolved} + ')' : ${injury.name()}">Knee</option>
                     </select></label>
+                <!--/* L'infortunio che il referto trova o sospetta (13/12, Luca: «farei fare tutto automaticamente al modello»): la
+                     lettura lo propone e la casella parte spuntata; salvando si apre, con la zona e il lato qui sopra, e la
+                     condizione e le sedute ne tengono conto. Senza una proposta parte vuota, e si spunta a mano. */-->
+                <div class="report-new-injury" th:if="${reportSheet.injuryId() == null}">
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="report-new-injury" name="newInjury" value="true"
+                               th:checked="${reportSheet.newInjury() != null}">
+                        <label for="report-new-injury" th:text="#{reports.check.newInjury}">Mark it as an injury</label>
+                    </div>
+                    <label class="lab-review-title"><span th:text="#{reports.check.newInjuryName}">Name of the injury</span>
+                        <input type="text" name="newInjuryName" th:value="${reportSheet.newInjury()}"
+                               th:placeholder="#{reports.check.newInjuryName.hint}"
+                               th:maxlength="${T(app.myono.dto.TextLimits).INJURY_NAME}"></label>
+                </div>
                 <label class="lab-review-title"><span th:text="#{reports.check.body}">Text of the report</span>
                     <textarea name="body" rows="12" required
                               th:maxlength="${T(app.myono.dto.TextLimits).REPORT_BODY}"

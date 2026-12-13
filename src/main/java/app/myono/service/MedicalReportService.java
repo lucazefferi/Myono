@@ -121,10 +121,14 @@ public class MedicalReportService {
         }
     }
 
-    /** L'esito di un salvataggio: l'id del referto, o la chiave del messaggio che dice perché no. */
-    public record Saved(UUID reportId, String errorKey) {
+    /**
+     * L'esito di un salvataggio: l'id del referto, o la chiave del messaggio che dice perché no.
+     *
+     * @param injuryKey what happened to the injury the sheet asked to open (13/12), or null when it asked none
+     */
+    public record Saved(UUID reportId, String errorKey, String injuryKey) {
         static Saved refused(String errorKey) {
-            return new Saved(null, errorKey);
+            return new Saved(null, errorKey, null);
         }
     }
 
@@ -205,7 +209,7 @@ public class MedicalReportService {
         List<app.myono.model.AthleteInjury> likely = history.openInjuries(userId).stream()
                 .filter(injury -> injury.zones().contains(draft.area()) && sidesAgree(injury.side(), draft.side())).toList();
         return likely.size() == 1 ? new ReportDraft(draft.name(), draft.kind(), draft.area(), draft.side(), draft.takenOn(),
-                draft.reportedOn(), draft.center(), draft.body(), likely.get(0).getId()) : draft;
+                draft.reportedOn(), draft.center(), draft.body(), likely.get(0).getId(), null) : draft;
     }
 
     /** Due lati si contraddicono solo se sono tutti e due uno preciso e diversi. */
@@ -270,24 +274,50 @@ public class MedicalReportService {
             return Saved.refused(reports.consent(userId).filter(MedicalReportRepository.Consent::on).isEmpty()
                     ? "reports.consent.missing" : "reports.error.full");
         }
+        String injuryKey = openTheInjury(userId, report, typed.newInjury(), locale);
         events.publishEvent(new ReportSaved(userId));
-        return new Saved(report.id(), null);
+        return new Saved(report.id(), null, injuryKey);
     }
 
-    /** Corregge un referto; il testo cambiato toglie la spiegazione. Restituisce la chiave del rifiuto, o null. */
-    public String edit(UUID userId, UUID reportId, ReportDraft typed, LocalDate today, Locale locale) {
+    /**
+     * Opens the injury the sheet asked for and links the report to it (13/12): a report of a suspected C6 fracture left the
+     * condition at 100 and the sessions as they were, because only an open injury moves them. The report is saved either way;
+     * with ten injuries open the key says the injury was not opened.
+     *
+     * @param newInjury its name, "" for the zone's (or the report's, without a zone), null for none
+     * @return the key of what happened, or null when nothing was asked or the report already has an injury
+     */
+    private String openTheInjury(UUID userId, MedicalReport report, String newInjury, Locale locale) {
+        if (newInjury == null || report.injuryId() != null || history == null) {
+            return null;
+        }
+        String name = !newInjury.isBlank() ? newInjury.strip()
+                : report.area() != null ? zoneLabel(report.area(), report.side(), locale) : report.name();
+        String note = messages.getMessage("reports.injury.note", new Object[] {report.name(),
+                report.takenOn().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))}, locale);
+        Optional<UUID> injury = history.hurt(userId, name, report.takenOn(), note, report.area(), report.side());
+        if (injury.isEmpty()) {
+            return "reports.injury.full";
+        }
+        reports.linkInjury(userId, report.id(), injury.get());
+        return "reports.injury.opened";
+    }
+
+    /** Corregge un referto; il testo cambiato toglie la spiegazione, e un infortunio chiesto si apre (13/12). */
+    public Saved edit(UUID userId, UUID reportId, ReportDraft typed, LocalDate today, Locale locale) {
         Checked checked = check(typed, today, locale);
         if (checked.errorKey() != null) {
-            return checked.errorKey();
+            return Saved.refused(checked.errorKey());
         }
         MedicalReport report = new MedicalReport(reportId, checked.name(), typed.kind(), typed.area(), checked.side(),
                 typed.takenOn(), typed.reportedOn(), TextLimits.clip(TextLimits.oneLine(typed.center()), TextLimits.REPORT_CENTER),
                 checked.body(), null, null, null, typed.injuryId(), null);
         if (!reports.update(userId, report)) {
-            return "reports.error.gone";
+            return Saved.refused("reports.error.gone");
         }
+        String injuryKey = openTheInjury(userId, report, typed.newInjury(), locale);
         events.publishEvent(new ReportSaved(userId));
-        return null;
+        return new Saved(reportId, null, injuryKey);
     }
 
     /** Toglie un referto. */

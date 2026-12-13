@@ -47,7 +47,8 @@ import app.myono.repository.PainReportRepository;
  * «com'è adesso?» con i bottoni ({@link CoachNudges.Kind#PAIN_CHECK}); fino ad allora si chiedeva dopo trenta giorni,
  * e due domande sullo stesso dolore, una a parole e una con i bottoni, sono una di troppo. Mai due volte nello stesso mese: la domanda fatta, e «Fa ancora male», segnano la nota
  * controllata ({@code follow_up_at}, V224): il mese dopo si richiede, se la nota è ancora aperta. Una domanda al giorno, la
- * nota più vecchia per prima.
+ * nota più vecchia per prima. Con un infortunio nuovo aperto (13/12, {@link OpenInjuries#anyFresh}) non si chiede niente: l'argomento
+ * è lui.
  *
  * <p>L'età non è una diagnosi, come in {@link NoteAgeing}: non chiude niente da sola. Chiude la risposta dell'atleta: le
  * parole in chat che dicono passato ({@link MemoryService#closeNotesTheWordsSayPassed}), la X sulla pagina delle note.
@@ -161,9 +162,13 @@ public class NoteFollowUp {
         if (memories.pendingQuestion(userId, startOfToday).isPresent()) {
             return Optional.empty();
         }
+        List<AthleteInjury> openInjuries = injuries.findByUserIdAndResolvedOnIsNullOrderByStartedOnDesc(userId);
+        if (OpenInjuries.anyFresh(openInjuries, now.today(), now.zone())) {
+            return Optional.empty();
+        }
         Set<BodyArea> stillOpen = EnumSet.noneOf(BodyArea.class);
         pains.openFor(userId).forEach(pain -> stillOpen.add(pain.area()));
-        for (AthleteInjury injury : injuries.findByUserIdAndResolvedOnIsNullOrderByStartedOnDesc(userId)) {
+        for (AthleteInjury injury : openInjuries) {
             stillOpen.addAll(injury.zones());
         }
         Optional<MemoryEntry> note = pick(memories.findOpen(userId, LOOKED_AT), memories.followUps(userId), stillOpen,

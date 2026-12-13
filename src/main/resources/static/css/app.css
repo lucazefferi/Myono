@@ -21820,6 +21820,9 @@ details.plan-create-exercise-card[data-block-kind][open] {
 /* La carta «Novità» dei referti sulla Home (20/11): l'elenco dei tre punti e la nota di legge, in piccolo, prima della casella. */
 .report-notice-list { margin: 0 0 16px; padding-left: 24px; line-height: 1.5; }
 .report-notice-law { margin: 0 0 16px; font-size: 13px; line-height: 1.5; }
+/* «Segna come infortunio» nel foglio «Controlla» (13/12): la casella e il nome alla distanza delle altre righe del foglio. */
+.report-new-injury { margin-bottom: 8px; }
+.report-new-injury .checkbox-row { margin: 0 0 8px; }
 /* I referti collegati a un infortunio, nel suo foglio (20/11): un elenco semplice sotto la nota. */
 .injury-reports { margin: 16px 0 0; }
 .injury-reports .eyebrow { margin: 0 0 8px; }

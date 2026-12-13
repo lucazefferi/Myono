@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -256,5 +257,62 @@ class TheReportPagesRenderTest {
         assertThat(summary("<p>Buona seduta.</p>" + app.myono.service.CoachTopicPolicy.noteParagraph(
                 app.myono.model.SupportedLanguage.ITALIAN)).split("class=\"coach-note\"", -1)).as("scritto dopo").hasSize(2);
         assertThat(summary(null)).as("senza riepilogo").doesNotContain("coach-note");
+    }
+
+    /**
+     * A suspected C6 fracture left the condition at 100 (13/12): the reading names the injury, and the sheet starts with
+     * «Segna come infortunio» ticked and the name written, both editable. A report already linked to an injury has no box.
+     */
+    @Test
+    @DisplayName("«Segna come infortunio» spuntato con il nome letto, vuoto se non ne ha letto uno, assente se è già collegato")
+    void theNewInjuryBox() {
+        ReportDraft neck = new ReportDraft("Visita ortopedica cervicale", MedicalReport.Kind.VISIT, BodyArea.NECK,
+                BodyArea.Side.NONE, DAY, null, null, BODY, null, "Sospetta infrazione C6");
+        String ticked = index(true, "controlla", neck, model -> { });
+        assertThat(ticked).containsPattern("name=\"newInjury\" value=\"true\"\\s+checked=\"checked\"")
+                .contains("Segna come infortunio").contains("value=\"Sospetta infrazione C6\"")
+                .contains("placeholder=\"La zona del referto\"");
+
+        ReportDraft normal = new ReportDraft("RM ginocchio destro", MedicalReport.Kind.MRI, BodyArea.KNEE, BodyArea.Side.RIGHT,
+                DAY, null, null, BODY);
+        assertThat(index(true, "controlla", normal, model -> { })).contains("Segna come infortunio")
+                .doesNotContainPattern("name=\"newInjury\" value=\"true\"\\s+checked");
+
+        ReportDraft linked = new ReportDraft("RM", MedicalReport.Kind.MRI, BodyArea.KNEE, BodyArea.Side.RIGHT, DAY, null, null,
+                BODY, UUID.randomUUID(), "Menisco");
+        assertThat(index(true, "controlla", linked, model -> { })).doesNotContain("Segna come infortunio");
+    }
+
+    @Test
+    @DisplayName("salvato con l'infortunio, la pagina del referto lo dice; con dieci aperti dice perché non c'è")
+    void theReportSaysTheInjury() {
+        MedicalReport plain = report(MRI, "RM ginocchio destro", MedicalReport.Kind.MRI, BodyArea.KNEE, BodyArea.Side.RIGHT, DAY,
+                null, null);
+        String opened = TheConsentsPageTest.render("reports/report", Set.of("main"), model -> {
+            model.setVariable("report", plain);
+            model.setVariable("zone", "Ginocchio destro");
+            model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
+            model.setVariable("reportInjury", "reports.injury.opened");
+        });
+        assertThat(opened).contains("Segnato anche come infortunio: condizione e sedute ne tengono conto.");
+        String full = TheConsentsPageTest.render("reports/report", Set.of("main"), model -> {
+            model.setVariable("report", plain);
+            model.setVariable("zone", "Ginocchio destro");
+            model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
+            model.setVariable("reportInjury", "reports.injury.full");
+        });
+        assertThat(full).contains("ne hai già dieci aperti");
+        assertThat(page(plain, null, null)).doesNotContain("Segnato anche come infortunio");
+    }
+
+    @Test
+    @DisplayName("il modulo: spuntato apre l'infortunio con il nome scritto, o con la zona se è vuoto; non spuntato nessuno")
+    void theFormSaysTheInjury() {
+        assertThat(MedicalReportController.newInjuryOf(Map.of("newInjury", "true", "newInjuryName", " Sospetta  infrazione C6 ")))
+                .isEqualTo("Sospetta infrazione C6");
+        assertThat(MedicalReportController.newInjuryOf(Map.of("newInjury", "true"))).isEmpty();
+        assertThat(MedicalReportController.newInjuryOf(Map.of("newInjuryName", "Sospetta infrazione C6"))).isNull();
+        assertThat(MedicalReportController.newInjuryOf(Map.of("newInjury", "true", "newInjuryName", "x".repeat(500))))
+                .hasSize(app.myono.dto.TextLimits.INJURY_NAME);
     }
 }
