@@ -81,10 +81,10 @@ class TheDrawerHasTheMockGroupsTest {
         assertThat(groups.get("Organizza")).as("le regole della settimana, che era un foglio del calendario, e «Riorganizza»;"
                 + " gli orari se ne sono andati il 13/11")
                 .containsExactly("/organizza", "/planned?ripianifica=");
-        assertThat(groups.get("singole-0")).containsExactly("/dashboard");
-        // «Follower» e il Cestino da soli in fondo (13/12, Luca: «voglio una voce a sé nel menu laterale, follower»; 20/11,
-        // Davide: «una voce a parte nel menu laterale, chiamarla cestino»).
-        assertThat(groups.get("singole-9")).containsExactly("/persone", "/cestino");
+        // «Follower» subito sotto la home (13/12, Luca: «mettila in alto per prima sotto home»).
+        assertThat(groups.get("singole-0")).containsExactly("/dashboard", "/persone");
+        // Il Cestino da solo in fondo (20/11, Davide: «una voce a parte nel menu laterale, chiamarla cestino»).
+        assertThat(groups.get("singole-9")).containsExactly("/cestino");
         // «Schede palestra» e «Altre discipline» sotto «Inizia un allenamento» (06/11, Davide: «Schede palestra: dedicato solo
         // alla palestra / Altre discipline: tutte le altre schede»).
         // «Crea nuova scheda» sotto «Inizia un allenamento» (Luca, 03/12: «voglio un comando "crea nuova scheda" che permette

@@ -61469,7 +61469,7 @@ Quindi **ogni atleta si trova per nome**, non solo chi ne aveva scelto uno: è l
 ricerca non ha un indice: con poche centinaia di account una scansione costa meno di un millisecondo; un indice trigramma si
 mette quando gli account diventano decine di migliaia.
 
-**«Follower» è una voce sua del menu laterale**, fuori da «Account», prima del Cestino, con l'icona delle due persone: dentro la
+**«Follower» è una voce sua del menu laterale**, fuori da «Account», subito sotto la home (Luca, dopo il rilascio: *«mettila in alto per prima sotto home»*; il primo giro la metteva prima del Cestino), con l'icona delle due persone: dentro la
 ricerca, «Ti seguono» e «Segui». La pagina resta `/persone`.
 
 **Il segno rosso dei nuovi follower**: una pastiglia rossa con la sagoma e il numero (99+ oltre), come quella di Instagram, in

@@ -4847,7 +4847,7 @@ informativo senza vendor lock-in.
 > **[v4.785] (2026-12-13)** La voce si chiama «Follower» ed è sua nel menu, non più in «Account»; il nome utente non c'è più e si
 > cerca il nome dell'iscrizione; il segno rosso dei nuovi follower sul profilo e nel menu (DECISIONI 2026-12-13 (7)).
 
-- **Dove:** «Follower», voce sua del menu laterale prima del Cestino (`/persone`). In cima la ricerca per nome, sotto il proprio
+- **Dove:** «Follower», voce sua del menu laterale subito sotto la home (`/persone`). In cima la ricerca per nome, sotto il proprio
   nome con «Condividi il profilo» (la condivisione del telefono, o la copia del link), poi le due liste «Ti seguono» e «Segui»,
   dieci righe per pagina con il pager di casa.
 - **Seguire è diretto**: un tocco su «Segui», senza chiedere; chi è seguito vede «Ricambia» sulla riga e segue a sua volta.

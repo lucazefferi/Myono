@@ -491,6 +491,18 @@
         <span class="menu-label" th:text="#{nav.home}">Home</span>
     </a>
 
+    <!--/* «Follower» (13/12, Luca: «una voce a sé nel menu laterale, follower che racchiude ricerca e nuovi follow», poi «mettila
+         in alto per prima sotto home»): da sola, con la bolla dei nuovi follower accanto al nome, la stessa dell'icona del menu. */-->
+    <a class="menu-top menu-followers" th:href="@{/persone}"
+       th:attr="aria-current=${#strings.startsWith(currentPath ?: '', '/persone')} ? 'page' : null">
+        <span th:replace="~{fragments/icons :: icon('people')}"></span>
+        <span class="menu-label" th:text="#{menu.followers}">Followers</span>
+        <th:block th:if="${newFollowers != null and newFollowers > 0}">
+            <span class="sr-only" th:text="#{people.new.count(${newFollowers})}">3 new followers</span>
+            <th:block th:replace="~{fragments/follow-badge :: badge(${newFollowers})}"></th:block>
+        </th:block>
+    </a>
+
     <!--/* «Piano di allenamento» (era «Piani allenamento»; 03/11, Luca: «Crea una voce nel menu laterale chiamata piani allenamento, che sottintende la voce
          piani di allenamento e l'altra voce sottolineata»): il calendario delle attività e i piani, che erano in «Allenamento». Dal
          06/11 il primo gruppo dopo la home (Davide: «Nuovo ordine menu laterale "home", "piano di allenamento" poi "organizza" e
@@ -696,18 +708,6 @@
            th:attr="aria-current=${currentPath == '/il-test'} ? 'page' : null"
            th:text="#{menu.tester}">The test</a>
     </details>
-
-    <!--/* «Follower» (13/12, Luca: «una voce a sé nel menu laterale, follower che racchiude ricerca e nuovi follow»): da solo,
-         come il Cestino, con la bolla dei nuovi follower accanto al nome, la stessa dell'icona del profilo. */-->
-    <a class="menu-top menu-followers" th:href="@{/persone}"
-       th:attr="aria-current=${#strings.startsWith(currentPath ?: '', '/persone')} ? 'page' : null">
-        <span th:replace="~{fragments/icons :: icon('people')}"></span>
-        <span class="menu-label" th:text="#{menu.followers}">Followers</span>
-        <th:block th:if="${newFollowers != null and newFollowers > 0}">
-            <span class="sr-only" th:text="#{people.new.count(${newFollowers})}">3 new followers</span>
-            <th:block th:replace="~{fragments/follow-badge :: badge(${newFollowers})}"></th:block>
-        </th:block>
-    </a>
 
     <!--/* Il Cestino (20/11, Davide: «una voce a parte nel menu laterale, chiamarla cestino»): da solo in fondo, come la home
          in cima, perché chi ha eliminato una cosa per sbaglio lo cerca per nome, non dentro a un gruppo. */-->
