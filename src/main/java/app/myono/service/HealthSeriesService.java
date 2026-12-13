@@ -14,8 +14,8 @@ import app.myono.repository.HealthConsentRepository;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -63,35 +63,33 @@ public class HealthSeriesService {
     }
 
     /**
-     * Gli id degli allenamenti di un lotto appena salvato di cui il server vuole il battito: arrivati, senza una serie
-     * misurata, i più recenti per primi, al più {@link #MOST_ASKED}. Due allenamenti dello stesso telefono uniti in uno
-     * contano una volta. Due query per il lotto, nessuna per allenamento. Il registro dice quante ne chiede (13/12: senza,
-     * non si sapeva se la serie mancava perché il server non la chiedeva o perché il telefono non la leggeva).
+     * Gli id degli allenamenti di un lotto appena salvato di cui il server vuole la serie: arrivati su un allenamento senza
+     * una serie misurata, i più recenti per primi, al più {@link #MOST_ASKED}. Dove sono arrivati lo dice il salvataggio
+     * ({@link HealthWorkoutService.Saved#landedOn}), non le osservazioni: una seconda app dello stesso telefono unita a un
+     * allenamento non ne ha una sua, e la corsa di Garmin unita a una corsa di Myono non si chiedeva mai (13/12). Le due app
+     * di un allenamento si chiedono tutte e due: la prima serie che arriva resta, e quella che non ha niente lo dice. Una
+     * query per il lotto. Il registro dice quante ne chiede.
      */
     @Transactional(readOnly = true)
-    public List<String> wanted(UUID userId, HealthWorkoutUpload upload) {
-        List<String> ids = upload.workouts().stream().map(HealthWorkoutUpload.Workout::externalId).toList();
-        var observed = sources.findObserved(userId, upload.provider(), ids);
-        if (observed.isEmpty()) {
-            log.info("Phone series for user {} from {}: none asked, no workout of the upload is known", userId,
+    public List<String> wanted(UUID userId, HealthWorkoutUpload upload, Map<String, HealthWorkoutService.Landed> landedOn) {
+        if (landedOn == null || landedOn.isEmpty()) {
+            log.info("Phone series for user {} from {}: none asked, no workout of the upload landed", userId,
                     upload.provider());
             return List.of();
         }
         Set<UUID> wanting = intake.wantingSeries(userId,
-                observed.values().stream().map(ActivitySourceRepository.Observed::activityId).toList());
-        Set<UUID> asked = new HashSet<>();
+                landedOn.values().stream().map(HealthWorkoutService.Landed::activityId).distinct().toList());
         List<String> result = new ArrayList<>();
         upload.workouts().stream()
                 .sorted(Comparator.comparing(HealthWorkoutUpload.Workout::endTime).reversed())
                 .forEach(workout -> {
-                    var seen = observed.get(workout.externalId());
-                    if (result.size() < MOST_ASKED && seen != null && wanting.contains(seen.activityId())
-                            && asked.add(seen.activityId())) {
+                    var landed = landedOn.get(workout.externalId());
+                    if (result.size() < MOST_ASKED && landed != null && wanting.contains(landed.activityId())) {
                         result.add(workout.externalId());
                     }
                 });
         log.info("Phone series for user {} from {}: {} asked, {} of {} workouts still without a series", userId,
-                upload.provider(), result.size(), wanting.size(), observed.size());
+                upload.provider(), result.size(), wanting.size(), landedOn.size());
         return result;
     }
 
@@ -102,12 +100,23 @@ public class HealthSeriesService {
      *
      * <p>Lo stesso cancello dei riepiloghi: la lettura spenta in «I tuoi consensi» non scrive niente, e il consenso è
      * quello tenuto dal server, letto qui ({@code readUnderConsent}). L'allenamento lo trova l'id del telefono fra le
-     * osservazioni di questo atleta, e deve stare nella finestra del biglietto: un id di un altro atleta, o uno mai
+     * osservazioni di questo atleta, o dove la lettura l'ha visto arrivare, e deve stare nella finestra del biglietto: un id di un altro atleta, o uno mai
      * arrivato, non trova niente. Gli istanti sono l'inizio del riepilogo più i secondi mandati, e {@link
      * TelemetryIntake#accept} tiene quelli dentro all'allenamento che la pagina mostra.
      */
     @Transactional
     public TelemetryIntake.Outcome save(UUID userId, HealthSeriesUpload upload, HealthWorkoutWindow window) {
+        return save(userId, upload, window, null);
+    }
+
+    /**
+     * As above, with where the server saw this workout land in the same read ({@code landed}, from the session): the only
+     * way to find a second app of the phone folded into a workout, which has no observation of its own (13/12). The
+     * observation wins where there is one; the workout is still looked up by this athlete's id.
+     */
+    @Transactional
+    public TelemetryIntake.Outcome save(UUID userId, HealthSeriesUpload upload, HealthWorkoutWindow window,
+            HealthWorkoutService.Landed landed) {
         if (consents.isOff(userId, PhoneRead.WORKOUTS)) {
             log.info("Phone series for user {} from {}: not written (the reading is off)", userId, upload.provider());
             return TelemetryIntake.Outcome.NOTHING_USABLE;
@@ -117,9 +126,9 @@ public class HealthSeriesService {
         }
         var seen = sources.findObserved(userId, upload.provider(), List.of(upload.externalId()))
                 .get(upload.externalId());
-        Activity activity = seen == null ? null
-                : activities.findByIdAndUserId(seen.activityId(), userId).orElse(null);
-        Instant start = seen == null ? null : seen.activity().startTime();
+        UUID activityId = seen != null ? seen.activityId() : landed == null ? null : landed.activityId();
+        Activity activity = activityId == null ? null : activities.findByIdAndUserId(activityId, userId).orElse(null);
+        Instant start = seen != null ? seen.activity().startTime() : landed == null ? null : landed.startTime();
         if (activity == null || start == null || start.isBefore(window.start()) || start.isAfter(window.end())) {
             log.info("Phone series for user {} from {}: no workout of this athlete in the read to put it on",
                     userId, upload.provider());

@@ -157,7 +157,7 @@ class HealthConsentAndCeilingTest {
     @Test
     @DisplayName("sotto il tetto passa, e l'import passa dal consenso degli allenamenti")
     void theCeilingLetsOrdinaryImportsThrough() {
-        assertThat(workoutService(10).save(USER, upload(), window())).isEqualTo(1);
+        assertThat(workoutService(10).save(USER, upload(), window()).received()).isEqualTo(1);
 
         verify(consents).readUnderConsent(eq(USER), eq(HealthConsentRepository.WORKOUTS), any());
     }

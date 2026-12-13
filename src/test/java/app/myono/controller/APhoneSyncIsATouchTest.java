@@ -57,8 +57,11 @@ class APhoneSyncIsATouchTest {
                 LocalTime.of(9, 52)));
         HealthConsentService consent = mock(HealthConsentService.class);
         when(consent.readable(athlete)).thenReturn(List.of(PhoneRead.values()));
+        HealthWorkoutService workouts = mock(HealthWorkoutService.class);
+        org.mockito.Mockito.when(workouts.save(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any())).thenReturn(new HealthWorkoutService.Saved(1, java.util.Map.of()));
         mvc = MockMvcBuilders.standaloneSetup(new HealthSyncController(currentUser, now, mock(HealthStepsService.class),
-                mock(HealthWorkoutService.class), mock(HealthSleepService.class), consent, true,
+                workouts, mock(HealthSleepService.class), consent, true,
                 mock(app.myono.service.DashboardService.class), touches, mock(app.myono.service.HealthSeriesService.class),
                 mock(app.myono.service.HealthHeartService.class)))
                 .setValidator(new LocalValidatorFactoryBean() {

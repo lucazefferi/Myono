@@ -165,7 +165,7 @@ class HealthSeriesServiceTest {
     }
 
     @Test
-    @DisplayName("il server chiede il battito dei soli allenamenti senza serie, i più recenti, al più tre, uno per allenamento unito")
+    @DisplayName("il server chiede la serie degli allenamenti arrivati su uno senza serie, i più recenti, al più tre, anche di una seconda app")
     void onlyWhatIsMissingIsAskedFor() {
         UUID a = UUID.randomUUID();
         UUID b = UUID.randomUUID();
@@ -175,14 +175,34 @@ class HealthSeriesServiceTest {
         var upload = new HealthWorkoutUpload("t", true, "HEALTHKIT", List.of(
                 workout("a", 5), workout("b", 1), workout("b-bis", 1), workout("c", 2), workout("d", 3),
                 workout("e", 4), workout("never-arrived", 0)));
-        when(sources.findObserved(eq(USER), eq("HEALTHKIT"), any())).thenReturn(Map.of(
-                "a", new Observed(a, observed("a", NOW)), "b", new Observed(b, observed("b", NOW)),
-                "b-bis", new Observed(b, observed("b-bis", NOW)), "c", new Observed(c, observed("c", NOW)),
-                "d", new Observed(d, observed("d", NOW)), "e", new Observed(e, observed("e", NOW))));
+        // «b-bis» è una seconda app dello stesso telefono unita a «b»: nessuna osservazione, ma il salvataggio sa dov'è.
+        Map<String, HealthWorkoutService.Landed> landed = new java.util.LinkedHashMap<>();
+        landed.put("a", new HealthWorkoutService.Landed(a, NOW));
+        landed.put("b", new HealthWorkoutService.Landed(b, NOW));
+        landed.put("b-bis", new HealthWorkoutService.Landed(b, NOW));
+        landed.put("c", new HealthWorkoutService.Landed(c, NOW));
+        landed.put("d", new HealthWorkoutService.Landed(d, NOW));
+        landed.put("e", new HealthWorkoutService.Landed(e, NOW));
         // «c» ha già la sua serie: non si chiede.
         when(intake.wantingSeries(eq(USER), any())).thenReturn(Set.of(a, b, d, e));
 
-        assertThat(service.wanted(USER, upload)).containsExactly("b", "d", "e");
+        assertThat(service.wanted(USER, upload, landed)).containsExactly("b", "b-bis", "d");
+        assertThat(service.wanted(USER, upload, Map.of())).isEmpty();
+        verify(sources, never()).findObserved(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("la serie di una seconda app del telefono va sull'allenamento dove la lettura l'ha vista arrivare")
+    void aSecondAppsSeriesGoesWhereItLanded() {
+        when(sources.findObserved(USER, "HEALTHKIT", List.of("garmin-copy"))).thenReturn(Map.of());
+        when(intake.accept(any(), any(), any(), any(), anyList()))
+                .thenReturn(new TelemetryIntake.Result(TelemetryIntake.Outcome.WRITTEN, 2));
+        var upload = series("garmin-copy", List.of(0, 5), List.of(120, 125));
+
+        assertThat(service.save(USER, upload, window())).isEqualTo(TelemetryIntake.Outcome.NOTHING_USABLE);
+        assertThat(service.save(USER, upload, window(), new HealthWorkoutService.Landed(MERGED, WATCH_START)))
+                .isEqualTo(TelemetryIntake.Outcome.WRITTEN);
+        verify(intake).accept(eq(USER), eq(MERGED), any(), any(), anyList());
     }
 
     private static HealthWorkoutUpload.Workout workout(String id, int daysAgo) {

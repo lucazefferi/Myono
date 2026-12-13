@@ -83,7 +83,7 @@ public class HealthWorkoutService {
     }
 
     @Transactional
-    public int save(UUID userId, HealthWorkoutUpload upload, HealthWorkoutWindow window) {
+    public Saved save(UUID userId, HealthWorkoutUpload upload, HealthWorkoutWindow window) {
         var seen = new HashSet<String>();
         for (var workout : upload.workouts()) {
             validate(workout, window, seen);
@@ -92,7 +92,7 @@ public class HealthWorkoutService {
         if (consents.isOff(userId, app.myono.model.PhoneRead.WORKOUTS)) {
             log.info("Phone workouts for user {} from {}: {} received, none written (the reading is off)", userId,
                     upload.provider(), upload.workouts().size());
-            return 0;
+            return new Saved(0, Map.of());
         }
         // See HealthStepsService: the consent is the gate, taken before the provider's lock (D6). An
         // erasure takes only the consent, first, and waits there for this upload to finish: it never holds
@@ -110,11 +110,13 @@ public class HealthWorkoutService {
         AthleteProfile profile = users.getProfile(userId);
         Map<UUID, List<ActivityLap>> lapsByWorkout = new LinkedHashMap<>();
         var outcome = new java.util.EnumMap<WriteDisposition, Integer>(WriteDisposition.class);
+        Map<String, Landed> landedOn = new LinkedHashMap<>();
         for (var workout : upload.workouts()) {
             NewActivity normalized = normalize(upload.provider(), workout, profile);
             var before = known.get(workout.externalId());
             if (before != null) {
                 outcome.merge(WriteDisposition.REPLAYED, 1, Integer::sum);
+                landedOn.put(workout.externalId(), new Landed(before.activityId(), workout.startTime()));
                 // Gia' arrivato: il telefono rilegge sempre gli ultimi trenta giorni. Quello che porta
                 // di nuovo - la potenza letta con un permesso dato dopo - riempie i buchi, e il resto
                 // non si tocca (ActivityService.fillGaps).
@@ -126,6 +128,7 @@ public class HealthWorkoutService {
             }
             var written = activities.createKnownNewWithResult(userId, normalized, workout.title());
             outcome.merge(written.disposition(), 1, Integer::sum);
+            landedOn.put(workout.externalId(), new Landed(written.activityId(), workout.startTime()));
             if (written.disposition() == WriteDisposition.CREATED) {
                 events.publishEvent(new ActivityImportedEvent(userId, written.activityId()));
             } else if (written.disposition() == WriteDisposition.MERGED) {
@@ -149,7 +152,22 @@ public class HealthWorkoutService {
                 userId, upload.provider(), upload.workouts().size(), outcome.getOrDefault(WriteDisposition.CREATED, 0),
                 outcome.getOrDefault(WriteDisposition.MERGED, 0), outcome.getOrDefault(WriteDisposition.REPLAYED, 0),
                 newestEnd(upload.workouts(), java.time.Instant.now()));
-        return upload.workouts().size();
+        return new Saved(upload.workouts().size(), landedOn);
+    }
+
+    /**
+     * What an upload did: how many workouts came, and the workout each one landed on, by the phone's id (13/12). A second
+     * app of the same phone folded into a workout keeps no observation of its own, so only this says where it went: without
+     * it the series of a Garmin run merged into a Myono run was never asked for.
+     */
+    public record Saved(int received, Map<String, Landed> landedOn) {
+        public Saved {
+            landedOn = landedOn == null ? null : java.util.Collections.unmodifiableMap(new LinkedHashMap<>(landedOn));
+        }
+    }
+
+    /** The workout a phone workout landed on, and the phone workout's own start: the series' seconds count from it. */
+    public record Landed(UUID activityId, java.time.Instant startTime) implements java.io.Serializable {
     }
 
     /**

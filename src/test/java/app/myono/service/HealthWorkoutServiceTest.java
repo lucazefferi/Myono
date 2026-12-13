@@ -68,7 +68,7 @@ class HealthWorkoutServiceTest {
     void mapsTheFullSummaryAndNormalizesRunningCadence() {
         var upload = upload(List.of(workout("apple-1", NOW.minusSeconds(3600), NOW)));
 
-        assertThat(service.save(USER, upload, window())).isEqualTo(1);
+        assertThat(service.save(USER, upload, window()).received()).isEqualTo(1);
 
         var captured = ArgumentCaptor.forClass(NewActivity.class);
         verify(activities).createKnownNewWithResult(eq(USER), captured.capture(), eq("Morning Run"));
@@ -232,7 +232,7 @@ class HealthWorkoutServiceTest {
     void onlyFinishedWorkoutsAreImported() {
         // Abbastanza lungo da reggere i 3500 secondi di movimento che il fixture mette in ogni riga.
         var done = workout("finito", NOW.minusSeconds(5400), NOW.minusSeconds(600));
-        assertThat(service.save(USER, upload(List.of(done)), window())).isEqualTo(1);
+        assertThat(service.save(USER, upload(List.of(done)), window()).received()).isEqualTo(1);
         verify(activities).createKnownNewWithResult(eq(USER), any(NewActivity.class), any());
 
         var running = workout("in-corso", NOW.minusSeconds(3600), NOW.plusSeconds(900));
@@ -305,7 +305,7 @@ class HealthWorkoutServiceTest {
         when(laps.writtenSince(eq(USER), eq("HEALTHKIT"), any())).thenReturn((long) HealthWorkoutService.MOST_LAPS_PER_MONTH - 1);
 
         int saved = service.save(USER, upload(List.of(withLaps(workout("over", NOW.minusSeconds(3600), NOW),
-                new HealthWorkoutUpload.Lap(600d, 2000d), new HealthWorkoutUpload.Lap(600d, 2000d)))), window());
+                new HealthWorkoutUpload.Lap(600d, 2000d), new HealthWorkoutUpload.Lap(600d, 2000d)))), window()).received();
 
         assertThat(saved).as("l'allenamento c'e'").isEqualTo(1);
         verify(activities).createKnownNewWithResult(eq(USER), any(NewActivity.class), any());

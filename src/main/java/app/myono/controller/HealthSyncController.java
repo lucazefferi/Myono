@@ -35,6 +35,10 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/health")
 public class HealthSyncController {
     private static final String TICKET = HealthSyncController.class.getName() + ".ticket";
+    /** Where each workout whose series was asked for landed, in this read (13/12): see {@link HealthSeriesService#wanted}. */
+    private static final String LANDED = HealthSyncController.class.getName() + ".landed";
+    /** A read asks a few series per batch: this bounds what the session keeps whatever the phone sends. */
+    private static final int MOST_LANDED_KEPT = 30;
     private static final Duration TICKET_TTL = Duration.ofMinutes(10);
     private final CurrentUserProvider currentUser;
     private final CurrentAthlete athlete;
@@ -116,6 +120,7 @@ public class HealthSyncController {
                 HealthReadPlan.windows(zone, now), HealthReadPlan.sleepWindows(zone, now),
                 workoutWindow);
         session.setAttribute(TICKET, ticket);
+        session.removeAttribute(LANDED);
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("version", 1);
         response.put("ticket", ticket.id());
@@ -197,10 +202,15 @@ public class HealthSyncController {
                 || ticket.issuedAt().plus(TICKET_TTL).isBefore(Instant.now())) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("code", "STALE_READ"));
         }
-        int received = workouts.save(userId, upload, ticket.workoutWindow());
-        // Quali di questi aspettano il battito (05/12): il telefono lo legge e lo manda a /series, uno alla volta. Un'app
-        // di prima legge solo «received», e il campo in piu' non la tocca. Niente, se la lettura e' spenta.
-        List<String> wanted = received > 0 ? series.wanted(userId, upload) : List.of();
+        var saved = workouts.save(userId, upload, ticket.workoutWindow());
+        int received = saved.received();
+        // Quali di questi aspettano la serie (05/12): il telefono la legge e la manda a /series, uno alla volta. Un'app
+        // di prima legge solo «received», e il campo in piu' non la tocca. Niente, se la lettura e' spenta. Dove sono
+        // arrivati resta nella sessione per /series (13/12): una seconda app del telefono non ha un'osservazione sua.
+        List<String> wanted = received > 0 ? series.wanted(userId, upload, saved.landedOn()) : List.of();
+        if (!wanted.isEmpty()) {
+            keepLanded(session, wanted, saved.landedOn());
+        }
         return ResponseEntity.ok(Map.of("received", received, "series", wanted));
     }
 
@@ -220,8 +230,32 @@ public class HealthSyncController {
                 || ticket.issuedAt().plus(TICKET_TTL).isBefore(Instant.now())) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("code", "STALE_READ"));
         }
-        var outcome = series.save(userId, upload, ticket.workoutWindow());
+        var outcome = series.save(userId, upload, ticket.workoutWindow(), landedOf(session, upload.externalId()));
         return ResponseEntity.ok(Map.of("outcome", outcome.name()));
+    }
+
+    private static void keepLanded(HttpSession session, List<String> wanted,
+            Map<String, HealthWorkoutService.Landed> landedOn) {
+        var kept = new LinkedHashMap<String, HealthWorkoutService.Landed>();
+        if (session.getAttribute(LANDED) instanceof Map<?, ?> before) {
+            before.forEach((id, landed) -> {
+                if (id instanceof String one && landed instanceof HealthWorkoutService.Landed where) {
+                    kept.put(one, where);
+                }
+            });
+        }
+        for (String id : wanted) {
+            if (kept.size() >= MOST_LANDED_KEPT) {
+                break;
+            }
+            kept.put(id, landedOn.get(id));
+        }
+        session.setAttribute(LANDED, kept);
+    }
+
+    private static HealthWorkoutService.Landed landedOf(HttpSession session, String externalId) {
+        return session.getAttribute(LANDED) instanceof Map<?, ?> kept
+                && kept.get(externalId) instanceof HealthWorkoutService.Landed landed ? landed : null;
     }
 
     /**

@@ -63,17 +63,17 @@ class APhoneWorkoutBringsItsBrandAndHeartRateIT extends DatabaseIntegrationTestB
         assertThat(onlyRow(athlete).sourceKey()).isEqualTo("source.brand.garmin");
 
         // Un'app di prima rimanda la stessa corsa senza marca: la marca resta.
-        phone.save(athlete, upload(run("hk-garmin", null)), window());
+        var landed = phone.save(athlete, upload(run("hk-garmin", null)), window()).landedOn();
         assertThat(onlyRow(athlete).sourceKey()).isEqualTo("source.brand.garmin");
 
-        assertThat(series.wanted(athlete, garmin)).containsExactly("hk-garmin");
+        assertThat(series.wanted(athlete, garmin, landed)).containsExactly("hk-garmin");
         var outcome = series.save(athlete, HealthSeriesUpload.ofHeartRate("t", "HEALTHKIT", "hk-garmin",
                 List.of(0, 5, 10, 15), List.of(118, 131, 144, 150)), window());
 
         assertThat(outcome).isEqualTo(TelemetryIntake.Outcome.WRITTEN);
         assertThat(jdbc.queryForList("SELECT hr FROM telemetry_samples WHERE user_id = ? ORDER BY time",
                 Integer.class, athlete)).containsExactly(118, 131, 144, 150);
-        assertThat(series.wanted(athlete, garmin)).as("una serie c'è: non si chiede più").isEmpty();
+        assertThat(series.wanted(athlete, garmin, landed)).as("una serie c'è: non si chiede più").isEmpty();
 
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
     }
@@ -94,6 +94,37 @@ class APhoneWorkoutBringsItsBrandAndHeartRateIT extends DatabaseIntegrationTestB
         assertThat(onlyRow(athlete).sourceKey()).isEqualTo("source.myono.garmin");
         series.save(athlete, HealthSeriesUpload.ofHeartRate("t", "HEALTHKIT", "hk-garmin", List.of(0, 5),
                 List.of(120, 125)), window());
+        assertThat(jdbc.queryForList("SELECT DISTINCT activity_id FROM telemetry_samples WHERE user_id = ?",
+                UUID.class, athlete)).containsExactly(live);
+
+        jdbc.update("DELETE FROM users WHERE id = ?", athlete);
+    }
+
+    /**
+     * The run of 13/12: a Myono run, a first app of the phone that wrote it to Health and got the observation, and Garmin's
+     * copy folded in as a second app, with no observation. Its series was never asked for, every read «already here».
+     */
+    @Test
+    @DisplayName("la copia di Garmin unita come seconda app del telefono: la sua serie si chiede e va sulla corsa di Myono")
+    void aSecondAppsRunHasItsSeriesAskedFor() {
+        UUID athlete = ItUsers.insert(jdbc, "seconda-app");
+        consents.grant(athlete, app.myono.repository.HealthConsentRepository.WORKOUTS, NOW);
+        UUID live = activities.create(athlete, new app.myono.dto.NewActivity(RAN.minusSeconds(30), "RUNNING", 2760,
+                2700, 7_950.0, null, null, null, null, null, null, null, null, null, UUID.randomUUID().toString(),
+                app.myono.model.Activity.SOURCE_IN_APP));
+        phone.save(athlete, upload(run("hk-first-app", null)), window());
+
+        HealthWorkoutUpload both = upload(run("hk-first-app", null), run("hk-garmin", "garmin"));
+        var saved = phone.save(athlete, both, window());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM activity_sources WHERE user_id = ? AND external_id = ?",
+                Integer.class, athlete, "hk-garmin")).as("una seconda app non ha un'osservazione sua").isZero();
+        assertThat(saved.landedOn().get("hk-garmin").activityId()).isEqualTo(live);
+
+        var asked = series.wanted(athlete, both, saved.landedOn());
+        assertThat(asked).contains("hk-garmin");
+        var outcome = series.save(athlete, HealthSeriesUpload.ofHeartRate("t", "HEALTHKIT", "hk-garmin",
+                List.of(0, 5), List.of(130, 140)), window(), saved.landedOn().get("hk-garmin"));
+        assertThat(outcome).isEqualTo(TelemetryIntake.Outcome.WRITTEN);
         assertThat(jdbc.queryForList("SELECT DISTINCT activity_id FROM telemetry_samples WHERE user_id = ?",
                 UUID.class, athlete)).containsExactly(live);
 
