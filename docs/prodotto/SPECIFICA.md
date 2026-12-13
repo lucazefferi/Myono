@@ -3067,6 +3067,10 @@ informativo senza vendor lock-in.
   > qualità; sugli altri il voto scritto prima o «Non valutato» (era «Dopo qualche seduta»).
   > **[v3.13]** prima una seduta di palestra mostrava serie, durata, tonnellaggio (o zona) e qualità,
   > e un riquadro senza valore si toglieva, facendo scorrere gli altri.
+  > **[v4.783] (2026-12-13)** In basso a sinistra, al posto del tonnellaggio, le due sagome piatte della mappa dei muscoli,
+  > fronte e retro, con i soli colori dei gruppi: niente scritte né chili, e un tocco apre la mappa grande sulla pagina della
+  > seduta. Il tonnellaggio resta dove la mappa non c'è (niente sui muscoli, o una palestra dell'orologio senza esercizi)
+  > (`docs/DECISIONI.md`, 2026-12-13 (4)).
 - **[v3.14] (2026-09-23) Le calorie di una seduta di palestra fatta nell'app vengono dal lavoro
   fatto**: il tempo delle sole serie spuntate (preparazione + ripetizioni a ritmo fisso, più il
   recupero di ognuna, entro la durata vera), l'intensità dal battito — misurato se arriva da un

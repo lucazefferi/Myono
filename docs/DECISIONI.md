@@ -668,6 +668,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-12 (15) — «Nuovo piano»: una tessera spuntata chiede «Quante volte a settimana?» al posto del nome, e le volte entrano con un battito
 - 2026-12-13 (1) — La mappa dei muscoli è il disegno di Luca: piatta sulla carta dal verde salvia al rosso, striata in grande al tocco
 - 2026-12-13 (2) — Le figure piatte della mappa hanno un nome nuovo: il telefono teneva la sagoma bianca di prima sotto i muscoli nuovi
+- 2026-12-13 (4) — «Attività recenti»: nel blocco della palestra le sagome dei muscoli al posto del tonnellaggio
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
 
 ### Nutrizione, peso, check-up e salute
@@ -61313,3 +61314,22 @@ Il 20/11 (2) resta com'era: questo lo supera.
 `theFormSaysTheInjury`, `NoteFollowUpTest.notNextToAFreshInjury`, `OnlyTheCoachAsksTest.notNextToAFreshInjury`,
 `TheReportNoticeIsAnsweredOnceIT.aSavedReportIsLinkedToItsNewInjury` (PostgreSQL vero): ognuna vista rossa togliendo la
 correzione.
+
+## 2026-12-13 (4) — «Attività recenti»: nel blocco della palestra le sagome dei muscoli al posto del tonnellaggio
+
+Luca, sulla v1.31.4, con «Tonnellaggio» cerchiato sulla home e la carta della mappa accanto: *«Qua sotto anziché tonnellaggio
+metti anteprima silouette, solo silouette e colori.»* Mock in Bento e Galassia (identici), poi *«Via al mock»*.
+
+- In basso a sinistra del blocco della palestra ci sono le due figure piatte della mappa, fronte e retro, con i colori dei
+  gruppi e nient'altro: niente etichetta, niente chili, niente barra. Il tonnellaggio totale resta sulla carta della mappa.
+- Un tocco apre la pagina della seduta con la mappa grande già aperta (`LastSessionCard.musclesHref`, `?mappa#muscoli`).
+- Dove la mappa non c'è - nessun esercizio collocato sui muscoli, o una palestra arrivata dall'orologio senza esercizi - la
+  casella resta «Tonnellaggio», con «Corpo libero» e «Non registrato» come prima.
+- Le mappe di tutte le palestre della carta si leggono in una volta (`MuscleWork.ofSessions`, una query per le sedute e le
+  altre due per esercizi e serie con il `@BatchSize`), mai una per blocco; sesso e peso vengono dal profilo che la home ha già.
+- Non si fa: la stessa anteprima nello storico allenamenti. Lì la riga è una riga, e una figura alta 104 punti la
+  raddoppierebbe.
+
+**Prove**: `TheGymCardAlwaysHasFourTilesTest.theMusclesTakeTheTonnagesPlace` (le sagome, i colori, il collegamento, niente
+chili), vista rossa con il template di prima; `TrainingDayGroupingTest.theMuscleMapsAreOneRead` (una lettura per tutta la carta).
+

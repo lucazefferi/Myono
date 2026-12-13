@@ -471,7 +471,7 @@ mandare a capo.
   STIMATA» toglieva al nome «Frequenza massima» i suoi punti a 360, e ora il numero sta a destra e «stimata
   dall'età» nella riga piccola. La riga che fa una cosa che non si annulla è `.is-danger`, in fondo, e apre un
   foglio con la conferma; «Esci» è un modulo con il bottone a forma di riga (`.record-open-form`).
-- **La carta «Ultima sessione» è allineata dal 27/09** (`.record-tile.last-session-row`, mock A). **Dal 11/12 ogni allenamento
+- **La carta «Ultima sessione» è allineata dal 27/09** (`.record-tile.last-session-row`, mock A). **Dal 13/12 la terza casella di una palestra fatta qui sono le due sagome della mappa dei muscoli**, solo colori, che aprono la mappa grande (`.metric-muscles`; le mappe della carta si leggono in una volta, `MuscleWork.ofSessions`), e il tonnellaggio resta dove la mappa non c'è. **Dal 11/12 ogni allenamento
   è una tessera sola** (`.last-session-block`: faccia, bordo e ombra di una carta, l'eccezione scritta a «una tessera dentro una
   carta ha un filo», Luca: *«rendi più evidente che è una scheda unica»*), la riga ne è la testa con un filo sotto e dice il giorno
   e l'ora, senza occhiello sopra la carta; «Avvia o registra un allenamento» sta nella riga del titolo della sezione, dal 11/12 sera

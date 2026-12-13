@@ -317,7 +317,20 @@
             <span class="metric-value metric-missing" th:unless="${block.hasCalories()}"
                   th:text="#{lastSession.missing.calories}">Not estimated</span>
         </li>
-        <li class="metric">
+        <!--/* The silhouettes in place of the tonnage (13/12, Luca: «anziché tonnellaggio metti anteprima silouette, solo
+             silouette e colori»): the card's flat figures, front and back, without words; a tap opens the large map on the
+             workout's page. Without a map - nothing placed on a muscle, or a gym workout from a watch - the tonnage stays. */-->
+        <li class="metric metric-muscles" th:if="${block.muscles() != null}" th:with="map=${block.muscles()}">
+            <a class="metric-muscles-open" th:href="@{${block.musclesHref()}}" th:attr="aria-label=#{musclemap.open}">
+                <svg th:each="view : ${ {'front', 'back'} }" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+                     th:with="w=${map.width(view, false)}, h=${map.height(view, false)}"
+                     th:attr="viewBox='0 0 ' + ${w} + ' ' + ${h}">
+                    <image x="0" y="0" th:attr="href=@{${map.image(view, false)}}, width=${w}, height=${h}"/>
+                    <path th:each="shape : ${map.shapes(view, false)}" th:attr="d=${shape.path()}, fill=${shape.colour()}"/>
+                </svg>
+            </a>
+        </li>
+        <li class="metric" th:if="${block.muscles() == null}">
             <span class="metric-label"><span th:replace="~{fragments/icons :: icon('gym')}"></span><span th:text="#{lastSession.volume}">Volume</span></span>
             <span class="metric-value" th:if="${block.hasVolume()}"
                   th:text="${#numbers.formatInteger(block.volumeKg(), 1, 'DEFAULT')} + ' kg'">9.480 kg</span>
