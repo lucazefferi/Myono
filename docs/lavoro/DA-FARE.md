@@ -5938,13 +5938,13 @@ al più 500 persone seguite.
      «Allena» e «I tuoi atleti» per l'associazione, e «Il mio allenatore» dal lato dell'atleta.
 
    **Gratis e a pagamento.**
-   - Gratis: schede a **al più 3 persone al mese**. Si contano le **persone distinte**, non le schede: alla stessa persona gli
+   - Gratis: schede a **al più 3 persone al mese** (*dal 13/12 sera 2, sotto*). Si contano le **persone distinte**, non le schede: alla stessa persona gli
      aggiornamenti sono illimitati. Il mese è **mobile, gli ultimi 30 giorni**, non quello del calendario, perché a cavallo
      di due mesi si aggirerebbe. Il follow da solo non consuma posti.
    - Scartato il limite sugli «attivi»: un PT potrebbe seguire, mandare la scheda, smettere di seguire e ruotare i clienti
      restando sotto. Con il limite mensile chi ha 4-5 clienti fissi lo supera e paga. *Il conteggio poi deciso (sotto, «il
      buco della rotazione») tiene le due cose: il posto vale finché l'associazione è attiva **e** 30 giorni dopo.*
-   - A pagamento, **12,99 € al mese o 99 € all'anno**: nessun limite. Pensato anche per chi fa le schede o il PT in nero:
+   - A pagamento, **12,99 € al mese o 99 € all'anno**: nessun limite (*dal 13/12 sera 5 persone, sotto*). Pensato anche per chi fa le schede o il PT in nero:
      paga l'abbonamento e le manda a tutti i suoi senza storie.
    - **Il limite è su chi manda, non su chi riceve**: il principiante entra gratis e non trova muri, e il giro degli inviti
      resta aperto.
@@ -5984,7 +5984,18 @@ al più 500 persone seguite.
      dati degli atleti; chi allena col Premium vede solo il riepilogo che vede chiunque lo segua.
    - **Il problema aperto** (Luca, 13/12: *«è da lì che nasce tutto il problema»*): un PT professionista può lasciare la
      dashboard, prendere il Premium a 99 € l'anno e mandare le schede a tutti i suoi atleti. Con il Premium «senza limiti»
-     qui sopra la strada è aperta: da decidere come chiuderla prima del codice.
+     qui sopra la strada è aperta. **Come si chiude** (proposta di Claude, Luca 13/12: *«mi sembrano abbastanza buoni i tuoi
+     consigli»*), tre regole insieme, che sostituiscono il «senza limiti» del Premium:
+     1. **un tetto anche sul Premium, sulle persone allenate**, contate come sopra (il posto finché l'associazione è attiva
+        e 30 giorni dopo): **5 col Premium, 2 da gratis** (Luca, 13/12).
+        L'amico esperto con due o tre amici ci sta largo, un PT con 20 clienti no;
+     2. **un primo gradino del B2B vicino al Premium**, per esempio fino a 10 atleti poco sopra i 99 € l'anno: con un salto
+        grande il PT si ferma a 5 in app e gli altri li segue su WhatsApp. I prezzi li decidono Luca e Davide;
+     3. **nel Premium la scheda mandata è una copia dell'amico**: il PT non la cambia più da lontano, non manda a gruppi e
+        non vede come va. Nel B2B il piano resta del trainer, che lo cambia e gli atleti lo vedono subito.
+     Resta un buco che non si chiude (Luca: *«nessuno gli impedisce di mandarne 30 per 10 mesi e fargliele alternare»*), e
+     non serve chiuderlo: **la dashboard deve essere una cosa senza cui il PT non lavora**, perché gli fa risparmiare tempo,
+     fatica e attrito. La creazione guidata col modello è già nel Premium, quindi non basta a distinguere il B2B.
 
    **La linea del battito nel follow resta** (Luca, 13/12: *«sì perché diventa un segno grafico»*): è la forma, senza assi né
    numeri, e non conta come dato sensibile del follow. **Prima del codice**: oggi i pagamenti sono segnaposto (non si
