@@ -13,6 +13,9 @@ src/main/java/app/myono/dto/MuscleShapes.java con i tracciati SVG nelle coordina
 
     python3 tools/muscle-shapes.py <disegno-piatto.png> <disegno-striato.png>
 
+Un'immagine che cambia prende un nome nuovo: sotto /img un file resta un anno nella cache del telefono (13/12, la
+sagoma bianca rimasta sotto i muscoli nuovi; src/main/resources/static/CLAUDE.md).
+
 Serve OpenCV (cv2), numpy e Pillow. Un numero di componente cambia solo se cambia il disegno: allora si rifà l'elenco
 guardando le macchie numerate (il terzo argomento facoltativo, una cartella, ne scrive le immagini).
 """
@@ -140,7 +143,7 @@ def flat(drawing, name, debug):
     width = round(w * FLAT_HEIGHT / h)
     small = cv2.resize(grey, (width, FLAT_HEIGHT), interpolation=cv2.INTER_AREA)
     alpha = cv2.resize(silhouette_alpha(grey), (width, FLAT_HEIGHT), interpolation=cv2.INTER_AREA)
-    save_grey(small, alpha, IMG / f'{FILES[name]}.png')
+    save_grey(small, alpha, IMG / f'{FILES[name]}-piatta.png')
     return width, FLAT_HEIGHT, out
 
 

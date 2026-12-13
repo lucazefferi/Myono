@@ -108,11 +108,28 @@ class TheMuscleMapIsLucasDrawingTest {
     }
 
     @Test
+    @DisplayName("le figure piatte non hanno il nome delle sagome bianche di prima, che il telefono tiene in cache un anno")
+    void theFlatFiguresHaveNewNames() {
+        // 13/12, v1.31.2: «La silhouette del piatto è diversa» - the phone kept the old white body under the new muscles.
+        List<String> before = List.of("/img/corpo/maschio-fronte.png", "/img/corpo/maschio-retro.png",
+                "/img/corpo/femmina-fronte.png", "/img/corpo/femmina-retro.png");
+        for (boolean female : new boolean[] {false, true}) {
+            MuscleMap map = new MuscleMap(female, 1, everyGroup());
+            for (String view : List.of("front", "back")) {
+                assertThat(before).doesNotContain(map.image(view, false));
+            }
+        }
+        for (String old : before) {
+            assertThat(IMAGES.resolve(old.substring(1))).as("il nome vecchio non torna").doesNotExist();
+        }
+    }
+
+    @Test
     @DisplayName("la carta apre la vista grande: striata, in un carosello, e il muscolo più allenato bordato e detto")
     void theCardOpensTheLargeView() {
         String card = TemplatePages.view("fragments/muscle-map :: card(map=${muscleMap})", model());
         assertThat(card).contains("data-sheet-open=\"muscoli\"").contains("href=\"?mappa#muscoli\"")
-                .contains("maschio-fronte.png").contains("id=\"muscoli\"");
+                .contains("maschio-fronte-piatta.png").contains("id=\"muscoli\"");
         String sheet = TemplatePages.element(card, "id=\"muscoli\"");
         assertThat(sheet).contains("data-carousel").contains("maschio-retro-striato.png").contains("maschio-fronte-fibre.png")
                 .contains("/js/carousel.js").contains("/js/muscle-map.js");
