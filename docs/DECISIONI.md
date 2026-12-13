@@ -61390,6 +61390,19 @@ telefono che si ferma in silenzio (`readSeries` ingoiava ogni errore). Quindi:
 Lo script arriva dal server, quindi vale dal deploy, con l'app che c'è già. Non è la correzione: è quello che serve per
 trovarla alla prossima sincronizzazione.
 
+**E la causa, trovata la sincronizzazione dopo (v1.31.8):** `3 received, 0 new, 0 merged, 3 already here` e subito `none
+asked, no workout of the upload is known`. «Già qui» senza un'osservazione vuol dire che la corsa di Garmin era stata unita
+come **seconda app dello stesso telefono** (`DuplicateWorkoutMerge.absorb`): la corsa di Myono aveva già l'allenamento di
+Salute di un'altra app, e per V89 una fonte ha un'osservazione sola per allenamento. Il server sapeva dove l'aveva messa solo
+mentre la salvava; `wanted` cercava fra le osservazioni e non la trovava mai. Ora `HealthWorkoutService.save` dice dove è
+arrivato ogni allenamento del lotto (`Saved.landedOn`, con l'inizio dell'allenamento del telefono), `wanted` chiede da lì, e la
+sessione tiene quelli chiesti finché arriva la serie (`HealthSyncController`, al più 30): `HealthSeriesService.save` la mette
+sull'allenamento dove la lettura l'ha visto arrivare, se l'id non ha un'osservazione. Le due app di una corsa si chiedono tutte
+e due (fino a qui ne contava una): la prima serie che arriva resta, e quella che non ha niente lo dice. Una seconda app non
+prende un'osservazione sua, di proposito: cambierebbe V89 e la fusione, per un dato che serve solo durante la lettura.
+`APhoneWorkoutBringsItsBrandAndHeartRateIT.aSecondAppsRunHasItsSeriesAskedFor` rifà il caso, e
+`HealthSeriesServiceTest.aSecondAppsSeriesGoesWhereItLanded`; viste rosse tutte e due senza la correzione.
+
 **Prove**: `HealthSeriesServiceTest.everySeriesOfThePhoneArrives` (passo, cadenza per gamba, rapporto verticale) e
 `nothingFoundWritesNothing`, viste rosse senza le conversioni; `TheSlopeComesFromTheHeightTest`, rossa senza il buco da fermi;
 `AnInvalidHealthUploadIsRefusedNotBrokenTest` (gli elenchi nuovi, i loro limiti, l'invio vuoto, il codice `failed`);

@@ -827,7 +827,8 @@ leggere (l'orologio non l'ha scritto, o la lettura è spenta nelle impostazioni 
 valori.
 
 Dal 13/12 sera anche (DECISIONI 2026-12-13 (5), «Dopo il rilascio»): `Phone series for user … : N asked, M of K workouts still
-without a series` a ogni lotto di allenamenti dice se il server ha chiesto le serie (con `0 asked` il motivo è sul server);
+without a series` a ogni lotto di allenamenti dice se il server ha chiesto le serie (con `0 asked` il motivo è sul server;
+`none asked, no workout of the upload landed` se nessuno è stato salvato, per esempio con la lettura spenta);
 `the phone could not read it (CODE)` dice che il telefono si è fermato, con il codice: `PERMISSION` (il foglio di Salute o di
 Health Connect negato o non mostrato), `BUSY` (un'altra lettura in corso), `TIMEOUT`, `INVALID`, `UPDATE` (l'app installata è
 di prima e non sa leggere le serie).
