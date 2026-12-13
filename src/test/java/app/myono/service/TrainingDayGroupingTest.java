@@ -3,6 +3,7 @@ package app.myono.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -62,7 +63,7 @@ class TrainingDayGroupingTest {
         // survive that, and this test is not about zones.
         when(users.getProfile(any())).thenThrow(new IllegalStateException("no profile"));
         return new LastSessionsService(activities, mock(WorkoutSessionRepository.class),
-                mock(HeartRateZoneCalculator.class), users, results, clock, planned);
+                mock(HeartRateZoneCalculator.class), users, results, clock, planned, muscles);
     }
 
     private final app.myono.repository.PlannedSessionRepository planned =
@@ -83,6 +84,38 @@ class TrainingDayGroupingTest {
         Instant when = LocalDateTime.parse(localDateTime).atZone(ROME).toInstant();
         return new ActivitySummary(UUID.randomUUID(), when, sport, null, 3600, 10_000.0,
                 null, null, null, null, null, null, null, "WATCH", null, null, null, null);
+    }
+
+    private final MuscleWork muscles = mock(MuscleWork.class);
+
+    /** A gym workout done here, with its session. */
+    private static ActivitySummary gymHere(String localDateTime) {
+        Instant when = LocalDateTime.parse(localDateTime).atZone(ROME).toInstant();
+        return new ActivitySummary(UUID.randomUUID(), when, "STRENGTH", null, 3600, null,
+                null, null, null, null, null, null, null, "IN_APP", UUID.randomUUID(), null, null, null);
+    }
+
+    /**
+     * The silhouettes in place of the tonnage (13/12): the muscle maps of every gym workout on the card come from one read,
+     * never one per block, and each block gets its own.
+     */
+    @Test
+    @DisplayName("the muscle maps of the card's gym workouts are read once, and each block has its own")
+    void theMuscleMapsAreOneRead() {
+        ActivitySummary today = gymHere("2026-08-15T18:00");
+        ActivitySummary before = gymHere("2026-08-14T18:00");
+        app.myono.dto.MuscleMap todays = new app.myono.dto.MuscleMap(false, 100, List.of());
+        when(muscles.ofSessions(eq(ATHLETE), any(), any(), anyBoolean()))
+                .thenReturn(java.util.Map.of(today.inAppSessionId(), todays));
+
+        List<TrainingDay> days = serviceReading(today, before, at("2026-08-14T08:00", "RUNNING"))
+                .forAthlete(ATHLETE, NOW, List.of());
+
+        org.mockito.Mockito.verify(muscles, org.mockito.Mockito.times(1)).ofSessions(eq(ATHLETE),
+                eq(List.of(today.inAppSessionId(), before.inAppSessionId())), any(), anyBoolean());
+        assertThat(days.get(0).sessions().get(0).muscles()).isSameAs(todays);
+        assertThat(days.get(1).sessions()).extracting(app.myono.dto.LastSessionCard::muscles)
+                .as("a gym workout without a map, and a run, keep the tonnage and the rest").containsOnlyNulls();
     }
 
     /**

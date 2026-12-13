@@ -91,11 +91,12 @@ public class LastSessionsService {
     private final AthleteResultService results;
     private final AthleteClock clock;
     private final app.myono.repository.PlannedSessionRepository planned;
+    private final MuscleWork muscles;
 
     public LastSessionsService(ActivityQueryRepository activities,
             WorkoutSessionRepository sessions,
             HeartRateZoneCalculator zones, UserService users, AthleteResultService results,
-            AthleteClock clock, app.myono.repository.PlannedSessionRepository planned) {
+            AthleteClock clock, app.myono.repository.PlannedSessionRepository planned, MuscleWork muscles) {
         this.activities = activities;
         this.sessions = sessions;
         this.zones = zones;
@@ -103,6 +104,7 @@ public class LastSessionsService {
         this.results = results;
         this.clock = clock;
         this.planned = planned;
+        this.muscles = muscles;
     }
 
     /**
@@ -156,6 +158,8 @@ public class LastSessionsService {
                     volumeIn(userId, workout),
                     RestingMetabolism.activeKcal(workout.calories(), workout.durationSeconds(), profile)));
         }
+
+        withMuscles(userId, byDay, profile);
 
         // The races and tests that have ended inside the same window, by their day.
         Map<LocalDate, List<AthleteEventView>> racesByDay = new LinkedHashMap<>();
@@ -288,5 +292,27 @@ public class LastSessionsService {
         java.math.BigDecimal lifted = sessions.volumeLifted(workout.inAppSessionId(), userId);
         return lifted == null ? 0
                 : lifted.setScale(0, java.math.RoundingMode.HALF_UP).intValue();
+    }
+
+    /**
+     * The muscle maps of the gym workouts done here, in one read for the whole card (13/12: the silhouettes in place of
+     * the tonnage). Read for the days drawn only - at most two - never per block.
+     */
+    private void withMuscles(UUID userId, Map<LocalDate, List<LastSessionCard>> byDay,
+            app.myono.dto.AthleteProfile profile) {
+        List<UUID> gym = byDay.values().stream().flatMap(List::stream)
+                .filter(card -> card.isGym() && card.activity().inAppSessionId() != null)
+                .map(card -> card.activity().inAppSessionId())
+                .toList();
+        if (gym.isEmpty()) {
+            return;
+        }
+        Map<UUID, app.myono.dto.MuscleMap> maps = muscles.ofSessions(userId, gym,
+                profile == null ? null : profile.weightKg(),
+                profile != null && profile.sex() == app.myono.model.Sex.FEMALE);
+        byDay.replaceAll((day, cards) -> cards.stream()
+                .map(card -> card.activity().inAppSessionId() == null ? card
+                        : card.withMuscles(maps.get(card.activity().inAppSessionId())))
+                .collect(java.util.stream.Collectors.toCollection(ArrayList::new)));
     }
 }

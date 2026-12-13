@@ -121,6 +121,30 @@ class TheGymCardAlwaysHasFourTilesTest {
                 .doesNotContain("attive");
     }
 
+    /**
+     * The silhouettes in place of the tonnage (13/12, Luca: «anziché tonnellaggio metti anteprima silouette, solo silouette e
+     * colori»): with a muscle map the third tile is the two flat figures with the groups' colours, no label and no kilos, and
+     * a tap opens the large map on the workout's page. Without one the tonnage stays.
+     */
+    @Test
+    @DisplayName("con la mappa dei muscoli la terza casella sono le due sagome, solo colori, e aprono la mappa grande")
+    void theMusclesTakeTheTonnagesPlace() {
+        app.myono.dto.MuscleMap map = new app.myono.dto.MuscleMap(false, 7082, List.of(
+                new app.myono.dto.MuscleMap.Group(app.myono.dto.CatalogExercise.Muscle.CHEST, 3000, 42, "#e81c24"),
+                new app.myono.dto.MuscleMap.Group(app.myono.dto.CatalogExercise.Muscle.TRICEPS, 700, 10, "#96b88c")));
+        ActivitySummary workout = gym(4980, 520);
+        String html = render(new LastSessionCard(workout, null, WorkoutRating.none(), 7082, null, map));
+        String grid = html.substring(html.indexOf("<ul class=\"metric-grid\""),
+                html.indexOf("</ul>", html.indexOf("<ul class=\"metric-grid\"")));
+
+        assertThat(labels(html)).containsExactly("Durata", "Calorie totali", "Qualità allenamento");
+        assertThat(grid).contains("class=\"metric metric-muscles\"")
+                .contains("href=\"/sessions/" + workout.inAppSessionId() + "?mappa#muscoli\"")
+                .contains("maschio-fronte-piatta.png").contains("maschio-retro-piatta.png")
+                .contains("fill=\"#e81c24\"").contains("fill=\"#96b88c\"")
+                .doesNotContain("7.082 kg").doesNotContain("Tonnellaggio");
+    }
+
     /** Le etichette delle caselle, in ordine: le legge anche {@link ARunCardHasItsTimeAndGradeTest}. */
     static List<String> labelsOf(String html) {
         return labels(html);

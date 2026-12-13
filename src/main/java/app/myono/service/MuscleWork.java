@@ -65,6 +65,26 @@ public class MuscleWork {
                 .flatMap(session -> of(session.getExercises(), this::exerciseOf, MuscleWork::chosen, body, female));
     }
 
+    /**
+     * The maps of several gym workouts of this athlete in one read (13/12, the home's previews), by workout id; a workout
+     * with nothing placed on a muscle is not in the map.
+     *
+     * @param bodyKg the athlete's weight, for an exercise without a load; null leaves those out
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, MuscleMap> ofSessions(UUID userId, java.util.Collection<UUID> sessionIds, BigDecimal bodyKg,
+            boolean female) {
+        if (sessionIds.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, MuscleMap> maps = new java.util.HashMap<>();
+        for (app.myono.model.WorkoutSession session : sessions.findByUserIdAndIdIn(userId, sessionIds)) {
+            of(session.getExercises(), this::exerciseOf, MuscleWork::chosen, bodyKg, female)
+                    .ifPresent(map -> maps.put(session.getId(), map));
+        }
+        return maps;
+    }
+
     /** The group the athlete chose for a hand-written exercise, full; empty when none. */
     private static Map<CatalogExercise.Muscle, Double> chosen(WorkoutExerciseLog exercise) {
         Map<CatalogExercise.Muscle, Double> weights = new EnumMap<>(CatalogExercise.Muscle.class);

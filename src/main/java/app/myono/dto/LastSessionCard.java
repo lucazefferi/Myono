@@ -23,13 +23,34 @@ package app.myono.dto;
  * @param activeKcal    le calorie attive dell'allenamento: le totali meno il riposo dei suoi minuti
  *                      ({@code RestingMetabolism.activeKcal}), quelle che il monitor del cibo e la home
  *                      contano. Null quando non si possono dire: senza calorie, senza durata, senza peso
+ * @param muscles       the muscle map of a gym workout done here, drawn in place of the tonnage (13/12); null when
+ *                      nothing in it is placed on a muscle, or it is not a gym workout done here
  */
 public record LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRating rating,
-        Integer volumeKg, Integer activeKcal) {
+        Integer volumeKg, Integer activeKcal, MuscleMap muscles) {
+
+    /** Without the muscle map. */
+    public LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRating rating, Integer volumeKg,
+            Integer activeKcal) {
+        this(activity, zone, rating, volumeKg, activeKcal, null);
+    }
 
     /** Senza le attive: per chi costruisce una carta che non le mostra. */
     public LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRating rating, Integer volumeKg) {
         this(activity, zone, rating, volumeKg, null);
+    }
+
+    /** The same card with its muscle map. */
+    public LastSessionCard withMuscles(MuscleMap map) {
+        return new LastSessionCard(activity, zone, rating, volumeKg, activeKcal, map);
+    }
+
+    /**
+     * Where the silhouettes open the large map (13/12): the workout's page with the sheet open. Only for a workout done
+     * here, the only one with a map.
+     */
+    public String musclesHref() {
+        return detailsHref() + "?mappa#muscoli";
     }
 
     /**

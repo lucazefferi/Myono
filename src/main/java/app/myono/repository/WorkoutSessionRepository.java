@@ -21,6 +21,9 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
 
     Optional<WorkoutSession> findByIdAndUserId(UUID id, UUID userId);
 
+    /** Several workouts of one athlete at once, for the home's muscle previews: exercises and sets come by @BatchSize. */
+    List<WorkoutSession> findByUserIdAndIdIn(UUID userId, java.util.Collection<UUID> ids);
+
     /**
      * Una «Palestra libera» diventa la prima seduta della scheda scritta da lei (14/11, «Salva come scheda»): la scheda e il
      * suo nome, solo su una seduta di questo atleta, ancora senza scheda e ancora aperta.
