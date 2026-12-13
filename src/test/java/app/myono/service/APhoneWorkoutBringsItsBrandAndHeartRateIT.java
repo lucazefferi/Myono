@@ -67,7 +67,7 @@ class APhoneWorkoutBringsItsBrandAndHeartRateIT extends DatabaseIntegrationTestB
         assertThat(onlyRow(athlete).sourceKey()).isEqualTo("source.brand.garmin");
 
         assertThat(series.wanted(athlete, garmin)).containsExactly("hk-garmin");
-        var outcome = series.save(athlete, new HealthSeriesUpload("t", true, "HEALTHKIT", "hk-garmin",
+        var outcome = series.save(athlete, HealthSeriesUpload.ofHeartRate("t", "HEALTHKIT", "hk-garmin",
                 List.of(0, 5, 10, 15), List.of(118, 131, 144, 150)), window());
 
         assertThat(outcome).isEqualTo(TelemetryIntake.Outcome.WRITTEN);
@@ -92,7 +92,7 @@ class APhoneWorkoutBringsItsBrandAndHeartRateIT extends DatabaseIntegrationTestB
         assertThat(jdbc.queryForObject("SELECT count(*) FROM activities WHERE user_id = ?", Integer.class, athlete))
                 .as("una corsa sola").isEqualTo(1);
         assertThat(onlyRow(athlete).sourceKey()).isEqualTo("source.myono.garmin");
-        series.save(athlete, new HealthSeriesUpload("t", true, "HEALTHKIT", "hk-garmin", List.of(0, 5),
+        series.save(athlete, HealthSeriesUpload.ofHeartRate("t", "HEALTHKIT", "hk-garmin", List.of(0, 5),
                 List.of(120, 125)), window());
         assertThat(jdbc.queryForList("SELECT DISTINCT activity_id FROM telemetry_samples WHERE user_id = ?",
                 UUID.class, athlete)).containsExactly(live);

@@ -35,9 +35,9 @@ public class TelemetryRestController {
      * Metrics per request, to keep one call from asking for everything at once. The workout page asks
      * for all its charts in one call, and a seventh would be dropped without a word:
      * {@code EveryChartOnTheWorkoutPageIsServedTest} keeps the page under it. Nine since 14/10: the page has eight
-     * charts, with the three of the running dynamics.
+     * charts, with the three of the running dynamics; ten since 13/12, with the slope.
      */
-    public static final int MAX_METRICS = 9;
+    public static final int MAX_METRICS = 10;
 
     /**
      * Letture dei grafici al minuto, per atleta (14/11). Una lettura sono fino a {@value #MAX_METRICS} query sulla tabella

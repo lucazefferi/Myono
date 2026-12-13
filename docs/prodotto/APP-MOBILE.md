@@ -525,6 +525,16 @@ The plugin returns averages over five seconds or more, at most 3,600 points (`HK
 the workout's time span. `status` lists `heartRate` among the reads; an app built before does not, and the page asks nothing.
 No new permission: heart rate was already among the workout types.
 
+> **[13/12/2026]** Every series, not only the heart rate (Luca: «tutti quei grafici [...] da Salute o da Health Connect»,
+> from any device). `readWorkoutSeries({start, end, ask, externalId})` returns `offsets` and nine parallel lists that may hold
+> nulls - `heartRate`, `speed` (m/s), `cadence` (both feet, or rpm on a bike), `power`, `altitude`, `distance` (cumulative),
+> `groundContact`, `verticalOscillation` (mm), `strideLength` (m) - with the same five-second step and 3,600 points. Every
+> source is read; where several wrote the same type, the app that recorded the workout wins. The height comes from the
+> workout's route, read on the device: no coordinate crosses the bridge. `status` lists `series`; the page falls back to
+> `readHeartRate` on an older app, and posts what it found even when it is nothing, so the server logs it. Android asks
+> `READ_SPEED` once; the route permission needs connect-client 1.2, so on Android the height rarely comes yet.
+> DECISIONI 2026-12-13 (5).
+
 > **[23/11/2026]** One sheet, not four: each read carries the list of everything this sync will ask (`ask`, only what is
 > consented and switched on), and the plugin asks the system for its own types together with those (`askedTypes` on iOS,
 > `alsoAsked` on Android), so the first read opens one Health sheet or one Health Connect screen with everything. And steps

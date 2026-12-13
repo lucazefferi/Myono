@@ -41,6 +41,9 @@ public class TelemetryQueryRepository {
      * @return every recorded sample, gaps included as null values, ready to be thinned for display
      */
     public List<Sample> readSeries(UUID activityId, UUID userId, TelemetryMetric metric) {
+        if (metric.derived()) {
+            throw new IllegalArgumentException("A derived series is computed, not read: " + metric);
+        }
         String column = metric.column();
 
         // Offsets are computed in SQL so the JVM never handles a timestamp per row.

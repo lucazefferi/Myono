@@ -576,7 +576,7 @@ test('the calories have their own read and their own system permission, on both 
   assert.match(swift, /CAPPluginMethod\(name: "readEnergy"/);
   // E dal 05/12 il battito di un allenamento, con il permesso che gli allenamenti chiedono gia'; dal 09/12 il battito a
   // riposo e la HRV di ogni giorno, con i loro permessi.
-  assert.match(swift, /"reads": \["steps", "energy", "sleep", "workouts", "heartRate", "heart"\]/);
+  assert.match(swift, /"reads": \["steps", "energy", "sleep", "workouts", "heartRate", "heart", "series"\]/);
   const energyRead = swift.slice(swift.indexOf('func startEnergyRead'), swift.indexOf('func readNextEnergy'));
   assert.match(energyRead, /requestAuthorization\(toShare: \[\], read: asked\)/);
   assert.match(kotlin, /fun readEnergy\(call: PluginCall\)/);
@@ -693,11 +693,34 @@ test('the resting heart rate and the HRV are read by day, with their own permiss
   assert.match(kotlin, /RestingHeartRateRecord\.BPM_AVG/);
   assert.match(kotlin, /HeartRateVariabilityRmssdRecord::class/);
   assert.match(kotlin, /put\("provider", "HEALTH_CONNECT"\)/);
-  assert.match(kotlin, /put\("heart"\) \}\)/);
+  assert.match(kotlin, /put\("heart"\); put\("series"\) \}\)/);
   for (const one of ['READ_RESTING_HEART_RATE', 'READ_HEART_RATE_VARIABILITY']) {
     assert.match(manifest, new RegExp('android\\.permission\\.health\\.' + one));
   }
   const prepare = readFileSync('scripts/prepare.mjs', 'utf8');
   assert.match(prepare, /il battito a riposo e la variabilità del battito \(HRV\)/);
   assert.match(prepare, /the resting heart rate and heart rate variability \(HRV\)/);
+});
+
+// Every series of a workout (13/12, Luca: «tutti quei grafici [...] da Salute o da Health Connect»), from any device: both
+// phones read them on the device and send heights and distances only, never a coordinate.
+test('both phones read the series of a workout and never hand over a coordinate', () => {
+  const swift = readFileSync(new URL('../health-plugin/ios/Sources/MyonoHealth/MyonoHealthPlugin.swift', import.meta.url), 'utf8');
+  const kotlin = readFileSync(new URL('../health-plugin/android/src/main/java/app/myono/health/MyonoHealthPlugin.kt',
+    import.meta.url), 'utf8');
+  assert.match(swift, /CAPPluginMethod\(name: "readWorkoutSeries"/);
+  assert.match(kotlin, /fun readWorkoutSeries\(call: PluginCall\)/);
+  const between = (text, from, to) => text.slice(text.indexOf(from), text.indexOf(to, text.indexOf(from)));
+  const reads = [['swift', between(swift, 'private final class SeriesRead', 'private func seriesResult')
+    + between(swift, 'private func seriesResult', '\n    }\n')],
+    ['kotlin', between(kotlin, 'private fun readWorkoutSeriesNow', 'private fun brandOf')]];
+  assert.ok(reads.every(([, text]) => text.length > 500), 'the series reads are where the test looks');
+  for (const [name, source] of reads) {
+    for (const key of ['offsets', 'heartRate', 'speed', 'cadence', 'power', 'altitude', 'distance', 'groundContact',
+      'verticalOscillation', 'strideLength']) {
+      assert.match(source, new RegExp(`"${key}"`), `${name}: ${key}`);
+    }
+    assert.doesNotMatch(source, /put\("(latitude|longitude|lat|lon)"/, `${name}: no coordinate on the bridge`);
+    assert.doesNotMatch(source, /"(latitude|longitude)":/, `${name}: no coordinate on the bridge`);
+  }
 });

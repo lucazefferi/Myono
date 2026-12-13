@@ -1207,6 +1207,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-02 (3) — Le notifiche su iPhone non partivano: la firma di TestFlight toglieva il permesso delle notifiche
 - 2026-12-05 (2) — La cartolina con un video sotto al posto della foto: le scritte restano quelle, esce un video di al più 15 secondi
 - 2026-12-05 (3) — Il battito e la marca dal telefono: «Garmin» e «Myono+Garmin», e il grafico di un allenamento di Salute
+- 2026-12-13 (5) — Ogni grafico di un allenamento dal telefono, da qualunque orologio: passo, cadenza, potenza, quota, dinamica di corsa e la pendenza
 - 2026-12-05 (5) — Su iPhone il video della cartolina non arrivava: WebKit non fa partire un video invisibile
 - 2026-12-05 (6) — Su iPhone il video della cartolina restava fermo e non si salvava: col risparmio energetico parte solo dentro a un tocco
 - 2026-12-05 (7) — Il video della cartolina esce con i fotogrammi del video, fino a 60 al secondo: un disegno per fotogramma, e uno solo
@@ -61333,3 +61334,48 @@ metti anteprima silouette, solo silouette e colori.»* Mock in Bento e Galassia 
 **Prove**: `TheGymCardAlwaysHasFourTilesTest.theMusclesTakeTheTonnagesPlace` (le sagome, i colori, il collegamento, niente
 chili), vista rossa con il template di prima; `TrainingDayGroupingTest.theMuscleMapsAreOneRead` (una lettura per tutta la carta).
 
+## 2026-12-13 (5) — Ogni grafico di un allenamento dal telefono, da qualunque orologio: passo, cadenza, potenza, quota, dinamica di corsa e la pendenza
+
+Luca, su una corsa registrata con Myono e unita a quella del Garmin, senza grafici: *«Garmin registra tutti quei grafici e non solo
+il battito, anche il tempo di contatto, la frequenza cardiaca, il ritmo [...] il passo medio, la pendenza, tutti quei grafici
+dobbiamo tramite Salute o tramite Health Connect di Android prenderli da Garmin e metterli su Myono»*; e il `.FIT` no: *«non
+fa il fit»*. Poi: *«deve valere per Garmin ma anche per qualsiasi altro device che scrive in Salute o Health Connect»*.
+
+**Cosa non andava.** Dal 05/12 il telefono leggeva solo il battito di un allenamento. Nei registri di Railway di quella corsa
+il telefono aveva mandato i riepiloghi e il battito dei giorni, ma nessuna serie: non aveva trovato battiti in Salute nella
+finestra dell'allenamento, e lo script lasciava perdere senza dirlo. Nessuno poteva sapere perché il grafico mancasse.
+
+- **Una lettura nuova nei due plugin, `readWorkoutSeries`** (`status` dice `series`): battito, velocità, cadenza, potenza,
+  distanza, e su iPhone anche tempo di contatto, oscillazione verticale e falcata (iOS 16; bici da iOS 17), in medie di cinque
+  secondi o più, al più 3.600 punti. **Da qualunque app** abbia scritto nel magazzino: nessun filtro di marca. Dove più app
+  scrivono la stessa misura nella finestra, vince quella che ha registrato l'allenamento, così un grafico non mescola due
+  orologi; se lei non l'ha scritta, si prende quello che c'è.
+- **La quota viene dal percorso dell'allenamento, e le coordinate non escono dal telefono** (Luca: *«Prima la quota, poi il
+  percorso»*): il plugin legge il percorso, ne tiene l'altezza (e la distanza fra i punti, dove il magazzino non ha la
+  distanza) e butta il resto. Su Android il percorso vuole un permesso che la libreria 1.1.0 non ha: lì la quota per ora
+  arriva di rado. Il percorso con la mappa è un lotto suo (DA-FARE §13.2), con consenso, informativa e cancellazione.
+- **Il server** (`HealthSeriesUpload`, `HealthSeriesService`): ogni elenco è facoltativo, lungo quanto i secondi, con i buchi
+  a `null` e i limiti di ogni misura; il passo lo calcola dalla velocità (niente passo da fermi, come un `.FIT`), la cadenza
+  della corsa la salva per gamba (`Cadence.asStored`: il telefono conta i due piedi), il rapporto verticale è l'oscillazione
+  sulla falcata. Tutto entra da `TelemetryIntake`, la porta di ogni serie.
+- **La pendenza è un grafico nuovo** (`Grade`, `grade_pct`): nessun magazzino la tiene, quindi la calcola il server dalla quota
+  e dalla distanza (o dalla velocità dove la distanza non c'è), su 50 metri centrati su ogni punto, perché un barometro si
+  muove di un metro anche fermo. Un buco da fermi, senza quota, su un tratto sotto i 20 metri o oltre il 45%. Vale anche per un
+  `.FIT`. I grafici di una pagina sono dieci (`TelemetryRestController.MAX_METRICS`).
+- **Quello che il telefono trova, anche niente, va al server**, e il registro lo scrive: `Phone series on activity … : WRITTEN
+  (n readings; found heartRate, speed, …)` o `the phone found nothing in its store`. Un grafico che manca ora ha una riga che
+  dice perché. Con l'app di adesso, che sa leggere solo il battito, lo script manda il battito o l'invio vuoto: il registro
+  parla da subito.
+- **Dove si vedono**: nella pagina dell'allenamento e, per una seduta di Myono unita all'orologio, nella pagina della seduta,
+  dal 05/12 (`activity-charts`): a quella corsa mancavano i dati, non il posto.
+- Non si fa: il rapporto verticale e il tempo di contatto da Health Connect, che non li ha; il percorso sulla mappa.
+
+**Serve una versione nuova dell'app**, su iPhone e su Android: il codice nativo non è stato compilato qui, lo compila il
+workflow `mobile` della pull request. Su Android il primo invio chiede il permesso della velocità (`READ_SPEED`), da aggiungere
+alla dichiarazione di Health Connect nella Play Console (`OPERAZIONI.md` 6.1septies).
+
+**Prove**: `HealthSeriesServiceTest.everySeriesOfThePhoneArrives` (passo, cadenza per gamba, rapporto verticale) e
+`nothingFoundWritesNothing`, viste rosse senza le conversioni; `TheSlopeComesFromTheHeightTest`, rossa senza il buco da fermi;
+`AnInvalidHealthUploadIsRefusedNotBrokenTest` (gli elenchi nuovi, i loro limiti, l'invio vuoto);
+`mobile/tests/protocol.test.mjs` (la lettura nel telefono e il taglio ai byte) e `native-projects.test.mjs` (i due plugin la
+espongono, e nessuna coordinata passa il ponte).

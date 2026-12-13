@@ -231,6 +231,74 @@
   }
 
   /**
+   * Every series of a workout read from the phone's store (13/12, Luca: «tutti quei grafici [...] da Salute o da Health
+   * Connect»), whatever device wrote them. The keys and the limits are the server's (HealthSeriesUpload): a value out of
+   * them becomes a gap, a point with no value at all or a second out of order is left out, a series with no reading is
+   * not sent. The integers are rounded here, because the server takes only true integers there. Empty: the phone
+   * found nothing, and that is sent too, so the server can write it down.
+   */
+  var SERIES_LIMITS = {
+    heartRate: [25, 250, true], speed: [0, 40, false], cadence: [0, 400, true], power: [0, 3000, true],
+    altitude: [-500, 9000, false], distance: [0, 1000000, false], groundContact: [0, 2000, true],
+    verticalOscillation: [0, 400, false], strideLength: [0, 5, false]
+  };
+  function validateWorkoutSeriesResult(result, expectedProvider, workout) {
+    if (!result || result.version !== 1 || result.provider !== expectedProvider || !Array.isArray(result.offsets) ||
+        result.offsets.length > MOST_HEART_POINTS * 4) {
+      throw new Error('INVALID');
+    }
+    var seconds = (Date.parse(workout.endTime) - Date.parse(workout.startTime)) / 1000;
+    if (!Number.isFinite(seconds) || seconds <= 0) throw new Error('INVALID');
+    var keys = Object.keys(SERIES_LIMITS).filter(function (key) {
+      if (result[key] === undefined || result[key] === null) return false;
+      if (!Array.isArray(result[key]) || result[key].length !== result.offsets.length) throw new Error('INVALID');
+      return true;
+    });
+    var out = { offsets: [] };
+    keys.forEach(function (key) { out[key] = []; });
+    for (var i = 0; i < result.offsets.length; i++) {
+      var at = result.offsets[i];
+      if (!Number.isSafeInteger(at) || at < 0 || at > seconds ||
+          out.offsets.length && at <= out.offsets[out.offsets.length - 1]) continue;
+      var values = keys.map(function (key) {
+        var value = result[key][i];
+        var limits = SERIES_LIMITS[key];
+        if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+        if (limits[2]) value = Math.round(value);
+        return value < limits[0] || value > limits[1] ? null : value;
+      });
+      if (values.every(function (value) { return value === null; })) continue;
+      out.offsets.push(at);
+      keys.forEach(function (key, k) { out[key].push(values[k]); });
+    }
+    keys.forEach(function (key) {
+      if (out[key].every(function (value) { return value === null; })) delete out[key];
+    });
+    return thinSeries(out, MOST_HEART_POINTS, SERIES_BYTES);
+  }
+
+  /**
+   * The series under the server's points and under the bytes of a request (HealthRequestFilter.MAX_WORKOUT_BYTES, 64
+   * KiB, with room for the rest of the body): every other point until it fits, the last one always kept.
+   */
+  var SERIES_BYTES = 56000;
+  function thinSeries(series, most, bytes) {
+    var keys = Object.keys(series);
+    var current = series;
+    while (current.offsets.length > most || new TextEncoder().encode(JSON.stringify(current)).length > bytes) {
+      var n = current.offsets.length;
+      if (n < 2) break;
+      var picked = [];
+      for (var i = 0; i < n - 1; i += 2) picked.push(i);
+      picked.push(n - 1);
+      var next = {};
+      keys.forEach(function (key) { next[key] = picked.map(function (j) { return current[key][j]; }); });
+      current = next;
+    }
+    return current;
+  }
+
+  /**
    * Di quali allenamenti leggere il battito: quelli che il server ha chiesto rispondendo ai lotti (`series`), fra quelli
    * appena mandati, i piu' recenti per primi, al piu' `most`. Un id che il server non ha chiesto, o che non era nel
    * lotto, non si legge.
@@ -434,7 +502,8 @@
       busyWaitMs: busyWaitMs, BUSY_SPREAD_MS: BUSY_SPREAD_MS, BUSY_TRIES: BUSY_TRIES, stamped: stamped, readsOn: readsOn,
       askedOf: askedOf, readOrder: readOrder, AUTO_WINDOW_MS: AUTO_WINDOW_MS, workoutBatches: workoutBatches,
       recentWorkoutWindow: recentWorkoutWindow, RECENT_WORKOUTS_MS: RECENT_WORKOUTS_MS,
-      validateHeartRateResult: validateHeartRateResult, seriesToRead: seriesToRead, SERIES_PER_READ: SERIES_PER_READ,
+      validateHeartRateResult: validateHeartRateResult,
+      validateWorkoutSeriesResult: validateWorkoutSeriesResult, thinSeries: thinSeries, SERIES_BYTES: SERIES_BYTES, seriesToRead: seriesToRead, SERIES_PER_READ: SERIES_PER_READ,
       BRANDS: BRANDS, MOST_HEART_POINTS: MOST_HEART_POINTS, topCloseMs: topCloseMs, TOP_TICK_MS: TOP_TICK_MS };
     return;
   }
@@ -907,24 +976,33 @@
   }
 
   /**
-   * Il battito degli allenamenti che il server ha chiesto (05/12, Luca: «Battito e grafici da Salute strada A»), dopo i
-   * riepiloghi: una lettura del telefono e un invio per allenamento, uno alla volta (il telefono ne fa una per volta, e
-   * risponde BUSY alla seconda), al piu' SERIES_PER_READ per lettura - gli altri arrivano alle aperture dopo, perche' il
-   * server chiede solo quelli che non hanno ancora una serie. Facoltativo come il sonno: un errore lascia quell'allenamento
-   * senza grafico e passa al prossimo; il cambio di pagina ferma tutto. Un'app installata prima non sa leggerlo
-   * (canRead), e non si chiede niente.
+   * The series of the workouts the server asked for (05/12 the heart rate; 13/12 every series: heart rate, pace,
+   * cadence, power, height, running dynamics), after the summaries: one read of the phone and one request per workout,
+   * one at a time (the phone answers BUSY to a second), at most SERIES_PER_READ a read - the others come at the next
+   * openings, because the server asks only for what has no series yet. Optional like sleep: an error leaves that
+   * workout without its charts and goes on; a page change stops it all. An app installed before 13/12 reads only the
+   * heart rate (readHeartRate), one before 05/12 nothing. What the phone found, even nothing, is sent: the server writes
+   * it in the log, and that is how a missing chart is explained.
    */
   async function readSeries(context, sent, asked, ask) {
-    if (!canRead('heartRate', 'readHeartRate')) return;
+    var full = canRead('series', 'readWorkoutSeries');
+    if (!full && !canRead('heartRate', 'readHeartRate')) return;
     var chosen = seriesToRead(sent, asked, SERIES_PER_READ);
     for (var i = 0; i < chosen.length; i++) {
       var workout = chosen[i];
       try {
-        var beats = validateHeartRateResult(await withTimeout(native.readHeartRate({
-          start: workout.startTime, end: workout.endTime, ask: ask }), 60000), provider, workout);
-        if (!beats.offsets.length) continue;
-        await api('series', 'POST', { ticket: context.ticket, consent: true, provider: provider,
-          externalId: workout.externalId, offsets: beats.offsets, heartRate: beats.heartRate }, 60000);
+        var body = { ticket: context.ticket, consent: true, provider: provider, externalId: workout.externalId };
+        if (full) {
+          var series = validateWorkoutSeriesResult(await withTimeout(native.readWorkoutSeries({ start: workout.startTime,
+            end: workout.endTime, ask: ask, externalId: workout.externalId }), 60000), provider, workout);
+          Object.keys(series).forEach(function (key) { body[key] = series[key]; });
+        } else {
+          var beats = validateHeartRateResult(await withTimeout(native.readHeartRate({
+            start: workout.startTime, end: workout.endTime, ask: ask }), 60000), provider, workout);
+          body.offsets = beats.offsets;
+          body.heartRate = beats.heartRate;
+        }
+        await api('series', 'POST', body, 60000);
       } catch (error) {
         if (interrupted(error)) return;
       }

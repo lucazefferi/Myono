@@ -1131,6 +1131,8 @@ window.myonoSchermoAcceso = (function () {
     { canvas: 'chart-power', metric: 'power_w', color: '#b06cff' },
     { canvas: 'chart-cadence', metric: 'cadence', color: '#38ff9e' },
     { canvas: 'chart-altitude', metric: 'altitude_m', color: '#ffc233' },
+    // The slope (13/12), worked out by the server from the height and the distance.
+    { canvas: 'chart-grade', metric: 'grade_pct', color: '#9be15d' },
     // La dinamica di corsa (14/10): l'oscillazione in millimetri nel database, in centimetri qui, come la dice
     // l'orologio; il rapporto verticale in percento, il tempo di contatto in millisecondi.
     { canvas: 'chart-vertical-oscillation', metric: 'vertical_oscillation_mm', color: '#ff7a45', scale: 0.1 },

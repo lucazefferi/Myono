@@ -7,6 +7,9 @@
     <uses-permission android:name="android.permission.health.READ_SLEEP" />
     <uses-permission android:name="android.permission.health.READ_EXERCISE" />
     <uses-permission android:name="android.permission.health.READ_DISTANCE" />
+    <!-- La velocita' di un allenamento, per il suo grafico (13/12, readWorkoutSeries). Il permesso dei percorsi no
+         (connect-client 1.1.0 non lo ha): un percorso si usa solo se Health Connect lo da' gia'. -->
+    <uses-permission android:name="android.permission.health.READ_SPEED" />
     <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
     <!-- Il battito a riposo e la HRV di ogni giorno (09/12). -->
     <uses-permission android:name="android.permission.health.READ_RESTING_HEART_RATE" />

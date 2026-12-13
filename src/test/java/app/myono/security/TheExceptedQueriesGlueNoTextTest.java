@@ -119,6 +119,10 @@ class TheExceptedQueriesGlueNoTextTest {
                     List.of(ATHLETE, SINCE, UNTIL)));
         }
         for (TelemetryMetric metric : TelemetryMetric.values()) {
+            // The slope is computed from the others and never queried (13/12, Grade).
+            if (metric.derived()) {
+                continue;
+            }
             calls.add(new Call("TelemetryQueryRepository.readSeries(java.util.UUID,java.util.UUID,"
                     + "app.myono.model.TelemetryMetric)",
                     jdbc -> new TelemetryQueryRepository(jdbc).readSeries(ACTIVITY, ATHLETE, metric),
