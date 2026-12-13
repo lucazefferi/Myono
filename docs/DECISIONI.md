@@ -1146,6 +1146,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-11 (3) — «Attività recenti»: il comando nella riga del titolo, niente «Ultima sessione · giorno», ogni allenamento una tessera sola; le stelline che brillano
 - 2026-12-11 (5) — I titoli delle sezioni della Home più grandi, il solo «+» in «Attività recenti», e una regola per le note grigie
 - 2026-12-12 (9) — Il menu laterale più stretto, 280 punti; la linea del grafico dei «Costi» torna a vedersi
+- 2026-12-13 (9) — Nella barra in basso ristretta il pallino della chat e il segno dei follower si stringono con le icone
 
 ### Mobile e integrazioni
 
@@ -61533,3 +61534,17 @@ traccia. La pagina vecchia della corsa, aperta durante il rilascio, salva senza 
 e `theBodyOfBeforeStillSaves`, `mobile/tests/run.test.mjs` (la traccia, la chiusura all'ultimo punto, il salvataggio, la copia
 rotta); `ALiveRunMeetsTheWatchIT` sul database vero, nei due ordini. Viste rosse senza la correzione.
 
+## 2026-12-13 (9) — Nella barra in basso ristretta il pallino della chat e il segno dei follower si stringono con le icone
+
+**Prima**: scorrendo, la barra in basso si stringe e le icone passano da 24 a 20 punti, ma quello che ci sta sopra no. Luca,
+13/12, con la cattura: *«Quando la barra si rimpicciolisce le icone devono rimpicciolirsi in proporzione, anche pallino
+chat»*. Il segno rosso dei nuovi follower (2026-12-13 (7)) diventava enorme: la regola delle icone ristrette,
+`.bottom-bar.is-small > .bar-icon svg`, prendeva anche la sagoma dentro al segno e la portava a 20 punti. Il pallino della
+chat restava della sua misura su un'icona più piccola.
+
+**Ora**: la regola delle icone prende solo lo svg figlio dell'icona (`> .bar-icon > svg`). Il pallino della chat e il segno
+dei follower si stringono con lo stesso rapporto delle icone, 20 su 24 (`scale: 0.83`), e il pallino segue l'angolo
+dell'icona più piccola. Si muovono con la barra, con la stessa curva, e stanno fermi con «riduci movimento». `scale`, non
+`transform`: la barra è fissa, e un `transform` la fa tremare (2026-11-02 (16)).
+
+**Prove**: `TheBarShrinksWhenScrollingTest.theDotAndTheBubbleShrinkWithTheIcons`, vista rossa sul foglio di stile di prima.

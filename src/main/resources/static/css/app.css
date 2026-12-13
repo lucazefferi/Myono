@@ -6856,23 +6856,33 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
 .actions-toggle:not(:checked) ~ .bottom-bar.is-small { width: calc(100% - 96px); padding: 4px 24px; }
 .actions-toggle:not(:checked) ~ .bottom-bar.is-small > .bar-icon { width: 40px; height: 36px; }
 .actions-toggle:not(:checked) ~ .bottom-bar.is-small > .mic-fab { width: 48px; height: 38px; }
-.actions-toggle:not(:checked) ~ .bottom-bar.is-small > .bar-icon svg,
+.actions-toggle:not(:checked) ~ .bottom-bar.is-small > .bar-icon > svg,
 .actions-toggle:not(:checked) ~ .bottom-bar.is-small > .mic-fab svg { width: 20px; height: 20px; }
+/* And what sits on an icon shrinks with it (13/12, Luca: «le icone devono rimpicciolirsi in proporzione, anche pallino chat»):
+   the coach's dot and the new followers' bubble, by the icons' 20 on 24. Only the icon's own svg takes the 20 pixels: with
+   «.bar-icon svg» the person inside the bubble grew to an icon's size. */
+.actions-toggle:not(:checked) ~ .bottom-bar.is-small .bar-dot { top: 7px; right: 12px; scale: 0.83; }
+.actions-toggle:not(:checked) ~ .bottom-bar.is-small .bar-follow-badge { scale: 0.83; }
 .bottom-bar,
 .bottom-bar > .bar-icon,
 .bottom-bar > .mic-fab,
-.bottom-bar > .bar-icon svg,
-.bottom-bar > .mic-fab svg {
+.bottom-bar > .bar-icon > svg,
+.bottom-bar > .mic-fab svg,
+.bottom-bar .bar-dot,
+.bottom-bar .bar-follow-badge {
   /* ease-out e non --ease-exit (02/11, Luca: «ridimensionamento deve essere più immediato a partire ora ha un delay»): la curva
      di uscita parte piano, e nei primi 60 ms la barra si era mossa del 5% - sembrava aspettare. ease-out fa subito il grosso. */
-  transition: width var(--motion-in) ease-out, height var(--motion-in) ease-out, padding var(--motion-in) ease-out;
+  transition: width var(--motion-in) ease-out, height var(--motion-in) ease-out, padding var(--motion-in) ease-out,
+    scale var(--motion-in) ease-out, top var(--motion-in) ease-out, right var(--motion-in) ease-out;
 }
 @media (prefers-reduced-motion: reduce) {
   .bottom-bar,
   .bottom-bar > .bar-icon,
   .bottom-bar > .mic-fab,
-  .bottom-bar > .bar-icon svg,
-  .bottom-bar > .mic-fab svg { transition: none; }
+  .bottom-bar > .bar-icon > svg,
+  .bottom-bar > .mic-fab svg,
+  .bottom-bar .bar-dot,
+  .bottom-bar .bar-follow-badge { transition: none; }
 }
 
 /* ---------- e le icone restano PIATTE, dopo tre tentativi di darle un volume ----------
@@ -23409,6 +23419,6 @@ html.is-typing .actions-bar { visibility: hidden; }
 }
 .follow-badge svg { flex: 0 0 auto; }
 .menu-panel .menu-followers .follow-badge { flex: 0 0 auto; margin: 0 0 0 8px; }
-.bar-follow-badge { position: absolute; top: 0; right: 0; pointer-events: none; }
+.bar-follow-badge { position: absolute; top: 0; right: 0; transform-origin: top right; pointer-events: none; }
 .bar-follow-badge .follow-badge { height: 16px; min-width: 16px; gap: 0; padding: 0 4px; border-radius: 8px; font-size: 11px; }
 .bar-follow-badge .follow-badge svg { width: 9px; height: 9px; }
