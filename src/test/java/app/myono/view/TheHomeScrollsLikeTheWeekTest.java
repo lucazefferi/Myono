@@ -36,6 +36,14 @@ class TheHomeScrollsLikeTheWeekTest {
         assertThat(winner(SLIDE, "flex")).isEqualTo("0 0 100%");
     }
 
+    /** 14/12 night: with pointer-events none on the track, for the tabs under it, the app on iPhone did not scroll it at all. */
+    @Test
+    @DisplayName("la pista e le sue pagine prendono il dito: senza, sull'iPhone non scorrono")
+    void theTrackTakesTheFinger() throws IOException {
+        assertThat(winner(TRACK, "pointer-events")).isNotEqualTo("none");
+        assertThat(winner(SLIDE, "pointer-events")).isNotEqualTo("none");
+    }
+
     @Test
     @DisplayName("nessuna barra di scorrimento, in nessuna scatola")
     void noScrollbarAnywhere() throws IOException {

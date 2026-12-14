@@ -61987,3 +61987,11 @@ sul foglio di prima; `mobile/tests/home-tabs.test.mjs` (la pagina in vista, il r
 (CDP) in Chromium: il trascinamento da metà carta cambia scheda, quello in verticale fa scorrere la pagina, il tocco su un
 cartiglio porta alla sua scheda. L'iPhone non si può simulare qui.
 
+**Correzione della stessa notte** (Luca, sulla v1.31.30: *«Ora lo scorrimento in app non va proprio»*): la pista aveva
+`pointer-events: none`, con le carte che lo riaccendevano, per lasciare il tocco ai cartigli sotto di lei. Chromium scorre lo
+stesso una scatola così quando il dito cade su un figlio che lo prende; WebKit no, e sull'iPhone la pista non scorreva mai.
+Ora la pista e le pagine prendono il dito ovunque, e un tocco sulla fila dei cartigli coperta dalla pista lo legge
+`home-tabs.js` dalla posizione del dito (`tabUnder`: prima il cartiglio acceso, poi quello sotto il dito; un bottone o un
+collegamento della carta restano loro). Prova: `TheHomeScrollsLikeTheWeekTest.theTrackTakesTheFinger`, rossa sul foglio di
+prima; col dito vero in Chromium il trascinamento e il tocco su «Piano» passano come prima.
+

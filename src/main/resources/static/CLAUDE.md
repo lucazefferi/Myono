@@ -390,7 +390,9 @@ non scorreva. `home-tabs.js` segue solo quale pagina è in vista (`scroll`, `scr
 alta quanto lei, scorre la pista al tocco su un cartiglio; sulla home `indietro.js` non prende il bordo. Un gesto di lato dentro
 una carta (un carosello, un grafico) tiene il suo con `overscroll-behavior-x: contain` o `touch-action: pan-y`, non con uno
 script. Si registra in `myonoPagina`, perché la home arriva senza ricaricare. Le regole sono funzioni pure, provate in
-`mobile/tests/home-tabs.test.mjs`.
+`mobile/tests/home-tabs.test.mjs`. **E una scatola che scorre non ha mai `pointer-events: none`** (14/12 notte, *«lo scorrimento in app non va
+proprio»*): Chromium la scorre lo stesso dal figlio che prende il dito, WebKit no. Quello che sta sotto e deve prendere un tocco lo
+trova lo script dalla posizione del dito (`tabUnder`).
 
 **Nessuna barra di scorrimento, in nessuna scatola** (14/12, Davide: *«deve sparire ovunque»*): la regola è una, in cima ad
 `app.css`; una scatola nuova che scorre non ne scrive una sua.

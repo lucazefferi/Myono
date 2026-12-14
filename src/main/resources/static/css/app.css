@@ -23634,18 +23634,15 @@ main[data-home-tab="alimentazione"]:not(.has-carousel) .home-slide:not([data-sli
 }
 main[data-home-tab] dialog[open] { visibility: visible; }
 /* The parts sit in a track that starts under the row of tabs: each is a card cut to its own tab, its line and shadow drawn
-   by the frame behind it. The track is over the tabs that are not lit and under the lit one; only the cut cards take a
-   finger, so a tab is touched through the track where no card is. */
+   by the frame behind it. The track is over the tabs that are not lit and under the lit one. It takes the finger everywhere
+   (14/12 night: with `pointer-events: none` on it, for the tabs under it, the app on iPhone did not scroll it at all), and a
+   touch on the row of tabs is read by home-tabs.js from where the finger is. */
 main[data-home-tab] .home-track {
   position: relative;
   z-index: 7;
   margin-top: calc(-1 * var(--tab-h, 42px));
-  pointer-events: none;
 }
 main[data-home-tab] .home-slide { position: relative; }
-main[data-home-tab] .home-slide > :not(.home-tab-frame),
-main[data-home-tab] .home-slide > #nutrition > * { pointer-events: auto; }
-main[data-home-tab] .home-slide > #nutrition { pointer-events: none; }
 main[data-home-tab] .home-slide > :is([data-panel], #nutrition) {
   position: relative;
   z-index: 1;
