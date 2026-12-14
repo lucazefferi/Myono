@@ -48,6 +48,24 @@ Tutte in un posto, per chi riparte da qui. Il perché e i dettagli sono nelle se
 16. **Un dolore nuovo segnalato su una seduta del trainer avvisa il trainer**: quell'atleta ha segnalato un dolore su quella scheda, e
     si chiede la sua verifica e la sua presa visione.
 
+**Free e Pro, e cosa succede quando il trainer disdice** (Luca, 14/12, il documento «Following e allena un tuo amico»; §6)
+
+17. **Il collegamento passa sempre dal codice univoco**: il trainer dà il codice, l'atleta lo inserisce e accetta. Nessuna ricerca
+    per nome o email. Il follow è un'altra cosa, gratis e senza limiti, e non dà al trainer niente di più di chiunque segua.
+18. **B2B Free: 2 atleti scelti dal trainer**, a cui manda schede e di cui vede i dati nella dashboard, gratis. Li sceglie quando
+    gli scade l'abbonamento, e **non li cambia per almeno 6 mesi**: così non ruota i clienti sui due posti gratis. Chi parte
+    direttamente da Free li sceglie all'attivazione, con lo stesso blocco di 6 mesi.
+19. **B2B Pro: atleti senza limiti.** Le sue schede **restano finché paga**, senza la scadenza a 4 settimane delle schede B2C: la
+    permanenza è uno dei motivi per passare al B2B.
+20. **Se disdice o torna Free**, i dati degli atleti che non ha scelto fra i due **si congelano, non si cancellano**, e li ritrova
+    quando riattiva. Per l'atleta lo storico dei suoi allenamenti resta sempre visibile.
+21. **Al limite la frase è un invito**, non un muro: «Stai allenando più di 5 persone: passa a B2B Pro e seguili tutti con
+    dashboard e schede permanenti», mai «hai finito i crediti».
+22. **Peso, sonno e referti solo qui**, con il consenso dell'atleta per categoria: allenamenti e schede (il consenso base del
+    collegamento), peso e sonno (un interruttore), referti (un interruttore: dati sanitari, categoria particolare); ognuno si
+    revoca quando vuole, e all'accettazione gli si dice in chiaro cosa vede il trainer. In «allena un amico» non si vedono mai.
+    > Questa regola amplia la 6 («I referti mai») per chi accende l'interruttore: è da rileggere insieme a lei prima del codice.
+
 ## 0. Da dove nasce
 
 Luca, 26/11: *«sto prendendo dei personal trainer, testeranno l'app e dobbiamo fare in modo che il personal trainer abbia una
@@ -221,6 +239,9 @@ Myono sa già fare per l'atleta.
   chiamate, così il tetto della piattaforma vale anche per i trainer; il tetto nuovo in `docs/prodotto/LIMITI.md`.
 
 ## 6. Il prezzo
+
+> **[14/12]** Le regole 18-21 (Free con 2 atleti scelti e bloccati 6 mesi, Pro senza limiti, dati congelati alla disdetta) fissano la
+> forma del Free e del Pro; gli scaglioni e i prezzi della tabella qui sotto restano una proposta.
 
 Riferimento, da verificare: i prodotti per trainer (Trainerize, TrueCoach, Everfit e simili) vanno da 10-20 $ al mese per pochi
 clienti a 100-250 $ per molti, quasi sempre a scaglioni sul numero di atleti.
