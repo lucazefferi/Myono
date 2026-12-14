@@ -27,9 +27,17 @@ package app.myono.dto;
  *                      nothing in it is placed on a muscle, or it is not a gym workout done here
  * @param heart         the heart-rate line of a workout that is not a gym session (13/12), a tile of its own before
  *                      «Valuta questo allenamento»; null without readings
+ * @param fires         the flames the athlete's followers gave it (14/12), shown to the athlete under the row; null when
+ *                      there are none or they were not read
  */
 public record LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRating rating,
-        Integer volumeKg, Integer activeKcal, MuscleMap muscles, HeartPreview heart) {
+        Integer volumeKg, Integer activeKcal, MuscleMap muscles, HeartPreview heart, WorkoutFires fires) {
+
+    /** Without the flames. */
+    public LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRating rating, Integer volumeKg,
+            Integer activeKcal, MuscleMap muscles, HeartPreview heart) {
+        this(activity, zone, rating, volumeKg, activeKcal, muscles, heart, null);
+    }
 
     /** Without the heart-rate line. */
     public LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRating rating, Integer volumeKg,
@@ -50,12 +58,17 @@ public record LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRat
 
     /** The same card with its muscle map. */
     public LastSessionCard withMuscles(MuscleMap map) {
-        return new LastSessionCard(activity, zone, rating, volumeKg, activeKcal, map, heart);
+        return new LastSessionCard(activity, zone, rating, volumeKg, activeKcal, map, heart, fires);
     }
 
     /** The same card with its heart-rate line. */
     public LastSessionCard withHeart(HeartPreview line) {
-        return new LastSessionCard(activity, zone, rating, volumeKg, activeKcal, muscles, line);
+        return new LastSessionCard(activity, zone, rating, volumeKg, activeKcal, muscles, line, fires);
+    }
+
+    /** The same card with the flames its followers gave it. */
+    public LastSessionCard withFires(WorkoutFires given) {
+        return new LastSessionCard(activity, zone, rating, volumeKg, activeKcal, muscles, heart, given);
     }
 
     /** Where the heart-rate line opens (13/12): the workout's page, at its charts. */

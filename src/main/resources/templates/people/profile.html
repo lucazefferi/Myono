@@ -9,7 +9,7 @@
     <title th:text="${person.name()}">Marco Rossi</title>
 </head>
 <body>
-<main class="app-shell people-page" th:with="who=${person}, here=${'/persone/p/' + person.code()}">
+<main class="app-shell people-page" th:with="who=${person}, here=${'/persone/p/' + person.code()}, fireBack=${here}">
     <div th:replace="~{fragments/back-link :: back(@{/persone})}">Back.</div>
 
     <div class="alert alert-success" role="status" data-arrive-here th:if="${peopleSaid != null}"

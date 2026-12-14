@@ -83,7 +83,10 @@ public class AccountResetTest {
             "push_devices",
             // Who the athlete follows and has blocked (V286, 13/12): people, like the profile, not training data. Starting
             // over must not unfollow everybody or let a blocked person back in.
-            "follows", "follow_blocks");
+            "follows", "follow_blocks",
+            // The flames the athlete gave (V289, 14/12): like who they follow. Those on their own workouts go with the
+            // workouts, by the cascade from the activity.
+            "workout_fires");
 
     /**
      * Che il lettore delle migrazioni stia davvero leggendo.

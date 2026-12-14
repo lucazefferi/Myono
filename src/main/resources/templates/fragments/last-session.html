@@ -147,6 +147,10 @@
             <path th:attr="d=${block.heart().path()}"/>
         </svg>
     </span>
+    <span class="last-session-mini-fire" th:if="${block.fires() != null}"
+          th:attr="aria-label=#{fire.count(${block.fires().count()})}">
+        <th:block th:replace="~{fragments/icons :: icon('flame')}"></th:block><th:block th:text="${block.fires().count()}">3</th:block>
+    </span>
 </a>
 
 <!--/* A race or a test of the day before, as the same small card (13/12): it opens its result, like the big row; on the
@@ -420,6 +424,10 @@
       foglio del caricamento (addDataSheet); senza script e' un collegamento a ?dati=id, che il server manda aperto. Sulla
       riga di una gara non c'e': la corsa collegata ha gia' i suoi dati.
     */-->
+    <!--/* The flames the athlete's followers gave it (14/12), with who gave them: read only, the flame is theirs to give. */-->
+    <th:block th:if="${block.fires() != null}" th:with="fire=${block.fires()}">
+        <p th:replace="~{fragments/follow-workouts :: fireSeen}"></p>
+    </th:block>
     <div th:replace="~{fragments/last-session :: workoutLoad(${block.activity().id()}, '/dashboard')}"></div>
 </div>
 

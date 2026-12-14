@@ -1,10 +1,13 @@
 package app.myono.controller;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
@@ -19,13 +22,16 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import app.myono.dto.LastSessionCard;
 import app.myono.dto.Pages;
 import app.myono.dto.ProfilePhoto;
+import app.myono.dto.ProfileRecap;
 import app.myono.exception.NotFoundException;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.PeopleService;
 import app.myono.service.ProfilePhotoService;
 import app.myono.service.ProfileRecapService;
+import app.myono.service.WorkoutFireService;
 import app.myono.service.PeopleService.Act;
 import app.myono.service.PeopleService.Acted;
 import app.myono.service.PeopleService.Tab;
@@ -49,13 +55,15 @@ public class PeopleController {
     private final PeopleService people;
     private final ProfilePhotoService photos;
     private final ProfileRecapService recaps;
+    private final WorkoutFireService fires;
     private final CurrentUserProvider currentUser;
 
     public PeopleController(PeopleService people, ProfilePhotoService photos, ProfileRecapService recaps,
-            CurrentUserProvider currentUser) {
+            WorkoutFireService fires, CurrentUserProvider currentUser) {
         this.people = people;
         this.recaps = recaps;
         this.photos = photos;
+        this.fires = fires;
         this.currentUser = currentUser;
     }
 
@@ -83,7 +91,9 @@ public class PeopleController {
             return "redirect:/persone";
         }
         model.addAttribute("person", person);
-        model.addAttribute("recap", recaps.recap(viewer, person));
+        ProfileRecap recap = recaps.recap(viewer, person);
+        model.addAttribute("recap", recap);
+        model.addAttribute("fires", fires.of(viewer, idsOf(recap.workouts())));
         return "people/profile";
     }
 
@@ -100,8 +110,55 @@ public class PeopleController {
             return "redirect:/persone/p/" + person.code();
         }
         model.addAttribute("person", person);
-        model.addAttribute("workouts", recaps.workouts(viewer, person, Pages.read(page)));
+        ProfileRecapService.WorkoutsPage workouts = recaps.workouts(viewer, person, Pages.read(page));
+        model.addAttribute("workouts", workouts);
+        model.addAttribute("fires", fires.of(viewer, idsOf(workouts.workouts())));
         return "people/workouts";
+    }
+
+    /**
+     * A tap on the flame of a followed athlete's workout (14/12): gives the athlete's flame or takes it back. With the script
+     * the answer is the flame alone; without it, back to the page the form came from.
+     */
+    @PostMapping("/persone/p/{code}/allenamenti/{id}/fiamma")
+    public String fire(@PathVariable String code, @PathVariable UUID id,
+            @RequestParam(name = "back", required = false) String back,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model, RedirectAttributes flash) {
+        UUID viewer = currentUser.get().id();
+        var person = people.person(viewer, code).orElseThrow(() -> new NotFoundException("No person"));
+        WorkoutFireService.Tap tap = fires.tap(viewer, person, id);
+        if (tap.tapped() == WorkoutFireService.Tapped.NOT_THERE) {
+            throw new NotFoundException("No workout");
+        }
+        if (htmx != null) {
+            model.addAttribute("fireCode", person.code());
+            model.addAttribute("fireId", id);
+            model.addAttribute("fire", tap.fires());
+            model.addAttribute("fireBack", fireBackOf(back, person.code()));
+            return "fragments/follow-workouts :: fire";
+        }
+        if (tap.tapped() == WorkoutFireService.Tapped.TOO_MANY) {
+            flash.addFlashAttribute("peopleRefused", "fire.tooMany");
+        }
+        return "redirect:" + fireBackOf(back, person.code());
+    }
+
+    /** Back to the profile or to a page of its workouts; any other address the form carries is ignored. */
+    static String fireBackOf(String back, String code) {
+        String profile = "/persone/p/" + code;
+        if (back != null && (back.equals(profile) || back.matches(Pattern.quote(profile)
+                + "/allenamenti\\?pagina=[0-9]{1,4}"))) {
+            return back;
+        }
+        return profile;
+    }
+
+    private static List<UUID> idsOf(List<LastSessionCard> cards) {
+        List<UUID> ids = new ArrayList<>();
+        for (LastSessionCard card : cards) {
+            ids.add(card.activity().id());
+        }
+        return ids;
     }
 
     /**

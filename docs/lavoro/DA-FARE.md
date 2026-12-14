@@ -5889,7 +5889,7 @@ se è pronta, e al ritorno dal sottofondo la ritrova. La proposta resta sul serv
 l'attesa, che chiede ogni due secondi se è pronta; la pagina riaperta la ritrova. **Resta**: «Rifai la proposta» (la casella
 sotto la proposta) aspetta ancora nella richiesta; la stessa strada vale anche per lei, quando servirà.
 
-## 124. «Persone»: i follower, a passi — *passi 1 e 2 fatti il 13/12 (DECISIONI 2026-12-13 (6) e (12)); dal 3 in poi da fare*
+## 124. «Persone»: i follower, a passi — *passi 1 e 2 fatti il 13/12 (DECISIONI 2026-12-13 (6) e (12)), il 4 il 14/12 senza la notifica (DECISIONI 2026-12-14 (1)); il 3 fermo, il 5 da fare*
 
 Luca, 13/12: *«Dobbiamo implementare follow tra utenti b2c, riprendi bozza ed elabora un piano di implementazione in step»*. La
 bozza era la §106 punto 7 del DA-FARE del ramo `value-proposition-retention` (mai unito; su `main` la §106 è un’altra voce), con l'amicizia reciproca; Luca l'ha cambiata in
@@ -5904,8 +5904,9 @@ al più 500 persone seguite.
 2. **Cosa vede chi ti segue** — *fatto il 13/12*: sul profilo l'età, le discipline e «Attività recenti» con le righe della home
    (i muscoli per la palestra, la linea del battito e i km per il resto), «Tutti gli allenamenti» dieci per pagina, la foto
    grande al tocco, «Tutti» nella ricerca e il numero di follower accanto ai nomi. Informativa 1.44. Luca ha deciso niente
-   avviso a chi c'è già e niente «Nascondi a chi mi segue». **Da ridurre** (Luca, 13/12, sotto): km, tempo e passo non si
-   mostrano più a chi segue.
+   avviso a chi c'è già e niente «Nascondi a chi mi segue». **Ridotto il 14/12** (Luca, 13/12, sotto): la riga dice solo lo
+   sport e il giorno, con i muscoli o la linea del battito; niente nome dato all'allenamento, ora, provenienza, km o durata.
+   Informativa 1.45.
 3. **Gli allenamenti di chi segui (il feed)** — *fermo dal 13/12* (Luca: *«poi ci ragioniamo bene di nuovo. Per ora lasciamo
    da parte»*): cinque giri di mock, tutti scartati, l'ultimo sul modello dei feed social con la foto della disciplina sotto a
    ogni post. Quello che resta deciso (Luca, 13/12): **un post mostra solo il giorno, la disciplina, l'anteprima (i muscoli per
@@ -5914,8 +5915,11 @@ al più 500 persone seguite.
    allenato l'atleta senza pagare il B2B. La regola vale anche per il profilo del passo 2. **La foto dell'atleta oggi non
    esiste**: le foto degli allenamenti si leggono e si buttano, e mostrarle vuol dire salvarle (informativa, cancellazione,
    spazio): da decidere prima del codice.
-4. **Il «mi piace»**: un tocco, niente commenti (vorrebbero moderazione e segnalazioni per il regolamento europeo sui servizi
-   digitali); arriva come notifica, al più una al giorno per persona, con una frase scritta in Java.
+4. **Le fiammelle** — *fatte il 14/12, tranne la notifica*: sotto ogni allenamento del profilo di chi segui, un tocco la
+   mette e uno la toglie, con «Tu e altri 11»; chi ha fatto l'allenamento le vede sulla home. Niente commenti (vorrebbero
+   moderazione e segnalazioni per il regolamento europeo sui servizi digitali). **Resta la notifica** a chi le riceve, al più
+   una al giorno per persona, con una frase scritta in Java: oggi il tocco su una notifica apre sempre la chat, e farle aprire
+   la home vuol dire cambiare l'app (una build nuova per iPhone e Android). Si fa con la prossima build.
 5. **«Allena un tuo amico»: l'associazione allenatore-atleta** — *deciso da Luca il 13/12, da fare*. Sostituisce i vecchi
    passi «Manda a chi segui una scheda» e «Aiutami». Le decisioni, come le ha scritte Luca:
 

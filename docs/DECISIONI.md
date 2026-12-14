@@ -1150,6 +1150,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-12 (9) — Il menu laterale più stretto, 280 punti; la linea del grafico dei «Costi» torna a vedersi
 - 2026-12-13 (9) — Nella barra in basso ristretta il pallino della chat e il segno dei follower si stringono con le icone
 - 2026-12-13 (12) — Il profilo di chi segui mostra età, discipline e gli ultimi allenamenti, e la foto si apre grande
+- 2026-12-14 (1) — Il profilo di chi segui dice solo lo sport e il giorno, e sotto ogni allenamento le fiammelle
 
 ### Mobile e integrazioni
 
@@ -61663,3 +61664,46 @@ riposo contato fino a adesso, e l'avviso sotto le caselle non c'è. Vale per chi
 
 **Prove**: `HealthStepsServiceTest.aRestDayIsZeroActiveNotLate`, vista rossa senza la correzione;
 `TheDayBurnedFromThePhoneIT.aRestDayCarriesTheBasalAlone` sulla query nuova.
+
+## 2026-12-14 (1) — Il profilo di chi segui dice solo lo sport e il giorno, e sotto ogni allenamento le fiammelle
+
+**Prima**: chi segue un atleta vedeva sul suo profilo, per ogni allenamento, il nome che l'atleta gli aveva dato, il giorno,
+l'ora, la provenienza e i km o la durata (2026-12-13 (12)). Luca, 13/12, ragionando sul feed: *«La versione lato social deve
+mostrare solo ed esclusivamente il giorno, l'attività eseguita e l'eventuale contenuto multimediale caricato dall'utente.
+Perché questi sono dati troppo specifici e c'è il rischio che un personal trainer […] si mantenga solo il premium B2C»*: con i
+numeri un PT vedrebbe come si allenano i clienti senza pagare il piano per i PT. E sul «mi piace»: *«le fiammelle tipo like, tu
+e altri 11, ad esempio, quello va bene»*.
+
+**Ora**:
+- **Il profilo ridotto** (`fragments/follow-workouts :: row`): la sagoma e il nome dello sport, il giorno («13 dic»), e a destra
+  le sagome dei muscoli per una palestra fatta in Myono o la linea del battito per il resto, senza numeri. Niente nome dato
+  all'allenamento, ora, provenienza, km o durata. Un allenamento senza muscoli né battito non ha niente a destra.
+- **Le fiammelle** (V289, `workout_fires`): sotto ogni allenamento del profilo di chi segui, un tocco mette la fiammella e un
+  secondo la toglie (`POST /persone/p/{codice}/allenamenti/{id}/fiamma`); accanto il numero e chi l'ha messa, i più recenti
+  prima: «Tu», «Tu e Anna», «Tu e altri 11», «Anna», «Anna e Marco», «Anna e altri 3» (`WorkoutFires.key`). Con lo script si
+  scambia la fiammella sola, senza si torna alla pagina. Accesa è arancione in ogni tavolozza, come nei mock approvati.
+- **Chi la mette**: solo chi segue l'atleta, e solo a un allenamento suo; il controllo è nella `INSERT`
+  (`WorkoutFireRepository.give`) e prima nel servizio (`ProfileRecapService.mayWatch`). Mai a sé stessi. 120 tocchi l'ora
+  (`WorkoutFireService.PER_HOUR`). Un tocco su un allenamento che non si può toccare è «Non trovato».
+- **Chi le riceve** le vede sulla home: sotto l'allenamento di oggi chi le ha messe (`follow-workouts :: fireSeen`), sulla
+  tessera piccola del giorno prima il numero; una lettura sola per la carta (`LastSessionsService.withFires`).
+- **Chi conta**: un account non attivo no; chi è bloccato, da una parte o dall'altra, conta ma non si nomina. I nomi si
+  leggono da `users` una riga alla volta, mai con un `JOIN` (la regola di `OnlyThisAthleteReachesTheCoachTest`).
+- **I dati**: una fiammella cade con l'allenamento (anche con il reset di chi l'ha fatto) e con l'account di chi l'ha messa; il
+  reset di chi l'ha messa la tiene, come chi segue. Informativa 1.45, senza riaccettazione: chi ti segue vede meno di prima, e
+  una fiammella che metti la vedono chi ha fatto l'allenamento e chi lo segue.
+
+**Non fatto**:
+- **La notifica a chi riceve una fiammella**, al più una al giorno per persona: il tocco su una notifica oggi apre sempre la
+  chat, e una fiammella che apre la chat confonde. Farla aprire la home vuol dire cambiare l'app, con una build nuova per iPhone
+  e Android (DA-FARE §124, passo 4).
+- **Niente commenti**: vorrebbero moderazione e segnalazioni.
+- **La foto caricata dall'atleta** sul profilo non c'è: le foto degli allenamenti si leggono e si buttano, e mostrarle vuol
+  dire salvarle (il feed, fermo, DA-FARE §124 passo 3).
+- **Corretto di passaggio**: SPECIFICA diceva che l'esportazione dei dati porta chi l'atleta segue; un'esportazione non c'è.
+
+**Prove**: `TheProfileRecapRendersTest` (niente km, ora o fonte; la fiammella accesa e spenta), `WorkoutFiresTest` (le frasi),
+`WorkoutFireServiceTest`, `AFlameIsATapTest` (lo scambio con lo script, la strada di ritorno, «Non trovato»),
+`TheFlamesReachTheOwnerTest` (la home di chi le riceve), `WorkoutFiresIT` (solo chi segue, una per persona, il conto, i nomi,
+l'account non attivo, il blocco, l'allenamento cancellato); viste rosse togliendo il controllo nella `INSERT`, la riga sulla
+home e il taglio dei km.

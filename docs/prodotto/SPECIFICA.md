@@ -4879,17 +4879,29 @@ informativo senza vendor lock-in.
 - **Cosa vede un altro atleta**: il nome che si mostra, la foto del profilo se è stata caricata (sulle righe e sul
   profilo, al posto dell'iniziale; servita da `/persone/p/{codice}/foto` solo dove il profilo si apre; toccata sul profilo si apre
   grande) e chi segue chi. **Chi lo segue vede anche** l'età (per tutti, anche a 16-17 anni), le discipline dichiarate e
-  «Attività recenti»: gli ultimi cinque allenamenti nelle righe della home (sagoma, nome, giorno, ora e provenienza), con le
-  sagome dei muscoli per una palestra fatta in Myono e, per gli altri, la linea rossa del battito durante l'allenamento (24
-  medie, una query per pagina) accanto ai km o, senza distanza, alla durata. «Tutti gli allenamenti» li elenca dieci per pagina
+  «Attività recenti»: gli ultimi cinque allenamenti nelle righe della home, con la sola sagoma e il nome dello sport e il
+  giorno, e a destra le sagome dei muscoli per una palestra fatta in Myono o, per gli altri, la linea rossa del battito
+  durante l'allenamento (24 medie, una query per pagina), senza numeri. «Tutti gli allenamenti» li elenca dieci per pagina
   (`/persone/p/{codice}/allenamenti`; chi non segue torna al profilo). Le righe non si aprono. Mai dolori, peso, check-up, sonno,
   battito a riposo, HRV, note, referti o la chat. Niente avviso a chi c'è già e niente «Nascondi» sul singolo allenamento
   (Luca, 13/12).
   > **[v4.788] (2026-12-13)** Diceva «Niente degli allenamenti finché non c'è il passo 2»: il passo 2 è fatto.
-- **Limiti**: 120 azioni l'ora, 30 ricerche al minuto. Un account non attivo non si trova, non si apre e non conta fra i nuovi.
-- **Dati**: `follows` e `follow_blocks` (V286) cadono con l'uno o con l'altro account; il reset li tiene, come il profilo;
-  l'esportazione porta chi l'atleta segue e chi ha bloccato, con il nome dell'altro e mai il suo id. `users.followers_seen_at`
-  (V287) è l'ultima apertura della pagina. Informativa 1.44. La foto del profilo si salva a 768 pixel (fino al 13/12 a 256,
+  > **[v4.790] (2026-12-14)** Diceva «sagoma, nome, giorno, ora e provenienza» e «accanto ai km o alla durata»: dal 14/12
+  > niente nome dato all'allenamento, ora, provenienza, km o durata (Luca: *«dati troppo specifici»*, un PT seguirebbe i
+  > clienti senza pagare il piano per i PT).
+- **Le fiammelle** (14/12, V289): sotto ogni allenamento del profilo di chi segui una fiammella; un tocco la mette, un secondo
+  la toglie. Accanto il numero, e chi l'ha messa: «Tu», «Tu e Anna», «Tu e altri 11», «Anna e altri 3». Solo chi segue la mette,
+  e solo a un allenamento di chi segue (`WorkoutFireRepository.give`, il controllo nella `INSERT`); con lo script si scambia la
+  fiammella sola. Chi ha fatto l'allenamento le vede sulla home, sotto l'allenamento di oggi chi le ha messe, sulla tessera del
+  giorno prima il numero; non le può mettere a sé. Un account non attivo non conta, chi è bloccato conta senza nome. Niente
+  commenti. La notifica a chi le riceve non c'è ancora: il tocco su una notifica apre la chat finché non arriva una build nuova
+  dell'app (DA-FARE §124).
+- **Limiti**: 120 azioni l'ora, 30 ricerche al minuto, 120 tocchi sulle fiammelle l'ora. Un account non attivo non si trova, non si apre e non conta fra i nuovi.
+- **Dati**: `follows` e `follow_blocks` (V286) cadono con l'uno o con l'altro account; il reset li tiene, come il profilo.
+  `workout_fires` (V289) cade con l'allenamento (anche con il reset di chi l'ha fatto) e con l'account di chi l'ha messa; il
+  reset di chi l'ha messa la tiene. `users.followers_seen_at` (V287) è l'ultima apertura della pagina. Informativa 1.45.
+  > **[v4.790] (2026-12-14)** Diceva che l'esportazione porta chi l'atleta segue e chi ha bloccato: un'esportazione dei dati
+  > non c'è. La foto del profilo si salva a 768 pixel (fino al 13/12 a 256,
   sfocata aperta grande); quelle di prima restano com'erano.
 
 ## 2.3 Flussi funzionali chiave

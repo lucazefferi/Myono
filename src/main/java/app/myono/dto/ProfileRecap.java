@@ -5,8 +5,9 @@ import java.util.List;
 /**
  * What a follower sees on another athlete's profile (13/12, Luca: «cliccando immagine profilo di un utente si veda un
  * recap dei suoi ultimi allenamenti [...] Anche dati come età e discipline che fa»): the age, the disciplines they declared,
- * and their newest workouts as the home's folded rows: the muscle map for the gym, the heart-rate line and the km
- * for the rest (the card's {@code heart}, the home's own preview) («Km e battito», 13/12). Never the body, the resting heart, the notes or the coach.
+ * and their newest workouts as the home's folded rows: the sport, the day, the muscle map for the gym and the heart-rate
+ * line for the rest (the card's {@code heart}, the home's own preview). No numbers since 13/12 (Luca: «dati troppo
+ * specifici»). Never the body, the resting heart, the notes or the coach.
  *
  * @param visible  whether the viewer may see the training at all: a follower can, anybody else sees only the face
  * @param age      the age in years, or null when the birth date is not known
