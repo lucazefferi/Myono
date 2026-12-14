@@ -40,6 +40,9 @@ public class SocialPush {
     /** Notifications from the same person in a day, at most: a flame taken back and given again does not ring twice. */
     public static final long PER_PAIR_A_DAY = 1;
 
+    /** Closes a flame's notification on the phone (14/12, Luca: «Metti 🔥 alla fine delle notifiche sui flame»); not the «Notifiche» row, which has its flame. */
+    static final String FLAME_MARK = " \uD83D\uDD25";
+
     private final PushDeviceRepository devices;
     private final NoticeRepository notices;
     private final MessageSource messages;
@@ -90,7 +93,7 @@ public class SocialPush {
             notices.flameLine(given.ownerId(), given.giverId(), given.activityId()).ifPresent(line -> {
                 Locale locale = localeOf(line);
                 String body = messages.getMessage("notices.flame", new Object[] {line.name(), sportWord(line, messages, locale)},
-                        locale);
+                        locale) + FLAME_MARK;
                 send(given.ownerId(), body, "flame-" + given.activityId(), PushTap.flame(given.activityId()));
             });
         } catch (RuntimeException failed) {

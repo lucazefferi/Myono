@@ -54,7 +54,8 @@ class CoachMessagingService : FirebaseMessagingService() {
         val tap = PendingIntent.getActivity(this, id.hashCode(), launch,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(applicationInfo.icon)
+            .setSmallIcon(R.drawable.ic_stat_myono)
+            .setColor(getColor(R.color.myono_notification))
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))

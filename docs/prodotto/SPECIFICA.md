@@ -4887,8 +4887,8 @@ informativo senza vendor lock-in.
     tocco apre il suo profilo.
   Aprendo la pagina pallino e fumetto si spengono (`users.notices_seen_at`). Chi è bloccato, da una parte o dall'altra, e un
   account non attivo non ci sono.
-- **Le notifiche sul telefono** (14/12): un flame e un nuovo follower arrivano anche sul telefono, con la stessa frase, nella
-  lingua di chi le riceve, dopo che il flame o il follow è stato salvato e solo se c'è ancora (`SocialPush`). Al più una al
+- **Le notifiche sul telefono** (14/12): un flame e un nuovo follower arrivano anche sul telefono, con la stessa frase (quella
+  di un flame chiusa da 🔥, `SocialPush.FLAME_MARK`), nella lingua di chi le riceve, dopo che il flame o il follow è stato salvato e solo se c'è ancora (`SocialPush`). Al più una al
   giorno dalla stessa persona e 30 l'ora. Il tocco apre l'allenamento (un flame) o «Notifiche» (un follower): la notifica porta
   solo il tipo e l'id dell'allenamento, e l'app costruisce l'indirizzo sulla sua origine. Serve l'app nuova (build dal 14/12);
   con quella di prima il tocco apre la chat.

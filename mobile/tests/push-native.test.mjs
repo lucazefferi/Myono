@@ -283,3 +283,17 @@ test('native: the chat stops being on screen as soon as the app is not active', 
   const ios = body(swift, 'private func chatOnScreen() -> Bool', '\n    }\n');
   assert.match(ios, /^[^\n]*\n\s*guard UIApplication\.shared\.applicationState == \.active else \{ return false \}/);
 });
+
+test('Android: a notification wears the one-colour mark, never the launcher icon', () => {
+  // 14/12, Luca: «perché non c'è icona app?». Android draws a small icon from its alpha, and the coloured launcher icon was a blob.
+  const run = readFileSync('health-plugin/android/src/main/java/app/myono/health/RunTrackingService.kt', 'utf8');
+  const mark = readFileSync('health-plugin/android/src/main/res/drawable/ic_stat_myono.xml', 'utf8');
+  for (const [name, source] of [['CoachMessagingService', service], ['RunTrackingService', run]]) {
+    assert.doesNotMatch(source, /setSmallIcon\(applicationInfo\.icon\)/, name);
+    assert.match(source, /setSmallIcon\(R\.drawable\.ic_stat_myono\)/, name);
+    assert.match(source, /setColor\(getColor\(R\.color\.myono_notification\)\)/, name);
+  }
+  assert.match(mark, /<vector/);
+  assert.match(mark, /android:fillType="evenOdd"/);
+  assert.doesNotMatch(mark, /android:fillColor="#(?!FFFFFFFF)/);
+});

@@ -1153,6 +1153,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-14 (1) — Il profilo di chi segui dice solo lo sport e il giorno, e sotto ogni allenamento le fiammelle
 - 2026-12-14 (2) — Le notifiche nella fiamma in alto a destra, anche sul telefono; «flame» ovunque, e il profilo in cima al menu
 - 2026-12-14 (3) — «Segui», «Segui già» e la X di «Follower» cambiano la riga, senza ricaricare la pagina
+- 2026-12-14 (4) — Le notifiche su Android hanno il segno di Myono, e quella di un flame finisce con 🔥
 
 ### Mobile e integrazioni
 
@@ -61781,3 +61782,22 @@ e la pagina non perde il posto. «Nuovo» su un follower si spegne dopo un coman
 **Prove**: `ARowAnswersInPlaceTest` (la riga resa con «Segui già» e i due conti, niente riga per la X, la pagina senza script e
 con un rifiuto), vista rossa togliendo la risposta in riga; e un banco in Chromium con htmx vero: la pagina non naviga e resta
 allo stesso punto, mentre con i moduli di prima tornava in cima.
+
+## 2026-12-14 (4) — Le notifiche su Android hanno il segno di Myono, e quella di un flame finisce con 🔥
+
+**Prima**: Luca, alla prima notifica di un flame su Android: *«Notifiche su Android sono orribili, perché non c'è icona app?»*.
+L'icona piccola era l'icona a colori dell'app (`applicationInfo.icon`): Android disegna l'icona piccola di una notifica dal solo
+canale alfa, e un'icona piena a colori diventa una macchia bianca. Lo stesso per «Corsa in corso».
+
+**Ora**:
+- **L'icona piccola è il segno dell'app in un colore solo** (`ic_stat_myono`, ricalcato dall'icona e guardato reso), nel ciano
+  dell'icona (`myono_notification`), per le notifiche del coach, dei flame e dei follower e per «Corsa in corso».
+- **La notifica di un flame finisce con 🔥** (Luca: *«Metti 🔥 alla fine delle notifiche sui flame»*), in ogni lingua, su iPhone e
+  su Android (`SocialPush.FLAME_MARK`). Solo la notifica: la riga di «Notifiche» ha già la fiamma sulla foto.
+
+**Non fatto**: l'icona grande (la foto di chi ha dato il flame, come fanno le app di messaggi): vorrebbe scaricarla nell'app con
+la sessione, e ora non serve. Serve una build nuova dell'app per l'icona; il 🔥 arriva con il rilascio del server.
+
+**Prove**: `SocialPushTest.aFlameSaysWhoAndOpensTheWorkout` (la frase con 🔥), `push-native.test.mjs` (le due notifiche
+Android con il segno e il colore, mai l'icona dell'app); viste rosse togliendo la correzione.
+
