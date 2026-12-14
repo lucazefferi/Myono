@@ -4,33 +4,30 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const tabs = require('../../src/main/resources/static/js/home-tabs.js');
 
-// The tabs of the home as a carousel (Luca, 14/12: «scorrere come un carosello [...] tocco anche non da bordo schermo»):
-// the pure rules of home-tabs.js.
+// The tabs of the home as a carousel the browser scrolls (Davide, 14/12 night: «Quello della settimana va bene fallo
+// identico»): the pure rules of home-tabs.js, which only follows where the track rests.
 
-const WIDTH = 358;
+const STEP = 374;
 
-test('a movement is nothing until it passes the slop, then sideways only when clearly sideways', () => {
-  assert.equal(tabs.intentOf(tabs.SLOP - 1, 3), null);
-  assert.equal(tabs.intentOf(-40, 10), 'x');
-  assert.equal(tabs.intentOf(30, 28), 'y', 'a diagonal is a scroll: the page keeps it');
-  assert.equal(tabs.intentOf(2, 40), 'y');
+test('the slide in view is the nearest to the scroll position, never past the ends', () => {
+  assert.equal(tabs.nearest(0, STEP, 5), 0);
+  assert.equal(tabs.nearest(STEP * 0.49, STEP, 5), 0);
+  assert.equal(tabs.nearest(STEP * 0.51, STEP, 5), 1);
+  assert.equal(tabs.nearest(STEP * 7, STEP, 5), 4);
+  assert.equal(tabs.nearest(-30, STEP, 5), 0);
+  assert.equal(tabs.nearest(120, 0, 5), 0, 'a track not laid out yet is on the first');
 });
 
-test('the cards settle on the next past a quarter of the width, or on a flick, and never past the ends', () => {
-  assert.equal(tabs.settleTo(0, 5, -WIDTH * tabs.SHARE - 1, WIDTH, 0), 1);
-  assert.equal(tabs.settleTo(1, 5, WIDTH * tabs.SHARE + 1, WIDTH, 0), 0);
-  assert.equal(tabs.settleTo(2, 5, -30, WIDTH, 0), 2, 'short and slow: back where it was');
-  assert.equal(tabs.settleTo(2, 5, -30, WIDTH, -tabs.FLICK - 0.1), 3, 'short but quick');
-  assert.equal(tabs.settleTo(2, 5, 30, WIDTH, -tabs.FLICK - 0.1), 2, 'a flick the other way of the drag does nothing');
-  assert.equal(tabs.settleTo(0, 5, WIDTH, WIDTH, 1), 0);
-  assert.equal(tabs.settleTo(4, 5, -WIDTH, WIDTH, -1), 4);
+test('the track rests on a slide only within a hair of it', () => {
+  assert.equal(tabs.resting(STEP * 2, STEP), true);
+  assert.equal(tabs.resting(STEP * 2 + 3, STEP), true);
+  assert.equal(tabs.resting(STEP * 2 + 40, STEP), false);
 });
 
-test('past the first and the last the cards follow a third of the finger', () => {
-  assert.equal(tabs.resisted(90, 0, 5), 30);
-  assert.equal(tabs.resisted(-90, 4, 5), -30);
-  assert.equal(tabs.resisted(-90, 0, 5), -90);
-  assert.equal(tabs.resisted(90, 2, 5), 90);
+test('while it slides, the two slides in view', () => {
+  assert.deepEqual(tabs.between(STEP * 1.3, STEP, 5), [1, 2]);
+  assert.deepEqual(tabs.between(STEP * 4, STEP, 5), [4, 4]);
+  assert.deepEqual(tabs.between(0, STEP, 5), [0, 1]);
 });
 
 test('the address keeps the rest of the query and drops the anchor', () => {

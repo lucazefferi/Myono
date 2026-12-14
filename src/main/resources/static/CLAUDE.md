@@ -383,13 +383,17 @@ scritto come `name`, e il modulo parte), il campo di `data-catalog-for` (vuoto: 
 (`data-catalog-cards`). Una pagina nuova che lo usa ha il suo `#trend-slot` fuori da ogni bersaglio di scambio, e senza script il
 comando fa quello di prima. Le regole del filtro sono funzioni pure, provate in `mobile/tests/catalogo.test.mjs`.
 
-**Le schede della home hanno uno script loro, `home-tabs.js`, e sono un carosello** (14/12): tutte nella pagina, le chiuse
-accanto alla aperta e fuori dalla vista (`has-carousel`), il dito in un punto qualsiasi della carta che le trascina e le ferma
-sulla più vicina, il tocco su un cartiglio che scorre fino a quella, e una cornice per carta (bordo e ombra) che si muove con
-lei (sulla home `indietro.js` non prende il bordo). **A riposo la carta aperta non ha `transform`**, o i suoi fogli e la barra
-di salvataggio, che sono fissi, si aggancerebbero alla carta. Una cosa dentro una carta che ha un gesto di lato suo entra in
-`NOT_OURS`, o il dito la porta via con la carta. Si registra in `myonoPagina`, perché la home arriva senza ricaricare. Le
-regole del dito sono funzioni pure, provate in `mobile/tests/home-tabs.test.mjs`.
+**Le schede della home sono un carosello che scorre il browser** (14/12 notte, DECISIONI 2026-12-14 (9); Davide: *«Quello
+della settimana va bene fallo identico»*): una pista con lo scroll-snap (`.home-track`, una `.home-slide` per cartiglio), come
+`.week-track`, e nessuno script che segue il dito - quello del 14/12 sera, che spostava le carte con un `transform`, sull'iPhone
+non scorreva. `home-tabs.js` segue solo quale pagina è in vista (`scroll`, `scrollend` o un attimo di quiete), tiene la pista
+alta quanto lei, scorre la pista al tocco su un cartiglio; sulla home `indietro.js` non prende il bordo. Un gesto di lato dentro
+una carta (un carosello, un grafico) tiene il suo con `overscroll-behavior-x: contain` o `touch-action: pan-y`, non con uno
+script. Si registra in `myonoPagina`, perché la home arriva senza ricaricare. Le regole sono funzioni pure, provate in
+`mobile/tests/home-tabs.test.mjs`.
+
+**Nessuna barra di scorrimento, in nessuna scatola** (14/12, Davide: *«deve sparire ovunque»*): la regola è una, in cima ad
+`app.css`; una scatola nuova che scorre non ne scrive una sua.
 
 **Il tocco su una piega passa da `pieghe.js`** (10/12): un ascolto solo sul documento, che fa clic sul comando della piega
 quando il dito cade sulla sua faccia. Uno script nuovo non scrive un suo «tocca la testata e apri»: segna la faccia con

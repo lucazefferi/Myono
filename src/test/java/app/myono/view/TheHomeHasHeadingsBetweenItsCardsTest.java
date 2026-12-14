@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 class TheHomeHasHeadingsBetweenItsCardsTest {
 
     @Test
-    @DisplayName("nessun titolo fuori dalle carte, e le sezioni nell'ordine: oggi, il piano con le carte in programma, il cibo, le attività")
+    @DisplayName("nessun titolo fuori dalle carte, e le sezioni nell'ordine dei cartigli: oggi, il piano con le carte in programma, le attività, il cibo")
     void noHeadingOutsideTheCards() throws Exception {
         String main = new HomePages().render(Map.of());
 
@@ -38,7 +38,8 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
         // Dal 05/10 il piano sta sopra al cibo (Luca: «sposta intero box piano di allenamento sopra a nutrizione»).
         assertThat(plan).isLessThan(food);
         assertThat(main.indexOf("week-plans")).as("i giorni da toccare, sotto la settimana").isGreaterThan(plan);
-        assertThat(food).isLessThan(main.indexOf("id=\"sezione-allenamenti\""));
+        // Since 14/12 night the parts are the slides of the carousel, in the order of the tabs: the food comes last.
+        assertThat(food).isGreaterThan(main.indexOf("id=\"sezione-allenamenti\""));
 
         String programme = TemplatePages.element(main, "<section class=\"card home-section\" id=\"sezione-programma\"");
         assertThat(programme).contains("aria-labelledby=\"sezione-programma-titolo\"")

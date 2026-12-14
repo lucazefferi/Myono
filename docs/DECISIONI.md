@@ -1158,6 +1158,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-14 (5) — Le schede in cima alla home, il feed «Tutti / Seguiti», e tempo e distanza tornano a chi guarda
 - 2026-12-14 (6) — Le schede della home sono un carosello: tutte nella pagina, il dito ovunque, due carte insieme mentre scorrono
 - 2026-12-14 (7) — Le azioni rapide dicono a cosa servono, e l'omino apre le discipline in tessere
+- 2026-12-14 (9) — Le schede della home scorrono come la settimana: lo scroll-snap del browser, non il dito seguito a mano; e nessuna barra di scorrimento
 
 ### Mobile e integrazioni
 
@@ -61953,3 +61954,36 @@ accanto, e una bibita zero o light senza zucchero. Il server lo lascia passare c
 
 **Resta rifiutato** quello che dice cosa si potrebbe mangiare, non cosa si è mangiato: la schermata del piano, un menu, una
 ricetta, la lista della spesa.
+
+## 2026-12-14 (9) — Le schede della home scorrono come la settimana: lo scroll-snap del browser, non il dito seguito a mano; e nessuna barra di scorrimento
+
+Davide, sulla v1.31.29, con un video dall'iPhone: *«il carosello fa schifo, non è fluido e non permette di scorrere a dx e
+sx. Quello della settimana va bene fallo identico»*, e *«La barra laterale dello scorrimento deve sparire ovunque»*.
+
+**Cosa c'era** (2026-12-14 (6)): `home-tabs.js` seguiva il dito con gli eventi del puntatore e spostava le carte con un
+`transform`; la pagina si contendeva lo stesso dito (le carte con `touch-action: pan-y`), e sull'iPhone un trascinamento di
+lato tornava indietro o non partiva. Ogni carta aveva una cornice posizionata dallo script.
+
+**Ora** le sezioni sono le pagine di una pista (`.home-track`, una `.home-slide` per cartiglio, nell'ordine dei cartigli: il
+cibo è l'ultima) che scorre di lato con lo scroll-snap, come la striscia della settimana (`.week-track`): il gesto,
+l'inerzia e il rimbalzo sono del telefono, una scheda per gesto (`scroll-snap-stop: always`), il dito ovunque sulla carta.
+La pista arriva ai bordi dello schermo e in verticale non scorre (`overflow-y: hidden`): scorre la pagina. Lo script segue
+solo quale scheda è in vista (il cartiglio acceso, l'indirizzo), tiene la pista alta quanto la scheda in vista, scorre la
+pista al tocco su un cartiglio, e da metà pagina porta la scheda nuova alla sua cima. Ogni pagina ha la sua cornice dentro
+(`.home-tab-frame`), con la forma del suo cartiglio. La pista sta sopra i cartigli spenti e sotto quello acceso, e prende il
+dito solo sulle carte: dove non c'è carta il tocco arriva al cartiglio.
+
+**Nessuna barra di scorrimento**: `* { scrollbar-width: none }` e `::-webkit-scrollbar` spento per ogni scatola. L'indicatore
+della pagina nell'app è del telefono: lo spegne il plugin di casa al caricamento (`showsVerticalScrollIndicator` su iPhone,
+`isVerticalScrollBarEnabled` su Android), quindi arriva con la prossima build; fino ad allora nell'app resta quello della
+pagina.
+
+**Non fatto, di proposito**: mentre le carte scorrono, la carta accanto si vede alla stessa altezza della pagina, non dalla
+sua cima; è il comportamento della settimana, e a carosello fermo la scheda nuova si riporta in cima. Il cartiglio acceso,
+durante lo scorrimento, diventa come gli altri, come prima.
+
+Prove: `TheHomeScrollsLikeTheWeekTest` (alla cascata: la pista con lo scroll-snap, le pagine, nessuna barra), vista rossa
+sul foglio di prima; `mobile/tests/home-tabs.test.mjs` (la pagina in vista, il riposo, le due in vista). Col dito vero
+(CDP) in Chromium: il trascinamento da metà carta cambia scheda, quello in verticale fa scorrere la pagina, il tocco su un
+cartiglio porta alla sua scheda. L'iPhone non si può simulare qui.
+
