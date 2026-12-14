@@ -62,4 +62,24 @@ class HealthStepsServiceTest {
         assertThat(new HealthStepsService(repository, mock(HealthConsentRepository.class), false)
                 .forTheHome(athlete, today)).as("pilota spento").isEmpty();
     }
+
+    /**
+     * Davide, 14/12, a riposo: Salute con «Movimento 0 kcal» e il riposo a 947, e la Home «0 kcal, in arrivo dal telefono».
+     * Senza campioni attivi la somma di Salute non c'è, e il telefono manda il giorno con il solo riposo: sono zero attive.
+     */
+    @Test
+    void aRestDayIsZeroActiveNotLate() {
+        var repository = mock(HealthStepsRepository.class);
+        var service = new HealthStepsService(repository, mock(HealthConsentRepository.class), true);
+        var athlete = UUID.randomUUID();
+        var today = LocalDate.of(2026, 12, 14);
+        when(repository.energyOf(athlete, today)).thenReturn(java.util.Optional.empty());
+        when(repository.basalOf(athlete, today)).thenReturn(java.util.Optional.of(947));
+
+        when(repository.sendsEnergySince(athlete, today.minusDays(7))).thenReturn(true);
+        assertThat(service.energyOf(athlete, today)).contains(new HealthStepsRepository.DayEnergy(0, 947));
+
+        when(repository.sendsEnergySince(athlete, today.minusDays(7))).thenReturn(false);
+        assertThat(service.energyOf(athlete, today)).as("un telefono che le attive non le manda mai").isEmpty();
+    }
 }

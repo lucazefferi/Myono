@@ -125,6 +125,19 @@ public class HealthStepsRepository {
                         row.getObject("basal_kcal", Integer.class)), userId, day).stream().findFirst();
     }
 
+    /**
+     * Il riposo di un giorno senza le attive: la lettura più recente di quel giorno che porta il riposo, o vuoto. Il telefono
+     * non manda le attive quando la giornata non ne ha ancora nessuna (un giorno di riposo, 14/12): la somma di Salute senza
+     * campioni non è zero, è assente.
+     */
+    public java.util.Optional<Integer> basalOf(UUID userId, LocalDate day) {
+        return jdbc.query("""
+                SELECT basal_kcal FROM health_daily_steps
+                WHERE user_id = ? AND day = ? AND basal_kcal IS NOT NULL
+                ORDER BY observed_at DESC LIMIT 1
+                """, (row, index) -> row.getInt("basal_kcal"), userId, day).stream().findFirst();
+    }
+
     /** Se il telefono di questo atleta manda le calorie: un giorno con le calorie dal giorno {@code since} in poi. */
     public boolean sendsEnergySince(UUID userId, LocalDate since) {
         return Boolean.TRUE.equals(jdbc.queryForObject("""
