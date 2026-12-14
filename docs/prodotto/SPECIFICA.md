@@ -1892,6 +1892,9 @@ informativo senza vendor lock-in.
 > **[v4.367] (2026-11-02)** Il secondo tocco sul microfono della chat mandava il messaggio (mentre ascoltava era la freccia
 > dell'invio), il silenzio lo chiudeva senza aspettare le ultime parole, e il microfono del pasto non si teneva premuto per
 > mandare (`docs/DECISIONI.md`, 2026-11-02 (37)).
+> **[v4.794] (2026-12-14)** **Gli avvisi della home stanno dentro la carta «Oggi»**, sotto il suo contenuto, con la nota e la
+> riga della salute: sotto la carta li vedeva ogni scheda. «Monitor nutrizionale» del menu apre il cartiglio Alimentazione della
+> home, non più `/diet` (`docs/DECISIONI.md`, 2026-12-14 (6)).
 > **[v4.733] (2026-12-06)** **Sulla home gli avvisi stanno sotto la carta «Oggi»**, non più in cima (Luca: *«Confermo avvisi
 > sotto alla scheda con condizione»*): «Pesati oggi», «Finisci la configurazione», «Imposta il tuo piano», «Attenzione alle
 > gambe», i referti nuovi, gli accordi cambiati e la disponibilità della settimana. In cima restano il saluto e le frasi di un

@@ -19,7 +19,7 @@ import app.myono.model.PlannedStatus;
 import app.myono.model.SportType;
 
 /**
- * «Non hai fatto questo allenamento» sta subito sotto «Oggi», prima di «In programma» e della carta del risultato (13/11).
+ * «Non hai fatto questo allenamento» sta subito sotto il contenuto di «Oggi», dentro la sua carta dal 14/12, prima di «In programma» e della carta del risultato (13/11).
  *
  * <p>Luca, con la cattura della carta in fondo a «Piano di allenamento» e della carta «Risultato» del test di forza sopra:
  * <i>«Questo messaggio deve stare in alto in home prima della card così se utente inserisce di non averlo fatto sparisce la
@@ -30,7 +30,7 @@ import app.myono.model.SportType;
 class TheSkipBoxSitsUnderTodayTest {
 
     @Test
-    @DisplayName("la domanda sulla seduta saltata sta dopo «Oggi», prima di «In programma» e della carta del risultato")
+    @DisplayName("la domanda sulla seduta saltata sta sotto il contenuto di «Oggi», prima di «In programma» e della carta del risultato")
     void theQuestionComesFirst() throws Exception {
         HomePages home = new HomePages();
         when(home.planned.missed(any())).thenReturn(List.of(new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH,
@@ -43,8 +43,8 @@ class TheSkipBoxSitsUnderTodayTest {
         int question = page.indexOf("class=\"card skip-box\"");
         assertThat(question).as("la domanda c'è").isPositive();
         String today = TemplatePages.element(page, "id=\"sezione-oggi\"");
-        assertThat(today).as("non dentro «Oggi»").doesNotContain("skip-box");
-        assertThat(page.indexOf(today) + today.length()).as("«Oggi» viene prima").isLessThan(question);
+        assertThat(today).as("dentro la carta «Oggi» (14/12)").contains("skip-box");
+        assertThat(TheNoticesSitUnderTodayTest.endOfToday(page)).as("sotto il suo contenuto").isLessThan(question);
         int comingUp = page.indexOf("id=\"in-programma\"");
         assertThat(comingUp < 0 || comingUp > question).as("le carte in programma, sotto la settimana, vengono dopo").isTrue();
         int result = page.indexOf("result-card test-card");
