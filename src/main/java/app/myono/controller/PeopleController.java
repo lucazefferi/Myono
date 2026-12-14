@@ -9,6 +9,9 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -38,10 +41,14 @@ import app.myono.service.PeopleService.Tab;
 
 /**
  * «Follower» (13/12): who follows the athlete and whom they follow, the search by name, the profile behind a shared link,
- * and the acts on a person. Plain forms with a redirect, so everything works without a script.
+ * and the acts on a person. Plain forms with a redirect, so everything works without a script; with it a row of the page
+ * answers in place.
  */
 @Controller
 public class PeopleController {
+
+    /** The acts a row of the people page answers in place. */
+    private static final Set<Act> ROW_ACTS = Set.of(Act.FOLLOW, Act.UNFOLLOW, Act.REMOVE);
 
     /** The acts a form may ask for, by the word in the address; any other word is a 404 ({@code EveryFormHasADoorTest}). */
     private static final Map<String, Act> ACTS = Map.of("segui", Act.FOLLOW, "smetti", Act.UNFOLLOW,
@@ -69,7 +76,7 @@ public class PeopleController {
 
     /**
      * The page: a tab, its page, a search, and «Tutti» ({@code tutti} the page of every athlete). Opening it sees the new
-     * followers, so their count goes out here too.
+     * followers, which lose their «Nuovo».
      */
     @GetMapping("/persone")
     public String page(@RequestParam(name = "tab", required = false) String tab,
@@ -78,7 +85,6 @@ public class PeopleController {
             @RequestParam(name = "tutti", required = false) String everyone, Model model) {
         model.addAttribute("people", people.page(currentUser.get().id(), Tab.of(tab), Pages.read(page), typed,
                 everyone == null ? null : Pages.read(everyone)));
-        model.addAttribute("newFollowers", 0);
         return "people/index";
     }
 
@@ -186,29 +192,46 @@ public class PeopleController {
                 .body(photo.bytes());
     }
 
-    /** Follows, stops following, removes, blocks or unblocks the person, and goes back where the form was. */
+    /**
+     * Follows, stops following, removes, blocks or unblocks the person, and goes back where the form was. A row of the
+     * people page with the script (Luca, 14/12: the page reloaded at every «Segui» and went back to the top) gets its row
+     * alone, gone for a removed follower, and the two tabs' counts; a refusal still goes back to the page, which says why.
+     */
     @PostMapping("/persone/p/{code}/{act}")
     public String act(@PathVariable String code, @PathVariable String act,
-            @RequestParam(name = "back", required = false) String back, RedirectAttributes flash) {
+            @RequestParam(name = "back", required = false) String back,
+            @RequestParam(name = "removable", required = false) String removable,
+            @RequestParam(name = "fresh", required = false) String fresh,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model, RedirectAttributes flash,
+            HttpServletRequest request, HttpServletResponse response) {
         Act asked = ACTS.get(act);
         if (asked == null) {
             throw new NotFoundException("No act");
         }
-        Acted acted = people.act(currentUser.get().id(), code, asked);
+        UUID viewer = currentUser.get().id();
+        Acted acted = people.act(viewer, code, asked);
         if (acted == Acted.NOT_THERE) {
             throw new NotFoundException("No person");
+        }
+        if (htmx != null && acted == Acted.DONE && ROW_ACTS.contains(asked)) {
+            model.addAttribute("rowWho", asked == Act.REMOVE ? null : people.person(viewer, code).orElse(null));
+            model.addAttribute("rowBack", backOf(back, code));
+            model.addAttribute("rowRemovable", "true".equals(removable));
+            model.addAttribute("rowFresh", "true".equals(fresh));
+            model.addAttribute("rowMe", people.me(viewer));
+            return "people/index :: rowAnswer";
         }
         if (acted == Acted.DONE) {
             flash.addFlashAttribute("peopleSaid", "people.done." + act);
         } else {
             flash.addFlashAttribute("peopleRefused", "people.refused." + acted.name().toLowerCase(Locale.ROOT));
         }
-        return "redirect:" + backOf(back, code);
+        return HtmxRedirect.answer("redirect:" + backOf(back, code), flash, request, response);
     }
 
-    /** Back to the people page or the profile; any other address the form carries is ignored. */
+    /** Back to the people page, «Notifiche» (its «Ricambia», 14/12) or the profile; any other address the form carries is ignored. */
     static String backOf(String back, String code) {
-        if (back != null && back.matches("/persone(\\?[a-z0-9=&._%-]{0,80})?")) {
+        if (back != null && back.matches("/persone(\\?[a-z0-9=&._%-]{0,80})?|/notifiche(\\?pagina=[0-9]{1,4})?")) {
             return back;
         }
         return "/persone/p/" + code;

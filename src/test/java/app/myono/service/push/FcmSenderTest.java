@@ -15,13 +15,17 @@ import java.security.Signature;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.Base64;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -98,6 +102,32 @@ class FcmSenderTest {
         sendStatus[0] = 404;
         assertThat(sender.send(FCM_TOKEN, "Myono", "Ciao", "id-2")).isEqualTo(PushOutcome.GONE);
         assertThat(tokens.get()).as("un gettone per un'ora, non uno per invio").isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("un flame porta solo il tipo e l'id dell'allenamento nei dati, mai un indirizzo")
+    @SuppressWarnings("unchecked")
+    void theTapTravelsAsAKindAndAnId() throws Exception {
+        HttpClient http = mock(HttpClient.class);
+        List<HttpRequest> sent = new ArrayList<>();
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenAnswer(call -> {
+            HttpRequest request = call.getArgument(0);
+            if (request.uri().getHost().equals("oauth2.googleapis.com")) {
+                return answer(200, "{\"access_token\":\"ya29.test\",\"expires_in\":3600}");
+            }
+            sent.add(request);
+            return answer(200, "{}");
+        });
+        FcmSender sender = new FcmSender(account(keys()), http, Clock.fixed(NOW, ZoneOffset.UTC));
+        UUID run = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
+
+        sender.send(FCM_TOKEN, "Myono", "Anna ha assegnato un flame", "flame-1", PushTap.flame(run));
+
+        String body = RequestBodies.of(sent.get(0));
+        JsonNode data = new ObjectMapper().readTree(body).path("message").path("data");
+        assertThat(data.path("kind").asString("")).isEqualTo("flame");
+        assertThat(data.path("target").asString("")).isEqualTo(run.toString());
+        assertThat(body).doesNotContain("/activities");
     }
 
     @Test

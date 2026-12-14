@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -16,16 +17,19 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import app.myono.dto.Person;
+import app.myono.event.FlameGiven;
 import app.myono.repository.WorkoutFireRepository;
 import app.myono.service.WorkoutFireService.Tapped;
 import app.myono.util.RateLimiter;
+import org.springframework.context.ApplicationEventPublisher;
 
 /** Who may tap a flame (14/12): a follower, not on themselves, within the hour's taps; a second tap takes it back. */
 class WorkoutFireServiceTest {
 
     private final WorkoutFireRepository repository = mock(WorkoutFireRepository.class);
     private final RateLimiter limits = mock(RateLimiter.class);
-    private final WorkoutFireService service = new WorkoutFireService(repository, limits);
+    private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
+    private final WorkoutFireService service = new WorkoutFireService(repository, limits, events);
     private final UUID viewer = UUID.randomUUID();
     private final UUID run = UUID.randomUUID();
 
@@ -42,7 +46,7 @@ class WorkoutFireServiceTest {
     }
 
     @Test
-    @DisplayName("il primo tocco mette la fiammella, il secondo la toglie")
+    @DisplayName("il primo tocco mette il flame e lo dice al proprietario, il secondo lo toglie senza dire niente")
     void giveThenTake() {
         Person marco = person(true, false);
         when(limits.tryConsumeFor(eq(viewer), any(), anyLong(), any(Duration.class))).thenReturn(true);
@@ -50,9 +54,11 @@ class WorkoutFireServiceTest {
 
         assertThat(service.tap(viewer, marco, run).tapped()).isEqualTo(Tapped.DONE);
         verify(repository).give(viewer, marco.id(), run);
+        verify(events).publishEvent(new FlameGiven(marco.id(), viewer, run));
 
         when(repository.take(viewer, marco.id(), run)).thenReturn(true);
         assertThat(service.tap(viewer, marco, run).tapped()).isEqualTo(Tapped.DONE);
+        verify(events, times(1)).publishEvent(any(Object.class));
     }
 
     @Test
@@ -64,5 +70,6 @@ class WorkoutFireServiceTest {
         assertThat(service.tap(viewer, marco, run).tapped()).isEqualTo(Tapped.TOO_MANY);
         verify(repository, never()).give(any(), any(), any());
         verify(repository, never()).take(any(), any(), any());
+        verify(events, never()).publishEvent(any(Object.class));
     }
 }

@@ -257,6 +257,11 @@ suo.
 **E una novità che va scelta per forza è un pop-up che non si chiude** (09/12, la lettura del battito): `confirm-dialog` con
 `data-sheet-autoopen` e `data-sheet-locked` (Escape fermato in `app.js`, e se Chrome lo chiude lo stesso si riapre), senza X, con un comando solo verso la pagina dove si
 sceglie, che la chiude quando si apre (un «Fatto» in fondo non si vedeva, 09/12). Una novità che si può rimandare resta una carta sotto «Oggi», come i referti.
+**E le notifiche fra atleti stanno nella fiamma in alto a destra** (14/12, Luca: *«icona fiamma […] che racchiude le
+notifiche»*): un tipo nuovo (un commento, un invito) è una riga di «Notifiche» (`NoticeRepository`, `notices/index`) e un numero
+nel fumetto, non un segno rosso suo su un'icona della barra; e se suona sul telefono passa da `SocialPush` con un `PushTap` suo.
+La fiamma accesa (piena, senza pallino) e il fumetto sono rossi fissi (`#ff3040`) in ogni tavolozza, come il flame sotto gli allenamenti:
+l'eccezione scritta all'accento per un segno di notifica (DECISIONI 2026-12-14 (2)).
 **E gli avvisi della home stanno sotto «Oggi»** (06/12, Luca: *«Confermo avvisi sotto alla scheda con condizione»*): un avviso
 nuovo della home va dopo `skip-box :: skipBox`, non in cima; quelli del guscio la pagina li chiama con `layout :: setupBanners(true)`
 (`TheNoticesSitUnderTodayTest`).

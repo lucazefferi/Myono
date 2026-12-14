@@ -189,7 +189,7 @@ class MyonoHealthPlugin : Plugin() {
             }
         }
         CoachMessagingService.channel(context)
-        openChatIfAsked(activity.intent)
+        openIfAsked(activity.intent)
         launcher = bridge.registerForActivityResult(PermissionController.createRequestPermissionResultContract()) {
             scope.launch {
                 val call = pending ?: return@launch
@@ -729,19 +729,39 @@ class MyonoHealthPlugin : Plugin() {
         }
     }
 
-    /** Il tocco su una notifica: la pagina va alla chat del sito fidato, mai a un indirizzo arrivato con il messaggio. */
-    private fun openChatIfAsked(intent: Intent?) {
-        if (intent?.getBooleanExtra(CoachMessagingService.OPEN_CHAT, false) != true) return
-        intent.removeExtra(CoachMessagingService.OPEN_CHAT)
+    /**
+     * The tap on a notification (14/12): the page goes to a fixed address of the trusted origin chosen by the kind - a flame
+     * its workout, a new follower «Notifiche», the coach the chat - never to an address that came with the message.
+     */
+    private fun openIfAsked(intent: Intent?) {
+        val kind = intent?.getStringExtra(CoachMessagingService.OPEN_KIND) ?: return
+        val target = intent.getStringExtra(CoachMessagingService.OPEN_TARGET)
+        intent.removeExtra(CoachMessagingService.OPEN_KIND)
+        intent.removeExtra(CoachMessagingService.OPEN_TARGET)
         val origin = config.getString("origin") ?: return
-        val chat = Uri.parse(origin).buildUpon().path("/chat").build()
-        if (chat.scheme != "https") return
-        bridge.webView.post { bridge.webView.loadUrl(chat.toString()) }
+        val page = Uri.parse(origin).buildUpon().path(pathOfTap(kind, target)).build()
+        if (page.scheme != "https") return
+        bridge.webView.post { bridge.webView.loadUrl(page.toString()) }
+    }
+
+    /**
+     * The path a tap opens: a flame or a workout with an id read as a UUID that workout, a plan that plan (the card a coach
+     * sends, ready before the server sends it so one build serves both), otherwise «Notifiche»; a follower or a notice
+     * «Notifiche»; anything else the chat.
+     */
+    private fun pathOfTap(kind: String, target: String?): String {
+        val id = target?.let { runCatching { java.util.UUID.fromString(it) }.getOrNull() }
+        return when (kind) {
+            "flame", "activity" -> id?.let { "/activities/$it" } ?: "/notifiche"
+            "plan" -> id?.let { "/plans/$it" } ?: "/notifiche"
+            "follow", "notices" -> "/notifiche"
+            else -> "/chat"
+        }
     }
 
     override fun handleOnNewIntent(intent: Intent) {
         super.handleOnNewIntent(intent)
-        openChatIfAsked(intent)
+        openIfAsked(intent)
     }
 
     /** La chat sullo schermo, a app davanti: la notifica tace (CoachMessagingService). */

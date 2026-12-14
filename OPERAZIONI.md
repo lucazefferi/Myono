@@ -810,6 +810,24 @@ se l'allenamento l'aveva già (un `.FIT` prima), e `no workout of this athlete i
 mai valori. Il tetto al minuto è quello dei lotti di allenamenti (`WORKOUTS_PER_MINUTE`, sei): tre serie e un lotto per
 lettura ci stanno; un 429 lascia quell'allenamento senza grafico fino all'apertura dopo.
 
+### 6.1undecies I flame e le notifiche dei follower (V289, dal 14/12/2026)
+
+**La V289** crea `workout_fires` (un flame per persona e allenamento, con `owner_id`, chi ha fatto l'allenamento, e il suo
+indice: «Notifiche» li legge da lì) e aggiunge `users.notices_seen_at`, vuota. Tabelle nuove e una colonna vuota: niente da
+fare a mano. Nell'export di un atleta (`scripts/export-athlete.sql`) escono i flame che ha dato, con il nome di chi ha fatto
+l'allenamento; quelli ricevuti no.
+
+**Le notifiche sul telefono** di un flame e di un nuovo follower (`SocialPush`) usano le chiavi di quelle del coach (§6.3,
+`MYONO_APNS_*`, `MYONO_FCM_SERVICE_ACCOUNT`, `MYONO_PUSH_ENABLED`): nessuna variabile nuova. La notifica porta due campi in più,
+`kind` (`chat`, `flame`, `follow`) e `target` (l'id dell'allenamento per un flame), e il tocco apre l'allenamento o
+«Notifiche» **solo con l'app nuova**: va lanciato il workflow `mobile` da `main` (Android e TestFlight). Con l'app di prima
+le notifiche arrivano lo stesso, e il tocco apre la chat. La stessa build conosce già `activity`, `plan` e `notices`, per le
+notifiche dell'«allena un tuo amico»: quando il server le manderà non servirà un'altra build.
+
+**Cosa guardare nel registro**: `Push social platform=… outcome=… device=…` a ogni invio (l'impronta del codice, mai il codice
+né il nome), `Push held back: hourly cap reached` (30 l'ora per atleta, `docs/prodotto/LIMITI.md`), `Push dropped: the queue is
+full` se la coda delle notifiche è piena. Un flame tolto prima dell'invio non manda niente, e non scrive niente.
+
 ### 6.1decies Il passo della corsa registrata in Myono, e niente passo fatto a blocchi (V288, dal 13/12/2026)
 
 **La V288 cancella** le serie del telefono che hanno velocità o cadenza, sugli allenamenti di Salute o Health Connect senza un

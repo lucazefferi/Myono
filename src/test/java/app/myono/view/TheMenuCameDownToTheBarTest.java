@@ -48,15 +48,15 @@ class TheMenuCameDownToTheBarTest {
      * sulle verifiche di assenza come questa.
      */
     @Test
-    @DisplayName("in testata c'e' il profilo, e nessun hamburger")
-    void theHeaderCarriesTheProfile() throws IOException {
+    @DisplayName("in testata c'e' la fiamma delle notifiche (14/12, prima il profilo), e nessun hamburger")
+    void theHeaderCarriesTheNotifications() throws IOException {
         String markup = layout();
         String header = markup.substring(markup.indexOf("<nav class=\"top\""),
                 markup.indexOf("</nav>", markup.indexOf("<nav class=\"top\"")));
 
         assertThat(header)
-                .contains("th:href=\"@{/profile}\"")
-                .contains("aria-label=#{nav.profile}")
+                .contains("th:href=\"@{/notifiche}\"")
+                .contains("#{notices.open}")
                 .as("le tre righe non sono piu' qui")
                 .doesNotContain("class=\"rbtn burger\"");
         assertThat(css())
@@ -79,7 +79,7 @@ class TheMenuCameDownToTheBarTest {
 
         assertThat(bar)
                 .contains("<label for=\"menu-toggle\" class=\"bar-icon bar-menu\"")
-                .contains("aria-label=").contains(": #{nav.menu}")
+                .contains("th:attr=\"aria-label=#{nav.menu}\"")
                 .as("e il profilo ha lasciato il posto")
                 .doesNotContain("@{/profile}");
         assertThat(markup)

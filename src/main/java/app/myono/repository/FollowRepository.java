@@ -70,20 +70,6 @@ public class FollowRepository {
     }
 
     /**
-     * How many followed the athlete since they last opened «Follower» (all of them if they never did), the inactive left
-     * out: the count on the profile icon and beside the drawer entry. One read on the index of the followed.
-     */
-    public int newFollowers(UUID viewer) {
-        Integer count = jdbc.queryForObject("""
-                SELECT count(*) FROM follows f
-                 WHERE f.followed_id = ?
-                   AND f.created_at > COALESCE((SELECT s.followers_seen_at FROM users s WHERE s.id = ?), '-infinity')
-                   AND EXISTS (SELECT 1 FROM users o WHERE o.id = f.user_id AND o.account_status = 'ACTIVE')""",
-                Integer.class, viewer, viewer);
-        return count == null ? 0 : count;
-    }
-
-    /**
      * Marks the followers as seen now, and says when they had been seen before: whoever followed after that is new on
      * the page being drawn. Empty when the athlete had never opened «Follower».
      */

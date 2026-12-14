@@ -91,11 +91,11 @@
         <a class="programme-pill" th:href="@{/persone}"
            th:classappend="${p.tab().code() == 'seguono'} ? 'is-on'"
            th:attr="aria-current=${p.tab().code() == 'seguono'} ? 'page' : null"
-           th:text="#{people.tab.followers(${me.followers()})}">Followers · 3</a>
+           ><span id="follow-count-followers" th:text="#{people.tab.followers(${me.followers()})}">Followers · 3</span></a>
         <a class="programme-pill" th:href="@{/persone(tab='segui')}"
            th:classappend="${p.tab().code() == 'segui'} ? 'is-on'"
            th:attr="aria-current=${p.tab().code() == 'segui'} ? 'page' : null"
-           th:text="#{people.tab.following(${me.following()})}">Following · 4</a>
+           ><span id="follow-count-following" th:text="#{people.tab.following(${me.following()})}">Following · 4</span></a>
     </nav>
 
     <div class="card history-rows" th:if="${!#lists.isEmpty(p.rows())}">
@@ -162,21 +162,28 @@
         </span>
     </a>
     <form class="follow-act" method="post" th:if="${!who.iFollow()}"
-          th:action="@{'/persone/p/' + ${who.code()} + '/segui'}">
+          th:action="@{'/persone/p/' + ${who.code()} + '/segui'}"
+          th:hx-post="@{'/persone/p/' + ${who.code()} + '/segui'}" hx-target="closest li" hx-swap="outerHTML">
         <input type="hidden" name="back" th:value="${back}">
+        <input type="hidden" name="removable" th:value="${removable}">
+        <input type="hidden" name="fresh" th:value="${fresh}">
         <button class="btn btn-primary btn-sm" type="submit"
                 th:text="${who.followsMe()} ? #{people.followBack} : #{people.follow}">Follow back</button>
     </form>
     <form class="follow-act" method="post" th:if="${who.iFollow()}"
-          th:action="@{'/persone/p/' + ${who.code()} + '/smetti'}">
+          th:action="@{'/persone/p/' + ${who.code()} + '/smetti'}"
+          th:hx-post="@{'/persone/p/' + ${who.code()} + '/smetti'}" hx-target="closest li" hx-swap="outerHTML">
         <input type="hidden" name="back" th:value="${back}">
+        <input type="hidden" name="removable" th:value="${removable}">
+        <input type="hidden" name="fresh" th:value="${fresh}">
         <button class="btn btn-secondary btn-sm" type="submit"
                 th:attr="data-confirm=#{people.unfollow.confirm(${who.name()})},
                          data-confirm-yes=#{people.unfollow}, data-confirm-no=#{people.keep}"
                 th:text="#{people.following}">Following</button>
     </form>
     <form class="record-erase" method="post" th:if="${removable}"
-          th:action="@{'/persone/p/' + ${who.code()} + '/togli'}">
+          th:action="@{'/persone/p/' + ${who.code()} + '/togli'}"
+          th:hx-post="@{'/persone/p/' + ${who.code()} + '/togli'}" hx-target="closest li" hx-swap="outerHTML">
         <input type="hidden" name="back" th:value="${back}">
         <button class="orb-x" type="submit"
                 th:attr="data-confirm=#{people.remove.confirm(${who.name()})},
@@ -185,6 +192,18 @@
             <span th:replace="~{fragments/icons :: icon('remove')}"></span>
         </button>
     </form>
+</th:block>
+
+<!--/* The answer to a row's «Segui», «Segui già» or X with the script (14/12): the row again, or nothing for a follower
+     taken away, and the two tabs' counts out of band. Without parameters, so a controller can return it. */-->
+<th:block th:fragment="rowAnswer">
+    <li class="record-tile follow-row" th:if="${rowWho != null}">
+        <th:block th:replace="~{people/index :: personRow(${rowWho}, ${rowBack}, ${rowRemovable}, ${rowFresh})}"></th:block>
+    </li>
+    <span id="follow-count-followers" hx-swap-oob="innerHTML"
+          th:text="#{people.tab.followers(${rowMe.followers()})}">Followers · 3</span>
+    <span id="follow-count-following" hx-swap-oob="innerHTML"
+          th:text="#{people.tab.following(${rowMe.following()})}">Following · 4</span>
 </th:block>
 </body>
 </html>

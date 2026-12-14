@@ -103,6 +103,11 @@ public final class FcmSender {
      * @param id l'id del messaggio: l'app lo usa come etichetta, e lo stesso messaggio non compare due volte
      */
     public PushOutcome send(String deviceToken, String title, String body, String id) {
+        return send(deviceToken, title, body, id, PushTap.CHAT);
+    }
+
+    /** The same, with what a tap opens: the kind and the workout's id travel in the data, never an address. */
+    public PushOutcome send(String deviceToken, String title, String body, String id, PushTap tap) {
         if (!enabled()) {
             return PushOutcome.FAILED;
         }
@@ -110,7 +115,7 @@ public final class FcmSender {
         for (int attempt = 0; attempt < 3; attempt++) {
             HttpResponse<String> response;
             try {
-                response = http.send(request(deviceToken, title, body, id), HttpResponse.BodyHandlers.ofString());
+                response = http.send(request(deviceToken, title, body, id, tap), HttpResponse.BodyHandlers.ofString());
             } catch (IOException failed) {
                 if (!ApnsSender.pause(attempt)) {
                     return PushOutcome.FAILED;
@@ -146,11 +151,11 @@ public final class FcmSender {
         return PushOutcome.FAILED;
     }
 
-    private HttpRequest request(String deviceToken, String title, String body, String id) throws IOException,
-            InterruptedException {
+    private HttpRequest request(String deviceToken, String title, String body, String id, PushTap tap)
+            throws IOException, InterruptedException {
         Map<String, Object> message = Map.of("message", Map.of(
                 "token", deviceToken,
-                "data", Map.of("title", title, "body", body, "id", id),
+                "data", Map.of("title", title, "body", body, "id", id, "kind", tap.kind(), "target", tap.target()),
                 "android", Map.of("priority", "HIGH", "ttl", "86400s")));
         return HttpRequest.newBuilder(URI.create("https://fcm.googleapis.com/v1/projects/" + projectId + "/messages:send"))
                 .timeout(Duration.ofSeconds(10))

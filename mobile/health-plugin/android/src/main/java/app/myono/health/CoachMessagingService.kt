@@ -12,16 +12,19 @@ import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 
 /**
- * Le notifiche dei messaggi del coach su Android (27/11), da Firebase Cloud Messaging. Il server manda solo dati - il
- * titolo, le prime righe, l'id del messaggio - e la notifica la costruisce l'app: tre righe chiuse, il testo intero aperta,
- * e niente quando la chat e' gia' sullo schermo. Il tocco apre l'app, che porta la pagina alla chat del sito fidato
- * (MyonoHealthPlugin.openChatIfAsked): mai un indirizzo che arriva con il messaggio.
+ * Le notifiche dei messaggi del coach su Android (27/11), da Firebase Cloud Messaging, e dal 14/12 dei flame e dei nuovi
+ * follower. Il server manda solo dati - il titolo, le prime righe, l'id, il tipo e per un flame l'id dell'allenamento - e la
+ * notifica la costruisce l'app: tre righe chiuse, il testo intero aperta, e niente per un messaggio del coach quando la chat
+ * e' gia' sullo schermo. Il tocco apre l'app, che porta la pagina a un indirizzo fisso del sito fidato scelto dal tipo
+ * (MyonoHealthPlugin.openIfAsked): mai un indirizzo che arriva con il messaggio.
  */
 class CoachMessagingService : FirebaseMessagingService() {
 
     companion object {
         const val CHANNEL = "myono-coach"
-        const val OPEN_CHAT = "app.myono.OPEN_CHAT"
+        /** The kind of notification tapped («chat», «flame», «follow», «activity», «plan», «notices»), and the id it opens. */
+        const val OPEN_KIND = "app.myono.OPEN_KIND"
+        const val OPEN_TARGET = "app.myono.OPEN_TARGET"
         /** Vero quando l'app e' davanti e la pagina e' la chat: lo tiene il plugin (handleOnResume, la pagina). */
         @Volatile var chatOnScreen = false
         /** Il titolo e il testo, al piu': quello che il server manda e' gia' corto, questo e' il tetto di casa. */
@@ -39,13 +42,15 @@ class CoachMessagingService : FirebaseMessagingService() {
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
-        if (chatOnScreen) return
+        val kind = message.data["kind"]?.take(16) ?: "chat"
+        if (kind == "chat" && chatOnScreen) return
         val title = message.data["title"]?.take(60) ?: return
         val body = message.data["body"]?.take(MOST_TEXT) ?: return
         val id = message.data["id"]?.take(64) ?: return
         channel(this)
         val launch = packageManager.getLaunchIntentForPackage(packageName) ?: return
-        launch.putExtra(OPEN_CHAT, true).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        launch.putExtra(OPEN_KIND, kind).putExtra(OPEN_TARGET, message.data["target"]?.take(36) ?: "")
+            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         val tap = PendingIntent.getActivity(this, id.hashCode(), launch,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(this, CHANNEL)
@@ -55,7 +60,7 @@ class CoachMessagingService : FirebaseMessagingService() {
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setAutoCancel(true)
             .setContentIntent(tap)
-            .setGroup("myono-coach")
+            .setGroup(if (kind == "chat") "myono-coach" else "myono-social")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .build()
         try {

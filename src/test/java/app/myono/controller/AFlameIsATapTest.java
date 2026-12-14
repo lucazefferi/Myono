@@ -49,7 +49,7 @@ class AFlameIsATapTest {
     }
 
     @Test
-    @DisplayName("con lo script torna la fiammella sola, con il conto nuovo")
+    @DisplayName("con lo script torna il flame solo, con il conto nuovo")
     void withTheScript() {
         WorkoutFires now = new WorkoutFires(2, true, List.of("Anna"));
         tapped(new Tap(Tapped.DONE, now));

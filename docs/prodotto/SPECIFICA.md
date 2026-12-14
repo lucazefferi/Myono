@@ -4868,12 +4868,31 @@ informativo senza vendor lock-in.
   di casa. Accanto al nome di ogni persona, in ogni elenco, la sagoma delle due persone con quanti la seguono (solo account attivi).
 - **Seguire è diretto**: un tocco su «Segui», senza chiedere; chi è seguito vede «Ricambia» sulla riga e segue a sua volta.
   «Segui già» toccato smette di seguire; la X su una riga di «Ti seguono» toglie quel follower. Al più 500 persone seguite.
+  Dal 14/12 i tre comandi cambiano solo la loro riga e i conti delle pastiglie, senza ricaricare la pagina (con lo script).
 - **Trovare una persona**: dal link del suo profilo (`/persone/p/{codice}`, un codice a caso per account, mai l'id) o cercando
   un pezzo del nome con cui si è iscritta, dalle prime due lettere, senza maiuscole né accenti, al più 20 risultati. Anche chi
   ha 16 o 17 anni si cerca per nome.
-- **I nuovi follower**: chi ha cominciato a seguire dopo l'ultima apertura della pagina è contato in una pastiglia rossa con
-  la sagoma e il numero, in alto a destra dell'icona del menu nella barra in basso (toccata apre il menu) e accanto a «Follower» nel menu; sulla
-  pagina la sua riga dice «Nuovo». Aprendo la pagina il conto torna a zero.
+- **I nuovi follower**: sulla pagina la riga di chi ha cominciato a seguire dopo l'ultima apertura dice «Nuovo»; il conto
+  sta nelle notifiche (sotto).
+  > **[v4.791] (2026-12-14)** Diceva che i nuovi follower si contano in una pastiglia rossa sull'icona del menu nella barra in
+  > basso e accanto a «Follower»: dal 14/12 stanno nelle notifiche, nella fiamma in alto a destra.
+- **Le notifiche** (14/12, Luca: *«le notifiche […] in alto a dx sull'icona del profilo, che diventa un'icona fiamma»*): in
+  alto a destra, al posto del profilo, una fiamma (30 punti) che apre «Notifiche» (`/notifiche`). Con qualcosa di nuovo
+  diventa tutta rossa, piena, e sotto, per cinque secondi, un fumetto rosso con la fiamma e il numero dei flame e la sagoma e il numero
+  dei nuovi follower. La pagina ha «Nuove» e «Prima», gli ultimi 30 giorni (`NoticeRepository.DAYS`), dieci righe per pagina:
+  - un flame: la foto di chi l'ha dato con la fiamma rossa sull'angolo, «Anna Bianchi ha assegnato un flame alla tua attività
+    di corsa» (al più due righe), quanto tempo fa («2 ore fa», «ieri», poi la data) e a destra l'icona della disciplina; il
+    tocco apre l'allenamento;
+  - un nuovo follower: la foto con la sagoma, «Marco Rossi ha iniziato a seguirti», e a destra «Ricambia» o «Segui già»; il
+    tocco apre il suo profilo.
+  Aprendo la pagina pallino e fumetto si spengono (`users.notices_seen_at`). Chi è bloccato, da una parte o dall'altra, e un
+  account non attivo non ci sono.
+- **Le notifiche sul telefono** (14/12): un flame e un nuovo follower arrivano anche sul telefono, con la stessa frase, nella
+  lingua di chi le riceve, dopo che il flame o il follow è stato salvato e solo se c'è ancora (`SocialPush`). Al più una al
+  giorno dalla stessa persona e 30 l'ora. Il tocco apre l'allenamento (un flame) o «Notifiche» (un follower): la notifica porta
+  solo il tipo e l'id dell'allenamento, e l'app costruisce l'indirizzo sulla sua origine. Serve l'app nuova (build dal 14/12);
+  con quella di prima il tocco apre la chat.
+- **Il profilo** sta in cima al menu laterale: la foto, il nome e «Il tuo profilo ›», che aprono il profilo.
 - **Bloccare**: dal profilo, in fondo, con la conferma. Toglie i follow nei due versi, e chi è bloccato non trova più, non apre e non segue
   chi l'ha bloccato. Si sblocca dalla piega «Bloccati» in fondo alla pagina.
 - **Cosa vede un altro atleta**: il nome che si mostra, la foto del profilo se è stata caricata (sulle righe e sul
@@ -4889,20 +4908,19 @@ informativo senza vendor lock-in.
   > **[v4.790] (2026-12-14)** Diceva «sagoma, nome, giorno, ora e provenienza» e «accanto ai km o alla durata»: dal 14/12
   > niente nome dato all'allenamento, ora, provenienza, km o durata (Luca: *«dati troppo specifici»*, un PT seguirebbe i
   > clienti senza pagare il piano per i PT).
-- **Le fiammelle** (14/12, V289): sotto ogni allenamento del profilo di chi segui una fiammella; un tocco la mette, un secondo
-  la toglie. Accanto il numero, e chi l'ha messa: «Tu», «Tu e Anna», «Tu e altri 11», «Anna e altri 3». Solo chi segue la mette,
+- **I flame** (14/12, V289; «fiammelle» fino al 14/12 sera, Luca: *«Flame ovunque»*): sotto ogni allenamento del profilo di
+  chi segui una fiamma rossa, senza fondo; un tocco assegna il flame, un secondo lo toglie. Accanto il numero, e chi l'ha messa: «Tu», «Tu e Anna», «Tu e altri 11», «Anna e altri 3». Solo chi segue la mette,
   e solo a un allenamento di chi segue (`WorkoutFireRepository.give`, il controllo nella `INSERT`); con lo script si scambia la
-  fiammella sola. Chi ha fatto l'allenamento le vede sulla home, sotto l'allenamento di oggi chi le ha messe, sulla tessera del
-  giorno prima il numero; non le può mettere a sé. Un account non attivo non conta, chi è bloccato conta senza nome. Niente
-  commenti. La notifica a chi le riceve non c'è ancora: il tocco su una notifica apre la chat finché non arriva una build nuova
-  dell'app (DA-FARE §124).
-- **Limiti**: 120 azioni l'ora, 30 ricerche al minuto, 120 tocchi sulle fiammelle l'ora. Un account non attivo non si trova, non si apre e non conta fra i nuovi.
+  fiamma sola. Chi ha fatto l'allenamento li vede sulla home, sotto l'allenamento di oggi chi li ha dati, sulla tessera del
+  giorno prima il numero, e nelle notifiche; non se li può dare. Un account non attivo non conta, chi è bloccato conta senza
+  nome. Niente commenti.
+- **Limiti**: 120 azioni l'ora, 30 ricerche al minuto, 120 tocchi sui flame l'ora; le notifiche sul telefono, una al giorno dalla stessa persona e 30 l'ora. Un account non attivo non si trova, non si apre e non conta fra i nuovi.
 - **Dati**: `follows` e `follow_blocks` (V286) cadono con l'uno o con l'altro account; il reset li tiene, come il profilo.
   `workout_fires` (V289) cade con l'allenamento (anche con il reset di chi l'ha fatto) e con l'account di chi l'ha messa; il
-  reset di chi l'ha messa la tiene. `users.followers_seen_at` (V287) è l'ultima apertura della pagina. Informativa 1.45.
-  > **[v4.790] (2026-12-14)** Diceva che l'esportazione porta chi l'atleta segue e chi ha bloccato: un'esportazione dei dati
-  > non c'è. La foto del profilo si salva a 768 pixel (fino al 13/12 a 256,
-  sfocata aperta grande); quelle di prima restano com'erano.
+  reset di chi l'ha messa la tiene; il Cestino non li tiene, sono di chi li ha dati. `users.followers_seen_at` (V287) è l'ultima apertura della pagina, `users.notices_seen_at` (V289) quella di «Notifiche». Informativa 1.45.
+  L'export di un atleta (`scripts/export-athlete.sql`) porta chi segue, chi ha bloccato e i flame che ha dato, con il nome
+  dell'altra persona e mai il suo id (né quello del suo allenamento); chi lo segue e i flame ricevuti sono righe degli altri.
+  La foto del profilo si salva a 768 pixel (fino al 13/12 a 256, sfocata aperta grande); quelle di prima restano com'erano.
 
 ## 2.3 Flussi funzionali chiave
 

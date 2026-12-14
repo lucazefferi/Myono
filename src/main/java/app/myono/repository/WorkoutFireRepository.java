@@ -22,8 +22,8 @@ import app.myono.dto.WorkoutFires;
 public class WorkoutFireRepository {
 
     private static final String GIVE = """
-            INSERT INTO workout_fires (activity_id, user_id)
-            SELECT a.id, ? FROM activities a
+            INSERT INTO workout_fires (activity_id, owner_id, user_id)
+            SELECT a.id, a.user_id, ? FROM activities a
              WHERE a.id = ? AND a.user_id = ? AND a.user_id <> ?
                AND EXISTS (SELECT 1 FROM follows f WHERE f.user_id = ? AND f.followed_id = a.user_id)
             ON CONFLICT DO NOTHING""";

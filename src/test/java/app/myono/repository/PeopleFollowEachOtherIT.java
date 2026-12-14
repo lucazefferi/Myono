@@ -110,23 +110,10 @@ class PeopleFollowEachOtherIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("i nuovi follower si contano finché non si apre la pagina, e dopo solo chi arriva dopo")
-    void theNewFollowersAreCountedUntilSeen() {
+    @DisplayName("aprire «Follower» dice quando era stata aperta prima: la prima volta niente, poi la visita prima")
+    void theFollowersAreSeen() {
         UUID me = ItUsers.insert(jdbc, "new-me");
-        UUID one = ItUsers.insert(jdbc, "new-one");
-        UUID two = ItUsers.insert(jdbc, "new-two");
-        UUID gone = ItUsers.insert(jdbc, "new-gone");
-        follows.follow(one, me);
-        follows.follow(gone, me);
-        jdbc.update("UPDATE users SET account_status = 'SUSPENDED' WHERE id = ?", gone);
-        assertThat(follows.newFollowers(me)).as("mai aperta: tutti, tranne un account non attivo").isEqualTo(1);
-
         assertThat(follows.seeTheFollowers(me)).as("la prima volta non c'era una visita").isEmpty();
-        assertThat(follows.newFollowers(me)).isZero();
-        follows.follow(two, me);
-        jdbc.update("UPDATE follows SET created_at = now() + interval '1 minute' WHERE user_id = ? AND followed_id = ?",
-                two, me);
-        assertThat(follows.newFollowers(me)).isEqualTo(1);
         assertThat(follows.seeTheFollowers(me)).as("la visita prima").isPresent();
     }
 

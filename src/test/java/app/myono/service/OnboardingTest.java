@@ -538,7 +538,7 @@ class OnboardingTest {
     @DisplayName("the way out can only lead to one of three known pages")
     void theExitIsNotAnOpenRedirect() throws IOException {
         assertThat(Files.readString(CONTROLLER, StandardCharsets.UTF_8))
-                .contains("EXITS = List.of(\"/dashboard\", \"/profile\", \"/goals\")")
+                .contains("EXITS = List.of(\"/dashboard\", \"/profile\", \"/goals\", \"/notifiche\")")
                 .contains("EXITS.contains(to) ? to : \"/dashboard\"");
     }
 

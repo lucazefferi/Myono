@@ -7,11 +7,13 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.myono.dto.Person;
 import app.myono.dto.WorkoutFires;
+import app.myono.event.FlameGiven;
 import app.myono.repository.WorkoutFireRepository;
 import app.myono.util.RateLimiter;
 
@@ -37,13 +39,15 @@ public class WorkoutFireService {
 
     private final WorkoutFireRepository fires;
     private final RateLimiter limits;
+    private final ApplicationEventPublisher events;
 
-    public WorkoutFireService(WorkoutFireRepository fires, RateLimiter limits) {
+    public WorkoutFireService(WorkoutFireRepository fires, RateLimiter limits, ApplicationEventPublisher events) {
         this.fires = fires;
         this.limits = limits;
+        this.events = events;
     }
 
-    /** Gives the viewer's flame to the person's workout, or takes it back if it was there. */
+    /** Gives the viewer's flame to the person's workout, or takes it back if it was there; a flame given tells the owner. */
     @Transactional
     public Tap tap(UUID viewer, Person person, UUID activityId) {
         if (!ProfileRecapService.mayWatch(person) || person.id().equals(viewer)) {
@@ -52,8 +56,11 @@ public class WorkoutFireService {
         if (!limits.tryConsumeFor(viewer, "workout-fire", PER_HOUR, Duration.ofHours(1))) {
             return new Tap(Tapped.TOO_MANY, of(viewer, activityId));
         }
-        if (!fires.take(viewer, person.id(), activityId) && !fires.give(viewer, person.id(), activityId)) {
-            return new Tap(Tapped.NOT_THERE, WorkoutFires.NONE);
+        if (!fires.take(viewer, person.id(), activityId)) {
+            if (!fires.give(viewer, person.id(), activityId)) {
+                return new Tap(Tapped.NOT_THERE, WorkoutFires.NONE);
+            }
+            events.publishEvent(new FlameGiven(person.id(), viewer, activityId));
         }
         return new Tap(Tapped.DONE, of(viewer, activityId));
     }

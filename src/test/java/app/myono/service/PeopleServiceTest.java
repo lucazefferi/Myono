@@ -23,10 +23,12 @@ import app.myono.repository.FollowRepository;
 import app.myono.repository.FollowRepository.Followed;
 import app.myono.dto.PeopleMe;
 import app.myono.dto.Person;
+import app.myono.event.FollowStarted;
 import app.myono.service.PeopleService.Act;
 import app.myono.service.PeopleService.Acted;
 import app.myono.service.PeopleService.Tab;
 import app.myono.util.RateLimiter;
+import org.springframework.context.ApplicationEventPublisher;
 
 /** The rules of «Follower» that are not SQL: the search, the limits, the new ones and what an act comes to. */
 class PeopleServiceTest {
@@ -34,7 +36,8 @@ class PeopleServiceTest {
     private final UUID me = UUID.randomUUID();
     private final FollowRepository follows = mock(FollowRepository.class);
     private final RateLimiter limits = mock(RateLimiter.class);
-    private final PeopleService people = new PeopleService(follows, limits);
+    private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
+    private final PeopleService people = new PeopleService(follows, limits, events);
 
     private void allowed(boolean yes) {
         when(limits.tryConsumeFor(any(UUID.class), anyString(), anyLong(), any(Duration.class))).thenReturn(yes);
@@ -113,9 +116,11 @@ class PeopleServiceTest {
         allowed(true);
         when(follows.follow(me, marco)).thenReturn(Followed.FULL);
         assertThat(people.act(me, "abcdef012345", Act.FOLLOW)).isEqualTo(Acted.FULL);
+        verify(events, never()).publishEvent(any(Object.class));
 
         when(follows.follow(me, marco)).thenReturn(Followed.FOLLOWED);
         assertThat(people.act(me, "abcdef012345", Act.FOLLOW)).isEqualTo(Acted.DONE);
+        verify(events).publishEvent(new FollowStarted(marco, me));
 
         allowed(false);
         assertThat(people.act(me, "abcdef012345", Act.REMOVE)).isEqualTo(Acted.TOO_OFTEN);
