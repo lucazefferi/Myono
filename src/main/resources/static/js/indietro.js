@@ -248,8 +248,9 @@
     var dito = event.touches && event.touches.length === 1 ? event.touches[0] : null;
     if (!dito || dito.clientX > BORDO_INDIETRO || !suIPhone()) return;
     var target = event.target instanceof Element ? event.target : null;
+    // On the home the edges change tab (home-tabs.js, 14/12): there the edge is the carousel, not «back».
     if (document.querySelector('dialog[open]') || (target && target.closest('.bottom-bar, .actions-bar'))
-        || siTrascina(target)) return;
+        || siTrascina(target) || document.querySelector('[data-home-tabs]')) return;
     var vai = versoDove();
     segnoIndietro = segnoIndietro || document.querySelector('.edge-back');
     if (!vai || !segnoIndietro) return;

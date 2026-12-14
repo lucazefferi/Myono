@@ -83,9 +83,21 @@ public class PeopleController {
             @RequestParam(name = "pagina", required = false) String page,
             @RequestParam(name = "q", required = false) String typed,
             @RequestParam(name = "tutti", required = false) String everyone, Model model) {
-        model.addAttribute("people", people.page(currentUser.get().id(), Tab.of(tab), Pages.read(page), typed,
+        UUID viewer = currentUser.get().id();
+        model.addAttribute("people", people.page(viewer, Tab.of(tab), Pages.read(page), typed,
                 everyone == null ? null : Pages.read(everyone)));
+        model.addAttribute("hidesWorkouts", people.hidesWorkouts(viewer));
         return "people/index";
+    }
+
+    /**
+     * «Nascondi i miei allenamenti a chi non mi segue» (14/12, Luca: the feed shows everybody's workouts «senza chiedere»,
+     * with this switch to keep them from strangers). A plain form, back to «Follower».
+     */
+    @PostMapping("/persone/nascondi")
+    public String hide(@RequestParam(name = "hidden", required = false) String hidden) {
+        people.hideWorkouts(currentUser.get().id(), "true".equals(hidden));
+        return "redirect:/persone#nascondi";
     }
 
     /** The profile behind a shared link. A code that is nobody's, or of somebody who blocked the athlete, is a 404. */
@@ -112,7 +124,7 @@ public class PeopleController {
         if (person.id().equals(viewer)) {
             return "redirect:/sessions";
         }
-        if (!ProfileRecapService.mayWatch(person)) {
+        if (!ProfileRecapService.mayView(person)) {
             return "redirect:/persone/p/" + person.code();
         }
         model.addAttribute("person", person);
@@ -149,15 +161,18 @@ public class PeopleController {
         return "redirect:" + fireBackOf(back, person.code());
     }
 
-    /** Back to the profile or to a page of its workouts; any other address the form carries is ignored. */
+    /** Back to the profile, a page of its workouts or the feed; any other address the form carries is ignored. */
     static String fireBackOf(String back, String code) {
         String profile = "/persone/p/" + code;
         if (back != null && (back.equals(profile) || back.matches(Pattern.quote(profile)
-                + "/allenamenti\\?pagina=[0-9]{1,4}"))) {
+                + "/allenamenti\\?pagina=[0-9]{1,4}") || back.matches(FEED_BACK))) {
             return back;
         }
         return profile;
     }
+
+    /** The feed on the home, with its view and page: where a flame or a «Segui» of a post goes back to. */
+    static final String FEED_BACK = "/dashboard\\?tab=feed(&vista=(tutti|seguiti))?(&pagina=[0-9]{1,4})?";
 
     private static List<UUID> idsOf(List<LastSessionCard> cards) {
         List<UUID> ids = new ArrayList<>();
@@ -213,6 +228,10 @@ public class PeopleController {
         if (acted == Acted.NOT_THERE) {
             throw new NotFoundException("No person");
         }
+        if (htmx != null && acted == Acted.DONE && asked == Act.FOLLOW && back != null && back.matches(FEED_BACK)) {
+            model.addAttribute("followed", people.person(viewer, code).orElse(null));
+            return "fragments/feed :: followed";
+        }
         if (htmx != null && acted == Acted.DONE && ROW_ACTS.contains(asked)) {
             model.addAttribute("rowWho", asked == Act.REMOVE ? null : people.person(viewer, code).orElse(null));
             model.addAttribute("rowBack", backOf(back, code));
@@ -231,7 +250,8 @@ public class PeopleController {
 
     /** Back to the people page, «Notifiche» (its «Ricambia», 14/12) or the profile; any other address the form carries is ignored. */
     static String backOf(String back, String code) {
-        if (back != null && back.matches("/persone(\\?[a-z0-9=&._%-]{0,80})?|/notifiche(\\?pagina=[0-9]{1,4})?")) {
+        if (back != null && (back.matches("/persone(\\?[a-z0-9=&._%-]{0,80})?|/notifiche(\\?pagina=[0-9]{1,4})?")
+                || back.matches(FEED_BACK))) {
             return back;
         }
         return "/persone/p/" + code;

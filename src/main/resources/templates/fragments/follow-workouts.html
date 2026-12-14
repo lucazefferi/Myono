@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <!--
-  The workouts another athlete sees on a profile (13/12): the home's folded rows, never their tiles. Only the sport, the day
-  and the preview on the right: the muscles of a gym workout, the line of the heart rate for the rest, no numbers. Since the
-  evening of 13/12 there are no km, time, source or own name (Luca: «dati troppo specifici»: a trainer would follow his
-  clients for free instead of paying for the trainer's plan). Not a link: a follower has no page of somebody else's workout.
+  The workouts another athlete sees on a profile and in the feed (13/12): the home's folded rows, never their tiles. The
+  sport, the day, the time with the distance or the tonnage (back since 14/12, Luca: «tempo e distanza nella corsa e
+  discipline affini, tempo e tonnellaggio nelle altre»; on the evening of 13/12 they had gone), and the preview on the
+  right: the muscles of a gym workout, the line of the heart rate for the rest. No source and no own name. Not a link: an
+  athlete has no page of somebody else's workout. The flame is a button for a follower, a count for anybody else.
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
@@ -18,6 +19,12 @@
                       th:text="#{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}">Run</span>
                 <span class="record-sub last-session-sub">
                     <span th:text="${when.format(block.activity().startTime(), 'd MMM')}">10 dic</span>
+                    <span class="follow-stat" th:if="${block.showsDuration()}"
+                          th:text="${block.describeDuration()}">33:50</span>
+                    <span class="follow-stat" th:if="${block.activity().distanceMeters() != null and block.activity().distanceMeters() > 0}"
+                          th:text="${#numbers.formatDecimal(block.activity().distanceMeters() / 1000.0, 1, 1)} + ' km'">6,2 km</span>
+                    <span class="follow-stat" th:if="${(block.activity().distanceMeters() == null or block.activity().distanceMeters() <= 0) and block.hasVolume()}"
+                          th:text="${#numbers.formatInteger(block.volumeKg(), 1, 'DEFAULT')} + ' kg'">4.820 kg</span>
                 </span>
             </span>
         </div>
@@ -38,7 +45,8 @@
     </div>
     <th:block th:with="fireCode=${who.code()}, fireId=${block.activity().id()},
                        fire=${fires != null and fires.containsKey(block.activity().id())} ? ${fires.get(block.activity().id())} : ${T(app.myono.dto.WorkoutFires).NONE}">
-        <form th:replace="~{fragments/follow-workouts :: fire}"></form>
+        <th:block th:if="${who.iFollow()}"><form th:replace="~{fragments/follow-workouts :: fire}"></form></th:block>
+        <th:block th:if="${!who.iFollow() and fire.count() > 0}"><p th:replace="~{fragments/follow-workouts :: fireSeen}"></p></th:block>
     </th:block>
 </div>
 

@@ -506,11 +506,22 @@
 
     <!--/* «Follower» (13/12, Luca: «una voce a sé nel menu laterale, follower che racchiude ricerca e nuovi follow», poi «mettila
          in alto per prima sotto home»). I nuovi follower dal 14/12 li dice la fiamma in alto, non una bolla qui. */-->
-    <a class="menu-top menu-followers" th:href="@{/persone}"
-       th:attr="aria-current=${#strings.startsWith(currentPath ?: '', '/persone')} ? 'page' : null">
-        <span th:replace="~{fragments/icons :: icon('people')}"></span>
-        <span class="menu-label" th:text="#{menu.followers}">Followers</span>
-    </a>
+    <!--/* Dal 14/12 un gruppo (Luca: «Sotto la voce follower si apre e ci deve essere "follower" [...] "Feed"»): la pagina delle
+         persone e il feed, che è il cartiglio della Home. «Allena un amico» viene dopo (DA-FARE §124). */-->
+    <details class="menu-group menu-followers"
+             th:attr="open=${currentPath != null and (#strings.startsWith(currentPath, '/persone')
+                             or (currentPath == '/dashboard' and homeTab == 'feed'))} ? 'open' : null">
+        <summary class="menu-top">
+            <span th:replace="~{fragments/icons :: icon('people')}"></span>
+            <span class="menu-label" th:text="#{menu.followers}">Followers</span>
+        </summary>
+        <a th:href="@{/persone}"
+           th:attr="aria-current=${#strings.startsWith(currentPath ?: '', '/persone')} ? 'page' : null"
+           th:text="#{menu.followers.list}">Followers</a>
+        <a th:href="@{/dashboard(tab='feed')}"
+           th:attr="aria-current=${currentPath == '/dashboard' and homeTab == 'feed'} ? 'page' : null"
+           th:text="#{menu.feed}">Feed</a>
+    </details>
 
     <!--/* «Piano di allenamento» (era «Piani allenamento»; 03/11, Luca: «Crea una voce nel menu laterale chiamata piani allenamento, che sottintende la voce
          piani di allenamento e l'altra voce sottolineata»): il calendario delle attività e i piani, che erano in «Allenamento». Dal
@@ -1256,5 +1267,7 @@
 <script th:src="@{/js/catalogo.js}" defer></script>
 <!--/* A fold opens from anywhere on its face, not only from its V (Luca, 10/12). */-->
 <script th:src="@{/js/pieghe.js}" defer></script>
+<!--/* The tabs of the home (14/12): the tab without a new page, the edge swipe, the frame of the open part, the feed. */-->
+<script th:src="@{/js/home-tabs.js}" defer></script>
 </body>
 </html>

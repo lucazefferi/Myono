@@ -810,6 +810,19 @@ se l'allenamento l'aveva già (un `.FIT` prima), e `no workout of this athlete i
 mai valori. Il tetto al minuto è quello dei lotti di allenamenti (`WORKOUTS_PER_MINUTE`, sei): tre serie e un lotto per
 lettura ci stanno; un 429 lascia quell'allenamento senza grafico fino all'apertura dopo.
 
+### 6.1duodecies Il feed sulla home (V290, dal 14/12/2026)
+
+**La V290** aggiunge `users.workouts_hidden` (spenta per tutti: «Nascondi i miei allenamenti», a chi non ti segue) e crea
+l'indice `idx_activities_start_time` su `activities (start_time DESC, id DESC)`, che il feed usa per leggere gli ultimi 14
+giorni di tutti. **L'indice si costruisce su tutta la tabella degli allenamenti, e mentre si costruisce le scritture sugli
+allenamenti aspettano** (un import, un allenamento salvato): con le righe di oggi sono secondi. Per questo la migrazione si
+dà dieci minuti invece dei trenta secondi di ogni istruzione (`statement_timeout`); se il deploy si ferma lì, la migrazione
+non è passata e l'applicazione resta quella di prima - si riprova con il deploy. Niente da fare a mano. La colonna esce
+nell'export di un atleta con il resto di `users`.
+
+**Cosa guardare**: niente registro nuovo. Il feed è una query per pagina (dieci post) e una per le facce di «Seguiti»; se la
+home con il feed aperto rallenta, la prima cosa è guardare che l'indice ci sia (`\d activities`).
+
 ### 6.1undecies I flame e le notifiche dei follower (V289, dal 14/12/2026)
 
 **La V289** crea `workout_fires` (un flame per persona e allenamento, con `owner_id`, chi ha fatto l'allenamento, e il suo

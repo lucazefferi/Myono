@@ -1153,6 +1153,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-14 (1) — Il profilo di chi segui dice solo lo sport e il giorno, e sotto ogni allenamento le fiammelle
 - 2026-12-14 (2) — Le notifiche nella fiamma in alto a destra, anche sul telefono; «flame» ovunque, e il profilo in cima al menu
 - 2026-12-14 (3) — «Segui», «Segui già» e la X di «Follower» cambiano la riga, senza ricaricare la pagina
+- 2026-12-14 (5) — Le schede in cima alla home, il feed «Tutti / Seguiti», e tempo e distanza tornano a chi guarda
 
 ### Mobile e integrazioni
 
@@ -61781,3 +61782,52 @@ e la pagina non perde il posto. «Nuovo» su un follower si spegne dopo un coman
 **Prove**: `ARowAnswersInPlaceTest` (la riga resa con «Segui già» e i due conti, niente riga per la X, la pagina senza script e
 con un rifiuto), vista rossa togliendo la risposta in riga; e un banco in Chromium con htmx vero: la pagina non naviga e resta
 allo stesso punto, mentre con i moduli di prima tornava in cima.
+
+## 2026-12-14 (5) — Le schede in cima alla home, il feed «Tutti / Seguiti», e tempo e distanza tornano a chi guarda
+
+**Chiesto**: Luca, sui mock della home e del feed, *«Mock ok implementa tutto»*, poi *«E metti scorrimento a dx e sx di bordo
+schermo che fa scorrere le schede come carosello»*; sul feed *«Feed mostra tutti gli allenamenti caricati di default con
+selettore "tutti" e si può spostare su "seguiti" e mostra solo i seguiti»*, e alle domande aperte *«tutti senza chiedere e
+opzione "nascondi i miei allenamenti a chi non mi segue"»*, *«confermo, 14 giorni ok, allena un amico dopo»*. Sulla prima
+versione: *«Cartiglio degli ultimi allenamenti deve aprire questo qua, non quello che hai fatto te»*.
+
+**Cosa c'era prima**: la home era una colonna sola, lunga, e il feed non c'era: il 13/12 era fermo dopo cinque giri di mock.
+Il 13/12 Luca aveva anche deciso che chi guarda un altro atleta vede solo il giorno e la disciplina, *«dati troppo
+specifici»*, perché un PT col Premium avrebbe seguito i clienti senza pagare il B2B.
+
+**Cosa cambia**:
+- **Le schede in cima alla home**: cinque cartigli a sola icona (Oggi, Feed, Piano, Allenamenti, Alimentazione), larghi
+  uguali, sovrapposti come le linguette di un raccoglitore, senza spigoli. Ognuno apre la sua sezione **com'è, titolo
+  compreso** - la prima versione mostrava in «Allenamenti» le righe strette del mock invece di «Attività recenti», e Luca
+  l'ha fermata. Il cartiglio acceso e la carta sono una forma sola: il ritaglio lo fa il foglio di stile con un `clip-path`
+  in percentuali e punti (valido a ogni larghezza, senza script), il bordo e l'ombra li disegna una cornice dietro che
+  `home-tabs.js` mette sotto la carta. La foto della carta resta grande e dov'era (*«Devono rimanere grandi uguali solo si
+  espande lo sfondo»*), sfumata in cima.
+- **Il dito dal bordo dello schermo** cambia scheda, a destra e a sinistra; sulla home il gesto «indietro» dal bordo
+  (`indietro.js`) non c'è, o i due gesti si contenderebbero lo stesso dito. Dal centro dello schermo il dito scorre la pagina
+  e i caroselli, come prima.
+- **Il feed**: gli ultimi 14 giorni, dal più nuovo, dieci per pagina; «Tutti» all'apertura (ogni atleta attivo che non li
+  nasconde, e chi segui), «Seguiti» con le facce in cima. La foto della disciplina delle carte della home, lo sport, i muscoli
+  o la linea del battito, il tempo con la distanza o il tonnellaggio, «Segui» per chi non segui e i flame per chi segui. Una
+  query per pagina, sull'indice nuovo del tempo (V290).
+- **«Nascondi i miei allenamenti», a chi non ti segue**, in «Follower», spento per tutti: chi lo accende esce dal feed e dal
+  profilo per chi non lo segue. Chi segue vede sempre.
+- **Tempo, distanza e tonnellaggio tornano** sul profilo di chi segui, e il profilo si apre anche a chi non segue, se
+  l'atleta non nasconde. **È la regola del 13/12 tolta**, per scelta di Luca: il rischio del PT col Premium resta, e il
+  confine fra Premium e B2B è il tetto delle persone allenate e la dashboard (DA-FARE §124), non quanto si vede di un
+  allenamento.
+- **Il menu**: «Follower» diventa una piega con «Follower» e «Feed».
+- **Informativa 1.46**, senza riaccettazione: dice chi vede gli allenamenti e l'interruttore.
+
+**Cosa non si fa, di proposito**:
+- **La foto caricata dall'atleta nel post**: le foto degli allenamenti si leggono e si buttano, e mostrarle vuol dire
+  salvarle. Ogni post ha la foto della sua disciplina.
+- **Il flame a chi non segui**: si vede il numero, non si mette. Il flame è di chi segue (V289), e aprirlo a tutti è un'altra
+  decisione.
+- **«Allena un amico»** nella piega del menu: viene dopo (Luca).
+
+**Prove**: `TheFeedShowsWhoMayBeSeenIT` (chi nasconde resta a chi lo segue, mai sé stessi, i blocchi, i sospesi e i vecchi;
+le facce di «Seguiti»), vista rossa togliendo il controllo di `workouts_hidden`; `TheFeedRendersTest` (il post, «Segui» e il
+flame, «Seguiti» vuoto) e `TheHomeOpensOnItsTabTest`, viste rosse rompendo il modulo e la lista delle schede;
+`mobile/tests/home-tabs.test.mjs` (il dito dal bordo, l'ordine, l'indirizzo), vista rossa invertendo il verso.
+
