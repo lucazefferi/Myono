@@ -264,7 +264,9 @@
 
     <!--/* «Com'e' andata?» stava qui, una riga in «Oggi»: dal 01/11 e' la carta «Risultati», dal 06/12
          sotto la settimana in «Piano di allenamento» (week-strip :: resultCards). */-->
-    </section>
+    <!--/* The notices below stay inside «Oggi» (14/12, Luca: «I messaggi sempre sulla scheda di oggi»): outside it they sat above
+         every tab, between the tabs and the card. The section closes after the fest, before «Piano di allenamento». */-->
+    <div class="today-notices">
 
     <!--/* «Non hai fatto questo allenamento» subito sotto «Oggi» (13/11; fino al 06/12 sopra la carta «In programma»; Luca: «Questo messaggio deve stare
          in alto in home prima della card così se utente inserisce di non averlo fatto sparisce la card dei risultati», e viste le
@@ -392,6 +394,61 @@
          allenamento"»): week-strip :: upNext. */-->
     <!--/* La festa di una seduta di oggi fatta (week-strip :: todayFest). */-->
     <th:block th:replace="~{fragments/week-strip :: todayFest}"></th:block>
+    <!--/* The newest note and the phone line live in «Oggi» too since 14/12: below the carousel they sat under every tab. */-->
+    <!--/* ---------- what Myono has just noticed ---------- */-->
+    <!--/*
+      One note, and how many others there are.
+
+      This card used to render the whole memory - every note the coach had ever written plus every
+      one the athlete had typed, each with its edit form - which on an account a few months old is
+      most of the page. Nothing is deleted: the list still lives on /memory, where it is the subject
+      rather than an aside, and this card is only the way there.
+
+      So: the newest note, when it was stored, and "2 more" when the week holds more than one. The
+      whole card is the link, which is why there is no <details> and no button inside it - an
+      anchor with a disclosure widget in it is a box where half the taps do something different
+      from the other half.
+    */-->
+    <a class="card memory-card" id="memory" th:if="${newestNote != null}" th:href="@{/memory}">
+        <div class="card-top">
+            <h3 th:text="#{memory.recent.heading}">New notes</h3>
+            <!--/* Only when there is something to count. "and 0 more" is worse than silence. */-->
+            <span class="memory-more" th:if="${otherNewNotes > 0}"
+                  th:text="#{memory.recent.more(${otherNewNotes})}">2 more</span>
+        </div>
+
+        <!--/* th:text: a note is whatever the athlete or the model wrote. */-->
+        <p class="memory-text" th:text="${newestNote.content()}">Note.</p>
+        <span class="memory-when muted"
+              th:text="${when.format(newestNote.createdAt(), 'dd/MM/yyyy HH:mm')}">01/01/2026 07:20</span>
+    </a>
+
+    <!--/*
+      ---------- la riga della salute del telefono ----------
+
+      Una riga in fondo alla home che dice solo se e' acceso; il resto - cosa si legge, quando, e come si
+      revoca - sta su /connections, dove il menu gia' porta. 
+
+      SOLO QUANDO IL PILOTA E' ACCESO. Con app.health.enabled spento la lettura dal telefono non
+      esiste per quel deploy, e una riga che invita a collegarla sarebbe una funzione presentata
+      come disponibile quando non lo e'. Niente riga, che e' la stessa regola degli abbonamenti.
+
+      E il consenso: any() vuol dire almeno una lettura concessa, perche' dal 25/10 ce n'e' uno per lettura, dato dal
+      suo interruttore in «I tuoi consensi», e la lettura prende quello che e' concesso e acceso.
+    */-->
+    <a class="sync-line" id="sync-health" th:if="${healthEnabled}" th:href="@{/connections#salute}">
+        <span class="sync-dot" aria-hidden="true"
+              th:classappend="${healthConsent != null and healthConsent.any()}
+                              ? 'sync-on' : 'sync-off'"></span>
+        <span th:text="${healthConsent != null and healthConsent.any()}
+                       ? #{dashboard.health.on} : #{dashboard.health.off}">
+            Health connected
+        </span>
+        <span class="sync-go" aria-hidden="true">&#8250;</span>
+    </a>
+    </div>
+
+    </section>
     <!--/* IL PIANO SOPRA ALL'ALIMENTAZIONE (Luca, 05/10: «sposta intero box piano di allenamento sopra a nutrizione»): la
          settimana, il giorno toccato con le sue carte, la gara e i due comandi vengono subito dopo le carte di oggi, e
          il monitor del cibo sotto di loro. Dal 30/09 era il contrario («sposta i box dei macro subito sotto gli
@@ -512,58 +569,6 @@
     <!--/* ---------- food ---------- */-->
 
     <!--/* Volume settimanale rimosso dalla home: resta disponibile nelle viste di allenamento. */-->
-
-    <!--/* ---------- what Myono has just noticed ---------- */-->
-    <!--/*
-      One note, and how many others there are.
-
-      This card used to render the whole memory - every note the coach had ever written plus every
-      one the athlete had typed, each with its edit form - which on an account a few months old is
-      most of the page. Nothing is deleted: the list still lives on /memory, where it is the subject
-      rather than an aside, and this card is only the way there.
-
-      So: the newest note, when it was stored, and "2 more" when the week holds more than one. The
-      whole card is the link, which is why there is no <details> and no button inside it - an
-      anchor with a disclosure widget in it is a box where half the taps do something different
-      from the other half.
-    */-->
-    <a class="card memory-card" id="memory" th:if="${newestNote != null}" th:href="@{/memory}">
-        <div class="card-top">
-            <h3 th:text="#{memory.recent.heading}">New notes</h3>
-            <!--/* Only when there is something to count. "and 0 more" is worse than silence. */-->
-            <span class="memory-more" th:if="${otherNewNotes > 0}"
-                  th:text="#{memory.recent.more(${otherNewNotes})}">2 more</span>
-        </div>
-
-        <!--/* th:text: a note is whatever the athlete or the model wrote. */-->
-        <p class="memory-text" th:text="${newestNote.content()}">Note.</p>
-        <span class="memory-when muted"
-              th:text="${when.format(newestNote.createdAt(), 'dd/MM/yyyy HH:mm')}">01/01/2026 07:20</span>
-    </a>
-
-    <!--/*
-      ---------- la riga della salute del telefono ----------
-
-      Una riga in fondo alla home che dice solo se e' acceso; il resto - cosa si legge, quando, e come si
-      revoca - sta su /connections, dove il menu gia' porta. 
-
-      SOLO QUANDO IL PILOTA E' ACCESO. Con app.health.enabled spento la lettura dal telefono non
-      esiste per quel deploy, e una riga che invita a collegarla sarebbe una funzione presentata
-      come disponibile quando non lo e'. Niente riga, che e' la stessa regola degli abbonamenti.
-
-      E il consenso: any() vuol dire almeno una lettura concessa, perche' dal 25/10 ce n'e' uno per lettura, dato dal
-      suo interruttore in «I tuoi consensi», e la lettura prende quello che e' concesso e acceso.
-    */-->
-    <a class="sync-line" id="sync-health" th:if="${healthEnabled}" th:href="@{/connections#salute}">
-        <span class="sync-dot" aria-hidden="true"
-              th:classappend="${healthConsent != null and healthConsent.any()}
-                              ? 'sync-on' : 'sync-off'"></span>
-        <span th:text="${healthConsent != null and healthConsent.any()}
-                       ? #{dashboard.health.on} : #{dashboard.health.off}">
-            Health connected
-        </span>
-        <span class="sync-go" aria-hidden="true">&#8250;</span>
-    </a>
 
     <!--/*
       ---------- la sincronizzazione all'apertura ----------

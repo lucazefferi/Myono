@@ -66,14 +66,14 @@ class DashboardShapeTest {
                 "id=\"sezione-oggi\"",         // le carte-sezione (29/09): una carta per argomento
                 "readiness-hero :: hero",       // can I train today, how do I feel, what am I doing,
                                                 // and beside the ring what it is made of (28/09)
+                "memory-card",                  // what has it noticed: in «Oggi» since 14/12, under its content
+                "class=\"sync-line\"",          // set up once: in «Oggi» too, or it sat under every tab
                 "id=\"sezione-programma\"",    // dal 05/10 sopra al cibo: «sposta intero box piano di allenamento sopra a nutrizione»
                 "next-workout :: nextWorkout",  // cosa tiene la settimana, e dal 06/12 sotto di lei le carte di «In programma»:
                                                 // il check-up, la prossima seduta, il risultato, la gara (week-strip :: upNext)
                 "nutrition-card :: nutritionCard", // cosa ho mangiato: l'azione ripetuta piu' spesso (30/09)
                 "id=\"sezione-allenamenti\"",
-                "last-session :: lastSession",  // what did I just do (i sette giorni hanno una pagina loro dal 02/11)
-                "memory-card",                  // what has it noticed
-                "class=\"sync-line\"");         // set up once
+                "last-session :: lastSession"); // what did I just do (i sette giorni hanno una pagina loro dal 02/11)
 
         int previous = -1;
         for (String marker : expected) {

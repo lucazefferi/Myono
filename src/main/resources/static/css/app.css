@@ -3932,7 +3932,8 @@ body button.keyboard-done.is-android:active { background: #4a5151; }
 }
 .setup-banners > .card { margin-top: 0; }
 /* Sulla home la pila sta dentro la pagina, sotto «Oggi» (06/12): la colonna e il rientro sono già quelli di .app-shell. */
-.app-shell > .setup-banners { max-width: none; margin: 16px 0 0; padding: 0; }
+.app-shell > .setup-banners,
+.today-notices > .setup-banners { max-width: none; margin: 16px 0 0; padding: 0; }
 .mt-24 { margin-top: 24px; }
 .lang-switch { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 16px; }
 .lang-switch a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
@@ -17775,6 +17776,10 @@ html.scambio-fermo { overflow-anchor: none; }
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+/* On «Pasti e nutrizione» the history is the page, not a sheet (14/12, «il dito del grafico fa problemi a scorrere
+   verticalmente»): a body that is a scroller with overscroll contain kept a vertical drag starting on a chart, and the page
+   did not move. */
+.meals-history .record-sheet-body { overflow: visible; overscroll-behavior: auto; }
 /* Il comando che apre il foglio vuoto: la stessa scatola di prima, che pero' adesso e' un bottone e
    non un <summary>. UN ANTENATO NEL SELETTORE, per la ragione scritta sopra la tessera. */
 .manual-entry > button.manual-entry-open {
@@ -20173,6 +20178,24 @@ h2.home-section-title {
 .home-section > .next-workout,
 .home-section > .condition-card { margin-inline: 0; }
 .home-section > :last-child { margin-bottom: 0; }
+/* The notices of the home sit inside «Oggi», under its content (14/12, Luca: «I messaggi sempre sulla scheda di oggi»):
+   the wrapper draws nothing, and its cards line up with the others in the section. */
+.today-notices { display: contents; }
+.today-notices > :last-child { margin-bottom: 0; }
+/* `.card .card` would strip them to text in the card: they stay cards, as they were under it, like the cards under the week. */
+.today-notices > .card,
+.today-notices > .setup-banners > .card {
+  margin-inline: 0;
+  padding: 24px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background:
+    radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
+    var(--metal-face);
+  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
+}
+.today-notices > .card.nudge-card,
+.today-notices > .setup-banners > .card.nudge-card { border: 1.5px solid var(--accent); }
 /* Lo stacco fra le sezioni della home che non hanno un titolo fuori (02/11, Luca: «La card alimentazione deve avere stesso
    distacco che c'è tra alimentazione e attività recenti», e il titolo «Attività recenti» dentro la carta «lasciando invariata
    la distanza dalla scheda sopra»). 69 punti: era la distanza dall'ultima tessera del cibo alla carta, con in mezzo il titolo

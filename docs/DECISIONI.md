@@ -61894,3 +61894,15 @@ bordo dello schermo, e la scheda nuova compariva a cose fatte. Il feed si carica
 **Prove**: `mobile/tests/home-tabs.test.mjs` (quando un movimento è di lato, dove si fermano le carte, il terzo oltre le
 estremità, l'indirizzo), vista rossa togliendo il verso al colpo veloce e la resistenza; il dito vero via CDP in Bento e
 Galassia: il trascinamento a metà con due carte, il tocco su un cartiglio, lo scorrimento in verticale che non cambia scheda.
+
+**Lo stesso giorno, dalle catture del telefono**:
+- **Gli avvisi stanno dentro la carta «Oggi»**, sotto il suo contenuto (Luca: *«I messaggi sempre sulla scheda di oggi»*):
+  sotto la carta li mostrava ogni scheda, sotto il Feed come sotto il Piano. Il contenitore `.today-notices` non disegna
+  niente; gli avvisi restano carte (`.card .card` li avrebbe spogliati a testo nudo), e con loro la nota e la riga della salute.
+- **«Monitor nutrizionale» del menu apre il cartiglio Alimentazione della home** (`/dashboard?tab=alimentazione`), non `/diet`:
+  su Android apriva *«una versione vecchia anziché quello presente in home»*. `/diet` resta per i suoi fogli e i collegamenti.
+- **Il dito che parte da un grafico di «Pasti e nutrizione» fa scorrere la pagina** (*«il dito del grafico fa problemi a
+  scorrere verticalmente»*): lì lo storico è la pagina, ma il suo corpo era quello del foglio, che scorre da sé con
+  `overscroll-behavior: contain`, e un trascinamento in verticale partito sul grafico si fermava lì. Sulla pagina il corpo non
+  scorre (`.meals-history .record-sheet-body`); nel foglio sì. Visto col dito vero: la pagina ferma prima, 225 punti dopo
+  (`TheMealsChartLetsThePageScrollTest`, vista rossa).

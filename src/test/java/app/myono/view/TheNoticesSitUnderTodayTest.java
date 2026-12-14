@@ -21,11 +21,16 @@ import app.myono.dto.SetupBanner;
  */
 class TheNoticesSitUnderTodayTest {
 
-    /** Dove finisce la carta «Oggi» nella pagina resa: quello che sta sotto comincia da qui. */
+    /**
+     * Where the notices start: below the content of «Oggi», inside its card. Since 14/12 they stay there (Luca: «I messaggi
+     * sempre sulla scheda di oggi»): after the card they showed above every tab of the carousel.
+     */
     static int endOfToday(String page) {
-        String open = "<section class=\"card home-section\" id=\"sezione-oggi\"";
-        String today = TemplatePages.element(page, open);
-        return page.indexOf(open) + today.length();
+        String today = TemplatePages.element(page, "<section class=\"card home-section\" id=\"sezione-oggi\"");
+        int notices = page.indexOf("<div class=\"today-notices\">");
+        assertThat(notices).as("gli avvisi hanno il loro posto").isPositive();
+        assertThat(today).as("dentro la carta «Oggi»").contains("<div class=\"today-notices\">");
+        return notices;
     }
 
     @Test
@@ -42,7 +47,9 @@ class TheNoticesSitUnderTodayTest {
         assertThat(stack).as("la pila è nella pagina").isPositive();
         assertThat(page.indexOf("class=\"setup-banners\"", stack + 1)).as("una volta sola").isNegative();
         int today = endOfToday(page);
-        assertThat(stack).as("sotto «Oggi»").isGreaterThan(today);
+        assertThat(stack).as("sotto il contenuto di «Oggi»").isGreaterThan(today);
+        assertThat(TemplatePages.element(page, "id=\"sezione-oggi\"")).as("e dentro la sua carta (14/12)")
+                .contains("class=\"setup-banners\"").contains("id=\"imposta-piano\"");
         assertThat(page.indexOf("id=\"imposta-piano\"")).as("e la carta del piano sotto la pila").isGreaterThan(stack);
         assertThat(page.substring(page.indexOf("page-top-hero"), page.indexOf("id=\"sezione-oggi\"")))
                 .as("fra il saluto e «Oggi» nessun avviso").doesNotContain("nudge-card").doesNotContain("setup-banners");

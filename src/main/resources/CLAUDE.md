@@ -270,8 +270,9 @@ mostra la sezione com'è, titolo compreso (tranne «Oggi», dal 14/12: il titolo
 cartiglio è un `clip-path` scritto in percentuali e punti (i punti stanno nella regola, per ognuno dei cinque cartigli), e la
 foto della carta non si sposta né si ingrandisce: sale solo il fondo (DECISIONI 2026-12-14 (5)). **Dal 14/12 sera le schede
 sono un carosello**, tutte nella pagina: una sezione nuova si disegna con la home, mai al primo tocco (DECISIONI 2026-12-14 (6)).
-**E gli avvisi della home stanno sotto «Oggi»** (06/12, Luca: *«Confermo avvisi sotto alla scheda con condizione»*): un avviso
-nuovo della home va dopo `skip-box :: skipBox`, non in cima; quelli del guscio la pagina li chiama con `layout :: setupBanners(true)`
+**E gli avvisi della home stanno sotto «Oggi»** (06/12, Luca: *«Confermo avvisi sotto alla scheda con condizione»*), **e dal
+14/12 dentro la sua carta**, in `.today-notices` (*«I messaggi sempre sulla scheda di oggi»*: sotto la carta li vedeva ogni
+scheda del carosello): un avviso nuovo della home va lì dentro, dopo `skip-box :: skipBox`, non in cima; quelli del guscio la pagina li chiama con `layout :: setupBanners(true)`
 (`TheNoticesSitUnderTodayTest`).
 **In chat una proposta che tocca sedute o date è una carta, come la vetrina** (16/11, Luca: *«deve mostrare sempre così
 graficamente pulito [...] le sedute che sposta e che modifica [...] E sempre con un rimando link alla sezione apposita»*):

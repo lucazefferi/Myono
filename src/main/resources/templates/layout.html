@@ -616,7 +616,9 @@
         <a th:href="@{/diet/piano}"
            th:attr="aria-current=${currentPath == '/diet/piano'} ? 'page' : null"
            th:text="#{menu.dietPlan}">Eating plan</a>
-        <a th:href="@{/diet}"
+        <!--/* The monitor is the «Alimentazione» tab of the home since 14/12 (Luca: «su Android cliccando monitor nutrizionale dal
+             menu laterale apre una versione vecchia anziché quello presente in home»): /diet stays for its sheets and links. */-->
+        <a th:href="@{/dashboard(tab='alimentazione')}"
            th:attr="aria-current=${currentPath == '/diet'} ? 'page' : null"
            th:text="#{menu.dietMonitor}">Nutrition monitor</a>
         <a th:href="@{/weight}"
