@@ -1300,38 +1300,6 @@
   }
   showUnsavedRuns(doc);
 
-  // ---------- «Scegli la scheda» (23/10) ----------
-
-  /**
-   * Una disciplina alla volta: le pastiglie sono radio («disciplina»), e quella spuntata dice quale gruppo di carte si
-   * vede. Le carte sono collegamenti (alla scheda, o alla corsa per l'attivita' libera, dal 26/10): non c'e' niente da
-   * scegliere qui, e niente INIZIA da riscrivere. Senza script la pagina mostra tutte le discipline.
-   */
-  function openDiscipline(holder, sport) {
-    Array.prototype.forEach.call(holder.querySelectorAll('[data-start-panel]'), function (panel) {
-      panel.classList.toggle('is-open', panel.getAttribute('data-start-panel') === sport);
-    });
-  }
-
-  var startHolder = doc.querySelector('[data-start] .start-form');
-  if (startHolder) {
-    startHolder.addEventListener('change', function (event) {
-      if (event.target.name === 'disciplina') {
-        openDiscipline(startHolder, event.target.value);
-      }
-    });
-    // Tornando indietro dalla scheda il browser rimette i radio com'erano lasciati: la disciplina aperta segue il radio,
-    // non il markup.
-    var reopen = function () {
-      var chip = startHolder.querySelector('input[name="disciplina"]:checked');
-      if (chip) {
-        openDiscipline(startHolder, chip.value);
-      }
-    };
-    reopen();
-    root.addEventListener('pageshow', reopen);
-  }
-
   // ---------- La corsa ----------
 
   var page = doc.querySelector('[data-run]');

@@ -208,7 +208,23 @@ public record StartChoice(List<Discipline> disciplines, SportType open) {
         }
     }
 
-    /** Una disciplina sola (le schede di palestra): niente fila di pastiglie, c'e' solo lei. */
+    /**
+     * The disciplines in the fixed order of the tiles on «Avvia un'attività» (14/12): the opened one does not jump first,
+     * and a sport with saved schedules but out of the choices goes last.
+     */
+    public List<Discipline> tiles() {
+        return disciplines.stream()
+                .sorted(Comparator.comparingInt((Discipline one) -> ORDER.contains(one.sport())
+                        ? ORDER.indexOf(one.sport()) : ORDER.size()))
+                .toList();
+    }
+
+    /** The opened discipline: the only one «Scegli la scheda» shows since 14/12. */
+    public Discipline opened() {
+        return disciplines.stream().filter(one -> one.sport() == open).findFirst().orElse(disciplines.get(0));
+    }
+
+    /** Una disciplina sola (le schede di palestra): niente tessere, c'e' solo lei. */
     public boolean single() {
         return disciplines.size() == 1;
     }

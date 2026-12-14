@@ -15,8 +15,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -34,15 +32,13 @@ import app.myono.model.SportType;
  * allenamento fai?» e delle pagine a cui portava. La seduta di oggi in cima, le discipline in pastiglie, le schede con
  * quella che tocca a lei. Dal 26/10 una carta apre la sua scheda, dove si esegue, e INIZIA con la penna accanto non c'e'
  * piu' (Luca: «Voglio un mock per togliere il bottone modifica, al click della card devo entrare e poterla eseguire», e
- * dai mock la A). E il legame con run.js, che apre una disciplina alla volta: provato sui due lati
- * ({@code src/test/CLAUDE.md}).
+ * dai mock la A). Dal 14/12 la disciplina si sceglie prima, dalle tessere di «Avvia un'attività».
  */
 class TheStartPageTest {
 
     private static final ZoneId ROME = ZoneId.of("Europe/Rome");
     private static final LocalDate TODAY = LocalDate.of(2026, 10, 23);
     private static final AthleteNow NOW = new AthleteNow(ROME, TODAY, LocalTime.of(18, 0));
-    private static final Path RUN_JS = Path.of("src/main/resources/static/js/run.js");
 
     private static TrainingPlanView gym(String name) {
         TrainingPlanView shape = GymPages.forzaA();
@@ -66,6 +62,8 @@ class TheStartPageTest {
         model.put("todayPhoto", today == null ? null : "gym");
         model.put("todayVariant", null);
         model.put("choice", choice);
+        model.putIfAbsent("pickSport", false);
+        model.putIfAbsent("startScope", StartChoice.Scope.ALL);
         return TemplatePages.main("training/start", model);
     }
 
@@ -185,39 +183,62 @@ class TheStartPageTest {
                 .contains(">Palestra libera<").contains("Senza scheda · a esercizi")
                 .contains("Alla fine la tieni come scheda, se vuoi").contains("class=\"start-play\"");
         assertThat(gym.indexOf("class=\"start-free-gym\"")).as("sopra il «+»").isLessThan(gym.indexOf("class=\"start-plus\""));
-        assertThat(TemplatePages.element(page, "data-start-panel=\"RUNNING\"")).doesNotContain("palestra-libera");
+        assertThat(TemplatePages.element(page(StartChoice.of(List.of(gym("Spinta")), Map.of(), NOW, null, "RUNNING"), null,
+                Map.of()), "data-start-panel=\"RUNNING\"")).doesNotContain("palestra-libera");
 
         String none = TemplatePages.element(page(StartChoice.of(List.of(), Map.of(), NOW, null, "STRENGTH"), null,
                 Map.of()), "data-start-panel=\"STRENGTH\"");
         assertThat(none).as("anche senza schede").contains("action=\"/allenamento/palestra-libera\"");
     }
 
+    /**
+     * Luca, 14/12: <i>«Omino apre selezione disciplina e poi le schede della relativa disciplina o esecuzione live»</i>, e
+     * <i>«Le discipline devono venire scelte. In una pagina con i box con le immagini non con scelta in alto»</i>.
+     */
     @Test
-    @DisplayName("la pagina come il mock A: «Indietro», oggi in cima, le pastiglie, le schede che aprono la loro pagina")
+    @DisplayName("senza disciplina la pagina è «Avvia un'attività»: le tessere con la foto, che aprono la loro disciplina")
+    void theTilesComeFirst() {
+        StartChoice choice = StartChoice.of(List.of(gym("Gambe")), Map.of(), NOW, gymToday(), null);
+        String page = page(choice, gymToday(), Map.of("pickSport", true));
+
+        assertThat(page).contains(">Avvia un’attività<").contains(">Nuova sessione<")
+                .contains("<a class=\"back-link\" href=\"/dashboard\">Indietro</a>")
+                .as("niente schede, niente pastiglie").doesNotContain("start-form").doesNotContain("sport-chips")
+                .doesNotContain("name=\"disciplina\"");
+        assertThat(page).as("oggi resta in cima").contains("class=\"card week-plan live-today\"");
+        String tiles = TemplatePages.element(page, "class=\"plan-tiles plan-create-tiles start-tiles\"");
+        assertThat(tiles).contains("<a class=\"plan-tile\" href=\"/allenamento?sport=STRENGTH\" data-sport=\"strength\"")
+                .contains("href=\"/allenamento?sport=RUNNING\" data-sport=\"running\"").contains(">Altro sport<")
+                .as("nuoto e bici fuori dalle scelte (12/12)").doesNotContain(">Bici<").doesNotContain(">Nuoto<");
+        assertThat(List.of(tiles.indexOf(">Palestra<"), tiles.indexOf(">Corsa<"), tiles.indexOf(">Hyrox<"),
+                tiles.indexOf(">Altro sport<"))).as("l'ordine fisso del mock").isSorted().doesNotContain(-1);
+
+        String others = page(StartChoice.of(List.of(), Map.of(), NOW, null, null, StartChoice.Scope.OTHERS), null,
+                Map.of("pickSport", true, "startScope", StartChoice.Scope.OTHERS));
+        assertThat(others).as("«Altre discipline» del menu tiene la voce").contains("href=\"/allenamento?sport=RUNNING&amp;schede=altre\"")
+                .doesNotContain(">Palestra<");
+    }
+
+    @Test
+    @DisplayName("una disciplina scelta: il suo nome in alto, «Indietro» alle tessere, oggi in cima, le schede che aprono la loro pagina")
     void theChoiceAsInTheMock() {
         TrainingPlanView legs = gym("Gambe"), push = gym("Spinta"), arms = gym("Braccia");
         StartChoice choice = StartChoice.of(List.of(push, legs, arms),
-                Map.of(legs.id(), daysAgo(8), push.id(), daysAgo(1), arms.id(), daysAgo(4)), NOW, gymToday(), null);
+                Map.of(legs.id(), daysAgo(8), push.id(), daysAgo(1), arms.id(), daysAgo(4)), NOW, gymToday(), "STRENGTH");
         String page = page(choice, gymToday(), Map.of());
 
-        assertThat(page).contains(">Scegli la scheda<").contains(">Nuova sessione<")
-                .as("«Indietro» in alto a sinistra, non la X (24/10)")
-                .contains("<a class=\"back-link\" href=\"/dashboard\">Indietro</a>").doesNotContain("orb-x live-close");
+        assertThat(page).contains(">Scegli la scheda<").containsPattern("class=\"eyebrow\">Palestra<")
+                .as("«Indietro» torna alle tessere (14/12)")
+                .contains("<a class=\"back-link\" href=\"/allenamento\">Indietro</a>").doesNotContain("orb-x live-close");
         assertThat(page.indexOf("class=\"back-link\"")).as("prima del titolo").isLessThan(page.indexOf(">Scegli la scheda<"));
         String today = TemplatePages.element(page, "class=\"card week-plan live-today\"");
         assertThat(today).as("il promemoria di oggi, con la foto della home").contains("In programma oggi")
                 .contains("Palestra").contains("75 min").contains("data-photo=\"gym\"").contains("Venerdì 23/10");
-
-        String chips = TemplatePages.element(page, "class=\"programme-kinds sport-chips\"");
-        assertThat(chips).contains(">Palestra<").contains(">Corsa<").contains(">Trail<")
-                .as("nuoto e bici fuori dalle scelte (12/12)").doesNotContain(">Bici<").doesNotContain(">Nuoto<")
-                .containsPattern("value=\"STRENGTH\"\\s+checked=\"checked\"");
-        assertThat(chips.indexOf(">Palestra<")).as("l'aperta per prima").isLessThan(chips.indexOf(">Corsa<"));
-        assertThat(chips).as("il conto delle schede, e niente «0» dove non ce n'e'").contains("<small>3</small>")
-                .doesNotContain("<small>0</small>");
+        assertThat(page).as("le pastiglie in alto non ci sono più (14/12)").doesNotContain("sport-chips")
+                .doesNotContain("name=\"disciplina\"").doesNotContain("start-tiles");
+        assertThat(page.split("data-start-panel=", -1)).as("solo la disciplina scelta").hasSize(2);
 
         String gym = TemplatePages.element(page, "data-start-panel=\"STRENGTH\"");
-        assertThat(gym).contains("is-open");
         assertThat(gym).contains(">Tocca a lei<").contains("Ultima volta").contains(">8 giorni fa<").contains(">ieri<")
                 .contains("5 esercizi · 15 serie").as("la riga non ripete lo sport").doesNotContain("Palestra · 5")
                 .as("il «+» al posto del tratteggio (06/12)")
@@ -256,7 +277,8 @@ class TheStartPageTest {
         assertThat(run).as("la corsa la crea il «+»").contains("<a class=\"start-plus\" href=\"/plans/new?sport=RUNNING\"");
         assertThat(page).as("la bici non si sceglie piu' (12/12)").doesNotContain("data-start-panel=\"CYCLING\"")
                 .doesNotContain("data-start-panel=\"SWIMMING\"");
-        String swim = TemplatePages.element(page, "data-start-panel=\"CROSSFIT\"");
+        String swim = TemplatePages.element(page(StartChoice.of(List.of(gym("Gambe")), Map.of(), NOW, null, "CROSSFIT"), null,
+                Map.of()), "data-start-panel=\"CROSSFIT\"");
         // Luca, 24/10: «Migliora la schermata quando non ci sono ancora schede»: una carta con la sagoma, il titolo, le tre
         // strade e il comando pieno, al posto della riga grigia e del tratteggio.
         String empty = TemplatePages.element(swim, "class=\"card start-empty\"");
@@ -302,34 +324,10 @@ class TheStartPageTest {
         String page = page(StartChoice.of(List.of(), Map.of(), NOW, run, null), run, Map.of());
         assertThat(TemplatePages.element(page, "data-start-panel=\"RUNNING\""))
                 .contains("href=\"/allenamento/corsa?sport=RUNNING&amp;seduta=" + run.id() + "\"");
-        assertThat(TemplatePages.element(page, "data-start-panel=\"WALKING\""))
+        String walking = page(StartChoice.of(List.of(), Map.of(), NOW, run, "WALKING"), run, Map.of());
+        assertThat(TemplatePages.element(walking, "data-start-panel=\"WALKING\""))
                 .contains("href=\"/allenamento/corsa?sport=WALKING&amp;seduta=" + run.id() + "\"");
         assertThat(page).contains("8 km");
-    }
-
-    /**
-     * Il legame con run.js, sui due lati: ogni {@code data-start-*} che lo script cerca la pagina ce l'ha, e il nome del
-     * gruppo di radio delle pastiglie e' quello che lo script ascolta.
-     */
-    @Test
-    @DisplayName("ogni segno che run.js cerca per «Scegli la scheda», la pagina lo scrive")
-    void theScriptFindsWhatItLooksFor() throws IOException {
-        String page = page(StartChoice.of(List.of(gym("Gambe")), Map.of(), NOW, null, null), null, Map.of());
-        String script = Files.readString(RUN_JS);
-        String section = script.substring(script.indexOf("---------- «Scegli la scheda»"),
-                script.indexOf("---------- La corsa ----------"));
-        Matcher asked = Pattern.compile("\\[(data-start[a-z-]*)\\]|'(data-start[a-z-]*)'").matcher(section);
-        int seen = 0;
-        while (asked.find()) {
-            String name = asked.group(1) != null ? asked.group(1) : asked.group(2);
-            assertThat(page).as(name).contains(name);
-            seen++;
-        }
-        assertThat(seen).as("il pattern vede i segni dello script").isGreaterThanOrEqualTo(2);
-        assertThat(section).contains("'disciplina'").contains(".start-form").doesNotContain("scelta")
-                .doesNotContain("data-start-go");
-        assertThat(page).contains("name=\"disciplina\"").contains("class=\"start-form\"");
-        assertThat(section).as("solo testo, dalla pagina").doesNotContain("innerHTML");
     }
 
     /**
@@ -365,7 +363,7 @@ class TheStartPageTest {
         }
         Cascade css = Cascade.ofText(sheets.toString());
         List<Cascade.El> card = Cascade.chain("html", "body", "main.app-shell.live-shell.start",
-                "div.start-form", "div.start-panels", "section.start-panel.is-open",
+                "div.start-form", "div.start-panels", "section.start-panel",
                 "a.plan-create-choice-card.start-card");
         assertThat(css.winner(card, "text-decoration", Cascade.Context.PHONE).value()).isEqualTo("none");
         assertThat(css.winner(card, "color", Cascade.Context.PHONE).value()).isEqualTo("inherit");

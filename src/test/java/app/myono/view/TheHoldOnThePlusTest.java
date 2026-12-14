@@ -87,19 +87,20 @@ class TheHoldOnThePlusTest {
     }
 
     @Test
-    @DisplayName("il «+» non lascia scorrere la pagina, la tessera scelta è a 1,5, le tre dritte, in fila e distanziate")
+    @DisplayName("il «+» non lascia scorrere la pagina, la tessera scelta è a 1,25, le tre dritte, in fila e distanziate")
     void theStylesheetHoldsThePage() throws IOException {
         Cascade css = Cascade.app();
         Winner touch = css.winner(Cascade.chain("html", "body", "nav.bottom-bar", "label.mic-fab.actions-fab"),
                 "touch-action", Context.PHONE);
         assertThat(touch == null ? null : touch.value()).isEqualTo("none");
         String sheet = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
-        assertThat(sheet).contains(".actions-bar > .mic-fab.is-chosen { scale: 1.5; }");
+        // 1.25 since 14/12: with 16 points between the bigger tiles, 1.5 made them touch.
+        assertThat(sheet).contains(".actions-bar > .mic-fab.is-chosen { scale: 1.25; }");
         // Dritte e alla stessa altezza di nuovo (02/11, Luca: «rimettile dritte», «microfono alto come le altre»).
         assertThat(sheet.replaceAll("(?s)/\\*.*?\\*/", "")).doesNotContain("rotate: -12deg").doesNotContain("rotate: 12deg")
                 .doesNotContain(".actions-bar > .mic-fab:nth-child(2) { translate");
-        Winner gap = css.winner(Cascade.chain("html", "body", "nav.actions-bar"), "gap", Context.PHONE);
-        assertThat(gap == null ? null : gap.value()).isEqualTo("32px");
+        Winner gap = css.winner(Cascade.chain("html", "body", "nav.actions-bar"), "column-gap", Context.PHONE);
+        assertThat(gap == null ? null : gap.value()).as("16 punti fra le colonne (14/12)").isEqualTo("16px");
     }
 
     /**

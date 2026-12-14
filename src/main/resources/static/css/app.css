@@ -6997,11 +6997,15 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
      come nel mock. Si sposta con la tastiera come lei (--viewport-bottom). */
   bottom: calc(var(--barra-giu) + var(--viewport-bottom, 0px) + 62px + 12px);
   z-index: 30;
-  align-items: center;
-  /* Trentadue fra le tessere, non sedici (02/11, Luca: «Distanzia maggiormente le icone secondarie»): con il dito che le
-     sceglie passandoci sopra, e la tessera scelta a 1,5, a sedici si toccavano. */
-  gap: 32px;
-  padding: 8px 16px;
+  /* Three columns, each its box over its tile (14/12, Luca: «box e azioni rapide [...] un po' di margine orizzontale tra loro,
+     idem coi bordi»). The markup is box, tile, box, tile, box, tile: the column flow pairs them. Sixteen between columns: the
+     tile picked by the finger grows a quarter, eleven points a side, and does not touch its neighbour. */
+  grid-template-columns: repeat(3, 88px);
+  grid-template-rows: auto auto;
+  grid-auto-flow: column;
+  column-gap: 16px;
+  row-gap: 8px;
+  padding: 16px 24px;
 }
 .actions-bar::before {
   content: "";
@@ -7017,7 +7021,7 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
    quello che ha il fuoco. Quella del cassetto sta in cima al documento; questa sta in fondo, e il «+» faceva scorrere la
    pagina fino a li', sul nero dopo il pie' di pagina (visto nel browser, 02/11). Fissa e' sempre gia' in vista. */
 .actions-toggle { position: fixed; bottom: 0; left: 0; }
-.actions-toggle:checked ~ .actions-bar { display: flex; }
+.actions-toggle:checked ~ .actions-bar { display: grid; }
 /* Il «+» e' una <label>: la regola dei campi dei moduli gli darebbe il margine sopra e sotto, e lo spingerebbe fuori
    dalla riga delle icone (la stessa trappola del cassetto, .bar-menu). Aperto, prende l'accento: dice che la barra
    sopra e' sua. */
@@ -7035,7 +7039,7 @@ label.actions-fab {
    In fila, dritte e alla stessa altezza: per un giro sono state ad arco, con il microfono dodici punti piu' su e le due ai
    lati inclinate di dodici gradi, poi Luca (02/11): «rimettile dritte», «microfono alto come le altre». */
 .actions-bar > .mic-fab { transition: scale var(--motion-tap) var(--ease-snap); }
-.actions-bar > .mic-fab.is-chosen { scale: 1.5; }
+.actions-bar > .mic-fab.is-chosen { scale: 1.25; }
 /* E le icone della barra in basso (04/11, Luca: «anche queste icone della barra principale abbiano logica di trascinamento e
    attivazione al rilascio e anche loro devono ingrandirsi»): il dito che parte da un'icona non fa scorrere la pagina, e
    l'icona sotto il dito si ingrandisce di 1,5 - il segno, non la casella, che non cambia misura nella riga. */
@@ -7074,7 +7078,7 @@ label.actions-fab {
    una maschera che lascia solo l'anello (il bordo vero, trasparente, tiene la misura): un bordo non prende un gradiente con
    gli angoli tondi. */
 .actions-bar > .mic-fab { border-color: transparent; }
-.actions-bar > .mic-fab::before {
+.actions-bar > .mic-fab::before, .actions-hint::before {
   content: "";
   position: absolute;
   inset: -1px;
@@ -7087,9 +7091,33 @@ label.actions-fab {
   mask-composite: exclude;
   pointer-events: none;
 }
-.actions-bar > .mic-fab:nth-child(1)::before { background-position: 0% 0; }
-.actions-bar > .mic-fab:nth-child(2)::before { background-position: 50% 0; }
-.actions-bar > .mic-fab:nth-child(3)::before { background-position: 100% 0; }
+.actions-bar > a.mic-fab:nth-of-type(1)::before, .actions-bar > .actions-hint:nth-of-type(1)::before { background-position: 0% 0; }
+.actions-bar > a.mic-fab:nth-of-type(2)::before, .actions-bar > .actions-hint:nth-of-type(2)::before { background-position: 50% 0; }
+.actions-bar > a.mic-fab:nth-of-type(3)::before, .actions-bar > .actions-hint:nth-of-type(3)::before { background-position: 100% 0; }
+/* The tiles under their boxes are as wide as them (14/12). */
+.actions-bar > .mic-fab { width: 88px; height: 64px; border-radius: 16px; }
+.actions-bar > .mic-fab .ico, .actions-bar > .mic-fab > svg { width: 30px; height: 30px; }
+/* The box that says what a command is for: square, as wide as its tile, the same ring. It is not a target: the finger that
+   lands on it reaches the bar, as the gaps do. */
+.actions-hint {
+  box-sizing: border-box;
+  width: 88px;
+  height: 88px;
+  margin: 0;
+  padding: 4px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  background: var(--surface-2);
+  box-shadow: var(--shadow-tile);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  pointer-events: none;
+}
+.actions-hint > b { font-weight: 500; font-size: 13px; line-height: 1.2; color: var(--ink); white-space: nowrap; }
+.actions-hint > span { font-size: 11px; line-height: 1.25; color: var(--mut); }
 /* La riga «Ti ascolto» sta sopra la barra delle azioni quando e' aperta: il microfono ora e' li'. */
 .actions-toggle:checked ~ .mic-status { bottom: calc(var(--barra-giu) + 62px + 12px + 62px + 12px); }
 

@@ -1156,6 +1156,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-14 (4) — Le notifiche su Android hanno il segno di Myono, e quella di un flame finisce con 🔥
 - 2026-12-14 (5) — Le schede in cima alla home, il feed «Tutti / Seguiti», e tempo e distanza tornano a chi guarda
 - 2026-12-14 (6) — Le schede della home sono un carosello: tutte nella pagina, il dito ovunque, due carte insieme mentre scorrono
+- 2026-12-14 (7) — Le azioni rapide dicono a cosa servono, e l'omino apre le discipline in tessere
 
 ### Mobile e integrazioni
 
@@ -61906,3 +61907,31 @@ Galassia: il trascinamento a metà con due carte, il tocco su un cartiglio, lo s
   `overscroll-behavior: contain`, e un trascinamento in verticale partito sul grafico si fermava lì. Sulla pagina il corpo non
   scorre (`.meals-history .record-sheet-body`); nel foglio sì. Visto col dito vero: la pagina ferma prima, 225 punti dopo
   (`TheMealsChartLetsThePageScrollTest`, vista rossa).
+
+## 2026-12-14 (7) — Le azioni rapide dicono a cosa servono, e l'omino apre le discipline in tessere
+
+**Prima.** Il «+» della barra in basso apriva tre tessere senza parole (pasto, microfono, omino), e l'omino apriva il foglio
+«Che attività aggiungi?» della home - avvia, programma, registra -, da cui «Avvia» portava a «Scegli la scheda», con le
+discipline in pastiglie in cima. Luca: *«Il + delle azioni rapide apre le tre icone ma più grandi e sopra alle icone c'è un box
+della stessa dimensione che spiega a cosa servono quei comandi»*, poi *«Avvia un'attività (d'ora in poi farà solo quello)»*,
+*«Omino apre selezione disciplina e poi le schede della relativa disciplina o esecuzione live»* e *«Le discipline devono venire
+scelte. In una pagina con i box con le immagini non con scelta in alto»*. Mock approvati in Bento e Galassia.
+
+**Le azioni rapide.** La barra è una griglia di tre colonne da 88 punti, con il box sopra la sua tessera (il markup è box,
+tessera, box, tessera: le colonne le accoppiano), sedici punti fra le colonne e ventiquattro dai bordi. Il box è quadrato,
+con lo stesso bordo a gradiente delle tessere (il terzo che gli tocca) e `aria-hidden`: la tessera dice già il suo nome, e il box
+non è un bersaglio (`pointer-events: none`, il dito arriva alla barra come negli spazi). Le tessere restano figlie dirette della
+barra: il gesto del «+» le cerca con `:scope > .mic-fab`. **La tessera scelta dal dito sale a 1,25, non più a 1,5**: con sedici
+punti fra tessere da 88, a 1,5 si toccavano. È uno scostamento dal «1,5» del 02/11, detto con le catture.
+
+**L'omino.** Porta a `/allenamento`, che senza `sport` è «Avvia un'attività»: le tessere con la foto delle discipline
+(`.plan-tile`, la tessera unica delle scelte di disciplina), nell'ordine fisso della libreria, sotto la seduta di oggi se c'è.
+Una tessera apre `/allenamento?sport=X`, «Scegli la scheda» di quella disciplina sola, con il suo nome nell'occhiello; le
+pastiglie in cima non ci sono più, e con loro il pezzo di `run.js` che apriva una disciplina alla volta. «Indietro» torna alle
+tessere (di «Altre discipline», se si veniva da lì). «Inizia l'attività» della home e «Schede palestra» del menu aprono già la
+loro disciplina e non passano dalle tessere. Il foglio «Che attività aggiungi?» resta sul «+» di «Attività recenti», l'unico
+posto da cui si programma o si registra.
+
+**Non fatto, di proposito.** Le tessere non dicono quante schede ha una disciplina (le pastiglie lo dicevano): il mock non le
+aveva. Un rimando che porta a `/allenamento` senza disciplina (una scheda cancellata, una seduta senza sport) arriva alle
+tessere, che è la pagina di partenza.

@@ -1129,6 +1129,10 @@
     <!--/* Il pasto: la piega del pasto nel monitor della home, con il testo e la foto (Luca: «inserisci un pasto > rimanda
          a scheda per inserire testo o foto del pasto»), aperta e con sopra le quattro caselle di oggi (#macro-oggi):
          «Registra un pasto deve aprire esattamente questa schermata così, sempre» (02/11). */-->
+    <!--/* Each command has its box above it, saying what it is for (14/12, Luca: «sopra alle icone c'è un box della stessa
+         dimensione che spiega a cosa servono quei comandi»). A sibling, not inside the tile: the gesture picks tiles only. */-->
+    <p class="actions-hint" aria-hidden="true"><b th:text="#{nav.actions.meal.title}">Meal</b><span
+       th:text="#{nav.actions.meal.hint}">Upload or take a photo, or write what you eat</span></p>
     <a class="mic-fab actions-tile" th:href="@{/dashboard(pasto='')} + '#macro-oggi'"
        th:attr="aria-label=#{nav.actions.meal},title=#{nav.actions.meal}">
         <span th:replace="~{fragments/icons :: icon('meal')}"></span>
@@ -1162,6 +1166,8 @@
       non manda direbbe il falso. Manda il dito tenuto e alzato (app.js, myonoDito). Le parole lette ad
       alta voce dicono cosa fa il prossimo tocco: «Detta», poi «Smetti di dettare».
     */-->
+    <p class="actions-hint" aria-hidden="true"><b th:text="#{nav.actions.chat.title}">Coach</b><span
+       th:text="#{nav.actions.chat.hint}">Speak and Myono answers in the chat</span></p>
     <a id="mic-button" class="mic-fab" th:href="@{/chat}"
        th:attr="aria-label=#{chat.open},title=#{chat.open},
                 data-dictate-label=#{chat.dictate},data-stop-label=#{chat.dictateStop}">
@@ -1175,9 +1181,11 @@
         <span class="mic-pulse" aria-hidden="true"></span>
     </a>
 
-    <!--/* L'allenamento: il foglio «Che attività aggiungi?» della home - inizia, programma, registra, e una gara o un
-         evento. */-->
-    <a class="mic-fab actions-tile" th:href="@{/dashboard(aggiungi='')} + '#aggiungi-attivita'"
+    <!--/* The workout starts one (14/12, Luca: «Avvia un'attività, d'ora in poi farà solo quello»): the disciplines first, as
+         photo tiles, then the schedules of the one chosen. Planning, logging and races stay on the + of «Attività recenti». */-->
+    <p class="actions-hint" aria-hidden="true"><b th:text="#{nav.actions.workout.title}">Workout</b><span
+       th:text="#{nav.actions.workout.hint}">Start an activity</span></p>
+    <a class="mic-fab actions-tile" th:href="@{/allenamento}"
        th:attr="aria-label=#{nav.actions.workout},title=#{nav.actions.workout}">
         <span th:replace="~{fragments/icons :: icon('add-activity')}"></span>
     </a>

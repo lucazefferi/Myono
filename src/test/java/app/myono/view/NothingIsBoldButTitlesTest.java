@@ -28,7 +28,7 @@ import org.junit.jupiter.api.Test;
  */
 class NothingIsBoldButTitlesTest {
 
-    private static final Set<String> TITLES = Set.of("h1, h2, h3", "nav.top .logo", ".card h1.page-title, .card h2",
+    private static final Set<String> TITLES = Set.of("h1, h2, h3", ".actions-hint > b", "nav.top .logo", ".card h1.page-title, .card h2",
             ".card h3", ".page-top .page-title", ".plan-exercise-list-head h2", ".menu-title", ".menu-install-title",
             ".plan-line-name-input", ".nutrition-title", ".card-title-row h2, .card-title-row h3",
             ".agenda-sheet .agenda-sheet-title", ".plan-create-choice-title", ".plan-create-step-title",
