@@ -5,6 +5,8 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -54,7 +56,9 @@ class CoachMessagingService : FirebaseMessagingService() {
         val tap = PendingIntent.getActivity(this, id.hashCode(), launch,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(applicationInfo.icon)
+            .setSmallIcon(R.drawable.ic_stat_myono)
+            .setColor(getColor(R.color.myono_notification))
+            .setLargeIcon(appIcon())
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -76,4 +80,16 @@ class CoachMessagingService : FirebaseMessagingService() {
      * preferenza che nessuno leggeva.
      */
     override fun onNewToken(token: String) = Unit
+
+    /** The app's own coloured icon beside the text (14/12, Luca: «perché non puoi usare l'icona dell'App come iPhone?»). */
+    private fun appIcon(): Bitmap? = try {
+        val icon = packageManager.getApplicationIcon(packageName)
+        val side = (64 * resources.displayMetrics.density).toInt()
+        Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888).also { bitmap ->
+            icon.setBounds(0, 0, side, side)
+            icon.draw(Canvas(bitmap))
+        }
+    } catch (_: Exception) {
+        null
+    }
 }

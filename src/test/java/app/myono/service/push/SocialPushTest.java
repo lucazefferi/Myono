@@ -78,7 +78,7 @@ class SocialPushTest {
 
         push().on(new FlameGiven(OWNER, GIVER, RUN));
 
-        String said = "Anna Bianchi ha assegnato un flame alla tua attività di corsa";
+        String said = "Anna Bianchi ha assegnato un flame alla tua attività di corsa 🔥";
         verify(apns).send(IPHONE, PushText.TITLE, said, "flame-" + RUN, new PushTap("flame", RUN.toString()));
         verify(fcm).send(ANDROID, PushText.TITLE, said, "flame-" + RUN, new PushTap("flame", RUN.toString()));
     }
