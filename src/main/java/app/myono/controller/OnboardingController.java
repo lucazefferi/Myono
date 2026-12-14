@@ -77,7 +77,7 @@ public class OnboardingController {
      * on {@code /welcome} again. A path from a request is exactly the shape of an open redirect, so it is
      * matched against this list rather than validated: anything else is the dashboard.
      */
-    private static final List<String> EXITS = List.of("/dashboard", "/profile", "/goals");
+    private static final List<String> EXITS = List.of("/dashboard", "/profile", "/goals", "/notifiche");
 
     /**
      * How many lines one screenful may hand to the reader.

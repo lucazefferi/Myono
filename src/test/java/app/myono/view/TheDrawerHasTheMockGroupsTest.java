@@ -38,6 +38,11 @@ class TheDrawerHasTheMockGroupsTest {
     private static Map<String, List<String>> groups(String drawer) {
         Map<String, List<String>> found = new LinkedHashMap<>();
         String entries = drawer.substring(0, drawer.indexOf("menu-sep"));
+        // The head's photo and name open the profile since 14/12: that is not an entry.
+        int head = entries.indexOf("class=\"menu-me\"");
+        if (head >= 0) {
+            entries = entries.substring(entries.indexOf("</a>", head));
+        }
         Matcher part = Pattern.compile("(?s)<details class=\"menu-group\"[^>]*>(.*?)</details>|<a class=\"menu-top[^\"]*\" href=\"([^\"]+)\"")
                 .matcher(entries);
         int single = 0;
@@ -118,6 +123,11 @@ class TheDrawerHasTheMockGroupsTest {
         String drawer = drawer("/dashboard");
         assertThat(drawer).doesNotContain("menu-system");
         String entries = drawer.substring(0, drawer.indexOf("menu-sep"));
+        // The head's photo and name open the profile since 14/12: that is not an entry.
+        int head = entries.indexOf("class=\"menu-me\"");
+        if (head >= 0) {
+            entries = entries.substring(entries.indexOf("</a>", head));
+        }
         for (String page : List.of("/connections", "/profile", "/import")) {
             assertThat(entries.split("href=\"" + java.util.regex.Pattern.quote(page) + "\"", -1).length - 1)
                     .as("%s, una volta sola", page).isEqualTo(1);

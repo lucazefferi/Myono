@@ -8,11 +8,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import app.myono.dto.PeopleMe;
 import app.myono.dto.Person;
 import app.myono.dto.TextLimits;
+import app.myono.event.FollowStarted;
 import app.myono.repository.FollowRepository;
 import app.myono.repository.FollowRepository.Followed;
 import app.myono.util.RateLimiter;
@@ -98,16 +100,18 @@ public class PeopleService {
 
     private final FollowRepository follows;
     private final RateLimiter limits;
+    private final ApplicationEventPublisher events;
 
-    public PeopleService(FollowRepository follows, RateLimiter limits) {
+    public PeopleService(FollowRepository follows, RateLimiter limits, ApplicationEventPublisher events) {
         this.follows = follows;
         this.limits = limits;
+        this.events = events;
     }
 
     /**
      * The page as the athlete asked for it: the tab, its page, a search when something was typed, and every athlete one
      * page at a time when {@code everyonePage} is not null and nothing was typed. Opening it sees the followers, so the
-     * count on the menu goes out.
+     * «Nuovo» goes from them.
      */
     public Page page(UUID viewer, Tab tab, int page, String typed, Integer everyonePage) {
         Instant seenBefore = follows.seeTheFollowers(viewer).orElse(null);
@@ -154,9 +158,9 @@ public class PeopleService {
                 allPage, allMore);
     }
 
-    /** How many followed the athlete since «Follower» was last opened. */
-    public int newFollowers(UUID viewer) {
-        return follows.newFollowers(viewer);
+    /** The athlete's own counts, for the two tabs a row's answer brings up to date. */
+    public PeopleMe me(UUID viewer) {
+        return follows.me(viewer);
     }
 
     /** The person behind a link, or empty when the athlete may not see them. */
@@ -185,6 +189,9 @@ public class PeopleService {
                 }
                 if (followed == Followed.NOT_THERE) {
                     return Acted.NOT_THERE;
+                }
+                if (followed == Followed.FOLLOWED) {
+                    events.publishEvent(new FollowStarted(id, viewer));
                 }
             }
             case UNFOLLOW -> follows.unfollow(viewer, id);

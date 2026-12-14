@@ -1788,15 +1788,42 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
 /// Le notifiche con l'app aperta, e il tocco (27/11). Il tocco apre sempre la chat del sito fidato, mai un indirizzo che
 /// arriva con la notifica.
 extension MyonoHealthPlugin: NotificationHandlerProtocol {
+    /// Only the coach's message is silent with the chat on screen: a flame or a new follower is not in the chat (14/12).
     public func willPresent(notification: UNNotification) -> UNNotificationPresentationOptions {
-        return chatOnScreen() ? [] : [.banner, .list, .sound]
+        let kind = notification.request.content.userInfo["kind"] as? String
+        let fromTheCoach = kind == nil || kind == "chat"
+        return fromTheCoach && chatOnScreen() ? [] : [.banner, .list, .sound]
     }
 
+    /// The tap opens a fixed page of the trusted origin, chosen by the notification's kind (14/12): a flame its workout, a
+    /// new follower «Notifiche», the coach the chat. Never an address from the notification: only a kind word and, for a
+    /// flame, the workout's id read as a UUID.
     public func didReceive(response: UNNotificationResponse) {
+        let info = response.notification.request.content.userInfo
+        let path = MyonoHealthPlugin.pathOfTap(kind: info["kind"] as? String, target: info["target"] as? String)
         DispatchQueue.main.async {
             guard let origin = self.getConfig().getString("origin"), let base = URL(string: origin),
-                  base.scheme == "https", let chat = URL(string: "/chat", relativeTo: base)?.absoluteURL else { return }
-            self.bridge?.webView?.load(URLRequest(url: chat))
+                  base.scheme == "https", let page = URL(string: path, relativeTo: base)?.absoluteURL else { return }
+            self.bridge?.webView?.load(URLRequest(url: page))
+        }
+    }
+
+    /// The path a tap opens: a flame or a workout with a valid id that workout, a plan with a valid id that plan (the
+    /// card a coach sends, ready before the server sends it so one build serves both), otherwise «Notifiche»; a follower or
+    /// a notice «Notifiche»; anything else the chat.
+    static func pathOfTap(kind: String?, target: String?) -> String {
+        let id = target.flatMap { UUID(uuidString: $0) }?.uuidString.lowercased()
+        switch kind {
+        case "flame", "activity":
+            guard let id = id else { return "/notifiche" }
+            return "/activities/" + id
+        case "plan":
+            guard let id = id else { return "/notifiche" }
+            return "/plans/" + id
+        case "follow", "notices":
+            return "/notifiche"
+        default:
+            return "/chat"
         }
     }
 }

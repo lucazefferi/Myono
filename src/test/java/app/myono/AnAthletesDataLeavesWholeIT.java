@@ -68,7 +68,9 @@ class AnAthletesDataLeavesWholeIT extends DatabaseIntegrationTestBase {
             // Chi ha cambiato il piano o lo stato (V246) è un admin, un'altra persona: la riga esce, il suo id no.
             "account_changes", Set.of("actor_id"),
             // Il codice di un telefono delle notifiche (V258) è l'indirizzo per mandargliene una: esce il telefono, non lui.
-            "push_devices", Set.of("token"));
+            "push_devices", Set.of("token"),
+            // A flame given (V289) names someone else's workout: the row leaves, that workout's id does not.
+            "workout_fires", Set.of("activity_id"));
 
     /** La colonna di una tabella figlia che nomina la madre, e la madre. */
     private record Parent(String column, String table) {

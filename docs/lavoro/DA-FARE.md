@@ -5910,16 +5910,15 @@ al più 500 persone seguite.
 3. **Gli allenamenti di chi segui (il feed)** — *fermo dal 13/12* (Luca: *«poi ci ragioniamo bene di nuovo. Per ora lasciamo
    da parte»*): cinque giri di mock, tutti scartati, l'ultimo sul modello dei feed social con la foto della disciplina sotto a
    ogni post. Quello che resta deciso (Luca, 13/12): **un post mostra solo il giorno, la disciplina, l'anteprima (i muscoli per
-   la palestra, la linea del battito per il resto) e la foto caricata dall'atleta**, più le fiammelle («Tu e altri 11»).
+   la palestra, la linea del battito per il resto) e la foto caricata dall'atleta**, più i flame («Tu e altri 11»).
    Niente distanza, tempo, passo, serie, esercizi: *«sono dati troppo specifici»*, e con quelli un PT vedrebbe già come si è
    allenato l'atleta senza pagare il B2B. La regola vale anche per il profilo del passo 2. **La foto dell'atleta oggi non
    esiste**: le foto degli allenamenti si leggono e si buttano, e mostrarle vuol dire salvarle (informativa, cancellazione,
    spazio): da decidere prima del codice.
-4. **Le fiammelle** — *fatte il 14/12, tranne la notifica*: sotto ogni allenamento del profilo di chi segui, un tocco la
-   mette e uno la toglie, con «Tu e altri 11»; chi ha fatto l'allenamento le vede sulla home. Niente commenti (vorrebbero
-   moderazione e segnalazioni per il regolamento europeo sui servizi digitali). **Resta la notifica** a chi le riceve, al più
-   una al giorno per persona, con una frase scritta in Java: oggi il tocco su una notifica apre sempre la chat, e farle aprire
-   la home vuol dire cambiare l'app (una build nuova per iPhone e Android). Si fa con la prossima build.
+4. **I flame** («fiammelle» fino al 14/12) — *fatti il 14/12, con le notifiche*: sotto ogni allenamento del profilo di chi
+   segui, un tocco lo assegna e uno lo toglie, con «Tu e altri 11»; chi ha fatto l'allenamento li vede sulla home e in
+   «Notifiche», la fiamma in alto a destra, e sul telefono, con il tocco che apre l'allenamento (DECISIONI 2026-12-14 (2)).
+   Niente commenti (vorrebbero moderazione e segnalazioni per il regolamento europeo sui servizi digitali).
 5. **«Allena un tuo amico»: l'associazione allenatore-atleta** — *deciso da Luca il 13/12, da fare*. Sostituisce i vecchi
    passi «Manda a chi segui una scheda» e «Aiutami». Le decisioni, come le ha scritte Luca:
 

@@ -46,7 +46,7 @@ class WorkoutFiresIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("solo chi segue mette una fiammella, e solo a un allenamento di chi segue; un secondo tocco la toglie")
+    @DisplayName("solo chi segue mette un flame, e solo a un allenamento di chi segue; un secondo tocco lo toglie")
     void onlyAFollowerGivesOne() {
         UUID marco = named("fire-marco", "Marco");
         UUID luca = named("fire-luca", "Luca");
@@ -90,7 +90,7 @@ class WorkoutFiresIT extends DatabaseIntegrationTestBase {
         assertThat(seenByMarco.count()).as("Luca, Anna e chi è bloccato; non chi ha l'account sospeso").isEqualTo(3);
         assertThat(seenByMarco.mine()).isFalse();
         assertThat(seenByMarco.names()).containsExactly("Luca", "Anna");
-        assertThat(fires.of(marco, List.of(run, ride))).as("un allenamento senza fiammelle non c'è").doesNotContainKey(ride);
+        assertThat(fires.of(marco, List.of(run, ride))).as("un allenamento senza flame non c'è").doesNotContainKey(ride);
 
         WorkoutFires seenByLuca = fires.of(luca, List.of(run)).get(run);
         assertThat(seenByLuca.mine()).isTrue();
@@ -98,7 +98,7 @@ class WorkoutFiresIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("un allenamento cancellato porta via le sue fiammelle")
+    @DisplayName("un allenamento cancellato porta via i suoi flame")
     void aDeletedWorkoutTakesItsFlames() {
         UUID marco = named("fire-del-owner", "Marco");
         UUID luca = named("fire-del-me", "Luca");

@@ -980,7 +980,14 @@ Messaging (API v1) per Android, che è il modo di avere il tempo reale; Apple e 
   dell'atleta e dopo il buongiorno, per chi ha un telefono con le notifiche ed è attivo (`CoachNudgeRound`; DECISIONI 2026-12-08 (2)).
 - **Chi tace con la chat aperta è il telefono**: su iPhone il plugin guarda l'indirizzo della WebView, su Android la pagina glielo
   dice, e dall'08/12 il suo «sì» conta solo con l'app davanti: premuto Home dalla chat, la risposta che arrivava in quei secondi
-  si buttava. Il tocco apre sempre `/chat` del sito fidato, mai un indirizzo della notifica.
+  si buttava. Il tocco apre sempre una pagina fissa del sito fidato, mai un indirizzo della notifica.
+- **Flame e follower** (14/12, `SocialPush`): la notifica porta `kind` e `target` accanto all'id. `chat` (o niente, l'app di
+  prima) apre `/chat`; `flame` apre `/activities/<id>` solo se `target` è un UUID (`UUID(uuidString:)` su iPhone,
+  `UUID.fromString` su Android), altrimenti `/notifiche`; `follow` apre `/notifiche`. Già nella stessa build, per le notifiche
+  dell'«allena un tuo amico» che il server non manda ancora: `activity` come `flame`, `plan` apre `/plans/<id>` (o
+  `/notifiche`), `notices` apre `/notifiche`. Con la chat aperta tace solo un
+  messaggio del coach, e su Android flame e follower stanno nel gruppo `myono-social`, sullo stesso canale. La mappa è in
+  `MyonoHealthPlugin.pathOfTap`, nei due plugin (`push-native.test.mjs`).
 - **iPhone**: `prepare.mjs` aggiunge ad `AppDelegate.swift` il passaggio del codice di Apple al plugin, e `aps-environment` alle
   entitlements solo con `MYONO_IOS_PUSH=true` (serve il profilo rifatto dopo la capacità Push). **E la firma di TestFlight**
   (`publish-testflight`), che riscrive i permessi, aggiunge `aps-environment` con la stessa variabile e controlla profilo e app

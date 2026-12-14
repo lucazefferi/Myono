@@ -289,4 +289,4 @@ V285__a_card_of_another_sport.sql -1346049474
 V286__people_follow_each_other.sql -727673522
 V287__people_found_by_name.sql -1731497070
 V288__a_run_paces_itself.sql 826236119
-V289__workout_fires.sql -1520133915
+V289__workout_fires.sql 1395517015

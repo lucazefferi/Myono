@@ -60,7 +60,7 @@ class EveryExitOfTheLastScreenClosesTest {
 
     /**
      * Anche la barra in alto (verifiche del taglio 10, D-3, 27/09; Luca: <i>«1 si»</i>). Il marchio e l'icona del
-     * profilo erano collegamenti: dalla fine portavano a {@code /dashboard} e a {@code /profile} con la configurazione
+     * profilo (dal 14/12 la fiamma delle notifiche) erano collegamenti: dalla fine portavano a {@code /dashboard} e a {@code /profile} con la configurazione
      * aperta, la home diceva «La configurazione è a metà» sotto «Tutto pronto», e il prossimo accesso tornava su
      * {@code /welcome}. Sulla fine sono bottoni del modulo che chiude ({@code form="onboarding-close"}); sulle altre
      * schermate restano collegamenti, perché lì la configurazione non si chiude.
@@ -72,12 +72,12 @@ class EveryExitOfTheLastScreenClosesTest {
         String done = topBar(pages.page(OnboardingStep.DONE));
         assertThat(done).containsPattern("<button[^>]*class=\"logo\"[^>]*form=\"onboarding-close\"[^>]*"
                 + "name=\"to\"\\s+value=\"/dashboard\"");
-        assertThat(done).containsPattern("<button[^>]*class=\"rbtn\"[^>]*form=\"onboarding-close\"[^>]*"
-                + "name=\"to\"\\s+value=\"/profile\"");
+        assertThat(done).containsPattern("<button[^>]*class=\"rbtn notif-btn\"[^>]*form=\"onboarding-close\"[^>]*"
+                + "name=\"to\"\\s+value=\"/notifiche\"");
         assertThat(done).as("nessun collegamento della barra esce dalla fine").doesNotContain("<a ");
 
         String body = topBar(pages.page(OnboardingStep.BODY));
-        assertThat(body).contains("<a class=\"logo\" href=\"/dashboard\"").contains("<a class=\"rbtn\" href=\"/profile\"")
+        assertThat(body).contains("<a class=\"logo\" href=\"/dashboard\"").contains("<a class=\"rbtn notif-btn\" href=\"/notifiche\"")
                 .doesNotContain("onboarding-close");
     }
 

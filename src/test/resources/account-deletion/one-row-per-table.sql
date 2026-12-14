@@ -118,3 +118,4 @@ INSERT INTO push_devices (id, user_id, platform, token) VALUES (gen_random_uuid(
 INSERT INTO push_devices (id, user_id, platform, token) VALUES (gen_random_uuid(), '{B}', 'APNS', md5('{B}' || 'a') || md5('{B}' || 'b'));
 INSERT INTO follows (user_id, followed_id) VALUES ('{A}', '{B}'), ('{B}', '{A}');
 INSERT INTO follow_blocks (user_id, blocked_id) VALUES ('{A}', '{B}');
+INSERT INTO workout_fires (activity_id, owner_id, user_id) VALUES ('{ID6}', '{B}', '{A}');

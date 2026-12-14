@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!--
+  «Notifiche» (14/12, Luca: «sull'icona del profilo, che diventa icona fiammella, che racchiude le notifiche»): the flames
+  given to the athlete's workouts and the new followers of the last 30 days, ten a page, the new ones on top. A flame opens
+  the workout it went to, a follower their profile, with «Ricambia» beside it. Plain links and forms: no script needed.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{notices.title}">Notifications</title>
+</head>
+<body>
+<main class="app-shell notices-page"
+      th:with="np=${noticesPage}, here=${'/notifiche' + (noticesPage.page() > 0 ? '?pagina=' + noticesPage.page() : '')}">
+    <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
+
+    <header class="page-top">
+        <h1 class="page-title" th:text="#{notices.title}">Notifications</h1>
+    </header>
+
+    <th:block th:if="${#lists.isEmpty(np.notices())}">
+        <p class="muted" th:text="#{notices.empty}">Nothing yet.</p>
+        <p><a class="btn btn-secondary" th:href="@{/persone}" th:text="#{notices.findPeople}">Find people to follow</a></p>
+    </th:block>
+
+    <section class="notif-group" th:unless="${#lists.isEmpty(np.fresh())}">
+        <p class="eyebrow" th:text="#{notices.new}">New</p>
+        <ul class="record-list notif-list">
+            <li class="record-tile notif-row is-new" th:each="n : ${np.fresh()}">
+                <th:block th:replace="~{notices/index :: noticeRow(${n}, ${here}, ${noticeNow})}"></th:block>
+            </li>
+        </ul>
+    </section>
+
+    <section class="notif-group" th:unless="${#lists.isEmpty(np.seen())}">
+        <p class="eyebrow" th:text="#{notices.before}">Earlier</p>
+        <ul class="record-list notif-list">
+            <li class="record-tile notif-row" th:each="n : ${np.seen()}">
+                <th:block th:replace="~{notices/index :: noticeRow(${n}, ${here}, ${noticeNow})}"></th:block>
+            </li>
+        </ul>
+    </section>
+
+    <th:block th:if="${np.page() > 0 or np.more()}"
+              th:with="indietro=#{pager.prev}, avanti=#{pager.next}, quale=#{people.everyone.page(${np.page() + 1})}">
+        <div th:replace="~{fragments/pager :: pager(
+                back=${np.page() > 0} ? @{/notifiche(pagina=${np.page() - 1})} : null,
+                forward=${np.more()} ? @{/notifiche(pagina=${np.page() + 1})} : null,
+                count=${quale}, backWord=${indietro}, forwardWord=${avanti})}"></div>
+    </th:block>
+</main>
+
+<!--/* One line: the face with the flame or the person on its corner, the sentence on two lines with when, and on the right
+     the discipline's icon (a flame) or «Ricambia» (a follower). After </main> because it takes parameters. */-->
+<th:block th:fragment="noticeRow(n, back, now)">
+    <a class="record-open" th:href="${n.isFlame()} ? @{/activities/{id}(id=${n.activityId()})} : @{/persone/p/{c}(c=${n.who().code()})}"
+       th:with="ago=${n.ago(now)}, sportWord=#{${'notices.sport.' + (n.sportSuffix() == '' ? 'other' : n.sportSuffix())}}">
+        <span class="notif-face">
+            <th:block th:replace="~{fragments/person-face :: face(${n.who()}, false)}"></th:block>
+            <span class="notif-kind is-fire" th:if="${n.isFlame()}"><span
+                  th:replace="~{fragments/icons :: icon('flame')}"></span></span>
+            <span class="notif-kind is-follow" th:unless="${n.isFlame()}"><span
+                  th:replace="~{fragments/icons :: icon('people')}"></span></span>
+        </span>
+        <span class="record-head">
+            <span class="notif-text"
+                  th:text="${n.isFlame()} ? #{notices.flame(${n.who().name()}, ${sportWord})} : #{notices.follow(${n.who().name()})}">Anna
+                gave a flame to your running activity</span>
+            <span class="record-sub" th:if="${ago.key() != null}" th:text="#{${ago.key()}(${ago.count()})}">2 hours ago</span>
+            <span class="record-sub" th:if="${ago.key() == null}" th:text="${when.formatDate(ago.day(), 'd MMM')}">11 Dec</span>
+        </span>
+        <span class="notif-sport" th:if="${n.isFlame()}"><span
+              th:replace="~{fragments/icons :: icon(${n.sportIcon()})}"></span></span>
+    </a>
+    <form class="follow-act" method="post" th:unless="${n.isFlame() or n.who().iFollow()}"
+          th:action="@{'/persone/p/' + ${n.who().code()} + '/segui'}">
+        <input type="hidden" name="back" th:value="${back}">
+        <button class="btn btn-primary btn-sm" type="submit" th:text="#{people.followBack}">Follow back</button>
+    </form>
+    <span class="follow-act" th:if="${!n.isFlame() and n.who().iFollow()}"><a class="btn btn-secondary btn-sm"
+          th:href="@{/persone/p/{c}(c=${n.who().code()})}" th:text="#{people.following}">Following</a></span>
+</th:block>
+</body>
+</html>

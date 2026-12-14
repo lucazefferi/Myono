@@ -6855,17 +6855,15 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
 .actions-toggle:not(:checked) ~ .bottom-bar.is-small > .bar-icon > svg,
 .actions-toggle:not(:checked) ~ .bottom-bar.is-small > .mic-fab svg { width: 20px; height: 20px; }
 /* And what sits on an icon shrinks with it (13/12, Luca: «le icone devono rimpicciolirsi in proporzione, anche pallino chat»):
-   the coach's dot and the new followers' bubble, by the icons' 20 on 24. Only the icon's own svg takes the 20 pixels: with
-   «.bar-icon svg» the person inside the bubble grew to an icon's size. */
+   the coach's dot, by the icons' 20 on 24. Only the icon's own svg takes the 20 pixels: with «.bar-icon svg» a mark drawn
+   inside the icon would grow to an icon's size. */
 .actions-toggle:not(:checked) ~ .bottom-bar.is-small .bar-dot { top: 7px; right: 12px; scale: 0.83; }
-.actions-toggle:not(:checked) ~ .bottom-bar.is-small .bar-follow-badge { scale: 0.83; }
 .bottom-bar,
 .bottom-bar > .bar-icon,
 .bottom-bar > .mic-fab,
 .bottom-bar > .bar-icon > svg,
 .bottom-bar > .mic-fab svg,
-.bottom-bar .bar-dot,
-.bottom-bar .bar-follow-badge {
+.bottom-bar .bar-dot {
   /* ease-out e non --ease-exit (02/11, Luca: «ridimensionamento deve essere più immediato a partire ora ha un delay»): la curva
      di uscita parte piano, e nei primi 60 ms la barra si era mossa del 5% - sembrava aspettare. ease-out fa subito il grosso. */
   transition: width var(--motion-in) ease-out, height var(--motion-in) ease-out, padding var(--motion-in) ease-out,
@@ -6877,8 +6875,7 @@ main.app-shell.is-arriving[data-arrive-from="left"] { animation: page-arrive-lef
   .bottom-bar > .mic-fab,
   .bottom-bar > .bar-icon > svg,
   .bottom-bar > .mic-fab svg,
-  .bottom-bar .bar-dot,
-  .bottom-bar .bar-follow-badge { transition: none; }
+  .bottom-bar .bar-dot { transition: none; }
 }
 
 /* ---------- e le icone restano PIATTE, dopo tre tentativi di darle un volume ----------
@@ -23404,30 +23401,6 @@ html.is-typing .actions-bar { visibility: hidden; }
 .follow-blocked > summary { cursor: pointer; color: var(--mut); font-size: 14px; padding: 8px 0; }
 .record-sub.follow-new { color: var(--accent-text); }
 
-/* The new followers' bubble (13/12, Luca: «un'icona uguale a quella di IG»): red, a person and the count, fixed in every
-   palette like a notification. On the bottom bar's menu icon it sits on the top right; in the drawer it sits
-   at the end of «Follower». */
-.follow-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 20px;
-  min-width: 20px;
-  padding: 0 8px;
-  border-radius: 10px;
-  background: #ff3040;
-  color: #fff;
-  font-size: 12px;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  box-shadow: 0 0 0 2px var(--bg);
-}
-.follow-badge svg { flex: 0 0 auto; }
-.menu-panel .menu-followers .follow-badge { flex: 0 0 auto; margin: 0 0 0 8px; }
-.bar-follow-badge { position: absolute; top: 0; right: 0; transform-origin: top right; pointer-events: none; }
-.bar-follow-badge .follow-badge { height: 16px; min-width: 16px; gap: 0; padding: 0 4px; border-radius: 8px; font-size: 11px; }
-.bar-follow-badge .follow-badge svg { width: 9px; height: 9px; }
-
 /* ---------- Another athlete's profile: age, disciplines and the newest workouts (13/12) ----------
    Luca: «cliccando immagine profilo di un utente si veda un recap dei suoi ultimi allenamenti con le schede come in
    homepage. Anche dati come età e discipline», and the mock: the home's folded rows, with the muscles of a gym workout on
@@ -23477,8 +23450,9 @@ dialog.photo-view {
   vector-effect: non-scaling-stroke;
 }
 /* The flame under a followed athlete's workout (14/12, Luca: «le fiammelle tipo like, tu e altri 11»): the flame with
-   its count and who gave them, one line under the row. Orange when the viewer gave one, in every palette (as in the mock
-   Luca approved). Not a house button: a flame with a number, like the counts beside a name. */
+   its count and who gave them, one line under the row. Red and without a background when the viewer gave one, in every
+   palette, the red of the notifications (Luca: «icona fiamma su allenamenti ecc senza sfondo, colore rosso»). Not a house
+   button: a flame with a number, like the counts beside a name. */
 .follow-fire { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; padding: 0 8px 8px; }
 .follow-fire > button.follow-fire-button,
 .follow-fire > button.follow-fire-button:active {
@@ -23487,12 +23461,56 @@ dialog.photo-view {
   color: var(--mut); font-size: 15px; font-variant-numeric: tabular-nums;
 }
 .follow-fire > button.follow-fire-button .ico { display: block; width: 22px; height: 22px; }
-.follow-fire > button.follow-fire-button.is-on { color: #ff7a1a; }
+.follow-fire > button.follow-fire-button.is-on { color: #ff3040; }
 .follow-fire > button.follow-fire-button.is-on .ico { fill: currentColor; }
 .follow-fire-who { flex: 1 1 0; min-width: 0; overflow: hidden; color: var(--mut); font-size: 13px; white-space: nowrap; text-overflow: ellipsis; }
-/* On the athlete's own workout the flames are read only (14/12): orange, the count beside, under the row. */
+/* On the athlete's own workout the flames are read only (14/12): red, the count beside, under the row. */
 .follow-fire.is-seen { padding: 8px 16px 0; }
-.follow-fire-count-seen { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; color: #ff7a1a; font-size: 15px; font-variant-numeric: tabular-nums; }
+.follow-fire-count-seen { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; color: #ff3040; font-size: 15px; font-variant-numeric: tabular-nums; }
 .follow-fire-count-seen .ico { display: block; width: 20px; height: 20px; fill: currentColor; }
-.last-session-mini-fire { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; color: #ff7a1a; font-size: 13px; font-variant-numeric: tabular-nums; }
+.last-session-mini-fire { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; color: #ff3040; font-size: 13px; font-variant-numeric: tabular-nums; }
 .last-session-mini-fire .ico { display: block; width: 16px; height: 16px; fill: currentColor; }
+
+/* ---------- «Notifiche» and the flame on the top bar (14/12) ----------
+   Luca: «sull'icona del profilo, che diventa icona fiammella, che racchiude le notifiche, con icona fiamma per i flame ricevuti e
+   quella dei follow», then «icona fiamma più grande», «senza sfondo, colore rosso», «font più piccolo così rimane in due righe» and
+   «anziché pallino [...] la fiamma diventa tutta rossa»: something new lights the whole flame, filled, with no dot.
+   The red is the notifications' own, fixed in every palette like the dot of a notification. The bubble under the flame says the
+   two counts for a few seconds, then goes, like Instagram's. */
+nav.top .notif-btn { position: relative; }
+nav.top .notif-btn .ico { width: 30px; height: 30px; }
+nav.top .notif-btn.is-lit > .ico { color: #ff3040; fill: #ff3040; }
+.notif-bubble {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 30;
+  display: flex; align-items: center; gap: 8px; padding: 4px 16px; border-radius: 12px;
+  background: #ff3040; color: #fff; font-size: 13px; line-height: 1.4; font-variant-numeric: tabular-nums; white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .4); pointer-events: none;
+  animation: notif-bubble-away var(--motion-in) ease-out 5s forwards;
+}
+.notif-bubble::before { content: ""; position: absolute; top: -6px; right: 16px; border: 6px solid transparent; border-top: 0; border-bottom-color: #ff3040; }
+.notif-bubble-part { display: inline-flex; align-items: center; gap: 4px; }
+nav.top .notif-bubble-part .ico { width: 16px; height: 16px; fill: currentColor; }
+@keyframes notif-bubble-away { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .notif-bubble { animation-duration: 1ms; } }
+.notif-group { margin: 16px 0 0; }
+.notif-row.is-new { background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.notif-row > .record-open { display: flex; align-items: center; gap: 16px; flex: 1 1 0; min-width: 0; }
+.notif-row .record-head { flex: 1 1 0; min-width: 0; }
+.notif-face { position: relative; display: block; flex: 0 0 auto; }
+.notif-face .record-ico { margin: 0; }
+.notif-kind { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; box-shadow: 0 0 0 2px var(--bg); }
+.notif-kind .ico { width: 12px; height: 12px; }
+.notif-kind.is-follow { background: var(--accent); color: var(--on-accent); }
+.notif-kind.is-fire { right: -8px; bottom: -8px; width: 24px; height: 24px; background: none; box-shadow: none; color: #ff3040; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); }
+.notif-kind.is-fire .ico { width: 22px; height: 22px; fill: currentColor; }
+.notif-text {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: 13px; line-height: 1.35; white-space: normal;
+}
+.notif-sport { display: grid; place-items: center; flex: 0 0 auto; width: 40px; height: 40px; color: var(--accent-text); }
+.notif-sport .ico { width: 28px; height: 28px; }
+.notif-row > .follow-act { flex: 0 0 auto; margin: 0 8px 0 0; }
+/* The drawer's head opens the profile (14/12): the photo and the name, not shaped like an entry. */
+.menu-panel .menu-head > a.menu-me,
+.menu-panel .menu-head > a.menu-me:hover { display: flex; flex-direction: row; align-items: center; gap: 16px; flex: 1 1 0; min-width: 0; padding: 0; background: none; color: inherit; text-decoration: none; }
+.menu-me-go { display: block; color: var(--accent-text); font-size: 13px; }

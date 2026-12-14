@@ -72,7 +72,7 @@ class TheProfileRecapRendersTest {
     }
 
     @Test
-    @DisplayName("sotto ogni allenamento la fiammella: accesa con «Tu e altri 2» dove l'hai messa, spenta dove no")
+    @DisplayName("sotto ogni allenamento il flame: accesa con «Tu e altri 2» dove l'hai messa, spenta dove no")
     void theFlames() {
         LastSessionCard given = run(6000).withHeart(HEART);
         LastSessionCard notYet = run(7400);
@@ -82,7 +82,7 @@ class TheProfileRecapRendersTest {
 
         String page = TemplatePages.main("people/profile", model);
 
-        assertThat(page.split("class=\"follow-fire\"", -1)).as("una fiammella per allenamento").hasSize(3);
+        assertThat(page.split("class=\"follow-fire\"", -1)).as("un flame per allenamento").hasSize(3);
         assertThat(page).contains("/persone/p/0123456789ab/allenamenti/" + given.activity().id() + "/fiamma")
                 .contains("Tu e altri 2").contains("aria-pressed=\"true\"").contains("aria-pressed=\"false\"");
         assertThat(page).contains("name=\"back\" value=\"/persone/p/0123456789ab\"");

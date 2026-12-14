@@ -103,6 +103,11 @@ public final class ApnsSender {
      * @param collapse l'id del messaggio: Apple non mostra due volte la stessa notifica rimandata
      */
     public PushOutcome send(String deviceToken, String title, String body, String collapse) {
+        return send(deviceToken, title, body, collapse, PushTap.CHAT);
+    }
+
+    /** The same, with what a tap opens: the kind and the workout's id travel beside {@code aps}, never an address. */
+    public PushOutcome send(String deviceToken, String title, String body, String collapse, PushTap tap) {
         if (!enabled()) {
             return PushOutcome.FAILED;
         }
@@ -111,7 +116,7 @@ public final class ApnsSender {
             HttpResponse<String> response;
             String signed = token();
             try {
-                response = http.send(request(deviceToken, title, body, collapse, signed),
+                response = http.send(request(deviceToken, title, body, collapse, tap, signed),
                         HttpResponse.BodyHandlers.ofString());
             } catch (IOException failed) {
                 if (!pause(attempt)) {
@@ -147,11 +152,13 @@ public final class ApnsSender {
         return PushOutcome.FAILED;
     }
 
-    private HttpRequest request(String deviceToken, String title, String body, String collapse, String signed) {
+    private HttpRequest request(String deviceToken, String title, String body, String collapse, PushTap tap,
+            String signed) {
         Map<String, Object> payload = Map.of("aps", Map.of(
                 "alert", Map.of("title", title, "body", body),
                 "sound", "default",
-                "thread-id", "Myono"));
+                "thread-id", "Myono"),
+                "kind", tap.kind(), "target", tap.target());
         return HttpRequest.newBuilder(URI.create("https://" + host + "/3/device/" + deviceToken))
                 .timeout(Duration.ofSeconds(10))
                 .header("authorization", "bearer " + signed)

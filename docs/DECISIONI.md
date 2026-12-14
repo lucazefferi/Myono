@@ -1151,6 +1151,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-13 (9) — Nella barra in basso ristretta il pallino della chat e il segno dei follower si stringono con le icone
 - 2026-12-13 (12) — Il profilo di chi segui mostra età, discipline e gli ultimi allenamenti, e la foto si apre grande
 - 2026-12-14 (1) — Il profilo di chi segui dice solo lo sport e il giorno, e sotto ogni allenamento le fiammelle
+- 2026-12-14 (2) — Le notifiche nella fiamma in alto a destra, anche sul telefono; «flame» ovunque, e il profilo in cima al menu
+- 2026-12-14 (3) — «Segui», «Segui già» e la X di «Follower» cambiano la riga, senza ricaricare la pagina
 
 ### Mobile e integrazioni
 
@@ -61700,10 +61702,82 @@ e altri 11, ad esempio, quello va bene»*.
 - **Niente commenti**: vorrebbero moderazione e segnalazioni.
 - **La foto caricata dall'atleta** sul profilo non c'è: le foto degli allenamenti si leggono e si buttano, e mostrarle vuol
   dire salvarle (il feed, fermo, DA-FARE §124 passo 3).
-- **Corretto di passaggio**: SPECIFICA diceva che l'esportazione dei dati porta chi l'atleta segue; un'esportazione non c'è.
+- **Il Cestino non tiene i flame**: un allenamento ripreso dal Cestino torna senza, perché un flame è di chi l'ha dato
+  (`TheBinRestoresWhatItKeptIT.NOT_KEPT`).
+- **L'export** (`scripts/export-athlete.sql`) porta i flame dati, con il nome di chi ha fatto l'allenamento e senza l'id
+  dell'allenamento, che è dell'altra persona; i flame ricevuti non escono, come chi segue l'atleta.
 
 **Prove**: `TheProfileRecapRendersTest` (niente km, ora o fonte; la fiammella accesa e spenta), `WorkoutFiresTest` (le frasi),
 `WorkoutFireServiceTest`, `AFlameIsATapTest` (lo scambio con lo script, la strada di ritorno, «Non trovato»),
 `TheFlamesReachTheOwnerTest` (la home di chi le riceve), `WorkoutFiresIT` (solo chi segue, una per persona, il conto, i nomi,
 l'account non attivo, il blocco, l'allenamento cancellato); viste rosse togliendo il controllo nella `INSERT`, la riga sulla
 home e il taglio dei km.
+
+## 2026-12-14 (2) — Le notifiche nella fiamma in alto a destra, anche sul telefono; «flame» ovunque, e il profilo in cima al menu
+
+**Prima**: i nuovi follower erano una pastiglia rossa sull'icona del menu nella barra in basso e accanto a «Follower», e una
+fiammella ricevuta non arrivava da nessuna parte: chi l'aveva ricevuta la vedeva solo aprendo la home (2026-12-14 (1), «Non
+fatto»). Luca, 14/12: *«da ora in poi le notifiche […] in alto a dx sull'icona del profilo, che diventa un'icona fiammella,
+che racchiude le notifiche, con icona fiamma per i "flame" ricevuti (il nome dei like) e quella dei follow»*, *«Icona
+profilo rimane aprendo menu laterale in alto»*; poi, viste le catture: *«Notifica push falle ora»*, *«Font più piccolo così
+rimane in due righe»*, *«Flame ovunque»*.
+
+**Ora**:
+- **La fiamma in alto a destra** (`layout.html`, `.notif-btn`), al posto del profilo, apre «Notifiche» (`/notifiche`,
+  `NoticeController`). Con qualcosa di nuovo diventa tutta rossa, piena, senza pallino (Luca: *«anziché pallino [...] la fiamma diventa tutta
+  rossa»*), e sotto un fumetto rosso alla Instagram con la fiamma e il
+  numero dei flame, la sagoma e il numero dei follower, che si spegne in cinque secondi (`NoticesAdvice`, una query per pagina,
+  mai per uno scambio HTMX). Aprendo la pagina si spengono (`users.notices_seen_at`).
+- **«Notifiche»**: «Nuove» sopra, «Prima» sotto, 30 giorni (Luca: *«2 ok»*), dieci righe per pagina, una query sola dagli indici
+  (`NoticeRepository`, `workout_fires.owner_id` aggiunto alla V289 per questo). Un flame: «Anna Bianchi ha assegnato un flame
+  alla tua attività di corsa» (la frase è di Luca), la fiamma rossa sull'angolo della foto, l'icona ufficiale della disciplina a
+  destra senza cornice, e il tocco apre l'allenamento. Un follower: «ha iniziato a seguirti», con «Ricambia» o «Segui già».
+  Quanto tempo fa a parole (`Notice.ago`: minuti, ore, «ieri» nel fuso dell'atleta, poi la data). Il testo è a 13 punti e sta
+  in due righe.
+- **Le notifiche sul telefono** (`SocialPush`, dopo il commit, sull'esecutore delle notifiche come `CoachPush`): la stessa
+  frase nella lingua di chi la riceve, riletta dal database e solo se il flame o il follow c'è ancora. Una al giorno dalla
+  stessa persona (un flame tolto e rimesso non suona due volte) e 30 l'ora (`docs/prodotto/LIMITI.md`). **Il tocco porta solo
+  una parola e un id** (`PushTap`): `flame` con l'id dell'allenamento, `follow`, `chat`; l'app costruisce l'indirizzo sulla sua
+  origine fidata e apre `/activities/<id>` solo se l'id è un UUID. Mai un indirizzo nella notifica, come per il coach.
+- **«Flame» ovunque** al posto di «fiammella»: sotto gli allenamenti, nella home, per il lettore dello schermo, nel reset e
+  nell'informativa (che resta la 1.45). La fiamma è rossa (`#ff3040`, il rosso della fiamma accesa e del fumetto), senza fondo, ovunque,
+  come le notifiche: fissa in ogni tavolozza, l'eccezione scritta all'accento di un segno di notifica. Era arancione. E la
+  sagoma è nuova, più riconoscibile (`icons.html`, `flame`): quella di prima sembrava una goccia.
+- **Il profilo in cima al menu laterale**: la foto e il nome toccati aprono il profilo, con «Il tuo profilo ›» sotto. I segni
+  rossi dei follower sulla barra in basso e nel menu non ci sono più: tutto passa dalla fiamma.
+- **Tre tipi di tocco in più, già nella build di adesso** (Luca: *«quando faremo la logica di invio schede servirà una nuova
+  build mobile?»*): `activity` apre un allenamento, `plan` una scheda (`/plans/<id>`), `notices` «Notifiche». Il server non li
+  manda ancora: ci sono perché le notifiche dell'«allena un tuo amico» (una scheda ricevuta, la richiesta di un allenatore, la
+  seduta fatta da un atleta) non chiedano un'altra build. Le pagine nuove di quel lavoro arrivano con un rilascio normale.
+
+**Non fatto**:
+- **Un canale Android suo** per flame e follower: stanno sul canale «Messaggi di Myono», in un gruppo loro. Un canale nuovo è
+  un interruttore nuovo nelle impostazioni del telefono, e ora non serve.
+- **La fiamma in alto non si aggiorna con uno scambio HTMX** fra Home, Calendario e Chat: si aggiorna alla pagina intera dopo.
+  Una query in meno a ogni scambio.
+- **Le notifiche del telefono con l'app di prima** arrivano, ma il tocco apre la chat: serve la build nuova (OPERAZIONI 6.1undecies).
+
+**Prove**: `TheNoticesRenderTest` (le frasi, dove porta il tocco, «Ricambia», nuove sopra), `NoticeAgoTest`, `SocialPushTest`
+(la frase e la lingua, il tocco, niente se il flame non c'è più, i due limiti, niente senza le chiavi), `ApnsSenderTest` e
+`FcmSenderTest` (la notifica porta solo `kind` e `target`), `NoticeRepositoryIT` (la pagina, 30 giorni, sospesi e bloccati
+fuori, i numeri che ripartono dall'apertura, le parole finché il flame c'è), `push-native.test.mjs` (la mappa del tocco su
+iPhone e Android, e il silenzio con la chat aperta solo per il coach); viste rosse togliendo la correzione.
+
+## 2026-12-14 (3) — «Segui», «Segui già» e la X di «Follower» cambiano la riga, senza ricaricare la pagina
+
+**Prima**: Luca, con un video di «Tutti» a pagina 2: ogni «Segui» ricaricava la pagina, che tornava in cima con «Ora segui
+questa persona.», e per seguire il prossimo si riscorreva tutto. I tre comandi della riga erano moduli con un rimando alla
+pagina intera.
+
+**Ora**: con lo script «Segui» (o «Ricambia»), «Segui già» e la X di «Ti seguono» rispondono con la riga sola
+(`PeopleController.act`, `people/index :: rowAnswer`), che htmx mette al posto della sua (`hx-target="closest li"`): il
+bottone cambia, il numero di follower accanto al nome pure, e i conti delle due pastiglie arrivano fuori banda. Una persona
+tolta dai follower sparisce dalla lista. La pagina non si muove. Senza script, e per un rifiuto (le 500 persone, troppi
+tocchi), si torna alla pagina come prima, con la frase che dice perché (`HtmxRedirect.answer`).
+
+**Non fatto**: «Ricambia» in «Notifiche» e i bottoni del profilo ricaricano ancora la pagina: lì è una riga o un comando solo,
+e la pagina non perde il posto. «Nuovo» su un follower si spegne dopo un comando sulla sua riga solo alla visita dopo.
+
+**Prove**: `ARowAnswersInPlaceTest` (la riga resa con «Segui già» e i due conti, niente riga per la X, la pagina senza script e
+con un rifiuto), vista rossa togliendo la risposta in riga; e un banco in Chromium con htmx vero: la pagina non naviga e resta
+allo stesso punto, mentre con i moduli di prima tornava in cima.

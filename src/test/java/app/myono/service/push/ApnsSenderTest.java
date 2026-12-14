@@ -19,10 +19,14 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Base64;
+import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * L'invio ad Apple (27/11): il gettone JWT firmato ES256 che Apple sa leggere, tenuto cinquanta minuti, e le risposte di
@@ -138,6 +142,33 @@ class ApnsSenderTest {
         assertThat(request.headers().firstValue("apns-push-type")).contains("alert");
         assertThat(request.headers().firstValue("apns-priority")).contains("10");
         assertThat(request.headers().firstValue("apns-collapse-id")).contains("id-1");
+    }
+
+    @Test
+    @DisplayName("un flame porta solo il tipo e l'id dell'allenamento, accanto ad aps; un messaggio del coach dice «chat»")
+    @SuppressWarnings("unchecked")
+    void theTapTravelsAsAKindAndAnId() throws Exception {
+        HttpClient http = mock(HttpClient.class);
+        HttpResponse<String> ok = answer(200, "");
+        when(http.send(any(HttpRequest.class), any(HttpResponse.BodyHandler.class))).thenReturn(ok);
+        ApnsSender sender = new ApnsSender(keys().getPrivate(), "KEY1234567", "TEAM123456", "app.myono.mobile",
+                "api.push.apple.com", http, Clock.fixed(NOW, ZoneOffset.UTC));
+        UUID run = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
+
+        sender.send("ab".repeat(32), "Myono", "Anna ha assegnato un flame", "flame-1", PushTap.flame(run));
+        sender.send("ab".repeat(32), "Myono", "Ciao", "id-1");
+
+        ArgumentCaptor<HttpRequest> sent = ArgumentCaptor.forClass(HttpRequest.class);
+        verify(http, times(2)).send(sent.capture(), any(HttpResponse.BodyHandler.class));
+        JsonNode flame = new ObjectMapper()
+                .readTree(RequestBodies.of(sent.getAllValues().get(0)));
+        assertThat(flame.path("kind").asString("")).isEqualTo("flame");
+        assertThat(flame.path("target").asString("")).isEqualTo(run.toString());
+        assertThat(flame.path("aps").path("alert").path("body").asString("")).isEqualTo("Anna ha assegnato un flame");
+        assertThat(RequestBodies.of(sent.getAllValues().get(0))).doesNotContain("http").doesNotContain("/activities");
+        JsonNode chat = new ObjectMapper()
+                .readTree(RequestBodies.of(sent.getAllValues().get(1)));
+        assertThat(chat.path("kind").asString("")).isEqualTo("chat");
     }
 
     @Test

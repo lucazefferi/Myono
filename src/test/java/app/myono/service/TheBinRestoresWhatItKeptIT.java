@@ -37,7 +37,9 @@ import app.myono.repository.TrashRepository;
 class TheBinRestoresWhatItKeptIT extends DatabaseIntegrationTestBase {
 
     /** Le figlie che il Cestino non tiene, di proposito, con il perché. */
-    private static final Map<String, String> NOT_KEPT = Map.of();
+    private static final Map<String, String> NOT_KEPT = Map.of(
+            // 14/12: a flame is the giver's, not the athlete's: a workout restored from the bin starts again without them.
+            "workout_fires", "i flame sono di chi li ha dati");
 
     @Autowired
     private JdbcTemplate jdbc;

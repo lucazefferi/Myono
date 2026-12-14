@@ -37,10 +37,8 @@ class SameGlyphEverywhereTest {
 
         assertThat(caso(icone, "home")).as("la casa del menu").contains(CASA);
         assertThat(caso(icone, "person")).as("la persona del menu").contains(PERSONA);
-        assertThat(layout)
-                .as("la casa della barra in basso e la persona della testata")
-                .contains(CASA)
-                .contains(PERSONA);
+        // The top bar's person became the notifications' flame on 14/12; the bottom bar keeps the house.
+        assertThat(layout).as("la casa della barra in basso").contains(CASA);
     }
 
     /**

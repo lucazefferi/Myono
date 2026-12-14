@@ -168,6 +168,12 @@ UNION ALL
 SELECT jsonb_build_object('table', 'follow_blocks', 'row',
            to_jsonb(t) || jsonb_build_object('blocked_id', o.display_name))::text
   FROM follow_blocks t JOIN me ON t.user_id = me.id LEFT JOIN users o ON o.id = t.blocked_id
+-- I flame dati dall'atleta (V289): chi ha fatto l'allenamento esce con il suo nome, mai con il suo id, e l'allenamento
+-- dell'altra persona non esce. I flame ricevuti sono righe di chi li ha dati.
+UNION ALL
+SELECT jsonb_build_object('table', 'workout_fires', 'row',
+           (to_jsonb(t) - 'activity_id') || jsonb_build_object('owner_id', o.display_name))::text
+  FROM workout_fires t JOIN me ON t.user_id = me.id LEFT JOIN users o ON o.id = t.owner_id
 -- Le tabelle figlie non hanno uno user_id: si arriva a loro dalla madre, che e' dell'atleta.
 UNION ALL
 SELECT jsonb_build_object('table', 'macro_cycle_feedback', 'row', to_jsonb(t))::text

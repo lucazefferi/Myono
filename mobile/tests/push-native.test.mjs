@@ -30,12 +30,21 @@ test('iPhone: every notification command answers the trusted page only', () => {
   }
 });
 
-test('iPhone: the tap opens the chat of the trusted origin, never an address from the notification', () => {
-  const tap = body(swift, 'public func didReceive(response: UNNotificationResponse)', '\n    }\n}');
+test('iPhone: the tap opens a fixed page of the trusted origin by kind, never an address from the notification', () => {
+  // 14/12: flames and new followers ring too. The payload carries only a kind word and, for a flame, the workout id:
+  // the id is read as a UUID and the paths are written here, so nothing in the notification can name another site.
+  const tap = body(swift, 'public func didReceive(response: UNNotificationResponse)', '\n    }\n');
   assert.match(tap, /getConfig\(\)\.getString\("origin"\)/);
-  assert.match(tap, /"\/chat"/);
-  assert.doesNotMatch(tap, /userInfo/, 'nothing read from the payload');
-  assert.match(swift, /willPresent\(notification: UNNotification\)[\s\S]*chatOnScreen\(\) \? \[\]/);
+  assert.match(tap, /base\.scheme == "https"/);
+  assert.match(tap, /info\["kind"\] as\? String, target: info\["target"\] as\? String/);
+  assert.doesNotMatch(tap, /userInfo\["(?!kind|target)/, 'only the kind and the target are read');
+  const path = body(swift, 'static func pathOfTap(kind: String?, target: String?) -> String', '\n    }\n}');
+  assert.match(path, /UUID\(uuidString: \$0\)/, 'the id is a UUID');
+  assert.match(path, /case "flame", "activity":\s*guard let id = id else \{ return "\/notifiche" \}\s*return "\/activities\/" \+ id/);
+  assert.match(path, /case "plan":\s*guard let id = id else \{ return "\/notifiche" \}\s*return "\/plans\/" \+ id/);
+  assert.match(path, /case "follow", "notices":\s*return "\/notifiche"/);
+  assert.match(path, /default:\s*return "\/chat"/);
+  assert.match(swift, /willPresent\(notification: UNNotification\)[\s\S]*fromTheCoach && chatOnScreen\(\) \? \[\]/);
 });
 
 test('iPhone: the push entitlement only with MYONO_IOS_PUSH, and the token forwarded by the AppDelegate', () => {
@@ -69,13 +78,20 @@ test('Android: Firebase only for messages, the permission declared, the service 
   assert.match(manifest, /CoachMessagingService" android:exported="false"/);
 });
 
-test('Android: the notification is silent with the chat on screen, and the tap opens the chat of the trusted origin', () => {
-  assert.match(service, /if \(chatOnScreen\) return/);
-  assert.match(service, /putExtra\(OPEN_CHAT, true\)/);
+test('Android: only the coach is silent with the chat on screen, and the tap opens a fixed page of the trusted origin', () => {
+  assert.match(service, /if \(kind == "chat" && chatOnScreen\) return/);
+  assert.match(service, /putExtra\(OPEN_KIND, kind\)\.putExtra\(OPEN_TARGET, message\.data\["target"\]\?\.take\(36\)/);
   assert.match(service, /PendingIntent\.FLAG_IMMUTABLE/);
-  const open = body(kotlin, 'private fun openChatIfAsked(intent: Intent?)', 'override fun');
+  const open = body(kotlin, 'private fun openIfAsked(intent: Intent?)', '/**');
   assert.match(open, /config\.getString\("origin"\)/);
-  assert.match(open, /path\("\/chat"\)/);
+  assert.match(open, /path\(pathOfTap\(kind, target\)\)/);
+  assert.match(open, /page\.scheme != "https"/);
+  const path = body(kotlin, 'private fun pathOfTap(kind: String, target: String?)', 'override fun');
+  assert.match(path, /java\.util\.UUID\.fromString\(it\)/, 'the id is a UUID');
+  assert.match(path, /"flame", "activity" -> id\?\.let \{ "\/activities\/\$it" \} \?: "\/notifiche"/);
+  assert.match(path, /"plan" -> id\?\.let \{ "\/plans\/\$it" \} \?: "\/notifiche"/);
+  assert.match(path, /"follow", "notices" -> "\/notifiche"/);
+  assert.match(path, /else -> "\/chat"/);
 });
 
 test('Android: the page says the chat is on screen only while the app is in front', () => {
