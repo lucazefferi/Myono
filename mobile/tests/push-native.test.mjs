@@ -297,3 +297,11 @@ test('Android: a notification wears the one-colour mark, never the launcher icon
   assert.match(mark, /android:fillType="evenOdd"/);
   assert.doesNotMatch(mark, /android:fillColor="#(?!FFFFFFFF)/);
 });
+
+test('Android: a social or coach notification shows the coloured app icon beside the text, tinted magenta', () => {
+  // 14/12, Luca: «perché non puoi usare l'icona dell'App come iPhone?» and «col magenta non col ciano».
+  const colours = readFileSync('health-plugin/android/src/main/res/values/myono_push.xml', 'utf8');
+  assert.match(service, /\.setLargeIcon\(appIcon\(\)\)/);
+  assert.match(service, /packageManager\.getApplicationIcon\(packageName\)/);
+  assert.match(colours, /<color name="myono_notification">#FFFF009F<\/color>/);
+});

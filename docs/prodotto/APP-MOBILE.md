@@ -996,8 +996,9 @@ Messaging (API v1) per Android, che è il modo di avere il tempo reale; Apple e 
   `google-services.json`: `prepare.mjs` scrive `res/values/firebase.xml` dai quattro `MYONO_FCM_*` del workflow, tutti o nessuno.
   Il messaggio arriva come dati e la notifica la costruisce `CoachMessagingService`, sul canale «Messaggi di Myono»; dal 13 il
   permesso `POST_NOTIFICATIONS`. Un telefono senza Google Play Services non riceve niente. **L'icona piccola è il segno dell'app
-  in un colore solo** (`res/drawable/ic_stat_myono.xml`, nel ciano dell'icona, `myono_notification`), anche per «Corsa in corso»:
-  fino al 14/12 era l'icona a colori dell'app, che Android disegna dal solo canale alfa, cioè una macchia bianca.
+  in un colore solo** (`res/drawable/ic_stat_myono.xml`, nel magenta di Myono, `myono_notification`), anche per «Corsa in corso»:
+  fino al 14/12 era l'icona a colori dell'app, che Android disegna dal solo canale alfa, cioè una macchia bianca. L'icona a
+  colori dell'app sta accanto al testo, come icona grande (`CoachMessagingService.appIcon`).
 - **Provato su Android l'08/12** (un Motorola, con l'app chiusa); le chiavi stanno in `OPERAZIONI.md` §6.3bis. Le prove: `tests/push-native.test.mjs` e,
   nel server, `ApnsSenderTest`, `FcmSenderTest`, `CoachPushTest` (`docs/DECISIONI.md` 2026-11-28 (2)).
 

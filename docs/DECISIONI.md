@@ -61790,13 +61790,17 @@ L'icona piccola era l'icona a colori dell'app (`applicationInfo.icon`): Android 
 canale alfa, e un'icona piena a colori diventa una macchia bianca. Lo stesso per «Corsa in corso».
 
 **Ora**:
-- **L'icona piccola è il segno dell'app in un colore solo** (`ic_stat_myono`, ricalcato dall'icona e guardato reso), nel ciano
-  dell'icona (`myono_notification`), per le notifiche del coach, dei flame e dei follower e per «Corsa in corso».
+- **L'icona piccola è il segno dell'app in un colore solo** (`ic_stat_myono`, ricalcato dall'icona e guardato reso), nel magenta
+  di Myono (`myono_notification`, `#FF009F`; Luca: *«col magenta non col ciano»*), per le notifiche del coach, dei flame e dei
+  follower e per «Corsa in corso».
+- **Accanto al testo c'è l'icona dell'app a colori** (Luca: *«perché non puoi usare l'icona dell'App come iPhone?»*): l'icona
+  grande della notifica (`CoachMessagingService.appIcon`, l'icona del telefono disegnata a 64 punti). Nella barra in alto resta
+  il segno di un colore: lì Android non disegna i colori, in nessuna app.
 - **La notifica di un flame finisce con 🔥** (Luca: *«Metti 🔥 alla fine delle notifiche sui flame»*), in ogni lingua, su iPhone e
   su Android (`SocialPush.FLAME_MARK`). Solo la notifica: la riga di «Notifiche» ha già la fiamma sulla foto.
 
-**Non fatto**: l'icona grande (la foto di chi ha dato il flame, come fanno le app di messaggi): vorrebbe scaricarla nell'app con
-la sessione, e ora non serve. Serve una build nuova dell'app per l'icona; il 🔥 arriva con il rilascio del server.
+**Non fatto**: la foto di chi ha dato il flame al posto dell'icona dell'app, come fanno le app di messaggi: vorrebbe scaricarla
+nell'app con la sessione, e ora non serve. Serve una build nuova dell'app per l'icona; il 🔥 arriva con il rilascio del server.
 
 **Prove**: `SocialPushTest.aFlameSaysWhoAndOpensTheWorkout` (la frase con 🔥), `push-native.test.mjs` (le due notifiche
 Android con il segno e il colore, mai l'icona dell'app); viste rosse togliendo la correzione.

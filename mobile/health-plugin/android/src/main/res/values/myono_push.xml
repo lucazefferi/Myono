@@ -2,6 +2,6 @@
 <resources>
     <!-- Il canale delle notifiche dei messaggi del coach (27/11), come lo vede l'atleta nelle impostazioni di Android. -->
     <string name="myono_coach_channel">Messaggi di Myono</string>
-    <!-- The colour Android gives the small icon and the app's name in a notification: the cyan of the app icon (14/12). -->
-    <color name="myono_notification">#FF3ACBFF</color>
+    <!-- The colour Android gives the small icon and the app's name in a notification: Myono's magenta (14/12, Luca: «col magenta non col ciano»). -->
+    <color name="myono_notification">#FFFF009F</color>
 </resources>
