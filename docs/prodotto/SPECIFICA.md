@@ -733,11 +733,14 @@ informativo senza vendor lock-in.
   Ognuno apre la sua sezione com'è, titolo compreso: Oggi la carta con la condizione e gli avvisi, Piano «Piano di
   allenamento», Allenamenti «Attività recenti» intera, Alimentazione la carta di oggi, Feed il feed (RF-22). Il cartiglio
   acceso è una forma sola con la carta sotto: la foto della carta resta grande e dov'era, sale solo il fondo, e la foto sfuma
-  in cima. Si cambia toccando un cartiglio o **scorrendo il dito dal bordo dello schermo**, a destra e a sinistra, come un
-  carosello (`home-tabs.js`; sulla home il gesto «indietro» dal bordo non c'è). La scheda aperta sta nell'indirizzo
+  in cima. **Le schede sono un carosello** (`home-tabs.js`): sono tutte nella pagina, il dito in un punto qualsiasi della carta
+  la trascina di lato con le vicine, che si vedono insieme mentre scorrono, e alzato si ferma sulla più vicina; il tocco su un
+  cartiglio fa scorrere fino a quella. Sulla home il gesto «indietro» dal bordo non c'è. La scheda aperta sta nell'indirizzo
   (`?tab=`), e un foglio aperto dall'indirizzo apre la scheda che lo contiene (`DashboardController.homeTab`). Senza script i
   cartigli sono collegamenti.
   > **[v4.792] (2026-12-14)** Fino a oggi la home era una colonna sola, dall'alto: le sezioni sono le stesse, una per scheda.
+  > **[v4.794] (2026-12-14)** Fino alla v1.31.26 il dito cambiava scheda solo partendo dal bordo dello schermo, una scheda
+  > alla volta, e il feed si caricava alla prima apertura.
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
   cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import, e dal 29/10 anche a un check-up,
   ai passi e al sonno arrivati dal telefono, a un pasto e agli obiettivi dei pasti [v4.299].

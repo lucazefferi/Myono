@@ -383,11 +383,13 @@ scritto come `name`, e il modulo parte), il campo di `data-catalog-for` (vuoto: 
 (`data-catalog-cards`). Una pagina nuova che lo usa ha il suo `#trend-slot` fuori da ogni bersaglio di scambio, e senza script il
 comando fa quello di prima. Le regole del filtro sono funzioni pure, provate in `mobile/tests/catalogo.test.mjs`.
 
-**Le schede della home hanno uno script loro, `home-tabs.js`** (14/12): il tocco su un cartiglio, il dito dal bordo dello
-schermo che cambia scheda (sulla home `indietro.js` non prende il bordo), il feed caricato alla prima apertura e la cornice
-che disegna bordo e ombra sotto la carta accesa. Si registra in `myonoPagina`, perché la home arriva senza ricaricare. Le
-regole del dito e dell'ordine sono funzioni pure, provate in `mobile/tests/home-tabs.test.mjs`. Un gesto nuovo dal bordo
-sulla home passa da lì, non da un ascolto suo.
+**Le schede della home hanno uno script loro, `home-tabs.js`, e sono un carosello** (14/12): tutte nella pagina, le chiuse
+accanto alla aperta e fuori dalla vista (`has-carousel`), il dito in un punto qualsiasi della carta che le trascina e le ferma
+sulla più vicina, il tocco su un cartiglio che scorre fino a quella, e una cornice per carta (bordo e ombra) che si muove con
+lei (sulla home `indietro.js` non prende il bordo). **A riposo la carta aperta non ha `transform`**, o i suoi fogli e la barra
+di salvataggio, che sono fissi, si aggancerebbero alla carta. Una cosa dentro una carta che ha un gesto di lato suo entra in
+`NOT_OURS`, o il dito la porta via con la carta. Si registra in `myonoPagina`, perché la home arriva senza ricaricare. Le
+regole del dito sono funzioni pure, provate in `mobile/tests/home-tabs.test.mjs`.
 
 **Il tocco su una piega passa da `pieghe.js`** (10/12): un ascolto solo sul documento, che fa clic sul comando della piega
 quando il dito cade sulla sua faccia. Uno script nuovo non scrive un suo «tocca la testata e apri»: segna la faccia con

@@ -125,9 +125,9 @@
       schiarisce di un gradino come ogni carta dentro una carta.
     */-->
     <!--/* THE TABS (14/12, Luca: «Mock ok implementa tutto»): five icons, overlapping like the tabs of a folder, the lit one
-         one piece with the card under it (the stylesheet cuts it, home-tabs.js lays the frame). Each opens its part of the home and nothing else; a
-         part that is not open stays in the page, hidden (`data-panel`), so its sheets still open. Plain links: without the
-         script the server opens the tab (DashboardController.homeTab). */-->
+         one piece with the card under it (the stylesheet cuts each card to its tab). Each opens its part of the home and nothing
+         else; every part is in the page (`data-panel`), and home-tabs.js lays them side by side as a carousel, with a frame
+         each. Plain links: without the script the server opens the tab and hides the rest (DashboardController.homeTab). */-->
     <nav class="home-tabs" data-home-tabs th:attr="aria-label=#{home.tabs}">
         <a class="home-tab" th:each="tab : ${ {'oggi', 'feed', 'piano', 'allenamenti', 'alimentazione'} }"
            th:classappend="${tab == homeTab} ? 'is-on'" th:attr="data-tab=${tab}, aria-label=#{'home.tab.' + ${tab}},
@@ -141,9 +141,14 @@
             </th:block>
         </a>
     </nav>
-    <div class="home-tab-frame" aria-hidden="true"></div>
-    <!--/* The feed (14/12): drawn here when the address opens its tab, otherwise fetched by home-tabs.js the first time the
-         tab opens - the home does not pay for it at every visit. */-->
+    <!--/* The line and the shadow of each part, one per tab: home-tabs.js sizes them and moves them with their part. */-->
+    <div class="home-tab-frame" data-for="oggi" aria-hidden="true"></div>
+    <div class="home-tab-frame" data-for="feed" aria-hidden="true"></div>
+    <div class="home-tab-frame" data-for="piano" aria-hidden="true"></div>
+    <div class="home-tab-frame" data-for="allenamenti" aria-hidden="true"></div>
+    <div class="home-tab-frame" data-for="alimentazione" aria-hidden="true"></div>
+    <!--/* The feed (14/12): drawn with the home, like every tab (Luca: «Le pagine devono essere tutte già caricate»); where the
+         controller has no feed, home-tabs.js fetches it as soon as the home is drawn. */-->
     <section class="card home-section home-feed" id="sezione-feed" data-panel="feed"
              th:attr="aria-label=#{home.tab.feed}">
         <th:block th:if="${feed != null}"><div th:replace="~{fragments/feed :: feed}"></div></th:block>

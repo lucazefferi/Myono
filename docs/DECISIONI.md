@@ -1155,6 +1155,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-14 (3) — «Segui», «Segui già» e la X di «Follower» cambiano la riga, senza ricaricare la pagina
 - 2026-12-14 (4) — Le notifiche su Android hanno il segno di Myono, e quella di un flame finisce con 🔥
 - 2026-12-14 (5) — Le schede in cima alla home, il feed «Tutti / Seguiti», e tempo e distanza tornano a chi guarda
+- 2026-12-14 (6) — Le schede della home sono un carosello: tutte nella pagina, il dito ovunque, due carte insieme mentre scorrono
 
 ### Mobile e integrazioni
 
@@ -61854,3 +61855,36 @@ le facce di «Seguiti»), vista rossa togliendo il controllo di `workouts_hidden
 flame, «Seguiti» vuoto) e `TheHomeOpensOnItsTabTest`, viste rosse rompendo il modulo e la lista delle schede;
 `mobile/tests/home-tabs.test.mjs` (il dito dal bordo, l'ordine, l'indirizzo), vista rossa invertendo il verso.
 
+## 2026-12-14 (6) — Le schede della home sono un carosello: tutte nella pagina, il dito ovunque, due carte insieme mentre scorrono
+
+**Chiesto**: Luca, sulla v1.31.26, *«Le pagine devono essere tutte già caricate e scorrere come un carosello [...] si devono
+vedere contemporaneamente le schede mentre scorrono e tocco anche non da bordo schermo»*.
+
+**Cosa c'era prima** (2026-12-14 (5)): una scheda alla volta, le altre nascoste; il dito cambiava scheda solo partendo dal
+bordo dello schermo, e la scheda nuova compariva a cose fatte. Il feed si caricava alla prima apertura del suo cartiglio.
+
+**Cosa cambia**:
+- **Tutto nella pagina**: il server disegna anche il feed con la home, sempre; dove non c'è (un errore), `home-tabs.js` lo
+  chiede subito, non al primo tocco.
+- **Le carte stanno in fila**: la scheda aperta è nella pagina, le altre accanto, alla sua altezza, fuori dalla vista
+  (`has-carousel` su `<main>`, che taglia quello che sporge con `overflow: clip`, così la pagina non si allarga né si allunga).
+- **Il dito, ovunque sulla carta**, la trascina di lato e le carte vicine entrano con lei: a metà se ne vedono due, ognuna
+  con il suo cartiglio, che scorre sulla fila. Alzato il dito si ferma sulla più vicina: oltre un quarto della larghezza, o
+  con un colpo veloce. Oltre la prima e l'ultima la carta segue un terzo del dito. Un movimento più in su che di lato scorre
+  la pagina, come prima.
+- **Il tocco su un cartiglio** fa scorrere le carte fino a quella, invece di cambiarla di colpo.
+- **Ogni carta ha la sua cornice** (bordo e ombra), che si muove con lei.
+
+**Cosa non si fa, di proposito**:
+- **Il dito non trascina le carte sopra quello che ha un gesto suo**: i caroselli dentro una carta, i grafici, le storie del
+  feed, i campi, le prese delle righe, l'agenda, i fogli aperti, e quello che scorre di lato per conto suo.
+- **Col mouse non si trascina**: al computer si tocca il cartiglio. Un trascinamento col mouse seleziona il testo.
+- **Mentre scorrono il cartiglio acceso è come gli altri**: la carta che se ne va si porta la sua linguetta, e una linguetta
+  accesa ferma nella fila mentre la carta sotto si sposta sarebbe staccata da lei.
+- **A riposo la carta aperta non ha un `transform`**: le cose fisse dentro (i fogli, la barra di salvataggio) si
+  aggancerebbero alla carta invece che allo schermo.
+- Sulla home il gesto «indietro» dal bordo (`indietro.js`) resta spento.
+
+**Prove**: `mobile/tests/home-tabs.test.mjs` (quando un movimento è di lato, dove si fermano le carte, il terzo oltre le
+estremità, l'indirizzo), vista rossa togliendo il verso al colpo veloce e la resistenza; il dito vero via CDP in Bento e
+Galassia: il trascinamento a metà con due carte, il tocco su un cartiglio, lo scorrimento in verticale che non cambia scheda.
