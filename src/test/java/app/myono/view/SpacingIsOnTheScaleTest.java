@@ -50,7 +50,9 @@ class SpacingIsOnTheScaleTest {
             // The dishes of the open plan reminder start under its text: the 36 of the icon and the 16 of the gap (10/12).
             "padding-left: 52px",
             // La scatola del carico a 360: «102,5» ci sta solo con 2 per lato.
-            "padding-inline: 2px");
+            "padding-inline: 2px",
+            // Il menu laterale largo 280 (12/12): 14 per lato, perche' le voci da 44 e la X stiano a filo della testata.
+            "padding: 4px 14px");
 
     /** Le misure ricavate che valgono in un foglio solo: altrove lo stesso valore e' una scelta, e va sulla scala. */
     private static final Map<Path, Set<String>> SOLO_IN = Map.of(

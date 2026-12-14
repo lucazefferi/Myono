@@ -183,11 +183,11 @@ class FigureStyleTest {
                 .contains("if (box.width <= 0) {");
         assertThat(js)
                 .as("anything else counts immediately, as it always did")
-                .contains("var cifreAttese = cifre.map(daAspettare);")
+                .contains("var cifreAttese = cifre.map(function (element, i) { return cifreAccanto[i] || daAspettare(element); });")
                 .contains("if (!osservatore || !aspetta) {");
         assertThat(js)
                 .as("la stessa prova governa anche i disegni, o le due strade divergono")
-                .contains("return !!osservatoreFigure && daAspettare(element);");
+                .contains("return figureAccanto[i] || (!!osservatoreFigure && daAspettare(element));");
         assertThat(js)
                 .as("prima tutte le misure, poi tutte le scritture: una misura dopo una scrittura reimpagina la "
                         + "pagina intera, a ogni cifra (01/10, il cambio di pagina lento)")

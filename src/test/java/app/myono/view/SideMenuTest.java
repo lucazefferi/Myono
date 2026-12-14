@@ -60,7 +60,7 @@ class SideMenuTest {
     private String entries() throws IOException {
         String drawer = drawer();
         return withoutComments(
-                drawer.substring(0, drawer.lastIndexOf("<span class=\"menu-sep\">")));
+                drawer.substring(0, drawer.lastIndexOf("<span class=\"menu-sep\"")));
     }
 
     /**
