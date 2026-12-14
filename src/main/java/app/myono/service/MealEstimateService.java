@@ -180,13 +180,17 @@ public class MealEstimateService {
             - "food": real food or drink in front of the camera - a plate, a bowl, a glass, a snack in
               the hand.
             - "label": the packaging or the nutrition label of a product.
+            - "receipt": a till receipt or an order slip from a restaurant, a fast food or a bar, listing
+              what the athlete bought and ate. Estimate every item on it in the standard portion of
+              that place (a "Crispy McBacon" is one McDonald's Crispy McBacon), counting the quantity
+              printed beside it; a drink called zero or light has no sugar.
             - "other": ANYTHING ELSE. A screenshot of a phone or computer screen, an app, a chart, a
               menu, a recipe, a shopping list, a diet plan, a written or printed list of foods, a
               person, a room. Words that NAME food are not food: a screenshot that lists "cod 180 g,
               potatoes 250 g" is "other", and you must not estimate the foods it lists.
             When "photo" is "other", reply exactly {"description":null,"photo":"other"}. When the
             athlete also typed what they ate, estimate from the typed words only if every image is
-            "food" or "label"; otherwise reply {"description":null,"photo":"other"}.
+            "food", "label" or "receipt"; otherwise reply {"description":null,"photo":"other"}.
             - No comment on the meal and no advice: the figures and the description, nothing else.
             """;
 
@@ -446,9 +450,10 @@ public class MealEstimateService {
     }
 
     /**
-     * Whether the model said the photographs show food or a label (10/12). Anything else - "other", no "photo" at all, a
-     * reply that does not read - is not a meal: with photos attached, the field is what the server checks, so its absence
-     * refuses rather than lets through.
+     * Whether the model said the photographs show food, a label or a receipt (10/12; the receipt since 14/12, Luca: «Mi ha
+     * sempre stimato dal resoconto McDonald perché ora non più??»). Anything else - "other", no "photo" at all, a reply that
+     * does not read - is not a meal: with photos attached, the field is what the server checks, so its absence refuses
+     * rather than lets through.
      */
     boolean photoShowsAMeal(String reply) {
         if (reply == null || reply.isBlank()) {
@@ -456,7 +461,7 @@ public class MealEstimateService {
         }
         try {
             String photo = json.readTree(theObjectIn(AiPhotoRules.stripFences(reply))).path("photo").asString("");
-            return "food".equals(photo) || "label".equals(photo);
+            return "food".equals(photo) || "label".equals(photo) || "receipt".equals(photo);
         } catch (RuntimeException unreadable) {
             return false;
         }
