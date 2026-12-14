@@ -392,7 +392,11 @@ una carta (un carosello, un grafico) tiene il suo con `overscroll-behavior-x: co
 script. Si registra in `myonoPagina`, perché la home arriva senza ricaricare. Le regole sono funzioni pure, provate in
 `mobile/tests/home-tabs.test.mjs`. **E una scatola che scorre non ha mai `pointer-events: none`** (14/12 notte, *«lo scorrimento in app non va
 proprio»*): Chromium la scorre lo stesso dal figlio che prende il dito, WebKit no. Quello che sta sotto e deve prendere un tocco lo
-trova lo script dalla posizione del dito (`tabUnder`).
+trova lo script dalla posizione del dito (`tabUnder`). **E niente `filter` su una cosa alta quanto una scheda che scorre** (15/12,
+*«Lo scorrimento di feed e attività recenti è pessimo»*): il `drop-shadow` sulla cornice di ogni scheda faceva fotogrammi da 83 ms;
+il filtro sta sulla striscia del cartiglio, il resto è bordo e ombra (`TheHomeScrollsLikeTheWeekTest`). **E una figura animata in
+una scheda accanto aspetta di entrare** (*«le animazioni partono solo per il fascicolo visionato»*): il modulo delle figure guarda
+anche se è a lato dello schermo (`beside` in `app.js`); una figura nuova con `data-when-seen` o `data-countup` è coperta da sé.
 
 **Nessuna barra di scorrimento, in nessuna scatola** (14/12, Davide: *«deve sparire ovunque»*): la regola è una, in cima ad
 `app.css`; una scatola nuova che scorre non ne scrive una sua.

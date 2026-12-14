@@ -119,7 +119,30 @@ class TheDrawerRendersTest {
         assertThat(icone).as("una per voce, piu' la X che chiude").isEqualTo(voci + 1);
     }
 
+    /**
+     * 15/12, Luca: «nel menu laterale di un utente che non ha spese admin ecc stia tutto in una schermata». Inside the app
+     * there is nothing to install: neither the install steps nor the separator above them are drawn.
+     */
+    @Test
+    @DisplayName("nell'app il menu non disegna il promemoria per installarla, né il filo sopra")
+    void theAppDrawerLeavesOutTheInstallSteps() throws Exception {
+        String inApp = drawerOf(render(AthleteType.HYBRID, "/dashboard", true));
+        assertThat(inApp).doesNotContain("class=\"menu-install\"").doesNotContain("class=\"menu-sep\"")
+                .contains("class=\"menu-foot\"");
+        String inBrowser = drawerOf(render(AthleteType.HYBRID, "/dashboard", false));
+        assertThat(inBrowser).contains("class=\"menu-install\"").contains("class=\"menu-sep\"");
+    }
+
+    private static String drawerOf(String html) {
+        int from = html.indexOf("<aside class=\"menu-panel\"");
+        return html.substring(from, html.indexOf("</aside>", from));
+    }
+
     private static String render(AthleteType tipo, String currentPath) throws Exception {
+        return render(tipo, currentPath, false);
+    }
+
+    private static String render(AthleteType tipo, String currentPath, boolean nativeApp) throws Exception {
         MockServletContext servletContext = new MockServletContext();
         GenericWebApplicationContext spring = new GenericWebApplicationContext(servletContext);
         spring.registerBean("webSecurityExpressionHandler",
@@ -158,7 +181,9 @@ class TheDrawerRendersTest {
             View view = views.resolveViewName("banco/cassetto", Locale.ITALIAN);
             MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
             MockHttpServletResponse response = new MockHttpServletResponse();
-            view.render(model(tipo, currentPath), request, response);
+            Map<String, Object> model = model(tipo, currentPath);
+            model.put("nativeApp", nativeApp);
+            view.render(model, request, response);
             return response.getContentAsString();
         } finally {
             SecurityContextHolder.clearContext();

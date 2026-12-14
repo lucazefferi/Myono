@@ -131,13 +131,7 @@
         <a class="home-tab" th:each="tab : ${ {'oggi', 'feed', 'piano', 'allenamenti', 'alimentazione'} }"
            th:classappend="${tab == homeTab} ? 'is-on'" th:attr="data-tab=${tab}, aria-label=#{'home.tab.' + ${tab}},
            aria-current=${tab == homeTab} ? 'page' : null" th:href="@{/dashboard(tab=${tab})}">
-            <th:block th:switch="${tab}">
-                <th:block th:case="'oggi'"><th:block th:replace="~{fragments/icons :: icon('home')}"></th:block></th:block>
-                <th:block th:case="'feed'"><th:block th:replace="~{fragments/icons :: icon('people')}"></th:block></th:block>
-                <th:block th:case="'piano'"><th:block th:replace="~{fragments/icons :: icon('calendar')}"></th:block></th:block>
-                <th:block th:case="'allenamenti'"><th:block th:replace="~{fragments/icons :: icon('add-activity')}"></th:block></th:block>
-                <th:block th:case="'alimentazione'"><th:block th:replace="~{fragments/icons :: icon('meal')}"></th:block></th:block>
-            </th:block>
+            <th:block th:replace="~{fragments/home-tab-icon :: icon(${tab})}"></th:block>
         </a>
     </nav>
     <!--/* The parts of the home, one slide each, in the order of the tabs (14/12 night, Davide: «il carosello fa schifo, non è
@@ -145,7 +139,8 @@
          them sideways with scroll-snap, like the week strip, and home-tabs.js only follows which one is in view. */-->
     <div class="home-track" data-home-track>
     <div class="home-slide" data-slide="oggi">
-    <div class="home-tab-frame" aria-hidden="true"></div>
+    <div class="home-tab-frame" aria-hidden="true"><span class="home-tab-cut"></span></div>
+    <span class="home-slide-ico" aria-hidden="true"><th:block th:replace="~{fragments/home-tab-icon :: icon('oggi')}"></th:block></span>
     <!--/* No «Oggi» title since 14/12 (Luca: «Togli OGGI e accorcia la card»): its tab says it, and the card is shorter. */-->
     <section class="card home-section" id="sezione-oggi" data-panel="oggi" th:attr="aria-label=#{home.section.today}">
     <div th:replace="~{fragments/readiness-hero :: hero}"></div>
@@ -440,7 +435,8 @@
     </section>
     </div>
     <div class="home-slide" data-slide="feed">
-    <div class="home-tab-frame" aria-hidden="true"></div>
+    <div class="home-tab-frame" aria-hidden="true"><span class="home-tab-cut"></span></div>
+    <span class="home-slide-ico" aria-hidden="true"><th:block th:replace="~{fragments/home-tab-icon :: icon('feed')}"></th:block></span>
     <!--/* The feed (14/12): drawn here when the address opens its tab; otherwise home-tabs.js fetches it as soon as the home
          is drawn, not at the first tap (Luca: «Le pagine devono essere tutte già caricate»), and the home does not pay for it. */-->
     <section class="card home-section home-feed" id="sezione-feed" data-panel="feed"
@@ -453,7 +449,8 @@
     </section>
     </div>
     <div class="home-slide" data-slide="piano">
-    <div class="home-tab-frame" aria-hidden="true"></div>
+    <div class="home-tab-frame" aria-hidden="true"><span class="home-tab-cut"></span></div>
+    <span class="home-slide-ico" aria-hidden="true"><th:block th:replace="~{fragments/home-tab-icon :: icon('piano')}"></th:block></span>
     <!--/* IL PIANO SOPRA ALL'ALIMENTAZIONE (Luca, 05/10: «sposta intero box piano di allenamento sopra a nutrizione»): la
          settimana, il giorno toccato con le sue carte, la gara e i due comandi vengono subito dopo le carte di oggi, e
          il monitor del cibo sotto di loro. Dal 30/09 era il contrario («sposta i box dei macro subito sotto gli
@@ -467,7 +464,8 @@
     </section>
     </div>
     <div class="home-slide" data-slide="allenamenti">
-    <div class="home-tab-frame" aria-hidden="true"></div>
+    <div class="home-tab-frame" aria-hidden="true"><span class="home-tab-cut"></span></div>
+    <span class="home-slide-ico" aria-hidden="true"><th:block th:replace="~{fragments/home-tab-icon :: icon('allenamenti')}"></th:block></span>
 
 
     <!--/*
@@ -538,7 +536,8 @@
     </section>
     </div>
     <div class="home-slide" data-slide="alimentazione">
-    <div class="home-tab-frame" aria-hidden="true"></div>
+    <div class="home-tab-frame" aria-hidden="true"><span class="home-tab-cut"></span></div>
+    <span class="home-slide-ico" aria-hidden="true"><th:block th:replace="~{fragments/home-tab-icon :: icon('alimentazione')}"></th:block></span>
     <!--/*
       Always here, for everybody. It used to be switched on by the weight goals or by the athlete
       already having logged something, which meant the one card that answers a question people ask

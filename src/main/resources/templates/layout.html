@@ -760,7 +760,9 @@
            th:text="#{menu.admin.costs}">Costs</a>
     </details>
 
-    <span class="menu-sep"></span>
+    <!--/* 15/12, Luca: «nel menu laterale di un utente [...] stia tutto in una schermata». Inside the app there is nothing to
+         install, so neither the separator nor the install steps are drawn: the foot's own line closes the list. */-->
+    <span class="menu-sep" th:unless="${nativeApp == true}"></span>
 
     <!--/*
       Il promemoria: Myono si installa, e si installa da qui.
@@ -780,7 +782,7 @@
       standalone, e app.css lo toglie. Nessuno stato da salvare e niente da spuntare - la cosa
       stessa che il promemoria chiede di fare e' cio' che lo spegne.
     */-->
-    <div class="menu-install">
+    <div class="menu-install" th:unless="${nativeApp == true}">
         <p class="menu-install-title" th:text="#{menu.install}">Put Myono on your home screen</p>
         <ul class="menu-install-steps">
             <th:block th:replace="~{fragments/app-install :: steps}"></th:block>

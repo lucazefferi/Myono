@@ -389,7 +389,7 @@ class AppInstallTest {
         String drawer = layout.substring(
                 layout.indexOf("<aside class=\"menu-panel\""), layout.indexOf("</aside>"));
 
-        assertThat(drawer).contains("<div class=\"menu-install\">").contains("#{menu.install}");
+        assertThat(drawer).contains("<div class=\"menu-install\"").contains("#{menu.install}");
         assertThat(drawer)
                 .as("the same three lines the vetrina shows, not a second copy of them")
                 .contains("~{fragments/app-install :: steps}");
@@ -399,7 +399,7 @@ class AppInstallTest {
         // Il cassetto adesso ha dei gruppi che si aprono - l'atleta li ha chiesti, e SideMenuTest
         // dice a quali condizioni reggono. Questo promemoria non e' uno di quelli: sta sotto
         // l'ultimo filo, col piede del menu, e resta una riga aperta che si legge e basta.
-        assertThat(drawer.substring(drawer.lastIndexOf("<span class=\"menu-sep\">")))
+        assertThat(drawer.substring(drawer.lastIndexOf("<span class=\"menu-sep\"")))
                 .as("il promemoria non si piega: e' una notizia, non un gruppo")
                 .doesNotContain("<details");
 

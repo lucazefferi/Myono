@@ -269,7 +269,7 @@ mostra la sezione com'è, titolo compreso (tranne «Oggi», dal 14/12: il titolo
 `DashboardController.homeTab`, o arriva aperto dentro una scheda nascosta. Il ritaglio di ogni carta sotto il suo
 cartiglio è un `clip-path` scritto in percentuali e punti (i punti stanno nella regola, per ognuno dei cinque cartigli), e la
 foto della carta non si sposta né si ingrandisce: sale solo il fondo (DECISIONI 2026-12-14 (5)). **Dal 14/12 sera le schede
-sono un carosello**, tutte nella pagina: una sezione nuova si disegna con la home, mai al primo tocco (DECISIONI 2026-12-14 (6)); **e dal 14/12 notte lo scorre il browser** (Davide: *«Quello della settimana va bene fallo identico»*): una sezione nuova è una `.home-slide` della pista, con la sua `.home-tab-frame`, nell'ordine dei cartigli (DECISIONI 2026-12-14 (9)).
+sono un carosello**, tutte nella pagina: una sezione nuova si disegna con la home, mai al primo tocco (DECISIONI 2026-12-14 (6)); **e dal 14/12 notte lo scorre il browser** (Davide: *«Quello della settimana va bene fallo identico»*): una sezione nuova è una `.home-slide` della pista, con la sua `.home-tab-frame`, nell'ordine dei cartigli (DECISIONI 2026-12-14 (9)); **e dal 15/12 con la sua icona sul cartiglio** (`.home-slide-ico` e `fragments/home-tab-icon`, accesa solo a scheda ferma; DECISIONI 2026-12-15 (1)).
 **E gli avvisi della home stanno sotto «Oggi»** (06/12, Luca: *«Confermo avvisi sotto alla scheda con condizione»*), **e dal
 14/12 dentro la sua carta**, in `.today-notices` (*«I messaggi sempre sulla scheda di oggi»*: sotto la carta li vedeva ogni
 scheda del carosello): un avviso nuovo della home va lì dentro, dopo `skip-box :: skipBox`, non in cima; quelli del guscio la pagina li chiama con `layout :: setupBanners(true)`

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--/* The icon of a home tab: on the row of tabs, and on the cut of its slide, which carries it while the cards slide
+     (15/12, Luca: «I fascicoli devono portarsi già la loro icona nel cartiglio, che si illumina appena entra in posizione»). */-->
+<th:block th:fragment="icon(tab)" th:switch="${tab}">
+    <th:block th:case="'oggi'"><th:block th:replace="~{fragments/icons :: icon('home')}"></th:block></th:block>
+    <th:block th:case="'feed'"><th:block th:replace="~{fragments/icons :: icon('people')}"></th:block></th:block>
+    <th:block th:case="'piano'"><th:block th:replace="~{fragments/icons :: icon('calendar')}"></th:block></th:block>
+    <th:block th:case="'allenamenti'"><th:block th:replace="~{fragments/icons :: icon('add-activity')}"></th:block></th:block>
+    <th:block th:case="'alimentazione'"><th:block th:replace="~{fragments/icons :: icon('meal')}"></th:block></th:block>
+</th:block>
+</body>
+</html>
