@@ -154,12 +154,20 @@ public class HealthStepsService {
     }
 
     /**
-     * Le calorie di oggi come le ha sommate il telefono (20/10, V168), o vuoto: a pilota spento, o senza una lettura di oggi
-     * che le porti. La bandiera si legge qui, come per i passi della home.
+     * The day's calories as the phone summed them (V168), or empty with the pilot off or no reading of that day. A day whose
+     * reading brought the resting calories and no active ones, from a phone that does send them, is zero active: Health has no
+     * active sample yet on a rest day, and its sum is absent rather than zero (14/12, «0 kcal, in arrivo dal telefono»).
      */
     @Transactional(readOnly = true)
     public java.util.Optional<HealthStepsRepository.DayEnergy> energyOf(UUID userId, LocalDate day) {
-        return enabled ? repository.energyOf(userId, day) : java.util.Optional.empty();
+        if (!enabled) {
+            return java.util.Optional.empty();
+        }
+        var read = repository.energyOf(userId, day);
+        if (read.isPresent() || !repository.sendsEnergySince(userId, day.minusDays(7))) {
+            return read;
+        }
+        return repository.basalOf(userId, day).map(basal -> new HealthStepsRepository.DayEnergy(0, basal));
     }
 
     /**

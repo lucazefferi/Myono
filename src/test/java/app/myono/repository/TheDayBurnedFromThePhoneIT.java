@@ -66,6 +66,17 @@ class TheDayBurnedFromThePhoneIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
+    @DisplayName("un giorno di riposo porta il riposo senza le attive (14/12)")
+    void aRestDayCarriesTheBasalAlone() {
+        steps.save(athlete, "HEALTHKIT", "Europe/Rome", Instant.parse("2026-10-20T11:30:00Z"),
+                List.of(new HealthStepsUpload.Day(today, 3100, null, 947)));
+
+        assertThat(steps.energyOf(athlete, today)).isEmpty();
+        assertThat(steps.basalOf(athlete, today)).contains(947);
+        assertThat(steps.basalOf(athlete, today.minusDays(1))).isEmpty();
+    }
+
+    @Test
     @DisplayName("i passi di un giorno sono la lettura più recente di quel giorno, mai una somma fra due telefoni")
     void theStepsOfOneDay() {
         steps.save(athlete, "HEALTHKIT", "Europe/Rome", Instant.parse("2026-10-21T07:00:00Z"),

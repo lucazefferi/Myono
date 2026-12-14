@@ -4546,7 +4546,8 @@ informativo senza vendor lock-in.
   > allenamenti arrivati dal telefono sono già dentro e non si contano due volte (**[v4.577]** dal 20/11 le attive del giorno non
   > valgono meno di quegli allenamenti: Salute può lasciarli fuori dalla sua somma; **[v4.580]** la somma provata la sera del
   > 20/11 è tornata indietro il 21/11). Senza la giornata di oggi, quando il
-  > telefono la manda di solito, la carta conta gli allenamenti e dice «in arrivo dal telefono». Le calorie di un
+  > telefono la manda di solito, la carta conta gli allenamenti e dice «in arrivo dal telefono» (**[v4.790]** dal 14/12 una
+  > giornata arrivata con il solo riposo è zero attive, non in ritardo: in un giorno di riposo Salute non ha la somma). Le calorie di un
   > allenamento sono il totale, attive più riposo, **uguale su iPhone e Android**: da Apple Salute dalle statistiche
   > dell'allenamento (iOS 16; il campo di prima arrivava vuoto), da Health Connect il totale (erano le sole attive)
   > (`docs/DECISIONI.md`, 2026-10-20 (2)).

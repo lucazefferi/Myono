@@ -1187,6 +1187,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-10-20 (1) — Nell'app su iPhone la barra di Myono lascia il posto all'ora e alla batteria
 - 2026-10-23 (8) — Con l'iPhone in orizzontale la tacca non copre il menu, la corsa e i fogli
 - 2026-10-20 (2) — Le calorie del giorno arrivano dal telefono: la carta dice «Bruciate oggi» e il monitor toglie le attive del giorno
+- 2026-12-14 — Un giorno di riposo è zero calorie attive, non «in arrivo dal telefono»
 - 2026-10-20 (3) — Il consenso al testo nuovo fermava la lettura senza dirlo, e la home non lo chiede
 - 2026-10-20 (4) — I permessi della salute: i popup di sistema, una volta per dato, e mai una conferma nostra
 - 2026-10-20 (5) — L'obiettivo calorico resta quello del profilo: quello che si brucia si mangia in più
@@ -61639,3 +61640,26 @@ un segno grafico»*: la sola forma della linea, senza assi né numeri.
 **Prove**: `ProfileRecapServiceTest`, `TheProfileRecapRendersTest`, `PeopleWorkoutsGateTest`,
 `ProfileRecapReadsIT` (chi non è seguito, il blocco, gli account non attivi, la telemetria di un altro utente), viste rosse
 togliendo il controllo; `ProfilePhotoServiceTest` sui 768.
+
+## 2026-12-14 — Un giorno di riposo è zero calorie attive, non «in arrivo dal telefono»
+
+Davide, 14/12 alle 12:37, a riposo: la Home diceva «Bruciate in allenamento 0 kcal · in arrivo dal telefono» e sotto «Le
+calorie di oggi non sono ancora arrivate: refresha l'app del dispositivo», mentre Salute aveva «Movimento 0 kcal» e il
+riposo a 947 kcal alle 12:32 (*«Perché Dio porco maledetto?»*). Le calorie erano arrivate: senza un campione attivo la
+somma di Salute non è zero, è **assente** (`HKStatisticsQuery` non ha una somma da dare, e Health Connect fa lo stesso), e il
+telefono mandava il giorno con il solo riposo. Il server cercava la giornata solo fra le letture con le attive, non la
+trovava, e diceva «non ancora arrivate» perché quel telefono le aveva mandate nei sette giorni prima.
+
+Ora una lettura di oggi con il riposo e senza le attive, da un telefono che le attive le manda, vale **zero attive**
+(`HealthStepsService.energyOf`, `HealthStepsRepository.basalOf`): la carta diventa «Bruciate oggi» con le attive a zero e il
+riposo contato fino a adesso, e l'avviso sotto le caselle non c'è. Vale per chi ha già l'app, senza una build nuova.
+
+- Non si fa: il telefono che manda 0 al posto del vuoto. Lo stesso risultato con una build e due store da aspettare, e il
+  vuoto resta come lo legge il server per chi non ha dato il permesso delle attive.
+- Il caso che resta: un telefono che ha mandato il riposo prima delle attive dello stesso minuto mostra zero fino alla
+  lettura dopo. L'orologio scrive le due insieme, quindi non lo si insegue.
+- Un telefono che le attive non le ha mai mandate (permesso negato) resta com'era: niente giornata, la carta conta gli
+  allenamenti.
+
+**Prove**: `HealthStepsServiceTest.aRestDayIsZeroActiveNotLate`, vista rossa senza la correzione;
+`TheDayBurnedFromThePhoneIT.aRestDayCarriesTheBasalAlone` sulla query nuova.
