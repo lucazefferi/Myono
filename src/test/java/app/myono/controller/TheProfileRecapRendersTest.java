@@ -18,6 +18,7 @@ import app.myono.dto.LastSessionCard;
 import app.myono.dto.PeopleMe;
 import app.myono.dto.Person;
 import app.myono.dto.ProfileRecap;
+import app.myono.dto.WorkoutFires;
 import app.myono.model.SportType;
 import app.myono.service.PeopleService;
 import app.myono.service.PeopleService.Tab;
@@ -26,8 +27,9 @@ import app.myono.view.TemplatePages;
 
 /**
  * Another athlete's training on their profile (13/12), with the real templates: the age and the sports, a run with its
- * heart-rate line and its km, a run without the heart with the km only, «Tutti gli allenamenti» and its page; the follower
- * count beside every name, and «Tutti» with every athlete ten to a page.
+ * heart-rate line, a run without the heart with nothing on the right, never a km, a time or a source (Luca, 13/12: «dati
+ * troppo specifici»), «Tutti gli allenamenti» and its page; the follower count beside every name, and «Tutti» with every
+ * athlete ten to a page.
  */
 class TheProfileRecapRendersTest {
 
@@ -51,7 +53,7 @@ class TheProfileRecapRendersTest {
     }
 
     @Test
-    @DisplayName("chi segue vede età, discipline, la linea del battito accanto ai km e «Tutti gli allenamenti»")
+    @DisplayName("chi segue vede età, discipline, il giorno e la linea del battito, mai km, ora o fonte, e «Tutti gli allenamenti»")
     void theRecap() {
         LastSessionCard withHeart = run(6000).withHeart(HEART);
         LastSessionCard without = run(7400);
@@ -63,8 +65,27 @@ class TheProfileRecapRendersTest {
         assertThat(page).contains("32 anni").contains("Hyrox");
         assertThat(page.split("class=\"follow-workout-heart\"", -1)).as("una linea sola, sulla corsa che ha il battito")
                 .hasSize(2);
-        assertThat(page).contains(HEART.path()).contains("6,0").contains("7,4");
+        assertThat(page).contains(HEART.path()).contains("13 dic");
+        assertThat(page).doesNotContain("6,0").doesNotContain("7,4").doesNotContain(" km")
+                .doesNotContain("07:10").doesNotContain("last-session-source");
         assertThat(page).contains("/persone/p/0123456789ab/allenamenti");
+    }
+
+    @Test
+    @DisplayName("sotto ogni allenamento la fiammella: accesa con «Tu e altri 2» dove l'hai messa, spenta dove no")
+    void theFlames() {
+        LastSessionCard given = run(6000).withHeart(HEART);
+        LastSessionCard notYet = run(7400);
+        Map<String, Object> model = model(marco(true));
+        model.put("recap", new ProfileRecap(true, 32, List.of("RUNNING"), List.of(given, notYet), false));
+        model.put("fires", Map.of(given.activity().id(), new WorkoutFires(3, true, List.of("Anna", "Marco"))));
+
+        String page = TemplatePages.main("people/profile", model);
+
+        assertThat(page.split("class=\"follow-fire\"", -1)).as("una fiammella per allenamento").hasSize(3);
+        assertThat(page).contains("/persone/p/0123456789ab/allenamenti/" + given.activity().id() + "/fiamma")
+                .contains("Tu e altri 2").contains("aria-pressed=\"true\"").contains("aria-pressed=\"false\"");
+        assertThat(page).contains("name=\"back\" value=\"/persone/p/0123456789ab\"");
     }
 
     @Test

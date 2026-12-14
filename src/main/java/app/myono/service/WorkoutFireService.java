@@ -1,0 +1,69 @@
+package app.myono.service;
+
+import java.time.Duration;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import app.myono.dto.Person;
+import app.myono.dto.WorkoutFires;
+import app.myono.repository.WorkoutFireRepository;
+import app.myono.util.RateLimiter;
+
+/**
+ * The flames on a followed athlete's workout (14/12, Luca: «le fiammelle tipo like, tu e altri 11»): a tap gives one, a
+ * second tap takes it back. Only a follower gives one ({@link ProfileRecapService#mayWatch}), and the INSERT checks it
+ * again with the workout's owner.
+ */
+@Service
+public class WorkoutFireService {
+
+    /** Taps on flames in an hour, at most: a finger on a list does not reach it, a script does. */
+    public static final long PER_HOUR = 120;
+
+    /** What a tap came to. */
+    public enum Tapped {
+        DONE, NOT_THERE, TOO_MANY
+    }
+
+    /** The answer to a tap: what it came to and the flames as they are now. */
+    public record Tap(Tapped tapped, WorkoutFires fires) {
+    }
+
+    private final WorkoutFireRepository fires;
+    private final RateLimiter limits;
+
+    public WorkoutFireService(WorkoutFireRepository fires, RateLimiter limits) {
+        this.fires = fires;
+        this.limits = limits;
+    }
+
+    /** Gives the viewer's flame to the person's workout, or takes it back if it was there. */
+    @Transactional
+    public Tap tap(UUID viewer, Person person, UUID activityId) {
+        if (!ProfileRecapService.mayWatch(person) || person.id().equals(viewer)) {
+            return new Tap(Tapped.NOT_THERE, WorkoutFires.NONE);
+        }
+        if (!limits.tryConsumeFor(viewer, "workout-fire", PER_HOUR, Duration.ofHours(1))) {
+            return new Tap(Tapped.TOO_MANY, of(viewer, activityId));
+        }
+        if (!fires.take(viewer, person.id(), activityId) && !fires.give(viewer, person.id(), activityId)) {
+            return new Tap(Tapped.NOT_THERE, WorkoutFires.NONE);
+        }
+        return new Tap(Tapped.DONE, of(viewer, activityId));
+    }
+
+    /** The flames of each workout as the viewer sees them, in one read; a workout with none is not in the map. */
+    public Map<UUID, WorkoutFires> of(UUID viewer, Collection<UUID> activityIds) {
+        return fires.of(viewer, activityIds);
+    }
+
+    private WorkoutFires of(UUID viewer, UUID activityId) {
+        return Optional.ofNullable(fires.of(viewer, List.of(activityId)).get(activityId)).orElse(WorkoutFires.NONE);
+    }
+}

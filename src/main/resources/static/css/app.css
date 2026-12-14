@@ -23442,9 +23442,6 @@ html.is-typing .actions-bar { visibility: hidden; }
 .follow-recent .follow-workout { padding-bottom: 0; }
 .follow-recent .follow-workout > .record-tile.last-session-row { border-bottom: 0; border-radius: 16px; }
 .follow-recent .follow-workout:first-of-type { margin-top: 16px; }
-/* As in the mock, the day, the time and where it came from on one line: «10 DIC · 18:40 · MYONO». */
-.follow-recent .follow-workout .last-session-source { flex-basis: auto; }
-.follow-recent .follow-workout .last-session-source::before { content: "\00b7\00a0"; }
 .follow-recent .follow-workout .record-open { padding: 16px 0 16px 8px; }
 /* The face on another athlete's profile opens it large (13/12, Luca: «Devo poter cliccare e vedere immagine profilo
    estesa»). The picture is kept at 256 pixels on its longest side, so it is shown no larger than that. */
@@ -23469,7 +23466,7 @@ dialog.photo-view {
 .follow-name-line .record-what { flex: 0 1 auto; }
 .follow-count { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; color: var(--mut); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .follow-count .ico { display: block; width: 16px; height: 16px; }
-/* The heart-rate line of a followed athlete's run is the red of the heart pages («rosso», 09/12), the km beside it. */
+/* The heart-rate line of a followed athlete's run is the red of the heart pages («rosso», 09/12), with no numbers. */
 .follow-workout-heart { display: block; width: 48px; height: 24px; flex: 0 0 auto; }
 .follow-workout-heart path {
   fill: none;
@@ -23479,3 +23476,23 @@ dialog.photo-view {
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
+/* The flame under a followed athlete's workout (14/12, Luca: «le fiammelle tipo like, tu e altri 11»): the flame with
+   its count and who gave them, one line under the row. Orange when the viewer gave one, in every palette (as in the mock
+   Luca approved). Not a house button: a flame with a number, like the counts beside a name. */
+.follow-fire { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; padding: 0 8px 8px; }
+.follow-fire > button.follow-fire-button,
+.follow-fire > button.follow-fire-button:active {
+  display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; width: auto; min-width: 44px; min-height: 44px;
+  margin: 0; padding: 0 8px; border: 0; border-radius: var(--r-button); background: none; box-shadow: none;
+  color: var(--mut); font-size: 15px; font-variant-numeric: tabular-nums;
+}
+.follow-fire > button.follow-fire-button .ico { display: block; width: 22px; height: 22px; }
+.follow-fire > button.follow-fire-button.is-on { color: #ff7a1a; }
+.follow-fire > button.follow-fire-button.is-on .ico { fill: currentColor; }
+.follow-fire-who { flex: 1 1 0; min-width: 0; overflow: hidden; color: var(--mut); font-size: 13px; white-space: nowrap; text-overflow: ellipsis; }
+/* On the athlete's own workout the flames are read only (14/12): orange, the count beside, under the row. */
+.follow-fire.is-seen { padding: 8px 16px 0; }
+.follow-fire-count-seen { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; color: #ff7a1a; font-size: 15px; font-variant-numeric: tabular-nums; }
+.follow-fire-count-seen .ico { display: block; width: 20px; height: 20px; fill: currentColor; }
+.last-session-mini-fire { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; color: #ff7a1a; font-size: 13px; font-variant-numeric: tabular-nums; }
+.last-session-mini-fire .ico { display: block; width: 16px; height: 16px; fill: currentColor; }

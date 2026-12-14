@@ -9,12 +9,15 @@
     <title th:text="${person.name()}">Marco Rossi</title>
 </head>
 <body>
-<main class="app-shell people-page" th:with="who=${person}, w=${workouts}">
+<main class="app-shell people-page" th:with="who=${person}, w=${workouts},
+                                             fireBack=${'/persone/p/' + person.code() + '/allenamenti?pagina=' + workouts.page()}">
     <div th:replace="~{fragments/back-link :: back(@{/persone/p/{c}(c=${who.code()})})}">Back.</div>
 
     <header class="page-top">
         <h1 class="page-title" th:text="${who.name()}">Marco Rossi</h1>
     </header>
+    <div class="alert alert-notice" role="status" data-arrive-here th:if="${peopleRefused != null}"
+         th:text="#{${peopleRefused}}">Not now.</div>
 
     <section class="card home-section follow-recent" aria-labelledby="follow-all-title">
         <h2 class="home-section-title" id="follow-all-title" th:text="#{lastSession.allHistory}">All workouts</h2>

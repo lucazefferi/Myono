@@ -32,7 +32,7 @@ class PeoplePhotoTest {
     private final ProfilePhotoService photos = mock(ProfilePhotoService.class);
     private final CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
     private final PeopleController controller = new PeopleController(people, photos,
-            mock(app.myono.service.ProfileRecapService.class), currentUser);
+            mock(app.myono.service.ProfileRecapService.class), mock(app.myono.service.WorkoutFireService.class), currentUser);
     private final UUID viewer = UUID.randomUUID();
     private final UUID marco = UUID.randomUUID();
 

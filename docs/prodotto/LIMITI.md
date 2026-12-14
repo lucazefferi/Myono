@@ -303,6 +303,7 @@ l'admin **«Senza limiti»** non ha né le corsie né il mese, solo il suo tetto
 | «Follower»: seguire, smettere, togliere, bloccare | ogni azione su una persona, per atleta, in un'ora (dal 13/12) | `PeopleService.ACTS_AN_HOUR = 120` | 120 |
 | «Follower»: ricerche al minuto | ricerche per il nome dell'iscrizione, per atleta (dal 13/12) | `PeopleService.SEARCHES_A_MINUTE = 30` | 30 |
 | «Follower»: persone seguite | al più, per atleta; il conto sta nella query che scrive il follow (dal 13/12) | `FollowRepository.MOST_FOLLOWED = 500` | 500 |
+| «Follower»: fiammelle | tocchi su una fiammella (metterla o toglierla), per atleta, in un'ora (dal 14/12) | `WorkoutFireService.PER_HOUR = 120` | 120 |
 
 - **I due tetti dell'applicazione si annunciano** (dal 14/11): una riga `SECURITY` WARN quando le chiamate o i token
   passano l'`AiBudgetGuard.ALARM_PERCENT = 80` per cento, e una quando arrivano al tetto, una volta per soglia ogni

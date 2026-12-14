@@ -30,7 +30,8 @@ class PeopleWorkoutsGateTest {
     private final ProfileRecapService recaps = mock(ProfileRecapService.class);
     private final CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
     private final PeopleController controller =
-            new PeopleController(people, mock(ProfilePhotoService.class), recaps, currentUser);
+            new PeopleController(people, mock(ProfilePhotoService.class), recaps,
+                    mock(app.myono.service.WorkoutFireService.class), currentUser);
     private final UUID viewer = UUID.randomUUID();
 
     private void sees(Person person) {
@@ -54,6 +55,7 @@ class PeopleWorkoutsGateTest {
     void aFollower() {
         Person marco = new Person(UUID.randomUUID(), "0123456789ab", "Marco", true, false, false, null, null, 0);
         sees(marco);
+        when(recaps.workouts(viewer, marco, 2)).thenReturn(new ProfileRecapService.WorkoutsPage(java.util.List.of(), 2, false));
 
         assertThat(controller.workouts("0123456789ab", "2", new ExtendedModelMap())).isEqualTo("people/workouts");
         verify(recaps).workouts(viewer, marco, 2);

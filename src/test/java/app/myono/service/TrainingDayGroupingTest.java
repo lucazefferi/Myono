@@ -64,7 +64,8 @@ class TrainingDayGroupingTest {
         when(users.getProfile(any())).thenThrow(new IllegalStateException("no profile"));
         return new LastSessionsService(activities, mock(WorkoutSessionRepository.class),
                 mock(HeartRateZoneCalculator.class), users, results, clock, planned, muscles,
-                mock(app.myono.repository.TelemetryQueryRepository.class));
+                mock(app.myono.repository.TelemetryQueryRepository.class),
+                mock(app.myono.repository.WorkoutFireRepository.class));
     }
 
     private final app.myono.repository.PlannedSessionRepository planned =

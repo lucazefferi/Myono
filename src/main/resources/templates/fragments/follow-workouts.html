@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <!--
-  The workouts another athlete sees on a profile (13/12): the home's folded rows («Il giorno prima»), never their tiles. The
-  sport, its name, the day and the time and where it came from; on the right the muscles of a gym workout, and for the rest
-  the line of the heart rate with the km beside it (Luca: «Km e battito, così se non c'è battito ci sono comunque i km»),
-  or the duration where there is no distance. Not a link: a follower has no page of somebody else's workout.
+  The workouts another athlete sees on a profile (13/12): the home's folded rows, never their tiles. Only the sport, the day
+  and the preview on the right: the muscles of a gym workout, the line of the heart rate for the rest, no numbers. Since the
+  evening of 13/12 there are no km, time, source or own name (Luca: «dati troppo specifici»: a trainer would follow his
+  clients for free instead of paying for the trainer's plan). Not a link: a follower has no page of somebody else's workout.
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
@@ -15,10 +15,9 @@
             </span>
             <span class="record-head">
                 <span class="record-what"
-                      th:text="${block.ownName()} ?: #{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}">Run</span>
+                      th:text="#{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}">Run</span>
                 <span class="record-sub last-session-sub">
-                    <span th:text="${when.format(block.activity().startTime(), 'd MMM')} + ' · ' + ${when.format(block.activity().startTime(), 'HH:mm')}">10 dic · 07:10</span>
-                    <span class="last-session-source" th:text="#{${block.activity().sourceKey()}}">Garmin</span>
+                    <span th:text="${when.format(block.activity().startTime(), 'd MMM')}">10 dic</span>
                 </span>
             </span>
         </div>
@@ -30,14 +29,49 @@
                 <path th:each="shape : ${map.shapes(view, false)}" th:attr="d=${shape.path()}, fill=${shape.colour()}"/>
             </svg>
         </div>
-        <span class="follow-workout-figure" th:if="${block.muscles() == null}">
-            <svg class="follow-workout-heart" th:if="${block.heart() != null}" xmlns="http://www.w3.org/2000/svg"
+        <span class="follow-workout-figure" th:if="${block.muscles() == null and block.heart() != null}">
+            <svg class="follow-workout-heart" xmlns="http://www.w3.org/2000/svg"
                  aria-hidden="true" preserveAspectRatio="none" th:attr="viewBox=${block.heart().viewBox()}">
                 <path th:attr="d=${block.heart().path()}"/>
             </svg>
-            <span th:text="${block.activity().distanceMeters() != null} ? ${#numbers.formatDecimal(block.activity().distanceMeters() / 1000.0, 1, 1)} + ' km' : (${block.showsDuration()} ? ${block.describeDuration()} : '')">6,0 km</span>
         </span>
     </div>
+    <th:block th:with="fireCode=${who.code()}, fireId=${block.activity().id()},
+                       fire=${fires != null and fires.containsKey(block.activity().id())} ? ${fires.get(block.activity().id())} : ${T(app.myono.dto.WorkoutFires).NONE}">
+        <form th:replace="~{fragments/follow-workouts :: fire}"></form>
+    </th:block>
 </div>
+
+<!--/*
+  The flame under a followed athlete's workout (14/12, Luca: «le fiammelle tipo like, tu e altri 11»): the button with the
+  count, and who gave them. A tap gives the viewer's flame or takes it back; with the script only this form is swapped,
+  without it the page comes back. Parameterless, with fireCode, fireId and fire in the model: the controller returns it.
+*/-->
+<form th:fragment="fire" class="follow-fire" method="post"
+      th:id="'fire-' + ${fireId}"
+      th:action="@{'/persone/p/' + ${fireCode} + '/allenamenti/' + ${fireId} + '/fiamma'}"
+      th:hx-post="@{'/persone/p/' + ${fireCode} + '/allenamenti/' + ${fireId} + '/fiamma'}"
+      hx-target="this" hx-swap="outerHTML">
+    <input type="hidden" name="back" th:value="${fireBack}">
+    <button type="submit" class="follow-fire-button" th:classappend="${fire.mine()} ? 'is-on'"
+            th:attr="aria-pressed=${fire.mine()}, aria-label=#{${fire.mine()} ? 'fire.take' : 'fire.give'}">
+        <span th:replace="~{fragments/icons :: icon('flame')}"></span>
+        <span class="follow-fire-count" th:if="${fire.count() > 0}" th:text="${fire.count()}">12</span>
+    </button>
+    <span class="follow-fire-who" th:if="${fire.key() != null}"
+          th:text="${#messages.msgWithParams(fire.key(), fire.args())}">Tu e altri 11</span>
+</form>
+
+<!--/*
+  The same flames on the athlete's own workout, on the home (14/12): who gave them, not a button. Reads `fire`.
+*/-->
+<p th:fragment="fireSeen" class="follow-fire is-seen">
+    <span class="follow-fire-count-seen" th:attr="aria-label=#{fire.count(${fire.count()})}">
+        <span th:replace="~{fragments/icons :: icon('flame')}"></span>
+        <span th:text="${fire.count()}" aria-hidden="true">12</span>
+    </span>
+    <span class="follow-fire-who" th:if="${fire.key() != null}"
+          th:text="${#messages.msgWithParams(fire.key(), fire.args())}">Anna e altri 11</span>
+</p>
 </body>
 </html>

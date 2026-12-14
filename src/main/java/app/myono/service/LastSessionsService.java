@@ -93,12 +93,13 @@ public class LastSessionsService {
     private final app.myono.repository.PlannedSessionRepository planned;
     private final MuscleWork muscles;
     private final app.myono.repository.TelemetryQueryRepository telemetry;
+    private final app.myono.repository.WorkoutFireRepository fires;
 
     public LastSessionsService(ActivityQueryRepository activities,
             WorkoutSessionRepository sessions,
             HeartRateZoneCalculator zones, UserService users, AthleteResultService results,
             AthleteClock clock, app.myono.repository.PlannedSessionRepository planned, MuscleWork muscles,
-            app.myono.repository.TelemetryQueryRepository telemetry) {
+            app.myono.repository.TelemetryQueryRepository telemetry, app.myono.repository.WorkoutFireRepository fires) {
         this.activities = activities;
         this.sessions = sessions;
         this.zones = zones;
@@ -108,6 +109,7 @@ public class LastSessionsService {
         this.planned = planned;
         this.muscles = muscles;
         this.telemetry = telemetry;
+        this.fires = fires;
     }
 
     /**
@@ -164,6 +166,7 @@ public class LastSessionsService {
 
         withMuscles(userId, byDay, profile);
         withHeart(userId, byDay);
+        withFires(userId, byDay);
 
         // The races and tests that have ended inside the same window, by their day.
         Map<LocalDate, List<AthleteEventView>> racesByDay = new LinkedHashMap<>();
@@ -296,6 +299,21 @@ public class LastSessionsService {
         java.math.BigDecimal lifted = sessions.volumeLifted(workout.inAppSessionId(), userId);
         return lifted == null ? 0
                 : lifted.setScale(0, java.math.RoundingMode.HALF_UP).intValue();
+    }
+
+    /** The flames the athlete's followers gave the workouts drawn (14/12), in one read for the whole card. */
+    private void withFires(UUID userId, Map<LocalDate, List<LastSessionCard>> byDay) {
+        List<UUID> ids = byDay.values().stream().flatMap(List::stream).map(card -> card.activity().id()).toList();
+        if (ids.isEmpty()) {
+            return;
+        }
+        Map<UUID, app.myono.dto.WorkoutFires> given = fires.of(userId, ids);
+        if (given.isEmpty()) {
+            return;
+        }
+        byDay.replaceAll((day, cards) -> cards.stream()
+                .map(card -> given.containsKey(card.activity().id()) ? card.withFires(given.get(card.activity().id())) : card)
+                .collect(java.util.stream.Collectors.toCollection(ArrayList::new)));
     }
 
     /**
