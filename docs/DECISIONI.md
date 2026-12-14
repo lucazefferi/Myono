@@ -760,6 +760,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-10 (2) — Il promemoria del piano alimentare si apre: i piatti del prossimo pasto, poi «Il tuo piano di oggi»; il piano lascia «Dettagli alimentazione»
 - 2026-12-10 (11) — Il box dell'alimentazione: un numero apre lo storico; Galleria e File si aprono sopra l'inquadratura e la stima parte da sola
 - 2026-12-10 (12) — Una foto che non mostra un pasto non si stima: il modello dice cosa vede, e il server rifiuta schermate, menu ed elenchi
+- 2026-12-14 (8) — Lo scontrino di un ordine torna a essere un pasto, e si stima
 - 2026-11-30 (9) — L'indolenzimento e il posto di un dolore già detto non sono una diagnosi: il commento di «Oggi» non viene più scartato
 
 ### Interfaccia e marchio
@@ -61935,3 +61936,20 @@ posto da cui si programma o si registra.
 **Non fatto, di proposito.** Le tessere non dicono quante schede ha una disciplina (le pastiglie lo dicevano): il mock non le
 aveva. Un rimando che porta a `/allenamento` senza disciplina (una scheda cancellata, una seduta senza sport) arriva alle
 tessere, che è la pagina di partenza.
+
+## 2026-12-14 (8) — Lo scontrino di un ordine torna a essere un pasto, e si stima
+
+Luca, con la foto dello scontrino di McDonald's (un Crispy McBacon, un Chickenburger, le Ricche Cheddar, una Coca Zero da
+0,5) rifiutata con «Nella foto non vedo un pasto»: *«Mi ha sempre stimato dal resoconto McDonald perché ora non più??»*.
+
+**La causa** è il controllo del 10/12 (12): con una foto il modello dice cosa mostra, e il server stimava solo `food` e
+`label`. Lo scontrino non era nessuno dei due, e il prompt lo metteva fra gli «elenchi di cibi scritti», insieme alla
+schermata del piano che aveva fatto nascere la regola.
+
+**Ora** c'è un terzo valore, `receipt`: lo scontrino o il foglio d'ordine di un ristorante, un fast food o un bar, che dice
+cosa l'atleta ha comprato e mangiato. Si stima ogni voce nella porzione standard di quel posto, con la quantità stampata
+accanto, e una bibita zero o light senza zucchero. Il server lo lascia passare come il piatto e l'etichetta
+(`MealEstimateService.photoShowsAMeal`, `TheModelsFreeTextIsCheckedTest.aReceiptIsAMeal`).
+
+**Resta rifiutato** quello che dice cosa si potrebbe mangiare, non cosa si è mangiato: la schermata del piano, un menu, una
+ricetta, la lista della spesa.

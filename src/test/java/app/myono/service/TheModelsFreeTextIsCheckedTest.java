@@ -172,6 +172,30 @@ class TheModelsFreeTextIsCheckedTest {
             org.mockito.Mockito.verify(budget).photoUnread(callId);
         }
     }
+    /**
+     * 14/12, Luca, with a McDonald's receipt refused: <i>«Mi ha sempre stimato dal resoconto McDonald perché ora non più??»</i>.
+     * The 10/12 check let only a plate and a label through: an order receipt says what was eaten, and is estimated.
+     */
+    @Test
+    @DisplayName("lo scontrino di un ordine è un pasto, e si stima")
+    void aReceiptIsAMeal() {
+        String reply = "{\"description\":\"Crispy McBacon, Chickenburger, Ricche Cheddar, Coca Zero 0,5 l\",\"kcal\":1450,"
+                + "\"proteinG\":62,\"carbsG\":120,\"fatG\":78,\"photo\":\"receipt\"}";
+        ChatClient client = ChatClient.builder(new Model(reply, null)).build();
+        CoachClient coach = mock(CoachClient.class);
+        when(coach.withoutTools()).thenReturn(Optional.of(client));
+        AiBudgetGuard budget = mock(AiBudgetGuard.class);
+        when(budget.tryAcquireCallSlot(any())).thenReturn(true);
+        when(budget.reservePhoto(any(), anyString())).thenReturn(new AiBudgetGuard.Reservation(null, UUID.randomUUID()));
+        MealEstimateService service = new MealEstimateService(coach, budget, app.myono.TestJson.mapper(),
+                mock(AthleteLanguage.class), new CoachTopicPolicy(), SecondChecks.noRewrite());
+
+        assertThat(service.photoShowsAMeal(reply)).as("lo scontrino passa il controllo").isTrue();
+        MealEstimate meal = service.estimate(ATHLETE, "", List.of(new app.myono.dto.UploadedImage("image/jpeg",
+                new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 1})));
+        assertThat(meal.isEstimated()).as("si stima: %s", meal.messageKey()).isTrue();
+        assertThat(meal.kcal()).isEqualTo(1450);
+    }
 
     @Test
     @DisplayName("una giornata scritta tutta insieme si stima: è il pasto dell'atleta, non un menu del coach")
