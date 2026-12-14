@@ -961,6 +961,11 @@ informativo senza vendor lock-in.
   dell'invio). **Ogni dettatura, finita in qualunque modo, lascia il microfono del telefono** (e la musica delle altre app torna
   comandabile): il secondo tocco, il dito alzato o spostato via, il messaggio o il pasto mandati con la loro freccia mentre si
   detta, un'altra pagina, l'app che va dietro, il silenzio. Un microfono che ascolta apre la barra delle azioni.
+  > **[v4.795] (2026-12-14)** **Le tre tessere sono più grandi, e sopra ognuna un box quadrato dice a cosa serve**: «Pasto ·
+  > Carica, scatta una foto o scrivi quello che mangi», «Coach · Parla e Myono ti risponde in chat», «Allenamento · Avvia
+  > un'attività», con il bordo colorato delle tessere; il box non si tocca. Sedici punti fra le colonne, la tessera scelta dal
+  > dito a 1,25 (era 1,5). **L'omino apre «Avvia un'attività»**, le tessere delle discipline, e non più il foglio «Che attività
+  > aggiungi?», che resta sul «+» di «Attività recenti» (`docs/DECISIONI.md`, 2026-12-14 (7)).
   > **[v4.419] (2026-11-04)** **L'icona scelta sale sopra il dito**, a 1,5 come le tessere, e la campana la avvolge uscendo
 > dalla barra: col dito sopra, prima, non si vedevano (`docs/DECISIONI.md`, 2026-11-04 (21)).
 > **[v4.422] (2026-11-04)** **La campana della barra in basso torna dentro la barra quando il dito si alza**: restava alta,
@@ -3710,6 +3715,11 @@ informativo senza vendor lock-in.
 > e «Inizia l'attività» su una seduta senza scheda apre «Scegli la scheda» sul suo sport. In questa pagina ogni allenamento
 > salvato si chiama **scheda**, di ogni sport («Nuova scheda di corsa»): il nome per sport del [v4.202] resta altrove
 > (`docs/DECISIONI.md`, 2026-10-23 (15)).
+> **[v4.795] (2026-12-14)** **La disciplina si sceglie prima, e le pastiglie in alto non ci sono più**: `/allenamento` senza
+> `sport` è «Avvia un'attività», le tessere con la foto delle discipline (quelle di «Nuovo piano»), con la seduta di oggi in
+> cima; una tessera apre «Scegli la scheda» di quella disciplina sola, con il suo nome sopra il titolo, l'attività libera e le
+> schede, e «Indietro» torna alle tessere. «Inizia l'attività» della home e la voce «Schede palestra» aprono già la loro
+> disciplina; «Altre discipline» del menu apre le tessere delle sole altre (`docs/DECISIONI.md`, 2026-12-14 (7)).
 > **[v4.256] (2026-10-24)** **Nel menu «Le mie schede» apre «Scegli la scheda»**, al posto di «I tuoi allenamenti» (la
 > libreria, `/plans#schede`), che dal menu non si apre più: la penna su ogni scheda di «Scegli la scheda» la apre, e da lì
 > «Indietro» porta alla libreria. INIZIA è fermo sul bordo dello schermo. Una disciplina senza schede né GPS è una

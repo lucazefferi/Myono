@@ -823,9 +823,12 @@ stessa (`NothingBlursWhatIsBehindItTest`, DECISIONI 2026-12-02 (6)); la barra de
 fermo, e la campana segue dal suo `ResizeObserver` (`TheBarShrinksWhenScrollingTest`).
 **E la seconda barra, delle azioni (02/11), segue le stesse regole**: fissa, centrata con i margini automatici e non con un
 transform. Un box scuro senza bordo (il fondo e il raggio della barra in basso), e sopra le tre tessere con il filo della barra in
-basso (il suo gradiente, steso sulle tre). **E si
+basso (il suo gradiente, steso sulle tre). **Dal 14/12 sopra ogni tessera un box quadrato dice a cosa serve** (Luca: *«sopra
+alle icone c'è un box della stessa dimensione che spiega a cosa servono quei comandi»*): una griglia di tre colonne da 88, box e
+tessera nella stessa colonna, sedici punti fra le colonne; il box ha il filo delle tessere, `aria-hidden` e niente dito. Le
+tessere restano figlie dirette della barra (il gesto le cerca così), e una tessera nuova porta il suo box. **E si
 apre anche tenendo premuto il «+»** (02/11): la pagina non scorre (`touch-action: none` sul «+»), il dito sceglie una tessera
-(`elementFromPoint`, ingrandita a 1,5 con un tic; le tre dritte, in fila, su un box scuro senza bordo) e rilasciando la tocca; il microfono si tiene premuto per parlare,
+(`elementFromPoint`, ingrandita a 1,25 dal 14/12 - era 1,5 - con un tic; le tre dritte, in fila, su un box scuro senza bordo) e rilasciando la tocca; il microfono si tiene premuto per parlare,
 e ascolta solo dopo mezzo secondo di dito fermo (`MICROFONO_MS`: passandoci sopra partiva; un secondo fino al 06/11); finché il dito è giù la barra non si chiude da
 sola, o una dettatura annullata la chiudeva sotto al dito. Il click che la
 `<label>` riceve dopo il gesto si mangia una volta, e l'ascolto si disarma da solo (`TheHoldOnThePlusTest`). **Dal 04/11 il gesto è

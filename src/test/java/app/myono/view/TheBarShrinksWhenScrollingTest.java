@@ -109,11 +109,11 @@ class TheBarShrinksWhenScrollingTest {
         // Il filo della barra in basso, steso sulle tre (Luca, 02/11: «Icone secondarie seguono gradiente della barra
         // principale»; prima nel dettaglio, poi nell'accento): il bordo vero trasparente, il gradiente sul ::before.
         assertThat(border == null ? null : border.value()).isEqualTo("transparent");
-        String ring = css.substring(css.indexOf("\n.actions-bar > .mic-fab::before {"));
+        String ring = css.substring(css.indexOf("\n.actions-bar > .mic-fab::before, .actions-hint::before {"));
         ring = ring.substring(0, ring.indexOf('}'));
         assertThat(ring).contains("linear-gradient(100deg, var(--accent), color-mix(in srgb, var(--accent-2) 85%, var(--accent)))")
                 .contains("background-size: 300% 100%;");
-        assertThat(css).contains(".actions-bar > .mic-fab:nth-child(3)::before { background-position: 100% 0; }");
+        assertThat(css).contains(".actions-bar > a.mic-fab:nth-of-type(3)::before, .actions-bar > .actions-hint:nth-of-type(3)::before { background-position: 100% 0; }");
         // Lo stesso gradiente del filo della barra in basso: dal 04/11, senza script, la riga in fondo al vetro.
         assertThat(css).contains("linear-gradient(100deg, var(--accent), color-mix(in srgb, var(--accent-2) 85%, var(--accent))) bottom / 100% 1.5px no-repeat border-box");
     }

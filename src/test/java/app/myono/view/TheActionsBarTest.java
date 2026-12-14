@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -49,18 +50,45 @@ class TheActionsBarTest {
         String second = page.substring(actions, page.indexOf("</nav>", actions));
         int meal = second.indexOf("@{/dashboard(pasto='')}");
         int mic = second.indexOf("id=\"mic-button\"");
-        int workout = second.indexOf("@{/dashboard(aggiungi='')}");
+        int workout = second.indexOf("@{/allenamento}");
         assertThat(meal).as("il pasto, a sinistra").isPositive();
         assertThat(mic).as("il microfono, al centro").isGreaterThan(meal);
         assertThat(workout).as("l'allenamento, a destra").isGreaterThan(mic);
         assertThat(second).contains("icon('meal')").contains("icon('add-activity')");
+        // Luca, 14/12: «Avvia un'attività (d'ora in poi farà solo quello)», straight to the discipline tiles.
+        assertThat(second).as("niente più foglio «Aggiungi attività»").doesNotContain("aggiungi=");
+    }
+
+    /**
+     * Luca, 14/12: «sopra alle icone c'è un box della stessa dimensione che spiega a cosa servono quei comandi», square, with
+     * the tiles' own ring. A hint is not a command: it is skipped by the finger and by the screen reader.
+     */
+    @Test
+    @DisplayName("sopra ogni tessera il suo box quadrato che spiega, con il bordo delle tessere, che non si tocca")
+    void eachTileHasItsHint() throws IOException {
+        String page = layout();
+        int actions = page.indexOf("<nav class=\"actions-bar\"");
+        String second = page.substring(actions, page.indexOf("</nav>", actions));
+        int meal = second.indexOf("#{nav.actions.meal.hint}");
+        int chat = second.indexOf("#{nav.actions.chat.hint}");
+        int workout = second.indexOf("#{nav.actions.workout.hint}");
+        assertThat(List.of(meal, chat, workout)).as("in fila, come le tessere").isSorted().doesNotContain(-1);
+        assertThat(second.split("<p class=\"actions-hint\" aria-hidden=\"true\">", -1)).hasSize(4);
+
+        Cascade css = Cascade.app();
+        List<Cascade.El> hint = Cascade.chain("html", "body", "nav.actions-bar", "p.actions-hint");
+        assertThat(css.winner(hint, "width", Context.PHONE).value()).as("quadrato").isEqualTo("88px");
+        assertThat(css.winner(hint, "height", Context.PHONE).value()).isEqualTo("88px");
+        assertThat(css.winner(hint, "pointer-events", Context.PHONE).value()).isEqualTo("none");
+        String sheet = Files.readString(CSS, StandardCharsets.UTF_8);
+        assertThat(sheet).as("il bordo delle tessere").contains(".actions-hint::before");
     }
 
     @Test
     @DisplayName("la seconda barra si apre dalla casella, e la casella è fissa")
     void itOpensFromTheBoxWithoutScrolling() throws IOException {
         String css = Files.readString(CSS, StandardCharsets.UTF_8);
-        assertThat(css).contains(".actions-toggle:checked ~ .actions-bar { display: flex; }");
+        assertThat(css).contains(".actions-toggle:checked ~ .actions-bar { display: grid; }");
         String rule = css.substring(css.indexOf("\n.actions-bar {"));
         assertThat(rule.substring(0, rule.indexOf('}'))).as("chiusa di norma").contains("display: none;");
 

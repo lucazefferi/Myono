@@ -122,19 +122,11 @@ button.live-stop-line {
 .live-today-title { margin: 0; font-size: 18px; font-weight: 500; }
 .live-today-when { margin: 4px 0 0; color: var(--mut); font-size: 13px; }
 
-/* Le discipline: la fila di pastiglie della casa (.sport-chips, app.css), piu' staccata dal titolo qui. */
-.start .sport-chips { margin-top: 16px; }
+/* The discipline tiles of «Avvia un'attività» (14/12), and under them nothing else. */
+.start .start-tiles { margin-top: 16px; }
 
-/* Le schede di una disciplina. Con lo script se ne vede una; senza, tutte, ognuna con il suo nome sopra. */
+/* The schedules of the chosen discipline. */
 .start-panel { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-.start-panel-name { display: none; margin: 16px 4px 0; font-size: 18px; }
-@media (scripting: enabled) {
-  .start-panel:not(.is-open) { display: none; }
-}
-@media (scripting: none) {
-  .start .sport-chips { display: none; }
-  .start-panel-name { display: block; }
-}
 
 /* La carta di una scheda: il nome grande, i conti in condensato, quando e' stata fatta. Dal 26/10 e' il collegamento alla
    scheda (Luca: «al click della card devo entrare e poterla eseguire»), con la freccia a destra; l'attivita' libera porta

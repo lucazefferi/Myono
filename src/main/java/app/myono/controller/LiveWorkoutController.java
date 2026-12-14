@@ -146,16 +146,13 @@ public class LiveWorkoutController {
     }
 
     /**
-     * «Scegli la scheda» (23/10, la soluzione A del mock di Luca): la seduta di oggi in cima, le discipline in pastiglie, e le
-     * schede di quella aperta ({@link StartChoice}). Dal 26/10 una carta apre la sua scheda, dove si esegue, e l'attivita'
-     * libera porta alla corsa dal vivo: INIZIA e la penna accanto non ci sono piu' (Luca: «al click della card devo entrare e
-     * poterla eseguire»). Prende il posto di
-     * «Che allenamento fai?», che chiedeva la modalita' e poi portava a un'altra pagina: «Che disciplina fai?» per la corsa,
-     * le schede di uno sport per il resto. La seduta di oggi e' la prima ancora da fare che non e' un riposo.
+     * «Avvia un'attività» and «Scegli la scheda» (14/12, Luca: «Le discipline devono venire scelte. In una pagina con i box
+     * con le immagini non con scelta in alto»): without {@code sport} the discipline tiles, with it only that discipline's
+     * free activity and schedules ({@link StartChoice}), today's session on top of both. A single discipline (the gym menu
+     * entry) skips the tiles.
      *
-     * @param sport  la disciplina da aprire, da «Inizia l'attivita'» della home ({@link #startsOf}); senza, quella di oggi
-     * @param schede {@code palestra} o {@code altre}, dalle due voci del menu (06/11): le sole discipline della voce, e la
-     *               seduta di oggi in cima solo se è di una di loro; senza, tutte
+     * @param sport  the discipline to open, from a tile or from «Inizia l'attività» on the home ({@link #startsOf})
+     * @param schede {@code palestra} or {@code altre}, from the two menu entries (06/11): only that entry's disciplines
      */
     @GetMapping("/allenamento")
     public String choose(@RequestParam(name = "sport", required = false) String sport,
@@ -175,9 +172,10 @@ public class LiveWorkoutController {
         // Con il GPS spento in «I tuoi consensi» l'attivita' libera misura solo il tempo, e la sua carta lo dice.
         model.addAttribute("gpsOff", consents.locationOff(userId));
         // «Schede palestra» e «Altre discipline» del menu (06/11): la stessa pagina, con le sole discipline della voce.
-        model.addAttribute("choice", StartChoice.of(plans.library(userId), sessions.lastDoneByPlan(userId), now, today,
-                sport, scope));
-        // La voce del menu accesa (layout: «Schede palestra» o «Altre discipline»).
+        StartChoice choice = StartChoice.of(plans.library(userId), sessions.lastDoneByPlan(userId), now, today, sport, scope);
+        model.addAttribute("choice", choice);
+        // Without a discipline the page is the tiles of «Avvia un'attività» (14/12); with one, only its schedules.
+        model.addAttribute("pickSport", sport == null && !choice.single());
         model.addAttribute("startScope", scope);
         if (today != null) {
             // La foto della disciplina, come la carta di oggi della home e dallo stesso mazzo: lo stesso giorno, la stessa.

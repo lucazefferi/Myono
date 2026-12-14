@@ -27,20 +27,26 @@
   SCOSTAMENTI DAL MOCK, detti a Luca con le catture: la durata stimata di una scheda di palestra non c'e' (nessuno la
   calcola: la dicono solo le schede a blocchi); una pastiglia senza schede non dice «0».
 
-  Niente modulo: le pastiglie sono radio («disciplina»), e con lo script si vede una disciplina alla volta (run.js, «Scegli
-  la scheda»); senza, si vedono tutte, con il loro nome sopra. Le carte sono quelle di scelta di «Nuova scheda»
-  (.plan-create-choice-card), le pastiglie quelle della casa (.programme-pill), per classe.
+  Since 14/12 the discipline is chosen first (Luca: «Le discipline devono venire scelte. In una pagina con i box con le
+  immagini non con scelta in alto»): without ?sport= the page is «Avvia un'attività», the discipline tiles (.plan-tile);
+  with it, only that discipline, named in the eyebrow, and «Indietro» goes back to the tiles. The pills on top are gone.
+  The cards are those of «Nuova scheda» (.plan-create-choice-card), by class.
 
   Il nome di una scheda e' testo libero: solo th:text.
 */-->
 <main class="app-shell live-shell start" data-start th:attr="data-draft-owner=${draftOwner}">
     <!--/* «Indietro» in alto a sinistra, come ogni pagina (24/10, Luca: «Non ci deve essere la x in alto a destra, ma la
          solita torna indietro in alto a sinistra»): verso la home, dove andava la X. */-->
-    <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
+    <!--/* From a discipline «Indietro» goes back to the tiles, of the same menu entry (14/12). */-->
+    <th:block th:with="tilesBack=${startScope.name() == 'OTHERS'} ? @{/allenamento(schede='altre')} : @{/allenamento}">
+    <div th:replace="~{fragments/back-link :: back(${pickSport or choice.single()} ? @{/dashboard} : ${tilesBack})}">Back.</div>
+    </th:block>
     <header class="page-top live-top">
         <div class="live-top-text">
-            <p class="eyebrow" th:text="#{live.choice.kicker}">New session</p>
-            <h1 class="page-title" th:text="#{live.choice.title}">Pick your schedule</h1>
+            <p class="eyebrow" th:if="${pickSport}" th:text="#{live.choice.kicker}">New session</p>
+            <p class="eyebrow" th:unless="${pickSport}"
+               th:text="#{'live.sport.' + ${choice.opened().sport().name().toLowerCase()}}">Gym</p>
+            <h1 class="page-title" th:text="${pickSport} ? #{live.choice.pick} : #{live.choice.title}">Pick your schedule</h1>
         </div>
     </header>
 
@@ -76,24 +82,21 @@
                     + (${today.hasTime()} ? ' · ' + ${today.timeLabel()} : '')">Friday 23/10</p>
     </section>
 
-    <div class="start-form">
-        <!--/* Con una disciplina sola («Schede palestra» del menu, 06/11) niente pastiglie: c'e' solo lei, aperta dal server. */-->
-        <nav class="programme-kinds sport-chips" th:unless="${choice.single()}" th:attr="aria-label=#{live.choice.disciplines}">
-            <label class="programme-pill sport-chip" th:each="discipline : ${choice.disciplines()}"
-                   th:with="glyph=${'sport-' + discipline.sport().name().toLowerCase()}">
-                <input type="radio" name="disciplina" th:value="${discipline.sport().id()}"
-                       th:checked="${discipline.sport() == choice.open()}">
-                <span th:replace="~{fragments/icons :: icon(${glyph})}"></span>
-                <span th:text="#{'live.sport.' + ${discipline.sport().name().toLowerCase()}}">Gym</span>
-                <small th:unless="${#lists.isEmpty(discipline.plans())}" th:text="${discipline.plans().size()}">5</small>
-            </label>
-        </nav>
+    <!--/* The discipline tiles (14/12, mock approved by Luca): the tile of «Nuovo piano», one link per discipline. */-->
+    <ul class="plan-tiles plan-create-tiles start-tiles" th:if="${pickSport}">
+        <li th:each="discipline : ${choice.tiles()}" th:with="key=${discipline.sport().name().toLowerCase()}">
+            <a class="plan-tile" th:attr="data-sport=${key}"
+               th:href="${startScope.name() == 'OTHERS'} ? @{/allenamento(sport=${discipline.sport().id()},schede='altre')}
+                        : @{/allenamento(sport=${discipline.sport().id()})}">
+                <span class="plan-tile-name" th:text="#{'live.sport.' + ${key}}">Gym</span>
+            </a>
+        </li>
+    </ul>
 
+    <div class="start-form" th:unless="${pickSport}">
         <div class="start-panels">
-            <section class="start-panel" th:each="discipline : ${choice.disciplines()}"
-                     th:with="opened=${discipline.sport() == choice.open()}, sport=${discipline.sport().name().toLowerCase()}"
-                     th:classappend="${opened} ? 'is-open'" th:attr="data-start-panel=${discipline.sport().id()}">
-                <h2 class="start-panel-name" th:text="#{'live.sport.' + ${sport}}">Gym</h2>
+            <section class="start-panel" th:with="discipline=${choice.opened()}, sport=${discipline.sport().name().toLowerCase()}"
+                     th:attr="data-start-panel=${discipline.sport().id()}">
 
                 <!--/* «Palestra libera» (14/11, mock m1 approvato da Luca; un tester: «ogni tanto mi alleno con il coach, sarebbe bello
                      avere la possibilità di scrivere l'allenamento mentre lo faccio [...] ma senza la scheda già impostata»): la
