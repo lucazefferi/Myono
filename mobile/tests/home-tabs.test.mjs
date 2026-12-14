@@ -35,3 +35,10 @@ test('the address keeps the rest of the query and drops the anchor', () => {
     '/dashboard?vista=seguiti&tab=feed');
   assert.equal(tabs.addressOf('https://myono.app/dashboard?tab=feed', 'oggi'), '/dashboard?tab=oggi');
 });
+
+test('the home icon of the bar points at the home it is on, a link with a query does not', () => {
+  assert.equal(tabs.pointsHere('/dashboard', 'https://myono.app/dashboard?tab=alimentazione'), true);
+  assert.equal(tabs.pointsHere('https://myono.app/dashboard', 'https://myono.app/dashboard'), true);
+  assert.equal(tabs.pointsHere('/planned', 'https://myono.app/dashboard?tab=feed'), false);
+  assert.equal(tabs.pointsHere('/dashboard?pasto', 'https://myono.app/dashboard'), false);
+});

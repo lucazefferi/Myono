@@ -34,6 +34,10 @@ class TheIphoneStatusBarIsLeftFreeTest {
             Cascade.Winner page = css.winner(Cascade.chain("html", "body.no-chrome"), "padding-top", where);
             assertThat(page).as("una pagina senza barra").isNotNull();
             assertThat(page.value()).contains("--safe-top");
+            // 15/12, Luca: «Menu laterale coperto da informazioni dei cell».
+            Cascade.Winner drawer = css.winner(Cascade.chain("html", "body", "aside.menu-panel"), "padding-top", where);
+            assertThat(drawer).as("il menu laterale").isNotNull();
+            assertThat(drawer.value()).as("il menu laterale").contains("--safe-top");
         }
         assertThat(Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8))
                 .contains("--safe-top: env(safe-area-inset-top, 0px)");

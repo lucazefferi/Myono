@@ -50,8 +50,18 @@
     return url.pathname + url.search;
   }
 
+  /**
+   * True when a link of the bottom bar points at the page already shown, with no query of its own: on the home that is the
+   * home icon, which brings the athlete back to «Oggi» (15/12, Luca: «L'icona home non rimanda più alla home page»).
+   */
+  function pointsHere(href, current) {
+    var to = new URL(href, current);
+    var here = new URL(current);
+    return to.origin === here.origin && to.pathname === here.pathname && !to.search;
+  }
+
   if (typeof module === 'object' && module.exports) {
-    module.exports = { nearest: nearest, resting: resting, between: between, addressOf: addressOf, SNAP: SNAP };
+    module.exports = { nearest: nearest, resting: resting, between: between, addressOf: addressOf, pointsHere: pointsHere, SNAP: SNAP };
     return;
   }
 
@@ -190,8 +200,14 @@
       main.classList.add('is-sliding');
       fit(track, between(track.scrollLeft, step, names.length));
       window.clearTimeout(timer);
-      timer = window.setTimeout(settle, QUIET_MS);
+      timer = window.setTimeout(quiet, QUIET_MS);
     }, { passive: true });
+    // Where «scrollend» does not come, a quiet track counts as settled only on a slide: a finger held half way is still
+    // sliding, and settling there lit the icon and shrank the track under two parts.
+    function quiet() {
+      if (resting(track.scrollLeft, stepOf(track))) settle();
+      else timer = window.setTimeout(quiet, QUIET_MS);
+    }
     page.ascolta(track, 'scrollend', settle);
 
     if ('ResizeObserver' in window) {
@@ -215,6 +231,21 @@
 
     var lazy = main.querySelector('#feed-body[data-feed-lazy]');
     if (lazy) loadFeed(main, track, lazy.dataset.feedSrc);
+
+    // The home icon of the bar, on the home, goes back to «Oggi»: app.js scrolls the page to the top and stops there.
+    page.ascolta(document, 'click', function (event) {
+      var target = event.target instanceof Element ? event.target : null;
+      var icon = target && target.closest('.bottom-bar a[href]');
+      if (!icon || !track.isConnected || !pointsHere(icon.href, window.location.href)) return;
+      var today = Math.max(0, names.indexOf('oggi'));
+      if (at === today) return;
+      at = today;
+      window.clearTimeout(timer);
+      main.classList.remove('is-sliding');
+      track.scrollTo({ left: today * stepOf(track), behavior: 'instant' });
+      open(main, names[today]);
+      fit(track, [today]);
+    });
 
     page.ascolta(document, 'click', function (event) {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

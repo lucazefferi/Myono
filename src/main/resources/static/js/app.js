@@ -6421,6 +6421,17 @@ window.myonoDito = (function () {
   */
   var FASCIA = 0.3;
 
+  /**
+   * True when an element is drawn beside the screen, in a part of the home carousel that is not in view (15/12, Luca: «le
+   * animazioni partono solo per il fascicolo visionato»): it waits until its part slides in, whatever its height.
+   */
+  function beside(element) {
+    var box = element.getBoundingClientRect();
+    if (box.width <= 0) return false;
+    var width = window.innerWidth || 0;
+    return box.left >= width - 1 || box.right <= 1;
+  }
+
   function daAspettare(element) {
     var box = element.getBoundingClientRect();
     if (box.width <= 0) {
@@ -6494,6 +6505,12 @@ window.myonoDito = (function () {
         ricordaVisto(element);
       });
 
+  /** A figure in a part of the home beside the screen starts when its part slides in: no band, since it arrives from the side. */
+  var besideFigures = osservatoreCon({ threshold: 0.2 }, function (element) {
+    element.classList.add('is-visible');
+    ricordaVisto(element);
+  });
+
   /*
    * Una figura che porta data-seen-once si anima una volta per chiave, nella sessione del browser: la settimana si riempie la
    * prima volta che la si guarda, e tornando sulla Home e' gia' piena (Luca, 02/10, dal mock: «una volta sola, tornando sulla
@@ -6520,8 +6537,10 @@ window.myonoDito = (function () {
     }
     var cifre = Array.prototype.slice.call((root || document).querySelectorAll('[data-countup]'));
     var figure = Array.prototype.slice.call((root || document).querySelectorAll('[data-when-seen]'));
-    var cifreAttese = cifre.map(daAspettare);
-    var figureAttese = figure.map(function (element) { return !!osservatoreFigure && daAspettare(element); });
+    var cifreAccanto = cifre.map(beside);
+    var figureAccanto = figure.map(function (element) { return !!besideFigures && beside(element); });
+    var cifreAttese = cifre.map(function (element, i) { return cifreAccanto[i] || daAspettare(element); });
+    var figureAttese = figure.map(function (element, i) { return figureAccanto[i] || (!!osservatoreFigure && daAspettare(element)); });
     // Ridisegnata sul posto, una cifra gia' sullo schermo resta quella scritta dal server: si tengono solo quelle che aspettano.
     if (fermo) {
       cifre = cifre.filter(function (element, i) { return cifreAttese[i]; });
@@ -6537,7 +6556,7 @@ window.myonoDito = (function () {
         ricordaVisto(element);
         return;
       }
-      osservatoreFigure.observe(element);
+      (figureAccanto[i] ? besideFigures : osservatoreFigure).observe(element);
     });
   }
 

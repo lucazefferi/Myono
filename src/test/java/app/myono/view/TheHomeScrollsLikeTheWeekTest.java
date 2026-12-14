@@ -50,4 +50,33 @@ class TheHomeScrollsLikeTheWeekTest {
         assertThat(winner(Cascade.chain("html", "body", "div.chat-thread"), "scrollbar-width")).isEqualTo("none");
         assertThat(winner(TRACK, "scrollbar-width")).isEqualTo("none");
     }
+
+    /**
+     * 15/12, Luca: «Lo scorrimento di feed e attività recenti è pessimo». A drop-shadow on the full-height frame of every
+     * slide was a filter the compositor repainted at each frame: 83 ms frames entering the feed, 33 without. Only the strip
+     * of the cut is filtered.
+     */
+    @Test
+    @DisplayName("la cornice alta quanto la scheda non ha filtri: solo la striscia del cartiglio")
+    void theTallFrameIsNotFiltered() throws IOException {
+        List<Cascade.El> frame = Cascade.chain("html", "body", "main.app-shell.has-carousel[data-home-tab=oggi]",
+                "div.home-track", "div.home-slide", "div.home-tab-frame");
+        assertThat(winner(frame, "filter")).isNull();
+        List<Cascade.El> cut = Cascade.chain("html", "body", "main.app-shell.has-carousel[data-home-tab=oggi]",
+                "div.home-track", "div.home-slide", "div.home-tab-frame", "span.home-tab-cut");
+        assertThat(winner(cut, "height")).as("una striscia, non la scheda").contains("--tab-h");
+    }
+
+    /** 15/12, Luca: «I fascicoli devono portarsi già la loro icona nel cartiglio, che si illumina appena entra in posizione». */
+    @Test
+    @DisplayName("ogni scheda porta la sua icona, accesa solo a scheda ferma")
+    void eachSlideCarriesItsIcon() throws IOException {
+        List<Cascade.El> resting = Cascade.chain("html", "body", "main.app-shell.has-carousel[data-home-tab=feed]",
+                "div.home-track", "div.home-slide[data-slide=feed]", "span.home-slide-ico");
+        assertThat(winner(resting, "display")).isEqualTo("grid");
+        assertThat(winner(resting, "color")).isEqualTo("var(--accent-text)");
+        List<Cascade.El> sliding = Cascade.chain("html", "body", "main.app-shell.has-carousel.is-sliding[data-home-tab=feed]",
+                "div.home-track", "div.home-slide[data-slide=feed]", "span.home-slide-ico");
+        assertThat(winner(sliding, "color")).isEqualTo("var(--mut)");
+    }
 }

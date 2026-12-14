@@ -1159,6 +1159,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-14 (6) — Le schede della home sono un carosello: tutte nella pagina, il dito ovunque, due carte insieme mentre scorrono
 - 2026-12-14 (7) — Le azioni rapide dicono a cosa servono, e l'omino apre le discipline in tessere
 - 2026-12-14 (9) — Le schede della home scorrono come la settimana: lo scroll-snap del browser, non il dito seguito a mano; e nessuna barra di scorrimento
+- 2026-12-15 (1) — Le schede portano la loro icona, scorrono senza scatti, animano solo quando si vedono; l'icona Home torna a «Oggi»; il menu in una schermata
 
 ### Mobile e integrazioni
 
@@ -61995,3 +61996,48 @@ Ora la pista e le pagine prendono il dito ovunque, e un tocco sulla fila dei car
 collegamento della carta restano loro). Prova: `TheHomeScrollsLikeTheWeekTest.theTrackTakesTheFinger`, rossa sul foglio di
 prima; col dito vero in Chromium il trascinamento e il tocco su «Piano» passano come prima.
 
+
+## 2026-12-15 (1) — Le schede portano la loro icona, scorrono senza scatti, animano solo quando si vedono; l'icona Home torna a «Oggi»; il menu in una schermata
+
+Cinque segnalazioni di Luca della notte del 15/12 sulla v1.31.31, con catture e video.
+
+**L'icona sul cartiglio di ogni scheda** (*«I fascicoli devono portarsi già la loro icona nel cartiglio, che si illumina
+appena entra in posizione»*): ogni `.home-slide` porta la sua icona (`.home-slide-ico`, dallo stesso frammento della fila
+dei cartigli, `fragments/home-tab-icon`) nel punto del suo cartiglio, e scorre con lei. Mentre scorre è grigia; ferma, quella
+della scheda in vista prende l'accento. Con il dito fermo a metà strada lo script dava per finito lo scorrimento dopo un
+attimo di quiete e la riaccendeva, e stringeva la pista sotto due schede: ora un attimo di quiete conta solo con la scheda
+ferma su una pagina (`quiet` in `home-tabs.js`); `scrollend` resta la fine vera.
+
+**Lo scorrimento di feed e «Attività recenti»** (*«Lo scorrimento di feed e attività recenti è pessimo»*): la cornice di ogni
+scheda, alta quanto la scheda, aveva un `filter: drop-shadow` per il filo attorno al ritaglio, e il compositore lo ridisegnava
+a ogni fotogramma. Misurato con la CPU rallentata sei volte: entrando nel feed fotogrammi da 83 ms, senza il filtro 33 ms e
+nessun fotogramma lungo. Ora il filtro sta solo sulla striscia del cartiglio (`.home-tab-cut`, alta il cartiglio più 24
+punti), e il corpo della cornice è un bordo con un'ombra. `will-change` provato: molto peggio, non c'è.
+
+**Le animazioni partono solo per la scheda che si guarda** (*«se passo alla scheda alimentazione dopo che le animazioni
+sono state caricate in home non parte animazione serpentina calorie. D'ora in poi le animazioni partono solo per il
+fascicolo visionato»*): il modulo delle figure di `app.js` guardava solo l'altezza, e le figure delle schede accanto, a lato
+dello schermo, partivano subito. Una figura a lato (`beside`) ora aspetta un osservatore che la vede entrare. Le altre
+regole delle figure non cambiano.
+
+**L'icona Home della barra in basso** (*«L'icona home non rimanda più alla home page»*): sulla Home il tocco riportava la
+pagina in cima e basta, e da un'altra scheda restava lì. Ora `home-tabs.js` riporta anche il carosello su «Oggi»
+(`pointsHere`).
+
+**Il menu laterale** (*«Menu laterale coperto da informazioni dei cell, le box di spesa mensile e settimanale dalle più
+piccole in modo che nel menu laterale di un utente che non ha spese admin ecc stia tutto in una schermata»*): il pannello
+lascia `--safe-top` alla barra di stato; testata, riquadri del coach e piede sono più bassi (la foto 44, il nome 20, il tipo e
+«Il tuo profilo» più piccoli, i riquadri con meno aria, le voci 44 invece di 48, il piede senza imbottitura nelle lingue).
+Nell'app il promemoria «Metti Myono nella schermata Home» e il filo sopra non si disegnano (`nativeApp`): dentro l'app non
+c'è niente da installare, e `display-mode: standalone` nella WebView dell'app non è vero. Misurato a 390 per 844 con la barra
+di stato da 47: il menu di un atleta finisce a 800 punti, con la barra in basso del telefono ci sta; anche con la barra di
+stato da 59 di un iPhone 15 (852 di altezza).
+
+**Non fatto, di proposito**: le voci non scendono sotto 44 punti, il bersaglio minimo; il menu di un admin, con la spesa
+del modello, resta più lungo di una schermata.
+
+Prove: `TheHomeScrollsLikeTheWeekTest` (la cornice alta senza filtri, l'icona accesa solo a scheda ferma),
+`TheIphoneStatusBarIsLeftFreeTest` (il menu lascia la barra di stato), `TheDrawerRendersTest` (nell'app niente promemoria),
+`mobile/tests/home-tabs.test.mjs` (`pointsHere`) e `mobile/tests/beside.test.mjs`, tutte viste rosse sul codice di prima.
+Col dito vero in Chromium: l'icona Home da «Alimentazione» torna a «Oggi» (prima restava), il dito fermo a metà lascia le
+icone spente, e le figure di «Alimentazione» partono solo quando la scheda entra.
