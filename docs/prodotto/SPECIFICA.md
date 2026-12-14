@@ -730,7 +730,8 @@ informativo senza vendor lock-in.
 - **Le schede in cima** (14/12, Luca: mock approvato, *«Mock ok implementa tutto»*): sotto la testata cinque cartigli a sola
   icona, larghi uguali e sovrapposti come le linguette di un raccoglitore - Oggi (la casa), Feed (due persone), Piano (il
   calendario), Allenamenti (l'omino che corre della barra delle azioni), Alimentazione (piatto e posate delle azioni rapide).
-  Ognuno apre la sua sezione com'è, titolo compreso: Oggi la carta con la condizione e gli avvisi, Piano «Piano di
+  Ognuno apre la sua sezione com'è, titolo compreso: Oggi la carta con la condizione e gli avvisi (senza titolo dal 14/12:
+  lo dice il cartiglio), Piano «Piano di
   allenamento», Allenamenti «Attività recenti» intera, Alimentazione la carta di oggi, Feed il feed (RF-22). Il cartiglio
   acceso è una forma sola con la carta sotto: la foto della carta resta grande e dov'era, sale solo il fondo, e la foto sfuma
   in cima. **Le schede sono un carosello** (`home-tabs.js`): sono tutte nella pagina, il dito in un punto qualsiasi della carta
@@ -740,7 +741,7 @@ informativo senza vendor lock-in.
   cartigli sono collegamenti.
   > **[v4.792] (2026-12-14)** Fino a oggi la home era una colonna sola, dall'alto: le sezioni sono le stesse, una per scheda.
   > **[v4.794] (2026-12-14)** Fino alla v1.31.26 il dito cambiava scheda solo partendo dal bordo dello schermo, una scheda
-  > alla volta, e il feed si caricava alla prima apertura.
+  > alla volta, e il feed si caricava alla prima apertura; e «Oggi» aveva il suo titolo dentro la carta.
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
   cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import, e dal 29/10 anche a un check-up,
   ai passi e al sonno arrivati dal telefono, a un pasto e agli obiettivi dei pasti [v4.299].

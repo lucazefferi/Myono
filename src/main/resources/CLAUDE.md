@@ -264,7 +264,7 @@ La fiamma accesa (piena, senza pallino) e il fumetto sono rossi fissi (`#ff3040`
 l'eccezione scritta all'accento per un segno di notifica (DECISIONI 2026-12-14 (2)).
 **E la home è fatta di schede, una sezione per cartiglio** (14/12, Luca: *«Cartiglio degli ultimi allenamenti deve aprire
 questo qua, non quello che hai fatto te»*): ogni figlio di `<main>` porta `data-panel` con la sua scheda, e un cartiglio
-mostra la sezione com'è, titolo compreso, mai una versione ridotta. Una sezione nuova della home sceglie la sua scheda con
+mostra la sezione com'è, titolo compreso (tranne «Oggi», dal 14/12: il titolo lo dice il cartiglio), mai una versione ridotta. Una sezione nuova della home sceglie la sua scheda con
 `data-panel`, o non si vede in nessuna; un foglio che il server apre dall'indirizzo dice la sua scheda in
 `DashboardController.homeTab`, o arriva aperto dentro una scheda nascosta. Il ritaglio di ogni carta sotto il suo
 cartiglio è un `clip-path` scritto in percentuali e punti (i punti stanno nella regola, per ognuno dei cinque cartigli), e la
