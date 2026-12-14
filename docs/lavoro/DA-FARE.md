@@ -5889,7 +5889,7 @@ se è pronta, e al ritorno dal sottofondo la ritrova. La proposta resta sul serv
 l'attesa, che chiede ogni due secondi se è pronta; la pagina riaperta la ritrova. **Resta**: «Rifai la proposta» (la casella
 sotto la proposta) aspetta ancora nella richiesta; la stessa strada vale anche per lei, quando servirà.
 
-## 124. «Persone»: i follower, a passi — *passi 1 e 2 fatti il 13/12 (DECISIONI 2026-12-13 (6) e (12)), il 4 il 14/12 senza la notifica (DECISIONI 2026-12-14 (1)); il 3 fermo, il 5 da fare*
+## 124. «Persone»: i follower, a passi — *passi 1-4 fatti il 13 e il 14/12 (DECISIONI 2026-12-13 (6) e (12), 2026-12-14 (1), (2) e (5)); il 5 da fare, con le regole del 14/12*
 
 Luca, 13/12: *«Dobbiamo implementare follow tra utenti b2c, riprendi bozza ed elabora un piano di implementazione in step»*. La
 bozza era la §106 punto 7 del DA-FARE del ramo `value-proposition-retention` (mai unito; su `main` la §106 è un’altra voce), con l'amicizia reciproca; Luca l'ha cambiata in
@@ -5919,7 +5919,28 @@ al più 500 persone seguite.
    segui, un tocco lo assegna e uno lo toglie, con «Tu e altri 11»; chi ha fatto l'allenamento li vede sulla home e in
    «Notifiche», la fiamma in alto a destra, e sul telefono, con il tocco che apre l'allenamento (DECISIONI 2026-12-14 (2)).
    Niente commenti (vorrebbero moderazione e segnalazioni per il regolamento europeo sui servizi digitali).
-5. **«Allena un tuo amico»: l'associazione allenatore-atleta** — *deciso da Luca il 13/12, da fare*. Sostituisce i vecchi
+5. **«Allena un tuo amico»: l'associazione allenatore-atleta** — *deciso da Luca il 13/12, aggiornato il 14/12, da fare*.
+
+   **Le regole del 14/12** (Luca: *«Memorizza questo nelle regole b2b e b2c»*, il documento «Following e allena un tuo
+   amico» aggiornato il 14/12). **Valgono queste**; il testo del 13/12 più sotto resta per la storia, e dove dice altro è
+   superato. La parte B2B (Free con 2 atleti, Pro, dati congelati) sta in `BOZZA-BUILD-B2B.md`, regole 17-22.
+   - **Il follow è un flusso a parte, gratis e senza limiti.** Mandare schede, allenare un amico o seguire un cliente passa
+     sempre dal codice univoco; i limiti qui sotto riguardano solo l'associazione. *(Il tetto dei 10 follower col Premium è
+     tolto.)* Verificato il 14/12: il follow c'è, l'associazione con il codice in app non ancora.
+   - **B2C Free**: schede ad **al più 2 persone al mese**. **B2C Pro** (12,99 € al mese o 99 € all'anno): **al più 5**.
+   - **Le schede B2C scadono dopo 4 settimane**, anche quelle del Free: dopo non si possono più eseguire. **Lo storico
+     degli allenamenti fatti resta sempre dell'atleta.**
+   - **Si contano le persone distinte nel mese mobile** (gli ultimi 30 giorni), non le schede: aggiornamenti e rinnovi alla
+     stessa persona non prendono un posto nuovo. *(Sostituisce «il posto vale finché l'associazione è attiva e 30 giorni
+     dopo».)*
+   - **Il limite è su chi manda, non su chi riceve**: il principiante entra gratis e non trova muri.
+   - **Al limite**: «Stai allenando più di 5 persone: passa a B2B Pro e seguili tutti con dashboard e schede permanenti»,
+     mai «hai finito i crediti».
+   - **Privacy**: peso, sonno e referti solo nel B2B, con il consenso dell'atleta; in «allena un amico», Free o Pro, mai. Il
+     consenso è per categoria (allenamenti e schede; peso e sonno; referti), si revoca quando si vuole, e all'accettazione si
+     dice in chiaro cosa vede l'allenatore.
+
+   **Il testo del 13/12**: Sostituisce i vecchi
    passi «Manda a chi segui una scheda» e «Aiutami». Le decisioni, come le ha scritte Luca:
 
    **Posizionamento.** Oltre alla versione B2B per personal trainer, la comunicazione «allena un tuo amico»: chi è esperto in
