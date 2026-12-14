@@ -147,8 +147,8 @@
     <div class="home-tab-frame" data-for="piano" aria-hidden="true"></div>
     <div class="home-tab-frame" data-for="allenamenti" aria-hidden="true"></div>
     <div class="home-tab-frame" data-for="alimentazione" aria-hidden="true"></div>
-    <!--/* The feed (14/12): drawn with the home, like every tab (Luca: «Le pagine devono essere tutte già caricate»); where the
-         controller has no feed, home-tabs.js fetches it as soon as the home is drawn. */-->
+    <!--/* The feed (14/12): drawn here when the address opens its tab; otherwise home-tabs.js fetches it as soon as the home
+         is drawn, not at the first tap (Luca: «Le pagine devono essere tutte già caricate»), and the home does not pay for it. */-->
     <section class="card home-section home-feed" id="sezione-feed" data-panel="feed"
              th:attr="aria-label=#{home.tab.feed}">
         <th:block th:if="${feed != null}"><div th:replace="~{fragments/feed :: feed}"></div></th:block>
@@ -157,8 +157,8 @@
             <p class="muted"><a th:href="@{/dashboard(tab='feed')}" th:text="#{feed.open}">Open the feed</a></p>
         </div>
     </section>
-    <section class="card home-section" id="sezione-oggi" data-panel="oggi" aria-labelledby="sezione-oggi-titolo">
-    <h2 class="home-section-title" id="sezione-oggi-titolo" th:text="#{home.section.today}">Oggi</h2>
+    <!--/* No «Oggi» title since 14/12 (Luca: «Togli OGGI e accorcia la card»): its tab says it, and the card is shorter. */-->
+    <section class="card home-section" id="sezione-oggi" data-panel="oggi" th:attr="aria-label=#{home.section.today}">
     <div th:replace="~{fragments/readiness-hero :: hero}"></div>
     <!--/* Il controllo del mattino (29/10, fase C): la carta arriva dopo la pagina, sotto l'anello, solo se oggi cambia qualcosa.
          Non finché «Come va?» chiede un dolore, come i consigli dei riquadri (Luca, 14/10: «evitiamo il doppio calcolo»):

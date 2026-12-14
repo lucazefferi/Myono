@@ -46,16 +46,17 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
                 .contains("<h2 class=\"home-section-title\" id=\"sezione-programma-titolo\">Piano di allenamento</h2>");
 
         assertThat(TemplatePages.element(main, "<section class=\"card home-section\" id=\"sezione-oggi\""))
-                .as("«Oggi» tiene il suo titolo dentro la carta").contains("class=\"home-section-title\"");
+                .as("«Oggi» senza titolo dal 14/12: lo dice il suo cartiglio, e la carta è più corta")
+                .doesNotContain("home-section-title").contains("aria-label=\"Oggi\"");
     }
 
     /**
-     * «Attività recenti» dentro la sua carta, come «Oggi» (Luca, 02/11: <i>«Scritta attività recenti portala dentro la card
+     * «Attività recenti» dentro la sua carta (Luca, 02/11: <i>«Scritta attività recenti portala dentro la card
      * lasciando invariata la distanza dalla scheda sopra»</i>). Era fuori dal 03/10 (<i>«titolo oggi in carta, allenamento
      * fuori»</i>).
      */
     @Test
-    @DisplayName("«Attività recenti» è il titolo dentro la sua carta, come «Oggi»")
+    @DisplayName("«Attività recenti» è il titolo dentro la sua carta")
     void theWorkoutsHeadingIsInside() throws Exception {
         String main = new HomePages().render(Map.of());
         assertThat(TemplatePages.element(main, "<section class=\"card home-section\" id=\"sezione-allenamenti\""))
@@ -68,7 +69,7 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
      * dettaglio»).
      */
     @Test
-    @DisplayName("«Attività recenti» bianco, «Piano di allenamento» nel colore di dettaglio, «Oggi» nell'accento")
+    @DisplayName("«Attività recenti» bianco, «Piano di allenamento» nel colore di dettaglio")
     void theHeadingsInsideAreWhite() throws Exception {
         Cascade css = Cascade.app();
         Cascade.Winner recent = css.winner(Cascade.chain("html", "body", "main", "section#sezione-allenamenti.card.home-section",
@@ -77,9 +78,6 @@ class TheHomeHasHeadingsBetweenItsCardsTest {
         Cascade.Winner plan = css.winner(Cascade.chain("html", "body", "main", "section#sezione-programma.card.home-section",
                 "h2#sezione-programma-titolo.home-section-title"), "color", Cascade.Context.PHONE);
         assertThat(plan.value()).as("il dettaglio da leggere, non il segno crudo").isEqualTo("var(--accent-2-text)");
-        Cascade.Winner today = css.winner(Cascade.chain("html", "body", "main", "section#sezione-oggi.card.home-section",
-                "h2#sezione-oggi-titolo.home-section-title"), "color", Cascade.Context.PHONE);
-        assertThat(today.value()).isEqualTo("var(--accent-text)");
     }
 
     /**

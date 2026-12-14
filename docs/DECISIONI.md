@@ -61864,8 +61864,14 @@ vedere contemporaneamente le schede mentre scorrono e tocco anche non da bordo s
 bordo dello schermo, e la scheda nuova compariva a cose fatte. Il feed si caricava alla prima apertura del suo cartiglio.
 
 **Cosa cambia**:
-- **Tutto nella pagina**: il server disegna anche il feed con la home, sempre; dove non c'è (un errore), `home-tabs.js` lo
-  chiede subito, non al primo tocco.
+- **Tutto nella pagina**: il feed lo chiede `home-tabs.js` appena la home è disegnata, non al primo tocco; il server lo
+  disegna con la home solo quando l'indirizzo apre il suo cartiglio. Disegnato a ogni visita costava alla home una lettura per
+  tipo per ogni autore (`TheHomeCountsItsQueriesIT`: 63 e 64 letture, oltre il tetto di 60).
+- **«Oggi» non ha più il titolo** (Luca, sulle catture: *«Togli OGGI e accorcia la card così anche box di testo sotto entra
+  nella schermata non coperto da barra»*): lo dice il suo cartiglio, e la carta si accorcia di quanto era alto. La sezione
+  tiene il nome per il lettore di schermo (`aria-label`).
+- **Gli angoli in alto della carta sotto i cartigli accanto sono vivi** (Luca, cerchiando l'angolo sotto l'ultimo cartiglio:
+  *«Questo è da sistemare»*): arrotondati, sotto il cartiglio spento lasciavano una tacca scura.
 - **Le carte stanno in fila**: la scheda aperta è nella pagina, le altre accanto, alla sua altezza, fuori dalla vista
   (`has-carousel` su `<main>`, che taglia quello che sporge con `overflow: clip`, così la pagina non si allarga né si allunga).
 - **Il dito, ovunque sulla carta**, la trascina di lato e le carte vicine entrano con lei: a metà se ne vedono due, ognuna
