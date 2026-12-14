@@ -132,6 +132,23 @@
     return slide ? slide.dataset.slide : null;
   }
 
+  /**
+   * The tab under a touch that landed on the track over the row of tabs: the track covers the tabs that are not lit, and it
+   * takes the finger so that the phone scrolls it. Where two tabs overlap the one on top wins: the lit one, else the one
+   * further left.
+   */
+  function tabUnder(main, track, target, x, y) {
+    if (!track.contains(target) || target.closest('[data-panel] a, [data-panel] button, #nutrition a, #nutrition button')) return null;
+    var nav = main.querySelector('[data-home-tabs]');
+    var row = nav ? nav.getBoundingClientRect() : null;
+    if (!row || y < row.top || y > row.bottom) return null;
+    var tabs = Array.prototype.slice.call(main.querySelectorAll('.home-tab[data-tab]'));
+    var inside = function (a) { var r = a.getBoundingClientRect(); return x >= r.left && x <= r.right; };
+    var lit = tabs.filter(function (a) { return a.classList.contains('is-on'); })[0];
+    if (lit && inside(lit)) return lit;
+    return tabs.filter(inside)[0] || null;
+  }
+
   function start(root, page) {
     var main = mainOf();
     var track = main ? main.querySelector('[data-home-track]') : null;
@@ -203,7 +220,7 @@
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       var target = event.target instanceof Element ? event.target : null;
       if (!target || !main.contains(target)) return;
-      var tab = target.closest('.home-tab[data-tab]');
+      var tab = target.closest('.home-tab[data-tab]') || tabUnder(main, track, target, event.clientX, event.clientY);
       if (tab) {
         event.preventDefault();
         var to = names.indexOf(tab.dataset.tab);
