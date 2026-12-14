@@ -87,6 +87,27 @@
                 th:text="#{people.share}">Share your profile</button>
     </div>
 
+    <!--/* Who sees my workouts (14/12, Luca: «tutti senza chiedere e opzione "nascondi i miei allenamenti a chi non mi
+         segue"»): the feed's «Tutti» shows everybody's, and this switch takes them out for whoever does not follow. A plain
+         form, like the consents: the page comes back with the switch as it is now. */-->
+    <div class="card profile-rows" id="nascondi">
+        <ul class="record-list">
+            <li class="record-tile body-row consent-row">
+                <div class="record-open">
+                    <span class="record-head">
+                        <span class="record-what" th:text="#{people.hide.title}">Hide my workouts</span>
+                        <span class="record-sub" th:text="#{people.hide.sub}">Your followers always see them.</span>
+                    </span>
+                </div>
+                <form class="consent-form" method="post" th:action="@{/persone/nascondi}">
+                    <input type="hidden" name="hidden" th:value="${hidesWorkouts != true}">
+                    <button type="submit" class="consent-switch" role="switch"
+                            th:attr="aria-checked=${hidesWorkouts == true},aria-label=#{people.hide.title}"><i></i></button>
+                </form>
+            </li>
+        </ul>
+    </div>
+
     <nav class="plan-filter follow-tabs" th:attr="aria-label=#{people.title}">
         <a class="programme-pill" th:href="@{/persone}"
            th:classappend="${p.tab().code() == 'seguono'} ? 'is-on'"

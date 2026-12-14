@@ -53,7 +53,7 @@ class TheProfileRecapRendersTest {
     }
 
     @Test
-    @DisplayName("chi segue vede età, discipline, il giorno e la linea del battito, mai km, ora o fonte, e «Tutti gli allenamenti»")
+    @DisplayName("chi segue vede età, discipline, il giorno, i km e la linea del battito, mai ora o fonte, e «Tutti gli allenamenti»")
     void theRecap() {
         LastSessionCard withHeart = run(6000).withHeart(HEART);
         LastSessionCard without = run(7400);
@@ -66,7 +66,8 @@ class TheProfileRecapRendersTest {
         assertThat(page.split("class=\"follow-workout-heart\"", -1)).as("una linea sola, sulla corsa che ha il battito")
                 .hasSize(2);
         assertThat(page).contains(HEART.path()).contains("13 dic");
-        assertThat(page).doesNotContain("6,0").doesNotContain("7,4").doesNotContain(" km")
+        // The stats came back on 14/12 (Luca: «confermo» tempo e distanza, against the rule of 13/12).
+        assertThat(page).contains("6,0 km").contains("7,4 km")
                 .doesNotContain("07:10").doesNotContain("last-session-source");
         assertThat(page).contains("/persone/p/0123456789ab/allenamenti");
     }

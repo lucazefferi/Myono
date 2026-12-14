@@ -29,8 +29,9 @@ import app.myono.repository.TelemetryQueryRepository.Sample;
 import app.myono.repository.UserDisciplineRepository;
 
 /**
- * Another athlete's training (13/12): only somebody who follows them sees it, with the age, the declared sports and the
- * newest workouts; anybody else gets nothing, and nothing of theirs is read.
+ * Another athlete's training (13/12, widened 14/12): the age, the declared sports and the newest workouts, for whoever follows
+ * them and, unless they hide their workouts from strangers, for anybody else; a blocked viewer gets nothing, and nothing of
+ * theirs is read.
  */
 class ProfileRecapServiceTest {
 
@@ -40,14 +41,18 @@ class ProfileRecapServiceTest {
     private final UserService users = mock(UserService.class);
     private final MuscleWork muscles = mock(MuscleWork.class);
     private final AthleteClock clock = mock(AthleteClock.class);
-    private final ProfileRecapService recaps =
-            new ProfileRecapService(activities, telemetry, disciplines, users, muscles, clock);
+    private final ProfileRecapService recaps = new ProfileRecapService(activities, disciplines, users, clock,
+            new WorkoutPreviews(activities, telemetry, users, muscles));
 
     private final UUID viewer = UUID.randomUUID();
     private final UUID marco = UUID.randomUUID();
 
     private Person marco(boolean iFollow, boolean iBlocked) {
-        return new Person(marco, "0123456789ab", "Marco", iFollow, false, iBlocked, null, null, 0);
+        return marco(iFollow, iBlocked, false);
+    }
+
+    private Person marco(boolean iFollow, boolean iBlocked, boolean hides) {
+        return new Person(marco, "0123456789ab", "Marco", iFollow, false, iBlocked, null, null, 0, hides);
     }
 
     private static ActivitySummary run(String at) {
@@ -56,11 +61,11 @@ class ProfileRecapServiceTest {
     }
 
     @Test
-    @DisplayName("chi non segue, o ha bloccato, non vede niente e niente si legge")
-    void nothingForWhoDoesNotFollow() {
-        assertThat(recaps.recap(viewer, marco(false, false)).visible()).isFalse();
+    @DisplayName("chi ha bloccato, o non segue chi nasconde i suoi allenamenti, non vede niente e niente si legge")
+    void nothingForWhoMayNotSee() {
+        assertThat(recaps.recap(viewer, marco(false, false, true)).visible()).isFalse();
         assertThat(recaps.recap(viewer, marco(true, true)).visible()).isFalse();
-        assertThat(recaps.workouts(viewer, marco(false, false), 0).workouts()).isEmpty();
+        assertThat(recaps.workouts(viewer, marco(false, false, true), 0).workouts()).isEmpty();
 
         verifyNoInteractions(activities, telemetry, disciplines, users, muscles);
     }
@@ -85,6 +90,8 @@ class ProfileRecapServiceTest {
                 rows.get(1).id(), List.of(new Sample(0, 150.0))));
 
         ProfileRecap recap = recaps.recap(viewer, marco(true, false));
+        assertThat(recaps.recap(viewer, marco(false, false)).visible())
+                .as("chi non segue vede gli allenamenti di chi non li nasconde (14/12)").isTrue();
 
         assertThat(recap.visible()).isTrue();
         assertThat(recap.age()).isEqualTo(32);

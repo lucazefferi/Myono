@@ -71,6 +71,81 @@ public class ActivityQueryRepository {
                 this::mapSummary, userId, limit, offset);
     }
 
+    /** A workout of the feed and the athlete who did it. */
+    public record Owned(UUID owner, ActivitySummary activity) {
+    }
+
+    /*
+     * Who the feed shows (14/12): an active athlete who is not the viewer, neither of the two blocked the other, and either
+     * the viewer follows them or - in «Tutti» only - they do not keep their workouts from strangers. Decided here, in the
+     * query, for every row: the page never sees a workout it may not show.
+     */
+    private static final String FEED = "SELECT a.user_id AS owner_id, " + ActivityQueryRepository.SUMMARY_COLUMNS + """
+             FROM activities a
+            WHERE a.start_time >= ? AND a.user_id <> ?
+              AND EXISTS (SELECT 1 FROM users u WHERE u.id = a.user_id AND u.account_status = 'ACTIVE'
+                            AND (EXISTS (SELECT 1 FROM follows f WHERE f.user_id = ? AND f.followed_id = u.id)
+                                 OR (? AND NOT u.workouts_hidden)))
+              AND NOT EXISTS (SELECT 1 FROM follow_blocks b
+                               WHERE (b.user_id = ? AND b.blocked_id = a.user_id)
+                                  OR (b.user_id = a.user_id AND b.blocked_id = ?))
+            ORDER BY a.start_time DESC, a.id DESC LIMIT ? OFFSET ?""";
+
+    /**
+     * One page of the feed, newest first: the workouts since {@code since} of the people the viewer follows, and with
+     * {@code everyone} of every athlete who shows theirs. On {@code idx_activities_start_time} (V290).
+     */
+    public List<Owned> feedPage(UUID viewer, boolean everyone, Instant since, int offset, int limit) {
+        return jdbc.query(FEED, (rs, row) -> new Owned(rs.getObject("owner_id", UUID.class), mapSummary(rs, row)),
+                Timestamp.from(since), viewer, viewer, everyone, viewer, viewer, limit, offset);
+    }
+
+    /**
+     * The people the viewer follows who trained since {@code since}, the one who trained last first, with when: the faces
+     * at the top of «Seguiti». One query, on the follows of the viewer and the index of each athlete's workouts.
+     */
+    public LinkedHashMap<UUID, Instant> followedWhoTrained(UUID viewer, Instant since, int most) {
+        LinkedHashMap<UUID, Instant> last = new LinkedHashMap<>();
+        jdbc.query("""
+                SELECT f.followed_id, max(a.start_time) AS last_time
+                  FROM follows f
+                  JOIN activities a ON a.user_id = f.followed_id AND a.start_time >= ?
+                 WHERE f.user_id = ?
+                   AND EXISTS (SELECT 1 FROM users u WHERE u.id = f.followed_id AND u.account_status = 'ACTIVE')
+                   AND NOT EXISTS (SELECT 1 FROM follow_blocks b
+                                    WHERE (b.user_id = ? AND b.blocked_id = f.followed_id)
+                                       OR (b.user_id = f.followed_id AND b.blocked_id = ?))
+                 GROUP BY f.followed_id
+                 ORDER BY last_time DESC, f.followed_id
+                 LIMIT ?""", rs -> {
+            last.put(rs.getObject("followed_id", UUID.class), rs.getTimestamp("last_time").toInstant());
+        }, Timestamp.from(since), viewer, viewer, viewer, most);
+        return last;
+    }
+
+    /**
+     * The kilos lifted in each of several gym sessions, each read with the athlete who did it (the two lists side by side,
+     * a session and its owner): the tonnage of a page of the feed or of a profile in one statement, with the rule of
+     * {@code WorkoutSessionRepository.volumeLifted}.
+     */
+    public Map<UUID, java.math.BigDecimal> liftedIn(List<UUID> sessions, List<UUID> owners) {
+        Map<UUID, java.math.BigDecimal> lifted = new HashMap<>();
+        if (sessions.isEmpty()) {
+            return lifted;
+        }
+        jdbc.query("""
+                SELECT s.id, COALESCE(SUM(CAST(substring(l.reps from '^[0-9]{1,4}') AS integer) * l.weight_kg), 0) AS kg
+                  FROM unnest(CAST(? AS uuid[]), CAST(? AS uuid[])) AS w(session_id, owner_id)
+                  JOIN workout_sessions s ON s.id = w.session_id AND s.user_id = w.owner_id
+                  LEFT JOIN workout_exercise_notes n ON n.session_id = s.id
+                  LEFT JOIN workout_set_logs l ON l.exercise_note_id = n.id AND l.completed AND l.weight_kg IS NOT NULL
+                                              AND l.reps ~ '^[0-9]{1,4}(-[0-9]{1,4})?$'
+                 GROUP BY s.id""", rs -> {
+            lifted.put(rs.getObject("id", UUID.class), rs.getBigDecimal("kg"));
+        }, SqlArrays.uuids(sessions), SqlArrays.uuids(owners));
+        return lifted;
+    }
+
     /**
      * The two orders a list of workouts is read in, whole: each ends on the id, because two workouts
      * at the same instant (a watch and the phone, a manual entry) are a tie the database may break

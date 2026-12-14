@@ -43,7 +43,7 @@ class TheDrawerHasTheMockGroupsTest {
         if (head >= 0) {
             entries = entries.substring(entries.indexOf("</a>", head));
         }
-        Matcher part = Pattern.compile("(?s)<details class=\"menu-group\"[^>]*>(.*?)</details>|<a class=\"menu-top[^\"]*\" href=\"([^\"]+)\"")
+        Matcher part = Pattern.compile("(?s)<details class=\"menu-group[^\"]*\"[^>]*>(.*?)</details>|<a class=\"menu-top[^\"]*\" href=\"([^\"]+)\"")
                 .matcher(entries);
         int single = 0;
         while (part.find()) {
@@ -79,17 +79,19 @@ class TheDrawerHasTheMockGroupsTest {
         // schede" poi "corpo e nutrizione" poi "analisi" "obiettivi e gare" "coach" "dispositivi" "account"»), e «Allenamento»
         // si chiama «Le tue schede», e lo stesso giorno va subito sotto «Piano di allenamento», che era «Piani allenamento»
         // (Davide: «Le tue schede sì, va subito sotto il piano di allenamento»).
-        assertThat(groups.keySet()).containsExactly("singole-0", "Piano di allenamento", "Le tue schede", "Organizza",
-                "Corpo e nutrizione", "Analisi e referti", "Obiettivi e gare", "Coach", "Dispositivi", "Account", "singole-9");
+        assertThat(groups.keySet()).containsExactly("singole-0", "Follower", "Piano di allenamento", "Le tue schede", "Organizza",
+                "Corpo e nutrizione", "Analisi e referti", "Obiettivi e gare", "Coach", "Dispositivi", "Account", "singole-10");
         // «Analisi» diventa «Analisi e referti», con la stessa goccia (Luca, 20/11): sotto, le analisi e i referti medici.
         assertThat(groups.get("Analisi e referti")).containsExactly("/analisi", "/referti");
         assertThat(groups.get("Organizza")).as("le regole della settimana, che era un foglio del calendario, e «Riorganizza»;"
                 + " gli orari se ne sono andati il 13/11")
                 .containsExactly("/organizza", "/planned?ripianifica=");
         // «Follower» subito sotto la home (13/12, Luca: «mettila in alto per prima sotto home»).
-        assertThat(groups.get("singole-0")).containsExactly("/dashboard", "/persone");
+        assertThat(groups.get("singole-0")).containsExactly("/dashboard");
+        // «Follower» is a fold since 14/12 (Luca: «Sotto la voce follower si apre e ci deve essere "follower" […] "Feed"»).
+        assertThat(groups.get("Follower")).containsExactly("/persone", "/dashboard?tab=feed");
         // Il Cestino da solo in fondo (20/11, Davide: «una voce a parte nel menu laterale, chiamarla cestino»).
-        assertThat(groups.get("singole-9")).containsExactly("/cestino");
+        assertThat(groups.get("singole-10")).containsExactly("/cestino");
         // «Schede palestra» e «Altre discipline» sotto «Inizia un allenamento» (06/11, Davide: «Schede palestra: dedicato solo
         // alla palestra / Altre discipline: tutte le altre schede»).
         // «Crea nuova scheda» sotto «Inizia un allenamento» (Luca, 03/12: «voglio un comando "crea nuova scheda" che permette

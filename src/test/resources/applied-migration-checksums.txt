@@ -290,3 +290,4 @@ V286__people_follow_each_other.sql -727673522
 V287__people_found_by_name.sql -1731497070
 V288__a_run_paces_itself.sql 826236119
 V289__workout_fires.sql 1395517015
+V290__the_feed.sql -1788110260
