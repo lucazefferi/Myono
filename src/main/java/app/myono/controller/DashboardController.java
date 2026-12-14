@@ -132,7 +132,7 @@ public class DashboardController {
 
     private app.myono.service.FeedService feed;
 
-    /** The feed of the home's «Feed» tab (14/12), drawn here only when the address opens that tab. */
+    /** The feed of the home's «Feed» tab (14/12), drawn with the home: the tabs are a carousel, all of it on the page. */
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     public void setFeed(app.myono.service.FeedService feed) {
         this.feed = feed;
@@ -824,7 +824,7 @@ public class DashboardController {
 
         String tab = homeTab(address);
         model.addAttribute("homeTab", tab);
-        if ("feed".equals(tab) && feed != null) {
+        if (feed != null) {
             model.addAttribute("feed", feed.page(user.id(), app.myono.service.FeedService.View.of(address.get("vista")),
                     app.myono.dto.Pages.read(address.get("pagina"))));
         }

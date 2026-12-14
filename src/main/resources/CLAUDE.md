@@ -266,9 +266,10 @@ l'eccezione scritta all'accento per un segno di notifica (DECISIONI 2026-12-14 (
 questo qua, non quello che hai fatto te»*): ogni figlio di `<main>` porta `data-panel` con la sua scheda, e un cartiglio
 mostra la sezione com'è, titolo compreso, mai una versione ridotta. Una sezione nuova della home sceglie la sua scheda con
 `data-panel`, o non si vede in nessuna; un foglio che il server apre dall'indirizzo dice la sua scheda in
-`DashboardController.homeTab`, o arriva aperto dentro una scheda nascosta. Il ritaglio del cartiglio acceso è un
-`clip-path` scritto in percentuali e punti (i punti stanno nella regola, per ognuno dei cinque cartigli), e la foto
-della carta non si sposta né si ingrandisce: sale solo il fondo (DECISIONI 2026-12-14 (5)).
+`DashboardController.homeTab`, o arriva aperto dentro una scheda nascosta. Il ritaglio di ogni carta sotto il suo
+cartiglio è un `clip-path` scritto in percentuali e punti (i punti stanno nella regola, per ognuno dei cinque cartigli), e la
+foto della carta non si sposta né si ingrandisce: sale solo il fondo (DECISIONI 2026-12-14 (5)). **Dal 14/12 sera le schede
+sono un carosello**, tutte nella pagina: una sezione nuova si disegna con la home, mai al primo tocco (DECISIONI 2026-12-14 (6)).
 **E gli avvisi della home stanno sotto «Oggi»** (06/12, Luca: *«Confermo avvisi sotto alla scheda con condizione»*): un avviso
 nuovo della home va dopo `skip-box :: skipBox`, non in cima; quelli del guscio la pagina li chiama con `layout :: setupBanners(true)`
 (`TheNoticesSitUnderTodayTest`).
