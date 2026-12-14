@@ -14,7 +14,7 @@
     <title th:text="#{dashboard.title}">Myono</title>
 </head>
 <body>
-<main class="app-shell">
+<main class="app-shell" th:attr="data-home-tab=${homeTab}">
 
     <!--/*
       I tre avvisi di questa pagina - pesati oggi, obiettivi mai scelti, settimana finita - non si
@@ -124,7 +124,35 @@
       La classe `home-section` e' una carta con il titolo della sezione in cima; quello che c'e' dentro tiene le sue carte, che il foglio
       schiarisce di un gradino come ogni carta dentro una carta.
     */-->
-    <section class="card home-section" id="sezione-oggi" aria-labelledby="sezione-oggi-titolo">
+    <!--/* THE TABS (14/12, Luca: «Mock ok implementa tutto»): five icons, overlapping like the tabs of a folder, the lit one
+         one piece with the card under it (the stylesheet cuts it, home-tabs.js lays the frame). Each opens its part of the home and nothing else; a
+         part that is not open stays in the page, hidden (`data-panel`), so its sheets still open. Plain links: without the
+         script the server opens the tab (DashboardController.homeTab). */-->
+    <nav class="home-tabs" data-home-tabs th:attr="aria-label=#{home.tabs}">
+        <a class="home-tab" th:each="tab : ${ {'oggi', 'feed', 'piano', 'allenamenti', 'alimentazione'} }"
+           th:classappend="${tab == homeTab} ? 'is-on'" th:attr="data-tab=${tab}, aria-label=#{'home.tab.' + ${tab}},
+           aria-current=${tab == homeTab} ? 'page' : null" th:href="@{/dashboard(tab=${tab})}">
+            <th:block th:switch="${tab}">
+                <th:block th:case="'oggi'"><th:block th:replace="~{fragments/icons :: icon('home')}"></th:block></th:block>
+                <th:block th:case="'feed'"><th:block th:replace="~{fragments/icons :: icon('people')}"></th:block></th:block>
+                <th:block th:case="'piano'"><th:block th:replace="~{fragments/icons :: icon('calendar')}"></th:block></th:block>
+                <th:block th:case="'allenamenti'"><th:block th:replace="~{fragments/icons :: icon('add-activity')}"></th:block></th:block>
+                <th:block th:case="'alimentazione'"><th:block th:replace="~{fragments/icons :: icon('meal')}"></th:block></th:block>
+            </th:block>
+        </a>
+    </nav>
+    <div class="home-tab-frame" aria-hidden="true"></div>
+    <!--/* The feed (14/12): drawn here when the address opens its tab, otherwise fetched by home-tabs.js the first time the
+         tab opens - the home does not pay for it at every visit. */-->
+    <section class="card home-section home-feed" id="sezione-feed" data-panel="feed"
+             th:attr="aria-label=#{home.tab.feed}">
+        <th:block th:if="${feed != null}"><div th:replace="~{fragments/feed :: feed}"></div></th:block>
+        <div class="feed-body" id="feed-body" th:if="${feed == null}" data-feed-lazy
+             th:attr="data-feed-src=@{/feed(vista='tutti')}">
+            <p class="muted"><a th:href="@{/dashboard(tab='feed')}" th:text="#{feed.open}">Open the feed</a></p>
+        </div>
+    </section>
+    <section class="card home-section" id="sezione-oggi" data-panel="oggi" aria-labelledby="sezione-oggi-titolo">
     <h2 class="home-section-title" id="sezione-oggi-titolo" th:text="#{home.section.today}">Oggi</h2>
     <div th:replace="~{fragments/readiness-hero :: hero}"></div>
     <!--/* Il controllo del mattino (29/10, fase C): la carta arriva dopo la pagina, sotto l'anello, solo se oggi cambia qualcosa.
@@ -366,7 +394,7 @@
     <!--/* Il titolo dentro la carta dal 02/11, come «Attività recenti» (Luca: «Piani di allenamento portalo dentro la card [...]
          lascia invariati gli spazi tra le card»): la carta comincia dove cominciava il titolo, a --stacco-sezione dalla carta
          sopra. Uno solo: l'occhiello «Programma» che c'era dentro fino al 03/10 non torna. */-->
-    <section class="card home-section" id="sezione-programma" aria-labelledby="sezione-programma-titolo">
+    <section class="card home-section" id="sezione-programma" data-panel="piano" aria-labelledby="sezione-programma-titolo">
     <h2 class="home-section-title" id="sezione-programma-titolo" th:text="#{home.heading.plan}">Piano di allenamento</h2>
     <div th:replace="~{fragments/next-workout :: nextWorkout}"></div>
     </section>
@@ -432,7 +460,7 @@
     <!--/* Il titolo dentro la carta dal 02/11, come «Oggi» (Luca: «Scritta attività recenti portala dentro la card lasciando
          invariata la distanza dalla scheda sopra»): la carta resta dove cominciava il titolo, a --stacco-sezione dalla tessera
          sopra. */-->
-    <section class="card home-section" id="sezione-allenamenti" aria-labelledby="sezione-allenamenti-titolo">
+    <section class="card home-section" id="sezione-allenamenti" data-panel="allenamenti" aria-labelledby="sezione-allenamenti-titolo">
     <!--/* «Avvia o registra un allenamento» in the title row, on the right and small (11/12, Luca: «fallo un po' più piccolo lì,
          in alto a destra», and of the two mocks the whole sentence on two lines). From 03/11 to 11/12 a tile of its own under
          the title. The plus opens «Che attività aggiungi?» (fragments/next-workout :: add-activity); without script the

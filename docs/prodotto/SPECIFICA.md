@@ -727,6 +727,17 @@ informativo senza vendor lock-in.
   lettura del coach; «Oggi»; la settimana con le date segnate; l'ultima seduta (dentro «Attività
   recenti», con le gare e i test finiti e il loro risultato [v4.92]); la porta dell'alimentazione; i
   sette giorni; le note. [v4.33]
+- **Le schede in cima** (14/12, Luca: mock approvato, *«Mock ok implementa tutto»*): sotto la testata cinque cartigli a sola
+  icona, larghi uguali e sovrapposti come le linguette di un raccoglitore - Oggi (la casa), Feed (due persone), Piano (il
+  calendario), Allenamenti (l'omino che corre della barra delle azioni), Alimentazione (piatto e posate delle azioni rapide).
+  Ognuno apre la sua sezione com'è, titolo compreso: Oggi la carta con la condizione e gli avvisi, Piano «Piano di
+  allenamento», Allenamenti «Attività recenti» intera, Alimentazione la carta di oggi, Feed il feed (RF-22). Il cartiglio
+  acceso è una forma sola con la carta sotto: la foto della carta resta grande e dov'era, sale solo il fondo, e la foto sfuma
+  in cima. Si cambia toccando un cartiglio o **scorrendo il dito dal bordo dello schermo**, a destra e a sinistra, come un
+  carosello (`home-tabs.js`; sulla home il gesto «indietro» dal bordo non c'è). La scheda aperta sta nell'indirizzo
+  (`?tab=`), e un foglio aperto dall'indirizzo apre la scheda che lo contiene (`DashboardController.homeTab`). Senza script i
+  cartigli sono collegamenti.
+  > **[v4.792] (2026-12-14)** Fino a oggi la home era una colonna sola, dall'alto: le sezioni sono le stesse, una per scheda.
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
   cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import, e dal 29/10 anche a un check-up,
   ai passi e al sonno arrivati dal telefono, a un pasto e agli obiettivi dei pasti [v4.299].
@@ -4862,7 +4873,12 @@ informativo senza vendor lock-in.
 > **[v4.785] (2026-12-13)** La voce si chiama «Follower» ed è sua nel menu, non più in «Account»; il nome utente non c'è più e si
 > cerca il nome dell'iscrizione; il segno rosso dei nuovi follower sul profilo e nel menu (DECISIONI 2026-12-13 (7)).
 
-- **Dove:** «Follower», voce sua del menu laterale subito sotto la home (`/persone`). In cima la ricerca per nome con «Cerca» e
+> **[v4.793] (2026-12-14)** Il feed sulla home, «Nascondi i miei allenamenti» a chi non ti segue, e tempo, distanza e
+> tonnellaggio tornano sul profilo: la regola del 13/12 («solo il giorno e la disciplina») è tolta da Luca (DECISIONI
+> 2026-12-14 (5)).
+
+- **Dove:** «Follower» nel menu laterale subito sotto la home, una piega dal 14/12 con due voci: «Follower» (`/persone`) e
+  «Feed» (la home con il feed aperto, `/dashboard?tab=feed`). In cima la ricerca per nome con «Cerca» e
   «Tutti» (ogni atleta visibile in ordine di nome, dieci per pagina), sotto il proprio nome con «Condividi il profilo» (la
   condivisione del telefono, o la copia del link), poi le due liste «Ti seguono» e «Segui», dieci righe per pagina con il pager
   di casa. Accanto al nome di ogni persona, in ogni elenco, la sagoma delle due persone con quanti la seguono (solo account attivi).
@@ -4898,16 +4914,29 @@ informativo senza vendor lock-in.
 - **Cosa vede un altro atleta**: il nome che si mostra, la foto del profilo se è stata caricata (sulle righe e sul
   profilo, al posto dell'iniziale; servita da `/persone/p/{codice}/foto` solo dove il profilo si apre; toccata sul profilo si apre
   grande) e chi segue chi. **Chi lo segue vede anche** l'età (per tutti, anche a 16-17 anni), le discipline dichiarate e
-  «Attività recenti»: gli ultimi cinque allenamenti nelle righe della home, con la sola sagoma e il nome dello sport e il
-  giorno, e a destra le sagome dei muscoli per una palestra fatta in Myono o, per gli altri, la linea rossa del battito
-  durante l'allenamento (24 medie, una query per pagina), senza numeri. «Tutti gli allenamenti» li elenca dieci per pagina
-  (`/persone/p/{codice}/allenamenti`; chi non segue torna al profilo). Le righe non si aprono. Mai dolori, peso, check-up, sonno,
+  «Attività recenti»: gli ultimi cinque allenamenti nelle righe della home, con la sagoma e il nome dello sport, il
+  giorno, la durata con la distanza o, senza distanza, i chili sollevati, e a destra le sagome dei muscoli per una palestra
+  fatta in Myono o, per gli altri, la linea rossa del battito durante l'allenamento (24 medie, una query per pagina). «Tutti gli allenamenti» li elenca dieci per pagina
+  (`/persone/p/{codice}/allenamenti`; chi non può vederli torna al profilo). Le righe non si aprono. Mai dolori, peso, check-up, sonno,
   battito a riposo, HRV, note, referti o la chat. Niente avviso a chi c'è già e niente «Nascondi» sul singolo allenamento
   (Luca, 13/12).
   > **[v4.788] (2026-12-13)** Diceva «Niente degli allenamenti finché non c'è il passo 2»: il passo 2 è fatto.
   > **[v4.790] (2026-12-14)** Diceva «sagoma, nome, giorno, ora e provenienza» e «accanto ai km o alla durata»: dal 14/12
   > niente nome dato all'allenamento, ora, provenienza, km o durata (Luca: *«dati troppo specifici»*, un PT seguirebbe i
   > clienti senza pagare il piano per i PT).
+  > **[v4.793] (2026-12-14)** La durata, la distanza e il tonnellaggio tornano (Luca: *«confermo»*); l'ora e la provenienza no.
+  > E l'età, le discipline e gli allenamenti li vede anche chi non segue, se l'atleta non li nasconde (sotto).
+- **Il feed** (14/12, V290): sulla home, nel cartiglio «Feed», gli allenamenti degli ultimi 14 giorni (`FeedService.DAYS`),
+  dal più nuovo, dieci per pagina con il pager di casa. **«Tutti»**, all'apertura, ha gli allenamenti di ogni atleta attivo
+  che non li nasconde e di chi segui; **«Seguiti»** solo di chi segui, con in cima le facce di chi si è allenato (l'anello
+  acceso su chi l'ha fatto oggi). Mai i propri, mai chi è bloccato da una parte o dall'altra (`ActivityQueryRepository.feedPage`).
+  Un post: la faccia, il nome e «Oggi», «Ieri» o la data; la foto della disciplina delle carte della home, con lo sport in
+  basso a sinistra e i muscoli o la linea del battito in basso a destra; sotto il tempo con la distanza, o con il tonnellaggio
+  senza distanza; poi i flame per chi segui. Chi non segui ha «Segui» al posto dei tre puntini, e il suo flame non si mette
+  (si vede solo il numero). Il feed si carica quando si apre il cartiglio (`/feed`, la stessa pagina come frammento).
+- **«Nascondi i miei allenamenti», a chi non ti segue** (14/12, `users.workouts_hidden`, V290): l'interruttore in cima a
+  «Follower», spento all'inizio (Luca: *«tutti senza chiedere»*). Acceso, gli allenamenti non sono nel feed di chi non segue
+  e il loro profilo non li mostra; chi segue li vede sempre. Informativa 1.46, senza riaccettazione.
 - **I flame** (14/12, V289; «fiammelle» fino al 14/12 sera, Luca: *«Flame ovunque»*): sotto ogni allenamento del profilo di
   chi segui una fiamma rossa, senza fondo; un tocco assegna il flame, un secondo lo toglie. Accanto il numero, e chi l'ha messa: «Tu», «Tu e Anna», «Tu e altri 11», «Anna e altri 3». Solo chi segue la mette,
   e solo a un allenamento di chi segue (`WorkoutFireRepository.give`, il controllo nella `INSERT`); con lo script si scambia la

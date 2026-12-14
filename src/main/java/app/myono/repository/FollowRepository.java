@@ -45,6 +45,7 @@ public class FollowRepository {
                    EXISTS (SELECT 1 FROM follows f WHERE f.user_id = u.id AND f.followed_id = ?) AS follows_me,
                    EXISTS (SELECT 1 FROM follow_blocks b WHERE b.user_id = ? AND b.blocked_id = u.id) AS i_blocked,
                    (SELECT extract(epoch FROM ph.updated_at)::bigint FROM user_photos ph WHERE ph.user_id = u.id) AS photo_at,
+                   u.workouts_hidden,
                    (SELECT count(*) FROM follows c WHERE c.followed_id = u.id AND EXISTS
                      (SELECT 1 FROM users o WHERE o.id = c.user_id AND o.account_status = 'ACTIVE')) AS followers,
             """;
@@ -188,6 +189,29 @@ public class FollowRepository {
         return count != null && count >= MOST_FOLLOWED ? Followed.FULL : Followed.NOT_THERE;
     }
 
+    /**
+     * The people of a page of the feed (14/12), as the viewer may see them: the same rule as every other read here, so an
+     * id of somebody blocked or no longer active simply does not come back. One query for the page.
+     */
+    public List<Person> people(UUID viewer, java.util.Collection<UUID> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return jdbc.query(PERSON + " NULL::timestamptz AS since FROM users u WHERE u.id = ANY(CAST(? AS uuid[])) AND "
+                + VISIBLE, FollowRepository::person, viewer, viewer, viewer, SqlArrays.uuids(ids), viewer, viewer);
+    }
+
+    /** Whether the athlete keeps their workouts from whoever does not follow them (V290, 14/12). */
+    public boolean hidesWorkouts(UUID viewer) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT workouts_hidden FROM users WHERE id = ?", Boolean.class,
+                viewer));
+    }
+
+    /** «Nascondi i miei allenamenti a chi non mi segue», switched on or off. */
+    public void hideWorkouts(UUID viewer, boolean hidden) {
+        jdbc.update("UPDATE users SET workouts_hidden = ? WHERE id = ?", hidden, viewer);
+    }
+
     /** The viewer stops following the person. */
     public void unfollow(UUID viewer, UUID person) {
         jdbc.update("DELETE FROM follows WHERE user_id = ? AND followed_id = ?", viewer, person);
@@ -220,6 +244,7 @@ public class FollowRepository {
         return new Person(rs.getObject("id", UUID.class), rs.getString("profile_code"), rs.getString("display_name"),
                 rs.getBoolean("i_follow"), rs.getBoolean("follows_me"),
                 rs.getBoolean("i_blocked"), since == null ? null : since.toInstant(),
-                rs.getObject("photo_at") == null ? null : rs.getLong("photo_at"), rs.getInt("followers"));
+                rs.getObject("photo_at") == null ? null : rs.getLong("photo_at"), rs.getInt("followers"),
+                rs.getBoolean("workouts_hidden"));
     }
 }

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<!--
+  The feed of the home (14/12, Luca: «Feed mostra tutti gli allenamenti caricati di default con selettore "tutti" e si può
+  spostare su "seguiti"»; the posts as in the approved mock). «Tutti» and «Seguiti» on top, the faces of the followed who
+  trained on top of «Seguiti», then a post a workout: who and when, the discipline's photo of the home's cards with the sport
+  on the left and the muscles or the line of the heart rate on the right, the time with the distance or the tonnage, and the
+  flames. Every link is a plain link to the home with the tab open; with the script home-tabs.js fetches the same page of
+  /feed and swaps it here.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+<div th:fragment="feed" class="feed-body" id="feed-body"
+     th:with="tutti=${T(app.myono.service.FeedService.View).ALL}, seguiti=${T(app.myono.service.FeedService.View).FOLLOWED}">
+    <nav class="feed-switch" th:attr="aria-label=#{feed.views}">
+        <a class="programme-pill" th:classappend="${feed.view() == tutti} ? 'is-on'" data-feed-link
+           th:attr="aria-current=${feed.view() == tutti} ? 'page' : null"
+           th:href="@{/dashboard(tab='feed', vista='tutti')}" th:text="#{feed.view.all}">Tutti</a>
+        <a class="programme-pill" th:classappend="${feed.view() == seguiti} ? 'is-on'" data-feed-link
+           th:attr="aria-current=${feed.view() == seguiti} ? 'page' : null"
+           th:href="@{/dashboard(tab='feed', vista='seguiti')}" th:text="#{feed.view.followed}">Seguiti</a>
+    </nav>
+
+    <div class="stories" th:unless="${#lists.isEmpty(feed.stories())}">
+        <a class="story" th:each="story : ${feed.stories()}" th:classappend="${story.today()} ? 'is-new'"
+           th:href="@{/persone/p/{c}(c=${story.who().code()})}">
+            <span class="story-ring">
+                <th:block th:replace="~{fragments/person-face :: face(${story.who()}, false)}"></th:block>
+            </span>
+            <span class="story-name" th:text="${story.who().name()}">Marco</span>
+        </a>
+    </div>
+
+    <p class="muted feed-empty" th:if="${#lists.isEmpty(feed.posts())}"
+       th:text="${feed.view() == seguiti} ? #{feed.empty.followed} : #{feed.empty.all}">Nothing in the last 14 days.</p>
+    <p class="feed-empty-go" th:if="${#lists.isEmpty(feed.posts()) and feed.view() == seguiti}">
+        <a class="btn btn-secondary" th:href="@{/persone}" th:text="#{feed.findPeople}">Find people</a>
+    </p>
+
+    <div class="feed">
+        <article class="post" th:each="post : ${feed.posts()}"
+                 th:with="who=${post.who()}, block=${post.workout()}, profile=@{/persone/p/{c}(c=${post.who().code()})}">
+            <header class="post-head">
+                <a class="post-ring" th:href="${profile}" th:attr="aria-label=${who.name()}">
+                    <th:block th:replace="~{fragments/person-face :: face(${who}, false)}"></th:block>
+                </a>
+                <p>
+                    <a th:href="${profile}"><strong th:text="${who.name()}">Elena Bianchi</strong></a>
+                    <span th:text="${post.day() == feed.today()} ? #{feed.today}
+                                   : (${post.day() == feed.today().minusDays(1)} ? #{feed.yesterday}
+                                   : ${when.format(block.activity().startTime(), 'd MMM')})">Oggi</span>
+                </p>
+                <form class="post-follow-form" th:unless="${who.iFollow()}" method="post"
+                      th:action="@{'/persone/p/' + ${who.code()} + '/segui'}"
+                      th:hx-post="@{'/persone/p/' + ${who.code()} + '/segui'}" hx-target="this" hx-swap="outerHTML">
+                    <input type="hidden" name="back" th:value="${feed.back()}">
+                    <button type="submit" class="post-follow" th:text="#{people.follow}">Segui</button>
+                </form>
+                <a class="post-more" th:if="${who.iFollow()}" th:href="${profile}" th:attr="aria-label=#{feed.profile}">
+                    <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>
+                    </svg>
+                </a>
+            </header>
+            <div class="post-frame">
+                <div class="post-stock" th:attr="data-photo=${post.photo()},data-variant=${post.variant()}"></div>
+                <span class="post-tag sport-ink" th:attr="data-sport=${block.sportSuffix()}">
+                    <th:block th:replace="~{fragments/icons :: icon(${block.iconName()})}"></th:block>
+                    <span th:text="#{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}">Corsa</span>
+                </span>
+                <span class="post-badge post-badge-muscles" th:if="${block.muscles() != null}"
+                      th:with="map=${block.muscles()}" aria-hidden="true">
+                    <svg th:each="view : ${ {'front', 'back'} }" xmlns="http://www.w3.org/2000/svg"
+                         th:with="w=${map.width(view, false)}, h=${map.height(view, false)}"
+                         th:attr="viewBox='0 0 ' + ${w} + ' ' + ${h}">
+                        <image x="0" y="0" th:attr="href=@{${map.image(view, false)}}, width=${w}, height=${h}"/>
+                        <path th:each="shape : ${map.shapes(view, false)}" th:attr="d=${shape.path()}, fill=${shape.colour()}"/>
+                    </svg>
+                </span>
+                <span class="post-badge" th:if="${block.muscles() == null and block.heart() != null}" aria-hidden="true">
+                    <svg class="post-badge-heart" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"
+                         th:attr="viewBox=${block.heart().viewBox()}">
+                        <path th:attr="d=${block.heart().path()}"/>
+                    </svg>
+                </span>
+            </div>
+            <dl class="post-stats" th:if="${block.showsDuration() or block.hasVolume()
+                                            or (block.activity().distanceMeters() != null and block.activity().distanceMeters() > 0)}">
+                <div th:if="${block.showsDuration()}">
+                    <dt th:text="#{feed.stat.time}">Tempo</dt>
+                    <dd th:text="${block.describeDuration()}">52:14</dd>
+                </div>
+                <div th:if="${block.activity().distanceMeters() != null and block.activity().distanceMeters() > 0}">
+                    <dt th:text="#{feed.stat.distance}">Distanza</dt>
+                    <dd th:text="${#numbers.formatDecimal(block.activity().distanceMeters() / 1000.0, 1, 1)} + ' km'">10,2 km</dd>
+                </div>
+                <div th:if="${(block.activity().distanceMeters() == null or block.activity().distanceMeters() <= 0) and block.hasVolume()}">
+                    <dt th:text="#{feed.stat.tonnage}">Tonnellaggio</dt>
+                    <dd th:text="${#numbers.formatInteger(block.volumeKg(), 1, 'DEFAULT')} + ' kg'">4.820 kg</dd>
+                </div>
+            </dl>
+            <footer class="post-foot" th:with="fireCode=${who.code()}, fireId=${block.activity().id()}, fire=${post.fires()},
+                                               fireBack=${feed.back()}">
+                <th:block th:if="${who.iFollow()}"><form th:replace="~{fragments/follow-workouts :: fire}"></form></th:block>
+                <th:block th:if="${!who.iFollow() and post.fires().count() > 0}"><p th:replace="~{fragments/follow-workouts :: fireSeen}"></p></th:block>
+            </footer>
+        </article>
+    </div>
+
+    <th:block th:with="indietro=#{pager.newer}, avanti=#{pager.older}, quale=#{people.everyone.page(${feed.page() + 1})}">
+        <div th:replace="~{fragments/pager :: pager(
+                back=${feed.page() > 0} ? @{/dashboard(tab='feed', vista=${feed.view().code()}, pagina=${feed.page() - 1})} : null,
+                forward=${feed.more()} ? @{/dashboard(tab='feed', vista=${feed.view().code()}, pagina=${feed.page() + 1})} : null,
+                count=${quale}, backWord=${indietro}, forwardWord=${avanti})}"></div>
+    </th:block>
+</div>
+
+<!--/* «Segui» on a post, answered in place (14/12): the button that says it is done. */-->
+<span th:fragment="followed" class="post-follow is-done" th:text="#{people.following}">Segui già</span>
+</body>
+</html>

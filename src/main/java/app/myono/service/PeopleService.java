@@ -158,6 +158,16 @@ public class PeopleService {
                 allPage, allMore);
     }
 
+    /** Whether the athlete keeps their workouts from whoever does not follow them (14/12, V290). */
+    public boolean hidesWorkouts(UUID viewer) {
+        return follows.hidesWorkouts(viewer);
+    }
+
+    /** «Nascondi i miei allenamenti a chi non mi segue», switched on or off. */
+    public void hideWorkouts(UUID viewer, boolean hidden) {
+        follows.hideWorkouts(viewer, hidden);
+    }
+
     /** The athlete's own counts, for the two tabs a row's answer brings up to date. */
     public PeopleMe me(UUID viewer) {
         return follows.me(viewer);

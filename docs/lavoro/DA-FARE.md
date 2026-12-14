@@ -5907,14 +5907,14 @@ al più 500 persone seguite.
    avviso a chi c'è già e niente «Nascondi a chi mi segue». **Ridotto il 14/12** (Luca, 13/12, sotto): la riga dice solo lo
    sport e il giorno, con i muscoli o la linea del battito; niente nome dato all'allenamento, ora, provenienza, km o durata.
    Informativa 1.45.
-3. **Gli allenamenti di chi segui (il feed)** — *fermo dal 13/12* (Luca: *«poi ci ragioniamo bene di nuovo. Per ora lasciamo
-   da parte»*): cinque giri di mock, tutti scartati, l'ultimo sul modello dei feed social con la foto della disciplina sotto a
-   ogni post. Quello che resta deciso (Luca, 13/12): **un post mostra solo il giorno, la disciplina, l'anteprima (i muscoli per
-   la palestra, la linea del battito per il resto) e la foto caricata dall'atleta**, più i flame («Tu e altri 11»).
-   Niente distanza, tempo, passo, serie, esercizi: *«sono dati troppo specifici»*, e con quelli un PT vedrebbe già come si è
-   allenato l'atleta senza pagare il B2B. La regola vale anche per il profilo del passo 2. **La foto dell'atleta oggi non
-   esiste**: le foto degli allenamenti si leggono e si buttano, e mostrarle vuol dire salvarle (informativa, cancellazione,
-   spazio): da decidere prima del codice.
+3. **Il feed** — *fatto il 14/12* (Luca: *«Mock ok implementa tutto»*): sulla home, nel cartiglio «Feed», gli allenamenti
+   degli ultimi 14 giorni, «Tutti» all'apertura (ogni atleta che non li nasconde, senza chiedere) e «Seguiti», dieci per
+   pagina, con la foto della disciplina, il tempo con la distanza o il tonnellaggio, «Segui» e i flame; l'interruttore
+   «Nascondi i miei allenamenti» (a chi non ti segue) in «Follower». Tempo, distanza e tonnellaggio tornano anche sul profilo:
+   la regola del 13/12 qui sotto («solo il giorno e la disciplina») è tolta da Luca il 14/12 (*«confermo»*). Resta fuori la
+   foto caricata dall'atleta: oggi le foto degli allenamenti si buttano (DECISIONI 2026-12-14 (5)).
+   > Fino al 14/12: *fermo dal 13/12* (Luca: *«poi ci ragioniamo bene di nuovo»*), con la regola che un post mostra solo il
+   > giorno, la disciplina, l'anteprima e la foto dell'atleta, *«sono dati troppo specifici»*.
 4. **I flame** («fiammelle» fino al 14/12) — *fatti il 14/12, con le notifiche*: sotto ogni allenamento del profilo di chi
    segui, un tocco lo assegna e uno lo toglie, con «Tu e altri 11»; chi ha fatto l'allenamento li vede sulla home e in
    «Notifiche», la fiamma in alto a destra, e sul telefono, con il tocco che apre l'allenamento (DECISIONI 2026-12-14 (2)).

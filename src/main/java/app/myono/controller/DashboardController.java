@@ -130,6 +130,14 @@ public class DashboardController {
     /** La carta di benvenuto (07/11); null nelle prove che costruiscono la home senza, e allora la carta non c'è. */
     private app.myono.service.Welcome welcome;
 
+    private app.myono.service.FeedService feed;
+
+    /** The feed of the home's «Feed» tab (14/12), drawn here only when the address opens that tab. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setFeed(app.myono.service.FeedService feed) {
+        this.feed = feed;
+    }
+
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     public void setWelcome(app.myono.service.Welcome welcome) {
         this.welcome = welcome;
@@ -814,6 +822,13 @@ public class DashboardController {
         model.addAttribute("newestNote", newNotes.isEmpty() ? null : newNotes.get(0));
         model.addAttribute("otherNewNotes", Math.max(0, newNotes.size() - 1));
 
+        String tab = homeTab(address);
+        model.addAttribute("homeTab", tab);
+        if ("feed".equals(tab) && feed != null) {
+            model.addAttribute("feed", feed.page(user.id(), app.myono.service.FeedService.View.of(address.get("vista")),
+                    app.myono.dto.Pages.read(address.get("pagina"))));
+        }
+
         gatherBanners(model);
         return "dashboard/index";
     }
@@ -919,6 +934,34 @@ public class DashboardController {
         } catch (IllegalArgumentException notAnId) {
             return null;
         }
+    }
+
+    /** The home's tabs (14/12), by the word in the address: «Oggi» first, the one a page opens on. */
+    static final List<String> HOME_TABS = List.of("oggi", "feed", "piano", "allenamenti", "alimentazione");
+
+    /**
+     * The tab the home opens on: the one the address asks for, or the one that holds the sheet or the fold the address
+     * opens, so that a sheet sent open without a script is not inside a hidden tab; «Oggi» for anything else.
+     */
+    static String homeTab(java.util.Map<String, String> address) {
+        String asked = address.get("tab");
+        if (asked != null && HOME_TABS.contains(asked)) {
+            return asked;
+        }
+        for (String key : List.of("pasto", "obiettivi", "settimana", "correggi")) {
+            if (address.containsKey(key)) {
+                return "alimentazione";
+            }
+        }
+        for (String key : List.of("seduta", "foglio", "aggiungi", "week")) {
+            if (address.containsKey(key)) {
+                return "piano";
+            }
+        }
+        if (address.containsKey("inserisci") || address.containsKey("dati")) {
+            return "allenamenti";
+        }
+        return "oggi";
     }
 
     /**

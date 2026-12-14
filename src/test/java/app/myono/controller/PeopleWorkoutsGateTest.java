@@ -40,9 +40,9 @@ class PeopleWorkoutsGateTest {
     }
 
     @Test
-    @DisplayName("chi non segue torna al profilo, e nessun allenamento si legge")
+    @DisplayName("chi non segue chi li nasconde torna al profilo, e nessun allenamento si legge")
     void notAFollower() {
-        Person marco = new Person(UUID.randomUUID(), "0123456789ab", "Marco", false, true, false, null, null, 0);
+        Person marco = new Person(UUID.randomUUID(), "0123456789ab", "Marco", false, true, false, null, null, 0, true);
         sees(marco);
 
         assertThat(controller.workouts("0123456789ab", null, new ExtendedModelMap()))
