@@ -742,6 +742,9 @@ informativo senza vendor lock-in.
   > **[v4.792] (2026-12-14)** Fino a oggi la home era una colonna sola, dall'alto: le sezioni sono le stesse, una per scheda.
   > **[v4.794] (2026-12-14)** Fino alla v1.31.26 il dito cambiava scheda solo partendo dal bordo dello schermo, una scheda
   > alla volta, e il feed si caricava alla prima apertura; e «Oggi» aveva il suo titolo dentro la carta.
+  > **[v4.796] (2026-12-14)** **Le schede scorrono come la settimana**: lo scorrimento di lato è quello del telefono
+  > (scroll-snap), una scheda per gesto, con il dito ovunque sulla carta; nella v1.31.29 lo seguiva uno script, e sull'iPhone
+  > non scorreva. Nessuna barra di scorrimento nella pagina (`docs/DECISIONI.md`, 2026-12-14 (9)).
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
   cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import, e dal 29/10 anche a un check-up,
   ai passi e al sonno arrivati dal telefono, a un pasto e agli obiettivi dei pasti [v4.299].

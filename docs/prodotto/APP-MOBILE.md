@@ -900,6 +900,14 @@ run the athlete started, with the indicator on). Check this answer again on the 
 (and to allow it, which on an old build cannot be done) and that the screen may turn off. A new build is needed
 (`OPERAZIONI.md`, V158).
 
+## No scroll indicator (2026-12-14)
+
+The page shows no scrollbar anywhere (Davide: *«La barra laterale dello scorrimento deve sparire ovunque»*). Inside a box the
+stylesheet hides it; the page's own indicator is the phone's, and the home plugin turns it off at load
+(`showsVerticalScrollIndicator` and `showsHorizontalScrollIndicator` on the WKWebView's scroll view,
+`isVerticalScrollBarEnabled` and `isHorizontalScrollBarEnabled` on the Android WebView). It needs a new build of the app
+(`docs/DECISIONI.md` 2026-12-14 (9)).
+
 ## Pull to refresh (2026-10-22)
 
 Inside the app a page already at the top reloads when pulled down: a circle comes down under the top bar, its arc

@@ -128,8 +128,13 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
     private var pushObservers: [NSObjectProtocol] = []
 
     /// Le notifiche passano da qui: in primo piano, e il tocco.
+    /// No scroll indicator on the page (14/12, Davide: «La barra laterale dello scorrimento deve sparire ovunque»).
     override public func load() {
         bridge?.notificationRouter.pushNotificationHandler = self
+        DispatchQueue.main.async {
+            self.bridge?.webView?.scrollView.showsVerticalScrollIndicator = false
+            self.bridge?.webView?.scrollView.showsHorizontalScrollIndicator = false
+        }
     }
 
     /// Lo stato del permesso delle notifiche: concesso, negato, o mai chiesto. Solo la pagina fidata.

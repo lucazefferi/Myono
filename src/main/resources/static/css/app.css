@@ -27,6 +27,10 @@
  * failed to achieve on its own.
  */
 [hidden] { display: none !important; }
+/* No scrollbar anywhere (14/12, Davide: «La barra laterale dello scorrimento deve sparire ovunque»): the page and every box
+   that scrolls. The page's own bar in the app is the phone's, and the app turns it off (MyonoHealthPlugin.load). */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
 
 /*
   FRA DUE PAGINE NIENTE NERO (08/11, Luca: «Ci sono ancora troppe azioni che ricaricano la pagina [...] deve essere tutto
@@ -23616,96 +23620,95 @@ nav.top .notif-bubble-part .ico { width: 16px; height: 16px; fill: currentColor;
 .home-tab.is-on { z-index: 9; filter: none; color: var(--accent-text); }
 .home-tab.is-on::before { display: none; }
 
-/* Without the script the parts that are not open have no size: one part shows, and every tab is a link. */
-main[data-home-tab]:not(.has-carousel)[data-home-tab="oggi"] > :is([data-panel]:not([data-panel="oggi"]), #nutrition),
-main[data-home-tab]:not(.has-carousel)[data-home-tab="feed"] > :is([data-panel]:not([data-panel="feed"]), #nutrition),
-main[data-home-tab]:not(.has-carousel)[data-home-tab="piano"] > :is([data-panel]:not([data-panel="piano"]), #nutrition),
-main[data-home-tab]:not(.has-carousel)[data-home-tab="allenamenti"] > :is([data-panel]:not([data-panel="allenamenti"]), #nutrition),
-main[data-home-tab]:not(.has-carousel)[data-home-tab="alimentazione"] > [data-panel] {
+/* Without the script only the open part shows (the others have no size, so the sheets inside them still open: a dialog in
+   the top layer shows), and every tab is a link. */
+main[data-home-tab="oggi"]:not(.has-carousel) .home-slide:not([data-slide="oggi"]),
+main[data-home-tab="feed"]:not(.has-carousel) .home-slide:not([data-slide="feed"]),
+main[data-home-tab="piano"]:not(.has-carousel) .home-slide:not([data-slide="piano"]),
+main[data-home-tab="allenamenti"]:not(.has-carousel) .home-slide:not([data-slide="allenamenti"]),
+main[data-home-tab="alimentazione"]:not(.has-carousel) .home-slide:not([data-slide="alimentazione"]) {
   height: 0;
-  min-height: 0;
   margin: 0;
-  padding: 0;
-  border: 0;
   overflow: hidden;
   visibility: hidden;
-  box-shadow: none;
 }
 main[data-home-tab] dialog[open] { visibility: visible; }
-/* Every part is a card under the row, cut to its own tab, without its own line and shadow (its frame has them): the open
-   one in the page, the others beside it in the carousel. */
-main[data-home-tab] > :is([data-panel], #nutrition) {
+/* The parts sit in a track that starts under the row of tabs: each is a card cut to its own tab, its line and shadow drawn
+   by the frame behind it. The track is over the tabs that are not lit and under the lit one; only the cut cards take a
+   finger, so a tab is touched through the track where no card is. */
+main[data-home-tab] .home-track {
   position: relative;
   z-index: 7;
   margin-top: calc(-1 * var(--tab-h, 42px));
+  pointer-events: none;
 }
-main[data-home-tab] > [data-panel],
-main[data-home-tab] > #nutrition > .nutrition-today {
+main[data-home-tab] .home-slide { position: relative; }
+main[data-home-tab] .home-slide > :not(.home-tab-frame),
+main[data-home-tab] .home-slide > #nutrition > * { pointer-events: auto; }
+main[data-home-tab] .home-slide > #nutrition { pointer-events: none; }
+main[data-home-tab] .home-slide > :is([data-panel], #nutrition) {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+}
+main[data-home-tab] .home-slide > [data-panel],
+main[data-home-tab] .home-slide > #nutrition > .nutrition-today {
   border: 0;
   border-radius: 0;
   box-shadow: none;
 }
-main[data-home-tab] > [data-panel] { padding-top: calc(16px + var(--tab-h, 42px)); }
-main[data-home-tab] > #nutrition > .nutrition-today { margin-top: 0; padding-top: var(--tab-h, 42px); }
-main[data-home-tab] > #sezione-oggi,
-main[data-home-tab] > .home-tab-frame[data-for="oggi"]::before { clip-path: polygon(0px calc(100% - 18px), 0px 8.4px, calc(0.067% + 0.07px) 5.83px, calc(0.267% + 0.28px) 3.73px, calc(0.6% + 0.62px) 2.1px, calc(1.067% + 1.11px) 0.93px, calc(1.667% + 1.73px) 0.23px, calc(2.4% + 2.5px) 0px, calc(16% + 16.64px) 0px, calc(16.558% + 17.22px) 0.23px, calc(17.03% + 17.71px) 0.93px, calc(17.413% + 18.11px) 2.1px, calc(17.704% + 18.41px) 3.73px, calc(17.9% + 18.62px) 5.83px, calc(18% + 18.72px) 8.4px, calc(18.3% + 19.03px) 35px, calc(18.377% + 19.11px) 37.22px, calc(18.519% + 19.26px) 38.99px, calc(18.738% + 19.49px) 40.34px, calc(19.048% + 19.81px) 41.27px, calc(19.464% + 20.24px) 41.82px, calc(20% + 20.8px) 42px, 100% 42px, 100% calc(100% - 18px), calc(100% - 1.12px) calc(100% - 10.12px), calc(100% - 4.5px) calc(100% - 4.5px), calc(100% - 10.12px) calc(100% - 1.12px), calc(100% - 18px) 100%, 18px 100%, 10.12px calc(100% - 1.12px), 4.5px calc(100% - 4.5px), 1.12px calc(100% - 10.12px), 0px calc(100% - 18px)); }
-main[data-home-tab] > #sezione-feed,
-main[data-home-tab] > .home-tab-frame[data-for="feed"]::before { clip-path: polygon(0px calc(100% - 18px), 0px 42px, calc(20% - 5.2px) 42px, calc(20.536% - 4.64px) 41.82px, calc(20.952% - 4.21px) 41.27px, calc(21.263% - 3.89px) 40.34px, calc(21.481% - 3.66px) 38.99px, calc(21.623% - 3.51px) 37.22px, calc(21.7% - 3.43px) 35px, calc(22% - 3.12px) 8.4px, calc(22.1% - 3.02px) 5.83px, calc(22.296% - 2.81px) 3.73px, calc(22.588% - 2.51px) 2.1px, calc(22.97% - 2.11px) 0.93px, calc(23.442% - 1.62px) 0.23px, calc(24% - 1.04px) 0px, calc(36% + 11.44px) 0px, calc(36.558% + 12.02px) 0.23px, calc(37.03% + 12.51px) 0.93px, calc(37.413% + 12.91px) 2.1px, calc(37.704% + 13.21px) 3.73px, calc(37.9% + 13.42px) 5.83px, calc(38% + 13.52px) 8.4px, calc(38.3% + 13.83px) 35px, calc(38.377% + 13.91px) 37.22px, calc(38.519% + 14.06px) 38.99px, calc(38.738% + 14.29px) 40.34px, calc(39.048% + 14.61px) 41.27px, calc(39.464% + 15.04px) 41.82px, calc(40% + 15.6px) 42px, 100% 42px, 100% calc(100% - 18px), calc(100% - 1.12px) calc(100% - 10.12px), calc(100% - 4.5px) calc(100% - 4.5px), calc(100% - 10.12px) calc(100% - 1.12px), calc(100% - 18px) 100%, 18px 100%, 10.12px calc(100% - 1.12px), 4.5px calc(100% - 4.5px), 1.12px calc(100% - 10.12px), 0px calc(100% - 18px)); }
-main[data-home-tab] > #sezione-programma,
-main[data-home-tab] > .home-tab-frame[data-for="piano"]::before { clip-path: polygon(0px calc(100% - 18px), 0px 42px, calc(40% - 10.4px) 42px, calc(40.536% - 9.84px) 41.82px, calc(40.952% - 9.41px) 41.27px, calc(41.263% - 9.09px) 40.34px, calc(41.481% - 8.86px) 38.99px, calc(41.623% - 8.71px) 37.22px, calc(41.7% - 8.63px) 35px, calc(42% - 8.32px) 8.4px, calc(42.1% - 8.22px) 5.83px, calc(42.296% - 8.01px) 3.73px, calc(42.588% - 7.71px) 2.1px, calc(42.97% - 7.31px) 0.93px, calc(43.442% - 6.82px) 0.23px, calc(44% - 6.24px) 0px, calc(56% + 6.24px) 0px, calc(56.558% + 6.82px) 0.23px, calc(57.03% + 7.31px) 0.93px, calc(57.413% + 7.71px) 2.1px, calc(57.704% + 8.01px) 3.73px, calc(57.9% + 8.22px) 5.83px, calc(58% + 8.32px) 8.4px, calc(58.3% + 8.63px) 35px, calc(58.377% + 8.71px) 37.22px, calc(58.519% + 8.86px) 38.99px, calc(58.738% + 9.09px) 40.34px, calc(59.048% + 9.41px) 41.27px, calc(59.464% + 9.84px) 41.82px, calc(60% + 10.4px) 42px, 100% 42px, 100% calc(100% - 18px), calc(100% - 1.12px) calc(100% - 10.12px), calc(100% - 4.5px) calc(100% - 4.5px), calc(100% - 10.12px) calc(100% - 1.12px), calc(100% - 18px) 100%, 18px 100%, 10.12px calc(100% - 1.12px), 4.5px calc(100% - 4.5px), 1.12px calc(100% - 10.12px), 0px calc(100% - 18px)); }
-main[data-home-tab] > #sezione-allenamenti,
-main[data-home-tab] > .home-tab-frame[data-for="allenamenti"]::before { clip-path: polygon(0px calc(100% - 18px), 0px 42px, calc(60% - 15.6px) 42px, calc(60.536% - 15.04px) 41.82px, calc(60.952% - 14.61px) 41.27px, calc(61.263% - 14.29px) 40.34px, calc(61.481% - 14.06px) 38.99px, calc(61.623% - 13.91px) 37.22px, calc(61.7% - 13.83px) 35px, calc(62% - 13.52px) 8.4px, calc(62.1% - 13.42px) 5.83px, calc(62.296% - 13.21px) 3.73px, calc(62.588% - 12.91px) 2.1px, calc(62.97% - 12.51px) 0.93px, calc(63.442% - 12.02px) 0.23px, calc(64% - 11.44px) 0px, calc(76% + 1.04px) 0px, calc(76.558% + 1.62px) 0.23px, calc(77.03% + 2.11px) 0.93px, calc(77.413% + 2.51px) 2.1px, calc(77.704% + 2.81px) 3.73px, calc(77.9% + 3.02px) 5.83px, calc(78% + 3.12px) 8.4px, calc(78.3% + 3.43px) 35px, calc(78.377% + 3.51px) 37.22px, calc(78.519% + 3.66px) 38.99px, calc(78.738% + 3.89px) 40.34px, calc(79.048% + 4.21px) 41.27px, calc(79.464% + 4.64px) 41.82px, calc(80% + 5.2px) 42px, 100% 42px, 100% calc(100% - 18px), calc(100% - 1.12px) calc(100% - 10.12px), calc(100% - 4.5px) calc(100% - 4.5px), calc(100% - 10.12px) calc(100% - 1.12px), calc(100% - 18px) 100%, 18px 100%, 10.12px calc(100% - 1.12px), 4.5px calc(100% - 4.5px), 1.12px calc(100% - 10.12px), 0px calc(100% - 18px)); }
-main[data-home-tab] > #nutrition > .nutrition-today,
-main[data-home-tab] > .home-tab-frame[data-for="alimentazione"]::before { clip-path: polygon(0px calc(100% - 18px), 0px 42px, calc(80% - 20.8px) 42px, calc(80.536% - 20.24px) 41.82px, calc(80.952% - 19.81px) 41.27px, calc(81.263% - 19.49px) 40.34px, calc(81.481% - 19.26px) 38.99px, calc(81.623% - 19.11px) 37.22px, calc(81.7% - 19.03px) 35px, calc(82% - 18.72px) 8.4px, calc(82.1% - 18.62px) 5.83px, calc(82.296% - 18.41px) 3.73px, calc(82.588% - 18.11px) 2.1px, calc(82.97% - 17.71px) 0.93px, calc(83.442% - 17.22px) 0.23px, calc(84% - 16.64px) 0px, calc(97.6% - 2.5px) 0px, calc(98.333% - 1.73px) 0.23px, calc(98.933% - 1.11px) 0.93px, calc(99.4% - 0.62px) 2.1px, calc(99.733% - 0.28px) 3.73px, calc(99.933% - 0.07px) 5.83px, 100% 8.4px, 100% calc(100% - 18px), calc(100% - 1.12px) calc(100% - 10.12px), calc(100% - 4.5px) calc(100% - 4.5px), calc(100% - 10.12px) calc(100% - 1.12px), calc(100% - 18px) 100%, 18px 100%, 10.12px calc(100% - 1.12px), 4.5px calc(100% - 4.5px), 1.12px calc(100% - 10.12px), 0px calc(100% - 18px)); }
-/* The carousel (14/12, Luca: «Le pagine devono essere tutte già caricate e scorrere come un carosello [...] si devono vedere
-   contemporaneamente le schede mentre scorrono»): home-tabs.js puts has-carousel on <main>, the open part stays in the page
-   and the others stand beside it, a card and a gap apart, at the open one's top (--pane-top, --pane-left, --pane-width);
-   the finger moves them all by --drag (and, with the page scrolled past the row, the others stand under the top bar,
-   --side-top). At rest the open part has no transform (a transform would hold anything fixed inside
-   it) and the others are hidden; <main> clips them, so they neither widen nor lengthen the page. */
-main.has-carousel { overflow: clip; overflow-clip-margin: 24px; }
-main.has-carousel > :is([data-panel], #nutrition, .home-tab-frame) {
-  --pane-x: calc((var(--pane-i, 0) - var(--tab-i, 0)) * (var(--pane-width, 100%) + 16px) + var(--drag, 0px));
-}
-main.has-carousel > :is([data-panel], #nutrition):not(.is-open) {
+main[data-home-tab] .home-slide > [data-panel] { padding-top: calc(16px + var(--tab-h, 42px)); }
+main[data-home-tab] .home-slide > #nutrition > .nutrition-today { margin: 0; padding-top: var(--tab-h, 42px); }
+main[data-home-tab] .home-slide > #sezione-oggi,
+main[data-home-tab] .home-slide[data-slide="oggi"] > .home-tab-frame::before { clip-path: polygon(0px calc(100% - 18px), 0px 8.4px, calc(0.067% + 0.07px) 5.83px, calc(0.267% + 0.28px) 3.73px, calc(0.6% + 0.62px) 2.1px, calc(1.067% + 1.11px) 0.93px, calc(1.667% + 1.73px) 0.23px, calc(2.4% + 2.5px) 0px, calc(16% + 16.64px) 0px, calc(16.558% + 17.22px) 0.23px, calc(17.03% + 17.71px) 0.93px, calc(17.413% + 18.11px) 2.1px, calc(17.704% + 18.41px) 3.73px, calc(17.9% + 18.62px) 5.83px, calc(18% + 18.72px) 8.4px, calc(18.3% + 19.03px) 35px, calc(18.377% + 19.11px) 37.22px, calc(18.519% + 19.26px) 38.99px, calc(18.738% + 19.49px) 40.34px, calc(19.048% + 19.81px) 41.27px, calc(19.464% + 20.24px) 41.82px, calc(20% + 20.8px) 42px, 100% 42px, 100% calc(100% - 18px), calc(100% - 1.12px) calc(100% - 10.12px), calc(100% - 4.5px) calc(100% - 4.5px), calc(100% - 10.12px) calc(100% - 1.12px), calc(100% - 18px) 100%, 18px 100%, 10.12px calc(100% - 1.12px), 4.5px calc(100% - 4.5px), 1.12px calc(100% - 10.12px), 0px calc(100% - 18px)); }
+main[data-home-tab] .home-slide > #sezione-feed,
+main[data-home-tab] .home-slide[data-slide="feed"] > .home-tab-frame::before { clip-path: polygon(0px calc(100% - 18px), 0px 42px, calc(20% - 5.2px) 42px, calc(20.536% - 4.64px) 41.82px, calc(20.952% - 4.21px) 41.27px, calc(21.263% - 3.89px) 40.34px, calc(21.481% - 3.66px) 38.99px, calc(21.623% - 3.51px) 37.22px, calc(21.7% - 3.43px) 35px, calc(22% - 3.12px) 8.4px, calc(22.1% - 3.02px) 5.83px, calc(22.296% - 2.81px) 3.73px, calc(22.588% - 2.51px) 2.1px, calc(22.97% - 2.11px) 0.93px, calc(23.442% - 1.62px) 0.23px, calc(24% - 1.04px) 0px, calc(36% + 11.44px) 0px, calc(36.558% + 12.02px) 0.23px, calc(37.03% + 12.51px) 0.93px, calc(37.413% + 12.91px) 2.1px, calc(37.704% + 13.21px) 3.73px, calc(37.9% + 13.42px) 5.83px, calc(38% + 13.52px) 8.4px, calc(38.3% + 13.83px) 35px, calc(38.377% + 13.91px) 37.22px, calc(38.519% + 14.06px) 38.99px, calc(38.738% + 14.29px) 40.34px, calc(39.048% + 14.61px) 41.27px, calc(39.464% + 15.04px) 41.82px, calc(40% + 15.6px) 42px, 100% 42px, 100% calc(100% - 18px), calc(100% - 1.12px) calc(100% - 10.12px), calc(100% - 4.5px) calc(100% - 4.5px), calc(100% - 10.12px) calc(100% - 1.12px), calc(100% - 18px) 100%, 18px 100%, 10.12px calc(100% - 1.12px), 4.5px calc(100% - 4.5px), 1.12px calc(100% - 10.12px), 0px calc(100% - 18px)); }
+main[data-home-tab] .home-slide > #sezione-programma,
+main[data-home-tab] .home-slide[data-slide="piano"] > .home-tab-frame::before { clip-path: polygon(0px calc(100% - 18px), 0px 42px, calc(40% - 10.4px) 42px, calc(40.536% - 9.84px) 41.82px, calc(40.952% - 9.41px) 41.27px, calc(41.263% - 9.09px) 40.34px, calc(41.481% - 8.86px) 38.99px, calc(41.623% - 8.71px) 37.22px, calc(41.7% - 8.63px) 35px, calc(42% - 8.32px) 8.4px, calc(42.1% - 8.22px) 5.83px, calc(42.296% - 8.01px) 3.73px, calc(42.588% - 7.71px) 2.1px, calc(42.97% - 7.31px) 0.93px, calc(43.442% - 6.82px) 0.23px, calc(44% - 6.24px) 0px, calc(56% + 6.24px) 0px, calc(56.558% + 6.82px) 0.23px, calc(57.03% + 7.31px) 0.93px, calc(57.413% + 7.71px) 2.1px, calc(57.704% + 8.01px) 3.73px, calc(57.9% + 8.22px) 5.83px, calc(58% + 8.32px) 8.4px, calc(58.3% + 8.63px) 35px, calc(58.377% + 8.71px) 37.22px, calc(58.519% + 8.86px) 38.99px, calc(58.738% + 9.09px) 40.34px, calc(59.048% + 9.41px) 41.27px, calc(59.464% + 9.84px) 41.82px, calc(60% + 10.4px) 42px, 100% 42px, 100% calc(100% - 18px), calc(100% - 1.12px) calc(100% - 10.12px), calc(100% - 4.5px) calc(100% - 4.5px), calc(100% - 10.12px) calc(100% - 1.12px), calc(100% - 18px) 100%, 18px 100%, 10.12px calc(100% - 1.12px), 4.5px calc(100% - 4.5px), 1.12px calc(100% - 10.12px), 0px calc(100% - 18px)); }
+main[data-home-tab] .home-slide > #sezione-allenamenti,
+main[data-home-tab] .home-slide[data-slide="allenamenti"] > .home-tab-frame::before { clip-path: polygon(0px calc(100% - 18px), 0px 42px, calc(60% - 15.6px) 42px, calc(60.536% - 15.04px) 41.82px, calc(60.952% - 14.61px) 41.27px, calc(61.263% - 14.29px) 40.34px, calc(61.481% - 14.06px) 38.99px, calc(61.623% - 13.91px) 37.22px, calc(61.7% - 13.83px) 35px, calc(62% - 13.52px) 8.4px, calc(62.1% - 13.42px) 5.83px, calc(62.296% - 13.21px) 3.73px, calc(62.588% - 12.91px) 2.1px, calc(62.97% - 12.51px) 0.93px, calc(63.442% - 12.02px) 0.23px, calc(64% - 11.44px) 0px, calc(76% + 1.04px) 0px, calc(76.558% + 1.62px) 0.23px, calc(77.03% + 2.11px) 0.93px, calc(77.413% + 2.51px) 2.1px, calc(77.704% + 2.81px) 3.73px, calc(77.9% + 3.02px) 5.83px, calc(78% + 3.12px) 8.4px, calc(78.3% + 3.43px) 35px, calc(78.377% + 3.51px) 37.22px, calc(78.519% + 3.66px) 38.99px, calc(78.738% + 3.89px) 40.34px, calc(79.048% + 4.21px) 41.27px, calc(79.464% + 4.64px) 41.82px, calc(80% + 5.2px) 42px, 100% 42px, 100% calc(100% - 18px), calc(100% - 1.12px) calc(100% - 10.12px), calc(100% - 4.5px) calc(100% - 4.5px), calc(100% - 10.12px) calc(100% - 1.12px), calc(100% - 18px) 100%, 18px 100%, 10.12px calc(100% - 1.12px), 4.5px calc(100% - 4.5px), 1.12px calc(100% - 10.12px), 0px calc(100% - 18px)); }
+main[data-home-tab] .home-slide > #nutrition > .nutrition-today,
+main[data-home-tab] .home-slide[data-slide="alimentazione"] > .home-tab-frame::before { clip-path: polygon(0px calc(100% - 18px), 0px 42px, calc(80% - 20.8px) 42px, calc(80.536% - 20.24px) 41.82px, calc(80.952% - 19.81px) 41.27px, calc(81.263% - 19.49px) 40.34px, calc(81.481% - 19.26px) 38.99px, calc(81.623% - 19.11px) 37.22px, calc(81.7% - 19.03px) 35px, calc(82% - 18.72px) 8.4px, calc(82.1% - 18.62px) 5.83px, calc(82.296% - 18.41px) 3.73px, calc(82.588% - 18.11px) 2.1px, calc(82.97% - 17.71px) 0.93px, calc(83.442% - 17.22px) 0.23px, calc(84% - 16.64px) 0px, calc(97.6% - 2.5px) 0px, calc(98.333% - 1.73px) 0.23px, calc(98.933% - 1.11px) 0.93px, calc(99.4% - 0.62px) 2.1px, calc(99.733% - 0.28px) 3.73px, calc(99.933% - 0.07px) 5.83px, 100% 8.4px, 100% calc(100% - 18px), calc(100% - 1.12px) calc(100% - 10.12px), calc(100% - 4.5px) calc(100% - 4.5px), calc(100% - 10.12px) calc(100% - 1.12px), calc(100% - 18px) 100%, 18px 100%, 10.12px calc(100% - 1.12px), 4.5px calc(100% - 4.5px), 1.12px calc(100% - 10.12px), 0px calc(100% - 18px)); }
+/* The frame: the same shape as its card, outlined, behind it. */
+.home-tab-frame {
   position: absolute;
-  top: var(--side-top, var(--pane-top, 0px));
-  left: var(--pane-left, 0px);
-  width: var(--pane-width, 100%);
-  margin: 0;
-  visibility: hidden;
-  transform: translateX(var(--pane-x));
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 -1px 0 var(--line)) drop-shadow(1px 0 0 var(--line)) drop-shadow(-1px 0 0 var(--line)) drop-shadow(0 1px 0 var(--line)) drop-shadow(0 6px 10px rgba(0, 0, 0, .35));
 }
-main.has-carousel.is-sliding > :is([data-panel], #nutrition) { visibility: visible; transform: translateX(var(--pane-x)); }
-main.has-carousel > :is([data-panel], #nutrition) { touch-action: pan-y pinch-zoom; }
-main.has-carousel.is-settling > :is([data-panel], #nutrition, .home-tab-frame) {
-  transition: transform var(--motion-in) var(--ease-snap);
+.home-tab-frame::before { content: ""; position: absolute; inset: 0; background: var(--surface); }
+/* The carousel (14/12 night, Davide: «il carosello fa schifo, non è fluido e non permette di scorrere a dx e sx. Quello della
+   settimana va bene fallo identico»): the gesture is the browser's, as in the week strip (.week-track) - scroll-snap on a
+   track that scrolls sideways, the finger anywhere, the inertia and the bounce of the phone, one part per swipe. The track
+   is as tall as the part in view (home-tabs.js), and does not scroll up and down: the page does. It runs to the edges of
+   the screen, so a card slides out at the edge, with room under it for its shadow. */
+main.has-carousel .home-track {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin: calc(-4px - var(--tab-h, 42px)) -16px -16px;
+  padding: 4px 16px 16px;
+  scroll-padding-inline: 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+main.has-carousel .home-track::-webkit-scrollbar { display: none; }
+main.has-carousel .home-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 /* While the cards slide the lit tab is a tab like the others, and the cut of each card slides over the row with it. */
 main.has-carousel.is-sliding .home-tab.is-on { z-index: 6; color: var(--mut); filter: drop-shadow(0 -1px 0 rgba(255, 255, 255, .13)) drop-shadow(1px 0 0 rgba(255, 255, 255, .16)) drop-shadow(-1px 0 0 rgba(255, 255, 255, .07)); }
 main.has-carousel.is-sliding .home-tab.is-on::before { display: block; }
-/* The line and the shadow of each part, behind it: the same shape, outlined. home-tabs.js sizes them. */
-.home-tab-frame { display: none; }
-main.has-carousel > .home-tab-frame {
-  display: block;
-  position: absolute;
-  z-index: 6;
-  top: var(--pane-top, 0px);
-  left: var(--pane-left, 0px);
-  width: var(--pane-width, 100%);
-  margin: 0;
-  pointer-events: none;
-  visibility: hidden;
-  filter: drop-shadow(0 -1px 0 var(--line)) drop-shadow(1px 0 0 var(--line)) drop-shadow(-1px 0 0 var(--line)) drop-shadow(0 1px 0 var(--line)) drop-shadow(0 6px 10px rgba(0, 0, 0, .35));
-  transform: translateX(var(--pane-x));
-}
-main.has-carousel > .home-tab-frame:not(.is-open) { top: var(--side-top, var(--pane-top, 0px)); }
-main.has-carousel > .home-tab-frame.is-open,
-main.has-carousel.is-sliding > .home-tab-frame { visibility: visible; }
-main[data-home-tab] > .home-tab-frame::before { content: ""; position: absolute; inset: 0; background: var(--surface); }
 /* The photo in the corner of the plan and of the workouts stays where it was, under the row, and fades in from the top. */
-main[data-home-tab] > #sezione-programma::before,
-main[data-home-tab] > #sezione-allenamenti::before {
+main[data-home-tab] .home-slide > #sezione-programma::before,
+main[data-home-tab] .home-slide > #sezione-allenamenti::before {
   top: var(--tab-h, 42px);
   -webkit-mask-image: radial-gradient(ellipse 115% 125% at 100% 0%, #000 42%, rgba(0, 0, 0, .75) 58%, rgba(0, 0, 0, .4) 74%, rgba(0, 0, 0, .12) 88%, transparent 100%), linear-gradient(to bottom, transparent, #000 48px);
   mask-image: radial-gradient(ellipse 115% 125% at 100% 0%, #000 42%, rgba(0, 0, 0, .75) 58%, rgba(0, 0, 0, .4) 74%, rgba(0, 0, 0, .12) 88%, transparent 100%), linear-gradient(to bottom, transparent, #000 48px);
@@ -23713,8 +23716,8 @@ main[data-home-tab] > #sezione-allenamenti::before {
   mask-composite: intersect;
 }
 /* The pan of the food: its card becomes the face of the open part. */
-main[data-home-tab] > #nutrition > .nutrition-today > .nutrition-details { background: none; }
-main[data-home-tab] > #nutrition > .nutrition-today > .nutrition-details::before {
+main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-details { background: none; }
+main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-details::before {
   -webkit-mask-image: radial-gradient(ellipse 115% 85% at 100% 15%, #000 40%, rgba(0,0,0,.94) 50%, rgba(0,0,0,.8) 60%, rgba(0,0,0,.6) 70%, rgba(0,0,0,.38) 79%, rgba(0,0,0,.18) 88%, rgba(0,0,0,.05) 95%, transparent 100%), linear-gradient(to bottom, transparent, #000 48px);
   mask-image: radial-gradient(ellipse 115% 85% at 100% 15%, #000 40%, rgba(0,0,0,.94) 50%, rgba(0,0,0,.8) 60%, rgba(0,0,0,.6) 70%, rgba(0,0,0,.38) 79%, rgba(0,0,0,.18) 88%, rgba(0,0,0,.05) 95%, transparent 100%), linear-gradient(to bottom, transparent, #000 48px);
   -webkit-mask-composite: source-in;

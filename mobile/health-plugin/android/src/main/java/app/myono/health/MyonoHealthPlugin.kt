@@ -189,6 +189,9 @@ class MyonoHealthPlugin : Plugin() {
             }
         }
         CoachMessagingService.channel(context)
+        // No scroll bar on the page (14/12, Davide: «La barra laterale dello scorrimento deve sparire ovunque»).
+        bridge.webView.isVerticalScrollBarEnabled = false
+        bridge.webView.isHorizontalScrollBarEnabled = false
         openIfAsked(activity.intent)
         launcher = bridge.registerForActivityResult(PermissionController.createRequestPermissionResultContract()) {
             scope.launch {

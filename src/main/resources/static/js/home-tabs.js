@@ -1,51 +1,45 @@
 /* ---------------------------------------------------------------------------
- * The tabs of the home, a carousel (14/12, Luca: «Mock ok implementa tutto», then «Le pagine devono essere tutte già
- * caricate e scorrere come un carosello [...] si devono vedere contemporaneamente le schede mentre scorrono e tocco anche
- * non da bordo schermo»).
+ * The tabs of the home, a carousel the browser scrolls (14/12 night, Davide: «il carosello fa schifo, non è fluido e non
+ * permette di scorrere a dx e sx. Quello della settimana va bene fallo identico»).
  *
- * The server draws every part and writes the open tab on <main> (data-home-tab); the stylesheet cuts each card to its tab.
- * This script:
- * - puts the parts side by side (has-carousel): the open one in the page, the others beside it at its top;
- * - lets a finger anywhere on a card drag them all sideways, and settles on the nearest when it lifts;
- * - slides to a tab touched in the row, and keeps the tab in the address, so a reload or the home redrawn stays on it;
- * - sizes the frame (the line and the shadow) of each part, since its height is the content's;
+ * The server draws every part, one slide each in a track (data-home-track), and writes the open tab on <main>
+ * (data-home-tab). The gesture is the browser's: the track scrolls sideways with scroll-snap, like the week strip. This
+ * script only:
+ * - turns the track on (has-carousel) and puts it on the open tab;
+ * - keeps the track as tall as the part in view, so a short part does not leave the height of a long one under it;
+ * - follows which part is in view: the lit tab, the address (a reload or the home redrawn stays on it);
+ * - scrolls the track to a tab touched in the row;
  * - fetches the feed at once where the server did not draw it, and its pages and «Tutti / Seguiti» in place.
  * Without it every tab is a link to the home with that tab open.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
 
-  /** How far a finger moves before the gesture is a drag or a scroll. */
-  var SLOP = 10;
-  /** The share of the width a drag must pass to change tab when the finger lifts slowly. */
-  var SHARE = 0.25;
-  /** The speed, in points per millisecond, that changes tab however short the drag. */
-  var FLICK = 0.35;
-  /** The points between two cards side by side. */
-  var GAP = 16;
-  /** Where a part that slides in starts when the page is scrolled past the row: under the top bar. */
+  /** How close to a slide the track must be to count as resting on it, as a share of a step. */
+  var SNAP = 0.02;
+  /** How long after the last scroll the track is taken as still, where the browser does not say «scrollend». */
+  var QUIET_MS = 140;
+  /** Where the top of a part goes when the page was scrolled past it: under the top bar. */
   var UNDER_THE_BAR = 96;
 
-  /** What a movement of dx and dy is: 'x' a drag of the cards, 'y' a scroll of the page, null not yet. */
-  function intentOf(dx, dy) {
-    var ax = Math.abs(dx);
-    var ay = Math.abs(dy);
-    if (ax < SLOP && ay < SLOP) return null;
-    return ax > 1.2 * ay ? 'x' : 'y';
+  /** The slide nearest to a scroll position. */
+  function nearest(left, step, count) {
+    if (!(step > 0)) return 0;
+    return Math.max(0, Math.min(count - 1, Math.round(left / step)));
   }
 
-  /** The tab the cards settle on when the finger lifts: the next past a quarter or on a flick, never past the ends. */
-  function settleTo(at, count, dx, width, speed) {
-    var to = at;
-    if (dx < 0 && (dx <= -width * SHARE || speed <= -FLICK)) to = at + 1;
-    else if (dx > 0 && (dx >= width * SHARE || speed >= FLICK)) to = at - 1;
-    return Math.max(0, Math.min(count - 1, to));
+  /** Whether a scroll position rests on a slide. */
+  function resting(left, step) {
+    if (!(step > 0)) return true;
+    var at = left / step;
+    return Math.abs(at - Math.round(at)) < SNAP;
   }
 
-  /** The drag as the cards follow it: a third of it past the first and the last, where there is nothing to show. */
-  function resisted(dx, at, count) {
-    if ((at === 0 && dx > 0) || (at === count - 1 && dx < 0)) return dx / 3;
-    return dx;
+  /** The two slides in view at a scroll position: the one before and the one after it. */
+  function between(left, step, count) {
+    if (!(step > 0)) return [0, 0];
+    var from = Math.max(0, Math.min(count - 1, Math.floor(left / step)));
+    return [from, Math.min(count - 1, from + 1)];
   }
 
   /** The address of the home with this tab open, the rest of the query kept. */
@@ -57,14 +51,9 @@
   }
 
   if (typeof module === 'object' && module.exports) {
-    module.exports = { intentOf: intentOf, settleTo: settleTo, resisted: resisted, addressOf: addressOf,
-      SLOP: SLOP, SHARE: SHARE, FLICK: FLICK };
+    module.exports = { nearest: nearest, resting: resting, between: between, addressOf: addressOf, SNAP: SNAP };
     return;
   }
-
-  /** Where a gesture is someone else's: a carousel, a chart under the finger, a field, a row to drag. */
-  var NOT_OURS = '[data-carousel], [data-chart-touch], .stories, input, textarea, select, [contenteditable], '
-    + '[data-row-grip], .agenda-item, dialog';
 
   var observer = null;
   var still = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
@@ -74,82 +63,29 @@
     return nav ? nav.closest('main') : null;
   }
 
-  function tabNames(main) {
-    return Array.prototype.map.call(main.querySelectorAll('.home-tab[data-tab]'), function (a) { return a.dataset.tab; });
+  function slidesOf(track) {
+    return Array.prototype.slice.call(track.querySelectorAll(':scope > .home-slide'));
   }
 
-  /** The part of a tab: a child of <main>. */
-  function paneOf(main, tab) {
-    if (tab === 'alimentazione') return main.querySelector(':scope > #nutrition');
-    return main.querySelector(':scope > [data-panel="' + tab + '"]');
+  /** The distance between two slides: a width and a gap. */
+  function stepOf(track) {
+    var slides = slidesOf(track);
+    if (slides.length > 1) return slides[1].offsetLeft - slides[0].offsetLeft;
+    return track.clientWidth;
   }
 
-  /** The card of a tab: the part itself, or the food's card inside its container. */
-  function sheetOf(main, tab) {
-    if (tab === 'alimentazione') return main.querySelector(':scope > #nutrition > .nutrition-today');
-    return paneOf(main, tab);
+  /** The track as tall as the slides given: the taller one while two are in view. */
+  function fit(track, indexes) {
+    var slides = slidesOf(track);
+    var tall = 0;
+    indexes.forEach(function (i) { if (slides[i]) tall = Math.max(tall, slides[i].offsetHeight); });
+    if (!tall) return;
+    var style = window.getComputedStyle(track);
+    var pad = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+    track.style.height = (style.boxSizing === 'border-box' ? tall + pad : tall) + 'px';
   }
 
-  function frameOf(main, tab) {
-    return main.querySelector(':scope > .home-tab-frame[data-for="' + tab + '"]');
-  }
-
-  /** Lays the parts side by side around the open one, and sizes the frames. Offsets are not moved by a transform. */
-  function layout(main) {
-    var names = tabNames(main);
-    var open = main.dataset.homeTab;
-    var at = names.indexOf(open);
-    var pane = paneOf(main, open);
-    if (at < 0 || !pane) return;
-    main.style.setProperty('--tab-i', String(at));
-    names.forEach(function (tab, i) {
-      var part = paneOf(main, tab);
-      var frame = frameOf(main, tab);
-      var sheet = sheetOf(main, tab);
-      if (part) {
-        part.style.setProperty('--pane-i', String(i));
-        part.classList.toggle('is-open', tab === open);
-      }
-      if (frame) {
-        frame.style.setProperty('--pane-i', String(i));
-        frame.classList.toggle('is-open', tab === open);
-        if (sheet) frame.style.height = sheet.offsetHeight + 'px';
-      }
-    });
-    main.style.setProperty('--pane-top', pane.offsetTop + 'px');
-    main.style.setProperty('--pane-left', pane.offsetLeft + 'px');
-    main.style.setProperty('--pane-width', pane.offsetWidth + 'px');
-  }
-
-  /** Where the parts beside the open one stand while they slide: at its top, or under the bar if the page is scrolled past it. */
-  function placeTheSides(main) {
-    var top = main.querySelector(':scope > .is-open');
-    if (!top) return 0;
-    var visible = UNDER_THE_BAR - main.getBoundingClientRect().top;
-    var shift = Math.max(0, visible - top.offsetTop);
-    main.style.setProperty('--side-top', (top.offsetTop + shift) + 'px');
-    return shift;
-  }
-
-  function watch(main) {
-    if (!('ResizeObserver' in window)) return;
-    if (observer) observer.disconnect();
-    var queued = false;
-    observer = new ResizeObserver(function () {
-      if (queued) return;
-      queued = true;
-      window.requestAnimationFrame(function () {
-        queued = false;
-        if (main.isConnected && !main.classList.contains('is-sliding')) layout(main);
-      });
-    });
-    tabNames(main).forEach(function (tab) {
-      var sheet = sheetOf(main, tab);
-      if (sheet) observer.observe(sheet);
-    });
-  }
-
-  function loadFeed(main, src) {
+  function loadFeed(main, track, src) {
     var body = main.querySelector('#feed-body');
     if (!body || body.dataset.feedLoading) return;
     body.dataset.feedLoading = 'true';
@@ -165,7 +101,6 @@
         if (!fresh || !body.isConnected) return;
         body.replaceWith(fresh);
         if (window.htmx) window.htmx.process(fresh);
-        layout(main);
       })
       .catch(function () {
         // The link in the placeholder stays: it opens the home with the feed drawn by the server.
@@ -173,7 +108,7 @@
       });
   }
 
-  /** Makes a tab the open one: the row, the address, the part in the page. */
+  /** Makes a tab the open one: the row and the address. */
   function open(main, tab) {
     main.dataset.homeTab = tab;
     main.querySelectorAll('.home-tab[data-tab]').forEach(function (a) {
@@ -186,98 +121,83 @@
     } catch (e) {
       // The address stays as it was: a reload opens the tab it names.
     }
-    layout(main);
-    // The modules that measured a part while it was beside the page measure it again.
-    window.dispatchEvent(new Event('resize'));
   }
 
-  /** Slides the cards to a tab and opens it; shift is how far below the part's top the sides were shown. */
-  function slideTo(main, tab, shift) {
-    var names = tabNames(main);
-    var to = names.indexOf(tab);
-    if (to < 0) return;
-    var done = false;
-    function finish() {
-      if (done) return;
-      done = true;
-      var changed = tab !== main.dataset.homeTab;
-      if (changed) open(main, tab);
-      main.classList.remove('is-settling', 'is-sliding');
-      main.style.setProperty('--drag', '0px');
-      main.style.removeProperty('--side-top');
-      if (changed && shift > 0) {
-        var pane = paneOf(main, tab);
-        if (pane) window.scrollTo({ top: window.scrollY + pane.getBoundingClientRect().top - UNDER_THE_BAR, behavior: 'instant' });
-      }
-    }
-    if (still && still.matches) {
-      main.style.setProperty('--tab-i', String(to));
-      finish();
-      return;
-    }
-    main.classList.add('is-sliding', 'is-settling');
-    main.style.setProperty('--tab-i', String(to));
-    main.style.setProperty('--drag', '0px');
-    var target = paneOf(main, tab);
-    if (target) {
-      target.addEventListener('transitionend', function ended(event) {
-        if (event.target !== target || event.propertyName !== 'transform') return;
-        target.removeEventListener('transitionend', ended);
-        finish();
-      });
-    }
-    window.setTimeout(finish, 420);
-  }
-
-  /** The part that holds what the address points at, or a sheet the server sent open. */
+  /** The part that holds what the address points at: a sheet the server sent open, an anchor. */
   function tabOfTarget(main) {
+    if (window.location.hash.length <= 1) return null;
     var target = null;
-    if (window.location.hash.length > 1) {
-      try { target = main.querySelector(window.location.hash); } catch (e) { target = null; }
-    }
-    if (!target) return null;
-    if (target.closest('#nutrition')) return 'alimentazione';
-    var part = target.closest('[data-panel]');
-    return part ? part.dataset.panel : null;
-  }
-
-  /** Whether something between the finger and the card scrolls sideways itself. */
-  function scrollsSideways(from, pane) {
-    for (var el = from; el && el !== pane; el = el.parentElement) {
-      var style = window.getComputedStyle(el);
-      if ((style.overflowX === 'auto' || style.overflowX === 'scroll') && el.scrollWidth > el.clientWidth) return true;
-    }
-    return false;
-  }
-
-  /** After a drag the click that follows the lift is eaten; the next touch or a moment disarms it. */
-  function swallowNextClick() {
-    function eat(event) {
-      event.preventDefault();
-      event.stopPropagation();
-      disarm();
-    }
-    function disarm() {
-      document.removeEventListener('click', eat, true);
-      document.removeEventListener('pointerdown', disarm, true);
-    }
-    document.addEventListener('click', eat, true);
-    document.addEventListener('pointerdown', disarm, true);
-    window.setTimeout(disarm, 400);
+    try { target = main.querySelector(window.location.hash); } catch (e) { target = null; }
+    var slide = target ? target.closest('.home-slide') : null;
+    return slide ? slide.dataset.slide : null;
   }
 
   function start(root, page) {
     var main = mainOf();
-    if (!main || !page) return;
+    var track = main ? main.querySelector('[data-home-track]') : null;
+    if (!track || !page) return;
+    var slides = slidesOf(track);
+    var names = slides.map(function (slide) { return slide.dataset.slide; });
+    var wanted = tabOfTarget(main) || main.dataset.homeTab;
+    var at = Math.max(0, names.indexOf(wanted));
     main.classList.add('has-carousel');
-    var wanted = tabOfTarget(main);
-    if (wanted && wanted !== main.dataset.homeTab) open(main, wanted);
-    layout(main);
-    watch(main);
+    track.scrollLeft = at * stepOf(track);
+    if (names[at] !== main.dataset.homeTab) open(main, names[at]);
+    fit(track, [at]);
+
+    var timer = 0;
+    function settle() {
+      window.clearTimeout(timer);
+      timer = 0;
+      var step = stepOf(track);
+      var to = nearest(track.scrollLeft, step, names.length);
+      main.classList.remove('is-sliding');
+      fit(track, [to]);
+      if (to === at) return;
+      at = to;
+      open(main, names[to]);
+      if (typeof window.myonoTic === 'function') window.myonoTic();
+      // From down the page the new part starts at its top, under the bar.
+      var top = track.getBoundingClientRect().top;
+      if (top < 0) window.scrollTo({ top: window.scrollY + top + parseFloat(window.getComputedStyle(track).paddingTop) - UNDER_THE_BAR, behavior: 'instant' });
+      // The modules that measured a part while it was beside the page measure it again.
+      window.dispatchEvent(new Event('resize'));
+    }
+
+    page.ascolta(track, 'scroll', function () {
+      var step = stepOf(track);
+      if (resting(track.scrollLeft, step) && nearest(track.scrollLeft, step, names.length) === at) {
+        main.classList.remove('is-sliding');
+        return;
+      }
+      main.classList.add('is-sliding');
+      fit(track, between(track.scrollLeft, step, names.length));
+      window.clearTimeout(timer);
+      timer = window.setTimeout(settle, QUIET_MS);
+    }, { passive: true });
+    page.ascolta(track, 'scrollend', settle);
+
+    if ('ResizeObserver' in window) {
+      if (observer) observer.disconnect();
+      var queued = false;
+      observer = new ResizeObserver(function () {
+        if (queued) return;
+        queued = true;
+        window.requestAnimationFrame(function () {
+          queued = false;
+          if (track.isConnected && !main.classList.contains('is-sliding')) fit(track, [at]);
+        });
+      });
+      slides.forEach(function (slide) { observer.observe(slide); });
+    }
+    page.ascolta(window, 'resize', function () {
+      if (main.classList.contains('is-sliding')) return;
+      track.scrollLeft = at * stepOf(track);
+      fit(track, [at]);
+    });
+
     var lazy = main.querySelector('#feed-body[data-feed-lazy]');
-    if (lazy) loadFeed(main, lazy.dataset.feedSrc);
-    page.ascolta(window, 'resize', function () { if (!main.classList.contains('is-sliding')) layout(main); });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (main.isConnected) layout(main); });
+    if (lazy) loadFeed(main, track, lazy.dataset.feedSrc);
 
     page.ascolta(document, 'click', function (event) {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -286,9 +206,9 @@
       var tab = target.closest('.home-tab[data-tab]');
       if (tab) {
         event.preventDefault();
-        if (tab.dataset.tab !== main.dataset.homeTab && !main.classList.contains('is-settling')) {
-          slideTo(main, tab.dataset.tab, 0);
-        }
+        var to = names.indexOf(tab.dataset.tab);
+        if (to < 0 || to === at) return;
+        track.scrollTo({ left: to * stepOf(track), behavior: still && still.matches ? 'instant' : 'smooth' });
         return;
       }
       var link = target.closest('#feed-body a[data-feed-link], #feed-body .pager a[href]');
@@ -298,60 +218,9 @@
         var src = '/feed?vista=' + encodeURIComponent(url.searchParams.get('vista') || 'tutti')
           + (url.searchParams.get('pagina') ? '&pagina=' + encodeURIComponent(url.searchParams.get('pagina')) : '');
         try { window.history.replaceState(window.history.state, '', url.pathname + url.search); } catch (e) { /* kept */ }
-        loadFeed(main, src);
+        loadFeed(main, track, src);
       }
     });
-
-    var finger = null;
-    page.ascolta(document, 'pointerdown', function (event) {
-      finger = null;
-      if (event.pointerType === 'mouse' || !event.isPrimary || main.classList.contains('is-settling')) return;
-      if (document.querySelector('dialog[open]')) return;
-      var target = event.target instanceof Element ? event.target : null;
-      var pane = target && main.contains(target) ? target.closest('.has-carousel > [data-panel], .has-carousel > #nutrition') : null;
-      if (!pane || target.closest(NOT_OURS) || scrollsSideways(target, pane)) return;
-      finger = { id: event.pointerId, x: event.clientX, y: event.clientY, pane: pane, dragging: false,
-        at: tabNames(main).indexOf(main.dataset.homeTab), count: tabNames(main).length, width: pane.offsetWidth,
-        shift: 0, samples: [{ x: event.clientX, t: event.timeStamp }] };
-    });
-    page.ascolta(document, 'pointermove', function (event) {
-      if (!finger || event.pointerId !== finger.id) return;
-      var dx = event.clientX - finger.x;
-      var dy = event.clientY - finger.y;
-      if (!finger.dragging) {
-        var intent = intentOf(dx, dy);
-        if (!intent) return;
-        if (intent === 'y') { finger = null; return; }
-        finger.dragging = true;
-        finger.shift = placeTheSides(main);
-        main.classList.add('is-sliding');
-        try { finger.pane.setPointerCapture(event.pointerId); } catch (e) { /* the moves still come to the document */ }
-      }
-      main.style.setProperty('--drag', resisted(dx, finger.at, finger.count) + 'px');
-      finger.samples.push({ x: event.clientX, t: event.timeStamp });
-      while (finger.samples.length > 2 && event.timeStamp - finger.samples[0].t > 100) finger.samples.shift();
-    });
-    page.ascolta(document, 'pointerup', function (event) {
-      if (!finger || event.pointerId !== finger.id) return;
-      var gesture = finger;
-      finger = null;
-      if (!gesture.dragging) return;
-      swallowNextClick();
-      var first = gesture.samples[0];
-      var elapsed = Math.max(1, event.timeStamp - first.t);
-      var speed = (event.clientX - first.x) / elapsed;
-      var names = tabNames(main);
-      var to = settleTo(gesture.at, gesture.count, event.clientX - gesture.x, gesture.width, speed);
-      if (to !== gesture.at && typeof window.myonoTic === 'function') window.myonoTic();
-      slideTo(main, names[to], gesture.shift);
-    });
-    page.ascolta(document, 'pointercancel', function (event) {
-      if (!finger || event.pointerId !== finger.id) return;
-      var gesture = finger;
-      finger = null;
-      if (gesture.dragging) slideTo(main, main.dataset.homeTab, 0);
-    });
-    page.ascolta(document, 'htmx:afterSwap', function () { if (main.isConnected) { layout(main); watch(main); } });
   }
 
   if (window.myonoPagina) {
