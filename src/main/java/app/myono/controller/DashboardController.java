@@ -639,6 +639,8 @@ public class DashboardController {
         model.addAttribute("lastNight", lastNight);
         model.addAttribute("homeLines", phoneHistory == null ? app.myono.dto.HomeLines.none()
                 : phoneHistory.homeLines(user.id(), athlete.now()));
+        model.addAttribute("phoneShapes", phoneHistory == null ? app.myono.dto.PhoneShapes.none()
+                : phoneHistory.shapes(user.id(), athlete.now()));
         // E da quanto non si leggono, per la sincronizzazione all'apertura in fondo alla pagina.
         // Una riga per atleta dalla chiave primaria, e nemmeno quella con il pilota spento.
         model.addAttribute("healthConsent", healthConsent.state(user.id()));

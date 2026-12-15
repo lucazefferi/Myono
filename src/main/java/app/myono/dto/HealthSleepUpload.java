@@ -24,10 +24,43 @@ public record HealthSleepUpload(
         nights = nights == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(nights));
     }
 
-    /** {@code date} e' il giorno del risveglio: una notte appartiene alla mattina che la chiude. */
+    /**
+     * {@code date} is the day of waking: a night belongs to the morning that closes it. {@code stages} are its stretches in
+     * order, in minutes from the window's start at 18:00 the evening before (15/12, Luca: «Sonno a gradini»); an app
+     * installed before sends none.
+     */
     public record Night(@NotNull LocalDate date,
             @NotNull @Min(0) @Max(1200)
-            @JsonDeserialize(using = MinutesDeserializer.class) Integer minutes) {}
+            @JsonDeserialize(using = MinutesDeserializer.class) Integer minutes,
+            @Size(max = MAX_STAGES) List<@NotNull @Valid Stage> stages) {
+        /** The list received, copied. */
+        public Night {
+            stages = stages == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(stages));
+        }
+
+        /** The night without stages, as an app installed before 15/12 sends it. */
+        public Night(LocalDate date, Integer minutes) {
+            this(date, minutes, null);
+        }
+    }
+
+    /** A stretch of the night: what it was, and from when to when, in minutes from the window's start. */
+    public record Stage(
+            @NotNull @Pattern(regexp = "AWAKE|REM|CORE|DEEP") String stage,
+            @NotNull @Min(0) @Max(WINDOW_MINUTES)
+            @JsonDeserialize(using = MinutesDeserializer.class) Integer from,
+            @NotNull @Min(0) @Max(WINDOW_MINUTES)
+            @JsonDeserialize(using = MinutesDeserializer.class) Integer to) {
+        @AssertTrue
+        public boolean isForward() {
+            return from == null || to == null || from < to;
+        }
+    }
+
+    /** At most this many stretches a night: a restless night with two sources stays well under it. */
+    public static final int MAX_STAGES = 240;
+    /** The night's window, 18:00 to 12:00 ({@code HealthReadPlan.sleepWindows}). */
+    public static final int WINDOW_MINUTES = 1080;
 
     /** La coercizione di Jackson da virgola o da stringa nasconderebbe un valore malformato. */
     public static final class MinutesDeserializer extends ValueDeserializer<Integer> {

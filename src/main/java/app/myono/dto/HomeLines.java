@@ -14,14 +14,16 @@ import app.myono.repository.PhoneHistoryRepository.FigureDay;
 import app.myono.util.SmoothPath;
 
 /**
- * The home's small lines (Bento, 15/12): the last seven days of calories, steps, sleep and HRV, one SVG path each, and
- * the latest HRV for its tile. A figure with fewer than two days has no line.
+ * The home's small lines (Bento, 15/12): the last seven days of calories, steps, sleep and HRV, one SVG path each, the
+ * latest HRV, and the calories and the steps as seven columns. A figure with fewer than two days has no line.
  *
  * @param paths the path of each figure, by its slug ({@code calorie}, {@code passi}, {@code sonno}, {@code hrv})
  * @param hrv   the latest HRV in milliseconds, or null
  * @param burn  the calories of the seven days as columns, oldest first and today last; empty without any day
+ * @param steps the steps of the seven days as columns, the same way (15/12 night, Luca: «Passi metterei colonne con ultimi 7
+ *              giorni»)
  */
-public record HomeLines(Map<String, String> paths, Integer hrv, List<Column> burn) {
+public record HomeLines(Map<String, String> paths, Integer hrv, List<Column> burn, List<Column> steps) {
 
     /**
      * A day's column of «Bruciate oggi» (15/12, Luca: «Bento proposta molto meglio», the columns «del colore della palette
@@ -46,11 +48,12 @@ public record HomeLines(Map<String, String> paths, Integer hrv, List<Column> bur
     public HomeLines {
         paths = paths == null ? null : Collections.unmodifiableMap(new HashMap<>(paths));
         burn = burn == null ? List.of() : List.copyOf(burn);
+        steps = steps == null ? List.of() : List.copyOf(steps);
     }
 
     /** Nothing from the phone: no line and no HRV. */
     public static HomeLines none() {
-        return new HomeLines(Map.of(), null, List.of());
+        return new HomeLines(Map.of(), null, List.of(), List.of());
     }
 
     /** The lines of the days read from {@code since}, one slot per day, newest on the right. */
@@ -71,7 +74,8 @@ public record HomeLines(Map<String, String> paths, Integer hrv, List<Column> bur
                 .max(java.util.Comparator.comparing(FigureDay::day))
                 .map(day -> day.value().setScale(0, RoundingMode.HALF_UP).intValueExact())
                 .orElse(null);
-        return new HomeLines(paths, hrv, columns(byFigure.getOrDefault("calorie", List.of()), since));
+        return new HomeLines(paths, hrv, columns(byFigure.getOrDefault("calorie", List.of()), since),
+                columns(byFigure.getOrDefault("passi", List.of()), since));
     }
 
     /** One column per day from {@code since}, empty when no day was read. */

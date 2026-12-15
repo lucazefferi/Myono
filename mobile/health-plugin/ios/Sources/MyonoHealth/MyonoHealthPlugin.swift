@@ -939,12 +939,13 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
                 guard let self = self, self.pending === call else { return }
                 guard error == nil else { self.cancelRead("READ_FAILED"); return }
                 var next = rows
-                let minutes = self.minutesAsleep(samples as? [HKCategorySample] ?? [],
-                                                 within: window)
+                let read = samples as? [HKCategorySample] ?? []
+                let minutes = self.minutesAsleep(read, within: window)
                 if minutes > 0 {
                     var row = JSObject()
                     row["date"] = window.date
                     row["minutes"] = minutes
+                    if let stages = self.sleepStages(read, within: window) { row["stages"] = stages }
                     next.append(row)
                 }
                 self.readNextNight(windows, index: index + 1, type: type, rows: next, call: call)
@@ -989,6 +990,60 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         let seconds = merged.reduce(0.0) { $0 + $1.end.timeIntervalSince($1.start) }
         return min(1200, max(0, Int(seconds / 60)))
+    }
+
+    /// The night as stretches of one stage, in minutes from the window's start (15/12, the sleep in steps; the same rule on
+    /// Android). Every minute takes the strongest stage written on it - deep and REM over awake, awake over core, core over a
+    /// sleep with no stage - so a watch and a phone writing the same night do not stack; the awake minutes before falling asleep
+    /// and after waking are left out. Nil when the night has no stage, or more than the server's 240 stretches.
+    private func sleepStages(_ samples: [HKCategorySample], within window: Window) -> [JSValue]? {
+        let length = min(1080, Int(window.end.timeIntervalSince(window.start) / 60))
+        guard length > 0 else { return nil }
+        var minute = [Int](repeating: 0, count: length)
+        for sample in samples {
+            let code = stageCode(sample)
+            guard code > 0 else { continue }
+            let from = max(0, Int(sample.startDate.timeIntervalSince(window.start) / 60))
+            let to = min(length, Int((sample.endDate.timeIntervalSince(window.start) / 60).rounded(.up)))
+            guard to > from else { continue }
+            for i in from..<to where code > minute[i] { minute[i] = code }
+        }
+        return compactStages(minute)
+    }
+
+    /// 1 a sleep of no stage and 2 core, both «CORE»; 3 awake, 4 REM, 5 deep; 0 nothing or in bed. The order is the strength.
+    private func stageCode(_ sample: HKCategorySample) -> Int {
+        if sample.value == HKCategoryValueSleepAnalysis.awake.rawValue { return 3 }
+        if #available(iOS 16.0, *) {
+            switch sample.value {
+            case HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue: return 1
+            case HKCategoryValueSleepAnalysis.asleepCore.rawValue: return 2
+            case HKCategoryValueSleepAnalysis.asleepREM.rawValue: return 4
+            case HKCategoryValueSleepAnalysis.asleepDeep.rawValue: return 5
+            default: return 0
+            }
+        }
+        return sample.value == HKCategoryValueSleepAnalysis.asleep.rawValue ? 1 : 0
+    }
+
+    /// The minutes as stretches: one per run of the same stage, a minute with nothing breaks the run, awake at the two ends goes.
+    private func compactStages(_ minute: [Int]) -> [JSValue]? {
+        let names = ["", "CORE", "CORE", "AWAKE", "REM", "DEEP"]
+        var stretches: [(stage: String, from: Int, to: Int)] = []
+        for (i, code) in minute.enumerated() where code > 0 {
+            let name = names[code]
+            if let last = stretches.last, last.stage == name, last.to == i {
+                stretches[stretches.count - 1].to = i + 1
+            } else {
+                stretches.append((name, i, i + 1))
+            }
+        }
+        while stretches.first?.stage == "AWAKE" { stretches.removeFirst() }
+        while stretches.last?.stage == "AWAKE" { stretches.removeLast() }
+        guard !stretches.isEmpty, stretches.count <= 240 else { return nil }
+        return stretches.map { stretch -> JSValue in
+            ["stage": stretch.stage, "from": stretch.from, "to": stretch.to] as JSObject
+        }
     }
 
     /// I valori che significano «sta dormendo», con il gradino per iOS 16 dove si sono divisi.
@@ -1702,15 +1757,17 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         var result: Set<HKObjectType> = []
         if let resting = HKQuantityType.quantityType(forIdentifier: .restingHeartRate) { result.insert(resting) }
         if let hrv = HKQuantityType.quantityType(forIdentifier: .heartRateVariabilitySDNN) { result.insert(hrv) }
+        if let beats = HKQuantityType.quantityType(forIdentifier: .heartRate) { result.insert(beats) }
         return result
     }
 
     private func startHeartDayRead(_ call: CAPPluginCall) {
         guard let plan = windows(call),
               let resting = HKQuantityType.quantityType(forIdentifier: .restingHeartRate),
-              let hrv = HKQuantityType.quantityType(forIdentifier: .heartRateVariabilitySDNN)
+              let hrv = HKQuantityType.quantityType(forIdentifier: .heartRateVariabilitySDNN),
+              let beats = HKQuantityType.quantityType(forIdentifier: .heartRate)
             else { call.reject("Invalid read window", "INVALID"); return }
-        let asked = askedTypes(call, own: [resting, hrv])
+        let asked = askedTypes(call, own: [resting, hrv, beats])
         // The closure is passed by name, not trailing: see the note in startStepRead.
         guard begin(call,
                     confirmed: { [weak self] in
@@ -1718,16 +1775,16 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
                 DispatchQueue.main.async {
                     guard let self = self, self.pending === call else { return }
                     guard completed, error == nil else { self.cancelRead("PERMISSION"); return }
-                    self.readNextHeartDay(plan, index: 0, resting: resting, hrv: hrv, rows: [], call: call)
+                    self.readNextHeartDay(plan, index: 0, resting: resting, hrv: hrv, beats: beats, rows: [], call: call)
                 }
             }
         }) else { return }
     }
 
-    /// One day at a time, two aggregate averages each: no sample crosses the bridge. A value out of the server's bounds
-    /// stays out, the other value of the day stays in.
+    /// One day at a time, two aggregate averages and, since 15/12, the lowest and highest heart rate of each two hours: no
+    /// sample crosses the bridge. A value out of the server's bounds stays out, the other values of the day stay in.
     private func readNextHeartDay(_ windows: [Window], index: Int, resting: HKQuantityType, hrv: HKQuantityType,
-                                  rows: [JSObject], call: CAPPluginCall) {
+                                  beats: HKQuantityType, rows: [JSObject], call: CAPPluginCall) {
         guard pending === call else { return }
         guard trusted(bridge?.webView?.url) else { cancelRead("ORIGIN"); return }
         guard index < windows.count else {
@@ -1738,18 +1795,58 @@ public class MyonoHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         let perMinute = HKUnit.count().unitDivided(by: .minute())
         dayAverage(resting, unit: perMinute, window: window, call: call) { [weak self] bpm in
             self?.dayAverage(hrv, unit: .secondUnit(with: .milli), window: window, call: call) { [weak self] ms in
-                guard let self = self else { return }
-                var next = rows
-                var row = JSObject()
-                if let bpm = bpm, bpm >= 25, bpm <= 130 { row["restingBpm"] = Int(bpm.rounded()) }
-                if let ms = ms, ms >= 1, ms <= 300 { row["hrvMs"] = Int(ms.rounded()) }
-                if row["restingBpm"] != nil || row["hrvMs"] != nil {
-                    row["date"] = window.date
-                    next.append(row)
+                self?.dayBands(beats, window: window, call: call) { [weak self] bands in
+                    guard let self = self else { return }
+                    var next = rows
+                    var row = JSObject()
+                    if let bpm = bpm, bpm >= 25, bpm <= 130 { row["restingBpm"] = Int(bpm.rounded()) }
+                    if let ms = ms, ms >= 1, ms <= 300 { row["hrvMs"] = Int(ms.rounded()) }
+                    if let bands = bands { row["bands"] = bands }
+                    if row["restingBpm"] != nil || row["hrvMs"] != nil || row["bands"] != nil {
+                        row["date"] = window.date
+                        next.append(row)
+                    }
+                    self.readNextHeartDay(windows, index: index + 1, resting: resting, hrv: hrv, beats: beats, rows: next,
+                                          call: call)
                 }
-                self.readNextHeartDay(windows, index: index + 1, resting: resting, hrv: hrv, rows: next, call: call)
             }
         }
+    }
+
+    /// The lowest and highest heart rate of each two hours of a day from its midnight (15/12, the home's heart tile; the same on
+    /// Android): twelve places, a slot with no reading or out of the server's bounds empty. Nil when no slot has one.
+    private func dayBands(_ type: HKQuantityType, window: Window, call: CAPPluginCall, then: @escaping ([JSValue]?) -> Void) {
+        var interval = DateComponents()
+        interval.hour = 2
+        let predicate = HKQuery.predicateForSamples(withStart: window.start, end: window.end, options: [])
+        let query = HKStatisticsCollectionQuery(quantityType: type, quantitySamplePredicate: predicate,
+                                                options: [.discreteMin, .discreteMax], anchorDate: window.start,
+                                                intervalComponents: interval)
+        query.initialResultsHandler = { [weak self] _, collection, error in
+            DispatchQueue.main.async {
+                guard let self = self, self.pending === call else { return }
+                if let failure = error as NSError?, failure.domain == HKErrorDomain,
+                   failure.code == HKError.Code.errorNoData.rawValue {
+                    then(nil); return
+                }
+                guard error == nil, let collection = collection else { self.cancelRead("READ_FAILED"); return }
+                let unit = HKUnit.count().unitDivided(by: .minute())
+                var slots: [JSValue] = Array(repeating: NSNull() as JSValue, count: 12)
+                var any = false
+                collection.enumerateStatistics(from: window.start, to: window.end) { statistics, _ in
+                    let slot = Int(statistics.startDate.timeIntervalSince(window.start) / 7200)
+                    guard (0..<12).contains(slot),
+                          let low = self.boundedInt(statistics.minimumQuantity()?.doubleValue(for: unit), 25, 250),
+                          let high = self.boundedInt(statistics.maximumQuantity()?.doubleValue(for: unit), 25, 250),
+                          low <= high else { return }
+                    slots[slot] = ["min": low, "max": high] as JSObject
+                    any = true
+                }
+                then(any ? slots : nil)
+            }
+        }
+        queries.append(query)
+        store.execute(query)
     }
 
     /// The average of a quantity over a window, nil when the day has none (HealthKit may say so with errorNoData).

@@ -650,7 +650,11 @@ again - see the consent paragraph above.
    yesterday and four today, and neither row is anybody's sleep. Eighteen hours is under the 26-hour
    ceiling the native reader accepts, so the same window parser reads them.
 2. `readSleep({windows})` asks Health Connect for `SLEEP_DURATION_TOTAL` per window: **one number
-   per night**, never stages and never samples. `POST /api/health/sleep` takes at most seven nights
+   per night**, never samples. Since 2026-12-15 the night also carries its **stages**, read on both phones with one rule:
+   every minute of the window takes the strongest stage written on it (deep and REM over awake, awake over core, core over a
+   sleep with no stage), awake at the two ends is dropped, and the night goes as at most 240 stretches of minutes from the
+   window's start (`AWAKE`, `REM`, `CORE`, `DEEP`; Health Connect's light and sleeping are `CORE`). A list that does not hold
+   is left out by the page, and the night keeps its minutes. `POST /api/health/sleep` takes at most seven nights
    of 0–1200 minutes, upserted by `(user_id, provider, day)` like steps.
 3. Sleep is shown — on Connections (a tile with the twelve-month average, the last fourteen nights in
    «I dati letti»; the table went with taglio 9), a tile on the home — and, like steps, it reaches the
@@ -686,6 +690,15 @@ again - see the consent paragraph above.
    each with the athlete's own average) and not readiness. Android declares `READ_RESTING_HEART_RATE` and
    `READ_HEART_RATE_VARIABILITY`; the Play Console Health Connect declaration must list both. Older apps do not have the
    method: the page reads `reads` from `status` and skips it (`docs/DECISIONI.md` 2026-12-09 (5)).
+4. **Since 2026-12-15 the day also carries twelve bands of two hours from its midnight**, the lowest and highest heart rate of
+   each (iOS a `HKStatisticsCollectionQuery` with `.discreteMin` and `.discreteMax`, Android `aggregateGroupByDuration` with
+   `BPM_MIN` and `BPM_MAX`), an empty place where nothing was read, 25-250 bpm. The heart rate (`heartRate`, `READ_HEART_RATE`)
+   is asked with the day. The home's «Battito» and `/salute/battito` draw the last twenty-four hours from them (V292); without
+   a new app the tile says «—» (`docs/DECISIONI.md` 2026-12-15 (15)).
+
+**Every reading works the same on iPhone and on Android** (Luca, 15/12: *«sempre tutto deve funzionare uguale da iPhone ad
+Android»*): a new reading of the phone is written on both, with the same rule and the same shape to the page, or says where and
+why not. `native-projects.test.mjs` holds each pair.
 
 ### Workouts
 

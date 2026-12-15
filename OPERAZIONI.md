@@ -810,6 +810,20 @@ se l'allenamento l'aveva già (un `.FIT` prima), e `no workout of this athlete i
 mai valori. Il tetto al minuto è quello dei lotti di allenamenti (`WORKOUTS_PER_MINUTE`, sei): tre serie e un lotto per
 lettura ci stanno; un 429 lascia quell'allenamento senza grafico fino all'apertura dopo.
 
+### 6.1quaterdecies Il battito ogni due ore e le fasi del sonno (V292, dal 15/12/2026)
+
+**La V292** aggiunge due colonne vuote per tutti: `health_heart_days.bands` (il battito più basso e il più alto di ogni due ore,
+«47-62,,55-108,…») e `health_sleep_nights.stages` (i tratti della notte, «C315-340,D340-385,…»), con un vincolo sulla forma di
+ognuna; il vincolo che chiedeva al giorno del battito un valore fra riposo e HRV adesso accetta anche le sole fasce. Sono
+istruzioni rapide su tabelle piccole (`lock_timeout` di 5 secondi). Niente da fare a mano: si cancellano con il giorno e la
+notte, dopo l'anno come il resto (DECISIONI 2026-12-15 (15)).
+
+**Serve la build nuova dell'app** su iPhone e su Android: fino ad allora le fasce e le fasi non arrivano, la casella «Battito»
+della Home dice «—» e il sonno resta la linea di prima. Su Android il permesso del battito (`READ_HEART_RATE`) è già dichiarato
+per gli allenamenti: niente da aggiungere nella Play Console.
+
+**Cosa guardare**: la riga `Phone heart days` del registro dice anche quanti giorni portano le fasce (`with two-hour slots`): zero, con la build nuova installata, vuol dire che il telefono non ha il battito di quel giorno.
+
 ### 6.1terdecies Le note già scritte passano al tu (V291, dal 15/12/2026)
 
 **La V291** aggiunge `users.notes_to_you_at`, vuota per tutti: è il segno di chi ha già avuto le note riscritte. Niente da

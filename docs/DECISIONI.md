@@ -1173,6 +1173,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-15 (9) — Su iPhone la schermata «Connessione non disponibile» solo quando la rete manca davvero, e l'app riprova da sola
 - 2026-12-15 (10) — In Bento l'anello della condizione si disegna di nuovo, le linee dei sette giorni e gli anelli dei macro si animano, e il cartiglio scorre con la sua scheda
 - 2026-12-15 (11) — La Home di Bento più corta: la condizione accanto alle sue parole, tre tessere piccole sopra «Bruciate oggi» con le colonne dei sette giorni, e la riga dell'HRV nel registro
+- 2026-12-15 (15) — Il battito in dodici colonne da due ore al posto dell'HRV, il sonno a gradini, «Oggi» e il check-up dentro la carta della condizione, e la fiamma che si accende solo sul bordo
 
 ### Mobile e integrazioni
 
@@ -62353,3 +62354,47 @@ i cartigli chiusi e si apre sotto quello della scheda, anche mentre la scheda sc
 Il cartiglio che scorre con la sua scheda, con l'icona che si accende a scheda ferma, è nel ramo dal commit del 15/12 sulle
 animazioni (DECISIONI (10)), non ancora in produzione: la v1.31.39 che Luca ha provato non lo ha.
 
+## 2026-12-15 (15) — Il battito in dodici colonne da due ore al posto dell'HRV, il sonno a gradini, «Oggi» e il check-up dentro la carta della condizione, e la fiamma che si accende solo sul bordo
+
+Luca, sulla v1.31.40: *«Perché c'è ancora HRV anziché battito»* e *«i grafici non sono quelli che abbiamo deciso, perché?»*. Il
+battito e il sonno a gradini erano stati approvati sui mock e non scritti: in produzione c'erano ancora l'HRV (che dal telefono di
+Luca non arriva, perché Garmin Connect non la scrive in Salute) e la linea del sonno. Ora ci sono, su iPhone e su Android:
+
+- **Il battito**: il telefono legge, per ogni giorno, il battito più basso e il più alto di ogni due ore da mezzanotte
+  (`HKStatisticsCollectionQuery` con minimo e massimo su iPhone, `aggregateGroupByDuration` su Android), dodici posti, uno vuoto
+  dove non c'è lettura. Il server li tiene in `health_heart_days.bands` (V292, testo «47-62,,55-108,…» con il vincolo della forma)
+  e disegna le ultime ventiquattro ore: la coda di ieri e oggi fino alla fascia di adesso, che è bianca (`PhoneShapes.Heart`).
+  Nella casella «Battito» con «47–108», nella pagina `/salute/battito` in grande con le ore e il battito a riposo sotto. Dal
+  minimo e dal massimo l'HRV non si ricava (*«Hrv non possiamo ricavarlo noi?»*): servono gli intervalli fra un battito e
+  l'altro, e un numero ricavato da noi sarebbe inventato. L'HRV resta nella sua pagina per chi ce l'ha.
+- **Il sonno**: il telefono legge le fasi della notte (veglia, REM, principale, profondo) e le manda come tratti in minuti dalle
+  18 della sera prima, al più 240 (`health_sleep_nights.stages`, «C315-340,D340-385,…»). Ogni minuto prende la fase più forte che
+  c'è scritta - profondo e REM sopra la veglia, la veglia sopra il principale, il principale sopra un sonno senza fase - così due
+  app che scrivono la stessa notte non si sommano; la veglia prima di addormentarsi e dopo il risveglio non c'è. Il disegno è a
+  gradini, un colore per fase, con l'icona viola (`PhoneShapes.Sleep`).
+- **La regola è la stessa sui due telefoni** (Luca: *«sempre tutto deve funzionare uguale da iPhone ad Android»*), e una prova la
+  tiene (`native-projects.test.mjs`): una lettura del telefono nuova si scrive sui due, o dice dove e perché no
+  (`CLAUDE.md` in radice e `APP-MOBILE.md`). La pagina controlla le fasce e i tratti prima di mandarli (`health-sync.js`), e una
+  lista che non torna si lascia fuori intera: il giorno tiene il battito a riposo, la notte i minuti.
+- **Serve la versione nuova dell'app**: con quella installata le fasce e le fasi non arrivano, e la casella del battito dice «—».
+  Un caricamento di prima non le porta e non le cancella (`COALESCE`).
+
+**La carta della condizione in Bento** (mock approvati la stessa notte, quattro giri): l'anello con sotto «Pronto a spingere» a
+sinistra, misurati 9,5 punti sopra l'arco, fra l'arco e la scritta e sotto la scritta (*«Il margine sopra a pronto a spingere è
+inutilmente alto rispetto a quello sotto, fallo alto uguale»*); a destra «Oggi», il carosello delle giornate, e sotto una carta
+più bassa con il check-up, fatto («✓ Check-up fatto alle 00:12») o da fare («Fai il check-up», nell'accento), tutte e due a 16 punti
+dal bordo sopra, a destra, sotto e fra loro (*«più margine al lato e sopra e sotto e tra loro, diventano più piccole»*). «OGGI»
+piccolo in alto a sinistra con l'icona, sotto la disciplina in bianco, peso 500, con la foto solo sui tre quarti di destra
+(*«ora sembra incollato sopra»*; delle tre varianti, maiuscolo, normale 500 e normale 400, Luca ha scelto la seconda). I pallini in
+basso a destra dicono che è un carosello (*«capire in qualche modo che la card oggi è carosello»*) e seguono la carta che si vede
+(`app.js`). Le tre tessere Passi, Sonno e Battito tornano ai bordi della carta (*«riportale allineate a bordi esterni»*), con 24
+punti fra loro. Il «?» della condizione è passato nell'angolo in alto a sinistra: a destra copriva «Oggi». In Galassia non cambia
+niente.
+
+**La fiamma delle notifiche**, in tutti e due gli stili (*«si illumina di rosso il bordo, non tutta, e notifica con omino e
+fiammella rimane finché non clicca utente»*): con qualcosa di nuovo si accende solo il contorno, e il fumetto sotto non sparisce
+più dopo cinque secondi: resta, e toccandolo apre le notifiche (è parte del collegamento).
+
+Non fatto: i pallini contano tutte le giornate del carosello (sette con il piano di prova), senza un tetto; se diventano troppi
+si decide. Il nome dell'app d'origine sopra i grafici (*«Salute + Garmin»*) è rimandato (*«Ignora il nome di origine per ora»*):
+le pagine dicono solo «Salute» o «Health Connect».

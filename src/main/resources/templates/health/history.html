@@ -48,6 +48,19 @@
                         <span class="phone-now-unit" th:text="#{phone.history.steps.unit}">steps</span>
                     </p>
                 </div>
+                <!--/* The seven days as columns, as on the home's tile, larger (15/12 night, the approved mock). */-->
+                <th:block th:if="${homeLines != null and !homeLines.steps().isEmpty()}">
+                    <p class="phone-source" th:if="${todaySteps != null}"
+                       th:text="#{${'source.' + #strings.toLowerCase(todaySteps.provider())}}">Salute</p>
+                    <span class="tile-columns is-big" data-when-seen aria-hidden="true">
+                        <i th:each="column : ${homeLines.steps()}" th:class="'h-' + ${column.step()}"
+                           th:classappend="${column.today()} ? 'is-today'"></i>
+                    </span>
+                    <p class="phone-axis is-days">
+                        <span th:each="column : ${homeLines.steps()}" th:classappend="${column.today()} ? 'is-today'"
+                              th:text="${#strings.toUpperCase(when.formatDate(column.day(), 'EEEEE'))}">L</span>
+                    </p>
+                </th:block>
                 <p class="muted phone-now-sub"
                    th:text="${todaySteps != null} ? #{phone.history.notFinished} : #{phone.history.steps.none}">So far.</p>
             </th:block>
@@ -72,12 +85,67 @@
                         <span class="phone-now-value" data-countup="hm" th:text="${lastNight.asHoursAndMinutes()}">5h 24m</span>
                     </p>
                 </div>
+                <!--/* The night as steps, when the phone sent its stages (15/12 night, Luca: «Sonno a gradini»). */-->
+                <th:block th:with="steps=${phoneShapes != null and lastNight != null and phoneShapes.sleep() != null
+                                          and phoneShapes.sleep().day().equals(lastNight.date())} ? ${phoneShapes.sleep()} : null">
+                    <th:block th:if="${steps != null}">
+                        <p class="phone-source" th:text="#{${'source.' + #strings.toLowerCase(lastNight.provider())}}">Salute</p>
+                        <svg th:replace="~{fragments/phone-shapes :: sleep(${steps}, 'is-big')}"></svg>
+                        <p class="phone-axis">
+                            <span th:text="${steps.clock(steps.from())}">03:17</span>
+                            <span th:text="${steps.clock(steps.middle())}">05:19</span>
+                            <span th:text="${steps.clock(steps.to())}">07:21</span>
+                        </p>
+                        <p class="sleep-legend">
+                            <span class="is-awake" th:text="#{phone.history.sleep.awake}">Awake</span>
+                            <span class="is-rem" th:text="#{phone.history.sleep.rem}">REM</span>
+                            <span class="is-core" th:text="#{phone.history.sleep.core}">Core</span>
+                            <span class="is-deep" th:text="#{phone.history.sleep.deep}">Deep</span>
+                        </p>
+                    </th:block>
+                </th:block>
                 <p class="muted phone-now-sub"
                    th:text="${lastNight != null} ? #{phone.history.sleep.night(${lastNight.dayLabel()})}
                             : #{phone.history.sleep.none}">The night of 23/10.</p>
             </th:block>
             <!--/* Battito a riposo e HRV (09/12): l'ultimo giorno arrivato, con la sua data; è la media del giorno che il telefono
                  ha già calcolato, quindi oggi c'è anche a metà giornata. */-->
+            <!--/* The heart rate of the last twenty-four hours (15/12 night): the lowest and the highest, and twelve columns of two
+                 hours; the day's resting heart rate under it. Without the slots, the resting rate of the last day as before. */-->
+            <th:block th:case="'RESTING'" th:with="heart=${phoneShapes == null ? null : phoneShapes.heart()}">
+                <th:block th:if="${heart != null}">
+                    <div class="phone-today-row">
+                        <p class="phone-eyebrow" th:text="#{phone.history.heart.day24}">Last 24 hours</p>
+                        <p class="phone-now">
+                            <span class="phone-now-value" th:text="${heart.range()}">47–108</span>
+                            <span class="phone-now-unit" th:text="#{phone.history.resting.unit}">bpm</span>
+                        </p>
+                    </div>
+                    <p class="phone-source" th:text="#{${'source.' + #strings.toLowerCase(heart.provider())}}">Salute</p>
+                    <svg th:replace="~{fragments/phone-shapes :: heart(${heart}, 'is-big')}"></svg>
+                    <p class="phone-axis">
+                        <th:block th:each="column, at : ${heart.columns()}">
+                            <span th:if="${at.index % 3 == 0 and !column.now()}" th:text="${column.label()}">06</span>
+                        </th:block>
+                        <span th:text="#{phone.history.heart.now}">now</span>
+                    </p>
+                    <p class="muted phone-now-sub"
+                       th:text="${heart.resting() != null} ? #{phone.history.heart.bandsResting(${heart.resting()})}
+                                : #{phone.history.heart.bands}">Lowest and highest every two hours.</p>
+                </th:block>
+                <th:block th:if="${heart == null}">
+                    <div class="phone-today-row">
+                        <p class="phone-eyebrow" th:text="#{phone.history.heart.last}">Last day</p>
+                        <p class="phone-now" th:if="${lastHeart != null}">
+                            <span class="phone-now-value" data-countup="thousands" th:text="${history.label(lastHeart.value(), #locale)}">52</span>
+                            <span class="phone-now-unit" th:text="#{${figure.messageKey('unit')}}">bpm</span>
+                        </p>
+                    </div>
+                    <p class="muted phone-now-sub"
+                       th:text="${lastHeart != null} ? #{phone.history.heart.day(${history.shortDay(lastHeart.from())})}
+                                : #{${figure.messageKey('none')}}">The day of 09/12.</p>
+                </th:block>
+            </th:block>
             <th:block th:case="*">
                 <div class="phone-today-row">
                     <p class="phone-eyebrow" th:text="#{phone.history.heart.last}">Last day</p>

@@ -66,4 +66,12 @@ class HomeLinesTest {
         assertThat(HomeLines.none().burn()).isEmpty();
         assertThat(HomeLines.of(List.of(day("passi", "2026-12-15", "10")), SINCE).burn()).as("no calories, no columns").isEmpty();
     }
+
+    @Test
+    void theStepsAreSevenColumnsToo() {
+        HomeLines lines = HomeLines.of(List.of(day("passi", "2026-12-10", "12000"), day("passi", "2026-12-15", "3000")), SINCE);
+        assertThat(lines.steps()).extracting(HomeLines.Column::height).containsExactly(0, 100, 0, 0, 0, 0, 25);
+        assertThat(lines.steps().get(6).today()).isTrue();
+        assertThat(HomeLines.none().steps()).isEmpty();
+    }
 }

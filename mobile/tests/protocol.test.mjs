@@ -427,3 +427,40 @@ test('a heart answer from the phone is checked before it is sent', () => {
     assert.throws(() => validateHeartDaysResult(bad, 'HEALTHKIT', windows), /INVALID/, JSON.stringify(bad));
   }
 });
+
+// ---------------------------------------------------------------------------
+// The heart rate in twelve bands of two hours and the stages of the night (15/12). A list that does not hold is left out whole,
+// and the day or the night keeps the rest: a wrong band is not worth a lost resting heart rate.
+
+const bands = [null, { min: 47, max: 55 }, ...Array(10).fill({ min: 50, max: 108 })];
+
+test('the twelve bands travel with the day, and a day with only them is sent', () => {
+  assert.deepEqual(validateHeartDaysResult({ version: 1, provider: 'HEALTHKIT',
+    days: [{ date: '2026-09-14', restingBpm: 51, bands }] }, 'HEALTHKIT', windows),
+  [{ date: '2026-09-14', restingBpm: 51, bands }]);
+  assert.deepEqual(validateHeartDaysResult({ version: 1, provider: 'HEALTHKIT',
+    days: [{ date: '2026-09-14', bands }] }, 'HEALTHKIT', windows), [{ date: '2026-09-14', bands }]);
+});
+
+test('bands that do not hold are left out, and the resting heart rate stays', () => {
+  for (const wrong of [bands.slice(1), [{ min: 60, max: 50 }, ...bands.slice(1)], [{ min: 20, max: 50 }, ...bands.slice(1)],
+    [{ min: 50, max: 251 }, ...bands.slice(1)], [{ min: 50.5, max: 60 }, ...bands.slice(1)], Array(12).fill(null), 'bands']) {
+    assert.deepEqual(validateHeartDaysResult({ version: 1, provider: 'HEALTHKIT',
+      days: [{ date: '2026-09-14', restingBpm: 51, bands: wrong }] }, 'HEALTHKIT', windows),
+    [{ date: '2026-09-14', restingBpm: 51 }], JSON.stringify(wrong));
+  }
+});
+
+test('the stages travel with the night, in order, and a list that does not hold is left out with the minutes kept', () => {
+  const stages = [{ stage: 'CORE', from: 315, to: 340 }, { stage: 'DEEP', from: 340, to: 385 }, { stage: 'AWAKE', from: 390, to: 395 }];
+  assert.deepEqual(validateSleepResult({ version: 1, provider: 'HEALTHKIT',
+    nights: [{ date: '2026-09-21', minutes: 75, stages }] }, 'HEALTHKIT', nightWindows),
+  [{ date: '2026-09-21', minutes: 75, stages }]);
+  for (const wrong of [[{ stage: 'LIGHT', from: 1, to: 2 }], [{ stage: 'REM', from: 10, to: 10 }], [{ stage: 'REM', from: 10, to: 1081 }],
+    [{ stage: 'REM', from: 10, to: 20 }, { stage: 'CORE', from: 15, to: 30 }], [{ stage: 'REM', from: -1, to: 20 }],
+    Array(241).fill(0).map((_, i) => ({ stage: 'CORE', from: i * 2, to: i * 2 + 1 }))]) {
+    assert.deepEqual(validateSleepResult({ version: 1, provider: 'HEALTHKIT',
+      nights: [{ date: '2026-09-21', minutes: 75, stages: wrong }] }, 'HEALTHKIT', nightWindows),
+    [{ date: '2026-09-21', minutes: 75 }], JSON.stringify(wrong).slice(0, 80));
+  }
+});

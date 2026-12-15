@@ -32,12 +32,35 @@ public class PhoneHistoryService {
     static final int WEEKS_ON_A_PHONE = 26;
 
     private final PhoneHistoryRepository repository;
+    private final app.myono.repository.HealthHeartRepository heart;
+    private final app.myono.repository.HealthSleepRepository sleep;
     private final boolean enabled;
 
-    public PhoneHistoryService(PhoneHistoryRepository repository,
-            @Value("${app.health.enabled:false}") boolean enabled) {
+    public PhoneHistoryService(PhoneHistoryRepository repository, app.myono.repository.HealthHeartRepository heart,
+            app.myono.repository.HealthSleepRepository sleep, @Value("${app.health.enabled:false}") boolean enabled) {
         this.repository = repository;
+        this.heart = heart;
+        this.sleep = sleep;
         this.enabled = enabled;
+    }
+
+    /**
+     * The heart rate of the last twenty-four hours and the stages of the last night (15/12): the home's Heart and Sleep
+     * tiles and their pages. Two small reads, nothing when the reading from the phone is off.
+     */
+    public app.myono.dto.PhoneShapes shapes(UUID userId, AthleteNow now) {
+        if (!enabled) {
+            return app.myono.dto.PhoneShapes.none();
+        }
+        var heartDays = heart.bandsFrom(userId, now.today().minusDays(1))
+                .map(days -> app.myono.dto.PhoneShapes.Heart.of(days.yesterday(), days.today(), now.time(),
+                        days.resting(), days.provider()))
+                .orElse(null);
+        var night = sleep.latestStages(userId)
+                .filter(stages -> !stages.day().isBefore(now.today().minusDays(1)))
+                .map(stages -> app.myono.dto.PhoneShapes.Sleep.of(stages.day(), stages.stages()))
+                .orElse(null);
+        return new app.myono.dto.PhoneShapes(heartDays, night);
     }
 
     /**
