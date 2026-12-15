@@ -307,7 +307,7 @@ Bento nomina tutti e due. Sopra c'è il blocco «THE NEW BENTO» in fondo ad `ap
 due colonne con le linee dei sette giorni). Quello che solo Bento disegna porta `only-bento`, nascosto altrove da una regola
 sola: lo stile si cambia senza ricaricare, quindi il markup c'è per tutti e due (`TheNewBentoTest`, DECISIONI 2026-12-15 (7)). **Dal 15/12 sera la Home di Bento è corta** (*«troppo lunga»*): la condizione accanto alle sue parole, Passi, Sonno e HRV in
 fila sopra «Bruciate oggi» (con `order`, il markup resta quello di Galassia), le sette colonne delle calorie nell'accento
-smorzato (`.burn-columns`, `HomeLines.columns`), e la pastiglia di oggi larga in fondo (DECISIONI 2026-12-15 (10)). **Ogni tessera ha la stessa aria sopra e sotto, 9 punti dall'inchiostro al bordo** (*«stessi bordi sopra e sotto»*), misurata sullo schermo e non letta dalle regole: un'etichetta o un arco aperto tengono spazio vuoto loro (DECISIONI 2026-12-15 (13)).
+smorzato (`.burn-columns`, `HomeLines.columns`), e la pastiglia di oggi larga in fondo (DECISIONI 2026-12-15 (11)). **Ogni tessera ha la stessa aria sopra e sotto, 9 punti dall'inchiostro al bordo** (*«stessi bordi sopra e sotto»*), misurata sullo schermo e non letta dalle regole: un'etichetta o un arco aperto tengono spazio vuoto loro (DECISIONI 2026-12-15 (14)).
 **In Home l'alone del Feed sta solo sotto la condizione e «Myono dice»** (15/12, Luca: *«Effetto neon solo a card condizione e box
 myono dice»*): il gettone `--neon-under`, in Galassia; un'altra tessera della Home non lo prende. **L'anello delle calorie non ha
 alone** (*«Elimina effetto neon, mantieni gradiente»*), e

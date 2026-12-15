@@ -888,7 +888,7 @@ telefono ha trovato; `the phone found nothing in its store` dice che nel magazzi
 leggere (l'orologio non l'ha scritto, o la lettura è spenta nelle impostazioni del telefono). Solo id e nomi delle serie, mai
 valori.
 
-Dal 15/12 anche **i valori del giorno** (DECISIONI 2026-12-15 (10)): `Phone heart days: N sent, R with resting heart rate, H
+Dal 15/12 anche **i valori del giorno** (DECISIONI 2026-12-15 (11)): `Phone heart days: N sent, R with resting heart rate, H
 with HRV (provider)` a ogni invio del battito a riposo e dell'HRV. Con H a zero il telefono non ha trovato l'HRV in Salute o in
 Health Connect, e la casella HRV della Home resta «—»: non è un difetto del server. Solo conteggi, mai valori.
 
