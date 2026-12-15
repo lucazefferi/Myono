@@ -1166,6 +1166,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-15 (5) — L'anello delle calorie senza alone; in Galassia l'alone del Feed sotto la condizione e sotto «Myono dice», che porta le stelline
 - 2026-12-15 (6) — Via la carta «Ciao, Davide»: in cima alla Home resta la data, piccola
 - 2026-12-15 (7) — Il nuovo Bento: lo stile del mock, con l'anello aperto, i cartigli staccati e le linee dei sette giorni; Galassia resta com'è
+- 2026-12-15 (8) — «Non hai fatto questo allenamento» sotto gli avvisi con il bordo magenta
 
 ### Mobile e integrazioni
 
@@ -62197,3 +62198,14 @@ Prove: `TheNewBentoTest` (alla cascata: `only-bento` nascosto in Galassia, l'ane
 `TheHomeTilesGlowLikeTheFeedTest`, `TheConditionWordHasItsDotTest`, `NoGlowTest`, che accetta l'alone su una regola di Bento
 come su una di Galassia); dove il nuovo Bento ha una misura sua la prova la dice (la foto della pastiglia intera,
 `TodayCarouselTest`; la parola 8 punti sotto l'anello, che `aBiggerRingAndATighterWord` chiede solo a Galassia).
+
+## 2026-12-15 (8) — «Non hai fatto questo allenamento» sotto gli avvisi con il bordo magenta
+
+Luca, guardando le catture del nuovo Bento: *«I messaggi con bordo magenta sono più importanti, non hai fatto questo
+allenamento va sotto»*. Dal 13/11 la domanda sulla seduta saltata era il primo avviso, subito sotto «Oggi» (*«Questo messaggio
+deve stare in alto in home prima della card»*, perché la risposta toglie la carta del risultato): ora viene dopo la pila della
+configurazione, «Imposta il tuo piano», «Attenzione alle gambe», la novità dei referti, i testi del test e «Come sarà la tua
+settimana?», sempre dentro la carta di «Oggi» e sempre prima della carta del risultato, che sta in «Piano di allenamento». In
+tutti e due gli stili.
+
+Prova: `TheSkipBoxSitsUnderTodayTest.theMagentaNoticesComeFirst`, vista rossa con la domanda in cima.

@@ -252,20 +252,12 @@
          every tab, between the tabs and the card. The section closes after the fest, before «Piano di allenamento». */-->
     <div class="today-notices">
 
-    <!--/* «Non hai fatto questo allenamento» subito sotto «Oggi» (13/11; fino al 06/12 sopra la carta «In programma»; Luca: «Questo messaggio deve stare
-         in alto in home prima della card così se utente inserisce di non averlo fatto sparisce la card dei risultati», e viste le
-         catture con la carta sopra «Oggi»: «sotto la scheda home»). Stava in fondo a «Piano di allenamento», sotto la carta
-         «Risultato» del test che la sua risposta toglie (RacesWaitingForAResult).
-         Il giorno dopo una seduta non fatta, e solo allora: la condizione sta dentro il frammento su un th:block, non qui sullo
-         stesso tag del th:replace, che ha precedenza 100 contro i 300 di th:if (FragmentPrecedenceTest). */-->
-    <div th:replace="~{fragments/skip-box :: skipBox}"></div>
-
     <!--/*
       ---------- gli avvisi, sotto «Oggi» (06/12) ----------
       Luca, 06/12, con la cattura della home aperta su «Sistema la settimana» sopra la carta della condizione: «Confermo
       avvisi sotto alla scheda con condizione». Fino ad allora stavano fra il saluto e «Oggi», e la pila degli avvisi della
       configurazione sopra al saluto (layout.html): chi apriva la home leggeva prima i compiti e poi come stava. Sotto a «Non
-      hai fatto questo allenamento», che sta subito sotto «Oggi» (13/11), in quest'ordine: la pila (layout :: setupBanners,
+      hai fatto questo allenamento» fino al 15/12 (ora sotto di loro), in quest'ordine: la pila (layout :: setupBanners,
       che sulla home il telaio non disegna: bannersBelowToday), «Imposta il tuo piano», «Attenzione alle gambe», la novità dei
       referti, i testi del test cambiati, «Come sarà la tua settimana?». Restano in cima il benvenuto, la prima cosa di chi
       arriva, e le frasi che rispondono a un gesto appena fatto («Salvato»).
@@ -360,6 +352,11 @@
 
     <!--/* «Come sarà la tua settimana?», la domenica e il lunedì finché non è confermata (29/10, il mock): sopra a «Oggi» fino al 06/12, ora sotto. */-->
     <th:block th:replace="~{fragments/week-availability :: homeCard}"></th:block>
+    <!--/* «Non hai fatto questo allenamento», sotto gli avvisi con il bordo magenta (15/12, Luca: «I messaggi con bordo magenta
+         sono più importanti, non hai fatto questo allenamento va sotto»); dal 13/11 al 15/12 era il primo, subito sotto «Oggi».
+         Il giorno dopo una seduta non fatta, e solo allora: la condizione sta dentro il frammento su un th:block, non qui sullo
+         stesso tag del th:replace, che ha precedenza 100 contro i 300 di th:if (FragmentPrecedenceTest). */-->
+    <div th:replace="~{fragments/skip-box :: skipBox}"></div>
     <!--/* «Inizia un allenamento» grande fra «Oggi» e «In programma» c'era dall'11/10 al 07/11 (Luca: «Elimina quel bottone»):
          un allenamento libero si inizia dall'azione rapida della barra, uno in programma dalla sua carta. */-->
     <!--/* I TITOLI FRA LE CARTE (Luca, 03/10: «Separa le card qua con testo bianco come in esempio "in programma"
