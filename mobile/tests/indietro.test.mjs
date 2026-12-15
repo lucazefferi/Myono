@@ -96,3 +96,20 @@ test('not from the middle, not to the left, and not when the page is scrolling',
   assert.equal(indietro.dalBordo(8, -30, 0), null, 'towards the left');
   assert.equal(indietro.dalBordo(8, 60, 50), null, 'more down than across');
 });
+
+/*
+ * «Indietro» dalla proposta di un piano (16/12, Luca: «se quando arrivo alla proposta finale faccio indietro mi riporta
+ * all'inizio, invece indietro deve sempre riportarti allo step prima salvato»): la pagina sotto nella pila era il modulo
+ * aperto da capo, e la pila vinceva sul collegamento che lo riapre all'ultimo passo.
+ */
+test('a link that knows its way back takes the place of the page below, and the one before stays', () => {
+  const pila = ['/piani', '/piani/nuovo', '/piani/proposta'];
+  const dopo = indietro.tornaA(pila, '/piani/proposta', '/piani/nuovo?riprendi=');
+  assert.deepEqual(dopo, ['/piani', '/piani/nuovo?riprendi=']);
+  assert.deepEqual(indietro.arriva(dopo, '/piani/nuovo?riprendi='), dopo, 'arriving there is not a step');
+  assert.equal(indietro.precedente(dopo, '/piani/nuovo?riprendi='), '/piani', 'and back from the form goes to the plans');
+});
+
+test('with nothing below, the link is followed and the pile is left as it is', () => {
+  assert.deepEqual(indietro.tornaA(['/piani/proposta'], '/piani/proposta', '/piani/nuovo?riprendi='), ['/piani/proposta']);
+});

@@ -358,6 +358,12 @@ informativo senza vendor lock-in.
 > oltre un passo a cui manca qualcosa che il server chiede** (le settimane, il giorno di fine, il giorno della gara nuova), con
 > la frase sopra o sotto il gruppo e mai dentro (2026-11-30 (4)).
 
+> **[v4.798] (2026-12-16)** **In «Nuovo piano» i km della settimana più carica sono un passo loro**, con la domanda come titolo,
+> dopo i due passi al km; **«Indietro» dalla proposta e «No, cambio qualcosa» tornano all'ultimo passo con le risposte**, anche dal
+> gesto del telefono; **«Visiona proposta del piano» mostra l'attesa animata delle schede**, con le frasi del piano; e la casella
+> degli esercizi preferiti ha il microfono - *fino alla v4.797 i km stavano sotto i passi al km, fuori dallo schermo, e Indietro
+> dalla proposta riportava al passo 1* (`docs/DECISIONI.md`, 2026-12-16 (1)).
+
 > **[v4.654] (2026-11-30)** **«Nuovo piano» è a passi, uno per schermata**: cosa vuoi fare (una riga per scopo, un tocco va
 > avanti), quali sport (una tessera con la foto per ogni sport e «Un altro sport», con − e + per le volte a settimana; per una
 > gara «Che gara?»), per quanto (le settimane con il numero grande e uno slider, o fino a un giorno, e i giorni in cui puoi allenarti), la

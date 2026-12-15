@@ -15,6 +15,10 @@
   quella della corsa e il passo di scrittura dice «Scrivo i blocchi»; e dallo stesso giorno, con `sportWait`, la scheda di
   una disciplina scritta a mano (fragments/sport-card-write), con la sagoma generica.
 
+  Dal 16/12 anche il piano (Luca: «devo vedere l'animazione di creazione uguale a quella quando si creano le schede, anche per
+  il piano»): con `planWait` la sagoma è il calendario e le parole parlano del piano. Lì l'invio è un modulo intero, non htmx:
+  la schermata la accende plan-new.js con `is-on`, quando l'invio parte davvero.
+
   TRE USI, UN PEZZO. Con `waitId` è l'attesa di htmx di un bottone, con quell'id, e si vede dal tocco finché il server non
   risponde: «Fammi la proposta» (plan-create-wait) e dal 05/12 «Rifai la proposta» (gym-revise-wait; Luca: «Schermata anche a
   rifai la proposta»). Senza (null) è dentro alla proposta che gira sul server (plan-create :: steps, draftPending), e resta
@@ -36,17 +40,17 @@
                 <span class="proposal-wait-orbit"><span class="proposal-wait-dot"></span></span>
                 <span class="proposal-wait-orbit is-second"><span class="proposal-wait-dot"></span></span>
                 <span class="proposal-wait-card">
-                    <span class="proposal-wait-head"><span th:replace="~{fragments/icons :: icon(${runWait == true} ? 'sport-running' : (${sportWait == true} ? 'session' : 'gym'))}"></span></span>
+                    <span class="proposal-wait-head"><span th:replace="~{fragments/icons :: icon(${planWait == true} ? 'calendar' : (${runWait == true} ? 'sport-running' : (${sportWait == true} ? 'session' : 'gym')))}"></span></span>
                     <span class="proposal-wait-row" th:each="n : ${#numbers.sequence(1, 5)}">
                         <span class="proposal-wait-thumb"></span><span class="proposal-wait-line"></span><span
                             class="proposal-wait-tick"></span>
                     </span>
                 </span>
             </div>
-            <h2 class="proposal-wait-title" th:text="#{plan.wait.title}">Myono is working on your card</h2>
-            <p class="proposal-wait-copy" th:text="#{plan.wait.copy}">It may take a little while.</p>
+            <h2 class="proposal-wait-title" th:text="${planWait == true} ? #{plan.wait.plan.title} : #{plan.wait.title}">Myono is working on your card</h2>
+            <p class="proposal-wait-copy" th:text="${planWait == true} ? #{plan.wait.plan.copy} : #{plan.wait.copy}">It may take a little while.</p>
             <p class="proposal-wait-doing" aria-hidden="true" th:if="${waitId != null}">
-                <span th:each="n : ${#numbers.sequence(1, 4)}" th:text="#{${'plan.wait.doing.' + n}}">Reading your profile</span>
+                <span th:each="n : ${#numbers.sequence(1, 4)}" th:text="${planWait == true} ? #{${'plan.wait.plan.doing.' + n}} : #{${'plan.wait.doing.' + n}}">Reading your profile</span>
             </p>
             <th:block th:if="${waitId == null}"><th:block th:replace="~{:: progress(false)}"></th:block></th:block>
         </div>

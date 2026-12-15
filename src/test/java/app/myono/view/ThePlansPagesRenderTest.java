@@ -202,7 +202,7 @@ class ThePlansPagesRenderTest {
         assertThat(java.util.regex.Pattern.compile("<fieldset class=\"plan-step[^\"]*\" id=\"plan-step-(\\d+)\"")
                 .matcher(html).results().map(found -> found.group(1)).toList())
                 .as("un passo per domanda, in ordine")
-                .containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "20", "21", "22", "23");
+                .containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "21", "22", "23", "24");
         assertThat(html).as("i passi li mostra lo script, uno per volta: senza, si vedono tutti")
                 .doesNotContain("is-away")
                 .contains("data-step-label=\"Passo %N% di %OF%\"")
@@ -258,21 +258,28 @@ class ThePlansPagesRenderTest {
         assertThat(step(html, 10)).as("da quando, al tocco").contains("data-plan-step-auto")
                 .contains("name=\"start\" value=\"next\"");
         String running = step(html, 11);
-        assertThat(running).as("la corsa: un passo suo, aperto, con il passo e la settimana più alta")
+        assertThat(running).as("la corsa: un passo suo, aperto, con i due passi al km")
                 .contains("data-plan-running").contains(">La corsa<")
-                .contains("name=\"paceMin\"").contains("name=\"paceSec\"").contains("id=\"plan-baseline\"");
-        assertThat(running.indexOf("I chilometri della tua settimana più carica"))
-                .as("la spiegazione della settimana più alta sotto la sua casella")
-                .isGreaterThan(running.indexOf("id=\"plan-baseline\""));
+                .contains("name=\"paceMin\"").contains("name=\"paceSec\"").doesNotContain("id=\"plan-baseline\"");
+        // 16/12, Luca: «la schermata dei chilometri massimi a settimana nella corsa continua a non capirsi che c'è una voce
+        // da aggiungere sotto». La casella sotto i due passi stava fuori dallo schermo: è un passo suo, con la sua domanda.
+        String longest = step(html, 12);
+        assertThat(longest).as("la settimana più alta, un passo suo")
+                .contains("data-plan-running").contains(">Quanti km nella tua settimana più carica?<")
+                .contains("id=\"plan-baseline\"").contains("I chilometri della tua settimana più carica");
 
-        assertThat(step(html, 21)).as("il nome").contains("id=\"plan-title\" name=\"titolo\"")
+        assertThat(step(html, 22)).as("il nome").contains("id=\"plan-title\" name=\"titolo\"")
                 .contains("indipendente dal nome della gara");
-        assertThat(step(html, 22)).as("la nota con il microfono (05/11)")
+        assertThat(step(html, 23)).as("la nota con il microfono (05/11)")
                 .containsPattern("<textarea id=\"plan-note\" name=\"nota\" rows=\"3\"\\s+maxlength=\"400\"")
                 .contains("domenica sempre corsa, lunedì sempre palestra, mai attività pesanti al giovedì");
-        assertThat(step(html, 23)).as("il riepilogo lo compone lo script").contains("data-plan-summary hidden");
+        assertThat(step(html, 24)).as("il riepilogo lo compone lo script").contains("data-plan-summary hidden");
         assertThat(TemplatePages.element(html, "<span class=\"replan-field plan-note-field\""))
                 .contains("data-dictate").doesNotContain("type=\"submit\"");
+        // 16/12, Luca: «devo vedere l'animazione di creazione uguale a quella quando si creano le schede, anche per il piano».
+        assertThat(TemplatePages.element(html, "<div class=\"proposal-wait htmx-indicator\""))
+                .as("l'attesa delle schede, con le parole del piano").contains("id=\"plan-wait\"")
+                .contains("Myono sta preparando il tuo piano").contains("Metto in fila le settimane");
 
         // 30/11, Luca: «Se vedi il messaggio di errore è sbagliato, deve comparire sotto ai nomi». La frase di una scelta
         // che manca la scrive app.js dopo la casella, cioè dentro alla griglia dei giorni, se il gruppo non chiede di stare sotto.
@@ -352,6 +359,12 @@ class ThePlansPagesRenderTest {
 
         // 30/11, Luca: «non ti permette di specificare cosa vuoi dalla scheda, come invece fa il builder delle schede».
         String brief = TemplatePages.element(html, "<div class=\"plan-part plan-gym-brief\"");
+        // 16/12, Luca: «Il box che chiede se ci sono esercizi che voglio non ha il microfono per poter inserire voce».
+        int box = brief.indexOf("id=\"plan-gym-preferences\"");
+        String around = brief.substring(brief.lastIndexOf("<span", box), brief.indexOf("</span>", box));
+        assertThat(around).as("gli esercizi preferiti si dettano, nella casella loro")
+                .startsWith("<span class=\"replan-field plan-note-field\"").contains("data-dictate")
+                .containsOnlyOnce("<textarea");
         List<Integer> minutes = app.myono.dto.GymBrief.MINUTES;
         assertThat(brief).as("con «Nuove» le domande del builder: obiettivo, durata, divisione, luogo, esercizi")
                 .contains("name=\"gymFocus\" value=\"coach_decides\"").contains("name=\"gymSplit\"")

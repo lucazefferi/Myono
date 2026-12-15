@@ -72,6 +72,20 @@
   }
 
   /**
+   * The stack before a link that goes back to a page as it should be reopened (16/12, «Indietro» from a plan's proposal,
+   * which reopened the form at step 1: the page below on the stack is the form as first opened). This page leaves the
+   * stack and the one below takes the link's address, so the arrival is not a step and the one before stays where it was.
+   */
+  function tornaA(pila, pagina, destinazione) {
+    if (!precedente(pila, pagina)) {
+      return pila.slice();
+    }
+    var nuova = pila.slice(0, -1);
+    nuova[nuova.length - 1] = destinazione;
+    return nuova;
+  }
+
+  /**
    * Il gesto di un dito: «next» verso sinistra, «prev» verso destra, o nullo per un tocco, uno scorrimento in giu' (piu'
    * in verticale che di lato) o un gesto partito da un bordo.
    */
@@ -103,7 +117,7 @@
 
   if (typeof module === 'object' && module.exports) {
     module.exports = { chiave: chiave, arriva: arriva, precedente: precedente, sostituisci: sostituisci, gesto: gesto,
-      dalBordo: dalBordo, TETTO: TETTO };
+      dalBordo: dalBordo, tornaA: tornaA, TETTO: TETTO };
     return;
   }
 
@@ -281,8 +295,13 @@
   document.addEventListener('touchcancel', lasciaIlBordo, { passive: true });
 
   document.addEventListener('click', function (event) {
-    var link = event.target instanceof Element ? event.target.closest('a.back-link') : null;
+    var link = event.target instanceof Element ? event.target.closest('a.back-link, a[data-back-exact]') : null;
     if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) {
+      return;
+    }
+    // A link that knows the way back better than the stack (data-back-exact) is followed as written.
+    if (link.hasAttribute('data-back-exact')) {
+      scrivi(tornaA(leggi(), qui(), chiave(link.href)));
       return;
     }
     var prima = precedente(leggi(), qui());

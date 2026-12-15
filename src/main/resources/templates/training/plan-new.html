@@ -56,6 +56,7 @@
         <p class="plan-steps-count"></p>
     </div>
 
+    <th:block th:with="planWait=true"><th:block th:replace="~{fragments/proposal-wait :: screen('plan-wait')}"></th:block></th:block>
     <form class="plan-form plan-steps" id="plan-form" th:action="@{/piani}" method="post" data-plan-steps
           th:with="raceFixed=${fromEvent != null and fromEvent.kind().deservesAPlan()}"
           th:attr="data-plan-step-open=${planStep}">
@@ -358,16 +359,23 @@
             <p class="plan-help" th:text="#{programme.setup.paceFive.help}">The pace you hold over 5 km.</p>
             <p class="plan-help" th:if="${paceFromProfile == true}" th:text="#{programme.setup.pace.fromProfile}">It's the
                 pace you told us.</p>
-            <label class="plan-q" for="plan-baseline" th:text="#{programme.setup.baseline}">Highest week lately</label>
+        </fieldset>
+
+        <!--/* ---------- 12. I km della settimana più lunga, un passo suo (16/12, Luca: «la schermata dei chilometri massimi a
+             settimana nella corsa continua a non capirsi che c'è una voce da aggiungere sotto»: sotto i due passi al km la
+             casella stava fuori dallo schermo). ---------- */-->
+        <fieldset class="plan-step plan-part" id="plan-step-12" data-plan-step="12" data-plan-running>
+            <legend class="plan-step-title" th:text="#{programme.setup.baseline.title}">Your longest week lately?</legend>
+            <p class="plan-step-help" th:text="#{programme.setup.baseline.help}">So week one is not a jump.</p>
+            <label class="plan-q sr-only" for="plan-baseline" th:text="#{programme.setup.baseline}">Highest week lately</label>
             <input type="text" id="plan-baseline" name="baselineKm" inputmode="decimal"
                    th:value="${draft.baselineKm()}"
                    th:maxlength="${T(app.myono.dto.TextLimits).BASELINE_KM}"
                    th:placeholder="#{programme.setup.baseline.hint}">
-            <p class="plan-help" th:text="#{programme.setup.baseline.help}">So week one is not a jump.</p>
         </fieldset>
 
         <!--/*
-          ---------- 12-19. La palestra, solo se il piano ce l'ha ----------
+          ---------- 13-20. La palestra, solo se il piano ce l'ha ----------
           Luca, 02/11: le tue schede o nuove (DA-FARE §65). E dal 30/11 con «Nuove» le domande del builder delle schede
           (fragments/gym-brief), una per passo dal 12/12. Le volte e i giorni sono quelli del piano; «Una sola» scheda resta nel
           builder - in un piano ogni palestra ha la sua. Le tre domande di Davide, «SEMPRE» prima di scrivere una scheda, con le
@@ -375,7 +383,7 @@
         */-->
         <div class="plan-part plan-gym-steps" data-plan-gym th:if="${gymCards != null}"
              th:attr="data-toccate=${draft.cards() != null} ? '1' : null">
-            <fieldset class="plan-step" id="plan-step-12" data-plan-step="12">
+            <fieldset class="plan-step" id="plan-step-13" data-plan-step="13">
                 <legend class="plan-step-title" th:text="#{trainingPlan.step4.title}">The gym</legend>
                 <th:block th:if="${gymCards.isEmpty()}">
                     <input type="hidden" name="schede" value="nuove" data-plan-gym-source>
@@ -397,8 +405,8 @@
                 <th:block th:replace="~{training/plan-new :: gymCount}"></th:block>
             </fieldset>
 
-            <!--/* ---------- 13. Quali schede, con «Uso le mie» ---------- */-->
-            <fieldset class="plan-step plan-part" id="plan-step-13" data-plan-step="13" data-plan-gym-mine
+            <!--/* ---------- 14. Quali schede, con «Uso le mie» ---------- */-->
+            <fieldset class="plan-step plan-part" id="plan-step-14" data-plan-step="14" data-plan-gym-mine
                       th:unless="${gymCards.isEmpty()}">
                 <legend class="plan-step-title" th:text="#{trainingPlan.step.gymCards.title}">Which cards?</legend>
                 <p class="plan-step-help" th:text="#{trainingPlan.form.gym.help}">Tick the ones to use.</p>
@@ -422,43 +430,43 @@
                 </th:block>
             </fieldset>
 
-            <!--/* ---------- 14-19. Le domande del builder, con «Nuove» (GymBriefForm.from). Senza script si vedono anche con
+            <!--/* ---------- 15-20. Le domande del builder, con «Nuove» (GymBriefForm.from). Senza script si vedono anche con
                  «Uso le mie», e il server le legge solo con «Nuove». ---------- */-->
             <div class="plan-part plan-gym-brief" data-plan-gym-brief data-gym-brief>
-                <fieldset class="plan-step" id="plan-step-14" data-plan-step="14">
+                <fieldset class="plan-step" id="plan-step-15" data-plan-step="15">
                     <legend class="plan-step-title" th:text="#{plan.brief.goalTitle}">What is the gym for?</legend>
                     <p class="plan-step-help" th:text="#{trainingPlan.step.gymGoal.help}">Tap one.</p>
                     <th:block th:replace="~{fragments/gym-brief :: goalTiles(true)}"></th:block>
                 </fieldset>
-                <fieldset class="plan-step" id="plan-step-15" data-plan-step="15">
+                <fieldset class="plan-step" id="plan-step-16" data-plan-step="16">
                     <legend class="plan-step-title" th:text="#{trainingPlan.step.minutes.title}">How long is a session?</legend>
                     <p class="plan-step-help" th:text="#{trainingPlan.step.minutes.help}">Slide.</p>
                     <th:block th:replace="~{fragments/gym-brief :: minutes(true)}"></th:block>
                 </fieldset>
-                <fieldset class="plan-step" id="plan-step-16" data-plan-step="16">
+                <fieldset class="plan-step" id="plan-step-17" data-plan-step="17">
                     <legend class="plan-step-title" th:text="#{trainingPlan.step.split.title}">How do you split them?</legend>
                     <p class="plan-step-help" th:text="#{trainingPlan.step.pick.help}">Open the list and choose.</p>
                     <th:block th:replace="~{fragments/gym-brief :: split(true)}"></th:block>
                 </fieldset>
-                <fieldset class="plan-step" id="plan-step-17" data-plan-step="17">
+                <fieldset class="plan-step" id="plan-step-18" data-plan-step="18">
                     <legend class="plan-step-title" th:text="#{trainingPlan.step.place.title}">Where do you train?</legend>
                     <p class="plan-step-help" th:text="#{trainingPlan.step.pick.help}">Open the list and choose.</p>
                     <th:block th:replace="~{fragments/gym-brief :: place(true)}"></th:block>
                 </fieldset>
-                <fieldset class="plan-step" id="plan-step-18" data-plan-step="18">
+                <fieldset class="plan-step" id="plan-step-19" data-plan-step="19">
                     <legend class="plan-step-title" th:text="#{plan.brief.wishesTitle}">Any exercises you prefer?</legend>
                     <p class="plan-step-help" th:text="#{trainingPlan.step.wishes.help}">Optional.</p>
                     <th:block th:replace="~{fragments/gym-brief :: preferences(true)}"></th:block>
                 </fieldset>
-                <fieldset class="plan-step" id="plan-step-19" data-plan-step="19">
+                <fieldset class="plan-step" id="plan-step-20" data-plan-step="20">
                     <legend class="plan-step-title" th:text="#{trainingPlan.step.intake.title}">Before Myono writes the cards</legend>
                     <th:block th:replace="~{fragments/intake :: card}"></th:block>
                 </fieldset>
             </div>
         </div>
 
-        <!--/* ---------- 20. «Due attività uguali di fila», la stessa scelta di «Organizza» (V188), con la palestra ---------- */-->
-        <fieldset class="plan-step plan-part" id="plan-step-20" data-plan-step="20" data-plan-alike data-plan-step-auto>
+        <!--/* ---------- 21. «Due attività uguali di fila», la stessa scelta di «Organizza» (V188), con la palestra ---------- */-->
+        <fieldset class="plan-step plan-part" id="plan-step-21" data-plan-step="21" data-plan-alike data-plan-step-auto>
             <legend class="plan-step-title" th:text="#{trainingPlan.step.alike.title}">Two gym sessions in a row?</legend>
             <p class="plan-step-help" th:text="#{trainingPlan.form.alike.help}">Only with your yes.</p>
             <div class="plan-choices">
@@ -477,8 +485,8 @@
             </div>
         </fieldset>
 
-        <!--/* ---------- 21. Il nome del piano ---------- */-->
-        <fieldset class="plan-step" id="plan-step-21" data-plan-step="21">
+        <!--/* ---------- 22. Il nome del piano ---------- */-->
+        <fieldset class="plan-step" id="plan-step-22" data-plan-step="22">
             <legend class="plan-step-title" th:text="#{trainingPlan.step.name.title}">What do you call it?</legend>
             <p class="plan-step-help" data-plan-for="RACE" th:text="#{trainingPlan.form.title.help.race}">The name, apart from the race.</p>
             <p class="plan-step-help" data-plan-unless="RACE" th:text="#{trainingPlan.form.title.help}">The name the plan takes.</p>
@@ -488,8 +496,8 @@
                    th:placeholder="#{trainingPlan.form.title.hint}">
         </fieldset>
 
-        <!--/* ---------- 22. Qualcos'altro per il piano ---------- */-->
-        <fieldset class="plan-step" id="plan-step-22" data-plan-step="22">
+        <!--/* ---------- 23. Qualcos'altro per il piano ---------- */-->
+        <fieldset class="plan-step" id="plan-step-23" data-plan-step="23">
             <legend class="plan-step-title" th:text="#{trainingPlan.step.note.title}">Anything else for the plan?</legend>
             <p class="plan-step-help" th:text="#{trainingPlan.form.note.help}">The plan keeps to the days you name.</p>
             <label class="sr-only" for="plan-note" th:text="#{trainingPlan.form.note}">Anything else for the plan? (optional)</label>
@@ -508,8 +516,8 @@
             </span>
         </fieldset>
 
-        <!--/* ---------- 23. Il riepilogo: le righe portano al loro passo (anche senza script, sono ancore), e il sì ---------- */-->
-        <fieldset class="plan-step" id="plan-step-23" data-plan-step="23">
+        <!--/* ---------- 24. Il riepilogo: le righe portano al loro passo (anche senza script, sono ancore), e il sì ---------- */-->
+        <fieldset class="plan-step" id="plan-step-24" data-plan-step="24">
             <legend class="plan-step-title" th:text="#{trainingPlan.step5.title}">Here is your plan</legend>
             <p class="plan-step-help" data-plan-summary-help hidden th:text="#{trainingPlan.step5.help}">Tap a row to change it.</p>
             <!--/* Lo compone lo script dalle parole delle scelte già scritte dal server sulla pagina (l'eccezione è scritta in

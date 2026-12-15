@@ -15,7 +15,7 @@
 </head>
 <body>
 <main class="app-shell plans-page plan-proposal">
-    <div th:replace="~{fragments/back-link :: back(@{/piani/nuovo(riprendi='')})}">Back.</div>
+    <div th:replace="~{fragments/back-link :: backExact(@{/piani/nuovo(riprendi='')})}">Back.</div>
     <header class="page-top">
         <p class="eyebrow" th:text="#{trainingPlan.proposal.eyebrow}">Plan proposal</p>
         <h1 class="page-title" th:text="${proposal.plan() != null} ? ${proposal.plan().title()} : #{trainingPlan.proposal.eyebrow}">
@@ -237,7 +237,7 @@
         <!--/* «No, cambio qualcosa» riporta al modulo, com'era scritto e sull'ultimo passo, dove il riquadro delle parole dice
              cosa cambiare (01/12, Luca: «deve riportarmi indietro non aprire la input sotto»): la stessa strada della freccia
              in cima. Fino ad allora apriva qui sotto una casella che rifaceva la proposta dalle parole. */-->
-        <a class="btn btn-secondary plan-proposal-no" th:href="@{/piani/nuovo(riprendi='',cambia='')}"
+        <a class="btn btn-secondary plan-proposal-no" data-back-exact th:href="@{/piani/nuovo(riprendi='',cambia='')}"
            th:text="#{trainingPlan.proposal.no}">No, I'll change something</a>
     </section>
     <script th:src="@{/js/carousel.js}" defer></script>

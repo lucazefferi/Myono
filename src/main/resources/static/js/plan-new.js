@@ -697,18 +697,38 @@
     });
     // L'invio: ogni passo a posto, o si torna al primo sbagliato. Il browser non valida da sé un passo che non si vede.
     form.addEventListener('submit', function (event) {
-      if (event.submitter && event.submitter.name === 'conflitto') return;
-      var list = stepsOf(form);
-      for (var i = 0; i < list.length; i++) {
-        if (!isValid(form, list[i])) {
-          event.preventDefault();
-          backTo(form, i);
-          setTimeout(function () { isValid(form, stepsOf(form)[current(form)]); }, 60);
-          return;
+      if (!(event.submitter && event.submitter.name === 'conflitto')) {
+        var list = stepsOf(form);
+        for (var i = 0; i < list.length; i++) {
+          if (!isValid(form, list[i])) {
+            event.preventDefault();
+            backTo(form, i);
+            setTimeout(function () { isValid(form, stepsOf(form)[current(form)]); }, 60);
+            return;
+          }
         }
       }
+      showWait(event);
+    });
+    // Back from the proposal with the browser's own back, the page can come from the cache with the wait still on.
+    window.addEventListener('pageshow', function () {
+      var wait = document.getElementById('plan-wait');
+      if (wait) wait.classList.remove('is-on');
     });
     all(form, '[type="submit"]').forEach(function (b) { b.formNoValidate = true; });
+  }
+
+  /*
+   * The wait of the cards, for the plan too (16/12, Luca: «devo vedere l'animazione di creazione uguale a quella quando si
+   * creano le schede, anche per il piano»). Only once the send really leaves: a later listener that stops it (the
+   * validation of the house, myonoRefuses) leaves the form where it is, so it is asked after every listener has run.
+   */
+  function showWait(event) {
+    var wait = document.getElementById('plan-wait');
+    if (!wait) return;
+    setTimeout(function () {
+      if (!event.defaultPrevented) wait.classList.add('is-on');
+    }, 0);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setUp);
