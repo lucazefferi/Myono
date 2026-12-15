@@ -3087,6 +3087,9 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
    dal piccolo con un giro di polso. Una volta per allenamento (data-seen-once); lo stato senza classe e' quello finito. L'alone
    nell'accento che le passava dietro e' andato via il 28/10 con tutti gli altri. */
 .history-pb.is-visible > .ico { animation: record-pop var(--motion-big) var(--ease-snap) both; }
+/* A part of the home carousel beside the screen waits on the first frame of its figures, and plays when it settles in view
+   (15/12, Luca: «le animazioni partono solo per il fascicolo visionato»; app.js, holdPart). */
+.is-held, .is-held *, .is-held::before, .is-held::after, .is-held *::before, .is-held *::after { animation-play-state: paused !important; }
 @keyframes record-pop {
   from { opacity: 0; transform: scale(.4) rotate(-18deg); }
   to { opacity: 1; transform: none; }
@@ -23803,16 +23806,24 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .post-stock::before { content: ""; position: absolute; inset: 0; background: center / cover no-repeat; background-position: center var(--foto-y, 50%); }
 .post-tag { position: absolute; left: 12px; bottom: 12px; display: flex; align-items: center; gap: 4px; padding: 4px 16px 4px 8px; border-radius: 999px; background: rgba(5, 10, 22, .78); border: 1px solid rgba(255, 255, 255, .14); font-size: 14px; color: #fff; }
 .post-tag .ico { width: 18px; height: 18px; }
-.post-badge { position: absolute; right: 16px; bottom: 12px; display: flex; align-items: center; gap: 4px; }
-.post-badge-muscles svg { display: block; width: auto; height: 64px; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, .8)); }
-.post-badge-heart { display: block; width: 80px; height: 40px; overflow: visible; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .7)); }
-.post-badge-heart path { fill: none; stroke: #ff1e8e; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.post-stats { display: flex; gap: 32px; margin: 0; padding: 16px 16px 0; }
+/* 15/12, Luca: «Linea cardio e silouette e mettile lì più grandi così riempiamo il vuoto». Beside the numbers, as tall as
+   they are, and with no filter: a drop-shadow on every post was repainted while the feed scrolls. */
+.post-body { display: flex; align-items: center; gap: 16px; padding-right: 32px; }
+.post-numbers { flex: 1 1 0; min-width: 0; }
+.post-graph { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 16px 0; }
+.post-graph-muscles svg { display: block; width: auto; height: 152px; }
+.post-graph-heart { display: block; width: 176px; height: 112px; overflow: visible; }
+.post-graph-heart path { fill: none; stroke: #ff1e8e; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.post-stats { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 16px 16px 0; }
 .post-stats > div { display: flex; flex-direction: column; gap: 4px; }
 .post-stats dt { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); }
 .post-stats dd { margin: 0; font-weight: 400; font-size: 20px; color: var(--ink); }
 .post-foot { display: flex; align-items: center; gap: 8px; padding: 8px 16px 16px; }
 .post-foot > .follow-fire { margin: 0; }
+/* 15/12, Luca: «ingrandisci icona flame». */
+.post-foot .follow-fire > button.follow-fire-button .ico { width: 28px; height: 28px; }
+.post-foot .follow-fire-count-seen .ico { width: 26px; height: 26px; }
+.post-foot .follow-fire-count-seen { font-size: 17px; }
 .feed-body > .pager { margin-top: 24px; }
 
 /* The profile rows of the followed say the time, the km or the tonnage again (14/12). */
@@ -23822,4 +23833,4 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 :root[data-style="galassia"] .home-tab.is-on .ico { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 80%, transparent)); }
 :root[data-style="galassia"] .post { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent), 0 14px 40px -20px var(--accent); }
 :root[data-style="galassia"] .story.is-new .story-ring { box-shadow: 0 0 14px -2px var(--accent); }
-:root[data-style="galassia"] .post-badge-heart path { filter: drop-shadow(0 0 6px #ff1e8e); }
+:root[data-style="galassia"] .post-graph-heart path { filter: drop-shadow(0 0 4px #ff1e8e); }

@@ -14,6 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import app.myono.dto.ActivitySummary;
+import app.myono.dto.HeartPreview;
 import app.myono.view.TemplatePages;
 import app.myono.dto.LastSessionCard;
 import app.myono.dto.Person;
@@ -75,5 +76,21 @@ class TheFeedRendersTest {
 
         assertThat(page).contains("class=\"stories\"").contains("Anna Verdi").contains("is-new");
         assertThat(page).contains("href=\"/persone\"");
+    }
+
+    /** 15/12, Luca: «Linea cardio e silouette e mettile lì più grandi così riempiamo il vuoto». */
+    @Test
+    @DisplayName("la linea del battito sta accanto ai numeri, non sulla foto")
+    void theHeartLineSitsBesideTheNumbers() {
+        HeartPreview heart = HeartPreview.of(List.of(0, 600, 1200, 1800), List.of(110.0, 150.0, 156.0, 152.0));
+        LastSessionCard withHeart = new LastSessionCard(run().activity(), null, null, null, null, null, heart);
+        Post post = new Post(person("dddddddddddd", "Roberto Vignoli", true), withHeart,
+                new WorkoutFires(1, true, List.of()), "run", "a", TODAY);
+        String page = render(new Feed(View.ALL, List.of(post), List.of(), 0, false, TODAY));
+
+        String frame = page.substring(page.indexOf("class=\"post-frame\""), page.indexOf("class=\"post-body\""));
+        assertThat(frame).doesNotContain("post-graph");
+        String body = page.substring(page.indexOf("class=\"post-body\""));
+        assertThat(body).contains("class=\"post-numbers\"").contains("class=\"post-graph-heart\"");
     }
 }

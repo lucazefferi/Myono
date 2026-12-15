@@ -35,13 +35,6 @@
     return Math.abs(at - Math.round(at)) < SNAP;
   }
 
-  /** The two slides in view at a scroll position: the one before and the one after it. */
-  function between(left, step, count) {
-    if (!(step > 0)) return [0, 0];
-    var from = Math.max(0, Math.min(count - 1, Math.floor(left / step)));
-    return [from, Math.min(count - 1, from + 1)];
-  }
-
   /** The address of the home with this tab open, the rest of the query kept. */
   function addressOf(href, tab) {
     var url = new URL(href);
@@ -61,7 +54,7 @@
   }
 
   if (typeof module === 'object' && module.exports) {
-    module.exports = { nearest: nearest, resting: resting, between: between, addressOf: addressOf, pointsHere: pointsHere, SNAP: SNAP };
+    module.exports = { nearest: nearest, resting: resting, addressOf: addressOf, pointsHere: pointsHere, SNAP: SNAP };
     return;
   }
 
@@ -173,14 +166,22 @@
     fit(track, [at]);
 
     var timer = 0;
+    /** Tells app.js which part leaves and which settles in view: the one that leaves is held, the other plays. */
+    function announce(from, to) {
+      document.dispatchEvent(new CustomEvent('home-part-change', { detail: { from: slides[from], to: slides[to] } }));
+    }
+    function sliding(on) {
+      if (main.classList.contains('is-sliding') !== on) main.classList.toggle('is-sliding', on);
+    }
     function settle() {
       window.clearTimeout(timer);
       timer = 0;
       var step = stepOf(track);
       var to = nearest(track.scrollLeft, step, names.length);
-      main.classList.remove('is-sliding');
+      sliding(false);
       fit(track, [to]);
       if (to === at) return;
+      announce(at, to);
       at = to;
       open(main, names[to]);
       if (typeof window.myonoTic === 'function') window.myonoTic();
@@ -191,14 +192,17 @@
       window.dispatchEvent(new Event('resize'));
     }
 
+    // 15/12, Luca: «Continua a scattare i fascicoli 2 e 4». The track kept its height while it slides: a scroll-snap box that
+    // changes size under the finger is snapped again by WebKit, and the tall parts (the feed, the workouts) jumped back.
+    // And the class is written only when it changes: classList.add rewrites the attribute even when the class is there,
+    // and every scroll event restyled the whole home.
     page.ascolta(track, 'scroll', function () {
       var step = stepOf(track);
       if (resting(track.scrollLeft, step) && nearest(track.scrollLeft, step, names.length) === at) {
-        main.classList.remove('is-sliding');
+        sliding(false);
         return;
       }
-      main.classList.add('is-sliding');
-      fit(track, between(track.scrollLeft, step, names.length));
+      sliding(true);
       window.clearTimeout(timer);
       timer = window.setTimeout(quiet, QUIET_MS);
     }, { passive: true });
@@ -239,9 +243,10 @@
       if (!icon || !track.isConnected || !pointsHere(icon.href, window.location.href)) return;
       var today = Math.max(0, names.indexOf('oggi'));
       if (at === today) return;
+      announce(at, today);
       at = today;
       window.clearTimeout(timer);
-      main.classList.remove('is-sliding');
+      sliding(false);
       track.scrollTo({ left: today * stepOf(track), behavior: 'instant' });
       open(main, names[today]);
       fit(track, [today]);

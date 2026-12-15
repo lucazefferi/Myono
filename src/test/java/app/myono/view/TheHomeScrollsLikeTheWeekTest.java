@@ -79,4 +79,13 @@ class TheHomeScrollsLikeTheWeekTest {
                 "div.home-track", "div.home-slide[data-slide=feed]", "span.home-slide-ico");
         assertThat(winner(sliding, "color")).isEqualTo("var(--mut)");
     }
+
+    /** 15/12, Luca: «le animazioni non partono proprio più dopo la prima». A part beside the screen waits on its first frame. */
+    @Test
+    @DisplayName("una figura di una scheda accanto aspetta ferma al primo fotogramma")
+    void aHeldFigureWaitsOnItsFirstFrame() throws IOException {
+        List<Cascade.El> wave = Cascade.chain("html", "body", "main.app-shell.has-carousel", "div.home-track",
+                "div.home-slide", "div.nutrition-progress.is-visible.is-held", "span.macro-fill");
+        assertThat(winner(wave, "animation-play-state")).isEqualTo("paused");
+    }
 }

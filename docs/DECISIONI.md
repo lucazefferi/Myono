@@ -1160,6 +1160,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-14 (7) — Le azioni rapide dicono a cosa servono, e l'omino apre le discipline in tessere
 - 2026-12-14 (9) — Le schede della home scorrono come la settimana: lo scroll-snap del browser, non il dito seguito a mano; e nessuna barra di scorrimento
 - 2026-12-15 (1) — Le schede portano la loro icona, scorrono senza scatti, animano solo quando si vedono; l'icona Home torna a «Oggi»; il menu in una schermata
+- 2026-12-15 (2) — Le schede 2 e 4 non scattano più, i numeri contano senza fermare la pagina, ogni scheda rianima quando arriva; nel feed i grafici grandi accanto ai numeri
 
 ### Mobile e integrazioni
 
@@ -62041,3 +62042,39 @@ Prove: `TheHomeScrollsLikeTheWeekTest` (la cornice alta senza filtri, l'icona ac
 `mobile/tests/home-tabs.test.mjs` (`pointsHere`) e `mobile/tests/beside.test.mjs`, tutte viste rosse sul codice di prima.
 Col dito vero in Chromium: l'icona Home da «Alimentazione» torna a «Oggi» (prima restava), il dito fermo a metà lascia le
 icone spente, e le figure di «Alimentazione» partono solo quando la scheda entra.
+
+## 2026-12-15 (2) — Le schede 2 e 4 non scattano più, i numeri contano senza fermare la pagina, ogni scheda rianima quando arriva; nel feed i grafici grandi accanto ai numeri
+
+Quattro segnalazioni di Luca del 15/12 sulla v1.31.33, con un video e tre catture.
+
+**Le schede 2 e 4 scattavano scorrendo** (*«Continua a scattare i fascicoli 2 e 4»*): il feed e «Attività recenti» sono le
+schede più alte, e a ogni fotogramma dello scorrimento lo script rimetteva l'altezza della pista sulla scheda più alta delle
+due in vista. Su WebKit una scatola con lo scroll-snap che cambia misura mentre il dito la scorre si rimette di colpo sulla
+pagina più vicina: lo scatto. Ora la pista non cambia altezza mentre scorre, e la prende a scheda ferma (`home-tabs.js`,
+`between` tolto). E la classe `is-sliding` si scrive solo quando cambia (`sliding`): rimetterla uguale a ogni fotogramma
+riscriveva l'attributo e faceva ricalcolare lo stile della pagina.
+
+**Le animazioni scattavano** (*«E sono ancora scattose le animazioni»*): un numero che cresce (`data-countup`) sostituiva il
+suo testo a ogni fotogramma (`textContent`), cioè toglieva e rimetteva un nodo; con le regole `:has()` sulla radice il
+browser ricalcolava lo stile di tutta la pagina. Misurato con la CPU rallentata sei volte, entrando in «Alimentazione»: 24
+fotogrammi oltre 34 ms, da 1 a 2 dopo. Ora il numero cambia il valore del nodo che c'è (`setText` in `app.js`).
+
+**Le animazioni ripartono a ogni arrivo su una scheda** (*«E le animazioni non partono proprio più dopo la prima»*): con la
+regola del 15/12 (1) una scheda accanto animava una volta sola, la prima volta che entrava. Ora `home-tabs.js` manda
+`home-part-change` a scheda ferma (e al tocco dell'icona Home): la scheda che esce torna al primo fotogramma, ferma
+(`is-held`, `animation-play-state: paused`, i numeri a zero), e quella che arriva anima da capo. Le figure sotto lo schermo
+nella scheda in vista aspettano di entrare, come prima. Con «riduci movimento» niente.
+
+**Nel feed la linea del battito e le sagome dei muscoli stanno accanto ai numeri, grandi** (*«Linea cardio e silouette e
+mettile lì più grandi così riempiamo il vuoto»*, poi *«Silouette e battito piu grandi e con maggior margine a dx»*): non più
+nell'angolo della foto, ma a destra di tempo e distanza (o tonnellaggio), che vanno in colonna. Le sagome sono alte 152 punti,
+la linea 176 per 112, con 32 punti a destra; i flame stanno sotto, a tutta larghezza. E il flame è più grande, 28 punti
+(*«E i gradisci icona flame»*). Gli aloni di Galassia su sagome e linea non ci sono più nel feed: ridisegnati a ogni
+fotogramma dello scorrimento; resta solo quello della linea.
+
+**Non fatto, di proposito**: la build dell'app (*«Build app per ora no»*). Lo scorrimento sull'iPhone vero da qui non si prova:
+il banco è Chromium col dito via CDP e la CPU rallentata.
+
+Prove: `mobile/tests/set-text.test.mjs` (il numero cambia il nodo, non lo sostituisce),
+`TheHomeScrollsLikeTheWeekTest.aHeldFigureWaitsOnItsFirstFrame` (una figura ferma è al primo fotogramma, alla cascata),
+`TheFeedRendersTest.theHeartLineSitsBesideTheNumbers`, tutte viste rosse sul codice di prima.

@@ -396,7 +396,17 @@ trova lo script dalla posizione del dito (`tabUnder`). **E niente `filter` su un
 *«Lo scorrimento di feed e attività recenti è pessimo»*): il `drop-shadow` sulla cornice di ogni scheda faceva fotogrammi da 83 ms;
 il filtro sta sulla striscia del cartiglio, il resto è bordo e ombra (`TheHomeScrollsLikeTheWeekTest`). **E una figura animata in
 una scheda accanto aspetta di entrare** (*«le animazioni partono solo per il fascicolo visionato»*): il modulo delle figure guarda
-anche se è a lato dello schermo (`beside` in `app.js`); una figura nuova con `data-when-seen` o `data-countup` è coperta da sé.
+anche se è a lato dello schermo (`beside` in `app.js`); una figura nuova con `data-when-seen` o `data-countup` è coperta da sé. **E ogni
+arrivo su una scheda la rianima** (15/12, DECISIONI 2026-12-15 (2)): `home-tabs.js` manda `home-part-change` a scheda ferma, la
+scheda che esce torna al primo fotogramma (`is-held`, i numeri a zero) e quella che arriva anima da capo; uno script nuovo che
+anima in una scheda ascolta quell'evento, non lo scorrimento. **E una pista con lo scroll-snap non cambia misura mentre scorre**
+(*«Continua a scattare i fascicoli 2 e 4»*): WebKit la rimette di colpo sulla pagina più vicina; l'altezza si prende a scheda
+ferma. Una classe messa a ogni fotogramma si scrive solo se cambia (`sliding`): riscritta uguale fa ricalcolare lo stile.
+
+**Un numero che cresce cambia il valore del suo nodo di testo, non lo sostituisce** (15/12, *«sono ancora scattose le
+animazioni»*): `textContent` a ogni fotogramma toglie e rimette un nodo, e con un `:has()` sulla radice il browser ricalcola lo
+stile di tutta la pagina - 24 fotogrammi lunghi entrando in «Alimentazione». Un'animazione nuova che scrive un testo passa da
+`setText` in `app.js` (`mobile/tests/set-text.test.mjs`).
 
 **Nessuna barra di scorrimento, in nessuna scatola** (14/12, Davide: *«deve sparire ovunque»*): la regola è una, in cima ad
 `app.css`; una scatola nuova che scorre non ne scrive una sua.
