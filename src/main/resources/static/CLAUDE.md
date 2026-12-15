@@ -403,6 +403,11 @@ anima in una scheda ascolta quell'evento, non lo scorrimento. **E una pista con 
 (*«Continua a scattare i fascicoli 2 e 4»*): WebKit la rimette di colpo sulla pagina più vicina; l'altezza si prende a scheda
 ferma. Una classe messa a ogni fotogramma si scrive solo se cambia (`sliding`): riscritta uguale fa ricalcolare lo stile.
 
+**Un'animazione infinita non sta su una forma dentro un disegno** (15/12, *«Android lo scorrimento è ancora pessimo»*, *«Anche su
+iPhone»*): un `path` o un `circle` animati si ricalcolano, si impaginano e si ridipingono a ogni fotogramma sul thread
+principale, e le stelline della Home facevano scattare le schede. Un disegno che si muove è un `<svg>` suo e si anima intero, con
+`transform` e `opacity` (le stelline: `span.ico-ai`, tre `<svg>`). `NoDrawingAnimatesInsideTest`.
+
 **Un numero che cresce cambia il valore del suo nodo di testo, non lo sostituisce** (15/12, *«sono ancora scattose le
 animazioni»*): `textContent` a ogni fotogramma toglie e rimette un nodo, e con un `:has()` sulla radice il browser ricalcola lo
 stile di tutta la pagina - 24 fotogrammi lunghi entrando in «Alimentazione». Un'animazione nuova che scrive un testo passa da

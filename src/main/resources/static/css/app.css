@@ -17984,27 +17984,39 @@ html.scambio-fermo { overflow-anchor: none; }
 .myono-says-magic .ico { width: 30px; height: 30px; overflow: visible; }
 .myono-says-text { margin: 0; font-size: 15px; line-height: 1.45; }
 .myono-says-who { display: block; margin-bottom: 4px; color: var(--accent-text); }
-.ico-magic path { transform-box: fill-box; transform-origin: center; animation: magic-twinkle 2.4s ease-in-out infinite; }
-.ico-magic .magic-2 { animation-delay: .6s; }
-.ico-magic .magic-3 { animation-delay: 1.2s; }
 /* The stars of the two asks of the home - «Valuta questo allenamento» and the nutrition box - twinkle like the magic
    (11/12, Luca: «le stelline del valuta devono essere animate come quelle del box nutrizione»). */
 /* Le stelline brillano ovunque, come in home (12/12, Luca: «Stelline animate ovunque come in home»): l'animazione è dell'icona
    stessa (`ico-ai`, sempre tre stelline), quindi ogni posto che la usa brilla senza una regola sua. */
-.ico-ai path { transform-box: fill-box; transform-origin: center; animation: magic-twinkle 2.4s ease-in-out infinite; }
-.ico-ai path:nth-of-type(2) { animation-delay: .6s; }
-.ico-ai path:nth-of-type(3) { animation-delay: 1.2s; }
+/* Each star is an <svg> of its own and the <svg> twinkles (15/12): an animation on a path inside one drawing is restyled, laid
+   out and painted on every frame, on the main thread, and the stars of the home made the parts judder while they slid, on
+   iPhone and on Android. A whole <svg> scales and fades on the compositor. The origin is the centre of each star. */
+.ico-ai, .ico-magic { position: relative; display: inline-block; }
+.ico-ai > svg, .ico-magic > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: magic-twinkle 2.4s ease-in-out infinite;
+}
+.ico-ai > svg:nth-of-type(1) { transform-origin: 50% 37.5%; }
+.ico-ai > svg:nth-of-type(2) { transform-origin: 77% 75%; animation-delay: .6s; }
+.ico-ai > svg:nth-of-type(3) { transform-origin: 77% 23%; animation-delay: 1.2s; }
+.ico-magic > svg:nth-of-type(1) { transform-origin: 41.7% 41.7%; }
+.ico-magic > svg:nth-of-type(2) { transform-origin: 77% 73%; animation-delay: .6s; }
+.ico-magic > svg:nth-of-type(3) { transform-origin: 75% 23%; animation-delay: 1.2s; }
 /* Le stelline di ogni comando che usa il modello (12/12, Luca: «ogni comando che consuma AI deve avere stelline»): davanti alla
    parola, nel colore della parola; brillano perché brilla l'icona. */
 .ai-mark { display: inline-flex; flex: none; align-items: center; }
 .ai-mark .ico { display: block; width: 18px; height: 18px; }
 @keyframes magic-twinkle {
-  0%, 100% { opacity: 1; scale: 1; }
-  50% { opacity: .35; scale: .55; }
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .35; transform: scale(.55); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ico-magic path,
-  .ico-ai path { animation: none; }
+  .ico-magic > svg,
+  .ico-ai > svg { animation: none; }
 }
 
 /* SENZA SCRIPT un foglio che il server manda aperto e' un pannello nel flusso (checkin.css), e qui sta

@@ -1162,6 +1162,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-15 (1) — Le schede portano la loro icona, scorrono senza scatti, animano solo quando si vedono; l'icona Home torna a «Oggi»; il menu in una schermata
 - 2026-12-15 (2) — Le schede 2 e 4 non scattano più, i numeri contano senza fermare la pagina, ogni scheda rianima quando arriva; nel feed i grafici grandi accanto ai numeri
 - 2026-12-15 (3) — «Pasti e nutrizione»: lo storico non ha più il tetto del foglio, e i giorni restano nella carta
+- 2026-12-15 (4) — Le stelline brillano senza tenere occupata la pagina: lo scorrimento delle schede non scatta più
 
 ### Mobile e integrazioni
 
@@ -62092,3 +62093,28 @@ la lista usciva. Ora sulla pagina il tetto non c'è (`.meals-history .checkin-fo
 
 Prova: `TheMealsChartLetsThePageScrollTest.theHistoryIsAsTallAsItsDays`, alla cascata con `app.css` e `checkin.css`, vista rossa
 sul codice di prima. Nel browser, a 390 punti: prima l'ultima riga finiva 51 punti sotto la carta, ora sta dentro.
+
+## 2026-12-15 (4) — Le stelline brillano senza tenere occupata la pagina: lo scorrimento delle schede non scatta più
+
+Luca, 15/12, con un video da Android sulla v1.31.34: *«Android lo scorrimento è ancora pessimo»*, e poi *«Anche su iPhone quindi
+dipende dal sito»*. Nel video, misurando lo spostamento fotogramma per fotogramma, il passaggio fra due schede saltava un
+fotogramma ogni tre o quattro (14, 14, 14, poi 27 punti).
+
+La causa: le tre stelline dei comandi che usano il modello (`ico-ai`, e la magia di «Myono dice», `ico-magic`) brillavano con
+un'animazione sui tracciati dentro il disegno (`.ico-ai path`). Un'animazione su una forma dentro un SVG non la fa il processore
+grafico: a ogni fotogramma il browser ricalcola lo stile, rifà il layout e ridipinge, per sempre. Con la pagina ferma la Home
+rifaceva layout 60 volte al secondo (120 in due secondi, nove tracciati alla volta); mentre le schede scorrevano il lavoro si
+sommava a quello dello scorrimento, e i fotogrammi saltavano.
+
+Ora ogni stellina è un `<svg>` suo dentro un `span.ico`, e brilla l'`<svg>` intero (`transform: scale` e `opacity`, con l'origine
+al centro della stellina): lo fa il processore grafico, e la pagina ferma non lavora (da 120 aggiornamenti in due secondi a 7). A
+vista le stelline sono le stesse, nella misura e nel posto. Insieme, `home-tabs.js` legge la distanza fra due schede una volta
+(e di nuovo a ogni cambio di misura), non a ogni evento di scorrimento: la lettura obbligava il browser a ricalcolare lo stile
+ogni volta.
+
+**Un'animazione infinita non sta su una forma dentro un disegno**: un disegno che si muove si muove intero, come `<svg>` suo.
+`NoDrawingAnimatesInsideTest` lo chiede ai fogli di stile, vista rossa sul codice di prima.
+
+Non fatto: la verifica sul telefono vero. Nel banco (Chromium con il telefono simulato e il processore rallentato) il lavoro della
+pagina durante gli scorrimenti è sceso di un terzo e il layout a ogni fotogramma è sparito; se sul telefono qualcosa scatta ancora,
+la misura si rifà da un video nuovo.

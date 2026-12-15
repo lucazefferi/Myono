@@ -104,7 +104,7 @@ class TheReplanSheetRendersTest {
         // molto basta andare indietro», e i giorni «sotto il box di testo»: la casella senza bottone, i giorni, poi il bottone.
         assertThat(sheet).doesNotContain("ripianifica-lascia").doesNotContain("Lascia così").doesNotContain("replan-send")
                 .containsPattern("(?s)class=\"btn btn-primary checkin-submit replan-see\" type=\"submit\" form=\"ripianifica-testo\""
-                        + "[^>]*>\\s*<span class=\"ai-mark\" aria-hidden=\"true\">\\s*<svg.*?</svg>\\s*</span>\\s*"
+                        + "[^>]*>\\s*<span class=\"ai-mark\" aria-hidden=\"true\">\\s*<span class=\"ico ico-ai\".*?</span>\\s*</span>\\s*"
                         + "<span data-sheet-save-label>Vedi proposta</span>")
                 .containsOnlyOnce("checkin-submit");
         int box = sheet.indexOf("<form id=\"ripianifica-testo\"");
@@ -186,7 +186,7 @@ class TheReplanSheetRendersTest {
                 + "<span data-sheet-save-label>Conferma la riorganizzazione</span>.*?"
                 + "<button class=\"btn btn-secondary replan-again-send\" type=\"submit\" form=\"ripianifica-ancora\"[^>]*>"
                 // Dal 12/12 con le tre stelline davanti: «Nuova proposta» chiama il modello.
-                + "<span class=\"ai-mark\" aria-hidden=\"true\">\\s*<svg.*?</svg>\\s*</span><span"
+                + "<span class=\"ai-mark\" aria-hidden=\"true\">\\s*<span class=\"ico ico-ai\".*?</span>\\s*</span><span"
                 + "\\s*data-sheet-save-label>Nuova proposta</span>");
         String again = sheet.substring(sheet.indexOf("<form id=\"ripianifica-ancora\""),
                 sheet.indexOf("</form>", sheet.indexOf("<form id=\"ripianifica-ancora\"")));

@@ -155,10 +155,11 @@ class LastSessionLayoutTest {
         // Since 12/12 the icon itself twinkles, everywhere it is drawn (Luca: «Stelline animate ovunque come in home»).
         assertThat(read(Path.of("src/main/resources/templates/fragments/box-comment.html"))).contains("box-ask-icon")
                 .contains("icon('ai')");
-        assertThat(css).contains(".ico-ai path { transform-box: fill-box; transform-origin: center; animation: magic-twinkle")
-                .containsPattern("prefers-reduced-motion: reduce\\) \\{\\s*\\.ico-magic path,\\s*\\.ico-ai path \\{ animation: none; \\}");
+        // Since 15/12 each star is a drawing of its own, and the drawing twinkles (NoDrawingAnimatesInsideTest).
+        assertThat(css).contains(".ico-ai > svg, .ico-magic > svg {").contains("animation: magic-twinkle 2.4s ease-in-out infinite;")
+                .containsPattern("prefers-reduced-motion: reduce\\) \\{\\s*\\.ico-magic > svg,\\s*\\.ico-ai > svg \\{ animation: none; \\}");
         assertThat(read(Path.of("src/main/resources/templates/fragments/icons.html")))
-                .as("always three stars (12/12)").containsPattern("th:case=\"'ai'\" class=\"ico ico-ai\"[\\s\\S]*?(<path[^>]*>[\\s\\S]*?){3}</svg>");
+                .as("always three stars (12/12)").containsPattern("th:case=\"'ai'\" class=\"ico ico-ai\"[\\s\\S]*?(<svg[^>]*><path[^>]*>[\\s\\S]*?){3}</span>");
     }
 
     /**
