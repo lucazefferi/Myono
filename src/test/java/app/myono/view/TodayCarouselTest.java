@@ -92,10 +92,11 @@ class TodayCarouselTest {
 
         assertThat(carousel).contains("role=\"region\"").contains("aria-label=\"Oggi e le prossime sedute\"");
         assertThat(carousel).contains("<a class=\"today-slide\" href=\"/plans/" + gym.planId() + "\" data-photo=\"gym\"")
-                .contains("<span class=\"today-slide-when\">oggi</span>")
+                // The new Bento's discipline sign leads the word, hidden in Galassia (15/12).
+                .containsPattern("(?s)<span class=\"today-slide-when\"><span class=\"today-slide-sign only-bento\" aria-hidden=\"true\">.*?</span>oggi</span>")
                 .contains("<span class=\"today-slide-name\">Palestra</span>");
         assertThat(carousel).contains("href=\"/planned?seduta=" + run.id() + "#settimana\" data-photo=\"run\"")
-                .contains("<span class=\"today-slide-when\">mercoledì 9</span>")
+                .containsPattern("(?s)<span class=\"today-slide-when\"><span class=\"today-slide-sign only-bento\".*?</span>mercoledì 9</span>")
                 .contains("<span class=\"today-slide-name\">Corsa</span>");
 
         String rest = carousel(DayPlan.slides(List.of(new DayPlan(TODAY, List.of())), TODAY));
@@ -131,7 +132,9 @@ class TodayCarouselTest {
                     "section.condition-card", "div.readiness", "div.condition-numbers", "div.tiles", "div.today-carousel",
                     "a.today-slide");
             assertThat(css.winner(slide, "flex", phone).value()).as("in %s", style).isEqualTo("0 0 100%");
-            assertThat(css.winner(slide, "width", phone, "::before").value()).as("la foto, in %s", style).isEqualTo("85%");
+            // In the new Bento (15/12) the photo is the whole pastille, under the gradient.
+            assertThat(css.winner(slide, "width", phone, "::before").value()).as("la foto, in %s", style)
+                    .isEqualTo(style.equals("galassia") ? "85%" : "100%");
         }
     }
 

@@ -170,10 +170,10 @@ class GalassiaTest {
         more.add(Cascade.El.of("details.advice-more"));
         more.add(Cascade.El.of("summary"));
         assertThat(css.winner(more, "color", phone).value()).isEqualTo("#fff");
-        // In Bento il riquadro resta pieno nell'accento, con il suo inchiostro.
+        // Since 15/12 Bento is the Galassia of the mocks: the box is white there too.
         java.util.List<Cascade.El> bento = new java.util.ArrayList<>(box);
         bento.set(0, Cascade.El.of("html[data-style=bento]"));
-        assertThat(css.winner(bento, "color", phone).value()).isEqualTo("var(--on-accent)");
+        assertThat(css.winner(bento, "color", phone).value()).isEqualTo("#fff");
     }
 
     /** Il modulo dell'anello in {@code app.js}, senza i commenti: quello che il browser esegue. */
@@ -261,9 +261,9 @@ class GalassiaTest {
         // Lo spento è quello di tutti: un vetro acceso su un bottone che non si preme direbbe il contrario.
         assertThat(css.winner(Cascade.chain(root, "body", "main.app-shell", "section.card", "button.btn.btn-primary[disabled]"),
                 "background", phone).value()).isEqualTo("var(--surface-2)");
-        // In Bento i pieni restano pieni: la faccia dei bottoni, il loro colore.
-        assertThat(css.winner(Cascade.chain("html[data-style=bento]", "body", "main.app-shell", "section.card",
-                "button.btn.btn-primary"), "background", phone).value()).isEqualTo("var(--button-face)");
+        // Since 15/12 Bento is the Galassia of the mocks: its fills are glass too.
+        assertGlass(css, Cascade.chain("html[data-style=bento]", "body", "main.app-shell", "section.card",
+                "button.btn.btn-primary"), "var(--accent)", phone);
     }
 
     private static void assertGlass(Cascade css, java.util.List<Cascade.El> chain, String colour, Cascade.Context phone) {
@@ -282,7 +282,7 @@ class GalassiaTest {
      * senza alone.
      */
     @Test
-    @DisplayName("in Galassia la barra delle calorie va dal dettaglio all'accento e gli anelli dei macro hanno l'alone; in Bento no")
+    @DisplayName("in Galassia la barra delle calorie va dal dettaglio all'accento e gli anelli dei macro hanno l'alone, anche nel nuovo Bento")
     void theCalorieRingGlows() throws IOException {
         Cascade css = Cascade.app();
         Cascade.Context phone = new Cascade.Context(390, true, false);
@@ -297,10 +297,10 @@ class GalassiaTest {
         assertThat(css.winner(fill, "--bar", phone).value()).contains("var(--accent-2)").contains("var(--accent)");
         java.util.List<Cascade.El> bento = new java.util.ArrayList<>(arc);
         bento.set(0, Cascade.El.of("html[data-style=bento]"));
-        Cascade.Winner bentoFilter = css.winner(bento, "filter", phone);
-        assertThat(bentoFilter == null ? "none" : bentoFilter.value()).as("in Bento niente alone").isEqualTo("none");
+        // Since 15/12 Bento is the Galassia of the mocks: the same halo and the same bar.
+        assertThat(css.winner(bento, "filter", phone).value()).contains("var(--macro)");
         java.util.List<Cascade.El> bentoFill = new java.util.ArrayList<>(fill);
         bentoFill.set(0, Cascade.El.of("html[data-style=bento]"));
-        assertThat(css.winner(bentoFill, "--bar", phone).value()).isEqualTo("var(--macro)");
+        assertThat(css.winner(bentoFill, "--bar", phone).value()).contains("var(--accent-2)").contains("var(--accent)");
     }
 }

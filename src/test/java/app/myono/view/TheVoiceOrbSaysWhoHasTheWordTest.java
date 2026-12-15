@@ -153,7 +153,8 @@ class TheVoiceOrbSaysWhoHasTheWordTest {
         assertThat(list).contains(":root[data-style=\"galassia\"] .chat-voice-bar[data-state=\"listening\"] .chat-voice-orb")
                 .contains(":root[data-style=\"galassia\"] .chat-voice-bar[data-state=\"speaking\"] .chat-voice-orb");
         assertThat(css).contains(
-                ":root[data-style=\"galassia\"] .chat-voice-bar[data-state=\"speaking\"] .chat-voice-orb { --vetro: var(--accent-2); }");
+                ":root[data-style=\"galassia\"] .chat-voice-bar[data-state=\"speaking\"] .chat-voice-orb,\n"
+                + ":root[data-style=\"bento\"] .chat-voice-bar[data-state=\"speaking\"] .chat-voice-orb { --vetro: var(--accent-2); }");
     }
 
     @Test

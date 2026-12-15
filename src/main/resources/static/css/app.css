@@ -18478,12 +18478,16 @@ dialog.cam::backdrop { background: #000; }
 .cam .cam-shutter:active > span { transform: scale(.9); }
 .cam.is-off .cam-shutter { opacity: .35; pointer-events: none; }
 /* Galassia: gli angoli e la riga accesi, lo scatto con l'alone dell'accento, le due opzioni di vetro con il filo del colore. */
-:root[data-style="galassia"] .cam .cam-corner {
+:root[data-style="galassia"] .cam .cam-corner,
+:root[data-style="bento"] .cam .cam-corner {
   filter: drop-shadow(0 0 6px var(--accent)) drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 60%, transparent));
 }
-:root[data-style="galassia"] .cam .cam-line { box-shadow: 0 0 12px 2px var(--accent); }
-:root[data-style="galassia"] .cam .cam-shutter { box-shadow: 0 0 18px -2px var(--accent), inset 0 0 12px -4px var(--accent); }
-:root[data-style="galassia"] .cam .cam-opt-ico {
+:root[data-style="galassia"] .cam .cam-line,
+:root[data-style="bento"] .cam .cam-line { box-shadow: 0 0 12px 2px var(--accent); }
+:root[data-style="galassia"] .cam .cam-shutter,
+:root[data-style="bento"] .cam .cam-shutter { box-shadow: 0 0 18px -2px var(--accent), inset 0 0 12px -4px var(--accent); }
+:root[data-style="galassia"] .cam .cam-opt-ico,
+:root[data-style="bento"] .cam .cam-opt-ico {
   background: linear-gradient(180deg, rgb(255 255 255 / .16), rgb(255 255 255 / .05));
   border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
   box-shadow: 0 0 12px -4px var(--accent);
@@ -20093,7 +20097,8 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 /* Only the square on the photo from 11/12 (Luca: «copre troppo l'immagine sotto e fa schifo», with the title at 15): the words
    stay for a screen reader, and the square is a 44-point target. */
 .recent-head > .recent-add .manual-entry-open,
-:root[data-style="galassia"] .recent-head > .recent-add .manual-entry-open {
+:root[data-style="galassia"] .recent-head > .recent-add .manual-entry-open,
+:root[data-style="bento"] .recent-head > .recent-add .manual-entry-open {
   display: grid;
   place-items: center;
   grid-template-columns: none;
@@ -22391,28 +22396,42 @@ details.plan-create-exercise-card[data-block-kind][open] {
 
 /* L'anello, un pelo piu' stretto (12/11, «restringi un pelo l'anello»): 146 e non 156; dal 06/12 120, come in Bento la fila piu'
    bassa, e lo stesso giorno di nuovo 146 (Luca: «Anello della condizione più grande»; sopra, .condition-card .gauge-hero). */
-:root[data-style="galassia"] .gauge-hero { width: min(146px, 37vw); height: min(146px, 37vw); }
+:root[data-style="galassia"] .gauge-hero,
+:root[data-style="bento"] .gauge-hero { width: min(146px, 37vw); height: min(146px, 37vw); }
 /* Il filo: sottile, sul solco spento. La luce, gli estremi che si assottigliano e la foschia sono della tela. */
 /* Piu' spesso dal 13/11 (Luca: «più spessore e più glow»): da 3 e 3,5 a 5 e 5,5, come il filo della tela. */
 /* E dal 14/11 spesso quanto era l'anello delle calorie (Luca: «inverti lo spessore, condizione spesso come calorie e calorie spesso
    come condizione di ora, con alone»): da 5 e 5,5 a 8,5 e 9, con FILO in app.js. */
-:root[data-style="galassia"] .gauge-hero .gauge-track { stroke-width: 8.5; stroke: color-mix(in srgb, var(--ink) 6%, transparent); }
-:root[data-style="galassia"] .gauge-hero .gauge-arc { stroke-width: 9; }
+:root[data-style="galassia"] .gauge-hero .gauge-track,
+:root[data-style="bento"] .gauge-hero .gauge-track { stroke-width: 8.5; stroke: color-mix(in srgb, var(--ink) 6%, transparent); }
+:root[data-style="galassia"] .gauge-hero .gauge-arc,
+:root[data-style="bento"] .gauge-hero .gauge-arc { stroke-width: 9; }
 /* L'anello delle calorie, sottile (14/11, lo scambio qui sopra): il tratto da 2,3 a 1,15. Senza alone dal 15/12 (Luca: «Elimina effetto
    neon, mantieni gradiente e sfumatura tra i colori»): restano i due colori e le sfumature fra loro. */
 :root[data-style="galassia"] .kcal-ring circle,
-:root[data-style="galassia"] .kcal-ring path { stroke-width: 1.15; }
-:root[data-style="galassia"] .kcal-ring .kcal-reveal { stroke-width: 8; }
+:root[data-style="galassia"] .kcal-ring path,
+:root[data-style="bento"] .kcal-ring circle,
+:root[data-style="bento"] .kcal-ring path { stroke-width: 1.15; }
+:root[data-style="galassia"] .kcal-ring .kcal-reveal,
+:root[data-style="bento"] .kcal-ring .kcal-reveal { stroke-width: 8; }
 /* Il puntino della condizione si accende nel suo colore. */
-:root[data-style="galassia"] .readiness-left .gauge-state::before { box-shadow: 0 0 4px var(--dot), 0 0 10px var(--dot); }
-:root[data-style="galassia"] .readiness-left .gauge-state { --dot: var(--condition-unknown); }
-:root[data-style="galassia"] .readiness-left .gauge-state.is-ready { --dot: var(--condition-ready); }
-:root[data-style="galassia"] .readiness-left .gauge-state.is-good { --dot: var(--condition-good); }
-:root[data-style="galassia"] .readiness-left .gauge-state.is-caution { --dot: var(--condition-caution); }
-:root[data-style="galassia"] .readiness-left .gauge-state.is-easeOff { --dot: var(--condition-ease-off); }
-:root[data-style="galassia"] .readiness-left .gauge-state.is-rest { --dot: var(--condition-rest); }
+:root[data-style="galassia"] .readiness-left .gauge-state::before,
+:root[data-style="bento"] .readiness-left .gauge-state::before { box-shadow: 0 0 4px var(--dot), 0 0 10px var(--dot); }
+:root[data-style="galassia"] .readiness-left .gauge-state,
+:root[data-style="bento"] .readiness-left .gauge-state { --dot: var(--condition-unknown); }
+:root[data-style="galassia"] .readiness-left .gauge-state.is-ready,
+:root[data-style="bento"] .readiness-left .gauge-state.is-ready { --dot: var(--condition-ready); }
+:root[data-style="galassia"] .readiness-left .gauge-state.is-good,
+:root[data-style="bento"] .readiness-left .gauge-state.is-good { --dot: var(--condition-good); }
+:root[data-style="galassia"] .readiness-left .gauge-state.is-caution,
+:root[data-style="bento"] .readiness-left .gauge-state.is-caution { --dot: var(--condition-caution); }
+:root[data-style="galassia"] .readiness-left .gauge-state.is-easeOff,
+:root[data-style="bento"] .readiness-left .gauge-state.is-easeOff { --dot: var(--condition-ease-off); }
+:root[data-style="galassia"] .readiness-left .gauge-state.is-rest,
+:root[data-style="bento"] .readiness-left .gauge-state.is-rest { --dot: var(--condition-rest); }
 /* La foschia al centro, come nel mock: un velo scuro con un soffio dei due colori. Ferma, un fondo e non un'ombra. */
-:root[data-style="galassia"] .gauge-hero::before {
+:root[data-style="galassia"] .gauge-hero::before,
+:root[data-style="bento"] .gauge-hero::before {
   content: "";
   position: absolute;
   inset: 8%;
@@ -22423,21 +22442,27 @@ details.plan-create-exercise-card[data-block-kind][open] {
 /* Il 45% per lato e' lo spazio dell'alone (FUORI in app.js): i due numeri vanno insieme. */
 .gauge-lit { position: absolute; left: -45%; top: -45%; width: 190%; height: 190%; pointer-events: none; }
 /* Accesa la tela, l'arco del disegno lascia il posto: a riposo non si vede piu' (lo stato scritto qui e' quello finito). */
-:root[data-style="galassia"] .gauge-hero.is-lit .gauge-arc { opacity: 0; }
+:root[data-style="galassia"] .gauge-hero.is-lit .gauge-arc,
+:root[data-style="bento"] .gauge-hero.is-lit .gauge-arc { opacity: 0; }
 /* Un anello a vuoto non si accende: lo script non disegna la tela, e il solco resta un filo. */
-:root[data-style="galassia"] .gauge-empty .gauge-track { stroke: color-mix(in srgb, var(--ink) 12%, transparent); }
+:root[data-style="galassia"] .gauge-empty .gauge-track,
+:root[data-style="bento"] .gauge-empty .gauge-track { stroke: color-mix(in srgb, var(--ink) 12%, transparent); }
 @media (prefers-reduced-motion: no-preference) {
   /* Il disegno di sempre, e a 2,45 - quando si ferma e batte - l'arco si spegne mentre la tela si accende e batte con lui
      (gauge-beat, sei per cento). Il «both» del secondo tiene l'arco acceso durante il disegno. */
-  :root[data-style="galassia"] .gauge-hero.is-lit.is-visible .gauge-arc {
+  :root[data-style="galassia"] .gauge-hero.is-lit.is-visible .gauge-arc,
+:root[data-style="bento"] .gauge-hero.is-lit.is-visible .gauge-arc {
     animation: gauge-draw 2.5s cubic-bezier(.2, .75, .3, 1), gauge-arc-out .3s linear 2.45s both;
   }
-  :root[data-style="galassia"] .gauge-hero.is-visible .gauge-lit { animation: gauge-light .6s cubic-bezier(.2, .8, .3, 1) 2.45s both; }
+  :root[data-style="galassia"] .gauge-hero.is-visible .gauge-lit,
+:root[data-style="bento"] .gauge-hero.is-visible .gauge-lit { animation: gauge-light .6s cubic-bezier(.2, .8, .3, 1) 2.45s both; }
 }
 /* Una tela ridisegnata dopo l'arrivo - una tavolozza o uno stile cambiati dal selettore - si accende subito: con il ritardo di
    sopra l'alone sparirebbe per due secondi e mezzo, e l'arco si rifarebbe da capo, sotto il dito che ha scelto un colore. */
 :root[data-style="galassia"] .gauge-hero.is-relit .gauge-lit,
-:root[data-style="galassia"] .gauge-hero.is-lit.is-relit.is-visible .gauge-arc { animation: none; }
+:root[data-style="galassia"] .gauge-hero.is-lit.is-relit.is-visible .gauge-arc,
+:root[data-style="bento"] .gauge-hero.is-relit .gauge-lit,
+:root[data-style="bento"] .gauge-hero.is-lit.is-relit.is-visible .gauge-arc { animation: none; }
 @keyframes gauge-arc-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes gauge-light {
   0% { opacity: 0; transform: scale(1); }
@@ -22450,7 +22475,8 @@ details.plan-create-exercise-card[data-block-kind][open] {
    dettaglio e quello in alto a destra eventualmente color accento», e l'angolo «sfuma qua»). Il bordo e' il fondo del bordo
    (border-box sotto la faccia in padding-box): una sfumatura sola, senza giunture. Fuori, un alone contenuto («un po' meno glow
    attorno al box»), nei due colori dei due angoli. */
-:root[data-style="galassia"] .ai-feedback-box {
+:root[data-style="galassia"] .ai-feedback-box,
+:root[data-style="bento"] .ai-feedback-box {
   border: 1.5px solid transparent;
   background:
     radial-gradient(120% 70% at 12% 0%, rgb(255 255 255 / .08), transparent 55%) padding-box,
@@ -22465,39 +22491,52 @@ details.plan-create-exercise-card[data-block-kind][open] {
 }
 :root[data-style="galassia"] .ai-feedback-box .advice-more > summary,
 :root[data-style="galassia"] .ai-feedback-box .advice-more > summary:hover,
-:root[data-style="galassia"] .ai-feedback-box a { color: #fff; }
-:root[data-style="galassia"] .ai-feedback-box .box-advice-when { color: rgb(255 255 255 / .62); }
+:root[data-style="galassia"] .ai-feedback-box a,
+:root[data-style="bento"] .ai-feedback-box .advice-more > summary,
+:root[data-style="bento"] .ai-feedback-box .advice-more > summary:hover,
+:root[data-style="bento"] .ai-feedback-box a { color: #fff; }
+:root[data-style="galassia"] .ai-feedback-box .box-advice-when,
+:root[data-style="bento"] .ai-feedback-box .box-advice-when { color: rgb(255 255 255 / .62); }
 /* Aperto il consiglio, in Bento la riga per rispondere entra nel riquadro pieno; qui il riquadro resta intero, con il suo bordo, e
    la riga resta sotto com'e' da chiuso. */
-:root[data-style="galassia"] .box-comment.is-advice-open .ai-feedback-box {
+:root[data-style="galassia"] .box-comment.is-advice-open .ai-feedback-box,
+:root[data-style="bento"] .box-comment.is-advice-open .ai-feedback-box {
   border: 1.5px solid transparent;
   border-radius: 14px;
   padding-bottom: 16px;
 }
-:root[data-style="galassia"] .box-comment.is-advice-open .ai-feedback { margin-bottom: 4px; }
-:root[data-style="galassia"] .box-comment.is-advice-open .box-chat-ask {
+:root[data-style="galassia"] .box-comment.is-advice-open .ai-feedback,
+:root[data-style="bento"] .box-comment.is-advice-open .ai-feedback { margin-bottom: 4px; }
+:root[data-style="galassia"] .box-comment.is-advice-open .box-chat-ask,
+:root[data-style="bento"] .box-comment.is-advice-open .box-chat-ask {
   margin: 16px 0 0;
   padding: 0;
   border: none;
   border-radius: 0;
   background: none;
 }
-:root[data-style="galassia"] .box-comment.is-advice-open .box-chat-ask-send {
+:root[data-style="galassia"] .box-comment.is-advice-open .box-chat-ask-send,
+:root[data-style="bento"] .box-comment.is-advice-open .box-chat-ask-send {
   border-color: var(--accent-line);
   background: var(--accent-soft);
   color: var(--accent-text);
 }
-:root[data-style="galassia"] .box-comment.is-advice-open .box-chat-ask-input {
+:root[data-style="galassia"] .box-comment.is-advice-open .box-chat-ask-input,
+:root[data-style="bento"] .box-comment.is-advice-open .box-chat-ask-input {
   background: var(--field);
   border-color: var(--line);
   color: var(--ink);
 }
-:root[data-style="galassia"] .box-comment.is-advice-open .box-chat-ask-input::placeholder { color: var(--mut2); }
-:root[data-style="galassia"] .box-comment.is-advice-open .box-chat-field .box-chat-mic { color: var(--accent-text); }
-:root[data-style="galassia"] .box-comment.is-advice-open .box-chat-field .box-chat-mic.is-listening::after { border-color: var(--accent); }
+:root[data-style="galassia"] .box-comment.is-advice-open .box-chat-ask-input::placeholder,
+:root[data-style="bento"] .box-comment.is-advice-open .box-chat-ask-input::placeholder { color: var(--mut2); }
+:root[data-style="galassia"] .box-comment.is-advice-open .box-chat-field .box-chat-mic,
+:root[data-style="bento"] .box-comment.is-advice-open .box-chat-field .box-chat-mic { color: var(--accent-text); }
+:root[data-style="galassia"] .box-comment.is-advice-open .box-chat-field .box-chat-mic.is-listening::after,
+:root[data-style="bento"] .box-comment.is-advice-open .box-chat-field .box-chat-mic.is-listening::after { border-color: var(--accent); }
 
 /* Il check-up da fare chiama con un alone lieve; fatto, torna una tessera come le altre. */
-:root[data-style="galassia"] .readiness-left .checkin-door > .checkin-state:not(.is-done) {
+:root[data-style="galassia"] .readiness-left .checkin-door > .checkin-state:not(.is-done),
+:root[data-style="bento"] .readiness-left .checkin-door > .checkin-state:not(.is-done) {
   border-color: color-mix(in srgb, var(--accent) 35%, transparent);
   box-shadow:
     var(--edge-lit), var(--lift-edge), var(--shadow-tile),
@@ -22528,7 +22567,21 @@ details.plan-create-exercise-card[data-block-kind][open] {
 :root[data-style="galassia"] .chat-voice-bar[data-state="listening"] .chat-voice-orb,
 :root[data-style="galassia"] .chat-voice-bar[data-state="speaking"] .chat-voice-orb,
 :root[data-style="galassia"] .start-filter-pill:has(input:checked),
-:root[data-style="galassia"] .start-plus {
+:root[data-style="galassia"] .start-plus,
+:root[data-style="bento"] .btn-primary:not(:disabled),
+:root[data-style="bento"] .btn-danger:not(:disabled),
+:root[data-style="bento"] .macro-picks .macro-pick[aria-pressed="true"],
+:root[data-style="bento"] button.plan-new:not(:disabled),
+:root[data-style="bento"] .next-commands .manual-entry-plus,
+:root[data-style="bento"] .nutrition-actions > .meal-log,
+:root[data-style="bento"] .nutrition-actions > .nutrition-ask,
+:root[data-style="bento"] .nutrition-actions > .meal-log label.meal-photo,
+:root[data-style="bento"] .nutrition-actions > .meal-log .meal-send:not(:disabled),
+:root[data-style="bento"] .chat-action-choices .pain-check .btn:not(:disabled),
+:root[data-style="bento"] .chat-voice-bar[data-state="listening"] .chat-voice-orb,
+:root[data-style="bento"] .chat-voice-bar[data-state="speaking"] .chat-voice-orb,
+:root[data-style="bento"] .start-filter-pill:has(input:checked),
+:root[data-style="bento"] .start-plus {
   --vetro: var(--accent);
   border: 1.5px solid transparent;
   background:
@@ -22546,25 +22599,38 @@ details.plan-create-exercise-card[data-block-kind][open] {
 }
 /* Il colore di ciascuno: il rosso delle conferme che tolgono, il dettaglio dei quadratini e della domanda; la bandierina di
    «Fissa una gara» resta nell'accento, come in Bento. */
-:root[data-style="galassia"] .btn-danger:not(:disabled) { --vetro: var(--danger); }
+:root[data-style="galassia"] .btn-danger:not(:disabled),
+:root[data-style="bento"] .btn-danger:not(:disabled) { --vetro: var(--danger); }
 /* Il bottone scelto dello storico (02/12): il vetro del suo numero, e ALL quello dell'accento. */
-:root[data-style="galassia"] .macro-picks .macro-pick[aria-pressed="true"]:not(.is-all) { --vetro: var(--macro); }
+:root[data-style="galassia"] .macro-picks .macro-pick[aria-pressed="true"]:not(.is-all),
+:root[data-style="bento"] .macro-picks .macro-pick[aria-pressed="true"]:not(.is-all) { --vetro: var(--macro); }
 /* La barra in basso di vetro (02/12, DA-FARE §117 B): in Galassia il bordo e' appena rosato, il resto e' quello di Bento. */
-:root[data-style="galassia"] .bottom-bar::before { --bar-glass-edge: color-mix(in srgb, var(--accent) 26%, rgb(255 255 255 / .14)); }
+:root[data-style="galassia"] .bottom-bar::before,
+:root[data-style="bento"] .bottom-bar::before { --bar-glass-edge: color-mix(in srgb, var(--accent) 26%, rgb(255 255 255 / .14)); }
 /* «Com'è adesso?» (16/11): il vetro dei tre bottoni nel colore fisso di ognuno, con l'inchiostro chiaro del vetro. */
-:root[data-style="galassia"] .chat-action-choices .pain-check .btn.pain-check-better:not(:disabled) { --vetro: var(--condition-good); color: #fff; }
-:root[data-style="galassia"] .chat-action-choices .pain-check .btn.pain-check-worse:not(:disabled) { --vetro: var(--condition-ease-off); color: #fff; }
-:root[data-style="galassia"] .chat-action-choices .pain-check .btn.pain-check-gone:not(:disabled) { --vetro: var(--condition-ready); color: #fff; }
-:root[data-style="galassia"] .next-commands .manual-entry-plus { --vetro: var(--accent-2); color: color-mix(in srgb, var(--vetro) 45%, white); }
-:root[data-style="galassia"] .next-commands .manual-entry-flag { --vetro: var(--accent); }
-:root[data-style="galassia"] .nutrition-actions > .nutrition-ask { --vetro: var(--accent-2); }
+:root[data-style="galassia"] .chat-action-choices .pain-check .btn.pain-check-better:not(:disabled),
+:root[data-style="bento"] .chat-action-choices .pain-check .btn.pain-check-better:not(:disabled) { --vetro: var(--condition-good); color: #fff; }
+:root[data-style="galassia"] .chat-action-choices .pain-check .btn.pain-check-worse:not(:disabled),
+:root[data-style="bento"] .chat-action-choices .pain-check .btn.pain-check-worse:not(:disabled) { --vetro: var(--condition-ease-off); color: #fff; }
+:root[data-style="galassia"] .chat-action-choices .pain-check .btn.pain-check-gone:not(:disabled),
+:root[data-style="bento"] .chat-action-choices .pain-check .btn.pain-check-gone:not(:disabled) { --vetro: var(--condition-ready); color: #fff; }
+:root[data-style="galassia"] .next-commands .manual-entry-plus,
+:root[data-style="bento"] .next-commands .manual-entry-plus { --vetro: var(--accent-2); color: color-mix(in srgb, var(--vetro) 45%, white); }
+:root[data-style="galassia"] .next-commands .manual-entry-flag,
+:root[data-style="bento"] .next-commands .manual-entry-flag { --vetro: var(--accent); }
+:root[data-style="galassia"] .nutrition-actions > .nutrition-ask,
+:root[data-style="bento"] .nutrition-actions > .nutrition-ask { --vetro: var(--accent-2); }
 /* Il globo della chat vocale (25/11): vetro dell'accento mentre ascolta, del dettaglio mentre il coach parla. Si muovono le
    barrette e l'anello dentro; lui solo nel battito, una `scale` che il compositore fa senza ridipingerlo. */
-:root[data-style="galassia"] .chat-voice-bar[data-state="speaking"] .chat-voice-orb { --vetro: var(--accent-2); }
+:root[data-style="galassia"] .chat-voice-bar[data-state="speaking"] .chat-voice-orb,
+:root[data-style="bento"] .chat-voice-bar[data-state="speaking"] .chat-voice-orb { --vetro: var(--accent-2); }
 /* I quadratini e i comandi piccoli della piega, un alone piu' corto: sono alti 32-44 punti, e quello dei bottoni li avvolgeva. */
 :root[data-style="galassia"] .next-commands .manual-entry-plus,
 :root[data-style="galassia"] .nutrition-actions > .meal-log label.meal-photo,
-:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-send:not(:disabled) {
+:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-send:not(:disabled),
+:root[data-style="bento"] .next-commands .manual-entry-plus,
+:root[data-style="bento"] .nutrition-actions > .meal-log label.meal-photo,
+:root[data-style="bento"] .nutrition-actions > .meal-log .meal-send:not(:disabled) {
   box-shadow:
     0 0 6px -1px color-mix(in srgb, var(--vetro) 75%, transparent),
     0 0 16px -4px color-mix(in srgb, var(--vetro) 60%, transparent),
@@ -22574,7 +22640,9 @@ details.plan-create-exercise-card[data-block-kind][open] {
 /* Dentro alle due tessere della carta Alimentazione l'inchiostro torna chiaro (in Bento e' scuro, sul pieno), e il segno
    prende il colore del vetro schiarito. */
 :root[data-style="galassia"] .nutrition-actions > .meal-log,
-:root[data-style="galassia"] .nutrition-actions > .nutrition-ask {
+:root[data-style="galassia"] .nutrition-actions > .nutrition-ask,
+:root[data-style="bento"] .nutrition-actions > .meal-log,
+:root[data-style="bento"] .nutrition-actions > .nutrition-ask {
   --ink: #fff;
   --ink-2: #fff;
   --mut: rgb(255 255 255 / .74);
@@ -22582,43 +22650,56 @@ details.plan-create-exercise-card[data-block-kind][open] {
   --accent-text: color-mix(in srgb, var(--vetro) 55%, white);
   --on-accent: #fff;
 }
-:root[data-style="galassia"] .nutrition-actions .nutrition-ask button.box-ask-tile { color: #fff; }
-:root[data-style="galassia"] .nutrition-actions .nutrition-ask .waiting-sheet { --wait-cut: rgb(14 15 26); }
+:root[data-style="galassia"] .nutrition-actions .nutrition-ask button.box-ask-tile,
+:root[data-style="bento"] .nutrition-actions .nutrition-ask button.box-ask-tile { color: #fff; }
+:root[data-style="galassia"] .nutrition-actions .nutrition-ask .waiting-sheet,
+:root[data-style="bento"] .nutrition-actions .nutrition-ask .waiting-sheet { --wait-cut: rgb(14 15 26); }
 /* La tessera del pasto: il campo e' un velo chiaro sul vetro con il filo del colore; lo spento della piega legge gli stessi gettoni. */
-:root[data-style="galassia"] .nutrition-actions > .meal-log {
+:root[data-style="galassia"] .nutrition-actions > .meal-log,
+:root[data-style="bento"] .nutrition-actions > .meal-log {
   --line: color-mix(in srgb, var(--vetro) 55%, transparent);
   --line-soft: color-mix(in srgb, var(--vetro) 30%, transparent);
   --field: rgb(255 255 255 / .06);
 }
-:root[data-style="galassia"] .nutrition-actions > .meal-log ::placeholder { color: rgb(255 255 255 / .5); }
-:root[data-style="galassia"] .nutrition-actions > .meal-log label.meal-photo { color: #fff; }
+:root[data-style="galassia"] .nutrition-actions > .meal-log ::placeholder,
+:root[data-style="bento"] .nutrition-actions > .meal-log ::placeholder { color: rgb(255 255 255 / .5); }
+:root[data-style="galassia"] .nutrition-actions > .meal-log label.meal-photo,
+:root[data-style="bento"] .nutrition-actions > .meal-log label.meal-photo { color: #fff; }
 :root[data-style="galassia"] .nutrition-actions > .meal-log .meal-field input,
-:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-field textarea { border-color: var(--line-soft); }
+:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-field textarea,
+:root[data-style="bento"] .nutrition-actions > .meal-log .meal-field input,
+:root[data-style="bento"] .nutrition-actions > .meal-log .meal-field textarea { border-color: var(--line-soft); }
 
 /* ---------- IL BOX DEL CIBO IN GALASSIA (01/12, dal mock approvato) ----------
    La barra delle calorie effettive va dal dettaglio all'accento, e i tre anelli dei macro hanno l'alone del loro colore: la
    luce che dal 14/11 aveva l'anello delle calorie accanto al numero (Luca: «con aloni come anello condizione»), andato con il
    mock. L'arco non si anima, quindi l'alone e' un'ombra ferma. Oltre il cento il colore del troppo. */
-:root[data-style="galassia"] .nutrition-hero-main .nutrition-kcal-value {
+:root[data-style="galassia"] .nutrition-hero-main .nutrition-kcal-value,
+:root[data-style="bento"] .nutrition-hero-main .nutrition-kcal-value {
   background: linear-gradient(90deg, var(--accent-2), var(--accent));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
-:root[data-style="galassia"] .nutrition-progress-track > .macro-fill { --bar: linear-gradient(90deg, var(--accent-2), var(--accent)); }
+:root[data-style="galassia"] .nutrition-progress-track > .macro-fill,
+:root[data-style="bento"] .nutrition-progress-track > .macro-fill { --bar: linear-gradient(90deg, var(--accent-2), var(--accent)); }
 /* Oltre l'obiettivo il numero perde il gradiente e diventa arancione; la barra resta nei due colori. */
-:root[data-style="galassia"] .nutrition-hero-main .nutrition-kcal-value.is-over { background: none; color: var(--over); }
-:root[data-style="galassia"] .macro-ring-arc { stroke-width: 3.8; }
+:root[data-style="galassia"] .nutrition-hero-main .nutrition-kcal-value.is-over,
+:root[data-style="bento"] .nutrition-hero-main .nutrition-kcal-value.is-over { background: none; color: var(--over); }
+:root[data-style="galassia"] .macro-ring-arc,
+:root[data-style="bento"] .macro-ring-arc { stroke-width: 3.8; }
 /* Il neon degli anelli in Galassia (Luca, 01/12: «Mancano effetti neon agli anelli in galassia»): tre aloni nel colore del macro
    sull'SVG intero - Safari non li disegna sull'arco - e una foschia dello stesso colore al centro, come l'anello delle calorie
    del 14/11. Oltre l'obiettivo l'alone è arancione. Gli anelli sono fermi: niente si ridisegna. */
-:root[data-style="galassia"] .macro-ring-dial svg {
+:root[data-style="galassia"] .macro-ring-dial svg,
+:root[data-style="bento"] .macro-ring-dial svg {
   filter:
     drop-shadow(0 0 1.5px color-mix(in srgb, var(--macro) 90%, transparent))
     drop-shadow(0 0 5px color-mix(in srgb, var(--macro) 70%, transparent))
     drop-shadow(0 0 10px color-mix(in srgb, var(--macro) 40%, transparent));
 }
-:root[data-style="galassia"] .macro-ring-dial::before {
+:root[data-style="galassia"] .macro-ring-dial::before,
+:root[data-style="bento"] .macro-ring-dial::before {
   content: "";
   position: absolute;
   inset: 8%;
@@ -22626,7 +22707,8 @@ details.plan-create-exercise-card[data-block-kind][open] {
   background: radial-gradient(circle, color-mix(in srgb, var(--macro) 20%, transparent) 0, transparent 70%);
   pointer-events: none;
 }
-:root[data-style="galassia"] .macro-ring.is-over .macro-ring-dial svg {
+:root[data-style="galassia"] .macro-ring.is-over .macro-ring-dial svg,
+:root[data-style="bento"] .macro-ring.is-over .macro-ring-dial svg {
   filter:
     drop-shadow(0 0 2px var(--over))
     drop-shadow(0 0 6px color-mix(in srgb, var(--over) 85%, transparent))
@@ -22635,12 +22717,14 @@ details.plan-create-exercise-card[data-block-kind][open] {
 /* L'onda delle calorie con il neon degli anelli (Luca, 02/12, DA-FARE §119): il secondo strato della maschera (--wave-glow) è
    l'alone, nel colore dell'onda; lo strato si allarga di otto punti sopra e sotto. La pista dritta a destra (::after) resta
    grigia e senza neon. Piena, la barra è una linea, senza maschera: l'alone è un'ombra. */
-:root[data-style="galassia"] .nutrition-progress-track > .macro-fill::before {
+:root[data-style="galassia"] .nutrition-progress-track > .macro-fill::before,
+:root[data-style="bento"] .nutrition-progress-track > .macro-fill::before {
   inset: -8px 0;
   -webkit-mask: var(--wave) left center / 46px 14px repeat-x, var(--wave-glow) left center / 46px 30px repeat-x;
   mask: var(--wave) left center / 46px 14px repeat-x, var(--wave-glow) left center / 46px 30px repeat-x;
 }
-:root[data-style="galassia"] .nutrition-progress-track > .macro-fill.fill-100::before {
+:root[data-style="galassia"] .nutrition-progress-track > .macro-fill.fill-100::before,
+:root[data-style="bento"] .nutrition-progress-track > .macro-fill.fill-100::before {
   inset: auto 0;
   top: 4.25px;
   height: 5.5px;
@@ -22651,17 +22735,23 @@ details.plan-create-exercise-card[data-block-kind][open] {
 
 /* L'ingresso in Galassia (il ridisegno del 28/11): l'icona del passo nei due colori con il suo alone, le tessere scelte
    accese, «Avanti» nei due colori. In Bento restano piene e piatte (la sezione dell'ingresso). */
-:root[data-style="galassia"] .onboarding .onboarding-badge {
+:root[data-style="galassia"] .onboarding .onboarding-badge,
+:root[data-style="bento"] .onboarding .onboarding-badge {
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent), 0 8px 24px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 :root[data-style="galassia"] .onboarding .onboarding-disciplines .discipline-pick:has(input:checked),
 :root[data-style="galassia"] .onboarding .onboarding-year:has(input:checked),
-:root[data-style="galassia"] .onboarding .goal-pick:has(input:checked) {
+:root[data-style="galassia"] .onboarding .goal-pick:has(input:checked),
+:root[data-style="bento"] .onboarding .onboarding-disciplines .discipline-pick:has(input:checked),
+:root[data-style="bento"] .onboarding .onboarding-year:has(input:checked),
+:root[data-style="bento"] .onboarding .goal-pick:has(input:checked) {
   background: color-mix(in srgb, var(--accent) 12%, var(--surface));
   box-shadow: 0 0 0 1px var(--accent), 0 8px 24px color-mix(in srgb, var(--accent) 30%, transparent);
 }
-:root[data-style="galassia"] .onboarding .goal-pick:has(input:checked) .goal-pick-ico .ico { color: var(--accent-text); }
-:root[data-style="galassia"] .onboarding .onboarding-big.is-dial {
+:root[data-style="galassia"] .onboarding .goal-pick:has(input:checked) .goal-pick-ico .ico,
+:root[data-style="bento"] .onboarding .goal-pick:has(input:checked) .goal-pick-ico .ico { color: var(--accent-text); }
+:root[data-style="galassia"] .onboarding .onboarding-big.is-dial,
+:root[data-style="bento"] .onboarding .onboarding-big.is-dial {
   border-color: var(--accent-line);
   background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, var(--surface)), var(--surface));
 }
@@ -23791,11 +23881,143 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .last-session-sub > .follow-stat::before { content: "\00b7\00a0"; margin-left: .35em; color: var(--mut2); }
 
 /* Galassia: the lit tab's icon glows, and so do the post, the new stories, the line of the heart rate and the lit flame. */
-:root[data-style="galassia"] .home-tab.is-on .ico { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 80%, transparent)); }
+:root[data-style="galassia"] .home-tab.is-on .ico,
+:root[data-style="bento"] .home-tab.is-on .ico { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 80%, transparent)); }
 /* L'alone sotto le carte del Feed; dal 15/12 in Home solo sotto la condizione e «Myono dice» (Luca: «Effetto neon solo a card
    condizione e box myono dice»): un gettone solo, il filo dell'accento e la luce sotto. */
-:root[data-style="galassia"] { --neon-under: 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent), 0 14px 40px -20px var(--accent); }
+:root[data-style="galassia"],
+:root[data-style="bento"] { --neon-under: 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent), 0 14px 40px -20px var(--accent); }
 :root[data-style="galassia"] .post,
-:root[data-style="galassia"] .home-slide .readiness-left.bento-tile { box-shadow: var(--neon-under); }
-:root[data-style="galassia"] .story.is-new .story-ring { box-shadow: 0 0 14px -2px var(--accent); }
-:root[data-style="galassia"] .post-graph-heart path { filter: drop-shadow(0 0 4px #ff1e8e); }
+:root[data-style="galassia"] .home-slide .readiness-left.bento-tile,
+:root[data-style="bento"] .post,
+:root[data-style="bento"] .home-slide .readiness-left.bento-tile { box-shadow: var(--neon-under); }
+:root[data-style="galassia"] .story.is-new .story-ring,
+:root[data-style="bento"] .story.is-new .story-ring { box-shadow: 0 0 14px -2px var(--accent); }
+:root[data-style="galassia"] .post-graph-heart path,
+:root[data-style="bento"] .post-graph-heart path { filter: drop-shadow(0 0 4px #ff1e8e); }
+
+/* ---------- THE NEW BENTO (15/12, Luca: «galassia rimane uguale a ora, bento diventa il galassia di questo mockup») ----------
+   Bento takes every Galassia rule above (each one names both styles) and, here, the approved mock of «Oggi»: separate tabs with
+   the open one fused to its card, the ring open at the bottom with the number inside, and the day's numbers as faint glass
+   tiles with the last seven days drawn under them. What only Bento draws carries `only-bento`. */
+:root:not([data-style="bento"]) .only-bento { display: none; }
+
+/* The tabs: five rounded tabs four points apart, the open one the same glass as the top of its card. */
+:root[data-style="bento"] .home-tab { margin-right: 4px; filter: none; }
+:root[data-style="bento"] .home-tab:last-child { margin-right: 0; filter: none; }
+:root[data-style="bento"] .home-tab::before,
+:root[data-style="bento"] .home-tab:first-child::before,
+:root[data-style="bento"] .home-tab:last-child::before {
+  -webkit-mask: none;
+  mask: none;
+  border: 1px solid var(--glass-edge);
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  background: rgb(255 255 255 / .03);
+}
+:root[data-style="bento"] .home-tab.is-on::before,
+:root[data-style="bento"] main.has-carousel.is-sliding .home-tab.is-on::before { display: block; background: rgb(14 22 38); }
+:root[data-style="bento"] main.has-carousel.is-sliding .home-tab.is-on { filter: none; }
+:root[data-style="bento"] .home-slide-ico,
+:root[data-style="bento"] .home-tab-cut { display: none; }
+:root[data-style="bento"] main[data-home-tab] .home-slide > :is([data-panel], #nutrition > .nutrition-today) {
+  background: transparent;
+  clip-path: inset(var(--tab-h, 42px) 0 0 0 round 0 0 20px 20px);
+}
+:root[data-style="bento"] .home-tab-frame::after {
+  inset: var(--tab-h, 42px) 0 0;
+  border: 1px solid var(--glass-edge);
+  border-top: 0;
+  border-radius: 0 0 20px 20px;
+  background: linear-gradient(180deg, rgb(14 22 38), rgb(9 15 28) 320px);
+  box-shadow: 0 8px 24px -12px rgba(0, 0, 0, .6);
+}
+/* The top line of the card, open under its tab: tab i runs from i × (20% + 0.8px) to that plus 20% - 3.2px. */
+:root[data-style="bento"] .home-tab-frame::before {
+  content: "";
+  position: absolute;
+  top: var(--tab-h, 42px);
+  left: 0;
+  right: 0;
+  height: 1px;
+  --gap-l: calc(var(--slide-i) * (20% + .8px) + 1px);
+  --gap-r: calc(var(--slide-i) * (20% + .8px) + 20% - 4.2px);
+  background: linear-gradient(90deg, var(--glass-edge) var(--gap-l), transparent var(--gap-l) var(--gap-r), var(--glass-edge) var(--gap-r));
+}
+
+/* «Oggi»: the ring on top, the check-up under it, the numbers under that. */
+:root[data-style="bento"] .condition-card .readiness { flex-direction: column; gap: 16px; }
+:root[data-style="bento"] .readiness-left { padding: 16px 16px 24px; }
+:root[data-style="bento"] .readiness-left::before,
+:root[data-style="bento"] .readiness-left .gauge-caption { display: none; }
+:root[data-style="bento"] .condition-card .gauge-hero { width: 208px; height: 184px; margin: 8px auto 0; }
+:root[data-style="bento"] .condition-card .gauge-hero > svg { visibility: hidden; }
+:root[data-style="bento"] .condition-card .gauge-hero .gauge-inner { inset: 48px 0 auto; place-items: start center; }
+:root[data-style="bento"] .condition-card .gauge-hero .gauge-score { font-size: 64px; line-height: 80px; letter-spacing: -2px; }
+:root[data-style="bento"] .condition-card .gauge-hero .gauge-outof { font-size: 20px; }
+:root[data-style="bento"] .readiness-left .gauge-state { margin: 8px 0 0; align-self: center; font-family: var(--sans); font-size: 20px; letter-spacing: 0; text-transform: none; }
+:root[data-style="bento"] .readiness-left .readiness-state { align-self: center; }
+/* The check-up: done, one line; to do, the one filled command of the card and why, under it. */
+:root[data-style="bento"] .readiness-left .checkin-door { margin-top: 8px; }
+:root[data-style="bento"] .readiness-left .checkin-door > .checkin-state,
+:root[data-style="bento"] .readiness-left .checkin-door > .checkin-state:not(.is-done) {
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+:root[data-style="bento"] .readiness-left .checkin-door .checkin-door-label,
+:root[data-style="bento"] .readiness-left .checkin-door .checkin-door-word { display: none; }
+:root[data-style="bento"] .checkin-door-line { color: var(--mut); font-size: 16px; }
+:root[data-style="bento"] .checkin-door-line::before { content: "✓ "; color: var(--condition-ready); }
+:root[data-style="bento"] .checkin-door-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  border-radius: 16px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 16px;
+}
+:root[data-style="bento"] .checkin-door-why { margin: 8px 0 0; text-align: center; font-size: 16px; line-height: 1.4; color: var(--mut); }
+
+/* The numbers: two columns, «Bruciate» across, then steps, sleep, HRV and the day's programme. */
+:root[data-style="bento"] .condition-numbers { container-type: inline-size; }
+:root[data-style="bento"] .condition-numbers .tiles { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: none; height: auto; }
+:root[data-style="bento"] .condition-numbers .tile,
+:root[data-style="bento"] .today-slide {
+  border: 1px solid var(--glass-edge);
+  border-radius: 16px;
+  background: rgb(255 255 255 / .04);
+  box-shadow: none;
+  padding: 16px;
+}
+:root[data-style="bento"] .condition-numbers .tile-small { justify-content: flex-start; gap: 4px; }
+:root[data-style="bento"] .condition-numbers .tile-burn::before { display: none; }
+:root[data-style="bento"] .condition-numbers .tile-label { font-size: 12px; letter-spacing: 1.2px; line-height: 16px; }
+:root[data-style="bento"] .condition-numbers .tile-label > .ico { width: 16px; height: 16px; color: var(--tile-line); }
+:root[data-style="bento"] .condition-numbers .tile-value b,
+:root[data-style="bento"] .condition-numbers .tile-small .tile-value b,
+:root[data-style="bento"] .condition-numbers .tiles-with-pair .tile-wide .tile-value b { font-size: 24px; line-height: 28px; }
+:root[data-style="bento"] .condition-numbers .tile-small .tile-value b { color: var(--ink); }
+:root[data-style="bento"] .condition-numbers .tile-hint,
+:root[data-style="bento"] .condition-numbers .tiles-with-pair .tile-wide .tile-hint { font-size: 12px; }
+:root[data-style="bento"] .tile-spark { display: block; width: 100%; height: 24px; margin-top: 8px; overflow: visible; }
+:root[data-style="bento"] .tile-spark path { fill: none; stroke: var(--tile-line); stroke-width: 2; stroke-linecap: round; }
+:root[data-style="bento"] .tile-burn { --tile-line: #ff8a1c; }
+:root[data-style="bento"] .tile:has(> a[href$="/salute/passi"]) { --tile-line: #2fd170; }
+:root[data-style="bento"] .tile:has(> a[href$="/salute/sonno"]) { --tile-line: #4fa8ff; }
+:root[data-style="bento"] .tile:has(> a[href$="/salute/hrv"]) { --tile-line: #b07cff; }
+:root[data-style="bento"] .condition-numbers .today-carousel { grid-column: auto; }
+:root[data-style="bento"] .today-slide { height: auto; min-height: 112px; }
+:root[data-style="bento"] .today-slide::before,
+:root[data-style="bento"] .today-slide::after { width: 100%; border-radius: 16px; }
+:root[data-style="bento"] .today-slide::after { opacity: .85; }
+:root[data-style="bento"] .today-slide-when { left: 16px; top: 16px; display: flex; align-items: center; gap: 4px; font-size: 12px; letter-spacing: 1.2px; }
+:root[data-style="bento"] .today-slide-sign { text-transform: none; letter-spacing: 0; }
+:root[data-style="bento"] .today-slide-sign .ico { width: 16px; height: 16px; }
+:root[data-style="bento"] .today-slide-name { left: 16px; right: 16px; top: auto; bottom: 16px; transform: none; font-size: 24px; line-height: 28px; font-weight: 400; text-shadow: 0 1px 8px rgb(0 0 0 / .6); }

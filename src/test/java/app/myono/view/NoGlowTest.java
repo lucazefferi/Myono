@@ -28,7 +28,8 @@ import org.junit.jupiter.api.Test;
  * <p>Tre eccezioni. L'alone arancione degli anelli dei macro oltre l'obiettivo ({@link #OVER_RING}, 01/12). L'alone neon dei bottoni della vetrina (Luca, 08/11: <i>«Cta grassettate con alone neon»</i>), che va solo
  * in landing.css, scritto qui sotto strato per strato: un alone che non c'e' piu' esce anche dall'elenco. E Galassia (13/11), il
  * secondo stile che l'atleta sceglie: le regole il cui selettore nomina Galassia in ogni sua parte ({@code data-style="galassia"},
- * o il pallino {@code style-dot-galassia} del selettore) stanno fuori dalla guardia; una regola che ne nomina anche un'altra no, e
+ * o il pallino {@code style-dot-galassia} del selettore) stanno fuori dalla guardia, e dal 15/12 anche quelle di Bento, che è
+ * il Galassia dei mock ({@code data-style="bento"}); una regola che ne nomina anche un'altra no, e
  * Bento - tutto il resto - resta senza aloni.
  *
  * <p>Una scansione del sorgente, perche' il fatto e' del sorgente - una forma di valore che non deve esserci - e
@@ -117,7 +118,7 @@ class NoGlowTest {
     private static String withoutGalassia(String css) {
         return Pattern.compile("([^{}]+)\\{([^{}]*)\\}").matcher(css).replaceAll(rule -> {
             boolean galassia = java.util.Arrays.stream(rule.group(1).split(","))
-                    .allMatch(selector -> selector.contains("galassia"));
+                    .allMatch(selector -> selector.contains("galassia") || selector.contains("data-style=\"bento\""));
             return galassia ? "" : Matcher.quoteReplacement(rule.group());
         });
     }
