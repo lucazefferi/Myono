@@ -127,6 +127,38 @@ public class AiMemoryRepository {
                 AiMemoryRepository::mapEntry, userId, limit);
     }
 
+    /**
+     * The athletes whose open notes have not been rewritten to them yet (V291): those with at least one open note written by
+     * the model or the athlete, not a habit - habits are Java's sentences and change with the night. At most {@code limit}.
+     */
+    public List<UUID> findAthletesWithNotesNotToYou(int limit) {
+        return jdbc.query("""
+                SELECT u.id FROM users u
+                WHERE u.notes_to_you_at IS NULL
+                  AND EXISTS (SELECT 1 FROM ai_memory m
+                              WHERE m.user_id = u.id AND m.habit_key IS NULL
+                                AND m.resolved_at IS NULL AND m.hidden_at IS NULL)
+                ORDER BY u.id
+                LIMIT ?
+                """, (rs, i) -> rs.getObject(1, UUID.class), limit);
+    }
+
+    /** Marks this athlete's notes as rewritten to them, whatever the rewrite found: the job passes once. */
+    public void markNotesToYou(UUID userId) {
+        jdbc.update("UPDATE users SET notes_to_you_at = now() WHERE id = ? AND notes_to_you_at IS NULL", userId);
+    }
+
+    /**
+     * The words of one open note, its vector kept: the same thing said to the athlete instead of about them is the same
+     * subject, so the search by meaning still finds it. Notes only, scoped by user id like every write here.
+     */
+    public boolean rewordOpenNote(UUID id, UUID userId, String content) {
+        return jdbc.update("""
+                UPDATE ai_memory SET content = ?
+                WHERE id = ? AND user_id = ? AND habit_key IS NULL AND resolved_at IS NULL AND hidden_at IS NULL
+                """, content, id, userId) > 0;
+    }
+
     /** Puts a closed note back among the live ones, when the athlete says the problem is back. */
     public boolean reopen(UUID id, UUID userId) {
         return jdbc.update("""

@@ -815,8 +815,11 @@ nel testo non lo cambia più** (prima un'ipotesi con la chiusura era `OK`). Il d
   `SelfReportNotes`. `docs/DECISIONI.md` 2026-11-02 (27).
 - **Le note danno del tu** (15/12, Luca: *«Nuove osservazioni deve sempre dare del Tu mai in terza persona»*): la lettura di
   quello che l'atleta scrive, la riunione e la divisione delle note e il riassunto della chat scrivono rivolti all'atleta,
-  alla seconda persona singolare («Hai dolore al ginocchio destro sotto carico»); le note già scritte passano al tu quando
-  la riunione le sostituisce. `docs/DECISIONI.md` 2026-12-15 (11).
+  alla seconda persona singolare («Hai dolore al ginocchio destro sotto carico»). **Le note già scritte si riscrivono una volta**
+  (`NotesSpeakToYou`, corsia del servizio, una chiamata per atleta con tutte le sue note aperte): il server tiene la riscrittura
+  solo con una nota per nota, nessuna vuota o oltre la lunghezza, e ognuna che passa il controllo del testo; altrimenti la nota
+  resta com'era. **Le abitudini** che Java scrive (`habit.*`) sono al tu anche loro, e la notte le sostituisce. Il blocco delle
+  note nel prompt dice al coach che «tu» è l'atleta. `docs/DECISIONI.md` 2026-12-15 (11) e (12).
 - Non passano dal controllo, con il perché scritto nella prova: l'estrazione delle note dalle parole
   dell'atleta e il lettore degli obiettivi, che risponde con un'etichetta. Il lettore degli esercizi
   risponde con un carico da un elenco chiuso, ma la sua **alternativa più leggera** è testo libero e

@@ -217,6 +217,7 @@ class EveryCoachKeepsTheHealthBoundaryTest {
                     + " parere, in JSON",
             "MealEstimateService.java", "stima calorie e macro di un pasto e ne descrive il contenuto, senza un parere",
             "NoteMerger.java", "unisce due note dell'atleta",
+            "NotesSpeakToYou.java", "riscrive al tu le note gia' scritte, senza aggiungere niente (15/12)",
             "ChatCompactionService.java", "riassume conversazioni gia' scritte sotto la regola");
 
     private static final java.util.regex.Pattern RULES_INSIDE =

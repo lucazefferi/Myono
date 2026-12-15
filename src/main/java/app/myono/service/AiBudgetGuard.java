@@ -293,11 +293,12 @@ public class AiBudgetGuard {
     static final long SERVICE_KEPT_FOR_THE_DAY = 6;
 
     /**
-     * Il lavoro di servizio della notte che si ferma prima del tetto: l'unione e la divisione delle note, una chiamata per nota.
+     * Il lavoro di servizio della notte che si ferma prima del tetto: l'unione e la divisione delle note, una chiamata per nota,
+     * e dal 15/12 la riscrittura al tu delle note già scritte ({@code NotesSpeakToYou}), che non ha fretta.
      * Il riassunto della chat no: è una chiamata a notte, e fermato prima del tetto lo perderebbe, una notte dopo l'altra, chi
      * di giorno ne usa sei (revisione dell'08/12).
      */
-    static final java.util.Set<String> NIGHT_SERVICE = java.util.Set.of("note-merge", "note-split");
+    static final java.util.Set<String> NIGHT_SERVICE = java.util.Set.of("note-merge", "note-split", "notes-to-you");
 
     /**
      * La parte che l'app può spendere da sola, in percento della parte di un giorno della settimana (27/11; del giorno dal
