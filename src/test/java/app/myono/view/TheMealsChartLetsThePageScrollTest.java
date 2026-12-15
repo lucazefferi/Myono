@@ -33,4 +33,25 @@ class TheMealsChartLetsThePageScrollTest {
                 "div.checkin-form", "div.record-sheet-body.nutrition-trend");
         assertThat(value(inASheet, "overflow-y")).isEqualTo("auto");
     }
+
+    /**
+     * 15/12, Luca on Android, the list «I giorni» running out of the card and under the footer: the page kept the sheet's
+     * ceiling, 92% of the screen, on a body that no longer scrolls inside.
+     */
+    @Test
+    @DisplayName("On the meals page the history has no sheet ceiling, in a sheet it still has")
+    void theHistoryIsAsTallAsItsDays() throws java.io.IOException {
+        Cascade css = Cascade.ofText(sheet("app.css") + "\n" + sheet("checkin.css"));
+        List<El> onPage = Cascade.chain("html", "body", "main.app-shell.meals-page", "section.card.meals-history",
+                "div.checkin-form");
+        Winner page = css.winner(onPage, "max-height", Context.PHONE);
+        assertThat(page == null ? null : page.value()).isEqualTo("none");
+
+        List<El> inASheet = Cascade.chain("html", "body", "main.app-shell", "dialog.checkin-dialog", "div.checkin-form");
+        assertThat(css.winner(inASheet, "max-height", Context.PHONE).value()).contains("92dvh");
+    }
+
+    private static String sheet(String name) throws java.io.IOException {
+        return java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css", name));
+    }
 }

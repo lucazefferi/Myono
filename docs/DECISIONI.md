@@ -1161,6 +1161,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-14 (9) — Le schede della home scorrono come la settimana: lo scroll-snap del browser, non il dito seguito a mano; e nessuna barra di scorrimento
 - 2026-12-15 (1) — Le schede portano la loro icona, scorrono senza scatti, animano solo quando si vedono; l'icona Home torna a «Oggi»; il menu in una schermata
 - 2026-12-15 (2) — Le schede 2 e 4 non scattano più, i numeri contano senza fermare la pagina, ogni scheda rianima quando arriva; nel feed i grafici grandi accanto ai numeri
+- 2026-12-15 (3) — «Pasti e nutrizione»: lo storico non ha più il tetto del foglio, e i giorni restano nella carta
 
 ### Mobile e integrazioni
 
@@ -62080,3 +62081,14 @@ il banco è Chromium col dito via CDP e la CPU rallentata.
 Prove: `mobile/tests/set-text.test.mjs` (il numero cambia il nodo, non lo sostituisce),
 `TheHomeScrollsLikeTheWeekTest.aHeldFigureWaitsOnItsFirstFrame` (una figura ferma è al primo fotogramma, alla cascata),
 `TheFeedRendersTest.theHeartLineSitsBesideTheNumbers`, tutte viste rosse sul codice di prima.
+
+## 2026-12-15 (3) — «Pasti e nutrizione»: lo storico non ha più il tetto del foglio, e i giorni restano nella carta
+
+Luca, 15/12, su Android con la v1.31.34 e una cattura: in «Pasti e nutrizione» l'elenco «I giorni» usciva dalla carta e finiva
+sotto il piede della pagina. Lo storico su quella pagina usa le classi del foglio «Il tuo storico», e il foglio ha un tetto di
+altezza (`.checkin-form`, il 92% dello schermo) perché il suo corpo scorre dentro. Dal 14/12 sulla pagina il corpo non scorre
+più (il dito sul grafico deve far scorrere la pagina, DECISIONI 2026-12-14), e il tetto è rimasto: oltre il 92% dello schermo
+la lista usciva. Ora sulla pagina il tetto non c'è (`.meals-history .checkin-form`); nel foglio resta.
+
+Prova: `TheMealsChartLetsThePageScrollTest.theHistoryIsAsTallAsItsDays`, alla cascata con `app.css` e `checkin.css`, vista rossa
+sul codice di prima. Nel browser, a 390 punti: prima l'ultima riga finiva 51 punti sotto la carta, ora sta dentro.
