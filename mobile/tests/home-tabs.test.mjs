@@ -24,12 +24,6 @@ test('the track rests on a slide only within a hair of it', () => {
   assert.equal(tabs.resting(STEP * 2 + 40, STEP), false);
 });
 
-test('while it slides, the two slides in view', () => {
-  assert.deepEqual(tabs.between(STEP * 1.3, STEP, 5), [1, 2]);
-  assert.deepEqual(tabs.between(STEP * 4, STEP, 5), [4, 4]);
-  assert.deepEqual(tabs.between(0, STEP, 5), [0, 1]);
-});
-
 test('the address keeps the rest of the query and drops the anchor', () => {
   assert.equal(tabs.addressOf('https://myono.app/dashboard?vista=seguiti#sezione-oggi', 'feed'),
     '/dashboard?vista=seguiti&tab=feed');

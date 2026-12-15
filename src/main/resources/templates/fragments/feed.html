@@ -67,7 +67,28 @@
                     <th:block th:replace="~{fragments/icons :: icon(${block.iconName()})}"></th:block>
                     <span th:text="#{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}">Corsa</span>
                 </span>
-                <span class="post-badge post-badge-muscles" th:if="${block.muscles() != null}"
+            </div>
+            <!--/* 15/12, Luca: «Linea cardio e silouette e mettile lì più grandi così riempiamo il vuoto». The muscles or the
+                 line of the heart rate sit beside the numbers, large, and no longer on the photo; the flames take the row under. */-->
+            <div class="post-body">
+                <div class="post-numbers">
+                    <dl class="post-stats" th:if="${block.showsDuration() or block.hasVolume()
+                                                    or (block.activity().distanceMeters() != null and block.activity().distanceMeters() > 0)}">
+                        <div th:if="${block.showsDuration()}">
+                            <dt th:text="#{feed.stat.time}">Tempo</dt>
+                            <dd th:text="${block.describeDuration()}">52:14</dd>
+                        </div>
+                        <div th:if="${block.activity().distanceMeters() != null and block.activity().distanceMeters() > 0}">
+                            <dt th:text="#{feed.stat.distance}">Distanza</dt>
+                            <dd th:text="${#numbers.formatDecimal(block.activity().distanceMeters() / 1000.0, 1, 1)} + ' km'">10,2 km</dd>
+                        </div>
+                        <div th:if="${(block.activity().distanceMeters() == null or block.activity().distanceMeters() <= 0) and block.hasVolume()}">
+                            <dt th:text="#{feed.stat.tonnage}">Tonnellaggio</dt>
+                            <dd th:text="${#numbers.formatInteger(block.volumeKg(), 1, 'DEFAULT')} + ' kg'">4.820 kg</dd>
+                        </div>
+                    </dl>
+                </div>
+                <span class="post-graph post-graph-muscles" th:if="${block.muscles() != null}"
                       th:with="map=${block.muscles()}" aria-hidden="true">
                     <svg th:each="view : ${ {'front', 'back'} }" xmlns="http://www.w3.org/2000/svg"
                          th:with="w=${map.width(view, false)}, h=${map.height(view, false)}"
@@ -76,28 +97,13 @@
                         <path th:each="shape : ${map.shapes(view, false)}" th:attr="d=${shape.path()}, fill=${shape.colour()}"/>
                     </svg>
                 </span>
-                <span class="post-badge" th:if="${block.muscles() == null and block.heart() != null}" aria-hidden="true">
-                    <svg class="post-badge-heart" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"
+                <span class="post-graph" th:if="${block.muscles() == null and block.heart() != null}" aria-hidden="true">
+                    <svg class="post-graph-heart" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"
                          th:attr="viewBox=${block.heart().viewBox()}">
                         <path th:attr="d=${block.heart().path()}"/>
                     </svg>
                 </span>
             </div>
-            <dl class="post-stats" th:if="${block.showsDuration() or block.hasVolume()
-                                            or (block.activity().distanceMeters() != null and block.activity().distanceMeters() > 0)}">
-                <div th:if="${block.showsDuration()}">
-                    <dt th:text="#{feed.stat.time}">Tempo</dt>
-                    <dd th:text="${block.describeDuration()}">52:14</dd>
-                </div>
-                <div th:if="${block.activity().distanceMeters() != null and block.activity().distanceMeters() > 0}">
-                    <dt th:text="#{feed.stat.distance}">Distanza</dt>
-                    <dd th:text="${#numbers.formatDecimal(block.activity().distanceMeters() / 1000.0, 1, 1)} + ' km'">10,2 km</dd>
-                </div>
-                <div th:if="${(block.activity().distanceMeters() == null or block.activity().distanceMeters() <= 0) and block.hasVolume()}">
-                    <dt th:text="#{feed.stat.tonnage}">Tonnellaggio</dt>
-                    <dd th:text="${#numbers.formatInteger(block.volumeKg(), 1, 'DEFAULT')} + ' kg'">4.820 kg</dd>
-                </div>
-            </dl>
             <footer class="post-foot" th:with="fireCode=${who.code()}, fireId=${block.activity().id()}, fire=${post.fires()},
                                                fireBack=${feed.back()}">
                 <th:block th:if="${who.iFollow()}"><form th:replace="~{fragments/follow-workouts :: fire}"></form></th:block>

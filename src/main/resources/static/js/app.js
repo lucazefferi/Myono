@@ -6298,22 +6298,37 @@ window.myonoDito = (function () {
     };
   }
 
+  /**
+   * Writes the text of a counter in place: the text node keeps its place and only its value changes. Replacing it
+   * (textContent) is a node inserted at every frame, and the :has() rules on the root made the browser restyle the whole
+   * home for it - the counters of «Alimentazione» were 1.5 s of dropped frames (15/12, Luca: «sono ancora scattose le
+   * animazioni»).
+   */
+  function setText(element, text) {
+    var node = element.firstChild;
+    if (node && node.nodeType === 3 && node === element.lastChild) {
+      if (node.nodeValue !== text) node.nodeValue = text;
+      return;
+    }
+    element.textContent = text;
+  }
+
   /** Scrive un valore con lo stesso contorno e lo stesso separatore del valore vero. */
   function scrivi(element, parti, valore) {
     if (parti.forma === 'hm') {
       var minuti = Math.round(valore);
-      element.textContent = Math.floor(minuti / 60) + 'h ' + String(minuti % 60).padStart(2, '0') + 'm';
+      setText(element, Math.floor(minuti / 60) + 'h ' + String(minuti % 60).padStart(2, '0') + 'm');
       return;
     }
     if (parti.forma === 'thousands') {
-      element.textContent = parti.prima
-          + String(Math.round(valore)).replace(/\B(?=(\d{3})+(?!\d))/g, parti.gruppo) + parti.dopo;
+      setText(element, parti.prima
+          + String(Math.round(valore)).replace(/\B(?=(\d{3})+(?!\d))/g, parti.gruppo) + parti.dopo);
       return;
     }
     var cifra = parti.decimali
         ? valore.toFixed(1).replace('.', parti.separatore)
         : String(Math.round(valore));
-    element.textContent = parti.prima + cifra + parti.dopo;
+    setText(element, parti.prima + cifra + parti.dopo);
   }
 
   function countUp(element) {
@@ -6322,6 +6337,10 @@ window.myonoDito = (function () {
       return;
     }
     element.dataset.countupDone = '1';
+    // The true value stays on the element, so a part of the home that leaves can set it back to zero and count again.
+    if (!element.dataset.countupTo) element.dataset.countupTo = element.textContent.trim();
+    var run = (element.myonoCountRun || 0) + 1;
+    element.myonoCountRun = run;
     var started = null;
     /*
       Un secondo e mezzo, chiesto guardando le due caselle del carico: "animazione di queste cifre
@@ -6332,6 +6351,7 @@ window.myonoDito = (function () {
     var DURATION = 1500;
 
     function frame(now) {
+      if (element.myonoCountRun !== run) return;
       if (started === null) {
         started = now;
       }
@@ -6505,12 +6525,6 @@ window.myonoDito = (function () {
         ricordaVisto(element);
       });
 
-  /** A figure in a part of the home beside the screen starts when its part slides in: no band, since it arrives from the side. */
-  var besideFigures = osservatoreCon({ threshold: 0.2 }, function (element) {
-    element.classList.add('is-visible');
-    ricordaVisto(element);
-  });
-
   /*
    * Una figura che porta data-seen-once si anima una volta per chiave, nella sessione del browser: la settimana si riempie la
    * prima volta che la si guarda, e tornando sulla Home e' gia' piena (Luca, 02/10, dal mock: «una volta sola, tornando sulla
@@ -6528,6 +6542,79 @@ window.myonoDito = (function () {
     try { sessionStorage.setItem('myonoSeen:' + chiave, '1'); } catch (e) { /* si animera' di nuovo, e basta */ }
   }
 
+  /*
+   * The parts of the home carousel (15/12, Luca: «le animazioni partono solo per il fascicolo visionato», then «le animazioni
+   * non partono proprio più dopo la prima»). A part beside the screen is held at the start - its figures on their first
+   * frame, paused, its counters at zero - and plays each time it settles in view; the part it leaves is set back and held
+   * again. Below the band, a figure of the part in view still waits to be scrolled to.
+   */
+  var heldFigures = osservatoreCon({ rootMargin: '-30% 0px -30% 0px', threshold: 0 }, function (element) {
+    element.classList.remove('is-held');
+    ricordaVisto(element);
+  });
+  var heldCounters = osservatoreCon({ threshold: 0.5 }, countUp);
+
+  function figuresOf(part) {
+    return Array.prototype.slice.call(part.querySelectorAll('[data-when-seen]'))
+        .filter(function (element) { return !giaVisto(element); });
+  }
+
+  function countersOf(part) {
+    return Array.prototype.slice.call(part.querySelectorAll('[data-countup]'));
+  }
+
+  function holdFigure(element) {
+    if (heldFigures) heldFigures.unobserve(element);
+    element.classList.remove('is-visible');
+    element.classList.add('is-held');
+  }
+
+  function holdCounter(element) {
+    if (heldCounters) heldCounters.unobserve(element);
+    if (osservatore) osservatore.unobserve(element);
+    var parti = leggi(element);
+    if (!parti) return;
+    if (!element.dataset.countupTo) element.dataset.countupTo = element.textContent.trim();
+    element.myonoCountRun = (element.myonoCountRun || 0) + 1;
+    delete element.dataset.countupDone;
+    scrivi(element, parti, 0);
+  }
+
+  function holdPart(part) {
+    var figures = figuresOf(part);
+    figures.forEach(holdFigure);
+    // One layout for the whole part, so the animations start again from their first frame.
+    if (figures.length) void part.offsetWidth;
+    figures.forEach(function (element) { element.classList.add('is-visible'); });
+    countersOf(part).forEach(holdCounter);
+  }
+
+  function playPart(part) {
+    var figures = figuresOf(part).filter(function (element) { return element.classList.contains('is-held'); });
+    var counters = countersOf(part).filter(function (element) { return !element.dataset.countupDone; });
+    var figuresWait = figures.map(daAspettare);
+    var countersWait = counters.map(daAspettare);
+    figures.forEach(function (element, i) {
+      if (figuresWait[i] && heldFigures) {
+        heldFigures.observe(element);
+      } else {
+        element.classList.remove('is-held');
+        ricordaVisto(element);
+      }
+    });
+    counters.forEach(function (element, i) {
+      if (countersWait[i] && heldCounters) heldCounters.observe(element);
+      else countUp(element);
+    });
+  }
+
+  document.addEventListener('home-part-change', function (event) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var detail = event.detail || {};
+    if (detail.from) holdPart(detail.from);
+    if (detail.to) playPart(detail.to);
+  });
+
   // Le misure tutte insieme, le cifre e le figure, e le scritture dopo: la stessa ragione di guarda().
   // fermo: la pagina ridisegnata sul posto (scambia, 23/11). Quello che e' gia' sullo schermo l'atleta l'ha visto animarsi
   // all'apertura, e resta finito con i numeri nuovi; quello sotto, che non ha ancora visto, si anima quando ci arriva.
@@ -6538,15 +6625,23 @@ window.myonoDito = (function () {
     var cifre = Array.prototype.slice.call((root || document).querySelectorAll('[data-countup]'));
     var figure = Array.prototype.slice.call((root || document).querySelectorAll('[data-when-seen]'));
     var cifreAccanto = cifre.map(beside);
-    var figureAccanto = figure.map(function (element) { return !!besideFigures && beside(element); });
+    var figureAccanto = figure.map(beside);
     var cifreAttese = cifre.map(function (element, i) { return cifreAccanto[i] || daAspettare(element); });
     var figureAttese = figure.map(function (element, i) { return figureAccanto[i] || (!!osservatoreFigure && daAspettare(element)); });
     // Ridisegnata sul posto, una cifra gia' sullo schermo resta quella scritta dal server: si tengono solo quelle che aspettano.
     if (fermo) {
       cifre = cifre.filter(function (element, i) { return cifreAttese[i]; });
+      cifreAccanto = cifreAccanto.filter(function (accanto, i) { return cifreAttese[i]; });
       cifreAttese = cifreAttese.filter(Boolean);
     }
-    cifre.forEach(function (element, i) { guarda(element, cifreAttese[i]); });
+    cifre.forEach(function (element, i) {
+      if (cifreAccanto[i]) holdCounter(element);
+      else guarda(element, cifreAttese[i]);
+    });
+    var accanto = figure.filter(function (element, i) { return figureAccanto[i] && !giaVisto(element); });
+    accanto.forEach(holdFigure);
+    if (accanto.length) void accanto[0].offsetWidth;
+    accanto.forEach(function (element) { element.classList.add('is-visible'); });
     figure.forEach(function (element, i) {
       // Gia' vista: resta com'e', cioe' finita (il foglio di stile anima solo con is-visible).
       if (giaVisto(element)) return;
@@ -6556,7 +6651,8 @@ window.myonoDito = (function () {
         ricordaVisto(element);
         return;
       }
-      (figureAccanto[i] ? besideFigures : osservatoreFigure).observe(element);
+      if (figureAccanto[i]) return;
+      osservatoreFigure.observe(element);
     });
   }
 
