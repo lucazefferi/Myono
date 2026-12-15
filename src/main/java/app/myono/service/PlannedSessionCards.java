@@ -242,6 +242,25 @@ public class PlannedSessionCards {
                 rows.add(BlockRow.uniform(Kind.WORK, 1, round(last), null, a.get(1) + "/km", null, null));
                 rows.add(BlockRow.uniform(Kind.WORK, 1, null, 10 * 60, a.get(2) + "/km", null, null));
             }
+            case RUN_FARTLEK -> {
+                rows.add(warm(15 * 60, say("easy", locale)));
+                rows.add(jogging(BlockRow.uniform(Kind.WORK, whole(a.get(0)), null, 60, a.get(1) + "/km", 60, null)));
+                rows.add(cool(10 * 60));
+            }
+            case RUN_HILLS -> {
+                rows.add(warm(15 * 60, say("easy", locale)));
+                BlockRow hills = BlockRow.uniform(Kind.WORK, whole(a.get(0)), null, 60, say("uphill", locale), 90, null);
+                hills.getSets().forEach(set -> set.setRecoveryMode(TrainingPlanBlock.Recovery.WALKING.name()));
+                rows.add(hills);
+                rows.add(cool(10 * 60));
+            }
+            case RUN_STRIDES -> {
+                int metres = kilometres(a.get(0)).multiply(BigDecimal.valueOf(1000)).intValue();
+                rows.add(BlockRow.uniform(Kind.WORK, 1, round(metres), null, a.get(1) + "/km", null, null));
+                BlockRow strides = BlockRow.uniform(Kind.WORK, whole(a.get(2)), null, 20, say("stridesFast", locale), 60, null);
+                strides.getSets().forEach(set -> set.setRecoveryMode(TrainingPlanBlock.Recovery.WALKING.name()));
+                rows.add(strides);
+            }
             case RUN_WALK -> {
                 rows.add(warm(5 * 60, say("walk", locale)));
                 BlockRow run = BlockRow.uniform(Kind.WORK, whole(a.get(0)), null, whole(a.get(1)) * 60, say("easy", locale),

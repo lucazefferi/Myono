@@ -77,6 +77,34 @@ class AMixedPlanFitsTogetherTest {
         }
     }
 
+    /**
+     * La conciliazione delle sedute pesanti (16/12, Luca: «squat oggi e ripetute domani, ma anche per braccia tipo dorsali pesanti
+     * oggi e calisthenics o crossfit con sbarra domani»): con corsa, palestra e CrossFit insieme, su ogni settimana, mai gambe
+     * pesanti prima di una corsa dura o lunga, e mai busto pesante prima del WOD.
+     */
+    @Test
+    @DisplayName("corsa, palestra e CrossFit: mai corsa dura dopo gambe pesanti, mai WOD dopo dorsali pesanti")
+    void theHeavyDaysAreKeptApartForLegsAndArms() {
+        DisciplineMix mix = DisciplineMix.read("RUNNING:2,STRENGTH:2,CROSSFIT:1");
+        for (Set<DayOfWeek> off : List.of(EnumSet.noneOf(DayOfWeek.class), EnumSet.of(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY))) {
+            for (MixedWeeks.Week week : MixedWeeks.write(spec(off), mix)) {
+                List<PlanWriter.Session> sessions = week.sessions().stream().map(MixedWeeks.Placed::session).toList();
+                for (PlanWriter.Session before : sessions) {
+                    for (PlanWriter.Session after : sessions) {
+                        if (!after.day().equals(before.day().plusDays(1))) {
+                            continue;
+                        }
+                        String pair = off + " settimana " + week.number() + ": " + before.workout() + " poi " + after.workout();
+                        assertThat(MixedWeeks.legsHeavy(before) && MixedWeeks.WANTS_FRESH_LEGS.contains(after.workout()))
+                                .as(pair).isFalse();
+                        assertThat(MixedWeeks.upperHeavy(before) && MixedWeeks.WANTS_FRESH_UPPER.contains(after.workout()))
+                                .as(pair).isFalse();
+                    }
+                }
+            }
+        }
+    }
+
     @Test
     @DisplayName("con tutti i giorni liberi e quattro sedute, un riposo fra due sedute dove ci sta")
     void restDaysBetweenWhenThereIsRoom() {

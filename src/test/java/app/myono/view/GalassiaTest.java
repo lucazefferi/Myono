@@ -269,8 +269,11 @@ class GalassiaTest {
     private static void assertGlass(Cascade css, java.util.List<Cascade.El> chain, String colour, Cascade.Context phone) {
         String where = chain.get(chain.size() - 1).toString();
         assertThat(css.winner(chain, "--vetro", phone).value()).as(where + ": il colore del vetro").isEqualTo(colour);
+        // Dal 16/12 lucido ma liscio (Luca: «non bombato», «riflesso netto»): il riflesso finisce di colpo a metà, e niente
+        // bagliori ad angolo; il bordo è nel colore.
         assertThat(css.winner(chain, "background", phone).value()).as(where + ": il vetro").contains("var(--vetro)")
-                .contains("border-box");
+                .contains("49%, transparent 50%").doesNotContain("radial-gradient");
+        assertThat(css.winner(chain, "border", phone).value()).as(where + ": il bordo del suo colore").contains("var(--vetro)");
         assertThat(css.winner(chain, "box-shadow", phone).value()).as(where + ": l'alone del suo colore solo")
                 .contains("color-mix(in srgb, var(--vetro)").doesNotContain("var(--accent").doesNotContain("var(--danger");
     }

@@ -358,6 +358,15 @@ informativo senza vendor lock-in.
 > oltre un passo a cui manca qualcosa che il server chiede** (le settimane, il giorno di fine, il giorno della gara nuova), con
 > la frase sopra o sotto il gruppo e mai dentro (2026-11-30 (4)).
 
+> **[v4.800] (2026-12-16)** **I bottoni pieni sono vetro lucido e liscio**, con il riflesso netto sulla metà alta, in Bento e in
+> Galassia - *nella v4.552 il vetro aveva bagliori ad angolo e sembrava bombato* (`docs/DECISIONI.md`, 2026-12-16 (3)).
+
+> **[v4.799] (2026-12-16)** **La corsa di un piano varia di settimana in settimana**: la seduta dura gira fra soglia, ripetute e
+> fartlek, la seconda (da quattro corse) fra ripetute, salite e soglia, mai uguale alla prima della stessa settimana, e una
+> settimana sì e una no il primo lento chiude con sei allunghi - *fino alla v4.798 la prima dura era sempre la soglia e le
+> ripetute arrivavano solo da quattro corse*. **E il WOD non sta il giorno dopo la palestra pesante di busto**, come le
+> ripetute non stanno dopo quella di gambe (`docs/DECISIONI.md`, 2026-12-16 (2)).
+
 > **[v4.798] (2026-12-16)** **In «Nuovo piano» i km della settimana più carica sono un passo loro**, con la domanda come titolo,
 > dopo i due passi al km; **«Indietro» dalla proposta e «No, cambio qualcosa» tornano all'ultimo passo con le risposte**, anche dal
 > gesto del telefono; **«Visiona proposta del piano» mostra l'attesa animata delle schede**, con le frasi del piano; e la casella
