@@ -7165,6 +7165,11 @@ label.actions-fab {
   la barretta di casa su iOS.
 */
 .app-shell { padding-bottom: 56px; }
+/* On the home the parts end on the track, which keeps 16 under the card for its shadow: the shell's 56 and the footer's 40
+   on top of it were 112 points of nothing between the last card and the footer (15/12, Luca: «Elimina questi spazi
+   vuoti», circled under the Home in both styles). */
+main[data-home-tab].app-shell { padding-bottom: 0; }
+main[data-home-tab] + .site-footer { margin-top: 24px; }
 .site-footer { padding-bottom: calc(var(--bar-h) + 28px + env(safe-area-inset-bottom, 0px)); }
 /* And the floating «Salva» too, once it shows (app.js puts the class on the body): it sits 44 points
    above the bar and is 56 tall. Until 27/09 the last command cleared it only because the footer's own

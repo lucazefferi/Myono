@@ -251,6 +251,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-13 (6) — «Persone»: gli atleti si seguono senza chiedere, con «Ricambia», e per ora non vedono niente degli allenamenti
 - 2026-12-13 (7) — «Follower»: si cerca il nome dell'iscrizione, una voce sua nel menu, e il segno rosso dei nuovi follower sul profilo
 - 2026-12-15 (11) — Le «Nuove osservazioni» danno del tu: ogni nota si scrive rivolta all'atleta, mai in terza persona
+- 2026-12-15 (12) — Le note e le abitudini già scritte passano al tu, una volta; e in fondo alla Home niente più spazio vuoto
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -62296,8 +62297,37 @@ singolare («Hai dolore al ginocchio destro sotto carico»), e la riunione riscr
 persona quando la sostituisce.
 
 Cosa non si fa, di proposito: **le note già scritte non si riscrivono** (sarebbe una chiamata al modello per nota, per ogni
-atleta, per una forma); passano al tu quando la riunione le sostituisce. E il blocco delle note nel prompt del coach non
+atleta, per una forma); passano al tu quando la riunione le sostituisce. *(Superato la sera stessa dalla (12): Luca le vuole al tu subito, e la
+riscrittura è una chiamata per atleta, non per nota.)* E il blocco delle note nel prompt del coach non
 cambia: una nota al tu parla dell'atleta, a cui il coach si rivolge, e cambiarne l'intestazione avrebbe riscritto i riquadri
 di tutti per niente.
 
 Prova: `TheNotesSpeakToTheAthleteTest`, vista rossa sulle istruzioni di prima.
+
+## 2026-12-15 (12) — Le note e le abitudini già scritte passano al tu, una volta; e in fondo alla Home niente più spazio vuoto
+
+Luca, la sera del 15/12: *«Hai corretto le osservazioni in terza persona? Anche quelle già in app devono aggiornarsi»*. La (11)
+aveva lasciato le note vecchie come erano, e in più **le abitudini** - le frasi che Java scrive dai conti della notte
+(«Tende a saltare circa una seduta di forza su tre») - erano in terza persona anche loro, e compaiono nello stesso posto.
+
+- **Le abitudini sono al tu** (`habit.*`, italiano e inglese: «Tendi a saltare circa una seduta di forza su tre»). La notte
+  riscrive la frase di ogni abitudine che c'è (`upsertHabit` la sostituisce quando cambia), quindi al primo giro dopo il
+  rilascio sono tutte al tu, senza una chiamata.
+- **Le note già scritte si riscrivono una volta per atleta** (`NotesSpeakToYou`, V291 `users.notes_to_you_at`): una chiamata
+  con tutte le note aperte, mai una per nota; il server tiene la risposta solo se ha una nota per nota, nessuna vuota o
+  troppo lunga, e ogni nota passa il controllo del testo; altrimenti restano com'erano. L'atleta si segna dopo un tentativo
+  comunque: una risposta storta non si paga due volte. Le note chiuse non si toccano, il vettore resta (la stessa cosa detta
+  al tu è lo stesso argomento) e la data di aggiornamento pure, così una nota riscritta non torna «nuova» né più giovane.
+- **Il blocco delle note nel prompt dice che «tu» è l'atleta**: le righe sono scritte a lui, e il coach che le legge non deve
+  prenderle per rivolte a sé.
+
+Cosa non si fa: le note chiuse e quelle oltre le 40 più recenti restano com'erano; non si leggono più. Il costo è nella
+corsia del servizio (`docs/prodotto/LIMITI.md`), fra le chiamate che lasciano sei posti al giorno.
+
+**Lo spazio in fondo alla Home.** Cerchiato da Luca sotto la Home, nei due stili: fra l'ultima carta e il piè di pagina c'erano
+112 punti di niente - i 16 del binario delle schede per la loro ombra, i 56 del guscio (riserva per il «Salva» che sta sopra
+alla barra, che sulla Home non c'è) e i 40 del piè. Sulla Home il guscio non ne tiene più e il piè si stacca di 24: misurati
+24 punti, in tutti e due gli stili.
+
+Prova: `NotesSpeakToYouTest` (vista rossa senza il controllo del numero), `TheNotesAreRewrittenToYouOnceIT`,
+`HabitSentencesTest`.

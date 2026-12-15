@@ -46,9 +46,9 @@ class HabitSentencesTest {
         HabitFact fact = HabitFact.about("adherence.running.all", "habit.adherence.all", SportType.RUNNING);
 
         assertThat(sentences().of(fact, SupportedLanguage.ITALIAN))
-                .isEqualTo("Tende a fare tutte le sedute di corsa che mette in agenda.");
+                .isEqualTo("Tendi a fare tutte le sedute di corsa che metti in agenda.");
         assertThat(sentences().of(fact, SupportedLanguage.ENGLISH))
-                .isEqualTo("Tends to do every running session they put on the calendar.");
+                .isEqualTo("You tend to do every running session you put on the calendar.");
     }
 
     @Test

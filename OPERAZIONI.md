@@ -810,6 +810,18 @@ se l'allenamento l'aveva già (un `.FIT` prima), e `no workout of this athlete i
 mai valori. Il tetto al minuto è quello dei lotti di allenamenti (`WORKOUTS_PER_MINUTE`, sei): tre serie e un lotto per
 lettura ci stanno; un 429 lascia quell'allenamento senza grafico fino all'apertura dopo.
 
+### 6.1terdecies Le note già scritte passano al tu (V291, dal 15/12/2026)
+
+**La V291** aggiunge `users.notes_to_you_at`, vuota per tutti: è il segno di chi ha già avuto le note riscritte. Niente da
+fare a mano. Cinque minuti dopo l'avvio, e poi ogni mezz'ora, `NotesSpeakToYou` prende al più venti atleti con almeno una
+nota aperta e non ancora segnati, e per ognuno fa **una chiamata al modello** (corsia del servizio, `service:notes-to-you`,
+fra quelle che lasciano al giorno sei chiamate: `AiBudgetGuard.NIGHT_SERVICE`) con tutte le sue note aperte, al più 40. Il
+segno si mette dopo un tentativo, anche se la risposta non si tiene: non si paga due volte; resta vuoto solo se il budget
+dice no o il fornitore non c'è, e si riprova al giro dopo. Il vettore delle note non si ricalcola: nessun costo di embedding.
+
+**Cosa guardare**: `Notes rewritten to the athlete: N note(s) for M athlete(s)` a ogni giro che trova qualcuno (dopo i primi
+giri non compare più); `not rewritten to them: the reply did not hold` per una risposta scartata. Solo id, mai il testo.
+
 ### 6.1duodecies Il feed sulla home (V290, dal 14/12/2026)
 
 **La V290** aggiunge `users.workouts_hidden` (spenta per tutti: «Nascondi i miei allenamenti», a chi non ti segue) e crea

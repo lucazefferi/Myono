@@ -110,7 +110,8 @@ public class AthleteNotes {
 
         if (!habits.isEmpty()) {
             text.append("\nWHAT THE COACH HAS LEARNED FROM THIS ATHLETE'S OWN RECORD (counted by the"
-                    + " server from their workouts, check-ups, weigh-ins and meals; true as of today):\n");
+                    + " server from their workouts, check-ups, weigh-ins and meals; true as of today;"
+                    + " written to the athlete, so «you» is the athlete):\n");
             for (MemoryEntry habit : habits.stream().limit(MOST_HABITS).toList()) {
                 text.append("- ").append(habit.content());
                 // I numeri che reggono il fatto, contati stanotte: quanto e' forte e quanto e' fresco
@@ -132,7 +133,7 @@ public class AthleteNotes {
         if (!told.isEmpty()) {
             ZoneId where = zone == null ? ZoneOffset.UTC : zone;
             text.append("\nWHAT THE ATHLETE HAS TOLD THE COACH, newest first."
-                    + " These override every recommendation.\n");
+                    + " These override every recommendation. Most are written to the athlete, so «you» is the athlete.\n");
             for (MemoryEntry note : told.stream().limit(MOST_TOLD).toList()) {
                 LocalDate written = note.createdAt().atZone(where).toLocalDate();
                 long days = ChronoUnit.DAYS.between(written, today);
