@@ -272,7 +272,7 @@ foto della carta non si sposta né si ingrandisce: sale solo il fondo (DECISIONI
 sono un carosello**, tutte nella pagina: una sezione nuova si disegna con la home, mai al primo tocco (DECISIONI 2026-12-14 (6)); **e dal 14/12 notte lo scorre il browser** (Davide: *«Quello della settimana va bene fallo identico»*): una sezione nuova è una `.home-slide` della pista, con la sua `.home-tab-frame`, nell'ordine dei cartigli (DECISIONI 2026-12-14 (9)); **e dal 15/12 con la sua icona sul cartiglio** (`.home-slide-ico` e `fragments/home-tab-icon`, accesa solo a scheda ferma; DECISIONI 2026-12-15 (1)).
 **E gli avvisi della home stanno sotto «Oggi»** (06/12, Luca: *«Confermo avvisi sotto alla scheda con condizione»*), **e dal
 14/12 dentro la sua carta**, in `.today-notices` (*«I messaggi sempre sulla scheda di oggi»*: sotto la carta li vedeva ogni
-scheda del carosello): un avviso nuovo della home va lì dentro, dopo `skip-box :: skipBox`, non in cima; quelli del guscio la pagina li chiama con `layout :: setupBanners(true)`
+scheda del carosello): un avviso nuovo della home va lì dentro, non in cima; **e dal 15/12 «Non hai fatto questo allenamento» (`skip-box :: skipBox`) è l'ultimo**, sotto gli avvisi con il bordo magenta (*«I messaggi con bordo magenta sono più importanti»*): un avviso nuovo col bordo magenta va sopra di lui; quelli del guscio la pagina li chiama con `layout :: setupBanners(true)`
 (`TheNoticesSitUnderTodayTest`).
 **In chat una proposta che tocca sedute o date è una carta, come la vetrina** (16/11, Luca: *«deve mostrare sempre così
 graficamente pulito [...] le sedute che sposta e che modifica [...] E sempre con un rimando link alla sezione apposita»*):
