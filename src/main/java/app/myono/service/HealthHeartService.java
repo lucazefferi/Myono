@@ -24,6 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class HealthHeartService {
+    /** How many days came with each value (15/12, Luca: «Perché hrv non c'è?»): counts only, nothing of the athlete. */
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(HealthHeartService.class);
     private final HealthHeartRepository repository;
     private final HealthConsentRepository consents;
     private final boolean enabled;
@@ -55,6 +57,9 @@ public class HealthHeartService {
             throw new NoHealthConsent();
         }
         repository.save(userId, upload.provider(), zone, observedAt, upload.days());
+        LOG.info("Phone heart days: {} sent, {} with resting heart rate, {} with HRV ({})", upload.days().size(),
+                upload.days().stream().filter(day -> day.restingBpm() != null).count(),
+                upload.days().stream().filter(day -> day.hrvMs() != null).count(), upload.provider());
     }
 
     /** The last days for the coach, empty with the pilot off; the consent is checked by the query. */

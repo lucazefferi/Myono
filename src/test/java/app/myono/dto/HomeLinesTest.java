@@ -53,4 +53,17 @@ class HomeLinesTest {
         assertThat(HomeLines.none().hrv()).isNull();
         assertThat(HomeLines.none().path("hrv")).isNull();
     }
+
+    @Test
+    @DisplayName("«Bruciate oggi» has seven columns, oldest first: each the share of the week's highest day, today lit")
+    void theBurnColumns() {
+        HomeLines lines = HomeLines.of(List.of(day("calorie", "2026-12-09", "2000"), day("calorie", "2026-12-14", "2500"),
+                day("calorie", "2026-12-15", "1250")), SINCE);
+        assertThat(lines.burn()).hasSize(7);
+        assertThat(lines.burn()).extracting(HomeLines.Column::height).containsExactly(80, 0, 0, 0, 0, 100, 50);
+        assertThat(lines.burn()).extracting(HomeLines.Column::today).containsExactly(false, false, false, false, false, false, true);
+        assertThat(lines.burn().get(0).day()).isEqualTo(SINCE);
+        assertThat(HomeLines.none().burn()).isEmpty();
+        assertThat(HomeLines.of(List.of(day("passi", "2026-12-15", "10")), SINCE).burn()).as("no calories, no columns").isEmpty();
+    }
 }

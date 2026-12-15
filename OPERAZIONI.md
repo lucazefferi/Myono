@@ -876,6 +876,10 @@ telefono ha trovato; `the phone found nothing in its store` dice che nel magazzi
 leggere (l'orologio non l'ha scritto, o la lettura è spenta nelle impostazioni del telefono). Solo id e nomi delle serie, mai
 valori.
 
+Dal 15/12 anche **i valori del giorno** (DECISIONI 2026-12-15 (10)): `Phone heart days: N sent, R with resting heart rate, H
+with HRV (provider)` a ogni invio del battito a riposo e dell'HRV. Con H a zero il telefono non ha trovato l'HRV in Salute o in
+Health Connect, e la casella HRV della Home resta «—»: non è un difetto del server. Solo conteggi, mai valori.
+
 Dal 13/12 sera anche (DECISIONI 2026-12-13 (5), «Dopo il rilascio»): `Phone series for user … : N asked, M of K workouts still
 without a series` a ogni lotto di allenamenti dice se il server ha chiesto le serie (con `0 asked` il motivo è sul server;
 `none asked, no workout of the upload landed` se nessuno è stato salvato, per esempio con la lettura spenta);

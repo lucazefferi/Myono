@@ -77,4 +77,22 @@ class TheNewBentoTest {
         assertThat(value(in("bento", arc), "animation")).contains("macro-ring-draw");
         assertThat(value(in("galassia", arc), "animation")).contains("macro-ring-draw");
     }
+
+    @Test
+    @DisplayName("the compact Bento home: the condition beside its words, three small tiles over «Bruciate», the day under it")
+    void theHomeIsShort() throws java.io.IOException {
+        String[] left = { "body", "main.app-shell", "section.condition-card", "div.readiness", "div.readiness-left" };
+        assertThat(value(in("bento", left), "display")).isEqualTo("grid");
+        String[] tiles = { "body", "main.app-shell", "section.condition-card", "div.condition-numbers", "div.tiles" };
+        assertThat(value(in("bento", tiles), "grid-template-columns")).contains("repeat(3");
+        String[] burn = { "body", "main.app-shell", "section.condition-card", "div.condition-numbers", "div.tiles",
+            "div.tile.tile-burn" };
+        String[] today = { "body", "main.app-shell", "section.condition-card", "div.condition-numbers", "div.tiles",
+            "div.today-carousel" };
+        assertThat(value(in("bento", burn), "order")).isEqualTo("1");
+        assertThat(value(in("bento", today), "order")).isEqualTo("2");
+        String[] columns = { "body", "main.app-shell", "section.condition-card", "div.condition-numbers", "div.tiles",
+            "div.tile.tile-burn", "span.burn-columns.only-bento" };
+        assertThat(value(in("galassia", columns), "display")).isEqualTo("none");
+    }
 }
