@@ -270,7 +270,7 @@ public class SelfReportNotes {
      * than silence by a wide margin — and the athlete has no reason to go looking for it.
      *
      * <p>The medical rule is the same one the chat has: it may record what was reported, never what
-     * it means. "Reports pain in the right knee under load" is a note. "Has patellar tendinopathy"
+     * it means. "You feel pain in the right knee under load" is a note. "Has patellar tendinopathy"
      * is a diagnosis, and this has no business making one.
      */
     private static final String EXTRACTION_PROMPT = """
@@ -295,10 +295,11 @@ public class SelfReportNotes {
             RULES
             1. Only what they actually wrote. Do not add, complete, explain or infer. If it is not
                in their words, it is not in the note.
-            2. Record a report as a report, never as a diagnosis. "Reports pain in the right knee
+            2. Record a report as a report, never as a diagnosis. "You feel pain in the right knee
                under load" is right; naming a condition or a cause is not, and you are not a doctor.
-            3. Write it about them, in the third person, as a standing fact - not as an event and
-               not as advice.
+            3. Write it TO them, in the second person singular, as a standing fact ("Hai dolore al
+               ginocchio destro sotto carico", "Lavori su turni") - never in the third person, not
+               as an event and not as advice.
             4. No date-relative words at all: not "today", "yesterday", "this week", not "oggi",
                "ieri", "questa settimana". The note is read months later with no idea when it was
                written. "For two weeks" is fine - that is a duration they stated, not a date.

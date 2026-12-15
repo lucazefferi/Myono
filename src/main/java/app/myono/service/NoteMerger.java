@@ -281,15 +281,16 @@ public class NoteMerger {
 
     /** Come si divide una nota: un argomento per nota, e niente che la nota non dica. */
     static final String SPLIT_PROMPT = """
-            You keep an athlete's notes tidy. You get ONE note, written by an app about the athlete from
-            what the athlete said.
+            You keep an athlete's notes tidy. You get ONE note, written by an app from what the athlete
+            said and read by the athlete.
 
             If it is about more than one subject, rewrite it as one note per subject:
             - a pain, an injury or a symptom is one subject per body part: knee and calf are two notes;
             - a preference, a goal, a habit, a circumstance, a taste is a subject of its own, never
               inside a note about the body.
             Only what the note says. Do not add, complete, explain or infer. A report, never a diagnosis;
-            in the third person, as a standing fact. No date-relative words ("today", "oggi"...), never how
+            written TO the athlete in the second person singular, as a standing fact, also when the note
+            you get is in the third person. No date-relative words ("today", "oggi"...), never how
             strong a pain is (no score, no "4/10"). Each note at most 40 words, in the athlete's language.
 
             If it is about one subject only, reply exactly: {"notes": []}
@@ -304,7 +305,7 @@ public class NoteMerger {
      */
     static final String PROMPT = """
             You keep an athlete's notes tidy. You get one NEW note and some OLDER notes, numbered.
-            The notes were written by an app about the athlete, from what the athlete said.
+            The notes were written by an app from what the athlete said, and the athlete reads them.
 
             Decide which OLDER notes are about the same subject as the NEW one: the same injury or
             body part, the same constraint, the same preference, the same circumstance. Being about
@@ -322,7 +323,9 @@ public class NoteMerger {
             3. Keep everything an OLDER note you replace says that the NEW one does not contradict:
                if it also talks about a different subject, that subject becomes a note of its own.
             4. Only what the notes say. Do not add, complete, explain or infer.
-            5. A report, never a diagnosis; in the third person, as a standing fact.
+            5. A report, never a diagnosis; written TO the athlete in the second person singular, as a
+               standing fact ("Hai dolore al ginocchio destro"), also where an OLDER note is in the third
+               person.
             6. No date-relative words ("today", "oggi", "this week"...) and never how strong a
                pain or a symptom is: no score, no scale, no "4/10".
             7. Each note at most 40 words, in the athlete's language, plain prose.

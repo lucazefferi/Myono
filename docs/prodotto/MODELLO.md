@@ -813,6 +813,10 @@ nel testo non lo cambia più** (prima un'ipotesi con la chiusura era `OK`). Il d
   notte) (24/09, voce S-107). **Dal 02/11 non tiene le gare, le date e gli obiettivi** (chiedeva «goals and races with their
   dates»): hanno un posto loro dove il coach li legge, e una copia in una nota restava «in arrivo» dopo la gara - come in
   `SelfReportNotes`. `docs/DECISIONI.md` 2026-11-02 (27).
+- **Le note danno del tu** (15/12, Luca: *«Nuove osservazioni deve sempre dare del Tu mai in terza persona»*): la lettura di
+  quello che l'atleta scrive, la riunione e la divisione delle note e il riassunto della chat scrivono rivolti all'atleta,
+  alla seconda persona singolare («Hai dolore al ginocchio destro sotto carico»); le note già scritte passano al tu quando
+  la riunione le sostituisce. `docs/DECISIONI.md` 2026-12-15 (11).
 - Non passano dal controllo, con il perché scritto nella prova: l'estrazione delle note dalle parole
   dell'atleta e il lettore degli obiettivi, che risponde con un'etichetta. Il lettore degli esercizi
   risponde con un carico da un elenco chiuso, ma la sua **alternativa più leggera** è testo libero e

@@ -250,6 +250,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-13 (3) — Un referto che trova o sospetta un infortunio lo apre: il modello lo legge, la casella parte spuntata, e accanto a un infortunio nuovo niente domande sulle note vecchie
 - 2026-12-13 (6) — «Persone»: gli atleti si seguono senza chiedere, con «Ricambia», e per ora non vedono niente degli allenamenti
 - 2026-12-13 (7) — «Follower»: si cerca il nome dell'iscrizione, una voce sua nel menu, e il segno rosso dei nuovi follower sul profilo
+- 2026-12-15 (11) — Le «Nuove osservazioni» danno del tu: ogni nota si scrive rivolta all'atleta, mai in terza persona
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -1169,6 +1170,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-15 (8) — «Non hai fatto questo allenamento» sotto gli avvisi con il bordo magenta
 - 2026-12-15 (9) — Su iPhone la schermata «Connessione non disponibile» solo quando la rete manca davvero, e l'app riprova da sola
 - 2026-12-15 (9) — In Bento l'anello della condizione si disegna di nuovo, le linee dei sette giorni e gli anelli dei macro si animano, e il cartiglio scorre con la sua scheda
+- 2026-12-15 (10) — La Home di Bento più corta: la condizione accanto alle sue parole, tre tessere piccole sopra «Bruciate oggi» con le colonne dei sette giorni, e la riga dell'HRV nel registro
 
 ### Mobile e integrazioni
 
@@ -62256,3 +62258,46 @@ carosello non si porta dietro le tessere del cartiglio come in galassia»*.
 
 Prova: `TheNewBentoTest.eachCardCarriesItsTab` e `theRingsAndLinesDraw`, viste rosse sul foglio di prima.
 
+## 2026-12-15 (10) — La Home di Bento più corta: la condizione accanto alle sue parole, tre tessere piccole sopra «Bruciate oggi» con le colonne dei sette giorni, e la riga dell'HRV nel registro
+
+Luca, sulle catture della v1.31.37 in Bento: *«ora la home è troppo lunga, diminuisci dimensione icone dando più aria tra
+loro (valuta le tre icone sopra e sotto larga quella di cosa è previsto oggi). Inoltre grafico calorie è orribile [...] La
+scheda che racchiude condizione è orribile, enorme e con troppo vuoto»*; sul mock: *«Bento proposta molto meglio ma le
+colonne del colore della palette non troppo saturo però»*, *«Le tre pastiglie vanno sopra a bruciate oggi»*. E due volte:
+*«Perché hrv non c'è?»*.
+
+Cosa cambia, solo in Bento (Galassia resta com'è):
+- **La carta della condizione è corta**: l'anello piccolo a sinistra (128 punti), a destra lo stato e il check-up, fatto o
+  da fare. Da circa 320 punti di altezza a 150.
+- **Passi, Sonno e HRV sono tre tessere piccole in fila**, con 16 punti fra loro, sopra «Bruciate oggi», che è larga; sotto,
+  larga, la pastiglia di oggi con la foto, che scorre sulle sedute successive come in Galassia (provata col dito: lo faceva
+  già).
+- **«Bruciate oggi» ha sette colonne, una per giorno**, al posto della linea: altezza in decine di percento del giorno più
+  alto della settimana, oggi più acceso. Il colore è l'accento della tavolozza smorzato (28%, oggi 55%), non pieno. Le
+  colonne le calcola `HomeLines.columns` dalle calorie dei sette giorni; un giorno senza dati è una colonna a zero.
+
+**L'HRV.** La catena c'è tutta: il telefono chiede il permesso della variabilità (SDNN su iPhone, RMSSD su Android), ne
+legge la media di ogni giorno, la manda con il battito a riposo (`POST /api/health/heart`, che risponde 200 a ogni
+sincronizzazione), il server la salva e la casella prende l'ultima. Se la casella resta «—», Salute non ha l'HRV di quei
+giorni: Garmin Connect, per quanto possiamo vedere, non la scrive in Salute, e un permesso spento per Myono dà lo stesso
+risultato senza un errore (Apple non dice se un permesso di lettura è stato dato). Il database di produzione non si legge
+da qui, quindi **da adesso il registro lo dice**: `Phone heart days: N sent, R with resting heart rate, H with HRV (provider)`
+a ogni invio (`HealthHeartService.save`, `OPERAZIONI.md` 6.1septies). Con H a zero, l'HRV non c'è in Salute.
+
+Prova: `TheNewBentoTest.theHomeIsShort` (vista rossa sul foglio di prima) e `HomeLinesTest.theBurnColumns`.
+
+## 2026-12-15 (11) — Le «Nuove osservazioni» danno del tu: ogni nota si scrive rivolta all'atleta, mai in terza persona
+
+Luca, 15/12: *«Nuove osservazioni deve sempre dare del Tu mai in terza persona»*. Le note che l'atleta legge in «Nuove
+osservazioni» dicevano «Riferisce dolore al ginocchio destro», perché le tre istruzioni che le scrivono chiedevano la terza
+persona: la lettura di quello che l'atleta scrive (`SelfReportNotes`), la riunione delle note sullo stesso argomento e la
+loro divisione (`NoteMerger`), il riassunto della chat vecchia (`ChatCompactionService`). Ora chiedono la seconda persona
+singolare («Hai dolore al ginocchio destro sotto carico»), e la riunione riscrive al tu anche una nota vecchia in terza
+persona quando la sostituisce.
+
+Cosa non si fa, di proposito: **le note già scritte non si riscrivono** (sarebbe una chiamata al modello per nota, per ogni
+atleta, per una forma); passano al tu quando la riunione le sostituisce. E il blocco delle note nel prompt del coach non
+cambia: una nota al tu parla dell'atleta, a cui il coach si rivolge, e cambiarne l'intestazione avrebbe riscritto i riquadri
+di tutti per niente.
+
+Prova: `TheNotesSpeakToTheAthleteTest`, vista rossa sulle istruzioni di prima.
