@@ -53,4 +53,28 @@ class TheNewBentoTest {
         assertThat(value(Cascade.placed(in("bento", tab), false, false), "margin-right")).isEqualTo("4px");
         assertThat(value(Cascade.placed(in("galassia", tab), false, false), "margin-right")).isEqualTo("-26px");
     }
+
+    @Test
+    @DisplayName("in Bento each card carries its own tab, so the open tab slides with its card as in Galassia")
+    void eachCardCarriesItsTab() throws java.io.IOException {
+        String[] cut = { "body", "main.app-shell.has-carousel[data-home-tab]", "div.home-track", "div.home-slide[data-slide=feed]",
+            "div.home-tab-frame", "div.home-tab-cut" };
+        assertThat(value(in("bento", cut), "display")).isNotEqualTo("none");
+        String[] icon = { "body", "main.app-shell.has-carousel[data-home-tab]", "div.home-track", "div.home-slide[data-slide=feed]",
+            "span.home-slide-ico" };
+        assertThat(value(in("bento", icon), "display")).isNotEqualTo("none");
+    }
+
+    @Test
+    @DisplayName("the Bento ring draws itself along its arc, and the seven-day lines and the macro rings draw too")
+    void theRingsAndLinesDraw() throws java.io.IOException {
+        String[] lit = { "body", "main.app-shell", "section.condition-card", "div.gauge.gauge-hero.is-visible", "canvas.gauge-lit" };
+        assertThat(value(in("bento", lit), "animation")).contains("gauge-reveal");
+        String[] spark = { "body", "main.app-shell", "section.condition-card", "div.tile", "svg.tile-spark.is-visible" };
+        assertThat(value(in("bento", spark), "animation")).contains("spark-reveal");
+        String[] arc = { "body", "main.app-shell", "ul.macro-rings.is-visible", "li.macro-ring", "span.macro-ring-dial", "svg",
+            "circle.macro-ring-arc" };
+        assertThat(value(in("bento", arc), "animation")).contains("macro-ring-draw");
+        assertThat(value(in("galassia", arc), "animation")).contains("macro-ring-draw");
+    }
 }
