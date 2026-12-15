@@ -691,7 +691,8 @@
      th:if="${todaySlides != null and !#lists.isEmpty(todaySlides)}">
     <th:block th:each="slide : ${todaySlides}">
         <a class="today-slide is-rest" th:if="${slide.isRest()}" th:href="@{/planned} + '#settimana'" data-photo="calendar">
-            <span class="today-slide-when"><span class="today-slide-sign only-bento" aria-hidden="true">Zz</span><th:block
+            <span class="today-slide-when"><span class="today-slide-sign only-bento" aria-hidden="true"><span
+                  th:replace="~{fragments/icons :: icon('rest')}"></span></span><th:block
                   th:text="#{planned.today}">oggi</th:block></span>
             <span class="today-slide-name" th:text="#{dashboard.days.rest}">Riposo</span>
         </a>
