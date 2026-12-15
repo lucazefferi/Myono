@@ -196,6 +196,16 @@
             */-->
             <th:block th:replace="~{fragments/daily-check-in :: door}"></th:block>
         </div>
+        <!--/* In Bento the day sits square inside the condition card, on the right (15/12 night, Luca: «a dx metti la card oggi
+             quadrata dentro al box condizione»); in Galassia it stays the last of the numbers. */-->
+        <div class="readiness-today only-bento">
+            <th:block th:replace="~{fragments/readiness-hero :: todayCarousel}"></th:block>
+            <!--/* One dot per day of the carousel, the first lit, so it reads as one that slides (Luca: «capire in qualche modo che la
+                 card oggi è carosello»). */-->
+            <span class="today-dots" aria-hidden="true" th:if="${todaySlides != null and todaySlides.size() > 1}">
+                <i th:each="slide, at : ${todaySlides}" th:classappend="${at.first} ? 'is-on'"></i>
+            </span>
+        </div>
       </div>
       <th:block th:replace="~{fragments/readiness-hero :: numbers}"></th:block>
     </div>
@@ -509,7 +519,7 @@
              niente, quindi ogni casella porta la sua condizione dentro al frammento. */-->
         <th:block th:replace="~{fragments/readiness-hero :: stepsTile}"></th:block>
         <th:block th:replace="~{fragments/readiness-hero :: sleepTile}"></th:block>
-        <th:block th:replace="~{fragments/readiness-hero :: hrvTile}"></th:block>
+        <th:block th:replace="~{fragments/readiness-hero :: heartTile}"></th:block>
         <!--/* La carta «Oggi» per ultima, sotto «Bruciate», passi e sonno (06/12, Luca con il disegno: «la pastiglia dell'attività
              sotto a quella delle calorie lì, dei passi e del sonno»). */-->
         <th:block th:replace="~{fragments/readiness-hero :: todayCarousel}"></th:block>
@@ -568,8 +578,13 @@
             </span>
         </span>
         <!--/* Toccata porta all'andamento (23/10), come le calorie: in fondo, perche' la casella comincia con la sua etichetta. */-->
-        <svg class="tile-spark only-bento" data-when-seen th:if="${homeLines != null and homeLines.path('passi') != null}" viewBox="0 0 100 28"
-             preserveAspectRatio="none" aria-hidden="true"><path th:attr="d=${homeLines.path('passi')}" vector-effect="non-scaling-stroke"/></svg>
+        <!--/* In Bento the seven days as columns from edge to edge, the highest touching the top and today lit (15/12 night,
+             Luca: «Passi metterei colonne con ultimi 7 giorni ma con grafico che tocca i vertici»). */-->
+        <span class="tile-columns only-bento" data-when-seen aria-hidden="true"
+              th:if="${homeLines != null and !homeLines.steps().isEmpty()}">
+            <i th:each="column : ${homeLines.steps()}" th:class="'h-' + ${column.step()}"
+               th:classappend="${column.today()} ? 'is-today'"></i>
+        </span>
         <a class="tile-open" th:href="@{/salute/passi}"
            th:with="opens=#{phone.history.steps.title}" th:attr="aria-label=#{phone.history.open(${opens})}"></a>
     </div>
@@ -610,7 +625,7 @@
          in app deve tornare a zero il sonno e mostrare "refresha le app" nel relativo box»): Garmin Connect passa la notte
          al telefono solo quando si apre, e fino ad allora la casella mostrava la notte prima come se fosse questa. Il
          tocco porta alla carta Salute, che sincronizza. PhoneBehind decide. */-->
-    <div class="tile tile-small has-history" th:if="${lastNight != null}"
+    <div class="tile tile-small has-history sleep-tile" th:if="${lastNight != null}"
          th:with="behind=${phoneBehind != null and phoneBehind.sleep()}"
          th:classappend="${behind} ? 'is-behind'">
         <span class="tile-label">
@@ -630,8 +645,16 @@
             </span>
         </span>
         <a class="tile-open" th:if="${behind}" th:href="@{/connections#salute}" th:attr="aria-label=#{dashboard.sleep.behind}"></a>
-        <svg class="tile-spark only-bento" data-when-seen th:if="${!behind and homeLines != null and homeLines.path('sonno') != null}" viewBox="0 0 100 28"
-             preserveAspectRatio="none" aria-hidden="true"><path th:attr="d=${homeLines.path('sonno')}" vector-effect="non-scaling-stroke"/></svg>
+        <!--/* In Bento the night as steps (15/12 night, Luca: «Sonno a gradini»), when the phone sent its stages; the line of the
+             seven nights otherwise, as an app installed before sends no stages. */-->
+        <th:block th:with="steps=${!behind and phoneShapes != null and phoneShapes.sleep() != null
+                                  and phoneShapes.sleep().day().equals(lastNight.date())} ? ${phoneShapes.sleep()} : null">
+            <th:block th:if="${steps != null}">
+                <svg th:replace="~{fragments/phone-shapes :: sleep(${steps}, 'is-small only-bento')}"></svg>
+            </th:block>
+            <svg class="tile-spark only-bento" data-when-seen th:if="${steps == null and !behind and homeLines != null and homeLines.path('sonno') != null}" viewBox="0 0 100 28"
+                 preserveAspectRatio="none" aria-hidden="true"><path th:attr="d=${homeLines.path('sonno')}" vector-effect="non-scaling-stroke"/></svg>
+        </th:block>
         <a class="tile-open" th:unless="${behind}" th:href="@{/salute/sonno}"
            th:with="opens=#{phone.history.sleep.title}" th:attr="aria-label=#{phone.history.open(${opens})}"></a>
     </div>
@@ -652,24 +675,26 @@
 </th:block>
 
 <!--/*
-  ---------- la casella della HRV, solo nel Bento nuovo (15/12) ----------
+  ---------- la casella del battito, solo nel Bento nuovo (15/12) ----------
 
-  Luca, sui mock: «Aggiungiamo anche i nuovi dati che importiamo come hrv», in basso a sinistra. L'ultima HRV dei sette giorni,
-  dalla stessa lettura delle linee (HomeLines): nessuna query in più. Con le altre caselle del telefono, e «—» se non è arrivata.
+  Al posto della HRV (15/12 sera, Luca: «Non trovo hrv su salute, ma c'è battito Max e min», «Perché c'è ancora HRV anziché
+  battito»): il più basso e il più alto delle ultime ventiquattro ore e dodici colonne da due ore, dalla lettura del telefono
+  (PhoneShapes.Heart). «—» finché non arriva: un'app di prima non legge le fasce.
 */-->
-<th:block th:fragment="hrvTile">
-    <div class="tile tile-small has-history only-bento" th:if="${healthEnabled == true and pair == true}"
-         th:with="hrv=${homeLines == null ? null : homeLines.hrv()}">
+<th:block th:fragment="heartTile">
+    <div class="tile tile-small has-history heart-tile only-bento" th:if="${healthEnabled == true and pair == true}"
+         th:with="heart=${phoneShapes == null ? null : phoneShapes.heart()}">
         <span class="tile-label">
-            <span th:replace="~{fragments/icons :: icon('pulse')}"></span>
-            <span th:text="#{dashboard.hrv}">HRV</span>
+            <span th:replace="~{fragments/icons :: icon('heart')}"></span>
+            <span th:text="#{dashboard.heart}">Heart</span>
         </span>
-        <span class="tile-value"><b th:text="${hrv} ?: '—'">62</b><small th:if="${hrv != null}" th:text="' ' + #{phone.history.hrv.unit}"> ms</small></span>
-        <span class="tile-foot"><span class="tile-hint" th:text="#{dashboard.hrv.foot}">variability</span></span>
-        <svg class="tile-spark only-bento" data-when-seen th:if="${homeLines != null and homeLines.path('hrv') != null}" viewBox="0 0 100 28"
-             preserveAspectRatio="none" aria-hidden="true"><path th:attr="d=${homeLines.path('hrv')}" vector-effect="non-scaling-stroke"/></svg>
-        <a class="tile-open" th:href="@{/salute/hrv}"
-           th:with="opens=#{phone.history.hrv.title}" th:attr="aria-label=#{phone.history.open(${opens})}"></a>
+        <span class="tile-value"><b th:text="${heart != null} ? ${heart.range()} : '—'">47–108</b></span>
+        <th:block th:if="${heart != null}">
+            <svg th:replace="~{fragments/phone-shapes :: heart(${heart}, 'is-small')}"></svg>
+        </th:block>
+        <span class="tile-foot" th:if="${heart == null}"><span class="tile-hint" th:text="#{dashboard.heart.foot}">min and max</span></span>
+        <a class="tile-open" th:href="@{/salute/battito}"
+           th:with="opens=#{phone.history.resting.title}" th:attr="aria-label=#{phone.history.open(${opens})}"></a>
     </div>
 </th:block>
 

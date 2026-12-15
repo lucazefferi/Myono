@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!--
+  The heart rate of the last twenty-four hours and the stages of the last night, drawn (15/12, Luca: «12 colonne, una ogni
+  due ore», «Sonno a gradini»): the same shapes on the home's small tiles and, larger, on their pages. The geometry is
+  PhoneShapes', in SVG attributes - the CSP lets no style be written.
+-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<!--/* Twelve columns of two hours, each from the lowest to the highest heart rate read in it; the slot of now is white. */-->
+<svg th:fragment="heart(heart, size)" class="heart-bars" th:classappend="${size}" viewBox="0 0 100 28"
+     preserveAspectRatio="none" aria-hidden="true" data-when-seen>
+    <th:block th:each="column : ${heart.columns()}">
+        <line th:if="${column.read()}" th:attr="x1=${column.x()},x2=${column.x()},y1=${column.top()},y2=${column.bottom()}"
+              th:classappend="${column.now()} ? 'is-now'" vector-effect="non-scaling-stroke"/>
+    </th:block>
+</svg>
+
+<!--/* The night as steps: a flat line per stretch on its stage's lane, coloured by the stage, and a thin riser between. */-->
+<svg th:fragment="sleep(sleep, size)" class="sleep-steps" th:classappend="${size}" viewBox="0 0 100 28"
+     preserveAspectRatio="none" aria-hidden="true" data-when-seen>
+    <g class="sleep-risers">
+        <line th:each="riser : ${sleep.risers()}"
+              th:attr="x1=${riser.x()},x2=${riser.x()},y1=${riser.y1()},y2=${riser.y2()}" vector-effect="non-scaling-stroke"/>
+    </g>
+    <g class="sleep-flats">
+        <line th:each="flat : ${sleep.flats()}" th:class="'is-' + ${flat.stage()}"
+              th:attr="x1=${flat.x1()},x2=${flat.x2()},y1=${flat.y()},y2=${flat.y()}" vector-effect="non-scaling-stroke"/>
+    </g>
+</svg>
+
+</body>
+</html>

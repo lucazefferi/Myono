@@ -134,7 +134,9 @@ class TheConditionWordHasItsDotTest {
                 "details.explain.readiness-state", "summary");
         assertThat(css.winner(summary, "position", PHONE).value()).isEqualTo("absolute");
         assertThat(css.winner(summary, "top", PHONE).value()).isEqualTo("0");
-        assertThat(css.winner(summary, "right", PHONE).value()).isEqualTo("0");
+        // In Bento the top left corner since 15/12 night: on the right the day sits in the card, and the «?» covered it.
+        assertThat(css.winner(summary, "left", PHONE).value()).isEqualTo("0");
+        assertThat(css.winner(summary, "right", PHONE).value()).isEqualTo("auto");
         assertThat(css.winner(summary, "width", PHONE).value()).isEqualTo("44px");
         assertThat(css.winner(summary, "height", PHONE).value()).isEqualTo("44px");
         List<Cascade.El> mark = new ArrayList<>(summary);

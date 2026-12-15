@@ -135,7 +135,7 @@ password, a token, or anything close to one.
 
 **Never put personal data in a migration.** Repository history is forever.
 
-**Payments and subscriptions are placeholders.** They must not be presented as working. **Garmin non dà API a nessuno: un collegamento diretto a Garmin non si propone mai** (Luca, 30/11: *«non te lo voglio ripetere mai più»*); un suo allenamento arriva da Salute o Health Connect quando Garmin Connect si aggiorna sul telefono, o da un `.FIT`.
+**Payments and subscriptions are placeholders.** They must not be presented as working. **Garmin non dà API a nessuno: un collegamento diretto a Garmin non si propone mai** (Luca, 30/11: *«non te lo voglio ripetere mai più»*); un suo allenamento arriva da Salute o Health Connect quando Garmin Connect si aggiorna sul telefono, o da un `.FIT`. **E tutto quello che legge il telefono funziona uguale su iPhone e su Android** (Luca, 15/12: *«sempre tutto deve funzionare uguale da iPhone ad Android»*): una lettura nuova si scrive sui due, con la stessa regola, o dice dove e perché no (`APP-MOBILE.md`, `native-projects.test.mjs`).
 
 **Lo scan di produzione si chiude voce per voce, e il memo segue.** `docs/lavoro/SCAN-PRODUZIONE.md` è il
 registro; `docs/lavoro/DA-FARE.md` §16 è il memo per Luca: chiudere tutte le voci aperte, poi rifare lo

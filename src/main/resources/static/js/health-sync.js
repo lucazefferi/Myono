@@ -75,12 +75,55 @@
           !Number.isSafeInteger(night.minutes) || night.minutes < 0 ||
           night.minutes > 1200) throw new Error('INVALID');
       seen.add(night.date);
-      return { date: night.date, minutes: night.minutes };
+      var row = { date: night.date, minutes: night.minutes };
+      var stages = sleepStagesOf(night.stages);
+      if (stages) row.stages = stages;
+      return row;
     });
   }
 
   /**
-   * Resting heart rate and HRV of each day (09/12), validated like the nights: only the dates of the ticket's calendar days,
+   * The stages of a night (15/12, the sleep in steps): at most 240 stretches, in order and not overlapping, each a stage the server
+   * knows and two whole minutes from the start of the window (18:00 the evening before, 1080 minutes long). A list that does not
+   * hold is left out whole, and the night keeps its minutes: a wrong stage is not worth a lost night.
+   */
+  var SLEEP_STAGES = ['AWAKE', 'REM', 'CORE', 'DEEP'];
+  function sleepStagesOf(raw) {
+    if (!Array.isArray(raw) || !raw.length || raw.length > 240) return undefined;
+    var out = [];
+    var last = 0;
+    for (var i = 0; i < raw.length; i++) {
+      var stretch = raw[i];
+      if (!stretch || SLEEP_STAGES.indexOf(stretch.stage) < 0 || !Number.isSafeInteger(stretch.from) ||
+          !Number.isSafeInteger(stretch.to) || stretch.from < last || stretch.from >= stretch.to ||
+          stretch.to > 1080) return undefined;
+      out.push({ stage: stretch.stage, from: stretch.from, to: stretch.to });
+      last = stretch.to;
+    }
+    return out;
+  }
+
+  /**
+   * The lowest and highest heart rate of each two hours of a day (15/12): twelve places, each empty (null) or two whole numbers
+   * inside the server's bounds, the lowest first. A list that does not hold is left out whole, and the day keeps the rest.
+   */
+  function heartBandsOf(raw) {
+    if (!Array.isArray(raw) || raw.length !== 12) return undefined;
+    var out = [];
+    var any = false;
+    for (var i = 0; i < raw.length; i++) {
+      var band = raw[i];
+      if (band === null || band === undefined) { out.push(null); continue; }
+      if (!Number.isSafeInteger(band.min) || !Number.isSafeInteger(band.max) || band.min < 25 || band.max > 250 ||
+          band.min > band.max) return undefined;
+      out.push({ min: band.min, max: band.max });
+      any = true;
+    }
+    return any ? out : undefined;
+  }
+
+  /**
+   * Resting heart rate and HRV of each day (09/12), and since 15/12 the heart rate's twelve bands of two hours, validated like the nights: only the dates of the ticket's calendar days,
    * whole numbers inside the server's bounds (HealthHeartUpload), and a day with neither value left out.
    */
   function validateHeartDaysResult(result, expectedProvider, windows) {
@@ -100,9 +143,11 @@
       var row = { date: day.date };
       var resting = value(day.restingBpm, 25, 130);
       var hrv = value(day.hrvMs, 1, 300);
+      var bands = heartBandsOf(day.bands);
       if (resting !== undefined) row.restingBpm = resting;
       if (hrv !== undefined) row.hrvMs = hrv;
-      if (resting !== undefined || hrv !== undefined) rows.push(row);
+      if (bands) row.bands = bands;
+      if (resting !== undefined || hrv !== undefined || bands) rows.push(row);
     });
     return rows;
   }

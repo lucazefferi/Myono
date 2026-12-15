@@ -745,6 +745,14 @@ informativo senza vendor lock-in.
   > **[v4.796] (2026-12-14)** **Le schede scorrono come la settimana**: lo scorrimento di lato è quello del telefono
   > (scroll-snap), una scheda per gesto, con il dito ovunque sulla carta; nella v1.31.29 lo seguiva uno script, e sull'iPhone
   > non scorreva. Nessuna barra di scorrimento nella pagina (`docs/DECISIONI.md`, 2026-12-14 (9)).
+  > **[v4.797] (2026-12-15)** **In Bento la carta della condizione porta «Oggi» e il check-up**: l'anello con «Pronto a
+  > spingere» a sinistra, a destra la giornata (il carosello, con i pallini) e sotto il check-up fatto o da fare. **Passi, Sonno e
+  > Battito** sono tre tessere piccole: i sette giorni dei passi a colonne, la notte a gradini con un colore per fase, e il battito
+  > delle ultime ventiquattro ore in dodici colonne da due ore, dal minimo al massimo, al posto dell'HRV, che resta nella sua
+  > pagina. Le pagine `/salute/passi`, `/salute/sonno` e `/salute/battito` li hanno in grande, con la fonte in cima. Il battito
+  > ogni due ore e le fasi della notte arrivano dal telefono, uguali su iPhone e su Android, con la versione nuova dell'app
+  > (V292). La fiamma delle notifiche si accende solo sul contorno, e il fumetto resta finché non lo si tocca (`docs/DECISIONI.md`,
+  > 2026-12-15 (15)).
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
   cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import, e dal 29/10 anche a un check-up,
   ai passi e al sonno arrivati dal telefono, a un pasto e agli obiettivi dei pasti [v4.299].

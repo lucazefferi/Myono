@@ -26,21 +26,25 @@ public class HealthSleepRepository {
             List<HealthSleepUpload.Night> nights) {
         jdbc.batchUpdate("""
                 INSERT INTO health_sleep_nights
-                    (user_id, provider, day, time_zone, minutes_asleep, observed_at)
-                VALUES (?, ?, ?, ?, ?, ?)
+                    (user_id, provider, day, time_zone, minutes_asleep, stages, observed_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (user_id, provider, day) DO UPDATE SET
                     time_zone = EXCLUDED.time_zone, minutes_asleep = EXCLUDED.minutes_asleep,
+                    stages = COALESCE(EXCLUDED.stages, health_sleep_nights.stages),
                     observed_at = EXCLUDED.observed_at
                 WHERE health_sleep_nights.observed_at < EXCLUDED.observed_at
                   AND (health_sleep_nights.minutes_asleep IS DISTINCT FROM EXCLUDED.minutes_asleep
-                    OR health_sleep_nights.time_zone IS DISTINCT FROM EXCLUDED.time_zone)
+                    OR health_sleep_nights.time_zone IS DISTINCT FROM EXCLUDED.time_zone
+                    OR COALESCE(EXCLUDED.stages, health_sleep_nights.stages)
+                        IS DISTINCT FROM health_sleep_nights.stages)
                 """, nights, 7, (statement, night) -> {
                     statement.setObject(1, userId);
                     statement.setString(2, provider);
                     statement.setObject(3, night.date());
                     statement.setString(4, zone);
                     statement.setInt(5, night.minutes());
-                    statement.setTimestamp(6, Timestamp.from(observedAt));
+                    statement.setString(6, app.myono.dto.PhoneShapesText.stages(night.stages()));
+                    statement.setTimestamp(7, Timestamp.from(observedAt));
                 });
     }
 
@@ -81,6 +85,27 @@ public class HealthSleepRepository {
                 FROM health_sleep_nights WHERE user_id = ? AND day BETWEEN ? AND ?
                 ORDER BY day, observed_at DESC
                 """, HealthSleepRepository::read, userId, from, to);
+    }
+
+    /**
+     * The stages of the athlete's latest night that has them, for the home's sleep tile and the sleep page (15/12): the
+     * night and its zone with the stretches, one row on the index the table was born with.
+     */
+    public java.util.Optional<NightStages> latestStages(UUID userId) {
+        return jdbc.query("""
+                SELECT day, time_zone, stages
+                FROM health_sleep_nights WHERE user_id = ? AND stages IS NOT NULL
+                ORDER BY day DESC, observed_at DESC LIMIT 1
+                """, (row, index) -> new NightStages(row.getObject("day", LocalDate.class),
+                        row.getString("time_zone"), app.myono.dto.PhoneShapesText.stages(row.getString("stages"))),
+                userId).stream().findFirst();
+    }
+
+    /** A night's stretches as stored: the day of waking, the zone its window was read in, the stretches in order. */
+    public record NightStages(LocalDate day, String zone, List<app.myono.dto.PhoneShapesText.Stage> stages) {
+        public NightStages {
+            stages = stages == null ? List.of() : List.copyOf(stages);
+        }
     }
 
     /** L'ultima notte, per la home: una riga sull'indice con cui la tabella e' nata. */

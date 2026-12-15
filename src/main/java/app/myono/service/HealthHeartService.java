@@ -57,9 +57,11 @@ public class HealthHeartService {
             throw new NoHealthConsent();
         }
         repository.save(userId, upload.provider(), zone, observedAt, upload.days());
-        LOG.info("Phone heart days: {} sent, {} with resting heart rate, {} with HRV ({})", upload.days().size(),
+        LOG.info("Phone heart days: {} sent, {} with resting heart rate, {} with HRV, {} with two-hour slots ({})",
+                upload.days().size(),
                 upload.days().stream().filter(day -> day.restingBpm() != null).count(),
-                upload.days().stream().filter(day -> day.hrvMs() != null).count(), upload.provider());
+                upload.days().stream().filter(day -> day.hrvMs() != null).count(),
+                upload.days().stream().filter(HealthHeartUpload.Day::hasBands).count(), upload.provider());
     }
 
     /** The last days for the coach, empty with the pilot off; the consent is checked by the query. */

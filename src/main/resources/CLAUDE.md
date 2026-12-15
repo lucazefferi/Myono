@@ -260,7 +260,7 @@ sceglie, che la chiude quando si apre (un «Fatto» in fondo non si vedeva, 09/1
 **E le notifiche fra atleti stanno nella fiamma in alto a destra** (14/12, Luca: *«icona fiamma […] che racchiude le
 notifiche»*): un tipo nuovo (un commento, un invito) è una riga di «Notifiche» (`NoticeRepository`, `notices/index`) e un numero
 nel fumetto, non un segno rosso suo su un'icona della barra; e se suona sul telefono passa da `SocialPush` con un `PushTap` suo.
-La fiamma accesa (piena, senza pallino) e il fumetto sono rossi fissi (`#ff3040`) in ogni tavolozza, come il flame sotto gli allenamenti:
+La fiamma accesa (dal 15/12 notte solo il contorno, senza pallino; il fumetto resta finché non lo si tocca) e il fumetto sono rossi fissi (`#ff3040`) in ogni tavolozza, come il flame sotto gli allenamenti:
 l'eccezione scritta all'accento per un segno di notifica (DECISIONI 2026-12-14 (2)).
 **E la home è fatta di schede, una sezione per cartiglio** (14/12, Luca: *«Cartiglio degli ultimi allenamenti deve aprire
 questo qua, non quello che hai fatto te»*): ogni sezione porta `data-panel` con la sua scheda (dal 14/12 notte dentro una `.home-slide` della pista), e un cartiglio
@@ -305,9 +305,14 @@ blocco, non un alone suo altrove.
 mockup»*): ogni regola di Galassia nomina anche `:root[data-style="bento"]`, e una regola nuova di Galassia che deve valere in
 Bento nomina tutti e due. Sopra c'è il blocco «THE NEW BENTO» in fondo ad `app.css` (cartigli staccati, anello aperto, numeri in
 due colonne con le linee dei sette giorni). Quello che solo Bento disegna porta `only-bento`, nascosto altrove da una regola
-sola: lo stile si cambia senza ricaricare, quindi il markup c'è per tutti e due (`TheNewBentoTest`, DECISIONI 2026-12-15 (7)). **Dal 15/12 sera la Home di Bento è corta** (*«troppo lunga»*): la condizione accanto alle sue parole, Passi, Sonno e HRV in
+sola: lo stile si cambia senza ricaricare, quindi il markup c'è per tutti e due (`TheNewBentoTest`, DECISIONI 2026-12-15 (7)). **Dal 15/12 sera la Home di Bento è corta** (*«troppo lunga»*): la condizione accanto alle sue parole, Passi, Sonno e HRV (dal 15/12 notte Battito) in
 fila sopra «Bruciate oggi» (con `order`, il markup resta quello di Galassia), le sette colonne delle calorie nell'accento
-smorzato (`.burn-columns`, `HomeLines.columns`), e la pastiglia di oggi larga in fondo (DECISIONI 2026-12-15 (11)). **Ogni tessera ha la stessa aria sopra e sotto, 9 punti dall'inchiostro al bordo** (*«stessi bordi sopra e sotto»*), misurata sullo schermo e non letta dalle regole: un'etichetta o un arco aperto tengono spazio vuoto loro (DECISIONI 2026-12-15 (14)).
+smorzato (`.burn-columns`, `HomeLines.columns`), e la pastiglia di oggi larga in fondo (DECISIONI 2026-12-15 (11)). **Dal 15/12 notte la carta della condizione porta «Oggi»** e, sotto, il check-up fatto o da fare (`.readiness-today`, `only-bento`;
+le parole della condizione sono `display: contents`, celle della sua griglia): le due carte a 16 punti dal bordo, l'anello e la
+sua parola con la stessa aria sopra, in mezzo e sotto, misurata sullo schermo; i pallini dicono il carosello. **E Passi, Sonno e
+Battito disegnano dati veri**: le sette colonne dei passi, i gradini della notte e le dodici colonne del battito vengono dal server
+(`PhoneShapes`, `fragments/phone-shapes`), uguali in grande nelle loro pagine; un grafico nuovo di una tessera fa lo stesso, mai un
+disegno di prova (DECISIONI 2026-12-15 (15)). **Ogni tessera ha la stessa aria sopra e sotto, 9 punti dall'inchiostro al bordo** (*«stessi bordi sopra e sotto»*), misurata sullo schermo e non letta dalle regole: un'etichetta o un arco aperto tengono spazio vuoto loro (DECISIONI 2026-12-15 (14)).
 **In Home l'alone del Feed sta solo sotto la condizione e «Myono dice»** (15/12, Luca: *«Effetto neon solo a card condizione e box
 myono dice»*): il gettone `--neon-under`, in Galassia; un'altra tessera della Home non lo prende. **L'anello delle calorie non ha
 alone** (*«Elimina effetto neon, mantieni gradiente»*), e

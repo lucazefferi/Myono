@@ -84,13 +84,16 @@ class TheNewBentoTest {
         String[] left = { "body", "main.app-shell", "section.condition-card", "div.readiness", "div.readiness-left" };
         assertThat(value(in("bento", left), "display")).isEqualTo("grid");
         String[] tiles = { "body", "main.app-shell", "section.condition-card", "div.condition-numbers", "div.tiles" };
-        assertThat(value(in("bento", tiles), "grid-template-columns")).contains("repeat(3");
+        // Three small tiles out to the card's edges with 24 points between them (15/12 night: «riportale allineate a bordi esterni»).
+        assertThat(value(in("bento", tiles), "grid-template-columns"))
+                .isEqualTo("minmax(0, 1fr) 24px minmax(0, 1fr) 24px minmax(0, 1fr)");
         String[] burn = { "body", "main.app-shell", "section.condition-card", "div.condition-numbers", "div.tiles",
             "div.tile.tile-burn" };
         String[] today = { "body", "main.app-shell", "section.condition-card", "div.condition-numbers", "div.tiles",
             "div.today-carousel" };
         assertThat(value(in("bento", burn), "order")).isEqualTo("1");
         assertThat(value(in("bento", today), "order")).isEqualTo("2");
+        assertThat(value(in("bento", today), "display")).as("in Bento the day sits in the condition card").isEqualTo("none");
         String[] columns = { "body", "main.app-shell", "section.condition-card", "div.condition-numbers", "div.tiles",
             "div.tile.tile-burn", "span.burn-columns.only-bento" };
         assertThat(value(in("galassia", columns), "display")).isEqualTo("none");

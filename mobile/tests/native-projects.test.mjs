@@ -724,3 +724,25 @@ test('both phones read the series of a workout and never hand over a coordinate'
     assert.doesNotMatch(source, /"(latitude|longitude)":/, `${name}: no coordinate on the bridge`);
   }
 });
+
+// The heart rate's twelve bands of two hours and the night's stages (15/12): both phones read them, with the same rule (Luca:
+// «sempre tutto deve funzionare uguale da iPhone ad Android»), and hand over only the bands and the stretches, never a sample.
+test('both phones read the heart rate in two-hour bands and the night in stages, the same way', () => {
+  const code = text => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const swift = code(readFileSync('health-plugin/ios/Sources/MyonoHealth/MyonoHealthPlugin.swift', 'utf8'));
+  const kotlin = code(readFileSync('health-plugin/android/src/main/java/app/myono/health/MyonoHealthPlugin.kt', 'utf8'));
+  assert.match(swift, /options: \[\.discreteMin, \.discreteMax\]/);
+  assert.match(swift, /interval\.hour = 2/);
+  assert.match(swift, /row\["bands"\] = bands/);
+  assert.match(swift, /row\["stages"\] = stages/);
+  assert.match(kotlin, /HeartRateRecord\.BPM_MIN, HeartRateRecord\.BPM_MAX/);
+  assert.match(kotlin, /timeRangeSlicer = Duration\.ofHours\(2\)/);
+  assert.match(kotlin, /day\.put\("bands", it\)/);
+  assert.match(kotlin, /night\.put\("stages", it\)/);
+  assert.match(kotlin, /HealthPermission\.getReadPermission\(HeartRateRecord::class\)\n    \)/, 'the heart rate is asked with the day');
+  for (const [name, source] of [['swift', swift], ['kotlin', kotlin]]) {
+    for (const stage of ['"CORE"', '"AWAKE"', '"REM"', '"DEEP"']) assert.ok(source.includes(stage), name + ' ' + stage);
+    assert.match(source, /240/, name + ': at most the server\'s stretches');
+    assert.match(source, /1080/, name + ': the window of a night');
+  }
+});

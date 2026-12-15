@@ -79,6 +79,10 @@ public class PhoneHistoryController {
             }
             case RESTING, HRV -> model.addAttribute("lastHeart", history.lastDay(userId, figure, now).orElse(null));
         }
+        if (figure == PhoneFigure.SLEEP || figure == PhoneFigure.RESTING || figure == PhoneFigure.STEPS) {
+            model.addAttribute("phoneShapes", history.shapes(userId, now));
+            model.addAttribute("homeLines", history.homeLines(userId, now));
+        }
         model.addAttribute("today", now.today());
         return "health/history";
     }

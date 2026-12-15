@@ -292,3 +292,4 @@ V288__a_run_paces_itself.sql 826236119
 V289__workout_fires.sql 1395517015
 V290__the_feed.sql -1788110260
 V291__the_notes_speak_to_you.sql -1862559286
+V292__heart_bands_and_sleep_stages.sql -1863364981

@@ -34,6 +34,8 @@ class NothingIsBoldButTitlesTest {
             ".agenda-sheet .agenda-sheet-title", ".plan-create-choice-title", ".plan-create-step-title",
             ".plan-create-exercise-summary-name", ".import-drop-title", ".hurt-choice-title", ".error-page h1, .error-page h2",
             ".week-plan .next-planned-title", ".today-slide-name",
+            // What is on today in Bento's condition card (15/12 night, Luca chose «normale, peso 500» over 400).
+            ":root[data-style=\"bento\"] .readiness-today .today-slide-name",
             "h2.home-section-title", ".plan-line-name select.plan-block-kind-name", ".plan-block-title-text",
             ".checkin-today-title",
             // The dates of a week in «Le prossime settimane» (11/12): the title of its card.

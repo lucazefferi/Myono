@@ -43,6 +43,7 @@ import androidx.health.connect.client.records.SpeedRecord
 import androidx.health.connect.client.records.StepsCadenceRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
+import androidx.health.connect.client.request.AggregateGroupByDurationRequest
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
@@ -137,10 +138,11 @@ class MyonoHealthPlugin : Plugin() {
         HealthPermission.getReadPermission(PowerRecord::class),
         HealthPermission.getReadPermission(DistanceRecord::class)
     )
-    /** Resting heart rate and HRV of each day (09/12): Health Connect's HRV is RMSSD. */
+    /** Resting heart rate and HRV of each day (09/12): Health Connect's HRV is RMSSD; since 15/12 the heart rate's two-hour bands. */
     private val heartDayPermissions = setOf(
         HealthPermission.getReadPermission(RestingHeartRateRecord::class),
-        HealthPermission.getReadPermission(HeartRateVariabilityRmssdRecord::class)
+        HealthPermission.getReadPermission(HeartRateVariabilityRmssdRecord::class),
+        HealthPermission.getReadPermission(HeartRateRecord::class)
     )
     private val workoutPermissions = setOf(
         HealthPermission.getReadPermission(ExerciseSessionRecord::class),
@@ -1255,7 +1257,7 @@ class MyonoHealthPlugin : Plugin() {
         }
     }
 
-    /** Un totale per notte, dall'aggregato della piattaforma: nessuna fase, nessun campione. */
+    /** A total per night from the platform's aggregate and, since 15/12, its stages (sleepStages): no sample crosses the bridge. */
     private fun readSleepNow(call: PluginCall) {
         readJob = scope.launch {
             try {
@@ -1274,8 +1276,9 @@ class MyonoHealthPlugin : Plugin() {
                             if (total != null) {
                                 val minutes = total.toMinutes()
                                 require(minutes in 0..1200)
-                                result.put(JSObject().put("date", window.date)
-                                    .put("minutes", minutes.toInt()))
+                                val night = JSObject().put("date", window.date).put("minutes", minutes.toInt())
+                                sleepStages(client, window)?.let { night.put("stages", it) }
+                                result.put(night)
                             }
                         }
                         result
@@ -1304,6 +1307,7 @@ class MyonoHealthPlugin : Plugin() {
                         val client = HealthConnectClient.getOrCreate(context)
                         val resting = HealthPermission.getReadPermission(RestingHeartRateRecord::class) in granted
                         val hrv = HealthPermission.getReadPermission(HeartRateVariabilityRmssdRecord::class) in granted
+                        val beats = HealthPermission.getReadPermission(HeartRateRecord::class) in granted
                         val result = JSArray()
                         for (window in plan) {
                             val range = TimeRangeFilter.between(window.start, window.end)
@@ -1319,6 +1323,9 @@ class MyonoHealthPlugin : Plugin() {
                                 averageRmssd(client, range)?.takeIf { it.isFinite() && it in 1.0..300.0 }
                                     ?.let { day.put("hrvMs", Math.round(it).toInt()); any = true }
                             }
+                            if (beats) {
+                                dayBands(client, window)?.let { day.put("bands", it); any = true }
+                            }
                             if (any) result.put(day)
                         }
                         result
@@ -1331,6 +1338,85 @@ class MyonoHealthPlugin : Plugin() {
               catch (_: SecurityException) { if (pending === call) cancel("PERMISSION") }
               catch (_: Exception) { if (pending === call) cancel("READ_FAILED") }
         }
+    }
+
+    /**
+     * The lowest and highest heart rate of each two hours of a day from its midnight (15/12, the home's heart tile; the same on
+     * iPhone): twelve places, a slot with no reading or out of the server's bounds empty. Null when no slot has one.
+     */
+    private suspend fun dayBands(client: HealthConnectClient, window: Window): JSArray? {
+        val groups = client.aggregateGroupByDuration(AggregateGroupByDurationRequest(
+            metrics = setOf(HeartRateRecord.BPM_MIN, HeartRateRecord.BPM_MAX),
+            timeRangeFilter = TimeRangeFilter.between(window.start, window.end),
+            timeRangeSlicer = Duration.ofHours(2)
+        ))
+        val slots = arrayOfNulls<JSObject>(12)
+        for (group in groups) {
+            val slot = (Duration.between(window.start, group.startTime).seconds / 7200).toInt()
+            val low = group.result[HeartRateRecord.BPM_MIN] ?: continue
+            val high = group.result[HeartRateRecord.BPM_MAX] ?: continue
+            if (slot !in 0..11 || low !in 25L..250L || high !in 25L..250L || low > high) continue
+            slots[slot] = JSObject().put("min", low.toInt()).put("max", high.toInt())
+        }
+        if (slots.all { it == null }) return null
+        val result = JSArray()
+        slots.forEach { result.put(it ?: JSONObject.NULL) }
+        return result
+    }
+
+    /**
+     * The night as stretches of one stage, in minutes from the window's start (15/12, the sleep in steps; the same rule on iPhone).
+     * Every minute takes the strongest stage written on it - deep and REM over awake, awake over light, light over a sleep with no
+     * stage - so two apps writing the same night do not stack; the awake minutes before falling asleep and after waking are left
+     * out. Null when the night has no stage, or more than the server's 240 stretches.
+     */
+    private suspend fun sleepStages(client: HealthConnectClient, window: Window): JSArray? {
+        val length = minOf(1080L, Duration.between(window.start, window.end).toMinutes()).toInt()
+        if (length <= 0) return null
+        val minute = IntArray(length)
+        val sessions = client.readRecords(ReadRecordsRequest(
+            recordType = SleepSessionRecord::class,
+            timeRangeFilter = TimeRangeFilter.between(window.start, window.end),
+            pageSize = 50
+        )).records
+        for (session in sessions) {
+            for (stage in session.stages) {
+                val code = stageCode(stage.stage)
+                if (code == 0) continue
+                val from = maxOf(0L, Duration.between(window.start, stage.startTime).toMinutes()).toInt()
+                val to = minOf(length.toLong(), (Duration.between(window.start, stage.endTime).seconds + 59) / 60).toInt()
+                for (i in from until to) if (code > minute[i]) minute[i] = code
+            }
+        }
+        val names = arrayOf("", "CORE", "CORE", "AWAKE", "REM", "DEEP")
+        val stretches = mutableListOf<Triple<String, Int, Int>>()
+        for (i in 0 until length) {
+            val code = minute[i]
+            if (code == 0) continue
+            val last = stretches.lastOrNull()
+            if (last != null && last.first == names[code] && last.third == i) {
+                stretches[stretches.size - 1] = Triple(last.first, last.second, i + 1)
+            } else {
+                stretches.add(Triple(names[code], i, i + 1))
+            }
+        }
+        while (stretches.firstOrNull()?.first == "AWAKE") stretches.removeAt(0)
+        while (stretches.lastOrNull()?.first == "AWAKE") stretches.removeAt(stretches.size - 1)
+        if (stretches.isEmpty() || stretches.size > 240) return null
+        val result = JSArray()
+        stretches.forEach { result.put(JSObject().put("stage", it.first).put("from", it.second).put("to", it.third)) }
+        return result
+    }
+
+    /** 1 asleep with no stage and 2 light, both «CORE»; 3 awake (in bed or out of it), 4 REM, 5 deep. The order is the strength. */
+    private fun stageCode(stage: Int): Int = when (stage) {
+        SleepSessionRecord.STAGE_TYPE_SLEEPING -> 1
+        SleepSessionRecord.STAGE_TYPE_LIGHT -> 2
+        SleepSessionRecord.STAGE_TYPE_AWAKE, SleepSessionRecord.STAGE_TYPE_AWAKE_IN_BED,
+        SleepSessionRecord.STAGE_TYPE_OUT_OF_BED -> 3
+        SleepSessionRecord.STAGE_TYPE_REM -> 4
+        SleepSessionRecord.STAGE_TYPE_DEEP -> 5
+        else -> 0
     }
 
     private suspend fun averageRmssd(client: HealthConnectClient, range: TimeRangeFilter): Double? {

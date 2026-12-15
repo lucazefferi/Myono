@@ -53,6 +53,10 @@ public class HealthSleepService {
             if (!windows.containsKey(night.date()) || !seen.add(night.date())) {
                 throw new IllegalArgumentException("Invalid health read window");
             }
+            // The stretches of a night follow one another (15/12): two that overlap are a reader gone wrong.
+            if (night.stages() != null && !app.myono.dto.PhoneShapesText.inOrder(night.stages())) {
+                throw new IllegalArgumentException("Invalid sleep stages");
+            }
         }
         // Spento dalla pagina «I tuoi consensi» (23/10): non si scrive, come per i passi.
         if (consents.isOff(userId, app.myono.model.PhoneRead.SLEEP)) {

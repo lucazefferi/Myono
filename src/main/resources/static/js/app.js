@@ -14183,3 +14183,28 @@ document.addEventListener('toggle', function (event) {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', settleAll);
   else settleAll();
 })();
+
+/*
+ * The dots of the day in Bento's condition card follow the day in view (15/12 night, Luca: «capire in qualche modo che la card oggi
+ * è carosello»). One scroll listener on the document, in capture (a scroll does not bubble), so the home that arrives without
+ * reloading is covered by itself; a dot's class is written only when it changes.
+ */
+(function () {
+  function dotAt(track) {
+    var slides = track.children;
+    if (slides.length < 2) return 0;
+    var step = slides[1].offsetLeft - slides[0].offsetLeft;
+    return step > 0 ? Math.round(track.scrollLeft / step) : 0;
+  }
+  document.addEventListener('scroll', function (event) {
+    var track = event.target;
+    if (!track || !track.classList || !track.classList.contains('today-carousel')) return;
+    var box = track.closest('.readiness-today');
+    if (!box) return;
+    var at = dotAt(track);
+    box.querySelectorAll('.today-dots i').forEach(function (dot, i) {
+      var on = i === at;
+      if (dot.classList.contains('is-on') !== on) dot.classList.toggle('is-on', on);
+    });
+  }, { capture: true, passive: true });
+})();
