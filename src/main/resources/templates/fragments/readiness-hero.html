@@ -490,7 +490,7 @@
                 <!--/* Toccata porta all'andamento (23/10), quando le calorie sono quelle della giornata dal telefono. Un
                      collegamento steso sulla casella e non la casella dentro a un <a>: il «?» è una piega, e un elemento
                      che si apre dentro a un collegamento non è markup valido. Il «?» sta sopra, e si apre ancora. */-->
-                <svg class="tile-spark only-bento" th:if="${homeLines != null and homeLines.path('calorie') != null}" viewBox="0 0 100 28"
+                <svg class="tile-spark only-bento" data-when-seen th:if="${homeLines != null and homeLines.path('calorie') != null}" viewBox="0 0 100 28"
                      preserveAspectRatio="none" aria-hidden="true"><path th:attr="d=${homeLines.path('calorie')}" vector-effect="non-scaling-stroke"/></svg>
                 <a class="tile-open" th:if="${energy.wholeDay()}" th:href="@{/salute/calorie}"
                    th:with="opens=#{phone.history.calories.title}" th:attr="aria-label=#{phone.history.open(${opens})}"></a>
@@ -559,7 +559,7 @@
             </span>
         </span>
         <!--/* Toccata porta all'andamento (23/10), come le calorie: in fondo, perche' la casella comincia con la sua etichetta. */-->
-        <svg class="tile-spark only-bento" th:if="${homeLines != null and homeLines.path('passi') != null}" viewBox="0 0 100 28"
+        <svg class="tile-spark only-bento" data-when-seen th:if="${homeLines != null and homeLines.path('passi') != null}" viewBox="0 0 100 28"
              preserveAspectRatio="none" aria-hidden="true"><path th:attr="d=${homeLines.path('passi')}" vector-effect="non-scaling-stroke"/></svg>
         <a class="tile-open" th:href="@{/salute/passi}"
            th:with="opens=#{phone.history.steps.title}" th:attr="aria-label=#{phone.history.open(${opens})}"></a>
@@ -621,7 +621,7 @@
             </span>
         </span>
         <a class="tile-open" th:if="${behind}" th:href="@{/connections#salute}" th:attr="aria-label=#{dashboard.sleep.behind}"></a>
-        <svg class="tile-spark only-bento" th:if="${!behind and homeLines != null and homeLines.path('sonno') != null}" viewBox="0 0 100 28"
+        <svg class="tile-spark only-bento" data-when-seen th:if="${!behind and homeLines != null and homeLines.path('sonno') != null}" viewBox="0 0 100 28"
              preserveAspectRatio="none" aria-hidden="true"><path th:attr="d=${homeLines.path('sonno')}" vector-effect="non-scaling-stroke"/></svg>
         <a class="tile-open" th:unless="${behind}" th:href="@{/salute/sonno}"
            th:with="opens=#{phone.history.sleep.title}" th:attr="aria-label=#{phone.history.open(${opens})}"></a>
@@ -657,7 +657,7 @@
         </span>
         <span class="tile-value"><b th:text="${hrv} ?: '—'">62</b><small th:if="${hrv != null}" th:text="' ' + #{phone.history.hrv.unit}"> ms</small></span>
         <span class="tile-foot"><span class="tile-hint" th:text="#{dashboard.hrv.foot}">variability</span></span>
-        <svg class="tile-spark only-bento" th:if="${homeLines != null and homeLines.path('hrv') != null}" viewBox="0 0 100 28"
+        <svg class="tile-spark only-bento" data-when-seen th:if="${homeLines != null and homeLines.path('hrv') != null}" viewBox="0 0 100 28"
              preserveAspectRatio="none" aria-hidden="true"><path th:attr="d=${homeLines.path('hrv')}" vector-effect="non-scaling-stroke"/></svg>
         <a class="tile-open" th:href="@{/salute/hrv}"
            th:with="opens=#{phone.history.hrv.title}" th:attr="aria-label=#{phone.history.open(${opens})}"></a>

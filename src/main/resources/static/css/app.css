@@ -23915,11 +23915,27 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   border-radius: 14px 14px 0 0;
   background: rgb(255 255 255 / .03);
 }
-:root[data-style="bento"] .home-tab.is-on::before,
-:root[data-style="bento"] main.has-carousel.is-sliding .home-tab.is-on::before { display: block; background: rgb(14 22 38); }
+:root[data-style="bento"] .home-tab.is-on::before { display: block; background: rgb(14 22 38); }
 :root[data-style="bento"] main.has-carousel.is-sliding .home-tab.is-on { filter: none; }
-:root[data-style="bento"] .home-slide-ico,
-:root[data-style="bento"] .home-tab-cut { display: none; }
+/* Each card carries its own tab, as in Galassia, so the open tab slides with its card (15/12, Luca: «lo scorrimento carosello
+   non si porta dietro le tessere del cartiglio come in galassia»): the tab of slide i sits where tab i of the row is. While
+   the cards slide the row's lit tab is a tab like the others. */
+:root[data-style="bento"] .home-tab-cut {
+  right: auto;
+  left: calc(var(--slide-i) * (20% + .8px));
+  width: calc(20% - 3.2px);
+  height: var(--tab-h, 42px);
+  filter: none;
+}
+:root[data-style="bento"] main[data-home-tab] .home-slide > .home-tab-frame > .home-tab-cut::before {
+  clip-path: none;
+  border: 1px solid var(--glass-edge);
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  background: rgb(14 22 38);
+}
+:root[data-style="bento"] main.has-carousel .home-slide-ico { left: calc(var(--slide-i) * (20% + .8px) + 10% - 1.6px - 10.5px); }
+:root[data-style="bento"] main.has-carousel.is-sliding .home-tab.is-on::before { background: rgb(255 255 255 / .03); }
 :root[data-style="bento"] main[data-home-tab] .home-slide > :is([data-panel], #nutrition > .nutrition-today) {
   background: transparent;
   clip-path: inset(var(--tab-h, 42px) 0 0 0 round 0 0 20px 20px);
@@ -24008,6 +24024,29 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 :root[data-style="bento"] .condition-numbers .tiles-with-pair .tile-wide .tile-hint { font-size: 12px; }
 :root[data-style="bento"] .tile-spark { display: block; width: 100%; height: 24px; margin-top: 8px; overflow: visible; }
 :root[data-style="bento"] .tile-spark path { fill: none; stroke: var(--tile-line); stroke-width: 2; stroke-linecap: round; }
+/* The rings and the lines draw themselves on arrival (15/12, Luca: «Sono sparite le animazioni sui cerchi e sui grafici»).
+   In Bento the condition ring is only the canvas, so it is uncovered along its arc by a conic mask from the start of the gauge
+   (131.7° on the canvas, 221.7° for CSS, a little earlier for the round cap) at the pace of gauge-draw, and beats when it
+   stops: an angle in a mask is the one property here that is not transform or opacity, animated once on one element. The
+   seven-day lines are uncovered from the left, like the waves of the bars (a dash on a line that does not scale its stroke
+   breaks into pieces), and the macro rings fill to their share. A held part (is-held) waits on the
+   first frame. */
+@property --gauge-reveal { syntax: "<angle>"; inherits: false; initial-value: 360deg; }
+:root[data-style="bento"] .condition-card .gauge-hero .gauge-lit {
+  -webkit-mask: conic-gradient(from 211.7deg, #000 var(--gauge-reveal), transparent 0);
+  mask: conic-gradient(from 211.7deg, #000 var(--gauge-reveal), transparent 0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-style="bento"] .gauge-hero.is-visible:not(.is-relit) .gauge-lit {
+    animation: gauge-reveal 2.5s cubic-bezier(.2, .75, .3, 1) both, gauge-lit-beat .6s cubic-bezier(.2, .8, .3, 1) 2.45s;
+  }
+  :root[data-style="bento"] .tile-spark.is-visible { animation: spark-reveal 2s cubic-bezier(.2, .75, .3, 1) both; }
+  .macro-rings.is-visible .macro-ring-arc { animation: macro-ring-draw 2.5s cubic-bezier(.2, .75, .3, 1) both; }
+}
+@keyframes gauge-reveal { from { --gauge-reveal: 0deg; } to { --gauge-reveal: 360deg; } }
+@keyframes gauge-lit-beat { 30% { transform: scale(1.06); } }
+@keyframes spark-reveal { from { clip-path: inset(-4px 100% -4px -4px); } to { clip-path: inset(-4px -4px -4px -4px); } }
+@keyframes macro-ring-draw { from { stroke-dasharray: 0 100; } }
 :root[data-style="bento"] .tile-burn { --tile-line: #ff8a1c; }
 :root[data-style="bento"] .tile:has(> a[href$="/salute/passi"]) { --tile-line: #2fd170; }
 :root[data-style="bento"] .tile:has(> a[href$="/salute/sonno"]) { --tile-line: #4fa8ff; }

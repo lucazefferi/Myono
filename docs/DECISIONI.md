@@ -1168,6 +1168,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-15 (7) — Il nuovo Bento: lo stile del mock, con l'anello aperto, i cartigli staccati e le linee dei sette giorni; Galassia resta com'è
 - 2026-12-15 (8) — «Non hai fatto questo allenamento» sotto gli avvisi con il bordo magenta
 - 2026-12-15 (9) — Su iPhone la schermata «Connessione non disponibile» solo quando la rete manca davvero, e l'app riprova da sola
+- 2026-12-15 (9) — In Bento l'anello della condizione si disegna di nuovo, le linee dei sette giorni e gli anelli dei macro si animano, e il cartiglio scorre con la sua scheda
 
 ### Mobile e integrazioni
 
@@ -62234,3 +62235,24 @@ riscrive senza ricopiarlo. `mobile/tests/offline-screen.test.mjs` legge lo Swift
 **Non fatto.** Android resta com'è: non ha mostrato il difetto, e la pagina offline è la stessa per tutti e due, quindi
 non dice «riprovo da solo» (su Android non sarebbe vero). Lo Swift qui non si compila: lo compila la build iOS del
 workflow mobile, e la prova sul telefono vero la fa Luca.
+## 2026-12-15 (9) — In Bento l'anello della condizione si disegna di nuovo, le linee dei sette giorni e gli anelli dei macro si animano, e il cartiglio scorre con la sua scheda
+
+Luca, con un video della v1.31.37 in Bento: *«Sono sparite le animazioni sui cerchi e sui grafici»*, e prima *«lo scorrimento
+carosello non si porta dietro le tessere del cartiglio come in galassia»*.
+
+- **L'anello della condizione** in Bento è solo la tela (l'arco SVG è nascosto, perché è un cerchio chiuso e Bento è aperto in
+  basso): la tela si accendeva a 2,45 secondi, quando l'arco di Galassia ha finito di disegnarsi, e fino ad allora non c'era
+  niente. Ora la tela si scopre lungo l'arco con una maschera conica (`--gauge-reveal`, dall'inizio del quadrante) al passo di
+  `gauge-draw`, e batte quando si ferma. È un angolo in una maschera, l'unica proprietà animata qui che non è `transform` né
+  `opacity`: una volta, su un elemento solo, come l'onda delle barre.
+- **Le linee dei sette giorni** si scoprono da sinistra (`spark-reveal`, un `clip-path`): un tratteggio su una linea con
+  `non-scaling-stroke` si spezzava in pezzi. Ogni linea è una figura (`data-when-seen`), quindi aspetta la sua scheda e rianima
+  quando ci si arriva.
+- **Gli anelli dei macro** non si erano mai disegnati: avevano `data-when-seen` e nessuna animazione. Ora si riempiono fino alla
+  loro quota (`macro-ring-draw`), in tutti e due gli stili.
+- **Il cartiglio**: in Bento la fila dei cartigli restava ferma mentre la scheda scorreva. Ora ogni scheda porta il suo
+  cartiglio e la sua icona, come in Galassia (`.home-tab-cut` e `.home-slide-ico`, nella geometria dei cartigli staccati), e il
+  cartiglio acceso della fila si spegne mentre si scorre.
+
+Prova: `TheNewBentoTest.eachCardCarriesItsTab` e `theRingsAndLinesDraw`, viste rosse sul foglio di prima.
+
