@@ -317,8 +317,9 @@ disegno di prova (DECISIONI 2026-12-15 (15)). **Ogni tessera ha la stessa aria s
 myono dice»*): il gettone `--neon-under`, in Galassia; un'altra tessera della Home non lo prende. **L'anello delle calorie non ha
 alone** (*«Elimina effetto neon, mantieni gradiente»*), e
 «Myono dice» porta le tre stelline nell'angolo (DECISIONI 2026-12-15 (5)).
-**In Galassia i pieni sono vetro** (14/11): un pieno nuovo entra nella lista del «vetro dei pieni» e dice il suo colore con
-`--vetro`, non si ridisegna da sé; lo spento resta fuori (`:not(:disabled)`). `GalassiaTest.theFillsAreGlass` li chiede alla cascata.
+**In Galassia i pieni sono vetro** (14/11), **e in Bento** (15/12): un pieno nuovo entra nella lista del «vetro dei pieni» e dice il suo colore con
+`--vetro`, non si ridisegna da sé; lo spento resta fuori (`:not(:disabled)`). **Dal 16/12 il vetro è lucido e liscio** (Luca: *«lucido
+ma liscio non bombato»*, *«riflesso netto»*): tinta piatta, riflesso netto sulla metà alta, niente bagliori radiali. `GalassiaTest.theFillsAreGlass` li chiede alla cascata.
 
 **La nota della diagnosi è una classe sola, `.coach-note`** (01/12, Luca: *«in font più piccolo, grigio e corsivo»*): sotto
 ogni testo scritto dal coach (dal 01/12 sera; la mattina solo dove il secondo controllo vedeva una diagnosi), in chat, nei

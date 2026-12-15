@@ -163,6 +163,35 @@ class APlanWritesEveryWeekTest {
         }
     }
 
+    /**
+     * La corsa cambia di settimana in settimana (16/12, Luca: «mette solo soglia e lungo, soglia lungo [...] una volta soglia,
+     * una volta ripetute, una volta easy run, una volta lungo»): la seduta dura gira fra soglia, ripetute e fartlek, la seconda
+     * non è mai la prima della stessa settimana, e una settimana sì e una no il primo lento chiude con gli allunghi.
+     */
+    @Test
+    @DisplayName("la corsa varia: la seduta dura gira, le due dure sono diverse, il lento con allunghi a settimane alterne")
+    void theRunVaries() {
+        for (int perWeek = 2; perWeek <= 5; perWeek++) {
+            List<Week> weeks = PlanWriter.write(spec(PlanPurpose.IMPROVE_SPORT, SportType.RUNNING, perWeek, 12));
+            List<PlanWriter.Workout> hard = all(weeks).stream().map(Session::workout)
+                    .filter(w -> PlanWriter.RUN_Q1_TURNS.contains(w) || PlanWriter.RUN_Q2_TURNS.contains(w)).toList();
+            assertThat(hard).as(perWeek + " corse").contains(PlanWriter.Workout.RUN_THRESHOLD, PlanWriter.Workout.RUN_INTERVALS,
+                    PlanWriter.Workout.RUN_FARTLEK);
+            for (Week week : weeks) {
+                List<PlanWriter.Workout> ofWeek = week.sessions().stream().map(Session::workout)
+                        .filter(w -> PlanWriter.RUN_Q1_TURNS.contains(w) || PlanWriter.RUN_Q2_TURNS.contains(w)).toList();
+                assertThat(ofWeek).as(perWeek + " corse, settimana " + week.number()).doesNotHaveDuplicates();
+            }
+            if (perWeek >= 3) {
+                assertThat(all(weeks)).extracting(Session::workout).as(perWeek + " corse")
+                        .contains(PlanWriter.Workout.RUN_STRIDES, PlanWriter.Workout.RUN_EASY);
+            }
+            if (perWeek >= 4) {
+                assertThat(hard).as(perWeek + " corse").contains(PlanWriter.Workout.RUN_HILLS);
+            }
+        }
+    }
+
     @Test
     @DisplayName("migliorare nella corsa: il volume sale piano, scarica, e non passa il tetto")
     void theRunningVolumeRisesSlowly() {

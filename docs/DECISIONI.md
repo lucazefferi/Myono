@@ -672,6 +672,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-12 (14) — La proposta di un piano, mesi e settimane in un carosello ciascuno; ogni allenamento una tessera
 - 2026-12-12 (15) — «Nuovo piano»: una tessera spuntata chiede «Quante volte a settimana?» al posto del nome, e le volte entrano con un battito
 - 2026-12-16 (1) — «Nuovo piano»: i km della settimana più carica in un passo loro, «Indietro» dalla proposta torna all'ultimo passo, l'attesa animata anche per il piano, il microfono negli esercizi preferiti
+- 2026-12-16 (2) — La corsa del piano varia di settimana in settimana, e il WOD non sta mai il giorno dopo dorsali pesanti
 - 2026-12-13 (1) — La mappa dei muscoli è il disegno di Luca: piatta sulla carta dal verde salvia al rosso, striata in grande al tocco
 - 2026-12-13 (2) — Le figure piatte della mappa hanno un nome nuovo: il telefono teneva la sagoma bianca di prima sotto i muscoli nuovi
 - 2026-12-13 (4) — «Attività recenti»: nel blocco della palestra le sagome dei muscoli al posto del tonnellaggio
@@ -1170,6 +1171,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-15 (5) — L'anello delle calorie senza alone; in Galassia l'alone del Feed sotto la condizione e sotto «Myono dice», che porta le stelline
 - 2026-12-15 (6) — Via la carta «Ciao, Davide»: in cima alla Home resta la data, piccola
 - 2026-12-15 (7) — Il nuovo Bento: lo stile del mock, con l'anello aperto, i cartigli staccati e le linee dei sette giorni; Galassia resta com'è
+- 2026-12-16 (3) — I bottoni pieni sono vetro lucido e liscio, con il riflesso netto, in Bento e in Galassia
 - 2026-12-15 (8) — «Non hai fatto questo allenamento» sotto gli avvisi con il bordo magenta
 - 2026-12-15 (9) — Su iPhone la schermata «Connessione non disponibile» solo quando la rete manca davvero, e l'app riprova da sola
 - 2026-12-15 (10) — In Bento l'anello della condizione si disegna di nuovo, le linee dei sette giorni e gli anelli dei macro si animano, e il cartiglio scorre con la sua scheda
@@ -62428,4 +62430,49 @@ frasi del piano («Metto in fila le settimane», «Scelgo le sedute di ogni gior
 Non fatto, e detto a Luca: la corsa del piano è sempre soglia e lungo con due corse a settimana (`PlanWriter.enduranceShape`: la
 prima qualità è sempre la soglia, le ripetute arrivano solo con quattro corse), e la nota del piano non capisce un'alternanza fra
 settimane («una settimana soglia e una ripetute»: `PlanWishes` conosce solo regole sui giorni) e la ignora senza dirlo. La
-rotazione delle sedute di corsa è una regola di allenamento: la decide Davide, ed è proposta, non scritta.
+rotazione delle sedute di corsa è una regola di allenamento: la decide Davide, ed è proposta, non scritta. **La rotazione è fatta
+nella (2) dello stesso giorno, con il sì di Luca alla proposta; la nota che capisce un'alternanza no, è il lavoro dopo.**
+
+## 2026-12-16 (2) — La corsa del piano varia di settimana in settimana, e il WOD non sta mai il giorno dopo dorsali pesanti
+
+**Prima.** Luca, sul piano di corsa: *«mi sembra sempre uguale, mette solo soglia e lungo, soglia lungo, soglia lungo, invece no,
+soprattutto nella corsa bisogna variare un po', una volta soglia, una volta ripetute, una volta easy run, una volta lungo»*. Era
+così per costruzione: in `PlanWriter.workoutFor` la prima seduta dura era sempre la soglia e la seconda sempre le ripetute, che
+arrivavano solo da quattro corse a settimana; cambiavano soltanto i numeri, per livello. Con due o tre corse le ripetute non
+c'erano mai, e fartlek, salite e allunghi non esistevano.
+
+**Ora** (proposta di Claude, *«Proposta corsa ok»* di Luca):
+- **la seduta dura gira ogni settimana**: soglia, ripetute, fartlek (`RUN_Q1_TURNS`); la seconda, da quattro corse, gira fra
+  ripetute, salite e soglia (`RUN_Q2_TURNS`), sfasata, così le due dure della stessa settimana non sono mai uguali;
+- **una settimana sì e una no il primo lento chiude con sei allunghi** da 20″ (`RUN_STRIDES`, `Role.STRIDES`);
+- tre sedute nuove con i loro blocchi (`PlannedSessionCards`) e le loro frasi: **fartlek** (8, 10 o 12 minuti veloci a un passo
+  appena sotto la soglia, `FARTLEK_OFFSET`), **salite** (6, 8 o 10 da 60″, giù camminando) e **facile con allunghi**;
+- fartlek e salite valgono i km della soglia del loro livello (`qualityKm`): il riscaldamento, i minuti facili e le discese sono
+  corsa anche loro, e con meno km la settimana scendeva sotto quella prima (`theRunningVolumeRisesSlowly` lo ha visto).
+
+**La conciliazione delle sedute pesanti** (Luca: *«verifica che non intacchi il meccanismo importantissimo di conciliazione [...]
+squat oggi e ripetute domani, ma anche per braccia tipo dorsali pesanti oggi e calisthenics o crossfit con sbarra domani»*):
+- **le gambe reggono**: fartlek e salite entrano in `MixedWeeks.WANTS_FRESH_LEGS`, quindi il giorno dopo gambe pesanti costano
+  come le ripetute e la soglia;
+- **le braccia avevano un buco**, trovato dalla prova nuova: dopo il busto pesante costava solo il nuoto duro, e in un piano con
+  corsa, palestra e CrossFit la settimana 2 metteva `GYM_HEAVY_UPPER` e il giorno dopo il WOD. Ora il WOD è in `HEAVY_UPPER`
+  (tira alla sbarra, quindi pesa sul busto il giorno dopo) e in `WANTS_FRESH_UPPER`, con il costo delle gambe
+  (`FRESH_UPPER_AFTER_HEAVY`, 30). `AMixedPlanFitsTogetherTest.theHeavyDaysAreKeptApartForLegsAndArms` è rossa sul codice di prima.
+- La calisthenics è un luogo della palestra (`GymPlace.CALISTHENICS`), quindi le sue sedute sono palestra: dopo un busto pesante
+  le tiene lontane la regola dello stesso distretto pesante due giorni di fila, che c'era già.
+
+**Non fatto.** La nota del piano che capisce «alterna soglia e ripetute» o «niente ripetute» (i riquadri per disciplina, mock
+prima); il piano che si adatta ai risultati delle sedute fatte (passi e carico). Un'arrampicata scritta in «Altro» non conta come
+busto pesante: la seduta di uno sport scritto a mano non dice quali distretti carica.
+
+## 2026-12-16 (3) — I bottoni pieni sono vetro lucido e liscio, con il riflesso netto, in Bento e in Galassia
+
+**Prima.** Il vetro dei pieni (2026-11-14) aveva due bagliori ad angolo e uno interno, e si leggeva bombato: Luca, *«I bottoni di
+azione falli effetto vetro lucido ma liscio non bombato, su tutta l'app per tutti i dispositivi»*; viste le due varianti, *«Bottoni
+lucidi riflesso netto»* (la A).
+
+**Ora** la regola del «vetro dei pieni» in `app.css`, una sola per Bento e Galassia: una tinta piatta del colore (`--vetro` al 30%
+sul nero), **il riflesso netto sulla metà alta** (un gradiente che si ferma al 49% e riparte trasparente al 50%), il bordo nel
+colore, un filo di luce in alto e un alone corto. Niente `radial-gradient`: `GalassiaTest.assertGlass` lo chiede alla cascata.
+Lo spento resta spento.
+

@@ -94,6 +94,25 @@ public final class PlanWriter {
     static final int THRESHOLD_OFFSET = 25;
     static final int INTERVALS_OFFSET = 10;
     static final int PROGRESSIVE_END_OFFSET = 55;
+    /** The fast minute of a fartlek: a little quicker than the threshold (16/12). */
+    static final int FARTLEK_OFFSET = 15;
+    /** How many fast minutes in a fartlek, and how many hill repeats, by level. */
+    static final int[] FARTLEK_REPS = {8, 10, 12};
+    static final int[] HILL_REPS = {6, 8, 10};
+    /** The threshold by level: repeats and minutes each. */
+    static final int[][] THRESHOLD_TABLE = {{3, 8}, {3, 10}, {4, 10}};
+
+    /**
+     * The kilometres of a hard run of the rotation: those of the threshold at that level, so the fartlek and the hills
+     * (whose warm-up, easy minutes and downhills are running too) do not make a week shorter than the one before (16/12).
+     */
+    static BigDecimal qualityKm(Spec spec, int level) {
+        int[] row = THRESHOLD_TABLE[level];
+        return km(4 + row[0] * row[1] * 60.0 / (spec.flatPace() + THRESHOLD_OFFSET), 4, 20);
+    }
+
+    /** The strides after an easy run. */
+    static final int STRIDES = 6;
 
     /**
      * I cento metri in vasca di chi non li ha detti (DA-FARE §60): lo stesso ripiego dei modelli delle schede
@@ -380,6 +399,12 @@ public final class PlanWriter {
         RUN_PROGRESSIVE(SportType.RUNNING, SessionKind.QUALITY, true),
         RUN_WALK(SportType.RUNNING, SessionKind.EASY_RUN, false),
         RUN_TEST(SportType.RUNNING, SessionKind.QUALITY, true),
+        /** Changes of pace, one minute fast and one easy (16/12, the run's rotation). */
+        RUN_FARTLEK(SportType.RUNNING, SessionKind.QUALITY, true),
+        /** Short hill repeats (16/12, the run's rotation). */
+        RUN_HILLS(SportType.RUNNING, SessionKind.QUALITY, true),
+        /** An easy run closed by strides (16/12): every other week in place of the first easy run. */
+        RUN_STRIDES(SportType.RUNNING, SessionKind.EASY_RUN, false),
         RUN_STRENGTH(SportType.STRENGTH, SessionKind.STRENGTH, false),
         SWIM_EASY(SportType.SWIMMING, null, false),
         SWIM_LONG(SportType.SWIMMING, null, false),
@@ -459,7 +484,7 @@ public final class PlanWriter {
     /** Il posto di una seduta nella settimana, prima di sapere quale seduta e'. */
     private enum Role {
         TEST(0), OWN(1), Q1(1), SOFT(1), LONG(2), PRE_RACE(2), STRENGTH(3), REHAB(3), POWER(3),
-        RUN(4), Q2(5), EASY(6), MOBILITY(7);
+        RUN(4), Q2(5), EASY(6), STRIDES(6), MOBILITY(7);
 
         /** Chi resta quando i giorni liberi sono meno delle sedute: prima i numeri bassi. */
         private final int keep;
@@ -783,6 +808,13 @@ public final class PlanWriter {
                 roles.set(at, Role.REHAB);
             }
         }
+        // Every other week the first easy run closes with strides (16/12, Luca: «soprattutto nella corsa bisogna variare»).
+        if (frame.quality() > 0 && frame.number() % 2 == 0) {
+            int at = roles.indexOf(Role.EASY);
+            if (at >= 0) {
+                roles.set(at, Role.STRIDES);
+            }
+        }
         return roles;
     }
 
@@ -894,11 +926,10 @@ public final class PlanWriter {
             case RUN_LONG -> run(day, workout, sport, km(Math.min(perSession(spec) * f * 1.6,
                     spec.weeklyKm().doubleValue() * f * 0.45), 5, 30), spec.flatPace() + LONG_OFFSET);
             case RUN_THRESHOLD -> {
-                int[][] table = {{3, 8}, {3, 10}, {4, 10}};
-                int reps = table[level][0];
-                int minutes = table[level][1];
+                int reps = THRESHOLD_TABLE[level][0];
+                int minutes = THRESHOLD_TABLE[level][1];
                 int pace = spec.flatPace() + THRESHOLD_OFFSET;
-                BigDecimal total = km(4 + reps * minutes * 60.0 / pace, 4, 20);
+                BigDecimal total = qualityKm(spec, level);
                 yield new Session(day, sport, workout.kind(), workout, total, null,
                         List.of(reps, minutes, mmss(pace), 60));
             }
@@ -908,6 +939,19 @@ public final class PlanWriter {
                 BigDecimal total = km(4 + row[0] * (row[1] / 1000.0 + 0.2), 4, 20);
                 yield new Session(day, sport, workout.kind(), workout, total, null,
                         List.of(row[0], thousands(row[1]), mmss(spec.flatPace() + INTERVALS_OFFSET), row[2]));
+            }
+            case RUN_FARTLEK -> {
+                int reps = FARTLEK_REPS[level];
+                int pace = spec.flatPace() + FARTLEK_OFFSET;
+                yield new Session(day, sport, workout.kind(), workout, qualityKm(spec, level), null, List.of(reps, mmss(pace)));
+            }
+            case RUN_HILLS -> new Session(day, sport, workout.kind(), workout, qualityKm(spec, level), null,
+                    List.of(HILL_REPS[level]));
+            case RUN_STRIDES -> {
+                BigDecimal km = km(perSession(spec) * f * 0.9, 3, 25);
+
+                yield new Session(day, sport, workout.kind(), workout, km, null,
+                        List.of(km, mmss(spec.flatPace() + EASY_OFFSET), STRIDES));
             }
             case RUN_PROGRESSIVE -> {
                 BigDecimal total = km(perSession(spec) * f, 4, 16);
@@ -1022,6 +1066,14 @@ public final class PlanWriter {
      * three kinds of work for the family, the gym over two cards.
      */
     static final int RUN_TURNS = 3;
+
+    /**
+     * The hard run of a week turns (16/12, Luca: «una volta soglia, una volta ripetute»; until then the threshold every week,
+     * and the intervals only from four runs): threshold, intervals, changes of pace. The second hard run, from four runs a
+     * week, is never the same as the first in the same week.
+     */
+    static final List<Workout> RUN_Q1_TURNS = List.of(Workout.RUN_THRESHOLD, Workout.RUN_INTERVALS, Workout.RUN_FARTLEK);
+    static final List<Workout> RUN_Q2_TURNS = List.of(Workout.RUN_INTERVALS, Workout.RUN_HILLS, Workout.RUN_THRESHOLD);
     static final int POWER_TURNS = 2;
 
     /** Which turn of a family's gym or run a week has: its words are {@code planFamily.<family>.<run|power>[.<n>]}. */
@@ -1104,8 +1156,9 @@ public final class PlanWriter {
                 default -> Workout.HYB_AEROBIC;
             };
             default -> switch (role) {
-                case Q1 -> Workout.RUN_THRESHOLD;
-                case Q2 -> Workout.RUN_INTERVALS;
+                case Q1 -> RUN_Q1_TURNS.get((frame.number() - 1) % RUN_Q1_TURNS.size());
+                case Q2 -> RUN_Q2_TURNS.get((frame.number() - 1) % RUN_Q2_TURNS.size());
+                case STRIDES -> gentle ? Workout.RUN_WALK : Workout.RUN_STRIDES;
                 case SOFT -> Workout.RUN_PROGRESSIVE;
                 case TEST -> Workout.RUN_TEST;
                 case LONG -> gentle ? Workout.RUN_WALK : Workout.RUN_LONG;

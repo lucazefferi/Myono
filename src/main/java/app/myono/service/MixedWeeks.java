@@ -182,13 +182,19 @@ final class MixedWeeks {
             Workout.GYM_LEGS,
             Workout.HYB_STRENGTH, Workout.HYB_METCON, Workout.HYB_COMPROMISED, Workout.HYB_WOD, Workout.HYB_TEST);
 
-    /** Il giorno dopo pesa su spalle e braccia: la palestra pesante (intera o di busto) o di volume, che non è solo gambe. */
+    /**
+     * Il giorno dopo pesa su spalle e braccia: la palestra pesante (intera o di busto) o di volume, che non è solo gambe, e dal
+     * 16/12 il WOD, che tira alla sbarra (Luca: «dorsali pesanti oggi e calisthenics o crossfit con sbarra domani»).
+     */
     static final Set<Workout> HEAVY_UPPER = EnumSet.of(Workout.GYM_HEAVY, Workout.GYM_HEAVY_UPPER, Workout.GYM_TEST,
-            Workout.GYM_VOLUME, Workout.HYB_STRENGTH);
+            Workout.GYM_VOLUME, Workout.HYB_STRENGTH, Workout.HYB_WOD);
 
-    /** Le sedute che chiedono gambe fresche: le ripetute, la soglia, il lungo, le salite. */
+    /** Le sedute che chiedono braccia fresche: il WOD, con la sbarra (16/12). */
+    static final Set<Workout> WANTS_FRESH_UPPER = EnumSet.of(Workout.HYB_WOD);
+
+    /** Le sedute che chiedono gambe fresche: le ripetute, la soglia, il fartlek, il lungo, le salite (16/12: anche di corsa). */
     static final Set<Workout> WANTS_FRESH_LEGS = EnumSet.of(Workout.RUN_INTERVALS, Workout.RUN_THRESHOLD,
-            Workout.RUN_PROGRESSIVE, Workout.RUN_TEST, Workout.RUN_LONG, Workout.HIKE_HILLS, Workout.HIKE_LONG,
+            Workout.RUN_FARTLEK, Workout.RUN_HILLS, Workout.RUN_PROGRESSIVE, Workout.RUN_TEST, Workout.RUN_LONG, Workout.HIKE_HILLS, Workout.HIKE_LONG,
             Workout.HIKE_TEST, Workout.WALK_BRISK);
 
     /** Il nuoto intenso: a ritmo, veloce, il test, e il lungo. */
@@ -199,6 +205,8 @@ final class MixedWeeks {
     static final double FRESH_LEGS_AFTER_HEAVY = 30;
     /** Il nuoto intenso il giorno dopo la palestra pesante sopra: la seconda regola di Luca. */
     static final double SWIM_AFTER_UPPER = 30;
+    /** Il WOD il giorno dopo la palestra pesante sopra: le braccia come le gambe (16/12). */
+    static final double FRESH_UPPER_AFTER_HEAVY = 30;
     /** Due sedute dure di fila, di qualunque disciplina. */
     static final double HARD_AFTER_HARD = 15;
     /**
@@ -778,6 +786,9 @@ final class MixedWeeks {
             }
             if (upperHeavy(before) && INTENSE_SWIM.contains(today.workout())) {
                 cost += SWIM_AFTER_UPPER;
+            }
+            if (upperHeavy(before) && WANTS_FRESH_UPPER.contains(today.workout())) {
+                cost += FRESH_UPPER_AFTER_HEAVY;
             }
             if (hard(before) && hard(today)) {
                 cost += HARD_AFTER_HARD;
