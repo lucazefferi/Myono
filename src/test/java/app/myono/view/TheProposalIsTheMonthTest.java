@@ -89,6 +89,10 @@ class TheProposalIsTheMonthTest {
         String page = page();
         assertThat(page).containsPattern("action=\"/piani/conferma\"[^>]*>\\s*<button[^>]*>Sì, metti a calendario")
                 .containsPattern("<a [^>]*href=\"/piani/nuovo\\?riprendi=&amp;cambia=\"[^>]*>\\s*No, cambio qualcosa\\s*</a>")
+                // 16/12, Luca: «se quando arrivo alla proposta finale faccio indietro mi riporta all'inizio»: la pila di
+                // indietro.js vinceva sul collegamento, e la pagina sotto era il modulo aperto da capo.
+                .containsPattern("<a [^>]*data-back-exact[^>]*href=\"/piani/nuovo\\?riprendi=&amp;cambia=\"")
+                .containsPattern("<a class=\"back-link\" data-back-exact href=\"/piani/nuovo\\?riprendi=\"")
                 .doesNotContain("/piani/proposta/cambia")
                 .doesNotContain("name=\"parole\"")
                 .doesNotContain("plan-proposal-change");

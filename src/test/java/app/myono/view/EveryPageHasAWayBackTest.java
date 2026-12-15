@@ -85,7 +85,8 @@ class EveryPageHasAWayBackTest {
             if (WITHOUT_ONE.contains(name) || name.startsWith("onboarding/")) {
                 continue;
             }
-            if (!stripComments(Files.readString(file)).contains("fragments/back-link :: back(")) {
+            String page = stripComments(Files.readString(file));
+            if (!page.contains("fragments/back-link :: back(") && !page.contains("fragments/back-link :: backExact(")) {
                 without.add(name);
             }
         }

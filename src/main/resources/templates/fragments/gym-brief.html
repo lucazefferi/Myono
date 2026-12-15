@@ -92,9 +92,21 @@
 <th:block th:fragment="preferences(quiet)">
     <label for="plan-gym-preferences" th:class="${quiet} ? 'sr-only' : 'plan-q'" th:text="#{plan.brief.preferences}">Exercises you
         want or do not want</label>
-    <textarea id="plan-gym-preferences" name="gymPreferences" rows="2"
-              th:maxlength="${T(app.myono.dto.TextLimits).GYM_PREFERENCES}"
-              th:placeholder="#{plan.brief.preferences.hint}" th:text="${gymForm.gymPreferences}"></textarea>
+    <!--/* Con il microfono, come la nota del piano (16/12, Luca: «Il box che chiede se ci sono esercizi che voglio non ha il
+         microfono per poter inserire voce»). */-->
+    <span class="replan-field plan-note-field">
+        <textarea id="plan-gym-preferences" name="gymPreferences" rows="3"
+                  th:maxlength="${T(app.myono.dto.TextLimits).GYM_PREFERENCES}"
+                  th:placeholder="#{plan.brief.preferences.hint}" th:text="${gymForm.gymPreferences}"></textarea>
+        <button type="button" class="replan-mic" data-dictate hidden
+                th:attr="aria-label=#{replan.dictate},data-listening-label=#{replan.dictateStop}">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                 stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="3" width="6" height="11" rx="3"/>
+                <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
+            </svg>
+        </button>
+    </span>
 </th:block>
 
 </body>

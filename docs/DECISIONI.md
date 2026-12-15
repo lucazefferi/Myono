@@ -671,6 +671,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-12 (13) — La proposta di un piano dice ogni giorno: la legenda sopra, il fumetto toccando un giorno, le settimane sotto; e uno sport scritto varia
 - 2026-12-12 (14) — La proposta di un piano, mesi e settimane in un carosello ciascuno; ogni allenamento una tessera
 - 2026-12-12 (15) — «Nuovo piano»: una tessera spuntata chiede «Quante volte a settimana?» al posto del nome, e le volte entrano con un battito
+- 2026-12-16 (1) — «Nuovo piano»: i km della settimana più carica in un passo loro, «Indietro» dalla proposta torna all'ultimo passo, l'attesa animata anche per il piano, il microfono negli esercizi preferiti
 - 2026-12-13 (1) — La mappa dei muscoli è il disegno di Luca: piatta sulla carta dal verde salvia al rosso, striata in grande al tocco
 - 2026-12-13 (2) — Le figure piatte della mappa hanno un nome nuovo: il telefono teneva la sagoma bianca di prima sotto i muscoli nuovi
 - 2026-12-13 (4) — «Attività recenti»: nel blocco della palestra le sagome dei muscoli al posto del tonnellaggio
@@ -62398,3 +62399,33 @@ più dopo cinque secondi: resta, e toccandolo apre le notifiche (è parte del co
 Non fatto: i pallini contano tutte le giornate del carosello (sette con il piano di prova), senza un tetto; se diventano troppi
 si decide. Il nome dell'app d'origine sopra i grafici (*«Salute + Garmin»*) è rimandato (*«Ignora il nome di origine per ora»*):
 le pagine dicono solo «Salute» o «Health Connect».
+
+## 2026-12-16 (1) — «Nuovo piano»: i km della settimana più carica in un passo loro, «Indietro» dalla proposta torna all'ultimo passo, l'attesa animata anche per il piano, il microfono negli esercizi preferiti
+
+Luca, creando un piano: *«la schermata dei chilometri massimi a settimana nella corsa continua a non capirsi che c'è una voce da
+aggiungere sotto»*, *«Se quando arrivo alla proposta finale faccio indietro mi riporta all'inizio, invece indietro deve sempre
+riportarti allo step prima salvato»*, *«devo vedere l'animazione di creazione uguale a quella quando si creano le schede, anche per
+il piano»*, e *«Il box che chiede se ci sono esercizi che voglio non ha il microfono»*.
+
+**I km.** Il passo della corsa aveva i due passi al km e, sotto la piega dello schermo, la casella dei km della settimana più
+carica: sul telefono non si vedeva. Ora è un passo suo, il 12, con la domanda come titolo («Quanti km nella tua settimana più
+carica?»); i passi dopo scalano di uno, e sono ventiquattro (`PlanBookController.LAST_STEP`, i rifiuti delle schede portano al 14).
+
+**Indietro dalla proposta.** La causa era la pila di `indietro.js`: la pagina prima della proposta, nella pila, era `/piani/nuovo`
+senza parametri, che si apre al passo 1. Il collegamento «Indietro» della proposta e «No, cambio qualcosa» portano
+`data-back-exact` (`fragments/back-link :: backExact`): al tocco la pila mette la loro destinazione, `/piani/nuovo?riprendi`, al
+posto della pagina sotto (`tornaA`, provata in `mobile/tests/indietro.test.mjs`), e il server riapre l'ultimo passo con le
+risposte. Anche il gesto del telefono, che tocca lo stesso collegamento.
+
+**L'attesa.** «Visiona proposta del piano» manda una pagina intera, non una richiesta HTMX, quindi la schermata d'attesa delle
+schede (`proposal-wait :: screen`) non poteva accendersi da sé: `plan-new.js` la accende con `is-on` quando l'invio parte
+davvero (non se la validazione lo ferma), e la spegne tornando con `pageshow`. Con `planWait` ha il calendario come icona e le
+frasi del piano («Metto in fila le settimane», «Scelgo le sedute di ogni giorno»).
+
+**Il microfono.** La casella degli esercizi preferiti è dentro `replan-field` con il microfono della nota del piano
+(`data-dictate`), come ogni casella che si detta.
+
+Non fatto, e detto a Luca: la corsa del piano è sempre soglia e lungo con due corse a settimana (`PlanWriter.enduranceShape`: la
+prima qualità è sempre la soglia, le ripetute arrivano solo con quattro corse), e la nota del piano non capisce un'alternanza fra
+settimane («una settimana soglia e una ripetute»: `PlanWishes` conosce solo regole sui giorni) e la ignora senza dirlo. La
+rotazione delle sedute di corsa è una regola di allenamento: la decide Davide, ed è proposta, non scritta.

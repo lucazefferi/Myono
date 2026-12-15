@@ -22866,6 +22866,8 @@ details.plan-create-exercise-card[data-block-kind][open] {
 /* L'attesa di htmx: nascosta finché la richiesta non parte (htmx mette htmx-request sull'attesa stessa). */
 .proposal-wait.htmx-indicator { display: none; }
 .proposal-wait.htmx-indicator.htmx-request { display: flex; opacity: 1; }
+/* The plan's wait (16/12): a whole-page post, so plan-new.js turns it on when the form really leaves. */
+.proposal-wait.htmx-indicator.is-on { display: flex; opacity: 1; }
 .proposal-wait-inner { display: flex; flex-direction: column; align-items: center; gap: 16px; max-width: 320px; }
 .proposal-wait-brand .logo-mark { height: 28px; }
 .proposal-wait-art { position: relative; display: grid; place-items: center; width: 232px; height: 232px; margin: 8px 0; }

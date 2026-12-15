@@ -23,5 +23,10 @@
 <a th:fragment="back(destination)" class="back-link" th:href="${destination}" th:text="#{nav.back}">
     Back
 </a>
+<!--/* Il collegamento che sa la strada meglio della pila (16/12): «Indietro» dalla proposta di un piano riapre il modulo
+     all'ultimo passo, non come si era aperto la prima volta (indietro.js, data-back-exact). */-->
+<a th:fragment="backExact(destination)" class="back-link" data-back-exact th:href="${destination}" th:text="#{nav.back}">
+    Back
+</a>
 </body>
 </html>

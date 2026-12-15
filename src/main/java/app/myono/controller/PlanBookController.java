@@ -984,7 +984,7 @@ public class PlanBookController {
     }
 
     /** The last step of «Nuovo piano»: the summary and «Visiona proposta del piano» (one question per step since 12/12). */
-    static final int LAST_STEP = 23;
+    static final int LAST_STEP = 24;
 
     /** «La gara nuova»: its name and day. */
     static final int STEP_NEW_RACE = 3;
@@ -1000,8 +1000,8 @@ public class PlanBookController {
             java.util.Map.entry("trainingPlan.error.times", 5),
             java.util.Map.entry("trainingPlan.error.duration", 7),
             java.util.Map.entry("trainingPlan.error.noDays", 9),
-            java.util.Map.entry("trainingPlan.error.cards", 13),
-            java.util.Map.entry("trainingPlan.error.cards.tooMany", 13),
+            java.util.Map.entry("trainingPlan.error.cards", 14),
+            java.util.Map.entry("trainingPlan.error.cards.tooMany", 14),
             java.util.Map.entry("trainingPlan.error.tooMany", LAST_STEP),
             java.util.Map.entry("trainingPlan.error.incomplete", LAST_STEP),
             java.util.Map.entry("event.error.tooFast", LAST_STEP));

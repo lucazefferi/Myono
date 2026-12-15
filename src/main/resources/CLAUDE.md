@@ -707,13 +707,13 @@ perche' cambiano con gli scopi scelti.
   proposta»). Il passo 1 resta nel markup con `is-away`, nascosto solo sotto `@media (scripting: enabled)`: la freccia lo
   riporta senza una richiesta (`data-replan-back`, `app.js`), e senza script si vedono tutti e due.
 - **«Nuovo piano» è a passi dal 30/11, e dal 12/12 una domanda per passo** (`training/plan-new.html`, `static/js/plan-new.js`;
-  Luca: *«OGNI STEP DEVE AVERE UN SOLO BLOCCO»*): ventitré `fieldset.plan-step` numerati in un modulo solo, e ci sono solo quelli
+  Luca: *«OGNI STEP DEVE AVERE UN SOLO BLOCCO»*): ventiquattro `fieldset.plan-step` (dal 16/12, con i km della settimana più carica in un passo loro) numerati in un modulo solo, e ci sono solo quelli
   che le scelte chiedono (`stepsOf`: niente passo dentro una parte `[hidden]`). **Un passo con una scelta sola va avanti al
   tocco** (`data-plan-step-auto`, anche toccando la scelta già accesa); **ogni passo è una voce della storia del browser**:
   la freccia, «Indietro», il gesto del telefono (che tocca `a.back-link`, `indietro.js`) e quello del browser tornano al
   passo prima, mai all'inizio, e dal passo 1 si esce; **le risposte stanno in sessionStorage** e tornano su una pagina
   ricaricata o tornata indietro, mai quando il server ha già rimesso il modulo (un rifiuto, il ritorno dalla proposta, che
-  apre l'ultimo passo, con la freccia e con «No, cambio qualcosa»). La corsa è un passo suo, aperto, non una piega. **Una tessera spuntata dice «Quante volte a settimana?» al posto del nome**, e il selettore delle volte entra con un battito (12/12): il nome resta, nascosto alla vista, per il lettore di schermo. Un passo
+  apre l'ultimo passo, con la freccia e con «No, cambio qualcosa»). **Dal 16/12 la proposta torna lì anche con la pila**: i suoi due collegamenti portano `data-back-exact` (sotto, `static/CLAUDE.md`), o la pila tornava a `/piani/nuovo` nudo, sul passo 1. **E «Visiona proposta del piano» accende l'attesa delle schede** (`proposal-wait :: screen` con `planWait`, `is-on` da `plan-new.js`): l'invio è una pagina intera, e senza l'attesa lo schermo restava fermo per tutto il calcolo. La corsa è un passo suo, aperto, non una piega. **Una tessera spuntata dice «Quante volte a settimana?» al posto del nome**, e il selettore delle volte entra con un battito (12/12): il nome resta, nascosto alla vista, per il lettore di schermo. Un passo
   nuovo prende un numero, e se un rifiuto lo riapre entra nella tabella (`TheNewPlanStepsTest` legge i numeri dalla pagina).
   Un modulo solo, e **il passo lontano lo nasconde una classe** (`is-away`, con `inert`), **mai `[hidden]`**: le parti nascoste da
   una scelta spengono i loro campi, e un passo che si spegnesse uguale non manderebbe le sue risposte. Il riepilogo
