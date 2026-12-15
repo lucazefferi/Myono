@@ -3753,6 +3753,7 @@ body button.keyboard-done.is-android:active { background: #4a5151; }
   prendono lo stesso fondo e lo stesso inchiostro: sono una scatola sola.
 */
 .ai-feedback-box {
+  position: relative;
   margin-top: 8px;
   padding: 16px 16px;
   border-radius: 14px;
@@ -3765,9 +3766,12 @@ body button.keyboard-done.is-android:active { background: #4a5151; }
 .ai-feedback-box .box-advice-when { color: color-mix(in srgb, var(--on-accent) 72%, transparent); }
 /* Un collegamento nel testo del coach e' nell'accento per la regola di casa: sul fondo pieno sparirebbe. */
 .ai-feedback-box a { color: var(--on-accent); text-decoration: underline; }
+/* Le tre stelline del coach nell'angolo, che brillano (Luca, 15/12: «metti icona stelline che brillano»); il testo lascia loro il posto. */
+.ai-feedback-stars { position: absolute; top: 8px; right: 8px; pointer-events: none; }
+.ai-feedback-stars .ico { display: block; width: 24px; height: 24px; }
 .ai-feedback-box > .ai-feedback-body {
   margin-top: 0;
-  padding: 0;
+  padding: 0 24px 0 0;
   border: none;
   background: none;
   border-radius: 0;
@@ -22429,20 +22433,11 @@ details.plan-create-exercise-card[data-block-kind][open] {
    come condizione di ora, con alone»): da 5 e 5,5 a 8,5 e 9, con FILO in app.js. */
 :root[data-style="galassia"] .gauge-hero .gauge-track { stroke-width: 8.5; stroke: color-mix(in srgb, var(--ink) 6%, transparent); }
 :root[data-style="galassia"] .gauge-hero .gauge-arc { stroke-width: 9; }
-/* L'anello delle calorie, sottile e acceso (14/11, lo scambio qui sopra): il tratto da 2,3 a 1,15, e l'alone nei colori dei suoi
-   archi, il filtro #kcalAlone del frammento, su un gruppo fuori dalla maschera. Il filtro arriva a disegno finito (2,5 secondi,
-   come kcal-draw): sugli archi che la maschera scopre sarebbe una sfocatura per fotogramma, quello che il commento in cima a
-   questo blocco vieta («niente che si ridipinga»). A riposo, e senza animazioni, c'e'. Ridisegnato dal selettore (Bento →
-   Galassia, is-relit da myonoAnello.riaccendi) si accende subito, come la tela della condizione. */
+/* L'anello delle calorie, sottile (14/11, lo scambio qui sopra): il tratto da 2,3 a 1,15. Senza alone dal 15/12 (Luca: «Elimina effetto
+   neon, mantieni gradiente e sfumatura tra i colori»): restano i due colori e le sfumature fra loro. */
 :root[data-style="galassia"] .kcal-ring circle,
 :root[data-style="galassia"] .kcal-ring path { stroke-width: 1.15; }
 :root[data-style="galassia"] .kcal-ring .kcal-reveal { stroke-width: 8; }
-:root[data-style="galassia"] .kcal-ring-glow { filter: url(#kcalAlone); }
-@media (prefers-reduced-motion: no-preference) {
-  :root[data-style="galassia"] .tile-burn.is-visible .kcal-ring-glow { animation: kcal-accende 2.5s step-end; }
-  :root[data-style="galassia"] .tile-burn.is-relit .kcal-ring-glow { animation: none; }
-}
-@keyframes kcal-accende { from { filter: none; } }
 /* Il puntino della condizione si accende nel suo colore. */
 :root[data-style="galassia"] .readiness-left .gauge-state::before { box-shadow: 0 0 4px var(--dot), 0 0 10px var(--dot); }
 :root[data-style="galassia"] .readiness-left .gauge-state { --dot: var(--condition-unknown); }
@@ -22500,10 +22495,8 @@ details.plan-create-exercise-card[data-block-kind][open] {
     linear-gradient(to top right, var(--accent-2), var(--accent)) border-box;
   /* Bianco pieno, non --ink (#f4f4fa, che tira all'azzurro): Luca, 13/11, «Myono dice il testo deve essere bianco». */
   color: #fff;
-  box-shadow:
-    -8px 8px 22px -10px color-mix(in srgb, var(--accent-2) 55%, transparent),
-    8px -8px 22px -10px color-mix(in srgb, var(--accent) 55%, transparent),
-    inset 0 1px 0 rgb(255 255 255 / .16);
+  /* L'alone del Feed sotto, come la carta della condizione (Luca, 15/12): il neon dei due angoli non c'è più, il bordo sfumato resta. */
+  box-shadow: var(--neon-under), inset 0 1px 0 rgb(255 255 255 / .16);
 }
 :root[data-style="galassia"] .ai-feedback-box .advice-more > summary,
 :root[data-style="galassia"] .ai-feedback-box .advice-more > summary:hover,
@@ -23848,6 +23841,10 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 
 /* Galassia: the lit tab's icon glows, and so do the post, the new stories, the line of the heart rate and the lit flame. */
 :root[data-style="galassia"] .home-tab.is-on .ico { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 80%, transparent)); }
-:root[data-style="galassia"] .post { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent), 0 14px 40px -20px var(--accent); }
+/* L'alone sotto le carte del Feed; dal 15/12 in Home solo sotto la condizione e «Myono dice» (Luca: «Effetto neon solo a card
+   condizione e box myono dice»): un gettone solo, il filo dell'accento e la luce sotto. */
+:root[data-style="galassia"] { --neon-under: 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent), 0 14px 40px -20px var(--accent); }
+:root[data-style="galassia"] .post,
+:root[data-style="galassia"] .home-slide .readiness-left.bento-tile { box-shadow: var(--neon-under); }
 :root[data-style="galassia"] .story.is-new .story-ring { box-shadow: 0 0 14px -2px var(--accent); }
 :root[data-style="galassia"] .post-graph-heart path { filter: drop-shadow(0 0 4px #ff1e8e); }

@@ -437,19 +437,6 @@
                                 <stop class="kcal-stop-active" offset="0"/>
                                 <stop class="kcal-stop-basal" offset="1"/>
                             </linearGradient>
-                            <!--/* L'alone di Galassia (14/11, Luca: «calorie spesso come condizione di ora, con alone»): gli
-                                 archi sfocati nei loro colori sotto gli archi stessi. Lo usa solo il foglio di Galassia, e
-                                 solo a disegno finito (app.css, «L'anello delle calorie, sottile e acceso»). */-->
-                            <filter id="kcalAlone" x="-40%" y="-40%" width="180%" height="180%">
-                                <feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="largo"/>
-                                <feGaussianBlur in="SourceGraphic" stdDeviation="0.8" result="stretto"/>
-                                <feMerge>
-                                    <feMergeNode in="largo"/>
-                                    <feMergeNode in="largo"/>
-                                    <feMergeNode in="stretto"/>
-                                    <feMergeNode in="SourceGraphic"/>
-                                </feMerge>
-                            </filter>
                         </defs>
                         <!--/* L'anello si disegna come quello grande (Luca, 28/09: «l'animazione del cerchio che si
                              carica ci sia anche nel cerchio piu' piccolo, senza scintille ne' battito»): una
@@ -459,9 +446,6 @@
                         <mask id="kcalReveal" maskUnits="userSpaceOnUse" x="-2" y="-2" width="40" height="40">
                             <circle class="kcal-reveal" cx="18" cy="18" r="15"/>
                         </mask>
-                        <!--/* L'alone di Galassia sta su un gruppo fuori dalla maschera: dentro, la maschera lo tagliava a 4 unita' dal
-                             filo, un bordo netto sul fondo (revisione del 14/11). */-->
-                        <g class="kcal-ring-glow">
                         <g class="kcal-ring-arcs" mask="url(#kcalReveal)">
                             <circle class="kcal-ring-basal" cx="18" cy="18" r="15"/>
                             <circle class="kcal-ring-active" cx="18" cy="18" r="15" th:if="${energy.activeIsWhole()}"/>
@@ -471,7 +455,6 @@
                                   th:attr="d=${energy.blendStart().path()}"/>
                             <path class="kcal-ring-blend" stroke="url(#kcalBlendEnd)" th:if="${energy.blendEnd() != null}"
                                   th:attr="d=${energy.blendEnd().path()}"/>
-                        </g>
                         </g>
                         <text class="kcal-ring-total" data-countup x="18" y="21" text-anchor="middle"
                               th:text="${energy.totalKcal()}">353</text>

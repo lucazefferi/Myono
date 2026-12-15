@@ -1163,6 +1163,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-15 (2) — Le schede 2 e 4 non scattano più, i numeri contano senza fermare la pagina, ogni scheda rianima quando arriva; nel feed i grafici grandi accanto ai numeri
 - 2026-12-15 (3) — «Pasti e nutrizione»: lo storico non ha più il tetto del foglio, e i giorni restano nella carta
 - 2026-12-15 (4) — Le stelline brillano senza tenere occupata la pagina: lo scorrimento delle schede non scatta più
+- 2026-12-15 (5) — L'anello delle calorie senza alone; in Galassia l'alone del Feed sotto la condizione e sotto «Myono dice», che porta le stelline
 
 ### Mobile e integrazioni
 
@@ -62118,3 +62119,22 @@ ogni volta.
 Non fatto: la verifica sul telefono vero. Nel banco (Chromium con il telefono simulato e il processore rallentato) il lavoro della
 pagina durante gli scorrimenti è sceso di un terzo e il layout a ogni fotogramma è sparito; se sul telefono qualcosa scatta ancora,
 la misura si rifà da un video nuovo.
+## 2026-12-15 (5) — L'anello delle calorie senza alone; in Galassia l'alone del Feed sotto la condizione e sotto «Myono dice», che porta le stelline
+
+Dopo i mock bocciati, Luca va un pezzo alla volta, sulle sue catture. Tre richieste:
+
+- **L'anello di «Bruciate oggi»**, cerchiato: *«Elimina effetto neon, mantieni gradiente e sfumatura tra i colori»*. In Galassia
+  l'anello aveva un filtro SVG (`kcalAlone`) e si riaccendeva a ogni arrivo (`is-relit`, `kcal-accende`). Il filtro, il gruppo che
+  lo portava e l'animazione sono tolti; restano i due colori e le sfumature fra loro, e il tratto sottile di Galassia.
+- **«Myono dice»**: *«Anche da questo, e metti icona stelline che brillano»*. Il neon dei due angoli non c'è più, e nell'angolo in
+  alto a destra ci sono le tre stelline dell'icona `ai` (`.ai-feedback-stars`), quelle che brillano da sé come ogni cosa scritta
+  dal modello; il testo lascia loro il posto.
+- **L'alone sotto le carte del Feed** (*«mettilo anche sotto tutte le tessere della home, compreso box myono dice»*): diventa un
+  gettone di Galassia, `--neon-under`, il filo dell'accento più la luce sotto. Messo sotto ogni tessera, Luca l'ha ristretto lo
+  stesso giorno: *«Effetto neon solo a card condizione e box myono dice»*. Quindi in Home lo portano solo la carta della condizione
+  e «Myono dice», oltre alle carte del Feed; calorie, passi, sonno, le carte di «Oggi» e gli avvisi no.
+
+In Bento niente cambia: l'alone resta di Galassia (`NoGlowTest`). Prove: `TheConditionWordHasItsDotTest.theRingsSwapInGalassia`
+(nessun filtro sull'anello, nessun `<filter>` nel frammento) e `TheHomeTilesGlowLikeTheFeedTest` (l'alone alla cascata, e le
+stelline nel riquadro), viste rosse senza la correzione.
+

@@ -147,28 +147,20 @@ class TheConditionWordHasItsDotTest {
     }
 
     @Test
-    @DisplayName("in Galassia la condizione è spessa e le calorie sottili con l'alone; in Bento restano com'erano")
+    @DisplayName("in Galassia la condizione è spessa e le calorie sottili, senza alone; in Bento restano com'erano")
     void theRingsSwapInGalassia() throws IOException {
         Cascade css = Cascade.app();
-        List<Cascade.El> basal = burn("galassia", "g.kcal-ring-glow", "g.kcal-ring-arcs", "circle.kcal-ring-basal");
+        List<Cascade.El> basal = burn("galassia", "g.kcal-ring-arcs", "circle.kcal-ring-basal");
         assertThat(css.winner(basal, "stroke-width", PHONE).value()).isEqualTo("1.15");
         assertThat(css.winner(burn("galassia", "mask", "circle.kcal-reveal"), "stroke-width", PHONE).value())
-                .as("la maschera resta larga, o non scoprirebbe l'alone").isEqualTo("8");
-        assertThat(css.winner(burn("galassia", "g.kcal-ring-glow"), "filter", PHONE).value()).isEqualTo("url(#kcalAlone)");
-        Cascade.Winner arcsFilter = css.winner(burn("galassia", "g.kcal-ring-glow", "g.kcal-ring-arcs"), "filter", PHONE);
-        assertThat(arcsFilter == null || arcsFilter.value().equals("none"))
-                .as("non sul gruppo con la maschera, che taglierebbe l'alone").isTrue();
-        assertThat(css.winner(burn("bento", "g.kcal-ring-glow", "g.kcal-ring-arcs", "circle.kcal-ring-basal"),
+                .as("la maschera resta larga quanto l'anello").isEqualTo("8");
+        for (String style : List.of("galassia", "bento")) {
+            Cascade.Winner filter = css.winner(burn(style, "g.kcal-ring-arcs"), "filter", PHONE);
+            assertThat(filter == null || filter.value().equals("none"))
+                    .as("Luca, 15/12: niente neon sull'anello delle calorie, in %s", style).isTrue();
+        }
+        assertThat(css.winner(burn("bento", "g.kcal-ring-arcs", "circle.kcal-ring-basal"),
                 "stroke-width", PHONE).value()).isEqualTo("2.3");
-        Cascade.Winner bentoFilter = css.winner(burn("bento", "g.kcal-ring-glow"), "filter", PHONE);
-        assertThat(bentoFilter == null || bentoFilter.value().equals("none")).as("in Bento niente alone").isTrue();
-
-        List<Cascade.El> relit = Cascade.chain("html[data-style=galassia]", "body", "main.app-shell",
-                "section.card.home-section", "section.condition-card", "div.readiness", "div.condition-numbers",
-                "div.tiles", "div.tile.tile-wide.tile-photo.tile-burn.is-visible.is-relit", "span.kcal-row",
-                "svg.kcal-ring", "g.kcal-ring-glow");
-        assertThat(css.winner(relit, "animation", new Cascade.Context(390, true, false)).value())
-                .as("passando a Galassia dal selettore l'alone si accende subito").isEqualTo("none");
 
         for (String style : List.of("galassia", "bento")) {
             List<Cascade.El> track = chain(style, "div.readiness-left.bento-tile", "div.gauge.gauge-hero", "svg",
@@ -179,7 +171,7 @@ class TheConditionWordHasItsDotTest {
 
         String hero = Files.readString(Path.of("src/main/resources/templates/fragments/readiness-hero.html"),
                 StandardCharsets.UTF_8);
-        assertThat(hero).as("il filtro dell'alone sta nel frammento").contains("<filter id=\"kcalAlone\"");
+        assertThat(hero).as("l'anello delle calorie non ha più il filtro dell'alone").doesNotContain("<filter");
         String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
         assertThat(js).as("la tela dell'anello acceso ha il filo spesso come l'arco").contains("var FILO = 8.5;");
     }
