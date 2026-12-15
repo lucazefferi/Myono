@@ -166,6 +166,9 @@
     fit(track, [at]);
 
     var timer = 0;
+    // The step is read once and again on a resize: read on every scroll event it forced a style recalculation each time
+    // (15/12, «Android lo scorrimento è ancora pessimo»).
+    var step = stepOf(track);
     /** Tells app.js which part leaves and which settles in view: the one that leaves is held, the other plays. */
     function announce(from, to) {
       document.dispatchEvent(new CustomEvent('home-part-change', { detail: { from: slides[from], to: slides[to] } }));
@@ -176,7 +179,6 @@
     function settle() {
       window.clearTimeout(timer);
       timer = 0;
-      var step = stepOf(track);
       var to = nearest(track.scrollLeft, step, names.length);
       sliding(false);
       fit(track, [to]);
@@ -197,7 +199,7 @@
     // And the class is written only when it changes: classList.add rewrites the attribute even when the class is there,
     // and every scroll event restyled the whole home.
     page.ascolta(track, 'scroll', function () {
-      var step = stepOf(track);
+      if (!(step > 0)) step = stepOf(track);
       if (resting(track.scrollLeft, step) && nearest(track.scrollLeft, step, names.length) === at) {
         sliding(false);
         return;
@@ -209,7 +211,7 @@
     // Where «scrollend» does not come, a quiet track counts as settled only on a slide: a finger held half way is still
     // sliding, and settling there lit the icon and shrank the track under two parts.
     function quiet() {
-      if (resting(track.scrollLeft, stepOf(track))) settle();
+      if (resting(track.scrollLeft, step)) settle();
       else timer = window.setTimeout(quiet, QUIET_MS);
     }
     page.ascolta(track, 'scrollend', settle);
@@ -229,7 +231,8 @@
     }
     page.ascolta(window, 'resize', function () {
       if (main.classList.contains('is-sliding')) return;
-      track.scrollLeft = at * stepOf(track);
+      step = stepOf(track);
+      track.scrollLeft = at * step;
       fit(track, [at]);
     });
 

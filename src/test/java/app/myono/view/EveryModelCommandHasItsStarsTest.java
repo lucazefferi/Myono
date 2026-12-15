@@ -73,11 +73,11 @@ class EveryModelCommandHasItsStarsTest {
     @DisplayName("le stelline sono tre e brillano da sé")
     void threeStarsThatTwinkle() throws IOException {
         String icons = Files.readString(TEMPLATES.resolve("fragments/icons.html"));
-        Matcher ai = Pattern.compile("th:case=\"'ai'\" class=\"ico ico-ai\"([\\s\\S]*?)</svg>").matcher(icons);
+        Matcher ai = Pattern.compile("th:case=\"'ai'\" class=\"ico ico-ai\"([\\s\\S]*?)</span>").matcher(icons);
         assertThat(ai.find()).isTrue();
         assertThat(withoutComments(ai.group(1)).split("<path", -1)).hasSize(4);
         assertThat(Files.readString(Path.of("src/main/resources/static/css/app.css")))
-                .contains(".ico-ai path { transform-box: fill-box; transform-origin: center; animation: magic-twinkle");
+                .contains(".ico-ai > svg, .ico-magic > svg {");
     }
 
     private static String withoutComments(String markup) {

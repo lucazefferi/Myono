@@ -123,22 +123,24 @@
     </svg>
 
     <!--/* Anything the model wrote: a spark. Used wherever a sentence is the coach's own words. */-->
-    <svg th:case="'ai'" class="ico ico-ai" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-         stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z"/>
-        <path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>
+    <!--/* Each star is a drawing of its own, and the drawing twinkles, not its path (15/12, Luca: «Android lo scorrimento è ancora
+         pessimo», «Anche su iPhone»): an animation on an SVG path is restyled, laid out and painted on every frame, and the
+         stars on the home kept the whole page busy while the parts slid. */-->
+    <span th:case="'ai'" class="ico ico-ai" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg>
         <!--/* La terza (12/12, Luca: «Stelline devono essere sempre 3»): come la magia di «Myono dice». */-->
-        <path d="M18.5 2.5l.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5z"/>
-    </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M18.5 2.5l.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5z"/></svg>
+    </span>
 
     <!--/* La magia di Myono che parla in prima persona (06/10, Luca: «un'icona che ricorda magia che ha un'animazione»):
          le stelle di «ai», piene, e una terza piccola. Ogni stella ha la sua classe perché brillano a turno
          (.ico-magic nel foglio di stile); ferme con «riduci movimento». */-->
-    <svg th:case="'magic'" class="ico ico-magic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-        <path class="magic-1" d="M10 3l1.9 5.1L17 10l-5.1 1.9L10 17l-1.9-5.1L3 10l5.1-1.9z"/>
-        <path class="magic-2" d="M18.5 14l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/>
-        <path class="magic-3" d="M18 2.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z"/>
-    </svg>
+    <span th:case="'magic'" class="ico ico-magic" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M10 3l1.9 5.1L17 10l-5.1 1.9L10 17l-1.9-5.1L3 10l5.1-1.9z"/></svg>
+        <svg viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M18.5 14l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/></svg>
+        <svg viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M18 2.5l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z"/></svg>
+    </span>
 
     <!--/* A session that arrived from a watch: a heartbeat trace.
          ico-intake: quello che si mangia e si beve porta il TERZO colore, che si ricava dagli altri
