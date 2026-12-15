@@ -237,6 +237,71 @@ che arrivano da Salute, Health Connect e `.FIT`.
 **Non si prende**: la chat di gruppo (va moderata, con le segnalazioni del regolamento europeo sui servizi digitali, come i
 commenti del social); l'arrampicata come disciplina, con gradi e falesie, la decide Davide.
 
+### 3.4 Un altro concorrente: MyCoachHub (15/12)
+
+Luca, 15/12, con venti catture di un'altra pubblicità sponsorizzata su Instagram (ne sono arrivate 20 su 20): *«Analizza tutto, cosa
+possiamo fare meglio, elimina cosa non serve e aggiunge complessità inutile, e salva spunti per B2B»*. Le catture non sono nel
+repository; gli spunti si **adattano**, non si copiano (niente nomi, disegni o testi loro). È un'app già sugli store, solo per il
+personal trainer: web per lui, app gratuita per il cliente.
+
+**Cosa dicono le slide, in breve.** La scheda si crea dal computer, da una libreria di esercizi filtrata per muscolo e attrezzo
+(più quelli del PT); schede a blocchi (serie dirette, circuito, Tabata, EMOM, AMRAP); modelli da riusare e un programma copiato
+su un altro cliente cambiando solo i carichi; programmi a fasi con nome e durata («Accumulo», 28 giorni); PDF e file allegati al
+programma; il video e le istruzioni del PT che sostituiscono quelli standard dell'esercizio; il cliente spunta ogni serie con
+carico e ripetizioni veri; timer e recupero sulla schermata bloccata e sull'orologio, che manda battito medio e calorie; una
+dashboard con appuntamenti, allenamenti e controlli «da verificare», e i programmi che scadono nei 7 giorni; abbonamenti e
+crediti a seduta per cliente; un controllo periodico di peso, composizione e circonferenze, con il radar dell'ultimo sul
+precedente; chat con clienti e gruppi; prenotazioni a crediti con il calendario sincronizzato; questionari pronti (anamnesi
+iniziale e check settimanale) con le risposte nella scheda del cliente; blog e video del PT letti nell'app; l'acqua bevuta;
+sei lingue. Prova di 30 giorni senza carta; il piano Free segue fino a **3 atleti**, gratis per sempre; l'alimentazione è «in
+arrivo».
+
+**Cosa abbiamo già, o è già deciso.** La libreria con i filtri, le schede a blocchi, le serie spuntate con carico e
+ripetizioni, il timer di recupero, il check-up con le circonferenze, una scheda a più atleti e le modifiche del PT che arrivano
+a tutti (§3.1, punti 3 e 5), il calendario di tutti gli atleti (§3.1, punto 7), il registro degli incassi (§3.3, spunto 1). E
+l'alimentazione, che per loro non c'è ancora: per noi c'è dal primo giorno, con il pasto letto dalla foto.
+
+**Dove Myono fa meglio, ed è la comunicazione B2B.** Loro sono un gestionale: il PT scrive tutto, il cliente esegue e
+spunta. Myono ha il coach che conosce i dati dell'atleta (battito, HRV, sonno, dolori e infortuni) e prepara il lavoro al PT:
+- **«Da verificare» lo riempie Myono, non il cliente.** Al posto di una lista di allenamenti da aprire uno per uno, la lista
+  «chi ha bisogno di te oggi» (§3.1, punto 1) dice già perché: una seduta saltata, un carico mancato, un dolore nuovo.
+- **Il check settimanale si scrive da solo per metà**: peso, sonno, battito a riposo, HRV, allenamenti fatti e saltati li ha
+  già Myono. All'atleta restano due o tre domande (energia, umore, dolori), non un modulo.
+- **La progressione dei carichi la propone Myono** (§3.1, punto 2): il PT non copia un programma cambiando i carichi a mano.
+- **Gli allenamenti arrivano da soli** da Salute, Health Connect e `.FIT`: niente orologio da collegare apposta.
+
+**Cosa non si prende, perché aggiunge complessità e non serve** (proposta di Claude):
+- **Prenotazioni a crediti e calendario sincronizzato**: è un altro prodotto (le agende), e i PT ne usano già uno. Il saldo
+  delle sedute resta una riga del registro degli incassi (§3.3, spunto 1), tenuta a mano.
+- **Blog e video per i clienti**: un PT non scrive articoli, e chi li fa li mette già su Instagram. Costa spazio e
+  moderazione; se serve, un link nella chat.
+- **Il video del PT che sostituisce quello dell'esercizio**: video da conservare e servire, a un costo che cresce con ogni PT.
+  Basta una nota del PT sull'esercizio, nella scheda.
+- **Allegati PDF al programma**: il PDF del PT si legge con la creazione guidata e diventa una scheda vera; un PDF allegato
+  resta un PDF.
+- **Schede a blocchi di tipi diversi in più**: serie dirette, circuito e intervalli coprono il resto; un tipo nuovo si
+  aggiunge quando un PT lo chiede.
+- **L'acqua bevuta**: un numero da segnare a mano ogni giorno, che quasi nessuno tiene, e che il coach non usa.
+- **Chat di gruppo**: come per Flash Pump, va moderata (§3.3).
+- **Le sei lingue**: Myono è in italiano, come il pilota; una lingua nuova si decide col mercato, non per elenco.
+
+**Gli spunti da adattare** (proposti da Claude il 15/12; non ancora decisi):
+1. **Le fasi del programma con nome e durata** (accumulo, intensificazione, scarico): il piano B2B le mostra come blocchi sul
+   calendario dell'atleta, e la scadenza di una fase entra in «chi ha bisogno di te oggi».
+2. **L'anamnesi iniziale come primo passo dell'associazione**: quando l'atleta accetta il codice del PT, il PT riceve quello
+   che Myono sa già (obiettivi, discipline, dolori aperti, con i consensi del §2) più poche domande sue. Niente costruttore di
+   moduli: una domanda libera aggiunta dal PT, al massimo.
+3. **Il controllo periodico alla frequenza scelta dal PT**: peso e circonferenze ogni 2 o 4 settimane, con il promemoria
+   all'atleta e il confronto con il precedente. Peso e circonferenze solo con il consenso (§2).
+4. **«Visto» del PT sull'allenamento dell'atleta**: un tocco, e l'atleta lo vede; vale come la risposta del PT senza scrivere.
+5. **Il recupero sulla schermata bloccata** (iPhone e Android, come vuole la regola del 15/12): serve una build; l'orologio
+   viene dopo, se lo chiedono.
+6. **La scheda condivisa dentro la chat del PT**, che l'atleta apre e avvia da lì.
+
+**Sul prezzo.** Il loro Free segue 3 atleti per sempre; il nostro B2B Free ne segue 2, scelti e bloccati per 6 mesi (DA-FARE
+§124). Il numero più basso regge solo se la dashboard fa davvero risparmiare tempo (§3.1): è lì che si vince, non sul tetto.
+La prova di 30 giorni senza carta è da tenere presente quando i pagamenti esisteranno.
+
 ## 4. I piani e le schede: la bozza del trainer
 
 1. Il trainer scrive le indicazioni - obiettivo, giorni, vincoli, quello che gli ha detto l'atleta - con le domande di «Nuovo piano».
