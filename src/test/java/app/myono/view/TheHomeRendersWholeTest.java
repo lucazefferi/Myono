@@ -167,7 +167,7 @@ public class TheHomeRendersWholeTest {
         assertThat(main).as("nessuna chiave senza testo").doesNotContain("??");
         assertThat(main.split("<h1", -1).length - 1).as("un titolo solo").isEqualTo(1);
         assertInOrder(main,
-                "class=\"page-top page-top-hero\"",      // la data e il saluto
+                "class=\"page-top home-date\"",      // la data e il saluto
                 "id=\"load\"",             // l'anello, con il check-up e il coach
                 "dashboard-empty",         // le tre vie per cominciare
                 // «Oggi» non c'e' per chi non ha una gara da chiudere: il check-up e' una carta di «In programma» (08/10)

@@ -1164,6 +1164,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-15 (3) — «Pasti e nutrizione»: lo storico non ha più il tetto del foglio, e i giorni restano nella carta
 - 2026-12-15 (4) — Le stelline brillano senza tenere occupata la pagina: lo scorrimento delle schede non scatta più
 - 2026-12-15 (5) — L'anello delle calorie senza alone; in Galassia l'alone del Feed sotto la condizione e sotto «Myono dice», che porta le stelline
+- 2026-12-15 (6) — Via la carta «Ciao, Davide»: in cima alla Home resta la data, piccola
 
 ### Mobile e integrazioni
 
@@ -62137,4 +62138,19 @@ Dopo i mock bocciati, Luca va un pezzo alla volta, sulle sue catture. Tre richie
 In Bento niente cambia: l'alone resta di Galassia (`NoGlowTest`). Prove: `TheConditionWordHasItsDotTest.theRingsSwapInGalassia`
 (nessun filtro sull'anello, nessun `<filter>` nel frammento) e `TheHomeTilesGlowLikeTheFeedTest` (l'alone alla cascata, e le
 stelline nel riquadro), viste rosse senza la correzione.
+
+## 2026-12-15 (6) — Via la carta «Ciao, Davide»: in cima alla Home resta la data, piccola
+
+Luca, sempre un pezzo alla volta: *«Togli la card ciao Davide e la data mettila piccolina da qualche parte»*. La carta del saluto
+(29/09, con l'onda disegnata in un SVG per tavolozza) occupava la cima della Home prima della condizione, e diceva solo il nome e
+il giorno.
+
+- **La data resta**, ed è il motivo per cui era lì (26/09: è lo stesso giorno che entra nei prompt del coach, e dice subito chi ha
+  sbagliato data): una riga piccola e grigia sopra le schede, 11 punti in maiuscoletto (`.page-top.home-date`).
+- **Il saluto resta l'`<h1>` della pagina, ma solo per il lettore di schermo** (`sr-only`): una pagina senza titolo non si legge.
+- **Via quello che serviva solo alla carta**: le cinque onde `saluto-onda-*-accesa.svg`, il gettone `--greeting-wave` di ogni
+  tavolozza, le regole di `.page-top-hero` e il suo alone in Galassia, e le due prove che guardavano le onde
+  (`TheHomeHoldsTheMonitorTest.theGreetingCarriesTheMocksDrawing`, `TheColoursAreLitTest.theWaveWearsThePalette`). Le prove della
+  testata (`TheDateOnTheHomePageTest`, `TheHomeRendersWholeTest`, `DashboardShapeTest`, `TheNoticesSitUnderTodayTest`) cercano la
+  testata nuova.
 

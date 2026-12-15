@@ -69,11 +69,11 @@ class TheDateOnTheHomePageTest {
      * l'applicazione.
      */
     @Test
-    @DisplayName("la data e' l'occhiello della testata, sopra il saluto e sopra l'anello")
+    @DisplayName("la data è la riga piccola in cima, prima del saluto (solo per il lettore di schermo dal 15/12) e dell'anello")
     void theDateIsOnThePage() throws IOException {
         String home = withoutComments(read(HOME));
 
-        int header = home.indexOf("<header class=\"page-top page-top-hero\">");
+        int header = home.indexOf("<header class=\"page-top home-date\">");
         assertThat(header).as("la testata della pagina").isGreaterThan(-1);
         String top = home.substring(header, home.indexOf("</header>", header));
         assertThat(top)
@@ -82,7 +82,7 @@ class TheDateOnTheHomePageTest {
                 .contains("th:text=\"${todayLabel}\"");
         assertThat(top.indexOf("greet-today"))
                 .as("sopra il saluto: e' l'occhiello, il saluto e' il titolo")
-                .isLessThan(top.indexOf("class=\"page-title\""));
+                .isLessThan(top.indexOf("class=\"page-title sr-only\""));
         assertThat(header)
                 .as("e tutte e due prima dell'anello")
                 .isLessThan(home.indexOf("readiness-hero :: hero"));
