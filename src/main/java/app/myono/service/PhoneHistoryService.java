@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import app.myono.dto.AthleteNow;
+import app.myono.dto.HomeLines;
 import app.myono.dto.PhoneHistoryView;
 import app.myono.dto.PhoneHistoryView.Point;
 import app.myono.dto.PhoneHistoryView.Unit;
@@ -78,6 +79,15 @@ public class PhoneHistoryService {
                     }
                 })
                 .orElseGet(() -> PhoneHistoryView.empty(figure, range));
+    }
+
+    /** The home's small lines: the last seven days of calories, steps, sleep and HRV, in one query. */
+    public HomeLines homeLines(UUID userId, AthleteNow now) {
+        if (!enabled) {
+            return HomeLines.none();
+        }
+        LocalDate since = now.today().minusDays(HomeLines.DAYS - 1L);
+        return HomeLines.of(repository.lastWeek(userId, since, now.today().plusDays(1)), since);
     }
 
     /** The latest day the phone sent for a heart figure, today's included: the value at the top of its page. */

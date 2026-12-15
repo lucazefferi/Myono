@@ -437,19 +437,6 @@
                                 <stop class="kcal-stop-active" offset="0"/>
                                 <stop class="kcal-stop-basal" offset="1"/>
                             </linearGradient>
-                            <!--/* L'alone di Galassia (14/11, Luca: «calorie spesso come condizione di ora, con alone»): gli
-                                 archi sfocati nei loro colori sotto gli archi stessi. Lo usa solo il foglio di Galassia, e
-                                 solo a disegno finito (app.css, «L'anello delle calorie, sottile e acceso»). */-->
-                            <filter id="kcalAlone" x="-40%" y="-40%" width="180%" height="180%">
-                                <feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="largo"/>
-                                <feGaussianBlur in="SourceGraphic" stdDeviation="0.8" result="stretto"/>
-                                <feMerge>
-                                    <feMergeNode in="largo"/>
-                                    <feMergeNode in="largo"/>
-                                    <feMergeNode in="stretto"/>
-                                    <feMergeNode in="SourceGraphic"/>
-                                </feMerge>
-                            </filter>
                         </defs>
                         <!--/* L'anello si disegna come quello grande (Luca, 28/09: «l'animazione del cerchio che si
                              carica ci sia anche nel cerchio piu' piccolo, senza scintille ne' battito»): una
@@ -459,9 +446,6 @@
                         <mask id="kcalReveal" maskUnits="userSpaceOnUse" x="-2" y="-2" width="40" height="40">
                             <circle class="kcal-reveal" cx="18" cy="18" r="15"/>
                         </mask>
-                        <!--/* L'alone di Galassia sta su un gruppo fuori dalla maschera: dentro, la maschera lo tagliava a 4 unita' dal
-                             filo, un bordo netto sul fondo (revisione del 14/11). */-->
-                        <g class="kcal-ring-glow">
                         <g class="kcal-ring-arcs" mask="url(#kcalReveal)">
                             <circle class="kcal-ring-basal" cx="18" cy="18" r="15"/>
                             <circle class="kcal-ring-active" cx="18" cy="18" r="15" th:if="${energy.activeIsWhole()}"/>
@@ -471,7 +455,6 @@
                                   th:attr="d=${energy.blendStart().path()}"/>
                             <path class="kcal-ring-blend" stroke="url(#kcalBlendEnd)" th:if="${energy.blendEnd() != null}"
                                   th:attr="d=${energy.blendEnd().path()}"/>
-                        </g>
                         </g>
                         <text class="kcal-ring-total" data-countup x="18" y="21" text-anchor="middle"
                               th:text="${energy.totalKcal()}">353</text>
@@ -507,6 +490,8 @@
                 <!--/* Toccata porta all'andamento (23/10), quando le calorie sono quelle della giornata dal telefono. Un
                      collegamento steso sulla casella e non la casella dentro a un <a>: il «?» è una piega, e un elemento
                      che si apre dentro a un collegamento non è markup valido. Il «?» sta sopra, e si apre ancora. */-->
+                <svg class="tile-spark only-bento" th:if="${homeLines != null and homeLines.path('calorie') != null}" viewBox="0 0 100 28"
+                     preserveAspectRatio="none" aria-hidden="true"><path th:attr="d=${homeLines.path('calorie')}" vector-effect="non-scaling-stroke"/></svg>
                 <a class="tile-open" th:if="${energy.wholeDay()}" th:href="@{/salute/calorie}"
                    th:with="opens=#{phone.history.calories.title}" th:attr="aria-label=#{phone.history.open(${opens})}"></a>
             </div>
@@ -515,6 +500,7 @@
              niente, quindi ogni casella porta la sua condizione dentro al frammento. */-->
         <th:block th:replace="~{fragments/readiness-hero :: stepsTile}"></th:block>
         <th:block th:replace="~{fragments/readiness-hero :: sleepTile}"></th:block>
+        <th:block th:replace="~{fragments/readiness-hero :: hrvTile}"></th:block>
         <!--/* La carta «Oggi» per ultima, sotto «Bruciate», passi e sonno (06/12, Luca con il disegno: «la pastiglia dell'attività
              sotto a quella delle calorie lì, dei passi e del sonno»). */-->
         <th:block th:replace="~{fragments/readiness-hero :: todayCarousel}"></th:block>
@@ -573,6 +559,8 @@
             </span>
         </span>
         <!--/* Toccata porta all'andamento (23/10), come le calorie: in fondo, perche' la casella comincia con la sua etichetta. */-->
+        <svg class="tile-spark only-bento" th:if="${homeLines != null and homeLines.path('passi') != null}" viewBox="0 0 100 28"
+             preserveAspectRatio="none" aria-hidden="true"><path th:attr="d=${homeLines.path('passi')}" vector-effect="non-scaling-stroke"/></svg>
         <a class="tile-open" th:href="@{/salute/passi}"
            th:with="opens=#{phone.history.steps.title}" th:attr="aria-label=#{phone.history.open(${opens})}"></a>
     </div>
@@ -633,6 +621,8 @@
             </span>
         </span>
         <a class="tile-open" th:if="${behind}" th:href="@{/connections#salute}" th:attr="aria-label=#{dashboard.sleep.behind}"></a>
+        <svg class="tile-spark only-bento" th:if="${!behind and homeLines != null and homeLines.path('sonno') != null}" viewBox="0 0 100 28"
+             preserveAspectRatio="none" aria-hidden="true"><path th:attr="d=${homeLines.path('sonno')}" vector-effect="non-scaling-stroke"/></svg>
         <a class="tile-open" th:unless="${behind}" th:href="@{/salute/sonno}"
            th:with="opens=#{phone.history.sleep.title}" th:attr="aria-label=#{phone.history.open(${opens})}"></a>
     </div>
@@ -649,6 +639,28 @@
         <span class="tile-value"><b>—</b></span>
         <span class="tile-foot"><span class="tile-hint" th:text="${said}">switch the consent on</span></span>
         <a class="tile-open" th:href="@{${why == 'sync' ? '/connections#salute' : '/consensi'}}" th:attr="aria-label=${said}"></a>
+    </div>
+</th:block>
+
+<!--/*
+  ---------- la casella della HRV, solo nel Bento nuovo (15/12) ----------
+
+  Luca, sui mock: «Aggiungiamo anche i nuovi dati che importiamo come hrv», in basso a sinistra. L'ultima HRV dei sette giorni,
+  dalla stessa lettura delle linee (HomeLines): nessuna query in più. Con le altre caselle del telefono, e «—» se non è arrivata.
+*/-->
+<th:block th:fragment="hrvTile">
+    <div class="tile tile-small has-history only-bento" th:if="${healthEnabled == true and pair == true}"
+         th:with="hrv=${homeLines == null ? null : homeLines.hrv()}">
+        <span class="tile-label">
+            <span th:replace="~{fragments/icons :: icon('pulse')}"></span>
+            <span th:text="#{dashboard.hrv}">HRV</span>
+        </span>
+        <span class="tile-value"><b th:text="${hrv} ?: '—'">62</b><small th:if="${hrv != null}" th:text="' ' + #{phone.history.hrv.unit}"> ms</small></span>
+        <span class="tile-foot"><span class="tile-hint" th:text="#{dashboard.hrv.foot}">variability</span></span>
+        <svg class="tile-spark only-bento" th:if="${homeLines != null and homeLines.path('hrv') != null}" viewBox="0 0 100 28"
+             preserveAspectRatio="none" aria-hidden="true"><path th:attr="d=${homeLines.path('hrv')}" vector-effect="non-scaling-stroke"/></svg>
+        <a class="tile-open" th:href="@{/salute/hrv}"
+           th:with="opens=#{phone.history.hrv.title}" th:attr="aria-label=#{phone.history.open(${opens})}"></a>
     </div>
 </th:block>
 
@@ -670,7 +682,8 @@
      th:if="${todaySlides != null and !#lists.isEmpty(todaySlides)}">
     <th:block th:each="slide : ${todaySlides}">
         <a class="today-slide is-rest" th:if="${slide.isRest()}" th:href="@{/planned} + '#settimana'" data-photo="calendar">
-            <span class="today-slide-when" th:text="#{planned.today}">oggi</span>
+            <span class="today-slide-when"><span class="today-slide-sign only-bento" aria-hidden="true">Zz</span><th:block
+                  th:text="#{planned.today}">oggi</th:block></span>
             <span class="today-slide-name" th:text="#{dashboard.days.rest}">Riposo</span>
         </a>
         <a class="today-slide" th:unless="${slide.isRest()}"
@@ -678,7 +691,8 @@
            th:classappend="${booked.isDone()} ? 'is-done'"
            th:href="${booked.hasPlan()} ? @{/plans/{id}(id=${booked.planId()})} : @{/planned(seduta=${booked.id()})} + '#settimana'"
            th:attr="data-photo=${photo},data-variant=${photoDeck?.next(photo)}">
-            <span class="today-slide-when"><th:block th:if="${slide.nearnessKey(today) != null}"
+            <span class="today-slide-when"><span class="today-slide-sign only-bento" aria-hidden="true"><span
+                  th:replace="~{fragments/icons :: icon(${booked.iconName()})}"></span></span><th:block th:if="${slide.nearnessKey(today) != null}"
                   th:text="#{${slide.nearnessKey(today)}}">oggi</th:block><th:block th:unless="${slide.nearnessKey(today) != null}"
                   th:text="${slide.dayName(#locale)} + ' ' + ${slide.dayOfMonth()}">giovedì 10</th:block><th:block
                   th:if="${booked.isDone()}" th:text="' · ' + #{next.planned.done}"> · Fatta</th:block></span>

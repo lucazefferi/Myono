@@ -1,5 +1,6 @@
 package app.myono.repository;
 
+import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -26,6 +27,49 @@ import app.myono.model.PhoneFigure;
 @Repository
 public class PhoneHistoryRepository {
 
+    private static final String STEPS_DAYS = """
+            SELECT DISTINCT ON (day) day, steps AS v, NULL::int AS a
+              FROM health_daily_steps
+             WHERE user_id = ? AND day >= ? AND day < ?
+             ORDER BY day, observed_at DESC""";
+
+    private static final String CALORIES_DAYS = """
+            SELECT DISTINCT ON (day) day, active_kcal + basal_kcal AS v, active_kcal AS a
+              FROM health_daily_steps
+             WHERE user_id = ? AND day >= ? AND day < ?
+               AND active_kcal IS NOT NULL AND basal_kcal IS NOT NULL
+             ORDER BY day, observed_at DESC""";
+
+    private static final String SLEEP_DAYS = """
+            SELECT DISTINCT ON (day) day, minutes_asleep AS v, NULL::int AS a
+              FROM health_sleep_nights
+             WHERE user_id = ? AND day >= ? AND day < ?
+             ORDER BY day, observed_at DESC""";
+
+    private static final String RESTING_DAYS = """
+            SELECT DISTINCT ON (day) day, resting_bpm AS v, NULL::int AS a
+              FROM health_heart_days
+             WHERE user_id = ? AND day >= ? AND day < ? AND resting_bpm IS NOT NULL
+             ORDER BY day, observed_at DESC""";
+
+    private static final String HRV_DAYS = """
+            SELECT DISTINCT ON (day) h.day, h.hrv_ms AS v, NULL::int AS a
+              FROM health_heart_days h
+             WHERE h.user_id = ? AND h.day >= ? AND h.day < ? AND h.hrv_ms IS NOT NULL
+               AND h.provider = (SELECT last.provider FROM health_heart_days last
+                                  WHERE last.user_id = h.user_id AND last.hrv_ms IS NOT NULL
+                                  ORDER BY last.day DESC, last.observed_at DESC LIMIT 1)
+             ORDER BY h.day, h.observed_at DESC""";
+
+    /**
+     * The last days of the four figures the home draws as small lines, in one query: {@code f} is the figure's slug,
+     * then the day and the number. Twelve parameters, three per figure as in {@link #days}.
+     */
+    private static final String LAST_WEEK = "WITH c AS (" + CALORIES_DAYS + "), s AS (" + STEPS_DAYS + "), n AS ("
+            + SLEEP_DAYS + "), hr AS (" + HRV_DAYS + ")\n"
+            + "SELECT 'calorie' AS f, day, v FROM c UNION ALL SELECT 'passi', day, v FROM s"
+            + " UNION ALL SELECT 'sonno', day, v FROM n UNION ALL SELECT 'hrv', day, v FROM hr";
+
     private final JdbcTemplate jdbc;
 
     public PhoneHistoryRepository(JdbcTemplate jdbc) {
@@ -40,35 +84,11 @@ public class PhoneHistoryRepository {
      */
     private static String days(PhoneFigure figure) {
         return switch (figure) {
-            case STEPS -> """
-                    SELECT DISTINCT ON (day) day, steps AS v, NULL::int AS a
-                      FROM health_daily_steps
-                     WHERE user_id = ? AND day >= ? AND day < ?
-                     ORDER BY day, observed_at DESC""";
-            case CALORIES -> """
-                    SELECT DISTINCT ON (day) day, active_kcal + basal_kcal AS v, active_kcal AS a
-                      FROM health_daily_steps
-                     WHERE user_id = ? AND day >= ? AND day < ?
-                       AND active_kcal IS NOT NULL AND basal_kcal IS NOT NULL
-                     ORDER BY day, observed_at DESC""";
-            case SLEEP -> """
-                    SELECT DISTINCT ON (day) day, minutes_asleep AS v, NULL::int AS a
-                      FROM health_sleep_nights
-                     WHERE user_id = ? AND day >= ? AND day < ?
-                     ORDER BY day, observed_at DESC""";
-            case RESTING -> """
-                    SELECT DISTINCT ON (day) day, resting_bpm AS v, NULL::int AS a
-                      FROM health_heart_days
-                     WHERE user_id = ? AND day >= ? AND day < ? AND resting_bpm IS NOT NULL
-                     ORDER BY day, observed_at DESC""";
-            case HRV -> """
-                    SELECT DISTINCT ON (day) h.day, h.hrv_ms AS v, NULL::int AS a
-                      FROM health_heart_days h
-                     WHERE h.user_id = ? AND h.day >= ? AND h.day < ? AND h.hrv_ms IS NOT NULL
-                       AND h.provider = (SELECT last.provider FROM health_heart_days last
-                                          WHERE last.user_id = h.user_id AND last.hrv_ms IS NOT NULL
-                                          ORDER BY last.day DESC, last.observed_at DESC LIMIT 1)
-                     ORDER BY h.day, h.observed_at DESC""";
+            case STEPS -> STEPS_DAYS;
+            case CALORIES -> CALORIES_DAYS;
+            case SLEEP -> SLEEP_DAYS;
+            case RESTING -> RESTING_DAYS;
+            case HRV -> HRV_DAYS;
         };
     }
 
@@ -123,5 +143,17 @@ public class PhoneHistoryRepository {
                 (row, index) -> new Point(row.getObject("period", LocalDate.class), row.getInt("days"),
                         row.getBigDecimal("v"), row.getBigDecimal("a")),
                 userId, since, until);
+    }
+
+    /** One day of one figure, for the home's small lines. */
+    public record FigureDay(String figure, LocalDate day, BigDecimal value) {
+    }
+
+    /** The days of calories, steps, sleep and HRV from {@code since} to the day before {@code until}, in one query. */
+    public List<FigureDay> lastWeek(UUID userId, LocalDate since, LocalDate until) {
+        return jdbc.query(LAST_WEEK,
+                (row, index) -> new FigureDay(row.getString("f"), row.getObject("day", LocalDate.class),
+                        row.getBigDecimal("v")),
+                userId, since, until, userId, since, until, userId, since, until, userId, since, until);
     }
 }

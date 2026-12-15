@@ -1163,7 +1163,11 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-15 (2) — Le schede 2 e 4 non scattano più, i numeri contano senza fermare la pagina, ogni scheda rianima quando arriva; nel feed i grafici grandi accanto ai numeri
 - 2026-12-15 (3) — «Pasti e nutrizione»: lo storico non ha più il tetto del foglio, e i giorni restano nella carta
 - 2026-12-15 (4) — Le stelline brillano senza tenere occupata la pagina: lo scorrimento delle schede non scatta più
-- 2026-12-15 (5) — Su iPhone la schermata «Connessione non disponibile» solo quando la rete manca davvero, e l'app riprova da sola
+- 2026-12-15 (5) — L'anello delle calorie senza alone; in Galassia l'alone del Feed sotto la condizione e sotto «Myono dice», che porta le stelline
+- 2026-12-15 (6) — Via la carta «Ciao, Davide»: in cima alla Home resta la data, piccola
+- 2026-12-15 (7) — Il nuovo Bento: lo stile del mock, con l'anello aperto, i cartigli staccati e le linee dei sette giorni; Galassia resta com'è
+- 2026-12-15 (8) — «Non hai fatto questo allenamento» sotto gli avvisi con il bordo magenta
+- 2026-12-15 (9) — Su iPhone la schermata «Connessione non disponibile» solo quando la rete manca davvero, e l'app riprova da sola
 
 ### Mobile e integrazioni
 
@@ -62119,8 +62123,95 @@ ogni volta.
 Non fatto: la verifica sul telefono vero. Nel banco (Chromium con il telefono simulato e il processore rallentato) il lavoro della
 pagina durante gli scorrimenti è sceso di un terzo e il layout a ogni fotogramma è sparito; se sul telefono qualcosa scatta ancora,
 la misura si rifà da un video nuovo.
+## 2026-12-15 (5) — L'anello delle calorie senza alone; in Galassia l'alone del Feed sotto la condizione e sotto «Myono dice», che porta le stelline
 
-## 2026-12-15 (5) — Su iPhone la schermata «Connessione non disponibile» solo quando la rete manca davvero, e l'app riprova da sola
+Dopo i mock bocciati, Luca va un pezzo alla volta, sulle sue catture. Tre richieste:
+
+- **L'anello di «Bruciate oggi»**, cerchiato: *«Elimina effetto neon, mantieni gradiente e sfumatura tra i colori»*. In Galassia
+  l'anello aveva un filtro SVG (`kcalAlone`) e si riaccendeva a ogni arrivo (`is-relit`, `kcal-accende`). Il filtro, il gruppo che
+  lo portava e l'animazione sono tolti; restano i due colori e le sfumature fra loro, e il tratto sottile di Galassia.
+- **«Myono dice»**: *«Anche da questo, e metti icona stelline che brillano»*. Il neon dei due angoli non c'è più, e nell'angolo in
+  alto a destra ci sono le tre stelline dell'icona `ai` (`.ai-feedback-stars`), quelle che brillano da sé come ogni cosa scritta
+  dal modello; il testo lascia loro il posto.
+- **L'alone sotto le carte del Feed** (*«mettilo anche sotto tutte le tessere della home, compreso box myono dice»*): diventa un
+  gettone di Galassia, `--neon-under`, il filo dell'accento più la luce sotto. Messo sotto ogni tessera, Luca l'ha ristretto lo
+  stesso giorno: *«Effetto neon solo a card condizione e box myono dice»*. Quindi in Home lo portano solo la carta della condizione
+  e «Myono dice», oltre alle carte del Feed; calorie, passi, sonno, le carte di «Oggi» e gli avvisi no.
+
+In Bento niente cambia: l'alone resta di Galassia (`NoGlowTest`). Prove: `TheConditionWordHasItsDotTest.theRingsSwapInGalassia`
+(nessun filtro sull'anello, nessun `<filter>` nel frammento) e `TheHomeTilesGlowLikeTheFeedTest` (l'alone alla cascata, e le
+stelline nel riquadro), viste rosse senza la correzione.
+
+## 2026-12-15 (6) — Via la carta «Ciao, Davide»: in cima alla Home resta la data, piccola
+
+Luca, sempre un pezzo alla volta: *«Togli la card ciao Davide e la data mettila piccolina da qualche parte»*. La carta del saluto
+(29/09, con l'onda disegnata in un SVG per tavolozza) occupava la cima della Home prima della condizione, e diceva solo il nome e
+il giorno.
+
+- **La data resta**, ed è il motivo per cui era lì (26/09: è lo stesso giorno che entra nei prompt del coach, e dice subito chi ha
+  sbagliato data): una riga piccola e grigia sopra le schede, 11 punti in maiuscoletto (`.page-top.home-date`).
+- **Il saluto resta l'`<h1>` della pagina, ma solo per il lettore di schermo** (`sr-only`): una pagina senza titolo non si legge.
+- **Via quello che serviva solo alla carta**: le cinque onde `saluto-onda-*-accesa.svg`, il gettone `--greeting-wave` di ogni
+  tavolozza, le regole di `.page-top-hero` e il suo alone in Galassia, e le due prove che guardavano le onde
+  (`TheHomeHoldsTheMonitorTest.theGreetingCarriesTheMocksDrawing`, `TheColoursAreLitTest.theWaveWearsThePalette`). Le prove della
+  testata (`TheDateOnTheHomePageTest`, `TheHomeRendersWholeTest`, `DashboardShapeTest`, `TheNoticesSitUnderTodayTest`) cercano la
+  testata nuova.
+
+## 2026-12-15 (7) — Il nuovo Bento: lo stile del mock, con l'anello aperto, i cartigli staccati e le linee dei sette giorni; Galassia resta com'è
+
+Luca, dopo il giro dei mock della scheda «Oggi» (orizzonte, poi l'anello di Numeri acceso come in Galassia, poi le pastiglie):
+*«galassia rimane uguale a ora, bento diventa il galassia di questo mockup»*, e poi *«Ok verifica che i messaggi di avvisi che
+appaiono non creino problemi dopodiché implementa e sostituisci nel tema bento»*. Il Bento di prima (tessere di metallo, fondo
+pieno) non c'è più: chi lo aveva scelto vede il nuovo.
+
+- **Bento prende tutto Galassia.** Ogni regola sotto `:root[data-style="galassia"]` nomina anche `bento` (un selettore in più
+  per regola, scritto da uno script che salta i commenti: la prima prova, che li spezzava alle virgole, rompeva i cartigli in
+  tutti e due gli stili). Galassia non cambia di un punto: confrontata con le catture di prima.
+- **Sopra, un blocco solo per Bento** in fondo ad `app.css` («THE NEW BENTO»):
+  - **i cartigli staccati**, cinque linguette tonde a 4 punti l'una dall'altra, e quello aperto dello stesso vetro della cima
+    della carta, senza linea fra i due (*«Cartigli andavano bene come hai proposto prima solo che devono fondersi con la
+    scheda»*); la linea in cima alla carta si apre sotto il cartiglio della sua scheda (`--slide-i`);
+  - **la condizione sopra i numeri**: l'anello di Galassia ma aperto in basso (*«uguale a galassia solo son la differenza che non
+    è chiuso a 360 gradi»*: in `app.js` l'arco va da 131,7° per 276,6°, con una pista spenta sotto), il numero dentro, senza la
+    scritta «Condizione fisica» e con il 100 che non tocca l'anello (64 punti, non i 72 del mock, che con tre cifre lo
+    toccavano);
+  - **il check-up**: fatto, una riga «✓ Check-up fatto alle 07:40»; da fare, «Fai il check-up» pieno nell'accento e sotto
+    «Due minuti: la condizione di oggi parte da qui»;
+  - **i numeri in due colonne**: «Bruciate» larga, poi passi e sonno, HRV in basso a sinistra (dal telefono, l'ultimo giorno) e
+    la pastiglia di «Oggi» in basso a destra con la sua foto e il gradiente (*«Pastiglia oggi con gradiente confermato»*) e il
+    segno della disciplina accanto a «OGGI» («Zz» per il riposo). Il battito a riposo non c'è (*«battito a riposo, toglilo»*);
+  - **sotto ogni numero la linea degli ultimi sette giorni**, nel colore della sua pagina dell'andamento (arancione le calorie,
+    verde i passi, blu il sonno, viola l'HRV), da una query sola (`PhoneHistoryRepository.lastWeek`, `HomeLines`). Con meno di
+    due giorni la linea non c'è.
+- **Quello che solo Bento disegna porta `only-bento`**, nascosto negli altri stili da una regola sola: lo stile si cambia senza
+  ricaricare, quindi il markup c'è per tutti e due.
+- **Gli avvisi della Home** (la seduta saltata, «Finisci la configurazione», i referti, la riga della sincronizzazione) restano
+  com'erano, dentro la carta di «Oggi»: a 360 e 390, nei due stili, niente sborda di lato.
+
+**Scostamenti dal mock, detti con le catture**: niente sfocatura dietro il vetro (la regola della casa, solo la barra in basso);
+il numero a 64 punti e non 72; le altre schede (Feed, Piano, Attività, Pasti) hanno la materia nuova ma la loro forma di oggi;
+il carosello di «Oggi» scorre ancora alle prossime sedute; le distanze dentro le tessere sono 16 e non 12 (la scala degli 8,
+`SpacingIsOnTheScaleTest`), e «Fai il check-up» è nel peso normale (il 500 è solo dei titoli).
+
+Prove: `TheNewBentoTest` (alla cascata: `only-bento` nascosto in Galassia, l'anello sopra i numeri, i cartigli staccati),
+`HomeLinesTest`, `TheHomeLinesReadTheWeekIT`. **Spostate, non tolte**, le prove che chiedevano il Bento di prima: dove dicevano
+«in Bento niente alone» o «in Bento il pieno resta pieno» ora chiedono che Bento sia come Galassia (`GalassiaTest`,
+`TheHomeTilesGlowLikeTheFeedTest`, `TheConditionWordHasItsDotTest`, `NoGlowTest`, che accetta l'alone su una regola di Bento
+come su una di Galassia); dove il nuovo Bento ha una misura sua la prova la dice (la foto della pastiglia intera,
+`TodayCarouselTest`; la parola 8 punti sotto l'anello, che `aBiggerRingAndATighterWord` chiede solo a Galassia).
+
+## 2026-12-15 (8) — «Non hai fatto questo allenamento» sotto gli avvisi con il bordo magenta
+
+Luca, guardando le catture del nuovo Bento: *«I messaggi con bordo magenta sono più importanti, non hai fatto questo
+allenamento va sotto»*. Dal 13/11 la domanda sulla seduta saltata era il primo avviso, subito sotto «Oggi» (*«Questo messaggio
+deve stare in alto in home prima della card»*, perché la risposta toglie la carta del risultato): ora viene dopo la pila della
+configurazione, «Imposta il tuo piano», «Attenzione alle gambe», la novità dei referti, i testi del test e «Come sarà la tua
+settimana?», sempre dentro la carta di «Oggi» e sempre prima della carta del risultato, che sta in «Piano di allenamento». In
+tutti e due gli stili.
+
+Prova: `TheSkipBoxSitsUnderTodayTest.theMagentaNoticesComeFirst`, vista rossa con la domanda in cima.
+
+## 2026-12-15 (9) — Su iPhone la schermata «Connessione non disponibile» solo quando la rete manca davvero, e l'app riprova da sola
 
 Luca: *«Su phone fa spesso questa schermata, poco fa a Mirko nuovo iscritto»*, con la cattura di «Connessione non
 disponibile». Nei registri il salvataggio del piano di Mirko era arrivato e il server aveva risposto con il rimando alla

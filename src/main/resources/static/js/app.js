@@ -12888,7 +12888,7 @@ document.addEventListener('toggle', function (event) {
  * l'arco non si ferma, poi la accende e la fa battere con l'anello (gauge-light), muovendo solo opacita' e scala. Accesa la
  * tela, l'anello porta is-lit e l'arco SVG si spegne; se qui qualcosa va storto la classe non arriva, e resta l'arco di sempre.
  *
- * Solo in Galassia (data-style sul tag html), solo con una lettura (un anello a vuoto non si accende), una volta per anello:
+ * In Galassia, e dal 15/12 in Bento aperto come un quadrante (data-style sul tag html), solo con una lettura (un anello a vuoto non si accende), una volta per anello:
  * sulla Home che arriva senza ricaricare, e su una carta scambiata da htmx, si rifa' sul contenuto nuovo.
  * ------------------------------------------------------------------------- */
 (function () {
@@ -12920,8 +12920,10 @@ document.addEventListener('toggle', function (event) {
   // 0,3-1 a 0,6-1 lungo l'arco, e il filo da 4 a 5 punti. L'alone parte dal filo, quindi cresce con lui, con i numeri dei pallini.
   // E da 5 a 8,5 il 14/11 (Luca: «inverti lo spessore, condizione spesso come calorie»), con lo stroke-width dell'arco in app.css.
   var FILO = 8.5;
-  function arco(c, cx, cy, r, valore, da, a, largo, colore, piu) {
-    var inizio = -Math.PI / 2, giro = valore * 2 * Math.PI;
+  // Bento (15/12) draws the ring open like a gauge, the gap at the bottom: it starts at START and a full reading runs SWEEP.
+  var START = 131.7 * Math.PI / 180, SWEEP = 276.6 * Math.PI / 180;
+  function arco(c, cx, cy, r, valore, da, a, largo, colore, piu, aperto) {
+    var inizio = aperto ? START : -Math.PI / 2, giro = valore * (aperto ? SWEEP : 2 * Math.PI);
     c.lineCap = 'round';
     for (var i = 0; i < PEZZI; i++) {
       var t0 = i / PEZZI, t1 = Math.min(1, (i + 1.6) / PEZZI), tm = (t0 + t1) / 2, pieno = assottiglia(tm);
@@ -13024,7 +13026,8 @@ document.addEventListener('toggle', function (event) {
   function accendi(anello, subito) {
     if (anello.querySelector('.gauge-lit') || anello.classList.contains('gauge-empty')) return;
     var segno = anello.querySelector('.gauge-arc');
-    var lato = anello.offsetWidth;
+    var lato = anello.offsetWidth, alto = anello.offsetHeight || lato;
+    var aperto = document.documentElement.getAttribute('data-style') === 'bento';
     if (!segno || !lato) return;
     var valore = 1 - (parseFloat(segno.getAttribute('stroke-dashoffset')) || 0) / GIRO;
     if (!(valore > 0.01)) return;
@@ -13034,15 +13037,18 @@ document.addEventListener('toggle', function (event) {
     var da = rgb(radice.getPropertyValue('--accent').trim());
     var a = rgb(radice.getPropertyValue('--accent-2').trim());
     var dpr = Math.min(window.devicePixelRatio || 1, 3);
-    var misura = lato * (1 + 2 * FUORI), k = lato / 140;
+    var misura = lato * (1 + 2 * FUORI), misuraY = alto * (1 + 2 * FUORI), k = lato / 140;
 
     var tela = document.createElement('canvas');
     tela.className = 'gauge-lit';
     tela.setAttribute('aria-hidden', 'true');
-    tela.width = tela.height = Math.round(misura * dpr);
+    tela.width = Math.round(misura * dpr);
+    tela.height = Math.round(misuraY * dpr);
     var c = tela.getContext('2d');
     c.scale(dpr, dpr);
     var centro = misura / 2, r = lato * RAGGIO;
+    // Open, the ring touches the top of its box and the gap hangs below the centre.
+    var centroY = aperto ? alto * FUORI + r : misuraY / 2;
 
     // L'alone e' quello dei pallini della settimana, con i loro numeri (Luca, 13/11: «Dai stesso alone dei pallini, identico
     // come estensione e densità»): ALONE qui sopra. Prima era il filo piu' largo con l'ombra della tela pezzo per pezzo, e dove
@@ -13053,39 +13059,50 @@ document.addEventListener('toggle', function (event) {
     // come quelle del foglio, la piu' larga sotto, e sulla loro tela si spengono prima del bordo del riquadro (Luca: «non
     // deve risultare tagliato dal bordo della scheda»), anche quando la tela batte (BATTITO).
     var alone = document.createElement('canvas');
-    alone.width = alone.height = tela.width;
+    alone.width = tela.width;
+    alone.height = tela.height;
     var m = alone.getContext('2d');
     m.scale(dpr, dpr);
-    var punti = Math.ceil(misura);
+    var punti = Math.ceil(misura), puntiY = Math.ceil(misuraY);
     ALONE.forEach(function (luce) {
       var sorgente = document.createElement('canvas');
-      sorgente.width = sorgente.height = punti;
+      sorgente.width = punti;
+      sorgente.height = puntiY;
       // Si legge una volta, punto per punto: willReadFrequently la tiene in memoria, senza scaricarla dalla grafica.
       var l = sorgente.getContext('2d', { willReadFrequently: true });
-      arco(l, centro, centro, r, valore, da, a, FILO * k, null, 2 * luce[1]);
-      var dati = l.getImageData(0, 0, punti, punti);
-      sfoca(dati.data, punti, punti, luce[0] / 2);
+      arco(l, centro, centroY, r, valore, da, a, FILO * k, null, 2 * luce[1], aperto);
+      var dati = l.getImageData(0, 0, punti, puntiY);
+      sfoca(dati.data, punti, puntiY, luce[0] / 2);
       l.putImageData(dati, 0, 0);
       m.globalAlpha = luce[2];
-      m.drawImage(sorgente, 0, 0, punti, punti);
+      m.drawImage(sorgente, 0, 0, punti, puntiY);
     });
     m.globalAlpha = 1;
     m.setTransform(1, 0, 0, 1, 0, 0);
     var bordo = riquadro(anello);
     if (bordo) {
       var g = anello.getBoundingClientRect(), b = bordo.getBoundingClientRect(), su = g.width ? lato / g.width : 1;
-      var mezzo = tela.width / 2;
+      var mezzo = tela.width / 2, mezzoY = tela.height / 2;
       var x = function (v) { return mezzo + (((v - g.left) * su + lato * FUORI) * dpr - mezzo) / BATTITO; };
-      var y = function (v) { return mezzo + (((v - g.top) * su + lato * FUORI) * dpr - mezzo) / BATTITO; };
+      var y = function (v) { return mezzoY + (((v - g.top) * su + alto * FUORI) * dpr - mezzoY) / BATTITO; };
       sfuma(m, x(b.left), y(b.top), x(b.right), y(b.bottom), 10 * dpr);
     }
     c.save();
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.drawImage(alone, 0, 0);
     c.restore();
+    // Open, the faint track is the canvas's too: the SVG circle under it is a closed ring.
+    if (aperto) {
+      c.beginPath();
+      c.arc(centro, centroY, r, START, START + SWEEP);
+      c.lineCap = 'round';
+      c.lineWidth = FILO * k;
+      c.strokeStyle = 'rgba(255,255,255,0.08)';
+      c.stroke();
+    }
     // Il filo, e dentro il filo bianco dove la luce e' piena (da 2,4 e 0,9 a 4 e 1,4 il 13/11, poi il filo a FILO).
-    arco(c, centro, centro, r, valore, da, a, FILO * k);
-    arco(c, centro, centro, r, valore, da, a, 1.4 * k, [255, 255, 255]);
+    arco(c, centro, centroY, r, valore, da, a, FILO * k, null, 0, aperto);
+    arco(c, centro, centroY, r, valore, da, a, 1.4 * k, [255, 255, 255], 0, aperto);
 
     anello.insertBefore(tela, anello.firstChild);
     // Ridisegnata dal selettore, la tela si accende subito, senza rifare il disegno dell'arco (app.css, is-relit).
@@ -13094,7 +13111,8 @@ document.addEventListener('toggle', function (event) {
   }
 
   function inizia(radice, subito) {
-    if (document.documentElement.getAttribute('data-style') !== 'galassia') return;
+    var stile = document.documentElement.getAttribute('data-style');
+    if (stile !== 'galassia' && stile !== 'bento') return;
     Array.prototype.forEach.call((radice || document).querySelectorAll('.gauge-hero'), function (anello) {
       try {
         accendi(anello, subito === true);
@@ -13110,18 +13128,13 @@ document.addEventListener('toggle', function (event) {
   document.addEventListener('htmx:afterSwap', function (evento) { inizia(evento.target); });
 
   // Il selettore della testata cambia tavolozza e stile senza ricaricare (sopra, «The colour selector»): la tela ha i colori
-  // e lo stile di quando e' stata disegnata, quindi si butta e, se lo stile e' ancora Galassia, si ridisegna.
+  // e lo stile di quando e' stata disegnata, quindi si butta e si ridisegna nello stile di adesso.
   window.myonoAnello = {
     riaccendi: function () {
       Array.prototype.forEach.call(document.querySelectorAll('.gauge-hero'), function (anello) {
         var tela = anello.querySelector('.gauge-lit');
         if (tela) tela.remove();
         anello.classList.remove('is-lit');
-      });
-      // E l'alone delle calorie (app.css, «L'anello delle calorie, sottile e acceso»): passando a Galassia dal selettore si accende
-      // subito, non dopo i due secondi e mezzo del disegno che l'anello ha gia' fatto.
-      Array.prototype.forEach.call(document.querySelectorAll('.tile-burn'), function (tessera) {
-        tessera.classList.add('is-relit');
       });
       inizia(document, true);
     },

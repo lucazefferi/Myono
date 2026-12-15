@@ -272,7 +272,7 @@ foto della carta non si sposta né si ingrandisce: sale solo il fondo (DECISIONI
 sono un carosello**, tutte nella pagina: una sezione nuova si disegna con la home, mai al primo tocco (DECISIONI 2026-12-14 (6)); **e dal 14/12 notte lo scorre il browser** (Davide: *«Quello della settimana va bene fallo identico»*): una sezione nuova è una `.home-slide` della pista, con la sua `.home-tab-frame`, nell'ordine dei cartigli (DECISIONI 2026-12-14 (9)); **e dal 15/12 con la sua icona sul cartiglio** (`.home-slide-ico` e `fragments/home-tab-icon`, accesa solo a scheda ferma; DECISIONI 2026-12-15 (1)).
 **E gli avvisi della home stanno sotto «Oggi»** (06/12, Luca: *«Confermo avvisi sotto alla scheda con condizione»*), **e dal
 14/12 dentro la sua carta**, in `.today-notices` (*«I messaggi sempre sulla scheda di oggi»*: sotto la carta li vedeva ogni
-scheda del carosello): un avviso nuovo della home va lì dentro, dopo `skip-box :: skipBox`, non in cima; quelli del guscio la pagina li chiama con `layout :: setupBanners(true)`
+scheda del carosello): un avviso nuovo della home va lì dentro, non in cima; **e dal 15/12 «Non hai fatto questo allenamento» (`skip-box :: skipBox`) è l'ultimo**, sotto gli avvisi con il bordo magenta (*«I messaggi con bordo magenta sono più importanti»*): un avviso nuovo col bordo magenta va sopra di lui; quelli del guscio la pagina li chiama con `layout :: setupBanners(true)`
 (`TheNoticesSitUnderTodayTest`).
 **In chat una proposta che tocca sedute o date è una carta, come la vetrina** (16/11, Luca: *«deve mostrare sempre così
 graficamente pulito [...] le sedute che sposta e che modifica [...] E sempre con un rimando link alla sezione apposita»*):
@@ -301,6 +301,15 @@ Galassia è un blocco solo in fondo ad `app.css`, sotto `:root[data-style="galas
 oltre l'obiettivo, in tutti e due gli stili (Luca: *«fai un alone arancione agli anelli fuori limite»*). Fermo, mai su qualcosa che si ridisegna a ogni fotogramma. L'anello acceso è una tela disegnata
 una volta da `app.js` («L'anello di Galassia»). Una superficie nuova che in Galassia deve accendersi aggiunge le sue regole in quel
 blocco, non un alone suo altrove.
+**Dal 15/12 Bento è il Galassia dei mock** (Luca: *«galassia rimane uguale a ora, bento diventa il galassia di questo
+mockup»*): ogni regola di Galassia nomina anche `:root[data-style="bento"]`, e una regola nuova di Galassia che deve valere in
+Bento nomina tutti e due. Sopra c'è il blocco «THE NEW BENTO» in fondo ad `app.css` (cartigli staccati, anello aperto, numeri in
+due colonne con le linee dei sette giorni). Quello che solo Bento disegna porta `only-bento`, nascosto altrove da una regola
+sola: lo stile si cambia senza ricaricare, quindi il markup c'è per tutti e due (`TheNewBentoTest`, DECISIONI 2026-12-15 (7)).
+**In Home l'alone del Feed sta solo sotto la condizione e «Myono dice»** (15/12, Luca: *«Effetto neon solo a card condizione e box
+myono dice»*): il gettone `--neon-under`, in Galassia; un'altra tessera della Home non lo prende. **L'anello delle calorie non ha
+alone** (*«Elimina effetto neon, mantieni gradiente»*), e
+«Myono dice» porta le tre stelline nell'angolo (DECISIONI 2026-12-15 (5)).
 **In Galassia i pieni sono vetro** (14/11): un pieno nuovo entra nella lista del «vetro dei pieni» e dice il suo colore con
 `--vetro`, non si ridisegna da sé; lo spento resta fuori (`:not(:disabled)`). `GalassiaTest.theFillsAreGlass` li chiede alla cascata.
 
