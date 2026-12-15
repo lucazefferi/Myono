@@ -250,9 +250,9 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-13 (3) — Un referto che trova o sospetta un infortunio lo apre: il modello lo legge, la casella parte spuntata, e accanto a un infortunio nuovo niente domande sulle note vecchie
 - 2026-12-13 (6) — «Persone»: gli atleti si seguono senza chiedere, con «Ricambia», e per ora non vedono niente degli allenamenti
 - 2026-12-13 (7) — «Follower»: si cerca il nome dell'iscrizione, una voce sua nel menu, e il segno rosso dei nuovi follower sul profilo
-- 2026-12-15 (11) — Le «Nuove osservazioni» danno del tu: ogni nota si scrive rivolta all'atleta, mai in terza persona
-- 2026-12-15 (12) — Le note e le abitudini già scritte passano al tu, una volta; e in fondo alla Home niente più spazio vuoto
-- 2026-12-15 (13) — In Bento ogni tessera della Home ha la stessa aria sopra e sotto, il riposo è un divano, e il bordo della scheda corre sotto i cartigli
+- 2026-12-15 (12) — Le «Nuove osservazioni» danno del tu: ogni nota si scrive rivolta all'atleta, mai in terza persona
+- 2026-12-15 (13) — Le note e le abitudini già scritte passano al tu, una volta; e in fondo alla Home niente più spazio vuoto
+- 2026-12-15 (14) — In Bento ogni tessera della Home ha la stessa aria sopra e sotto, il riposo è un divano, e il bordo della scheda corre sotto i cartigli
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -1171,8 +1171,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-15 (7) — Il nuovo Bento: lo stile del mock, con l'anello aperto, i cartigli staccati e le linee dei sette giorni; Galassia resta com'è
 - 2026-12-15 (8) — «Non hai fatto questo allenamento» sotto gli avvisi con il bordo magenta
 - 2026-12-15 (9) — Su iPhone la schermata «Connessione non disponibile» solo quando la rete manca davvero, e l'app riprova da sola
-- 2026-12-15 (9) — In Bento l'anello della condizione si disegna di nuovo, le linee dei sette giorni e gli anelli dei macro si animano, e il cartiglio scorre con la sua scheda
-- 2026-12-15 (10) — La Home di Bento più corta: la condizione accanto alle sue parole, tre tessere piccole sopra «Bruciate oggi» con le colonne dei sette giorni, e la riga dell'HRV nel registro
+- 2026-12-15 (10) — In Bento l'anello della condizione si disegna di nuovo, le linee dei sette giorni e gli anelli dei macro si animano, e il cartiglio scorre con la sua scheda
+- 2026-12-15 (11) — La Home di Bento più corta: la condizione accanto alle sue parole, tre tessere piccole sopra «Bruciate oggi» con le colonne dei sette giorni, e la riga dell'HRV nel registro
 
 ### Mobile e integrazioni
 
@@ -62239,7 +62239,7 @@ riscrive senza ricopiarlo. `mobile/tests/offline-screen.test.mjs` legge lo Swift
 **Non fatto.** Android resta com'è: non ha mostrato il difetto, e la pagina offline è la stessa per tutti e due, quindi
 non dice «riprovo da solo» (su Android non sarebbe vero). Lo Swift qui non si compila: lo compila la build iOS del
 workflow mobile, e la prova sul telefono vero la fa Luca.
-## 2026-12-15 (9) — In Bento l'anello della condizione si disegna di nuovo, le linee dei sette giorni e gli anelli dei macro si animano, e il cartiglio scorre con la sua scheda
+## 2026-12-15 (10) — In Bento l'anello della condizione si disegna di nuovo, le linee dei sette giorni e gli anelli dei macro si animano, e il cartiglio scorre con la sua scheda
 
 Luca, con un video della v1.31.37 in Bento: *«Sono sparite le animazioni sui cerchi e sui grafici»*, e prima *«lo scorrimento
 carosello non si porta dietro le tessere del cartiglio come in galassia»*.
@@ -62260,7 +62260,7 @@ carosello non si porta dietro le tessere del cartiglio come in galassia»*.
 
 Prova: `TheNewBentoTest.eachCardCarriesItsTab` e `theRingsAndLinesDraw`, viste rosse sul foglio di prima.
 
-## 2026-12-15 (10) — La Home di Bento più corta: la condizione accanto alle sue parole, tre tessere piccole sopra «Bruciate oggi» con le colonne dei sette giorni, e la riga dell'HRV nel registro
+## 2026-12-15 (11) — La Home di Bento più corta: la condizione accanto alle sue parole, tre tessere piccole sopra «Bruciate oggi» con le colonne dei sette giorni, e la riga dell'HRV nel registro
 
 Luca, sulle catture della v1.31.37 in Bento: *«ora la home è troppo lunga, diminuisci dimensione icone dando più aria tra
 loro (valuta le tre icone sopra e sotto larga quella di cosa è previsto oggi). Inoltre grafico calorie è orribile [...] La
@@ -62288,7 +62288,7 @@ a ogni invio (`HealthHeartService.save`, `OPERAZIONI.md` 6.1septies). Con H a ze
 
 Prova: `TheNewBentoTest.theHomeIsShort` (vista rossa sul foglio di prima) e `HomeLinesTest.theBurnColumns`.
 
-## 2026-12-15 (11) — Le «Nuove osservazioni» danno del tu: ogni nota si scrive rivolta all'atleta, mai in terza persona
+## 2026-12-15 (12) — Le «Nuove osservazioni» danno del tu: ogni nota si scrive rivolta all'atleta, mai in terza persona
 
 Luca, 15/12: *«Nuove osservazioni deve sempre dare del Tu mai in terza persona»*. Le note che l'atleta legge in «Nuove
 osservazioni» dicevano «Riferisce dolore al ginocchio destro», perché le tre istruzioni che le scrivono chiedevano la terza
@@ -62298,16 +62298,16 @@ singolare («Hai dolore al ginocchio destro sotto carico»), e la riunione riscr
 persona quando la sostituisce.
 
 Cosa non si fa, di proposito: **le note già scritte non si riscrivono** (sarebbe una chiamata al modello per nota, per ogni
-atleta, per una forma); passano al tu quando la riunione le sostituisce. *(Superato la sera stessa dalla (12): Luca le vuole al tu subito, e la
+atleta, per una forma); passano al tu quando la riunione le sostituisce. *(Superato la sera stessa dalla (13): Luca le vuole al tu subito, e la
 riscrittura è una chiamata per atleta, non per nota.)* E il blocco delle note nel prompt del coach non
 cambia: una nota al tu parla dell'atleta, a cui il coach si rivolge, e cambiarne l'intestazione avrebbe riscritto i riquadri
 di tutti per niente.
 
 Prova: `TheNotesSpeakToTheAthleteTest`, vista rossa sulle istruzioni di prima.
 
-## 2026-12-15 (12) — Le note e le abitudini già scritte passano al tu, una volta; e in fondo alla Home niente più spazio vuoto
+## 2026-12-15 (13) — Le note e le abitudini già scritte passano al tu, una volta; e in fondo alla Home niente più spazio vuoto
 
-Luca, la sera del 15/12: *«Hai corretto le osservazioni in terza persona? Anche quelle già in app devono aggiornarsi»*. La (11)
+Luca, la sera del 15/12: *«Hai corretto le osservazioni in terza persona? Anche quelle già in app devono aggiornarsi»*. La (12)
 aveva lasciato le note vecchie come erano, e in più **le abitudini** - le frasi che Java scrive dai conti della notte
 («Tende a saltare circa una seduta di forza su tre») - erano in terza persona anche loro, e compaiono nello stesso posto.
 
@@ -62333,7 +62333,7 @@ alla barra, che sulla Home non c'è) e i 40 del piè. Sulla Home il guscio non n
 Prova: `NotesSpeakToYouTest` (vista rossa senza il controllo del numero), `TheNotesAreRewrittenToYouOnceIT`,
 `HabitSentencesTest`.
 
-## 2026-12-15 (13) — In Bento ogni tessera della Home ha la stessa aria sopra e sotto, il riposo è un divano, e il bordo della scheda corre sotto i cartigli
+## 2026-12-15 (14) — In Bento ogni tessera della Home ha la stessa aria sopra e sotto, il riposo è un divano, e il bordo della scheda corre sotto i cartigli
 
 Luca, con i margini segnati sulla Home di Bento: *«È così difficile mettere stessi bordi sopra e sotto alle pastiglie?? Il
 bordo più corto (inferiore pastiglie grafici come standard)»*. Misurati sullo schermo, dall'inchiostro al bordo: la condizione
@@ -62351,5 +62351,5 @@ E il bordo della scheda sotto i cartigli chiusi (*«Bordino del cartiglio ha con
 i cartigli chiusi e si apre sotto quello della scheda, anche mentre la scheda scorre con il suo cartiglio.
 
 Il cartiglio che scorre con la sua scheda, con l'icona che si accende a scheda ferma, è nel ramo dal commit del 15/12 sulle
-animazioni (DECISIONI (9)), non ancora in produzione: la v1.31.39 che Luca ha provato non lo ha.
+animazioni (DECISIONI (10)), non ancora in produzione: la v1.31.39 che Luca ha provato non lo ha.
 

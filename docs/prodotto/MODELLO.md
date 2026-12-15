@@ -819,7 +819,7 @@ nel testo non lo cambia più** (prima un'ipotesi con la chiusura era `OK`). Il d
   (`NotesSpeakToYou`, corsia del servizio, una chiamata per atleta con tutte le sue note aperte): il server tiene la riscrittura
   solo con una nota per nota, nessuna vuota o oltre la lunghezza, e ognuna che passa il controllo del testo; altrimenti la nota
   resta com'era. **Le abitudini** che Java scrive (`habit.*`) sono al tu anche loro, e la notte le sostituisce. Il blocco delle
-  note nel prompt dice al coach che «tu» è l'atleta. `docs/DECISIONI.md` 2026-12-15 (11) e (12).
+  note nel prompt dice al coach che «tu» è l'atleta. `docs/DECISIONI.md` 2026-12-15 (12) e (13).
 - Non passano dal controllo, con il perché scritto nella prova: l'estrazione delle note dalle parole
   dell'atleta e il lettore degli obiettivi, che risponde con un'etichetta. Il lettore degli esercizi
   risponde con un carico da un elenco chiuso, ma la sua **alternativa più leggera** è testo libero e
