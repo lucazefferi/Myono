@@ -51,7 +51,7 @@ class TheNoticesSitUnderTodayTest {
         assertThat(TemplatePages.element(page, "id=\"sezione-oggi\"")).as("e dentro la sua carta (14/12)")
                 .contains("class=\"setup-banners\"").contains("id=\"imposta-piano\"");
         assertThat(page.indexOf("id=\"imposta-piano\"")).as("e la carta del piano sotto la pila").isGreaterThan(stack);
-        assertThat(page.substring(page.indexOf("page-top-hero"), page.indexOf("id=\"sezione-oggi\"")))
+        assertThat(page.substring(page.indexOf("home-date"), page.indexOf("id=\"sezione-oggi\"")))
                 .as("fra il saluto e «Oggi» nessun avviso").doesNotContain("nudge-card").doesNotContain("setup-banners");
     }
 

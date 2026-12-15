@@ -27,7 +27,7 @@
       model invece che ricalcolati.
     */-->
     <!--/*
-      ---------- la testata: la data come occhiello, il saluto come titolo ----------
+      ---------- la testata: la data piccola (il saluto, dal 15/12, solo per il lettore di schermo) ----------
 
       Come ogni pagina della grafica nuova (mock 01, 26/09; `.page-top` nasce con «Gare, eventi e
       obiettivi»): una riga piccola sopra e il titolo grande. Stavano dentro l'anello, il saluto
@@ -54,11 +54,11 @@
       Java (AthleteNow.readable): il nome del giorno nella lingua dell'atleta e' una conversione, e
       le conversioni si fanno in Java.
     */-->
-    <header class="page-top page-top-hero">
-        <!--/* Il disegno astratto e' la stessa immagine del mock (Luca, 29/09: «card del nome identica a questa, copiala 1:1»): il ritaglio della
-             parte destra della carta, senza il testo, in `saluto-onda.webp`; la posa e' nel foglio (`.page-top-hero::before`). */-->
+    <!--/* Since 15/12 there is no greeting card (Luca: «Togli la card ciao Davide e la data mettila piccolina da qualche parte»):
+         the date is a small grey line over the tabs, and the greeting stays as the page's h1 for screen readers only. */-->
+    <header class="page-top home-date">
         <p class="greet-today" th:if="${todayLabel}" th:text="${todayLabel}">Sunday 13 September</p>
-        <h1 class="page-title" th:text="#{dashboard.greeting(${displayName})}">Hello.</h1>
+        <h1 class="page-title sr-only" th:text="#{dashboard.greeting(${displayName})}">Hello.</h1>
     </header>
 
     <!--/*
@@ -191,7 +191,7 @@
     <!--/*
       ---------- l'ordine di questa pagina (Luca, 30/09) ----------
       «Stato attuale -> azione odierna -> nutrizione -> pianificazione futura -> statistiche passate», dall'alto:
-        testata     che giorno e'             la data e il saluto
+        testata     che giorno e'             la data, piccola
         Oggi        come sto, cosa dice       l'anello e i numeri, l'allenamento aperto, «Myono dice», il check-up e
                     il coach                  «com'e' andata?» della gara (home-today)
         in programma  cosa devo fare ora      le carte di oggi con la foto, una sopra l'altra: si toccano per partire

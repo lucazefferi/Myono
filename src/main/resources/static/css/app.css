@@ -424,7 +424,6 @@
     sola.
   */
   --accent-base: #ff009f;
-  --greeting-wave: url('/img/home/saluto-onda-pink-accesa.svg');
   --accent: var(--accent-base);
 
   /*
@@ -707,7 +706,6 @@
 :root[data-accent="atomic"],
 :root:has(.accent-pick[value="atomic"]:checked) {
   --accent-base: #ff5c23;
-  --greeting-wave: url('/img/home/saluto-onda-atomic-accesa.svg');
   --accent-2: #c8f3ff;
   --bg: #0d0e15;
   --surface: #1a1c27;
@@ -720,7 +718,6 @@
 :root[data-accent="chrome"],
 :root:has(.accent-pick[value="chrome"]:checked) {
   --accent-base: #5f2cff;
-  --greeting-wave: url('/img/home/saluto-onda-chrome-accesa.svg');
   --accent-2: #dff6ff;
   --bg: #0b0a14;
   --surface: #1a1929;
@@ -736,7 +733,6 @@
 :root[data-accent="neon"],
 :root:has(.accent-pick[value="neon"]:checked) {
   --accent-base: #39ff14;
-  --greeting-wave: url('/img/home/saluto-onda-neon-accesa.svg');
   --accent-2: #2d7bff;
   --bg: #070d0b;
   --surface: #131d18;
@@ -750,7 +746,6 @@
 :root[data-accent="tiffany"],
 :root:has(.accent-pick[value="tiffany"]:checked) {
   --accent-base: #14c8bf;
-  --greeting-wave: url('/img/home/saluto-onda-tiffany-accesa.svg');
   --accent-2: #ff8a7a;
   --bg: #071316;
   --surface: #11242a;
@@ -1056,9 +1051,9 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
    sue. */
 .page-top { margin: 4px 0 16px; }
 .page-top .page-title { margin: 0; font-size: 31px; line-height: 1.08; font-weight: 500; letter-spacing: -.2px; }
-/* Il saluto della home e' un titolo grande ma non un titolo di sezione: senza grassetto (Luca, 31/10, alla domanda sulle
-   cifre grandi e su «Ciao, Luca»: «senza grassetto»). */
-.page-top-hero .page-title { font-weight: 400; }
+/* The Home's date, small and grey over the tabs, since the greeting card left (Luca, 15/12: «la data mettila piccolina»). */
+.page-top.home-date { margin: 0 0 8px; padding: 0 8px; }
+.page-top.home-date .greet-today { margin: 0; font-size: 11px; }
 .page-top .muted { margin: 4px 0 0; }
 /* L'occhiello sopra al titolo, dove la pagina ne ha uno: «Scheda palestra», «Nuova scheda» (taglio
    4a). Una regola sola per la testata: `.eyebrow` da sola non disegnava niente - ha regole solo
@@ -20142,38 +20137,8 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 /* ---------- LA PRIMA PARTE DELLA HOME COME IL MOCK (Luca, 29/09) ----------
    «Rimodella la prima parte come questo mock, adatta le card attuali con le loro informazioni e mantieni l'anello calorie.»
    La palette e' quella del mock (fondo #031022, carta #07172C, filo #16345A: `--bg`, `--surface-2`, `--frame`); le tessere hanno
-   il filo blu; il punteggio dell'anello e' nell'accento; il saluto e' una carta con l'onda in basso a destra. Le informazioni sono
+   il filo blu; il punteggio dell'anello e' nell'accento (la carta del saluto con l'onda c'e' stata fino al 15/12). Le informazioni sono
    quelle di prima: la condizione, la settimana, le calorie bruciate col loro anello, i passi, il sonno. */
-.page-top.page-top-hero {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  margin: 4px 0 16px;
-  padding: 8px 16px 8px;
-  /* Il filo e' grigio-blu quasi dappertutto (quello del mock: `#2d3a54`, un velo dell'inchiostro sulla carta) e rosa solo verso gli angoli di destra, come nel mock: due sfondi, uno nel riquadro e uno sotto il
-     bordo trasparente. */
-  border: 1px solid transparent;
-  border-radius: 16px;
-  background:
-    linear-gradient(var(--surface-2), var(--surface-2)) padding-box,
-    linear-gradient(95deg, color-mix(in srgb, var(--ink) 15%, var(--surface-2)) 84%, var(--accent) 100%) border-box;
-  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
-}
-.page-top-hero .greet-today { margin: 0 0 1px; font-size: 11px; letter-spacing: .05em; color: color-mix(in srgb, var(--ink) 72%, var(--frame)); }
-.page-top-hero .page-title { font-size: 24px; line-height: 1.08; }
-/* IL DISEGNO E' UN SVG, UNO PER TAVOLOZZA, SFONDO DELLA CARTA (Luca, 29/09: «creala come svg con varie varianti e mettila come sfondo della
-   card», «onda segue accento»). Le due maschere PNG del giro prima sono tolte: un file per tavolozza (`saluto-onda-atomic|lime|blueberry|
-   chrome.svg`), con i colori di quella tavolozza dentro, scelto da `--greeting-wave` (definito nel blocco di ogni tavolozza). Un SVG usato
-   come immagine non legge le variabili del foglio, ed e' per questo che sono quattro file e non uno. Alto quanto la carta, ancorato a
-   destra, dietro al testo. */
-.page-top-hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--greeting-wave) right bottom / auto 100% no-repeat;
-  pointer-events: none;
-}
 .condition-card .gauge-hero .gauge-score { color: var(--accent-text); }
 
 /* SENZA PASSI E SONNO IMPORTATI le tessere si ingrandiscono e riempiono la fila che si libera (Luca, 29/09: «come sempre, se non ci
@@ -22538,20 +22503,6 @@ details.plan-create-exercise-card[data-block-kind][open] {
     var(--edge-lit), var(--lift-edge), var(--shadow-tile),
     0 0 10px -2px color-mix(in srgb, var(--accent) 45%, transparent),
     0 0 22px -6px color-mix(in srgb, var(--accent) 35%, transparent);
-}
-
-/* L'onda del saluto si accende: dietro al disegno una sua copia sfocata, nei colori del disegno (il dettaglio l'onda, l'accento
-   l'angolo). Ferma: si sfoca una volta, e la carta non si muove. Dentro alla carta, che taglia (overflow) e fa da contesto
-   (isolation): sotto al disegno, che sta a -1. */
-:root[data-style="galassia"] .page-top.page-top-hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background: var(--greeting-wave) right bottom / auto 100% no-repeat;
-  filter: blur(9px) saturate(1.5) brightness(1.25);
-  opacity: .95;
-  pointer-events: none;
 }
 
 /* ---------- IL VETRO DEI PIENI (14/11) ----------
