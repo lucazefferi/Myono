@@ -252,6 +252,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-13 (7) — «Follower»: si cerca il nome dell'iscrizione, una voce sua nel menu, e il segno rosso dei nuovi follower sul profilo
 - 2026-12-15 (11) — Le «Nuove osservazioni» danno del tu: ogni nota si scrive rivolta all'atleta, mai in terza persona
 - 2026-12-15 (12) — Le note e le abitudini già scritte passano al tu, una volta; e in fondo alla Home niente più spazio vuoto
+- 2026-12-15 (13) — In Bento ogni tessera della Home ha la stessa aria sopra e sotto, il riposo è un divano, e il bordo della scheda corre sotto i cartigli
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -62331,3 +62332,24 @@ alla barra, che sulla Home non c'è) e i 40 del piè. Sulla Home il guscio non n
 
 Prova: `NotesSpeakToYouTest` (vista rossa senza il controllo del numero), `TheNotesAreRewrittenToYouOnceIT`,
 `HabitSentencesTest`.
+
+## 2026-12-15 (13) — In Bento ogni tessera della Home ha la stessa aria sopra e sotto, il riposo è un divano, e il bordo della scheda corre sotto i cartigli
+
+Luca, con i margini segnati sulla Home di Bento: *«È così difficile mettere stessi bordi sopra e sotto alle pastiglie?? Il
+bordo più corto (inferiore pastiglie grafici come standard)»*. Misurati sullo schermo, dall'inchiostro al bordo: la condizione
+13 sopra e 33 sotto (l'arco è aperto in basso, e la sua scatola teneva il posto del cerchio intero), Passi, Sonno e Battito 19 e
+9, «Bruciate oggi» 19 e 18 (una tessera alta almeno 120, più di quello che aveva dentro). Ora tutte e tre hanno 8 punti di
+imbottitura, l'etichetta restituisce i 2 punti che la sua riga tiene sopra le maiuscole, l'anello restituisce con i suoi margini
+lo spazio vuoto sotto l'arco, e «Bruciate oggi» è alta quanto l'anello: misurati 9 punti sopra e 9 sotto su tutte (8 sotto
+«Bruciate oggi»). La carta di oggi resta com'è (*«Scheda oggi va bene così»*).
+
+Il riposo nella carta di oggi era «Zz» (*«non si può vedere trova un altra icona o rendila più bella»*): ora è un divano,
+l'icona `rest`, disegnata e guardata a 16 e a 128 punti.
+
+E il bordo della scheda sotto i cartigli chiusi (*«Bordino del cartiglio ha continuità con bordo scheda»*): la riga c'era
+(`.home-tab-frame::before`), ma la faccia della scheda (`::after`, dipinto dopo) la copriva. Ha `z-index: 1`, e ora corre sotto
+i cartigli chiusi e si apre sotto quello della scheda, anche mentre la scheda scorre con il suo cartiglio.
+
+Il cartiglio che scorre con la sua scheda, con l'icona che si accende a scheda ferma, è nel ramo dal commit del 15/12 sulle
+animazioni (DECISIONI (9)), non ancora in produzione: la v1.31.39 che Luca ha provato non lo ha.
+
