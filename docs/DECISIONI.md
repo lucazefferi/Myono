@@ -1163,6 +1163,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-15 (2) — Le schede 2 e 4 non scattano più, i numeri contano senza fermare la pagina, ogni scheda rianima quando arriva; nel feed i grafici grandi accanto ai numeri
 - 2026-12-15 (3) — «Pasti e nutrizione»: lo storico non ha più il tetto del foglio, e i giorni restano nella carta
 - 2026-12-15 (4) — Le stelline brillano senza tenere occupata la pagina: lo scorrimento delle schede non scatta più
+- 2026-12-15 (5) — Su iPhone la schermata «Connessione non disponibile» solo quando la rete manca davvero, e l'app riprova da sola
 
 ### Mobile e integrazioni
 
@@ -62118,3 +62119,27 @@ ogni volta.
 Non fatto: la verifica sul telefono vero. Nel banco (Chromium con il telefono simulato e il processore rallentato) il lavoro della
 pagina durante gli scorrimenti è sceso di un terzo e il layout a ogni fotogramma è sparito; se sul telefono qualcosa scatta ancora,
 la misura si rifà da un video nuovo.
+
+## 2026-12-15 (5) — Su iPhone la schermata «Connessione non disponibile» solo quando la rete manca davvero, e l'app riprova da sola
+
+Luca: *«Su phone fa spesso questa schermata, poco fa a Mirko nuovo iscritto»*, con la cattura di «Connessione non
+disponibile». Nei registri il salvataggio del piano di Mirko era arrivato e il server aveva risposto con il rimando alla
+pagina dopo, che non è mai stata chiesta; poi i suoi «Riprova» si annullavano l'uno con l'altro.
+
+**La causa.** Il contenitore iOS di Capacitor (`WebViewDelegationHandler`) apre la pagina d'errore a **ogni** navigazione
+fallita, anche a una interrotta: una pagina che il tocco dopo sostituisce (`NSURLErrorCancelled`, -999) o che una regola
+ferma (WebKit 102, per esempio un collegamento esterno aperto in Safari). La rete c'era; la schermata diceva di no. E un
+«Riprova» toccato due volte interrompeva il primo, che apriva di nuovo la schermata.
+
+**Cosa fa adesso.** Il nostro controller (`MyonoBridgeViewController`, scritto da `mobile/scripts/prepare.mjs`) mette davanti
+al delegato di Capacitor un `NavigationGuard`, che gli passa tutto il resto:
+- una navigazione interrotta non arriva a Capacitor, quindi la schermata non si apre;
+- dopo un errore vero la schermata si apre come prima, e l'app richiede il sito da sola dopo 5, 10, 20 e poi ogni 30
+  secondi, solo finché la schermata è quella che si vede; una pagina arrivata rimette l'attesa a 5.
+
+Il delegato si mette davanti e non si sostituisce con una sottoclasse perché Capacitor lo crea dentro `loadView`, che non si
+riscrive senza ricopiarlo. `mobile/tests/offline-screen.test.mjs` legge lo Swift che finisce nel progetto.
+
+**Non fatto.** Android resta com'è: non ha mostrato il difetto, e la pagina offline è la stessa per tutti e due, quindi
+non dice «riprovo da solo» (su Android non sarebbe vero). Lo Swift qui non si compila: lo compila la build iOS del
+workflow mobile, e la prova sul telefono vero la fa Luca.

@@ -316,12 +316,81 @@ final class NoHttp: CAPPlugin, CAPBridgedPlugin {
     let pluginMethods: [CAPPluginMethod] = []
 }
 
+/// The offline screen only when the network is really gone (15/12, Luca: «Su phone fa spesso questa schermata»).
+/// Capacitor loads offline.html on every failed navigation, a cancelled one included: a page replaced by the next tap,
+/// or stopped by a policy, said «Connessione non disponibile» with the network working, and each «Riprova» cancelled the
+/// one before. This delegate stands in front of Capacitor's, passes everything else on, and after a real failure loads
+/// the site again by itself.
+final class NavigationGuard: NSObject, WKNavigationDelegate {
+    weak var inner: (NSObject & WKNavigationDelegate)?
+    var home: URL?
+    var offline: URL?
+    private var retry: Timer?
+    private var attempts = 0
+
+    override func responds(to aSelector: Selector!) -> Bool {
+        return super.responds(to: aSelector) || (inner?.responds(to: aSelector) ?? false)
+    }
+
+    override func forwardingTarget(for aSelector: Selector!) -> Any? {
+        if let inner = inner, inner.responds(to: aSelector) {
+            return inner
+        }
+        return super.forwardingTarget(for: aSelector)
+    }
+
+    /// A navigation the next one replaced, or one a policy stopped: not a network failure.
+    static func wasInterrupted(_ error: Error) -> Bool {
+        let error = error as NSError
+        if error.domain == NSURLErrorDomain && error.code == NSURLErrorCancelled { return true }
+        return error.domain == "WebKitErrorDomain" && error.code == 102
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if webView.url?.absoluteString != offline?.absoluteString {
+            attempts = 0
+            retry?.invalidate()
+            retry = nil
+        }
+        inner?.webView?(webView, didFinish: navigation)
+    }
+
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        if Self.wasInterrupted(error) { return }
+        inner?.webView?(webView, didFail: navigation, withError: error)
+        retryLater(webView)
+    }
+
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        if Self.wasInterrupted(error) { return }
+        inner?.webView?(webView, didFailProvisionalNavigation: navigation, withError: error)
+        retryLater(webView)
+    }
+
+    /// 5, 10, 20, then every 30 seconds, and only while the offline screen is what is shown.
+    private func retryLater(_ webView: WKWebView) {
+        guard let home = home else { return }
+        retry?.invalidate()
+        let wait = min(30.0, 5.0 * pow(2.0, Double(attempts)))
+        attempts += 1
+        retry = Timer.scheduledTimer(withTimeInterval: wait, repeats: false) { [weak self, weak webView] _ in
+            guard let self = self, let webView = webView else { return }
+            self.retry = nil
+            if webView.isLoading || webView.url?.absoluteString != self.offline?.absoluteString { return }
+            webView.load(URLRequest(url: home))
+        }
+    }
+}
+
 class MyonoBridgeViewController: CAPBridgeViewController {
+    private let navigationGuard = NavigationGuard()
+
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
         bridge?.registerPluginInstance(NoCookies())
         bridge?.registerPluginInstance(NoHttp())
         takeTheKeyboard()
+        guardTheNavigation()
         // Scan S-124: the session stays out of an iPhone backup.
         let library = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0]
         for folder in ["WebKit", "Cookies"] {
@@ -331,6 +400,16 @@ class MyonoBridgeViewController: CAPBridgeViewController {
             values.isExcludedFromBackup = true
             try? url.setResourceValues(values)
         }
+    }
+
+    /// Capacitor's delegate stays the one that does the work; the guard only decides which failures reach it.
+    private func guardTheNavigation() {
+        guard let webView = webView,
+              let inner = webView.navigationDelegate as? (NSObject & WKNavigationDelegate) else { return }
+        navigationGuard.inner = inner
+        navigationGuard.home = bridge?.config.serverURL
+        navigationGuard.offline = bridge?.config.errorPathURL
+        webView.navigationDelegate = navigationGuard
     }
 
     // ---- La tastiera (27/11) ----

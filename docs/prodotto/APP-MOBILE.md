@@ -1030,6 +1030,11 @@ Messaging (API v1) per Android, che è il modo di avere il tempo reale; Apple e 
   the remote-code/trusted-origin and network-availability tradeoff to reuse server templates.
   The local offline page offers a retry only; there is no offline web application or health upload
   queue. Never broaden the origin allowlist to make an external login work.
+  > **[15/12]** On iPhone the offline page appears only when the network really failed: a navigation
+  > the next one replaced (NSURLErrorCancelled) or a policy stopped (WebKit 102) no longer shows it,
+  > and after a real failure the app loads the site again by itself after 5, 10, 20 and then every
+  > 30 seconds, while the offline page is on screen (`NavigationGuard` in `mobile/scripts/prepare.mjs`).
+  > Android is unchanged.
 - Check store privacy disclosures, Apple HealthKit entitlement and App Review, Android Health
   Connect permissions declaration and privacy-policy activity on the actual signed release.
   Shipping a remote web container does not guarantee acceptance by either store. Play's Data Safety
