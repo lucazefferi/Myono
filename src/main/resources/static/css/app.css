@@ -17820,6 +17820,9 @@ html.scambio-fermo { overflow-anchor: none; }
    verticalmente»): a body that is a scroller with overscroll contain kept a vertical drag starting on a chart, and the page
    did not move. */
 .meals-history .record-sheet-body { overflow: visible; overscroll-behavior: auto; }
+/* And without the sheet's ceiling (15/12, Luca on Android: the days ran out of the card and under the footer): the body no
+   longer scrolls inside, so the page is as tall as the history. */
+.meals-history .checkin-form { max-height: none; }
 /* Il comando che apre il foglio vuoto: la stessa scatola di prima, che pero' adesso e' un bottone e
    non un <summary>. UN ANTENATO NEL SELETTORE, per la ragione scritta sopra la tessera. */
 .manual-entry > button.manual-entry-open {
