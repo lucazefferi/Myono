@@ -195,6 +195,48 @@ Myono sa già fare per l'atleta.
 - **Prima del codice, una prova con due o tre PT veri**: li si guarda fare le cose di tutti i giorni (mandare una scheda,
   cambiarla per uno, controllare la settimana) e si contano i tocchi.
 
+### 3.3 Un concorrente: Flash Pump (15/12)
+
+Luca, 15/12, con sei catture di una pubblicità sponsorizzata su Instagram: *«Memorizza le slide e spunti che possiamo
+implementare e adattare noi»*. Le catture non sono nel repository: qui c'è quello che dicono. Gli spunti si **adattano**, non si
+copiano: niente nomi, disegni o testi loro.
+
+**Cosa dicono le sei slide** (tutte chiudono con «A breve disponibile sugli store»: a dicembre 2026 non è ancora uscita).
+1. *Professionisti*: «Per ogni tipo di istruttore e specialista» - istruttori di arrampicata, personal trainer e palestra,
+   corpo libero, fisioterapisti; una piattaforma sola per creare, gestire e mandare schede ad allievi e pazienti.
+2. *Gruppi di lavoro e team*: gruppi con gli atleti iscritti, chat di gruppo, schede caricate nel gruppo e visibili a tutti,
+   livelli assegnati, e un «istruttore di riserva» con accesso completo a schede e livelli di ogni atleta.
+3. *Gestione e pagamenti*: schede inviate e incassi contati in tempo reale, pagamenti ricevuti e da saldare per atleta, il
+   mese con i totali, il resoconto esportato in PDF.
+4. *Intelligenza artificiale*: «Hai già un istruttore? Carica la tua scheda con l'IA» - PDF, note o file dell'istruttore
+   trasformati in una scheda da eseguire; a fine seduta un radar delle capacità allenate (forza, resistenza, dita, core).
+5. *Community e progressi*: vie, boulder e vie a più tiri registrati; progetti privati o condivisi; classifiche e sfide fra
+   amici.
+6. *Atleti e progressi*: ogni salita registrata, i gradi raggiunti indoor e outdoor che si aggiornano da soli, un archivio
+   condiviso di falesie e vie.
+
+**Cosa abbiamo già, o è già deciso.** La scheda dell'istruttore letta dalle foto (la creazione guidata); seguire, il feed e i
+flame (DA-FARE §124); una scheda a un gruppo (§3.1, punto 3); il resoconto del mese (§3.1, punto 6).
+
+**Dove Myono va più a fondo**, ed è quello che la comunicazione B2B dice: loro sono un archivio di schede con la chat; Myono ha
+un coach che conosce i dati dell'atleta (battito, HRV, sonno, dolori e infortuni), le sedute che si adattano, e gli allenamenti
+che arrivano da Salute, Health Connect e `.FIT`.
+
+**Gli spunti da adattare** (proposti da Claude il 15/12; non ancora decisi):
+1. **Il registro degli incassi del PT**: chi ha pagato, chi deve, quanto nel mese, il resoconto in PDF. Un registro che il PT
+   tiene a mano, **non un pagamento che passa da Myono** (i pagamenti restano un segnaposto e non si presentano come veri). È il
+   tipo di cosa che rende la dashboard indispensabile (§3.1).
+2. **Il secondo allenatore**: un collega che vede gli stessi atleti, per le ferie o una palestra con più PT. Un permesso del B2B,
+   con il consenso dell'atleta come per il primo (§2).
+3. **Le sfide fra amici, sulla costanza e non sulle prestazioni** (chi si allena più giorni nel mese): una classifica di carichi
+   o tempi darebbe a un PT col Premium quello che paga col B2B, contro la regola del 13/12 (DA-FARE §124).
+4. **Il radar delle capacità allenate a fine seduta**, per la corsa e la resistenza, dove la palestra ha la mappa dei muscoli.
+5. **Il fisioterapista come ruolo B2B**: le schede di recupero mandate a un paziente, che si legano ai dolori e agli infortuni
+   aperti. Da valutare con l'avvocato: un fisioterapista tratta dati sanitari per mestiere (§10.1).
+
+**Non si prende**: la chat di gruppo (va moderata, con le segnalazioni del regolamento europeo sui servizi digitali, come i
+commenti del social); l'arrampicata come disciplina, con gradi e falesie, la decide Davide.
+
 ## 4. I piani e le schede: la bozza del trainer
 
 1. Il trainer scrive le indicazioni - obiettivo, giorni, vincoli, quello che gli ha detto l'atleta - con le domande di «Nuovo piano».
