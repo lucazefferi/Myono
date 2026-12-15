@@ -69,7 +69,8 @@
                 </span>
             </div>
             <!--/* 15/12, Luca: «Linea cardio e silouette e mettile lì più grandi così riempiamo il vuoto». The muscles or the
-                 line of the heart rate sit beside the numbers, large, and no longer on the photo; the flames take the row under. */-->
+                 line of the heart rate sit beside the numbers, large, and no longer on the photo; the flames sit under the numbers, so the
+                 card has no empty row (15/12, «C'è troppo spazio vuoto e la card viene troppo lunga»). */-->
             <div class="post-body">
                 <div class="post-numbers">
                     <dl class="post-stats" th:if="${block.showsDuration() or block.hasVolume()
@@ -87,6 +88,11 @@
                             <dd th:text="${#numbers.formatInteger(block.volumeKg(), 1, 'DEFAULT')} + ' kg'">4.820 kg</dd>
                         </div>
                     </dl>
+                <footer class="post-foot" th:with="fireCode=${who.code()}, fireId=${block.activity().id()}, fire=${post.fires()},
+                                                   fireBack=${feed.back()}">
+                    <th:block th:if="${who.iFollow()}"><form th:replace="~{fragments/follow-workouts :: fire}"></form></th:block>
+                    <th:block th:if="${!who.iFollow() and post.fires().count() > 0}"><p th:replace="~{fragments/follow-workouts :: fireSeen}"></p></th:block>
+                </footer>
                 </div>
                 <span class="post-graph post-graph-muscles" th:if="${block.muscles() != null}"
                       th:with="map=${block.muscles()}" aria-hidden="true">
@@ -97,18 +103,13 @@
                         <path th:each="shape : ${map.shapes(view, false)}" th:attr="d=${shape.path()}, fill=${shape.colour()}"/>
                     </svg>
                 </span>
-                <span class="post-graph" th:if="${block.muscles() == null and block.heart() != null}" aria-hidden="true">
+                <span class="post-graph post-graph-line" th:if="${block.muscles() == null and block.heart() != null}" aria-hidden="true">
                     <svg class="post-graph-heart" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"
                          th:attr="viewBox=${block.heart().viewBox()}">
                         <path th:attr="d=${block.heart().path()}"/>
                     </svg>
                 </span>
             </div>
-            <footer class="post-foot" th:with="fireCode=${who.code()}, fireId=${block.activity().id()}, fire=${post.fires()},
-                                               fireBack=${feed.back()}">
-                <th:block th:if="${who.iFollow()}"><form th:replace="~{fragments/follow-workouts :: fire}"></form></th:block>
-                <th:block th:if="${!who.iFollow() and post.fires().count() > 0}"><p th:replace="~{fragments/follow-workouts :: fireSeen}"></p></th:block>
-            </footer>
         </article>
     </div>
 

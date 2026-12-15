@@ -92,5 +92,8 @@ class TheFeedRendersTest {
         assertThat(frame).doesNotContain("post-graph");
         String body = page.substring(page.indexOf("class=\"post-body\""));
         assertThat(body).contains("class=\"post-numbers\"").contains("class=\"post-graph-heart\"");
+        String numbers = body.substring(body.indexOf("class=\"post-numbers\""), body.indexOf("post-graph-heart"));
+        assertThat(numbers).as("15/12: «troppo spazio vuoto» - the flames sit under the numbers, not in a row of their own")
+                .contains("class=\"post-foot\"");
     }
 }

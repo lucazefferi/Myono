@@ -62068,7 +62068,9 @@ nella scheda in vista aspettano di entrare, come prima. Con «riduci movimento»
 **Nel feed la linea del battito e le sagome dei muscoli stanno accanto ai numeri, grandi** (*«Linea cardio e silouette e
 mettile lì più grandi così riempiamo il vuoto»*, poi *«Silouette e battito piu grandi e con maggior margine a dx»*): non più
 nell'angolo della foto, ma a destra di tempo e distanza (o tonnellaggio), che vanno in colonna. Le sagome sono alte 152 punti,
-la linea 176 per 112, con 32 punti a destra; i flame stanno sotto, a tutta larghezza. E il flame è più grande, 28 punti
+la linea 176 per 112, con 32 punti a destra; i flame stanno sotto i numeri, nella loro colonna: in una riga loro, a tutta larghezza, la carta
+veniva lunga con un vuoto a destra (*«C'è troppo spazio vuoto e la card viene troppo lunga»*). La linea del battito prende lo
+spazio che i numeri lasciano, fino a 176 punti. E il flame è più grande, 28 punti
 (*«E i gradisci icona flame»*). Gli aloni di Galassia su sagome e linea non ci sono più nel feed: ridisegnati a ogni
 fotogramma dello scorrimento; resta solo quello della linea.
 

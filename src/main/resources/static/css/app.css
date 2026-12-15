@@ -23808,17 +23808,19 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .post-tag .ico { width: 18px; height: 18px; }
 /* 15/12, Luca: «Linea cardio e silouette e mettile lì più grandi così riempiamo il vuoto». Beside the numbers, as tall as
    they are, and with no filter: a drop-shadow on every post was repainted while the feed scrolls. */
-.post-body { display: flex; align-items: center; gap: 16px; padding-right: 32px; }
-.post-numbers { flex: 1 1 0; min-width: 0; }
-.post-graph { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; padding: 16px 0; }
+.post-body { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 32px 16px 16px; }
+.post-numbers { flex: 0 1 auto; min-width: 0; }
+.post-graph { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
 .post-graph-muscles svg { display: block; width: auto; height: 152px; }
-.post-graph-heart { display: block; width: 176px; height: 112px; overflow: visible; }
+.post-graph-line { flex: 1 1 0; min-width: 0; justify-content: flex-end; }
+.post-graph-heart { display: block; width: 100%; max-width: 176px; height: 112px; overflow: visible; }
 .post-graph-heart path { fill: none; stroke: #ff1e8e; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.post-stats { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 16px 16px 0; }
+.post-stats { display: flex; flex-direction: column; gap: 8px; margin: 0; }
 .post-stats > div { display: flex; flex-direction: column; gap: 4px; }
 .post-stats dt { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); }
 .post-stats dd { margin: 0; font-weight: 400; font-size: 20px; color: var(--ink); }
-.post-foot { display: flex; align-items: center; gap: 8px; padding: 8px 16px 16px; }
+.post-foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.post-foot .follow-fire, .post-foot .follow-fire.is-seen { padding: 0; }
 .post-foot > .follow-fire { margin: 0; }
 /* 15/12, Luca: «ingrandisci icona flame». */
 .post-foot .follow-fire > button.follow-fire-button .ico { width: 28px; height: 28px; }
