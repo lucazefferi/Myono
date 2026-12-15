@@ -120,8 +120,8 @@ class TheConditionWordHasItsDotTest {
             assertThat(css.winner(word("galassia", band), "--dot", PHONE).value()).as("l'alone di %s", band)
                     .isEqualTo(token(band));
         }
-        Cascade.Winner bento = css.winner(word("bento", "ready"), "box-shadow", PHONE, "::before");
-        assertThat(bento == null || bento.value().equals("none")).as("in Bento niente alone").isTrue();
+        assertThat(css.winner(word("bento", "ready"), "box-shadow", PHONE, "::before").value())
+                .as("since 15/12 the new Bento lights the dot like Galassia").contains("var(--dot)");
     }
 
     @Test
@@ -147,7 +147,7 @@ class TheConditionWordHasItsDotTest {
     }
 
     @Test
-    @DisplayName("in Galassia la condizione è spessa e le calorie sottili, senza alone; in Bento restano com'erano")
+    @DisplayName("in Galassia la condizione è spessa e le calorie sottili, senza alone, anche nel nuovo Bento")
     void theRingsSwapInGalassia() throws IOException {
         Cascade css = Cascade.app();
         List<Cascade.El> basal = burn("galassia", "g.kcal-ring-arcs", "circle.kcal-ring-basal");
@@ -160,13 +160,13 @@ class TheConditionWordHasItsDotTest {
                     .as("Luca, 15/12: niente neon sull'anello delle calorie, in %s", style).isTrue();
         }
         assertThat(css.winner(burn("bento", "g.kcal-ring-arcs", "circle.kcal-ring-basal"),
-                "stroke-width", PHONE).value()).isEqualTo("2.3");
+                "stroke-width", PHONE).value()).as("the new Bento is Galassia here").isEqualTo("1.15");
 
         for (String style : List.of("galassia", "bento")) {
             List<Cascade.El> track = chain(style, "div.readiness-left.bento-tile", "div.gauge.gauge-hero", "svg",
                     "g.gauge-ring", "circle.gauge-track");
             assertThat(css.winner(track, "stroke-width", PHONE).value()).as("il solco in %s", style)
-                    .isEqualTo(style.equals("galassia") ? "8.5" : "9");
+                    .isEqualTo("8.5");
         }
 
         String hero = Files.readString(Path.of("src/main/resources/templates/fragments/readiness-hero.html"),
@@ -182,10 +182,11 @@ class TheConditionWordHasItsDotTest {
      * summary di prima (44 punti, con 8 sopra e 4 di margine): l'anello prende quei trenta punti.
      */
     @Test
-    @DisplayName("l'anello più grande, e la parola sotto senza l'aria di prima, in tutti e due gli stili")
+    @DisplayName("l'anello più grande, e la parola sotto senza l'aria di prima, in Galassia")
     void aBiggerRingAndATighterWord() throws IOException {
         Cascade css = Cascade.app();
-        for (String style : List.of("galassia", "bento")) {
+        // The new Bento (15/12) has its own ring over the numbers, with the word 8 below it: Galassia keeps this rule.
+        for (String style : List.of("galassia")) {
             List<Cascade.El> word = word(style, "good");
             assertThat(Cascade.px(css.winner(word, "margin-top", PHONE))).as("sopra la parola, in %s", style).isZero();
             assertThat(Cascade.px(css.winner(word, "padding-top", PHONE))).as("sopra la parola, in %s", style).isZero();

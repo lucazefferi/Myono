@@ -146,6 +146,14 @@ public class DashboardController {
         this.welcome = welcome;
     }
 
+    private app.myono.service.PhoneHistoryService phoneHistory;
+
+    /** The last seven days of the phone figures, for the lines on the new Bento's tiles (15/12); null in the tests that build the home without. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setPhoneHistory(app.myono.service.PhoneHistoryService phoneHistory) {
+        this.phoneHistory = phoneHistory;
+    }
+
     /** I referti medici (20/11): la carta «Novità» per chi non ha ancora risposto; null nelle prove, e allora la carta non c'è. */
     private app.myono.service.MedicalReportService medicalReports;
 
@@ -629,6 +637,8 @@ public class DashboardController {
         // L'ultima notte importata, accanto ai passi e con la stessa regola: mostrata e basta.
         HealthSleepView lastNight = healthSleep.latest(user.id()).orElse(null);
         model.addAttribute("lastNight", lastNight);
+        model.addAttribute("homeLines", phoneHistory == null ? app.myono.dto.HomeLines.none()
+                : phoneHistory.homeLines(user.id(), athlete.now()));
         // E da quanto non si leggono, per la sincronizzazione all'apertura in fondo alla pagina.
         // Una riga per atleta dalla chiave primaria, e nemmeno quella con il pilota spento.
         model.addAttribute("healthConsent", healthConsent.state(user.id()));

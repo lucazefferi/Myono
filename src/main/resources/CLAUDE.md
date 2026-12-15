@@ -301,6 +301,11 @@ Galassia è un blocco solo in fondo ad `app.css`, sotto `:root[data-style="galas
 oltre l'obiettivo, in tutti e due gli stili (Luca: *«fai un alone arancione agli anelli fuori limite»*). Fermo, mai su qualcosa che si ridisegna a ogni fotogramma. L'anello acceso è una tela disegnata
 una volta da `app.js` («L'anello di Galassia»). Una superficie nuova che in Galassia deve accendersi aggiunge le sue regole in quel
 blocco, non un alone suo altrove.
+**Dal 15/12 Bento è il Galassia dei mock** (Luca: *«galassia rimane uguale a ora, bento diventa il galassia di questo
+mockup»*): ogni regola di Galassia nomina anche `:root[data-style="bento"]`, e una regola nuova di Galassia che deve valere in
+Bento nomina tutti e due. Sopra c'è il blocco «THE NEW BENTO» in fondo ad `app.css` (cartigli staccati, anello aperto, numeri in
+due colonne con le linee dei sette giorni). Quello che solo Bento disegna porta `only-bento`, nascosto altrove da una regola
+sola: lo stile si cambia senza ricaricare, quindi il markup c'è per tutti e due (`TheNewBentoTest`, DECISIONI 2026-12-15 (7)).
 **In Home l'alone del Feed sta solo sotto la condizione e «Myono dice»** (15/12, Luca: *«Effetto neon solo a card condizione e box
 myono dice»*): il gettone `--neon-under`, in Galassia; un'altra tessera della Home non lo prende. **L'anello delle calorie non ha
 alone** (*«Elimina effetto neon, mantieni gradiente»*), e

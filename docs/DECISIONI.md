@@ -1165,6 +1165,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-15 (4) — Le stelline brillano senza tenere occupata la pagina: lo scorrimento delle schede non scatta più
 - 2026-12-15 (5) — L'anello delle calorie senza alone; in Galassia l'alone del Feed sotto la condizione e sotto «Myono dice», che porta le stelline
 - 2026-12-15 (6) — Via la carta «Ciao, Davide»: in cima alla Home resta la data, piccola
+- 2026-12-15 (7) — Il nuovo Bento: lo stile del mock, con l'anello aperto, i cartigli staccati e le linee dei sette giorni; Galassia resta com'è
 
 ### Mobile e integrazioni
 
@@ -62154,3 +62155,45 @@ il giorno.
   testata (`TheDateOnTheHomePageTest`, `TheHomeRendersWholeTest`, `DashboardShapeTest`, `TheNoticesSitUnderTodayTest`) cercano la
   testata nuova.
 
+## 2026-12-15 (7) — Il nuovo Bento: lo stile del mock, con l'anello aperto, i cartigli staccati e le linee dei sette giorni; Galassia resta com'è
+
+Luca, dopo il giro dei mock della scheda «Oggi» (orizzonte, poi l'anello di Numeri acceso come in Galassia, poi le pastiglie):
+*«galassia rimane uguale a ora, bento diventa il galassia di questo mockup»*, e poi *«Ok verifica che i messaggi di avvisi che
+appaiono non creino problemi dopodiché implementa e sostituisci nel tema bento»*. Il Bento di prima (tessere di metallo, fondo
+pieno) non c'è più: chi lo aveva scelto vede il nuovo.
+
+- **Bento prende tutto Galassia.** Ogni regola sotto `:root[data-style="galassia"]` nomina anche `bento` (un selettore in più
+  per regola, scritto da uno script che salta i commenti: la prima prova, che li spezzava alle virgole, rompeva i cartigli in
+  tutti e due gli stili). Galassia non cambia di un punto: confrontata con le catture di prima.
+- **Sopra, un blocco solo per Bento** in fondo ad `app.css` («THE NEW BENTO»):
+  - **i cartigli staccati**, cinque linguette tonde a 4 punti l'una dall'altra, e quello aperto dello stesso vetro della cima
+    della carta, senza linea fra i due (*«Cartigli andavano bene come hai proposto prima solo che devono fondersi con la
+    scheda»*); la linea in cima alla carta si apre sotto il cartiglio della sua scheda (`--slide-i`);
+  - **la condizione sopra i numeri**: l'anello di Galassia ma aperto in basso (*«uguale a galassia solo son la differenza che non
+    è chiuso a 360 gradi»*: in `app.js` l'arco va da 131,7° per 276,6°, con una pista spenta sotto), il numero dentro, senza la
+    scritta «Condizione fisica» e con il 100 che non tocca l'anello (64 punti, non i 72 del mock, che con tre cifre lo
+    toccavano);
+  - **il check-up**: fatto, una riga «✓ Check-up fatto alle 07:40»; da fare, «Fai il check-up» pieno nell'accento e sotto
+    «Due minuti: la condizione di oggi parte da qui»;
+  - **i numeri in due colonne**: «Bruciate» larga, poi passi e sonno, HRV in basso a sinistra (dal telefono, l'ultimo giorno) e
+    la pastiglia di «Oggi» in basso a destra con la sua foto e il gradiente (*«Pastiglia oggi con gradiente confermato»*) e il
+    segno della disciplina accanto a «OGGI» («Zz» per il riposo). Il battito a riposo non c'è (*«battito a riposo, toglilo»*);
+  - **sotto ogni numero la linea degli ultimi sette giorni**, nel colore della sua pagina dell'andamento (arancione le calorie,
+    verde i passi, blu il sonno, viola l'HRV), da una query sola (`PhoneHistoryRepository.lastWeek`, `HomeLines`). Con meno di
+    due giorni la linea non c'è.
+- **Quello che solo Bento disegna porta `only-bento`**, nascosto negli altri stili da una regola sola: lo stile si cambia senza
+  ricaricare, quindi il markup c'è per tutti e due.
+- **Gli avvisi della Home** (la seduta saltata, «Finisci la configurazione», i referti, la riga della sincronizzazione) restano
+  com'erano, dentro la carta di «Oggi»: a 360 e 390, nei due stili, niente sborda di lato.
+
+**Scostamenti dal mock, detti con le catture**: niente sfocatura dietro il vetro (la regola della casa, solo la barra in basso);
+il numero a 64 punti e non 72; le altre schede (Feed, Piano, Attività, Pasti) hanno la materia nuova ma la loro forma di oggi;
+il carosello di «Oggi» scorre ancora alle prossime sedute; le distanze dentro le tessere sono 16 e non 12 (la scala degli 8,
+`SpacingIsOnTheScaleTest`), e «Fai il check-up» è nel peso normale (il 500 è solo dei titoli).
+
+Prove: `TheNewBentoTest` (alla cascata: `only-bento` nascosto in Galassia, l'anello sopra i numeri, i cartigli staccati),
+`HomeLinesTest`, `TheHomeLinesReadTheWeekIT`. **Spostate, non tolte**, le prove che chiedevano il Bento di prima: dove dicevano
+«in Bento niente alone» o «in Bento il pieno resta pieno» ora chiedono che Bento sia come Galassia (`GalassiaTest`,
+`TheHomeTilesGlowLikeTheFeedTest`, `TheConditionWordHasItsDotTest`, `NoGlowTest`, che accetta l'alone su una regola di Bento
+come su una di Galassia); dove il nuovo Bento ha una misura sua la prova la dice (la foto della pastiglia intera,
+`TodayCarouselTest`; la parola 8 punti sotto l'anello, che `aBiggerRingAndATighterWord` chiede solo a Galassia).

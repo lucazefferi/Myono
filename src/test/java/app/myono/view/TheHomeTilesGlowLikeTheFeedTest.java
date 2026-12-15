@@ -49,7 +49,7 @@ class TheHomeTilesGlowLikeTheFeedTest {
             assertThat(value == null ? "" : value).as("%s", other.get(other.size() - 1)).doesNotContain("--neon-under");
         }
         assertThat(shadow(home("bento", "section.card.home-section", "section.condition-card", "div.readiness",
-                "div.readiness-left.bento-tile"))).as("in Bento").doesNotContain("--neon-under");
+                "div.readiness-left.bento-tile"))).as("in the new Bento too").contains("var(--neon-under)");
     }
 
     @Test

@@ -61,7 +61,7 @@ class ReadinessRingAlwaysTest {
         // Fino al 12/11 era la scintilla a non scoccare sopra un arco lungo zero; le scintille non ci sono piu', e in
         // Galassia e' la luce: lo script non disegna la tela su un anello a vuoto, e il solco resta un filo.
         assertThat(read(CSS))
-                .contains(":root[data-style=\"galassia\"] .gauge-empty .gauge-track {");
+                .contains(":root[data-style=\"galassia\"] .gauge-empty .gauge-track,\n:root[data-style=\"bento\"] .gauge-empty .gauge-track {");
         assertThat(read(Path.of("src/main/resources/static/js/app.js")))
                 .contains("if (anello.querySelector('.gauge-lit') || anello.classList.contains('gauge-empty')) return;");
         assertThat(read(HERO))
