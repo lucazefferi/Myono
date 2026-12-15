@@ -301,6 +301,10 @@ Galassia è un blocco solo in fondo ad `app.css`, sotto `:root[data-style="galas
 oltre l'obiettivo, in tutti e due gli stili (Luca: *«fai un alone arancione agli anelli fuori limite»*). Fermo, mai su qualcosa che si ridisegna a ogni fotogramma. L'anello acceso è una tela disegnata
 una volta da `app.js` («L'anello di Galassia»). Una superficie nuova che in Galassia deve accendersi aggiunge le sue regole in quel
 blocco, non un alone suo altrove.
+**In Home l'alone del Feed sta solo sotto la condizione e «Myono dice»** (15/12, Luca: *«Effetto neon solo a card condizione e box
+myono dice»*): il gettone `--neon-under`, in Galassia; un'altra tessera della Home non lo prende. **L'anello delle calorie non ha
+alone** (*«Elimina effetto neon, mantieni gradiente»*), e
+«Myono dice» porta le tre stelline nell'angolo (DECISIONI 2026-12-15 (5)).
 **In Galassia i pieni sono vetro** (14/11): un pieno nuovo entra nella lista del «vetro dei pieni» e dice il suo colore con
 `--vetro`, non si ridisegna da sé; lo spento resta fuori (`:not(:disabled)`). `GalassiaTest.theFillsAreGlass` li chiede alla cascata.
 

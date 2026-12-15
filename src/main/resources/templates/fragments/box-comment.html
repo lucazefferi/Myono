@@ -161,6 +161,8 @@
         */-->
         <div class="ai-feedback-box" th:data-fold-face="${boxAdvice.isLong()} ? '.advice-more summary'"
              th:data-fold-body="${boxAdvice.isLong()} ? '.ai-feedback-body'">
+            <!--/* The three stars of anything the model wrote, twinkling (Luca, 15/12). */-->
+            <span class="ai-feedback-stars" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span>
             <div class="ai-feedback-body" th:utext="${boxAdvice.html()}">Solid week.</div>
             <!--/*
               La riga in fondo al riquadro: "leggi tutto" a sinistra, l'ora a destra.
