@@ -403,7 +403,8 @@
               one sits next to what they have eaten, where it reads as permission.
             */-->
             <div class="tile tile-wide tile-photo tile-burn" data-when-seen
-                 th:classappend="${energy.wholeDay()} ? 'has-history'">
+                 th:classappend="${(energy.wholeDay() ? 'has-history' : '')
+                         + (homeLines != null and !homeLines.burn().isEmpty() ? ' has-burn-columns' : '')}">
                 <details class="explain tile-explain">
                     <summary>
                         <span class="tile-label">
@@ -490,8 +491,16 @@
                 <!--/* Toccata porta all'andamento (23/10), quando le calorie sono quelle della giornata dal telefono. Un
                      collegamento steso sulla casella e non la casella dentro a un <a>: il «?» è una piega, e un elemento
                      che si apre dentro a un collegamento non è markup valido. Il «?» sta sopra, e si apre ancora. */-->
-                <svg class="tile-spark only-bento" data-when-seen th:if="${homeLines != null and homeLines.path('calorie') != null}" viewBox="0 0 100 28"
-                     preserveAspectRatio="none" aria-hidden="true"><path th:attr="d=${homeLines.path('calorie')}" vector-effect="non-scaling-stroke"/></svg>
+                <!--/* In Bento the last seven days as columns, today lit (15/12, Luca: «Bento proposta molto meglio», the
+                     columns in the palette's colour, not too saturated): the height is a class, to the nearest ten. */-->
+                <span class="burn-columns only-bento" data-when-seen aria-hidden="true"
+                      th:if="${homeLines != null and !homeLines.burn().isEmpty()}">
+                    <span th:each="column : ${homeLines.burn()}" class="burn-column"
+                          th:classappend="${column.today()} ? 'is-today'">
+                        <i th:class="'h-' + ${column.step()}"></i>
+                        <b th:text="${#strings.toUpperCase(when.formatDate(column.day(), 'EEEEE'))}">L</b>
+                    </span>
+                </span>
                 <a class="tile-open" th:if="${energy.wholeDay()}" th:href="@{/salute/calorie}"
                    th:with="opens=#{phone.history.calories.title}" th:attr="aria-label=#{phone.history.open(${opens})}"></a>
             </div>

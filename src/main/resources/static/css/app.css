@@ -23963,18 +23963,35 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 
 /* «Oggi»: the ring on top, the check-up under it, the numbers under that. */
 :root[data-style="bento"] .condition-card .readiness { flex-direction: column; gap: 16px; }
-:root[data-style="bento"] .readiness-left { padding: 16px 16px 24px; }
+/* Since 15/12 evening the card is short (Luca: «La scheda che racchiude condizione è orribile, enorme e con troppo vuoto»; on the
+   mock «Bento proposta molto meglio»): the ring on the left, the state and the check-up beside it. */
+:root[data-style="bento"] .readiness-left {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 16px;
+  padding: 16px;
+}
+:root[data-style="bento"] .readiness-left .readiness-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  text-align: left;
+}
 :root[data-style="bento"] .readiness-left::before,
 :root[data-style="bento"] .readiness-left .gauge-caption { display: none; }
-:root[data-style="bento"] .condition-card .gauge-hero { width: 208px; height: 184px; margin: 8px auto 0; }
+:root[data-style="bento"] .condition-card .gauge-hero { width: 128px; height: 116px; margin: 0; }
 :root[data-style="bento"] .condition-card .gauge-hero > svg { visibility: hidden; }
-:root[data-style="bento"] .condition-card .gauge-hero .gauge-inner { inset: 48px 0 auto; place-items: start center; }
-:root[data-style="bento"] .condition-card .gauge-hero .gauge-score { font-size: 64px; line-height: 80px; letter-spacing: -2px; }
-:root[data-style="bento"] .condition-card .gauge-hero .gauge-outof { font-size: 20px; }
-:root[data-style="bento"] .readiness-left .gauge-state { margin: 8px 0 0; align-self: center; font-family: var(--sans); font-size: 20px; letter-spacing: 0; text-transform: none; }
-:root[data-style="bento"] .readiness-left .readiness-state { align-self: center; }
+:root[data-style="bento"] .condition-card .gauge-hero .gauge-inner { inset: 32px 0 auto; place-items: start center; }
+:root[data-style="bento"] .condition-card .gauge-hero .gauge-score { font-size: 34px; line-height: 44px; letter-spacing: -1px; }
+:root[data-style="bento"] .condition-card .gauge-hero .gauge-outof { font-size: 14px; }
+:root[data-style="bento"] .readiness-left .gauge-state { margin: 0; align-self: flex-start; font-family: var(--sans); font-size: 18px; line-height: 24px; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+:root[data-style="bento"] .readiness-left .readiness-state { align-self: flex-start; }
 /* The check-up: done, one line; to do, the one filled command of the card and why, under it. */
-:root[data-style="bento"] .readiness-left .checkin-door { margin-top: 8px; }
+:root[data-style="bento"] .readiness-left .checkin-door { margin: 0; align-self: stretch; }
 :root[data-style="bento"] .readiness-left .checkin-door > .checkin-state,
 :root[data-style="bento"] .readiness-left .checkin-door > .checkin-state:not(.is-done) {
   align-items: center;
@@ -23986,7 +24003,7 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 }
 :root[data-style="bento"] .readiness-left .checkin-door .checkin-door-label,
 :root[data-style="bento"] .readiness-left .checkin-door .checkin-door-word { display: none; }
-:root[data-style="bento"] .checkin-door-line { color: var(--mut); font-size: 16px; }
+:root[data-style="bento"] .checkin-door-line { color: var(--mut); font-size: 14px; white-space: nowrap; }
 :root[data-style="bento"] .checkin-door-line::before { content: "✓ "; color: var(--condition-ready); }
 :root[data-style="bento"] .checkin-door-cta {
   display: flex;
@@ -23999,11 +24016,18 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   color: var(--on-accent);
   font-size: 16px;
 }
-:root[data-style="bento"] .checkin-door-why { margin: 8px 0 0; text-align: center; font-size: 16px; line-height: 1.4; color: var(--mut); }
+:root[data-style="bento"] .checkin-door-why { margin: 8px 0 0; text-align: left; font-size: 14px; line-height: 1.4; color: var(--mut); }
 
-/* The numbers: two columns, «Bruciate» across, then steps, sleep, HRV and the day's programme. */
+/* The numbers: «Bruciate» across, then steps, sleep and HRV small in a row with air between them, and the day's programme
+   across under them (15/12 evening, Luca: «diminuisci dimensione icone dando più aria tra loro (le tre icone sopra e sotto larga
+   quella di cosa è previsto oggi)»). */
 :root[data-style="bento"] .condition-numbers { container-type: inline-size; }
-:root[data-style="bento"] .condition-numbers .tiles { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: none; height: auto; }
+:root[data-style="bento"] .condition-numbers .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; gap: 16px; height: auto; }
+:root[data-style="bento"] .condition-numbers .tile-burn,
+:root[data-style="bento"] .condition-numbers .today-carousel { grid-column: 1 / -1; }
+/* The three small ones on top, then «Bruciate oggi», then the day (Luca, 15/12: «Le tre pastiglie vanno sopra a bruciate oggi»). */
+:root[data-style="bento"] .condition-numbers .tile-burn { order: 1; }
+:root[data-style="bento"] .condition-numbers .today-carousel { order: 2; }
 :root[data-style="bento"] .condition-numbers .tile,
 :root[data-style="bento"] .today-slide {
   border: 1px solid var(--glass-edge);
@@ -24022,7 +24046,46 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 :root[data-style="bento"] .condition-numbers .tile-small .tile-value b { color: var(--ink); }
 :root[data-style="bento"] .condition-numbers .tile-hint,
 :root[data-style="bento"] .condition-numbers .tiles-with-pair .tile-wide .tile-hint { font-size: 12px; }
-:root[data-style="bento"] .tile-spark { display: block; width: 100%; height: 24px; margin-top: 8px; overflow: visible; }
+:root[data-style="bento"] .condition-numbers .tile-small { padding: 16px 8px 8px 16px; min-height: 0; }
+:root[data-style="bento"] .condition-numbers .tile-small .tile-label { gap: 4px; font-size: 10px; letter-spacing: 1px; }
+:root[data-style="bento"] .condition-numbers .tile-small .tile-label > .ico { width: 14px; height: 14px; }
+:root[data-style="bento"] .condition-numbers .tile-small .tile-value b { font-size: 20px; line-height: 24px; }
+:root[data-style="bento"] .condition-numbers .tile-small .tile-foot { display: none; }
+:root[data-style="bento"] .tile-spark { display: block; width: 100%; height: 16px; margin-top: 4px; overflow: visible; }
+/* «Bruciate oggi»: the ring and the two numbers, and on the right the seven days as columns, today lit; in the palette's colour
+   and not too saturated (Luca, 15/12). */
+:root[data-style="bento"] .tile-burn .kcal-row { padding-right: 160px; }
+:root[data-style="bento"] .condition-numbers .tile-burn.has-burn-columns { min-height: 120px; }
+.burn-columns {
+  position: absolute;
+  top: 48px;
+  right: 16px;
+  bottom: 32px;
+  min-height: 40px;
+  display: grid;
+  grid-template-columns: repeat(7, 16px);
+  gap: 4px;
+  align-items: end;
+}
+.burn-column { position: relative; display: flex; align-items: flex-end; height: 100%; }
+.burn-column i { display: block; width: 100%; min-height: 2px; border-radius: 4px 4px 2px 2px; background: color-mix(in srgb, var(--accent) 28%, rgb(128 134 160 / .35)); transform-origin: bottom; }
+.burn-column.is-today i { background: color-mix(in srgb, var(--accent) 55%, rgb(150 150 170)); }
+.burn-column b { position: absolute; left: 0; right: 0; bottom: -16px; font-size: 10px; font-weight: 400; line-height: 12px; text-align: center; text-transform: uppercase; color: var(--mut); }
+.burn-column .h-0 { height: 0; }
+.burn-column .h-10 { height: 10%; }
+.burn-column .h-20 { height: 20%; }
+.burn-column .h-30 { height: 30%; }
+.burn-column .h-40 { height: 40%; }
+.burn-column .h-50 { height: 50%; }
+.burn-column .h-60 { height: 60%; }
+.burn-column .h-70 { height: 70%; }
+.burn-column .h-80 { height: 80%; }
+.burn-column .h-90 { height: 90%; }
+.burn-column .h-100 { height: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .burn-columns.is-visible .burn-column i { animation: burn-grow 1.2s cubic-bezier(.2, .75, .3, 1) both; }
+}
+@keyframes burn-grow { from { transform: scaleY(0); } }
 :root[data-style="bento"] .tile-spark path { fill: none; stroke: var(--tile-line); stroke-width: 2; stroke-linecap: round; }
 /* The rings and the lines draw themselves on arrival (15/12, Luca: «Sono sparite le animazioni sui cerchi e sui grafici»).
    In Bento the condition ring is only the canvas, so it is uncovered along its arc by a conic mask from the start of the gauge
@@ -24051,12 +24114,11 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 :root[data-style="bento"] .tile:has(> a[href$="/salute/passi"]) { --tile-line: #2fd170; }
 :root[data-style="bento"] .tile:has(> a[href$="/salute/sonno"]) { --tile-line: #4fa8ff; }
 :root[data-style="bento"] .tile:has(> a[href$="/salute/hrv"]) { --tile-line: #b07cff; }
-:root[data-style="bento"] .condition-numbers .today-carousel { grid-column: auto; }
-:root[data-style="bento"] .today-slide { height: auto; min-height: 112px; }
+:root[data-style="bento"] .today-slide { height: auto; min-height: 88px; }
 :root[data-style="bento"] .today-slide::before,
 :root[data-style="bento"] .today-slide::after { width: 100%; border-radius: 16px; }
 :root[data-style="bento"] .today-slide::after { opacity: .85; }
 :root[data-style="bento"] .today-slide-when { left: 16px; top: 16px; display: flex; align-items: center; gap: 4px; font-size: 12px; letter-spacing: 1.2px; }
 :root[data-style="bento"] .today-slide-sign { text-transform: none; letter-spacing: 0; }
 :root[data-style="bento"] .today-slide-sign .ico { width: 16px; height: 16px; }
-:root[data-style="bento"] .today-slide-name { left: 16px; right: 16px; top: auto; bottom: 16px; transform: none; font-size: 24px; line-height: 28px; font-weight: 400; text-shadow: 0 1px 8px rgb(0 0 0 / .6); }
+:root[data-style="bento"] .today-slide-name { left: 16px; right: 16px; top: auto; bottom: 16px; transform: none; font-size: 20px; line-height: 24px; font-weight: 400; text-shadow: 0 1px 8px rgb(0 0 0 / .6); }

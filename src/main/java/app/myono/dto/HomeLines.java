@@ -19,8 +19,25 @@ import app.myono.util.SmoothPath;
  *
  * @param paths the path of each figure, by its slug ({@code calorie}, {@code passi}, {@code sonno}, {@code hrv})
  * @param hrv   the latest HRV in milliseconds, or null
+ * @param burn  the calories of the seven days as columns, oldest first and today last; empty without any day
  */
-public record HomeLines(Map<String, String> paths, Integer hrv) {
+public record HomeLines(Map<String, String> paths, Integer hrv, List<Column> burn) {
+
+    /**
+     * A day's column of «Bruciate oggi» (15/12, Luca: «Bento proposta molto meglio», the columns «del colore della palette
+     * non troppo saturo»).
+     *
+     * @param day    the day
+     * @param height the height in percent of the week's highest day, 0 for a day the phone did not send
+     * @param today  true for today, the lit column
+     */
+    public record Column(LocalDate day, int height, boolean today) {
+
+        /** The height to the nearest ten, the class that draws it: the CSP lets no style be written. */
+        public int step() {
+            return Math.round(height / 10f) * 10;
+        }
+    }
 
     /** The days a line covers, today included. */
     public static final int DAYS = 7;
@@ -28,11 +45,12 @@ public record HomeLines(Map<String, String> paths, Integer hrv) {
     /** Copied: the record does not change with whoever passed the map. */
     public HomeLines {
         paths = paths == null ? null : Collections.unmodifiableMap(new HashMap<>(paths));
+        burn = burn == null ? List.of() : List.copyOf(burn);
     }
 
     /** Nothing from the phone: no line and no HRV. */
     public static HomeLines none() {
-        return new HomeLines(Map.of(), null);
+        return new HomeLines(Map.of(), null, List.of());
     }
 
     /** The lines of the days read from {@code since}, one slot per day, newest on the right. */
@@ -53,7 +71,26 @@ public record HomeLines(Map<String, String> paths, Integer hrv) {
                 .max(java.util.Comparator.comparing(FigureDay::day))
                 .map(day -> day.value().setScale(0, RoundingMode.HALF_UP).intValueExact())
                 .orElse(null);
-        return new HomeLines(paths, hrv);
+        return new HomeLines(paths, hrv, columns(byFigure.getOrDefault("calorie", List.of()), since));
+    }
+
+    /** One column per day from {@code since}, empty when no day was read. */
+    private static List<Column> columns(List<FigureDay> read, LocalDate since) {
+        if (read.isEmpty()) {
+            return List.of();
+        }
+        BigDecimal high = read.stream().map(FigureDay::value).max(BigDecimal::compareTo).orElseThrow();
+        Map<LocalDate, BigDecimal> byDay = new HashMap<>();
+        read.forEach(day -> byDay.put(day.day(), day.value()));
+        List<Column> columns = new ArrayList<>();
+        for (int i = 0; i < DAYS; i++) {
+            LocalDate day = since.plusDays(i);
+            BigDecimal value = byDay.get(day);
+            int height = value == null || high.signum() <= 0 ? 0
+                    : value.multiply(BigDecimal.valueOf(100)).divide(high, 0, RoundingMode.HALF_UP).intValue();
+            columns.add(new Column(day, height, i == DAYS - 1));
+        }
+        return columns;
     }
 
     /** The path of a figure, or null when it has no line. */
