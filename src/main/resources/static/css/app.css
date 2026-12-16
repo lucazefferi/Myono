@@ -5709,7 +5709,8 @@ dialog[id],
 #checkin-say,
 #chat-errore,
 #chat-ultimo,
-#memory-errore { scroll-margin-top: 90px; }
+#memory-errore,
+#cerca { scroll-margin-top: 90px; }
 /* Il rifiuto di un esercizio del tracker, dove il redirect senza script porta (26/09): a un terzo
    dello schermo e non sotto la barra, dove atterrava coperto, cosi' sopra si vedono le serie da
    correggere, o sotto il bottone del coach appena premuto. */
@@ -23824,9 +23825,12 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 
 /* ---------- THE FEED (14/12, the approved mock, «Fa un po' schifo deve essere carino dirle social network dai») ---------- */
 .home-feed .feed-body { display: block; }
-.feed-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 16px; }
+.feed-switch { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 48px; gap: 8px; margin: 0 0 16px; }
 .feed-switch .programme-pill { min-height: 40px; padding: 8px 16px; font-size: 15px; display: flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; color: var(--mut); }
 .feed-switch .programme-pill.is-on { border-color: var(--accent-line); color: var(--accent-text); }
+/* The magnifier beside the two views (16/12): a square of the same pill, the sign in the accent. */
+.feed-switch .feed-search { padding: 0; color: var(--accent-text); }
+.feed-switch .feed-search .ico { width: 20px; height: 20px; display: block; }
 .stories { display: flex; gap: 16px; overflow-x: auto; margin: -4px -4px 0; padding: 0 4px 16px; scrollbar-width: none; }
 .stories::-webkit-scrollbar { display: none; }
 .story { flex: none; display: grid; justify-items: center; gap: 4px; width: 68px; color: var(--ink); text-decoration: none; font-size: 12px; }

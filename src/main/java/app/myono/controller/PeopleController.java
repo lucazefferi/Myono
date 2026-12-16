@@ -82,11 +82,14 @@ public class PeopleController {
     public String page(@RequestParam(name = "tab", required = false) String tab,
             @RequestParam(name = "pagina", required = false) String page,
             @RequestParam(name = "q", required = false) String typed,
-            @RequestParam(name = "tutti", required = false) String everyone, Model model) {
+            @RequestParam(name = "tutti", required = false) String everyone,
+            @RequestParam(name = "cerca", required = false) String search, Model model) {
         UUID viewer = currentUser.get().id();
         model.addAttribute("people", people.page(viewer, Tab.of(tab), Pages.read(page), typed,
                 everyone == null ? null : Pages.read(everyone)));
         model.addAttribute("hidesWorkouts", people.hidesWorkouts(viewer));
+        // The feed's magnifier (16/12) arrives with ?cerca: the search field takes the focus.
+        model.addAttribute("searchFocus", search != null);
         return "people/index";
     }
 

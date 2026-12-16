@@ -1356,7 +1356,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-28 (5) — Il «Mese vero» nella pagina «Utenti»: dopo un reset la spesa vera del mese, dal giorno in cui il piano è cambiato davvero
 - 2026-11-30 (10) — La pagina «Utenti» dice la parte automatica: perché un atleta al 34% della settimana resta senza commenti
 - 2026-12-01 (15) — La pagina «Costi» degli admin: la spesa del modello nei mesi, accanto agli utenti Pro
-- 2026-12-16 (5) — «Utenti» degli admin mette prima gli ultimi approvati, e «Tutti» di «Follower» prima gli ultimi iscritti
+- 2026-12-16 (5) — «Utenti» degli admin mette prima gli ultimi approvati, «Tutti» di «Follower» prima gli ultimi iscritti, e il Feed ha la lente
 - 2026-11-30 (12) — I commenti della Home costano meno: via quello delle schede, l'ultima sessione non si riscrive più per note e sedute spostate, e una riscrittura sola
 - 2026-11-28 (6) — I commenti della Home: un riquadro in volo pesa quello che costa di solito, e un riquadro fermato richiede una volta
 - 2026-11-28 (7) — Galassia è lo stile di tutti, anche di chi aveva Bento; Bento si sceglie
@@ -62498,7 +62498,7 @@ vero; rossa sul codice di prima («/api/health/sleep of 67596 bytes»).
 allenamenti): è il telefono che sceglie l'ordine e si ferma, e cambiarlo vuol dire una build nuova. Lo si rivede se un altro
 rifiuto lo fa vedere.
 
-## 2026-12-16 (5) — «Utenti» degli admin mette prima gli ultimi approvati, e «Tutti» di «Follower» prima gli ultimi iscritti
+## 2026-12-16 (5) — «Utenti» degli admin mette prima gli ultimi approvati, «Tutti» di «Follower» prima gli ultimi iscritti, e il Feed ha la lente
 
 Luca, 16/12, sul Feed: *«Utenti su tutti in ordine cronologico da più recente. Anche nella sezione admin voglio sempre vedere
 per prima gli ultimi approvati»*. Fino a oggi «Utenti» metteva in testa, dopo chi è in attesa, l'admin che guarda, poi gli
@@ -62512,8 +62512,15 @@ sulla seconda pagina. E «Tutti» di «Follower» era in ordine di nome, quindi 
 - **«Tutti»**: dal più recente iscritto (`FollowRepository.everyone`, `created_at DESC, id`). La ricerca per nome resta in
   ordine di nome: lì si cerca qualcuno che si sa come si chiama.
 
-Prove: `TheAdminPagesQueriesIT.theUsersPage` (rossa sul vecchio ordine: il Pro approvato prima del Gratuito approvato dopo) e
-`ProfileRecapReadsIT.everyoneWithTheirFollowers` (rossa in ordine di nome).
+- **La lente nel Feed** (*«Qua entri l'ente ingrandimento per cercare utenti»*, con la cattura cerchiata accanto a «Seguiti»;
+  il mock approvato con *«Lente anche»*): una terza pastiglia quadrata, da 48, con la lente nell'accento, verso
+  `/persone?cerca=1#cerca`. Lì la ricerca ha l'ancora `cerca` (sotto la barra, come le altre) e, con `cerca`, il fuoco
+  (`searchFocus` dal controller: `param` in un `th:attr` ferma la pagina). Su iPhone la tastiera si apre solo se il fuoco
+  arriva dentro un tocco, quindi lì il campo è in vista e basta toccarlo.
+
+Prove: `TheAdminPagesQueriesIT.theUsersPage` (rossa sul vecchio ordine: il Pro approvato prima del Gratuito approvato dopo),
+`ProfileRecapReadsIT.everyoneWithTheirFollowers` (rossa in ordine di nome), `TheFeedRendersTest.everybody` (rossa senza la
+lente) e `ThePeoplePagesRenderTest.emptyAndTheSearch`.
 
 **Non fatto, di proposito.** La data dell'approvazione non si scrive sulla riga: l'ordine basta a trovarla, e la riga a 360 non ha
 posto.

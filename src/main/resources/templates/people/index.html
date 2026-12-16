@@ -25,11 +25,12 @@
     <div class="alert alert-notice" role="status" data-arrive-here th:if="${peopleRefused != null}"
          th:text="#{${peopleRefused}}">Not now.</div>
 
-    <form class="follow-search" role="search" method="get" th:action="@{/persone}">
+    <form class="follow-search" id="cerca" role="search" method="get" th:action="@{/persone}">
         <input type="hidden" name="tab" th:value="${p.tab().code()}" th:if="${p.tab().code() == 'segui'}">
         <input type="search" name="q" autocomplete="off" spellcheck="false"
                th:value="${p.typed()}" th:maxlength="${T(app.myono.dto.TextLimits).DISPLAY_NAME}"
-               th:attr="aria-label=#{people.search.hint}" th:placeholder="#{people.search.hint}">
+               th:attr="aria-label=#{people.search.hint},autofocus=${searchFocus} ? 'autofocus' : null"
+               th:placeholder="#{people.search.hint}">
         <button class="btn btn-primary btn-small" type="submit" th:text="#{people.search.go}">Search</button>
         <a class="btn btn-secondary btn-small" th:href="@{/persone(tutti=0)}"
            th:attr="aria-current=${p.everyone() != null} ? 'page' : null"
