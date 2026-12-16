@@ -53,25 +53,25 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("«Utenti»: in attesa prima, poi chi guarda, l'altro admin, il Pro, il Gratuito; le aperture e i totali nella stessa query")
+    @DisplayName("«Utenti»: in attesa prima, poi gli ultimi approvati, poi chi non ha un'approvazione; le aperture e i totali nella stessa query")
     void theUsersPage() {
-        UUID viewer = athlete("guarda", "ACTIVE", "FREE");
-        UUID otherAdmin = athlete("altro-admin", "ACTIVE", "FREE");
         UUID pro = athlete("pro", "ACTIVE", "PRO");
         UUID free = athlete("gratuito", "ACTIVE", "FREE");
         UUID pending = athlete("attesa", "PENDING", "FREE");
-        String adminEmail = jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class, otherAdmin);
+        UUID never = athlete("mai-approvato", "ACTIVE", "PRO");
+        approved(pro, FUTURE.minusSeconds(3600));
+        approved(free, FUTURE);
         usage.countAnOpening(pro, DAY, SEEN, "WEB");
         usage.countAnOpening(pro, DAY, SEEN, "WEB");
         usage.countAnOpening(pro, DAY.minusDays(3), SEEN, "WEB");
         usage.countAnOpening(pro, DAY.minusMonths(1), SEEN, "WEB");
 
-        List<AdminUsersRepository.Row> rows = users.page(viewer, List.of(adminEmail), DAY, List.of(), 100_000, 0);
+        List<AdminUsersRepository.Row> rows = users.page(DAY, List.of(), 100_000, 0);
         List<UUID> order = rows.stream().map(AdminUsersRepository.Row::id).toList();
-        assertThat(order.indexOf(pending)).isLessThan(order.indexOf(viewer));
-        assertThat(order.indexOf(viewer)).isLessThan(order.indexOf(otherAdmin));
-        assertThat(order.indexOf(otherAdmin)).isLessThan(order.indexOf(pro));
-        assertThat(order.indexOf(pro)).isLessThan(order.indexOf(free));
+        assertThat(order.indexOf(pending)).isLessThan(order.indexOf(free));
+        assertThat(order.indexOf(free)).as("l'ultimo approvato prima").isLessThan(order.indexOf(pro));
+        assertThat(order.indexOf(pro)).as("un'approvazione prima di chi non ne ha, anche se iscritto dopo")
+                .isLessThan(order.indexOf(never));
 
         AdminUsersRepository.Row row = rows.get(order.indexOf(pro));
         assertThat(row.todayOpens()).isEqualTo(2);
@@ -88,7 +88,7 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
         Long all = jdbc.queryForObject("SELECT count(*) FROM users", Long.class);
         assertThat(row.pending()).isEqualTo(pendingAll);
         assertThat(row.pending() + row.enrolled()).isEqualTo(all);
-        assertThat(users.page(viewer, List.of(adminEmail), DAY, List.of(), 2, 0)).hasSize(2);
+        assertThat(users.page(DAY, List.of(), 2, 0)).hasSize(2);
     }
 
     /**
@@ -99,7 +99,6 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
     @Test
     @DisplayName("«Utenti»: la ricerca trova per nome ed email, parole in qualunque ordine; % e _ sono testo; i totali restano")
     void theSearch() {
-        UUID viewer = athlete("guarda", "ACTIVE", "FREE");
         UUID luca = athlete("cerca-uno", "ACTIVE", "FREE");
         UUID lucia = athlete("cerca-due", "PENDING", "FREE");
         UUID marked = athlete("cerca-tre", "ACTIVE", "FREE");
@@ -109,14 +108,14 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
         jdbc.update("UPDATE users SET display_name = ?, email = ? WHERE id = ?", "Altro", "per_cento" + tag + "@example.com",
                 marked);
 
-        assertThat(ids(viewer, "zefferi" + tag, "LUCA")).as("le parole in qualunque ordine, senza maiuscole")
+        assertThat(ids("zefferi" + tag, "LUCA")).as("le parole in qualunque ordine, senza maiuscole")
                 .containsExactly(luca);
-        assertThat(ids(viewer, "zefferi" + tag)).containsExactlyInAnyOrder(luca, lucia);
-        assertThat(ids(viewer, "per_cento" + tag)).as("l'email, con il trattino basso come carattere").containsExactly(marked);
-        assertThat(ids(viewer, "per%cento" + tag)).as("% non trova tutto").isEmpty();
-        assertThat(ids(viewer, "perXcento" + tag)).as("_ non è un carattere qualunque").isEmpty();
+        assertThat(ids("zefferi" + tag)).containsExactlyInAnyOrder(luca, lucia);
+        assertThat(ids("per_cento" + tag)).as("l'email, con il trattino basso come carattere").containsExactly(marked);
+        assertThat(ids("per%cento" + tag)).as("% non trova tutto").isEmpty();
+        assertThat(ids("perXcento" + tag)).as("_ non è un carattere qualunque").isEmpty();
 
-        List<AdminUsersRepository.Row> found = users.page(viewer, List.of(), DAY,
+        List<AdminUsersRepository.Row> found = users.page(DAY,
                 List.of(AdminUsersRepository.containing("zefferi" + tag)), 1, 0);
         assertThat(found).hasSize(1);
         assertThat(found.get(0).matches()).as("i trovati in tutte le pagine, non in questa").isEqualTo(2);
@@ -126,8 +125,8 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
                 found.get(0).enrolled()));
     }
 
-    private List<UUID> ids(UUID viewer, String... words) {
-        return users.page(viewer, List.of(), DAY,
+    private List<UUID> ids(String... words) {
+        return users.page(DAY,
                 java.util.Arrays.stream(words).map(AdminUsersRepository::containing).toList(), 100, 0).stream()
                 .map(AdminUsersRepository.Row::id).toList();
     }
@@ -242,13 +241,18 @@ class TheAdminPagesQueriesIT extends DatabaseIntegrationTestBase {
                 .as("l'ultimo cambio era vero: resta vuoto, cioè il mese").isNull();
     }
 
+    private void approved(UUID athlete, Instant at) {
+        jdbc.update("INSERT INTO account_changes (id, user_id, what, before_value, after_value, created_at)"
+                + " VALUES (?, ?, 'STATUS', 'PENDING', 'ACTIVE', ?)", UUID.randomUUID(), athlete, Timestamp.from(at));
+    }
+
     private void change(UUID actor, UUID target, String before, String after, Instant at) {
         jdbc.update("INSERT INTO account_changes (id, user_id, actor_id, what, before_value, after_value, created_at)"
                 + " VALUES (?, ?, ?, 'PLAN', ?, ?, ?)", UUID.randomUUID(), target, actor, before, after, Timestamp.from(at));
     }
 
     private AdminUsersRepository.Row rowOf(UUID id) {
-        return users.page(UUID.randomUUID(), List.of(), DAY, List.of(), 1000, 0).stream()
+        return users.page(DAY, List.of(), 1000, 0).stream()
                 .filter(row -> row.id().equals(id)).findFirst().orElseThrow();
     }
 

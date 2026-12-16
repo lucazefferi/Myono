@@ -61,11 +61,10 @@ public class AdminUsersRepository {
 
     /**
      * Una pagina dell'elenco, in una query sola con le aperture di ogni riga (mai una query per riga): prima chi è in
-     * attesa, dal più recente; poi chi guarda, gli altri admin, e gli iscritti per piano salvato (Pro, poi il Gratuito) e
-     * dal più recente. L'id chiude ogni pari merito, o una riga cambia pagina fra una richiesta e l'altra.
+     * attesa, dal più recente; poi gli ultimi approvati (Luca, 16/12: <i>«voglio sempre vedere per prima gli ultimi
+     * approvati»</i>), dall'attivazione più recente in {@code account_changes}, e chi non ne ha una dal più recente.
+     * L'id chiude ogni pari merito, o una riga cambia pagina fra una richiesta e l'altra.
      *
-     * @param viewer      l'admin che guarda: la sua riga viene per prima fra gli iscritti
-     * @param adminEmails le email di {@code ADMIN_ACCOUNTS}, minuscole: le righe degli altri admin vengono subito dopo
      * <p><b>La ricerca</b> (Luca, 22/11: <i>«metti anche campo per inserire nome da cercare»</i>): ogni parola deve stare nel
      * nome o nell'email, in qualunque ordine, senza badare alle maiuscole - «zefferi luca» trova «Luca Zefferi». Le parole
      * arrivano come pattern già pronti ({@link #containing}), con {@code %} e {@code _} protetti: una parola è un pezzo di
@@ -76,8 +75,7 @@ public class AdminUsersRepository {
      * @param words       le parole da cercare, come le dà {@link #containing}; vuota per tutto l'elenco
      * @param offset      quante righe saltare: un {@code long}, perché il numero di pagina viene dall'indirizzo
      */
-    public List<Row> page(UUID viewer, List<String> adminEmails, LocalDate today, List<String> words, int limit,
-            long offset) {
+    public List<Row> page(LocalDate today, List<String> words, int limit, long offset) {
         return jdbc.query("""
                 WITH opens AS (
                     SELECT user_id, sum(opens) AS today_opens
@@ -85,20 +83,22 @@ public class AdminUsersRepository {
                 totals AS (
                     SELECT count(*) FILTER (WHERE account_status = 'PENDING') AS pending,
                            count(*) FILTER (WHERE account_status <> 'PENDING') AS enrolled
-                      FROM users)
+                      FROM users),
+                approved AS (
+                    SELECT user_id, max(created_at) AS approved_at FROM account_changes
+                     WHERE what = 'STATUS' AND after_value = 'ACTIVE' GROUP BY user_id)
                 SELECT u.id, u.display_name, u.email, u.account_status, u.plan, u.admin_lives_plan, u.trial_ends_at,
                        u.plan_since, COALESCE(u.plan_anchor, u.plan_since) AS plan_anchor, u.created_at, u.last_seen_at,
                        u.last_seen_on,
                        COALESCE(o.today_opens, 0) AS today_opens, t.pending, t.enrolled,
                        count(*) OVER () AS matches
-                  FROM users u LEFT JOIN opens o ON o.user_id = u.id CROSS JOIN totals t
+                  FROM users u LEFT JOIN opens o ON o.user_id = u.id LEFT JOIN approved a ON a.user_id = u.id
+                 CROSS JOIN totals t
                  WHERE NOT EXISTS (
                        SELECT 1 FROM unnest(CAST(? AS text[])) AS w(pattern)
                         WHERE NOT (u.display_name ILIKE w.pattern ESCAPE '\\' OR u.email ILIKE w.pattern ESCAPE '\\'))
                  ORDER BY CASE WHEN u.account_status = 'PENDING' THEN 0 ELSE 1 END,
-                          CASE WHEN u.id = ? THEN 0 WHEN lower(u.email) = ANY(CAST(? AS text[])) THEN 1 ELSE 2 END,
-                          CASE u.plan WHEN 'PRO' THEN 0 ELSE 1 END,
-                          u.created_at DESC, u.id
+                          a.approved_at DESC NULLS LAST, u.created_at DESC, u.id
                  LIMIT ? OFFSET ?
                 """, (rs, n) -> new Row(rs.getObject("id", UUID.class), rs.getString("display_name"),
                         rs.getString("email"), rs.getString("account_status"), rs.getString("plan"),
@@ -108,7 +108,7 @@ public class AdminUsersRepository {
                         rs.getLong("pending"),
                         rs.getLong("enrolled"), rs.getLong("matches"), instant(rs.getTimestamp("plan_anchor"))),
                 Date.valueOf(today),
-                words.toArray(String[]::new), viewer, adminEmails.toArray(String[]::new), limit, offset);
+                words.toArray(String[]::new), limit, offset);
     }
 
     /** I due totali dell'elenco intero, per la pagina di una ricerca che non trova nessuno (le righe non ci sono). */
