@@ -3490,7 +3490,8 @@ moment it was given — article 7(1) asks the controller to be able to demonstra
 article 9 data — and since taglio 9 (2026-09-27) that row, to the text of today, is the gate of every read:
 without it `POST /api/health/context` and every upload answer `409 CONSENT`. Erasing deletes the rows first.
 
-**Bounds, and what they cost.** Step uploads: 4 KiB and seven daily aggregates. Workout uploads:
+**Bounds, and what they cost.** Step uploads: 4 KiB and seven daily aggregates. Sleep and heart days: 96 KiB
+(since 16/12: the night's stages went over 4 KiB, and every sync stopped at a 413 on `/api/health/sleep`). Workout uploads:
 64 KiB and 100 summaries inside a server-issued 30-day window; a native read may return 500 and the
 browser splits them. The API has no history reads since 2026-09-27 (T9-D7: `GET /api/health/steps`,
 `/sleep` and `DELETE /api/health/imports` are gone, nothing called them); the page shows the last fourteen

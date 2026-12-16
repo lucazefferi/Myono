@@ -22,6 +22,11 @@ import org.springframework.web.util.UrlPathHelper;
 public class HealthRequestFilter extends OncePerRequestFilter {
     public static final int MAX_BYTES = 4096;
     public static final int MAX_WORKOUT_BYTES = 65536;
+    /**
+     * Sleep and heart days (16/12): seven nights of up to {@code HealthSleepUpload.MAX_STAGES} stages and seven days of
+     * twelve two-hour slots. Under the steps' 4 KiB every sync with stages stopped at a 413; a full week is about 66 KiB.
+     */
+    public static final int MAX_DAYS_BYTES = 98304;
     /** Richieste della salute (consenso, passi, sonno) per atleta in un minuto; docs/prodotto/LIMITI.md. */
     static final int HEALTH_PER_MINUTE = 12;
     /** Lotti di allenamenti dal telefono, e serie del battito (05/12), per atleta in un minuto: fino a 64 KiB l'uno. */
@@ -157,11 +162,12 @@ public class HealthRequestFilter extends OncePerRequestFilter {
 
     /** The request with its body read within the bound, or null when the body is over it; other requests as they came. */
     private static HttpServletRequest bounded(HttpServletRequest request, String path, boolean workouts) throws IOException {
-        // Il sonno e il battito a riposo hanno lo stesso tetto dei passi: sette giorni, non cento riepiloghi.
-        boolean steps = path.endsWith("/steps") || path.endsWith("/sleep") || path.endsWith("/heart");
-        if (!"POST".equals(request.getMethod()) || !steps && !workouts) return request;
+        boolean days = path.endsWith("/sleep") || path.endsWith("/heart");
+        boolean steps = path.endsWith("/steps");
+        if (!"POST".equals(request.getMethod()) || !steps && !days && !workouts) return request;
         // A byte limit is enforced even for chunked requests with no Content-Length (BoundedBody).
-        byte[] body = app.myono.util.BoundedBody.read(request, workouts ? MAX_WORKOUT_BYTES : MAX_BYTES);
+        byte[] body = app.myono.util.BoundedBody.read(request,
+                workouts ? MAX_WORKOUT_BYTES : days ? MAX_DAYS_BYTES : MAX_BYTES);
         if (body == null) return null;
         return new HttpServletRequestWrapper(request) {
             @Override public ServletInputStream getInputStream() {
