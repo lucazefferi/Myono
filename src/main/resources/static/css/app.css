@@ -24041,3 +24041,21 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .goals-year { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); align-items: center; gap: 16px; }
 .goals-year label { margin: 0; overflow: hidden; font-size: 15px; letter-spacing: 0; text-overflow: ellipsis;
   text-transform: none; white-space: nowrap; color: var(--ink); }
+
+/* ---------- La proposta del piano: «Cosa ho capito» e «Le schede del piano» (16/12, i mock confermati) ----------
+   Le schede si leggono e basta: una carta per scheda, l'occhiello con la disciplina e il giorno, il nome, e sotto le righe
+   strette della scheda salvata (Luca, 16/12: «Le schede devono essere mostrate così!»): le stesse classi, nessuna copia. */
+.plan-understood-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 16px; }
+.plan-understood-list li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 16px; align-items: center; }
+.plan-understood-tick { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent); color: var(--on-accent, #fff); }
+.plan-understood-tick .ico { width: 18px; height: 18px; }
+.plan-cards-preview { margin: 32px 0 24px; }
+.plan-cards-preview-h { margin: 0 0 8px; color: var(--accent); font-size: 14px; line-height: 1.4; text-transform: uppercase;
+  letter-spacing: .12em; }
+.plan-cards-preview > p.muted { margin: 0 0 16px; }
+.plan-card-preview { margin-bottom: 16px; }
+.plan-card-preview-when { margin: 0 0 4px; text-transform: uppercase; letter-spacing: .1em; font-size: 13px; color: var(--mut); }
+.plan-card-preview-title { margin: 0 0 16px; font-size: 22px; line-height: 1.2; font-weight: 500; }
+/* A preview row does not open: there is nothing more to read in it. */
+.plan-card-preview-blocks > details > summary { pointer-events: none; }

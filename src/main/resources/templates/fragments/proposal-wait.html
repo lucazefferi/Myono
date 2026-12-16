@@ -66,7 +66,9 @@
   ripartivano sempre dalla prima - «Dice solo "leggo il tuo profilo"». Adesso il poller (plan-create :: draftPoll) prende
   il posto di sé stesso e porta questo pezzo fuori banda (`oob`, un parametro del frammento e mai una variabile del modello).
 
-  Il passo è vero, la percentuale dentro al passo è stimata sul tempo misurato (GymProgress). `draftProgress` manca sulla
+  Il passo è vero, la percentuale dentro al passo è stimata sul tempo misurato (GymProgress). Nell'attesa del piano (planWait,
+  16/12, Luca: «scrivo scheda 1, scrivo scheda 2 ecc e alla fine scrivo il piano di allenamento») il passo di scrittura dice
+  quale scheda (planCardNow) e l'ultima risposta «Scrivo il piano di allenamento» (planFinal). `draftProgress` manca sulla
   pagina riaperta prima che il lavoro esista: allora la barra parte da zero.
 */-->
 <th:block th:fragment="progress(oob)">
@@ -74,9 +76,11 @@
          th:with="shown=${draftProgress != null} ? ${draftProgress} : ${T(app.myono.service.GymProgress.Shown).START}">
         <p class="proposal-wait-step">
             <span class="proposal-wait-step-label"
-                  th:text="${shown.countsParts()} ? #{plan.wait.step.WRITE.parts(${shown.partsDone()}, ${shown.parts()})}
-                         : (${(runWait == true or sportWait == true) and shown.step().name() == 'WRITE'} ? #{run.wait.step.WRITE} : #{${'plan.wait.step.' + shown.step().name()}})">Reading your profile</span>
-            <span class="proposal-wait-percent" th:text="${shown.percent()} + '%'">0%</span>
+                  th:text="${planFinal == true} ? #{plan.wait.plan.final}
+                         : (${planWait == true and shown.step().name() == 'WRITE'} ? #{plan.wait.plan.card(${planCardNow == null ? 1 : planCardNow})}
+                         : (${shown.countsParts()} ? #{plan.wait.step.WRITE.parts(${shown.partsDone()}, ${shown.parts()})}
+                         : (${(runWait == true or sportWait == true) and shown.step().name() == 'WRITE'} ? #{run.wait.step.WRITE} : #{${'plan.wait.step.' + shown.step().name()}})))">Reading your profile</span>
+            <span class="proposal-wait-percent" th:text="${planFinal == true} ? '100%' : ${shown.percent()} + '%'">0%</span>
         </p>
         <span class="ai-left-track" aria-hidden="true">
             <!--/* L'id fa scivolare la barra: htmx rimette la classe di prima e poi la nuova (settle), e la larghezza ha la sua transizione. */-->

@@ -264,10 +264,25 @@ public class GymBuilder {
         if (userId == null || count <= 0) {
             return List.of();
         }
+        return saveForAPlan(userId, draftForAPlan(userId, count, alongside, asked));
+    }
+
+    /**
+     * The cards a plan is missing, proposed and not saved (16/12): the proposal of the plan shows them, and the yes saves them
+     * with {@link #saveForAPlan}.
+     */
+    public GymDraft draftForAPlan(UUID userId, int count, List<UUID> alongside, GymBrief asked) {
+        if (userId == null || count <= 0) {
+            return GymDraft.problem("plan.write.error.notUsable");
+        }
         List<SessionLoads.Shape> shapes = alongside == null || alongside.isEmpty() ? List.of()
                 : shapesOf(userId, alongside);
-        GymDraft draft = propose(userId, asked == null ? GymBrief.forAPlan(count) : asked.forThePlan(count), shapes);
-        if (draft.failed() || draft.cards().isEmpty()) {
+        return propose(userId, asked == null ? GymBrief.forAPlan(count) : asked.forThePlan(count), shapes);
+    }
+
+    /** The proposed cards saved as the athlete's, all or none; empty when there are none or they could not be saved. */
+    public List<UUID> saveForAPlan(UUID userId, GymDraft draft) {
+        if (draft == null || draft.failed() || draft.cards().isEmpty()) {
             return List.of();
         }
         Created created = createAll(userId, draft.cards());

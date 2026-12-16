@@ -64,6 +64,11 @@ Chiesto il 24/09: *«mi interessa creare un flusso di lavoro standard»*. Vale p
    con il ramo aggiornato a `main`, la revisione del codice e l'ok di Luca (**dal 10/12 la revisione la fa Claude stesso; quella di un agente indipendente solo quando Davide o Luca la chiedono**); **dal 27/11 la CI non ferma l'unione** (Davide: *«ignora sempre la CI»*): conta la suite intera verde in locale, con le IT e SpotBugs, e si dice com'era la CI (skill `rilascio`). Poi deploy `SUCCESS`, che arriva a webapp, iOS e Android. **Un lavoro finito si committa subito** sul
    suo ramo (27/09). **Un'interfaccia nuova si mostra prima** (30/09: *«attendi mia
    conferma per fare push e merge su main, prima voglio i mockup»*): mock o catture, poi si aspetta il via.
+   **Un mock confermato o una cosa decisa si implementa sempre, e «spingi tutto» la porta su `main`** (Luca, 16/12: *«tutto
+   ciò che decidiamo, mock che confermo ecc vanno SEMPRE implementati e uniti su main all'ordine "spingi tutto"»*, dopo un
+   mock delle schede nella proposta del piano confermato e mai scritto): un sì a un mock è un lavoro deciso, non un'idea da
+   tenere a mente. Si scrive subito, sul ramo in corso, e al «spingi tutto» va su `main` con il resto; se resta qualcosa di
+   confermato e non ancora scritto, la risposta lo dice prima del push.
    **Prima di ogni push, una revisione del codice** di quello che si spinge, e i dubbi si dicono (Luca, 08/11; skill `rilascio`, passo 3b). **Dopo ogni unione su `main` la risposta dice la versione da vedere in app** (Davide, 27/11; skill `rilascio`, passo 8).
 7. **Rispondere sempre e solo in italiano** (Luca, 09/10: *«Scrivi in italiano, metti la regola»*): ogni frase, le domande
    a scelta, le catture e il riepilogo, mai a metà in inglese; sempre nella stessa forma, corta: cosa è cambiato, detto per

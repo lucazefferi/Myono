@@ -262,6 +262,12 @@ final class MixedWeeks {
     static final double HARD_ON_AN_EASY_DAY = 60;
 
     /**
+     * A discipline on a weekday the athlete said must never have it («Domenica mai palestra», 16/12): above every load rule
+     * and every other wish, as the athlete's «no» to two alike gyms in a row.
+     */
+    static final double NEVER_ON_THAT_DAY = ALIKE_SAID_NO;
+
+    /**
      * Due sedute dure nello stesso giorno, una del piano e una d'altri accanto (30/11). È un costo più alto di ogni
      * disposizione possibile, così la ricerca la evita dove può; dove non può, la seduta del piano si scrive se l'atleta l'ha
      * approvato ({@link Extras#hardBesideOk}, Luca: «le chiede all'atleta») e la proposta ne elenca i giorni, e se no salta e
@@ -845,6 +851,12 @@ final class MixedWeeks {
             PlanWriter.Session there = onDay[day.getValue()];
             if (there != null && hard(there)) {
                 cost += HARD_ON_AN_EASY_DAY;
+            }
+        }
+        for (DayOfWeek day : wishes.never().keySet()) {
+            PlanWriter.Session there = onDay[day.getValue()];
+            if (there != null && wishes.never(day, there.sport())) {
+                cost += NEVER_ON_THAT_DAY;
             }
         }
         return cost;

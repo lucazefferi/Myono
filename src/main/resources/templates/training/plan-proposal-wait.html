@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<!--
+  L'attesa della proposta del piano mentre Myono scrive le sue schede di palestra (16/12, Luca: «Le schede che devono essere
+  subito alla proposta, animazione di creazione piano»): la schermata delle schede con le parole del piano e la barra vera
+  (fragments/proposal-wait, planWait), e il poller che chiede a /piani/proposta/schede finché le schede non ci sono; allora il
+  server risponde HX-Refresh e la proposta si apre con le schede. Senza script il collegamento ricarica la pagina.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{trainingPlan.proposal.eyebrow}">Plan proposal</title>
+</head>
+<body>
+<main class="app-shell plans-page plan-proposal-waiting">
+    <div th:replace="~{fragments/back-link :: backExact(@{/piani/nuovo(riprendi='')})}">Back.</div>
+    <h1 class="sr-only" th:text="#{plan.wait.plan.title}">Myono is preparing your plan</h1>
+    <div class="plan-create-pending">
+        <th:block th:replace="~{fragments/proposal-wait :: screen(null)}"></th:block>
+        <th:block th:replace="~{training/plan-proposal-wait :: poll}"></th:block>
+    </div>
+    <noscript><a class="btn btn-secondary" th:href="@{/piani/proposta}" th:text="#{trainingPlan.proposal.wait.reload}">Reload</a></noscript>
+</main>
+
+<span th:fragment="poll" id="plan-proposal-poll" class="plan-create-poll" aria-hidden="true"
+      th:hx-get="${planFinal == true} ? @{/piani/proposta/schede(fine='')} : @{/piani/proposta/schede}"
+      th:attr="hx-trigger=${planFinal == true} ? 'load delay:1s' : 'load delay:2s'" hx-target="this" hx-swap="outerHTML"></span>
+
+<th:block th:fragment="polled">
+    <th:block th:replace="~{training/plan-proposal-wait :: poll}"></th:block>
+    <th:block th:replace="~{fragments/proposal-wait :: progress(true)}"></th:block>
+</th:block>
+</body>
+</html>
+

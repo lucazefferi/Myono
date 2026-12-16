@@ -136,7 +136,8 @@ dice. E il `why` dice la ragione, mai i cambi: la settimana la calcola Java dopo
 (`docs/DECISIONI.md`, 2026-12-06 (9)). **Dal 05/11 anche il riquadro di «Nuovo piano»**
 (`PlanNoteReader`, una chiamata per piano creato): le parole diventano giorni della settimana - in cui non ci si allena, senza
 sedute dure - e una disciplina in un giorno, fra quelle del piano, e dal 07/11 anche «mai due sedute uguali di fila» e «parto
-dalla prossima settimana» (`apart`, `nextWeek`); dal 07/11 al 30/11 anche le parole di «No, cambio qualcosa» sotto la proposta,
+dalla prossima settimana» (`apart`, `nextWeek`), e dal 16/12 una disciplina che un giorno non deve avere (`never`, «Domenica mai
+palestra»; `docs/DECISIONI.md`, 2026-12-16 (9)); dal 07/11 al 30/11 anche le parole di «No, cambio qualcosa» sotto la proposta,
 lette insieme a quelle del riquadro, una chiamata per «Rifai la proposta» (`docs/DECISIONI.md`, 2026-11-07 (25)); dall'01/12 quel
 bottone riporta al modulo, e le parole si scrivono nel riquadro (2026-12-01); le settimane le dispone Java (`MixedWeeks`, e per maratona,
 mezza e Hyrox `ProgrammeWriter.wished`, con le discipline corsa e palestra e, per l'Hyrox, le stazioni), le parole non si
@@ -1421,7 +1422,8 @@ Davide: *«queste regole devono essere mantenute, ma devono essere passate come 
 Oggi chi progetta è uno solo, `GymDesigner`, per i quattro ingressi: la creazione guidata («Nuova scheda»), la chat (lo
 strumento `proposeGymPlans`, che ora passa anche i minuti, il luogo e la richiesta dell'atleta con le sue parole, al più
 300 caratteri: chi progetta conosce il profilo ma non la conversazione), le palestre che mancano a un piano
-(`GymBuilder.writeForAPlan`) e la configurazione iniziale. **Il modello decide** la divisione, il nome di ogni scheda, il
+(`GymBuilder.writeForAPlan`; dal 16/12 scritte alla proposta, `GymBuilder.draftForAPlan` in `PlanCardDrafts`, e salvate al sì così
+come si sono viste) e la configurazione iniziale. **Il modello decide** la divisione, il nome di ogni scheda, il
 giorno della settimana di ognuna, gli esercizi, l'ordine, le serie, le ripetizioni, i recuperi, una nota per esercizio e il
 perché. **Riceve**:
 

@@ -10,7 +10,9 @@ import java.util.List;
  * @param cards    le schede, nell'ordine in cui si fanno nella settimana; vuote con un errore
  * @param errorKey la chiave della frase da mostrare, o null quando è andata
  */
-public record GymDraft(List<GymCard> cards, String errorKey) {
+public record GymDraft(List<GymCard> cards, String errorKey) implements java.io.Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate. */
     public GymDraft {

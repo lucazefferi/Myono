@@ -734,7 +734,9 @@ perche' cambiano con gli scopi scelti.
   dal server, nascosta, una per giorno con le sue sedute (`rowsOn`), e `static/js/plan-proposal.js` la mostra e la nasconde,
   una a schermo; sotto, le settimane con le classi di «Le prossime settimane» (`coming-*`) e niente che si apre. **Nelle caselle
   del mese uno sport scritto a mano è la sua iniziale** (`MonthCell.glyphOf`), bianca come le altre sagome
-  (`TheProposalSaysWhatEachDayIsTest`). **Dal 12/12 sera mesi e settimane sono un carosello ciascuno** (Luca: *«un solo blocco
+  (`TheProposalSaysWhatEachDayIsTest`). **Dal 16/12 le schede del piano sono nella proposta** (Luca: *«Le schede devono essere
+  mostrate così! Anche quelle di altri sport come la corsa e Hyrox»*): le righe della scheda salvata, `plan-create :: gymCardRows`
+  per la palestra e `plan-blocks :: blockSummary` per i blocchi, mai un disegno loro. **Dal 12/12 sera mesi e settimane sono un carosello ciascuno** (Luca: *«un solo blocco
   per ognuno, scorribile come carosello»*): `.plan-carousel` con `data-carousel`, una pagina per mese o settimana, il nome fra le
   frecce e i pallini; le parole della testata le porta ogni pagina (`data-title`, `data-count`), lo script le copia. **E ogni
   allenamento di una settimana è una tessera** (`.plan-week-tile`, *«tessere ben visibili»*): l'eccezione scritta a «una tessera
