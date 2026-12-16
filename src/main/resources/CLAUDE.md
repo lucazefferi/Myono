@@ -260,7 +260,7 @@ sceglie, che la chiude quando si apre (un «Fatto» in fondo non si vedeva, 09/1
 **E le notifiche fra atleti stanno nella fiamma in alto a destra** (14/12, Luca: *«icona fiamma […] che racchiude le
 notifiche»*): un tipo nuovo (un commento, un invito) è una riga di «Notifiche» (`NoticeRepository`, `notices/index`) e un numero
 nel fumetto, non un segno rosso suo su un'icona della barra; e se suona sul telefono passa da `SocialPush` con un `PushTap` suo.
-La fiamma accesa (dal 15/12 notte solo il contorno, senza pallino; il fumetto resta finché non lo si tocca) e il fumetto sono rossi fissi (`#ff3040`) in ogni tavolozza, come il flame sotto gli allenamenti:
+La fiamma accesa (dal 15/12 notte solo il contorno, senza pallino; il fumetto resta finché non lo si tocca) e il fumetto sono rossi fissi (`#ff3040`) in ogni tavolozza, come il flame dato sotto gli allenamenti (dal 16/12 il flame è grigio finché non lo dai tu, e sui tuoi finché nessuno lo dà: il rosso dice che c'è):
 l'eccezione scritta all'accento per un segno di notifica (DECISIONI 2026-12-14 (2)).
 **E la home è fatta di schede, una sezione per cartiglio** (14/12, Luca: *«Cartiglio degli ultimi allenamenti deve aprire
 questo qua, non quello che hai fatto te»*): ogni sezione porta `data-panel` con la sua scheda (dal 14/12 notte dentro una `.home-slide` della pista), e un cartiglio

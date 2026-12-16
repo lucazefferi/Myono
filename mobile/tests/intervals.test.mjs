@@ -340,3 +340,17 @@ test('the pace of the set is read at the last metre counted, not a second later 
   assert.equal(iv.stepPace(s, { t: T0 + 33000, meters: 2112 }, T0 + 43000), '6:40',
     'standing still for ten seconds the set slows down');
 });
+
+test('a plan\'s running test ends the recording at its distance; any other last set waits for STOP', () => {
+  const TEST = [{ kind: 'WORK', work: 1, distanceM: 2500, durationS: null, recoveryS: null }];
+  const s = started();
+  s.meters = 2400;
+  assert.equal(iv.endsTheRun(s, TEST, true, T0 + 600000), false, 'non ancora ai 2,5 km');
+  s.meters = 2500;
+  assert.equal(iv.endsTheRun(s, TEST, true, T0 + 610000), true, '16/12: «da lì rileva il tempo sui 5k»');
+  assert.equal(iv.endsTheRun(s, TEST, false, T0 + 610000), false, 'una corsa che non è il test aspetta STOP');
+
+  const other = started();
+  other.meters = 1000;
+  assert.equal(iv.endsTheRun(other, STEPS, true, T0 + 300000), false, 'solo l\'ultima serie chiude');
+});

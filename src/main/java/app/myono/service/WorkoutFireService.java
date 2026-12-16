@@ -18,9 +18,9 @@ import app.myono.repository.WorkoutFireRepository;
 import app.myono.util.RateLimiter;
 
 /**
- * The flames on a followed athlete's workout (14/12, Luca: «le fiammelle tipo like, tu e altri 11»): a tap gives one, a
- * second tap takes it back. Only a follower gives one ({@link ProfileRecapService#mayWatch}), and the INSERT checks it
- * again with the workout's owner.
+ * The flames on an athlete's workout (14/12, Luca: «le fiammelle tipo like, tu e altri 11»): a tap gives one, a second tap
+ * takes it back. Since 16/12 whoever may see the workout gives one, as on Instagram ({@link ProfileRecapService#mayView}),
+ * and the INSERT checks it again with the workout's owner.
  */
 @Service
 public class WorkoutFireService {
@@ -50,7 +50,7 @@ public class WorkoutFireService {
     /** Gives the viewer's flame to the person's workout, or takes it back if it was there; a flame given tells the owner. */
     @Transactional
     public Tap tap(UUID viewer, Person person, UUID activityId) {
-        if (!ProfileRecapService.mayWatch(person) || person.id().equals(viewer)) {
+        if (!ProfileRecapService.mayView(person) || person.id().equals(viewer)) {
             return new Tap(Tapped.NOT_THERE, WorkoutFires.NONE);
         }
         if (!limits.tryConsumeFor(viewer, "workout-fire", PER_HOUR, Duration.ofHours(1))) {

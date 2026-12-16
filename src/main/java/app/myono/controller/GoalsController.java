@@ -54,15 +54,11 @@ public class GoalsController {
         this.athlete = athlete;
     }
 
-    /**
-     * La pagina. Con {@code ?obiettivi} - qualunque valore - «Cosa alleni?» arriva aperta anche a chi ha già risposto: è
-     * dove stanno gli obiettivi di ogni disciplina, e ci porta l'avviso «Scegli un obiettivo» della home (02/11).
-     */
+    /** The page: nothing on it folds since 16/12, so the home's «Choose a goal» lands on {@code #disciplines} as it is. */
     @GetMapping("/goals")
-    public String open(@RequestParam(name = "obiettivi", required = false) String goalsAsked, Model model) {
+    public String open(Model model) {
         UUID userId = currentUser.get().id();
         model.addAttribute("form", users.getGoalsForm(userId));
-        model.addAttribute("disciplinesAsked", goalsAsked != null);
         addContext(model, userId);
         return "user/goals";
     }
@@ -105,7 +101,6 @@ public class GoalsController {
             unreadable.put("targetWeightKg", BodyWeightField.forTheFlash(target));
             refusal = "goals.error.targetWeightInvalid";
         }
-        boolean kmRefused = false;
         for (Map.Entry<String, String> field : typed.entrySet()) {
             Matcher km = KM_FIELD.matcher(field.getKey());
             if (km.matches() && DisciplineChoice.unreadableKm(field.getValue())) {
@@ -114,7 +109,6 @@ public class GoalsController {
                 String value = field.getValue();
                 unreadable.put(sport, value.length() > TextLimits.WEEKLY_KM + 1
                         ? value.substring(0, TextLimits.WEEKLY_KM + 1) : value);
-                kmRefused = true;
                 refusal = refusal == null ? "goals.error.kmInvalid" : refusal;
             }
         }
@@ -122,7 +116,8 @@ public class GoalsController {
             refusal = "goals.error.unreadable";
         }
         if (refusal == null) {
-            refusal = users.updateGoals(userId, form, app.myono.dto.AthleteDiscipline.Asked.NOTHING);
+            form.dropTheSwitchedOff();
+            refusal = users.updateGoals(userId, form, app.myono.dto.AthleteDiscipline.Asked.LEVEL);
         }
         if (refusal != null) {
             // Rebuilt so the page has every goal in the vocabulary, whatever the request contained,
@@ -132,7 +127,6 @@ public class GoalsController {
             model.addAttribute("form", form.complete());
             model.addAttribute("errorKey", refusal);
             model.addAttribute("goalsTyped", unreadable);
-            model.addAttribute("disciplinesRefused", kmRefused);
             addContext(model, userId);
             return "user/goals";
         }
@@ -168,15 +162,5 @@ public class GoalsController {
         model.addAttribute("recompositionNeedsMeasurements",
                 users.getGoals(userId).contains(AthleteGoal.BODY_RECOMPOSITION)
                         && body.bodyFatPercent(profile) == null);
-        // "What do you train?" opens by itself for somebody who has not answered it yet, and stays
-        // folded once they have.
-        //
-        // Asked for by Davide, and his reasoning is the whole rule: "deve essere la prima cosa che
-        // utente seleziona quando inizia a usare app ma dopo non gli interessa se non quando andrà a
-        // modificare qualcosa". It is the answer everything else on this page is measured against -
-        // the weekly targets, the dashboard's percentage, the plan the coach writes - and it was at
-        // the foot of a long page where he went looking for it and did not find it. So it is first,
-        // and it is folded, and it is open exactly when it is empty.
-        model.addAttribute("disciplinesUnset", users.getDisciplines(userId).isEmpty());
     }
 }

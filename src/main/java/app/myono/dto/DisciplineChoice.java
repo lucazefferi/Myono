@@ -71,6 +71,9 @@ public class DisciplineChoice {
     /** Il livello di CrossFit e OCR, il nome di {@link app.myono.model.SkillLevel} o vuoto (V190). */
     private String skillLevel;
 
+    /** Da quanto la pratica, il nome di {@link app.myono.model.Experience} o vuoto: la tendina di «Obiettivi» (V293, 16/12). */
+    private String experience;
+
     /**
      * Il nome della disciplina che l'app non ha, sulla riga {@link SportType#OTHER} (28/11, V261): «La tua disciplina non è
      * tra queste? Inseriscila qui». La riga c'è quando il nome c'è: vuoto, non si tiene.
@@ -240,8 +243,10 @@ public class DisciplineChoice {
      * Tenerli fuori qui - e non in chi legge - e' quello che rende la regola vera ovunque invece che in chi se la ricorda.
      */
     private AthleteDiscipline.Level level(SportType type) {
+        // La fascia detta scrive anche gli anni, che le regole di prima leggono (meno di un anno è un esordio).
+        app.myono.model.Experience band = app.myono.model.Experience.fromForm(experience);
         return new AthleteDiscipline.Level(
-                within(yearsTraining, 80),
+                band != null ? Integer.valueOf(band.years()) : within(yearsTraining, 80),
                 runs(type) ? paceInSeconds(time("oneKm")) : null,
                 runs(type) ? paceInSeconds(time("fiveKm")) : null,
                 type == SportType.STRENGTH ? decimal(bestSquatKg, 500) : null,
@@ -249,7 +254,7 @@ public class DisciplineChoice {
                 type == SportType.SWIMMING ? secondsBetween(time("hundred"), 40, 600) : null,
                 type == SportType.HYROX ? secondsBetween(time("full"), 2700, 14400) : null,
                 type == SportType.HYROX ? secondsBetween(time("half"), 1200, 9000) : null,
-                rated(type) ? app.myono.model.SkillLevel.fromForm(skillLevel) : null);
+                rated(type) ? app.myono.model.SkillLevel.fromForm(skillLevel) : null, band);
     }
 
     /** Il tempo intero scritto com'era, per nome: {@code oneKm} è {@link #paceOneKm}, e così via. */
@@ -523,6 +528,14 @@ public class DisciplineChoice {
 
     public void setHyroxHalf(String hyroxHalf) {
         this.hyroxHalf = hyroxHalf;
+    }
+
+    public String getExperience() {
+        return experience;
+    }
+
+    public void setExperience(String experience) {
+        this.experience = experience;
     }
 
     public String getSkillLevel() {

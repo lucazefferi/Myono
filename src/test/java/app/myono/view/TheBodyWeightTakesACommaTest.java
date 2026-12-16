@@ -154,12 +154,9 @@ class TheBodyWeightTakesACommaTest {
                 .contains("pattern=\"" + BodyWeightField.PATTERN + "\"")
                 .contains("maxlength=\"" + TextLimits.BODY_WEIGHT + "\"")
                 .contains("value=\"60\"");
+        // Since 16/12 «Obiettivi» does not ask the km (a plan does): they travel hidden as they were saved, with the comma.
         String km = field(page, "disciplines[" + BodyPages.Goals.running() + "].weeklyKm");
-        assertThat(km).contains("type=\"text\"").contains("inputmode=\"decimal\"")
-                .contains("maxlength=\"" + TextLimits.WEEKLY_KM + "\"")
-                .contains("value=\"12,5\"")
-                .as("niente pattern: sta dentro una piega chiusa, dove il browser rifiuterebbe in silenzio")
-                .doesNotContain("pattern=");
+        assertThat(km).contains("type=\"hidden\"").contains("value=\"12,5\"").doesNotContain("pattern=");
     }
 
     @Test
@@ -185,8 +182,6 @@ class TheBodyWeightTakesACommaTest {
         verify(km.users, never()).updateGoals(any(), any(), any());
         String page = BodyPages.render("user/goals", refused.model());
         assertThat(field(page, name)).contains("value=\"12,5x\"");
-        assertThat(page).as("la piega di «Cosa alleni?» si apre: il campo sbagliato è lì dentro")
-                .containsPattern("<details class=\"card card-fold discipline-card\" id=\"disciplines\"\\s+open");
 
         // Un campo che il binding non legge e che non ha un controllo suo: il modulo a metà non si salva.
         BodyPages.Goals half = new BodyPages.Goals();

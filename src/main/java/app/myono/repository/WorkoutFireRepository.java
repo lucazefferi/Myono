@@ -15,8 +15,9 @@ import org.springframework.stereotype.Repository;
 import app.myono.dto.WorkoutFires;
 
 /**
- * The flames on followed athletes' workouts (V289, 14/12). A flame is given only by a follower of the owner, to a workout
- * the owner did, and the check is inside the INSERT; the flames of a page are read in one query.
+ * The flames on athletes' workouts (V289, 14/12). A flame is given to a workout the owner did, by whoever may see it (16/12,
+ * like Instagram: a follower, or anybody when the owner does not keep their workouts from strangers, and never across a
+ * block), and the check is inside the INSERT; the flames of a page are read in one query.
  */
 @Repository
 public class WorkoutFireRepository {
@@ -25,7 +26,11 @@ public class WorkoutFireRepository {
             INSERT INTO workout_fires (activity_id, owner_id, user_id)
             SELECT a.id, a.user_id, ? FROM activities a
              WHERE a.id = ? AND a.user_id = ? AND a.user_id <> ?
-               AND EXISTS (SELECT 1 FROM follows f WHERE f.user_id = ? AND f.followed_id = a.user_id)
+               AND (EXISTS (SELECT 1 FROM follows f WHERE f.user_id = ? AND f.followed_id = a.user_id)
+                    OR NOT (SELECT o.workouts_hidden FROM users o WHERE o.id = a.user_id))
+               AND NOT EXISTS (SELECT 1 FROM follow_blocks b
+                                WHERE (b.user_id = ? AND b.blocked_id = a.user_id)
+                                   OR (b.user_id = a.user_id AND b.blocked_id = ?))
             ON CONFLICT DO NOTHING""";
 
     private static final String TAKE = """
@@ -58,9 +63,9 @@ public class WorkoutFireRepository {
         this.jdbc = jdbc;
     }
 
-    /** The viewer gives a flame to a workout of {@code owner}, if they follow them; false when nothing was written. */
+    /** The viewer gives a flame to a workout of {@code owner}, if they may see it; false when nothing was written. */
     public boolean give(UUID viewer, UUID owner, UUID activityId) {
-        return jdbc.update(GIVE, viewer, activityId, owner, viewer, viewer) == 1;
+        return jdbc.update(GIVE, viewer, activityId, owner, viewer, viewer, viewer, viewer) == 1;
     }
 
     /** The viewer takes back their flame from a workout of {@code owner}; false when there was none. */

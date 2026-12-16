@@ -29,6 +29,13 @@ public class GoalsForm {
     private BigDecimal targetWeightKg;
 
     /**
+     * The two tiles on top of «Obiettivi» (16/12, the mock of 15/12: «Allenarmi», «Gestire il peso»): null where the page
+     * does not ask them (the sign-up), false when the athlete switched the part off - and then its answers go.
+     */
+    private Boolean training;
+    private Boolean weight;
+
+    /**
      * The sports they train and how much of each they mean to do in a week.
      *
      * <p>Here rather than on the profile, where it used to live. "Three gym sessions and three runs
@@ -75,6 +82,8 @@ public class GoalsForm {
                 row.setHyroxFull(AthleteDiscipline.Level.timeAsWritten(stored.level().hyroxFull()));
                 row.setHyroxHalf(AthleteDiscipline.Level.timeAsWritten(stored.level().hyroxHalf()));
                 row.setSkillLevel(stored.level().skill() == null ? null : stored.level().skill().name());
+                // La fascia detta, o quella degli anni scritti all'ingresso (V293): la tendina parte da lì.
+                row.setExperience(stored.level().band() == null ? null : stored.level().band().name());
             }
             form.disciplines.add(row);
         }
@@ -86,9 +95,44 @@ public class GoalsForm {
         if (stored != null) {
             own.setSportName(stored.ownName());
             own.setYearsTraining(stored.level().yearsTraining());
+            own.setExperience(stored.level().band() == null ? null : stored.level().band().name());
         }
         form.disciplines.add(own);
+        form.training = chosen.stream().anyMatch(row -> row.sport() != SportType.OTHER || row.ownName() != null);
+        form.weight = targetWeightKg != null || selected.stream()
+                .anyMatch(row -> row.goal() != null && "weight".equals(row.goal().category().messageSuffix()));
         return form;
+    }
+
+    /**
+     * A part switched off takes its answers with it (16/12): «Allenarmi» off unticks every discipline, «Gestire il peso» off
+     * the weight goals and the target. A part the page did not ask (null) is left as it came.
+     */
+    public void dropTheSwitchedOff() {
+        if (Boolean.FALSE.equals(training) && disciplines != null) {
+            disciplines.stream().filter(java.util.Objects::nonNull).forEach(row -> row.setSelected(false));
+        }
+        if (Boolean.FALSE.equals(weight)) {
+            targetWeightKg = null;
+            goals.stream().filter(java.util.Objects::nonNull).filter(row -> "weight".equals(row.getCategory()))
+                    .forEach(row -> row.setSelected(false));
+        }
+    }
+
+    public Boolean getTraining() {
+        return training;
+    }
+
+    public void setTraining(Boolean training) {
+        this.training = training;
+    }
+
+    public Boolean getWeight() {
+        return weight;
+    }
+
+    public void setWeight(Boolean weight) {
+        this.weight = weight;
     }
 
     /** Un decimale come lo si batte: senza gli zeri di coda che la colonna porta con se'. */
@@ -200,7 +244,11 @@ public class GoalsForm {
     public GoalsForm complete() {
         // The disciplines travel too, or a refused save silently unticks every sport the athlete
         // had chosen - they would fix the one field the message complained about and lose the rest.
-        return of(selectedWithDetails(), targetWeightKg, selectedDisciplines());
+        GoalsForm whole = of(selectedWithDetails(), targetWeightKg, selectedDisciplines());
+        // The tiles as the athlete left them, not as the data reads: a part just switched on with nothing in it stays open.
+        whole.training = training != null ? training : whole.training;
+        whole.weight = weight != null ? weight : whole.weight;
+        return whole;
     }
 
     /**

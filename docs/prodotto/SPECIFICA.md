@@ -1774,6 +1774,9 @@ informativo senza vendor lock-in.
 > **[v4.398] (2026-11-03)** **Il test di forza propone i carichi nuovi alla prossima esecuzione di una scheda** con squat, panca
 > o stacco (*dal 06/11, v4.455, non la scheda del test*): sopra alla seduta, con il carico di prima e quello nuovo e «Applica» / «Lascia com'è»; cambia solo i carichi, nella
 > seduta e nella scheda (`docs/DECISIONI.md`, 2026-11-03 (16)).
+> **[v4.805] (2026-12-16)** **Il test di corsa di un piano è il test e basta**: 2,5 o 5 km, il riscaldamento lo fa l'atleta
+> come vuole e non si registra; con «Inizia» la registrazione si ferma da sola alla distanza, e il suo tempo diventa il
+> risultato del test del giorno, se non ce n'è già uno (`docs/DECISIONI.md`, 2026-12-16 (8)).
 > **[v4.397] (2026-11-03)** **Il risultato di un test di corsa o di nuoto propone il passo nuovo**, in «Oggi»: entro il 2%
 > conferma, meglio alza del 2% al più, peggio di oltre il 3% chiede di rifare il test e abbassa solo dopo un secondo test
 > peggiore; «Applica» scrive il passo e riscrive il piano (`docs/DECISIONI.md`, 2026-11-03 (16)).
@@ -4515,6 +4518,13 @@ informativo senza vendor lock-in.
 
 ### RF-18 — Discipline e obiettivi
 
+> **[v4.803] (2026-12-16)** *(sostituisce «Cosa alleni?» con sedute e km qui sotto)* **«Obiettivi» comincia con «Dimmi in cosa
+> posso aiutarti»**: due tessere, «Allenarmi» e «Gestire il peso», che aprono la loro parte. «Allenarmi» sono le tessere delle
+> discipline di «Nuovo piano» più «Altro», e per ognuna spuntata «Da quanto le pratichi?» in cinque fasce: appena iniziato
+> (esordiente), meno di un anno (principiante), 1-2 anni (amatore), 2-4 anni (avanzato), più di 5 anni (esperto), V293. Sedute
+> e km non si chiedono più qui. Il test di corsa di un piano è da 2,5 km per esordiente e principiante, da 5 per gli altri
+> (`docs/DECISIONI.md`, 2026-12-16 (6)).
+
 - «Cosa alleni?»: nove discipline dichiarabili (sette fino al 03/10, [v4.83], [v4.89]), ognuna con le sedute a settimana e — dove un totale
   settimanale significa qualcosa — i chilometri.
 - Gli obiettivi stanno sotto la disciplina a cui appartengono; il peso è una scheda a sé, perché non
@@ -4988,6 +4998,11 @@ informativo senza vendor lock-in.
   fiamma sola. Chi ha fatto l'allenamento li vede sulla home, sotto l'allenamento di oggi chi li ha dati, sulla tessera del
   giorno prima il numero, e nelle notifiche; non se li può dare. Un account non attivo non conta, chi è bloccato conta senza
   nome. Niente commenti.
+  > **[v4.804] (2026-12-16)** *(sostituisce «solo chi segue la mette», «una fiamma rossa» e «chi non segui [...] si vede solo il
+  > numero»)* **Come su Instagram**: la fiamma si mette a ogni allenamento che si vede (chi segui, e chiunque non nasconda gli
+  > allenamenti; mai con un blocco), nel feed e nel profilo, e sotto l'allenamento di un altro c'è sempre il bottone, grigio con
+  > il numero finché non la dai tu, rosso e pieno quando l'hai data. Sui tuoi allenamenti la fiamma c'è sempre: rossa con il
+  > numero se qualcuno l'ha data, grigia e vuota prima (`docs/DECISIONI.md`, 2026-12-16 (7)).
 - **Limiti**: 120 azioni l'ora, 30 ricerche al minuto, 120 tocchi sui flame l'ora; le notifiche sul telefono, una al giorno dalla stessa persona e 30 l'ora. Un account non attivo non si trova, non si apre e non conta fra i nuovi.
 - **Dati**: `follows` e `follow_blocks` (V286) cadono con l'uno o con l'altro account; il reset li tiene, come il profilo.
   `workout_fires` (V289) cade con l'allenamento (anche con il reset di chi l'ha fatto) e con l'account di chi l'ha messa; il

@@ -62,7 +62,7 @@ public class UserDisciplineRepository {
         return jdbc.query("""
                 SELECT discipline, weekly_km, weekly_sessions,
                        years_training, pace_1k_s_km, pace_5k_s_km, best_squat_kg, best_bench_kg,
-                       pace_100m_s, hyrox_full_s, hyrox_half_s, skill_level, sport_name
+                       pace_100m_s, hyrox_full_s, hyrox_half_s, skill_level, experience, sport_name
                 FROM user_disciplines
                 WHERE user_id = ?
                 """, this::map, userId).stream()
@@ -114,14 +114,14 @@ public class UserDisciplineRepository {
                     INSERT INTO user_disciplines
                         (user_id, discipline, weekly_km, weekly_sessions,
                          years_training, pace_1k_s_km, pace_5k_s_km, best_squat_kg, best_bench_kg,
-                         pace_100m_s, hyrox_full_s, hyrox_half_s, skill_level, sport_name)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                         pace_100m_s, hyrox_full_s, hyrox_half_s, skill_level, experience, sport_name)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """, userId, discipline.sport().id(),
                     discipline.weeklyKm(), discipline.weeklySessions(),
                     level.yearsTraining(), level.paceOneKm(), level.paceFiveKm(),
                     level.bestSquatKg(), level.bestBenchKg(), level.paceHundredM(), level.hyroxFull(),
                     level.hyroxHalf(), level.skill() == null ? null : level.skill().name(),
-                    discipline.ownName());
+                    level.experience() == null ? null : level.experience().name(), discipline.ownName());
         }
     }
 
@@ -225,7 +225,7 @@ public class UserDisciplineRepository {
                 SELECT wt.discipline, wt.weekly_km, wt.weekly_sessions,
                        ud.years_training, ud.pace_1k_s_km, ud.pace_5k_s_km,
                        ud.best_squat_kg, ud.best_bench_kg,
-                       ud.pace_100m_s, ud.hyrox_full_s, ud.hyrox_half_s, ud.skill_level, ud.sport_name
+                       ud.pace_100m_s, ud.hyrox_full_s, ud.hyrox_half_s, ud.skill_level, ud.experience, ud.sport_name
                 FROM week_targets wt
                 LEFT JOIN user_disciplines ud
                        ON ud.user_id = wt.user_id AND ud.discipline = wt.discipline
@@ -251,7 +251,8 @@ public class UserDisciplineRepository {
                         rs.getObject("pace_100m_s", Integer.class),
                         rs.getObject("hyrox_full_s", Integer.class),
                         rs.getObject("hyrox_half_s", Integer.class),
-                        app.myono.model.SkillLevel.fromForm(rs.getString("skill_level"))),
+                        app.myono.model.SkillLevel.fromForm(rs.getString("skill_level")),
+                        app.myono.model.Experience.fromForm(rs.getString("experience"))),
                 rs.getString("sport_name"));
     }
 }

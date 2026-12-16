@@ -52,19 +52,16 @@ class EveryDisciplineEverywhereTest {
     }
 
     @Test
-    @DisplayName("sulla pagina degli obiettivi Hyrox, OCR e CrossFit sono discipline, e il loro obiettivo sta nella loro tendina")
-    void theRaceGoalsFoldUnderTheirDiscipline() {
+    @DisplayName("sulla pagina degli obiettivi Hyrox, OCR e CrossFit sono tessere, e il loro obiettivo di gara viaggia nascosto")
+    void theRaceGoalsTravelWithTheirDiscipline() {
         String page = BodyPages.render("user/goals", new BodyPages.Goals().get().model());
         String disciplines = TemplatePages.element(page, "id=\"disciplines\"");
         assertThat(disciplines).doesNotContain("discipline-race");
         for (String sport : new String[] {"HYROX", "OCR", "CROSSFIT"}) {
-            int row = disciplines.indexOf("value=\"" + sport + "\"");
-            assertThat(row).as("la riga della disciplina %s", sport).isPositive();
-            String rest = disciplines.substring(row);
-            int next = rest.indexOf("<li class=\"discipline\"", 1);
-            String own = next < 0 ? rest : rest.substring(0, next);
-            assertThat(own).as("la tendina di %s ha il suo obiettivo", sport)
-                    .contains("class=\"goal-fold\"").contains("id=\"goal-" + sport.toLowerCase() + "\"");
+            assertThat(disciplines).as("la tessera di %s", sport)
+                    .contains("data-goals-sport=\"" + sport.toLowerCase() + "\"");
+            assertThat(disciplines).as("l'obiettivo di %s resta, nascosto, o salvare lo cancellerebbe", sport)
+                    .containsPattern("type=\"hidden\"[^>]*name=\"goals\\[\\d+\\]\\.goal\"[^>]*value=\"" + sport + "\"");
         }
     }
 

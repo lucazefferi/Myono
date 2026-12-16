@@ -3841,50 +3841,6 @@ body button.keyboard-done.is-android:active { background: #4a5151; }
    monta lo stesso elenco. */
 .discipline-pick input { width: auto; margin: 0; accent-color: var(--accent-text); }
 
-/*
-  ---------- "i tuoi obiettivi", dentro la disciplina ----------
-
-  La piega che si apre sotto una disciplina, con dentro le stesse caselle che prima erano una carta
-  a se' piu' in basso. La riga che la apre e' quieta - e' dentro una riga gia' spuntabile, e un
-  secondo controllo forte li' dentro competerebbe con la spunta che conta.
-
-  Larga quanto la riga: la riga della disciplina e' una griglia di colonne strette (la spunta, le
-  sedute, i chilometri) e senza questo la piega finirebbe in una di quelle.
-*/
-/* Tutta la larghezza: la piega apre sotto i bersagli, non accanto a uno di essi. */
-.goal-fold { flex: 0 0 100%; margin-top: 8px; }
-/*
-  Aperta, deve staccarsi da quello che viene dopo.
-
-  Segnalato con una freccia fra "corsa libera" - l'ultimo obiettivo della corsa - e "palestra", che
-  e' la disciplina successiva: le due liste si toccavano e non si capiva dove finisse una e
-  cominciasse l'altra. Due segni invece di uno solo, perche' qui si sovrappongono due livelli e lo
-  spazio da solo si legge come "un po' piu' di spazio", non come "questo sta dentro quello".
-*/
-.goal-fold[open] { padding-bottom: 8px; }
-.goal-fold > summary {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  min-height: 44px;
-  cursor: pointer;
-  list-style: none;
-  font-family: var(--cond);
-  font-size: 13px;
-  font-weight: 400;
-  letter-spacing: 1.6px;
-  text-transform: uppercase;
-  color: var(--accent-text);
-}
-.goal-fold > summary::-webkit-details-marker { display: none; }
-.goal-fold[open] > summary .session-detail-mark { transform: rotate(-135deg) translateY(3px); }
-/* Dentro la piega gli obiettivi tornano una lista normale, con la riga di separazione che avevano
-   nella carta: sono le stesse righe, spostate e non riscritte. Il rientro e il binario a sinistra
-   non stanno piu' qui: li mette la regola in fondo al foglio che li mette a tutte le sezioni che si
-   aprono, questa compresa. */
-.goal-fold .goal-list { margin: 0; }
-
 /* Indented to sit under the label rather than under the checkbox, so the column of boxes
    reads as belonging to the names above them. */
 /*
@@ -9711,156 +9667,22 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 .goal-tiles > .goal > .goal-pick:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-/* «COSA ALLENI?», LA RIGA E' UNA CARTA (24/10, mock B di Luca, e poi «Deve essere uguale a questo»). In testa l'icona, il
-   nome e il cerchio della spunta - l'etichetta intera, la casella fuori dalla vista e non dalla tastiera; scelta, la carta
-   prende il bagliore dell'accento in alto a sinistra e si apre: le sedute e i km in due riquadri affiancati, il nome sopra e in minuscolo, le
-   sedute e i km un campo solo (25/10, erano fra − e +); sotto, dopo un filo, «I tuoi obiettivi» con quelli scelti a destra. Una disciplina con le sole sedute
-   ha un riquadro solo, largo meta': lo stesso posto che avrebbe accanto ai km. Senza script la casella resta la casella, e
-   la carta si apre lo stesso (:has). */
-.discipline-list.discipline-rows { display: grid; gap: 8px; margin: 16px 0 0; }
-/* LA CARTA DI «SCEGLI LA SCHEDA» (25/10, Luca: «Rendi le card […] più simili alle card delle schede», dai mock la A): la
-   faccia metallica con il rilievo delle carte, l'angolo piccolo, il nome a 17, il cerchio da 28 con il bordo da 2; scelta, il
-   bordo da un pixel nell'accento e l'alone da 3 fuori, come la scheda scelta di «Scegli la scheda» fino al 26/10, quando
-   le sue carte sono diventate collegamenti alla scheda. */
-.discipline-rows > .discipline {
-  display: block;
-  padding: 0;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--r-sm);
-  --solid: var(--field);
-  background: var(--metal-face);
-  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
-  overflow: hidden;
-}
-.discipline-rows > .discipline:last-child { border-bottom: 1px solid var(--line-soft); }
-/* Scelta, la carta prende la luce dell'accento in alto a sinistra, dove sta l'icona - la ricetta di .card - e il filo
-   resta quello di tutte (25/10, Luca: «Le card devono avere il bagliore in alto a sinistra dove c'è l'icona e togli il
-   bordo verde esterno»; era il bordo dell'accento, raddoppiato da un anello dentro). Tolta il 28/10 e rimessa il 29/10. */
-.discipline-rows > .discipline:has(.discipline-pick input:checked) {
-  /* E il bordo torna, da un pixel come quello delle carte di «Scegli la scheda» (25/10, «Rimetti il bordo alla card, stesso
-     spessore del bordo che c'e' sulle card delle schede»): era il doppio, il bordo e un anello dentro. */
-  border-color: var(--accent);
-  background:
-    radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
-    var(--metal-face);
-  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card), 0 0 0 3px var(--accent-soft);
-}
-.discipline-rows .discipline-pick {
-  position: relative;
-  gap: 16px;
-  min-height: 64px;
-  padding: 0 16px 0 16px;
-  font-family: var(--sans);
-  font-size: 17px;
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--ink);
-}
-.plan-gym-pick input[type="checkbox"],
-.discipline-rows .discipline-pick input[type="checkbox"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.plan-gym-pick input[type="checkbox"] { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 /* L'anello del fuoco attorno al cerchio, e solo dalla tastiera (25/10, Luca, sulla riga toccata: «La linea che indico non
    ci deve essere»): con :focus-within sull'etichetta, dopo un tocco la casella restava col fuoco e la testa della carta si
    disegnava un bordo suo. */
-.plan-gym-pick input:focus-visible ~ .plan-gym-tick,
-.discipline-rows .discipline-pick input:focus-visible ~ .discipline-pick-tick { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-.discipline-rows .discipline-pick .ico { width: 22px; height: 22px; }
-.discipline-rows .discipline-pick-name { flex: 1 1 0; min-width: 0; }
+.plan-gym-pick input:focus-visible ~ .plan-gym-tick { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 /* Il cerchio della spunta, e la stessa regola per le schede del modulo del piano (02/11, «Vuoi usare le tue schede?»). */
-.plan-gym-pick .plan-gym-tick,
-.discipline-rows .discipline-pick-tick { flex: 0 0 28px; width: 28px; height: 28px; border: 2px solid var(--line); border-radius: 50%; }
-.plan-gym-pick:has(input:checked) .plan-gym-tick,
-.discipline-rows .discipline-pick:has(input:checked) .discipline-pick-tick {
+.plan-gym-pick .plan-gym-tick { flex: 0 0 28px; width: 28px; height: 28px; border: 2px solid var(--line); border-radius: 50%; }
+.plan-gym-pick:has(input:checked) .plan-gym-tick {
   border-color: var(--accent);
   background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5 10 17.5 19 7'/%3E%3C/svg%3E") center / 16px no-repeat;
 }
-.discipline-rows .discipline:not(:has(.discipline-pick input:checked)) .discipline-body { display: none; }
-.discipline-rows .discipline-body { padding: 0 16px 16px; }
-.discipline-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-#disciplines .discipline-target {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 4px;
-  min-width: 0;
-  margin: 0;
-  padding: 8px 4px 4px;
-  border-radius: 14px;
-  /* La superficie scura, come nel mock (25/10, Luca: «È più scuro»): --field, il fondo dei campi, sulla carta verde
-     usciva un velo chiaro. */
-  background: var(--surface-2);
-}
-#disciplines .discipline-target > .discipline-unit {
-  font-family: var(--sans);
-  font-size: 12.5px;
-  letter-spacing: 0;
-  text-transform: none;
-  text-align: center;
-  color: var(--ink-2);
-}
-/* Il numero in mezzo, senza scatola: la scatola e' il riquadro. Si scrive anche a mano, come prima. */
-#disciplines .discipline-target > input {
-  width: 100%;
-  min-width: 0;
-  height: 44px;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  text-align: center;
-  font-size: 19px;
-  font-weight: 400;
-  -moz-appearance: textfield;
-}
-/* Le sedute e i km sono un campo solo (25/10, «Togli + e - diventa solo una input», «anche nelle sedute»): largo quanto
-   il riquadro, e il fuoco e' il bordo del riquadro, non un ovale piu' largo di lui. */
-#disciplines .discipline-target > input:focus,
-#disciplines .discipline-target > input:focus-visible { outline: none; }
-#disciplines .discipline-target:has(> input:focus) { box-shadow: inset 0 0 0 1px var(--accent); }
 /* Un tempo in caselle (26/11, la tastiera numerica dell'iPhone non ha i due punti): minuti e secondi, o ore, minuti e
    secondi, centrati nel riquadro come il numero degli altri, con i due punti fra loro come in «Nuovo piano». */
 .discipline-time-parts { display: flex; align-items: center; justify-content: flex-start; gap: 4px; }
 /* Le caselle hanno l'altezza e la faccia del campo degli anni accanto, piu' strette: due cifre ciascuna. */
 .discipline-target .discipline-time-parts input { width: 60px; min-width: 0; margin: 0; padding-left: 0; padding-right: 0; text-align: center; }
-#disciplines .discipline-time-parts { justify-content: center; }
-#disciplines .discipline-target .discipline-time-parts input {
-  width: 40px;
-  height: 44px;
-  min-height: 44px;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  font-size: 19px;
-  font-weight: 400;
-}
-#disciplines .discipline-target .discipline-time-parts input:focus,
-#disciplines .discipline-target .discipline-time-parts input:focus-visible { outline: none; }
-#disciplines .discipline-target:has(.discipline-time-parts input:focus) { box-shadow: inset 0 0 0 1px var(--accent); }
-#disciplines .discipline-target > input::-webkit-inner-spin-button,
-#disciplines .discipline-target > input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-/* «I tuoi obiettivi» dopo un filo, in minuscolo, e a destra quelli scelti: la piega chiusa dice cosa c'e' dentro. */
-.discipline-rows .goal-fold { margin-top: 16px; border-top: 1px solid var(--line-soft); }
-.discipline-rows .goal-fold > summary {
-  justify-content: flex-start;
-  gap: 8px;
-  font-family: var(--sans);
-  font-size: 14px;
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-}
-.goal-fold-chosen {
-  flex: 1 1 0;
-  min-width: 0;
-  overflow: hidden;
-  text-align: right;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--mut);
-}
-.goal-fold-chosen > span + span::before { content: ", "; }
 /* Il peso target sotto le tessere, a tutta larghezza e non rientrato sotto il testo di una casella che non c'e' piu'. */
 #goals-weight .goal-target-weight { margin-left: 0; }
 /* Il numero grande in mezzo, con − e + di mezzo chilo ai lati (mock A). Senza script i due bottoni non fanno niente, e
@@ -12334,37 +12156,6 @@ body.is-dragging-session * {
   flex, il contenuto aperto torna a occupare tutta la carta da solo.
 */
 
-/*
-  La "cosa alleni?" della pagina obiettivi: una carta intera piegata, che pero' porta con se'
-  l'intestazione della sezione. Per questo tiene la misura di un titolo invece dei 13px qui sopra.
-
-  E per lo stesso motivo non segue le altre pieghe nel resto: la regola comune manda tutto a destra
-  e mette il conteggio prima dell'etichetta, che va bene per un controllo che dice solo "espandi" e
-  non va bene qui, dove l'etichetta e' il titolo. Veniva fuori "TOCCA PER MODIFICARE ^ Cosa
-  alleni?": la riga letta al contrario, ammucchiata a destra e addosso al paragrafo sotto.
-
-  Qui l'ordine e' quello di una intestazione - titolo a sinistra, la freccia all'altro capo (c'era anche il
-  suggerimento, poi la penna: dal 24/10 nessuno dei due) - ed e' dichiarato invece che lasciato al markup, perche' nel markup la freccia viene per
-  prima, dove serve a tutte le altre pieghe.
-
-  Valeva anche per la piega «Importa una scheda» della libreria, che il 26/09 e' diventata la terza
-  strada della creazione guidata, con un pannello suo.
-*/
-.discipline-card > summary {
-  justify-content: flex-start;
-  text-align: left;
-  font-size: 16.5px;
-  font-family: var(--sans);
-  letter-spacing: 0;
-  text-transform: none;
-  font-weight: 400;
-  color: var(--ink);
-}
-/* La freccia in coda al titolo, a destra: dal 24/10 non c'e' piu' la penna a spingerla. */
-.discipline-card > summary .session-detail-mark {
-  order: 2;
-  margin-left: auto;
-}
 
 /* ---------- the week, as seven columns ----------
 
@@ -13617,16 +13408,14 @@ body.is-dragging-session * {
 details.card-fold:not(.card)[open],
 details.explain[open],
 details.diet-alt[open],
-details.session-when[open],
-details.goal-fold[open] {
+details.session-when[open] {
   padding-left: 16px;
   border-left: 2px solid var(--accent-line);
 }
 details.card-fold:not(.card)[open] > summary,
 details.explain[open] > summary,
 details.diet-alt[open] > summary,
-details.session-when[open] > summary,
-details.goal-fold[open] > summary {
+details.session-when[open] > summary {
   /*
     Il titolo torna dov'era e il suo testo si incolonna con il contenuto.
 
@@ -23580,10 +23369,14 @@ dialog.photo-view {
 .follow-fire > button.follow-fire-button.is-on { color: #ff3040; }
 .follow-fire > button.follow-fire-button.is-on .ico { fill: currentColor; }
 .follow-fire-who { flex: 1 1 0; min-width: 0; overflow: hidden; color: var(--mut); font-size: 13px; white-space: nowrap; text-overflow: ellipsis; }
-/* On the athlete's own workout the flames are read only (14/12): red, the count beside, under the row. */
+/* On the athlete's own workout the flames are read only (14/12): red with the count beside once somebody gave one, grey and
+   empty before (16/12, Luca: «Rossa solo se qualcuno ha messo flame altrimenti grigia»). Anybody else's workout has the
+   button, grey until the viewer gives one. */
 .follow-fire.is-seen { padding: 8px 16px 0; }
 .follow-fire-count-seen { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; color: #ff3040; font-size: 15px; font-variant-numeric: tabular-nums; }
 .follow-fire-count-seen .ico { display: block; width: 20px; height: 20px; fill: currentColor; }
+.follow-fire.is-zero .follow-fire-count-seen, .last-session-mini-fire.is-zero { color: var(--mut); }
+.follow-fire.is-zero .follow-fire-count-seen .ico, .last-session-mini-fire.is-zero .ico { fill: none; }
 .last-session-mini-fire { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; color: #ff3040; font-size: 13px; font-variant-numeric: tabular-nums; }
 .last-session-mini-fire .ico { display: block; width: 16px; height: 16px; fill: currentColor; }
 
@@ -23875,12 +23668,10 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .post-stats dt { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); }
 .post-stats dd { margin: 0; font-weight: 400; font-size: 20px; color: var(--ink); }
 .post-foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
-.post-foot .follow-fire, .post-foot .follow-fire.is-seen { padding: 0; }
+.post-foot .follow-fire { padding: 0; }
 .post-foot > .follow-fire { margin: 0; }
 /* 15/12, Luca: «ingrandisci icona flame». */
 .post-foot .follow-fire > button.follow-fire-button .ico { width: 28px; height: 28px; }
-.post-foot .follow-fire-count-seen .ico { width: 26px; height: 26px; }
-.post-foot .follow-fire-count-seen { font-size: 17px; }
 .feed-body > .pager { margin-top: 24px; }
 
 /* The profile rows of the followed say the time, the km or the tonnage again (14/12). */
@@ -24233,3 +24024,20 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 :root[data-style="bento"] .today-slide-sign { text-transform: none; letter-spacing: 0; }
 :root[data-style="bento"] .today-slide-sign .ico { width: 16px; height: 16px; }
 :root[data-style="bento"] .today-slide-name { left: 16px; right: 16px; top: auto; bottom: 16px; transform: none; font-size: 20px; line-height: 24px; font-weight: 400; text-shadow: 0 1px 8px rgb(0 0 0 / .6); }
+
+/* «Obiettivi» (16/12, the mock of 15/12): two tiles open their part, the disciplines are the tiles of «Nuovo piano», and
+   under them how long each has been practised. The tiles are <label>s: the field rule would give them a margin. */
+.goals-parts { display: flex; flex-direction: column; gap: 16px; margin-bottom: 32px; }
+.goals-parts .goals-q { margin: 16px 0 0; font-size: 20px; font-weight: 500; }
+.goals-parts h3.goals-q { margin: 8px 0 0; font-size: 17px; }
+.goals-parts .plan-tile-cell > label.plan-tile { margin: 0; font: inherit; letter-spacing: 0; text-transform: none;
+  color: inherit; }
+.plan-tile.goals-tile-train { background-image: url('/img/home/attivita-stacco-intero.webp'); }
+.plan-tile.goals-tile-weight { background-image: url('/img/home/alimentazione-padella.webp'); }
+.goals-part { display: flex; flex-direction: column; gap: 16px; }
+.goals-part > .card { margin: 0; }
+.goals-other label { margin: 0 0 8px; }
+.goals-years { display: flex; flex-direction: column; gap: 8px; }
+.goals-year { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); align-items: center; gap: 16px; }
+.goals-year label { margin: 0; overflow: hidden; font-size: 15px; letter-spacing: 0; text-overflow: ellipsis;
+  text-transform: none; white-space: nowrap; color: var(--ink); }

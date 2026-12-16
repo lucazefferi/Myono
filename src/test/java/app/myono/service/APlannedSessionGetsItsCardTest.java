@@ -98,6 +98,39 @@ class APlannedSessionGetsItsCardTest {
         }
     }
 
+    /**
+     * 16/12: the test of a beginner is 2,5 km (PlanWriter.runTestKm), written with the comma in Italian and read back; and the
+     * card is the test alone (Luca: «riscaldamento libero [...] con avvio attività solo sui 5k senza registrare
+     * riscaldamento»), with a mark of its own so a card born with the warm-up is not reused.
+     */
+    @Test
+    @DisplayName("il test da 2,5 km è un blocco solo di 2500 metri tutti fuori, nelle due lingue, senza riscaldamento")
+    void theShortTestIsTwoAndAHalf() {
+        for (Locale locale : List.of(Locale.ITALIAN, Locale.ENGLISH)) {
+            PlannedSessionCards.Read read = reader.read(note(PlanWriter.Workout.RUN_TEST, locale, new BigDecimal("2.5")))
+                    .orElseThrow();
+            List<PlanBlocksForm.BlockRow> rows = reader.rows(read, SportType.RUNNING, locale);
+            assertThat(rows).as(locale.toString()).singleElement()
+                    .satisfies(row -> assertThat(row.getSets()).singleElement()
+                            .satisfies(set -> assertThat(set.getAmount()).isEqualTo("2500")));
+            assertThat(PlannedSessionCards.isRunTest(read.mark())).isTrue();
+        }
+        assertThat(PlannedSessionCards.isRunTest("plan:run_test:5")).as("la scheda di prima, con il riscaldamento")
+                .isFalse();
+    }
+
+    /** A note written before 16/12, with the warm-up in its words, still becomes the test alone. */
+    @Test
+    @DisplayName("la nota di un test scritta prima del 16/12 diventa lo stesso il test da solo")
+    void anOldNoteBecomesTheTestAlone() {
+        String before = "Test · 5 km cronometrati · Riscaldamento: 15′ lenti, poi 3 allunghi da 20″ (veloci ma sciolti) e 2′"
+                + " di pausa. Prova: avvia il cronometro e corri 5 km in piano al ritmo più alto che tieni uguale fino in fondo;"
+                + " fermalo ai 5 km. Poi 10′ lenti. Scrivi solo il tempo dei 5 km.";
+        PlannedSessionCards.Read read = reader.read(before).orElseThrow();
+        assertThat(read.workout()).isEqualTo(PlanWriter.Workout.RUN_TEST);
+        assertThat(reader.rows(read, SportType.RUNNING, Locale.ITALIAN)).singleElement();
+    }
+
     @Test
     @DisplayName("la soglia: 15' facili, 3×8' a 4:38/km con 60\" di corsa lenta, 10' di defaticamento")
     void theThresholdIsWhatItSays() {

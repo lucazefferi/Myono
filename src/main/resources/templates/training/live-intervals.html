@@ -32,6 +32,7 @@
                continuous=${T(app.myono.dto.RunSteps).CONTINUOUS.contains(intervals.sport())},
                kickerKey=${continuous} ? ${sportKey} : 'live.iv.kicker'"
       th:attr="data-sport=${intervals.sport().name()}, data-plan-id=${intervals.planId()},
+               data-iv-ends=${intervals.runTest()} ? 'at-distance' : null,
                data-plan-print=${intervals.steps().print()}, data-work-count=${intervals.steps().workCount()},
                data-draft-owner=${draftOwner}, data-save-url=@{/api/allenamento/ripetute},
                data-token-url=@{/api/allenamento/gettone}, data-leave-url=@{${leave}},

@@ -23,7 +23,10 @@ import app.myono.service.WorkoutFireService.Tapped;
 import app.myono.util.RateLimiter;
 import org.springframework.context.ApplicationEventPublisher;
 
-/** Who may tap a flame (14/12): a follower, not on themselves, within the hour's taps; a second tap takes it back. */
+/**
+ * Who may tap a flame (16/12, like Instagram): whoever may see the workout, not on themselves, within the hour's taps; a
+ * second tap takes it back.
+ */
 class WorkoutFireServiceTest {
 
     private final WorkoutFireRepository repository = mock(WorkoutFireRepository.class);
@@ -34,15 +37,31 @@ class WorkoutFireServiceTest {
     private final UUID run = UUID.randomUUID();
 
     private static Person person(boolean iFollow, boolean iBlocked) {
-        return new Person(UUID.randomUUID(), "0123456789ab", "Marco", iFollow, false, iBlocked, null, null, 0);
+        return person(iFollow, iBlocked, false);
+    }
+
+    private static Person person(boolean iFollow, boolean iBlocked, boolean hidesWorkouts) {
+        return new Person(UUID.randomUUID(), "0123456789ab", "Marco", iFollow, false, iBlocked, null, null, 0,
+                hidesWorkouts);
     }
 
     @Test
-    @DisplayName("chi non segue, o ha bloccato, non tocca niente")
-    void notAFollower() {
-        assertThat(service.tap(viewer, person(false, false), run).tapped()).isEqualTo(Tapped.NOT_THERE);
+    @DisplayName("chi non vede l'allenamento - bloccato, o nascosto a chi non segue - non tocca niente")
+    void notWhoMayNotSeeIt() {
         assertThat(service.tap(viewer, person(true, true), run).tapped()).isEqualTo(Tapped.NOT_THERE);
+        assertThat(service.tap(viewer, person(false, false, true), run).tapped()).isEqualTo(Tapped.NOT_THERE);
         verify(repository, never()).give(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("come su Instagram, anche chi non segue mette un flame a un allenamento che vede")
+    void aStrangerGivesOne() {
+        Person marco = person(false, false);
+        when(limits.tryConsumeFor(eq(viewer), any(), anyLong(), any(Duration.class))).thenReturn(true);
+        when(repository.give(viewer, marco.id(), run)).thenReturn(true);
+
+        assertThat(service.tap(viewer, marco, run).tapped()).isEqualTo(Tapped.DONE);
+        verify(repository).give(viewer, marco.id(), run);
     }
 
     @Test

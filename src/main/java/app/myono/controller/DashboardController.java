@@ -874,11 +874,10 @@ public class DashboardController {
             banners.add(new SetupBanner("dashboard.weightReminder.title", "dashboard.weightReminder",
                     "dashboard.weightReminder.action", "/weight?pesa=true#pesa"));
         }
-        // Dritto agli obiettivi (02/11): stanno nella piega di ogni disciplina dentro «Cosa alleni?», che per chi ha già
-        // risposto è chiusa; ?obiettivi la fa mandare aperta dal server (GoalsController.open).
+        // Straight to the disciplines of «Obiettivi» (02/11; nothing there folds since 16/12).
         if (Boolean.TRUE.equals(model.getAttribute("nothingChosenYet"))) {
             banners.add(new SetupBanner("dashboard.noGoals.title", "dashboard.noGoals", "dashboard.noGoals.action",
-                    "/goals?obiettivi#disciplines"));
+                    "/goals#disciplines"));
         }
         // «Attenzione alle gambe» non è più un avviso di questa fila: è una carta sua, con «Va bene» (dashboard/index.html,
         // `gymNoticeToday`), perché si chiude invece di portare altrove (Davide, 20/11).

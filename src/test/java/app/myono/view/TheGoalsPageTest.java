@@ -3,61 +3,98 @@ package app.myono.view;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import app.myono.dto.AthleteDiscipline;
+import app.myono.dto.GoalsForm;
+import app.myono.model.Experience;
+import app.myono.model.SportType;
+
 /**
- * {@code /goals} è la pagina 18 del mock quanto alla testata, e resta quella di prima nel resto (taglio 6,
- * 26/09).
- *
- * <p>Davide sulle discipline: *«lascia visualizzazione esattamente così come è ora, semplicemente
- * ingloba le sue sezioni»* e *«deve essere la prima cosa che utente seleziona … ma dopo non gli
- * interessa»*: «Cosa alleni?» prima, piegata, aperta quando è vuota; gli obiettivi dentro la piega della
- * loro disciplina. Il mock porta gli obiettivi fuori, a riquadri: non si porta (decisione per Davide).
- * La testata esce dalla carta, con la riga vera: gli obiettivi non accendono più le sezioni della home.
+ * {@code /goals} is the mock of 15/12 since 16/12 (Luca: «Obiettivi implementalo»): «Dimmi in cosa posso aiutarti», two
+ * tiles that open their part, the disciplines as the tiles of «Nuovo piano» with «Altro», and how long each has been
+ * practised in five bands. Sessions, km and sport goals are no longer asked: the plan decides them.
  */
 class TheGoalsPageTest {
 
     @Test
-    @DisplayName("la testata con la riga vera, «Cosa alleni?» prima e piegata, il peso, il salva, il disclaimer ultimo")
+    @DisplayName("la testata, le due tessere, le discipline, il peso, il salva, il disclaimer ultimo; niente pieghe")
     void theOrder() {
         String page = BodyPages.render("user/goals", new BodyPages.Goals().get().model());
 
         assertThat(page).containsPattern("<header class=\"page-top\">\\s*<h1 class=\"page-title\">Obiettivi</h1>"
                 + "\\s*<p class=\"muted\">Per cosa ti alleni: il coach li legge sempre.</p>");
-        TheWeightPageReadsLikeTheMockTest.assertInOrder(page, "class=\"page-top\"", "id=\"disciplines\"",
+        TheWeightPageReadsLikeTheMockTest.assertInOrder(page, "class=\"page-top\"", "Dimmi in cosa posso aiutarti",
+                "data-goals-switch=\"training\"", "data-goals-switch=\"weight\"", "id=\"disciplines\"",
                 "id=\"goals-weight\"", "class=\"goals-save\"", "class=\"card disclaimer\"");
-        assertThat(TheWeightSheetComesBackAsTypedTest.opening(TemplatePages.element(page, "id=\"disciplines\"")))
-                .as("chi ha già risposto la trova piegata").doesNotContain("open");
-        assertThat(TemplatePages.element(page, "id=\"disciplines\"")).contains("class=\"goal-fold\"");
+        assertThat(TemplatePages.element(page, "class=\"goals-parts\"")).doesNotContain("<details");
     }
 
     @Test
-    @DisplayName("chi non ha ancora risposto la trova aperta")
-    void openWhenEmpty() {
-        BodyPages.Goals server = new BodyPages.Goals();
-        when(server.users.getDisciplines(BodyPages.ATHLETE)).thenReturn(List.of());
+    @DisplayName("ogni tessera apre la sua parte, ed è spuntata quando la parte ha già una risposta")
+    void eachTileOpensItsPart() {
+        String page = BodyPages.render("user/goals", new BodyPages.Goals().get().model());
 
+        assertThat(TemplatePages.element(page, "data-goals-part=\"training\"")).contains("id=\"disciplines\"");
+        assertThat(TemplatePages.element(page, "data-goals-part=\"weight\"")).contains("id=\"goals-weight\"");
+        assertThat(page).as("la corsa scelta: «Allenarmi» spuntata")
+                .containsPattern("<input type=\"checkbox\"[^>]*data-goals-switch=\"training\"[^>]*checked")
+                .as("il peso target: «Gestire il peso» spuntata")
+                .containsPattern("<input type=\"checkbox\"[^>]*data-goals-switch=\"weight\"[^>]*checked");
+
+        BodyPages.Goals empty = new BodyPages.Goals();
+        when(empty.users.getGoalsForm(BodyPages.ATHLETE)).thenReturn(GoalsForm.of(List.of(), null, List.of()));
+        String blank = BodyPages.render("user/goals", empty.get().model());
+        assertThat(blank).as("chi non ha risposto le trova spente")
+                .doesNotContainPattern("<input type=\"checkbox\"[^>]*data-goals-switch=\"[a-z]+\"[^>]*checked");
+    }
+
+    /** The disciplines are the one discipline tile of the app (src/main/resources/CLAUDE.md), with «Altro» and its name. */
+    @Test
+    @DisplayName("le discipline sono le tessere di «Nuovo piano», con «Altro» e il suo nome")
+    void theDisciplinesAreTiles() {
+        String page = BodyPages.render("user/goals", new BodyPages.Goals().get().model());
+        String section = TemplatePages.element(page, "id=\"disciplines\"");
+
+        for (SportType sport : SportType.declarable()) {
+            String suffix = sport == SportType.OTHER ? "other" : sport.id().toLowerCase();
+            assertThat(section).as(sport.id()).containsPattern("class=\"plan-tile\" data-sport=\"[a-z_]+\"")
+                    .contains("data-goals-sport=\"" + suffix + "\"");
+        }
+        java.util.regex.Matcher running = java.util.regex.Pattern
+                .compile("<input type=\"checkbox\" name=\"disciplines\\[\\d+\\]\\.selected\" value=\"true\"[^>]*>")
+                .matcher(section);
+        String runningBox = "";
+        while (running.find()) {
+            if (running.group().contains("data-goals-sport=\"running\"")) runningBox = running.group();
+        }
+        assertThat(runningBox).as("la corsa di Giulia è spuntata").contains("checked");
+        assertThat(TemplatePages.element(section, "class=\"goals-other\"")).contains("sportName")
+                .contains("maxlength=\"" + app.myono.dto.TextLimits.OTHER_SPORT_NAME + "\"");
+        assertThat(section).as("le sedute e i km non si chiedono più").doesNotContain("type=\"number\"");
+    }
+
+    /** Five bands, five levels (Luca, 16/12): one dropdown per discipline, the saved band chosen. */
+    @Test
+    @DisplayName("da quanto: una tendina per disciplina, cinque fasce con il livello, la fascia salvata scelta")
+    void howLongIsADropdown() {
+        BodyPages.Goals server = new BodyPages.Goals();
+        AthleteDiscipline running = new AthleteDiscipline(SportType.RUNNING, new BigDecimal("12.50"), 3);
+        running = new AthleteDiscipline(running.sport(), running.weeklyKm(), running.weeklySessions(),
+                new AthleteDiscipline.Level(null, null, null, null, null, null, null, null, null, Experience.TWO_TO_FOUR));
+        when(server.users.getGoalsForm(BodyPages.ATHLETE)).thenReturn(GoalsForm.of(List.of(), null, List.of(running)));
         String page = BodyPages.render("user/goals", server.get().model());
 
-        assertThat(TheWeightSheetComesBackAsTypedTest.opening(TemplatePages.element(page, "id=\"disciplines\"")))
-                .contains("open");
-    }
-
-    /**
-     * L'avviso «Scegli un obiettivo» della home porta dritto agli obiettivi (Luca, 02/11: <i>«con link diretto alla sezione
-     * appropriata»</i>): gli obiettivi stanno nella piega di ogni disciplina dentro «Cosa alleni?», che per chi ha già
-     * risposto è chiusa. Con {@code ?obiettivi} il server la manda aperta.
-     */
-    @Test
-    @DisplayName("dall'avviso della home, ?obiettivi: «Cosa alleni?» arriva aperta anche a chi ha già risposto")
-    void openFromTheHomeBanner() {
-        String page = BodyPages.render("user/goals", new BodyPages.Goals().getAsking("obiettivi").model());
-
-        assertThat(TheWeightSheetComesBackAsTypedTest.opening(TemplatePages.element(page, "id=\"disciplines\"")))
-                .contains("open");
+        String years = TemplatePages.element(page, "data-goals-years");
+        assertThat(years).contains("Da quanto le pratichi?");
+        String row = TemplatePages.element(years, "data-goals-for=\"running\"");
+        assertThat(row).contains("<select").contains("Appena iniziato · esordiente").contains("Meno di un anno · principiante")
+                .contains("1-2 anni · amatore").contains("2-4 anni · avanzato").contains("Più di 5 anni · esperto")
+                .containsPattern("value=\"TWO_TO_FOUR\" selected");
     }
 
     /**
@@ -132,121 +169,17 @@ class TheGoalsPageTest {
         assertThat(css.winner(step, "display", phone).value()).isEqualTo("inline-grid");
     }
 
-    /**
-     * «Cosa alleni?» a tessere (24/10, Luca: <i>«Fammi mock per migliorare cosa alleni»</i>, dai mock la B, e sopra:
-     * <i>«Togli icona modifica in alto a destra e tendini bottoni - + più piccola 27 px come i bottoni x»</i>, e sulla prima
-     * versione, che aveva la tessera della configurazione guidata: <i>«Deve essere uguale a questo»</i>). La riga e' una
-     * carta: l'icona, il nome e il cerchio della spunta; aperta, le sedute e i km fra − e +, e «I tuoi obiettivi» con
-     * quelli scelti a destra.
-     */
+    /** I − e + del peso target sono tessere da 27, il segno nell'accento. */
     @Test
-    @DisplayName("«Cosa alleni?»: righe-carta con la spunta, − e +, gli obiettivi scelti nella piega chiusa, nessuna penna")
-    void theDisciplinesAreTiles() {
-        String page = BodyPages.render("user/goals", new BodyPages.Goals().get().model());
-        String section = TemplatePages.element(page, "id=\"disciplines\"");
-
-        assertThat(section).contains("class=\"discipline-list discipline-rows\"");
-        assertThat(TemplatePages.element(section, "<summary")).as("la penna non c'e' piu'")
-                .doesNotContain("discipline-edit").doesNotContain("card-fold-count");
-        java.util.regex.Matcher row = java.util.regex.Pattern.compile("(?s)<li class=\"discipline\">(.*?)</li>\\s*(?=<li class=\"discipline\">|</ul>\\s*</details>)").matcher(section);
-        int rows = 0;
-        while (row.find()) {
-            rows++;
-            String li = row.group(1);
-            assertThat(TemplatePages.element(li, "class=\"discipline-pick\"")).contains("type=\"checkbox\"")
-                    .contains("class=\"discipline-pick-name\"").contains("class=\"discipline-pick-tick\"");
-            String body = TemplatePages.element(li, "class=\"discipline-body\"");
-            // Un campo solo, intero, con il tetto di tutta l'app (25/10: «Togli più e meno anche nelle sedute», «Il campo
-            // è int», «Valore massimo 18»).
-            java.util.regex.Matcher field = java.util.regex.Pattern.compile("<input[^>]*weeklySessions[^>]*>").matcher(body);
-            assertThat(field.find()).as("le sedute").isTrue();
-            assertThat(field.group()).contains("type=\"number\"").contains("step=\"1\"").contains("min=\"0\"")
-                    .contains("max=\"" + app.myono.dto.DisciplineChoice.MAX_WEEKLY_SESSIONS + "\"");
-            assertThat(body).doesNotContain("goal-step");
-        }
-        assertThat(rows).as("le discipline ci sono").isGreaterThanOrEqualTo(5);
-        // I km un campo solo, senza − e + (25/10, «Togli + e - diventa solo una input»): il riquadro ha il campo e basta.
-        java.util.regex.Matcher km = java.util.regex.Pattern.compile("(?s)<span class=\"discipline-target\">\\s*<span class=\"discipline-unit\">Km a settimana</span>(.*?)</span>").matcher(section);
-        int kms = 0;
-        while (km.find()) {
-            kms++;
-            assertThat(km.group(1)).contains("weeklyKm").doesNotContain("goal-step").doesNotContain("goal-stepper");
-        }
-        assertThat(kms).as("i km dove li chiede: corsa, trail e le altre").isGreaterThanOrEqualTo(2);
-        String chosen = TemplatePages.element(TemplatePages.element(section, "class=\"goal-fold\""), "class=\"goal-fold-chosen\"");
-        assertThat(chosen).as("la piega chiusa dice quali sono scelti, o che non ce n'e'").isNotEmpty()
-                .containsPattern("<span>[^<]+</span>");
-        // E la frase di quando non ce n'e' nessuno sta sulla riga, per lo script che la riscrive mentre si spunta (25/10).
-        assertThat(chosen).contains("data-none=\"Nessuno scelto\"");
-    }
-
-    /** La carta scelta ha il bagliore in alto a sinistra, e una non scelta non mostra i suoi campi: sul foglio, perche' sono {@code :has}. */
-    @Test
-    @DisplayName("scelta, la carta ha il bagliore in alto a sinistra e nessun bordo nell'accento; spenta, i campi non si vedono")
-    void theChosenCardIsAccented() throws java.io.IOException {
-        String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"))
-                .replaceAll("(?s)/\\*.*?\\*/", "");
-        // Il bagliore in alto a sinistra e nessun bordo dell'accento (25/10: «Le card devono avere il bagliore in alto a
-        // sinistra dove c'è l'icona e togli il bordo verde esterno»).
-        String chosen = css.substring(css.indexOf(".discipline-rows > .discipline:has(.discipline-pick input:checked) {"));
-        chosen = chosen.substring(0, chosen.indexOf('}'));
-        assertThat(chosen).contains("radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent)")
-                .contains("border-color: var(--accent);").as("un pixel e l'alone fuori, come le carte delle schede (mock A): niente anello dentro")
-                .contains("0 0 0 3px var(--accent-soft)").doesNotContain("inset");
-        assertThat(css)
-                .contains(".discipline-rows .discipline:not(:has(.discipline-pick input:checked)) .discipline-body { display: none; }");
-        // Nessun anello sulla testa della carta dopo un tocco («La linea che indico non ci deve essere», 25/10): il fuoco
-        // della tastiera sta attorno al cerchio.
-        assertThat(css).doesNotContainPattern("\\.discipline-rows \\.discipline-pick:focus-within")
-                .contains(".discipline-rows .discipline-pick input:focus-visible ~ .discipline-pick-tick {");
-    }
-
-    /**
-     * I − e + del peso target sono tessere da 27, il segno nell'accento (le sedute e i km non li hanno piu' dal 25/10); il
-     * riquadro delle sedute sta sul fondo scuro; e la freccia della piega torna in fondo al titolo.
-     */
-    @Test
-    @DisplayName("i − e + da 27 nell'accento, e la freccia di «Cosa alleni?» a destra")
+    @DisplayName("i − e + da 27 nell'accento")
     void theStepsAreTwentySeven() throws java.io.IOException {
         Cascade css = Cascade.app();
         List<Cascade.El> weight = Cascade.chain("html", "body", "main.app-shell", "form", "div#goals-weight.card",
                 "span.goal-target.goal-target-weight", "span.goal-stepper", "button.orb-x.goal-step");
-        List<Cascade.El> target = Cascade.chain("html", "body", "main.app-shell", "form",
-                "details#disciplines.card.card-fold.discipline-card", "ul.discipline-list.discipline-rows", "li.discipline",
-                "div.discipline-body", "div.discipline-steps", "span.discipline-target");
         for (List<Cascade.El> step : List.of(weight)) {
             assertThat(Cascade.px(css.winner(step, "width", Cascade.Context.PHONE, "::before"))).isEqualTo(27);
             assertThat(Cascade.px(css.winner(step, "width", Cascade.Context.PHONE))).as("il bersaglio").isEqualTo(44);
             assertThat(css.winner(step, "color", Cascade.Context.PHONE).value()).isEqualTo("var(--accent-text)");
         }
-        // Il riquadro sulla superficie scura, come nel mock (25/10, «È più scuro»): con --field usciva un velo chiaro.
-        assertThat(css.winner(target, "background", Cascade.Context.PHONE).value())
-                .isEqualTo("var(--surface-2)");
-        List<Cascade.El> mark = Cascade.chain("html", "body", "main.app-shell", "form",
-                "details#disciplines.card.card-fold.discipline-card", "summary", "span.session-detail-mark");
-        assertThat(css.winner(mark, "margin-left", Cascade.Context.PHONE).value()).isEqualTo("auto");
-    }
-
-    /** La carta di una disciplina come quella di «Scegli la scheda» (25/10, dai mock la A): chiesto alla cascata. */
-    @Test
-    @DisplayName("la carta della disciplina ha la faccia, l'angolo, il nome e il cerchio delle carte delle schede")
-    void theCardIsLikeTheScheduleCard() throws java.io.IOException {
-        Cascade css = Cascade.app();
-        List<Cascade.El> card = Cascade.chain("html", "body", "main.app-shell", "form",
-                "details#disciplines.card.card-fold.discipline-card", "ul.discipline-list.discipline-rows", "li.discipline");
-        Cascade.Context phone = Cascade.Context.PHONE;
-        // La carta stessa sul foglio: la regola della carta scelta e' un :has, che la cascata non sa valutare sul <li>.
-        String sheet = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"))
-                .replaceAll("(?s)/\\*.*?\\*/", "");
-        String face = sheet.substring(sheet.indexOf(".discipline-rows > .discipline {"));
-        face = face.substring(0, face.indexOf('}'));
-        assertThat(face).contains("border-radius: var(--r-sm);").contains("background: var(--metal-face);")
-                .contains("box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);");
-        List<Cascade.El> pick = new java.util.ArrayList<>(card);
-        pick.add(Cascade.El.of("label.discipline-pick"));
-        assertThat(Cascade.px(css.winner(pick, "font-size", phone))).isEqualTo(17);
-        List<Cascade.El> tick = new java.util.ArrayList<>(pick);
-        tick.add(Cascade.El.of("span.discipline-pick-tick"));
-        assertThat(Cascade.px(css.winner(tick, "width", phone))).isEqualTo(28);
     }
 }

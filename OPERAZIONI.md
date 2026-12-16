@@ -810,6 +810,17 @@ se l'allenamento l'aveva già (un `.FIT` prima), e `no workout of this athlete i
 mai valori. Il tetto al minuto è quello dei lotti di allenamenti (`WORKOUTS_PER_MINUTE`, sei): tre serie e un lotto per
 lettura ci stanno; un 429 lascia quell'allenamento senza grafico fino all'apertura dopo.
 
+### 6.1quindecies Da quanto si pratica ogni disciplina, e il test di corsa che scrive il suo risultato (V293, dal 16/12/2026)
+
+**La V293** aggiunge `user_disciplines.experience`, vuota per tutti, con un vincolo sui cinque valori (`JUST_STARTED`,
+`UNDER_A_YEAR`, `ONE_TO_TWO`, `TWO_TO_FOUR`, `OVER_FIVE`): un'istruzione rapida su una tabella piccola (`lock_timeout` di 5
+secondi). Niente da fare a mano: chi non l'ha detta ha la fascia ricavata dagli anni (DECISIONI 2026-12-16 (6)).
+
+**Il test di corsa** (DECISIONI 2026-12-16 (8)): una corsa salvata con «Inizia» sul test di un piano scrive da sola il risultato
+del «Test» di quel giorno. **Cosa guardare**: `Running test <id> of user <id> written from the live run: WRITTEN` nel registro;
+un altro esito (`NOT_FOUND`, `UNREADABLE`) vuol dire un risultato che l'atleta deve scrivere a mano. Le schede del test nate
+prima restano negli archivi degli atleti, e la prossima seduta di test ne fa una nuova.
+
 ### 6.1quaterdecies Il battito ogni due ore e le fasi del sonno (V292, dal 15/12/2026)
 
 **La V292** aggiunge due colonne vuote per tutti: `health_heart_days.bands` (il battito più basso e il più alto di ogni due ore,

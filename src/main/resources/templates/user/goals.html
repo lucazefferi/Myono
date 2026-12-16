@@ -31,286 +31,214 @@
     </p>
 
     <form id="goals-form" th:action="@{/goals}" th:object="${form}" method="post">
-
         <!--/*
-          ---------- what you train, and how much of it a week ----------
-
-          This lived on the profile page, between the athlete's height and their resting heart rate,
-          and it did not belong there. "Three gym sessions and three runs a week" is an intention,
-          not a measurement: it is a goal, it is edited when the other goals are, and it is the
-          denominator of the percentage the dashboard shows. Having it on one page and read on
-          another made a figure nobody could trace.
-
-          Every selectable sport is listed, ticked or not: a checkbox that is off still has to
-          render, and indexed binding needs the same rows on the way out and the way back in. The
-          hidden sport field is what survives that round trip.
-
-          FIRST ON THE PAGE, AND FOLDED. Asked for by Davide, who went looking for the running
-          session count and did not find it - it was at the foot of a page of goal checkboxes and
-          weight targets, below everything it decides. His rule for it: "deve essere la prima cosa
-          che utente seleziona quando inizia a usare app ma dopo non gli interessa se non quando
-          andra a modificare qualcosa, cosi lo vede ogni volta e si ricorda che puo modificarlo ma
-          non impegna troppa pagina".
-
-          So it is at the top, it is a fold, and it opens by itself while it is empty
-          (disciplinesUnset). Somebody answering it for the first time meets it open and answers it;
-          everybody else sees one row that says it is there and can be changed.
+          «Obiettivi» come il mock del 15/12 (Luca, 16/12: «Obiettivi implementalo»): due tessere, «Allenarmi» e «Gestire il
+          peso», e ognuna spuntata apre la sua parte. Le sedute a settimana, i km e gli obiettivi di sport non si chiedono più:
+          li decide il piano. Viaggiano nascosti, o salvare li cancellerebbe (GoalsForm.dropTheSwitchedOff toglie solo le
+          risposte di una parte spenta). Senza script le parti si vedono tutte, e il server tiene conto solo delle tessere.
         */-->
-        <!--/* E aperta anche quando il server rifiuta dei km: il campo sbagliato e' qui dentro, e una
-             frase sopra una piega chiusa manda a cercarlo (26/09, taglio 6). E con ?obiettivi, da «Scegli un
-             obiettivo» della home (02/11): gli obiettivi sono qui dentro, e l'avviso porta dritto a loro. */-->
-        <details class="card card-fold discipline-card" id="disciplines"
-                 th:attr="open=${disciplinesUnset or disciplinesRefused == true or disciplinesAsked == true} ? 'open' : null">
-            <summary>
-                <span class="session-detail-mark" aria-hidden="true"></span>
-                <span th:text="#{field.disciplines}">What do you train?</span>
-                <!--/* Senza la penna dal 24/10 (Luca, cerchiandola: «Togli icona modifica in alto a destra»): la piega
-                     ha gia' la sua freccia, e la penna era un secondo comando che faceva la stessa cosa. */-->
-            </summary>
-
-            <p class="muted" th:text="#{goals.disciplinesHint}">
-                Pick everything that applies, and say how many sessions a week you are aiming for.
-            </p>
-            <!--/*
-              L'unica risposta obbligatoria di questa pagina: almeno una disciplina. E' anche la
-              seconda domanda che la configurazione guidata non lascia saltare, ed e' segnata allo
-              stesso modo li' e qui - lo stesso vincolo detto in due lingue diverse sarebbe due
-              vincoli, per chi legge.
-            */-->
-            <p class="required-legend">
-                <span class="field-req" aria-hidden="true">*</span>
-                <span th:text="#{goals.disciplines.required}">Pick at least one.</span>
-            </p>
-            <ul class="discipline-list discipline-rows">
-                <!--/*
-                  Le discipline: corsa, palestra, camminata, trail, nuoto, e dal 03/10 Hyrox, OCR e CrossFit con il
-                  loro obiettivo nella tendina (prima erano righe a parte). Ognuna con quante
-                  sedute a settimana, i chilometri dove vogliono dire qualcosa, e - se ne ha - la
-                  tendina dei suoi obiettivi.
-                */-->
-                <li class="discipline" th:each="row, i : *{disciplines}" th:unless="${row.ownDiscipline}">
-                    <!--/* L'icona accanto al nome: "affianca tutte le icone alla disciplina nella
-                         sezione di selezione delle attivita' che utente allena e obiettivi". Cinque
-                         righe di testo si scorrono leggendole; con le sagome accanto si trova quella
-                         che si cerca senza leggere. */-->
-                    <!--/* LA RIGA E' UNA CARTA (24/10, mock B di Luca, «Anche questo piu mobile friendly», e dopo:
-                         «Deve essere uguale a questo»): in testa l'icona, il nome e il cerchio della spunta, che e'
-                         l'etichetta intera; scelta, la carta prende il bagliore in alto a sinistra e si apre sulle sedute, i
-                         km e i suoi obiettivi. Una non scelta e' una riga sola: prima ogni disciplina portava i suoi
-                         campi vuoti anche spenta, nove discipline per 1.669 punti a 360. Non e' la tessera della
-                         configurazione guidata, che ha la carta staccata sotto e la spunta senza cerchio. */-->
-                    <label class="discipline-pick">
-                        <input type="checkbox" th:field="*{disciplines[__${i.index}__].selected}">
-                        <input type="hidden" th:field="*{disciplines[__${i.index}__].sport}">
-                        <th:block th:replace="~{fragments/icons :: icon('sport-' + ${row.messageSuffix})}"></th:block>
-                        <span class="discipline-pick-name" th:text="#{'sport.' + ${row.messageSuffix}}">Running</span>
-                        <span class="discipline-pick-tick" aria-hidden="true"></span>
+        <section class="goals-parts">
+            <h2 class="goals-q" th:text="#{goals.ask}">How can I help you?</h2>
+            <div class="plan-tiles">
+                <div class="plan-tile-cell">
+                    <label class="plan-tile goals-tile-train">
+                        <input type="checkbox" th:field="*{training}" data-goals-switch="training">
+                        <span class="plan-tile-name" th:text="#{goals.part.training}">Train</span>
+                        <span class="plan-tile-check" aria-hidden="true"></span>
                     </label>
+                </div>
+                <div class="plan-tile-cell">
+                    <label class="plan-tile goals-tile-weight">
+                        <input type="checkbox" th:field="*{weight}" data-goals-switch="weight">
+                        <span class="plan-tile-name" th:text="#{goals.part.weight}">Manage my weight</span>
+                        <span class="plan-tile-check" aria-hidden="true"></span>
+                    </label>
+                </div>
+            </div>
 
-                    <div class="discipline-body">
-                        <!--/*
-                          Sessions for every sport, kilometres only where they mean something.
-
-                          It used to be one or the other: kilometres for the distance sports, sessions
-                          for the rest. Which meant a runner who had written "15 km a week" had declared
-                          no sessions at all, and the dashboard's percentage - which counts sessions -
-                          silently left their running out of both the numerator and the denominator. An
-                          athlete training six times a week saw "0% of the 3 sessions you set yourself"
-                          and was counted as doing nothing.
-
-                          So sessions are asked of everyone, because a week is a number of sessions
-                          whatever the sport, and distance is the extra a runner or a trail runner adds.
-                        */-->
-                        <div class="discipline-steps">
-                        <!--/* Un campo solo, intero, senza − e + (25/10, Luca: «Togli più e meno anche nelle sedute», «Il
-                             campo è int», «Valore massimo 18»): il tetto e' DisciplineChoice.MAX_WEEKLY_SESSIONS, lo
-                             stesso del server, della configurazione e del coach. Il 24/10 erano − e + da 27. */-->
-                        <span class="discipline-target">
-                            <span class="discipline-unit" th:text="#{field.weeklySessions}">Sessions a week</span>
-                            <input type="number" step="1" min="0" inputmode="numeric"
-                                   th:max="${T(app.myono.dto.DisciplineChoice).MAX_WEEKLY_SESSIONS}"
-                                   th:field="*{disciplines[__${i.index}__].weeklySessions}"
-                                   th:attr="aria-label=#{field.weeklySessions}">
-                        </span>
-                        <!--/* I chilometri solo su corsa e trail: nessuno si da' un totale settimanale
-                             di camminata. */-->
-                        <!--/* Di testo, con la virgola (26/09, taglio 6): era type="number", e in
-                             Chromium italiano «12,5» diventava 125, valido, salvato in silenzio. Senza
-                             pattern di proposito: sta dentro una piega chiusa, dove un campo che il
-                             browser rifiuta non si puo' nemmeno segnalare. Lo rifiuta il server
-                             (DisciplineChoice.unreadableKm), che riapre la piega con il testo scritto. Il
-                             nome e l'id scritti a mano e non th:field: th:field scrive il valore con il
-                             punto e gli zeri («12.50»). */-->
-                        <!--/* Un campo solo, senza − e + (25/10, Luca, sul campo dei km: «Togli + e - diventa solo una
-                             input»): i km si scrivono, spesso con la virgola, e un chilometro per tocco non arriva a
-                             25 senza venticinque tocchi. */-->
-                        <span class="discipline-target" th:if="${row.weeklyKmAsked}">
-                            <span class="discipline-unit" th:text="#{goals.discipline.km}">Km a week</span>
-                            <input type="text" inputmode="decimal" autocomplete="off"
-                                   th:name="|disciplines[${i.index}].weeklyKm|"
-                                   th:id="|disciplines${i.index}.weeklyKm|"
-                                   th:maxlength="${T(app.myono.dto.TextLimits).WEEKLY_KM}"
-                                   th:value="${goalsTyped != null and goalsTyped.containsKey(row.sport)
-                                             ? goalsTyped.get(row.sport)
-                                             : T(app.myono.dto.DisciplineChoice).kmForInput(row.weeklyKm, #locale)}"
-                                   th:attr="aria-label=#{field.weeklyKm}">
-                        </span>
-
-                        </div>
-                        <!--/*
-                          "I tuoi obiettivi": la tendina della disciplina, con dentro esattamente le
-                          caselle che prima erano una carta a se' piu' in basso. Chiesto cosi' - "lascia
-                          visualizzazione esattamente così come è ora, semplicemente ingloba le sue
-                          sezioni" - e le sezioni sono infatti le stesse, spostate e non riscritte.
-
-                          Solo dove ce ne sono: la camminata e il trail non hanno un obiettivo oltre a
-                          farli, e una tendina vuota sotto una casella promette qualcosa che non c'e'.
-                        */-->
-                        <!--/* In testa, a destra, quelli scelti (mock B): la piega chiusa dice cosa c'e' dentro, e
-                             senza aprirla si sa se c'e' qualcosa da guardare. Quelli salvati: la riga non segue le
-                             caselle mentre si spuntano. */-->
-                        <details class="goal-fold" th:if="${row.hasGoals}"
-                                 th:with="chosen=${form.goals.?[discipline == '__${row.sport}__' and selected]}">
-                            <summary>
-                                <span th:text="#{goals.yourGoals}">Your goals</span>
-                                <!--/* E si riscrive mentre si spunta (25/10, Luca: «Sì, subito»): lo script dei «tuoi obiettivi»
-                                     in app.js, con la frase di quando non ce n'e' nessuno in data-none. */-->
-                                <span class="goal-fold-chosen" th:attr="data-none=#{goals.yourGoals.none}">
-                                    <span th:each="g : ${chosen}" th:text="#{'goals.goal.' + ${g.messageSuffix}}">Mezza maratona</span>
-                                    <span th:if="${chosen.isEmpty()}" th:text="#{goals.yourGoals.none}">None chosen</span>
-                                </span>
-                                <span class="session-detail-mark" aria-hidden="true"></span>
-                            </summary>
-                            <ul class="goal-list">
-                                <th:block th:each="goal, g : *{goals}"
-                                          th:if="${goal.discipline == row.sport}">
-                                    <th:block th:replace="~{fragments/goal-row :: row(${goal}, ${g.index})}"></th:block>
-                                </th:block>
-                            </ul>
-                        </details>
+            <!--/* L'id resta quello che il menu e «Scegli un obiettivo» della home collegano. */-->
+            <div class="goals-part" id="disciplines" data-goals-part="training">
+                <h2 class="goals-q" th:text="#{goals.disciplines.ask}">Which disciplines do you do?</h2>
+                <div class="plan-tiles">
+                    <div class="plan-tile-cell" th:each="row, i : *{disciplines}">
+                        <label class="plan-tile" th:attr="data-sport=${row.messageSuffix}">
+                            <!--/* «Altro» è spuntata quando ha un nome: la riga viaggia sempre spuntata (GoalsForm.of), e senza
+                                 nome non si tiene. Scritta a mano, con il segno di Spring per la casella vuota. */-->
+                            <input type="checkbox" th:name="|disciplines[${i.index}].selected|" value="true"
+                                   th:checked="${row.ownDiscipline} ? ${row.sportName != null} : ${row.selected}"
+                                   th:attr="data-goals-sport=${row.messageSuffix}">
+                            <input type="hidden" th:name="|_disciplines[${i.index}].selected|" value="on">
+                            <span class="plan-tile-name" th:text="#{'sport.' + ${row.messageSuffix}}">Running</span>
+                            <span class="plan-tile-check" aria-hidden="true"></span>
+                        </label>
                     </div>
-                </li>
+                </div>
 
-            </ul>
-            <!--/* La disciplina che l'app non ha, scritta nell'ingresso (28/11, V261): qui non si chiede, e viaggia nascosta
-                 come gli obiettivi nell'ingresso, o il salva di questa pagina la toglierebbe. */-->
-            <th:block th:each="row, i : *{disciplines}" th:if="${row.ownDiscipline}">
-                <input type="hidden" th:field="*{disciplines[__${i.index}__].sport}">
-                <input type="hidden" th:field="*{disciplines[__${i.index}__].selected}">
-                <input type="hidden" th:field="*{disciplines[__${i.index}__].sportName}">
-            </th:block>
-
-        </details>
-
-
-        <!--/*
-          Il peso, che e' l'unica carta rimasta.
-
-          Corsa, palestra, CrossFit, Hyrox e gare a ostacoli erano cinque carte qui sotto; adesso
-          sono dentro "cosa alleni?", ognuna nella tendina della sua disciplina. Il peso no: non e'
-          una disciplina e non si spunta aprendo niente - e' cosa vuoi che faccia il corpo mentre ti
-          alleni, e vale qualunque cosa tu alleni.
-
-          L'id resta quello che il menu collega.
-        */-->
-        <div class="card" id="goals-weight">
-            <!--/* Di secondo livello per chi legge (08/12, revisione di accessibilita'): sotto il titolo della pagina non c'e'
-                 un h2, e un h3 diceva che mancava un gradino. L'aspetto resta quello dell'h3 della carta. */-->
-            <h3 aria-level="2" th:text="#{'goals.category.weight'}">Weight</h3>
-
-            <!--/* Quattro tessere, due per due, con la loro sagoma (24/10, mock A di Luca: «più mobile friendly»): erano
-                 quattro righe con la casella. Restano caselle: le tre direzioni si escludono (lo script delle
-                 DIREZIONI, e il server), la ricomposizione sta con una qualsiasi o da sola. */-->
-            <ul class="goal-list goal-tiles">
-                <th:block th:each="row, i : *{goals}"
-                          th:if="${row.category == 'weight'}">
-                    <th:block th:replace="~{fragments/goal-row :: row(${row}, ${i.index})}"></th:block>
+                <th:block th:each="row, i : *{disciplines}" th:if="${row.ownDiscipline}">
+                    <div class="goals-other" data-goals-for="other">
+                        <label th:for="|disciplines${i.index}.sportName|" th:text="#{goals.other.name}">Which one?</label>
+                        <input type="text" autocomplete="off" th:field="*{disciplines[__${i.index}__].sportName}"
+                               th:maxlength="${T(app.myono.dto.TextLimits).OTHER_SPORT_NAME}"
+                               th:placeholder="#{goals.other.placeholder}">
+                    </div>
                 </th:block>
-            </ul>
+
+                <!--/* Da quanto si pratica ogni disciplina spuntata (16/12, Luca: cinque fasce, cinque livelli): una tendina per
+                     riga, con la fascia e il livello. Dice anche la distanza del test di corsa (PlanWriter.runTestKm). */-->
+                <div class="goals-years" data-goals-years>
+                    <h3 class="goals-q" th:text="#{goals.experience.ask}">How long have you done them?</h3>
+                    <div class="goals-year" th:each="row, i : *{disciplines}" th:attr="data-goals-for=${row.messageSuffix}">
+                        <label th:for="|disciplines${i.index}.experience|"
+                               th:text="${row.ownDiscipline and row.sportName != null} ? ${row.sportName} : #{'sport.' + ${row.messageSuffix}}">Running</label>
+                        <select th:field="*{disciplines[__${i.index}__].experience}">
+                            <option value="" th:text="#{experience.unsaid}">Not said</option>
+                            <option th:each="band : ${T(app.myono.model.Experience).values()}" th:value="${band.name()}"
+                                    th:text="#{'experience.band.' + ${band.messageSuffix()}} + ' · ' + #{'experience.level.' + ${band.messageSuffix()}}">Under a year · beginner</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!--/* Quello che la pagina non chiede più e il piano o il coach leggono ancora: nascosto, così salvare non lo
+                     cancella. I km con la forma del campo di prima (kmForInput), che il server rilegge. */-->
+                <th:block th:each="row, i : *{disciplines}">
+                    <input type="hidden" th:field="*{disciplines[__${i.index}__].sport}">
+                    <th:block th:unless="${row.ownDiscipline}">
+                        <input type="hidden" th:field="*{disciplines[__${i.index}__].weeklySessions}">
+                        <input type="hidden" th:name="|disciplines[${i.index}].weeklyKm|"
+                               th:value="${goalsTyped != null and goalsTyped.containsKey(row.sport)
+                                         ? goalsTyped.get(row.sport)
+                                         : T(app.myono.dto.DisciplineChoice).kmForInput(row.weeklyKm, #locale)}">
+                        <input type="hidden" th:field="*{disciplines[__${i.index}__].paceOneKm}">
+                        <input type="hidden" th:field="*{disciplines[__${i.index}__].paceFiveKm}">
+                        <input type="hidden" th:field="*{disciplines[__${i.index}__].bestSquatKg}">
+                        <input type="hidden" th:field="*{disciplines[__${i.index}__].bestBenchKg}">
+                        <input type="hidden" th:field="*{disciplines[__${i.index}__].paceHundredM}">
+                        <input type="hidden" th:field="*{disciplines[__${i.index}__].hyroxFull}">
+                        <input type="hidden" th:field="*{disciplines[__${i.index}__].hyroxHalf}">
+                        <input type="hidden" th:field="*{disciplines[__${i.index}__].skillLevel}">
+                    </th:block>
+                </th:block>
+                <th:block th:each="goal, g : *{goals}" th:unless="${goal.category == 'weight'}">
+                    <input type="hidden" th:field="*{goals[__${g.index}__].goal}">
+                    <input type="hidden" th:field="*{goals[__${g.index}__].selected}">
+                    <input type="hidden" th:field="*{goals[__${g.index}__].detailText}">
+                    <input type="hidden" th:field="*{goals[__${g.index}__].obstacles}">
+                    <input type="hidden" th:field="*{goals[__${g.index}__].distanceKm}">
+                </th:block>
+            </div>
+
+            <div class="goals-part" data-goals-part="weight">
+            <!--/*
+              Il peso, che e' l'unica carta rimasta.
+
+              Corsa, palestra, CrossFit, Hyrox e gare a ostacoli erano cinque carte qui sotto; adesso
+              sono dentro "cosa alleni?", ognuna nella tendina della sua disciplina. Il peso no: non e'
+              una disciplina e non si spunta aprendo niente - e' cosa vuoi che faccia il corpo mentre ti
+              alleni, e vale qualunque cosa tu alleni.
+
+              L'id resta quello che il menu collega.
+            */-->
+            <div class="card" id="goals-weight">
+                <!--/* Di secondo livello per chi legge (08/12, revisione di accessibilita'): sotto il titolo della pagina non c'e'
+                     un h2, e un h3 diceva che mancava un gradino. L'aspetto resta quello dell'h3 della carta. */-->
+                <h3 aria-level="2" th:text="#{'goals.category.weight'}">Weight</h3>
+
+                <!--/* Quattro tessere, due per due, con la loro sagoma (24/10, mock A di Luca: «più mobile friendly»): erano
+                     quattro righe con la casella. Restano caselle: le tre direzioni si escludono (lo script delle
+                     DIREZIONI, e il server), la ricomposizione sta con una qualsiasi o da sola. */-->
+                <ul class="goal-list goal-tiles">
+                    <th:block th:each="row, i : *{goals}"
+                              th:if="${row.category == 'weight'}">
+                        <th:block th:replace="~{fragments/goal-row :: row(${row}, ${i.index})}"></th:block>
+                    </th:block>
+                </ul>
+
+                <!--/*
+                  Il peso target, una volta sola e sotto le caselle che lo riguardano (dimagrire, prendere peso e, dal
+                  28/11, la ricomposizione).
+
+                  Stava dentro alla riga dell'obiettivo, e le righe che lo chiedono sono due: veniva reso
+                  due volte con lo stesso nome, il browser inviava tutti e due i valori e Spring teneva
+                  il primo - quello vuoto, se il numero era scritto nell'altro. Vedi il commento in
+                  fragments/goal-row.html: e' cosi' che "prendere peso" salvava l'obiettivo e perdeva il
+                  numero.
+
+                  Sempre nel documento, anche senza nessuna delle due spuntate: il server lo azzera da
+                  solo quando nessuno di quegli obiettivi c'e', o c'e' il mantenimento (GoalsForm#wantsWeightTarget), e un campo che
+                  compare e sparisce col JavaScript e' esattamente cio' che questa pagina non usa.
+                */-->
+                <span class="goal-target goal-target-weight">
+                    <label for="targetWeightKg" th:text="#{goals.targetWeight}">Target weight</label>
+                    <!--/* Di testo, con la virgola, come la pesata di /weight e con la stessa forma
+                         (BodyWeightField): in un campo numerico «60,5» diventava 605. Il nome scritto a
+                         mano e non th:field, per scrivere il valore come si legge («60,5», non «60.50»);
+                         dopo un rifiuto torna quello che era stato scritto. */-->
+                    <!--/* Il numero grande in mezzo, con − e + di mezzo chilo (24/10, mock A): il campo resta di testo e si
+                         scrive come prima; i due bottoni lo cambiano con lo script (app.js, «Il peso target con − e +»),
+                         partendo dal peso di adesso se e' vuoto, e senza script non ci sono. Tessere da 27 come le X dal
+                         24/10 sera (Luca: «tendini bottoni - + più piccola 27 px»): erano bottoni da 52. */-->
+                    <span class="goal-stepper" data-step-round="0.5" th:attr="data-step-from=${targetStepFrom}">
+                    <button class="orb-x goal-step" type="button" data-goal-step="-0.5"
+                            th:attr="aria-label=#{goals.targetWeight.less}">
+                        <span th:replace="~{fragments/icons :: icon('minus')}"></span>
+                    </button>
+                    <span class="goal-step-value">
+                    <input type="text" id="targetWeightKg" name="targetWeightKg" inputmode="decimal"
+                           autocomplete="off"
+                           th:pattern="${T(app.myono.dto.BodyWeightField).PATTERN}"
+                           th:maxlength="${T(app.myono.dto.TextLimits).BODY_WEIGHT}"
+                           th:title="#{goals.error.targetWeightInvalid}"
+                           th:value="${goalsTyped != null and goalsTyped.containsKey('targetWeightKg')
+                                     ? goalsTyped.get('targetWeightKg')
+                                     : T(app.myono.dto.BodyWeightField).forInput(form.targetWeightKg, #locale)}"
+                           th:attr="placeholder=#{goals.targetWeight.placeholder}">
+                    <span class="goal-unit">kg</span>
+                    </span>
+                    <button class="orb-x goal-step" type="button" data-goal-step="0.5"
+                            th:attr="aria-label=#{goals.targetWeight.more}">
+                        <span th:replace="~{fragments/icons :: icon('plus')}"></span>
+                    </button>
+                    </span>
+                    <!--/* The floor, stated up front. A guardrail the athlete can see coming is
+                         one they can work with; one that only speaks when refusing is not. */-->
+                    <span class="muted goal-hint" th:if="${minimumSafeWeightKg != null}"
+                          th:text="#{goals.targetWeight.floor(${minimumSafeWeightKg})}">
+                        Not below 58.4 kg for your height.
+                    </span>
+                    <!--/* Un collegamento e non una frase: dice dove sta l'altezza e ci porta, invece di
+                         mandare a cercarla - dal taglio 9 (27/09) al foglio «Peso e altezza» del profilo,
+                         aperto dal server. */-->
+                    <a class="muted goal-hint" th:if="${minimumSafeWeightKg == null}"
+                       th:href="@{/profile(corpo=true)} + '#corpo'" th:text="#{goals.targetWeight.noHeight}">
+                        Add your height so the safe range can be worked out.
+                    </a>
+                </span>
+            </div>
 
             <!--/*
-              Il peso target, una volta sola e sotto le caselle che lo riguardano (dimagrire, prendere peso e, dal
-              28/11, la ricomposizione).
-
-              Stava dentro alla riga dell'obiettivo, e le righe che lo chiedono sono due: veniva reso
-              due volte con lo stesso nome, il browser inviava tutti e due i valori e Spring teneva
-              il primo - quello vuoto, se il numero era scritto nell'altro. Vedi il commento in
-              fragments/goal-row.html: e' cosi' che "prendere peso" salvava l'obiettivo e perdeva il
-              numero.
-
-              Sempre nel documento, anche senza nessuna delle due spuntate: il server lo azzera da
-              solo quando nessuno di quegli obiettivi c'e', o c'e' il mantenimento (GoalsForm#wantsWeightTarget), e un campo che
-              compare e sparisce col JavaScript e' esattamente cio' che questa pagina non usa.
+              The waist and wrist inputs used to be here. They moved to the profile, next to the height
+              and the weight, because that is where the rest of the biometric data is and because the
+              body-fat estimate needs the neck as well - three fields split across two pages is how one
+              of them ends up empty forever. This page keeps what it is about: what you are training for.
             */-->
-            <span class="goal-target goal-target-weight">
-                <label for="targetWeightKg" th:text="#{goals.targetWeight}">Target weight</label>
-                <!--/* Di testo, con la virgola, come la pesata di /weight e con la stessa forma
-                     (BodyWeightField): in un campo numerico «60,5» diventava 605. Il nome scritto a
-                     mano e non th:field, per scrivere il valore come si legge («60,5», non «60.50»);
-                     dopo un rifiuto torna quello che era stato scritto. */-->
-                <!--/* Il numero grande in mezzo, con − e + di mezzo chilo (24/10, mock A): il campo resta di testo e si
-                     scrive come prima; i due bottoni lo cambiano con lo script (app.js, «Il peso target con − e +»),
-                     partendo dal peso di adesso se e' vuoto, e senza script non ci sono. Tessere da 27 come le X dal
-                     24/10 sera (Luca: «tendini bottoni - + più piccola 27 px»): erano bottoni da 52. */-->
-                <span class="goal-stepper" data-step-round="0.5" th:attr="data-step-from=${targetStepFrom}">
-                <button class="orb-x goal-step" type="button" data-goal-step="-0.5"
-                        th:attr="aria-label=#{goals.targetWeight.less}">
-                    <span th:replace="~{fragments/icons :: icon('minus')}"></span>
-                </button>
-                <span class="goal-step-value">
-                <input type="text" id="targetWeightKg" name="targetWeightKg" inputmode="decimal"
-                       autocomplete="off"
-                       th:pattern="${T(app.myono.dto.BodyWeightField).PATTERN}"
-                       th:maxlength="${T(app.myono.dto.TextLimits).BODY_WEIGHT}"
-                       th:title="#{goals.error.targetWeightInvalid}"
-                       th:value="${goalsTyped != null and goalsTyped.containsKey('targetWeightKg')
-                                 ? goalsTyped.get('targetWeightKg')
-                                 : T(app.myono.dto.BodyWeightField).forInput(form.targetWeightKg, #locale)}"
-                       th:attr="placeholder=#{goals.targetWeight.placeholder}">
-                <span class="goal-unit">kg</span>
-                </span>
-                <button class="orb-x goal-step" type="button" data-goal-step="0.5"
-                        th:attr="aria-label=#{goals.targetWeight.more}">
-                    <span th:replace="~{fragments/icons :: icon('plus')}"></span>
-                </button>
-                </span>
-                <!--/* The floor, stated up front. A guardrail the athlete can see coming is
-                     one they can work with; one that only speaks when refusing is not. */-->
-                <span class="muted goal-hint" th:if="${minimumSafeWeightKg != null}"
-                      th:text="#{goals.targetWeight.floor(${minimumSafeWeightKg})}">
-                    Not below 58.4 kg for your height.
-                </span>
-                <!--/* Un collegamento e non una frase: dice dove sta l'altezza e ci porta, invece di
-                     mandare a cercarla - dal taglio 9 (27/09) al foglio «Peso e altezza» del profilo,
-                     aperto dal server. */-->
-                <a class="muted goal-hint" th:if="${minimumSafeWeightKg == null}"
-                   th:href="@{/profile(corpo=true)} + '#corpo'" th:text="#{goals.targetWeight.noHeight}">
-                    Add your height so the safe range can be worked out.
-                </a>
-            </span>
-        </div>
+            <!--/*
+              Body recomposition is the one goal that cannot be judged by the scale: the weight holds
+              while the composition moves. Without a body-fat figure there is nothing to watch it with,
+              so the page says which measurement is missing and where to put it - rather than accepting
+              the goal and quietly having no way to report on it.
+            */-->
+            <div class="card" th:if="${recompositionNeedsMeasurements}">
+                <p class="muted">
+                    <span th:text="#{goals.recomposition.needsMeasurements}">
+                        Body fat cannot be estimated yet.
+                    </span>
+                    <a th:href="@{/profile(circonferenze=true)} + '#circonferenze'"
+                       th:text="#{goals.recomposition.link}">Add your measurements</a>
+                </p>
+            </div>
+            </div>
+        </section>
 
-        <!--/*
-          The waist and wrist inputs used to be here. They moved to the profile, next to the height
-          and the weight, because that is where the rest of the biometric data is and because the
-          body-fat estimate needs the neck as well - three fields split across two pages is how one
-          of them ends up empty forever. This page keeps what it is about: what you are training for.
-        */-->
-        <!--/*
-          Body recomposition is the one goal that cannot be judged by the scale: the weight holds
-          while the composition moves. Without a body-fat figure there is nothing to watch it with,
-          so the page says which measurement is missing and where to put it - rather than accepting
-          the goal and quietly having no way to report on it.
-        */-->
-        <div class="card" th:if="${recompositionNeedsMeasurements}">
-            <p class="muted">
-                <span th:text="#{goals.recomposition.needsMeasurements}">
-                    Body fat cannot be estimated yet.
-                </span>
-                <a th:href="@{/profile(circonferenze=true)} + '#circonferenze'"
-                   th:text="#{goals.recomposition.link}">Add your measurements</a>
-            </p>
-        </div>
 
         <!--/* Fuori da una carta sua (24/10, mock A): una carta che contiene solo un bottone e' una scatola vuota intorno al
              comando. */-->
@@ -330,6 +258,7 @@
             Myono offers no medical advice.
         </p>
     </div>
+    <script th:src="@{/js/goals.js}" defer></script>
 </main>
 </body>
 </html>

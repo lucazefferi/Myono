@@ -159,13 +159,19 @@ public final class PlanWriter {
      * @param hyroxRunPace il passo della corsa di gara dell'Hyrox, ricavato dal tempo dichiarato ({@link #hyroxRunPace}), o null
      * @param skills       il livello dichiarato di CrossFit e OCR, per disciplina; chi non l'ha detto non c'e'
      */
-    public record Levels(Integer swimHundred, Integer hyroxRunPace, Map<SportType, SkillLevel> skills) {
+    public record Levels(Integer swimHundred, Integer hyroxRunPace, Map<SportType, SkillLevel> skills,
+            app.myono.model.Experience running) {
 
         /** Nessun livello detto: le sedute come prima del 24/11, il nuoto con il ripiego. */
         public static final Levels NONE = new Levels(null, null, Map.of());
 
         public Levels {
             skills = skills == null ? Map.of() : Map.copyOf(skills);
+        }
+
+        /** The levels before the running band (16/12). */
+        public Levels(Integer swimHundred, Integer hyroxRunPace, Map<SportType, SkillLevel> skills) {
+            this(swimHundred, hyroxRunPace, skills, null);
         }
 
         /** Il passo sui 100 m da usare: quello detto, o il ripiego. */
@@ -178,6 +184,16 @@ public final class PlanWriter {
             SkillLevel skill = sport == null ? null : skills.get(sport);
             return skill == SkillLevel.BEGINNER ? SKILL_BEGINNER : skill == SkillLevel.ADVANCED ? SKILL_ADVANCED : 1.0;
         }
+    }
+
+    /**
+     * The distance of the running test (16/12, Luca: «esordiente e principiante 2,5 k corsa, gli altri 5k»): 2.5 km under a
+     * year of running, 5 km from a year on. Without the band, the week: under 15 km 2.5, otherwise 5 (until 16/12 it was 3
+     * or 5, from the week alone).
+     */
+    public static BigDecimal runTestKm(app.myono.model.Experience running, BigDecimal weeklyKm) {
+        boolean shortTest = running != null ? running.isNew() : weeklyKm != null && weeklyKm.doubleValue() < 15;
+        return shortTest ? new BigDecimal("2.5") : BigDecimal.valueOf(5);
     }
 
     /**
@@ -965,9 +981,9 @@ public final class PlanWriter {
                         steps[0] * (steps[1] + steps[2]) + 10, List.of(steps[0], steps[1], steps[2]));
             }
             case RUN_TEST -> {
-                int test = spec.weeklyKm().doubleValue() < 15 ? 3 : 5;
-                yield new Session(day, sport, workout.kind(), workout, BigDecimal.valueOf(test + 4), null,
-                        List.of(test));
+                BigDecimal test = runTestKm(spec.levels().running(), spec.weeklyKm());
+                // The test alone since 16/12: the warm-up is the athlete's, and not recorded.
+                yield new Session(day, sport, workout.kind(), workout, test, null, List.of(test));
             }
             // I tempi del nuoto dal passo sui 100 m dichiarato, o dal ripiego (DA-FARE §60): la tecnica non ne ha, si nuota
             // a sensazione.

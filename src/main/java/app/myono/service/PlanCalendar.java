@@ -1267,8 +1267,8 @@ public class PlanCalendar {
         Set<DayOfWeek> easy = plan.wishes().easy();
         Set<LocalDate> closedToHard = beside.closedToHard(taken);
         // Il test è una seduta dura: non è la prima del piano in un giorno che una dura evita.
-        StartTest start = StartTest.of(plan.getGoal(), weeks, plan.getStartedOn(), setup.baselineKmPerWeek(), tested,
-                closedToHard, easy);
+        StartTest start = StartTest.of(plan.getGoal(), weeks, plan.getStartedOn(), setup.baselineKmPerWeek(),
+                levelsOf(disciplines.findFor(userId)).running(), tested, closedToHard, easy);
         Set<LocalDate> used = new HashSet<>();
         // Le spostate a mano (30/11): il loro giorno è usato, e ognuna prende il posto della prima seduta dello stesso tipo
         // della sua settimana, che il blocco non scrive.
@@ -1404,6 +1404,13 @@ public class PlanCalendar {
          */
         static StartTest of(RaceGoal goal, List<app.myono.dto.WeekProgramme> weeks, LocalDate start, BigDecimal weeklyKm,
                 Map<SportType, Set<LocalDate>> tested, Set<LocalDate> taken, Set<DayOfWeek> easy) {
+            return of(goal, weeks, start, weeklyKm, null, tested, taken, easy);
+        }
+
+        /** The same, with the running band that sets the test's distance (16/12, {@link PlanWriter#runTestKm}). */
+        static StartTest of(RaceGoal goal, List<app.myono.dto.WeekProgramme> weeks, LocalDate start, BigDecimal weeklyKm,
+                app.myono.model.Experience running, Map<SportType, Set<LocalDate>> tested, Set<LocalDate> taken,
+                Set<DayOfWeek> easy) {
             if (goal == null || start == null) {
                 return NONE;
             }
@@ -1433,9 +1440,9 @@ public class PlanCalendar {
                     return new StartTest(first.day(), swap ? quality.day() : null, swap ? first : null, sport,
                             PlanWriter.Workout.HYB_TEST, List.of(), null, 45);
                 }
-                int metres = weeklyKm != null && weeklyKm.doubleValue() < 15 ? 3 : 5;
+                BigDecimal km = PlanWriter.runTestKm(running, weeklyKm);
                 return new StartTest(first.day(), swap ? quality.day() : null, swap ? first : null, sport,
-                        PlanWriter.Workout.RUN_TEST, List.of(metres), BigDecimal.valueOf(metres + 4L), null);
+                        PlanWriter.Workout.RUN_TEST, List.of(km), km, null);
             }
             return NONE;
         }
@@ -1688,7 +1695,10 @@ public class PlanCalendar {
                 skills.put(sport, row.level().skill());
             }
         }
-        return new PlanWriter.Levels(hundred, race, skills);
+        // Da quanto corre (16/12): la corsa, o il trail per chi corre solo lì. Dice la distanza del test.
+        AthleteDiscipline run = rowFor(mine, SportType.RUNNING);
+        run = run != null ? run : rowFor(mine, SportType.TRAIL);
+        return new PlanWriter.Levels(hundred, race, skills, run == null || run.level() == null ? null : run.level().band());
     }
 
     /**

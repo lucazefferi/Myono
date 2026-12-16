@@ -39,7 +39,7 @@ class TheNoticesSitUnderTodayTest {
         HomePages home = new HomePages();
         when(home.planNudge.showsFor(eq(BodyPages.ATHLETE), any())).thenReturn(true);
         Map<String, Object> flash = Map.of("setupBanners", List.of(new SetupBanner("dashboard.noGoals.title",
-                "dashboard.noGoals", "dashboard.noGoals.action", "/goals?obiettivi#disciplines")));
+                "dashboard.noGoals", "dashboard.noGoals.action", "/goals#disciplines")));
 
         String page = home.render(flash);
 
@@ -60,7 +60,7 @@ class TheNoticesSitUnderTodayTest {
     void theFrameSkipsItOnTheHome() {
         Map<String, Object> model = new java.util.HashMap<>();
         model.put("setupBanners", List.of(new SetupBanner("dashboard.noGoals.title", "dashboard.noGoals",
-                "dashboard.noGoals.action", "/goals?obiettivi#disciplines")));
+                "dashboard.noGoals.action", "/goals#disciplines")));
         assertThat(TemplatePages.view("layout :: div.setup-banners", model)).as("altrove, nel telaio")
                 .contains("class=\"setup-banners\"");
 

@@ -133,7 +133,7 @@ class TheHomeBannersAreLitTest {
         List<SetupBanner> banners = bannersOnTheHome();
         assertThat(banners).extracting(SetupBanner::messageKey).containsExactly("dashboard.noGoals");
         // Dritto agli obiettivi (02/11): «Cosa alleni?», dove stanno, aperta dal server (TheGoalsPageTest).
-        assertThat(banners.get(0).href()).isEqualTo("/goals?obiettivi#disciplines");
+        assertThat(banners.get(0).href()).isEqualTo("/goals#disciplines");
     }
 
     @Test

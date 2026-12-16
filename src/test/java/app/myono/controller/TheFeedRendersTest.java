@@ -98,4 +98,22 @@ class TheFeedRendersTest {
         assertThat(numbers).as("15/12: «troppo spazio vuoto» - the flames sit under the numbers, not in a row of their own")
                 .contains("class=\"post-foot\"");
     }
+
+    /**
+     * 16/12, Luca, with a new athlete's feed full of red flames he had not given: «stesso identico meccanismo e funzionamento
+     * di Instagram». Whoever sees a workout has the button, grey with the number until they give one; red is their own.
+     */
+    @Test
+    @DisplayName("come su Instagram: anche a chi non segui la fiamma è un bottone, grigia finché non la dai tu")
+    void aStrangersFlameIsAGreyButton() {
+        Post stranger = new Post(person("eeeeeeeeeeee", "Muhan Na", false), run(),
+                new WorkoutFires(2, false, List.of("Davide", "Pino")), "gym", "a", TODAY);
+        String page = render(new Feed(View.ALL, List.of(stranger), List.of(), 0, false, TODAY));
+
+        String fire = app.myono.view.TemplatePages.element(page, "class=\"follow-fire\"");
+        assertThat(fire).as("il bottone, anche senza seguire").contains("/fiamma").contains("follow-fire-button")
+                .contains(">2<").contains("Davide e Pino");
+        assertThat(fire).as("grigia: non l'hai data tu").doesNotContain("is-on");
+        assertThat(page).doesNotContain("follow-fire is-seen");
+    }
 }
