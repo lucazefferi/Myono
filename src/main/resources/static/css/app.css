@@ -22909,10 +22909,12 @@ html:is(.keyboard-open, .is-typing) .more-below,
 html:is(.keyboard-open, .is-typing) .save-float,
 html.is-typing .bottom-bar,
 html.is-typing .actions-bar { visibility: hidden; }
-/* Il riepilogo del coach dentro «Muscoli al lavoro» (10/12, Davide: «massimo due righe poi bottone leggi tutto come commento
-   home»): la piega dei pareri della Home, a due righe invece di tre, senza la cornice di un riquadro suo dentro alla carta. */
-.muscle-map .ai-summary-box { margin-top: 16px; }
-.muscle-map .ai-summary { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+/* Il riepilogo del coach nella carta di «Quanto hai spinto?» (16/12, Luca; dal 10/12 stava dentro «Muscoli al lavoro»): la
+   piega dei pareri della Home, senza la cornice di un riquadro suo dentro alla carta, sotto la scala finché c'è. Toccata la
+   scala resta il commento; una seduta a blocchi, che il commento non ce l'ha, resta senza carta. */
+.session-comment-card .effort-ask + .ai-summary-box { margin-top: 24px; }
+.session-comment-card:not(:has(> *)) { display: none; }
+.session-comment-card .ai-summary { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
 /* Tre righe, la terza sfumata (Davide, 11/12: «Commento tre righe, la terza sfumata»; fino al 10/12 sera erano due righe piene):
    il taglio cade alla fine della terza riga, che sfuma tutta, e il primo paragrafo non ha margine sopra. */
 @media (scripting: enabled) {
@@ -22924,10 +22926,10 @@ html.is-typing .actions-bar { visibility: hidden; }
   .ai-summary.advice-fold .ai-feedback-body > :first-child { margin-top: 0; }
 }
 .ai-summary .ai-feedback-foot { margin-top: 8px; }
-.muscle-map .ai-summary-box { padding: 0; border: 0; background: none; box-shadow: none; }
-.muscle-map .ai-summary .ai-feedback-body { padding: 0; border: 0; background: none; box-shadow: none; font-size: 15px; line-height: 1.5; }
-.muscle-map .ai-summary .ai-feedback-foot { margin-top: 4px; padding: 0; }
-.muscle-map .ai-summary .advice-more > summary { min-height: 44px; }
+.session-comment-card .ai-summary-box { padding: 0; border: 0; background: none; box-shadow: none; }
+.session-comment-card .ai-summary .ai-feedback-body { padding: 0; border: 0; background: none; box-shadow: none; font-size: 15px; line-height: 1.5; }
+.session-comment-card .ai-summary .ai-feedback-foot { margin-top: 4px; padding: 0; }
+.session-comment-card .ai-summary .advice-more > summary { min-height: 44px; }
 .session-muscle-select { min-height: 44px; width: 100%; }
 .session-muscle-select.is-empty { color: var(--mut); border-color: var(--accent-line); }
 /* La stessa domanda sulla carta di una scheda (fragments/muscle-ask.html). */

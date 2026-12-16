@@ -7,8 +7,9 @@
 
   Un frammento senza parametri, letto dal modello (effortAsk: EffortAsk.Card; effortBack: dove torna senza script, «home» o
   l'id della seduta): lo includono la carta della Home e la pagina di una seduta finita, e lo rende da solo EffortController,
-  per l'allenamento dopo. «Dopo» la toglie per questa visita. `effortDone` è la riga che resta dopo il tocco, `effortGone`
-  niente: tutti e due prendono il posto della carta.
+  per l'allenamento dopo. «Dopo» la toglie per questa visita. `effortDone` è la riga che resta dopo il tocco sulla Home,
+  `effortGone` niente: tutti e due prendono il posto della carta. Su una seduta il tocco risponde `effortGone`, e nella sua
+  carta resta il commento del coach (16/12).
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="it">
 <body>
