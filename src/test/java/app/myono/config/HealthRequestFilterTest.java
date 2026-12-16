@@ -72,6 +72,51 @@ class HealthRequestFilterTest {
     }
 
     /**
+     * A week of nights with every stage, and a week of hearts with every slot, at their widest, pass the body bound
+     * (16/12: the night's stages went over the 4 KiB of the steps, and every sync stopped at a 413 on the sleep).
+     */
+    @Test
+    void aFullWeekOfNightsAndHeartsFitsTheBound() throws Exception {
+        var night = new StringBuilder("{\"date\":\"2026-12-16\",\"minutes\":1200,\"stages\":[");
+        for (int i = 0; i < app.myono.dto.HealthSleepUpload.MAX_STAGES; i++) {
+            night.append(i == 0 ? "" : ",").append("{\"stage\":\"AWAKE\",\"from\":1080,\"to\":1080}");
+        }
+        night.append("]}");
+        var sleep = new StringBuilder("{\"ticket\":\"").append("x".repeat(36)).append("\",\"nights\":[");
+        for (int i = 0; i < 7; i++) sleep.append(i == 0 ? "" : ",").append(night);
+        sleep.append("]}");
+        var day = new StringBuilder("{\"date\":\"2026-12-16\",\"restingBpm\":120,\"hrvMs\":300,\"bands\":[");
+        for (int i = 0; i < 12; i++) day.append(i == 0 ? "" : ",").append("{\"min\":250,\"max\":250}");
+        day.append("]}");
+        var heart = new StringBuilder("{\"ticket\":\"").append("x".repeat(36)).append("\",\"days\":[");
+        for (int i = 0; i < 7; i++) heart.append(i == 0 ? "" : ",").append(day);
+        heart.append("]}");
+
+        for (var sent : java.util.Map.of("/api/health/sleep", sleep, "/api/health/heart", heart).entrySet()) {
+            var current = mock(CurrentUserProvider.class);
+            when(current.find()).thenReturn(Optional.of(new CurrentUser(UUID.randomUUID(), "test@example.com", "Test", Role.USER)));
+            var limiter = mock(HealthRateLimiter.class);
+            when(limiter.tryConsume(any(), anyString(), anyInt())).thenReturn(true);
+            var filter = new HealthRequestFilter(limiter, new app.myono.util.RateLimiter(), current, true);
+            var request = new MockHttpServletRequest();
+            request.setMethod("POST");
+            request.setRequestURI(sent.getKey());
+            request.setContent(sent.getValue().toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            var reached = new java.util.concurrent.atomic.AtomicBoolean();
+            filter.doFilter(request, new MockHttpServletResponse(), (req, res) -> reached.set(true));
+            assertThat(reached).as(sent.getKey() + " of " + sent.getValue().length() + " bytes").isTrue();
+
+            var over = new MockHttpServletRequest();
+            over.setMethod("POST");
+            over.setRequestURI(sent.getKey());
+            over.setContent(new byte[HealthRequestFilter.MAX_DAYS_BYTES + 1]);
+            var refused = new MockHttpServletResponse();
+            filter.doFilter(over, refused, (req, res) -> { throw new AssertionError("Must reject before parsing"); });
+            assertThat(refused.getStatus()).isEqualTo(413);
+        }
+    }
+
+    /**
      * The path is read the way the application routes, not the way a container happens to split it.
      *
      * <p>Every test here used to call {@code setServletPath}, which is the shape that let

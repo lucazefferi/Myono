@@ -1177,6 +1177,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-15 (10) — In Bento l'anello della condizione si disegna di nuovo, le linee dei sette giorni e gli anelli dei macro si animano, e il cartiglio scorre con la sua scheda
 - 2026-12-15 (11) — La Home di Bento più corta: la condizione accanto alle sue parole, tre tessere piccole sopra «Bruciate oggi» con le colonne dei sette giorni, e la riga dell'HRV nel registro
 - 2026-12-15 (15) — Il battito in dodici colonne da due ore al posto dell'HRV, il sonno a gradini, «Oggi» e il check-up dentro la carta della condizione, e la fiamma che si accende solo sul bordo
+- 2026-12-16 (4) — Il sonno con le fasi superava il tetto di 4 KiB dei passi: ogni sincronizzazione si fermava lì; il sonno e il battito hanno un tetto loro
 
 ### Mobile e integrazioni
 
@@ -62475,4 +62476,24 @@ lucidi riflesso netto»* (la A).
 sul nero), **il riflesso netto sulla metà alta** (un gradiente che si ferma al 49% e riparte trasparente al 50%), il bordo nel
 colore, un filo di luce in alto e un alone corto. Niente `radial-gradient`: `GalassiaTest.assertGlass` lo chiede alla cascata.
 Lo spento resta spento.
+
+## 2026-12-16 (4) — Il sonno con le fasi superava il tetto di 4 KiB dei passi: ogni sincronizzazione si fermava lì; il sonno e il battito hanno un tetto loro
+
+**Prima.** Luca, 16/12 notte, con l'app nuova di TestFlight: *«è uguale a prima e non va più sincronizzazione (bloccato alle
+00:48)»*. Nei registri di Railway ogni `POST /api/health/sleep` rispondeva **413**: la 2026-12-15 (15) aveva aggiunto al sonno
+le fasi della notte (fino a `HealthSleepUpload.MAX_STAGES` = 240 tratti per sette notti), e il filtro della salute teneva il sonno
+e il battito sotto i 4 KiB dei passi (`HealthRequestFilter.MAX_BYTES`), scritti quando erano sette numeri. Il telefono si ferma al
+primo invio rifiutato: niente battito, niente allenamenti, e la Home restava quella di prima, con il battito «—» e il sonno a
+linea. Le prove del #81 guardavano il controller e i record, non il filtro davanti a loro, quindi erano verdi. Con i tocchi su
+«Sincronizza» arrivava anche il 429 del secchio al minuto («Troppe richieste»).
+
+**Ora** il sonno e il battito hanno il loro tetto, `HealthRequestFilter.MAX_DAYS_BYTES` = 96 KiB: una settimana piena alla
+misura più larga (240 tratti «AWAKE» per notte, dodici fasce a tre cifre per giorno) pesa 67.596 byte. I passi restano a 4 KiB,
+gli allenamenti a 64 KiB, e il conto al minuto è quello di prima. Basta il server: l'app già installata manda la stessa cosa.
+`HealthRequestFilterTest.aFullWeekOfNightsAndHeartsFitsTheBound` costruisce i due corpi più larghi e li fa passare dal filtro
+vero; rossa sul codice di prima («/api/health/sleep of 67596 bytes»).
+
+**Non fatto, di proposito.** Che un invio rifiutato non fermi gli altri (il sonno che manca non dovrebbe togliere gli
+allenamenti): è il telefono che sceglie l'ordine e si ferma, e cambiarlo vuol dire una build nuova. Lo si rivede se un altro
+rifiuto lo fa vedere.
 
