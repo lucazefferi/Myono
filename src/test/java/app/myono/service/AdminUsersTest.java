@@ -138,7 +138,7 @@ class AdminUsersTest {
         Instant proSince = Instant.parse("2026-11-10T08:00:00Z");
         // Il Gratuito iscritto il 25/09 senza prova: il suo mese va dal 25/10 al 25/11, dalla mezzanotte di Roma.
         Instant freeJoined = Instant.parse("2026-09-25T12:00:00Z");
-        when(rows.page(any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyLong()))
+        when(rows.page(any(), any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyLong()))
                 .thenReturn(java.util.List.of(
                         row(me, "luca@example.test", "PRO", false, null, null, freeJoined),
                         row(pro, "pro@example.test", "PRO", false, null, proSince, freeJoined),
@@ -191,7 +191,7 @@ class AdminUsersTest {
         verify(rows, never()).activate(any());
         verify(rows, never()).recordChange(any(), any(), any(), anyString(), any(), anyString());
 
-        when(rows.page(any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyLong()))
+        when(rows.page(any(), any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyLong()))
                 .thenReturn(java.util.List.of(new AdminUsersRepository.Row(stranger, "Sconosciuto", "davide@example.test",
                         "PENDING", "FREE", false, null, null, NOW, 0, null, null, 2, 3, 5),
                         new AdminUsersRepository.Row(athlete, "Paolo", "paolo@example.test", "PENDING", "FREE", false,
@@ -208,9 +208,9 @@ class AdminUsersTest {
     @DisplayName("una pagina enorme nell'indirizzo non trabocca: l'offset resta positivo, e si torna alla prima")
     void aHugePageDoesNotOverflow() {
         users.page(me, Integer.MAX_VALUE, null);
-        verify(rows).page(any(), any(), any(), any(), org.mockito.ArgumentMatchers.eq(AdminUsers.A_PAGE + 1),
+        verify(rows).page(any(), any(), org.mockito.ArgumentMatchers.eq(AdminUsers.A_PAGE + 1),
                 org.mockito.ArgumentMatchers.eq((long) Integer.MAX_VALUE * AdminUsers.A_PAGE));
-        verify(rows).page(any(), any(), any(), any(), org.mockito.ArgumentMatchers.eq(AdminUsers.A_PAGE + 1),
+        verify(rows).page(any(), any(), org.mockito.ArgumentMatchers.eq(AdminUsers.A_PAGE + 1),
                 org.mockito.ArgumentMatchers.eq(0L));
     }
 
@@ -227,7 +227,7 @@ class AdminUsersTest {
         assertThat(AdminUsers.searched("x".repeat(500))).hasSize(app.myono.dto.TextLimits.ADMIN_SEARCH);
 
         users.page(me, 0, "a b c d e f g");
-        verify(rows).page(any(), any(), any(),
+        verify(rows).page(any(),
                 org.mockito.ArgumentMatchers.eq(java.util.List.of("%a%", "%b%", "%c%", "%d%", "%e%")),
                 org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyLong());
         assertThat(AdminUsersRepository.containing("50%_a\\b")).isEqualTo("%50\\%\\_a\\\\b%");
@@ -316,7 +316,7 @@ class AdminUsersTest {
         UUID yesterday = UUID.randomUUID();
         UUID longAgo = UUID.randomUUID();
         UUID never = UUID.randomUUID();
-        when(rows.page(any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyLong()))
+        when(rows.page(any(), any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyLong()))
                 .thenReturn(java.util.List.of(
                         seen(today, Instant.parse("2026-11-22T08:42:00Z")),
                         seen(yesterday, Instant.parse("2026-11-21T22:30:00Z")),
@@ -342,7 +342,7 @@ class AdminUsersTest {
     void theTokensOfTodayAreOnTheRow() {
         UUID ivan = UUID.randomUUID();
         UUID quiet = UUID.randomUUID();
-        when(rows.page(any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyLong()))
+        when(rows.page(any(), any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyLong()))
                 .thenReturn(java.util.List.of(seen(ivan, NOW), seen(quiet, NOW)));
         when(meter.forAthletes(any())).thenReturn(java.util.Map.of(ivan, new app.myono.dto.AiSpend.Spent(
                 new app.myono.dto.AiSpend.Figure(912_345, new java.math.BigDecimal("0.04")),
@@ -487,7 +487,7 @@ class AdminUsersTest {
     void theAutomaticShareIsOnTheRow() {
         UUID pro = UUID.randomUUID();
         Instant proSince = Instant.parse("2026-11-19T08:00:00Z");
-        when(rows.page(any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyLong()))
+        when(rows.page(any(), any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyLong()))
                 .thenReturn(java.util.List.of(
                         row(me, "luca@example.test", "PRO", false, null, null, proSince),
                         row(pro, "pro@example.test", "PRO", false, null, proSince, proSince)));
@@ -562,7 +562,7 @@ class AdminUsersTest {
                 Clock.fixed(NOW, AppOpens.ZONE), new AdminUsers.Erasure(gdpr, sessions, limits));
         UUID pro = UUID.randomUUID();
         Instant since = Instant.parse("2026-11-19T08:00:00Z");
-        when(rows.page(any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyLong()))
+        when(rows.page(any(), any(), org.mockito.ArgumentMatchers.anyInt(), org.mockito.ArgumentMatchers.anyLong()))
                 .thenReturn(java.util.List.of(row(pro, "pro@example.test", "PRO", false, null, since, since)));
 
         java.util.List<app.myono.dto.AdminUsersPage.Line> lines = page.page(me, 0, null).members();

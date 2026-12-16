@@ -189,7 +189,7 @@ public class AdminUsers {
         LocalDate today = LocalDate.now(clock);
         // In long: il numero viene dall'indirizzo, e ?p=2147483647 per dieci traboccava in un OFFSET negativo, un 500
         // (revisione del 22/11). Una pagina oltre la fine torna alla prima, qui sotto.
-        List<AdminUsersRepository.Row> found = rows.page(viewer, admins.emails(), today, words, A_PAGE + 1,
+        List<AdminUsersRepository.Row> found = rows.page(today, words, A_PAGE + 1,
                 (long) index * A_PAGE);
         boolean more = found.size() > A_PAGE;
         List<AdminUsersRepository.Row> shown = more ? found.subList(0, A_PAGE) : found;

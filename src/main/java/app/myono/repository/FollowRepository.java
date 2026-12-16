@@ -109,12 +109,12 @@ public class FollowRepository {
     }
 
     /**
-     * Every athlete the viewer may see, one page in the order of the name (Luca, 13/12: «la ricerca deve far vedere tutti
-     * gli utenti, bottone "tutti"»), the viewer and the blocked left out.
+     * Every athlete the viewer may see, one page from the newest sign-up (Luca, 13/12: «la ricerca deve far vedere tutti
+     * gli utenti, bottone "tutti"»; 16/12: «in ordine cronologico da più recente»), the viewer and the blocked left out.
      */
     public List<Person> everyone(UUID viewer, int offset, int most) {
         return jdbc.query(PERSON + " NULL::timestamptz AS since FROM users u WHERE u.id <> ? AND " + VISIBLE
-                + " ORDER BY lower(u.display_name), u.id OFFSET ? LIMIT ?",
+                + " ORDER BY u.created_at DESC, u.id OFFSET ? LIMIT ?",
                 FollowRepository::person, viewer, viewer, viewer, viewer, viewer, viewer, offset, most);
     }
 

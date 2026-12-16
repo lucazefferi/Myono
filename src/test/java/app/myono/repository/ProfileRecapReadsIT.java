@@ -50,7 +50,7 @@ class ProfileRecapReadsIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("«Tutti» elenca ogni atleta visibile con i suoi follower attivi, senza sé stessi, i bloccati e i sospesi")
+    @DisplayName("«Tutti» elenca ogni atleta visibile dal più recente, con i suoi follower attivi, senza sé stessi, i bloccati e i sospesi")
     void everyoneWithTheirFollowers() {
         UUID me = ItUsers.insert(jdbc, "all-me");
         UUID anna = ItUsers.insert(jdbc, "all-anna");
@@ -72,6 +72,11 @@ class ProfileRecapReadsIT extends DatabaseIntegrationTestBase {
             assertThat(p.iFollow()).isTrue();
         });
         assertThat(follows.everyone(me, 0, 1)).hasSize(1);
+
+        jdbc.update("UPDATE users SET created_at = ?, display_name = ? WHERE id = ?", java.sql.Timestamp.valueOf("2099-01-01 10:00:00"), "Anna", anna);
+        jdbc.update("UPDATE users SET created_at = ?, display_name = ? WHERE id = ?", java.sql.Timestamp.valueOf("2099-01-02 10:00:00"), "Zeno", fan);
+        List<UUID> order = follows.everyone(me, 0, 100_000).stream().map(Person::id).toList();
+        assertThat(order.indexOf(fan)).as("dall'iscritto più recente (16/12)").isLessThan(order.indexOf(anna));
     }
 
     @Test
