@@ -35,9 +35,16 @@
     return Math.abs(at - Math.round(at)) < SNAP;
   }
 
+  /**
+   * The words of the address that open a sheet or a fold of one tab (DashboardController.homeTab): another tab drops them, or
+   * «Indietro» brought back «Pasto» with the keyboard open over Alimentazione (16/12).
+   */
+  var PICKS_A_TAB = ['pasto', 'obiettivi', 'settimana', 'correggi', 'seduta', 'foglio', 'aggiungi', 'week', 'inserisci', 'dati'];
+
   /** The address of the home with this tab open, the rest of the query kept. */
   function addressOf(href, tab) {
     var url = new URL(href);
+    PICKS_A_TAB.forEach(function (name) { url.searchParams.delete(name); });
     url.searchParams.set('tab', tab);
     url.hash = '';
     return url.pathname + url.search;
@@ -119,11 +126,14 @@
       a.classList.toggle('is-on', on);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
+    var before = window.location.href;
     try {
       window.history.replaceState(window.history.state, '', addressOf(window.location.href, tab));
     } catch (e) {
       // The address stays as it was: a reload opens the tab it names.
     }
+    // «Indietro» from a page opened here comes back to this tab, not to the address the home arrived with.
+    if (typeof window.myonoBackRename === 'function') window.myonoBackRename(before);
   }
 
   /** The part that holds what the address points at: a sheet the server sent open, an anchor. */

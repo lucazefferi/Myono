@@ -270,15 +270,16 @@ class TheLastSessionTakesAFingerTest {
     }
 
     /**
-     * <b>Una carta piccola del giorno prima è un bersaglio solo</b> (13/12): un collegamento alto almeno 72, che non si
-     * stringe sotto i 44 di un dito, con la fonte grigia come quella delle righe grandi; e il giorno, la fonte e l'ora su una
-     * riga sola, che non va a capo.
+     * <b>Una riga chiusa di «Attività recenti» è un bersaglio solo</b> (13/12 come carta piccola, 16/12 come faccia della
+     * piega): alta almeno 72, che non si stringe sotto i 44 di un dito, con la fonte grigia come quella delle righe grandi; e il
+     * giorno, la fonte e l'ora su una riga sola, che non va a capo.
      */
     @Test
-    @DisplayName("una carta del giorno prima è un collegamento solo, alto più di un dito, e la riga piccola non va a capo")
-    void theDayBeforeCardIsOneTarget() throws IOException {
+    @DisplayName("una riga chiusa è un bersaglio solo, alto più di un dito, e la riga piccola non va a capo")
+    void aClosedRowIsOneTarget() throws IOException {
         Cascade css = Cascade.app();
-        List<El> mini = with(with(CARD, El.of("div.last-session-before")), El.of("a.last-session-mini"));
+        List<El> mini = with(with(with(with(CARD, El.of("div.recent-pages")), El.of("ol.recent-page")), El.of("details.recent-fold")),
+                El.of("summary.last-session-mini"));
         List<El> sub = with(with(mini, El.of("span.last-session-mini-text")), El.of("span.last-session-mini-sub"));
         for (Context context : List.of(Context.PHONE, Context.PHONE_WITHOUT_SCRIPT)) {
             assertThat(value(css, mini, "display", context)).isEqualTo("flex");

@@ -137,19 +137,21 @@ class AWorkoutTakesItsWatchDataTest {
 
     /**
      * Sotto il commento dell'ultima seduta non c'è più la richiesta degli screenshot (28/11, Luca, con la riga barrata: la
-     * tessera del caricamento sopra dice già «del dispositivo»). Il commento resta sopra «Il giorno prima» (Davide, 22/11).
+     * tessera del caricamento sopra dice già «del dispositivo»). Il commento resta sotto l'allenamento più recente, sopra quello
+     * dopo (Davide, 22/11; dal 16/12 le attività sono righe di un elenco).
      */
     @Test
-    @DisplayName("sotto il commento nessuna richiesta degli screenshot: c'è la tessera del caricamento, e il commento sta sopra «Il giorno prima»")
+    @DisplayName("sotto il commento nessuna richiesta degli screenshot: c'è la tessera del caricamento, e il commento sta sopra l'attività dopo")
     void theCommentHasNoScreenshotLineUnder() {
         UUID today = UUID.randomUUID();
         String html = card(today, UUID.randomUUID(), context -> { });
 
         assertThat(html).doesNotContain("last-session-ask").doesNotContain("Carica gli screenshot del tuo dispositivo");
         assertThat(html).contains("Carica screen o file .FIT del tuo allenamento");
-        int giornoPrima = html.indexOf("class=\"last-session-before\"");
-        assertThat(html.indexOf("id=\"comment-last_session\"")).as("il commento sopra «Il giorno prima»").isPositive()
-                .isLessThan(giornoPrima);
+        int second = html.indexOf("class=\"recent-row\"", html.indexOf("class=\"recent-row\"") + 1);
+        assertThat(second).isPositive();
+        assertThat(html.indexOf("id=\"comment-last_session\"")).as("il commento sopra l'attività dopo").isPositive()
+                .isLessThan(second);
     }
 
     @Test
@@ -182,7 +184,8 @@ class AWorkoutTakesItsWatchDataTest {
         assertThat(html.indexOf("File ricevuto", said + 1)).as("una volta sola").isNegative();
         assertThat(html.lastIndexOf("/activities/" + today + "/delete", said))
                 .as("sotto la riga dell'allenamento giusto").isPositive();
-        assertThat(said).as("e non fra le carte del giorno prima").isLessThan(html.indexOf("class=\"last-session-before\""));
+        assertThat(said).as("e non nella riga dell'altro allenamento")
+                .isLessThan(html.indexOf("class=\"recent-row\"", html.indexOf("class=\"recent-row\"") + 1));
     }
 
     // ---------- il file ----------

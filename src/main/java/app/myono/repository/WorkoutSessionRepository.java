@@ -377,6 +377,25 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
             @Param("userId") UUID userId);
 
     /**
+     * The same sum for many sessions at once (16/12, «Attività recenti» with fifteen workouts): one row per session that has
+     * a ticked set with a load, {@code [session id, kilos]}; a session without one is not in the answer, and reads as zero.
+     */
+    @Query(value = """
+            SELECT s.id, SUM(CAST(substring(l.reps from '^[0-9]{1,4}') AS integer) * l.weight_kg)
+              FROM workout_set_logs l
+              JOIN workout_exercise_notes n ON n.id = l.exercise_note_id
+              JOIN workout_sessions s ON s.id = n.session_id
+             WHERE s.id IN (:sessionIds)
+               AND s.user_id = :userId
+               AND l.completed
+               AND l.weight_kg IS NOT NULL
+               AND l.reps ~ '^[0-9]{1,4}(-[0-9]{1,4})?$'
+             GROUP BY s.id
+            """, nativeQuery = true)
+    List<Object[]> volumesLifted(@Param("sessionIds") java.util.Collection<UUID> sessionIds,
+            @Param("userId") UUID userId);
+
+    /**
      * Il trend di un blocco di una scheda a blocchi (09/10): per ogni seduta della stessa scheda, il tempo medio delle
      * ripetute spuntate di quel blocco e la piu' veloce, dalla piu' recente. Lo stesso blocco vuol dire la stessa
      * posizione nella scheda, lo stesso tipo e la stessa misura: una scheda cambiata dopo non mescola un 1000 con un

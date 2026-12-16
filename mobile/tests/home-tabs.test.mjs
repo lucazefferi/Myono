@@ -36,3 +36,8 @@ test('the home icon of the bar points at the home it is on, a link with a query 
   assert.equal(tabs.pointsHere('/planned', 'https://myono.app/dashboard?tab=feed'), false);
   assert.equal(tabs.pointsHere('/dashboard?pasto', 'https://myono.app/dashboard'), false);
 });
+
+test('another tab drops the words that opened a sheet or a fold of the tab of before', () => {
+  assert.equal(tabs.addressOf('https://myono.app/dashboard?pasto', 'allenamenti'), '/dashboard?tab=allenamenti');
+  assert.equal(tabs.addressOf('https://myono.app/dashboard?seduta=7&foglio=nota&tab=piano', 'oggi'), '/dashboard?tab=oggi');
+});

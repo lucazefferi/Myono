@@ -17285,23 +17285,40 @@ button.plan-create-remove-exercise.badge-delete {
 .last-session-block .metric-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 11px; letter-spacing: .3px; }
 .last-session-block .metric-value { font-size: 20px; letter-spacing: -.4px; }
 
-/* THE DAY BEFORE AS SMALL CARDS (13/12, Luca: «L'allenamento precedente così fa schifo»): over them a small line with the
-   day, then one framed card per workout - the face of the big ones, 12 high padding - with the sport, the name, day · time ·
-   source on one line and the preview on the right. It was a fold that opened the same big blocks. */
-.last-session-before { margin-top: 24px; }
-.last-session-before-head {
-  margin: 0 4px 8px;
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 1.3px;
-  text-transform: uppercase;
-  color: var(--mut2);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+/* «ATTIVITÀ RECENTI» A PAGINE (16/12, Luca: «elenco delle ultime 5 attività come in primo screen (compresso), paginato a 5 [...]
+   Ogni attività compressa deve avere comando per espanderla»): every row is a small card that opens. Open, the small card
+   and the workout under it are one card: the face on top, the row's commands and the tiles below. Without a script the three
+   pages are one list. Until then the last day was open and the day before small cards. */
+.recent-page { margin: 0; padding: 0; list-style: none; }
+.recent-row { margin: 0; }
+.recent-row + .recent-row { margin-top: 16px; }
+.recent-row > .recent-fold > .last-session-mini { margin-top: 0; }
+@media (scripting: enabled) {
+  .recent-page:not(.is-on) { display: none; }
 }
-.last-session-before-day { color: var(--mut); }
-.last-session-before-day::before { content: "\00b7\00a0"; color: var(--mut2); }
+@media (scripting: none) {
+  .recent-pager { display: none; }
+}
+.recent-fold > summary { list-style: none; }
+.recent-fold > summary::-webkit-details-marker { display: none; }
+.recent-chev { flex: none; display: flex; color: var(--mut); }
+.recent-chev .ico { display: block; width: 16px; height: 16px; rotate: 90deg; transition: rotate var(--motion-tap) var(--ease-exit); }
+.recent-fold[open] .recent-chev .ico { rotate: -90deg; }
+.recent-fold[open] > summary { border-bottom-color: transparent; border-radius: 16px 16px 0 0; box-shadow: var(--edge-lit); }
+.recent-fold[open] > summary .last-session-mini-preview,
+.recent-fold[open] > summary .last-session-mini-fire,
+.recent-fold[open] > summary .last-session-mini-time { display: none; }
+.recent-fold > .last-session-block { border-top: 0; border-radius: 0 0 16px 16px; }
+.recent-row > .box-comment.is-empty { display: none; }
+.recent-pager a.is-edge { opacity: .35; cursor: default; }
+.recent-fold > .last-session-block > .record-tile.last-session-row > .record-open > :not(.recent-open-label) { display: none; }
+.recent-open-label { display: none; }
+.recent-fold .recent-open-label { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-text); font-size: 15px; }
+.recent-open-label .ico { width: 16px; height: 16px; }
+.recent-fold > .last-session-block > .record-tile.last-session-row { border-bottom: 0; }
+.recent-fold > .last-session-race > .record-tile.last-session-row:not(:has(.last-session-tools)) { display: none; }
+.recent-pager { margin-top: 16px; }
+.recent-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
 .last-session-mini {
   display: flex;
   align-items: center;
@@ -17344,7 +17361,6 @@ button.plan-create-remove-exercise.badge-delete {
   vector-effect: non-scaling-stroke;
 }
 .last-session-mini-time { flex: none; font-size: 15px; }
-.last-session-all { display: flex; width: 100%; margin-top: 16px; justify-content: center; }
 
 /* Il «+» sotto la testata dello storico: la stessa scatola della home, alta 44 (sulla home e' 37, in
    una carta: in DA-FARE §23). E' un collegamento, quindi niente sottolineatura. */

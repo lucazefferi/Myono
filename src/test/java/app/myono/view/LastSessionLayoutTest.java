@@ -75,35 +75,28 @@ class LastSessionLayoutTest {
     /**
      * One block per workout, drawn from one piece of markup.
      *
-     * <p>The last day's workouts are big blocks; since 13/12 the previous day's are small cards (`miniBlock`), each drawn
-     * from one fragment.
+     * <p>Every activity is a row of «Attività recenti» (16/12): closed, its face (`miniFace`); open, the block (`sessionBlock`).
      */
     @Test
-    @DisplayName("one block per workout of the last day, one small card per workout of the day before")
+    @DisplayName("one fold per activity: the small face closed, the whole block open")
     void everyWorkoutGetsItsOwnBlock() throws IOException {
         String card = read(CARD);
 
-        assertThat(card).contains("th:fragment=\"sessionBlock\"").contains("th:fragment=\"miniBlock\"");
-        assertThat(count(card, "last-session :: sessionBlock")).as("the last day only").isEqualTo(1);
-        assertThat(count(card, "last-session :: miniBlock")).as("the day before only").isEqualTo(1);
+        assertThat(card).contains("th:fragment=\"sessionBlock\"").contains("th:fragment=\"miniFace\"")
+                .doesNotContain("th:fragment=\"miniBlock\"");
+        assertThat(count(card, "last-session :: sessionBlock")).as("once, inside the fold").isEqualTo(1);
+        assertThat(count(card, "last-session :: miniFace")).as("once, as the fold's face").isEqualTo(1);
         assertThat(card)
-                .as("a whole day, not one workout of it: a Wednesday of weights and a walk is two")
-                .contains("th:each=\"done : ${latest.sessions()}\"")
-                .contains("th:each=\"done : ${earlier.sessions()}\"");
+                .as("every activity of the pages, not one workout of a day")
+                .contains("th:each=\"row : ${page}\"");
         assertThat(card)
                 .as("the newest workout of all was half an answer for somebody who lifts and runs")
                 .doesNotContain("${lastSessionZone}");
         // The grade travels per block, so two blocks cannot end up showing the same one; and only the newest has the button.
         assertThat(card).contains("th:with=\"rating=${block.rating()}\"")
-                .contains("assessHere=${doneAt.first}");
+                .contains("assessHere=${row.first()}");
     }
 
-    /**
-     * Each workout's row says its day and its time (11/12, Luca: «Togli la scritta ultimo allenamento, giorno, già la data ce
-     * l'ha sulla scheda dell'ultimo allenamento»). Until then the day was an eyebrow over the card, «Ultima sessione · giovedì
-     * 10 dicembre». Since 13/12 the day is «Oggi», «Ieri» or the date (`dayWord`), then the source, then the time, on one line
-     * (Luca: «data orario e fonte» su una riga); the head of the day before names its day in full.
-     */
     @Test
     @DisplayName("a row says its day, its source and its time; no eyebrow over the card")
     void theRowSaysTheDay() throws IOException {
@@ -113,10 +106,10 @@ class LastSessionLayoutTest {
                 .contains("#{lastSession.today}").contains("#{lastSession.yesterday}")
                 .contains("dayWord(${block.activity().startTime()})")
                 .containsPattern("class=\"last-session-time\"\\s+th:text=\"\\$\\{when.format\\(block.activity\\(\\).startTime\\(\\), 'HH:mm'\\)\\}\"")
-                .contains("block=${done}, assessHere=${doneAt.first}")
+                .contains("block=${row.session()}, done=${row.session()}, assessHere=${row.first()}")
                 .doesNotContain("lastSession.heading")
                 .doesNotContain("${when.formatDate(latest.day(), 'EEEE d MMMM')}")
-                .contains("when.formatDate(earlier.day(), 'EEEE d MMMM')");
+                .doesNotContain("earlier.day()");
         String sub = card.substring(card.indexOf("<span class=\"record-sub last-session-sub\">"));
         sub = sub.substring(0, sub.indexOf("</span>\n", sub.indexOf("last-session-time")));
         assertThat(sub.indexOf("dayWord")).as("the day first").isLessThan(sub.indexOf("last-session-source"));
@@ -186,34 +179,34 @@ class LastSessionLayoutTest {
     }
 
     /**
-     * The day before is small cards under its own head, and nothing folds (13/12, Luca: «L'allenamento precedente così fa
-     * schifo, sistema con icona, disciplina, data e anteprima palestra o corsa»). Until then it was a fold, «Il giorno prima ·
-     * giovedì 24 settembre · 1 allenamento», that opened the same big blocks as the day on top.
+     * The list is pages of folds (16/12, Luca: «paginato a 5 e permette di tornare indietro alle ultime 15 attività [...] Comando
+     * diretto per storico e record»). Until 13/12 the day before was a fold, then small cards under its own head; now every
+     * activity is a fold whose face is the small card, with a chevron, and under the pages the pager, the history and the records.
      */
     @Test
-    @DisplayName("the day before is small cards under a head with its day, and a way to the whole history")
-    void theDayBeforeIsSmallCards() throws IOException {
+    @DisplayName("the activities are folds in pages, with a pager, the history and the records under them")
+    void theActivitiesArePagesOfFolds() throws IOException {
         String card = read(CARD).replaceAll("(?s)<!--.*?-->", "");
 
         assertThat(card)
-                .contains("class=\"last-session-before\" th:if=\"${earlier != null}\"")
-                .contains("#{lastSession.before}")
-                .contains("#{lastSession.allHistory}")
-                .doesNotContain("lastSession.before.count")
-                .doesNotContain("last-session-more")
-                .doesNotContain("<details");
-        String mini = card.substring(card.indexOf("th:fragment=\"miniBlock\""), card.indexOf("th:fragment=\"miniRace\""));
-        assertThat(mini)
-                .as("the whole card opens the workout").contains("th:href=\"@{${block.detailsHref()}}\"")
+                .contains("data-recent-page=${pageAt.index}")
+                .contains("data-recent-step=\"-1\"").contains("data-recent-step=\"1\"")
+                .contains("#{lastSession.history}").contains("#{lastSession.records}")
+                .doesNotContain("last-session-before").doesNotContain("#{lastSession.before}")
+                .doesNotContain("#{lastSession.allHistory}");
+        String face = card.substring(card.indexOf("th:fragment=\"miniFace\""), card.indexOf("th:fragment=\"miniRaceFace\""));
+        assertThat(face)
                 .as("the sport's icon, the name, day and time and the source").contains("last-session-ico")
                 .contains("last-session-mini-name").contains("dayWord(").contains("last-session-mini-src")
                 .as("the silhouettes of a gym workout, the heart line of the others")
                 .contains("is-muscles").contains("is-heart")
-                .as("no share and no X: they are on the workout's page").doesNotContain("orb-x");
+                .as("no share and no X on the face: they are in the open row").doesNotContain("orb-x");
+        assertThat(card).as("every face has the chevron that opens it")
+                .contains("<span class=\"recent-chev\" aria-hidden=\"true\">");
 
         String css = read(STYLESHEET).replaceAll("(?s)/\\*.*?\\*/", "");
-        assertThat(css).as("the fold's rules went with it")
-                .doesNotContain("last-session-more").doesNotContain("last-session-fold");
+        assertThat(css).as("the old fold's and the old head's rules went with them")
+                .doesNotContain("last-session-more").doesNotContain("last-session-fold").doesNotContain("last-session-before");
     }
 
     /**

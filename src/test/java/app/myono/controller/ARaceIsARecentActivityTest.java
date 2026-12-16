@@ -108,11 +108,11 @@ class ARaceIsARecentActivityTest {
     }
 
     /**
-     * Il giorno della gara e della corsa: la gara prima, poi la corsa, anche il giorno prima, dove dal 13/12 sono due carte
-     * piccole (fino ad allora una piega che le contava): la gara con la data corta e il suo tipo.
+     * Il giorno della gara e della corsa: la gara prima, poi la corsa, anche in un giorno che non è l'ultimo; dal 16/12 sono due
+     * righe dell'elenco (fino ad allora carte piccole del giorno prima): la gara con la data corta e il suo tipo.
      */
     @Test
-    @DisplayName("la gara viene prima della corsa del suo giorno, anche fra le carte del giorno prima")
+    @DisplayName("la gara viene prima della corsa del suo giorno, anche in un giorno che non è l'ultimo")
     void theRaceComesFirstAndTheFoldCountsIt() {
         LocaleContextHolder.setLocale(Locale.ITALIAN);
         AthleteEventView event = half(EventKind.RACE, LocalTime.of(9, 30));
@@ -121,10 +121,10 @@ class ARaceIsARecentActivityTest {
                 new TrainingDay(SUNDAY.plusDays(2), List.of(run("2026-09-29T16:00:00Z")), List.of()),
                 new TrainingDay(SUNDAY, List.of(run("2026-09-27T07:31:00Z")), List.of(withResult(event)))));
 
-        String before = card.substring(card.indexOf("class=\"last-session-before\""));
-        assertThat(text(before)).containsIgnoringCase("Il giorno prima domenica 27 settembre");
+        int second = card.indexOf("class=\"recent-row\"", card.indexOf("class=\"recent-row\"") + 1);
+        String before = card.substring(second);
         String first = before.substring(before.indexOf("class=\"last-session-mini\""));
-        first = first.substring(0, first.indexOf("</a>"));
+        first = first.substring(0, first.indexOf("</summary>"));
         assertThat(text(first)).as("la gara prima della corsa dello stesso giorno")
                 .contains("Mezza di Verona 27 set · 09:30 Gara");
         assertThat(before.indexOf("Mezza di Verona")).isLessThan(before.indexOf("href=\"/activities/"));

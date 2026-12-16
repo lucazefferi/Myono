@@ -160,12 +160,13 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
     }
 
     /**
-     * The day before (13/12, Luca: «L'allenamento precedente così fa schifo»): no longer a fold opening the big blocks, but a
-     * small line with the full day and one small card per workout - name, day · time · source - that opens the workout.
+     * Every activity is a fold (16/12, Luca: «Ogni attività compressa deve avere comando per espanderla e si vedono i
+     * dettagli»): closed, the small card - name, day · time · source - with the chevron; open, the workout whole, whose row
+     * opens its page. Until 16/12 the last day was open and the day before small cards that opened the workout.
      */
     @Test
-    @DisplayName("il giorno prima: la riga con il giorno per esteso e una tessera piccola per allenamento")
-    void theDayBeforeIsSmallCards() {
+    @DisplayName("ogni attività è una tessera piccola che si apre sull'allenamento intero")
+    void everyActivityIsAFold() {
         LocaleContextHolder.setLocale(Locale.ITALIAN);
         UUID before = UUID.randomUUID();
         String card = TheGymCardAlwaysHasFourTilesTest.renderCard(List.of(
@@ -175,20 +176,19 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
                         new LastSessionCard(run(before, "2026-09-24T09:35:00Z"), 4,
                                 WorkoutRating.none(), null)), List.of())));
 
-        assertThat(card).doesNotContain("<summary").doesNotContain("Altri 1");
-        String earlier = card.substring(card.indexOf("class=\"last-session-before\""));
-        String outside = card.substring(0, card.indexOf("class=\"last-session-before\""));
-        assertThat(text(element(earlier, "p", "last-session-before-head"))).isEqualTo("Il giorno prima giovedì 24 settembre");
-        String mini = element(earlier, "a", "last-session-mini");
-        assertThat(mini).contains("href=\"/activities/" + before + "\"");
-        assertThat(text(element(mini, "span", "last-session-mini-sub"))).isEqualTo("24 set · 11:35 File .FIT");
-        assertThat(text(element(outside, "span", "record-sub"))).isEqualTo("25 set File .FIT 11:35");
-        assertThat(earlier).as("e in fondo lo storico intero").contains("href=\"/sessions\"");
+        assertThat(Pattern.compile("<details class=\"recent-fold\"").matcher(card).results().count()).isEqualTo(2);
+        String earlier = card.substring(card.indexOf("class=\"recent-row\"", card.indexOf("class=\"recent-row\"") + 1));
+        String face = element(earlier, "summary", "last-session-mini");
+        assertThat(text(element(face, "span", "last-session-mini-sub"))).isEqualTo("24 set · 11:35 File .FIT");
+        assertThat(face).contains("recent-chev");
+        assertThat(earlier).as("aperta, la riga apre l'allenamento").contains("href=\"/activities/" + before + "\"")
+                .contains("recent-open-label");
+        assertThat(card).as("e in fondo lo storico e i record").contains("href=\"/sessions\"").contains("href=\"/storico/record\"");
     }
 
     @Test
-    @DisplayName("due allenamenti il giorno prima: due tessere piccole")
-    void twoWorkoutsAreTwoCards() {
+    @DisplayName("due allenamenti dello stesso giorno: due righe")
+    void twoWorkoutsAreTwoRows() {
         LocaleContextHolder.setLocale(Locale.ITALIAN);
         LastSessionCard one = new LastSessionCard(run(UUID.randomUUID()), 4, WorkoutRating.none(), null);
         String card = TheGymCardAlwaysHasFourTilesTest.renderCard(List.of(
@@ -199,9 +199,8 @@ class TheWorkoutSaysWhereItsDetailsAreTest {
                         new LastSessionCard(run(UUID.randomUUID(), "2026-09-23T07:00:00Z"), 4,
                                 WorkoutRating.none(), null)), List.of())));
 
-        String earlier = card.substring(card.indexOf("class=\"last-session-before\""));
-        assertThat(text(element(earlier, "p", "last-session-before-head"))).endsWith("mercoledì 23 settembre");
-        assertThat(Pattern.compile("class=\"last-session-mini\"").matcher(earlier).results().count()).isEqualTo(2);
+        assertThat(Pattern.compile("class=\"recent-row\"").matcher(card).results().count()).isEqualTo(3);
+        assertThat(card).as("tre righe stanno in una pagina: niente pager").doesNotContain("data-recent-pager");
     }
 
     /** La riga in cima al blocco: dal suo tag d'apertura alla chiusura del div. */

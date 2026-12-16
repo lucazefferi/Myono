@@ -3049,6 +3049,10 @@ informativo senza vendor lock-in.
   > solo sugli allenamenti di oggi: quelli di prima si caricano dalla loro pagina. **E il CrossFit fatto in app ha la mappa
   > dei muscoli**, sulla carta e nella sua pagina, dai blocchi che nominano un esercizio del catalogo. `docs/DECISIONI.md`,
   > 2026-12-13 (11).
+  >
+  > **[v4.811] (2026-12-16)** **Il giorno prima a tessere piccole non c'è più**: la carta è l'elenco delle ultime quindici
+  > attività, cinque per pagina, ogni attività una riga chiusa che si apre con le sue caselle e «Apri l'allenamento ›»; in
+  > fondo «Storico» e «Record» al posto di «Tutti gli allenamenti». `docs/DECISIONI.md`, 2026-12-16 (14).
 - **[v3.12] (2026-09-23) Il menu laterale ha in testata la foto del profilo e il nome** (solo il
   primo, al posto di «MENU»), con l'iniziale quando la foto non c'è; la foto si carica solo quando
   il menu si apre. Le voci di primo livello hanno la loro icona, bianca o nera secondo il tema.
@@ -3817,6 +3821,10 @@ informativo senza vendor lock-in.
 > **[v4.731] (2026-12-06)** **Il consiglio in testa è corto**: il verdetto, poi due o tre punti di una frase sulle aree che contano
 > di più oggi, in 60-120 parole, e la domanda; sostituisce «da tre a sei aree in 200-250 parole» del [v4.587] (`docs/DECISIONI.md`,
 > 2026-12-06 (5)).
+> **[v4.811] (2026-12-16)** **«Attività recenti» è l'elenco delle ultime quindici attività, cinque per pagina** («‹ Più
+> recenti», «1 di 3», «Precedenti ›»): ogni attività è una riga chiusa che si apre toccandola, con le caselle del suo tipo e «Apri
+> l'allenamento ›»; sotto, «Storico» e «Record». Sostituisce «il giorno prima a tessere piccole» del [v4.789]. E «Indietro» da un
+> allenamento aperto dalla Home torna alla scheda, non a un foglio della Home (`docs/DECISIONI.md`, 2026-12-16 (14)).
 > **[v4.769] (2026-12-11)** **I titoli delle sezioni della Home a 15 punti; «Avvia o registra un allenamento» è il solo «+»**
 > nell'angolo di «Attività recenti», sopra la foto; **le note grigie di spiegazione hanno una misura e una distanza sole** (13
 > punti, a 8 da quello che spiegano) (`docs/DECISIONI.md`, 2026-12-11 (5)). Sostituisce «piccolo e su due righe» del [v4.767].
