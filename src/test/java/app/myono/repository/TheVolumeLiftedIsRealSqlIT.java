@@ -117,6 +117,23 @@ class TheVolumeLiftedIsRealSqlIT extends DatabaseIntegrationTestBase {
         assertThat(facts.setsDone()).isEqualTo(3);
     }
 
+    /** «Attività recenti» reads fifteen sessions in one query: the same sum, by session, only the athlete's. */
+    @Test
+    @DisplayName("le quindici sedute di «Attività recenti» si sommano in una query, una riga per seduta")
+    void manySessionsAreSummedInOneQuery() {
+        set(1, "10", "84", true);      // 840
+        set(2, "8-10", "84", true);    // 672
+        set(3, "max", "84", true);     // fuori
+
+        java.util.List<Object[]> rows = sessions.volumesLifted(
+                java.util.List.of(session, UUID.randomUUID()), athlete);
+        assertThat(rows).hasSize(1);
+        assertThat(rows.get(0)[0]).isEqualTo(session);
+        assertThat(new BigDecimal(rows.get(0)[1].toString())).isEqualByComparingTo(new BigDecimal("1512"));
+
+        assertThat(sessions.volumesLifted(java.util.List.of(session), UUID.randomUUID())).isEmpty();
+    }
+
     @Test
     @DisplayName("la seduta di un altro atleta vale zero, non la sua somma")
     void anotherAthletesSessionIsNotReadable() {

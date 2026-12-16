@@ -139,38 +139,29 @@ class DashboardShapeTest {
     }
 
     /**
-     * One day is on the card in full, the day before it in small cards.
+     * The last fifteen activities, five to a page, each one a fold (16/12, Luca: «attività recenti mostra elenco delle ultime 5
+     * attività come in primo screen (compresso), paginato a 5 [...] Ogni attività compressa deve avere comando per espanderla»).
      *
-     * <p>Reported twice from a phone. First the card drew a block per discipline, each one a heading
-     * over a closed fold, so what an athlete met was a list of headings with no figures on it — and
-     * beneath them a second fold held a list of the same workouts again. Then, with that fixed, the
-     * grouping itself was wrong: <i>"deve mostrare solo l'ultima giornata di allenamento e ad
-     * espansione la penultima"</i>.
-     *
-     * <p>So the unit is a day. The last one open with everything on it, the one before it behind a
-     * control that counted, and the history page linked at the foot of that. Since 13/12 the day before is small cards
-     * under its own head, one per workout, with the way to the history under them: nothing to open.
+     * <p>Reported twice from a phone before that. First the card drew a block per discipline, each one a heading over a closed
+     * fold; then the last day was open and the day before behind a fold, then (13/12) small cards. A day still groups the rows,
+     * so a Wednesday of weights and a walk is two rows of one day.
      */
     @Test
-    @DisplayName("the last day is open and the day before is small cards, with nothing folded")
-    void oneDayIsOpenAndTheDayBeforeIsSmallCards() throws IOException {
+    @DisplayName("fifteen activities in pages of five, each a fold, with the history and the records under them")
+    void fifteenActivitiesInPagesOfFive() throws IOException {
         String fragment = read(LAST_SESSION);
 
         assertThat(fragment)
-                .as("two days, and the first drawn as big blocks")
-                .contains("latest=${trainingDays[0]}")
-                .contains("th:each=\"done : ${latest.sessions()}\"");
-        // Counted on the opening tag with its class, not on the word: the comments explain why the folds went.
-        assertThat(count(fragment, "<details class="))
-                .as("no disclosure on the card since 13/12: the day before is small cards")
-                .isZero();
-        assertThat(fragment)
-                .contains("th:each=\"done : ${earlier.sessions()}\"")
-                .contains("last-session :: miniBlock");
+                .contains("RecentActivity).pagesOf(trainingDays, T(app.myono.service.LastSessionsService).A_PAGE)")
+                .contains("th:each=\"page, pageAt : ${pages}\"")
+                .contains("th:each=\"row : ${page}\"");
+        // Counted on the opening tag with its class, not on the word: the comments explain why the folds went and came back.
+        assertThat(count(fragment, "<details class=\"recent-fold\""))
+                .as("a race and a workout, each a fold").isEqualTo(2);
         assertThat(fragment)
                 .as("the second list of recent workouts went with the old shape")
                 .doesNotContain("recentActivities")
-                .contains("@{/sessions}");
+                .contains("@{/sessions}").contains("@{/storico/record}");
     }
 
     private static int count(String haystack, String needle) {

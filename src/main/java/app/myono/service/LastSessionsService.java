@@ -27,7 +27,8 @@ import app.myono.repository.ActivityQueryRepository;
 import app.myono.repository.WorkoutSessionRepository;
 
 /**
- * The last-session card's contents: the last day the athlete trained, and the day before it.
+ * The «Attività recenti» card's contents: the last fifteen activities, grouped by the athlete's day, newest first. The
+ * page draws them five to a page, each one a fold (16/12; until then the last day open and the day before small cards).
  *
  * <p>A day, not a discipline. This was one workout — the newest of all of them — then the newest in
  * each sport, and the athlete reported the second version from his phone: three headings, one per
@@ -59,30 +60,23 @@ public class LastSessionsService {
     /**
      * How far back to look for the last day trained.
      *
-     * <p>Thirty days. Without a window a single hike in April would sit on the dashboard for ever
-     * under "last session", which is the opposite of what the card is for; with one, an athlete who
-     * stops training sees the card empty itself rather than keep showing a month-old day as though
-     * it were news.
+     * <p>Ninety days since 16/12, so that fifteen activities fit for somebody who trains twice a week (thirty until
+     * then, for two days). Without a window a single hike of last year would sit on the dashboard for ever; with one,
+     * an athlete who stops training sees the card empty itself.
      */
-    static final int WINDOW_DAYS = 30;
+    static final int WINDOW_DAYS = 90;
 
     /**
-     * How many days to draw.
-     *
-     * <p>Two: the last one and the one before it, which is exactly what was asked for. Any more and
-     * the card stops being "what did I just do" and becomes the history page that is already one tap
-     * below it.
+     * How many activities the card holds, races included (16/12, Luca: «elenco delle ultime 5 attività [...] paginato a 5 e
+     * permette di tornare indietro alle ultime 15 attività (3 pagine in tutto)»). Until then two days.
      */
-    static final int DAYS_SHOWN = 2;
+    public static final int SHOWN = 15;
 
-    /**
-     * The most rows to read before grouping.
-     *
-     * <p>A guard, not a page size. Two days of training is a handful of rows; this only bites for an
-     * athlete who logged dozens in a single day, and it bites by truncating that day rather than by
-     * failing. Read generously enough that the second day is always complete.
-     */
-    static final int ROWS_READ = 40;
+    /** The activities on one page of the card. */
+    public static final int A_PAGE = 5;
+
+    /** The most rows to read: the activities shown, and no more, newest first. */
+    static final int ROWS_READ = SHOWN;
 
     private final ActivityQueryRepository activities;
     private final WorkoutSessionRepository sessions;
@@ -113,7 +107,7 @@ public class LastSessionsService {
     }
 
     /**
-     * The last day the athlete trained or raced and the one before it, newest first.
+     * The days of the last fifteen activities - workouts, races and tests that have ended - newest first.
      *
      * @param now    the athlete's moment, the one the whole page reads: a race of today belongs to
      *               the card once it has ended, and only the hour can say so
@@ -148,19 +142,17 @@ public class LastSessionsService {
         // Insertion-ordered, and the query is already newest-first, so the days come out newest
         // first and each day's workouts keep that order inside it.
         Map<LocalDate, List<LastSessionCard>> byDay = new LinkedHashMap<>();
-        for (ActivitySummary workout : activities.since(userId, since, ROWS_READ)) {
+        List<ActivitySummary> read = activities.since(userId, since, ROWS_READ);
+        Map<UUID, Integer> lifted = volumesIn(userId, read);
+        for (ActivitySummary workout : read) {
             LocalDate day = workout.startTime().atZone(zone).toLocalDate();
-            if (!byDay.containsKey(day) && byDay.size() == DAYS_SHOWN) {
-                // A third day. Everything after it is older still, so there is nothing left to read.
-                break;
-            }
             byDay.computeIfAbsent(day, key -> new ArrayList<>()).add(new LastSessionCard(
                     workout,
                     zoneBounds == null ? null : workout.zoneOf(zoneBounds),
                     // Il voto scritto prima del 02/12, se c'è: da allora non se ne chiedono più (Luca: «voto non si calcola
                     // più»), e al suo posto sull'allenamento in cima c'è «Valuta questo allenamento».
                     app.myono.dto.WorkoutRating.of(workout.effectiveness()),
-                    volumeIn(userId, workout),
+                    workout.inAppSessionId() == null ? null : lifted.getOrDefault(workout.inAppSessionId(), 0),
                     RestingMetabolism.activeKcal(workout.calories(), workout.durationSeconds(), profile)));
         }
 
@@ -174,12 +166,11 @@ public class LastSessionsService {
             racesByDay.computeIfAbsent(race.eventOn(), key -> new ArrayList<>()).add(race);
         }
 
-        // The two newest days of either. The third workout day was never read, and it cannot be one
-        // of the two: there are already two newer days than it.
+        // The days of either, newest first, as far as SHOWN activities go (cut below, once the races have taken their run).
         TreeSet<LocalDate> days = new TreeSet<>(Comparator.reverseOrder());
         days.addAll(byDay.keySet());
         days.addAll(racesByDay.keySet());
-        List<LocalDate> shown = days.stream().limit(DAYS_SHOWN).toList();
+        List<LocalDate> shown = List.copyOf(days);
 
         // The results of the races drawn, in one query, and none when no race is drawn.
         List<UUID> drawn = shown.stream()
@@ -205,7 +196,24 @@ public class LastSessionsService {
             }
             drawnDays.add(new TrainingDay(day, List.copyOf(sessions), List.copyOf(races)));
         }
-        return drawnDays;
+        return upTo(drawnDays, SHOWN);
+    }
+
+    /** The days cut at {@code most} activities, races first on their day as the card draws them. */
+    static List<TrainingDay> upTo(List<TrainingDay> days, int most) {
+        List<TrainingDay> kept = new ArrayList<>();
+        int left = most;
+        for (TrainingDay day : days) {
+            if (left <= 0) {
+                break;
+            }
+            List<FinishedRace> races = day.races().stream().limit(left).toList();
+            left -= races.size();
+            List<LastSessionCard> sessions = day.sessions().stream().limit(Math.max(0, left)).toList();
+            left -= sessions.size();
+            kept.add(new TrainingDay(day.day(), sessions, races));
+        }
+        return kept;
     }
 
     /**
@@ -284,21 +292,19 @@ public class LastSessionsService {
     }
 
     /**
-     * Il tonnellaggio della seduta, arrotondato al chilo.
-     *
-     * <p>Al chilo perché e' quello che si legge: «9.480 kg» e non «9.480,25». I mezzi chili dei
-     * manubri contano nella somma e spariscono solo quando la si stampa.
-     *
-     * <p>Null per un allenamento che non e' una seduta tracciata qui: un'ora di corsa non ha un
-     * tonnellaggio, e zero direbbe che ne ha uno pari a zero.
+     * Il tonnellaggio di ogni seduta tracciata qui fra quelle lette, arrotondato al chilo, in una lettura sola (16/12: con
+     * quindici attività sulla carta, una query per riga). Al chilo perché è quello che si legge: «9.480 kg».
      */
-    private Integer volumeIn(UUID userId, ActivitySummary workout) {
-        if (workout.inAppSessionId() == null) {
-            return null;
+    private Map<UUID, Integer> volumesIn(UUID userId, List<ActivitySummary> read) {
+        List<UUID> tracked = read.stream().map(ActivitySummary::inAppSessionId).filter(java.util.Objects::nonNull).toList();
+        if (tracked.isEmpty()) {
+            return Map.of();
         }
-        java.math.BigDecimal lifted = sessions.volumeLifted(workout.inAppSessionId(), userId);
-        return lifted == null ? 0
-                : lifted.setScale(0, java.math.RoundingMode.HALF_UP).intValue();
+        Map<UUID, Integer> volumes = new java.util.HashMap<>();
+        for (Object[] row : sessions.volumesLifted(tracked, userId)) {
+            volumes.put((UUID) row[0], ((java.math.BigDecimal) row[1]).setScale(0, java.math.RoundingMode.HALF_UP).intValue());
+        }
+        return volumes;
     }
 
     /** The flames the athlete's followers gave the workouts drawn (14/12), in one read for the whole card. */

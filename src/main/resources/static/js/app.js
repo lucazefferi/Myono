@@ -14177,3 +14177,36 @@ document.addEventListener('toggle', function (event) {
     });
   }, { capture: true, passive: true });
 })();
+
+/*
+ * «Attività recenti» a pagine (16/12, Luca: «paginato a 5 e permette di tornare indietro alle ultime 15 attività (3 pagine in
+ * tutto)»). The server writes the three pages and lights the first; a step lights the next or the one before, writes «2 di 3»
+ * from the words it left on the pager (%N%, %OF%), dims the step that has no page beyond it and brings the top of the card
+ * into view when it is above the screen.
+ * One listener on the document, so the home that arrives without reloading is covered by itself.
+ */
+(function () {
+  document.addEventListener('click', function (event) {
+    var step = event.target instanceof Element ? event.target.closest('[data-recent-step]') : null;
+    if (!step) return;
+    var card = step.closest('.last-session');
+    var pages = card ? Array.prototype.slice.call(card.querySelectorAll('[data-recent-page]')) : [];
+    if (pages.length < 2) return;
+    event.preventDefault();
+    var at = pages.findIndex(function (page) { return page.classList.contains('is-on'); });
+    var to = Math.min(pages.length - 1, Math.max(0, (at < 0 ? 0 : at) + Number(step.getAttribute('data-recent-step'))));
+    if (to === at) return;
+    pages.forEach(function (page, i) { page.classList.toggle('is-on', i === to); });
+    var pager = step.closest('[data-recent-pager]');
+    var count = pager ? pager.querySelector('[data-recent-count]') : null;
+    var said = pager ? pager.getAttribute('data-recent-said') : null;
+    if (count && said) count.textContent = said.replace('%N%', String(to + 1)).replace('%OF%', String(pages.length));
+    if (pager) pager.querySelectorAll('[data-recent-step]').forEach(function (link) {
+      var edge = Number(link.getAttribute('data-recent-step')) < 0 ? to === 0 : to === pages.length - 1;
+      link.classList.toggle('is-edge', edge);
+      if (edge) link.setAttribute('aria-disabled', 'true'); else link.removeAttribute('aria-disabled');
+    });
+    var top = card.getBoundingClientRect().top;
+    if (top < 0) window.scrollTo({ top: window.scrollY + top - 96, behavior: 'instant' });
+  });
+})();

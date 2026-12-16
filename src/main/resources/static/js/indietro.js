@@ -115,9 +115,20 @@
     return n >= 2 && pila[n - 1] === pagina ? pila[n - 2] : null;
   }
 
+  /** The stack after the page in view changed its address in place (a tab of the home): the top follows it. */
+  function rinomina(pila, prima, dopo) {
+    var n = pila.length;
+    if (!n || pila[n - 1] !== prima) {
+      return pila.slice();
+    }
+    var nuova = pila.slice();
+    nuova[n - 1] = dopo;
+    return nuova;
+  }
+
   if (typeof module === 'object' && module.exports) {
     module.exports = { chiave: chiave, arriva: arriva, precedente: precedente, sostituisci: sostituisci, gesto: gesto,
-      dalBordo: dalBordo, tornaA: tornaA, TETTO: TETTO };
+      dalBordo: dalBordo, tornaA: tornaA, rinomina: rinomina, TETTO: TETTO };
     return;
   }
 
@@ -152,6 +163,12 @@
   function registra() {
     scrivi(arriva(leggi(), qui()));
   }
+
+  // 16/12, Luca: back from a workout opened in «Attività recenti» landed on Alimentazione, the tab of the address the home
+  // had arrived with. A page that rewrites its own address calls this with the address of before.
+  window.myonoBackRename = function (prima) {
+    scrivi(rinomina(leggi(), chiave(prima, deiFogli()), qui()));
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', registra);

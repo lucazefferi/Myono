@@ -1,19 +1,10 @@
 <!DOCTYPE html>
 <!--
-  The last day the athlete trained, and the day before it behind one control.
+  «Attività recenti»: the last fifteen activities, five to a page, each one a fold (16/12; until then the last day open and
+  the day before small cards).
 
-  A DAY, not a discipline, and that distinction is the whole card. It drew a block per sport - the
-  newest run, the newest gym session, the newest walk - and Davide reported it: "deve mostrare solo
-  l'ultima giornata di allenamento e ad espansione la penultima". A day is how training is
-  remembered. "Yesterday I ran" and "Wednesday, weights and a walk" are the two things somebody
-  wants back from this card, and the per-discipline version could say neither: on a Wednesday of
-  weights and a walk it drew two blocks that read as two separate answers, and it silently dropped
-  the second run of a day.
-
-  So: the last day open, whole, with every workout on it and no control over any of them, because a
-  fold on the thing the card is named after is a fold nobody wants closed. The day before it is
-  inside one <details> that says which day it is and counts what it holds. Which rows fall on which
-  day is worked out in the athlete's own zone - see LastSessionsService.
+  Workouts are grouped by the athlete's day before they are counted - a Wednesday of weights and a walk is two rows of the same
+  day, not two answers - and which rows fall on which day is worked out in the athlete's own zone (LastSessionsService).
 
   The small line under each workout's name says the source rather than "synced". An athlete who uses
   both the phone and file uploads wants to know which of the two brought this one in - that is what tells
@@ -25,82 +16,73 @@
 <section th:fragment="lastSession" class="card last-session" id="last-session"
          th:if="${!#lists.isEmpty(trainingDays)}"
          th:with="latest=${trainingDays[0]},
-                  earlier=${#lists.size(trainingDays) > 1 ? trainingDays[1] : null}">
-
-    <!--/* No eyebrow since 11/12 (Luca: «Togli la scritta ultimo allenamento, giorno, già la data ce l'ha sulla scheda»):
-         each workout's row says its day and time, and the workout is one framed card. */-->
+                  pages=${T(app.myono.dto.RecentActivity).pagesOf(trainingDays, T(app.myono.service.LastSessionsService).A_PAGE)}">
 
     <!--/*
-      Every workout of that day, open. The locals go on a wrapping block: th:replace has the higher
-      precedence of the two and would pull the fragment in before th:with ran.
+      The last fifteen activities, five to a page (16/12, Luca: «attività recenti mostra elenco delle ultime 5 attività come
+      in primo screen (compresso), paginato a 5 e permette di tornare indietro alle ultime 15 attività (3 pagine in tutto).
+      Ogni attività compressa deve avere comando per espanderla e si vedono i dettagli»). Until then the last day was open
+      and the day before small cards.
 
-      The loop variable is "done" and not "session", which is what it was first: Thymeleaf binds
-      ${session} to the HTTP session as one of its own context objects, so the name silently resolves
-      to something else and every block renders empty. ReservedTemplateVariableTest catches it, which
-      is the only reason this is a comment rather than a bug report.
+      Every row is a fold: the small card is its face, and open it shows the workout whole (sessionBlock, raceBlock), whose
+      row keeps share, charts and the X. The three pages are all in the markup: without a script they are one list, with
+      it one page at a time (app.js, «Attività recenti a pagine»). The loop variable is "done" and never "session"
+      (ReservedTemplateVariableTest).
     */-->
-    <!--/* Le gare finite quel giorno vengono prima (04/10, «le gare completate devono apparire in
-         allenamenti»): la domenica della mezza si ricorda per la mezza, anche quando l'orologio ha
-         registrato la corsa sotto. */-->
-    <th:block th:each="race : ${latest.races()}">
-        <th:block th:with="raced=${race}, withDate=true">
-            <th:block th:replace="~{fragments/last-session :: raceBlock}"></th:block>
-        </th:block>
-    </th:block>
-    <!--/* `assessHere`: l'allenamento in cima, di cui parla «Valuta questo allenamento» (02/12): la sua quarta casella è il
-         bottone (fourthTile). */-->
-    <th:block th:each="done, doneAt : ${latest.sessions()}">
-        <th:block th:with="block=${done}, assessHere=${doneAt.first}">
-            <th:block th:replace="~{fragments/last-session :: sessionBlock}"></th:block>
-        </th:block>
-    </th:block>
-
-    <!--/* Chi usa un Garmin aspetta che Garmin Connect si aggiorni (30/11, Luca: «deve solo dire apri Garmin Connect e aspetta
-         che ricarichi per mandare l'allenamento a Myono»). L'orologio carica sui server Garmin, e sul telefono l'allenamento
-         arriva solo quando l'app Garmin Connect lo scarica: finche' non la si apre, qui non arriva niente, e Strava si'. Solo
-         nell'app: dal browser il telefono non si legge. */-->
-    <p class="muted last-session-garmin" th:if="${nativeApp == true}" th:text="#{phone.garminHint}">Using a Garmin?</p>
-
-    <!--/* SUBITO SOTTO L'ULTIMA SEDUTA, SOPRA «IL GIORNO PRIMA» (Davide, 22/11: «Il commento nella home deve stare sopra alla
-         carta che dice [...] la volta precedente»): il commento è di questa seduta, e sotto al giorno prima si leggeva come suo. */-->
-    <!--/*
-      The coach on this workout. Not a reading of what happened - the nightly job writes one of those
-      as memory, in the third person, and printing it here made the card say "the athlete has
-      completed 59% of the sessions planned this week" under a single run. This is what to do next,
-      in the tone the athlete chose.
-    */-->
-    <!--/* Dal 01/12 il commento si scrive solo con il bottone (Luca: «si scrive solo quando l'utente clicca per avere una
-         valutazione sull'allenamento preciso»), nella spesa dell'atleta. Dal 02/12 il bottone è la quarta casella dell'allenamento in cima
-         (fourthTile), e la valutazione arriva qui, sotto le caselle; resta per richiederla dopo i giri o lo sforzo detto. */-->
-    <th:block th:replace="~{fragments/box-comment :: forBox('LAST_SESSION')}"></th:block>
-    <!--/* Sotto il commento non c'è più la richiesta degli screenshot (28/11, Luca: tolta, con la tessera del caricamento
-         che dice «del dispositivo»): dal 22/11 c'era per l'ultimo allenamento con la sola distanza, il tempo e il passo, e
-         ripeteva quello che la tessera sopra fa già. */-->
-    <!--/* The day before as small cards, one per workout (13/12, Luca: «L'allenamento precedente così fa schifo, sistema con
-         icona, disciplina, data e anteprima palestra o corsa»): the sport, its name, day · time · source on one line and the
-         preview on the right - the silhouettes of a gym workout, the heart line of the others. No fold: it was a row that
-         opened the same big blocks as the day on top. Share and the X are on the workout's page. */-->
-    <div class="last-session-before" th:if="${earlier != null}">
-        <p class="last-session-before-head"><span th:text="#{lastSession.before}">The day before</span>
-            <span class="last-session-before-day"
-                  th:text="${when.formatDate(earlier.day(), 'EEEE d MMMM')}">Thursday 24 September</span></p>
-        <th:block th:each="race : ${earlier.races()}">
-            <th:block th:with="raced=${race}">
-                <th:block th:replace="~{fragments/last-session :: miniRace}"></th:block>
-            </th:block>
-        </th:block>
-        <th:block th:each="done : ${earlier.sessions()}">
-            <th:block th:with="block=${done}">
-                <th:block th:replace="~{fragments/last-session :: miniBlock}"></th:block>
-            </th:block>
-        </th:block>
-        <!--/* Straight to the full history, which is where the rest of them are. */-->
-        <a class="btn btn-secondary last-session-all" th:href="@{/sessions}"
-           th:text="#{lastSession.allHistory}">All workouts</a>
+    <div class="recent-pages" data-recent-pages>
+        <ol class="recent-page" th:each="page, pageAt : ${pages}" th:classappend="${pageAt.first} ? 'is-on'"
+            th:attr="data-recent-page=${pageAt.index}">
+            <li class="recent-row" th:each="row : ${page}">
+                <th:block th:if="${row.isRace()}">
+                    <details class="recent-fold" th:with="raced=${row.race()}, withDate=true">
+                        <summary class="last-session-mini">
+                            <th:block th:replace="~{fragments/last-session :: miniRaceFace}"></th:block>
+                            <span class="recent-chev" aria-hidden="true"><th:block th:replace="~{fragments/icons :: icon('chev-right')}"></th:block></span>
+                        </summary>
+                        <th:block th:replace="~{fragments/last-session :: raceBlock}"></th:block>
+                    </details>
+                </th:block>
+                <th:block th:unless="${row.isRace()}">
+                    <!--/* `assessHere`: the newest workout, the one «Valuta questo allenamento» is about (02/12); `loadHere`:
+                         the upload of a screen or a .FIT only on the newest day, whose sheets are below. */-->
+                    <details class="recent-fold"
+                             th:with="block=${row.session()}, done=${row.session()}, assessHere=${row.first()}, loadHere=${row.newestDay()}">
+                        <summary class="last-session-mini">
+                            <th:block th:replace="~{fragments/last-session :: miniFace}"></th:block>
+                            <span class="recent-chev" aria-hidden="true"><th:block th:replace="~{fragments/icons :: icon('chev-right')}"></th:block></span>
+                        </summary>
+                        <th:block th:replace="~{fragments/last-session :: sessionBlock}"></th:block>
+                    </details>
+                    <!--/* The coach on the newest workout, under its row and outside the fold: what «Valuta» wrote stays in
+                         view with the row closed (01/12: written only when the athlete asks). */-->
+                    <th:block th:if="${row.first()}">
+                        <th:block th:replace="~{fragments/box-comment :: forBox('LAST_SESSION')}"></th:block>
+                    </th:block>
+                </th:block>
+            </li>
+        </ol>
     </div>
 
-    <!--/* The sheets of «Carica screen o file .FIT», one per workout of the day on top: the small cards of the day before
-         have no upload (13/12), it is on the workout's page. */-->
+    <!--/* One page at a time: the words come from the server, the script only puts the numbers in (%N%, %OF%). */-->
+    <nav class="history-pager recent-pager" th:if="${#lists.size(pages) > 1}" data-recent-pager
+         th:with="said=#{lastSession.page('%N%', '%OF%')}"
+         th:attr="data-recent-said=${said}, aria-label=#{lastSession.pages}">
+        <a href="#last-session" data-recent-step="-1" class="is-edge" aria-disabled="true" th:text="#{lastSession.newer}">Newer</a>
+        <span class="muted" data-recent-count th:text="#{lastSession.page(1, ${#lists.size(pages)})}">1 of 3</span>
+        <a href="#last-session" data-recent-step="1" th:text="#{lastSession.older}">Older</a>
+    </nav>
+
+    <!--/* Straight to the history and the records (16/12, Luca: «Comando diretto per storico e record in questa pagina»). */-->
+    <div class="recent-links">
+        <a class="btn btn-secondary" th:href="@{/sessions}" th:text="#{lastSession.history}">History</a>
+        <a class="btn btn-secondary" th:href="@{/storico/record}" th:text="#{lastSession.records}">Records</a>
+    </div>
+
+    <!--/* Chi usa un Garmin aspetta che Garmin Connect si aggiorni (30/11, Luca: «deve solo dire apri Garmin Connect e aspetta
+         che ricarichi per mandare l'allenamento a Myono»). Solo nell'app: dal browser il telefono non si legge. */-->
+    <p class="muted last-session-garmin" th:if="${nativeApp == true}" th:text="#{phone.garminHint}">Using a Garmin?</p>
+
+    <!--/* The sheets of «Carica screen o file .FIT», one per workout of the newest day: only those offer the upload. */-->
     <th:block th:each="done : ${latest.sessions()}">
         <th:block th:replace="~{fragments/last-session :: addDataSheet(${done.activity().id()},
                   ${done.activity().sportType()}, ${done.activity().startTime()}, '/dashboard#last-session', null)}"></th:block>
@@ -115,12 +97,10 @@
                isYesterday=${today != null and when.isOn(moment, today.minusDays(1))}"
       th:text="${isToday} ? #{lastSession.today} : (${isYesterday} ? #{lastSession.yesterday} : ${when.format(moment, 'd MMM')})">Today</span>
 
-<!--/*
-  A workout of the day before as a small card (13/12): the sport, the name, day · time · source on one line, and on the right
-  the preview - the flat silhouettes of the muscles, or the heart line - when there is one. The whole card opens the workout,
-  like the name of the big one. It reads `block` (LastSessionCard) from the context.
-*/-->
-<a th:fragment="miniBlock" class="last-session-mini" th:href="@{${block.detailsHref()}}">
+<!--/* The face of a row of «Attività recenti», closed (13/12 as a small card, 16/12 as a fold): the sport, the name, day · time
+     · source, and on the right the preview - the flat silhouettes of the muscles, or the heart line - and the flames. It reads
+     `block` (LastSessionCard) from the context. */-->
+<th:block th:fragment="miniFace">
     <span class="last-session-ico sport-ink" th:attr="data-sport=${block.sportSuffix()}">
         <th:block th:replace="~{fragments/icons :: icon(${block.iconName()})}"></th:block>
     </span>
@@ -151,11 +131,11 @@
           th:classappend="${given == 0} ? 'is-zero'" th:attr="aria-label=#{fire.count(${given})}">
         <th:block th:replace="~{fragments/icons :: icon('flame')}"></th:block><th:block th:if="${given > 0}" th:text="${given}">3</th:block>
     </span>
-</a>
+</th:block>
 
-<!--/* A race or a test of the day before, as the same small card (13/12): it opens its result, like the big row; on the
-     right the time written, when there is one. It reads `raced` (FinishedRace) from the context. */-->
-<a th:fragment="miniRace" class="last-session-mini" th:href="@{/programma(risultato=${raced.event().id()})} + '#gare'">
+<!--/* The face of a race or a test, closed: on the right the time written, when there is one. It reads `raced`
+     (FinishedRace) from the context. */-->
+<th:block th:fragment="miniRaceFace">
     <span class="last-session-ico sport-ink" th:attr="data-sport=${raced.event().sportSuffix()}">
         <th:block th:replace="~{fragments/icons :: icon('race-flag')}"></th:block>
     </span>
@@ -169,7 +149,7 @@
         </span>
     </span>
     <span class="last-session-mini-time" th:if="${raced.time() != null}" th:text="${raced.time()}">1:42:07</span>
-</a>
+</th:block>
 
 <!--/*
   La quarta casella di un allenamento (02/12, Luca: «Box valutazione allenamento fallo diventare bottone con simbolo AI
@@ -199,7 +179,7 @@
 </th:block>
 
 <!--/*
-  One workout of the day on top: its row, and its figures. The day before draws small cards instead (miniBlock, 13/12).
+  One workout open in «Attività recenti»: its row, and its figures.
 */-->
 <div th:fragment="sessionBlock" class="last-session-block">
 
@@ -236,6 +216,9 @@
              25/09). La cartolina e la X lavorano invece sull'id dell'attivita', che e' quello che
              toccano. */-->
         <a class="record-open" th:href="@{${block.detailsHref()}}">
+            <!--/* Inside an open row of «Attività recenti» the name is on the fold's face: the link says what it does. */-->
+            <span class="recent-open-label"><th:block th:text="#{lastSession.open}">Open the workout</th:block>
+                <th:block th:replace="~{fragments/icons :: icon('chev-right')}"></th:block></span>
             <!--/* La sagoma della disciplina, nell'accento: "le icone delle discipline devono avere il
                  colore dell'accento ovunque, tranne nel calendario mensile". Senza la casella da 40
                  delle righe dello storico, come nel mock A: la casella toglieva al nome i punti che
@@ -429,7 +412,9 @@
     <th:block th:with="fire=${block.fires() != null} ? ${block.fires()} : ${T(app.myono.dto.WorkoutFires).NONE}">
         <p th:replace="~{fragments/follow-workouts :: fireSeen}"></p>
     </th:block>
-    <div th:replace="~{fragments/last-session :: workoutLoad(${block.activity().id()}, '/dashboard')}"></div>
+    <th:block th:if="${loadHere != false}">
+        <div th:replace="~{fragments/last-session :: workoutLoad(${block.activity().id()}, '/dashboard')}"></div>
+    </th:block>
 </div>
 
 

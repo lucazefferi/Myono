@@ -148,23 +148,22 @@ class TrainingDayGroupingTest {
     }
 
     /**
-     * Two days and no more, however much is behind them.
-     *
-     * <p>The card is "what did I just do". The rest of the history is /sessions, one tap below it,
-     * and a card that keeps growing is the history page drawn twice.
+     * Fifteen activities and no more, however much is behind them (16/12, Luca: «tornare indietro alle ultime 15 attività
+     * (3 pagine in tutto)»). The rest of the history is /sessions, one tap below the list. Until 16/12 the card was two days.
      */
     @Test
-    @DisplayName("only the last day and the one before it are drawn")
-    void theThirdDayIsNotOnTheCard() {
-        List<TrainingDay> days = serviceReading(
-                at("2026-08-15T18:00", "RUNNING"),
-                at("2026-08-14T18:00", "STRENGTH"),
-                at("2026-08-13T18:00", "CYCLING"),
-                at("2026-08-12T18:00", "RUNNING")).forAthlete(ATHLETE, NOW, List.of());
+    @DisplayName("only the last fifteen activities are drawn, newest day first")
+    void onlyTheLastFifteenAreDrawn() {
+        ActivitySummary[] rows = new ActivitySummary[17];
+        for (int i = 0; i < rows.length; i++) {
+            rows[i] = at(LocalDate.of(2026, 8, 15).minusDays(i) + "T18:00", i % 2 == 0 ? "RUNNING" : "STRENGTH");
+        }
 
-        assertThat(days).hasSize(2);
-        assertThat(days).extracting(TrainingDay::day)
-                .containsExactly(LocalDate.of(2026, 8, 15), LocalDate.of(2026, 8, 14));
+        List<TrainingDay> days = serviceReading(rows).forAthlete(ATHLETE, NOW, List.of());
+
+        assertThat(days.stream().mapToInt(TrainingDay::count).sum()).isEqualTo(LastSessionsService.SHOWN);
+        assertThat(days.get(0).day()).isEqualTo(LocalDate.of(2026, 8, 15));
+        assertThat(days.get(days.size() - 1).day()).isEqualTo(LocalDate.of(2026, 8, 1));
     }
 
     /**
@@ -206,8 +205,7 @@ class TrainingDayGroupingTest {
 
     /**
      * Luca, 04/10: «le gare completate devono apparire in allenamenti». The Sunday of the half marathon
-     * is a day of the card even when no watch recorded it, and it pushes the older workout day out,
-     * as a newer workout would.
+     * is a day of the card even when no watch recorded it, newest first, as a newer workout would be.
      */
     @Test
     @DisplayName("a finished race is a day of the card, with its result, even with no workout on it")
@@ -221,7 +219,7 @@ class TrainingDayGroupingTest {
                 at("2026-08-11T18:00", "STRENGTH")).forAthlete(ATHLETE, NOW, List.of(half));
 
         assertThat(days).extracting(TrainingDay::day)
-                .containsExactly(LocalDate.of(2026, 8, 15), LocalDate.of(2026, 8, 13));
+                .containsExactly(LocalDate.of(2026, 8, 15), LocalDate.of(2026, 8, 13), LocalDate.of(2026, 8, 11));
         assertThat(days.get(0).sessions()).isEmpty();
         assertThat(days.get(0).count()).isEqualTo(1);
         FinishedRace race = days.get(0).races().get(0);
@@ -273,7 +271,7 @@ class TrainingDayGroupingTest {
 
     /**
      * Only what has ended, by the hour: tonight's race at nine is still ahead at eight. Neither a date
-     * that is not a race or a test, nor a race older than the card's thirty days.
+     * that is not a race or a test, nor a race older than the card's window.
      */
     @Test
     @DisplayName("a race still ahead, a date that is not a race and an old race are not on the card")
@@ -281,7 +279,7 @@ class TrainingDayGroupingTest {
         when(results.byEvent(eq(ATHLETE), any())).thenReturn(java.util.Map.of());
         AthleteEventView tonight = marked(EventKind.RACE, "2026-08-16", "21:00", 60);
         AthleteEventView comingBack = marked(EventKind.RETURN, "2026-08-14", null, null);
-        AthleteEventView longAgo = marked(EventKind.RACE, "2026-07-10", "09:00", 60);
+        AthleteEventView longAgo = marked(EventKind.RACE, "2026-04-10", "09:00", 60);
         AthleteEventView test = marked(EventKind.TEST, "2026-08-12", "07:00", 30);
 
         List<TrainingDay> days = serviceReading().forAthlete(ATHLETE, NOW,
@@ -292,12 +290,12 @@ class TrainingDayGroupingTest {
         assertThat(days.get(0).races()).extracting(race -> race.event().id()).containsExactly(test.id());
     }
 
-    /** The results are read once, and only for the races drawn: a race behind two newer days costs nothing. */
+    /** The results are read once, and only for the races drawn: a race older than the window costs nothing. */
     @Test
     @DisplayName("the results are read in one query, for the races on the card only")
     void theResultsAreReadOnceForTheRacesDrawn() {
         AthleteEventView drawn = marked(EventKind.RACE, "2026-08-15", "09:30", 120);
-        AthleteEventView behind = marked(EventKind.RACE, "2026-08-01", "09:30", 120);
+        AthleteEventView behind = marked(EventKind.RACE, "2026-04-01", "09:30", 120);
         when(results.byEvent(eq(ATHLETE), any())).thenReturn(java.util.Map.of());
 
         serviceReading(at("2026-08-14T18:00", "RUNNING")).forAthlete(ATHLETE, NOW, List.of(drawn, behind));

@@ -113,3 +113,11 @@ test('a link that knows its way back takes the place of the page below, and the 
 test('with nothing below, the link is followed and the pile is left as it is', () => {
   assert.deepEqual(indietro.tornaA(['/piani/proposta'], '/piani/proposta', '/piani/nuovo?riprendi='), ['/piani/proposta']);
 });
+
+test('a page that changes its address in place takes the top of the stack with it', () => {
+  assert.deepEqual(indietro.rinomina(['/planned', '/dashboard?pasto'], '/dashboard?pasto', '/dashboard?tab=allenamenti'),
+    ['/planned', '/dashboard?tab=allenamenti']);
+  assert.deepEqual(indietro.rinomina(['/planned', '/sessions/3'], '/dashboard?pasto', '/dashboard?tab=feed'),
+    ['/planned', '/sessions/3'], 'only the page on top');
+  assert.deepEqual(indietro.rinomina([], '/dashboard', '/dashboard?tab=feed'), []);
+});

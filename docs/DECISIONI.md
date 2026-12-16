@@ -685,6 +685,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-13 (11) — «Attività recenti» ridisegnata: una riga giorno · fonte · ora, il giorno prima a tessere piccole con l'anteprima, e la mappa dei muscoli anche sul CrossFit
 - 2026-12-16 (12) — La mappa dei muscoli conta le ripetizioni, non i chili: la forza pesante non oscura più il lavoro leggero
 - 2026-12-16 (13) — Il commento del coach sta nella carta di «Quanto hai spinto?»: toccata la scala resta lui, non «Segnato…»
+- 2026-12-16 (14) — «Attività recenti» è un elenco delle ultime quindici, cinque per pagina, ogni attività una riga che si apre; «Indietro» da un allenamento torna lì
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
 
 ### Nutrizione, peso, check-up e salute
@@ -62732,3 +62733,37 @@ dopo, la carta ha solo il commento. «Muscoli al lavoro» non lo porta più. Una
 dopo il tocco non ha più la carta. Sulla Home il tocco dice ancora «Segnato…», che lì non ha un commento accanto.
 
 **Prove.** `TheCommentSitsWhereTheEffortWasTest`, rossa prima della correzione.
+
+## 2026-12-16 (14) — «Attività recenti» è un elenco delle ultime quindici, cinque per pagina, ogni attività una riga che si apre; «Indietro» da un allenamento torna lì
+
+Luca, 16/12, con due catture e un video: *«Da ora in poi attività recenti mostra elenco delle ultime 5 attività come in primo
+screen (compresso), paginato a 5 e permette di tornare indietro alle ultime 15 attività (3 pagine in tutto). Ogni attività
+compressa deve avere comando per espanderla e si vedono i dettagli come nella seconda attività [...] Comando diretto per storico
+e record in questa pagina. E sistema il problema che tornando indietro dall'apertura di un allenamento rimanda a una pagina di
+alimentazione senza cartiglio sopra»*; poi *«Più margine tra le varie sedute compresse»*.
+
+**Prima.** La carta aveva gli allenamenti di oggi aperti e il giorno prima a tessere piccole (2026-12-13 (11)), e niente oltre.
+E «Indietro» da un allenamento aperto dalla scheda tornava a `/dashboard?pasto`: la pila delle pagine (`indietro.js`) aveva in
+cima l'indirizzo con cui la Home era arrivata, e il tocco su un cartiglio lo riscriveva con `replaceState` senza dirlo alla pila;
+in più `addressOf` (`home-tabs.js`) teneva le parole dei fogli (`pasto`, `seduta`, …), e tornando la Home riapriva il foglio.
+
+**Adesso.**
+- **Le ultime quindici attività** (`LastSessionsService.SHOWN`, in novanta giorni), allenamenti e gare insieme, in pagine da cinque
+  (`RecentActivity.pagesOf`): «‹ Più recenti», «1 di 3», «Precedenti ›». Le pagine sono nel markup, e lo script ne mostra una
+  (`data-recent-pager` in `app.js`); senza script si vedono tutte.
+- **Ogni attività è una riga chiusa** (`details.recent-fold`, la faccia di prima con la freccia): aperta mostra le caselle di
+  quel tipo - per una corsa distanza, durata, passo, zona e la linea del battito - e «Apri l'allenamento ›». La prima resta
+  com'era sotto, con «Myono dice».
+- **Sotto, «Storico» e «Record»**, a `/sessions` e `/storico/record`.
+- **Fra una riga e l'altra 16 punti** (*«più margine»*).
+- **«Indietro» torna alla scheda**: il cartiglio toglie dall'indirizzo le parole dei fogli, e la pila prende l'indirizzo nuovo
+  (`window.myonoBackRename`, `rinomina`).
+- **I chili sollevati** delle quindici si leggono in una query (`WorkoutSessionRepository.volumesLifted`), non una per riga.
+
+**Non fatto, di proposito.** Le righe chiuse non hanno condividi, grafici e X: sono nella riga aperta e nella pagina
+dell'allenamento. Il caricamento di uno screen o di un `.FIT` resta solo sulla prima.
+
+**Prove.** `TrainingDayGroupingTest.onlyTheLastFifteenAreDrawn`, `TheWorkoutSaysWhereItsDetailsAreTest.everyActivityIsAFold`,
+`DashboardShapeTest.fifteenActivitiesInPagesOfFive`, `LastSessionLayoutTest.theActivitiesArePagesOfFolds`,
+`TheLastSessionTakesAFingerTest.aClosedRowIsOneTarget`, `TheVolumeLiftedIsRealSqlIT.manySessionsAreSummedInOneQuery`;
+`mobile/tests/home-tabs.test.mjs` e `indietro.test.mjs`, rosse senza la correzione.
