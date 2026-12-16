@@ -683,6 +683,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-13 (4) — «Attività recenti»: nel blocco della palestra le sagome dei muscoli al posto del tonnellaggio
 - 2026-12-13 (10) — «Attività recenti»: nel blocco di una corsa la linea del battito, e «Valuta questo allenamento» passa a destra
 - 2026-12-13 (11) — «Attività recenti» ridisegnata: una riga giorno · fonte · ora, il giorno prima a tessere piccole con l'anteprima, e la mappa dei muscoli anche sul CrossFit
+- 2026-12-16 (12) — La mappa dei muscoli conta le ripetizioni, non i chili: la forza pesante non oscura più il lavoro leggero
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
 
 ### Nutrizione, peso, check-up e salute
@@ -62688,3 +62689,29 @@ al contrario. Galassia resta una scelta del profilo, accanto alla tavolozza.
 
 **Non fatto, di proposito.** Chi aveva scelto Galassia da sé dopo il 28/11 non si distingue da chi ci era stato messo: passano
 tutti a Bento, come chiesto.
+
+## 2026-12-16 (12) — La mappa dei muscoli conta le ripetizioni, non i chili: la forza pesante non oscura più il lavoro leggero
+
+Luca, 16/12, sulla mappa di una seduta dove solo il petto era rosso: *«Il colore delle zone muscolari più o meno lavorate in base
+al numero di serie e ripetizioni totali non sul peso. Qua risulta rosso solo petto perché ho fatto esercizi di forza mentre altro
+ho fatto esercizi bfr per cui risulta come lavorato poco ma in realtà hanno lavorato. Aggiorna regola percentuale in base a
+(rep su quel distretto/rep totali)*100 e colore di conseguenza»*, e *«Anche il pregresso deve aggiornarsi»*.
+
+**Prima.** La quota di ogni gruppo e il suo colore erano la sua parte del tonnellaggio (2026-12-10 (8)): cinque ripetizioni a
+100 kg di panca pesavano più di trenta di curl a 5 kg in BFR, e i bicipiti uscivano quasi verdi dopo averli finiti.
+
+**Adesso.** `MuscleWork` conta accanto ai chili le ripetizioni fatte: ogni serie spuntata porta le sue ripetizioni ai muscoli
+dell'esercizio, i principali pieni e gli aiutanti a metà, due volte con «Gamba singola»; un blocco di un WOD le sue ripetizioni per
+i giri. La % di un gruppo è le sue ripetizioni sulle ripetizioni della seduta × 100, il colore va dal verde salvia al rosso sulla
+stessa misura, e i gruppi sono in ordine di ripetizioni. I kg di ogni gruppo e il tonnellaggio restano, come numero.
+
+**Il pregresso.** La mappa si calcola ogni volta che si apre un allenamento, non si salva e non sta in cache: le sedute già fatte
+hanno i colori nuovi senza migrazione.
+
+**Cambia anche** che un esercizio a corpo libero senza il peso nel profilo ora entra nella mappa (prima pesava zero chili e
+spariva); i suoi kg restano 0.
+
+**Non fatto, di proposito.** Un esercizio a tempo (plank, isometrie) non ha ripetizioni e resta fuori, come prima. Le serie non
+contano per sé: contano le ripetizioni, come chiesto.
+
+**Prove.** `MuscleWorkTest.repsNotKilosDecideTheShare` (rossa con la regola dei chili), `bodyWeightWhereThereIsNoLoad`.

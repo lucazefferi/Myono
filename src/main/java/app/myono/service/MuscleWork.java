@@ -27,21 +27,22 @@ import app.myono.repository.UserAccountRepository;
 import app.myono.repository.WorkoutSessionRepository;
 
 /**
- * «Muscoli al lavoro» of a gym workout (10/12, Davide: «una silhouette umana, maschio o femmina in base a sesso del
- * profilo, con evidenziati i gruppi muscolari che hanno lavorato e un colore dal rosso al blu in base alla % del
- * tonnellaggio totale che ha sollevato quel gruppo muscolare»).
+ * «Muscoli al lavoro» of a gym workout (10/12, Davide: «una silhouette umana [...] con evidenziati i gruppi muscolari che hanno
+ * lavorato»).
  *
- * <p>The rules, his: every ticked set lifts reps × kg, twice with «Gamba singola» or «Braccio singolo»; an exercise without
- * a load lifts the athlete's body weight; the tonnage goes to the exercise's muscles in the catalogue, the main ones full
- * and the helping ones half, so the shares add up to the whole; red is the group that worked most in that workout. An
- * hand-written exercise lifts on the group the athlete chose for it from the list of the card, full; without a choice on
- * the exercise of the catalogue its name is ({@link ExerciseCatalog#recognised}); with neither it lifts nothing. Java only,
- * no model (10/12, Luca: «una mappa con chiave valore, gruppo muscolare e numero [...] basta Java»). One counted in seconds or
- * metres (a plank, a sled) lifts nothing, where reps × kg means nothing.
+ * <p>The share and the colour of a group are its reps over the workout's reps (16/12, Luca: «il colore delle zone muscolari più
+ * o meno lavorate in base al numero di serie e ripetizioni totali non sul peso»: with heavy presses and light BFR work the chest
+ * was red and the rest looked idle). Until 16/12 they were its share of the tonnage. Every ticked set counts its reps, twice
+ * with «Gamba singola» or «Braccio singolo»; the reps go to the exercise's muscles in the catalogue, the main ones full and the
+ * helping ones half, so the shares add up to the whole; red is the group with most reps. The kg of each group and the tonnage
+ * stay beside it: reps × kg, the body weight without a load. An hand-written exercise works the group the athlete chose for it
+ * from the list of the card, full; without a choice on the exercise of the catalogue its name is
+ * ({@link ExerciseCatalog#recognised}); with neither it works nothing. Java only, no model. One counted in seconds or metres
+ * (a plank, a sled) is left out.
  *
- * <p>A CrossFit workout (13/12, Luca: «muscoli anche su CrossFit») lifts by its blocks that name an exercise of the catalogue:
- * every ticked set of the block lifts its planned reps × kg, the body weight without a load, once per round of an AMRAP. A
- * block without reps (a run, a row for time) lifts nothing, like a plank.
+ * <p>A CrossFit workout (13/12, Luca: «muscoli anche su CrossFit») works by its blocks that name an exercise of the catalogue:
+ * every ticked set of the block counts its planned reps (and reps × kg for the tonnage), once per round of an AMRAP. A block
+ * without reps (a run, a row for time) works nothing, like a plank.
  *
  * <p>No call to the model and one read of the workout, with the athlete inside the query.
  */
@@ -162,18 +163,22 @@ public class MuscleWork {
             Function<WorkoutExerciseLog, Map<CatalogExercise.Muscle, Double>> unknown, List<WorkoutBlockLog> blocks,
             Function<WorkoutBlockLog, Optional<CatalogExercise>> blockLookup, BigDecimal bodyKg, boolean female) {
         Map<CatalogExercise.Muscle, Double> kg = new EnumMap<>(CatalogExercise.Muscle.class);
+        Map<CatalogExercise.Muscle, Double> reps = new EnumMap<>(CatalogExercise.Muscle.class);
         for (WorkoutBlockLog block : blocks) {
             Optional<CatalogExercise> found = blockLookup.apply(block);
             if (found.isEmpty() || found.get().dose() != CatalogExercise.Dose.REPS) {
                 continue;
             }
             double lifted = 0;
+            double done = 0;
             for (WorkoutBlockRep rep : block.getReps()) {
                 if (rep.isCompleted()) {
                     lifted += lifted(rep, bodyKg);
+                    done += reps(rep);
                 }
             }
             place(kg, weights(found.get()), lifted);
+            place(reps, weights(found.get()), done);
         }
         for (WorkoutExerciseLog exercise : exercises) {
             Optional<CatalogExercise> found = lookup.apply(exercise);
@@ -182,23 +187,28 @@ public class MuscleWork {
             }
             Map<CatalogExercise.Muscle, Double> weights = found.isPresent() ? weights(found.get()) : unknown.apply(exercise);
             double lifted = 0;
+            double done = 0;
+            int sides = exercise.isSingleLimb() ? 2 : 1;
             for (WorkoutSetLog set : exercise.getSets()) {
                 if (set.isCompleted()) {
-                    lifted += lifted(set, bodyKg) * (exercise.isSingleLimb() ? 2 : 1);
+                    lifted += lifted(set, bodyKg) * sides;
+                    done += reps(set) * sides;
                 }
             }
             place(kg, weights, lifted);
+            place(reps, weights, done);
         }
-        double sum = kg.values().stream().mapToDouble(Double::doubleValue).sum();
-        if (sum <= 0) {
+        double allReps = reps.values().stream().mapToDouble(Double::doubleValue).sum();
+        if (allReps <= 0) {
             return Optional.empty();
         }
-        double most = kg.values().stream().mapToDouble(Double::doubleValue).max().orElse(0);
+        double sum = kg.values().stream().mapToDouble(Double::doubleValue).sum();
+        double most = reps.values().stream().mapToDouble(Double::doubleValue).max().orElse(0);
         List<MuscleMap.Group> groups = new ArrayList<>();
-        kg.entrySet().stream()
+        reps.entrySet().stream()
                 .sorted(Map.Entry.<CatalogExercise.Muscle, Double>comparingByValue().reversed())
-                .forEach(entry -> groups.add(new MuscleMap.Group(entry.getKey(), Math.round(entry.getValue()),
-                        (int) Math.round(entry.getValue() * 100 / sum), MuscleMap.colour(entry.getValue(), most))));
+                .forEach(entry -> groups.add(new MuscleMap.Group(entry.getKey(), Math.round(kg.getOrDefault(entry.getKey(), 0.0)),
+                        (int) Math.round(entry.getValue() * 100 / allReps), MuscleMap.colour(entry.getValue(), most))));
         return Optional.of(new MuscleMap(female, Math.round(sum), groups));
     }
 
@@ -219,6 +229,24 @@ public class MuscleWork {
         exercise.secondaryMuscles().forEach(muscle -> weights.put(muscle, 0.5));
         exercise.primaryMuscles().forEach(muscle -> weights.put(muscle, 1.0));
         return weights;
+    }
+
+    /** The reps of a set; written as a range they count the first («8-10»). */
+    private static int reps(WorkoutSetLog set) {
+        if (set.getReps() == null) {
+            return 0;
+        }
+        Matcher reps = LEADING_REPS.matcher(set.getReps());
+        return reps.find() ? Integer.parseInt(reps.group(1)) : 0;
+    }
+
+    /** The planned reps of a ticked set of a block, times the rounds of an AMRAP. */
+    private static int reps(WorkoutBlockRep rep) {
+        app.myono.model.TrainingPlanBlock.SetPlan plan = rep.getPlan();
+        if (plan == null || plan.reps() == null || plan.reps() <= 0) {
+            return 0;
+        }
+        return plan.reps() * (rep.getRounds() == null || rep.getRounds() <= 0 ? 1 : rep.getRounds());
     }
 
     /** Reps × kg of a set; the body weight when the set has no load. Reps written as a range count the first («8-10»). */
