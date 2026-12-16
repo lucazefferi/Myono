@@ -161,9 +161,30 @@ public class PlanBookController {
      * il modulo com'era scritto per «Modifica», e chi l'ha chiesta.
      */
     record PendingPlan(UUID userId, PlanBookService.Request request, PlanDraft draft,
-            app.myono.service.PlanNoteReader.Read note, List<UUID> cards, UUID fromEvent)
-            implements Serializable {
+            app.myono.service.PlanNoteReader.Read note, List<UUID> cards, UUID fromEvent,
+            app.myono.dto.GymDraft drafted) implements Serializable {
+
+        PendingPlan(UUID userId, PlanBookService.Request request, PlanDraft draft,
+                app.myono.service.PlanNoteReader.Read note, List<UUID> cards, UUID fromEvent) {
+            this(userId, request, draft, note, cards, fromEvent, null);
+        }
+
+        /** The same proposal with Myono's gym cards, written while the athlete waited (16/12). */
+        PendingPlan withDrafted(app.myono.dto.GymDraft cards) {
+            return new PendingPlan(userId, request, draft, note, this.cards, fromEvent, cards);
+        }
     }
+
+    /**
+     * Myono's gym cards of a proposal, written while the athlete looks at it (16/12); absent in the tests that build this
+     * controller by hand, where the cards are written at the yes as before.
+     */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void draftCardsWith(app.myono.service.PlanCardDrafts drafts) {
+        this.cardDrafts = drafts;
+    }
+
+    private app.myono.service.PlanCardDrafts cardDrafts;
 
     /**
      * Chi conta le aperture di «Nuovo piano» per la pagina «App» degli admin, senza chi (V246, {@link app.myono.service.FeatureUses}). Dal
@@ -573,6 +594,7 @@ public class PlanBookController {
         ((org.springframework.web.context.request.ServletRequestAttributes) org.springframework.web.context.request
                 .RequestContextHolder.currentRequestAttributes()).getRequest().getSession()
                 .setAttribute(PENDING, new PendingPlan(userId, request, draft, note, List.copyOf(cards), fromEvent));
+        cardsOf(userId, request, cards);
         return "redirect:/piani/proposta";
     }
 
@@ -594,11 +616,92 @@ public class PlanBookController {
             session.removeAttribute(PENDING);
             return refusedPending(proposal.outcome().error(), pending.request(), pending.draft(), redirect);
         }
+        // Myono's gym cards come with the proposal (16/12): while they are written the page is the waiting screen of the plan.
+        var cards = pending.drafted() != null ? java.util.Optional.<app.myono.service.ProposalJobs.Job<
+                app.myono.service.PlanCardDrafts.Ask, app.myono.dto.GymDraft>>empty()
+                : cardsOf(userId, pending.request(), pending.cards());
+        if (cards.isPresent()) {
+            if (!cards.get().done()) {
+                model.addAttribute("planWait", true);
+                model.addAttribute("draftProgress", cards.get().progress());
+                model.addAttribute("planCardNow", cardNow(cards.get().progress(), cards.get().brief().count()));
+                return "training/plan-proposal-wait";
+            }
+            pending = pending.withDrafted(cards.get().draft());
+            session.setAttribute(PENDING, pending);
+        }
         model.addAttribute("proposal", proposal);
         model.addAttribute("myonoCards", programme.isAvailable()
                 ? PlanBookService.myonoCardsOf(pending.request(), pending.cards()) : 0);
+        model.addAttribute("planCards", pending.drafted() == null ? null : pending.drafted());
+        // «Cosa ho capito» (16/12, the mock): what the plan took from the box, or that the box could not be read.
+        if (pending.note() != null && pending.note().failed()) {
+            model.addAttribute("planNoteKey", pending.note().errorKey());
+        } else if (pending.note() != null && !pending.note().wishes().isEmpty()) {
+            model.addAttribute("planNoteSaid", PlanNoteSaid.of(pending.note().wishes(), locale));
+        }
         model.addAttribute("generatorOn", programme.isAvailable());
         return "training/plan-proposal";
+    }
+
+    /**
+     * The poller of the waiting screen (16/12): itself again with the bar while the cards are written, and a reload of the
+     * proposal when they are there - or when there is nothing to wait for any more.
+     */
+    @GetMapping("/piani/proposta/schede")
+    public String proposalCards(@RequestParam(name = "fine", required = false) String last,
+            jakarta.servlet.http.HttpSession session, Model model, jakarta.servlet.http.HttpServletResponse response) {
+        UUID userId = currentUser.get().id();
+        PendingPlan pending = proposals == null ? null : pendingOf(session, userId);
+        var job = pending == null || pending.drafted() != null || cardDrafts == null || last != null
+                ? java.util.Optional.<app.myono.service.ProposalJobs.Job<app.myono.service.PlanCardDrafts.Ask,
+                        app.myono.dto.GymDraft>>empty()
+                : cardDrafts.peek(userId);
+        if (job.isPresent()) {
+            model.addAttribute("planWait", true);
+            // The cards are there: the last words, «Scrivo il piano di allenamento», while the proposal is drawn (Luca, 16/12).
+            if (job.get().done()) {
+                model.addAttribute("planFinal", true);
+                model.addAttribute("draftProgress", job.get().progress());
+                return "training/plan-proposal-wait :: polled";
+            }
+            model.addAttribute("draftProgress", job.get().progress());
+            model.addAttribute("planCardNow", cardNow(job.get().progress(), job.get().brief().count()));
+            return "training/plan-proposal-wait :: polled";
+        }
+        response.setHeader("HX-Refresh", "true");
+        response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_NO_CONTENT);
+        return null;
+    }
+
+    /**
+     * Which card the waiting screen says is being written, «Scrivo la scheda 2» (Luca, 16/12): the cards are written in parts
+     * that run together, and a single card can be written in two halves, so the parts done count towards the cards.
+     */
+    static int cardNow(app.myono.service.GymProgress.Shown shown, int cards) {
+        if (cards <= 1 || shown.parts() <= 0) {
+            return 1;
+        }
+        return Math.min(cards, shown.partsDone() * cards / shown.parts() + 1);
+    }
+
+    /**
+     * The job writing Myono's gym cards for this proposal: started if there is none, or if the finished one was asked for
+     * something else; empty when the plan needs none, the generator is off, or nothing writes them here.
+     */
+    private java.util.Optional<app.myono.service.ProposalJobs.Job<app.myono.service.PlanCardDrafts.Ask, app.myono.dto.GymDraft>>
+            cardsOf(UUID userId, PlanBookService.Request request, List<UUID> cards) {
+        int missing = PlanBookService.myonoCardsOf(request, cards);
+        if (cardDrafts == null || missing <= 0 || !programme.isAvailable()) {
+            return java.util.Optional.empty();
+        }
+        var ask = new app.myono.service.PlanCardDrafts.Ask(missing, cards, request.gym().asked());
+        var job = cardDrafts.take(userId);
+        if (job.isPresent() && (!job.get().done() || ask.equals(job.get().brief()))) {
+            return job;
+        }
+        return java.util.Optional.of(cardDrafts.start(userId, ask,
+                () -> gymBuilder.draftForAPlan(userId, ask.count(), ask.alongside(), ask.asked())));
     }
 
     /** «Conferma e metti a calendario»: la richiesta della proposta, scritta davvero (06/11). */
@@ -611,7 +714,7 @@ public class PlanBookController {
         }
         session.removeAttribute(PENDING);
         return createNow(userId, pending.request(), pending.draft(), pending.note(), pending.cards(), pending.fromEvent(),
-                locale, redirect);
+                pending.drafted(), locale, redirect);
     }
 
     /**
@@ -636,7 +739,7 @@ public class PlanBookController {
             return refusedPending(outcome.error(), remade, pending.draft(), redirect);
         }
         session.setAttribute(PENDING, new PendingPlan(userId, remade, pending.draft(), pending.note(), pending.cards(),
-                pending.fromEvent()));
+                pending.fromEvent(), pending.drafted()));
         return "redirect:/piani/proposta";
     }
 
@@ -688,6 +791,13 @@ public class PlanBookController {
     private String createNow(UUID userId, PlanBookService.Request request, PlanDraft draft,
             app.myono.service.PlanNoteReader.Read note, List<UUID> cards, UUID fromEvent, Locale locale,
             RedirectAttributes redirect) {
+        return createNow(userId, request, draft, note, cards, fromEvent, null, locale, redirect);
+    }
+
+    /** The same, with the gym cards the proposal showed: saved as they were seen, not written again (16/12). */
+    private String createNow(UUID userId, PlanBookService.Request request, PlanDraft draft,
+            app.myono.service.PlanNoteReader.Read note, List<UUID> cards, UUID fromEvent, app.myono.dto.GymDraft drafted,
+            Locale locale, RedirectAttributes redirect) {
         var outcome = book.create(userId, request);
 
         if (outcome.asks()) {
@@ -722,9 +832,10 @@ public class PlanBookController {
         int missing = PlanBookService.myonoCardsOf(request, cards);
         if (missing > 0 && programme.isAvailable()) {
             // Accanto alle schede spuntate, quelle che le completano (03/11: «hai Gambe → scrive una parte alta»).
-            written = book.attachMyonoCards(userId, outcome.planId(),
-                    gymBuilder.writeForAPlan(userId, missing, cards, request.gym().asked()))
-                    .orElse(written);
+            List<UUID> saved = drafted != null && !drafted.failed() && !drafted.cards().isEmpty()
+                    ? gymBuilder.saveForAPlan(userId, drafted)
+                    : gymBuilder.writeForAPlan(userId, missing, cards, request.gym().asked());
+            written = book.attachMyonoCards(userId, outcome.planId(), saved).orElse(written);
         }
         // Dalla configurazione ancora aperta (31/10, la sezione «Il tuo allenamento»): il piano nasce e si torna lì, a
         // finirla. Senza, l'atleta restava sulla pagina del piano con la configurazione aperta alle spalle.
@@ -1108,7 +1219,7 @@ public class PlanBookController {
      */
     public record PlanNoteSaid(String key, String day, String sportKey) implements Serializable {
 
-        /** Le regole nell'ordine dei giorni: i giorni «no», poi le discipline, poi i giorni senza sedute dure. */
+        /** Le regole nell'ordine dei giorni: i giorni «no», poi le discipline, poi i giorni senza sedute dure, poi i «mai». */
         static List<PlanNoteSaid> of(app.myono.dto.PlanWishes wishes, Locale locale) {
             List<PlanNoteSaid> said = new ArrayList<>();
             for (java.time.DayOfWeek day : java.time.DayOfWeek.values()) {
@@ -1121,6 +1232,11 @@ public class PlanBookController {
                 }
                 if (wishes.easy().contains(day)) {
                     said.add(new PlanNoteSaid("trainingPlan.note.rule.easy", dayName(day, locale), null));
+                }
+                for (app.myono.model.SportType sport : java.util.EnumSet.copyOf(
+                        wishes.never().getOrDefault(day, java.util.EnumSet.noneOf(app.myono.model.SportType.class)))) {
+                    said.add(new PlanNoteSaid("trainingPlan.note.rule.never", dayName(day, locale),
+                            "sport." + sport.name().toLowerCase(Locale.ROOT)));
                 }
             }
             return List.copyOf(said);

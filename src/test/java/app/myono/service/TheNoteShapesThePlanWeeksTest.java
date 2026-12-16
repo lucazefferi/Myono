@@ -158,4 +158,53 @@ class TheNoteShapesThePlanWeeksTest {
         assertThat(PlanWishes.read("MONDAY=NOT_A_SPORT;NOTADAY=EASY")).isEqualTo(PlanWishes.NONE);
         assertThat(PlanWishes.NONE.column()).isNull();
     }
+
+    /** Corsa due volte e palestra tre, cinque giorni: il piano di Luca del 16/12, con «Domenica mai palestra». */
+    private static PlanWriter.Spec fiveDays() {
+        return new PlanWriter.Spec(PlanPurpose.IMPROVE_SPORT, SportType.RUNNING, null, MONDAY, MONDAY,
+                MONDAY.plusWeeks(8).minusDays(1), null, 5, EnumSet.of(DayOfWeek.WEDNESDAY, DayOfWeek.SATURDAY), Set.of(),
+                new BigDecimal("25"), 330, false);
+    }
+
+    @Test
+    @DisplayName("«Domenica mai palestra»: la domenica resta un giorno d'allenamento, mai con la palestra")
+    void neverGymOnSunday() {
+        DisciplineMix mix = DisciplineMix.read("RUNNING:2,STRENGTH:3");
+        PlanWishes noGymOnSunday = new PlanWishes(Set.of(), Map.of(), Set.of(), false, false,
+                Map.of(DayOfWeek.SUNDAY, Set.of(SportType.STRENGTH)));
+
+        List<MixedWeeks.Week> without = MixedWeeks.write(fiveDays(), mix);
+        assertThat(without).as("senza la regola la palestra cade di domenica: la prova non è verde per caso")
+                .anyMatch(week -> on(week, DayOfWeek.SUNDAY) != null
+                        && on(week, DayOfWeek.SUNDAY).sport() == SportType.STRENGTH);
+
+        List<MixedWeeks.Week> weeks = MixedWeeks.write(fiveDays(), mix,
+                new MixedWeeks.Extras(List.of(), false, List.of(), noGymOnSunday));
+        for (MixedWeeks.Week week : weeks) {
+            PlanWriter.Session sunday = on(week, DayOfWeek.SUNDAY);
+            assertThat(sunday == null || sunday.sport() != SportType.STRENGTH)
+                    .as("settimana " + week.number() + ", domenica: " + (sunday == null ? "-" : sunday.sport())).isTrue();
+            assertThat(week.sessions()).as("settimana " + week.number() + ": le volte di sempre").hasSize(5);
+        }
+    }
+
+    @Test
+    @DisplayName("il modello dice «mai» con un giorno e una disciplina del piano, e la colonna lo tiene")
+    void neverIsReadAndKept() {
+        PlanNoteReader reader = new PlanNoteReader(mock(CoachClient.class), mock(AiBudgetGuard.class),
+                TestJson.mapper());
+
+        PlanWishes read = reader.parse("""
+                {"off":["monday"],"sports":[{"day":"sunday","sport":"strength"}],
+                 "never":[{"day":"sunday","sport":"strength"},{"day":"monday","sport":"running"},
+                          {"day":"friday","sport":"swimming"}],"easy":[]}""",
+                List.of(SportType.RUNNING, SportType.STRENGTH));
+
+        assertThat(read.never()).as("il lunedì è «no», il nuoto non è del piano")
+                .isEqualTo(Map.of(DayOfWeek.SUNDAY, Set.of(SportType.STRENGTH)));
+        assertThat(read.sports()).as("«mai» vince su «sempre» nello stesso giorno").isEmpty();
+        assertThat(PlanNoteReader.instructions()).contains("\"never\"").contains("Domenica mai palestra");
+        assertThat(PlanWishes.read(read.withoutOff().column())).isEqualTo(read.withoutOff());
+        assertThat(read.withoutOff().column()).isEqualTo("SUNDAY!=STRENGTH");
+    }
 }

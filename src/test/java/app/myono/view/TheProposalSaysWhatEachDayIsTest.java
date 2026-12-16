@@ -136,4 +136,47 @@ class TheProposalSaysWhatEachDayIsTest {
         assertThat(PlannedSessionService.MonthCell.glyphOf(SportType.RUNNING, "Calcio")).isEqualTo("running");
         assertThat(page()).containsPattern("(?s)aria-label=\"2026-12-15[^\"]*\".*?data-sport=\"other\".*?ico-letter");
     }
+
+    /**
+     * The cards of the plan come with the proposal (16/12, Luca: «Le schede devono essere mostrate così! Anche quelle di altri
+     * sport come la corsa e Hyrox»): Myono's gyms with the rows of a saved card, a run as the saved blocks, and what the plan
+     * understood from the box with a tick each.
+     */
+    static String pageWithTheCards() {
+        var bench = new app.myono.dto.ScannedSchedule.ScannedExercise("Squat con bilanciere",
+                List.of(new app.myono.dto.ScannedSchedule.ScannedSet("6", null, null, null),
+                        new app.myono.dto.ScannedSchedule.ScannedSet("6", null, null, null)), null, null, null, false);
+        var gym = new app.myono.dto.GymCard("Gambe A", java.time.DayOfWeek.MONDAY, null, List.of(bench));
+        var warm = app.myono.dto.PlanBlocksForm.BlockRow.uniform(app.myono.model.TrainingPlanBlock.Kind.WARMUP, 1, null, 900,
+                null, null, null);
+        var work = app.myono.dto.PlanBlocksForm.BlockRow.uniform(app.myono.model.TrainingPlanBlock.Kind.WORK, 3, null, 480,
+                "4:38/km", 60, null);
+        var run = new PlanProposals.RunCard(SportType.RUNNING, THU, 1, "Soglia 3 × 8′", List.of(warm, work));
+        var base = proposal();
+        var withRuns = new PlanProposals.Proposal(base.outcome(), null, base.weeks(), List.of(), base.months(), 0,
+                base.ownDays(), PlanProposals.Beside.NONE, List.of(run));
+        Map<String, Object> model = new HashMap<>();
+        model.put("proposal", withRuns);
+        model.put("myonoCards", 1);
+        model.put("generatorOn", true);
+        model.put("planCards", app.myono.dto.GymDraft.of(List.of(gym)));
+        model.put("planNoteSaid", List.of(new app.myono.controller.PlanBookController.PlanNoteSaid(
+                "trainingPlan.note.rule.never", "Domenica", "sport.strength")));
+        return TemplatePages.main("training/plan-proposal", model);
+    }
+
+    @Test
+    @DisplayName("la proposta mostra le schede del piano come la scheda salvata, e cosa ha capito dal riquadro")
+    void theCardsAreInTheProposal() {
+        String page = pageWithTheCards();
+        assertThat(page).contains("Cosa ho capito").contains("Domenica: mai Palestra")
+                .contains("Le schede del piano")
+                .containsPattern("(?s)plan-card-preview-when\">Palestra · Lunedì<.*?Gambe A.*?plan-read-list is-glance"
+                        + ".*?Squat con bilanciere.*?2 × 6")
+                .containsPattern("(?s)plan-card-preview-when\">Corsa · Giovedì, settimana 1<.*?Soglia 3 × 8′"
+                        + ".*?data-block-kind=\"WORK\".*?3 × 8:00 · 4:38/km")
+                .as("the sentence about cards written at the yes goes: they are here").doesNotContain("scritta da Myono quando confermi");
+        assertThat(page.indexOf("Le schede del piano")).as("sotto le settimane, sopra la risposta")
+                .isGreaterThan(page.indexOf("plan-weeks-carousel")).isLessThan(page.indexOf("plan-proposal-answer"));
+    }
 }

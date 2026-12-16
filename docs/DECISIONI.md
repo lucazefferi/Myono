@@ -675,6 +675,9 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-16 (2) — La corsa del piano varia di settimana in settimana, e il WOD non sta mai il giorno dopo dorsali pesanti
 - 2026-12-16 (6) — «Obiettivi» a due tessere, Allenarmi e Gestire il peso; le discipline a tessere con «Altro», e per ognuna da quanto la si pratica, in cinque fasce
 - 2026-12-16 (8) — Il test di corsa è il test e basta: 2,5 o 5 km dalla fascia, riscaldamento libero non registrato, la registrazione si ferma alla distanza e il tempo è il risultato
+- 2026-12-16 (9) — Il riquadro di «Nuovo piano» capisce «mai»: «Domenica mai palestra» metteva la palestra ogni domenica
+- 2026-12-16 (10) — Le schede del piano sono nella proposta: le palestre di Myono scritte durante l'attesa, corsa e Hyrox come la scheda salvata
+- 2026-12-16 (11) — Bento per tutti: lo stile predefinito, e chi era in Galassia passa a Bento
 - 2026-12-13 (1) — La mappa dei muscoli è il disegno di Luca: piatta sulla carta dal verde salvia al rosso, striata in grande al tocco
 - 2026-12-13 (2) — Le figure piatte della mappa hanno un nome nuovo: il telefono teneva la sagoma bianca di prima sotto i muscoli nuovi
 - 2026-12-13 (4) — «Attività recenti»: nel blocco della palestra le sagome dei muscoli al posto del tonnellaggio
@@ -62611,3 +62614,77 @@ rossa senza `.before`), `intervals.test.mjs` (`endsTheRun`), `TheLiveIntervalsPa
 **Non fatto, di proposito.** Un test registrato con l'orologio porta riscaldamento e defaticamento, e il tempo dei km del test non
 si ricava: resta da scrivere in «Com'è andata?». Lo stesso per un test fatto con la corsa libera invece che con «Inizia».
 
+## 2026-12-16 (9) — Il riquadro di «Nuovo piano» capisce «mai»: «Domenica mai palestra» metteva la palestra ogni domenica
+
+**Cosa non andava.** Luca ha scritto nel riquadro «Domenica mai palestra» e la proposta aveva la palestra il 3, il 10, il 17,
+il 24 e il 31 gennaio (*«Ha messo lo stesso palestra la domenica»*). Il lettore del riquadro (`PlanNoteReader`) sapeva dire tre
+cose di un giorno: che non ci si allena (`off`), che vuole una disciplina (`sports`), che non vuole sedute dure (`easy`). «Mai
+palestra la domenica» non era nessuna delle tre: la domenica resta un giorno d'allenamento, solo non con la palestra. Il modello
+non aveva dove scriverlo, e la frase si perdeva.
+
+**Cosa fa adesso.** Il vocabolario ha `never`: un giorno e una disciplina del piano che quel giorno non deve avere
+(`PlanWishes.never`). Il piano lo paga in `MixedWeeks.wishCost` con `NEVER_ON_THAT_DAY`, quanto il «no» a due palestre uguali di
+fila (`ALIKE_SAID_NO`, sopra ogni regola di carico), e nei blocchi verso una gara `ProgrammeWriter.wished` scambia la seduta con
+un giorno che la può avere. Si salva nella colonna del piano come `SUNDAY!=STRENGTH` (V205, nessuna migrazione: la colonna è di
+testo), e sotto «Piano creato» si legge «Domenica: mai Palestra». «Mai» vince su «sempre» nello stesso giorno; un giorno «no»
+vince su tutti e due.
+
+**Prove.** `TheNoteShapesThePlanWeeksTest.neverGymOnSunday` (il piano di Luca: corsa due volte, palestra tre, cinque giorni; rossa
+con il costo a zero, alla seconda settimana) e `neverIsReadAndKept`.
+
+**Non fatto, di proposito.** Se la settimana non ha modo di evitarlo - tutti i giorni scelti e solo palestre - la regola perde
+come ogni costo: il piano non toglie una seduta per lei. Non è il caso di nessun piano a più discipline.
+
+## 2026-12-16 (10) — Le schede del piano sono nella proposta: le palestre di Myono scritte durante l'attesa, corsa e Hyrox come la scheda salvata
+
+**Cosa non andava.** Luca, con la proposta sul telefono: *«Porcodio ma tutte le modifiche al piano che avevamo deciso? Le schede
+che devono essere subito alla proposta, animazione di creazione piano»*. Il mock «Le schede del piano» del 16/12 mattina era
+confermato e non era mai stato scritto: le palestre che Myono scrive per il piano si scrivevano solo al «Sì, metti a calendario»
+(`GymBuilder.writeForAPlan`, dentro la conferma), e la proposta diceva soltanto «Le palestre senza una tua scheda diventano 3 schede
+scritte da Myono quando confermi». E nemmeno «Cosa ho capito», l'altro mock. Da qui la regola nuova nel `CLAUDE.md` in radice: un
+mock confermato si scrive, e «spingi tutto» lo porta su `main`. Poi, con la scheda salvata accanto: *«Le schede devono essere
+mostrate così! Anche quelle di altri sport come la corsa e Hyrox»*.
+
+**Cosa fa adesso.**
+- «Visiona proposta del piano» fa partire le palestre di Myono come un lavoro sul server (`PlanCardDrafts`, la stessa macchina di
+  `GymProposals`), con gli esercizi preferiti del riquadro come prima (`GymBrief` nella richiesta). Finché le scrive, la proposta è la
+  schermata d'attesa del piano con la barra vera (`training/plan-proposal-wait`, il poller su `/piani/proposta/schede`); quando ci
+  sono, la pagina si ricarica e le mostra.
+- Le schede stanno sotto le settimane, in «Le schede del piano»: le palestre con le righe strette della scheda salvata
+  (`plan-create :: gymCardRows`, la stessa della proposta di più schede), e una scheda per ogni tipo di seduta di corsa, trail,
+  Hyrox o CrossFit con le righe dei blocchi della scheda salvata (`plan-blocks :: blockSummary`): i blocchi che il primo «Inizia»
+  scriverà (`PlannedSessionCards`), o quelli della scheda che il piano ha già dato alla seduta (il catalogo). `PlanProposals.runCards`
+  le legge nella transazione che si annulla; `PlanBlocksForm.rowsOf` è ora la lettura sola dei blocchi salvati, per la pagina della
+  scheda e per la proposta.
+- «Sì, metti a calendario» salva le palestre viste (`GymBuilder.saveForAPlan`), senza chiederle di nuovo al modello. Se la scrittura
+  è andata male, la proposta lo dice con la frase di prima, e la conferma le scrive come prima.
+- «Cosa ho capito» sotto la proposta: le regole prese dal riquadro, una per riga con la spunta, o che il riquadro non si è letto.
+- Sotto l'animazione la schermata dice cosa sta facendo (Luca: *«scrivo scheda 1, scrivo scheda 2 ecc e alla fine scrivo il piano
+  di allenamento»*): «Scrivo la scheda 1», «Scrivo la scheda 2»… dalle parti finite (`PlanBookController.cardNow`: le parti
+  scritte insieme contano verso le schede, una scheda in due metà resta «la scheda 1»), e a schede pronte «Scrivo il piano di
+  allenamento» al 100%, per l'ultimo giro prima della proposta.
+
+**Cosa costa.** Le palestre ora si pagano alla proposta, anche quando l'atleta non conferma; chiedere di nuovo la stessa proposta
+non le ripaga (il lavoro si riconosce dalla domanda, `PlanCardDrafts.Ask`). Il tetto è quello di sempre, la spesa del piano.
+
+**Prove.** `TheProposalShowsItsCardsTest` (l'attesa, il poller, le schede nella pagina, il sì che salva quelle viste - rossa con la
+conferma che le riscrive), `TheProposalSaysWhatEachDayIsTest.theCardsAreInTheProposal`.
+
+**Non fatto, di proposito.** Il «?» del mock di «Cosa ho capito» (le parole che il riquadro non sa leggere): il lettore non lo dice,
+e farglielo dire è un cambio del prompt da decidere a parte. Le schede nella proposta non si modificano: si modificano dopo, dalla
+loro pagina, come ogni scheda.
+
+## 2026-12-16 (11) — Bento per tutti: lo stile predefinito, e chi era in Galassia passa a Bento
+
+**Cosa è cambiato.** Luca: *«imposta bento come stile predefinito per tutti, chi era galassia viene portato automaticamente a
+bento»*. Dal 15/12 Bento è il Galassia dei mock (2026-12-15 (7)); dal 28/11 al 16/12 il predefinito era Galassia (V260,
+2026-11-28 (7)).
+
+**Cosa fa adesso.** `LookStyle.DEFAULT` è Bento: le pagine prima dell'accesso, quelle d'errore e un valore sconosciuto. La V294
+mette Bento come default della colonna `users.preferred_style` e porta a Bento ogni account in Galassia, come la V260 aveva fatto
+al contrario. Galassia resta una scelta del profilo, accanto alla tavolozza.
+
+**Prove.** `BentoIsTheDefaultTest` (era `GalassiaIsTheDefaultTest`), `EveryoneStartsInBentoIT` (era `EveryoneStartsInGalassiaIT`).
+
+**Non fatto, di proposito.** Chi aveva scelto Galassia da sé dopo il 28/11 non si distingue da chi ci era stato messo: passano
+tutti a Bento, come chiesto.

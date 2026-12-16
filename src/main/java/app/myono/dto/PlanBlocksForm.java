@@ -106,6 +106,39 @@ public class PlanBlocksForm {
     }
 
     /**
+     * The saved blocks of a card as the rows a page shows (the saved card's page, and since 16/12 the plan's proposal): the
+     * exercise a block names comes back with the catalogue's name, so saving without touching anything changes nothing.
+     *
+     * @param exerciseName the catalogue's name of an exercise id, in the page's language
+     */
+    public static List<BlockRow> rowsOf(List<PlanBlockView> blocks, java.util.function.Function<String, String> exerciseName) {
+        List<BlockRow> rows = new ArrayList<>();
+        for (PlanBlockView block : blocks) {
+            BlockRow row = new BlockRow();
+            row.setId(block.id());
+            row.setKind(block.kind().name());
+            row.setMeasure(block.mode().name());
+            row.setStation(block.station() == null ? null : block.station().name());
+            row.naming(exerciseName.apply(block.catalogId()), block.catalogId());
+            row.setRecoveryMeasure(block.recoveryMeasure() == null ? null : block.recoveryMeasure().name());
+            row.timed(block.timing());
+            row.told(block.title(), block.how());
+            for (PlanBlockView.SetView set : block.sets()) {
+                SetRow typedSet = new SetRow();
+                typedSet.setAmount(set.amountForInput());
+                typedSet.setTarget(set.target());
+                typedSet.setRecovery(set.recoveryForInput());
+                typedSet.setRecoveryMode(set.recoveryMode() == null ? null : set.recoveryMode().name());
+                typedSet.setReps(set.repsForInput());
+                typedSet.setKg(set.kgForInput());
+                row.getSets().add(typedSet);
+            }
+            rows.add(row);
+        }
+        return rows;
+    }
+
+    /**
      * Un blocco come e' scritto nei campi: il tipo, la misura delle serie («Distanza | Tempo»), la stazione di Hyrox o
      * l'esercizio del catalogo (V251), la
      * misura dei recuperi («Il recupero si misura a», V179) e le serie, una riga per serie (V157) con la sua riga di

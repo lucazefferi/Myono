@@ -87,7 +87,7 @@ class GalassiaTest {
 
         CurrentAthlete nobody = mock(CurrentAthlete.class);
         when(nobody.profile()).thenReturn(Optional.empty());
-        assertThat(new ThemeAdvice(nobody, mock(AthleteClock.class)).currentStyle()).isEqualTo("galassia");
+        assertThat(new ThemeAdvice(nobody, mock(AthleteClock.class)).currentStyle()).as("Bento for all since 16/12").isEqualTo("bento");
         CurrentAthlete luca = mock(CurrentAthlete.class);
         when(luca.profile()).thenReturn(Optional.of(profile(LookStyle.GALASSIA)));
         assertThat(new ThemeAdvice(luca, mock(AthleteClock.class)).currentStyle()).isEqualTo("galassia");
@@ -128,7 +128,7 @@ class GalassiaTest {
         verify(users).updateAppearance(LUCA.id(), null, LookStyle.BENTO);
 
         mvc.perform(MockMvcRequestBuilders.post("/appearance").param("style", "<script>"));
-        verify(users, org.mockito.Mockito.times(2)).updateAppearance(LUCA.id(), null, LookStyle.GALASSIA);
+        verify(users, org.mockito.Mockito.times(2)).updateAppearance(LUCA.id(), null, LookStyle.BENTO);
 
         mvc.perform(MockMvcRequestBuilders.post("/appearance").param("accent", "neon"));
         verify(users).updateAppearance(LUCA.id(), Accent.NEON, null);

@@ -23,9 +23,11 @@ import app.myono.model.SportType;
  *               «Due attività uguali di fila»; si salva con il piano
  * @param nextWeek «parto dalla prossima settimana» (07/11): il piano comincia il lunedì dopo, come «Inizia lunedì» del modulo;
  *               vale alla creazione e non si salva
+ * @param never  the disciplines a weekday must never have (16/12, «Domenica mai palestra» got a gym every Sunday: the reader
+ *               could only say «gym on Sunday» or «no training on Sunday»)
  */
 public record PlanWishes(Set<DayOfWeek> off, Map<DayOfWeek, SportType> sports, Set<DayOfWeek> easy, boolean apart,
-        boolean nextWeek) implements java.io.Serializable {
+        boolean nextWeek, Map<DayOfWeek, Set<SportType>> never) implements java.io.Serializable {
 
     public static final PlanWishes NONE = new PlanWishes(Set.of(), Map.of(), Set.of());
 
@@ -37,24 +39,48 @@ public record PlanWishes(Set<DayOfWeek> off, Map<DayOfWeek, SportType> sports, S
         this(off, sports, easy, false, false);
     }
 
+    /** Without the disciplines a day must never have, as before 16/12. */
+    public PlanWishes(Set<DayOfWeek> off, Map<DayOfWeek, SportType> sports, Set<DayOfWeek> easy, boolean apart,
+            boolean nextWeek) {
+        this(off, sports, easy, apart, nextWeek, Map.of());
+    }
+
+    /** Whether the athlete said this weekday must never have this discipline. */
+    public boolean never(DayOfWeek day, SportType sport) {
+        Set<SportType> no = never.get(day);
+        return no != null && sport != null && no.contains(sport);
+    }
+
     /** Al più sette regole per tipo, e la colonna (V205) le tiene tutte: «SUNDAY=RUNNING;THURSDAY=EASY» sono 30 caratteri. */
     public static final int COLUMN = 200;
 
     private static final String EASY = "EASY";
 
+    /** «SUNDAY!=STRENGTH»: the discipline that weekday must never have. */
+    private static final String NEVER = "!=";
+
     public PlanWishes {
         off = off == null || off.isEmpty() ? Set.of() : Set.copyOf(EnumSet.copyOf(off));
         sports = sports == null || sports.isEmpty() ? Map.of() : Map.copyOf(new EnumMap<>(sports));
         easy = easy == null || easy.isEmpty() ? Set.of() : Set.copyOf(EnumSet.copyOf(easy));
+        Map<DayOfWeek, Set<SportType>> kept = new EnumMap<>(DayOfWeek.class);
+        if (never != null) {
+            never.forEach((day, no) -> {
+                if (day != null && no != null && !no.isEmpty()) {
+                    kept.put(day, Set.copyOf(EnumSet.copyOf(no)));
+                }
+            });
+        }
+        never = Map.copyOf(kept);
     }
 
     public boolean isEmpty() {
-        return off.isEmpty() && sports.isEmpty() && easy.isEmpty() && !apart && !nextWeek;
+        return off.isEmpty() && sports.isEmpty() && easy.isEmpty() && !apart && !nextWeek && never.isEmpty();
     }
 
     /** Senza i giorni «no», che stanno nella colonna di sempre: quello che le settimane rileggono dal piano. */
     public PlanWishes withoutOff() {
-        return new PlanWishes(Set.of(), sports, easy, apart, nextWeek);
+        return new PlanWishes(Set.of(), sports, easy, apart, nextWeek, never);
     }
 
     /** La forma della colonna: «SUNDAY=RUNNING;THURSDAY=EASY», nell'ordine dei giorni; null quando non c'è niente. */
@@ -67,9 +93,18 @@ public record PlanWishes(Set<DayOfWeek> off, Map<DayOfWeek, SportType> sports, S
             if (easy.contains(day)) {
                 text.append(text.isEmpty() ? "" : ";").append(day.name()).append('=').append(EASY);
             }
+            if (never.containsKey(day)) {
+                for (SportType sport : EnumSet.copyOf(never.get(day))) {
+                    text.append(text.isEmpty() ? "" : ";").append(day.name()).append(NEVER).append(sport.name());
+                }
+            }
         }
         if (apart) {
             text.append(text.isEmpty() ? "" : ";").append(APART);
+        }
+        // A rule that does not fit the column is dropped whole, never cut in the middle.
+        while (text.length() > COLUMN) {
+            text.setLength(Math.max(0, text.lastIndexOf(";")));
         }
         return text.isEmpty() ? null : text.toString();
     }
@@ -81,10 +116,24 @@ public record PlanWishes(Set<DayOfWeek> off, Map<DayOfWeek, SportType> sports, S
         }
         Map<DayOfWeek, SportType> sports = new EnumMap<>(DayOfWeek.class);
         Set<DayOfWeek> easy = EnumSet.noneOf(DayOfWeek.class);
+        Map<DayOfWeek, Set<SportType>> never = new EnumMap<>(DayOfWeek.class);
         boolean apart = false;
         for (String piece : stored.split(";")) {
             if (APART.equals(piece.strip())) {
                 apart = true;
+                continue;
+            }
+            if (piece.contains(NEVER)) {
+                String[] no = piece.split(NEVER, 2);
+                DayOfWeek day = day(no[0]);
+                try {
+                    if (day != null) {
+                        never.computeIfAbsent(day, d -> EnumSet.noneOf(SportType.class))
+                                .add(SportType.valueOf(no[1].strip().toUpperCase(Locale.ROOT)));
+                    }
+                } catch (IllegalArgumentException unknown) {
+                    // una disciplina che non c'è più: la regola se ne va
+                }
                 continue;
             }
             String[] pair = piece.split("=", 2);
@@ -106,7 +155,7 @@ public record PlanWishes(Set<DayOfWeek> off, Map<DayOfWeek, SportType> sports, S
                 // una disciplina che non c'è più: la regola se ne va
             }
         }
-        return new PlanWishes(Set.of(), sports, easy, apart, false);
+        return new PlanWishes(Set.of(), sports, easy, apart, false, never);
     }
 
     private static DayOfWeek day(String raw) {

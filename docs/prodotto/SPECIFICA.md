@@ -1774,6 +1774,15 @@ informativo senza vendor lock-in.
 > **[v4.398] (2026-11-03)** **Il test di forza propone i carichi nuovi alla prossima esecuzione di una scheda** con squat, panca
 > o stacco (*dal 06/11, v4.455, non la scheda del test*): sopra alla seduta, con il carico di prima e quello nuovo e «Applica» / «Lascia com'è»; cambia solo i carichi, nella
 > seduta e nella scheda (`docs/DECISIONI.md`, 2026-11-03 (16)).
+> **[v4.808] (2026-12-16)** **Bento è lo stile di tutti**: il predefinito, e gli account in Galassia passano a Bento (V294);
+> Galassia si sceglie dal profilo (`docs/DECISIONI.md`, 2026-12-16 (11)).
+> **[v4.807] (2026-12-16)** **Le schede del piano sono nella proposta**: le palestre che Myono scrive per il piano si scrivono mentre
+> l'atleta aspetta (la schermata d'attesa del piano), si vedono sotto le settimane con le righe della scheda salvata, e il sì salva
+> quelle viste; corsa, trail, Hyrox e CrossFit hanno una scheda per tipo di seduta con i loro blocchi. Sopra, «Cosa ho capito» dal
+> riquadro (`docs/DECISIONI.md`, 2026-12-16 (10)).
+> **[v4.806] (2026-12-16)** **Il riquadro di «Nuovo piano» capisce «mai»**: «Domenica mai palestra» tiene la domenica come giorno
+> d'allenamento senza la palestra; fino ad allora la frase si perdeva e la palestra ci cadeva lo stesso (`docs/DECISIONI.md`,
+> 2026-12-16 (9)).
 > **[v4.805] (2026-12-16)** **Il test di corsa di un piano è il test e basta**: 2,5 o 5 km, il riscaldamento lo fa l'atleta
 > come vuole e non si registra; con «Inizia» la registrazione si ferma da sola alla distanza, e il suo tempo diventa il
 > risultato del test del giorno, se non ce n'è già uno (`docs/DECISIONI.md`, 2026-12-16 (8)).

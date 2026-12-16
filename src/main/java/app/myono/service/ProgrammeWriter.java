@@ -255,6 +255,23 @@ public final class ProgrammeWriter {
             }
         }
         for (int at = 0; at < days.size(); at++) {
+            DayOfWeek atDay = days.get(at).day().getDayOfWeek();
+            if (!neverThere(wishes, atDay, days.get(at).kind())) {
+                continue;
+            }
+            // «Domenica mai palestra» (16/12): the session goes to a day that may have it, in exchange for one that may stay.
+            for (int other = 0; other < days.size(); other++) {
+                PlannedDay there = days.get(other);
+                DayOfWeek otherDay = there.day().getDayOfWeek();
+                if (other != at && !(there.isRest() && closed.contains(otherDay))
+                        && !neverThere(wishes, otherDay, days.get(at).kind())
+                        && !neverThere(wishes, atDay, there.kind())) {
+                    swap(days, at, other);
+                    break;
+                }
+            }
+        }
+        for (int at = 0; at < days.size(); at++) {
             if (!wishes.easy().contains(days.get(at).day().getDayOfWeek()) || !hard(days.get(at).kind())) {
                 continue;
             }
@@ -279,6 +296,16 @@ public final class ProgrammeWriter {
             }
         }
         return days.equals(week.days()) ? week : new WeekProgramme(week.week(), week.totalKm(), List.copyOf(days));
+    }
+
+    /** Whether the athlete said this weekday must never have the discipline of this session. */
+    private static boolean neverThere(PlanWishes wishes, DayOfWeek day, SessionKind kind) {
+        for (app.myono.model.SportType sport : wishes.never().getOrDefault(day, java.util.Set.of())) {
+            if (isOf(kind, sport)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Se una seduta del blocco è di quella disciplina: la corsa per le corse, la palestra, e Hyrox per le stazioni. */

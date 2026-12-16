@@ -141,6 +141,11 @@ public abstract class ProposalJobs<B, D> {
         return Optional.ofNullable(jobs.getIfPresent(userId)).map(Job::progress);
     }
 
+    /** The athlete's proposal, running or finished, without taking it. */
+    public Optional<Job<B, D>> peek(UUID userId) {
+        return Optional.ofNullable(jobs.getIfPresent(userId));
+    }
+
     /** Whether the athlete has a proposal running or waiting: a reopened page waits for it. */
     public boolean has(UUID userId) {
         return jobs.getIfPresent(userId) != null;

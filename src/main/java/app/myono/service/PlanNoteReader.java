@@ -41,7 +41,7 @@ public class PlanNoteReader {
     private static final Logger log = LoggerFactory.getLogger(PlanNoteReader.class);
 
     /** Tre elenchi di giorni: poche decine di token, con margine. */
-    private static final int MAX_REPLY_TOKENS = 200;
+    private static final int MAX_REPLY_TOKENS = 300;
 
     /** La corsia nel registro, sotto le letture interne ({@code docs/prodotto/LIMITI.md}). */
     static final String FEATURE = "plan-note";
@@ -123,16 +123,21 @@ public class PlanNoteReader {
                 You read what an athlete wrote while creating a training plan - anything they want the plan to take
                 into account - and turn the parts about the days of the week into constraints. The application writes
                 the plan by itself, with its own rules; you only say which weekdays they cannot train, which discipline
-                they want on a given weekday, which weekdays must have no hard session, whether two sessions of the
+                they want on a given weekday, which discipline a weekday must never have, which weekdays must have no
+                hard session, whether two sessions of the
                 same discipline may never be on consecutive days, and whether the plan should start next week.
 
                 ANSWER WITH JSON AND NOTHING ELSE. No prose, no code fences:
 
-                {"off":["monday"],"sports":[{"day":"sunday","sport":"running"}],"easy":["thursday"],"apart":false,"nextWeek":false}
+                {"off":["monday"],"sports":[{"day":"sunday","sport":"running"}],"never":[{"day":"saturday","sport":"strength"}],"easy":["thursday"],"apart":false,"nextWeek":false}
 
                 - "off": the weekdays they say they never train. "I can't on Mondays" is monday.
                 - "sports": each weekday they want a given discipline on, with a discipline from THE PLAN'S
                   DISCIPLINES. "Sunday always a run" is sunday with running; "gym on Mondays" is monday with strength.
+                - "never": each weekday that must never have a given discipline, with a discipline from THE PLAN'S
+                  DISCIPLINES, while they still train that day. "Domenica mai palestra", "no gym on Sundays" is sunday
+                  with strength; "il venerdì niente corsa" is friday with running. A day they never train at all goes
+                  in "off", not here.
                 - "easy": the weekdays with nothing hard. "Never heavy sessions on Thursday", "Thursday I'm wrecked
                   from work" are thursday.
                 - "apart": true when they say the same kind of session must never be on two days in a row: "never two
@@ -172,6 +177,17 @@ public class PlanNoteReader {
                 wanted.putIfAbsent(one, sport);
             }
         }
+        Map<DayOfWeek, Set<SportType>> never = new EnumMap<>(DayOfWeek.class);
+        for (JsonNode entry : root.path("never")) {
+            DayOfWeek one = day(entry.path("day").asString(""));
+            SportType sport = sport(entry.path("sport").asString(""), sports);
+            if (one != null && sport != null && !off.contains(one)) {
+                never.computeIfAbsent(one, d -> EnumSet.noneOf(SportType.class)).add(sport);
+                if (wanted.get(one) == sport) {
+                    wanted.remove(one);
+                }
+            }
+        }
         Set<DayOfWeek> easy = EnumSet.noneOf(DayOfWeek.class);
         for (JsonNode day : root.path("easy")) {
             DayOfWeek one = day(day.asString(""));
@@ -180,7 +196,7 @@ public class PlanNoteReader {
             }
         }
         return new PlanWishes(off, wanted, easy, root.path("apart").asBoolean(false),
-                root.path("nextWeek").asBoolean(false));
+                root.path("nextWeek").asBoolean(false), never);
     }
 
     private static DayOfWeek day(String raw) {

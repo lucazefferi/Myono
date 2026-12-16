@@ -62,9 +62,10 @@ public class PlanProposals {
      */
     public record Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks,
             List<String> gymsInARow, List<PlannedSessionService.MonthGrid> months, int laterMonths,
-            java.util.Set<java.time.LocalDate> ownDays, Beside beside) {
+            java.util.Set<java.time.LocalDate> ownDays, Beside beside, List<RunCard> runCards) {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public Proposal {
+            runCards = runCards == null ? List.of() : List.copyOf(runCards);
             ownDays = ownDays == null ? java.util.Set.of() : java.util.Set.copyOf(ownDays);
             beside = beside == null ? Beside.NONE : beside;
             gymsInARow = gymsInARow == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(gymsInARow));
@@ -73,12 +74,18 @@ public class PlanProposals {
         }
 
         public Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks) {
-            this(outcome, plan, weeks, List.of(), List.of(), 0, java.util.Set.of(), Beside.NONE);
+            this(outcome, plan, weeks, List.of(), List.of(), 0, java.util.Set.of(), Beside.NONE, List.of());
+        }
+
+        public Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks, List<String> gymsInARow,
+                List<PlannedSessionService.MonthGrid> months, int laterMonths, java.util.Set<java.time.LocalDate> ownDays,
+                Beside beside) {
+            this(outcome, plan, weeks, gymsInARow, months, laterMonths, ownDays, beside, List.of());
         }
 
         public Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks, List<String> gymsInARow,
                 List<PlannedSessionService.MonthGrid> months, int laterMonths, java.util.Set<java.time.LocalDate> ownDays) {
-            this(outcome, plan, weeks, gymsInARow, months, laterMonths, ownDays, Beside.NONE);
+            this(outcome, plan, weeks, gymsInARow, months, laterMonths, ownDays, Beside.NONE, List.of());
         }
 
         /** «Mettile lo stesso» da offrire: il piano salta dei giorni occupati, e potrebbe metterle accanto. */
@@ -340,6 +347,9 @@ public class PlanProposals {
     private final app.myono.repository.PlannedSessionRepository sessions;
     private final PlannedSessionService planned;
     private final AthleteEventService events;
+    private PlannedSessionCards cards;
+    private TrainingPlanService plans;
+    private ScheduleTemplates templates;
 
     public PlanProposals(PlanBookService book, PlanCalendar calendar, PlatformTransactionManager transactionManager,
             EntityManager entities, app.myono.repository.PlannedSessionRepository sessions, PlannedSessionService planned,
@@ -351,6 +361,97 @@ public class PlanProposals {
         this.calendar = calendar;
         this.transactions = new TransactionTemplate(transactionManager);
         this.entities = entities;
+    }
+
+    /** Who reads a planned session's text into blocks; absent in the tests that build this class by hand. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void readCardsWith(PlannedSessionCards cards, TrainingPlanService plans, ScheduleTemplates templates) {
+        this.cards = cards;
+        this.plans = plans;
+        this.templates = templates;
+    }
+
+    /**
+     * A card the plan will run, one per kind of session (16/12, Luca: «Le schede devono essere mostrate così! Anche quelle di
+     * altri sport come la corsa e Hyrox»): the blocks the first «Inizia» of that session would write
+     * ({@link PlannedSessionCards}), or those of the card the plan gave it (Hyrox and CrossFit from the catalogue), shown
+     * before the yes with the rows of a saved card.
+     *
+     * @param sport  the session's sport, which decides how a block reads
+     * @param on     the first day the plan runs it
+     * @param week   its week of the plan, from 1
+     * @param title  the session's name
+     * @param blocks its blocks, as a saved card shows them
+     */
+    public record RunCard(app.myono.model.SportType sport, java.time.LocalDate on, int week, String title,
+            List<app.myono.dto.PlanBlocksForm.BlockRow> blocks) {
+        /** The list received, copied (DECISIONI 2026-11-13 (17)). */
+        public RunCard {
+            blocks = blocks == null ? List.of() : List.copyOf(blocks);
+        }
+
+        /** «Martedì» in the athlete's language. */
+        public String dayName(Locale locale) {
+            String name = on.getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, locale);
+            return name.isEmpty() ? name : name.substring(0, 1).toUpperCase(locale) + name.substring(1);
+        }
+
+        public String sportKey() {
+            return "sport." + sport.name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    /** The most cards the proposal shows: a kind of session each, and a plan has few. */
+    static final int MOST_RUN_CARDS = 8;
+
+    /**
+     * One card per kind of session the plan runs as blocks, in the order they first come; the gym has its own (Myono's,
+     * {@link PlanCardDrafts}). Read inside the transaction that is rolled back: a card the plan writes for a session exists only
+     * there.
+     */
+    List<RunCard> runCards(UUID userId, List<app.myono.model.PlannedSession> rows, java.time.LocalDate starts, Locale locale) {
+        if (cards == null || rows == null) {
+            return List.of();
+        }
+        List<RunCard> found = new ArrayList<>();
+        java.util.Set<Object> seen = new java.util.HashSet<>();
+        List<app.myono.model.PlannedSession> inOrder = rows.stream()
+                .filter(row -> row.getPlannedOn() != null && row.getSport() != null
+                        && row.getSport() != app.myono.model.SportType.STRENGTH)
+                .sorted(java.util.Comparator.comparing(app.myono.model.PlannedSession::getPlannedOn))
+                .toList();
+        for (app.myono.model.PlannedSession row : inOrder) {
+            if (found.size() >= MOST_RUN_CARDS) {
+                break;
+            }
+            List<app.myono.dto.PlanBlocksForm.BlockRow> blocks = List.of();
+            String title = PlannedSessionCards.titleOf(row.getNote());
+            if (row.getPlanId() != null && plans != null) {
+                if (!seen.add(row.getPlanId())) {
+                    continue;
+                }
+                var card = plans.find(userId, row.getPlanId());
+                if (card.isPresent()) {
+                    title = card.get().name();
+                    blocks = app.myono.dto.PlanBlocksForm.rowsOf(card.get().blocks(),
+                            catalogId -> templates == null ? null : templates.exerciseName(catalogId, locale));
+                }
+            } else {
+                var read = cards.read(row.getNote());
+                if (read.isEmpty() || !seen.add(read.get().workout())) {
+                    continue;
+                }
+                blocks = cards.rows(read.get(), row.getSport(), locale);
+            }
+            if (blocks.isEmpty()) {
+                continue;
+            }
+            int week = starts == null ? 1
+                    : (int) java.time.temporal.ChronoUnit.WEEKS.between(
+                            starts.with(java.time.DayOfWeek.MONDAY), row.getPlannedOn().with(java.time.DayOfWeek.MONDAY)) + 1;
+            found.add(new RunCard(row.getSport(), row.getPlannedOn(), Math.max(1, week), title, blocks));
+        }
+        return List.copyOf(found);
     }
 
     /**
@@ -445,7 +546,8 @@ public class PlanProposals {
             Beside beside = cycle == null ? Beside.NONE
                     : Beside.of(cycle.isBesideOthers(), !cycle.isOfSchedules() && !merged, outcome.alongside(), locale);
             return new Proposal(outcome, book.card(userId, outcome.planId(), locale).orElse(null), List.copyOf(weeks),
-                    gymsInARow(rows, locale), List.copyOf(months), later, java.util.Set.copyOf(days), beside);
+                    gymsInARow(rows, locale), List.copyOf(months), later, java.util.Set.copyOf(days), beside,
+                    runCards(userId, rows, starts, locale));
         });
     }
 

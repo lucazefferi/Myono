@@ -36,7 +36,7 @@
     <section class="card plan-proposal-head">
         <h2 class="card-h" th:text="#{trainingPlan.proposal.ask}">This is how I've made it for now: does it work for you?</h2>
         <p th:text="#{trainingPlan.proposal.body}">Nothing is on your calendar yet.</p>
-        <p class="muted" th:if="${myonoCards > 0}"
+        <p class="muted" th:if="${myonoCards > 0 and (planCards == null or planCards.failed() or planCards.cards().isEmpty())}"
            th:text="#{trainingPlan.proposal.myonoCards(${myonoCards})}">The gym sessions become cards written by Myono.</p>
         <!--/* Le palestre di fila, dette (06/11, Davide: «Anche palestre di fila deve essere segnalato»): con «Quando approvo io»
              il piano le evita dove può, e quelle che restano si approvano con il sì, o si tolgono con le parole. */-->
@@ -211,6 +211,57 @@
             <span th:each="w, at : ${proposal.weekSlides()}" th:classappend="${at.first} ? 'is-on'"></span>
         </div>
     </section>
+
+    <!--/*
+      COSA HO CAPITO (16/12, mock «Cosa ho capito», Luca: «Domenica mai palestra» e il piano la metteva ogni domenica): le regole
+      che il piano ha preso dal riquadro, una per riga con la spunta, prima del sì; o che il riquadro non si è potuto leggere.
+    */-->
+    <section class="card plan-understood" th:if="${planNoteSaid != null and !planNoteSaid.isEmpty() or planNoteKey != null}">
+        <h2 class="card-h" th:text="#{trainingPlan.proposal.understood}">What I understood</h2>
+        <ul class="plan-understood-list" th:if="${planNoteSaid != null}">
+            <li th:each="rule : ${planNoteSaid}"
+                th:with="sportName=${rule.sportKey() == null ? '' : #messages.msg(rule.sportKey())}">
+                <span class="plan-understood-tick" aria-hidden="true"><th:block th:replace="~{fragments/icons :: icon('check')}"></th:block></span>
+                <span th:text="${#messages.msg(rule.key(), rule.day(), sportName)}">Sunday: never Gym</span>
+            </li>
+        </ul>
+        <p class="muted" th:if="${planNoteKey != null}" th:text="#{${planNoteKey}}">Your words could not be read.</p>
+    </section>
+
+    <!--/*
+      LE SCHEDE DEL PIANO (16/12, il mock di Luca confermato: «Le schede che devono essere subito alla proposta»): le palestre
+      che Myono scrive per il piano, scritte mentre l'atleta aspettava (PlanCardDrafts) e salvate al sì così come si vedono, e una
+      scheda per ogni tipo di seduta di corsa del piano, con i blocchi che il primo «Inizia» scriverà (PlanProposals.runCards).
+      Si leggono e basta: le righe strette, a destra le serie o la misura.
+    */-->
+    <th:block th:with="gyms=${planCards != null and !planCards.failed()} ? ${planCards.cards()} : ${ {} }">
+    <section class="plan-cards-preview" th:if="${!gyms.isEmpty() or !proposal.runCards().isEmpty()}">
+        <h2 class="eyebrow plan-cards-preview-h" th:text="#{trainingPlan.proposal.cards}">The plan's cards</h2>
+        <p class="muted" th:text="#{trainingPlan.proposal.cards.body}">Ready to run: I save them when you confirm.</p>
+        <article class="card plan-card-preview" th:each="gym : ${gyms}">
+            <p class="eyebrow plan-card-preview-when"
+               th:text="${gym.day() == null} ? #{sport.strength} : #{sport.strength} + ' · ' + ${#strings.capitalize(gym.day().getDisplayName(T(java.time.format.TextStyle).FULL, #locale))}">Gym · Monday</p>
+            <h3 class="plan-card-preview-title" th:text="${gym.name()}">Legs A</h3>
+            <th:block th:replace="~{fragments/plan-create :: gymCardRows(${gym})}"></th:block>
+        </article>
+        <article class="card plan-card-preview" th:each="run : ${proposal.runCards()}">
+            <p class="eyebrow plan-card-preview-when" th:with="sportName=${#messages.msg(run.sportKey())}"
+               th:text="#{trainingPlan.proposal.cards.when(${sportName}, ${run.dayName(#locale)}, ${run.week()})}">Running · Tuesday, week 1</p>
+            <h3 class="plan-card-preview-title" th:text="${run.title()}">Threshold 3 × 8′</h3>
+            <!--/* Le righe strette della scheda salvata a blocchi (plan-blocks :: blockSummary), ferme: si leggono e basta. */-->
+            <div class="plan-create-exercise-list is-glance plan-card-preview-blocks" data-plan-create-block-list
+                 data-rows-still="still"
+                 th:with="scheduleSport=${run.sport()}, rowsStill=true"
+                 th:classappend="${run.sport().name() == 'HYROX' or run.sport().name() == 'OCR'} ? 'has-runs'">
+                <details class="plan-create-exercise-card" th:each="row : ${run.blocks()}"
+                         th:attr="data-block-kind=${row.kind == null} ? 'WORK' : ${row.kind},
+                                  data-run-block=${row.runs()} ? 'true' : null">
+                    <th:block th:replace="~{fragments/plan-blocks :: blockSummary(${row})}"></th:block>
+                </details>
+            </div>
+        </article>
+    </section>
+    </th:block>
 
     <!--/* LA RISPOSTA: «Sì» scrive il piano; «No, cambio qualcosa» torna al modulo (PlanBookController.resume). */-->
     <section class="card plan-proposal-answer" id="risposta">

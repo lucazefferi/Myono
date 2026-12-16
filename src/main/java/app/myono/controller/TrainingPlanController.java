@@ -1183,31 +1183,8 @@ public class TrainingPlanController {
                 typed.getBlocks().add(app.myono.dto.PlanBlocksForm.BlockRow.uniform(
                         app.myono.model.TrainingPlanBlock.Kind.WORK, 1, null, null, null, null, null));
             }
-            for (app.myono.dto.PlanBlockView block : plan.blocks()) {
-                app.myono.dto.PlanBlocksForm.BlockRow row = new app.myono.dto.PlanBlocksForm.BlockRow();
-                row.setId(block.id());
-                row.setKind(block.kind().name());
-                row.setMeasure(block.mode().name());
-                row.setStation(block.station() == null ? null : block.station().name());
-                // L'esercizio che il blocco nomina (V251) torna nel suo campo col nome del catalogo, nella lingua della
-                // pagina: salvare senza toccare niente lo riconosce e non cambia niente.
-                row.naming(templates.exerciseName(block.catalogId(),
-                        org.springframework.context.i18n.LocaleContextHolder.getLocale()), block.catalogId());
-                row.setRecoveryMeasure(block.recoveryMeasure() == null ? null : block.recoveryMeasure().name());
-                row.timed(block.timing());
-                row.told(block.title(), block.how());
-                for (app.myono.dto.PlanBlockView.SetView set : block.sets()) {
-                    app.myono.dto.PlanBlocksForm.SetRow typedSet = new app.myono.dto.PlanBlocksForm.SetRow();
-                    typedSet.setAmount(set.amountForInput());
-                    typedSet.setTarget(set.target());
-                    typedSet.setRecovery(set.recoveryForInput());
-                    typedSet.setRecoveryMode(set.recoveryMode() == null ? null : set.recoveryMode().name());
-                    typedSet.setReps(set.repsForInput());
-                    typedSet.setKg(set.kgForInput());
-                    row.getSets().add(typedSet);
-                }
-                typed.getBlocks().add(row);
-            }
+            typed.getBlocks().addAll(app.myono.dto.PlanBlocksForm.rowsOf(plan.blocks(), catalogId -> templates.exerciseName(
+                    catalogId, org.springframework.context.i18n.LocaleContextHolder.getLocale())));
             model.addAttribute("blocksTyped", typed);
         }
         model.addAttribute("blockKinds", app.myono.model.TrainingPlanBlock.Kind.CHOSEN);
