@@ -79,6 +79,9 @@ public class EffortController {
                 return "fragments/effort-ask :: effortAsk";
             }
         }
+        if (!HOME.equals(back)) {
+            return "fragments/effort-ask :: effortGone";
+        }
         String band = "effort.band." + EffortAsk.bandOf(effort);
         boolean female = efforts.isFemale(userId);
         model.addAttribute("effortSaid", messages.getMessage(female && effort <= 3 ? band + ".female" : band, null,

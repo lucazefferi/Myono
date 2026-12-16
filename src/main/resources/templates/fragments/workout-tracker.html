@@ -293,11 +293,15 @@
     <!--/* «Quanto hai spinto?» (07/11, fragments/effort-ask): a seduta finita, prima del riepilogo, finché non lo dice.
          Lo mette il controller (effortAsk) solo per l'allenamento di questa seduta; arriva anche con lo scambio di
          «Termina». */-->
-    <th:block th:if="${workout.isFinished() and effortAsk != null}">
-        <div class="card effort-card">
+    <!--/* DAL 16/12 IL COMMENTO STA NEL RIQUADRO DI «QUANTO HAI SPINTO?» (Luca, cerchiando «Segnato: «Nella media». La condizione
+         lo conta.»: «Nel riquadro che ho segnato dev'esserci il commento sull'allenamento che appare a fine sessione»): una
+         carta sola in cima, la domanda e sotto il commento; toccata la scala la domanda se ne va (effortGone) e resta il
+         commento. Non sta più dentro «Muscoli al lavoro». */-->
+    <div class="card effort-card session-comment-card"
+         th:if="${workout.isFinished() and (effortAsk != null or !workout.usesBlocks())}">
+        <th:block th:if="${effortAsk != null}">
             <section th:replace="~{fragments/effort-ask :: effortAsk}"></section>
-        </div>
-    </th:block>
+        </th:block>
     <!--/* IN CIMA, SUBITO (Davide, 18/11: «il commento alla sessione deve apparire immediatamente dopo aver cliccato
          "termina allenamento" [...] appare in fondo e si vede solo se uno scrolla», «la barra per dire quanto ho spinto deve
          apparire assieme al commento sull'allenamento, subito dopo la chiusura, sopra»): il riquadro del coach sta subito
@@ -311,18 +315,16 @@
          arriva con summaryPending e si chiede da se', appena e' sullo schermo, e la risposta lo rimpiazza
          (WorkoutSessionController.summary). Solo allora: riaperta dopo, una seduta senza riepilogo dice che non
          c'e', come prima, e non spende una chiamata a ogni visita. */-->
-    <!--/* DAL 10/12 DENTRO A «MUSCOLI AL LAVORO» (Davide: «deve stare sotto alle silhouette e sopra le percentuali, massimo due
-         righe poi bottone leggi tutto come commento home»): con la carta dei muscoli il riepilogo non si disegna qui ma nella
-         carta (inCard), piegato a tre righe, la terza sfumata (11/12), con «Leggi tutto», come i pareri della Home (box-comment, advice-fold, la
-         stessa piega di app.js). Senza la carta resta qui, con il suo titolo. */-->
+    <!--/* Piegato a tre righe, la terza sfumata (11/12), con «Leggi tutto», come i pareri della Home (box-comment, advice-fold,
+         la stessa piega di app.js). Dal 10/12 al 16/12 stava dentro «Muscoli al lavoro». */-->
     <div th:fragment="summaryBox" class="box-comment ai-summary-box"
-         th:if="${workout.isFinished() and !workout.usesBlocks() and (muscleMap == null or inCard == true)}"
+         th:if="${workout.isFinished() and !workout.usesBlocks()}"
          th:with="asking=${summaryPending == true and workout.aiSummary() == null},
                   folds=${workout.aiSummary() != null and #strings.length(workout.aiSummary()) > 120}"
          th:attr="hx-post=${asking} ? @{'/sessions/' + ${workout.id()} + '/summary'} : null,
                   hx-trigger=${asking} ? 'load' : null,
                   hx-swap=${asking} ? 'outerHTML' : null">
-        <h3 th:unless="${inCard == true}" th:text="#{session.summary.heading}">Coach's summary</h3>
+        <h3 th:text="#{session.summary.heading}">Coach's summary</h3>
         <div class="ai-feedback ai-summary" th:classappend="${folds} ? 'advice-fold'">
         <div class="ai-feedback-body" th:if="${workout.aiSummary() != null}"
              th:utext="${workout.aiSummary()}">Overall analysis.</div>
@@ -345,6 +347,7 @@
             </details>
         </div>
         </div>
+    </div>
     </div>
     <!--/* «Muscoli al lavoro» (10/12, Davide): between the coach's summary and «Cosa hai fatto», on a finished gym workout
          that has something to draw (muscleMap, from MuscleWork). */-->

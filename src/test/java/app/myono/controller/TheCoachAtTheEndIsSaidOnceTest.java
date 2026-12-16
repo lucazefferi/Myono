@@ -45,7 +45,7 @@ class TheCoachAtTheEndIsSaidOnceTest {
         String html = pages.finish(closed.id(), true).html();
 
         org.mockito.Mockito.verify(pages.sessions, org.mockito.Mockito.never()).summarise(any(), any());
-        // Dal 10/12 la richiesta la porta il riquadro intorno (ai-summary-box), che vive anche dentro «Muscoli al lavoro».
+        // Dal 10/12 la richiesta la porta il riquadro intorno (ai-summary-box), dal 16/12 nella carta di «Quanto hai spinto?».
         String box = app.myono.view.TemplatePages.element(html, "class=\"box-comment ai-summary-box");
         assertThat(box).contains("hx-post=\"/sessions/" + closed.id() + "/summary\"")
                 .contains("hx-trigger=\"load\"").contains("Myono sta scrivendo il riepilogo");

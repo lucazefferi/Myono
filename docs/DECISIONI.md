@@ -684,6 +684,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-13 (10) — «Attività recenti»: nel blocco di una corsa la linea del battito, e «Valuta questo allenamento» passa a destra
 - 2026-12-13 (11) — «Attività recenti» ridisegnata: una riga giorno · fonte · ora, il giorno prima a tessere piccole con l'anteprima, e la mappa dei muscoli anche sul CrossFit
 - 2026-12-16 (12) — La mappa dei muscoli conta le ripetizioni, non i chili: la forza pesante non oscura più il lavoro leggero
+- 2026-12-16 (13) — Il commento del coach sta nella carta di «Quanto hai spinto?»: toccata la scala resta lui, non «Segnato…»
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
 
 ### Nutrizione, peso, check-up e salute
@@ -62715,3 +62716,19 @@ spariva); i suoi kg restano 0.
 contano per sé: contano le ripetizioni, come chiesto.
 
 **Prove.** `MuscleWorkTest.repsNotKilosDecideTheShare` (rossa con la regola dei chili), `bodyWeightWhereThereIsNoLoad`.
+
+## 2026-12-16 (13) — Il commento del coach sta nella carta di «Quanto hai spinto?»: toccata la scala resta lui, non «Segnato…»
+
+Luca, 16/12, cerchiando in cima a una seduta finita la riga «Segnato: «Nella media». La condizione lo conta.»: *«Nel riquadro
+che ho segnato dev'esserci il commento sull'allenamento che appare a fine sessione»*.
+
+**Prima.** In cima la carta di «Quanto hai spinto?»; toccata la scala diventava quella riga, che non diceva niente di utile. Il
+commento del coach stava più giù, dentro «Muscoli al lavoro» sotto le sagome (2026-12-10 (8), Davide), o da solo dove la mappa
+non c'era.
+
+**Adesso.** Una carta sola in cima (`.session-comment-card`): la scala, e sotto il commento con la sua piega a tre righe e
+«Leggi tutto». Toccata la scala da una seduta il server risponde niente (`effortGone`) e nella carta resta il commento; riaperta
+dopo, la carta ha solo il commento. «Muscoli al lavoro» non lo porta più. Una seduta a blocchi, che il commento non ce l'ha,
+dopo il tocco non ha più la carta. Sulla Home il tocco dice ancora «Segnato…», che lì non ha un commento accanto.
+
+**Prove.** `TheCommentSitsWhereTheEffortWasTest`, rossa prima della correzione.

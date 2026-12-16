@@ -1774,6 +1774,8 @@ informativo senza vendor lock-in.
 > **[v4.398] (2026-11-03)** **Il test di forza propone i carichi nuovi alla prossima esecuzione di una scheda** con squat, panca
 > o stacco (*dal 06/11, v4.455, non la scheda del test*): sopra alla seduta, con il carico di prima e quello nuovo e «Applica» / «Lascia com'è»; cambia solo i carichi, nella
 > seduta e nella scheda (`docs/DECISIONI.md`, 2026-11-03 (16)).
+> **[v4.810] (2026-12-16)** **Il commento del coach a fine seduta sta nella carta di «Quanto hai spinto?»**, in cima: toccata la
+> scala resta il commento, non più «Segnato: …»; non sta più dentro «Muscoli al lavoro» (`docs/DECISIONI.md`, 2026-12-16 (13)).
 > **[v4.809] (2026-12-16)** **La mappa dei muscoli conta le ripetizioni**: la % di un gruppo è le sue ripetizioni sulle
 > ripetizioni della seduta, e il colore segue quella, non più il tonnellaggio; i kg restano accanto. Vale anche per le sedute già
 > fatte (`docs/DECISIONI.md`, 2026-12-16 (12)).
@@ -2760,6 +2762,8 @@ informativo senza vendor lock-in.
   > **[v4.760] (2026-12-10)** A seduta finita, fra il riepilogo del coach e «Cosa hai fatto», e sulla pagina della sua attività,
   > la carta «Muscoli al lavoro»: la silhouette dell'atleta, fronte e retro, con i gruppi colorati dal blu al rosso per quota del
   > tonnellaggio, e i gruppi in ordine con la % e i kg (`docs/DECISIONI.md`, 2026-12-10 (8)).
+  > **[v4.810] (2026-12-16)** Il riepilogo del coach non sta più nella carta: è in cima, nella carta di «Quanto hai
+  > spinto?» (`docs/DECISIONI.md`, 2026-12-16 (13)).
   > **[v4.809] (2026-12-16)** Non più per quota del tonnellaggio: la % e il colore sono le ripetizioni del gruppo sulle
   > ripetizioni della seduta, i gruppi in ordine di ripetizioni, i kg accanto (`docs/DECISIONI.md`, 2026-12-16 (12)).
   > **[v4.781] (2026-12-13)** Non più dal blu al rosso né la silhouette sfumata: la figura è il disegno di Luca, piatta sulla carta
