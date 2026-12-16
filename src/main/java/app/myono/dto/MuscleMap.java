@@ -7,12 +7,12 @@ import java.util.Map;
 
 /**
  * «Cosa hai allenato» of one gym workout (10/12, Davide): the figure of the athlete's sex, front and back, with every
- * muscle group that worked coloured from sage to red by its share of the workout's tonnage, red for the group that worked
- * most, and the groups in order under it.
+ * muscle group that worked coloured from sage to red by its share of the workout's reps (by tonnage until 16/12), red for
+ * the group that worked most, and the groups in order under it.
  *
  * @param female  the female silhouette; the male one otherwise, also when the profile does not say (Davide, 10/12)
  * @param totalKg the tonnage of the workout that the catalogue could place on muscles, rounded
- * @param groups  every group that worked, heaviest first; empty means there is nothing to draw
+ * @param groups  every group that worked, most reps first; empty means there is nothing to draw
  */
 public record MuscleMap(boolean female, long totalKg, List<Group> groups) {
 
@@ -28,7 +28,7 @@ public record MuscleMap(boolean female, long totalKg, List<Group> groups) {
      *
      * @param muscle  the catalogue's group
      * @param kg      its share of the tonnage, rounded
-     * @param percent its share of the total, rounded
+     * @param percent its share of the workout's reps, rounded
      * @param colour  where it sits between sage and red, relative to the group that worked most
      */
     public record Group(CatalogExercise.Muscle muscle, long kg, int percent, String colour) {
@@ -74,7 +74,7 @@ public record MuscleMap(boolean female, long totalKg, List<Group> groups) {
         return MuscleFigure.drawn(female, "back".equals(view), striped).height();
     }
 
-    /** The groups that worked on one side of a figure, with their colour; the heaviest is drawn last, on top. */
+    /** The groups that worked on one side of a figure, with their colour; the one with most reps is drawn last, on top. */
     public List<MuscleFigure.Shape> shapes(String view, boolean striped) {
         Map<CatalogExercise.Muscle, String> drawn = MuscleFigure.drawn(female, "back".equals(view), striped).paths();
         List<MuscleFigure.Shape> out = new ArrayList<>();

@@ -20,8 +20,9 @@ import app.myono.model.WorkoutExerciseLog;
 import app.myono.model.WorkoutSession;
 
 /**
- * «Muscoli al lavoro» (10/12, Davide): the tonnage of a workout shared among the muscles of its exercises, the main ones full
- * and the helping ones half, the body weight where there is no load, twice with «Gamba singola».
+ * «Muscoli al lavoro» (10/12, Davide): the work of a workout shared among the muscles of its exercises, the main ones full
+ * and the helping ones half, twice with «Gamba singola». Since 16/12 (Luca) the share and the colour are the reps, not the
+ * kilos; the kilos stay as the tonnage, with the body weight where there is no load.
  */
 class MuscleWorkTest {
 
@@ -67,12 +68,33 @@ class MuscleWorkTest {
     }
 
     @Test
-    @DisplayName("senza carico conta il peso corporeo; senza peso nel profilo non conta")
+    @DisplayName("senza carico i chili sono il peso corporeo; senza peso nel profilo le ripetizioni contano lo stesso")
     void bodyWeightWhereThereIsNoLoad() {
         List<WorkoutExerciseLog> crunch = List.of(done("Crunch", "20", null));
 
         assertThat(map(crunch, Map.of("Crunch", CRUNCH), "75").orElseThrow().totalKg()).isEqualTo(1500);
-        assertThat(map(crunch, Map.of("Crunch", CRUNCH), null)).isEmpty();
+        MuscleMap noWeight = map(crunch, Map.of("Crunch", CRUNCH), null).orElseThrow();
+        assertThat(noWeight.totalKg()).isZero();
+        assertThat(noWeight.groups()).extracting(MuscleMap.Group::percent).containsExactly(100);
+    }
+
+    /**
+     * 16/12, Luca: «risulta rosso solo petto perché ho fatto esercizi di forza mentre altro ho fatto esercizi bfr». Heavy
+     * and few reps must not outweigh light and many: the share is the reps on the group over the reps of the workout.
+     */
+    @Test
+    @DisplayName("le quote e il colore vanno con le ripetizioni, non con i chili")
+    void repsNotKilosDecideTheShare() {
+        CatalogExercise bench = exercise("panca", CatalogExercise.Dose.REPS, List.of(Muscle.CHEST), List.of());
+        CatalogExercise curl = exercise("curl", CatalogExercise.Dose.REPS, List.of(Muscle.BICEPS), List.of());
+
+        MuscleMap map = map(List.of(done("Panca", "5", "100"), done("Curl", "30", "5")),
+                Map.of("Panca", bench, "Curl", curl), null).orElseThrow();
+
+        assertThat(map.groups()).extracting(MuscleMap.Group::muscle).containsExactly(Muscle.BICEPS, Muscle.CHEST);
+        assertThat(map.groups()).extracting(MuscleMap.Group::percent).containsExactly(86, 14);
+        assertThat(map.groups()).extracting(MuscleMap.Group::kg).containsExactly(150L, 500L);
+        assertThat(map.groups().get(0).colour()).as("il più lavorato a ripetizioni è rosso").isEqualTo("#e81c24");
     }
 
     @Test
