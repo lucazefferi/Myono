@@ -4973,6 +4973,8 @@ informativo senza vendor lock-in.
   dal più nuovo, dieci per pagina con il pager di casa. **«Tutti»**, all'apertura, ha gli allenamenti di ogni atleta attivo
   che non li nasconde e di chi segui; **«Seguiti»** solo di chi segui, con in cima le facce di chi si è allenato (l'anello
   acceso su chi l'ha fatto oggi). Mai i propri, mai chi è bloccato da una parte o dall'altra (`ActivityQueryRepository.feedPage`).
+  **[v4.802] (2026-12-16)** Accanto alle due pastiglie la lente: apre «Follower» sulla ricerca per nome, con il fuoco nel campo
+  (`/persone?cerca=1#cerca`).
   Un post: la faccia, il nome e «Oggi», «Ieri» o la data; la foto della disciplina delle carte della home, con lo sport in
   basso a sinistra e i muscoli o la linea del battito in basso a destra; sotto il tempo con la distanza, o con il tonnellaggio
   senza distanza; poi i flame per chi segui. Chi non segui ha «Segui» al posto dei tre puntini, e il suo flame non si mette

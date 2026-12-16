@@ -18,6 +18,11 @@
         <a class="programme-pill" th:classappend="${feed.view() == seguiti} ? 'is-on'" data-feed-link
            th:attr="aria-current=${feed.view() == seguiti} ? 'page' : null"
            th:href="@{/dashboard(tab='feed', vista='seguiti')}" th:text="#{feed.view.followed}">Seguiti</a>
+        <!--/* 16/12, Luca: «Qua entri l'ente ingrandimento per cercare utenti»: the search of «Follower». */-->
+        <a class="programme-pill feed-search" th:href="|@{/persone(cerca=1)}#cerca|"
+           th:attr="aria-label=#{feed.search}">
+            <th:block th:replace="~{fragments/icons :: icon('search')}"></th:block>
+        </a>
     </nav>
 
     <div class="stories" th:unless="${#lists.isEmpty(feed.stories())}">

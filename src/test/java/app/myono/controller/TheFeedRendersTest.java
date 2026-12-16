@@ -66,6 +66,8 @@ class TheFeedRendersTest {
         assertThat(page).as("«Tutti» acceso, e la pagina dopo").contains("aria-current=\"page\"")
                 .contains("vista=tutti&amp;pagina=1");
         assertThat(page).doesNotContain("class=\"stories\"");
+        assertThat(page).as("la lente accanto a «Tutti» e «Seguiti» porta alla ricerca di «Follower» (16/12)")
+                .contains("href=\"/persone?cerca=1#cerca\"").contains("aria-label=\"Cerca persone\"");
     }
 
     @Test

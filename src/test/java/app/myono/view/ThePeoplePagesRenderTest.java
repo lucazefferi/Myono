@@ -69,6 +69,13 @@ class ThePeoplePagesRenderTest {
         String page = page(followers(List.of()));
 
         assertThat(page).contains("Cerca per nome").contains("maxlength=\"80\"").contains("Condividi");
+        assertThat(page).contains("id=\"cerca\"").doesNotContain("autofocus");
+
+        Map<String, Object> model = new HashMap<>();
+        model.put("people", followers(List.of()));
+        model.put("searchFocus", true);
+        assertThat(TemplatePages.main("people/index", model)).as("dalla lente del Feed la ricerca ha il fuoco (16/12)")
+                .contains("autofocus=\"autofocus\"");
     }
 
     @Test
