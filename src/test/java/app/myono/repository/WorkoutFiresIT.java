@@ -19,8 +19,8 @@ import app.myono.RequiresDocker;
 import app.myono.dto.WorkoutFires;
 
 /**
- * The flames on a followed athlete's workout (V289, 14/12), on a real PostgreSQL: who may give one is decided inside the
- * INSERT, and the flames of a page are counted and named in one query.
+ * The flames on an athlete's workout (V289, 14/12; anyone who may see it since 16/12), on a real PostgreSQL: who may give
+ * one is decided inside the INSERT, and the flames of a page are counted and named in one query.
  */
 @SpringBootTest
 @RequiresDocker
@@ -46,24 +46,39 @@ class WorkoutFiresIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("solo chi segue mette un flame, e solo a un allenamento di chi segue; un secondo tocco lo toglie")
-    void onlyAFollowerGivesOne() {
+    @DisplayName("come su Instagram: chi vede l'allenamento mette un flame, chi segue o no; un secondo tocco lo toglie")
+    void whoeverSeesItGivesOne() {
         UUID marco = named("fire-marco", "Marco");
         UUID luca = named("fire-luca", "Luca");
         UUID stranger = named("fire-stranger", "Sconosciuto");
         UUID run = workoutOf(marco);
 
-        assertThat(fires.give(luca, marco, run)).as("Luca non segue ancora Marco").isFalse();
-        follows.follow(luca, marco);
         assertThat(fires.give(luca, stranger, run)).as("l'allenamento non è dello sconosciuto").isFalse();
         assertThat(fires.give(marco, marco, run)).as("non a sé stessi").isFalse();
-        assertThat(fires.give(luca, marco, run)).isTrue();
+        assertThat(fires.give(luca, marco, run)).as("Luca non segue Marco, e lo vede lo stesso").isTrue();
         assertThat(fires.give(luca, marco, run)).as("una sola per persona").isFalse();
 
         assertThat(fires.of(luca, List.of(run)).get(run)).isEqualTo(new WorkoutFires(1, true, List.of()));
         assertThat(fires.take(luca, stranger, run)).as("si toglie solo dall'allenamento di chi l'ha fatto").isFalse();
         assertThat(fires.take(luca, marco, run)).isTrue();
         assertThat(fires.of(luca, List.of(run))).isEmpty();
+    }
+
+    @Test
+    @DisplayName("chi non può vedere l'allenamento non mette un flame: nascosto a chi non segue, o un blocco")
+    void notWhoMayNotSeeIt() {
+        UUID marco = named("fire-hidden", "Marco");
+        UUID luca = named("fire-hidden-viewer", "Luca");
+        UUID run = workoutOf(marco);
+
+        jdbc.update("UPDATE users SET workouts_hidden = TRUE WHERE id = ?", marco);
+        assertThat(fires.give(luca, marco, run)).as("nascosto a chi non segue").isFalse();
+        follows.follow(luca, marco);
+        assertThat(fires.give(luca, marco, run)).as("chi segue lo vede").isTrue();
+        fires.take(luca, marco, run);
+
+        jdbc.update("INSERT INTO follow_blocks (user_id, blocked_id) VALUES (?, ?)", marco, luca);
+        assertThat(fires.give(luca, marco, run)).as("bloccato dal proprietario").isFalse();
     }
 
     @Test

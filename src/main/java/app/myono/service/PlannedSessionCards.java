@@ -63,6 +63,15 @@ public class PlannedSessionCards {
     /** Il segno di una scheda scritta per una seduta del piano: davanti a quello del catalogo, che è «id:livello». */
     static final String MARK = "plan:";
 
+    /** The running test's shape since 16/12, the test alone: in its mark, so a card born with the warm-up is not reused. */
+    static final String RUN_TEST_ALONE = "~alone";
+
+    /** Whether the card is the running test of a plan, the test alone: its recording ends at the distance (16/12). */
+    public static boolean isRunTest(String fromWorkout) {
+        return fromWorkout != null
+                && fromWorkout.startsWith(MARK + PlanWriter.Workout.RUN_TEST.messageSuffix() + RUN_TEST_ALONE + ':');
+    }
+
     private final MessageSource messages;
     private final TrainingPlanService cards;
     private final TrainingPlanRepository plans;
@@ -85,9 +94,13 @@ public class PlannedSessionCards {
             args = args == null ? null : java.util.Collections.unmodifiableList(new ArrayList<>(args));
         }
 
-        /** Il segno della scheda: la seduta e i suoi numeri, al più 80 caratteri come la colonna. */
+        /**
+         * Il segno della scheda: la seduta e i suoi numeri, al più 80 caratteri come la colonna. Il test di corsa ha la forma
+         * del 16/12 ({@link #RUN_TEST_ALONE}): una scheda nata prima, con riscaldamento e defaticamento, non si riusa.
+         */
         String mark() {
-            String key = MARK + workout.messageSuffix() + ':' + String.join("|", args);
+            String key = MARK + workout.messageSuffix() + (workout == PlanWriter.Workout.RUN_TEST ? RUN_TEST_ALONE : "")
+                    + ':' + String.join("|", args);
             return key.length() > 80 ? key.substring(0, 80) : key;
         }
     }
@@ -160,13 +173,17 @@ public class PlannedSessionCards {
         }
         for (PlanWriter.Workout workout : PlanWriter.Workout.values()) {
             for (Locale locale : WRITTEN_IN) {
-                String pattern = messages.getMessage("planWorkout." + workout.messageSuffix(), null, null, locale);
-                if (pattern == null) {
-                    continue;
-                }
-                Optional<List<String>> args = parse(head(pattern), note, locale);
-                if (args.isPresent()) {
-                    return Optional.of(new Read(workout, args.get()));
+                // The words of now, then those of before (".before": the running test until 16/12), for notes already written.
+                for (String key : List.of("planWorkout." + workout.messageSuffix(),
+                        "planWorkout." + workout.messageSuffix() + ".before")) {
+                    String pattern = messages.getMessage(key, null, null, locale);
+                    if (pattern == null) {
+                        continue;
+                    }
+                    Optional<List<String>> args = parse(head(pattern), note, locale);
+                    if (args.isPresent()) {
+                        return Optional.of(new Read(workout, args.get()));
+                    }
                 }
             }
         }
@@ -269,12 +286,10 @@ public class PlannedSessionCards {
                 rows.add(run);
                 rows.add(BlockRow.uniform(Kind.COOLDOWN, 1, null, 5 * 60, say("walk", locale), null, null));
             }
-            case RUN_TEST -> {
-                rows.add(warm(15 * 60, say("strides", locale)));
-                rows.add(BlockRow.uniform(Kind.WORK, 1, kilometres(a.get(0)).multiply(BigDecimal.valueOf(1000)).intValue(),
-                        null, say("allOut", locale), null, null));
-                rows.add(cool(10 * 60));
-            }
+            // The test alone (16/12, Luca: «riscaldamento libero a scelta da utente [...] con avvio attività solo sui 5k senza
+            // registrare riscaldamento»): one block, which ends the recording at its distance.
+            case RUN_TEST -> rows.add(BlockRow.uniform(Kind.WORK, 1,
+                    kilometres(a.get(0)).multiply(BigDecimal.valueOf(1000)).intValue(), null, say("allOut", locale), null, null));
             case PRE_RACE -> {
                 if (sport != SportType.RUNNING && sport != SportType.TRAIL) {
                     return List.of();

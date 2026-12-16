@@ -594,7 +594,8 @@ blocchi che ci sono (`WorkoutBlocks`): mai un blocco dentro a un blocco.
 
 **Una seduta del piano senza scheda la riceve al primo «Inizia»** (04/12, `PlannedSessionCards`): la nota si rilegge sui
 messaggi `planWorkout.*` (le due lingue) e ne escono i blocchi. Quindi **un messaggio `planWorkout.*` cambiato è una scheda che
-non nasce più** per le note già scritte con la frase di prima: chi lo cambia guarda `APlannedSessionGetsItsCardTest`, e un
+non nasce più** per le note già scritte con la frase di prima: chi lo cambia lascia la frase di prima in `planWorkout.<seduta>.before`
+(nelle due lingue; `read` la cerca dopo quella di adesso, dal 16/12 per il test di corsa), guarda `APlannedSessionGetsItsCardTest`, e un
 allenamento nuovo di `PlanWriter.Workout` che si esegue a blocchi ha il suo caso in `PlannedSessionCards.rows`.
 
 **Una scheda di palestra la progetta il coach, e Java controlla i fatti** (28/11; fino ad allora la impostava Java -

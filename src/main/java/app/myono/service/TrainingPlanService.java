@@ -343,7 +343,8 @@ public class TrainingPlanService {
     @Transactional(readOnly = true)
     public Optional<app.myono.dto.LiveIntervals> liveIntervals(UUID userId, UUID planId) {
         return plans.findByIdAndUserId(planId, userId).flatMap(plan -> app.myono.dto.RunSteps.of(plan)
-                .map(steps -> new app.myono.dto.LiveIntervals(plan.getId(), plan.getName(), plan.getSport(), steps)));
+                .map(steps -> new app.myono.dto.LiveIntervals(plan.getId(), plan.getName(), plan.getSport(), steps,
+                        PlannedSessionCards.isRunTest(plan.getFromWorkout()))));
     }
 
     /**

@@ -247,4 +247,32 @@ class LiveIntervalsAreCheckedSetBySetTest {
         assertThat(LiveWorkoutService.checkSteps(run, List.of(new LiveWorkoutService.StepMeasure(720, null, null, 1000))))
                 .as("mille giri non sono possibili").contains(LiveWorkoutService.Refusal.INVALID);
     }
+
+    /** 16/12: a plan's running test, the test alone, sends its one set's time to the day's test once saved. */
+    @Test
+    @DisplayName("il test di corsa di un piano manda il tempo della sua serie al test del giorno; un'altra scheda no")
+    void aRunTestSendsItsTime() {
+        java.util.List<Object> sent = new java.util.ArrayList<>();
+        live.setEvents(sent::add);
+        TrainingPlan test = new TrainingPlan(UUID.randomUUID(), ATHLETE, "Test", SportType.RUNNING);
+        app.myono.dto.UniformBlocks.write(test.addBlock(UUID.randomUUID(), app.myono.model.TrainingPlanBlock.Kind.WORK),
+                app.myono.model.TrainingPlanBlock.Kind.WORK, 1, 5000, null, null, null, null);
+        test.writtenFrom("plan:run_test~alone:5");
+        when(plans.findByIdAndUserId(test.getId(), ATHLETE)).thenReturn(Optional.of(test));
+        when(sessions.saveAndFlush(any())).thenAnswer(call -> call.getArgument(0));
+        Instant stop = NOW.minusSeconds(300);
+        LiveWorkoutService.LiveRun ran = new LiveWorkoutService.LiveRun(UUID.randomUUID(), SportType.RUNNING,
+                stop.minusSeconds(1330), stop, 1325, 5004, 0, NOW, false);
+
+        assertThat(live.saveIntervals(ATHLETE, new LiveWorkoutService.IntervalsRun(ran, test.getId(),
+                RunSteps.of(test).orElseThrow().print(), List.of(new LiveWorkoutService.StepMeasure(1325, 5004, null))),
+                NOW, Locale.ITALIAN).ok()).isTrue();
+        assertThat(sent).singleElement().isEqualTo(new app.myono.event.RunTestRecorded(ATHLETE, ran.startedAt(), 1325, 5000));
+
+        sent.clear();
+        TrainingPlan plan = planOnFile();
+        live.saveIntervals(ATHLETE, new LiveWorkoutService.IntervalsRun(run(10_000), plan.getId(),
+                RunSteps.of(plan).orElseThrow().print(), measured()), NOW, Locale.ITALIAN);
+        assertThat(sent).isEmpty();
+    }
 }

@@ -142,6 +142,7 @@ public class LiveWorkoutService {
     private final IdGenerator ids;
     private final TransactionTemplate transactions;
     private final MessageSource messages;
+    private org.springframework.context.ApplicationEventPublisher events = event -> { };
 
     public LiveWorkoutService(WorkoutSessionRepository sessions, TrainingPlanRepository plans, InAppWorkoutHistory history,
             IdGenerator ids, TransactionTemplate transactions, MessageSource messages) {
@@ -151,6 +152,12 @@ public class LiveWorkoutService {
         this.ids = ids;
         this.transactions = transactions;
         this.messages = messages;
+    }
+
+    /** Where a running test's time goes (16/12, {@link app.myono.event.RunTestRecorded}); nowhere in a test built by hand. */
+    @org.springframework.beans.factory.annotation.Autowired
+    void setEvents(org.springframework.context.ApplicationEventPublisher events) {
+        this.events = events;
     }
 
     /**
@@ -622,6 +629,13 @@ public class LiveWorkoutService {
         mayStart(userId, session);
         sessions.saveAndFlush(session);
         history.record(userId, session);
+        // A plan's running test, the test alone (16/12): its one set's time and metres are the result of the day's test.
+        if (steps.isPresent() && PlannedSessionCards.isRunTest(plan.get().getFromWorkout())
+                && steps.get().steps().size() == 1 && sent.steps().get(0).timeS() != null) {
+            Integer metres = steps.get().steps().get(0).distanceM();
+            events.publishEvent(new app.myono.event.RunTestRecorded(userId, run.startedAt(), sent.steps().get(0).timeS(),
+                    metres == null ? 0 : metres));
+        }
         log.info("Live intervals {} saved for user {} ({}, distance: {})", session.getId(), userId,
                 steps.isPresent() ? "with the sets" : "totals only", run.distanceMeters() == null ? "none" : "GPS");
         return session.getId();

@@ -56,4 +56,19 @@ class TheLevelOfEachDisciplineIsKeptIT extends DatabaseIntegrationTestBase {
                 .as("e la settimana congelata lo legge anche lei")
                 .containsExactlyInAnyOrder(swim, hyrox, crossfit);
     }
+
+    @Test
+    @DisplayName("16/12: da quanto si pratica (V293) si scrive, si rilegge, e la settimana congelata lo legge")
+    void theBandIsKept() {
+        UUID athlete = app.myono.ItUsers.insert(jdbc, "level293-" + UUID.randomUUID());
+        Level running = new Level(3, null, null, null, null, null, null, null, null,
+                app.myono.model.Experience.TWO_TO_FOUR);
+        disciplines.replaceAll(athlete, List.of(new AthleteDiscipline(SportType.RUNNING, null, null, running)), MONDAY,
+                AthleteDiscipline.Asked.LEVEL);
+
+        assertThat(disciplines.findFor(athlete)).extracting(one -> one.level().band())
+                .containsExactly(app.myono.model.Experience.TWO_TO_FOUR);
+        assertThat(disciplines.findForWeek(athlete, MONDAY)).extracting(one -> one.level().band())
+                .containsExactly(app.myono.model.Experience.TWO_TO_FOUR);
+    }
 }

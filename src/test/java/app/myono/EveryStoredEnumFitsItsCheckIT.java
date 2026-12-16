@@ -89,6 +89,8 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
             // V255: il dispositivo dell'ultimo accesso, scritto da AppOpens con Device.name().
             Map.entry("users.last_seen_on", ids(app.myono.service.AppOpens.Device.values(), Enum::name)),
             Map.entry("push_devices.platform", ids(app.myono.model.PushPlatform.values(), Enum::name)),
+            // V293: da quanto si pratica una disciplina, scritto da UserDisciplineRepository con name().
+            Map.entry("user_disciplines.experience", ids(app.myono.model.Experience.values(), Enum::name)),
             // V274: la marca di un allenamento del telefono, scritta da ActivitySourceRepository.writeBrands con id().
             Map.entry("activity_sources.device_brand",
                     ids(app.myono.model.DeviceBrand.values(), app.myono.model.DeviceBrand::id)),

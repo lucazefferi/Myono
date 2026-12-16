@@ -7,7 +7,8 @@
  *
  * LE FASI: pronte; una serie in corso ('step'); il recupero dopo una serie ('recovery'); fra due serie senza recupero
  * ('between'); finite ('done'). Una serie finisce da sola al suo bersaglio - i metri del GPS o il tempo - o con FINE; la
- * serie dopo parte con START (Luca, 12/10: «Come i mock»). L'ultima serie non finisce da sola: la chiude STOP.
+ * serie dopo parte con START (Luca, 12/10: «Come i mock»). L'ultima serie non finisce da sola: la chiude STOP - tranne
+ * l'AMRAP e, dal 16/12, il test di corsa di un piano (data-iv-ends), che chiude la registrazione alla sua distanza.
  *
  * IL RECUPERO A TEMPO O A DISTANZA (V179, DA-FARE §46; Luca, 26/10: «così si può scegliere se a secondi o a distanza come
  * per le attività»): a tempo l'anello si svuota con i secondi, a distanza con i metri del GPS contati dalla fine della
@@ -393,6 +394,19 @@
     return step.durationS > 0 ? core.clockLabel(step.durationS * 1000).replace(/^0(\d:)/, '$1') : null;
   }
 
+  /**
+   * Whether the set in progress ends the whole recording at {@code now}: the last one, at its target, when it is an AMRAP's
+   * window or the one block of a plan's running test (16/12, {@code endsAtDistance}); any other last set waits for STOP.
+   */
+  function endsTheRun(s, steps, endsAtDistance, now) {
+    var step = steps[s.index];
+    if (s.phase !== 'step' || !step || !isLast(s, steps)) {
+      return false;
+    }
+    var closing = step.role === 'AMRAP' || (endsAtDistance === true && step.distanceM > 0);
+    return closing && progress(s, step, now).reached;
+  }
+
   /** Se la cifra dell'anello di una serie a metri e' in chilometri: come measureText. */
   function inKm(step) {
     return step.kind !== 'WORK' && step.kind !== 'RECOVERY' && step.distanceM >= 2000;
@@ -406,7 +420,8 @@
   if (typeof module === 'object' && module.exports) {
     module.exports = { fresh: fresh, progress: progress, stepPace: stepPace, noteCounted: noteCounted, elapsedMs: elapsedMs, begin: begin, endStep: endStep,
       next: next, flowOn: flowOn, resultOf: resultOf, nextPlayable: nextPlayable, lap: lap, tapEmom: tapEmom,
-      closeRound: closeRound, stop: stop, undoStop: undoStop, isLast: isLast, recoveryLeftMs: recoveryLeftMs,
+      closeRound: closeRound, stop: stop, undoStop: undoStop, isLast: isLast, endsTheRun: endsTheRun,
+      recoveryLeftMs: recoveryLeftMs,
       recoveryLeftM: recoveryLeftM, saveBody: saveBody, draftOf: draftOf, readDraft: readDraft, resume: resume,
       measureText: measureText, shortClock: shortClock, DRAFT_KEYS: DRAFT_KEYS, SAVE_KEYS: SAVE_KEYS,
       WARN_BEFORE_MS: WARN_BEFORE_MS, WARN_BEFORE_M: WARN_BEFORE_M };
@@ -464,6 +479,8 @@
   });
   // L'Hyrox (03/12): fra due serie senza recupero si va avanti da soli, e ogni passo ha il nome del suo blocco.
   var continuous = page.getAttribute('data-iv-flow') === 'continuous';
+  // A plan's running test (16/12, Luca: «da lì rileva il tempo sui 5k»): its one block ends the recording at its distance.
+  var endsAtDistance = page.getAttribute('data-iv-ends') === 'at-distance';
   var workCount = steps.filter(function (step) { return step.work > 0; }).length;
   var plan = { planId: page.getAttribute('data-plan-id'), planPrint: page.getAttribute('data-plan-print'),
     sport: page.getAttribute('data-sport') };
@@ -707,6 +724,14 @@
       }
       // Una serie a metri finisce al punto che ci arriva, all'istante di quel punto: anche fra quelli ripresi dal
       // telefono dopo lo schermo spento (lotto 5), dove render() la chiuderebbe adesso, con i metri di tutto il buco.
+      if (!passive && endsAtDistance && endsTheRun(s, steps, true, fix.t)) {
+        // The running test ends at the fix that reaches its distance, at that fix's instant, like a set below.
+        if (!quiet) {
+          signal(3);
+        }
+        finish(fix.t);
+        return;
+      }
       if (s.phase === 'step' && !passive && !isLast(s, steps) && steps[s.index].distanceM > 0
           && progress(s, steps[s.index], fix.t).reached) {
         endStep(s, steps, fix.t);
@@ -1139,13 +1164,14 @@
     ui.phaseHow.textContent = round || how || '';
     ui.phaseHow.classList.toggle('is-round', !!round);
 
-    // Il bersaglio: una serie che non e' l'ultima finisce da sola; l'ultima lo dice, e aspetta STOP.
+    // Il bersaglio: una serie che non e' l'ultima finisce da sola; l'ultima lo dice, e aspetta STOP - tranne l'AMRAP e il
+    // test di corsa di un piano, che chiudono la registrazione.
     if (s.phase === 'step' && !passive && progress(s, step, now).reached) {
       if (step.role === 'AMRAP') {
         // Allo scadere della finestra (V273, «tempo scaduto»): i giri restano detti per qualche secondo.
         note(say('timeUp', [String(s.laps || 0)]), 8000);
       }
-      if (step.role === 'AMRAP' && isLast(s, steps)) {
+      if (endsTheRun(s, steps, endsAtDistance, now)) {
         signal(3);
         finish(now);
         return;

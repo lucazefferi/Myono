@@ -61,10 +61,11 @@ public record AthleteDiscipline(SportType sport, BigDecimal weeklyKm, Integer we
      * @param hyroxFull     il miglior tempo su Hyrox intero, in secondi (V190)
      * @param hyroxHalf     il miglior tempo su mezzo Hyrox, in secondi (V190)
      * @param skill         il livello di CrossFit e OCR, che non hanno un numero che lo misuri (V190)
+     * @param experience    da quanto la pratica, una delle cinque fasce di «Obiettivi» (V293, 16/12)
      */
     public record Level(Integer yearsTraining, Integer paceOneKm, Integer paceFiveKm,
             BigDecimal bestSquatKg, BigDecimal bestBenchKg, Integer paceHundredM, Integer hyroxFull,
-            Integer hyroxHalf, app.myono.model.SkillLevel skill) {
+            Integer hyroxHalf, app.myono.model.SkillLevel skill, app.myono.model.Experience experience) {
 
         /** Chi non ha risposto. Non e' zero: e' che non lo sappiamo. */
         public static final Level NOTHING_DECLARED = new Level(null, null, null, null, null);
@@ -72,14 +73,27 @@ public record AthleteDiscipline(SportType sport, BigDecimal weeklyKm, Integer we
         /** Il livello di corsa e palestra, la forma di prima di V190: niente nuoto, Hyrox o livello a parole. */
         public Level(Integer yearsTraining, Integer paceOneKm, Integer paceFiveKm, BigDecimal bestSquatKg,
                 BigDecimal bestBenchKg) {
-            this(yearsTraining, paceOneKm, paceFiveKm, bestSquatKg, bestBenchKg, null, null, null, null);
+            this(yearsTraining, paceOneKm, paceFiveKm, bestSquatKg, bestBenchKg, null, null, null, null, null);
+        }
+
+        /** The level before V293, without the band. */
+        public Level(Integer yearsTraining, Integer paceOneKm, Integer paceFiveKm, BigDecimal bestSquatKg,
+                BigDecimal bestBenchKg, Integer paceHundredM, Integer hyroxFull, Integer hyroxHalf,
+                app.myono.model.SkillLevel skill) {
+            this(yearsTraining, paceOneKm, paceFiveKm, bestSquatKg, bestBenchKg, paceHundredM, hyroxFull, hyroxHalf, skill,
+                    null);
+        }
+
+        /** The band said, or the one the years written at sign-up fall in; null when neither is there. */
+        public app.myono.model.Experience band() {
+            return experience != null ? experience : app.myono.model.Experience.fromYears(yearsTraining);
         }
 
         /** Vero quando c'e' almeno una risposta da cui si possa stimare qualcosa. */
         public boolean saysAnything() {
             return yearsTraining != null || paceOneKm != null || paceFiveKm != null
                     || bestSquatKg != null || bestBenchKg != null || paceHundredM != null
-                    || hyroxFull != null || hyroxHalf != null || skill != null;
+                    || hyroxFull != null || hyroxHalf != null || skill != null || experience != null;
         }
 
         /**
@@ -106,7 +120,15 @@ public record AthleteDiscipline(SportType sport, BigDecimal weeklyKm, Integer we
          */
         public String describe() {
             java.util.List<String> said = new java.util.ArrayList<>();
-            if (yearsTraining != null) {
+            if (experience != null) {
+                said.add(switch (experience) {
+                    case JUST_STARTED -> "just started (newcomer)";
+                    case UNDER_A_YEAR -> "under a year (beginner)";
+                    case ONE_TO_TWO -> "1-2 years (amateur)";
+                    case TWO_TO_FOUR -> "2-4 years (advanced)";
+                    case OVER_FIVE -> "over 5 years (expert)";
+                });
+            } else if (yearsTraining != null) {
                 said.add(yearsTraining + " years");
             }
             if (paceOneKm != null) {
@@ -178,9 +200,12 @@ public record AthleteDiscipline(SportType sport, BigDecimal weeklyKm, Integer we
      * S-148).
      */
     public enum Asked {
-        /** Gli obiettivi: non il livello. */
+        /** Una pagina che non chiede il livello. */
         NOTHING,
-        /** Il primo accesso, la pagina degli sport: il livello. */
+        /**
+         * Il primo accesso, la pagina degli sport, e dal 16/12 «Obiettivi», che chiede da quanto (la tendina) e porta il resto
+         * del livello nascosto: il livello.
+         */
         LEVEL
     }
 

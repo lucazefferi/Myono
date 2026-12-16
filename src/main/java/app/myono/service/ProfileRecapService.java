@@ -54,11 +54,6 @@ public class ProfileRecapService {
         this.previews = previews;
     }
 
-    /** Whether the viewer follows the person and neither blocked the other: who may give a flame (14/12). */
-    public static boolean mayWatch(Person person) {
-        return person.iFollow() && !person.iBlocked();
-    }
-
     /**
      * Whether the viewer may see the person's training (14/12): neither blocked the other, and the viewer follows them or
      * they do not keep their workouts from strangers - the same rule as «Tutti» in the feed.

@@ -49,12 +49,12 @@ class RequiredFieldsTest {
     }
 
     @Test
-    @DisplayName("the disciplines screen says one is required, on both pages that ask")
+    @DisplayName("the setup says one discipline is required; «Obiettivi» does not, since a weight alone is a choice (16/12)")
     void oneDisciplineIsAskedForInBothPlaces() throws IOException {
         assertThat(read("onboarding/sports.html")).contains("#{goals.disciplines.required}");
-        assertThat(read("user/goals.html"))
-                .as("the same constraint said in two different wordings would be two constraints")
-                .contains("#{goals.disciplines.required}");
+        // Since 16/12 «Obiettivi» starts with «Allenarmi» and «Gestire il peso», and either may be off: whoever only manages
+        // their weight has no discipline, so the page does not ask for one (DECISIONI 2026-12-16 (6)).
+        assertThat(read("user/goals.html")).doesNotContain("#{goals.disciplines.required}");
     }
 
     /**

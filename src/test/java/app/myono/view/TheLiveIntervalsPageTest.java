@@ -170,4 +170,19 @@ class TheLiveIntervalsPageTest {
         assertThat(page).as("le frasi dei due tocchi").contains(">Giro completato<").contains(">Fatto<")
                 .contains("Tempo scaduto · giri: {0}").contains("</main>");
     }
+
+    /** 16/12: a plan's running test tells the script to end the recording at its distance; any other card does not. */
+    @Test
+    @DisplayName("il test di corsa di un piano dice allo script di chiudere alla distanza; un'altra scheda no")
+    void aRunTestEndsAtItsDistance() {
+        TrainingPlan plan = UniformBlocks.fourByThousand(UUID.randomUUID(), SportType.RUNNING);
+        RunSteps steps = RunSteps.of(plan).orElseThrow();
+        Map<String, Object> model = new HashMap<>();
+        model.put("intervals", new LiveIntervals(plan.getId(), "Test", SportType.RUNNING, steps, true));
+        model.put("draftOwner", "0123456789abcdef0123456789abcdef");
+        model.put("fullScreen", true);
+
+        assertThat(TemplatePages.main("training/live-intervals", model)).contains("data-iv-ends=\"at-distance\"");
+        assertThat(page()).doesNotContain("data-iv-ends");
+    }
 }

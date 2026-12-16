@@ -147,9 +147,9 @@
             <path th:attr="d=${block.heart().path()}"/>
         </svg>
     </span>
-    <span class="last-session-mini-fire" th:if="${block.fires() != null}"
-          th:attr="aria-label=#{fire.count(${block.fires().count()})}">
-        <th:block th:replace="~{fragments/icons :: icon('flame')}"></th:block><th:block th:text="${block.fires().count()}">3</th:block>
+    <span class="last-session-mini-fire" th:with="given=${block.fires() != null ? block.fires().count() : 0}"
+          th:classappend="${given == 0} ? 'is-zero'" th:attr="aria-label=#{fire.count(${given})}">
+        <th:block th:replace="~{fragments/icons :: icon('flame')}"></th:block><th:block th:if="${given > 0}" th:text="${given}">3</th:block>
     </span>
 </a>
 
@@ -424,8 +424,9 @@
       foglio del caricamento (addDataSheet); senza script e' un collegamento a ?dati=id, che il server manda aperto. Sulla
       riga di una gara non c'e': la corsa collegata ha gia' i suoi dati.
     */-->
-    <!--/* The flames the athlete's followers gave it (14/12), with who gave them: read only, the flame is theirs to give. */-->
-    <th:block th:if="${block.fires() != null}" th:with="fire=${block.fires()}">
+    <!--/* The flames others gave it (14/12), with who gave them: read only, the flame is theirs to give. Always there since
+         16/12 (Luca: «Rossa solo se qualcuno ha messo flame altrimenti grigia»): grey with none. */-->
+    <th:block th:with="fire=${block.fires() != null} ? ${block.fires()} : ${T(app.myono.dto.WorkoutFires).NONE}">
         <p th:replace="~{fragments/follow-workouts :: fireSeen}"></p>
     </th:block>
     <div th:replace="~{fragments/last-session :: workoutLoad(${block.activity().id()}, '/dashboard')}"></div>

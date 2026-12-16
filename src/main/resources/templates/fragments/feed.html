@@ -95,8 +95,7 @@
                     </dl>
                 <footer class="post-foot" th:with="fireCode=${who.code()}, fireId=${block.activity().id()}, fire=${post.fires()},
                                                    fireBack=${feed.back()}">
-                    <th:block th:if="${who.iFollow()}"><form th:replace="~{fragments/follow-workouts :: fire}"></form></th:block>
-                    <th:block th:if="${!who.iFollow() and post.fires().count() > 0}"><p th:replace="~{fragments/follow-workouts :: fireSeen}"></p></th:block>
+                    <form th:replace="~{fragments/follow-workouts :: fire}"></form>
                 </footer>
                 </div>
                 <span class="post-graph post-graph-muscles" th:if="${block.muscles() != null}"

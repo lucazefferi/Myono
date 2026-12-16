@@ -673,6 +673,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-12 (15) — «Nuovo piano»: una tessera spuntata chiede «Quante volte a settimana?» al posto del nome, e le volte entrano con un battito
 - 2026-12-16 (1) — «Nuovo piano»: i km della settimana più carica in un passo loro, «Indietro» dalla proposta torna all'ultimo passo, l'attesa animata anche per il piano, il microfono negli esercizi preferiti
 - 2026-12-16 (2) — La corsa del piano varia di settimana in settimana, e il WOD non sta mai il giorno dopo dorsali pesanti
+- 2026-12-16 (6) — «Obiettivi» a due tessere, Allenarmi e Gestire il peso; le discipline a tessere con «Altro», e per ognuna da quanto la si pratica, in cinque fasce
+- 2026-12-16 (8) — Il test di corsa è il test e basta: 2,5 o 5 km dalla fascia, riscaldamento libero non registrato, la registrazione si ferma alla distanza e il tempo è il risultato
 - 2026-12-13 (1) — La mappa dei muscoli è il disegno di Luca: piatta sulla carta dal verde salvia al rosso, striata in grande al tocco
 - 2026-12-13 (2) — Le figure piatte della mappa hanno un nome nuovo: il telefono teneva la sagoma bianca di prima sotto i muscoli nuovi
 - 2026-12-13 (4) — «Attività recenti»: nel blocco della palestra le sagome dei muscoli al posto del tonnellaggio
@@ -1357,6 +1359,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-30 (10) — La pagina «Utenti» dice la parte automatica: perché un atleta al 34% della settimana resta senza commenti
 - 2026-12-01 (15) — La pagina «Costi» degli admin: la spesa del modello nei mesi, accanto agli utenti Pro
 - 2026-12-16 (5) — «Utenti» degli admin mette prima gli ultimi approvati, «Tutti» di «Follower» prima gli ultimi iscritti, e il Feed ha la lente
+- 2026-12-16 (7) — Le fiamme come Instagram: si danno a ogni allenamento che si vede, grigie finché non le dai tu; sui tuoi rosse solo se qualcuno le ha date
 - 2026-11-30 (12) — I commenti della Home costano meno: via quello delle schede, l'ultima sessione non si riscrive più per note e sedute spostate, e una riscrittura sola
 - 2026-11-28 (6) — I commenti della Home: un riquadro in volo pesa quello che costa di solito, e un riquadro fermato richiede una volta
 - 2026-11-28 (7) — Galassia è lo stile di tutti, anche di chi aveva Bento; Bento si sceglie
@@ -62524,3 +62527,87 @@ lente) e `ThePeoplePagesRenderTest.emptyAndTheSearch`.
 
 **Non fatto, di proposito.** La data dell'approvazione non si scrive sulla riga: l'ordine basta a trovarla, e la riga a 360 non ha
 posto.
+
+## 2026-12-16 (6) — «Obiettivi» a due tessere, Allenarmi e Gestire il peso; le discipline a tessere con «Altro», e per ognuna da quanto la si pratica, in cinque fasce
+
+Luca, 15/12 sul mock e 16/12: *«Obiettivi deve diventare discipline»*, *«Obiettivi implementalo»*, e sulle discipline *«quando
+selezioni una disciplina già chiedere da quanti anni è [...] con menù tendina»*, poi *«appena iniziato, meno di un anno, 1-2
+anni, 2/4 anni, più di 5 anni»*, *«cinque fasce, cinque livelli»*, *«esordiente e principiante 2,5 k corsa, gli altri 5k»*.
+Fino a oggi «Obiettivi» era una pagina di pieghe: gli obiettivi di peso, poi «Cosa alleni?» con sedute e km per disciplina, le
+gare per disciplina e gli anni scritti a mano.
+
+- **Due tessere in cima**, «Allenarmi» e «Gestire il peso», con la foto come quelle di «Nuovo piano»: ognuna apre la sua parte
+  (`goals.js`), e si possono avere tutte e due. Spenta, una parte porta via le sue risposte al salvataggio
+  (`GoalsForm.dropTheSwitchedOff`: ogni disciplina, anche quella scritta a mano; il peso e il peso target).
+- **Le discipline sono le tessere di «Nuovo piano»** (`.plan-tile`), più «Altro» con il nome da scrivere. Sedute e km a
+  settimana non si chiedono più qui (li chiede il piano); restano nel modulo, nascosti, come erano salvati, e gli obiettivi di
+  gara (Hyrox, OCR, CrossFit) viaggiano con la loro disciplina.
+- **«Da quanto le pratichi?»**, una tendina per disciplina spuntata, con la fascia e il livello: appena iniziato (esordiente),
+  meno di un anno (principiante), 1-2 anni (amatore), 2-4 anni (avanzato), più di 5 anni (esperto). Si scrive in
+  `user_disciplines.experience` (V293, `Experience`), e scrive anche gli anni (0, 0, 1, 3, 5) che le regole di prima leggono.
+  Gli atleti di prima hanno la fascia ricavata dagli anni (`Experience.fromYears`).
+- **Il test di corsa dalla fascia** (`PlanWriter.runTestKm`): 2,5 km per esordiente e principiante, 5 per gli altri; senza
+  fascia lo dice la settimana, 2,5 sotto i 15 km (fino a oggi 3).
+
+«Avanzato» per i 2-4 anni l'ho scelto io: Luca aveva nominato quattro livelli per cinque fasce. La fascia «più di 5 anni»
+copre anche i 4-5 anni, che le parole di Luca non nominavano.
+
+Prove: `TheGoalsPageTest` (le tessere, la tendina con le cinque fasce), `HowLongInEachDisciplineTest` (le fasce dagli anni, il
+test da 2,5 o 5 km - rossa con la regola di prima -, la fascia che arriva alla disciplina, la parte spenta che porta via le
+risposte), `TheLevelOfEachDisciplineIsKeptIT.theBandIsKept`, `EveryStoredEnumFitsItsCheckIT`.
+
+**Non fatto, di proposito.** Nuoto e Corpo libero non sono fra le tessere, come in «Nuovo piano»: si scrivono in «Altro».
+L'onboarding non è cambiato: «Discipline» e «Obiettivi di peso» restano due passi, finché Luca non vede il mock.
+
+## 2026-12-16 (7) — Le fiamme come Instagram: si danno a ogni allenamento che si vede, grigie finché non le dai tu; sui tuoi rosse solo se qualcuno le ha date
+
+Luca, 16/12, con il Feed di un atleta nuovo pieno di fiamme rosse che non aveva dato: *«Nuovo utente vede i flame già rossi
+anche quando non li ha messi, perché?»*, poi *«stesso identico meccanismo e funzionamento di Instagram»* e *«Fiamma miei
+allenamento Rossa solo se qualcuno ha messo flame altrimenti grigia»*. La causa: a chi non segue l'atleta il Feed e il profilo
+mostravano il conto in sola lettura (`fireSeen`), disegnato per i propri allenamenti, cioè rosso e pieno.
+
+- **Si danno a ogni allenamento che si vede**: chi segue, e chiunque quando l'atleta non nasconde gli allenamenti a chi non lo
+  segue (la regola di «Tutti», `ProfileRecapService.mayView`); mai con un blocco, in nessuno dei due versi. Il servizio lo chiede
+  a `mayView`, l'INSERT lo ricontrolla (`WorkoutFireRepository.GIVE`). `mayWatch` (il solo seguire) non ha più chiamanti, ed è tolto.
+- **Sotto l'allenamento di un altro c'è sempre il bottone**, grigio con il numero accanto finché non la dai tu, rosso e pieno
+  quando l'hai data.
+- **Sui tuoi la fiamma c'è sempre**, in sola lettura: rossa con il numero e chi l'ha data, grigia e vuota senza numero finché
+  nessuno la dà (`is-zero`, anche sulla tessera piccola del giorno prima). «0 flame» si legge «nessun flame».
+
+Prove: `WorkoutFireServiceTest.aStrangerGivesOne` (rossa con `mayWatch`), `WorkoutFiresIT` (chi non segue la mette, nascosto o
+bloccato no: rossa con l'INSERT di prima), `TheFeedRendersTest.aStrangersFlameIsAGreyButton`, `TheFlamesReachTheOwnerTest`
+(rossa senza la fiamma grigia), `OwnFlamesAreGreyUntilGivenTest` (alla cascata, rossa senza la regola grigia).
+
+**Non fatto, di proposito.** Il limite resta 120 tocchi l'ora. Un atleta non mette la fiamma ai suoi allenamenti, come prima.
+
+## 2026-12-16 (8) — Il test di corsa è il test e basta: 2,5 o 5 km dalla fascia, riscaldamento libero non registrato, la registrazione si ferma alla distanza e il tempo è il risultato
+
+Luca, 16/12: *«Test di corsa sarebbe meglio 2.5 o 5 km al massimo e fine. Perché la suddivisione che fa ora temo che l'app non
+la interpreti bene [...] se fatto con app rileverebbe solo distanza e tempo [...] Tipo fare riscaldamento libero a scelta da
+utente e 5k al massimo e da lì rileva il tempo sui 5k, con avvio attività solo sui 5k senza registrare riscaldamento»*. Fino a
+oggi la scheda del test aveva 15′ di riscaldamento, i km cronometrati e 10′ lenti: il blocco del test finiva da solo, ma il
+defaticamento aspettava STOP, e il tempo del test l'atleta lo doveva scrivere a mano in «Com'è andata?».
+
+- **La scheda è un blocco solo**, i km del test (`PlannedSessionCards`, `RUN_TEST`), e la seduta del piano vale quei km, senza i
+  4 del riscaldamento (`PlanWriter`, `PlanCalendar.StartTest`). Il testo della seduta dice di riscaldarsi come si vuole, senza
+  registrarlo.
+- **Una scheda nata prima non si riusa**: il segno della scheda del test ha la forma nuova (`~alone`, `isRunTest`). E le note già
+  scritte con le parole di prima si leggono ancora (`planWorkout.run_test.before`, cercata da `PlannedSessionCards.read`): un
+  messaggio `planWorkout.*` cambiato senza la sua versione di prima è una scheda che non nasce più.
+- **La registrazione si ferma da sola alla distanza** (`intervals.js`, `endsTheRun`, con `data-iv-ends` sulla pagina): all'istante
+  del punto GPS che ci arriva, come una serie, poi il riepilogo con «Salva allenamento». Una corsa qualunque resta com'era:
+  l'ultima serie lo dice e aspetta STOP.
+- **Il tempo è il risultato del test**: salvata la corsa, `RunTestRecorded` porta i secondi della serie e i metri del test, e
+  `RunTestResults` li scrive sul «Test» di corsa di quel giorno che non ha ancora un risultato, come se fossero scritti in «Com'è
+  andata?» (da lì la proposta del passo). Un risultato già scritto è dell'atleta e non si tocca.
+
+È una regola di allenamento, e l'ha decisa Luca: le distanze, il riscaldamento libero, e che il tempo sia quello della corsa. Da
+far vedere a Davide.
+
+Prove: `APlannedSessionGetsItsCardTest` (un blocco solo, il segno nuovo, la nota di prima che diventa lo stesso il test da solo -
+rossa senza `.before`), `intervals.test.mjs` (`endsTheRun`), `TheLiveIntervalsPageTest.aRunTestEndsAtItsDistance`,
+`LiveIntervalsAreCheckedSetBySetTest.aRunTestSendsItsTime` (rossa senza l'evento), `RunTestResultsTest`.
+
+**Non fatto, di proposito.** Un test registrato con l'orologio porta riscaldamento e defaticamento, e il tempo dei km del test non
+si ricava: resta da scrivere in «Com'è andata?». Lo stesso per un test fatto con la corsa libera invece che con «Inizia».
+

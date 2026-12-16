@@ -30,7 +30,7 @@ class TheFlamesReachTheOwnerTest {
     }
 
     @Test
-    @DisplayName("sotto l'allenamento chi le ha date, «Anna e altri 2»; senza flame niente")
+    @DisplayName("sotto l'allenamento chi le ha date, «Anna e altri 2»; senza flame la fiamma grigia, senza numero")
     void underTodaysWorkout() {
         String given = TheGymCardAlwaysHasFourTilesTest.render(
                 run("2026-12-14T07:00:00Z").withFires(new WorkoutFires(3, false, List.of("Anna", "Luca"))));
@@ -38,7 +38,9 @@ class TheFlamesReachTheOwnerTest {
 
         assertThat(given).contains("follow-fire is-seen").contains("Anna e altri 2").contains("3 flame")
                 .doesNotContain("/fiamma");
-        assertThat(none).doesNotContain("follow-fire");
+        assertThat(given).doesNotContain("is-zero");
+        assertThat(none).as("16/12: «Rossa solo se qualcuno ha messo flame altrimenti grigia»")
+                .contains("follow-fire is-seen is-zero").contains("aria-label=\"nessun flame\"").doesNotContain("/fiamma");
     }
 
     @Test
@@ -50,6 +52,7 @@ class TheFlamesReachTheOwnerTest {
                 new TrainingDay(LocalDate.of(2026, 12, 14), List.of(today), List.of()),
                 new TrainingDay(LocalDate.of(2026, 12, 13), List.of(yesterday), List.of())));
 
-        assertThat(card).contains("last-session-mini-fire").contains("aria-label=\"1 flame\"");
+        assertThat(card).contains("last-session-mini-fire\"").contains("aria-label=\"1 flame\"")
+                .as("oggi, senza flame: grigia").contains("follow-fire is-seen is-zero");
     }
 }

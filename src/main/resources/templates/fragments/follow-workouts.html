@@ -4,7 +4,7 @@
   sport, the day, the time with the distance or the tonnage (back since 14/12, Luca: «tempo e distanza nella corsa e
   discipline affini, tempo e tonnellaggio nelle altre»; on the evening of 13/12 they had gone), and the preview on the
   right: the muscles of a gym workout, the line of the heart rate for the rest. No source and no own name. Not a link: an
-  athlete has no page of somebody else's workout. The flame is a button for a follower, a count for anybody else.
+  athlete has no page of somebody else's workout. The flame is a button for whoever sees the workout (16/12, like Instagram).
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
@@ -45,14 +45,13 @@
     </div>
     <th:block th:with="fireCode=${who.code()}, fireId=${block.activity().id()},
                        fire=${fires != null and fires.containsKey(block.activity().id())} ? ${fires.get(block.activity().id())} : ${T(app.myono.dto.WorkoutFires).NONE}">
-        <th:block th:if="${who.iFollow()}"><form th:replace="~{fragments/follow-workouts :: fire}"></form></th:block>
-        <th:block th:if="${!who.iFollow() and fire.count() > 0}"><p th:replace="~{fragments/follow-workouts :: fireSeen}"></p></th:block>
+        <form th:replace="~{fragments/follow-workouts :: fire}"></form>
     </th:block>
 </div>
 
 <!--/*
-  The flame under a followed athlete's workout (14/12, Luca: «le fiammelle tipo like, tu e altri 11»): the button with the
-  count, and who gave them. A tap gives the viewer's flame or takes it back; with the script only this form is swapped,
+  The flame under another athlete's workout (14/12, Luca: «le fiammelle tipo like, tu e altri 11»; for whoever sees it since
+  16/12): the button with the count, grey until the viewer gives one, and who gave them. A tap gives the viewer's flame or takes it back; with the script only this form is swapped,
   without it the page comes back. Parameterless, with fireCode, fireId and fire in the model: the controller returns it.
 */-->
 <form th:fragment="fire" class="follow-fire" method="post"
@@ -71,12 +70,13 @@
 </form>
 
 <!--/*
-  The same flames on the athlete's own workout, on the home (14/12): who gave them, not a button. Reads `fire`.
+  The same flames on the athlete's own workout, on the home (14/12): who gave them, not a button; red once somebody gave one,
+  grey without a number before (16/12, Luca: «Rossa solo se qualcuno ha messo flame altrimenti grigia»). Reads `fire`.
 */-->
-<p th:fragment="fireSeen" class="follow-fire is-seen">
+<p th:fragment="fireSeen" class="follow-fire is-seen" th:classappend="${fire.count() == 0} ? 'is-zero'">
     <span class="follow-fire-count-seen" th:attr="aria-label=#{fire.count(${fire.count()})}">
         <span th:replace="~{fragments/icons :: icon('flame')}"></span>
-        <span th:text="${fire.count()}" aria-hidden="true">12</span>
+        <span th:if="${fire.count() > 0}" th:text="${fire.count()}" aria-hidden="true">12</span>
     </span>
     <span class="follow-fire-who" th:if="${fire.key() != null}"
           th:text="${#messages.msgWithParams(fire.key(), fire.args())}">Anna e altri 11</span>
