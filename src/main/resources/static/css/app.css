@@ -23820,6 +23820,19 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 :root[data-style="bento"] .readiness-today .today-slide-when { left: 8px; top: 8px; gap: 4px; font-size: 10px; line-height: 12px; letter-spacing: 1px; }
 :root[data-style="bento"] .readiness-today .today-slide-sign .ico { width: 12px; height: 12px; }
 :root[data-style="bento"] .readiness-today .today-slide-name { left: 8px; right: 72px; top: auto; bottom: 8px; transform: none; overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; color: #fff; font-size: 17px; line-height: 20px; font-weight: 500; text-shadow: none; }
+/* Until the check-up is done the day opens with it, and «+N» says how many sessions follow today (17/12). */
+:root[data-style="bento"] .readiness-today .today-slide-more {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 0 8px;
+  border: 1px solid rgb(255 255 255 / .6);
+  border-radius: 12px;
+  background: rgb(0 0 0 / .4);
+  color: #fff;
+  font-size: 13px;
+  line-height: 22px;
+}
 :root[data-style="bento"] .readiness-left::before,
 :root[data-style="bento"] .readiness-left .gauge-caption { display: none; }
 :root[data-style="bento"] .condition-card .gauge-hero { width: 128px; height: 116px; margin: 0; }

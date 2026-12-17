@@ -199,12 +199,26 @@
         <!--/* In Bento the day sits square inside the condition card, on the right (15/12 night, Luca: «a dx metti la card oggi
              quadrata dentro al box condizione»); in Galassia it stays the last of the numbers. */-->
         <div class="readiness-today only-bento">
-            <th:block th:replace="~{fragments/readiness-hero :: todayCarousel}"></th:block>
-            <!--/* One dot per day of the carousel, the first lit, so it reads as one that slides (Luca: «capire in qualche modo che la
-                 card oggi è carosello»). */-->
-            <span class="today-dots" aria-hidden="true" th:if="${todaySlides != null and todaySlides.size() > 1}">
-                <i th:each="slide, at : ${todaySlides}" th:classappend="${at.first} ? 'is-on'"></i>
-            </span>
+            <!--/* Until the check-up is done the day starts with it, with how many sessions follow today (17/12, Luca: «finché non
+                 è fatto il check-up appaia "check-up" e +1, +2 [...] una volta fatto [...] torna la prima attività programmata quel
+                 giorno»). It opens the sheet like the door under it. */-->
+            <a class="today-slide" th:if="${dailyCheckIn == null}" th:href="@{/check-up(compila=true)}" data-checkin-open data-photo="checkup">
+                <span class="today-slide-when"><span class="today-slide-sign only-bento" aria-hidden="true"><span
+                      th:replace="~{fragments/icons :: icon('pulse')}"></span></span><th:block
+                      th:text="#{planned.today}">oggi</th:block></span>
+                <span class="today-slide-name" th:text="#{checkin.card.eyebrow}">Check-up</span>
+                <span class="today-slide-more" th:if="${todaySessions != null and todaySessions > 0}"
+                      th:attr="aria-label=#{dashboard.today.more(${todaySessions})}"
+                      th:text="'+' + ${todaySessions}">+1</span>
+            </a>
+            <th:block th:unless="${dailyCheckIn == null}">
+                <th:block th:replace="~{fragments/readiness-hero :: todayCarousel}"></th:block>
+                <!--/* One dot per day of the carousel, the first lit, so it reads as one that slides (Luca: «capire in qualche modo
+                     che la card oggi è carosello»). */-->
+                <span class="today-dots" aria-hidden="true" th:if="${todaySlides != null and todaySlides.size() > 1}">
+                    <i th:each="slide, at : ${todaySlides}" th:classappend="${at.first} ? 'is-on'"></i>
+                </span>
+            </th:block>
         </div>
       </div>
       <th:block th:replace="~{fragments/readiness-hero :: numbers}"></th:block>
