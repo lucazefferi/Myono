@@ -771,6 +771,9 @@ informativo senza vendor lock-in.
   > ogni due ore e le fasi della notte arrivano dal telefono, uguali su iPhone e su Android, con la versione nuova dell'app
   > (V292). La fiamma delle notifiche si accende solo sul contorno, e il fumetto resta finché non lo si tocca (`docs/DECISIONI.md`,
   > 2026-12-15 (15)).
+  > **[v4.816] (2026-12-17)** **Finché il check-up di oggi non è fatto, «Oggi» in Bento apre con lui**: «Check-up» con la foto
+  > dei fogli e un «+1» o «+2» per le attività in programma oggi, e toccandolo si apre il foglio; fatto, torna la prima attività
+  > del giorno, e sotto resta «Check-up fatto alle HH:MM» (`docs/DECISIONI.md`, 2026-12-17 (5)).
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
   cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import, e dal 29/10 anche a un check-up,
   ai passi e al sonno arrivati dal telefono, a un pasto e agli obiettivi dei pasti [v4.299].

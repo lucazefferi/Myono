@@ -45,11 +45,9 @@
       if (progressCount) progressCount.textContent = complete + '/' + metrics.length;
       progressBars.forEach(function (bar, index) { bar.classList.toggle('is-done', index < complete); });
     }
-    // Le porte su tutta la pagina e non solo dentro alla carta: sulla home sono due, la pastiglia
-    // sotto l'anello (che porta il foglio) e la riga in «Oggi», fuori da lei. Una carta sola per
-    // pagina, quindi nessuna porta apre il foglio sbagliato. Sono collegamenti veri a
-    // /check-up?compila=true, per chi non ha lo script - le due della home e «Inizia il check-up»
-    // su /check-up: qui il collegamento si ferma e il foglio si apre sul posto.
+    // Every door on the page, not only inside the card: on the home the pill under the ring (which holds the sheet), the
+    // check-up card under the week and, in Bento, «Oggi» until the check-up is done. Real links to /check-up?compila=true
+    // for those without the script; here the link stops and the sheet opens in place.
     document.querySelectorAll('[data-checkin-open]').forEach(function (door) {
       door.addEventListener('click', function (event) {
         event.preventDefault();
