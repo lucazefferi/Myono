@@ -70,10 +70,14 @@ public class TelemetryBatchWriter {
                 estimate, activityId, userId);
     }
 
-    /** Says whether the heart rate of the series now on this workout is the phone's (V295, 17/12). */
+    /**
+     * Says whether the series now on this workout has the phone's readings (V295), read with the rule of the blocks (V296,
+     * 17/12): a phone's series written from today is both, and is not asked again.
+     */
     public void markPhoneHeart(UUID activityId, UUID userId, boolean fromThePhone) {
-        jdbcTemplate.update("UPDATE activities SET series_heart_from_phone = ? WHERE id = ? AND user_id = ?",
-                fromThePhone, activityId, userId);
+        jdbcTemplate.update(
+                "UPDATE activities SET series_heart_from_phone = ?, series_phone_blocks = ? WHERE id = ? AND user_id = ?",
+                fromThePhone, fromThePhone, activityId, userId);
     }
 
     /** Says whether the series now on this workout is the pace of Myono's own live recording, waiting for a device's (V288). */

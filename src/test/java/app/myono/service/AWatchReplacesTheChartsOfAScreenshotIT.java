@@ -106,6 +106,12 @@ class AWatchReplacesTheChartsOfAScreenshotIT extends DatabaseIntegrationTestBase
         assertThat(intake.acceptFromThePhone(athlete, workout, start, 600, heart).outcome())
                 .isEqualTo(TelemetryIntake.Outcome.WRITTEN);
         assertThat(telemetry.isPhoneHeart(workout, athlete)).isTrue();
+        assertThat(telemetry.isPhoneInBlocks(workout, athlete)).as("letta con i blocchi (V296)").isTrue();
+        assertThat(intake.wantingSeries(athlete, List.of(workout))).as("non si rilegge").isEmpty();
+        jdbc.update("UPDATE activities SET series_phone_blocks = false WHERE id = ?", workout);
+        assertThat(intake.wantingSeries(athlete, List.of(workout))).as("una serie del telefono di prima si rilegge")
+                .containsExactly(workout);
+        jdbc.update("UPDATE activities SET series_phone_blocks = true WHERE id = ?", workout);
         assertThat(intake.hasSeries(athlete, workout)).as("lo screen ne legge i grafici").isFalse();
 
         assertThat(intake.acceptEstimate(athlete, workout, start, 600, readings(120, 84f)).outcome())

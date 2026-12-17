@@ -205,9 +205,10 @@ public class TelemetryIntake {
         }
         boolean live = telemetry.isLive(activityId, userId);
         if (phone && !live && kind != Kind.RUN) {
-            // The phone's heart rate alone: a .FIT takes its place, a screenshot joins it (17/12).
-            if (kind == Kind.PHONE || kept.isEmpty()) {
-                return new Result(kind == Kind.PHONE ? Outcome.ALREADY_THERE : Outcome.NOTHING_USABLE, 0);
+            // The phone's heart rate alone: a .FIT takes its place, a screenshot joins it (17/12), and the phone read again
+            // with the rule of the blocks takes its own place once (V296).
+            if (kept.isEmpty() || kind == Kind.PHONE && telemetry.isPhoneInBlocks(activityId, userId)) {
+                return new Result(kept.isEmpty() ? Outcome.NOTHING_USABLE : Outcome.ALREADY_THERE, 0);
             }
             List<ParsedSample> better = kind == Kind.ESTIMATE
                     ? merged(heartOf(telemetry.samplesOf(activityId, userId)), kept) : kept;

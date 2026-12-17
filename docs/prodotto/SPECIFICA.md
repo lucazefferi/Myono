@@ -5510,6 +5510,10 @@ feature mappa): aggiungerli dopo è una migrazione additiva banale.
 > V288) si unisce secondo per secondo al battito di un dispositivo che arriva prima o dopo, invece di restare la sola
 > serie. E una velocità o una cadenza che il telefono ricostruisce da blocchi di minuti non si salva (DECISIONI 2026-12-13 (8)).
 
+> **[v4.814] (2026-12-17)** Velocità, cadenza e potenza che il telefono legge a blocchi di minuti si salvano come un punto per
+> blocco, il valore del blocco, e non si buttano più (`activities.series_phone_blocks`, V296; DECISIONI 2026-12-17 (3)). *Dalla
+> v4.787 alla v4.813 non si salvavano affatto, e una corsa da Salute aveva il solo battito.*
+
 > **[v4.812] (2026-12-17)** Il terzo caso: il battito che il telefono legge da Salute o Health Connect, da solo
 > (`activities.series_heart_from_phone`, V295), è solo battito. Uno screen dei grafici ci aggiunge passo, quota e il resto, una
 > riga per lettura del telefono; un `.FIT` lo sostituisce (DECISIONI 2026-12-17 (1)). *Fino alla v4.811 il battito del
