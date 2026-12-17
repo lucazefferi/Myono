@@ -163,6 +163,12 @@ public record DayPlan(LocalDate day, List<PlannedSessionView> sessions) {
         return List.copyOf(slides.subList(0, Math.min(SLIDES, slides.size())));
     }
 
+    /** How many sessions are planned today: the «+N» on the check-up card of «Oggi» while the check-up is to do (17/12). */
+    public static int sessionsToday(List<Slide> slides, LocalDate today) {
+        return slides == null ? 0
+                : (int) slides.stream().filter(slide -> !slide.isRest() && today.equals(slide.day())).count();
+    }
+
     /**
      * La seduta di un test: la prima da fare del suo giorno nella sua disciplina (con un test senza disciplina, la prima del
      * giorno), quella che {@link #withoutTests} toglie perché la carta del test è lei. «Inizia il test» la apre (06/11).

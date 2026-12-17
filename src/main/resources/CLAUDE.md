@@ -308,7 +308,7 @@ due colonne con le linee dei sette giorni). Quello che solo Bento disegna porta 
 sola: lo stile si cambia senza ricaricare, quindi il markup c'è per tutti e due (`TheNewBentoTest`, DECISIONI 2026-12-15 (7)). **Dal 15/12 sera la Home di Bento è corta** (*«troppo lunga»*): la condizione accanto alle sue parole, Passi, Sonno e HRV (dal 15/12 notte Battito) in
 fila sopra «Bruciate oggi» (con `order`, il markup resta quello di Galassia), le sette colonne delle calorie nell'accento
 smorzato (`.burn-columns`, `HomeLines.columns`), e la pastiglia di oggi larga in fondo (DECISIONI 2026-12-15 (11)). **Dal 15/12 notte la carta della condizione porta «Oggi»** e, sotto, il check-up fatto o da fare (`.readiness-today`, `only-bento`;
-le parole della condizione sono `display: contents`, celle della sua griglia): le due carte a 16 punti dal bordo, l'anello e la
+le parole della condizione sono `display: contents`, celle della sua griglia); **dal 17/12 finché il check-up è da fare «Oggi» è lui**, con «+N» per le sedute di oggi (`DayPlan.sessionsToday`), e fatto torna il carosello: le due carte a 16 punti dal bordo, l'anello e la
 sua parola con la stessa aria sopra, in mezzo e sotto, misurata sullo schermo; i pallini dicono il carosello. **E Passi, Sonno e
 Battito disegnano dati veri**: le sette colonne dei passi, i gradini della notte e le dodici colonne del battito vengono dal server
 (`PhoneShapes`, `fragments/phone-shapes`), uguali in grande nelle loro pagine; un grafico nuovo di una tessera fa lo stesso, mai un

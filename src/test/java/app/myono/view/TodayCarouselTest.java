@@ -170,6 +170,48 @@ class TodayCarouselTest {
         }
     }
 
+    /**
+     * Luca, 17/12, on the Bento condition card: <i>«finché non è fatto il check-up appaia "check-up" e +1, +2 in base a quante
+     * attività sono in programma quel giorno, una volta fatto il check-up rimane la scritta sotto "check-up fatto" e sopra torna
+     * la prima attività programmata quel giorno»</i>.
+     */
+    @Test
+    @DisplayName("in Bento «Oggi» dice «Check-up» con «+N» finché non è fatto, poi torna la prima attività del giorno")
+    void theCheckUpLeadsTheDayUntilDone() {
+        PlannedSessionView gym = session(SportType.STRENGTH, TODAY, UUID.randomUUID(), PlannedStatus.PLANNED);
+        PlannedSessionView run = session(SportType.RUNNING, TODAY, null, PlannedStatus.PLANNED);
+        PlannedSessionView monday = session(SportType.RUNNING, TODAY.plusDays(1), null, PlannedStatus.PLANNED);
+        List<DayPlan.Slide> slides = DayPlan.slides(List.of(new DayPlan(TODAY, List.of(gym, run)),
+                new DayPlan(TODAY.plusDays(1), List.of(monday))), TODAY);
+        assertThat(DayPlan.sessionsToday(slides, TODAY)).as("le due di oggi, non quella di domani").isEqualTo(2);
+
+        Map<String, Object> model = model(slides);
+        model.put("todaySessions", DayPlan.sessionsToday(slides, TODAY));
+        String toDo = bentoToday(model);
+        assertThat(toDo).contains("<a class=\"today-slide\" href=\"/check-up?compila=true\" data-checkin-open data-photo=\"checkup\">")
+                .contains("<span class=\"today-slide-name\">Check-up</span>")
+                .containsPattern("today-slide-more\"[^>]*>\\+2<")
+                .as("finché non è fatto, il carosello non c'è").doesNotContain("today-carousel");
+
+        List<DayPlan.Slide> rest = DayPlan.slides(List.of(new DayPlan(TODAY, List.of())), TODAY);
+        Map<String, Object> restDay = model(rest);
+        restDay.put("todaySessions", DayPlan.sessionsToday(rest, TODAY));
+        assertThat(DayPlan.sessionsToday(rest, TODAY)).isZero();
+        assertThat(bentoToday(restDay)).contains("data-photo=\"checkup\"").as("un giorno di riposo non ha il «+»")
+                .doesNotContain("today-slide-more");
+
+        model.put("dailyCheckIn", new app.myono.dto.DailyCheckInView(TODAY, 4, 2, 2, 2, 4, java.util.Set.of(), null,
+                java.time.Instant.parse("2026-12-06T12:04:00Z")));
+        String done = bentoToday(model);
+        assertThat(done).doesNotContain("data-photo=\"checkup\"").contains("today-carousel");
+        assertThat(done.indexOf("today-slide-name\">Palestra<")).as("in alto la prima attività di oggi").isPositive()
+                .isLessThan(done.indexOf("today-slide-name\">Corsa<"));
+    }
+
+    private static String bentoToday(Map<String, Object> model) {
+        return TemplatePages.element(TemplatePages.view("fragments/readiness-hero :: hero", model), "class=\"readiness-today");
+    }
+
     private static String carousel(List<DayPlan.Slide> slides) {
         return TemplatePages.element(TemplatePages.view("fragments/readiness-hero :: hero", model(slides)), "today-carousel");
     }

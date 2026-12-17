@@ -1186,6 +1186,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-15 (11) — La Home di Bento più corta: la condizione accanto alle sue parole, tre tessere piccole sopra «Bruciate oggi» con le colonne dei sette giorni, e la riga dell'HRV nel registro
 - 2026-12-15 (15) — Il battito in dodici colonne da due ore al posto dell'HRV, il sonno a gradini, «Oggi» e il check-up dentro la carta della condizione, e la fiamma che si accende solo sul bordo
 - 2026-12-16 (4) — Il sonno con le fasi superava il tetto di 4 KiB dei passi: ogni sincronizzazione si fermava lì; il sonno e il battito hanno un tetto loro
+- 2026-12-17 (5) — In Bento «Oggi» apre con il check-up finché non è fatto, con «+N» per le attività del giorno
 
 ### Mobile e integrazioni
 
@@ -62840,6 +62841,22 @@ Luca, dopo il rilascio della (3): *«È sempre uguale a prima...»*.
   Health Connect, senza un file o un fornitore suo - e si segnano quelle senza velocità, cadenza e potenza, cioè quelle a cui
   i blocchi erano stati tolti. Il telefono le rilegge una volta, con i blocchi della (3). Una serie con il passo vero (un
   Apple Watch, la traccia della corsa di Myono unita all'orologio) è completa e non si tocca. `TheOldPhoneSeriesAreReadAgainIT`.
+
+## 2026-12-17 (5) — In Bento «Oggi» apre con il check-up finché non è fatto, con «+N» per le attività del giorno
+
+Luca, sulla carta della condizione di Bento con «Oggi · Riposo» e sotto «Check-up fatto alle 13:04»: *«finché non è fatto il
+check-up appaia "check-up" e +1, +2 in base a quante attività sono in programma quel giorno, una volta fatto il check-up rimane
+la scritta sotto "check-up fatto" e sopra torna la prima attività programmata quel giorno»*.
+
+- **Da fare**: la carta in alto a destra è «Oggi · Check-up», con la foto dei fogli e, se oggi c'è qualcosa in programma, un
+  «+1» o «+2» nell'angolo: quante attività del giorno vengono dopo. Toccata apre il foglio del check-up, come la porta sotto.
+  Il conto è delle sedute di oggi nel carosello, fatte comprese, non di quelle dei giorni dopo (`DayPlan.sessionsToday`);
+  un giorno di riposo non ha il «+».
+- **Fatto**: torna il carosello di prima, con la prima attività di oggi (o «Riposo») e i pallini; sotto resta «Check-up fatto
+  alle HH:MM».
+- **Cosa non cambia, di proposito**: sotto, finché il check-up è da fare, resta anche «Fai il check-up»: Luca ha chiesto di
+  cambiare la carta in alto, non di togliere il comando sotto. In Galassia la carta «Oggi» dentro la condizione non c'è, e
+  niente cambia. `TodayCarouselTest.theCheckUpLeadsTheDayUntilDone`.
 
 ## 2026-12-17 (6) — Un punto solo non è un grafico: il passo di Garmin da Salute è un blocco per tutta la corsa
 
