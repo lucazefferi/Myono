@@ -1372,6 +1372,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-28 (7) — Galassia è lo stile di tutti, anche di chi aveva Bento; Bento si sceglie
 - 2026-11-28 (8) — «I tuoi consensi» ha la sua voce nel menu, sotto «Account»
 - 2026-11-28 (10) — Nell'ingresso la ricomposizione corporea porta il peso target, e i campi del livello stanno uno sotto l'altro
+- 2026-12-17 (2) — Il piano è obbligatorio nell'ingresso, con «Le tue schede» per ogni disciplina e «Altro»
 - 2026-11-26 (5) — La pagina «Utenti» dice da dove l'ultimo accesso: l'app per iPhone, quella per Android o il sito
 - 2026-11-26 — I file .FIT sono al massimo 5 per invio, non più 20
 - 2026-11-25 (12) — Un invio di file ha un numero massimo: il selettore non lascia sceglierne di più, e il server rifiuta prima di aprirne uno
@@ -62787,4 +62788,19 @@ mostra i grafici importati? Abbiamo fatto apposta la logica per importare e adat
 - **Le righe di prima**: la migrazione segna come battito del telefono le serie dal 01/12 fatte solo di battito, non da uno
   screen né dalla corsa dal vivo; una serie di solo battito venuta da un `.FIT` (una palestra con la fascia) resta aperta allo
   stesso modo, ed è innocuo.
+
+## 2026-12-17 (2) — Il piano è obbligatorio nell'ingresso, con «Le tue schede» per ogni disciplina e «Altro»
+
+Luca, 12/12: lo step finale dell'ingresso è il piano, obbligatorio e guidato, e le schede di ogni disciplina che l'atleta fa,
+scritte da Myono o fotografate; e una scelta «Altro» per lo sport scritto a parole.
+
+- **Il piano è la quarta domanda obbligatoria** (`OnboardingStep.PLAN`, `OnboardingService.planMade`): un piano aperto.
+  «Continua» senza un piano torna al passo con la frase (`/welcome/plan/avanti`), e l'ingresso non si chiude. Chi l'aveva già
+  chiuso non ci torna. Mentre manca solo il piano il cancello lascia aperte le pagine dei piani, delle schede e del catalogo
+  (`OnboardingGate.PLAN_PAGES`), o l'ingresso che ci manda sarebbe un giro chiuso.
+- **«Le tue schede»**: una riga per ogni disciplina dichiarata che ha schede, verso «Crea nuova scheda» di quella disciplina; il
+  calisthenics a chi fa palestra; la palestra resta la sua sezione. **«Altro»** porta alla disciplina scritta a mano di «Crea
+  nuova scheda» (2026-12-12 (7)), dove Myono capisce cos'è e scrive le schede: una strada sola, non un secondo lettore.
+- **Non fatto, di proposito**: niente schede obbligatorie per ogni disciplina - il piano basta per finire, e le schede si fanno
+  quando servono. La conferma del piano aspetta già con la sua schermata (2026-12-16), e non si tocca.
 

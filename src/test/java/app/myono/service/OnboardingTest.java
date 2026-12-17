@@ -109,6 +109,11 @@ class OnboardingTest {
         account.setLifestyle(Lifestyle.ACTIVE);
     }
 
+    /** A plan running: the fourth required answer since 17/12. */
+    private void makeAPlan() {
+        when(macroCycles.countByUserIdAndStatus(ATHLETE, app.myono.model.CycleStatus.ACTIVE)).thenReturn(1L);
+    }
+
     private void declare(SportType... sports) {
         when(disciplines.findFor(ATHLETE)).thenReturn(java.util.Arrays.stream(sports)
                 .map(sport -> new AthleteDiscipline(sport, null, 3))
@@ -303,6 +308,7 @@ class OnboardingTest {
         fillTheProfile();
         declare(SportType.RUNNING);
         account.choosePhoneReads(Instant.now());
+        makeAPlan();
         assertThat(onboarding.isOpen(ATHLETE)).isTrue();
 
         onboarding.close(ATHLETE);
@@ -340,6 +346,9 @@ class OnboardingTest {
         assertThat(onboarding.close(ATHLETE)).as("the phone's consents not chosen yet (29/11)").isFalse();
 
         account.choosePhoneReads(Instant.now());
+        assertThat(onboarding.close(ATHLETE)).as("the plan not made yet (17/12)").isFalse();
+
+        makeAPlan();
         assertThat(onboarding.close(ATHLETE)).as("and now it is").isTrue();
         assertThat(onboarding.isOpen(ATHLETE)).isFalse();
     }
@@ -358,6 +367,9 @@ class OnboardingTest {
                 .contains(OnboardingStep.SYNC);
 
         account.choosePhoneReads(Instant.now());
+        assertThat(onboarding.firstMissingRequired(ATHLETE)).as("il piano, dal 17/12").contains(OnboardingStep.PLAN);
+
+        makeAPlan();
         assertThat(onboarding.firstMissingRequired(ATHLETE)).isEmpty();
     }
 
@@ -372,6 +384,7 @@ class OnboardingTest {
         fillTheProfile();
         declare(SportType.RUNNING);
         account.choosePhoneReads(Instant.now());
+        makeAPlan();
         onboarding.close(ATHLETE);
 
         account.setWeightKg(null);

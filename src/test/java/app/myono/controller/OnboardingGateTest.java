@@ -72,6 +72,23 @@ class OnboardingGateTest {
         return gate.preHandle(request, new MockHttpServletResponse(), new Object());
     }
 
+    /**
+     * Il piano è obbligatorio dal 17/12, e si fa sulle pagine dei piani e delle schede: mentre manca solo lui sono aperte, o
+     * l'ingresso che ci manda sarebbe un giro chiuso. Il resto resta chiuso.
+     */
+    @Test
+    @DisplayName("con il solo piano da fare, le pagine dei piani e delle schede sono aperte, e nient'altro")
+    void thePlanPagesOpenForThePlan() throws Exception {
+        assertThat(allowed("/piani/nuovo")).as("con un'altra domanda aperta").isFalse();
+        when(onboarding.firstMissingRequired(ATHLETE)).thenReturn(Optional.of(OnboardingStep.PLAN));
+        assertThat(allowed("/piani/nuovo")).isTrue();
+        assertThat(allowed("/piani/proposta")).isTrue();
+        assertThat(allowed("/plans/new")).isTrue();
+        assertThat(allowed("/esercizi/scegli")).isTrue();
+        assertThat(allowed("/dashboard")).isFalse();
+        assertThat(allowed("/pianificazione")).as("un nome che comincia uguale").isFalse();
+    }
+
     @Test
     @DisplayName("a new account cannot reach the rest of the application")
     void theRestOfTheApplicationIsClosed() throws Exception {

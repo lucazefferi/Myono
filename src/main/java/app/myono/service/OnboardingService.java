@@ -310,8 +310,27 @@ public class OnboardingService {
             case BODY -> hasEssentials(userId);
             case SPORTS -> !disciplines.findFor(userId).isEmpty();
             case SYNC -> phoneReadsChosen(userId);
+            case PLAN -> planMade(userId);
             default -> true;
         };
+    }
+
+    /** The disciplines the athlete declared (17/12, the schedules of the plan step). */
+    @Transactional(readOnly = true)
+    public java.util.Set<app.myono.model.SportType> declaredSports(UUID userId) {
+        java.util.Set<app.myono.model.SportType> sports = java.util.EnumSet.noneOf(app.myono.model.SportType.class);
+        disciplines.findFor(userId).forEach(row -> sports.add(row.sport()));
+        return sports;
+    }
+
+    /**
+     * Whether the athlete has a plan running, or closed the setup before the plan was asked (17/12): an athlete who finished
+     * the walk without one is not sent back to it.
+     */
+    @Transactional(readOnly = true)
+    public boolean planMade(UUID userId) {
+        return macroCycles.countByUserIdAndStatus(userId, app.myono.model.CycleStatus.ACTIVE) > 0
+                || require(userId).getOnboardingDoneAt() != null;
     }
 
     /** Se l'atleta ha scelto i consensi del telefono, o ha chiuso l'ingresso prima che la domanda ci fosse (29/11). */

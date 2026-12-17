@@ -162,6 +162,9 @@ public class OnboardingGate implements HandlerInterceptor {
                 return true;
             }
             java.util.Optional<OnboardingStep> missing = onboarding.firstMissingRequired(user.get().id());
+            if (missing.isPresent() && missing.get() == OnboardingStep.PLAN && makesThePlan(path)) {
+                return true;
+            }
             if (missing.isPresent()) {
                 redirect(response, request, missing.get());
                 return false;
@@ -174,6 +177,16 @@ public class OnboardingGate implements HandlerInterceptor {
             log.warn("Onboarding gate skipped: could not read the setup state", e);
             return true;
         }
+    }
+
+    /**
+     * The pages that make the plan and the schedules, open while the plan is the one question left (17/12): the setup sends
+     * the athlete there, and a gate that sent them back would be a loop.
+     */
+    static final List<String> PLAN_PAGES = List.of("/piani", "/plans", "/esercizi");
+
+    static boolean makesThePlan(String path) {
+        return PLAN_PAGES.stream().anyMatch(open -> path.equals(open) || path.startsWith(open + "/"));
     }
 
     private static boolean isAlwaysOpen(String path) {
