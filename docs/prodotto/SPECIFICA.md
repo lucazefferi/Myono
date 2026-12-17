@@ -358,6 +358,9 @@ informativo senza vendor lock-in.
 > oltre un passo a cui manca qualcosa che il server chiede** (le settimane, il giorno di fine, il giorno della gara nuova), con
 > la frase sopra o sotto il gruppo e mai dentro (2026-11-30 (4)).
 
+> **[v4.813] (2026-12-17)** **Il piano è obbligatorio nell'ingresso**: l'ultimo passo non si chiude senza un piano, e mostra
+> «Le tue schede» per ogni disciplina dichiarata (il calisthenics a chi fa palestra) e «Altro», la disciplina scritta a mano
+> (DECISIONI 2026-12-17 (2)). *Fino alla v4.812 il passo del piano si saltava.*
 > **[v4.800] (2026-12-16)** **I bottoni pieni sono vetro lucido e liscio**, con il riflesso netto sulla metà alta, in Bento e in
 > Galassia - *nella v4.552 il vetro aveva bagliori ad angolo e sembrava bombato* (`docs/DECISIONI.md`, 2026-12-16 (3)).
 
@@ -5506,6 +5509,11 @@ feature mappa): aggiungerli dopo è una migrazione additiva banale.
 > **[v4.787] (2026-12-13)** Il secondo caso: il passo di una corsa registrata in Myono (`activities.series_from_live`,
 > V288) si unisce secondo per secondo al battito di un dispositivo che arriva prima o dopo, invece di restare la sola
 > serie. E una velocità o una cadenza che il telefono ricostruisce da blocchi di minuti non si salva (DECISIONI 2026-12-13 (8)).
+
+> **[v4.812] (2026-12-17)** Il terzo caso: il battito che il telefono legge da Salute o Health Connect, da solo
+> (`activities.series_heart_from_phone`, V295), è solo battito. Uno screen dei grafici ci aggiunge passo, quota e il resto, una
+> riga per lettura del telefono; un `.FIT` lo sostituisce (DECISIONI 2026-12-17 (1)). *Fino alla v4.811 il battito del
+> telefono arrivato per primo teneva fuori i grafici dello screen e del `.FIT`.*
 
 > **Perché questa scelta.** Una tabella Postgres "liscia" da centinaia di milioni di
 > righe degrada su insert (indici globali sempre più profondi) e su query per

@@ -516,6 +516,20 @@ public class OnboardingController {
     }
 
     /**
+     * «Continua» del passo del piano (17/12): avanti con un piano, e senza torna al passo con la frase. Il piano non si salta,
+     * quindi non è più il «salta» del passo.
+     */
+    @PostMapping("/welcome/plan/avanti")
+    public String planDone(org.springframework.web.servlet.mvc.support.RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        if (!onboarding.planMade(userId)) {
+            redirect.addFlashAttribute("planNeeded", true);
+            return "redirect:/welcome/" + OnboardingStep.PLAN.id() + "#piano";
+        }
+        return gateOr(OnboardingStep.PLAN, () -> forward(userId, OnboardingStep.PLAN));
+    }
+
+    /**
      * «Lo inserisco dopo» — move on, and leave the setup running.
      *
      * <p>It writes nothing, and it does not close the setup: nothing on the walk does but the last screen
@@ -849,6 +863,10 @@ public class OnboardingController {
             // Il piano o i piani gia' fatti, e la palestra solo a chi l'ha dichiarata.
             model.addAttribute("openPlans", book.openPlans(userId, org.springframework.context.i18n.LocaleContextHolder.getLocale()));
             model.addAttribute("gymAsked", onboarding.trainsInAGym(userId));
+            // Le schede di ogni disciplina dichiarata (12/12), nell'ordine delle schede; la palestra ha la sua sezione.
+            java.util.Set<app.myono.model.SportType> declared = onboarding.declaredSports(userId);
+            model.addAttribute("scheduleSports", app.myono.model.SportType.forSchedules().stream()
+                    .filter(declared::contains).filter(sport -> sport != app.myono.model.SportType.STRENGTH).toList());
         }
         if (step == OnboardingStep.PLAN && onboarding.trainsInAGym(userId)) {
             // La scheda per giorni (31/10): quanti giorni dall'indirizzo, o quante schede ci sono gia', o i giorni dichiarati;

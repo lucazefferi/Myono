@@ -39,7 +39,10 @@ import app.myono.repository.TelemetryQueryRepository;
  *       server ricostruisce dai grafici di uno screenshot ({@link #acceptEstimate}) lasciano il posto alla
  *       prima serie di un dispositivo, e a quelle di uno screenshot dopo. <b>E il passo della corsa registrata in
  *       Myono</b> (13/12, {@link #acceptFromTheRun}) si unisce secondo per secondo alla serie di un dispositivo
- *       ({@link #joined}): Garmin in Salute scrive il battito e non il passo, la corsa di Myono il passo e non il battito.</li>
+ *       ({@link #joined}): Garmin in Salute scrive il battito e non il passo, la corsa di Myono il passo e non il battito. <b>E il battito
+ *       del telefono</b> (17/12, {@link #acceptFromThePhone}), da solo, è solo battito: un {@code .FIT} lo sostituisce e
+ *       uno screenshot ci aggiunge le sue linee ({@link #merged}) - prendeva il posto intero, e i grafici dell'orologio
+ *       caricati dopo rispondevano «c'è già» (Luca, 16/12: <i>«Perché di nuovo non mostra i grafici importati?»</i>).</li>
  * </ul>
  *
  * <p><b>Solo la dinamica dell'allenamento</b>: battito, velocità e passo, potenza, cadenza, quota,
@@ -74,10 +77,17 @@ public class TelemetryIntake {
         NOTHING_USABLE
     }
 
-    /** Who measured a series: a device (a {@code .FIT}, the phone's store), a screenshot, or Myono's own live recording. */
+    /**
+     * Who measured a series: a device (a {@code .FIT}), the phone's heart rate (Apple Health, Health Connect), a screenshot, or
+     * Myono's own live recording. The phone's is a device for a live recording, and only a heart rate for everything else
+     * (17/12).
+     */
     enum Kind {
-        DEVICE, ESTIMATE, RUN
+        DEVICE, PHONE, ESTIMATE, RUN
     }
+
+    /** How far from a phone reading a screenshot's point may sit and still lend it its pace, altitude and the rest. */
+    static final int MERGE_SECONDS = 60;
 
     /** How far from a point of the live recording a device's reading may be and still take its pace. */
     static final int JOIN_SECONDS = 30;
@@ -116,6 +126,17 @@ public class TelemetryIntake {
     }
 
     /**
+     * Takes the series the phone read from Apple Health or Health Connect (05/12). Alone it is a heart rate: a {@code .FIT}
+     * replaces it, a screenshot's charts join it ({@link #merged}), and a live recording joins it like a device's (17/12, Luca:
+     * «Perché di nuovo non mostra i grafici importati?»).
+     */
+    @Transactional
+    public Result acceptFromThePhone(UUID userId, UUID activityId, Instant start, Integer durationSeconds,
+            List<ParsedSample> samples) {
+        return take(userId, activityId, start, durationSeconds, samples, Kind.PHONE);
+    }
+
+    /**
      * Takes the pace and the distance of Myono's own live recording (13/12): the only series it has, never the position.
      * It takes the place of an estimate; a device's series already there is joined to it, and a device's that arrives
      * later joins it ({@link #joined}).
@@ -136,10 +157,19 @@ public class TelemetryIntake {
         return telemetry.wantingSeries(userId, activityIds);
     }
 
-    /** Whether the activity already has a series of its own, measured or estimated: a screenshot's charts would not fill it. */
+    /**
+     * Whether the activity already has a series a screenshot's charts would not fill: measured, or estimated. The phone's heart
+     * rate alone is not one (17/12): the screenshot's lines join it ({@link #merged}).
+     */
     @Transactional(readOnly = true)
     public boolean hasSeries(UUID userId, UUID activityId) {
-        return telemetry.hasSamples(activityId, userId);
+        return telemetry.hasSamples(activityId, userId) && !phoneHeartAlone(activityId, userId);
+    }
+
+    /** Whether the series of the activity is the phone's heart rate and nothing else. */
+    private boolean phoneHeartAlone(UUID activityId, UUID userId) {
+        return telemetry.isPhoneHeart(activityId, userId) && !telemetry.isEstimate(activityId, userId)
+                && !telemetry.isLive(activityId, userId);
     }
 
     /**
@@ -158,19 +188,35 @@ public class TelemetryIntake {
         writer.lock(activityId);
         List<ParsedSample> kept = samplesToKeep(start, durationSeconds, samples);
         if (!telemetry.hasSamples(activityId, userId)) {
-            return kept.isEmpty() ? new Result(Outcome.NOTHING_USABLE, 0) : write(userId, activityId, kept, kind);
+            return kept.isEmpty() ? new Result(Outcome.NOTHING_USABLE, 0) : write(userId, activityId, kept, kind, false);
         }
+        boolean phone = telemetry.isPhoneHeart(activityId, userId);
         if (telemetry.isEstimate(activityId, userId)) {
-            if (kept.isEmpty()) {
-                return new Result(Outcome.NOTHING_USABLE, 0);
+            if (kept.isEmpty() || kind == Kind.PHONE && phone) {
+                return new Result(kept.isEmpty() ? Outcome.NOTHING_USABLE : Outcome.ALREADY_THERE, 0);
             }
-            // The estimate goes, and only once there is something to put in its place.
+            // The phone's heart rate goes into the estimate; a new screenshot keeps the phone's; a device takes its place.
+            List<ParsedSample> there = telemetry.samplesOf(activityId, userId);
+            List<ParsedSample> better = kind == Kind.PHONE ? merged(kept, there)
+                    : kind == Kind.ESTIMATE && phone ? merged(heartOf(there), kept) : kept;
             writer.forget(activityId, userId);
-            return write(userId, activityId, kept, kind);
+            return write(userId, activityId, better, kind == Kind.PHONE ? Kind.ESTIMATE : kind,
+                    kind == Kind.PHONE || kind == Kind.ESTIMATE && phone);
         }
         boolean live = telemetry.isLive(activityId, userId);
+        if (phone && !live && kind != Kind.RUN) {
+            // The phone's heart rate alone: a .FIT takes its place, a screenshot joins it (17/12).
+            if (kind == Kind.PHONE || kept.isEmpty()) {
+                return new Result(kind == Kind.PHONE ? Outcome.ALREADY_THERE : Outcome.NOTHING_USABLE, 0);
+            }
+            List<ParsedSample> better = kind == Kind.ESTIMATE
+                    ? merged(heartOf(telemetry.samplesOf(activityId, userId)), kept) : kept;
+            writer.forget(activityId, userId);
+            return write(userId, activityId, better, kind, kind == Kind.ESTIMATE);
+        }
         // The run's pace and a device's series meet once, whichever arrives first; any other pair keeps the first.
-        if (kind == Kind.ESTIMATE || live == (kind == Kind.RUN)) {
+        boolean device = kind == Kind.DEVICE || kind == Kind.PHONE;
+        if (kind == Kind.ESTIMATE || live == !device) {
             return new Result(Outcome.ALREADY_THERE, 0);
         }
         if (kept.isEmpty()) {
@@ -180,16 +226,80 @@ public class TelemetryIntake {
         List<ParsedSample> both = samplesToKeep(start, durationSeconds,
                 kind == Kind.RUN ? joined(kept, there) : joined(there, kept));
         writer.forget(activityId, userId);
-        return write(userId, activityId, both, Kind.DEVICE);
+        return write(userId, activityId, both, Kind.DEVICE, false);
     }
 
-    private Result write(UUID userId, UUID activityId, List<ParsedSample> kept, Kind kind) {
+    private Result write(UUID userId, UUID activityId, List<ParsedSample> kept, Kind kind, boolean phoneInAnEstimate) {
         int written = writer.write(activityId, userId, kept);
         writer.markEstimate(activityId, userId, kind == Kind.ESTIMATE);
         writer.markLive(activityId, userId, kind == Kind.RUN);
+        writer.markPhoneHeart(activityId, userId, kind == Kind.PHONE || phoneInAnEstimate);
         // A chart asked for before the series existed would otherwise stay empty in the cache.
         charts.forget(userId, activityId);
         return new Result(Outcome.WRITTEN, written);
+    }
+
+    /** The heart rate of a series, and nothing else of it. */
+    private static List<ParsedSample> heartOf(List<ParsedSample> series) {
+        return series.stream().filter(sample -> sample.heartRate() != null)
+                .map(sample -> new ParsedSample(sample.time(), sample.heartRate(), null, null, null, null, null, null))
+                .toList();
+    }
+
+    /**
+     * The phone's heart rate with a screenshot's lines (17/12): one row per phone reading, with the pace, altitude and the
+     * rest of the screenshot's nearest point within {@link #MERGE_SECONDS}, and the screenshot's points far from any reading
+     * on their own, without a heart rate. One row per moment, because a chart reads a row without its value as a gap.
+     */
+    static List<ParsedSample> merged(List<ParsedSample> heart, List<ParsedSample> estimate) {
+        if (heart.isEmpty()) {
+            return estimate;
+        }
+        List<ParsedSample> rows = new ArrayList<>();
+        for (ParsedSample reading : heart) {
+            ParsedSample near = nearest(estimate, reading.time());
+            rows.add(near == null
+                    ? new ParsedSample(reading.time(), reading.heartRate(), null, null, null, null, null, null)
+                    : new ParsedSample(reading.time(), reading.heartRate(), near.speedMs(), near.paceSecKm(),
+                            near.powerWatts(), near.cadence(), near.altitudeM(), near.distanceM(),
+                            near.verticalOscillationMm(), near.verticalRatio(), near.groundContactMs()));
+        }
+        for (ParsedSample point : estimate) {
+            if (nearest(heart, point.time()) == null) {
+                rows.add(new ParsedSample(point.time(), null, point.speedMs(), point.paceSecKm(), point.powerWatts(),
+                        point.cadence(), point.altitudeM(), point.distanceM(), point.verticalOscillationMm(),
+                        point.verticalRatio(), point.groundContactMs()));
+            }
+        }
+        rows.sort(Comparator.comparing(ParsedSample::time));
+        return rows;
+    }
+
+    /** The point of {@code sorted} nearest to {@code time} within {@link #MERGE_SECONDS}, or null. */
+    private static ParsedSample nearest(List<ParsedSample> sorted, Instant time) {
+        if (sorted.isEmpty()) {
+            return null;
+        }
+        int low = 0;
+        int high = sorted.size() - 1;
+        while (low < high) {
+            int middle = (low + high) >>> 1;
+            if (sorted.get(middle).time().isBefore(time)) {
+                low = middle + 1;
+            } else {
+                high = middle;
+            }
+        }
+        ParsedSample best = null;
+        long bestGap = Long.MAX_VALUE;
+        for (int i = Math.max(0, low - 1); i <= low; i++) {
+            long gap = Math.abs(java.time.Duration.between(sorted.get(i).time(), time).toMillis());
+            if (gap < bestGap) {
+                bestGap = gap;
+                best = sorted.get(i);
+            }
+        }
+        return bestGap <= MERGE_SECONDS * 1000L ? best : null;
     }
 
     /**

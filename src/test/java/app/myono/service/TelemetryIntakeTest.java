@@ -241,6 +241,93 @@ class TelemetryIntakeTest {
         verify(writer, never()).write(any(), any(), anyList());
     }
 
+    // ---------- il battito del telefono (17/12) ----------
+
+    private static List<ParsedSample> heartOnly(int seconds, int every) {
+        List<ParsedSample> samples = new ArrayList<>();
+        for (int second = 0; second < seconds; second += every) {
+            samples.add(new ParsedSample(START.plusSeconds(second), 140, null, null, null, null, null, null));
+        }
+        return samples;
+    }
+
+    private List<ParsedSample> written() {
+        @SuppressWarnings("unchecked")
+        org.mockito.ArgumentCaptor<List<ParsedSample>> rows = org.mockito.ArgumentCaptor.forClass(List.class);
+        verify(writer).write(eq(WORKOUT), eq(ATHLETE), rows.capture());
+        return rows.getValue();
+    }
+
+    /**
+     * Luca, 16/12, su una corsa con il battito di Salute: «Perché di nuovo non mostra i grafici importati?». Il battito del
+     * telefono prendeva il posto intero, e lo screen dei grafici dell'orologio rispondeva «c'è già».
+     */
+    @Test
+    @DisplayName("sul battito del telefono uno screen aggiunge le sue linee, e il battito resta quello misurato")
+    void aScreenshotAddsItsLinesToThePhonesHeartRate() {
+        when(telemetry.hasSamples(WORKOUT, ATHLETE)).thenReturn(true);
+        when(telemetry.isPhoneHeart(WORKOUT, ATHLETE)).thenReturn(true);
+        when(telemetry.samplesOf(WORKOUT, ATHLETE)).thenReturn(heartOnly(1739, 5));
+        when(writer.write(eq(WORKOUT), eq(ATHLETE), anyList())).thenReturn(348);
+
+        assertThat(intake.hasSeries(ATHLETE, WORKOUT)).as("lo screen legge anche i grafici").isFalse();
+        TelemetryIntake.Result result = intake.acceptEstimate(ATHLETE, WORKOUT, START, 1739, run(1739));
+
+        assertThat(result.outcome()).isEqualTo(TelemetryIntake.Outcome.WRITTEN);
+        assertThat(written()).as("una riga per lettura del telefono").hasSize(348)
+                .allSatisfy(row -> assertThat(row.heartRate()).isEqualTo(140))
+                .allSatisfy(row -> assertThat(row.paceSecKm()).isNotNull());
+        verify(writer).forget(WORKOUT, ATHLETE);
+        verify(writer).markEstimate(WORKOUT, ATHLETE, true);
+        verify(writer).markPhoneHeart(WORKOUT, ATHLETE, true);
+    }
+
+    @Test
+    @DisplayName("un .FIT prende il posto del battito del telefono")
+    void aFitReplacesThePhonesHeartRate() {
+        when(telemetry.hasSamples(WORKOUT, ATHLETE)).thenReturn(true);
+        when(telemetry.isPhoneHeart(WORKOUT, ATHLETE)).thenReturn(true);
+        when(writer.write(eq(WORKOUT), eq(ATHLETE), anyList())).thenReturn(1739);
+
+        assertThat(intake.accept(ATHLETE, WORKOUT, START, 1739, run(1739)).outcome())
+                .isEqualTo(TelemetryIntake.Outcome.WRITTEN);
+        verify(writer).forget(WORKOUT, ATHLETE);
+        verify(writer).markPhoneHeart(WORKOUT, ATHLETE, false);
+    }
+
+    @Test
+    @DisplayName("il battito del telefono entra in una stima che non l'ha, e mai nella serie di un dispositivo")
+    void thePhonesHeartRateGoesIntoAnEstimateOnly() {
+        when(telemetry.hasSamples(WORKOUT, ATHLETE)).thenReturn(true);
+        assertThat(intake.acceptFromThePhone(ATHLETE, WORKOUT, START, 1739, heartOnly(1739, 5)).outcome())
+                .as("un dispositivo").isEqualTo(TelemetryIntake.Outcome.ALREADY_THERE);
+        verify(writer, never()).write(any(), any(), anyList());
+
+        when(telemetry.isEstimate(WORKOUT, ATHLETE)).thenReturn(true);
+        when(telemetry.samplesOf(WORKOUT, ATHLETE)).thenReturn(run(1739).stream()
+                .filter(sample -> sample.time().getEpochSecond() % 30 == 0).toList());
+        when(writer.write(eq(WORKOUT), eq(ATHLETE), anyList())).thenReturn(348);
+        assertThat(intake.acceptFromThePhone(ATHLETE, WORKOUT, START, 1739, heartOnly(1739, 5)).outcome())
+                .isEqualTo(TelemetryIntake.Outcome.WRITTEN);
+        assertThat(written()).allSatisfy(row -> assertThat(row.speedMs()).isNotNull());
+        verify(writer).markEstimate(WORKOUT, ATHLETE, true);
+        verify(writer).markPhoneHeart(WORKOUT, ATHLETE, true);
+    }
+
+    @Test
+    @DisplayName("il battito del telefono e la corsa registrata in Myono si uniscono come prima")
+    void thePhoneStillJoinsTheRun() {
+        when(telemetry.hasSamples(WORKOUT, ATHLETE)).thenReturn(true);
+        when(telemetry.isLive(WORKOUT, ATHLETE)).thenReturn(true);
+        when(telemetry.samplesOf(WORKOUT, ATHLETE)).thenReturn(run(1739));
+        when(writer.write(eq(WORKOUT), eq(ATHLETE), anyList())).thenReturn(1739);
+
+        assertThat(intake.acceptFromThePhone(ATHLETE, WORKOUT, START, 1739, heartOnly(1739, 5)).outcome())
+                .isEqualTo(TelemetryIntake.Outcome.WRITTEN);
+        verify(writer).markLive(WORKOUT, ATHLETE, false);
+        verify(writer).markPhoneHeart(WORKOUT, ATHLETE, false);
+    }
+
     @Test
     @DisplayName("una stima si scrive dove non c'e' niente, e lo dice")
     void anEstimateIsMarked() {

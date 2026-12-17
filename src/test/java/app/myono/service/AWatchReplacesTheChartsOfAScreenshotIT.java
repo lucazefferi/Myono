@@ -91,6 +91,40 @@ class AWatchReplacesTheChartsOfAScreenshotIT extends DatabaseIntegrationTestBase
                 .extracting(TelemetryQueryRepository.Sample::value).containsOnly(160.0);
     }
 
+    /**
+     * Il battito del telefono non prende più il posto intero (17/12, Luca: «Perché di nuovo non mostra i grafici
+     * importati?»): lo screen ci aggiunge le sue linee con il battito misurato, il telefono non rilegge quell'allenamento, e
+     * il .FIT dopo li sostituisce tutti e due.
+     */
+    @Test
+    @DisplayName("battito del telefono, poi lo screen con le sue linee, poi il .FIT che prende il posto di tutti e due")
+    void thePhonesHeartRateLeavesRoomForTheCharts() {
+        List<ParsedSample> heart = new ArrayList<>();
+        for (int second = 0; second <= 600; second += 5) {
+            heart.add(new ParsedSample(start.plusSeconds(second), 150, null, null, null, null, null, null));
+        }
+        assertThat(intake.acceptFromThePhone(athlete, workout, start, 600, heart).outcome())
+                .isEqualTo(TelemetryIntake.Outcome.WRITTEN);
+        assertThat(telemetry.isPhoneHeart(workout, athlete)).isTrue();
+        assertThat(intake.hasSeries(athlete, workout)).as("lo screen ne legge i grafici").isFalse();
+
+        assertThat(intake.acceptEstimate(athlete, workout, start, 600, readings(120, 84f)).outcome())
+                .isEqualTo(TelemetryIntake.Outcome.WRITTEN);
+        assertThat(count()).as("una riga per lettura del telefono").isEqualTo(121);
+        assertThat(telemetry.readSeries(workout, athlete, TelemetryMetric.HEART_RATE))
+                .extracting(TelemetryQueryRepository.Sample::value).as("il battito misurato").containsOnly(150.0);
+        assertThat(telemetry.readSeries(workout, athlete, TelemetryMetric.PACE))
+                .extracting(TelemetryQueryRepository.Sample::value).as("il passo dello screen, senza buchi")
+                .doesNotContainNull().contains(303.0);
+        assertThat(intake.wantingSeries(athlete, List.of(workout))).as("il telefono non lo rilegge").isEmpty();
+
+        assertThat(intake.accept(athlete, workout, start, 600, readings(160, null)).outcome())
+                .isEqualTo(TelemetryIntake.Outcome.WRITTEN);
+        assertThat(count()).isEqualTo(61);
+        assertThat(telemetry.isPhoneHeart(workout, athlete)).isFalse();
+        assertThat(telemetry.isEstimate(workout, athlete)).isFalse();
+    }
+
     @Test
     @DisplayName("le tre medie della dinamica si scrivono sulla riga, e una misura che manca lascia quella che c'e'")
     void theRunningFormIsKept() {

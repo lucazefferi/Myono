@@ -59,7 +59,7 @@ class HealthSeriesServiceTest {
         consents = mock(HealthConsentRepository.class);
         intake = mock(TelemetryIntake.class);
         when(consents.readUnderConsent(any(), any(), any())).thenReturn(true);
-        when(intake.accept(any(), any(), any(), any(), anyList()))
+        when(intake.acceptFromThePhone(any(), any(), any(), any(), anyList()))
                 .thenReturn(new TelemetryIntake.Result(TelemetryIntake.Outcome.WRITTEN, 3));
         Activity live = new Activity(MERGED, USER, LIVE_START, "RUNNING");
         live.setDurationSeconds(3700);
@@ -78,7 +78,7 @@ class HealthSeriesServiceTest {
         assertThat(outcome).isEqualTo(TelemetryIntake.Outcome.WRITTEN);
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<ParsedSample>> samples = ArgumentCaptor.forClass(List.class);
-        verify(intake).accept(eq(USER), eq(MERGED), eq(LIVE_START), eq(3700), samples.capture());
+        verify(intake).acceptFromThePhone(eq(USER), eq(MERGED), eq(LIVE_START), eq(3700), samples.capture());
         assertThat(samples.getValue()).extracting(ParsedSample::time)
                 .containsExactly(WATCH_START, WATCH_START.plusSeconds(5), WATCH_START.plusSeconds(10));
         assertThat(samples.getValue()).extracting(ParsedSample::heartRate).containsExactly(120, 130, 140);
@@ -110,7 +110,7 @@ class HealthSeriesServiceTest {
 
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<ParsedSample>> samples = ArgumentCaptor.forClass(List.class);
-        verify(intake).accept(eq(USER), eq(MERGED), eq(LIVE_START), eq(3700), samples.capture());
+        verify(intake).acceptFromThePhone(eq(USER), eq(MERGED), eq(LIVE_START), eq(3700), samples.capture());
         assertThat(samples.getValue()).extracting(ParsedSample::speedMs).containsOnlyNulls();
         assertThat(samples.getValue()).extracting(ParsedSample::paceSecKm).containsOnlyNulls();
         assertThat(samples.getValue()).extracting(ParsedSample::cadence).containsOnlyNulls();
@@ -147,7 +147,7 @@ class HealthSeriesServiceTest {
 
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<ParsedSample>> samples = ArgumentCaptor.forClass(List.class);
-        verify(intake).accept(eq(USER), eq(MERGED), eq(LIVE_START), eq(3700), samples.capture());
+        verify(intake).acceptFromThePhone(eq(USER), eq(MERGED), eq(LIVE_START), eq(3700), samples.capture());
         ParsedSample first = samples.getValue().get(0);
         assertThat(first.heartRate()).isEqualTo(150);
         assertThat(first.speedMs()).isEqualTo(3.2f);
@@ -171,7 +171,7 @@ class HealthSeriesServiceTest {
                 .thenReturn(Map.of("watch-1", new Observed(MERGED, observed("watch-1", WATCH_START))));
         assertThat(service.save(USER, series("watch-1", List.of(), List.of()), window()))
                 .isEqualTo(TelemetryIntake.Outcome.NOTHING_USABLE);
-        verify(intake, never()).accept(any(), any(), any(), any(), anyList());
+        verify(intake, never()).acceptFromThePhone(any(), any(), any(), any(), anyList());
     }
 
     @Test
@@ -182,7 +182,7 @@ class HealthSeriesServiceTest {
         var upload = new HealthSeriesUpload("t", true, "HEALTHKIT", "watch-1", List.of(0), List.of(120),
                 null, null, null, null, null, null, null, null, "PERMISSION");
         assertThat(service.save(USER, upload, window())).isEqualTo(TelemetryIntake.Outcome.NOTHING_USABLE);
-        verify(intake, never()).accept(any(), any(), any(), any(), anyList());
+        verify(intake, never()).acceptFromThePhone(any(), any(), any(), any(), anyList());
     }
 
     @Test
@@ -196,7 +196,7 @@ class HealthSeriesServiceTest {
                 .thenReturn(Map.of("old", new Observed(MERGED, observed("old", NOW.minusSeconds(40 * 86400L)))));
         assertThat(service.save(USER, series("old", List.of(0), List.of(120)), window()))
                 .isEqualTo(TelemetryIntake.Outcome.NOTHING_USABLE);
-        verify(intake, never()).accept(any(), any(), any(), any(), anyList());
+        verify(intake, never()).acceptFromThePhone(any(), any(), any(), any(), anyList());
     }
 
     @Test
@@ -210,7 +210,7 @@ class HealthSeriesServiceTest {
         when(consents.readUnderConsent(any(), any(), any())).thenReturn(false);
         assertThatThrownBy(() -> service.save(USER, series("watch-1", List.of(0), List.of(120)), window()))
                 .isInstanceOf(NoHealthConsent.class);
-        verify(intake, never()).accept(any(), any(), any(), any(), anyList());
+        verify(intake, never()).acceptFromThePhone(any(), any(), any(), any(), anyList());
     }
 
     @Test
@@ -244,14 +244,14 @@ class HealthSeriesServiceTest {
     @DisplayName("la serie di una seconda app del telefono va sull'allenamento dove la lettura l'ha vista arrivare")
     void aSecondAppsSeriesGoesWhereItLanded() {
         when(sources.findObserved(USER, "HEALTHKIT", List.of("garmin-copy"))).thenReturn(Map.of());
-        when(intake.accept(any(), any(), any(), any(), anyList()))
+        when(intake.acceptFromThePhone(any(), any(), any(), any(), anyList()))
                 .thenReturn(new TelemetryIntake.Result(TelemetryIntake.Outcome.WRITTEN, 2));
         var upload = series("garmin-copy", List.of(0, 5), List.of(120, 125));
 
         assertThat(service.save(USER, upload, window())).isEqualTo(TelemetryIntake.Outcome.NOTHING_USABLE);
         assertThat(service.save(USER, upload, window(), new HealthWorkoutService.Landed(MERGED, WATCH_START)))
                 .isEqualTo(TelemetryIntake.Outcome.WRITTEN);
-        verify(intake).accept(eq(USER), eq(MERGED), any(), any(), anyList());
+        verify(intake).acceptFromThePhone(eq(USER), eq(MERGED), any(), any(), anyList());
     }
 
     private static HealthWorkoutUpload.Workout workout(String id, int daysAgo) {

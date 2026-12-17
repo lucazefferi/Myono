@@ -101,7 +101,7 @@ public class TelemetryQueryRepository {
         return new java.util.HashSet<>(jdbc.query("""
                 SELECT a.id FROM activities a
                 WHERE a.user_id = ? AND a.id = ANY(CAST(? AS uuid[]))
-                  AND (a.series_from_photo OR a.series_from_live
+                  AND ((a.series_from_photo AND NOT a.series_heart_from_phone) OR a.series_from_live
                        OR NOT EXISTS (SELECT 1 FROM telemetry_samples t WHERE t.activity_id = a.id AND t.user_id = a.user_id))
                 """, (rs, row) -> rs.getObject(1, UUID.class), userId, SqlArrays.uuids(activityIds)));
     }
@@ -115,6 +115,14 @@ public class TelemetryQueryRepository {
                 "SELECT series_from_photo FROM activities WHERE id = ? AND user_id = ?",
                 resultSet -> resultSet.next() ? Boolean.valueOf(resultSet.getBoolean(1)) : Boolean.FALSE, activityId, userId);
         return Boolean.TRUE.equals(estimate);
+    }
+
+    /** Whether the heart rate of this workout's series is the phone's, read from Apple Health or Health Connect (V295). */
+    public boolean isPhoneHeart(UUID activityId, UUID userId) {
+        Boolean phone = jdbc.query(
+                "SELECT series_heart_from_phone FROM activities WHERE id = ? AND user_id = ?",
+                resultSet -> resultSet.next() ? Boolean.valueOf(resultSet.getBoolean(1)) : Boolean.FALSE, activityId, userId);
+        return Boolean.TRUE.equals(phone);
     }
 
     /**

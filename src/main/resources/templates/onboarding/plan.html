@@ -33,6 +33,9 @@
                 <h2 class="page-section-h" th:text="#{onboarding.plan.planTitle}">Training plan</h2>
                 <div class="alert alert-success" role="status" data-arrive-here th:if="${successKey}"
                      th:text="#{${successKey}}">Plan created.</div>
+                <!--/* Il piano è obbligatorio dal 17/12: «Continua» senza un piano torna qui con questa frase. */-->
+                <div class="alert alert-error" role="alert" data-arrive-here th:if="${planNeeded}"
+                     th:text="#{onboarding.plan.needed}">Create your plan to finish.</div>
                 <ul class="record-list" th:if="${!openPlans.isEmpty()}">
                     <li class="record-tile" th:each="open : ${openPlans}">
                         <a class="record-open" th:href="@{'/piani/' + ${open.id()}}">
@@ -51,6 +54,46 @@
                             <span class="onboarding-route-text">
                                 <span class="onboarding-route-name" th:text="#{onboarding.plan.create}">Create a training plan</span>
                                 <span class="muted" th:text="#{onboarding.plan.createWhy}">From your disciplines, days and hours.</span>
+                            </span>
+                        </a>
+                    </li>
+                </ul>
+            </section>
+
+            <!--/*
+              LE TUE SCHEDE (12/12, Luca: «schede create da Myono o caricate per ogni disciplina che l'atleta fa»): una riga per
+              ogni disciplina dichiarata che ha schede, la palestra a parte qui sotto; il calisthenics per chi fa palestra; e
+              «Altro», la disciplina scritta a mano di «Crea nuova scheda» (12/12 (7)), dove Myono capisce cos'è e scrive le
+              schede. Ogni riga apre «Crea nuova scheda» di quella disciplina: la scheda la scrive Myono o si fotografa.
+            */-->
+            <section class="onboarding-plan-part" id="schede">
+                <h2 class="page-section-h" th:text="#{onboarding.schedules.title}">Your schedules</h2>
+                <p class="muted" th:text="#{onboarding.schedules.intro}">For each discipline.</p>
+                <ul class="onboarding-routes">
+                    <li th:each="sport : ${scheduleSports}">
+                        <a class="onboarding-route" th:href="@{/plans/new(sport=${sport.id()})}">
+                            <span th:replace="~{fragments/icons :: icon(${'sport-' + sport.name().toLowerCase()})}"></span>
+                            <span class="onboarding-route-text">
+                                <span class="onboarding-route-name" th:text="#{${'sport.' + sport.name().toLowerCase()}}">Running</span>
+                                <span class="muted" th:text="#{onboarding.schedules.why}">Myono writes it, or photograph yours.</span>
+                            </span>
+                        </a>
+                    </li>
+                    <li th:if="${gymAsked}">
+                        <a class="onboarding-route" th:href="@{/plans/new(sport='STRENGTH', luogo='calisthenics')}">
+                            <span th:replace="~{fragments/icons :: icon('sport-strength')}"></span>
+                            <span class="onboarding-route-text">
+                                <span class="onboarding-route-name" th:text="#{sport.calisthenics}">Calisthenics</span>
+                                <span class="muted" th:text="#{onboarding.schedules.why}">Myono writes it, or photograph yours.</span>
+                            </span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="onboarding-route" th:href="@{/plans/new(sport='OTHER')}">
+                            <span th:replace="~{fragments/icons :: icon('plus')}"></span>
+                            <span class="onboarding-route-text">
+                                <span class="onboarding-route-name" th:text="#{onboarding.schedules.other}">Another sport</span>
+                                <span class="muted" th:text="#{onboarding.schedules.otherWhy}">Write it, Myono writes its schedules.</span>
                             </span>
                         </a>
                     </li>
@@ -214,9 +257,9 @@
             </section>
             </section>
 
-            <!--/* Avanti e saltare sono lo stesso gesto, come sulla sincronizzazione: il piano e le schede si salvano
-                 dalle loro pagine, e qui non resta niente da mandare. */-->
-            <form method="post" th:action="@{'/welcome/' + ${stepId} + '/skip'}" data-send-once>
+            <!--/* «Continua»: il piano e le schede si salvano dalle loro pagine, e qui non resta niente da mandare. Dal 17/12 il
+                 piano è obbligatorio: senza, il server torna qui con la frase (OnboardingController.planDone). */-->
+            <form method="post" th:action="@{/welcome/plan/avanti}" data-send-once>
                 <button class="btn btn-primary btn-block onboarding-go" type="submit"
                         th:text="#{onboarding.next}">Continue</button>
             </form>

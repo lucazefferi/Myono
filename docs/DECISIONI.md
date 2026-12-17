@@ -1252,6 +1252,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-05 (3) — Il battito e la marca dal telefono: «Garmin» e «Myono+Garmin», e il grafico di un allenamento di Salute
 - 2026-12-13 (5) — Ogni grafico di un allenamento dal telefono, da qualunque orologio: passo, cadenza, potenza, quota, dinamica di corsa e la pendenza
 - 2026-12-13 (8) — I grafici veri e basta: passo e cadenza fatti a blocchi dal telefono non si disegnano, e una corsa registrata in Myono porta il suo passo accanto al battito dell'orologio
+- 2026-12-17 (1) — Il battito del telefono non prende più il posto dei grafici: uno screen ci aggiunge le sue linee, un `.FIT` lo sostituisce
 - 2026-12-05 (5) — Su iPhone il video della cartolina non arrivava: WebKit non fa partire un video invisibile
 - 2026-12-05 (6) — Su iPhone il video della cartolina restava fermo e non si salvava: col risparmio energetico parte solo dentro a un tocco
 - 2026-12-05 (7) — Il video della cartolina esce con i fotogrammi del video, fino a 60 al secondo: un disegno per fotogramma, e uno solo
@@ -1371,6 +1372,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-28 (7) — Galassia è lo stile di tutti, anche di chi aveva Bento; Bento si sceglie
 - 2026-11-28 (8) — «I tuoi consensi» ha la sua voce nel menu, sotto «Account»
 - 2026-11-28 (10) — Nell'ingresso la ricomposizione corporea porta il peso target, e i campi del livello stanno uno sotto l'altro
+- 2026-12-17 (2) — Il piano è obbligatorio nell'ingresso, con «Le tue schede» per ogni disciplina e «Altro»
 - 2026-11-26 (5) — La pagina «Utenti» dice da dove l'ultimo accesso: l'app per iPhone, quella per Android o il sito
 - 2026-11-26 — I file .FIT sono al massimo 5 per invio, non più 20
 - 2026-11-25 (12) — Un invio di file ha un numero massimo: il selettore non lascia sceglierne di più, e il server rifiuta prima di aprirne uno
@@ -62767,3 +62769,38 @@ dell'allenamento. Il caricamento di uno screen o di un `.FIT` resta solo sulla p
 `DashboardShapeTest.fifteenActivitiesInPagesOfFive`, `LastSessionLayoutTest.theActivitiesArePagesOfFolds`,
 `TheLastSessionTakesAFingerTest.aClosedRowIsOneTarget`, `TheVolumeLiftedIsRealSqlIT.manySessionsAreSummedInOneQuery`;
 `mobile/tests/home-tabs.test.mjs` e `indietro.test.mjs`, rosse senza la correzione.
+
+## 2026-12-17 (1) — Il battito del telefono non prende più il posto dei grafici: uno screen ci aggiunge le sue linee, un `.FIT` lo sostituisce
+
+Luca, 16/12, con due video di una corsa unita all'allenamento di Salute che mostrava solo il battito: *«Perché di nuovo non
+mostra i grafici importati? Abbiamo fatto apposta la logica per importare e adattare i grafici da garmin suunto ecc»*.
+
+- **La causa**: il battito che il telefono legge da Salute o Health Connect entra dalla porta delle serie (`TelemetryIntake`)
+  come la serie di un dispositivo, e fra due serie vince la prima arrivata. Arrivava per prima, e uno screen dei grafici
+  dell'orologio caricato dopo trovava la serie già scritta: `WorkoutFromPhoto.missingFrom` buttava le sue curve, e un `.FIT`
+  rispondeva «c'è già». Il 13/12 (8) ha unito il battito alla corsa registrata in Myono; uno screen e un `.FIT` restavano fuori.
+- **La regola nuova**: il battito del telefono da solo è solo battito (V295, `activities.series_heart_from_phone`). Uno screen
+  sopra di lui scrive una riga per ogni lettura del telefono, con il battito misurato e il passo, la quota e il resto dal punto
+  dello screen più vicino entro un minuto (`TelemetryIntake.merged`); una riga per istante, perché il grafico legge una riga senza
+  il suo valore come un buco. Il battito del telefono che arriva dopo uno screen entra nello stesso modo. Un `.FIT` li
+  sostituisce tutti e due. Il telefono non rilegge un allenamento che ha già il suo battito dentro uno screen. Con la corsa
+  registrata in Myono resta l'unione del 13/12.
+- **Le righe di prima**: la migrazione segna come battito del telefono le serie dal 01/12 fatte solo di battito, non da uno
+  screen né dalla corsa dal vivo; una serie di solo battito venuta da un `.FIT` (una palestra con la fascia) resta aperta allo
+  stesso modo, ed è innocuo.
+
+## 2026-12-17 (2) — Il piano è obbligatorio nell'ingresso, con «Le tue schede» per ogni disciplina e «Altro»
+
+Luca, 12/12: lo step finale dell'ingresso è il piano, obbligatorio e guidato, e le schede di ogni disciplina che l'atleta fa,
+scritte da Myono o fotografate; e una scelta «Altro» per lo sport scritto a parole.
+
+- **Il piano è la quarta domanda obbligatoria** (`OnboardingStep.PLAN`, `OnboardingService.planMade`): un piano aperto.
+  «Continua» senza un piano torna al passo con la frase (`/welcome/plan/avanti`), e l'ingresso non si chiude. Chi l'aveva già
+  chiuso non ci torna. Mentre manca solo il piano il cancello lascia aperte le pagine dei piani, delle schede e del catalogo
+  (`OnboardingGate.PLAN_PAGES`), o l'ingresso che ci manda sarebbe un giro chiuso.
+- **«Le tue schede»**: una riga per ogni disciplina dichiarata che ha schede, verso «Crea nuova scheda» di quella disciplina; il
+  calisthenics a chi fa palestra; la palestra resta la sua sezione. **«Altro»** porta alla disciplina scritta a mano di «Crea
+  nuova scheda» (2026-12-12 (7)), dove Myono capisce cos'è e scrive le schede: una strada sola, non un secondo lettore.
+- **Non fatto, di proposito**: niente schede obbligatorie per ogni disciplina - il piano basta per finire, e le schede si fanno
+  quando servono. La conferma del piano aspetta già con la sua schermata (2026-12-16), e non si tocca.
+

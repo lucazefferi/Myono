@@ -71,8 +71,11 @@ public enum OnboardingStep {
      */
     SYNC("sync", true),
 
-    /** A training plan, and for a gym athlete the schedules: last, when what a plan reads is known (31/10). */
-    PLAN("plan", false),
+    /**
+     * A training plan, and the schedules of each discipline: last, when what a plan reads is known (31/10). Required since 17/12
+     * (Luca, 12/12: the plan at the end of the setup, «100% guidato»): the setup does not close without a plan.
+     */
+    PLAN("plan", true),
 
     /** Finished: what the application can do now, and the way to the dashboard. */
     DONE("done", false);
@@ -93,9 +96,9 @@ public enum OnboardingStep {
     /**
      * Whether the setup refuses to walk past this question.
      *
-     * <p>Three of them do: the body figures and the disciplines - one to compute anything at all, the other
-     * to know what to plan - and since 29/11 the phone's consents, which must be chosen even when the answer is
-     * no. Everything else can be left for later, and says so on its own screen.
+     * <p>Four of them do: the body figures and the disciplines - one to compute anything at all, the other
+     * to know what to plan -, since 29/11 the phone's consents, which must be chosen even when the answer is
+     * no, and since 17/12 the plan. Everything else can be left for later, and says so on its own screen.
      *
      * <p>"Required" is about the order and about closing: the setup does not go past them, and it cannot
      * be closed while one of them is open (DECISIONI 30/08, «Dalla configurazione non si esce più a metà»).
