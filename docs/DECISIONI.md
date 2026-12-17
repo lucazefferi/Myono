@@ -1255,6 +1255,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-17 (1) — Il battito del telefono non prende più il posto dei grafici: uno screen ci aggiunge le sue linee, un `.FIT` lo sostituisce
 - 2026-12-17 (3) — Passo e cadenza dal telefono tornano: un punto per blocco, con la media vera del blocco
 - 2026-12-17 (4) — Le serie del telefono con la distanza si rileggono anche loro
+- 2026-12-17 (6) — Un punto solo non è un grafico: il passo di Garmin da Salute è un blocco per tutta la corsa
 - 2026-12-05 (5) — Su iPhone il video della cartolina non arrivava: WebKit non fa partire un video invisibile
 - 2026-12-05 (6) — Su iPhone il video della cartolina restava fermo e non si salvava: col risparmio energetico parte solo dentro a un tocco
 - 2026-12-05 (7) — Il video della cartolina esce con i fotogrammi del video, fino a 60 al secondo: un disegno per fotogramma, e uno solo
@@ -62840,3 +62841,17 @@ Luca, dopo il rilascio della (3): *«È sempre uguale a prima...»*.
   i blocchi erano stati tolti. Il telefono le rilegge una volta, con i blocchi della (3). Una serie con il passo vero (un
   Apple Watch, la traccia della corsa di Myono unita all'orologio) è completa e non si tocca. `TheOldPhoneSeriesAreReadAgainIT`.
 
+## 2026-12-17 (6) — Un punto solo non è un grafico: il passo di Garmin da Salute è un blocco per tutta la corsa
+
+Luca, con i grafici di una corsa da Salute dopo la v1.31.52: il battito e la cadenza ci sono, il passo è una cornice vuota
+con «17:30» sotto.
+
+- **Cosa c'è nei dati**: Garmin Connect scrive in Salute la distanza di una corsa come un blocco solo, per tutto l'allenamento,
+  e i passi a blocchi di un quarto d'ora (quelli della giornata). Con i punti per blocco della (3) la cadenza ha un punto per
+  quarto d'ora, il passo un punto solo, a metà corsa: la media. Una linea con un punto non si disegna, e la pagina toglieva
+  solo i grafici senza nessun valore.
+- **La regola** (`TelemetryQueryService.onlyReadingsWhenSparse`): una serie con meno di due letture arriva vuota, e la pagina
+  toglie il suo riquadro come per una serie che non c'è. Il passo medio resta nei numeri sopra i grafici.
+- **Cosa non si fa, di proposito**: una linea piatta alla media per tutta la corsa. Sarebbe un passo disegnato secondo per
+  secondo che nessuno ha misurato, il difetto della 2026-12-13 (8). Il grafico del passo di una corsa di Garmin arriva da un
+  `.FIT` o da uno screen dei grafici. `OnePointIsNotAChartTest`.
