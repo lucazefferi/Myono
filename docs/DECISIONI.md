@@ -1253,6 +1253,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-13 (5) — Ogni grafico di un allenamento dal telefono, da qualunque orologio: passo, cadenza, potenza, quota, dinamica di corsa e la pendenza
 - 2026-12-13 (8) — I grafici veri e basta: passo e cadenza fatti a blocchi dal telefono non si disegnano, e una corsa registrata in Myono porta il suo passo accanto al battito dell'orologio
 - 2026-12-17 (1) — Il battito del telefono non prende più il posto dei grafici: uno screen ci aggiunge le sue linee, un `.FIT` lo sostituisce
+- 2026-12-17 (3) — Passo e cadenza dal telefono tornano: un punto per blocco, con la media vera del blocco
 - 2026-12-05 (5) — Su iPhone il video della cartolina non arrivava: WebKit non fa partire un video invisibile
 - 2026-12-05 (6) — Su iPhone il video della cartolina restava fermo e non si salvava: col risparmio energetico parte solo dentro a un tocco
 - 2026-12-05 (7) — Il video della cartolina esce con i fotogrammi del video, fino a 60 al secondo: un disegno per fotogramma, e uno solo
@@ -62803,4 +62804,25 @@ scritte da Myono o fotografate; e una scelta «Altro» per lo sport scritto a pa
   nuova scheda» (2026-12-12 (7)), dove Myono capisce cos'è e scrive le schede: una strada sola, non un secondo lettore.
 - **Non fatto, di proposito**: niente schede obbligatorie per ogni disciplina - il piano basta per finire, e le schede si fanno
   quando servono. La conferma del piano aspetta già con la sua schermata (2026-12-16), e non si tocca.
+
+## 2026-12-17 (3) — Passo e cadenza dal telefono tornano: un punto per blocco, con la media vera del blocco
+
+Luca, 17/12, sulle corse arrivate da Salute che dal 13/12 mostravano solo il battito: *«Niente screen li importava
+automaticamente fino a ieri l'altro»*, e alla proposta *«Ok e devono esserci grafici anche da quelle importate solo da app
+esterne e non eseguite con myono»*.
+
+- **Cosa era successo**: la 2026-12-13 (8) toglieva velocità, cadenza e potenza che arrivano a blocchi di minuti (Garmin
+  Connect scrive in Salute e in Health Connect la distanza e i passi così): spalmate sui secondi erano numeri inventati. Ma
+  buttandole sparivano anche il passo e la cadenza veri di ogni blocco, e con la V288 le serie già salvate erano state rifatte
+  senza: su ogni corsa da Salute restava il solo battito.
+- **La regola nuova** (`HealthSeriesService.withoutChunks`, `blockMiddles`): una serie a blocchi diventa un punto per blocco,
+  il valore del blocco, sulla lettura in mezzo al suo tratto; le altre letture restano vuote. Il grafico di una serie rada
+  passa una linea per i suoi punti (`TelemetryQueryService.onlyReadingsWhenSparse`). Niente valori inventati per i secondi,
+  e niente buttato. Vale per ogni allenamento che arriva dal telefono, registrato con Myono o solo con un'app esterna.
+- **Con la corsa registrata in Myono** il suo passo vince ancora: un dispositivo senza la velocità su almeno metà delle righe
+  si unisce alla traccia (`TelemetryIntake.joined`), e i punti per blocco sono pochi.
+- **Le serie già salvate si rileggono una volta** (V296, `activities.series_phone_blocks`): quelle del telefono scritte prima
+  di oggi le richiede il server alla prossima lettura che passa da quell'allenamento (`wantingSeries`), e la nuova prende il
+  posto della vecchia; da lì non si rilegge più. Solo dentro la finestra di lettura del telefono (sette giorni la lettura
+  breve, trenta la lunga): un allenamento più vecchio resta con il battito.
 

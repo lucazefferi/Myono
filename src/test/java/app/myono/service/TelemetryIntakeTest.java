@@ -314,6 +314,24 @@ class TelemetryIntakeTest {
         verify(writer).markPhoneHeart(WORKOUT, ATHLETE, true);
     }
 
+    /** V296, 17/12: a phone's series read before the rule of the blocks is read again, once, and then stays. */
+    @Test
+    @DisplayName("il telefono riletto con i blocchi prende il posto della sua serie di prima, una volta")
+    void thePhoneReadAgainTakesItsPlaceOnce() {
+        when(telemetry.hasSamples(WORKOUT, ATHLETE)).thenReturn(true);
+        when(telemetry.isPhoneHeart(WORKOUT, ATHLETE)).thenReturn(true);
+        when(writer.write(eq(WORKOUT), eq(ATHLETE), anyList())).thenReturn(348);
+
+        assertThat(intake.acceptFromThePhone(ATHLETE, WORKOUT, START, 1739, heartOnly(1739, 5)).outcome())
+                .isEqualTo(TelemetryIntake.Outcome.WRITTEN);
+        verify(writer).forget(WORKOUT, ATHLETE);
+        verify(writer).markPhoneHeart(WORKOUT, ATHLETE, true);
+
+        when(telemetry.isPhoneInBlocks(WORKOUT, ATHLETE)).thenReturn(true);
+        assertThat(intake.acceptFromThePhone(ATHLETE, WORKOUT, START, 1739, heartOnly(1739, 5)).outcome())
+                .as("già riletta").isEqualTo(TelemetryIntake.Outcome.ALREADY_THERE);
+    }
+
     @Test
     @DisplayName("il battito del telefono e la corsa registrata in Myono si uniscono come prima")
     void thePhoneStillJoinsTheRun() {
