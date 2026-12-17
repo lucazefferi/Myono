@@ -1254,6 +1254,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-13 (8) — I grafici veri e basta: passo e cadenza fatti a blocchi dal telefono non si disegnano, e una corsa registrata in Myono porta il suo passo accanto al battito dell'orologio
 - 2026-12-17 (1) — Il battito del telefono non prende più il posto dei grafici: uno screen ci aggiunge le sue linee, un `.FIT` lo sostituisce
 - 2026-12-17 (3) — Passo e cadenza dal telefono tornano: un punto per blocco, con la media vera del blocco
+- 2026-12-17 (4) — Le serie del telefono con la distanza si rileggono anche loro
 - 2026-12-05 (5) — Su iPhone il video della cartolina non arrivava: WebKit non fa partire un video invisibile
 - 2026-12-05 (6) — Su iPhone il video della cartolina restava fermo e non si salvava: col risparmio energetico parte solo dentro a un tocco
 - 2026-12-05 (7) — Il video della cartolina esce con i fotogrammi del video, fino a 60 al secondo: un disegno per fotogramma, e uno solo
@@ -62825,4 +62826,17 @@ esterne e non eseguite con myono»*.
   di oggi le richiede il server alla prossima lettura che passa da quell'allenamento (`wantingSeries`), e la nuova prende il
   posto della vecchia; da lì non si rilegge più. Solo dentro la finestra di lettura del telefono (sette giorni la lettura
   breve, trenta la lunga): un allenamento più vecchio resta con il battito.
+
+## 2026-12-17 (4) — Le serie del telefono con la distanza si rileggono anche loro
+
+Luca, dopo il rilascio della (3): *«È sempre uguale a prima...»*.
+
+- **Il difetto**: la V295 segnava come «battito del telefono» solo le serie fatte del battito e basta. Le corse rilette dopo
+  il 13/12 hanno anche la distanza e la quota (la (8) toglieva i blocchi e teneva il resto), quindi sembravano la serie di un
+  orologio: la V296 non le chiedeva di nuovo al telefono, e uno screen non ci aggiungeva le sue linee. La prova sul server
+  passava perché costruiva la serie del telefono con il solo battito.
+- **La correzione** (V297): le serie del telefono si riconoscono come le riconosceva la V288 - un allenamento da Salute o da
+  Health Connect, senza un file o un fornitore suo - e si segnano quelle senza velocità, cadenza e potenza, cioè quelle a cui
+  i blocchi erano stati tolti. Il telefono le rilegge una volta, con i blocchi della (3). Una serie con il passo vero (un
+  Apple Watch, la traccia della corsa di Myono unita all'orologio) è completa e non si tocca. `TheOldPhoneSeriesAreReadAgainIT`.
 

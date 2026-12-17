@@ -297,3 +297,4 @@ V293__how_long_in_each_discipline.sql -1096377066
 V294__bento_for_everyone.sql 1102310266
 V295__the_phones_heart_rate.sql -1147675732
 V296__the_phones_pace_in_blocks.sql -1676723597
+V297__the_phones_series_with_a_distance.sql -378428096

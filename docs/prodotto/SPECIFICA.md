@@ -5510,6 +5510,9 @@ feature mappa): aggiungerli dopo è una migrazione additiva banale.
 > V288) si unisce secondo per secondo al battito di un dispositivo che arriva prima o dopo, invece di restare la sola
 > serie. E una velocità o una cadenza che il telefono ricostruisce da blocchi di minuti non si salva (DECISIONI 2026-12-13 (8)).
 
+> **[v4.815] (2026-12-17)** Le serie del telefono che hanno anche la distanza e la quota si riconoscono e si rileggono come le altre
+> (V297; DECISIONI 2026-12-17 (4)). *Nella v4.814 si rileggevano solo quelle fatte del solo battito.*
+
 > **[v4.814] (2026-12-17)** Velocità, cadenza e potenza che il telefono legge a blocchi di minuti si salvano come un punto per
 > blocco, il valore del blocco, e non si buttano più (`activities.series_phone_blocks`, V296; DECISIONI 2026-12-17 (3)). *Dalla
 > v4.787 alla v4.813 non si salvavano affatto, e una corsa da Salute aveva il solo battito.*
