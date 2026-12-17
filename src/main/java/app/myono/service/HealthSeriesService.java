@@ -158,7 +158,7 @@ public class HealthSeriesService {
         for (int i = 0; i < upload.offsets().size(); i++) {
             samples.add(sampleAt(measured, i, start.plusSeconds(measured.offsets().get(i)), sport));
         }
-        TelemetryIntake.Result taken = intake.accept(userId, activity.getId(), activity.getStartTime(),
+        TelemetryIntake.Result taken = intake.acceptFromThePhone(userId, activity.getId(), activity.getStartTime(),
                 activity.getDurationSeconds(), samples);
         log.info("Phone series on activity {} for user {} from {}: {} ({} readings; found {})", activity.getId(),
                 userId, upload.provider(), taken.outcome(), taken.written(), String.join(", ", found));

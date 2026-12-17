@@ -1252,6 +1252,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-05 (3) — Il battito e la marca dal telefono: «Garmin» e «Myono+Garmin», e il grafico di un allenamento di Salute
 - 2026-12-13 (5) — Ogni grafico di un allenamento dal telefono, da qualunque orologio: passo, cadenza, potenza, quota, dinamica di corsa e la pendenza
 - 2026-12-13 (8) — I grafici veri e basta: passo e cadenza fatti a blocchi dal telefono non si disegnano, e una corsa registrata in Myono porta il suo passo accanto al battito dell'orologio
+- 2026-12-17 (1) — Il battito del telefono non prende più il posto dei grafici: uno screen ci aggiunge le sue linee, un `.FIT` lo sostituisce
 - 2026-12-05 (5) — Su iPhone il video della cartolina non arrivava: WebKit non fa partire un video invisibile
 - 2026-12-05 (6) — Su iPhone il video della cartolina restava fermo e non si salvava: col risparmio energetico parte solo dentro a un tocco
 - 2026-12-05 (7) — Il video della cartolina esce con i fotogrammi del video, fino a 60 al secondo: un disegno per fotogramma, e uno solo
@@ -62767,3 +62768,23 @@ dell'allenamento. Il caricamento di uno screen o di un `.FIT` resta solo sulla p
 `DashboardShapeTest.fifteenActivitiesInPagesOfFive`, `LastSessionLayoutTest.theActivitiesArePagesOfFolds`,
 `TheLastSessionTakesAFingerTest.aClosedRowIsOneTarget`, `TheVolumeLiftedIsRealSqlIT.manySessionsAreSummedInOneQuery`;
 `mobile/tests/home-tabs.test.mjs` e `indietro.test.mjs`, rosse senza la correzione.
+
+## 2026-12-17 (1) — Il battito del telefono non prende più il posto dei grafici: uno screen ci aggiunge le sue linee, un `.FIT` lo sostituisce
+
+Luca, 16/12, con due video di una corsa unita all'allenamento di Salute che mostrava solo il battito: *«Perché di nuovo non
+mostra i grafici importati? Abbiamo fatto apposta la logica per importare e adattare i grafici da garmin suunto ecc»*.
+
+- **La causa**: il battito che il telefono legge da Salute o Health Connect entra dalla porta delle serie (`TelemetryIntake`)
+  come la serie di un dispositivo, e fra due serie vince la prima arrivata. Arrivava per prima, e uno screen dei grafici
+  dell'orologio caricato dopo trovava la serie già scritta: `WorkoutFromPhoto.missingFrom` buttava le sue curve, e un `.FIT`
+  rispondeva «c'è già». Il 13/12 (8) ha unito il battito alla corsa registrata in Myono; uno screen e un `.FIT` restavano fuori.
+- **La regola nuova**: il battito del telefono da solo è solo battito (V295, `activities.series_heart_from_phone`). Uno screen
+  sopra di lui scrive una riga per ogni lettura del telefono, con il battito misurato e il passo, la quota e il resto dal punto
+  dello screen più vicino entro un minuto (`TelemetryIntake.merged`); una riga per istante, perché il grafico legge una riga senza
+  il suo valore come un buco. Il battito del telefono che arriva dopo uno screen entra nello stesso modo. Un `.FIT` li
+  sostituisce tutti e due. Il telefono non rilegge un allenamento che ha già il suo battito dentro uno screen. Con la corsa
+  registrata in Myono resta l'unione del 13/12.
+- **Le righe di prima**: la migrazione segna come battito del telefono le serie dal 01/12 fatte solo di battito, non da uno
+  screen né dalla corsa dal vivo; una serie di solo battito venuta da un `.FIT` (una palestra con la fascia) resta aperta allo
+  stesso modo, ed è innocuo.
+

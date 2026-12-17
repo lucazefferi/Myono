@@ -1606,6 +1606,13 @@ ogni test con una disciplina, da oggi in poi, che nel suo giorno non ha una sedu
 righe, un `INSERT ... SELECT` solo. Niente da fare su Railway; quante ne ha scritte, in sola lettura:
 `SELECT count(*) FROM planned_sessions s JOIN athlete_events e ON e.user_id = s.user_id AND e.event_on = s.planned_on AND e.kind = 'TEST' AND e.sport = s.sport_type WHERE s.note = left(e.title, 300) AND s.created_at > now() - interval '1 day';`
 
+**V295 (17/12): il battito del telefono** (DECISIONI 2026-12-17 (1)). Aggiunge `activities.series_heart_from_phone`
+(`BOOLEAN NOT NULL DEFAULT false`: un valore costante, nessuna riscrittura della tabella) e segna le serie dal 01/12 fatte solo
+di battito: un `UPDATE` sulle attività da quel giorno, con due `EXISTS` su `telemetry_samples` per attività, che usano l'indice
+per attività. Con il `lock_timeout` di 5 secondi si ferma se trova la tabella occupata, e l'applicazione non parte: si riprova il
+deploy. **Durante il deploy** la versione di prima non legge la colonna. **Tornare indietro** regge: la colonna resta e nessuno la
+legge. Niente da fare su Railway.
+
 **V285 (12/12): la scheda di uno sport che l'app non ha** (DECISIONI 2026-12-12 (7)). Rifà il vincolo di `training_plans.sport`
 con `OTHER`, aggiunge `training_plans.sport_name` (`VARCHAR(40)`, solo su una scheda `OTHER`) e `title`, `how` su
 `training_plan_blocks` e `workout_blocks`, tutte vuote: istantanea, con `lock_timeout` di 5 secondi sul vincolo. Niente da fare

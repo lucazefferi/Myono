@@ -70,6 +70,12 @@ public class TelemetryBatchWriter {
                 estimate, activityId, userId);
     }
 
+    /** Says whether the heart rate of the series now on this workout is the phone's (V295, 17/12). */
+    public void markPhoneHeart(UUID activityId, UUID userId, boolean fromThePhone) {
+        jdbcTemplate.update("UPDATE activities SET series_heart_from_phone = ? WHERE id = ? AND user_id = ?",
+                fromThePhone, activityId, userId);
+    }
+
     /** Says whether the series now on this workout is the pace of Myono's own live recording, waiting for a device's (V288). */
     public void markLive(UUID activityId, UUID userId, boolean live) {
         jdbcTemplate.update("UPDATE activities SET series_from_live = ? WHERE id = ? AND user_id = ?",
