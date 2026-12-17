@@ -1606,6 +1606,10 @@ ogni test con una disciplina, da oggi in poi, che nel suo giorno non ha una sedu
 righe, un `INSERT ... SELECT` solo. Niente da fare su Railway; quante ne ha scritte, in sola lettura:
 `SELECT count(*) FROM planned_sessions s JOIN athlete_events e ON e.user_id = s.user_id AND e.event_on = s.planned_on AND e.kind = 'TEST' AND e.sport = s.sport_type WHERE s.note = left(e.title, 300) AND s.created_at > now() - interval '1 day';`
 
+**V297 (17/12): le serie del telefono con la distanza** (DECISIONI 2026-12-17 (4)). Un `UPDATE` delle attività dal 01/12 con
+una fonte Salute o Health Connect e senza file: con tre `EXISTS` per attività (le fonti e le serie, che usano i loro indici) e
+un `statement_timeout` di cinque minuti, come la V288. Niente da fare su Railway.
+
 **V296 (17/12): passo e cadenza del telefono a blocchi** (DECISIONI 2026-12-17 (3)). Aggiunge `activities.series_phone_blocks`
 (`BOOLEAN NOT NULL DEFAULT false`: nessuna riscrittura). Da lì il telefono rilegge una volta le serie che aveva mandato prima,
 quando passa da quegli allenamenti: nel registro le righe `Phone series on activity … WRITTEN` saranno più del solito per un
