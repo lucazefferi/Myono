@@ -162,8 +162,12 @@
                 th:attr="aria-label=#{story.logoInks}"><span class="story-tool-wheel" aria-hidden="true"></span></button>
         <button type="button" class="story-tool" data-story-cycle="story-body" data-now="nessuna" th:if="${muscles != null}"
                 th:attr="aria-label=#{story.bodies}"><svg class="story-tool-glyph" data-when="nessuna" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="2" fill="none"/><path d="M12 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="none"/><path d="M5 20L19 4"/></svg><svg class="story-tool-glyph" data-when="doppia" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="6" r="2" fill="currentColor"/><path d="M7.5 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="currentColor"/><circle cx="16.5" cy="6" r="2" fill="currentColor"/><path d="M16.5 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="currentColor"/></svg><svg class="story-tool-glyph" data-when="fronte" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="6" r="2" fill="currentColor"/><path d="M7.5 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="currentColor"/><circle cx="16.5" cy="6" r="2" fill="none"/><path d="M16.5 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="none"/></svg><svg class="story-tool-glyph" data-when="retro" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="6" r="2" fill="none"/><path d="M7.5 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="none"/><circle cx="16.5" cy="6" r="2" fill="currentColor"/><path d="M16.5 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="currentColor"/></svg></button>
+        <!--/* The photo or the video in black and white, drawn by the phone (18/12, Luca: «creare bianco e nero direttamente in
+             app senza usare modello»). */-->
+        <button type="button" class="story-tool" data-story-cycle="story-photo-tone" data-now="colori"
+                th:attr="aria-label=#{story.photoTone}"><svg class="story-tool-glyph" data-when="colori" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" stroke-dasharray="2 2"/></svg><svg class="story-tool-glyph" data-when="bn" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
         <button type="button" class="story-tool" data-story-cycle="story-layout" data-now="orizzontali"
-                th:attr="aria-label=#{story.layouts}"><svg class="story-tool-glyph" data-when="orizzontali" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="4.5" height="6" rx="1.2"/><rect x="9.75" y="9" width="4.5" height="6" rx="1.2"/><rect x="15.5" y="9" width="4.5" height="6" rx="1.2"/></svg><svg class="story-tool-glyph" data-when="verticali" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="4.5" rx="1.2"/><rect x="5" y="9.75" width="14" height="4.5" rx="1.2"/><rect x="5" y="15.5" width="14" height="4.5" rx="1.2"/></svg><svg class="story-tool-glyph" data-when="carta" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 8.5h17"/><rect x="6" y="11" width="5" height="3.5" rx="0.8"/><rect x="13" y="11" width="5" height="3.5" rx="0.8"/><rect x="6" y="16" width="5" height="1.6" rx="0.8"/><rect x="13" y="16" width="5" height="1.6" rx="0.8"/></svg></button>
+                th:attr="aria-label=#{story.layouts}"><svg class="story-tool-glyph" data-when="orizzontali" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="4.5" height="6" rx="1.2"/><rect x="9.75" y="9" width="4.5" height="6" rx="1.2"/><rect x="15.5" y="9" width="4.5" height="6" rx="1.2"/></svg><svg class="story-tool-glyph" data-when="verticali" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="4.5" rx="1.2"/><rect x="5" y="9.75" width="14" height="4.5" rx="1.2"/><rect x="5" y="15.5" width="14" height="4.5" rx="1.2"/></svg><svg class="story-tool-glyph" data-when="minimale" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M6.5 15.5h3M6.5 17.5h3M14.5 15.5h3M14.5 17.5h3"/></svg><svg class="story-tool-glyph" data-when="carta" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 8.5h17"/><rect x="6" y="11" width="5" height="3.5" rx="0.8"/><rect x="13" y="11" width="5" height="3.5" rx="0.8"/><rect x="6" y="16" width="5" height="1.6" rx="0.8"/><rect x="13" y="16" width="5" height="1.6" rx="0.8"/></svg></button>
         <button type="button" class="story-tool" data-story-tool="carte" aria-expanded="false" th:if="${block != null}"
                 th:attr="aria-label=#{story.cards}"><svg class="story-tool-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="14" rx="2.5"/><path d="M7 3.5h11.5A2.5 2.5 0 0 1 21 6v11"/></svg></button>
         <button type="button" class="story-tool" data-story-cycle="story-align" data-now="centro"
@@ -196,6 +200,38 @@
                     <input type="radio" name="story-card-figures" data-story-card-figures
                            th:value="${figures}" th:checked="${figures == 'griglia'}">
                     <span th:text="#{'story.card.' + ${figures}}">Grid</span>
+                </label>
+            </th:block>
+        </fieldset>
+        <!--/* The app card's palette, the black-and-white cards' face, and the figures in colour or in black and white
+             (18/12, Luca: «variante colorata o bn», «sia bianche che nere», «quella app selezionabile con palette dell'app»). */-->
+        <fieldset class="story-masks">
+            <legend class="story-legend" th:text="#{story.cards.palette}">App colours</legend>
+            <th:block th:each="palette : ${ {'mia', 'pink', 'atomic', 'chrome', 'neon', 'tiffany'} }">
+                <label class="story-mask">
+                    <input type="radio" name="story-card-palette" data-story-card-palette
+                           th:value="${palette}" th:checked="${palette == 'mia'}">
+                    <span th:text="${palette == 'mia'} ? #{story.card.palette.mine} : #{'story.logoInk.' + ${palette}}">Mine</span>
+                </label>
+            </th:block>
+        </fieldset>
+        <fieldset class="story-masks">
+            <legend class="story-legend" th:text="#{story.cards.ink}">Black and white cards</legend>
+            <th:block th:each="ink : ${ {'nero', 'bianco'} }">
+                <label class="story-mask">
+                    <input type="radio" name="story-card-ink" data-story-card-ink
+                           th:value="${ink}" th:checked="${ink == 'nero'}">
+                    <span th:text="#{'story.ink.' + ${ink}}">Black</span>
+                </label>
+            </th:block>
+        </fieldset>
+        <fieldset class="story-masks" th:if="${muscles != null}">
+            <legend class="story-legend" th:text="#{story.cards.tone}">Figures</legend>
+            <th:block th:each="tone : ${ {'colori', 'bn'} }">
+                <label class="story-mask">
+                    <input type="radio" name="story-card-tone" data-story-card-tone
+                           th:value="${tone}" th:checked="${tone == 'colori'}">
+                    <span th:text="#{'story.card.tone.' + ${tone}}">In colour</span>
                 </label>
             </th:block>
         </fieldset>
@@ -264,6 +300,16 @@
          (07/11 sera, Luca: «Allineate a sinistra, al centro o a destra») sposta le righe dentro al blocco delle informazioni e
          mai il blocco (23/11: «non deve modificarne la posizione nello spazio ma solo allineamenti del "paragrafo"»). */-->
     <div class="story-cycled" hidden>
+        <fieldset class="story-masks">
+            <legend class="story-legend" th:text="#{story.photoTone}">Photo</legend>
+            <th:block th:each="tone : ${ {'colori', 'bn'} }">
+                <label class="story-mask">
+                    <input type="radio" name="story-photo-tone" data-story-photo-tone
+                           th:value="${tone}" th:checked="${tone == 'colori'}">
+                    <span th:text="#{'story.card.tone.' + ${tone}}">In colour</span>
+                </label>
+            </th:block>
+        </fieldset>
         <fieldset class="story-masks" th:if="${muscles != null}">
             <legend class="story-legend" th:text="#{story.bodies}">Muscles</legend>
             <th:block th:each="figure : ${ {'nessuna', 'doppia', 'fronte', 'retro'} }">
@@ -292,7 +338,7 @@
         </fieldset>
         <fieldset class="story-masks">
             <legend class="story-legend" th:text="#{story.layouts}">Stats</legend>
-            <th:block th:each="disposizione : ${block != null ? {'orizzontali', 'verticali', 'carta'} : {'orizzontali', 'verticali'}}">
+            <th:block th:each="disposizione : ${block != null ? {'orizzontali', 'verticali', 'minimale', 'carta'} : {'orizzontali', 'verticali', 'minimale'}}">
                 <label class="story-mask">
                     <input type="radio" name="story-layout" data-story-layout
                            th:value="${disposizione}" th:checked="${disposizione == 'orizzontali'}">
@@ -308,6 +354,10 @@
                             <rect x="14" y="3" width="6" height="1.8" rx="0.9" fill="currentColor"/>
                             <rect x="14" y="6.1" width="6" height="1.8" rx="0.9" fill="currentColor"/>
                             <rect x="14" y="9.2" width="6" height="1.8" rx="0.9" fill="currentColor"/>
+                        </th:block>
+                        <th:block th:if="${disposizione == 'minimale'}">
+                            <rect x="3" y="10" width="5" height="1.2" rx="0.6" fill="currentColor"/>
+                            <rect x="16" y="10" width="5" height="1.2" rx="0.6" fill="currentColor"/>
                         </th:block>
                         <th:block th:if="${disposizione == 'carta'}">
                             <rect x="5" y="4" width="14" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/>
