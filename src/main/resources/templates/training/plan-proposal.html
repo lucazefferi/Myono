@@ -244,6 +244,18 @@
             <h3 class="plan-card-preview-title" th:text="${gym.name()}">Legs A</h3>
             <th:block th:replace="~{fragments/plan-create :: gymCardRows(${gym})}"></th:block>
         </article>
+        <!--/* «Rifai solo le schede palestra» (18/12, Luca: «io volevo solo rifare le schede»): the gym cards again, from these and
+             the words, and the rest of the proposal as it is (PlanBookController.redoCards). Under the gym cards, before the
+             running ones. */-->
+        <form th:unless="${gyms.isEmpty()}" class="card plan-cards-redo" method="post" th:action="@{/piani/proposta/schede/rifai}"
+              data-send-once>
+            <label for="plan-cards-change" th:text="#{trainingPlan.proposal.redo.label}">What should change in the cards?</label>
+            <textarea id="plan-cards-change" name="cambia" rows="2" th:maxlength="${T(app.myono.dto.TextLimits).GYM_PREFERENCES}"
+                      th:placeholder="#{trainingPlan.proposal.redo.placeholder}"></textarea>
+            <button class="btn btn-secondary plan-cards-redo-go" type="submit"><span class="ai-mark" aria-hidden="true"><span
+                    th:replace="~{fragments/icons :: icon('ai')}"></span></span><span
+                    th:text="#{trainingPlan.proposal.redo}">Redo only the gym cards</span></button>
+        </form>
         <article class="card plan-card-preview" th:each="run : ${proposal.runCards()}">
             <p class="eyebrow plan-card-preview-when" th:with="sportName=${#messages.msg(run.sportKey())}"
                th:text="#{trainingPlan.proposal.cards.when(${sportName}, ${run.dayName(#locale)}, ${run.week()})}">Running · Tuesday, week 1</p>
@@ -291,6 +303,9 @@
         <a class="btn btn-secondary plan-proposal-no" data-back-exact th:href="@{/piani/nuovo(riprendi='',cambia='')}"
            th:text="#{trainingPlan.proposal.no}">No, I'll change something</a>
     </section>
+    <!--/* The photos of an exercise, from its thumbnail in the cards (18/12): without this sheet the thumbnail is a link to the
+         picture, and in the app the picture took the whole screen with no way back. */-->
+    <dialog th:replace="~{fragments/exercise-photo :: sheet}"></dialog>
     <script th:src="@{/js/carousel.js}" defer></script>
     <script th:src="@{/js/plan-proposal.js}" defer></script>
 </main>

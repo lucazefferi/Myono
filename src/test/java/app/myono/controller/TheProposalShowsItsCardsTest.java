@@ -152,6 +152,34 @@ class TheProposalShowsItsCardsTest {
         verify(book).attachMyonoCards(eq(ATHLETE), eq(PLAN), any());
     }
 
+    /**
+     * Luca, 18/12: <i>«alla proposta piano se clicco "cambia qualcosa" torna all'inizio ma io volevo solo rifare le schede,
+     * aggiungi comando "modifica solo le schede palestra" quando c'è palestra nel piano»</i>. The cards are written again from
+     * the ones shown and the words, the rest of the proposal stays, and the proposal waits for them as the first time.
+     */
+    @Test
+    @DisplayName("«Rifai solo le schede palestra»: the cards again, from the ones shown and the words; the rest stays")
+    void theCardsAreWrittenAgainAlone() {
+        GymDraft again = GymDraft.of(List.of(new GymCard("Parte bassa", java.time.DayOfWeek.MONDAY, null, List.of())));
+        when(gymBuilder.revise(eq(ATHLETE), any(), eq(cards.cards()), eq("metti lo stacco"))).thenReturn(again);
+        send();
+        runTheJobs();
+        controller.proposal(session, Locale.ITALIAN, new ExtendedModelMap(), new RedirectAttributesModelMap());
+
+        assertThat(controller.redoCards("  metti lo stacco  ", session)).isEqualTo("redirect:/piani/proposta");
+        assertThat(queued).as("one job, the new cards").hasSize(1);
+        assertThat(controller.proposal(session, Locale.ITALIAN, new ExtendedModelMap(), new RedirectAttributesModelMap()))
+                .as("the proposal waits for them").isEqualTo("training/plan-proposal-wait");
+        runTheJobs();
+        var shown = new ExtendedModelMap();
+        assertThat(controller.proposal(session, Locale.ITALIAN, shown, new RedirectAttributesModelMap()))
+                .isEqualTo("training/plan-proposal");
+        assertThat(shown.getAttribute("planCards")).isEqualTo(again);
+        assertThat(queued).as("not written a third time").isEmpty();
+        verify(gymBuilder, times(1)).draftForAPlan(eq(ATHLETE), anyInt(), any(), any());
+        verify(book, never()).create(any(), any());
+    }
+
     @Test
     @DisplayName("«Scrivo la scheda N»: the parts written together count towards the cards, never past the last")
     void theScreenSaysWhichCard() {

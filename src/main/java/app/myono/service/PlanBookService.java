@@ -203,6 +203,14 @@ public class PlanBookService {
                     beside.hardOk());
         }
 
+        /** The same request with these answers for Myono's gym cards (18/12, «Rifai solo le schede palestra»); the rest as it was. */
+        public Request withGymAsked(app.myono.dto.GymBrief asked) {
+            Gym kept = gym == null ? Gym.NONE : gym;
+            return new Request(purposes, title, discipline, sportName, weeks, until, eventId, raceName, raceOn, goal,
+                    daysPerWeek, baselineKm, pace, fromNextWeek, daysOff, choice, mix, new Gym(kept.cards(), kept.alike(), asked),
+                    wishes, besideOthers, hardBesideOk);
+        }
+
         /** Senza «Mettile lo stesso» (30/11): i giorni con altri allenamenti restano fuori, come fino ad allora. */
         public Request(Set<PlanPurpose> purposes, String title, SportType discipline, String sportName, Integer weeks,
                 LocalDate until, UUID eventId, String raceName, LocalDate raceOn, RaceGoal goal, Short daysPerWeek,

@@ -156,7 +156,8 @@ class TheCoachDesignsTheGymCardsTest {
 
     /**
      * Dopo due richieste l'esercizio che non va esce dalla scheda, e l'atleta non legge niente: Luca, 28/11, «un coach non
-     * ti direbbe mai una cosa del genere». E nessuna terza chiamata: il conto resta di tre.
+     * ti direbbe mai una cosa del genere». Dal 18/12 la scheda rimasta sotto i quattro esercizi si chiede di completarla una
+     * volta (ACardLeftShortIsCompletedTest): qui la risposta non aggiunge niente, e il conto è di quattro.
      */
     @Test
     @DisplayName("dopo due correzioni fallite l'esercizio esce dalla scheda in silenzio, e non c'è una terza richiesta")
@@ -172,7 +173,7 @@ class TheCoachDesignsTheGymCardsTest {
         assertThat(draft.cards().get(0).exercises()).extracting(ScannedExercise::catalogId)
                 .containsExactly("Barbell_Deadlift", "Plank", "Seated_Cable_Rows");
         assertThat(draft.cards().get(0).summary()).doesNotContain("Inventato");
-        verify(budget, times(1 + GymDesigner.REPAIRS)).reserve(ATHLETE, "gym-plan");
+        verify(budget, times(2 + GymDesigner.REPAIRS)).reserve(ATHLETE, "gym-plan");
     }
 
     @Test

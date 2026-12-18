@@ -3,6 +3,7 @@ package app.myono.service;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -300,6 +301,20 @@ public class GymDesigner {
                 break;
             }
             reading = withReplacements(reading, asked, repaired.text());
+        }
+        // A card the repairs left short is completed once (18/12): what cannot be used leaves it, and nothing took its place.
+        // Only a card that loses exercises: one designed short stays as the coach wrote it.
+        if (reading.only().isEmpty()) {
+            List<Fault> left = check.faults(reading, allowed);
+            Map<Integer, Integer> kept = keptPerCard(reading, left);
+            if (left.stream().anyMatch(fault -> kept.get(fault.card()) < FEWEST_IN_THE_CARD)) {
+                log.info("Gym cards for user {}: asking to complete the cards left short ({})", userId, kept);
+                Answer more = ask(userId, client, system, completionRequest(reading, left, kept, request), MAX_REPAIR_TOKENS,
+                        "completion");
+                if (!more.failed()) {
+                    reading = withCompletions(reading, left, kept, allowed, more.text());
+                }
+            }
         }
         // Gli esercizi chiesti ci sono per forza (04/12): quelli che mancano si chiedono al coach, che sceglie dove e con
         // che numeri; quelli che ancora mancano li mette Java.
@@ -949,6 +964,92 @@ public class GymDesigner {
                 {"replacements":[{"card":1,"position":3,"id":"...","sets":3,"reps":12,"rest":90,"note":""}]}
                 """);
         return text.toString();
+    }
+
+    // ---------- completare una scheda rimasta corta ----------
+
+    /** How many exercises of each card stand once the faults are out. */
+    static Map<Integer, Integer> keptPerCard(Reading reading, List<Fault> faults) {
+        Map<Integer, Integer> kept = new java.util.LinkedHashMap<>();
+        for (int card = 0; card < reading.sheets().size(); card++) {
+            int index = card;
+            long bad = faults.stream().filter(fault -> fault.card() == index).count();
+            kept.put(card, (int) (reading.sheets().get(card).lines().size() - bad));
+        }
+        return kept;
+    }
+
+    /**
+     * The request to complete the cards left short (18/12): the cards with what cannot be used marked, and how many each
+     * still has. An exercise missing from the catalogue is not available to this athlete - their pain, an injury, their
+     * place - so a leg card with a painful knee is completed with what can be trained.
+     */
+    static String completionRequest(Reading reading, List<Fault> faults, Map<Integer, Integer> kept, String request) {
+        StringBuilder text = new StringBuilder(request);
+        text.append("\nYOU DESIGNED THESE CARDS:\n");
+        for (int card = 0; card < reading.sheets().size(); card++) {
+            GymCardCheck.Sheet sheet = reading.sheets().get(card);
+            text.append("Card ").append(card + 1).append(sheet.name() == null ? "" : " (" + sheet.name() + ")")
+                    .append(": ");
+            List<String> ids = new ArrayList<>();
+            for (int position = 0; position < sheet.lines().size(); position++) {
+                int index = card;
+                int at = position;
+                String line = (position + 1) + "." + sheet.lines().get(position).id();
+                ids.add(faults.stream().anyMatch(fault -> fault.card() == index && fault.position() == at)
+                        ? line + " (CANNOT BE USED, it leaves the card)" : line);
+            }
+            text.append(String.join(", ", ids)).append('\n');
+        }
+        text.append("\nTHESE CARDS ARE TOO SHORT once the exercises that cannot be used leave them:");
+        kept.forEach((card, count) -> {
+            if (count < FEWEST_IN_THE_CARD && faults.stream().anyMatch(fault -> fault.card() == card)) {
+                text.append(" card ").append(card + 1).append(" keeps ").append(count).append(';');
+            }
+        });
+        text.append("\nAdd exercises to each of them so it has at least ").append(FEWEST_IN_THE_CARD)
+                .append(" and fits its time. ONLY ids from the catalogue you were given: an exercise missing from it is not"
+                        + " available to this athlete (their pain, an injury, their place). Never one already in the card."
+                        + " Train what the card is for; when part of it cannot be trained here - a leg card with a painful"
+                        + " knee - use what can: hinges, glutes, hamstrings, core. Change nothing else.\n");
+        text.append("""
+
+                ANSWER WITH THIS JSON AND NOTHING ELSE, one entry per exercise to add:
+                {"additions":[{"card":1,"position":4,"id":"...","sets":3,"reps":12,"rest":90,"note":""}]}
+                """);
+        return text.toString();
+    }
+
+    /**
+     * The cards with the completions of the reply: only in a card that was short, only an id of the catalogue the athlete has,
+     * never one already in the card, and at most what fills the card. A reply that does not read adds nothing.
+     */
+    Reading withCompletions(Reading reading, List<Fault> faults, Map<Integer, Integer> kept, GymCatalogue.Allowed allowed,
+            String reply) {
+        try {
+            JsonNode root = json.readTree(AiPhotoRules.stripFences(reply == null ? "" : reply));
+            Map<Integer, Integer> room = new java.util.HashMap<>();
+            kept.forEach((card, count) -> room.put(card, count < FEWEST_IN_THE_CARD
+                    && faults.stream().anyMatch(fault -> fault.card() == card) ? MOST_IN_THE_CARD - count : 0));
+            for (JsonNode node : root.path("additions")) {
+                int card = node.path("card").asInt(0) - 1;
+                GymCardCheck.Line line = check.line(node);
+                if (room.getOrDefault(card, 0) <= 0 || !allowed.byId().containsKey(line.id())) {
+                    continue;
+                }
+                boolean there = reading.sheets().get(card).lines().stream().anyMatch(one -> one.id().equals(line.id()));
+                if (there) {
+                    continue;
+                }
+                int size = reading.sheets().get(card).lines().size();
+                int position = Math.max(0, Math.min(size, node.path("position").asInt(size + 1) - 1));
+                reading = reading.withAdded(card, position, line);
+                room.merge(card, -1, Integer::sum);
+            }
+        } catch (Exception notJson) {
+            log.info("The gym completions were not usable JSON: {}", notJson.getClass().getSimpleName());
+        }
+        return reading;
     }
 
     // ---------- aggiungere un esercizio chiesto ----------

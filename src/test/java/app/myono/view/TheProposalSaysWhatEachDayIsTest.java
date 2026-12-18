@@ -179,4 +179,21 @@ class TheProposalSaysWhatEachDayIsTest {
         assertThat(page.indexOf("Le schede del piano")).as("sotto le settimane, sopra la risposta")
                 .isGreaterThan(page.indexOf("plan-weeks-carousel")).isLessThan(page.indexOf("plan-proposal-answer"));
     }
+
+    /**
+     * Luca, 18/12: <i>«Ho aperto una foto di un esercizio e l'ha aperta a tutto schermo senza poter tornare indietro, ho dovuto
+     * chiudere l'app e devo rifare tutto il piano da capo»</i>; and <i>«volevo solo rifare le schede»</i>.
+     */
+    @Test
+    @DisplayName("la proposta ha il foglio delle foto degli esercizi, e sotto le palestre «Rifai solo le schede palestra»")
+    void thePhotosOpenInTheSheetAndTheCardsCanBeRedone() {
+        String page = pageWithTheCards();
+        assertThat(page).contains("id=\"exercise-photo\"");
+        assertThat(page).containsPattern("(?s)<form class=\"card plan-cards-redo\" method=\"post\" action=\"/piani/proposta/schede/rifai\".*?"
+                + "name=\"cambia\".*?Rifai solo le schede palestra");
+        int redo = page.indexOf("plan-cards-redo");
+        assertThat(redo).as("dopo la palestra, prima della corsa").isGreaterThan(page.indexOf("Gambe A"))
+                .isLessThan(page.indexOf("Soglia 3 × 8′"));
+        assertThat(page()).as("senza palestre il comando non c'è").doesNotContain("plan-cards-redo");
+    }
 }

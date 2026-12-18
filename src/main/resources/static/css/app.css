@@ -24087,6 +24087,10 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   letter-spacing: .12em; }
 .plan-cards-preview > p.muted { margin: 0 0 16px; }
 .plan-card-preview { margin-bottom: 16px; }
+/* «Rifai solo le schede palestra» under the gym cards (18/12): the words, then the command, full width. */
+.plan-cards-redo { display: grid; gap: 8px; margin-bottom: 16px; }
+.plan-cards-redo label { margin: 0; }
+.plan-cards-redo-go { width: 100%; }
 .plan-card-preview-when { margin: 0 0 4px; text-transform: uppercase; letter-spacing: .1em; font-size: 13px; color: var(--mut); }
 .plan-card-preview-title { margin: 0 0 16px; font-size: 22px; line-height: 1.2; font-weight: 500; }
 /* A preview row does not open: there is nothing more to read in it. */
