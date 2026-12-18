@@ -414,6 +414,7 @@
     sheet.querySelectorAll("[data-story-layout]").forEach(function (input) {
       input.addEventListener("change", function () {
         disposizione = input.value;
+        numbersBack();
         disegna();
       });
     });
@@ -444,6 +445,7 @@
             cycle.dataset.now = "carta";
           }
         }
+        numbersBack();
         disegna();
       });
     });
@@ -1088,38 +1090,6 @@
     }
   }
 
-  /* One side of the figure in black and white: the body dark (or light, on paper), the worked muscles white (or black), the
-     more worked the brighter. The body is shaded on a canvas of its own: a canvas filter is not on every phone. */
-  var shaded = {};
-  function drawSideMono(body, x, y, h, onPaper) {
-    var key = body.src + (onPaper ? "|paper" : "|dark");
-    var tinted = shaded[key];
-    if (!tinted) {
-      tinted = document.createElement("canvas");
-      tinted.width = body.img.naturalWidth || body.w;
-      tinted.height = body.img.naturalHeight || body.h;
-      var t = tinted.getContext("2d");
-      t.drawImage(body.img, 0, 0, tinted.width, tinted.height);
-      t.globalCompositeOperation = "source-atop";
-      t.fillStyle = onPaper ? "rgba(255, 255, 255, 0.55)" : "rgba(0, 0, 0, 0.7)";
-      t.fillRect(0, 0, tinted.width, tinted.height);
-      shaded[key] = tinted;
-    }
-    var scale = h / body.h;
-    ctx.drawImage(tinted, x, y, body.w * scale, h);
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(scale, scale);
-    var n = body.shapes.length;
-    body.shapes.forEach(function (shape, i) {
-      ctx.globalAlpha = 0.35 + 0.65 * (i + 1) / n;
-      ctx.fillStyle = onPaper ? MONO.ink : MONO.white;
-      ctx.fill(shape.path);
-    });
-    ctx.restore();
-    ctx.globalAlpha = 1;
-  }
-
   /* How wide both sides are, standing h tall. */
   function figuresWidth(h) {
     var sides = chosenAll();
@@ -1128,14 +1098,14 @@
   }
 
   /* Both sides, standing h tall and centred on cx; returns how wide they are. */
-  function monoFigures(cx, y, h, onPaper) {
+  function figuresAt(cx, y, h) {
     var sides = chosenAll();
     var gap = 10 * CARD_K;
     var widths = sides.map(function (v) { return corpi[v].w * h / corpi[v].h; });
     var total = widths.reduce(function (a, b) { return a + b; }, 0) + gap * Math.max(0, sides.length - 1);
     var x = cx - total / 2;
     sides.forEach(function (v, i) {
-      drawSideMono(corpi[v], x, y, h, onPaper);
+      drawSide(corpi[v], x, y, h);
       x += widths[i] + gap;
     });
     return total;
@@ -1262,7 +1232,7 @@
     if (artH) {
       top += 16 * k;
       if (hasMuscles()) {
-        monoFigures(x + w / 2, top, artH, false);
+        figuresAt(x + w / 2, top, artH);
       } else {
         heartLine(heart, x + pad, top, w - 2 * pad, artH, MONO.white);
       }
@@ -1318,7 +1288,7 @@
     ctx.font = "500 " + Math.round(26 * k) + "px Jost";
     ctx.fillText(fitted(faccia.title, mw - artW - 8 * k), mx, y + pad + 40 * k);
     if (hasMuscles()) {
-      monoFigures(mx + mw - artW / 2, y + pad, 58 * k, true);
+      figuresAt(mx + mw - artW / 2, y + pad, 58 * k);
     } else if (heart) {
       heartLine(heart, mx + mw - artW, y + pad + 8 * k, artW, 40 * k, MONO.ink);
     }
@@ -1381,7 +1351,7 @@
     top += tableH;
     if (muscles) {
       var figsW = 112 * k;
-      monoFigures(x + pad + figsW / 2, top + 16 * k, 120 * k, false);
+      figuresAt(x + pad + figsW / 2, top + 16 * k, 120 * k);
       var bx = x + pad + figsW + 16 * k;
       var bw = x + w - pad - bx;
       faccia.muscles.slice(0, 4).forEach(function (m, i) {
@@ -1745,6 +1715,17 @@
     sheet.querySelector("[data-story-tool=\"" + era + "\"]").setAttribute("aria-expanded", "false");
     if (era === "titolo") {
       finitoIlNome();
+    }
+  }
+
+  /*
+   * Choosing how the numbers look brings them back from the bin (18/12, Luca: «se metto una scheda, la elimino e poi tocco
+   * per rimetterla non appare»): a choice made after the bin is a wish to see them, where they were put.
+   */
+  function numbersBack() {
+    if (spostamenti.info.via) {
+      spostamenti.info.via = false;
+      setTimeout(function () { assesta(); cestinati(); }, 0);
     }
   }
 
