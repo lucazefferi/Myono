@@ -129,7 +129,7 @@ public class LastSessionsService {
                 workout.inAppSessionId() == null ? null : lifted.getOrDefault(workout.inAppSessionId(), 0),
                 RestingMetabolism.activeKcal(workout.calories(), workout.durationSeconds(), profile)))));
         withMuscles(userId, one, profile);
-        withHeart(userId, one);
+        withHeart(userId, one, true);
         return java.util.Optional.of(one.values().iterator().next().get(0));
     }
 
@@ -354,8 +354,16 @@ public class LastSessionsService {
      * tile, like the silhouettes of a gym workout). Read for the days drawn only, never per block.
      */
     private void withHeart(UUID userId, Map<LocalDate, List<LastSessionCard>> byDay) {
+        withHeart(userId, byDay, false);
+    }
+
+    /**
+     * The heart line, for the gym too when asked: the story's card shows it in its empty cell (18/12, Luca: «Quando c'è
+     * battito deve mostrarlo nella parte vuota della scheda»); the home's gym tiles have the muscles there.
+     */
+    private void withHeart(UUID userId, Map<LocalDate, List<LastSessionCard>> byDay, boolean gymToo) {
         List<UUID> moving = byDay.values().stream().flatMap(List::stream)
-                .filter(card -> !card.isGym())
+                .filter(card -> gymToo || !card.isGym())
                 .map(card -> card.activity().id())
                 .toList();
         if (moving.isEmpty()) {

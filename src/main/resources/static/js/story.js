@@ -769,6 +769,12 @@
       icon: icon,
       img: null,
       title: (face.querySelector("[data-face-title]") || {}).textContent || "",
+      heart: (function () {
+        var line = face.querySelector("svg[data-face-heart] path");
+        return line ? { kind: "heart", label: (line.ownerSVGElement.dataset.label || "").toUpperCase(),
+          path: new Path2D(line.getAttribute("d")),
+          box: line.ownerSVGElement.getAttribute("viewBox").split(" ").map(Number) } : null;
+      })(),
       muscles: Array.prototype.map.call(face.querySelectorAll("[data-face-muscles] li"), function (li) {
         return { name: li.dataset.name, percent: Number(li.dataset.percent) || 0 };
       }),
@@ -1017,7 +1023,7 @@
   }
 
   function heartOf() {
-    return faccia.tiles.filter(function (t) { return t.kind === "heart"; })[0] || null;
+    return faccia.tiles.filter(function (t) { return t.kind === "heart"; })[0] || faccia.heart || null;
   }
 
   function chosenAll() {
@@ -1175,7 +1181,7 @@
    * The figures as a table: two by two with hairlines, or one row with a hairline between them. Returns the height used.
    * `look` gives the colours and sizes.
    */
-  function figureTable(values, x, y, w, look) {
+  function figureTable(values, x, y, w, look, filler) {
     var k = CARD_K;
     if (!values.length) {
       return 0;
@@ -1200,6 +1206,20 @@
         ctx.fillRect(cx + (i % cols === 0 ? 0 : 0), cy + cellH - 1, cellW, 2);
       }
     });
+    // The cell a grid leaves empty takes the heart line, when there is one and it is not drawn elsewhere (18/12).
+    if (filler && !inRow && values.length % 2 === 1) {
+      var ex = x + cellW;
+      var ey = y + (rows - 1) * cellH;
+      var inset = look.inset * k;
+      spacedLabel(filler.label, ex + inset, ey + look.labelAt * k, look.label * k, cellW - inset - 8 * k, look.labelColour);
+      heartLine(filler, ex + inset, ey + (look.labelAt + 8) * k, cellW - inset - 8 * k,
+        cellH - (look.labelAt + 16) * k, look.valueColour);
+      ctx.fillStyle = look.lineColour;
+      ctx.fillRect(ex, ey + 6 * k, 2, cellH - 12 * k);
+      if (look.rowLines) {
+        ctx.fillRect(ex, ey + cellH - 1, cellW, 2);
+      }
+    }
     return rows * cellH;
   }
 
@@ -1253,7 +1273,7 @@
       ctx.fillStyle = "rgba(255, 255, 255, 0.24)";
       ctx.fillRect(x + pad, top, w - 2 * pad, 2);
       top += 12 * k;
-      figureTable(rest, x + pad, top, w - 2 * pad, look);
+      figureTable(rest, x + pad, top, w - 2 * pad, look, hasMuscles() ? heart : null);
     }
     ctx.restore();
   }
@@ -1305,7 +1325,7 @@
     var top = y + pad + 64 * k;
     ctx.fillStyle = MONO.ink;
     ctx.fillRect(mx, top, mw, 2 * k);
-    figureTable(values, mx, top + 2 * k, mw, look);
+    figureTable(values, mx, top + 2 * k, mw, look, hasMuscles() ? heart : null);
     ctx.restore();
   }
 
@@ -1357,7 +1377,7 @@
     var top = y + headH;
     // The cells, with their hairlines from edge to edge.
     var inner = { x: x + pad, w: w - 2 * pad };
-    figureTable(values, inner.x, top, inner.w, look);
+    figureTable(values, inner.x, top, inner.w, look, muscles ? heart : null);
     top += tableH;
     if (muscles) {
       var figsW = 112 * k;
