@@ -1322,6 +1322,11 @@ OCR) la prossima gara della sua disciplina, o l'ultima già corsa con il DONE e 
 non ce n'è nessuna segnata. Il peso a cui punta sta nello stesso blocco, nella chat e nel ritratto. Le date si leggono una
 volta per richiesta, dal giorno dell'`AthleteNow`. Nato dal commento della home del 02/11, che il giorno dopo la 10 km di Luca
 parlava del «tuo obiettivo» come di una cosa davanti. `docs/DECISIONI.md` 2026-11-02 (27).
+**Senza un piano aperto il coach lo sa (18/12)**: i riquadri della Home che consigliano e la chat ricevono «THE TRAINING
+PLAN - NONE IS OPEN» (`OpenPlans`) quando l'atleta non ha un piano in corso. Le sedute e i riposi della settimana sono quelli
+del calendario, e il coach non scrive mai che «il piano» prevede o segna qualcosa; quando parla del programma consiglia, in
+una frase, di aprire un piano da «Nuovo piano». Con un piano aperto il blocco non c'è. Nato da «Myono dice» del 18/12, che
+diceva «il piano segna riposo per il resto della settimana» a chi non ne aveva uno. `docs/DECISIONI.md` 2026-12-18 (1).
 
 **Cosa vede chi scrive un piano o una scheda (03/10).** Il ritratto completo (`AthletePortrait`, lo
 stesso per la settimana, il blocco e le schede): profilo e obiettivi, abitudini e note, infortuni

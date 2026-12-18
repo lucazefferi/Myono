@@ -735,7 +735,17 @@
                   th:text="#{planned.today}">oggi</th:block></span>
             <span class="today-slide-name" th:text="#{dashboard.days.rest}">Riposo</span>
         </a>
-        <a class="today-slide" th:unless="${slide.isRest()}"
+        <!--/* A race marked today is the day's card, never a rest (18/12, Luca: «non deve dire oggi riposo se c'è una gara
+             fissata»): the flag, «oggi» and «Gara corsa» as on its card under the week. */-->
+        <a class="today-slide is-race" th:if="${slide.isRace()}" th:with="race=${slide.race()}" th:href="@{/planned} + '#settimana'"
+           th:attr="data-photo=${race.cardPhoto()}">
+            <span class="today-slide-when"><span class="today-slide-sign only-bento" aria-hidden="true"><span
+                  th:replace="~{fragments/icons :: icon('race-flag')}"></span></span><th:block
+                  th:text="#{planned.today}">oggi</th:block></span>
+            <span class="today-slide-name"
+                  th:text="${race.sportSuffix() != null} ? #{'race.card.name.' + ${race.sportSuffix()}} : #{race.card.name}">Gara corsa</span>
+        </a>
+        <a class="today-slide" th:if="${slide.session() != null}"
            th:with="booked=${slide.session()}, photo=${booked.photo(trainingPhoto)}"
            th:classappend="${booked.isDone()} ? 'is-done'"
            th:href="${booked.hasPlan()} ? @{/plans/{id}(id=${booked.planId()})} : @{/planned(seduta=${booked.id()})} + '#settimana'"

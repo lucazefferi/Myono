@@ -578,8 +578,8 @@ public class DashboardController {
         model.addAttribute("queue", queue);
         model.addAttribute("programmeDay", queue.leadDay());
         model.addAttribute("nextDay", queue.nextDay());
-        // Il carosello di «Oggi» (06/12): le sedute di oggi, o il riposo, e poi le prossime da fare, dai giorni già letti qui sopra.
-        List<app.myono.dto.DayPlan.Slide> todaySlides = app.myono.dto.DayPlan.slides(weekPlans, athlete.now().today());
+        // Il carosello di «Oggi» (06/12): la gara di oggi (18/12), le sedute di oggi, o il riposo, e poi le prossime da fare, dai giorni già letti qui sopra.
+        List<app.myono.dto.DayPlan.Slide> todaySlides = app.myono.dto.DayPlan.slides(weekPlans, athlete.now().today(), marked);
         model.addAttribute("todaySlides", todaySlides);
         // How many of them are today: the «+N» beside «Check-up» in Bento until it is done (17/12).
         model.addAttribute("todaySessions", app.myono.dto.DayPlan.sessionsToday(todaySlides, athlete.now().today()));

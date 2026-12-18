@@ -109,13 +109,24 @@ public record DayPlan(LocalDate day, List<PlannedSessionView> sessions) {
      * Una scheda del carosello di «Oggi» (06/12): un giorno e la sua seduta, o il riposo di oggi ({@code session} null).
      *
      * @param day il giorno della seduta
-     * @param session la seduta, o null per oggi senza sedute
+     * @param session la seduta, o null per la gara o il riposo di oggi
+     * @param race    the race marked today (18/12), or null
      */
-    public record Slide(LocalDate day, PlannedSessionView session) {
+    public record Slide(LocalDate day, PlannedSessionView session, AthleteEventView race) {
 
-        /** Oggi senza sedute: la scheda dice «Riposo» e apre il programma della settimana. */
+        /** A session's card, or the rest of today. */
+        public Slide(LocalDate day, PlannedSessionView session) {
+            this(day, session, null);
+        }
+
+        /** Oggi senza sedute né gara: la scheda dice «Riposo» e apre il programma della settimana. */
         public boolean isRest() {
-            return session == null;
+            return session == null && race == null;
+        }
+
+        /** The race marked today (18/12): it is the day's card, not a rest. */
+        public boolean isRace() {
+            return race != null;
         }
 
         /** «Oggi» e «domani», o null: allora la scheda dice il giorno e la data. */
@@ -142,11 +153,24 @@ public record DayPlan(LocalDate day, List<PlannedSessionView> sessions) {
      * conoscono, e un «Riposo» lì sarebbe falso.
      */
     public static List<Slide> slides(List<DayPlan> plans, LocalDate today) {
+        return slides(plans, today, List.of());
+    }
+
+    /**
+     * The same, with the races marked today first (18/12, Luca: «non deve dire oggi riposo se c'è una gara fissata»): a race of the
+     * day is its first card, before its sessions, and never a rest.
+     *
+     * @param races the athlete's marked dates; only today's races count
+     */
+    public static List<Slide> slides(List<DayPlan> plans, LocalDate today, List<AthleteEventView> races) {
         List<DayPlan> days = plans == null ? List.of() : plans;
         if (days.stream().noneMatch(plan -> today.equals(plan.day()))) {
             return List.of();
         }
         List<Slide> slides = new java.util.ArrayList<>();
+        (races == null ? List.<AthleteEventView>of() : races).stream()
+                .filter(event -> event.kind() == app.myono.model.EventKind.RACE && today.equals(event.eventOn()))
+                .forEach(race -> slides.add(new Slide(today, null, race)));
         days.stream().filter(plan -> today.equals(plan.day()))
                 .flatMap(plan -> plan.sessions().stream())
                 .sorted(java.util.Comparator.comparing((PlannedSessionView session) -> !session.isOpen())
