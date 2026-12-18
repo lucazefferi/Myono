@@ -16497,6 +16497,7 @@ button.plan-create-remove-exercise.badge-delete {
 .story-tool[data-now] > .story-tool-glyph { display: none; }
 .story-tool[data-now="orizzontali"] > [data-when="orizzontali"],
 .story-tool[data-now="verticali"] > [data-when="verticali"],
+.story-tool[data-now="carta"] > [data-when="carta"],
 .story-tool[data-now="sinistra"] > [data-when="sinistra"],
 .story-tool[data-now="centro"] > [data-when="centro"],
 .story-tool[data-now="destra"] > [data-when="destra"],

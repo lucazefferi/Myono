@@ -788,6 +788,9 @@ informativo senza vendor lock-in.
   > «Piano» (`docs/DECISIONI.md`, 2026-12-18 (8)).
   > **[v4.823] (2026-12-18)** **La cartolina di una palestra fatta in Myono può portare le sagome dei muscoli**, fronte e retro o una
   > sola, spostabili e ridimensionabili (`docs/DECISIONI.md`, 2026-12-18 (9)).
+  > **[v4.824] (2026-12-18)** **La cartolina può portare la carta dell'allenamento** come la mostra «Attività recenti», con il
+  > tonnellaggio al posto di «Valuta questo allenamento» e senza «Apri l'allenamento» e i suoi comandi (`docs/DECISIONI.md`,
+  > 2026-12-18 (10)).
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
   cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import, e dal 29/10 anche a un check-up,
   ai passi e al sonno arrivati dal telefono, a un pasto e agli obiettivi dei pasti [v4.299].

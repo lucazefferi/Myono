@@ -107,6 +107,33 @@ public class LastSessionsService {
     }
 
     /**
+     * The card of one workout of the athlete, drawn as «Attività recenti» draws it - the active calories, the tonnage, the
+     * muscles or the heart line - for the story that shares it (18/12, Luca: «condividere questa card dell'allenamento»).
+     * Empty when the activity is not theirs.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<LastSessionCard> cardOf(UUID userId, UUID activityId) {
+        java.util.Optional<ActivitySummary> found = activities.findOwned(userId, activityId);
+        if (found.isEmpty()) {
+            return java.util.Optional.empty();
+        }
+        ActivitySummary workout = found.get();
+        app.myono.dto.AthleteProfile profile = profileOf(userId);
+        int[] zoneBounds = zoneBoundsOf(profile);
+        Map<UUID, Integer> lifted = volumesIn(userId, List.of(workout));
+        Map<LocalDate, List<LastSessionCard>> one = new LinkedHashMap<>();
+        one.put(workout.startTime().atZone(clock.zoneOf(userId)).toLocalDate(), new ArrayList<>(List.of(new LastSessionCard(
+                workout,
+                zoneBounds == null ? null : workout.zoneOf(zoneBounds),
+                app.myono.dto.WorkoutRating.of(workout.effectiveness()),
+                workout.inAppSessionId() == null ? null : lifted.getOrDefault(workout.inAppSessionId(), 0),
+                RestingMetabolism.activeKcal(workout.calories(), workout.durationSeconds(), profile)))));
+        withMuscles(userId, one, profile);
+        withHeart(userId, one);
+        return java.util.Optional.of(one.values().iterator().next().get(0));
+    }
+
+    /**
      * The days of the last fifteen activities - workouts, races and tests that have ended - newest first.
      *
      * @param now    the athlete's moment, the one the whole page reads: a race of today belongs to

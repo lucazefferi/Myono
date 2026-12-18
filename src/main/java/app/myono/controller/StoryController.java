@@ -10,7 +10,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import app.myono.security.CurrentUser;
 import app.myono.security.CurrentUserProvider;
-import app.myono.service.MuscleWork;
+import app.myono.dto.LastSessionCard;
+import app.myono.service.LastSessionsService;
 import app.myono.service.StoryCardService;
 
 /**
@@ -32,12 +33,12 @@ public class StoryController {
 
     private final StoryCardService cards;
     private final CurrentUserProvider currentUserProvider;
-    private final MuscleWork muscles;
+    private final LastSessionsService lastSessions;
 
-    public StoryController(StoryCardService cards, CurrentUserProvider currentUserProvider, MuscleWork muscles) {
+    public StoryController(StoryCardService cards, CurrentUserProvider currentUserProvider, LastSessionsService lastSessions) {
         this.cards = cards;
         this.currentUserProvider = currentUserProvider;
-        this.muscles = muscles;
+        this.lastSessions = lastSessions;
     }
 
     /**
@@ -51,9 +52,13 @@ public class StoryController {
     public String sheet(@PathVariable UUID id, Locale locale, Model model) {
         CurrentUser user = currentUserProvider.get();
         model.addAttribute("card", cards.card(id, user.id(), locale));
-        // The figures of a gym workout made here (18/12, Luca: «anche l'anteprima silouette, doppia o solo fronte o solo
-        // retro»): the same map as the card's preview, drawn on the canvas only if the athlete chooses it.
-        model.addAttribute("muscles", muscles.ofActivity(user.id(), id).orElse(null));
+        // The workout's card as «Attività recenti» draws it (18/12, Luca: «condividere questa card dell'allenamento con
+        // tonnellaggio»), and its muscle map for the figures («doppia o solo fronte o solo retro»): both drawn on the
+        // canvas only if the athlete chooses them.
+        LastSessionCard face = cards.activityOf(id, user.id()).flatMap(activity -> lastSessions.cardOf(user.id(), activity))
+                .orElse(null);
+        model.addAttribute("block", face);
+        model.addAttribute("muscles", face == null ? null : face.muscles());
         return "fragments/story :: sheet";
     }
 }

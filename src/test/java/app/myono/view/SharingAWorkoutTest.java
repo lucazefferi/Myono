@@ -137,6 +137,42 @@ class SharingAWorkoutTest {
      * ridimensionabile e spostabile»</i>. With a map the sheet carries both figures for the script, a layer of their own, the
      * four choices with none on, and a way to put them back from the bin; without a map none of it.
      */
+    /**
+     * Luca, 18/12, with the card of «Attività recenti» and the line of «Apri l'allenamento» and its commands crossed out:
+     * <i>«la possibilità di condividere questa card dell'allenamento con tonnellaggio al posto di "valuta questo
+     * allenamento" e senza le scritte che ho cancellato»</i>. The sheet carries the card for the canvas - the name, day ·
+     * time · source, the duration, the calories with the active ones, the figures, the tonnage - and the «Carta» choice.
+     */
+    @Test
+    @DisplayName("la cartolina porta la carta dell'allenamento con il tonnellaggio, senza «Apri l'allenamento» e senza «Valuta»")
+    void theWorkoutCardIsAChoice() {
+        app.myono.dto.MuscleMap map = new app.myono.dto.MuscleMap(false, 9480, List.of(
+                new app.myono.dto.MuscleMap.Group(app.myono.dto.CatalogExercise.Muscle.QUADRICEPS, 9480, 100,
+                        app.myono.dto.MuscleMap.colour(100, 100))));
+        java.time.ZoneId rome = java.time.ZoneId.of("Europe/Rome");
+        java.time.LocalDate day = java.time.LocalDate.of(2026, 12, 18);
+        app.myono.dto.ActivitySummary gym = new app.myono.dto.ActivitySummary(java.util.UUID.randomUUID(),
+                day.atTime(14, 7).atZone(rome).toInstant(), "STRENGTH", "Palestra", 5635, null, null, null, null, null, null,
+                null, 494, "IN_APP", java.util.UUID.randomUUID(), null, null, null, null, "HEALTH_CONNECT", "garmin");
+        java.util.Map<String, Object> model = new java.util.HashMap<>();
+        model.put("card", new StoryCard(List.of(new StoryCard.Stat("Durata", "1:33:55")), false));
+        model.put("block", new app.myono.dto.LastSessionCard(gym, null, null, 9480, 353, map));
+        model.put("muscles", map);
+        model.put("when", new AvailableInTheAppTest.Clock(rome));
+        model.put("today", day);
+
+        String face = TemplatePages.element(TemplatePages.view("fragments/story :: sheet", model), "data-story-face");
+        assertThat(face).contains("Palestra").doesNotContain("Oggi").doesNotContain("14:07").doesNotContain("Myono+Garmin")
+                .contains("1:33:55").contains("494 kcal").contains("di cui 353 attive").contains("metric-muscles")
+                .contains("Tonnellaggio").contains("9.480 kg")
+                .doesNotContain("recent-open-label").doesNotContain("last-session-tools").doesNotContain("Valuta")
+                .doesNotContain("metric-ask-slot")
+                .doesNotContain("Non valutato").doesNotContain("delete-x");
+        assertThat(TemplatePages.view("fragments/story :: sheet", model)).contains("value=\"carta\"")
+                .contains("data-when=\"carta\"");
+        assertThat(render()).doesNotContain("value=\"carta\"").doesNotContain("data-story-face");
+    }
+
     @Test
     @DisplayName("con la mappa dei muscoli la cartolina offre le sagome, spente; senza mappa niente")
     void theFiguresAreAChoice() {
