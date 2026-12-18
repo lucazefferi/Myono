@@ -86,6 +86,11 @@ class SharingAWorkoutTest {
      * proverebbe niente sul ramo che la disegna.
      */
     private static String render() {
+        return render(null);
+    }
+
+    /** The same sheet, with the muscle map of a gym workout made here, or none. */
+    private static String render(app.myono.dto.MuscleMap muscles) {
         ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
         templates.setPrefix("templates/");
         templates.setSuffix(".html");
@@ -122,8 +127,37 @@ class SharingAWorkoutTest {
                 new StoryCard.Stat("Distanza", "10,0 km"),
                 new StoryCard.Stat("Tempo", "48:23"),
                 new StoryCard.Stat("Passo medio", "4:50/km")), true));
+        context.setVariable("muscles", muscles);
         return ((TemplateEngine) engine).process("fragments/story",
                 Set.of("sheet"), context);
+    }
+
+    /**
+     * Luca, 18/12: <i>«mettere in opzione nella card storie anche l'anteprima silouette, doppia o solo fronte o solo retro,
+     * ridimensionabile e spostabile»</i>. With a map the sheet carries both figures for the script, a layer of their own, the
+     * four choices with none on, and a way to put them back from the bin; without a map none of it.
+     */
+    @Test
+    @DisplayName("con la mappa dei muscoli la cartolina offre le sagome, spente; senza mappa niente")
+    void theFiguresAreAChoice() {
+        app.myono.dto.MuscleMap map = new app.myono.dto.MuscleMap(false, 3000, List.of(
+                new app.myono.dto.MuscleMap.Group(app.myono.dto.CatalogExercise.Muscle.CHEST, 2000, 66,
+                        app.myono.dto.MuscleMap.colour(66, 66)),
+                new app.myono.dto.MuscleMap.Group(app.myono.dto.CatalogExercise.Muscle.LATS, 1000, 33,
+                        app.myono.dto.MuscleMap.colour(33, 66))));
+        String html = render(map);
+        assertThat(html).contains("data-story-view=\"front\"").contains("data-story-view=\"back\"")
+                .contains("/img/corpo/maschio-fronte-piatta.png").contains("data-story-layer=\"muscoli\"")
+                .contains("data-story-cycle=\"story-body\"").contains("data-story-restore=\"muscoli\"")
+                .containsPattern("<path d=\"[^\"]+\" fill=\"[^\"]+\"");
+        assertThat(html).containsPattern("<input[^>]*name=\"story-body\"[^>]*value=\"nessuna\"[^>]*checked=\"checked\"");
+        for (String figure : List.of("doppia", "fronte", "retro")) {
+            assertThat(html).contains("value=\"" + figure + "\"");
+        }
+
+        String without = render();
+        assertThat(without).doesNotContain("data-story-body").doesNotContain("data-story-layer=\"muscoli\"")
+                .doesNotContain("story-body\"").doesNotContain("data-story-restore=\"muscoli\"");
     }
 
     @Test

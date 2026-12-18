@@ -784,6 +784,10 @@ informativo senza vendor lock-in.
   > **[v4.821] (2026-12-18)** **Nell'attesa delle schede la riga sopra la barra dice il lavoro vero**: il profilo, i dolori con le
   > loro zone, le indicazioni scritte, la settimana, le correzioni, ognuna solo se succede e per almeno 2,5 secondi
   > (`docs/DECISIONI.md`, 2026-12-18 (7)).
+  > **[v4.822] (2026-12-18)** **Nella Home i cartigli sono Oggi, Feed, Allenamenti, Piano, Alimentazione**: «Allenamenti» prima di
+  > «Piano» (`docs/DECISIONI.md`, 2026-12-18 (8)).
+  > **[v4.823] (2026-12-18)** **La cartolina di una palestra fatta in Myono può portare le sagome dei muscoli**, fronte e retro o una
+  > sola, spostabili e ridimensionabili (`docs/DECISIONI.md`, 2026-12-18 (9)).
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
   cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import, e dal 29/10 anche a un check-up,
   ai passi e al sonno arrivati dal telefono, a un pasto e agli obiettivi dei pasti [v4.299].

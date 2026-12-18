@@ -1194,6 +1194,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-16 (4) — Il sonno con le fasi superava il tetto di 4 KiB dei passi: ogni sincronizzazione si fermava lì; il sonno e il battito hanno un tetto loro
 - 2026-12-17 (5) — In Bento «Oggi» apre con il check-up finché non è fatto, con «+N» per le attività del giorno
 - 2026-12-18 (2) — Una gara segnata oggi è «Oggi» e non «Riposo», e nella settimana la sua sagoma sta nel cerchio al posto del giorno
+- 2026-12-18 (8) — Nella Home «Allenamenti» viene prima di «Piano»: la riga dei cartigli la dice una lista sola
+- 2026-12-18 (9) — La cartolina può portare le sagome dei muscoli, fronte e retro o una sola, spostabili e ridimensionabili come le scritte
 
 ### Mobile e integrazioni
 
@@ -63018,3 +63020,31 @@ motivata»*, e poi *«Fallo subito»*.
 - **Cosa non cambia**: le schede di corsa e degli altri sport, che non passano da `GymDesigner`, tengono le frasi dei passi.
   `GymProgressTest.theSentencesAreTheWorkDone`, `ACardLeftShortIsCompletedTest.theDesignerSaysWhatItDoes`,
   `TheWaitSaysTheWorkDoneTest`.
+
+## 2026-12-18 (8) — Nella Home «Allenamenti» viene prima di «Piano»: la riga dei cartigli la dice una lista sola
+
+Luca, con la riga dei cartigli e due frecce fra il calendario e la corsa: *«Inverti queste due sezioni»*.
+
+- **Cosa si vede**: i cartigli sono Oggi, Feed, Allenamenti (la corsa), Piano (il calendario), Alimentazione, e le schede scorrono
+  nello stesso ordine. Ogni scheda è ritagliata sotto il suo cartiglio nella posizione nuova.
+- **Come**: la riga dei cartigli la disegna `DashboardController.HOME_TABS`, la lista con cui il server legge `?tab=`: fino ad
+  allora il template aveva una sua copia dell'elenco. Le schede della pista sono nel markup nello stesso ordine, e il foglio di
+  stile dà a ognuna il suo ritaglio e il suo indice (`--slide-i`). `TheHomeRendersWholeTest.theTabsAndThePartsKeepOneOrder`
+  confronta i cartigli, le schede e la lista sulla Home resa.
+
+## 2026-12-18 (9) — La cartolina può portare le sagome dei muscoli, fronte e retro o una sola, spostabili e ridimensionabili come le scritte
+
+Luca: *«voglio che metto in opzione nella Card storie per mettere anche l'anteprima silouette, doppia o solo fronte o solo retro,
+ridimensionabile e spostabile»*, e mentre la facevo: *«Silouette in card senza sfondo»*.
+
+- **Cosa si vede**: per una palestra fatta in Myono, nella colonna dei comandi della cartolina un'icona con due figure che passa
+  da Nessuna a Fronte e retro, Fronte, Retro. Le sagome sono quelle dell'anteprima di «Attività recenti», con i muscoli lavorati
+  colorati, senza nessun riquadro dietro: sopra le cifre in riga, accanto in colonna. Si spostano, si ingrandiscono e si girano
+  col dito come le scritte, vanno nel cestino e tornano con «Rimetti». Partono spente.
+- **Come**: il foglio riceve la mappa di `MuscleWork.ofActivity` (`StoryController`) e la scrive nascosta, una figura per lato,
+  con l'immagine e i tracciati; `story.js` la disegna su una tela sua (il pezzo `muscoli`), con `Path2D`, e la compone
+  nell'immagine e nel video come le scritte. Senza una mappa (una corsa, una palestra da un orologio) il comando non c'è.
+- **E un pezzo ingrandito si disegna al centro della sua tela**: ridisegnato attorno al suo centro, ingrandito vicino al piede
+  della cartolina usciva dal bordo della tela, e l'anteprima lo tagliava mentre l'immagine salvata no. Vale per tutti i pezzi
+  (`drawnAt`). `SharingAWorkoutTest.theFiguresAreAChoice`.
+

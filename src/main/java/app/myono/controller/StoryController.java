@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import app.myono.security.CurrentUser;
 import app.myono.security.CurrentUserProvider;
+import app.myono.service.MuscleWork;
 import app.myono.service.StoryCardService;
 
 /**
@@ -31,10 +32,12 @@ public class StoryController {
 
     private final StoryCardService cards;
     private final CurrentUserProvider currentUserProvider;
+    private final MuscleWork muscles;
 
-    public StoryController(StoryCardService cards, CurrentUserProvider currentUserProvider) {
+    public StoryController(StoryCardService cards, CurrentUserProvider currentUserProvider, MuscleWork muscles) {
         this.cards = cards;
         this.currentUserProvider = currentUserProvider;
+        this.muscles = muscles;
     }
 
     /**
@@ -48,6 +51,9 @@ public class StoryController {
     public String sheet(@PathVariable UUID id, Locale locale, Model model) {
         CurrentUser user = currentUserProvider.get();
         model.addAttribute("card", cards.card(id, user.id(), locale));
+        // The figures of a gym workout made here (18/12, Luca: «anche l'anteprima silouette, doppia o solo fronte o solo
+        // retro»): the same map as the card's preview, drawn on the canvas only if the athlete chooses it.
+        model.addAttribute("muscles", muscles.ofActivity(user.id(), id).orElse(null));
         return "fragments/story :: sheet";
     }
 }

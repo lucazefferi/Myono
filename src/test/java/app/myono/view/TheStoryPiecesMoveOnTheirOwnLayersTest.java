@@ -37,15 +37,15 @@ class TheStoryPiecesMoveOnTheirOwnLayersTest {
     }
 
     @Test
-    @DisplayName("due pezzi soli, le cifre in un blocco: «i numeri devono essere considerati un blocco unico»")
+    @DisplayName("le cifre in un blocco, il titolo, e dal 18/12 le sagome: «i numeri devono essere considerati un blocco unico»")
     void theNumbersAreOnePiece() throws IOException {
-        assertThat(read(SCRIPT)).contains("var PEZZI = [\"info\", \"titolo\"];");
+        assertThat(read(SCRIPT)).contains("var PEZZI = [\"info\", \"titolo\", \"muscoli\"];");
         String sheet = read(SHEET);
         assertThat(sheet)
-                .contains("data-story-layer=\"info\"", "data-story-layer=\"titolo\"")
+                .contains("data-story-layer=\"info\"", "data-story-layer=\"titolo\"", "data-story-layer=\"muscoli\"")
                 .contains("data-story-trash", "data-story-guide", "data-story-reset")
                 .as("un «Rimetti» per ogni pezzo")
-                .contains("th:each=\"pezzo : ${ {'info', 'titolo'} }\"", "data-story-restore=${pezzo}");
+                .contains("{'info', 'titolo', 'muscoli'}", "data-story-restore=${pezzo}");
     }
 
     @Test

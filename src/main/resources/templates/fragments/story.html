@@ -45,6 +45,17 @@
         </li>
     </ul>
 
+    <!--/* The muscle map of a gym workout made here (18/12, Luca: «anche l'anteprima silouette, doppia o solo fronte o solo
+         retro, ridimensionabile e spostabile»): the same flat figures as the card's preview, front and back, never shown here.
+         story.js reads them - the image, its size, each muscle's outline and colour - and draws them on their own layer. */-->
+    <div class="story-body-data" hidden data-story-body th:if="${muscles != null}">
+        <svg th:each="view : ${ {'front', 'back'} }" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+             th:with="w=${muscles.width(view, false)}, h=${muscles.height(view, false)}"
+             th:attr="data-story-view=${view}, viewBox='0 0 ' + ${w} + ' ' + ${h}">
+            <image x="0" y="0" th:attr="href=@{${muscles.image(view, false)}}, width=${w}, height=${h}"/>
+            <path th:each="shape : ${muscles.shapes(view, false)}" th:attr="d=${shape.path()}, fill=${shape.colour()}"/>
+        </svg>
+    </div>
     <!--/*
       La tela, e sopra il riquadro che dice cosa manca.
 
@@ -68,6 +79,8 @@
              unico»). La riga della mezzeria e il cestino stanno sopra alle tele e non finiscono nell'immagine. */-->
         <canvas class="story-layer" width="1080" height="1920" data-story-layer="info" aria-hidden="true"></canvas>
         <canvas class="story-layer" width="1080" height="1920" data-story-layer="titolo" aria-hidden="true"></canvas>
+        <canvas class="story-layer" width="1080" height="1920" data-story-layer="muscoli" aria-hidden="true"
+                th:if="${muscles != null}"></canvas>
         <span class="story-guide" data-story-guide aria-hidden="true"></span>
         <span class="story-trash" data-story-trash aria-hidden="true">
             <span th:replace="~{fragments/icons :: icon('trash')}"></span>
@@ -125,6 +138,8 @@
                 th:attr="aria-label=#{story.tool.type}"><span aria-hidden="true">Aa</span></button>
         <button type="button" class="story-tool" data-story-tool="marchio" aria-expanded="false"
                 th:attr="aria-label=#{story.logoInks}"><span class="story-tool-wheel" aria-hidden="true"></span></button>
+        <button type="button" class="story-tool" data-story-cycle="story-body" data-now="nessuna" th:if="${muscles != null}"
+                th:attr="aria-label=#{story.bodies}"><svg class="story-tool-glyph" data-when="nessuna" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="2" fill="none"/><path d="M12 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="none"/><path d="M5 20L19 4"/></svg><svg class="story-tool-glyph" data-when="doppia" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="6" r="2" fill="currentColor"/><path d="M7.5 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="currentColor"/><circle cx="16.5" cy="6" r="2" fill="currentColor"/><path d="M16.5 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="currentColor"/></svg><svg class="story-tool-glyph" data-when="fronte" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="6" r="2" fill="currentColor"/><path d="M7.5 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="currentColor"/><circle cx="16.5" cy="6" r="2" fill="none"/><path d="M16.5 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="none"/></svg><svg class="story-tool-glyph" data-when="retro" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="6" r="2" fill="none"/><path d="M7.5 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="none"/><circle cx="16.5" cy="6" r="2" fill="currentColor"/><path d="M16.5 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="currentColor"/></svg></button>
         <button type="button" class="story-tool" data-story-cycle="story-layout" data-now="orizzontali"
                 th:attr="aria-label=#{story.layouts}"><svg class="story-tool-glyph" data-when="orizzontali" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="4.5" height="6" rx="1.2"/><rect x="9.75" y="9" width="4.5" height="6" rx="1.2"/><rect x="15.5" y="9" width="4.5" height="6" rx="1.2"/></svg><svg class="story-tool-glyph" data-when="verticali" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="4.5" rx="1.2"/><rect x="5" y="9.75" width="14" height="4.5" rx="1.2"/><rect x="5" y="15.5" width="14" height="4.5" rx="1.2"/></svg></button>
         <button type="button" class="story-tool" data-story-cycle="story-align" data-now="centro"
@@ -186,7 +201,7 @@
     </div>
     <div class="story-tray" data-story-tray="rimetti" hidden>
         <div class="story-trashed" data-story-trashed hidden>
-            <th:block th:each="pezzo : ${ {'info', 'titolo'} }">
+            <th:block th:each="pezzo : ${muscles != null ? {'info', 'titolo', 'muscoli'} : {'info', 'titolo'}}">
                 <button type="button" class="btn btn-secondary btn-sm story-restore" hidden
                         th:attr="data-story-restore=${pezzo}"
                         th:with="nome=#{'story.piece.' + ${pezzo}}"
@@ -200,6 +215,16 @@
          (07/11 sera, Luca: «Allineate a sinistra, al centro o a destra») sposta le righe dentro al blocco delle informazioni e
          mai il blocco (23/11: «non deve modificarne la posizione nello spazio ma solo allineamenti del "paragrafo"»). */-->
     <div class="story-cycled" hidden>
+        <fieldset class="story-masks" th:if="${muscles != null}">
+            <legend class="story-legend" th:text="#{story.bodies}">Muscles</legend>
+            <th:block th:each="figure : ${ {'nessuna', 'doppia', 'fronte', 'retro'} }">
+                <label class="story-mask">
+                    <input type="radio" name="story-body" data-story-bodies
+                           th:value="${figure}" th:checked="${figure == 'nessuna'}">
+                    <span th:text="#{'story.body.' + ${figure}}">None</span>
+                </label>
+            </th:block>
+        </fieldset>
         <fieldset class="story-masks">
             <legend class="story-legend" th:text="#{story.masks}">Layout</legend>
             <th:block th:each="posto, riga : ${ {'sinistra', 'centro', 'destra'} }">

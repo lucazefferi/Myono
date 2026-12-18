@@ -207,7 +207,18 @@
    * devono essere considerati un blocco unico non spostabili singolarmente altrimenti si perde allineamento»). Ripartono da
    * zero a ogni foglio aperto, e non vanno da nessuna parte: come la foto, restano su questo telefono.
    */
-  var PEZZI = ["info", "titolo"];
+  var PEZZI = ["info", "titolo", "muscoli"];
+  /*
+   * The muscle figures of a gym workout (18/12, Luca: «anche l'anteprima silouette, doppia o solo fronte o solo retro,
+   * ridimensionabile e spostabile»): a third piece, off until chosen. The server writes the map in the sheet (data-story-body):
+   * per side the flat figure, its size and each worked muscle's outline and colour, the same as the card's preview.
+   */
+  var corpi = {};
+  var sagome = "nessuna";
+  /* How tall the figures stand, and the air between the two sides and above the numbers, in canvas pixels. */
+  var BODY_H = 400;
+  var BODY_GAP = 32;
+  var BODY_ABOVE = 56;
   /* Il nome della foto quando e' lei sotto al dito, e quanto si stringe e si ingrandisce. */
   var FOTO = "foto";
   var FOTO_MIN = 0.5;
@@ -233,8 +244,13 @@
   var strati = {};
   /* A che misura e' disegnata ogni tela: il dito la ingrandisce col transform, e quando si stacca la tela si riscrive. */
   var disegnata = {};
+  /*
+   * Where each piece's centre is drawn on its layer: its own centre at its size, the middle of the layer once enlarged (18/12:
+   * the figures enlarged near the foot ran past the layer's edge, and the preview cut them while the saved image had them).
+   */
+  var drawnAt = {};
   /* Dove sta ogni pezzo, senza scarto: lo scrivono numeri() e titoloECoppa() a ogni disegno, e lo legge il dito. */
-  var scatole = { info: null, titolo: null };
+  var scatole = { info: null, titolo: null, muscoli: null };
   /* Un trascinamento appena finito: il clic che il browser manda subito dopo non deve cambiare la maschera. */
   var appenaTrascinato = false;
   var parola = null;
@@ -351,6 +367,9 @@
     disposizione = comeStanno ? comeStanno.value : "orizzontali";
     var daCheParte = sheet.querySelector("[data-story-align]:checked");
     allineamento = daCheParte ? daCheParte.value : "centro";
+    var figure = sheet.querySelector("[data-story-bodies]:checked");
+    sagome = figure ? figure.value : "nessuna";
+    corpi = readBodies();
 
     sheet.querySelectorAll("[data-story-mask]").forEach(function (input) {
       input.addEventListener("change", function () {
@@ -386,6 +405,16 @@
       input.addEventListener("change", function () {
         allineamento = input.value;
         disegna();
+      });
+    });
+    sheet.querySelectorAll("[data-story-bodies]").forEach(function (input) {
+      input.addEventListener("change", function () {
+        sagome = input.value;
+        // Chosen again after the bin, the figures come back where they were put.
+        spostamenti.muscoli.via = false;
+        disegnaPezzo("muscoli");
+        assesta();
+        cestinati();
       });
     });
     maschera = MASCHERE[0];
@@ -469,6 +498,7 @@
       return document.fonts ? document.fonts.load(f) : Promise.resolve();
     });
     attese.push(carica(sheet.dataset.wordmark, function (img) { parola = img; }, function () { return parola; }));
+    attese.push(bodiesReady());
     attese.push(new Promise(function (risolvi) {
       if (logo) {
         risolvi();
@@ -635,14 +665,16 @@
     ctx.clearRect(0, 0, G.W, G.H);
     scriviPezzo(nome);
     var c = centro(nome);
+    drawnAt[nome] = c;
     if (c && o.s !== 1) {
       ctx.clearRect(0, 0, G.W, G.H);
       ctx.save();
-      ctx.translate(c.x, c.y);
+      ctx.translate(G.W / 2, G.H / 2);
       ctx.scale(o.s, o.s);
       ctx.translate(-c.x, -c.y);
       scriviPezzo(nome);
       ctx.restore();
+      drawnAt[nome] = { x: G.W / 2, y: G.H / 2 };
     }
     disegnata[nome] = o.s;
     ctx = cartolina;
@@ -651,13 +683,102 @@
   function scriviPezzo(nome) {
     if (nome === "info") {
       numeri();
+    } else if (nome === "muscoli") {
+      bodies();
     } else {
       titoloECoppa();
     }
   }
 
   function nuoviSpostamenti() {
-    return { info: freshPiece(), titolo: freshPiece() };
+    return { info: freshPiece(), titolo: freshPiece(), muscoli: freshPiece() };
+  }
+
+  /* The figures the server wrote, by side: the image's address and size, and each muscle as a Path2D with its colour. */
+  function readBodies() {
+    var read = {};
+    sheet.querySelectorAll("[data-story-body] svg[data-story-view]").forEach(function (svg) {
+      var image = svg.querySelector("image");
+      var box = (svg.getAttribute("viewBox") || "").split(" ").map(Number);
+      if (!image || box.length !== 4 || !box[2] || !box[3] || typeof Path2D !== "function") {
+        return;
+      }
+      read[svg.dataset.storyView] = {
+        src: image.getAttribute("href"),
+        w: box[2],
+        h: box[3],
+        img: null,
+        shapes: Array.prototype.map.call(svg.querySelectorAll("path"), function (path) {
+          return { path: new Path2D(path.getAttribute("d")), fill: path.getAttribute("fill") };
+        })
+      };
+    });
+    return read;
+  }
+
+  /* The figure images, before drawing; one that does not arrive leaves its side out, and the card is drawn anyway. */
+  function bodiesReady() {
+    return Promise.all(Object.keys(corpi).map(function (view) {
+      var body = corpi[view];
+      return new Promise(function (done) {
+        if (body.img) {
+          done();
+          return;
+        }
+        var img = new Image();
+        img.addEventListener("load", function () { body.img = img; done(); });
+        img.addEventListener("error", function () { done(); });
+        img.src = body.src;
+      });
+    }));
+  }
+
+  /* The sides the athlete chose, in order, among those that arrived. */
+  function chosenSides() {
+    var wanted = sagome === "doppia" ? ["front", "back"] : sagome === "fronte" ? ["front"] : sagome === "retro" ? ["back"] : [];
+    return wanted.filter(function (view) { return corpi[view] && corpi[view].img; });
+  }
+
+  /*
+   * The figures, on the piece's own layer: above the numbers in a row, beside them in a column, at the middle of the card
+   * without numbers. Each side is its flat image with the worked muscles filled on it, as on the card's preview.
+   */
+  function bodies() {
+    var sides = chosenSides();
+    if (!sides.length) {
+      scatole.muscoli = null;
+      return;
+    }
+    var widths = sides.map(function (view) { return corpi[view].w * BODY_H / corpi[view].h; });
+    var total = widths.reduce(function (a, b) { return a + b; }, 0) + BODY_GAP * (sides.length - 1);
+    var info = scatole.info;
+    var x;
+    var y;
+    if (info && disposizione === "verticali") {
+      x = Math.max(G.MARGIN, (info.x - total) / 2);
+      y = info.y + info.h / 2 - BODY_H / 2;
+    } else if (info) {
+      x = (G.W - total) / 2;
+      y = info.y - BODY_ABOVE - BODY_H;
+    } else {
+      x = (G.W - total) / 2;
+      y = (G.H - BODY_H) / 2;
+    }
+    scatole.muscoli = { x: x, y: y, w: total, h: BODY_H };
+    sides.forEach(function (view, i) {
+      var body = corpi[view];
+      var scale = BODY_H / body.h;
+      ctx.drawImage(body.img, x, y, widths[i], BODY_H);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+      body.shapes.forEach(function (shape) {
+        ctx.fillStyle = shape.fill;
+        ctx.fill(shape.path);
+      });
+      ctx.restore();
+      x += widths[i] + BODY_GAP;
+    });
   }
 
   /*
@@ -693,12 +814,13 @@
       // Sopra al cestino si stringe qui, nel transform, attorno a dove sta: con la proprieta' `scale` si stringeva attorno al
       // suo posto di partenza, e scappava dal dito.
       var stretto = tela.classList.contains("is-over-trash") ? SOPRA_IL_CESTINO : 1;
-      tela.style.transformOrigin = (c.x / G.W * 100) + "% " + (c.y / G.H * 100) + "%";
+      var d = drawnAt[n] || c;
+      tela.style.transformOrigin = (d.x / G.W * 100) + "% " + (d.y / G.H * 100) + "%";
       // La rotazione sta nello stesso transform, attorno al centro del pezzo come la scala: con la proprieta' `rotate` girava
       // attorno all'origine prima dello spostamento, e il pezzo scappava dal dito (src/main/resources/static/CLAUDE.md,
       // `scale` e `translate`).
-      tela.style.transform = "translate(" + (o.x / G.W * 100) + "%, " + (o.y / G.H * 100) + "%) rotate(" + (o.r || 0)
-        + "rad) scale(" + (o.s / (disegnata[n] || 1) * stretto) + ")";
+      tela.style.transform = "translate(" + ((c.x + o.x - d.x) / G.W * 100) + "%, " + ((c.y + o.y - d.y) / G.H * 100)
+        + "%) rotate(" + (o.r || 0) + "rad) scale(" + (o.s / (disegnata[n] || 1) * stretto) + ")";
     });
   }
 
@@ -727,8 +849,9 @@
     var c = centro(nome);
     o.via = true;
     if (tela && c && verso) {
+      var d = drawnAt[nome] || c;
       tela.classList.add("is-trashing");
-      tela.style.transform = "translate(" + ((verso.x - c.x) / G.W * 100) + "%, " + ((verso.y - c.y) / G.H * 100)
+      tela.style.transform = "translate(" + ((verso.x - d.x) / G.W * 100) + "%, " + ((verso.y - d.y) / G.H * 100)
         + "%) rotate(" + (o.r || 0) + "rad) scale(" + (o.s / (disegnata[nome] || 1) * 0.15) + ")";
       setTimeout(function () {
         tela.classList.remove("is-trashing");
@@ -2254,11 +2377,7 @@
       c.translate(-centroPezzo.x, -centroPezzo.y);
       var cartolina = ctx;
       ctx = c;
-      if (nome === "info") {
-        numeri();
-      } else {
-        titoloECoppa();
-      }
+      scriviPezzo(nome);
       ctx = cartolina;
       c.restore();
     });
