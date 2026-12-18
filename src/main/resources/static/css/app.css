@@ -22684,6 +22684,26 @@ details.plan-create-exercise-card[data-block-kind][open] {
   border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2);
   animation: proposal-wait-float 3s ease-in-out infinite; }
 .proposal-wait-head { display: flex; justify-content: center; color: var(--accent-text); }
+/* The notebooks of the plan's wait (18/12, Luca: «un mini taccuino [...] "scheda 1 pronta"»): the big card small, one per card
+   ready, then «Piano pronto»; each comes in once, when it is added. */
+/* Small, so the whole wait stays on one screen (Luca: «anche più piccolo [...] in modo che stia tutto in una schermata»). */
+.proposal-ready { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.proposal-ready-item { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 56px;
+  animation: proposal-ready-in var(--motion-in) var(--ease-snap) both; }
+.proposal-ready-note { display: flex; flex-direction: column; gap: 4px; width: 32px; padding: 4px;
+  border: 1px solid var(--line); border-radius: 4px; background: var(--surface-2); }
+.proposal-ready-head { display: flex; justify-content: center; color: var(--accent-text); }
+.proposal-ready-head .ico { display: block; width: 12px; height: 12px; }
+.proposal-ready-line { height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 55%, transparent); }
+.proposal-ready-item.is-plan .proposal-ready-note { border-color: var(--accent); }
+.proposal-ready-label { font-size: 10px; line-height: 12px; text-align: center; color: var(--ink); }
+@keyframes proposal-ready-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+/* On a short phone the big drawing shrinks, so the notebooks stay on the screen with it (a 667-point screen went 2 over). */
+@media (max-height: 760px) {
+  .proposal-wait-inner.has-ready { gap: 8px; }
+  .proposal-wait-inner.has-ready .proposal-wait-art { width: 160px; height: 160px; margin: 0; }
+  .proposal-wait-inner.has-ready .proposal-wait-card { scale: .75; }
+}
 .proposal-wait-head .ico { display: block; width: 24px; height: 24px; }
 .proposal-wait-row { display: flex; align-items: center; gap: 8px; height: 12px; }
 .proposal-wait-thumb { flex: none; width: 12px; height: 12px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 18%, transparent); }
@@ -22733,7 +22753,7 @@ details.plan-create-exercise-card[data-block-kind][open] {
 @keyframes proposal-wait-line-5 { 0%, 60% { transform: scaleX(0); opacity: 1; } 70%, 88% { transform: scaleX(1); opacity: 1; } 96%, 100% { transform: scaleX(1); opacity: 0; } }
 @keyframes proposal-wait-tick-5 { 0%, 70% { transform: scale(0) rotate(45deg); opacity: 0; } 74%, 88% { transform: scale(1) rotate(45deg); opacity: 1; } 96%, 100% { transform: scale(1) rotate(45deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .proposal-wait, .proposal-wait-orbit, .proposal-wait-card, .proposal-wait-line, .proposal-wait-tick,
+  .proposal-wait, .proposal-wait-orbit, .proposal-wait-card, .proposal-wait-line, .proposal-wait-tick, .proposal-ready-item,
   .proposal-wait-doing > span { animation: none; }
   .proposal-wait-progress .ai-left-fill { transition: none; }
   .proposal-wait-line { transform: none; }
@@ -24087,6 +24107,10 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   letter-spacing: .12em; }
 .plan-cards-preview > p.muted { margin: 0 0 16px; }
 .plan-card-preview { margin-bottom: 16px; }
+/* «Rifai solo le schede palestra» under the gym cards (18/12): the words, then the command, full width. */
+.plan-cards-redo { display: grid; gap: 8px; margin-bottom: 16px; }
+.plan-cards-redo label { margin: 0; }
+.plan-cards-redo-go { width: 100%; }
 .plan-card-preview-when { margin: 0 0 4px; text-transform: uppercase; letter-spacing: .1em; font-size: 13px; color: var(--mut); }
 .plan-card-preview-title { margin: 0 0 16px; font-size: 22px; line-height: 1.2; font-weight: 500; }
 /* A preview row does not open: there is nothing more to read in it. */

@@ -206,7 +206,8 @@ window.myonoSchermoAcceso = (function () {
     var miniatura = event.target.closest && event.target.closest('a[data-photo-start]');
     if (!miniatura) return;
     var foglio = document.getElementById(miniatura.getAttribute('data-sheet-open'));
-    if (!foglio) return;
+    // Without the sheet the link would open the bare picture, and in the app there is no way back from it (18/12).
+    if (!foglio) { event.preventDefault(); return; }
     foglio.querySelector('[data-photo-name]').textContent = miniatura.getAttribute('data-photo-name') || '';
     foglio.querySelector('[data-photo-cue]').textContent = miniatura.getAttribute('data-photo-cue') || '';
     foglio.querySelector('img[data-photo-start]').src = miniatura.getAttribute('data-photo-start');

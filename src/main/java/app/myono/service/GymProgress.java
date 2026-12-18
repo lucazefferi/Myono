@@ -60,6 +60,9 @@ public final class GymProgress {
     private int partsDone;
     private int shown;
     private boolean finished;
+    /** What the designer says it is doing, in order, with when it was said (18/12). */
+    private final java.util.List<Said> said = new java.util.ArrayList<>();
+    private final java.util.List<Long> saidAt = new java.util.ArrayList<>();
 
     GymProgress(LongSupplier nanos, boolean counts) {
         this(nanos, counts, false);
@@ -154,6 +157,63 @@ public final class GymProgress {
         }
     }
 
+    /** How long, at least, each sentence stays on the screen: under it the next waits its turn. */
+    static final double SAID_FOR = 2.5;
+
+    /**
+     * A sentence of the work really being done (18/12, Luca: «leggo il tuo profilo, verifico i tuoi infortuni, leggo le tue
+     * indicazioni [...] l'attesa è motivata»): a message key of {@code plan.wait.say.*}, and the body areas it names
+     * ({@code pain.area.*} suffixes) when it names some. Said by {@link GymDesigner} as it does the thing, never on a timer.
+     */
+    public record Said(String key, java.util.List<String> areas) {
+        /** The list received, copied (DECISIONI 2026-11-13 (17)). */
+        public Said {
+            areas = areas == null ? java.util.List.of() : java.util.List.copyOf(areas);
+        }
+
+        /** The message keys of the areas, for the page that names them in its language. */
+        public java.util.List<String> areaKeys() {
+            return areas.stream().map(area -> "pain.area." + area).toList();
+        }
+    }
+
+    /** The designer is doing this now; the bar says it after the sentences before it have had their seconds. */
+    public void say(String key, String... areas) {
+        lock.lock();
+        try {
+            said.add(new Said(key, java.util.List.of(areas)));
+            saidAt.add(nanos.getAsLong());
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /** Every sentence said so far, in order: for the tests. */
+    java.util.List<Said> saidSoFar() {
+        lock.lock();
+        try {
+            return java.util.List.copyOf(said);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /** The sentence on the screen now: each starts when it was said or when the one before has had its seconds. */
+    private Said saidNow(long now) {
+        Said current = null;
+        long previousStart = Long.MIN_VALUE;
+        long least = (long) (SAID_FOR * 1_000_000_000L);
+        for (int one = 0; one < said.size(); one++) {
+            long start = previousStart == Long.MIN_VALUE ? saidAt.get(one) : Math.max(saidAt.get(one), previousStart + least);
+            if (start > now) {
+                break;
+            }
+            current = said.get(one);
+            previousStart = start;
+        }
+        return current;
+    }
+
     /** Cominciano i controlli: le correzioni, gli esercizi chiesti, il controllo del server. */
     public void checking() {
         lock.lock();
@@ -208,10 +268,15 @@ public final class GymProgress {
     }
 
     /** Quello che la barra mostra adesso: il passo, le parti, la percentuale. */
-    public record Shown(Step step, int percent, int partsDone, int parts) {
+    public record Shown(Step step, int percent, int partsDone, int parts, Said said) {
 
         /** La barra all'inizio: niente ancora fatto. */
         public static final Shown START = new Shown(Step.PROFILE, 0, 0, 1);
+
+        /** Without a sentence of the work. */
+        public Shown(Step step, int percent, int partsDone, int parts) {
+            this(step, percent, partsDone, parts, null);
+        }
 
         /**
          * La classe della larghezza, a passi di 5 come {@code .fill-N} nel foglio (la CSP non lascia uno stile in linea), e mai
@@ -234,7 +299,7 @@ public final class GymProgress {
         try {
             if (finished) {
                 shown = 100;
-                return new Shown(step, 100, partsDone, parts);
+                return new Shown(step, 100, partsDone, parts, saidNow(nanos.getAsLong()));
             }
             double before = 0;
             double total = 0;
@@ -258,7 +323,7 @@ public final class GymProgress {
             }
             int percent = (int) Math.floor(100 * (before + current * within) / Math.max(total, 0.1));
             shown = Math.max(shown, Math.min(99, Math.max(0, percent)));
-            return new Shown(step, shown, partsDone, parts);
+            return new Shown(step, shown, partsDone, parts, saidNow(nanos.getAsLong()));
         } finally {
             lock.unlock();
         }

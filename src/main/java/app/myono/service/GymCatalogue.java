@@ -163,7 +163,13 @@ public class GymCatalogue {
             }
             kept.add(exercise);
         }
-        return new Allowed(kept);
+        Set<BodyArea> minded = EnumSet.noneOf(BodyArea.class);
+        minded.addAll(severe);
+        minded.addAll(heavyOut);
+        if (soreShoulder) {
+            minded.add(BodyArea.SHOULDER);
+        }
+        return new Allowed(kept, List.copyOf(minded));
     }
 
     /** What calisthenics is done with: the body (with a bar or parallel bars, which the catalogue calls bodyweight) and rings. */
@@ -210,12 +216,19 @@ public class GymCatalogue {
      * Gli esercizi permessi a un atleta.
      *
      * @param exercises nell'ordine del catalogo
+     * @param minded    the body areas a pain or an injury took exercises away for, said on the waiting screen (18/12)
      */
-    public record Allowed(List<CatalogExercise> exercises) {
+    public record Allowed(List<CatalogExercise> exercises, List<BodyArea> minded) {
 
         /** Copiata, e con l'indice per id pronto: la proposta cerca ogni esercizio della risposta. */
         public Allowed {
             exercises = List.copyOf(exercises);
+            minded = minded == null ? List.of() : List.copyOf(minded);
+        }
+
+        /** Without a pain or an injury to mind. */
+        public Allowed(List<CatalogExercise> exercises) {
+            this(exercises, List.of());
         }
 
         /** L'esercizio con questo id, se è fra i permessi. */

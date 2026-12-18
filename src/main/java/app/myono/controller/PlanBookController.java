@@ -625,6 +625,14 @@ public class PlanBookController {
                 model.addAttribute("planWait", true);
                 model.addAttribute("draftProgress", cards.get().progress());
                 model.addAttribute("planCardNow", cardNow(cards.get().progress(), cards.get().brief().count()));
+                model.addAttribute("readyFrom", 1);
+                model.addAttribute("readyTo", cardsReady(cards.get().progress(), cards.get().brief().count(), false));
+                // The plan's other cards (running, Hyrox...), written by the server at once: their notebooks are there from the
+                // start, and the gym ones count after them (18/12, Luca: «E per schede di altre discipline ovviamente»).
+                List<String> others = proposal.runCards().stream()
+                        .map(card -> app.myono.model.SportType.iconFor(card.sport().name())).toList();
+                model.addAttribute("otherReady", others);
+                model.addAttribute("readyOffset", others.size());
                 return "training/plan-proposal-wait";
             }
             pending = pending.withDrafted(cards.get().draft());
@@ -650,6 +658,8 @@ public class PlanBookController {
      */
     @GetMapping("/piani/proposta/schede")
     public String proposalCards(@RequestParam(name = "fine", required = false) String last,
+            @RequestParam(name = "pronte", required = false) Integer shownBefore,
+            @RequestParam(name = "altre", required = false) Integer others,
             jakarta.servlet.http.HttpSession session, Model model, jakarta.servlet.http.HttpServletResponse response) {
         UUID userId = currentUser.get().id();
         PendingPlan pending = proposals == null ? null : pendingOf(session, userId);
@@ -659,6 +669,11 @@ public class PlanBookController {
                 : cardDrafts.peek(userId);
         if (job.isPresent()) {
             model.addAttribute("planWait", true);
+            // The notebooks the page has not shown yet (18/12): the poll says how many it has.
+            int before = shownBefore == null || shownBefore < 0 ? 0 : shownBefore;
+            model.addAttribute("readyFrom", before + 1);
+            model.addAttribute("readyOffset", others == null ? 0 : Math.max(0, others.intValue()));
+            model.addAttribute("readyTo", cardsReady(job.get().progress(), job.get().brief().count(), job.get().done()));
             // The cards are there: the last words, «Scrivo il piano di allenamento», while the proposal is drawn (Luca, 16/12).
             if (job.get().done()) {
                 model.addAttribute("planFinal", true);
@@ -672,6 +687,60 @@ public class PlanBookController {
         response.setHeader("HX-Refresh", "true");
         response.setStatus(jakarta.servlet.http.HttpServletResponse.SC_NO_CONTENT);
         return null;
+    }
+
+    /**
+     * «Rifai solo le schede palestra» under the proposal (18/12, Luca: «io volevo solo rifare le schede»): Myono's gym cards
+     * are written again - from the ones shown and the words under them, or from scratch without words - and the rest of
+     * the proposal stays as it is. The words join the plan's gym answers, so the cards written at the yes, if these are not
+     * there, are the same. A second tap while they are written does not pay twice ({@code ProposalJobs.start}).
+     */
+    @PostMapping("/piani/proposta/schede/rifai")
+    public String redoCards(@RequestParam(name = "cambia", required = false) String change,
+            jakarta.servlet.http.HttpSession session) {
+        UUID userId = currentUser.get().id();
+        PendingPlan pending = proposals == null ? null : pendingOf(session, userId);
+        if (pending == null) {
+            return "redirect:/piani/nuovo";
+        }
+        int missing = PlanBookService.myonoCardsOf(pending.request(), pending.cards());
+        if (cardDrafts == null || missing <= 0 || !programme.isAvailable()) {
+            return "redirect:/piani/proposta";
+        }
+        String words = change == null ? "" : change.strip();
+        if (words.length() > app.myono.dto.TextLimits.GYM_PREFERENCES) {
+            words = words.substring(0, app.myono.dto.TextLimits.GYM_PREFERENCES);
+        }
+        app.myono.dto.GymBrief before = pending.request().gym() == null ? null : pending.request().gym().asked();
+        app.myono.dto.GymBrief asked = (before == null ? app.myono.dto.GymBrief.forAPlan(missing) : before)
+                .withMoreWords(words);
+        PlanBookService.Request request = pending.request().withGymAsked(asked);
+        List<app.myono.dto.GymCard> shown = pending.drafted() == null || pending.drafted().failed()
+                ? List.of() : pending.drafted().cards();
+        String said = words;
+        cardDrafts.take(userId);
+        cardDrafts.start(userId, new app.myono.service.PlanCardDrafts.Ask(missing, pending.cards(), asked),
+                () -> shown.isEmpty() || said.isEmpty()
+                        ? gymBuilder.draftForAPlan(userId, missing, pending.cards(), asked)
+                        : gymBuilder.revise(userId, asked.forThePlan(missing), shown, said));
+        session.setAttribute(PENDING, new PendingPlan(pending.userId(), request, pending.draft(), pending.note(),
+                pending.cards(), pending.fromEvent()));
+        return "redirect:/piani/proposta";
+    }
+
+    /**
+     * How many of the cards are ready, for the notebooks of the waiting screen (18/12, Luca: «quando una scheda è pronta fai
+     * apparire un mini taccuino»): the parts written count towards the cards, a card in two halves is ready with both, and a
+     * finished job has them all.
+     */
+    static int cardsReady(app.myono.service.GymProgress.Shown shown, int cards, boolean done) {
+        if (done) {
+            return cards;
+        }
+        if (shown.parts() <= 0) {
+            return 0;
+        }
+        return Math.min(cards, shown.partsDone() * cards / shown.parts());
     }
 
     /**

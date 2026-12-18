@@ -679,6 +679,10 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-16 (9) — Il riquadro di «Nuovo piano» capisce «mai»: «Domenica mai palestra» metteva la palestra ogni domenica
 - 2026-12-16 (10) — Le schede del piano sono nella proposta: le palestre di Myono scritte durante l'attesa, corsa e Hyrox come la scheda salvata
 - 2026-12-18 (3) — Gli esercizi elencati accanto a una divisione si aggiungono alle schede, non sono le schede: «upper lower» con lo stacco ha le gambe
+- 2026-12-18 (4) — Proposta del piano: la foto di un esercizio si apre nel suo foglio, «Rifai solo le schede palestra», e una scheda rimasta corta si completa
+- 2026-12-18 (5) — Tre curl nella stessa scheda: il terzo esercizio dello stesso movimento si fa cambiare, come un esercizio sbagliato
+- 2026-12-18 (6) — Nell'attesa del piano un taccuino per ogni scheda pronta, e alla fine «Piano pronto»
+- 2026-12-18 (7) — Nell'attesa delle schede la riga sopra la barra dice il lavoro vero: il profilo, i dolori, le indicazioni, le correzioni
 - 2026-12-16 (11) — Bento per tutti: lo stile predefinito, e chi era in Galassia passa a Bento
 - 2026-12-13 (1) — La mappa dei muscoli è il disegno di Luca: piatta sulla carta dal verde salvia al rosso, striata in grande al tocco
 - 2026-12-13 (2) — Le figure piatte della mappa hanno un nome nuovo: il telefono teneva la sagoma bianca di prima sotto i muscoli nuovi
@@ -62927,3 +62931,90 @@ senza stacco e senza gambe: *«Continua a non immettere esercizi gambe, ho già 
 - **Cosa non si fa**: un controllo di Java sulle gambe. Che una scheda «parte bassa» ci sia è un giudizio sulla divisione, e
   Java controlla solo i fatti (gli esercizi voluti ci sono, ognuno una volta, nelle zone chieste). Lo stacco, una volta letto
   fra i voluti, lo mette comunque Java se il coach lo dimentica. `TheAskedExercisesAreInTheCardTest`.
+
+## 2026-12-18 (4) — Proposta del piano: la foto di un esercizio si apre nel suo foglio, «Rifai solo le schede palestra», e una scheda rimasta corta si completa
+
+Luca, sulla proposta del piano: *«Ho aperto una foto di un esercizio e l'ha aperta a tutto schermo senza poter tornare indietro,
+ho dovuto chiudere l'app e devo rifare tutto il piano da capo. Con tanti utenti rischiamo di pagare un botto di AI»*; *«se clicco
+"cambio qualcosa" torna all'inizio ma io volevo solo rifare le schede»*; e con le stesse parole di prima *«una scheda sola è buona,
+le altre troppo corte, perché?»*.
+
+- **La foto**: la miniatura di un esercizio è un collegamento alla foto, e lo script apre al suo posto il foglio «Come si
+  esegue» della pagina. La proposta del piano mostra le schede dal 16/12 e il foglio non l'aveva: il collegamento portava alla
+  foto nuda, che nell'app non ha un «Indietro». Il foglio c'è (`training/plan-proposal.html`), e una miniatura senza foglio
+  sulla sua pagina non apre più niente (`app.js`, «La foto di un esercizio»), invece di uscire dall'app.
+- **Rifare solo le schede**: sotto le palestre della proposta c'è «Cosa cambio nelle schede?» con «Rifai solo le schede
+  palestra» (con le stelline: chiama il modello). Le schede si riscrivono dalle parole e da quelle mostrate (`GymBuilder.revise`),
+  o da capo senza parole, mentre la proposta aspetta come la prima volta; il resto del piano resta com'era. Le parole si
+  aggiungono alle risposte della palestra del piano (`Request.withGymAsked`), quindi le schede scritte al sì sono le stesse
+  (`PlanBookController.redoCards`). «No, cambio qualcosa» resta com'è: torna al modulo, sull'ultimo passo; tornava all'inizio
+  perché, chiusa l'app, la proposta in attesa non c'era più.
+- **La scheda corta**: un esercizio che il coach mette e che l'atleta non può fare - fuori dal catalogo che gli tocca per un
+  dolore, un infortunio o il luogo, o fuori dalle parti del corpo lette nelle parole - si chiede di cambiarlo due volte, e poi
+  esce dalla scheda senza che niente ne prenda il posto. Con il polpaccio e il ginocchio aperti, «Gambe» restava con lo stacco e
+  due esercizi di addome. Dopo le correzioni, una scheda con meno di quattro esercizi buoni si completa con una chiamata in più,
+  che sa cosa non si può usare e perché (`GymDesigner.completionRequest`): solo esercizi del catalogo dell'atleta, mai uno già
+  nella scheda. Quale delle due cause abbia accorciato le schede di Luca i registri di Railway lo dicono («Gym card exercise
+  dropped after the repairs»), da qui non si leggono. `ACardLeftShortIsCompletedTest`, `TheProposalShowsItsCardsTest`,
+  `TheProposalSaysWhatEachDayIsTest`.
+
+## 2026-12-18 (5) — Tre curl nella stessa scheda: il terzo esercizio dello stesso movimento si fa cambiare, come un esercizio sbagliato
+
+Luca, su «Braccia e spalle» in esecuzione con curl con manubri, curl alla macchina e curl ai cavi: *«Le schede escono troppo
+focalizzate su un singolo muscolo, tipo questa ha tre bicipiti stesso giorno, assurdo. È così difficile fare schede come fa
+ChatGPT gratis?»*.
+
+- **La causa**: la regola c'era, nelle istruzioni del coach (`GymRules.TEXT`, B: *«At most two exercises of the same movement
+  pattern in a card»*), ma era solo scritta. Il modello non l'ha seguita, e Java non la contava.
+- **Il controllo**: è un fatto che si conta dal catalogo, dove ogni esercizio ha il suo schema (`CatalogExercise.Pattern`:
+  BICEPS, TRICEPS, SHOULDER_ISOLATION, SQUAT…). Il terzo esercizio dello stesso schema in una scheda è un errore come uno
+  inventato (`GymCardCheck.Reason.THIRD_OF_THE_SAME_MOVEMENT`): si chiede al coach di cambiarlo con uno che alleni quello che
+  manca, e se resta, esce e la scheda si completa (la (4)). Uno che l'atleta ha chiesto per nome, o scelto fra «Solo questi
+  esercizi», resta e conta.
+- **Cosa resta aperto**: la qualità di fondo. Dal 05/12 (13) e (15), per stare nei 20 secondi chiesti, le schede si scrivono a
+  pezzi in parallelo (lo scheletro a ragionamento basso, poi una chiamata per scheda o per mezza scheda a medio), mentre una
+  chiamata sola per la settimana ne chiedeva 44-83. Ogni pezzo vede lo scheletro ma non gli esercizi degli altri pezzi. È una
+  scelta di Luca fra il tempo d'attesa e la scheda pensata tutta insieme. `GymCardCheckTest.aThirdOfTheSamePatternIsAFault`.
+
+## 2026-12-18 (6) — Nell'attesa del piano un taccuino per ogni scheda pronta, e alla fine «Piano pronto»
+
+Luca, alla scelta fra una chiamata sola che pensa tutte le schede (più lenta) e le schede che compaiono mentre si scrivono:
+*«Fai 2, in animazione di attesa quando una scheda è pronta fai apparire un mini taccuino (uguale a icona grossa che c'è ora in
+animazione attesa) con scritto tipo "scheda 1 pronta" poi appare il secondo taccuino "scheda 2 pronta" e alla fine "piano
+pronto"»*.
+
+- **Cosa si vede**: sotto la barra dell'attesa del piano, un taccuino piccolo - la carta grande dell'animazione, in piccolo, con
+  la sagoma della palestra - per ogni scheda pronta, con «Scheda N pronta», e alla fine quello del piano con il calendario e
+  «Piano pronto», con il bordo nell'accento. Ognuno entra una volta, quando arriva.
+- **Come**: una scheda è pronta quando le sue parti sono scritte (`PlanBookController.cardsReady`: le parti fatte contano sulle
+  schede, una scheda in due metà con tutte e due), tutte quando il lavoro è finito. Il poller dice quanti taccuini la pagina ha
+  già (`/piani/proposta/schede?pronte=N`), e la risposta aggiunge in fondo alla lista solo quelli nuovi
+  (`proposal-wait :: readyAdded`, fuori banda `beforeend`): riscritta intera a ogni giro, la lista avrebbe rifatto l'entrata di
+  tutti ogni due secondi.
+- **Piccoli, e per ogni disciplina** (Luca, viste le catture: *«Anche più piccolo [...] in modo che stia tutto in una
+  schermata. E per schede di altre discipline ovviamente»*): un taccuino da 32 punti con la scritta da 10, e su uno schermo basso
+  (sotto i 760 punti) il disegno grande si stringe, così sette taccuini stanno con lui in un telefono da 667. Le schede di corsa,
+  trail o Hyrox del piano le scrive il server subito (`PlanProposals.runCards`): i loro taccuini ci sono dall'inizio, con la loro
+  sagoma, e le palestre contano dopo di loro (il poller porta anche `altre=N`).
+- **Cosa non cambia**: le schede si scrivono a pezzi in parallelo come dal 05/12, e la proposta si apre quando sono pronte
+  tutte. La chiamata sola che pensa tutte le schede insieme resta un'idea non scelta. `TheWaitShowsTheCardsReadyTest`,
+  `TheProposalShowsItsCardsTest.theCardsReady`.
+
+## 2026-12-18 (7) — Nell'attesa delle schede la riga sopra la barra dice il lavoro vero: il profilo, i dolori, le indicazioni, le correzioni
+
+Luca, sull'attesa: *«Possiamo anche da spiegare al modello quello che sta facendo, tipo "leggo il tuo profilo" "verifico i tuoi
+infortuni" "leggo le tue indicazioni" ecc, che ne pensi? Così fa capire all'utente che c'è lavoro dietro e l'attesa è
+motivata»*, e poi *«Fallo subito»*.
+
+- **Cosa si vede**: la riga sopra la barra, una frase che cambia: «Leggo il tuo profilo e i tuoi allenamenti», «Tengo conto di
+  dolori e infortuni: ginocchio» (solo con un dolore o un infortunio che toglie esercizi, con le zone nella lingua della
+  pagina), «Leggo le tue indicazioni» (solo con parole scritte o esercizi scelti), «Imposto la settimana» (più schede) o
+  «Imposto la scheda» (una in due metà), poi «Scrivo la scheda N» come prima, «Controllo ogni dettaglio», e solo se succede
+  «Sostituisco un esercizio che non puoi fare», «Completo una scheda rimasta corta», «Aggiungo gli esercizi che hai chiesto».
+- **Come**: le dice `GymDesigner` mentre fa la cosa (`GymProgress.say`), mai a tempo; ognuna resta almeno 2,5 secondi
+  (`GymProgress.SAID_FOR`), e quella dopo aspetta il suo turno. Una riga sola che cambia, non un elenco. Le zone vengono dal
+  filtro del catalogo (`GymCatalogue.Allowed.minded`). Mentre scrive una scheda e alla fine del piano la riga dice il passo, come
+  prima.
+- **Cosa non cambia**: le schede di corsa e degli altri sport, che non passano da `GymDesigner`, tengono le frasi dei passi.
+  `GymProgressTest.theSentencesAreTheWorkDone`, `ACardLeftShortIsCompletedTest.theDesignerSaysWhatItDoes`,
+  `TheWaitSaysTheWorkDoneTest`.

@@ -75,6 +75,24 @@ class GymCardCheckTest {
                 .isNotBlank();
     }
 
+    /**
+     * Luca, 18/12, on «Braccia e spalle» with curls three times: <i>«Le schede escono troppo focalizzate su un singolo muscolo,
+     * tipo questa ha tre bicipiti stesso giorno, assurdo»</i>. The rules said «at most two exercises of the same movement
+     * pattern in a card», and nothing checked it.
+     */
+    @Test
+    @DisplayName("il terzo esercizio dello stesso schema di movimento in una scheda è da cambiare; i primi due restano")
+    void aThirdOfTheSamePatternIsAFault() {
+        String arms = card("Braccia e spalle", "MONDAY", exercise("Side_Lateral_Raise", 3, 12, 60),
+                exercise("Dumbbell_Bicep_Curl", 3, 10, 60), exercise("Preacher_Curl", 3, 12, 60),
+                exercise("Standing_Biceps_Cable_Curl", 3, 12, 60), exercise("Hammer_Curls", 3, 12, 60));
+        Reading reading = CHECK.read(reply("", arms), GymBrief.fromChat(1, 60, GymPlace.FULL_GYM, null));
+
+        assertThat(CHECK.faults(reading, ALLOWED)).extracting(Fault::position, Fault::reason).containsExactly(
+                org.assertj.core.groups.Tuple.tuple(3, Reason.THIRD_OF_THE_SAME_MOVEMENT),
+                org.assertj.core.groups.Tuple.tuple(4, Reason.THIRD_OF_THE_SAME_MOVEMENT));
+    }
+
     @Test
     @DisplayName("un esercizio inventato, uno ripetuto e uno che l'atleta non vuole sono da cambiare, ognuno con il suo perché")
     void whatIsWrongIsNamed() {

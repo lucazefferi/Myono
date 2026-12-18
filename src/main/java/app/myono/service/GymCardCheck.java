@@ -105,7 +105,10 @@ public class GymCardCheck {
         TWICE_IN_THE_CARD("it is already in this card"),
         NOT_WANTED("the athlete said they do not want it"),
         /** Fuori dalle parti del corpo che l'atleta ha nominato (04/12): «una scheda per petto e braccia». */
-        OUTSIDE_THE_ZONES("it trains a part of the body the athlete did not ask for - use one for the parts they named");
+        OUTSIDE_THE_ZONES("it trains a part of the body the athlete did not ask for - use one for the parts they named"),
+        /** Il terzo dello stesso schema in una scheda (18/12): tre curl lo stesso giorno, rule B dice al più due. */
+        THIRD_OF_THE_SAME_MOVEMENT("it is the third exercise of the same movement in this card (rule B: at most two) - use"
+                + " one that trains something the card or the week is missing");
 
         private final String said;
 
@@ -377,13 +380,15 @@ public class GymCardCheck {
         List<Fault> faults = new ArrayList<>();
         for (int card = 0; card < reading.sheets().size(); card++) {
             Set<String> seen = new HashSet<>();
+            Map<CatalogExercise.Pattern, Integer> patterns = new java.util.EnumMap<>(CatalogExercise.Pattern.class);
             List<Line> lines = reading.sheets().get(card).lines();
             for (int position = 0; position < lines.size(); position++) {
                 String id = lines.get(position).id();
                 Reason reason = !known.containsKey(id) ? Reason.NOT_IN_THE_CATALOGUE
                         : reading.unwanted().contains(id) ? Reason.NOT_WANTED
                         : !seen.add(id) ? Reason.TWICE_IN_THE_CARD
-                        : outsideTheZones(reading, known.get(id)) ? Reason.OUTSIDE_THE_ZONES : null;
+                        : outsideTheZones(reading, known.get(id)) ? Reason.OUTSIDE_THE_ZONES
+                        : aThird(reading, known.get(id), patterns) ? Reason.THIRD_OF_THE_SAME_MOVEMENT : null;
                 if (reason != null) {
                     faults.add(new Fault(card, position, id, reason));
                 }
@@ -402,6 +407,20 @@ public class GymCardCheck {
             return false;
         }
         return exercise.zones().stream().noneMatch(reading.zones()::contains);
+    }
+
+    /**
+     * Whether this exercise is the third, or later, of its movement pattern in the card (18/12, Luca: «tre bicipiti stesso
+     * giorno, assurdo»). Counted as the card is read; one the athlete asked for, or picked as the only ones, stays and counts.
+     */
+    private static boolean aThird(Reading reading, CatalogExercise exercise,
+            Map<CatalogExercise.Pattern, Integer> patterns) {
+        if (exercise.pattern() == null) {
+            return false;
+        }
+        int before = patterns.merge(exercise.pattern(), 1, Integer::sum) - 1;
+        boolean chosen = reading.wanted().contains(exercise.id()) || reading.only().contains(exercise.id());
+        return before >= 2 && !chosen;
     }
 
     // ---------- gli esercizi chiesti ----------

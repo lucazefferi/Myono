@@ -34,7 +34,7 @@
 <th:block th:fragment="screen(waitId)">
     <div class="proposal-wait" role="status"
          th:classappend="${waitId != null} ? 'htmx-indicator'" th:attr="id=${waitId}">
-        <div class="proposal-wait-inner">
+        <div class="proposal-wait-inner" th:classappend="${waitId == null and planWait == true} ? 'has-ready'">
             <span class="proposal-wait-brand"><span th:replace="~{fragments/brand :: mark}"></span></span>
             <div class="proposal-wait-art" aria-hidden="true">
                 <span class="proposal-wait-orbit"><span class="proposal-wait-dot"></span></span>
@@ -53,6 +53,12 @@
                 <span th:each="n : ${#numbers.sequence(1, 4)}" th:text="${planWait == true} ? #{${'plan.wait.plan.doing.' + n}} : #{${'plan.wait.doing.' + n}}">Reading your profile</span>
             </p>
             <th:block th:if="${waitId == null}"><th:block th:replace="~{:: progress(false)}"></th:block></th:block>
+            <!--/* The notebooks of the plan (18/12, Luca: «quando una scheda è pronta fai apparire un mini taccuino [...] "scheda 1
+                 pronta" [...] e alla fine "piano pronto"»): the ones ready when the page is drawn; each poll adds the new ones
+                 at the end (readyItems, out of band), so the ones already there do not animate again. */-->
+            <ol id="proposal-ready" class="proposal-ready" th:if="${waitId == null and planWait == true}">
+                <th:block th:replace="~{:: readyItems}"></th:block>
+            </ol>
         </div>
     </div>
 </th:block>
@@ -71,15 +77,49 @@
   quale scheda (planCardNow) e l'ultima risposta «Scrivo il piano di allenamento» (planFinal). `draftProgress` manca sulla
   pagina riaperta prima che il lavoro esista: allora la barra parte da zero.
 */-->
+<th:block th:fragment="readyItems" th:with="offset=${readyOffset != null} ? ${readyOffset} : 0">
+    <!--/* The plan's other cards first, only on the page: the server wrote them at once. */-->
+    <li class="proposal-ready-item" th:each="icon, at : ${otherReady}" th:attr="data-icon=${icon}">
+        <span class="proposal-ready-note" aria-hidden="true">
+            <span class="proposal-ready-head"><span th:replace="~{fragments/icons :: icon(${icon})}"></span></span>
+            <span class="proposal-ready-line"></span><span class="proposal-ready-line"></span>
+        </span>
+        <span class="proposal-ready-label" th:text="#{plan.wait.ready.card(${at.count})}">Card 1 ready</span>
+    </li>
+    <th:block th:if="${readyFrom != null and readyTo != null and readyTo >= readyFrom}">
+        <li class="proposal-ready-item" th:each="n : ${#numbers.sequence(readyFrom, readyTo)}" data-icon="gym">
+            <span class="proposal-ready-note" aria-hidden="true">
+                <span class="proposal-ready-head"><span th:replace="~{fragments/icons :: icon('gym')}"></span></span>
+                <span class="proposal-ready-line"></span><span class="proposal-ready-line"></span>
+            </span>
+            <span class="proposal-ready-label" th:text="#{plan.wait.ready.card(${n + offset})}">Card 1 ready</span>
+        </li>
+    </th:block>
+    <li class="proposal-ready-item is-plan" th:if="${planFinal == true}">
+        <span class="proposal-ready-note" aria-hidden="true">
+            <span class="proposal-ready-head"><span th:replace="~{fragments/icons :: icon('calendar')}"></span></span>
+            <span class="proposal-ready-line"></span><span class="proposal-ready-line"></span>
+        </span>
+        <span class="proposal-ready-label" th:text="#{plan.wait.ready.plan}">Plan ready</span>
+    </li>
+</th:block>
+
+<!--/* The new notebooks of a poll, added at the end of the list (htmx takes the children of an element swapped beforeend). */-->
+<div th:fragment="readyAdded" hx-swap-oob="beforeend:#proposal-ready"><th:block th:replace="~{:: readyItems}"></th:block></div>
+
 <th:block th:fragment="progress(oob)">
     <div id="proposal-progress" class="proposal-wait-progress" th:attr="hx-swap-oob=${oob} ? 'true'"
          th:with="shown=${draftProgress != null} ? ${draftProgress} : ${T(app.myono.service.GymProgress.Shown).START}">
-        <p class="proposal-wait-step">
+        <p class="proposal-wait-step"
+           th:with="said=${shown.said()}, saying=${said != null and planFinal != true and shown.step().name() != 'WRITE'},
+                    areasSaid=${said != null and !said.areas().isEmpty()} ? ${#strings.listJoin(#messages.listMsg(said.areaKeys()), ', ')} : '',
+                    saidText=${!saying} ? '' : (${areasSaid.isEmpty()} ? #{${said.key()}} : #{${said.key()}(${areasSaid})})">
+            <!--/* The sentence of the work really being done, when the designer said one (18/12); the card being written keeps its own. */-->
             <span class="proposal-wait-step-label"
-                  th:text="${planFinal == true} ? #{plan.wait.plan.final}
+                  th:text="${saying} ? ${saidText} : (${planFinal == true} ? #{plan.wait.plan.final}
                          : (${planWait == true and shown.step().name() == 'WRITE'} ? #{plan.wait.plan.card(${planCardNow == null ? 1 : planCardNow})}
                          : (${shown.countsParts()} ? #{plan.wait.step.WRITE.parts(${shown.partsDone()}, ${shown.parts()})}
-                         : (${(runWait == true or sportWait == true) and shown.step().name() == 'WRITE'} ? #{run.wait.step.WRITE} : #{${'plan.wait.step.' + shown.step().name()}})))">Reading your profile</span>
+                         : (${(runWait == true or sportWait == true) and shown.step().name() == 'WRITE'} ? #{run.wait.step.WRITE} : #{${'plan.wait.step.' + shown.step().name()}}))))">Reading your profile</span>
             <span class="proposal-wait-percent" th:text="${planFinal == true} ? '100%' : ${shown.percent()} + '%'">0%</span>
         </p>
         <span class="ai-left-track" aria-hidden="true">
