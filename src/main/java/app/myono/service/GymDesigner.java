@@ -839,11 +839,18 @@ public class GymDesigner {
                shoulder press), choosing the variant that fits their place and records. Empty when they named none.
                EVERY ONE OF THEM IS IN THE CARDS - with one card, in that card; with more, in the card that trains its
                muscles. The server checks it.
-               WHEN THEY LIST THE EXERCISES THEY WANT, THAT LIST IS THE CARD: build it from those exercises, in the
-               right order, and add only what the session's time still needs, for the same muscles the list trains.
-               Never add a body area they did not name: a list of upper-body exercises gets no squat, no deadlift, no
-               leg or core exercise. The card's name says what the list trains ("Parte alta"), never "Total body".
-               This comes before the rules on the split and on what a full-body card needs.
+               WHEN THEY LIST THE EXERCISES THEY WANT AND SAY NOTHING ELSE ABOUT THE CARDS, THAT LIST IS THE CARD:
+               build it from those exercises, in the right order, and add only what the session's time still needs,
+               for the same muscles the list trains. Never add a body area they did not name: a list of upper-body
+               exercises gets no squat, no deadlift, no leg or core exercise. The card's name says what the list trains
+               ("Parte alta"), never "Total body". This comes before the rules on the split and on what a full-body
+               card needs.
+               BUT WHEN THEY ALSO SAY HOW THE CARDS ARE SPLIT OR WHAT THEY MUST BE ("upper lower", "push pull legs",
+               "full body", "complete", "equilibrate", "tutto il corpo"), THE LIST IS WHAT THE CARDS MUST CONTAIN, NOT
+               ALL THEY CONTAIN: build the split they ask for, complete for every area it covers - an upper/lower split
+               has lower cards with a squat, a hinge and the legs - and put each listed exercise in the card that
+               trains its muscles. A deadlift ("stacco", "deadlift") is a hinge of the legs and the back: it goes in a
+               lower or full-body card. The split they write wins over the split chosen in the form.
             7c. "zones": the parts of the body the athlete LIMITS the cards to, when they name them ("una scheda solo per
                petto e braccia", "oggi solo gambe"), as these words: CHEST, BACK, SHOULDERS, ARMS, LEGS, GLUTES, ABS,
                NECK. "Gambe" is LEGS and GLUTES; "parte alta" is CHEST, BACK, SHOULDERS and ARMS; "core" is ABS. Empty

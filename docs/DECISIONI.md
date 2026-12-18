@@ -678,6 +678,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-16 (8) — Il test di corsa è il test e basta: 2,5 o 5 km dalla fascia, riscaldamento libero non registrato, la registrazione si ferma alla distanza e il tempo è il risultato
 - 2026-12-16 (9) — Il riquadro di «Nuovo piano» capisce «mai»: «Domenica mai palestra» metteva la palestra ogni domenica
 - 2026-12-16 (10) — Le schede del piano sono nella proposta: le palestre di Myono scritte durante l'attesa, corsa e Hyrox come la scheda salvata
+- 2026-12-18 (3) — Gli esercizi elencati accanto a una divisione si aggiungono alle schede, non sono le schede: «upper lower» con lo stacco ha le gambe
 - 2026-12-16 (11) — Bento per tutti: lo stile predefinito, e chi era in Galassia passa a Bento
 - 2026-12-13 (1) — La mappa dei muscoli è il disegno di Luca: piatta sulla carta dal verde salvia al rosso, striata in grande al tocco
 - 2026-12-13 (2) — Le figure piatte della mappa hanno un nome nuovo: il telefono teneva la sagoma bianca di prima sotto i muscoli nuovi
@@ -62906,3 +62907,23 @@ sotto»*.
   triangolo della sua carta, al posto del numero, come un test dal 06/11 (`WeekAtAGlance.Day.soloRace`); sotto non si ripete.
   Con una seduta quel giorno il cerchio resta della seduta, e la gara sta sotto come prima. La settimana di `/planned` ha il
   giorno scritto sopra il cerchio, e resta com'è. `TodayCarouselTest.aRaceTodayIsNotRest`, `TheDatesTheyMarkedTest`.
+
+## 2026-12-18 (3) — Gli esercizi elencati accanto a una divisione si aggiungono alle schede, non sono le schede: «upper lower» con lo stacco ha le gambe
+
+Luca, in «Nuovo piano» con *«Schede equilibrate upper lower complete, Metti deadlift, trazioni, alzate laterali ai cavi, bicipiti
+con manubri e tricipiti con cavo alto, sempre un esercizio di addome a inizio scheda»* e la proposta con tre «Parte alta»,
+senza stacco e senza gambe: *«Continua a non immettere esercizi gambe, ho già provate due o tre volte»*.
+
+- **La causa**: la regola 7b del coach delle schede (04/12, il tester con cinque esercizi della parte alta e una «Total body» in
+  risposta) dice che una lista di esercizi voluti è la scheda, senza parti del corpo che l'atleta non ha nominato - «niente
+  squat, niente stacco, niente gambe». Il coach ha letto la lista come la scheda e ha lasciato fuori anche lo stacco, che pure
+  era nominato, perché la regola lo vietava; e la regola veniva prima di quella sulla divisione.
+- **La regola nuova** (`GymDesigner.CONTRACT`, 7b): la lista è la scheda solo quando l'atleta elenca esercizi e non dice
+  altro delle schede. Quando dice anche come dividerle o che le vuole complete («upper lower», «push pull legs», «full body»,
+  «complete», «equilibrate»), la lista è quello che le schede devono avere, non tutto quello che hanno: la divisione chiesta si
+  fa completa, con le gambe nelle schede della parte bassa, e ogni esercizio della lista va nella scheda che allena i suoi
+  muscoli. Lo stacco è delle gambe e della schiena, e va in una scheda della parte bassa o total body. La divisione scritta
+  vince su quella scelta nel modulo. Vale per lo scheletro, che legge le stesse regole, quindi per i piani e per «Nuova scheda».
+- **Cosa non si fa**: un controllo di Java sulle gambe. Che una scheda «parte bassa» ci sia è un giudizio sulla divisione, e
+  Java controlla solo i fatti (gli esercizi voluti ci sono, ognuno una volta, nelle zone chieste). Lo stacco, una volta letto
+  fra i voluti, lo mette comunque Java se il coach lo dimentica. `TheAskedExercisesAreInTheCardTest`.

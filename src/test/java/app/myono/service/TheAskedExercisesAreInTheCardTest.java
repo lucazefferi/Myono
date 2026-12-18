@@ -166,7 +166,11 @@ class TheAskedExercisesAreInTheCardTest {
 
         ArgumentCaptor<String> system = ArgumentCaptor.forClass(String.class);
         verify(client.prompt().options(any()), atLeastOnce()).system(system.capture());
-        assertThat(system.getValue()).contains("\"wanted\"").contains("THAT LIST IS THE CARD");
+        assertThat(system.getValue()).contains("\"wanted\"").contains("THAT LIST IS THE CARD")
+                // Luca, 18/12: «Schede equilibrate upper lower complete, Metti deadlift, trazioni [...]» gave three upper-body
+                // cards and no deadlift - «Continua a non immettere esercizi gambe». A list beside a split is what the cards
+                // must contain, not all they contain.
+                .contains("THE LIST IS WHAT THE CARDS MUST CONTAIN").contains("has lower cards with a squat");
         ArgumentCaptor<ChatOptions.Builder<?>> options = ArgumentCaptor.forClass(ChatOptions.Builder.class);
         verify(client.prompt(), atLeastOnce()).options(options.capture());
         // Le chiamate con null sono quelle della verifica qui sopra, che passa anche lei da options(any()).
