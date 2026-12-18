@@ -53,6 +53,12 @@
                 <span th:each="n : ${#numbers.sequence(1, 4)}" th:text="${planWait == true} ? #{${'plan.wait.plan.doing.' + n}} : #{${'plan.wait.doing.' + n}}">Reading your profile</span>
             </p>
             <th:block th:if="${waitId == null}"><th:block th:replace="~{:: progress(false)}"></th:block></th:block>
+            <!--/* The notebooks of the plan (18/12, Luca: «quando una scheda è pronta fai apparire un mini taccuino [...] "scheda 1
+                 pronta" [...] e alla fine "piano pronto"»): the ones ready when the page is drawn; each poll adds the new ones
+                 at the end (readyItems, out of band), so the ones already there do not animate again. */-->
+            <ol id="proposal-ready" class="proposal-ready" th:if="${waitId == null and planWait == true}">
+                <th:block th:replace="~{:: readyItems}"></th:block>
+            </ol>
         </div>
     </div>
 </th:block>
@@ -71,6 +77,28 @@
   quale scheda (planCardNow) e l'ultima risposta «Scrivo il piano di allenamento» (planFinal). `draftProgress` manca sulla
   pagina riaperta prima che il lavoro esista: allora la barra parte da zero.
 */-->
+<th:block th:fragment="readyItems">
+    <th:block th:if="${readyFrom != null and readyTo != null and readyTo >= readyFrom}">
+        <li class="proposal-ready-item" th:each="n : ${#numbers.sequence(readyFrom, readyTo)}">
+            <span class="proposal-ready-note" aria-hidden="true">
+                <span class="proposal-ready-head"><span th:replace="~{fragments/icons :: icon('gym')}"></span></span>
+                <span class="proposal-ready-line"></span><span class="proposal-ready-line"></span><span class="proposal-ready-line"></span>
+            </span>
+            <span class="proposal-ready-label" th:text="#{plan.wait.ready.card(${n})}">Card 1 ready</span>
+        </li>
+    </th:block>
+    <li class="proposal-ready-item is-plan" th:if="${planFinal == true}">
+        <span class="proposal-ready-note" aria-hidden="true">
+            <span class="proposal-ready-head"><span th:replace="~{fragments/icons :: icon('calendar')}"></span></span>
+            <span class="proposal-ready-line"></span><span class="proposal-ready-line"></span><span class="proposal-ready-line"></span>
+        </span>
+        <span class="proposal-ready-label" th:text="#{plan.wait.ready.plan}">Plan ready</span>
+    </li>
+</th:block>
+
+<!--/* The new notebooks of a poll, added at the end of the list (htmx takes the children of an element swapped beforeend). */-->
+<div th:fragment="readyAdded" hx-swap-oob="beforeend:#proposal-ready"><th:block th:replace="~{:: readyItems}"></th:block></div>
+
 <th:block th:fragment="progress(oob)">
     <div id="proposal-progress" class="proposal-wait-progress" th:attr="hx-swap-oob=${oob} ? 'true'"
          th:with="shown=${draftProgress != null} ? ${draftProgress} : ${T(app.myono.service.GymProgress.Shown).START}">

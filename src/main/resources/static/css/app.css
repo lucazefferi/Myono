@@ -22684,6 +22684,19 @@ details.plan-create-exercise-card[data-block-kind][open] {
   border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface-2);
   animation: proposal-wait-float 3s ease-in-out infinite; }
 .proposal-wait-head { display: flex; justify-content: center; color: var(--accent-text); }
+/* The notebooks of the plan's wait (18/12, Luca: «un mini taccuino [...] "scheda 1 pronta"»): the big card small, one per card
+   ready, then «Piano pronto»; each comes in once, when it is added. */
+.proposal-ready { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin: 24px 0 0; padding: 0; list-style: none; }
+.proposal-ready-item { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 88px;
+  animation: proposal-ready-in var(--motion-in) var(--ease-snap) both; }
+.proposal-ready-note { display: flex; flex-direction: column; gap: 4px; width: 48px; padding: 8px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); }
+.proposal-ready-head { display: flex; justify-content: center; color: var(--accent-text); }
+.proposal-ready-head .ico { display: block; width: 16px; height: 16px; }
+.proposal-ready-line { height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 55%, transparent); }
+.proposal-ready-item.is-plan .proposal-ready-note { border-color: var(--accent); }
+.proposal-ready-label { font-size: 12px; line-height: 16px; text-align: center; color: var(--ink); }
+@keyframes proposal-ready-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
 .proposal-wait-head .ico { display: block; width: 24px; height: 24px; }
 .proposal-wait-row { display: flex; align-items: center; gap: 8px; height: 12px; }
 .proposal-wait-thumb { flex: none; width: 12px; height: 12px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 18%, transparent); }
@@ -22733,7 +22746,7 @@ details.plan-create-exercise-card[data-block-kind][open] {
 @keyframes proposal-wait-line-5 { 0%, 60% { transform: scaleX(0); opacity: 1; } 70%, 88% { transform: scaleX(1); opacity: 1; } 96%, 100% { transform: scaleX(1); opacity: 0; } }
 @keyframes proposal-wait-tick-5 { 0%, 70% { transform: scale(0) rotate(45deg); opacity: 0; } 74%, 88% { transform: scale(1) rotate(45deg); opacity: 1; } 96%, 100% { transform: scale(1) rotate(45deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .proposal-wait, .proposal-wait-orbit, .proposal-wait-card, .proposal-wait-line, .proposal-wait-tick,
+  .proposal-wait, .proposal-wait-orbit, .proposal-wait-card, .proposal-wait-line, .proposal-wait-tick, .proposal-ready-item,
   .proposal-wait-doing > span { animation: none; }
   .proposal-wait-progress .ai-left-fill { transition: none; }
   .proposal-wait-line { transform: none; }

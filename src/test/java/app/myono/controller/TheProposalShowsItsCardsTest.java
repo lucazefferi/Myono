@@ -114,18 +114,24 @@ class TheProposalShowsItsCardsTest {
         assertThat(waiting.getAttribute("planCardNow")).as("«Scrivo la scheda 1»").isEqualTo(1);
         var polled = new MockHttpServletResponse();
         var writing = new ExtendedModelMap();
-        assertThat(controller.proposalCards(null, session, writing, polled))
+        assertThat(controller.proposalCards(null, null, session, writing, polled))
                 .isEqualTo("training/plan-proposal-wait :: polled");
         assertThat(writing.getAttribute("planFinal")).isNull();
 
         runTheJobs();
         var last = new ExtendedModelMap();
-        assertThat(controller.proposalCards(null, session, last, new MockHttpServletResponse()))
+        assertThat(controller.proposalCards(null, null, session, last, new MockHttpServletResponse()))
                 .as("the cards are there: «Scrivo il piano di allenamento» before the proposal")
                 .isEqualTo("training/plan-proposal-wait :: polled");
         assertThat(last.getAttribute("planFinal")).isEqualTo(true);
+        // Luca, 18/12: «quando una scheda è pronta fai apparire un mini taccuino [...] "scheda 1 pronta" [...] e alla fine
+        // "piano pronto"». The poll says how many notebooks the page already has; the answer adds only the new ones.
+        assertThat(writing.getAttribute("readyFrom")).isEqualTo(1);
+        assertThat(writing.getAttribute("readyTo")).as("nothing ready while it is written").isEqualTo(0);
+        assertThat(last.getAttribute("readyFrom")).isEqualTo(1);
+        assertThat(last.getAttribute("readyTo")).as("the three gym cards of the plan are ready").isEqualTo(3);
         var reload = new MockHttpServletResponse();
-        assertThat(controller.proposalCards("", session, new ExtendedModelMap(), reload)).isNull();
+        assertThat(controller.proposalCards("", null, session, new ExtendedModelMap(), reload)).isNull();
         assertThat(reload.getHeader("HX-Refresh")).isEqualTo("true");
 
         var shown = new ExtendedModelMap();
@@ -178,6 +184,20 @@ class TheProposalShowsItsCardsTest {
         assertThat(queued).as("not written a third time").isEmpty();
         verify(gymBuilder, times(1)).draftForAPlan(eq(ATHLETE), anyInt(), any(), any());
         verify(book, never()).create(any(), any());
+    }
+
+    @Test
+    @DisplayName("the notebooks: a card is ready when its parts are; all of them when the job is done")
+    void theCardsReady() {
+        var write = app.myono.service.GymProgress.Step.WRITE;
+        assertThat(PlanBookController.cardsReady(new app.myono.service.GymProgress.Shown(write, 40, 0, 3), 3, false))
+                .isZero();
+        assertThat(PlanBookController.cardsReady(new app.myono.service.GymProgress.Shown(write, 60, 2, 3), 3, false))
+                .isEqualTo(2);
+        assertThat(PlanBookController.cardsReady(new app.myono.service.GymProgress.Shown(write, 50, 1, 2), 1, false))
+                .as("one card in two halves: not ready with one half").isZero();
+        assertThat(PlanBookController.cardsReady(new app.myono.service.GymProgress.Shown(write, 90, 1, 2), 3, true))
+                .as("done: every card").isEqualTo(3);
     }
 
     @Test

@@ -681,6 +681,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-18 (3) — Gli esercizi elencati accanto a una divisione si aggiungono alle schede, non sono le schede: «upper lower» con lo stacco ha le gambe
 - 2026-12-18 (4) — Proposta del piano: la foto di un esercizio si apre nel suo foglio, «Rifai solo le schede palestra», e una scheda rimasta corta si completa
 - 2026-12-18 (5) — Tre curl nella stessa scheda: il terzo esercizio dello stesso movimento si fa cambiare, come un esercizio sbagliato
+- 2026-12-18 (6) — Nell'attesa del piano un taccuino per ogni scheda pronta, e alla fine «Piano pronto»
 - 2026-12-16 (11) — Bento per tutti: lo stile predefinito, e chi era in Galassia passa a Bento
 - 2026-12-13 (1) — La mappa dei muscoli è il disegno di Luca: piatta sulla carta dal verde salvia al rosso, striata in grande al tocco
 - 2026-12-13 (2) — Le figure piatte della mappa hanno un nome nuovo: il telefono teneva la sagoma bianca di prima sotto i muscoli nuovi
@@ -62973,3 +62974,22 @@ ChatGPT gratis?»*.
   pezzi in parallelo (lo scheletro a ragionamento basso, poi una chiamata per scheda o per mezza scheda a medio), mentre una
   chiamata sola per la settimana ne chiedeva 44-83. Ogni pezzo vede lo scheletro ma non gli esercizi degli altri pezzi. È una
   scelta di Luca fra il tempo d'attesa e la scheda pensata tutta insieme. `GymCardCheckTest.aThirdOfTheSamePatternIsAFault`.
+
+## 2026-12-18 (6) — Nell'attesa del piano un taccuino per ogni scheda pronta, e alla fine «Piano pronto»
+
+Luca, alla scelta fra una chiamata sola che pensa tutte le schede (più lenta) e le schede che compaiono mentre si scrivono:
+*«Fai 2, in animazione di attesa quando una scheda è pronta fai apparire un mini taccuino (uguale a icona grossa che c'è ora in
+animazione attesa) con scritto tipo "scheda 1 pronta" poi appare il secondo taccuino "scheda 2 pronta" e alla fine "piano
+pronto"»*.
+
+- **Cosa si vede**: sotto la barra dell'attesa del piano, un taccuino piccolo - la carta grande dell'animazione, in piccolo, con
+  la sagoma della palestra - per ogni scheda pronta, con «Scheda N pronta», e alla fine quello del piano con il calendario e
+  «Piano pronto», con il bordo nell'accento. Ognuno entra una volta, quando arriva.
+- **Come**: una scheda è pronta quando le sue parti sono scritte (`PlanBookController.cardsReady`: le parti fatte contano sulle
+  schede, una scheda in due metà con tutte e due), tutte quando il lavoro è finito. Il poller dice quanti taccuini la pagina ha
+  già (`/piani/proposta/schede?pronte=N`), e la risposta aggiunge in fondo alla lista solo quelli nuovi
+  (`proposal-wait :: readyAdded`, fuori banda `beforeend`): riscritta intera a ogni giro, la lista avrebbe rifatto l'entrata di
+  tutti ogni due secondi.
+- **Cosa non cambia**: le schede si scrivono a pezzi in parallelo come dal 05/12, e la proposta si apre quando sono pronte
+  tutte. La chiamata sola che pensa tutte le schede insieme resta un'idea non scelta. `TheWaitShowsTheCardsReadyTest`,
+  `TheProposalShowsItsCardsTest.theCardsReady`.

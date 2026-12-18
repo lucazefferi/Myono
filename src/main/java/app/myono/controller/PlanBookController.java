@@ -625,6 +625,8 @@ public class PlanBookController {
                 model.addAttribute("planWait", true);
                 model.addAttribute("draftProgress", cards.get().progress());
                 model.addAttribute("planCardNow", cardNow(cards.get().progress(), cards.get().brief().count()));
+                model.addAttribute("readyFrom", 1);
+                model.addAttribute("readyTo", cardsReady(cards.get().progress(), cards.get().brief().count(), false));
                 return "training/plan-proposal-wait";
             }
             pending = pending.withDrafted(cards.get().draft());
@@ -650,6 +652,7 @@ public class PlanBookController {
      */
     @GetMapping("/piani/proposta/schede")
     public String proposalCards(@RequestParam(name = "fine", required = false) String last,
+            @RequestParam(name = "pronte", required = false) Integer shownBefore,
             jakarta.servlet.http.HttpSession session, Model model, jakarta.servlet.http.HttpServletResponse response) {
         UUID userId = currentUser.get().id();
         PendingPlan pending = proposals == null ? null : pendingOf(session, userId);
@@ -659,6 +662,10 @@ public class PlanBookController {
                 : cardDrafts.peek(userId);
         if (job.isPresent()) {
             model.addAttribute("planWait", true);
+            // The notebooks the page has not shown yet (18/12): the poll says how many it has.
+            int before = shownBefore == null || shownBefore < 0 ? 0 : shownBefore;
+            model.addAttribute("readyFrom", before + 1);
+            model.addAttribute("readyTo", cardsReady(job.get().progress(), job.get().brief().count(), job.get().done()));
             // The cards are there: the last words, «Scrivo il piano di allenamento», while the proposal is drawn (Luca, 16/12).
             if (job.get().done()) {
                 model.addAttribute("planFinal", true);
@@ -711,6 +718,21 @@ public class PlanBookController {
         session.setAttribute(PENDING, new PendingPlan(pending.userId(), request, pending.draft(), pending.note(),
                 pending.cards(), pending.fromEvent()));
         return "redirect:/piani/proposta";
+    }
+
+    /**
+     * How many of the cards are ready, for the notebooks of the waiting screen (18/12, Luca: «quando una scheda è pronta fai
+     * apparire un mini taccuino»): the parts written count towards the cards, a card in two halves is ready with both, and a
+     * finished job has them all.
+     */
+    static int cardsReady(app.myono.service.GymProgress.Shown shown, int cards, boolean done) {
+        if (done) {
+            return cards;
+        }
+        if (shown.parts() <= 0) {
+            return 0;
+        }
+        return Math.min(cards, shown.partsDone() * cards / shown.parts());
     }
 
     /**

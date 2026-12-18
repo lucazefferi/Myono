@@ -21,13 +21,16 @@
     <noscript><a class="btn btn-secondary" th:href="@{/piani/proposta}" th:text="#{trainingPlan.proposal.wait.reload}">Reload</a></noscript>
 </main>
 
+<!--/* The poll says how many notebooks the page has (pronte), so the answer adds only the new ones (18/12). */-->
 <span th:fragment="poll" id="plan-proposal-poll" class="plan-create-poll" aria-hidden="true"
-      th:hx-get="${planFinal == true} ? @{/piani/proposta/schede(fine='')} : @{/piani/proposta/schede}"
+      th:with="shownNow=${readyTo != null and readyTo > 0} ? ${readyTo} : 0"
+      th:hx-get="${planFinal == true} ? @{/piani/proposta/schede(fine='')} : @{/piani/proposta/schede(pronte=${shownNow})}"
       th:attr="hx-trigger=${planFinal == true} ? 'load delay:1s' : 'load delay:2s'" hx-target="this" hx-swap="outerHTML"></span>
 
 <th:block th:fragment="polled">
     <th:block th:replace="~{training/plan-proposal-wait :: poll}"></th:block>
     <th:block th:replace="~{fragments/proposal-wait :: progress(true)}"></th:block>
+    <div th:replace="~{fragments/proposal-wait :: readyAdded}"></div>
 </th:block>
 </body>
 </html>
