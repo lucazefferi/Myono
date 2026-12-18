@@ -36,6 +36,28 @@ class TheWaitShowsTheCardsReadyTest {
         assertThat(page).contains("/piani/proposta/schede?pronte=1");
     }
 
+    /**
+     * Luca, 18/12: <i>«E per schede di altre discipline ovviamente»</i>. The plan's running and Hyrox cards are written by the
+     * server at once: their notebooks are there from the start, each with its discipline, and the gym ones count after them.
+     */
+    @Test
+    @DisplayName("le schede delle altre discipline hanno il loro taccuino da subito, con la loro sagoma; la palestra conta dopo")
+    void theOtherDisciplinesCountFirst() {
+        Map<String, Object> model = waiting(1, 1, false);
+        model.put("otherReady", java.util.List.of("sport-running", "sport-hyrox"));
+        model.put("readyOffset", 2);
+        String list = TemplatePages.element(TemplatePages.main("training/plan-proposal-wait", model), "id=\"proposal-ready\"");
+        assertThat(list).containsPattern("(?s)data-icon=\"sport-running\".*?Scheda 1 pronta.*?data-icon=\"sport-hyrox\".*?Scheda 2 pronta"
+                + ".*?data-icon=\"gym\".*?Scheda 3 pronta");
+        assertThat(TemplatePages.main("training/plan-proposal-wait", model)).contains("pronte=1&amp;altre=2");
+
+        Map<String, Object> polled = waiting(2, 3, false);
+        polled.put("readyOffset", 2);
+        assertThat(TemplatePages.view("training/plan-proposal-wait :: polled", polled))
+                .contains("Scheda 4 pronta").contains("Scheda 5 pronta").doesNotContain("Scheda 3 pronta")
+                .doesNotContain("data-icon=\"sport-running\"");
+    }
+
     @Test
     @DisplayName("un giro aggiunge solo i taccuini nuovi, in fondo, e alla fine «Piano pronto»")
     void aPollAddsOnlyTheNewOnes() {

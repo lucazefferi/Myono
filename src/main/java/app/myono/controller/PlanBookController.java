@@ -627,6 +627,12 @@ public class PlanBookController {
                 model.addAttribute("planCardNow", cardNow(cards.get().progress(), cards.get().brief().count()));
                 model.addAttribute("readyFrom", 1);
                 model.addAttribute("readyTo", cardsReady(cards.get().progress(), cards.get().brief().count(), false));
+                // The plan's other cards (running, Hyrox...), written by the server at once: their notebooks are there from the
+                // start, and the gym ones count after them (18/12, Luca: «E per schede di altre discipline ovviamente»).
+                List<String> others = proposal.runCards().stream()
+                        .map(card -> app.myono.model.SportType.iconFor(card.sport().name())).toList();
+                model.addAttribute("otherReady", others);
+                model.addAttribute("readyOffset", others.size());
                 return "training/plan-proposal-wait";
             }
             pending = pending.withDrafted(cards.get().draft());
@@ -653,6 +659,7 @@ public class PlanBookController {
     @GetMapping("/piani/proposta/schede")
     public String proposalCards(@RequestParam(name = "fine", required = false) String last,
             @RequestParam(name = "pronte", required = false) Integer shownBefore,
+            @RequestParam(name = "altre", required = false) Integer others,
             jakarta.servlet.http.HttpSession session, Model model, jakarta.servlet.http.HttpServletResponse response) {
         UUID userId = currentUser.get().id();
         PendingPlan pending = proposals == null ? null : pendingOf(session, userId);
@@ -665,6 +672,7 @@ public class PlanBookController {
             // The notebooks the page has not shown yet (18/12): the poll says how many it has.
             int before = shownBefore == null || shownBefore < 0 ? 0 : shownBefore;
             model.addAttribute("readyFrom", before + 1);
+            model.addAttribute("readyOffset", others == null ? 0 : Math.max(0, others.intValue()));
             model.addAttribute("readyTo", cardsReady(job.get().progress(), job.get().brief().count(), job.get().done()));
             // The cards are there: the last words, «Scrivo il piano di allenamento», while the proposal is drawn (Luca, 16/12).
             if (job.get().done()) {

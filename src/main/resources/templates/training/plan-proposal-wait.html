@@ -23,8 +23,8 @@
 
 <!--/* The poll says how many notebooks the page has (pronte), so the answer adds only the new ones (18/12). */-->
 <span th:fragment="poll" id="plan-proposal-poll" class="plan-create-poll" aria-hidden="true"
-      th:with="shownNow=${readyTo != null and readyTo > 0} ? ${readyTo} : 0"
-      th:hx-get="${planFinal == true} ? @{/piani/proposta/schede(fine='')} : @{/piani/proposta/schede(pronte=${shownNow})}"
+      th:with="shownNow=${readyTo != null and readyTo > 0} ? ${readyTo} : 0, others=${readyOffset != null} ? ${readyOffset} : 0"
+      th:hx-get="${planFinal == true} ? @{/piani/proposta/schede(fine='')} : @{/piani/proposta/schede(pronte=${shownNow}, altre=${others})}"
       th:attr="hx-trigger=${planFinal == true} ? 'load delay:1s' : 'load delay:2s'" hx-target="this" hx-swap="outerHTML"></span>
 
 <th:block th:fragment="polled">

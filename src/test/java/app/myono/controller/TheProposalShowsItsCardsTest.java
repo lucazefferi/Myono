@@ -112,15 +112,17 @@ class TheProposalShowsItsCardsTest {
                 .isEqualTo("training/plan-proposal-wait");
         assertThat(waiting.getAttribute("planWait")).isEqualTo(true);
         assertThat(waiting.getAttribute("planCardNow")).as("«Scrivo la scheda 1»").isEqualTo(1);
+        assertThat(waiting.getAttribute("otherReady")).as("no running card in this plan").isEqualTo(List.of());
+        assertThat(waiting.getAttribute("readyOffset")).isEqualTo(0);
         var polled = new MockHttpServletResponse();
         var writing = new ExtendedModelMap();
-        assertThat(controller.proposalCards(null, null, session, writing, polled))
+        assertThat(controller.proposalCards(null, null, null, session, writing, polled))
                 .isEqualTo("training/plan-proposal-wait :: polled");
         assertThat(writing.getAttribute("planFinal")).isNull();
 
         runTheJobs();
         var last = new ExtendedModelMap();
-        assertThat(controller.proposalCards(null, null, session, last, new MockHttpServletResponse()))
+        assertThat(controller.proposalCards(null, null, null, session, last, new MockHttpServletResponse()))
                 .as("the cards are there: «Scrivo il piano di allenamento» before the proposal")
                 .isEqualTo("training/plan-proposal-wait :: polled");
         assertThat(last.getAttribute("planFinal")).isEqualTo(true);
@@ -131,7 +133,7 @@ class TheProposalShowsItsCardsTest {
         assertThat(last.getAttribute("readyFrom")).isEqualTo(1);
         assertThat(last.getAttribute("readyTo")).as("the three gym cards of the plan are ready").isEqualTo(3);
         var reload = new MockHttpServletResponse();
-        assertThat(controller.proposalCards("", null, session, new ExtendedModelMap(), reload)).isNull();
+        assertThat(controller.proposalCards("", null, null, session, new ExtendedModelMap(), reload)).isNull();
         assertThat(reload.getHeader("HX-Refresh")).isEqualTo("true");
 
         var shown = new ExtendedModelMap();

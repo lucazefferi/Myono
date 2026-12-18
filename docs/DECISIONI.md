@@ -62990,6 +62990,11 @@ pronto"»*.
   già (`/piani/proposta/schede?pronte=N`), e la risposta aggiunge in fondo alla lista solo quelli nuovi
   (`proposal-wait :: readyAdded`, fuori banda `beforeend`): riscritta intera a ogni giro, la lista avrebbe rifatto l'entrata di
   tutti ogni due secondi.
+- **Piccoli, e per ogni disciplina** (Luca, viste le catture: *«Anche più piccolo [...] in modo che stia tutto in una
+  schermata. E per schede di altre discipline ovviamente»*): un taccuino da 32 punti con la scritta da 10, e su uno schermo basso
+  (sotto i 760 punti) il disegno grande si stringe, così sette taccuini stanno con lui in un telefono da 667. Le schede di corsa,
+  trail o Hyrox del piano le scrive il server subito (`PlanProposals.runCards`): i loro taccuini ci sono dall'inizio, con la loro
+  sagoma, e le palestre contano dopo di loro (il poller porta anche `altre=N`).
 - **Cosa non cambia**: le schede si scrivono a pezzi in parallelo come dal 05/12, e la proposta si apre quando sono pronte
   tutte. La chiamata sola che pensa tutte le schede insieme resta un'idea non scelta. `TheWaitShowsTheCardsReadyTest`,
   `TheProposalShowsItsCardsTest.theCardsReady`.

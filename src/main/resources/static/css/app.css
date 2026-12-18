@@ -22686,17 +22686,24 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .proposal-wait-head { display: flex; justify-content: center; color: var(--accent-text); }
 /* The notebooks of the plan's wait (18/12, Luca: «un mini taccuino [...] "scheda 1 pronta"»): the big card small, one per card
    ready, then «Piano pronto»; each comes in once, when it is added. */
-.proposal-ready { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin: 24px 0 0; padding: 0; list-style: none; }
-.proposal-ready-item { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 88px;
+/* Small, so the whole wait stays on one screen (Luca: «anche più piccolo [...] in modo che stia tutto in una schermata»). */
+.proposal-ready { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.proposal-ready-item { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 56px;
   animation: proposal-ready-in var(--motion-in) var(--ease-snap) both; }
-.proposal-ready-note { display: flex; flex-direction: column; gap: 4px; width: 48px; padding: 8px;
-  border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); }
+.proposal-ready-note { display: flex; flex-direction: column; gap: 4px; width: 32px; padding: 4px;
+  border: 1px solid var(--line); border-radius: 4px; background: var(--surface-2); }
 .proposal-ready-head { display: flex; justify-content: center; color: var(--accent-text); }
-.proposal-ready-head .ico { display: block; width: 16px; height: 16px; }
-.proposal-ready-line { height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 55%, transparent); }
+.proposal-ready-head .ico { display: block; width: 12px; height: 12px; }
+.proposal-ready-line { height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 55%, transparent); }
 .proposal-ready-item.is-plan .proposal-ready-note { border-color: var(--accent); }
-.proposal-ready-label { font-size: 12px; line-height: 16px; text-align: center; color: var(--ink); }
+.proposal-ready-label { font-size: 10px; line-height: 12px; text-align: center; color: var(--ink); }
 @keyframes proposal-ready-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+/* On a short phone the big drawing shrinks, so the notebooks stay on the screen with it (a 667-point screen went 2 over). */
+@media (max-height: 760px) {
+  .proposal-wait-inner.has-ready { gap: 8px; }
+  .proposal-wait-inner.has-ready .proposal-wait-art { width: 160px; height: 160px; margin: 0; }
+  .proposal-wait-inner.has-ready .proposal-wait-card { scale: .75; }
+}
 .proposal-wait-head .ico { display: block; width: 24px; height: 24px; }
 .proposal-wait-row { display: flex; align-items: center; gap: 8px; height: 12px; }
 .proposal-wait-thumb { flex: none; width: 12px; height: 12px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 18%, transparent); }
