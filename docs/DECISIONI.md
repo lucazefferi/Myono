@@ -682,6 +682,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-18 (4) — Proposta del piano: la foto di un esercizio si apre nel suo foglio, «Rifai solo le schede palestra», e una scheda rimasta corta si completa
 - 2026-12-18 (5) — Tre curl nella stessa scheda: il terzo esercizio dello stesso movimento si fa cambiare, come un esercizio sbagliato
 - 2026-12-18 (6) — Nell'attesa del piano un taccuino per ogni scheda pronta, e alla fine «Piano pronto»
+- 2026-12-18 (7) — Nell'attesa delle schede la riga sopra la barra dice il lavoro vero: il profilo, i dolori, le indicazioni, le correzioni
 - 2026-12-16 (11) — Bento per tutti: lo stile predefinito, e chi era in Galassia passa a Bento
 - 2026-12-13 (1) — La mappa dei muscoli è il disegno di Luca: piatta sulla carta dal verde salvia al rosso, striata in grande al tocco
 - 2026-12-13 (2) — Le figure piatte della mappa hanno un nome nuovo: il telefono teneva la sagoma bianca di prima sotto i muscoli nuovi
@@ -62998,3 +62999,22 @@ pronto"»*.
 - **Cosa non cambia**: le schede si scrivono a pezzi in parallelo come dal 05/12, e la proposta si apre quando sono pronte
   tutte. La chiamata sola che pensa tutte le schede insieme resta un'idea non scelta. `TheWaitShowsTheCardsReadyTest`,
   `TheProposalShowsItsCardsTest.theCardsReady`.
+
+## 2026-12-18 (7) — Nell'attesa delle schede la riga sopra la barra dice il lavoro vero: il profilo, i dolori, le indicazioni, le correzioni
+
+Luca, sull'attesa: *«Possiamo anche da spiegare al modello quello che sta facendo, tipo "leggo il tuo profilo" "verifico i tuoi
+infortuni" "leggo le tue indicazioni" ecc, che ne pensi? Così fa capire all'utente che c'è lavoro dietro e l'attesa è
+motivata»*, e poi *«Fallo subito»*.
+
+- **Cosa si vede**: la riga sopra la barra, una frase che cambia: «Leggo il tuo profilo e i tuoi allenamenti», «Tengo conto di
+  dolori e infortuni: ginocchio» (solo con un dolore o un infortunio che toglie esercizi, con le zone nella lingua della
+  pagina), «Leggo le tue indicazioni» (solo con parole scritte o esercizi scelti), «Imposto la settimana» (più schede) o
+  «Imposto la scheda» (una in due metà), poi «Scrivo la scheda N» come prima, «Controllo ogni dettaglio», e solo se succede
+  «Sostituisco un esercizio che non puoi fare», «Completo una scheda rimasta corta», «Aggiungo gli esercizi che hai chiesto».
+- **Come**: le dice `GymDesigner` mentre fa la cosa (`GymProgress.say`), mai a tempo; ognuna resta almeno 2,5 secondi
+  (`GymProgress.SAID_FOR`), e quella dopo aspetta il suo turno. Una riga sola che cambia, non un elenco. Le zone vengono dal
+  filtro del catalogo (`GymCatalogue.Allowed.minded`). Mentre scrive una scheda e alla fine del piano la riga dice il passo, come
+  prima.
+- **Cosa non cambia**: le schede di corsa e degli altri sport, che non passano da `GymDesigner`, tengono le frasi dei passi.
+  `GymProgressTest.theSentencesAreTheWorkDone`, `ACardLeftShortIsCompletedTest.theDesignerSaysWhatItDoes`,
+  `TheWaitSaysTheWorkDoneTest`.

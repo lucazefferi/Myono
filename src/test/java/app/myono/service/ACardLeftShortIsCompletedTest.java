@@ -139,4 +139,33 @@ class ACardLeftShortIsCompletedTest {
         verify(client.prompt().options(any()).system(anyString()), atLeastOnce()).user(users.capture());
         assertThat(users.getAllValues().get(users.getAllValues().size() - 1)).contains("TOO SHORT");
     }
+
+    /**
+     * Luca, 18/12: <i>«"leggo il tuo profilo" "verifico i tuoi infortuni" "leggo le tue indicazioni" ecc»</i>. The designer
+     * says each thing as it does it, and only the things it does: the pain only with a pain, the words only with words.
+     */
+    @Test
+    @DisplayName("il designer dice quello che fa davvero, e solo quello")
+    void theDesignerSaysWhatItDoes() {
+        when(pains.openFor(ATHLETE)).thenReturn(List.of(new PainReportRepository.PainReport(app.myono.model.BodyArea.KNEE,
+                app.myono.model.BodyArea.Side.LEFT, 7, LocalDate.of(2026, 12, 1), null)));
+        answering(card(List.of(), BENCH, ROW, PULLDOWN, RAISE, PRESS));
+        GymProgress progress = new GymProgress(System::nanoTime, false);
+
+        GymDraft draft = GymProgress.during(progress,
+                () -> designer.design(ATHLETE, GymBrief.fromChat(1, 60, GymPlace.FULL_GYM, "solo parte alta"), List.of(),
+                        List.of()));
+
+        assertThat(draft.failed()).isFalse();
+        assertThat(progress.saidSoFar()).extracting(GymProgress.Said::key).containsExactly("plan.wait.say.profile",
+                "plan.wait.say.minding", "plan.wait.say.words", "plan.wait.say.check");
+        assertThat(progress.saidSoFar().get(1).areas()).containsExactly("knee");
+
+        when(pains.openFor(ATHLETE)).thenReturn(List.of());
+        answering(card(List.of(), BENCH, ROW, PULLDOWN, RAISE, PRESS));
+        GymProgress quiet = new GymProgress(System::nanoTime, false);
+        GymProgress.during(quiet, () -> designer.design(ATHLETE, PLAIN, List.of(), List.of()));
+        assertThat(quiet.saidSoFar()).extracting(GymProgress.Said::key).containsExactly("plan.wait.say.profile",
+                "plan.wait.say.check");
+    }
 }

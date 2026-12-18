@@ -255,7 +255,15 @@ public class GymDesigner {
             return GymDraft.problem("plan.write.error.unavailable");
         }
         SupportedLanguage written = language.of(userId);
+        progress.say("plan.wait.say.profile");
         GymCatalogue.Allowed allowed = catalogue.allowedFor(userId, brief.place());
+        if (!allowed.minded().isEmpty()) {
+            progress.say("plan.wait.say.minding",
+                    allowed.minded().stream().map(area -> area.name().toLowerCase(java.util.Locale.ROOT)).toArray(String[]::new));
+        }
+        if ((brief.words() != null && !brief.words().isBlank()) || (brief.picked() != null && !brief.picked().isEmpty())) {
+            progress.say("plan.wait.say.words");
+        }
         String system = language.instructionFor(written) + CONTRACT + GymRules.TEXT + allowed.promptBlock();
 
         StringBuilder athlete = new StringBuilder();
@@ -274,6 +282,7 @@ public class GymDesigner {
             designed = ask(userId, client, system, athlete + firstAsk, MAX_REPLY_TOKENS, "card");
         }
         progress.checking();
+        progress.say("plan.wait.say.check");
         log.info("Gym cards for user {}: {} card(s) designed in {} ms", userId, brief.cards(),
                 (System.nanoTime() - started) / 1_000_000);
         if (designed.failed()) {
@@ -294,6 +303,7 @@ public class GymDesigner {
             }
             // Pochi per volta: la risposta ha un tetto di token, e una risposta tagliata non cambia niente.
             List<Fault> asked = faults.subList(0, Math.min(faults.size(), MOST_REPAIRED_AT_ONCE));
+            progress.say("plan.wait.say.repair");
             log.info("Gym cards for user {}: asking to replace {} exercise(s), round {}", userId, asked.size(), round + 1);
             Answer repaired = ask(userId, client, system, repairRequest(reading, asked, request), MAX_REPAIR_TOKENS,
                     "repair");
@@ -309,6 +319,7 @@ public class GymDesigner {
             Map<Integer, Integer> kept = keptPerCard(reading, left);
             if (left.stream().anyMatch(fault -> kept.get(fault.card()) < FEWEST_IN_THE_CARD)) {
                 log.info("Gym cards for user {}: asking to complete the cards left short ({})", userId, kept);
+                progress.say("plan.wait.say.complete");
                 Answer more = ask(userId, client, system, completionRequest(reading, left, kept, request), MAX_REPAIR_TOKENS,
                         "completion");
                 if (!more.failed()) {
@@ -321,6 +332,7 @@ public class GymDesigner {
         List<String> missing = check.missing(reading, allowed);
         if (!missing.isEmpty()) {
             log.info("Gym cards for user {}: asking to add {} exercise(s) the athlete asked for", userId, missing.size());
+            progress.say("plan.wait.say.asked");
             Answer added = ask(userId, client, system, additionRequest(reading, missing, request), MAX_REPAIR_TOKENS,
                     "addition");
             if (!added.failed()) {
@@ -455,6 +467,7 @@ public class GymDesigner {
             GymProgress progress) {
         long started = System.nanoTime();
         progress.planning();
+        progress.say("plan.wait.say.week");
         Answer planned = ask(userId, client, system, asked + skeletonRequest(count), MAX_SKELETON_TOKENS, "skeleton",
                 skeletonReasoning);
         if (planned.failed()) {
@@ -634,6 +647,7 @@ public class GymDesigner {
     private Answer inParts(UUID userId, ChatClient client, String system, String asked, GymProgress progress) {
         long started = System.nanoTime();
         progress.planning();
+        progress.say("plan.wait.say.card");
         Answer planned = ask(userId, client, system, asked + halvesRequest(), MAX_SKELETON_TOKENS, "skeleton",
                 skeletonReasoning);
         if (planned.failed()) {

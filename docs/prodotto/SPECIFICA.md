@@ -781,6 +781,9 @@ informativo senza vendor lock-in.
   > (`docs/DECISIONI.md`, 2026-12-18 (4)).
   > **[v4.820] (2026-12-18)** **Nell'attesa del piano un taccuino per ogni scheda pronta**, «Scheda N pronta», e alla fine «Piano
   > pronto» (`docs/DECISIONI.md`, 2026-12-18 (6)).
+  > **[v4.821] (2026-12-18)** **Nell'attesa delle schede la riga sopra la barra dice il lavoro vero**: il profilo, i dolori con le
+  > loro zone, le indicazioni scritte, la settimana, le correzioni, ognuna solo se succede e per almeno 2,5 secondi
+  > (`docs/DECISIONI.md`, 2026-12-18 (7)).
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
   cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import, e dal 29/10 anche a un check-up,
   ai passi e al sonno arrivati dal telefono, a un pasto e agli obiettivi dei pasti [v4.299].

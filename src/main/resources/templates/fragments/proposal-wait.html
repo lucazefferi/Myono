@@ -110,12 +110,16 @@
 <th:block th:fragment="progress(oob)">
     <div id="proposal-progress" class="proposal-wait-progress" th:attr="hx-swap-oob=${oob} ? 'true'"
          th:with="shown=${draftProgress != null} ? ${draftProgress} : ${T(app.myono.service.GymProgress.Shown).START}">
-        <p class="proposal-wait-step">
+        <p class="proposal-wait-step"
+           th:with="said=${shown.said()}, saying=${said != null and planFinal != true and shown.step().name() != 'WRITE'},
+                    areasSaid=${said != null and !said.areas().isEmpty()} ? ${#strings.listJoin(#messages.listMsg(said.areaKeys()), ', ')} : '',
+                    saidText=${!saying} ? '' : (${areasSaid.isEmpty()} ? #{${said.key()}} : #{${said.key()}(${areasSaid})})">
+            <!--/* The sentence of the work really being done, when the designer said one (18/12); the card being written keeps its own. */-->
             <span class="proposal-wait-step-label"
-                  th:text="${planFinal == true} ? #{plan.wait.plan.final}
+                  th:text="${saying} ? ${saidText} : (${planFinal == true} ? #{plan.wait.plan.final}
                          : (${planWait == true and shown.step().name() == 'WRITE'} ? #{plan.wait.plan.card(${planCardNow == null ? 1 : planCardNow})}
                          : (${shown.countsParts()} ? #{plan.wait.step.WRITE.parts(${shown.partsDone()}, ${shown.parts()})}
-                         : (${(runWait == true or sportWait == true) and shown.step().name() == 'WRITE'} ? #{run.wait.step.WRITE} : #{${'plan.wait.step.' + shown.step().name()}})))">Reading your profile</span>
+                         : (${(runWait == true or sportWait == true) and shown.step().name() == 'WRITE'} ? #{run.wait.step.WRITE} : #{${'plan.wait.step.' + shown.step().name()}}))))">Reading your profile</span>
             <span class="proposal-wait-percent" th:text="${planFinal == true} ? '100%' : ${shown.percent()} + '%'">0%</span>
         </p>
         <span class="ai-left-track" aria-hidden="true">

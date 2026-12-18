@@ -51,6 +51,30 @@ class GymProgressTest {
         assertThat(progress.shown().percent()).isGreaterThan(writing.percent());
     }
 
+    /**
+     * Luca, 18/12: <i>«spiegare quello che sta facendo, tipo "leggo il tuo profilo" "verifico i tuoi infortuni" "leggo le tue
+     * indicazioni" [...] Così fa capire all'utente che c'è lavoro dietro»</i>. Only what the designer really does is said, and
+     * each sentence stays at least {@link GymProgress#SAID_FOR} on the screen, in the order it was done.
+     */
+    @Test
+    @DisplayName("le frasi vere, nell'ordine in cui il lavoro è fatto, ognuna a schermo almeno qualche secondo")
+    void theSentencesAreTheWorkDone() {
+        GymProgress progress = progress(false);
+        assertThat(progress.shown().said()).as("nothing said yet").isNull();
+        progress.say("plan.wait.say.profile");
+        progress.say("plan.wait.say.minding", "knee", "calf");
+        progress.say("plan.wait.say.words");
+        assertThat(progress.shown().said().key()).as("the first, done in a moment, is still shown").isEqualTo("plan.wait.say.profile");
+        after(GymProgress.SAID_FOR + 0.1);
+        GymProgress.Said minding = progress.shown().said();
+        assertThat(minding.key()).isEqualTo("plan.wait.say.minding");
+        assertThat(minding.areas()).containsExactly("knee", "calf");
+        after(GymProgress.SAID_FOR + 0.1);
+        assertThat(progress.shown().said().key()).isEqualTo("plan.wait.say.words");
+        after(60);
+        assertThat(progress.shown().said().key()).as("the last stays until another comes").isEqualTo("plan.wait.say.words");
+    }
+
     @Test
     @DisplayName("una parte tornata alza la barra anche se il tempo non è passato")
     void aPartDoneRaisesTheFloor() {
