@@ -1200,6 +1200,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-18 (11) — Nella cartolina tre carte in bianco e nero (Editoriale, Biglietto, Scheda tecnica) oltre a quella dell'app, con i valori in griglia o in riga
 - 2026-12-18 (12) — Il battito nella casella vuota delle carte della cartolina, e in una palestra niente grafici di passo, cadenza, quota e corsa
 - 2026-12-18 (13) — Nelle carte in bianco e nero le sagome tornano a colori, e scegliere una carta la rimette se era nel cestino
+- 2026-12-18 (14) — Cartolina: carte nere o bianche, sagome a colori o in bianco e nero, la carta App nelle tavolozze, «Minimale» e la foto in bianco e nero
 
 ### Mobile e integrazioni
 
@@ -63124,4 +63125,23 @@ appare»*.
 - **La carta torna**: buttata nel cestino, la carta restava via anche toccando di nuovo una carta nel vassoio, o un modo delle
   informazioni; tornava solo con «Rimetti». Scegliere come stanno le cifre è volerle vedere: la scelta le rimette dov'erano
   (`numbersBack`). Visto col dito simulato: nel cestino, riscelta la carta, nascosta prima e visibile dopo.
+
+## 2026-12-18 (14) — Cartolina: carte nere o bianche, sagome a colori o in bianco e nero, la carta App nelle tavolozze, «Minimale» e la foto in bianco e nero
+
+Luca, viste le carte: *«deve esserci variante colorata o bn, inoltre alcune card sono nere mentre biglietto è bianca, entrambe
+devono essere selezionabili sia bianche che nere»*, *«E quella app selezionabile con palette dell'app»*; e con una foto delle
+sue scarpe in bianco e nero, il titolo tra virgolette in alto e le cifre piccole in fondo: *«Anche un'opzione così per tutte le
+discipline, si può mettere opzione per creare bianco e nero direttamente in app senza usare modello?»*.
+
+- **Nel vassoio della carta** tre scelte in più: i colori della carta App (i miei, o Rosa e ciano, Atomic, Chrome, Neon,
+  Tiffany e corallo: l'accento sulle icone e la superficie della tavolozza), il fondo delle tre carte in bianco e nero (Nero o
+  Bianco, per tutte e tre: il Biglietto era sempre bianco, le altre due sempre nere; `INKS`), e le sagome A colori o In bianco
+  e nero (sul nero il corpo scuro e i muscoli bianchi, sul bianco il contrario). Partono come dopo il (13): la mia tavolozza,
+  il fondo nero, le sagome a colori.
+- **«Minimale»**, il quarto modo delle informazioni, per ogni disciplina: le cifre piccole in fondo, la parola e il valore, due
+  righe per colonna e al più tre colonne (sinistra, centro, destra), nel colore delle scritte con un'ombra leggera; il titolo
+  scritto dall'atleta piccolo tra virgolette in alto, dalla parte opposta al logo (`minimalFigures`, `minimalTitle`).
+- **La foto in bianco e nero**: un comando nella colonna la passa da A colori a In bianco e nero, anche un video. La fa il
+  telefono, senza il modello e senza mandare niente: un grigio steso con il metodo «saturation» della tela, che c'è su ogni
+  telefono (il filtro della tela no) e costa poco anche a ogni fotogramma.
 

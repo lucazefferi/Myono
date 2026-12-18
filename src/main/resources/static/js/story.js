@@ -232,6 +232,10 @@
   /* Which card (the app's, or a black-and-white one) and the figures in a grid or a row. */
   var cardLook = "app";
   var cardFigures = "griglia";
+  /* The app card's palette («mia» is the athlete's), the black-and-white cards' face, and the figures in colour or not. */
+  var cardPalette = "mia";
+  var cardInk = "nero";
+  var figureTone = "colori";
   var CARD_K = 2.4;
   var CARD_W = 760;
   /* Il nome della foto quando e' lei sotto al dito, e quanto si stringe e si ingrandisce. */
@@ -342,6 +346,8 @@
    * l'etichetta si allinea alla cifra di ogni colonna. Il nome e la coppa no: sono un pezzo a se'.
    */
   var allineamento = "centro";
+  /* The photo, or the video, in black and white: drawn so by the phone, nothing leaves it. */
+  var fotoBn = false;
 
   /*
    * Il foglio arriva da HTMX, quindi si aggancia a ogni scambio dentro il suo contenitore e non
@@ -382,6 +388,14 @@
     disposizione = comeStanno ? comeStanno.value : "orizzontali";
     var daCheParte = sheet.querySelector("[data-story-align]:checked");
     allineamento = daCheParte ? daCheParte.value : "centro";
+    var tono = sheet.querySelector("[data-story-photo-tone]:checked");
+    fotoBn = !!tono && tono.value === "bn";
+    sheet.querySelectorAll("[data-story-photo-tone]").forEach(function (input) {
+      input.addEventListener("change", function () {
+        fotoBn = input.value === "bn";
+        disegnaFoto();
+      });
+    });
     var figure = sheet.querySelector("[data-story-bodies]:checked");
     sagome = figure ? figure.value : "nessuna";
     corpi = readBodies();
@@ -428,12 +442,29 @@
     cardLook = look ? look.value : "app";
     var figuresIn = sheet.querySelector("[data-story-card-figures]:checked");
     cardFigures = figuresIn ? figuresIn.value : "griglia";
-    sheet.querySelectorAll("[data-story-card-look], [data-story-card-figures]").forEach(function (input) {
+    [["story-card-palette", "mia"], ["story-card-ink", "nero"], ["story-card-tone", "colori"]].forEach(function (pair) {
+      var on = sheet.querySelector("input[name=\"" + pair[0] + "\"]:checked");
+      var value = on ? on.value : pair[1];
+      if (pair[0] === "story-card-palette") { cardPalette = value; }
+      if (pair[0] === "story-card-ink") { cardInk = value; }
+      if (pair[0] === "story-card-tone") { figureTone = value; }
+    });
+    sheet.querySelectorAll("[data-story-card-look], [data-story-card-figures], [data-story-card-palette], "
+        + "[data-story-card-ink], [data-story-card-tone]").forEach(function (input) {
       input.addEventListener("change", function () {
         if (input.hasAttribute("data-story-card-look")) {
           cardLook = input.value;
-        } else {
+        } else if (input.hasAttribute("data-story-card-figures")) {
           cardFigures = input.value;
+        } else if (input.hasAttribute("data-story-card-palette")) {
+          cardPalette = input.value;
+          cardLook = "app";
+          var app = sheet.querySelector("[data-story-card-look][value=\"app\"]");
+          if (app) { app.checked = true; }
+        } else if (input.hasAttribute("data-story-card-ink")) {
+          cardInk = input.value;
+        } else {
+          figureTone = input.value;
         }
         // Choosing a card shows it: «Le informazioni» goes to the card, and its icon says so.
         var asCard = sheet.querySelector("[data-story-layout][value=\"carta\"]");
@@ -533,7 +564,7 @@
     // Anche quelli del pennello e del racing, sempre e non solo quando sono scelti: si cambia carattere dopo
     // aver aperto il foglio, e un ridisegno che trova il carattere non ancora arrivato dipinge con
     // quello di sistema senza dirlo.
-    var caratteri = ["400 20px Jost", "500 20px Jost", "400 16px Poppins", "500 20px Poppins", "600 20px Poppins",
+    var caratteri = ["400 20px Jost", "500 20px Jost", "600 34px 'Inter Tight'", "800 34px 'Inter Tight'", "400 16px Poppins", "500 20px Poppins", "600 20px Poppins",
                      "600 24px 'Inter Tight'", "800 80px 'Inter Tight'",
                      "400 60px Knewave", "italic 700 20px Kanit"];
     var attese = caratteri.map(function (f) {
@@ -818,6 +849,13 @@
     };
   }
 
+  /* The app card's colours: the athlete's own, or the chosen palette's accent and surface. */
+  function appInks() {
+    var own = faccia.inks || cardInks();
+    var chosen = CARD_PALETTES[cardPalette];
+    return chosen ? { accent: chosen.accent, ink: own.ink, mut: own.mut, face: chosen.face } : own;
+  }
+
   function faceReady() {
     if (!faccia) {
       return Promise.resolve();
@@ -874,7 +912,7 @@
   /* The app's card: the tiles two by two, or all in one row. */
   function appCard() {
     var k = CARD_K;
-    var inks = faccia.inks || cardInks();
+    var inks = appInks();
     var pad = 20 * k;
     var headH = 48 * k;
     var gap = 12 * k;
@@ -904,9 +942,7 @@
     ctx.stroke();
 
     var icon = 32 * k;
-    if (faccia.img) {
-      ctx.drawImage(faccia.img, x + pad, y + pad + (headH - icon) / 2 - 4 * k, icon, icon);
-    }
+    iconIn(faccia.img, inks.accent, x + pad, y + pad + (headH - icon) / 2 - 4 * k, icon);
     var tx = x + pad + icon + 16 * k;
     var room = x + w - pad - tx;
     ctx.textAlign = "left";
@@ -955,7 +991,7 @@
       }
       var lx = tx0 + ip;
       if (tile.img) {
-        ctx.drawImage(tile.img, lx, ty0 + ip + 2 * k, 18 * k, 18 * k);
+        iconIn(tile.img, inks.accent, lx, ty0 + ip + 2 * k, 18 * k);
         lx += 26 * k;
       }
       ctx.fillStyle = inks.mut;
@@ -1008,6 +1044,31 @@
      in riga anziché tabella 2x2»). Sizes in the phone's points times CARD_K, as the app's card. ---- */
 
   var MONO = { white: "#f5f5f2", grey: "#9a9a96", line: "rgba(255, 255, 255, 0.16)", paper: "#f5f5f2", ink: "#0b0b0b" };
+
+  /*
+   * The two faces of the black-and-white cards (18/12, Luca: «entrambe devono essere selezionabili sia bianche che nere»):
+   * black with white ink, or white paper with black ink. Every colour of the three cards comes from here.
+   */
+  var INKS = {
+    nero: { face: "rgba(0, 0, 0, 0.9)", edge: "rgba(255, 255, 255, 0.4)", ink: "#f5f5f2", grey: "#9a9a96",
+      line: "rgba(255, 255, 255, 0.14)", rule: "rgba(255, 255, 255, 0.24)", soft: "#dddddd",
+      track: "rgba(255, 255, 255, 0.12)", dash: "rgba(255, 255, 255, 0.3)" },
+    bianco: { face: "#f5f5f2", edge: "rgba(0, 0, 0, 0.25)", ink: "#0b0b0b", grey: "#666666",
+      line: "rgba(0, 0, 0, 0.16)", rule: "rgba(0, 0, 0, 0.3)", soft: "#333333",
+      track: "rgba(0, 0, 0, 0.12)", dash: "rgba(0, 0, 0, 0.3)" }
+  };
+
+  /*
+   * The app's card in one of the app's palettes (18/12, Luca: «quella app selezionabile con palette dell'app»): the accent
+   * for the icons and the surface for the face, as app.css writes them; «mia» is the athlete's own, read from the page.
+   */
+  var CARD_PALETTES = {
+    pink: { accent: "#ff009f", face: "#0b1e35" },
+    atomic: { accent: "#ff5c23", face: "#1a1c27" },
+    chrome: { accent: "#a78bff", face: "#1a1929" },
+    neon: { accent: "#39ff14", face: "#131d18" },
+    tiffany: { accent: "#14c8bf", face: "#11242a" }
+  };
 
   /* The figures that are numbers on the card, without the muscles and the heart line. */
   function figuresOf() {
@@ -1090,6 +1151,38 @@
     }
   }
 
+  /* One side of the figure in black and white: the body dark (or light, on paper), the worked muscles white (or black), the
+     more worked the brighter. The body is shaded on a canvas of its own: a canvas filter is not on every phone. */
+  var shaded = {};
+  function drawSideMono(body, x, y, h, onPaper) {
+    var key = body.src + (onPaper ? "|paper" : "|dark");
+    var tinted = shaded[key];
+    if (!tinted) {
+      tinted = document.createElement("canvas");
+      tinted.width = body.img.naturalWidth || body.w;
+      tinted.height = body.img.naturalHeight || body.h;
+      var t = tinted.getContext("2d");
+      t.drawImage(body.img, 0, 0, tinted.width, tinted.height);
+      t.globalCompositeOperation = "source-atop";
+      t.fillStyle = onPaper ? "rgba(255, 255, 255, 0.55)" : "rgba(0, 0, 0, 0.7)";
+      t.fillRect(0, 0, tinted.width, tinted.height);
+      shaded[key] = tinted;
+    }
+    var scale = h / body.h;
+    ctx.drawImage(tinted, x, y, body.w * scale, h);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    var n = body.shapes.length;
+    body.shapes.forEach(function (shape, i) {
+      ctx.globalAlpha = 0.35 + 0.65 * (i + 1) / n;
+      ctx.fillStyle = onPaper ? MONO.ink : MONO.white;
+      ctx.fill(shape.path);
+    });
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+
   /* How wide both sides are, standing h tall. */
   function figuresWidth(h) {
     var sides = chosenAll();
@@ -1099,13 +1192,19 @@
 
   /* Both sides, standing h tall and centred on cx; returns how wide they are. */
   function figuresAt(cx, y, h) {
+    var mono = figureTone === "bn";
+    var onPaper = cardInk === "bianco";
     var sides = chosenAll();
     var gap = 10 * CARD_K;
     var widths = sides.map(function (v) { return corpi[v].w * h / corpi[v].h; });
     var total = widths.reduce(function (a, b) { return a + b; }, 0) + gap * Math.max(0, sides.length - 1);
     var x = cx - total / 2;
     sides.forEach(function (v, i) {
-      drawSide(corpi[v], x, y, h);
+      if (mono) {
+        drawSideMono(corpi[v], x, y, h, onPaper);
+      } else {
+        drawSide(corpi[v], x, y, h);
+      }
       x += widths[i] + gap;
     });
     return total;
@@ -1196,6 +1295,7 @@
   /* A: black, the big figure, the figures or the heart line in the middle, the rest in a row (or two by two) under a rule. */
   function editorialCard() {
     var k = CARD_K;
+    var P = INKS[cardInk] || INKS.nero;
     var w = CARD_W;
     var pad = 24 * k;
     var hero = heroOf();
@@ -1203,7 +1303,7 @@
     var heart = heartOf();
     var artH = hasMuscles() ? 150 * k : (heart ? 72 * k : 0);
     var look = { label: 10, labelAt: 12, value: 24, rowValue: 22, valueAt: 46, cellH: 64, rowH: 60, inset: 16,
-      labelColour: MONO.grey, valueColour: MONO.white, unitColour: MONO.grey, lineColour: MONO.line, weight: 600 };
+      labelColour: P.grey, valueColour: P.ink, unitColour: P.grey, lineColour: P.line, weight: 600 };
     var tableH = rest.length ? ((cardFigures === "riga" ? 1 : Math.ceil(rest.length / 2)) *
       (cardFigures === "riga" ? look.rowH : look.cellH) * k) : 0;
     var h = pad + 36 * k + (hero ? 80 * k : 0) + (artH ? artH + 16 * k : 0) + (tableH ? 24 * k + tableH : 0) + pad;
@@ -1212,21 +1312,21 @@
     scatole.info = { x: x, y: y, w: w, h: h };
     ctx.save();
     roundedRect(x, y, w, h, 24 * k);
-    ctx.fillStyle = "rgba(0, 0, 0, 0.9)";
+    ctx.fillStyle = P.face;
     ctx.fill();
     ctx.lineWidth = 4;
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
+    ctx.strokeStyle = P.edge;
     ctx.stroke();
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
     var top = y + pad;
-    ctx.fillStyle = MONO.white;
+    ctx.fillStyle = P.ink;
     ctx.font = "400 " + Math.round(30 * k) + "px Jost";
     ctx.fillText(fitted(faccia.title, w - 2 * pad - 48 * k), x + pad, top + 28 * k);
-    iconIn(faccia.img, MONO.white, x + w - pad - 32 * k, top, 32 * k);
+    iconIn(faccia.img, P.ink, x + w - pad - 32 * k, top, 32 * k);
     top += 36 * k;
     if (hero) {
-      numberWithUnit(hero.value, x + pad, top + 72 * k, 64 * k, w - 2 * pad, MONO.white, MONO.grey, 800);
+      numberWithUnit(hero.value, x + pad, top + 72 * k, 64 * k, w - 2 * pad, P.ink, P.grey, 800);
       top += 80 * k;
     }
     if (artH) {
@@ -1234,13 +1334,13 @@
       if (hasMuscles()) {
         figuresAt(x + w / 2, top, artH);
       } else {
-        heartLine(heart, x + pad, top, w - 2 * pad, artH, MONO.white);
+        heartLine(heart, x + pad, top, w - 2 * pad, artH, P.ink);
       }
       top += artH;
     }
     if (tableH) {
       top += 12 * k;
-      ctx.fillStyle = "rgba(255, 255, 255, 0.24)";
+      ctx.fillStyle = P.rule;
       ctx.fillRect(x + pad, top, w - 2 * pad, 2);
       top += 12 * k;
       figureTable(rest, x + pad, top, w - 2 * pad, look, hasMuscles() ? heart : null);
@@ -1251,13 +1351,14 @@
   /* B: a paper ticket, black ink on white, the stub with the sport's icon behind a dashed line, the figures in a table. */
   function ticketCard() {
     var k = CARD_K;
+    var P = INKS[cardInk] || INKS.nero;
     var w = CARD_W;
     var stub = 72 * k;
     var pad = 16 * k;
     var values = figuresOf();
     var heart = heartOf();
     var look = { label: 9, labelAt: 18, value: 24, rowValue: 22, valueAt: 48, cellH: 62, rowH: 60, inset: 12,
-      labelColour: "#666", valueColour: MONO.ink, unitColour: MONO.ink, lineColour: "rgba(0, 0, 0, 0.18)", weight: 800,
+      labelColour: P.grey, valueColour: P.ink, unitColour: P.ink, lineColour: P.line, weight: 800,
       rowLines: true };
     var inRow = cardFigures === "riga";
     var tableH = (inRow ? 1 : Math.ceil(values.length / 2)) * (inRow ? look.rowH : look.cellH) * k;
@@ -1267,10 +1368,13 @@
     scatole.info = { x: x, y: y, w: w, h: h };
     ctx.save();
     roundedRect(x, y, w, h, 20 * k);
-    ctx.fillStyle = MONO.paper;
+    ctx.fillStyle = P.face;
     ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = P.edge;
+    ctx.stroke();
     // The stub: a dashed line and the icon.
-    ctx.strokeStyle = "rgba(0, 0, 0, 0.3)";
+    ctx.strokeStyle = P.dash;
     ctx.lineWidth = 2 * k;
     ctx.setLineDash([6 * k, 5 * k]);
     ctx.beginPath();
@@ -1278,22 +1382,22 @@
     ctx.lineTo(x + stub, y + h);
     ctx.stroke();
     ctx.setLineDash([]);
-    iconIn(faccia.img, MONO.ink, x + stub / 2 - 16 * k, y + h / 2 - 16 * k, 32 * k);
+    iconIn(faccia.img, P.ink, x + stub / 2 - 16 * k, y + h / 2 - 16 * k, 32 * k);
     var mx = x + stub + 20 * k;
     var mw = w - stub - 20 * k - pad;
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = MONO.ink;
+    ctx.fillStyle = P.ink;
     var artW = hasMuscles() ? figuresWidth(58 * k) + 8 * k : (heart ? 80 * k : 0);
     ctx.font = "500 " + Math.round(26 * k) + "px Jost";
     ctx.fillText(fitted(faccia.title, mw - artW - 8 * k), mx, y + pad + 40 * k);
     if (hasMuscles()) {
       figuresAt(mx + mw - artW / 2, y + pad, 58 * k);
     } else if (heart) {
-      heartLine(heart, mx + mw - artW, y + pad + 8 * k, artW, 40 * k, MONO.ink);
+      heartLine(heart, mx + mw - artW, y + pad + 8 * k, artW, 40 * k, P.ink);
     }
     var top = y + pad + 64 * k;
-    ctx.fillStyle = MONO.ink;
+    ctx.fillStyle = P.ink;
     ctx.fillRect(mx, top, mw, 2 * k);
     figureTable(values, mx, top + 2 * k, mw, look, hasMuscles() ? heart : null);
     ctx.restore();
@@ -1303,13 +1407,14 @@
      body with the bars of the four muscles that worked most, or the heart line. */
   function specCard() {
     var k = CARD_K;
+    var P = INKS[cardInk] || INKS.nero;
     var w = CARD_W;
     var pad = 16 * k;
     var values = figuresOf();
     var heart = heartOf();
     var muscles = hasMuscles();
     var look = { label: 10, labelAt: 26, value: 32, rowValue: 24, valueAt: 66, cellH: 88, rowH: 78, inset: 16,
-      labelColour: MONO.grey, valueColour: MONO.white, unitColour: MONO.grey, lineColour: "rgba(255, 255, 255, 0.12)",
+      labelColour: P.grey, valueColour: P.ink, unitColour: P.grey, lineColour: P.line,
       weight: 600, rowLines: true };
     var inRow = cardFigures === "riga";
     var tableH = (inRow ? 1 : Math.ceil(values.length / 2)) * (inRow ? look.rowH : look.cellH) * k;
@@ -1321,10 +1426,10 @@
     scatole.info = { x: x, y: y, w: w, h: h };
     ctx.save();
     roundedRect(x, y, w, h, 20 * k);
-    ctx.fillStyle = "rgba(13, 13, 13, 0.92)";
+    ctx.fillStyle = P.face;
     ctx.fill();
     ctx.lineWidth = 4;
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.36)";
+    ctx.strokeStyle = P.edge;
     ctx.stroke();
     ctx.save();
     roundedRect(x, y, w, h, 20 * k);
@@ -1333,16 +1438,16 @@
     ctx.beginPath();
     ctx.arc(x + pad + 20 * k, y + headH / 2, 20 * k, 0, Math.PI * 2);
     ctx.lineWidth = 2;
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+    ctx.strokeStyle = P.rule;
     ctx.stroke();
-    iconIn(faccia.img, MONO.white, x + pad + 10 * k, y + headH / 2 - 10 * k, 20 * k);
+    iconIn(faccia.img, P.ink, x + pad + 10 * k, y + headH / 2 - 10 * k, 20 * k);
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = MONO.white;
+    ctx.fillStyle = P.ink;
     ctx.font = "500 " + Math.round(20 * k) + "px Jost";
     ctx.fillText(fitted(faccia.title, w - 2 * pad - 56 * k), x + pad + 52 * k, y + headH / 2);
     ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+    ctx.fillStyle = P.line;
     ctx.fillRect(x, y + headH, w, 2);
     var top = y + headH;
     // The cells, with their hairlines from edge to edge.
@@ -1356,25 +1461,25 @@
       var bw = x + w - pad - bx;
       faccia.muscles.slice(0, 4).forEach(function (m, i) {
         var by = top + 36 * k + i * 26 * k;
-        ctx.fillStyle = "#dddddd";
+        ctx.fillStyle = P.soft;
         ctx.font = "400 " + Math.round(11 * k) + "px Jost";
         ctx.fillText(fitted(m.name, 76 * k), bx, by);
         var trackX = bx + 84 * k;
         var trackW = bw - 84 * k - 40 * k;
-        ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
+        ctx.fillStyle = P.track;
         roundedRect(trackX, by - 7 * k, trackW, 4 * k, 2 * k);
         ctx.fill();
-        ctx.fillStyle = MONO.white;
+        ctx.fillStyle = P.ink;
         roundedRect(trackX, by - 7 * k, Math.max(4 * k, trackW * m.percent / 100), 4 * k, 2 * k);
         ctx.fill();
-        ctx.fillStyle = MONO.grey;
+        ctx.fillStyle = P.grey;
         ctx.textAlign = "right";
         ctx.fillText(m.percent + "%", bx + bw, by);
         ctx.textAlign = "left";
       });
     } else if (heart) {
-      spacedLabel(heart.label, x + pad, top + 26 * k, 10 * k, w - 2 * pad, MONO.grey);
-      heartLine(heart, x + pad, top + 36 * k, w - 2 * pad, 48 * k, MONO.white);
+      spacedLabel(heart.label, x + pad, top + 26 * k, 10 * k, w - 2 * pad, P.grey);
+      heartLine(heart, x + pad, top + 36 * k, w - 2 * pad, 48 * k, P.ink);
     }
     ctx.restore();
     ctx.restore();
@@ -2420,6 +2525,16 @@
     }
     var m = misuraFoto();
     c.drawImage(photo, (G.W - m.w) / 2 + fotoPosa.x, (G.H - m.h) / 2 + fotoPosa.y, m.w, m.h);
+    // In black and white on the phone (18/12, Luca: «creare bianco e nero direttamente in app senza usare modello»): a
+    // grey laid on with the saturation blend, which every phone's canvas has (a canvas filter is not everywhere), and cheap
+    // enough for every frame of a video.
+    if (fotoBn) {
+      c.save();
+      c.globalCompositeOperation = "saturation";
+      c.fillStyle = "#808080";
+      c.fillRect(0, 0, G.W, G.H);
+      c.restore();
+    }
   }
 
   function disegnaFoto() {
@@ -2629,6 +2744,10 @@
       numeriInColonna(voci);
       return;
     }
+    if (disposizione === "minimale") {
+      minimalFigures(voci);
+      return;
+    }
 
     /*
      * LA RIGA STA NEI MARGINI, qualunque cosa ci sia scritto.
@@ -2718,6 +2837,63 @@
    * cifra sulla riga dove stava la riga delle colonne, cosi' il nome e la coppa restano sotto come prima. Gli stessi corpi della riga, e se la voce piu' larga non ci sta nei margini si stringono tutte insieme.
    * Il pezzo si trascina e si ingrandisce col dito come l'altro (scatole.info).
    */
+  /*
+   * «Minimale» (18/12, Luca, with a photo of his shoes and small figures at its foot: «Anche un'opzione così per tutte le
+   * discipline»): the figures small at the bottom, two rows to a column - the word, then the value - in up to three columns,
+   * left, centre and right. In the colour of the words, with a soft shadow, and the name up at the top between quotes
+   * (titoloECoppa).
+   */
+  var MIN_SIZE = 34;
+  var MIN_ROW = 52;
+  var MIN_GAP = 36;
+  function minimalFigures(voci) {
+    var cols = [];
+    for (var i = 0; i < voci.length; i += 2) {
+      cols.push(voci.slice(i, i + 2));
+    }
+    cols = cols.slice(0, 3);
+    var colour = "rgb(" + (TINTE[inchiostro] || TINTE.bianco) + ")";
+    var bottom = G.H - 96;
+    var rows = Math.max.apply(null, cols.map(function (c) { return c.length; }));
+    var top = bottom - (rows - 1) * MIN_ROW - MIN_SIZE;
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = colour;
+    ctx.textBaseline = "alphabetic";
+    var left = G.W;
+    var right = 0;
+    cols.forEach(function (col, c) {
+      ctx.font = "600 " + MIN_SIZE + "px 'Inter Tight'";
+      var labelW = Math.max.apply(null, col.map(function (v) { return ctx.measureText(minimalLabel(v.label)).width; }));
+      ctx.font = "800 " + MIN_SIZE + "px 'Inter Tight'";
+      var valueW = Math.max.apply(null, col.map(function (v) { return ctx.measureText(v.value).width; }));
+      var w = labelW + MIN_GAP + valueW;
+      var x = cols.length === 1 ? (G.W - w) / 2
+        : c === 0 ? G.MARGIN + 40
+        : c === cols.length - 1 ? G.W - G.MARGIN - 40 - w
+        : (G.W - w) / 2;
+      col.forEach(function (v, r) {
+        var y = bottom - (col.length - 1 - r) * MIN_ROW;
+        ctx.textAlign = "left";
+        ctx.font = "600 " + MIN_SIZE + "px 'Inter Tight'";
+        ctx.fillText(minimalLabel(v.label), x, y);
+        ctx.textAlign = "right";
+        ctx.font = "800 " + MIN_SIZE + "px 'Inter Tight'";
+        ctx.fillText(v.value, x + w, y);
+      });
+      left = Math.min(left, x);
+      right = Math.max(right, x + w);
+    });
+    ctx.restore();
+    scatole.info = { x: left, y: top, w: right - left, h: bottom - top + 12 };
+  }
+
+  /* The word as it is written, not in capitals: the labels arrive in capitals for the other layouts. */
+  function minimalLabel(label) {
+    return label.charAt(0) + label.slice(1).toLowerCase();
+  }
+
   function numeriInColonna(voci) {
     function piuLarga(scala) {
       return Math.max.apply(null, voci.map(function (v) {
@@ -2837,6 +3013,10 @@
     var pb = !!sheet.dataset.pb;
     var nome = nomeScritto();
     scatole.titolo = null;
+    if (disposizione === "minimale") {
+      minimalTitle(nome);
+      return;
+    }
     if (pb) {
       coppa(G.W / 2 - G.PB_ICON / 2, q.coppa);
       scatole.titolo = { x: G.W / 2 - G.PB_ICON / 2, y: q.coppa - G.PB_ICON / 2, w: G.PB_ICON, h: G.PB_ICON };
@@ -2858,6 +3038,29 @@
       size: G.NAME_SIZE * q.scalaNome, weight: 700, track: 0, colore: "#fff", allinea: "center", ombra: 18,
       ruolo: "titolo", sfuma: true
     });
+  }
+
+  /* The name in «Minimale»: small, between quotes, up at the top on the side away from the logo. */
+  function minimalTitle(nome) {
+    if (!nome) {
+      return;
+    }
+    var text = "\u201C" + nome + "\u201D";
+    var size = 36;
+    ctx.save();
+    ctx.font = "600 " + size + "px 'Inter Tight'";
+    var w = Math.min(ctx.measureText(text).width, G.W - 2 * G.MARGIN - 300);
+    var right = posizione === "sinistra";
+    var x = right ? G.W - G.MARGIN - 40 - w : G.MARGIN + 40;
+    var y = G.LOGO_TOP + 44;
+    ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = "rgb(" + (TINTE[inchiostro] || TINTE.bianco) + ")";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText(fitted(text, w), x, y);
+    ctx.restore();
+    scatole.titolo = { x: x, y: y - size, w: w, h: size + 12 };
   }
 
   function coppa(x, centro) {

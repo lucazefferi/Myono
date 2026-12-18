@@ -172,7 +172,10 @@ class SharingAWorkoutTest {
         assertThat(sheet).contains("value=\"carta\"").contains("data-when=\"carta\"");
         // The black-and-white cards and the figures in a row (18/12, «implementa anche queste», «anche versioni con
         // informazioni in riga anziché tabella 2x2»): the tray, the big figure marked, the shares of the muscles.
-        for (String look : List.of("app", "editoriale", "biglietto", "tecnica", "griglia", "riga")) {
+        // And (18/12) the app card's palettes, the black-and-white cards black or white, the figures in colour or not,
+        // «Minimale», and the photo in black and white.
+        for (String look : List.of("app", "editoriale", "biglietto", "tecnica", "griglia", "riga", "mia", "neon", "tiffany",
+                "nero", "bianco", "colori", "bn", "minimale")) {
             assertThat(sheet).contains("value=\"" + look + "\"");
         }
         assertThat(face).contains("metric metric-volume").contains("data-face-muscles").contains("data-percent=\"100\"");
@@ -213,7 +216,9 @@ class SharingAWorkoutTest {
                 .contains("AI PERFORMANCE DATA ANALYST")
                 .as("le tre varianti, e una sola accesa")
                 .contains("value=\"sinistra\"").contains("value=\"centro\"")
-                .contains("value=\"destra\"");
+                .contains("value=\"destra\"")
+                .as("«Minimale» and the photo in black and white, for every discipline (18/12)")
+                .contains("value=\"minimale\"").contains("data-story-photo-tone");
         // Una sola accesa PER GRUPPO: sono tre domande - dove sta il marchio, quale carattere,
         // che colore - e ognuna deve arrivare con una risposta, o lo script ne disegna una e il
         // pallino ne mostra un'altra. Si conta dentro a ogni gruppo, per nome: contare i
@@ -589,8 +594,9 @@ class SharingAWorkoutTest {
         while (comandi.find()) {
             ordine.add(comandi.group(1));
         }
-        assertThat(ordine).containsExactly("titolo", "carattere", "marchio", "story-layout", "story-align", "story-mask",
-                "rimetti");
+        // Since 18/12 the photo in black and white, before the layout.
+        assertThat(ordine).containsExactly("titolo", "carattere", "marchio", "story-photo-tone", "story-layout",
+                "story-align", "story-mask", "rimetti");
         assertThat(sheet.indexOf("data-story-rail")).as("la colonna sta sulla cartolina, dopo la cornice")
                 .isGreaterThan(sheet.indexOf("class=\"story-frame\""));
         for (String[] dove : List.of(new String[] {"titolo", "data-story-name"},

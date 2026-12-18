@@ -796,6 +796,9 @@ informativo senza vendor lock-in.
   > 2026-12-18 (11)).
   > **[v4.826] (2026-12-18)** **Il battito nella casella vuota delle carte in bianco e nero della cartolina**, e **nei grafici di una
   > palestra solo battito e potenza** (`docs/DECISIONI.md`, 2026-12-18 (12)).
+  > **[v4.827] (2026-12-18)** **Cartolina**: le carte in bianco e nero nere o bianche, le sagome a colori o in bianco e nero, la
+  > carta App nelle tavolozze dell'app, il modo «Minimale» e la foto in bianco e nero fatta dal telefono (`docs/DECISIONI.md`,
+  > 2026-12-18 (13) e (14)).
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
   cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import, e dal 29/10 anche a un check-up,
   ai passi e al sonno arrivati dal telefono, a un pasto e agli obiettivi dei pasti [v4.299].
