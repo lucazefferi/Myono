@@ -168,8 +168,14 @@ class SharingAWorkoutTest {
                 .doesNotContain("recent-open-label").doesNotContain("last-session-tools").doesNotContain("Valuta")
                 .doesNotContain("metric-ask-slot")
                 .doesNotContain("Non valutato").doesNotContain("delete-x");
-        assertThat(TemplatePages.view("fragments/story :: sheet", model)).contains("value=\"carta\"")
-                .contains("data-when=\"carta\"");
+        String sheet = TemplatePages.view("fragments/story :: sheet", model);
+        assertThat(sheet).contains("value=\"carta\"").contains("data-when=\"carta\"");
+        // The black-and-white cards and the figures in a row (18/12, «implementa anche queste», «anche versioni con
+        // informazioni in riga anziché tabella 2x2»): the tray, the big figure marked, the shares of the muscles.
+        for (String look : List.of("app", "editoriale", "biglietto", "tecnica", "griglia", "riga")) {
+            assertThat(sheet).contains("value=\"" + look + "\"");
+        }
+        assertThat(face).contains("metric metric-volume").contains("data-face-muscles").contains("data-percent=\"100\"");
         assertThat(render()).doesNotContain("value=\"carta\"").doesNotContain("data-story-face");
     }
 

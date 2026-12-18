@@ -229,6 +229,9 @@
    * informazioni» is «carta». The sizes are the card's on the phone times CARD_K, in canvas pixels.
    */
   var faccia = null;
+  /* Which card (the app's, or a black-and-white one) and the figures in a grid or a row. */
+  var cardLook = "app";
+  var cardFigures = "griglia";
   var CARD_K = 2.4;
   var CARD_W = 760;
   /* Il nome della foto quando e' lei sotto al dito, e quanto si stringe e si ingrandisce. */
@@ -420,6 +423,30 @@
         disegna();
       });
     });
+    var look = sheet.querySelector("[data-story-card-look]:checked");
+    cardLook = look ? look.value : "app";
+    var figuresIn = sheet.querySelector("[data-story-card-figures]:checked");
+    cardFigures = figuresIn ? figuresIn.value : "griglia";
+    sheet.querySelectorAll("[data-story-card-look], [data-story-card-figures]").forEach(function (input) {
+      input.addEventListener("change", function () {
+        if (input.hasAttribute("data-story-card-look")) {
+          cardLook = input.value;
+        } else {
+          cardFigures = input.value;
+        }
+        // Choosing a card shows it: «Le informazioni» goes to the card, and its icon says so.
+        var asCard = sheet.querySelector("[data-story-layout][value=\"carta\"]");
+        if (asCard && !asCard.checked) {
+          asCard.checked = true;
+          disposizione = "carta";
+          var cycle = sheet.querySelector("[data-story-cycle=\"story-layout\"]");
+          if (cycle) {
+            cycle.dataset.now = "carta";
+          }
+        }
+        disegna();
+      });
+    });
     sheet.querySelectorAll("[data-story-bodies]").forEach(function (input) {
       input.addEventListener("change", function () {
         sagome = input.value;
@@ -504,7 +531,7 @@
     // Anche quelli del pennello e del racing, sempre e non solo quando sono scelti: si cambia carattere dopo
     // aver aperto il foglio, e un ridisegno che trova il carattere non ancora arrivato dipinge con
     // quello di sistema senza dirlo.
-    var caratteri = ["400 20px Jost", "400 16px Poppins", "500 20px Poppins", "600 20px Poppins",
+    var caratteri = ["400 20px Jost", "500 20px Jost", "400 16px Poppins", "500 20px Poppins", "600 20px Poppins",
                      "600 24px 'Inter Tight'", "800 80px 'Inter Tight'",
                      "400 60px Knewave", "italic 700 20px Kanit"];
     var attese = caratteri.map(function (f) {
@@ -721,10 +748,12 @@
         return;
       }
       var label = li.querySelector(".metric-label");
-      var heart = li.classList.contains("metric-heart") ? li.querySelector("svg[viewBox] path") : null;
+      // The line, not the heart icon of the label: the line's drawing is the one that stretches.
+      var heart = li.classList.contains("metric-heart") ? li.querySelector("svg[preserveAspectRatio] path") : null;
       var value = li.querySelector(".metric-value");
       var sub = li.querySelector(".metric-sub");
       tiles.push({
+        hero: li.classList.contains("metric-volume") || li.classList.contains("metric-distance"),
         kind: heart ? "heart" : "metric",
         icon: label ? label.querySelector("svg") : null,
         label: label ? label.textContent.trim().toUpperCase() : "",
@@ -740,6 +769,9 @@
       icon: icon,
       img: null,
       title: (face.querySelector("[data-face-title]") || {}).textContent || "",
+      muscles: Array.prototype.map.call(face.querySelectorAll("[data-face-muscles] li"), function (li) {
+        return { name: li.dataset.name, percent: Number(li.dataset.percent) || 0 };
+      }),
       tiles: tiles
     };
   }
@@ -820,14 +852,33 @@
    * so the photo shows at its edges. Where the numbers stand, above the name the athlete writes.
    */
   function workoutCard() {
+    if (cardLook === "editoriale") {
+      editorialCard();
+    } else if (cardLook === "biglietto") {
+      ticketCard();
+    } else if (cardLook === "tecnica") {
+      specCard();
+    } else {
+      appCard();
+    }
+  }
+
+  /* The app's card: the tiles two by two, or all in one row. */
+  function appCard() {
     var k = CARD_K;
     var inks = faccia.inks || cardInks();
     var pad = 20 * k;
     var headH = 48 * k;
     var gap = 12 * k;
-    var tileH = 132 * k;
-    var rows = Math.ceil(faccia.tiles.length / 2);
-    var h = pad + headH + 20 * k + rows * tileH + Math.max(0, rows - 1) * gap + pad;
+    var inRow = cardFigures === "riga";
+    // In a row the figures stand side by side, and the body or the heart line takes a wide tile under them.
+    var tiles = inRow ? faccia.tiles.filter(function (t) { return t.kind === "metric"; }) : faccia.tiles;
+    var art = inRow ? faccia.tiles.filter(function (t) { return t.kind !== "metric"; })[0] : null;
+    var cols = inRow ? Math.max(1, tiles.length) : 2;
+    var tileH = (inRow ? 112 : 132) * k;
+    var artH = art ? 150 * k : 0;
+    var rows = Math.ceil(tiles.length / cols);
+    var h = pad + headH + 20 * k + rows * tileH + Math.max(0, rows - 1) * gap + (art ? gap + artH : 0) + pad;
     var w = CARD_W;
     var x = (G.W - w) / 2;
     var y = q.value + 16 - h;
@@ -861,17 +912,27 @@
     ctx.fillRect(x, y + pad + headH, w, 2);
 
     var top = y + pad + headH + 20 * k;
-    var tileW = (w - 2 * pad - gap) / 2;
-    faccia.tiles.forEach(function (tile, i) {
-      var tx0 = x + pad + (i % 2) * (tileW + gap);
-      var ty0 = top + Math.floor(i / 2) * (tileH + gap);
+    var tileW = (w - 2 * pad - gap * (cols - 1)) / cols;
+    var placed = tiles.map(function (tile, i) {
+      return { tile: tile, x: x + pad + (i % cols) * (tileW + gap), y: top + Math.floor(i / cols) * (tileH + gap), w: tileW,
+        h: tileH };
+    });
+    if (art) {
+      placed.push({ tile: art, x: x + pad, y: top + rows * (tileH + gap), w: w - 2 * pad, h: artH });
+    }
+    placed.forEach(function (at) {
+      var tile = at.tile;
+      var tx0 = at.x;
+      var ty0 = at.y;
+      var tileW = at.w;
+      var tileH = at.h;
       roundedRect(tx0, ty0, tileW, tileH, 16 * k);
       ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
       ctx.fill();
       ctx.lineWidth = 2;
       ctx.strokeStyle = "rgba(255, 255, 255, 0.09)";
       ctx.stroke();
-      var ip = 16 * k;
+      var ip = (inRow ? 12 : 16) * k;
       if (tile.kind === "muscles") {
         var sides = ["front", "back"].filter(function (v) { return corpi[v] && corpi[v].img; });
         var fh = tileH - 2 * 12 * k;
@@ -920,7 +981,7 @@
       // The figure gets smaller until it fits, like the label: «9.480 kg» is never «9.480…».
       var valueSize = (tile.missing ? 18 : 28) * k;
       ctx.font = "400 " + Math.round(valueSize) + "px Jost";
-      while (valueSize > 16 * k && ctx.measureText(tile.value).width > tileW - 2 * ip) {
+      while (valueSize > (inRow ? 12 : 16) * k && ctx.measureText(tile.value).width > tileW - 2 * ip) {
         valueSize -= 1;
         ctx.font = "400 " + Math.round(valueSize) + "px Jost";
       }
@@ -931,6 +992,401 @@
         ctx.fillText(fitted(tile.sub, tileW - 2 * ip), tx0 + ip, ty0 + ip + 88 * k);
       }
     });
+    ctx.restore();
+  }
+
+
+  /* ---- The three black-and-white cards (18/12, Luca: «monocromatici [...] bianco e nero», «anche versioni con informazioni
+     in riga anziché tabella 2x2»). Sizes in the phone's points times CARD_K, as the app's card. ---- */
+
+  var MONO = { white: "#f5f5f2", grey: "#9a9a96", line: "rgba(255, 255, 255, 0.16)", paper: "#f5f5f2", ink: "#0b0b0b" };
+
+  /* The figures that are numbers on the card, without the muscles and the heart line. */
+  function figuresOf() {
+    return faccia.tiles.filter(function (t) { return t.kind === "metric" && !t.missing; });
+  }
+
+  /* The big figure: the tonnage of a gym workout, the distance of the rest, or the first. */
+  function heroOf() {
+    var figures = figuresOf();
+    return figures.filter(function (t) { return t.hero; })[0] || figures[0] || null;
+  }
+
+  function hasMuscles() {
+    return faccia.tiles.some(function (t) { return t.kind === "muscles"; }) && chosenAll().length > 0;
+  }
+
+  function heartOf() {
+    return faccia.tiles.filter(function (t) { return t.kind === "heart"; })[0] || null;
+  }
+
+  function chosenAll() {
+    return ["front", "back"].filter(function (v) { return corpi[v] && corpi[v].img; });
+  }
+
+  /* «9.480 kg» as the number and its unit, drawn in two sizes; a value without a number stays whole. */
+  function splitUnit(value) {
+    var m = /^([0-9][0-9.,:]*)\s*(.*)$/.exec(value || "");
+    return m ? { n: m[1], u: m[2] } : { n: value || "", u: "" };
+  }
+
+  /* A number with its unit, at most `room` wide: both shrink together until they fit. */
+  function numberWithUnit(value, x, y, size, room, colour, unitColour, weight) {
+    var parts = splitUnit(value);
+    var s = size;
+    function unitWidth() {
+      ctx.font = weight + " " + Math.round(s) + "px 'Inter Tight'";
+      var w = ctx.measureText(parts.n).width;
+      if (parts.u) {
+        ctx.font = "600 " + Math.round(s * 0.42) + "px 'Inter Tight'";
+        w += s * 0.1 + ctx.measureText(parts.u).width;
+      }
+      return w;
+    }
+    while (s > size * 0.5 && unitWidth() > room) {
+      s -= 1;
+    }
+    ctx.font = weight + " " + Math.round(s) + "px 'Inter Tight'";
+    ctx.fillStyle = colour;
+    ctx.fillText(parts.n, x, y);
+    if (parts.u) {
+      var nw = ctx.measureText(parts.n).width;
+      ctx.font = "600 " + Math.round(s * 0.42) + "px 'Inter Tight'";
+      ctx.fillStyle = unitColour;
+      ctx.fillText(parts.u, x + nw + s * 0.1, y);
+    }
+    return s;
+  }
+
+  /* A small label in spaced capitals, shrunk to its room. */
+  function spacedLabel(text, x, y, size, room, colour) {
+    var s = size;
+    var spacing = 0.24;
+    function labelWidth() {
+      ctx.font = "500 " + Math.round(s) + "px Jost";
+      var total = 0;
+      for (var j = 0; j < text.length; j++) {
+        total += ctx.measureText(text[j]).width + s * spacing;
+      }
+      return total;
+    }
+    while (s > size * 0.6 && labelWidth() > room) {
+      s -= 0.5;
+    }
+    ctx.fillStyle = colour;
+    var at = x;
+    ctx.font = "500 " + Math.round(s) + "px Jost";
+    for (var i = 0; i < text.length; i++) {
+      ctx.fillText(text[i], at, y);
+      at += ctx.measureText(text[i]).width + s * spacing;
+    }
+  }
+
+  /* One side of the figure in black and white: the body dark (or light, on paper), the worked muscles white (or black), the
+     more worked the brighter. The body is shaded on a canvas of its own: a canvas filter is not on every phone. */
+  var shaded = {};
+  function drawSideMono(body, x, y, h, onPaper) {
+    var key = body.src + (onPaper ? "|paper" : "|dark");
+    var tinted = shaded[key];
+    if (!tinted) {
+      tinted = document.createElement("canvas");
+      tinted.width = body.img.naturalWidth || body.w;
+      tinted.height = body.img.naturalHeight || body.h;
+      var t = tinted.getContext("2d");
+      t.drawImage(body.img, 0, 0, tinted.width, tinted.height);
+      t.globalCompositeOperation = "source-atop";
+      t.fillStyle = onPaper ? "rgba(255, 255, 255, 0.55)" : "rgba(0, 0, 0, 0.7)";
+      t.fillRect(0, 0, tinted.width, tinted.height);
+      shaded[key] = tinted;
+    }
+    var scale = h / body.h;
+    ctx.drawImage(tinted, x, y, body.w * scale, h);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    var n = body.shapes.length;
+    body.shapes.forEach(function (shape, i) {
+      ctx.globalAlpha = 0.35 + 0.65 * (i + 1) / n;
+      ctx.fillStyle = onPaper ? MONO.ink : MONO.white;
+      ctx.fill(shape.path);
+    });
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+
+  /* How wide both sides are, standing h tall. */
+  function figuresWidth(h) {
+    var sides = chosenAll();
+    return sides.reduce(function (a, v) { return a + corpi[v].w * h / corpi[v].h; }, 0)
+      + 10 * CARD_K * Math.max(0, sides.length - 1);
+  }
+
+  /* Both sides, standing h tall and centred on cx; returns how wide they are. */
+  function monoFigures(cx, y, h, onPaper) {
+    var sides = chosenAll();
+    var gap = 10 * CARD_K;
+    var widths = sides.map(function (v) { return corpi[v].w * h / corpi[v].h; });
+    var total = widths.reduce(function (a, b) { return a + b; }, 0) + gap * Math.max(0, sides.length - 1);
+    var x = cx - total / 2;
+    sides.forEach(function (v, i) {
+      drawSideMono(corpi[v], x, y, h, onPaper);
+      x += widths[i] + gap;
+    });
+    return total;
+  }
+
+  /* The heart line in a box, in one colour. */
+  function heartLine(tile, x, y, w, h, colour) {
+    var b = tile.box;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(w / b[2], h / b[3]);
+    ctx.translate(-b[0], -b[1]);
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = 1.8 * CARD_K * b[3] / h;
+    ctx.lineJoin = "round";
+    ctx.stroke(tile.path);
+    ctx.restore();
+  }
+
+  /* An icon of the face in one colour, from the image made for the app's card (accent) repainted. */
+  var mono = {};
+  function iconIn(img, colour, x, y, size) {
+    if (!img) {
+      return;
+    }
+    var key = img.src.length + "|" + colour + "|" + img.src.slice(-40);
+    var tinted = mono[key];
+    if (!tinted) {
+      tinted = document.createElement("canvas");
+      tinted.width = 96;
+      tinted.height = 96;
+      var t = tinted.getContext("2d");
+      t.drawImage(img, 0, 0, 96, 96);
+      t.globalCompositeOperation = "source-in";
+      t.fillStyle = colour;
+      t.fillRect(0, 0, 96, 96);
+      mono[key] = tinted;
+    }
+    ctx.drawImage(tinted, x, y, size, size);
+  }
+
+  /*
+   * The figures as a table: two by two with hairlines, or one row with a hairline between them. Returns the height used.
+   * `look` gives the colours and sizes.
+   */
+  function figureTable(values, x, y, w, look) {
+    var k = CARD_K;
+    if (!values.length) {
+      return 0;
+    }
+    var inRow = cardFigures === "riga";
+    var cols = inRow ? values.length : 2;
+    var rows = Math.ceil(values.length / cols);
+    var cellW = w / cols;
+    var cellH = (inRow ? look.rowH : look.cellH) * k;
+    values.forEach(function (v, i) {
+      var cx = x + (i % cols) * cellW;
+      var cy = y + Math.floor(i / cols) * cellH;
+      var inset = (i % cols === 0 ? 0 : look.inset) * k;
+      spacedLabel(v.label, cx + inset, cy + look.labelAt * k, look.label * k, cellW - inset - 8 * k, look.labelColour);
+      numberWithUnit(v.value, cx + inset, cy + look.valueAt * k, (inRow ? look.rowValue : look.value) * k,
+        cellW - inset - 12 * k, look.valueColour, look.unitColour, look.weight);
+      ctx.fillStyle = look.lineColour;
+      if (i % cols !== 0) {
+        ctx.fillRect(cx, cy + 6 * k, 2, cellH - 12 * k);
+      }
+      if (look.rowLines && Math.floor(i / cols) < rows) {
+        ctx.fillRect(cx + (i % cols === 0 ? 0 : 0), cy + cellH - 1, cellW, 2);
+      }
+    });
+    return rows * cellH;
+  }
+
+  /* A: black, the big figure, the figures or the heart line in the middle, the rest in a row (or two by two) under a rule. */
+  function editorialCard() {
+    var k = CARD_K;
+    var w = CARD_W;
+    var pad = 24 * k;
+    var hero = heroOf();
+    var rest = figuresOf().filter(function (t) { return t !== hero; });
+    var heart = heartOf();
+    var artH = hasMuscles() ? 150 * k : (heart ? 72 * k : 0);
+    var look = { label: 10, labelAt: 12, value: 24, rowValue: 22, valueAt: 46, cellH: 64, rowH: 60, inset: 16,
+      labelColour: MONO.grey, valueColour: MONO.white, unitColour: MONO.grey, lineColour: MONO.line, weight: 600 };
+    var tableH = rest.length ? ((cardFigures === "riga" ? 1 : Math.ceil(rest.length / 2)) *
+      (cardFigures === "riga" ? look.rowH : look.cellH) * k) : 0;
+    var h = pad + 36 * k + (hero ? 80 * k : 0) + (artH ? artH + 16 * k : 0) + (tableH ? 24 * k + tableH : 0) + pad;
+    var x = (G.W - w) / 2;
+    var y = q.value + 16 - h;
+    scatole.info = { x: x, y: y, w: w, h: h };
+    ctx.save();
+    roundedRect(x, y, w, h, 24 * k);
+    ctx.fillStyle = "rgba(0, 0, 0, 0.9)";
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.4)";
+    ctx.stroke();
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    var top = y + pad;
+    ctx.fillStyle = MONO.white;
+    ctx.font = "400 " + Math.round(30 * k) + "px Jost";
+    ctx.fillText(fitted(faccia.title, w - 2 * pad - 48 * k), x + pad, top + 28 * k);
+    iconIn(faccia.img, MONO.white, x + w - pad - 32 * k, top, 32 * k);
+    top += 36 * k;
+    if (hero) {
+      numberWithUnit(hero.value, x + pad, top + 72 * k, 64 * k, w - 2 * pad, MONO.white, MONO.grey, 800);
+      top += 80 * k;
+    }
+    if (artH) {
+      top += 16 * k;
+      if (hasMuscles()) {
+        monoFigures(x + w / 2, top, artH, false);
+      } else {
+        heartLine(heart, x + pad, top, w - 2 * pad, artH, MONO.white);
+      }
+      top += artH;
+    }
+    if (tableH) {
+      top += 12 * k;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.24)";
+      ctx.fillRect(x + pad, top, w - 2 * pad, 2);
+      top += 12 * k;
+      figureTable(rest, x + pad, top, w - 2 * pad, look);
+    }
+    ctx.restore();
+  }
+
+  /* B: a paper ticket, black ink on white, the stub with the sport's icon behind a dashed line, the figures in a table. */
+  function ticketCard() {
+    var k = CARD_K;
+    var w = CARD_W;
+    var stub = 72 * k;
+    var pad = 16 * k;
+    var values = figuresOf();
+    var heart = heartOf();
+    var look = { label: 9, labelAt: 18, value: 24, rowValue: 22, valueAt: 48, cellH: 62, rowH: 60, inset: 12,
+      labelColour: "#666", valueColour: MONO.ink, unitColour: MONO.ink, lineColour: "rgba(0, 0, 0, 0.18)", weight: 800,
+      rowLines: true };
+    var inRow = cardFigures === "riga";
+    var tableH = (inRow ? 1 : Math.ceil(values.length / 2)) * (inRow ? look.rowH : look.cellH) * k;
+    var h = pad + 64 * k + 2 * k + tableH + pad;
+    var x = (G.W - w) / 2;
+    var y = q.value + 16 - h;
+    scatole.info = { x: x, y: y, w: w, h: h };
+    ctx.save();
+    roundedRect(x, y, w, h, 20 * k);
+    ctx.fillStyle = MONO.paper;
+    ctx.fill();
+    // The stub: a dashed line and the icon.
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.3)";
+    ctx.lineWidth = 2 * k;
+    ctx.setLineDash([6 * k, 5 * k]);
+    ctx.beginPath();
+    ctx.moveTo(x + stub, y);
+    ctx.lineTo(x + stub, y + h);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    iconIn(faccia.img, MONO.ink, x + stub / 2 - 16 * k, y + h / 2 - 16 * k, 32 * k);
+    var mx = x + stub + 20 * k;
+    var mw = w - stub - 20 * k - pad;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = MONO.ink;
+    var artW = hasMuscles() ? figuresWidth(58 * k) + 8 * k : (heart ? 80 * k : 0);
+    ctx.font = "500 " + Math.round(26 * k) + "px Jost";
+    ctx.fillText(fitted(faccia.title, mw - artW - 8 * k), mx, y + pad + 40 * k);
+    if (hasMuscles()) {
+      monoFigures(mx + mw - artW / 2, y + pad, 58 * k, true);
+    } else if (heart) {
+      heartLine(heart, mx + mw - artW, y + pad + 8 * k, artW, 40 * k, MONO.ink);
+    }
+    var top = y + pad + 64 * k;
+    ctx.fillStyle = MONO.ink;
+    ctx.fillRect(mx, top, mw, 2 * k);
+    figureTable(values, mx, top + 2 * k, mw, look);
+    ctx.restore();
+  }
+
+  /* C: a spec sheet, black with hairlines: the icon in a circle and the name, the figures in cells, then the figures of the
+     body with the bars of the four muscles that worked most, or the heart line. */
+  function specCard() {
+    var k = CARD_K;
+    var w = CARD_W;
+    var pad = 16 * k;
+    var values = figuresOf();
+    var heart = heartOf();
+    var muscles = hasMuscles();
+    var look = { label: 10, labelAt: 26, value: 32, rowValue: 24, valueAt: 66, cellH: 88, rowH: 78, inset: 16,
+      labelColour: MONO.grey, valueColour: MONO.white, unitColour: MONO.grey, lineColour: "rgba(255, 255, 255, 0.12)",
+      weight: 600, rowLines: true };
+    var inRow = cardFigures === "riga";
+    var tableH = (inRow ? 1 : Math.ceil(values.length / 2)) * (inRow ? look.rowH : look.cellH) * k;
+    var footH = muscles ? 152 * k : (heart ? 96 * k : 0);
+    var headH = 72 * k;
+    var h = headH + tableH + footH;
+    var x = (G.W - w) / 2;
+    var y = q.value + 16 - h;
+    scatole.info = { x: x, y: y, w: w, h: h };
+    ctx.save();
+    roundedRect(x, y, w, h, 20 * k);
+    ctx.fillStyle = "rgba(13, 13, 13, 0.92)";
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.36)";
+    ctx.stroke();
+    ctx.save();
+    roundedRect(x, y, w, h, 20 * k);
+    ctx.clip();
+    // The head: the icon in a circle and the name.
+    ctx.beginPath();
+    ctx.arc(x + pad + 20 * k, y + headH / 2, 20 * k, 0, Math.PI * 2);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+    ctx.stroke();
+    iconIn(faccia.img, MONO.white, x + pad + 10 * k, y + headH / 2 - 10 * k, 20 * k);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = MONO.white;
+    ctx.font = "500 " + Math.round(20 * k) + "px Jost";
+    ctx.fillText(fitted(faccia.title, w - 2 * pad - 56 * k), x + pad + 52 * k, y + headH / 2);
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+    ctx.fillRect(x, y + headH, w, 2);
+    var top = y + headH;
+    // The cells, with their hairlines from edge to edge.
+    var inner = { x: x + pad, w: w - 2 * pad };
+    figureTable(values, inner.x, top, inner.w, look);
+    top += tableH;
+    if (muscles) {
+      var figsW = 112 * k;
+      monoFigures(x + pad + figsW / 2, top + 16 * k, 120 * k, false);
+      var bx = x + pad + figsW + 16 * k;
+      var bw = x + w - pad - bx;
+      faccia.muscles.slice(0, 4).forEach(function (m, i) {
+        var by = top + 36 * k + i * 26 * k;
+        ctx.fillStyle = "#dddddd";
+        ctx.font = "400 " + Math.round(11 * k) + "px Jost";
+        ctx.fillText(fitted(m.name, 76 * k), bx, by);
+        var trackX = bx + 84 * k;
+        var trackW = bw - 84 * k - 40 * k;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.12)";
+        roundedRect(trackX, by - 7 * k, trackW, 4 * k, 2 * k);
+        ctx.fill();
+        ctx.fillStyle = MONO.white;
+        roundedRect(trackX, by - 7 * k, Math.max(4 * k, trackW * m.percent / 100), 4 * k, 2 * k);
+        ctx.fill();
+        ctx.fillStyle = MONO.grey;
+        ctx.textAlign = "right";
+        ctx.fillText(m.percent + "%", bx + bw, by);
+        ctx.textAlign = "left";
+      });
+    } else if (heart) {
+      spacedLabel(heart.label, x + pad, top + 26 * k, 10 * k, w - 2 * pad, MONO.grey);
+      heartLine(heart, x + pad, top + 36 * k, w - 2 * pad, 48 * k, MONO.white);
+    }
+    ctx.restore();
     ctx.restore();
   }
 

@@ -66,6 +66,11 @@
         <span data-face-title
               th:text="${block.ownName()} ?: #{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}">Run</span>
         <th:block th:replace="~{fragments/last-session :: tiles}"></th:block>
+        <!--/* The shares of the four muscles that worked most, for the bars of «Scheda tecnica» (18/12). */-->
+        <ul data-face-muscles th:if="${block.muscles() != null}">
+            <li th:each="group : ${block.muscles().top(4)}"
+                th:attr="data-name=#{${'musclemap.muscle.' + group.muscle().name()}}, data-percent=${group.percent()}"></li>
+        </ul>
     </div>
     <!--/*
       La tela, e sopra il riquadro che dice cosa manca.
@@ -153,6 +158,8 @@
                 th:attr="aria-label=#{story.bodies}"><svg class="story-tool-glyph" data-when="nessuna" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="2" fill="none"/><path d="M12 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="none"/><path d="M5 20L19 4"/></svg><svg class="story-tool-glyph" data-when="doppia" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="6" r="2" fill="currentColor"/><path d="M7.5 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="currentColor"/><circle cx="16.5" cy="6" r="2" fill="currentColor"/><path d="M16.5 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="currentColor"/></svg><svg class="story-tool-glyph" data-when="fronte" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="6" r="2" fill="currentColor"/><path d="M7.5 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="currentColor"/><circle cx="16.5" cy="6" r="2" fill="none"/><path d="M16.5 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="none"/></svg><svg class="story-tool-glyph" data-when="retro" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="6" r="2" fill="none"/><path d="M7.5 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="none"/><circle cx="16.5" cy="6" r="2" fill="currentColor"/><path d="M16.5 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="currentColor"/></svg></button>
         <button type="button" class="story-tool" data-story-cycle="story-layout" data-now="orizzontali"
                 th:attr="aria-label=#{story.layouts}"><svg class="story-tool-glyph" data-when="orizzontali" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="4.5" height="6" rx="1.2"/><rect x="9.75" y="9" width="4.5" height="6" rx="1.2"/><rect x="15.5" y="9" width="4.5" height="6" rx="1.2"/></svg><svg class="story-tool-glyph" data-when="verticali" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="4.5" rx="1.2"/><rect x="5" y="9.75" width="14" height="4.5" rx="1.2"/><rect x="5" y="15.5" width="14" height="4.5" rx="1.2"/></svg><svg class="story-tool-glyph" data-when="carta" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 8.5h17"/><rect x="6" y="11" width="5" height="3.5" rx="0.8"/><rect x="13" y="11" width="5" height="3.5" rx="0.8"/><rect x="6" y="16" width="5" height="1.6" rx="0.8"/><rect x="13" y="16" width="5" height="1.6" rx="0.8"/></svg></button>
+        <button type="button" class="story-tool" data-story-tool="carte" aria-expanded="false" th:if="${block != null}"
+                th:attr="aria-label=#{story.cards}"><svg class="story-tool-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="14" rx="2.5"/><path d="M7 3.5h11.5A2.5 2.5 0 0 1 21 6v11"/></svg></button>
         <button type="button" class="story-tool" data-story-cycle="story-align" data-now="centro"
                 th:attr="aria-label=#{story.aligns}"><svg class="story-tool-glyph" data-when="sinistra" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg><svg class="story-tool-glyph" data-when="centro" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg><svg class="story-tool-glyph" data-when="destra" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button>
         <button type="button" class="story-tool" data-story-cycle="story-mask" data-now="destra"
@@ -162,6 +169,31 @@
     </div>
     <!--/* I vassoi: uno aperto alla volta, in fondo alla cartolina; un tocco fuori, o sulla stessa icona, lo richiude. Il
          carattere e il colore delle scritte stanno insieme, come «Aa» nelle storie. */-->
+    <!--/* The look of the workout's card (18/12, Luca, on the black-and-white mocks: «implementa anche queste», «E anche
+         versioni con informazioni in riga anziché tabella 2x2»): the app's card or one of the three in black and white, and
+         the figures in two by two or in one row. Choosing one shows the card («Le informazioni» goes to «Carta»). */-->
+    <div class="story-tray" data-story-tray="carte" hidden th:if="${block != null}">
+        <fieldset class="story-masks">
+            <legend class="story-legend" th:text="#{story.cards.look}">Card</legend>
+            <th:block th:each="look : ${ {'app', 'editoriale', 'biglietto', 'tecnica'} }">
+                <label class="story-mask">
+                    <input type="radio" name="story-card-look" data-story-card-look
+                           th:value="${look}" th:checked="${look == 'app'}">
+                    <span th:text="#{'story.card.' + ${look}}">App</span>
+                </label>
+            </th:block>
+        </fieldset>
+        <fieldset class="story-masks">
+            <legend class="story-legend" th:text="#{story.cards.figures}">Figures</legend>
+            <th:block th:each="figures : ${ {'griglia', 'riga'} }">
+                <label class="story-mask">
+                    <input type="radio" name="story-card-figures" data-story-card-figures
+                           th:value="${figures}" th:checked="${figures == 'griglia'}">
+                    <span th:text="#{'story.card.' + ${figures}}">Grid</span>
+                </label>
+            </th:block>
+        </fieldset>
+    </div>
     <div class="story-tray" data-story-tray="titolo" hidden>
         <input type="text" class="story-name" data-story-name autocomplete="off" enterkeyhint="done"
                th:maxlength="${T(app.myono.dto.TextLimits).STORY_NAME}"
