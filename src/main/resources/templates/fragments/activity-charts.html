@@ -14,8 +14,12 @@
         <!--/* Una tela per grafico, con la sua riga in app.js: EveryChartOnTheWorkoutPageIsServedTest.
              Un grafico senza valori - niente misuratore di potenza - lo toglie lo script. */-->
         <div class="chart-box"><canvas id="chart-hr" th:attr="data-label=#{activity.chart.hr}"></canvas></div>
-        <div class="chart-box"><canvas id="chart-pace" th:attr="data-label=#{activity.chart.pace}"></canvas></div>
+        <!--/* A gym workout has no pace, steps, climb or running form (18/12, Luca: «il passo non ha senso in palestra»): a
+             watch worn lifting writes a cadence of wrist swings, and it was drawn. The script skips a canvas that is not
+             there. */-->
+        <div class="chart-box" th:unless="${chartsActivity.sportType() == 'STRENGTH'}"><canvas id="chart-pace" th:attr="data-label=#{activity.chart.pace}"></canvas></div>
         <div class="chart-box"><canvas id="chart-power" th:attr="data-label=#{activity.chart.power}"></canvas></div>
+        <th:block th:unless="${chartsActivity.sportType() == 'STRENGTH'}">
         <div class="chart-box"><canvas id="chart-cadence"
              th:attr="data-label=#{activity.chart.cadence} + ' (' + #{${chartsActivity.cadenceUnitKey()}} + ')'"></canvas></div>
         <div class="chart-box"><canvas id="chart-altitude" th:attr="data-label=#{activity.chart.altitude}"></canvas></div>
@@ -26,6 +30,7 @@
              th:attr="data-label=#{activity.chart.verticalRatio}"></canvas></div>
         <div class="chart-box"><canvas id="chart-ground-contact"
              th:attr="data-label=#{activity.chart.groundContact}"></canvas></div>
+        </th:block>
         <!--/* Ricostruiti dai grafici di uno screenshot (14/10): si dice, e si dice chi li sostituisce. */-->
         <p class="muted chart-hint" th:if="${chartsFromPhoto}" th:text="#{activity.detail.chartsFromPhoto}">
             Rebuilt from the screenshots: shapes and values are approximate.

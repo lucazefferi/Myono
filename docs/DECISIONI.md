@@ -1198,6 +1198,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-18 (9) — La cartolina può portare le sagome dei muscoli, fronte e retro o una sola, spostabili e ridimensionabili come le scritte
 - 2026-12-18 (10) — La cartolina può portare la carta dell'allenamento di «Attività recenti», con il tonnellaggio al posto di «Valuta»
 - 2026-12-18 (11) — Nella cartolina tre carte in bianco e nero (Editoriale, Biglietto, Scheda tecnica) oltre a quella dell'app, con i valori in griglia o in riga
+- 2026-12-18 (12) — Il battito nella casella vuota delle carte della cartolina, e in una palestra niente grafici di passo, cadenza, quota e corsa
 
 ### Mobile e integrazioni
 
@@ -63097,4 +63098,18 @@ l'orario dalla card»*, poi, alla domanda su dove: nella cartolina; e *«E anche
 - **E un difetto trovato strada facendo**: la carta dell'app disegnava l'icona del cuore al posto della linea del battito, perché
   leggeva il primo disegno della casella; ora legge quello che si stende (`svg[preserveAspectRatio]`).
   `SharingAWorkoutTest.theWorkoutCardIsAChoice`.
+
+## 2026-12-18 (12) — Il battito nella casella vuota delle carte della cartolina, e in una palestra niente grafici di passo, cadenza, quota e corsa
+
+Luca, con la Scheda tecnica di una palestra e una casella vuota sotto le calorie, e i grafici della stessa palestra con
+«Cadenza (/min)»: *«Quando c'è battito deve mostrarlo nella parte vuota della scheda. Inoltre il passo non ha senso in
+palestra»*.
+
+- **Il battito nella casella vuota**: con le sagome dei muscoli disegnate a parte, una griglia 2×2 di tre valori lasciava vuota
+  la quarta casella; se l'allenamento ha il battito, lì ci va la sua linea, con «Battito» sopra (Editoriale, Biglietto, Scheda
+  tecnica). La carta di un allenamento per la cartolina legge il battito anche per la palestra (`LastSessionsService.cardOf`,
+  `withHeart(…, true)`); la Home no, perché nelle sue caselle della palestra quel posto è delle sagome.
+- **I grafici di una palestra**: battito e potenza; niente passo, cadenza, quota, pendenza e dinamiche di corsa. Un orologio al
+  polso mentre si solleva scrive una cadenza dei movimenti del braccio, e la pagina la disegnava (`activity-charts`, le tele
+  dentro una condizione sullo sport; lo script salta una tela che non c'è). `AGymHasNoRunningChartsTest`.
 

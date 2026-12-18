@@ -66,6 +66,12 @@
         <span data-face-title
               th:text="${block.ownName()} ?: #{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}">Run</span>
         <th:block th:replace="~{fragments/last-session :: tiles}"></th:block>
+        <!--/* The heart line of the workout, gym included: the black-and-white cards draw it in the cell the figures leave
+             empty (18/12, Luca: «Quando c'è battito deve mostrarlo nella parte vuota della scheda»). */-->
+        <svg data-face-heart th:if="${block.heart() != null}" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+             preserveAspectRatio="none" th:attr="viewBox=${block.heart().viewBox()}, data-label=#{lastSession.heart}">
+            <path th:attr="d=${block.heart().path()}"/>
+        </svg>
         <!--/* The shares of the four muscles that worked most, for the bars of «Scheda tecnica» (18/12). */-->
         <ul data-face-muscles th:if="${block.muscles() != null}">
             <li th:each="group : ${block.muscles().top(4)}"
