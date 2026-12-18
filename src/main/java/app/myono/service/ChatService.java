@@ -149,6 +149,14 @@ public class ChatService {
     /** Resting heart rate and HRV of each day (09/12); null in the tests that build the service by hand. */
     private HealthHeartService heartReadings;
 
+    /** Whether a plan is open (18/12): without one the chat does not speak of «the plan». Null in hand-built tests. */
+    private OpenPlans openPlans;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setOpenPlans(OpenPlans openPlans) {
+        this.openPlans = openPlans;
+    }
+
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     public void setHeartReadings(HealthHeartService heartReadings) {
         this.heartReadings = heartReadings;
@@ -1128,7 +1136,8 @@ public class ChatService {
         // unless it is told each time. Both are cheap - one small block of text, no extra AI call.
         var day = nutrition.today(userId);
         var goalsBlock = prompt.goalsAndNutrition(users.getDetailedGoals(userId),
-                users.getGoalsForm(userId).getTargetWeightKg(), marked, day, day.targets().custom());
+                users.getGoalsForm(userId).getTargetWeightKg(), marked, day, day.targets().custom())
+                + (openPlans == null ? "" : openPlans.block(userId));
         // Self-reported and therefore explicitly labelled as subjective. Optional feedback is
         // free text, so the complete block belongs inside the untrusted athlete-data boundary.
         var checkInBlock = prompt.dailyCheckIn(checkIns.recent(userId).orElse(null), now)

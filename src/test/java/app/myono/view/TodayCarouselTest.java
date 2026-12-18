@@ -208,6 +208,30 @@ class TodayCarouselTest {
                 .isLessThan(done.indexOf("today-slide-name\">Corsa<"));
     }
 
+    /**
+     * Luca, 18/12, with «Oggi · Riposo» on the morning of the Mezza Maratona di Roma: <i>«non deve dire oggi riposo se c'è una
+     * gara fissata»</i>. The race of the day is the first card, and counts among today's activities.
+     */
+    @Test
+    @DisplayName("una gara segnata oggi è la prima carta di «Oggi», al posto del riposo, e conta nel «+N»")
+    void aRaceTodayIsNotRest() {
+        app.myono.dto.AthleteEventView race = new app.myono.dto.AthleteEventView(UUID.randomUUID(), TODAY,
+                app.myono.model.EventKind.RACE, "Mezza Maratona di Roma", null, SportType.RUNNING, 0, null, null, null, false);
+        PlannedSessionView monday = session(SportType.RUNNING, TODAY.plusDays(1), null, PlannedStatus.PLANNED);
+        List<DayPlan.Slide> slides = DayPlan.slides(List.of(new DayPlan(TODAY, List.of()),
+                new DayPlan(TODAY.plusDays(1), List.of(monday))), TODAY, List.of(race));
+
+        assertThat(slides).hasSize(2);
+        assertThat(slides.get(0).isRest()).isFalse();
+        assertThat(slides.get(0).race()).isEqualTo(race);
+        assertThat(DayPlan.sessionsToday(slides, TODAY)).isEqualTo(1);
+
+        String carousel = carousel(slides);
+        assertThat(carousel).doesNotContain("Riposo")
+                .containsPattern("<a class=\"today-slide is-race\" href=\"/planned#settimana\" data-photo=\"race")
+                .contains("<span class=\"today-slide-name\">Gara corsa</span>");
+    }
+
     private static String bentoToday(Map<String, Object> model) {
         return TemplatePages.element(TemplatePages.view("fragments/readiness-hero :: hero", model), "class=\"readiness-today");
     }

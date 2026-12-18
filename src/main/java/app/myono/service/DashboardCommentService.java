@@ -1009,6 +1009,8 @@ public class DashboardCommentService {
                     // non si muoveva un fatto. Con loro le istruzioni delle date segnate, che prima ne erano fuori.
                     + MarkedDates.HEADER + MarkedDates.RULES + MarkedDates.SETTLED + MarkedDates.NO_RACE_AHEAD
                     + GoalsAndRaces.HEADER + GoalsAndRaces.INSTRUCTIONS + GoalsAndRaces.SETTLED
+                    // Without an open plan (18/12): a box written before it spoke of «the plan» off the calendar.
+                    + OpenPlans.NONE_OPEN
                     // Chi è, e di farlo sentire (07/11): un commento scritto prima non lo faceva.
                     + AthleteBasics.INSTRUCTIONS
                     // Le sedute di oggi e di domani lette per intero (13/11, DA-FARE §58): un commento scritto prima non
@@ -1430,6 +1432,14 @@ public class DashboardCommentService {
         return reply != null && PlanFeatures.Feature.HOME_COMMENTS.messageKey().equals(reply.messageKey());
     }
 
+    /** Whether a plan is open (18/12), for every box that advises; null in the tests that build the service by hand. */
+    private OpenPlans openPlans;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setOpenPlans(OpenPlans openPlans) {
+        this.openPlans = openPlans;
+    }
+
     /** I referti medici (20/11), per il consiglio di «Oggi»; nullo nelle prove che costruiscono il servizio a mano. */
     private ReportFacts reportFacts;
 
@@ -1667,6 +1677,9 @@ public class DashboardCommentService {
         appendTheDatesTheyMarked(text, userId, now, marked);
         // Il peso a cui punta non c'è: i riquadri leggono l'andamento del peso (WeightTrendPrompt), non il bersaglio.
         GoalsAndRaces.appendTo(text, goals.findDetailedFor(userId), null, marked);
+        if (openPlans != null) {
+            openPlans.appendTo(text, userId);
+        }
         // Before the notes, on purpose: the measurements have to be read first, because a note is
         // where the wrong reading came from. See RunningFormTrend.
         appendRunningFormTrend(text, userId, now);

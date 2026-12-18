@@ -806,14 +806,20 @@ class TheDatesTheyMarkedTest {
                 .isNull();
     }
 
-    /** E nella striscia la disciplina della gara si vede, nel colore della stella. */
+    /**
+     * E nella striscia la disciplina della gara si vede: sotto il cerchio quando il giorno ha una seduta, nel cerchio quando
+     * non ne ha (18/12, {@link #theTestTakesTheSessionsPlace}).
+     */
     @Test
-    @DisplayName("la colonna della gara porta l'icona della sua disciplina")
+    @DisplayName("la colonna della gara porta l'icona della sua disciplina, sotto la seduta del giorno")
     void theColumnShowsTheRaceDiscipline() {
         AthleteEventView gara = event(TODAY.plusDays(2), EventKind.RACE, "10k Manesseno",
                 app.myono.model.SportType.RUNNING);
+        WeekAtAGlance withASession = new WeekAtAGlance(List.of(new WeekAtAGlance.Day(TODAY.plusDays(2),
+                List.of(new WeekAtAGlance.Sport("strength", false, false)), WeekAtAGlance.State.AHEAD)))
+                .withEvents(List.of(gara));
 
-        String html = renderStrip(week(gara), gara);
+        String html = renderStrip(withASession, gara);
 
         assertThat(html)
                 .as("l'icona sta nella colonna, in una voce sua che porta il colore della stella")
@@ -871,9 +877,12 @@ class TheDatesTheyMarkedTest {
         assertThat(alone).containsPattern("class=\"week-disc-icon is-test\"").doesNotContain("week-event-sport")
                 .doesNotContainPattern("class=\"week-daynum\">\\s*" + TODAY.plusDays(2).getDayOfMonth() + "\\s*<");
 
+        // E la gara come il test (18/12, Luca: «icona della gara deve stare al posto della data nella settimana come le altre, non
+        // sotto»): in un giorno senza sedute il cerchio la disegna, nel rosso del suo triangolo, e sotto non si ripete.
         AthleteEventView race = event(TODAY.plusDays(2), EventKind.RACE, "10k", app.myono.model.SportType.RUNNING);
         assertThat(renderStrip(week(race), race)).containsPattern("class=\"week-event is-race\"")
-                .containsPattern("class=\"week-event-sport is-race\"");
+                .containsPattern("class=\"week-disc-icon is-race\"").doesNotContain("week-event-sport")
+                .doesNotContainPattern("class=\"week-daynum\">\\s*" + TODAY.plusDays(2).getDayOfMonth() + "\\s*<");
 
         Cascade css = Cascade.app();
         java.util.List<Cascade.El> column = Cascade.chain("html", "body", "main.app-shell", "ul.week-strip",
@@ -884,6 +893,9 @@ class TheDatesTheyMarkedTest {
         java.util.List<Cascade.El> raceIcon = new java.util.ArrayList<>(column);
         raceIcon.addAll(Cascade.chain("span.week-event-sport.is-race"));
         assertThat(css.winner(raceIcon, "color", Cascade.Context.PHONE).value()).isEqualTo("var(--corner-race)");
+        java.util.List<Cascade.El> raceCircle = new java.util.ArrayList<>(column);
+        raceCircle.addAll(Cascade.chain("span.week-disc", "span.week-disc-icon.is-race"));
+        assertThat(css.winner(raceCircle, "color", Cascade.Context.PHONE).value()).isEqualTo("var(--corner-race)");
     }
 
     /** Il riquadro delle date, reso con l'elenco che gli si vuole dare. */

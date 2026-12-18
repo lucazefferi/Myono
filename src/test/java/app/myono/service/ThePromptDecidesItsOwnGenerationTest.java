@@ -84,6 +84,8 @@ class ThePromptDecidesItsOwnGenerationTest {
                 // Una gara corsa chiude il suo obiettivo (02/11): le date segnate e gli obiettivi, in due classi loro.
                 + MarkedDates.HEADER + MarkedDates.RULES + MarkedDates.SETTLED + MarkedDates.NO_RACE_AHEAD
                 + GoalsAndRaces.HEADER + GoalsAndRaces.INSTRUCTIONS + GoalsAndRaces.SETTLED
+                // Senza un piano aperto (18/12): in OpenPlans.
+                + OpenPlans.NONE_OPEN
                 // Chi è l'atleta, e di farlo sentire (07/11): in AthleteBasics.
                 + AthleteBasics.INSTRUCTIONS
                 // Le sedute di oggi e di domani lette per intero (13/11, DA-FARE §58): in ScheduledSessions.

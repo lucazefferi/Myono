@@ -205,6 +205,23 @@ public record WeekAtAGlance(List<Day> days, CycleWeek cycle) {
                     .findFirst().orElse(null);
         }
 
+        /**
+         * The race of a day with no sessions and no test, with its discipline, or null: the circle draws it in place of the day's
+         * number, like a test (18/12, Luca: «icona della gara deve stare al posto della data nella settimana come le altre, non
+         * sotto»). The first, if there are two.
+         */
+        public AthleteEventView soloRace() {
+            return !sports.isEmpty() || soloTest() != null ? null : events.stream()
+                    .filter(event -> event.kind() == app.myono.model.EventKind.RACE && event.sportSuffix() != null)
+                    .findFirst().orElse(null);
+        }
+
+        /** Whether this date is already drawn in the circle (a test, or a race alone on its day): it is not repeated under it. */
+        public boolean inTheCircle(AthleteEventView event) {
+            AthleteEventView race = soloRace();
+            return coveredByTest(event) || race != null && race.id().equals(event.id());
+        }
+
         /** Se fra le date del giorno c'è una gara: il suo segno ha il rosso del triangolo della carta della gara (06/11). */
         public boolean hasRace() {
             return events.stream().anyMatch(event -> event.kind() == app.myono.model.EventKind.RACE);

@@ -253,6 +253,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-15 (12) — Le «Nuove osservazioni» danno del tu: ogni nota si scrive rivolta all'atleta, mai in terza persona
 - 2026-12-15 (13) — Le note e le abitudini già scritte passano al tu, una volta; e in fondo alla Home niente più spazio vuoto
 - 2026-12-15 (14) — In Bento ogni tessera della Home ha la stessa aria sopra e sotto, il riposo è un divano, e il bordo della scheda corre sotto i cartigli
+- 2026-12-18 (1) — «Myono dice» senza un piano aperto non parla del piano e consiglia di aprirne uno; un titoletto dopo un a capo solo è un paragrafo suo
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -1187,6 +1188,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-15 (15) — Il battito in dodici colonne da due ore al posto dell'HRV, il sonno a gradini, «Oggi» e il check-up dentro la carta della condizione, e la fiamma che si accende solo sul bordo
 - 2026-12-16 (4) — Il sonno con le fasi superava il tetto di 4 KiB dei passi: ogni sincronizzazione si fermava lì; il sonno e il battito hanno un tetto loro
 - 2026-12-17 (5) — In Bento «Oggi» apre con il check-up finché non è fatto, con «+N» per le attività del giorno
+- 2026-12-18 (2) — Una gara segnata oggi è «Oggi» e non «Riposo», e nella settimana la sua sagoma sta nel cerchio al posto del giorno
 
 ### Mobile e integrazioni
 
@@ -62872,3 +62874,35 @@ con «17:30» sotto.
 - **Cosa non si fa, di proposito**: una linea piatta alla media per tutta la corsa. Sarebbe un passo disegnato secondo per
   secondo che nessuno ha misurato, il difetto della 2026-12-13 (8). Il grafico del passo di una corsa di Garmin arriva da un
   `.FIT` o da uno screen dei grafici. `OnePointIsNotAChartTest`.
+
+## 2026-12-18 (1) — «Myono dice» senza un piano aperto non parla del piano e consiglia di aprirne uno; un titoletto dopo un a capo solo è un paragrafo suo
+
+Luca, con lo screen di «Myono dice» la mattina della mezza: *«È scritto male inoltre quando non ho piano attivo come ora non
+deve parlare di piano rispettato, anzi deve consigliare di aprire un piano di allenamento»*.
+
+- **Scritto male**: il primo punto era un titoletto, «**Settimana e gara:**», e il secondo, «Polpaccio e ginocchio Il
+  fastidio…», restava dentro il paragrafo di prima, al peso del testo e senza i due punti. Il modello aveva messo un a capo
+  solo fra i due punti: in Markdown è lo stesso paragrafo, e il grassetto non era più in testa. Adesso una riga che comincia
+  con un grassetto, sotto una riga di testo, diventa un paragrafo suo (`CoachReplyRenderer.headingsOnTheirOwn`), e prende la
+  classe e i due punti come gli altri; un elenco resta com'è. Vale per ogni testo del coach, chat compresa.
+- **Il piano che non c'è**: il prompt dava al coach la settimana del calendario senza dirgli che non c'era un piano in corso,
+  e lui la chiamava «il piano». Senza un piano aperto i riquadri che consigliano e la chat ricevono un blocco che lo dice
+  (`OpenPlans`): le sedute sono quelle del calendario, «il piano» non prevede niente, e quando parla del programma il coach
+  consiglia di aprirne uno da «Nuovo piano». Con un piano aperto il blocco non c'è, e il prompt non cresce. Le sue frasi sono
+  nell'impronta del prompt: i riquadri si riscrivono una volta per tutti.
+- **Cosa non si fa**: il blocco non entra nell'impronta dei fatti. Aprire o chiudere un piano cambia le sedute in calendario,
+  che ci sono già. `CoachReplyRendererTest.aHeadingAfterOneLineBreakIsItsOwnParagraph`, `WithoutAPlanTheCoachSaysSoTest`.
+
+## 2026-12-18 (2) — Una gara segnata oggi è «Oggi» e non «Riposo», e nella settimana la sua sagoma sta nel cerchio al posto del giorno
+
+Luca, la mattina della Mezza Maratona di Roma, con «Oggi · Riposo» sulla carta della condizione: *«non deve dire oggi riposo se
+c'è una gara fissata»*; e sulla settimana: *«icona della gara deve stare al posto della data nella settimana come le altre, non
+sotto»*.
+
+- **«Oggi»**: il carosello leggeva solo le sedute in programma, e una gara è una data segnata: senza sedute il giorno era
+  «Riposo». Adesso una gara segnata oggi è la prima carta (`DayPlan.slides` con le date segnate), con la bandierina, «oggi» e
+  «Gara corsa» come la sua carta sotto la settimana; conta fra le attività del giorno, quindi anche nel «+N» del check-up.
+- **La settimana**: in un giorno senza sedute il cerchio disegna la gara, nella sagoma della sua disciplina e nel rosso del
+  triangolo della sua carta, al posto del numero, come un test dal 06/11 (`WeekAtAGlance.Day.soloRace`); sotto non si ripete.
+  Con una seduta quel giorno il cerchio resta della seduta, e la gara sta sotto come prima. La settimana di `/planned` ha il
+  giorno scritto sopra il cerchio, e resta com'è. `TodayCarouselTest.aRaceTodayIsNotRest`, `TheDatesTheyMarkedTest`.

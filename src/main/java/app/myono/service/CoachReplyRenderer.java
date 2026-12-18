@@ -61,7 +61,7 @@ public class CoachReplyRenderer {
         if (markdown == null || markdown.isBlank()) {
             return "";
         }
-        String html = htmlRenderer.render(markdownParser.parse(withoutStrandedHeadingMarks(markdown)));
+        String html = htmlRenderer.render(markdownParser.parse(headingsOnTheirOwn(withoutStrandedHeadingMarks(markdown))));
         return headingsMarked(SAFE_HTML.sanitize(html));
     }
 
@@ -83,6 +83,19 @@ public class CoachReplyRenderer {
             return java.util.regex.Matcher.quoteReplacement("<" + found.group(1) + "><strong class=\"coach-head\">" + text
                     + (closed ? "" : ":") + "</strong>");
         });
+    }
+
+    /** A line of text, then a line that opens with a bold label: the break between them, where a blank line belongs. */
+    private static final Pattern HEADING_AFTER_A_LINE = Pattern.compile(
+            "(?m)(^(?![ \\t]*(?:[-*+][ \\t]|\\d+[.)][ \\t]|[>|#]))[ \\t]*\\S.*)\\n(?=[ \\t]*\\*\\*[^*\\n]+\\*\\*)");
+
+    /**
+     * A bold label at the start of a line, right under a line of text, starts a paragraph of its own (18/12, Luca on «Myono
+     * dice»: «È scritto male»). With one line break the two points were one paragraph, and the second label stayed in the
+     * middle of it, at the weight of the text and without its colon. A list item keeps its line.
+     */
+    static String headingsOnTheirOwn(String markdown) {
+        return HEADING_AFTER_A_LINE.matcher(markdown).replaceAll("$1\n\n");
     }
 
     /**

@@ -122,6 +122,26 @@ class CoachReplyRendererTest {
                 .contains("<p>La settimana è in linea:");
     }
 
+    /**
+     * Luca, 18/12, on «Myono dice»: <i>«È scritto male»</i> - «Settimana e gara:» was a heading, and the next point,
+     * «Polpaccio e ginocchio Il fastidio…», stayed inside the paragraph before it, at the weight of the text and without
+     * its colon. The model had put one line break between the two points, not a blank line.
+     */
+    @Test
+    @DisplayName("un titoletto dopo un a capo solo è un paragrafo suo, con la classe e i due punti")
+    void aHeadingAfterOneLineBreakIsItsOwnParagraph() {
+        String html = renderer.toSafeHtml("""
+                Non usare la mezza come test del polpaccio destro.
+
+                **Settimana e gara:** La seduta di forza è già fatta.
+                **Polpaccio e ginocchio** Il fastidio al polpaccio destro.
+                """);
+
+        assertThat(html).contains("<p><strong class=\"coach-head\">Settimana e gara:</strong> La seduta")
+                .contains("<p><strong class=\"coach-head\">Polpaccio e ginocchio:</strong> Il fastidio")
+                .doesNotContain("già fatta.\n<strong>");
+    }
+
     @Test
     @DisplayName("ordinary coaching formatting is preserved")
     void keepsUsefulFormatting() {

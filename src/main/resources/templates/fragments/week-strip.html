@@ -974,7 +974,7 @@
 
             <!--/* Il giorno del mese, dove il cerchio sarebbe vuoto: e' il posto libero, ed e' la
                  cifra che alle sette lettere in cima mancava. */-->
-            <span class="week-daynum" th:if="${col.primary() == null and col.soloTest() == null}"
+            <span class="week-daynum" th:if="${col.primary() == null and col.soloTest() == null and col.soloRace() == null}"
                   th:text="${col.dayNumber()}">11</span>
             <!--/* Un giorno con un test e senza sedute (06/11, Davide: «Anche le icone dei test devono sostituire i numeri dei
                  giorni»): il cerchio disegna il test, nel giallo della sua carta, come quando il test e' la seduta. */-->
@@ -991,6 +991,23 @@
                     <span th:case="'hiking'"><span th:replace="~{fragments/icons :: icon('sport-hiking')}"></span></span>
                     <span th:case="'other'"><span th:replace="~{fragments/icons :: icon('sport-other')}"></span></span>
                     <span th:case="*"><span th:replace="~{fragments/icons :: icon('star')}"></span></span>
+                </span>
+            </th:block>
+            <!--/* And a race on a day without sessions (18/12, Luca: «icona della gara deve stare al posto della data»), in the red of
+                 its card's corner. */-->
+            <th:block th:if="${col.primary() == null and col.soloRace() != null}">
+                <span class="week-disc-icon is-race" th:switch="${col.soloRace().sportSuffix()}">
+                    <span th:case="'running'"><span th:replace="~{fragments/icons :: icon('sport-running')}"></span></span>
+                    <span th:case="'trail'"><span th:replace="~{fragments/icons :: icon('sport-trail')}"></span></span>
+                    <span th:case="'hyrox'"><span th:replace="~{fragments/icons :: icon('sport-hyrox')}"></span></span>
+                    <span th:case="'ocr'"><span th:replace="~{fragments/icons :: icon('sport-ocr')}"></span></span>
+                    <span th:case="'crossfit'"><span th:replace="~{fragments/icons :: icon('sport-crossfit')}"></span></span>
+                    <span th:case="'walking'"><span th:replace="~{fragments/icons :: icon('sport-walking')}"></span></span>
+                    <span th:case="'strength'"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span></span>
+                    <span th:case="'swimming'"><span th:replace="~{fragments/icons :: icon('sport-swimming')}"></span></span>
+                    <span th:case="'hiking'"><span th:replace="~{fragments/icons :: icon('sport-hiking')}"></span></span>
+                    <span th:case="'other'"><span th:replace="~{fragments/icons :: icon('sport-other')}"></span></span>
+                    <span th:case="*"><span th:replace="~{fragments/icons :: icon('race-flag')}"></span></span>
                 </span>
             </th:block>
 
@@ -1054,7 +1071,7 @@
              disegna (06/11). La gara ha il rosso del triangolo della sua carta (06/11, Davide: «icona gara falla dello stesso
              colore del triangolo della gara»). */-->
         <span class="week-event-sport" th:each="event : ${col.events()}"
-              th:if="${event.sportSuffix() != null and !col.ran(event) and !col.coveredByTest(event)}"
+              th:if="${event.sportSuffix() != null and !col.ran(event) and !col.inTheCircle(event)}"
               th:classappend="${event.kind() != null and event.kind().name() == 'TEST'} ? 'is-test'
                               : (${event.kind() != null and event.kind().name() == 'RACE'} ? 'is-race')">
             <span th:switch="${event.sportSuffix()}">
