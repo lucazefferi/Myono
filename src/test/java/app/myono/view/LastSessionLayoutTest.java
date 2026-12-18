@@ -42,7 +42,7 @@ class LastSessionLayoutTest {
 
         int duration = gymGrid.indexOf("#{lastSession.duration}");
         int calories = gymGrid.indexOf("#{lastSession.calories}");
-        int volume = gymGrid.indexOf("#{lastSession.volume}");
+        int volume = gymGrid.indexOf("last-session :: volumeTile");
         int quality = gymGrid.indexOf("last-session :: fourthTile");
         assertThat(duration).as("top left").isPositive();
         assertThat(duration).isLessThan(calories);

@@ -383,6 +383,29 @@ public class TheHomeRendersWholeTest {
                 mock(app.myono.controller.PhotoUploadLimit.class), new app.myono.controller.PhotoIntake(), org.mockito.Mockito.mock(app.myono.service.DashboardService.class), org.mockito.Mockito.mock(app.myono.service.TrashService.class));
     }
 
+    /**
+     * Luca, 18/12, with the row of tabs and two arrows: «Inverti queste due sezioni» - the workouts come before the plan. The
+     * tabs, the cards that scroll under them and the list the address is read against say one order.
+     */
+    @Test
+    @DisplayName("i cartigli e le schede della Home stanno nello stesso ordine: Oggi, Feed, Allenamenti, Piano, Alimentazione")
+    void theTabsAndThePartsKeepOneOrder() throws Exception {
+        String main = home();
+        java.util.List<String> tabs = new java.util.ArrayList<>();
+        java.util.regex.Matcher tab = java.util.regex.Pattern.compile("class=\"home-tab\\b[^>]*data-tab=\"([a-z]+)\"").matcher(main);
+        while (tab.find()) {
+            tabs.add(tab.group(1));
+        }
+        java.util.List<String> slides = new java.util.ArrayList<>();
+        java.util.regex.Matcher slide = java.util.regex.Pattern.compile("class=\"home-slide\" data-slide=\"([a-z]+)\"").matcher(main);
+        while (slide.find()) {
+            slides.add(slide.group(1));
+        }
+        assertThat(tabs).containsExactly("oggi", "feed", "allenamenti", "piano", "alimentazione");
+        assertThat(slides).isEqualTo(tabs);
+        assertThat(app.myono.controller.DashboardController.HOME_TABS).isEqualTo(tabs);
+    }
+
     private String home() throws Exception {
         return home(java.util.Map.of());
     }

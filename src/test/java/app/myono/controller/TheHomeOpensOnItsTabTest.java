@@ -22,6 +22,6 @@ class TheHomeOpensOnItsTabTest {
         assertThat(DashboardController.homeTab(Map.of("pasto", ""))).isEqualTo("alimentazione");
         assertThat(DashboardController.homeTab(Map.of("seduta", "x", "foglio", "quando"))).isEqualTo("piano");
         assertThat(DashboardController.homeTab(Map.of("inserisci", ""))).isEqualTo("allenamenti");
-        assertThat(DashboardController.HOME_TABS).containsExactly("oggi", "feed", "piano", "allenamenti", "alimentazione");
+        assertThat(DashboardController.HOME_TABS).containsExactly("oggi", "feed", "allenamenti", "piano", "alimentazione");
     }
 }

@@ -71,6 +71,12 @@ public class ActivityQueryRepository {
                 this::mapSummary, userId, limit, offset);
     }
 
+    /** One activity of the athlete, by its id, or empty when it is not theirs (18/12: the card a story shares). */
+    public java.util.Optional<ActivitySummary> findOwned(UUID userId, UUID activityId) {
+        return jdbc.query("SELECT " + SUMMARY_COLUMNS + " FROM activities a WHERE user_id = ? AND id = ?",
+                this::mapSummary, userId, activityId).stream().findFirst();
+    }
+
     /** A workout of the feed and the athlete who did it. */
     public record Owned(UUID owner, ActivitySummary activity) {
     }

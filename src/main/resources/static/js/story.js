@@ -207,7 +207,30 @@
    * devono essere considerati un blocco unico non spostabili singolarmente altrimenti si perde allineamento»). Ripartono da
    * zero a ogni foglio aperto, e non vanno da nessuna parte: come la foto, restano su questo telefono.
    */
-  var PEZZI = ["info", "titolo"];
+  var PEZZI = ["info", "titolo", "muscoli"];
+  /*
+   * The muscle figures of a gym workout (18/12, Luca: «anche l'anteprima silouette, doppia o solo fronte o solo retro,
+   * ridimensionabile e spostabile»): a third piece, off until chosen. The server writes the map in the sheet (data-story-body):
+   * per side the flat figure, its size and each worked muscle's outline and colour, the same as the card's preview.
+   */
+  var corpi = {};
+  var sagome = "nessuna";
+  /*
+   * How tall the figures stand, and the air between the two sides and above the numbers, in canvas pixels: small, to sit on
+   * a photo (18/12, Luca: «di default più piccole, pensate per essere messe in sovrapposizione a una foto»); the fingers
+   * make them as large as they like.
+   */
+  var BODY_H = 260;
+  var BODY_GAP = 24;
+  var BODY_ABOVE = 48;
+  /*
+   * The workout's card (18/12, Luca: «condividere questa card dell'allenamento con tonnellaggio»): the face the server wrote
+   * in the sheet (data-story-face), read once, with its icons made into images. Drawn as the numbers' piece when «Le
+   * informazioni» is «carta». The sizes are the card's on the phone times CARD_K, in canvas pixels.
+   */
+  var faccia = null;
+  var CARD_K = 2.4;
+  var CARD_W = 760;
   /* Il nome della foto quando e' lei sotto al dito, e quanto si stringe e si ingrandisce. */
   var FOTO = "foto";
   var FOTO_MIN = 0.5;
@@ -233,8 +256,13 @@
   var strati = {};
   /* A che misura e' disegnata ogni tela: il dito la ingrandisce col transform, e quando si stacca la tela si riscrive. */
   var disegnata = {};
+  /*
+   * Where each piece's centre is drawn on its layer: its own centre at its size, the middle of the layer once enlarged (18/12:
+   * the figures enlarged near the foot ran past the layer's edge, and the preview cut them while the saved image had them).
+   */
+  var drawnAt = {};
   /* Dove sta ogni pezzo, senza scarto: lo scrivono numeri() e titoloECoppa() a ogni disegno, e lo legge il dito. */
-  var scatole = { info: null, titolo: null };
+  var scatole = { info: null, titolo: null, muscoli: null };
   /* Un trascinamento appena finito: il clic che il browser manda subito dopo non deve cambiare la maschera. */
   var appenaTrascinato = false;
   var parola = null;
@@ -351,6 +379,10 @@
     disposizione = comeStanno ? comeStanno.value : "orizzontali";
     var daCheParte = sheet.querySelector("[data-story-align]:checked");
     allineamento = daCheParte ? daCheParte.value : "centro";
+    var figure = sheet.querySelector("[data-story-bodies]:checked");
+    sagome = figure ? figure.value : "nessuna";
+    corpi = readBodies();
+    faccia = readFace();
 
     sheet.querySelectorAll("[data-story-mask]").forEach(function (input) {
       input.addEventListener("change", function () {
@@ -386,6 +418,16 @@
       input.addEventListener("change", function () {
         allineamento = input.value;
         disegna();
+      });
+    });
+    sheet.querySelectorAll("[data-story-bodies]").forEach(function (input) {
+      input.addEventListener("change", function () {
+        sagome = input.value;
+        // Chosen again after the bin, the figures come back where they were put.
+        spostamenti.muscoli.via = false;
+        disegnaPezzo("muscoli");
+        assesta();
+        cestinati();
       });
     });
     maschera = MASCHERE[0];
@@ -462,13 +504,14 @@
     // Anche quelli del pennello e del racing, sempre e non solo quando sono scelti: si cambia carattere dopo
     // aver aperto il foglio, e un ridisegno che trova il carattere non ancora arrivato dipinge con
     // quello di sistema senza dirlo.
-    var caratteri = ["400 16px Poppins", "500 20px Poppins", "600 20px Poppins",
+    var caratteri = ["400 20px Jost", "400 16px Poppins", "500 20px Poppins", "600 20px Poppins",
                      "600 24px 'Inter Tight'", "800 80px 'Inter Tight'",
                      "400 60px Knewave", "italic 700 20px Kanit"];
     var attese = caratteri.map(function (f) {
       return document.fonts ? document.fonts.load(f) : Promise.resolve();
     });
     attese.push(carica(sheet.dataset.wordmark, function (img) { parola = img; }, function () { return parola; }));
+    attese.push(bodiesReady().then(faceReady));
     attese.push(new Promise(function (risolvi) {
       if (logo) {
         risolvi();
@@ -635,14 +678,16 @@
     ctx.clearRect(0, 0, G.W, G.H);
     scriviPezzo(nome);
     var c = centro(nome);
+    drawnAt[nome] = c;
     if (c && o.s !== 1) {
       ctx.clearRect(0, 0, G.W, G.H);
       ctx.save();
-      ctx.translate(c.x, c.y);
+      ctx.translate(G.W / 2, G.H / 2);
       ctx.scale(o.s, o.s);
       ctx.translate(-c.x, -c.y);
       scriviPezzo(nome);
       ctx.restore();
+      drawnAt[nome] = { x: G.W / 2, y: G.H / 2 };
     }
     disegnata[nome] = o.s;
     ctx = cartolina;
@@ -651,13 +696,333 @@
   function scriviPezzo(nome) {
     if (nome === "info") {
       numeri();
+    } else if (nome === "muscoli") {
+      bodies();
     } else {
       titoloECoppa();
     }
   }
 
   function nuoviSpostamenti() {
-    return { info: freshPiece(), titolo: freshPiece() };
+    return { info: freshPiece(), titolo: freshPiece(), muscoli: freshPiece() };
+  }
+
+  /* The face of the workout's card the server wrote: the sport's icon, the name, the small line and the tiles. */
+  function readFace() {
+    var face = sheet.querySelector("[data-story-face]");
+    if (!face) {
+      return null;
+    }
+    var icon = face.querySelector("[data-face-icon] svg");
+    var tiles = [];
+    face.querySelectorAll(".metric-grid > li").forEach(function (li) {
+      if (li.classList.contains("metric-muscles")) {
+        tiles.push({ kind: "muscles" });
+        return;
+      }
+      var label = li.querySelector(".metric-label");
+      var heart = li.classList.contains("metric-heart") ? li.querySelector("svg[viewBox] path") : null;
+      var value = li.querySelector(".metric-value");
+      var sub = li.querySelector(".metric-sub");
+      tiles.push({
+        kind: heart ? "heart" : "metric",
+        icon: label ? label.querySelector("svg") : null,
+        label: label ? label.textContent.trim().toUpperCase() : "",
+        value: value ? value.textContent.trim() : "",
+        missing: !!(value && value.classList.contains("metric-missing")),
+        sub: sub ? sub.textContent.trim() : "",
+        path: heart ? new Path2D(heart.getAttribute("d")) : null,
+        box: heart ? heart.ownerSVGElement.getAttribute("viewBox").split(" ").map(Number) : null,
+        img: null
+      });
+    });
+    return {
+      icon: icon,
+      img: null,
+      title: (face.querySelector("[data-face-title]") || {}).textContent || "",
+      tiles: tiles
+    };
+  }
+
+  /* An icon of the page as an image for the canvas, in one colour: the SVG with its currentColor written in. */
+  function iconImage(svg, colour) {
+    return new Promise(function (done) {
+      if (!svg) {
+        done(null);
+        return;
+      }
+      var copy = svg.cloneNode(true);
+      copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      copy.setAttribute("width", "96");
+      copy.setAttribute("height", "96");
+      copy.setAttribute("color", colour);
+      var img = new Image();
+      img.addEventListener("load", function () { done(img); });
+      img.addEventListener("error", function () { done(null); });
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(copy));
+    });
+  }
+
+  /* The card's colours: the page's own tokens, read once, so the card is the one the athlete sees in the app. */
+  function cardInks() {
+    var css = getComputedStyle(document.documentElement);
+    function token(name, fallback) {
+      var v = css.getPropertyValue(name).trim();
+      return v || fallback;
+    }
+    return {
+      accent: token("--accent-text", token("--accent", "#ff009f")),
+      ink: token("--ink", "#f4f4fa"),
+      mut: token("--mut", "#a8acba"),
+      face: token("--surface", "#0b1e35")
+    };
+  }
+
+  function faceReady() {
+    if (!faccia) {
+      return Promise.resolve();
+    }
+    faccia.inks = cardInks();
+    var waits = [iconImage(faccia.icon, faccia.inks.accent).then(function (img) { faccia.img = img; })];
+    faccia.tiles.forEach(function (tile) {
+      if (tile.icon) {
+        waits.push(iconImage(tile.icon, faccia.inks.accent).then(function (img) { tile.img = img; }));
+      }
+    });
+    return Promise.all(waits);
+  }
+
+  function roundedRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  /* A line of text cut with an ellipsis to the room it has. */
+  function fitted(text, room) {
+    if (ctx.measureText(text).width <= room) {
+      return text;
+    }
+    var cut = text;
+    while (cut.length > 1 && ctx.measureText(cut + "…").width > room) {
+      cut = cut.slice(0, -1);
+    }
+    return cut + "…";
+  }
+
+  /*
+   * The workout's card, as the numbers' piece: the sport's icon and the name over a line, then the tiles
+   * two by two - the duration, the calories, the figures, the tonnage - in the app's colours, on a face a touch see-through
+   * so the photo shows at its edges. Where the numbers stand, above the name the athlete writes.
+   */
+  function workoutCard() {
+    var k = CARD_K;
+    var inks = faccia.inks || cardInks();
+    var pad = 20 * k;
+    var headH = 48 * k;
+    var gap = 12 * k;
+    var tileH = 132 * k;
+    var rows = Math.ceil(faccia.tiles.length / 2);
+    var h = pad + headH + 20 * k + rows * tileH + Math.max(0, rows - 1) * gap + pad;
+    var w = CARD_W;
+    var x = (G.W - w) / 2;
+    var y = q.value + 16 - h;
+    scatole.info = { x: x, y: y, w: w, h: h };
+
+    ctx.save();
+    ctx.globalAlpha = 0.94;
+    roundedRect(x, y, w, h, 24 * k);
+    ctx.fillStyle = inks.face;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    // An evident edge (18/12, Luca: «Bordo della card evidente»), so the card stands out on any photo.
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.42)";
+    ctx.stroke();
+
+    var icon = 32 * k;
+    if (faccia.img) {
+      ctx.drawImage(faccia.img, x + pad, y + pad + (headH - icon) / 2 - 4 * k, icon, icon);
+    }
+    var tx = x + pad + icon + 16 * k;
+    var room = x + w - pad - tx;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = inks.ink;
+    ctx.font = "400 " + Math.round(22 * k) + "px Jost";
+    ctx.textBaseline = "middle";
+    ctx.fillText(fitted(faccia.title, room), tx, y + pad + headH / 2 - 4 * k);
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.10)";
+    ctx.fillRect(x, y + pad + headH, w, 2);
+
+    var top = y + pad + headH + 20 * k;
+    var tileW = (w - 2 * pad - gap) / 2;
+    faccia.tiles.forEach(function (tile, i) {
+      var tx0 = x + pad + (i % 2) * (tileW + gap);
+      var ty0 = top + Math.floor(i / 2) * (tileH + gap);
+      roundedRect(tx0, ty0, tileW, tileH, 16 * k);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.09)";
+      ctx.stroke();
+      var ip = 16 * k;
+      if (tile.kind === "muscles") {
+        var sides = ["front", "back"].filter(function (v) { return corpi[v] && corpi[v].img; });
+        var fh = tileH - 2 * 12 * k;
+        var widths = sides.map(function (v) { return corpi[v].w * fh / corpi[v].h; });
+        var total = widths.reduce(function (a, b) { return a + b; }, 0) + 12 * k * Math.max(0, sides.length - 1);
+        var fx = tx0 + (tileW - total) / 2;
+        sides.forEach(function (v, j) {
+          drawSide(corpi[v], fx, ty0 + 12 * k, fh);
+          fx += widths[j] + 12 * k;
+        });
+        return;
+      }
+      var lx = tx0 + ip;
+      if (tile.img) {
+        ctx.drawImage(tile.img, lx, ty0 + ip + 2 * k, 18 * k, 18 * k);
+        lx += 26 * k;
+      }
+      ctx.fillStyle = inks.mut;
+      // A long word («TONNELLAGGIO») gets smaller until it fits, and only then the ellipsis.
+      var labelRoom = tx0 + tileW - ip - lx;
+      var labelSize = 13 * k;
+      ctx.font = "400 " + Math.round(labelSize) + "px Jost";
+      while (labelSize > 10 * k && ctx.measureText(tile.label).width > labelRoom) {
+        labelSize -= 1;
+        ctx.font = "400 " + Math.round(labelSize) + "px Jost";
+      }
+      ctx.fillText(fitted(tile.label, labelRoom), lx, ty0 + ip + 16 * k);
+      if (tile.kind === "heart") {
+        var b = tile.box;
+        var gx = tx0 + ip;
+        var gy = ty0 + ip + 32 * k;
+        var gw = tileW - 2 * ip;
+        var gh = tileH - 2 * ip - 32 * k;
+        ctx.save();
+        ctx.translate(gx, gy);
+        ctx.scale(gw / b[2], gh / b[3]);
+        ctx.translate(-b[0], -b[1]);
+        ctx.strokeStyle = inks.accent;
+        ctx.lineWidth = 2.5 * k * b[3] / gh;
+        ctx.lineJoin = "round";
+        ctx.stroke(tile.path);
+        ctx.restore();
+        return;
+      }
+      ctx.fillStyle = tile.missing ? inks.mut : inks.ink;
+      // The figure gets smaller until it fits, like the label: «9.480 kg» is never «9.480…».
+      var valueSize = (tile.missing ? 18 : 28) * k;
+      ctx.font = "400 " + Math.round(valueSize) + "px Jost";
+      while (valueSize > 16 * k && ctx.measureText(tile.value).width > tileW - 2 * ip) {
+        valueSize -= 1;
+        ctx.font = "400 " + Math.round(valueSize) + "px Jost";
+      }
+      ctx.fillText(fitted(tile.value, tileW - 2 * ip), tx0 + ip, ty0 + ip + 62 * k);
+      if (tile.sub) {
+        ctx.fillStyle = inks.mut;
+        ctx.font = "400 " + Math.round(13 * k) + "px Jost";
+        ctx.fillText(fitted(tile.sub, tileW - 2 * ip), tx0 + ip, ty0 + ip + 88 * k);
+      }
+    });
+    ctx.restore();
+  }
+
+  /* The figures the server wrote, by side: the image's address and size, and each muscle as a Path2D with its colour. */
+  function readBodies() {
+    var read = {};
+    sheet.querySelectorAll("[data-story-body] svg[data-story-view]").forEach(function (svg) {
+      var image = svg.querySelector("image");
+      var box = (svg.getAttribute("viewBox") || "").split(" ").map(Number);
+      if (!image || box.length !== 4 || !box[2] || !box[3] || typeof Path2D !== "function") {
+        return;
+      }
+      read[svg.dataset.storyView] = {
+        src: image.getAttribute("href"),
+        w: box[2],
+        h: box[3],
+        img: null,
+        shapes: Array.prototype.map.call(svg.querySelectorAll("path"), function (path) {
+          return { path: new Path2D(path.getAttribute("d")), fill: path.getAttribute("fill") };
+        })
+      };
+    });
+    return read;
+  }
+
+  /* The figure images, before drawing; one that does not arrive leaves its side out, and the card is drawn anyway. */
+  function bodiesReady() {
+    return Promise.all(Object.keys(corpi).map(function (view) {
+      var body = corpi[view];
+      return new Promise(function (done) {
+        if (body.img) {
+          done();
+          return;
+        }
+        var img = new Image();
+        img.addEventListener("load", function () { body.img = img; done(); });
+        img.addEventListener("error", function () { done(); });
+        img.src = body.src;
+      });
+    }));
+  }
+
+  /* The sides the athlete chose, in order, among those that arrived. */
+  function chosenSides() {
+    var wanted = sagome === "doppia" ? ["front", "back"] : sagome === "fronte" ? ["front"] : sagome === "retro" ? ["back"] : [];
+    return wanted.filter(function (view) { return corpi[view] && corpi[view].img; });
+  }
+
+  /*
+   * The figures, on the piece's own layer: above the numbers in a row, beside them in a column, at the middle of the card
+   * without numbers. Each side is its flat image with the worked muscles filled on it, as on the card's preview.
+   */
+  function bodies() {
+    var sides = chosenSides();
+    if (!sides.length) {
+      scatole.muscoli = null;
+      return;
+    }
+    var widths = sides.map(function (view) { return corpi[view].w * BODY_H / corpi[view].h; });
+    var total = widths.reduce(function (a, b) { return a + b; }, 0) + BODY_GAP * (sides.length - 1);
+    var info = scatole.info;
+    var x;
+    var y;
+    if (info && disposizione === "verticali") {
+      x = Math.max(G.MARGIN, (info.x - total) / 2);
+      y = info.y + info.h / 2 - BODY_H / 2;
+    } else if (info) {
+      x = (G.W - total) / 2;
+      y = info.y - BODY_ABOVE - BODY_H;
+    } else {
+      x = (G.W - total) / 2;
+      y = (G.H - BODY_H) / 2;
+    }
+    scatole.muscoli = { x: x, y: y, w: total, h: BODY_H };
+    sides.forEach(function (view, i) {
+      drawSide(corpi[view], x, y, BODY_H);
+      x += widths[i] + BODY_GAP;
+    });
+  }
+
+  /* One side of the figure, its flat image with the worked muscles filled on it, standing h tall from (x, y). */
+  function drawSide(body, x, y, h) {
+    var scale = h / body.h;
+    ctx.drawImage(body.img, x, y, body.w * scale, h);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    body.shapes.forEach(function (shape) {
+      ctx.fillStyle = shape.fill;
+      ctx.fill(shape.path);
+    });
+    ctx.restore();
   }
 
   /*
@@ -693,12 +1058,13 @@
       // Sopra al cestino si stringe qui, nel transform, attorno a dove sta: con la proprieta' `scale` si stringeva attorno al
       // suo posto di partenza, e scappava dal dito.
       var stretto = tela.classList.contains("is-over-trash") ? SOPRA_IL_CESTINO : 1;
-      tela.style.transformOrigin = (c.x / G.W * 100) + "% " + (c.y / G.H * 100) + "%";
+      var d = drawnAt[n] || c;
+      tela.style.transformOrigin = (d.x / G.W * 100) + "% " + (d.y / G.H * 100) + "%";
       // La rotazione sta nello stesso transform, attorno al centro del pezzo come la scala: con la proprieta' `rotate` girava
       // attorno all'origine prima dello spostamento, e il pezzo scappava dal dito (src/main/resources/static/CLAUDE.md,
       // `scale` e `translate`).
-      tela.style.transform = "translate(" + (o.x / G.W * 100) + "%, " + (o.y / G.H * 100) + "%) rotate(" + (o.r || 0)
-        + "rad) scale(" + (o.s / (disegnata[n] || 1) * stretto) + ")";
+      tela.style.transform = "translate(" + ((c.x + o.x - d.x) / G.W * 100) + "%, " + ((c.y + o.y - d.y) / G.H * 100)
+        + "%) rotate(" + (o.r || 0) + "rad) scale(" + (o.s / (disegnata[n] || 1) * stretto) + ")";
     });
   }
 
@@ -727,8 +1093,9 @@
     var c = centro(nome);
     o.via = true;
     if (tela && c && verso) {
+      var d = drawnAt[nome] || c;
       tela.classList.add("is-trashing");
-      tela.style.transform = "translate(" + ((verso.x - c.x) / G.W * 100) + "%, " + ((verso.y - c.y) / G.H * 100)
+      tela.style.transform = "translate(" + ((verso.x - d.x) / G.W * 100) + "%, " + ((verso.y - d.y) / G.H * 100)
         + "%) rotate(" + (o.r || 0) + "rad) scale(" + (o.s / (disegnata[nome] || 1) * 0.15) + ")";
       setTimeout(function () {
         tela.classList.remove("is-trashing");
@@ -1793,6 +2160,10 @@
     var voci = Array.prototype.map.call(sheet.querySelectorAll("[data-story-stat]"), function (li) {
       return { label: li.dataset.label.toUpperCase(), value: li.dataset.value };
     });
+    if (disposizione === "carta" && faccia) {
+      workoutCard();
+      return;
+    }
     if (!voci.length) {
       scatole.info = null;
       return;
@@ -2254,11 +2625,7 @@
       c.translate(-centroPezzo.x, -centroPezzo.y);
       var cartolina = ctx;
       ctx = c;
-      if (nome === "info") {
-        numeri();
-      } else {
-        titoloECoppa();
-      }
+      scriviPezzo(nome);
       ctx = cartolina;
       c.restore();
     });

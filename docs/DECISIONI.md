@@ -1194,6 +1194,9 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-16 (4) — Il sonno con le fasi superava il tetto di 4 KiB dei passi: ogni sincronizzazione si fermava lì; il sonno e il battito hanno un tetto loro
 - 2026-12-17 (5) — In Bento «Oggi» apre con il check-up finché non è fatto, con «+N» per le attività del giorno
 - 2026-12-18 (2) — Una gara segnata oggi è «Oggi» e non «Riposo», e nella settimana la sua sagoma sta nel cerchio al posto del giorno
+- 2026-12-18 (8) — Nella Home «Allenamenti» viene prima di «Piano»: la riga dei cartigli la dice una lista sola
+- 2026-12-18 (9) — La cartolina può portare le sagome dei muscoli, fronte e retro o una sola, spostabili e ridimensionabili come le scritte
+- 2026-12-18 (10) — La cartolina può portare la carta dell'allenamento di «Attività recenti», con il tonnellaggio al posto di «Valuta»
 
 ### Mobile e integrazioni
 
@@ -63018,3 +63021,54 @@ motivata»*, e poi *«Fallo subito»*.
 - **Cosa non cambia**: le schede di corsa e degli altri sport, che non passano da `GymDesigner`, tengono le frasi dei passi.
   `GymProgressTest.theSentencesAreTheWorkDone`, `ACardLeftShortIsCompletedTest.theDesignerSaysWhatItDoes`,
   `TheWaitSaysTheWorkDoneTest`.
+
+## 2026-12-18 (8) — Nella Home «Allenamenti» viene prima di «Piano»: la riga dei cartigli la dice una lista sola
+
+Luca, con la riga dei cartigli e due frecce fra il calendario e la corsa: *«Inverti queste due sezioni»*.
+
+- **Cosa si vede**: i cartigli sono Oggi, Feed, Allenamenti (la corsa), Piano (il calendario), Alimentazione, e le schede scorrono
+  nello stesso ordine. Ogni scheda è ritagliata sotto il suo cartiglio nella posizione nuova.
+- **Come**: la riga dei cartigli la disegna `DashboardController.HOME_TABS`, la lista con cui il server legge `?tab=`: fino ad
+  allora il template aveva una sua copia dell'elenco. Le schede della pista sono nel markup nello stesso ordine, e il foglio di
+  stile dà a ognuna il suo ritaglio e il suo indice (`--slide-i`). `TheHomeRendersWholeTest.theTabsAndThePartsKeepOneOrder`
+  confronta i cartigli, le schede e la lista sulla Home resa.
+
+## 2026-12-18 (9) — La cartolina può portare le sagome dei muscoli, fronte e retro o una sola, spostabili e ridimensionabili come le scritte
+
+Luca: *«voglio che metto in opzione nella Card storie per mettere anche l'anteprima silouette, doppia o solo fronte o solo retro,
+ridimensionabile e spostabile»*, e mentre la facevo: *«Silouette in card senza sfondo»*.
+
+- **Cosa si vede**: per una palestra fatta in Myono, nella colonna dei comandi della cartolina un'icona con due figure che passa
+  da Nessuna a Fronte e retro, Fronte, Retro. Le sagome sono quelle dell'anteprima di «Attività recenti», con i muscoli lavorati
+  colorati, senza nessun riquadro dietro: sopra le cifre in riga, accanto in colonna. Si spostano, si ingrandiscono e si girano
+  col dito come le scritte, vanno nel cestino e tornano con «Rimetti». Partono spente, e piccole (Luca: *«di default più
+  piccole, pensate per essere messe in sovrapposizione a una foto»*): alte 260 punti della tela su 1920.
+- **Come**: il foglio riceve la mappa della carta dell'allenamento (`StoryController`, sotto) e la scrive nascosta, una figura per lato,
+  con l'immagine e i tracciati; `story.js` la disegna su una tela sua (il pezzo `muscoli`), con `Path2D`, e la compone
+  nell'immagine e nel video come le scritte. Senza una mappa (una corsa, una palestra da un orologio) il comando non c'è.
+- **E un pezzo ingrandito si disegna al centro della sua tela**: ridisegnato attorno al suo centro, ingrandito vicino al piede
+  della cartolina usciva dal bordo della tela, e l'anteprima lo tagliava mentre l'immagine salvata no. Vale per tutti i pezzi
+  (`drawnAt`). `SharingAWorkoutTest.theFiguresAreAChoice`.
+
+## 2026-12-18 (10) — La cartolina può portare la carta dell'allenamento di «Attività recenti», con il tonnellaggio al posto di «Valuta»
+
+Luca, con la carta aperta di una palestra in «Attività recenti» e la riga «Apri l'allenamento ›» con condividi, grafici e la X
+cancellate: *«voglio anche la possibilità di condividere questa card dell'allenamento con tonnellaggio al posto di "valuta
+questo allenamento" e senza le scritte che ho cancellato in screen»*.
+
+- **Cosa si vede**: in «Le informazioni» della cartolina, dopo «in riga» e «in colonna», «Carta dell'allenamento»: la sagoma
+  della disciplina, il nome, una linea, e le caselle della carta - per una palestra Durata,
+  Calorie totali con «di cui N attive», le sagome dei muscoli e il Tonnellaggio. Sulla faccia della carta la foto si vede
+  appena (94%), e la carta si sposta, si ingrandisce, si gira e va nel cestino come le cifre, perché è il loro pezzo. Con una
+  foto è un adesivo sopra la foto, senza è la carta da sola sul fondo della cartolina.
+- **Come**: le caselle sono un frammento solo (`last-session :: tiles`), che la Home e la cartolina rendono uguali; nella
+  cartolina `shareFace` mette il tonnellaggio (`last-session :: volumeTile`, lo stesso della casella senza mappa) al posto della
+  quarta. La carta di un allenamento solo la fa `LastSessionsService.cardOf`, con gli stessi conti della Home (calorie attive,
+  tonnellaggio, mappa, battito), da una query nuova per id e atleta (`ActivityQueryRepository.findOwned`,
+  `AStoryReadsOnlyItsOwnWorkoutIT`). `story.js` legge parole, icone e cifre dal foglio e la disegna (`workoutCard`), con i
+  colori della tavolozza dell'atleta; una parola lunga nella casella si stringe prima di prendere i puntini.
+- **Cosa non c'è, di proposito**: una corsa ha le sue caselle (distanza, durata, passo, calorie o battito) e nessuna quarta: la
+  sua «Valuta» non ha un numero che la sostituisca. E nemmeno il giorno, l'ora e la fonte (Luca, viste le catture: *«togli
+  anche le scritte oggi l'orario è myono+garmin»*), né la carta più larga che alta: il bordo è evidente (*«Bordo della card
+  evidente, proporzione un pelo più rettangolare verticale»*). `SharingAWorkoutTest.theWorkoutCardIsAChoice`.
+

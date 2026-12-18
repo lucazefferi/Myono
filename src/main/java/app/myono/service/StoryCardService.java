@@ -54,6 +54,12 @@ public class StoryCardService {
         this.messages = messages;
     }
 
+    /** The activity a story opens on: the id itself, or the activity of the gym session behind a history row. */
+    @Transactional(readOnly = true)
+    public java.util.Optional<UUID> activityOf(UUID id, UUID userId) {
+        return facts.find(id, userId).map(StoryFacts::activityId);
+    }
+
     /**
      * The card for one workout of either kind.
      *

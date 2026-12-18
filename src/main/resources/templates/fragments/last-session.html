@@ -164,10 +164,15 @@
   caselle (TheGymCardAlwaysHasFourTilesTest) e una corsa dice cosa manca (ARunCardHasItsTimeAndGradeTest).
 */-->
 <th:block th:fragment="fourthTile">
-    <li class="metric-ask-slot" th:if="${assessHere == true}">
+    <!--/* On the story's card (18/12, Luca: «con tonnellaggio al posto di "valuta questo allenamento"»): a gym workout's
+         tonnage, and nothing for the rest. */-->
+    <th:block th:if="${shareFace == true and block.isGym()}">
+        <li th:replace="~{fragments/last-session :: volumeTile}"></li>
+    </th:block>
+    <li class="metric-ask-slot" th:if="${shareFace != true and assessHere == true}">
         <th:block th:replace="~{fragments/box-comment :: askFor('LAST_SESSION')}"></th:block>
     </li>
-    <th:block th:unless="${assessHere == true}">
+    <th:block th:unless="${shareFace == true or assessHere == true}">
         <th:block th:with="rating=${block.rating()}">
             <th:block th:replace="~{fragments/effectiveness :: tile}"></th:block>
         </th:block>
@@ -311,95 +316,7 @@
       for, and the older ones are already inside a fold - a second one within it would be two taps
       to read a number.
     */-->
-    <ul class="metric-grid" th:if="${block.isGym()}">
-        <li class="metric">
-            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('pace')}"></span><span th:text="#{lastSession.duration}">Duration</span></span>
-            <span class="metric-value" th:if="${block.showsDuration()}"
-                  th:text="${block.describeDuration()}">1:12:05</span>
-            <span class="metric-value metric-missing" th:unless="${block.showsDuration()}"
-                  th:text="#{lastSession.missing.duration}">Not recorded</span>
-        </li>
-        <li class="metric">
-            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('load')}"></span><span th:text="#{lastSession.calories}">Calories</span></span>
-            <th:block th:if="${block.hasCalories()}">
-                <th:block th:replace="~{fragments/last-session :: caloriesFigures}"></th:block>
-            </th:block>
-            <span class="metric-value metric-missing" th:unless="${block.hasCalories()}"
-                  th:text="#{lastSession.missing.calories}">Not estimated</span>
-        </li>
-        <!--/* The silhouettes in place of the tonnage (13/12, Luca: «anziché tonnellaggio metti anteprima silouette, solo
-             silouette e colori»): the card's flat figures, front and back, without words; a tap opens the large map on the
-             workout's page. Without a map - nothing placed on a muscle, or a gym workout from a watch - the tonnage stays. */-->
-        <li th:fragment="musclesTile" class="metric metric-muscles" th:if="${block.muscles() != null}"
-            th:with="map=${block.muscles()}">
-            <a class="metric-muscles-open" th:href="@{${block.musclesHref()}}" th:attr="aria-label=#{musclemap.open}">
-                <svg th:each="view : ${ {'front', 'back'} }" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
-                     th:with="w=${map.width(view, false)}, h=${map.height(view, false)}"
-                     th:attr="viewBox='0 0 ' + ${w} + ' ' + ${h}">
-                    <image x="0" y="0" th:attr="href=@{${map.image(view, false)}}, width=${w}, height=${h}"/>
-                    <path th:each="shape : ${map.shapes(view, false)}" th:attr="d=${shape.path()}, fill=${shape.colour()}"/>
-                </svg>
-            </a>
-        </li>
-        <li class="metric" th:if="${block.muscles() == null}">
-            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('gym')}"></span><span th:text="#{lastSession.volume}">Volume</span></span>
-            <span class="metric-value" th:if="${block.hasVolume()}"
-                  th:text="${#numbers.formatInteger(block.volumeKg(), 1, 'DEFAULT')} + ' kg'">9.480 kg</span>
-            <span class="metric-value metric-missing" th:if="${block.isBodyweight()}"
-                  th:text="#{lastSession.bodyweight}">Bodyweight</span>
-            <span class="metric-value metric-missing" th:if="${block.volumeKg() == null}"
-                  th:text="#{lastSession.missing.volume}">Not recorded</span>
-        </li>
-        <th:block th:replace="~{fragments/last-session :: fourthTile}"></th:block>
-    </ul>
-
-    <ul class="metric-grid" th:unless="${block.isGym()}">
-        <li class="metric" th:if="${block.activity().distanceMeters() != null}">
-            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('distance')}"></span><span th:text="#{lastSession.distance}">Distance</span></span>
-            <span class="metric-value"
-                  th:text="${#numbers.formatDecimal(block.activity().distanceMeters() / 1000.0, 1, 1)} + ' km'">10.2 km</span>
-        </li>
-        <li class="metric" th:if="${block.showsDuration()}">
-            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('pace')}"></span><span th:text="#{lastSession.duration}">Duration</span></span>
-            <span class="metric-value" th:text="${block.describeDuration()}">1:12:05</span>
-        </li>
-        <li class="metric" th:if="${block.activity().describePace() != null}">
-            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('pace')}"></span><span th:text="#{lastSession.pace}">Average pace</span></span>
-            <span class="metric-value" th:text="${block.activity().describePace()} + '/km'">5:09/km</span>
-        </li>
-        <!--/* Le calorie al posto della zona, quando il battito non c'e' (15/11, Luca: «Le attivita' inserite a mano devono
-             anche mostrare le calorie consumate»): un allenamento scritto a mano o dal vivo un battito non lo ha, e le sue
-             calorie erano salvate e qui non si leggevano. Nessuna casella senza calorie (senza peso nel profilo non ci
-             sono): «0 kcal» o «Non stimate» direbbero altro (LastSessionCard). */-->
-        <li class="metric" th:if="${block.showsCaloriesInsteadOfTheHeart()}">
-            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('load')}"></span><span th:text="#{lastSession.calories}">Calories</span></span>
-            <th:block th:replace="~{fragments/last-session :: caloriesFigures}"></th:block>
-        </li>
-        <li class="metric" th:if="${block.activity().avgHeartRate() != null}">
-            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('heart')}"></span><span th:text="#{lastSession.hrZone}">Heart-rate zone</span></span>
-            <!--/* The zone only when the athlete's maximum is known; without it, the bpm alone. */-->
-            <span class="metric-value" th:if="${block.zone() != null}"
-                  th:text="#{lastSession.zone(${block.zone()})} + ' · ' + ${block.activity().avgHeartRate()} + ' bpm'">Zone 3 · 158 bpm</span>
-            <span class="metric-value" th:if="${block.zone() == null}"
-                  th:text="${block.activity().avgHeartRate()} + ' bpm'">158 bpm</span>
-        </li>
-        <!--/* The heart-rate line in a tile of its own, before «Valuta questo allenamento» (13/12, Luca: «il bottone
-             valutazione si sposti a dx e il grafico del battito venga mostrato nella casella in cui era, come ora mostriamo
-             anteprima muscoli»): the shape alone, a tap opens the workout's charts. Without readings there is no tile. */-->
-        <!--/* A CrossFit workout done here draws its muscles in that place, from its blocks (13/12). */-->
-        <li th:replace="~{fragments/last-session :: musclesTile}"></li>
-        <li class="metric metric-heart" th:if="${block.muscles() == null and block.heart() != null}">
-            <a class="metric-heart-open" th:href="@{${block.heartHref()}}" th:attr="aria-label=#{lastSession.heart.open}">
-                <span class="metric-label"><span th:replace="~{fragments/icons :: icon('heart')}"></span><span th:text="#{lastSession.heart}">Heart rate</span></span>
-                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"
-                     th:attr="viewBox=${block.heart().viewBox()}">
-                    <path th:attr="d=${block.heart().path()}"/>
-                </svg>
-            </a>
-        </li>
-
-        <th:block th:replace="~{fragments/last-session :: fourthTile}"></th:block>
-    </ul>
+    <th:block th:replace="~{fragments/last-session :: tiles}"></th:block>
 
     <!--/*
       «Carica foto o file .FIT» sotto alle caselle (24/10, mock A di Luca): era l'icona dei grafici con il «+», l'ultima
@@ -417,6 +334,108 @@
     </th:block>
 </div>
 
+
+<!--/*
+  The figures of one workout, four tiles two by two (the rules are in the comment above their place in sessionBlock): a
+  fragment since 18/12, because the story draws the same tiles on its card (fragments/story :: face, with shareFace).
+*/-->
+<th:block th:fragment="tiles">
+<ul class="metric-grid" th:if="${block.isGym()}">
+    <li class="metric">
+        <span class="metric-label"><span th:replace="~{fragments/icons :: icon('pace')}"></span><span th:text="#{lastSession.duration}">Duration</span></span>
+        <span class="metric-value" th:if="${block.showsDuration()}"
+              th:text="${block.describeDuration()}">1:12:05</span>
+        <span class="metric-value metric-missing" th:unless="${block.showsDuration()}"
+              th:text="#{lastSession.missing.duration}">Not recorded</span>
+    </li>
+    <li class="metric">
+        <span class="metric-label"><span th:replace="~{fragments/icons :: icon('load')}"></span><span th:text="#{lastSession.calories}">Calories</span></span>
+        <th:block th:if="${block.hasCalories()}">
+            <th:block th:replace="~{fragments/last-session :: caloriesFigures}"></th:block>
+        </th:block>
+        <span class="metric-value metric-missing" th:unless="${block.hasCalories()}"
+              th:text="#{lastSession.missing.calories}">Not estimated</span>
+    </li>
+    <!--/* The silhouettes in place of the tonnage (13/12, Luca: «anziché tonnellaggio metti anteprima silouette, solo
+         silouette e colori»): the card's flat figures, front and back, without words; a tap opens the large map on the
+         workout's page. Without a map - nothing placed on a muscle, or a gym workout from a watch - the tonnage stays. */-->
+    <li th:fragment="musclesTile" class="metric metric-muscles" th:if="${block.muscles() != null}"
+        th:with="map=${block.muscles()}">
+        <a class="metric-muscles-open" th:href="@{${block.musclesHref()}}" th:attr="aria-label=#{musclemap.open}">
+            <svg th:each="view : ${ {'front', 'back'} }" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+                 th:with="w=${map.width(view, false)}, h=${map.height(view, false)}"
+                 th:attr="viewBox='0 0 ' + ${w} + ' ' + ${h}">
+                <image x="0" y="0" th:attr="href=@{${map.image(view, false)}}, width=${w}, height=${h}"/>
+                <path th:each="shape : ${map.shapes(view, false)}" th:attr="d=${shape.path()}, fill=${shape.colour()}"/>
+            </svg>
+        </a>
+    </li>
+    <th:block th:if="${block.muscles() == null}">
+        <li th:replace="~{fragments/last-session :: volumeTile}"></li>
+    </th:block>
+    <th:block th:replace="~{fragments/last-session :: fourthTile}"></th:block>
+</ul>
+
+<ul class="metric-grid" th:unless="${block.isGym()}">
+    <li class="metric" th:if="${block.activity().distanceMeters() != null}">
+        <span class="metric-label"><span th:replace="~{fragments/icons :: icon('distance')}"></span><span th:text="#{lastSession.distance}">Distance</span></span>
+        <span class="metric-value"
+              th:text="${#numbers.formatDecimal(block.activity().distanceMeters() / 1000.0, 1, 1)} + ' km'">10.2 km</span>
+    </li>
+    <li class="metric" th:if="${block.showsDuration()}">
+        <span class="metric-label"><span th:replace="~{fragments/icons :: icon('pace')}"></span><span th:text="#{lastSession.duration}">Duration</span></span>
+        <span class="metric-value" th:text="${block.describeDuration()}">1:12:05</span>
+    </li>
+    <li class="metric" th:if="${block.activity().describePace() != null}">
+        <span class="metric-label"><span th:replace="~{fragments/icons :: icon('pace')}"></span><span th:text="#{lastSession.pace}">Average pace</span></span>
+        <span class="metric-value" th:text="${block.activity().describePace()} + '/km'">5:09/km</span>
+    </li>
+    <!--/* Le calorie al posto della zona, quando il battito non c'e' (15/11, Luca: «Le attivita' inserite a mano devono
+         anche mostrare le calorie consumate»): un allenamento scritto a mano o dal vivo un battito non lo ha, e le sue
+         calorie erano salvate e qui non si leggevano. Nessuna casella senza calorie (senza peso nel profilo non ci
+         sono): «0 kcal» o «Non stimate» direbbero altro (LastSessionCard). */-->
+    <li class="metric" th:if="${block.showsCaloriesInsteadOfTheHeart()}">
+        <span class="metric-label"><span th:replace="~{fragments/icons :: icon('load')}"></span><span th:text="#{lastSession.calories}">Calories</span></span>
+        <th:block th:replace="~{fragments/last-session :: caloriesFigures}"></th:block>
+    </li>
+    <li class="metric" th:if="${block.activity().avgHeartRate() != null}">
+        <span class="metric-label"><span th:replace="~{fragments/icons :: icon('heart')}"></span><span th:text="#{lastSession.hrZone}">Heart-rate zone</span></span>
+        <!--/* The zone only when the athlete's maximum is known; without it, the bpm alone. */-->
+        <span class="metric-value" th:if="${block.zone() != null}"
+              th:text="#{lastSession.zone(${block.zone()})} + ' · ' + ${block.activity().avgHeartRate()} + ' bpm'">Zone 3 · 158 bpm</span>
+        <span class="metric-value" th:if="${block.zone() == null}"
+              th:text="${block.activity().avgHeartRate()} + ' bpm'">158 bpm</span>
+    </li>
+    <!--/* The heart-rate line in a tile of its own, before «Valuta questo allenamento» (13/12, Luca: «il bottone
+         valutazione si sposti a dx e il grafico del battito venga mostrato nella casella in cui era, come ora mostriamo
+         anteprima muscoli»): the shape alone, a tap opens the workout's charts. Without readings there is no tile. */-->
+    <!--/* A CrossFit workout done here draws its muscles in that place, from its blocks (13/12). */-->
+    <li th:replace="~{fragments/last-session :: musclesTile}"></li>
+    <li class="metric metric-heart" th:if="${block.muscles() == null and block.heart() != null}">
+        <a class="metric-heart-open" th:href="@{${block.heartHref()}}" th:attr="aria-label=#{lastSession.heart.open}">
+            <span class="metric-label"><span th:replace="~{fragments/icons :: icon('heart')}"></span><span th:text="#{lastSession.heart}">Heart rate</span></span>
+            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"
+                 th:attr="viewBox=${block.heart().viewBox()}">
+                <path th:attr="d=${block.heart().path()}"/>
+            </svg>
+        </a>
+    </li>
+
+    <th:block th:replace="~{fragments/last-session :: fourthTile}"></th:block>
+</ul>
+</th:block>
+
+<!--/* The tonnage of a gym workout: in the card's third tile where there is no map, and in the story's card in place of
+     «Valuta questo allenamento» (18/12). */-->
+<li th:fragment="volumeTile" class="metric">
+    <span class="metric-label"><span th:replace="~{fragments/icons :: icon('gym')}"></span><span th:text="#{lastSession.volume}">Volume</span></span>
+    <span class="metric-value" th:if="${block.hasVolume()}"
+          th:text="${#numbers.formatInteger(block.volumeKg(), 1, 'DEFAULT')} + ' kg'">9.480 kg</span>
+    <span class="metric-value metric-missing" th:if="${block.isBodyweight()}"
+          th:text="#{lastSession.bodyweight}">Bodyweight</span>
+    <span class="metric-value metric-missing" th:if="${block.volumeKg() == null}"
+          th:text="#{lastSession.missing.volume}">Not recorded</span>
+</li>
 
 <!--/*
   Le calorie di un allenamento e, sotto, quante sono attive: nella casella della palestra e in quella che prende il posto
