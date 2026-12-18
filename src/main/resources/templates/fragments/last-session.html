@@ -377,7 +377,7 @@
 </ul>
 
 <ul class="metric-grid" th:unless="${block.isGym()}">
-    <li class="metric" th:if="${block.activity().distanceMeters() != null}">
+    <li class="metric metric-distance" th:if="${block.activity().distanceMeters() != null}">
         <span class="metric-label"><span th:replace="~{fragments/icons :: icon('distance')}"></span><span th:text="#{lastSession.distance}">Distance</span></span>
         <span class="metric-value"
               th:text="${#numbers.formatDecimal(block.activity().distanceMeters() / 1000.0, 1, 1)} + ' km'">10.2 km</span>
@@ -427,7 +427,7 @@
 
 <!--/* The tonnage of a gym workout: in the card's third tile where there is no map, and in the story's card in place of
      «Valuta questo allenamento» (18/12). */-->
-<li th:fragment="volumeTile" class="metric">
+<li th:fragment="volumeTile" class="metric metric-volume">
     <span class="metric-label"><span th:replace="~{fragments/icons :: icon('gym')}"></span><span th:text="#{lastSession.volume}">Volume</span></span>
     <span class="metric-value" th:if="${block.hasVolume()}"
           th:text="${#numbers.formatInteger(block.volumeKg(), 1, 'DEFAULT')} + ' kg'">9.480 kg</span>

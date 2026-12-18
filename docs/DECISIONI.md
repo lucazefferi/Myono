@@ -1197,6 +1197,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-18 (8) — Nella Home «Allenamenti» viene prima di «Piano»: la riga dei cartigli la dice una lista sola
 - 2026-12-18 (9) — La cartolina può portare le sagome dei muscoli, fronte e retro o una sola, spostabili e ridimensionabili come le scritte
 - 2026-12-18 (10) — La cartolina può portare la carta dell'allenamento di «Attività recenti», con il tonnellaggio al posto di «Valuta»
+- 2026-12-18 (11) — Nella cartolina tre carte in bianco e nero (Editoriale, Biglietto, Scheda tecnica) oltre a quella dell'app, con i valori in griglia o in riga
 
 ### Mobile e integrazioni
 
@@ -63071,4 +63072,29 @@ questo allenamento" e senza le scritte che ho cancellato in screen»*.
   sua «Valuta» non ha un numero che la sostituisca. E nemmeno il giorno, l'ora e la fonte (Luca, viste le catture: *«togli
   anche le scritte oggi l'orario è myono+garmin»*), né la carta più larga che alta: il bordo è evidente (*«Bordo della card
   evidente, proporzione un pelo più rettangolare verticale»*). `SharingAWorkoutTest.theWorkoutCardIsAChoice`.
+
+## 2026-12-18 (11) — Nella cartolina tre carte in bianco e nero (Editoriale, Biglietto, Scheda tecnica) oltre a quella dell'app, con i valori in griglia o in riga
+
+Luca, viste tre proposte in bianco e nero per le carte delle sessioni: *«Ottimo implementa anche queste, togli la data e
+l'orario dalla card»*, poi, alla domanda su dove: nella cartolina; e *«E anche versioni con informazioni in riga anziché tabella
+2x2»*.
+
+- **Cosa si vede**: nella colonna dei comandi della cartolina, per un allenamento con la carta, un'icona apre un vassoio con lo
+  stile - App, Editoriale, Biglietto, Scheda tecnica - e i valori - Griglia 2×2 o In riga; scegliere mostra la carta. Le tre
+  nuove sono bianco e nero, con il solo nome in testa, senza data né orario:
+  - **Editoriale**: nera, il nome e l'icona, la cifra grande (il tonnellaggio di una palestra, la distanza del resto), le
+    sagome o la linea del battito, e sotto un filetto gli altri valori;
+  - **Biglietto**: un foglio bianco con l'inchiostro nero, la matrice tratteggiata con l'icona, il nome con le sagome o la linea
+    piccola accanto, e i valori in tabella;
+  - **Scheda tecnica**: nera a filetti, l'icona in un cerchio, i valori in celle, e sotto le sagome con le barre dei quattro
+    muscoli più lavorati, o la linea del battito.
+  Le sagome in bianco e nero: il corpo scuro (chiaro sul foglio bianco), i muscoli lavorati bianchi (neri), più chiari dove si è
+  lavorato di più. In riga, nella carta dell'app, i valori stanno in fila e le sagome o il battito in una casella larga sotto.
+- **Come**: lo stesso pezzo delle cifre e gli stessi dati del foglio (`data-story-face`), con due segni nuovi: quale casella è
+  la cifra grande (`metric-volume`, `metric-distance`) e le quote dei muscoli (`data-face-muscles`, da `MuscleMap.top(4)`).
+  `story.js` disegna ogni carta (`editorialCard`, `ticketCard`, `specCard`), e il corpo in bianco e nero lo tinge su una tela
+  sua: il filtro della tela non c'è su ogni telefono.
+- **E un difetto trovato strada facendo**: la carta dell'app disegnava l'icona del cuore al posto della linea del battito, perché
+  leggeva il primo disegno della casella; ora legge quello che si stende (`svg[preserveAspectRatio]`).
+  `SharingAWorkoutTest.theWorkoutCardIsAChoice`.
 
