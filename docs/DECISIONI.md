@@ -63167,7 +63167,8 @@ variante di `PhotoDeck`), poi Tempo, il tonnellaggio di una corsa che ne ha, e C
 della tavolozza nella carta e nessun alone: il post non ha più una faccia sua, e la regola `--neon-under` resta solo sotto la
 condizione e «Myono dice». «Ultimo allenamento» resta com'era (*«Ultimo allenamento lasciamola come è»*). **E l'iniziale nell'anello si legge** (stesso giorno, *«Le
 iniziali non si vedono»*): la lettera era nell'accento sul fondo velato della casella, con l'anello nell'accento dietro; ora
-sta su una faccia piena del fondo della pagina, nel colore del testo, centrata (anche nei volti in cima a «Seguiti»).
+sta su una faccia piena del fondo della pagina, nel colore del testo, centrata (anche nei volti in cima a «Seguiti»). **E l'anello è un filo** (*«Togli questo bordo spesso che è
+orribile fallo molto più sottile»*): un punto e mezzo di colore invece di quattro, e il volto a un punto e mezzo dentro.
 
 **Cosa non si fa.** Nessun filtro sulla linea del battito: un `drop-shadow` su ogni post si ridipingeva scorrendo il feed. La
 carta non è disegnata dalla tela della cartolina ma dal server, così si legge, si tocca e scorre come il resto della pagina; le
