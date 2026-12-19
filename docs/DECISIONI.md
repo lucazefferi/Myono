@@ -1205,6 +1205,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-19 (2) — Le barre dei muscoli della «Scheda tecnica» finiscono al primo multiplo di cinque sopra la quota più alta, non al 100%
 - 2026-12-19 (3) — «Nuove osservazioni» sulla Home mostra solo le abitudini che Myono ha capito, mai i riassunti della chat
 - 2026-12-19 (4) — Cartolina: i vassoi si aprono lontano dalla carta, il cerchio dei colori ha logo e informazioni in due righe di cerchi
+- 2026-12-19 (5) — In «Minimale» le due colonne si spostano e si ridimensionano da sole, e si fermano alla misura e alla riga dell'altra
 
 ### Mobile e integrazioni
 
@@ -63213,4 +63214,24 @@ solo senza nome solo cerchi con colore dentro tutto in riga, sopra logo e sotto 
 
 **Cosa non si fa.** Il vassoio aperto in alto copre per un momento il logo: si sceglie e si chiude. A cosa serve il comando
 con il cerchio a metà (la foto a colori o in bianco e nero) resta com'era, con la sua icona.
+
+## 2026-12-19 (5) — In «Minimale» le due colonne si spostano e si ridimensionano da sole, e si fermano alla misura e alla riga dell'altra
+
+**Cosa c'era.** In «Minimale» le colonne dei numeri erano un pezzo solo, per la regola dell'08/10 (*«i numeri devono essere
+considerati un blocco unico»*): non si potevano portare una a un bordo e l'altra all'altro, né farne una più piccola. Luca,
+19/12: *«Le informazioni piccole devono essere spostabili [...] dimensione e posizione libera per entrambe, ma un blocco sulla
+dimensione dell'altra [...] poi eventualmente superabile se continui a ridimensionare, stessa logica degli allineamenti
+automatici»*; e *«Anche qua solo cerchi con colori»* sui colori della carta App.
+
+**Cosa fa adesso.**
+- In «Minimale» la colonna di destra è un pezzo suo (`info2`, con la sua tela, il suo cestino e il suo «Rimetti»); quella di
+  sinistra, con quella di mezzo se le colonne sono tre, resta `info`. Negli altri modi `info2` è vuoto.
+- Ridimensionando un blocco, a meno del 4% dalla misura dell'altro prende la sua, con un tic, e continuando la supera
+  (`SIZE_SNAP`); trascinandolo, a meno di 20 punti dalla riga in basso dell'altro ci si mette sopra (`LINE_SNAP`), come la
+  mezzeria. Provato col dito in Chromium (CDP): 0,59 diventa 0,55, la misura dell'altro.
+- I colori della carta App sono cerchi, come quelli del logo; «I miei» è la sfumatura della tavolozza dell'atleta.
+
+**Cosa non si fa.** La regola del blocco unico resta per gli altri modi (in riga, in colonna, la carta). Con tre colonne quella
+di mezzo va con la sinistra. Vicino alla colonna dei comandi a destra un secondo dito può cadere su un comando e non
+ridimensionare: si pizzica con l'altro dito dal lato della foto.
 

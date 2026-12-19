@@ -39,13 +39,32 @@ class TheStoryPiecesMoveOnTheirOwnLayersTest {
     @Test
     @DisplayName("le cifre in un blocco, il titolo, e dal 18/12 le sagome: «i numeri devono essere considerati un blocco unico»")
     void theNumbersAreOnePiece() throws IOException {
-        assertThat(read(SCRIPT)).contains("var PEZZI = [\"info\", \"titolo\", \"muscoli\"];");
+        assertThat(read(SCRIPT)).contains("var PEZZI = [\"info\", \"info2\", \"titolo\", \"muscoli\"];");
         String sheet = read(SHEET);
         assertThat(sheet)
-                .contains("data-story-layer=\"info\"", "data-story-layer=\"titolo\"", "data-story-layer=\"muscoli\"")
+                .contains("data-story-layer=\"info\"", "data-story-layer=\"info2\"", "data-story-layer=\"titolo\"",
+                        "data-story-layer=\"muscoli\"")
                 .contains("data-story-trash", "data-story-guide", "data-story-reset")
                 .as("un «Rimetti» per ogni pezzo")
-                .contains("{'info', 'titolo', 'muscoli'}", "data-story-restore=${pezzo}");
+                .contains("{'info', 'info2', 'titolo', 'muscoli'}", "data-story-restore=${pezzo}");
+    }
+
+    /**
+     * 19/12, Luca: «Le informazioni piccole devono essere spostabili [...] dimensione e posizione libera per entrambe, ma un
+     * blocco sulla dimensione dell'altra». In «Minimale» the right column is its own piece (info2), drawn only there, and a
+     * pinch or a drag of either block stops at the other's size and foot. Seen with a finger in Chromium (CDP touches): 0.59
+     * of the size taken to the other's 0.55, then left.
+     */
+    @Test
+    @DisplayName("in «Minimale» la colonna di destra è un pezzo suo, e i due blocchi si fermano alla misura e alla riga dell'altro")
+    void theMinimalBlocksAreTwoPieces() throws IOException {
+        String script = read(SCRIPT);
+        assertThat(function(script, "numeri")).contains("minimalFigures(voci, \"right\")").contains("scatole.info2 = null");
+        assertThat(function(script, "minimalFigures")).contains("scatole[box] =");
+        assertThat(function(script, "scriviPezzo")).contains("numeri(\"right\")");
+        String muovi = script.substring(script.indexOf("function muovi("), script.indexOf("function muoviFoto("));
+        assertThat(muovi).contains("sameSizeAs(preso,").contains("sameLineAs(preso, o, c)");
+        assertThat(script).contains("var SIZE_SNAP = ").contains("var LINE_SNAP = ");
     }
 
     @Test

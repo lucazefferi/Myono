@@ -16438,6 +16438,8 @@ button.plan-create-remove-exercise.badge-delete {
 }
 /* Le otto tinte delle scritte (23/11), piene, con i codici delle tavolozze dove ne hanno una. */
 .story-ink-bianco, .story-logo-ink-bianco { background: #fff; }
+/* The athlete's own palette, as the app wears it now (19/12, the app card's colours in circles). */
+.story-logo-ink-mia { background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
 .story-ink-nero, .story-logo-ink-nero { background: #0b0c14; }
 .story-ink-verde { background: #39ff14; }
 .story-ink-giallo { background: #f0ff00; }

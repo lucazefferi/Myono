@@ -207,7 +207,12 @@
    * devono essere considerati un blocco unico non spostabili singolarmente altrimenti si perde allineamento»). Ripartono da
    * zero a ogni foglio aperto, e non vanno da nessuna parte: come la foto, restano su questo telefono.
    */
-  var PEZZI = ["info", "titolo", "muscoli"];
+  /*
+   * «info2» is the right column of «Minimale» (19/12, Luca: «Le informazioni piccole devono essere spostabili [...] dimensione e
+   * posizione libera per entrambe»): in that layout the left and the right blocks move and resize on their own; in every
+   * other layout it is empty.
+   */
+  var PEZZI = ["info", "info2", "titolo", "muscoli"];
   /*
    * The muscle figures of a gym workout (18/12, Luca: «anche l'anteprima silouette, doppia o solo fronte o solo retro,
    * ridimensionabile e spostabile»): a third piece, off until chosen. The server writes the map in the sheet (data-story-body):
@@ -269,7 +274,7 @@
    */
   var drawnAt = {};
   /* Dove sta ogni pezzo, senza scarto: lo scrivono numeri() e titoloECoppa() a ogni disegno, e lo legge il dito. */
-  var scatole = { info: null, titolo: null, muscoli: null };
+  var scatole = { info: null, info2: null, titolo: null, muscoli: null };
   /* Un trascinamento appena finito: il clic che il browser manda subito dopo non deve cambiare la maschera. */
   var appenaTrascinato = false;
   var parola = null;
@@ -757,7 +762,9 @@
 
   function scriviPezzo(nome) {
     if (nome === "info") {
-      numeri();
+      numeri("left");
+    } else if (nome === "info2") {
+      numeri("right");
     } else if (nome === "muscoli") {
       bodies();
     } else {
@@ -766,7 +773,7 @@
   }
 
   function nuoviSpostamenti() {
-    return { info: freshPiece(), titolo: freshPiece(), muscoli: freshPiece() };
+    return { info: freshPiece(), info2: freshPiece(), titolo: freshPiece(), muscoli: freshPiece() };
   }
 
   /* The face of the workout's card the server wrote: the sport's icon, the name, the small line and the tiles. */
@@ -1554,7 +1561,7 @@
     }
     var widths = sides.map(function (view) { return corpi[view].w * BODY_H / corpi[view].h; });
     var total = widths.reduce(function (a, b) { return a + b; }, 0) + BODY_GAP * (sides.length - 1);
-    var info = scatole.info;
+    var info = bothBlocks();
     var x;
     var y;
     if (info && disposizione === "verticali") {
@@ -1861,10 +1868,23 @@
    * per rimetterla non appare»): a choice made after the bin is a wish to see them, where they were put.
    */
   function numbersBack() {
-    if (spostamenti.info.via) {
+    if (spostamenti.info.via || spostamenti.info2.via) {
       spostamenti.info.via = false;
+      spostamenti.info2.via = false;
       setTimeout(function () { assesta(); cestinati(); }, 0);
     }
+  }
+
+  /* The figures' place, both blocks of «Minimale» together: the muscles stand above them. */
+  function bothBlocks() {
+    var a = scatole.info;
+    var b = scatole.info2;
+    if (!a || !b) {
+      return a || b;
+    }
+    var x = Math.min(a.x, b.x);
+    var y = Math.min(a.y, b.y);
+    return { x: x, y: y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y };
   }
 
   function rimetti(nome) {
@@ -1934,6 +1954,9 @@
    */
   /* Quanto vicino al dritto, o a un quarto di giro, la rotazione a due dita si aggancia: 5 gradi. */
   var STRAIGHT_SNAP = 5 * Math.PI / 180;
+  /* How near the other block's size, and its foot, the blocks of «Minimale» stop: 4% of a size, 20 pixels of the postcard. */
+  var SIZE_SNAP = 0.04;
+  var LINE_SNAP = 20;
 
   function trascina(cornice) {
     if (!cornice) {
@@ -1993,6 +2016,51 @@
       preso = { nome: nome, da: p, o: { x: o.x, y: o.y, s: o.s }, mosso: false, dito: p, pizzico: null,
                 agganciato: false, sopraCestino: false };
       return true;
+    }
+
+    /*
+     * The two blocks of «Minimale» stop at each other's size and line, like the middle (19/12, Luca: «voglio un blocco per
+     * ognuno quando raggiunge stessa dimensione dell'altro, poi eventualmente superabile se continui a ridimensionare, stessa
+     * logica degli allineamenti automatici»): within SIZE_SNAP of the other's size the block takes it, with a tic when it
+     * arrives, and a pinch that goes on leaves it; dragged, its foot lines up with the other's within LINE_SNAP.
+     */
+    function otherBlock(nome) {
+      var other = nome === "info" ? "info2" : nome === "info2" ? "info" : null;
+      return other && scatole[other] && !spostamenti[other].via ? other : null;
+    }
+
+    function sameSizeAs(held, size) {
+      var other = otherBlock(held.nome);
+      var same = !!other && Math.abs(size - spostamenti[other].s) < SIZE_SNAP;
+      if (same !== !!held.sameSize) {
+        held.sameSize = same;
+        if (same) {
+          vibra();
+        }
+      }
+      return same ? spostamenti[other].s : size;
+    }
+
+    function sameLineAs(held, o, c) {
+      var other = otherBlock(held.nome);
+      if (!other) {
+        return;
+      }
+      var mine = scatole[held.nome];
+      var theirs = scatole[other];
+      var t = spostamenti[other];
+      var theirFoot = theirs.y + theirs.h / 2 + t.y + theirs.h / 2 * t.s;
+      var myFoot = c.y + o.y + mine.h / 2 * o.s;
+      var same = Math.abs(myFoot - theirFoot) < LINE_SNAP;
+      if (same) {
+        o.y += theirFoot - myFoot;
+      }
+      if (same !== !!held.sameLine) {
+        held.sameLine = same;
+        if (same) {
+          vibra();
+        }
+      }
     }
 
     function pizzica(a, b) {
@@ -2055,7 +2123,8 @@
       if (preso.pizzico && secondo) {
         var q2 = punto(secondo.clientX, secondo.clientY);
         var m = { x: (p.x + q2.x) / 2, y: (p.y + q2.y) / 2 };
-        o.s = Math.max(0.5, Math.min(3, preso.pizzico.s0 * Math.hypot(p.x - q2.x, p.y - q2.y) / preso.pizzico.d0));
+        o.s = sameSizeAs(preso, Math.max(0.5, Math.min(3, preso.pizzico.s0 * Math.hypot(p.x - q2.x, p.y - q2.y)
+            / preso.pizzico.d0)));
         o.x = preso.pizzico.o0.x + m.x - preso.pizzico.m0.x;
         o.y = preso.pizzico.o0.y + m.y - preso.pizzico.m0.y;
         o.r = turnOf(preso.pizzico, Math.atan2(q2.y - p.y, q2.x - p.x));
@@ -2091,6 +2160,7 @@
           vibra();
         }
       }
+      sameLineAs(preso, o, c);
       // Il cestino si accende quando il dito gli arriva vicino; con due dita no, si sta ridimensionando.
       var sopra = !preso.pizzico && vicinoAlCestino(preso.dito);
       if (sopra !== preso.sopraCestino) {
@@ -2761,10 +2831,18 @@
    * riferimento, ed e' anche l'unica che regge due voci invece di tre senza lasciare un buco dove
    * stava la terza.
    */
-  function numeri() {
+  function numeri(part) {
     var voci = Array.prototype.map.call(sheet.querySelectorAll("[data-story-stat]"), function (li) {
       return { label: li.dataset.label.toUpperCase(), value: li.dataset.value };
     });
+    if (part === "right") {
+      if (disposizione === "minimale" && voci.length) {
+        minimalFigures(voci, "right");
+      } else {
+        scatole.info2 = null;
+      }
+      return;
+    }
     if (disposizione === "carta" && faccia) {
       workoutCard();
       return;
@@ -2778,7 +2856,7 @@
       return;
     }
     if (disposizione === "minimale") {
-      minimalFigures(voci);
+      minimalFigures(voci, "left");
       return;
     }
 
@@ -2879,15 +2957,24 @@
   var MIN_SIZE = 34;
   var MIN_ROW = 52;
   var MIN_GAP = 36;
-  function minimalFigures(voci) {
+  function minimalFigures(voci, part) {
     var cols = [];
     for (var i = 0; i < voci.length; i += 2) {
       cols.push(voci.slice(i, i + 2));
     }
     cols = cols.slice(0, 3);
+    // The left piece draws every column but the last, the right piece the last; one column alone is the left piece's.
+    var box = part === "right" ? "info2" : "info";
+    var mine = cols.map(function (col, c) {
+      return cols.length === 1 ? part !== "right" : (part === "right") === (c === cols.length - 1);
+    });
+    if (!mine.some(Boolean)) {
+      scatole[box] = null;
+      return;
+    }
     var colour = "rgb(" + (TINTE[inchiostro] || TINTE.bianco) + ")";
     var bottom = G.H - 96;
-    var rows = Math.max.apply(null, cols.map(function (c) { return c.length; }));
+    var rows = Math.max.apply(null, cols.filter(function (c, k) { return mine[k]; }).map(function (c) { return c.length; }));
     var top = bottom - (rows - 1) * MIN_ROW - MIN_SIZE;
     ctx.save();
     ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
@@ -2897,6 +2984,9 @@
     var left = G.W;
     var right = 0;
     cols.forEach(function (col, c) {
+      if (!mine[c]) {
+        return;
+      }
       ctx.font = "600 " + MIN_SIZE + "px 'Inter Tight'";
       var labelW = Math.max.apply(null, col.map(function (v) { return ctx.measureText(minimalLabel(v.label)).width; }));
       ctx.font = "800 " + MIN_SIZE + "px 'Inter Tight'";
@@ -2919,7 +3009,7 @@
       right = Math.max(right, x + w);
     });
     ctx.restore();
-    scatole.info = { x: left, y: top, w: right - left, h: bottom - top + 12 };
+    scatole[box] = { x: left, y: top, w: right - left, h: bottom - top + 12 };
   }
 
   /* The word as it is written, not in capitals: the labels arrive in capitals for the other layouts. */
