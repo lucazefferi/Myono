@@ -102,13 +102,15 @@ public class DashboardController {
     private static final Duration NEW_NOTES_WINDOW = Duration.ofDays(7);
 
     /**
-     * What the card «Nuove note» may show: written in the window, still open, and not set aside. A
-     * habit hidden with «Non è così» leaves every prompt, and the home is a prompt's reader too: until
-     * 03/10 it kept showing the hidden sentence for a week (analisi del 03/10).
+     * What the card «Nuove osservazioni» may show: a habit Myono worked out, born in the window, still open and not set
+     * aside. Only habits: a chat summary or a note is what the athlete said, and they know it already (19/12, Luca: «deve
+     * mostrare anteprima di quelle create da myono non i riassunti chat»). A habit hidden with «Non è così» leaves every
+     * prompt and the home too (03/10).
      */
     static List<MemoryEntry> newNotesSince(List<MemoryEntry> memories, Instant since) {
         return memories.stream()
-                .filter(entry -> entry.createdAt().isAfter(since) && entry.isOpen() && !entry.isHidden())
+                .filter(entry -> entry.isHabit() && entry.createdAt().isAfter(since) && entry.isOpen()
+                        && !entry.isHidden())
                 .toList();
     }
 

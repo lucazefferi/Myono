@@ -1203,6 +1203,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-18 (14) — Cartolina: carte nere o bianche, sagome a colori o in bianco e nero, la carta App nelle tavolozze, «Minimale» e la foto in bianco e nero
 - 2026-12-19 (1) — Nel feed ogni post è la carta nera della cartolina, con la foto della disciplina dove mancano muscoli e battito
 - 2026-12-19 (2) — Le barre dei muscoli della «Scheda tecnica» finiscono al primo multiplo di cinque sopra la quota più alta, non al 100%
+- 2026-12-19 (3) — «Nuove osservazioni» sulla Home mostra solo le abitudini che Myono ha capito, mai i riassunti della chat
 
 ### Mobile e integrazioni
 
@@ -63177,4 +63178,17 @@ una palestra vera (24, 21, 11, 10%) erano quattro trattini quasi uguali in fondo
 **Cosa fa adesso.** La fine della scala è la quota più alta delle quattro arrotondata al cinque sopra (`barScaleTop` in
 `story.js`): 24% riempie quasi tutta una scala di 25, 38% una di 40, e le altre in proporzione. Il numero accanto alla barra
 resta la quota vera. Una scala di almeno 5, per una seduta senza quote. La regola è provata in `mobile/tests/story-bars.test.mjs`.
+
+## 2026-12-19 (3) — «Nuove osservazioni» sulla Home mostra solo le abitudini che Myono ha capito, mai i riassunti della chat
+
+**Cosa c'era.** La carta «Nuove osservazioni» sotto «Oggi» mostrava la nota più nuova della settimana, qualunque fosse: un
+riassunto della chat («Avverti fastidio all'acromion destro durante l'esecuzione alla macchina per pettorali»), cioè una cosa
+che l'atleta stesso aveva scritto. Luca, 19/12: *«Nuove osservazioni deve mostrare anteprima di quelle create da myono non i
+riassunti chat, i riassunti chat sono cose che l'utente già sa avendole scritte lui»*.
+
+**Cosa fa adesso.** La carta conta e mostra solo le abitudini (`MemorySource.INSIGHT`, quelle che la notte ricava dai dati),
+nate negli ultimi sette giorni, aperte e non messe da parte (`DashboardController.newNotesSince`). Senza un'abitudine nuova la
+carta non c'è. Una frase di un'abitudine riscritta dalla notte non la fa tornare «nuova»: conta il giorno in cui è nata.
+
+**Cosa non si fa.** I riassunti della chat e le note restano tutti in «Osservazioni AI», dove si correggono e si tolgono.
 
