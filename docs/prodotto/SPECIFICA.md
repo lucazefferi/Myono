@@ -807,6 +807,16 @@ informativo senza vendor lock-in.
   > **[v4.831] (2026-12-19)** In «Minimale» la colonna di destra è un pezzo a sé: le due colonne si spostano e si ridimensionano
   > da sole, e si fermano alla misura e alla riga in basso dell'altra; i colori della carta App sono cerchi
   > (`docs/DECISIONI.md`, 2026-12-19 (5)).
+  > **[v4.832] (2026-12-19)** *(sostituisce, in «Attività programmate», il calendario del mese come carta a sé sopra la
+  > settimana, [v4.296] e 06/11)* **Il calendario è una carta sola**: la settimana, e sotto la maniglia che apre il mese intero
+  > al suo posto e lo richiude; la scelta resta per le visite dopo (un cookie, `myono-agenda`, letto dal server). Ogni seduta è
+  > un cerchio con la sagoma della disciplina nel colore del suo tipo - palestra blu, lenta verde, lungo viola, qualità
+  > arancio, Hyrox e CrossFit verde acqua, gara rossa, test giallo - pieno quando è fatta, a contorno quando è da fare, uguale
+  > in ogni tavolozza (`SessionTint`), con la legenda sotto il mese. Sotto la carta **«Prossime»**: le tre prossime sedute,
+  > ognuna una riga (giorno, cerchio, nome e tipo, km o minuti) che apre il suo pannello; e **«Piano in corso»**: il nome del
+  > piano, la fine e i giorni che mancano, una colonna per settimana alta quanto i minuti in programma (piene le passate,
+  > segnata quella di adesso), e cosa c'è nella settimana (`ProgrammeService.glance`). Il mese resta una carta sua sulla pagina
+  > di un piano (`docs/DECISIONI.md`, 2026-12-19 (6)).
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
   cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import, e dal 29/10 anche a un check-up,
   ai passi e al sonno arrivati dal telefono, a un pasto e agli obiettivi dei pasti [v4.299].

@@ -123,6 +123,64 @@ public class ProgrammeService {
                 .toList();
     }
 
+    /**
+     * The plan in progress at a glance, for the calendar (19/12): the active plan whose end is nearest and not passed, its
+     * week of today, a column per week as tall as its planned minutes, and what this week holds. Empty without one.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<app.myono.dto.PlanGlance> glance(UUID userId) {
+        if (userId == null) {
+            return java.util.Optional.empty();
+        }
+        LocalDate today = clock.now(userId).today();
+        var cycle = repository.findByUserIdAndStatusOrderByRaceOnAsc(userId, app.myono.model.CycleStatus.ACTIVE).stream()
+                .filter(c -> c.getRaceOn() != null && c.getStartedOn() != null && !c.getRaceOn().isBefore(today))
+                .findFirst();
+        if (cycle.isEmpty()) {
+            return java.util.Optional.empty();
+        }
+        MacroCycle plan = cycle.get();
+        LocalDate firstMonday = TrainingWeek.containing(plan.getStartedOn()).monday();
+        int weeks = (int) (java.time.temporal.ChronoUnit.WEEKS.between(firstMonday,
+                TrainingWeek.containing(plan.getRaceOn()).monday()) + 1);
+        int week = (int) Math.max(1, Math.min(weeks,
+                java.time.temporal.ChronoUnit.WEEKS.between(firstMonday, TrainingWeek.containing(today).monday()) + 1));
+        int[] minutes = new int[weeks];
+        int gyms = 0;
+        int runs = 0;
+        double km = 0;
+        for (var session : sessions.findByUserIdAndMacroCycleId(userId, plan.getId())) {
+            if (session.getStatus() == app.myono.model.PlannedStatus.SKIPPED || session.getPlannedOn() == null) {
+                continue;
+            }
+            int index = (int) java.time.temporal.ChronoUnit.WEEKS.between(firstMonday,
+                    TrainingWeek.containing(session.getPlannedOn()).monday());
+            if (index < 0 || index >= weeks) {
+                continue;
+            }
+            minutes[index] += session.getDurationMin() == null ? 0 : session.getDurationMin();
+            if (index == week - 1) {
+                var sport = session.getSport();
+                if (sport == app.myono.model.SportType.STRENGTH) {
+                    gyms++;
+                } else if (sport == app.myono.model.SportType.RUNNING || sport == app.myono.model.SportType.TRAIL) {
+                    runs++;
+                    km += session.getDistanceKm() == null ? 0 : session.getDistanceKm().doubleValue();
+                }
+            }
+        }
+        int most = java.util.Arrays.stream(minutes).max().orElse(0);
+        List<app.myono.dto.PlanGlance.Bar> bars = new java.util.ArrayList<>();
+        for (int i = 0; i < weeks; i++) {
+            bars.add(new app.myono.dto.PlanGlance.Bar(most == 0 ? 0 : Math.max(4, minutes[i] * 100 / most),
+                    i < week - 1, i == week - 1));
+        }
+        return java.util.Optional.of(new app.myono.dto.PlanGlance(plan.getId(), plan.getTitle(),
+                plan.getGoal() == null ? null : plan.getGoal().name().toLowerCase(java.util.Locale.ROOT),
+                plan.getRaceOn(), java.time.temporal.ChronoUnit.DAYS.between(today, plan.getRaceOn()), week, weeks, bars,
+                gyms, runs, (int) Math.round(km)));
+    }
+
     private static app.myono.dto.PlanInTheAgenda plan(MacroCycle cycle, java.util.Locale locale,
             long upcoming, long done) {
         return new app.myono.dto.PlanInTheAgenda(cycle.getId(), cycle.getGoal(),

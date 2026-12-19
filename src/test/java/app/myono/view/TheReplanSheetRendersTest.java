@@ -136,9 +136,9 @@ class TheReplanSheetRendersTest {
                 sheet.indexOf("<ol class=\"replan-week-strip\"")));
         // 11/12, Luca: «non va bene mai che sia solo la stellina in un angolino della casella [...] l'icona della disciplina
         // prende in più la T, la stellina o la bandiera».
-        assertThat(strip).containsPattern("(?s)class=\"sport-ink agenda-month-sport is-test\" data-sport=\"strength\">.*?"
+        assertThat(strip).containsPattern("(?s)class=\"sport-ink agenda-month-sport is-test is-tinted tint-test[^\"]*\" data-sport=\"strength\">.*?"
                         + "<span class=\"agenda-month-sign is-test\" aria-hidden=\"true\">T</span>")
-                .containsPattern("(?s)class=\"sport-ink agenda-month-sport is-race\" data-sport=\"running\">.*?"
+                .containsPattern("(?s)class=\"sport-ink agenda-month-sport is-race is-tinted tint-race[^\"]*\" data-sport=\"running\">.*?"
                         + "<span class=\"agenda-month-sign is-race\" aria-hidden=\"true\">\\s*<svg")
                 .as("niente stellina d'angolo").doesNotContain("replan-week-star")
                 .contains("- 10 km di Genova\"").doesNotContain("- Test di forza");

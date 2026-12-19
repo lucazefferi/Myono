@@ -14211,3 +14211,28 @@ document.addEventListener('toggle', function (event) {
     if (top < 0) window.scrollTo({ top: window.scrollY + top - 96, behavior: 'instant' });
   });
 })();
+
+/* ---------------------------------------------------------------------------
+ * Il mese a scomparsa (19/12, Luca: «unire le due sezioni in una sola», «ricorda la scelta»): la maniglia sotto la
+ * settimana di «Attività programmate» apre il mese intero al suo posto e lo richiude. La scelta va in un cookie che il
+ * server legge (PlannedSessionController, monthOpen), cosi' la pagina arriva gia' come e' stata lasciata. Un ascolto solo
+ * sul documento: la pagina arriva anche senza ricaricare.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+  document.addEventListener("click", function (e) {
+    var handle = e.target.closest("[data-month-toggle]");
+    if (!handle) {
+      return;
+    }
+    var card = handle.closest("[data-agenda-fold]");
+    if (!card) {
+      return;
+    }
+    var open = card.classList.toggle("is-month");
+    handle.setAttribute("aria-expanded", open ? "true" : "false");
+    document.cookie = "myono-agenda=" + (open ? "mese" : "settimana") + "; path=/; max-age=31536000; samesite=lax"
+      + (location.protocol === "https:" ? "; secure" : "");
+  });
+})();
+

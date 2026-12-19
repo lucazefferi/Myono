@@ -1206,6 +1206,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-19 (3) — «Nuove osservazioni» sulla Home mostra solo le abitudini che Myono ha capito, mai i riassunti della chat
 - 2026-12-19 (4) — Cartolina: i vassoi si aprono lontano dalla carta, il cerchio dei colori ha logo e informazioni in due righe di cerchi
 - 2026-12-19 (5) — In «Minimale» le due colonne si spostano e si ridimensionano da sole, e si fermano alla misura e alla riga dell'altra
+- 2026-12-19 (6) — «Attività programmate»: settimana e mese in una carta sola, i colori delle sedute, «Prossime» e «Piano in corso»
 
 ### Mobile e integrazioni
 
@@ -63235,4 +63236,32 @@ automatici»*; e *«Anche qua solo cerchi con colori»* sui colori della carta A
 **Cosa non si fa.** La regola del blocco unico resta per gli altri modi (in riga, in colonna, la carta). Con tre colonne quella
 di mezzo va con la sinistra. Vicino alla colonna dei comandi a destra un secondo dito può cadere su un comando e non
 ridimensionare: si pizzica con l'altro dito dal lato della foto.
+
+## 2026-12-19 (6) — «Attività programmate»: settimana e mese in una carta sola, i colori delle sedute, «Prossime» e «Piano in corso»
+
+**Cosa c'era.** In «Attività programmate» il calendario del mese era una carta sopra la settimana, con le sagome bianche nelle
+caselle, e la settimana un'altra carta con sette tessere alte. Luca, 19/12, con la schermata di un'altra app (settimana in una
+riga, pallini colorati per tipo, «Upcoming» e «Current plan»): *«Dobbiamo rendere il piano di allenamento più leggibile
+comprensibile come questo»*, poi *«unire le due sezioni in una sola leggibile»*; visto il mock, *«Belli i colori ma i pallini
+devono avere icona della disciplina dentro»*, *«da qualche parte la vista del mese intero deve rimanere»* e *«Sì, adesso, e
+ricorda la scelta»*.
+
+**Cosa fa adesso.**
+- **Una carta**: la settimana, che resta l'editor (trascinare, il pannello di una seduta, il «+»), e sotto una maniglia che apre
+  il mese al suo posto e lo richiude. La scelta la ricorda un cookie (`myono-agenda`) scritto dallo script e letto dal server,
+  così la pagina arriva già aperta o chiusa, senza un fotogramma sbagliato; una seduta chiesta (`?seduta=`) apre la settimana.
+  Senza script si vedono tutti e due.
+- **I colori**: ogni seduta è un cerchio con la sagoma, nel colore del suo tipo (`SessionTint`: palestra, lenta, lungo,
+  qualità, Hyrox/CrossFit, gara, test, altro), a contorno da fare e pieno fatta, nella settimana e nel mese, fissi in ogni
+  tavolozza come i tipi dei blocchi: un colore che cambia col tema non dice niente. Nel mese la sagoma resta bianca (06/11). Un
+  giorno passato senza seduta prende il colore della sua disciplina, perché un allenamento registrato non ha un tipo.
+- **«Prossime»**: le tre prossime sedute da fare (`PlannedSessionService.nextThree`, la lettura della carta del giorno della
+  home), una riga ciascuna che apre il suo pannello; «Vedi tutte» porta a «Le prossime settimane».
+- **«Piano in corso»**: il piano aperto che finisce prima, con i giorni che mancano, la settimana di adesso su quante, una
+  colonna per settimana alta quanto i suoi minuti in programma, e cosa c'è questa settimana (`ProgrammeService.glance`, una
+  lettura delle sedute del piano). L'altezza va a passi di cinque in classi del foglio di stile: la CSP non lascia scrivere uno
+  stile nella pagina.
+
+**Cosa non si fa.** Il mese della pagina di un piano resta una carta sua. «Le prossime settimane» resta sotto, con tutte le
+settimane: «Prossime» ne ripete solo le prime tre righe, per leggere il prossimo passo senza scorrere.
 
