@@ -63258,9 +63258,17 @@ ricorda la scelta»*.
 - **«Prossime»**: le tre prossime sedute da fare (`PlannedSessionService.nextThree`, la lettura della carta del giorno della
   home), una riga ciascuna che apre il suo pannello; «Vedi tutte» porta a «Le prossime settimane».
 - **«Piano in corso»**: il piano aperto che finisce prima, con i giorni che mancano, la settimana di adesso su quante, una
-  colonna per settimana alta quanto i suoi minuti in programma, e cosa c'è questa settimana (`ProgrammeService.glance`, una
-  lettura delle sedute del piano). L'altezza va a passi di cinque in classi del foglio di stile: la CSP non lascia scrivere uno
-  stile nella pagina.
+  colonna per settimana alta quanto i suoi **km** in programma (i minuti, per un piano senza km), e cosa c'è questa settimana
+  (`ProgrammeService.glance`, una lettura delle sedute del piano). L'altezza va a passi di cinque in classi del foglio di
+  stile: la CSP non lascia scrivere uno stile nella pagina. Le colonne erano i minuti, e un piano di corsa e palestra veniva
+  tutto alto uguale, perché il lungo cresce in km e non in tempo (Luca, sulla prima cattura: *«Le colonne del piano di
+  allenamento devono mostrare la progressione del piano di allenamento»*).
+- **Niente grigio sciolto nella carta** (*«Tutti i testi grigi, liberi, mischiati in app non vanno bene»*): ogni numero sta
+  sopra la sua parola - i giorni sopra «fino al…», le colonne sopra «Settimana 2 di 12» - e la settimana è in tre caselle
+  sotto «Questa settimana» (palestre, corse, km), non in una riga di frasi grigie.
+- **Il «+» sta al posto del cerchio** su un giorno libero da venire, non sotto: sotto allungava tutte le tessere
+  (*«I più sotto le caselle dei giorni della settimana, così le allungano e fanno schifo»*); un giorno con una seduta non lo
+  mostra, e «Programma una seduta» resta il modo di aggiungerne una seconda.
 
 **Cosa non si fa.** Il mese della pagina di un piano resta una carta sua. «Le prossime settimane» resta sotto, con tutte le
 settimane: «Prossime» ne ripete solo le prime tre righe, per leggere il prossimo passo senza scorrere.

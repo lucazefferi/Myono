@@ -163,7 +163,8 @@ class TheWholePageRendersTest {
         assertThat(main).doesNotContain("class=\"card agenda-month-card\"");
         assertThat(main).contains("agenda-next-row").contains("tint-easy").contains("8 km");
         assertThat(main).contains("Corsa e palestra").contains("71 giorni").contains("Settimana 2 di 12")
-                .contains("h-100 is-now").contains("h-60").contains("3 palestre a settimana");
+                .contains("h-100 is-now").contains("h-60").contains("Questa settimana")
+                .contains("<span class=\"agenda-glance-stat-n\">3</span><span class=\"agenda-glance-stat-w\">palestre</span>");
     }
 
     /**

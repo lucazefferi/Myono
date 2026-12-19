@@ -55,7 +55,7 @@ class ThePlanAtAGlanceTest {
     }
 
     @Test
-    @DisplayName("la settimana di oggi su quante, una colonna per settimana alta quanto i suoi minuti, e cosa c'è questa settimana")
+    @DisplayName("la settimana di oggi su quante, una colonna per settimana alta quanto i suoi km, e cosa c'è questa settimana")
     void itReadsThePlanAtAGlance() {
         MacroCycle plan = new MacroCycle(ATHLETE, null, LocalDate.of(2026, 12, 7), LocalDate.of(2027, 1, 3));
         when(cycles.findByUserIdAndStatusOrderByRaceOnAsc(ATHLETE, CycleStatus.ACTIVE)).thenReturn(List.of(plan));
@@ -66,7 +66,8 @@ class ThePlanAtAGlanceTest {
             rows.add(session(plan.getId(), SportType.RUNNING, monday.plusDays(1), 45, 8));
             rows.add(session(plan.getId(), SportType.STRENGTH, monday.plusDays(2), 60, null));
             rows.add(session(plan.getId(), SportType.STRENGTH, monday.plusDays(4), 60, null));
-            rows.add(session(plan.getId(), SportType.RUNNING, monday.plusDays(6), week == 3 ? 40 : 80, week == 3 ? 6 : 14));
+            rows.add(session(plan.getId(), SportType.RUNNING, monday.plusDays(6), week == 3 ? 40 : 80,
+                    new int[] {12, 14, 16, 6}[week]));
         }
         when(sessions.findByUserIdAndMacroCycleId(ATHLETE, plan.getId())).thenReturn(rows);
 
@@ -75,12 +76,27 @@ class ThePlanAtAGlanceTest {
         assertThat(glance.week()).isEqualTo(2);
         assertThat(glance.weeks()).isEqualTo(4);
         assertThat(glance.daysLeft()).isEqualTo(15);
-        assertThat(glance.bars()).extracting(PlanGlance.Bar::height).containsExactly(100, 100, 100, 86);
+        assertThat(glance.bars()).extracting(PlanGlance.Bar::height).containsExactly(83, 91, 100, 58);
         assertThat(glance.bars()).extracting(PlanGlance.Bar::done).containsExactly(true, false, false, false);
         assertThat(glance.bars()).extracting(PlanGlance.Bar::now).containsExactly(false, true, false, false);
         assertThat(glance.gyms()).isEqualTo(3);
         assertThat(glance.runs()).isEqualTo(2);
         assertThat(glance.km()).isEqualTo(22);
+        // The columns are the kilometres, the progression of the plan (19/12): 20, 22, 24, 14 of the biggest, 24.
+    }
+
+    @Test
+    @DisplayName("un piano senza km cresce con i minuti")
+    void aPlanWithoutKilometresGrowsInMinutes() {
+        MacroCycle plan = new MacroCycle(ATHLETE, null, LocalDate.of(2026, 12, 7), LocalDate.of(2026, 12, 27));
+        when(cycles.findByUserIdAndStatusOrderByRaceOnAsc(ATHLETE, CycleStatus.ACTIVE)).thenReturn(List.of(plan));
+        when(sessions.findByUserIdAndMacroCycleId(ATHLETE, plan.getId())).thenReturn(List.of(
+                session(plan.getId(), SportType.STRENGTH, LocalDate.of(2026, 12, 7), 40, null),
+                session(plan.getId(), SportType.STRENGTH, LocalDate.of(2026, 12, 14), 60, null),
+                session(plan.getId(), SportType.STRENGTH, LocalDate.of(2026, 12, 21), 80, null)));
+
+        assertThat(service().glance(ATHLETE).orElseThrow().bars()).extracting(PlanGlance.Bar::height)
+                .containsExactly(50, 75, 100);
     }
 
     @Test

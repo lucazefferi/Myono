@@ -814,8 +814,9 @@ informativo senza vendor lock-in.
   > arancio, Hyrox e CrossFit verde acqua, gara rossa, test giallo - pieno quando è fatta, a contorno quando è da fare, uguale
   > in ogni tavolozza (`SessionTint`), con la legenda sotto il mese. Sotto la carta **«Prossime»**: le tre prossime sedute,
   > ognuna una riga (giorno, cerchio, nome e tipo, km o minuti) che apre il suo pannello; e **«Piano in corso»**: il nome del
-  > piano, la fine e i giorni che mancano, una colonna per settimana alta quanto i minuti in programma (piene le passate,
-  > segnata quella di adesso), e cosa c'è nella settimana (`ProgrammeService.glance`). Il mese resta una carta sua sulla pagina
+  > piano, i giorni che mancano sopra la fine, una colonna per settimana alta quanto i km in programma (i minuti senza km;
+  > piene le passate, segnata quella di adesso), e la settimana in tre caselle, palestre, corse e km (`ProgrammeService.glance`).
+  > Il «+» di un giorno libero sta al posto del cerchio. Il mese resta una carta sua sulla pagina
   > di un piano (`docs/DECISIONI.md`, 2026-12-19 (6)).
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
   cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import, e dal 29/10 anche a un check-up,

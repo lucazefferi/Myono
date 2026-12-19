@@ -125,7 +125,8 @@ public class ProgrammeService {
 
     /**
      * The plan in progress at a glance, for the calendar (19/12): the active plan whose end is nearest and not passed, its
-     * week of today, a column per week as tall as its planned minutes, and what this week holds. Empty without one.
+     * week of today, a column per week as tall as its planned kilometres (its minutes when it has none), and what this week
+     * holds. Empty without one.
      */
     @Transactional(readOnly = true)
     public java.util.Optional<app.myono.dto.PlanGlance> glance(UUID userId) {
@@ -146,6 +147,7 @@ public class ProgrammeService {
         int week = (int) Math.max(1, Math.min(weeks,
                 java.time.temporal.ChronoUnit.WEEKS.between(firstMonday, TrainingWeek.containing(today).monday()) + 1));
         int[] minutes = new int[weeks];
+        double[] kms = new double[weeks];
         int gyms = 0;
         int runs = 0;
         double km = 0;
@@ -159,6 +161,7 @@ public class ProgrammeService {
                 continue;
             }
             minutes[index] += session.getDurationMin() == null ? 0 : session.getDurationMin();
+            kms[index] += session.getDistanceKm() == null ? 0 : session.getDistanceKm().doubleValue();
             if (index == week - 1) {
                 var sport = session.getSport();
                 if (sport == app.myono.model.SportType.STRENGTH) {
@@ -169,10 +172,14 @@ public class ProgrammeService {
                 }
             }
         }
-        int most = java.util.Arrays.stream(minutes).max().orElse(0);
+        // The progression is the kilometres where the plan has any - a run's long day grows, a gym hour stays an hour (19/12,
+        // Luca: «Le colonne del piano di allenamento devono mostrare la progressione») - and the minutes otherwise.
+        double[] volume = java.util.Arrays.stream(kms).sum() > 0 ? kms
+                : java.util.Arrays.stream(minutes).asDoubleStream().toArray();
+        double most = java.util.Arrays.stream(volume).max().orElse(0);
         List<app.myono.dto.PlanGlance.Bar> bars = new java.util.ArrayList<>();
         for (int i = 0; i < weeks; i++) {
-            bars.add(new app.myono.dto.PlanGlance.Bar(most == 0 ? 0 : Math.max(4, minutes[i] * 100 / most),
+            bars.add(new app.myono.dto.PlanGlance.Bar(most == 0 ? 0 : (int) Math.max(4, volume[i] * 100 / most),
                     i < week - 1, i == week - 1));
         }
         return java.util.Optional.of(new app.myono.dto.PlanGlance(plan.getId(), plan.getTitle(),

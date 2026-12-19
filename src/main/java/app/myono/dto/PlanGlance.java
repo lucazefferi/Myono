@@ -9,7 +9,8 @@ import java.util.UUID;
 /**
  * The plan in progress at a glance, under the calendar of «Attività programmate» (19/12, Luca, from the mock after an app he
  * showed: «rendere il piano di allenamento più leggibile»): its name, when it ends and how many days are left, which week of
- * how many it is, one column per week as tall as the minutes planned that week, and what a week of it holds.
+ * how many it is, one column per week as tall as the kilometres planned that week (the minutes, for a plan without any), and
+ * what a week of it holds.
  *
  * @param title the plan's own name, or null and the page says its goal ({@code goal}, lowercase) or «Il tuo piano»
  * @param week the week of today, from 1

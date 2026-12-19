@@ -869,7 +869,8 @@
                   Non sui giorni passati: all'indietro non si programma, e un comando che rifiuta ogni
                   pressione e' peggio di nessun comando.
 
-                  Il segno resta un cerchio da 26 punti; lo <span> dentro, trasparente, porta il
+                  Dal 19/12 il segno e' un cerchio da 30 punti al posto della seduta, e solo su un giorno libero
+                  (app.css): sotto le sedute allungava tutte le tessere. Lo <span> dentro, trasparente, porta il
                   bersaglio a 44 (app.css, .agenda-add > span).
                 */-->
                 <a class="agenda-add" th:unless="${slot.isPast(today)}"
@@ -1089,8 +1090,8 @@
         </div>
     </section>
 
-    <!--/* «PIANO IN CORSO» (19/12): the plan's name, when it ends and the days left, a column per week as tall as its minutes
-         (full the weeks behind, the current one marked), and what this week holds. It opens the plan. */-->
+    <!--/* «PIANO IN CORSO» (19/12): the plan's name, when it ends and the days left, a column per week as tall as its kilometres
+         (its minutes without any; full the weeks behind, the current one marked), and this week's count in cells. It opens the plan. */-->
     <section class="agenda-glance" th:if="${planGlance != null}" th:with="g=${planGlance}">
         <h2 class="card-h" th:text="#{planned.glance.heading}">Current plan</h2>
         <a class="card agenda-glance-card" th:href="@{/piani/{id}(id=${g.id()})}">
@@ -1102,8 +1103,8 @@
             </span>
             <span class="agenda-glance-body">
                 <span class="agenda-glance-left">
-                    <span class="agenda-glance-small" th:text="#{planned.glance.ends(${g.endsLabel(#locale)})}">Fine · 28 feb 2027</span>
                     <span class="agenda-glance-big" th:text="#{planned.glance.days(${g.daysLeft()})}">71 giorni</span>
+                    <span class="agenda-glance-small" th:text="#{planned.glance.ends(${g.endsLabel(#locale)})}">fino al 28 feb 2027</span>
                 </span>
                 <span class="agenda-glance-right">
                     <span class="agenda-glance-bars" aria-hidden="true">
@@ -1113,10 +1114,14 @@
                     <span class="agenda-glance-small" th:text="#{planned.glance.week(${g.week()}, ${g.weeks()})}">Settimana 2 di 12</span>
                 </span>
             </span>
-            <span class="agenda-glance-mix">
-                <span th:if="${g.gyms() > 0}" th:text="#{planned.glance.gyms(${g.gyms()})}">3 palestre</span>
-                <span th:if="${g.runs() > 0}" th:text="#{planned.glance.runs(${g.runs()})}">2 corse</span>
-                <span th:if="${g.km() > 0}" th:text="#{planned.glance.km(${g.km()})}">22 km</span>
+            <span class="agenda-glance-mix" th:if="${g.gyms() + g.runs() + g.km() > 0}">
+                <span class="agenda-glance-mix-head" th:text="#{planned.glance.thisWeek}">Questa settimana</span>
+                <span class="agenda-glance-stat" th:if="${g.gyms() > 0}">
+                    <span class="agenda-glance-stat-n" th:text="${g.gyms()}">3</span><span class="agenda-glance-stat-w" th:text="#{planned.glance.gyms(${g.gyms()})}">palestre</span></span>
+                <span class="agenda-glance-stat" th:if="${g.runs() > 0}">
+                    <span class="agenda-glance-stat-n" th:text="${g.runs()}">2</span><span class="agenda-glance-stat-w" th:text="#{planned.glance.runs(${g.runs()})}">corse</span></span>
+                <span class="agenda-glance-stat" th:if="${g.km() > 0}">
+                    <span class="agenda-glance-stat-n" th:text="${g.km()}">22</span><span class="agenda-glance-stat-w" th:text="#{planned.glance.km}">km</span></span>
             </span>
         </a>
     </section>

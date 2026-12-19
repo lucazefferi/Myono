@@ -10905,8 +10905,8 @@ body.is-dragging-session * {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   border: 1px dashed var(--line);
   color: var(--mut);
@@ -10915,15 +10915,15 @@ body.is-dragging-session * {
   text-decoration: none;
 }
 .agenda-add:hover { border-color: var(--accent); color: var(--accent-text); }
-/* IL BERSAGLIO CRESCE, il segno resta 26: lo <span> dentro al collegamento (il "+" scritto, che
-   font-size: 0 rende invisibile) si allarga di nove punti per lato - 44 sulla carta - e prende il dito
+/* IL BERSAGLIO CRESCE, il segno resta 30 (26 fino al 19/12): lo <span> dentro al collegamento (il "+" scritto, che
+   font-size: 0 rende invisibile) si allarga di sette punti per lato - 44 sulla carta - e prende il dito
    per lui. Misurato con elementFromPoint (verifiche del 26/09): 39x42 a 360 punti, dove la colonna e'
    larga 40 e il cerchio sopra vince, 42x42 a 390. Piu' di cosi' prenderebbe la colonna accanto. I due
    pseudo-elementi del + sono gia' le sue barre, quindi il bersaglio lo porta il figlio, senza
    lettera: il "+" scritto, spostato nell'angolo del bersaglio, si vedeva accanto al segno. Il cerchio
    di una seduta sta sopra (.agenda-item, z-index): dove i due bersagli si toccano, un dito sul bordo
    del cerchio comincia il trascinamento e non apre il foglio «Nuova seduta». */
-.agenda-add > span { position: absolute; inset: -9px; font-size: 0; }
+.agenda-add > span { position: absolute; inset: -7px; font-size: 0; }
 
 /* The days of this week that have already gone.
    Drawn, because they are what the week amounts to - a Saturday grid that started at today hid the
@@ -11141,8 +11141,15 @@ body.is-dragging-session * {
 .agenda-glance-bars > i.h-90 { height: 90%; }
 .agenda-glance-bars > i.h-95 { height: 95%; }
 .agenda-glance-bars > i.h-100 { height: 100%; }
-.agenda-glance-mix { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 16px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line);
-  color: var(--mut); font-size: 13px; }
+/* THIS WEEK IN CELLS (19/12, Luca: «Tutti i testi grigi, liberi, mischiati in app non vanno bene»): a number over its word,
+   one cell each, the same shape as the days over «fino al…» and the columns over «Settimana 2 di 12». */
+.agenda-glance-mix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 16px 0 0;
+  padding: 16px 0 0; border-top: 1px solid var(--line); }
+.agenda-glance-mix-head { grid-column: 1 / -1; color: var(--mut); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+.agenda-glance-stat { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 8px 16px;
+  border: 1px solid var(--line-soft); border-radius: 12px; }
+.agenda-glance-stat-n { font-size: 24px; line-height: 1.1; }
+.agenda-glance-stat-w { color: var(--mut); font-size: 13px; }
 /* A DISCIPLINE AND ITS SIGN (11/12, Luca: «non va bene mai che sia solo la stellina in un angolino della casella, mai»; then
    «icone in basso a destra del blocchetto e più grandi»): the shape of the discipline in the middle, and the sign of what the
    date is - the T of a test, the flag of a race, the star of another event - one per cell, in its top right corner (bottom right for an hour on 11/12, then «Rimettile in alto a dx»). A test
@@ -11267,6 +11274,12 @@ body.is-dragging-session * {
   color: var(--mut2);
 }
 .agenda-day-free .agenda-day-rest { display: inline; }
+/* The + takes the place of a session, not a row of its own (19/12, Luca: «I più sotto le caselle dei giorni della settimana,
+   così le allungano e fanno schifo»): on a free day it stands where the circle would be, instead of «riposo»; a day with a
+   session has none, and a second session that day comes from «Programma una seduta». Every column is as tall as one circle.
+   The class follows a drag (app.js toggles agenda-day-free). */
+.agenda-day-free:not(.agenda-day-past) .agenda-day-rest { display: none; }
+.agenda-day:not(.agenda-day-free) .agenda-add { display: none; }
 
 /* La seduta dentro la colonna: il cerchio, e sotto la presa per spostarlo.
 
