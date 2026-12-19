@@ -1202,6 +1202,9 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-18 (13) — Nelle carte in bianco e nero le sagome tornano a colori, e scegliere una carta la rimette se era nel cestino
 - 2026-12-18 (14) — Cartolina: carte nere o bianche, sagome a colori o in bianco e nero, la carta App nelle tavolozze, «Minimale» e la foto in bianco e nero
 - 2026-12-19 (1) — Nel feed ogni post è la carta nera della cartolina, con la foto della disciplina dove mancano muscoli e battito
+- 2026-12-19 (2) — Le barre dei muscoli della «Scheda tecnica» finiscono al primo multiplo di cinque sopra la quota più alta, non al 100%
+- 2026-12-19 (3) — «Nuove osservazioni» sulla Home mostra solo le abitudini che Myono ha capito, mai i riassunti della chat
+- 2026-12-19 (4) — Cartolina: i vassoi si aprono lontano dalla carta, il cerchio dei colori ha logo e informazioni in due righe di cerchi
 
 ### Mobile e integrazioni
 
@@ -63161,9 +63164,53 @@ dall'atleta) con l'icona, il numero grande (km, se no tonnellaggio, se no tempo)
 battito in bianco, e dove non c'è nessuna delle due la foto della disciplina delle carte della home (`.post-stock`, con la
 variante di `PhotoDeck`), poi Tempo, il tonnellaggio di una corsa che ne ha, e Calorie in riga sotto un filo. Nessun colore
 della tavolozza nella carta e nessun alone: il post non ha più una faccia sua, e la regola `--neon-under` resta solo sotto la
-condizione e «Myono dice». «Ultimo allenamento» resta com'era (*«Ultimo allenamento lasciamola come è»*).
+condizione e «Myono dice». «Ultimo allenamento» resta com'era (*«Ultimo allenamento lasciamola come è»*). **E l'iniziale nell'anello si legge** (stesso giorno, *«Le
+iniziali non si vedono»*): la lettera era nell'accento sul fondo velato della casella, con l'anello nell'accento dietro; ora
+sta su una faccia piena del fondo della pagina, nel colore del testo, centrata (anche nei volti in cima a «Seguiti»).
 
 **Cosa non si fa.** Nessun filtro sulla linea del battito: un `drop-shadow` su ogni post si ridipingeva scorrendo il feed. La
 carta non è disegnata dalla tela della cartolina ma dal server, così si legge, si tocca e scorre come il resto della pagina; le
 due si tengono uguali a occhio, non con una prova.
+
+## 2026-12-19 (2) — Le barre dei muscoli della «Scheda tecnica» finiscono al primo multiplo di cinque sopra la quota più alta, non al 100%
+
+**Cosa c'era.** Nella carta «Scheda tecnica» della cartolina le quattro barre dei muscoli andavano da 0 al 100%: con le quote di
+una palestra vera (24, 21, 11, 10%) erano quattro trattini quasi uguali in fondo a una pista vuota. Luca, 19/12: *«messa sul
+100% c'è troppa poca differenza e le barre sono troppo vuote, arrotondare il più alto al 5/10 più alto come fine scala»*.
+
+**Cosa fa adesso.** La fine della scala è la quota più alta delle quattro arrotondata al cinque sopra (`barScaleTop` in
+`story.js`): 24% riempie quasi tutta una scala di 25, 38% una di 40, e le altre in proporzione. Il numero accanto alla barra
+resta la quota vera. Una scala di almeno 5, per una seduta senza quote. La regola è provata in `mobile/tests/story-bars.test.mjs`.
+
+## 2026-12-19 (3) — «Nuove osservazioni» sulla Home mostra solo le abitudini che Myono ha capito, mai i riassunti della chat
+
+**Cosa c'era.** La carta «Nuove osservazioni» sotto «Oggi» mostrava la nota più nuova della settimana, qualunque fosse: un
+riassunto della chat («Avverti fastidio all'acromion destro durante l'esecuzione alla macchina per pettorali»), cioè una cosa
+che l'atleta stesso aveva scritto. Luca, 19/12: *«Nuove osservazioni deve mostrare anteprima di quelle create da myono non i
+riassunti chat, i riassunti chat sono cose che l'utente già sa avendole scritte lui»*.
+
+**Cosa fa adesso.** La carta conta e mostra solo le abitudini (`MemorySource.INSIGHT`, quelle che la notte ricava dai dati),
+nate negli ultimi sette giorni, aperte e non messe da parte (`DashboardController.newNotesSince`). Senza un'abitudine nuova la
+carta non c'è. Una frase di un'abitudine riscritta dalla notte non la fa tornare «nuova»: conta il giorno in cui è nata.
+
+**Cosa non si fa.** I riassunti della chat e le note restano tutti in «Osservazioni AI», dove si correggono e si tolgono.
+
+## 2026-12-19 (4) — Cartolina: i vassoi si aprono lontano dalla carta, il cerchio dei colori ha logo e informazioni in due righe di cerchi
+
+**Cosa c'era.** Ogni vassoio della cartolina si apriva in fondo, su un velo scuro, e quello delle carte (cinque gruppi di
+scelte) copriva la carta che stava cambiando. Il colore delle scritte stava in «Aa» con il carattere, quello del logo nel
+cerchio dei colori, e tutti e due come pastiglie con il nome. Luca, 19/12: *«Comando di modifica carte copre tutta la card e non
+si vede cosa applica le modifiche nel mentre che le faccio, comando colori voglio che apra editor sia informazioni che logo,
+solo senza nome solo cerchi con colore dentro tutto in riga, sopra logo e sotto informazioni»*.
+
+**Cosa fa adesso.**
+- Un vassoio si apre in alto, sotto il logo, quando le informazioni stanno nella metà bassa della cartolina, e in fondo
+  altrimenti (`trayPlace` in `story.js`, `.story-tray.is-top`); quello del nome resta sulla tastiera.
+- Il vassoio delle carte mostra solo le scelte della carta accesa: i colori dell'app per la carta App, nero o bianco e le
+  sagome per le tre in bianco e nero (`data-look`, `data-for`).
+- Il cerchio dei colori apre due righe di cerchi pieni: sopra il logo, sotto le informazioni; il nome di ogni tinta resta solo
+  per il lettore di schermo. «Aa» è solo il carattere.
+
+**Cosa non si fa.** Il vassoio aperto in alto copre per un momento il logo: si sceglie e si chiude. A cosa serve il comando
+con il cerchio a metà (la foto a colori o in bianco e nero) resta com'era, con la sua icona.
 
