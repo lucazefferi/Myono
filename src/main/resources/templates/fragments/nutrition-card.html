@@ -1038,7 +1038,7 @@
             <!--/* Nothing yet: with the model, the command is at the top of /diet, and on the home it is «Registra
                  un pasto» at the foot of the figures just above (the home said «in cima alla pagina», where there
                  is none, 27/09); without it, the page already says why there is none, and this does not name one. */-->
-            <p class="muted nutrition-meals-empty" th:if="${nutrition.isEmpty()}"
+            <p class="empty-note nutrition-meals-empty" th:if="${nutrition.isEmpty()}"
                th:text="${!nutritionEstimateAvailable} ? #{nutrition.meals.none}
                         : (${foodPage == '/dashboard'} ? #{nutrition.meals.empty.home} : #{nutrition.meals.empty})">
                 Nothing logged today.
@@ -1200,7 +1200,7 @@
             </ol>
             </div>
             </th:block>
-            <p class="muted trend-empty" th:if="${b == null or !b.hasData()}" th:text="#{nutrition.balance.empty}">
+            <p class="empty-note trend-empty" th:if="${b == null or !b.hasData()}" th:text="#{nutrition.balance.empty}">
                 The chart starts on 1 December.</p>
         </section>
 
@@ -1213,7 +1213,7 @@
           curva, spegne le altre e scopre la sua media. Senza script i bottoni non ci sono e si vede ALL.
         */-->
         <section class="macro-history" data-macro-history>
-        <p class="muted trend-empty" th:unless="${t.hasData()}" th:text="#{nutrition.trend.empty}">No meals logged.</p>
+        <p class="empty-note trend-empty" th:unless="${t.hasData()}" th:text="#{nutrition.trend.empty}">No meals logged.</p>
 
         <th:block th:if="${t.hasData()}">
             <div class="macro-picks" role="group" th:attr="aria-label=#{nutrition.trend.figures}">

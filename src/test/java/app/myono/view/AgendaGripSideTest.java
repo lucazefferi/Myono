@@ -161,7 +161,7 @@ class AgendaGripSideTest {
                         + " le frecce cambiano settimana - e da quando lo scorrimento col dito e'"
                         + " stato tolto da questa pagina, dire solo il primo lascia le frecce senza"
                         + " nessuno che le annunci")
-                .contains("planned.week.hint=Tocca e sposta")
+                .contains("Tocca e sposta l’icona")
                 .contains("premi le frecce per scorrere le settimane");
     }
 

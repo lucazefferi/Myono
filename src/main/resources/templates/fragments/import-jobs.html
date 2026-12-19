@@ -26,7 +26,7 @@
      th:attr="hx-trigger=${polling} ? 'every 3s' : null"
      hx-swap="outerHTML">
 
-    <p class="muted" th:if="${#lists.isEmpty(jobs)}" th:text="#{import.jobs.empty}">
+    <p class="empty-note" th:if="${#lists.isEmpty(jobs)}" th:text="#{import.jobs.empty}">
         No imports yet.
     </p>
 

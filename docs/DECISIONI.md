@@ -1207,6 +1207,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-19 (4) — Cartolina: i vassoi si aprono lontano dalla carta, il cerchio dei colori ha logo e informazioni in due righe di cerchi
 - 2026-12-19 (5) — In «Minimale» le due colonne si spostano e si ridimensionano da sole, e si fermano alla misura e alla riga dell'altra
 - 2026-12-19 (6) — «Attività programmate»: settimana e mese in una carta sola, i colori delle sedute, «Prossime» e «Piano in corso»
+- 2026-12-19 (7) — Niente grigio sciolto: sotto il titolo di una pagina solo un dato, e una pagina vuota è una casella
 
 ### Mobile e integrazioni
 
@@ -63272,4 +63273,26 @@ ricorda la scelta»*.
 
 **Cosa non si fa.** Il mese della pagina di un piano resta una carta sua. «Le prossime settimane» resta sotto, con tutte le
 settimane: «Prossime» ne ripete solo le prime tre righe, per leggere il prossimo passo senza scorrere.
+
+## 2026-12-19 (7) — Niente grigio sciolto: sotto il titolo di una pagina solo un dato, e una pagina vuota è una casella
+
+**Cosa non andava.** Quasi ogni pagina aveva una frase grigia sotto il titolo («Una pesata al giorno, sempre alla stessa ora»,
+«Le tue date, e la strada per arrivarci») e una lista vuota era una riga grigia libera in mezzo alla pagina. Luca, 19/12: *«Tutti
+i testi grigi, liberi, mischiati in app non vanno bene, vanno risistemati più ordinatamente e intuitivi»*, poi *«Il testo grigio
+sciolto è presente un po' ovunque in app, no! Sistemalo»*; visto il prima e dopo, *«Tue proposte ok»*.
+
+**Cosa fa adesso.**
+- **Sotto il titolo di una pagina nessuna spiegazione**: 30 frasi tolte con le loro chiavi. Quella del calendario («un
+  allenamento nel giorno e nella disciplina giusti chiude la seduta da solo») è passata nel «?» della settimana.
+- **Un dato della pagina resta**, in una riga piccola nel carattere stretto delle etichette (`page-top-meta`): le date di un piano
+  e di un referto, l'email del profilo, i conteggi degli admin, i giorni del cestino, l'intervallo di un esame, «solo quello che
+  deve ancora venire cambia» nella modifica di un piano. `NoLooseGreyUnderAPageTitleTest` rifiuta un `p.muted` in una testata.
+- **Una lista o un grafico vuoti sono una casella** (`p.empty-note`): testo chiaro, bordo sottile, il segno dell'accento a
+  sinistra. Il segno è assoluto e il testo resta una frase sola, perché molte di queste frasi hanno un collegamento dentro e una
+  scatola flessibile le spezzerebbe lì. 47 frasi in 33 pagine e frammenti.
+
+**Cosa non si fa, per ora.** Le altre note grigie dentro le carte (la spiegazione del check-up, l'asterisco del profilo, le righe
+sotto i grafici) restano con la regola delle note dell'11/12: una per una si decide se vanno nel «?» o se si tolgono, non con una
+sostituzione cieca. Il segno della casella vuota è lo stesso per tutte, non l'icona della pagina mostrata nel mock: un'icona
+per pagina vuol dire un frammento per casella, e si fa se Luca lo chiede.
 

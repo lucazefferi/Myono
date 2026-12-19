@@ -16,12 +16,12 @@
 
     <header class="page-top">
         <h1 class="page-title" th:text="#{trash.title}">Bin</h1>
-        <p class="muted" th:text="#{trash.intro(${keptDays})}">What you deleted in the last 30 days.</p>
+        <p class="page-top-meta" th:text="#{trash.intro(${keptDays})}">What you deleted in the last 30 days.</p>
     </header>
 
     <div class="alert alert-notice" role="status" data-arrive-here th:if="${trashSaid}" th:text="#{${trashSaid}}">Done.</div>
 
-    <p class="muted trash-empty" th:if="${trashEmpty}">
+    <p class="empty-note trash-empty" th:if="${trashEmpty}">
         <span th:text="#{trash.empty(${keptDays})}">Nothing to restore.</span>
         <a th:href="@{/sessions}" th:text="#{trash.empty.go}">Go to your workouts</a>
     </p>

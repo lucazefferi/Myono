@@ -46,7 +46,7 @@ class AnEmptyHistorySaysWhereToGoTest {
 
             assertThat(html).as("?page=%d: chi ne ha diciassette non ha «nessun allenamento»", page)
                     .doesNotContain("Nessun allenamento registrato");
-            String empty = TemplatePages.element(html, "class=\"muted history-page-empty\"");
+            String empty = TemplatePages.element(html, "class=\"empty-note history-page-empty\"");
             assertThat(empty).as("?page=%d: la frase sua", page).contains("Niente in questa pagina");
             assertThat(link(empty)).as("?page=%d: e il collegamento all'ultima pagina con righe", page)
                     .isEqualTo("/sessions?page=1");
@@ -71,7 +71,7 @@ class AnEmptyHistorySaysWhereToGoTest {
         for (int[] c : cases) {
             String html = HistoryPages.render(new HistoryPages.Server().list(c[1], c[0], List.of(), Map.of()));
             String expected = "/sessions?page=" + c[2];
-            assertThat(link(TemplatePages.element(html, "class=\"muted history-page-empty\"")))
+            assertThat(link(TemplatePages.element(html, "class=\"empty-note history-page-empty\"")))
                     .as("%d allenamenti, ?page=%d: l'ultima con righe", c[0], c[1]).isEqualTo(expected);
             assertThat(link(TemplatePages.element(html, "class=\"history-pager\"")))
                     .as("%d allenamenti, ?page=%d: «Più recenti»", c[0], c[1]).isEqualTo(expected);

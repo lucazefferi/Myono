@@ -26,8 +26,7 @@ class TheGoalsPageTest {
     void theOrder() {
         String page = BodyPages.render("user/goals", new BodyPages.Goals().get().model());
 
-        assertThat(page).containsPattern("<header class=\"page-top\">\\s*<h1 class=\"page-title\">Obiettivi</h1>"
-                + "\\s*<p class=\"muted\">Per cosa ti alleni: il coach li legge sempre.</p>");
+        assertThat(page).containsPattern("<header class=\"page-top\">\\s*<h1 class=\"page-title\">Obiettivi</h1>\\s*</header>");
         TheWeightPageReadsLikeTheMockTest.assertInOrder(page, "class=\"page-top\"", "Dimmi in cosa posso aiutarti",
                 "data-goals-switch=\"training\"", "data-goals-switch=\"weight\"", "id=\"disciplines\"",
                 "id=\"goals-weight\"", "class=\"goals-save\"", "class=\"card disclaimer\"");

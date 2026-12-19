@@ -91,7 +91,7 @@
     <section class="card home-section follow-recent" th:unless="${who.iBlocked()}" aria-labelledby="follow-recent-title">
         <h2 class="home-section-title" id="follow-recent-title" th:text="#{home.section.recent}">Attività recenti</h2>
         <p class="muted" th:unless="${recap.visible()}" th:text="#{people.recent.locked(${who.name()})}">Follow to see.</p>
-        <p class="muted" th:if="${recap.visible() and #lists.isEmpty(recap.workouts())}"
+        <p class="empty-note" th:if="${recap.visible() and #lists.isEmpty(recap.workouts())}"
            th:text="#{people.recent.none}">Nothing yet.</p>
         <th:block th:if="${recap.visible()}">
             <th:block th:each="done : ${recap.workouts()}">

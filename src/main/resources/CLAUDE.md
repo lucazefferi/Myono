@@ -801,7 +801,10 @@ usa uno di quei due contenitori, non una fila sua.
 a caso, dai una regola gradevole»*): un paragrafo `p.muted` direttamente sotto una carta, una sezione, un modulo o un foglio è
 13 punti con interlinea 1,5, in `--mut`, e sta a 8 punti da quello che spiega (`:where(* + p.muted)`), mai attaccato; sotto una
 tessera incorniciata 16, con la sua classe (`.last-session-garmin`). Una cifra grigia dentro a un componente («di 2600 kcal») non
-è una nota e tiene la sua misura. Una nota nuova si scrive `p.muted` e ha finito (`TheGreyNotesHaveOneRuleTest`).
+è una nota e tiene la sua misura. Una nota nuova si scrive `p.muted` e ha finito (`TheGreyNotesHaveOneRuleTest`). **Ma non sotto il titolo di una pagina, e non per dire che una
+lista è vuota** (19/12, Luca: *«Il testo grigio sciolto è presente un po' ovunque in app, no!»*): nella testata va solo un dato
+della pagina, `p.page-top-meta` (una data, un'email, un conteggio), e la spiegazione va nel «?» (`NoLooseGreyUnderAPageTitleTest`);
+una lista o un grafico senza niente sono `p.empty-note`, una casella con il testo chiaro (DECISIONI 2026-12-19 (7)).
 
 **Una spiegazione sta solo dove serve davvero** (Davide, 10/12, sulla frase sotto la scala dei muscoli: *«smettila di fare over
 explaining ovunque, non trattiamo l'utente come un idiota per favore, le spiegazioni solo dove davvero servono»*): una carta dice

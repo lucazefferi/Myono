@@ -37,9 +37,6 @@
          che si era scritto (taglio 8, D5). */-->
     <header class="page-top">
         <h1 class="page-title" th:text="#{injuries.page.title}">Injuries</h1>
-        <p class="muted" th:text="#{injuries.page.intro}">
-            What hurt, since when, and whether it has passed.
-        </p>
     </header>
 
     <!--/* Myono che parla in prima persona (Luca, 06/10: «sai che se parli con myono dei tuoi dolori o infortuni lui li
@@ -324,7 +321,7 @@
     </div>
 
     <!--/* Vuoto: la cosa da fare e' il comando qui sopra, che apre il foglio. */-->
-    <p class="card muted" th:if="${#lists.isEmpty(pains) and #lists.isEmpty(injuries)}"
+    <p class="card empty-note" th:if="${#lists.isEmpty(pains) and #lists.isEmpty(injuries)}"
        th:text="#{injuries.empty}">Nothing here yet.</p>
     </section>
 

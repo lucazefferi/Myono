@@ -29,7 +29,6 @@
     <!--/* The drawer's name, as the other cuts kept it: «Monitoraggio peso» (the mock says «Peso»). */-->
     <header class="page-top">
         <h1 class="page-title" th:text="#{weight.title}">Weight</h1>
-        <p class="muted" th:text="#{weight.intro}">One weigh-in a day, always at the same time.</p>
     </header>
 
     <div class="alert alert-success" role="status" th:if="${weightReminderSaved}"
@@ -108,7 +107,7 @@
 
         <!--/* Un periodo senza pesate (revisione del 22/11): la carta c'è perché una pesata c'è, ma non in questi giorni,
               e senza questa riga restavano il titolo e i pulsanti. «Tutto» non è mai vuoto qui. */-->
-        <p class="muted weight-range-empty" th:if="${weightHistory.isEmpty()}" th:text="#{weight.chart.none}">No
+        <p class="empty-note weight-range-empty" th:if="${weightHistory.isEmpty()}" th:text="#{weight.chart.none}">No
             weigh-ins in this period.</p>
         <div class="chart-touch" data-chart-touch th:unless="${weightHistory.isEmpty()}"
              th:with="d30=${weightHistory.range().name() == 'D30'}, grain=${weightHistory.grain().name()}">
@@ -175,7 +174,7 @@
     </section>
 
     <!--/* Nothing yet: the command is right above, and the sentence says what the page becomes. */-->
-    <p class="muted weight-empty" th:unless="${trend.exists()}" th:text="#{weight.empty}">
+    <p class="empty-note weight-empty" th:unless="${trend.exists()}" th:text="#{weight.empty}">
         Nothing recorded yet.
     </p>
 

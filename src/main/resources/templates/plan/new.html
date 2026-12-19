@@ -36,9 +36,6 @@
     <header class="page-top">
         <p class="eyebrow" th:text="${sportName != null} ? (${sportCardWritten == true} ? #{sportCard.eyebrowWritten(${sportName})} : #{sportCard.eyebrow(${sportName})}) : #{${'plan.noun.new.' + scheduleSport.planNoun()}}">New workout</p>
         <h1 class="page-title" th:text="#{plan.createNew}">Create a new schedule</h1>
-        <p class="muted" th:text="#{plan.createWizard.intro}">
-            Choose how to build it, then the name and the exercises.
-        </p>
     </header>
 
     <!--/* UNO SPORT A BLOCCHI: il passo «Come» e il passo «Scheda», nello stesso modulo come per la palestra (Luca, 09/10:

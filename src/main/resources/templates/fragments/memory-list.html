@@ -30,7 +30,7 @@
 
     <!--/* The empty state alone when there is nothing yet: the two sections below would each say
          «nothing» again under their headings (analisi del 03/10). */-->
-    <p class="muted" th:if="${#lists.isEmpty(memories)}" th:text="#{memory.empty}">
+    <p class="empty-note" th:if="${#lists.isEmpty(memories)}" th:text="#{memory.empty}">
         Nothing remembered yet.
     </p>
 
@@ -51,7 +51,7 @@
         <section class="memory-habits">
             <h2 class="page-section-h" th:text="#{memory.habits.heading}">What the coach has learned about you</h2>
             <p class="muted memory-habits-intro" th:text="#{memory.habits.intro}">Counted every night.</p>
-            <p class="muted" th:if="${#lists.isEmpty(habits) and #lists.isEmpty(hidden)}" th:text="#{memory.habits.empty}">
+            <p class="empty-note" th:if="${#lists.isEmpty(habits) and #lists.isEmpty(hidden)}" th:text="#{memory.habits.empty}">
                 Nothing yet.
             </p>
             <ul class="record-list" th:unless="${#lists.isEmpty(habits)}">

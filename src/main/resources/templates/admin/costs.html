@@ -21,7 +21,6 @@
 
     <header class="page-top">
         <h1 class="page-title" th:text="#{admin.costs.title}">Costs</h1>
-        <p class="muted" th:text="#{admin.costs.lead}">The model's spend, next to the Pro users.</p>
     </header>
 
     <!--/* L'andamento: i periodi sono collegamenti (?vista=), quindi funzionano senza script. */-->
@@ -113,7 +112,7 @@
             </tbody>
         </table>
         </th:block>
-        <p class="muted trend-empty" th:unless="${chart.hasLine()}" th:text="#{admin.costs.onePoint}">One point so far.</p>
+        <p class="empty-note trend-empty" th:unless="${chart.hasLine()}" th:text="#{admin.costs.onePoint}">One point so far.</p>
         <p class="chart-foot" th:text="#{${'admin.costs.foot.' + chart.grain().name()}}">One point per day.</p>
     </section>
 
@@ -165,7 +164,7 @@
             </tr>
             </tbody>
         </table>
-        <p class="muted" th:if="${costs.months().isEmpty()}" th:text="#{admin.costs.months.empty}">Nothing spent yet.</p>
+        <p class="empty-note" th:if="${costs.months().isEmpty()}" th:text="#{admin.costs.months.empty}">Nothing spent yet.</p>
         <p class="muted chart-foot" th:text="#{admin.costs.months.note}">Pro users are counted from the first snapshot.</p>
     </section>
 </main>

@@ -55,7 +55,7 @@
                      della penna a destra nel box»): sopra il campo, e il tocco passa al campo (pointer-events). */-->
                 <span class="plan-title-pen" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('edit')}"></span></span>
             </h1>
-            <p class="muted" th:text="#{schedulePlan.edit.lead}">Only what is still to come changes.</p>
+            <p class="page-top-meta" th:text="#{schedulePlan.edit.lead}">Only what is still to come changes.</p>
         </header>
 
         <p class="plan-blocks-label" id="settimana" th:text="#{schedulePlan.new.week}">The week's schedules</p>
@@ -77,7 +77,7 @@
                 </button>
             </li>
         </ul>
-        <p class="muted" th:if="${composer.isEmpty()}" th:text="#{schedulePlan.new.week.empty}">
+        <p class="empty-note" th:if="${composer.isEmpty()}" th:text="#{schedulePlan.new.week.empty}">
             No schedule yet: add one to a day.</p>
         <!--/* Un bottone del modulo e non un collegamento: senza script porta con se' quello che si e' scritto, e il server
              rimanda la pagina con il foglio aperto. Con lo script apre il foglio e non invia niente. */-->
@@ -130,7 +130,7 @@
                 </span>
             </label>
         </div>
-        <p class="muted" th:if="${#lists.isEmpty(composer.races())}" th:text="#{schedulePlan.new.goal.empty}">
+        <p class="empty-note" th:if="${#lists.isEmpty(composer.races())}" th:text="#{schedulePlan.new.goal.empty}">
             No race or test marked in the coming months: the plan ends after the weeks you chose.</p>
         <!--/* Senza gare, il modo di segnarne una (24/10, Luca: «se non ci sono gare devi dare la possibilita' di crearla con
              un collegamento»). Un comando del modulo e non il foglio aperto dallo script: il foglio salva su /events, un

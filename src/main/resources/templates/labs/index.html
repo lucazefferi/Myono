@@ -21,7 +21,6 @@
 
     <header class="page-top">
         <h1 class="page-title" th:text="#{labs.title}">Your lab results</h1>
-        <p class="muted" th:text="#{labs.intro}">Photograph the report: Myono reads the values, you check them.</p>
     </header>
 
     <div class="alert alert-success" role="status" th:if="${labDeleted}" th:text="#{labs.report.deleted}">
@@ -36,7 +35,7 @@
         Reading photos is not available on this installation.</p>
     <p class="muted lab-note" th:text="#{labs.note}">The photos are read and thrown away. This is not a diagnosis.</p>
 
-    <p class="muted lab-empty" th:if="${overview.isEmpty()}" th:text="#{labs.empty}">No results yet.</p>
+    <p class="empty-note lab-empty" th:if="${overview.isEmpty()}" th:text="#{labs.empty}">No results yet.</p>
 
     <!--/* Le voci (25/10, Luca: «Ogni analisi deve diventare una voce con data e nome scelto da utente, se clicca aprire
          pagina a parte»): il nome scelto, la data, quanti valori e quanti fuori dal riferimento. La voce apre la sua

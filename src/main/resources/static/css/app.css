@@ -1055,6 +1055,11 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
 .page-top.home-date { margin: 0 0 8px; padding: 0 8px; }
 .page-top.home-date .greet-today { margin: 0; font-size: 11px; }
 .page-top .muted { margin: 4px 0 0; }
+/* A datum of the page under its title - a date, an email, a count - never a sentence (19/12, Luca: «Il testo grigio sciolto
+   è presente un po' ovunque in app, no!»): one short line in the condensed face of the labels, 8 under the title. An
+   explanation goes in the «?» (NoLooseGreyUnderAPageTitleTest). */
+.page-top .page-top-meta { margin: 8px 0 0; font-family: var(--cond); font-size: 13px; letter-spacing: .4px; line-height: 1.4;
+  color: var(--mut); font-variant-numeric: tabular-nums; }
 /* L'occhiello sopra al titolo, dove la pagina ne ha uno: «Scheda palestra», «Nuova scheda» (taglio
    4a). Una regola sola per la testata: `.eyebrow` da sola non disegnava niente - ha regole solo
    dentro ai contenitori del check-up - e un paragrafo nudo prendeva il carattere del corpo. In
@@ -1076,7 +1081,8 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
 .page-top.has-sign { position: relative; }
 .page-top.has-sign > .eyebrow,
 .page-top.has-sign > .page-title,
-.page-top.has-sign > .muted { padding-right: 48px; }
+.page-top.has-sign > .muted,
+.page-top.has-sign > .page-top-meta { padding-right: 48px; }
 .page-top .page-top-explain > summary {
   position: absolute;
   top: -6px;
@@ -13484,6 +13490,15 @@ body.is-dragging-session * {
    gradevole»): one size, 13 with a 1.5 line, in --mut, and 8 from what they explain, so they never sit flush against it; a
    note under a framed tile takes 16 by its own class (.last-session-garmin). A rule with an ancestor still decides its own. */
 :where(* + p.muted) { margin-top: 8px; }
+/* AN EMPTY PLACE IS A TILE, NOT A GREY LINE (19/12, Luca: «Il testo grigio sciolto è presente un po' ovunque in app, no!»,
+   then «Tue proposte ok» on the mock): the sentence that says a list or a chart has nothing yet is ink on a framed tile, with
+   the accent's mark on its left. The mark is absolute and the text stays one run, because many of these sentences carry a
+   link inside them, and a flex or grid box would split the sentence at the link. Ordinary grey notes keep the rule above. */
+p.empty-note { position: relative; margin: 16px 0 0; padding: 16px 16px 16px 64px; border: 1px solid var(--line-soft);
+  border-radius: 16px; color: var(--ink); font-size: 15px; line-height: 1.4; }
+p.empty-note::before { content: ""; position: absolute; left: 16px; top: 50%; width: 32px; height: 32px; margin-top: -16px;
+  border-radius: 50%; background: radial-gradient(circle, var(--accent) 0 4px, transparent 5px),
+  color-mix(in srgb, var(--accent) 18%, transparent); }
 :where(.btn + p, .btn + .muted, button + p, button + .muted) { margin-top: 16px; }
 :where(p + .btn, .muted + .btn, div + .btn) { margin-top: 16px; }
 /* Sei, non quattro: il controllo e' gia' alto 44 pixel di suo - l'area minima da toccare con un

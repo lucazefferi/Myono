@@ -17,7 +17,7 @@
     <header class="page-top has-sign has-two-signs">
         <p class="eyebrow" th:text="#{reports.title} + ' · ' + ${zone}">Reports · Right knee</p>
         <h1 class="page-title" th:text="${report.name()}">MRI right knee</h1>
-        <p class="muted" th:text="${when.formatDate(report.takenOn(), 'dd/MM/yyyy')}
+        <p class="page-top-meta" th:text="${when.formatDate(report.takenOn(), 'dd/MM/yyyy')}
                                   + (${report.center() == null} ? '' : ' · ' + ${report.center()})">16/11/2026 · Clinic</p>
         <div class="page-top-signs">
             <a class="page-top-sign" th:href="@{/referti/{id}(id=${report.id()},modifica=true)} + '#controlla'"

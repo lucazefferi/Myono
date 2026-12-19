@@ -22,7 +22,6 @@
 
     <header class="page-top">
         <h1 class="page-title" th:text="#{admin.app.title}">App</h1>
-        <p class="muted" th:text="#{admin.app.lead}">What Myono is used for.</p>
     </header>
 
     <nav class="programme-kinds admin-periods" aria-label="Periodo">
@@ -42,7 +41,7 @@
             </li>
         </ul>
     </div>
-    <p class="muted" th:if="${usage.features().isEmpty()}" th:text="#{admin.app.featuresEmpty}">No feature used.</p>
+    <p class="empty-note" th:if="${usage.features().isEmpty()}" th:text="#{admin.app.featuresEmpty}">No feature used.</p>
 
     <h2 class="page-section-h" th:text="#{admin.app.pairs}">Started and finished</h2>
     <div class="card">

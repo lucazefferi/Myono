@@ -92,13 +92,11 @@ class TheImportPageTest {
     }
 
     @Test
-    @DisplayName("la testata ha il ? e una riga, e il numero dei file nella riga")
+    @DisplayName("la testata ha il ? e il titolo, e niente riga grigia sotto (19/12)")
     void theHeadIsATitleAndOneLine() throws Exception {
         String head = TemplatePages.element(page(List.of(), Map.of()), "<header class=\"page-top\"");
         assertThat(head).contains("<details class=\"explain\">").contains("Importa attività")
-                .as("il numero: un messaggio con un argomento passa da MessageFormat (l'apostrofo, che andava raddoppiato, se ne e' andato"
-                        + " con «dall'orologio» il 30/09)")
-                .contains("Dal dispositivo indossabile o dal ciclocomputer, fino a 5 file per volta.");
+                .doesNotContain("class=\"muted\"");
     }
 
     /**

@@ -36,8 +36,7 @@ class TheWeightPageReadsLikeTheMockTest {
     void theOrder() {
         String page = BodyPages.render("weight/index", new BodyPages.Weight().get(Map.of()).model());
 
-        assertThat(page).containsPattern("<header class=\"page-top\">\\s*<h1 class=\"page-title\">Monitoraggio peso</h1>"
-                + "\\s*<p class=\"muted\">Una pesata al giorno, sempre alla stessa ora.</p>");
+        assertThat(page).containsPattern("<header class=\"page-top\">\\s*<h1 class=\"page-title\">Monitoraggio peso</h1>\\s*</header>");
         assertThat(page).contains("<a class=\"btn btn-primary weight-new\" href=\"/weight?pesa=true#pesa\" data-sheet-open=\"pesa\">Registra il peso</a>");
         assertInOrder(page, "class=\"page-top\"", "weight-new", "class=\"card weight-today\"",
                 "class=\"card weight-trend\"", "id=\"impostazioni\"", "<dialog class=\"checkin-dialog\" id=\"pesa\"");
@@ -145,7 +144,7 @@ class TheWeightPageReadsLikeTheMockTest {
                 .thenReturn(WeightChart.of(WeightChart.Range.D30, List.of(), null, java.time.LocalDate.of(2026, 9, 26)));
         String page = BodyPages.render("weight/index", empty.get(Map.of()).model());
         assertThat(page).doesNotContain("weight-today").doesNotContain("weight-trend")
-                .contains("weight-new").contains("class=\"muted weight-empty\"")
+                .contains("weight-new").contains("class=\"empty-note weight-empty\"")
                 .doesNotContain("qui sopra");
     }
 
@@ -160,7 +159,7 @@ class TheWeightPageReadsLikeTheMockTest {
         String trend = TemplatePages.element(BodyPages.render("weight/index", server.get(Map.of()).model()),
                 "class=\"card weight-trend\"");
 
-        assertThat(trend).contains("class=\"muted weight-range-empty\"")
+        assertThat(trend).contains("class=\"empty-note weight-range-empty\"")
                 .contains("Nessuna pesata in questo periodo").contains("weight-ranges")
                 .doesNotContain("data-chart-touch");
     }

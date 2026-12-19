@@ -57,7 +57,7 @@ class TheHistoryRowsTest {
 
         String head = TemplatePages.element(page, "<header class=\"page-top\"");
         assertThat(head).contains("<h1 class=\"page-title\">Storico allenamenti</h1>")
-                .contains("Palestra, corse e tutto quello che importi, dal più recente.");
+                .doesNotContain("class=\"muted\"");
         assertThat(page).as("niente carta di testata con il paragrafo e «Schede»")
                 .doesNotContain("card-top").doesNotContain("link-more");
 

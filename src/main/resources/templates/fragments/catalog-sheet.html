@@ -128,7 +128,7 @@
     <!--/* Niente da mostrare: lo si dice, e con un nome scritto lo si puo' aggiungere com'e' (Luca, 08/10: «qualsiasi
          momento devo poter inserire esercizi che non hai in archivio»). */-->
     <div class="catalog-empty" data-catalog-empty hidden>
-        <p class="muted" th:text="#{catalog.empty}">Nessun esercizio con questi filtri.</p>
+        <p class="empty-note" th:text="#{catalog.empty}">Nessun esercizio con questi filtri.</p>
         <button class="btn btn-secondary" type="button" data-catalog-by-name hidden th:if="${sheet.byName()}"
                 th:attr="data-label=${sheet.many()} ? #{catalog.byName.add} : #{catalog.byName.pick}"></button>
     </div>

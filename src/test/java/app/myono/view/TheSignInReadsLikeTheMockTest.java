@@ -27,7 +27,7 @@ class TheSignInReadsLikeTheMockTest {
         String main = LayoutPages.main(new AuthPages().login(Map.of()));
         assertThat(main).contains("<div class=\"brand auth-mark\">").contains("href=\"/\"");
         assertThat(main).containsPattern("<h1 class=\"page-title\">\\s*Ciao di nuovo\\s*</h1>")
-                .contains("Accedi per vedere la tua settimana.");
+                .doesNotContain("Accedi per vedere la tua settimana.");
         assertThat(main).doesNotContain("class=\"card\"").doesNotContain("Bentornat");
         assertThat(main.split("<h1", -1).length - 1).isEqualTo(1);
     }

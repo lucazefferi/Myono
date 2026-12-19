@@ -42,7 +42,6 @@ class TheCheckUpPageReadsLikeTheMockTest {
         assertThat(count(main, "<h1")).isEqualTo(1);
         String top = TemplatePages.element(main, "class=\"page-top");
         assertThat(top).contains("sabato 26 settembre").contains("Check-up giornaliero")
-                .contains("Come stai oggi, in cinque tocchi.")
                 .contains("page-top-explain").contains("explain-mark");
         assertThat(count(main, "Check-up giornaliero"))
                 .as("nella testata e nel titolo del foglio, non più anche nella carta")

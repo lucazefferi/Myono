@@ -163,7 +163,7 @@
 
     <!--/* Niente di letto: si dice come la pagina si riempie, e dove (AnEmptyStateSaysWhatToDoTest). */-->
     <section class="card phone-empty" th:unless="${history.hasData()}">
-        <p class="muted" th:text="#{phone.history.empty}">Nothing from the phone yet.</p>
+        <p class="empty-note" th:text="#{phone.history.empty}">Nothing from the phone yet.</p>
         <a class="btn btn-secondary" th:href="@{/connections} + '#salute'" th:text="#{phone.history.connect}">Connect</a>
     </section>
 
@@ -243,7 +243,7 @@
             <span th:text="${history.spanToLabel(#locale)}">22 Oct</span>
         </p>
         </th:block>
-        <p class="muted trend-empty" th:unless="${history.hasTrend()}"
+        <p class="empty-note trend-empty" th:unless="${history.hasTrend()}"
            th:text="${history.points().isEmpty()} ? #{phone.history.nothingHere} : #{phone.history.onePoint}">
             One point so far: the curve starts from the next.</p>
 

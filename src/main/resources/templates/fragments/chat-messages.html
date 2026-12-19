@@ -24,7 +24,7 @@
 <div th:fragment="thread" id="thread" class="thread" aria-live="polite"
      th:attr="data-question-kept=${questionKept == false} ? 'false' : null,data-spoken=${voiceNext != null} ? ${spokenText} : null,data-voice-next=${voiceNext}">
 
-    <p class="muted" th:if="${#lists.isEmpty(messages)}" th:text="#{chat.empty}">
+    <p class="empty-note" th:if="${#lists.isEmpty(messages)}" th:text="#{chat.empty}">
         Ask your coach anything about your training.
     </p>
 

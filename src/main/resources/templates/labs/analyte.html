@@ -37,7 +37,7 @@
 
     <header class="page-top">
         <h1 class="page-title" th:text="${latest.name()}">Ferritin</h1>
-        <p class="muted" th:unless="${latest.rangeLabel(#locale).isEmpty()}"
+        <p class="page-top-meta" th:unless="${latest.rangeLabel(#locale).isEmpty()}"
            th:text="#{labs.analyte.range(${latest.rangeLabel(#locale)}, ${latest.unit() == null ? '' : latest.unit()})}">
             Laboratory range: 30–400 ng/mL.</p>
     </header>
@@ -95,7 +95,7 @@
             <span th:text="${trend.toLabel(#locale)}">21 Oct 26</span>
         </p>
         </th:block>
-        <p class="muted trend-empty" th:unless="${trend.hasTrend()}" th:text="#{labs.analyte.onePoint}">
+        <p class="empty-note trend-empty" th:unless="${trend.hasTrend()}" th:text="#{labs.analyte.onePoint}">
             One sample so far: the curve starts from the next.</p>
         <p class="muted trend-what" th:text="#{labs.analyte.what}">One point per sample.</p>
         <p class="muted trend-what" th:unless="${trend.apart().isEmpty()}"
