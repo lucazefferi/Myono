@@ -63164,7 +63164,9 @@ dall'atleta) con l'icona, il numero grande (km, se no tonnellaggio, se no tempo)
 battito in bianco, e dove non c'è nessuna delle due la foto della disciplina delle carte della home (`.post-stock`, con la
 variante di `PhotoDeck`), poi Tempo, il tonnellaggio di una corsa che ne ha, e Calorie in riga sotto un filo. Nessun colore
 della tavolozza nella carta e nessun alone: il post non ha più una faccia sua, e la regola `--neon-under` resta solo sotto la
-condizione e «Myono dice». «Ultimo allenamento» resta com'era (*«Ultimo allenamento lasciamola come è»*).
+condizione e «Myono dice». «Ultimo allenamento» resta com'era (*«Ultimo allenamento lasciamola come è»*). **E l'iniziale nell'anello si legge** (stesso giorno, *«Le
+iniziali non si vedono»*): la lettera era nell'accento sul fondo velato della casella, con l'anello nell'accento dietro; ora
+sta su una faccia piena del fondo della pagina, nel colore del testo, centrata (anche nei volti in cima a «Seguiti»).
 
 **Cosa non si fa.** Nessun filtro sulla linea del battito: un `drop-shadow` su ogni post si ridipingeva scorrendo il feed. La
 carta non è disegnata dalla tela della cartolina ma dal server, così si legge, si tocca e scorre come il resto della pagina; le
