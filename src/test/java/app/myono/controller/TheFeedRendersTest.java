@@ -27,7 +27,7 @@ import app.myono.service.FeedService.View;
 
 /**
  * The feed of the home (14/12), as the server sends it to the tab, with the real templates and messages: «Tutti» on, a
- * post with the discipline's photo, the time and the distance (Luca: «confermo»), «Segui» on whoever the viewer does not
+ * post as the black card (19/12), «Segui» on whoever the viewer does not
  * follow and the flame on whoever they do; «Seguiti» with the faces on top, and an empty view that says what to do.
  */
 class TheFeedRendersTest {
@@ -60,7 +60,7 @@ class TheFeedRendersTest {
         String page = render(new Feed(View.ALL, List.of(stranger, followed), List.of(), 0, true, TODAY));
 
         assertThat(page).contains("Elena Bianchi").contains("Marco Rossi").contains("Oggi").contains("Ieri");
-        assertThat(page).contains("data-photo=\"run\"").contains("10,2 km").contains("Tempo");
+        assertThat(page).contains("data-photo=\"run\"").contains(">10,2<").contains("Tempo");
         assertThat(page).contains("/persone/p/aaaaaaaaaaaa/segui").doesNotContain("/persone/p/bbbbbbbbbbbb/segui");
         assertThat(page).contains("/persone/p/bbbbbbbbbbbb/allenamenti/").contains("Tu e altri 11");
         assertThat(page).as("«Tutti» acceso, e la pagina dopo").contains("aria-current=\"page\"")
@@ -80,23 +80,52 @@ class TheFeedRendersTest {
         assertThat(page).contains("href=\"/persone\"");
     }
 
-    /** 15/12, Luca: «Linea cardio e silouette e mettile lì più grandi così riempiamo il vuoto». */
+    /**
+     * 18/12 and 19/12, Luca: «nel feed biglietto», «fallo nero», «Se mancano dati per riempire la card (battito, muscoli
+     * allenati ecc) metti immagine della disciplina». The post is the black card: the sport, the big figure, the heart line
+     * (or the muscles) and the rest in a row; the flames under the card.
+     */
     @Test
-    @DisplayName("la linea del battito sta accanto ai numeri, non sulla foto")
-    void theHeartLineSitsBesideTheNumbers() {
+    @DisplayName("la carta nera: i km grandi, la linea del battito, tempo sotto, e niente foto")
+    void theCardHasTheHeartLine() {
         HeartPreview heart = HeartPreview.of(List.of(0, 600, 1200, 1800), List.of(110.0, 150.0, 156.0, 152.0));
         LastSessionCard withHeart = new LastSessionCard(run().activity(), null, null, null, null, null, heart);
         Post post = new Post(person("dddddddddddd", "Roberto Vignoli", true), withHeart,
                 new WorkoutFires(1, true, List.of()), "run", "a", TODAY);
         String page = render(new Feed(View.ALL, List.of(post), List.of(), 0, false, TODAY));
 
-        String frame = page.substring(page.indexOf("class=\"post-frame\""), page.indexOf("class=\"post-body\""));
-        assertThat(frame).doesNotContain("post-graph");
-        String body = page.substring(page.indexOf("class=\"post-body\""));
-        assertThat(body).contains("class=\"post-numbers\"").contains("class=\"post-graph-heart\"");
-        String numbers = body.substring(body.indexOf("class=\"post-numbers\""), body.indexOf("post-graph-heart"));
-        assertThat(numbers).as("15/12: «troppo spazio vuoto» - the flames sit under the numbers, not in a row of their own")
-                .contains("class=\"post-foot\"");
+        String card = app.myono.view.TemplatePages.element(page, "class=\"post-card\"");
+        assertThat(card).contains("class=\"post-card-name\">Corsa<").contains(">10,2<").contains("class=\"post-card-heart\"")
+                .contains("class=\"post-card-row\"").contains("52:14");
+        assertThat(card).as("with the heart line there is no photo").doesNotContain("post-stock");
+        assertThat(page.indexOf("class=\"post-foot\"")).as("the flames under the card").isGreaterThan(page.indexOf(card));
+    }
+
+    @Test
+    @DisplayName("la carta nera senza battito né muscoli mostra la foto della disciplina")
+    void anEmptyCardWearsTheDisciplinesPhoto() {
+        Post post = new Post(person("ffffffffffff", "Marco Rossi", true), run(), WorkoutFires.NONE, "run", "2", TODAY);
+        String page = render(new Feed(View.ALL, List.of(post), List.of(), 0, false, TODAY));
+
+        String card = app.myono.view.TemplatePages.element(page, "class=\"post-card\"");
+        assertThat(card).contains("post-card-photo post-stock").contains("data-photo=\"run\"").contains("data-variant=\"2\"");
+        assertThat(card).doesNotContain("post-card-heart").doesNotContain("post-card-muscles");
+    }
+
+    @Test
+    @DisplayName("in palestra il numero grande è il tonnellaggio, con le calorie sotto")
+    void aGymSaysItsTonnage() {
+        ActivitySummary gym = new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-12-14T16:10:00Z"),
+                SportType.STRENGTH.id(), null, 5635, null, null, null, null, null, null, null, 494, "MYONO", null, null,
+                null, null, null, null, null);
+        Post post = new Post(person("gggggggggggg", "Luca Zefferi", true), new LastSessionCard(gym, null, null, 5837),
+                WorkoutFires.NONE, "gym", "a", TODAY);
+        String page = render(new Feed(View.ALL, List.of(post), List.of(), 0, false, TODAY));
+
+        String hero = app.myono.view.TemplatePages.element(page, "class=\"post-card-hero\"");
+        assertThat(hero).contains(">5.837<").contains("kg");
+        String row = app.myono.view.TemplatePages.element(page, "class=\"post-card-row\"");
+        assertThat(row).contains("1:33:55").contains("Calorie").contains(">494<");
     }
 
     /**

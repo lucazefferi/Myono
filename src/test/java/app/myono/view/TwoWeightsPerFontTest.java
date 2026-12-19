@@ -22,7 +22,8 @@ import org.junit.jupiter.api.Test;
  * <p>Luca, 28/10: <i>«togli solo il grosso dei grassettati, massimo due pesi per font»</i>. Jost aveva cinque file
  * e le regole chiedevano sette pesi (400, 500, 600, 650, 700, 750, 800): un 800 senza il suo file usciva 800 lo
  * stesso, e un 650 cadeva sul file piu' vicino. Fuori dal conto la cartolina da condividere, che ha caratteri suoi
- * (Poppins, Inter Tight, Knewave, Kanit) e le sue regole {@code .story-font-*}.
+ * (Poppins, Inter Tight, Knewave, Kanit) e le sue regole {@code .story-font-*}; e dal 19/12 la sua carta nera nel feed
+ * ({@code .post-card}, in Inter Tight, che ha i file 500 e 800).
  */
 class TwoWeightsPerFontTest {
 
@@ -62,7 +63,7 @@ class TwoWeightsPerFontTest {
             String css = FACE.matcher(sheet(path)).replaceAll("");
             Matcher rule = RULE.matcher(css);
             while (rule.find()) {
-                if (rule.group(1).contains(".story-font-")) {
+                if (rule.group(1).contains(".story-font-") || rule.group(1).contains(".post-card")) {
                     continue;
                 }
                 Matcher w = WEIGHT.matcher(rule.group(2));

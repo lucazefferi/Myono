@@ -5046,6 +5046,11 @@ informativo senza vendor lock-in.
   basso a sinistra e i muscoli o la linea del battito in basso a destra; sotto il tempo con la distanza, o con il tonnellaggio
   senza distanza; poi i flame per chi segui. Chi non segui ha «Segui» al posto dei tre puntini, e il suo flame non si mette
   (si vede solo il numero). Il feed si carica quando si apre il cartiglio (`/feed`, la stessa pagina come frammento).
+  > **[v4.828] (2026-12-19)** *(sostituisce «la foto della disciplina delle carte della home [...] senza distanza»)* **Un post è
+  > la carta nera della cartolina** («Editoriale»), sul fondo della pagina, senza una carta dietro: lo sport e la sua icona, il
+  > numero grande (i km, o il tonnellaggio senza distanza, o il tempo), sotto i muscoli o la linea del battito, e quando non ci
+  > sono la foto della disciplina; poi tempo e calorie in riga e, fuori dalla carta, i flame. Uguale in ogni tavolozza
+  > (`docs/DECISIONI.md`, 2026-12-19 (1)).
 - **«Nascondi i miei allenamenti», a chi non ti segue** (14/12, `users.workouts_hidden`, V290): l'interruttore in cima a
   «Follower», spento all'inizio (Luca: *«tutti senza chiedere»*). Acceso, gli allenamenti non sono nel feed di chi non segue
   e il loro profilo non li mostra; chi segue li vede sempre. Informativa 1.46, senza riaccettazione.

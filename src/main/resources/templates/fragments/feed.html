@@ -2,9 +2,7 @@
 <!--
   The feed of the home (14/12, Luca: «Feed mostra tutti gli allenamenti caricati di default con selettore "tutti" e si può
   spostare su "seguiti"»; the posts as in the approved mock). «Tutti» and «Seguiti» on top, the faces of the followed who
-  trained on top of «Seguiti», then a post a workout: who and when, the discipline's photo of the home's cards with the sport
-  on the left and the muscles or the line of the heart rate on the right, the time with the distance or the tonnage, and the
-  flames. Every link is a plain link to the home with the tab open; with the script home-tabs.js fetches the same page of
+  trained on top of «Seguiti», then a post a workout: who and when, the story's black card (19/12) and the flames. Every link is a plain link to the home with the tab open; with the script home-tabs.js fetches the same page of
   /feed and swaps it here.
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
@@ -66,39 +64,23 @@
                     </svg>
                 </a>
             </header>
-            <div class="post-frame">
-                <div class="post-stock" th:attr="data-photo=${post.photo()},data-variant=${post.variant()}"></div>
-                <span class="post-tag sport-ink" th:attr="data-sport=${block.sportSuffix()}">
+            <!--/* 18/12, Luca: «nel feed biglietto», and 19/12 «fallo nero»: the black-and-white card of the story, black, in place
+                 of the photo and the numbers. The big figure is the distance, or the tonnage, or the time; the muscles, the
+                 heart line or the discipline's photo under it; the rest in a row under a rule; the flames under the card. */-->
+            <div class="post-card"
+                 th:with="km=${block.activity().distanceMeters() != null and block.activity().distanceMeters() > 0},
+                          hero=${km ? 'distance' : (block.hasVolume() ? 'tonnage' : (block.showsDuration() ? 'time' : null))}">
+                <p class="post-card-head">
+                    <span class="post-card-name"
+                          th:text="${block.ownName() ?: #messages.msg('sport.' + #strings.toLowerCase(block.activity().sportType()))}">Palestra</span>
                     <th:block th:replace="~{fragments/icons :: icon(${block.iconName()})}"></th:block>
-                    <span th:text="#{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}">Corsa</span>
-                </span>
-            </div>
-            <!--/* 15/12, Luca: «Linea cardio e silouette e mettile lì più grandi così riempiamo il vuoto». The muscles or the
-                 line of the heart rate sit beside the numbers, large, and no longer on the photo; the flames sit under the numbers, so the
-                 card has no empty row (15/12, «C'è troppo spazio vuoto e la card viene troppo lunga»). */-->
-            <div class="post-body">
-                <div class="post-numbers">
-                    <dl class="post-stats" th:if="${block.showsDuration() or block.hasVolume()
-                                                    or (block.activity().distanceMeters() != null and block.activity().distanceMeters() > 0)}">
-                        <div th:if="${block.showsDuration()}">
-                            <dt th:text="#{feed.stat.time}">Tempo</dt>
-                            <dd th:text="${block.describeDuration()}">52:14</dd>
-                        </div>
-                        <div th:if="${block.activity().distanceMeters() != null and block.activity().distanceMeters() > 0}">
-                            <dt th:text="#{feed.stat.distance}">Distanza</dt>
-                            <dd th:text="${#numbers.formatDecimal(block.activity().distanceMeters() / 1000.0, 1, 1)} + ' km'">10,2 km</dd>
-                        </div>
-                        <div th:if="${(block.activity().distanceMeters() == null or block.activity().distanceMeters() <= 0) and block.hasVolume()}">
-                            <dt th:text="#{feed.stat.tonnage}">Tonnellaggio</dt>
-                            <dd th:text="${#numbers.formatInteger(block.volumeKg(), 1, 'DEFAULT')} + ' kg'">4.820 kg</dd>
-                        </div>
-                    </dl>
-                <footer class="post-foot" th:with="fireCode=${who.code()}, fireId=${block.activity().id()}, fire=${post.fires()},
-                                                   fireBack=${feed.back()}">
-                    <form th:replace="~{fragments/follow-workouts :: fire}"></form>
-                </footer>
-                </div>
-                <span class="post-graph post-graph-muscles" th:if="${block.muscles() != null}"
+                </p>
+                <p class="post-card-hero" th:if="${hero != null}" th:switch="${hero}">
+                    <th:block th:case="'distance'"><span th:text="${#numbers.formatDecimal(block.activity().distanceMeters() / 1000.0, 1, 1)}">10,2</span><small>km</small></th:block>
+                    <th:block th:case="'tonnage'"><span th:text="${#numbers.formatInteger(block.volumeKg(), 1, 'DEFAULT')}">5.837</span><small>kg</small></th:block>
+                    <th:block th:case="*"><span th:text="${block.describeDuration()}">1:33:55</span></th:block>
+                </p>
+                <span class="post-card-art post-card-muscles" th:if="${block.muscles() != null}"
                       th:with="map=${block.muscles()}" aria-hidden="true">
                     <svg th:each="view : ${ {'front', 'back'} }" xmlns="http://www.w3.org/2000/svg"
                          th:with="w=${map.width(view, false)}, h=${map.height(view, false)}"
@@ -107,13 +89,36 @@
                         <path th:each="shape : ${map.shapes(view, false)}" th:attr="d=${shape.path()}, fill=${shape.colour()}"/>
                     </svg>
                 </span>
-                <span class="post-graph post-graph-line" th:if="${block.muscles() == null and block.heart() != null}" aria-hidden="true">
-                    <svg class="post-graph-heart" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"
+                <span class="post-card-art post-card-line" th:if="${block.muscles() == null and block.heart() != null}" aria-hidden="true">
+                    <svg class="post-card-heart" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"
                          th:attr="viewBox=${block.heart().viewBox()}">
                         <path th:attr="d=${block.heart().path()}"/>
                     </svg>
                 </span>
+                <!--/* 19/12, Luca: «Se mancano dati per riempire la card (battito, muscoli allenati ecc) metti immagine della
+                     disciplina»: the discipline's photo of the home's cards, where the muscles or the heart line would be. */-->
+                <div class="post-card-photo post-stock" th:if="${block.muscles() == null and block.heart() == null}"
+                     th:attr="data-photo=${post.photo()},data-variant=${post.variant()}" aria-hidden="true"></div>
+                <dl class="post-card-row" th:if="${(hero != 'time' and block.showsDuration()) or block.hasCalories()
+                                                   or (hero == 'distance' and block.hasVolume())}">
+                    <div th:if="${hero != 'time' and block.showsDuration()}">
+                        <dt th:text="#{feed.stat.time}">Tempo</dt>
+                        <dd th:text="${block.describeDuration()}">1:33:55</dd>
+                    </div>
+                    <div th:if="${hero == 'distance' and block.hasVolume()}">
+                        <dt th:text="#{feed.stat.tonnage}">Tonnellaggio</dt>
+                        <dd><span th:text="${#numbers.formatInteger(block.volumeKg(), 1, 'DEFAULT')}">4.820</span><small>kg</small></dd>
+                    </div>
+                    <div th:if="${block.hasCalories()}">
+                        <dt th:text="#{feed.stat.calories}">Calorie</dt>
+                        <dd><span th:text="${block.activity().calories()}">494</span><small>kcal</small></dd>
+                    </div>
+                </dl>
             </div>
+            <footer class="post-foot" th:with="fireCode=${who.code()}, fireId=${block.activity().id()}, fire=${post.fires()},
+                                               fireBack=${feed.back()}">
+                <form th:replace="~{fragments/follow-workouts :: fire}"></form>
+            </footer>
         </article>
     </div>
 
