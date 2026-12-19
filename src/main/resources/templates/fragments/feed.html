@@ -2,9 +2,7 @@
 <!--
   The feed of the home (14/12, Luca: «Feed mostra tutti gli allenamenti caricati di default con selettore "tutti" e si può
   spostare su "seguiti"»; the posts as in the approved mock). «Tutti» and «Seguiti» on top, the faces of the followed who
-  trained on top of «Seguiti», then a post a workout: who and when, the discipline's photo of the home's cards with the sport
-  on the left and the muscles or the line of the heart rate on the right, the time with the distance or the tonnage, and the
-  flames. Every link is a plain link to the home with the tab open; with the script home-tabs.js fetches the same page of
+  trained on top of «Seguiti», then a post a workout: who and when, the story's black card (19/12) and the flames. Every link is a plain link to the home with the tab open; with the script home-tabs.js fetches the same page of
   /feed and swaps it here.
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
@@ -67,8 +65,8 @@
                 </a>
             </header>
             <!--/* 18/12, Luca: «nel feed biglietto», and 19/12 «fallo nero»: the black-and-white card of the story, black, in place
-                 of the photo and the numbers. The big figure is the distance, or the tonnage, or the time; the muscles or the
-                 heart line under it; the rest in a row under a rule; the flames under the card. */-->
+                 of the photo and the numbers. The big figure is the distance, or the tonnage, or the time; the muscles, the
+                 heart line or the discipline's photo under it; the rest in a row under a rule; the flames under the card. */-->
             <div class="post-card"
                  th:with="km=${block.activity().distanceMeters() != null and block.activity().distanceMeters() > 0},
                           hero=${km ? 'distance' : (block.hasVolume() ? 'tonnage' : (block.showsDuration() ? 'time' : null))}">
@@ -97,6 +95,10 @@
                         <path th:attr="d=${block.heart().path()}"/>
                     </svg>
                 </span>
+                <!--/* 19/12, Luca: «Se mancano dati per riempire la card (battito, muscoli allenati ecc) metti immagine della
+                     disciplina»: the discipline's photo of the home's cards, where the muscles or the heart line would be. */-->
+                <div class="post-card-photo post-stock" th:if="${block.muscles() == null and block.heart() == null}"
+                     th:attr="data-photo=${post.photo()},data-variant=${post.variant()}" aria-hidden="true"></div>
                 <dl class="post-card-row" th:if="${(hero != 'time' and block.showsDuration()) or block.hasCalories()
                                                    or (hero == 'distance' and block.hasVolume())}">
                     <div th:if="${hero != 'time' and block.showsDuration()}">

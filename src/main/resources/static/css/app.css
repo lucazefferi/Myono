@@ -23698,27 +23698,12 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .post-head button.post-follow[class],
 .post-follow { display: inline-flex; align-items: center; min-height: 32px; margin: 0 8px 0 0; padding: 4px 16px; border: 1px solid var(--accent-line); border-radius: 999px; background: none; box-shadow: none; color: var(--accent-text); font: inherit; font-size: 14px; }
 .post-follow.is-done { border-color: var(--line); color: var(--mut); }
-.post-frame { position: relative; }
 .post-stock { position: relative; aspect-ratio: 2 / 1; overflow: hidden; background: var(--surface); }
 .post-stock::before { content: ""; position: absolute; inset: 0; background: center / cover no-repeat; background-position: center var(--foto-y, 50%); }
-.post-tag { position: absolute; left: 12px; bottom: 12px; display: flex; align-items: center; gap: 4px; padding: 4px 16px 4px 8px; border-radius: 999px; background: rgba(5, 10, 22, .78); border: 1px solid rgba(255, 255, 255, .14); font-size: 14px; color: #fff; }
-.post-tag .ico { width: 18px; height: 18px; }
-/* 15/12, Luca: «Linea cardio e silouette e mettile lì più grandi così riempiamo il vuoto». Beside the numbers, as tall as
-   they are, and with no filter: a drop-shadow on every post was repainted while the feed scrolls. */
-.post-body { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 32px 16px 16px; }
-.post-numbers { flex: 0 1 auto; min-width: 0; }
-.post-graph { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; }
-.post-graph-muscles svg { display: block; width: auto; height: 128px; }
-.post-graph-line { flex: 1 1 0; min-width: 0; justify-content: flex-end; }
-.post-graph-heart { display: block; width: 100%; max-width: 152px; height: 96px; overflow: visible; }
-.post-graph-heart path { fill: none; stroke: #ff1e8e; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.post-stats { display: flex; flex-direction: column; gap: 8px; margin: 0; }
-.post-stats > div { display: flex; flex-direction: column; gap: 4px; }
-.post-stats dt { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); }
-.post-stats dd { margin: 0; font-weight: 400; font-size: 20px; color: var(--ink); }
-.post-foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.post-foot { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 8px 0; min-height: 48px; }
 .post-foot .follow-fire { padding: 0; }
-/* 19/12, Luca: «No bianco è troppo, fallo nero»: the story's black-and-white card, black with white ink, the same in every palette. */
+/* The story's black-and-white card, black with white ink, the same in every palette (18/12, Luca: «nel feed biglietto»; 19/12:
+   «No bianco è troppo, fallo nero»). No filter: a drop-shadow on every post was repainted while the feed scrolls (15/12). */
 .post-card { margin: 0; padding: 24px; border-radius: 16px; background: #000; border: 1px solid rgba(255, 255, 255, .4); color: #f5f5f2; }
 .post-card-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0; }
 .post-card-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 24px; font-weight: 400; }
@@ -23727,6 +23712,7 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .post-card small { margin-left: 4px; font-family: 'Inter Tight', sans-serif; font-weight: 500; font-size: .42em; letter-spacing: 0; color: #9a9a96; }
 .post-card-art { display: flex; justify-content: center; gap: 16px; margin: 24px 0 0; }
 .post-card-muscles svg { display: block; width: auto; height: 136px; }
+.post-card-photo { margin: 24px 0 0; border-radius: 12px; }
 .post-card-heart { display: block; width: 100%; height: 72px; overflow: visible; }
 .post-card-heart path { fill: none; stroke: #f5f5f2; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .post-card-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 24px 0 0; padding: 16px 0 0; border-top: 1px solid rgba(255, 255, 255, .24); }
@@ -23734,7 +23720,6 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .post-card-row > div:first-child { padding-left: 0; border-left: 0; }
 .post-card-row dt { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #9a9a96; }
 .post-card-row dd { margin: 0; font-family: 'Inter Tight', sans-serif; font-weight: 800; font-size: 22px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.post > .post-foot { margin: 0; padding: 8px 8px 0; min-height: 48px; }
 .post-foot > .follow-fire { margin: 0; }
 /* 15/12, Luca: «ingrandisci icona flame». */
 .post-foot .follow-fire > button.follow-fire-button .ico { width: 28px; height: 28px; }
@@ -23754,8 +23739,6 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 :root[data-style="bento"] .home-slide .readiness-left.bento-tile { box-shadow: var(--neon-under); }
 :root[data-style="galassia"] .story.is-new .story-ring,
 :root[data-style="bento"] .story.is-new .story-ring { box-shadow: 0 0 14px -2px var(--accent); }
-:root[data-style="galassia"] .post-graph-heart path,
-:root[data-style="bento"] .post-graph-heart path { filter: drop-shadow(0 0 4px #ff1e8e); }
 
 /* ---------- THE NEW BENTO (15/12, Luca: «galassia rimane uguale a ora, bento diventa il galassia di questo mockup») ----------
    Bento takes every Galassia rule above (each one names both styles) and, here, the approved mock of «Oggi»: separate tabs with

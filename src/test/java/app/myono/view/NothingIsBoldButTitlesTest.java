@@ -66,7 +66,10 @@ class NothingIsBoldButTitlesTest {
             ".running-workout .session-counter-eyebrow, .running-workout .session-counter-time, "
                     + ".running-workout .running-workout-since, .running-workout .running-workout-back",
             // Il tempo del recupero, sopra la barra durante la seduta (Davide, 20/11: «Timer grassetto»): si legge da terra.
-            ".rest-timer-n");
+            ".rest-timer-n",
+            // La carta nera della cartolina nel feed (19/12, Luca ha approvato le catture con le cifre in Inter Tight 800, come
+            // la carta «Editoriale» da cui viene): il numero grande, le unità e i valori in riga.
+            ".post-card-hero", ".post-card small", ".post-card-row dd");
 
     // Anche la scorciatoia `font:`, dove il peso viene prima della misura: il 1846 dentro l'anello di «Bruciate oggi» era
     // `font: 700 10px` e la pulizia del 31/10, che cercava solo `font-weight`, l'ha lasciato in grassetto (Luca, 02/11).

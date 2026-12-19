@@ -1201,6 +1201,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-18 (12) — Il battito nella casella vuota delle carte della cartolina, e in una palestra niente grafici di passo, cadenza, quota e corsa
 - 2026-12-18 (13) — Nelle carte in bianco e nero le sagome tornano a colori, e scegliere una carta la rimette se era nel cestino
 - 2026-12-18 (14) — Cartolina: carte nere o bianche, sagome a colori o in bianco e nero, la carta App nelle tavolozze, «Minimale» e la foto in bianco e nero
+- 2026-12-19 (1) — Nel feed ogni post è la carta nera della cartolina, con la foto della disciplina dove mancano muscoli e battito
 
 ### Mobile e integrazioni
 
@@ -63144,4 +63145,25 @@ discipline, si può mettere opzione per creare bianco e nero direttamente in app
 - **La foto in bianco e nero**: un comando nella colonna la passa da A colori a In bianco e nero, anche un video. La fa il
   telefono, senza il modello e senza mandare niente: un grigio steso con il metodo «saturation» della tela, che c'è su ogni
   telefono (il filtro della tela no) e costa poco anche a ogni fotogramma.
+
+## 2026-12-19 (1) — Nel feed ogni post è la carta nera della cartolina, con la foto della disciplina dove mancano muscoli e battito
+
+**Cosa c'era.** Un post del feed era una carta con la foto della disciplina in cima, lo sport sulla foto, il tempo e la distanza
+(o il tonnellaggio) a sinistra e i muscoli o la linea del battito a destra, dentro una tessera con l'alone neon in Bento e
+Galassia. Luca, vista la carta «Editoriale» della cartolina: *«nel feed biglietto ma bianco»*; viste le catture, *«No bianco è
+troppo, fallo nero»*, poi *«togli la card con alone neon dietro a quella nera e lasciamo sfondo e card nera nel feed e basta»*,
+*«la foto può sparire»* e *«Se mancano dati per riempire la card (battito, muscoli allenati ecc) metti immagine della
+disciplina»*.
+
+**Cosa fa adesso.** Il post è chi e quando, la carta nera, i flame sotto (`fragments/feed.html`, `.post-card` in `app.css`). La
+carta è la «Editoriale» nera della cartolina, rifatta in HTML con gli stessi colori: il nome dello sport (o quello scritto
+dall'atleta) con l'icona, il numero grande (km, se no tonnellaggio, se no tempo), sotto le sagome dei muscoli o la linea del
+battito in bianco, e dove non c'è nessuna delle due la foto della disciplina delle carte della home (`.post-stock`, con la
+variante di `PhotoDeck`), poi Tempo, il tonnellaggio di una corsa che ne ha, e Calorie in riga sotto un filo. Nessun colore
+della tavolozza nella carta e nessun alone: il post non ha più una faccia sua, e la regola `--neon-under` resta solo sotto la
+condizione e «Myono dice». «Ultimo allenamento» resta com'era (*«Ultimo allenamento lasciamola come è»*).
+
+**Cosa non si fa.** Nessun filtro sulla linea del battito: un `drop-shadow` su ogni post si ridipingeva scorrendo il feed. La
+carta non è disegnata dalla tela della cartolina ma dal server, così si legge, si tocca e scorre come il resto della pagina; le
+due si tengono uguali a occhio, non con una prova.
 

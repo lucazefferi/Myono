@@ -13,7 +13,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Luca, 15/12: the glow under the Feed cards goes, on the Home, only under the condition card and «Myono dice», in
- * Galassia only; and «Myono dice» wears the twinkling stars of anything the model wrote.
+ * Galassia only; and «Myono dice» wears the twinkling stars of anything the model wrote. Since 19/12 the feed's posts have
+ * no glow either: they are the black card on the page.
  */
 class TheHomeTilesGlowLikeTheFeedTest {
 
@@ -36,8 +37,9 @@ class TheHomeTilesGlowLikeTheFeedTest {
                 "div.readiness-left.bento-tile"))).as("la condizione").contains("var(--neon-under)");
         assertThat(shadow(home("galassia", "section.card.home-section", "div.box-comment", "div.ai-feedback-box")))
                 .as("Myono dice").startsWith("var(--neon-under)");
-        assertThat(shadow(Cascade.chain("html[data-style=galassia]", "body", "main.app-shell", "article.post")))
-                .as("il Feed").contains("var(--neon-under)");
+        // 19/12, Luca: «togli la card con alone neon dietro a quella nera»: the feed's post has no glow any more.
+        String post = shadow(Cascade.chain("html[data-style=galassia]", "body", "main.app-shell", "article.post"));
+        assertThat(post == null ? "" : post).as("il Feed, dal 19/12").doesNotContain("--neon-under");
         List<List<Cascade.El>> others = List.of(
                 home("galassia", "section.card.home-section"),
                 home("galassia", "section.card.home-section", "section.condition-card", "div.readiness",
