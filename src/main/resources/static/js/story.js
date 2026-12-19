@@ -1403,6 +1403,14 @@
     ctx.restore();
   }
 
+  /*
+   * The end of the muscle bars' scale: the highest share rounded up to the next five (19/12, Luca: «messa sul 100% c'è troppa
+   * poca differenza e le barre sono troppo vuote»; 24% fills a scale of 25, 38% one of 40, the others in proportion).
+   */
+  function barScaleTop(most) {
+    return Math.max(5, Math.ceil(most / 5) * 5);
+  }
+
   /* C: a spec sheet, black with hairlines: the icon in a circle and the name, the figures in cells, then the figures of the
      body with the bars of the four muscles that worked most, or the heart line. */
   function specCard() {
@@ -1459,7 +1467,9 @@
       figuresAt(x + pad + figsW / 2, top + 16 * k, 120 * k);
       var bx = x + pad + figsW + 16 * k;
       var bw = x + w - pad - bx;
-      faccia.muscles.slice(0, 4).forEach(function (m, i) {
+      var shown = faccia.muscles.slice(0, 4);
+      var scaleTop = barScaleTop(shown.reduce(function (most, m) { return Math.max(most, m.percent); }, 0));
+      shown.forEach(function (m, i) {
         var by = top + 36 * k + i * 26 * k;
         ctx.fillStyle = P.soft;
         ctx.font = "400 " + Math.round(11 * k) + "px Jost";
@@ -1470,7 +1480,7 @@
         roundedRect(trackX, by - 7 * k, trackW, 4 * k, 2 * k);
         ctx.fill();
         ctx.fillStyle = P.ink;
-        roundedRect(trackX, by - 7 * k, Math.max(4 * k, trackW * m.percent / 100), 4 * k, 2 * k);
+        roundedRect(trackX, by - 7 * k, Math.max(4 * k, trackW * Math.min(1, m.percent / scaleTop)), 4 * k, 2 * k);
         ctx.fill();
         ctx.fillStyle = P.grey;
         ctx.textAlign = "right";

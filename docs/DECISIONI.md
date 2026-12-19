@@ -1202,6 +1202,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-18 (13) — Nelle carte in bianco e nero le sagome tornano a colori, e scegliere una carta la rimette se era nel cestino
 - 2026-12-18 (14) — Cartolina: carte nere o bianche, sagome a colori o in bianco e nero, la carta App nelle tavolozze, «Minimale» e la foto in bianco e nero
 - 2026-12-19 (1) — Nel feed ogni post è la carta nera della cartolina, con la foto della disciplina dove mancano muscoli e battito
+- 2026-12-19 (2) — Le barre dei muscoli della «Scheda tecnica» finiscono al primo multiplo di cinque sopra la quota più alta, non al 100%
 
 ### Mobile e integrazioni
 
@@ -63166,4 +63167,14 @@ condizione e «Myono dice». «Ultimo allenamento» resta com'era (*«Ultimo all
 **Cosa non si fa.** Nessun filtro sulla linea del battito: un `drop-shadow` su ogni post si ridipingeva scorrendo il feed. La
 carta non è disegnata dalla tela della cartolina ma dal server, così si legge, si tocca e scorre come il resto della pagina; le
 due si tengono uguali a occhio, non con una prova.
+
+## 2026-12-19 (2) — Le barre dei muscoli della «Scheda tecnica» finiscono al primo multiplo di cinque sopra la quota più alta, non al 100%
+
+**Cosa c'era.** Nella carta «Scheda tecnica» della cartolina le quattro barre dei muscoli andavano da 0 al 100%: con le quote di
+una palestra vera (24, 21, 11, 10%) erano quattro trattini quasi uguali in fondo a una pista vuota. Luca, 19/12: *«messa sul
+100% c'è troppa poca differenza e le barre sono troppo vuote, arrotondare il più alto al 5/10 più alto come fine scala»*.
+
+**Cosa fa adesso.** La fine della scala è la quota più alta delle quattro arrotondata al cinque sopra (`barScaleTop` in
+`story.js`): 24% riempie quasi tutta una scala di 25, 38% una di 40, e le altre in proporzione. Il numero accanto alla barra
+resta la quota vera. Una scala di almeno 5, per una seduta senza quote. La regola è provata in `mobile/tests/story-bars.test.mjs`.
 
