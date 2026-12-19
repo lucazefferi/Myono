@@ -16559,6 +16559,23 @@ button.plan-create-remove-exercise.badge-delete {
 .story-tray .story-ink-swatch { border-color: rgba(255, 255, 255, .5); }
 /* Sulla pastiglia accesa, bianca, il campione chiaro sparirebbe: il suo filo diventa scuro. */
 .story-tray .story-mask:has(input:checked) .story-ink-swatch { border-color: rgba(0, 0, 0, .35); }
+/* The colours: two rows of circles, one tint each, the chosen one ringed in white (19/12). */
+.story-tray[data-look="app"] [data-for="bn"],
+.story-tray[data-look="bn"] [data-for="app"] { display: none; }
+.story-tray .story-swatches { flex-wrap: nowrap; gap: 4px; }
+.story-tray .story-swatches .story-mask,
+.story-tray .story-swatches .story-mask:has(input:checked) { padding: 4px; border: 2px solid transparent; background: none; }
+.story-tray .story-swatches .story-mask:has(input:checked) { border-color: #fff; }
+.story-tray .story-swatches .story-ink-swatch { width: 20px; height: 20px; border-color: rgba(255, 255, 255, .5); }
+/* A tray never covers the information (19/12, Luca: «copre tutta la card e non si vede cosa applica le modifiche»): with the
+   information in the lower half it opens at the top, under the logo (story.js, trayPlace). */
+.story-tray.is-top {
+  top: 12%;
+  bottom: auto;
+  padding: 16px 16px 24px;
+  border-radius: 0;
+  background: linear-gradient(rgba(0, 0, 0, .84) calc(100% - 24px), rgba(0, 0, 0, .4));
+}
 
 /* Sotto la cartolina, «Salva l'immagine» e «Condividi» affiancati e larghi uguali (21/11, il carosello); uno solo prende la riga. */
 .story-out { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 16px; }

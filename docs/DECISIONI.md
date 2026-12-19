@@ -1204,6 +1204,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-19 (1) — Nel feed ogni post è la carta nera della cartolina, con la foto della disciplina dove mancano muscoli e battito
 - 2026-12-19 (2) — Le barre dei muscoli della «Scheda tecnica» finiscono al primo multiplo di cinque sopra la quota più alta, non al 100%
 - 2026-12-19 (3) — «Nuove osservazioni» sulla Home mostra solo le abitudini che Myono ha capito, mai i riassunti della chat
+- 2026-12-19 (4) — Cartolina: i vassoi si aprono lontano dalla carta, il cerchio dei colori ha logo e informazioni in due righe di cerchi
 
 ### Mobile e integrazioni
 
@@ -63191,4 +63192,23 @@ nate negli ultimi sette giorni, aperte e non messe da parte (`DashboardControlle
 carta non c'è. Una frase di un'abitudine riscritta dalla notte non la fa tornare «nuova»: conta il giorno in cui è nata.
 
 **Cosa non si fa.** I riassunti della chat e le note restano tutti in «Osservazioni AI», dove si correggono e si tolgono.
+
+## 2026-12-19 (4) — Cartolina: i vassoi si aprono lontano dalla carta, il cerchio dei colori ha logo e informazioni in due righe di cerchi
+
+**Cosa c'era.** Ogni vassoio della cartolina si apriva in fondo, su un velo scuro, e quello delle carte (cinque gruppi di
+scelte) copriva la carta che stava cambiando. Il colore delle scritte stava in «Aa» con il carattere, quello del logo nel
+cerchio dei colori, e tutti e due come pastiglie con il nome. Luca, 19/12: *«Comando di modifica carte copre tutta la card e non
+si vede cosa applica le modifiche nel mentre che le faccio, comando colori voglio che apra editor sia informazioni che logo,
+solo senza nome solo cerchi con colore dentro tutto in riga, sopra logo e sotto informazioni»*.
+
+**Cosa fa adesso.**
+- Un vassoio si apre in alto, sotto il logo, quando le informazioni stanno nella metà bassa della cartolina, e in fondo
+  altrimenti (`trayPlace` in `story.js`, `.story-tray.is-top`); quello del nome resta sulla tastiera.
+- Il vassoio delle carte mostra solo le scelte della carta accesa: i colori dell'app per la carta App, nero o bianco e le
+  sagome per le tre in bianco e nero (`data-look`, `data-for`).
+- Il cerchio dei colori apre due righe di cerchi pieni: sopra il logo, sotto le informazioni; il nome di ogni tinta resta solo
+  per il lettore di schermo. «Aa» è solo il carattere.
+
+**Cosa non si fa.** Il vassoio aperto in alto copre per un momento il logo: si sceglie e si chiude. A cosa serve il comando
+con il cerchio a metà (la foto a colori o in bianco e nero) resta com'era, con la sua icona.
 

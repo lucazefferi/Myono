@@ -801,6 +801,9 @@ informativo senza vendor lock-in.
   > 2026-12-18 (13) e (14)).
   > **[v4.829] (2026-12-19)** Nella «Scheda tecnica» le barre dei muscoli finiscono alla quota più alta arrotondata al cinque
   > sopra (24% su 25, 38% su 40), non al 100%; il numero accanto resta la quota vera (`docs/DECISIONI.md`, 2026-12-19 (2)).
+  > **[v4.830] (2026-12-19)** I vassoi della cartolina si aprono lontano dalle informazioni (in alto se stanno in basso); quello
+  > delle carte mostra solo le scelte della carta accesa; il cerchio dei colori ha due righe di cerchi, il logo sopra e le
+  > informazioni sotto, e «Aa» è solo il carattere (`docs/DECISIONI.md`, 2026-12-19 (4)).
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
   cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import, e dal 29/10 anche a un check-up,
   ai passi e al sonno arrivati dal telefono, a un pasto e agli obiettivi dei pasti [v4.299].

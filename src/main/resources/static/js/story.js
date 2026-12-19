@@ -440,6 +440,7 @@
     });
     var look = sheet.querySelector("[data-story-card-look]:checked");
     cardLook = look ? look.value : "app";
+    cardsTrayShowsTheLook();
     var figuresIn = sheet.querySelector("[data-story-card-figures]:checked");
     cardFigures = figuresIn ? figuresIn.value : "griglia";
     [["story-card-palette", "mia"], ["story-card-ink", "nero"], ["story-card-tone", "colori"]].forEach(function (pair) {
@@ -466,6 +467,7 @@
         } else {
           figureTone = input.value;
         }
+        cardsTrayShowsTheLook();
         // Choosing a card shows it: «Le informazioni» goes to the card, and its icon says so.
         var asCard = sheet.querySelector("[data-story-layout][value=\"carta\"]");
         if (asCard && !asCard.checked) {
@@ -1683,6 +1685,26 @@
    * «change» che story.js ascoltava gia' quando i campi stavano nella piega: chi disegna non sa da dove arriva la scelta.
    * L'icona dice quella accesa (data-now) e il lettore di schermo la sente nel nome del bottone.
    */
+  /*
+   * Where a tray opens: at the top, under the logo, when the information sits in the lower half of the postcard, so the
+   * changes show while they are made (19/12, Luca: «copre tutta la card e non si vede cosa applica le modifiche nel mentre che
+   * le faccio»). The name's tray stays at the bottom, on the keyboard.
+   */
+  /* The cards' tray shows only the choices of the card on: the app's palettes, or black or white and the figures' tone. */
+  function cardsTrayShowsTheLook() {
+    var tray = sheet.querySelector("[data-story-tray=\"carte\"]");
+    if (tray) {
+      tray.dataset.look = cardLook === "app" ? "app" : "bn";
+    }
+  }
+
+  function trayPlace(tray, name) {
+    var c = centro("info");
+    var o = spostamenti.info;
+    var low = name !== "titolo" && !!c && !o.via && c.y + o.y > G.H / 2;
+    tray.classList.toggle("is-top", low);
+  }
+
   function comandi() {
     sheet.querySelectorAll("[data-story-tool]").forEach(function (bottone) {
       // Il dito su un'icona non toglie il fuoco al campo del nome: senza, il campo perdeva il fuoco prima del clic, il vassoio
@@ -1696,6 +1718,7 @@
           return;
         }
         var vassoio = sheet.querySelector("[data-story-tray=\"" + nome + "\"]");
+        trayPlace(vassoio, nome);
         vassoio.hidden = false;
         bottone.setAttribute("aria-expanded", "true");
         vassoioAperto = nome;

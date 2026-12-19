@@ -600,10 +600,19 @@ class SharingAWorkoutTest {
         assertThat(sheet.indexOf("data-story-rail")).as("la colonna sta sulla cartolina, dopo la cornice")
                 .isGreaterThan(sheet.indexOf("class=\"story-frame\""));
         for (String[] dove : List.of(new String[] {"titolo", "data-story-name"},
-                new String[] {"carattere", "name=\"story-font\""}, new String[] {"carattere", "name=\"story-ink\""},
+                new String[] {"carattere", "name=\"story-font\""},
+                // 19/12, Luca: «comando colori voglio che apra editor sia informazioni che logo [...] sopra logo e sotto
+                // informazioni»: the information's colour moved from «Aa» to the colours, under the logo's.
+                new String[] {"marchio", "name=\"story-ink\""},
                 new String[] {"marchio", "name=\"story-logo-ink\""}, new String[] {"rimetti", "data-story-reset"})) {
             assertThat(vassoio(sheet, dove[0])).as(dove[1] + " nel vassoio " + dove[0]).contains(dove[1]);
         }
+        assertThat(vassoio(sheet, "carattere")).as("«Aa» is the typeface only").doesNotContain("name=\"story-ink\"");
+        String colours = vassoio(sheet, "marchio");
+        assertThat(colours.indexOf("name=\"story-logo-ink\"")).as("the logo on top, the information under it")
+                .isLessThan(colours.indexOf("name=\"story-ink\""));
+        assertThat(colours).as("only circles: the names are for the screen reader").contains("class=\"sr-only\"")
+                .contains("story-swatches");
         for (String gruppo : List.of("story-layout", "story-align", "story-mask")) {
             assertThat(sheet).as("le scelte di " + gruppo + " ci sono, e l'icona gira fra loro")
                     .contains("name=\"" + gruppo + "\"").contains("data-story-cycle=\"" + gruppo + "\"");
