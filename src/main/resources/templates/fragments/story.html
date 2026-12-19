@@ -100,6 +100,8 @@
              story.js le compone sopra (composta). Le cifre sono un pezzo solo («i numeri devono essere considerati un blocco
              unico»). La riga della mezzeria e il cestino stanno sopra alle tele e non finiscono nell'immagine. */-->
         <canvas class="story-layer" width="1080" height="1920" data-story-layer="info" aria-hidden="true"></canvas>
+        <!--/* The right block of «Minimale», on its own (19/12): empty in every other layout. */-->
+        <canvas class="story-layer" width="1080" height="1920" data-story-layer="info2" aria-hidden="true"></canvas>
         <canvas class="story-layer" width="1080" height="1920" data-story-layer="titolo" aria-hidden="true"></canvas>
         <canvas class="story-layer" width="1080" height="1920" data-story-layer="muscoli" aria-hidden="true"
                 th:if="${muscles != null}"></canvas>
@@ -207,13 +209,15 @@
         </fieldset>
         <!--/* The app card's palette, the black-and-white cards' face, and the figures in colour or in black and white
              (18/12, Luca: «variante colorata o bn», «sia bianche che nere», «quella app selezionabile con palette dell'app»). */-->
-        <fieldset class="story-masks" data-for="app">
+        <!--/* Circles only, like the colours (19/12, Luca: «Anche qua solo cerchi con colori»). */-->
+        <fieldset class="story-masks story-swatches" data-for="app">
             <legend class="story-legend" th:text="#{story.cards.palette}">App colours</legend>
             <th:block th:each="palette : ${ {'mia', 'pink', 'atomic', 'chrome', 'neon', 'tiffany'} }">
                 <label class="story-mask">
                     <input type="radio" name="story-card-palette" data-story-card-palette
                            th:value="${palette}" th:checked="${palette == 'mia'}">
-                    <span th:text="${palette == 'mia'} ? #{story.card.palette.mine} : #{'story.logoInk.' + ${palette}}">Mine</span>
+                    <span th:class="'story-ink-swatch story-logo-ink-' + ${palette}" aria-hidden="true"></span>
+                    <span class="sr-only" th:text="${palette == 'mia'} ? #{story.card.palette.mine} : #{'story.logoInk.' + ${palette}}">Mine</span>
                 </label>
             </th:block>
         </fieldset>
@@ -291,7 +295,7 @@
     </div>
     <div class="story-tray" data-story-tray="rimetti" hidden>
         <div class="story-trashed" data-story-trashed hidden>
-            <th:block th:each="pezzo : ${muscles != null ? {'info', 'titolo', 'muscoli'} : {'info', 'titolo'}}">
+            <th:block th:each="pezzo : ${muscles != null ? {'info', 'info2', 'titolo', 'muscoli'} : {'info', 'info2', 'titolo'}}">
                 <button type="button" class="btn btn-secondary btn-sm story-restore" hidden
                         th:attr="data-story-restore=${pezzo}"
                         th:with="nome=#{'story.piece.' + ${pezzo}}"
