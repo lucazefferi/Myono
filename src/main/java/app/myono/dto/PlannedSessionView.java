@@ -96,6 +96,11 @@ public record PlannedSessionView(
         return sport.name().toLowerCase(Locale.ROOT);
     }
 
+    /** The colour of the session in the calendar, by discipline and kind ({@link SessionTint}). */
+    public String tint() {
+        return SessionTint.of(sportSuffix(), kind);
+    }
+
     /** The discipline's shape, or the initial of a written sport ({@link SportType#iconFor(String, String)}). */
     public String iconName() {
         return SportType.iconFor(sportSuffix(), sportName);

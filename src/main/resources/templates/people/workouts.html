@@ -21,7 +21,7 @@
 
     <section class="card home-section follow-recent" aria-labelledby="follow-all-title">
         <h2 class="home-section-title" id="follow-all-title" th:text="#{lastSession.allHistory}">All workouts</h2>
-        <p class="muted" th:if="${#lists.isEmpty(w.workouts())}" th:text="#{people.recent.none}">Nothing yet.</p>
+        <p class="empty-note" th:if="${#lists.isEmpty(w.workouts())}" th:text="#{people.recent.none}">Nothing yet.</p>
         <th:block th:each="done : ${w.workouts()}">
             <div th:replace="~{fragments/follow-workouts :: row(${done})}"></div>
         </th:block>

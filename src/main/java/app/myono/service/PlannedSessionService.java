@@ -1,5 +1,6 @@
 package app.myono.service;
 
+import app.myono.dto.SessionTint;
 import app.myono.dto.TextLimits;
 
 import java.math.BigDecimal;
@@ -119,6 +120,16 @@ public class PlannedSessionService {
     }
 
     // ---------- reading ----------
+
+    /**
+     * The next three sessions to do from today, for «Prossime» under the calendar (19/12): the reading of the home's day card,
+     * cut to three.
+     */
+    @Transactional(readOnly = true)
+    public List<PlannedSessionView> nextThree(UUID userId) {
+        return sessions.nextOpen(userId, clock.today(userId)).stream().limit(3)
+                .map(session -> PlannedSessionView.of(session, null)).toList();
+    }
 
     /**
      * La settimana come sette colonne, dal lunedi' alla domenica: quella di oggi, o un'altra
@@ -734,6 +745,8 @@ public class PlannedSessionService {
         */
         List<PlannedSession> booked = sessions.between(userId, first, last);
         java.util.Map<LocalDate, java.util.Set<String>> byDay = new java.util.LinkedHashMap<>();
+        // The colour of each discipline on a day, by the kind of its first session (SessionTint, 19/12).
+        java.util.Map<LocalDate, java.util.Map<String, String>> tintsByDay = new java.util.HashMap<>();
         /*
           E QUALE APRIRE toccando la casella (08/12): una seduta gia' fatta apre l'allenamento che l'ha chiusa, dove ci sono i
           dati; una ancora da fare apre il suo pannello, ma solo dalla settimana scorsa in avanti, perche' l'agenda non si
@@ -748,6 +761,10 @@ public class PlannedSessionService {
                 byDay.computeIfAbsent(session.getPlannedOn(),
                                 day -> new java.util.LinkedHashSet<>())
                         .add(MonthCell.glyphOf(session.getSport(), session.getSportName()));
+                tintsByDay.computeIfAbsent(session.getPlannedOn(), day -> new java.util.HashMap<>())
+                        .putIfAbsent(MonthCell.glyphOf(session.getSport(), session.getSportName()),
+                                SessionTint.of(session.getSport().name().toLowerCase(java.util.Locale.ROOT),
+                                        session.getSessionKind()));
                 if (session.getDoneActivityId() != null) {
                     firstActivity.putIfAbsent(session.getPlannedOn(), session.getDoneActivityId());
                 } else if (!session.getPlannedOn().isBefore(lastWeek)) {
@@ -782,7 +799,8 @@ public class PlannedSessionService {
                     day.equals(today),
                     day.isBefore(today),
                     List.copyOf(byDay.getOrDefault(day, java.util.Set.of())),
-                    List.of(), firstSession.get(day), firstActivity.get(day)));
+                    List.of(), firstSession.get(day), firstActivity.get(day),
+                    tintsByDay.getOrDefault(day, java.util.Map.of())));
         }
         return cells;
     }
@@ -866,9 +884,11 @@ public class PlannedSessionService {
      *     casella apre quando una seduta da aprire non c'e', o {@code null}
      */
     public record MonthCell(LocalDate day, boolean inMonth, boolean isToday, boolean isPast,
-            List<String> sports, List<app.myono.dto.AthleteEventView> events, UUID sessionId, UUID activityId) {
+            List<String> sports, List<app.myono.dto.AthleteEventView> events, UUID sessionId, UUID activityId,
+            java.util.Map<String, String> tints) {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public MonthCell {
+            tints = tints == null ? null : java.util.Collections.unmodifiableMap(new java.util.HashMap<>(tints));
             events = events == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(events));
             sports = sports == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(sports));
         }
@@ -884,6 +904,27 @@ public class PlannedSessionService {
             this(day, inMonth, isToday, isPast, sports, List.of(), null, null);
         }
 
+        /** Without the colours of its sessions: every cell drawn before 19/12, and the tests that draw one by hand. */
+        public MonthCell(LocalDate day, boolean inMonth, boolean isToday, boolean isPast, List<String> sports,
+                List<app.myono.dto.AthleteEventView> events, UUID sessionId, UUID activityId) {
+            this(day, inMonth, isToday, isPast, sports, events, sessionId, activityId, java.util.Map.of());
+        }
+
+        /**
+         * The colour a discipline is drawn in: the kind of its first session that day, a race's red or a test's yellow for a
+         * marked date, else the discipline's own ({@link app.myono.dto.SessionTint}).
+         */
+        public String tintOf(Glyph glyph) {
+            if ("race".equals(glyph.sign())) {
+                return "race";
+            }
+            if ("test".equals(glyph.sign())) {
+                return "test";
+            }
+            String tint = tints == null ? null : tints.get(glyph.sport());
+            return tint != null ? tint : app.myono.dto.SessionTint.of(glyph.sport(), null);
+        }
+
         /** Con le date segnate e senza un allenamento da aprire: le prove che disegnano una casella a mano. */
         public MonthCell(LocalDate day, boolean inMonth, boolean isToday, boolean isPast,
                 List<String> sports, List<app.myono.dto.AthleteEventView> events) {
@@ -894,7 +935,7 @@ public class PlannedSessionService {
         public MonthCell withEvents(List<app.myono.dto.AthleteEventView> marked) {
             return new MonthCell(day, inMonth, isToday, isPast, sports,
                     marked == null ? List.of() : marked.stream().filter(event -> event.eventOn().equals(day)).toList(),
-                    sessionId, activityId);
+                    sessionId, activityId, tints);
         }
 
         /**

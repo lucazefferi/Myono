@@ -59,7 +59,7 @@ class ThePlansPageTest {
     void twoCardsWithTheRealNumbers() {
         String read = read(page(PlanInForce.FREE));
 
-        assertThat(read).contains("I piani").contains("Due piani").contains("Gratuito").contains("Pro")
+        assertThat(read).contains("I piani").contains("Gratuito").contains("Pro")
                 .doesNotContain("Premium");
         assertThat(read.split("class=\"card pain-back plan-tier\"", -1)).as("due carte").hasSize(1);
         assertThat(read).contains("Schede, piani e calendario per ogni sport")

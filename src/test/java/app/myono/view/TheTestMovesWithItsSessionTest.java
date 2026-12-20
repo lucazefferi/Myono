@@ -42,7 +42,7 @@ class TheTestMovesWithItsSessionTest {
 
         String page = AgendaPages.planned(model -> model.put("agendaWeek", java.util.stream.IntStream.range(0, 7)
                 .mapToObj(LUNEDI::plusDays).map(d -> d.equals(friday) ? day : new AgendaDay(d, List.of())).toList()));
-        assertThat(page).containsPattern("class=\"agenda-disc\\s+is-test\"")
+        assertThat(page).containsPattern("class=\"agenda-disc is-tinted tint-test\\s+is-test\"")
                 .doesNotContain("class=\"agenda-event-sport\"");
 
         AgendaDay otherSport = new AgendaDay(friday, List.of(run)).withEvents(List.of(test(friday, SportType.STRENGTH)));

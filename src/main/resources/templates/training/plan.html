@@ -49,7 +49,7 @@
             </form>
         </div>
         </div>
-        <p class="muted" th:text="#{trainingPlan.detail.from(${plan.startLabel()}, ${plan.endLabel()})}">From 6 Oct to 30 Nov</p>
+        <p class="page-top-meta" th:text="#{trainingPlan.detail.from(${plan.startLabel()}, ${plan.endLabel()})}">From 6 Oct to 30 Nov</p>
     </header>
     <div class="alert alert-success" role="status" th:if="${successKey != null and writtenCount == null}"
          th:text="#{${successKey}}">Done.</div>
@@ -216,7 +216,7 @@
                 </th:block>
             </li>
         </ul>
-        <p class="muted" th:if="${planWeek.isEmpty()}" th:text="#{trainingPlan.weeks.empty}">No sessions this week.</p>
+        <p class="empty-note" th:if="${planWeek.isEmpty()}" th:text="#{trainingPlan.weeks.empty}">No sessions this week.</p>
         <div class="programme-steps">
             <a class="programme-step" th:if="${planWeek.hasPrevious()}"
                th:href="@{/piani/{id}(id=${plan.id()}, settimana=${planWeek.number() - 1})} + '#settimane'"
@@ -268,7 +268,7 @@
                 </form>
             </li>
         </ul>
-        <p class="muted" th:unless="${plan.hasEvents()}" th:text="#{trainingPlan.detail.events.empty}">No linked dates.</p>
+        <p class="empty-note" th:unless="${plan.hasEvents()}" th:text="#{trainingPlan.detail.events.empty}">No linked dates.</p>
         <a class="btn btn-secondary" th:if="${plan.open() and !candidates.isEmpty()}"
            th:href="@{/piani/{id}(id=${plan.id()}, collega=true)} + '#collega'" data-sheet-open="collega"
            th:text="#{trainingPlan.detail.link}">Link an event or a plan</a>

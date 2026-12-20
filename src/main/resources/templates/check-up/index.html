@@ -28,7 +28,6 @@
         <p class="eyebrow" th:if="${checkInHistory != null}"
            th:text="${when.formatDate(checkInHistory.endDate(), 'EEEE d MMMM')}">Friday 25 September</p>
         <h1 class="page-title" th:text="#{checkin.title}">Daily check-up</h1>
-        <p class="muted" th:text="#{checkin.sub}">How you feel today, in five taps.</p>
         <!--/* The «?»: its summary sits in the heading's corner, and what it opens flows under the line. */-->
         <details class="explain page-top-explain">
             <summary>

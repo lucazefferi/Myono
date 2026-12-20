@@ -41,7 +41,7 @@
     <section class="follow-found" th:if="${p.everyone() != null}"
              th:with="allHere=${'/persone?tutti=' + p.everyonePage()}">
         <p class="eyebrow" th:text="#{people.everyone}">All</p>
-        <p class="muted" th:if="${#lists.isEmpty(p.everyone())}" th:text="#{people.everyone.none}">Nobody else yet.</p>
+        <p class="empty-note" th:if="${#lists.isEmpty(p.everyone())}" th:text="#{people.everyone.none}">Nobody else yet.</p>
         <div class="card history-rows" th:unless="${#lists.isEmpty(p.everyone())}">
             <ul class="record-list">
                 <li class="record-tile follow-row" th:each="who : ${p.everyone()}">
@@ -64,7 +64,7 @@
              th:text="#{people.search.refused}">Too many searches.</div>
         <p class="eyebrow" th:if="${!#lists.isEmpty(p.found())}"
            th:text="#{people.search.count(${#lists.size(p.found())})}">3 people</p>
-        <p class="muted" th:if="${p.searched() and #lists.isEmpty(p.found())}"
+        <p class="empty-note" th:if="${p.searched() and #lists.isEmpty(p.found())}"
            th:text="#{people.search.none}">Nobody with this name.</p>
         <div class="card history-rows" th:if="${!#lists.isEmpty(p.found())}">
             <ul class="record-list">
@@ -136,8 +136,8 @@
     </div>
 
     <div class="card" th:if="${#lists.isEmpty(p.rows())}">
-        <p class="muted" th:if="${p.tab().code() == 'seguono'}" th:text="#{people.followers.empty}">Nobody follows you yet.</p>
-        <p class="muted" th:if="${p.tab().code() == 'segui'}" th:text="#{people.following.empty}">You follow nobody yet.</p>
+        <p class="empty-note" th:if="${p.tab().code() == 'seguono'}" th:text="#{people.followers.empty}">Nobody follows you yet.</p>
+        <p class="empty-note" th:if="${p.tab().code() == 'segui'}" th:text="#{people.following.empty}">You follow nobody yet.</p>
     </div>
 
     <!--/* The people you blocked, folded at the bottom, only when there are some. */-->

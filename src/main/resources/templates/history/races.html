@@ -29,9 +29,6 @@
          allenamenti (.page-top, taglio 5). Il titolo resta il nome che il cassetto le da'. */-->
     <header class="page-top">
         <h1 class="page-title" th:text="#{races.page.title}">Races and tests</h1>
-        <p class="muted" th:text="#{races.page.intro}">
-            Everything you have finished, with the result where you recorded one.
-        </p>
     </header>
 
     <!--/* «Fissa una gara o un evento» sotto la testata, nel flusso e in minuscolo: il bottone principale
@@ -217,7 +214,7 @@
 
     <!--/* Vuoto: dice cosa fare, e la cosa da fare e' il comando qui sopra, sotto la testata. */-->
     <div class="card" th:if="${#lists.isEmpty(races)}">
-        <p class="muted" th:text="#{races.empty}">
+        <p class="empty-note" th:text="#{races.empty}">
             Nothing finished yet.
         </p>
     </div>

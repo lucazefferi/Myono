@@ -14,22 +14,10 @@ import org.junit.jupiter.api.Test;
 /**
  * Le frasi delle pagine del corpo e del cibo che dicevano il falso (taglio 6, D10, 26/09).
  *
- * <p>{@code goals.intro} diceva che la home «mostra le sezioni corrispondenti» agli obiettivi: da mesi
- * gli obiettivi non accendono più niente, servono solo a dire se non se n'è scelto nessuno
- * ({@code DashboardController}, «nothingChosenYet»). E la conferma della X di un pasto parlava del
- * «piano nutrizionale di oggi»: è il diario dei pasti, e un piano nutrizionale in questa applicazione è
+ * <p>La conferma della X di un pasto parlava del «piano nutrizionale di oggi»: è il diario dei pasti, e un piano nutrizionale in questa applicazione è
  * un'altra cosa - quello del nutrizionista. Una frase falsa è peggio di nessuna: chi legge ci agisce.
  */
 class TheBodyPagesSayWhatIsTrueTest {
-
-    @Test
-    @DisplayName("gli obiettivi non dicono più che la home mostra le loro sezioni")
-    void theGoalsDoNotPromiseSections() throws IOException {
-        assertThat(bundle("messages_it.properties").getProperty("goals.intro"))
-                .doesNotContainIgnoringCase("dashboard").doesNotContainIgnoringCase("sezioni");
-        assertThat(bundle("messages.properties").getProperty("goals.intro"))
-                .doesNotContainIgnoringCase("dashboard").doesNotContainIgnoringCase("sections");
-    }
 
     @Test
     @DisplayName("togliere un pasto lo toglie dai pasti di oggi, non da un piano")

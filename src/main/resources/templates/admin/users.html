@@ -28,7 +28,7 @@
 
     <header class="page-top">
         <h1 class="page-title" th:text="#{admin.users.title}">Users</h1>
-        <p class="muted" th:text="#{admin.users.lead(${users.enrolled()}, ${users.pending()})}">9 members, 1 waiting.</p>
+        <p class="page-top-meta" th:text="#{admin.users.lead(${users.enrolled()}, ${users.pending()})}">9 members, 1 waiting.</p>
     </header>
 
     <!--/* Come funzionano i limiti (28/11: «mi serve che in alto spiega come funzionano i limiti così l'admin sa bene»; il mock
@@ -79,7 +79,7 @@
 
     <p class="alert alert-success" th:if="${deleted}" th:text="#{admin.delete.done}">Account deleted, with all its data.</p>
 
-    <p class="muted" th:if="${users.query() == null and users.waiting().isEmpty() and users.members().isEmpty()}"
+    <p class="empty-note" th:if="${users.query() == null and users.waiting().isEmpty() and users.members().isEmpty()}"
        th:text="#{admin.users.empty}">No accounts to show.</p>
 
     <section th:unless="${users.waiting().isEmpty()}">

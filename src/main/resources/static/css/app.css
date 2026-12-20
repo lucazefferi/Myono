@@ -222,11 +222,12 @@
      I veli chiari (--line, --field, --track) restano bianchi e non diventano azzurri: un velo bianco
      su un fondo blu prende da solo la sua tinta, mentre un velo gia' azzurro su un fondo blu diventa
      una macchia di colore invece di una schiaritura. */
-  /* Il fondo, la faccia della carta e il filo delle carte sono quelli del mock del 29/09 (Luca: sfondo #031022, carta #07172C, bordo
-     #16345A, testo #F4F4FA). I gradini fra fondo e carte restano quelli misurati contro il testo: la faccia chiara (--surface) e'
-     la carta piu' cinque. */
-  --bg: #031022;
-  --frame: #16345a;
+  /* Il testo resta quello del mock del 29/09 (#F4F4FA); il fondo, la carta e il filo sono di C1, qui sotto. */
+  /* C1, the light background (19/12, Luca with a video of another app: «i colori degli sfondi non sono pesanti come i nostri
+     attuali», then «C1»): a navy page, the card one step lighter, the tile in a card one step lighter again, a bluish line.
+     Until then the page was #031022, the card #0b1e35 and the field #07172c, darker than the card. */
+  --bg: #0f1d38;
+  --frame: #2a4472;
   /*
     Four steps of grey, and the two quiet ones were too quiet. Measured against #08080b: --mut was
     6.2 : 1 and --mut2 only 3.2 : 1, which is under the 4.5 : 1 that body text needs - and those two
@@ -240,10 +241,11 @@
   --ink: #f4f4fa;
   --ink-2: #dcdfe7;
   --mut: #a8acba;
-  --mut2: #8b8f9c;
+  /* #8b8f9c fino al 19/12: sulle carte di C1 era 4,47 a 1. */
+  --mut2: #9a9fad;
 
-  --line: rgba(255, 255, 255, .09);
-  --line-soft: rgba(255, 255, 255, .06);
+  --line: rgb(120 150 200 / .28);
+  --line-soft: rgb(120 150 200 / .17);
   /* Il contorno delle caselle della settimana: grigio scuro nel tema scuro, grigio chiaro nel chiaro
      (Luca, 27/09: «Metti dei contorni alle pastiglie e box della settimana»). */
   --week-outline: #3a3f4b;
@@ -266,8 +268,8 @@
     An opaque card also means the fills inside it composite against the card itself, which is what
     makes one translucent value work on a card, a panel and a bar alike - so those stay as they are.
   */
-  --surface: #0b1e35;
-  --surface-2: #07172c;
+  --surface: #17294b;
+  --surface-2: #1b2e52;
   /* Quieter fills: tiles, inputs, chips. */
   --field: rgba(255, 255, 255, .03);
   /* L'onda delle barre di avanzamento (01/12): un periodo da 46 per 10 punti - sette gobbe su e sette giù su una barra piena del
@@ -283,7 +285,7 @@
   --track: rgba(255, 255, 255, .07);
 
   /* Bars and floating panels are opaque: content scrolls behind them. */
-  --bar: rgba(4, 18, 38, .98);
+  --bar: rgba(15, 29, 56, .98);
   /* Il vetro nero delle due barre in basso (04/11, Luca con la cattura del mock B: «La barra Liquid Glass usa questa»): nero
      al 66% con un filo di luce in alto, SENZA sfocatura di quello che c'e' dietro - una sfocatura si ridipinge a ogni
      fotogramma di scorrimento (NothingBlursWhatIsBehindItTest). Il nero e' lo stesso in ogni tavolozza: «mantienilo nero». */
@@ -291,7 +293,7 @@
       rgb(255 255 255 / .03)) padding-box, rgb(0 0 0 / .66) padding-box;
   --glass-edge: rgb(255 255 255 / .11);
   --glass-shadow: inset 0 1px 0 rgb(255 255 255 / .22), inset 0 -1px 0 rgb(255 255 255 / .04), 0 16px 32px -12px rgb(0 0 0 / .55);
-  --panel: rgba(19, 27, 42, .99);
+  --panel: rgba(23, 41, 75, .99);
   --scrim: rgba(0, 0, 0, .6);
   /*
     ---------- l'elevazione: ogni riquadro e' una superficie solida sollevata di 4px ----------
@@ -384,18 +386,17 @@
     delle tessere (--edge-lit); fino ad allora il taglio, due faccette dentro al bottone. Non legge --solid, quindi sta qui e
     non su `*`.
   */
-  --shadow-card:
-    1px 1px 1px rgba(0, 0, 0, .34),
-    1px 2px 4px -1px rgba(0, 0, 0, .38),
-    2px 6px 13px -4px rgba(0, 0, 0, .34);
-  --shadow-tile:
-    1px 1px 1px rgba(0, 0, 0, .24),
-    1px 2px 4px -2px rgba(0, 0, 0, .26);
+  /* Dal 19/12 (C1) una carta e una casella non hanno ombra: la carta piatta si stacca dal fondo con il suo colore e il
+     filo. Fino ad allora tre ombre in basso a destra per la carta, due per la casella. Trasparenti e non `none`: il gettone
+     sta in un elenco di ombre, dove `none` renderebbe invalida tutta la dichiarazione. */
+  --shadow-card: 0 0 0 0 transparent;
+  --shadow-tile: 0 0 0 0 transparent;
   --shadow-button:
     1px 1px 1px rgba(0, 0, 0, .32),
     2px 3px 6px -3px rgba(0, 0, 0, .36),
     2px 5px 10px -6px rgba(0, 0, 0, .30);
-  --edge-lit: inset 1px 1px 0 rgba(255, 255, 255, .10);
+  /* Dal 19/12 (C1) niente filo di luce in alto a sinistra: la carta e' piatta (era un pixel di bianco al 10%). */
+  --edge-lit: inset 0 0 0 0 transparent;
   /* Il bordo dei bottoni: dal 02/11 un bordino netto nel colore della cornice e il filo di luce delle tessere (Luca: «Bottoni
      togli anche effetto metallico, sì tutti i bottoni presenti in app e fagli un bordino netto come le schede Aggiungi attività,
      fissa una gara o un evento»). Era il taglio: una faccetta chiara in alto a sinistra e una scura in basso a destra. Un'ombra
@@ -475,10 +476,11 @@
   --on-accent: #0a0006;
   /* Accent-coloured text on the page background, lifted towards white so it stays legible at 13px. */
   --accent-ink: color-mix(in srgb, var(--accent) 55%, white);
-  /* Accent-coloured text, as its own token so it can be changed without touching the colour
-     itself. Identical to the accent here; a palette whose accent does not read as text points it at
-     --accent-ink (chrome, below). */
-  --accent-text: var(--accent);
+  /* Accent-coloured text, as its own token so it can be changed without touching the colour itself. A palette whose accent
+     does not read as text points it at --accent-ink (chrome, below). */
+  /* Dal 19/12 (C1) sulle carte più chiare il rosa puro era 3,95 a 1 sulla carta e 3,4 sulla casella: schiarito al 65% verso il
+     bianco, 4,78 sul fondo più chiaro (ContrastTest). Le altre tavolozze, con i loro fondi scuri, restano all'accento puro. */
+  --accent-text: color-mix(in srgb, var(--accent) 65%, white);
   /* Il gemello di --accent-text per il secondo colore del marchio: i segni delle date segnate (il
      pallino della striscia, la sagoma della gara, la stella del mese) sono nel secondo colore
      perche' una data e' un'altra famiglia di cose rispetto a un allenamento. */
@@ -520,7 +522,7 @@
      curvatura negli spigoli delle schede»): i 16 delle tessere della Home (il materiale del bento). Erano pastiglie, 999px.
      Lo prendono i bottoni con una parola e i bottoni d'invio; restano tondi i segni a sola icona (.orb-x, .rbtn, i due
      selettori della testata), e le pastiglie di scelta, che non sono comandi (src/main/resources/CLAUDE.md). */
-  --r-button: 16px;
+  --r-button: 12px;
   --bar-h: 70px;
   /* Quanto sta la barra in basso dal fondo dello schermo (02/11, Luca: «mettila alla stessa identica altezza» della barra di
      Instagram, misurata su una cattura di iPhone 17: 21 punti dal fondo, cioe' 13 dentro la zona sicura da 34). Senza zona
@@ -604,17 +606,9 @@
     continuano a essere la stessa materia. In bianco e nero con alfa e non in color-mix, cosi' gli
     stessi strati funzionano su qualunque --solid.
   */
-  --metal-face:
-    linear-gradient(
-      168deg,
-      rgba(255, 255, 255, .085) 0,
-      rgba(255, 255, 255, .036) 26px,
-      rgba(255, 255, 255, 0) 78px),
-    linear-gradient(
-      348deg,
-      rgba(0, 0, 0, .17) 0,
-      rgba(0, 0, 0, 0) 64px),
-    var(--plain-face);
+  /* Dal 19/12 (C1) la faccia e' piatta: il colore della carta e basta. Fino ad allora la luce di un metallo piano - una
+     fascia chiara da 78 pixel a 168 gradi e lo spegnimento da 64 - sopra --plain-face, la spazzolatura. */
+  --metal-face: linear-gradient(var(--solid), var(--solid));
 
   /*
     ---------- la faccia senza luce: il metallo spazzolato e il colore ----------
@@ -628,12 +622,8 @@
     com'e' oggi", con il fianco da due), i passi di /programma ("presente e successiva piatti") e le
     colonne della settimana (home e /planned).
   */
-  --plain-face:
-    repeating-linear-gradient(
-      168deg,
-      rgba(255, 255, 255, .02) 0 1px,
-      rgba(0, 0, 0, 0) 1px 3px),
-    linear-gradient(var(--solid), var(--solid));
+  /* Dal 19/12 (C1) senza spazzolatura: righe da un pixel ogni tre fino ad allora. */
+  --plain-face: linear-gradient(var(--solid), var(--solid));
 
   /*
     ---------- la faccia dei bottoni: il colore pieno ----------
@@ -655,9 +645,8 @@
      contrario di uno spessore. Il secondo e' al 60,
      dove la rampa da quattro stava a meta' strada fra il secondo e il terzo gradino: con due pixel
      l'ultimo porta il buio di tutto il fianco, e al 44 di prima sarebbe un contorno nero. */
-  --lift-edge:
-    1px 1px 0 0 color-mix(in srgb, var(--solid) 80%, #000),
-    2px 2px 0 0 color-mix(in srgb, var(--solid) 60%, #000);
+  /* Dal 19/12 (C1) senza fianco: era l'80% e il 60% del colore verso il nero, due pixel. */
+  --lift-edge: 0 0 0 0 transparent;
   /* Bottoni: fianco ridotto a 2px, così la faccia resta più vicina al piano. */
   /* L'aria fra un comando che cancella e quello accanto: dieci punti in cui il dito non prende niente. Luca, 29/09:
      «toccando il grafico pesca l'icona elimina, non va bene: non vogliamo che uno per sbaglio elimini un allenamento fatto,
@@ -705,6 +694,9 @@
 /* L'arancio e il celeste ghiaccio, sul suo fondo antracite: scuro, con le superfici scritte qui perche' :root e' il rosa. */
 :root[data-accent="atomic"],
 :root:has(.accent-pick[value="atomic"]:checked) {
+  --accent-text: var(--accent);
+  --line: rgba(255, 255, 255, .09);
+  --line-soft: rgba(255, 255, 255, .06);
   --accent-base: #ff5c23;
   --accent-2: #c8f3ff;
   --bg: #0d0e15;
@@ -717,6 +709,8 @@
 }
 :root[data-accent="chrome"],
 :root:has(.accent-pick[value="chrome"]:checked) {
+  --line: rgba(255, 255, 255, .09);
+  --line-soft: rgba(255, 255, 255, .06);
   --accent-base: #5f2cff;
   --accent-2: #dff6ff;
   --bg: #0b0a14;
@@ -732,6 +726,9 @@
 /* Il verde fluo e il blu elettrico, sul suo fondo notte tinto di verde. Sul blu non si legge: e' un dettaglio, mai testo. */
 :root[data-accent="neon"],
 :root:has(.accent-pick[value="neon"]:checked) {
+  --accent-text: var(--accent);
+  --line: rgba(255, 255, 255, .09);
+  --line-soft: rgba(255, 255, 255, .06);
   --accent-base: #39ff14;
   --accent-2: #2d7bff;
   --bg: #070d0b;
@@ -745,6 +742,9 @@
 /* Il Tiffany, con il corallo come dettaglio (il complementare: si distingue dal ciano del rosa), su un fondo notte tinto di petrolio. */
 :root[data-accent="tiffany"],
 :root:has(.accent-pick[value="tiffany"]:checked) {
+  --accent-text: var(--accent);
+  --line: rgba(255, 255, 255, .09);
+  --line-soft: rgba(255, 255, 255, .06);
   --accent-base: #14c8bf;
   --accent-2: #ff8a7a;
   --bg: #071316;
@@ -996,7 +996,6 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
      rilievo/ombra della card resta verso il basso a destra. Tolta il 28/10 con gli aloni e rimessa il 29/10 (Luca: «Le
      luci delle card e le ombre rimettile come erano»): e' la luce della tessera, non un alone. */
   background:
-    radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
     var(--metal-face);
   border: 1px solid var(--line);
   border-width: 1px;
@@ -1055,6 +1054,11 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
 .page-top.home-date { margin: 0 0 8px; padding: 0 8px; }
 .page-top.home-date .greet-today { margin: 0; font-size: 11px; }
 .page-top .muted { margin: 4px 0 0; }
+/* A datum of the page under its title - a date, an email, a count - never a sentence (19/12, Luca: «Il testo grigio sciolto
+   è presente un po' ovunque in app, no!»): one short line in the condensed face of the labels, 8 under the title. An
+   explanation goes in the «?» (NoLooseGreyUnderAPageTitleTest). */
+.page-top .page-top-meta { margin: 8px 0 0; font-family: var(--cond); font-size: 13px; letter-spacing: .4px; line-height: 1.4;
+  color: var(--mut); font-variant-numeric: tabular-nums; }
 /* L'occhiello sopra al titolo, dove la pagina ne ha uno: «Scheda palestra», «Nuova scheda» (taglio
    4a). Una regola sola per la testata: `.eyebrow` da sola non disegnava niente - ha regole solo
    dentro ai contenitori del check-up - e un paragrafo nudo prendeva il carattere del corpo. In
@@ -1076,7 +1080,8 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
 .page-top.has-sign { position: relative; }
 .page-top.has-sign > .eyebrow,
 .page-top.has-sign > .page-title,
-.page-top.has-sign > .muted { padding-right: 48px; }
+.page-top.has-sign > .muted,
+.page-top.has-sign > .page-top-meta { padding-right: 48px; }
 .page-top .page-top-explain > summary {
   position: absolute;
   top: -6px;
@@ -1270,8 +1275,10 @@ input[type="file"] {
   padding: 8px 16px;
   margin-top: 16px;
   font-family: var(--sans);
-  font-weight: 400;
-  font-size: 15px;
+  /* 16 at the second weight (19/12, Luca: «le scritte in bianco così piccole dentro tutti i bottoni si leggono male»):
+     until then 15 at 400, «senza grassetto» since 31/10. A button's word is the one thing on it, and it is read at a glance. */
+  font-weight: 500;
+  font-size: 16px;
   letter-spacing: 0;
   text-transform: none;
   text-decoration: none;
@@ -2740,9 +2747,9 @@ dialog > p.muted,
   /* La stessa misura di .btn, che e' quello che gli sta accanto ovunque compaia: nel foglio della
      scheda sotto gli esercizi, e nell'allenamento. Era 15.5/600, cioe' mezzo
      pixel piu' grande e un filo piu' leggero - abbastanza da farlo leggere come un'altra famiglia
-     senza che si capisca perche'. */
-  font-size: 15px;
-  font-weight: 400;
+     senza che si capisca perche'. Dal 19/12 16 al peso 500, come .btn. */
+  font-size: 16px;
+  font-weight: 500;
   line-height: 1.2;
   cursor: pointer;
 }
@@ -10047,7 +10054,6 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
   border: 1px solid var(--line);
   border-radius: var(--r);
   background:
-    radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
     var(--metal-face);
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
 }
@@ -10675,8 +10681,8 @@ body.is-dragging-session * {
   border: 1px solid var(--line-soft);
   border-radius: 12px;
   color: var(--ink);
-  font-size: 14px;
-  font-weight: 400;
+  font-size: 16px;
+  font-weight: 500;
   text-decoration: none;
 }
 .agenda-command:hover { text-decoration: none; }
@@ -10870,6 +10876,25 @@ body.is-dragging-session * {
   text-transform: uppercase;
 }
 .agenda-day .agenda-disc:hover { border-color: var(--accent); }
+/* ---------- the colour of a session (19/12, Luca: «Belli i colori ma i pallini devono avere icona della disciplina dentro») ----------
+   One colour per kind of session, the same in every palette like the kinds of a plan's blocks (SessionTint): the circle
+   wears it as a ring with the shape inside while the session is to do, and full with the shape in white once it is done. */
+:root { --tint-gym: #3a8bff; --tint-easy: #5fbf2e; --tint-long: #8a5cf6; --tint-hard: #ff8a1f; --tint-metcon: #14c8bf;
+  --tint-race: #ff3b30; --tint-test: #f5c518; --tint-other: #8a8f9e; }
+.tint-gym { --tint: var(--tint-gym); }
+.tint-easy { --tint: var(--tint-easy); }
+.tint-long { --tint: var(--tint-long); }
+.tint-hard { --tint: var(--tint-hard); }
+.tint-metcon { --tint: var(--tint-metcon); }
+.tint-race { --tint: var(--tint-race); }
+.tint-test { --tint: var(--tint-test); }
+.tint-other { --tint: var(--tint-other); }
+.agenda-disc.is-tinted,
+.agenda-day .agenda-disc.is-tinted:hover,
+.agenda-day .agenda-disc-still.is-tinted { border: 2px solid var(--tint); color: var(--tint); }
+.agenda-disc.is-tinted.is-filled,
+.agenda-day .agenda-disc.is-tinted.is-filled:hover { background: var(--tint); color: #fff; }
+.agenda-disc.is-tinted.is-filled .agenda-disc-tick { display: none; }
 .agenda-disc-tick {
   position: absolute;
   right: -3px;
@@ -10886,8 +10911,8 @@ body.is-dragging-session * {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   border: 1px dashed var(--line);
   color: var(--mut);
@@ -10896,15 +10921,15 @@ body.is-dragging-session * {
   text-decoration: none;
 }
 .agenda-add:hover { border-color: var(--accent); color: var(--accent-text); }
-/* IL BERSAGLIO CRESCE, il segno resta 26: lo <span> dentro al collegamento (il "+" scritto, che
-   font-size: 0 rende invisibile) si allarga di nove punti per lato - 44 sulla carta - e prende il dito
+/* IL BERSAGLIO CRESCE, il segno resta 30 (26 fino al 19/12): lo <span> dentro al collegamento (il "+" scritto, che
+   font-size: 0 rende invisibile) si allarga di sette punti per lato - 44 sulla carta - e prende il dito
    per lui. Misurato con elementFromPoint (verifiche del 26/09): 39x42 a 360 punti, dove la colonna e'
    larga 40 e il cerchio sopra vince, 42x42 a 390. Piu' di cosi' prenderebbe la colonna accanto. I due
    pseudo-elementi del + sono gia' le sue barre, quindi il bersaglio lo porta il figlio, senza
    lettera: il "+" scritto, spostato nell'angolo del bersaglio, si vedeva accanto al segno. Il cerchio
    di una seduta sta sopra (.agenda-item, z-index): dove i due bersagli si toccano, un dito sul bordo
    del cerchio comincia il trascinamento e non apre il foglio «Nuova seduta». */
-.agenda-add > span { position: absolute; inset: -9px; font-size: 0; }
+.agenda-add > span { position: absolute; inset: -7px; font-size: 0; }
 
 /* The days of this week that have already gone.
    Drawn, because they are what the week amounts to - a Saturday grid that started at today hid the
@@ -11049,6 +11074,88 @@ body.is-dragging-session * {
 .agenda-month-legend li { display: flex; align-items: center; gap: 8px; }
 .agenda-month-legend .agenda-month-sign { font-size: 13px; }
 .agenda-month-legend-box { width: 12px; height: 12px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--accent); }
+.agenda-tint-key { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--tint); }
+.agenda-tint-key.is-filled { background: var(--tint); box-shadow: none; }
+.agenda-tint-legend + .agenda-month-legend { margin-top: 8px; }
+/* ---------- the week and the month in one card (19/12) ----------
+   The handle under the week opens the month in its place, and closes it again; with the script only one of the two is on
+   the page at a time, without it both. The month inside the week's card has no card of its own. */
+.agenda-month-fold { margin: 16px 0 0; }
+.agenda-week-card button.agenda-fold-handle,
+.agenda-week-card button.agenda-fold-handle:active { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 32px;
+  margin: 8px 0 0; padding: 0; border: 0; background: none; box-shadow: none; cursor: pointer; }
+.agenda-fold-handle > span { display: block; width: 48px; height: 5px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 25%, transparent); }
+@media (scripting: enabled) {
+  .agenda-week-card:not(.is-month) .agenda-month-fold { display: none; }
+  .agenda-week-card.is-month .agenda-week-nav,
+  .agenda-week-card.is-month .agenda-week { display: none; }
+  .agenda-week-card.is-month .agenda-month-fold { margin: 0; }
+}
+@media (scripting: none) {
+  .agenda-fold-handle { display: none; }
+}
+/* «Prossime» (19/12): the next three sessions, one row each, the circle in the session's colour. */
+.agenda-next, .agenda-glance { margin: 24px 0 0; }
+.agenda-next-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.agenda-next-head a { color: var(--ink); font-size: 15px; text-decoration: none; }
+.card.agenda-next-rows { padding: 4px 16px; }
+.agenda-next-row { display: grid; grid-template-columns: 48px 32px minmax(0, 1fr) auto; align-items: center; gap: 8px;
+  min-height: 64px; padding: 8px 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.agenda-next-row:last-child { border-bottom: 0; }
+.agenda-next-day { display: flex; flex-direction: column; color: var(--mut); font-size: 13px; line-height: 1.2; }
+.agenda-next-day > span + span { color: var(--ink); font-size: 17px; }
+.agenda-next-disc { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--tint); color: var(--tint); }
+.agenda-next-disc .ico { width: 18px; height: 18px; display: block; }
+.agenda-next-name { display: flex; flex-direction: column; min-width: 0; font-size: 16px; }
+.agenda-next-name > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.agenda-next-name small { color: var(--mut); font-size: 13px; }
+.agenda-next-value { color: var(--mut); font-size: 15px; white-space: nowrap; }
+/* «Piano in corso» (19/12): the plan at a glance - the days left, a column per week as tall as its minutes. */
+.card.agenda-glance-card { display: block; padding: 16px; color: var(--ink); text-decoration: none; }
+.agenda-glance-top { display: flex; align-items: center; gap: 8px; }
+.agenda-glance-badge { display: grid; place-items: center; min-width: 40px; height: 32px; padding: 0 8px; border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent-text); font-size: 13px; }
+.agenda-glance-name { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 17px; }
+.agenda-glance-chev { color: var(--mut); }
+.agenda-glance-body { display: grid; grid-template-columns: minmax(0, 1fr) 144px; align-items: end; gap: 16px; margin: 24px 0 0; }
+.agenda-glance-left, .agenda-glance-right { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.agenda-glance-small { color: var(--mut); font-size: 13px; }
+.agenda-glance-big { font-size: 32px; line-height: 1.1; }
+.agenda-glance-bars { display: flex; align-items: flex-end; gap: 4px; height: 72px; border-bottom: 1px solid var(--line); }
+.agenda-glance-bars > i { flex: 1 1 0; min-width: 0; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--accent) 24%, transparent); }
+.agenda-glance-bars > i.is-done { background: var(--accent); }
+.agenda-glance-bars > i.is-now { background: var(--accent); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.agenda-glance-bars > i.h-0 { height: 0%; }
+.agenda-glance-bars > i.h-5 { height: 5%; }
+.agenda-glance-bars > i.h-10 { height: 10%; }
+.agenda-glance-bars > i.h-15 { height: 15%; }
+.agenda-glance-bars > i.h-20 { height: 20%; }
+.agenda-glance-bars > i.h-25 { height: 25%; }
+.agenda-glance-bars > i.h-30 { height: 30%; }
+.agenda-glance-bars > i.h-35 { height: 35%; }
+.agenda-glance-bars > i.h-40 { height: 40%; }
+.agenda-glance-bars > i.h-45 { height: 45%; }
+.agenda-glance-bars > i.h-50 { height: 50%; }
+.agenda-glance-bars > i.h-55 { height: 55%; }
+.agenda-glance-bars > i.h-60 { height: 60%; }
+.agenda-glance-bars > i.h-65 { height: 65%; }
+.agenda-glance-bars > i.h-70 { height: 70%; }
+.agenda-glance-bars > i.h-75 { height: 75%; }
+.agenda-glance-bars > i.h-80 { height: 80%; }
+.agenda-glance-bars > i.h-85 { height: 85%; }
+.agenda-glance-bars > i.h-90 { height: 90%; }
+.agenda-glance-bars > i.h-95 { height: 95%; }
+.agenda-glance-bars > i.h-100 { height: 100%; }
+/* THIS WEEK IN CELLS (19/12, Luca: «Tutti i testi grigi, liberi, mischiati in app non vanno bene»): a number over its word,
+   one cell each, the same shape as the days over «fino al…» and the columns over «Settimana 2 di 12». */
+.agenda-glance-mix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 16px 0 0;
+  padding: 16px 0 0; border-top: 1px solid var(--line); }
+.agenda-glance-mix-head { grid-column: 1 / -1; color: var(--mut); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+.agenda-glance-stat { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 8px 16px;
+  border: 1px solid var(--line-soft); border-radius: 12px; }
+.agenda-glance-stat-n { font-size: 24px; line-height: 1.1; }
+.agenda-glance-stat-w { color: var(--mut); font-size: 13px; }
 /* A DISCIPLINE AND ITS SIGN (11/12, Luca: «non va bene mai che sia solo la stellina in un angolino della casella, mai»; then
    «icone in basso a destra del blocchetto e più grandi»): the shape of the discipline in the middle, and the sign of what the
    date is - the T of a test, the flag of a race, the star of another event - one per cell, in its top right corner (bottom right for an hour on 11/12, then «Rimettile in alto a dx»). A test
@@ -11126,6 +11233,16 @@ body.is-dragging-session * {
   pointer-events: none;
 }
 .agenda-month-sport { flex: 0 0 auto; }
+/* In the month each discipline is a small circle of its colour (19/12), full on the days gone, a ring on the days to come;
+   the shape stays white, as every shape in the month (06/11). */
+.agenda-month-sport.is-tinted { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--tint); }
+.agenda-month-sport.is-tinted.is-filled { background: var(--tint); box-shadow: none; }
+.agenda-month-sport.is-tinted .ico { width: 13px; height: 13px; }
+.agenda-month-sports:has(.agenda-month-sport:nth-child(2)) .agenda-month-sport.is-tinted { width: 16px; height: 16px; }
+.agenda-month-sports:has(.agenda-month-sport:nth-child(2)) .agenda-month-sport.is-tinted .ico { width: 10px; height: 10px; }
+.agenda-month-sports:has(.agenda-month-sport:nth-child(3)) .agenda-month-sport.is-tinted { width: 11px; height: 11px; }
+.agenda-month-sports:has(.agenda-month-sport:nth-child(3)) .agenda-month-sport.is-tinted .ico { width: 7px; height: 7px; }
 /* Venti e non quattordici: la sagoma non divide piu' la casella con il numero, quindi l'altezza
    che ha a disposizione e' tutto il quadrato - trentasei su un telefono da 360 - invece della meta'.
    `position: static` perche' la regola della stella qui sopra e' un figlio diretto e questa no, ma
@@ -11163,6 +11280,12 @@ body.is-dragging-session * {
   color: var(--mut2);
 }
 .agenda-day-free .agenda-day-rest { display: inline; }
+/* The + takes the place of a session, not a row of its own (19/12, Luca: «I più sotto le caselle dei giorni della settimana,
+   così le allungano e fanno schifo»): on a free day it stands where the circle would be, instead of «riposo»; a day with a
+   session has none, and a second session that day comes from «Programma una seduta». Every column is as tall as one circle.
+   The class follows a drag (app.js toggles agenda-day-free). */
+.agenda-day-free:not(.agenda-day-past) .agenda-day-rest { display: none; }
+.agenda-day:not(.agenda-day-free) .agenda-add { display: none; }
 
 /* La seduta dentro la colonna: il cerchio, e sotto la presa per spostarlo.
 
@@ -13367,6 +13490,15 @@ body.is-dragging-session * {
    gradevole»): one size, 13 with a 1.5 line, in --mut, and 8 from what they explain, so they never sit flush against it; a
    note under a framed tile takes 16 by its own class (.last-session-garmin). A rule with an ancestor still decides its own. */
 :where(* + p.muted) { margin-top: 8px; }
+/* AN EMPTY PLACE IS A TILE, NOT A GREY LINE (19/12, Luca: «Il testo grigio sciolto è presente un po' ovunque in app, no!»,
+   then «Tue proposte ok» on the mock): the sentence that says a list or a chart has nothing yet is ink on a framed tile, with
+   the accent's mark on its left. The mark is absolute and the text stays one run, because many of these sentences carry a
+   link inside them, and a flex or grid box would split the sentence at the link. Ordinary grey notes keep the rule above. */
+p.empty-note { position: relative; margin: 16px 0 0; padding: 16px 16px 16px 64px; border: 1px solid var(--line-soft);
+  border-radius: 16px; color: var(--ink); font-size: 15px; line-height: 1.4; }
+p.empty-note::before { content: ""; position: absolute; left: 16px; top: 50%; width: 32px; height: 32px; margin-top: -16px;
+  border-radius: 50%; background: radial-gradient(circle, var(--accent) 0 4px, transparent 5px),
+  color-mix(in srgb, var(--accent) 18%, transparent); }
 :where(.btn + p, .btn + .muted, button + p, button + .muted) { margin-top: 16px; }
 :where(p + .btn, .muted + .btn, div + .btn) { margin-top: 16px; }
 /* Sei, non quattro: il controllo e' gia' alto 44 pixel di suo - l'area minima da toccare con un
@@ -14253,7 +14385,7 @@ h3.session-exercise-name {
    secondario gliene toglieva uno per lato - «Togli per oggi», «Non carica le gambe», «Tieni il
    precedente» prendevano 42, il pieno accanto 44 (26/09, verifica browser D5). Il pieno, senza filo,
    ne prende 46. Solo il tracker lo usa: le gambe pesanti e il carico alzato dal coach. */
-.btn-sm { padding: 8px 16px; font-size: 13px; min-height: 40px; position: relative; }
+.btn-sm { padding: 8px 16px; font-size: 14px; min-height: 40px; position: relative; }
 .btn-sm::after { content: ''; position: absolute; inset: -3px 0; }
 
 /* ---------- inserimento manuale di un'attività ----------
@@ -19188,7 +19320,6 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
      `.card`, con la luce dell'accento nell'angolo e il fianco. */
   --solid: var(--surface);
   background:
-    radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
     var(--metal-face);
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
 }
@@ -20058,7 +20189,6 @@ h2.home-section-title {
   border: 1px solid var(--line);
   border-radius: var(--r);
   background:
-    radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
     var(--metal-face);
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
 }
@@ -22425,13 +22555,17 @@ details.plan-create-exercise-card[data-block-kind][open] {
 :root[data-style="bento"] .start-filter-pill:has(input:checked),
 :root[data-style="bento"] .start-plus {
   --vetro: var(--accent);
-  border: 1px solid color-mix(in srgb, var(--vetro) 85%, white);
+  border: 1px solid color-mix(in oklch, var(--vetro) 75%, white);
+  /* The mock 3a (19/12, Luca, on the magenta mixed into the page's navy: «sembra solo uva», then «desaturata/appannata»):
+     the full colour, lit at the top left and darkened into black - never into the page's blue, which greyed it - under a
+     light reflection that ends sharply halfway. */
   background:
-    linear-gradient(180deg, rgb(255 255 255 / .2), rgb(255 255 255 / .08) 49%, transparent 50%) padding-box,
-    linear-gradient(color-mix(in srgb, var(--vetro) 30%, rgb(12 13 24 / .88)), color-mix(in srgb, var(--vetro) 30%, rgb(12 13 24 / .88))) padding-box;
+    linear-gradient(180deg, rgb(255 255 255 / .14), rgb(255 255 255 / .04) 49%, transparent 50%) padding-box,
+    linear-gradient(135deg, color-mix(in oklch, var(--vetro) 88%, white), var(--vetro) 45%,
+      color-mix(in oklch, var(--vetro) 78%, black)) padding-box;
   box-shadow:
-    0 0 14px -4px color-mix(in srgb, var(--vetro) 60%, transparent),
-    inset 0 1px 0 rgb(255 255 255 / .35);
+    0 0 18px -4px color-mix(in srgb, var(--vetro) 85%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / .55);
   color: #fff;
 }
 /* Il colore di ciascuno: il rosso delle conferme che tolgono, il dettaglio dei quadratini e della domanda; la bandierina di

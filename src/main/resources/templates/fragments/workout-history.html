@@ -51,12 +51,12 @@
     <!--/* E la schermata vuota porta dove si comincia: «Schede» stava nella testata e faceva da porta;
          uscita da li' (taglio 5), la porta e' qui - una schermata vuota nomina l'azione e la rende
          raggiungibile. Il «+» per scriverne uno a mano sta gia' sopra. */-->
-    <p class="muted history-empty" th:if="${total == 0}">
+    <p class="empty-note history-empty" th:if="${total == 0}">
         <th:block th:text="#{history.empty}">No workouts yet.</th:block>
         <a th:href="@{/allenamento}" th:text="#{history.toPlans}">Pick your schedule</a>
     </p>
     <th:block th:with="lastPage=${total > 0 ? (total - 1) / pageSize : 0}">
-    <p class="muted history-page-empty" th:if="${total > 0 and #lists.isEmpty(workouts)}">
+    <p class="empty-note history-page-empty" th:if="${total > 0 and #lists.isEmpty(workouts)}">
         <span th:text="#{history.pageEmpty}">Nothing on this page.</span>
         <a th:href="${filter.chosen() == null} ? @{/sessions(page=${lastPage})}
                                                : @{/sessions(page=${lastPage},sport=${filter.chosenId()})}"

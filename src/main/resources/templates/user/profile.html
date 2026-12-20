@@ -31,7 +31,7 @@
         <span class="avatar profile-avatar avatar-initial" th:unless="${hasPhoto}" aria-hidden="true"
               th:text="${#strings.isEmpty(profile.displayName())} ? '' : ${#strings.toUpperCase(#strings.substring(profile.displayName(), 0, 1))}">G</span>
         <h1 class="page-title" th:text="${profile.displayName()}">Giulia Rossi</h1>
-        <p class="muted" th:text="${profile.email()}">giulia@example.com</p>
+        <p class="page-top-meta" th:text="${profile.email()}">giulia@example.com</p>
         <div class="page-top-signs">
             <a class="page-top-sign" th:href="@{/profile(foto=true)} + '#foto'" data-sheet-open="foto"
                th:attr="aria-label=#{profile.photo.sheet}" th:title="#{profile.photo.sheet}">

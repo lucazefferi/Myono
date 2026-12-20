@@ -39,7 +39,6 @@
          alert-success e' il toast di casa; gli errori del foglio stanno nel foglio. */-->
     <header class="page-top">
         <h1 class="page-title" th:text="#{programme.heading}">Training programme</h1>
-        <p class="muted" th:text="#{programme.lead}">Your dates, and the way there.</p>
     </header>
     <div class="alert alert-success" th:if="${successKey}" th:text="#{${successKey}}">Saved.</div>
 
@@ -103,7 +102,7 @@
                 <th:block th:replace="~{fragments/week-strip :: eventRow(${race}, 'programma')}"></th:block>
             </th:block>
         </ul>
-        <p class="muted" th:if="${races == null or races.isEmpty()}"
+        <p class="empty-note" th:if="${races == null or races.isEmpty()}"
            th:text="#{programme.races.empty}">No dates yet: add one above.</p>
     </section>
 

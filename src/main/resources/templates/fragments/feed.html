@@ -33,7 +33,7 @@
         </a>
     </div>
 
-    <p class="muted feed-empty" th:if="${#lists.isEmpty(feed.posts())}"
+    <p class="empty-note feed-empty" th:if="${#lists.isEmpty(feed.posts())}"
        th:text="${feed.view() == seguiti} ? #{feed.empty.followed} : #{feed.empty.all}">Nothing in the last 14 days.</p>
     <p class="feed-empty-go" th:if="${#lists.isEmpty(feed.posts()) and feed.view() == seguiti}">
         <a class="btn btn-secondary" th:href="@{/persone}" th:text="#{feed.findPeople}">Find people</a>

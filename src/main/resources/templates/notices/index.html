@@ -19,7 +19,7 @@
     </header>
 
     <th:block th:if="${#lists.isEmpty(np.notices())}">
-        <p class="muted" th:text="#{notices.empty}">Nothing yet.</p>
+        <p class="empty-note" th:text="#{notices.empty}">Nothing yet.</p>
         <p><a class="btn btn-secondary" th:href="@{/persone}" th:text="#{notices.findPeople}">Find people to follow</a></p>
     </th:block>
 

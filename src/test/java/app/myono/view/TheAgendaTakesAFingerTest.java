@@ -40,11 +40,11 @@ class TheAgendaTakesAFingerTest {
     }
 
     @Test
-    @DisplayName("il + di un giorno: il suo segno resta 26, un figlio trasparente lo porta a 44")
+    @DisplayName("il + di un giorno: il suo segno è 30 (al posto del cerchio, dal 19/12), un figlio trasparente lo porta a 44")
     void thePlusIsFingerSized() throws IOException {
         String css = read();
-        assertThat(body(css, ".agenda-add > span")).contains("position: absolute").contains("inset: -9px");
-        assertThat(body(css, ".agenda-add")).contains("width: 26px").contains("height: 26px");
+        assertThat(body(css, ".agenda-add > span")).contains("position: absolute").contains("inset: -7px");
+        assertThat(body(css, ".agenda-add")).contains("width: 30px").contains("height: 30px");
     }
 
     @Test

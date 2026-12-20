@@ -22,7 +22,6 @@
     <div th:replace="~{fragments/back-link :: back(@{/dashboard})}">Back.</div>
     <header class="page-top">
         <h1 class="page-title" th:text="#{trainingPlan.page.title}">Training plans</h1>
-        <p class="muted" th:text="#{trainingPlan.page.lead}">The plans you follow, and the ones you finished.</p>
     </header>
     <div class="alert alert-success" role="status" th:if="${successKey}" th:text="#{${successKey}}">Done.</div>
     <div class="alert alert-error" role="alert" data-arrive-here th:if="${planError}" th:text="#{${planError}}">
@@ -49,7 +48,7 @@
                 <th:block th:replace="~{training/plans :: planRow(${plan})}"></th:block>
             </th:block>
         </ul>
-        <p class="muted" th:if="${openPlans.isEmpty()}" th:text="#{trainingPlan.empty}">
+        <p class="empty-note" th:if="${openPlans.isEmpty()}" th:text="#{trainingPlan.empty}">
             No plans yet: create the first one above. A plan does not need a race.
         </p>
     </section>

@@ -1206,6 +1206,10 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-19 (3) — «Nuove osservazioni» sulla Home mostra solo le abitudini che Myono ha capito, mai i riassunti della chat
 - 2026-12-19 (4) — Cartolina: i vassoi si aprono lontano dalla carta, il cerchio dei colori ha logo e informazioni in due righe di cerchi
 - 2026-12-19 (5) — In «Minimale» le due colonne si spostano e si ridimensionano da sole, e si fermano alla misura e alla riga dell'altra
+- 2026-12-19 (6) — «Attività programmate»: settimana e mese in una carta sola, i colori delle sedute, «Prossime» e «Piano in corso»
+- 2026-12-19 (7) — Niente grigio sciolto: sotto il titolo di una pagina solo un dato, e una pagina vuota è una casella
+- 2026-12-19 (8) — I bottoni pieni in vetro saturo con gli angoli da 12, e la loro parola a 16 al peso 500
+- 2026-12-19 (9) — Lo sfondo leggero, C1: pagina blu notte, carte piatte un gradino più chiare, un filo azzurrino
 
 ### Mobile e integrazioni
 
@@ -63235,4 +63239,103 @@ automatici»*; e *«Anche qua solo cerchi con colori»* sui colori della carta A
 **Cosa non si fa.** La regola del blocco unico resta per gli altri modi (in riga, in colonna, la carta). Con tre colonne quella
 di mezzo va con la sinistra. Vicino alla colonna dei comandi a destra un secondo dito può cadere su un comando e non
 ridimensionare: si pizzica con l'altro dito dal lato della foto.
+
+## 2026-12-19 (6) — «Attività programmate»: settimana e mese in una carta sola, i colori delle sedute, «Prossime» e «Piano in corso»
+
+**Cosa c'era.** In «Attività programmate» il calendario del mese era una carta sopra la settimana, con le sagome bianche nelle
+caselle, e la settimana un'altra carta con sette tessere alte. Luca, 19/12, con la schermata di un'altra app (settimana in una
+riga, pallini colorati per tipo, «Upcoming» e «Current plan»): *«Dobbiamo rendere il piano di allenamento più leggibile
+comprensibile come questo»*, poi *«unire le due sezioni in una sola leggibile»*; visto il mock, *«Belli i colori ma i pallini
+devono avere icona della disciplina dentro»*, *«da qualche parte la vista del mese intero deve rimanere»* e *«Sì, adesso, e
+ricorda la scelta»*.
+
+**Cosa fa adesso.**
+- **Una carta**: la settimana, che resta l'editor (trascinare, il pannello di una seduta, il «+»), e sotto una maniglia che apre
+  il mese al suo posto e lo richiude. La scelta la ricorda un cookie (`myono-agenda`) scritto dallo script e letto dal server,
+  così la pagina arriva già aperta o chiusa, senza un fotogramma sbagliato; una seduta chiesta (`?seduta=`) apre la settimana.
+  Senza script si vedono tutti e due.
+- **I colori**: ogni seduta è un cerchio con la sagoma, nel colore del suo tipo (`SessionTint`: palestra, lenta, lungo,
+  qualità, Hyrox/CrossFit, gara, test, altro), a contorno da fare e pieno fatta, nella settimana e nel mese, fissi in ogni
+  tavolozza come i tipi dei blocchi: un colore che cambia col tema non dice niente. Nel mese la sagoma resta bianca (06/11). Un
+  giorno passato senza seduta prende il colore della sua disciplina, perché un allenamento registrato non ha un tipo.
+- **«Prossime»**: le tre prossime sedute da fare (`PlannedSessionService.nextThree`, la lettura della carta del giorno della
+  home), una riga ciascuna che apre il suo pannello; «Vedi tutte» porta a «Le prossime settimane».
+- **«Piano in corso»**: il piano aperto che finisce prima, con i giorni che mancano, la settimana di adesso su quante, una
+  colonna per settimana alta quanto i suoi **km** in programma (i minuti, per un piano senza km), e cosa c'è questa settimana
+  (`ProgrammeService.glance`, una lettura delle sedute del piano). L'altezza va a passi di cinque in classi del foglio di
+  stile: la CSP non lascia scrivere uno stile nella pagina. Le colonne erano i minuti, e un piano di corsa e palestra veniva
+  tutto alto uguale, perché il lungo cresce in km e non in tempo (Luca, sulla prima cattura: *«Le colonne del piano di
+  allenamento devono mostrare la progressione del piano di allenamento»*).
+- **Niente grigio sciolto nella carta** (*«Tutti i testi grigi, liberi, mischiati in app non vanno bene»*): ogni numero sta
+  sopra la sua parola - i giorni sopra «fino al…», le colonne sopra «Settimana 2 di 12» - e la settimana è in tre caselle
+  sotto «Questa settimana» (palestre, corse, km), non in una riga di frasi grigie.
+- **Il «+» sta al posto del cerchio** su un giorno libero da venire, non sotto: sotto allungava tutte le tessere
+  (*«I più sotto le caselle dei giorni della settimana, così le allungano e fanno schifo»*); un giorno con una seduta non lo
+  mostra, e «Programma una seduta» resta il modo di aggiungerne una seconda.
+
+**Cosa non si fa.** Il mese della pagina di un piano resta una carta sua. «Le prossime settimane» resta sotto, con tutte le
+settimane: «Prossime» ne ripete solo le prime tre righe, per leggere il prossimo passo senza scorrere.
+
+## 2026-12-19 (7) — Niente grigio sciolto: sotto il titolo di una pagina solo un dato, e una pagina vuota è una casella
+
+**Cosa non andava.** Quasi ogni pagina aveva una frase grigia sotto il titolo («Una pesata al giorno, sempre alla stessa ora»,
+«Le tue date, e la strada per arrivarci») e una lista vuota era una riga grigia libera in mezzo alla pagina. Luca, 19/12: *«Tutti
+i testi grigi, liberi, mischiati in app non vanno bene, vanno risistemati più ordinatamente e intuitivi»*, poi *«Il testo grigio
+sciolto è presente un po' ovunque in app, no! Sistemalo»*; visto il prima e dopo, *«Tue proposte ok»*.
+
+**Cosa fa adesso.**
+- **Sotto il titolo di una pagina nessuna spiegazione**: 30 frasi tolte con le loro chiavi. Quella del calendario («un
+  allenamento nel giorno e nella disciplina giusti chiude la seduta da solo») è passata nel «?» della settimana.
+- **Un dato della pagina resta**, in una riga piccola nel carattere stretto delle etichette (`page-top-meta`): le date di un piano
+  e di un referto, l'email del profilo, i conteggi degli admin, i giorni del cestino, l'intervallo di un esame, «solo quello che
+  deve ancora venire cambia» nella modifica di un piano. `NoLooseGreyUnderAPageTitleTest` rifiuta un `p.muted` in una testata.
+- **Una lista o un grafico vuoti sono una casella** (`p.empty-note`): testo chiaro, bordo sottile, il segno dell'accento a
+  sinistra. Il segno è assoluto e il testo resta una frase sola, perché molte di queste frasi hanno un collegamento dentro e una
+  scatola flessibile le spezzerebbe lì. 47 frasi in 33 pagine e frammenti.
+
+**Cosa non si fa, per ora.** Le altre note grigie dentro le carte (la spiegazione del check-up, l'asterisco del profilo, le righe
+sotto i grafici) restano con la regola delle note dell'11/12: una per una si decide se vanno nel «?» o se si tolgono, non con una
+sostituzione cieca. Il segno della casella vuota è lo stesso per tutte, non l'icona della pagina mostrata nel mock: un'icona
+per pagina vuol dire un frammento per casella, e si fa se Luca lo chiede.
+
+## 2026-12-19 (8) — I bottoni pieni in vetro saturo con gli angoli da 12, e la loro parola a 16 al peso 500
+
+**Cosa non andava.** Il vetro dei pieni mescolava il colore al blu scuro della pagina (30% di colore): il magenta usciva viola
+spento - Luca: *«tutti i bottoni di azione così stondati, effetto vetro, non sono tanto belli»*, *«meno spento il colore, soprattutto
+nel magenta che sembra solo uva»*, e sul vetro sfumato *«sembra desaturata/appannata»*. E le scritte, 15 al peso del testo, *«in
+bianco così piccole dentro tutti i bottoni, si leggono male»*.
+
+**Cosa fa adesso** (mock 3a, scelto fra quattro con tre gradi di riflesso).
+- **Il vetro è il colore pieno**: una sfumatura dal colore schiarito in alto a sinistra al colore scurito nel nero (in oklch, che
+  tiene la tinta), un riflesso leggero che finisce di netto a metà, il bordo nel colore schiarito e un alone corto. Vale per ogni
+  pieno della lista del vetro, in Galassia e in Bento, con il suo `--vetro` (il rosso delle conferme, il dettaglio dei quadratini).
+- **Gli angoli sono 12**, per tutti i bottoni con una parola (`--r-button`).
+- **La parola è 16 al peso 500**, 14 sui bottoni piccoli, e «Riorganizza» e «Storico» come i bottoni. È l'eccezione scritta al
+  «grassetto solo ai titoli» del 31/10 (`NothingIsBoldButTitlesTest`): su un bottone la parola è la sola cosa, e si legge al
+  primo sguardo.
+
+**Cosa non si fa.** I bottoni a sola icona e le pastiglie di scelta restano come sono. Lo sfondo più leggero visto nel video
+(«Mi piacciono i colori degli sfondi, non sono pesanti come i nostri») è un mock a parte, non ancora deciso.
+
+## 2026-12-19 (9) — Lo sfondo leggero, C1: pagina blu notte, carte piatte un gradino più chiare, un filo azzurrino
+
+**Cosa non andava.** Il fondo era quasi nero (`#031022`), le carte appena più chiare e ognuna aveva sopra il metallo: una fascia
+di luce, la spazzolatura, il velo dell'accento nell'angolo, un fianco da due pixel e tre ombre. Luca, 19/12, con il video di
+un'altra app sportiva: *«mi piace lo stile, soprattutto i colori degli sfondi, che non sono pesanti come i nostri attuali»*.
+Fra tre mock (ardesia neutra, *«desaturata/appannata»*; C1 blu notte; C2 più vivo) ha scelto *«C1»*.
+
+**Cosa fa adesso.**
+- **I colori della tavolozza rosa**: pagina `#0f1d38`, carta `#17294b`, casella dentro una carta `#1b2e52` (prima `#07172c`, più
+  scura della carta: ora un gradino più chiara), cornice `#2a4472`, filo `rgb(120 150 200 / .28)`. Le altre quattro tavolozze
+  tengono i loro fondi e il loro filo bianco.
+- **La carta è piatta, in tutti e due gli stili e in ogni tavolozza**: i gettoni della faccia, del fianco, del filo di luce e
+  delle ombre restano (una superficie nuova li prende come prima), ma valgono il colore pieno e un'ombra trasparente; il velo
+  dell'accento nell'angolo è tolto dalle quattro regole che lo scrivevano. Il bottone resta l'unica cosa con uno spessore.
+- **Il contrasto**: sulle carte più chiare il rosa puro come testo era 3,95 a 1 sulla carta e 3,4 sulla casella, e il grigio più
+  tenue 4,47; il testo rosa è schiarito al 65% verso il bianco (4,78 sul fondo più chiaro) e `--mut2` passa a `#9a9fad` (5,09).
+  `ContrastTest` li tiene sopra 4,5 su pagina, carta e casella.
+
+**Cosa non si fa.** Gli aloni scelti restano (la condizione e «Myono dice» in Home, gli anelli fuori limite), e i fondi delle
+altre tavolozze non cambiano: se Luca vuole il C1 anche lì, è un mock per tavolozza. Le prove del metallo
+(`DominoTileStyleTest`, `ButtonDominoStyleTest`) chiedono adesso la forma piatta, non sono state tolte.
 

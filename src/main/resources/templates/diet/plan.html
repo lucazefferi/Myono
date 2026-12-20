@@ -15,7 +15,6 @@
 
     <header class="page-top">
         <h1 class="page-title" th:text="#{menu.dietPlan}">Eating plan</h1>
-        <p class="muted" th:text="#{diet.plan.intro}">The plan your nutritionist wrote, read from a photo.</p>
     </header>
 
     <div class="alert alert-success" role="status" th:if="${dietSuccess}" th:text="#{${dietSuccess}}">
@@ -80,7 +79,7 @@
         <!--/* Due forme: la prima nomina il comando della scansione, e senza la lettura delle foto quel
              comando non c'e' - la frase diceva «con il bottone qui sopra» sopra a niente (26/09, taglio 6,
              D5). */-->
-        <p class="muted diet-empty" th:if="${(diet == null or !diet.exists()) and dietPlanInThePlan != false}"
+        <p class="empty-note diet-empty" th:if="${(diet == null or !diet.exists()) and dietPlanInThePlan != false}"
            th:text="${dietScanAvailable} ? #{diet.empty} : #{diet.empty.noScan}">
             No plan yet.
         </p>

@@ -57,7 +57,7 @@ class TheEntranceSaysWhatIsTrueTest {
         OnboardingPages pages = new OnboardingPages();
         org.mockito.Mockito.when(pages.reader.isAvailable()).thenReturn(false);
         String done = LayoutPages.main(pages.page(OnboardingStep.DONE));
-        assertThat(done).contains("Da qui Myono parte dai tuoi numeri").doesNotContain("risponder");
+        assertThat(done).doesNotContain("risponder");
         assertThat(done).doesNotContain("Nel tuo profilo").contains(">Dal profilo</button>")
                 .contains(">dagli obiettivi</button>");
         String welcome = LayoutPages.main(new OnboardingPages().page(OnboardingStep.WELCOME));

@@ -18,7 +18,7 @@
 
     <header class="page-top has-sign has-two-signs">
         <h1 class="page-title" th:text="${head.name()}">Autumn check-up</h1>
-        <p class="muted" th:text="${head.lab() == null} ? ${when.formatDate(head.takenOn(), 'dd/MM/yyyy')}
+        <p class="page-top-meta" th:text="${head.lab() == null} ? ${when.formatDate(head.takenOn(), 'dd/MM/yyyy')}
                                   : ${when.formatDate(head.takenOn(), 'dd/MM/yyyy')} + ' · ' + ${head.lab()}">21/10/2026 · Laboratory</p>
         <div class="page-top-signs">
             <a class="page-top-sign" th:href="@{/analisi/referto/{id}(id=${head.id()},modifica=true)} + '#modifica'"

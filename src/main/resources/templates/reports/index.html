@@ -19,7 +19,6 @@
 
     <header class="page-top">
         <h1 class="page-title" th:text="#{reports.title}">Reports</h1>
-        <p class="muted" th:text="#{reports.intro}">Photograph the report or upload the screenshot.</p>
     </header>
 
     <div class="alert alert-success" role="status" th:if="${reportDeleted}" th:text="#{reports.deleted}">Report deleted.</div>
@@ -37,7 +36,7 @@
         <th:block th:text="#{reports.consentOff}">The consent is off.</th:block>
         <a th:href="@{/consensi(consenso='referti')} + '#consenso-referti'" th:text="#{reports.consentOff.go}">Your consents</a></p>
 
-    <p class="muted lab-empty" th:if="${overview.isEmpty()}" th:text="#{reports.empty}">No reports yet.</p>
+    <p class="empty-note lab-empty" th:if="${overview.isEmpty()}" th:text="#{reports.empty}">No reports yet.</p>
 
     <!--/* Le zone, come le schede: ognuna con i suoi referti, il più recente per primo. */-->
     <th:block th:each="group : ${overview.groups()}">

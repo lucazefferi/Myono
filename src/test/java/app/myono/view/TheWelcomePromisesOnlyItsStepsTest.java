@@ -29,7 +29,6 @@ class TheWelcomePromisesOnlyItsStepsTest {
                 .contains("<span>Piano</span>").doesNotContain("<span>Quando</span>").doesNotContain("<span>Scheda</span>")
                 .doesNotContain("<span>Settimana</span>")
                 .doesNotContain("ti propone la tua prima settimana")
-                .contains("Alla fine Myono ti risponde con i tuoi numeri")
                 .contains("«Tu» e «Allenamento»");
     }
 

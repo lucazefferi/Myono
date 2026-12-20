@@ -31,7 +31,7 @@
         </header>
 
         <!--/* Senza due sedute non c'e' un andamento: si dice, come per i carichi. */-->
-        <p class="muted trend-empty" th:unless="${trend.hasTrend()}"
+        <p class="empty-note trend-empty" th:unless="${trend.hasTrend()}"
            th:text="${time} ? #{block.trend.empty.time} : #{block.trend.empty.distance}">Two sessions are needed.</p>
 
         <th:block th:if="${trend.hasTrend()}">

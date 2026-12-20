@@ -45,7 +45,7 @@
         <p class="muted replace-copy" th:unless="${#lists.isEmpty(swap.swap().options())}"
            th:text="#{plan.replace.copy}">
             The same movement. Sets, reps and rests stay; you put the load back in.</p>
-        <p class="muted replace-copy" th:if="${#lists.isEmpty(swap.swap().options())}" th:text="#{plan.replace.none}">
+        <p class="empty-note replace-copy" th:if="${#lists.isEmpty(swap.swap().options())}" th:text="#{plan.replace.none}">
             No exercise of the same movement is counted the same way.</p>
 
         <p class="catalog-section" th:if="${swap.all() != null and !#lists.isEmpty(swap.swap().options())}"
@@ -161,7 +161,7 @@
         <div class="replace-scroll">
         <p class="muted replace-copy" th:unless="${#lists.isEmpty(todaySwap.swap().options())}"
            th:text="#{session.swap.copy}">Solo per oggi.</p>
-        <p class="muted replace-copy" th:if="${#lists.isEmpty(todaySwap.swap().options())}"
+        <p class="empty-note replace-copy" th:if="${#lists.isEmpty(todaySwap.swap().options())}"
            th:text="#{session.swap.none}">Nessuna alternativa.</p>
 
         <!--/*

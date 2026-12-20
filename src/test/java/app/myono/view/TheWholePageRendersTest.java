@@ -115,11 +115,56 @@ class TheWholePageRendersTest {
         // Il mese sta sopra alla settimana dal 06/11 (Luca: «Voglio che sopra ci sia il calendario mensile e sotto quello
         // settimanale»).
         assertThat(main.indexOf("agenda-month-grid")).isGreaterThanOrEqualTo(0);
-        assertThat(main.indexOf("agenda-week-card"))
-                .isGreaterThan(main.indexOf("agenda-month-grid"));
+        // Since 19/12 the month is inside the week's card, under the week («unire le due sezioni in una sola»).
+        assertThat(main.indexOf("agenda-month-grid"))
+                .isGreaterThan(main.indexOf("agenda-week-card"));
         assertThat(main.indexOf("agenda-outside"))
                 .as("la carta che sta dopo il punto di rottura: le sedute fuori da questa settimana")
-                .isGreaterThan(main.indexOf("agenda-week-card"));
+                .isGreaterThan(main.indexOf("agenda-month-grid"));
+    }
+
+    /**
+     * 19/12, Luca: «unire le due sezioni in una sola leggibile», «ricorda la scelta». The month is inside the week's card and
+     * the card arrives open on it when the athlete left it there (monthOpen); under it «Prossime», a row per session in its
+     * colour, and «Piano in corso» with a column per week. Rendered whole, because a page that stops halfway looks fine above
+     * the break.
+     */
+    @Test
+    @DisplayName("il calendario è una carta sola, aperta sul mese se l'atleta l'ha lasciata così, con «Prossime» e «Piano in corso»")
+    void theCalendarIsOneCard() {
+        app.myono.dto.PlanGlance glance = new app.myono.dto.PlanGlance(UUID.randomUUID(), "Corsa e palestra", null,
+                LocalDate.of(2027, 2, 28), 71, 2, 12,
+                java.util.stream.IntStream.range(0, 12)
+                        .mapToObj(i -> new app.myono.dto.PlanGlance.Bar(i == 11 ? 58 : 100, i < 1, i == 1)).toList(),
+                3, 2, 22);
+        String main = render(context -> {
+            context.setVariable("agendaWeek", settimana());
+            context.setVariable("agendaWeekOffset", 0);
+            context.setVariable("agendaWeekFirst", -1);
+            context.setVariable("agendaWeekLast", 12);
+            context.setVariable("agendaWeekRange", "5 - 11 ottobre");
+            context.setVariable("agendaHasRecorded", false);
+            context.setVariable("today", OGGI);
+            context.setVariable("monthOffset", 0);
+            context.setVariable("month", mese());
+            context.setVariable("sports", SportType.plannable());
+            context.setVariable("plans", List.of());
+            context.setVariable("plannedWeeks", List.of());
+            context.setVariable("plansInAgenda", 0L);
+            context.setVariable("monthOpen", true);
+            context.setVariable("nextSessions", List.of(seduta(LUNEDI.plusDays(3))));
+            context.setVariable("planGlance", glance);
+        });
+
+        assertThat(main.trim()).endsWith("</main>");
+        String card = main.substring(main.indexOf("agenda-week-card"), main.indexOf("agenda-next"));
+        assertThat(card).as("aperta sul mese, e il mese sta nella carta della settimana").contains("is-month")
+                .contains("agenda-month-grid").contains("data-month-toggle").contains("aria-expanded=\"true\"");
+        assertThat(main).doesNotContain("class=\"card agenda-month-card\"");
+        assertThat(main).contains("agenda-next-row").contains("tint-easy").contains("8 km");
+        assertThat(main).contains("Corsa e palestra").contains("71 giorni").contains("Settimana 2 di 12")
+                .contains("h-100 is-now").contains("h-60").contains("Questa settimana")
+                .contains("<span class=\"agenda-glance-stat-n\">3</span><span class=\"agenda-glance-stat-w\">palestre</span>");
     }
 
     /**

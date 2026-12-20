@@ -99,6 +99,20 @@ public class PlannedSessionController {
         this.sessionCards = sessionCards;
     }
 
+    /** The calendar's view from the request's cookie, or null outside a request (a test that calls the page by hand). */
+    private static String agendaView() {
+        if (!(org.springframework.web.context.request.RequestContextHolder.getRequestAttributes()
+                instanceof org.springframework.web.context.request.ServletRequestAttributes attributes)) {
+            return null;
+        }
+        var cookie = org.springframework.web.util.WebUtils.getCookie(attributes.getRequest(), AGENDA_VIEW_COOKIE);
+        return cookie == null ? null : cookie.getValue();
+    }
+
+    /** The cookie with the calendar's view, «mese» or «settimana», written by app.js («Il mese a scomparsa»). */
+    static final String AGENDA_VIEW_COOKIE = "myono-agenda";
+    static final String AGENDA_VIEW_MONTH = "mese";
+
     /**
      * @param mese quanti mesi in la' - o indietro - si sta sfogliando il calendario. Zero, e non
      *     nullo, e' il mese che si sta vivendo.
@@ -129,6 +143,12 @@ public class PlannedSessionController {
             @RequestParam(required = false) String anteprima,
             java.util.Locale locale, Model model) {
         CurrentUser user = currentUserProvider.get();
+        // The month open or closed as the athlete left it (19/12, Luca: «ricorda la scelta»), written by the page in a
+        // cookie so the page arrives already as it was; a session asked for opens its week.
+        model.addAttribute("monthOpen", seduta == null && AGENDA_VIEW_MONTH.equals(agendaView()));
+        // «Prossime» and «Piano in corso» under the calendar (19/12, the mock approved).
+        model.addAttribute("nextSessions", planned.nextThree(user.id()));
+        model.addAttribute("planGlance", programme.glance(user.id()).orElse(null));
         /*
           LA SEDUTA DA CUI SI ARRIVA, se si arriva da un riquadro della home.
 

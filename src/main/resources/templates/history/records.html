@@ -29,9 +29,6 @@
     <!--/* La testata fuori da ogni carta, come lo storico allenamenti (.page-top). */-->
     <header class="page-top">
         <h1 class="page-title" th:text="#{records.page.title}">Personal records</h1>
-        <p class="muted" th:text="#{records.page.intro}">
-            Calculated from what you have done, plus what you add by hand.
-        </p>
     </header>
 
     <!--/* «Aggiungi un record a mano» sotto la testata, nel flusso e in minuscolo, come il comando
@@ -508,7 +505,7 @@
     <!--/* Vuoto: dice cosa fare, e lo rende raggiungibile - il comando che apre il foglio e' sotto la
          testata. */-->
     <div class="card" th:if="${records.isEmpty()}">
-        <p class="muted" th:text="#{records.empty}">
+        <p class="empty-note" th:text="#{records.empty}">
             No records yet. They appear as you train, or add one by hand above.
         </p>
     </div>

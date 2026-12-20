@@ -29,7 +29,7 @@ class TheDataPageReadsLikeTheMockTest {
     void theRows() {
         String page = new AccountPages.Privacy().page(Map.of());
 
-        assertThat(page).contains("I tuoi dati").contains("Sono tuoi: puoi averne una copia o cancellarli.");
+        assertThat(page).contains("I tuoi dati").doesNotContain("Sono tuoi: puoi averne una copia o cancellarli.");
         assertThat(TemplatePages.element(page, "class=\"back-link")).contains("href=\"/profile\"");
         assertThat(page).contains("href=\"mailto:privacy@example.com?subject=Richiesta%20di%20una%20copia%20dei%20miei%20dati\"")
                 .contains("href=\"/privacy-policy\"").contains("href=\"/terms\"");

@@ -48,7 +48,7 @@ class TheConnectionsPageReadsLikeTheMockTest {
         String page = AccountPages.connections(server.get(Map.of()));
 
         assertThat(TemplatePages.element(page, "class=\"page-top\"")).contains("<h1 class=\"page-title\">Sincronizzazioni</h1>")
-                .contains("Da dove arrivano i tuoi allenamenti.");
+                .doesNotContain("class=\"muted\"");
         int phone = page.indexOf("id=\"salute\"");
         int read = page.indexOf("data-health-read");
         assertThat(phone).as("la carta del telefono").isPositive();

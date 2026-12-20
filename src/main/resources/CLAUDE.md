@@ -124,6 +124,15 @@ differenziare le tessere»*): quella di «Nuovo piano» (`.plan-tile`, con la fo
 solo il nome; «Crea nuova scheda» la usa come collegamento, e l'ingresso la ricopia nella sua sezione con le stesse foto
 (`TheDisciplinesAreTilesTest.everyTileWearsItsPhoto`). Una scelta di disciplina nuova prende `.plan-tile`, non una tessera sua. **Dal 08/12 dove la disciplina è un radio da mandare le tessere sono un frammento solo, `fragments/sport-tiles :: tiles`** (Luca: *«ovunque dove si sceglie una disciplina»*): «Registra un allenamento», «Nuova seduta», il foglio «Allenamento» di una seduta e la disciplina di una gara; una tendina della disciplina non c'è più (`TheDisciplinesAreTilesTest.everyDisciplineChoiceIsTheTiles`). Una scelta nuova include il frammento, con `th:with` per l'elenco (DECISIONI 2026-12-08 (3)).
 
+**Dal 19/12 la carta è piatta, sul fondo blu notte di C1** (Luca, con il video di un'altra app: *«i colori degli sfondi non
+sono pesanti come i nostri attuali»*, poi *«C1»*): pagina `#0f1d38`, carta `#17294b`, casella dentro una carta `#1b2e52`, filo
+azzurrino (`--line`), solo per la tavolozza rosa; le altre tengono i loro fondi. I gettoni restano e una superficie nuova li
+prende come prima (`--metal-face`, `--plain-face`, `--lift-edge`, `--edge-lit`, `--shadow-card`, `--shadow-tile`), ma valgono
+il colore pieno e un'ombra trasparente: niente luce del metallo, spazzolatura, velo dell'accento nell'angolo, fianco, filo di
+luce né ombra (`TheBackgroundIsLightTest`, `DominoTileStyleTest`; DECISIONI 2026-12-19 (9)). Il testo rosa sulle carte è
+schiarito al 65% verso il bianco per restare sopra 4,5 a 1 (`ContrastTest`). Quello che segue sul metallo, il fianco e la luce
+è la storia di com'erano fino al 19/12.
+
 **Ogni riquadro e' una tessera di domino, e dal 27/09 una tessera di mosaico: metallo piatto, non
 bombato.** Faccia di metallo, due pixel di spessore sul fianco destro e basso, un filo di luce sul
 bordo alto e su quello sinistro e un'ombra in basso a destra: `--metal-face`, `--lift-edge`,
@@ -290,8 +299,9 @@ disegna, o lo segna. Le due file con le linee stanno dentro alla carta della pro
 `card` (con `card` avevano metallo e ombra accanto alle righe a filo): le tinte delle linee e lo stato dello script stanno su
 `.adapt-card`, non su `.card.adapt-card` - fino al 16/11 lì, e una settimana senza `card` non aveva linee.
 
-**Il raggio di un bottone è quello delle tessere, 16 punti** (Luca, 12/11: *«tutti i bottoni in app devono avere stesso raggio di
-curvatura negli spigoli delle schede»*): `--r-button`, sui bottoni con una parola (`.btn` e famiglia) e su quelli d'invio. Erano
+**Il raggio di un bottone è 12 punti dal 19/12** (16 dal 12/11, quello delle tessere: Luca, *«tutti i bottoni in app devono avere stesso raggio di
+curvatura negli spigoli delle schede»*; poi il mock 3a, meno tondi), **e la sua parola è 16 al peso 500** (14 sui piccoli; Luca, 19/12: *«le scritte in
+bianco così piccole dentro tutti i bottoni si leggono male»*, `AButtonSaysItsWordClearlyTest`): `--r-button`, sui bottoni con una parola (`.btn` e famiglia) e su quelli d'invio. Erano
 pastiglie. Un bottone nuovo con una parola lo prende da `.btn`, o scrive `var(--r-button)`, mai `999px`. Restano tondi i segni a sola
 icona e le pastiglie di scelta, che non sono comandi.
 
@@ -319,7 +329,8 @@ alone** (*«Elimina effetto neon, mantieni gradiente»*), e
 «Myono dice» porta le tre stelline nell'angolo (DECISIONI 2026-12-15 (5)).
 **In Galassia i pieni sono vetro** (14/11), **e in Bento** (15/12): un pieno nuovo entra nella lista del «vetro dei pieni» e dice il suo colore con
 `--vetro`, non si ridisegna da sé; lo spento resta fuori (`:not(:disabled)`). **Dal 16/12 il vetro è lucido e liscio** (Luca: *«lucido
-ma liscio non bombato»*, *«riflesso netto»*): tinta piatta, riflesso netto sulla metà alta, niente bagliori radiali. `GalassiaTest.theFillsAreGlass` li chiede alla cascata.
+ma liscio non bombato»*, *«riflesso netto»*): tinta piatta, riflesso netto sulla metà alta, niente bagliori radiali. **Dal 19/12 il colore è pieno e saturo** (Luca: *«sembra solo uva»*, poi il mock 3a): una sfumatura del colore schiarito in alto
+a sinistra e scurito nel nero, mai nel blu della pagina, che lo spegneva, sotto un riflesso leggero. `GalassiaTest.theFillsAreGlass` li chiede alla cascata.
 
 **La nota della diagnosi è una classe sola, `.coach-note`** (01/12, Luca: *«in font più piccolo, grigio e corsivo»*): sotto
 ogni testo scritto dal coach (dal 01/12 sera; la mattina solo dove il secondo controllo vedeva una diagnosi), in chat, nei
@@ -801,7 +812,10 @@ usa uno di quei due contenitori, non una fila sua.
 a caso, dai una regola gradevole»*): un paragrafo `p.muted` direttamente sotto una carta, una sezione, un modulo o un foglio è
 13 punti con interlinea 1,5, in `--mut`, e sta a 8 punti da quello che spiega (`:where(* + p.muted)`), mai attaccato; sotto una
 tessera incorniciata 16, con la sua classe (`.last-session-garmin`). Una cifra grigia dentro a un componente («di 2600 kcal») non
-è una nota e tiene la sua misura. Una nota nuova si scrive `p.muted` e ha finito (`TheGreyNotesHaveOneRuleTest`).
+è una nota e tiene la sua misura. Una nota nuova si scrive `p.muted` e ha finito (`TheGreyNotesHaveOneRuleTest`). **Ma non sotto il titolo di una pagina, e non per dire che una
+lista è vuota** (19/12, Luca: *«Il testo grigio sciolto è presente un po' ovunque in app, no!»*): nella testata va solo un dato
+della pagina, `p.page-top-meta` (una data, un'email, un conteggio), e la spiegazione va nel «?» (`NoLooseGreyUnderAPageTitleTest`);
+una lista o un grafico senza niente sono `p.empty-note`, una casella con il testo chiaro (DECISIONI 2026-12-19 (7)).
 
 **Una spiegazione sta solo dove serve davvero** (Davide, 10/12, sulla frase sotto la scala dei muscoli: *«smettila di fare over
 explaining ovunque, non trattiamo l'utente come un idiota per favore, le spiegazioni solo dove davvero servono»*): una carta dice

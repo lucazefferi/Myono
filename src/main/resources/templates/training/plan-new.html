@@ -31,7 +31,7 @@
     <header class="page-top">
         <p class="eyebrow" th:text="#{trainingPlan.page.title}">Training plans</p>
         <h1 class="page-title" th:text="#{trainingPlan.new.title}">New plan</h1>
-        <p class="muted" th:if="${fromEvent}"
+        <p class="page-top-meta" th:if="${fromEvent}"
            th:text="#{trainingPlan.form.fromEvent(${fromEvent.title()}, ${fromEvent.dayLabel(#locale)})}">For Rome Half, Sun 16 Nov</p>
     </header>
     <div class="alert alert-error" role="alert" data-arrive-here th:if="${planError}"

@@ -20,7 +20,7 @@
         <p class="eyebrow" th:text="#{trainingPlan.proposal.eyebrow}">Plan proposal</p>
         <h1 class="page-title" th:text="${proposal.plan() != null} ? ${proposal.plan().title()} : #{trainingPlan.proposal.eyebrow}">
             Running and gym, 8 weeks</h1>
-        <p class="muted" th:if="${proposal.plan() != null}"
+        <p class="page-top-meta" th:if="${proposal.plan() != null}"
            th:text="#{trainingPlan.proposal.dates(${proposal.plan().startLabel()}, ${proposal.plan().endLabel()})}">
             From 9 Nov to 3 Jan</p>
     </header>
