@@ -694,6 +694,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-16 (14) — «Attività recenti» è un elenco delle ultime quindici, cinque per pagina, ogni attività una riga che si apre; «Indietro» da un allenamento torna lì
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
 - 2026-12-20 (4) — I blocchi verso maratona e mezza come li scrive un allenatore: ogni seduta sale a gradini, il lungo al più +10%, uno scarico ogni tre o quattro settimane, le corse facili diverse fra loro
+- 2026-12-20 (5) — Anche i piani generici di corsa e trail come li scrive un allenatore: le sedute dure salgono a gradini, lo scarico le alleggerisce, il lungo al più +10% e 2 h 30', recupero e medio, il cammina-corri a gradini
 
 ### Nutrizione, peso, check-up e salute
 
@@ -63466,3 +63467,54 @@ proprietà.
 - **I numeri sono di Claude, dalla guida**: Davide decide le regole di allenamento, e li rilegge nella PR. Uno da guardare
   per primo: la vigilia del lungo pesa l'80% di un lento, e con 84 km in sei giorni sono 17 km (con gli allunghi) il sabato
   prima di un lungo da 29.
+
+## 2026-12-20 (5) — Anche i piani generici di corsa e trail come li scrive un allenatore: le sedute dure salgono a gradini, lo scarico le alleggerisce, il lungo al più +10% e 2 h 30', recupero e medio, il cammina-corri a gradini
+
+**Cosa non andava.** La (1) di oggi ha portato la guida della corsa nei blocchi verso maratona e mezza, ma Luca, mostrando i
+quattro scopi del modulo, ha chiesto la stessa progressione per tutti: migliorare in uno sport, una gara di un'altra distanza, il
+rientro da un infortunio, il rientro a un'attività. In quei piani (`PlanWriter`) la seduta dura girava sul numero della settimana
+con una misura presa dal volume (tre misure in tutto: la soglia 3×8', 3×10' o 4×10'), quindi non saliva a gradini e uno scarico
+poteva correre un tipo diverso dall'ultima settimana di carico; il lungo seguiva solo il volume (in un rientro +17% da una
+settimana all'altra, e fino a 30 km a 5:55, oltre le 2 h 30'); ogni corsa facile era un «Lento», gli allunghi sempre sei, e il
+cammina-corri dopo un infortunio era lo stesso 10×(1'+1') due settimane di fila.
+
+**Cosa fa adesso** (`PlanWriter.coached`, solo corsa e trail):
+- **Le sedute dure girano una settimana dura dopo l'altra** (`RUN_Q1_TURNS`, `RUN_Q2_TURNS`), non sul numero della settimana:
+  una settimana dura è di carico o il test d'inizio, con una seduta dura che non è quella morbida di un rientro. **Ogni tipo sale
+  il suo gradino** sulle scale di `RaceSessions` (soglia 4×5' → 3×8' → 4×7' → 3×10' → 2×15' → 3×12' → 2×20', ripetute 8×400 →
+  6×800 → 5×1000 → 5×1200 → 4×1600, salite 6 → 12, fartlek 6 → 12), solo nella settimana in cui la seduta c'è davvero: nel test
+  d'inizio la prima seduta dura è il test, e non sale. I passi restano quelli di `PlanWriter` (soglia +25, ripetute +10,
+  fartlek +15 s/km sul chilometro secco); i km di una seduta sono riscaldamento e defaticamento più il lavoro.
+- **Lo scarico, lo scarico con il test e la rifinitura ripetono i tipi dell'ultima settimana dura al suo gradino**, con due
+  ripetute in meno, mai sotto due (soglia), tre (ripetute) o quattro (salite e fartlek).
+- **I tetti della guida, gli stessi dei blocchi gara** (`ProgrammeWriter.capped`): la soglia al più il 10% della settimana
+  (almeno 20'), le ripetute l'8% (almeno 3 km), mai più lunga del lungo; si tolgono ripetute fino al minimo.
+- **Il lungo** cresce al più del 10% sul più lungo delle ultime quattro settimane (almeno un km), come nei blocchi
+  (`ProgrammeWriter.LONG_GROWTH`), e non supera le **2 h 30'** al suo passo (`PlanWriter.LONGEST_LONG_MINUTES`), al mezzo km
+  sotto.
+- **Le corse facili sono diverse.** Da sei corse con tre facili, la prima facile (il giorno dopo il lungo) è un **recupero**:
+  15 s/km più piano e al più 45', come nei blocchi. Nelle settimane di carico per migliorare o verso una gara, da 40 km a
+  settimana e con tre corse facili, quella più lontana dal lungo, mai la vigilia, è un **medio**: 1,3 volte un lento e almeno
+  un km sotto il lungo. Gli allunghi vanno sulla prima facile che resta, e **salgono** come nei blocchi (4, 6, 6, 8) nelle
+  settimane di carico che li hanno; nello scarico restano quelli di prima.
+- **Dopo un infortunio il cammina-corri sale di un gradino ogni settimana dolce di carico** (`RUN_WALK_LADDER`): 8×(1'+1'),
+  7×(2'+1'), 6×(3'+1'), 5×(4'+1'), 4×(5'+1'), 3×(8'+1'), 2×(12'+1'); lo scarico ripete il gradino.
+- **Dopo una pausa gli allunghi ci sono dalla prima settimana**, anche senza sedute dure, nelle settimane dispari.
+
+**Le prove**: `AGeneralPlanReadsLikeACoachsTest`, otto regole su piani veri (le sedute dure salgono, lo scarico alleggerisce
+l'ultima settimana di carico, il lungo al più +10% e 2 h 30', i tetti della guida, recupero e medio, gli allunghi che salgono, il
+cammina-corri a gradini, gli allunghi dalla prima settimana dopo una pausa), tutte rosse sul codice di prima e ognuna rossa
+togliendo la sua regola (il lungo due volte: senza il +10% e senza le 2 h 30'). `APlanWritesEveryWeekTest` resta verde: il
+recupero adesso lo scrive anche `PlanWriter`, con le parole dei blocchi.
+
+**Cosa non si fa, apposta.**
+- **Nuoto, cammino, escursione, palestra e ibridi restano come erano**: la guida è della corsa. Il lungo e il cammina-corri di
+  Hyrox e OCR leggono ancora il volume.
+- **«Se fa male, ripeti la settimana» non è automatico.** La nota del cammina-corri lo dice all'atleta, ma il piano non torna
+  indietro da solo quando un check-up segna dolore: è una decisione da prendere con Luca (cosa conta come «fa male», e se il
+  piano si riscrive o propone).
+- **Con due ripetute la soglia non scende nello scarico**: 2×15' resta 2×15', perché sotto due non si va, come nei blocchi.
+- **In un piano di più discipline i giorni li decide `MixedWeeks` dopo**: il medio è scelto sui giorni provvisori, e se
+  `MixedWeeks` li sposta può cadere più vicino al lungo. Le scale salgono anche su una seduta che `MixedWeeks` non tiene.
+- **I numeri sono di Claude, dalla guida e dai blocchi gara**: le regole di allenamento le decide Davide, e le rilegge nella PR.
+  Il primo da guardare: il medio a 1,3 lenti (nei blocchi pesa 1,4), e il recupero già da sei corse.

@@ -91,7 +91,7 @@ public final class ProgrammeWriter {
      * How much one long run may add to the longest of the last four weeks: 10%, the single-session rule of the guide
      * (Frandsen 2025: longer runs raise overuse injuries), and at least one kilometre, or a 6 km long run never grows.
      */
-    private static final double LONG_GROWTH = 1.10;
+    static final double LONG_GROWTH = 1.10;
 
     /** A deload's long run is at most this share of the longest of the last four weeks: a deload long as the peak's is none. */
     private static final double DELOAD_LONG = .80;
@@ -518,10 +518,10 @@ public final class ProgrammeWriter {
     }
 
     /** A recovery run is this much slower than an easy one: the guide's «very easy». */
-    private static final int RECOVERY_SLOWER = 15;
+    static final int RECOVERY_SLOWER = 15;
 
     /** A recovery run lasts 45 minutes at most (the guide: 20-45'). */
-    private static final int RECOVERY_MINUTES = 45;
+    static final int RECOVERY_MINUTES = 45;
 
     private static BigDecimal recoveryCap(int easyPace) {
         return BigDecimal.valueOf(RECOVERY_MINUTES * 60L / (easyPace + RECOVERY_SLOWER));
@@ -601,7 +601,7 @@ public final class ProgrammeWriter {
      * with a floor of 20 minutes and 3 km, and never longer than the long run. Reps come off, never under {@link
      * RaceSessions.Quality#fewestReps}. Read on the planned week, before «less volume».
      */
-    private static RaceSessions.Quality capped(RaceSessions.Quality quality, double planned, BigDecimal longRun) {
+    static RaceSessions.Quality capped(RaceSessions.Quality quality, double planned, BigDecimal longRun) {
         double cap = switch (quality.session()) {
             case THRESHOLD -> Math.max(planned * .10, 20 * 60d / quality.pace());
             case INTERVALS -> Math.max(planned * .08, 3);
@@ -664,7 +664,7 @@ public final class ProgrammeWriter {
     }
 
     /** How many days lie between two weekdays, the shorter way round the week. */
-    private static int apart(DayOfWeek one, DayOfWeek other) {
+    static int apart(DayOfWeek one, DayOfWeek other) {
         int days = Math.abs(one.getValue() - other.getValue());
         return Math.min(days, 7 - days);
     }

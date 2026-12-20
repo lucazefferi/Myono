@@ -395,7 +395,8 @@ class APlanWritesEveryWeekTest {
         // Le due che scrive solo il blocco di maratona, mezza e Hyrox, con le sue parole (PlanCalendar.noteFor).
         seen.add(Workout.RUN_STRENGTH);
         assertThat(calendar.note(Workout.RUN_STRENGTH, List.of(45), Locale.ITALIAN)).startsWith("Forza per la corsa");
-        // Recovery, medium-long and the long run with a race-pace finish: marathon and half blocks only (20/12).
+        // The medium-long run from 40 km a week (these plans run 30) and the long run with a race-pace finish, which only a
+        // race block writes (20/12); and the recovery run with its race block's words.
         for (var race : java.util.Map.of(Workout.RUN_RECOVERY, List.<Object>of(8, "6:15"),
                 Workout.RUN_MEDIUM, List.<Object>of(16, "6:00"),
                 Workout.RUN_LONG_FINISH, List.<Object>of(28, "6:10", 10, "5:25")).entrySet()) {

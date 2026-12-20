@@ -39,7 +39,7 @@ qui sotto è da riscrivere quando li ha decisi.
 
 | Tema | Oggi | Rispetto alle risposte |
 |---|---|---|
-| Crescita | +7% a settimana fisso (`PlanWriter.IMPROVE_STEP`, `LoadGrowth.factor`), tetto 1,25 (nuoto 1,30); cresce solo il totale di metri o minuti, mai le ripetute né il passo. Le gare con `Periodisation` e `ProgrammeWriter.VOLUME_RAMP`, mai più del +10% a settimana | **da cambiare**: non guarda i risultati |
+| Crescita | +7% a settimana fisso (`PlanWriter.IMPROVE_STEP`, `LoadGrowth.factor`), tetto 1,25 (nuoto 1,30); cresce solo il totale di metri o minuti, ~~mai le ripetute né il passo~~ *(dal 20/12 nei piani di corsa e trail le sedute dure salgono a gradini e il lungo al più +10%, DECISIONI 2026-12-20 (5))*. Le gare con `Periodisation` e `ProgrammeWriter.VOLUME_RAMP`, mai più del +10% a settimana | **da cambiare**: non guarda i risultati |
 | Scarico | ogni 4ª settimana al 65% (`LoadGrowth.isDeload`, `PlanWriter.DELOAD`), solo se il piano cresce; nei piani verso una gara al 72% ~~a fine BASE e BUILD~~ *(dal 20/12 a fine di ogni ciclo di tre o quattro settimane, `Periodisation.isDeload`, DECISIONI 2026-12-20 (4))*. Avvicinamento: maratona 3 settimane, mezza e Hyrox 2, altre gare 1 (`Periodisation.taperWeeksFor`); i piani di schede solo gli ultimi 6 giorni | **va bene**, tranne i 6 giorni dei piani di schede |
 | Zone | 50/60/70/80/90% della FC massima (`HeartRateZoneCalculator`), dalla FC dichiarata o da 220−età; servono solo per il tempo in zona delle attività. I passi sono scarti fissi sul chilometro secco dichiarato (`PlanWriter`: lento +95, lungo +85, soglia +25, ripetute +10 s/km) | **metà**: la FC c'è, il test no |
 | Test | `RUN_TEST`, `SWIM_TEST`, `HYB_TEST`… nella prima e nell'ultima settimana dei piani scritti da Myono, **solo come testo** («Segna il tempo»). Nessun campo per il risultato; `AthleteResult` esiste per le gare e i test segnati come data, e nessuno lo rilegge | **manca**: la §3.4 |
@@ -61,7 +61,8 @@ allenamento avevano delle progressioni che erano ben fatte e anche la stima del 
 applica quelle regole.»* Quindi:
 
 - **Volume, ripetute e carichi crescono come prima**: +7% a settimana nei piani per migliorare, tre settimane su e una di
-  scarico al 65%, il tetto a +25% (+30% in vasca), le ripetute che salgono con il livello della settimana (`PlanWriter`,
+  scarico al 65%, il tetto a +25% (+30% in vasca), le ripetute che salgono con il livello della settimana *(dal 20/12, nella
+  corsa e nel trail, a gradini come i blocchi gara: DECISIONI 2026-12-20 (5))* (`PlanWriter`,
   `LoadGrowth`); i piani verso una gara con la loro crescita (`Periodisation`, `ProgrammeWriter`, mai oltre il +10% a
   settimana); la palestra con la sua progressione per esercizio (`LoadProgression`).
 - **Il passo si stima come prima**, dal chilometro secco dichiarato con gli scarti dei piani (ripetute +10 s/km, soglia +25,
