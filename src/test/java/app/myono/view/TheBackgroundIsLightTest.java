@@ -27,6 +27,16 @@ class TheBackgroundIsLightTest {
     }
 
     @Test
+    @DisplayName("il magenta resta pieno anche come testo, sul logo, sulle cifre e sulle icone dei cartigli")
+    void theMagentaIsAsBefore() throws Exception {
+        // Luca, 20/12, sul rosa schiarito verso il bianco per il contrasto sulle carte di C1: «Hai cambiato il colore del
+        // magenta», poi «Imposta magenta uguale a prima ovunque».
+        String sheet = Files.readString(Path.of("src/main/resources/static/css/app.css"));
+        String root = sheet.substring(sheet.indexOf(":root {"), sheet.indexOf("\n}", sheet.indexOf(":root {")));
+        assertThat(root).contains("--accent-text: var(--accent);").doesNotContain("--accent-text: color-mix(");
+    }
+
+    @Test
     @DisplayName("la tavolozza di partenza ha il fondo blu notte, le carte un gradino più chiare e le tessere un altro")
     void theNavySteps() throws Exception {
         String root = Files.readString(Path.of("src/main/resources/static/css/app.css"));

@@ -198,16 +198,20 @@
         </div>
         <!--/* In Bento the day sits square inside the condition card, on the right (15/12 night, Luca: «a dx metti la card oggi
              quadrata dentro al box condizione»); in Galassia it stays the last of the numbers. */-->
-        <div class="readiness-today only-bento">
+        <div class="readiness-today only-bento" th:classappend="${dailyCheckIn == null} ? 'is-checkup'">
             <!--/* Until the check-up is done the day starts with it, with how many sessions follow today (17/12, Luca: «finché non
                  è fatto il check-up appaia "check-up" e +1, +2 [...] una volta fatto [...] torna la prima attività programmata quel
                  giorno»). It opens the sheet like the door under it. */-->
-            <a class="today-slide" th:if="${dailyCheckIn == null}" th:href="@{/check-up(compila=true)}" data-checkin-open data-photo="checkup">
-                <span class="today-slide-when"><span class="today-slide-sign only-bento" aria-hidden="true"><span
-                      th:replace="~{fragments/icons :: icon('pulse')}"></span></span><th:block
-                      th:text="#{planned.today}">oggi</th:block></span>
-                <span class="today-slide-name" th:text="#{checkin.card.eyebrow}">Check-up</span>
-                <span class="today-slide-more" th:if="${todaySessions != null and todaySessions > 0}"
+            <!--/* Dal 20/12 un avviso e non la tessera con la foto, e da solo: il bottone «Fai il check-up» sotto non c'è più in
+                 Bento (Luca: «rimane sopra "check-up da fare" e il resto che invita a compilare check-up rendilo un po' più simile
+                 a un avviso»). */-->
+            <a class="checkup-alert" th:if="${dailyCheckIn == null}" th:href="@{/check-up(compila=true)}" data-checkin-open>
+                <span class="checkup-alert-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('pulse')}"></span></span>
+                <span class="checkup-alert-text">
+                    <span class="checkup-alert-title" th:text="#{checkin.alert.title}">Check-up to do</span>
+                    <span class="checkup-alert-why" th:text="#{checkin.alert.why}">Two minutes, then today's condition</span>
+                </span>
+                <span class="checkup-alert-more" th:if="${todaySessions != null and todaySessions > 0}"
                       th:attr="aria-label=#{dashboard.today.more(${todaySessions})}"
                       th:text="'+' + ${todaySessions}">+1</span>
             </a>
@@ -296,16 +300,16 @@
         <section th:replace="~{fragments/pain-ask :: painAsk}"></section>
     </th:block>
 
-    <!--/* Il mattino prima del check-up (01/12, Davide: «buongiorno, nome utente, compila il checkup così iniziamo la
-         giornata»): al posto del commento in testa l'invito scritto da Java, con la porta del check-up, e nient'altro -
-         non il commento di ieri, non la nota di riserva. Fatto il check-up, o arrivato un allenamento di oggi, torna il
-         commento (DashboardCommentService.awaitsTheCheckUp). La riga per chiedere resta: la carta Oggi ce l'ha sempre. */-->
-    <th:block th:if="${painAsk == null and loadInvite != null}">
+    <!--/* Il mattino prima del check-up (01/12): il posto del commento in testa, vuoto, e nient'altro - non il commento di ieri,
+         non la nota di riserva. Fatto il check-up, o arrivato un allenamento di oggi, torna il commento
+         (DashboardCommentService.awaitsTheCheckUp). La riga per chiedere resta: la carta Oggi ce l'ha sempre. Dal 20/12 senza la
+         frase e il bottone che invitavano al check-up: lo fa l'avviso nella carta della condizione. */-->
+    <th:block th:if="${painAsk == null and awaitsCheckUp == true}">
         <div th:replace="~{fragments/box-comment :: invite}"></div>
         <th:block th:replace="~{fragments/box-comment :: loadAsk}"></th:block>
     </th:block>
 
-    <th:block th:if="${painAsk == null and loadInvite == null}"
+    <th:block th:if="${painAsk == null and awaitsCheckUp != true}"
               th:with="loadBox=${T(app.myono.model.DashboardBox).LOAD},
                        hasLoadAdvice=${boxComments != null and boxComments.get(loadBox) != null},
                        loadAdvicePending=${boxPending != null and boxPending.contains(loadBox)}">

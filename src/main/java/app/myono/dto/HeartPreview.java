@@ -1,6 +1,5 @@
 package app.myono.dto;
 
-import app.myono.util.Downsampler;
 import app.myono.util.SmoothPath;
 
 import java.util.ArrayList;
@@ -18,8 +17,8 @@ public record HeartPreview(String path) {
     public static final int WIDTH = 120;
     public static final int HEIGHT = 48;
 
-    /** Enough points for the shape of a run, few enough for a tile. */
-    static final int POINTS = 40;
+    /** Enough slices for the shape of a workout, few enough for a smooth line in a tile (40 picked readings until 20/12). */
+    static final int POINTS = 30;
 
     /** Room above and below the line, so its stroke is not cut at the box's edge. */
     private static final double PAD = 4;
@@ -33,6 +32,36 @@ public record HeartPreview(String path) {
     }
 
     /**
+     * The readings averaged over {@link #POINTS} equal slices of the workout's time (20/12, Luca: «il battito è mostrato male»):
+     * a point per slice that has readings, at their mean time and mean rate, and none for a slice without, so a gap is not
+     * filled. Until then forty readings were picked to keep the peaks, and in a tile the line was a row of spikes.
+     *
+     * @param offsets the seconds of each reading from the first, in order
+     * @param bpm     the readings, one per offset
+     * @return the points as {@code {seconds, bpm}}, in time order
+     */
+    static List<double[]> averages(List<Integer> offsets, List<Double> bpm) {
+        double first = offsets.get(0);
+        double span = offsets.get(offsets.size() - 1) - first;
+        double[] seconds = new double[POINTS];
+        double[] beats = new double[POINTS];
+        int[] count = new int[POINTS];
+        for (int i = 0; i < offsets.size(); i++) {
+            int slice = span <= 0 ? 0 : (int) Math.min(POINTS - 1, Math.floor((offsets.get(i) - first) / span * POINTS));
+            seconds[slice] += offsets.get(i);
+            beats[slice] += bpm.get(i);
+            count[slice]++;
+        }
+        List<double[]> out = new ArrayList<>();
+        for (int slice = 0; slice < POINTS; slice++) {
+            if (count[slice] > 0) {
+                out.add(new double[] {seconds[slice] / count[slice], beats[slice] / count[slice]});
+            }
+        }
+        return out;
+    }
+
+    /**
      * The preview of one workout's readings, or null when they are too few to draw.
      *
      * @param offsets the seconds of each reading from the first, in order
@@ -42,11 +71,7 @@ public record HeartPreview(String path) {
         if (offsets == null || bpm == null || offsets.size() != bpm.size() || offsets.size() < FEWEST) {
             return null;
         }
-        List<double[]> read = new ArrayList<>(offsets.size());
-        for (int i = 0; i < offsets.size(); i++) {
-            read.add(new double[] {offsets.get(i), bpm.get(i)});
-        }
-        List<double[]> kept = Downsampler.largestTriangleThreeBuckets(read, POINTS, p -> p[0], p -> p[1]);
+        List<double[]> kept = averages(offsets, bpm);
         double first = kept.get(0)[0];
         double span = kept.get(kept.size() - 1)[0] - first;
         double low = kept.stream().mapToDouble(p -> p[1]).min().orElse(0);

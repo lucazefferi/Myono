@@ -1210,6 +1210,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-19 (7) — Niente grigio sciolto: sotto il titolo di una pagina solo un dato, e una pagina vuota è una casella
 - 2026-12-19 (8) — I bottoni pieni in vetro saturo con gli angoli da 12, e la loro parola a 16 al peso 500
 - 2026-12-19 (9) — Lo sfondo leggero, C1: pagina blu notte, carte piatte un gradino più chiare, un filo azzurrino
+- 2026-12-20 (1) — Home: il check-up da fare è un avviso, niente invito sotto le tessere, condizione e «Bruciate oggi» senza scatola; il magenta torna pieno; il battito a medie
 
 ### Mobile e integrazioni
 
@@ -63332,10 +63333,45 @@ Fra tre mock (ardesia neutra, *«desaturata/appannata»*; C1 blu notte; C2 più 
   delle ombre restano (una superficie nuova li prende come prima), ma valgono il colore pieno e un'ombra trasparente; il velo
   dell'accento nell'angolo è tolto dalle quattro regole che lo scrivevano. Il bottone resta l'unica cosa con uno spessore.
 - **Il contrasto**: sulle carte più chiare il rosa puro come testo era 3,95 a 1 sulla carta e 3,4 sulla casella, e il grigio più
-  tenue 4,47; il testo rosa è schiarito al 65% verso il bianco (4,78 sul fondo più chiaro) e `--mut2` passa a `#9a9fad` (5,09).
-  `ContrastTest` li tiene sopra 4,5 su pagina, carta e casella.
+  tenue 4,47; il testo rosa è stato schiarito al 65% verso il bianco e `--mut2` passa a `#9a9fad` (5,09). **Il rosa schiarito è
+  durato un giorno**: dal 20/12 è di nuovo il magenta pieno (sotto, 2026-12-20 (1)).
 
 **Cosa non si fa.** Gli aloni scelti restano (la condizione e «Myono dice» in Home, gli anelli fuori limite), e i fondi delle
 altre tavolozze non cambiano: se Luca vuole il C1 anche lì, è un mock per tavolozza. Le prove del metallo
 (`DominoTileStyleTest`, `ButtonDominoStyleTest`) chiedono adesso la forma piatta, non sono state tolte.
+
+## 2026-12-20 (1) — Home: il check-up da fare è un avviso, niente invito sotto le tessere, condizione e «Bruciate oggi» senza scatola; il magenta torna pieno; il battito a medie
+
+**Cosa non andava.** Luca, 20/12, con le catture della Home di Davide in Bento:
+- il check-up si chiedeva due volte: in alto «Oggi · Check-up» con la foto e «Fai il check-up», e sotto le tessere la frase
+  «Buongiorno Davide! Compila il check-up, così iniziamo la giornata» con il suo bottone. *«Togli questa box sotto alle info che è
+  inutile, anche bottone compila il check-up sotto, rimane sopra "check-up da fare" e il resto che invita a compilare check-up
+  rendilo un po' più simile a un avviso»*;
+- la carta della condizione e «Bruciate oggi» avevano dietro una scatola con l'alone: *«Rimuovi box di sfondo non solo alone neon»*;
+- il rosa schiarito del 19/12 sul logo, sulle cifre della condizione e sulle icone dei cartigli: *«Hai cambiato il colore del
+  magenta»*, poi *«Imposta magenta uguale a prima ovunque tranne bottoni azioni, anello condizione e numeri colorati»* (quelli
+  erano già il magenta pieno);
+- il battito di un allenamento nel profilo di chi si segue, una fila di punte: *«il battito è mostrato male»*.
+
+**Cosa fa adesso.**
+- **Il check-up da fare è un avviso** in Bento: una tessera sulle due righe della colonna di destra della carta della condizione
+  (`.checkup-alert`: il battito in un cerchio dell'accento, «Check-up da fare», «Due minuti per la condizione di oggi», «+N» per
+  le sedute di oggi), con il bordo e un velo dell'accento, come gli avvisi importanti; il tocco apre il foglio. La porta sotto non
+  si vede più in Bento finché il check-up è da fare (il foglio resta nella pagina). In Galassia resta la porta «Check-up · Da fare».
+- **Sotto le tessere niente invito**: il server tiene la regola del mattino (il commento di ieri non resta, `awaitsTheCheckUp`), e
+  il posto del commento è vuoto e nascosto (`box-comment :: invite`, con l'id che lo script usa quando il commento arriva). Le
+  frasi `dashboard.invite.*` e `DashboardCommentService.morningInvite` sono tolte.
+- **La condizione e «Bruciate oggi» stanno sulla pagina**: niente fondo, bordo, foto né alone, nei due stili. L'alone resta solo
+  sotto «Myono dice».
+- **Il magenta è quello di prima**, anche come testo sulle carte di C1: 4,6 a 1 sulla pagina, 3,95 sulla carta, 3,4 sulla casella.
+  È un'eccezione scritta in `ContrastTest` (4,5 sulla pagina, la soglia del testo grande, 3, su carte e caselle), non una svista.
+- **Il battito in anteprima sono medie**: trenta fette uguali del tempo, una media per fetta, niente punti dove non ci sono letture
+  (`HeartPreview.averages`); erano quaranta letture scelte per tenere i picchi (`TheHeartPreviewIsAveragedTest`).
+
+**Gli allenamenti Suunto di un atleta che non arrivano** (Luca, 20/12: *«lui che usa Suunto ancora non vede i suoi allenamenti
+caricati»*; usa l'iPhone). Nel codice niente esclude Suunto: il telefono legge da Salute ogni allenamento degli ultimi trenta
+giorni, di qualunque app, e il server li scrive tutti (la marca serve solo per l'etichetta). Se non arrivano, il blocco è prima:
+l'app Suunto deve scrivere in Salute (il collegamento ad Apple Salute nell'app Suunto), Salute deve lasciare leggere a Myono gli
+allenamenti, e la lettura degli allenamenti deve essere accesa in «I tuoi consensi». La pagina «Utenti» non dice l'ultima lettura
+del telefono di un atleta: se serve, è una riga da aggiungere lì.
 

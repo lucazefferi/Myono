@@ -108,11 +108,17 @@ class ContrastTest {
 
         for (String ground : new String[] {"--bg", "--surface", "--surface-2"}) {
             double ratio = contrast(ink, palette.get(ground));
+            // The written exception (20/12): the pink keeps its full magenta as text on C1's lighter cards (Luca: «Imposta
+            // magenta uguale a prima ovunque»), 4.5 on the page and the large-text floor, 3 : 1, on a card and a tile.
+            double floor = accent == Accent.PINK && !"--bg".equals(ground) ? LARGE_TEXT : AA;
             assertThat(ratio)
                     .as("%s: accent text (%s) on %s (%s) measures %.2f : 1", accent, ink, ground, palette.get(ground), ratio)
-                    .isGreaterThanOrEqualTo(AA);
+                    .isGreaterThanOrEqualTo(floor);
         }
     }
+
+    /** WCAG's floor for large text, the pink's on a card since 20/12. */
+    private static final double LARGE_TEXT = 3.0;
 
     /** Each palette's own text tokens, on its own page and cards: the neutrals are the dark ones, but the ground is the palette's. */
     @ParameterizedTest

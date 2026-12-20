@@ -194,11 +194,11 @@ public class TheHomeRendersWholeTest {
                 .isEqualTo(1);
         assertThat(count(main, "data-checkin-open"))
                 .as("la pastiglia sotto lo stato, la carta di «In programma» (08/10: era una riga in «Oggi») e, dal 17/12, "
-                        + "«Oggi» di Bento finché il check-up è da fare")
+                        + "«Oggi» di Bento finché il check-up è da fare (dal 20/12 l'avviso «Check-up da fare»)")
                 .isEqualTo(3);
         assertThat(count(main, "<a class=\"checkin-state\" href=\"/check-up?compila=true\" data-checkin-open")
                 + count(main, "<a class=\"card next-planned week-plan checkup-card\" href=\"/check-up?compila=true\" data-checkin-open")
-                + count(main, "<a class=\"today-slide\" href=\"/check-up?compila=true\" data-checkin-open"))
+                + count(main, "<a class=\"checkup-alert\" href=\"/check-up?compila=true\" data-checkin-open"))
                 .as("e tutte e tre sono collegamenti veri alla pagina con il foglio aperto: senza script "
                         + "un bottone che apre un <dialog> non apre niente")
                 .isEqualTo(3);

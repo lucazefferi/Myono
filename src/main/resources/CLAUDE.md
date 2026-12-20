@@ -129,8 +129,9 @@ sono pesanti come i nostri attuali»*, poi *«C1»*): pagina `#0f1d38`, carta `#
 azzurrino (`--line`), solo per la tavolozza rosa; le altre tengono i loro fondi. I gettoni restano e una superficie nuova li
 prende come prima (`--metal-face`, `--plain-face`, `--lift-edge`, `--edge-lit`, `--shadow-card`, `--shadow-tile`), ma valgono
 il colore pieno e un'ombra trasparente: niente luce del metallo, spazzolatura, velo dell'accento nell'angolo, fianco, filo di
-luce né ombra (`TheBackgroundIsLightTest`, `DominoTileStyleTest`; DECISIONI 2026-12-19 (9)). Il testo rosa sulle carte è
-schiarito al 65% verso il bianco per restare sopra 4,5 a 1 (`ContrastTest`). Quello che segue sul metallo, il fianco e la luce
+luce né ombra (`TheBackgroundIsLightTest`, `DominoTileStyleTest`; DECISIONI 2026-12-19 (9)). Il testo rosa resta il magenta
+pieno (20/12, Luca: *«Imposta magenta uguale a prima ovunque»*): 4,5 a 1 sulla pagina e almeno 3 su carte e caselle, l'eccezione
+scritta in `ContrastTest`. Quello che segue sul metallo, il fianco e la luce
 è la storia di com'erano fino al 19/12.
 
 **Ogni riquadro e' una tessera di domino, e dal 27/09 una tessera di mosaico: metallo piatto, non
@@ -318,13 +319,14 @@ due colonne con le linee dei sette giorni). Quello che solo Bento disegna porta 
 sola: lo stile si cambia senza ricaricare, quindi il markup c'è per tutti e due (`TheNewBentoTest`, DECISIONI 2026-12-15 (7)). **Dal 15/12 sera la Home di Bento è corta** (*«troppo lunga»*): la condizione accanto alle sue parole, Passi, Sonno e HRV (dal 15/12 notte Battito) in
 fila sopra «Bruciate oggi» (con `order`, il markup resta quello di Galassia), le sette colonne delle calorie nell'accento
 smorzato (`.burn-columns`, `HomeLines.columns`), e la pastiglia di oggi larga in fondo (DECISIONI 2026-12-15 (11)). **Dal 15/12 notte la carta della condizione porta «Oggi»** e, sotto, il check-up fatto o da fare (`.readiness-today`, `only-bento`;
-le parole della condizione sono `display: contents`, celle della sua griglia); **dal 17/12 finché il check-up è da fare «Oggi» è lui**, con «+N» per le sedute di oggi (`DayPlan.sessionsToday`), e fatto torna il carosello: le due carte a 16 punti dal bordo, l'anello e la
+le parole della condizione sono `display: contents`, celle della sua griglia); **dal 17/12 finché il check-up è da fare «Oggi» è lui**, con «+N» per le sedute di oggi (`DayPlan.sessionsToday`), **e dal 20/12 è un avviso** su tutte e due le righe della colonna (`.checkup-alert`: il battito in un cerchio, «Check-up da fare», perché, «+N»; bordo e velo dell'accento), senza la porta sotto e senza la frase con il bottone sotto le tessere (Luca: *«rendilo un po' più simile a un avviso»*), e fatto torna il carosello: le due carte a 16 punti dal bordo, l'anello e la
 sua parola con la stessa aria sopra, in mezzo e sotto, misurata sullo schermo; i pallini dicono il carosello. **E Passi, Sonno e
 Battito disegnano dati veri**: le sette colonne dei passi, i gradini della notte e le dodici colonne del battito vengono dal server
 (`PhoneShapes`, `fragments/phone-shapes`), uguali in grande nelle loro pagine; un grafico nuovo di una tessera fa lo stesso, mai un
 disegno di prova (DECISIONI 2026-12-15 (15)). **Ogni tessera ha la stessa aria sopra e sotto, 9 punti dall'inchiostro al bordo** (*«stessi bordi sopra e sotto»*), misurata sullo schermo e non letta dalle regole: un'etichetta o un arco aperto tengono spazio vuoto loro (DECISIONI 2026-12-15 (14)).
-**In Home l'alone del Feed sta solo sotto la condizione e «Myono dice»** (15/12, Luca: *«Effetto neon solo a card condizione e box
-myono dice»*): il gettone `--neon-under`, in Galassia; un'altra tessera della Home non lo prende. **L'anello delle calorie non ha
+**In Home l'alone del Feed sta solo sotto «Myono dice»** (15/12, Luca: *«Effetto neon solo a card condizione e box
+myono dice»*; dal 20/12 la condizione e «Bruciate oggi» non hanno più scatola, né fondo né bordo né foto né alone: *«Rimuovi box di
+sfondo non solo alone neon»*, `TheHomeTilesGlowLikeTheFeedTest`): il gettone `--neon-under`; un'altra tessera della Home non lo prende. **L'anello delle calorie non ha
 alone** (*«Elimina effetto neon, mantieni gradiente»*), e
 «Myono dice» porta le tre stelline nell'angolo (DECISIONI 2026-12-15 (5)).
 **In Galassia i pieni sono vetro** (14/11), **e in Bento** (15/12): un pieno nuovo entra nella lista del «vetro dei pieni» e dice il suo colore con
