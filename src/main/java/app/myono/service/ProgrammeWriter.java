@@ -8,12 +8,14 @@ import app.myono.dto.WeekProgramme;
 import app.myono.model.CyclePhase;
 import app.myono.model.HyroxStation;
 import app.myono.model.RaceGoal;
+import app.myono.model.RunSession;
 import app.myono.model.SessionKind;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -63,15 +65,55 @@ public final class ProgrammeWriter {
      *
      * <p>Nel picco il volume SCENDE mentre l'intensità sale. È la cosa che i piani scritti a mano
      * sbagliano più spesso, perché "picco" suona come "il massimo di tutto".
+     *
+     * <p>The taper starts at 0.95 (20/12; it was 0.70): about a third below a peak near 1.40, then near half, the
+     * guide's -20-30% and -40-50%. From 0.70 the first taper week already took half the volume off.
      */
     private static final Map<CyclePhase, double[]> VOLUME_RAMP = new EnumMap<>(Map.of(
             CyclePhase.BASE, new double[] {1.00, 1.12},
             CyclePhase.BUILD, new double[] {1.15, 1.50},
             CyclePhase.PEAK, new double[] {1.45, 1.25},
-            CyclePhase.TAPER, new double[] {0.70, 0.35}));
+            CyclePhase.TAPER, new double[] {0.95, 0.65}));
 
     /** Una settimana di scarico è poco più di due terzi di quella che sarebbe stata. */
     private static final double DELOAD = .72;
+
+    /**
+     * How much a loading week may add to the last one: 10%, the guide's weekly rule (20/12). The ramp alone climbed
+     * 1.15 to 1.50 in a four-week build, about 9% a week, but 12% in a three-week one.
+     */
+    private static final double GROWTH = 1.10;
+
+    /** After a deload the block starts again from the last loading week, not from 10% above it (the guide, §6.1). */
+    private static final double AFTER_DELOAD = 1.00;
+
+    /**
+     * How much one long run may add to the longest of the last four weeks: 10%, the single-session rule of the guide
+     * (Frandsen 2025: longer runs raise overuse injuries), and at least one kilometre, or a 6 km long run never grows.
+     */
+    private static final double LONG_GROWTH = 1.10;
+
+    /** A deload's long run is at most this share of the longest of the last four weeks: a deload long as the peak's is none. */
+    private static final double DELOAD_LONG = .80;
+
+    /** The longest long run in minutes, at the long-run pace (the guide's ceiling of duration, 3h00 and 2h30). */
+    private static int longestMinutes(RaceGoal goal) {
+        return switch (goal) {
+            case MARATHON -> 180;
+            case HALF_MARATHON -> 150;
+            case HYROX -> Integer.MAX_VALUE;
+        };
+    }
+
+    /** What one week leaves to the next: the rungs, the last loading week and the last long runs (20/12). */
+    private static final class Carry {
+        private final RaceSessions.Climb climb = new RaceSessions.Climb();
+        private double lastLoad = -1;
+        private boolean afterDeload;
+        private final ArrayDeque<BigDecimal> longs = new ArrayDeque<>(4);
+        private CyclePhase phase;
+        private int loads;
+    }
 
     // ---------------------------------------------------------------- i passi
 
@@ -83,8 +125,9 @@ public final class ProgrammeWriter {
      * <em>sopra</em> il chilometro secco, e sono quelli che reggono su tutta la scala: chi fa il
      * chilometro in 3:30 e chi lo fa in 4:45 hanno lo stesso rapporto fra il loro massimale e il loro
      * fondo lento, ed è questo che permette una tabella sola invece di una per fascia.
+     *
+     * <p>The paces of the quality sessions live with them, in {@link RaceSessions} (20/12).
      */
-    private static final int THRESHOLD_OVER_FLAT = 25;
     private static final int MARATHON_PACE_OVER_FLAT = 70;
     private static final int HALF_PACE_OVER_FLAT = 50;
     private static final int HYROX_RUN_OVER_FLAT = PlanWriter.HYROX_RUN_OVER_FLAT;
@@ -157,11 +200,13 @@ public final class ProgrammeWriter {
         }
         PlanWishes asked = wishes == null ? PlanWishes.NONE : wishes;
         List<WeekProgramme> programme = new ArrayList<>(block.size());
+        Carry carry = new Carry();
         for (CycleWeek week : block) {
-            WeekProgramme written = wished(writeOne(goal, week, positionInPhase(block, week), raceOn, setup), asked,
-                    setup.unavailable());
-            programme.add(programme.isEmpty() ? written
-                    : spacedFrom(programme.get(programme.size() - 1), written, asked.easy()));
+            WeekProgramme written = wished(writeOne(goal, week, positionInPhase(block, week), raceOn, setup, carry),
+                    asked, setup.unavailable());
+            WeekProgramme placed = programme.isEmpty() ? written
+                    : spacedFrom(programme.get(programme.size() - 1), written, asked.easy());
+            programme.add(goal.isEndurance() ? easyNamed(placed, setup) : placed);
         }
         return List.copyOf(programme);
     }
@@ -217,8 +262,8 @@ public final class ProgrammeWriter {
                         || !farFromTheOthers(days, easy.day(), q, e)) {
                     continue;
                 }
-                days.set(q, on(easy, quality.day()));
-                days.set(e, on(quality, easy.day()));
+                days.set(q, easy.on(quality.day()));
+                days.set(e, quality.on(easy.day()));
                 return new WeekProgramme(week.week(), week.totalKm(), List.copyOf(days));
             }
             return week;
@@ -326,8 +371,8 @@ public final class ProgrammeWriter {
     private static void swap(List<PlannedDay> days, int one, int other) {
         PlannedDay first = days.get(one);
         PlannedDay second = days.get(other);
-        days.set(one, on(second, first.day()));
-        days.set(other, on(first, second.day()));
+        days.set(one, second.on(first.day()));
+        days.set(other, first.on(second.day()));
     }
 
     /** Se il giorno sta ad almeno {@link #HARD_DAYS_APART} giorni dalle altre dure della settimana. */
@@ -339,12 +384,6 @@ public final class ProgrammeWriter {
             }
         }
         return true;
-    }
-
-    /** La stessa seduta, un altro giorno. */
-    private static PlannedDay on(PlannedDay day, LocalDate other) {
-        return new PlannedDay(other, day.kind(), day.km(), day.reps(), day.repMetres(), day.repPaceSecPerKm(),
-                day.recoverySec(), day.minutes(), day.stations());
     }
 
     /**
@@ -365,69 +404,112 @@ public final class ProgrammeWriter {
         return (double) index / (samePhase.size() - 1);
     }
 
+    /**
+     * One week. The volume follows the ramp, but a loading week never adds more than {@link #GROWTH} to the last one,
+     * the week after a deload starts again from the last loading week ({@link #AFTER_DELOAD}), and a deload is {@link
+     * #DELOAD} of the last loading week.
+     */
     private static WeekProgramme writeOne(RaceGoal goal, CycleWeek week, double position,
-            LocalDate raceOn, ProgrammeSetup setup) {
+            LocalDate raceOn, ProgrammeSetup setup, Carry carry) {
         if (week.isRaceWeek() && raceOn != null && week.contains(raceOn)) {
             return raceWeek(week, raceOn, setup);
         }
+        if (carry.phase != week.phase()) {
+            carry.phase = week.phase();
+            carry.loads = 0;
+        }
         double[] ramp = VOLUME_RAMP.get(week.phase());
         double factor = ramp[0] + (ramp[1] - ramp[0]) * position;
+        if (carry.lastLoad > 0) {
+            factor = Math.min(factor, carry.lastLoad * (week.deload() || carry.afterDeload ? AFTER_DELOAD : GROWTH));
+        }
         if (week.deload()) {
             factor *= DELOAD;
+        } else if (week.phase() != CyclePhase.TAPER) {
+            carry.lastLoad = factor;
         }
 
         BigDecimal weekly = setup.baselineKmPerWeek()
                 .multiply(BigDecimal.valueOf(factor))
                 .multiply(setup.volumeFactor())
                 .setScale(0, RoundingMode.HALF_UP);
+        // The week as planned before the athlete's «less volume»: the quality caps read this, so feedback moves km only.
+        double planned = setup.baselineKmPerWeek().doubleValue() * factor;
 
         List<PlannedDay> days = goal.isEndurance()
-                ? enduranceWeek(goal, week, weekly, setup)
+                ? enduranceWeek(goal, week, weekly, planned, setup, carry)
                 : hybridWeek(week, weekly, setup);
+        if (!week.deload()) {
+            carry.loads++;
+        }
 
         BigDecimal total = days.stream()
                 .map(PlannedDay::km)
                 .filter(km -> km != null)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+        carry.afterDeload = week.deload();
 
         return new WeekProgramme(week, total, days);
     }
 
     // ---------------------------------------------------------------- maratona e mezza
 
-    private static List<PlannedDay> enduranceWeek(RaceGoal goal, CycleWeek week, BigDecimal weekly,
-            ProgrammeSetup setup) {
+    /**
+     * A marathon or half week (20/12): the quality session of the week from {@link RaceSessions}, the long run with a
+     * race-pace finish every other loading week of the build and the peak, and easy runs that are not all alike - a
+     * shorter recovery run the day after a hard one, one run with strides, and in the build and the peak a medium-long
+     * run for who trains on {@link RaceSessions#L3_KM_PER_WEEK} km or more. Which session goes on which day never
+     * depends on the kilometres, so «less volume» keeps the days and the sessions.
+     */
+    private static List<PlannedDay> enduranceWeek(RaceGoal goal, CycleWeek week, BigDecimal weekly, double planned,
+            ProgrammeSetup setup, Carry carry) {
         Map<DayOfWeek, SessionKind> slots = place(enduranceShape(setup.usableDays()), setup);
 
         int flat = setup.baselinePaceSecPerKm();
         int racePace = flat + (goal == RaceGoal.MARATHON ? MARATHON_PACE_OVER_FLAT
                 : HALF_PACE_OVER_FLAT);
+        int easyPace = flat + EASY_OVER_FLAT;
+        int longPace = flat + LONG_OVER_FLAT;
+        int baseline = setup.baselineKmPerWeek().intValue();
 
+        BigDecimal longCeiling = longCeiling(goal, weekly, longPace, carry, week.deload());
         BigDecimal longRun = weekly.multiply(BigDecimal.valueOf(longShare(goal, week.phase())))
                 .setScale(0, RoundingMode.HALF_UP)
-                .min(BigDecimal.valueOf(longestRunKm(goal)))
+                .min(longCeiling)
                 .max(BigDecimal.valueOf(6));
 
-        Intervals quality = enduranceQuality(week.phase(), flat, racePace).easedIf(week.deload());
-        BigDecimal qualityKm = BigDecimal.valueOf(quality.totalKm());
+        RaceSessions.Quality quality = capped(
+                RaceSessions.quality(week.phase(), week.deload(), carry.loads, carry.climb, flat, easyPace),
+                planned, longRun);
+        BigDecimal qualityKm = BigDecimal.valueOf(quality.km()).setScale(1, RoundingMode.HALF_UP);
 
-        long easyRuns = slots.values().stream().filter(kind -> kind == SessionKind.EASY_RUN).count();
-        Split split = split(weekly, longRun, qualityKm, easyRuns,
-                BigDecimal.valueOf(longestRunKm(goal)));
+        Map<DayOfWeek, RunSession> easy = easySessions(slots, week, baseline);
+        Split split = split(weekly, longRun, qualityKm, easy, longDayOf(slots), longCeiling, recoveryCap(easyPace));
         longRun = split.longRun();
-        BigDecimal perEasy = split.perEasy();
+        carry.longs.addLast(longRun);
+        if (carry.longs.size() > 4) {
+            carry.longs.removeFirst();
+        }
+        int finishKm = RaceSessions.finishKm(goal, week.phase(), week.deload(), carry.loads, carry.climb, baseline,
+                longRun.intValue());
+        int strides = easy.containsValue(RunSession.STRIDES) ? RaceSessions.strides(week.deload(), carry.climb) : 0;
 
         List<PlannedDay> days = new ArrayList<>(7);
         for (int i = 0; i < 7; i++) {
             LocalDate day = week.monday().plusDays(i);
             SessionKind kind = slots.get(day.getDayOfWeek());
             days.add(switch (kind == null ? SessionKind.REST : kind) {
-                case LONG_RUN -> PlannedDay.run(day, SessionKind.LONG_RUN, longRun,
-                        flat + LONG_OVER_FLAT);
-                case QUALITY -> PlannedDay.intervals(day, SessionKind.QUALITY, qualityKm,
-                        quality.reps(), quality.metres(), quality.pace(), quality.recovery());
-                case EASY_RUN -> PlannedDay.run(day, SessionKind.EASY_RUN, perEasy,
-                        flat + EASY_OVER_FLAT);
+                case LONG_RUN -> finishKm > 0
+                        ? PlannedDay.longWithFinish(day, longRun, longPace, finishKm * 1000, racePace)
+                        : PlannedDay.run(day, SessionKind.LONG_RUN, RunSession.LONG, longRun, longPace, null);
+                case QUALITY -> PlannedDay.intervals(day, quality.session(), qualityKm, quality.reps(),
+                        quality.metres(), quality.pace(), quality.recovery());
+                case EASY_RUN -> {
+                    RunSession session = easy.get(day.getDayOfWeek());
+                    yield PlannedDay.run(day, SessionKind.EASY_RUN, session, split.easy().get(day.getDayOfWeek()),
+                            session == RunSession.RECOVERY ? easyPace + RECOVERY_SLOWER : easyPace,
+                            session == RunSession.STRIDES ? strides : null);
+                }
                 case STRENGTH -> PlannedDay.gym(day, SessionKind.STRENGTH, 45);
                 default -> PlannedDay.rest(day);
             });
@@ -435,21 +517,156 @@ public final class ProgrammeWriter {
         return List.copyOf(days);
     }
 
+    /** A recovery run is this much slower than an easy one: the guide's «very easy». */
+    private static final int RECOVERY_SLOWER = 15;
+
+    /** A recovery run lasts 45 minutes at most (the guide: 20-45'). */
+    private static final int RECOVERY_MINUTES = 45;
+
+    private static BigDecimal recoveryCap(int easyPace) {
+        return BigDecimal.valueOf(RECOVERY_MINUTES * 60L / (easyPace + RECOVERY_SLOWER));
+    }
+
     /**
-     * La seduta che si misura, per fase.
-     *
-     * <p>Nella base è corta e in soglia: serve a ricordare alle gambe cos'è un passo, non a
-     * spingerle. Nella costruzione si allunga restando in soglia — è il lavoro che fa la maratona.
-     * Nel picco diventa passo gara su frazioni lunghe: a quel punto non si costruisce più niente, si
-     * prova il vestito. Nello scarico resta solo il promemoria.
+     * The week's easy runs named again on the days where they ended up (20/12): {@link #spacedFrom} and {@link #wished}
+     * move a quality session or the long run, and the run after it is not the same day any more. The easy kilometres
+     * are the same, handed out again from the longest - a medium-long run, then easy, strides, the eve of the long
+     * run, recovery - and a
+     * recovery run longer than {@link #RECOVERY_MINUTES} is an easy one.
      */
-    private static Intervals enduranceQuality(CyclePhase phase, int flat, int racePace) {
-        return switch (phase) {
-            case BASE -> new Intervals(4, 1000, flat + THRESHOLD_OVER_FLAT, 90);
-            case BUILD -> new Intervals(6, 1000, flat + THRESHOLD_OVER_FLAT, 90);
-            case PEAK -> new Intervals(5, 2000, racePace, 120);
-            case TAPER -> new Intervals(3, 1000, racePace, 90);
+    static WeekProgramme easyNamed(WeekProgramme week, ProgrammeSetup setup) {
+        List<PlannedDay> days = week.days();
+        if (days.stream().noneMatch(day -> day.kind() == SessionKind.EASY_RUN && day.hasSession())) {
+            return week;
+        }
+        Map<DayOfWeek, SessionKind> slots = new EnumMap<>(DayOfWeek.class);
+        days.stream().filter(day -> !day.isRest()).forEach(day -> slots.put(day.weekday(), day.kind()));
+        Map<DayOfWeek, RunSession> named = easySessions(slots, week.week(), setup.baselineKmPerWeek().intValue());
+        List<BigDecimal> km = days.stream().filter(day -> day.kind() == SessionKind.EASY_RUN).map(PlannedDay::km)
+                .sorted(java.util.Comparator.reverseOrder()).toList();
+        Integer strides = days.stream().filter(day -> day.session() == RunSession.STRIDES).map(PlannedDay::reps)
+                .findFirst().orElse(null);
+        DayOfWeek longDay = longDayOf(slots);
+        List<DayOfWeek> order = named.entrySet().stream()
+                .sorted(java.util.Comparator.comparingDouble((Map.Entry<DayOfWeek, RunSession> run) ->
+                        -weightOn(run, longDay)).thenComparing(Map.Entry::getKey))
+                .map(Map.Entry::getKey)
+                .toList();
+        int easyPace = setup.baselinePaceSecPerKm() + EASY_OVER_FLAT;
+        BigDecimal cap = recoveryCap(easyPace);
+        Map<DayOfWeek, PlannedDay> runs = new EnumMap<>(DayOfWeek.class);
+        for (int i = 0; i < order.size() && i < km.size(); i++) {
+            DayOfWeek day = order.get(i);
+            RunSession session = named.get(day);
+            if (session == RunSession.RECOVERY && km.get(i).compareTo(cap) > 0) {
+                session = RunSession.EASY;
+            }
+            if (session == RunSession.STRIDES && strides == null) {
+                session = RunSession.EASY;
+            }
+            runs.put(day, PlannedDay.run(week.week().monday().plusDays(day.getValue() - 1), SessionKind.EASY_RUN,
+                    session, km.get(i), session == RunSession.RECOVERY ? easyPace + RECOVERY_SLOWER : easyPace,
+                    session == RunSession.STRIDES ? strides : null));
+        }
+        List<PlannedDay> renamed = days.stream().map(day -> runs.getOrDefault(day.weekday(), day)).toList();
+        return renamed.equals(days) ? week : new WeekProgramme(week.week(), week.totalKm(), renamed);
+    }
+
+    /**
+     * The longest the long run may be this week: the race's cap, the share of the week ({@link
+     * #LONGEST_SHARE_OF_WEEK}), the guide's duration at the long-run pace, and {@link #LONG_GROWTH} over the longest of
+     * the last four weeks; in a deload, {@link #DELOAD_LONG} of it.
+     */
+    private static BigDecimal longCeiling(RaceGoal goal, BigDecimal weekly, int longPace, Carry carry,
+            boolean deload) {
+        BigDecimal ceiling = BigDecimal.valueOf(longestRunKm(goal))
+                .min(weekly.multiply(LONGEST_SHARE_OF_WEEK).setScale(0, RoundingMode.HALF_UP));
+        if (longestMinutes(goal) != Integer.MAX_VALUE) {
+            ceiling = ceiling.min(BigDecimal.valueOf(longestMinutes(goal) * 60L / longPace));
+        }
+        BigDecimal recent = carry.longs.stream().max(BigDecimal::compareTo).orElse(null);
+        if (recent != null) {
+            BigDecimal grown = recent.multiply(BigDecimal.valueOf(LONG_GROWTH)).setScale(0, RoundingMode.DOWN)
+                    .max(recent.add(BigDecimal.ONE));
+            ceiling = ceiling.min(grown);
+            if (deload) {
+                ceiling = ceiling.min(recent.multiply(BigDecimal.valueOf(DELOAD_LONG)).setScale(0, RoundingMode.DOWN));
+            }
+        }
+        return ceiling;
+    }
+
+    /**
+     * The quality session within the guide's limits (§6.3): threshold work at most 10% of the week and intervals 8%,
+     * with a floor of 20 minutes and 3 km, and never longer than the long run. Reps come off, never under {@link
+     * RaceSessions.Quality#fewestReps}. Read on the planned week, before «less volume».
+     */
+    private static RaceSessions.Quality capped(RaceSessions.Quality quality, double planned, BigDecimal longRun) {
+        double cap = switch (quality.session()) {
+            case THRESHOLD -> Math.max(planned * .10, 20 * 60d / quality.pace());
+            case INTERVALS -> Math.max(planned * .08, 3);
+            default -> Double.MAX_VALUE;
         };
+        RaceSessions.Quality kept = quality;
+        while (kept.reps() > kept.fewestReps()
+                && (kept.workKm() > cap + 1e-9 || kept.km() > longRun.doubleValue())) {
+            kept = kept.withReps(kept.reps() - 1);
+        }
+        return kept;
+    }
+
+    /**
+     * What each easy run of the week is (20/12). With three easy runs or more, the one the day after the long run is a
+     * recovery run, and with four or more also the one after the quality session. In a loading week of the build or
+     * the peak, for who trains on {@link RaceSessions#L3_KM_PER_WEEK} km a week or more, the easy run farthest from
+     * the long run is a medium-long run: never its eve, since with three easy runs another is always farther. One of
+     * those left closes with strides, the one before the quality session when it can be. The rest are easy.
+     */
+    private static Map<DayOfWeek, RunSession> easySessions(Map<DayOfWeek, SessionKind> slots, CycleWeek week,
+            int baseline) {
+        Map<DayOfWeek, RunSession> easy = new EnumMap<>(DayOfWeek.class);
+        DayOfWeek qualityDay = null;
+        DayOfWeek longDay = null;
+        for (var slot : slots.entrySet()) {
+            if (slot.getValue() == SessionKind.EASY_RUN) {
+                easy.put(slot.getKey(), RunSession.EASY);
+            } else if (slot.getValue() == SessionKind.QUALITY) {
+                qualityDay = slot.getKey();
+            } else if (slot.getValue() == SessionKind.LONG_RUN) {
+                longDay = slot.getKey();
+            }
+        }
+        // With one or two easy runs they carry the week's volume: neither is short enough to be a recovery run.
+        if (easy.size() >= 3 && longDay != null && easy.containsKey(longDay.plus(1))) {
+            easy.put(longDay.plus(1), RunSession.RECOVERY);
+        }
+        if (easy.size() >= 4 && qualityDay != null && easy.containsKey(qualityDay.plus(1))) {
+            easy.put(qualityDay.plus(1), RunSession.RECOVERY);
+        }
+        boolean medium = easy.size() >= 3 && !week.deload() && baseline >= RaceSessions.L3_KM_PER_WEEK
+                && (week.phase() == CyclePhase.BUILD || week.phase() == CyclePhase.PEAK);
+        if (medium && longDay != null) {
+            DayOfWeek from = longDay;
+            easy.entrySet().stream().filter(run -> run.getValue() == RunSession.EASY)
+                    .map(Map.Entry::getKey)
+                    .max(java.util.Comparator.comparingInt((DayOfWeek day) -> apart(day, from))
+                            .thenComparing(java.util.Comparator.reverseOrder()))
+                    .ifPresent(day -> easy.put(day, RunSession.MEDIUM));
+        }
+        DayOfWeek strides = qualityDay != null && easy.get(qualityDay.minus(1)) == RunSession.EASY
+                ? qualityDay.minus(1)
+                : easy.entrySet().stream().filter(run -> run.getValue() == RunSession.EASY)
+                        .map(Map.Entry::getKey).findFirst().orElse(null);
+        if (strides != null) {
+            easy.put(strides, RunSession.STRIDES);
+        }
+        return easy;
+    }
+
+    /** How many days lie between two weekdays, the shorter way round the week. */
+    private static int apart(DayOfWeek one, DayOfWeek other) {
+        int days = Math.abs(one.getValue() - other.getValue());
+        return Math.min(days, 7 - days);
     }
 
     /**
@@ -501,7 +718,7 @@ public final class ProgrammeWriter {
                 .max(BigDecimal.valueOf(5));
 
         long easyRuns = slots.values().stream().filter(kind -> kind == SessionKind.EASY_RUN).count();
-        Split split = split(weekly, hasLong ? longRun : BigDecimal.ZERO, compromisedKm, easyRuns,
+        Split split = hyroxSplit(weekly, hasLong ? longRun : BigDecimal.ZERO, compromisedKm, easyRuns,
                 BigDecimal.valueOf(longestRunKm(RaceGoal.HYROX)));
         longRun = split.longRun();
         BigDecimal perEasy = split.perEasy();
@@ -689,7 +906,7 @@ public final class ProgrammeWriter {
      * la sua forma può contenere, e insistere vorrebbe dire rimettere i chilometri proprio dove non
      * ci stavano.
      */
-    private static Split split(BigDecimal weekly, BigDecimal longRun, BigDecimal fixedKm,
+    private static Split hyroxSplit(BigDecimal weekly, BigDecimal longRun, BigDecimal fixedKm,
             long easyRuns, BigDecimal longestAllowed) {
         BigDecimal ceilingForLong = longestAllowed.min(
                 weekly.multiply(LONGEST_SHARE_OF_WEEK).setScale(0, RoundingMode.HALF_UP));
@@ -703,7 +920,7 @@ public final class ProgrammeWriter {
             */
             BigDecimal left = weekly.subtract(longRun).subtract(fixedKm);
             BigDecimal grown = left.signum() > 0 ? longRun.add(left) : longRun;
-            return new Split(grown.min(ceilingForLong).max(BigDecimal.ZERO), BigDecimal.ZERO);
+            return new Split(grown.min(ceilingForLong).max(BigDecimal.ZERO), BigDecimal.ZERO, Map.of());
         }
         BigDecimal left = weekly.subtract(longRun).subtract(fixedKm);
         // Il tetto della gara vale per QUALUNQUE corsa, non solo per quella chiamata "lungo". Senza,
@@ -721,13 +938,80 @@ public final class ProgrammeWriter {
         BigDecimal grownLong = spare.signum() > 0
                 ? longRun.add(spare).min(ceilingForLong)
                 : longRun;
-        return new Split(grownLong.max(BigDecimal.ZERO), perEasy);
+        return new Split(grownLong.max(BigDecimal.ZERO), perEasy, Map.of());
     }
 
     /** Un fondo facile non passa i tre quarti del lungo, se no non è più un fondo facile. */
     private static final BigDecimal EASY_SHARE_OF_LONG = new BigDecimal("0.75");
 
-    private record Split(BigDecimal longRun, BigDecimal perEasy) {
+    /**
+     * The marathon and half split (20/12): the easy kilometres shared by weight - a recovery run 0.7, a run with
+     * strides 0.9, a medium-long run 1.4, an easy run 1 and 0.8 on the eve of the long run - each between 4 km and three quarters of the long run, a
+     * recovery run within {@link #RECOVERY_MINUTES}, and what is left back to the long run up to its ceiling, in whole
+     * kilometres, as in {@link #hyroxSplit}.
+     */
+    private static Split split(BigDecimal weekly, BigDecimal longRun, BigDecimal qualityKm,
+            Map<DayOfWeek, RunSession> easy, DayOfWeek longDay, BigDecimal longCeiling, BigDecimal recoveryCap) {
+        BigDecimal left = weekly.subtract(longRun).subtract(qualityKm);
+        BigDecimal ceilingForLong = longCeiling.max(longRun);
+        if (easy.isEmpty()) {
+            BigDecimal grown = left.signum() > 0 ? longRun.add(left) : longRun;
+            return new Split(grown.min(ceilingForLong).setScale(0, RoundingMode.DOWN), BigDecimal.ZERO, Map.of());
+        }
+        BigDecimal ceiling = longRun.multiply(EASY_SHARE_OF_LONG).setScale(0, RoundingMode.HALF_UP)
+                .max(BigDecimal.valueOf(4));
+        Map<DayOfWeek, BigDecimal> km = new EnumMap<>(DayOfWeek.class);
+        BigDecimal pool = left.max(BigDecimal.ZERO);
+        double weights = easy.entrySet().stream().mapToDouble(run -> weightOn(run, longDay)).sum();
+        // Recovery runs first, within their minutes; what they do not take goes to the other easy runs.
+        for (var run : easy.entrySet()) {
+            if (run.getValue() == RunSession.RECOVERY) {
+                km.put(run.getKey(), shareOf(pool, weightOn(run, longDay) / weights, ceiling.min(recoveryCap)));
+            }
+        }
+        BigDecimal rest = pool.subtract(km.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add));
+        double others = easy.entrySet().stream().filter(run -> run.getValue() != RunSession.RECOVERY)
+                .mapToDouble(run -> weightOn(run, longDay)).sum();
+        for (var run : easy.entrySet()) {
+            if (run.getValue() != RunSession.RECOVERY) {
+                km.put(run.getKey(), shareOf(rest.max(BigDecimal.ZERO), weightOn(run, longDay) / others, ceiling));
+            }
+        }
+        BigDecimal spare = left.subtract(km.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add));
+        BigDecimal grown = spare.signum() > 0 ? longRun.add(spare).min(ceilingForLong) : longRun;
+        return new Split(grown.setScale(0, RoundingMode.DOWN), BigDecimal.ZERO, km);
+    }
+
+    /** An easy run's share of the kilometres, whole, between 4 km and {@code ceiling}. */
+    private static BigDecimal shareOf(BigDecimal pool, double share, BigDecimal ceiling) {
+        return pool.multiply(BigDecimal.valueOf(share)).setScale(0, RoundingMode.HALF_UP)
+                .max(BigDecimal.valueOf(4)).min(ceiling.max(BigDecimal.valueOf(4)));
+    }
+
+    /** An easy run's weight on its day: the eve of the long run is lighter, 0.8, so the long run starts fresh. */
+    private static double weightOn(Map.Entry<DayOfWeek, RunSession> run, DayOfWeek longDay) {
+        boolean eve = longDay != null && run.getKey() == longDay.minus(1) && run.getValue() == RunSession.EASY;
+        return eve ? .8 : weightOf(run.getValue());
+    }
+
+    private static DayOfWeek longDayOf(Map<DayOfWeek, SessionKind> slots) {
+        return slots.entrySet().stream().filter(slot -> slot.getValue() == SessionKind.LONG_RUN)
+                .map(Map.Entry::getKey).findFirst().orElse(null);
+    }
+
+    private static double weightOf(RunSession session) {
+        return switch (session) {
+            case RECOVERY -> .7;
+            case STRIDES -> .9;
+            case MEDIUM -> 1.4;
+            default -> 1;
+        };
+    }
+
+    private record Split(BigDecimal longRun, BigDecimal perEasy, Map<DayOfWeek, BigDecimal> easy) {
+        Split {
+            easy = easy == null ? null : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(easy));
+        }
     }
 
     /**

@@ -1456,8 +1456,7 @@ public class PlanCalendar {
             if (movedTo == null || !day.day().equals(movedTo)) {
                 return day;
             }
-            return new PlannedDay(movedTo, moved.kind(), moved.km(), moved.reps(), moved.repMetres(),
-                    moved.repPaceSecPerKm(), moved.recoverySec(), moved.minutes(), moved.stations());
+            return moved.on(movedTo);
         }
     }
 
@@ -1600,8 +1599,29 @@ public class PlanCalendar {
         };
     }
 
-    /** La nota di una giornata del blocco, con le parole del catalogo dei piani. */
+    /**
+     * La nota di una giornata del blocco, con le parole del catalogo dei piani. A marathon or half day says its session
+     * (20/12): the threshold in minutes, the fartlek, the hills, the strides, the recovery and medium-long runs and the
+     * long run with a race-pace finish; before, every quality day was written as intervals and every easy run alike.
+     */
     private String noteFor(RaceGoal goal, PlannedDay day, Locale locale) {
+        if (day.hasSession()) {
+            return switch (day.session()) {
+                case EASY -> note(PlanWriter.Workout.RUN_EASY, List.of(day.km(), day.pace()), locale);
+                case RECOVERY -> note(PlanWriter.Workout.RUN_RECOVERY, List.of(day.km(), day.pace()), locale);
+                case MEDIUM -> note(PlanWriter.Workout.RUN_MEDIUM, List.of(day.km(), day.pace()), locale);
+                case STRIDES -> note(PlanWriter.Workout.RUN_STRIDES, List.of(day.km(), day.pace(), day.reps()), locale);
+                case LONG -> note(PlanWriter.Workout.RUN_LONG, List.of(day.km(), day.pace()), locale);
+                case LONG_FINISH -> note(PlanWriter.Workout.RUN_LONG_FINISH, List.of(day.km(), day.pace(),
+                        day.finishKm(), day.finishPace()), locale);
+                case THRESHOLD -> note(PlanWriter.Workout.RUN_THRESHOLD, List.of(day.reps(), day.repMinutes(),
+                        day.pace(), day.recoverySec()), locale);
+                case INTERVALS -> note(PlanWriter.Workout.RUN_INTERVALS, List.of(day.reps(),
+                        metres(day.repMetres()), day.pace(), day.recoverySec()), locale);
+                case FARTLEK -> note(PlanWriter.Workout.RUN_FARTLEK, List.of(day.reps(), day.pace()), locale);
+                case HILLS -> note(PlanWriter.Workout.RUN_HILLS, List.of(day.reps()), locale);
+            };
+        }
         return switch (day.kind()) {
             case EASY_RUN -> note(PlanWriter.Workout.RUN_EASY, List.of(day.km(), day.pace()), locale);
             case LONG_RUN -> note(PlanWriter.Workout.RUN_LONG, List.of(day.km(), day.pace()), locale);

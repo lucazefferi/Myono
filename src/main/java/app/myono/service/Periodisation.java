@@ -62,7 +62,8 @@ public final class Periodisation {
     private static final double BUILD_SHARE = .55;
 
     /**
-     * Sotto le tre settimane una fase non puo' avere uno scarico.
+     * Sotto le tre settimane una fase non puo' avere uno scarico; since 20/12 the shortest cycle with one, and the
+     * shortest span of base and build that has one.
      *
      * <p>Una fase di due settimane che ne scarica una ha caricato una settimana sola: non e' una fase
      * di allenamento, e' una settimana con un contorno.
@@ -132,25 +133,40 @@ public final class Periodisation {
     }
 
     /**
-     * L'ultima settimana della base e l'ultima della costruzione si scaricano.
+     * Whether a week of the base or the build is a deload: every three or four weeks, and always the last week before
+     * the peak (20/12, the guide's 3:1 and 2:1 cycles).
      *
-     * <p>ALLA FINE DELLA FASE E NON OGNI QUATTRO SETTIMANE, che era la prima stesura. Contate a
-     * quattro, in un blocco da dodici lo scarico cadeva sulla settimana 4 — cioe' sulla prima
-     * settimana di accumulo, quella in cui il carico deve salire — e l'etichetta in home avrebbe detto
-     * "scarico" nel punto in cui l'esempio dell'atleta dice "Settimana 4 di 12: Accumulo Volume". Alla
-     * fine della fase invece lo scarico fa quello per cui esiste: chiude un blocco e prepara il
-     * gradino successivo.
+     * <p>Until then only the last week of the base and the last of the build were deloads, so a 20-week marathon ran
+     * seven loading weeks in a row - the guide allows four at most. The base and the build are now one span cut into
+     * cycles of three or four weeks, the shorter first, each closed by a deload: twelve weeks still deload on 3 and
+     * 6, and «Settimana 4 di 12: Accumulo volume» is still a loading week. A span of five is one cycle (four loads
+     * and a deload): cut in two, it would end with one loading week and a deload. Below three weeks there is none.
      *
-     * <p>Nel picco e nello scarico non ce n'e' nessuno: il primo e' troppo corto per spezzarlo, il
-     * secondo e' gia' tutto una discesa.
+     * <p>Nel picco e nello scarico non ce n'e' nessuno: il primo e' troppo corto per spezzarlo, il secondo e' gia'
+     * tutto una discesa.
      */
     private static boolean isDeload(int number, CyclePhase phase, int base, int build) {
-        return switch (phase) {
-            case BASE -> base >= SHORTEST_PHASE_WITH_A_DELOAD && number == base;
-            case BUILD -> build >= SHORTEST_PHASE_WITH_A_DELOAD && number == base + build;
-            case PEAK, TAPER -> false;
-        };
+        int span = base + build;
+        if ((phase != CyclePhase.BASE && phase != CyclePhase.BUILD) || span < SHORTEST_PHASE_WITH_A_DELOAD) {
+            return false;
+        }
+        int cycles = (span + LONGEST_CYCLE - 1) / LONGEST_CYCLE;
+        while (cycles > 1 && span / cycles < SHORTEST_PHASE_WITH_A_DELOAD) {
+            cycles--;
+        }
+        // Cycles as even as they can be, the shorter first: the ends of the cycles are the deloads.
+        int end = 0;
+        for (int cycle = 0; cycle < cycles; cycle++) {
+            end += span / cycles + (cycle >= cycles - span % cycles ? 1 : 0);
+            if (number == end) {
+                return true;
+            }
+        }
+        return false;
     }
+
+    /** The longest cycle: three loading weeks and a deload. */
+    private static final int LONGEST_CYCLE = 4;
 
     /**
      * Quante settimane puo' prendersi una fase che ne vorrebbe {@code wanted}, su un blocco lungo

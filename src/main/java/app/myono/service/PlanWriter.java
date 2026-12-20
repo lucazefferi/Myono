@@ -421,6 +421,12 @@ public final class PlanWriter {
         RUN_HILLS(SportType.RUNNING, SessionKind.QUALITY, true),
         /** An easy run closed by strides (16/12): every other week in place of the first easy run. */
         RUN_STRIDES(SportType.RUNNING, SessionKind.EASY_RUN, false),
+        /** A very easy run the day after a hard one: marathon and half blocks only (20/12). */
+        RUN_RECOVERY(SportType.RUNNING, SessionKind.EASY_RUN, false),
+        /** The week's second longest run, easy: marathon and half blocks only (20/12). */
+        RUN_MEDIUM(SportType.RUNNING, SessionKind.EASY_RUN, false),
+        /** The long run with its last kilometres at race pace: marathon and half blocks only (20/12). */
+        RUN_LONG_FINISH(SportType.RUNNING, SessionKind.LONG_RUN, false),
         RUN_STRENGTH(SportType.STRENGTH, SessionKind.STRENGTH, false),
         SWIM_EASY(SportType.SWIMMING, null, false),
         SWIM_LONG(SportType.SWIMMING, null, false),
@@ -939,6 +945,8 @@ public final class PlanWriter {
         return switch (workout) {
             case RUN_EASY -> run(day, workout, sport, km(perSession(spec) * f * 0.9, 3, 25),
                     spec.flatPace() + EASY_OFFSET);
+            // Written by ProgrammeWriter for marathon and half blocks only (20/12): no rotation here picks them.
+            case RUN_RECOVERY, RUN_MEDIUM, RUN_LONG_FINISH -> throw new IllegalStateException(workout + " is a race block's");
             case RUN_LONG -> run(day, workout, sport, km(Math.min(perSession(spec) * f * 1.6,
                     spec.weeklyKm().doubleValue() * f * 0.45), 5, 30), spec.flatPace() + LONG_OFFSET);
             case RUN_THRESHOLD -> {

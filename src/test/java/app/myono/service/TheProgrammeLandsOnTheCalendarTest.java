@@ -355,7 +355,7 @@ class TheProgrammeLandsOnTheCalendarTest {
     }
 
     @Test
-    @DisplayName("ripianificare dall'ottava settimana di venti: il carico riparte da quello iniziale, picco e scarico restano")
+    @DisplayName("ripianificare dall'ottava settimana di venti: il carico riparte da quello iniziale, picco e scarico non salgono")
     void replanningStartsTheBlockAgain() {
         MacroCycle cycle = open(20);
         LocalDate eighth = TODAY.plusWeeks(8);
@@ -368,10 +368,16 @@ class TheProgrammeLandsOnTheCalendarTest {
         assertThat(again).allSatisfy(one -> assertThat(one.getPlannedOn()).isAfterOrEqualTo(eighth));
         assertThat(kmOfTheWeek(again, eighth)).as("51 km diventano 40, quelli della prima settimana")
                 .isEqualByComparingTo(kmOfTheWeek(was, TODAY)).isLessThan(kmOfTheWeek(was, eighth));
-        for (int week = 14; week < 20; week++) {
-            assertThat(kmOfTheWeek(again, TODAY.plusWeeks(week))).as("picco e scarico, settimana %d", week + 1)
-                    .isEqualByComparingTo(kmOfTheWeek(was, TODAY.plusWeeks(week)));
+        // Since 20/12 a week grows 10% at most (ProgrammeWriter.GROWTH): from the first week's load the peak is not
+        // reached in one jump, so the peak is never above what it was, and the taper stays below it.
+        BigDecimal peak = BigDecimal.ZERO;
+        BigDecimal peakWas = BigDecimal.ZERO;
+        for (int week = 14; week < 17; week++) {
+            peak = peak.max(kmOfTheWeek(again, TODAY.plusWeeks(week)));
+            peakWas = peakWas.max(kmOfTheWeek(was, TODAY.plusWeeks(week)));
         }
+        assertThat(peak).as("il picco").isLessThanOrEqualTo(peakWas);
+        assertThat(kmOfTheWeek(again, TODAY.plusWeeks(18))).as("lo scarico sotto il picco").isLessThan(peak);
         assertThat(cycle.periodisedFrom()).isEqualTo(eighth);
         assertThat(cycle.getStartedOn()).as("il piano è nato lo stesso giorno").isEqualTo(TODAY);
         verify(agenda).findByUserIdAndMacroCycleIdAndPlannedOnGreaterThanEqual(ATHLETE, cycle.getId(), eighth);

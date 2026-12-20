@@ -66,6 +66,7 @@ class APlannedSessionGetsItsCardTest {
             Map.entry(PlanWriter.Workout.RUN_FARTLEK, new Object[] {10, "4:25"}),
             Map.entry(PlanWriter.Workout.RUN_HILLS, new Object[] {8}),
             Map.entry(PlanWriter.Workout.RUN_STRIDES, new Object[] {new BigDecimal("7.5"), "5:55", 6}),
+            Map.entry(PlanWriter.Workout.RUN_LONG_FINISH, new Object[] {new BigDecimal("24"), "6:10", 8, "5:25"}),
             Map.entry(PlanWriter.Workout.SWIM_EASY, new Object[] {"1.500", "2:05"}),
             Map.entry(PlanWriter.Workout.SWIM_LONG, new Object[] {"2.000", "2:10"}),
             Map.entry(PlanWriter.Workout.SWIM_TECHNIQUE, new Object[] {"1.200"}),
@@ -147,6 +148,24 @@ class APlannedSessionGetsItsCardTest {
         });
         assertThat(rows.get(1).getSets().get(0).getRecovery()).isEqualTo("1:00");
         assertThat(rows.get(2).getSets()).singleElement().satisfies(set -> assertThat(set.getAmount()).isEqualTo("10:00"));
+    }
+
+    /** 20/12: the long run with a race-pace finish is its two parts, and a recovery or medium-long run starts live. */
+    @Test
+    @DisplayName("il lungo con finale: 16 km al passo del lungo, poi 8 al passo gara")
+    void theLongRunWithAFinishIsTwoParts() {
+        PlannedSessionCards.Read read = reader.read(note(PlanWriter.Workout.RUN_LONG_FINISH, Locale.ITALIAN,
+                new BigDecimal("24"), "6:10", 8, "5:25")).orElseThrow();
+        assertThat(read.workout()).isEqualTo(PlanWriter.Workout.RUN_LONG_FINISH);
+        List<PlanBlocksForm.BlockRow> rows = reader.rows(read, SportType.RUNNING, Locale.ITALIAN);
+        assertThat(rows).hasSize(2);
+        assertThat(rows.get(0).getSets()).singleElement().satisfies(set -> assertThat(set.getTarget()).isEqualTo("6:10/km"));
+        assertThat(rows.get(1).getSets()).singleElement().satisfies(set -> assertThat(set.getTarget()).isEqualTo("5:25/km"));
+        for (PlanWriter.Workout easy : List.of(PlanWriter.Workout.RUN_RECOVERY, PlanWriter.Workout.RUN_MEDIUM)) {
+            PlannedSessionCards.Read run = reader.read(note(easy, Locale.ITALIAN, new BigDecimal("8"), "6:25")).orElseThrow();
+            assertThat(run.workout()).isEqualTo(easy);
+            assertThat(reader.rows(run, SportType.RUNNING, Locale.ITALIAN)).isEmpty();
+        }
     }
 
     @Test
