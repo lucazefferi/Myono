@@ -140,39 +140,69 @@ final class RaceSessions {
 
     /** How many strides the week's easy run with strides closes with; one rung each loading week that has them. */
     static int strides(boolean deload, Climb climb) {
-        int count = STRIDES[clamp(deload ? climb.strides - 1 : climb.strides, STRIDES.length)];
+        int count = stridesAt(deload ? climb.strides - 1 : climb.strides);
         climb.strides += deload ? 0 : 1;
         return count;
     }
 
-    private static Quality threshold(Climb climb, int rung, int flat, int easyPace, boolean climbs) {
+    // The ladders read by rung (20/12): PlanWriter climbs them for the general plans, on its own paces.
+
+    /** The strides at a rung of the ladder. */
+    static int stridesAt(int rung) {
+        return STRIDES[clamp(rung, STRIDES.length)];
+    }
+
+    /** The minutes of each threshold rep at a rung. */
+    static int thresholdMinutes(int rung) {
+        return THRESHOLD[clamp(rung, THRESHOLD.length)][1];
+    }
+
+    /** The threshold session at a rung: minutes become metres at the pace, to the nearest 10 m. */
+    static Quality thresholdAt(int rung, int pace, int easyPace) {
         int[] step = THRESHOLD[clamp(rung, THRESHOLD.length)];
-        climb.threshold += climbs ? 1 : 0;
-        int pace = flat + THRESHOLD_OVER_FLAT;
-        // Minutes become metres at the pace, to the nearest 10 m: the programme counts kilometres.
         int metres = (int) Math.round(step[1] * 60_000d / pace / 10) * 10;
         int recovery = step[1] <= 5 ? 60 : step[1] <= 8 ? 90 : step[1] <= 12 ? 120 : 150;
         return new Quality(RunSession.THRESHOLD, step[0], metres, pace, recovery, easyPace);
     }
 
-    private static Quality intervals(Climb climb, int rung, int flat, int easyPace, boolean climbs) {
+    /** The intervals at a rung, with a longer recovery for longer reps. */
+    static Quality intervalsAt(int rung, int pace, int easyPace) {
         int[] step = INTERVALS[clamp(rung, INTERVALS.length)];
-        climb.intervals += climbs ? 1 : 0;
         int recovery = step[1] <= 400 ? 90 : step[1] <= 800 ? 120 : step[1] <= 1200 ? 150 : 180;
-        return new Quality(RunSession.INTERVALS, step[0], step[1], flat + INTERVALS_OVER_FLAT, recovery, easyPace);
+        return new Quality(RunSession.INTERVALS, step[0], step[1], pace, recovery, easyPace);
+    }
+
+    /** The hills at a rung: 60" uphill, about 200 m of work each. */
+    static Quality hillsAt(int rung, int pace, int easyPace) {
+        return new Quality(RunSession.HILLS, HILLS[clamp(rung, HILLS.length)], 200, pace, 90, easyPace);
+    }
+
+    /** The fartlek at a rung: the fast minute in metres at its pace. */
+    static Quality fartlekAt(int rung, int pace, int easyPace) {
+        return new Quality(RunSession.FARTLEK, FARTLEK[clamp(rung, FARTLEK.length)], (int) Math.round(60_000d / pace),
+                pace, 60, easyPace);
+    }
+
+    private static Quality threshold(Climb climb, int rung, int flat, int easyPace, boolean climbs) {
+        climb.threshold += climbs ? 1 : 0;
+        return thresholdAt(rung, flat + THRESHOLD_OVER_FLAT, easyPace);
+    }
+
+    private static Quality intervals(Climb climb, int rung, int flat, int easyPace, boolean climbs) {
+        climb.intervals += climbs ? 1 : 0;
+        return intervalsAt(rung, flat + INTERVALS_OVER_FLAT, easyPace);
     }
 
     private static Quality hills(Climb climb, boolean climbs, int flat, int easyPace) {
-        int reps = HILLS[clamp(climbs ? climb.hills : climb.hills - 1, HILLS.length)];
+        Quality hills = hillsAt(climbs ? climb.hills : climb.hills - 1, flat + HILLS_OVER_FLAT, easyPace);
         climb.hills += climbs ? 1 : 0;
-        return new Quality(RunSession.HILLS, reps, 200, flat + HILLS_OVER_FLAT, 90, easyPace);
+        return hills;
     }
 
     private static Quality fartlek(Climb climb, boolean climbs, int flat, int easyPace) {
-        int reps = FARTLEK[clamp(climbs ? climb.fartlek : climb.fartlek - 1, FARTLEK.length)];
+        Quality fartlek = fartlekAt(climbs ? climb.fartlek : climb.fartlek - 1, flat + FARTLEK_OVER_FLAT, easyPace);
         climb.fartlek += climbs ? 1 : 0;
-        int pace = flat + FARTLEK_OVER_FLAT;
-        return new Quality(RunSession.FARTLEK, reps, (int) Math.round(60_000d / pace), pace, 60, easyPace);
+        return fartlek;
     }
 
     /** A rung inside its ladder: the first before any was climbed, the last once all are. */
