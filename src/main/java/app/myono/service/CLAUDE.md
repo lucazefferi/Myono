@@ -296,6 +296,10 @@ reason, and that the value is derived from those texts rather than written down.
 
 ## Il dominio
 
+**Le regole di un piano di corsa seguono la guida** (20/12): `docs/prodotto/allenamento/GUIDA-CORSA.md` dice progressioni,
+scale delle sedute, scarico e rientri. Chi cambia `PlanWriter`, `RaceSessions`, `ProgrammeWriter` o `Periodisation` la legge
+prima; dove il codice se ne discosta, il perché va in `docs/DECISIONI.md`, e le regole le decide Davide.
+
 **Un'eliminazione che chiede l'atleta passa dal Cestino** (20/11, `TrashService`): un allenamento, un pasto, una scheda, il piano
 alimentare si copiano e poi si eliminano come prima, e per trenta giorni si ripristinano. Una strada nuova con cui l'atleta elimina
 una di queste chiama `TrashService.throwAway*`, non il `delete` del servizio; un'eliminazione che non chiede l'atleta (un doppio

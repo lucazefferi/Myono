@@ -44,6 +44,11 @@ Due cose non stanno qui, perché sono istruzioni per chi lavora e non documenti 
 | [`ALLENAMENTI-IN-ESECUZIONE.md`](prodotto/ALLENAMENTI-IN-ESECUZIONE.md) | le sedute registrate dal vivo nell'app: la corsa, il trail e la bici col GPS del telefono (lotto 1), poi ripetute, Hyrox e CrossFit |
 | [`maschere/`](prodotto/maschere/README.md) | le maschere della cartolina da condividere, e come si rigenerano |
 | [`pitch/`](prodotto/pitch/README.md) | il deck di presentazione |
+| [`allenamento/`](prodotto/allenamento/README.md) | la guida all'allenamento (20/12), la base da cui partono i piani: cosa c'è in ogni file e per chi, e perché l'app non la legge da sola |
+| [`allenamento/GUIDA-CORSA.md`](prodotto/allenamento/GUIDA-CORSA.md) | la guida completa della corsa: livelli dell'atleta, zone, sedute, progressioni, scarico, rientri, periodizzazione, metodi, test, metriche, condizioni; le regole di `PlanWriter`, `RaceSessions` e `ProgrammeWriter` la seguono |
+| [`allenamento/CORE.md`](prodotto/allenamento/CORE.md) | il nucleo corto comune a tutte le discipline, scritto per il modello |
+| [`allenamento/MODULO-CORSA.md`](prodotto/allenamento/MODULO-CORSA.md) | il modulo della corsa da affiancare al nucleo: zone, sedute, limiti, preset |
+| [`allenamento/TEMPLATE-MODULO.md`](prodotto/allenamento/TEMPLATE-MODULO.md) | come si scrive il modulo di un'altra disciplina |
 
 **Il lavoro** — `docs/lavoro/`, registri
 
