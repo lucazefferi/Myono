@@ -818,6 +818,9 @@ informativo senza vendor lock-in.
   > piene le passate, segnata quella di adesso), e la settimana in tre caselle, palestre, corse e km (`ProgrammeService.glance`).
   > Il «+» di un giorno libero sta al posto del cerchio. Il mese resta una carta sua sulla pagina
   > di un piano (`docs/DECISIONI.md`, 2026-12-19 (6)).
+  > **[v4.833] (2026-12-20)** **Cartolina**: il campo del titolo è largo quanto il vassoio (lo stringeva a 68 pixel una regola
+  > delle storie del feed), e titolo, numeri e sagome si stringono fino a un quinto della loro misura, non più a metà
+  > (`docs/DECISIONI.md`, 2026-12-20 (4)).
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
   cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import, e dal 29/10 anche a un check-up,
   ai passi e al sonno arrivati dal telefono, a un pasto e agli obiettivi dei pasti [v4.299].

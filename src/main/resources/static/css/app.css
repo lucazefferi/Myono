@@ -23835,7 +23835,9 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .stories { display: flex; gap: 16px; overflow-x: auto; margin: -4px -4px 0; padding: 0 4px 16px; scrollbar-width: none; }
 .stories::-webkit-scrollbar { display: none; }
 .story { flex: none; display: grid; justify-items: center; gap: 4px; width: 68px; color: var(--ink); text-decoration: none; font-size: 12px; }
-.story-name { max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mut); }
+/* Con `.story` davanti: `.story-name` da solo stringeva a 68 pixel anche il campo del titolo della cartolina, che ha la stessa
+   classe (Luca, 20/12: «il box del titolo è troppo piccolo»). */
+.story .story-name { max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mut); }
 .story.is-new .story-name { color: var(--ink); }
 .story-ring { display: block; width: 68px; height: 68px; border-radius: 50%; padding: 4px; background: rgba(255, 255, 255, .14); }
 .story.is-new .story-ring { background: conic-gradient(from 200deg, var(--accent), var(--accent-2), var(--accent)); }

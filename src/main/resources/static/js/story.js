@@ -247,6 +247,13 @@
   var FOTO = "foto";
   var FOTO_MIN = 0.5;
   var FOTO_MAX = 4;
+  /*
+   * Quanto si stringono e si ingrandiscono i pezzi, con due dita o con la rotella. Fino al 20/12 non scendevano sotto la meta'
+   * (Luca: «gli elementi sono ridimensionabili fino a un certo punto poi si blocca, devono poter essere messi anche più
+   * piccoli»): ora fino a un quinto, che sulla cartolina e' ancora una scritta che si legge.
+   */
+  var PEZZO_MIN = 0.2;
+  var PEZZO_MAX = 3;
   var spostamenti = nuoviSpostamenti();
   /*
    * La foto si sposta e si ingrandisce come le scritte (Luca, 12/10, cerchiandosi nella foto: «anche le foto della card devono
@@ -2123,7 +2130,7 @@
       if (preso.pizzico && secondo) {
         var q2 = punto(secondo.clientX, secondo.clientY);
         var m = { x: (p.x + q2.x) / 2, y: (p.y + q2.y) / 2 };
-        o.s = sameSizeAs(preso, Math.max(0.5, Math.min(3, preso.pizzico.s0 * Math.hypot(p.x - q2.x, p.y - q2.y)
+        o.s = sameSizeAs(preso, Math.max(PEZZO_MIN, Math.min(PEZZO_MAX, preso.pizzico.s0 * Math.hypot(p.x - q2.x, p.y - q2.y)
             / preso.pizzico.d0)));
         o.x = preso.pizzico.o0.x + m.x - preso.pizzico.m0.x;
         o.y = preso.pizzico.o0.y + m.y - preso.pizzico.m0.y;
@@ -2349,7 +2356,7 @@
       }
       e.preventDefault();
       var o = spostamenti[nome];
-      o.s = Math.max(0.5, Math.min(3, o.s * (e.deltaY < 0 ? 1.06 : 1 / 1.06)));
+      o.s = Math.max(PEZZO_MIN, Math.min(PEZZO_MAX, o.s * (e.deltaY < 0 ? 1.06 : 1 / 1.06)));
       posa(nome);
       cestinati();
       // Quando la rotella si ferma la tela si riscrive alla misura nuova.

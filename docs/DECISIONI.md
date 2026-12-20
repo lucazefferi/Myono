@@ -1213,6 +1213,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-20 (1) — Home: il check-up da fare è un avviso, niente invito sotto le tessere, condizione e «Bruciate oggi» senza scatola; il magenta torna pieno; il battito a medie
 - 2026-12-20 (2) — «Bruciate oggi»: una linea sui giorni chiusi al posto delle sette colonne
 - 2026-12-20 (3) — La scritta su un bottone pieno è nell'altro colore della tavolozza, scurito o schiarito
+- 2026-12-20 (4) — Cartolina: il campo del titolo torna largo, e i pezzi si stringono fino a un quinto
 
 ### Mobile e integrazioni
 
@@ -63401,3 +63402,19 @@ rosa non si leggeva.
 - Restano bianchi i colori fissi: il rosso delle conferme che tolgono, il numero scelto dello storico, i tre bottoni di
   «Com'è adesso?». `GalassiaTest.theFillsAreGlass` lo chiede alla cascata.
 
+## 2026-12-20 (4) — Cartolina: il campo del titolo torna largo, e i pezzi si stringono fino a un quinto
+
+**Cosa c'era.** Luca, 20/12, con la cattura del campo che mostrava «‹800» di «4x800»: *«Il box del titolo è troppo piccolo,
+inoltre gli elementi sono ridimensionabili fino a un certo punto poi si blocca, devono poter essere messi anche più piccoli»*.
+Il campo del titolo porta la classe `story-name`, e le storie del feed (14/12) hanno aggiunto una regola `.story-name` con
+`max-width: 68px` per il nome sotto la faccia: valeva anche per il campo, che a 360 restava largo 68 pixel. I pezzi (titolo,
+numeri, sagome) non scendevano sotto 0,5 della loro misura, con due dita e con la rotella.
+
+**Cosa fa adesso.**
+- La regola del feed ha `.story` davanti, e una prova rifiuta ogni regola su `.story-name` che non dica se parla del feed o
+  della cartolina (`TheStoryTitleAndPiecesSizeTest`).
+- I pezzi vanno da 0,2 a 3 (`PEZZO_MIN`, `PEZZO_MAX` in `story.js`, una costante per tutti e due i gesti); la foto resta da
+  0,5 a 4.
+
+**Cosa non si fa.** Le due classi non si rinominano: il nome del feed e il campo restano `story-name`, separati dal
+contenitore.
