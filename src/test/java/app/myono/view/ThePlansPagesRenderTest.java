@@ -874,11 +874,15 @@ class ThePlansPagesRenderTest {
             base.accept(model);
             model.setVariable("planNoteSaid", List.of(
                     new PlanBookController.PlanNoteSaid("trainingPlan.note.rule.easy", "Giovedì", null),
-                    new PlanBookController.PlanNoteSaid("trainingPlan.note.rule.sport", "Domenica", "sport.running")));
+                    new PlanBookController.PlanNoteSaid("trainingPlan.note.rule.sport", "Domenica", "sport.running"),
+                    new PlanBookController.PlanNoteSaid("trainingPlan.note.rule.runs", null, null,
+                            List.of("run.write.kind.THRESHOLD", "run.write.kind.INTERVALS"))));
         });
         assertThat(TemplatePages.element(kept, "<div class=\"alert alert-success plan-note-said\""))
                 .contains("Dalle tue parole il piano tiene:").contains("Giovedì: niente di pesante ·")
-                .contains("Domenica: Corsa.");
+                .contains("Domenica: Corsa ·")
+                .as("the turn of the hard runs asked in the box (20/12), in its order")
+                .contains("Corsa, le sedute dure a turno: Soglia, Ripetute.");
     }
 
     @Test

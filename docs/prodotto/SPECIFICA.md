@@ -1854,6 +1854,11 @@ informativo senza vendor lock-in.
 > l'atleta aspetta (la schermata d'attesa del piano), si vedono sotto le settimane con le righe della scheda salvata, e il sì salva
 > quelle viste; corsa, trail, Hyrox e CrossFit hanno una scheda per tipo di seduta con i loro blocchi. Sopra, «Cosa ho capito» dal
 > riquadro (`docs/DECISIONI.md`, 2026-12-16 (10)).
+> **[v4.835] (2026-12-20)** **Il riquadro di «Nuovo piano» capisce le sedute dure della corsa**: «alterna una settimana soglia e
+> una ripetute» fa girare il piano solo su soglia e ripetute, nell'ordine scritto, e «Cosa ho capito» lo spunta («Corsa, le sedute
+> dure a turno: Soglia, Ripetute»). Vale per corsa e trail, fuori dai blocchi verso maratona e mezza, che hanno le sedute della
+> gara; fino ad allora la frase si perdeva e il piano scriveva i suoi tipi. Per leggerla, il modello ha nel prompt la guida
+> dell'allenamento (`docs/prodotto/allenamento/CORE.md` e `MODULO-CORSA.md`; `docs/DECISIONI.md`, 2026-12-20 (6)).
 > **[v4.806] (2026-12-16)** **Il riquadro di «Nuovo piano» capisce «mai»**: «Domenica mai palestra» tiene la domenica come giorno
 > d'allenamento senza la palestra; fino ad allora la frase si perdeva e la palestra ci cadeva lo stesso (`docs/DECISIONI.md`,
 > 2026-12-16 (9)).

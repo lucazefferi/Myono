@@ -88,6 +88,27 @@ class TheNewPlanReadsWhatTheAthleteWroteTest {
     }
 
     @Test
+    @DisplayName("verso una mezza le sedute dure le sceglie il blocco della gara: il turno letto non arriva al piano, e non si spunta")
+    void aRaceBlockKeepsItsOwnHardRuns() {
+        PlanWishes read = new PlanWishes(Set.of(), Map.of(), Set.of(), false, false, Map.of(),
+                List.of(PlanWishes.HardRun.THRESHOLD, PlanWishes.HardRun.INTERVALS));
+        String words = "alterna una settimana soglia e una ripetute";
+        when(reader.read(eq(ATHLETE), any(), eq(words))).thenReturn(new PlanNoteReader.Read(read, null));
+
+        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+        controller.save("RACE", null, "RUNNING", null, "settimane", "8", null, null, null, "Mezza di prova", "2027-03-07",
+                "HALF_MARATHON", (short) 4, null, null, null, null, null, List.of(), null, null, null,
+                List.of("", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SUNDAY"),
+                words, Map.of(), Locale.ITALIAN, redirect);
+
+        ArgumentCaptor<PlanBookService.Request> request = ArgumentCaptor.forClass(PlanBookService.Request.class);
+        verify(book).create(eq(ATHLETE), request.capture());
+        assertThat(request.getValue().wishes().runs()).isEmpty();
+        assertThat(redirect.getFlashAttributes().get("planNoteSaid")).as("the turn was the only rule, and it is not kept")
+                .isNull();
+    }
+
+    @Test
     @DisplayName("senza parole niente lettura; con una lettura mancata il piano nasce lo stesso, e lo dice")
     void noWordsNoCall() {
         send("   ");

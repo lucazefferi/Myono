@@ -84,8 +84,9 @@
     <div class="alert alert-success plan-note-said" role="status" th:if="${planNoteSaid != null and !planNoteSaid.isEmpty()}">
         <span th:text="#{trainingPlan.note.kept}">From what you wrote, the plan keeps:</span>
         <th:block th:each="rule, it : ${planNoteSaid}"
-                  th:with="sportName=${rule.sportKey() == null ? '' : #messages.msg(rule.sportKey())}">
-            <span th:text="${#messages.msg(rule.key(), rule.day(), sportName)} + (${it.last} ? '.' : ' ·')">Sunday: Running.</span>
+                  th:with="sportName=${rule.sportKey() == null ? '' : #messages.msg(rule.sportKey())},
+                           kinds=${rule.kinds().isEmpty() ? '' : #strings.listJoin(#messages.listMsg(rule.kinds()), ', ')}">
+            <span th:text="${#messages.msg(rule.key(), rule.day(), sportName, kinds)} + (${it.last} ? '.' : ' ·')">Sunday: Running.</span>
         </th:block>
     </div>
     <div class="alert alert-notice" role="status" th:if="${planNoteKey != null}" th:text="#{${planNoteKey}}">

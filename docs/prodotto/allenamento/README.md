@@ -11,8 +11,16 @@ dove se ne discostano, il perché sta in `docs/DECISIONI.md`. Le regole di allen
 | [`MODULO-CORSA.md`](MODULO-CORSA.md) | il modulo della corsa da aggiungere al nucleo: zone, sedute, limiti numerici, preset | il modello, insieme al nucleo |
 | [`TEMPLATE-MODULO.md`](TEMPLATE-MODULO.md) | come si scrive il modulo di un'altra disciplina (ciclismo, nuoto, forza…) | il team |
 
-L'app non legge questi file mentre gira. Le regole entrano nell'app solo quando il codice o un prompt le
-riprendono. Se il nucleo e il modulo andranno nel prompt del modello, il cambio si scrive in
-`docs/prodotto/MODELLO.md` e i costi in `docs/prodotto/LIMITI.md`.
+**Dal 20/12 `CORE.md` e `MODULO-CORSA.md` sono nel prompt del modello** che legge il riquadro di «Nuovo piano»
+(`PlanNoteReader`, con `TrainingGuide`), per i piani con corsa o trail: il `pom.xml` li copia nel classpath
+(`guida/`) e il `Dockerfile` li porta nell'immagine. Quindi:
+
+- **una modifica a questi due file cambia il prompt** al deploy dopo, per tutti, e un prompt più lungo costa: i token in
+  più per piano sono in `docs/prodotto/LIMITI.md`, e cosa legge il modello in `docs/prodotto/MODELLO.md`;
+- **spostarli o rinominarli ferma la build** (il `pom.xml` e il `Dockerfile` li cercano qui) e, senza di loro,
+  l'applicazione non parte; `.dockerignore` li lascia passare per nome;
+- `TheNoteShapesThePlanWeeksTest` confronta il prompt con i due file.
+
+Gli altri file l'app non li legge: le loro regole entrano solo quando il codice le riprende.
 
 Quando una regola cambia, si corregge qui, nello stesso commit che cambia il codice che la applica.

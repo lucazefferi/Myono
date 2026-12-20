@@ -1689,7 +1689,9 @@ public class PlanCalendar {
                 // I giorni «no» del piano, e solo loro (13/11): la regola di raceBlock.
                 ProgrammeService.readDays(plan.getUnavailableDays()),
                 taken, weeklyKm,
-                pace == null ? 300 : pace, novice, Map.of(), levelsOf(mine));
+                pace == null ? 300 : pace, novice, Map.of(), levelsOf(mine),
+                // The hard runs named in the box (20/12): the plan's turn follows them at every rewrite.
+                PlanWriter.hardRunsOf(plan.wishes().runs()));
     }
 
     /**
@@ -1741,7 +1743,7 @@ public class PlanCalendar {
     private static PlanWriter.Spec withoutTaken(PlanWriter.Spec spec) {
         return new PlanWriter.Spec(spec.purpose(), spec.discipline(), spec.family(), spec.planStart(),
                 spec.writeFrom(), spec.end(), spec.raceDay(), spec.sessionsPerWeek(), spec.unavailable(), Set.of(),
-                spec.weeklyKm(), spec.flatPace(), spec.novice(), spec.tested(), spec.levels());
+                spec.weeklyKm(), spec.flatPace(), spec.novice(), spec.tested(), spec.levels(), spec.hardRuns());
     }
 
     private static int count(List<PlanWriter.Week> weeks) {
