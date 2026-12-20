@@ -7,6 +7,7 @@ import app.myono.dto.ProgrammeSetup;
 import app.myono.dto.WeekProgramme;
 import app.myono.model.ProgrammeAdjustment;
 import app.myono.model.RaceGoal;
+import app.myono.model.RunSession;
 import app.myono.service.Periodisation;
 import app.myono.service.ProgrammeWriter;
 
@@ -201,8 +202,32 @@ class TheProgrammePageRendersTest {
                 .doesNotContain("NOTE_ONLY");
     }
 
+    /**
+     * A marathon week names its sessions and their numbers (20/12): the threshold in minutes, the long run with its
+     * race-pace finish, the strides. Only the Hyrox block rendered here before, so none of these reached the template.
+     */
+    @Test
+    @DisplayName("una settimana di maratona dice le sue sedute: la soglia, il lungo con finale, gli allunghi")
+    void aMarathonWeekNamesItsSessions() {
+        LocalDate race = MONDAY.plusWeeks(19).plusDays(6);
+        List<WeekProgramme> weeks = ProgrammeWriter.write(RaceGoal.MARATHON,
+                Periodisation.of(RaceGoal.MARATHON, MONDAY, race), race,
+                new ProgrammeSetup((short) 6, new BigDecimal("60"), 285, BigDecimal.ONE, Set.of()));
+        int shown = 1 + weeks.indexOf(weeks.stream()
+                .filter(week -> week.days().stream().anyMatch(day -> day.session() == RunSession.THRESHOLD))
+                .filter(week -> week.days().stream().anyMatch(day -> day.session() == RunSession.LONG_FINISH))
+                .findFirst().orElseThrow());
+
+        String html = render(weeks, new CycleView(RaceGoal.MARATHON, "6 dicembre 2026"), shown, java.util.Map.of());
+
+        assertThat(html).contains("programme-close").contains("Soglia").contains("Lungo con finale")
+                .contains("Facile con allunghi").contains(" allunghi").contains(" · ultimi ");
+        assertThat(html).as("i minuti della soglia con un apice solo").containsPattern("\\d×\\d+&#39; @ ")
+                .doesNotContain("&#39;&#39;");
+    }
+
     private static String render(int shown) {
-        return render(shown, java.util.Map.of());
+        return render(programme(), cycle(), shown, java.util.Map.of());
     }
 
     /**
@@ -210,10 +235,11 @@ class TheProgrammePageRendersTest {
      * (taglio 8, critica al piano E4), un risultato respinto.
      */
     static String renderWith(java.util.Map<String, Object> extra) {
-        return render(4, extra);
+        return render(programme(), cycle(), 4, extra);
     }
 
-    private static String render(int shown, java.util.Map<String, Object> extra) {
+    private static String render(List<WeekProgramme> weeks, CycleView cycle, int shown,
+            java.util.Map<String, Object> extra) {
         ClassLoaderTemplateResolver templates = new ClassLoaderTemplateResolver();
         templates.setPrefix("templates/");
         templates.setSuffix(".html");
@@ -240,13 +266,12 @@ class TheProgrammePageRendersTest {
                 .buildExchange(
                         new MockHttpServletRequest(servletContext), new MockHttpServletResponse());
 
-        List<WeekProgramme> weeks = programme();
         WebContext context = new WebContext(exchange, Locale.ITALIAN);
         context.setVariable(
                 ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME,
                 new ThymeleafEvaluationContext(spring, null));
         context.setVariable("generatorOn", true);
-        context.setVariable("cycle", cycle());
+        context.setVariable("cycle", cycle);
         context.setVariable("weeks", weeks);
         context.setVariable("week", weeks.get(shown - 1));
         context.setVariable("shown", shown);

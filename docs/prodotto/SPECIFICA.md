@@ -364,6 +364,14 @@ informativo senza vendor lock-in.
 > **[v4.800] (2026-12-16)** **I bottoni pieni sono vetro lucido e liscio**, con il riflesso netto sulla metà alta, in Bento e in
 > Galassia - *nella v4.552 il vetro aveva bagliori ad angolo e sembrava bombato* (`docs/DECISIONI.md`, 2026-12-16 (3)).
 
+> **[v4.833] (2026-12-20)** **Il blocco verso una maratona o una mezza sale come lo scrive un allenatore**: la seduta di
+> qualità cambia ogni settimana e sale a gradini (salite e fartlek nella base, soglia e ripetute nella costruzione e nel picco,
+> 3×8' → 4×7' → 3×10'…), il lungo cresce al più del 10% e una settimana sì e una no chiude a passo gara («Lungo con finale»),
+> la settimana cresce al più del 10%, uno scarico chiude ogni ciclo di tre o quattro settimane, e le corse facili sono recupero,
+> medio, allunghi o lento. La pagina del piano dice la seduta e il suo dettaglio. *Fino alla v4.832 la qualità era la stessa
+> per fase, ogni corsa facile un «Lento», e lo scarico solo a fine base e a fine costruzione* (`docs/DECISIONI.md`,
+> 2026-12-20 (4)).
+
 > **[v4.799] (2026-12-16)** **La corsa di un piano varia di settimana in settimana**: la seduta dura gira fra soglia, ripetute e
 > fartlek, la seconda (da quattro corse) fra ripetute, salite e soglia, mai uguale alla prima della stessa settimana, e una
 > settimana sì e una no il primo lento chiude con sei allunghi - *fino alla v4.798 la prima dura era sempre la soglia e le

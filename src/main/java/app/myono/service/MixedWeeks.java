@@ -194,7 +194,7 @@ final class MixedWeeks {
 
     /** Le sedute che chiedono gambe fresche: le ripetute, la soglia, il fartlek, il lungo, le salite (16/12: anche di corsa). */
     static final Set<Workout> WANTS_FRESH_LEGS = EnumSet.of(Workout.RUN_INTERVALS, Workout.RUN_THRESHOLD,
-            Workout.RUN_FARTLEK, Workout.RUN_HILLS, Workout.RUN_PROGRESSIVE, Workout.RUN_TEST, Workout.RUN_LONG, Workout.HIKE_HILLS, Workout.HIKE_LONG,
+            Workout.RUN_FARTLEK, Workout.RUN_HILLS, Workout.RUN_PROGRESSIVE, Workout.RUN_TEST, Workout.RUN_LONG, Workout.RUN_LONG_FINISH, Workout.HIKE_HILLS, Workout.HIKE_LONG,
             Workout.HIKE_TEST, Workout.WALK_BRISK);
 
     /** Il nuoto intenso: a ritmo, veloce, il test, e il lungo. */
@@ -777,7 +777,7 @@ final class MixedWeeks {
                 cost += PER_DAY_OUT_OF_PLACE * (d - 1);
             }
             Workout w = one.workout();
-            if (w == Workout.RUN_LONG || w == Workout.SWIM_LONG || w == Workout.HIKE_LONG || w == Workout.WALK_LONG) {
+            if (w == Workout.RUN_LONG || w == Workout.RUN_LONG_FINISH || w == Workout.SWIM_LONG || w == Workout.HIKE_LONG || w == Workout.WALK_LONG) {
                 cost += PER_DAY_OUT_OF_PLACE * (7 - d);
             }
         }

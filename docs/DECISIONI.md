@@ -693,6 +693,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-16 (13) — Il commento del coach sta nella carta di «Quanto hai spinto?»: toccata la scala resta lui, non «Segnato…»
 - 2026-12-16 (14) — «Attività recenti» è un elenco delle ultime quindici, cinque per pagina, ogni attività una riga che si apre; «Indietro» da un allenamento torna lì
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
+- 2026-12-20 (4) — I blocchi verso maratona e mezza come li scrive un allenatore: ogni seduta sale a gradini, il lungo al più +10%, uno scarico ogni tre o quattro settimane, le corse facili diverse fra loro
 
 ### Nutrizione, peso, check-up e salute
 
@@ -39391,7 +39392,7 @@ basta.
   con un'altra settimana persa fra le tre prima (il lungo o le ripetute saltati o non fatti), un piano del generatore acceso, e
   **un blocco riscritto con lo scarico e il picco lunghi come prima**: la prova l'ha mostrato, ripianificare a sei settimane da
   una maratona toglieva lo scarico (61 km due settimane prima della gara), perché un blocco corto lo accorcia
-  (`Periodisation.share`). Su un blocco di venti settimane, dall'ottava: 51 km diventano 40, le ultime sei restano identiche.
+  (`Periodisation.share`). Su un blocco di venti settimane, dall'ottava: 51 km diventano 40, le ultime sei restano identiche. *Dal 20/12 non più identiche: il carico riparte con il +10% a settimana, e picco e rifinitura possono uscire più bassi, mai più alti (2026-12-20 (4)).*
 
 **Cosa resta fuori, apposta.**
 
@@ -63401,3 +63402,65 @@ rosa non si leggeva.
 - Restano bianchi i colori fissi: il rosso delle conferme che tolgono, il numero scelto dello storico, i tre bottoni di
   «Com'è adesso?». `GalassiaTest.theFillsAreGlass` lo chiede alla cascata.
 
+## 2026-12-20 (4) — I blocchi verso maratona e mezza come li scrive un allenatore: ogni seduta sale a gradini, il lungo al più +10%, uno scarico ogni tre o quattro settimane, le corse facili diverse fra loro
+
+**Cosa non andava.** Luca, 20/12, guardando i piani gara: *«troppo uguali e ripetitivi, non c'è progressione né variazione,
+non sembra un piano di un coach vero»*. Ed era così: la seduta di qualità era la stessa per fase (4×1000 in tutta la base,
+6×1000 in tutta la costruzione, 5×2000 nel picco), il lungo era sempre lo stesso lungo, ogni corsa facile era «Lento · N km»
+uguale alle altre, e lo scarico c'era solo a fine base e a fine costruzione, quindi in un blocco di venti settimane anche sei
+settimane di carico di fila. Prima, chiesto dallo stesso Luca: *«java deve basarsi sulla guida che abbiamo creato»*, la guida
+di allenamento della corsa scritta per il modello che fa i piani. Le regole qui sotto vengono da lì.
+
+**Cosa fa adesso** (`ProgrammeWriter`, `RaceSessions`, `Periodisation`):
+- **Ogni seduta di qualità sale a gradini, e cambia di settimana in settimana.** Nella base salite (6, 8, 10, 12 × 60") e fartlek
+  (6, 8, 10, 12 × 1') a settimane alterne; nella costruzione e nel picco soglia e ripetute a settimane alterne, la soglia
+  4×5' → 3×8' → 4×7' → 3×10' → 2×15' → 3×12' → 2×20', le ripetute 8×400 → 6×800 → 5×1000 → 5×1200 → 4×1600 (il lavoro non
+  scende mai da un gradino al successivo). Un gradino sale solo in una settimana di carico; lo scarico ripete l'ultima seduta
+  con due ripetizioni in meno; nella rifinitura un richiamo più corto, tre gradini sotto. I passi restano scarti sul chilometro
+  secco (soglia +25, ripetute +15, fartlek +20, salite +25 s/km).
+- **I tetti della guida sulla qualità**: la soglia al più il 10% dei km della settimana (almeno 20'), le ripetute l'8% (almeno
+  3 km), e mai più lunga del lungo. Si tolgono ripetizioni, mai sotto due (soglia), tre (ripetute) o quattro.
+- **Il lungo cresce al più del 10%** sul più lungo delle ultime quattro settimane (almeno un km in più), con il tetto di durata
+  della guida, 3 h la maratona e 2 h 30' la mezza; nello scarico all'80% del lungo recente. **Una settimana sì e una no, nella
+  costruzione e nel picco, il lungo chiude a passo gara** (`Workout.RUN_LONG_FINISH`, «Lungo con finale»): maratona 6, 8, 10,
+  12, 14 km, mezza 3, 4, 5, 6, 8 km (meno per chi corre sotto i 40 km a settimana), mai oltre la metà del lungo e mai nello
+  scarico. Non è una seduta dura in più: la seconda fatica della settimana è questa, come dice la guida.
+- **La settimana cresce al più del 10%** su quella di carico prima; dopo uno scarico si riparte dall'ultima settimana di carico,
+  senza salire.
+- **Uno scarico ogni tre o quattro settimane** (`Periodisation.isDeload`): base e costruzione insieme si dividono in cicli il
+  più possibile uguali, di tre o quattro settimane, e lo scarico chiude ogni ciclo (venti settimane di maratona: la 3, la 6, la
+  10 e la 14). Scarica a circa due terzi, come prima.
+- **La rifinitura toglie quello che dice la guida**: rispetto al picco, circa un terzo in meno la prima settimana e quasi la
+  metà la seconda (maratona da 50 km: 73 → 48 → 39 km, poi la settimana della gara; la mezza ne ha una, 54 → 37). `VOLUME_RAMP`
+  del TAPER passa da 0,70 e 0,35 a 0,95 e 0,65 del punto di partenza: prima la prima settimana scendeva già a metà del picco.
+- **Le corse facili non sono tutte uguali** (`RunSession`): con tre corse facili o più quella del giorno dopo il lungo è un
+  **recupero** (15 s/km più piano, al più 45'), con quattro o più anche quella dopo la qualità; per chi corre da 40 km a
+  settimana, nelle settimane di carico di costruzione e picco, quella più lontana dal lungo è un **medio** (pesa 1,4 volte un
+  lento); una chiude con gli **allunghi** (4, 6, 6, 8), la vigilia della qualità quando può. I km si dividono per peso, il lungo
+  in km interi.
+- **La pagina del piano dice la seduta** («Soglia», «Ripetute», «Salite», «Fartlek», «Recupero», «Medio», «Lungo con
+  finale», con il dettaglio: «3 × 8'», «6 × 800 m», «+ 6 allunghi», «gli ultimi 8 km a passo gara»), e la carta di «Inizia»
+  del lungo con finale ha due parti con i loro passi (`PlannedSessionCards`).
+
+**E ripianificare non tiene più identiche le ultime settimane.** Il 29/10 (9) diceva che un blocco riscritto dall'ottava
+settimana teneva le ultime sei uguali; adesso il carico riparte con la regola del +10% dalla settimana di ripresa, quindi
+picco e rifinitura possono uscire un po' più bassi, mai più alti (`TheProgrammeLandsOnTheCalendarTest`).
+
+**Le prove**: `ARaceBlockReadsLikeACoachsTest`, nove regole su blocchi veri (la qualità varia, ogni seduta sale, il lungo e la
+settimana al più +10%, uno scarico ogni tre o quattro settimane, il finale a passo gara, le corse facili diverse, meno volume
+cambia i km e non le sedute, la rifinitura come dice la guida), ognuna vista rossa togliendo la sua regola. Il medio «mai la
+vigilia del lungo» non ha un controllo suo: con tre corse facili un'altra è sempre più lontana, e un filtro che lo chiedeva non
+cambiava niente in nessuna combinazione di giorni (provato su tutte, maratona e mezza, da 5 a 7 giorni); la prova tiene la
+proprietà.
+
+**Cosa non si fa, apposta.**
+- **Niente seconda seduta dura**: la guida ne vuole due da chi corre molto, ma `HARD_DAYS_APART` (due giorni interi fra due
+  dure, regola di Luca) con il lungo non ne lascia il posto; la seconda fatica è il finale del lungo.
+- **Il lungo resta al più il 45% della settimana**, non il 30% della guida: con quattro o cinque corse il 30% farebbe un lungo
+  da 15 km per una maratona. Lo tengono basso il +10% e i tetti di durata.
+- **Livello, età e rischio non sono ancora dati del piano**: la guida dimensiona su questi, il modulo chiede i km, il passo e
+  i giorni. I passi restano scarti sul chilometro secco, non le tabelle VDOT.
+- **L'Hyrox resta com'era**, tranne il +10% a settimana e lo scarico ogni tre o quattro settimane, che valgono per ogni blocco.
+- **I numeri sono di Claude, dalla guida**: Davide decide le regole di allenamento, e li rilegge nella PR. Uno da guardare
+  per primo: la vigilia del lungo pesa l'80% di un lento, e con 84 km in sei giorni sono 17 km (con gli allunghi) il sabato
+  prima di un lungo da 29.
