@@ -290,8 +290,9 @@ disegna, o lo segna. Le due file con le linee stanno dentro alla carta della pro
 `card` (con `card` avevano metallo e ombra accanto alle righe a filo): le tinte delle linee e lo stato dello script stanno su
 `.adapt-card`, non su `.card.adapt-card` - fino al 16/11 lì, e una settimana senza `card` non aveva linee.
 
-**Il raggio di un bottone è quello delle tessere, 16 punti** (Luca, 12/11: *«tutti i bottoni in app devono avere stesso raggio di
-curvatura negli spigoli delle schede»*): `--r-button`, sui bottoni con una parola (`.btn` e famiglia) e su quelli d'invio. Erano
+**Il raggio di un bottone è 12 punti dal 19/12** (16 dal 12/11, quello delle tessere: Luca, *«tutti i bottoni in app devono avere stesso raggio di
+curvatura negli spigoli delle schede»*; poi il mock 3a, meno tondi), **e la sua parola è 16 al peso 500** (14 sui piccoli; Luca, 19/12: *«le scritte in
+bianco così piccole dentro tutti i bottoni si leggono male»*, `AButtonSaysItsWordClearlyTest`): `--r-button`, sui bottoni con una parola (`.btn` e famiglia) e su quelli d'invio. Erano
 pastiglie. Un bottone nuovo con una parola lo prende da `.btn`, o scrive `var(--r-button)`, mai `999px`. Restano tondi i segni a sola
 icona e le pastiglie di scelta, che non sono comandi.
 
@@ -319,7 +320,8 @@ alone** (*«Elimina effetto neon, mantieni gradiente»*), e
 «Myono dice» porta le tre stelline nell'angolo (DECISIONI 2026-12-15 (5)).
 **In Galassia i pieni sono vetro** (14/11), **e in Bento** (15/12): un pieno nuovo entra nella lista del «vetro dei pieni» e dice il suo colore con
 `--vetro`, non si ridisegna da sé; lo spento resta fuori (`:not(:disabled)`). **Dal 16/12 il vetro è lucido e liscio** (Luca: *«lucido
-ma liscio non bombato»*, *«riflesso netto»*): tinta piatta, riflesso netto sulla metà alta, niente bagliori radiali. `GalassiaTest.theFillsAreGlass` li chiede alla cascata.
+ma liscio non bombato»*, *«riflesso netto»*): tinta piatta, riflesso netto sulla metà alta, niente bagliori radiali. **Dal 19/12 il colore è pieno e saturo** (Luca: *«sembra solo uva»*, poi il mock 3a): una sfumatura del colore schiarito in alto
+a sinistra e scurito nel nero, mai nel blu della pagina, che lo spegneva, sotto un riflesso leggero. `GalassiaTest.theFillsAreGlass` li chiede alla cascata.
 
 **La nota della diagnosi è una classe sola, `.coach-note`** (01/12, Luca: *«in font più piccolo, grigio e corsivo»*): sotto
 ogni testo scritto dal coach (dal 01/12 sera; la mattina solo dove il secondo controllo vedeva una diagnosi), in chat, nei

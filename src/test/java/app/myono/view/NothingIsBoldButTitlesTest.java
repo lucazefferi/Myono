@@ -44,6 +44,9 @@ class NothingIsBoldButTitlesTest {
             // «Le tue schede» sopra le schede di «Scegli la scheda», accanto al «+» (06/12, Luca: «sotto il testo "le tue
             // schede" e il +»).
             ".start-list-title",
+            // La parola di un bottone (19/12, Luca: «le scritte in bianco così piccole dentro tutti i bottoni si leggono
+            // male»): il comando è la sola cosa sul bottone, e si legge al secondo peso.
+            ".btn", ".agenda-command", ".plan-new",
             ".live-run-title", ".live-iv-notice-title",
             // Gli avvisi importanti (02/11, Luca: «Va bene grassetto su avvisi importanti»): i compromessi sotto l'anteprima di
             // «Riorganizza» e la domanda sulle due sedute nello stesso giorno.

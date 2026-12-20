@@ -520,7 +520,7 @@
      curvatura negli spigoli delle schede»): i 16 delle tessere della Home (il materiale del bento). Erano pastiglie, 999px.
      Lo prendono i bottoni con una parola e i bottoni d'invio; restano tondi i segni a sola icona (.orb-x, .rbtn, i due
      selettori della testata), e le pastiglie di scelta, che non sono comandi (src/main/resources/CLAUDE.md). */
-  --r-button: 16px;
+  --r-button: 12px;
   --bar-h: 70px;
   /* Quanto sta la barra in basso dal fondo dello schermo (02/11, Luca: «mettila alla stessa identica altezza» della barra di
      Instagram, misurata su una cattura di iPhone 17: 21 punti dal fondo, cioe' 13 dentro la zona sicura da 34). Senza zona
@@ -1276,8 +1276,10 @@ input[type="file"] {
   padding: 8px 16px;
   margin-top: 16px;
   font-family: var(--sans);
-  font-weight: 400;
-  font-size: 15px;
+  /* 16 at the second weight (19/12, Luca: «le scritte in bianco così piccole dentro tutti i bottoni si leggono male»):
+     until then 15 at 400, «senza grassetto» since 31/10. A button's word is the one thing on it, and it is read at a glance. */
+  font-weight: 500;
+  font-size: 16px;
   letter-spacing: 0;
   text-transform: none;
   text-decoration: none;
@@ -2746,9 +2748,9 @@ dialog > p.muted,
   /* La stessa misura di .btn, che e' quello che gli sta accanto ovunque compaia: nel foglio della
      scheda sotto gli esercizi, e nell'allenamento. Era 15.5/600, cioe' mezzo
      pixel piu' grande e un filo piu' leggero - abbastanza da farlo leggere come un'altra famiglia
-     senza che si capisca perche'. */
-  font-size: 15px;
-  font-weight: 400;
+     senza che si capisca perche'. Dal 19/12 16 al peso 500, come .btn. */
+  font-size: 16px;
+  font-weight: 500;
   line-height: 1.2;
   cursor: pointer;
 }
@@ -10681,8 +10683,8 @@ body.is-dragging-session * {
   border: 1px solid var(--line-soft);
   border-radius: 12px;
   color: var(--ink);
-  font-size: 14px;
-  font-weight: 400;
+  font-size: 16px;
+  font-weight: 500;
   text-decoration: none;
 }
 .agenda-command:hover { text-decoration: none; }
@@ -14385,7 +14387,7 @@ h3.session-exercise-name {
    secondario gliene toglieva uno per lato - «Togli per oggi», «Non carica le gambe», «Tieni il
    precedente» prendevano 42, il pieno accanto 44 (26/09, verifica browser D5). Il pieno, senza filo,
    ne prende 46. Solo il tracker lo usa: le gambe pesanti e il carico alzato dal coach. */
-.btn-sm { padding: 8px 16px; font-size: 13px; min-height: 40px; position: relative; }
+.btn-sm { padding: 8px 16px; font-size: 14px; min-height: 40px; position: relative; }
 .btn-sm::after { content: ''; position: absolute; inset: -3px 0; }
 
 /* ---------- inserimento manuale di un'attività ----------
@@ -22557,13 +22559,17 @@ details.plan-create-exercise-card[data-block-kind][open] {
 :root[data-style="bento"] .start-filter-pill:has(input:checked),
 :root[data-style="bento"] .start-plus {
   --vetro: var(--accent);
-  border: 1px solid color-mix(in srgb, var(--vetro) 85%, white);
+  border: 1px solid color-mix(in oklch, var(--vetro) 75%, white);
+  /* The mock 3a (19/12, Luca, on the magenta mixed into the page's navy: «sembra solo uva», then «desaturata/appannata»):
+     the full colour, lit at the top left and darkened into black - never into the page's blue, which greyed it - under a
+     light reflection that ends sharply halfway. */
   background:
-    linear-gradient(180deg, rgb(255 255 255 / .2), rgb(255 255 255 / .08) 49%, transparent 50%) padding-box,
-    linear-gradient(color-mix(in srgb, var(--vetro) 30%, rgb(12 13 24 / .88)), color-mix(in srgb, var(--vetro) 30%, rgb(12 13 24 / .88))) padding-box;
+    linear-gradient(180deg, rgb(255 255 255 / .14), rgb(255 255 255 / .04) 49%, transparent 50%) padding-box,
+    linear-gradient(135deg, color-mix(in oklch, var(--vetro) 88%, white), var(--vetro) 45%,
+      color-mix(in oklch, var(--vetro) 78%, black)) padding-box;
   box-shadow:
-    0 0 14px -4px color-mix(in srgb, var(--vetro) 60%, transparent),
-    inset 0 1px 0 rgb(255 255 255 / .35);
+    0 0 18px -4px color-mix(in srgb, var(--vetro) 85%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / .55);
   color: #fff;
 }
 /* Il colore di ciascuno: il rosso delle conferme che tolgono, il dettaglio dei quadratini e della domanda; la bandierina di

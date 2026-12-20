@@ -273,6 +273,11 @@ class GalassiaTest {
         // bagliori ad angolo; il bordo è nel colore.
         assertThat(css.winner(chain, "background", phone).value()).as(where + ": il vetro").contains("var(--vetro)")
                 .contains("49%, transparent 50%").doesNotContain("radial-gradient");
+        // Dal 19/12 saturo (Luca, sul magenta: «sembra solo uva», poi il 3a): il colore si scurisce nel nero, mai nel blu
+        // della pagina, che lo spegneva; il riflesso è leggero.
+        assertThat(css.winner(chain, "background", phone).value()).as(where + ": il colore pieno, scurito nel nero")
+                .contains("color-mix(in oklch, var(--vetro) 78%, black)").doesNotContain("rgb(12 13 24")
+                .contains("rgb(255 255 255 / .14)");
         assertThat(css.winner(chain, "border", phone).value()).as(where + ": il bordo del suo colore").contains("var(--vetro)");
         assertThat(css.winner(chain, "box-shadow", phone).value()).as(where + ": l'alone del suo colore solo")
                 .contains("color-mix(in srgb, var(--vetro)").doesNotContain("var(--accent").doesNotContain("var(--danger");

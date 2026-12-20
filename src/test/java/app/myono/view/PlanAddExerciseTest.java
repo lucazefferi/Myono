@@ -56,7 +56,7 @@ class PlanAddExerciseTest {
                 "button.plan-new.plan-create-add-exercise");
         Cascade sheet = Cascade.app();
         Cascade.Winner size = sheet.winner(button, "font-size", Cascade.Context.PHONE);
-        assertThat(size.value()).as("vince «%s»", size.selector()).isEqualTo("15px");
+        assertThat(size.value()).as("vince «%s»", size.selector()).isEqualTo("16px");
         java.util.List<Cascade.El> title = new java.util.ArrayList<>(button);
         title.addAll(Cascade.chain("span"));
         Cascade.Winner titleSize = sheet.winner(title, "font-size", Cascade.Context.PHONE);

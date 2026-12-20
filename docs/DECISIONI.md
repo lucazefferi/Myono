@@ -1208,6 +1208,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-19 (5) — In «Minimale» le due colonne si spostano e si ridimensionano da sole, e si fermano alla misura e alla riga dell'altra
 - 2026-12-19 (6) — «Attività programmate»: settimana e mese in una carta sola, i colori delle sedute, «Prossime» e «Piano in corso»
 - 2026-12-19 (7) — Niente grigio sciolto: sotto il titolo di una pagina solo un dato, e una pagina vuota è una casella
+- 2026-12-19 (8) — I bottoni pieni in vetro saturo con gli angoli da 12, e la loro parola a 16 al peso 500
 
 ### Mobile e integrazioni
 
@@ -63295,4 +63296,23 @@ sciolto è presente un po' ovunque in app, no! Sistemalo»*; visto il prima e do
 sotto i grafici) restano con la regola delle note dell'11/12: una per una si decide se vanno nel «?» o se si tolgono, non con una
 sostituzione cieca. Il segno della casella vuota è lo stesso per tutte, non l'icona della pagina mostrata nel mock: un'icona
 per pagina vuol dire un frammento per casella, e si fa se Luca lo chiede.
+
+## 2026-12-19 (8) — I bottoni pieni in vetro saturo con gli angoli da 12, e la loro parola a 16 al peso 500
+
+**Cosa non andava.** Il vetro dei pieni mescolava il colore al blu scuro della pagina (30% di colore): il magenta usciva viola
+spento - Luca: *«tutti i bottoni di azione così stondati, effetto vetro, non sono tanto belli»*, *«meno spento il colore, soprattutto
+nel magenta che sembra solo uva»*, e sul vetro sfumato *«sembra desaturata/appannata»*. E le scritte, 15 al peso del testo, *«in
+bianco così piccole dentro tutti i bottoni, si leggono male»*.
+
+**Cosa fa adesso** (mock 3a, scelto fra quattro con tre gradi di riflesso).
+- **Il vetro è il colore pieno**: una sfumatura dal colore schiarito in alto a sinistra al colore scurito nel nero (in oklch, che
+  tiene la tinta), un riflesso leggero che finisce di netto a metà, il bordo nel colore schiarito e un alone corto. Vale per ogni
+  pieno della lista del vetro, in Galassia e in Bento, con il suo `--vetro` (il rosso delle conferme, il dettaglio dei quadratini).
+- **Gli angoli sono 12**, per tutti i bottoni con una parola (`--r-button`).
+- **La parola è 16 al peso 500**, 14 sui bottoni piccoli, e «Riorganizza» e «Storico» come i bottoni. È l'eccezione scritta al
+  «grassetto solo ai titoli» del 31/10 (`NothingIsBoldButTitlesTest`): su un bottone la parola è la sola cosa, e si legge al
+  primo sguardo.
+
+**Cosa non si fa.** I bottoni a sola icona e le pastiglie di scelta restano come sono. Lo sfondo più leggero visto nel video
+(«Mi piacciono i colori degli sfondi, non sono pesanti come i nostri») è un mock a parte, non ancora deciso.
 
