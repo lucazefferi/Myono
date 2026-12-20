@@ -254,6 +254,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-15 (13) — Le note e le abitudini già scritte passano al tu, una volta; e in fondo alla Home niente più spazio vuoto
 - 2026-12-15 (14) — In Bento ogni tessera della Home ha la stessa aria sopra e sotto, il riposo è un divano, e il bordo della scheda corre sotto i cartigli
 - 2026-12-18 (1) — «Myono dice» senza un piano aperto non parla del piano e consiglia di aprirne uno; un titoletto dopo un a capo solo è un paragrafo suo
+- 2026-12-20 (6) — La guida della corsa nel prompt del riquadro di «Nuovo piano», e le sedute dure scritte lì fanno il turno del piano
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -63470,7 +63471,7 @@ proprietà.
 
 ## 2026-12-20 (5) — Anche i piani generici di corsa e trail come li scrive un allenatore: le sedute dure salgono a gradini, lo scarico le alleggerisce, il lungo al più +10% e 2 h 30', recupero e medio, il cammina-corri a gradini
 
-**Cosa non andava.** La (1) di oggi ha portato la guida della corsa nei blocchi verso maratona e mezza, ma Luca, mostrando i
+**Cosa non andava.** La (4) di oggi ha portato la guida della corsa nei blocchi verso maratona e mezza, ma Luca, mostrando i
 quattro scopi del modulo, ha chiesto la stessa progressione per tutti: migliorare in uno sport, una gara di un'altra distanza, il
 rientro da un infortunio, il rientro a un'attività. In quei piani (`PlanWriter`) la seduta dura girava sul numero della settimana
 con una misura presa dal volume (tre misure in tutto: la soglia 3×8', 3×10' o 4×10'), quindi non saliva a gradini e uno scarico
@@ -63518,3 +63519,41 @@ recupero adesso lo scrive anche `PlanWriter`, con le parole dei blocchi.
   `MixedWeeks` li sposta può cadere più vicino al lungo. Le scale salgono anche su una seduta che `MixedWeeks` non tiene.
 - **I numeri sono di Claude, dalla guida e dai blocchi gara**: le regole di allenamento le decide Davide, e le rilegge nella PR.
   Il primo da guardare: il medio a 1,3 lenti (nei blocchi pesa 1,4), e il recupero già da sei corse.
+
+## 2026-12-20 (6) — La guida della corsa nel prompt del riquadro di «Nuovo piano», e le sedute dure scritte lì fanno il turno del piano
+
+Luca: *«Collega la guida in docs/prodotto/allenamento/ al modello dell'app che scrive e adatta i piani di allenamento. Il nucleo
+(CORE.md) e il modulo della corsa (MODULO-CORSA.md) devono entrare nel suo prompt.»* Dal 09/10 nessun modello scrive le settimane
+di un piano: le scrive Java (`PlanWriter`, `ProgrammeWriter`). Il modello entra in alcune letture, e Luca ha scelto quella del
+riquadro di «Nuovo piano» (`PlanNoteReader`), una chiamata per piano. Il difetto che risolve è del 16/12: *«Ho chiesto nel box
+esplicitamente corsa alterna una settimana soglia e una settimana ripetute, ma non mettere ripetute nel piano»*. La lettura
+capiva solo i giorni, e la frase si perdeva.
+
+- **La guida è in testa al prompt di sistema**, per i piani con corsa o trail (`TrainingGuide.running()`): il nucleo e il modulo
+  così come sono, con una cornice che dice che è riferimento per capire le parole e non il compito. Il formato del piano che la
+  guida descrive (JSON del piano, `rules_applied`, avvisi) non vale per questa risposta. È lo stesso testo per tutti, quindi il
+  fornitore lo tiene in cache.
+- **Un campo nuovo, `runs`**: le sedute dure nominate, nel loro turno, al più quattro, solo i tipi che il piano scrive (soglia,
+  ripetute, fartlek, salite). Si salva in `macro_cycles.athlete_wishes` come `RUNS=THRESHOLD,INTERVALS`, senza migrazione: un
+  tipo che non si conosce più si salta. `PlanWriter.firstHardRun` e `secondHardRun` fanno girare il turno al posto di
+  `RUN_Q1_TURNS` e `RUN_Q2_TURNS`; senza una richiesta il piano è com'era. «Cosa ho capito» e la pagina del piano dicono «Corsa, le
+  sedute dure a turno: Soglia, Ripetute».
+- **Come si legge un turno di due**: la prima seduta dura della settimana gira sul turno, e la seconda è l'altra. In una
+  settimana con due sedute dure ci sono quindi tutte e due, e quella che viene prima si alterna. Il turno conta le settimane
+  dure, come quello del piano (sopra, la (5)): lo scarico ripete l'ultima, e nella settimana del test la prima è il test. Ogni
+  tipo sale il suo gradino come nella (5).
+- **I file si leggono dal classpath**: il `pom.xml` li copia in `guida/`, il `Dockerfile` li porta nell'immagine e
+  `.dockerignore` li lascia passare per nome. Senza di loro l'applicazione non parte, perché un prompt a metà sarebbe peggio di
+  un errore all'avvio.
+- **Il costo**: 8.584 token di istruzioni per un piano con la corsa contro 530 senza, quindi circa 8.050 in più per chiamata.
+  Sono circa 0,08 centesimi di dollaro per piano creato o riproposto, un decimo dalla cache. La risposta resta a 300 token
+  (`docs/prodotto/LIMITI.md`).
+
+**Cosa non si fa, di proposito.**
+
+- **Nei blocchi verso maratona e mezza il turno non si applica**: lì le sedute le sceglie `ProgrammeWriter` sulla gara, e il
+  controller toglie `runs` prima del piano, così «Cosa ho capito» non spunta una regola che non vale.
+- **Solo corsa e trail**: il modulo è della corsa. Nuoto, palestra, Hyrox e gli sport «Altro» non ricevono la guida finché non
+  hanno un modulo loro (`TEMPLATE-MODULO.md`), e un piano senza corsa non paga i token.
+- **La guida non va nella chat, in «Me la scrive Myono» della corsa e in «Ripianifica la settimana»**: Luca ha scelto il riquadro
+  del piano. Le altre tre superfici restano com'erano, e metterla lì è una decisione con il suo costo, a ogni domanda per la chat.

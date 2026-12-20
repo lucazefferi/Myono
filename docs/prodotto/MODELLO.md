@@ -141,7 +141,17 @@ palestra»; `docs/DECISIONI.md`, 2026-12-16 (9)); dal 07/11 al 30/11 anche le pa
 lette insieme a quelle del riquadro, una chiamata per «Rifai la proposta» (`docs/DECISIONI.md`, 2026-11-07 (25)); dall'01/12 quel
 bottone riporta al modulo, e le parole si scrivono nel riquadro (2026-12-01); le settimane le dispone Java (`MixedWeeks`, e per maratona,
 mezza e Hyrox `ProgrammeWriter.wished`, con le discipline corsa e palestra e, per l'Hyrox, le stazioni), le parole non si
-tengono, e l'atleta legge solo la riga che ne scrive Java (`docs/DECISIONI.md`, 2026-11-05 (8) e (13)). **Dal 14/11 anche
+tengono, e l'atleta legge solo la riga che ne scrive Java (`docs/DECISIONI.md`, 2026-11-05 (8) e (13)). **Dal 20/12, per un
+piano con corsa o trail, il riquadro si legge con la guida dell'allenamento**: il prompt di sistema comincia con il nucleo e il
+modulo della corsa (`docs/prodotto/allenamento/CORE.md` e `MODULO-CORSA.md`, `TrainingGuide`), presentati come riferimento per
+capire le parole («soglia», «ripetute», «lungo», un giorno pesante) e non come il compito: le settimane le scrive Java, e la parte
+della guida sul formato del piano non vale per questa risposta. Con la guida c'è un campo in più, `runs`, le sedute dure nominate
+nel loro turno («alterna una settimana soglia e una ripetute» → `["threshold","intervals"]`, al più quattro, solo soglia,
+ripetute, fartlek e salite); `PlanWriter` le fa girare al posto dei suoi tipi (`firstHardRun`, `secondHardRun`), e nei blocchi
+verso maratona e mezza il controller le lascia cadere, perché lì le sedute le sceglie la gara. Un piano senza corsa e senza trail
+non riceve né la guida né il campo. La guida è lo stesso testo per tutti gli atleti ed è in testa al prompt, quindi il fornitore
+la tiene in cache; i file si leggono dal classpath all'avvio, e senza di loro l'applicazione non parte (`docs/DECISIONI.md`,
+2026-12-20 (6)). **Dal 14/11 anche
 il nome di uno sport «Altro»** (`SportNameReader`, `service:sport-name`, una chiamata per atleta e per nome): al modello va
 solo il nome scritto («Motocross»), con la consegna di giudicare lo sforzo vero di una seduta qualunque di quello sport come
 un preparatore esperto, e risponde con valori di un elenco chiuso - per gambe, busto e core `NONE`, `LIGHT`, `MODERATE` o

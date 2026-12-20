@@ -15,6 +15,7 @@ import java.util.Locale;
 import java.util.Set;
 
 import app.myono.dto.CycleWeek;
+import app.myono.dto.PlanWishes;
 import app.myono.model.CyclePhase;
 import app.myono.model.PlanPurpose;
 import app.myono.model.SessionKind;
@@ -253,14 +254,18 @@ public final class PlanWriter {
      * @param tested le settimane (il loro lunedì) in cui il test di uno sport del piano c'è già stato, prima di
      *               {@code writeFrom} o con un risultato: riscrivere quella settimana non lo rimette ({@link #roles})
      * @param levels il livello dichiarato nel nuoto, nell'Hyrox, nel CrossFit e nell'OCR (DA-FARE §60); mai null
+     * @param hardRuns the hard runs the athlete asked for in the plan's box, in their turn ({@link #hardRunsOf}); empty for
+     *                 the plan's own turns ({@link #RUN_Q1_TURNS})
      */
     public record Spec(PlanPurpose purpose, SportType discipline, Family family, LocalDate planStart,
             LocalDate writeFrom, LocalDate end, LocalDate raceDay, int sessionsPerWeek,
             Set<DayOfWeek> unavailable, Set<LocalDate> taken, BigDecimal weeklyKm, int flatPace,
-            boolean novice, Map<SportType, Set<LocalDate>> tested, Levels levels) {
+            boolean novice, Map<SportType, Set<LocalDate>> tested, Levels levels, List<Workout> hardRuns) {
 
         public Spec {
             levels = levels == null ? Levels.NONE : levels;
+            hardRuns = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(hardRuns == null ? List.of()
+                    : hardRuns.stream().filter(HARD_RUNS::contains).toList()));
             tested = tested == null ? Map.of() : Map.copyOf(tested);
             taken = taken == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(taken));
             unavailable = unavailable == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(unavailable));
@@ -284,16 +289,31 @@ public final class PlanWriter {
                     weeklyKm, flatPace, novice, tested, Levels.NONE);
         }
 
+        /** Without the hard runs asked by name, as before 20/12. */
+        public Spec(PlanPurpose purpose, SportType discipline, Family family, LocalDate planStart,
+                LocalDate writeFrom, LocalDate end, LocalDate raceDay, int sessionsPerWeek,
+                Set<DayOfWeek> unavailable, Set<LocalDate> taken, BigDecimal weeklyKm, int flatPace,
+                boolean novice, Map<SportType, Set<LocalDate>> tested, Levels levels) {
+            this(purpose, discipline, family, planStart, writeFrom, end, raceDay, sessionsPerWeek, unavailable, taken,
+                    weeklyKm, flatPace, novice, tested, levels, List.of());
+        }
+
         /** Lo stesso piano, sapendo in quali settimane i test ci sono già stati. */
         public Spec withTested(Map<SportType, Set<LocalDate>> weeks) {
             return new Spec(purpose, discipline, family, planStart, writeFrom, end, raceDay, sessionsPerWeek, unavailable,
-                    taken, weeklyKm, flatPace, novice, weeks, levels);
+                    taken, weeklyKm, flatPace, novice, weeks, levels, hardRuns);
         }
 
         /** Lo stesso piano, con il livello delle altre discipline (DA-FARE §60). */
         public Spec withLevels(Levels declared) {
             return new Spec(purpose, discipline, family, planStart, writeFrom, end, raceDay, sessionsPerWeek, unavailable,
-                    taken, weeklyKm, flatPace, novice, tested, declared);
+                    taken, weeklyKm, flatPace, novice, tested, declared, hardRuns);
+        }
+
+        /** The same plan, with the hard runs the athlete asked for in the box, in their turn. */
+        public Spec withHardRuns(List<Workout> asked) {
+            return new Spec(purpose, discipline, family, planStart, writeFrom, end, raceDay, sessionsPerWeek, unavailable,
+                    taken, weeklyKm, flatPace, novice, tested, levels, asked);
         }
 
         /** Se il test di {@code sport} nella settimana di {@code monday} c'è già stato. */
@@ -755,7 +775,6 @@ public final class PlanWriter {
             return frames;
         }
         boolean runs = runs(spec.discipline());
-        int size = RUN_Q1_TURNS.size();
         Map<Workout, Integer> rungs = new java.util.EnumMap<>(Workout.class);
         int hardWeeks = 0;
         Workout lastQ1 = RUN_Q1_TURNS.get(0);
@@ -773,8 +792,8 @@ public final class PlanWriter {
             boolean loading = frame.load() == Load.LOAD || frame.load() == Load.START_TEST;
             boolean hard = loading && frame.quality() > 0 && !frame.soft();
             if (hard) {
-                lastQ1 = RUN_Q1_TURNS.get(hardWeeks % size);
-                lastQ2 = RUN_Q2_TURNS.get(hardWeeks % size);
+                lastQ1 = firstHardRun(spec, hardWeeks);
+                lastQ2 = secondHardRun(spec, hardWeeks);
                 hardWeeks++;
                 lastQ1Rung = rungs.getOrDefault(lastQ1, 0);
                 lastQ2Rung = rungs.getOrDefault(lastQ2, 0);
@@ -1237,6 +1256,47 @@ public final class PlanWriter {
      */
     static final List<Workout> RUN_Q1_TURNS = List.of(Workout.RUN_THRESHOLD, Workout.RUN_INTERVALS, Workout.RUN_FARTLEK);
     static final List<Workout> RUN_Q2_TURNS = List.of(Workout.RUN_INTERVALS, Workout.RUN_HILLS, Workout.RUN_THRESHOLD);
+
+    /** The hard runs an athlete can name in the plan's box, in the order of {@link PlanWishes.HardRun}. */
+    static final List<Workout> HARD_RUNS = List.of(Workout.RUN_THRESHOLD, Workout.RUN_INTERVALS, Workout.RUN_FARTLEK,
+            Workout.RUN_HILLS);
+
+    /** The runs the box asked for, as the plan writes them. */
+    public static List<Workout> hardRunsOf(List<PlanWishes.HardRun> asked) {
+        return asked == null ? List.of() : asked.stream().map(one -> HARD_RUNS.get(one.ordinal())).toList();
+    }
+
+    /**
+     * The first hard run of the hard week {@code turn} (counted from 0, {@link #coached}): the athlete's turn when they
+     * named one in the box (20/12, Luca on 16/12: «alterna una settimana soglia e una settimana ripetute», and the plan
+     * wrote no intervals), else the plan's own.
+     */
+    static Workout firstHardRun(Spec spec, int turn) {
+        List<Workout> kinds = spec.hardRuns().isEmpty() ? RUN_Q1_TURNS : spec.hardRuns();
+        return kinds.get(turn % kinds.size());
+    }
+
+    /**
+     * The second hard run of the hard week {@code turn}, never the first's kind: the next one of the athlete's turn that
+     * differs, else the plan's own turn.
+     */
+    static Workout secondHardRun(Spec spec, int turn) {
+        Workout first = firstHardRun(spec, turn);
+        List<Workout> asked = spec.hardRuns();
+        for (int k = 1; k <= asked.size(); k++) {
+            Workout next = asked.get((turn + k) % asked.size());
+            if (next != first) {
+                return next;
+            }
+        }
+        for (int k = 0; k < RUN_Q2_TURNS.size(); k++) {
+            Workout next = RUN_Q2_TURNS.get((turn + k) % RUN_Q2_TURNS.size());
+            if (next != first) {
+                return next;
+            }
+        }
+        return RUN_Q2_TURNS.get(0);
+    }
     static final int POWER_TURNS = 2;
 
     /** Which turn of a family's gym or run a week has: its words are {@code planFamily.<family>.<run|power>[.<n>]}. */
