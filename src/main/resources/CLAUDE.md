@@ -124,6 +124,15 @@ differenziare le tessere»*): quella di «Nuovo piano» (`.plan-tile`, con la fo
 solo il nome; «Crea nuova scheda» la usa come collegamento, e l'ingresso la ricopia nella sua sezione con le stesse foto
 (`TheDisciplinesAreTilesTest.everyTileWearsItsPhoto`). Una scelta di disciplina nuova prende `.plan-tile`, non una tessera sua. **Dal 08/12 dove la disciplina è un radio da mandare le tessere sono un frammento solo, `fragments/sport-tiles :: tiles`** (Luca: *«ovunque dove si sceglie una disciplina»*): «Registra un allenamento», «Nuova seduta», il foglio «Allenamento» di una seduta e la disciplina di una gara; una tendina della disciplina non c'è più (`TheDisciplinesAreTilesTest.everyDisciplineChoiceIsTheTiles`). Una scelta nuova include il frammento, con `th:with` per l'elenco (DECISIONI 2026-12-08 (3)).
 
+**Dal 19/12 la carta è piatta, sul fondo blu notte di C1** (Luca, con il video di un'altra app: *«i colori degli sfondi non
+sono pesanti come i nostri attuali»*, poi *«C1»*): pagina `#0f1d38`, carta `#17294b`, casella dentro una carta `#1b2e52`, filo
+azzurrino (`--line`), solo per la tavolozza rosa; le altre tengono i loro fondi. I gettoni restano e una superficie nuova li
+prende come prima (`--metal-face`, `--plain-face`, `--lift-edge`, `--edge-lit`, `--shadow-card`, `--shadow-tile`), ma valgono
+il colore pieno e un'ombra trasparente: niente luce del metallo, spazzolatura, velo dell'accento nell'angolo, fianco, filo di
+luce né ombra (`TheBackgroundIsLightTest`, `DominoTileStyleTest`; DECISIONI 2026-12-19 (9)). Il testo rosa sulle carte è
+schiarito al 65% verso il bianco per restare sopra 4,5 a 1 (`ContrastTest`). Quello che segue sul metallo, il fianco e la luce
+è la storia di com'erano fino al 19/12.
+
 **Ogni riquadro e' una tessera di domino, e dal 27/09 una tessera di mosaico: metallo piatto, non
 bombato.** Faccia di metallo, due pixel di spessore sul fianco destro e basso, un filo di luce sul
 bordo alto e su quello sinistro e un'ombra in basso a destra: `--metal-face`, `--lift-edge`,

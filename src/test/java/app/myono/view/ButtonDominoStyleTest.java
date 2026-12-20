@@ -167,7 +167,8 @@ class ButtonDominoStyleTest {
     @DisplayName("le ombre portate cadono in basso a destra")
     void oneLightForEverything() throws IOException {
         String css = css();
-        for (String name : List.of("--shadow-card", "--shadow-button")) {
+        // --shadow-card non c'è più dal 19/12 (C1, la carta piatta, trasparente): resta l'ombra dei bottoni.
+        for (String name : List.of("--shadow-button")) {
             String ombra = token(rootBlock(css), name);
             for (String strato : ombra.split(",(?![^()]*\\))")) {
                 Matcher m = Pattern.compile("^(-?\\d+)(?:px)? (-?\\d+)(?:px)?").matcher(strato.trim());
@@ -179,18 +180,18 @@ class ButtonDominoStyleTest {
     }
 
     /**
-     * Il bottone e il riquadro non hanno la stessa faccia ne' lo stesso fianco, anche se oggi spessi uguale: metallo
-     * bombato con il taglio contro metallo piatto con il filo. Luca il 28/09 ha portato i bottoni da quattro a due
-     * pixel (<i>«fianco ridotto a 2px»</i>, c3b8beb) e la prova di «quattro contro due» e' rimasta a dire il
-     * contrario: quello che li distingue e' la rampa (le sue tinte e il taglio), non lo spessore.
+     * Il bottone e il riquadro non hanno la stessa faccia ne' lo stesso fianco. Fino al 19/12 erano spessi uguale (due pixel
+     * dal 28/09, <i>«fianco ridotto a 2px»</i>) e li distingueva la rampa; dal 19/12 (C1) il riquadro e' piatto, senza
+     * fianco, e lo spessore resta solo al bottone.
      */
     @Test
-    @DisplayName("un bottone e un riquadro hanno lo stesso spessore ma non la stessa faccia ne' la stessa rampa")
+    @DisplayName("un bottone ha il suo spessore e un riquadro no: non la stessa faccia ne' la stessa rampa")
     void aButtonIsNotABox() throws IOException {
         String css = css();
         String block = perElementBlock(css);
         assertThat(lastStep(token(block, "--button-edge"))).as("il fianco dei bottoni").isEqualTo(2);
-        assertThat(lastStep(token(block, "--lift-edge"))).as("il fianco dei riquadri").isEqualTo(2);
+        // Dal 19/12 (C1) i riquadri sono piatti, senza fianco: il bottone resta l'unico con uno spessore.
+        assertThat(token(block, "--lift-edge").strip()).as("il riquadro senza fianco").isEqualTo("0 0 0 0 transparent");
         assertThat(token(block, "--button-edge")).as("la rampa e' un'altra")
                 .isNotEqualTo(token(block, "--lift-edge"));
         Cascade sheet = Cascade.app();
@@ -199,14 +200,11 @@ class ButtonDominoStyleTest {
         String bottone = sheet.winner(BOTTONI.get(0), "box-shadow", Cascade.Context.PHONE).value();
         assertThat(carta).contains("var(--lift-edge)").doesNotContain("--button-edge");
         assertThat(bottone).contains("var(--button-edge)").doesNotContain("--lift-edge");
-        // E la faccia: tutte e due di metallo, dal 27/09 anche la carta con la sua luce («le schede
-        // contenenti informazioni prima avevano effetto metallico ora sono piatte, adeguare»). Dal 02/11 anche il
-        // bottone e' piatto: li distinguono il taglio e lo spessore.
+        // E la faccia: dal 02/11 il bottone è piatto, e dal 19/12 (C1) anche la carta, il suo colore e basta; li
+        // distinguono lo spessore e il bordino del bottone.
         List<Cascade.El> cartaVera = Cascade.chain("html", "body", "main.app-shell", "section.card");
         assertThat(sheet.winner(cartaVera, "--metal-face", Cascade.Context.PHONE).value())
-                .as("la luce della carta, una lineare dall'alto a sinistra")
-                .containsPattern("(?<!repeating-)linear-gradient\\(\\s*168deg")
-                .doesNotContain("radial-gradient(");
+                .as("la carta del suo colore").isEqualTo("linear-gradient(var(--solid), var(--solid))");
         assertThat(sheet.winner(BOTTONI.get(0), "--button-face", Cascade.Context.PHONE).value())
                 .doesNotContain("radial-gradient(");
     }

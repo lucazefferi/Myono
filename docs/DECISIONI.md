@@ -1209,6 +1209,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-19 (6) — «Attività programmate»: settimana e mese in una carta sola, i colori delle sedute, «Prossime» e «Piano in corso»
 - 2026-12-19 (7) — Niente grigio sciolto: sotto il titolo di una pagina solo un dato, e una pagina vuota è una casella
 - 2026-12-19 (8) — I bottoni pieni in vetro saturo con gli angoli da 12, e la loro parola a 16 al peso 500
+- 2026-12-19 (9) — Lo sfondo leggero, C1: pagina blu notte, carte piatte un gradino più chiare, un filo azzurrino
 
 ### Mobile e integrazioni
 
@@ -63315,4 +63316,26 @@ bianco così piccole dentro tutti i bottoni, si leggono male»*.
 
 **Cosa non si fa.** I bottoni a sola icona e le pastiglie di scelta restano come sono. Lo sfondo più leggero visto nel video
 («Mi piacciono i colori degli sfondi, non sono pesanti come i nostri») è un mock a parte, non ancora deciso.
+
+## 2026-12-19 (9) — Lo sfondo leggero, C1: pagina blu notte, carte piatte un gradino più chiare, un filo azzurrino
+
+**Cosa non andava.** Il fondo era quasi nero (`#031022`), le carte appena più chiare e ognuna aveva sopra il metallo: una fascia
+di luce, la spazzolatura, il velo dell'accento nell'angolo, un fianco da due pixel e tre ombre. Luca, 19/12, con il video di
+un'altra app sportiva: *«mi piace lo stile, soprattutto i colori degli sfondi, che non sono pesanti come i nostri attuali»*.
+Fra tre mock (ardesia neutra, *«desaturata/appannata»*; C1 blu notte; C2 più vivo) ha scelto *«C1»*.
+
+**Cosa fa adesso.**
+- **I colori della tavolozza rosa**: pagina `#0f1d38`, carta `#17294b`, casella dentro una carta `#1b2e52` (prima `#07172c`, più
+  scura della carta: ora un gradino più chiara), cornice `#2a4472`, filo `rgb(120 150 200 / .28)`. Le altre quattro tavolozze
+  tengono i loro fondi e il loro filo bianco.
+- **La carta è piatta, in tutti e due gli stili e in ogni tavolozza**: i gettoni della faccia, del fianco, del filo di luce e
+  delle ombre restano (una superficie nuova li prende come prima), ma valgono il colore pieno e un'ombra trasparente; il velo
+  dell'accento nell'angolo è tolto dalle quattro regole che lo scrivevano. Il bottone resta l'unica cosa con uno spessore.
+- **Il contrasto**: sulle carte più chiare il rosa puro come testo era 3,95 a 1 sulla carta e 3,4 sulla casella, e il grigio più
+  tenue 4,47; il testo rosa è schiarito al 65% verso il bianco (4,78 sul fondo più chiaro) e `--mut2` passa a `#9a9fad` (5,09).
+  `ContrastTest` li tiene sopra 4,5 su pagina, carta e casella.
+
+**Cosa non si fa.** Gli aloni scelti restano (la condizione e «Myono dice» in Home, gli anelli fuori limite), e i fondi delle
+altre tavolozze non cambiano: se Luca vuole il C1 anche lì, è un mock per tavolozza. Le prove del metallo
+(`DominoTileStyleTest`, `ButtonDominoStyleTest`) chiedono adesso la forma piatta, non sono state tolte.
 

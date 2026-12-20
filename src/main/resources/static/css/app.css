@@ -222,11 +222,12 @@
      I veli chiari (--line, --field, --track) restano bianchi e non diventano azzurri: un velo bianco
      su un fondo blu prende da solo la sua tinta, mentre un velo gia' azzurro su un fondo blu diventa
      una macchia di colore invece di una schiaritura. */
-  /* Il fondo, la faccia della carta e il filo delle carte sono quelli del mock del 29/09 (Luca: sfondo #031022, carta #07172C, bordo
-     #16345A, testo #F4F4FA). I gradini fra fondo e carte restano quelli misurati contro il testo: la faccia chiara (--surface) e'
-     la carta piu' cinque. */
-  --bg: #031022;
-  --frame: #16345a;
+  /* Il testo resta quello del mock del 29/09 (#F4F4FA); il fondo, la carta e il filo sono di C1, qui sotto. */
+  /* C1, the light background (19/12, Luca with a video of another app: «i colori degli sfondi non sono pesanti come i nostri
+     attuali», then «C1»): a navy page, the card one step lighter, the tile in a card one step lighter again, a bluish line.
+     Until then the page was #031022, the card #0b1e35 and the field #07172c, darker than the card. */
+  --bg: #0f1d38;
+  --frame: #2a4472;
   /*
     Four steps of grey, and the two quiet ones were too quiet. Measured against #08080b: --mut was
     6.2 : 1 and --mut2 only 3.2 : 1, which is under the 4.5 : 1 that body text needs - and those two
@@ -240,10 +241,11 @@
   --ink: #f4f4fa;
   --ink-2: #dcdfe7;
   --mut: #a8acba;
-  --mut2: #8b8f9c;
+  /* #8b8f9c fino al 19/12: sulle carte di C1 era 4,47 a 1. */
+  --mut2: #9a9fad;
 
-  --line: rgba(255, 255, 255, .09);
-  --line-soft: rgba(255, 255, 255, .06);
+  --line: rgb(120 150 200 / .28);
+  --line-soft: rgb(120 150 200 / .17);
   /* Il contorno delle caselle della settimana: grigio scuro nel tema scuro, grigio chiaro nel chiaro
      (Luca, 27/09: «Metti dei contorni alle pastiglie e box della settimana»). */
   --week-outline: #3a3f4b;
@@ -266,8 +268,8 @@
     An opaque card also means the fills inside it composite against the card itself, which is what
     makes one translucent value work on a card, a panel and a bar alike - so those stay as they are.
   */
-  --surface: #0b1e35;
-  --surface-2: #07172c;
+  --surface: #17294b;
+  --surface-2: #1b2e52;
   /* Quieter fills: tiles, inputs, chips. */
   --field: rgba(255, 255, 255, .03);
   /* L'onda delle barre di avanzamento (01/12): un periodo da 46 per 10 punti - sette gobbe su e sette giù su una barra piena del
@@ -283,7 +285,7 @@
   --track: rgba(255, 255, 255, .07);
 
   /* Bars and floating panels are opaque: content scrolls behind them. */
-  --bar: rgba(4, 18, 38, .98);
+  --bar: rgba(15, 29, 56, .98);
   /* Il vetro nero delle due barre in basso (04/11, Luca con la cattura del mock B: «La barra Liquid Glass usa questa»): nero
      al 66% con un filo di luce in alto, SENZA sfocatura di quello che c'e' dietro - una sfocatura si ridipinge a ogni
      fotogramma di scorrimento (NothingBlursWhatIsBehindItTest). Il nero e' lo stesso in ogni tavolozza: «mantienilo nero». */
@@ -291,7 +293,7 @@
       rgb(255 255 255 / .03)) padding-box, rgb(0 0 0 / .66) padding-box;
   --glass-edge: rgb(255 255 255 / .11);
   --glass-shadow: inset 0 1px 0 rgb(255 255 255 / .22), inset 0 -1px 0 rgb(255 255 255 / .04), 0 16px 32px -12px rgb(0 0 0 / .55);
-  --panel: rgba(19, 27, 42, .99);
+  --panel: rgba(23, 41, 75, .99);
   --scrim: rgba(0, 0, 0, .6);
   /*
     ---------- l'elevazione: ogni riquadro e' una superficie solida sollevata di 4px ----------
@@ -384,18 +386,17 @@
     delle tessere (--edge-lit); fino ad allora il taglio, due faccette dentro al bottone. Non legge --solid, quindi sta qui e
     non su `*`.
   */
-  --shadow-card:
-    1px 1px 1px rgba(0, 0, 0, .34),
-    1px 2px 4px -1px rgba(0, 0, 0, .38),
-    2px 6px 13px -4px rgba(0, 0, 0, .34);
-  --shadow-tile:
-    1px 1px 1px rgba(0, 0, 0, .24),
-    1px 2px 4px -2px rgba(0, 0, 0, .26);
+  /* Dal 19/12 (C1) una carta e una casella non hanno ombra: la carta piatta si stacca dal fondo con il suo colore e il
+     filo. Fino ad allora tre ombre in basso a destra per la carta, due per la casella. Trasparenti e non `none`: il gettone
+     sta in un elenco di ombre, dove `none` renderebbe invalida tutta la dichiarazione. */
+  --shadow-card: 0 0 0 0 transparent;
+  --shadow-tile: 0 0 0 0 transparent;
   --shadow-button:
     1px 1px 1px rgba(0, 0, 0, .32),
     2px 3px 6px -3px rgba(0, 0, 0, .36),
     2px 5px 10px -6px rgba(0, 0, 0, .30);
-  --edge-lit: inset 1px 1px 0 rgba(255, 255, 255, .10);
+  /* Dal 19/12 (C1) niente filo di luce in alto a sinistra: la carta e' piatta (era un pixel di bianco al 10%). */
+  --edge-lit: inset 0 0 0 0 transparent;
   /* Il bordo dei bottoni: dal 02/11 un bordino netto nel colore della cornice e il filo di luce delle tessere (Luca: «Bottoni
      togli anche effetto metallico, sì tutti i bottoni presenti in app e fagli un bordino netto come le schede Aggiungi attività,
      fissa una gara o un evento»). Era il taglio: una faccetta chiara in alto a sinistra e una scura in basso a destra. Un'ombra
@@ -475,10 +476,11 @@
   --on-accent: #0a0006;
   /* Accent-coloured text on the page background, lifted towards white so it stays legible at 13px. */
   --accent-ink: color-mix(in srgb, var(--accent) 55%, white);
-  /* Accent-coloured text, as its own token so it can be changed without touching the colour
-     itself. Identical to the accent here; a palette whose accent does not read as text points it at
-     --accent-ink (chrome, below). */
-  --accent-text: var(--accent);
+  /* Accent-coloured text, as its own token so it can be changed without touching the colour itself. A palette whose accent
+     does not read as text points it at --accent-ink (chrome, below). */
+  /* Dal 19/12 (C1) sulle carte più chiare il rosa puro era 3,95 a 1 sulla carta e 3,4 sulla casella: schiarito al 65% verso il
+     bianco, 4,78 sul fondo più chiaro (ContrastTest). Le altre tavolozze, con i loro fondi scuri, restano all'accento puro. */
+  --accent-text: color-mix(in srgb, var(--accent) 65%, white);
   /* Il gemello di --accent-text per il secondo colore del marchio: i segni delle date segnate (il
      pallino della striscia, la sagoma della gara, la stella del mese) sono nel secondo colore
      perche' una data e' un'altra famiglia di cose rispetto a un allenamento. */
@@ -604,17 +606,9 @@
     continuano a essere la stessa materia. In bianco e nero con alfa e non in color-mix, cosi' gli
     stessi strati funzionano su qualunque --solid.
   */
-  --metal-face:
-    linear-gradient(
-      168deg,
-      rgba(255, 255, 255, .085) 0,
-      rgba(255, 255, 255, .036) 26px,
-      rgba(255, 255, 255, 0) 78px),
-    linear-gradient(
-      348deg,
-      rgba(0, 0, 0, .17) 0,
-      rgba(0, 0, 0, 0) 64px),
-    var(--plain-face);
+  /* Dal 19/12 (C1) la faccia e' piatta: il colore della carta e basta. Fino ad allora la luce di un metallo piano - una
+     fascia chiara da 78 pixel a 168 gradi e lo spegnimento da 64 - sopra --plain-face, la spazzolatura. */
+  --metal-face: linear-gradient(var(--solid), var(--solid));
 
   /*
     ---------- la faccia senza luce: il metallo spazzolato e il colore ----------
@@ -628,12 +622,8 @@
     com'e' oggi", con il fianco da due), i passi di /programma ("presente e successiva piatti") e le
     colonne della settimana (home e /planned).
   */
-  --plain-face:
-    repeating-linear-gradient(
-      168deg,
-      rgba(255, 255, 255, .02) 0 1px,
-      rgba(0, 0, 0, 0) 1px 3px),
-    linear-gradient(var(--solid), var(--solid));
+  /* Dal 19/12 (C1) senza spazzolatura: righe da un pixel ogni tre fino ad allora. */
+  --plain-face: linear-gradient(var(--solid), var(--solid));
 
   /*
     ---------- la faccia dei bottoni: il colore pieno ----------
@@ -655,9 +645,8 @@
      contrario di uno spessore. Il secondo e' al 60,
      dove la rampa da quattro stava a meta' strada fra il secondo e il terzo gradino: con due pixel
      l'ultimo porta il buio di tutto il fianco, e al 44 di prima sarebbe un contorno nero. */
-  --lift-edge:
-    1px 1px 0 0 color-mix(in srgb, var(--solid) 80%, #000),
-    2px 2px 0 0 color-mix(in srgb, var(--solid) 60%, #000);
+  /* Dal 19/12 (C1) senza fianco: era l'80% e il 60% del colore verso il nero, due pixel. */
+  --lift-edge: 0 0 0 0 transparent;
   /* Bottoni: fianco ridotto a 2px, così la faccia resta più vicina al piano. */
   /* L'aria fra un comando che cancella e quello accanto: dieci punti in cui il dito non prende niente. Luca, 29/09:
      «toccando il grafico pesca l'icona elimina, non va bene: non vogliamo che uno per sbaglio elimini un allenamento fatto,
@@ -705,6 +694,9 @@
 /* L'arancio e il celeste ghiaccio, sul suo fondo antracite: scuro, con le superfici scritte qui perche' :root e' il rosa. */
 :root[data-accent="atomic"],
 :root:has(.accent-pick[value="atomic"]:checked) {
+  --accent-text: var(--accent);
+  --line: rgba(255, 255, 255, .09);
+  --line-soft: rgba(255, 255, 255, .06);
   --accent-base: #ff5c23;
   --accent-2: #c8f3ff;
   --bg: #0d0e15;
@@ -717,6 +709,8 @@
 }
 :root[data-accent="chrome"],
 :root:has(.accent-pick[value="chrome"]:checked) {
+  --line: rgba(255, 255, 255, .09);
+  --line-soft: rgba(255, 255, 255, .06);
   --accent-base: #5f2cff;
   --accent-2: #dff6ff;
   --bg: #0b0a14;
@@ -732,6 +726,9 @@
 /* Il verde fluo e il blu elettrico, sul suo fondo notte tinto di verde. Sul blu non si legge: e' un dettaglio, mai testo. */
 :root[data-accent="neon"],
 :root:has(.accent-pick[value="neon"]:checked) {
+  --accent-text: var(--accent);
+  --line: rgba(255, 255, 255, .09);
+  --line-soft: rgba(255, 255, 255, .06);
   --accent-base: #39ff14;
   --accent-2: #2d7bff;
   --bg: #070d0b;
@@ -745,6 +742,9 @@
 /* Il Tiffany, con il corallo come dettaglio (il complementare: si distingue dal ciano del rosa), su un fondo notte tinto di petrolio. */
 :root[data-accent="tiffany"],
 :root:has(.accent-pick[value="tiffany"]:checked) {
+  --accent-text: var(--accent);
+  --line: rgba(255, 255, 255, .09);
+  --line-soft: rgba(255, 255, 255, .06);
   --accent-base: #14c8bf;
   --accent-2: #ff8a7a;
   --bg: #071316;
@@ -996,7 +996,6 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
      rilievo/ombra della card resta verso il basso a destra. Tolta il 28/10 con gli aloni e rimessa il 29/10 (Luca: «Le
      luci delle card e le ombre rimettile come erano»): e' la luce della tessera, non un alone. */
   background:
-    radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
     var(--metal-face);
   border: 1px solid var(--line);
   border-width: 1px;
@@ -10055,7 +10054,6 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
   border: 1px solid var(--line);
   border-radius: var(--r);
   background:
-    radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
     var(--metal-face);
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
 }
@@ -19322,7 +19320,6 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
      `.card`, con la luce dell'accento nell'angolo e il fianco. */
   --solid: var(--surface);
   background:
-    radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
     var(--metal-face);
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
 }
@@ -20192,7 +20189,6 @@ h2.home-section-title {
   border: 1px solid var(--line);
   border-radius: var(--r);
   background:
-    radial-gradient(130% 90% at 0 0, color-mix(in srgb, var(--accent) 16%, transparent), transparent 55%),
     var(--metal-face);
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
 }
