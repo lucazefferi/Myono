@@ -249,9 +249,9 @@ class GalassiaTest {
         }
         // The word on a fill is the other colour of the palette (20/12, Luca: «tutti bottoni color accento devono contenere
         // scritta in color dettaglio e viceversa»); white only on the fixed colours.
-        assertThat(css.winner(fills.get("var(--accent)"), "--on-vetro", phone).value()).isEqualTo("var(--accent-2)");
-        assertThat(css.winner(fills.get("var(--accent-2)"), "--on-vetro", phone).value()).isEqualTo("var(--accent)");
-        assertThat(css.winner(ask, "--on-vetro", phone).value()).isEqualTo("var(--accent)");
+        assertThat(css.winner(fills.get("var(--accent)"), "--on-vetro", phone).value()).isEqualTo("var(--on-accent-fill)");
+        assertThat(css.winner(fills.get("var(--accent-2)"), "--on-vetro", phone).value()).isEqualTo("var(--on-detail-fill)");
+        assertThat(css.winner(ask, "--on-vetro", phone).value()).isEqualTo("var(--on-detail-fill)");
         assertThat(css.winner(fills.get("var(--danger)"), "--on-vetro", phone).value()).isEqualTo("#fff");
         assertGlass(css, meal, "var(--accent)", phone);
         assertGlass(css, ask, "var(--accent-2)", phone);
@@ -259,7 +259,7 @@ class GalassiaTest {
         java.util.List<Cascade.El> add = Cascade.chain(root, "body", "main.app-shell", "div#workout-tracker",
                 "form.plan-add-new", "button.plan-new.plan-add-open");
         assertGlass(css, add, "var(--accent)", phone);
-        assertThat(css.winner(add, "--on-vetro", phone).value()).as("l'inchiostro sul vetro").isEqualTo("var(--accent-2)");
+        assertThat(css.winner(add, "--on-vetro", phone).value()).as("l'inchiostro sul vetro").isEqualTo("var(--on-accent-fill)");
         assertThat(css.winner(Cascade.chain(root, "body", "main.app-shell", "div.next-commands",
                 "a.manual-entry.manual-entry-open", "span.manual-entry-plus.manual-entry-flag"), "--vetro", phone).value())
                 .as("la bandierina resta nell'accento").isEqualTo("var(--accent)");

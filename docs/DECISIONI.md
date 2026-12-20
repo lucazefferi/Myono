@@ -1212,6 +1212,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-19 (9) — Lo sfondo leggero, C1: pagina blu notte, carte piatte un gradino più chiare, un filo azzurrino
 - 2026-12-20 (1) — Home: il check-up da fare è un avviso, niente invito sotto le tessere, condizione e «Bruciate oggi» senza scatola; il magenta torna pieno; il battito a medie
 - 2026-12-20 (2) — «Bruciate oggi»: una linea sui giorni chiusi al posto delle sette colonne
+- 2026-12-20 (3) — La scritta su un bottone pieno è nell'altro colore della tavolozza, scurito o schiarito
 
 ### Mobile e integrazioni
 
@@ -63387,4 +63388,16 @@ troppe colonne ora in home»*, poi, visto il mock: *«Escludi oggi, grafico solo
 - **Oggi resta fuori di proposito**: le calorie di oggi crescono fino a sera, e un punto in fondo che scende ogni mattina
   diceva una giornata scarsa che non c'era. Il numero di oggi resta l'anello e la cifra della tessera.
 - Le colonne dei passi restano: la richiesta era sulle calorie.
+
+## 2026-12-20 (3) — La scritta su un bottone pieno è nell'altro colore della tavolozza, scurito o schiarito
+
+Luca, con le catture della v1.31.66 in verde neon: *«coi colori accento chiari le scritte sono diventate illeggibili, tutti
+bottoni color accento devono contenere scritta in color dettaglio e viceversa»*. Il bianco sul verde neon e sull'azzurro del
+rosa non si leggeva.
+
+- Ogni pieno di vetro (`--vetro`) scrive in `--on-vetro`: sull'accento `--on-accent-fill`, sul dettaglio `--on-detail-fill`.
+- **Variante B, scelta da Luca sul mock**: l'altro colore pieno (A) sul magenta e sul verde si confondeva, sono colori della
+  stessa luce; quindi è scurito su un pieno chiaro e schiarito su uno scuro, per tavolozza (`:root`, neon, tiffany).
+- Restano bianchi i colori fissi: il rosso delle conferme che tolgono, il numero scelto dello storico, i tre bottoni di
+  «Com'è adesso?». `GalassiaTest.theFillsAreGlass` lo chiede alla cascata.
 
