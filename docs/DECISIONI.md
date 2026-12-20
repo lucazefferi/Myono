@@ -63461,6 +63461,8 @@ proprietà.
 - **Livello, età e rischio non sono ancora dati del piano**: la guida dimensiona su questi, il modulo chiede i km, il passo e
   i giorni. I passi restano scarti sul chilometro secco, non le tabelle VDOT.
 - **L'Hyrox resta com'era**, tranne il +10% a settimana e lo scarico ogni tre o quattro settimane, che valgono per ogni blocco.
+  **Lo scarico vale anche per il piano verso una gara di un'altra distanza** (`PlanWriter.raceFrames`), che conta le fasi
+  con la stessa `Periodisation`: le sue sedute restano quelle di `PlanWriter`.
 - **I numeri sono di Claude, dalla guida**: Davide decide le regole di allenamento, e li rilegge nella PR. Uno da guardare
   per primo: la vigilia del lungo pesa l'80% di un lento, e con 84 km in sei giorni sono 17 km (con gli allunghi) il sabato
   prima di un lungo da 29.
