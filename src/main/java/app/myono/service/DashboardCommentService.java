@@ -683,10 +683,10 @@ public class DashboardCommentService {
     /**
      * Se il commento in testa aspetta il check-up di oggi (01/12, Davide, sopra a {@link #MORNING_HEADLINE_WRITES}): il
      * check-up di oggi non c'è, oggi non c'è un allenamento e non sono ancora le 13 ({@link #MIDDAY}). Finché è vero il modello non si chiama per il riquadro
-     * {@link DashboardBox#LOAD}, e la Home mostra al suo posto l'invito scritto da Java ({@link #morningInvite}), senza il
-     * commento di ieri sotto. <b>Un allenamento di oggi fa scrivere il commento anche senza check-up</b> (deciso da Claude il
+     * {@link DashboardBox#LOAD}, e la Home lascia vuoto il suo posto, senza il commento di ieri: l'invito è l'avviso «Check-up
+     * da fare» della carta della condizione (20/12; fino ad allora una frase di Java con il suo bottone, qui). <b>Un allenamento di oggi fa scrivere il commento anche senza check-up</b> (deciso da Claude il
      * 01/12, confermato da Luca il 02/12: DECISIONI 2026-12-01 (14)): chi si è allenato senza compilarlo deve leggere del suo allenamento,
-     * non un invito. Il Gratuito non ha i commenti del modello, e nemmeno l'invito: la sua carta resta la nota di Java.
+     * non un invito. Il Gratuito non ha i commenti del modello: la sua carta resta la nota di Java.
      */
     public boolean awaitsTheCheckUp(UUID userId, DashboardSummary summary, OnePageReads reads) {
         return awaitsTheCheckUp(userId, trainedToday(summary, clock.now(userId).today()), reads);
@@ -704,28 +704,6 @@ public class DashboardCommentService {
         }
         Boolean known = reads == null ? null : OnePageReads.forThe(reads, userId).checkedInToday();
         return known != null ? !known : checkIns.today(userId).isEmpty();
-    }
-
-    /** Le frasi dell'invito del mattino: un numero per atleta e giorno, perché la Home non cambi frase a ogni apertura. */
-    static final int MORNING_INVITES = 3;
-
-    /**
-     * L'invito del mattino al posto del commento in testa (01/12): la chiave della frase, scelta fra le
-     * {@link #MORNING_INVITES} con un seme dell'atleta e del giorno, e il nome con cui la Home lo saluta. Scritto da Java,
-     * dai pacchetti dei messaggi ({@code dashboard.invite.*}): non costa niente e non porta la firma del modello.
-     *
-     * @param key  la chiave della frase, con il nome ({@code dashboard.invite.N}) o senza ({@code dashboard.invite.noName.N})
-     * @param name il nome dell'account, o null
-     */
-    public record MorningInvite(String key, String name) {
-    }
-
-    /** L'invito di oggi per questo atleta. */
-    public MorningInvite morningInvite(UUID userId, String name, LocalDate today) {
-        int which = 1 + Math.floorMod(java.util.Objects.hash(userId, today), MORNING_INVITES);
-        boolean named = name != null && !name.isBlank();
-        return new MorningInvite(named ? "dashboard.invite." + which : "dashboard.invite.noName." + which,
-                named ? name.strip() : null);
     }
 
     /**

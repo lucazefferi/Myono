@@ -705,14 +705,13 @@ public class DashboardController {
         // (23/10: erano un conto e tre letture la' e tre letture qui sotto).
         var allPlans = org.springframework.util.function.SingletonSupplier.of(() -> plans.all(user.id()));
         var shownAdvice = boxComments.stored(user.id(), onFile);
-        // Il mattino prima del check-up (01/12, Davide: «il commento del giorno non deve essere il commento del giorno, ma
-        // deve essere un messaggio che dice qualcosa tipo buongiorno, nome utente, compila il checkup così iniziamo la
-        // giornata»): al posto del commento in testa l'invito scritto da Java, e il commento di ieri non resta sotto.
+        // Il mattino prima del check-up (01/12, Davide: «il commento del giorno non deve essere il commento del giorno»): il
+        // commento di ieri non resta, e il suo posto è vuoto - l'invito è l'avviso «Check-up da fare» sopra (20/12, Luca:
+        // «Togli questa box sotto alle info che è inutile»).
         // Dopo «Come va?», che chiede per primo.
         if (painAsk == null && boxComments.awaitsTheCheckUp(user.id(), summary, pageReads)) {
             shownAdvice.remove(app.myono.model.DashboardBox.LOAD);
-            model.addAttribute("loadInvite", boxComments.morningInvite(user.id(), user.displayName(),
-                    athlete.now().today()));
+            model.addAttribute("awaitsCheckUp", true);
         }
         model.addAttribute("boxComments", shownAdvice);
         model.addAttribute("boxPending", painAsk != null ? java.util.EnumSet.noneOf(app.myono.model.DashboardBox.class)

@@ -23,11 +23,12 @@ import app.myono.model.DashboardBox;
 import app.myono.service.DashboardCommentService;
 
 /**
- * <b>Al mattino, prima del check-up, la Home invita a farlo</b> (01/12, Davide: <i>«al mattino, quando l'utente apre l'app, il
- * commento del giorno non deve essere il commento del giorno, ma deve essere un messaggio che dice qualcosa tipo buongiorno,
- * nome utente, compila il checkup così iniziamo la giornata»</i>). Al posto del commento in testa la frase di Java con la porta
- * del check-up, senza «Myono dice» né la nota della diagnosi, che sono di quello che scrive il modello; e il commento di ieri
- * non resta sotto. La riga per chiedere in chat resta. La pagina resa dal controller vero.
+ * <b>Al mattino, prima del check-up, il commento di ieri non resta</b> (01/12, Davide: <i>«al mattino [...] il commento del
+ * giorno non deve essere il commento del giorno»</i>). Fino al 20/12 al suo posto c'era una frase di Java («Buongiorno Davide!
+ * Compila il check-up…») con il suo bottone; dal 20/12 non c'è (Luca: <i>«Togli questa box sotto alle info che è inutile, anche
+ * bottone compila il check-up sotto»</i>): l'invito è l'avviso «Check-up da fare» nella carta della condizione, e qui resta solo
+ * il posto del commento, vuoto e nascosto, perché lo script ci mette il commento quando arriva. La riga per chiedere in chat
+ * resta. La pagina resa dal controller vero.
  */
 class TheMorningInvitesTheCheckUpTest {
 
@@ -39,21 +40,18 @@ class TheMorningInvitesTheCheckUpTest {
     }
 
     @Test
-    @DisplayName("prima del check-up: l'invito con il nome e la porta del check-up, senza il commento di ieri e senza «Myono dice»")
-    void theInviteTakesThePlace() throws Exception {
+    @DisplayName("prima del check-up: niente frase né bottone sotto le tessere, il posto del commento vuoto, la riga per chiedere")
+    void nothingTakesThePlace() throws Exception {
         HomePages home = new HomePages();
         when(home.comments.stored(eq(BodyPages.ATHLETE), any())).thenReturn(yesterday());
         when(home.comments.awaitsTheCheckUp(eq(BodyPages.ATHLETE), any(), any())).thenReturn(true);
-        when(home.comments.morningInvite(eq(BodyPages.ATHLETE), any(), any()))
-                .thenReturn(new DashboardCommentService.MorningInvite("dashboard.invite.1", "Davide"));
 
         String page = home.render(Map.of());
 
-        String invite = TemplatePages.element(page, "class=\"box-comment box-invite\"");
-        assertThat(invite).contains("Buongiorno Davide! Compila il check-up, così iniziamo la giornata.")
-                .contains("href=\"/check-up?compila=true\"").contains("data-checkin-open")
-                .doesNotContain("Myono dice").doesNotContain("coach-note");
-        assertThat(page).doesNotContain("Il commento di ieri sera.")
+        String place = TemplatePages.element(page, "class=\"box-comment box-invite\"");
+        assertThat(place).contains("id=\"comment-load\"").contains("hidden")
+                .doesNotContain("Buongiorno").doesNotContain("Compila il check-up").doesNotContain("Myono dice");
+        assertThat(page).doesNotContain("Il commento di ieri sera.").doesNotContain("box-invite-go")
                 .as("la riga per chiedere in chat resta").contains("class=\"box-chat-ask\"");
     }
 
@@ -69,15 +67,13 @@ class TheMorningInvitesTheCheckUpTest {
         assertThat(page).contains("Il commento di ieri sera.").doesNotContain("box-invite");
     }
 
-    /** Una Home aperta prima del rilascio, o rimasta aperta da ieri, chiede ancora il commento: riceve l'invito. */
+    /** Una Home aperta prima del rilascio, o rimasta aperta da ieri, chiede ancora il commento: riceve il posto vuoto. */
     @Test
-    @DisplayName("la richiesta del commento in testa che aspetta il check-up riceve l'invito, non un errore")
-    void aWaitingRequestGetsTheInvite() throws Exception {
+    @DisplayName("la richiesta del commento in testa che aspetta il check-up riceve il posto vuoto, non un errore")
+    void aWaitingRequestGetsThePlace() throws Exception {
         DashboardCommentService comments = org.mockito.Mockito.mock(DashboardCommentService.class);
         when(comments.generate(BodyPages.ATHLETE, DashboardBox.LOAD, true))
                 .thenReturn(GymCoachReply.unavailable(DashboardCommentService.AWAITS_THE_CHECK_UP));
-        when(comments.morningInvite(eq(BodyPages.ATHLETE), any(), any()))
-                .thenReturn(new DashboardCommentService.MorningInvite("dashboard.invite.noName.2", null));
         app.myono.service.AthleteClock clock = org.mockito.Mockito.mock(app.myono.service.AthleteClock.class);
         when(clock.now(BodyPages.ATHLETE)).thenReturn(BodyPages.NOW);
         MockMvc mvc = MockMvcBuilders.standaloneSetup(new DashboardCommentController(comments, BodyPages.signedIn(),
@@ -88,7 +84,6 @@ class TheMorningInvitesTheCheckUpTest {
                 .andReturn();
 
         assertThat(result.getModelAndView().getViewName()).isEqualTo("fragments/box-comment :: invite");
-        assertThat(result.getModelAndView().getModel().get("loadInvite"))
-                .isEqualTo(new DashboardCommentService.MorningInvite("dashboard.invite.noName.2", null));
+        assertThat(result.getModelAndView().getModel()).doesNotContainKey("loadInvite");
     }
 }

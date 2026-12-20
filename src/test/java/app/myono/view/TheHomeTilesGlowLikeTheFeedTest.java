@@ -31,10 +31,11 @@ class TheHomeTilesGlowLikeTheFeedTest {
     }
 
     @Test
-    @DisplayName("in Galassia l'alone del Feed sta sotto la condizione e «Myono dice», e sotto nessun'altra tessera della Home")
-    void onlyTheConditionAndTheCoachGlow() throws IOException {
+    @DisplayName("in Galassia l'alone del Feed sta sotto «Myono dice», e sotto nessun'altra tessera della Home")
+    void onlyTheCoachGlows() throws IOException {
+        // 20/12, Luca: «Rimuovi box di sfondo non solo alone neon» - la condizione non ha più scatola né alone.
         assertThat(shadow(home("galassia", "section.card.home-section", "section.condition-card", "div.readiness",
-                "div.readiness-left.bento-tile"))).as("la condizione").contains("var(--neon-under)");
+                "div.readiness-left.bento-tile"))).as("la condizione").isEqualTo("none");
         assertThat(shadow(home("galassia", "section.card.home-section", "div.box-comment", "div.ai-feedback-box")))
                 .as("Myono dice").startsWith("var(--neon-under)");
         // 19/12, Luca: «togli la card con alone neon dietro a quella nera»: the feed's post has no glow any more.
@@ -51,7 +52,26 @@ class TheHomeTilesGlowLikeTheFeedTest {
             assertThat(value == null ? "" : value).as("%s", other.get(other.size() - 1)).doesNotContain("--neon-under");
         }
         assertThat(shadow(home("bento", "section.card.home-section", "section.condition-card", "div.readiness",
-                "div.readiness-left.bento-tile"))).as("in the new Bento too").contains("var(--neon-under)");
+                "div.readiness-left.bento-tile"))).as("in the new Bento too").isEqualTo("none");
+    }
+
+    /** La condizione e «Bruciate oggi» senza scatola (20/12): niente fondo né bordo, in tutti e due gli stili. */
+    @Test
+    @DisplayName("la condizione e «Bruciate oggi» stanno sulla pagina, senza fondo né bordo")
+    void theTwoHaveNoBox() throws IOException {
+        Cascade css = Cascade.app();
+        for (String style : List.of("galassia", "bento")) {
+            List<List<Cascade.El>> two = List.of(
+                    home(style, "section.card.home-section", "section.condition-card", "div.readiness", "div.readiness-left.bento-tile"),
+                    home(style, "section.card.home-section", "section.condition-card", "div.readiness", "div.condition-numbers",
+                            "div.tiles", "div.tile.tile-wide.tile-photo.tile-burn"));
+            for (List<Cascade.El> one : two) {
+                String where = style + " " + one.get(one.size() - 1);
+                assertThat(css.winner(one, "background", Context.PHONE).value()).as(where).isEqualTo("none");
+                assertThat(css.winner(one, "border-color", Context.PHONE).value()).as(where).isEqualTo("transparent");
+                assertThat(css.winner(one, "display", Context.PHONE, "::before").value()).as(where).isEqualTo("none");
+            }
+        }
     }
 
     @Test

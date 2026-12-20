@@ -478,9 +478,10 @@
   --accent-ink: color-mix(in srgb, var(--accent) 55%, white);
   /* Accent-coloured text, as its own token so it can be changed without touching the colour itself. A palette whose accent
      does not read as text points it at --accent-ink (chrome, below). */
-  /* Dal 19/12 (C1) sulle carte più chiare il rosa puro era 3,95 a 1 sulla carta e 3,4 sulla casella: schiarito al 65% verso il
-     bianco, 4,78 sul fondo più chiaro (ContrastTest). Le altre tavolozze, con i loro fondi scuri, restano all'accento puro. */
-  --accent-text: color-mix(in srgb, var(--accent) 65%, white);
+  /* The full magenta, also on C1's lighter cards (20/12, Luca on the pink lightened towards white for contrast: «Imposta
+     magenta uguale a prima ovunque»): 4,6 to 1 on the page, 3,95 on a card, 3,4 on a tile in a card - a choice written in
+     ContrastTest, not an oversight. */
+  --accent-text: var(--accent);
   /* Il gemello di --accent-text per il secondo colore del marchio: i segni delle date segnate (il
      pallino della striscia, la sagoma della gara, la stella del mese) sono nel secondo colore
      perche' una data e' un'altra famiglia di cose rispetto a un allenamento. */
@@ -694,7 +695,6 @@
 /* L'arancio e il celeste ghiaccio, sul suo fondo antracite: scuro, con le superfici scritte qui perche' :root e' il rosa. */
 :root[data-accent="atomic"],
 :root:has(.accent-pick[value="atomic"]:checked) {
-  --accent-text: var(--accent);
   --line: rgba(255, 255, 255, .09);
   --line-soft: rgba(255, 255, 255, .06);
   --accent-base: #ff5c23;
@@ -726,7 +726,6 @@
 /* Il verde fluo e il blu elettrico, sul suo fondo notte tinto di verde. Sul blu non si legge: e' un dettaglio, mai testo. */
 :root[data-accent="neon"],
 :root:has(.accent-pick[value="neon"]:checked) {
-  --accent-text: var(--accent);
   --line: rgba(255, 255, 255, .09);
   --line-soft: rgba(255, 255, 255, .06);
   --accent-base: #39ff14;
@@ -742,7 +741,6 @@
 /* Il Tiffany, con il corallo come dettaglio (il complementare: si distingue dal ciano del rosa), su un fondo notte tinto di petrolio. */
 :root[data-accent="tiffany"],
 :root:has(.accent-pick[value="tiffany"]:checked) {
-  --accent-text: var(--accent);
   --line: rgba(255, 255, 255, .09);
   --line-soft: rgba(255, 255, 255, .06);
   --accent-base: #14c8bf;
@@ -23892,12 +23890,10 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 /* Galassia: the lit tab's icon glows, and so do the post, the new stories, the line of the heart rate and the lit flame. */
 :root[data-style="galassia"] .home-tab.is-on .ico,
 :root[data-style="bento"] .home-tab.is-on .ico { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 80%, transparent)); }
-/* L'alone sotto le carte del Feed; dal 15/12 in Home solo sotto la condizione e «Myono dice» (Luca: «Effetto neon solo a card
-   condizione e box myono dice»): un gettone solo, il filo dell'accento e la luce sotto. */
+/* L'alone sotto «Myono dice» (15/12, Luca: «Effetto neon solo a card condizione e box myono dice»; sotto la condizione fino al
+   20/12, quando la sua scatola se n'è andata - «Rimuovi box di sfondo non solo alone neon»): il filo dell'accento e la luce sotto. */
 :root[data-style="galassia"],
 :root[data-style="bento"] { --neon-under: 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent), 0 14px 40px -20px var(--accent); }
-:root[data-style="galassia"] .home-slide .readiness-left.bento-tile,
-:root[data-style="bento"] .home-slide .readiness-left.bento-tile { box-shadow: var(--neon-under); }
 :root[data-style="galassia"] .story.is-new .story-ring,
 :root[data-style="bento"] .story.is-new .story-ring { box-shadow: 0 0 14px -2px var(--accent); }
 
@@ -23994,6 +23990,38 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 :root[data-style="bento"] .readiness-left .readiness-state > summary { right: auto; left: 0; }
 :root[data-style="bento"] .readiness-left .readiness-today { grid-column: 2; grid-row: 1; min-width: 0; margin: 8px 8px 0 0; }
 :root[data-style="bento"] .readiness-left .checkin-door { grid-column: 2; grid-row: 2; margin: 8px 8px 8px 0; }
+/* THE CHECK-UP TO DO IS A NOTICE (20/12, Luca: «rimane sopra "check-up da fare" e il resto che invita a compilare check-up
+   rendilo un po' più simile a un avviso»): until it is done the right column is one tile across both rows - the pulse in an
+   accent disc, «Check-up da fare», why, and «+N» - in the accent's border and a light veil of it, like the important
+   notices. The door's command under it is gone (its sheet stays in the page: the tile opens it); the box under the numbers
+   with the morning sentence and its button went with it. */
+:root[data-style="bento"] .readiness-left .readiness-today.is-checkup { grid-row: 1 / span 2; margin: 8px 8px 8px 0; }
+:root[data-style="bento"] .readiness-left .checkin-door[data-checkin-card] { margin: 0; }
+:root[data-style="bento"] .readiness-left .checkin-door[data-checkin-card] > .checkin-state { display: none; }
+.checkup-alert {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  align-content: start;
+  gap: 8px;
+  height: 100%;
+  min-height: 88px;
+  padding: 8px;
+  border: 1.5px solid var(--accent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--ink);
+  text-decoration: none;
+}
+.checkup-alert:hover { text-decoration: none; }
+.checkup-alert-ico { grid-column: 1; grid-row: 1; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--accent); color: var(--on-accent); }
+.checkup-alert-ico .ico { display: block; width: 16px; height: 16px; }
+.checkup-alert-text { grid-column: 1 / -1; grid-row: 2; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.checkup-alert-title { font-size: 16px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.checkup-alert-why { color: var(--mut); font-size: 12px; line-height: 16px; }
+.checkup-alert-more { grid-column: 2; grid-row: 1; justify-self: end; align-self: center; padding: 0 8px; border: 1px solid var(--accent);
+  border-radius: 12px; color: var(--accent-text); font-size: 12px; line-height: 20px; }
 :root[data-style="bento"] .condition-numbers .today-carousel { display: none; }
 :root[data-style="bento"] .readiness-today .today-carousel { margin: 0; }
 :root[data-style="bento"] .readiness-today .today-slide { height: 51px; min-height: 0; padding: 0; }
@@ -24122,41 +24150,20 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 
 :root[data-style="bento"] .condition-card .readiness-left .gauge-hero { margin-top: 4px; margin-bottom: -16px; }
 :root[data-style="bento"] .tile-spark { display: block; width: 100%; height: 16px; margin-top: 4px; overflow: visible; }
-/* «Bruciate oggi»: the ring and the two numbers, and on the right the seven days as columns, today lit; in the palette's colour
+/* «Bruciate oggi»: the ring and the two numbers, and on the right the closed days as a line, today left out; in the palette's colour
    and not too saturated (Luca, 15/12). */
 :root[data-style="bento"] .tile-burn .kcal-row { padding-right: 160px; }
-:root[data-style="bento"] .condition-numbers .tile-burn.has-burn-columns { min-height: 0; }
+:root[data-style="bento"] .condition-numbers .tile-burn.has-burn-line { min-height: 0; }
 :root[data-style="bento"] .condition-numbers .tile-burn .kcal-row { min-height: 64px; }
-.burn-columns {
-  position: absolute;
-  top: 40px;
-  right: 16px;
-  bottom: 24px;
-  min-height: 40px;
-  display: grid;
-  grid-template-columns: repeat(7, 16px);
-  gap: 4px;
-  align-items: end;
-}
-.burn-column { position: relative; display: flex; align-items: flex-end; height: 100%; }
-.burn-column i { display: block; width: 100%; min-height: 2px; border-radius: 4px 4px 2px 2px; background: color-mix(in srgb, var(--accent) 28%, rgb(128 134 160 / .35)); transform-origin: bottom; }
-.burn-column.is-today i { background: color-mix(in srgb, var(--accent) 55%, rgb(150 150 170)); }
-.burn-column b { position: absolute; left: 0; right: 0; bottom: -16px; font-size: 10px; font-weight: 400; line-height: 12px; text-align: center; text-transform: uppercase; color: var(--mut); }
-.burn-column .h-0 { height: 0; }
-.burn-column .h-10 { height: 10%; }
-.burn-column .h-20 { height: 20%; }
-.burn-column .h-30 { height: 30%; }
-.burn-column .h-40 { height: 40%; }
-.burn-column .h-50 { height: 50%; }
-.burn-column .h-60 { height: 60%; }
-.burn-column .h-70 { height: 70%; }
-.burn-column .h-80 { height: 80%; }
-.burn-column .h-90 { height: 90%; }
-.burn-column .h-100 { height: 100%; }
+.burn-line { --phone-line: #ff8a1c; position: absolute; top: 32px; right: 16px; width: 144px; height: 56px; overflow: visible; }
+.burn-line-path { fill: none; stroke: var(--phone-line); stroke-width: 2; stroke-linecap: round; }
+.burn-dot { fill: var(--surface); stroke: var(--phone-line); stroke-width: 1.5; }
+.burn-dot.is-last { fill: var(--phone-line); }
+.burn-day { font-size: 8px; fill: var(--mut); }
 @media (prefers-reduced-motion: no-preference) {
-  .burn-columns.is-visible .burn-column i { animation: burn-grow 1.2s cubic-bezier(.2, .75, .3, 1) both; }
+  .burn-line.is-visible { animation: burn-in var(--motion-big) var(--ease-snap) both; }
 }
-@keyframes burn-grow { from { transform: scaleY(0); } }
+@keyframes burn-in { from { opacity: 0; } }
 :root[data-style="bento"] .tile-spark path { fill: none; stroke: var(--tile-line); stroke-width: 2; stroke-linecap: round; }
 /* The steps of the seven days, as columns from edge to edge of the tile, the highest at the top, today lit (15/12 night). */
 .tile-columns { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; align-items: end; height: 24px; margin-top: 4px; }
@@ -24284,3 +24291,23 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .plan-card-preview-title { margin: 0 0 16px; font-size: 22px; line-height: 1.2; font-weight: 500; }
 /* A preview row does not open: there is nothing more to read in it. */
 .plan-card-preview-blocks > details > summary { pointer-events: none; }
+
+/* ---------- THE CONDITION AND «BRUCIATE OGGI» WITHOUT A BOX (20/12) ----------
+   Luca, on the two cards at the top of the Home: «Rimuovi l'effetto neon di sfondo di questi due campi», then «Rimuovi box di
+   sfondo non solo alone neon»: no face, no border, no shadow and no photo behind them; what they hold sits on the page. In both
+   styles, after the tile rules they share with the other tiles of the Home. */
+:root[data-style="bento"] main .condition-card .readiness-left.bento-tile,
+:root[data-style="galassia"] main .condition-card .readiness-left.bento-tile,
+:root[data-style="bento"] main .tile.tile-wide.tile-burn,
+:root[data-style="galassia"] main .tile.tile-wide.tile-burn {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+:root[data-style="bento"] main .condition-card .readiness-left.bento-tile::before,
+:root[data-style="galassia"] main .condition-card .readiness-left.bento-tile::before,
+:root[data-style="bento"] main .tile.tile-wide.tile-burn::before,
+:root[data-style="galassia"] main .tile.tile-wide.tile-burn::before,
+:root[data-style="bento"] main .tile.tile-wide.tile-burn::after,
+:root[data-style="galassia"] main .tile.tile-wide.tile-burn::after { display: none; }
+
