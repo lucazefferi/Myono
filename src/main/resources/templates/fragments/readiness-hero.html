@@ -432,7 +432,7 @@
             */-->
             <div class="tile tile-wide tile-photo tile-burn" data-when-seen
                  th:classappend="${(energy.wholeDay() ? 'has-history' : '')
-                         + (homeLines != null and !homeLines.burn().isEmpty() ? ' has-burn-columns' : '')}">
+                         + (homeLines != null and !homeLines.burn().isEmpty() ? ' has-burn-line' : '')}">
                 <details class="explain tile-explain">
                     <summary>
                         <span class="tile-label">
@@ -519,16 +519,16 @@
                 <!--/* Toccata porta all'andamento (23/10), quando le calorie sono quelle della giornata dal telefono. Un
                      collegamento steso sulla casella e non la casella dentro a un <a>: il «?» è una piega, e un elemento
                      che si apre dentro a un collegamento non è markup valido. Il «?» sta sopra, e si apre ancora. */-->
-                <!--/* In Bento the last seven days as columns, today lit (15/12, Luca: «Bento proposta molto meglio», the
-                     columns in the palette's colour, not too saturated): the height is a class, to the nearest ten. */-->
-                <span class="burn-columns only-bento" data-when-seen aria-hidden="true"
-                      th:if="${homeLines != null and !homeLines.burn().isEmpty()}">
-                    <span th:each="column : ${homeLines.burn()}" class="burn-column"
-                          th:classappend="${column.today()} ? 'is-today'">
-                        <i th:class="'h-' + ${column.step()}"></i>
-                        <b th:text="${#strings.toUpperCase(when.formatDate(column.day(), 'EEEEE'))}">L</b>
-                    </span>
-                </span>
+                <!--/* In Bento the closed days as a line, today left out (20/12, Luca: «troppe colonne ora in home», «Escludi oggi,
+                     grafico solo fino a ultimo giorno confermato»); the points come from HomeLines, the CSP lets no style be written. */-->
+                <svg class="burn-line only-bento" data-when-seen aria-hidden="true" viewBox="0 0 120 48"
+                     th:if="${homeLines != null and !homeLines.burn().isEmpty()}">
+                    <path class="burn-line-path" th:attr="d=${homeLines.burnPath()}" d=""/>
+                    <circle th:each="dot : ${homeLines.burn()}" r="3" class="burn-dot"
+                            th:classappend="${dot.last()} ? 'is-last'" th:attr="cx=${dot.x()},cy=${dot.y()}"/>
+                    <text th:each="dot : ${homeLines.burn()}" class="burn-day" y="47" text-anchor="middle"
+                          th:attr="x=${dot.x()}" th:text="${#strings.toUpperCase(when.formatDate(dot.day(), 'EEEEE'))}">L</text>
+                </svg>
                 <a class="tile-open" th:if="${energy.wholeDay()}" th:href="@{/salute/calorie}"
                    th:with="opens=#{phone.history.calories.title}" th:attr="aria-label=#{phone.history.open(${opens})}"></a>
             </div>

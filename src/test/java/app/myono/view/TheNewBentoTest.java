@@ -95,7 +95,7 @@ class TheNewBentoTest {
         assertThat(value(in("bento", today), "order")).isEqualTo("2");
         assertThat(value(in("bento", today), "display")).as("in Bento the day sits in the condition card").isEqualTo("none");
         String[] columns = { "body", "main.app-shell", "section.condition-card", "div.condition-numbers", "div.tiles",
-            "div.tile.tile-burn", "span.burn-columns.only-bento" };
+            "div.tile.tile-burn", "svg.burn-line.only-bento" };
         assertThat(value(in("galassia", columns), "display")).isEqualTo("none");
     }
 }

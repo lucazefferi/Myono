@@ -1211,6 +1211,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-19 (8) — I bottoni pieni in vetro saturo con gli angoli da 12, e la loro parola a 16 al peso 500
 - 2026-12-19 (9) — Lo sfondo leggero, C1: pagina blu notte, carte piatte un gradino più chiare, un filo azzurrino
 - 2026-12-20 (1) — Home: il check-up da fare è un avviso, niente invito sotto le tessere, condizione e «Bruciate oggi» senza scatola; il magenta torna pieno; il battito a medie
+- 2026-12-20 (2) — «Bruciate oggi»: una linea sui giorni chiusi al posto delle sette colonne
 
 ### Mobile e integrazioni
 
@@ -63374,4 +63375,16 @@ giorni, di qualunque app, e il server li scrive tutti (la marca serve solo per l
 l'app Suunto deve scrivere in Salute (il collegamento ad Apple Salute nell'app Suunto), Salute deve lasciare leggere a Myono gli
 allenamenti, e la lettura degli allenamenti deve essere accesa in «I tuoi consensi». La pagina «Utenti» non dice l'ultima lettura
 del telefono di un atleta: se serve, è una riga da aggiungere lì.
+
+## 2026-12-20 (2) — «Bruciate oggi»: una linea sui giorni chiusi al posto delle sette colonne
+
+Luca, con lo storico dell'alimentazione accanto: *«Bruciate oggi metto un grafico come questo anziché le colonne, ci sono
+troppe colonne ora in home»*, poi, visto il mock: *«Escludi oggi, grafico solo fino a ultimo giorno confermato»*.
+
+- In Bento la tessera disegna una curva arancione (il colore delle calorie, `#ff8a1c`, come nelle pagine del telefono) con un
+  pallino vuoto per giorno e l'ultimo giorno chiuso pieno, la lettera del giorno sotto. I punti li calcola `HomeLines.burnDots`
+  dai sei giorni prima di oggi: un giorno senza dati è saltato, non messo a zero; con meno di due giorni la linea non c'è.
+- **Oggi resta fuori di proposito**: le calorie di oggi crescono fino a sera, e un punto in fondo che scende ogni mattina
+  diceva una giornata scarsa che non c'era. Il numero di oggi resta l'anello e la cifra della tessera.
+- Le colonne dei passi restano: la richiesta era sulle calorie.
 
