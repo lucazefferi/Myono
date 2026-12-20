@@ -245,15 +245,21 @@ class GalassiaTest {
         ask.add(Cascade.El.of("div.nutrition-ask"));
         for (java.util.Map.Entry<String, java.util.List<Cascade.El>> fill : fills.entrySet()) {
             assertGlass(css, fill.getValue(), fill.getKey(), phone);
-            assertThat(css.winner(fill.getValue(), "color", phone).value()).as("l'inchiostro sul vetro").matches("#fff|.*white.*");
+            assertThat(css.winner(fill.getValue(), "color", phone).value()).as("l'inchiostro sul vetro").isEqualTo("var(--on-vetro)");
         }
+        // The word on a fill is the other colour of the palette (20/12, Luca: «tutti bottoni color accento devono contenere
+        // scritta in color dettaglio e viceversa»); white only on the fixed colours.
+        assertThat(css.winner(fills.get("var(--accent)"), "--on-vetro", phone).value()).isEqualTo("var(--on-accent-fill)");
+        assertThat(css.winner(fills.get("var(--accent-2)"), "--on-vetro", phone).value()).isEqualTo("var(--on-detail-fill)");
+        assertThat(css.winner(ask, "--on-vetro", phone).value()).isEqualTo("var(--on-detail-fill)");
+        assertThat(css.winner(fills.get("var(--danger)"), "--on-vetro", phone).value()).isEqualTo("#fff");
         assertGlass(css, meal, "var(--accent)", phone);
         assertGlass(css, ask, "var(--accent-2)", phone);
         // «Aggiungi un esercizio» del tracker e «Aggiungi esercizio» della scheda (14/11): erano rimasti rosa pieni.
         java.util.List<Cascade.El> add = Cascade.chain(root, "body", "main.app-shell", "div#workout-tracker",
                 "form.plan-add-new", "button.plan-new.plan-add-open");
         assertGlass(css, add, "var(--accent)", phone);
-        assertThat(css.winner(add, "color", phone).value()).as("l'inchiostro sul vetro").matches("#fff|.*white.*");
+        assertThat(css.winner(add, "--on-vetro", phone).value()).as("l'inchiostro sul vetro").isEqualTo("var(--on-accent-fill)");
         assertThat(css.winner(Cascade.chain(root, "body", "main.app-shell", "div.next-commands",
                 "a.manual-entry.manual-entry-open", "span.manual-entry-plus.manual-entry-flag"), "--vetro", phone).value())
                 .as("la bandierina resta nell'accento").isEqualTo("var(--accent)");

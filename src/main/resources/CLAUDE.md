@@ -332,7 +332,7 @@ alone** (*«Elimina effetto neon, mantieni gradiente»*), e
 **In Galassia i pieni sono vetro** (14/11), **e in Bento** (15/12): un pieno nuovo entra nella lista del «vetro dei pieni» e dice il suo colore con
 `--vetro`, non si ridisegna da sé; lo spento resta fuori (`:not(:disabled)`). **Dal 16/12 il vetro è lucido e liscio** (Luca: *«lucido
 ma liscio non bombato»*, *«riflesso netto»*): tinta piatta, riflesso netto sulla metà alta, niente bagliori radiali. **Dal 19/12 il colore è pieno e saturo** (Luca: *«sembra solo uva»*, poi il mock 3a): una sfumatura del colore schiarito in alto
-a sinistra e scurito nel nero, mai nel blu della pagina, che lo spegneva, sotto un riflesso leggero. `GalassiaTest.theFillsAreGlass` li chiede alla cascata.
+a sinistra e scurito nel nero, mai nel blu della pagina, che lo spegneva, sotto un riflesso leggero. `GalassiaTest.theFillsAreGlass` li chiede alla cascata. **Dal 20/12 la scritta su un pieno è nell'altro colore della tavolozza** (Luca: *«scritta in color dettaglio e viceversa»*), scurito su un pieno chiaro e schiarito su uno scuro: `--on-vetro`, da `--on-accent-fill` e `--on-detail-fill`; una tavolozza nuova dice i suoi due (DECISIONI 2026-12-20 (3)).
 
 **La nota della diagnosi è una classe sola, `.coach-note`** (01/12, Luca: *«in font più piccolo, grigio e corsivo»*): sotto
 ogni testo scritto dal coach (dal 01/12 sera; la mattina solo dove il secondo controllo vedeva una diagnosi), in chat, nei

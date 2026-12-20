@@ -489,6 +489,9 @@
   /* L'inchiostro su un pieno nel colore di dettaglio (05/11, i quadrati delle righe di comando della home): scuro e fisso,
      perche' il dettaglio e' chiaro in quasi ogni tavolozza (celeste, celeste chiarissimo, salmone) e il blu del neon lo regge. */
   --on-accent-2: #04111c;
+  /* The word on a glass fill (20/12, variant B): the other colour, lightened on a dark fill and darkened on a light one. */
+  --on-accent-fill: color-mix(in oklch, var(--accent-2) 35%, white);
+  --on-detail-fill: color-mix(in oklch, var(--accent) 45%, black);
   /* Il testo sopra una foto in bianco e nero (04/12, le tessere delle discipline dell'ingresso), e il velo che lo regge: fissi,
      perché la foto è scura in ogni tavolozza e in tutti e due i temi. */
   --photo-ink: #fff;
@@ -730,6 +733,8 @@
   --line-soft: rgba(255, 255, 255, .06);
   --accent-base: #39ff14;
   --accent-2: #2d7bff;
+  --on-accent-fill: color-mix(in oklch, var(--accent-2) 45%, black);
+  --on-detail-fill: color-mix(in oklch, var(--accent) 35%, white);
   --bg: #070d0b;
   --surface: #131d18;
   --surface-2: #0e1612;
@@ -745,6 +750,7 @@
   --line-soft: rgba(255, 255, 255, .06);
   --accent-base: #14c8bf;
   --accent-2: #ff8a7a;
+  --on-accent-fill: color-mix(in oklch, var(--accent-2) 45%, black);
   --bg: #071316;
   --surface: #11242a;
   --surface-2: #0c1a1f;
@@ -22564,35 +22570,39 @@ details.plan-create-exercise-card[data-block-kind][open] {
   box-shadow:
     0 0 18px -4px color-mix(in srgb, var(--vetro) 85%, transparent),
     inset 0 1px 0 rgb(255 255 255 / .55);
-  color: #fff;
+  /* The word on a fill is in the other colour of the palette (20/12, Luca: «tutti bottoni color accento devono contenere
+     scritta in color dettaglio e viceversa»; variant B): white was unreadable on the light accents, and the other colour as it
+     is blended in, so it is darkened on a light fill and lightened on a dark one, per palette (--on-accent-fill). */
+  --on-vetro: var(--on-accent-fill);
+  color: var(--on-vetro);
 }
 /* Il colore di ciascuno: il rosso delle conferme che tolgono, il dettaglio dei quadratini e della domanda; la bandierina di
    «Fissa una gara» resta nell'accento, come in Bento. */
 :root[data-style="galassia"] .btn-danger:not(:disabled),
-:root[data-style="bento"] .btn-danger:not(:disabled) { --vetro: var(--danger); }
+:root[data-style="bento"] .btn-danger:not(:disabled) { --vetro: var(--danger); --on-vetro: #fff; }
 /* Il bottone scelto dello storico (02/12): il vetro del suo numero, e ALL quello dell'accento. */
 :root[data-style="galassia"] .macro-picks .macro-pick[aria-pressed="true"]:not(.is-all),
-:root[data-style="bento"] .macro-picks .macro-pick[aria-pressed="true"]:not(.is-all) { --vetro: var(--macro); }
+:root[data-style="bento"] .macro-picks .macro-pick[aria-pressed="true"]:not(.is-all) { --vetro: var(--macro); --on-vetro: #fff; }
 /* La barra in basso di vetro (02/12, DA-FARE §117 B): in Galassia il bordo e' appena rosato, il resto e' quello di Bento. */
 :root[data-style="galassia"] .bottom-bar::before,
 :root[data-style="bento"] .bottom-bar::before { --bar-glass-edge: color-mix(in srgb, var(--accent) 26%, rgb(255 255 255 / .14)); }
 /* «Com'è adesso?» (16/11): il vetro dei tre bottoni nel colore fisso di ognuno, con l'inchiostro chiaro del vetro. */
 :root[data-style="galassia"] .chat-action-choices .pain-check .btn.pain-check-better:not(:disabled),
-:root[data-style="bento"] .chat-action-choices .pain-check .btn.pain-check-better:not(:disabled) { --vetro: var(--condition-good); color: #fff; }
+:root[data-style="bento"] .chat-action-choices .pain-check .btn.pain-check-better:not(:disabled) { --vetro: var(--condition-good); --on-vetro: #fff; }
 :root[data-style="galassia"] .chat-action-choices .pain-check .btn.pain-check-worse:not(:disabled),
-:root[data-style="bento"] .chat-action-choices .pain-check .btn.pain-check-worse:not(:disabled) { --vetro: var(--condition-ease-off); color: #fff; }
+:root[data-style="bento"] .chat-action-choices .pain-check .btn.pain-check-worse:not(:disabled) { --vetro: var(--condition-ease-off); --on-vetro: #fff; }
 :root[data-style="galassia"] .chat-action-choices .pain-check .btn.pain-check-gone:not(:disabled),
-:root[data-style="bento"] .chat-action-choices .pain-check .btn.pain-check-gone:not(:disabled) { --vetro: var(--condition-ready); color: #fff; }
+:root[data-style="bento"] .chat-action-choices .pain-check .btn.pain-check-gone:not(:disabled) { --vetro: var(--condition-ready); --on-vetro: #fff; }
 :root[data-style="galassia"] .next-commands .manual-entry-plus,
-:root[data-style="bento"] .next-commands .manual-entry-plus { --vetro: var(--accent-2); color: color-mix(in srgb, var(--vetro) 45%, white); }
+:root[data-style="bento"] .next-commands .manual-entry-plus { --vetro: var(--accent-2); --on-vetro: var(--on-detail-fill); }
 :root[data-style="galassia"] .next-commands .manual-entry-flag,
 :root[data-style="bento"] .next-commands .manual-entry-flag { --vetro: var(--accent); }
 :root[data-style="galassia"] .nutrition-actions > .nutrition-ask,
-:root[data-style="bento"] .nutrition-actions > .nutrition-ask { --vetro: var(--accent-2); }
+:root[data-style="bento"] .nutrition-actions > .nutrition-ask { --vetro: var(--accent-2); --on-vetro: var(--on-detail-fill); }
 /* Il globo della chat vocale (25/11): vetro dell'accento mentre ascolta, del dettaglio mentre il coach parla. Si muovono le
    barrette e l'anello dentro; lui solo nel battito, una `scale` che il compositore fa senza ridipingerlo. */
 :root[data-style="galassia"] .chat-voice-bar[data-state="speaking"] .chat-voice-orb,
-:root[data-style="bento"] .chat-voice-bar[data-state="speaking"] .chat-voice-orb { --vetro: var(--accent-2); }
+:root[data-style="bento"] .chat-voice-bar[data-state="speaking"] .chat-voice-orb { --vetro: var(--accent-2); --on-vetro: var(--on-detail-fill); }
 /* I quadratini e i comandi piccoli della piega, un alone piu' corto: sono alti 32-44 punti, e quello dei bottoni li avvolgeva. */
 :root[data-style="galassia"] .next-commands .manual-entry-plus,
 :root[data-style="galassia"] .nutrition-actions > .meal-log label.meal-photo,
@@ -22610,15 +22620,15 @@ details.plan-create-exercise-card[data-block-kind][open] {
 :root[data-style="galassia"] .nutrition-actions > .nutrition-ask,
 :root[data-style="bento"] .nutrition-actions > .meal-log,
 :root[data-style="bento"] .nutrition-actions > .nutrition-ask {
-  --ink: #fff;
-  --ink-2: #fff;
-  --mut: rgb(255 255 255 / .74);
-  --mut2: rgb(255 255 255 / .6);
-  --accent-text: color-mix(in srgb, var(--vetro) 55%, white);
-  --on-accent: #fff;
+  --ink: var(--on-vetro);
+  --ink-2: var(--on-vetro);
+  --mut: color-mix(in srgb, var(--on-vetro) 80%, transparent);
+  --mut2: color-mix(in srgb, var(--on-vetro) 65%, transparent);
+  --accent-text: var(--on-vetro);
+  --on-accent: var(--on-vetro);
 }
 :root[data-style="galassia"] .nutrition-actions .nutrition-ask button.box-ask-tile,
-:root[data-style="bento"] .nutrition-actions .nutrition-ask button.box-ask-tile { color: #fff; }
+:root[data-style="bento"] .nutrition-actions .nutrition-ask button.box-ask-tile { color: var(--on-vetro); }
 :root[data-style="galassia"] .nutrition-actions .nutrition-ask .waiting-sheet,
 :root[data-style="bento"] .nutrition-actions .nutrition-ask .waiting-sheet { --wait-cut: rgb(14 15 26); }
 /* La tessera del pasto: il campo e' un velo chiaro sul vetro con il filo del colore; lo spento della piega legge gli stessi gettoni. */
@@ -22629,9 +22639,9 @@ details.plan-create-exercise-card[data-block-kind][open] {
   --field: rgb(255 255 255 / .06);
 }
 :root[data-style="galassia"] .nutrition-actions > .meal-log ::placeholder,
-:root[data-style="bento"] .nutrition-actions > .meal-log ::placeholder { color: rgb(255 255 255 / .5); }
+:root[data-style="bento"] .nutrition-actions > .meal-log ::placeholder { color: color-mix(in srgb, var(--on-vetro) 70%, transparent); }
 :root[data-style="galassia"] .nutrition-actions > .meal-log label.meal-photo,
-:root[data-style="bento"] .nutrition-actions > .meal-log label.meal-photo { color: #fff; }
+:root[data-style="bento"] .nutrition-actions > .meal-log label.meal-photo { color: var(--on-vetro); }
 :root[data-style="galassia"] .nutrition-actions > .meal-log .meal-field input,
 :root[data-style="galassia"] .nutrition-actions > .meal-log .meal-field textarea,
 :root[data-style="bento"] .nutrition-actions > .meal-log .meal-field input,
