@@ -373,10 +373,20 @@ informativo senza vendor lock-in.
 > per fase, ogni corsa facile un «Lento», e lo scarico solo a fine base e a fine costruzione* (`docs/DECISIONI.md`,
 > 2026-12-20 (4)).
 
+> **[v4.834] (2026-12-20)** **Anche i piani di corsa e trail per migliorare, verso una gara di un'altra distanza e di rientro
+> salgono come li scrive un allenatore**: soglia, ripetute, fartlek e salite girano una settimana dura dopo l'altra e ognuna
+> sale il suo gradino (soglia 4×5' → 3×8' → 4×7'…, ripetute 8×400 → 6×800 → 5×1000…), con i tetti della guida; lo scarico
+> ripete le sedute dell'ultima settimana di carico con due ripetute in meno; il lungo cresce al più del 10% e non supera le
+> 2 h 30'; da sei corse il lento dopo il lungo è un **recupero**, da 40 km a settimana uno è un **medio**; gli allunghi salgono
+> (4, 6, 6, 8); dopo un infortunio il cammina-corri sale di un gradino ogni settimana (8×(1'+1') → 7×(2'+1') → …); dopo una
+> pausa gli allunghi ci sono dalla prima settimana. *Fino alla v4.833 la seduta dura girava sul numero della settimana con
+> una misura presa dal volume, e il lungo seguiva solo il volume.* Nuoto, cammino, escursione, palestra e ibridi restano come
+> erano (`docs/DECISIONI.md`, 2026-12-20 (5)).
+
 > **[v4.799] (2026-12-16)** **La corsa di un piano varia di settimana in settimana**: la seduta dura gira fra soglia, ripetute e
 > fartlek, la seconda (da quattro corse) fra ripetute, salite e soglia, mai uguale alla prima della stessa settimana, e una
-> settimana sì e una no il primo lento chiude con sei allunghi - *fino alla v4.798 la prima dura era sempre la soglia e le
-> ripetute arrivavano solo da quattro corse*. **E il WOD non sta il giorno dopo la palestra pesante di busto**, come le
+> settimana sì e una no il primo lento chiude con sei allunghi *(dalla v4.834 4, 6, 6, 8, e la seduta dura sale a gradini)*
+> - *fino alla v4.798 la prima dura era sempre la soglia e le ripetute arrivavano solo da quattro corse*. **E il WOD non sta il giorno dopo la palestra pesante di busto**, come le
 > ripetute non stanno dopo quella di gambe (`docs/DECISIONI.md`, 2026-12-16 (2)).
 
 > **[v4.798] (2026-12-16)** **In «Nuovo piano» i km della settimana più carica sono un passo loro**, con la domanda come titolo,
