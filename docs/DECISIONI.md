@@ -705,7 +705,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-21 (8) — Le 16 differenze fra la guida della palestra e le regole di oggi: le risposte di Luca, e il modulo al posto di `GymRules`
 - 2026-12-21 (9) — RIR e CED nella scheda, l'esecuzione come il mock B, e il catalogo che scorre
 - 2026-12-21 (12) — Il metodo della guida lo sceglie Java, nel piano di corsa e nelle schede di palestra; la guida nella scheda di corsa
-- 2026-12-21 (14) — «Modifica» della scheda di palestra: le righe come in lettura, la presa per trascinare, e «Riordina» via
+- 2026-12-21 (14) — «Modifica» della scheda di palestra e i blocchi delle altre schede: le righe come in lettura, la presa per trascinare, e «Riordina» via
 
 ### Nutrizione, peso, check-up e salute
 
@@ -63999,7 +63999,7 @@ panino») manda il turno al coach con la proposta sotto: costa una risposta del 
 lasciare senza risposta quello che l'atleta voleva dire. Una domanda con un pasto dentro resta del coach, senza la proposta, come
 nella (11). Il telefono che ha la chat aperta tace la notifica dei due messaggi; con l'app chiusa ne arrivano due.
 
-## 2026-12-21 (14) — «Modifica» della scheda di palestra: le righe come in lettura, la presa per trascinare, e «Riordina» via
+## 2026-12-21 (14) — «Modifica» della scheda di palestra e i blocchi delle altre schede: le righe come in lettura, la presa per trascinare, e «Riordina» via
 
 **Cosa c'era.** Un tester, girato da Luca il 21/12 con la cattura di «Modifica»: *«quando non stai in modifica le vedi larghe
 le vedi più alte, tipo squat con bilanciere [...]. Invece quando vai in modifica [...] diventa tutto più piccolo invece secondo me
@@ -64015,8 +64015,13 @@ l'ordine nuovo con il resto (`TrainingPlanService.rewriteGym` riscrive per id e 
 accanto a «Esercizi», e «Modifica» sta a destra. Provato con un dito vero (CDP) su `/plans/{id}?modifica=1`: la riga spostata,
 i campi rinumerati, la barra scoperta.
 
+**E le altre schede** (Luca, visto il risultato: *«Stessa cosa di tutte le schede»*): i blocchi di una scheda salvata di corsa,
+Hyrox, CrossFit e degli altri sport hanno le stesse righe da 64 con la miniatura da 40 e la presa a sinistra, e «Riordina» non c'è
+più. Quella pagina non ha una lettura e una «Modifica»: si scrive sempre, quindi la presa c'è sempre (`rowsStill=false` in
+`plan/blocks.html`). Il salvataggio tiene l'ordine (`TrainingPlanService.rewriteBlocks`); provato con un dito vero su una scheda di
+Hyrox da 17 blocchi.
+
 **Cosa resta, di proposito.** La vista «Riordina» resta per chi non ha lo script, che non trascina: il collegamento è in un
-`<noscript>`. Le schede a blocchi degli altri sport hanno ancora «Riordina» e nessuna presa sulla scheda salvata: il tester parlava
-della palestra, e lì «Modifica i blocchi» è un'altra pagina. Prove: `TheRowsAreDraggedTest` (righe da 64 e spazio per la presa in
+`<noscript>`, sulla palestra e sui blocchi. Le schede nella proposta di un piano restano senza presa (`rowsStill`): sono da leggere. Prove: `TheRowsAreDraggedTest` (righe da 64 e spazio per la presa in
 «Modifica», presa solo in «Modifica», «Riordina» solo senza script), ognuna vista rossa con una mutazione.
 

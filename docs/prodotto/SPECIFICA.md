@@ -3437,7 +3437,8 @@ informativo senza vendor lock-in.
   > restano sulla libreria, per spostare una scheda intera senza script.
   > **[v4.852] (2026-12-21)** **Nella scheda di palestra l'ordine si cambia in «Modifica»**: le righe restano alte come in
   > lettura e ognuna ha la presa a sinistra; trascinare scopre «Salva modifiche». «Riordina» accanto a «Esercizi» non c'è più
-  > (resta senza script) e «Modifica» sta a destra. Sostituisce, per la palestra, il [v4.115] qui sotto. `docs/DECISIONI.md`
+  > (resta senza script) e «Modifica» sta a destra. Lo stesso sui blocchi di una scheda salvata degli altri sport, che si scrive
+  > sempre: righe da 64, la presa a sinistra, niente «Riordina» (sostituisce il [v4.183]). Sostituisce il [v4.115] qui sotto. `docs/DECISIONI.md`
   > 2026-12-21 (14).
   > **[v4.115] (2026-10-05)** **L'ordine si cambia in «Riordina»**: accanto a «Esercizi» porta a una vista con le
   > righe della libreria delle schede, che si trascinano dalla presa di sempre; trascinare scopre la barra «Non
