@@ -556,12 +556,12 @@ public class ChatService {
                     topicPolicy.replyFor(asked, language.of(userId)), asked.name());
         }
 
-        // A meal said is the server's to offer: the coach cannot log one, and said it had (21/12). No model, no budget.
-        if (photos.isEmpty() && messageSource != null) {
-            Optional<String> meal = MealMention.of(cleaned);
-            if (meal.isPresent()) {
-                return offerTheMeal(userId, conversationId, cleaned, meal.get());
-            }
+        // A meal said is the server's to offer: the coach cannot log one, and said it had (21/12). Said alone, no model
+        // and no budget; said with something else, the coach answers that and the offer follows its reply.
+        Optional<MealMention.Said> meal = photos.isEmpty() && messageSource != null
+                ? MealMention.read(cleaned) : Optional.empty();
+        if (meal.isPresent() && meal.get().alone()) {
+            return offerTheMeal(userId, conversationId, cleaned, meal.get().food());
         }
 
         // Una domanda con una foto e' una chiamata con una foto, qualunque schermata l'abbia
@@ -793,6 +793,9 @@ public class ChatService {
             messages.save(reply);
             doneIsSaid = true;
             recordTokens(stored, reply, response);
+            if (meal.isPresent()) {
+                offerTheMealUnder(conversation, userId, stored, meal.get().food());
+            }
             if (!given.isEmpty()) {
                 ChatTurnContext prompted = given.get(0);
                 turnContexts.keep(reply.getId(), userId, new ChatTurnContext(prompted.athleteData(),
@@ -1095,22 +1098,27 @@ public class ChatService {
         announce(message);
     }
 
+    /** A meal said alone: the server answers with the offer, and the model is not called. */
+    private ChatReply offerTheMeal(UUID userId, UUID conversationId, String question, String meal) {
+        ChatConversation conversation = resolveConversation(userId, conversationId, question);
+        ChatMessage asked = storeMessage(conversation, userId, ChatMessage.Role.USER, question);
+        offerTheMealUnder(conversation, userId, asked, meal);
+        log.debug("Chat turn for user {} answered by the server: a meal to log", userId);
+        return ChatReply.answered(conversation.getId());
+    }
+
     /**
      * Offers to log the meal the athlete said, under a link that opens the meal sheet with their words in it: they
      * check it and send it, and the figures are worked out there.
      */
-    private ChatReply offerTheMeal(UUID userId, UUID conversationId, String question, String meal) {
-        ChatConversation conversation = resolveConversation(userId, conversationId, question);
-        ChatMessage asked = storeMessage(conversation, userId, ChatMessage.Role.USER, question);
+    private void offerTheMealUnder(ChatConversation conversation, UUID userId, ChatMessage asked, String meal) {
         String sentence = messageSource.getMessage("chat.meal.offer", new Object[] {meal},
                 language.of(userId).toLocale());
-        ChatMessage reply = storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT,
+        ChatMessage offer = storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT,
                 renderer.toSafeHtml(sentence));
-        reply.offerSections(List.of(AppSection.MEAL_LOG));
-        reply.offerMealFrom(asked.getId());
-        messages.save(reply);
-        log.debug("Chat turn for user {} answered by the server: a meal to log", userId);
-        return ChatReply.answered(conversation.getId());
+        offer.offerSections(List.of(AppSection.MEAL_LOG));
+        offer.offerMealFrom(asked.getId());
+        messages.save(offer);
     }
 
     /**

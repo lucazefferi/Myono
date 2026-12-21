@@ -882,6 +882,11 @@ informativo senza vendor lock-in.
 > tratteggiate se mancano, ognuna con una parola. Sempre senza numeri. Sostituisce le frasi della v4.839 (`docs/DECISIONI.md`,
 > 2026-12-21 (3)).
 
+> **[v4.851] (2026-12-21)** **Un pasto detto in chat insieme ad altro ha la risposta del coach e, sotto, la proposta del pasto**:
+> a «ho mangiato una pizza e oggi mi sento gonfio» il coach risponde al resto, e dopo la sua risposta la chat chiede «Registro «una
+> pizza» nel monitor nutrizionale?» con «Registra un pasto», già scritto. Un pasto detto da solo ha ancora la sola risposta del
+> server. Sostituisce, nella v4.849, la sola proposta anche per un messaggio che diceva altro (DECISIONI 2026-12-21 (13)).
+
 > **[v4.849] (2026-12-21)** **Un pasto detto in chat lo propone il server**: a «ho mangiato un panino» (o «registra che ho
 > mangiato…», «registra il pasto: …») la chat risponde «Registro «un panino» nel monitor nutrizionale?» con «Registra un pasto»,
 > che apre il foglio del pasto con le parole già nella casella; si manda da lì. Niente modello e niente spesa. Una domanda con un
