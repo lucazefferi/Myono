@@ -63823,6 +63823,11 @@ scriverlo avevo detto circa 2.000 in più: era il modulo di prima, che non aveva
   porta il livello.
 - **I recuperi per numero di ripetizioni** li segue il modello; il server tiene la griglia dei 30 secondi e i recuperi chiesti.
 
+**Il primo deploy non è partito.** Il modulo era nel pom e nel Dockerfile, ma non fra le righe `!` di `.dockerignore`: Railway
+non ha costruito l'immagine (`BUILD_IMAGE`, 21/12), mentre ogni build locale era verde perché non passa da Docker. Ora il
+modulo ha la sua riga, e `TheImageGetsTheTrainingGuideTest` chiede che ogni file della guida nel jar sia copiato dal
+Dockerfile e lasciato passare da `.dockerignore`.
+
 ## 2026-12-21 (9) — RIR e CED nella scheda, l'esecuzione come il mock B, e il catalogo che scorre
 
 **Cosa mancava.** Dopo le 16 risposte la scheda non diceva quanto spingere un esercizio: 4 × 8 fino al cedimento e 4 × 8
