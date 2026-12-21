@@ -895,9 +895,13 @@
      e non si scrivono, e lo dice anche il server (WorkoutSessionService.openExercise). Tranne la spunta, su un esercizio
      concluso di una seduta aperta: tolta, lo riapre (24/10, Luca: «Se tolgo una spunta si riapre»). */-->
 <details class="card session-exercise"
-         th:with="locked=${workout.isFinished() or exercise.concluded()}"
+         th:with="locked=${workout.isFinished() or exercise.concluded()},
+                  effort=${efforts == null ? null : efforts.get(exercise.id())},
+                  effortLabel=${effort == null ? null : (effort == 0 ? #messages.msg('plan.effort.failure')
+                               : #messages.msg('plan.effort.rir', effort))}"
          th:classappend="${(exercise.allSetsDone() ? 'is-done' : '') + (exercise.leftOut() ? ' is-left-out' : '')
-                         + (exercise.concluded() and !workout.isFinished() ? ' is-concluded' : '')}"
+                         + (exercise.concluded() and !workout.isFinished() ? ' is-concluded' : '')
+                         + (!locked and workout.firstExerciseToDo() != null and workout.firstExerciseToDo().id() == exercise.id() ? ' is-current' : '')}"
          th:attr="open=${cardOpen == false or locked} ? null : 'open',
                   data-next-exercise=${nextExerciseId != null and nextExerciseId == exercise.id()} ? 'true' : null"
          th:id="'session-exercise-' + ${exercise.id()}">
@@ -915,14 +919,28 @@
             </th:block>
             <h3 class="session-exercise-name">
 <span class="exercise-order" aria-hidden="true" th:text="#{exercise.order(${exerciseNumber})}">Esercizio 1</span>
-                <!--/* The number alone, in a small square, on a closed card (mock A, 10/12): closed cards are one short row. */-->
-                <span class="session-row-no" aria-hidden="true" th:text="${exerciseNumber}">1</span>
                 <span class="session-exercise-label" th:text="${exercise.exerciseName()}">Panca piana</span>
+                <!--/* The pen beside the name of an exercise added here (21/12): it opens the field to rename it, which is
+                     hidden once the exercise has a name. A tap on it does not fold the card (app.js). */-->
+                <button class="session-rename-open" type="button" data-rename-open
+                        th:if="${exercise.addedDuringSession() and !locked}"
+                        th:attr="aria-controls='session-rename-' + ${exercise.id()}, aria-label=#{session.exercise.rename}">
+                    <th:block th:replace="~{fragments/icons :: icon('edit')}"></th:block>
+                </button>
                 <!--/* UN TONO PIU' BASSO NON SI SENTE. La carta spenta dice "fatto" a chi guarda e
                      non dice niente a chi legge con uno screen reader, quindi la parola c'e' lo
                      stesso, invisibile: e' la stessa frase che portava la spunta. */-->
                 <span class="sr-only" th:if="${exercise.allSetsDone()}"
                       th:text="#{session.exercise.done}">Esercizio completato</span>
+                <!--/* The closed card (21/12, the mock B): «3 × 8-12 · RIR 2» under the name and a dot per set, filled when
+                     it is done. Open, the chips under the head say the same with the «?». */-->
+                <span class="session-ex-sub" th:if="${exercise.planGlance() != null or effortLabel != null}">
+                    <span th:text="${exercise.planGlance() != null and effortLabel != null}
+                            ? ${exercise.planGlance()} + ' · ' + ${effortLabel}
+                            : (${exercise.planGlance() != null} ? ${exercise.planGlance()} : ${effortLabel})">3 × 8-12 · RIR 2</span>
+                    <span class="session-ex-dots" aria-hidden="true" th:unless="${exercise.leftOut()}"><i
+                          th:each="set : ${exercise.sets()}" th:classappend="${set.completed()} ? 'is-done'"></i></span>
+                </span>
                 <!--/* Il segno che il coach ha alzato il carico qui, e solo qui: braccio piu' un
                      "+". Resta finche' l'aumento resta, confermato o ancora da confermare; sparisce
                      solo se l'atleta tiene il carico precedente, perche' allora nessun aumento e'
@@ -1041,37 +1059,19 @@
           summary, o il tocco aprirebbe e chiuderebbe la carta. Su un esercizio tolto per oggi nessuno dei due (rimetterlo e'
           il suo comando), e su uno concluso solo «Come si esegue»: cambiarlo non si puo' piu' (21/10).
         */-->
-        <th:block th:with="how=${howTo?.get(exercise.id())},
-                           showHow=${how != null and !exercise.leftOut()},
-                           showSwap=${!locked and !exercise.leftOut()}">
-        <div class="session-tools" th:classappend="${(showHow ? 'has-how ' : '') + (showSwap ? 'has-swap' : '')}">
-            <details class="session-how" th:if="${showHow}">
-                <summary class="session-tool">
-                    <th:block th:replace="~{fragments/icons :: icon('info')}"></th:block>
-                    <span th:text="#{session.tool.how}">Come si fa</span>
+        <!--/* «4 × 4-6» and «RIR 2 ?» under the head of the open card (21/12, the mock B; Luca: «deve scrivere "CED" con
+             ? che spiega cosa vuol dire la sigla»). The target is the card's, read from it (efforts). */-->
+        <div class="session-ex-chips" th:if="${!exercise.leftOut() and (exercise.planGlance() != null or effortLabel != null)}">
+            <span class="session-ex-chip" th:if="${exercise.planGlance() != null}" th:text="${exercise.planGlance()}">4 × 4-6</span>
+            <details class="explain session-ex-effort" th:if="${effortLabel != null}">
+                <summary>
+                    <span class="session-ex-chip is-effort" th:text="${effortLabel}">RIR 2</span>
+                    <span class="explain-mark" aria-hidden="true">?</span>
+                    <span class="sr-only" th:text="${effort == 0} ? #{plan.effort.whatFailure} : #{plan.effort.whatRir}">Cosa vuol dire RIR</span>
                 </summary>
-                <p class="session-how-text" th:text="${how}">Scapole addotte.</p>
+                <p class="explain-body" th:text="${effort == 0} ? #{plan.effort.failureHelp} : #{plan.effort.rirHelp(${effort})}">RIR</p>
             </details>
-            <!--/* Il «?» accanto a «Sostituisci per oggi» (06/11, Davide: «Metti ? affianco a sostituisci per oggi»), con la
-                 spiegazione che aveva fino al 26/10: tolta quando la riga si e' compattata, senza che nessuno lo chiedesse. */-->
-            <div class="session-swap" th:if="${showSwap}">
-                <button class="session-tool session-swap-open" type="button"
-                        th:hx-get="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/similar'}"
-                        hx-target="#trend-slot" hx-swap="innerHTML">
-                    <th:block th:replace="~{fragments/icons :: icon('swap')}"></th:block>
-                    <span th:text="#{session.tool.swap}">Sostituisci</span>
-                </button>
-                <details class="explain">
-                    <summary>
-                        <span class="explain-mark" aria-hidden="true">?</span>
-                        <span class="sr-only" th:text="#{session.swap.explain}">Cosa fa «Sostituisci per oggi»</span>
-                    </summary>
-                    <p class="explain-body" th:text="#{session.swap.help}">Solo per questa volta.</p>
-                </details>
-            </div>
-            <button th:replace="~{fragments/workout-tracker :: trendEntry(${exercise})}"></button>
         </div>
-        </th:block>
 
         <!--/* Su un esercizio concluso nessuna delle domande e dei comandi qui sotto: cambierebbero quello che non si
              modifica piu' (21/10). */-->
@@ -1315,8 +1315,13 @@
                  Vuoto finche' e' il segnaposto, che lo mostra; vuoto lascia il nome com'e'. Si salva
                  uscendo dal campo, come i numeri qui sotto, e il titolo lo prende alla risposta
                  dopo. */-->
-            <label th:if="${exercise.addedDuringSession()}"
-                   th:with="unnamed=${exercise.exerciseName() == T(app.myono.service.TrainingPlanService).NEW_EXERCISE_NAME}">
+            <!--/* THE NAME BEHIND A PEN (21/12, Luca, crossing out the field on a «Palestra libera»: «Elimina quel box e metti
+                 penna affianco al nome dell'esercizio per modificarlo»). An exercise still called «Nuovo esercizio» shows the
+                 field, it needs a name; a named one hides it until the pen beside its name is touched (app.js). */-->
+            <div class="session-rename" th:if="${exercise.addedDuringSession()}"
+                 th:with="unnamed=${exercise.exerciseName() == T(app.myono.service.TrainingPlanService).NEW_EXERCISE_NAME}"
+                 th:id="'session-rename-' + ${exercise.id()}" th:hidden="${!unnamed or locked}">
+            <label>
                 <span th:text="#{session.exercise.nameLabel}">Nome dell'esercizio</span>
                 <!--/* «catalog-picked»: la scelta dal menu a tendina salva subito, senza aspettare l'uscita dal campo
                      (app.js, «Il menu a tendina degli esercizi»). All'uscita htmx manda lo stesso nome un'altra volta
@@ -1331,7 +1336,6 @@
                        hx-include="closest form" hx-validate="true">
                 <input type="hidden" name="catalogId" data-catalog-id th:value="${exercise.catalogId()}">
             </label>
-            <th:block th:if="${exercise.addedDuringSession()}">
                 <!--/* Il consiglio sotto il nome (Luca, 04/10: «mettere un consiglio sotto alla input di preferire il nome che trova
                      nella lista»), con il «?» che dice perché. Solo con lo script: senza, la lista non c'è (app.css). */-->
                 <details class="explain catalog-hint">
@@ -1341,7 +1345,7 @@
                     </summary>
                     <p class="explain-body" th:text="#{exercise.catalog.why}">Why a name from the list.</p>
                 </details>
-            </th:block>
+            </div>
 
             <!--/*
               ---------- quante ne devi fare, e quante ne hai fatte ----------
@@ -1407,7 +1411,8 @@
             </th:block>
             </th:block>
             <div class="session-grid session-grid-kg" data-invalid-below
-                 th:classappend="${exercise.singleLimb()} ? 'session-grid-sides'">
+                 th:classappend="${exercise.singleLimb()} ? 'session-grid-sides'"
+                 th:with="nextSet=${exercise.nextSetIndex()}">
                 <span class="session-grid-h" aria-hidden="true"></span>
                 <span class="session-grid-h" th:text="#{plan.field.repsShort}">Rip</span>
                 <span class="session-grid-h" th:text="#{plan.field.weight}">Kg</span>
@@ -1431,7 +1436,9 @@
                     </button>
                     <span class="session-row-n"
                           th:unless="${set.canBeRemoved() and exercise.sets().size() > 1 and !locked}"
-                          th:classappend="${set.completed()} ? 'is-done' : (${locked} ? 'is-skipped' : '')"
+                          th:classappend="${set.completed()} ? 'is-done' : (${locked} ? 'is-skipped'
+                                          : (${setStat.index == nextSet} ? (${setStat.index > 0} ? 'is-now is-gap' : 'is-now') : 'is-later'))"
+                          th:attr="data-next=${!set.completed() and !locked and setStat.index == nextSet and setStat.index > 0} ? #{session.set.next} : null"
                           th:text="${setStat.count}">1</span>
 
                     <!--/* Il numero del piano e' aria-hidden e accanto c'e' la stessa cosa detta a
@@ -1449,7 +1456,8 @@
                          accenderebbe il piano - e con lui "modificato rispetto al piano" - su una
                          colonna che un piano non ce l'ha mai avuto. */-->
                     <span class="session-cell"
-                          th:classappend="(${set.completed()} ? 'is-done ' : (${locked} ? 'is-skipped ' : ''))
+                          th:classappend="(${set.completed()} ? 'is-done ' : (${locked} ? 'is-skipped '
+                                          : (${setStat.index == nextSet} ? (${setStat.index > 0} ? 'is-now is-gap ' : 'is-now ') : 'is-later ')))
                                           + (${set.repsDiffer()} ? 'is-changed' : '')">
                         <span class="session-plan" aria-hidden="true"
                               th:if="${set.plannedReps() != null}"
@@ -1482,7 +1490,8 @@
                          numero scritto in due modi (26/09). Il server legge tutti e due, quindi
                          salvare senza toccarlo non cambia niente. */-->
                     <span class="session-cell"
-                          th:classappend="(${set.completed()} ? 'is-done ' : (${locked} ? 'is-skipped ' : ''))
+                          th:classappend="(${set.completed()} ? 'is-done ' : (${locked} ? 'is-skipped '
+                                          : (${setStat.index == nextSet} ? (${setStat.index > 0} ? 'is-now is-gap ' : 'is-now ') : 'is-later ')))
                                           + (${set.weightDiffers()} ? 'is-changed' : '')">
                         <span class="session-plan" aria-hidden="true"
                               th:if="${set.plannedWeightForDisplay(#locale) != null}"
@@ -1512,7 +1521,8 @@
                     <!--/* With «Gamba singola» the rest column is not drawn (the mock A, 10/12): the field stays in the form,
                          so it is saved and the rest pill still reads it. */-->
                     <span class="session-cell session-cell-rest"
-                          th:classappend="(${set.completed()} ? 'is-done ' : (${locked} ? 'is-skipped ' : ''))
+                          th:classappend="(${set.completed()} ? 'is-done ' : (${locked} ? 'is-skipped '
+                                          : (${setStat.index == nextSet} ? (${setStat.index > 0} ? 'is-now is-gap ' : 'is-now ') : 'is-later ')))
                                           + (${set.restDiffers()} ? 'is-changed' : '')">
                         <!--/* «90-120» quando la scheda dice un intervallo (01/11): il timer parte dal primo. */-->
                         <span class="session-plan" aria-hidden="true"
@@ -1550,6 +1560,8 @@
                          con un'espressione regolare per ricavarlo. */-->
                     <button class="plan-tick" type="submit" name="toggle" th:value="${set.id()}" th:disabled="${workout.isFinished()}"
                             th:unless="${exercise.singleLimb()}"
+                            th:classappend="${set.completed()} ? 'is-done' : (${locked} ? 'is-skipped'
+                                            : (${setStat.index == nextSet} ? (${setStat.index > 0} ? 'is-now is-gap' : 'is-now') : 'is-later'))"
                             th:attr="aria-pressed=${set.completed()},
                                      data-set-n=${setStat.count},
                                      aria-label=#{plan.set.toggle(${setStat.count})}">
@@ -1620,12 +1632,20 @@
               una serie da aggiungere dopo e' la regola, non l'eccezione, come nelle schede memorizzate. Il bottone resta finche'
               la seduta e' aperta, e la serie nuova riapre l'esercizio (WorkoutSessionService.addSet).
             */-->
-            <button class="session-add-set" type="submit" name="addSet" value="1"
-                    th:if="${exercise.sets().size() < T(app.myono.service.WorkoutSessionService).MAX_SETS_PER_EXERCISE
-                             and !workout.isFinished()}">
-                <span aria-hidden="true">+</span>
-                <span th:text="#{session.set.add}">Add a set</span>
-            </button>
+            <!--/* «Copia serie precedente» beside it (21/12, Luca: «un comando che duplica la serie di sopra uguale»): the same
+                 submit with value «copy», the new set takes the last one's numbers. Two clear buttons with an icon each. */-->
+            <div class="session-add-row"
+                 th:if="${exercise.sets().size() < T(app.myono.service.WorkoutSessionService).MAX_SETS_PER_EXERCISE
+                          and !workout.isFinished()}">
+                <button class="session-add-set" type="submit" name="addSet" value="copy">
+                    <th:block th:replace="~{fragments/icons :: icon('copy')}"></th:block>
+                    <span th:text="#{session.set.copy}">Copy the last set</span>
+                </button>
+                <button class="session-add-set" type="submit" name="addSet" value="1">
+                    <span class="session-add-plus" aria-hidden="true">+</span>
+                    <span th:text="#{session.set.add}">Add a set</span>
+                </button>
+            </div>
 
             <!--/*
               ---------- memorizza per prossime sedute ----------
@@ -1690,6 +1710,38 @@
                       th:text="#{saved.exercise}">Exercise saved</span>
             </div>
         </form>
+        <!--/* The commands at the foot of the card (21/12, the mock B): «Come si fa», «Sostituisci» and «Trend» under the sets. */-->
+        <th:block th:with="how=${howTo?.get(exercise.id())},
+                           showHow=${how != null and !exercise.leftOut()},
+                           showSwap=${!locked and !exercise.leftOut()}">
+        <div class="session-tools" th:classappend="${(showHow ? 'has-how ' : '') + (showSwap ? 'has-swap' : '')}">
+            <details class="session-how" th:if="${showHow}">
+                <summary class="session-tool">
+                    <th:block th:replace="~{fragments/icons :: icon('info')}"></th:block>
+                    <span th:text="#{session.tool.how}">Come si fa</span>
+                </summary>
+                <p class="session-how-text" th:text="${how}">Scapole addotte.</p>
+            </details>
+            <!--/* Il «?» accanto a «Sostituisci per oggi» (06/11, Davide: «Metti ? affianco a sostituisci per oggi»), con la
+                 spiegazione che aveva fino al 26/10: tolta quando la riga si e' compattata, senza che nessuno lo chiedesse. */-->
+            <div class="session-swap" th:if="${showSwap}">
+                <button class="session-tool session-swap-open" type="button"
+                        th:hx-get="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/similar'}"
+                        hx-target="#trend-slot" hx-swap="innerHTML">
+                    <th:block th:replace="~{fragments/icons :: icon('swap')}"></th:block>
+                    <span th:text="#{session.tool.swap}">Sostituisci</span>
+                </button>
+                <details class="explain">
+                    <summary>
+                        <span class="explain-mark" aria-hidden="true">?</span>
+                        <span class="sr-only" th:text="#{session.swap.explain}">Cosa fa «Sostituisci per oggi»</span>
+                    </summary>
+                    <p class="explain-body" th:text="#{session.swap.help}">Solo per questa volta.</p>
+                </details>
+            </div>
+            <button th:replace="~{fragments/workout-tracker :: trendEntry(${exercise})}"></button>
+        </div>
+        </th:block>
 
 
         <!--/*

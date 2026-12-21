@@ -701,6 +701,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-21 (3) — La condizione: le ripetute al passo dei giri veloci, la corsa pesa almeno metà di un'ora dura, la palestra contata a serie non arriva al tetto; toccando l'anello, cosa ha considerato, a parole
 - 2026-12-21 (3) — Le 16 differenze fra la guida della palestra e le regole di oggi: le risposte di Luca, non ancora nel codice
 - 2026-12-21 (3) — Le 16 differenze fra la guida della palestra e le regole di oggi: le risposte di Luca, e il modulo al posto di `GymRules`
+- 2026-12-21 (4) — RIR e CED nella scheda, l'esecuzione come il mock B, e il catalogo che scorre
 
 ### Nutrizione, peso, check-up e salute
 
@@ -63823,3 +63824,47 @@ scriverlo avevo detto circa 2.000 in più: era il modulo di prima, che non aveva
 - **Sei esercizi per un principiante o per chi rientra** li dice il modulo; il server ne tiene sette, perché la richiesta non
   porta il livello.
 - **I recuperi per numero di ripetizioni** li segue il modello; il server tiene la griglia dei 30 secondi e i recuperi chiesti.
+
+## 2026-12-21 (4) — RIR e CED nella scheda, l'esecuzione come il mock B, e il catalogo che scorre
+
+**Cosa mancava.** Dopo le 16 risposte la scheda non diceva quanto spingere un esercizio: 4 × 8 fino al cedimento e 4 × 8
+lasciandone 5 sono allenamenti diversi. Luca: *«Non lasciane due ma RIR»*, *«non deve essere su ogni esercizio, alcuni
+devono essere a cedimento e deve scrivere "CED" con ? che spiega cosa vuol dire la sigla»*. E l'esecuzione: confermato il
+mock B (*«Sì, fai tutti e due»*), la prima versione scritta metteva i pezzi nuovi sopra la pagina vecchia (*«Il tuo mock
+mostra ancora esecuzione vecchia e non questa nuova»*).
+
+**Cosa fa adesso.**
+- **Il bersaglio di ogni esercizio** (`training_plan_exercises.effort`, V298): vuoto, RIR da 1 a 5, o 0 per il cedimento
+  (CED). Lo sceglie il coach (`"rir"` nel contratto di `GymDesigner`), solo dove serve; il server lo tiene solo su un
+  esercizio a ripetizioni e **non accetta mai un cedimento su squat o stacco col bilanciere**: lo porta a RIR 1
+  (`GymCardCheck.exercise`). Nella scheda «4 × 4-6 · RIR 2», e aperta il campo «Quanto spingere» con il «?» che spiega
+  la sigla; nella seduta la pastiglia «RIR 2 ?».
+- **L'esecuzione come il mock B.** La carta in corso ha la foto grande, il nome grande e le pastiglie; un'altra carta
+  aperta a mano la testata corta con «3 × 8-12 · RIR 2» e i pallini; una carta chiusa la foto piccola (Luca: *«Immagini
+  piccole anche qua»*), il nome, la riga sotto e i pallini. **Una serie è una pillola**: ripetizioni, kg e recupero, solo i
+  numeri nelle caselle e RIP · KG · REC una volta sopra; fatta è piena nel colore di dettaglio (*«Le serie chiuse color
+  dettaglio, la prossima accento bordato le altre grigie»*), la prossima ha il bordo dell'accento e il recupero
+  nell'accento, le altre sono grigie; la spunta è tonda, alta come le caselle (48). «Come si fa», «Sostituisci» e
+  «Trend» stanno in fondo alla carta. Il recupero in sovrimpressione: anello più grande con i secondi, «Poi: squat,
+  serie 4» su due righe, «+15» e «Salta».
+- **«Copia serie precedente» accanto ad «Aggiungi serie»** (*«Un comando "Copia serie precedente" che duplica la serie di
+  sopra uguale … Bottoni un po' più belli e intuitivi»*): due bottoni a tessera sotto le serie. La copia ripete
+  ripetute, chili e recupero dell'ultima serie, da spuntare (`WorkoutExerciseLog.copyLastSet`); su un esercizio senza
+  serie fa come «Aggiungi serie». I due bottoni stanno uno sotto l'altro, perché affiancati la scritta andava a capo. **«Rimuovi
+  esercizio»** nella seduta è solo un contorno rosso (*«Non pieno ma solo contorno rosso»*). L'anello del recupero non ha
+  più l'alone (`NoGlowTest`). **Fra la serie fatta e quella da fare c'è uno stacco con «Prossima»** (*«Metti un distacco tra serie
+  conclusa e prossima serie con in mezzo una scritta "prossima"»*); sulla prima serie no, perché sopra non c'è niente.
+- **La penna accanto al nome** di un esercizio aggiunto in seduta: apre il campo per rinominarlo, che resta nascosto
+  finché l'esercizio ha un nome (*«Elimina quel Box e metti penna affianco al nome dell'esercizio»*).
+- **Il catalogo scorre** (*«Lo scorrimento è una merda»*, con la registrazione di «Aggiungi esercizi»): centinaia di righe
+  con la seconda foto che si alternava all'infinito e una faccia sfumata; il telefono le disegnava in ritardo, le righe
+  restavano vuote e l'elenco saltava. Nell'elenco la foto sta ferma, la riga è piatta e una riga fuori schermo non si
+  disegna (`content-visibility`).
+
+**Cosa cambia rispetto a prima.** Le prove che volevano la spunta quadrata alta 52 e il numero del piano sopra la casella
+valgono ancora fuori dalla seduta (la scheda, la creazione guidata); nella seduta vince il mock confermato. **Le tessere
+delle serie legate** sopra le righe sono state tolte (Luca le ha cancellate sulla cattura: *«Toglilo ti ho detto»*).
+
+**Cosa non si fa.** La casella «Gamba singola» resta nella carta: è l'unico posto dove si sceglie un lato alla volta, e
+toglierla toglierebbe la funzione; la decisione è di Luca. L'anello delle serie nella testata della seduta (mock B) non
+c'è ancora: la testata ha il tempo, «3 / 22 serie» e la barra a trattini.

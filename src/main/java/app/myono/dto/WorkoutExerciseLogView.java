@@ -121,6 +121,29 @@ public record WorkoutExerciseLogView(UUID id, String exerciseName, String note,
         return !sets.isEmpty() && sets.stream().allMatch(WorkoutSetLogView::completed);
     }
 
+    /**
+     * «4 × 4-6» beside the name (21/12, the mock B of the execution), when every set asks the same repetitions; null when
+     * they differ or the card asks none.
+     */
+    public String planGlance() {
+        if (sets.isEmpty() || sets.get(0).plannedReps() == null || sets.get(0).plannedReps().isBlank()) {
+            return null;
+        }
+        String reps = sets.get(0).plannedReps().strip();
+        boolean same = sets.stream().allMatch(set -> set.plannedReps() != null && reps.equals(set.plannedReps().strip()));
+        return same ? sets.size() + " × " + reps : null;
+    }
+
+    /** The set to do now (21/12): the first one not ticked, by its place; -1 when every set is done. */
+    public int nextSetIndex() {
+        for (int i = 0; i < sets.size(); i++) {
+            if (!sets.get(i).completed()) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     /** Quante serie sono spuntate: il «2» di «2/3» sulla carta chiusa. */
     public int doneCount() {
         return (int) sets.stream().filter(WorkoutSetLogView::completed).count();

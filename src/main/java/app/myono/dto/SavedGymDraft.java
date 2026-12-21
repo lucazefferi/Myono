@@ -60,7 +60,7 @@ public record SavedGymDraft(PlanDraftView draft, List<UUID> ids, List<List<UUID>
                 mine.add(null);
             }
             exercises.add(new ScannedExercise(row.getName(), sets, row.getNotes(), row.getCatalogId(), row.getMuscle(),
-                    Boolean.TRUE.equals(row.getSingleLimb())));
+                    Boolean.TRUE.equals(row.getSingleLimb()), app.myono.model.Effort.ofForm(row.getEffort())));
             ids.add(row.getId());
             setIds.add(mine);
         }
@@ -109,7 +109,7 @@ public record SavedGymDraft(PlanDraftView draft, List<UUID> ids, List<List<UUID>
                 mine.add(null);
             }
             exercises.add(new ScannedExercise(line.name(), sets, line.notes(), line.catalogId(), line.muscle(),
-                    line.singleLimb()));
+                    line.singleLimb(), line.effort()));
             ids.add(line.id());
             setIds.add(mine);
         }

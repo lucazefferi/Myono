@@ -1,0 +1,81 @@
+package app.myono.view;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The workout as the mock B Luca confirmed on 21/12 («Il tuo mock mostra ancora esecuzione vecchia»): the card being done
+ * with the big photo, the sets linked, a set as one pill, the small photo on the closed rows, the commands at the foot, the
+ * pen beside an added exercise's name and the target (RIR or CED) with its «?».
+ */
+class TheWorkoutIsTheMockBTest {
+
+    private static final Path TRACKER = Path.of("src/main/resources/templates/fragments/workout-tracker.html");
+    private static final Path CARD = Path.of("src/main/resources/templates/fragments/plan-create.html");
+    private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
+
+    @Test
+    @DisplayName("la carta in corso, le serie legate, i bersagli e la penna sono nel tracker")
+    void theTrackerDrawsTheMock() throws IOException {
+        String html = Files.readString(TRACKER, StandardCharsets.UTF_8);
+        assertThat(html)
+                .contains("' is-current'")
+                .doesNotContain("class=\"session-chain\"")
+                .contains("class=\"session-ex-chips\"")
+                .contains("data-rename-open")
+                .doesNotContain("session-row-no");
+        assertThat(html.indexOf("class=\"session-tools\""))
+                .as("i comandi stanno in fondo, sotto le serie")
+                .isGreaterThan(html.indexOf("class=\"session-exercise-form\""));
+    }
+
+    @Test
+    @DisplayName("una serie è una pillola, la riga chiusa ha la foto piccola, il recupero va su due righe")
+    void theSheetDrawsTheMock() throws IOException {
+        String css = Files.readString(CSS, StandardCharsets.UTF_8);
+        assertThat(css)
+                .contains("width: calc(100cqw + 16px);")
+                .contains("details.session-exercise:not([open]) > summary > .exercise-thumb {")
+                .contains(".session-ex-dots > i.is-done { background: var(--accent-2); }")
+                .contains("-webkit-line-clamp: 2;");
+        int closedHead = css.indexOf("details.session-exercise:not([open]) > summary > h3 {\n  display: grid;");
+        assertThat(closedHead).as("la riga sotto il nome, non accanto").isPositive();
+        assertThat(closedHead)
+                .as("dopo la regola vecchia della riga chiusa, se no perde")
+                .isGreaterThan(css.indexOf("details.session-exercise:not([open]) > summary > h3 {\n  grid-column: 1 / 3;"));
+    }
+
+    @Test
+    @DisplayName("fra la serie fatta e quella da fare c'è uno stacco con «Prossima»")
+    void theNextSetStandsApart() throws IOException {
+        String html = Files.readString(TRACKER, StandardCharsets.UTF_8);
+        assertThat(html).contains("'is-now is-gap'").contains("data-next=");
+        String css = Files.readString(CSS, StandardCharsets.UTF_8);
+        assertThat(css)
+                .contains("> .is-gap { margin-top: 32px; }")
+                .contains("> .session-row-n[data-next]::after {");
+    }
+
+    @Test
+    @DisplayName("«Rimuovi esercizio» nella seduta è solo un contorno rosso, non un pieno")
+    void removingIsAnOutline() throws IOException {
+        String css = Files.readString(CSS, StandardCharsets.UTF_8);
+        int rule = css.indexOf(":root[data-style=\"bento\"] .session-exercise-remove .btn-danger:not(:disabled) {");
+        assertThat(rule).isPositive();
+        assertThat(css.substring(rule, css.indexOf('}', rule)))
+                .contains("border: 1px solid var(--danger);").contains("background: transparent;");
+    }
+
+    @Test
+    @DisplayName("la scheda ha «Quanto spingere» con il «?»")
+    void theCardAsksHowHard() throws IOException {
+        String html = Files.readString(CARD, StandardCharsets.UTF_8);
+        assertThat(html).contains("th:fragment=\"effortField(name, effort)\"").contains("data-effort-why");
+    }
+}

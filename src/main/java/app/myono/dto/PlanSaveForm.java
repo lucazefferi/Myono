@@ -99,7 +99,17 @@ public class PlanSaveForm {
         private String muscle;
         /** «Braccio singolo» / «Gamba singola» (11/12); null when the form did not ask, and the exercise keeps its own. */
         private Boolean singleLimb;
+        /** «Quanto spingere» (21/12): «» no target, «0» to failure, «1»-«5» RIR; null when the form did not ask. */
+        private String effort;
         private List<SetRow> sets = new ArrayList<>();
+
+        public String getEffort() {
+            return effort;
+        }
+
+        public void setEffort(String effort) {
+            this.effort = effort;
+        }
 
         public UUID getId() {
             return id;

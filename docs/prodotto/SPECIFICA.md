@@ -2776,6 +2776,13 @@ informativo senza vendor lock-in.
   > lasciamo la logica di progressione che c'è attualmente»*); l'intensità di ogni esercizio non c'è ancora
   > (`docs/lavoro/DA-FARE.md` §112). Cosa riceve e cosa non fa il modello: `docs/prodotto/MODELLO.md` §6;
   > `docs/DECISIONI.md`, 2026-11-28.
+  > **[v4.839] (2026-12-21)** **Ogni esercizio può dire quanto spingere**: RIR da 1 a 5 (ripetizioni in riserva) o CED (a
+  > cedimento), scelto dal coach solo dove serve, mai il cedimento su squat o stacco col bilanciere; nella scheda «4 × 4-6 ·
+  > RIR 2» e il campo «Quanto spingere» con il «?», nella seduta la pastiglia. **La seduta è il mock B**: una serie per
+  > riga a pillola (fatta nel colore di dettaglio, la prossima con il bordo dell'accento, le altre grigie), il recupero in
+  > secondi in sovrimpressione, «Prossima» fra la serie fatta e quella da fare, «Copia serie precedente» sopra «Aggiungi serie», «Rimuovi esercizio» con il
+  > solo contorno rosso, le carte chiuse con la foto piccola e i pallini, la penna accanto al nome di un esercizio
+  > aggiunto. `docs/DECISIONI.md`, 2026-12-21 (4).
   > **[v4.838] (2026-12-21)** **Le regole delle schede sono la guida della palestra.** Il coach progetta con il nucleo e il
   > modulo della palestra (`CORE.md` e `MODULO-PALESTRA.md`, così come sono in `docs/prodotto/allenamento/`), al posto delle
   > regole scritte nel codice, con le risposte di Luca alle 16 differenze: le ripetizioni a intervallo («3 × 8-12», prima si

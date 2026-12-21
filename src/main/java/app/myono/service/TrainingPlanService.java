@@ -135,7 +135,8 @@ public class TrainingPlanService {
     /**
      * The muscle group of a hand-written exercise, from the list of its card (10/12, Davide: «si deve sempre chiedere quale
      * gruppo muscolare colpisce [...] sia che lo inserisca durante l'esecuzione, sia che lo inserisca durante la creazione
-     * delle schede»). A row the form did not send a group for keeps its own; one linked to the catalogue has none.
+     * delle schede»). A row the form did not send a group for keeps its own; one linked to the catalogue has none. The
+     * same row carries one side or two and how hard it is pushed, which change nothing to read.
      *
      * @return true when the group changed, and the exercise is to be read again
      */
@@ -143,6 +144,10 @@ public class TrainingPlanService {
         // «Braccio singolo» / «Gamba singola» from the same card (11/12); a form that did not ask leaves it as it was.
         if (row.getSingleLimb() != null) {
             item.singleLimb(row.getSingleLimb());
+        }
+        // «Quanto spingere» (21/12), the same way: «» is no target, a form without the field leaves it.
+        if (row.getEffort() != null) {
+            item.effort(app.myono.model.Effort.ofForm(row.getEffort()));
         }
         String before = item.getMuscle();
         if (item.getCatalogId() != null) {
@@ -1101,7 +1106,7 @@ public class TrainingPlanService {
                 exercises.add(new ScannedExercise(clean(row.getName(), null, TextLimits.EXERCISE_NAME), sets,
                         clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES), row.getCatalogId(),
                         MuscleWork.groupNamed(row.getMuscle()).map(Enum::name).orElse(null),
-                        Boolean.TRUE.equals(row.getSingleLimb())));
+                        Boolean.TRUE.equals(row.getSingleLimb()), app.myono.model.Effort.ofForm(row.getEffort())));
             }
         }
         if (exercises.isEmpty()) {
@@ -1161,6 +1166,7 @@ public class TrainingPlanService {
                 // collegata per scelta. Senza, come nella scheda del test di forza, il nome si collega da se'.
                 TrainingPlanExercise added = addNamed(plan, userId, exercise.name(),
                         clean(exercise.notes(), null, TextLimits.EXERCISE_NOTES), exercise.catalogId());
+                added.effort(exercise.effort());
                 for (ScannedSet set : exercise.sets()) {
                     if (set == null) {
                         continue;
@@ -1897,7 +1903,8 @@ public class TrainingPlanService {
                 exercise.getSets().stream()
                         .map(set -> new PlanSetView(set.getId(), set.getPosition(), set.getReps(),
                                 set.getWeightKg(), set.getRestSeconds(), set.getRestUpToSeconds()))
-                        .toList(), exercise.getCatalogId(), exercise.getMuscle(), exercise.isSingleLimb());
+                        .toList(), exercise.getCatalogId(), exercise.getMuscle(), exercise.isSingleLimb(),
+                exercise.getEffort());
     }
 
     /**

@@ -43,8 +43,9 @@ class TheHowToTravelsWithTheWorkoutTest {
         assertThat(tools).contains("Come si fa").contains("Sostituisci");
         assertThat(tools.indexOf("Come si fa")).as("a sinistra di «Sostituisci»")
                 .isLessThan(tools.indexOf("Sostituisci"));
-        assertThat(squatCard.indexOf("session-tools")).as("subito sotto la testa della carta")
-                .isGreaterThan(squatCard.indexOf("</summary>")).isLessThan(squatCard.indexOf("session-grid"));
+        // Since 21/12 they sit at the foot of the card, under the sets (the mock B).
+        assertThat(squatCard.indexOf("session-tools")).as("in fondo alla carta, sotto le serie")
+                .isGreaterThan(squatCard.indexOf("session-grid"));
         assertThat(card(page, rower.id().toString())).as("senza spiegazione nella scheda, niente piega")
                 .doesNotContain("session-how");
         assertThat(card(page, leftOut.id().toString())).as("tolto per oggi: non si esegue")

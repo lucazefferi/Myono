@@ -354,11 +354,17 @@
                                 data-plan-create-summary-name
                                 th:text="${#strings.isEmpty(ex.name())}
                                          ? #{plan.field.exercise} : ${ex.name()}">Exercise</strong>
-                        <span class="plan-create-exercise-summary-meta"
+                        <!--/* «4 × 4-6» when every set has the same repetitions, «· RIR 2» or «· CED» only on the open card
+                             (21/12, the mock of RIR and CED): the closed list says what is done, the open card how hard. */-->
+                        <span class="plan-create-exercise-summary-line"><span class="plan-create-exercise-summary-meta"
                               data-plan-create-summary-sets
-                              th:text="${#lists.size(ex.sets()) == 1}
+                              th:text="${ex.glance() != null} ? ${ex.glance()} : (${#lists.size(ex.sets()) == 1}
                                        ? #{plan.createWizard.oneSet}
-                                       : #{plan.createWizard.manySets(${#lists.size(ex.sets())})}">1 set</span>
+                                       : #{plan.createWizard.manySets(${#lists.size(ex.sets())})})">1 set</span><span
+                              class="plan-create-exercise-summary-meta plan-create-exercise-summary-effort"
+                              data-plan-create-summary-effort
+                              th:text="${ex.effort() == null} ? '' : ' · ' + (${ex.effort() == 0}
+                                       ? #{plan.effort.failure} : #{plan.effort.rir(${ex.effort()})})"></span></span>
                     </span>
                 </summary>
 
@@ -416,6 +422,10 @@
                                   th:attr="placeholder=#{plan.createWizard.notesPlaceholder},
                                            aria-label=#{plan.read.how}"></textarea>
                     </label>
+                    <!--/* «Quanto spingere» (21/12, Luca: «Non lasciane due ma RIR», «alcuni devono essere a cedimento e deve
+                         scrivere "CED" con ? che spiega cosa vuol dire la sigla»). The coach chooses it per exercise, the
+                         athlete can change it with «Modifica»; read, an exercise with no target does not show the field. */-->
+                    <th:block th:replace="~{fragments/plan-create :: effortField(${'exercises[' + exRow.index + '].effort'}, ${ex.effort()})}"></th:block>
 
                     <!--/* Le serie come nella carta della scheda e del tracker (Luca, 05/10: la creazione guidata
                          «allineata alle carte nuove», «procedi»): le intestazioni RIP · KG · SEC una volta, una
@@ -687,5 +697,32 @@
     <span class="session-grid-h" aria-hidden="true"></span>
 </th:block>
 
+<!--/* «Quanto spingere» with its «?» (21/12): the select, and the sentence for the value it has. app.js rewrites the sentence
+     and the open card's «· RIR 2» when the value changes. */-->
+<th:block th:fragment="effortField(name, effort)">
+    <label class="plan-create-field plan-create-effort" th:classappend="${effort == null} ? 'is-empty'">
+        <span class="plan-field-label" th:text="#{plan.effort.label}">Quanto spingere</span>
+        <select th:name="${name}" data-effort-field
+                th:attr="data-effort-rir=#{plan.effort.rir('{n}')}, data-effort-failure=#{plan.effort.failure},
+                         data-effort-rir-help=#{plan.effort.rirHelp('{n}')}, data-effort-failure-help=#{plan.effort.failureHelp},
+                         data-effort-rir-what=#{plan.effort.whatRir}, data-effort-failure-what=#{plan.effort.whatFailure}">
+            <option value="" th:selected="${effort == null}" th:text="#{plan.effort.none}">Nessun bersaglio</option>
+            <option th:each="n : ${#numbers.sequence(1, 4)}" th:value="${n}" th:selected="${effort != null and effort == n}"
+                    th:text="#{plan.effort.rir(${n})}">RIR 2</option>
+            <option value="0" th:selected="${effort != null and effort == 0}" th:text="#{plan.effort.failureOption}">CED</option>
+        </select>
+    </label>
+    <details class="explain plan-create-effort-why" th:classappend="${effort == null} ? 'is-empty'" data-effort-why>
+        <summary>
+            <span class="plan-create-effort-what" data-effort-what
+                  th:text="${effort != null and effort == 0} ? #{plan.effort.whatFailure} : #{plan.effort.whatRir}">Cosa vuol dire RIR</span>
+            <span class="explain-mark" aria-hidden="true">?</span>
+        </summary>
+        <p class="explain-body" data-effort-help
+           th:text="${effort != null and effort == 0} ? #{plan.effort.failureHelp}
+                    : #{plan.effort.rirHelp(${effort == null ? 2 : effort})}">RIR: ripetizioni in riserva.</p>
+    </details>
+</th:block>
 </body>
+
 </html>

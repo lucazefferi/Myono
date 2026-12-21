@@ -301,4 +301,21 @@ class GymCardCheckTest {
         assertThat(CHECK.finish(only, ALLOWED, one, SupportedLanguage.ITALIAN).get(0).exercises())
                 .extracting(ScannedExercise::catalogId).containsExactly("Barbell_Bench_Press_-_Medium_Grip", "Plank");
     }
+
+    @Test
+    @DisplayName("il «rir» del coach arriva alla scheda, e un cedimento sullo squat col bilanciere diventa RIR 1")
+    void theTargetReachesTheCardButNeverFailureOnABarbellSquat() {
+        String legs = card("Gambe", "MONDAY",
+                "{\"id\":\"Barbell_Squat\",\"sets\":4,\"reps\":6,\"rest\":180,\"rir\":0,\"note\":\"\"}",
+                "{\"id\":\"Romanian_Deadlift\",\"sets\":3,\"reps\":10,\"rest\":120,\"rir\":2,\"note\":\"\"}",
+                exercise("Plank", 3, 40, 60));
+        Reading reading = CHECK.read(reply("", PUSH, legs), TWO_CARDS);
+        List<GymCard> cards = CHECK.finish(reading, ALLOWED, TWO_CARDS, SupportedLanguage.ITALIAN);
+
+        List<ScannedExercise> exercises = cards.get(0).exercises();
+        assertThat(exercises.get(0).effort()).as("mai a cedimento con il bilanciere sulla schiena").isEqualTo((short) 1);
+        assertThat(exercises.get(1).effort()).isEqualTo((short) 2);
+        assertThat(exercises.get(2).effort()).as("senza «rir», nessun bersaglio").isNull();
+        assertThat(GymDesigner.CONTRACT).as("il contratto lo chiede").contains("\"rir\"");
+    }
 }

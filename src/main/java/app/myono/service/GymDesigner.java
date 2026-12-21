@@ -862,7 +862,7 @@ public class GymDesigner {
             ANSWER WITH JSON AND NOTHING ELSE. No prose before or after, no code fences.
 
             {"cards":[{"name":"Spinta","day":"MONDAY","why":"...","exercises":[
-               {"id":"Barbell_Bench_Press_-_Medium_Grip","sets":4,"reps":"6-10","rest":150,"note":"..."}]}],
+               {"id":"Barbell_Bench_Press_-_Medium_Grip","sets":4,"reps":"6-10","rest":150,"rir":2,"note":"..."}]}],
              "unwanted":[],"wanted":[],"zones":[],"asked":{"sets":[],"everySets":null,"restMin":null,"restMax":null}}
 
             1. CARDS. Exactly as many as the athlete asked, in the order they are trained in the week.
@@ -878,6 +878,10 @@ public class GymDesigner {
                "sets": 2 to 4, 5 only on the card's main lift. "reps": a range of repetitions "low-high" as a string
                ("8-12"), or ONE whole number of seconds for an exercise flagged "secs" or of metres for one flagged
                "metres". "rest": seconds, a multiple of 30 from 30 to 300.
+               "rir": how many repetitions they leave in reserve on every set, from the table of effort in the rules:
+               0 is to failure, 1 to 5 in reserve. Only where a target helps - not every exercise has one: leave it
+               out on warm-up, power and timed work. 0 only on isolation and machines, never on a barbell squat, a
+               deadlift or an olympic lift; never 0 for a beginner, after a break or with pain.
             5. "note": one short sentence for THIS athlete about this exercise - what to focus on, or why it is here
                for them. Under 160 characters. Leave it empty when you have nothing specific: the application already
                shows how each exercise is performed. Never a weight, a diet, a supplement or a medicine.
