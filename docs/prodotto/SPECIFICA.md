@@ -876,6 +876,12 @@ informativo senza vendor lock-in.
 > **[v4.842] (2026-12-21)** **«Come stai oggi?» nel check-up si vede**: la carta ha il bordo nell'accento con il suo velo, e la
 > casella è alta due righe anche vuota (`docs/DECISIONI.md`, 2026-12-21 (6)).
 
+> **[v4.843] (2026-12-21)** **«Cosa ho considerato» si guarda, non si legge** (il mock confermato da Luca): ogni allenamento ha la
+> sagoma del suo sport, «Peso» con tre pallini (molto, abbastanza, poco) e «Recupero» con la barra a onda fin dove è recuperato e
+> la sua parola, dal più recente; sotto, quattro tessere, Sonno, Check-up, Passi e Dolori, verdi se in ordine, arancioni se pesano,
+> tratteggiate se mancano, ognuna con una parola. Sempre senza numeri. Sostituisce le frasi della v4.839 (`docs/DECISIONI.md`,
+> 2026-12-21 (3)).
+
 > **[v4.663] (2026-12-01)** **Un dolore aperto toglie alla condizione 3 punti per ogni grado**, fuori dal tetto dei 30 che
 > vale per sonno, check-up, passi e infortunio: un dolore a 8 toglie 24 punti, uno a 10 ne toglie 30; anche un dolore lieve, 1
 > o 2, toglie qualcosa e la «?» lo nomina. L'infortunio aperto toglie 10 come prima. *Fino alla v4.662 un dolore da 3 a 5
