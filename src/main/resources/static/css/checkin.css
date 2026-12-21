@@ -328,12 +328,12 @@
 .checkin-say-form { flex-wrap: nowrap; align-items: flex-end; padding: 4px 4px 4px 16px; }
 .checkin-say-form textarea { flex: 1 1 0; min-width: 0; padding: 8px 4px; max-height: 9.75em; }
 /* Much more visible, and two lines even when empty (21/12, Luca with the sheet: «Dev'essere molto più evidente, contornato di
-   accento e metti box di testo due righe almeno»): the accent border and veil of the important notices, and rows="2" with a
-   floor in lines, because the script sets height:auto and then the content's height. */
-.checkin-say .checkin-say-form {
+   accento e metti box di testo due righe almeno», then «Contorna tutto il box non quello di testo»): the whole card wears the
+   accent border and veil of the important notices; the text box keeps its own line. rows="2" with a floor in lines, because
+   the script sets height:auto and then the content's height. */
+.checkin-form .card.checkin-say {
   border: 1.5px solid var(--accent);
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+  background: linear-gradient(color-mix(in srgb, var(--accent) 10%, transparent), color-mix(in srgb, var(--accent) 10%, transparent)), var(--metal-face);
 }
 .checkin-say .checkin-say-form textarea { min-height: calc(3em + 16px); font-size: 16px; }
 .checkin-say .checkin-say-form textarea::placeholder { color: var(--ink-2); }

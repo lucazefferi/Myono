@@ -873,8 +873,8 @@ informativo senza vendor lock-in.
 > non c'è nessuna serie. Il battito resta. E «Tempo effettivo» sta in fondo alla pagina, sopra «Elimina attività»
 > (`docs/DECISIONI.md`, 2026-12-21 (5)).
 
-> **[v4.842] (2026-12-21)** **«Come stai oggi?» nel check-up si vede**: la casella ha il bordo nell'accento con il suo velo ed è
-> alta due righe anche vuota (`docs/DECISIONI.md`, 2026-12-21 (6)).
+> **[v4.842] (2026-12-21)** **«Come stai oggi?» nel check-up si vede**: la carta ha il bordo nell'accento con il suo velo, e la
+> casella è alta due righe anche vuota (`docs/DECISIONI.md`, 2026-12-21 (6)).
 
 > **[v4.663] (2026-12-01)** **Un dolore aperto toglie alla condizione 3 punti per ogni grado**, fuori dal tetto dei 30 che
 > vale per sonno, check-up, passi e infortunio: un dolore a 8 toglie 24 punti, uno a 10 ne toglie 30; anche un dolore lieve, 1
