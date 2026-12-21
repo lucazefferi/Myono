@@ -41,12 +41,12 @@ public enum RunMethod {
 
     /** The first hard run's turn: empty when the method has no hard runs. */
     public List<Workout> firstTurns() {
-        return firstTurns;
+        return List.copyOf(firstTurns);
     }
 
     /** The second hard run's turn. */
     public List<Workout> secondTurns() {
-        return secondTurns;
+        return List.copyOf(secondTurns);
     }
 
     /** Whether the method has hard runs at all. */

@@ -844,8 +844,8 @@ public class GymDesigner {
 
     /** The method of these cards (21/12): from the gym level, the goal, the minutes, the other sports and the age. */
     GymMethod methodFor(UUID userId, GymBrief brief) {
-        app.myono.dto.AthleteProfile profile = users.getProfile(userId);
-        java.time.LocalDate born = profile == null ? null : profile.birthDate();
+        java.time.LocalDate born = java.util.Optional.ofNullable(users.getProfile(userId))
+                .map(app.myono.dto.AthleteProfile::birthDate).orElse(null);
         boolean over60 = born != null && !born.plusYears(60).isAfter(clock.today(userId));
         return GymMethod.of(catalogue.gymBand(userId), brief.focus(), brief.minutes(), catalogue.sportsOf(userId), over60);
     }
