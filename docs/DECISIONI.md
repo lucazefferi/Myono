@@ -63684,6 +63684,13 @@ gettoni della casa (`--over`, `--warn`, `--ok`) e non quelli scritti nel mock; i
 elenco, e non 16. Sempre nessuna cifra, tranne il titolo «Allenamenti degli ultimi 4 giorni» e l'ora
 (`TheConditionSaysWhatItTakesTest.theSheetIsTheMock`).
 
+**L'anello vuoto, v1.32.3–v1.32.6.** Luca, 21/12, con la cattura della v1.32.6: l'anello della condizione era un disco scuro
+senza numero. Il bottone che apre il foglio, steso sopra l'anello, era scritto `.gauge-open` con lo sfondo trasparente; ma
+`button[class]` dà a ogni bottone con una classe la faccia metallica, pesa una classe e un elemento e sta più in basso nel file,
+e vinceva: la faccia copriva il numero. Il difetto è entrato con la v1.32.3, non con il foglio nuovo. Ora la regola è
+`body button.gauge-open`, anche alla pressione, come gli altri bottoni che non vogliono la faccia; la tiene
+`TheConditionRingIsSeenThroughTest`, che chiede alla cascata e non al testo della regola (era rossa con il selettore vecchio).
+
 ## 2026-12-21 (4) — Il battito medio dalla serie: una corsa di Garmin da Salute non si legge più dal passo medio
 
 **Cosa non andava.** Luca, il 21/12, con le ripetute di ieri: *«Parla di fondo lento ma porcoddio ho fatto le ripetute!! Perché

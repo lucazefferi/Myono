@@ -8009,8 +8009,9 @@ body { overflow-x: clip; }
   place-items: center;
 }
 .gauge-reading { display: flex; align-items: baseline; gap: 4px; }
-/* The whole ring opens what it counted (21/12): a clear button over it, above the score's layer. */
-.gauge-open {
+/* The whole ring opens what it counted (21/12): a clear button over it, above the score's layer. Written as body button.gauge-open
+   because button[class] gives every button the metal face and beats a lone class: in v1.32.6 it hid the score. */
+body button.gauge-open {
   position: absolute;
   inset: 0;
   z-index: 2;
@@ -8022,6 +8023,7 @@ body { overflow-x: clip; }
   box-shadow: none;
   cursor: pointer;
 }
+body button.gauge-open:active { box-shadow: none; }
 /* The condition sheet: a part title, then one row per workout (name, day and time, the words), then the rest as text. */
 .condition-sheet-part { margin: 16px 0 8px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); }
 .condition-sheet-part:first-child { margin-top: 0; }
