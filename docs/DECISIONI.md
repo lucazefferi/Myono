@@ -1292,6 +1292,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-17 (6) — Un punto solo non è un grafico: il passo di Garmin da Salute è un blocco per tutta la corsa
 - 2026-12-21 (4) — Il battito medio dalla serie: una corsa di Garmin da Salute non si legge più dal passo medio
 - 2026-12-21 (5) — Passo e cadenza a blocchi del telefono via dai grafici, con un avviso che chiede gli screen
+- 2026-12-21 (6) — «Come stai oggi?» del check-up: la casella col bordo nell'accento, alta due righe anche vuota
 - 2026-12-05 (5) — Su iPhone il video della cartolina non arrivava: WebKit non fa partire un video invisibile
 - 2026-12-05 (6) — Su iPhone il video della cartolina restava fermo e non si salvava: col risparmio energetico parte solo dentro a un tocco
 - 2026-12-05 (7) — Il video della cartolina esce con i fotogrammi del video, fino a 60 al secondo: un disegno per fotogramma, e uno solo
@@ -63712,4 +63713,14 @@ sessione? Carica screen del dispositivo di rilevamento per importarli e visualiz
 **Cosa non si fa, di proposito.** Le righe già salvate non si cancellano con una migrazione: non si servono, e uno screen o un
 `.FIT` le sostituisce. Luca ha detto dell'avviso *«però è una merda di ux»*: chiedere a mano gli screen resta il solo modo, perché
 Garmin non dà API (regola in radice) e in Salute non scrive passo e cadenza veri.
+
+## 2026-12-21 (6) — «Come stai oggi?» del check-up: la casella col bordo nell'accento, alta due righe anche vuota
+
+**Cosa non andava.** Luca, con la cattura del foglio del check-up e la casella cerchiata: *«Dev'essere molto più evidente,
+contornato di accento e metti box di testo due righe almeno»*. La casella era quella della chat, una riga con il filo grigio,
+e si leggeva come una riga di testo fra la domanda e «Qualità del sonno».
+
+**Cosa fa adesso.** Il bordo nell'accento da 1,5 e il suo velo, come gli avvisi importanti; la casella è alta due righe anche
+vuota (`rows="2"` e un minimo in righe, perché lo script la rimette all'altezza del contenuto), con il segnaposto più chiaro;
+16 punti fra la carta e la prima domanda. Solo qui: la casella della chat resta com'è (`TheCheckUpBoxIsEasyToSeeTest`).
 
