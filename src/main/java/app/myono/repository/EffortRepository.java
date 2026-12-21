@@ -114,8 +114,8 @@ public class EffortRepository {
                        SELECT sum(l.elapsed_s) AS work_s, sum(l.distance_m) AS work_m
                          FROM activity_laps l
                         WHERE l.activity_id = a.id AND l.user_id = a.user_id AND l.distance_m >= 200
-                          AND l.elapsed_s / l.distance_m <= ? * (
-                              SELECT min(f.elapsed_s / f.distance_m) FROM activity_laps f
+                          AND l.elapsed_s / NULLIF(l.distance_m, 0) <= ? * (
+                              SELECT min(f.elapsed_s / NULLIF(f.distance_m, 0)) FROM activity_laps f
                                WHERE f.activity_id = a.id AND f.user_id = a.user_id AND f.distance_m >= 200)
                   ) w ON true
                  WHERE a.user_id = ? AND a.start_time >= ? AND a.start_time <= now()
