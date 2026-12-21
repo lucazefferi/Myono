@@ -699,9 +699,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-21 (1) — Un referto non toglie più una zona dalle schede, e gli esercizi nominati li legge anche il server
 - 2026-12-21 (2) — «Scegli la scheda»: «Palestra libera» solo da «Avvia un'attività», le sagome dei muscoli su ogni scheda salvata e nella scheda aperta, e gli esercizi della scheda aperta più ariosi
 - 2026-12-21 (3) — La condizione: le ripetute al passo dei giri veloci, la corsa pesa almeno metà di un'ora dura, la palestra contata a serie non arriva al tetto; toccando l'anello, cosa ha considerato, a parole
-- 2026-12-21 (3) — Le 16 differenze fra la guida della palestra e le regole di oggi: le risposte di Luca, non ancora nel codice
-- 2026-12-21 (3) — Le 16 differenze fra la guida della palestra e le regole di oggi: le risposte di Luca, e il modulo al posto di `GymRules`
-- 2026-12-21 (4) — RIR e CED nella scheda, l'esecuzione come il mock B, e il catalogo che scorre
+- 2026-12-21 (8) — Le 16 differenze fra la guida della palestra e le regole di oggi: le risposte di Luca, e il modulo al posto di `GymRules`
+- 2026-12-21 (9) — RIR e CED nella scheda, l'esecuzione come il mock B, e il catalogo che scorre
 
 ### Nutrizione, peso, check-up e salute
 
@@ -63773,8 +63772,7 @@ niente dell'iPhone. Il foglio «Cosa ho considerato», misurato da solo, si apre
 Luca la batteria è gialla, cioè col risparmio energetico, che sull'iPhone tiene lo schermo a 30 fotogrammi al secondo: le
 animazioni lunghe (2-2,5 secondi) si vedono più a scatti. Se resta così anche con la batteria normale, il passo dopo è
 misurare sul telefono vero (Safari collegato al Mac) quale animazione pesa.
-## 2026-12-21 (3) — Le 16 differenze fra la guida della palestra e le regole di oggi: le risposte di Luca, non ancora nel codice
-## 2026-12-21 (3) — Le 16 differenze fra la guida della palestra e le regole di oggi: le risposte di Luca, e il modulo al posto di `GymRules`
+## 2026-12-21 (8) — Le 16 differenze fra la guida della palestra e le regole di oggi: le risposte di Luca, e il modulo al posto di `GymRules`
 
 Luca, 21/12, dopo la guida della palestra (`GUIDA-PALESTRA.md`, §20): *«Elencami le 16 differenze con domanda per ognuna a cui
 rispondere direttamente qua»*, poi *«Voglio un box con le 16 domande una dopo l'altra con le opzioni di risposta»*. Le risposte:
@@ -63825,7 +63823,7 @@ scriverlo avevo detto circa 2.000 in più: era il modulo di prima, che non aveva
   porta il livello.
 - **I recuperi per numero di ripetizioni** li segue il modello; il server tiene la griglia dei 30 secondi e i recuperi chiesti.
 
-## 2026-12-21 (4) — RIR e CED nella scheda, l'esecuzione come il mock B, e il catalogo che scorre
+## 2026-12-21 (9) — RIR e CED nella scheda, l'esecuzione come il mock B, e il catalogo che scorre
 
 **Cosa mancava.** Dopo le 16 risposte la scheda non diceva quanto spingere un esercizio: 4 × 8 fino al cedimento e 4 × 8
 lasciandone 5 sono allenamenti diversi. Luca: *«Non lasciane due ma RIR»*, *«non deve essere su ogni esercizio, alcuni
