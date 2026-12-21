@@ -1571,9 +1571,12 @@ L'HRV molto **sopra** la norma per più giorni, insieme a fatica, può anch'esso
 
 | Dolore | Indicazione |
 |---|---|
-| **0-2/10** | Accettabile se non aumenta durante la corsa e torna al livello di base entro la mattina dopo |
-| **3-4/10**, stabile | Ridurre volume e intensità (−30-50%), evitare salite, discese e velocità; monitorare per 3-5 giorni; se non migliora, consultare un professionista |
-| **≥ 5/10**, oppure dolore che altera la corsa, che aumenta correndo o che peggiora il giorno dopo | Stop alla corsa; cross-training senza dolore; **valutazione di un medico o fisioterapista** |
+| **1-2/10** | Accettabile se non aumenta durante la corsa e torna al livello di base entro la mattina dopo |
+| **3-5/10**, stabile | Ridurre volume e intensità (−30-50%), evitare salite, discese e velocità; monitorare per 3-5 giorni; se non migliora, consultare un professionista |
+| **≥ 6/10**, oppure dolore che altera la corsa, che aumenta correndo o che peggiora il giorno dopo | Stop alla corsa; cross-training senza dolore; **valutazione di un medico o fisioterapista** |
+
+Le fasce sono quelle della palestra e dell'app, per tutte le discipline (Luca, 21/12; `CORE.md` §8): fino al 21/12 qui
+erano 0-2, 3-4 e ≥ 5.
 
 **Bandiere rosse ossee** (sospetta frattura da stress), con stop immediato e invio al medico:
 - dolore localizzato e puntiforme su un osso (tibia, metatarsi, collo del femore, bacino, navicolare);

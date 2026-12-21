@@ -2762,8 +2762,9 @@ informativo senza vendor lock-in.
   > lettura a parte - e la settimana in cui le schede cadono. **Il server controlla la risposta**: ogni esercizio è del
   > catalogo permesso, non due volte nella stessa scheda, non fra quelli che l'atleta ha rifiutato; per uno che non va si
   > richiede al modello solo quello, fino a due volte, e quello che non va ancora esce dalla scheda senza una riga
-  > all'atleta (Luca: *«un coach non ti direbbe mai una cosa del genere»*). Le serie sono al più 6, gli esercizi al più 10 per
-  > scheda, i recuperi sulla griglia dei 30 secondi, nessun carico dal modello; una scheda che passa di molto i minuti
+  > all'atleta (Luca: *«un coach non ti direbbe mai una cosa del genere»*). Le serie sono da 2 a 4 e 5 sul primo esercizio, gli
+  > esercizi al più 7 per scheda e 8 da 75 minuti, le ripetizioni a intervallo (dalla [v4.838]; fino ad allora al più 6 serie e
+  > 10 esercizi, e un numero solo), i recuperi sulla griglia dei 30 secondi, nessun carico dal modello; una scheda che passa di molto i minuti
   > chiesti perde gli ultimi esercizi e ne tiene almeno 3; nomi e «come si esegue» vengono dal catalogo, e in fondo al
   > perché c'è la frase fissa del riscaldamento (8 minuti). **Senza il modello non c'è una scheda di ripiego**: se è
   > spento, non risponde o rifiuta, la pagina lo dice e si riprova; la riga «il perché, questa volta, è quello standard» e
@@ -2775,6 +2776,18 @@ informativo senza vendor lock-in.
   > lasciamo la logica di progressione che c'è attualmente»*); l'intensità di ogni esercizio non c'è ancora
   > (`docs/lavoro/DA-FARE.md` §112). Cosa riceve e cosa non fa il modello: `docs/prodotto/MODELLO.md` §6;
   > `docs/DECISIONI.md`, 2026-11-28.
+  > **[v4.838] (2026-12-21)** **Le regole delle schede sono la guida della palestra.** Il coach progetta con il nucleo e il
+  > modulo della palestra (`CORE.md` e `MODULO-PALESTRA.md`, così come sono in `docs/prodotto/allenamento/`), al posto delle
+  > regole scritte nel codice, con le risposte di Luca alle 16 differenze: le ripetizioni a intervallo («3 × 8-12», prima si
+  > sale di ripetizioni, poi di carico), il dimagrimento con carichi da forza e ipertrofia, salti progressivi per chi corre,
+  > niente di pesante negli ultimi 7-10 giorni prima di una gara, l'isolamento fino a 120", trazioni e dip 60-90", 180" sotto
+  > le 8 ripetizioni, una zona al giorno con 5-6 sedute, il rematore a 5-6 nella forza, le fasce del dolore 1-2 / 3-5 / 6 e
+  > oltre per tutte le discipline. Il server tiene le serie da 2 a 4 (5 sul primo esercizio) e al più 7 esercizi, 8 da 75
+  > minuti. **Un atleta avanzato o esperto in palestra** (2 anni o più) riceve gli esercizi che nomina o sceglie anche con un
+  > dolore, un infortunio o un referto sulla zona; i segnali d'allarme lo fermano lo stesso. *Fino alla v4.837 le ripetizioni
+  > erano un numero solo, le serie da 1 a 6 e gli esercizi fino a 10, e un dolore toglieva gli esercizi anche a chi li
+  > chiedeva.* Il bersaglio di sforzo nella scheda è deciso e non ancora fatto (prima il mock). `docs/DECISIONI.md`
+  > 2026-12-21 (3).
   > **[v4.110] (2026-10-05)** **Sulla scheda, sotto ogni esercizio collegato al catalogo, «Sostituisci»**: un foglio
   > con fino a quattro esercizi dello stesso movimento **contati allo stesso modo** (ripetizioni, secondi o metri: un
   > plank sostituito con un dead bug restava «30-45"», scan del ramo, 05/10), ognuno con come si esegue, e il comando

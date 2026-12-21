@@ -4,6 +4,7 @@ import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Locale;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -39,7 +40,8 @@ import app.myono.service.GymCardCheck.Reading;
  * <ol>
  *   <li>Java toglie dal catalogo solo quello che è impossibile ({@link GymCatalogue}: il luogo, un dolore forte, la
  *       spalla);</li>
- *   <li>il coach riceve quel catalogo, le regole di come allena Myono ({@link GymRules}), tutto quello che Myono sa
+ *   <li>il coach riceve quel catalogo, le regole di come allena Myono (il nucleo e il modulo della palestra,
+ *       {@link TrainingGuide#gym}, dal 21/12), tutto quello che Myono sa
  *       dell'atleta ({@link AthletePortrait}) e quello che l'atleta ha chiesto, con le sue parole, e progetta;</li>
  *   <li>Java controlla ({@link GymCardCheck}); per un esercizio che non va richiama il coach e gli chiede di cambiare
  *       solo quello, dicendo perché, fino a {@link #REPAIRS} volte; quello che non va ancora esce dalla scheda, senza una
@@ -256,7 +258,10 @@ public class GymDesigner {
         }
         SupportedLanguage written = language.of(userId);
         progress.say("plan.wait.say.profile");
-        GymCatalogue.Allowed allowed = catalogue.allowedFor(userId, brief.place());
+        List<List<String>> named = brief.onlyPicked() ? List.of() : catalogue.namedIn(brief.words());
+        Set<String> requested = new java.util.LinkedHashSet<>(brief.picked() == null ? List.of() : brief.picked());
+        named.forEach(requested::addAll);
+        GymCatalogue.Allowed allowed = catalogue.allowedFor(userId, brief.place(), requested);
         if (!allowed.minded().isEmpty()) {
             progress.say("plan.wait.say.minding",
                     allowed.minded().stream().map(area -> area.name().toLowerCase(java.util.Locale.ROOT)).toArray(String[]::new));
@@ -264,11 +269,14 @@ public class GymDesigner {
         if ((brief.words() != null && !brief.words().isBlank()) || (brief.picked() != null && !brief.picked().isEmpty())) {
             progress.say("plan.wait.say.words");
         }
-        String system = language.instructionFor(written) + CONTRACT + GymRules.TEXT + allowed.promptBlock();
+        String system = language.instructionFor(written) + CONTRACT + TrainingGuide.gym() + allowed.promptBlock();
 
         StringBuilder athlete = new StringBuilder();
         IntakePrompt.appendTo(athlete, users.getIntake(userId));
         portrait.appendTo(athlete, userId, clock.today(userId), clock.zoneOf(userId));
+        if (allowed.expert()) {
+            athlete.append(EXPERT_FIRST);
+        }
         long started = System.nanoTime();
         boolean halves = brief.cards() <= 1 && fresh && singleInParts;
         progress.shape(brief.cards() > 1 || halves, brief.cards() > 1 || halves);
@@ -292,7 +300,7 @@ public class GymDesigner {
         if (reading != null) {
             reading = reading.withPicked(brief.picked(), brief.onlyPicked());
             if (!brief.onlyPicked()) {
-                reading = check.withNamed(reading, catalogue.namedIn(brief.words()), allowed);
+                reading = check.withNamed(reading, named, allowed);
             }
         }
         // Meno schede di quelle chieste non sono una proposta: quattro sedute con tre schede lasciano un giorno vuoto.
@@ -832,6 +840,17 @@ public class GymDesigner {
         return whole.toString();
     }
 
+    /**
+     * Said for an advanced or expert athlete (21/12): their requests and refusals come before a pain, an injury or a report,
+     * and the server already gave back the exercises they asked for.
+     */
+    static final String EXPERT_FIRST = """
+            - ADVANCED OR EXPERT IN THE GYM (two years of practice or more): what they ask for and what they refuse comes
+              before everything else, a pain, an injury and a report included - the exercises they named or picked are in
+              the catalogue even where they load a sore zone, and they go in the cards. The warning signs of the core's
+              safety section still stop you.
+            """;
+
     // ---------- il contratto ----------
 
     /** Che cosa si chiede al coach, e in che forma risponde: JSON, perché la risposta diventa righe di una scheda. */
@@ -843,7 +862,7 @@ public class GymDesigner {
             ANSWER WITH JSON AND NOTHING ELSE. No prose before or after, no code fences.
 
             {"cards":[{"name":"Spinta","day":"MONDAY","why":"...","exercises":[
-               {"id":"Barbell_Bench_Press_-_Medium_Grip","sets":4,"reps":8,"rest":150,"note":"..."}]}],
+               {"id":"Barbell_Bench_Press_-_Medium_Grip","sets":4,"reps":"6-10","rest":150,"note":"..."}]}],
              "unwanted":[],"wanted":[],"zones":[],"asked":{"sets":[],"everySets":null,"restMin":null,"restMax":null}}
 
             1. CARDS. Exactly as many as the athlete asked, in the order they are trained in the week.
@@ -853,10 +872,12 @@ public class GymDesigner {
                chosen from the week you are given: not on their rest days when another day is free, not the day before
                a hard session unless the card is light on the legs, and with a day between two gym sessions when the
                week allows. Leave "day" out when you are told the days are decided elsewhere or the card is repeated.
-            4. "exercises": 4 to 9 per card, in the order they are done. "id" is copied EXACTLY from the catalogue
-               below - never invent, translate or change an id, and never use an exercise that is not listed.
-               "sets": 1 to 6. "reps": ONE whole number - repetitions, or seconds for an exercise flagged "secs",
-               or metres for one flagged "metres". "rest": seconds, a multiple of 30 from 30 to 300.
+            4. "exercises": 4 to 8 per card (the rules say how many for this athlete), in the order they are done.
+               "id" is copied EXACTLY from the catalogue below - never invent, translate or change an id, and never
+               use an exercise that is not listed.
+               "sets": 2 to 4, 5 only on the card's main lift. "reps": a range of repetitions "low-high" as a string
+               ("8-12"), or ONE whole number of seconds for an exercise flagged "secs" or of metres for one flagged
+               "metres". "rest": seconds, a multiple of 30 from 30 to 300.
             5. "note": one short sentence for THIS athlete about this exercise - what to focus on, or why it is here
                for them. Under 160 characters. Leave it empty when you have nothing specific: the application already
                shows how each exercise is performed. Never a weight, a diet, a supplement or a medicine.
@@ -923,7 +944,7 @@ public class GymDesigner {
                     + " \"wanted\": ").append(String.join(", ", brief.picked())).append('\n');
             if (brief.onlyPicked()) {
                 text.append("- ONLY THESE: the cards are made of exactly these exercises and nothing else, spread over"
-                        + " the cards by the muscles they train; the rule on 4 to 9 exercises does not apply.\n");
+                        + " the cards by the muscles they train; the limit on the number of exercises does not apply.\n");
             }
         }
         if (brief.words() != null) {
@@ -978,7 +999,7 @@ public class GymDesigner {
         text.append("""
 
                 ANSWER WITH THIS JSON AND NOTHING ELSE, one entry per exercise to replace:
-                {"replacements":[{"card":1,"position":3,"id":"...","sets":3,"reps":12,"rest":90,"note":""}]}
+                {"replacements":[{"card":1,"position":3,"id":"...","sets":3,"reps":"10-12","rest":90,"note":""}]}
                 """);
         return text.toString();
     }
@@ -1032,7 +1053,7 @@ public class GymDesigner {
         text.append("""
 
                 ANSWER WITH THIS JSON AND NOTHING ELSE, one entry per exercise to add:
-                {"additions":[{"card":1,"position":4,"id":"...","sets":3,"reps":12,"rest":90,"note":""}]}
+                {"additions":[{"card":1,"position":4,"id":"...","sets":3,"reps":"10-12","rest":90,"note":""}]}
                 """);
         return text.toString();
     }
@@ -1093,7 +1114,7 @@ public class GymDesigner {
         text.append("""
 
                 ANSWER WITH THIS JSON AND NOTHING ELSE, one entry per exercise to add:
-                {"additions":[{"card":1,"position":2,"id":"...","sets":3,"reps":12,"rest":90,"note":""}]}
+                {"additions":[{"card":1,"position":2,"id":"...","sets":3,"reps":"10-12","rest":90,"note":""}]}
                 """);
         return text.toString();
     }

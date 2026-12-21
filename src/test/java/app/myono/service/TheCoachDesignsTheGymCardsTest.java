@@ -56,9 +56,10 @@ class TheCoachDesignsTheGymCardsTest {
     private final SecondCheck secondCheck = mock(SecondCheck.class);
     private final PainReportRepository pains = mock(PainReportRepository.class);
     private final HistoryAndRecordsService history = mock(HistoryAndRecordsService.class);
+    private final GymCatalogue catalogue = new GymCatalogue(new ExerciseCatalog(app.myono.TestJson.mapper()), pains, history,
+            clock);
     private final GymDesigner designer = new GymDesigner(coach, budget, language, users, clock,
-            mock(AthletePortrait.class), topicPolicy, secondCheck,
-            new GymCatalogue(new ExerciseCatalog(app.myono.TestJson.mapper()), pains, history, clock),
+            mock(AthletePortrait.class), topicPolicy, secondCheck, catalogue,
             new GymCardCheck(app.myono.TestJson.mapper()), app.myono.TestJson.mapper(), messages());
 
     private static ResourceBundleMessageSource messages() {
@@ -131,9 +132,57 @@ class TheCoachDesignsTheGymCardsTest {
         assertThat(system.getValue()).contains("HOW MYONO TRAINS IN THE GYM").contains("THE EXERCISE CATALOGUE")
                 .contains("Barbell_Squat | ").endsWith(SecureCoachPrompt.HEALTH_BOUNDARY);
         assertThat(user.getValue()).contains("niente petto, più schiena").contains("1 card(s)")
-                .contains("about 60 minutes");
+                .contains("about 60 minutes").doesNotContain("ADVANCED OR EXPERT IN THE GYM");
         verify(budget).reserve(ATHLETE, "gym-plan");
         verify(budget).releaseCallSlot(ATHLETE);
+    }
+
+    private static String doc(String name) throws java.io.IOException {
+        return java.nio.file.Files.readString(java.nio.file.Path.of("docs/prodotto/allenamento", name))
+                .replace("\r\n", "\n").strip();
+    }
+
+    /**
+     * Luca, 21/12, «Adesso»: the gym module replaces the rules written in the code, and the coach reads it with the core, as
+     * they are in docs/. Before, {@code GymRules.TEXT} was a copy of Davide's rules that the guide did not reach.
+     */
+    @Test
+    @DisplayName("the coach designs by the guide's core and gym module, as they are in docs/, before the catalogue")
+    void theGymModuleIsInThePrompt() throws java.io.IOException {
+        ChatClient client = answering(back("Barbell_Deadlift", "Seated_Cable_Rows", "Plank"));
+
+        designer.design(ATHLETE, BRIEF, WEEK, List.of());
+
+        ArgumentCaptor<String> system = ArgumentCaptor.forClass(String.class);
+        verify(client.prompt().options(any()), atLeastOnce()).system(system.capture());
+        String prompt = system.getValue();
+        assertThat(prompt).contains(doc("CORE.md")).contains(doc("MODULO-PALESTRA.md"));
+        assertThat(prompt.indexOf(doc("MODULO-PALESTRA.md"))).as("the rules before the catalogue")
+                .isLessThan(prompt.indexOf("THE EXERCISE CATALOGUE"));
+        assertThat(prompt).contains("\"sets\": 2 to 4, 5 only on the card's main lift")
+                .contains("a range of repetitions \"low-high\"");
+    }
+
+    /** Luca, 21/12: «Preferenze utente prima della sicurezza se atleta esperto», «Anche dolore e referti», «Avanzato ed esperto». */
+    @Test
+    @DisplayName("an advanced athlete's request comes before a strong pain: the squat they named is in the card")
+    void anExpertsRequestComesBeforeThePain() {
+        app.myono.repository.UserDisciplineRepository disciplines = mock(app.myono.repository.UserDisciplineRepository.class);
+        catalogue.setDisciplines(disciplines);
+        when(disciplines.findFor(ATHLETE)).thenReturn(List.of(new app.myono.dto.AthleteDiscipline(
+                app.myono.model.SportType.STRENGTH, null, 3, new app.myono.dto.AthleteDiscipline.Level(null, null, null, null,
+                        null, null, null, null, null, app.myono.model.Experience.TWO_TO_FOUR))));
+        when(pains.openFor(ATHLETE)).thenReturn(List.of(new PainReportRepository.PainReport(app.myono.model.BodyArea.KNEE,
+                app.myono.model.BodyArea.Side.RIGHT, 7, LocalDate.of(2026, 11, 27), null)));
+        ChatClient client = answering(back("Barbell_Squat", "Seated_Cable_Rows", "Plank"));
+
+        GymDraft draft = designer.design(ATHLETE, GymBrief.fromChat(1, 60, GymPlace.FULL_GYM, "voglio lo squat con il bilanciere"),
+                WEEK, List.of());
+
+        assertThat(draft.cards().get(0).exercises()).extracting(ScannedExercise::catalogId).contains("Barbell_Squat");
+        ArgumentCaptor<String> user = ArgumentCaptor.forClass(String.class);
+        verify(client.prompt().options(any()).system(anyString()), atLeastOnce()).user(user.capture());
+        assertThat(user.getAllValues()).anyMatch(said -> said.contains("ADVANCED OR EXPERT IN THE GYM"));
     }
 
     @Test

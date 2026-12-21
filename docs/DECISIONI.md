@@ -700,6 +700,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-21 (2) — «Scegli la scheda»: «Palestra libera» solo da «Avvia un'attività», le sagome dei muscoli su ogni scheda salvata e nella scheda aperta, e gli esercizi della scheda aperta più ariosi
 - 2026-12-21 (3) — La condizione: le ripetute al passo dei giri veloci, la corsa pesa almeno metà di un'ora dura, la palestra contata a serie non arriva al tetto; toccando l'anello, cosa ha considerato, a parole
 - 2026-12-21 (3) — Le 16 differenze fra la guida della palestra e le regole di oggi: le risposte di Luca, non ancora nel codice
+- 2026-12-21 (3) — Le 16 differenze fra la guida della palestra e le regole di oggi: le risposte di Luca, e il modulo al posto di `GymRules`
 
 ### Nutrizione, peso, check-up e salute
 
@@ -63772,6 +63773,7 @@ Luca la batteria è gialla, cioè col risparmio energetico, che sull'iPhone tien
 animazioni lunghe (2-2,5 secondi) si vedono più a scatti. Se resta così anche con la batteria normale, il passo dopo è
 misurare sul telefono vero (Safari collegato al Mac) quale animazione pesa.
 ## 2026-12-21 (3) — Le 16 differenze fra la guida della palestra e le regole di oggi: le risposte di Luca, non ancora nel codice
+## 2026-12-21 (3) — Le 16 differenze fra la guida della palestra e le regole di oggi: le risposte di Luca, e il modulo al posto di `GymRules`
 
 Luca, 21/12, dopo la guida della palestra (`GUIDA-PALESTRA.md`, §20): *«Elencami le 16 differenze con domanda per ognuna a cui
 rispondere direttamente qua»*, poi *«Voglio un box con le 16 domande una dopo l'altra con le opzioni di risposta»*. Le risposte:
@@ -63795,9 +63797,29 @@ rispondere direttamente qua»*, poi *«Voglio un box con le 16 domande una dopo 
 | 15 | Serie ed esercizi | **i numeri delle regole** (2-4 serie, 5 sul principale; 6-8 esercizi) | le istruzioni al modello e `GymCardCheck` si allineano |
 | 16 | Le richieste dell'atleta | *«Preferenze utente prima della sicurezza se atleta esperto/amatore esperto, da lui cosa vuole e non vuole fare»* | per chi è esperto, quello che vuole e non vuole fare viene prima delle cautele |
 
-**Non ancora nel codice.** Al modello vanno ancora le regole di `GymRules.TEXT`, e la guida (§20) le segue finché non cambiano:
-queste risposte sono la base per mettere il modulo della palestra al posto di `GymRules.TEXT`. Due punti toccano l'interfaccia (1:
-la scheda mostra un intervallo; 2: la scheda mostra il bersaglio) e passano prima da un mock.
+**Nel codice, lo stesso giorno** (Luca: *«Adesso»*). Il modulo della palestra (`MODULO-PALESTRA.md`) ha tutte le regole di
+`GymRules.TEXT` con queste risposte, ed è il prompt delle schede insieme al nucleo (`TrainingGuide.gym`, in `GymDesigner`):
+`GymRules.java` non c'è più, e una regola di palestra si cambia nel modulo. Java tiene i numeri che devono reggere
+(`GymCardCheck`): le serie da 2 a 4 e 5 sul primo esercizio, mai una (4, 15); al più 7 esercizi, 8 da 75 minuti, mai contro
+quelli chiesti o scelti (15); le ripetizioni come le scrive il coach, «8-12» (1: fino a oggi se ne teneva il primo numero; la
+doppia progressione la seduta la faceva già, perché prende il numero più alto come traguardo). Le fasce del dolore di
+`CORE.md`, del modulo e di `GUIDA-CORSA.md` sono quelle che `GymCatalogue` applica, e una prova le tiene insieme (11).
 
-**Da chiarire, il 16.** «Prima della sicurezza» per un esperto vale per le cautele di scelta (varianti, volume, esercizi che lui
-chiede o rifiuta); se vale anche contro il dolore, un infortunio o un referto non è ancora detto.
+**Il 16, chiarito.** Fin dove: *«Anche dolore e referti»*. Chi: *«Avanzato ed esperto»*, cioè 2 anni o più di palestra, le
+fasce di Obiettivi (`GymCatalogue.ASKS_FIRST`). Gli esercizi che nomina o sceglie tornano nel catalogo anche dove un dolore, un
+infortunio o la spalla li toglievano, e il modello lo sa da una riga (`GymDesigner.EXPERT_FIRST`); vale anche nel nucleo, per
+tutte le discipline. Due cose restano, scelte da Claude: i segnali d'allarme del nucleo (§3) lo fermano lo stesso, e il luogo
+resta un fatto (a casa un bilanciere non c'è).
+
+**Quanto costa.** Le regole di prima erano circa 4.630 token, il nucleo e il modulo sono circa 10.000: 5.400 in più per
+chiamata, circa 0,05 centesimi di dollaro, un decimo dalla cache; una proposta fa da 1 a 8 chiamate (`LIMITI.md`). Prima di
+scriverlo avevo detto circa 2.000 in più: era il modulo di prima, che non aveva tutte le regole di Davide.
+
+**Cosa resta fuori, di proposito.**
+- **Il bersaglio di sforzo nella scheda** (2) chiede un campo e un'interfaccia nuovi: prima il mock. Fino ad allora il modulo
+  dice ancora di non scrivere «ripetizioni in riserva» nelle note.
+- **Lo scarico prima di una gara** (6) è solo nelle regole del modello: il piano, che mette le sedute di palestra con Java, le
+  scrive ancora negli ultimi 7-10 giorni.
+- **Sei esercizi per un principiante o per chi rientra** li dice il modulo; il server ne tiene sette, perché la richiesta non
+  porta il livello.
+- **I recuperi per numero di ripetizioni** li segue il modello; il server tiene la griglia dei 30 secondi e i recuperi chiesti.

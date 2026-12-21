@@ -10,15 +10,16 @@ import java.util.Set;
 import app.myono.model.SportType;
 
 /**
- * The training guide the model reads when it reads the plan's box (20/12, Luca: «il nucleo (CORE.md) e il modulo della corsa
- * (MODULO-CORSA.md) devono entrare nel suo prompt»): {@code docs/prodotto/allenamento/CORE.md} and {@code MODULO-CORSA.md},
- * put in the jar by the build ({@code pom.xml}, under {@code guida/}) and never copied, so the text the team edits is the
- * text the model reads.
+ * The training guide the model reads: {@code docs/prodotto/allenamento/CORE.md} with {@code MODULO-CORSA.md} when it reads
+ * the plan's box (20/12, Luca: «il nucleo (CORE.md) e il modulo della corsa (MODULO-CORSA.md) devono entrare nel suo
+ * prompt»), and with {@code MODULO-PALESTRA.md} when it designs gym cards (21/12: the module took the place of the rules
+ * written in Java). Put in the jar by the build ({@code pom.xml}, under {@code guida/}) and never copied, so the text the
+ * team edits is the text the model reads.
  *
- * <p>Read once, when the class loads, and {@link PlanNoteReader} loads it at start-up: a jar without them does not start,
- * rather than send a plan's box without the guide.
- * The guide is reference, not the task: its own section on the answer (a JSON plan, {@code rules_applied}, the tone) is
- * for a model that writes the whole plan, and here Java writes the weeks ({@link PlanWriter}), so the frame says so.
+ * <p>Read once, when the class loads, and {@link PlanNoteReader} and {@link GymDesigner} load it at start-up: a jar without
+ * them does not start, rather than send a prompt without the guide.
+ * The core's own section on the answer (a JSON plan, {@code rules_applied}, the tone) is for a model that writes a whole
+ * plan: the frames say what each answer is instead.
  */
 public final class TrainingGuide {
 
@@ -30,6 +31,9 @@ public final class TrainingGuide {
 
     /** The running module, next to the core. */
     static final String RUNNING = load("MODULO-CORSA.md");
+
+    /** The gym module: Myono's rules for designing a gym card, next to the core. */
+    static final String GYM = load("MODULO-PALESTRA.md");
 
     /** The disciplines the running module is for: a plan without one of them reads its box without the guide. */
     static final Set<SportType> RUNS = Set.of(SportType.RUNNING, SportType.TRAIL);
@@ -54,6 +58,21 @@ public final class TrainingGuide {
                 rules_applied, warnings, the tone) is not for you: your answer is only the JSON asked after the guide.
 
                 """ + CORE.strip() + "\n\n" + RUNNING.strip() + "\n\nEND OF THE GUIDE.\n\n";
+    }
+
+    /**
+     * The core and the gym module, framed as the rules the coach designs every card by: the module wins on numbers, the
+     * core's safety always, and the answer is only the JSON asked before the guide.
+     */
+    static String gym() {
+        return """
+
+                HOW MYONO TRAINS IN THE GYM - the head coach's rules. Design every card by them. The core is common to
+                every discipline; the gym module after it says what changes in the gym and wins on every number, while
+                the core's safety section always applies. The core's section on the output (a JSON plan, rules_applied,
+                warnings, three forms of intensity, an alternative) is not for you: your answer is only the JSON above.
+
+                """ + CORE.strip() + "\n\n" + GYM.strip() + "\n\nEND OF THE RULES.\n";
     }
 
     private static String load(String name) {
