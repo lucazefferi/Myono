@@ -5,12 +5,16 @@ import app.myono.dto.HealthSeriesUpload;
 import app.myono.dto.HealthWorkoutUpload;
 import app.myono.dto.HealthWorkoutWindow;
 import app.myono.dto.ParsedSample;
+import app.myono.event.ActivityChangedEvent;
 import app.myono.model.Activity;
 import app.myono.model.PhoneRead;
 import app.myono.model.SportType;
 import app.myono.repository.ActivityRepository;
 import app.myono.repository.ActivitySourceRepository;
 import app.myono.repository.HealthConsentRepository;
+import app.myono.repository.TelemetryQueryRepository;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -20,6 +24,7 @@ import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -56,13 +61,22 @@ public class HealthSeriesService {
     private final ActivityRepository activities;
     private final HealthConsentRepository consents;
     private final TelemetryIntake intake;
+    private final TelemetryQueryRepository telemetry;
+    private final TrainingLoadCalculator trainingLoad;
+    private final UserService users;
+    private final ApplicationEventPublisher events;
 
     public HealthSeriesService(ActivitySourceRepository sources, ActivityRepository activities,
-            HealthConsentRepository consents, TelemetryIntake intake) {
+            HealthConsentRepository consents, TelemetryIntake intake, TelemetryQueryRepository telemetry,
+            TrainingLoadCalculator trainingLoad, UserService users, ApplicationEventPublisher events) {
         this.sources = sources;
         this.activities = activities;
         this.consents = consents;
         this.intake = intake;
+        this.telemetry = telemetry;
+        this.trainingLoad = trainingLoad;
+        this.users = users;
+        this.events = events;
     }
 
     /**
@@ -162,7 +176,43 @@ public class HealthSeriesService {
                 activity.getDurationSeconds(), samples);
         log.info("Phone series on activity {} for user {} from {}: {} ({} readings; found {})", activity.getId(),
                 userId, upload.provider(), taken.outcome(), taken.written(), String.join(", ", found));
+        if (taken.outcome() != TelemetryIntake.Outcome.NOTHING_USABLE) {
+            heartFromTheSeries(userId, activity);
+        }
         return taken.outcome();
+    }
+
+    /**
+     * A phone workout whose summary has no heart rate takes its average, peak and load from its series (21/12). Garmin
+     * Connect writes the heart rate to the phone's store as readings, not on the workout: the page showed no average, and
+     * the condition and the coach read an interval run by its average pace, recoveries included, as an easy one.
+     * The load uses the same maximum as {@code HealthWorkoutService}: the profile's, or the session's peak when higher.
+     */
+    void heartFromTheSeries(UUID userId, Activity activity) {
+        if (activity.getAvgHr() != null) {
+            return;
+        }
+        var heart = telemetry.heartOf(activity.getId(), userId).orElse(null);
+        if (heart == null) {
+            return;
+        }
+        activity.setAvgHr((short) heart.average());
+        if (activity.getMaxHr() == null) {
+            activity.setMaxHr((short) heart.highest());
+        }
+        if (activity.getTrainingLoad() == null) {
+            Integer maxHr = users.getProfile(userId).effectiveMaxHr();
+            if (maxHr == null || activity.getMaxHr() > maxHr) {
+                maxHr = (int) activity.getMaxHr();
+            }
+            Double load = trainingLoad.calculate(activity.getRecordedWorkSeconds(), heart.average(), maxHr, null);
+            if (load != null) {
+                activity.setTrainingLoad(BigDecimal.valueOf(load).setScale(1, RoundingMode.HALF_UP));
+            }
+        }
+        activities.save(activity);
+        events.publishEvent(new ActivityChangedEvent(userId, activity.getId()));
+        log.info("Phone series on activity {} for user {}: heart rate taken from the series", activity.getId(), userId);
     }
 
     /**

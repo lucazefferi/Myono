@@ -87,10 +87,29 @@ public class TelemetryQueryRepository {
         return out;
     }
 
+    /** The average and the highest heart rate of a workout's series. */
+    public record Heart(int average, int highest) {
+    }
+
+    /** The heart rate of this workout's series, if it has one; the athlete's own rows only. */
+    public java.util.Optional<Heart> heartOf(UUID activityId, UUID userId) {
+        return jdbc.query("""
+                SELECT ROUND(AVG(hr))::int AS average, MAX(hr)::int AS highest
+                FROM telemetry_samples
+                WHERE activity_id = ? AND user_id = ? AND hr IS NOT NULL
+                """, rs -> {
+            if (!rs.next() || rs.getObject("average") == null) {
+                return java.util.Optional.<Heart>empty();
+            }
+            return java.util.Optional.of(new Heart(rs.getInt("average"), rs.getInt("highest")));
+        }, activityId, userId);
+    }
+
     /**
      * Quali di questi allenamenti aspettano ancora una serie misurata (05/12): nessun campione, o solo quelli ricostruiti
      * da uno screenshot, che la prima serie di un dispositivo sostituisce, o solo il passo della corsa registrata in Myono,
-     * a cui si unisce (13/12, {@code TelemetryIntake}). Una query per il
+     * a cui si unisce (13/12, {@code TelemetryIntake}); o del telefono, con il battito nella serie e non nel riepilogo
+     * (21/12: rimandata, ne prende la media, {@code HealthSeriesService.heartFromTheSeries}). Una query per il
      * lotto del telefono, non una per allenamento: l'{@code EXISTS} va per allenamento sull'indice {@code (activity_id,
      * time)}.
      */
@@ -103,6 +122,8 @@ public class TelemetryQueryRepository {
                 WHERE a.user_id = ? AND a.id = ANY(CAST(? AS uuid[]))
                   AND ((a.series_from_photo AND NOT a.series_heart_from_phone) OR a.series_from_live
                        OR (a.series_heart_from_phone AND NOT a.series_phone_blocks AND NOT a.series_from_photo)
+                       OR (a.series_heart_from_phone AND a.avg_hr IS NULL AND EXISTS (SELECT 1 FROM telemetry_samples h
+                               WHERE h.activity_id = a.id AND h.user_id = a.user_id AND h.hr IS NOT NULL))
                        OR NOT EXISTS (SELECT 1 FROM telemetry_samples t WHERE t.activity_id = a.id AND t.user_id = a.user_id))
                 """, (rs, row) -> rs.getObject(1, UUID.class), userId, SqlArrays.uuids(activityIds)));
     }

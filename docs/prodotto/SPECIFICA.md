@@ -842,6 +842,11 @@ informativo senza vendor lock-in.
 > numeri. E il costo di un allenamento cambia in tre punti: le ripetute al passo dei giri veloci, una corsa letta dal passo
 > almeno metà di un'ora dura, la palestra contata a serie al più un'ora dura (`docs/DECISIONI.md`, 2026-12-21 (1)).
 
+> **[v4.835] (2026-12-21)** **Un allenamento dal telefono con il battito solo nella serie ne prende la media**: Garmin Connect
+> scrive in Salute il battito come letture e non sull'allenamento, e la pagina non diceva la media. Ora la media, il massimo e il
+> carico vengono dalla serie, e la condizione e il coach leggono quell'allenamento dal battito; quelli già salvati il telefono li
+> rimanda alla lettura dopo (`docs/DECISIONI.md`, 2026-12-21 (2)).
+
 > **[v4.663] (2026-12-01)** **Un dolore aperto toglie alla condizione 3 punti per ogni grado**, fuori dal tetto dei 30 che
 > vale per sonno, check-up, passi e infortunio: un dolore a 8 toglie 24 punti, uno a 10 ne toglie 30; anche un dolore lieve, 1
 > o 2, toglie qualcosa e la «?» lo nomina. L'infortunio aperto toglie 10 come prima. *Fino alla v4.662 un dolore da 3 a 5

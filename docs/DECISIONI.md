@@ -1285,6 +1285,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-17 (3) — Passo e cadenza dal telefono tornano: un punto per blocco, con la media vera del blocco
 - 2026-12-17 (4) — Le serie del telefono con la distanza si rileggono anche loro
 - 2026-12-17 (6) — Un punto solo non è un grafico: il passo di Garmin da Salute è un blocco per tutta la corsa
+- 2026-12-21 (2) — Il battito medio dalla serie: una corsa di Garmin da Salute non si legge più dal passo medio
 - 2026-12-05 (5) — Su iPhone il video della cartolina non arrivava: WebKit non fa partire un video invisibile
 - 2026-12-05 (6) — Su iPhone il video della cartolina restava fermo e non si salvava: col risparmio energetico parte solo dentro a un tocco
 - 2026-12-05 (7) — Il video della cartolina esce con i fotogrammi del video, fino a 60 al secondo: un disegno per fotogramma, e uno solo
@@ -63445,3 +63446,21 @@ a 65 punti. E la «?» diceva sonno, check-up, passi e dolori, ma non gli allena
 **Cosa non si fa.** I numeri nuovi sono una proposta: le regole di allenamento le decide Davide, e si rivedono con lui. Il
 recupero non cambia (da 10 a 100 in 48 ore per l'atleta di riferimento). Con il battito o con lo sforzo detto il costo resta
 quello: se lì le ripetute pesano poco, è un'altra correzione. Senza script il foglio non si apre (l'anello resta un anello).
+
+## 2026-12-21 (2) — Il battito medio dalla serie: una corsa di Garmin da Salute non si legge più dal passo medio
+
+**Cosa non andava.** Luca, il 21/12, con le ripetute di ieri: *«Parla di fondo lento ma porcoddio ho fatto le ripetute!! Perché
+non c'è il grafico del passo? Perché non indica la bpm media se ha il battito?»*. Garmin Connect scrive in Salute il battito come
+letture, non sull'allenamento: il riepilogo arrivava senza battito medio, e la serie (grafico e zone) l'aveva. Senza media la
+pagina non la scriveva, il carico (TRIMP) non si calcolava, e la condizione e il coach leggevano la corsa dal passo medio di tutta
+la seduta, 6:12 con i recuperi e la camminata: un lento. Garmin Connect dava 153 di media, 180 di massimo e il 66% del tempo fra
+soglia e massimale.
+
+**Cosa fa adesso.** Quando la serie del telefono è su un allenamento che non ha il battito medio, il server ne prende la media, il
+massimo (se manca) e il carico, con lo stesso massimo del riepilogo del telefono: quello del profilo, o il picco della seduta se
+è più alto (`HealthSeriesService.heartFromTheSeries`, `TelemetryQueryRepository.heartOf`). Gli allenamenti già salvati così il
+server li chiede di nuovo al telefono alla lettura dopo, finché la media non c'è (`wantingSeries`), e lì la prendono.
+
+**Cosa non si fa.** Il grafico del passo resta assente: Garmin scrive in Salute la distanza della corsa come un blocco solo
+(2026-12-17 (6)), e un punto non è un grafico; il passo vero, i giri e le ripetute sono nel `.FIT` o negli screen di Garmin
+Connect, che Myono legge già. Il coach legge ancora il passo medio come passo della seduta: con il battito ora sa che era dura.
