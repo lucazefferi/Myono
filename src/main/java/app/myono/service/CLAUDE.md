@@ -44,7 +44,9 @@ reset, from midnight Rome of 02/12): a new place that decides where a spend coun
 - **Un turno detto a voce non decide niente** (25/11, la chat vocale in prova, `VoiceChat`). In chat una parola scritta può
   essere una decisione che il server applica senza il modello - «sì», un numero, «passato» (`CoachActionTurns.resolve`) - e
   in una chat vocale quella parola la sente un microfono che si riapre da solo. `ChatService.ask(…, spoken)` con una
-  proposta aperta si ferma con una frase, senza scrivere, senza chiamare il modello e senza chiudere la proposta. Per il
+  proposta aperta e parole che le rispondono (`CoachActionTurns.readsAsAnAnswer`) si ferma con una frase, senza scrivere, senza
+  chiamare il modello e senza chiudere la proposta; ogni altra frase la lascia come una scritta (21/12: *«Non devono bloccare
+  azioni successive»*). Per il
   resto le parole dette sono dell'atleta come quelle scritte: si leggono per le osservazioni (Luca, 25/11: *«riaccendi le
   osservazioni»*; tenere fuori la voce del coach è lavoro della pagina, che chiude il microfono mentre lui parla). Una
   strada nuova che porta in chat un testo non scritto dall'atleta (la voce, domani un orologio) passa `spoken`, o eredita

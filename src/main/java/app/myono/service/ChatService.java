@@ -484,8 +484,10 @@ public class ChatService {
      * <p><b>It never decides a proposal.</b> A typed «sì», a number from 0 to 10, «passato», «toglile» are decisions here
      * ({@link CoachActionTurns#resolve}): heard by a microphone that reopens right after «Confermi?» - the coach's own
      * voice, somebody else in the room, a word misheard - they would change the athlete's week. A spoken turn with a
-     * proposal open is refused with a sentence, nothing stored and no call; it does not close the proposal either
-     * ({@link CoachActionTurns#letGoOfTheIgnored}), or a noise would. The proposal is answered with its buttons.
+     * proposal open whose words read as an answer ({@link CoachActionTurns#readsAsAnAnswer}) is refused with a sentence,
+     * nothing stored and no call, and the proposal stays for its buttons. Any other sentence lets the proposal go like a
+     * written one ({@link CoachActionTurns#letGoOfTheIgnored}) and is answered: until 21/12 every spoken turn stopped there,
+     * and a proposal ignored the day before blocked the voice chat (Luca: «Non devono bloccare azioni successive»).
      *
      * <p><b>It is read for notes like any written question</b> (Luca, 25/11: «significa che se parlo non ricavo note di
      * osservazione? [...] sì riaccendi le osservazioni»). For a few hours it was not: the recogniser could hand back the
@@ -525,9 +527,9 @@ public class ChatService {
         // before topic, budget and provider checks: "sì" must apply the exact summary already shown,
         // even when the provider is unavailable, and must never depend on the model reading it as a
         // yes instead of proposing the same change again.
-        // Detta a voce non decide e non lascia niente (vedi il javadoc): con una proposta aperta si ferma qui.
+        // Detta a voce una risposta alla proposta non decide (vedi il javadoc): si ferma qui.
         boolean aloud = spoken && photos.isEmpty();
-        if (aloud && actionTurns.current(userId, conversationId).isPresent()) {
+        if (aloud && CoachActionTurns.readsAsAnAnswer(cleaned) && actionTurns.current(userId, conversationId).isPresent()) {
             return ChatReply.unavailable(SPOKEN_OVER_A_PROPOSAL);
         }
         if (photos.isEmpty() && !aloud) {
@@ -538,10 +540,8 @@ public class ChatService {
             }
         }
         // Un messaggio che non risponde alla proposta aperta la lascia: si chiude, e il coach la ripropone se serve (09/11,
-        // CoachActionTurns.letGoOfTheIgnored). Prima di tutto il resto, e prima che il giro legga la proposta viva.
-        if (!aloud) {
-            actionTurns.letGoOfTheIgnored(userId, conversationId);
-        }
+        // CoachActionTurns.letGoOfTheIgnored). Scritto o detto a voce (21/12). Prima che il giro legga la proposta viva.
+        actionTurns.letGoOfTheIgnored(userId, conversationId);
 
         // A deterministic perimeter runs before budget checks and before provider lookup: an
         // explicitly forbidden subject or an attempt to rewrite the rules, a request for a diet
@@ -554,6 +554,14 @@ public class ChatService {
         if (asked != CoachTopicPolicy.Crossing.NONE) {
             return answerFixed(userId, conversationId, cleaned,
                     topicPolicy.replyFor(asked, language.of(userId)), asked.name());
+        }
+
+        // A meal said is the server's to offer: the coach cannot log one, and said it had (21/12). No model, no budget.
+        if (photos.isEmpty() && messageSource != null) {
+            Optional<String> meal = MealMention.of(cleaned);
+            if (meal.isPresent()) {
+                return offerTheMeal(userId, conversationId, cleaned, meal.get());
+            }
         }
 
         // Una domanda con una foto e' una chiamata con una foto, qualunque schermata l'abbia
@@ -1085,6 +1093,24 @@ public class ChatService {
         message.noteTheDiagnosis(note);
         messages.save(message);
         announce(message);
+    }
+
+    /**
+     * Offers to log the meal the athlete said, under a link that opens the meal sheet with their words in it: they
+     * check it and send it, and the figures are worked out there.
+     */
+    private ChatReply offerTheMeal(UUID userId, UUID conversationId, String question, String meal) {
+        ChatConversation conversation = resolveConversation(userId, conversationId, question);
+        ChatMessage asked = storeMessage(conversation, userId, ChatMessage.Role.USER, question);
+        String sentence = messageSource.getMessage("chat.meal.offer", new Object[] {meal},
+                language.of(userId).toLocale());
+        ChatMessage reply = storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT,
+                renderer.toSafeHtml(sentence));
+        reply.offerSections(List.of(AppSection.MEAL_LOG));
+        reply.offerMealFrom(asked.getId());
+        messages.save(reply);
+        log.debug("Chat turn for user {} answered by the server: a meal to log", userId);
+        return ChatReply.answered(conversation.getId());
     }
 
     /**

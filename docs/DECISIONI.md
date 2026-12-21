@@ -255,6 +255,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-15 (14) — In Bento ogni tessera della Home ha la stessa aria sopra e sotto, il riposo è un divano, e il bordo della scheda corre sotto i cartigli
 - 2026-12-18 (1) — «Myono dice» senza un piano aperto non parla del piano e consiglia di aprirne uno; un titoletto dopo un a capo solo è un paragrafo suo
 - 2026-12-20 (6) — La guida della corsa nel prompt del riquadro di «Nuovo piano», e le sedute dure scritte lì fanno il turno del piano
+- 2026-12-21 (10) — In chat una proposta ignorata non ferma più la chat vocale, e la casella ha il suo microfono
+- 2026-12-21 (11) — Un pasto detto in chat lo propone il server, con «Registra un pasto» e le parole già scritte
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -63881,3 +63883,53 @@ delle serie legate** sopra le righe sono state tolte (Luca le ha cancellate sull
 **Cosa non si fa.** La casella «Gamba singola» resta nella carta: è l'unico posto dove si sceglie un lato alla volta, e
 toglierla toglierebbe la funzione; la decisione è di Luca. L'anello delle serie nella testata della seduta (mock B) non
 c'è ancora: la testata ha il tempo, «3 / 22 serie» e la barra a trattini.
+
+## 2026-12-21 (10) — In chat una proposta ignorata non ferma più la chat vocale, e la casella ha il suo microfono
+
+**Cosa c'era.** Luca, 21/12, con la v1.32.8: *«Ancora con ste proposte in chat? Non devono bloccare azioni successive. non ho la
+minima idea di quando sia quella proposta che ho ignorato, magari di giorni fa e non la trovo mai più. Inoltre manca il bottone
+del microfono, c'è solo quello della conversazione live.»* Aveva detto «Registra che ho mangiato due banane e 50 g di proteine in
+polvere» con il solo bottone che c'era, quello della chat vocale, e la risposta era «C'è una proposta aperta in chat: rispondi lì,
+poi riapri la chat vocale.». Dal 25/11 (2026-11-25, la chat vocale) ogni turno a voce con una proposta aperta si fermava lì,
+qualunque cosa dicesse, e una proposta resta aperta 24 ore (`CoachPendingActions.LIFETIME`). Scritto, lo stesso messaggio lascia
+la proposta e ha la sua risposta dal 09/11 (`letGoOfTheIgnored`). Il microfono che detta nella casella non c'era dal taglio 7:
+ce n'era uno con lo stesso id di quello della barra delle azioni, ed era stato tolto, lasciando la dettatura solo al «+».
+
+**Cosa fa adesso.** Un turno a voce si ferma solo se le sue parole sono una risposta alla proposta, quelle che
+`CoachActionTurns.resolve` decide per uno scritto: sì o no, un numero, «passato», una delle due strade
+(`CoachActionTurns.readsAsAnAnswer`). Lì la frase dice di usare i bottoni sotto la proposta, e la proposta resta. Ogni altra
+frase detta lascia la proposta come una scritta e ha la sua risposta, letta per le osservazioni come sempre. Il rischio da cui
+era nata la regola resta chiuso: un «sì» sentito dal microfono non applica niente. Nella casella della chat c'è il microfono di
+casa (`button.chat-mic[data-dictate]`, con l'anello mentre ascolta; la fila è macchina fotografica, chat vocale, microfono,
+freccia - Luca: *«Microfono a dx poi chat live e poi foto»*): detta nella casella e non manda niente,
+la freccia manda. Si nasconde in chat vocale. `ASpokenTurnDecidesNothingTest` e `TheChatBoxDictatesTest` erano rosse prima
+della correzione.
+
+**Cosa non è fatto, e perché.** Il coach non registra un pasto dalla chat: non ha uno strumento che scrive un pasto, e nella
+stessa conversazione aveva risposto «Ho aggiunto una quota di carboidrati e 50 g di una fonte proteica al riepilogo», che non è
+vero. Era una funzione nuova: Luca l'ha chiesta subito, ed è la 2026-12-21 (11).
+
+## 2026-12-21 (11) — Un pasto detto in chat lo propone il server, con «Registra un pasto» e le parole già scritte
+
+**Cosa c'era.** A «Registra che ho mangiato due banane e 50 g di proteine in polvere» il coach aveva risposto «Ho aggiunto una
+quota di carboidrati e 50 g di una fonte proteica al riepilogo», con il collegamento «Registra un pasto»: non aveva aggiunto
+niente, perché non ha uno strumento che scrive un pasto, e il collegamento apriva il foglio vuoto. Luca: *«Implementa ora poi
+unisci, deve mandare alla scheda alimentazione col testo chiesto dall'utente già inserito»*, e poco dopo *«Anche se utente
+scrive "ho mangiato un panino" chat deve proporgli "registro il panino nel monitor nutrizionale?"»*.
+
+**Cosa fa adesso.** Un messaggio che dice un pasto mangiato lo legge il server (`MealMention.of`): «ho mangiato…», «ho bevuto…»,
+«registra il pasto: …», «a pranzo ho preso…», «I ate…», con il comando davanti o no. Una domanda (con il «?») non è un pasto, e
+nemmeno «non ho mangiato», «ho mangiato troppo» o «registra la corsa». Al pasto risponde il server, senza il modello e senza
+toccare la spesa, dopo la proposta aperta e il perimetro degli argomenti: «Registro «un panino» nel monitor nutrizionale? Tocca
+«Registra un pasto» qui sotto: si apre con le tue parole già scritte, e lo salvi tu.» (`chat.meal.offer`). Il collegamento porta
+a `/diet?pasto=true&dalla=<la risposta>`: la risposta tiene accanto alla sezione l'id del messaggio dell'atleta (`MEAL:`, come
+`EVENT:`), e `/diet` rilegge quel messaggio per l'atleta che apre il foglio (`MealMention.typedFor`, la proprietà dentro le due
+letture) e ne mette il pasto nella casella (`mealPrefill`). Nell'indirizzo non viaggiano le parole: finirebbero nei registri
+degli accessi. I conti li fa la registrazione di sempre, quando l'atleta manda. E lo strumento `suggestSections` dice al coach
+che un pasto non lo registra lui e che non deve mai dire di averlo fatto. `AMealSaidInChatIsOfferedTest` e
+`AMealFromTheChatOpensTheSheetTest` erano rosse senza la correzione.
+
+**Cosa non è fatto, e perché.** Il pasto non si salva dalla chat con un «sì»: la stima delle calorie è una chiamata al modello
+con i suoi controlli, e l'atleta la fa partire dal foglio, dove vede cosa manda. Un pasto detto dentro una domanda («ho mangiato
+un panino, va bene prima della corsa?») va al coach com'è: lì la domanda conta più del pasto, e il coach può offrire il
+collegamento, che si apre vuoto.

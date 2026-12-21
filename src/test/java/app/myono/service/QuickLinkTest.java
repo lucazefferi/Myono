@@ -117,7 +117,9 @@ class QuickLinkTest {
     void theTemplateNeverRendersAModelUrl() throws IOException {
         String thread = Files.readString(THREAD, StandardCharsets.UTF_8);
 
-        assertThat(thread).contains("th:href=\"@{${section.path()}}\"");
+        assertThat(thread).contains("@{${section.path()}}\"")
+                // and «Registra un pasto» names the reply it sits under (21/12): an id, never an address the model wrote
+                .contains("@{/diet(pasto=true, dalla=${message.id()})} + '#pasto'");
         assertThat(thread)
                 .as("and the label is the menu entry's own key, so it is translated and stays in step")
                 .contains("th:text=\"#{${section.labelKey()}}\"");

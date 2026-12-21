@@ -773,6 +773,11 @@ public class CoachOperations {
 
     /** Classifies only a complete, unambiguous decision; everything else remains conversation. */
     PendingDecision pendingDecision(String currentMessage) {
+        return decisionOf(currentMessage);
+    }
+
+    /** The same reading, without an instance: a spoken turn asks it before anything is resolved (21/12). */
+    static PendingDecision decisionOf(String currentMessage) {
         String normalized = normalizeDecision(currentMessage);
         if (AFFIRMATIVE.contains(normalized)) {
             return PendingDecision.CONFIRM;

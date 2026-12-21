@@ -221,8 +221,11 @@
                 <a th:if="${message.eventToEdit() != null}" class="bubble-link"
                    th:href="@{/events(edit=${message.eventToEdit()}, from='programma')} + '#evento'"
                    th:text="#{chat.link.editDate}">Correct the date</a>
+                <!--/* «Registra un pasto» names the reply it sits under (21/12): the meal page reads the athlete's words from there. */-->
                 <a th:each="section : ${message.links()}" class="bubble-link"
-                   th:href="@{${section.path()}}" th:text="#{${section.labelKey()}}">Goals</a>
+                   th:href="${section.name() == 'MEAL_LOG' and message.id() != null}
+                            ? @{/diet(pasto=true, dalla=${message.id()})} + '#pasto' : @{${section.path()}}"
+                   th:text="#{${section.labelKey()}}">Goals</a>
             </p>
         </div>
     </div>
