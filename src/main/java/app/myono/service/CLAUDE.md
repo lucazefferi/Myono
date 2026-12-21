@@ -300,7 +300,10 @@ reason, and that the value is derived from those texts rather than written down.
 scale delle sedute, scarico e rientri. Chi cambia `PlanWriter`, `RaceSessions`, `ProgrammeWriter` o `Periodisation` la legge
 prima; dove il codice se ne discosta, il perché va in `docs/DECISIONI.md`, e le regole le decide Davide. **E il nucleo e il modulo
 della corsa sono nel prompt del riquadro di «Nuovo piano»** (`TrainingGuide`, solo per corsa e trail): una superficie nuova che
-li vuole li prende da lì, mai da una copia nel codice, e mette in conto i circa 8.000 token in `LIMITI.md`.
+li vuole li prende da lì, mai da una copia nel codice, e mette in conto i circa 8.000 token in `LIMITI.md`. **La guida della
+palestra** (21/12, `GUIDA-PALESTRA.md` e `MODULO-PALESTRA.md`) è la base delle regole delle schede, ma le regole restano quelle di
+Davide in `GymRules.TEXT`: chi le cambia legge il §20 della guida, dove le due non coincidono, e il modulo non entra nel prompt di
+`GymDesigner` finché Luca non lo decide.
 
 **Un'eliminazione che chiede l'atleta passa dal Cestino** (20/11, `TrashService`): un allenamento, un pasto, una scheda, il piano
 alimentare si copiano e poi si eliminano come prima, e per trenta giorni si ripristinano. Una strada nuova con cui l'atleta elimina

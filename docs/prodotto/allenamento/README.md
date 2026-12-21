@@ -9,6 +9,8 @@ dove se ne discostano, il perché sta in `docs/DECISIONI.md`. Le regole di allen
 | [`GUIDA-CORSA.md`](GUIDA-CORSA.md) | la guida completa della corsa: livelli e capacità dell'atleta, zone e ritmi, tipi di seduta, progressioni (volume, lungo, scale delle sedute, scarico, rientri dopo una pausa o un infortunio), periodizzazione, metodi dei principali allenatori, test, metriche, condizioni (caldo, quota, età, dolore) | il team, e chi cambia le regole dei piani |
 | [`CORE.md`](CORE.md) | il nucleo comune a tutte le discipline, in forma corta: i dati che arrivano dall'app, i livelli, le regole di sicurezza, il formato del piano | il modello, quando scrive o adatta un piano |
 | [`MODULO-CORSA.md`](MODULO-CORSA.md) | il modulo della corsa da aggiungere al nucleo: zone, sedute, limiti numerici, preset | il modello, insieme al nucleo |
+| [`GUIDA-PALESTRA.md`](GUIDA-PALESTRA.md) | la guida completa della palestra (21/12): livelli e forza relativa, intensità (%1RM, RIR), volume per gruppo, frequenza, recuperi, scelta e ordine degli esercizi, divisioni, obiettivi, metodi, progressioni, scarico e stallo, test, metriche, dolore e infortuni, popolazioni speciali, l'algoritmo di una scheda, la bibliografia; nel §20 dove non dice la stessa cosa delle regole di Davide (`GymRules`) | il team, Davide, e chi cambia le regole delle schede |
+| [`MODULO-PALESTRA.md`](MODULO-PALESTRA.md) | il modulo della palestra da aggiungere al nucleo (circa 3.500 token): zone, livelli, sedute, limiti; dove la guida e `GymRules` non coincidono segue `GymRules` | il modello, insieme al nucleo, **quando sarà deciso** |
 | [`TEMPLATE-MODULO.md`](TEMPLATE-MODULO.md) | come si scrive il modulo di un'altra disciplina (ciclismo, nuoto, forza…) | il team |
 
 **Dal 20/12 `CORE.md` e `MODULO-CORSA.md` sono nel prompt del modello** che legge il riquadro di «Nuovo piano»
@@ -21,6 +23,9 @@ dove se ne discostano, il perché sta in `docs/DECISIONI.md`. Le regole di allen
   l'applicazione non parte; `.dockerignore` li lascia passare per nome;
 - `TheNoteShapesThePlanWeeksTest` confronta il prompt con i due file.
 
-Gli altri file l'app non li legge: le loro regole entrano solo quando il codice le riprende.
+Gli altri file l'app non li legge: le loro regole entrano solo quando il codice le riprende. **Anche la guida e il modulo della
+palestra** (21/12): la scheda la scrive `GymDesigner` con le regole di Davide (`GymRules.TEXT`), e il modulo non è nel suo prompt.
+Le contraddizioni elencate nel §20 della guida - una per riga, con la fonte - le decide Davide; metterlo nel prompt è una decisione
+di Luca, con il suo costo in `LIMITI.md`.
 
 Quando una regola cambia, si corregge qui, nello stesso commit che cambia il codice che la applica.
