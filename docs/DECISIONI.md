@@ -1220,6 +1220,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-20 (2) — «Bruciate oggi»: una linea sui giorni chiusi al posto delle sette colonne
 - 2026-12-20 (3) — La scritta su un bottone pieno è nell'altro colore della tavolozza, scurito o schiarito
 - 2026-12-20 (7) — Cartolina: il campo del titolo torna largo, e i pezzi si stringono fino a un quinto
+- 2026-12-21 (7) — Home in Bento: la linea delle calorie si disegna da sinistra, e l'anello della condizione si disegna una volta sola
 
 ### Mobile e integrazioni
 
@@ -63748,3 +63749,24 @@ versione lo metteva sulla casella, e Luca: *«Contorna tutto il box non quello d
 vuota (`rows="2"` e un minimo in righe, perché lo script la rimette all'altezza del contenuto), con il segnaposto più chiaro;
 16 punti fra la carta e la prima domanda. Solo qui: la casella della chat resta com'è (`TheCheckUpBoxIsEasyToSeeTest`).
 
+## 2026-12-21 (7) — Home in Bento: la linea delle calorie si disegna da sinistra, e l'anello della condizione si disegna una volta sola
+
+**Cosa c'era.** Luca, 21/12, con la v1.32.7 sull'iPhone: *«Le animazioni sono estremamente scattose e non fluide»*, poi
+*«Anello della Home, Anche altri anelli e numeri e grafici»*, e cerchiata la linea di «Bruciate oggi»: *«Anche questo deve
+essere animato»*. La linea compariva solo in dissolvenza. E in Bento l'anello della condizione all'arrivo si disegnava due
+volte: la tela con la luce, scoperta lungo l'arco dalla maschera conica, e sotto di lei l'arco SVG, che ripartiva con il
+suo tratteggio e restava acceso fino a 2,45 secondi (`gauge-arc-out` con `both`). Era un secondo anello ridipinto a ogni
+fotogramma per due secondi e mezzo, sotto quello che si vede.
+
+**Cosa fa adesso.** La linea delle calorie si scopre da sinistra con `spark-reveal`, come le linee dei sette giorni, insieme
+ai pallini e alle iniziali dei giorni. In Bento, con la tela accesa, l'arco SVG non si anima più (resta spento sotto di lei);
+se la tela non si accende, l'arco si disegna come prima. `TheNewBentoTest` chiede alla cascata tutte e due le cose, ed era
+rossa prima della correzione.
+
+**Cosa non è fatto, e perché.** Gli scatti sull'iPhone qui non si riproducono: il banco ha solo Chromium, e il WebKit dell'iPhone
+non c'è. Nel banco, con il processore rallentato sei volte, la maschera conica sulla tela costa quanto scoprire la tela in
+JavaScript un fotogramma alla volta (che faceva anzi più fotogrammi lunghi): non l'ho riscritta su una misura che non dice
+niente dell'iPhone. Il foglio «Cosa ho considerato», misurato da solo, si apre senza fotogrammi lunghi. Nella cattura di
+Luca la batteria è gialla, cioè col risparmio energetico, che sull'iPhone tiene lo schermo a 30 fotogrammi al secondo: le
+animazioni lunghe (2-2,5 secondi) si vedono più a scatti. Se resta così anche con la batteria normale, il passo dopo è
+misurare sul telefono vero (Safari collegato al Mac) quale animazione pesa.

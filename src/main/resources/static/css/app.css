@@ -24282,10 +24282,11 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .burn-dot { fill: var(--surface); stroke: var(--phone-line); stroke-width: 1.5; }
 .burn-dot.is-last { fill: var(--phone-line); }
 .burn-day { font-size: 8px; fill: var(--mut); }
+/* The calories line draws from the left like the seven-day lines (21/12, Luca: «Anche questo deve essere animato»): it only
+   faded in. */
 @media (prefers-reduced-motion: no-preference) {
-  .burn-line.is-visible { animation: burn-in var(--motion-big) var(--ease-snap) both; }
+  .burn-line.is-visible { animation: spark-reveal 2s cubic-bezier(.2, .75, .3, 1) both; }
 }
-@keyframes burn-in { from { opacity: 0; } }
 :root[data-style="bento"] .tile-spark path { fill: none; stroke: var(--tile-line); stroke-width: 2; stroke-linecap: round; }
 /* The steps of the seven days, as columns from edge to edge of the tile, the highest at the top, today lit (15/12 night). */
 .tile-columns { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; align-items: end; height: 24px; margin-top: 4px; }
@@ -24323,6 +24324,9 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   }
   :root[data-style="bento"] .tile-spark.is-visible { animation: spark-reveal 2s cubic-bezier(.2, .75, .3, 1) both; }
   .macro-rings.is-visible .macro-ring-arc { animation: macro-ring-draw 2.5s cubic-bezier(.2, .75, .3, 1) both; }
+  /* Lit, the ring is the canvas alone: the SVG arc under it drew along with the reveal, a second ring repainted every frame
+     for 2.5 seconds under the one in view (21/12, «animazioni estremamente scattose» on iPhone). Unlit, it still draws. */
+  :root[data-style="bento"] .gauge-hero.is-lit.is-visible .gauge-arc { animation: none; }
 }
 @keyframes gauge-reveal { from { --gauge-reveal: 0deg; } to { --gauge-reveal: 360deg; } }
 @keyframes gauge-lit-beat { 30% { transform: scale(1.06); } }
