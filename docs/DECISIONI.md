@@ -63675,6 +63675,15 @@ scrivendo la prova del box nuovo, prima che qualcuno aprisse la Home (nessun `/d
 chiama `condition`; `TheConditionSheetRendersTest` rende il foglio con un allenamento di ieri, ed era rossa con il nome di prima.
 Nessuna prova rendeva il foglio con un allenamento dentro: le catture erano del mock, non della pagina.
 
+**E il foglio diventa il mock** (Luca: *«Rendi più intuitivo il box non solo testo buttato lì»*, poi il mock confermato: *«Tutto
+ok»*). Ogni allenamento, dal più recente, ha la sagoma del suo sport, «Peso» con tre pallini e «Recupero» con la barra a onda
+(`.macro-fill`, la parte recuperata a passi di 5, mai 100 finché non è recuperato) e la sua parola; sotto, Sonno, Check-up, Passi e
+Dolori sono quattro tessere (`ConditionToday.tiles`): quello che pesa vince su quello che manca, ogni parte dice cosa pesa
+(«Poco stanotte», «Stanchezza», «Infortunio aperto»), e un check-up solo di ieri è «Di ieri», tratteggiato. I colori sono i tre
+gettoni della casa (`--over`, `--warn`, `--ok`) e non quelli scritti nel mock; il raggio delle righe è 12, quello delle righe di
+elenco, e non 16. Sempre nessuna cifra, tranne il titolo «Allenamenti degli ultimi 4 giorni» e l'ora
+(`TheConditionSaysWhatItTakesTest.theSheetIsTheMock`).
+
 ## 2026-12-21 (4) — Il battito medio dalla serie: una corsa di Garmin da Salute non si legge più dal passo medio
 
 **Cosa non andava.** Luca, il 21/12, con le ripetute di ieri: *«Parla di fondo lento ma porcoddio ho fatto le ripetute!! Perché

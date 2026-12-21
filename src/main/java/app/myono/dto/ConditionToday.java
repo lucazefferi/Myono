@@ -115,6 +115,71 @@ public record ConditionToday(List<Reason> reasons, Set<Source> missing, java.tim
         return missing.contains(source);
     }
 
+    /**
+     * One tile of «Il resto di oggi» in the condition sheet (21/12, the confirmed mock): what it is, its icon, how it stands
+     * and the word that says so, all without points.
+     *
+     * @param part  SLEEP, CHECK_UP, STEPS or PAIN: the suffix of its name
+     * @param icon  the icon it wears
+     * @param state fine, weighing on today, or saying nothing
+     * @param word  the suffix of the word under the name
+     */
+    public record Tile(String part, String icon, State state, String word) {
+
+        public enum State { FINE, WEIGHS, MISSING }
+    }
+
+    /** Sleep, check-up, steps and pains: what weighs wins over what is missing, and each part names what weighs. */
+    public List<Tile> tiles() {
+        return List.of(sleepTile(), checkUpTile(), stepsTile(), painTile());
+    }
+
+    private Tile sleepTile() {
+        if (has(Reason.SLEEP_UNDER_5, Reason.SLEEP_UNDER_6, Reason.SLEEP_UNDER_7)) {
+            return new Tile("SLEEP", "moon", Tile.State.WEIGHS, "SLEEP_SHORT");
+        }
+        if (has(Reason.SLEEP_QUALITY_1, Reason.SLEEP_QUALITY_2)) {
+            return new Tile("SLEEP", "moon", Tile.State.WEIGHS, "SLEEP_POOR");
+        }
+        return misses(Source.SLEEP) ? new Tile("SLEEP", "moon", Tile.State.MISSING, "MISSING")
+                : new Tile("SLEEP", "moon", Tile.State.FINE, "FINE");
+    }
+
+    private Tile checkUpTile() {
+        if (has(Reason.FATIGUE_4, Reason.FATIGUE_5)) {
+            return new Tile("CHECK_UP", "pulse", Tile.State.WEIGHS, "FATIGUE");
+        }
+        if (has(Reason.SORENESS)) {
+            return new Tile("CHECK_UP", "pulse", Tile.State.WEIGHS, "SORENESS");
+        }
+        if (misses(Source.CHECK_UP)) {
+            return new Tile("CHECK_UP", "pulse", Tile.State.MISSING, "MISSING");
+        }
+        return checkUpToday ? new Tile("CHECK_UP", "pulse", Tile.State.FINE, "FINE")
+                : new Tile("CHECK_UP", "pulse", Tile.State.MISSING, "YESTERDAY");
+    }
+
+    private Tile stepsTile() {
+        if (has(Reason.STEPS_SPIKE)) {
+            return new Tile("STEPS", "steps", Tile.State.WEIGHS, "STEPS_SPIKE");
+        }
+        return misses(Source.STEPS) ? new Tile("STEPS", "steps", Tile.State.MISSING, "STEPS_MISSING")
+                : new Tile("STEPS", "steps", Tile.State.FINE, "FINE");
+    }
+
+    private Tile painTile() {
+        for (Reason reason : List.of(Reason.INJURY, Reason.PAIN_STRONG, Reason.PAIN_MODERATE, Reason.PAIN_MILD)) {
+            if (reasons.contains(reason)) {
+                return new Tile("PAIN", "heart", Tile.State.WEIGHS, reason.name());
+            }
+        }
+        return new Tile("PAIN", "heart", Tile.State.FINE, "NONE");
+    }
+
+    private boolean has(Reason... any) {
+        return java.util.Arrays.stream(any).anyMatch(reasons::contains);
+    }
+
     /** Le fonti mancanti nell'ordine in cui la «?» le nomina. */
     public List<Source> missingInOrder() {
         return List.of(Source.values()).stream().filter(missing::contains).toList();

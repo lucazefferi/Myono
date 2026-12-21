@@ -44,6 +44,47 @@ class TheConditionSaysWhatItTakesTest {
                 .replaceAll("\\s+", " ").strip();
     }
 
+    private static final java.time.ZoneId ROME = java.time.ZoneId.of("Europe/Rome");
+
+    /** The condition sheet alone, with the workouts the ring counts and today's condition. */
+    private static String sheet(ConditionToday condition, List<app.myono.dto.WorkoutCost> costs) {
+        Map<String, Object> model = new HashMap<>();
+        model.put("summary", new DashboardSummary(100, 1.0, List.of(), List.of(), List.of(),
+                DashboardSummary.PlannedWeek.none(), condition, costs, app.myono.dto.RecoveryPace.usual()));
+        model.put("energy", new app.myono.dto.DailyEnergy(232, false, 353));
+        model.put("checkInForm", new DailyCheckInForm());
+        model.put("when", new AvailableInTheAppTest.Clock(ROME));
+        model.put("today", java.time.LocalDate.now(ROME));
+        String page = TemplatePages.view("fragments/readiness-hero :: hero", model);
+        return page.substring(page.indexOf("<dialog class=\"checkin-dialog\" id=\"condizione\""),
+                page.indexOf("</dialog>", page.indexOf("id=\"condizione\"")));
+    }
+
+    @Test
+    @DisplayName("il foglio della condizione è il mock: sagoma, pallini, onda e quattro tessere, senza numeri (21/12)")
+    void theSheetIsTheMock() {
+        app.myono.dto.WorkoutCost yesterday = new app.myono.dto.WorkoutCost(java.util.UUID.randomUUID(),
+                java.time.LocalDate.now(ROME).minusDays(1).atTime(12, 0).atZone(ROME).toInstant(), 60,
+                app.myono.dto.WorkoutCost.Basis.EFFORT)
+                .named("Ripetute", "running");
+
+        String sheet = sheet(new ConditionToday(List.of(Reason.SLEEP_UNDER_6), Set.of(Source.CHECK_UP)), List.of(yesterday));
+
+        assertThat(sheet).as("la sagoma della corsa").contains("condition-workout-ico");
+        assertThat(sheet.split("<i class=\"is-on\"", -1)).as("molto: tre pallini accesi").hasSize(4);
+        assertThat(sheet).as("il recupero è la barra a onda").containsPattern("class=\"macro-fill fill-\\d+\"");
+        assertThat(sheet).as("il giorno è quello di oggi, non la condizione che si chiamava come lui").contains("Ieri");
+        assertThat(sheet).contains("Molto");
+        assertThat(sheet).containsPattern("condition-tile is-weighs\"[^<]*>(?s).*?Sonno.*?Poco stanotte");
+        assertThat(sheet).containsPattern("condition-tile is-missing\"[^<]*>(?s).*?Check-up.*?Manca");
+        assertThat(sheet).containsPattern("condition-tile is-fine\"[^<]*>(?s).*?Dolori.*?Nessuno");
+        String words = org.springframework.web.util.HtmlUtils.htmlUnescape(sheet.replaceAll("(?s)<svg.*?</svg>", "")
+                .replaceAll("<[^>]+>", " "));
+        assertThat(words).contains("Allenamenti degli ultimi 4 giorni");
+        assertThat(words.replace("ultimi 4 giorni", "").replaceAll("\\d{1,2}:\\d{2}", ""))
+                .as("nessuna cifra fuori dal titolo e dall'ora: né punti né percentuali").doesNotContainPattern("[0-9]");
+    }
+
     @Test
     @DisplayName("la «?» dice cosa pesa oggi, a parole, e cosa non sa")
     void theQuestionMarkSaysWhy() {

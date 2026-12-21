@@ -125,8 +125,8 @@ public record DashboardSummary(
     }
 
     /**
-     * The workouts the ring counts now, oldest first, said in words for the condition sheet (21/12, Luca: «Se io tocco il
-     * numero della condizione deve aprirmi su un box che mi spiega cosa ha considerato [...] senza i numeri»).
+     * The workouts the ring counts now, newest first, for the condition sheet (21/12, Luca: «Se io tocco il numero della
+     * condizione deve aprirmi su un box che mi spiega cosa ha considerato [...] senza i numeri», then the confirmed mock).
      */
     public List<CountedWorkout> countedWorkouts() {
         return countedWorkoutsAt(Instant.now());
@@ -146,20 +146,21 @@ public record DashboardSummary(
             }
             double left = cost.points() - perHour * hoursBetween(cost.end(), now);
             return new CountedWorkout(title, sport, cost.end(), CountedWorkout.weightOf(cost.points()),
-                    CountedWorkout.leftOf(cost.points(), left));
-        }).toList();
+                    CountedWorkout.leftOf(cost.points(), left), CountedWorkout.recoveredOf(cost.points(), left));
+        }).toList().reversed();
     }
 
     /**
      * One workout in the condition sheet, with no points: how much it weighed and how much of it is still there.
      *
-     * @param title  what the athlete called it, or null
-     * @param sport  its sport type, or null
-     * @param end    when it ended
-     * @param weight how much it weighed when it ended
-     * @param left   how much of it the athlete has recovered by now
+     * @param title     what the athlete called it, or null
+     * @param sport     its sport type, or null
+     * @param end       when it ended
+     * @param weight    how much it weighed when it ended
+     * @param left      how much of it the athlete has recovered by now
+     * @param recovered the share recovered, 0 to 100 in steps of 5: the width of its wave bar, never written as a number
      */
-    public record CountedWorkout(String title, String sport, Instant end, Weight weight, Left left) {
+    public record CountedWorkout(String title, String sport, Instant end, Weight weight, Left left, int recovered) {
 
         /** From here a workout weighed a lot, or enough: the hard hour is 55 ({@link WorkoutCost#HARD_HOUR}). */
         static final double HEAVY_FROM = 40;
@@ -175,6 +176,28 @@ public record DashboardSummary(
 
         static Left leftOf(double points, double left) {
             return left < 1 ? Left.BACK : left < points / 2 ? Left.MOSTLY_BACK : Left.STILL;
+        }
+
+        static int recoveredOf(double points, double left) {
+            if (points <= 0 || left < 1) {
+                return 100;
+            }
+            double share = 1 - Math.min(points, left) / points;
+            return (int) Math.min(95, Math.round(share * 20) * 5);
+        }
+
+        /** How many of the three dots are lit: three for a lot, two for enough, one for little. */
+        public int dots() {
+            return switch (weight) {
+                case HEAVY -> 3;
+                case MEDIUM -> 2;
+                case LIGHT -> 1;
+            };
+        }
+
+        /** The sport's silhouette, as the rest of the home draws it. */
+        public String iconName() {
+            return app.myono.model.SportType.iconFor(sportKey());
         }
 
         /** The key suffix of the sport, as the rest of the home writes it. */

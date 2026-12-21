@@ -8025,19 +8025,74 @@ body { overflow-x: clip; }
 /* The condition sheet: a part title, then one row per workout (name, day and time, the words), then the rest as text. */
 .condition-sheet-part { margin: 16px 0 8px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); }
 .condition-sheet-part:first-child { margin-top: 0; }
+/* The condition sheet as the confirmed mock (21/12): a row per workout with its silhouette, three dots for its weight and the
+   wave bar for its recovery; then four tiles for the rest of today. Recovery and tiles say how things stand in the three
+   semantic tokens: --over still weighs, --warn nearly there, --ok fine. */
 .condition-workouts { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .condition-workout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: 40px minmax(0, 1fr);
   gap: 8px 16px;
   padding: 16px;
   border: 1px solid var(--line-soft);
   border-radius: 12px;
 }
-.condition-workout-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.condition-workout-when { color: var(--mut); font-size: 13px; white-space: nowrap; }
-.condition-workout-said { grid-column: 1 / -1; color: var(--mut); font-size: 14px; }
-.condition-sheet-text { margin: 0 0 8px; line-height: 1.5; }
+.condition-workout-ico,
+.condition-tile-ico {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent-text);
+}
+.condition-workout-ico { width: 40px; height: 40px; }
+.condition-workout-ico .ico { display: block; width: 20px; height: 20px; }
+.condition-workout-head { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.condition-workout-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; line-height: 20px; }
+.condition-workout-when { color: var(--mut); font-size: 12px; line-height: 16px; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.condition-workout-row {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 112px;
+  align-items: center;
+  gap: 8px;
+}
+.condition-workout-label { color: var(--mut); font-size: 13px; }
+.condition-workout-dots { display: flex; gap: 8px; }
+.condition-workout-dots i { width: 12px; height: 12px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 16%, transparent); }
+.condition-workout-dots i.is-on { background: var(--accent); }
+.condition-workout-bar .macro-fill { --bar: var(--accent); }
+.condition-workout-word { font-size: 13px; text-align: right; }
+.condition-workout-word.is-still { color: var(--over); }
+.condition-workout-word.is-mostly_back { color: var(--warn); }
+.condition-workout-word.is-back { color: var(--ok); }
+.condition-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.condition-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+}
+.condition-tile-ico { width: 32px; height: 32px; margin-bottom: 4px; }
+.condition-tile-ico .ico { display: block; width: 16px; height: 16px; }
+.condition-tile-name { font-size: 15px; }
+.condition-tile-word { font-size: 13px; }
+.condition-tile.is-fine .condition-tile-ico { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+.condition-tile.is-fine .condition-tile-word { color: var(--ok); }
+.condition-tile.is-weighs .condition-tile-ico { background: color-mix(in srgb, var(--over) 16%, transparent); color: var(--over); }
+.condition-tile.is-weighs .condition-tile-word { color: var(--over); }
+.condition-tile.is-missing { border-style: dashed; }
+.condition-tile.is-missing .condition-tile-ico { background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--mut); }
+.condition-tile.is-missing .condition-tile-word { color: var(--mut); }
 .gauge-score {
   font-size: 46px;
   font-weight: 400;

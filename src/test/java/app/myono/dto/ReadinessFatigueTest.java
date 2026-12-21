@@ -190,14 +190,32 @@ class ReadinessFatigueTest {
         var counted = with(List.of(lightThisMorning, hardYesterday, mediumThreeDaysAgo), RecoveryPace.usual())
                 .countedWorkoutsAt(NOW);
 
-        assertThat(counted).extracting(DashboardSummary.CountedWorkout::title).as("dal più vecchio")
-                .containsExactly("Lento", "4x800", null);
+        assertThat(counted).extracting(DashboardSummary.CountedWorkout::title).as("dal più recente, come nel mock")
+                .containsExactly(null, "4x800", "Lento");
         assertThat(counted).extracting(DashboardSummary.CountedWorkout::weight).containsExactly(
-                DashboardSummary.CountedWorkout.Weight.MEDIUM, DashboardSummary.CountedWorkout.Weight.HEAVY,
-                DashboardSummary.CountedWorkout.Weight.LIGHT);
+                DashboardSummary.CountedWorkout.Weight.LIGHT, DashboardSummary.CountedWorkout.Weight.HEAVY,
+                DashboardSummary.CountedWorkout.Weight.MEDIUM);
         assertThat(counted).extracting(DashboardSummary.CountedWorkout::left).as("60 - 20 ore di recupero: 22 restano")
-                .containsExactly(DashboardSummary.CountedWorkout.Left.BACK,
-                        DashboardSummary.CountedWorkout.Left.MOSTLY_BACK, DashboardSummary.CountedWorkout.Left.STILL);
-        assertThat(counted.get(2).sportKey()).isEqualTo("strength");
+                .containsExactly(DashboardSummary.CountedWorkout.Left.STILL,
+                        DashboardSummary.CountedWorkout.Left.MOSTLY_BACK, DashboardSummary.CountedWorkout.Left.BACK);
+        assertThat(counted.get(0).sportKey()).isEqualTo("strength");
+        assertThat(counted.get(0).iconName()).isEqualTo("sport-strength");
+    }
+
+    @Test
+    @DisplayName("il foglio disegna il peso a pallini e il recupero a barra, senza numeri scritti (21/12, mock confermato)")
+    void theSheetDrawsTheWeightAndTheRecovery() {
+        WorkoutCost hardYesterday = endedAgo(Duration.ofHours(20), 60).named("4x800", "running");
+        WorkoutCost lightThisMorning = endedAgo(Duration.ofHours(2), 12).named(null, "STRENGTH");
+        WorkoutCost mediumThreeDaysAgo = endedAgo(Duration.ofHours(70), 30).named("Lento", "running");
+
+        var counted = with(List.of(lightThisMorning, hardYesterday, mediumThreeDaysAgo), RecoveryPace.usual())
+                .countedWorkoutsAt(NOW);
+
+        assertThat(counted).extracting(DashboardSummary.CountedWorkout::dots).as("molto tre, abbastanza due, poco uno")
+                .containsExactly(1, 3, 2);
+        assertThat(counted).extracting(DashboardSummary.CountedWorkout::recovered)
+                .as("la parte recuperata, a passi di 5 per la barra: 3,8 di 12, 38 di 60, tutto")
+                .containsExactly(30, 65, 100);
     }
 }
