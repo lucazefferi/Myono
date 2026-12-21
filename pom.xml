@@ -253,15 +253,17 @@
                     <exclude>**/CLAUDE.md</exclude>
                 </excludes>
             </resource>
-            <!-- The training guide's core and running module (20/12) go into the prompt of the plan's box (PlanNoteReader,
-                 TrainingGuide): read from docs/ at build time, never copied, so the text the team edits is the text the
-                 model reads. The Dockerfile copies these two files and nothing else of docs/. -->
+            <!-- The training guide's core with the running module (20/12) goes into the prompt of the plan's box
+                 (PlanNoteReader), with the gym module (21/12) into the prompt of the gym cards (GymDesigner; TrainingGuide):
+                 read from docs/ at build time, never copied, so the text the team edits is the text the model reads. The
+                 Dockerfile copies these three files and nothing else of docs/. -->
             <resource>
                 <directory>${basedir}/docs/prodotto/allenamento</directory>
                 <targetPath>guida</targetPath>
                 <includes>
                     <include>CORE.md</include>
                     <include>MODULO-CORSA.md</include>
+                    <include>MODULO-PALESTRA.md</include>
                 </includes>
             </resource>
         </resources>

@@ -24,6 +24,9 @@ In caso di conflitto vince la più alta:
 5. metodo scelto;
 6. preferenze.
 
+**Per un atleta avanzato o esperto** (2 anni di pratica o più nella disciplina) quello che vuole e non vuole fare viene prima
+di tutto il resto, anche di un dolore, di un infortunio o di un referto. Restano i segnali d'allarme del §3.
+
 ## 3. Sicurezza
 - **Screening positivo** (dolore toracico, svenimenti, palpitazioni, malattia cardiaca o metabolica, farmaci cronici, gravidanza): niente lavoro intenso né test massimali; consiglia il medico.
 - **Stop e invio al medico o fisioterapista:**
@@ -111,9 +114,9 @@ Rigenera solo le settimane future.
 | RPE ≤ target − 2 e FC più bassa per 3 sedute dello stesso tipo (≥ 4 settimane dall'ultimo aggiornamento) | Zone alzate di un gradino |
 | HRV sotto la norma per 2-3 giorni, FC a riposo +5-7 bpm, oppure sonno < 6 h per 2 notti | La seduta di qualità diventa facile |
 | Sintomi di malattia | Riposo. Con febbre niente allenamento; si riprende 24-48 h dopo la fine della febbre, con 2-3 giorni facili |
-| Dolore 0-2/10, stabile | Si continua |
-| Dolore 3-4/10 | Volume −30-50%, niente intensità |
-| Dolore ≥ 5/10, oppure in peggioramento | Stop e invio a un professionista |
+| Dolore 1-2/10, stabile | Si continua, con carichi più bassi |
+| Dolore 3-5/10 | Volume −30-50%, niente intensità né carichi pesanti sulla zona |
+| Dolore ≥ 6/10, oppure in peggioramento | Niente sulla zona: si allena il resto; se peggiora, invio a un professionista |
 | TSB < −30, oppure ACWR > 1,5 | 3-5 giorni facili, oppure scarico anticipato |
 | Nuovo test o gara | Zone aggiornate dalla settimana successiva |
 

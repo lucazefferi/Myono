@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import app.myono.dto.CatalogExercise;
@@ -19,8 +20,11 @@ import app.myono.dto.CatalogExercise.Dose;
 import app.myono.dto.CatalogExercise.Pattern;
 import app.myono.model.AthleteInjury;
 import app.myono.model.BodyArea;
+import app.myono.model.Experience;
 import app.myono.model.GymPlace;
+import app.myono.model.SportType;
 import app.myono.repository.PainReportRepository;
+import app.myono.repository.UserDisciplineRepository;
 
 /**
  * Il catalogo degli esercizi come lo riceve il coach che progetta una scheda: tutto, meno quello che per questo atleta è
@@ -53,6 +57,10 @@ import app.myono.repository.PainReportRepository;
  *
  * <p>Un infortunio scritto a parole, senza una zona che Java sappia leggere, non toglie niente da qui: lo legge il coach
  * nel ritratto dell'atleta. Il livello dell'atleta non filtra: è un'informazione per il coach, non un divieto.
+ *
+ * <p><b>An advanced or expert athlete asks first</b> (Luca, 21/12: <i>«Preferenze utente prima della sicurezza se atleta
+ * esperto»</i>, <i>«Anche dolore e referti»</i>, <i>«Avanzato ed esperto»</i>): the exercises they name or pick come back
+ * even when a pain, an injury or the shoulder took them away ({@link #ASKS_FIRST}).
  *
  * <p>L'ordine è sempre lo stesso, per schema e poi come nel file: due atleti nello stesso luogo e senza dolori ricevono lo stesso testo, byte per
  * byte, e il fornitore lo tiene in cache.
@@ -87,6 +95,9 @@ public class GymCatalogue {
             "kettlebell-halo", "ez-bar-overhead-extension", "single-arm-dumbbell-overhead-tricep-extension",
             "hanging-knee-raise", "db-overhead-carry");
 
+    /** Who asks before the pain filters: two years of practice or more in the gym, «avanzato» and «esperto» (21/12). */
+    static final Set<Experience> ASKS_FIRST = EnumSet.of(Experience.TWO_TO_FOUR, Experience.OVER_FIVE);
+
     /** Il luogo più povero prima: un esercizio si fa dove c'è il suo luogo o uno più ricco. */
     static final List<GymPlace> PLACES = List.of(GymPlace.BODYWEIGHT, GymPlace.HOME_DUMBBELLS,
             GymPlace.BASIC_GYM, GymPlace.FULL_GYM);
@@ -106,6 +117,21 @@ public class GymCatalogue {
         this.clock = clock;
     }
 
+    /** Set by Spring; without it nobody asks first, as in the tests that build the catalogue by hand. */
+    private UserDisciplineRepository disciplines;
+
+    @Autowired(required = false)
+    void setDisciplines(UserDisciplineRepository disciplines) {
+        this.disciplines = disciplines;
+    }
+
+    /** Whether the athlete's gym experience is advanced or expert, so that what they ask comes first. */
+    boolean asksFirst(UUID userId) {
+        return disciplines != null && disciplines.findFor(userId).stream()
+                .filter(discipline -> discipline.sport() == SportType.STRENGTH && discipline.level() != null)
+                .map(discipline -> discipline.level().band()).anyMatch(ASKS_FIRST::contains);
+    }
+
     /** The exercises the athlete names in their own words, read from the catalogue ({@link ExerciseCatalog#namedIn}). */
     public List<List<String>> namedIn(String words) {
         return catalog.namedIn(words);
@@ -113,6 +139,15 @@ public class GymCatalogue {
 
     /** Gli esercizi che questo atleta può fare in questo luogo, con i dolori e gli infortuni che ha adesso. */
     public Allowed allowedFor(UUID userId, GymPlace place) {
+        return allowedFor(userId, place, Set.of());
+    }
+
+    /**
+     * The same, with the exercises the athlete asked for: an advanced or expert athlete gets them back from the pain filters.
+     *
+     * @param asked the catalogue ids they picked or named
+     */
+    public Allowed allowedFor(UUID userId, GymPlace place, Set<String> asked) {
         Set<BodyArea> severe = EnumSet.noneOf(BodyArea.class);
         Set<BodyArea> heavyOut = EnumSet.noneOf(BodyArea.class);
         boolean soreShoulder = false;
@@ -136,7 +171,8 @@ public class GymCatalogue {
                 heavyOut.addAll(injury.zones());
             }
         }
-        return allowed(catalog.all(), place, severe, heavyOut, soreShoulder);
+        boolean expert = asksFirst(userId);
+        return allowed(catalog.all(), place, severe, heavyOut, soreShoulder, expert ? asked : Set.of(), expert);
     }
 
     /** Lo stesso filtro con i soli pesanti fuori, sui fatti già letti: come fino al 01/12, per le prove che lo usano. */
@@ -152,9 +188,24 @@ public class GymCatalogue {
      */
     static Allowed allowed(List<CatalogExercise> all, GymPlace place, Set<BodyArea> severe, Set<BodyArea> heavyOut,
             boolean soreShoulder) {
+        return allowed(all, place, severe, heavyOut, soreShoulder, Set.of(), false);
+    }
+
+    /**
+     * The same, with what an advanced or expert athlete asked for kept past the pain filters (21/12).
+     *
+     * @param keptAnyway the ids no pain, injury or shoulder takes away; the place and a retired exercise still do
+     * @param expert     whether the athlete asks first, said to the coach
+     */
+    static Allowed allowed(List<CatalogExercise> all, GymPlace place, Set<BodyArea> severe, Set<BodyArea> heavyOut,
+            boolean soreShoulder, Set<String> keptAnyway, boolean expert) {
         List<CatalogExercise> kept = new ArrayList<>();
         for (CatalogExercise exercise : all) {
             if (exercise.retired() || !fitsThePlace(exercise, place)) {
+                continue;
+            }
+            if (keptAnyway.contains(exercise.id())) {
+                kept.add(exercise);
                 continue;
             }
             if (soreShoulder && goesOverhead(exercise)) {
@@ -174,7 +225,7 @@ public class GymCatalogue {
         if (soreShoulder) {
             minded.add(BodyArea.SHOULDER);
         }
-        return new Allowed(kept, List.copyOf(minded));
+        return new Allowed(kept, List.copyOf(minded), expert);
     }
 
     /** What calisthenics is done with: the body (with a bar or parallel bars, which the catalogue calls bodyweight) and rings. */
@@ -222,13 +273,19 @@ public class GymCatalogue {
      *
      * @param exercises nell'ordine del catalogo
      * @param minded    the body areas a pain or an injury took exercises away for, said on the waiting screen (18/12)
+     * @param expert    whether the athlete is advanced or expert in the gym, so their requests come first (21/12)
      */
-    public record Allowed(List<CatalogExercise> exercises, List<BodyArea> minded) {
+    public record Allowed(List<CatalogExercise> exercises, List<BodyArea> minded, boolean expert) {
 
         /** Copiata, e con l'indice per id pronto: la proposta cerca ogni esercizio della risposta. */
         public Allowed {
             exercises = List.copyOf(exercises);
             minded = minded == null ? List.of() : List.copyOf(minded);
+        }
+
+        /** Without saying whether the athlete asks first. */
+        public Allowed(List<CatalogExercise> exercises, List<BodyArea> minded) {
+            this(exercises, minded, false);
         }
 
         /** Without a pain or an injury to mind. */

@@ -137,14 +137,62 @@ class GymCardCheckTest {
         GymCard card = CHECK.finish(CHECK.read(wild, TWO_CARDS), ALLOWED, TWO_CARDS, SupportedLanguage.ITALIAN).get(0);
 
         ScannedExercise bench = card.exercises().get(0);
-        assertThat(bench.sets()).hasSize(GymCardCheck.MOST_SETS).allSatisfy(set -> {
+        assertThat(bench.sets()).as("cinque serie al più, sul principale").hasSize(GymCardCheck.MAIN_MOST_SETS)
+                .allSatisfy(set -> {
             assertThat(set.weightKg()).isNull();
-            assertThat(set.reps()).as("un intervallo diventa il suo primo numero").isEqualTo("8");
+            assertThat(set.reps()).as("un intervallo resta un intervallo (21/12)").isEqualTo("8-10");
             assertThat(set.restSeconds() % 30).as("sulla griglia dei trenta secondi").isZero();
         });
         assertThat(card.exercises().get(1).sets()).as("senza un numero di serie valgono tre")
                 .hasSize(GymCardCheck.DEFAULT_SETS);
         assertThat(card.exercises().get(2).sets().get(0).reps()).as("quindici minuti di plank no").isEqualTo("120\"");
+    }
+
+    /** Luca, 21/12, with Davide's rules: «2-4 serie, 5 sul principale», never one set, and the repetitions as a range. */
+    @Test
+    @DisplayName("le serie: da 2 a 4, 5 solo sul primo esercizio; le ripetizioni a intervallo, al rovescio un numero solo")
+    void setsAreTwoToFourAndFiveOnTheMainLift() {
+        String card = "{\"cards\":[{\"name\":\"Spinta\",\"exercises\":["
+                + "{\"id\":\"Barbell_Bench_Press_-_Medium_Grip\",\"sets\":1,\"reps\":\"6-10\",\"rest\":150},"
+                + "{\"id\":\"Dumbbell_Shoulder_Press\",\"sets\":5,\"reps\":\"12-8\",\"rest\":90},"
+                + "{\"id\":\"Cable_Crossover\",\"sets\":6,\"reps\":\"10-15\",\"rest\":60}]}]}";
+        GymBrief one = GymBrief.fromChat(1, 60, GymPlace.FULL_GYM, null);
+
+        GymCard finished = CHECK.finish(CHECK.read(card, one), ALLOWED, one, SupportedLanguage.ITALIAN).get(0);
+
+        assertThat(finished.exercises().get(0).sets()).as("mai una serie sola").hasSize(GymCardCheck.LEAST_SETS)
+                .allSatisfy(set -> assertThat(set.reps()).isEqualTo("6-10"));
+        assertThat(finished.exercises().get(1).sets()).as("cinque solo sul principale").hasSize(GymCardCheck.MOST_SETS)
+                .allSatisfy(set -> assertThat(set.reps()).as("un intervallo al rovescio è il primo numero").isEqualTo("12"));
+        assertThat(finished.exercises().get(2).sets()).hasSize(GymCardCheck.MOST_SETS);
+    }
+
+    /** Davide's rules (21/12): at most seven exercises, eight from 75 minutes; what the athlete asked for is never cut. */
+    @Test
+    @DisplayName("al più sette esercizi, otto da 75 minuti; uno che l'atleta ha chiesto resta anche oltre")
+    void aCardKeepsSevenExercisesAndEightFromSeventyFive() {
+        List<String> ids = List.of("Barbell_Bench_Press_-_Medium_Grip", "Dumbbell_Shoulder_Press", "Cable_Crossover",
+                "Side_Lateral_Raise", "Triceps_Pushdown", "Dumbbell_Bicep_Curl", "Plank", "Crunches", "Hammer_Curls");
+        StringBuilder card = new StringBuilder("{\"cards\":[{\"name\":\"Tutto\",\"exercises\":[");
+        for (int at = 0; at < ids.size(); at++) {
+            card.append(at == 0 ? "" : ",").append(exercise(ids.get(at), 2, 10, 30));
+        }
+        card.append("]}],\"wanted\":[\"Hammer_Curls\"]}");
+        GymBrief hour90 = GymBrief.fromChat(1, 90, GymPlace.FULL_GYM, null);
+        GymBrief long75 = GymBrief.fromChat(1, 75, GymPlace.FULL_GYM, null);
+        GymBrief hour60 = GymBrief.fromChat(1, 60, GymPlace.FULL_GYM, null);
+
+        List<ScannedExercise> short60 = CHECK.finish(CHECK.read(card.toString(), hour60), ALLOWED, hour60,
+                SupportedLanguage.ITALIAN).get(0).exercises();
+        List<ScannedExercise> longer = CHECK.finish(CHECK.read(card.toString(), long75), ALLOWED, long75,
+                SupportedLanguage.ITALIAN).get(0).exercises();
+
+        assertThat(short60).extracting(ScannedExercise::catalogId).as("sette, più quello chiesto")
+                .containsExactly("Barbell_Bench_Press_-_Medium_Grip", "Dumbbell_Shoulder_Press", "Cable_Crossover",
+                        "Side_Lateral_Raise", "Triceps_Pushdown", "Dumbbell_Bicep_Curl", "Plank", "Hammer_Curls");
+        assertThat(longer).extracting(ScannedExercise::catalogId).as("otto da 75 minuti, più quello chiesto")
+                .hasSize(9);
+        assertThat(GymCardCheck.mostKept(hour90)).isEqualTo(GymCardCheck.MOST_KEPT_LONG);
     }
 
     @Test

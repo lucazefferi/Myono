@@ -5,7 +5,7 @@
 
 > **Avvertenza.** Questo documento raccoglie metodi, numeri e regole pratiche della letteratura scientifica e dei principali metodi di allenamento della forza. I valori numerici sono **indicativi**: vanno adattati all'individuo e aggiornati con i dati reali dell'atleta (carichi, ripetizioni, sforzo, dolore). Non sostituisce una valutazione medica. Dove un valore è una regola pratica e non un dato di ricerca, è segnalato come **(euristica)**.
 >
-> **Le regole di allenamento le decide Davide.** Oggi le regole che vanno al modello che disegna le schede sono quelle di `GymRules.TEXT`. Dove questa guida e quelle regole non dicono la stessa cosa, valgono le regole finché Davide non decide: l'elenco puntuale è al §20.
+> **Le regole di allenamento le decide Davide.** Dal 21/12 le regole che vanno al modello che disegna le schede sono quelle di `MODULO-PALESTRA.md`, con il nucleo (`CORE.md`); fino ad allora erano quelle di `GymRules.TEXT`. Dove questa guida e il modulo non dicono la stessa cosa vale il modulo: l'elenco puntuale, e come l'ha deciso Luca, è al §20.
 
 ---
 
@@ -84,7 +84,7 @@ Quando due criteri sono in conflitto, vale quello più in alto:
 | Il catalogo permesso: luogo, dolore per fascia, spalla, esercizi rifiutati | Java | `GymCatalogue` |
 | Il ritratto dell'atleta: record, carichi e storia degli esercizi, note, infortuni, check-up | Java | `AthletePortrait` |
 | La settimana in cui cadono le schede: giorni liberi, sedute di altri sport, sedute dure | Java | `GymDesigner.requestBlock` |
-| Divisione, nome, giorno, esercizi, ordine, serie, ripetizioni, recupero, note, `why` | Il modello | `GymDesigner` (contratto + `GymRules.TEXT`) |
+| Divisione, nome, giorno, esercizi, ordine, serie, ripetizioni, recupero, note, `why` | Il modello | `GymDesigner` (contratto + nucleo e modulo della palestra, `TrainingGuide.gym`; fino al 21/12 `GymRules.TEXT`) |
 | Il controllo dei fatti: id nel catalogo, doppioni, rifiutati, zone chieste, terzo esercizio dello stesso schema, numeri nelle misure, minuti | Java | `GymCardCheck` |
 | Il riscaldamento | Java | `plan.fixed.warmUp` |
 | Il carico di ogni serie | L'atleta; la schermata della seduta lo propone | `LoadProgression`, `StrengthTestLoads`, `GymPain` |
@@ -1341,7 +1341,7 @@ Il conto dei minuti dell'esempio: 8 + (660 + 660 + 460 + 390 + 280 + 390 + 200) 
 
 ## 20. DOVE LA GUIDA E LE REGOLE DI DAVIDE NON DICONO LA STESSA COSA
 
-Le regole di Davide sono il testo di `GymRules.TEXT` (lettere A-L), dicembre 2026. **Il 21/12 Luca ha risposto alle 16 domande** (§20.4, e `DECISIONI.md` 2026-12-21 (3)), ma nel codice nessuna regola è ancora cambiata: finché non cambia, al modello vanno quelle di `GymRules.TEXT`. Per ogni punto: la regola, che cosa dice la guida, la fonte.
+Le regole di Davide erano il testo di `GymRules.TEXT` (lettere A-L), dicembre 2026. **Il 21/12 Luca ha risposto alle 16 domande** (§20.4, e `DECISIONI.md` 2026-12-21 (3)), e lo stesso giorno le risposte sono entrate nel modulo (`MODULO-PALESTRA.md`), che è nel prompt al posto di `GymRules.TEXT`. Restano fuori dal modulo il bersaglio di sforzo nella scheda (2: un campo e un'interfaccia nuovi, prima il mock) e lo scarico della palestra nel piano prima di una gara (6: c'è solo nelle regole del modello). Per ogni punto: la regola di prima, che cosa dice la guida, la fonte.
 
 ### 20.1 La guida e le regole
 
@@ -1397,7 +1397,7 @@ Luca, 21/12. I numeri sono quelli di §20.1 (1-11) e §20.2 (12-16).
 | 13 | Trazioni e dip a corpo libero: 60-90" |
 | 14 | 180" per tutto sotto le 8 ripetizioni |
 | 15 | Valgono i numeri delle regole: 2-4 serie (5 sul principale), 6-8 esercizi |
-| 16 | Per un atleta esperto le sue preferenze, cosa vuole e non vuole fare, vengono prima delle cautele (da chiarire se anche contro dolore, infortunio o referto) |
+| 16 | Per un atleta avanzato o esperto (2 anni o più in palestra) le sue preferenze, cosa vuole e non vuole fare, vengono prima di tutto, anche di un dolore, di un infortunio o di un referto; restano i segnali d'allarme del nucleo (§3) |
 
 ---
 *Fine del documento. Versione 1.0 — da rivedere almeno una volta l'anno alla luce di nuove evidenze, dei dati raccolti dall'app e delle decisioni di Davide.*

@@ -35,7 +35,7 @@ import app.myono.model.SupportedLanguage;
  * mette nei limiti.
  *
  * <p><b>Perché esiste.</b> Dal 28/11 la scheda la progetta il modello ({@link GymDesigner}), con le regole come contesto
- * ({@link GymRules}). Una regola data come contesto si segue quasi sempre, non sempre: quello che non può saltare lo
+ * (il modulo della palestra, {@link TrainingGuide#gym}). Una regola data come contesto si segue quasi sempre, non sempre: quello che non può saltare lo
  * guarda questo, su dati e non su parole.
  * <ul>
  *   <li><b>ogni esercizio è del catalogo permesso</b> ({@link GymCatalogue.Allowed}): uno inventato, uno tolto per un
@@ -63,7 +63,23 @@ public class GymCardCheck {
     static final int MOST_EXERCISES = 10;
     static final int LEAST_EXERCISES = 3;
 
-    static final int MOST_SETS = 6;
+    /**
+     * The sets of an exercise the coach writes (Davide's rules, aligned on 21/12): 2 to 4, 5 on the card's main lift - its
+     * first exercise. What the athlete asks for in words goes up to {@link #MOST_ASKED_SETS}.
+     */
+    static final int LEAST_SETS = 2;
+    static final int MOST_SETS = 4;
+    static final int MAIN_MOST_SETS = 5;
+    static final int MOST_ASKED_SETS = 6;
+
+    /**
+     * The exercises a card keeps (Davide's rules, 21/12): 7, and 8 for a session from {@link #LONG_SESSION_MINUTES}; never
+     * counted against the exercises the athlete asked for or picked. Under it {@link #MOST_EXERCISES} is only how many
+     * lines of the answer are read.
+     */
+    static final int MOST_KEPT = 7;
+    static final int MOST_KEPT_LONG = 8;
+    static final int LONG_SESSION_MINUTES = 75;
 
     /** Le serie di un esercizio a cui la risposta non le ha date. */
     static final int DEFAULT_SETS = 3;
@@ -79,7 +95,7 @@ public class GymCardCheck {
     /** Il recupero di una serie che la risposta non dice. */
     private static final int DEFAULT_REST = 90;
 
-    /** Il riscaldamento e il lavoro di una serie, per contare i minuti come li conta il coach ({@link GymRules}). */
+    /** Il riscaldamento e il lavoro di una serie, per contare i minuti come li conta il coach ({@link TrainingGuide#gym}). */
     static final int WARM_UP_MINUTES = 8;
     private static final int WORK_SECONDS = 40;
 
@@ -93,6 +109,9 @@ public class GymCardCheck {
     static final int MAX_WHY = 360;
 
     private static final Pattern FIRST_NUMBER = Pattern.compile("\\d{1,3}");
+
+    /** A range of repetitions as the coach writes it, «8-12» (21/12: a range, never one number). */
+    private static final Pattern RANGE = Pattern.compile("(\\d{1,3})\\s*[-–]\\s*(\\d{1,3})");
 
     private final ObjectMapper json;
 
@@ -131,8 +150,13 @@ public class GymCardCheck {
     public record Fault(int card, int position, String id, Reason reason) {
     }
 
-    /** Un esercizio come la risposta lo scrive, non ancora controllato. */
-    public record Line(String id, int sets, int amount, int rest, String note) {
+    /**
+     * Un esercizio come la risposta lo scrive, non ancora controllato.
+     *
+     * @param amount the repetitions (the bottom of a range), seconds or metres; zero when not written
+     * @param upTo   the top of a range of repetitions, «8-12», or zero for one number
+     */
+    public record Line(String id, int sets, int amount, int upTo, int rest, String note) {
     }
 
     /** Una scheda come la risposta la scrive. */
@@ -334,21 +358,21 @@ public class GymCardCheck {
         for (JsonNode one : node.path("sets")) {
             int sets = number(one.path("sets"));
             String id = one.path("id").isTextual() ? one.path("id").asString("").strip() : "";
-            if (!id.isEmpty() && sets >= 1 && sets <= MOST_SETS) {
+            if (!id.isEmpty() && sets >= 1 && sets <= MOST_ASKED_SETS) {
                 setsFor.put(id, sets);
             }
         }
         int every = number(node.path("everySets"));
         int least = number(node.path("restMin"));
         int most = number(node.path("restMax"));
-        return new Asked(setsFor, every >= 1 && every <= MOST_SETS ? every : null,
+        return new Asked(setsFor, every >= 1 && every <= MOST_ASKED_SETS ? every : null,
                 least > 0 && least <= MOST_ASKED_REST ? least : null, most > 0 && most <= MOST_ASKED_REST ? most : null);
     }
 
     /** Un esercizio della risposta; lo stesso formato per la scheda e per una sostituzione. */
     Line line(JsonNode node) {
         return new Line(node.path("id").isTextual() ? node.path("id").asString("").strip() : "",
-                number(node.path("sets")), number(node.path("reps")), number(node.path("rest")),
+                number(node.path("sets")), number(node.path("reps")), upTo(node.path("reps")), number(node.path("rest")),
                 text(node.path("note"), TextLimits.EXERCISE_NOTES));
     }
 
@@ -359,6 +383,12 @@ public class GymCardCheck {
         }
         Matcher found = FIRST_NUMBER.matcher(node.isTextual() ? node.asString("") : "");
         return found.find() ? Integer.parseInt(found.group()) : 0;
+    }
+
+    /** The top of a range written as text, «8-12», or zero: one number has no top. */
+    private static int upTo(JsonNode node) {
+        Matcher found = RANGE.matcher(node.isTextual() ? node.asString("") : "");
+        return found.find() ? Integer.parseInt(found.group(2)) : 0;
     }
 
     private static DayOfWeek day(JsonNode node) {
@@ -497,7 +527,7 @@ public class GymCardCheck {
                 }
             }
             log.info("Gym card: an asked exercise added by the server: {}", id);
-            filled = filled.withAdded(shortest, Integer.MAX_VALUE, new Line(id, DEFAULT_SETS, 0, DEFAULT_REST, null));
+            filled = filled.withAdded(shortest, Integer.MAX_VALUE, new Line(id, DEFAULT_SETS, 0, 0, DEFAULT_REST, null));
         }
         return filled;
     }
@@ -536,16 +566,22 @@ public class GymCardCheck {
                     continue;
                 }
                 CatalogExercise exercise = known.get(line.id());
-                // Senza un numero di serie valgono tre, come per le ripetizioni e il recupero che mancano. Quelli che
+                boolean asked = reading.wanted().contains(line.id());
+                // Al più sette esercizi, otto da 75 minuti (21/12): mai contro quelli chiesti o scelti.
+                if (!asked && reading.only().isEmpty() && exercises.size() >= mostKept(brief)) {
+                    log.info("Gym card cut to {} exercises", exercises.size());
+                    continue;
+                }
+                // Senza un numero di serie valgono tre; il coach ne scrive da 2 a 4, 5 sul principale (21/12). Quelli che
                 // l'atleta ha chiesto vincono (04/12).
+                int most = exercises.isEmpty() ? MAIN_MOST_SETS : MOST_SETS;
                 int sets = reading.asked().sets(line.id(), line.sets() <= 0 ? DEFAULT_SETS
-                        : Math.min(MOST_SETS, line.sets()));
+                        : Math.max(LEAST_SETS, Math.min(most, line.sets())));
                 int rest = reading.asked().rest(SetFields.onTheRestGrid(line.rest() > 0 ? line.rest() : DEFAULT_REST));
                 int work = exercise.unilateral() ? 2 * WORK_SECONDS : WORK_SECONDS;
                 int takes = sets * (work + rest);
                 // Oltre i minuti chiesti gli ultimi esercizi escono: il coach mette in fondo quello che conta meno. Mai
                 // uno che l'atleta ha chiesto (04/12): quello resta, e dopo il taglio restano solo quelli.
-                boolean asked = reading.wanted().contains(line.id());
                 if (!asked && (full || exercises.size() >= LEAST_EXERCISES
                         && seconds + takes > brief.minutes() * 60 * OVER_TIME)) {
                     if (!full) {
@@ -569,10 +605,15 @@ public class GymCardCheck {
         return List.copyOf(cards);
     }
 
+    /** How many exercises a card of this session keeps. */
+    static int mostKept(GymBrief brief) {
+        return brief.minutes() >= LONG_SESSION_MINUTES ? MOST_KEPT_LONG : MOST_KEPT;
+    }
+
     /** Un esercizio della scheda: tante serie uguali, senza carico, con la nota del coach o come si esegue. */
     private static ScannedExercise exercise(CatalogExercise exercise, Line line, int sets, int rest,
             SupportedLanguage language) {
-        String reps = repsOf(exercise.dose(), line.amount());
+        String reps = repsOf(exercise.dose(), line.amount(), line.upTo());
         List<ScannedSet> written = new ArrayList<>();
         for (int set = 0; set < sets; set++) {
             written.add(new ScannedSet(reps, null, (short) rest));
@@ -581,12 +622,19 @@ public class GymCardCheck {
         return new ScannedExercise(exercise.name(language.tag()), written, note, exercise.id());
     }
 
-    /** Le ripetizioni, i secondi o i metri, scritti come sulle schede e dentro ai limiti. */
-    static String repsOf(Dose dose, int amount) {
+    /**
+     * Le ripetizioni, i secondi o i metri, scritti come sulle schede e dentro ai limiti: repetitions as a range, «8-12»,
+     * when the coach wrote one (21/12), seconds and metres always one number.
+     */
+    static String repsOf(Dose dose, int amount, int upTo) {
         return switch (dose) {
             case SECONDS -> Math.max(LEAST_SECONDS, Math.min(MOST_SECONDS, amount == 0 ? 40 : amount)) + "\"";
             case METRES -> Math.max(LEAST_METRES, Math.min(MOST_METRES, amount == 0 ? 25 : amount)) + " m";
-            case REPS -> String.valueOf(Math.max(1, Math.min(MOST_REPS, amount == 0 ? 10 : amount)));
+            case REPS -> {
+                int bottom = Math.max(1, Math.min(MOST_REPS, amount == 0 ? 10 : amount));
+                int top = Math.min(MOST_REPS, upTo);
+                yield top > bottom ? bottom + "-" + top : String.valueOf(bottom);
+            }
         };
     }
 
