@@ -696,10 +696,10 @@ Se l'atleta ha chiesto una divisione, si usa quella; se i suoi giorni non la reg
 ### 10.6 Che cosa si scrive nello schema di oggi
 | Si scrive | Non si scrive (resta nella guida) |
 |---|---|
-| Esercizi, ordine, serie, un numero di ripetizioni, un recupero sulla griglia di 30 | Un carico (mai) |
+| Esercizi, ordine, serie, un intervallo di ripetizioni (dal 21/12), un recupero sulla griglia di 30, un RIR o il cedimento dove serve (dal 21/12) | Un carico (mai) |
 | Il giorno di ogni scheda | Ripetizioni diverse fra le serie (piramidi, serie di testa con serie a scalare) |
 | Una nota per esercizio (un'indicazione tecnica: tempo, serie di avvicinamento, superserie) | Pause dentro la serie (cluster) |
-| Il `why` della scheda | Un RIR come campo (e nelle note non si scrive «ripetizioni in riserva»: regola K) |
+| Il `why` della scheda | Nelle note «ripetizioni in riserva» (regola K): il RIR ha il suo campo dal 21/12 |
 | Schede diverse nella stessa settimana (ondulata giornaliera) | La variazione fra le settimane (blocchi): le schede restano, cambiano i carichi |
 
 ---

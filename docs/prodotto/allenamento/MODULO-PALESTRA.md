@@ -227,6 +227,12 @@ Quello che ha scritto o detto su questa scheda viene subito dopo la sicurezza (p
 
 Le tecniche che lo schema non sa scrivere (piramidi, serie a scalare, cluster, BFR) non si propongono. Drop set e rest-pause solo come nota sull'ultima serie di un isolamento, per L3+.
 
+| Metodo | Come si scrive | Quando | Livello min. |
+|---|---|---|---|
+| **Eccentriche lente** | Nota: «scendi in 3-4 secondi» | Rientro, tendini, femorali (il Nordic curl del catalogo, 2-3 × 4-6) | L1 |
+| **Isometrie** | Un esercizio `secs` (plank, wall sit, tenute a un angolo), 2-4 × 20-45" | Core, rientro, chi ha la pressione alta | L0 |
+| **Superserie dello stesso muscolo** | Due esercizi della stessa zona di fila e una nota; recupero dopo la coppia | Massa con poco tempo, mai sui fondamentali con il bilanciere | L3 |
+
 **Luogo:**
 
 | Luogo | Principali |

@@ -59,10 +59,11 @@ public class PlanProposals {
      * @param ownDays i giorni in cui scrive questo piano: nel calendario le sue sedute sono accese, quelle che c'erano già
      *                spente (29/11, Luca: «non c'è il rischio che confondi quelle sedute che già ci sono con le sedute che
      *                avrebbe dovuto inserire il piano?»)
+     * @param runMethod the method its runs follow (21/12, {@link RunMethod}), said in «Cosa ho capito»; null without running
      */
     public record Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks,
             List<String> gymsInARow, List<PlannedSessionService.MonthGrid> months, int laterMonths,
-            java.util.Set<java.time.LocalDate> ownDays, Beside beside, List<RunCard> runCards) {
+            java.util.Set<java.time.LocalDate> ownDays, Beside beside, List<RunCard> runCards, RunMethod runMethod) {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public Proposal {
             runCards = runCards == null ? List.of() : List.copyOf(runCards);
@@ -71,6 +72,13 @@ public class PlanProposals {
             gymsInARow = gymsInARow == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(gymsInARow));
             months = months == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(months));
             weeks = weeks == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(weeks));
+        }
+
+        /** Without the running method (before 21/12). */
+        public Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks, List<String> gymsInARow,
+                List<PlannedSessionService.MonthGrid> months, int laterMonths, java.util.Set<java.time.LocalDate> ownDays,
+                Beside beside, List<RunCard> runCards) {
+            this(outcome, plan, weeks, gymsInARow, months, laterMonths, ownDays, beside, runCards, null);
         }
 
         public Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks) {
@@ -547,7 +555,7 @@ public class PlanProposals {
                     : Beside.of(cycle.isBesideOthers(), !cycle.isOfSchedules() && !merged, outcome.alongside(), locale);
             return new Proposal(outcome, book.card(userId, outcome.planId(), locale).orElse(null), List.copyOf(weeks),
                     gymsInARow(rows, locale), List.copyOf(months), later, java.util.Set.copyOf(days), beside,
-                    runCards(userId, rows, starts, locale));
+                    runCards(userId, rows, starts, locale), calendar.runMethodOf(userId, outcome.planId()));
         });
     }
 

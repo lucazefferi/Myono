@@ -12,9 +12,10 @@ import app.myono.model.SportType;
 /**
  * The training guide the model reads: {@code docs/prodotto/allenamento/CORE.md} with {@code MODULO-CORSA.md} when it reads
  * the plan's box (20/12, Luca: «il nucleo (CORE.md) e il modulo della corsa (MODULO-CORSA.md) devono entrare nel suo
- * prompt»), and with {@code MODULO-PALESTRA.md} when it designs gym cards (21/12: the module took the place of the rules
- * written in Java). Put in the jar by the build ({@code pom.xml}, under {@code guida/}) and never copied, so the text the
- * team edits is the text the model reads.
+ * prompt»), with {@code MODULO-PALESTRA.md} when it designs gym cards (21/12: the module took the place of the rules
+ * written in Java), and the running module again when it writes a run card ({@link RunDesigner}, 21/12). Put in the jar
+ * by the build ({@code pom.xml}, under {@code guida/}) and never copied, so the text the team edits is the text the model
+ * reads.
  *
  * <p>Read once, when the class loads, and {@link PlanNoteReader} and {@link GymDesigner} load it at start-up: a jar without
  * them does not start, rather than send a prompt without the guide.
@@ -58,6 +59,21 @@ public final class TrainingGuide {
                 rules_applied, warnings, the tone) is not for you: your answer is only the JSON asked after the guide.
 
                 """ + CORE.strip() + "\n\n" + RUNNING.strip() + "\n\nEND OF THE GUIDE.\n\n";
+    }
+
+    /**
+     * The core and the running module for a single run card (21/12): the sessions, their limits and the athlete's level
+     * come from the guide, while the zones stay names and the answer stays the JSON asked before it.
+     */
+    static String runCard() {
+        return """
+
+                MYONO'S RUNNING GUIDE - the head coach's rules. Build the session by them: its catalogue of sessions,
+                the limits of a single session and of the athlete's level, the method that suits them. The core's safety
+                section always applies. Its sections on the output (a JSON plan, rules_applied, warnings, paces or heart
+                rates) are not for you: name the zones listed above and answer only with the JSON asked above.
+
+                """ + CORE.strip() + "\n\n" + RUNNING.strip() + "\n\nEND OF THE GUIDE.\n";
     }
 
     /**
