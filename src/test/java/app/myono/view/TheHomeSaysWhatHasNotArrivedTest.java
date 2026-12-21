@@ -95,8 +95,10 @@ class TheHomeSaysWhatHasNotArrivedTest {
     void theEmptySleepTileFollowsTheSleep() {
         String noNight = hero(steps(4200), null, new DailyEnergy(232, false, 353));
         assertThat(noNight.split("tile tile-small is-empty", -1)).as("il sonno vuoto, i passi no").hasSize(2);
-        String noSteps = hero(null, night(TODAY), new DailyEnergy(232, false, 353));
-        assertThat(noSteps.split(">Sonno<", -1)).as("una casella del sonno sola").hasSize(2);
+        String noSteps = hero(null, night(TODAY), new DailyEnergy(232, false, 353))
+                .replaceAll("(?s)<dialog class=\"checkin-dialog\" id=\"condizione\".*?</dialog>", "");
+        assertThat(noSteps.split(">Sonno<", -1)).as("una casella del sonno sola, fuori dal foglio della condizione")
+                .hasSize(2);
     }
 
     /** La riga nel colore di dettaglio della tavolozza, come chiesto («un testo color dettaglio»), non nell'accento. */
