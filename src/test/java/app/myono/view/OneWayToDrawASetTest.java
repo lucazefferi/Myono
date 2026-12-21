@@ -111,8 +111,10 @@ class OneWayToDrawASetTest {
                 "div.plan-create-set-block", "div.plan-create-set-list",
                 "div.session-grid.session-grid-kg.plan-create-set-row", "input.session-box");
 
+        // Since 21/12 the workout's boxes hold the numbers alone (the mock B, Luca: «sotto solo i numeri nei box»): the plan's
+        // figure is not drawn above them, so the number sits in the middle there too.
         assertThat(sheet.winner(tracker, "padding-top", Cascade.Context.PHONE).value())
-                .as("il tracker lascia il posto al piano").isEqualTo("16px");
+                .as("il tracker non ha piu' il piano sopra la scatola").isIn("0", "0px");
         for (List<Cascade.El> box : List.of(plan, wizard)) {
             Cascade.Winner top = sheet.winner(box, "padding-top", Cascade.Context.PHONE);
             assertThat(top.value()).as("vince «%s»", top.selector()).isIn("0", "0px");

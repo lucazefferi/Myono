@@ -59,12 +59,27 @@ class AnAddedExerciseGrowsSetBySetTest {
     }
 
     @Test
+    @DisplayName("«Copia serie precedente» ripete ripetute, chili e recupero dell'ultima, da spuntare")
+    void aCopiedSetRepeatsTheLastOne() {
+        WorkoutExerciseLog exercise = added();
+        exercise.getSets().get(0).update("8", new java.math.BigDecimal("60"), (short) 90);
+
+        assertThat(service.addSet(athlete, sessionId, exercise.getId(), true)).isTrue();
+
+        WorkoutSetLog copy = exercise.getSets().get(1);
+        assertThat(copy.getReps()).isEqualTo("8");
+        assertThat(copy.getWeightKg()).isEqualByComparingTo("60");
+        assertThat(copy.getRestSeconds()).isEqualTo((short) 90);
+        assertThat(copy.isCompleted()).isFalse();
+    }
+
+    @Test
     @DisplayName("«+ Aggiungi serie» mette in fondo una serie vuota, senza piano e non spuntata")
     void aSetIsAddedEmptyAtTheEnd() {
         WorkoutExerciseLog exercise = added();
 
-        assertThat(service.addSet(athlete, sessionId, exercise.getId())).isTrue();
-        assertThat(service.addSet(athlete, sessionId, exercise.getId())).isTrue();
+        assertThat(service.addSet(athlete, sessionId, exercise.getId(), false)).isTrue();
+        assertThat(service.addSet(athlete, sessionId, exercise.getId(), false)).isTrue();
 
         assertThat(exercise.getSets()).hasSize(3);
         WorkoutSetLog last = exercise.getSets().get(2);
@@ -79,10 +94,10 @@ class AnAddedExerciseGrowsSetBySetTest {
     void notPastTheCeiling() {
         WorkoutExerciseLog exercise = added();
         for (int i = 1; i < WorkoutSessionService.MAX_SETS_PER_EXERCISE; i++) {
-            assertThat(service.addSet(athlete, sessionId, exercise.getId())).isTrue();
+            assertThat(service.addSet(athlete, sessionId, exercise.getId(), false)).isTrue();
         }
 
-        assertThat(service.addSet(athlete, sessionId, exercise.getId())).isFalse();
+        assertThat(service.addSet(athlete, sessionId, exercise.getId(), false)).isFalse();
         assertThat(exercise.getSets()).hasSize(WorkoutSessionService.MAX_SETS_PER_EXERCISE);
     }
 
@@ -91,12 +106,12 @@ class AnAddedExerciseGrowsSetBySetTest {
     void anyExerciseOfAnOpenWorkout() {
         WorkoutExerciseLog planned = session.addExercise(UUID.randomUUID(), UUID.randomUUID(), "Panca piana");
         planned.addSet(UUID.randomUUID(), "8", new BigDecimal("60"), (short) 90);
-        assertThat(service.addSet(athlete, sessionId, planned.getId())).isTrue();
+        assertThat(service.addSet(athlete, sessionId, planned.getId(), false)).isTrue();
         assertThat(planned.getSets()).hasSize(2);
 
         WorkoutExerciseLog exercise = added();
         session.finish();
-        assertThat(service.addSet(athlete, sessionId, exercise.getId())).isFalse();
+        assertThat(service.addSet(athlete, sessionId, exercise.getId(), false)).isFalse();
     }
 
     @Test
@@ -104,7 +119,7 @@ class AnAddedExerciseGrowsSetBySetTest {
     void notSomebodyElses() {
         WorkoutExerciseLog exercise = added();
 
-        assertThat(service.addSet(UUID.randomUUID(), sessionId, exercise.getId())).isFalse();
+        assertThat(service.addSet(UUID.randomUUID(), sessionId, exercise.getId(), false)).isFalse();
         assertThat(exercise.getSets()).hasSize(1);
     }
 }

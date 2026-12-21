@@ -77,6 +77,10 @@ public class TrainingPlanExercise {
     @Column(name = "single_limb", nullable = false)
     private boolean singleLimb;
 
+    /** How hard it is pushed (V298, 21/12): null no target, 0 to failure («CED»), 1 to 5 repetitions in reserve («RIR»). */
+    @Column(name = "effort")
+    private Short effort;
+
     /**
      * Che cosa carica, letto dal nome una volta sola ({@code ExerciseReader}). Null finché non è
      * stato letto: chi lo legge lo tratta come sconosciuto, non come leggero.
@@ -369,6 +373,15 @@ public class TrainingPlanExercise {
 
     public String getMuscle() {
         return muscle;
+    }
+
+    public Short getEffort() {
+        return effort;
+    }
+
+    /** The target of the card's coach or of the athlete; anything outside 0 to 5 is no target. */
+    public void effort(Short effort) {
+        this.effort = Effort.valid(effort);
     }
 
     public boolean isSingleLimb() {

@@ -80,7 +80,7 @@ class KeepItForNextTimeTest {
 
     /** Una serie in piu' sulla panca, scritta 6 × 80 e spuntata. */
     private WorkoutSetLog aFourthSetDone() {
-        assertThat(service.addSet(athlete, sessionId, todayBench.getId())).isTrue();
+        assertThat(service.addSet(athlete, sessionId, todayBench.getId(), false)).isTrue();
         WorkoutSetLog extra = todayBench.getSets().get(1);
         extra.update("6", new BigDecimal("80"), (short) 90);
         extra.toggle();
@@ -93,7 +93,7 @@ class KeepItForNextTimeTest {
     void anAddedSetOffersToKeep() {
         assertThat(todayBench.offersToKeep()).as("niente di nuovo, niente riga").isFalse();
 
-        service.addSet(athlete, sessionId, todayBench.getId());
+        service.addSet(athlete, sessionId, todayBench.getId(), false);
 
         assertThat(todayBench.getSets().get(1).isAddedDuringSession()).isTrue();
         assertThat(todayBench.getSets().get(0).isAddedDuringSession()).isFalse();
@@ -126,7 +126,7 @@ class KeepItForNextTimeTest {
     @Test
     @DisplayName("spuntata ma la serie non e' fatta: non entra, come per i carichi")
     void aSetNotDoneIsNotKept() {
-        service.addSet(athlete, sessionId, todayBench.getId());
+        service.addSet(athlete, sessionId, todayBench.getId(), false);
         service.keepInPlan(athlete, sessionId, todayBench.getId(), true);
 
         service.finish(athlete, sessionId);
@@ -139,7 +139,7 @@ class KeepItForNextTimeTest {
     void aKeptExerciseJoinsTheSchedule() {
         UUID id = service.addExercise(athlete, sessionId).orElseThrow();
         WorkoutExerciseLog curl = session.exercise(id).orElseThrow();
-        service.addSet(athlete, sessionId, id);
+        service.addSet(athlete, sessionId, id, false);
         curl.rename("Curl");
         curl.getSets().get(0).update("12", new BigDecimal("10"), (short) 60);
         curl.getSets().get(0).toggle();

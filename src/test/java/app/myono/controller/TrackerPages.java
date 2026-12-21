@@ -130,6 +130,12 @@ final class TrackerPages {
                 null, null, "1", null, null, Map.of("addSet", "1"), htmx ? "true" : null, model, flash, response));
     }
 
+    /** «Copia serie precedente» (21/12): the same form, with {@code addSet=copy}. */
+    Answer copySet(UUID sessionId, UUID exerciseId) {
+        return answer((model, flash, response) -> controller.saveExercise(sessionId, exerciseId, null,
+                null, null, "copy", null, null, Map.of("addSet", "copy"), "true", model, flash, response));
+    }
+
     /** Una risposta alla sostituzione dell'ultima volta ({@code take}, {@code no}, {@code today}, {@code forever}). */
     Answer pastSwap(UUID sessionId, UUID exerciseId, String answer, String key) {
         return answer((model, flash, response) -> controller.pastSwap(sessionId, exerciseId, answer, key, "true", model,

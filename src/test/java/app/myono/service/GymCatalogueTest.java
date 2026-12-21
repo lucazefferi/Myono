@@ -125,6 +125,63 @@ class GymCatalogueTest {
         }
     }
 
+    /**
+     * Luca, 21/12: <i>«Preferenze utente prima della sicurezza se atleta esperto/ amatore esperto, da lui cosa vuole e non vuole
+     * fare»</i>, <i>«Anche dolore e referti»</i>, <i>«Avanzato ed esperto»</i>. With a knee at 7 the squat leaves the catalogue;
+     * the expert who asked for it gets it back, and nothing else of the knee.
+     */
+    @Test
+    @DisplayName("un atleta avanzato o esperto riceve l'esercizio che ha chiesto anche con un dolore forte; un amatore no")
+    void anExpertGetsWhatTheyAskedPastThePain() {
+        java.util.UUID athlete = java.util.UUID.randomUUID();
+        app.myono.repository.PainReportRepository pains = org.mockito.Mockito.mock(
+                app.myono.repository.PainReportRepository.class);
+        HistoryAndRecordsService history = org.mockito.Mockito.mock(HistoryAndRecordsService.class);
+        AthleteClock clock = org.mockito.Mockito.mock(AthleteClock.class);
+        app.myono.repository.UserDisciplineRepository disciplines = org.mockito.Mockito.mock(
+                app.myono.repository.UserDisciplineRepository.class);
+        java.time.LocalDate today = java.time.LocalDate.of(2026, 12, 21);
+        org.mockito.Mockito.when(clock.today(athlete)).thenReturn(today);
+        org.mockito.Mockito.when(pains.openFor(athlete)).thenReturn(List.of(new app.myono.repository.PainReportRepository
+                .PainReport(BodyArea.KNEE, BodyArea.Side.RIGHT, 7, today, null)));
+        GymCatalogue catalogue = new GymCatalogue(new ExerciseCatalog(app.myono.TestJson.mapper()), pains, history, clock);
+        catalogue.setDisciplines(disciplines);
+        Set<String> asked = Set.of("Barbell_Squat");
+
+        for (app.myono.model.Experience band : app.myono.model.Experience.values()) {
+            org.mockito.Mockito.when(disciplines.findFor(athlete)).thenReturn(List.of(new app.myono.dto.AthleteDiscipline(
+                    app.myono.model.SportType.STRENGTH, null, 3, new app.myono.dto.AthleteDiscipline.Level(null, null,
+                            null, null, null, null, null, null, null, band))));
+            GymCatalogue.Allowed allowed = catalogue.allowedFor(athlete, GymPlace.FULL_GYM, asked);
+            boolean expert = GymCatalogue.ASKS_FIRST.contains(band);
+            assertThat(ids(allowed).contains("Barbell_Squat")).as("lo squat chiesto, " + band).isEqualTo(expert);
+            assertThat(allowed.expert()).as(band.name()).isEqualTo(expert);
+            assertThat(ids(allowed)).as("la pressa non l'ha chiesta").doesNotContain("Leg_Press");
+        }
+        assertThat(GymCatalogue.ASKS_FIRST).containsExactlyInAnyOrder(app.myono.model.Experience.TWO_TO_FOUR,
+                app.myono.model.Experience.OVER_FIVE);
+    }
+
+    /**
+     * Luca, 21/12: the gym's pain bands for every discipline. The guide's core and gym module say them to the model, and
+     * {@link GymCatalogue} applies them: if one moves without the other, the coach and the catalogue disagree.
+     */
+    @Test
+    @DisplayName("le fasce del dolore della guida, nel nucleo e nel modulo, sono quelle che il catalogo applica")
+    void theGuidesPainBandsAreTheCatalogues() throws java.io.IOException {
+        String core = java.nio.file.Files.readString(java.nio.file.Path.of("docs/prodotto/allenamento/CORE.md"));
+        String gym = java.nio.file.Files.readString(java.nio.file.Path.of("docs/prodotto/allenamento/MODULO-PALESTRA.md"));
+        int moderate = GymCatalogue.MODERATE_FROM;
+        int severe = GymCatalogue.SEVERE_FROM;
+        String light = "1-" + (moderate - 1);
+        String middle = moderate + "-" + (severe - 1);
+
+        assertThat(core).contains("| Dolore " + light + "/10").contains("| Dolore " + middle + "/10")
+                .contains("| Dolore ≥ " + severe + "/10");
+        assertThat(gym).contains("| " + light + " |").contains("| " + middle + ", o un infortunio che limita |")
+                .contains("| ≥ " + severe + " |");
+    }
+
     @Test
     @DisplayName("una spalla che fa male toglie il lavoro sopra la testa, e solo quello")
     void aSoreShoulderRemovesTheOverheadWork() {

@@ -144,15 +144,15 @@ class AConcludedExerciseIsReadOnlyTest {
         tickAll(squat);
         assertThat(squat.isConcluded()).isTrue();
 
-        assertThat(service.addSet(UUID.randomUUID(), sessionId, squat.getId())).as("non d'altri").isFalse();
-        assertThat(service.addSet(athlete, sessionId, squat.getId())).isTrue();
+        assertThat(service.addSet(UUID.randomUUID(), sessionId, squat.getId(), false)).as("non d'altri").isFalse();
+        assertThat(service.addSet(athlete, sessionId, squat.getId(), false)).isTrue();
         assertThat(squat.getSets()).hasSize(2);
         assertThat(squat.isConcluded()).as("la serie nuova non e' spuntata: non e' piu' finito").isFalse();
 
         tick(squat, 1);
         assertThat(squat.isConcluded()).as("spuntata la nuova, di nuovo concluso").isTrue();
         session.finish();
-        assertThat(service.addSet(athlete, sessionId, squat.getId())).as("a seduta chiusa no").isFalse();
+        assertThat(service.addSet(athlete, sessionId, squat.getId(), false)).as("a seduta chiusa no").isFalse();
         assertThat(squat.getSets()).hasSize(2);
     }
 

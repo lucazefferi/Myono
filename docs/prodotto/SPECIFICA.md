@@ -882,18 +882,18 @@ informativo senza vendor lock-in.
 > tratteggiate se mancano, ognuna con una parola. Sempre senza numeri. Sostituisce le frasi della v4.839 (`docs/DECISIONI.md`,
 > 2026-12-21 (3)).
 
-> **[v4.847] (2026-12-21)** **Un pasto detto in chat lo propone il server**: a «ho mangiato un panino» (o «registra che ho
+> **[v4.849] (2026-12-21)** **Un pasto detto in chat lo propone il server**: a «ho mangiato un panino» (o «registra che ho
 > mangiato…», «registra il pasto: …») la chat risponde «Registro «un panino» nel monitor nutrizionale?» con «Registra un pasto»,
 > che apre il foglio del pasto con le parole già nella casella; si manda da lì. Niente modello e niente spesa. Una domanda con un
 > pasto dentro va al coach com'era. Sostituisce il coach che rispondeva da sé, e diceva di aver aggiunto un pasto che non poteva
-> aggiungere (DECISIONI 2026-12-21 (9)).
+> aggiungere (DECISIONI 2026-12-21 (11)).
 
-> **[v4.846] (2026-12-21)** **Una proposta aperta in chat non ferma più la chat vocale**: una frase detta che non risponde alla
+> **[v4.848] (2026-12-21)** **Una proposta aperta in chat non ferma più la chat vocale**: una frase detta che non risponde alla
 > proposta la lascia, come una scritta, e ha la sua risposta; solo un «sì», un «no», un numero o «passato» detti a voce si
 > fermano, con la frase che dice di usare i bottoni. Sostituisce il turno a voce che si fermava sempre (dal 25/11). **E la
 > casella della chat ha il suo microfono**, accanto alla freccia (la fila è foto, chat vocale, microfono, freccia): detta
 > nella casella e manda la freccia
-> (DECISIONI 2026-12-21 (8)).
+> (DECISIONI 2026-12-21 (10)).
 
 > **[v4.845] (2026-12-21)** **In Bento la linea di «Bruciate oggi» si disegna da sinistra all'arrivo**, come le linee dei
 > sette giorni (prima compariva in dissolvenza); e l'anello della condizione si disegna una volta sola, la tela con la luce,
@@ -2775,8 +2775,9 @@ informativo senza vendor lock-in.
   > lettura a parte - e la settimana in cui le schede cadono. **Il server controlla la risposta**: ogni esercizio è del
   > catalogo permesso, non due volte nella stessa scheda, non fra quelli che l'atleta ha rifiutato; per uno che non va si
   > richiede al modello solo quello, fino a due volte, e quello che non va ancora esce dalla scheda senza una riga
-  > all'atleta (Luca: *«un coach non ti direbbe mai una cosa del genere»*). Le serie sono al più 6, gli esercizi al più 10 per
-  > scheda, i recuperi sulla griglia dei 30 secondi, nessun carico dal modello; una scheda che passa di molto i minuti
+  > all'atleta (Luca: *«un coach non ti direbbe mai una cosa del genere»*). Le serie sono da 2 a 4 e 5 sul primo esercizio, gli
+  > esercizi al più 7 per scheda e 8 da 75 minuti, le ripetizioni a intervallo (dalla [v4.846]; fino ad allora al più 6 serie e
+  > 10 esercizi, e un numero solo), i recuperi sulla griglia dei 30 secondi, nessun carico dal modello; una scheda che passa di molto i minuti
   > chiesti perde gli ultimi esercizi e ne tiene almeno 3; nomi e «come si esegue» vengono dal catalogo, e in fondo al
   > perché c'è la frase fissa del riscaldamento (8 minuti). **Senza il modello non c'è una scheda di ripiego**: se è
   > spento, non risponde o rifiuta, la pagina lo dice e si riprova; la riga «il perché, questa volta, è quello standard» e
@@ -2788,6 +2789,26 @@ informativo senza vendor lock-in.
   > lasciamo la logica di progressione che c'è attualmente»*); l'intensità di ogni esercizio non c'è ancora
   > (`docs/lavoro/DA-FARE.md` §112). Cosa riceve e cosa non fa il modello: `docs/prodotto/MODELLO.md` §6;
   > `docs/DECISIONI.md`, 2026-11-28.
+  > **[v4.847] (2026-12-21)** **Ogni esercizio può dire quanto spingere**: RIR da 1 a 5 (ripetizioni in riserva) o CED (a
+  > cedimento), scelto dal coach solo dove serve, mai il cedimento su squat o stacco col bilanciere; nella scheda «4 × 4-6 ·
+  > RIR 2» e il campo «Quanto spingere» con il «?», nella seduta la pastiglia. **La seduta è il mock B**: una serie per
+  > riga a pillola (fatta nel colore di dettaglio, la prossima con il bordo dell'accento, le altre grigie), il recupero in
+  > secondi in sovrimpressione, dopo «Termina» un'attesa a schermo intero con «Quanto hai spinto?» finché il riepilogo del coach non è pronto,
+  > «Prossima» fra la serie fatta e quella da fare, «Copia serie precedente» sopra «Aggiungi serie», «Rimuovi esercizio» con il
+  > solo contorno rosso, le carte chiuse con la foto piccola e i pallini, la penna accanto al nome di un esercizio
+  > aggiunto. `docs/DECISIONI.md`, 2026-12-21 (4).
+  > **[v4.846] (2026-12-21)** **Le regole delle schede sono la guida della palestra.** Il coach progetta con il nucleo e il
+  > modulo della palestra (`CORE.md` e `MODULO-PALESTRA.md`, così come sono in `docs/prodotto/allenamento/`), al posto delle
+  > regole scritte nel codice, con le risposte di Luca alle 16 differenze: le ripetizioni a intervallo («3 × 8-12», prima si
+  > sale di ripetizioni, poi di carico), il dimagrimento con carichi da forza e ipertrofia, salti progressivi per chi corre,
+  > niente di pesante negli ultimi 7-10 giorni prima di una gara, l'isolamento fino a 120", trazioni e dip 60-90", 180" sotto
+  > le 8 ripetizioni, una zona al giorno con 5-6 sedute, il rematore a 5-6 nella forza, le fasce del dolore 1-2 / 3-5 / 6 e
+  > oltre per tutte le discipline. Il server tiene le serie da 2 a 4 (5 sul primo esercizio) e al più 7 esercizi, 8 da 75
+  > minuti. **Un atleta avanzato o esperto in palestra** (2 anni o più) riceve gli esercizi che nomina o sceglie anche con un
+  > dolore, un infortunio o un referto sulla zona; i segnali d'allarme lo fermano lo stesso. *Fino alla v4.837 le ripetizioni
+  > erano un numero solo, le serie da 1 a 6 e gli esercizi fino a 10, e un dolore toglieva gli esercizi anche a chi li
+  > chiedeva.* Il bersaglio di sforzo nella scheda è deciso e non ancora fatto (prima il mock). `docs/DECISIONI.md`
+  > 2026-12-21 (3).
   > **[v4.110] (2026-10-05)** **Sulla scheda, sotto ogni esercizio collegato al catalogo, «Sostituisci»**: un foglio
   > con fino a quattro esercizi dello stesso movimento **contati allo stesso modo** (ripetizioni, secondi o metri: un
   > plank sostituito con un dead bug restava «30-45"», scan del ramo, 05/10), ognuno con come si esegue, e il comando

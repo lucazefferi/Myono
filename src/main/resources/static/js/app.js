@@ -305,6 +305,34 @@ window.myonoSchermoAcceso = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * The pen beside the name of an exercise added in the workout (21/12).
+ *
+ * Luca, crossing out the name field of a «Palestra libera»: «Elimina quel box e metti penna affianco al nome dell'esercizio
+ * per modificarlo». The field stays in the card, hidden once the exercise has a name; the pen shows it and puts the cursor in
+ * it. The pen sits in the card's head, so its tap must not fold the card.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  document.addEventListener('click', function (event) {
+    var pen = event.target.closest ? event.target.closest('[data-rename-open]') : null;
+    if (!pen) return;
+    event.preventDefault();
+    event.stopPropagation();
+    var field = document.getElementById(pen.getAttribute('aria-controls'));
+    if (!field) return;
+    var card = pen.closest('details');
+    if (card) card.open = true;
+    field.hidden = false;
+    var input = field.querySelector('input[name="name"]');
+    if (input) {
+      input.focus();
+      input.select();
+    }
+  }, true);
+})();
+
+/* ---------------------------------------------------------------------------
  * Un numero apre lo storico (10/12).
  *
  * Davide: «Toccare una qualsiasi dei valori in box alimentare apre storico alimentazione». La testata delle calorie e i tre
@@ -8020,8 +8048,19 @@ window.myonoDito = (function () {
       name.textContent = typed || fallback;
     }
     if (sets) {
-      sets.textContent = setCountText(form, setRows(exercise).length);
+      sets.textContent = setGlance(form, exercise);
     }
+  }
+
+  // «4 × 4-6» when every set has the same repetitions, as the server writes it (ScannedExercise.glance); else «4 serie».
+  function setGlance(form, exercise) {
+    var rows = setRows(exercise);
+    var reps = rows.map(function (row) {
+      var field = row.querySelector('input[name$=".reps"]');
+      return field ? field.value.trim() : '';
+    });
+    var same = reps.length > 0 && reps[0] !== '' && reps.every(function (one) { return one === reps[0]; });
+    return same ? rows.length + ' \u00d7 ' + reps[0] : setCountText(form, rows.length);
   }
 
   function wireAccordion(form, exercise) {
@@ -8055,6 +8094,8 @@ window.myonoDito = (function () {
       if (single) single.name = 'exercises[' + exerciseIndex + '].singleLimb';
       var marker = exercise.querySelector('[data-single-limb-marker]');
       if (marker) marker.name = '_exercises[' + exerciseIndex + '].singleLimb';
+      var effort = exercise.querySelector('[data-effort-field]');
+      if (effort) effort.name = 'exercises[' + exerciseIndex + '].effort';
 
       // Per marcatore e non per inputmode: la riga ha tre campi da quando ci sono anche le
       // ripetizioni, e distinguerli per "decimal" contro "numeric" era gia' un indovinello - il
@@ -8387,10 +8428,34 @@ window.myonoDito = (function () {
 
   document.addEventListener('input', function (event) {
     var field = event.target;
-    if (!field.matches || !field.matches('.plan-create-exercise-name input')) return;
+    if (!field.matches || !field.matches('.plan-create-exercise-name input, input[name$=".reps"]')) return;
     var form = field.closest('[data-plan-create-wizard]');
     var exercise = field.closest('[data-plan-create-exercise-row]');
     if (form && exercise) updateSummary(form, exercise);
+  });
+
+  // «Quanto spingere» (21/12): the open card's «· RIR 2» and the sentence under «?» follow the value chosen.
+  document.addEventListener('change', function (event) {
+    var field = event.target;
+    if (!field.matches || !field.matches('[data-effort-field]')) return;
+    var exercise = field.closest('[data-plan-create-exercise-row]');
+    var value = field.value;
+    var failure = value === '0';
+    var label = value === '' ? '' : (failure ? field.getAttribute('data-effort-failure')
+        : (field.getAttribute('data-effort-rir') || '').replace('{n}', value));
+    var summary = exercise && exercise.querySelector('[data-plan-create-summary-effort]');
+    if (summary) summary.textContent = label ? ' \u00b7 ' + label : '';
+    var why = exercise && exercise.querySelector('[data-effort-why]');
+    if (why) {
+      why.classList.toggle('is-empty', value === '');
+      var what = why.querySelector('[data-effort-what]');
+      var help = why.querySelector('[data-effort-help]');
+      if (what) what.textContent = field.getAttribute(failure ? 'data-effort-failure-what' : 'data-effort-rir-what');
+      if (help) help.textContent = failure ? field.getAttribute('data-effort-failure-help')
+          : (field.getAttribute('data-effort-rir-help') || '').replace('{n}', value || '2');
+    }
+    var box = field.closest('.plan-create-effort');
+    if (box) box.classList.toggle('is-empty', value === '');
   });
 
   document.addEventListener('click', function (event) {
@@ -9273,14 +9338,29 @@ window.myonoDito = (function () {
 
   var battito = null;   // il setInterval, uno solo
   var finisceA = 0;     // l'istante in cui il recupero e' finito
-  var totale = 0;       // secondi di recupero, che il +30 fa crescere
+  var totale = 0;       // secondi di recupero, che il +15 fa crescere
+  var poiSchema = pillola.dataset.restThen || '';
 
-  // m:ss. Sopra i dieci minuti non si va - il campo del recupero ha max="3600" - ma se ci si va il
-  // formato regge lo stesso.
-  function orologio(secondi) {
-    var m = Math.floor(secondi / 60);
-    var s = Math.floor(secondi % 60);
-    return m + ':' + (s < 10 ? '0' : '') + s;
+  /*
+   * What comes after this rest (21/12, the mock B: «Recupero · Poi: squat, serie 4»): the next set of the same exercise, or
+   * the first set still to do of the exercises after it. Null at the end of the workout, or on a session of blocks.
+   */
+  function dopo(modulo, premuto) {
+    if (!modulo || !poiSchema || !modulo.matches('form.session-exercise-form')) {
+      return null;
+    }
+    var moduli = Array.prototype.slice.call(document.querySelectorAll('form.session-exercise-form'));
+    for (var i = moduli.indexOf(modulo); i >= 0 && i < moduli.length; i++) {
+      var spunte = moduli[i].querySelectorAll('button[name="toggle"][aria-pressed="false"]');
+      for (var j = 0; j < spunte.length; j++) {
+        if (spunte[j] === premuto || (i === moduli.indexOf(modulo)
+            && parseInt(spunte[j].dataset.setN, 10) < parseInt(premuto.dataset.setN, 10))) {
+          continue;
+        }
+        return poiSchema.replace('{name}', moduli[i].dataset.exerciseName || '').replace('{n}', spunte[j].dataset.setN);
+      }
+    }
+    return null;
   }
 
   /*
@@ -9317,7 +9397,8 @@ window.myonoDito = (function () {
     var restano = Math.max(0, finisceA - Date.now()) / 1000;
     var mostrati = Math.min(totale, restano);
     if (quanto) {
-      quanto.textContent = orologio(Math.ceil(mostrati));
+      // In seconds (21/12, Luca: «il riposo deve essere in secondi, non in minuti»), as the boxes say it.
+      quanto.textContent = String(Math.ceil(mostrati));
     }
     if (anello) {
       anello.style.setProperty('--rest-progress', totale > 0 ? (mostrati / totale) : 0);
@@ -9349,7 +9430,7 @@ window.myonoDito = (function () {
     }
   }
 
-  function parti(secondi, quantesima, nome, schemaSuo, poi) {
+  function parti(secondi, quantesima, nome, schemaSuo, poi, seguente) {
     if (!(secondi > 0)) {
       return;
     }
@@ -9361,12 +9442,16 @@ window.myonoDito = (function () {
     pillola.classList.remove('is-done');
     // Il nome dell'esercizio nell'occhiello, la serie accanto al tempo. Dove il nome non c'e'
     // resta la parola generica: una pillola con l'occhiello vuoto si legge come un difetto.
+    // «Recupero» over what comes next, when the next set is known (21/12); otherwise the exercise's name over its set.
     if (quale) {
-      quale.textContent = nome || etichetta;
+      quale.textContent = seguente && !poi ? etichetta : (nome || etichetta);
     }
     if (serie) {
       var forma = schemaSuo || schema;
       serie.textContent = (quantesima && forma) ? forma.replace('{0}', quantesima) : '';
+      if (seguente) {
+        serie.textContent = seguente;
+      }
       // One arm or one leg at a time (10/12): after the first side the pill says which side comes next.
       if (poi) {
         serie.textContent = poi;
@@ -9415,7 +9500,7 @@ window.myonoDito = (function () {
       return;
     }
     parti(secondi, premuto.dataset.setN, modulo ? modulo.dataset.exerciseName : null,
-      modulo ? modulo.dataset.restPattern : null, premuto.dataset.restThen);
+      modulo ? modulo.dataset.restPattern : null, premuto.dataset.restThen, dopo(modulo, premuto));
   }, true);
 
   /*
@@ -9458,8 +9543,9 @@ window.myonoDito = (function () {
     if (piu) {
       // Il totale cresce insieme alla scadenza, o l'anello si troverebbe a disegnare piu' di un
       // giro e resterebbe pieno finche' il sovrappiu' non e' passato.
-      finisceA += 30000;
-      totale += 30;
+      // +15 (21/12, the mock B): a rest is set in seconds, and thirty was a step too long to fine-tune it.
+      finisceA += 15000;
+      totale += 15;
       ricorda();
       pillola.classList.remove('is-done');
       if (!battito) {

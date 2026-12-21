@@ -108,9 +108,9 @@ class ConcludeAnExerciseTest {
         String form = TemplatePages.element(card, "id=\"exercise-form-" + squat.id() + "\"");
         assertThat(form.split("class=\"session-box\"", -1)).hasSize(10);
         assertThat(form.split("readonly=\"readonly\"", -1)).as("le nove scatole, tutte").hasSize(10);
-        assertThat(form.split("class=\"plan-tick\"", -1)).hasSize(4);
+        assertThat(form.split("class=\"plan-tick[ \"]", -1)).hasSize(4);
         // Luca, 24/10: «Se tolgo una spunta si riapre». Le spunte restano accese.
-        for (String tick : form.split("class=\"plan-tick\"", -1)) {
+        for (String tick : form.split("class=\"plan-tick[ \"]", -1)) {
             assertThat(tick.substring(0, Math.min(tick.length(), tick.indexOf('>') + 1))).doesNotContain("disabled");
         }
     }

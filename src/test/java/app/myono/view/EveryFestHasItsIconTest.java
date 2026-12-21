@@ -23,15 +23,15 @@ class EveryFestHasItsIconTest {
     }
 
     @Test
-    @DisplayName("ognuna delle quattro feste porta un'icona sua dentro il segno")
+    @DisplayName("il record e la gara portano un'icona loro dentro il segno")
     void fourFestsFourIcons() {
         Set<String> drawings = new HashSet<>();
-        for (String kind : new String[] {"seduta", "record", "settimana", "gara"}) {
+        for (String kind : new String[] {"record", "gara"}) {
             String mark = mark(kind);
             assertThat(mark).as(kind).contains("class=\"fest-mark\"").contains("hidden").contains("<svg");
             drawings.add(mark.substring(mark.indexOf("<svg"), mark.indexOf("</svg>")));
         }
-        assertThat(drawings).as("quattro disegni diversi").hasSize(4);
+        assertThat(drawings).as("due disegni diversi").hasSize(2);
     }
 
     @Test

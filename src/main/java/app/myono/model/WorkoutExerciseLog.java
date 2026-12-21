@@ -273,6 +273,21 @@ public class WorkoutExerciseLog {
     }
 
     /**
+     * «Copia serie precedente» (21/12, Luca): a set added during the workout with the last set's repetitions, load and rest,
+     * not ticked. Like {@link #addEmptySet} it has no plan, so it never reads as performed to plan.
+     */
+    public WorkoutSetLog copyLastSet(UUID id) {
+        if (sets.isEmpty()) {
+            return addEmptySet(id);
+        }
+        WorkoutSetLog last = sets.get(sets.size() - 1);
+        WorkoutSetLog set = new WorkoutSetLog(id, this, nextPosition(), last.getReps(), last.getWeightKg(),
+                last.getRestSeconds(), false);
+        sets.add(set);
+        return set;
+    }
+
+    /**
      * Toglie una serie aggiunta in seduta e non ancora spuntata, e non l'ultima rimasta. Le serie che restano tengono la loro
      * posizione: il numero che si legge è il posto nell'elenco, e la serie nuova prende il massimo più uno.
      *

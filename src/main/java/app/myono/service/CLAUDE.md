@@ -302,10 +302,11 @@ reason, and that the value is derived from those texts rather than written down.
 scale delle sedute, scarico e rientri. Chi cambia `PlanWriter`, `RaceSessions`, `ProgrammeWriter` o `Periodisation` la legge
 prima; dove il codice se ne discosta, il perché va in `docs/DECISIONI.md`, e le regole le decide Davide. **E il nucleo e il modulo
 della corsa sono nel prompt del riquadro di «Nuovo piano»** (`TrainingGuide`, solo per corsa e trail): una superficie nuova che
-li vuole li prende da lì, mai da una copia nel codice, e mette in conto i circa 8.000 token in `LIMITI.md`. **La guida della
-palestra** (21/12, `GUIDA-PALESTRA.md` e `MODULO-PALESTRA.md`) è la base delle regole delle schede, ma le regole restano quelle di
-Davide in `GymRules.TEXT`: chi le cambia legge il §20 della guida, dove le due non coincidono, e il modulo non entra nel prompt di
-`GymDesigner` finché Luca non lo decide.
+li vuole li prende da lì, mai da una copia nel codice, e mette in conto i circa 8.000 token in `LIMITI.md`. **E il nucleo e il modulo
+della palestra sono le regole delle schede** (21/12, `TrainingGuide.gym` nel prompt di `GymDesigner`, circa 10.000 token in
+`LIMITI.md`): una regola o una dose di Davide si scrive in `MODULO-PALESTRA.md`, mai in una copia nel codice; dove la guida
+completa (`GUIDA-PALESTRA.md`) e il modulo non coincidono vale il modulo, e il §20 dice perché. Le fasce del dolore del nucleo e
+del modulo sono quelle di `GymCatalogue` (`GymCatalogueTest.theGuidesPainBandsAreTheCatalogues`).
 
 **Un'eliminazione che chiede l'atleta passa dal Cestino** (20/11, `TrashService`): un allenamento, un pasto, una scheda, il piano
 alimentare si copiano e poi si eliminano come prima, e per trenta giorni si ripristinano. Una strada nuova con cui l'atleta elimina
@@ -622,9 +623,13 @@ il loro `GymBrief` dal 30/11**: con «Nuove» «Nuovo piano» chiede le domande 
 modulo, `readForAPlan`), il brief viaggia nella richiesta (`PlanBookService.Gym.asked`) e `GymBuilder.writeForAPlan` lo
 adatta con `GymBrief.forThePlan(count)` - le volte e i giorni sono quelli del piano, e «Una sola» non c'è; senza risposte
 resta `GymBrief.forAPlan`. **Le regole di
-allenamento stanno in `GymRules.TEXT`**, un testo solo, dato al coach come contesto (*«queste regole devono essere
-mantenute, ma devono essere passate come contesto all'IA che fa la scheda»*): una regola nuova di palestra, o una dose che
-Davide cambia, è una frase lì, non una tabella in Java. **Java toglie e controlla solo fatti, mai giudizi**: prima, dal
+allenamento stanno in `MODULO-PALESTRA.md`** (dal 21/12; fino ad allora in `GymRules.TEXT`), date al coach come contesto con il
+nucleo (`TrainingGuide.gym`; *«queste regole devono essere mantenute, ma devono essere passate come contesto all'IA che fa la
+scheda»*): una regola nuova di palestra, o una dose che Davide cambia, è una frase lì, non una tabella in Java. I numeri che
+devono reggere li tiene `GymCardCheck`: serie da 2 a 4 e 5 sul primo esercizio, al più 7 esercizi e 8 da 75 minuti, le
+ripetizioni a intervallo («8-12»). **E un atleta avanzato o esperto in palestra chiede prima** (21/12, `GymCatalogue.ASKS_FIRST`):
+gli esercizi che nomina o sceglie tornano anche se un dolore, un infortunio o la spalla li toglieva, e una strada nuova che
+filtra il catalogo per un dolore passa da `allowedFor` con gli id chiesti. **Java toglie e controlla solo fatti, mai giudizi**: prima, dal
 catalogo, quello che per l'atleta è impossibile (`GymCatalogue`: il luogo; per un dolore, dal 01/12, ogni esercizio della zona da 6 in su e il solo lavoro pesante da 3 a 5 o
 per un infortunio - le fasce della schermata della seduta, `GymPain.Proposal` -; la spalla; il livello non
 filtra); dopo, sulla risposta, che ogni id sia fra i permessi, una volta per scheda e non fra i rifiutati

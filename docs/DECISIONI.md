@@ -255,8 +255,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-15 (14) — In Bento ogni tessera della Home ha la stessa aria sopra e sotto, il riposo è un divano, e il bordo della scheda corre sotto i cartigli
 - 2026-12-18 (1) — «Myono dice» senza un piano aperto non parla del piano e consiglia di aprirne uno; un titoletto dopo un a capo solo è un paragrafo suo
 - 2026-12-20 (6) — La guida della corsa nel prompt del riquadro di «Nuovo piano», e le sedute dure scritte lì fanno il turno del piano
-- 2026-12-21 (8) — In chat una proposta ignorata non ferma più la chat vocale, e la casella ha il suo microfono
-- 2026-12-21 (9) — Un pasto detto in chat lo propone il server, con «Registra un pasto» e le parole già scritte
+- 2026-12-21 (10) — In chat una proposta ignorata non ferma più la chat vocale, e la casella ha il suo microfono
+- 2026-12-21 (11) — Un pasto detto in chat lo propone il server, con «Registra un pasto» e le parole già scritte
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -701,6 +701,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-21 (1) — Un referto non toglie più una zona dalle schede, e gli esercizi nominati li legge anche il server
 - 2026-12-21 (2) — «Scegli la scheda»: «Palestra libera» solo da «Avvia un'attività», le sagome dei muscoli su ogni scheda salvata e nella scheda aperta, e gli esercizi della scheda aperta più ariosi
 - 2026-12-21 (3) — La condizione: le ripetute al passo dei giri veloci, la corsa pesa almeno metà di un'ora dura, la palestra contata a serie non arriva al tetto; toccando l'anello, cosa ha considerato, a parole
+- 2026-12-21 (8) — Le 16 differenze fra la guida della palestra e le regole di oggi: le risposte di Luca, e il modulo al posto di `GymRules`
+- 2026-12-21 (9) — RIR e CED nella scheda, l'esecuzione come il mock B, e il catalogo che scorre
 
 ### Nutrizione, peso, check-up e salute
 
@@ -63772,8 +63774,117 @@ niente dell'iPhone. Il foglio «Cosa ho considerato», misurato da solo, si apre
 Luca la batteria è gialla, cioè col risparmio energetico, che sull'iPhone tiene lo schermo a 30 fotogrammi al secondo: le
 animazioni lunghe (2-2,5 secondi) si vedono più a scatti. Se resta così anche con la batteria normale, il passo dopo è
 misurare sul telefono vero (Safari collegato al Mac) quale animazione pesa.
+## 2026-12-21 (8) — Le 16 differenze fra la guida della palestra e le regole di oggi: le risposte di Luca, e il modulo al posto di `GymRules`
 
-## 2026-12-21 (8) — In chat una proposta ignorata non ferma più la chat vocale, e la casella ha il suo microfono
+Luca, 21/12, dopo la guida della palestra (`GUIDA-PALESTRA.md`, §20): *«Elencami le 16 differenze con domanda per ognuna a cui
+rispondere direttamente qua»*, poi *«Voglio un box con le 16 domande una dopo l'altra con le opzioni di risposta»*. Le risposte:
+
+| # | Differenza | Risposta | Cosa cambia rispetto a oggi |
+|---|---|---|---|
+| 1 | Ripetizioni: un numero o un intervallo | **intervallo** (3 × 8-12) | rovescia la decisione del 14/10: si sale di ripetizioni fino in cima, poi di carico |
+| 2 | Quanto spingere in ogni serie | **un bersaglio nella scheda** («lasciane 2») | rovescia la regola K, che lo vietava |
+| 3 | Dimagrimento | **come la guida** | carichi da ipertrofia e forza (5-10 sui fondamentali), semmai meno serie; via recuperi brevi e densità |
+| 4 | Una serie sola | **sempre almeno 2** | niente |
+| 5 | Gambe pesanti e sedute dure di corsa | **come oggi** | niente: giorno libero a parte, 2 giorni dopo una seduta dura e 3 prima |
+| 6 | Prima di una gara | **come la guida** | niente di pesante negli ultimi 7-10 giorni, al più una seduta leggera (oggi 14 giorni con una serie in meno) |
+| 7 | Salti per chi corre | **sì, progressivi** | la pliometria entra nella palestra di chi corre |
+| 8 | Over 60 | **come oggi** | niente: niente su una gamba o instabile per principianti e over 60 |
+| 9 | Recuperi nell'isolamento | **fino a 120"** | oggi al massimo 90" |
+| 10 | Rematore | **5-6 nella forza** | oggi mai sotto 8 |
+| 11 | Fasce del dolore | **quella della palestra** (1-2 / 3-5 / 6 e oltre) per tutti | si allinea il §8 di `CORE.md`, che è anche nel prompt della corsa |
+| 12 | Due volte a settimana | **una zona al giorno permessa** con 5-6 sedute | la regola A non chiede più due volte in quel caso |
+| 13 | Trazioni e dip | **60-90"** sempre a corpo libero | via i 120" della regola C |
+| 14 | Recuperi pesanti | **180" per tutto sotto le 8** | via «solo il bilanciere a 6 o meno» |
+| 15 | Serie ed esercizi | **i numeri delle regole** (2-4 serie, 5 sul principale; 6-8 esercizi) | le istruzioni al modello e `GymCardCheck` si allineano |
+| 16 | Le richieste dell'atleta | *«Preferenze utente prima della sicurezza se atleta esperto/amatore esperto, da lui cosa vuole e non vuole fare»* | per chi è esperto, quello che vuole e non vuole fare viene prima delle cautele |
+
+**Nel codice, lo stesso giorno** (Luca: *«Adesso»*). Il modulo della palestra (`MODULO-PALESTRA.md`) ha tutte le regole di
+`GymRules.TEXT` con queste risposte, ed è il prompt delle schede insieme al nucleo (`TrainingGuide.gym`, in `GymDesigner`):
+`GymRules.java` non c'è più, e una regola di palestra si cambia nel modulo. Java tiene i numeri che devono reggere
+(`GymCardCheck`): le serie da 2 a 4 e 5 sul primo esercizio, mai una (4, 15); al più 7 esercizi, 8 da 75 minuti, mai contro
+quelli chiesti o scelti (15); le ripetizioni come le scrive il coach, «8-12» (1: fino a oggi se ne teneva il primo numero; la
+doppia progressione la seduta la faceva già, perché prende il numero più alto come traguardo). Le fasce del dolore di
+`CORE.md`, del modulo e di `GUIDA-CORSA.md` sono quelle che `GymCatalogue` applica, e una prova le tiene insieme (11).
+
+**Il 16, chiarito.** Fin dove: *«Anche dolore e referti»*. Chi: *«Avanzato ed esperto»*, cioè 2 anni o più di palestra, le
+fasce di Obiettivi (`GymCatalogue.ASKS_FIRST`). Gli esercizi che nomina o sceglie tornano nel catalogo anche dove un dolore, un
+infortunio o la spalla li toglievano, e il modello lo sa da una riga (`GymDesigner.EXPERT_FIRST`); vale anche nel nucleo, per
+tutte le discipline. Due cose restano, scelte da Claude: i segnali d'allarme del nucleo (§3) lo fermano lo stesso, e il luogo
+resta un fatto (a casa un bilanciere non c'è).
+
+**Quanto costa.** Le regole di prima erano circa 4.630 token, il nucleo e il modulo sono circa 10.000: 5.400 in più per
+chiamata, circa 0,05 centesimi di dollaro, un decimo dalla cache; una proposta fa da 1 a 8 chiamate (`LIMITI.md`). Prima di
+scriverlo avevo detto circa 2.000 in più: era il modulo di prima, che non aveva tutte le regole di Davide.
+
+**Cosa resta fuori, di proposito.**
+- **Il bersaglio di sforzo nella scheda** (2) chiede un campo e un'interfaccia nuovi: prima il mock. Fino ad allora il modulo
+  dice ancora di non scrivere «ripetizioni in riserva» nelle note.
+- **Lo scarico prima di una gara** (6) è solo nelle regole del modello: il piano, che mette le sedute di palestra con Java, le
+  scrive ancora negli ultimi 7-10 giorni.
+- **Sei esercizi per un principiante o per chi rientra** li dice il modulo; il server ne tiene sette, perché la richiesta non
+  porta il livello.
+- **I recuperi per numero di ripetizioni** li segue il modello; il server tiene la griglia dei 30 secondi e i recuperi chiesti.
+
+**Il primo deploy non è partito.** Il modulo era nel pom e nel Dockerfile, ma non fra le righe `!` di `.dockerignore`: Railway
+non ha costruito l'immagine (`BUILD_IMAGE`, 21/12), mentre ogni build locale era verde perché non passa da Docker. Ora il
+modulo ha la sua riga, e `TheImageGetsTheTrainingGuideTest` chiede che ogni file della guida nel jar sia copiato dal
+Dockerfile e lasciato passare da `.dockerignore`.
+
+## 2026-12-21 (9) — RIR e CED nella scheda, l'esecuzione come il mock B, e il catalogo che scorre
+
+**Cosa mancava.** Dopo le 16 risposte la scheda non diceva quanto spingere un esercizio: 4 × 8 fino al cedimento e 4 × 8
+lasciandone 5 sono allenamenti diversi. Luca: *«Non lasciane due ma RIR»*, *«non deve essere su ogni esercizio, alcuni
+devono essere a cedimento e deve scrivere "CED" con ? che spiega cosa vuol dire la sigla»*. E l'esecuzione: confermato il
+mock B (*«Sì, fai tutti e due»*), la prima versione scritta metteva i pezzi nuovi sopra la pagina vecchia (*«Il tuo mock
+mostra ancora esecuzione vecchia e non questa nuova»*).
+
+**Cosa fa adesso.**
+- **Il bersaglio di ogni esercizio** (`training_plan_exercises.effort`, V298): vuoto, RIR da 1 a 5, o 0 per il cedimento
+  (CED). Lo sceglie il coach (`"rir"` nel contratto di `GymDesigner`), solo dove serve; il server lo tiene solo su un
+  esercizio a ripetizioni e **non accetta mai un cedimento su squat o stacco col bilanciere**: lo porta a RIR 1
+  (`GymCardCheck.exercise`). Nella scheda «4 × 4-6 · RIR 2», e aperta il campo «Quanto spingere» con il «?» che spiega
+  la sigla; nella seduta la pastiglia «RIR 2 ?».
+- **L'esecuzione come il mock B.** La carta in corso ha la foto grande, il nome grande e le pastiglie; un'altra carta
+  aperta a mano la testata corta con «3 × 8-12 · RIR 2» e i pallini; una carta chiusa la foto piccola (Luca: *«Immagini
+  piccole anche qua»*), il nome, la riga sotto e i pallini. **Una serie è una pillola**: ripetizioni, kg e recupero, solo i
+  numeri nelle caselle e RIP · KG · REC una volta sopra; fatta è piena nel colore di dettaglio (*«Le serie chiuse color
+  dettaglio, la prossima accento bordato le altre grigie»*), la prossima ha il bordo dell'accento e il recupero
+  nell'accento, le altre sono grigie; la spunta è tonda, alta come le caselle (48). «Come si fa», «Sostituisci» e
+  «Trend» stanno in fondo alla carta. Il recupero in sovrimpressione: anello più grande con i secondi, «Poi: squat,
+  serie 4» su due righe, «+15» e «Salta».
+- **«Copia serie precedente» accanto ad «Aggiungi serie»** (*«Un comando "Copia serie precedente" che duplica la serie di
+  sopra uguale … Bottoni un po' più belli e intuitivi»*): due bottoni a tessera sotto le serie. La copia ripete
+  ripetute, chili e recupero dell'ultima serie, da spuntare (`WorkoutExerciseLog.copyLastSet`); su un esercizio senza
+  serie fa come «Aggiungi serie». I due bottoni stanno uno sotto l'altro, perché affiancati la scritta andava a capo. **«Rimuovi
+  esercizio»** nella seduta è solo un contorno rosso (*«Non pieno ma solo contorno rosso»*). L'anello del recupero non ha
+  più l'alone (`NoGlowTest`). **Fra la serie fatta e quella da fare c'è uno stacco con «Prossima»** (*«Metti un distacco tra serie
+  conclusa e prossima serie con in mezzo una scritta "prossima"»*); poi più grande, in maiuscolo e in grigio,
+  con lo stesso spazio sopra e sotto. Sulla prima serie no, perché sopra non c'è niente.
+- **Dopo «Termina» si aspetta il coach** (*«Una volta fatto termina allenamento deve far attendere finché la valutazione
+  del coach è pronta e aprire schermata così col resto sotto. Valuta in animazione durante l'attesa»*): mentre il
+  riepilogo si scrive, la carta del riepilogo e di «Quanto hai spinto?» copre lo schermo, con l'animazione delle proposte,
+  «Il coach sta valutando il tuo allenamento» e la scala da toccare; le due barre si fanno da parte. Arrivato il
+  riepilogo, la carta torna al suo posto in cima alla pagina e sotto c'è il resto. Senza script resta com'era: il
+  riepilogo si chiede prima del rimando.
+- **Niente più feste «Allenamento chiuso!» e «Settimana completata!»** (*«allenamento chiuso e settimana completata sono
+  orribili»*): la prima finiva sopra l'attesa del coach, la seconda sulla Home. Restano «Nuovo record!», «Gara fatta!» e
+  «Allenamento completato!», da ridisegnare (mock mandato il 21/12).
+- **La penna accanto al nome** di un esercizio aggiunto in seduta: apre il campo per rinominarlo, che resta nascosto
+  finché l'esercizio ha un nome (*«Elimina quel Box e metti penna affianco al nome dell'esercizio»*).
+- **Il catalogo scorre** (*«Lo scorrimento è una merda»*, con la registrazione di «Aggiungi esercizi»): centinaia di righe
+  con la seconda foto che si alternava all'infinito e una faccia sfumata; il telefono le disegnava in ritardo, le righe
+  restavano vuote e l'elenco saltava. Nell'elenco la foto sta ferma, la riga è piatta e una riga fuori schermo non si
+  disegna (`content-visibility`).
+
+**Cosa cambia rispetto a prima.** Le prove che volevano la spunta quadrata alta 52 e il numero del piano sopra la casella
+valgono ancora fuori dalla seduta (la scheda, la creazione guidata); nella seduta vince il mock confermato. **Le tessere
+delle serie legate** sopra le righe sono state tolte (Luca le ha cancellate sulla cattura: *«Toglilo ti ho detto»*).
+
+**Cosa non si fa.** La casella «Gamba singola» resta nella carta: è l'unico posto dove si sceglie un lato alla volta, e
+toglierla toglierebbe la funzione; la decisione è di Luca. L'anello delle serie nella testata della seduta (mock B) non
+c'è ancora: la testata ha il tempo, «3 / 22 serie» e la barra a trattini.
+
+## 2026-12-21 (10) — In chat una proposta ignorata non ferma più la chat vocale, e la casella ha il suo microfono
 
 **Cosa c'era.** Luca, 21/12, con la v1.32.8: *«Ancora con ste proposte in chat? Non devono bloccare azioni successive. non ho la
 minima idea di quando sia quella proposta che ho ignorato, magari di giorni fa e non la trovo mai più. Inoltre manca il bottone
@@ -63796,9 +63907,9 @@ della correzione.
 
 **Cosa non è fatto, e perché.** Il coach non registra un pasto dalla chat: non ha uno strumento che scrive un pasto, e nella
 stessa conversazione aveva risposto «Ho aggiunto una quota di carboidrati e 50 g di una fonte proteica al riepilogo», che non è
-vero. Era una funzione nuova: Luca l'ha chiesta subito, ed è la 2026-12-21 (9).
+vero. Era una funzione nuova: Luca l'ha chiesta subito, ed è la 2026-12-21 (11).
 
-## 2026-12-21 (9) — Un pasto detto in chat lo propone il server, con «Registra un pasto» e le parole già scritte
+## 2026-12-21 (11) — Un pasto detto in chat lo propone il server, con «Registra un pasto» e le parole già scritte
 
 **Cosa c'era.** A «Registra che ho mangiato due banane e 50 g di proteine in polvere» il coach aveva risposto «Ho aggiunto una
 quota di carboidrati e 50 g di una fonte proteica al riepilogo», con il collegamento «Registra un pasto»: non aveva aggiunto
