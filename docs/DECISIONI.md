@@ -257,6 +257,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-20 (6) — La guida della corsa nel prompt del riquadro di «Nuovo piano», e le sedute dure scritte lì fanno il turno del piano
 - 2026-12-21 (10) — In chat una proposta ignorata non ferma più la chat vocale, e la casella ha il suo microfono
 - 2026-12-21 (11) — Un pasto detto in chat lo propone il server, con «Registra un pasto» e le parole già scritte
+- 2026-12-21 (12) — Un pasto detto in chat insieme ad altro: risponde il coach, e sotto il server propone il pasto
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -63933,3 +63934,24 @@ che un pasto non lo registra lui e che non deve mai dire di averlo fatto. `AMeal
 con i suoi controlli, e l'atleta la fa partire dal foglio, dove vede cosa manda. Un pasto detto dentro una domanda («ho mangiato
 un panino, va bene prima della corsa?») va al coach com'è: lì la domanda conta più del pasto, e il coach può offrire il
 collegamento, che si apre vuoto.
+
+## 2026-12-21 (12) — Un pasto detto in chat insieme ad altro: risponde il coach, e sotto il server propone il pasto
+
+**Cosa c'era.** Con la 2026-12-21 (11) ogni messaggio senza «?» che diceva un pasto aveva solo la frase del server, anche quando
+diceva anche altro: a «ho mangiato una pizza e oggi mi sento gonfio» arrivava «Registro «una pizza e oggi mi sento gonfio» nel
+monitor nutrizionale?», e il coach non rispondeva al resto. Era il dubbio scritto nel rilascio; Luca: *«Risponde il coach e propone
+anche»*.
+
+**Cosa fa adesso.** `MealMention.read` dice il pasto e se il messaggio dice solo quello (`Said.alone`). Il pasto si taglia dove
+comincia un'altra frase: «e», «ma», «poi», «perché», «quindi» o una virgola seguiti da un soggetto o da un verbo («oggi», «mi»,
+«sono», «non», «devo»…), o un punto; «pasta e fagioli» resta un pasto solo, e «… e ho bevuto una birra» resta nel pasto. È da solo
+se prima e dopo ci sono solo saluti, comandi, momenti del giorno e grazie («Ciao, oggi a pranzo ho mangiato un panino, grazie»).
+Da solo, risponde il server come prima, senza il modello. Con altro, il turno va al coach come ogni messaggio, e dopo la sua
+risposta il server scrive nello stesso filo la proposta: «Registro «una pizza» nel monitor nutrizionale?», con «Registra un pasto»
+che apre il foglio con «una pizza» già scritto (`offerTheMealUnder`, che usano le due strade). `AMealSaidInChatIsOfferedTest`
+(`theCoachAnswersAndTheMealIsOffered`) era rossa senza la correzione.
+
+**Cosa non è fatto, e perché.** Una parola che il riconoscitore non conosce davanti al pasto («dopo la corsa ho mangiato un
+panino») manda il turno al coach con la proposta sotto: costa una risposta del modello, ma il caso sbagliato all'opposto era
+lasciare senza risposta quello che l'atleta voleva dire. Una domanda con un pasto dentro resta del coach, senza la proposta, come
+nella (11). Il telefono che ha la chat aperta tace la notifica dei due messaggi; con l'app chiusa ne arrivano due.
