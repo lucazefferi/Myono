@@ -256,6 +256,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-18 (1) — «Myono dice» senza un piano aperto non parla del piano e consiglia di aprirne uno; un titoletto dopo un a capo solo è un paragrafo suo
 - 2026-12-20 (6) — La guida della corsa nel prompt del riquadro di «Nuovo piano», e le sedute dure scritte lì fanno il turno del piano
 - 2026-12-21 (8) — In chat una proposta ignorata non ferma più la chat vocale, e la casella ha il suo microfono
+- 2026-12-21 (9) — Un pasto detto in chat lo propone il server, con «Registra un pasto» e le parole già scritte
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -63795,4 +63796,29 @@ della correzione.
 
 **Cosa non è fatto, e perché.** Il coach non registra un pasto dalla chat: non ha uno strumento che scrive un pasto, e nella
 stessa conversazione aveva risposto «Ho aggiunto una quota di carboidrati e 50 g di una fonte proteica al riepilogo», che non è
-vero. È una funzione nuova, e si decide con Luca se farla adesso o metterla in lista.
+vero. Era una funzione nuova: Luca l'ha chiesta subito, ed è la 2026-12-21 (9).
+
+## 2026-12-21 (9) — Un pasto detto in chat lo propone il server, con «Registra un pasto» e le parole già scritte
+
+**Cosa c'era.** A «Registra che ho mangiato due banane e 50 g di proteine in polvere» il coach aveva risposto «Ho aggiunto una
+quota di carboidrati e 50 g di una fonte proteica al riepilogo», con il collegamento «Registra un pasto»: non aveva aggiunto
+niente, perché non ha uno strumento che scrive un pasto, e il collegamento apriva il foglio vuoto. Luca: *«Implementa ora poi
+unisci, deve mandare alla scheda alimentazione col testo chiesto dall'utente già inserito»*, e poco dopo *«Anche se utente
+scrive "ho mangiato un panino" chat deve proporgli "registro il panino nel monitor nutrizionale?"»*.
+
+**Cosa fa adesso.** Un messaggio che dice un pasto mangiato lo legge il server (`MealMention.of`): «ho mangiato…», «ho bevuto…»,
+«registra il pasto: …», «a pranzo ho preso…», «I ate…», con il comando davanti o no. Una domanda (con il «?») non è un pasto, e
+nemmeno «non ho mangiato», «ho mangiato troppo» o «registra la corsa». Al pasto risponde il server, senza il modello e senza
+toccare la spesa, dopo la proposta aperta e il perimetro degli argomenti: «Registro «un panino» nel monitor nutrizionale? Tocca
+«Registra un pasto» qui sotto: si apre con le tue parole già scritte, e lo salvi tu.» (`chat.meal.offer`). Il collegamento porta
+a `/diet?pasto=true&dalla=<la risposta>`: la risposta tiene accanto alla sezione l'id del messaggio dell'atleta (`MEAL:`, come
+`EVENT:`), e `/diet` rilegge quel messaggio per l'atleta che apre il foglio (`MealMention.typedFor`, la proprietà dentro le due
+letture) e ne mette il pasto nella casella (`mealPrefill`). Nell'indirizzo non viaggiano le parole: finirebbero nei registri
+degli accessi. I conti li fa la registrazione di sempre, quando l'atleta manda. E lo strumento `suggestSections` dice al coach
+che un pasto non lo registra lui e che non deve mai dire di averlo fatto. `AMealSaidInChatIsOfferedTest` e
+`AMealFromTheChatOpensTheSheetTest` erano rosse senza la correzione.
+
+**Cosa non è fatto, e perché.** Il pasto non si salva dalla chat con un «sì»: la stima delle calorie è una chiamata al modello
+con i suoi controlli, e l'atleta la fa partire dal foglio, dove vede cosa manda. Un pasto detto dentro una domanda («ho mangiato
+un panino, va bene prima della corsa?») va al coach com'è: lì la domanda conta più del pasto, e il coach può offrire il
+collegamento, che si apre vuoto.

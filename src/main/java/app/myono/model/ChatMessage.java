@@ -179,6 +179,26 @@ public class ChatMessage {
         this.links = links == null || links.isBlank() ? mark : links + "," + mark;
     }
 
+    /** The athlete's message a meal is read from, beside the sections: written by the server only. */
+    private static final String MEAL_LINK = "MEAL:";
+
+    /**
+     * Opens the meal sheet under this reply with the meal the athlete said (21/12): the id of their message, which
+     * the meal page reads again for that athlete, never the words in an address.
+     */
+    public void offerMealFrom(UUID askedId) {
+        if (askedId == null) {
+            return;
+        }
+        String mark = MEAL_LINK + askedId;
+        this.links = links == null || links.isBlank() ? mark : links + "," + mark;
+    }
+
+    /** The athlete's message whose meal the link under this reply types in the sheet, or null. */
+    public UUID mealFrom() {
+        return marked(MEAL_LINK);
+    }
+
     /** Il segno del test di cui scrivere il risultato, accanto alle sezioni: lo scrive solo il server. */
     private static final String RESULT_LINK = "RESULT:";
 

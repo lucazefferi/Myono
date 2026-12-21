@@ -52,13 +52,14 @@ import app.myono.util.IdGenerator;
  */
 class ASpokenTurnDecidesNothingTest {
 
-    private final UUID athlete = UUID.randomUUID();
-    private final UUID conversationId = UUID.randomUUID();
+    final UUID athlete = UUID.randomUUID();
+    final UUID conversationId = UUID.randomUUID();
+    final CoachReplyRenderer renderer = mock(CoachReplyRenderer.class);
     private final SecureCoachPrompt realPrompt = new SecureCoachPrompt();
     private final CoachActionTurns actionTurns = mock(CoachActionTurns.class);
     private final SelfReportNotes selfReports = mock(SelfReportNotes.class);
-    private final ChatMessageRepository messages = mock(ChatMessageRepository.class);
-    private final TheRecentTrainingIsTheAthletesDataTest.Captured model =
+    final ChatMessageRepository messages = mock(ChatMessageRepository.class);
+    final TheRecentTrainingIsTheAthletesDataTest.Captured model =
             new TheRecentTrainingIsTheAthletesDataTest.Captured();
 
     @Test
@@ -87,8 +88,8 @@ class ASpokenTurnDecidesNothingTest {
     void aSpokenSentenceOverAProposalLetsItGo() {
         when(actionTurns.current(athlete, conversationId)).thenReturn(Optional.of(mock(CoachPendingActions.Pending.class)));
 
-        ChatReply reply = service().ask(athlete, conversationId, "registra che ho mangiato due banane", List.of(), null, true,
-                null, true);
+        ChatReply reply = service().ask(athlete, conversationId, "domani riesco ad allenarmi solo la sera", List.of(), null,
+                true, null, true);
 
         assertThat(reply.isAnswered()).isTrue();
         assertThat(model.seen).as("il turno arriva al modello").isNotNull();
@@ -174,8 +175,8 @@ class ASpokenTurnDecidesNothingTest {
                 .findFirst().orElseThrow().getText();
     }
 
-    /** La chat vera fino al modello, con il fornitore finto che tiene la richiesta. */
-    private ChatService service() {
+    /** La chat vera fino al modello, con il fornitore finto che tiene la richiesta; la usa anche {@link AMealSaidInChatIsOfferedTest}. */
+    ChatService service() {
         CoachClient coach = mock(CoachClient.class);
         when(coach.get()).thenReturn(Optional.of(ChatClient.builder(model).build()));
         ChatRepository conversations = mock(ChatRepository.class);
@@ -208,7 +209,7 @@ class ASpokenTurnDecidesNothingTest {
         when(prompt.recentTraining(any(), any(), any(), any())).thenReturn("");
 
         return new ChatService(coach, conversations, messages, mock(MemoryService.class), prompt,
-                mock(CoachReplyRenderer.class), budget, users, nutrition,
+                renderer, budget, users, nutrition,
                 AnEmptyHome.dashboard(), mock(BodyComposition.class), ids,
                 language, new CoachTopicPolicy(), mock(DailyEnergyService.class),
                 clock, weights, mock(HealthSleepService.class), mock(HealthStepsService.class),

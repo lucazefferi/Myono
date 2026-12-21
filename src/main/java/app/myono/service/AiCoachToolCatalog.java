@@ -762,7 +762,9 @@ public class AiCoachToolCatalog {
             + "fatigue, DOMS, stress and motivation), NOTES (what the coach knows about them), "
             + "CONNECTIONS (the phone's health data and .FIT uploads), and the forms they fill in: MEAL_LOG (log a meal), "
             + "WEIGH_IN (today's weight), WORKOUT_LOG (a workout done without a device). When they ask you to open a "
-            + "screen or a form, offer it here instead of saying you cannot. Do not mention the links in your text.")
+            + "screen or a form, offer it here instead of saying you cannot. Do not mention the links in your text. "
+            + "You cannot log a meal yourself: for a meal they ate, offer MEAL_LOG, where they send it, and never "
+            + "say you added, logged or saved it.")
     public Map<String, Object> suggestSections(
             @ToolParam(description = "One to three section names from the list, most useful first")
             List<String> sections,

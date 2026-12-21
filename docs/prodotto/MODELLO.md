@@ -973,6 +973,11 @@ per qualche ora era cambiata e non lo è più, le osservazioni:
   una scritta, e ha la sua risposta** (Luca: *«Non devono bloccare azioni successive»*): fino ad allora si fermava ogni turno a
   voce, e una proposta ignorata il giorno prima bloccava la chat vocale. Una proposta si conferma sullo schermo, con i suoi
   bottoni (`ASpokenTurnDecidesNothingTest`).
+- **Un pasto detto non lo registra il coach** (21/12). Il coach non ha uno strumento che scrive un pasto, e aveva risposto «Ho
+  aggiunto … al riepilogo». Un messaggio che dice un pasto mangiato senza essere una domanda (`MealMention.of`) ha la risposta
+  del server, senza il modello: «Registro «…» nel monitor nutrizionale?», con «Registra un pasto», che apre il foglio con le
+  parole già scritte. Dentro una domanda va al coach, a cui `suggestSections` dice che un pasto non lo registra e non deve
+  dire di averlo fatto (`AMealSaidInChatIsOfferedTest`).
 - **Le parole dette diventano osservazioni, come quelle scritte.** La rilettura per le note (§6) parte anche per un turno a
   voce (Luca, 25/11: *«significa che se parlo non ricavo note di osservazione? [...] sì riaccendi le osservazioni»*). Per
   qualche ora, alla nascita della prova, non partiva: il riconoscimento poteva riconsegnare come parole dell'atleta

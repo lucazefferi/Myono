@@ -70,6 +70,14 @@ public class DietPlanController {
         this.features = features;
     }
 
+    /** The meal said in chat, typed in the sheet when the chat's link opens it (21/12); none in hand-built tests. */
+    private app.myono.service.MealMention mealMention;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setMealMention(app.myono.service.MealMention mealMention) {
+        this.mealMention = mealMention;
+    }
+
     public DietPlanController(DietVisionService scanner, DietPlanStore store,
             CurrentUserProvider currentUser, CurrentAthlete athlete,
             NutritionCardModel cardModel,
@@ -93,10 +101,25 @@ public class DietPlanController {
         cardModel.putOn(model, userId);
         String open = NutritionCardModel.sheetToOpen(model, asked);
         model.addAttribute("openSheet", open);
+        if (mealMention != null && "pasto".equals(open)) {
+            mealMention.typedFor(userId, uuidOf(asked.get("dalla")))
+                    .ifPresent(meal -> model.addAttribute("mealPrefill", meal));
+        }
         if ("settimana".equals(open)) {
             cardModel.putTrendOn(model, userId, asked);
         }
         return "diet/index";
+    }
+
+    private static UUID uuidOf(String text) {
+        if (text == null || text.length() != 36) {
+            return null;
+        }
+        try {
+            return UUID.fromString(text);
+        } catch (IllegalArgumentException unreadable) {
+            return null;
+        }
     }
 
     /**

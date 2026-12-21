@@ -556,6 +556,14 @@ public class ChatService {
                     topicPolicy.replyFor(asked, language.of(userId)), asked.name());
         }
 
+        // A meal said is the server's to offer: the coach cannot log one, and said it had (21/12). No model, no budget.
+        if (photos.isEmpty() && messageSource != null) {
+            Optional<String> meal = MealMention.of(cleaned);
+            if (meal.isPresent()) {
+                return offerTheMeal(userId, conversationId, cleaned, meal.get());
+            }
+        }
+
         // Una domanda con una foto e' una chiamata con una foto, qualunque schermata l'abbia
         // mandata. Il lettore di foto a se' stante ha la sua corsia, ma il grosso delle immagini
         // passa di qui - il bottone della fotocamera sta nella barra della chat - e lasciarle nelle
@@ -1085,6 +1093,24 @@ public class ChatService {
         message.noteTheDiagnosis(note);
         messages.save(message);
         announce(message);
+    }
+
+    /**
+     * Offers to log the meal the athlete said, under a link that opens the meal sheet with their words in it: they
+     * check it and send it, and the figures are worked out there.
+     */
+    private ChatReply offerTheMeal(UUID userId, UUID conversationId, String question, String meal) {
+        ChatConversation conversation = resolveConversation(userId, conversationId, question);
+        ChatMessage asked = storeMessage(conversation, userId, ChatMessage.Role.USER, question);
+        String sentence = messageSource.getMessage("chat.meal.offer", new Object[] {meal},
+                language.of(userId).toLocale());
+        ChatMessage reply = storeMessage(conversation, userId, ChatMessage.Role.ASSISTANT,
+                renderer.toSafeHtml(sentence));
+        reply.offerSections(List.of(AppSection.MEAL_LOG));
+        reply.offerMealFrom(asked.getId());
+        messages.save(reply);
+        log.debug("Chat turn for user {} answered by the server: a meal to log", userId);
+        return ChatReply.answered(conversation.getId());
     }
 
     /**

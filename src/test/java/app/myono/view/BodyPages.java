@@ -297,13 +297,14 @@ public final class BodyPages {
         /** Il Cestino (20/11): il piano eliminato ci finisce, con questa riga. */
         public final app.myono.service.TrashService trash = mock(app.myono.service.TrashService.class);
         public final MockMvc mvc;
+        public final app.myono.controller.DietPlanController controller;
 
         /** La carta del cibo che la pagina porta, con i suoi servizi finti. */
         public final Food food = new Food();
 
         public Diet() {
             when(scanner.isAvailable()).thenReturn(true);
-            app.myono.controller.DietPlanController controller = new app.myono.controller.DietPlanController(
+            controller = new app.myono.controller.DietPlanController(
                     scanner, store, signedIn(), athlete(), food.filler,
                     mock(app.myono.controller.PhotoUploadLimit.class),
                     mock(app.myono.controller.PhotoIntake.class), trash);

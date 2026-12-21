@@ -783,7 +783,7 @@
             <span class="meal-field">
                 <input type="text" name="meal" th:maxlength="${T(app.myono.dto.TextLimits).MEAL_TEXT}"
                        autocomplete="off" data-chosen-name
-                       th:value="${refused ? mealTyped : null}"
+                       th:value="${refused ? mealTyped : mealPrefill}"
                        th:attr="placeholder=${folded} ? #{nutrition.log.placeholder.home} : #{nutrition.log.placeholder},
                                 aria-label=${folded} ? #{nutrition.log.placeholder.home} : #{nutrition.log.placeholder},
                                 data-many=#{photo.chosen.many}">
