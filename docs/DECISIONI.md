@@ -703,6 +703,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-21 (3) — La condizione: le ripetute al passo dei giri veloci, la corsa pesa almeno metà di un'ora dura, la palestra contata a serie non arriva al tetto; toccando l'anello, cosa ha considerato, a parole
 - 2026-12-21 (8) — Le 16 differenze fra la guida della palestra e le regole di oggi: le risposte di Luca, e il modulo al posto di `GymRules`
 - 2026-12-21 (9) — RIR e CED nella scheda, l'esecuzione come il mock B, e il catalogo che scorre
+- 2026-12-21 (12) — Il metodo della guida lo sceglie Java, nel piano di corsa e nelle schede di palestra; la guida nella scheda di corsa
 
 ### Nutrizione, peso, check-up e salute
 
@@ -63933,3 +63934,44 @@ che un pasto non lo registra lui e che non deve mai dire di averlo fatto. `AMeal
 con i suoi controlli, e l'atleta la fa partire dal foglio, dove vede cosa manda. Un pasto detto dentro una domanda («ho mangiato
 un panino, va bene prima della corsa?») va al coach com'è: lì la domanda conta più del pasto, e il coach può offrire il
 collegamento, che si apre vuoto.
+## 2026-12-21 (12) — Il metodo della guida lo sceglie Java, nel piano di corsa e nelle schede di palestra; la guida nella scheda di corsa
+
+Luca, sulle regole nuove della palestra: *«deve anche considerare la guida e i vari metodi di allenamento ecc non solo le mie
+16 risposte»*, e *«Anche per corsa»*. Alle domande ha risposto: tre metodi in più nel modulo della palestra, *«Metodo nel
+piano»*, *«Guida nella scheda di corsa»* e *«Stessa logica deve esserci anche in palestra e in futuro negli altri sport»*.
+
+Prima: il coach della palestra leggeva già il modulo, ma il metodo lo indovinava da solo; il piano di corsa faceva girare per
+tutti soglia, ripetute e fartlek, qualunque fosse il livello; la scheda di corsa di «Me la scrive Myono» non leggeva la guida.
+
+- **Il metodo della corsa lo sceglie Java** (`RunMethod`), dalle scelte di base del modulo (§6): un esordiente corre tutto
+  facile, senza sedute dure (la base aerobica, MAF); un amatore (1-2 anni) con quattro corse o meno, e chi rientra da un
+  infortunio, polarizzato 80/20: le sedute dure sono solo ripetute e salite, mai la soglia né il fartlek; tutti gli altri
+  Daniels, cioè soglia, ripetute e fartlek a turno, come ogni piano prima di oggi. Le sedute chieste nel riquadro vincono
+  ancora sul metodo.
+- **Il metodo della palestra lo sceglie Java** (`GymMethod`), dalla tabella del modulo (§11), e lo dice al coach prima delle
+  schede: progressione semplice per chi è sotto l'anno, rientra o ha 60 anni; concorrente per chi fa anche uno sport di
+  resistenza (o vuole la condizione); superserie di antagonisti con sedute di 45 minuti o meno; a blocchi, di forza, per chi
+  si allena da 2 anni e vuole la forza; ondulata per gli altri.
+- **«Cosa ho capito»** nella proposta del piano dice i due metodi, una riga ciascuno, prima delle regole del riquadro.
+- **La scheda di corsa legge la guida**: il nucleo e il modulo della corsa entrano nel prompt di `RunDesigner`, dopo la sua
+  risposta e le sue regole (`TrainingGuide.runCard`), circa 8.000 token in più, cioè 0,08 centesimi a scheda.
+- **Tre metodi nel modulo della palestra**: le eccentriche lente (il Nordic per i femorali), le isometrie e le superserie dello
+  stesso muscolo, con quando e il livello minimo. Circa 150 token in più a chiamata.
+- **Il dimagrimento**: l'obiettivo «Dimagrimento» chiedeva ancora al coach *«Short rests, compound movements, some density
+  work»*, contro la risposta 3 di Luca (*«Come la guida»*). Ora chiede i carichi dell'ipertrofia e della forza, meno serie se
+  il recupero cala, niente recuperi brevi né densità.
+
+Non fatto, di proposito:
+- **Il piramidale** è dei blocchi verso maratona e mezza, che hanno le loro sedute (`RaceSessions`) e non cambiano.
+- **Pfitzinger, Hansons, Canova e i metodi norvegesi** chiedono livelli e dati di gara che un piano non ha.
+- **La corsa-cammino per l'esordiente** che vuole migliorare: il suo piano è tutto facile, ma corre; la scala del
+  cammina-corri resta nei rientri.
+- **Il metodo scelto dall'atleta**: Luca non l'ha scelto, e sarebbe un'interfaccia nuova.
+- **La palestra con il metodo a blocchi** dice al coach che questo è un blocco di forza; il blocco dopo, con altri
+  intervalli, non c'è ancora, perché le schede restano le stesse nelle settimane e cambiano i carichi.
+- **Gli altri sport** (nuoto, ciclismo, Hyrox, CrossFit) per ora non hanno un metodo: si aggiungono come `RunMethod` e
+  `GymMethod`, quando la loro guida c'è.
+
+Prove: `APlanFollowsItsMethodTest` (l'esordiente, il polarizzato, Daniels, il riquadro che vince, la palestra, il
+dimagrimento), `RunDesignerTest.theCardReadsTheRunningGuide`, `TheCoachDesignsTheGymCardsTest` (il metodo nella
+richiesta) e `TheProposalSaysWhatEachDayIsTest.theMethodsAreSaid`; ognuna vista rossa togliendo il suo pezzo.

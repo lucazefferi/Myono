@@ -173,4 +173,16 @@ class RunDesignerTest {
         assertThat(RunDesigner.requestBlock(brief(RunBrief.Kind.ZONE2, null, 10))).contains("about 10 km in all")
                 .contains("session: ZONE2");
     }
+
+    /** Luca, 21/12: «Guida nella scheda di corsa». */
+    @Test
+    @DisplayName("the run card is written with the core and the running module, after its own answer and rules")
+    void theCardReadsTheRunningGuide() throws java.io.IOException {
+        String prompt = RunDesigner.systemPrompt("");
+        String core = java.nio.file.Files.readString(java.nio.file.Path.of("docs/prodotto/allenamento/CORE.md")).strip();
+        String running = java.nio.file.Files.readString(java.nio.file.Path.of("docs/prodotto/allenamento/MODULO-CORSA.md"))
+                .strip();
+        assertThat(prompt).contains(core).contains(running);
+        assertThat(prompt.indexOf(running)).as("the guide after the answer asked").isGreaterThan(prompt.indexOf("blocks"));
+    }
 }

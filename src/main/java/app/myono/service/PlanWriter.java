@@ -972,11 +972,13 @@ public final class PlanWriter {
             return roles;
         }
         List<Role> roles = new ArrayList<>(isHybrid(spec.discipline()) ? hybridShape(n) : enduranceShape(n));
-        if (frame.quality() == 0) {
+        // An esordiente's method has no hard runs (21/12, MODULO-CORSA §6): every week as one without quality.
+        int quality = RunMethod.of(spec) == RunMethod.EASY_BASE ? 0 : frame.quality();
+        if (quality == 0) {
             roles.replaceAll(role -> role == Role.Q1 || role == Role.Q2 ? Role.EASY : role);
         } else if (frame.soft()) {
             roles.replaceAll(role -> role == Role.Q1 ? Role.SOFT : role == Role.Q2 ? Role.EASY : role);
-        } else if (frame.quality() == 1) {
+        } else if (quality == 1) {
             roles.replaceAll(role -> role == Role.Q2 ? Role.EASY : role);
         }
         if (testDue(spec, frame)) {
@@ -999,7 +1001,7 @@ public final class PlanWriter {
         // Every other week the first easy run left closes with strides (16/12, Luca: «soprattutto nella corsa bisogna
         // variare»); back to running after a pause, from the first week, hard runs or not (20/12, the guide).
         boolean strides = spec.purpose() == PlanPurpose.ACTIVITY_RETURN && runs(spec.discipline())
-                ? frame.number() % 2 != 0 : frame.quality() > 0 && frame.number() % 2 == 0;
+                ? frame.number() % 2 != 0 : quality > 0 && frame.number() % 2 == 0;
         if (strides) {
             int at = roles.indexOf(Role.EASY);
             if (at >= 0) {
@@ -1252,10 +1254,11 @@ public final class PlanWriter {
      * The hard run of a week turns (16/12, Luca: «una volta soglia, una volta ripetute»; until then the threshold every week,
      * and the intervals only from four runs): threshold, intervals, changes of pace, one turn each hard week ({@link
      * #coached}, 20/12: by week number a deload skipped a turn). The second hard run, from four runs a week, is never the
-     * same as the first in the same week.
+     * same as the first in the same week. Since 21/12 they are the Daniels method's, and a plan follows its own method's
+     * ({@link RunMethod}).
      */
-    static final List<Workout> RUN_Q1_TURNS = List.of(Workout.RUN_THRESHOLD, Workout.RUN_INTERVALS, Workout.RUN_FARTLEK);
-    static final List<Workout> RUN_Q2_TURNS = List.of(Workout.RUN_INTERVALS, Workout.RUN_HILLS, Workout.RUN_THRESHOLD);
+    static final List<Workout> RUN_Q1_TURNS = RunMethod.DANIELS.firstTurns();
+    static final List<Workout> RUN_Q2_TURNS = RunMethod.DANIELS.secondTurns();
 
     /** The hard runs an athlete can name in the plan's box, in the order of {@link PlanWishes.HardRun}. */
     static final List<Workout> HARD_RUNS = List.of(Workout.RUN_THRESHOLD, Workout.RUN_INTERVALS, Workout.RUN_FARTLEK,
@@ -1272,7 +1275,7 @@ public final class PlanWriter {
      * wrote no intervals), else the plan's own.
      */
     static Workout firstHardRun(Spec spec, int turn) {
-        List<Workout> kinds = spec.hardRuns().isEmpty() ? RUN_Q1_TURNS : spec.hardRuns();
+        List<Workout> kinds = spec.hardRuns().isEmpty() ? firstTurnsOf(spec) : spec.hardRuns();
         return kinds.get(turn % kinds.size());
     }
 
@@ -1289,13 +1292,26 @@ public final class PlanWriter {
                 return next;
             }
         }
-        for (int k = 0; k < RUN_Q2_TURNS.size(); k++) {
-            Workout next = RUN_Q2_TURNS.get((turn + k) % RUN_Q2_TURNS.size());
+        List<Workout> own = secondTurnsOf(spec);
+        for (int k = 0; k < own.size(); k++) {
+            Workout next = own.get((turn + k) % own.size());
             if (next != first) {
                 return next;
             }
         }
-        return RUN_Q2_TURNS.get(0);
+        return own.get(0);
+    }
+
+    /** The first hard run's turn of the plan's method (21/12), or the plan's own when the method has none. */
+    private static List<Workout> firstTurnsOf(Spec spec) {
+        RunMethod method = RunMethod.of(spec);
+        return method != null && method.hasHardRuns() ? method.firstTurns() : RUN_Q1_TURNS;
+    }
+
+    /** The second hard run's turn of the plan's method (21/12), or the plan's own. */
+    private static List<Workout> secondTurnsOf(Spec spec) {
+        RunMethod method = RunMethod.of(spec);
+        return method != null && method.hasHardRuns() ? method.secondTurns() : RUN_Q2_TURNS;
     }
     static final int POWER_TURNS = 2;
 

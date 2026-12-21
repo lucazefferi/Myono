@@ -154,12 +154,12 @@ class TheProposalSaysWhatEachDayIsTest {
         var run = new PlanProposals.RunCard(SportType.RUNNING, THU, 1, "Soglia 3 × 8′", List.of(warm, work));
         var base = proposal();
         var withRuns = new PlanProposals.Proposal(base.outcome(), null, base.weeks(), List.of(), base.months(), 0,
-                base.ownDays(), PlanProposals.Beside.NONE, List.of(run));
+                base.ownDays(), PlanProposals.Beside.NONE, List.of(run), app.myono.service.RunMethod.DANIELS);
         Map<String, Object> model = new HashMap<>();
         model.put("proposal", withRuns);
         model.put("myonoCards", 1);
         model.put("generatorOn", true);
-        model.put("planCards", app.myono.dto.GymDraft.of(List.of(gym)));
+        model.put("planCards", app.myono.dto.GymDraft.of(List.of(gym)).withMethod(app.myono.service.GymMethod.UNDULATING));
         model.put("planNoteSaid", List.of(new app.myono.controller.PlanBookController.PlanNoteSaid(
                 "trainingPlan.note.rule.never", "Domenica", "sport.strength"),
                 new app.myono.controller.PlanBookController.PlanNoteSaid("trainingPlan.note.rule.runs", null, null,
@@ -181,6 +181,28 @@ class TheProposalSaysWhatEachDayIsTest {
                 .as("the sentence about cards written at the yes goes: they are here").doesNotContain("scritta da Myono quando confermi");
         assertThat(page.indexOf("Le schede del piano")).as("sotto le settimane, sopra la risposta")
                 .isGreaterThan(page.indexOf("plan-weeks-carousel")).isLessThan(page.indexOf("plan-proposal-answer"));
+    }
+
+    /** Luca, 21/12: «Metodo nel piano», said in «Cosa ho capito» before the box's rules. */
+    @Test
+    @DisplayName("«Cosa ho capito» dice il metodo della corsa e quello della palestra, prima delle regole del riquadro")
+    void theMethodsAreSaid() {
+        var base = proposal();
+        var withMethod = new PlanProposals.Proposal(base.outcome(), null, base.weeks(), List.of(), base.months(), 0,
+                base.ownDays(), PlanProposals.Beside.NONE, List.of(), app.myono.service.RunMethod.POLARIZED);
+        Map<String, Object> model = new HashMap<>();
+        model.put("proposal", withMethod);
+        model.put("myonoCards", 0);
+        model.put("generatorOn", true);
+        model.put("planCards", app.myono.dto.GymDraft.of(List.of()).withMethod(app.myono.service.GymMethod.CONCURRENT));
+        model.put("planNoteSaid", List.of(new app.myono.controller.PlanBookController.PlanNoteSaid(
+                "trainingPlan.note.rule.never", "Domenica", "sport.strength")));
+        String page = TemplatePages.main("training/plan-proposal", model);
+        assertThat(page).contains("Cosa ho capito")
+                .contains("Corsa: polarizzato 80/20, quasi tutto facile e come sedute dure solo ripetute e salite")
+                .contains("Palestra: allenamento concorrente, pochi fondamentali pesanti lontano dal cedimento");
+        assertThat(page.indexOf("Corsa: polarizzato")).isLessThan(page.indexOf("Domenica: mai Palestra"));
+        assertThat(page()).as("senza metodo e senza riquadro, niente «Cosa ho capito»").doesNotContain("Cosa ho capito");
     }
 
     /**

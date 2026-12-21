@@ -216,8 +216,20 @@
       COSA HO CAPITO (16/12, mock «Cosa ho capito», Luca: «Domenica mai palestra» e il piano la metteva ogni domenica): le regole
       che il piano ha preso dal riquadro, una per riga con la spunta, prima del sì; o che il riquadro non si è potuto leggere.
     */-->
-    <section class="card plan-understood" th:if="${planNoteSaid != null and !planNoteSaid.isEmpty() or planNoteKey != null}">
+    <!--/* The methods Myono chose (21/12, Luca: «Metodo nel piano»), one line each before the box's rules. */-->
+    <section class="card plan-understood" th:with="gymMethod=${planCards != null and !planCards.failed()} ? ${planCards.method()} : null"
+             th:if="${planNoteSaid != null and !planNoteSaid.isEmpty() or planNoteKey != null or proposal.runMethod() != null or gymMethod != null}">
         <h2 class="card-h" th:text="#{trainingPlan.proposal.understood}">What I understood</h2>
+        <ul class="plan-understood-list plan-understood-methods" th:if="${proposal.runMethod() != null or gymMethod != null}">
+            <li th:if="${proposal.runMethod() != null}">
+                <span class="plan-understood-tick" aria-hidden="true"><th:block th:replace="~{fragments/icons :: icon('check')}"></th:block></span>
+                <span th:text="#{${proposal.runMethod().key()}}">Running: Daniels</span>
+            </li>
+            <li th:if="${gymMethod != null}">
+                <span class="plan-understood-tick" aria-hidden="true"><th:block th:replace="~{fragments/icons :: icon('check')}"></th:block></span>
+                <span th:text="#{${gymMethod.key()}}">Gym: undulating</span>
+            </li>
+        </ul>
         <ul class="plan-understood-list" th:if="${planNoteSaid != null}">
             <li th:each="rule : ${planNoteSaid}"
                 th:with="sportName=${rule.sportKey() == null ? '' : #messages.msg(rule.sportKey())},

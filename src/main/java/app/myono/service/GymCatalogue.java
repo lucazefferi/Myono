@@ -132,6 +132,19 @@ public class GymCatalogue {
                 .map(discipline -> discipline.level().band()).anyMatch(ASKS_FIRST::contains);
     }
 
+    /** How long the athlete has been in the gym, or null when not said (21/12, {@link GymMethod}). */
+    Experience gymBand(UUID userId) {
+        return disciplines == null ? null : disciplines.findFor(userId).stream()
+                .filter(discipline -> discipline.sport() == SportType.STRENGTH && discipline.level() != null)
+                .map(discipline -> discipline.level().band()).filter(java.util.Objects::nonNull).findFirst().orElse(null);
+    }
+
+    /** The disciplines the athlete trains, from their goals (21/12, {@link GymMethod}). */
+    Set<SportType> sportsOf(UUID userId) {
+        return disciplines == null ? Set.of() : disciplines.findFor(userId).stream()
+                .map(app.myono.dto.AthleteDiscipline::sport).collect(java.util.stream.Collectors.toUnmodifiableSet());
+    }
+
     /** The exercises the athlete names in their own words, read from the catalogue ({@link ExerciseCatalog#namedIn}). */
     public List<List<String>> namedIn(String words) {
         return catalog.namedIn(words);

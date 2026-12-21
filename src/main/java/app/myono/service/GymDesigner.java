@@ -277,6 +277,8 @@ public class GymDesigner {
         if (allowed.expert()) {
             athlete.append(EXPERT_FIRST);
         }
+        GymMethod method = methodFor(userId, brief);
+        athlete.append(method.promptLine());
         long started = System.nanoTime();
         boolean halves = brief.cards() <= 1 && fresh && singleInParts;
         progress.shape(brief.cards() > 1 || halves, brief.cards() > 1 || halves);
@@ -359,7 +361,7 @@ public class GymDesigner {
         if (!topicPolicy.passes(said, SURFACE) || !secondCheck.passes(userId, said, SURFACE)) {
             return GymDraft.problem(CoachTopicPolicy.WITHHELD_KEY);
         }
-        return GymDraft.of(cards.stream().map(card -> withWarmUp(card, written)).toList());
+        return GymDraft.of(cards.stream().map(card -> withWarmUp(card, written)).toList()).withMethod(method);
     }
 
     /**
@@ -838,6 +840,14 @@ public class GymDesigner {
             }
         }
         return whole.toString();
+    }
+
+    /** The method of these cards (21/12): from the gym level, the goal, the minutes, the other sports and the age. */
+    GymMethod methodFor(UUID userId, GymBrief brief) {
+        app.myono.dto.AthleteProfile profile = users.getProfile(userId);
+        java.time.LocalDate born = profile == null ? null : profile.birthDate();
+        boolean over60 = born != null && !born.plusYears(60).isAfter(clock.today(userId));
+        return GymMethod.of(catalogue.gymBand(userId), brief.focus(), brief.minutes(), catalogue.sportsOf(userId), over60);
     }
 
     /**

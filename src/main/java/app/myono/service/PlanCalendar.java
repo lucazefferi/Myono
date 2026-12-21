@@ -1647,6 +1647,13 @@ public class PlanCalendar {
 
     // ---------- un piano qualunque ----------
 
+    /** The running method of this athlete's plan (21/12, {@link RunMethod}), or null for a plan that does not run. */
+    public RunMethod runMethodOf(UUID userId, UUID planId) {
+        return plans.findByIdAndUserId(planId, userId)
+                .map(plan -> RunMethod.of(specOf(userId, plan, clock.today(userId), Set.of())))
+                .orElse(null);
+    }
+
     /**
      * Il piano come lo legge {@link PlanWriter}, con i ripieghi qui e in nessun altro posto: quello che il
      * modulo ha chiesto, poi la settimana tipo dell'atleta, poi un valore prudente.

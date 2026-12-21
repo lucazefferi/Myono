@@ -2789,6 +2789,11 @@ informativo senza vendor lock-in.
   > lasciamo la logica di progressione che c'è attualmente»*); l'intensità di ogni esercizio non c'è ancora
   > (`docs/lavoro/DA-FARE.md` §112). Cosa riceve e cosa non fa il modello: `docs/prodotto/MODELLO.md` §6;
   > `docs/DECISIONI.md`, 2026-11-28.
+  > **[v4.850] (2026-12-21)** **Il metodo lo sceglie Myono.** Un piano di corsa segue il metodo del livello: l'esordiente
+  > corre tutto facile, l'amatore con quattro corse o meno e chi rientra da un infortunio polarizzato (solo ripetute e
+  > salite come sedute dure), gli altri Daniels (soglia, ripetute e fartlek a turno). Le schede di palestra seguono la
+  > tabella dei metodi del modulo (semplice, concorrente, superserie, a blocchi, ondulata). «Cosa ho capito» li dice. La
+  > scheda di corsa di «Me la scrive Myono» si scrive con la guida della corsa. `docs/DECISIONI.md`, 2026-12-21 (12).
   > **[v4.847] (2026-12-21)** **Ogni esercizio può dire quanto spingere**: RIR da 1 a 5 (ripetizioni in riserva) o CED (a
   > cedimento), scelto dal coach solo dove serve, mai il cedimento su squat o stacco col bilanciere; nella scheda «4 × 4-6 ·
   > RIR 2» e il campo «Quanto spingere» con il «?», nella seduta la pastiglia. **La seduta è il mock B**: una serie per
@@ -2796,7 +2801,7 @@ informativo senza vendor lock-in.
   > secondi in sovrimpressione, dopo «Termina» un'attesa a schermo intero con «Quanto hai spinto?» finché il riepilogo del coach non è pronto,
   > «Prossima» fra la serie fatta e quella da fare, «Copia serie precedente» sopra «Aggiungi serie», «Rimuovi esercizio» con il
   > solo contorno rosso, le carte chiuse con la foto piccola e i pallini, la penna accanto al nome di un esercizio
-  > aggiunto. `docs/DECISIONI.md`, 2026-12-21 (4).
+  > aggiunto. `docs/DECISIONI.md`, 2026-12-21 (9).
   > **[v4.846] (2026-12-21)** **Le regole delle schede sono la guida della palestra.** Il coach progetta con il nucleo e il
   > modulo della palestra (`CORE.md` e `MODULO-PALESTRA.md`, così come sono in `docs/prodotto/allenamento/`), al posto delle
   > regole scritte nel codice, con le risposte di Luca alle 16 differenze: le ripetizioni a intervallo («3 × 8-12», prima si

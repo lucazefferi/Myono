@@ -28,8 +28,9 @@ public enum GymFocus {
     /** Forza. */
     STRENGTH("Goal: maximal strength. Low reps on the main lifts, long rests, few accessories."),
 
-    /** Dimagrimento. */
-    FAT_LOSS("Goal: fat loss while keeping muscle. Short rests, compound movements, some density work."),
+    /** Weight loss: the gym keeps muscle and strength (21/12, Luca's answer 3: «Come la guida»; until then short rests). */
+    FAT_LOSS("Goal: fat loss while keeping muscle and strength. Hypertrophy and strength loads on compound movements;"
+            + " fewer sets if recovery drops, never lighter loads; no short rests or density work to burn more."),
 
     /** Tenuta e condizione generale. */
     CONDITIONING("Goal: general conditioning and work capacity, to support their other training."),
