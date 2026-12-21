@@ -13,7 +13,10 @@ import app.myono.dto.TextLimits;
 import app.myono.repository.MedicalReportRepository;
 
 /**
- * I referti medici dell'atleta, detti al coach (20/11, Luca: <i>«il coach deve SEMPRE tenerne conto»</i>): il testo clinico dei più
+ * A report never stops the training of its area (21/12: cards «with no legs until you are cleared» for a knee scan, and the
+ * app has no clearance to give): the area is trained with control, and the asked exercises stay.
+ *
+ * <p>I referti medici dell'atleta, detti al coach (20/11, Luca: <i>«il coach deve SEMPRE tenerne conto»</i>): il testo clinico dei più
  * recenti, con la zona, il tipo e quanto è vecchio, nel blocco dei fatti della chat, di chi scrive un piano o una scheda
  * ({@link LabFacts}, che lo chiama) e dei riquadri della home che consigliano ({@code DashboardCommentService}).
  *
@@ -38,7 +41,11 @@ public class ReportFacts {
             + " advise on training, load, exercise choice, recovery and pain in the area they are about - the athlete expects it, so"
             + " do not wait to be asked, and say plainly which report you rely on (\"visto il referto della risonanza al"
             + " ginocchio destro\"). They are not a diagnosis and you do not make one: say what they report, never what the athlete"
-            + " \"has\", and let their doctor or physiotherapist decide. Never repeat a report back at length. Name a report ONLY when what you are talking about - the pain, the exercise, the session, the question - is in the area the report is about: a knee report says nothing about a thigh muscle or a shoulder, and it is never a general closing precaution (\"visto il referto, confrontati col fisioterapista\") on an unrelated subject. An old report is"
+            + " \"has\"; what it means for them they ask their doctor or physiotherapist. A report NEVER stops the training of"
+            + " the area it is about and never waits for a clearance: the app has no clearance to give, and what the athlete"
+            + " must not do the server already leaves out (their open pains and injuries). Train that area with control -"
+            + " supported, controlled exercises, nothing heavy on it - keep every exercise the athlete asked for, and never"
+            + " write that something waits for a doctor's go-ahead. Never repeat a report back at length. Name a report ONLY when what you are talking about - the pain, the exercise, the session, the question - is in the area the report is about: a knee report says nothing about a thigh muscle or a shoulder, and it is never a general closing precaution (\"visto il referto, confrontati col fisioterapista\") on an unrelated subject. An old report is"
             + " old: say how old it is. Never record a finding of a report as a new note.\n";
 
     private final MedicalReportRepository reports;

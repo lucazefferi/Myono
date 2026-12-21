@@ -291,6 +291,9 @@ public class GymDesigner {
         Reading reading = check.read(designed.text(), brief);
         if (reading != null) {
             reading = reading.withPicked(brief.picked(), brief.onlyPicked());
+            if (!brief.onlyPicked()) {
+                reading = check.withNamed(reading, catalogue.namedIn(brief.words()), allowed);
+            }
         }
         // Meno schede di quelle chieste non sono una proposta: quattro sedute con tre schede lasciano un giorno vuoto.
         if (reading == null || reading.sheets().size() != brief.cards()) {

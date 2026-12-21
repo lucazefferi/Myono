@@ -106,6 +106,11 @@ public class GymCatalogue {
         this.clock = clock;
     }
 
+    /** The exercises the athlete names in their own words, read from the catalogue ({@link ExerciseCatalog#namedIn}). */
+    public List<List<String>> namedIn(String words) {
+        return catalog.namedIn(words);
+    }
+
     /** Gli esercizi che questo atleta può fare in questo luogo, con i dolori e gli infortuni che ha adesso. */
     public Allowed allowedFor(UUID userId, GymPlace place) {
         Set<BodyArea> severe = EnumSet.noneOf(BodyArea.class);
