@@ -9,14 +9,11 @@
   since e within, in millisecondi, quando l'evento ha un'ora: una cosa vecchia aperta per la prima volta non fa festa (un
   allenamento di marzo guardato oggi). Senza, vale la chiave sola (la settimana in corso).
 */-->
-<!--/* Dentro, nascosta con il segno, l'icona della festa (Luca, 03/10: «un'icona per ogni festa dentro il disco»): il
-     manubrio per l'allenamento chiuso, la coppa del record, il calendario della settimana, la bandiera della gara.
-     app.js la copia nel disco: le sagome stanno qui, nei template, e lo script non sa disegnarle. Un allenamento chiuso
-     che non e' palestra - una corsa dal vivo, una scheda a blocchi (10/10) - porta la sagoma del suo sport in festGlyph,
-     scritto da chi include il segno: il manubrio su una corsa diceva una cosa falsa. */-->
+<!--/* Dentro, nascosta con il segno, l'icona della festa (Luca, 03/10: «un'icona per ogni festa dentro il disco»): la coppa
+     del record, la bandiera della gara; app.js la copia nel disco. Dal 21/12 non ci sono più l'allenamento chiuso e la
+     settimana completata (Luca: «sono orribili»): dopo «Termina» c'è l'attesa del coach. */-->
 <th:block th:fragment="mark(kind, key, since, within)"><span th:replace="~{fragments/fest :: drawn(${kind}, ${key},
-      ${since}, ${within}, ${festGlyph != null ? festGlyph : (kind == 'seduta' ? 'sport-strength' : (kind == 'record'
-      ? 'record' : (kind == 'settimana' ? 'calendar' : 'race-flag')))})}"></span></th:block>
+      ${since}, ${within}, ${kind == 'record' ? 'record' : 'race-flag'})}"></span></th:block>
 <!--/* «Allenamento completato!» (Luca, 10/10: «se inserisco o arriva da fuori un allenamento della stessa disciplina in
      programma per il giorno, alla prossima riapertura deve apparire in animazione festosa»): la seduta di oggi chiusa da un
      allenamento scritto a mano, letto da una foto o arrivato da un dispositivo, con la sagoma della sua disciplina. Una volta

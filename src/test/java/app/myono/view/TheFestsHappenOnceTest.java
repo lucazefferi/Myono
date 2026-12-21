@@ -24,24 +24,21 @@ class TheFestsHappenOnceTest {
     @Test
     @DisplayName("il segno porta l'occasione, la chiave, l'ora, il limite e la frase, e non si disegna")
     void theMarkCarriesEverything() {
-        String mark = TemplatePages.view("fragments/fest :: mark(kind='seduta', key='seduta-42', since=1700000000000, within=21600000)",
+        String mark = TemplatePages.view("fragments/fest :: mark(kind='record', key='record-42', since=1700000000000, within=21600000)",
                 new HashMap<>());
         assertThat(mark).contains("class=\"fest-mark\"").contains(" hidden")
-                .contains("data-fest=\"seduta\"").contains("data-fest-key=\"seduta-42\"")
+                .contains("data-fest=\"record\"").contains("data-fest-key=\"record-42\"")
                 .contains("data-fest-since=\"1700000000000\"").contains("data-fest-within=\"21600000\"")
-                .contains("data-fest-label=\"Allenamento chiuso!\"");
+                .contains("data-fest-label=\"Nuovo record!\"");
     }
 
     @Test
-    @DisplayName("le quattro pagine scrivono il segno, ognuna con la sua condizione")
+    @DisplayName("le tre pagine scrivono il segno, ognuna con la sua condizione; niente festa per la seduta chiusa né per la settimana")
     void theFourPagesWriteIt() throws IOException {
-        assertThat(read("src/main/resources/templates/fragments/workout-tracker.html"))
-                .contains("mark('seduta', 'seduta-' + ${workout.id()}, ${workout.finishedAt().toEpochMilli()}, 21600000)");
+        assertThat(read("src/main/resources/templates/fragments/workout-tracker.html")).doesNotContain("fest :: mark");
         assertThat(read("src/main/resources/templates/activity/detail.html"))
                 .contains("mark('record', 'record-' + ${activity.id()}, ${activity.startTime().toEpochMilli()}, 259200000)");
-        assertThat(read("src/main/resources/templates/fragments/readiness-hero.html"))
-                .contains("summary.isAgainstPlan() and summary.weekPercent() >= 100")
-                .contains("mark('settimana', 'settimana-' + ${today.minusDays(today.getDayOfWeek().getValue() - 1)}, null, null)");
+        assertThat(read("src/main/resources/templates/fragments/readiness-hero.html")).doesNotContain("fest :: mark");
         assertThat(read("src/main/resources/templates/history/races.html"))
                 .contains("done.saysAnything() and race.days() <= 14")
                 .contains("mark('gara', 'gara-' + ${race.id()}, null, null)");

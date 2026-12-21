@@ -464,11 +464,6 @@
       «Bruciate»: è diventata il carosello di «Oggi», l'ultima della colonna (todayCarousel).
     */-->
     <div class="tiles" th:classappend="${pair} ? 'tiles-with-pair'">
-        <!--/* La festa della settimana completata: il programma della settimana fatto tutto, una volta per settimana. Stava dentro a
-             «Questa settimana», che dal 06/12 non c'è più (il carosello di «Oggi», sotto): la festa resta. */-->
-        <th:block th:if="${summary.weekPercent() != null and summary.isAgainstPlan() and summary.weekPercent() >= 100}">
-            <span th:replace="~{fragments/fest :: mark('settimana', 'settimana-' + ${today.minusDays(today.getDayOfWeek().getValue() - 1)}, null, null)}"></span>
-        </th:block>
             <!--/*
               The burned tile: what training cost today, and nothing else.
 
