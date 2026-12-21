@@ -155,8 +155,14 @@ public class GymCardCheck {
      *
      * @param amount the repetitions (the bottom of a range), seconds or metres; zero when not written
      * @param upTo   the top of a range of repetitions, «8-12», or zero for one number
+     * @param effort the coach's «rir» (21/12): 0 to failure, 1 to 5 in reserve, null for no target
      */
-    public record Line(String id, int sets, int amount, int upTo, int rest, String note) {
+    public record Line(String id, int sets, int amount, int upTo, int rest, String note, Short effort) {
+
+        /** An exercise with no target of effort: the ones the server adds. */
+        public Line(String id, int sets, int amount, int upTo, int rest, String note) {
+            this(id, sets, amount, upTo, rest, note, null);
+        }
     }
 
     /** Una scheda come la risposta la scrive. */
@@ -373,7 +379,8 @@ public class GymCardCheck {
     Line line(JsonNode node) {
         return new Line(node.path("id").isTextual() ? node.path("id").asString("").strip() : "",
                 number(node.path("sets")), number(node.path("reps")), upTo(node.path("reps")), number(node.path("rest")),
-                text(node.path("note"), TextLimits.EXERCISE_NOTES));
+                text(node.path("note"), TextLimits.EXERCISE_NOTES),
+                node.path("rir").isNumber() ? app.myono.model.Effort.valid(node.path("rir").asInt(-1)) : null);
     }
 
     /** Un numero scritto come numero o come testo («8», «8-10», «40s»): il primo che c'è, o zero. */
@@ -619,7 +626,15 @@ public class GymCardCheck {
             written.add(new ScannedSet(reps, null, (short) rest));
         }
         String note = line.note() != null ? line.note() : exercise.cue(language.tag());
-        return new ScannedExercise(exercise.name(language.tag()), written, note, exercise.id());
+        // RIR and CED only on repetitions (21/12): a plank held for seconds or a carry over metres has no reserve. Never to
+        // failure on a barbell squat or a hinge (the module: «mai al cedimento su stacchi, squat con il bilanciere»).
+        Short effort = exercise.dose() == Dose.REPS ? line.effort() : null;
+        boolean barbellLegs = exercise.equipment() == CatalogExercise.Equipment.BARBELL
+                && (exercise.pattern() == CatalogExercise.Pattern.SQUAT || exercise.pattern() == CatalogExercise.Pattern.HINGE);
+        if (effort != null && effort == app.myono.model.Effort.FAILURE && barbellLegs) {
+            effort = 1;
+        }
+        return new ScannedExercise(exercise.name(language.tag()), written, note, exercise.id()).withEffort(effort);
     }
 
     /**

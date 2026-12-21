@@ -101,7 +101,7 @@ class AnAddedExerciseGetsMoreSetsTest {
 
         verify(pages.sessions).saveExercise(TrackerPages.ATHLETE, workout.id(), added.id(),
                 Map.of("addSet", "1"), null, null, null);
-        verify(pages.sessions).addSet(TrackerPages.ATHLETE, workout.id(), added.id());
+        verify(pages.sessions).addSet(TrackerPages.ATHLETE, workout.id(), added.id(), false);
         verify(pages.sessions, never()).nextToOpen(TrackerPages.ATHLETE, workout.id(), added.id());
         assertThat(answer.view()).isEqualTo("fragments/workout-tracker :: exerciseCard");
         assertThat(answer.html()).contains("open=\"open\"");

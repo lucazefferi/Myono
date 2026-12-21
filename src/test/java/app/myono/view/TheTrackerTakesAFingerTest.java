@@ -69,7 +69,14 @@ class TheTrackerTakesAFingerTest {
         // qualche ora e' stato da sei, e la spunta 50): la spunta resta alta 56 come la scatola
         // accanto, fianco compreso.
         assertThat(tick).anyMatch(r -> r.contains("height: 52px") && r.contains("align-self: start"));
+        // The rows of the workout are pills since 21/12 (the mock B): boxes of 48 and a round tick as tall as them.
+        String pill = ".session-exercise .session-grid-kg:not(.session-grid-sides) > .plan-tick {";
+        assertThat(tick).anyMatch(r -> r.startsWith(pill) && r.contains("height: 48px"));
+        assertThat(sheet).contains(".session-exercise .session-grid-kg:not(.session-grid-sides) input.session-box { height: 48px;");
         for (String rule : tick) {
+            if (rule.startsWith(pill)) {
+                continue;
+            }
             // Ogni grafia dell'altezza: max-height e block-size la riabbassavano in silenzio (verifica
             // delle prove, V22: «max-height: 44px» era verde).
             Matcher height = Pattern.compile("(?<![\\w-])(?:min-|max-)?(?:height|block-size):\\s*(\\d+)px")
@@ -207,7 +214,11 @@ class TheTrackerTakesAFingerTest {
         }
         Pattern bare = Pattern.compile("(?<![-\\w])var\\(--accent\\)");
         for (String rule : signs) {
-            assertThat(bare.matcher(rule).find()).as("un segno giallo chiaro su bianco: " + rule).isFalse();
+            // A set done is filled with the accent and written in --on-accent (21/12, the mock B): a fill, like the
+            // pressed tick below, not a sign drawn in the accent.
+            String sign = rule.contains("color: var(--on-accent)")
+                    ? rule.replaceAll("background:\\s*var\\(--accent\\);", "") : rule;
+            assertThat(bare.matcher(sign).find()).as("un segno giallo chiaro su bianco: " + rule).isFalse();
         }
         for (String rule : rules(sheet, TICK + "\\[aria-pressed=\"true\"\\]\\s*$")) {
             String withoutFill = rule.replaceAll("background:\\s*var\\(--accent\\);", "")

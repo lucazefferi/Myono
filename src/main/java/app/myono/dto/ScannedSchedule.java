@@ -49,9 +49,10 @@ public record ScannedSchedule(List<ScannedExercise> exercises, String messageKey
      *     id, e il server tiene solo un id che il catalogo dell'atleta ha ({@code GymCardCheck}); o null: una foto
      *     scrive un nome, e il nome si collega da sé ({@code CatalogLink.byName}). Con l'id la scheda nasce
      *     collegata per scelta, non per somiglianza
+     * @param effort how hard it is pushed (21/12): null no target, 0 to failure, 1 to 5 repetitions in reserve
      */
     public record ScannedExercise(String name, List<ScannedSet> sets, String notes, String catalogId, String muscle,
-            boolean singleLimb) implements java.io.Serializable {
+            boolean singleLimb, Short effort) implements java.io.Serializable {
 
         /** Le collezioni copiate: vedi il commento dentro. */
         public ScannedExercise {
@@ -64,7 +65,32 @@ public record ScannedSchedule(List<ScannedExercise> exercises, String messageKey
          * record salvato prima, letto da una sessione, ha i due campi vuoti: la serializzazione dei record li lascia così.
          */
         public ScannedExercise(String name, List<ScannedSet> sets, String notes, String catalogId) {
-            this(name, sets, notes, catalogId, null, false);
+            this(name, sets, notes, catalogId, null, false, null);
+        }
+
+        /** With the group and the side, without how hard it is pushed: the hand-written rows (21/12). */
+        public ScannedExercise(String name, List<ScannedSet> sets, String notes, String catalogId, String muscle,
+                boolean singleLimb) {
+            this(name, sets, notes, catalogId, muscle, singleLimb, null);
+        }
+
+        /**
+         * «4 × 4-6» on the closed card (21/12, the mock of RIR and CED), when every set has the same repetitions; null
+         * otherwise, and the card says how many sets.
+         */
+        public String glance() {
+            if (sets == null || sets.isEmpty() || sets.get(0) == null || sets.get(0).reps() == null
+                    || sets.get(0).reps().isBlank()) {
+                return null;
+            }
+            String reps = sets.get(0).reps().strip();
+            boolean same = sets.stream().allMatch(set -> set != null && set.reps() != null && reps.equals(set.reps().strip()));
+            return same ? sets.size() + " × " + reps : null;
+        }
+
+        /** The same exercise, pushed this hard (21/12): the coach's card. */
+        public ScannedExercise withEffort(Short how) {
+            return new ScannedExercise(name, sets, notes, catalogId, muscle, singleLimb, app.myono.model.Effort.valid(how));
         }
 
         /** Un esercizio letto o scritto per nome: una foto, la chat, lo scrittore senza catalogo. */

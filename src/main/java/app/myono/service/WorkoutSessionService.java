@@ -1123,10 +1123,13 @@ public class WorkoutSessionService {
      * esercizi: un bottone e' qualcosa che un invio bloccato puo' premere in un giro. Anche su un esercizio concluso
      * dalla spunta dell'ultima serie (18/11): lo riapre.
      *
+     * <p>With {@code copy} it is «Copia serie precedente» (21/12, Luca): the new set repeats the last one's repetitions,
+     * load and rest, still to tick.
+     *
      * @return whether a set was added
      */
     @Transactional
-    public boolean addSet(UUID userId, UUID sessionId, UUID exerciseLogId) {
+    public boolean addSet(UUID userId, UUID sessionId, UUID exerciseLogId, boolean copy) {
         return sessions.findByIdAndUserId(sessionId, userId)
                 .filter(session -> !session.isFinished())
                 .flatMap(session -> session.exercise(exerciseLogId))
@@ -1136,7 +1139,7 @@ public class WorkoutSessionService {
                     // Un esercizio concluso dalla spunta dell'ultima serie si riapre con la serie nuova (Davide, 18/11):
                     // la serie vuota non e' spuntata, quindi l'esercizio non e' piu' finito.
                     exercise.reopen();
-                    return exercise.addEmptySet(ids.newId()) != null;
+                    return (copy ? exercise.copyLastSet(ids.newId()) : exercise.addEmptySet(ids.newId())) != null;
                 })
                 .orElse(false);
     }
@@ -2086,6 +2089,30 @@ public class WorkoutSessionService {
             }
             return Map.copyOf(how);
         }).orElseGet(Map::of);
+    }
+
+    /**
+     * How hard each exercise of the session is pushed, from its card (21/12, «RIR 2» or «CED» beside the sets): read and not
+     * copied, like «Come si esegue», and only for an exercise that is still the card's one today.
+     *
+     * @return by id of the session's row, only the exercises with a target
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, Short> efforts(UUID userId, UUID sessionId) {
+        return sessions.findByIdAndUserId(sessionId, userId)
+                .filter(session -> session.getPlanId() != null)
+                .flatMap(session -> plans.findByIdAndUserId(session.getPlanId(), userId).map(plan -> {
+                    Map<UUID, Short> efforts = new java.util.HashMap<>();
+                    for (WorkoutExerciseLog exercise : session.getExercises()) {
+                        if (exercise.getPlanExerciseId() != null && exercise.getReplacedFrom() == null) {
+                            plan.exercise(exercise.getPlanExerciseId())
+                                    .map(app.myono.model.TrainingPlanExercise::getEffort)
+                                    .ifPresent(effort -> efforts.put(exercise.getId(), effort));
+                        }
+                    }
+                    return Map.copyOf(efforts);
+                }))
+                .orElseGet(Map::of);
     }
 
     // ---------- gambe pesanti prima di una corsa dura ----------

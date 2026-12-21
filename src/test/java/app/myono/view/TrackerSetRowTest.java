@@ -159,8 +159,10 @@ class TrackerSetRowTest {
                 .isGreaterThanOrEqualTo(0.5)
                 .as("ma non e' accesa: a pieno direbbe che la serie e' fatta")
                 .isLessThan(0.9);
-        assertThat(html.substring(html.indexOf("class=\"plan-tick\""),
-                        html.indexOf("</button>", html.indexOf("class=\"plan-tick\""))))
+        // The tag may carry the row's state (21/12, the mock B); what must not depend on it is the sign inside.
+        String tickTag = html.substring(html.indexOf("class=\"plan-tick\""),
+                html.indexOf("</button>", html.indexOf("class=\"plan-tick\"")));
+        assertThat(tickTag.substring(tickTag.indexOf('>')))
                 .as("il segno c'e' anche da vuota, spento: dice dove si spunta prima di provarci")
                 .contains("&#10003;")
                 .doesNotContain("set.completed()} ? '");

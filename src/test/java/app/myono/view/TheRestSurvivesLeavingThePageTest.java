@@ -33,7 +33,7 @@ class TheRestSurvivesLeavingThePageTest {
                 .contains("seduta: window.location.pathname").contains("fine: finisceA");
         assertThat(ScriptSource.function(rest, "parti")).contains("ricorda();");
         assertThat(ScriptSource.function(rest, "spegni")).contains("dimentica();");
-        assertThat(rest.substring(rest.indexOf("finisceA += 30000;"))).contains("ricorda();");
+        assertThat(rest.substring(rest.indexOf("finisceA += 15000;"))).contains("ricorda();");
         String back = rest.substring(rest.indexOf("function riprendi()"));
         assertThat(back).contains("salvato.seduta !== window.location.pathname")
                 .contains("Date.now() >= salvato.fine")

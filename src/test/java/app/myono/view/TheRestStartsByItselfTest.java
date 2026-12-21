@@ -134,13 +134,13 @@ class TheRestStartsByItselfTest {
         assertThat(tracker).contains("data-set-n=");
         assertThat(js).contains("premuto.dataset.setN");
 
-        // E i due stanno in due posti diversi della pillola: il nome nell'occhiello, la serie
-        // accanto al tempo. Su una riga sola si taglierebbero a vicenda.
+        // Since the mock B (21/12) the seconds are inside the ring, first; then «Recupero» over what comes next, on two
+        // lines of their own: on one they would cut each other.
         String pagina = withoutComments(read(PAGE));
         assertThat(pagina).contains("data-rest-what");
         assertThat(pagina).contains("data-rest-set");
-        assertThat(pagina.indexOf("data-rest-what")).isLessThan(pagina.indexOf("data-rest-left"));
-        assertThat(pagina.indexOf("data-rest-left")).isLessThan(pagina.indexOf("data-rest-set"));
+        assertThat(pagina.indexOf("data-rest-left")).isLessThan(pagina.indexOf("data-rest-what"));
+        assertThat(pagina.indexOf("data-rest-what")).isLessThan(pagina.indexOf("data-rest-set"));
     }
 
     @Test

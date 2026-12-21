@@ -29,7 +29,7 @@ class AGymScheduleReadsInRowsTest {
         assertThat(list.split("<details class=\"plan-create-exercise-card\"", -1)).as("una piega per esercizio")
                 .hasSize(plan.exercises().size() + 1);
         assertThat(list).as("tutte chiuse").doesNotContainPattern("data-plan-create-exercise-row\\s+open");
-        assertThat(list).contains(">Panca piana<").contains(">4 serie<").as("anche un esercizio senza serie ha la sua riga")
+        assertThat(list).contains(">Panca piana<").containsPattern(">4 (serie|× [^<]+)<").as("anche un esercizio senza serie ha la sua riga")
                 .contains(">Plank<");
     }
 

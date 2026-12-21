@@ -3007,6 +3007,116 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   border-color: color-mix(in srgb, var(--accent-2-text) 50%, transparent);
   background: color-mix(in srgb, var(--accent-2-text) 10%, var(--surface-2));
 }
+/* A SET IS ONE PILL (21/12, Luca on the mock B: «i box pieni solo dopo confermati, prossimo da fare con bordino accento e
+   quelli dopo grigio»; then «Il tuo mock mostra ancora esecuzione vecchia»). The row has no box of its own in the grid, so
+   the pill is drawn by its number: a layer as wide as the grid (100cqw) and as tall as the row, behind the cells. Done is
+   the detail colour full («Le serie chiuse color dettaglio»), with the boxes in white glass; the set to do now has the accent's edge and its rest in the accent; the
+   sets after it are grey until their turn. Only the numbers sit in the boxes: the plan's figure under them goes. */
+.session-exercise .session-grid-kg:not(.session-grid-sides) { container-type: inline-size; isolation: isolate; row-gap: 24px; }
+.session-exercise .session-grid-kg:not(.session-grid-sides) > .session-row-n,
+.session-exercise .session-grid-kg:not(.session-grid-sides) > .session-row-x { position: relative; align-self: stretch; display: grid; place-items: center; }
+.session-exercise .session-grid-kg:not(.session-grid-sides) > .session-row-n::before,
+.session-exercise .session-grid-kg:not(.session-grid-sides) > .session-row-x::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -8px;
+  bottom: -8px;
+  left: -8px;
+  width: calc(100cqw + 16px);
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: transparent;
+}
+.session-exercise .session-grid-kg:not(.session-grid-sides) .session-plan { display: none; }
+.session-exercise .session-grid-kg:not(.session-grid-sides) input.session-box { height: 48px; padding-top: 0; padding-bottom: 0; }
+.session-exercise .session-grid-kg:not(.session-grid-sides) > .plan-tick { width: 48px; height: 48px; align-self: center; border-radius: 50%; }
+.session-exercise .session-grid-kg > .session-row-n.is-done::before { background: var(--accent-2); border-color: transparent; }
+.session-exercise .session-grid-kg > .session-row-n.is-done { color: var(--on-accent-2); }
+.session-exercise .session-cell.is-done input.session-box {
+  border-color: rgb(255 255 255 / .5);
+  background: rgb(255 255 255 / .25);
+  color: var(--on-accent-2);
+}
+.session-exercise .session-grid-kg > .plan-tick.is-done { border-color: transparent; background: rgb(255 255 255 / .35); color: var(--on-accent-2); }
+.session-exercise .session-grid-kg > .session-row-n.is-now::before { border: 2px solid var(--accent); }
+/* A gap with «Prossima» between the sets done and the one to do (21/12, Luca: «Metti un distacco tra serie conclusa e
+   prossima serie con in mezzo una scritta "prossima"»): every cell of that row moves down, the word sits in the gap. */
+.session-exercise .session-grid-kg:not(.session-grid-sides) > .is-gap { margin-top: 32px; }
+.session-exercise .session-grid-kg:not(.session-grid-sides) > .session-row-n[data-next]::after {
+  content: attr(data-next);
+  position: absolute;
+  top: -40px;
+  left: -8px;
+  width: calc(100cqw + 16px);
+  text-align: center;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.session-exercise .session-cell.is-now input.session-box { border: 1px solid var(--accent-line); background: var(--surface-2); color: var(--ink); }
+.session-exercise .session-cell-rest.is-now input.session-box { color: var(--accent-text); }
+.session-exercise .session-cell.is-later input.session-box {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--mut);
+}
+.session-exercise .session-row-n.is-later,
+.session-exercise .session-cell.is-later,
+.session-exercise .plan-tick.is-later { opacity: .6; }
+.session-exercise .session-row-n.is-later::before { opacity: 1; }
+.session-exercise .session-grid:not(.session-grid-sides) > .session-grid-h:nth-child(4) { color: var(--accent-text); }
+/* The pen beside the name of an exercise added in the workout (21/12): drawn at 32, taken at 44. */
+.session-rename-open {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  margin: 0 0 0 8px;
+  padding: 0;
+  vertical-align: middle;
+  border-radius: 50%;
+  border: 1px solid var(--accent-line);
+  background: transparent;
+  color: var(--accent-text);
+}
+.session-rename-open::after { content: ''; position: absolute; inset: -6px; }
+.session-rename-open .ico { width: 16px; height: 16px; }
+.session-rename { display: grid; gap: 8px; }
+/* «4 × 4-6» and «RIR 2 ?» under the head of the open card, «3 × 8-12 · RIR 2» and the dots on the closed one. */
+.session-ex-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; }
+.session-ex-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--field);
+  color: var(--ink);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.session-ex-chip.is-effort { border-color: var(--accent-line); color: var(--accent-text); }
+.session-ex-effort > summary { display: inline-flex; align-items: center; gap: 8px; }
+.session-ex-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--mut);
+}
+.session-exercise[open] .session-ex-sub { display: none; }
+.session-ex-dots { display: inline-flex; gap: 4px; }
+.session-ex-dots > i { width: 8px; height: 8px; border-radius: 50%; background: var(--track); }
+/* A concluded set fills its dot in the detail colour (21/12, Luca: «le serie concluse color dettaglio pieno»). */
+.session-ex-dots > i.is-done { background: var(--accent-2); }
 
 /*
   ---------- la spunta ----------
@@ -11661,8 +11771,11 @@ body.is-dragging-session * {
   /* "Lo renderei leggermente piu' grande": un gradino, non una scatola nuova - il numero da 19 a
      22, l'anello da 36 a 40, e l'aria che serve a tenerli. Piu' di cosi' e la pillola comincia a
      contendere lo spazio alla carta che sta leggendo. */
-  padding: 8px 8px 8px 8px;
-  border-radius: 999px;
+  /* A panel and not a pill since the mock B (21/12, Luca: «L'anello del REST più grosso, più evidente»): the ring is 88 and
+     carries the seconds, the commands stand one over the other. */
+  padding: 8px 16px 8px 8px;
+  gap: 16px;
+  border-radius: 24px;
   border: 1px solid var(--accent-line);
   background: var(--panel);
   box-shadow: var(--shadow-panel);
@@ -11678,8 +11791,8 @@ body.is-dragging-session * {
    spento, che si vede da subito e dice dove arrivera' il vuoto. */
 .rest-timer-ring {
   flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
+  width: 88px;
+  height: 88px;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -11691,10 +11804,20 @@ body.is-dragging-session * {
 /* Il buco prende il fondo della pillola, non un colore scritto a mano: la pillola e' --panel e
    l'anello ci sta sopra. */
 .rest-timer-ring > span {
-  width: 29px;
-  height: 29px;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
   background: var(--panel);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+}
+.rest-timer-ring small {
+  font-family: var(--cond);
+  font-size: 11px;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--mut2);
 }
 .rest-timer-text {
   flex: 1 1 0;
@@ -11708,7 +11831,7 @@ body.is-dragging-session * {
    capo, o la pillola cambia altezza mentre la si guarda. */
 .rest-timer-eyebrow {
   font-family: var(--cond);
-  font-size: 10.5px;
+  font-size: 12px;
   /* Spaziatura corta: e' un nome, non un'etichetta di due parole, e ogni decimo di pixel per
      lettera su venticinque lettere sono due caratteri in piu' prima dei puntini. "Panca inclinata
      manubri" ci sta intero a 390; da li' in su si taglia, e si taglia perche' il nome intero e'
@@ -11720,14 +11843,6 @@ body.is-dragging-session * {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-/* La riga del tempo: il numero grande e, accanto, di che serie e'. Allineati sulla base, o il
-   numero piccolo galleggia a meta' di quello grande. */
-.rest-timer-line {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  min-width: 0;
 }
 /* tabular-nums: senza, "1:11" e "1:00" sono larghi diverso e il numero balla a ogni secondo. */
 .rest-timer-n {
@@ -11742,20 +11857,22 @@ body.is-dragging-session * {
 }
 /* La serie, piccola accanto al tempo. Non cede: e' due parole, e se cedesse il primo taglio
    sarebbe proprio il numero. */
+/* What comes next, «Poi: squat, serie 4» (21/12): a sentence under «Recupero», cut with dots on one line. */
 .rest-timer-set {
-  flex: 0 0 auto;
-  font-family: var(--cond);
-  font-size: 11.5px;
-  letter-spacing: .8px;
-  text-transform: uppercase;
-  color: var(--mut2);
-  white-space: nowrap;
+  font-size: 15px;
+  line-height: 1.25;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 .rest-timer-cmd {
   flex: 0 0 auto;
   display: flex;
-  align-items: center;
-  gap: 4px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
 }
 /* .rest-timer .btn e non .rest-timer-cmd .btn scritto piu' corto: due classi battono il
    button[class] che da' la faccia metallica a ogni bottone con una classe, che vale quanto una
@@ -11771,7 +11888,7 @@ body.is-dragging-session * {
   width: auto;
   /* Ottanta (Davide, 20/11: «i bottoni +30 e Salta più larghi per riempire lo spazio vuoto rimasto»): lo spazio fra la serie e
      i comandi c'era vuoto, e il nome dell'esercizio ha comunque quello che resta. */
-  min-width: 80px;
+  min-width: 72px;
   min-height: 36px;
   margin-top: 0;
   padding: 0 8px;
@@ -14399,6 +14516,23 @@ h3.session-exercise-name {
   letter-spacing: .06em;
   text-transform: uppercase;
 }
+/* «Copia serie precedente» and «Aggiungi serie» side by side in the workout (21/12, Luca: «Bottoni un po' più belli e
+   intuitivi»): two tiles of the same height, each with its sign in the accent and the words in plain case, not shouted. */
+/* One under the other (21/12): side by side «Copia serie precedente» broke on two lines on a phone. */
+.session-add-row { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 16px; }
+.session-add-row > button.session-add-set {
+  margin: 0;
+  min-height: 52px;
+  border-radius: 16px;
+  border-color: var(--accent-line);
+  background: var(--field);
+  font-family: inherit;
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.session-add-row > button.session-add-set > .ico { width: 18px; height: 18px; color: var(--accent-text); }
+.session-add-row > button.session-add-set > .session-add-plus { color: var(--accent-text); }
 .session-exercise-form button.session-add-set > span[aria-hidden],
 .plan-line button.session-add-set > span[aria-hidden],
 .plan-block-fields button.session-add-set > span[aria-hidden],
@@ -15131,6 +15265,15 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
   text-transform: uppercase; color: var(--mut); }
 .catalog-results { margin: 0; grid-template-columns: minmax(0, 1fr); }
 .catalog-results .plan-create-choice-card.catalog-row { min-height: 0; gap: 16px; padding: 8px 16px 8px 8px; }
+/* The catalogue's list scrolls smoothly (21/12, Luca's recording: «Lo scorrimento è una merda»). Hundreds of rows, each with
+   its second photo flipping forever and a gradient face: the phone painted them late, so rows went blank but for the photo
+   and the list jumped. In the list the photo stays still, the row is a flat surface, and a row off screen is not drawn. */
+.catalog-results .exercise-thumb img + img { display: none; animation: none; }
+.catalog-results .plan-create-choice-card.catalog-row {
+  background: var(--field);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 72px;
+}
 .catalog-row-name { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .catalog-row-meta { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
   font-family: var(--cond); font-size: 11.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--mut); }
@@ -16119,6 +16262,22 @@ button.orb-x.goal-step:hover {
   color: var(--mut);
   font-size: 12.5px;
   line-height: 1.2;
+}
+/* «4 × 4-6 · RIR 2» (21/12): how hard only on the open card; closed, the list says what is done. */
+.plan-create-exercise-summary-line { display: block; min-width: 0; }
+details:not([open]) > summary .plan-create-exercise-summary-effort { display: none; }
+/* «Quanto spingere» and its «?»: read, an exercise with no target has neither. */
+.plan-create-effort-why { margin-top: -8px; }
+.plan-create-effort-what { color: var(--mut); font-size: 13px; }
+.plan-gym-draft.is-reading :is(.plan-create-effort, .plan-create-effort-why).is-empty,
+.plan-create-effort-why.is-empty { display: none; }
+.plan-gym-draft.is-reading .plan-create-effort select:disabled {
+  appearance: none;
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  opacity: 1;
 }
 
 .plan-create-exercise-body {
@@ -22686,6 +22845,14 @@ details.plan-create-exercise-card[data-block-kind][open] {
    «Fissa una gara» resta nell'accento, come in Bento. */
 :root[data-style="galassia"] .btn-danger:not(:disabled),
 :root[data-style="bento"] .btn-danger:not(:disabled) { --vetro: var(--danger); --on-vetro: #fff; }
+/* «Rimuovi esercizio» in the session is only a red outline (21/12, Luca: «Non pieno ma solo contorno rosso»). */
+:root[data-style="galassia"] .session-exercise-remove .btn-danger:not(:disabled),
+:root[data-style="bento"] .session-exercise-remove .btn-danger:not(:disabled) {
+  border: 1px solid var(--danger);
+  background: transparent;
+  box-shadow: none;
+  color: var(--danger-ink);
+}
 /* Il bottone scelto dello storico (02/12): il vetro del suo numero, e ALL quello dell'accento. */
 :root[data-style="galassia"] .macro-picks .macro-pick[aria-pressed="true"]:not(.is-all),
 :root[data-style="bento"] .macro-picks .macro-pick[aria-pressed="true"]:not(.is-all) { --vetro: var(--macro); --on-vetro: #fff; }
@@ -23084,14 +23251,20 @@ details.plan-create-exercise-card[data-block-kind][open] {
 
 /* ---------------------------------------------------------------------------
    Le carte chiuse dell'esecuzione sono righe basse (10/12, Davide, la variante A del mock: «Scheda esecuzione così»):
-   il numero in un quadratino al posto della miniatura e dell'occhiello «Esercizio 1», il nome su una riga, lo stato a
-   destra. Aperta, la carta torna quella di sempre, con la miniatura. Solo con lo script si chiude da sola (app.js), ma la
-   riga bassa vale per ogni carta chiusa.
+   la miniatura piccola al posto dell'occhiello «Esercizio 1» (21/12, Luca: «Immagini piccole anche qua»; dal 10/12 era il
+   numero in un quadratino), il nome su una riga, lo stato a destra. Aperta, la carta torna quella di sempre. Solo con lo
+   script si chiude da sola (app.js), ma la riga bassa vale per ogni carta chiusa.
    ------------------------------------------------------------------------- */
-.session-row-no { display: none; }
 details.session-exercise:not([open]) { padding-top: 8px; padding-bottom: 8px; }
-details.session-exercise:not([open]) > summary > .exercise-thumb,
 details.session-exercise:not([open]) > summary .exercise-order { display: none; }
+details.session-exercise:not([open]) > summary > .exercise-thumb {
+  grid-column: 1;
+  grid-row: 1;
+  flex-basis: 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+}
 /* Il nome resta accanto al numero (10/12, Davide, con la cattura di «Flessioni delle braccia - presa a martello» finito sotto
    il quadratino): niente a capo fra i due, e un nome lungo finisce con i puntini, su una riga come nel mock A. Il troncamento
    su due righe non regge in una fila flessibile (il box del troncamento diventa un blocco qualsiasi). */
@@ -23104,7 +23277,7 @@ details.session-exercise:not([open]) > summary > h3 {
   min-width: 0;
   font-size: 17px;
 }
-details.session-exercise:not([open]) > summary > h3 > span:not(.session-row-no):not(.sr-only):not(.session-exercise-label) {
+details.session-exercise:not([open]) > summary > h3 > span:not(.sr-only):not(.session-exercise-label) {
   flex: none;
 }
 details.session-exercise:not([open]) > summary > h3 > span.session-exercise-label {
@@ -23114,31 +23287,52 @@ details.session-exercise:not([open]) > summary > h3 > span.session-exercise-labe
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-details.session-exercise:not([open]) .session-row-no {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--ink) 7%, transparent);
-  color: var(--mut);
-  font-family: var(--sans);
-  font-size: 13px;
-  letter-spacing: 0;
-}
 /* Sulla riga bassa il totale dei kg sta accanto al nome, prima della spunta (mock A: «✓ 630 kg»); gli altri segni vanno
    sotto. «Concluso» no: la spunta lo dice già. */
-details.session-exercise:not([open]) > summary { grid-template-columns: minmax(0, 1fr) auto auto auto; }
-details.session-exercise:not([open]) > summary > h3 { grid-column: 1; }
+details.session-exercise:not([open]) > summary { grid-template-columns: auto minmax(0, 1fr) auto auto auto; }
+details.session-exercise:not([open]) > summary > h3 { grid-column: 2; }
 details.session-exercise:not([open]) > summary > .session-source { display: contents; }
-details.session-exercise:not([open]) > summary > .session-source > .session-lifted { grid-column: 2; grid-row: 1; }
+details.session-exercise:not([open]) > summary > .session-source > .session-lifted { grid-column: 3; grid-row: 1; }
 details.session-exercise:not([open]) > summary > .session-source > :not(.session-lifted) {
-  grid-column: 1 / -1;
+  grid-column: 2 / -1;
   grid-row: 2;
   justify-self: start;
 }
 details.session-exercise:not([open]) > summary > .session-source > .badge-concluded { display: none; }
+/* The card being done opens with the big photo, the name in large and the chips; another card opened by hand has the short
+   head of the closed rows, with «3 × 8-12 · RIR 2» and its dots. Closed, a card is the small photo, the name, the line under
+   it and the dots, filled in the accent for the sets done («le serie concluse color dettaglio pieno»). The fold arrow goes:
+   the mock has none, the head opens and closes the card. */
+.session-exercise > summary > .session-detail-mark { display: none; }
+details.session-exercise[open] > summary > .exercise-thumb { flex-basis: 48px; width: 48px; height: 48px; border-radius: 12px; }
+details.session-exercise.is-current[open] > summary > .exercise-thumb { flex-basis: 96px; width: 96px; height: 96px; border-radius: 16px; }
+details.session-exercise.is-current[open] .session-exercise-label { font-size: 24px; line-height: 1.15; }
+details.session-exercise[open]:not(.is-current) .session-ex-sub { display: flex; }
+details.session-exercise[open]:not(.is-current) .session-ex-sub > .session-ex-dots { margin-left: auto; }
+details.session-exercise[open]:not(.is-current) > .session-ex-chips,
+details.session-exercise[open]:not(.is-current) .exercise-order { display: none; }
+details.session-exercise:not([open]) > summary > h3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 16px;
+  row-gap: 0;
+  font-size: 15px;
+}
+details.session-exercise:not([open]) > summary > h3 > .session-exercise-label { grid-column: 1; grid-row: 1; }
+details.session-exercise:not([open]) .session-ex-sub { display: contents; }
+details.session-exercise:not([open]) .session-ex-sub > span:first-child {
+  grid-column: 1;
+  grid-row: 2;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--mut);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+details.session-exercise:not([open]) .session-ex-sub > .session-ex-dots { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+details.session-exercise:not([open]) > summary > .session-progress,
+details.session-exercise:not([open]) .session-rename-open { display: none; }
 
 /* ---------------------------------------------------------------------------
    «Cosa hai allenato» (10/12, Davide; dal 13/12 i due disegni di Luca): fronte e retro affiancati, nella carta il disegno

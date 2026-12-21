@@ -284,6 +284,7 @@ public class WorkoutSessionController {
                     }
                     model.addAttribute("trends", sessions.loadTrends(userId, sessionId));
                     model.addAttribute("howTo", sessions.howTo(userId, sessionId));
+                    model.addAttribute("efforts", sessions.efforts(userId, sessionId));
                     addMuscleMap(model, userId, workout);
                     addHeavyLegs(model, userId, sessionId);
                     model.addAttribute("painAdvice", sessions.painAdvice(userId, workout,
@@ -364,7 +365,7 @@ public class WorkoutSessionController {
      * non spuntata non arriva affatto, e senza il segno un modulo che non la ha - un esercizio della
      * scheda senza serie in piu' - la toglierebbe a ogni campo lasciato.
      *
-     * @param addSet present when «+ Aggiungi serie» was pressed; {@code removeSet} in {@code fields} (the «×» in place of the
+     * @param addSet present when «+ Aggiungi serie» was pressed, {@code copy} for «Copia serie precedente» (21/12); {@code removeSet} in {@code fields} (the «×» in place of the
      *               number of a set added by mistake, 08/10) carries the set's id
      * <p>In {@code fields} also {@code toggleLeft} and {@code toggleRight}, the set whose left or right side is ticked on an
      * exercise with «Braccio singolo» or «Gamba singola» (10/12), each a button of its own; and {@code singleLimb}, that
@@ -422,7 +423,7 @@ public class WorkoutSessionController {
         // - no scripting, so a redirect - the card is repeated once per exercise and a flag would
         // put the message under all of them.
         if (addSet != null) {
-            sessions.addSet(userId, sessionId, exerciseId);
+            sessions.addSet(userId, sessionId, exerciseId, "copy".equals(addSet));
             return answerWithCard(sessionId, exerciseId, htmx, model, redirect, response);
         }
         UUID removeSet = idOf(fields.get("removeSet"));
@@ -1361,6 +1362,7 @@ public class WorkoutSessionController {
             model.addAttribute("painAdvice", Map.of());
             model.addAttribute("pastSwaps", Map.of());
             model.addAttribute("howTo", Map.of());
+            model.addAttribute("efforts", Map.of());
             return;
         }
         // Le miniature dei carichi viaggiano con la schermata: una lettura sola, la stessa che fa la
@@ -1369,6 +1371,7 @@ public class WorkoutSessionController {
         model.addAttribute("trends", sessions.loadTrends(reader, workout.id()));
         // «Come si esegue» della scheda (12/10): viaggia con ogni carta, come le miniature, o sparirebbe dopo una spunta.
         model.addAttribute("howTo", sessions.howTo(reader, workout.id()));
+        model.addAttribute("efforts", sessions.efforts(reader, workout.id()));
         addHeavyLegs(model, reader, workout.id());
         // L'avviso del dolore sopra gli esercizi (lotto 2, 06/10): viaggia con ogni carta, come le miniature.
         model.addAttribute("painAdvice", sessions.painAdvice(reader, workout, LocaleContextHolder.getLocale()));

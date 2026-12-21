@@ -15,11 +15,17 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
  * @param singleLimb a braccio o gamba singola, come dice la scheda (V282, 11/12)
  */
 public record PlanExerciseView(UUID id, String name, String notes, List<PlanSetView> sets,
-        @JsonIgnore String catalogId, @JsonIgnore String muscle, @JsonIgnore boolean singleLimb) {
+        @JsonIgnore String catalogId, @JsonIgnore String muscle, @JsonIgnore boolean singleLimb, @JsonIgnore Short effort) {
 
     /** Without a chosen group or one side: every row of the catalogue, and the tests. */
     public PlanExerciseView(UUID id, String name, String notes, List<PlanSetView> sets, String catalogId) {
-        this(id, name, notes, sets, catalogId, null, false);
+        this(id, name, notes, sets, catalogId, null, false, null);
+    }
+
+    /** Without how hard it is pushed (21/12): a row with no target. */
+    public PlanExerciseView(UUID id, String name, String notes, List<PlanSetView> sets, String catalogId, String muscle,
+            boolean singleLimb) {
+        this(id, name, notes, sets, catalogId, muscle, singleLimb, null);
     }
 
     /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
