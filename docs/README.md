@@ -48,6 +48,8 @@ Due cose non stanno qui, perché sono istruzioni per chi lavora e non documenti 
 | [`GUIDA-CORSA.md`](prodotto/allenamento/GUIDA-CORSA.md) | la guida completa della corsa: livelli dell'atleta, zone, sedute, progressioni, scarico, rientri, periodizzazione, metodi, test, metriche, condizioni; le regole di `PlanWriter`, `RaceSessions` e `ProgrammeWriter` la seguono |
 | [`CORE.md`](prodotto/allenamento/CORE.md) | il nucleo corto comune a tutte le discipline, scritto per il modello: dal 20/12 nel prompt del riquadro di «Nuovo piano» per corsa e trail |
 | [`MODULO-CORSA.md`](prodotto/allenamento/MODULO-CORSA.md) | il modulo della corsa da affiancare al nucleo: zone, sedute, limiti, preset; nel prompt con il nucleo |
+| [`GUIDA-PALESTRA.md`](prodotto/allenamento/GUIDA-PALESTRA.md) | la guida completa della palestra (21/12): livelli, intensità, volume, recuperi, esercizi, divisioni, obiettivi, metodi, progressioni, scarico, test, dolore; nel §20 dove non coincide con le regole di Davide (`GymRules`); l'app non la legge |
+| [`MODULO-PALESTRA.md`](prodotto/allenamento/MODULO-PALESTRA.md) | il modulo della palestra da affiancare al nucleo, scritto per il modello; non è ancora in nessun prompt |
 | [`TEMPLATE-MODULO.md`](prodotto/allenamento/TEMPLATE-MODULO.md) | come si scrive il modulo di un'altra disciplina |
 
 **Il lavoro** — `docs/lavoro/`, registri
