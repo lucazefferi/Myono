@@ -696,6 +696,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
 - 2026-12-20 (4) — I blocchi verso maratona e mezza come li scrive un allenatore: ogni seduta sale a gradini, il lungo al più +10%, uno scarico ogni tre o quattro settimane, le corse facili diverse fra loro
 - 2026-12-20 (5) — Anche i piani generici di corsa e trail come li scrive un allenatore: le sedute dure salgono a gradini, lo scarico le alleggerisce, il lungo al più +10% e 2 h 30', recupero e medio, il cammina-corri a gradini
+- 2026-12-21 (1) — Un referto non toglie più una zona dalle schede, e gli esercizi nominati li legge anche il server
 
 ### Nutrizione, peso, check-up e salute
 
@@ -63557,3 +63558,39 @@ capiva solo i giorni, e la frase si perdeva.
   hanno un modulo loro (`TEMPLATE-MODULO.md`), e un piano senza corsa non paga i token.
 - **La guida non va nella chat, in «Me la scrive Myono» della corsa e in «Ripianifica la settimana»**: Luca ha scelto il riquadro
   del piano. Le altre tre superfici restano com'erano, e metterla lì è una decisione con il suo costo, a ogni domanda per la chat.
+
+## 2026-12-21 (1) — Un referto non toglie più una zona dalle schede, e gli esercizi nominati li legge anche il server
+
+Luca, 21/12, sulle tre schede di palestra di un piano (Spalle e braccia, Schiena e braccia, Parte alta e addome): *«Non mette
+gambe dicendo che finché non ho il via libera del medico, ma non c'è nessun luogo dove dare il via libera, e comunque non esiste
+quella meccanica. Avevo chiesto espressamente leg curl, adduzioni e abduzioni. Non va bene.»* Il perché della scheda diceva:
+«Visto il referto della risonanza al ginocchio destro del 16 novembre, questa scheda non carica le gambe finché non hai il via
+libera».
+
+**La causa, in due parti.** La prima è nel testo che accompagna i referti in ogni prompt (`ReportFacts.INSTRUCTIONS`): diceva di
+tenerli SEMPRE presenti e di «lasciar decidere il medico o il fisioterapista». Il coach delle schede l'ha letto come «aspetta il
+medico» e ha tolto le gambe da tutta la settimana. Il catalogo non le aveva tolte: leg curl, adduttori e abduttori sono lavoro
+leggero e guidato, e per un ginocchio senza un dolore aperto da 6 in su restano permessi. La seconda: «gli esercizi chiesti ci
+sono per forza» (04/12) si fidava del coach. Il controllo del server cerca gli esercizi che il coach scrive in `wanted`, e il
+coach, convinto di proteggere il ginocchio, non li aveva scritti. Nel registro di quella notte non c'è né un esercizio chiesto
+rifiutato né una richiesta di aggiungerne uno: per il server nessuno li aveva chiesti.
+
+- **Un referto non sospende mai la sua zona** (`ReportFacts.INSTRUCTIONS`, per ogni superficie che lo riceve): l'app non ha un via
+  libera da dare, e quello che l'atleta non deve fare lo toglie già il server (i dolori aperti e gli infortuni). La zona si allena
+  con controllo, esercizi guidati e sorretti e niente di pesante, gli esercizi chiesti restano, e mai «finché il medico non dice».
+  La frase «lascia decidere il medico» è diventata «cosa vuol dire per te lo chiedi al medico o al fisioterapista».
+- **Gli esercizi nominati li legge anche il server** (`ExerciseCatalog.namedIn`, `GymCardCheck.withNamed`): nelle parole
+  dell'atleta cerca i nomi del catalogo e li aggiunge a quelli che il coach ha letto, prima dei controlli di sempre (richiamare il
+  coach, poi metterli Java). «Leg curl» vuol dire ogni leg curl: se la scheda ne ha già uno va bene, altrimenti entra il primo che
+  l'atleta può fare dove si allena.
+- **Come legge, per non sbagliare**: un nome di due parole o più vale ovunque; una parola sola solo se è il nome intero di un
+  esercizio e la voce dell'elenco è corta («affondi», non «vorrei fare anche un po' di plank alla fine»). Una frase con un rifiuto
+  («niente squat e affondi») non nomina niente, e gli esercizi di condizionamento non si leggono mai: «corsa» nel riquadro del piano
+  è una corsa, non un tapis roulant in palestra. Un esercizio che l'atleta ha rifiutato, o che per lui non è permesso, non entra
+  (il secondo resta nel registro).
+- **Un nome in più nel catalogo**: «adduzioni» per la adductor machine, come «abduzioni» per la abductor.
+
+**Cosa non si fa, di proposito.** Una parola sola dentro una frase lunga non si legge: rischierebbe di mettere in scheda un esercizio
+che l'atleta ha solo nominato. Lì resta il coach con `wanted`. Le parti del corpo nominate senza un esercizio («più glutei») restano
+del coach (`zones` e le regole di Davide): sono una richiesta, non un nome. Le regole di Davide sul lavoro vicino a un infortunio
+(`GymRules`, I) non cambiano.

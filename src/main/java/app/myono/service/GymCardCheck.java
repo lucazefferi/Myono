@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -238,6 +239,16 @@ public class GymCardCheck {
             return new Reading(sheets, unwanted, all, zones, asked, onlyThese ? Set.copyOf(picked) : Set.of());
         }
 
+        /** The same, with these ids among the asked ones too. */
+        Reading withWanted(Set<String> more) {
+            if (more.isEmpty()) {
+                return this;
+            }
+            Set<String> all = new HashSet<>(wanted);
+            all.addAll(more);
+            return new Reading(sheets, unwanted, all, zones, asked, only);
+        }
+
         /** La stessa, con un esercizio cambiato. */
         Reading with(int card, int position, Line line) {
             List<Sheet> changed = new ArrayList<>(sheets);
@@ -444,6 +455,32 @@ public class GymCardCheck {
             }
         }
         return missing;
+    }
+
+    /**
+     * The reading with the exercises the server read in the athlete's words among the asked ones (21/12): a coach who
+     * leaves an asked exercise out of {@code wanted} no longer leaves it out of the cards. For each exercise named, one of
+     * its variants already in the cards, or else the first the athlete may do; nothing when the coach read it already, when
+     * the athlete refused one of them, or when none is allowed for them.
+     *
+     * @param named one list of ids per exercise named, in catalogue order ({@link ExerciseCatalog#namedIn})
+     */
+    public Reading withNamed(Reading reading, List<List<String>> named, GymCatalogue.Allowed allowed) {
+        Map<String, CatalogExercise> known = allowed.byId();
+        Set<String> more = new java.util.LinkedHashSet<>();
+        for (List<String> family : named) {
+            if (family.stream().anyMatch(id -> reading.wanted().contains(id) || reading.unwanted().contains(id))) {
+                continue;
+            }
+            Optional<String> chosen = family.stream().filter(reading::has).findFirst()
+                    .or(() -> family.stream().filter(known::containsKey).findFirst());
+            if (chosen.isEmpty()) {
+                log.info("A named gym exercise is not allowed for this athlete: {}", family.get(0));
+            } else {
+                more.add(chosen.get());
+            }
+        }
+        return reading.withWanted(more);
     }
 
     /**

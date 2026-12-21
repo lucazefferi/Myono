@@ -1854,6 +1854,10 @@ informativo senza vendor lock-in.
 > l'atleta aspetta (la schermata d'attesa del piano), si vedono sotto le settimane con le righe della scheda salvata, e il sì salva
 > quelle viste; corsa, trail, Hyrox e CrossFit hanno una scheda per tipo di seduta con i loro blocchi. Sopra, «Cosa ho capito» dal
 > riquadro (`docs/DECISIONI.md`, 2026-12-16 (10)).
+> **[v4.836] (2026-12-21)** **Un referto non toglie più una zona dalle schede di palestra, e gli esercizi chiesti ci sono anche
+> quando il coach non li legge**: una scheda non esce più «senza gambe finché non hai il via libera» (un via libera nell'app non c'è),
+> e «leg curl, adduzioni e abduzioni» scritti dall'atleta il server li riconosce da sé nel catalogo e li mette (`docs/DECISIONI.md`,
+> 2026-12-21 (1)).
 > **[v4.835] (2026-12-20)** **Il riquadro di «Nuovo piano» capisce le sedute dure della corsa**: «alterna una settimana soglia e
 > una ripetute» fa girare il piano solo su soglia e ripetute, nell'ordine scritto, e «Cosa ho capito» lo spunta («Corsa, le sedute
 > dure a turno: Soglia, Ripetute»). Vale per corsa e trail, fuori dai blocchi verso maratona e mezza, che hanno le sedute della

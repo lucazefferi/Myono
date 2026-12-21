@@ -217,4 +217,25 @@ class TheExerciseCatalogTest {
         assertThat(bench.name("en")).isEqualTo("Barbell bench press");
         assertThat(bench.name("it")).isEqualTo("Panca piana con bilanciere");
     }
+
+    @Test
+    @DisplayName("le parole dell'atleta nominano gli esercizi: una lista per esercizio, con tutte le sue varianti (21/12)")
+    void theWordsNameTheExercises() {
+        List<List<String>> named = CATALOG.namedIn("leg curl, adduzioni e abduzioni");
+
+        assertThat(named).hasSize(3);
+        assertThat(named.get(0)).contains("Lying_Leg_Curls", "Seated_Leg_Curl").doesNotContain("hip-adduction");
+        assertThat(named.get(1)).containsExactly("hip-adduction");
+        assertThat(named.get(2)).contains("hip-abduction", "standing-hip-abduction");
+        assertThat(CATALOG.namedIn("metti affondi")).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("un rifiuto, una corsa e una parola sola dentro una frase non nominano niente")
+    void notEveryWordIsAnExercise() {
+        assertThat(CATALOG.namedIn("niente squat e affondi")).isEmpty();
+        assertThat(CATALOG.namedIn("faccio corsa il martedì")).isEmpty();
+        assertThat(CATALOG.namedIn("vorrei fare anche un po' di plank alla fine")).isEmpty();
+        assertThat(CATALOG.namedIn(null)).isEmpty();
+    }
 }
