@@ -167,6 +167,17 @@
               non lo porta mai. Lo scrive comunque chi manda la richiesta, e il server lo tratta così (ChatController).
               Le frasi dei tre stati e delle chiusure viaggiano sulla barra: lo script non ne scrive nessuna.
             */-->
+            <!--/* The microphone that dictates into the box (21/12, Luca: «manca il bottone del microfono, c'è solo quello
+                 della conversazione live»): the shared dictation module (button[data-dictate]), hidden until the
+                 phone can transcribe. It writes into the box and sends nothing; the arrow sends. */-->
+            <button type="button" class="chat-mic" data-dictate hidden
+                    th:attr="aria-label=#{chat.dictate},data-listening-label=#{chat.dictateStop}" th:title="#{chat.dictate}">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                     stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="3" width="6" height="11" rx="3"/>
+                    <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
+                </svg>
+            </button>
             <th:block th:if="${voiceChat == 'on'}">
                 <input type="hidden" name="voice" value="1" disabled data-voice-flag>
                 <button type="button" class="chat-voice" data-voice-start hidden
@@ -201,10 +212,6 @@
                 </label>
             </th:block>
 
-            <!--/* Dictation lives in the bottom bar, not here. There used to be a
-                 second microphone button next to Send, which duplicated the id
-                 "mic-button" already in the layout - invalid HTML, and app.js only
-                 ever wired up whichever came first. One microphone, one id. */-->
             <!--/*
               La freccia tonda in basso a destra, al posto della pastiglia "INVIA".
 

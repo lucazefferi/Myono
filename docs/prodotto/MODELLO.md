@@ -968,9 +968,11 @@ per qualche ora era cambiata e non lo è più, le osservazioni:
 - **A voce non si decide niente.** Un «sì», un numero da 0 a 10, «passato», «toglile» scritti in chat sono decisioni che il
   server applica senza il modello (§7). Sentiti da un microfono che si riapre subito dopo «Confermi?» - la voce del coach
   tornata indietro, qualcuno nella stanza, una parola capita male - cambierebbero la settimana dell'atleta: un turno a voce
-  con una proposta aperta si ferma con una frase, senza scrivere niente e senza chiamare il modello, e non chiude nemmeno la
-  proposta. Una proposta nata da un turno a voce si legge e si conferma sullo schermo, con i suoi bottoni
-  (`ASpokenTurnDecidesNothingTest`).
+  che con una proposta aperta dice una di quelle parole (`CoachActionTurns.readsAsAnAnswer`) si ferma con una frase, senza
+  scrivere niente e senza chiamare il modello, e non chiude la proposta. **Dal 21/12 ogni altra frase detta la lascia, come
+  una scritta, e ha la sua risposta** (Luca: *«Non devono bloccare azioni successive»*): fino ad allora si fermava ogni turno a
+  voce, e una proposta ignorata il giorno prima bloccava la chat vocale. Una proposta si conferma sullo schermo, con i suoi
+  bottoni (`ASpokenTurnDecidesNothingTest`).
 - **Le parole dette diventano osservazioni, come quelle scritte.** La rilettura per le note (§6) parte anche per un turno a
   voce (Luca, 25/11: *«significa che se parlo non ricavo note di osservazione? [...] sì riaccendi le osservazioni»*). Per
   qualche ora, alla nascita della prova, non partiva: il riconoscimento poteva riconsegnare come parole dell'atleta

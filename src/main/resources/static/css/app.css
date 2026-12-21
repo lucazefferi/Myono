@@ -5160,7 +5160,47 @@ fieldset.pain-rating {
 .chat-form .chat-voice:hover,
 .chat-form .chat-voice:focus-visible { color: var(--accent-text); border-color: var(--accent-text); }
 .chat-form .chat-voice:not([hidden]) ~ .chat-clip { margin-left: 0; }
+/* The dictation microphone (21/12): the voice chat's twin, first of the row when the phone can transcribe. */
+.chat-form .chat-mic {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--field);
+  box-shadow: none;
+  color: var(--accent-text);
+  cursor: pointer;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.chat-form .chat-mic svg { display: block; }
+.chat-form .chat-mic:hover,
+.chat-form .chat-mic:focus-visible { border-color: var(--accent-text); }
+.chat-form .chat-mic:not([hidden]) ~ .chat-voice,
+.chat-form .chat-mic:not([hidden]) ~ .chat-clip { margin-left: 0; }
+.chat-form .chat-mic.is-listening::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: mic-ring 1.4s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-form .chat-mic.is-listening::after { animation: none; }
+}
 .chat-form.is-voice #chat-input,
+.chat-form.is-voice .chat-mic,
 .chat-form.is-voice .chat-voice,
 .chat-form.is-voice .chat-clip,
 .chat-form.is-voice .chat-send,

@@ -62,11 +62,11 @@ class ASpokenTurnDecidesNothingTest {
             new TheRecentTrainingIsTheAthletesDataTest.Captured();
 
     @Test
-    @DisplayName("con una proposta aperta un «sì» detto a voce non la applica e non la chiude: una frase, niente scritto, niente modello")
-    void aSpokenYesOverAProposalStopsThere() {
+    @DisplayName("con una proposta aperta una risposta detta a voce non la applica e non la chiude: una frase, niente scritto, niente modello")
+    void aSpokenAnswerOverAProposalStopsThere() {
         when(actionTurns.current(athlete, conversationId)).thenReturn(Optional.of(mock(CoachPendingActions.Pending.class)));
 
-        for (String heard : List.of("sì", "7", "passato", "toglile", "come sto andando questa settimana")) {
+        for (String heard : List.of("sì", "7", "passato", "toglile")) {
             ChatReply reply = service().ask(athlete, conversationId, heard, List.of(), null, true, null, true);
 
             assertThat(reply.messageKey()).as(heard).isEqualTo(ChatService.SPOKEN_OVER_A_PROPOSAL);
@@ -78,6 +78,24 @@ class ASpokenTurnDecidesNothingTest {
         assertThat(model.seen).as("il modello non è stato chiamato").isNull();
     }
 
+    /**
+     * Fino al 21/12 ogni turno a voce con una proposta aperta si fermava, e una proposta ignorata il giorno prima bloccava la
+     * chat vocale. Luca: <i>«Non devono bloccare azioni successive. non ho la minima idea di quando sia quella proposta»</i>.
+     */
+    @Test
+    @DisplayName("con una proposta aperta una frase detta a voce che non le risponde la lascia, come scritta, e ha la sua risposta")
+    void aSpokenSentenceOverAProposalLetsItGo() {
+        when(actionTurns.current(athlete, conversationId)).thenReturn(Optional.of(mock(CoachPendingActions.Pending.class)));
+
+        ChatReply reply = service().ask(athlete, conversationId, "registra che ho mangiato due banane", List.of(), null, true,
+                null, true);
+
+        assertThat(reply.isAnswered()).isTrue();
+        assertThat(model.seen).as("il turno arriva al modello").isNotNull();
+        verify(actionTurns).letGoOfTheIgnored(athlete, conversationId);
+        verify(actionTurns, never()).resolve(any(), any(), anyString());
+    }
+
     @Test
     @DisplayName("senza una proposta aperta un «sì» detto a voce è una domanda qualunque: va al modello, e nessuno lo legge come decisione")
     void aSpokenYesWithNothingOpenIsAQuestion() {
@@ -86,7 +104,6 @@ class ASpokenTurnDecidesNothingTest {
         assertThat(reply.isAnswered()).isTrue();
         assertThat(model.seen).as("il turno arriva al modello").isNotNull();
         verify(actionTurns, never()).resolve(any(), any(), anyString());
-        verify(actionTurns, never()).letGoOfTheIgnored(any(), any());
     }
 
     @Test
@@ -114,12 +131,11 @@ class ASpokenTurnDecidesNothingTest {
     }
 
     @Test
-    @DisplayName("ma non con una proposta aperta: lì il turno a voce si ferma prima, e niente si legge")
+    @DisplayName("ma non da una risposta detta sopra una proposta aperta: lì il turno a voce si ferma prima, e niente si legge")
     void nothingIsRememberedFromATurnThatStopped() {
         when(actionTurns.current(athlete, conversationId)).thenReturn(Optional.of(mock(CoachPendingActions.Pending.class)));
 
-        service().ask(athlete, conversationId, "Da due settimane mi fa male il ginocchio destro.", List.of(), null, true,
-                null, true);
+        service().ask(athlete, conversationId, "passato", List.of(), null, true, null, true);
 
         verify(selfReports, never()).readAndRemember(any(), anyString(), anyString());
     }

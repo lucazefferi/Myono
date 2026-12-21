@@ -882,6 +882,12 @@ informativo senza vendor lock-in.
 > tratteggiate se mancano, ognuna con una parola. Sempre senza numeri. Sostituisce le frasi della v4.839 (`docs/DECISIONI.md`,
 > 2026-12-21 (3)).
 
+> **[v4.846] (2026-12-21)** **Una proposta aperta in chat non ferma più la chat vocale**: una frase detta che non risponde alla
+> proposta la lascia, come una scritta, e ha la sua risposta; solo un «sì», un «no», un numero o «passato» detti a voce si
+> fermano, con la frase che dice di usare i bottoni. Sostituisce il turno a voce che si fermava sempre (dal 25/11). **E la
+> casella della chat ha il suo microfono**, accanto alla chat vocale: detta nella casella e manda la freccia
+> (DECISIONI 2026-12-21 (8)).
+
 > **[v4.845] (2026-12-21)** **In Bento la linea di «Bruciate oggi» si disegna da sinistra all'arrivo**, come le linee dei
 > sette giorni (prima compariva in dissolvenza); e l'anello della condizione si disegna una volta sola, la tela con la luce,
 > senza l'arco SVG che ripartiva sotto di lei (DECISIONI 2026-12-21 (7)).

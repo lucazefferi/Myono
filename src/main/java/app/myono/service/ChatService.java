@@ -484,8 +484,10 @@ public class ChatService {
      * <p><b>It never decides a proposal.</b> A typed «sì», a number from 0 to 10, «passato», «toglile» are decisions here
      * ({@link CoachActionTurns#resolve}): heard by a microphone that reopens right after «Confermi?» - the coach's own
      * voice, somebody else in the room, a word misheard - they would change the athlete's week. A spoken turn with a
-     * proposal open is refused with a sentence, nothing stored and no call; it does not close the proposal either
-     * ({@link CoachActionTurns#letGoOfTheIgnored}), or a noise would. The proposal is answered with its buttons.
+     * proposal open whose words read as an answer ({@link CoachActionTurns#readsAsAnAnswer}) is refused with a sentence,
+     * nothing stored and no call, and the proposal stays for its buttons. Any other sentence lets the proposal go like a
+     * written one ({@link CoachActionTurns#letGoOfTheIgnored}) and is answered: until 21/12 every spoken turn stopped there,
+     * and a proposal ignored the day before blocked the voice chat (Luca: «Non devono bloccare azioni successive»).
      *
      * <p><b>It is read for notes like any written question</b> (Luca, 25/11: «significa che se parlo non ricavo note di
      * osservazione? [...] sì riaccendi le osservazioni»). For a few hours it was not: the recogniser could hand back the
@@ -525,9 +527,9 @@ public class ChatService {
         // before topic, budget and provider checks: "sì" must apply the exact summary already shown,
         // even when the provider is unavailable, and must never depend on the model reading it as a
         // yes instead of proposing the same change again.
-        // Detta a voce non decide e non lascia niente (vedi il javadoc): con una proposta aperta si ferma qui.
+        // Detta a voce una risposta alla proposta non decide (vedi il javadoc): si ferma qui.
         boolean aloud = spoken && photos.isEmpty();
-        if (aloud && actionTurns.current(userId, conversationId).isPresent()) {
+        if (aloud && CoachActionTurns.readsAsAnAnswer(cleaned) && actionTurns.current(userId, conversationId).isPresent()) {
             return ChatReply.unavailable(SPOKEN_OVER_A_PROPOSAL);
         }
         if (photos.isEmpty() && !aloud) {
@@ -538,10 +540,8 @@ public class ChatService {
             }
         }
         // Un messaggio che non risponde alla proposta aperta la lascia: si chiude, e il coach la ripropone se serve (09/11,
-        // CoachActionTurns.letGoOfTheIgnored). Prima di tutto il resto, e prima che il giro legga la proposta viva.
-        if (!aloud) {
-            actionTurns.letGoOfTheIgnored(userId, conversationId);
-        }
+        // CoachActionTurns.letGoOfTheIgnored). Scritto o detto a voce (21/12). Prima che il giro legga la proposta viva.
+        actionTurns.letGoOfTheIgnored(userId, conversationId);
 
         // A deterministic perimeter runs before budget checks and before provider lookup: an
         // explicitly forbidden subject or an attempt to rewrite the rules, a request for a diet

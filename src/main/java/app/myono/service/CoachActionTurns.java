@@ -70,6 +70,17 @@ public class CoachActionTurns {
     }
 
     /**
+     * Whether a message reads as an answer to a proposal - a yes or no, a number, «passato», one of the two ways - the words
+     * {@link #resolve} decides on. A spoken turn asks it: those words said aloud do not decide, anything else lets the
+     * proposal go like a written message (21/12, Luca: «Non devono bloccare azioni successive»).
+     */
+    public static boolean readsAsAnAnswer(String message) {
+        return CoachOperations.decisionOf(message) != CoachOperations.PendingDecision.NONE
+                || CoachOperations.typedRating(message) != null || CoachOperations.typedWay(message) != null
+                || CoachOperations.typedWorkoutWay(message) != null || CoachOperations.typedCheck(message) != null;
+    }
+
+    /**
      * Applies or cancels the proposal bound to this athlete and conversation, when the whole message
      * is an explicit decision. A normal question returns empty and continues through the coach.
      */
