@@ -698,6 +698,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-20 (5) — Anche i piani generici di corsa e trail come li scrive un allenatore: le sedute dure salgono a gradini, lo scarico le alleggerisce, il lungo al più +10% e 2 h 30', recupero e medio, il cammina-corri a gradini
 - 2026-12-21 (1) — Un referto non toglie più una zona dalle schede, e gli esercizi nominati li legge anche il server
 - 2026-12-21 (2) — «Scegli la scheda»: «Palestra libera» solo da «Avvia un'attività», le sagome dei muscoli su ogni scheda salvata e nella scheda aperta, e gli esercizi della scheda aperta più ariosi
+- 2026-12-21 (3) — La condizione: le ripetute al passo dei giri veloci, la corsa pesa almeno metà di un'ora dura, la palestra contata a serie non arriva al tetto; toccando l'anello, cosa ha considerato, a parole
 
 ### Nutrizione, peso, check-up e salute
 
@@ -1218,6 +1219,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-20 (1) — Home: il check-up da fare è un avviso, niente invito sotto le tessere, condizione e «Bruciate oggi» senza scatola; il magenta torna pieno; il battito a medie
 - 2026-12-20 (2) — «Bruciate oggi»: una linea sui giorni chiusi al posto delle sette colonne
 - 2026-12-20 (3) — La scritta su un bottone pieno è nell'altro colore della tavolozza, scurito o schiarito
+- 2026-12-20 (7) — Cartolina: il campo del titolo torna largo, e i pezzi si stringono fino a un quinto
 
 ### Mobile e integrazioni
 
@@ -1288,6 +1290,9 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-17 (3) — Passo e cadenza dal telefono tornano: un punto per blocco, con la media vera del blocco
 - 2026-12-17 (4) — Le serie del telefono con la distanza si rileggono anche loro
 - 2026-12-17 (6) — Un punto solo non è un grafico: il passo di Garmin da Salute è un blocco per tutta la corsa
+- 2026-12-21 (4) — Il battito medio dalla serie: una corsa di Garmin da Salute non si legge più dal passo medio
+- 2026-12-21 (5) — Passo e cadenza a blocchi del telefono via dai grafici, con un avviso che chiede gli screen
+- 2026-12-21 (6) — «Come stai oggi?» del check-up: la casella col bordo nell'accento, alta due righe anche vuota
 - 2026-12-05 (5) — Su iPhone il video della cartolina non arrivava: WebKit non fa partire un video invisibile
 - 2026-12-05 (6) — Su iPhone il video della cartolina restava fermo e non si salvava: col risparmio energetico parte solo dentro a un tocco
 - 2026-12-05 (7) — Il video della cartolina esce con i fotogrammi del video, fino a 60 al secondo: un disegno per fotogramma, e uno solo
@@ -63620,4 +63625,102 @@ con l'elenco degli esercizi della scheda aperta cerchiato: *«Intendo questa vis
 palestra, e i blocchi di una scheda non sono un allenamento fatto. Le sagome di ogni carta si calcolano a ogni apertura della
 pagina, dalle schede già lette per l'elenco e dal catalogo in memoria: in più c'è solo la lettura del profilo, per la sagoma
 femminile o maschile.
+## 2026-12-20 (7) — Cartolina: il campo del titolo torna largo, e i pezzi si stringono fino a un quinto
+
+**Cosa c'era.** Luca, 20/12, con la cattura del campo che mostrava «‹800» di «4x800»: *«Il box del titolo è troppo piccolo,
+inoltre gli elementi sono ridimensionabili fino a un certo punto poi si blocca, devono poter essere messi anche più piccoli»*.
+Il campo del titolo porta la classe `story-name`, e le storie del feed (14/12) hanno aggiunto una regola `.story-name` con
+`max-width: 68px` per il nome sotto la faccia: valeva anche per il campo, che a 360 restava largo 68 pixel. I pezzi (titolo,
+numeri, sagome) non scendevano sotto 0,5 della loro misura, con due dita e con la rotella.
+
+**Cosa fa adesso.**
+- La regola del feed ha `.story` davanti, e una prova rifiuta ogni regola su `.story-name` che non dica se parla del feed o
+  della cartolina (`TheStoryTitleAndPiecesSizeTest`).
+- I pezzi vanno da 0,2 a 3 (`PEZZO_MIN`, `PEZZO_MAX` in `story.js`, una costante per tutti e due i gesti); la foto resta da
+  0,5 a 4.
+
+**Cosa non si fa.** Le due classi non si rinominano: il nome del feed e il campo restano `story-name`, separati dal
+contenitore.
+
+## 2026-12-21 (3) — La condizione: le ripetute al passo dei giri veloci, la corsa pesa almeno metà di un'ora dura, la palestra contata a serie non arriva al tetto; toccando l'anello, cosa ha considerato, a parole
+
+**Cosa c'era.** Luca, 20/12, con la Home a 65: *«La corsa abbassa troppo poco la condizione. Ero tipo a 74 e arrivo a 65,
+mentre la palestra la abbassa troppo [...] Ho fatto ripetute, ho fatto una corsa pesante e deve scendere di più. Tolto quello,
+non c'è verso di capire cosa l'ha abbassata. Se io tocco il numero della condizione deve aprirmi su un box che mi spiega cosa ha
+considerato»*; e il 21/12 *«senza i numeri»*. Una corsa senza battito né sforzo detto si leggeva dal passo medio contro il passo
+migliore di test e gare, al cubo: nelle ripetute la media porta dentro i recuperi, e un 4×800 pesava come un lento. Una seduta di
+palestra senza massimali si leggeva dalle serie in un'ora, 24 per un'ora dura e senza tetto fino a 1,4: un'ora fitta toglieva fino
+a 65 punti. E la «?» diceva sonno, check-up, passi e dolori, ma non gli allenamenti, che sono quasi sempre il grosso.
+
+**Cosa fa adesso.**
+- **Le ripetute** si leggono al passo dei giri veloci: i giri da almeno 200 metri entro il 15% del più veloce, se fanno almeno un
+  chilometro (`WorkoutCosts.WORK_LAP_SHARE`, nella stessa lettura degli allenamenti, `EffortRepository.recentSince`). Un lento
+  con i giri tutti uguali resta com'era.
+- **Una corsa letta dal passo pesa almeno metà di un'ora dura** (`LEAST_RUN_INTENSITY`, 0,5; prima 0,3, quanto una camminata).
+- **La palestra contata a serie**: un'ora dura sono 30 serie in un'ora, e il ritmo da solo non va oltre un'ora dura
+  (`HARD_SETS_PER_HOUR`, `MOST_RHYTHM_INTENSITY`). Il carico contro i massimali, lo sforzo detto e il battito non cambiano.
+- **Toccando l'anello si apre «Cosa ho considerato»**, un foglio dal basso: gli allenamenti degli ultimi quattro giorni, ognuno
+  con quanto ha pesato (molto, abbastanza, poco) e quanto pesa ancora (pesa ancora, quasi tutto recuperato, recuperato); poi
+  sonno, check-up, passi e dolori, e cosa mancava. Senza numeri, come la «?» dal 02/11 (*«segreti industriali»*)
+  (`DashboardSummary.countedWorkouts`, `fragments/readiness-hero`).
+
+**Cosa non si fa.** I numeri nuovi sono una proposta: le regole di allenamento le decide Davide, e si rivedono con lui. Il
+recupero non cambia (da 10 a 100 in 48 ore per l'atleta di riferimento). Con il battito o con lo sforzo detto il costo resta
+quello: se lì le ripetute pesano poco, è un'altra correzione. Senza script il foglio non si apre (l'anello resta un anello).
+
+## 2026-12-21 (4) — Il battito medio dalla serie: una corsa di Garmin da Salute non si legge più dal passo medio
+
+**Cosa non andava.** Luca, il 21/12, con le ripetute di ieri: *«Parla di fondo lento ma porcoddio ho fatto le ripetute!! Perché
+non c'è il grafico del passo? Perché non indica la bpm media se ha il battito?»*. Garmin Connect scrive in Salute il battito come
+letture, non sull'allenamento: il riepilogo arrivava senza battito medio, e la serie (grafico e zone) l'aveva. Senza media la
+pagina non la scriveva, il carico (TRIMP) non si calcolava, e la condizione e il coach leggevano la corsa dal passo medio di tutta
+la seduta, 6:12 con i recuperi e la camminata: un lento. Garmin Connect dava 153 di media, 180 di massimo e il 66% del tempo fra
+soglia e massimale.
+
+**Cosa fa adesso.** Quando la serie del telefono è su un allenamento che non ha il battito medio, il server ne prende la media, il
+massimo (se manca) e il carico, con lo stesso massimo del riepilogo del telefono: quello del profilo, o il picco della seduta se
+è più alto (`HealthSeriesService.heartFromTheSeries`, `TelemetryQueryRepository.heartOf`). Gli allenamenti già salvati così il
+server li chiede di nuovo al telefono alla lettura dopo, finché la media non c'è (`wantingSeries`), e lì la prendono.
+
+**Cosa non si fa.** Il grafico del passo resta assente: Garmin scrive in Salute la distanza della corsa come un blocco solo
+(2026-12-17 (6)), e un punto non è un grafico; il passo vero, i giri e le ripetute sono nel `.FIT` o negli screen di Garmin
+Connect, che Myono legge già. Il coach legge ancora il passo medio come passo della seduta: con il battito ora sa che era dura.
+
+## 2026-12-21 (5) — Passo e cadenza a blocchi del telefono via dai grafici, con un avviso che chiede gli screen
+
+**Cosa non andava.** Luca, sulla corsa di ieri: *«la cadenza è sbagliata, ho un picco di 205 bpm e in app il massimo è di 140, con
+minuti interi a cadenza sotto i 100»*. Garmin Connect in Salute non scrive la cadenza: scrive i passi a blocchi di qualche
+minuto, allineati all'orologio e non alla corsa. Dal 17/12 (2026-12-17 (3)) Myono ne teneva un punto per blocco, la media: uno
+scatto di pochi secondi non c'era mai, ripetute e recuperi stavano nella stessa media, e il primo e l'ultimo blocco
+comprendevano il tempo da fermo prima e dopo, spalmato da Salute su tutto il blocco (85-90 all'inizio, 30-40 alla fine). La
+distanza arriva come un blocco solo, quindi il passo non c'era nemmeno.
+
+**Cosa fa adesso.** Decisione di Luca: *«Togli cadenza e passo e metti un avviso bello grosso "non vedi i grafici della tua
+sessione? Carica screen del dispositivo di rilevamento per importarli e visualizzarli"»*.
+- Velocità, cadenza e potenza a blocchi non si salvano più (`HealthSeriesService.withoutChunks`); il battito sì.
+- Quelle salvate dal 17/12 non si servono: una serie rada di passo, velocità, cadenza o potenza su un allenamento la cui serie è
+  del solo telefono arriva vuota, e la pagina toglie il suo riquadro (`TelemetryQueryService.series`, `FROM_BLOCKS`). Uno screen o
+  un `.FIT` sopra quel battito tolgono la condizione, e le loro linee si vedono.
+- «Solo del telefono» è una query sola (`TelemetryQueryRepository.isPhoneAlone`), usata da chi scrive (`TelemetryIntake`) e da chi
+  legge (`TelemetryQueryService.isThePhonesAlone`).
+- In cima alla carta «Grafici» l'avviso (`activity-charts :: missing`): bordo e velo dell'accento come gli avvisi della Home,
+  l'icona del caricamento, la domanda, una riga, e «Carica gli screen», che apre il foglio del caricamento di quell'allenamento.
+  C'è sulla pagina dell'allenamento e su quella della seduta finita, non sulla palestra; e sulla pagina dell'allenamento anche
+  quando non c'è nessuna serie, al posto della frase grigia di prima (`activity.detail.noTelemetry`, tolta).
+- «Tempo effettivo» passa in fondo alla pagina dell'allenamento, sopra «Elimina attività» (Luca, con la cattura: *«Questo
+  spostalo sotto alla fine»*).
+
+**Cosa non si fa, di proposito.** Le righe già salvate non si cancellano con una migrazione: non si servono, e uno screen o un
+`.FIT` le sostituisce. Luca ha detto dell'avviso *«però è una merda di ux»*: chiedere a mano gli screen resta il solo modo, perché
+Garmin non dà API (regola in radice) e in Salute non scrive passo e cadenza veri.
+
+## 2026-12-21 (6) — «Come stai oggi?» del check-up: la casella col bordo nell'accento, alta due righe anche vuota
+
+**Cosa non andava.** Luca, con la cattura del foglio del check-up e la casella cerchiata: *«Dev'essere molto più evidente,
+contornato di accento e metti box di testo due righe almeno»*. La casella era quella della chat, una riga con il filo grigio,
+e si leggeva come una riga di testo fra la domanda e «Qualità del sonno».
+
+**Cosa fa adesso.** Il bordo nell'accento da 1,5 e il suo velo, come gli avvisi importanti; la casella è alta due righe anche
+vuota (`rows="2"` e un minimo in righe, perché lo script la rimette all'altezza del contenuto), con il segnaposto più chiaro;
+16 punti fra la carta e la prima domanda. Solo qui: la casella della chat resta com'è (`TheCheckUpBoxIsEasyToSeeTest`).
 

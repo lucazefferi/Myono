@@ -388,9 +388,38 @@ class TheWholePageRendersTest {
         });
 
         assertThat(main)
-                // Dal 14/10 anche dagli screenshot, con il «+» dei grafici: la frase dice da dove arrivano.
-                .contains("Arrivano da un file .FIT o dagli screenshot dei grafici dell&#39;orologio")
+                // Dal 21/12 l'avviso grande, con il bottone che apre il caricamento di questa attività.
+                .contains("Non vedi i grafici della tua sessione?")
+                .contains("data-sheet-open=\"carica-")
                 .doesNotContain("non sono più conservati");
+    }
+
+    /**
+     * Luca, 21/12: «Togli cadenza e passo e metti un avviso bello grosso "non vedi i grafici della tua sessione?"». With the
+     * phone's heart rate alone the charts card opens with the notice, and its button opens this workout's upload sheet.
+     */
+    @Test
+    @DisplayName("grafici del solo telefono: l'avviso grande in cima alla carta, con il caricamento di questa attività")
+    void thePhonesChartsAskForTheScreenshots() {
+        UUID id = UUID.randomUUID();
+        java.util.function.Function<Boolean, String> page = phoneOnly -> render("activity/detail", context -> {
+            context.setVariable("activity", new app.myono.dto.ActivityDetail(id,
+                    java.time.Instant.parse("2026-12-20T15:36:00Z"), "RUNNING", null, 2168, 5820.0,
+                            511.0, 153, null, null, null, List.of(),
+                    2168, false, null, null, null, false, null));
+            context.setVariable("hasDetailedData", true);
+            context.setVariable("chartsFromPhoto", false);
+            context.setVariable("chartsPhoneOnly", phoneOnly);
+            context.setVariable("when", new AvailableInTheAppTest.Clock(java.time.ZoneId.of("Europe/Rome")));
+        });
+
+        String charts = page.apply(true);
+        charts = charts.substring(charts.indexOf("id=\"charts\""));
+        assertThat(charts.indexOf("Non vedi i grafici della tua sessione?")).as("in cima alla carta")
+                .isPositive().isLessThan(charts.indexOf("id=\"chart-hr\""));
+        assertThat(charts).contains("data-sheet-open=\"carica-" + id + "\"")
+                .contains("href=\"/activities/" + id + "?dati=" + id + "#carica-" + id + "\"");
+        assertThat(page.apply(false)).doesNotContain("Non vedi i grafici della tua sessione?");
     }
 
     /**

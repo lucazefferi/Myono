@@ -5,12 +5,16 @@ import app.myono.dto.HealthSeriesUpload;
 import app.myono.dto.HealthWorkoutUpload;
 import app.myono.dto.HealthWorkoutWindow;
 import app.myono.dto.ParsedSample;
+import app.myono.event.ActivityChangedEvent;
 import app.myono.model.Activity;
 import app.myono.model.PhoneRead;
 import app.myono.model.SportType;
 import app.myono.repository.ActivityRepository;
 import app.myono.repository.ActivitySourceRepository;
 import app.myono.repository.HealthConsentRepository;
+import app.myono.repository.TelemetryQueryRepository;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -20,6 +24,7 @@ import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -56,13 +61,22 @@ public class HealthSeriesService {
     private final ActivityRepository activities;
     private final HealthConsentRepository consents;
     private final TelemetryIntake intake;
+    private final TelemetryQueryRepository telemetry;
+    private final TrainingLoadCalculator trainingLoad;
+    private final UserService users;
+    private final ApplicationEventPublisher events;
 
     public HealthSeriesService(ActivitySourceRepository sources, ActivityRepository activities,
-            HealthConsentRepository consents, TelemetryIntake intake) {
+            HealthConsentRepository consents, TelemetryIntake intake, TelemetryQueryRepository telemetry,
+            TrainingLoadCalculator trainingLoad, UserService users, ApplicationEventPublisher events) {
         this.sources = sources;
         this.activities = activities;
         this.consents = consents;
         this.intake = intake;
+        this.telemetry = telemetry;
+        this.trainingLoad = trainingLoad;
+        this.users = users;
+        this.events = events;
     }
 
     /**
@@ -162,15 +176,52 @@ public class HealthSeriesService {
                 activity.getDurationSeconds(), samples);
         log.info("Phone series on activity {} for user {} from {}: {} ({} readings; found {})", activity.getId(),
                 userId, upload.provider(), taken.outcome(), taken.written(), String.join(", ", found));
+        if (taken.outcome() != TelemetryIntake.Outcome.NOTHING_USABLE) {
+            heartFromTheSeries(userId, activity);
+        }
         return taken.outcome();
     }
 
     /**
-     * The upload with the series that are chunks spread over the readings turned into one point per chunk (13/12, 17/12):
-     * Garmin Connect writes distance and steps to the phone's store in blocks of minutes, and the phone shares each block
-     * evenly over its seconds, so speed, cadence and power come out as flat steps. Spread over the seconds they are a number
-     * made up (13/12); the block's own value, once in its middle, is what the watch measured, and the chart draws a line
-     * through those points (Luca, 17/12: «Niente screen li importava automaticamente fino a ieri l'altro»).
+     * A phone workout whose summary has no heart rate takes its average, peak and load from its series (21/12). Garmin
+     * Connect writes the heart rate to the phone's store as readings, not on the workout: the page showed no average, and
+     * the condition and the coach read an interval run by its average pace, recoveries included, as an easy one.
+     * The load uses the same maximum as {@code HealthWorkoutService}: the profile's, or the session's peak when higher.
+     */
+    void heartFromTheSeries(UUID userId, Activity activity) {
+        if (activity.getAvgHr() != null) {
+            return;
+        }
+        var heart = telemetry.heartOf(activity.getId(), userId).orElse(null);
+        if (heart == null) {
+            return;
+        }
+        activity.setAvgHr((short) heart.average());
+        if (activity.getMaxHr() == null) {
+            activity.setMaxHr((short) heart.highest());
+        }
+        if (activity.getTrainingLoad() == null) {
+            Integer maxHr = users.getProfile(userId).effectiveMaxHr();
+            if (maxHr == null || activity.getMaxHr() > maxHr) {
+                maxHr = (int) activity.getMaxHr();
+            }
+            Double load = trainingLoad.calculate(activity.getRecordedWorkSeconds(), heart.average(), maxHr, null);
+            if (load != null) {
+                activity.setTrainingLoad(BigDecimal.valueOf(load).setScale(1, RoundingMode.HALF_UP));
+            }
+        }
+        activities.save(activity);
+        events.publishEvent(new ActivityChangedEvent(userId, activity.getId()));
+        log.info("Phone series on activity {} for user {}: heart rate taken from the series", activity.getId(), userId);
+    }
+
+    /**
+     * The upload without the series that are chunks spread over the readings (13/12, again from 21/12): Garmin Connect writes
+     * distance and steps to the phone's store in blocks of minutes, and the phone shares each block evenly over its seconds.
+     * From 17/12 to 21/12 each block was one point; but a block follows the clock, not the run - the first takes in the
+     * minutes standing before the start, the last those after - and it averages repeats and recoveries: a run at 152 steps a
+     * minute with peaks of 205 was drawn under 100 for whole minutes and never above 140 (Luca: «Togli cadenza e passo»).
+     * The page asks for the screenshots of the watch instead ({@link TelemetryQueryService#isThePhonesAlone}).
      */
     static HealthSeriesUpload withoutChunks(HealthSeriesUpload upload) {
         List<String> chunked = chunked(upload);
@@ -179,37 +230,11 @@ public class HealthSeriesService {
         }
         return new HealthSeriesUpload(upload.ticket(), upload.consent(), upload.provider(), upload.externalId(),
                 upload.offsets(), upload.heartRate(),
-                chunked.contains("speed") ? blockMiddles(upload.offsets(), upload.speed()) : upload.speed(),
-                chunked.contains("cadence") ? blockMiddles(upload.offsets(), upload.cadence()) : upload.cadence(),
-                chunked.contains("power") ? blockMiddles(upload.offsets(), upload.power()) : upload.power(),
+                chunked.contains("speed") ? null : upload.speed(),
+                chunked.contains("cadence") ? null : upload.cadence(),
+                chunked.contains("power") ? null : upload.power(),
                 upload.altitude(), upload.distance(), upload.groundContact(), upload.verticalOscillation(),
                 upload.strideLength(), upload.failed());
-    }
-
-    /**
-     * A series of chunks as one value per chunk, at the reading in the middle of its stretch; every other place empty. A run
-     * of the same value is a chunk (the tolerance of {@link #madeOfChunks}).
-     */
-    static <T extends Number> List<T> blockMiddles(List<Integer> offsets, List<T> values) {
-        List<T> out = new ArrayList<>(java.util.Collections.nCopies(values.size(), (T) null));
-        List<Integer> read = new ArrayList<>();
-        for (int i = 0; i < values.size() && i < offsets.size(); i++) {
-            if (values.get(i) != null) {
-                read.add(i);
-            }
-        }
-        int from = 0;
-        while (from < read.size()) {
-            double value = values.get(read.get(from)).doubleValue();
-            int to = from;
-            while (to + 1 < read.size() && same(value, values.get(read.get(to + 1)).doubleValue())) {
-                to++;
-            }
-            int middle = read.get((from + to) / 2);
-            out.set(middle, values.get(middle));
-            from = to + 1;
-        }
-        return out;
     }
 
     /** Which of speed, cadence and power came as chunks ({@link #madeOfChunks}), by their JSON names. */

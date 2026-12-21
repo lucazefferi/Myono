@@ -14,6 +14,7 @@ import app.myono.dto.HealthSeriesUpload;
 import app.myono.dto.HealthWorkoutUpload;
 import app.myono.dto.HealthWorkoutWindow;
 import app.myono.dto.NewActivity;
+import app.myono.dto.AthleteProfile;
 import app.myono.dto.ParsedSample;
 import app.myono.model.Activity;
 import app.myono.model.PhoneRead;
@@ -21,6 +22,7 @@ import app.myono.repository.ActivityRepository;
 import app.myono.repository.ActivitySourceRepository;
 import app.myono.repository.ActivitySourceRepository.Observed;
 import app.myono.repository.HealthConsentRepository;
+import app.myono.repository.TelemetryQueryRepository;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -31,6 +33,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.context.ApplicationEventPublisher;
 
 /**
  * Il battito degli allenamenti del telefono (05/12, Luca: «Battito e grafici da Salute strada A»): va sull'allenamento che
@@ -50,6 +53,8 @@ class HealthSeriesServiceTest {
     private ActivityRepository activities;
     private HealthConsentRepository consents;
     private TelemetryIntake intake;
+    private TelemetryQueryRepository telemetry;
+    private UserService users;
     private HealthSeriesService service;
 
     @BeforeEach
@@ -64,7 +69,45 @@ class HealthSeriesServiceTest {
         Activity live = new Activity(MERGED, USER, LIVE_START, "RUNNING");
         live.setDurationSeconds(3700);
         when(activities.findByIdAndUserId(MERGED, USER)).thenReturn(Optional.of(live));
-        service = new HealthSeriesService(sources, activities, consents, intake);
+        telemetry = mock(TelemetryQueryRepository.class);
+        users = mock(UserService.class);
+        service = new HealthSeriesService(sources, activities, consents, intake, telemetry,
+                new TrainingLoadCalculator(), users, mock(ApplicationEventPublisher.class));
+    }
+
+    @Test
+    @DisplayName("una corsa del telefono senza battito medio lo prende dalla sua serie, con il massimo e il carico")
+    void theHeartRateComesFromTheSeries() {
+        when(sources.findObserved(USER, "HEALTHKIT", List.of("watch-1")))
+                .thenReturn(Map.of("watch-1", new Observed(MERGED, observed("watch-1", WATCH_START))));
+        when(telemetry.heartOf(MERGED, USER)).thenReturn(Optional.of(new TelemetryQueryRepository.Heart(152, 175)));
+        AthleteProfile profile = mock(AthleteProfile.class);
+        when(profile.effectiveMaxHr()).thenReturn(190);
+        when(users.getProfile(USER)).thenReturn(profile);
+
+        service.save(USER, series("watch-1", List.of(0, 5, 10), List.of(120, 130, 140)), window());
+
+        // 21/12, Luca after an interval run read as «fondo lento»: «Perché non indica la bpm media se ha il battito?»
+        Activity run = activities.findByIdAndUserId(MERGED, USER).orElseThrow();
+        assertThat(run.getAvgHr()).isEqualTo((short) 152);
+        assertThat(run.getMaxHr()).isEqualTo((short) 175);
+        assertThat(run.getTrainingLoad()).isNotNull()
+                .isEqualByComparingTo(java.math.BigDecimal.valueOf(new TrainingLoadCalculator()
+                        .calculate(3700, 152, 190, null)).setScale(1, java.math.RoundingMode.HALF_UP));
+    }
+
+    @Test
+    @DisplayName("un battito medio che il riepilogo ha già non si tocca")
+    void aSummarysHeartRateStays() {
+        when(sources.findObserved(USER, "HEALTHKIT", List.of("watch-1")))
+                .thenReturn(Map.of("watch-1", new Observed(MERGED, observed("watch-1", WATCH_START))));
+        Activity run = activities.findByIdAndUserId(MERGED, USER).orElseThrow();
+        run.setAvgHr((short) 140);
+
+        service.save(USER, series("watch-1", List.of(0, 5, 10), List.of(120, 130, 140)), window());
+
+        assertThat(run.getAvgHr()).isEqualTo((short) 140);
+        verify(telemetry, never()).heartOf(any(), any());
     }
 
     @Test
@@ -85,8 +128,8 @@ class HealthSeriesServiceTest {
     }
 
     @Test
-    @DisplayName("passo e cadenza a blocchi di minuti (Garmin Connect in Salute) sono un punto per blocco, con la media del blocco")
-    void chunksOfMinutesAreOnePointEach() {
+    @DisplayName("passo e cadenza a blocchi di minuti (Garmin Connect in Salute) non si tengono, il battito sì")
+    void chunksOfMinutesAreNotKept() {
         when(sources.findObserved(USER, "HEALTHKIT", List.of("watch-1")))
                 .thenReturn(Map.of("watch-1", new Observed(MERGED, observed("watch-1", WATCH_START))));
         // Twenty minutes at one reading every 10 s: the speed and the cadence hold for 4 minutes at a time, as the phone
@@ -111,15 +154,12 @@ class HealthSeriesServiceTest {
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<ParsedSample>> samples = ArgumentCaptor.forClass(List.class);
         verify(intake).acceptFromThePhone(eq(USER), eq(MERGED), eq(LIVE_START), eq(3700), samples.capture());
-        // 17/12, Luca: «Niente screen li importava automaticamente fino a ieri l'altro»: the block's own average, once, in
-        // its middle - not spread over its seconds (13/12), and not dropped either.
+        // 21/12, Luca: «Togli cadenza e passo»: a block's average is no chart (the 205 of a sprint never shows, the first and
+        // last blocks straddle the standing time), so neither is kept; the page asks for the watch's screenshots.
         List<ParsedSample> got = samples.getValue();
-        assertThat(got).extracting(ParsedSample::speedMs).filteredOn(java.util.Objects::nonNull)
-                .containsExactly(2.849f, 3.1f, 2.849f, 3.1f, 2.849f);
-        assertThat(got.get(11).speedMs()).as("il centro del primo blocco, letture da 0 a 23").isEqualTo(2.849f);
-        assertThat(got.get(35).paceSecKm()).isCloseTo(322.58f, org.assertj.core.data.Offset.offset(0.01f));
-        assertThat(got).extracting(ParsedSample::cadence).filteredOn(java.util.Objects::nonNull)
-                .as("per gamba, come un .FIT").containsExactly(85, 87, 85, 87, 85);
+        assertThat(got).extracting(ParsedSample::speedMs).containsOnlyNulls();
+        assertThat(got).extracting(ParsedSample::paceSecKm).containsOnlyNulls();
+        assertThat(got).extracting(ParsedSample::cadence).containsOnlyNulls();
         assertThat(got).extracting(ParsedSample::heartRate).filteredOn(java.util.Objects::nonNull)
                 .hasSize(18);
         assertThat(samples.getValue().get(5).distanceM()).isEqualTo(145f);

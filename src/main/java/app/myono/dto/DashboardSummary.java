@@ -124,6 +124,65 @@ public record DashboardSummary(
         return deficit;
     }
 
+    /**
+     * The workouts the ring counts now, oldest first, said in words for the condition sheet (21/12, Luca: «Se io tocco il
+     * numero della condizione deve aprirmi su un box che mi spiega cosa ha considerato [...] senza i numeri»).
+     */
+    public List<CountedWorkout> countedWorkouts() {
+        return countedWorkoutsAt(Instant.now());
+    }
+
+    /** {@link #countedWorkouts()} at a given moment, for the tests. */
+    List<CountedWorkout> countedWorkoutsAt(Instant now) {
+        double perHour = pace.pointsPerHour();
+        return costsInOrder(now).stream().map(cost -> {
+            String title = cost.title();
+            String sport = cost.sport();
+            if (sport == null) {
+                ActivitySummary seen = recentActivities == null ? null : recentActivities.stream().filter(one -> one.id().equals(cost.activityId()))
+                        .findFirst().orElse(null);
+                title = seen == null ? null : seen.title();
+                sport = seen == null ? null : seen.sportType();
+            }
+            double left = cost.points() - perHour * hoursBetween(cost.end(), now);
+            return new CountedWorkout(title, sport, cost.end(), CountedWorkout.weightOf(cost.points()),
+                    CountedWorkout.leftOf(cost.points(), left));
+        }).toList();
+    }
+
+    /**
+     * One workout in the condition sheet, with no points: how much it weighed and how much of it is still there.
+     *
+     * @param title  what the athlete called it, or null
+     * @param sport  its sport type, or null
+     * @param end    when it ended
+     * @param weight how much it weighed when it ended
+     * @param left   how much of it the athlete has recovered by now
+     */
+    public record CountedWorkout(String title, String sport, Instant end, Weight weight, Left left) {
+
+        /** From here a workout weighed a lot, or enough: the hard hour is 55 ({@link WorkoutCost#HARD_HOUR}). */
+        static final double HEAVY_FROM = 40;
+        static final double MEDIUM_FROM = 20;
+
+        public enum Weight { HEAVY, MEDIUM, LIGHT }
+
+        public enum Left { STILL, MOSTLY_BACK, BACK }
+
+        static Weight weightOf(double points) {
+            return points >= HEAVY_FROM ? Weight.HEAVY : points >= MEDIUM_FROM ? Weight.MEDIUM : Weight.LIGHT;
+        }
+
+        static Left leftOf(double points, double left) {
+            return left < 1 ? Left.BACK : left < points / 2 ? Left.MOSTLY_BACK : Left.STILL;
+        }
+
+        /** The key suffix of the sport, as the rest of the home writes it. */
+        public String sportKey() {
+            return sport == null ? null : sport.strip().toLowerCase(java.util.Locale.ROOT);
+        }
+    }
+
     /** I costi da contare, dal più vecchio: quelli letti, o stimati dagli ultimi allenamenti del riepilogo. */
     private List<WorkoutCost> costsInOrder(Instant now) {
         List<WorkoutCost> all = costs != null ? costs

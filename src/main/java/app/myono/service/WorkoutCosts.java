@@ -68,8 +68,13 @@ public class WorkoutCosts {
     static final double INTENSITY_AT_EASY = 0.3;
     static final double INTENSITY_PER_SHARE = 2.0;
 
-    /** Il ritmo delle serie senza un massimale: ventiquattro serie in un'ora sono una seduta dura (1). */
-    static final double HARD_SETS_PER_HOUR = 24;
+    /**
+     * Sets per hour without a max: thirty in an hour is a hard session (1), and the rhythm alone never reads harder than
+     * that. Until 21/12 it was 24 with no cap, and a dense gym hour took up to 65 points (Luca: «la palestra la abbassa
+     * troppo»).
+     */
+    static final double HARD_SETS_PER_HOUR = 30;
+    static final double MOST_RHYTHM_INTENSITY = 1.0;
 
     /** I riposi: sotto il minuto la seduta pesa di più, oltre i tre minuti un po' meno. */
     static final int SHORT_REST_S = 60;
@@ -79,6 +84,11 @@ public class WorkoutCosts {
 
     /** Il contenuto non va oltre questi limiti: una lettura sbagliata non fa più danni di una seduta qualunque. */
     static final double LEAST_INTENSITY = 0.3;
+    /** A run read from its pace never weighs less than this: an easy run is still more than a walk (21/12). */
+    static final double LEAST_RUN_INTENSITY = 0.5;
+    /** Work laps of an interval session: the ones within 15% of the fastest lap, at least a kilometre of them. */
+    public static final double WORK_LAP_SHARE = 1.15;
+    static final double LEAST_WORK_M = 1000;
     static final double MOST_INTENSITY = 1.4;
 
     /** Le serie con un massimale che servono per leggere il carico: due. */
@@ -106,7 +116,8 @@ public class WorkoutCosts {
         }
         boolean needsContent = workouts.stream().anyMatch(one -> one.effort() == null && one.trimp() == null);
         if (!needsContent) {
-            return workouts.stream().map(one -> costOf(one, List.of(), Map.of(), null)).toList();
+            return workouts.stream().map(one -> costOf(one, List.of(), Map.of(), null)
+                    .named(one.title(), one.sportType())).toList();
         }
         // Uno sport «Altro» senza sforzo detto né battito: l'intensità letta dal suo nome, il titolo (14/11).
         List<String> names = workouts.stream().filter(one -> one.effort() == null && one.trimp() == null)
@@ -126,7 +137,8 @@ public class WorkoutCosts {
             SportLoad read = NamedSports.namedByTheAthlete(one.sportType(), one.source())
                     ? NamedSports.readFor(named, one.title()) : null;
             costs.add(costOf(one, one.session() == null ? List.of() : sets.getOrDefault(one.session(), List.of()),
-                    maxes, referencePace, read == null ? null : read.effort().hourCost()));
+                    maxes, referencePace, read == null ? null : read.effort().hourCost()).named(one.title(),
+                    one.sportType()));
         }
         return costs;
     }
@@ -181,7 +193,7 @@ public class WorkoutCosts {
         if (measured >= SETS_ENOUGH) {
             intensity = INTENSITY_AT_EASY + (shares / measured - SHARE_EASY) * INTENSITY_PER_SHARE;
         } else if (seconds > 0) {
-            intensity = sets.size() / (seconds / 3600.0) / HARD_SETS_PER_HOUR;
+            intensity = Math.min(MOST_RHYTHM_INTENSITY, sets.size() / (seconds / 3600.0) / HARD_SETS_PER_HOUR);
         } else {
             return Optional.empty();
         }
@@ -193,7 +205,11 @@ public class WorkoutCosts {
         return Optional.of(bounded(intensity));
     }
 
-    /** Quanto è stata dura una corsa dal passo, contro il passo di riferimento; vuoto senza l'uno o l'altro. */
+    /**
+     * How hard a run was from its pace against the reference pace; empty without either. An interval session is read at
+     * the pace of its work laps, not the average with the recoveries in it (21/12, Luca: «ho fatto ripetute [...] deve
+     * scendere di più»).
+     */
     static Optional<Double> runIntensity(Recent one, Double referencePace) {
         String sport = one.sportType() == null ? "" : one.sportType().toUpperCase(Locale.ROOT);
         boolean run = sport.equals(SportType.RUNNING.name()) || sport.equals(SportType.TRAIL.name());
@@ -202,7 +218,11 @@ public class WorkoutCosts {
             return Optional.empty();
         }
         double pace = one.seconds() / (one.distanceMeters() / 1000.0);
-        return Optional.of(bounded(Math.pow(referencePace / pace, PACE_EXPONENT)));
+        if (one.workMeters() != null && one.workSeconds() != null && one.workMeters() >= LEAST_WORK_M
+                && one.workSeconds() > 0) {
+            pace = Math.min(pace, one.workSeconds() / (one.workMeters() / 1000.0));
+        }
+        return Optional.of(Math.max(LEAST_RUN_INTENSITY, bounded(Math.pow(referencePace / pace, PACE_EXPONENT))));
     }
 
     /** Il passo migliore, in secondi al chilometro, fra i test e le gare di corsa da almeno tre chilometri; o null. */

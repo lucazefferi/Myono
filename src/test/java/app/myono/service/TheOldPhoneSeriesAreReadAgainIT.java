@@ -82,4 +82,29 @@ class TheOldPhoneSeriesAreReadAgainIT extends DatabaseIntegrationTestBase {
         assertThat(telemetry.isPhoneInBlocks(phone, athlete)).isTrue();
         assertThat(intake.wantingSeries(athlete, List.of(phone))).as("riletta una volta").isEmpty();
     }
+
+    @Test
+    @DisplayName("una serie del telefono con il battito e il riepilogo senza media si rilegge, e ne prende la media")
+    void theHeartRateOfTheSeriesIsAskedFor() {
+        jdbc.update("DELETE FROM users");
+        UUID athlete = app.myono.ItUsers.insert(jdbc, "battito");
+        Instant start = Instant.now().minus(2, ChronoUnit.HOURS).truncatedTo(ChronoUnit.SECONDS);
+        UUID run = service.createWithResult(athlete, new NewActivity(start, "RUNNING", 600, 600, 2000.0, null, null,
+                300.0, null, null, 86, null, null, null, UUID.randomUUID().toString(), "HEALTHKIT"), null).activityId();
+        List<ParsedSample> samples = new ArrayList<>();
+        for (int second = 0; second <= 600; second += 10) {
+            samples.add(new ParsedSample(start.plusSeconds(second), second < 300 ? 140 : 170, null, null, null, null,
+                    210f, second * 3.3f));
+        }
+        assertThat(intake.acceptFromThePhone(athlete, run, start, 600, samples).outcome())
+                .isEqualTo(TelemetryIntake.Outcome.WRITTEN);
+
+        // 21/12: Garmin Connect writes the heart rate to the phone's store as readings, not on the workout.
+        assertThat(telemetry.heartOf(run, athlete)).contains(new TelemetryQueryRepository.Heart(155, 170));
+        assertThat(telemetry.heartOf(run, UUID.randomUUID())).as("di un altro atleta").isEmpty();
+        assertThat(intake.wantingSeries(athlete, List.of(run))).containsExactly(run);
+
+        jdbc.update("UPDATE activities SET avg_hr = 155 WHERE id = ?", run);
+        assertThat(intake.wantingSeries(athlete, List.of(run))).as("con la media").isEmpty();
+    }
 }

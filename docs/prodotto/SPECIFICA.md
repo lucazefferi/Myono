@@ -837,6 +837,9 @@ informativo senza vendor lock-in.
   > piene le passate, segnata quella di adesso), e la settimana in tre caselle, palestre, corse e km (`ProgrammeService.glance`).
   > Il «+» di un giorno libero sta al posto del cerchio. Il mese resta una carta sua sulla pagina
   > di un piano (`docs/DECISIONI.md`, 2026-12-19 (6)).
+  > **[v4.838] (2026-12-20)** **Cartolina**: il campo del titolo è largo quanto il vassoio (lo stringeva a 68 pixel una regola
+  > delle storie del feed), e titolo, numeri e sagome si stringono fino a un quinto della loro misura, non più a metà
+  > (`docs/DECISIONI.md`, 2026-12-20 (7)).
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
   cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import, e dal 29/10 anche a un check-up,
   ai passi e al sonno arrivati dal telefono, a un pasto e agli obiettivi dei pasti [v4.299].
@@ -852,6 +855,26 @@ informativo senza vendor lock-in.
 > perché lo scrive il modello al più una volta al giorno, o la frase fissa di Java. «Approva» cambia la seduta solo se la
 > giornata è ancora quella che la carta mostrava; scelto, la carta non torna finché i fatti non cambiano. Finché «Come va?»
 > chiede un dolore la carta non c'è: arriva detto il numero. La carta arriva dopo la pagina, e senza script non c'è. `docs/DECISIONI.md`, 2026-10-29 (8); `docs/lavoro/SETTIMANA-ADATTIVA.md` §3 e §5.
+
+> **[v4.839] (2026-12-21)** **Toccando l'anello della condizione si apre «Cosa ho considerato»**: gli allenamenti degli
+> ultimi quattro giorni con quanto hanno pesato e quanto pesano ancora, poi sonno, check-up, passi e dolori, a parole e senza
+> numeri. E il costo di un allenamento cambia in tre punti: le ripetute al passo dei giri veloci, una corsa letta dal passo
+> almeno metà di un'ora dura, la palestra contata a serie al più un'ora dura (`docs/DECISIONI.md`, 2026-12-21 (3)).
+
+> **[v4.840] (2026-12-21)** **Un allenamento dal telefono con il battito solo nella serie ne prende la media**: Garmin Connect
+> scrive in Salute il battito come letture e non sull'allenamento, e la pagina non diceva la media. Ora la media, il massimo e il
+> carico vengono dalla serie, e la condizione e il coach leggono quell'allenamento dal battito; quelli già salvati il telefono li
+> rimanda alla lettura dopo (`docs/DECISIONI.md`, 2026-12-21 (4)).
+
+> **[v4.841] (2026-12-21)** **Passo, cadenza e potenza a blocchi del telefono non si disegnano, e la carta «Grafici» lo dice con un
+> avviso grande**: «Non vedi i grafici della tua sessione?», con «Carica gli screen», che apre il caricamento di quell'allenamento.
+> Garmin li scrive in Salute a blocchi di minuti, e la media di un blocco non è un grafico: il picco di 205 non c'era, e il primo e
+> l'ultimo blocco comprendevano il tempo da fermo. L'avviso c'è quando la serie è del solo telefono (non sulla palestra) e quando
+> non c'è nessuna serie. Il battito resta. E «Tempo effettivo» sta in fondo alla pagina, sopra «Elimina attività»
+> (`docs/DECISIONI.md`, 2026-12-21 (5)).
+
+> **[v4.842] (2026-12-21)** **«Come stai oggi?» nel check-up si vede**: la casella ha il bordo nell'accento con il suo velo ed è
+> alta due righe anche vuota (`docs/DECISIONI.md`, 2026-12-21 (6)).
 
 > **[v4.663] (2026-12-01)** **Un dolore aperto toglie alla condizione 3 punti per ogni grado**, fuori dal tetto dei 30 che
 > vale per sonno, check-up, passi e infortunio: un dolore a 8 toglie 24 punti, uno a 10 ne toglie 30; anche un dolore lieve, 1
@@ -5601,9 +5624,10 @@ feature mappa): aggiungerli dopo è una migrazione additiva banale.
 > **[v4.815] (2026-12-17)** Le serie del telefono che hanno anche la distanza e la quota si riconoscono e si rileggono come le altre
 > (V297; DECISIONI 2026-12-17 (4)). *Nella v4.814 si rileggevano solo quelle fatte del solo battito.*
 
-> **[v4.814] (2026-12-17)** Velocità, cadenza e potenza che il telefono legge a blocchi di minuti si salvano come un punto per
-> blocco, il valore del blocco, e non si buttano più (`activities.series_phone_blocks`, V296; DECISIONI 2026-12-17 (3)). *Dalla
-> v4.787 alla v4.813 non si salvavano affatto, e una corsa da Salute aveva il solo battito.*
+> **[v4.814] (2026-12-17)** ~~Velocità, cadenza e potenza che il telefono legge a blocchi di minuti si salvano come un punto per
+> blocco, il valore del blocco, e non si buttano più (`activities.series_phone_blocks`, V296; DECISIONI 2026-12-17 (3)).~~ *Dalla
+> v4.787 alla v4.813 non si salvavano affatto, e una corsa da Salute aveva il solo battito.* **Sostituita dalla v4.841**: dal
+> 21/12 non si salvano di nuovo, e quelle salvate non si disegnano.
 
 > **[v4.812] (2026-12-17)** Il terzo caso: il battito che il telefono legge da Salute o Health Connect, da solo
 > (`activities.series_heart_from_phone`, V295), è solo battito. Uno screen dei grafici ci aggiunge passo, quota e il resto, una

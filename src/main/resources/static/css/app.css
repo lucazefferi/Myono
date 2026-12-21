@@ -8009,6 +8009,35 @@ body { overflow-x: clip; }
   place-items: center;
 }
 .gauge-reading { display: flex; align-items: baseline; gap: 4px; }
+/* The whole ring opens what it counted (21/12): a clear button over it, above the score's layer. */
+.gauge-open {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+/* The condition sheet: a part title, then one row per workout (name, day and time, the words), then the rest as text. */
+.condition-sheet-part { margin: 16px 0 8px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); }
+.condition-sheet-part:first-child { margin-top: 0; }
+.condition-workouts { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.condition-workout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 16px;
+  padding: 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+}
+.condition-workout-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.condition-workout-when { color: var(--mut); font-size: 13px; white-space: nowrap; }
+.condition-workout-said { grid-column: 1 / -1; color: var(--mut); font-size: 14px; }
+.condition-sheet-text { margin: 0 0 8px; line-height: 1.5; }
 .gauge-score {
   font-size: 46px;
   font-weight: 400;
@@ -23859,7 +23888,9 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .stories { display: flex; gap: 16px; overflow-x: auto; margin: -4px -4px 0; padding: 0 4px 16px; scrollbar-width: none; }
 .stories::-webkit-scrollbar { display: none; }
 .story { flex: none; display: grid; justify-items: center; gap: 4px; width: 68px; color: var(--ink); text-decoration: none; font-size: 12px; }
-.story-name { max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mut); }
+/* Con `.story` davanti: `.story-name` da solo stringeva a 68 pixel anche il campo del titolo della cartolina, che ha la stessa
+   classe (Luca, 20/12: «il box del titolo è troppo piccolo»). */
+.story .story-name { max-width: 68px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mut); }
 .story.is-new .story-name { color: var(--ink); }
 .story-ring { display: block; width: 68px; height: 68px; border-radius: 50%; padding: 4px; background: rgba(255, 255, 255, .14); }
 .story.is-new .story-ring { background: conic-gradient(from 200deg, var(--accent), var(--accent-2), var(--accent)); }
@@ -24345,3 +24376,24 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 :root[data-style="bento"] main .tile.tile-wide.tile-burn::after,
 :root[data-style="galassia"] main .tile.tile-wide.tile-burn::after { display: none; }
 
+
+/* The notice when the watch's charts are not here (21/12, Luca: «un avviso bello grosso»): the accent border and veil of the
+   home notices, an icon in a circle, the question, one line and the button that opens the upload sheet. */
+.charts-missing {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 8px 16px;
+  align-items: center;
+  margin: 0 0 16px;
+  padding: 16px;
+  border: 1.5px solid var(--accent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--ink);
+}
+.charts-missing-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--accent); color: var(--on-accent); }
+.charts-missing-ico .ico { display: block; width: 20px; height: 20px; }
+.charts-missing-title { font-size: 18px; line-height: 24px; font-weight: 500; }
+.charts-missing-text { grid-column: 1 / -1; margin: 0; color: var(--mut); font-size: 14px; line-height: 20px; }
+.charts-missing-load { grid-column: 1 / -1; width: 100%; margin-top: 8px; }

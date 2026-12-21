@@ -96,6 +96,16 @@ public class TelemetryQueryService {
     }
 
     /**
+     * Whether the series of this workout is the phone's and nothing else (21/12): no screenshot's lines, no {@code .FIT},
+     * no live recording. What a watch writes to the phone in blocks of minutes is no chart, so the page asks for the watch's
+     * screenshots; and a speed, cadence or power drawn from blocks before 21/12 is not served ({@link #series}).
+     */
+    @Transactional(readOnly = true)
+    public boolean isThePhonesAlone(UUID activityId, UUID userId) {
+        return telemetry.isPhoneAlone(activityId, userId);
+    }
+
+    /**
      * Whether the series of this workout was rebuilt from a screenshot's charts (14/10): the page says the shapes
      * and the values are approximate.
      */
@@ -144,6 +154,9 @@ public class TelemetryQueryService {
         if (metric == TelemetryMetric.PACE) {
             samples = withoutStandingPaces(samples);
         }
+        if (FROM_BLOCKS.contains(metric) && sparse(samples) && isThePhonesAlone(activityId, userId)) {
+            samples = List.of();
+        }
         samples = onlyReadingsWhenSparse(samples);
         List<TelemetryQueryRepository.Sample> thinned = Downsampler.largestTriangleThreeBuckets(
                 samples,
@@ -164,6 +177,19 @@ public class TelemetryQueryService {
         }
         String unit = sport == null ? metric.unit() : Cadence.unitFor(sport).code();
         return new TelemetrySeries(metric.column(), unit, offsets, values);
+    }
+
+    /**
+     * The series a watch writes to the phone in blocks of minutes. Kept from 17/12 to 21/12 as one point per block: sparse,
+     * where a sensor read through the phone fills most rows.
+     */
+    private static final java.util.Set<TelemetryMetric> FROM_BLOCKS = java.util.EnumSet.of(TelemetryMetric.SPEED,
+            TelemetryMetric.PACE, TelemetryMetric.CADENCE, TelemetryMetric.POWER);
+
+    /** Whether fewer than half of the rows hold a reading. */
+    static boolean sparse(List<TelemetryQueryRepository.Sample> samples) {
+        long read = samples.stream().filter(sample -> sample.value() != null).count();
+        return read * 2 < samples.size();
     }
 
     /**

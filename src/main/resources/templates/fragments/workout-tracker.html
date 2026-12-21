@@ -515,7 +515,7 @@
          qui - e questa pagina, dove portano la home e lo storico, non li mostrava: gli screen di una corsa dal vivo
          diventavano grafici che nessuno trovava. Disegnati qui, già aperti (Luca: «i grafici devono essere già tutti
          aperti»), con lo stesso frammento della pagina dell'allenamento. Solo quando le serie ci sono (chartsActivity). */-->
-    <th:block th:if="${chartsActivity != null}">
+    <th:block th:if="${chartsActivity != null}" th:with="chartsLoadPage=${'/sessions/' + workout.id()}">
         <th:block th:replace="~{fragments/activity-charts :: charts}"></th:block>
     </th:block>
     <th:block th:if="${workout.usesBlocks()}" th:with="current=${workout.firstUnfinishedBlock()}">

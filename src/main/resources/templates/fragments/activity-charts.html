@@ -3,7 +3,8 @@
   I grafici di un allenamento, secondo per secondo: la pagina dell'allenamento e, dal 05/12, la pagina di una seduta
   dell'app unita a un orologio o con gli screen dei grafici (Luca: «i grafici devono essere già tutti aperti»). Un frammento
   solo, perché le tele hanno gli id che app.js cerca (EveryChartOnTheWorkoutPageIsServedTest), e una seconda copia sarebbe
-  una seconda lista da tenere in pari. Vuole `chartsActivity` (ActivityDetail) e `chartsFromPhoto`.
+  una seconda lista da tenere in pari. Vuole `chartsActivity` (ActivityDetail), `chartsFromPhoto`, `chartsPhoneOnly` e
+  `chartsLoadPage` (la pagina a cui torna il caricamento).
 -->
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
@@ -11,6 +12,9 @@
     <div class="card" th:attr="data-activity-id=${chartsActivity.id()},data-chart-src=@{/vendor/chart.min.js}"
          id="charts">
         <h3 th:text="#{activity.detail.charts}">Charts</h3>
+        <th:block th:if="${chartsPhoneOnly == true}">
+            <div th:replace="~{:: missing(${chartsActivity.id()}, ${chartsLoadPage})}"></div>
+        </th:block>
         <!--/* Una tela per grafico, con la sua riga in app.js: EveryChartOnTheWorkoutPageIsServedTest.
              Un grafico senza valori - niente misuratore di potenza - lo toglie lo script. */-->
         <div class="chart-box"><canvas id="chart-hr" th:attr="data-label=#{activity.chart.hr}"></canvas></div>
@@ -44,5 +48,16 @@
         </p>
     </div>
 </th:block>
+
+<!--/* The big notice when the watch's charts are not here (21/12, Luca: «Togli cadenza e passo e metti un avviso bello grosso»):
+     a watch writes pace and cadence to the phone in blocks of minutes, which are no chart, so the page asks for its screenshots.
+     The button opens the upload sheet of the page (last-session :: addDataSheet), and without script goes to it by address. */-->
+<div th:fragment="missing(sid, page)" class="charts-missing">
+    <span class="charts-missing-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('upload')}"></span></span>
+    <strong class="charts-missing-title" th:text="#{activity.charts.missing.title}">Can't see your session's charts?</strong>
+    <p class="charts-missing-text" th:text="#{activity.charts.missing.text}">Upload the screenshots from your tracking device.</p>
+    <a class="btn btn-primary charts-missing-load" th:href="@{${page}(dati=${sid})} + '#carica-' + ${sid}"
+       th:attr="data-sheet-open=${'carica-' + sid}" th:text="#{activity.charts.missing.load}">Upload the screenshots</a>
+</div>
 </body>
 </html>

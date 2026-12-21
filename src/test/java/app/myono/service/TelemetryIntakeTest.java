@@ -267,6 +267,7 @@ class TelemetryIntakeTest {
     void aScreenshotAddsItsLinesToThePhonesHeartRate() {
         when(telemetry.hasSamples(WORKOUT, ATHLETE)).thenReturn(true);
         when(telemetry.isPhoneHeart(WORKOUT, ATHLETE)).thenReturn(true);
+        when(telemetry.isPhoneAlone(WORKOUT, ATHLETE)).thenReturn(true);
         when(telemetry.samplesOf(WORKOUT, ATHLETE)).thenReturn(heartOnly(1739, 5));
         when(writer.write(eq(WORKOUT), eq(ATHLETE), anyList())).thenReturn(348);
 

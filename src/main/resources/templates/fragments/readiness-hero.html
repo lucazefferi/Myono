@@ -108,6 +108,10 @@
             </svg>
             <!--/* "64/100" rather than a bare number: a score means nothing without
                  the scale it sits on, and the ring alone does not say what full is. */-->
+            <!--/* Tapping the score opens what the ring counted, in words (21/12, Luca: «Se io tocco il numero della condizione
+                 deve aprirmi su un box che mi spiega cosa ha considerato», «senza i numeri»). */-->
+            <button type="button" class="gauge-open" data-sheet-open="condizione" th:if="${summary.readiness() != null}"
+                    th:attr="aria-label=#{condition.sheet.open}"></button>
             <div class="gauge-inner">
                 <span class="gauge-reading">
                     <!--/* data-countup: the figure counts up from zero over half a second when the
@@ -227,6 +231,47 @@
       </div>
       <th:block th:replace="~{fragments/readiness-hero :: numbers}"></th:block>
     </div>
+    <!--/* What the ring counted, in words and with no points: the workouts of the last four days, each with how much it weighed
+         and how much of it is still there; then sleep, check-up, steps and pains; then what was missing. */-->
+    <dialog class="checkin-dialog" id="condizione" th:if="${summary.readiness() != null}"
+            th:attr="aria-label=#{condition.sheet.title}">
+        <div class="checkin-form condition-sheet">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow" th:text="#{dashboard.readiness.label}">Physical condition</p>
+                    <h2 th:text="#{condition.sheet.title}">What I counted</h2>
+                </div>
+                <button type="button" class="orb-x" data-sheet-close th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </button>
+            </header>
+            <div class="record-sheet-body" th:with="counted=${summary.countedWorkouts()}, today=${summary.condition()}">
+                <h3 class="condition-sheet-part" th:text="#{condition.sheet.workouts}">The last four days</h3>
+                <p class="empty-note" th:if="${counted.isEmpty()}" th:text="#{condition.sheet.noWorkouts}">No workouts.</p>
+                <ul class="condition-workouts" th:unless="${counted.isEmpty()}">
+                    <li class="condition-workout" th:each="one : ${counted}">
+                        <span class="condition-workout-name"
+                              th:text="${one.title()} ?: (${one.sportKey() != null} ? #{'sport.' + ${one.sportKey()}} : #{condition.sheet.aWorkout})">Run</span>
+                        <span class="condition-workout-when"><th:block
+                              th:replace="~{fragments/last-session :: dayWord(${one.end()})}"></th:block><th:block
+                              th:text="' · ' + ${when.format(one.end(), 'HH:mm')}"> · 18:30</th:block></span>
+                        <span class="condition-workout-said"
+                              th:text="#{'condition.weight.' + ${one.weight().name()}} + ' ' + #{'condition.left.' + ${one.left().name()}} + '.'">Weighed a lot, mostly recovered.</span>
+                    </li>
+                </ul>
+                <h3 class="condition-sheet-part" th:text="#{condition.sheet.body}">The rest</h3>
+                <p class="condition-sheet-text"><th:block th:if="${today.reasons().isEmpty()}"
+                        th:text="#{explain.readiness.nothing}">Nothing extra weighs today.</th:block><th:block
+                        th:unless="${today.reasons().isEmpty()}" th:text="#{explain.readiness.today} + ' '">What weighs today: </th:block><th:block
+                        th:each="reason, at : ${today.reasons()}"
+                        th:text="#{'condition.reason.' + ${reason.name()}} + (${at.last} ? '.' : ', ')">short sleep last night.</th:block></p>
+                <p class="condition-sheet-text" th:unless="${today.missing().isEmpty()}"><th:block
+                        th:text="#{explain.readiness.missing} + ' '">Missing: </th:block><th:block
+                        th:each="source, at : ${today.missingInOrder()}"
+                        th:text="#{'condition.missing.' + ${source.name()}} + (${at.last} ? '.' : ', ')">the check-up.</th:block></p>
+            </div>
+        </div>
+    </dialog>
     <!--/* Cosa di oggi non è ancora arrivato dal telefono, sotto alle caselle e nel colore di dettaglio (26/10, Luca: «un testo color
          dettaglio che dice "Se passi, sonno e calorie non sono aggiornati, apri e refresha le app collegate" [...] quando
          rileviamo che qualcuno dei dati precedenti non è aggiornato»). Una frase per combinazione, che nomina quello che
