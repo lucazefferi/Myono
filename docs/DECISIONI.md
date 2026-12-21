@@ -699,6 +699,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-21 (1) — Un referto non toglie più una zona dalle schede, e gli esercizi nominati li legge anche il server
 - 2026-12-21 (2) — «Scegli la scheda»: «Palestra libera» solo da «Avvia un'attività», le sagome dei muscoli su ogni scheda salvata e nella scheda aperta, e gli esercizi della scheda aperta più ariosi
 - 2026-12-21 (3) — La condizione: le ripetute al passo dei giri veloci, la corsa pesa almeno metà di un'ora dura, la palestra contata a serie non arriva al tetto; toccando l'anello, cosa ha considerato, a parole
+- 2026-12-21 (3) — Le 16 differenze fra la guida della palestra e le regole di oggi: le risposte di Luca, non ancora nel codice
 
 ### Nutrizione, peso, check-up e salute
 
@@ -63770,3 +63771,33 @@ niente dell'iPhone. Il foglio «Cosa ho considerato», misurato da solo, si apre
 Luca la batteria è gialla, cioè col risparmio energetico, che sull'iPhone tiene lo schermo a 30 fotogrammi al secondo: le
 animazioni lunghe (2-2,5 secondi) si vedono più a scatti. Se resta così anche con la batteria normale, il passo dopo è
 misurare sul telefono vero (Safari collegato al Mac) quale animazione pesa.
+## 2026-12-21 (3) — Le 16 differenze fra la guida della palestra e le regole di oggi: le risposte di Luca, non ancora nel codice
+
+Luca, 21/12, dopo la guida della palestra (`GUIDA-PALESTRA.md`, §20): *«Elencami le 16 differenze con domanda per ognuna a cui
+rispondere direttamente qua»*, poi *«Voglio un box con le 16 domande una dopo l'altra con le opzioni di risposta»*. Le risposte:
+
+| # | Differenza | Risposta | Cosa cambia rispetto a oggi |
+|---|---|---|---|
+| 1 | Ripetizioni: un numero o un intervallo | **intervallo** (3 × 8-12) | rovescia la decisione del 14/10: si sale di ripetizioni fino in cima, poi di carico |
+| 2 | Quanto spingere in ogni serie | **un bersaglio nella scheda** («lasciane 2») | rovescia la regola K, che lo vietava |
+| 3 | Dimagrimento | **come la guida** | carichi da ipertrofia e forza (5-10 sui fondamentali), semmai meno serie; via recuperi brevi e densità |
+| 4 | Una serie sola | **sempre almeno 2** | niente |
+| 5 | Gambe pesanti e sedute dure di corsa | **come oggi** | niente: giorno libero a parte, 2 giorni dopo una seduta dura e 3 prima |
+| 6 | Prima di una gara | **come la guida** | niente di pesante negli ultimi 7-10 giorni, al più una seduta leggera (oggi 14 giorni con una serie in meno) |
+| 7 | Salti per chi corre | **sì, progressivi** | la pliometria entra nella palestra di chi corre |
+| 8 | Over 60 | **come oggi** | niente: niente su una gamba o instabile per principianti e over 60 |
+| 9 | Recuperi nell'isolamento | **fino a 120"** | oggi al massimo 90" |
+| 10 | Rematore | **5-6 nella forza** | oggi mai sotto 8 |
+| 11 | Fasce del dolore | **quella della palestra** (1-2 / 3-5 / 6 e oltre) per tutti | si allinea il §8 di `CORE.md`, che è anche nel prompt della corsa |
+| 12 | Due volte a settimana | **una zona al giorno permessa** con 5-6 sedute | la regola A non chiede più due volte in quel caso |
+| 13 | Trazioni e dip | **60-90"** sempre a corpo libero | via i 120" della regola C |
+| 14 | Recuperi pesanti | **180" per tutto sotto le 8** | via «solo il bilanciere a 6 o meno» |
+| 15 | Serie ed esercizi | **i numeri delle regole** (2-4 serie, 5 sul principale; 6-8 esercizi) | le istruzioni al modello e `GymCardCheck` si allineano |
+| 16 | Le richieste dell'atleta | *«Preferenze utente prima della sicurezza se atleta esperto/amatore esperto, da lui cosa vuole e non vuole fare»* | per chi è esperto, quello che vuole e non vuole fare viene prima delle cautele |
+
+**Non ancora nel codice.** Al modello vanno ancora le regole di `GymRules.TEXT`, e la guida (§20) le segue finché non cambiano:
+queste risposte sono la base per mettere il modulo della palestra al posto di `GymRules.TEXT`. Due punti toccano l'interfaccia (1:
+la scheda mostra un intervallo; 2: la scheda mostra il bersaglio) e passano prima da un mock.
+
+**Da chiarire, il 16.** «Prima della sicurezza» per un esperto vale per le cautele di scelta (varianti, volume, esercizi che lui
+chiede o rifiuta); se vale anche contro il dolore, un infortunio o un referto non è ancora detto.

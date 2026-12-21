@@ -1341,7 +1341,7 @@ Il conto dei minuti dell'esempio: 8 + (660 + 660 + 460 + 390 + 280 + 390 + 200) 
 
 ## 20. DOVE LA GUIDA E LE REGOLE DI DAVIDE NON DICONO LA STESSA COSA
 
-Le regole di Davide sono il testo di `GymRules.TEXT` (lettere A-L), dicembre 2026. **Nessuna regola è stata cambiata**: finché Davide non decide, al modello vanno le sue. Per ogni punto: la regola, che cosa dice la guida, la fonte.
+Le regole di Davide sono il testo di `GymRules.TEXT` (lettere A-L), dicembre 2026. **Il 21/12 Luca ha risposto alle 16 domande** (§20.4, e `DECISIONI.md` 2026-12-21 (3)), ma nel codice nessuna regola è ancora cambiata: finché non cambia, al modello vanno quelle di `GymRules.TEXT`. Per ogni punto: la regola, che cosa dice la guida, la fonte.
 
 ### 20.1 La guida e le regole
 
@@ -1376,6 +1376,28 @@ Non sono contraddizioni: sono parti del metodo che oggi non arrivano al modello 
 - **Un'intensità di sforzo** per esercizio (punto 2 sopra).
 - **La forza massimale per L4-L5** (§9.2): 4 × 5 è forza submassimale; le regole danno 3-5 ripetizioni solo quando l'atleta dice «pesante».
 - **Il calendario dei test** in palestra (§12.8).
+
+### 20.4 Le risposte del 21/12
+Luca, 21/12. I numeri sono quelli di §20.1 (1-11) e §20.2 (12-16).
+
+| # | Risposta |
+|---|---|
+| 1 | Un intervallo (3 × 8-12): ripetizioni, poi carico |
+| 2 | Un bersaglio di sforzo per esercizio, nella scheda |
+| 3 | Dimagrimento come la guida |
+| 4 | Sempre almeno 2 serie |
+| 5 | Gambe pesanti come oggi, in un giorno a parte |
+| 6 | Prima di una gara come la guida: niente di pesante negli ultimi 7-10 giorni |
+| 7 | Salti progressivi per chi corre |
+| 8 | Over 60 come oggi |
+| 9 | Isolamento fino a 120" |
+| 10 | Rematore a 5-6 nella forza |
+| 11 | Le fasce del dolore della palestra (1-2 / 3-5 / 6 e oltre) per tutti, anche nel Core |
+| 12 | Una zona al giorno permessa con 5-6 sedute |
+| 13 | Trazioni e dip a corpo libero: 60-90" |
+| 14 | 180" per tutto sotto le 8 ripetizioni |
+| 15 | Valgono i numeri delle regole: 2-4 serie (5 sul principale), 6-8 esercizi |
+| 16 | Per un atleta esperto le sue preferenze, cosa vuole e non vuole fare, vengono prima delle cautele (da chiarire se anche contro dolore, infortunio o referto) |
 
 ---
 *Fine del documento. Versione 1.0 — da rivedere almeno una volta l'anno alla luce di nuove evidenze, dei dati raccolti dall'app e delle decisioni di Davide.*
