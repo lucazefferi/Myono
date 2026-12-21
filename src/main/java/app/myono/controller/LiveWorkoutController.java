@@ -93,6 +93,7 @@ public class LiveWorkoutController {
     private final RateLimiter rateLimiter;
     /** Il GPS spento in «I tuoi consensi» (23/10): la corsa e le ripetute misurano solo il tempo. */
     private final app.myono.service.HealthConsentService consents;
+    private app.myono.service.MuscleWork muscles;
     /**
      * Il lettore del corpo, severo: un salvataggio porta quello che la pagina manda, e niente di diverso. L'ObjectMapper
      * di Spring Boot ignora i campi sconosciuti, prende {@code 12.9} per {@code 12}, un {@code null} per zero e la seconda
@@ -177,6 +178,7 @@ public class LiveWorkoutController {
         // Without a discipline the page is the tiles of «Avvia un'attività» (14/12); with one, only its schedules.
         model.addAttribute("pickSport", sport == null && !choice.single());
         model.addAttribute("startScope", scope);
+        model.addAttribute("cardMuscles", musclesOf(choice));
         if (today != null) {
             // La foto della disciplina, come la carta di oggi della home e dallo stesso mazzo: lo stesso giorno, la stessa.
             String photo = today.photo(null);
@@ -185,6 +187,29 @@ public class LiveWorkoutController {
                     athlete.profile().map(app.myono.dto.AthleteProfile::sex).orElse(null)).next(photo));
         }
         return "training/start";
+    }
+
+    /** The muscles of the saved cards; without it (the tests that build the controller by hand) the cards show none. */
+    @org.springframework.beans.factory.annotation.Autowired
+    void setMuscles(app.myono.service.MuscleWork muscles) {
+        this.muscles = muscles;
+    }
+
+    /**
+     * The muscles each saved gym card works, done whole, by card id (21/12, Luca: «Ogni scheda memorizzata deve mostrare
+     * silouette dei muscoli allenati»): only for the gym, and empty on the tiles.
+     */
+    private Map<UUID, app.myono.dto.MuscleMap> musclesOf(StartChoice choice) {
+        if (muscles == null || choice.disciplines().isEmpty() || choice.opened().sport() != SportType.STRENGTH) {
+            return Map.of();
+        }
+        boolean female = athlete.profile().map(app.myono.dto.AthleteProfile::sex).orElse(null)
+                == app.myono.model.Sex.FEMALE;
+        Map<UUID, app.myono.dto.MuscleMap> maps = new java.util.HashMap<>();
+        for (StartChoice.Option option : choice.opened().plans()) {
+            muscles.ofPlan(option.plan(), female).ifPresent(map -> maps.put(option.plan().id(), map));
+        }
+        return maps;
     }
 
     /**

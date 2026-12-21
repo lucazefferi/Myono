@@ -2581,6 +2581,10 @@ informativo senza vendor lock-in.
   scrivono come in una scheda. Valgono le regole di «Esegui»: un allenamento aperto per volta, la chiusura da sola dopo due ore,
   lo storico, il riepilogo del coach. La palestra in programma quel giorno la chiude l'allenamento finito, per giorno e
   disciplina, come ogni allenamento di palestra.
+  > **[v4.837] (2026-12-21)** «Palestra libera» c'è solo da «Avvia un'attività» (la tessera della palestra e «Inizia l'attività»
+  > della Home): dal menu «Schede palestra» la pagina è l'elenco delle schede. Ogni scheda di palestra salvata ha a destra le
+  > sagome dei muscoli che allena fatta tutta, e la scheda aperta la mappa sotto gli esercizi, senza chili; gli esercizi della
+  > scheda aperta, in lettura, sono righe più alte, con la miniatura più grande (`docs/DECISIONI.md`, 2026-12-21 (2)).
   > **[v4.557] (2026-11-14)** Nuova: fino al 14/11 il tracker partiva solo da una scheda. È una seduta con `plan_id` nullo, senza
   > migrazione; nel tracker niente «Memorizza per prossime sedute» né il segno «Aggiunto» (`docs/DECISIONI.md`, 2026-11-14 (5)).
 - **«Fine allenamento»: la seduta diventa una scheda.** A «Termina», una palestra libera con almeno un esercizio da tenere

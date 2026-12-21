@@ -555,7 +555,9 @@ mandare a capo.
   (`plan-blocks :: blocksEditor`), nella creazione e nella scheda salvata: un tocco apre quel blocco e chiude quello aperto. **E
   dal 04/12 gli esercizi della palestra** (*«E scheda palestra a righe strette»*): nella creazione con le stesse regole
   (`[data-plan-create-exercise-list].is-glance`), sulla scheda salvata con una piega per carta (`[data-plan-read-fold]`, lo stato
-  aperto in `is-open` sul `<li>`). Non è un elenco da usare altrove, e un elenco nuovo non la prende come modello; **l'eccezione scritta è la proposta di più schede** (06/12, Luca: *«come nella singola con disegni degli esercizi e blocchi espandibili»*), che prende le righe della scheda salvata in sola lettura, con le scatole fatte di testo (`.gym-card-box`) e senza `data-plan-create-exercise-list` (DECISIONI 2026-12-06 (2)). **E le righe
+  aperto in `is-open` sul `<li>`). **Tranne la scheda di palestra salvata in lettura** (21/12, Luca: *«troppo compressa
+  verticalmente ingrandisci icone font e dai più aria al tutto»*): lì le righe sono da 64 punti con la miniatura da 40
+  (`.plan-gym-draft.is-reading`), e le strette restano dove la scheda si scrive. Non è un elenco da usare altrove, e un elenco nuovo non la prende come modello; **l'eccezione scritta è la proposta di più schede** (06/12, Luca: *«come nella singola con disegni degli esercizi e blocchi espandibili»*), che prende le righe della scheda salvata in sola lettura, con le scatole fatte di testo (`.gym-card-box`) e senza `data-plan-create-exercise-list` (DECISIONI 2026-12-06 (2)). **E le righe
   si trascinano** (04/12), **solo nella creazione** (09/12, Luca: *«Le schede spostabili devono essere solo nella sezione di
   creazione e modifica schede»*: sulla scheda salvata si riordina con «Riordina», e chi include l'editor lì passa
   `rowsStill=true`, che toglie la presa e mette `data-rows-still` sull'elenco): la presa (`data-row-grip`) sta nel sommario, posizionata a sinistra; uno spostamento manda

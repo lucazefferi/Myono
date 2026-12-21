@@ -155,6 +155,7 @@ public class TrainingPlanController {
     private final WorkoutSessionService sessions;
     private final ScheduleVisionService vision;
     private final UserService users;
+    private app.myono.service.MuscleWork muscles;
     private final GymBuilder builder;
     private final CurrentUserProvider currentUser;
 
@@ -191,6 +192,12 @@ public class TrainingPlanController {
     public void setSportCardDesigner(
             org.springframework.beans.factory.ObjectProvider<app.myono.service.SportCardDesigner> sportCardDesigners) {
         this.sportCardDesigners = sportCardDesigners;
+    }
+
+    /** The muscles of the open card (21/12); without it (the tests that build the controller by hand) the card shows none. */
+    @org.springframework.beans.factory.annotation.Autowired
+    void setMuscles(app.myono.service.MuscleWork muscles) {
+        this.muscles = muscles;
     }
 
     public TrainingPlanController(
@@ -1833,6 +1840,11 @@ public class TrainingPlanController {
      */
     private void builderReads(UUID userId, app.myono.dto.TrainingPlanView plan, Model model) {
         model.addAttribute("trends", sessions.loadTrendsOfPlan(userId, plan));
+        if (muscles != null && plan.sport() == app.myono.model.SportType.STRENGTH) {
+            boolean female = users.findProfile(userId).map(app.myono.dto.AthleteProfile::sex).orElse(null)
+                    == app.myono.model.Sex.FEMALE;
+            model.addAttribute("planMuscles", muscles.ofPlan(plan, female).orElse(null));
+        }
         model.addAttribute("planPain", sessions.painOfPlan(userId, plan.id(), LocaleContextHolder.getLocale())
                 .orElse(null));
     }

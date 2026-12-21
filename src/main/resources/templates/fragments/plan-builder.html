@@ -331,6 +331,9 @@
         </dialog>
     </section>
 
+    <!--/* The muscles the card works done whole (21/12), under the exercises: gym only, from MuscleWork.ofPlan. */-->
+    <th:block th:if="${planMuscles != null}"><section th:replace="~{fragments/muscle-map :: plan(${planMuscles})}"></section></th:block>
+
     <!--/* "Scheda salvata" dopo un comando senza script, scritto dal server nel flash: con lo script lo
          dice il segno di ogni salvataggio, qui sotto (data-plan-saved). role="status" perche' un
          lettore di schermo lo annunci, e svanisce da solo (.saved-flash). */-->
