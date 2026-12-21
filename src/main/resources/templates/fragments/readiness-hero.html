@@ -245,7 +245,7 @@
                     <span th:replace="~{fragments/icons :: icon('remove')}"></span>
                 </button>
             </header>
-            <div class="record-sheet-body" th:with="counted=${summary.countedWorkouts()}, today=${summary.condition()}">
+            <div class="record-sheet-body" th:with="counted=${summary.countedWorkouts()}, condition=${summary.condition()}">
                 <h3 class="condition-sheet-part" th:text="#{condition.sheet.workouts}">The last four days</h3>
                 <p class="empty-note" th:if="${counted.isEmpty()}" th:text="#{condition.sheet.noWorkouts}">No workouts.</p>
                 <ul class="condition-workouts" th:unless="${counted.isEmpty()}">
@@ -260,14 +260,14 @@
                     </li>
                 </ul>
                 <h3 class="condition-sheet-part" th:text="#{condition.sheet.body}">The rest</h3>
-                <p class="condition-sheet-text"><th:block th:if="${today.reasons().isEmpty()}"
+                <p class="condition-sheet-text"><th:block th:if="${condition.reasons().isEmpty()}"
                         th:text="#{explain.readiness.nothing}">Nothing extra weighs today.</th:block><th:block
-                        th:unless="${today.reasons().isEmpty()}" th:text="#{explain.readiness.today} + ' '">What weighs today: </th:block><th:block
-                        th:each="reason, at : ${today.reasons()}"
+                        th:unless="${condition.reasons().isEmpty()}" th:text="#{explain.readiness.today} + ' '">What weighs today: </th:block><th:block
+                        th:each="reason, at : ${condition.reasons()}"
                         th:text="#{'condition.reason.' + ${reason.name()}} + (${at.last} ? '.' : ', ')">short sleep last night.</th:block></p>
-                <p class="condition-sheet-text" th:unless="${today.missing().isEmpty()}"><th:block
+                <p class="condition-sheet-text" th:unless="${condition.missing().isEmpty()}"><th:block
                         th:text="#{explain.readiness.missing} + ' '">Missing: </th:block><th:block
-                        th:each="source, at : ${today.missingInOrder()}"
+                        th:each="source, at : ${condition.missingInOrder()}"
                         th:text="#{'condition.missing.' + ${source.name()}} + (${at.last} ? '.' : ', ')">the check-up.</th:block></p>
             </div>
         </div>

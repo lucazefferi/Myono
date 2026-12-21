@@ -63668,6 +63668,13 @@ a 65 punti. E la «?» diceva sonno, check-up, passi e dolori, ma non gli allena
 recupero non cambia (da 10 a 100 in 48 ore per l'atleta di riferimento). Con il battito o con lo sforzo detto il costo resta
 quello: se lì le ripetute pesano poco, è un'altra correzione. Senza script il foglio non si apre (l'anello resta un anello).
 
+**Lo stesso giorno, dopo il rilascio (v1.32.4): il foglio rompeva la Home.** Chiamava la condizione `today`, il nome che la pagina
+dà già alla data di oggi, e il giorno di ogni allenamento (`last-session :: dayWord`) chiedeva se l'allenamento era «nel giorno»
+della condizione: un errore di resa, e la Home di chiunque avesse un allenamento negli ultimi quattro giorni non si apriva. Visto
+scrivendo la prova del box nuovo, prima che qualcuno aprisse la Home (nessun `/dashboard` nei log dal rilascio). Ora il foglio la
+chiama `condition`; `TheConditionSheetRendersTest` rende il foglio con un allenamento di ieri, ed era rossa con il nome di prima.
+Nessuna prova rendeva il foglio con un allenamento dentro: le catture erano del mock, non della pagina.
+
 ## 2026-12-21 (4) — Il battito medio dalla serie: una corsa di Garmin da Salute non si legge più dal passo medio
 
 **Cosa non andava.** Luca, il 21/12, con le ripetute di ieri: *«Parla di fondo lento ma porcoddio ho fatto le ripetute!! Perché
