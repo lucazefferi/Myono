@@ -70,11 +70,38 @@ class WhatAWorkoutCostsTest {
     @Test
     @DisplayName("senza un test di forza conta il ritmo delle serie")
     void withoutATestTheRhythm() {
-        double dense = WorkoutCosts.gymIntensity(squats("60", 24, 90), Map.of(), 3600).orElseThrow();
+        double dense = WorkoutCosts.gymIntensity(squats("60", 30, 90), Map.of(), 3600).orElseThrow();
         double sparse = WorkoutCosts.gymIntensity(squats("60", 8, 90), Map.of(), 3600).orElseThrow();
 
         assertThat(dense).isCloseTo(1.0, within(0.01));
         assertThat(sparse).isLessThan(dense);
+    }
+
+    @Test
+    @DisplayName("il ritmo delle serie da solo non legge mai una seduta più dura di un'ora dura (21/12)")
+    void theRhythmHasACeiling() {
+        assertThat(WorkoutCosts.gymIntensity(squats("60", 36, 90), Map.of(), 3000).orElseThrow())
+                .as("36 serie in 50 minuti").isCloseTo(1.0, within(0.01));
+    }
+
+    @Test
+    @DisplayName("le ripetute si leggono al passo dei giri veloci, non alla media con i recuperi (21/12)")
+    void intervalsAtTheirWorkPace() {
+        Recent intervals = new Recent(UUID.randomUUID(), START, 3000, "RUNNING", null, null, 8000.0, null, "4x800",
+                "HEALTHKIT", 800.0, 3200.0);
+        Recent sameWithoutLaps = new Recent(UUID.randomUUID(), START, 3000, "RUNNING", null, null, 8000.0, null);
+
+        assertThat(WorkoutCosts.runIntensity(intervals, 270.0).orElseThrow()).as("3:20 al km sui giri veloci")
+                .isGreaterThan(1.2);
+        assertThat(WorkoutCosts.runIntensity(sameWithoutLaps, 270.0).orElseThrow()).as("la media, 6:15 al km")
+                .isCloseTo(WorkoutCosts.LEAST_RUN_INTENSITY, within(0.01));
+    }
+
+    @Test
+    @DisplayName("una corsa letta dal passo non pesa mai meno di metà di un'ora dura (21/12)")
+    void aRunIsMoreThanAWalk() {
+        assertThat(WorkoutCosts.runIntensity(run(4200, 8000), 270.0).orElseThrow())
+                .isEqualTo(WorkoutCosts.LEAST_RUN_INTENSITY);
     }
 
     @Test

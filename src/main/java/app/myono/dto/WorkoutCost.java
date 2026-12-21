@@ -20,8 +20,20 @@ import java.util.UUID;
  * @param end        quando è finito: da lì comincia a recuperare
  * @param points     quanto toglie appena finito
  * @param basis      da dove viene l'intensità
+ * @param title      the workout's title, or null
+ * @param sport      its sport type, or null
  */
-public record WorkoutCost(UUID activityId, Instant end, double points, Basis basis) {
+public record WorkoutCost(UUID activityId, Instant end, double points, Basis basis, String title, String sport) {
+
+    /** Without the name: what each estimate builds, named afterwards by {@link #named}. */
+    public WorkoutCost(UUID activityId, Instant end, double points, Basis basis) {
+        this(activityId, end, points, basis, null, null);
+    }
+
+    /** The same cost with the workout's title and sport, for the condition sheet that says what it counted. */
+    public WorkoutCost named(String title, String sport) {
+        return new WorkoutCost(activityId, end, points, basis, title, sport);
+    }
 
     /** Un'ora dura: il punto di partenza di ogni stima, lo stesso della condizione di prima (una seduta dura ieri ≈ 55). */
     public static final double HARD_HOUR = 55;

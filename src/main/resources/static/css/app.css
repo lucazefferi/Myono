@@ -8009,6 +8009,35 @@ body { overflow-x: clip; }
   place-items: center;
 }
 .gauge-reading { display: flex; align-items: baseline; gap: 4px; }
+/* The whole ring opens what it counted (21/12): a clear button over it, above the score's layer. */
+.gauge-open {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+/* The condition sheet: a part title, then one row per workout (name, day and time, the words), then the rest as text. */
+.condition-sheet-part { margin: 16px 0 8px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); }
+.condition-sheet-part:first-child { margin-top: 0; }
+.condition-workouts { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.condition-workout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 16px;
+  padding: 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+}
+.condition-workout-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.condition-workout-when { color: var(--mut); font-size: 13px; white-space: nowrap; }
+.condition-workout-said { grid-column: 1 / -1; color: var(--mut); font-size: 14px; }
+.condition-sheet-text { margin: 0 0 8px; line-height: 1.5; }
 .gauge-score {
   font-size: 46px;
   font-weight: 400;

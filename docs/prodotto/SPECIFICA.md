@@ -837,6 +837,11 @@ informativo senza vendor lock-in.
 > giornata è ancora quella che la carta mostrava; scelto, la carta non torna finché i fatti non cambiano. Finché «Come va?»
 > chiede un dolore la carta non c'è: arriva detto il numero. La carta arriva dopo la pagina, e senza script non c'è. `docs/DECISIONI.md`, 2026-10-29 (8); `docs/lavoro/SETTIMANA-ADATTIVA.md` §3 e §5.
 
+> **[v4.834] (2026-12-21)** **Toccando l'anello della condizione si apre «Cosa ho considerato»**: gli allenamenti degli
+> ultimi quattro giorni con quanto hanno pesato e quanto pesano ancora, poi sonno, check-up, passi e dolori, a parole e senza
+> numeri. E il costo di un allenamento cambia in tre punti: le ripetute al passo dei giri veloci, una corsa letta dal passo
+> almeno metà di un'ora dura, la palestra contata a serie al più un'ora dura (`docs/DECISIONI.md`, 2026-12-21 (1)).
+
 > **[v4.663] (2026-12-01)** **Un dolore aperto toglie alla condizione 3 punti per ogni grado**, fuori dal tetto dei 30 che
 > vale per sonno, check-up, passi e infortunio: un dolore a 8 toglie 24 punti, uno a 10 ne toglie 30; anche un dolore lieve, 1
 > o 2, toglie qualcosa e la «?» lo nomina. L'infortunio aperto toglie 10 come prima. *Fino alla v4.662 un dolore da 3 a 5

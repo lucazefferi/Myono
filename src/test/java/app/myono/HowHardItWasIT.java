@@ -146,6 +146,29 @@ class HowHardItWasIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
+    @DisplayName("le ripetute: la condizione legge il tempo e i metri dei giri veloci, non quelli dei recuperi (21/12)")
+    void theWorkLaps() {
+        Instant start = Instant.now().minus(3, ChronoUnit.HOURS).truncatedTo(ChronoUnit.SECONDS);
+        UUID run = workout(athlete, start, "4x800");
+        double[][] laps = { {360, 1000}, {160, 800}, {180, 400}, {161, 800}, {180, 400}, {159, 800}, {180, 400},
+                {160, 800}, {90, 150} };
+        for (int i = 0; i < laps.length; i++) {
+            jdbc.update("""
+                    INSERT INTO activity_laps (user_id, activity_id, lap_index, elapsed_s, distance_m, source)
+                    VALUES (?, ?, ?, ?, ?, 'FIT_UPLOAD')
+                    """, athlete, run, i + 1, laps[i][0], laps[i][1]);
+        }
+        UUID steady = workout(athlete, start.minus(1, ChronoUnit.DAYS), "Lento");
+
+        List<EffortRepository.Recent> recent = efforts.recentSince(athlete, start.minus(2, ChronoUnit.DAYS));
+
+        assertThat(recent).extracting(EffortRepository.Recent::activityId).containsExactly(steady, run);
+        assertThat(recent.get(0).workMeters()).as("senza giri, niente").isNull();
+        assertThat(recent.get(1).workSeconds()).as("i quattro 800").isEqualTo(640.0);
+        assertThat(recent.get(1).workMeters()).isEqualTo(3200.0);
+    }
+
+    @Test
     @DisplayName("il tocco dalla Home: il numero segnato, la riga che lo dice, e fuori scala niente")
     void theTap() throws Exception {
         UUID run = workout(athlete, Instant.now().minus(1, ChronoUnit.HOURS), "Corsa lenta");

@@ -179,4 +179,25 @@ class ReadinessFatigueTest {
         assertThat(with.factsFingerprintAt(NOW)).isNotEqualTo(without.factsFingerprintAt(NOW));
         assertThat(with.factsFingerprintAt(NOW)).isEqualTo(with.factsFingerprintAt(NOW.plus(Duration.ofHours(1))));
     }
+
+    @Test
+    @DisplayName("il foglio della condizione dice ogni allenamento a parole: quanto ha pesato e quanto pesa ancora (21/12)")
+    void theSheetSaysEachWorkoutInWords() {
+        WorkoutCost hardYesterday = endedAgo(Duration.ofHours(20), 60).named("4x800", "running");
+        WorkoutCost lightThisMorning = endedAgo(Duration.ofHours(2), 12).named(null, "STRENGTH");
+        WorkoutCost mediumThreeDaysAgo = endedAgo(Duration.ofHours(70), 30).named("Lento", "running");
+
+        var counted = with(List.of(lightThisMorning, hardYesterday, mediumThreeDaysAgo), RecoveryPace.usual())
+                .countedWorkoutsAt(NOW);
+
+        assertThat(counted).extracting(DashboardSummary.CountedWorkout::title).as("dal più vecchio")
+                .containsExactly("Lento", "4x800", null);
+        assertThat(counted).extracting(DashboardSummary.CountedWorkout::weight).containsExactly(
+                DashboardSummary.CountedWorkout.Weight.MEDIUM, DashboardSummary.CountedWorkout.Weight.HEAVY,
+                DashboardSummary.CountedWorkout.Weight.LIGHT);
+        assertThat(counted).extracting(DashboardSummary.CountedWorkout::left).as("60 - 20 ore di recupero: 22 restano")
+                .containsExactly(DashboardSummary.CountedWorkout.Left.BACK,
+                        DashboardSummary.CountedWorkout.Left.MOSTLY_BACK, DashboardSummary.CountedWorkout.Left.STILL);
+        assertThat(counted.get(2).sportKey()).isEqualTo("strength");
+    }
 }

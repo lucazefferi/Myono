@@ -693,6 +693,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-16 (13) — Il commento del coach sta nella carta di «Quanto hai spinto?»: toccata la scala resta lui, non «Segnato…»
 - 2026-12-16 (14) — «Attività recenti» è un elenco delle ultime quindici, cinque per pagina, ogni attività una riga che si apre; «Indietro» da un allenamento torna lì
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
+- 2026-12-21 (1) — La condizione: le ripetute al passo dei giri veloci, la corsa pesa almeno metà di un'ora dura, la palestra contata a serie non arriva al tetto; toccando l'anello, cosa ha considerato, a parole
 
 ### Nutrizione, peso, check-up e salute
 
@@ -63418,3 +63419,29 @@ numeri, sagome) non scendevano sotto 0,5 della loro misura, con due dita e con l
 
 **Cosa non si fa.** Le due classi non si rinominano: il nome del feed e il campo restano `story-name`, separati dal
 contenitore.
+
+## 2026-12-21 (1) — La condizione: le ripetute al passo dei giri veloci, la corsa pesa almeno metà di un'ora dura, la palestra contata a serie non arriva al tetto; toccando l'anello, cosa ha considerato, a parole
+
+**Cosa c'era.** Luca, 20/12, con la Home a 65: *«La corsa abbassa troppo poco la condizione. Ero tipo a 74 e arrivo a 65,
+mentre la palestra la abbassa troppo [...] Ho fatto ripetute, ho fatto una corsa pesante e deve scendere di più. Tolto quello,
+non c'è verso di capire cosa l'ha abbassata. Se io tocco il numero della condizione deve aprirmi su un box che mi spiega cosa ha
+considerato»*; e il 21/12 *«senza i numeri»*. Una corsa senza battito né sforzo detto si leggeva dal passo medio contro il passo
+migliore di test e gare, al cubo: nelle ripetute la media porta dentro i recuperi, e un 4×800 pesava come un lento. Una seduta di
+palestra senza massimali si leggeva dalle serie in un'ora, 24 per un'ora dura e senza tetto fino a 1,4: un'ora fitta toglieva fino
+a 65 punti. E la «?» diceva sonno, check-up, passi e dolori, ma non gli allenamenti, che sono quasi sempre il grosso.
+
+**Cosa fa adesso.**
+- **Le ripetute** si leggono al passo dei giri veloci: i giri da almeno 200 metri entro il 15% del più veloce, se fanno almeno un
+  chilometro (`WorkoutCosts.WORK_LAP_SHARE`, nella stessa lettura degli allenamenti, `EffortRepository.recentSince`). Un lento
+  con i giri tutti uguali resta com'era.
+- **Una corsa letta dal passo pesa almeno metà di un'ora dura** (`LEAST_RUN_INTENSITY`, 0,5; prima 0,3, quanto una camminata).
+- **La palestra contata a serie**: un'ora dura sono 30 serie in un'ora, e il ritmo da solo non va oltre un'ora dura
+  (`HARD_SETS_PER_HOUR`, `MOST_RHYTHM_INTENSITY`). Il carico contro i massimali, lo sforzo detto e il battito non cambiano.
+- **Toccando l'anello si apre «Cosa ho considerato»**, un foglio dal basso: gli allenamenti degli ultimi quattro giorni, ognuno
+  con quanto ha pesato (molto, abbastanza, poco) e quanto pesa ancora (pesa ancora, quasi tutto recuperato, recuperato); poi
+  sonno, check-up, passi e dolori, e cosa mancava. Senza numeri, come la «?» dal 02/11 (*«segreti industriali»*)
+  (`DashboardSummary.countedWorkouts`, `fragments/readiness-hero`).
+
+**Cosa non si fa.** I numeri nuovi sono una proposta: le regole di allenamento le decide Davide, e si rivedono con lui. Il
+recupero non cambia (da 10 a 100 in 48 ore per l'atleta di riferimento). Con il battito o con lo sforzo detto il costo resta
+quello: se lì le ripetute pesano poco, è un'altra correzione. Senza script il foglio non si apre (l'anello resta un anello).

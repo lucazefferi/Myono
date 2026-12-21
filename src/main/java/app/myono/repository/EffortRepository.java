@@ -26,15 +26,22 @@ public class EffortRepository {
 
     /**
      * Un allenamento recente come lo legge la condizione: quando, quanto, che sport, il carico del cardiofrequenzimetro e lo
-     * sforzo detto se ci sono, e la seduta di palestra dietro, se c'è.
+     * sforzo detto se ci sono, e la seduta di palestra dietro, se c'è. With laps, the time and distance of its work laps
+     * (within {@code WorkoutCosts.WORK_LAP_SHARE} of the fastest), so intervals are read at their work pace.
      */
     public record Recent(UUID activityId, Instant start, int seconds, String sportType, Double trimp, Integer effort,
-            Double distanceMeters, UUID session, String title, String source) {
+            Double distanceMeters, UUID session, String title, String source, Double workSeconds, Double workMeters) {
 
         /** Senza il titolo né la fonte: la forma di prima del 14/11, quando il nome di uno sport «Altro» non si leggeva. */
         public Recent(UUID activityId, Instant start, int seconds, String sportType, Double trimp, Integer effort,
                 Double distanceMeters, UUID session) {
             this(activityId, start, seconds, sportType, trimp, effort, distanceMeters, session, null, null);
+        }
+
+        /** Without the work laps: a workout with no laps, or one built by hand in a test. */
+        public Recent(UUID activityId, Instant start, int seconds, String sportType, Double trimp, Integer effort,
+                Double distanceMeters, UUID session, String title, String source) {
+            this(activityId, start, seconds, sportType, trimp, effort, distanceMeters, session, title, source, null, null);
         }
 
         /** Quando è finito: l'inizio più la durata. */
@@ -101,8 +108,16 @@ public class EffortRepository {
                 SELECT a.id, a.start_time, """ + " " + app.myono.model.ActivityTime.SQL_A + " " + """
                  AS seconds, a.sport_type, a.training_load, a.effort, a.distance_m, a.title, a.source,
                        """ + " " + ActivitySourceRepository.SESSION_BEHIND_A + " " + """
-                        AS session
+                        AS session, w.work_s, w.work_m
                   FROM activities a
+                  LEFT JOIN LATERAL (
+                       SELECT sum(l.elapsed_s) AS work_s, sum(l.distance_m) AS work_m
+                         FROM activity_laps l
+                        WHERE l.activity_id = a.id AND l.user_id = a.user_id AND l.distance_m >= 200
+                          AND l.elapsed_s / l.distance_m <= ? * (
+                              SELECT min(f.elapsed_s / f.distance_m) FROM activity_laps f
+                               WHERE f.activity_id = a.id AND f.user_id = a.user_id AND f.distance_m >= 200)
+                  ) w ON true
                  WHERE a.user_id = ? AND a.start_time >= ? AND a.start_time <= now()
                  ORDER BY a.start_time, a.id
                  LIMIT 50
@@ -111,8 +126,8 @@ public class EffortRepository {
                         rs.getInt("seconds"), rs.getString("sport_type"), decimal(rs, "training_load"),
                         (Integer) rs.getObject("effort", Integer.class), decimal(rs, "distance_m"),
                         ActivitySourceRepository.asSessionId(rs.getString("session")).orElse(null),
-                        rs.getString("title"), rs.getString("source")),
-                userId, Timestamp.from(since));
+                        rs.getString("title"), rs.getString("source"), decimal(rs, "work_s"), decimal(rs, "work_m")),
+                app.myono.service.WorkoutCosts.WORK_LAP_SHARE, userId, Timestamp.from(since));
     }
 
     /**
