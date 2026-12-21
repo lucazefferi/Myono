@@ -128,8 +128,8 @@ class HealthSeriesServiceTest {
     }
 
     @Test
-    @DisplayName("passo e cadenza a blocchi di minuti (Garmin Connect in Salute) sono un punto per blocco, con la media del blocco")
-    void chunksOfMinutesAreOnePointEach() {
+    @DisplayName("passo e cadenza a blocchi di minuti (Garmin Connect in Salute) non si tengono, il battito sì")
+    void chunksOfMinutesAreNotKept() {
         when(sources.findObserved(USER, "HEALTHKIT", List.of("watch-1")))
                 .thenReturn(Map.of("watch-1", new Observed(MERGED, observed("watch-1", WATCH_START))));
         // Twenty minutes at one reading every 10 s: the speed and the cadence hold for 4 minutes at a time, as the phone
@@ -154,15 +154,12 @@ class HealthSeriesServiceTest {
         @SuppressWarnings("unchecked")
         ArgumentCaptor<List<ParsedSample>> samples = ArgumentCaptor.forClass(List.class);
         verify(intake).acceptFromThePhone(eq(USER), eq(MERGED), eq(LIVE_START), eq(3700), samples.capture());
-        // 17/12, Luca: «Niente screen li importava automaticamente fino a ieri l'altro»: the block's own average, once, in
-        // its middle - not spread over its seconds (13/12), and not dropped either.
+        // 21/12, Luca: «Togli cadenza e passo»: a block's average is no chart (the 205 of a sprint never shows, the first and
+        // last blocks straddle the standing time), so neither is kept; the page asks for the watch's screenshots.
         List<ParsedSample> got = samples.getValue();
-        assertThat(got).extracting(ParsedSample::speedMs).filteredOn(java.util.Objects::nonNull)
-                .containsExactly(2.849f, 3.1f, 2.849f, 3.1f, 2.849f);
-        assertThat(got.get(11).speedMs()).as("il centro del primo blocco, letture da 0 a 23").isEqualTo(2.849f);
-        assertThat(got.get(35).paceSecKm()).isCloseTo(322.58f, org.assertj.core.data.Offset.offset(0.01f));
-        assertThat(got).extracting(ParsedSample::cadence).filteredOn(java.util.Objects::nonNull)
-                .as("per gamba, come un .FIT").containsExactly(85, 87, 85, 87, 85);
+        assertThat(got).extracting(ParsedSample::speedMs).containsOnlyNulls();
+        assertThat(got).extracting(ParsedSample::paceSecKm).containsOnlyNulls();
+        assertThat(got).extracting(ParsedSample::cadence).containsOnlyNulls();
         assertThat(got).extracting(ParsedSample::heartRate).filteredOn(java.util.Objects::nonNull)
                 .hasSize(18);
         assertThat(samples.getValue().get(5).distanceM()).isEqualTo(145f);

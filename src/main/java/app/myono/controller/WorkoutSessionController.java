@@ -18,6 +18,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.servlet.http.HttpServletResponse;
 
+import app.myono.dto.ActivityDetail;
 import app.myono.dto.GymCoachReply;
 import app.myono.dto.Pages;
 import app.myono.dto.WorkoutExerciseLogView;
@@ -306,8 +307,11 @@ public class WorkoutSessionController {
                             // ne mostrava nemmeno l'ingresso. Solo quando ci sono.
                             if (telemetry != null && activityQueries != null
                                     && telemetry.hasDetailedData(activity, userId)) {
-                                model.addAttribute("chartsActivity", activityQueries.detail(activity, userId));
+                                ActivityDetail detail = activityQueries.detail(activity, userId);
+                                model.addAttribute("chartsActivity", detail);
                                 model.addAttribute("chartsFromPhoto", telemetry.isEstimate(activity, userId));
+                                model.addAttribute("chartsPhoneOnly", !"STRENGTH".equals(detail.sportType())
+                                        && telemetry.isThePhonesAlone(activity, userId));
                             }
                             // Le calorie nella carta «Cosa hai fatto» di una registrazione dal vivo (15/11, Luca: «La
                             // pagina cosa hai fatto, la registrazione dal vivo [...] fagli mostrare le calorie»): quelle

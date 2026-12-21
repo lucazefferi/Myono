@@ -24352,3 +24352,24 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 :root[data-style="bento"] main .tile.tile-wide.tile-burn::after,
 :root[data-style="galassia"] main .tile.tile-wide.tile-burn::after { display: none; }
 
+
+/* The notice when the watch's charts are not here (21/12, Luca: «un avviso bello grosso»): the accent border and veil of the
+   home notices, an icon in a circle, the question, one line and the button that opens the upload sheet. */
+.charts-missing {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 8px 16px;
+  align-items: center;
+  margin: 0 0 16px;
+  padding: 16px;
+  border: 1.5px solid var(--accent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--ink);
+}
+.charts-missing-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--accent); color: var(--on-accent); }
+.charts-missing-ico .ico { display: block; width: 20px; height: 20px; }
+.charts-missing-title { font-size: 18px; line-height: 24px; font-weight: 500; }
+.charts-missing-text { grid-column: 1 / -1; margin: 0; color: var(--mut); font-size: 14px; line-height: 20px; }
+.charts-missing-load { grid-column: 1 / -1; width: 100%; margin-top: 8px; }

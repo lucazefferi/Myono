@@ -216,11 +216,12 @@ public class HealthSeriesService {
     }
 
     /**
-     * The upload with the series that are chunks spread over the readings turned into one point per chunk (13/12, 17/12):
-     * Garmin Connect writes distance and steps to the phone's store in blocks of minutes, and the phone shares each block
-     * evenly over its seconds, so speed, cadence and power come out as flat steps. Spread over the seconds they are a number
-     * made up (13/12); the block's own value, once in its middle, is what the watch measured, and the chart draws a line
-     * through those points (Luca, 17/12: «Niente screen li importava automaticamente fino a ieri l'altro»).
+     * The upload without the series that are chunks spread over the readings (13/12, again from 21/12): Garmin Connect writes
+     * distance and steps to the phone's store in blocks of minutes, and the phone shares each block evenly over its seconds.
+     * From 17/12 to 21/12 each block was one point; but a block follows the clock, not the run - the first takes in the
+     * minutes standing before the start, the last those after - and it averages repeats and recoveries: a run at 152 steps a
+     * minute with peaks of 205 was drawn under 100 for whole minutes and never above 140 (Luca: «Togli cadenza e passo»).
+     * The page asks for the screenshots of the watch instead ({@link TelemetryQueryService#isThePhonesAlone}).
      */
     static HealthSeriesUpload withoutChunks(HealthSeriesUpload upload) {
         List<String> chunked = chunked(upload);
@@ -229,37 +230,11 @@ public class HealthSeriesService {
         }
         return new HealthSeriesUpload(upload.ticket(), upload.consent(), upload.provider(), upload.externalId(),
                 upload.offsets(), upload.heartRate(),
-                chunked.contains("speed") ? blockMiddles(upload.offsets(), upload.speed()) : upload.speed(),
-                chunked.contains("cadence") ? blockMiddles(upload.offsets(), upload.cadence()) : upload.cadence(),
-                chunked.contains("power") ? blockMiddles(upload.offsets(), upload.power()) : upload.power(),
+                chunked.contains("speed") ? null : upload.speed(),
+                chunked.contains("cadence") ? null : upload.cadence(),
+                chunked.contains("power") ? null : upload.power(),
                 upload.altitude(), upload.distance(), upload.groundContact(), upload.verticalOscillation(),
                 upload.strideLength(), upload.failed());
-    }
-
-    /**
-     * A series of chunks as one value per chunk, at the reading in the middle of its stretch; every other place empty. A run
-     * of the same value is a chunk (the tolerance of {@link #madeOfChunks}).
-     */
-    static <T extends Number> List<T> blockMiddles(List<Integer> offsets, List<T> values) {
-        List<T> out = new ArrayList<>(java.util.Collections.nCopies(values.size(), (T) null));
-        List<Integer> read = new ArrayList<>();
-        for (int i = 0; i < values.size() && i < offsets.size(); i++) {
-            if (values.get(i) != null) {
-                read.add(i);
-            }
-        }
-        int from = 0;
-        while (from < read.size()) {
-            double value = values.get(read.get(from)).doubleValue();
-            int to = from;
-            while (to + 1 < read.size() && same(value, values.get(read.get(to + 1)).doubleValue())) {
-                to++;
-            }
-            int middle = read.get((from + to) / 2);
-            out.set(middle, values.get(middle));
-            from = to + 1;
-        }
-        return out;
     }
 
     /** Which of speed, cadence and power came as chunks ({@link #madeOfChunks}), by their JSON names. */

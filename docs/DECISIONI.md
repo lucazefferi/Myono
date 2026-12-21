@@ -1286,6 +1286,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-17 (4) — Le serie del telefono con la distanza si rileggono anche loro
 - 2026-12-17 (6) — Un punto solo non è un grafico: il passo di Garmin da Salute è un blocco per tutta la corsa
 - 2026-12-21 (2) — Il battito medio dalla serie: una corsa di Garmin da Salute non si legge più dal passo medio
+- 2026-12-21 (3) — Passo e cadenza a blocchi del telefono via dai grafici, con un avviso che chiede gli screen
 - 2026-12-05 (5) — Su iPhone il video della cartolina non arrivava: WebKit non fa partire un video invisibile
 - 2026-12-05 (6) — Su iPhone il video della cartolina restava fermo e non si salvava: col risparmio energetico parte solo dentro a un tocco
 - 2026-12-05 (7) — Il video della cartolina esce con i fotogrammi del video, fino a 60 al secondo: un disegno per fotogramma, e uno solo
@@ -63464,3 +63465,32 @@ server li chiede di nuovo al telefono alla lettura dopo, finché la media non c'
 **Cosa non si fa.** Il grafico del passo resta assente: Garmin scrive in Salute la distanza della corsa come un blocco solo
 (2026-12-17 (6)), e un punto non è un grafico; il passo vero, i giri e le ripetute sono nel `.FIT` o negli screen di Garmin
 Connect, che Myono legge già. Il coach legge ancora il passo medio come passo della seduta: con il battito ora sa che era dura.
+
+## 2026-12-21 (3) — Passo e cadenza a blocchi del telefono via dai grafici, con un avviso che chiede gli screen
+
+**Cosa non andava.** Luca, sulla corsa di ieri: *«la cadenza è sbagliata, ho un picco di 205 bpm e in app il massimo è di 140, con
+minuti interi a cadenza sotto i 100»*. Garmin Connect in Salute non scrive la cadenza: scrive i passi a blocchi di qualche
+minuto, allineati all'orologio e non alla corsa. Dal 17/12 (2026-12-17 (3)) Myono ne teneva un punto per blocco, la media: uno
+scatto di pochi secondi non c'era mai, ripetute e recuperi stavano nella stessa media, e il primo e l'ultimo blocco
+comprendevano il tempo da fermo prima e dopo, spalmato da Salute su tutto il blocco (85-90 all'inizio, 30-40 alla fine). La
+distanza arriva come un blocco solo, quindi il passo non c'era nemmeno.
+
+**Cosa fa adesso.** Decisione di Luca: *«Togli cadenza e passo e metti un avviso bello grosso "non vedi i grafici della tua
+sessione? Carica screen del dispositivo di rilevamento per importarli e visualizzarli"»*.
+- Velocità, cadenza e potenza a blocchi non si salvano più (`HealthSeriesService.withoutChunks`); il battito sì.
+- Quelle salvate dal 17/12 non si servono: una serie rada di passo, velocità, cadenza o potenza su un allenamento la cui serie è
+  del solo telefono arriva vuota, e la pagina toglie il suo riquadro (`TelemetryQueryService.series`, `FROM_BLOCKS`). Uno screen o
+  un `.FIT` sopra quel battito tolgono la condizione, e le loro linee si vedono.
+- «Solo del telefono» è una query sola (`TelemetryQueryRepository.isPhoneAlone`), usata da chi scrive (`TelemetryIntake`) e da chi
+  legge (`TelemetryQueryService.isThePhonesAlone`).
+- In cima alla carta «Grafici» l'avviso (`activity-charts :: missing`): bordo e velo dell'accento come gli avvisi della Home,
+  l'icona del caricamento, la domanda, una riga, e «Carica gli screen», che apre il foglio del caricamento di quell'allenamento.
+  C'è sulla pagina dell'allenamento e su quella della seduta finita, non sulla palestra; e sulla pagina dell'allenamento anche
+  quando non c'è nessuna serie, al posto della frase grigia di prima (`activity.detail.noTelemetry`, tolta).
+- «Tempo effettivo» passa in fondo alla pagina dell'allenamento, sopra «Elimina attività» (Luca, con la cattura: *«Questo
+  spostalo sotto alla fine»*).
+
+**Cosa non si fa, di proposito.** Le righe già salvate non si cancellano con una migrazione: non si servono, e uno screen o un
+`.FIT` le sostituisce. Luca ha detto dell'avviso *«però è una merda di ux»*: chiedere a mano gli screen resta il solo modo, perché
+Garmin non dà API (regola in radice) e in Salute non scrive passo e cadenza veri.
+

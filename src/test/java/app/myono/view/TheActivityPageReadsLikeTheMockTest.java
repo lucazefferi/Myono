@@ -85,6 +85,10 @@ class TheActivityPageReadsLikeTheMockTest {
         assertThat(time).contains("id=\"tempo\"").contains("Salva il tempo");
         assertThat(page.substring(0, page.indexOf("class=\"card effective-time\"")))
                 .as("fuori da ogni piega").doesNotContain("<details");
+        // 21/12, Luca: «spostalo sotto alla fine» - below the charts and the upload, above «Elimina attività».
+        assertThat(page.indexOf("class=\"card effective-time\""))
+                .as("in fondo, sotto i grafici e il caricamento").isGreaterThan(page.indexOf("id=\"charts\""))
+                .isGreaterThan(page.indexOf("id=\"dati\"")).isLessThan(page.indexOf("/delete\""));
 
         String charts = TemplatePages.element(page, "id=\"charts\"");
         assertThat(charts).contains("data-activity-id=\"" + run.id() + "\"")

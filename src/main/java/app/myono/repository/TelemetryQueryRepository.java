@@ -166,6 +166,18 @@ public class TelemetryQueryRepository {
         return Boolean.TRUE.equals(live);
     }
 
+    /**
+     * Whether the series of this workout is the phone's and nothing else (21/12): no screenshot's lines, no live recording, and
+     * a {@code .FIT} clears the phone's flag when it takes the place. One query for the rule the intake and the charts share.
+     */
+    public boolean isPhoneAlone(UUID activityId, UUID userId) {
+        Boolean alone = jdbc.query(
+                "SELECT series_heart_from_phone AND NOT series_from_photo AND NOT series_from_live FROM activities"
+                        + " WHERE id = ? AND user_id = ?",
+                resultSet -> resultSet.next() ? Boolean.valueOf(resultSet.getBoolean(1)) : Boolean.FALSE, activityId, userId);
+        return Boolean.TRUE.equals(alone);
+    }
+
     /** Every stored reading of one workout, in time order: what a join with a second series starts from. */
     public List<app.myono.dto.ParsedSample> samplesOf(UUID activityId, UUID userId) {
         return jdbc.query("""

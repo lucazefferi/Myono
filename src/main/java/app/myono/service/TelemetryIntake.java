@@ -168,8 +168,7 @@ public class TelemetryIntake {
 
     /** Whether the series of the activity is the phone's heart rate and nothing else. */
     private boolean phoneHeartAlone(UUID activityId, UUID userId) {
-        return telemetry.isPhoneHeart(activityId, userId) && !telemetry.isEstimate(activityId, userId)
-                && !telemetry.isLive(activityId, userId);
+        return telemetry.isPhoneAlone(activityId, userId);
     }
 
     /**

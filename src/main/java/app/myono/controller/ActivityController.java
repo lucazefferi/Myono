@@ -87,6 +87,8 @@ public class ActivityController {
         // La dinamica di corsa (14/10), e se i grafici li ha ricostruiti il server dagli screenshot: la pagina lo dice.
         model.addAttribute("runningForm", activityQueries.runningForm(id, user.id()));
         model.addAttribute("chartsFromPhoto", detailed && telemetryQueries.isEstimate(id, user.id()));
+        model.addAttribute("chartsPhoneOnly", detailed && !"STRENGTH".equals(activity.sportType())
+                && telemetryQueries.isThePhonesAlone(id, user.id()));
         // The watch's lap table (25/09). Read after the ownership check above, and with the athlete
         // in the query too.
         ActivityLaps lapTable = activityQueries.laps(id, user.id());
