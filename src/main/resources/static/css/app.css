@@ -5121,7 +5121,7 @@ fieldset.pain-rating {
   Il bottone della chat vocale e' il gemello della macchina fotografica: stesso tondo da 44, stesso filo, accanto a lei. E' un <button>,
   e la regola dei bottoni con una classe gli darebbe la faccia piena di ogni bottone: per questo il selettore porta
   l'antenato e ridice fondo, bordo e ombra (src/main/resources/static/CLAUDE.md, «the same trap has a button side»).
-  Con il bottone a vista e' lui a spingersi a destra, e la macchina fotografica gli sta accanto.
+  Dal 21/12 la fila e' macchina fotografica, chat vocale, microfono, freccia: il primo a vista si spinge a destra.
 
   In chat vocale (`is-voice` sul modulo, messo da app.js) la casella, la macchina fotografica e la freccia lasciano il
   posto alla barra: il globo della voce, la frase dello stato, «Termina», e sotto quello che il telefono sta capendo.
@@ -5159,8 +5159,8 @@ fieldset.pain-rating {
 }
 .chat-form .chat-voice:hover,
 .chat-form .chat-voice:focus-visible { color: var(--accent-text); border-color: var(--accent-text); }
-.chat-form .chat-voice:not([hidden]) ~ .chat-clip { margin-left: 0; }
-/* The dictation microphone (21/12): the voice chat's twin, first of the row when the phone can transcribe. */
+.chat-form .chat-clip ~ .chat-voice { margin-left: 0; }
+/* The dictation microphone (21/12): the voice chat's twin, last before the arrow (Luca: «Microfono a dx poi chat live e poi foto»). */
 .chat-form .chat-mic {
   position: relative;
   display: inline-flex;
@@ -5185,8 +5185,8 @@ fieldset.pain-rating {
 .chat-form .chat-mic svg { display: block; }
 .chat-form .chat-mic:hover,
 .chat-form .chat-mic:focus-visible { border-color: var(--accent-text); }
-.chat-form .chat-mic:not([hidden]) ~ .chat-voice,
-.chat-form .chat-mic:not([hidden]) ~ .chat-clip { margin-left: 0; }
+.chat-form .chat-clip ~ .chat-mic,
+.chat-form .chat-voice:not([hidden]) ~ .chat-mic { margin-left: 0; }
 .chat-form .chat-mic.is-listening::after {
   content: "";
   position: absolute;

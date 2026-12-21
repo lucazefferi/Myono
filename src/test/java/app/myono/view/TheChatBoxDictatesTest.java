@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 class TheChatBoxDictatesTest {
 
     @Test
-    @DisplayName("nel modulo della chat c'è il microfono che detta, fratello della casella e prima della chat vocale")
+    @DisplayName("nel modulo della chat c'è il microfono che detta, fratello della casella, ultimo prima della freccia")
     void theBoxHasItsMicrophone() throws Exception {
         String page = CoachPages.render(new CoachPages.Chat().get("/chat", Map.of()));
         String form = TemplatePages.element(page, "class=\"chat-form");
@@ -30,8 +30,13 @@ class TheChatBoxDictatesTest {
         String micTag = TemplatePages.element(form, "class=\"chat-mic\"");
         assertThat(micTag).contains("aria-label=\"Detta\"").contains("data-listening-label=\"Smetti di dettare\"");
         String between = form.substring(form.indexOf("id=\"chat-input\""), mic);
-        assertThat(between).as("niente contenitore fra la casella e il microfono: lo script cerca la casella nel genitore")
-                .doesNotContain("<div").doesNotContain("<span");
+        for (String tag : new String[] {"div", "span", "label", "p"}) {
+            assertThat(count(between, "<" + tag + "[ >]")).as("niente <%s> aperto attorno al microfono: lo script cerca la "
+                    + "casella nel genitore", tag).isEqualTo(count(between, "</" + tag + ">"));
+        }
+        assertThat(mic).as("la fila è foto, chat vocale, microfono, freccia (21/12)")
+                .isGreaterThan(form.indexOf("class=\"chat-clip"))
+                .isLessThan(form.indexOf("class=\"chat-send\""));
     }
 
     @Test
@@ -45,5 +50,9 @@ class TheChatBoxDictatesTest {
         assertThat(css.winner(mic, "background", Cascade.Context.PHONE).value()).isEqualTo("var(--field)");
         assertThat(css.winner(mic, "border-radius", Cascade.Context.PHONE).value()).isEqualTo("50%");
         assertThat(css.winner(inVoice, "display", Cascade.Context.PHONE).value()).isEqualTo("none");
+    }
+
+    private static long count(String text, String regex) {
+        return java.util.regex.Pattern.compile(regex).matcher(text).results().count();
     }
 }

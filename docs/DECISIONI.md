@@ -63788,7 +63788,8 @@ ce n'era uno con lo stesso id di quello della barra delle azioni, ed era stato t
 (`CoachActionTurns.readsAsAnAnswer`). Lì la frase dice di usare i bottoni sotto la proposta, e la proposta resta. Ogni altra
 frase detta lascia la proposta come una scritta e ha la sua risposta, letta per le osservazioni come sempre. Il rischio da cui
 era nata la regola resta chiuso: un «sì» sentito dal microfono non applica niente. Nella casella della chat c'è il microfono di
-casa (`button.chat-mic[data-dictate]`, primo della riga, con l'anello mentre ascolta): detta nella casella e non manda niente,
+casa (`button.chat-mic[data-dictate]`, con l'anello mentre ascolta; la fila è macchina fotografica, chat vocale, microfono,
+freccia - Luca: *«Microfono a dx poi chat live e poi foto»*): detta nella casella e non manda niente,
 la freccia manda. Si nasconde in chat vocale. `ASpokenTurnDecidesNothingTest` e `TheChatBoxDictatesTest` erano rosse prima
 della correzione.
 

@@ -167,17 +167,18 @@
               non lo porta mai. Lo scrive comunque chi manda la richiesta, e il server lo tratta così (ChatController).
               Le frasi dei tre stati e delle chiusure viaggiano sulla barra: lo script non ne scrive nessuna.
             */-->
-            <!--/* The microphone that dictates into the box (21/12, Luca: «manca il bottone del microfono, c'è solo quello
-                 della conversazione live»): the shared dictation module (button[data-dictate]), hidden until the
-                 phone can transcribe. It writes into the box and sends nothing; the arrow sends. */-->
-            <button type="button" class="chat-mic" data-dictate hidden
-                    th:attr="aria-label=#{chat.dictate},data-listening-label=#{chat.dictateStop}" th:title="#{chat.dictate}">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
-                     stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="9" y="3" width="6" height="11" rx="3"/>
-                    <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
-                </svg>
-            </button>
+            <th:block th:if="${canSendPhotos}"
+                      th:with="photosOff=${aiLimits == null ? null : aiLimits.photos()},
+                               offDay=${photosOff != null and photosOff.saysTheDay() and when != null} ? ${when.formatDate(photosOff.backOn(), photosOff.dayPattern())} : '',
+                               clipSays=${photosOff != null} ? ${#messages.msg(photosOff.messageKey(), offDay)} : ${#messages.msg('chat.photo.attach')}">
+                <label class="chat-clip" th:classappend="${photosOff != null} ? 'photo-off'" th:title="${clipSays}"
+                       th:attr="aria-disabled=${photosOff != null} ? 'true' : null">
+                    <span th:replace="~{fragments/icons :: icon('camera')}"></span>
+                    <span class="sr-only" th:text="${clipSays}">Attach a photo</span>
+                    <input type="file" name="photo" accept="image/*" multiple th:disabled="${photosOff != null}" th:with="filesMost=${T(app.myono.controller.PhotoIntake).CHAT.photos()}" th:attr="data-files-most=${filesMost},data-files-most-said=#{photo.most.chosen}">
+                </label>
+            </th:block>
+
             <th:block th:if="${voiceChat == 'on'}">
                 <input type="hidden" name="voice" value="1" disabled data-voice-flag>
                 <button type="button" class="chat-voice" data-voice-start hidden
@@ -200,17 +201,18 @@
                 </div>
             </th:block>
 
-            <th:block th:if="${canSendPhotos}"
-                      th:with="photosOff=${aiLimits == null ? null : aiLimits.photos()},
-                               offDay=${photosOff != null and photosOff.saysTheDay() and when != null} ? ${when.formatDate(photosOff.backOn(), photosOff.dayPattern())} : '',
-                               clipSays=${photosOff != null} ? ${#messages.msg(photosOff.messageKey(), offDay)} : ${#messages.msg('chat.photo.attach')}">
-                <label class="chat-clip" th:classappend="${photosOff != null} ? 'photo-off'" th:title="${clipSays}"
-                       th:attr="aria-disabled=${photosOff != null} ? 'true' : null">
-                    <span th:replace="~{fragments/icons :: icon('camera')}"></span>
-                    <span class="sr-only" th:text="${clipSays}">Attach a photo</span>
-                    <input type="file" name="photo" accept="image/*" multiple th:disabled="${photosOff != null}" th:with="filesMost=${T(app.myono.controller.PhotoIntake).CHAT.photos()}" th:attr="data-files-most=${filesMost},data-files-most-said=#{photo.most.chosen}">
-                </label>
-            </th:block>
+            <!--/* The microphone that dictates into the box (21/12, Luca: «manca il bottone del microfono, c'è solo quello
+                 della conversazione live»): the shared dictation module (button[data-dictate]), hidden until the
+                 phone can transcribe. It writes into the box and sends nothing; the arrow sends.
+                 The row reads photo, voice chat, microphone, arrow (Luca, 21/12: «Microfono a dx poi chat live e poi foto»). */-->
+            <button type="button" class="chat-mic" data-dictate hidden
+                    th:attr="aria-label=#{chat.dictate},data-listening-label=#{chat.dictateStop}" th:title="#{chat.dictate}">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                     stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="3" width="6" height="11" rx="3"/>
+                    <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
+                </svg>
+            </button>
 
             <!--/*
               La freccia tonda in basso a destra, al posto della pastiglia "INVIA".

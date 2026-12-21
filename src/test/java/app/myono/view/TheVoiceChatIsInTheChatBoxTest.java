@@ -85,8 +85,10 @@ class TheVoiceChatIsInTheChatBoxTest {
         String bar = TemplatePages.element(page, "data-voice-bar");
         assertThat(bar).contains(" hidden").contains(">Termina<").contains("data-voice-status").contains("data-voice-heard");
         assertThat(TemplatePages.element(bar, "data-voice-talk")).contains(" hidden").contains("type=\"button\"");
-        assertThat(page.indexOf("data-voice-start")).as("dentro al modulo della chat, prima della macchina fotografica")
-                .isGreaterThan(page.indexOf("class=\"chat-form\"")).isLessThan(page.indexOf("class=\"chat-clip\""));
+        assertThat(page.indexOf("data-voice-start"))
+                .as("dentro al modulo della chat, fra la macchina fotografica e il microfono (21/12: «Microfono a dx poi chat "
+                        + "live e poi foto»)")
+                .isGreaterThan(page.indexOf("class=\"chat-clip")).isLessThan(page.indexOf("class=\"chat-mic\""));
     }
 
     @Test
