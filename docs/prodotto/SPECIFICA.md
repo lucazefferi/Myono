@@ -882,6 +882,10 @@ informativo senza vendor lock-in.
 > tratteggiate se mancano, ognuna con una parola. Sempre senza numeri. Sostituisce le frasi della v4.839 (`docs/DECISIONI.md`,
 > 2026-12-21 (3)).
 
+> **[v4.844] (2026-12-21)** **Il numero della condizione si vede di nuovo**: dalla v1.32.3 alla v1.32.6 il bottone che apre
+> «Cosa ho considerato», steso sopra l'anello, prendeva la faccia metallica di tutti i bottoni e copriva il numero. Ora è
+> trasparente anche alla pressione (DECISIONI 2026-12-21 (3)).
+
 > **[v4.663] (2026-12-01)** **Un dolore aperto toglie alla condizione 3 punti per ogni grado**, fuori dal tetto dei 30 che
 > vale per sonno, check-up, passi e infortunio: un dolore a 8 toglie 24 punti, uno a 10 ne toglie 30; anche un dolore lieve, 1
 > o 2, toglie qualcosa e la «?» lo nomina. L'infortunio aperto toglie 10 come prima. *Fino alla v4.662 un dolore da 3 a 5
