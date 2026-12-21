@@ -229,6 +229,14 @@ public class RunDesigner {
     }
 
     /**
+     * The instructions of a run card: the answer, Myono's way of building a run and, after them, the running guide (21/12,
+     * Luca: «Guida nella scheda di corsa»), which the card follows on the kinds of session and their limits.
+     */
+    static String systemPrompt(String languageInstruction) {
+        return languageInstruction + CONTRACT + RULES + TrainingGuide.runCard();
+    }
+
+    /**
      * The card the athlete asked for, not saved: the proposal.
      */
     public RunDraft design(UUID userId, RunBrief brief) {
@@ -238,7 +246,7 @@ public class RunDesigner {
             return RunDraft.problem("plan.write.error.unavailable");
         }
         Zones zones = zonesOf(userId);
-        String system = language.instructionFor(language.of(userId)) + CONTRACT + RULES;
+        String system = systemPrompt(language.instructionFor(language.of(userId)));
         StringBuilder athlete = new StringBuilder();
         IntakePrompt.appendTo(athlete, users.getIntake(userId));
         portrait.appendTo(athlete, userId, clock.today(userId), clock.zoneOf(userId));

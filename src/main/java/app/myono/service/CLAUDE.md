@@ -308,6 +308,8 @@ della palestra sono le regole delle schede** (21/12, `TrainingGuide.gym` nel pro
 completa (`GUIDA-PALESTRA.md`) e il modulo non coincidono vale il modulo, e il §20 dice perché. Le fasce del dolore del nucleo e
 del modulo sono quelle di `GymCatalogue` (`GymCatalogueTest.theGuidesPainBandsAreTheCatalogues`).
 
+**Il metodo lo sceglie Java** (21/12, `RunMethod` e `GymMethod`): il piano di corsa fa girare le sedute dure del metodo del livello (esordiente tutto facile, polarizzato, Daniels), e alle schede di palestra la richiesta dice il metodo della tabella del modulo (§11) prima delle schede, una riga. Il modello non sceglie il metodo: lo segue. «Dimagrimento» chiede i carichi dell'ipertrofia e della forza, non più recuperi brevi e densità (`GymFocus.FAT_LOSS`). Un metodo nuovo, anche di un altro sport, si scrive così: un enum che sceglie in Java dalla tabella della sua guida, non una frase che chiede al modello di sceglierlo (`docs/DECISIONI.md` 2026-12-21 (12)).
+
 **Un'eliminazione che chiede l'atleta passa dal Cestino** (20/11, `TrashService`): un allenamento, un pasto, una scheda, il piano
 alimentare si copiano e poi si eliminano come prima, e per trenta giorni si ripristinano. Una strada nuova con cui l'atleta elimina
 una di queste chiama `TrashService.throwAway*`, non il `delete` del servizio; un'eliminazione che non chiede l'atleta (un doppio

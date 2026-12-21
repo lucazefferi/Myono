@@ -132,7 +132,9 @@ class TheCoachDesignsTheGymCardsTest {
         assertThat(system.getValue()).contains("HOW MYONO TRAINS IN THE GYM").contains("THE EXERCISE CATALOGUE")
                 .contains("Barbell_Squat | ").endsWith(SecureCoachPrompt.HEALTH_BOUNDARY);
         assertThat(user.getValue()).contains("niente petto, più schiena").contains("1 card(s)")
-                .contains("about 60 minutes").doesNotContain("ADVANCED OR EXPERT IN THE GYM");
+                .contains("about 60 minutes").doesNotContain("ADVANCED OR EXPERT IN THE GYM")
+                .contains("THE METHOD Myono chose for these cards").contains("SIMPLE PROGRESSION");
+        assertThat(draft.method()).isEqualTo(GymMethod.LINEAR);
         verify(budget).reserve(ATHLETE, "gym-plan");
         verify(budget).releaseCallSlot(ATHLETE);
     }

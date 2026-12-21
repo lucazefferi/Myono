@@ -211,6 +211,8 @@ Si sceglie il preset indicato dall'utente; altrimenti quello di default.
 | Mezza o maratona, L3+ | Piramidale |
 | Master o infortuni frequenti | Polarizzato con cicli 2:1 |
 
+Nei piani di Myono il metodo lo sceglie l'app da questa tabella (esordiente tutto facile, polarizzato, Daniels): serve a te per capire le parole dell'atleta e per scrivere una seduta che gli vada.
+
 ## 7. Correzioni ambientali
 Si applicano ai ritmi. Con caldo e in salita si guida con FC e RPE.
 
