@@ -58,8 +58,19 @@ class TheWorkoutIsTheMockBTest {
         assertThat(html).contains("'is-now is-gap'").contains("data-next=");
         String css = Files.readString(CSS, StandardCharsets.UTF_8);
         assertThat(css)
-                .contains("> .is-gap { margin-top: 32px; }")
+                .contains("> .is-gap { margin-top: 48px; }")
                 .contains("> .session-row-n[data-next]::after {");
+    }
+
+    @Test
+    @DisplayName("dopo «Termina» si aspetta il coach in una schermata intera, con «Quanto hai spinto?» dentro")
+    void theCoachIsAwaitedOnAScreen() throws IOException {
+        String html = Files.readString(TRACKER, StandardCharsets.UTF_8);
+        assertThat(html).contains("th:classappend=\"${asking} ? 'is-asking'\"").contains("#{session.summary.wait.title}");
+        String css = Files.readString(CSS, StandardCharsets.UTF_8);
+        int rule = css.indexOf(":root .session-comment-card:has(.ai-summary-box.is-asking) {");
+        assertThat(rule).isPositive();
+        assertThat(css.substring(rule, css.indexOf('}', rule))).contains("position: fixed;").contains("inset: 0;");
     }
 
     @Test
