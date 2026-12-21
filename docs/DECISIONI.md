@@ -63861,6 +63861,9 @@ mostra ancora esecuzione vecchia e non questa nuova»*).
   «Il coach sta valutando il tuo allenamento» e la scala da toccare; le due barre si fanno da parte. Arrivato il
   riepilogo, la carta torna al suo posto in cima alla pagina e sotto c'è il resto. Senza script resta com'era: il
   riepilogo si chiede prima del rimando.
+- **Niente più feste «Allenamento chiuso!» e «Settimana completata!»** (*«allenamento chiuso e settimana completata sono
+  orribili»*): la prima finiva sopra l'attesa del coach, la seconda sulla Home. Restano «Nuovo record!», «Gara fatta!» e
+  «Allenamento completato!», da ridisegnare (mock mandato il 21/12).
 - **La penna accanto al nome** di un esercizio aggiunto in seduta: apre il campo per rinominarlo, che resta nascosto
   finché l'esercizio ha un nome (*«Elimina quel Box e metti penna affianco al nome dell'esercizio»*).
 - **Il catalogo scorre** (*«Lo scorrimento è una merda»*, con la registrazione di «Aggiungi esercizi»): centinaia di righe

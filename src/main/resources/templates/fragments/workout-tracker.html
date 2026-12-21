@@ -63,12 +63,8 @@
       terminare». Era ferma di proposito NO (DA-FARE §23, D1: tre cose ferme sullo schermo); adesso e'
       chiesta, e la pillola del recupero sta in basso, lontana. A seduta finita e' la testata di sempre.
     */-->
-    <!--/* La festa dell'allenamento chiuso: la prima volta che si vede il riepilogo, entro sei ore dalla fine (fragments/fest). */-->
-    <th:block th:if="${workout.isFinished()}"
-              th:with="festGlyph=${workout.usesBlocks() and T(app.myono.model.SportType).hasSilhouette(workout.sport().name().toLowerCase())}
-                                 ? ${'sport-' + workout.sport().name().toLowerCase()} : null">
-        <span th:replace="~{fragments/fest :: mark('seduta', 'seduta-' + ${workout.id()}, ${workout.finishedAt().toEpochMilli()}, 21600000)}"></span>
-    </th:block>
+    <!--/* No fest «Allenamento chiuso!» any more (21/12, Luca: «allenamento chiuso e settimana completata sono orribili»):
+         after «Termina» the athlete waits for the coach on a screen of its own. */-->
     <div class="card session-top" th:classappend="${workout.isFinished()} ? '' : 'is-running'">
         <p class="session-live" th:classappend="${workout.isFinished()} ? 'is-finished' : ''">
             <span class="session-live-dot" aria-hidden="true" th:unless="${workout.isFinished()}"></span>
