@@ -179,6 +179,9 @@ button.live-stop-line {
 .start-card-last .ico { display: block; flex: 0 0 auto; width: 14px; height: 14px; color: var(--mut2); }
 .start-card-last b { font-weight: inherit; }
 .start-card-last b.is-due { color: var(--accent-text); font-weight: 400; }
+/* The muscles of a saved card (21/12), front and back beside the arrow: the home previews' drawings, a little taller. */
+.start-card-muscles { flex: 0 0 auto; display: flex; align-items: center; gap: 4px; margin-left: 8px; }
+.start-card-muscles svg { display: block; width: auto; height: 64px; }
 .start-open { flex: 0 0 auto; display: grid; place-items: center; width: 28px; color: var(--accent-text); }
 .start-open .ico { display: block; width: 22px; height: 22px; }
 .start-play {

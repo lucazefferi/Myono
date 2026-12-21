@@ -103,7 +103,9 @@
                      carta dell'attivita' libera, sopra «Nuova scheda», che apre il tracker vuoto. E' il bottone di un modulo, come
                      «Altro sport»: una seduta nuova si scrive con un invio, non con un collegamento. La seduta di oggi in programma
                      la chiude l'allenamento finito, per giorno e disciplina, come ogni allenamento di palestra. */-->
-                <form class="start-free-gym" th:if="${discipline.sport().name() == 'STRENGTH'}" method="post"
+                <!--/* Only from «Avvia un'attività» (21/12, Luca on «Scegli la scheda» of the menu: «Queste non deve esserci qua ma solo
+                     in avvia allenamento»): the menu entry «Schede palestra» is the list of the cards. */-->
+                <form class="start-free-gym" th:if="${discipline.sport().name() == 'STRENGTH' and startScope.name() != 'GYM'}" method="post"
                       th:action="@{/allenamento/palestra-libera}">
                     <button class="plan-create-choice-card start-card" type="submit">
                         <span class="start-card-body">
@@ -224,6 +226,17 @@
                         <span class="start-card-last start-card-made" th:if="${option.plan().createdAt() != null}"><span
                               th:replace="~{fragments/icons :: icon('calendar')}"></span><span
                               th:text="#{live.choice.created(${when.format(option.plan().createdAt(), 'd MMM yyyy')}, ${when.format(option.plan().createdAt(), 'HH:mm')})}">Created 6 Dec 2026 at 01:08</span></span>
+                    </span>
+                    <!--/* The muscles the card works done whole, front and back (21/12, Luca: «Ogni scheda memorizzata deve mostrare
+                         silouette dei muscoli allenati facendola tutta»): the drawings of the home's previews (MuscleWork.ofPlan). */-->
+                    <span class="start-card-muscles" aria-hidden="true" th:with="map=${cardMuscles?.get(option.plan().id())}"
+                          th:if="${cardMuscles?.get(option.plan().id()) != null}">
+                        <svg th:each="view : ${ {'front', 'back'} }" xmlns="http://www.w3.org/2000/svg"
+                             th:with="w=${map.width(view, false)}, h=${map.height(view, false)}"
+                             th:attr="viewBox='0 0 ' + ${w} + ' ' + ${h}">
+                            <image x="0" y="0" th:attr="href=@{${map.image(view, false)}}, width=${w}, height=${h}"/>
+                            <path th:each="shape : ${map.shapes(view, false)}" th:attr="d=${shape.path()}, fill=${shape.colour()}"/>
+                        </svg>
                     </span>
                     <span class="start-open" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('chev-right')}"></span></span>
                 </a>

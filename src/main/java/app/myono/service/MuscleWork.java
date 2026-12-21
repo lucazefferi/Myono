@@ -198,6 +198,52 @@ public class MuscleWork {
             place(kg, weights, lifted);
             place(reps, weights, done);
         }
+        return mapOf(kg, reps, female);
+    }
+
+    /**
+     * The map of a saved gym card done whole (21/12, Luca: «Ogni scheda memorizzata deve mostrare silouette dei muscoli
+     * allenati facendola tutta»): every set counts its planned reps, twice for one side at a time, by the same rule as a
+     * workout. A hand-written exercise works the group chosen for it; one counted in seconds or metres works nothing.
+     */
+    public Optional<MuscleMap> ofPlan(app.myono.dto.TrainingPlanView plan, boolean female) {
+        if (plan == null || plan.exercises() == null) {
+            return Optional.empty();
+        }
+        return ofPlan(plan.exercises(), exercise -> exercise.catalogId() == null && groupNamed(exercise.muscle()).isPresent()
+                ? Optional.empty()
+                : catalog.find(exercise.catalogId()).or(() -> catalog.recognised(exercise.name())), female);
+    }
+
+    /** The same from a card's exercises, with the exercise of the catalogue each one is. */
+    static Optional<MuscleMap> ofPlan(List<app.myono.dto.PlanExerciseView> exercises,
+            Function<app.myono.dto.PlanExerciseView, Optional<CatalogExercise>> lookup, boolean female) {
+        Map<CatalogExercise.Muscle, Double> kg = new EnumMap<>(CatalogExercise.Muscle.class);
+        Map<CatalogExercise.Muscle, Double> reps = new EnumMap<>(CatalogExercise.Muscle.class);
+        for (app.myono.dto.PlanExerciseView exercise : exercises) {
+            Optional<CatalogExercise> found = lookup.apply(exercise);
+            if (found.isPresent() && found.get().dose() != CatalogExercise.Dose.REPS) {
+                continue;
+            }
+            Map<CatalogExercise.Muscle, Double> weights = found.isPresent() ? weights(found.get())
+                    : groupNamed(exercise.muscle()).map(muscle -> Map.of(muscle, 1.0)).orElse(Map.of());
+            int sides = exercise.singleLimb() ? 2 : 1;
+            double lifted = 0;
+            double done = 0;
+            for (app.myono.dto.PlanSetView set : exercise.sets() == null ? List.<app.myono.dto.PlanSetView>of() : exercise.sets()) {
+                int count = leadingReps(set.reps());
+                done += count * sides;
+                lifted += set.weightKg() == null ? 0 : set.weightKg().doubleValue() * count * sides;
+            }
+            place(kg, weights, lifted);
+            place(reps, weights, done);
+        }
+        return mapOf(kg, reps, female);
+    }
+
+    /** The groups by reps, red for the one with most, beside their kg; empty when no rep is placed. */
+    private static Optional<MuscleMap> mapOf(Map<CatalogExercise.Muscle, Double> kg, Map<CatalogExercise.Muscle, Double> reps,
+            boolean female) {
         double allReps = reps.values().stream().mapToDouble(Double::doubleValue).sum();
         if (allReps <= 0) {
             return Optional.empty();
@@ -237,6 +283,15 @@ public class MuscleWork {
             return 0;
         }
         Matcher reps = LEADING_REPS.matcher(set.getReps());
+        return reps.find() ? Integer.parseInt(reps.group(1)) : 0;
+    }
+
+    /** The leading number of a written count of reps («8-10» counts 8); zero without one. */
+    private static int leadingReps(String written) {
+        if (written == null) {
+            return 0;
+        }
+        Matcher reps = LEADING_REPS.matcher(written);
         return reps.find() ? Integer.parseInt(reps.group(1)) : 0;
     }
 

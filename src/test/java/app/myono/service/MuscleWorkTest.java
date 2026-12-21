@@ -13,6 +13,8 @@ import org.junit.jupiter.api.Test;
 import app.myono.dto.CatalogExercise;
 import app.myono.dto.CatalogExercise.Muscle;
 import app.myono.dto.MuscleMap;
+import app.myono.dto.PlanExerciseView;
+import app.myono.dto.PlanSetView;
 import app.myono.model.Limb;
 import app.myono.model.TrainingPlanBlock;
 import app.myono.model.WorkoutBlockLog;
@@ -174,5 +176,51 @@ class MuscleWorkTest {
                 .containsExactly(Muscle.ABDOMINALS, Muscle.QUADRICEPS, Muscle.GLUTES);
         assertThat(MuscleWork.of(List.of(), e -> Optional.empty(), e -> Map.of(), List.of(thrusters),
                 b -> Optional.empty(), null, false)).as("un blocco senza esercizio del catalogo non porta niente").isEmpty();
+    }
+
+    /** A card's exercise with {@code sets} sets of {@code reps}, without a load, written by hand with a group or not. */
+    private static PlanExerciseView planned(String name, int sets, String reps, String muscle, boolean singleLimb) {
+        List<PlanSetView> rows = new java.util.ArrayList<>();
+        for (short set = 0; set < sets; set++) {
+            rows.add(new PlanSetView(UUID.randomUUID(), set, reps, null, (short) 90));
+        }
+        return new PlanExerciseView(UUID.randomUUID(), name, null, rows, null, muscle, singleLimb);
+    }
+
+    private static Optional<MuscleMap> planMap(List<PlanExerciseView> exercises, Map<String, CatalogExercise> known) {
+        return MuscleWork.ofPlan(exercises, e -> Optional.ofNullable(known.get(e.name())), false);
+    }
+
+    @Test
+    @DisplayName("una scheda salvata fatta tutta: ogni serie conta le sue ripetizioni previste, come un allenamento")
+    void aSavedCardDoneWhole() {
+        // 4 x 6 squat = 24 reps shared as 2:1 (quads 16, glutes 8), 3 x 20 crunch = 60 (abs); the plank is in seconds.
+        MuscleMap map = planMap(List.of(planned("Squat", 4, "6", null, false), planned("Crunch", 3, "20", null, false),
+                planned("Plank", 3, "40", null, false)), Map.of("Squat", SQUAT, "Crunch", CRUNCH, "Plank", PLANK))
+                .orElseThrow();
+
+        assertThat(map.groups()).extracting(MuscleMap.Group::muscle)
+                .containsExactly(Muscle.ABDOMINALS, Muscle.QUADRICEPS, Muscle.GLUTES);
+        assertThat(map.groups()).extracting(MuscleMap.Group::percent).containsExactly(71, 19, 10);
+        assertThat(map.groups().get(0).colour()).as("il più lavorato è rosso").isEqualTo("#e81c24");
+    }
+
+    @Test
+    @DisplayName("una scheda: un lato alla volta conta doppio, «8-10» conta 8, e un esercizio scritto a mano lavora il suo gruppo")
+    void aSavedCardCountsLikeAWorkout() {
+        MuscleMap map = planMap(List.of(planned("Squat bulgaro", 2, "8-10", null, true),
+                planned("Il mio esercizio", 2, "16", "BICEPS", false)), Map.of("Squat bulgaro", SQUAT)).orElseThrow();
+
+        // squat 2 x 8 x 2 sides = 32 reps shared 2:1 (quads 21.3, glutes 10.7); hand-written 2 x 16 = 32 on the biceps.
+        assertThat(map.group(Muscle.BICEPS).percent()).isEqualTo(50);
+        assertThat(map.group(Muscle.QUADRICEPS).percent()).isEqualTo(33);
+        assertThat(map.group(Muscle.GLUTES).percent()).isEqualTo(17);
+    }
+
+    @Test
+    @DisplayName("una scheda senza niente da mettere su un muscolo non ha la mappa")
+    void aCardWithNothingPlacedHasNoMap() {
+        assertThat(planMap(List.of(planned("Plank", 3, "40", null, false), planned("Mistero", 3, "10", null, false)),
+                Map.of("Plank", PLANK))).isEmpty();
     }
 }

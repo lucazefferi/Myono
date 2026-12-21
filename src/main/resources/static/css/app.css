@@ -21229,6 +21229,26 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
   font-size: 14px;
   white-space: nowrap;
 }
+/* THE SAVED GYM CARD, READ (21/12, Luca on the exercises of the opened card: «troppo compressa verticalmente ingrandisci icone
+   font e dai più aria al tutto»): the closed rows of the reading view are 64 points with a 40-point thumbnail, the name at 17
+   and the sets at 15. The tight rows of 04/12 stay where a card is written: the creation and «Modifica». */
+.plan-gym-draft.is-reading [data-plan-create-exercise-list].is-glance { padding: 4px 16px; }
+.plan-gym-draft.is-reading [data-plan-create-exercise-list].is-glance > details:not([open]) > .plan-create-exercise-summary.has-thumb {
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 16px;
+  min-height: 64px;
+  padding: 8px 0;
+}
+.plan-gym-draft.is-reading [data-plan-create-exercise-list].is-glance > details:not([open]) .exercise-thumb {
+  flex-basis: 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+}
+.plan-gym-draft.is-reading [data-plan-create-exercise-list].is-glance > details:not([open]) .exercise-thumb .ico { width: 24px; height: 24px; }
+.plan-gym-draft.is-reading [data-plan-create-exercise-list].is-glance > details:not([open]) .plan-create-exercise-summary-name { font-size: 17px; }
+.plan-gym-draft.is-reading [data-plan-create-exercise-list].is-glance > details:not([open]) .plan-create-exercise-summary-meta { font-size: 15px; }
+
 /* Aperta: la riga si riduce alla freccia, al centro; il nome e la miniatura li ha la carta sotto. */
 .plan-read-fold[open] > .plan-read-summary {
   grid-template-columns: 1fr;
@@ -23101,6 +23121,10 @@ details.session-exercise:not([open]) > summary > .session-source > .badge-conclu
 .muscle-map-kg { text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .muscle-map-dot { display: block; width: 12px; height: 12px; }
 .muscle-map-more > summary { min-height: 44px; display: flex; align-items: center; color: var(--accent-text); cursor: pointer; }
+/* A saved card's map (21/12) has no tonnage: the rows are the dot, the name and the share. */
+.muscle-map.is-plan { margin-top: var(--passo-sezione); }
+.muscle-map.is-plan .muscle-map-row { grid-template-columns: 12px minmax(0, 1fr) 48px; }
+.muscle-map.is-plan .muscle-map-kg { display: none; }
 
 /* Con la tastiera aperta i comandi fermi in fondo restano sotto la tastiera (10/12, Davide, sul «Crea scheda» sopra la
    tastiera: «deve rimanere sotto la tastiera altrimenti lo spazio rimanente è pochissimo»). Le barre appiccicate tornano al

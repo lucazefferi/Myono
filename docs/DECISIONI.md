@@ -697,6 +697,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-20 (4) — I blocchi verso maratona e mezza come li scrive un allenatore: ogni seduta sale a gradini, il lungo al più +10%, uno scarico ogni tre o quattro settimane, le corse facili diverse fra loro
 - 2026-12-20 (5) — Anche i piani generici di corsa e trail come li scrive un allenatore: le sedute dure salgono a gradini, lo scarico le alleggerisce, il lungo al più +10% e 2 h 30', recupero e medio, il cammina-corri a gradini
 - 2026-12-21 (1) — Un referto non toglie più una zona dalle schede, e gli esercizi nominati li legge anche il server
+- 2026-12-21 (2) — «Scegli la scheda»: «Palestra libera» solo da «Avvia un'attività», le sagome dei muscoli su ogni scheda salvata e nella scheda aperta, e gli esercizi della scheda aperta più ariosi
 
 ### Nutrizione, peso, check-up e salute
 
@@ -63594,3 +63595,29 @@ rifiutato né una richiesta di aggiungerne uno: per il server nessuno li aveva c
 che l'atleta ha solo nominato. Lì resta il coach con `wanted`. Le parti del corpo nominate senza un esercizio («più glutei») restano
 del coach (`zones` e le regole di Davide): sono una richiesta, non un nome. Le regole di Davide sul lavoro vicino a un infortunio
 (`GymRules`, I) non cambiano.
+
+## 2026-12-21 (2) — «Scegli la scheda»: «Palestra libera» solo da «Avvia un'attività», le sagome dei muscoli su ogni scheda salvata e nella scheda aperta, e gli esercizi della scheda aperta più ariosi
+
+Luca, con la cattura di «Scegli la scheda» aperta dal menu «Schede palestra» e «Palestra libera» barrata: *«Queste non deve
+esserci qua ma solo in avvia allenamento. Ogni scheda memorizzata deve mostrare silouette dei muscoli allenati facendola tutta,
+idem aprendola e la scheda quando la apri è troppo compressa verticalmente ingrandisci icone font e dai più aria al tutto»*, poi,
+con l'elenco degli esercizi della scheda aperta cerchiato: *«Intendo questa vista»*.
+
+- **«Palestra libera» c'è solo da «Avvia un'attività»** (la tessera della palestra, `?sport=STRENGTH`, e «Inizia l'attività» della
+  Home). Dal menu «Schede palestra» (`?schede=palestra`, `StartChoice.Scope.GYM`) la pagina è l'elenco delle schede e basta.
+- **Ogni scheda di palestra salvata ha le sue sagome**, fronte e retro, a destra della carta: i disegni delle anteprime della Home,
+  alti 64 punti. Le calcola `MuscleWork.ofPlan` con la regola dell'allenamento (16/12: le ripetizioni, non i chili): ogni serie
+  della scheda conta le ripetizioni previste («8-10» conta 8), il doppio con un lato alla volta, i muscoli principali pieni e gli
+  aiutanti a metà, un esercizio scritto a mano sul gruppo scelto per lui, uno a tempo o a metri niente. Una scheda senza niente da
+  mettere su un muscolo non ha le sagome. Solo Java, nessuna chiamata al modello.
+- **La scheda aperta ha la mappa sotto gli esercizi** («Cosa alleni con questa scheda»: le due sagome, la scala, i gruppi con la
+  quota): sotto e non sopra perché aprendo una scheda la prima cosa sono gli esercizi, e la mappa intera è alta quasi uno schermo.
+  Senza i chili e senza il tonnellaggio, che una scheda non ha ancora fatto, e senza la vista grande al tocco.
+- **Gli esercizi della scheda aperta, in lettura, sono righe da 64 punti** con la miniatura da 40, il nome a 17 e le serie a 15. Le
+  righe strette del 04/12 (28 punti, miniatura da 24) restano dove la scheda si scrive: la creazione e «Modifica».
+
+**Cosa non si fa, apposta.** Le schede degli altri sport (CrossFit, Hyrox, corsa) non hanno le sagome: Luca ha parlato della
+palestra, e i blocchi di una scheda non sono un allenamento fatto. Le sagome di ogni carta si calcolano a ogni apertura della
+pagina, dalle schede già lette per l'elenco e dal catalogo in memoria: in più c'è solo la lettura del profilo, per la sagoma
+femminile o maschile.
+
