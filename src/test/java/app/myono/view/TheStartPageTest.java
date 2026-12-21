@@ -192,6 +192,29 @@ class TheStartPageTest {
     }
 
     /**
+     * Luca, 21/12, on «Scegli la scheda» of the menu with «Palestra libera» crossed out: <i>«Queste non deve esserci qua ma solo
+     * in avvia allenamento. Ogni scheda memorizzata deve mostrare silouette dei muscoli allenati facendola tutta»</i>.
+     */
+    @Test
+    @DisplayName("dal menu «Schede palestra» niente «Palestra libera», e ogni scheda ha le sue sagome dei muscoli")
+    void theMenuListsTheCardsWithTheirMuscles() {
+        TrainingPlanView spinta = gym("Spinta");
+        app.myono.dto.MuscleMap map = new app.myono.dto.MuscleMap(false, 0, List.of(
+                new app.myono.dto.MuscleMap.Group(app.myono.dto.CatalogExercise.Muscle.CHEST, 0, 100, "#e81c24")));
+        StartChoice choice = StartChoice.of(List.of(spinta, gym("Tirata")), Map.of(), NOW, null, null, StartChoice.Scope.GYM);
+        String menu = page(choice, null, Map.of("startScope", StartChoice.Scope.GYM, "cardMuscles", Map.of(spinta.id(), map)));
+
+        assertThat(menu).doesNotContain("start-free-gym").doesNotContain("palestra-libera");
+        String card = TemplatePages.element(menu, "href=\"/plans/" + spinta.id() + "\"");
+        assertThat(TemplatePages.element(card, "class=\"start-card-muscles\"").split("<svg", -1)).as("fronte e retro").hasSize(3);
+        assertThat(TemplatePages.element(menu, "href=\"/plans/" + choice.opened().plans().get(1).plan().id() + "\""))
+                .as("una scheda senza muscoli non ha le sagome").doesNotContain("start-card-muscles");
+
+        assertThat(page(StartChoice.of(List.of(spinta), Map.of(), NOW, null, "STRENGTH"), null, Map.of()))
+                .as("da «Avvia un'attività» c'è").contains("action=\"/allenamento/palestra-libera\"");
+    }
+
+    /**
      * Luca, 14/12: <i>«Omino apre selezione disciplina e poi le schede della relativa disciplina o esecuzione live»</i>, e
      * <i>«Le discipline devono venire scelte. In una pagina con i box con le immagini non con scelta in alto»</i>.
      */

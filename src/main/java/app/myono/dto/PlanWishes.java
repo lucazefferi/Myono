@@ -1,8 +1,10 @@
 package app.myono.dto;
 
 import java.time.DayOfWeek;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -25,9 +27,21 @@ import app.myono.model.SportType;
  *               vale alla creazione e non si salva
  * @param never  the disciplines a weekday must never have (16/12, «Domenica mai palestra» got a gym every Sunday: the reader
  *               could only say «gym on Sunday» or «no training on Sunday»)
+ * @param runs   the hard runs the athlete asked for, in the order they take turns (20/12, Luca on 16/12: «alterna una
+ *               settimana soglia e una settimana ripetute», and the plan wrote threshold and long runs only); empty when
+ *               they said nothing, and the plan keeps its own turns
  */
 public record PlanWishes(Set<DayOfWeek> off, Map<DayOfWeek, SportType> sports, Set<DayOfWeek> easy, boolean apart,
-        boolean nextWeek, Map<DayOfWeek, Set<SportType>> never) implements java.io.Serializable {
+        boolean nextWeek, Map<DayOfWeek, Set<SportType>> never, List<HardRun> runs) implements java.io.Serializable {
+
+    /** The hard runs an athlete can ask for by name: the four the plan writes for running and trail. */
+    public enum HardRun { THRESHOLD, INTERVALS, FARTLEK, HILLS }
+
+    /** A turn is at most four hard runs: «two weeks of threshold, then intervals» is three. */
+    public static final int MOST_RUNS = 4;
+
+    /** «RUNS=THRESHOLD,INTERVALS»: the hard runs in their turn, one piece without a day. */
+    private static final String RUNS = "RUNS=";
 
     public static final PlanWishes NONE = new PlanWishes(Set.of(), Map.of(), Set.of());
 
@@ -43,6 +57,17 @@ public record PlanWishes(Set<DayOfWeek> off, Map<DayOfWeek, SportType> sports, S
     public PlanWishes(Set<DayOfWeek> off, Map<DayOfWeek, SportType> sports, Set<DayOfWeek> easy, boolean apart,
             boolean nextWeek) {
         this(off, sports, easy, apart, nextWeek, Map.of());
+    }
+
+    /** Without the hard runs asked by name, as before 20/12. */
+    public PlanWishes(Set<DayOfWeek> off, Map<DayOfWeek, SportType> sports, Set<DayOfWeek> easy, boolean apart,
+            boolean nextWeek, Map<DayOfWeek, Set<SportType>> never) {
+        this(off, sports, easy, apart, nextWeek, never, List.of());
+    }
+
+    /** The same wishes without the hard runs: a race block keeps its own sessions, phase by phase. */
+    public PlanWishes withoutRuns() {
+        return new PlanWishes(off, sports, easy, apart, nextWeek, never, List.of());
     }
 
     /** Whether the athlete said this weekday must never have this discipline. */
@@ -72,20 +97,27 @@ public record PlanWishes(Set<DayOfWeek> off, Map<DayOfWeek, SportType> sports, S
             });
         }
         never = Map.copyOf(kept);
+        runs = java.util.Collections.unmodifiableList(new ArrayList<>(runs == null ? List.of()
+                : runs.stream().filter(java.util.Objects::nonNull).limit(MOST_RUNS).toList()));
     }
 
     public boolean isEmpty() {
-        return off.isEmpty() && sports.isEmpty() && easy.isEmpty() && !apart && !nextWeek && never.isEmpty();
+        return off.isEmpty() && sports.isEmpty() && easy.isEmpty() && !apart && !nextWeek && never.isEmpty()
+                && runs.isEmpty();
     }
 
     /** Senza i giorni «no», che stanno nella colonna di sempre: quello che le settimane rileggono dal piano. */
     public PlanWishes withoutOff() {
-        return new PlanWishes(Set.of(), sports, easy, apart, nextWeek, never);
+        return new PlanWishes(Set.of(), sports, easy, apart, nextWeek, never, runs);
     }
 
     /** La forma della colonna: «SUNDAY=RUNNING;THURSDAY=EASY», nell'ordine dei giorni; null quando non c'è niente. */
     public String column() {
         StringBuilder text = new StringBuilder();
+        // First, so that a long list of days never pushes it out of the column.
+        if (!runs.isEmpty()) {
+            text.append(RUNS).append(String.join(",", runs.stream().map(HardRun::name).toList()));
+        }
         for (DayOfWeek day : DayOfWeek.values()) {
             if (sports.containsKey(day)) {
                 text.append(text.isEmpty() ? "" : ";").append(day.name()).append('=').append(sports.get(day).name());
@@ -117,10 +149,21 @@ public record PlanWishes(Set<DayOfWeek> off, Map<DayOfWeek, SportType> sports, S
         Map<DayOfWeek, SportType> sports = new EnumMap<>(DayOfWeek.class);
         Set<DayOfWeek> easy = EnumSet.noneOf(DayOfWeek.class);
         Map<DayOfWeek, Set<SportType>> never = new EnumMap<>(DayOfWeek.class);
+        List<HardRun> runs = new ArrayList<>();
         boolean apart = false;
         for (String piece : stored.split(";")) {
             if (APART.equals(piece.strip())) {
                 apart = true;
+                continue;
+            }
+            if (piece.strip().startsWith(RUNS)) {
+                for (String one : piece.strip().substring(RUNS.length()).split(",")) {
+                    try {
+                        runs.add(HardRun.valueOf(one.strip().toUpperCase(Locale.ROOT)));
+                    } catch (IllegalArgumentException unknown) {
+                        // a kind of run that is no longer there: the rest of the turn stays
+                    }
+                }
                 continue;
             }
             if (piece.contains(NEVER)) {
@@ -155,7 +198,7 @@ public record PlanWishes(Set<DayOfWeek> off, Map<DayOfWeek, SportType> sports, S
                 // una disciplina che non c'è più: la regola se ne va
             }
         }
-        return new PlanWishes(Set.of(), sports, easy, apart, false, never);
+        return new PlanWishes(Set.of(), sports, easy, apart, false, never, runs);
     }
 
     private static DayOfWeek day(String raw) {

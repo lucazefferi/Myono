@@ -220,9 +220,10 @@
         <h2 class="card-h" th:text="#{trainingPlan.proposal.understood}">What I understood</h2>
         <ul class="plan-understood-list" th:if="${planNoteSaid != null}">
             <li th:each="rule : ${planNoteSaid}"
-                th:with="sportName=${rule.sportKey() == null ? '' : #messages.msg(rule.sportKey())}">
+                th:with="sportName=${rule.sportKey() == null ? '' : #messages.msg(rule.sportKey())},
+                         kinds=${rule.kinds().isEmpty() ? '' : #strings.listJoin(#messages.listMsg(rule.kinds()), ', ')}">
                 <span class="plan-understood-tick" aria-hidden="true"><th:block th:replace="~{fragments/icons :: icon('check')}"></th:block></span>
-                <span th:text="${#messages.msg(rule.key(), rule.day(), sportName)}">Sunday: never Gym</span>
+                <span th:text="${#messages.msg(rule.key(), rule.day(), sportName, kinds)}">Sunday: never Gym</span>
             </li>
         </ul>
         <p class="muted" th:if="${planNoteKey != null}" th:text="#{${planNoteKey}}">Your words could not be read.</p>

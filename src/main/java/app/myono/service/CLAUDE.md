@@ -298,7 +298,12 @@ reason, and that the value is derived from those texts rather than written down.
 
 **Le regole di un piano di corsa seguono la guida** (20/12): `docs/prodotto/allenamento/GUIDA-CORSA.md` dice progressioni,
 scale delle sedute, scarico e rientri. Chi cambia `PlanWriter`, `RaceSessions`, `ProgrammeWriter` o `Periodisation` la legge
-prima; dove il codice se ne discosta, il perché va in `docs/DECISIONI.md`, e le regole le decide Davide.
+prima; dove il codice se ne discosta, il perché va in `docs/DECISIONI.md`, e le regole le decide Davide. **E il nucleo e il modulo
+della corsa sono nel prompt del riquadro di «Nuovo piano»** (`TrainingGuide`, solo per corsa e trail): una superficie nuova che
+li vuole li prende da lì, mai da una copia nel codice, e mette in conto i circa 8.000 token in `LIMITI.md`. **La guida della
+palestra** (21/12, `GUIDA-PALESTRA.md` e `MODULO-PALESTRA.md`) è la base delle regole delle schede, ma le regole restano quelle di
+Davide in `GymRules.TEXT`: chi le cambia legge il §20 della guida, dove le due non coincidono, e il modulo non entra nel prompt di
+`GymDesigner` finché Luca non lo decide.
 
 **Un'eliminazione che chiede l'atleta passa dal Cestino** (20/11, `TrashService`): un allenamento, un pasto, una scheda, il piano
 alimentare si copiano e poi si eliminano come prima, e per trenta giorni si ripristinano. Una strada nuova con cui l'atleta elimina
@@ -428,6 +433,8 @@ lettura della foto dice il nome (`ReportDraft.newInjury`), il foglio «Controlla
 (`MedicalReportService.openTheInjury`, per `HistoryAndRecordsService.hurt`, la strada di «Dolori e infortuni»). Una strada nuova
 che apre un infortunio da un testo del modello passa da un foglio che l'atleta vede, mai alle sue spalle. E per due settimane da
 un infortunio nuovo nessuna domanda sulle note vecchie (`OpenInjuries.anyFresh`, in `NoteFollowUp` e nel riquadro sotto l'anello).
+**E un referto non sospende mai la sua zona** (21/12, `ReportFacts.INSTRUCTIONS`): quello che l'atleta non può fare lo toglie il
+server, e un'istruzione che dice al modello di «aspettare il medico» gli fa inventare un via libera che l'app non ha.
 
 **Un allenamento si apre prima di commentarlo** (12/11, Luca: *«continua a dire che non sa cosa c'è nel test forza [...]
 OGNI VOLTA che deve commentare o analizzare un allenamento deve cercarlo aprirlo leggerlo e interpretarlo»*). Per Java: chi
@@ -543,7 +550,9 @@ davvero, non la prima di un giorno già occupato (`StartTest.of(…, taken)`, `M
 60 giorni prima dell'inizio, di qualunque piano, vale come il test d'inizio** (07/11, `PlanTests.recentlyDone`): chi legge i test
 fatti per un piano nuovo non li filtra sul piano. Una regola nuova di allenamento è una costante in `PlanWriter` con il
 perché accanto e una riga in `APlanWritesEveryWeekTest`, che prova le regole su ogni scopo, disciplina e
-numero di sedute; una seduta nuova è una voce di `PlanWriter.Workout` con la sua chiave nelle due lingue
+numero di sedute; la progressione della corsa e del trail (scale delle sedute dure, scarico, lungo, recupero, medio,
+cammina-corri: `PlanWriter.coached`, 20/12) ha le sue in `AGeneralPlanReadsLikeACoachsTest`, come i blocchi gara in
+`ARaceBlockReadsLikeACoachsTest`; una seduta nuova è una voce di `PlanWriter.Workout` con la sua chiave nelle due lingue
 (la prova rifiuta una voce che nessun piano scrive). **Un piano fatto di schede** (V150; dal 02/11 non se ne crea uno nuovo, una strada sola: restano quelli che ci sono) non ha generatore: le sue righe le scrive
 `PlanCalendar.writeSchedules` dalla settimana tipo, i giorni con una seduta da fare d'altro - scritta a mano compresa - si
 saltano e si contano (`ScheduleWeeks`), e la gara scarica con `LoadGrowth`. Un piano di schede non passa mai da `PlanWriter`
@@ -621,7 +630,8 @@ filtra); dopo, sulla risposta, che ogni id sia fra i permessi, una volta per sch
 `GymDesigner.REPAIRS` volte; quello che resta sbagliato esce dalla scheda **senza una riga all'atleta** (Luca: *«un coach
 non ti direbbe mai una cosa del genere»*), solo nel registro. **Non c'è una scheda di ripiego**: senza il coach la pagina lo
 dice e si riprova. **E le parti del corpo nominate e i numeri chiesti** (04/12): il coach li dice (`zones`, `asked`), Java rifiuta un esercizio fuori dalle zone e mette le serie e il recupero chiesti in `finish`; e una proposta si rifà con `GymDesigner.revise`, mai con un secondo scrittore. **E gli esercizi che l'atleta chiede ci sono per forza** (04/12, un
-tester: chiesti cinque della parte alta, ricevuto un «Total body»): il coach li dice in `wanted`, `GymCardCheck.missing` li
+tester: chiesti cinque della parte alta, ricevuto un «Total body»): il coach li dice in `wanted`, e dal 21/12 il server legge da sé i nomi del catalogo nelle parole (`ExerciseCatalog.namedIn`,
+`GymCardCheck.withNamed`: il coach, per un referto, ne aveva lasciati fuori tre), `GymCardCheck.missing` li
 cerca, il coach è richiamato a metterli e poi li mette Java (`withEveryAsked`), e il taglio ai minuti non li tocca; chi
 legge la foto di una scheda ragiona a `app.ai.reasoning.cards`, alto; chi progetta a `app.ai.reasoning.cards-design`, medio dal 05/12, con un tetto suo più alto (ad alto il ragionamento riempiva il tetto e la scheda arrivava a metà). Più schede si progettano insieme (05/12, `GymDesigner.inParallel`): uno scheletro, poi una chiamata per gruppo in parallelo; il nome e il giorno li dice lo scheletro, e una regola nuova della settimana va nella sua richiesta, non in quella delle parti. **E una scheda sola in due metà** (05/12 sera, `GymDesigner.inParts`, dietro `app.ai.cards.single-in-parts`): ogni strada storta torna alla chiamata sola, e una revisione è sempre una chiamata sola. **Lo scheletro ragiona a `app.ai.reasoning.cards-skeleton`, basso (06/12)**: una chiamata nuova che scrive esercizi passa da `ask` senza livello, cioè a medio; il livello basso è solo del piano. **La barra dell'attesa è `GymProgress`**: un passo nuovo di `GymDesigner` lo dice alla barra (`GymProgress.current()`), o la barra resta ferma sul passo prima, e una cosa nuova che fa davvero la dice con `say` (18/12: la riga sopra la barra, mai una frase a tempo); e chi chiama il modello per le schede passa da `ask`, che scrive tempo e token nel registro. **E le palestre di Myono per un piano si scrivono alla proposta** (16/12, `PlanCardDrafts`) e il sì salva quelle viste
 (`GymBuilder.saveForAPlan`): una strada nuova che le scrive alla conferma le paga due volte. **E la proposta della creazione guidata è un lavoro sul server** (05/12, `GymProposals`): la richiesta la avvia e la pagina la riprende; una strada nuova che chiede una proposta lunga dalla pagina passa da lì, non aspetta nella richiesta. Il modello non scrive mai un carico, e il riscaldamento lo scrive Java (`plan.fixed.warmUp`). Il testo

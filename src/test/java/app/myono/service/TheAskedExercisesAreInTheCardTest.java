@@ -145,6 +145,31 @@ class TheAskedExercisesAreInTheCardTest {
     }
 
     @Test
+    @DisplayName("gli esercizi nominati che il coach non ha letto li legge il server, e ci sono (21/12)")
+    void theServerReadsWhatTheCoachLeftOut() {
+        // A tester, 21/12: «leg curl, adduzioni e abduzioni», and cards «senza gambe finché non hai il via libera» for a knee
+        // report, with none of the three and an empty "wanted".
+        GymBrief legs = GymBrief.fromChat(1, 60, GymPlace.FULL_GYM, "leg curl, adduzioni e abduzioni");
+        answering(card(List.of(), BENCH, ROW, PULLDOWN, PRESS), "non è JSON", "nemmeno questo");
+
+        GymDraft draft = designer.design(ATHLETE, legs, List.of(), List.of());
+
+        assertThat(draft.failed()).isFalse();
+        assertThat(idsOf(draft)).contains("Lying_Leg_Curls", "hip-adduction", "hip-abduction");
+    }
+
+    @Test
+    @DisplayName("una variante dell'esercizio nominato già nella scheda basta: non se ne aggiunge un'altra")
+    void aVariantAlreadyThereIsEnough() {
+        GymBrief curl = GymBrief.fromChat(1, 60, GymPlace.FULL_GYM, "voglio il leg curl");
+        answering(card(List.of(), BENCH, ROW, PULLDOWN, PRESS, "Seated_Leg_Curl"));
+
+        GymDraft draft = designer.design(ATHLETE, curl, List.of(), List.of());
+
+        assertThat(idsOf(draft)).contains("Seated_Leg_Curl").doesNotContain("Lying_Leg_Curls");
+    }
+
+    @Test
     @DisplayName("il taglio ai minuti chiesti toglie quello che l'atleta non ha chiesto, mai quello che ha chiesto")
     void theMinutesNeverCutAnAskedExercise() {
         GymBrief short30 = GymBrief.fromChat(1, 30, GymPlace.FULL_GYM, "panca e alzate laterali");

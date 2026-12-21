@@ -320,6 +320,86 @@ public final class ExerciseCatalog {
         return best == null ? Optional.empty() : Optional.of(best.exercise());
     }
 
+    /** Words that turn a clause of the athlete into a refusal: nothing in it is an exercise they want. */
+    private static final java.util.Set<String> REFUSALS = java.util.Set.of("no", "non", "niente", "senza", "evita",
+            "evitare", "evito", "tranne", "togli", "togliere", "odio", "mai", "not", "without", "avoid", "except", "never",
+            "dont", "don");
+
+    /** How many words a list item may have for one word alone to name an exercise: «affondi», not a sentence. */
+    private static final int SHORT_ITEM = 3;
+
+    /** The longest name looked for in the athlete's words, in words. */
+    private static final int LONGEST_NAME = 4;
+
+    /**
+     * The exercises the athlete names in their own words, read by the server and not by the model (21/12: a tester wrote
+     * «leg curl, adduzioni e abduzioni», and the coach left them out of {@code wanted} because of a knee report). One list
+     * of ids per exercise named, in catalogue order: «leg curl» is every leg curl, and the cards have one of them. A
+     * name of two words or more counts anywhere; one word alone only as an exact name in a short list item. A clause
+     * with a refusal («niente squat e affondi») names nothing, and the conditioning exercises are never read: «corsa»
+     * is a run on the plan, not a treadmill in the card.
+     */
+    public List<List<String>> namedIn(String words) {
+        if (words == null || words.isBlank()) {
+            return List.of();
+        }
+        List<List<String>> named = new ArrayList<>();
+        for (String clause : words.split("[,;:.!?()\\n]+")) {
+            List<String> plain = java.util.Arrays.asList(normalize(clause).split(" "));
+            if (plain.stream().anyMatch(REFUSALS::contains)) {
+                continue;
+            }
+            for (String item : normalize(clause).split(" (?:e|ed|and|poi|oppure|o|or|piu|plus) ")) {
+                named.addAll(namedInItem(meaningful(item)));
+            }
+        }
+        return named;
+    }
+
+    private List<List<String>> namedInItem(List<String> words) {
+        List<List<String>> named = new ArrayList<>();
+        int at = 0;
+        while (at < words.size()) {
+            int matched = 0;
+            for (int size = Math.min(LONGEST_NAME, words.size() - at); size >= 1 && matched == 0; size--) {
+                if (size == 1 && words.size() > SHORT_ITEM) {
+                    break;
+                }
+                List<String> phrase = words.subList(at, at + size);
+                List<String> family = startingWith(phrase);
+                if (!family.isEmpty()) {
+                    named.add(family);
+                    matched = size;
+                }
+            }
+            at += Math.max(1, matched);
+        }
+        return named;
+    }
+
+    /** The ids whose name or alias starts with these words; for one word, only when it is also a whole name. */
+    private List<String> startingWith(List<String> phrase) {
+        boolean wholeName = phrase.size() > 1 || keys.stream().anyMatch(key -> key.words().size() == 1
+                && sameWord(key.words().get(0), phrase.get(0)));
+        if (!wholeName) {
+            return List.of();
+        }
+        java.util.Set<String> ids = new java.util.LinkedHashSet<>();
+        for (Key key : keys) {
+            if (key.exercise().pattern() == CatalogExercise.Pattern.CONDITIONING || key.words().size() < phrase.size()) {
+                continue;
+            }
+            boolean starts = true;
+            for (int word = 0; word < phrase.size() && starts; word++) {
+                starts = sameWord(key.words().get(word), phrase.get(word));
+            }
+            if (starts) {
+                ids.add(key.exercise().id());
+            }
+        }
+        return all.stream().map(CatalogExercise::id).filter(ids::contains).toList();
+    }
+
     /**
      * The main muscle group of the exercise a hand-written name is, for its list to start on (10/12); null when the name
      * is not recognised. A string, because a page asks for it.

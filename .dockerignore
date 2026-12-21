@@ -1,5 +1,5 @@
-# Harmless today - the Dockerfile copies only pom.xml and src - and the day somebody writes
-# `COPY . .` this is what keeps the secrets and the history out of the image.
+# Harmless today - the Dockerfile copies only pom.xml, src and two files of the training guide - and the day somebody
+# writes `COPY . .` this is what keeps the secrets and the history out of the image.
 # Security audit of September 2026, B-12.
 .env
 .env.*
@@ -11,6 +11,9 @@ scratchpad
 docs
 *.md
 .claude
+# The training guide's core and running module, which the build puts in the jar for the plan's box (pom.xml, 20/12).
+!docs/prodotto/allenamento/CORE.md
+!docs/prodotto/allenamento/MODULO-CORSA.md
 
 # Secrets, in any folder - src/ included (13/11, from Fedelix: «copia la logica ci di fedelix»). Unlike .gitignore, a
 # pattern without **/ here matches the top folder only. Nothing under src/ or mobile/ matches any of these today.

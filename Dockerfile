@@ -26,6 +26,8 @@ COPY pom.xml .
 RUN mvn -q -B -C dependency:go-offline
 
 COPY src src
+# The two files of the training guide that the build puts in the jar (pom.xml, 20/12): the rest of docs/ stays out.
+COPY docs/prodotto/allenamento/CORE.md docs/prodotto/allenamento/MODULO-CORSA.md docs/prodotto/allenamento/
 RUN mvn -q -B -C package -DskipTests \
     && java -Djarmode=tools -jar target/*.jar extract --layers --launcher --destination extracted
 

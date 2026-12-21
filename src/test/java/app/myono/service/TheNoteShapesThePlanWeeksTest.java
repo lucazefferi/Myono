@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.EnumSet;
@@ -143,7 +145,7 @@ class TheNoteShapesThePlanWeeksTest {
         assertThat(read.apart()).isTrue();
         assertThat(read.nextWeek()).isTrue();
         assertThat(read.isEmpty()).isFalse();
-        assertThat(PlanNoteReader.instructions()).contains("\"apart\"").contains("\"nextWeek\"");
+        assertThat(PlanNoteReader.instructions(List.of(SportType.RUNNING))).contains("\"apart\"").contains("\"nextWeek\"");
         assertThat(PlanWishes.read(read.column()).nextWeek()).as("la partenza vale alla creazione, non si salva").isFalse();
     }
 
@@ -203,8 +205,95 @@ class TheNoteShapesThePlanWeeksTest {
         assertThat(read.never()).as("il lunedì è «no», il nuoto non è del piano")
                 .isEqualTo(Map.of(DayOfWeek.SUNDAY, Set.of(SportType.STRENGTH)));
         assertThat(read.sports()).as("«mai» vince su «sempre» nello stesso giorno").isEmpty();
-        assertThat(PlanNoteReader.instructions()).contains("\"never\"").contains("Domenica mai palestra");
+        assertThat(PlanNoteReader.instructions(List.of(SportType.RUNNING))).contains("\"never\"").contains("Domenica mai palestra");
         assertThat(PlanWishes.read(read.withoutOff().column())).isEqualTo(read.withoutOff());
         assertThat(read.withoutOff().column()).isEqualTo("SUNDAY!=STRENGTH");
+    }
+
+    private static String doc(String name) throws java.io.IOException {
+        return Files.readString(Path.of("docs/prodotto/allenamento", name)).replace("\r\n", "\n").strip();
+    }
+
+    @Test
+    @DisplayName("a plan that runs reads its box with the guide's core and running module, as they are in docs/")
+    void theGuideIsInThePromptOfAPlanThatRuns() throws java.io.IOException {
+        String running = PlanNoteReader.instructions(List.of(SportType.RUNNING, SportType.STRENGTH));
+        String trail = PlanNoteReader.instructions(List.of(SportType.TRAIL));
+
+        assertThat(running).as("the text the team edits is the text the model reads (pom.xml puts it in the jar)")
+                .contains(doc("CORE.md")).contains(doc("MODULO-CORSA.md")).contains("\"runs\"");
+        assertThat(trail).contains(doc("CORE.md")).contains(doc("MODULO-CORSA.md"));
+        assertThat(running.indexOf(doc("CORE.md"))).as("the guide first, the answer's shape after it")
+                .isLessThan(running.indexOf("ANSWER WITH JSON AND NOTHING ELSE"));
+        assertThat(PlanNoteReader.instructions(List.of(SportType.STRENGTH, SportType.SWIMMING)))
+                .as("without running or trail, the shortest prompt: no guide, no hard runs")
+                .doesNotContain("MYONO — CORE DI PIANIFICAZIONE").doesNotContain("MODULO CORSA").doesNotContain("\"runs\"")
+                .contains("ANSWER WITH JSON AND NOTHING ELSE");
+    }
+
+    @Test
+    @DisplayName("the hard runs asked by name are read in their turn, and only for a plan that runs")
+    void theHardRunsAreReadInTheirTurn() {
+        PlanNoteReader reader = new PlanNoteReader(mock(CoachClient.class), mock(AiBudgetGuard.class),
+                TestJson.mapper());
+        String reply = """
+                {"off":[],"sports":[],"easy":[],"runs":["threshold","intervals","sprint","hills","fartlek","threshold"]}""";
+
+        PlanWishes read = reader.parse(reply, List.of(SportType.RUNNING, SportType.STRENGTH));
+        assertThat(read.runs()).as("a kind that is not ours goes, and a turn is at most four").containsExactly(
+                PlanWishes.HardRun.THRESHOLD, PlanWishes.HardRun.INTERVALS, PlanWishes.HardRun.HILLS,
+                PlanWishes.HardRun.FARTLEK);
+        assertThat(read.isEmpty()).isFalse();
+        assertThat(reader.parse(reply, List.of(SportType.STRENGTH)).runs()).as("a gym plan has no hard runs").isEmpty();
+
+        PlanWishes asked = new PlanWishes(Set.of(), Map.of(DayOfWeek.SUNDAY, SportType.RUNNING), Set.of(), false, false,
+                Map.of(), List.of(PlanWishes.HardRun.THRESHOLD, PlanWishes.HardRun.THRESHOLD, PlanWishes.HardRun.INTERVALS));
+        assertThat(asked.column()).as("first in the column, so a long list of days never pushes it out")
+                .isEqualTo("RUNS=THRESHOLD,THRESHOLD,INTERVALS;SUNDAY=RUNNING");
+        assertThat(PlanWishes.read(asked.column())).isEqualTo(asked);
+        assertThat(PlanWishes.read("RUNS=THRESHOLD,GONE;SUNDAY=RUNNING").runs())
+                .as("a kind no longer there goes, the rest of the turn stays").containsExactly(PlanWishes.HardRun.THRESHOLD);
+        assertThat(asked.withoutRuns().runs()).as("a race block keeps its own phases").isEmpty();
+    }
+
+    /** The hard runs of a week, by day. */
+    private static List<PlanWriter.Workout> hardRuns(List<PlanWriter.Session> sessions) {
+        return sessions.stream().filter(one -> PlanWriter.HARD_RUNS.contains(one.workout()))
+                .sorted(java.util.Comparator.comparing(PlanWriter.Session::day)).map(PlanWriter.Session::workout).toList();
+    }
+
+    @Test
+    @DisplayName("«alterna una settimana soglia e una settimana ripetute»: the plan's hard runs take that turn, and no other")
+    void thePlanTakesTheTurnAsked() {
+        PlanWriter.Spec asked = spec().withHardRuns(PlanWriter.hardRunsOf(
+                List.of(PlanWishes.HardRun.THRESHOLD, PlanWishes.HardRun.INTERVALS)));
+
+        List<PlanWriter.Workout> own = PlanWriter.write(spec()).stream().flatMap(week -> hardRuns(week.sessions()).stream())
+                .toList();
+        assertThat(own).as("without the words the plan has its own turn, fartlek too: the test is not green by chance")
+                .contains(PlanWriter.Workout.RUN_FARTLEK);
+
+        int weeksWithTwo = 0;
+        Set<PlanWriter.Workout> firsts = EnumSet.noneOf(PlanWriter.Workout.class);
+        for (PlanWriter.Week week : PlanWriter.write(asked)) {
+            List<PlanWriter.Workout> hard = hardRuns(week.sessions());
+            assertThat(hard).as("week " + week.number() + ": only the kinds asked, never twice in a week")
+                    .allMatch(one -> one == PlanWriter.Workout.RUN_THRESHOLD || one == PlanWriter.Workout.RUN_INTERVALS)
+                    .doesNotHaveDuplicates();
+            if (hard.size() == 2) {
+                weeksWithTwo++;
+                firsts.add(hard.get(0));
+            }
+        }
+        assertThat(weeksWithTwo).as("the test weeks aside, every week has both").isGreaterThan(4);
+        assertThat(firsts).as("the one that comes first takes turns, hard week after hard week")
+                .containsExactlyInAnyOrder(PlanWriter.Workout.RUN_THRESHOLD, PlanWriter.Workout.RUN_INTERVALS);
+
+        // The box's words send a plan through MixedWeeks (PlanCalendar): the turn crosses it too.
+        List<MixedWeeks.Week> mixed = MixedWeeks.write(asked, DisciplineMix.read("RUNNING:3,STRENGTH:2"));
+        assertThat(mixed.stream().flatMap(week -> hardRuns(week.sessions().stream().map(MixedWeeks.Placed::session)
+                .toList()).stream())).as("a mixed plan keeps the turn asked").isNotEmpty()
+                .allMatch(one -> one == PlanWriter.Workout.RUN_THRESHOLD || one == PlanWriter.Workout.RUN_INTERVALS)
+                .contains(PlanWriter.Workout.RUN_THRESHOLD, PlanWriter.Workout.RUN_INTERVALS);
     }
 }

@@ -47,6 +47,14 @@ class ReportFactsTest {
     }
 
     @Test
+    @DisplayName("un referto non sospende la sua zona e non aspetta un via libera che l'app non ha (21/12)")
+    void aReportNeverWaitsForAClearance() {
+        // Cards «senza gambe finché non hai il via libera» for a knee scan: the old line said «let their doctor decide».
+        assertThat(ReportFacts.INSTRUCTIONS).contains("NEVER stops the training").contains("never waits for a clearance")
+                .contains("keep every exercise the athlete asked for").doesNotContain("let their doctor");
+    }
+
+    @Test
     @DisplayName("un tetto: i primi quattro col testo, gli altri solo nominati; e il testo tagliato")
     void theCaps() {
         List<MedicalReport> many = new ArrayList<>();

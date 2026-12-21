@@ -254,6 +254,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-15 (13) — Le note e le abitudini già scritte passano al tu, una volta; e in fondo alla Home niente più spazio vuoto
 - 2026-12-15 (14) — In Bento ogni tessera della Home ha la stessa aria sopra e sotto, il riposo è un divano, e il bordo della scheda corre sotto i cartigli
 - 2026-12-18 (1) — «Myono dice» senza un piano aperto non parla del piano e consiglia di aprirne uno; un titoletto dopo un a capo solo è un paragrafo suo
+- 2026-12-20 (6) — La guida della corsa nel prompt del riquadro di «Nuovo piano», e le sedute dure scritte lì fanno il turno del piano
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -693,7 +694,11 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-16 (13) — Il commento del coach sta nella carta di «Quanto hai spinto?»: toccata la scala resta lui, non «Segnato…»
 - 2026-12-16 (14) — «Attività recenti» è un elenco delle ultime quindici, cinque per pagina, ogni attività una riga che si apre; «Indietro» da un allenamento torna lì
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
-- 2026-12-21 (1) — La condizione: le ripetute al passo dei giri veloci, la corsa pesa almeno metà di un'ora dura, la palestra contata a serie non arriva al tetto; toccando l'anello, cosa ha considerato, a parole
+- 2026-12-20 (4) — I blocchi verso maratona e mezza come li scrive un allenatore: ogni seduta sale a gradini, il lungo al più +10%, uno scarico ogni tre o quattro settimane, le corse facili diverse fra loro
+- 2026-12-20 (5) — Anche i piani generici di corsa e trail come li scrive un allenatore: le sedute dure salgono a gradini, lo scarico le alleggerisce, il lungo al più +10% e 2 h 30', recupero e medio, il cammina-corri a gradini
+- 2026-12-21 (1) — Un referto non toglie più una zona dalle schede, e gli esercizi nominati li legge anche il server
+- 2026-12-21 (2) — «Scegli la scheda»: «Palestra libera» solo da «Avvia un'attività», le sagome dei muscoli su ogni scheda salvata e nella scheda aperta, e gli esercizi della scheda aperta più ariosi
+- 2026-12-21 (3) — La condizione: le ripetute al passo dei giri veloci, la corsa pesa almeno metà di un'ora dura, la palestra contata a serie non arriva al tetto; toccando l'anello, cosa ha considerato, a parole
 
 ### Nutrizione, peso, check-up e salute
 
@@ -1214,7 +1219,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-20 (1) — Home: il check-up da fare è un avviso, niente invito sotto le tessere, condizione e «Bruciate oggi» senza scatola; il magenta torna pieno; il battito a medie
 - 2026-12-20 (2) — «Bruciate oggi»: una linea sui giorni chiusi al posto delle sette colonne
 - 2026-12-20 (3) — La scritta su un bottone pieno è nell'altro colore della tavolozza, scurito o schiarito
-- 2026-12-20 (4) — Cartolina: il campo del titolo torna largo, e i pezzi si stringono fino a un quinto
+- 2026-12-20 (7) — Cartolina: il campo del titolo torna largo, e i pezzi si stringono fino a un quinto
 
 ### Mobile e integrazioni
 
@@ -1285,8 +1290,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-17 (3) — Passo e cadenza dal telefono tornano: un punto per blocco, con la media vera del blocco
 - 2026-12-17 (4) — Le serie del telefono con la distanza si rileggono anche loro
 - 2026-12-17 (6) — Un punto solo non è un grafico: il passo di Garmin da Salute è un blocco per tutta la corsa
-- 2026-12-21 (2) — Il battito medio dalla serie: una corsa di Garmin da Salute non si legge più dal passo medio
-- 2026-12-21 (3) — Passo e cadenza a blocchi del telefono via dai grafici, con un avviso che chiede gli screen
+- 2026-12-21 (4) — Il battito medio dalla serie: una corsa di Garmin da Salute non si legge più dal passo medio
+- 2026-12-21 (5) — Passo e cadenza a blocchi del telefono via dai grafici, con un avviso che chiede gli screen
 - 2026-12-05 (5) — Su iPhone il video della cartolina non arrivava: WebKit non fa partire un video invisibile
 - 2026-12-05 (6) — Su iPhone il video della cartolina restava fermo e non si salvava: col risparmio energetico parte solo dentro a un tocco
 - 2026-12-05 (7) — Il video della cartolina esce con i fotogrammi del video, fino a 60 al secondo: un disegno per fotogramma, e uno solo
@@ -39395,7 +39400,7 @@ basta.
   con un'altra settimana persa fra le tre prima (il lungo o le ripetute saltati o non fatti), un piano del generatore acceso, e
   **un blocco riscritto con lo scarico e il picco lunghi come prima**: la prova l'ha mostrato, ripianificare a sei settimane da
   una maratona toglieva lo scarico (61 km due settimane prima della gara), perché un blocco corto lo accorcia
-  (`Periodisation.share`). Su un blocco di venti settimane, dall'ottava: 51 km diventano 40, le ultime sei restano identiche.
+  (`Periodisation.share`). Su un blocco di venti settimane, dall'ottava: 51 km diventano 40, le ultime sei restano identiche. *Dal 20/12 non più identiche: il carico riparte con il +10% a settimana, e picco e rifinitura possono uscire più bassi, mai più alti (2026-12-20 (4)).*
 
 **Cosa resta fuori, apposta.**
 
@@ -63405,7 +63410,221 @@ rosa non si leggeva.
 - Restano bianchi i colori fissi: il rosso delle conferme che tolgono, il numero scelto dello storico, i tre bottoni di
   «Com'è adesso?». `GalassiaTest.theFillsAreGlass` lo chiede alla cascata.
 
-## 2026-12-20 (4) — Cartolina: il campo del titolo torna largo, e i pezzi si stringono fino a un quinto
+## 2026-12-20 (4) — I blocchi verso maratona e mezza come li scrive un allenatore: ogni seduta sale a gradini, il lungo al più +10%, uno scarico ogni tre o quattro settimane, le corse facili diverse fra loro
+
+**Cosa non andava.** Luca, 20/12, guardando i piani gara: *«troppo uguali e ripetitivi, non c'è progressione né variazione,
+non sembra un piano di un coach vero»*. Ed era così: la seduta di qualità era la stessa per fase (4×1000 in tutta la base,
+6×1000 in tutta la costruzione, 5×2000 nel picco), il lungo era sempre lo stesso lungo, ogni corsa facile era «Lento · N km»
+uguale alle altre, e lo scarico c'era solo a fine base e a fine costruzione, quindi in un blocco di venti settimane anche sei
+settimane di carico di fila. Prima, chiesto dallo stesso Luca: *«java deve basarsi sulla guida che abbiamo creato»*, la guida
+di allenamento della corsa scritta per il modello che fa i piani. Le regole qui sotto vengono da lì.
+
+**Cosa fa adesso** (`ProgrammeWriter`, `RaceSessions`, `Periodisation`):
+- **Ogni seduta di qualità sale a gradini, e cambia di settimana in settimana.** Nella base salite (6, 8, 10, 12 × 60") e fartlek
+  (6, 8, 10, 12 × 1') a settimane alterne; nella costruzione e nel picco soglia e ripetute a settimane alterne, la soglia
+  4×5' → 3×8' → 4×7' → 3×10' → 2×15' → 3×12' → 2×20', le ripetute 8×400 → 6×800 → 5×1000 → 5×1200 → 4×1600 (il lavoro non
+  scende mai da un gradino al successivo). Un gradino sale solo in una settimana di carico; lo scarico ripete l'ultima seduta
+  con due ripetizioni in meno; nella rifinitura un richiamo più corto, tre gradini sotto. I passi restano scarti sul chilometro
+  secco (soglia +25, ripetute +15, fartlek +20, salite +25 s/km).
+- **I tetti della guida sulla qualità**: la soglia al più il 10% dei km della settimana (almeno 20'), le ripetute l'8% (almeno
+  3 km), e mai più lunga del lungo. Si tolgono ripetizioni, mai sotto due (soglia), tre (ripetute) o quattro.
+- **Il lungo cresce al più del 10%** sul più lungo delle ultime quattro settimane (almeno un km in più), con il tetto di durata
+  della guida, 3 h la maratona e 2 h 30' la mezza; nello scarico all'80% del lungo recente. **Una settimana sì e una no, nella
+  costruzione e nel picco, il lungo chiude a passo gara** (`Workout.RUN_LONG_FINISH`, «Lungo con finale»): maratona 6, 8, 10,
+  12, 14 km, mezza 3, 4, 5, 6, 8 km (meno per chi corre sotto i 40 km a settimana), mai oltre la metà del lungo e mai nello
+  scarico. Non è una seduta dura in più: la seconda fatica della settimana è questa, come dice la guida.
+- **La settimana cresce al più del 10%** su quella di carico prima; dopo uno scarico si riparte dall'ultima settimana di carico,
+  senza salire.
+- **Uno scarico ogni tre o quattro settimane** (`Periodisation.isDeload`): base e costruzione insieme si dividono in cicli il
+  più possibile uguali, di tre o quattro settimane, e lo scarico chiude ogni ciclo (venti settimane di maratona: la 3, la 6, la
+  10 e la 14). Scarica a circa due terzi, come prima.
+- **La rifinitura toglie quello che dice la guida**: rispetto al picco, circa un terzo in meno la prima settimana e quasi la
+  metà la seconda (maratona da 50 km: 73 → 48 → 39 km, poi la settimana della gara; la mezza ne ha una, 54 → 37). `VOLUME_RAMP`
+  del TAPER passa da 0,70 e 0,35 a 0,95 e 0,65 del punto di partenza: prima la prima settimana scendeva già a metà del picco.
+- **Le corse facili non sono tutte uguali** (`RunSession`): con tre corse facili o più quella del giorno dopo il lungo è un
+  **recupero** (15 s/km più piano, al più 45'), con quattro o più anche quella dopo la qualità; per chi corre da 40 km a
+  settimana, nelle settimane di carico di costruzione e picco, quella più lontana dal lungo è un **medio** (pesa 1,4 volte un
+  lento); una chiude con gli **allunghi** (4, 6, 6, 8), la vigilia della qualità quando può. I km si dividono per peso, il lungo
+  in km interi.
+- **La pagina del piano dice la seduta** («Soglia», «Ripetute», «Salite», «Fartlek», «Recupero», «Medio», «Lungo con
+  finale», con il dettaglio: «3 × 8'», «6 × 800 m», «+ 6 allunghi», «gli ultimi 8 km a passo gara»), e la carta di «Inizia»
+  del lungo con finale ha due parti con i loro passi (`PlannedSessionCards`).
+
+**E ripianificare non tiene più identiche le ultime settimane.** Il 29/10 (9) diceva che un blocco riscritto dall'ottava
+settimana teneva le ultime sei uguali; adesso il carico riparte con la regola del +10% dalla settimana di ripresa, quindi
+picco e rifinitura possono uscire un po' più bassi, mai più alti (`TheProgrammeLandsOnTheCalendarTest`).
+
+**Le prove**: `ARaceBlockReadsLikeACoachsTest`, nove regole su blocchi veri (la qualità varia, ogni seduta sale, il lungo e la
+settimana al più +10%, uno scarico ogni tre o quattro settimane, il finale a passo gara, le corse facili diverse, meno volume
+cambia i km e non le sedute, la rifinitura come dice la guida), ognuna vista rossa togliendo la sua regola. Il medio «mai la
+vigilia del lungo» non ha un controllo suo: con tre corse facili un'altra è sempre più lontana, e un filtro che lo chiedeva non
+cambiava niente in nessuna combinazione di giorni (provato su tutte, maratona e mezza, da 5 a 7 giorni); la prova tiene la
+proprietà.
+
+**Cosa non si fa, apposta.**
+- **Niente seconda seduta dura**: la guida ne vuole due da chi corre molto, ma `HARD_DAYS_APART` (due giorni interi fra due
+  dure, regola di Luca) con il lungo non ne lascia il posto; la seconda fatica è il finale del lungo.
+- **Il lungo resta al più il 45% della settimana**, non il 30% della guida: con quattro o cinque corse il 30% farebbe un lungo
+  da 15 km per una maratona. Lo tengono basso il +10% e i tetti di durata.
+- **Livello, età e rischio non sono ancora dati del piano**: la guida dimensiona su questi, il modulo chiede i km, il passo e
+  i giorni. I passi restano scarti sul chilometro secco, non le tabelle VDOT.
+- **L'Hyrox resta com'era**, tranne il +10% a settimana e lo scarico ogni tre o quattro settimane, che valgono per ogni blocco.
+  **Lo scarico vale anche per il piano verso una gara di un'altra distanza** (`PlanWriter.raceFrames`), che conta le fasi
+  con la stessa `Periodisation`: le sue sedute restano quelle di `PlanWriter`.
+- **I numeri sono di Claude, dalla guida**: Davide decide le regole di allenamento, e li rilegge nella PR. Uno da guardare
+  per primo: la vigilia del lungo pesa l'80% di un lento, e con 84 km in sei giorni sono 17 km (con gli allunghi) il sabato
+  prima di un lungo da 29.
+
+## 2026-12-20 (5) — Anche i piani generici di corsa e trail come li scrive un allenatore: le sedute dure salgono a gradini, lo scarico le alleggerisce, il lungo al più +10% e 2 h 30', recupero e medio, il cammina-corri a gradini
+
+**Cosa non andava.** La (4) di oggi ha portato la guida della corsa nei blocchi verso maratona e mezza, ma Luca, mostrando i
+quattro scopi del modulo, ha chiesto la stessa progressione per tutti: migliorare in uno sport, una gara di un'altra distanza, il
+rientro da un infortunio, il rientro a un'attività. In quei piani (`PlanWriter`) la seduta dura girava sul numero della settimana
+con una misura presa dal volume (tre misure in tutto: la soglia 3×8', 3×10' o 4×10'), quindi non saliva a gradini e uno scarico
+poteva correre un tipo diverso dall'ultima settimana di carico; il lungo seguiva solo il volume (in un rientro +17% da una
+settimana all'altra, e fino a 30 km a 5:55, oltre le 2 h 30'); ogni corsa facile era un «Lento», gli allunghi sempre sei, e il
+cammina-corri dopo un infortunio era lo stesso 10×(1'+1') due settimane di fila.
+
+**Cosa fa adesso** (`PlanWriter.coached`, solo corsa e trail):
+- **Le sedute dure girano una settimana dura dopo l'altra** (`RUN_Q1_TURNS`, `RUN_Q2_TURNS`), non sul numero della settimana:
+  una settimana dura è di carico o il test d'inizio, con una seduta dura che non è quella morbida di un rientro. **Ogni tipo sale
+  il suo gradino** sulle scale di `RaceSessions` (soglia 4×5' → 3×8' → 4×7' → 3×10' → 2×15' → 3×12' → 2×20', ripetute 8×400 →
+  6×800 → 5×1000 → 5×1200 → 4×1600, salite 6 → 12, fartlek 6 → 12), solo nella settimana in cui la seduta c'è davvero: nel test
+  d'inizio la prima seduta dura è il test, e non sale. I passi restano quelli di `PlanWriter` (soglia +25, ripetute +10,
+  fartlek +15 s/km sul chilometro secco); i km di una seduta sono riscaldamento e defaticamento più il lavoro.
+- **Lo scarico, lo scarico con il test e la rifinitura ripetono i tipi dell'ultima settimana dura al suo gradino**, con due
+  ripetute in meno, mai sotto due (soglia), tre (ripetute) o quattro (salite e fartlek).
+- **I tetti della guida, gli stessi dei blocchi gara** (`ProgrammeWriter.capped`): la soglia al più il 10% della settimana
+  (almeno 20'), le ripetute l'8% (almeno 3 km), mai più lunga del lungo; si tolgono ripetute fino al minimo.
+- **Il lungo** cresce al più del 10% sul più lungo delle ultime quattro settimane (almeno un km), come nei blocchi
+  (`ProgrammeWriter.LONG_GROWTH`), e non supera le **2 h 30'** al suo passo (`PlanWriter.LONGEST_LONG_MINUTES`), al mezzo km
+  sotto.
+- **Le corse facili sono diverse.** Da sei corse con tre facili, la prima facile (il giorno dopo il lungo) è un **recupero**:
+  15 s/km più piano e al più 45', come nei blocchi. Nelle settimane di carico per migliorare o verso una gara, da 40 km a
+  settimana e con tre corse facili, quella più lontana dal lungo, mai la vigilia, è un **medio**: 1,3 volte un lento e almeno
+  un km sotto il lungo. Gli allunghi vanno sulla prima facile che resta, e **salgono** come nei blocchi (4, 6, 6, 8) nelle
+  settimane di carico che li hanno; nello scarico restano quelli di prima.
+- **Dopo un infortunio il cammina-corri sale di un gradino ogni settimana dolce di carico** (`RUN_WALK_LADDER`): 8×(1'+1'),
+  7×(2'+1'), 6×(3'+1'), 5×(4'+1'), 4×(5'+1'), 3×(8'+1'), 2×(12'+1'); lo scarico ripete il gradino.
+- **Dopo una pausa gli allunghi ci sono dalla prima settimana**, anche senza sedute dure, nelle settimane dispari.
+
+**Le prove**: `AGeneralPlanReadsLikeACoachsTest`, otto regole su piani veri (le sedute dure salgono, lo scarico alleggerisce
+l'ultima settimana di carico, il lungo al più +10% e 2 h 30', i tetti della guida, recupero e medio, gli allunghi che salgono, il
+cammina-corri a gradini, gli allunghi dalla prima settimana dopo una pausa), tutte rosse sul codice di prima e ognuna rossa
+togliendo la sua regola (il lungo due volte: senza il +10% e senza le 2 h 30'). `APlanWritesEveryWeekTest` resta verde: il
+recupero adesso lo scrive anche `PlanWriter`, con le parole dei blocchi.
+
+**Cosa non si fa, apposta.**
+- **Nuoto, cammino, escursione, palestra e ibridi restano come erano**: la guida è della corsa. Il lungo e il cammina-corri di
+  Hyrox e OCR leggono ancora il volume.
+- **«Se fa male, ripeti la settimana» non è automatico.** La nota del cammina-corri lo dice all'atleta, ma il piano non torna
+  indietro da solo quando un check-up segna dolore: è una decisione da prendere con Luca (cosa conta come «fa male», e se il
+  piano si riscrive o propone).
+- **Con due ripetute la soglia non scende nello scarico**: 2×15' resta 2×15', perché sotto due non si va, come nei blocchi.
+- **In un piano di più discipline i giorni li decide `MixedWeeks` dopo**: il medio è scelto sui giorni provvisori, e se
+  `MixedWeeks` li sposta può cadere più vicino al lungo. Le scale salgono anche su una seduta che `MixedWeeks` non tiene.
+- **I numeri sono di Claude, dalla guida e dai blocchi gara**: le regole di allenamento le decide Davide, e le rilegge nella PR.
+  Il primo da guardare: il medio a 1,3 lenti (nei blocchi pesa 1,4), e il recupero già da sei corse.
+
+## 2026-12-20 (6) — La guida della corsa nel prompt del riquadro di «Nuovo piano», e le sedute dure scritte lì fanno il turno del piano
+
+Luca: *«Collega la guida in docs/prodotto/allenamento/ al modello dell'app che scrive e adatta i piani di allenamento. Il nucleo
+(CORE.md) e il modulo della corsa (MODULO-CORSA.md) devono entrare nel suo prompt.»* Dal 09/10 nessun modello scrive le settimane
+di un piano: le scrive Java (`PlanWriter`, `ProgrammeWriter`). Il modello entra in alcune letture, e Luca ha scelto quella del
+riquadro di «Nuovo piano» (`PlanNoteReader`), una chiamata per piano. Il difetto che risolve è del 16/12: *«Ho chiesto nel box
+esplicitamente corsa alterna una settimana soglia e una settimana ripetute, ma non mettere ripetute nel piano»*. La lettura
+capiva solo i giorni, e la frase si perdeva.
+
+- **La guida è in testa al prompt di sistema**, per i piani con corsa o trail (`TrainingGuide.running()`): il nucleo e il modulo
+  così come sono, con una cornice che dice che è riferimento per capire le parole e non il compito. Il formato del piano che la
+  guida descrive (JSON del piano, `rules_applied`, avvisi) non vale per questa risposta. È lo stesso testo per tutti, quindi il
+  fornitore lo tiene in cache.
+- **Un campo nuovo, `runs`**: le sedute dure nominate, nel loro turno, al più quattro, solo i tipi che il piano scrive (soglia,
+  ripetute, fartlek, salite). Si salva in `macro_cycles.athlete_wishes` come `RUNS=THRESHOLD,INTERVALS`, senza migrazione: un
+  tipo che non si conosce più si salta. `PlanWriter.firstHardRun` e `secondHardRun` fanno girare il turno al posto di
+  `RUN_Q1_TURNS` e `RUN_Q2_TURNS`; senza una richiesta il piano è com'era. «Cosa ho capito» e la pagina del piano dicono «Corsa, le
+  sedute dure a turno: Soglia, Ripetute».
+- **Come si legge un turno di due**: la prima seduta dura della settimana gira sul turno, e la seconda è l'altra. In una
+  settimana con due sedute dure ci sono quindi tutte e due, e quella che viene prima si alterna. Il turno conta le settimane
+  dure, come quello del piano (sopra, la (5)): lo scarico ripete l'ultima, e nella settimana del test la prima è il test. Ogni
+  tipo sale il suo gradino come nella (5).
+- **I file si leggono dal classpath**: il `pom.xml` li copia in `guida/`, il `Dockerfile` li porta nell'immagine e
+  `.dockerignore` li lascia passare per nome. Senza di loro l'applicazione non parte, perché un prompt a metà sarebbe peggio di
+  un errore all'avvio.
+- **Il costo**: 8.584 token di istruzioni per un piano con la corsa contro 530 senza, quindi circa 8.050 in più per chiamata.
+  Sono circa 0,08 centesimi di dollaro per piano creato o riproposto, un decimo dalla cache. La risposta resta a 300 token
+  (`docs/prodotto/LIMITI.md`).
+
+**Cosa non si fa, di proposito.**
+
+- **Nei blocchi verso maratona e mezza il turno non si applica**: lì le sedute le sceglie `ProgrammeWriter` sulla gara, e il
+  controller toglie `runs` prima del piano, così «Cosa ho capito» non spunta una regola che non vale.
+- **Solo corsa e trail**: il modulo è della corsa. Nuoto, palestra, Hyrox e gli sport «Altro» non ricevono la guida finché non
+  hanno un modulo loro (`TEMPLATE-MODULO.md`), e un piano senza corsa non paga i token.
+- **La guida non va nella chat, in «Me la scrive Myono» della corsa e in «Ripianifica la settimana»**: Luca ha scelto il riquadro
+  del piano. Le altre tre superfici restano com'erano, e metterla lì è una decisione con il suo costo, a ogni domanda per la chat.
+
+## 2026-12-21 (1) — Un referto non toglie più una zona dalle schede, e gli esercizi nominati li legge anche il server
+
+Luca, 21/12, sulle tre schede di palestra di un piano (Spalle e braccia, Schiena e braccia, Parte alta e addome): *«Non mette
+gambe dicendo che finché non ho il via libera del medico, ma non c'è nessun luogo dove dare il via libera, e comunque non esiste
+quella meccanica. Avevo chiesto espressamente leg curl, adduzioni e abduzioni. Non va bene.»* Il perché della scheda diceva:
+«Visto il referto della risonanza al ginocchio destro del 16 novembre, questa scheda non carica le gambe finché non hai il via
+libera».
+
+**La causa, in due parti.** La prima è nel testo che accompagna i referti in ogni prompt (`ReportFacts.INSTRUCTIONS`): diceva di
+tenerli SEMPRE presenti e di «lasciar decidere il medico o il fisioterapista». Il coach delle schede l'ha letto come «aspetta il
+medico» e ha tolto le gambe da tutta la settimana. Il catalogo non le aveva tolte: leg curl, adduttori e abduttori sono lavoro
+leggero e guidato, e per un ginocchio senza un dolore aperto da 6 in su restano permessi. La seconda: «gli esercizi chiesti ci
+sono per forza» (04/12) si fidava del coach. Il controllo del server cerca gli esercizi che il coach scrive in `wanted`, e il
+coach, convinto di proteggere il ginocchio, non li aveva scritti. Nel registro di quella notte non c'è né un esercizio chiesto
+rifiutato né una richiesta di aggiungerne uno: per il server nessuno li aveva chiesti.
+
+- **Un referto non sospende mai la sua zona** (`ReportFacts.INSTRUCTIONS`, per ogni superficie che lo riceve): l'app non ha un via
+  libera da dare, e quello che l'atleta non deve fare lo toglie già il server (i dolori aperti e gli infortuni). La zona si allena
+  con controllo, esercizi guidati e sorretti e niente di pesante, gli esercizi chiesti restano, e mai «finché il medico non dice».
+  La frase «lascia decidere il medico» è diventata «cosa vuol dire per te lo chiedi al medico o al fisioterapista».
+- **Gli esercizi nominati li legge anche il server** (`ExerciseCatalog.namedIn`, `GymCardCheck.withNamed`): nelle parole
+  dell'atleta cerca i nomi del catalogo e li aggiunge a quelli che il coach ha letto, prima dei controlli di sempre (richiamare il
+  coach, poi metterli Java). «Leg curl» vuol dire ogni leg curl: se la scheda ne ha già uno va bene, altrimenti entra il primo che
+  l'atleta può fare dove si allena.
+- **Come legge, per non sbagliare**: un nome di due parole o più vale ovunque; una parola sola solo se è il nome intero di un
+  esercizio e la voce dell'elenco è corta («affondi», non «vorrei fare anche un po' di plank alla fine»). Una frase con un rifiuto
+  («niente squat e affondi») non nomina niente, e gli esercizi di condizionamento non si leggono mai: «corsa» nel riquadro del piano
+  è una corsa, non un tapis roulant in palestra. Un esercizio che l'atleta ha rifiutato, o che per lui non è permesso, non entra
+  (il secondo resta nel registro).
+- **Un nome in più nel catalogo**: «adduzioni» per la adductor machine, come «abduzioni» per la abductor.
+
+**Cosa non si fa, di proposito.** Una parola sola dentro una frase lunga non si legge: rischierebbe di mettere in scheda un esercizio
+che l'atleta ha solo nominato. Lì resta il coach con `wanted`. Le parti del corpo nominate senza un esercizio («più glutei») restano
+del coach (`zones` e le regole di Davide): sono una richiesta, non un nome. Le regole di Davide sul lavoro vicino a un infortunio
+(`GymRules`, I) non cambiano.
+
+## 2026-12-21 (2) — «Scegli la scheda»: «Palestra libera» solo da «Avvia un'attività», le sagome dei muscoli su ogni scheda salvata e nella scheda aperta, e gli esercizi della scheda aperta più ariosi
+
+Luca, con la cattura di «Scegli la scheda» aperta dal menu «Schede palestra» e «Palestra libera» barrata: *«Queste non deve
+esserci qua ma solo in avvia allenamento. Ogni scheda memorizzata deve mostrare silouette dei muscoli allenati facendola tutta,
+idem aprendola e la scheda quando la apri è troppo compressa verticalmente ingrandisci icone font e dai più aria al tutto»*, poi,
+con l'elenco degli esercizi della scheda aperta cerchiato: *«Intendo questa vista»*.
+
+- **«Palestra libera» c'è solo da «Avvia un'attività»** (la tessera della palestra, `?sport=STRENGTH`, e «Inizia l'attività» della
+  Home). Dal menu «Schede palestra» (`?schede=palestra`, `StartChoice.Scope.GYM`) la pagina è l'elenco delle schede e basta.
+- **Ogni scheda di palestra salvata ha le sue sagome**, fronte e retro, a destra della carta: i disegni delle anteprime della Home,
+  alti 64 punti. Le calcola `MuscleWork.ofPlan` con la regola dell'allenamento (16/12: le ripetizioni, non i chili): ogni serie
+  della scheda conta le ripetizioni previste («8-10» conta 8), il doppio con un lato alla volta, i muscoli principali pieni e gli
+  aiutanti a metà, un esercizio scritto a mano sul gruppo scelto per lui, uno a tempo o a metri niente. Una scheda senza niente da
+  mettere su un muscolo non ha le sagome. Solo Java, nessuna chiamata al modello.
+- **La scheda aperta ha la mappa sotto gli esercizi** («Cosa alleni con questa scheda»: le due sagome, la scala, i gruppi con la
+  quota): sotto e non sopra perché aprendo una scheda la prima cosa sono gli esercizi, e la mappa intera è alta quasi uno schermo.
+  Senza i chili e senza il tonnellaggio, che una scheda non ha ancora fatto, e senza la vista grande al tocco.
+- **Gli esercizi della scheda aperta, in lettura, sono righe da 64 punti** con la miniatura da 40, il nome a 17 e le serie a 15. Le
+  righe strette del 04/12 (28 punti, miniatura da 24) restano dove la scheda si scrive: la creazione e «Modifica».
+
+**Cosa non si fa, apposta.** Le schede degli altri sport (CrossFit, Hyrox, corsa) non hanno le sagome: Luca ha parlato della
+palestra, e i blocchi di una scheda non sono un allenamento fatto. Le sagome di ogni carta si calcolano a ogni apertura della
+pagina, dalle schede già lette per l'elenco e dal catalogo in memoria: in più c'è solo la lettura del profilo, per la sagoma
+femminile o maschile.
+## 2026-12-20 (7) — Cartolina: il campo del titolo torna largo, e i pezzi si stringono fino a un quinto
 
 **Cosa c'era.** Luca, 20/12, con la cattura del campo che mostrava «‹800» di «4x800»: *«Il box del titolo è troppo piccolo,
 inoltre gli elementi sono ridimensionabili fino a un certo punto poi si blocca, devono poter essere messi anche più piccoli»*.
@@ -63422,7 +63641,7 @@ numeri, sagome) non scendevano sotto 0,5 della loro misura, con due dita e con l
 **Cosa non si fa.** Le due classi non si rinominano: il nome del feed e il campo restano `story-name`, separati dal
 contenitore.
 
-## 2026-12-21 (1) — La condizione: le ripetute al passo dei giri veloci, la corsa pesa almeno metà di un'ora dura, la palestra contata a serie non arriva al tetto; toccando l'anello, cosa ha considerato, a parole
+## 2026-12-21 (3) — La condizione: le ripetute al passo dei giri veloci, la corsa pesa almeno metà di un'ora dura, la palestra contata a serie non arriva al tetto; toccando l'anello, cosa ha considerato, a parole
 
 **Cosa c'era.** Luca, 20/12, con la Home a 65: *«La corsa abbassa troppo poco la condizione. Ero tipo a 74 e arrivo a 65,
 mentre la palestra la abbassa troppo [...] Ho fatto ripetute, ho fatto una corsa pesante e deve scendere di più. Tolto quello,
@@ -63448,7 +63667,7 @@ a 65 punti. E la «?» diceva sonno, check-up, passi e dolori, ma non gli allena
 recupero non cambia (da 10 a 100 in 48 ore per l'atleta di riferimento). Con il battito o con lo sforzo detto il costo resta
 quello: se lì le ripetute pesano poco, è un'altra correzione. Senza script il foglio non si apre (l'anello resta un anello).
 
-## 2026-12-21 (2) — Il battito medio dalla serie: una corsa di Garmin da Salute non si legge più dal passo medio
+## 2026-12-21 (4) — Il battito medio dalla serie: una corsa di Garmin da Salute non si legge più dal passo medio
 
 **Cosa non andava.** Luca, il 21/12, con le ripetute di ieri: *«Parla di fondo lento ma porcoddio ho fatto le ripetute!! Perché
 non c'è il grafico del passo? Perché non indica la bpm media se ha il battito?»*. Garmin Connect scrive in Salute il battito come
@@ -63466,7 +63685,7 @@ server li chiede di nuovo al telefono alla lettura dopo, finché la media non c'
 (2026-12-17 (6)), e un punto non è un grafico; il passo vero, i giri e le ripetute sono nel `.FIT` o negli screen di Garmin
 Connect, che Myono legge già. Il coach legge ancora il passo medio come passo della seduta: con il battito ora sa che era dura.
 
-## 2026-12-21 (3) — Passo e cadenza a blocchi del telefono via dai grafici, con un avviso che chiede gli screen
+## 2026-12-21 (5) — Passo e cadenza a blocchi del telefono via dai grafici, con un avviso che chiede gli screen
 
 **Cosa non andava.** Luca, sulla corsa di ieri: *«la cadenza è sbagliata, ho un picco di 205 bpm e in app il massimo è di 140, con
 minuti interi a cadenza sotto i 100»*. Garmin Connect in Salute non scrive la cadenza: scrive i passi a blocchi di qualche

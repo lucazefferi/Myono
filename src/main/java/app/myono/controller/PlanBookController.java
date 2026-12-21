@@ -547,9 +547,13 @@ public class PlanBookController {
                 : raceGoal == RaceGoal.HYROX ? List.of(SportType.RUNNING, SportType.STRENGTH, SportType.HYROX)
                 : raceGoal != null ? List.of(SportType.RUNNING, SportType.STRENGTH)
                 : discipline == null ? List.of() : List.of(discipline);
-        app.myono.service.PlanNoteReader.Read note = noteReader == null || draft.note() == null || draft.note().isBlank()
+        app.myono.service.PlanNoteReader.Read read = noteReader == null || draft.note() == null || draft.note().isBlank()
                 ? new app.myono.service.PlanNoteReader.Read(app.myono.dto.PlanWishes.NONE, null)
                 : noteReader.read(userId, planSports, draft.note());
+        // A race block writes its hard runs phase by phase (ProgrammeWriter): the turn asked in the box is not kept there, so
+        // «Cosa ho capito» never ticks a rule the plan does not follow (20/12).
+        app.myono.service.PlanNoteReader.Read note = raceGoal == null ? read
+                : new app.myono.service.PlanNoteReader.Read(read.wishes().withoutRuns(), read.errorKey());
         java.util.Set<java.time.DayOfWeek> allOff = java.util.EnumSet.noneOf(java.time.DayOfWeek.class);
         allOff.addAll(off);
         allOff.addAll(note.wishes().off());
@@ -1285,10 +1289,24 @@ public class PlanBookController {
      * Una regola che il piano ha preso dal riquadro di «Nuovo piano» (05/11), come la frase sotto «Piano creato» la dice: la
      * chiave ({@code trainingPlan.note.rule.*}), il giorno già scritto nella lingua dell'atleta, e la chiave della
      * disciplina quando c'è. Nel flash, quindi serializzabile.
+     *
+     * @param kinds the keys of the hard runs of the turn asked in the box ({@code run.write.kind.*}), in their order; empty
+     *              for every other rule
      */
-    public record PlanNoteSaid(String key, String day, String sportKey) implements Serializable {
+    public record PlanNoteSaid(String key, String day, String sportKey, List<String> kinds) implements Serializable {
 
-        /** Le regole nell'ordine dei giorni: i giorni «no», poi le discipline, poi i giorni senza sedute dure, poi i «mai». */
+        public PlanNoteSaid {
+            kinds = kinds == null ? List.of() : List.copyOf(kinds);
+        }
+
+        public PlanNoteSaid(String key, String day, String sportKey) {
+            this(key, day, sportKey, List.of());
+        }
+
+        /**
+         * Le regole nell'ordine dei giorni: i giorni «no», poi le discipline, poi i giorni senza sedute dure, poi i «mai»; in
+         * fondo il turno delle sedute dure di corsa, quando c'è.
+         */
         static List<PlanNoteSaid> of(app.myono.dto.PlanWishes wishes, Locale locale) {
             List<PlanNoteSaid> said = new ArrayList<>();
             for (java.time.DayOfWeek day : java.time.DayOfWeek.values()) {
@@ -1307,6 +1325,10 @@ public class PlanBookController {
                     said.add(new PlanNoteSaid("trainingPlan.note.rule.never", dayName(day, locale),
                             "sport." + sport.name().toLowerCase(Locale.ROOT)));
                 }
+            }
+            if (!wishes.runs().isEmpty()) {
+                said.add(new PlanNoteSaid("trainingPlan.note.rule.runs", null, null,
+                        wishes.runs().stream().map(run -> "run.write.kind." + run.name()).toList()));
             }
             return List.copyOf(said);
         }

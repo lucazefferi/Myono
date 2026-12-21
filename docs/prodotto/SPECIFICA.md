@@ -364,10 +364,29 @@ informativo senza vendor lock-in.
 > **[v4.800] (2026-12-16)** **I bottoni pieni sono vetro lucido e liscio**, con il riflesso netto sulla metà alta, in Bento e in
 > Galassia - *nella v4.552 il vetro aveva bagliori ad angolo e sembrava bombato* (`docs/DECISIONI.md`, 2026-12-16 (3)).
 
+> **[v4.833] (2026-12-20)** **Il blocco verso una maratona o una mezza sale come lo scrive un allenatore**: la seduta di
+> qualità cambia ogni settimana e sale a gradini (salite e fartlek nella base, soglia e ripetute nella costruzione e nel picco,
+> 3×8' → 4×7' → 3×10'…), il lungo cresce al più del 10% e una settimana sì e una no chiude a passo gara («Lungo con finale»),
+> la settimana cresce al più del 10%, uno scarico chiude ogni ciclo di tre o quattro settimane (anche nei blocchi di Hyrox e
+> verso una gara di un'altra distanza), e le corse facili sono recupero,
+> medio, allunghi o lento. La pagina del piano dice la seduta e il suo dettaglio. *Fino alla v4.832 la qualità era la stessa
+> per fase, ogni corsa facile un «Lento», e lo scarico solo a fine base e a fine costruzione* (`docs/DECISIONI.md`,
+> 2026-12-20 (4)).
+
+> **[v4.834] (2026-12-20)** **Anche i piani di corsa e trail per migliorare, verso una gara di un'altra distanza e di rientro
+> salgono come li scrive un allenatore**: soglia, ripetute, fartlek e salite girano una settimana dura dopo l'altra e ognuna
+> sale il suo gradino (soglia 4×5' → 3×8' → 4×7'…, ripetute 8×400 → 6×800 → 5×1000…), con i tetti della guida; lo scarico
+> ripete le sedute dell'ultima settimana di carico con due ripetute in meno; il lungo cresce al più del 10% e non supera le
+> 2 h 30'; da sei corse il lento dopo il lungo è un **recupero**, da 40 km a settimana uno è un **medio**; gli allunghi salgono
+> (4, 6, 6, 8); dopo un infortunio il cammina-corri sale di un gradino ogni settimana (8×(1'+1') → 7×(2'+1') → …); dopo una
+> pausa gli allunghi ci sono dalla prima settimana. *Fino alla v4.833 la seduta dura girava sul numero della settimana con
+> una misura presa dal volume, e il lungo seguiva solo il volume.* Nuoto, cammino, escursione, palestra e ibridi restano come
+> erano (`docs/DECISIONI.md`, 2026-12-20 (5)).
+
 > **[v4.799] (2026-12-16)** **La corsa di un piano varia di settimana in settimana**: la seduta dura gira fra soglia, ripetute e
 > fartlek, la seconda (da quattro corse) fra ripetute, salite e soglia, mai uguale alla prima della stessa settimana, e una
-> settimana sì e una no il primo lento chiude con sei allunghi - *fino alla v4.798 la prima dura era sempre la soglia e le
-> ripetute arrivavano solo da quattro corse*. **E il WOD non sta il giorno dopo la palestra pesante di busto**, come le
+> settimana sì e una no il primo lento chiude con sei allunghi *(dalla v4.834 4, 6, 6, 8, e la seduta dura sale a gradini)*
+> - *fino alla v4.798 la prima dura era sempre la soglia e le ripetute arrivavano solo da quattro corse*. **E il WOD non sta il giorno dopo la palestra pesante di busto**, come le
 > ripetute non stanno dopo quella di gambe (`docs/DECISIONI.md`, 2026-12-16 (2)).
 
 > **[v4.798] (2026-12-16)** **In «Nuovo piano» i km della settimana più carica sono un passo loro**, con la domanda come titolo,
@@ -818,9 +837,9 @@ informativo senza vendor lock-in.
   > piene le passate, segnata quella di adesso), e la settimana in tre caselle, palestre, corse e km (`ProgrammeService.glance`).
   > Il «+» di un giorno libero sta al posto del cerchio. Il mese resta una carta sua sulla pagina
   > di un piano (`docs/DECISIONI.md`, 2026-12-19 (6)).
-  > **[v4.833] (2026-12-20)** **Cartolina**: il campo del titolo è largo quanto il vassoio (lo stringeva a 68 pixel una regola
+  > **[v4.838] (2026-12-20)** **Cartolina**: il campo del titolo è largo quanto il vassoio (lo stringeva a 68 pixel una regola
   > delle storie del feed), e titolo, numeri e sagome si stringono fino a un quinto della loro misura, non più a metà
-  > (`docs/DECISIONI.md`, 2026-12-20 (4)).
+  > (`docs/DECISIONI.md`, 2026-12-20 (7)).
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
   cache-ate 15 minuti (§8.5); la cache è invalidata al completamento di ogni import, e dal 29/10 anche a un check-up,
   ai passi e al sonno arrivati dal telefono, a un pasto e agli obiettivi dei pasti [v4.299].
@@ -837,22 +856,22 @@ informativo senza vendor lock-in.
 > giornata è ancora quella che la carta mostrava; scelto, la carta non torna finché i fatti non cambiano. Finché «Come va?»
 > chiede un dolore la carta non c'è: arriva detto il numero. La carta arriva dopo la pagina, e senza script non c'è. `docs/DECISIONI.md`, 2026-10-29 (8); `docs/lavoro/SETTIMANA-ADATTIVA.md` §3 e §5.
 
-> **[v4.834] (2026-12-21)** **Toccando l'anello della condizione si apre «Cosa ho considerato»**: gli allenamenti degli
+> **[v4.839] (2026-12-21)** **Toccando l'anello della condizione si apre «Cosa ho considerato»**: gli allenamenti degli
 > ultimi quattro giorni con quanto hanno pesato e quanto pesano ancora, poi sonno, check-up, passi e dolori, a parole e senza
 > numeri. E il costo di un allenamento cambia in tre punti: le ripetute al passo dei giri veloci, una corsa letta dal passo
-> almeno metà di un'ora dura, la palestra contata a serie al più un'ora dura (`docs/DECISIONI.md`, 2026-12-21 (1)).
+> almeno metà di un'ora dura, la palestra contata a serie al più un'ora dura (`docs/DECISIONI.md`, 2026-12-21 (3)).
 
-> **[v4.835] (2026-12-21)** **Un allenamento dal telefono con il battito solo nella serie ne prende la media**: Garmin Connect
+> **[v4.840] (2026-12-21)** **Un allenamento dal telefono con il battito solo nella serie ne prende la media**: Garmin Connect
 > scrive in Salute il battito come letture e non sull'allenamento, e la pagina non diceva la media. Ora la media, il massimo e il
 > carico vengono dalla serie, e la condizione e il coach leggono quell'allenamento dal battito; quelli già salvati il telefono li
-> rimanda alla lettura dopo (`docs/DECISIONI.md`, 2026-12-21 (2)).
+> rimanda alla lettura dopo (`docs/DECISIONI.md`, 2026-12-21 (4)).
 
-> **[v4.836] (2026-12-21)** **Passo, cadenza e potenza a blocchi del telefono non si disegnano, e la carta «Grafici» lo dice con un
+> **[v4.841] (2026-12-21)** **Passo, cadenza e potenza a blocchi del telefono non si disegnano, e la carta «Grafici» lo dice con un
 > avviso grande**: «Non vedi i grafici della tua sessione?», con «Carica gli screen», che apre il caricamento di quell'allenamento.
 > Garmin li scrive in Salute a blocchi di minuti, e la media di un blocco non è un grafico: il picco di 205 non c'era, e il primo e
 > l'ultimo blocco comprendevano il tempo da fermo. L'avviso c'è quando la serie è del solo telefono (non sulla palestra) e quando
 > non c'è nessuna serie. Il battito resta. E «Tempo effettivo» sta in fondo alla pagina, sopra «Elimina attività»
-> (`docs/DECISIONI.md`, 2026-12-21 (3)).
+> (`docs/DECISIONI.md`, 2026-12-21 (5)).
 
 > **[v4.663] (2026-12-01)** **Un dolore aperto toglie alla condizione 3 punti per ogni grado**, fuori dal tetto dei 30 che
 > vale per sonno, check-up, passi e infortunio: un dolore a 8 toglie 24 punti, uno a 10 ne toglie 30; anche un dolore lieve, 1
@@ -1855,6 +1874,15 @@ informativo senza vendor lock-in.
 > l'atleta aspetta (la schermata d'attesa del piano), si vedono sotto le settimane con le righe della scheda salvata, e il sì salva
 > quelle viste; corsa, trail, Hyrox e CrossFit hanno una scheda per tipo di seduta con i loro blocchi. Sopra, «Cosa ho capito» dal
 > riquadro (`docs/DECISIONI.md`, 2026-12-16 (10)).
+> **[v4.836] (2026-12-21)** **Un referto non toglie più una zona dalle schede di palestra, e gli esercizi chiesti ci sono anche
+> quando il coach non li legge**: una scheda non esce più «senza gambe finché non hai il via libera» (un via libera nell'app non c'è),
+> e «leg curl, adduzioni e abduzioni» scritti dall'atleta il server li riconosce da sé nel catalogo e li mette (`docs/DECISIONI.md`,
+> 2026-12-21 (1)).
+> **[v4.835] (2026-12-20)** **Il riquadro di «Nuovo piano» capisce le sedute dure della corsa**: «alterna una settimana soglia e
+> una ripetute» fa girare il piano solo su soglia e ripetute, nell'ordine scritto, e «Cosa ho capito» lo spunta («Corsa, le sedute
+> dure a turno: Soglia, Ripetute»). Vale per corsa e trail, fuori dai blocchi verso maratona e mezza, che hanno le sedute della
+> gara; fino ad allora la frase si perdeva e il piano scriveva i suoi tipi. Per leggerla, il modello ha nel prompt la guida
+> dell'allenamento (`docs/prodotto/allenamento/CORE.md` e `MODULO-CORSA.md`; `docs/DECISIONI.md`, 2026-12-20 (6)).
 > **[v4.806] (2026-12-16)** **Il riquadro di «Nuovo piano» capisce «mai»**: «Domenica mai palestra» tiene la domenica come giorno
 > d'allenamento senza la palestra; fino ad allora la frase si perdeva e la palestra ci cadeva lo stesso (`docs/DECISIONI.md`,
 > 2026-12-16 (9)).
@@ -2573,6 +2601,10 @@ informativo senza vendor lock-in.
   scrivono come in una scheda. Valgono le regole di «Esegui»: un allenamento aperto per volta, la chiusura da sola dopo due ore,
   lo storico, il riepilogo del coach. La palestra in programma quel giorno la chiude l'allenamento finito, per giorno e
   disciplina, come ogni allenamento di palestra.
+  > **[v4.837] (2026-12-21)** «Palestra libera» c'è solo da «Avvia un'attività» (la tessera della palestra e «Inizia l'attività»
+  > della Home): dal menu «Schede palestra» la pagina è l'elenco delle schede. Ogni scheda di palestra salvata ha a destra le
+  > sagome dei muscoli che allena fatta tutta, e la scheda aperta la mappa sotto gli esercizi, senza chili; gli esercizi della
+  > scheda aperta, in lettura, sono righe più alte, con la miniatura più grande (`docs/DECISIONI.md`, 2026-12-21 (2)).
   > **[v4.557] (2026-11-14)** Nuova: fino al 14/11 il tracker partiva solo da una scheda. È una seduta con `plan_id` nullo, senza
   > migrazione; nel tracker niente «Memorizza per prossime sedute» né il segno «Aggiunto» (`docs/DECISIONI.md`, 2026-11-14 (5)).
 - **«Fine allenamento»: la seduta diventa una scheda.** A «Termina», una palestra libera con almeno un esercizio da tenere
@@ -5591,7 +5623,7 @@ feature mappa): aggiungerli dopo è una migrazione additiva banale.
 
 > **[v4.814] (2026-12-17)** ~~Velocità, cadenza e potenza che il telefono legge a blocchi di minuti si salvano come un punto per
 > blocco, il valore del blocco, e non si buttano più (`activities.series_phone_blocks`, V296; DECISIONI 2026-12-17 (3)).~~ *Dalla
-> v4.787 alla v4.813 non si salvavano affatto, e una corsa da Salute aveva il solo battito.* **Sostituita dalla v4.836**: dal
+> v4.787 alla v4.813 non si salvavano affatto, e una corsa da Salute aveva il solo battito.* **Sostituita dalla v4.841**: dal
 > 21/12 non si salvano di nuovo, e quelle salvate non si disegnano.
 
 > **[v4.812] (2026-12-17)** Il terzo caso: il battito che il telefono legge da Salute o Health Connect, da solo

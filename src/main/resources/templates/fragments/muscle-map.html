@@ -22,16 +22,7 @@
     <!--/* The figures open the large view (13/12, Luca: «E metti grande al tocco»); without script ?mappa sends it open. */-->
     <a class="muscle-map-figures" href="?mappa#muscoli" data-sheet-open="muscoli"
        th:attr="aria-label=#{musclemap.open}">
-        <figure class="muscle-map-figure" th:each="view : ${ {'front', 'back'} }"
-                th:with="side=${view == 'front'} ? #{musclemap.front} : #{musclemap.back},
-                         picture=@{${map.image(view, false)}}, w=${map.width(view, false)}, h=${map.height(view, false)}">
-            <svg role="img" xmlns="http://www.w3.org/2000/svg"
-                 th:attr="viewBox='0 0 ' + ${w} + ' ' + ${h}, aria-label=#{musclemap.figureLabel(${side})}">
-                <image x="0" y="0" th:attr="href=${picture}, width=${w}, height=${h}"/>
-                <path th:each="shape : ${map.shapes(view, false)}" th:attr="d=${shape.path()}, fill=${shape.colour()}"/>
-            </svg>
-            <figcaption th:text="${side}">Fronte</figcaption>
-        </figure>
+        <th:block th:replace="~{fragments/muscle-map :: figures(${map})}"></th:block>
     </a>
     <div class="muscle-map-scale" aria-hidden="true">
         <span th:text="#{musclemap.less}">meno</span><span class="muscle-map-bar"></span><span th:text="#{musclemap.more}">più</span>
@@ -52,6 +43,39 @@
         </details>
     </th:block>
     <dialog th:replace="~{fragments/muscle-map :: sheet(${map})}"></dialog>
+</section>
+
+<!--/* The two flat figures, front and back, with the groups in their colours. */-->
+<th:block th:fragment="figures(map)">
+        <figure class="muscle-map-figure" th:each="view : ${ {'front', 'back'} }"
+                th:with="side=${view == 'front'} ? #{musclemap.front} : #{musclemap.back},
+                         picture=@{${map.image(view, false)}}, w=${map.width(view, false)}, h=${map.height(view, false)}">
+            <svg role="img" xmlns="http://www.w3.org/2000/svg"
+                 th:attr="viewBox='0 0 ' + ${w} + ' ' + ${h}, aria-label=#{musclemap.figureLabel(${side})}">
+                <image x="0" y="0" th:attr="href=${picture}, width=${w}, height=${h}"/>
+                <path th:each="shape : ${map.shapes(view, false)}" th:attr="d=${shape.path()}, fill=${shape.colour()}"/>
+            </svg>
+            <figcaption th:text="${side}">Fronte</figcaption>
+        </figure>
+</th:block>
+
+<!--/* A saved gym card, done whole (21/12, Luca: «Ogni scheda memorizzata deve mostrare silouette dei muscoli allenati
+     facendola tutta, idem aprendola»): the same figures and the groups by share, without kg - a card has no tonnage yet. */-->
+<section th:fragment="plan(map)" class="card muscle-map is-plan">
+    <div class="muscle-map-head">
+        <p class="eyebrow muscle-map-eyebrow" th:text="#{musclemap.eyebrow.plan}">Cosa alleni con questa scheda</p>
+    </div>
+    <div class="muscle-map-figures">
+        <th:block th:replace="~{fragments/muscle-map :: figures(${map})}"></th:block>
+    </div>
+    <div class="muscle-map-scale" aria-hidden="true">
+        <span th:text="#{musclemap.less}">meno</span><span class="muscle-map-bar"></span><span th:text="#{musclemap.more}">più</span>
+    </div>
+    <ul class="muscle-map-list">
+        <th:block th:each="group : ${map.top(6)}">
+            <li th:replace="~{fragments/muscle-map :: row(${group})}"></li>
+        </th:block>
+    </ul>
 </section>
 
 <!--/* THE LARGE VIEW (13/12, Luca: «Grande deve essere anatomica più dettagliata striata»): the sheet from the bottom, the

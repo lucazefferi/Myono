@@ -201,8 +201,9 @@
                     th:with="named=${catalogueDays?.get(day.day())}">
                     <span class="programme-weekday"
                           th:text="${day.label(#locale)}">Mon 14</span>
+                    <!--/* The session's name in a marathon or half block (20/12), the kind of day everywhere else. */-->
                     <span class="programme-what"
-                          th:with="key=${'programme.kind.' + day.kind().messageSuffix()}"
+                          th:with="key=${day.hasSession() ? day.sessionKey() : 'programme.kind.' + day.kind().messageSuffix()}"
                           th:text="${#messages.msg(key)}">Long run</span>
                     <!--/*
                       I numeri, e mai una frase gia' scritta. Tre forme sole: le ripetute, i
@@ -216,11 +217,21 @@
                          scheletro - due descrizioni della stessa seduta si contraddirebbero. named e' nullo per ogni altra giornata e per ogni altra gara. */-->
                     <span class="programme-detail" th:if="${named != null}" th:text="${named}">Corsa e slitte · 50' · 4,2 km</span>
                     <th:block th:if="${named == null}">
-                    <span class="programme-detail" th:if="${day.hasIntervals()}"
+                    <span class="programme-detail" th:if="${day.detail() == 'reps'}"
                           th:text="#{programme.detail.reps(${day.reps()}, ${day.repMetres()}, ${day.pace()}, ${day.recoverySec()})}">
                         6&#215;1000 m @ 4:15 · rec 90&#8243;
                     </span>
-                    <span class="programme-detail" th:if="${!day.hasIntervals() and day.hasKm()}"
+                    <span class="programme-detail" th:if="${day.detail() == 'threshold'}"
+                          th:text="#{programme.detail.threshold(${day.reps()}, ${day.repMinutes()}, ${day.pace()}, ${day.recoverySec()})}">3&#215;10' @ 4:40 · rec 120&#8243;</span>
+                    <span class="programme-detail" th:if="${day.detail() == 'fartlek'}"
+                          th:text="#{programme.detail.fartlek(${day.reps()}, ${day.pace()})}">8&#215;1' @ 4:35 · 1' facile</span>
+                    <span class="programme-detail" th:if="${day.detail() == 'hills'}"
+                          th:text="#{programme.detail.hills(${day.reps()})}">8&#215;60&#8243; in salita</span>
+                    <span class="programme-detail" th:if="${day.detail() == 'strides'}"
+                          th:text="#{programme.detail.strides(${day.km()}, ${day.pace()}, ${day.reps()})}">8 km @ 6:00 · 6 allunghi</span>
+                    <span class="programme-detail" th:if="${day.detail() == 'finish'}"
+                          th:text="#{programme.detail.finish(${day.km()}, ${day.pace()}, ${day.finishKm()}, ${day.finishPace()})}">24 km @ 6:10 · ultimi 8 km @ 5:25</span>
+                    <span class="programme-detail" th:if="${day.detail() == 'km'}"
                           th:text="#{programme.detail.km(${day.km()}, ${day.pace()})}">18 km @ 5:40</span>
                     <span class="programme-detail" th:if="${day.hasMinutes()}"
                           th:text="#{programme.detail.minutes(${day.minutes()})}">45 min</span>

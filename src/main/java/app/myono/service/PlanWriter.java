@@ -15,6 +15,7 @@ import java.util.Locale;
 import java.util.Set;
 
 import app.myono.dto.CycleWeek;
+import app.myono.dto.PlanWishes;
 import app.myono.model.CyclePhase;
 import app.myono.model.PlanPurpose;
 import app.myono.model.SessionKind;
@@ -96,23 +97,21 @@ public final class PlanWriter {
     static final int PROGRESSIVE_END_OFFSET = 55;
     /** The fast minute of a fartlek: a little quicker than the threshold (16/12). */
     static final int FARTLEK_OFFSET = 15;
-    /** How many fast minutes in a fartlek, and how many hill repeats, by level. */
-    static final int[] FARTLEK_REPS = {8, 10, 12};
-    static final int[] HILL_REPS = {6, 8, 10};
-    /** The threshold by level: repeats and minutes each. */
-    static final int[][] THRESHOLD_TABLE = {{3, 8}, {3, 10}, {4, 10}};
 
     /**
-     * The kilometres of a hard run of the rotation: those of the threshold at that level, so the fartlek and the hills
-     * (whose warm-up, easy minutes and downhills are running too) do not make a week shorter than the one before (16/12).
+     * The long run of a running plan never lasts longer than this at its pace (20/12, the running guide); it grows like a
+     * race block's, {@link ProgrammeWriter#LONG_GROWTH} over the longest of the last four weeks.
      */
-    static BigDecimal qualityKm(Spec spec, int level) {
-        int[] row = THRESHOLD_TABLE[level];
-        return km(4 + row[0] * row[1] * 60.0 / (spec.flatPace() + THRESHOLD_OFFSET), 4, 20);
-    }
+    static final int LONGEST_LONG_MINUTES = 150;
 
-    /** The strides after an easy run. */
-    static final int STRIDES = 6;
+    /** A medium-long run weighs this many easy runs, below the long one (20/12, the guide). */
+    static final double MEDIUM_SHARE = 1.3;
+
+    /**
+     * The run-walk of a return from an injury, one rung each gentle loading week (20/12): minutes of running, of walking,
+     * reps. Until then the rung followed the week's volume alone, so the first two weeks were the same 10×(1'+1').
+     */
+    static final int[][] RUN_WALK_LADDER = {{8, 1, 1}, {7, 2, 1}, {6, 3, 1}, {5, 4, 1}, {4, 5, 1}, {3, 8, 1}, {2, 12, 1}};
 
     /**
      * I cento metri in vasca di chi non li ha detti (DA-FARE §60): lo stesso ripiego dei modelli delle schede
@@ -255,14 +254,18 @@ public final class PlanWriter {
      * @param tested le settimane (il loro lunedì) in cui il test di uno sport del piano c'è già stato, prima di
      *               {@code writeFrom} o con un risultato: riscrivere quella settimana non lo rimette ({@link #roles})
      * @param levels il livello dichiarato nel nuoto, nell'Hyrox, nel CrossFit e nell'OCR (DA-FARE §60); mai null
+     * @param hardRuns the hard runs the athlete asked for in the plan's box, in their turn ({@link #hardRunsOf}); empty for
+     *                 the plan's own turns ({@link #RUN_Q1_TURNS})
      */
     public record Spec(PlanPurpose purpose, SportType discipline, Family family, LocalDate planStart,
             LocalDate writeFrom, LocalDate end, LocalDate raceDay, int sessionsPerWeek,
             Set<DayOfWeek> unavailable, Set<LocalDate> taken, BigDecimal weeklyKm, int flatPace,
-            boolean novice, Map<SportType, Set<LocalDate>> tested, Levels levels) {
+            boolean novice, Map<SportType, Set<LocalDate>> tested, Levels levels, List<Workout> hardRuns) {
 
         public Spec {
             levels = levels == null ? Levels.NONE : levels;
+            hardRuns = java.util.Collections.unmodifiableList(new java.util.ArrayList<>(hardRuns == null ? List.of()
+                    : hardRuns.stream().filter(HARD_RUNS::contains).toList()));
             tested = tested == null ? Map.of() : Map.copyOf(tested);
             taken = taken == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(taken));
             unavailable = unavailable == null ? null : java.util.Collections.unmodifiableSet(new java.util.LinkedHashSet<>(unavailable));
@@ -286,16 +289,31 @@ public final class PlanWriter {
                     weeklyKm, flatPace, novice, tested, Levels.NONE);
         }
 
+        /** Without the hard runs asked by name, as before 20/12. */
+        public Spec(PlanPurpose purpose, SportType discipline, Family family, LocalDate planStart,
+                LocalDate writeFrom, LocalDate end, LocalDate raceDay, int sessionsPerWeek,
+                Set<DayOfWeek> unavailable, Set<LocalDate> taken, BigDecimal weeklyKm, int flatPace,
+                boolean novice, Map<SportType, Set<LocalDate>> tested, Levels levels) {
+            this(purpose, discipline, family, planStart, writeFrom, end, raceDay, sessionsPerWeek, unavailable, taken,
+                    weeklyKm, flatPace, novice, tested, levels, List.of());
+        }
+
         /** Lo stesso piano, sapendo in quali settimane i test ci sono già stati. */
         public Spec withTested(Map<SportType, Set<LocalDate>> weeks) {
             return new Spec(purpose, discipline, family, planStart, writeFrom, end, raceDay, sessionsPerWeek, unavailable,
-                    taken, weeklyKm, flatPace, novice, weeks, levels);
+                    taken, weeklyKm, flatPace, novice, weeks, levels, hardRuns);
         }
 
         /** Lo stesso piano, con il livello delle altre discipline (DA-FARE §60). */
         public Spec withLevels(Levels declared) {
             return new Spec(purpose, discipline, family, planStart, writeFrom, end, raceDay, sessionsPerWeek, unavailable,
-                    taken, weeklyKm, flatPace, novice, tested, declared);
+                    taken, weeklyKm, flatPace, novice, tested, declared, hardRuns);
+        }
+
+        /** The same plan, with the hard runs the athlete asked for in the box, in their turn. */
+        public Spec withHardRuns(List<Workout> asked) {
+            return new Spec(purpose, discipline, family, planStart, writeFrom, end, raceDay, sessionsPerWeek, unavailable,
+                    taken, weeklyKm, flatPace, novice, tested, levels, asked);
         }
 
         /** Se il test di {@code sport} nella settimana di {@code monday} c'è già stato. */
@@ -421,6 +439,12 @@ public final class PlanWriter {
         RUN_HILLS(SportType.RUNNING, SessionKind.QUALITY, true),
         /** An easy run closed by strides (16/12): every other week in place of the first easy run. */
         RUN_STRIDES(SportType.RUNNING, SessionKind.EASY_RUN, false),
+        /** A very easy run, the day after the long one: race blocks, and running plans from six runs a week (20/12). */
+        RUN_RECOVERY(SportType.RUNNING, SessionKind.EASY_RUN, false),
+        /** The week's second longest run, easy: race blocks, and running plans from 40 km a week (20/12). */
+        RUN_MEDIUM(SportType.RUNNING, SessionKind.EASY_RUN, false),
+        /** The long run with its last kilometres at race pace: marathon and half blocks only (20/12). */
+        RUN_LONG_FINISH(SportType.RUNNING, SessionKind.LONG_RUN, false),
         RUN_STRENGTH(SportType.STRENGTH, SessionKind.STRENGTH, false),
         SWIM_EASY(SportType.SWIMMING, null, false),
         SWIM_LONG(SportType.SWIMMING, null, false),
@@ -500,7 +524,7 @@ public final class PlanWriter {
     /** Il posto di una seduta nella settimana, prima di sapere quale seduta e'. */
     private enum Role {
         TEST(0), OWN(1), Q1(1), SOFT(1), LONG(2), PRE_RACE(2), STRENGTH(3), REHAB(3), POWER(3),
-        RUN(4), Q2(5), EASY(6), STRIDES(6), MOBILITY(7);
+        RUN(4), Q2(5), EASY(6), STRIDES(6), RECOVERY(6), MEDIUM(6), MOBILITY(7);
 
         /** Chi resta quando i giorni liberi sono meno delle sedute: prima i numeri bassi. */
         private final int keep;
@@ -515,12 +539,26 @@ public final class PlanWriter {
      *
      * @param quality quante sedute dure, da 0 a 2
      * @param soft se la seduta dura e' quella morbida di un rientro
-     * @param level quanto sono lunghe le sedute dure, da 0 a 2
+     * @param level quanto sono lunghe le sedute dure, da 0 a 2, fuori dalla corsa: la corsa sale a gradini ({@link #coached})
      * @param gentle le sedute dolci di chi torna da un infortunio (cammino e corsa, tecnica)
      * @param rehab quante sedute di rinforzo
+     * @param q1 the first hard run of the week and its rung, or null when the week has none ({@link #coached})
+     * @param q2 the second hard run and its rung, or null
+     * @param eased a deload or a taper: the hard runs two reps lighter
+     * @param strides the strides of the week's easy run with strides
+     * @param walk the rung of the run-walk ladder, or -1 for a run-walk that reads the volume (a hybrid's)
+     * @param longKm the long run of a running plan, or null for one that reads the volume
      */
     private record Frame(int number, int total, LocalDate monday, double factor, Load load, int quality,
-            boolean soft, int level, boolean gentle, int rehab) {
+            boolean soft, int level, boolean gentle, int rehab, Workout q1, int q1Rung, Workout q2, int q2Rung,
+            boolean eased, int strides, int walk, BigDecimal longKm) {
+
+        /** A week before {@link #coached}: no hard runs chosen, no long run measured. */
+        Frame(int number, int total, LocalDate monday, double factor, Load load, int quality, boolean soft, int level,
+                boolean gentle, int rehab) {
+            this(number, total, monday, factor, load, quality, soft, level, gentle, rehab, null, 0, null, 0, false, 0, -1,
+                    null);
+        }
     }
 
     // ---------------------------------------------------------------- il piano
@@ -532,7 +570,7 @@ public final class PlanWriter {
             return List.of();
         }
         List<Week> weeks = new ArrayList<>();
-        for (Frame frame : frames(spec)) {
+        for (Frame frame : coached(spec, frames(spec))) {
             weeks.add(fill(spec, frame, 0));
         }
         return List.copyOf(weeks);
@@ -549,7 +587,7 @@ public final class PlanWriter {
             return List.of();
         }
         List<Week> weeks = new ArrayList<>();
-        for (Frame frame : frames(spec)) {
+        for (Frame frame : coached(spec, frames(spec))) {
             weeks.add(fill(spec, frame, times));
         }
         return List.copyOf(weeks);
@@ -724,6 +762,101 @@ public final class PlanWriter {
         return Math.round(value * 100) / 100d;
     }
 
+    /**
+     * The weeks as a coach climbs them (20/12, the running guide; Luca: «piani troppo uguali e ripetitivi, non c'è
+     * progressione né variazione»). The hard runs take turns by hard week, not by week number, and each kind climbs its
+     * own ladder ({@link RaceSessions}) only in a week that runs it: in the opening test week the first hard run is the
+     * test, and does not climb. A deload, a deload with the test and a taper run the last hard week's kinds at their rung,
+     * two reps fewer. The strides climb in the loading weeks that have them and hold in a deload. In a running plan the
+     * long run and the run-walk climb too; the other disciplines keep their sessions.
+     */
+    private static List<Frame> coached(Spec spec, List<Frame> frames) {
+        if (spec.discipline() == null) {
+            return frames;
+        }
+        boolean runs = runs(spec.discipline());
+        Map<Workout, Integer> rungs = new java.util.EnumMap<>(Workout.class);
+        int hardWeeks = 0;
+        Workout lastQ1 = RUN_Q1_TURNS.get(0);
+        Workout lastQ2 = RUN_Q2_TURNS.get(0);
+        int lastQ1Rung = 0;
+        int lastQ2Rung = 0;
+        int strideRung = 0;
+        int walkRung = -1;
+        List<BigDecimal> longs = new ArrayList<>();
+        List<Frame> coached = new ArrayList<>(frames.size());
+        for (Frame frame : frames) {
+            List<Role> roles = roles(spec, frame);
+            boolean hasQ1 = roles.contains(Role.Q1);
+            boolean hasQ2 = roles.contains(Role.Q2);
+            boolean loading = frame.load() == Load.LOAD || frame.load() == Load.START_TEST;
+            boolean hard = loading && frame.quality() > 0 && !frame.soft();
+            if (hard) {
+                lastQ1 = firstHardRun(spec, hardWeeks);
+                lastQ2 = secondHardRun(spec, hardWeeks);
+                hardWeeks++;
+                lastQ1Rung = rungs.getOrDefault(lastQ1, 0);
+                lastQ2Rung = rungs.getOrDefault(lastQ2, 0);
+                if (hasQ1) {
+                    rungs.merge(lastQ1, 1, Integer::sum);
+                }
+                if (hasQ2) {
+                    rungs.merge(lastQ2, 1, Integer::sum);
+                }
+            }
+            int strides = 0;
+            if (roles.contains(Role.STRIDES) && !frame.gentle()) {
+                strides = RaceSessions.stridesAt(loading ? strideRung : strideRung - 1);
+                strideRung += loading ? 1 : 0;
+            }
+            int walk = -1;
+            if (runs && frame.gentle()) {
+                walkRung = frame.load() == Load.DELOAD ? Math.max(0, walkRung)
+                        : Math.min(RUN_WALK_LADDER.length - 1, walkRung + 1);
+                walk = walkRung;
+            }
+            BigDecimal longKm = null;
+            if (runs && roles.contains(Role.LONG) && !frame.gentle()) {
+                longKm = longRun(spec, frame, longs.subList(Math.max(0, longs.size() - 4), longs.size()));
+            }
+            longs.add(longKm);
+            coached.add(new Frame(frame.number(), frame.total(), frame.monday(), frame.factor(), frame.load(),
+                    frame.quality(), frame.soft(), frame.level(), frame.gentle(), frame.rehab(), hasQ1 ? lastQ1 : null,
+                    lastQ1Rung, hasQ2 ? lastQ2 : null, lastQ2Rung, !hard, strides, walk, longKm));
+        }
+        return coached;
+    }
+
+    /** Running and trail: the disciplines whose plans climb like a coach's (20/12). */
+    private static boolean runs(SportType sport) {
+        return sport == SportType.RUNNING || sport == SportType.TRAIL;
+    }
+
+    /**
+     * The long run of a running plan: the share of the week it always had, at most {@link ProgrammeWriter#LONG_GROWTH}
+     * over the longest of the last four weeks (a kilometre at least) and {@link #LONGEST_LONG_MINUTES} at its pace, to the
+     * half kilometre below. Until 20/12 it followed the volume alone: +17% from one week of a return to the next, and 30 km
+     * at 5:55.
+     */
+    private static BigDecimal longRun(Spec spec, Frame frame, List<BigDecimal> recent) {
+        double most = halfBelow(LONGEST_LONG_MINUTES * 60d / (spec.flatPace() + LONG_OFFSET));
+        BigDecimal longest = recent.stream().filter(java.util.Objects::nonNull).max(BigDecimal::compareTo).orElse(null);
+        if (longest != null) {
+            double grown = longest.doubleValue();
+            most = Math.min(most, halfBelow(Math.max(grown * ProgrammeWriter.LONG_GROWTH, grown + 1)));
+        }
+        return km(Math.min(volumeLong(spec, frame.factor()), most), 5, 30);
+    }
+
+    /** The long run the volume asks for: 1.6 average runs, and 45% of the week at most. */
+    private static double volumeLong(Spec spec, double factor) {
+        return Math.min(perSession(spec) * factor * 1.6, spec.weeklyKm().doubleValue() * factor * 0.45);
+    }
+
+    private static double halfBelow(double km) {
+        return Math.floor(km * 2) / 2;
+    }
+
     // ---------------------------------------------------------------- una settimana
 
     private static Week fill(Spec spec, Frame frame, int times) {
@@ -749,12 +882,46 @@ public final class PlanWriter {
             return new Week(frame.number(), frame.total(), frame.load(), List.of());
         }
         List<DayOfWeek> days = ProgrammeWriter.chooseDays(kept.size(), blocked);
+        kept = withMedium(spec, frame, kept, days);
         List<Session> sessions = new ArrayList<>(kept.size());
         for (int i = 0; i < kept.size() && i < days.size(); i++) {
             LocalDate day = frame.monday().plusDays(days.get(i).getValue() - 1);
             sessions.add(session(spec, frame, kept.get(i), day));
         }
         return new Week(frame.number(), frame.total(), frame.load(), List.copyOf(sessions));
+    }
+
+    /**
+     * The medium-long run of a running plan (20/12, the guide): in a loading week of a plan to improve or towards a race,
+     * from {@link RaceSessions#L3_KM_PER_WEEK} km a week and three easy runs, the easy run farthest from the long run -
+     * never its eve - weighs {@link #MEDIUM_SHARE} easy runs, below the long one.
+     */
+    private static List<Role> withMedium(Spec spec, Frame frame, List<Role> kept, List<DayOfWeek> days) {
+        boolean due = runs(spec.discipline()) && frame.load() == Load.LOAD && frame.longKm() != null
+                && (spec.purpose() == PlanPurpose.IMPROVE_SPORT || spec.purpose() == PlanPurpose.RACE)
+                && spec.weeklyKm().doubleValue() >= RaceSessions.L3_KM_PER_WEEK
+                && kept.stream().filter(role -> role == Role.EASY || role == Role.STRIDES || role == Role.RECOVERY)
+                        .count() >= 3
+                && mediumKm(spec, frame).compareTo(easyKm(spec, frame.factor())) > 0;
+        int longAt = kept.indexOf(Role.LONG);
+        if (!due || longAt < 0 || longAt >= days.size()) {
+            return kept;
+        }
+        DayOfWeek longDay = days.get(longAt);
+        int best = -1;
+        for (int i = 0; i < kept.size() && i < days.size(); i++) {
+            if (kept.get(i) == Role.EASY && days.get(i) != longDay.minus(1)
+                    && (best < 0 || ProgrammeWriter.apart(days.get(i), longDay)
+                            > ProgrammeWriter.apart(days.get(best), longDay))) {
+                best = i;
+            }
+        }
+        if (best < 0) {
+            return kept;
+        }
+        List<Role> named = new ArrayList<>(kept);
+        named.set(best, Role.MEDIUM);
+        return named;
     }
 
     /** Le sedute che restano quando i giorni sono meno, nell'ordine in cui la settimana le voleva. */
@@ -824,8 +991,16 @@ public final class PlanWriter {
                 roles.set(at, Role.REHAB);
             }
         }
-        // Every other week the first easy run closes with strides (16/12, Luca: «soprattutto nella corsa bisogna variare»).
-        if (frame.quality() > 0 && frame.number() % 2 == 0) {
+        // From six runs with three easy ones, the first easy run - the day after the long run - is a recovery run (20/12).
+        if (runs(spec.discipline()) && !frame.gentle() && roles.size() >= 6
+                && roles.stream().filter(role -> role == Role.EASY).count() >= 3) {
+            roles.set(roles.indexOf(Role.EASY), Role.RECOVERY);
+        }
+        // Every other week the first easy run left closes with strides (16/12, Luca: «soprattutto nella corsa bisogna
+        // variare»); back to running after a pause, from the first week, hard runs or not (20/12, the guide).
+        boolean strides = spec.purpose() == PlanPurpose.ACTIVITY_RETURN && runs(spec.discipline())
+                ? frame.number() % 2 != 0 : frame.quality() > 0 && frame.number() % 2 == 0;
+        if (strides) {
             int at = roles.indexOf(Role.EASY);
             if (at >= 0) {
                 roles.set(at, Role.STRIDES);
@@ -937,45 +1112,35 @@ public final class PlanWriter {
         double f = frame.factor();
         int level = frame.level();
         return switch (workout) {
-            case RUN_EASY -> run(day, workout, sport, km(perSession(spec) * f * 0.9, 3, 25),
-                    spec.flatPace() + EASY_OFFSET);
-            case RUN_LONG -> run(day, workout, sport, km(Math.min(perSession(spec) * f * 1.6,
-                    spec.weeklyKm().doubleValue() * f * 0.45), 5, 30), spec.flatPace() + LONG_OFFSET);
-            case RUN_THRESHOLD -> {
-                int reps = THRESHOLD_TABLE[level][0];
-                int minutes = THRESHOLD_TABLE[level][1];
-                int pace = spec.flatPace() + THRESHOLD_OFFSET;
-                BigDecimal total = qualityKm(spec, level);
-                yield new Session(day, sport, workout.kind(), workout, total, null,
-                        List.of(reps, minutes, mmss(pace), 60));
+            case RUN_EASY -> run(day, workout, sport, easyKm(spec, f), spec.flatPace() + EASY_OFFSET);
+            case RUN_RECOVERY -> {
+                // Slower than an easy run and short, like a race block's (ProgrammeWriter.recoveryCap).
+                int pace = spec.flatPace() + EASY_OFFSET + ProgrammeWriter.RECOVERY_SLOWER;
+                yield run(day, workout, sport, km(Math.min(perSession(spec) * f * 0.9,
+                        halfBelow(ProgrammeWriter.RECOVERY_MINUTES * 60d / pace)), 3, 25), pace);
             }
-            case RUN_INTERVALS -> {
-                int[][] table = {{5, 800, 120}, {6, 800, 120}, {5, 1000, 150}};
-                int[] row = table[level];
-                BigDecimal total = km(4 + row[0] * (row[1] / 1000.0 + 0.2), 4, 20);
-                yield new Session(day, sport, workout.kind(), workout, total, null,
-                        List.of(row[0], thousands(row[1]), mmss(spec.flatPace() + INTERVALS_OFFSET), row[2]));
-            }
-            case RUN_FARTLEK -> {
-                int reps = FARTLEK_REPS[level];
-                int pace = spec.flatPace() + FARTLEK_OFFSET;
-                yield new Session(day, sport, workout.kind(), workout, qualityKm(spec, level), null, List.of(reps, mmss(pace)));
-            }
-            case RUN_HILLS -> new Session(day, sport, workout.kind(), workout, qualityKm(spec, level), null,
-                    List.of(HILL_REPS[level]));
+            case RUN_MEDIUM -> run(day, workout, sport, mediumKm(spec, frame), spec.flatPace() + EASY_OFFSET);
+            // Written by ProgrammeWriter for marathon and half blocks only (20/12): no rotation here picks it.
+            case RUN_LONG_FINISH -> throw new IllegalStateException(workout + " is a race block's");
+            // A hybrid's long run keeps the volume's (20/12: the guide is the run's).
+            case RUN_LONG -> run(day, workout, sport, frame.longKm() != null ? frame.longKm()
+                    : km(volumeLong(spec, f), 5, 30), spec.flatPace() + LONG_OFFSET);
+            case RUN_THRESHOLD, RUN_INTERVALS, RUN_FARTLEK, RUN_HILLS ->
+                    hardRun(spec, frame, workout, sport, day, role == Role.Q2 ? frame.q2Rung() : frame.q1Rung());
             case RUN_STRIDES -> {
-                BigDecimal km = km(perSession(spec) * f * 0.9, 3, 25);
-
+                BigDecimal km = easyKm(spec, f);
                 yield new Session(day, sport, workout.kind(), workout, km, null,
-                        List.of(km, mmss(spec.flatPace() + EASY_OFFSET), STRIDES));
+                        List.of(km, mmss(spec.flatPace() + EASY_OFFSET), frame.strides()));
             }
             case RUN_PROGRESSIVE -> {
                 BigDecimal total = km(perSession(spec) * f, 4, 16);
                 yield new Session(day, sport, workout.kind(), workout, total, null,
                         List.of(total, mmss(spec.flatPace() + EASY_OFFSET), mmss(spec.flatPace() + PROGRESSIVE_END_OFFSET)));
             }
+            // A running plan climbs the ladder week by week; a hybrid's still reads the volume.
             case RUN_WALK -> {
-                int[] steps = f < 0.5 ? new int[] {10, 1, 1} : f < 0.6 ? new int[] {8, 2, 1}
+                int[] steps = frame.walk() >= 0 ? RUN_WALK_LADDER[frame.walk()]
+                        : f < 0.5 ? new int[] {10, 1, 1} : f < 0.6 ? new int[] {8, 2, 1}
                         : f < 0.7 ? new int[] {6, 3, 1} : new int[] {5, 4, 1};
                 yield new Session(day, sport, workout.kind(), workout, null,
                         steps[0] * (steps[1] + steps[2]) + 10, List.of(steps[0], steps[1], steps[2]));
@@ -1085,11 +1250,53 @@ public final class PlanWriter {
 
     /**
      * The hard run of a week turns (16/12, Luca: «una volta soglia, una volta ripetute»; until then the threshold every week,
-     * and the intervals only from four runs): threshold, intervals, changes of pace. The second hard run, from four runs a
-     * week, is never the same as the first in the same week.
+     * and the intervals only from four runs): threshold, intervals, changes of pace, one turn each hard week ({@link
+     * #coached}, 20/12: by week number a deload skipped a turn). The second hard run, from four runs a week, is never the
+     * same as the first in the same week.
      */
     static final List<Workout> RUN_Q1_TURNS = List.of(Workout.RUN_THRESHOLD, Workout.RUN_INTERVALS, Workout.RUN_FARTLEK);
     static final List<Workout> RUN_Q2_TURNS = List.of(Workout.RUN_INTERVALS, Workout.RUN_HILLS, Workout.RUN_THRESHOLD);
+
+    /** The hard runs an athlete can name in the plan's box, in the order of {@link PlanWishes.HardRun}. */
+    static final List<Workout> HARD_RUNS = List.of(Workout.RUN_THRESHOLD, Workout.RUN_INTERVALS, Workout.RUN_FARTLEK,
+            Workout.RUN_HILLS);
+
+    /** The runs the box asked for, as the plan writes them. */
+    public static List<Workout> hardRunsOf(List<PlanWishes.HardRun> asked) {
+        return asked == null ? List.of() : asked.stream().map(one -> HARD_RUNS.get(one.ordinal())).toList();
+    }
+
+    /**
+     * The first hard run of the hard week {@code turn} (counted from 0, {@link #coached}): the athlete's turn when they
+     * named one in the box (20/12, Luca on 16/12: «alterna una settimana soglia e una settimana ripetute», and the plan
+     * wrote no intervals), else the plan's own.
+     */
+    static Workout firstHardRun(Spec spec, int turn) {
+        List<Workout> kinds = spec.hardRuns().isEmpty() ? RUN_Q1_TURNS : spec.hardRuns();
+        return kinds.get(turn % kinds.size());
+    }
+
+    /**
+     * The second hard run of the hard week {@code turn}, never the first's kind: the next one of the athlete's turn that
+     * differs, else the plan's own turn.
+     */
+    static Workout secondHardRun(Spec spec, int turn) {
+        Workout first = firstHardRun(spec, turn);
+        List<Workout> asked = spec.hardRuns();
+        for (int k = 1; k <= asked.size(); k++) {
+            Workout next = asked.get((turn + k) % asked.size());
+            if (next != first) {
+                return next;
+            }
+        }
+        for (int k = 0; k < RUN_Q2_TURNS.size(); k++) {
+            Workout next = RUN_Q2_TURNS.get((turn + k) % RUN_Q2_TURNS.size());
+            if (next != first) {
+                return next;
+            }
+        }
+        return RUN_Q2_TURNS.get(0);
+    }
     static final int POWER_TURNS = 2;
 
     /** Which turn of a family's gym or run a week has: its words are {@code planFamily.<family>.<run|power>[.<n>]}. */
@@ -1172,8 +1379,10 @@ public final class PlanWriter {
                 default -> Workout.HYB_AEROBIC;
             };
             default -> switch (role) {
-                case Q1 -> RUN_Q1_TURNS.get((frame.number() - 1) % RUN_Q1_TURNS.size());
-                case Q2 -> RUN_Q2_TURNS.get((frame.number() - 1) % RUN_Q2_TURNS.size());
+                case Q1 -> frame.q1();
+                case Q2 -> frame.q2();
+                case RECOVERY -> Workout.RUN_RECOVERY;
+                case MEDIUM -> Workout.RUN_MEDIUM;
                 case STRIDES -> gentle ? Workout.RUN_WALK : Workout.RUN_STRIDES;
                 case SOFT -> Workout.RUN_PROGRESSIVE;
                 case TEST -> Workout.RUN_TEST;
@@ -1192,6 +1401,46 @@ public final class PlanWriter {
     private static double perSession(Spec spec) {
         int runs = isHybrid(spec.discipline()) ? 2 : Math.max(2, Math.min(7, spec.sessionsPerWeek()));
         return spec.weeklyKm().doubleValue() / runs;
+    }
+
+    /** An easy run: nine tenths of an average run. */
+    private static BigDecimal easyKm(Spec spec, double factor) {
+        return km(perSession(spec) * factor * 0.9, 3, 25);
+    }
+
+    /** A medium-long run: {@link #MEDIUM_SHARE} easy runs, a kilometre below the week's long run at least. */
+    private static BigDecimal mediumKm(Spec spec, Frame frame) {
+        double longKm = frame.longKm() == null ? Double.MAX_VALUE : frame.longKm().doubleValue() - 1;
+        return km(Math.min(perSession(spec) * frame.factor() * 0.9 * MEDIUM_SHARE, longKm), 3, 25);
+    }
+
+    /**
+     * A hard run at its rung of the guide's ladder ({@link RaceSessions}), on this plan's paces: two reps fewer in a deload
+     * or a taper, never under its fewest, then within the guide's caps on the planned week and the long run (20/12). The
+     * words keep their arguments: threshold reps, minutes, pace and recovery; interval reps, metres, pace and recovery;
+     * fartlek reps and pace; hill repeats.
+     */
+    private static Session hardRun(Spec spec, Frame frame, Workout workout, SportType sport, LocalDate day, int rung) {
+        int easy = spec.flatPace() + EASY_OFFSET;
+        RaceSessions.Quality quality = switch (workout) {
+            case RUN_THRESHOLD -> RaceSessions.thresholdAt(rung, spec.flatPace() + THRESHOLD_OFFSET, easy);
+            case RUN_INTERVALS -> RaceSessions.intervalsAt(rung, spec.flatPace() + INTERVALS_OFFSET, easy);
+            case RUN_FARTLEK -> RaceSessions.fartlekAt(rung, spec.flatPace() + FARTLEK_OFFSET, easy);
+            default -> RaceSessions.hillsAt(rung, spec.flatPace() + THRESHOLD_OFFSET, easy);
+        };
+        if (frame.eased()) {
+            quality = quality.withReps(Math.max(quality.fewestReps(), quality.reps() - 2));
+        }
+        quality = ProgrammeWriter.capped(quality, spec.weeklyKm().doubleValue() * frame.factor(),
+                frame.longKm() != null ? frame.longKm() : BigDecimal.valueOf(Integer.MAX_VALUE));
+        String pace = mmss(quality.pace());
+        List<Object> args = switch (workout) {
+            case RUN_THRESHOLD -> List.of(quality.reps(), RaceSessions.thresholdMinutes(rung), pace, quality.recovery());
+            case RUN_INTERVALS -> List.of(quality.reps(), thousands(quality.metres()), pace, quality.recovery());
+            case RUN_FARTLEK -> List.of(quality.reps(), pace);
+            default -> List.of(quality.reps());
+        };
+        return new Session(day, sport, workout.kind(), workout, km(quality.km(), 4, 20), null, args);
     }
 
     private static Session run(LocalDate day, Workout workout, SportType sport, BigDecimal km, int pace) {

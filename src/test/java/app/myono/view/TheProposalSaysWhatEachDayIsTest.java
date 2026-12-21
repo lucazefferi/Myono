@@ -161,7 +161,9 @@ class TheProposalSaysWhatEachDayIsTest {
         model.put("generatorOn", true);
         model.put("planCards", app.myono.dto.GymDraft.of(List.of(gym)));
         model.put("planNoteSaid", List.of(new app.myono.controller.PlanBookController.PlanNoteSaid(
-                "trainingPlan.note.rule.never", "Domenica", "sport.strength")));
+                "trainingPlan.note.rule.never", "Domenica", "sport.strength"),
+                new app.myono.controller.PlanBookController.PlanNoteSaid("trainingPlan.note.rule.runs", null, null,
+                        List.of("run.write.kind.THRESHOLD", "run.write.kind.INTERVALS"))));
         return TemplatePages.main("training/plan-proposal", model);
     }
 
@@ -170,6 +172,7 @@ class TheProposalSaysWhatEachDayIsTest {
     void theCardsAreInTheProposal() {
         String page = pageWithTheCards();
         assertThat(page).contains("Cosa ho capito").contains("Domenica: mai Palestra")
+                .contains("Corsa, le sedute dure a turno: Soglia, Ripetute")
                 .contains("Le schede del piano")
                 .containsPattern("(?s)plan-card-preview-when\">Palestra · Lunedì<.*?Gambe A.*?plan-read-list is-glance"
                         + ".*?Squat con bilanciere.*?2 × 6")
