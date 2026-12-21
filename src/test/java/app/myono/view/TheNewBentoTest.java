@@ -76,6 +76,18 @@ class TheNewBentoTest {
             "circle.macro-ring-arc" };
         assertThat(value(in("bento", arc), "animation")).contains("macro-ring-draw");
         assertThat(value(in("galassia", arc), "animation")).contains("macro-ring-draw");
+        // The calories line draws from the left like the others (21/12, Luca: «Anche questo deve essere animato»).
+        String[] burn = { "body", "main.app-shell", "section.condition-card", "div.tile.tile-burn", "svg.burn-line.only-bento.is-visible" };
+        assertThat(value(in("bento", burn), "animation")).contains("spark-reveal");
+    }
+
+    @Test
+    @DisplayName("in Bento the lit ring draws once: the SVG arc under the canvas does not draw along with it")
+    void theRingDrawsOnce() throws java.io.IOException {
+        String[] arc = { "body", "main.app-shell", "section.condition-card", "div.gauge.gauge-hero.is-lit.is-visible", "svg",
+            "g.gauge-ring", "circle.gauge-arc" };
+        assertThat(value(in("bento", arc), "animation")).isEqualTo("none");
+        assertThat(value(in("galassia", arc), "animation")).contains("gauge-draw");
     }
 
     @Test

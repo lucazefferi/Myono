@@ -882,6 +882,10 @@ informativo senza vendor lock-in.
 > tratteggiate se mancano, ognuna con una parola. Sempre senza numeri. Sostituisce le frasi della v4.839 (`docs/DECISIONI.md`,
 > 2026-12-21 (3)).
 
+> **[v4.845] (2026-12-21)** **In Bento la linea di «Bruciate oggi» si disegna da sinistra all'arrivo**, come le linee dei
+> sette giorni (prima compariva in dissolvenza); e l'anello della condizione si disegna una volta sola, la tela con la luce,
+> senza l'arco SVG che ripartiva sotto di lei (DECISIONI 2026-12-21 (7)).
+
 > **[v4.844] (2026-12-21)** **Il numero della condizione si vede di nuovo**: dalla v1.32.3 alla v1.32.6 il bottone che apre
 > «Cosa ho considerato», steso sopra l'anello, prendeva la faccia metallica di tutti i bottoni e copriva il numero. Ora è
 > trasparente anche alla pressione (DECISIONI 2026-12-21 (3)).
