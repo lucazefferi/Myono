@@ -21515,25 +21515,30 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
   font-size: 14px;
   white-space: nowrap;
 }
-/* THE SAVED GYM CARD, READ (21/12, Luca on the exercises of the opened card: «troppo compressa verticalmente ingrandisci icone
-   font e dai più aria al tutto»): the closed rows of the reading view are 64 points with a 40-point thumbnail, the name at 17
-   and the sets at 15. The tight rows of 04/12 stay where a card is written: the creation and «Modifica». */
-.plan-gym-draft.is-reading [data-plan-create-exercise-list].is-glance { padding: 4px 16px; }
-.plan-gym-draft.is-reading [data-plan-create-exercise-list].is-glance > details:not([open]) > .plan-create-exercise-summary.has-thumb {
+/* THE SAVED GYM CARD (21/12, Luca on the exercises of the opened card: «troppo compressa verticalmente ingrandisci icone
+   font e dai più aria al tutto»): the closed rows are 64 points with a 40-point thumbnail, the name at 17 and the sets at 15,
+   read and in «Modifica» alike (21/12, a tester: «quando vai in modifica [...] diventa tutto più piccolo invece dovrebbe
+   rimanere tutto come la visualizzazione [...] e a fianco quella barretta che ti permette di trascinarlo»). In «Modifica» the
+   grip sits on the left of each row. The creation keeps the tight rows of 04/12. */
+.plan-gym-draft [data-plan-create-exercise-list].is-glance { padding: 4px 16px; }
+.plan-gym-draft [data-plan-create-exercise-list].is-glance > details:not([open]) > .plan-create-exercise-summary.has-thumb {
   grid-template-columns: 40px minmax(0, 1fr);
   gap: 16px;
   min-height: 64px;
   padding: 8px 0;
 }
-.plan-gym-draft.is-reading [data-plan-create-exercise-list].is-glance > details:not([open]) .exercise-thumb {
+.plan-gym-draft [data-plan-create-exercise-list].is-glance > details:not([open]) .exercise-thumb {
   flex-basis: 40px;
   width: 40px;
   height: 40px;
   border-radius: 10px;
 }
-.plan-gym-draft.is-reading [data-plan-create-exercise-list].is-glance > details:not([open]) .exercise-thumb .ico { width: 24px; height: 24px; }
-.plan-gym-draft.is-reading [data-plan-create-exercise-list].is-glance > details:not([open]) .plan-create-exercise-summary-name { font-size: 17px; }
-.plan-gym-draft.is-reading [data-plan-create-exercise-list].is-glance > details:not([open]) .plan-create-exercise-summary-meta { font-size: 15px; }
+.plan-gym-draft [data-plan-create-exercise-list].is-glance > details:not([open]) .exercise-thumb .ico { width: 24px; height: 24px; }
+.plan-gym-draft [data-plan-create-exercise-list].is-glance > details:not([open]) .plan-create-exercise-summary-name { font-size: 17px; }
+.plan-gym-draft [data-plan-create-exercise-list].is-glance > details:not([open]) .plan-create-exercise-summary-meta { font-size: 15px; }
+.plan-gym-draft.is-writing [data-plan-create-exercise-list].is-glance > details:not(:only-child):not([open]) > .plan-create-exercise-summary.has-thumb {
+  padding-left: 32px;
+}
 
 /* Aperta: la riga si riduce alla freccia, al centro; il nome e la miniatura li ha la carta sotto. */
 .plan-read-fold[open] > .plan-read-summary {
@@ -23071,7 +23076,8 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .gym-revise .gym-revise-send { align-self: stretch; justify-content: center; }
 /* ---------- Dragging blocks and exercises while a plan is written (04/12) ----------
    The grip ([data-row-grip], the one «Riordina» has) sits on the left of every row summary in the creation lists, as tall as the
-   row. Not with one row, without script, or on a saved plan ([data-rows-still], 09/12). The gesture is in app.js. */
+   row. Not with one row, without script, or on a saved plan read ([data-rows-still], 09/12); the saved gym card has it in
+   «Modifica» (21/12). The gesture is in app.js. */
 .plan-row-grip { display: none; }
 :is([data-plan-create-block-list], [data-plan-create-exercise-list]) > details > .plan-create-exercise-summary > .plan-row-grip {
   display: flex;
