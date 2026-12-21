@@ -21539,6 +21539,29 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 .plan-gym-draft.is-writing [data-plan-create-exercise-list].is-glance > details:not(:only-child):not([open]) > .plan-create-exercise-summary.has-thumb {
   padding-left: 32px;
 }
+/* The blocks of a saved schedule of the other sports, the same (21/12, Luca: «stessa cosa di tutte le schede»): rows of 64 with
+   a 40-point thumbnail, the name at 17, and the grip on the left - the page is always written, so the grip is always there. */
+.plan-blocks [data-plan-create-block-list].is-glance { padding: 4px 16px; }
+.plan-blocks [data-plan-create-block-list].is-glance > details:not([open]) > .plan-create-exercise-summary {
+  gap: 16px;
+  min-height: 64px;
+  padding: 8px 0;
+}
+.plan-blocks [data-plan-create-block-list].is-glance > details:not([open]) > .plan-create-exercise-summary.has-thumb {
+  grid-template-columns: 40px minmax(0, 1fr);
+}
+.plan-blocks [data-plan-create-block-list].is-glance > details:not([open]) .exercise-thumb {
+  flex-basis: 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+}
+.plan-blocks [data-plan-create-block-list].is-glance > details:not([open]) .exercise-thumb .ico { width: 24px; height: 24px; }
+.plan-blocks [data-plan-create-block-list].is-glance > details:not([open]) .plan-create-exercise-summary-name { font-size: 17px; }
+.plan-blocks [data-plan-create-block-list].is-glance > details:not([open]) .plan-create-exercise-summary-meta { font-size: 15px; }
+.plan-blocks [data-plan-create-block-list].is-glance > details:not(:only-child):not([open]) > .plan-create-exercise-summary {
+  padding-left: 32px;
+}
 
 /* Aperta: la riga si riduce alla freccia, al centro; il nome e la miniatura li ha la carta sotto. */
 .plan-read-fold[open] > .plan-read-summary {

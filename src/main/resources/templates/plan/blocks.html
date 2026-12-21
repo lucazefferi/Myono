@@ -104,9 +104,11 @@
                 </div>
                 <!--/* «Riordina», come gli esercizi della palestra (Luca, 09/10: «Gli esercizi degli altri sport devono essere
                      riordinati come gli esercizi palestra, tasto riordina»): un collegamento, funziona senza script. */-->
-                <a class="plan-reorder-open" th:if="${reordering != true and plan.blocks().size() > 1}"
+                <!--/* Only without script (21/12, as the gym card: «Toglierei il riordino [...] lo metterei praticamente dentro il
+                     modifica»): with script every block moves by its grip. */-->
+                <noscript th:if="${reordering != true and plan.blocks().size() > 1}"><a class="plan-reorder-open"
                    th:href="@{'/plans/' + ${plan.id()}(riordina='1')} + '#plan-read'"
-                   th:text="#{plan.reorder.open}">Reorder</a>
+                   th:text="#{plan.reorder.open}">Reorder</a></noscript>
                 <a class="plan-reorder-open" th:if="${reordering == true}"
                    th:href="@{'/plans/' + ${plan.id()}} + '#plan-read'" th:text="#{plan.reorder.done}">Done</a>
             </div>
@@ -118,7 +120,7 @@
             <!--/* I blocchi con l'editor della creazione (plan-blocks :: blocksEditor, 04/12): righe strette, un blocco aperto alla
                  volta, i comandi nello script. Niente si salva da solo: «Salva modifiche» compare al primo cambio e chiede
                  dove (sotto, il foglio della scelta). */-->
-            <th:block th:with="scheduleSport=${plan.sport()}, rowsStill=true">
+            <th:block th:with="scheduleSport=${plan.sport()}, rowsStill=false">
                 <th:block th:replace="~{fragments/plan-blocks :: blocksEditor(${blocksTyped.blocks})}">The blocks.</th:block>
             </th:block>
             </th:block>
