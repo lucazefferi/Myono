@@ -63853,7 +63853,14 @@ mostra ancora esecuzione vecchia e non questa nuova»*).
   serie fa come «Aggiungi serie». I due bottoni stanno uno sotto l'altro, perché affiancati la scritta andava a capo. **«Rimuovi
   esercizio»** nella seduta è solo un contorno rosso (*«Non pieno ma solo contorno rosso»*). L'anello del recupero non ha
   più l'alone (`NoGlowTest`). **Fra la serie fatta e quella da fare c'è uno stacco con «Prossima»** (*«Metti un distacco tra serie
-  conclusa e prossima serie con in mezzo una scritta "prossima"»*); sulla prima serie no, perché sopra non c'è niente.
+  conclusa e prossima serie con in mezzo una scritta "prossima"»*); poi più grande, in maiuscolo e in grigio,
+  con lo stesso spazio sopra e sotto. Sulla prima serie no, perché sopra non c'è niente.
+- **Dopo «Termina» si aspetta il coach** (*«Una volta fatto termina allenamento deve far attendere finché la valutazione
+  del coach è pronta e aprire schermata così col resto sotto. Valuta in animazione durante l'attesa»*): mentre il
+  riepilogo si scrive, la carta del riepilogo e di «Quanto hai spinto?» copre lo schermo, con l'animazione delle proposte,
+  «Il coach sta valutando il tuo allenamento» e la scala da toccare; le due barre si fanno da parte. Arrivato il
+  riepilogo, la carta torna al suo posto in cima alla pagina e sotto c'è il resto. Senza script resta com'era: il
+  riepilogo si chiede prima del rimando.
 - **La penna accanto al nome** di un esercizio aggiunto in seduta: apre il campo per rinominarlo, che resta nascosto
   finché l'esercizio ha un nome (*«Elimina quel Box e metti penna affianco al nome dell'esercizio»*).
 - **Il catalogo scorre** (*«Lo scorrimento è una merda»*, con la registrazione di «Aggiungi esercizi»): centinaia di righe

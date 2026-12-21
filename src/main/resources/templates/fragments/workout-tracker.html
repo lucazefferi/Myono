@@ -317,13 +317,35 @@
          c'e', come prima, e non spende una chiamata a ogni visita. */-->
     <!--/* Piegato a tre righe, la terza sfumata (11/12), con «Leggi tutto», come i pareri della Home (box-comment, advice-fold,
          la stessa piega di app.js). Dal 10/12 al 16/12 stava dentro «Muscoli al lavoro». */-->
+    <!--/* THE WAIT AFTER «TERMINA» (21/12, Luca: «Una volta fatto termina allenamento deve far attendere finché la valutazione
+         del coach è pronta e aprire schermata così col resto sotto. Valuta in animazione durante l'attesa»). While the summary
+         is asked (is-asking) the whole card is a screen over everything, with the animation of the proposals and «Quanto hai
+         spinto?» under it; the answer replaces the box, the screen goes and the page is there with the summary on top. */-->
     <div th:fragment="summaryBox" class="box-comment ai-summary-box"
          th:if="${workout.isFinished() and !workout.usesBlocks()}"
          th:with="asking=${summaryPending == true and workout.aiSummary() == null},
                   folds=${workout.aiSummary() != null and #strings.length(workout.aiSummary()) > 120}"
+         th:classappend="${asking} ? 'is-asking'"
          th:attr="hx-post=${asking} ? @{'/sessions/' + ${workout.id()} + '/summary'} : null,
                   hx-trigger=${asking} ? 'load' : null,
-                  hx-swap=${asking} ? 'outerHTML' : null">
+                  hx-swap=${asking} ? 'outerHTML' : null,
+                  role=${asking} ? 'status' : null">
+        <th:block th:if="${asking}">
+            <span class="proposal-wait-brand"><span th:replace="~{fragments/brand :: mark}"></span></span>
+            <div class="proposal-wait-art" aria-hidden="true">
+                <span class="proposal-wait-orbit"><span class="proposal-wait-dot"></span></span>
+                <span class="proposal-wait-orbit is-second"><span class="proposal-wait-dot"></span></span>
+                <span class="proposal-wait-card">
+                    <span class="proposal-wait-head"><span th:replace="~{fragments/icons :: icon('gym')}"></span></span>
+                    <span class="proposal-wait-row" th:each="n : ${#numbers.sequence(1, 5)}">
+                        <span class="proposal-wait-thumb"></span><span class="proposal-wait-line"></span><span
+                            class="proposal-wait-tick"></span>
+                    </span>
+                </span>
+            </div>
+            <h2 class="proposal-wait-title" th:text="#{session.summary.wait.title}">The coach is assessing your workout</h2>
+            <p class="proposal-wait-copy" th:if="${effortAsk != null}" th:text="#{session.summary.wait.copy}">Meanwhile, how hard did you push?</p>
+        </th:block>
         <h3 th:text="#{session.summary.heading}">Coach's summary</h3>
         <div class="ai-feedback ai-summary" th:classappend="${folds} ? 'advice-fold'">
         <div class="ai-feedback-body" th:if="${workout.aiSummary() != null}"

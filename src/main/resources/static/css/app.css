@@ -3041,20 +3041,21 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
 .session-exercise .session-grid-kg > .plan-tick.is-done { border-color: transparent; background: rgb(255 255 255 / .35); color: var(--on-accent-2); }
 .session-exercise .session-grid-kg > .session-row-n.is-now::before { border: 2px solid var(--accent); }
 /* A gap with «Prossima» between the sets done and the one to do (21/12, Luca: «Metti un distacco tra serie conclusa e
-   prossima serie con in mezzo una scritta "prossima"»): every cell of that row moves down, the word sits in the gap. */
-.session-exercise .session-grid-kg:not(.session-grid-sides) > .is-gap { margin-top: 32px; }
+   prossima serie con in mezzo una scritta "prossima"»; then «più grande, stampatello, in grigio», the same space above and
+   below): every cell of that row moves down, the word sits in the middle of the gap. */
+.session-exercise .session-grid-kg:not(.session-grid-sides) > .is-gap { margin-top: 48px; }
 .session-exercise .session-grid-kg:not(.session-grid-sides) > .session-row-n[data-next]::after {
   content: attr(data-next);
   position: absolute;
-  top: -40px;
+  top: -46px;
   left: -8px;
   width: calc(100cqw + 16px);
   text-align: center;
-  font-size: 12px;
-  line-height: 16px;
-  letter-spacing: 1.4px;
+  font-size: 15px;
+  line-height: 20px;
+  letter-spacing: 2px;
   text-transform: uppercase;
-  color: var(--accent-text);
+  color: var(--mut);
 }
 .session-exercise .session-cell.is-now input.session-box { border: 1px solid var(--accent-line); background: var(--surface-2); color: var(--ink); }
 .session-exercise .session-cell-rest.is-now input.session-box { color: var(--accent-text); }
@@ -23147,6 +23148,44 @@ details.plan-create-exercise-card[data-block-kind][open] {
   .proposal-wait-inner.has-ready .proposal-wait-card { scale: .75; }
 }
 .proposal-wait-head .ico { display: block; width: 24px; height: 24px; }
+/* The wait after «Termina» (21/12): the card of the summary and of «Quanto hai spinto?» becomes a screen over everything
+   while the coach writes, with the proposals' animation on top; it is the card again as soon as the summary arrives. */
+:root .session-comment-card:has(.ai-summary-box.is-asking) {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 24px;
+  margin: 0;
+  padding: 24px 16px;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 0;
+  background: var(--bg);
+  box-shadow: none;
+}
+:root .session-comment-card .ai-summary-box.is-asking {
+  order: -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  text-align: center;
+}
+.ai-summary-box.is-asking > h3,
+.ai-summary-box.is-asking > .ai-feedback { display: none; }
+.ai-summary-box.is-asking .proposal-wait-art { width: 160px; height: 160px; margin: 0; }
+.ai-summary-box.is-asking .proposal-wait-card { scale: .75; }
+/* The card sits inside the page's stacking, under the two bars: while it waits they step aside. */
+body:has(.ai-summary-box.is-asking) nav.top,
+body:has(.ai-summary-box.is-asking) .bottom-bar { visibility: hidden; }
 .proposal-wait-row { display: flex; align-items: center; gap: 8px; height: 12px; }
 .proposal-wait-thumb { flex: none; width: 12px; height: 12px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 18%, transparent); }
 .proposal-wait-line { flex: 1 1 0; height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 55%, transparent);
