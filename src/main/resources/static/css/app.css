@@ -6812,8 +6812,8 @@ html.keyboard-open .actions-bar { visibility: hidden; }
   /* La sfocatura dove la lente non si disegna (iPhone, Safari) è leggera (03/12, sull'iPhone: «fa una sfocatura ma troppo
      satura, non si intravede ciò che c'è sotto»): era blur(16px) saturate(170%). A 5 pixel il testo sottile sotto la barra
      spariva del tutto; a 2 si intravede, morbido (guardato a scala 3). */
-  -webkit-backdrop-filter: blur(2px) saturate(110%);
-  backdrop-filter: blur(2px) saturate(110%);
+  -webkit-backdrop-filter: blur(var(--bar-blur, 2px)) saturate(var(--bar-tint, 110%));
+  backdrop-filter: blur(var(--bar-blur, 2px)) saturate(var(--bar-tint, 110%));
 }
 /* La superficie: dritta, con il filo neon (sotto). */
 .bottom-bar::before {
@@ -24776,6 +24776,9 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   --glass-light: color-mix(in srgb, color-mix(in srgb, var(--accent-2) 72%, white) 38%, transparent);
   --glass-rim: rgb(255 255 255 / .13);
   --bar-cell: color-mix(in srgb, var(--ink) 70%, var(--bg));
+  /* Behind an open menu. 14 pixels and 62% on the first try: «La barra delle azioni rapide sfuma troppo lo sfondo. Meno». */
+  --behind-blur: 5px;
+  --behind-veil: color-mix(in srgb, var(--bg) 46%, transparent);
 }
 
 /* The card (Luca, 22/12, on a photo of frosted cards lit from below: «Dai questo effetto alle card»). The light is 88
@@ -24865,6 +24868,9 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 /* ---------- the bar: two capsules and the «+» ----------
    Luca, 22/12, on variant A of the mock: «Barra in basso così». Three cells a side of a full disc. */
 :root[data-style="galassia"] .bottom-bar {
+  /* Between the capsules there is the page: the glass of the whole bar would draw a box there. */
+  --bar-blur: 0px;
+  --bar-tint: 100%;
   --bar-h: 58px;
   --disc: 60px;
   --lit: 42px;
@@ -24950,15 +24956,15 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   inset: 0;
   z-index: 30;
   margin: 0;
-  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  background: var(--behind-veil);
   opacity: 0;
   visibility: hidden;
   transition: opacity var(--motion-in) ease, visibility var(--motion-in);
 }
 :root[data-style="galassia"] .actions-toggle:checked ~ .actions-scrim { opacity: 1; visibility: visible; }
-:root[data-style="galassia"] .menu-scrim { background: color-mix(in srgb, var(--bg) 62%, transparent); }
+:root[data-style="galassia"] .menu-scrim { background: var(--behind-veil); }
 :root[data-style="galassia"] body:has(> .actions-toggle:checked) > :is(main, nav.top, .site-footer),
-:root[data-style="galassia"] body:has(> .menu-toggle:checked) > :is(main, nav.top, .site-footer, .bottom-bar) { filter: blur(14px); }
+:root[data-style="galassia"] body:has(> .menu-toggle:checked) > :is(main, nav.top, .site-footer, .bottom-bar) { filter: blur(var(--behind-blur)); }
 @media (prefers-reduced-motion: reduce) {
   :root[data-style="galassia"] .actions-scrim { transition: none; }
 }

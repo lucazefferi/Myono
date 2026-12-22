@@ -4,14 +4,15 @@
  * Un filtro SVG dietro a un elemento (`backdrop-filter: url(...)`) lo disegna solo Chromium - Chrome, Edge, la WebView
  * dell'app Android. WebKit (Safari, l'app iPhone, anche Chrome su iPhone) accetta la regola e non disegna niente, e la
  * barra resterebbe senza vetro: lì resta la sfocatura. Si chiede al nome del motore, una volta: `CSS.supports` dice di sì
- * anche dove il disegno non c'è.
+ * anche dove il disegno non c'è. In Vetro la barra è due capsule e in mezzo c'è la pagina: la lente vi disegnerebbe un riquadro.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
 
   var agent = navigator.userAgent || '';
   var chromium = /(Chrome|Chromium|Edg)\//.test(agent) && !/(CriOS|EdgiOS|FxiOS)/.test(agent);
-  if (chromium) document.documentElement.classList.add('has-liquid-glass');
+  var capsules = document.documentElement.dataset.style === 'galassia';
+  if (chromium && !capsules) document.documentElement.classList.add('has-liquid-glass');
 })();
 
 
@@ -1776,7 +1777,9 @@ window.myonoDito = (function () {
   const piu = document.querySelector('label.actions-fab');
   const barra = document.getElementById('actions-bar');
   const TOCCO_MS = 350;
-  const MANGIA_MS = 600;
+  // Two seconds since 22/12 (600 ms before): on a slow phone the browser's click came 800-970 ms after the finger left, was not
+  // eaten, and closed the menu the same touch had just opened (7 openings out of 10, measured with the CPU slowed down 8 times).
+  const MANGIA_MS = 2000;
   // Il dito fermo sul microfono prima di ascoltare (Luca, 02/11: «metti in ritardo di un secondo di tocco prima di
   // avviare il microfono sennò anche solo passandoci sopra il dito si attiva»): sta fra le altre due, e il dito ci passa.
   // Dal 06/11 mezzo secondo (Luca: «è necessario tenere il dito fermo sul microfono per quasi un secondo per attivarlo.

@@ -59,7 +59,7 @@ class VetroTest {
         for (String box : List.of(".actions-toggle", ".menu-toggle")) {
             assertThat(css).contains(":root[data-style=\"galassia\"] body:has(> " + box + ":checked) > :is(main, nav.top, .site-footer");
         }
-        assertThat(css).contains(".menu-toggle:checked) > :is(main, nav.top, .site-footer, .bottom-bar) { filter: blur(14px); }")
+        assertThat(css).contains(".menu-toggle:checked) > :is(main, nav.top, .site-footer, .bottom-bar) { filter: blur(var(--behind-blur)); }")
                 .contains("\n.actions-scrim { display: none; }");
     }
 
