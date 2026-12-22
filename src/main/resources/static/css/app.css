@@ -24782,10 +24782,11 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   --behind-blur: 5px;
   --behind-veil: color-mix(in srgb, var(--bg) 46%, transparent);
   /* The page: the accent glows top right, the detail low left. */
+  --page: color-mix(in srgb, var(--bg) 76%, black);
   --page-lights:
     radial-gradient(181% 57% at 100% 0, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--accent) 8%, transparent) 42%, transparent),
     radial-gradient(70% 27% at 0 73%, color-mix(in srgb, var(--accent-2) 11%, transparent), transparent),
-    linear-gradient(color-mix(in srgb, var(--bg) 76%, black), color-mix(in srgb, var(--bg) 76%, black));
+    linear-gradient(var(--page), var(--page));
   /* A card of the home: the page seen through a glass lit from the top. Measured on the approved mock. */
   --glass: linear-gradient(168deg, rgb(255 255 255 / .135), rgb(255 255 255 / .06) 56%, rgb(255 255 255 / .04));
 }
@@ -24814,6 +24815,17 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   inset: 0;
   z-index: -1;
   background: var(--page-lights);
+  pointer-events: none;
+}
+/* The page goes dark where it passes behind the bar: through the glass of the capsules one could read it. Under the bars of
+   the page itself, which stand above the bottom one. */
+:root[data-style="galassia"]:not(.keyboard-open) body:has(> .bottom-bar)::after {
+  content: "";
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 3;
+  height: calc(var(--barra-giu) + var(--viewport-bottom, 0px) + 66px);
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--page) 80%, transparent) 40%, color-mix(in srgb, var(--page) 94%, transparent));
   pointer-events: none;
 }
 :root[data-style="galassia"] nav.top {
@@ -24880,13 +24892,17 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 }
 
 /* ---------- the bar: two capsules and the «+» ----------
-   Luca, 22/12, on variant A of the mock: «Barra in basso così». Three cells a side of a full disc. */
+   Luca, 22/12: «Barra in basso così». Three cells a side of a ring in the glass of the capsules, with only the outline and the
+   sign in colour («+ solo contorno e icona colorati»: the full disc was «troppo ingombrante e non matcha col resto»). */
 :root[data-style="galassia"] .bottom-bar {
   /* Between the capsules there is the page: the glass of the whole bar would draw a box there. */
-  /* Two capsules with the page between them: the lens of the whole bar drew a box there. */
   --bar-behind: none;
+  --capsule:
+    linear-gradient(180deg, rgb(255 255 255 / .09), transparent 40%) padding-box,
+    color-mix(in srgb, var(--bg) 94%, transparent) padding-box;
+  --capsule-shade: 0 16px 32px -12px rgb(0 0 0 / .6);
   --bar-h: 58px;
-  --disc: 60px;
+  --disc: 50px;
   --lit: 42px;
   width: calc(100% - 32px);
   height: var(--bar-h);
@@ -24904,10 +24920,8 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   width: calc(50% - var(--disc) / 2 - 10px);
   border: 1px solid var(--glass-rim);
   border-radius: calc(var(--bar-h) / 2);
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / .09), transparent 40%) padding-box,
-    color-mix(in srgb, var(--bg) 94%, transparent) padding-box;
-  box-shadow: 0 16px 32px -12px rgb(0 0 0 / .6);
+  background: var(--capsule);
+  box-shadow: var(--capsule-shade);
 }
 :root[data-style="galassia"] .bottom-bar::after { inset: 0 0 0 auto; }
 :root[data-style="galassia"] .bottom-bar > .bar-wave { display: none; }
@@ -24927,7 +24941,6 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   border-radius: 50%;
   background: color-mix(in srgb, var(--accent) 22%, transparent);
 }
-:root[data-style="galassia"] .bottom-bar > .actions-fab,
 :root[data-style="galassia"] .actions-bar > .actions-go {
   --vetro: var(--accent);
   border: 1px solid color-mix(in oklch, var(--vetro) 75%, white);
@@ -24939,20 +24952,21 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 :root[data-style="galassia"] .bottom-bar > .actions-fab {
   width: var(--disc);
   height: var(--disc);
+  border: 1.5px solid var(--accent);
   border-radius: 50%;
-  color: var(--on-accent-fill);
+  background: var(--capsule);
+  box-shadow: var(--capsule-shade);
+  color: var(--accent-text);
 }
 :root[data-style="galassia"] .actions-fab > svg { position: relative; transition: rotate var(--motion-in) var(--ease-snap); }
-:root[data-style="galassia"] .actions-toggle:checked ~ .bottom-bar .actions-fab { color: var(--on-accent-fill); }
 :root[data-style="galassia"] .actions-toggle:checked ~ .bottom-bar .actions-fab > svg { rotate: 45deg; }
-/* On the full accent the accent itself would not show: the lights are white and the detail. */
-:root[data-style="galassia"] .actions-fab .dot-field > i:nth-child(1) { background: radial-gradient(closest-side, white, transparent); }
-:root[data-style="galassia"] .actions-fab .dot-field > i:nth-child(3) {
-  background: linear-gradient(115deg, transparent 32%, white 44%, var(--accent-2) 56%, transparent 68%);
-}
+/* The dots of the ring have no colour of their own here. */
+:root[data-style="galassia"] .actions-fab .dot-field { opacity: .4; }
+:root[data-style="galassia"] .actions-fab .dot-field > i:nth-child(-n + 2) { background: radial-gradient(closest-side, white, transparent); }
+:root[data-style="galassia"] .actions-fab .dot-field > i:nth-child(3) { background: linear-gradient(115deg, transparent 32%, white 50%, transparent 68%); }
 :root[data-style="galassia"] .actions-toggle:not(:checked) ~ .bottom-bar.is-small {
   --bar-h: 50px;
-  --disc: 52px;
+  --disc: 44px;
   --lit: 36px;
   width: calc(100% - 64px);
   padding: 0;
