@@ -1719,8 +1719,8 @@ window.myonoDito = (function () {
     if (!casella.checked || !(event.target instanceof Element)) {
       return;
     }
-    if (event.target.closest('.actions-bar, .actions-fab')) {
-      return; // il «+» la chiude da se', e le tessere portano dove portano
+    if (event.target.closest('.actions-bar, .actions-fab, .actions-scrim')) {
+      return; // il «+» e il velo di Vetro la chiudono da se', e le tessere portano dove portano
     }
     chiudi();
   }, true);
@@ -9924,7 +9924,8 @@ window.myonoDito = (function () {
   var CARD_HEIGHT = 120;
   // E le icone della barra in basso (04/11, Luca: «le icone devono rimanere immobili col tocco normale»): salgono solo col
   // dito tenuto, nel gesto della barra. Il «+» batte ancora.
-  var NEVER_MOVES = '.menu-panel, .bottom-bar > .bar-icon';
+  // Nor the veil of the quick commands (22/12): a label as wide as the screen, and it would beat whole.
+  var NEVER_MOVES = '.menu-panel, .bottom-bar > .bar-icon, .actions-scrim';
   var CLASSES = ['is-tapped', 'is-tapped-icon', 'is-tapped-card'];
   var ICON = 'svg, .ico, .session-detail-mark, .box-ask-icon, .record-ico, '
       + '.event-row-edit, .memory-row-edit';
@@ -10693,11 +10694,13 @@ window.myonoDito = (function () {
   var larghezza = 84;
   function misuraCampana() {
     var m = misure();
-    var icone = bar.querySelectorAll('.bar-icon, .mic-fab');
+    // Only the icons that are drawn take a place (22/12): the bar also holds the cells of the other style, hidden.
+    var icone = Array.prototype.filter.call(bar.querySelectorAll('.bar-icon, .mic-fab'), function (icona) {
+      return icona.getClientRects().length;
+    });
     var larga = icone.length ? Math.min(100, (m.w - 36) / icone.length + 22) : 84;
     var r = bar.getBoundingClientRect();
-    Array.prototype.forEach.call(icone, function (icona) {
-      if (!icona.getClientRects().length) return;   // il microfono nascosto non occupa un posto
+    icone.forEach(function (icona) {
       var b = icona.getBoundingClientRect();
       var c = b.left - r.left + b.width / 2;
       larga = Math.min(larga, 2 * (c - RAGGIO), 2 * (m.w - RAGGIO - c));
@@ -11208,7 +11211,8 @@ document.addEventListener('toggle', function (event) {
     if ((conn && conn.saveData) || !qui()) return;
     ultimoGiro = Date.now();
     var fa = function () {
-      bar.querySelectorAll('.bar-icon[href]').forEach(function (icona) { prepara(icona.getAttribute('href')); });
+      // Not the parts of the home (Vetro, 22/12): they are the home itself with a tab open, asked for when touched.
+      bar.querySelectorAll('.bar-icon[href]:not(.bar-part)').forEach(function (icona) { prepara(icona.getAttribute('href')); });
     };
     if (window.requestIdleCallback) window.requestIdleCallback(fa, { timeout: 3000 });
     else window.setTimeout(fa, 1500);
@@ -11243,7 +11247,9 @@ document.addEventListener('toggle', function (event) {
 
   function accendi(percorso) {
     var icona = null;
-    bar.querySelectorAll('.bar-icon').forEach(function (una) {
+    // The parts of the home (Vetro) share the home's address: the page is one icon, and on the home home-tabs.js lights
+    // the part in view. Away from it no part stays lit.
+    bar.querySelectorAll('.bar-icon:not(.bar-part)').forEach(function (una) {
       var sua = una.getAttribute('href') && percorsoDi(una.getAttribute('href')) === percorso;
       if (sua) {
         una.setAttribute('aria-current', 'page');
@@ -11252,6 +11258,12 @@ document.addEventListener('toggle', function (event) {
         una.removeAttribute('aria-current');
       }
     });
+    if (percorso !== '/dashboard') {
+      bar.querySelectorAll('[data-home-part]').forEach(function (una) {
+        una.classList.remove('is-on');
+        if (una.classList.contains('bar-part')) una.removeAttribute('aria-current');
+      });
+    }
     if (window.myonoOnda) window.myonoOnda.vai(icona);
   }
 
@@ -11617,6 +11629,8 @@ document.addEventListener('toggle', function (event) {
   // Al primo contatto del dito: la richiesta parte mentre il dito e' ancora giu'.
   document.addEventListener('pointerdown', function (event) {
     var link = event.target.closest && event.target.closest('.bottom-bar a[href]');
+    // A part of the home touched on the home scrolls its carousel (home-tabs.js): there is no page to ask for.
+    if (link && link.classList.contains('bar-part') && link.pathname === window.location.pathname) return;
     if (link && conGuscio()) prepara(link.getAttribute('href'));
     else rinfresca();
   }, { passive: true });
