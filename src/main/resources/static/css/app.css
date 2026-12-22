@@ -17835,7 +17835,9 @@ button.plan-create-remove-exercise.badge-delete {
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
-.last-session-mini-time { flex: none; font-size: 15px; }
+.last-session-mini-time { color: var(--ink); }
+/* A race has no flames: its preview stays in line with the others. */
+.last-session-mini-preview + .recent-chev { margin-left: 24px; }
 
 /* Il «+» sotto la testata dello storico: la stessa scatola della home, alta 44 (sulla home e' 37, in
    una carta: in DA-FARE §23). E' un collegamento, quindi niente sottolineatura. */

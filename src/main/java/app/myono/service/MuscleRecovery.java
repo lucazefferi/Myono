@@ -65,16 +65,6 @@ public class MuscleRecovery {
     /** How long before the window a workout that ends inside it may have started. */
     private static final Duration LONGEST = Duration.ofHours(12);
 
-    private static final Map<Muscle, Double> RUN = Map.of(Muscle.CALVES, .35, Muscle.QUADRICEPS, .25, Muscle.HAMSTRINGS, .2,
-            Muscle.GLUTES, .2);
-    private static final Map<Muscle, Double> HILLS = Map.of(Muscle.QUADRICEPS, .5, Muscle.CALVES, .2, Muscle.HAMSTRINGS, .15,
-            Muscle.GLUTES, .15);
-    private static final Map<Muscle, Double> SWIM = Map.of(Muscle.LATS, .35, Muscle.SHOULDERS, .3, Muscle.TRICEPS, .2,
-            Muscle.CHEST, .15);
-    private static final Map<Muscle, Double> CORE = Map.of(Muscle.ABDOMINALS, .6, Muscle.LOWER_BACK, .4);
-    private static final Map<Muscle, Double> WHOLE = Map.of(Muscle.QUADRICEPS, .25, Muscle.GLUTES, .2, Muscle.HAMSTRINGS, .15,
-            Muscle.SHOULDERS, .15, Muscle.LATS, .15, Muscle.ABDOMINALS, .1);
-
     private final ActivityRepository activities;
     private final ActivitySourceRepository sources;
     private final WorkoutSessionRepository sessions;
@@ -177,35 +167,24 @@ public class MuscleRecovery {
     }
 
     /**
-     * The sets a workout without exercises is worth: a run one every ten minutes, shared among the legs. A walk recovers more than
-     * it loads, and a class or a gym workout from a watch does not say what it worked, so they colour nothing. An unknown sport
-     * counts as a run, as everywhere (09/11), and a Hyrox, an obstacle race or a CrossFit class works the whole body.
+     * The sets a workout without exercises is worth, shared among the groups its sport works ({@link MuscleWork#worked}): a run one
+     * every ten minutes. A walk recovers more than it loads, and a class or a gym workout from a watch does not say what it worked,
+     * so they load nothing.
      */
     static Map<Muscle, Double> estimated(SportType sport, double minutes, double climb) {
-        return switch (sport) {
-            case RUNNING, OTHER -> shared(RUN, minutes / 10);
-            case TRAIL -> shared(HILLS, minutes / 10);
-            case CYCLING -> shared(RUN, minutes / 20);
-            case HIKING -> minutes >= 120 && climb >= 500 ? shared(HILLS, minutes / 20) : Map.of();
-            case SWIMMING -> shared(SWIM, minutes / 10);
-            case HYROX, OCR, CROSSFIT -> shared(WHOLE, minutes / 5);
-            case WALKING, STRENGTH, TRAINING -> Map.of();
+        double sets = switch (sport) {
+            case RUNNING, TRAIL, SWIMMING, OTHER -> minutes / 10;
+            case CYCLING -> minutes / 20;
+            case HIKING -> minutes >= 120 && climb >= 500 ? minutes / 20 : 0;
+            case HYROX, OCR, CROSSFIT -> minutes / 5;
+            case WALKING, STRENGTH, TRAINING -> 0;
         };
+        return sets == 0 ? Map.of() : shared(MuscleWork.worked(sport), sets);
     }
 
-    /** The same for a sport the athlete wrote, from the three regions its name was read to load. */
+    /** The same for a sport the athlete wrote, from the regions its name was read to load. */
     static Map<Muscle, Double> estimated(SportLoad read, double minutes) {
-        Map<Muscle, Double> sets = new EnumMap<>(Muscle.class);
-        if (read.lower() != null) {
-            shared(RUN, minutes / 10).forEach((muscle, count) -> sets.merge(muscle, count, Double::sum));
-        }
-        if (read.upper() != null) {
-            shared(SWIM, minutes / 10).forEach((muscle, count) -> sets.merge(muscle, count, Double::sum));
-        }
-        if (read.core() != null) {
-            shared(CORE, minutes / 10).forEach((muscle, count) -> sets.merge(muscle, count, Double::sum));
-        }
-        return sets;
+        return shared(MuscleWork.worked(read), minutes / 10);
     }
 
     private static Map<Muscle, Double> shared(Map<Muscle, Double> shares, double sets) {

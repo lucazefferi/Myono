@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Vetro, the second style (22/12, Luca: «Misto ok implementalo al posto di galassia»; stored as {@code galassia}): the bar holds
- * the parts of the home, the cards are lit from below, the page behind an open menu goes dark and blurred.
+ * the parts of the home, every box has the glass of the home, the page behind an open menu goes dark and blurred.
  */
 class VetroTest {
 
@@ -42,14 +42,31 @@ class VetroTest {
         assertThat(parts).isEqualTo(DashboardController.HOME_TABS);
     }
 
+    /**
+     * Luca, 22/12: «Le altre sezioni hanno colore sfondo diversi dalla home». The page behind was the same to the pixel; the boxes
+     * in the parts were the navy of the palette, while the home's are neutral glass.
+     */
     @Test
-    @DisplayName("la carta di Vetro è illuminata dal basso, quella di Bento no")
-    void theCardIsLitFromBelow() throws Exception {
+    @DisplayName("i riquadri delle altre parti hanno lo stesso vetro della Home, e solo in Vetro")
+    void thePartsHaveTheGlassOfTheHome() throws Exception {
         Cascade css = Cascade.app();
+        String home = css.winner(Cascade.chain(VETRO, "body", "main.app-shell", "div.vetro-hero"), "background", PHONE).value();
+        assertThat(home).isEqualTo("var(--glass-lit)");
+        for (String part : List.of("section#sezione-allenamenti.card.home-section", "section#sezione-programma.card.home-section")) {
+            assertThat(inThePart(css, VETRO, part)).as(part).isEqualTo(home);
+            assertThat(inThePart(css, BENTO, part)).as(part + " in Bento").isNotEqualTo(home);
+        }
+        // Food is not a card of its own: read from the sheet, because Cascade does not weigh the path inside its «:is()».
+        assertThat(read("src/main/resources/static/css/app.css"))
+                .contains(".home-slide > #nutrition > .nutrition-today { background: var(--glass-lit); }");
+        // A card of any other page of the style.
         assertThat(css.winner(Cascade.chain(VETRO, "body", "main.app-shell", "section.card"), "--metal-face", PHONE).value())
-                .contains("at 50% 100%, var(--glass-light)");
-        assertThat(css.winner(Cascade.chain(BENTO, "body", "main.app-shell", "section.card"), "--metal-face", PHONE).value())
-                .doesNotContain("radial-gradient");
+                .isEqualTo("var(--glass) border-box");
+    }
+
+    private static String inThePart(Cascade css, String style, String part) {
+        return css.winner(Cascade.chain(style, "body", "main.app-shell[data-home-tab]", "div.home-track", "div.home-slide", part),
+                "background", PHONE).value();
     }
 
     @Test

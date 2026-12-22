@@ -23,6 +23,7 @@ import app.myono.dto.HeartRateZone;
 import app.myono.dto.LastSessionCard;
 import app.myono.dto.ResultView;
 import app.myono.dto.TrainingDay;
+import app.myono.model.SportType;
 import app.myono.repository.ActivityQueryRepository;
 import app.myono.repository.WorkoutSessionRepository;
 
@@ -88,12 +89,14 @@ public class LastSessionsService {
     private final MuscleWork muscles;
     private final app.myono.repository.TelemetryQueryRepository telemetry;
     private final app.myono.repository.WorkoutFireRepository fires;
+    private final NamedSports namedSports;
 
     public LastSessionsService(ActivityQueryRepository activities,
             WorkoutSessionRepository sessions,
             HeartRateZoneCalculator zones, UserService users, AthleteResultService results,
             AthleteClock clock, app.myono.repository.PlannedSessionRepository planned, MuscleWork muscles,
-            app.myono.repository.TelemetryQueryRepository telemetry, app.myono.repository.WorkoutFireRepository fires) {
+            app.myono.repository.TelemetryQueryRepository telemetry, app.myono.repository.WorkoutFireRepository fires,
+            NamedSports namedSports) {
         this.activities = activities;
         this.sessions = sessions;
         this.zones = zones;
@@ -104,6 +107,7 @@ public class LastSessionsService {
         this.muscles = muscles;
         this.telemetry = telemetry;
         this.fires = fires;
+        this.namedSports = namedSports;
     }
 
     /**
@@ -183,8 +187,10 @@ public class LastSessionsService {
                     RestingMetabolism.activeKcal(workout.calories(), workout.durationSeconds(), profile)));
         }
 
+        boolean female = profile != null && profile.sex() == app.myono.model.Sex.FEMALE;
         withMuscles(userId, byDay, profile);
         withHeart(userId, byDay);
+        withSport(userId, byDay, female);
         withFires(userId, byDay);
 
         // The races and tests that have ended inside the same window, by their day.
@@ -219,7 +225,7 @@ public class LastSessionsService {
                 // The run is the race now: one row, not two. A second race of the same day cannot take
                 // the same run, because it has already left the list it is looked for in.
                 sessions.remove(run);
-                races.add(finished(race, written.get(race.id()), zoneBounds, run));
+                races.add(finished(race, written.get(race.id()), zoneBounds, run, female));
             }
             drawnDays.add(new TrainingDay(day, List.copyOf(sessions), List.copyOf(races)));
         }
@@ -297,10 +303,12 @@ public class LastSessionsService {
 
     /** One race as the card draws it: its result, its run, and the zone of the average it shows. */
     private static FinishedRace finished(AthleteEventView race, ResultView result, int[] zoneBounds,
-            LastSessionCard run) {
+            LastSessionCard run, boolean female) {
         Short averageHeartRate = new FinishedRace(race, result, null, run).heartRate();
+        SportType sport = race.sport() == null ? SportType.OTHER : race.sport();
         return new FinishedRace(race, result,
-                HeartRateZone.numberOf(averageHeartRate == null ? null : averageHeartRate.intValue(), zoneBounds), run);
+                HeartRateZone.numberOf(averageHeartRate == null ? null : averageHeartRate.intValue(), zoneBounds), run,
+                run != null ? null : MuscleWork.ofSport(MuscleWork.worked(sport), female));
     }
 
     /** Il profilo, per le calorie attive; null se non si legge, e allora le attive non si dicono. */
@@ -350,8 +358,9 @@ public class LastSessionsService {
     }
 
     /**
-     * The heart-rate lines of the workouts that are not gym sessions, in one read for the whole card (13/12: the line in a
-     * tile, like the silhouettes of a gym workout). Read for the days drawn only, never per block.
+     * The heart-rate lines of the workouts without a muscle map of their exercises, in one read for the whole card (13/12: the
+     * line in a tile, like the silhouettes of a gym workout). Since 22/12 of a gym workout from a watch too, whose row had
+     * neither. Never read per block.
      */
     private void withHeart(UUID userId, Map<LocalDate, List<LastSessionCard>> byDay) {
         withHeart(userId, byDay, false);
@@ -363,7 +372,7 @@ public class LastSessionsService {
      */
     private void withHeart(UUID userId, Map<LocalDate, List<LastSessionCard>> byDay, boolean gymToo) {
         List<UUID> moving = byDay.values().stream().flatMap(List::stream)
-                .filter(card -> gymToo || !card.isGym())
+                .filter(card -> gymToo || !card.isGym() || card.muscles() == null)
                 .map(card -> card.activity().id())
                 .toList();
         if (moving.isEmpty()) {
@@ -381,6 +390,35 @@ public class LastSessionsService {
                             samples.stream().map(app.myono.repository.TelemetryQueryRepository.Sample::value).toList()));
                 })
                 .collect(java.util.stream.Collectors.toCollection(ArrayList::new)));
+    }
+
+    /**
+     * The silhouette of what its sport works, for the workouts with neither a heart line nor a map of their exercises (22/12,
+     * Luca: «Attività recenti deve sempre mostrare battito o silouette»). No query, but one for the sports the athlete wrote in
+     * «Altro», when there is one among them.
+     */
+    private void withSport(UUID userId, Map<LocalDate, List<LastSessionCard>> byDay, boolean female) {
+        List<String> names = byDay.values().stream().flatMap(List::stream).filter(LastSessionsService::isBare)
+                .map(LastSessionCard::activity).filter(LastSessionsService::isNamed).map(ActivitySummary::title)
+                .filter(java.util.Objects::nonNull).toList();
+        Map<String, SportLoad> named = names.isEmpty() ? Map.of() : namedSports.of(userId, names);
+        byDay.replaceAll((day, cards) -> cards.stream().map(card -> {
+            if (!isBare(card)) {
+                return card;
+            }
+            ActivitySummary done = card.activity();
+            SportLoad read = isNamed(done) ? NamedSports.readFor(named, done.title()) : null;
+            return card.withSport(MuscleWork.ofSport(
+                    read != null ? MuscleWork.worked(read) : MuscleWork.worked(SportType.normalize(done.sportType())), female));
+        }).collect(java.util.stream.Collectors.toCollection(ArrayList::new)));
+    }
+
+    private static boolean isBare(LastSessionCard card) {
+        return card.muscles() == null && card.heart() == null;
+    }
+
+    private static boolean isNamed(ActivitySummary done) {
+        return NamedSports.namedByTheAthlete(done.sportType(), done.source());
     }
 
     /**
