@@ -84,6 +84,8 @@ final class HomePages {
     final app.myono.service.PlanNudge planNudge = mock(app.myono.service.PlanNudge.class);
     final RacesWaitingForAResult racesWaiting = mock(RacesWaitingForAResult.class);
     final DailyCheckInService checkIns = mock(DailyCheckInService.class);
+    /** Le note del coach: nessuna, finché una prova non ne mette. */
+    final MemoryService memory = mock(MemoryService.class);
     final DashboardController controller;
 
     HomePages() {
@@ -114,7 +116,7 @@ final class HomePages {
         when(nutrition.card(org.mockito.ArgumentMatchers.eq(BodyPages.ATHLETE), org.mockito.ArgumentMatchers.anyList())).thenAnswer(ask -> new app.myono.service.NutritionService.Card(nutrition.today(BodyPages.ATHLETE), targets));
         when(nutrition.isEstimateAvailable()).thenReturn(true);
         when(nutrition.recentDays(BodyPages.ATHLETE)).thenReturn(List.of());
-        controller = new DashboardController(dashboard, mock(MemoryService.class),
+        controller = new DashboardController(dashboard, memory,
                 new NutritionCardModel(nutrition, users, dailyEnergy, athlete, comments, dietPlans,
                         mock(app.myono.service.NutritionTrendService.class)), nextWorkout, planned,
                 dailyEnergy, mock(HealthStepsService.class), mock(HealthConsentService.class),

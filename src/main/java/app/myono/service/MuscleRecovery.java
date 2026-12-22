@@ -117,7 +117,8 @@ public class MuscleRecovery {
                     .map(PlannedSession::getDoneActivityId).collect(Collectors.toSet());
             Map<String, SportLoad> named = named(userId, recent);
             for (Activity activity : recent) {
-                WorkoutSession session = gym.get(behind.get(activity.getId()));
+                UUID behindIt = behind.get(activity.getId());
+                WorkoutSession session = behindIt == null ? null : gym.get(behindIt);
                 Map<Muscle, Double> sets = session == null ? Map.of() : work.sets(session);
                 done.add(new Done(sets.isEmpty() ? estimated(activity, hard.contains(activity.getId()), named) : sets,
                         activity.getStartTime().plusSeconds(Objects.requireNonNullElse(activity.getDurationSeconds(), 0))));

@@ -156,7 +156,6 @@ public class DashboardController {
         this.phoneHistory = phoneHistory;
     }
 
-    /** I referti medici (20/11): la carta «Novità» per chi non ha ancora risposto; null nelle prove, e allora la carta non c'è. */
     private app.myono.service.MuscleRecovery recovery;
 
     /** The silhouette of the recovery, on the Vetro home (22/12). */
@@ -165,6 +164,7 @@ public class DashboardController {
         this.recovery = recovery;
     }
 
+    /** I referti medici (20/11): la carta «Novità» per chi non ha ancora risposto; null nelle prove, e allora la carta non c'è. */
     private app.myono.service.MedicalReportService medicalReports;
 
 
