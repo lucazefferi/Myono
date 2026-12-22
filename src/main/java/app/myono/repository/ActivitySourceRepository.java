@@ -84,6 +84,20 @@ public class ActivitySourceRepository {
                 .flatMap(ActivitySourceRepository::asSessionId);
     }
 
+    /** {@link #sessionBehind} for the activities that start in a window, in one read: the session by activity, where there is one. */
+    public Map<UUID, UUID> sessionsBehind(UUID userId, Instant from, Instant to) {
+        Map<UUID, UUID> sessions = new HashMap<>();
+        jdbc.query("SELECT a.id, " + SESSION_BEHIND_A
+                + " AS session FROM activities a WHERE a.user_id = ? AND a.start_time BETWEEN ? AND ?", rs -> {
+                    String session = rs.getString("session");
+                    if (session != null) {
+                        UUID activity = rs.getObject("id", UUID.class);
+                        asSessionId(session).ifPresent(id -> sessions.put(activity, id));
+                    }
+                }, userId, Timestamp.from(from), Timestamp.from(to));
+        return sessions;
+    }
+
     /**
      * A session id read back from text, or empty. A value that is not a UUID yields nothing rather
      * than an exception: a malformed row must not take a page down.

@@ -92,6 +92,33 @@ public class MuscleWork {
         return maps;
     }
 
+    /**
+     * How many sets each group did in a workout (22/12, the recovery figure of {@link MuscleRecovery}): every ticked set counts
+     * one on the main muscles and half on the helping ones, once for a set done one side at a time, and once per round of an
+     * AMRAP. The same exercises as the map: one counted in seconds or metres, or that nothing places, is left out.
+     */
+    Map<CatalogExercise.Muscle, Double> sets(app.myono.model.WorkoutSession session) {
+        Map<CatalogExercise.Muscle, Double> sets = new EnumMap<>(CatalogExercise.Muscle.class);
+        for (WorkoutBlockLog block : session.getBlocks()) {
+            blockExercise(block).filter(found -> found.dose() == CatalogExercise.Dose.REPS).ifPresent(found -> {
+                double done = block.getReps().stream().filter(rep -> rep.isCompleted() && reps(rep) > 0)
+                        .mapToDouble(rep -> rep.getRounds() == null || rep.getRounds() <= 0 ? 1 : rep.getRounds()).sum();
+                weights(found).forEach((muscle, weight) -> sets.merge(muscle, weight * done, Double::sum));
+            });
+        }
+        for (WorkoutExerciseLog exercise : session.getExercises()) {
+            Optional<CatalogExercise> found = exerciseOf(exercise);
+            if (found.isPresent() && found.get().dose() != CatalogExercise.Dose.REPS) {
+                continue;
+            }
+            long done = exercise.getSets().stream().filter(set -> set.isCompleted() && reps(set) > 0).count();
+            (found.isPresent() ? weights(found.get()) : chosen(exercise))
+                    .forEach((muscle, weight) -> sets.merge(muscle, weight * done, Double::sum));
+        }
+        sets.values().removeIf(count -> count <= 0);
+        return sets;
+    }
+
     /** The group the athlete chose for a hand-written exercise, full; empty when none. */
     private static Map<CatalogExercise.Muscle, Double> chosen(WorkoutExerciseLog exercise) {
         Map<CatalogExercise.Muscle, Double> weights = new EnumMap<>(CatalogExercise.Muscle.class);

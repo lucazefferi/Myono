@@ -4,15 +4,14 @@
  * Un filtro SVG dietro a un elemento (`backdrop-filter: url(...)`) lo disegna solo Chromium - Chrome, Edge, la WebView
  * dell'app Android. WebKit (Safari, l'app iPhone, anche Chrome su iPhone) accetta la regola e non disegna niente, e la
  * barra resterebbe senza vetro: lì resta la sfocatura. Si chiede al nome del motore, una volta: `CSS.supports` dice di sì
- * anche dove il disegno non c'è. In Vetro la barra è due capsule e in mezzo c'è la pagina: la lente vi disegnerebbe un riquadro.
+ * anche dove il disegno non c'è.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
 
   var agent = navigator.userAgent || '';
   var chromium = /(Chrome|Chromium|Edg)\//.test(agent) && !/(CriOS|EdgiOS|FxiOS)/.test(agent);
-  var capsules = document.documentElement.dataset.style === 'galassia';
-  if (chromium && !capsules) document.documentElement.classList.add('has-liquid-glass');
+  if (chromium) document.documentElement.classList.add('has-liquid-glass');
 })();
 
 
@@ -5100,8 +5099,13 @@ window.myonoDito = (function () {
     headers[header.content] = token.content;
     // Nothing is done with the answer: the page is already showing the new colour, and a failed
     // save means it is not remembered - not that it should be undone under the athlete's fingers.
+    // The home alone is drawn again after a change of style: Vetro has a hero of its own (22/12).
     fetch(form.action, {
       method: 'POST', headers: headers, body: body.toString(), credentials: 'same-origin',
+    }).then(function (saved) {
+      if (field !== 'style' || !saved.ok) return;
+      document.dispatchEvent(new CustomEvent('myono:style'));
+      if (window.location.pathname === '/dashboard') window.location.reload();
     }).catch(function () { /* offline: applied for this visit, not stored */ });
   });
 
@@ -11198,6 +11202,8 @@ document.addEventListener('toggle', function (event) {
   function dimentica() {
     pronte = {};
   }
+  // The home of the other look is another page (22/12): what was prepared in the old one is thrown away.
+  document.addEventListener('myono:style', dimentica);
 
   // «Ho visto la chat», con il gettone dei moduli della pagina nuova: lo scambio l'ha appena copiato nella testata.
   function vista() {

@@ -6812,8 +6812,8 @@ html.keyboard-open .actions-bar { visibility: hidden; }
   /* La sfocatura dove la lente non si disegna (iPhone, Safari) è leggera (03/12, sull'iPhone: «fa una sfocatura ma troppo
      satura, non si intravede ciò che c'è sotto»): era blur(16px) saturate(170%). A 5 pixel il testo sottile sotto la barra
      spariva del tutto; a 2 si intravede, morbido (guardato a scala 3). */
-  -webkit-backdrop-filter: blur(var(--bar-blur, 2px)) saturate(var(--bar-tint, 110%));
-  backdrop-filter: blur(var(--bar-blur, 2px)) saturate(var(--bar-tint, 110%));
+  -webkit-backdrop-filter: var(--bar-behind, blur(2px) saturate(110%));
+  backdrop-filter: var(--bar-behind, blur(2px) saturate(110%));
 }
 /* La superficie: dritta, con il filo neon (sotto). */
 .bottom-bar::before {
@@ -6853,8 +6853,8 @@ html:not(.has-liquid-glass) .bottom-bar::before {
 }
 /* La lente, dove si disegna: vedi la regola della barra. */
 .has-liquid-glass .bottom-bar {
-  -webkit-backdrop-filter: url(#vetro-liquido) blur(1px) saturate(170%);
-  backdrop-filter: url(#vetro-liquido) blur(1px) saturate(170%);
+  -webkit-backdrop-filter: var(--bar-behind, url(#vetro-liquido) blur(1px) saturate(170%));
+  backdrop-filter: var(--bar-behind, url(#vetro-liquido) blur(1px) saturate(170%));
 }
 .liquid-glass-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
@@ -24869,8 +24869,8 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
    Luca, 22/12, on variant A of the mock: «Barra in basso così». Three cells a side of a full disc. */
 :root[data-style="galassia"] .bottom-bar {
   /* Between the capsules there is the page: the glass of the whole bar would draw a box there. */
-  --bar-blur: 0px;
-  --bar-tint: 100%;
+  /* Two capsules with the page between them: the lens of the whole bar drew a box there. */
+  --bar-behind: none;
   --bar-h: 58px;
   --disc: 60px;
   --lit: 42px;

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<!--/*
+  The top of the home in Vetro (22/12, the approved «Misto»): one glass card with today's session, the dial of the condition and
+  the check-up on the left, the silhouette of the recovery on the right, and under it steps, sleep and heart.
+  Used by fragments/readiness-hero.html in that style only. Of the old hero stay the tiles, the door of the check-up and the
+  sheet «What I counted», which a tap on the dial opens.
+*/-->
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<body>
+
+<th:block th:fragment="hero">
+    <div class="vetro-hero" th:classappend="${recovery == null} ? 'has-no-figure'">
+        <div class="vetro-left">
+            <th:block th:if="${todaySlides != null and !#lists.isEmpty(todaySlides)}">
+                <a th:replace="~{fragments/vetro-hero :: today(${todaySlides})}"></a>
+            </th:block>
+            <div class="vetro-dial" data-when-seen th:with="dial=${summary.dial()}">
+                <!--/* The dots inside the ring (22/12, Luca: «colori che variano e sfumano in intensità, posizione, gradiente tra
+                     accento e dettaglio»). */-->
+                <span class="vetro-dial-field" aria-hidden="true"><span th:replace="~{fragments/dot-field :: field}"></span></span>
+                <svg viewBox="0 0 160 160" width="160" height="160" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="dialRun" gradientUnits="userSpaceOnUse" x1="60" y1="150" x2="100" y2="10">
+                            <stop class="gauge-stop-accent" offset="0"/>
+                            <stop class="gauge-stop-detail" offset="1"/>
+                        </linearGradient>
+                    </defs>
+                    <g class="vetro-dial-ticks">
+                        <line th:each="tick : ${dial.ticks()}" x1="80" x2="80" y2="11" th:class="${tick.look()}"
+                              th:attr="y1=${tick.major()} ? 2 : 5, transform='rotate(' + ${tick.angle()} + ' 80 80)'"/>
+                    </g>
+                    <circle class="vetro-dial-track" cx="80" cy="80" r="61"/>
+                    <circle class="vetro-dial-arc" cx="80" cy="80" r="61" transform="rotate(-90 80 80)" stroke="url(#dialRun)"
+                            th:if="${dial.score() != null}"
+                            th:attr="stroke-dasharray=${dial.length()}, stroke-dashoffset=${dial.offset()}"/>
+                    <circle class="vetro-dial-knob" cx="80" cy="19" r="4" th:if="${dial.score() != null}"
+                            th:attr="transform='rotate(' + ${dial.end()} + ' 80 80)'"/>
+                </svg>
+                <span class="vetro-dial-words">
+                    <span class="vetro-dial-score"><b data-countup th:if="${dial.score() != null}" th:text="${dial.score()}">96</b><b
+                          th:if="${dial.score() == null}">&#8212;</b><i>/100</i></span>
+                    <span class="vetro-dial-name" th:text="#{vetro.condition}">Condition</span>
+                </span>
+                <button type="button" class="vetro-dial-open" data-sheet-open="condizione" th:if="${dial.score() != null}"
+                        th:attr="aria-label=#{condition.sheet.open}"></button>
+            </div>
+            <p class="gauge-state vetro-state" th:classappend="'is-' + ${summary.readinessLabel()}"
+               th:text="#{'dashboard.readiness.' + ${summary.readinessLabel()}}">Ready to push</p>
+            <th:block th:replace="~{fragments/daily-check-in :: door}"></th:block>
+        </div>
+        <th:block th:if="${recovery != null}">
+            <div th:replace="~{fragments/vetro-hero :: recovery(${recovery})}"></div>
+        </th:block>
+    </div>
+    <div class="vetro-tiles" id="numeri"
+         th:with="synced=${healthEnabled == true and healthConsent != null and healthConsent.lastRead() != null},
+                  pair=${todaySteps != null or lastNight != null or synced}">
+        <th:block th:replace="~{fragments/readiness-hero :: stepsTile}"></th:block>
+        <th:block th:replace="~{fragments/readiness-hero :: sleepTile}"></th:block>
+        <th:block th:replace="~{fragments/readiness-hero :: heartTile}"></th:block>
+    </div>
+</th:block>
+
+<!--/* What today asks: the session, the race or the rest, with the next session under a day of rest. The whole card opens it, as
+     the pill of today does in Bento. */-->
+<a th:fragment="today(slides)" class="vetro-today"
+   th:with="slide=${slides[0]}, booked=${slide.session()}, race=${slide.race()}, next=${slides.size() > 1 ? slides[1] : null},
+            sport=${booked == null} ? null : (${booked.ownName()} ?: #{'sport.' + ${booked.sportSuffix()}})"
+   th:href="${booked != null and booked.hasPlan()} ? @{/plans/{id}(id=${booked.planId()})}
+            : (${booked != null} ? @{/planned(seduta=${booked.id()})} + '#settimana' : @{/planned} + '#settimana')">
+    <span class="vetro-today-when" th:text="#{planned.today} + (${booked != null and booked.hasTime()} ? ' · ' + ${booked.timeLabel()} : '')
+              + (${booked != null and booked.isDone()} ? ' · ' + #{next.planned.done} : '')">today · 18:30</span>
+    <span class="vetro-today-go" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('chev-right')}"></span></span>
+    <span class="vetro-today-sign" aria-hidden="true"><span
+          th:replace="~{fragments/icons :: icon(${booked != null ? booked.iconName() : (race != null ? 'race-flag' : 'rest')})}"></span></span>
+    <span class="vetro-today-words">
+        <th:block th:if="${booked != null}">
+            <b th:text="${booked.hasPlan()} ? ${booked.planName()} : ${sport}">Upper body</b>
+            <small th:text="(${booked.hasPlan()} ? ${sport} : '')
+                    + (${booked.hasPlan() and (booked.hasDuration() or booked.hasDistance())} ? ' · ' : '')
+                    + (${booked.hasDuration()} ? #{planned.minutes(${booked.durationMin()})}
+                        : (${booked.hasDistance()} ? ${booked.distanceLabel(#locale)} + ' km' : ''))">Gym · 50 min</small>
+        </th:block>
+        <th:block th:if="${race != null}">
+            <b th:text="${race.sportSuffix() != null} ? #{'race.card.name.' + ${race.sportSuffix()}} : #{race.card.name}">Race</b>
+            <small th:text="${race.title()}">Half marathon</small>
+        </th:block>
+        <th:block th:if="${slide.isRest()}">
+            <b th:text="#{dashboard.days.rest}">Rest</b>
+            <small th:if="${next != null and next.session() != null}"
+                   th:with="nearness=${next.nearnessKey(today)}, what=${next.session()}"
+                   th:text="(${nearness != null} ? #{${nearness}} : ${next.dayName(#locale)}) + ': '
+                            + (${what.ownName()} ?: #{'sport.' + ${what.sportSuffix()}})">tomorrow: Gym</small>
+        </th:block>
+    </span>
+</a>
+
+<!--/*
+  How recovered the muscles are (MuscleRecovery): front first, the back a swipe away. The list opens from its button and from a tap
+  on the silhouette (Luca, 22/12: «Elenco dei muscoli deve apparire anche toccando la silouette»); without a script, from the
+  button alone.
+*/-->
+<div th:fragment="recovery(figure)" class="recovery">
+    <svg class="recovery-defs" aria-hidden="true">
+        <pattern id="recoveryHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+            <rect class="recovery-hatch-face" width="7" height="7"/><rect class="recovery-hatch-line" width="7" height="3"/>
+        </pattern>
+        <pattern id="recoveryDots" width="8" height="8" patternUnits="userSpaceOnUse">
+            <circle class="recovery-dot" cx="2" cy="2" r="1.5"/><circle class="recovery-dot" cx="6" cy="6" r="1.5"/>
+        </pattern>
+    </svg>
+    <div class="recovery-figures" data-recovery-open data-tappable role="region" th:attr="aria-label=#{recovery.title}">
+        <figure class="recovery-figure" th:each="view : ${ {'front', 'back'} }"
+                th:with="side=${view == 'front'} ? #{musclemap.front} : #{musclemap.back}, picture=@{${figure.image(view)}},
+                         w=${figure.width(view)}, h=${figure.height(view)}">
+            <svg role="img" xmlns="http://www.w3.org/2000/svg"
+                 th:attr="viewBox='0 0 ' + ${w} + ' ' + ${h}, aria-label=#{musclemap.figureLabel(${side})}">
+                <image x="0" y="0" th:attr="href=${picture}, width=${w}, height=${h}"/>
+                <th:block th:each="shape : ${figure.shapes(view)}">
+                    <path class="recovery-load" th:attr="d=${shape.path()}, fill-opacity=${shape.opacity()}"/>
+                    <path th:if="${shape.doms()}" fill="url(#recoveryDots)" th:attr="d=${shape.path()}"/>
+                </th:block>
+                <path th:each="zone : ${figure.injured(view)}" fill="url(#recoveryHatch)" th:attr="d=${zone}"/>
+                <circle th:each="spot : ${figure.spots(view)}" r="13" th:class="${spot.injury()} ? 'recovery-injury' : 'recovery-pain'"
+                        th:attr="cx=${spot.x()}, cy=${spot.y()}"/>
+            </svg>
+        </figure>
+    </div>
+    <span class="today-dots recovery-pager" aria-hidden="true"><i class="is-on"></i><i></i></span>
+    <details class="recovery-list">
+        <summary class="recovery-button">
+            <span class="recovery-word"><span th:replace="~{fragments/icons :: icon('bars')}"></span><th:block th:text="#{recovery.open}">Muscles</th:block></span>
+            <span class="recovery-word is-close"><span th:replace="~{fragments/icons :: icon('remove')}"></span><th:block th:text="#{recovery.close}">Close</th:block></span>
+        </summary>
+        <div class="recovery-panel">
+            <p class="eyebrow recovery-eyebrow" th:text="#{recovery.title}">Your muscles</p>
+            <p class="recovery-head" th:text="#{'recovery.head.' + ${figure.zone() == null ? 'none' : figure.zone().name()}}">Legs still loaded</p>
+            <ul class="recovery-rows">
+                <li th:each="row : ${figure.top(3)}">
+                    <span class="recovery-name" th:text="#{'musclemap.muscle.' + ${row.muscle().name()}}">Quadriceps</span>
+                    <span class="recovery-when" th:text="${row.doms()} ? #{recovery.doms}
+                          : #{recovery.ready(${when.formatInLanguage(row.ready(), 'EEE H:mm')})}">ready Thu 7:00</span>
+                    <svg class="recovery-bar" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
+                        <rect class="recovery-bar-track" width="100" height="4"/>
+                        <rect class="recovery-load" height="4" th:attr="width=${row.percent()}"/>
+                    </svg>
+                </li>
+            </ul>
+            <ul class="recovery-sores" th:unless="${figure.sores().isEmpty()}">
+                <li th:each="sore, at : ${figure.sores()}" th:if="${at.index < 3}"
+                    th:with="area=#{${sore.area().messageKey()}}, side=${#strings.toLowerCase(sore.side().name())}"
+                    th:text="#{${'recovery.side.' + side}(${#strings.capitalize(area)})} + ' · '
+                             + (${sore.injury()} ? #{recovery.injury} : #{recovery.pain(${sore.intensity()})})">Shoulder R · pain 3</li>
+            </ul>
+            <ul class="recovery-key" aria-hidden="true">
+                <li class="is-loaded" th:text="#{recovery.key.loaded}">loaded</li>
+                <li class="is-ready" th:text="#{recovery.key.ready}">recovered</li>
+                <li class="is-pain" th:text="#{recovery.key.pain}">pain</li>
+                <li class="is-injury" th:text="#{recovery.key.injury}">injury</li>
+            </ul>
+        </div>
+    </details>
+</div>
+
+</body>
+</html>
