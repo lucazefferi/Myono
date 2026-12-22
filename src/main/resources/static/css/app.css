@@ -25151,7 +25151,7 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 :root[data-style="galassia"] .page-top.home-date .greet-today { letter-spacing: 1.6px; text-transform: uppercase; }
 .vetro-hero,
 .vetro-tiles .tile,
-:root[data-style="galassia"] .box-comment .ai-feedback,
+:root[data-style="galassia"] .box-comment .ai-feedback:not(.ai-summary),
 :root[data-style="galassia"] #comment-load .box-chat-ask,
 :root[data-style="galassia"] #sezione-oggi .memory-last { border: 1px solid var(--glass-rim); background: var(--glass) border-box; box-shadow: none; }
 .vetro-hero {
@@ -25387,7 +25387,7 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   background:
     linear-gradient(180deg, #16131a, #0f0d13) padding-box,
     linear-gradient(100deg, color-mix(in srgb, var(--accent) 75%, #0f0d13), color-mix(in srgb, var(--accent-2) 75%, #0f0d13)) border-box;
-  box-shadow: 0 0 24px -6px color-mix(in srgb, var(--accent) 45%, transparent);
+  box-shadow: 0 0 22px -8px color-mix(in srgb, var(--accent) 50%, transparent);
 }
 :root[data-style="galassia"] #comment-load .set-label { margin: 0 0 8px; color: var(--accent-2-text); }
 :root[data-style="galassia"] #comment-load .ai-feedback-box,
@@ -25434,6 +25434,7 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .memory-rows .memory-when { color: var(--mut); font-size: 12px; line-height: 24px; white-space: nowrap; }
 /* The cards of this section stand on the page, not inside another card. */
 :root[data-style="galassia"] #sezione-oggi .card:not(.condition-card) { margin-top: 16px; border-radius: 28px; }
+:root[data-style="galassia"] #sezione-oggi .today-notices > .sync-line { margin-top: 16px; }
 
 /* ---------- the parts under the home (22/12, the approved mocks of the sections) ----------
    The glass of the home for the card of each part, a lighter one for what lies on it, pills for its commands. */
@@ -25446,6 +25447,7 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 :root[data-style="galassia"] .week-panel-now .week-panel-name { border-color: color-mix(in srgb, var(--accent) 80%, transparent); }
 /* The bar at the foot of the food box is not a button's face (07/12): not in glass either. */
 :root[data-style="galassia"] .meal-past.is-bar .meal-past-toggle { background: none; }
+:root[data-style="galassia"] .chat-form { border-color: var(--glass-rim); background: var(--glass) border-box; }
 :root[data-style="galassia"] .week-carousel .week-nav { border: 1px solid rgb(255 255 255 / .18); border-radius: 50%; }
 :root[data-style="galassia"] .last-session-mini,
 :root[data-style="galassia"] .recent-fold > .last-session-block,
