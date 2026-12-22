@@ -36,6 +36,8 @@ class NothingIsBoldButTitlesTest {
             ".week-plan .next-planned-title", ".today-slide-name", ".plan-card-preview-title",
             // What is on today in Bento's condition card (15/12 night, Luca chose «normale, peso 500» over 400).
             ":root[data-style=\"bento\"] .readiness-today .today-slide-name",
+            // Vetro (22/12, the approved mocks): what is on today in the first card, and the word of the check-up's button.
+            ".vetro-today-words b", ".vetro-left .checkin-door-label",
             "h2.home-section-title", ".plan-line-name select.plan-block-kind-name", ".plan-block-title-text",
             ".checkin-today-title",
             // The question of the notice in «Grafici» when the watch's charts are missing (21/12, «un avviso bello grosso»).

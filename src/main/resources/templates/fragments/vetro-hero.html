@@ -134,7 +134,7 @@
         </summary>
         <div class="recovery-panel">
             <p class="eyebrow recovery-eyebrow" th:text="#{recovery.title}">Your muscles</p>
-            <p class="recovery-head" th:text="#{'recovery.head.' + ${figure.zone() == null ? 'none' : figure.zone().name()}}">Legs still loaded</p>
+            <p class="recovery-head" th:with="zone=${figure.zone() == null ? 'none' : figure.zone().name()}" th:text="#{'recovery.head.' + ${zone}}">Legs still loaded</p>
             <ul class="recovery-rows">
                 <li th:each="row : ${figure.top(3)}">
                     <span class="recovery-name" th:text="#{'musclemap.muscle.' + ${row.muscle().name()}}">Quadriceps</span>

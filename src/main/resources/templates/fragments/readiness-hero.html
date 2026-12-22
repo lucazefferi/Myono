@@ -63,8 +63,9 @@
       creato - l'anello resta al centro della carta e non appeso a sinistra di uno spazio vuoto.
     */-->
     <!--/* Vetro has a hero of its own (22/12); the page is drawn again when the style changes (app.js), so only one is here. */-->
-    <th:block th:if="${style == 'galassia'}"><th:block th:replace="~{fragments/vetro-hero :: hero}"></th:block></th:block>
-    <div class="readiness" th:unless="${style == 'galassia'}">
+    <th:block th:if="${'galassia' == style}"><th:block th:replace="~{fragments/vetro-hero :: hero}"></th:block></th:block>
+    <th:block th:unless="${'galassia' == style}">
+    <div class="readiness">
       <div class="readiness-left bento-tile">
         <!--/* data-when-seen: il disegno dell'arco e il battito cominciano quando
              l'anello e' inquadrato. "Tutte le animazioni devono partire quando vengono inquadrate,
@@ -233,6 +234,7 @@
       </div>
       <th:block th:replace="~{fragments/readiness-hero :: numbers}"></th:block>
     </div>
+    </th:block>
     <!--/* What the ring counted, with no points (21/12, Luca: «Rendi più intuitivo il box non solo testo buttato lì», then the
          confirmed mock): each workout of the last four days with its silhouette, three dots for how much it weighed and a wave
          bar for how much of it is recovered; then sleep, check-up, steps and pains as four tiles, fine, weighing or missing. */-->
@@ -644,8 +646,8 @@
             <span th:text="#{dashboard.steps}">Steps</span>
         </span>
         <span class="tile-value">
-            <b data-countup th:unless="${style == 'galassia'}" th:text="${todaySteps.steps()}">8432</b>
-            <b data-countup="thousands" th:if="${style == 'galassia'}"
+            <b data-countup th:unless="${'galassia' == style}" th:text="${todaySteps.steps()}">8432</b>
+            <b data-countup="thousands" th:if="${'galassia' == style}"
                th:text="${#numbers.formatInteger(todaySteps.steps(), 1, 'DEFAULT')}">8.432</b>
         </span>
         <!--/* La sola data, come il sonno (09/12, Luca: «togliamo "del giorno" [...] "notte del" da tutte le pastiglie»; dal 30/09
@@ -714,9 +716,9 @@
             <!--/* Il sonno non conta (Luca, 28/09: «solo le cifre che variano durante la giornata»): e' la
                  lettura di una notte, non cambia fino alla prossima. I passi, il carico, le calorie e il
                  punteggio si muovono con la giornata, e quelli contano. */-->
-            <b th:unless="${style == 'galassia'}"
+            <b th:unless="${'galassia' == style}"
                th:text="${behind} ? ${T(app.myono.dto.HealthSleepView).NOT_YET} : ${lastNight.asHoursAndMinutes()}">7h 20m</b>
-            <b th:if="${style == 'galassia'}" th:with="slept=${behind ? 0 : lastNight.minutes()}"><th:block
+            <b th:if="${'galassia' == style}" th:with="slept=${behind ? 0 : lastNight.minutes()}"><th:block
                th:text="${slept / 60}">7</th:block><i class="tile-unit">h</i> <th:block
                th:text="${#numbers.formatInteger(slept % 60, 2)}">20</th:block><i class="tile-unit">m</i></b>
         </span>
@@ -771,8 +773,8 @@
             <span th:text="#{dashboard.heart}">Heart</span>
         </span>
         <span class="tile-value">
-            <b th:unless="${style == 'galassia' and heart != null}" th:text="${heart != null} ? ${heart.range()} : '—'">47–108</b>
-            <b th:if="${style == 'galassia' and heart != null}"><th:block th:text="${heart.low()}">47</th:block><i
+            <b th:unless="${'galassia' == style and heart != null}" th:text="${heart != null} ? ${heart.range()} : '—'">47–108</b>
+            <b th:if="${'galassia' == style and heart != null}"><th:block th:text="${heart.low()}">47</th:block><i
                class="tile-unit" th:text="'–' + ${heart.high()}">–108</i></b>
         </span>
         <th:block th:if="${heart != null}">

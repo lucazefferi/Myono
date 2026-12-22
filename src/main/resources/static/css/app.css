@@ -24789,6 +24789,9 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
     linear-gradient(var(--page), var(--page));
   /* A card of the home: the page seen through a glass lit from the top. Measured on the approved mock. */
   --glass: linear-gradient(168deg, rgb(255 255 255 / .135), rgb(255 255 255 / .06) 56%, rgb(255 255 255 / .04));
+  /* A button or a pill, and a tile on a card. */
+  --glass-pill: linear-gradient(180deg, rgb(255 255 255 / .12), rgb(255 255 255 / .08));
+  --glass-tile: linear-gradient(180deg, rgb(255 255 255 / .07), rgb(255 255 255 / .03));
 }
 
 /* The card (Luca, 22/12, on a photo of frosted cards lit from below: «Dai questo effetto alle card»). The light is 88
@@ -25196,9 +25199,8 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 @keyframes vetro-dial-draw { from { stroke-dashoffset: 383; } }
 @keyframes vetro-dial-lit { from { filter: none; } }
 @keyframes vetro-knob-in { from { opacity: 0; } }
-.vetro-state { margin: 16px 0 auto; font-size: 14px; line-height: 20px; letter-spacing: 0; text-transform: none; color: var(--ink); text-align: center; }
+.vetro-state { --dot: var(--condition-unknown); margin: 16px 0 auto; font-size: 14px; line-height: 20px; letter-spacing: 0; text-transform: none; color: var(--ink); text-align: center; }
 .vetro-state::before { content: ""; display: inline-block; vertical-align: .1em; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--dot); }
-.vetro-state { --dot: var(--condition-unknown); }
 .vetro-state.is-ready { --dot: var(--condition-ready); }
 .vetro-state.is-good { --dot: var(--condition-good); }
 .vetro-state.is-caution { --dot: var(--condition-caution); }
@@ -25215,8 +25217,8 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   border: 1px solid var(--glass-rim);
   border-radius: 24px;
   background:
-    linear-gradient(90deg, color-mix(in srgb, var(--accent-2) 16%, transparent), color-mix(in srgb, var(--accent-2) 4%, transparent)),
-    linear-gradient(180deg, rgb(255 255 255 / .16), rgb(255 255 255 / .04));
+    linear-gradient(90deg, color-mix(in srgb, var(--accent-2-text) 16%, transparent), color-mix(in srgb, var(--accent-2-text) 4%, transparent)),
+    var(--glass-pill);
   color: var(--ink);
   text-decoration: none;
 }
@@ -25235,7 +25237,7 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   color: var(--on-accent-fill);
 }
 .vetro-left .checkin-state:not(.is-done) .checkin-door-go { grid-row: 1; }
-.vetro-left .is-done .checkin-door-go { border: 1px solid color-mix(in srgb, var(--accent-2) 60%, transparent); background: color-mix(in srgb, var(--accent-2) 20%, transparent); color: var(--accent-2-text); }
+.vetro-left .is-done .checkin-door-go { border: 1px solid color-mix(in srgb, var(--accent-2-text) 60%, transparent); background: color-mix(in srgb, var(--accent-2-text) 20%, transparent); color: var(--accent-2-text); }
 .vetro-left .checkin-door-go .ico { display: block; width: 14px; height: 14px; }
 
 /* The silhouette, front first; the list lies over the left of the card and the body stays in view. */
@@ -25390,7 +25392,7 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .memory-rows li { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 8px; padding: 8px 0; }
 .memory-rows li + li { border-top: 1px solid var(--line-soft); }
 .memory-rows li:last-child { padding-bottom: 0; }
-.memory-rows li::before { content: ""; width: 7px; height: 7px; margin-top: 8px; border-radius: 50%; background: var(--accent-2); }
+.memory-rows li::before { content: ""; width: 7px; height: 7px; margin-top: 8px; border-radius: 50%; background: var(--accent-2-text); }
 .memory-card .memory-rows .memory-text { margin: 0; font-size: 16px; line-height: 24px; color: var(--ink); }
 .memory-rows .memory-when { color: var(--mut); font-size: 12px; line-height: 24px; white-space: nowrap; }
 /* The cards of this section stand on the page, not inside another card. */
