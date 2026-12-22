@@ -16651,6 +16651,8 @@ button.plan-create-remove-exercise.badge-delete {
 .story-frame.has-one-mask .story-hint { justify-content: center; }
 .story-frame.has-one-mask .story-hint-hand, .story-frame.has-one-mask .story-hint-tap { display: none; }
 .story-frame.has-one-mask .story-hint-drag { margin-top: 0; }
+/* Over the workout's card it covered a label (22/12): with a card it stands above it, in the free part of the photo. */
+.story-stage:has([data-story-cycle="story-layout"][data-now="carta"]) .story-hint { top: 26%; }
 /* Il nome dell'allenamento: un rettangolo smussato con il solo bordo, bianco (Luca, 01/10: «solo un bordo bianco, interno
    trasparente, testo e placeholder in bianco»; era una pillola bianca piena). Dal 23/11 sta nel suo vassoio, sul velo scuro
    sopra la foto: bianco in ogni tavolozza.

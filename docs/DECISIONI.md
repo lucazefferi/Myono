@@ -64091,7 +64091,7 @@ e la fascia vuota in cima alle carte erano difetti dei mock, e non ci sono.
 
 **Cosa resta, di proposito.** La Home di Vetro ha un'altra pagina in alto (la voce 3), quindi cambiando stile in Home la pagina si
 ricarica; altrove no. Prove: `VetroTest`, `TheVetroHomeTest`, `TheBarPagesArriveWithoutReloadingTest`,
-`NothingBlursWhatIsBehindItTest`, ognuna vista rossa con una mutazione. La pagina è stata guardata in Pink e in Atomic, e trentadue
+`NothingBlursWhatIsBehindItTest`, le prove nuove viste rosse con una mutazione. La pagina è stata guardata in Pink e in Atomic, e una trentina di
 altre pagine in Vetro.
 
 ## 2026-12-22 (3) — La Home di Vetro e la sagoma del recupero: i muscoli grandi tornano grigi in 48 ore, i piccoli in 36
@@ -64134,8 +64134,8 @@ ghiera si muove un retino di punti** fra accento e dettaglio (Luca, su un video:
 posizione»*): tre luci che si spostano intere sotto una maschera ferma, spente con «riduci movimento». Sotto: Passi, Sonno e
 Battito, «Myono dice» con la riga per rispondere, e le ultime tre osservazioni (*«anteprima ultime 2/3 osservazioni salvate»*).
 
-**Solo in Vetro, scelta di Luca** (*«Solo nel Misto»*): in Bento la sagoma non c'è e la lettura non si fa. In Vetro costa un
-numero fisso di query, sulle ultime sessanta ore. Prove: `MuscleRecoveryTest`, `RecoveryFigureTest`, `ConditionDialTest`,
+**Solo in Vetro, scelta di Luca** (*«Solo nel Misto»*): in Bento la sagoma non c'è e la lettura non si fa. In Vetro la Home fa dieci
+letture in più, sulle ultime sessanta ore, e restano dieci con il doppio degli allenamenti (`TheHomeCountsItsQueriesIT`). Prove: `MuscleRecoveryTest`, `RecoveryFigureTest`, `ConditionDialTest`,
 `MuscleWorkTest`, `TheVetroHomeTest`, e `ASessionFindsItsActivityIT` per la query nuova.
 
 ## 2026-12-22 (4) — «Attività recenti»: ogni riga ha la linea del battito o la sagoma dei muscoli

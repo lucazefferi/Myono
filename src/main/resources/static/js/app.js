@@ -1373,7 +1373,8 @@ window.myonoSilenzio = (function () {
  * - All'alzata decide quanto e' durato: meno di TIENI_MS e' tocco, di piu' e' tenuto. Alzato fuori dal bottone, o con il
  *   gesto preso dal browser (pointercancel), e' via: si lascia perdere, come spostando il dito nel gesto sul «+».
  * - Il click che il browser manda dopo l'alzata si mangia, perche' ha gia' deciso il dito; un click senza dito (la
- *   tastiera) non passa da qui, e il modulo lo tratta come un tocco. Il mangiare si disarma al dito dopo e dopo MANGIA_MS:
+ *   tastiera) non passa da qui, e il modulo lo tratta come un tocco. Il mangiare si disarma al dito dopo e dopo MANGIA_MS,
+ *   dal 22/12 due secondi come il gesto sul «+» (su un telefono lento il click arriva quasi un secondo dopo il dito):
  *   un ascolto che aspetta un evento che puo' non arrivare si disarma da solo
  *   (src/main/resources/static/CLAUDE.md).
  *
@@ -1384,7 +1385,7 @@ window.myonoSilenzio = (function () {
 window.myonoDito = (function () {
   "use strict";
   var TIENI_MS = 500;
-  var MANGIA_MS = 600;
+  var MANGIA_MS = 2000;
   return function (selettore, fa) {
     var dito = null;  // { id, bottone, inizio }: il dito giu' adesso
     var mangia = 0;   // fino a quando il click sul bottone va mangiato

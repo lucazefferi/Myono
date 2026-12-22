@@ -580,7 +580,7 @@ stili: chi le misura o le conta guarda solo quelle disegnate (`getClientRects().
 
 **Il clic che segue un gesto puo' arrivare quasi un secondo dopo il dito** (22/12): su un telefono lento 800-970 ms, misurati con il
 processore rallentato otto volte. Chi lo scarta lo aspetta due secondi, disarmandosi al tocco dopo: con 600 ms il «+» apriva e
-richiudeva il suo menu.
+richiudeva il suo menu. Vale per il gesto sul «+» e per i microfoni (`myonoDito`).
 
 **Il retino di punti e' uno** (22/12, `fragments/dot-field`, nel cerchio della condizione e nel «+»): tre luci, ognuna un elemento
 suo che si sposta intero con `transform` e `opacity`, sotto una maschera di punti ferma. Mai punti animati uno a uno, ne' un `mask` che
