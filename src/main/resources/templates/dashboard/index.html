@@ -403,7 +403,7 @@
         <ul class="memory-rows">
             <li th:each="note : ${lastNotes}">
                 <span class="memory-text" th:text="${note.content()}">Note.</span>
-                <span class="memory-when" th:text="${when.formatInLanguage(note.createdAt(), 'd MMM')}">21 Dec</span>
+                <span class="memory-when" th:text="${when.format(note.createdAt(), 'dd/MM')}">21/12</span>
             </li>
         </ul>
     </a>
