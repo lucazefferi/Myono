@@ -10,7 +10,7 @@ aveva preso dal mock i contenuti e non il disegno: il comando in cima invece che
 sono quelli del mock; quello che non si puo' fare uguale - una regola della casa, una decisione presa, una riga che a
 360 non ci sta - si dice **prima** di mostrare le catture, una voce per scostamento, e le catture si mettono accanto al
 mock.
-**E un mock si mostra in tutti e due gli stili, Bento e Galassia** (Luca, 14/11: *«Devo sempre mostrare i mock stile
+**E un mock si mostra in tutti e due gli stili, Bento e Vetro** (Luca, 14/11, quando il secondo era Galassia: *«Devo sempre mostrare i mock stile
 galassia e stile Bento»*): le catture a coppie, lo stesso pezzo nei due stili. Quello che regge in uno può non reggere
 nell'altro, e l'atleta sceglie (skill `controllo-ui`).
 
@@ -306,7 +306,15 @@ bianco così piccole dentro tutti i bottoni si leggono male»*, `AButtonSaysItsW
 pastiglie. Un bottone nuovo con una parola lo prende da `.btn`, o scrive `var(--r-button)`, mai `999px`. Restano tondi i segni a sola
 icona e le pastiglie di scelta, che non sono comandi.
 
-**Due stili, Bento e Galassia, nel pannello della tavolozza** (13/11, `docs/DECISIONI.md` 2026-11-13 (1); un tondo solo con i colori dal 10/12, per fare posto a «Sincronizza»): `<html data-style>`, dal profilo.
+**Due stili, Bento e Vetro, nel pannello della tavolozza** (13/11, `docs/DECISIONI.md` 2026-11-13 (1); un tondo solo con i colori dal 10/12, per fare posto a «Sincronizza»): `<html data-style>`, dal profilo.
+**Vetro ha preso il posto di Galassia il 22/12, e il suo valore resta `galassia`** (DECISIONI 2026-12-22 (2)): le regole qui sotto che
+dicono Galassia valgono per lui. Le sue stanno nel blocco «VETRO» in fondo ad `app.css` e nominano solo `:root[data-style="galassia"]`, così
+Bento non si muove; quello che solo lui disegna porta `only-vetro`. **Il vetro è uno**: `--glass` per una carta sulla pagina
+(`--glass-lit` per la prima di una parte, con le due luci), `--glass-tile` per quello che sta su una carta, `--glass-pill` per un comando,
+`--glass-rim` per il bordo. Una superficie nuova prende uno di questi, mai il blu della tavolozza: le sezioni ce l'avevano, e
+Luca: *«Le altre sezioni hanno colore sfondo diversi dalla home»*. **La barra in basso porta le parti della Home** (`.bar-part`), e la
+Home ha una pagina in alto sua (`fragments/vetro-hero`, con la sagoma del recupero). Un pezzo che esiste nei due stili si scrive con
+`'galassia' == style`, e si guarda in tutti e due (`VetroTest`, `TheVetroHomeTest`).
 Galassia è un blocco solo in fondo ad `app.css`, sotto `:root[data-style="galassia"]`, ed è l'unico posto dove un alone c'è
 (`NoGlowTest` guarda tutto il resto), con due eccezioni scritte lì: la vetrina, e dal 01/12 l'alone arancione degli anelli dei macro
 oltre l'obiettivo, in tutti e due gli stili (Luca: *«fai un alone arancione agli anelli fuori limite»*). Fermo, mai su qualcosa che si ridisegna a ogni fotogramma. L'anello acceso è una tela disegnata
@@ -515,7 +523,7 @@ mandare a capo.
   STIMATA» toglieva al nome «Frequenza massima» i suoi punti a 360, e ora il numero sta a destra e «stimata
   dall'età» nella riga piccola. La riga che fa una cosa che non si annulla è `.is-danger`, in fondo, e apre un
   foglio con la conferma; «Esci» è un modulo con il bottone a forma di riga (`.record-open-form`).
-- **La carta «Ultima sessione» è allineata dal 27/09** (`.record-tile.last-session-row`, mock A). **Dal 13/12 la terza casella di una palestra fatta qui sono le due sagome della mappa dei muscoli**, solo colori, che aprono la mappa grande (`.metric-muscles`; le mappe della carta si leggono in una volta, `MuscleWork.ofSessions`), e il tonnellaggio resta dove la mappa non c'è. **E la terza casella di un allenamento che non è palestra, con il battito, è la sua linea** (13/12, `.metric-heart`, una lettura per la carta, `TelemetryQueryRepository.heartRatesOf`), che apre i grafici, e «Valuta questo allenamento» passa a destra. **Dal 13/12 sera la riga piccola è una sola, giorno · fonte · ora** (a 360 cede l'ora), **e dal 16/12 la carta è l'elenco delle ultime quindici attività, cinque per pagina** (`LastSessionsService.SHOWN`, `RecentActivity.pagesOf`, `[data-recent-pager]` in `app.js`; Luca: *«paginato a 5 [...] 3 pagine in tutto»*): ogni attività è un `details.recent-fold` con la faccia piccola (`last-session :: miniFace`, `.last-session-mini`: sagoma, nome, giorno · ora · fonte, l'anteprima a destra) e dentro le caselle del suo tipo e «Apri l'allenamento ›»; la prima porta sotto «Myono dice» e il caricamento, le altre no; sotto le pagine «Storico» e «Record»; fra due righe 16 punti (DECISIONI 2026-12-16 (14)). Il CrossFit fatto in app ha la mappa anche lui (`LastSessionCard.liftsMuscles`). **Dal 11/12 ogni allenamento
+- **La carta «Ultima sessione» è allineata dal 27/09** (`.record-tile.last-session-row`, mock A). **Dal 13/12 la terza casella di una palestra fatta qui sono le due sagome della mappa dei muscoli**, solo colori, che aprono la mappa grande (`.metric-muscles`; le mappe della carta si leggono in una volta, `MuscleWork.ofSessions`), e il volume (si scrive così dal 22/12, mai «tonnellaggio») resta dove la mappa non c'è. **E la terza casella di un allenamento che non è palestra, con il battito, è la sua linea** (13/12, `.metric-heart`, una lettura per la carta, `TelemetryQueryRepository.heartRatesOf`), che apre i grafici, e «Valuta questo allenamento» passa a destra. **Dal 13/12 sera la riga piccola è una sola, giorno · fonte · ora** (a 360 cede l'ora), **e dal 16/12 la carta è l'elenco delle ultime quindici attività, cinque per pagina** (`LastSessionsService.SHOWN`, `RecentActivity.pagesOf`, `[data-recent-pager]` in `app.js`; Luca: *«paginato a 5 [...] 3 pagine in tutto»*): ogni attività è un `details.recent-fold` con la faccia piccola (`last-session :: miniFace`, `.last-session-mini`: sagoma, nome, giorno · ora · fonte, l'anteprima a destra) e dentro le caselle del suo tipo e «Apri l'allenamento ›»; la prima porta sotto «Myono dice» e il caricamento, le altre no; sotto le pagine «Storico» e «Record»; fra due righe 16 punti (DECISIONI 2026-12-16 (14)). **Dal 22/12 l'anteprima a destra c'è sempre** (Luca: *«Attività recenti deve sempre mostrare battito o silouette»*): i muscoli degli esercizi, se no il battito, se no quello che lo sport allena (`LastSessionCard.rowMuscles` e `rowHeart`, `MuscleWork.worked`), anche per le gare; una riga nuova passa da `last-session :: miniPreview`. Il CrossFit fatto in app ha la mappa anche lui (`LastSessionCard.liftsMuscles`). **Dal 11/12 ogni allenamento
   è una tessera sola** (`.last-session-block`: faccia, bordo e ombra di una carta, l'eccezione scritta a «una tessera dentro una
   carta ha un filo», Luca: *«rendi più evidente che è una scheda unica»*), la riga ne è la testa con un filo sotto e dice il giorno
   e l'ora, senza occhiello sopra la carta; «Avvia o registra un allenamento» sta nella riga del titolo della sezione, dal 11/12 sera

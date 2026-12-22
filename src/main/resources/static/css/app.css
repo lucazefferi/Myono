@@ -24795,8 +24795,8 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   ========== VETRO ==========
 
   The second style, new since 22/12 (Luca: «Misto ok implementalo al posto di galassia», named «Vetro»; the stored value stays
-  `galassia`): dark glass cards lit from below, the parts of the home in the bottom bar, the quick commands and the menu as glass
-  tiles over the page gone dark and blurred. Everything here names only `:root[data-style="galassia"]`, so Bento never moves.
+  `galassia`): one dark glass for the cards of every page, the parts of the home in the bottom bar, the quick commands and the menu as
+  glass tiles over the page gone dark and blurred. Everything here names only `:root[data-style="galassia"]`, so Bento never moves.
 
   NO BACKDROP BLUR (NothingBlursWhatIsBehindItTest): the page is blurred itself, with a filter, only while a menu is open and
   nothing scrolls. The cards are gradients.

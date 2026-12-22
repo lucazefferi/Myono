@@ -803,6 +803,12 @@ informativo senza vendor lock-in.
   > **[v4.821] (2026-12-18)** **Nell'attesa delle schede la riga sopra la barra dice il lavoro vero**: il profilo, i dolori con le
   > loro zone, le indicazioni scritte, la settimana, le correzioni, ognuna solo se succede e per almeno 2,5 secondi
   > (`docs/DECISIONI.md`, 2026-12-18 (7)).
+  > **[v4.854] (2026-12-22)** **La scheda «Oggi» in Vetro è una carta sola con la sagoma del recupero.** A sinistra cosa chiede oggi (la
+  > seduta, la gara, o il riposo con la prossima), la condizione su una ghiera a tacche e il check-up; a destra quanto è recuperato
+  > ogni gruppo muscolare: colorato in base a quanto ha lavorato, torna grigio in 48 ore se è grande e in 36 se è piccolo; i DOMS del
+  > check-up lo tengono acceso, e si vedono i dolori e gli infortuni aperti. Si gira con un dito; l'elenco si apre da «Muscoli» o
+  > toccando la sagoma. Sotto: Passi, Sonno e Battito, «Myono dice», le ultime tre osservazioni. In Bento la scheda è quella di prima
+  > (`docs/DECISIONI.md`, 2026-12-22 (3)).
   > **[v4.822] (2026-12-18)** **Nella Home i cartigli sono Oggi, Feed, Allenamenti, Piano, Alimentazione**: «Allenamenti» prima di
   > «Piano» (`docs/DECISIONI.md`, 2026-12-18 (8)).
   > **[v4.823] (2026-12-18)** **La cartolina di una palestra fatta in Myono può portare le sagome dei muscoli**, fronte e retro o una
@@ -810,7 +816,12 @@ informativo senza vendor lock-in.
   > **[v4.824] (2026-12-18)** **La cartolina può portare la carta dell'allenamento** come la mostra «Attività recenti», con il
   > tonnellaggio al posto di «Valuta questo allenamento» e senza «Apri l'allenamento» e i suoi comandi (`docs/DECISIONI.md`,
   > 2026-12-18 (10)).
-  > **[v4.825] (2026-12-18)** **Nella cartolina la carta dell'allenamento ha quattro stili** - App, Editoriale, Biglietto, Scheda
+  > **[v4.856] (2026-12-22)** *(sostituisce la carta «App» di [v4.824] e [v4.825])* **La prima carta della cartolina è «Racing»**, per
+  > ogni sport: lo sport e il giorno, grande la distanza (il volume in palestra, il tempo dove non c'è né l'una né l'altro), gli altri
+  > numeri in fila, e i muscoli o la linea del battito, nel colore della tavolozza scelta. Non ha una scatola: la foto si scurisce
+  > verso il fondo, da un lato all'altro, senza bordi. **E «Tonnellaggio» si chiama «Volume»** in ogni scritta dell'app; i kg si
+  > contano come prima (`docs/DECISIONI.md`, 2026-12-22 (5)).
+  > **[v4.825] (2026-12-18)** **Nella cartolina la carta dell'allenamento ha quattro stili** - App (Racing dal 22/12), Editoriale, Biglietto, Scheda
   > tecnica, gli ultimi tre in bianco e nero, senza data né orario - con i valori in griglia 2×2 o in riga (`docs/DECISIONI.md`,
   > 2026-12-18 (11)).
   > **[v4.826] (2026-12-18)** **Il battito nella casella vuota delle carte in bianco e nero della cartolina**, e **nei grafici di una
@@ -1904,7 +1915,7 @@ informativo senza vendor lock-in.
 > ripetizioni della seduta, e il colore segue quella, non più il tonnellaggio; i kg restano accanto. Vale anche per le sedute già
 > fatte (`docs/DECISIONI.md`, 2026-12-16 (12)).
 > **[v4.808] (2026-12-16)** **Bento è lo stile di tutti**: il predefinito, e gli account in Galassia passano a Bento (V294);
-> Galassia si sceglie dal profilo (`docs/DECISIONI.md`, 2026-12-16 (11)).
+> Galassia, dal 22/12 Vetro (v4.853), si sceglie dal profilo (`docs/DECISIONI.md`, 2026-12-16 (11)).
 > **[v4.807] (2026-12-16)** **Le schede del piano sono nella proposta**: le palestre che Myono scrive per il piano si scrivono mentre
 > l'atleta aspetta (la schermata d'attesa del piano), si vedono sotto le settimane con le righe della scheda salvata, e il sì salva
 > quelle viste; corsa, trail, Hyrox e CrossFit hanno una scheda per tipo di seduta con i loro blocchi. Sopra, «Cosa ho capito» dal
@@ -3286,7 +3297,7 @@ informativo senza vendor lock-in.
 > **[v4.159]** (2026-10-08) **Una serie aggiunta per sbaglio si toglie con la «×» al posto del numero**, finché non è spuntata
 > (`docs/DECISIONI.md`, 2026-10-08 (11)).
 - **[v3.9] (2026-09-22) La cartolina da condividere di una seduta mostra TEMPO · SERIE ·
-  TONNELLAGGIO**: le calorie cedono il posto perché sono una stima e il tonnellaggio è misurato. A
+  VOLUME** («Tonnellaggio» fino al 22/12): le calorie cedono il posto perché sono una stima e il volume è misurato. A
   corpo libero (nessun chilo sollevato) tornano le calorie.
   > **[v4.566]** (2026-11-15) Un allenamento che non è palestra mostra distanza, tempo e passo, e le calorie nella colonna
   > che manca, al più tre: un «Motocross» scritto a mano è «Tempo · Calorie» (`docs/DECISIONI.md`, 2026-11-15 (8)).
@@ -3306,7 +3317,7 @@ informativo senza vendor lock-in.
   > **[v3.15]** prima le calorie di un orologio entravano nel monitor intere, riposo compreso, e la
   > stima di una seduta fatta nell'app veniva ignorata e ricalcolata a MET per minuti.
 - **[v3.13] (2026-09-23) La carta dell'ultima seduta di palestra ha sempre quattro riquadri, fissi:**
-  durata in alto a sinistra, calorie in alto a destra, tonnellaggio in basso a sinistra, qualità in
+  durata in alto a sinistra, calorie in alto a destra, volume in basso a sinistra, qualità in
   basso a destra. Un valore che manca non toglie il riquadro: scrive cosa manca («Non stimate»,
   «Corpo libero», «Non valutato»). Serie e battito escono dalla carta: restano nella
   cartolina da condividere (le serie) e nei dati dei coach. Le corse tengono la griglia di prima.
@@ -3316,7 +3327,7 @@ informativo senza vendor lock-in.
   > e un riquadro senza valore si toglieva, facendo scorrere gli altri.
   > **[v4.783] (2026-12-13)** In basso a sinistra, al posto del tonnellaggio, le due sagome piatte della mappa dei muscoli,
   > fronte e retro, con i soli colori dei gruppi: niente scritte né chili, e un tocco apre la mappa grande sulla pagina della
-  > seduta. Il tonnellaggio resta dove la mappa non c'è (niente sui muscoli, o una palestra dell'orologio senza esercizi)
+  > seduta. Il volume resta dove la mappa non c'è (niente sui muscoli, o una palestra dell'orologio senza esercizi)
   > (`docs/DECISIONI.md`, 2026-12-13 (4)).
   > **[v4.788] (2026-12-13)** Su un allenamento che non è palestra e ha il battito registrato, la terza casella è
   > «Battito», con la linea del battito dell'allenamento; «Valuta questo allenamento» passa nella casella a destra. Un tocco
@@ -3330,7 +3341,7 @@ informativo senza vendor lock-in.
   kcal. Il battito stimato non si scrive sull'allenamento.
   > **[v3.14]** prima era MET 3,5 lordo per i minuti d'orologio: dieci minuti senza serie valevano
   > circa 50 kcal.
-- **[v3.8] (2026-09-22) La carta dell'ultima sessione mostra il TONNELLAGGIO al posto della zona
+- **[v3.8] (2026-09-22) La carta dell'ultima sessione mostra il VOLUME al posto della zona
   di battito**, per gli allenamenti che ne hanno uno: somma di ripetizioni × carico sulle sole serie
   spuntate. Un'ora di palestra sta quasi sempre in zona 1, quindi quel riquadro diceva la stessa
   cosa su ogni seduta. Zero non si stampa (corpo libero), e su una corsa il battito resta.
@@ -3989,6 +4000,9 @@ informativo senza vendor lock-in.
 > **[v4.731] (2026-12-06)** **Il consiglio in testa è corto**: il verdetto, poi due o tre punti di una frase sulle aree che contano
 > di più oggi, in 60-120 parole, e la domanda; sostituisce «da tre a sei aree in 200-250 parole» del [v4.587] (`docs/DECISIONI.md`,
 > 2026-12-06 (5)).
+> **[v4.855] (2026-12-22)** **Ogni riga di «Attività recenti» mostra la linea del battito o la sagoma dei muscoli**: i muscoli degli
+> esercizi fatti, se no il battito, se no quello che lo sport allena (grigia per una palestra dell'orologio senza battito, che non
+> dice cosa ha allenato). Una gara mostra il tempo fatto al posto dell'ora di partenza (`docs/DECISIONI.md`, 2026-12-22 (4)).
 > **[v4.811] (2026-12-16)** **«Attività recenti» è l'elenco delle ultime quindici attività, cinque per pagina** («‹ Più
 > recenti», «1 di 3», «Precedenti ›»): ogni attività è una riga chiusa che si apre toccandola, con le caselle del suo tipo e «Apri
 > l'allenamento ›»; sotto, «Storico» e «Record». Sostituisce «il giorno prima a tessere piccole» del [v4.789]. E «Indietro» da un
@@ -4434,7 +4448,13 @@ informativo senza vendor lock-in.
 > la gara e i due comandi, poi il cibo (`docs/DECISIONI.md`, 2026-10-05 (20)).
 > **[v4.65] (2026-09-29)** Le tavolozze sono cinque e tutte scure: rosa/ciano (default), Atomic, Chrome, Neon e Tiffany; Lime e Blueberry (chiare) sono tolte
 > (`docs/DECISIONI.md`, 2026-09-29 (12)).
-> **[v4.540] (2026-11-13)** **Accanto alla tavolozza si sceglie lo stile, Bento o Galassia**: un secondo selettore nella testata
+> **[v4.853] (2026-12-22)** *(sostituisce Galassia, da [v4.540] in poi)* **I due stili sono Bento e Vetro.** Vetro ha preso il posto
+> di Galassia per chi l'aveva scelta (il valore salvato resta `galassia`). Le carte di ogni pagina sono un vetro scuro solo, con le
+> luci dei due colori della tavolozza dietro. La barra in basso porta le parti della Home in due capsule - Oggi, Feed, Allenamenti,
+> il «+», Piano, Alimentazione, menu - e sopra la Home la fila di cartigli non c'è. Il «+» apre quattro tessere due per due
+> (microfono, chat, pasto, attività), il menu è una colonna di tessere, e dietro la pagina si scurisce e si sfoca. Bento è
+> quello di prima, e lo stile di partenza (`docs/DECISIONI.md`, 2026-12-22 (2)).
+> **[v4.540] (2026-11-13)** **Accanto alla tavolozza si sceglie lo stile, Bento o Galassia** (Vetro dal 22/12, v4.853): un secondo selettore nella testata
 > (il pallino pieno, il pallino con l'alone), salvato sull'account (`users.preferred_style`, V226; dal 28/11 Galassia per tutti, e Bento si
 > sceglie: fino ad allora Bento finché non si sceglieva, v4.638). Galassia accende l'anello della condizione (un filo sottile che si assottiglia ai capi, con l'alone nei due colori,
 > più stretto: 146 punti), «Myono dice» (scuro, testo bianco, il bordo che sfuma dall'accento al dettaglio), i pallini della
@@ -5124,8 +5144,8 @@ informativo senza vendor lock-in.
 > tonnellaggio tornano sul profilo: la regola del 13/12 («solo il giorno e la disciplina») è tolta da Luca (DECISIONI
 > 2026-12-14 (5)).
 
-- **Dove:** «Follower» nel menu laterale subito sotto la home, una piega dal 14/12 con due voci: «Follower» (`/persone`) e
-  «Feed» (la home con il feed aperto, `/dashboard?tab=feed`). In cima la ricerca per nome con «Cerca» e
+- **Dove:** «Feed» nel menu laterale subito sotto la home (*la piega si chiamava «Follower» fino alla v4.852*), con due voci dal 14/12:
+  «Follower» (`/persone`) e «Feed» (la home con il feed aperto, `/dashboard?tab=feed`). In cima la ricerca per nome con «Cerca» e
   «Tutti» (ogni atleta visibile, **[v4.801] (2026-12-16)** dal più recente iscritto, *fino alla v4.800 in ordine di nome*, dieci per pagina), sotto il proprio nome con «Condividi il profilo» (la
   condivisione del telefono, o la copia del link), poi le due liste «Ti seguono» e «Segui», dieci righe per pagina con il pager
   di casa. Accanto al nome di ogni persona, in ogni elenco, la sagoma delle due persone con quanti la seguono (solo account attivi).
@@ -5185,9 +5205,10 @@ informativo senza vendor lock-in.
   (si vede solo il numero). Il feed si carica quando si apre il cartiglio (`/feed`, la stessa pagina come frammento).
   > **[v4.828] (2026-12-19)** *(sostituisce «la foto della disciplina delle carte della home [...] senza distanza»)* **Un post è
   > la carta nera della cartolina** («Editoriale»), sul fondo della pagina, senza una carta dietro: lo sport e la sua icona, il
-  > numero grande (i km, o il tonnellaggio senza distanza, o il tempo), sotto i muscoli o la linea del battito, e quando non ci
+  > numero grande (i km, o il volume senza distanza, o il tempo), sotto i muscoli o la linea del battito, e quando non ci
   > sono la foto della disciplina; poi tempo e calorie in riga e, fuori dalla carta, i flame. Uguale in ogni tavolozza
-  > (`docs/DECISIONI.md`, 2026-12-19 (1)).
+  > (`docs/DECISIONI.md`, 2026-12-19 (1)). Così in Bento; in Vetro (v4.853) il post è una carta di vetro, e la carta nera ha le
+  > lettere di Racing e il colore della tavolozza.
 - **«Nascondi i miei allenamenti», a chi non ti segue** (14/12, `users.workouts_hidden`, V290): l'interruttore in cima a
   «Follower», spento all'inizio (Luca: *«tutti senza chiedere»*). Acceso, gli allenamenti non sono nel feed di chi non segue
   e il loro profilo non li mostra; chi segue li vede sempre. Informativa 1.46, senza riaccettazione.

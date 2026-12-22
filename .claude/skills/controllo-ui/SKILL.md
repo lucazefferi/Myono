@@ -17,9 +17,10 @@ trappole che sopravvivono più a lungo sono quelle che si rendono senza errori
 3. **Il tema è uno, le tavolozze cinque**: dal 29/09 le tavolozze sono tutte scure (DECISIONI 2026-09-29 (8) e
    (12)) e il 03/10 il tema chiaro è uscito dal codice (DECISIONI 2026-10-03 (9)). Dove conta il colore si fa uno
    scatto per tavolozza (`data-accent` su `<html>`): un accento che regge sul rosa può sparire sul verde neon.
-   **E gli stili sono due, Bento e Galassia** (`data-style` su `<html>`, si sceglie con `POST /appearance` e `style`):
+   **E gli stili sono due, Bento e Vetro** (`data-style` su `<html>`, `bento` o `galassia`: il nome di prima di Vetro; si sceglie con
+   `POST /appearance` e `style`, e la Home va ricaricata perché in Vetro ha un'altra pagina in alto):
    **ogni mock e ogni cattura da mostrare si fa in tutti e due** (Luca, 14/11: *«Devo sempre mostrare i mock stile
-   galassia e stile Bento»*). Lo stesso pezzo cambia materia fra i due - il vetro dei pieni c'è solo in Galassia, e un
+   galassia e stile Bento»*). Lo stesso pezzo cambia materia fra i due, e un
    comando che si legge sul vetro può essere scuro su scuro sul rosa pieno di Bento (il bottone del pasto passato, 14/11).
 4. **Il tempo di disporre la pagina** (`--virtual-time-budget`) e **una finestra più alta del
    necessario**, poi si ritaglia (sotto, «--window-size»).

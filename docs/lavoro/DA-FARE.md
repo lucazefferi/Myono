@@ -686,13 +686,13 @@ e quando si decide che serve un motivo in più per aprire l'applicazione un gior
 
 ---
 
-## 12. Il paragone sotto al tonnellaggio
+## 12. Il paragone sotto al volume (fino al 22/12 «tonnellaggio»)
 
 **Stato:** spunto del 22/09, non avviato. Il come si decide quando si fa.
 
 **L'idea.** «7.082 kg» non dice niente finché non gli si mette accanto una cosa che si può
 immaginare: *«un piccolo commento sotto — "un piccolo aereo", "l'equivalente di un elefante
-adulto", cazzate del genere, anche divertenti»*. Sotto al tonnellaggio, sulla cartolina.
+adulto", cazzate del genere, anche divertenti»*. Sotto al volume, sulla cartolina.
 
 **La direzione decisa:** *«non farei fare ad AI, farei un set enorme predefinito — 500 frasi, o
 10k divise in fasce — in base al tonnellaggio ne pesca una»*. Un elenco scritto una volta (anche
@@ -702,7 +702,7 @@ sull'immagine che l'atleta sta per pubblicare.
 
 **Le due cose da non sbagliare**, perché si scoprono tardi:
 
-- **La scelta deve essere stabile** — stesso allenamento, stessa frase: l'indice dal tonnellaggio
+- **La scelta deve essere stabile** — stesso allenamento, stessa frase: l'indice dal volume
   più l'id dell'allenamento, mai dal momento in cui si guarda.
 - **I paragoni devono reggere**: un elefante adulto sta sulle cinque o sei tonnellate. Un'equivalenza
   sbagliata è l'applicazione che dice una cosa falsa con la faccia simpatica. *(Un modo di averlo
@@ -5363,7 +5363,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§9** | Il trend vede la seduta in corso | punto «in corso» nell'andamento del carico. Da decidere: sedute abbandonate, dove vale il filtro, come si disegna | — | da fare |
 | ~~**§10**~~ | ~~La maschera con il tonnellaggio~~ | fatta il 25/09: il «kg» piccolo e i filetti fra le colonne | — | **fatta** |
 | **§11** | La frase del giorno | elenco o modello, e se guarda i dati deve guardarli tutti | — | da fare |
-| **§12** | Il paragone sotto al tonnellaggio | elenco per fasce (grande quanto serve), mai il modello a runtime. Scelta stabile, paragoni veri, profondita' per fascia | il tonnellaggio (fatto) | da fare |
+| **§12** | Il paragone sotto al volume | elenco per fasce (grande quanto serve), mai il modello a runtime. Scelta stabile, paragoni veri, profondita' per fascia | il volume (fatto) | da fare |
 | **§14** | Sette temi, per l'applicazione e per le foto condivise | stessi colori, stessa maschera, cambia solo il colore. Una sorgente sola per i due. Da decidere: quali sette, e se Chiaro/Scuro/Retro80 sono tre di loro | — | da fare |
 | **§17** | ~~La migrazione a Spring Boot 4 e Spring AI 2~~ | Boot 4.1.1 e Spring AI 2.0.1 (scan S-093) | — | fatta (18/10) |
 | **§28** | Piani di allenamento, fase 2 | ~~tutte le settimane scritte alla creazione, il contenuto dei piani senza gara~~ (fatto il 03/10, DECISIONI (33)) (le tappe e le sedute dure di due piani sono nella §31; il passo dell'onboarding nella §29) | — | fatta (03/10) |
