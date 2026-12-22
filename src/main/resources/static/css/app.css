@@ -127,6 +127,23 @@
   font-display: swap;
 }
 
+/* Barlow Condensed italic (22/12): the name and the figures of a workout's dark card, the letters Luca chose for the «Racing»
+   card. Two weights, latin only, SIL OFL, from the package @fontsource/barlow-condensed 5.0.13. */
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('/fonts/barlow-condensed-latin-700-italic.woff2') format('woff2');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('/fonts/barlow-condensed-latin-800-italic.woff2') format('woff2');
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+}
+
 /*
   Jost: un geometrico simile a Futura, auto-hostato, ed e' il carattere di tutta l'interfaccia.
 
@@ -135,7 +152,7 @@
   le regole ne chiedevano sette - 500, 650, 700, 750 e 800 accanto ai due di adesso: il testo e il grassetto, e basta. Il
   500 e' diventato 400, tutto il resto 600, e i file del 500, del 700 e dell'800 sono usciti con le loro regole. Manrope e
   Barlow Condensed, che nessuna regola nominava piu' dal giorno in cui --sans e --cond sono diventati Jost, sono usciti
-  con loro. TwoWeightsPerFontTest tiene il conto.
+  con loro (il Barlow corsivo e' tornato il 22/12, qui sopra, per un'altra cosa). TwoWeightsPerFontTest tiene il conto.
 
   Chiesto un font come Futura ma presente sia su Android che su Apple. Futura di sistema c'e' su
   Apple e non su Android, e Impact aveva lo stesso problema. Jost e' un omaggio libero a Futura (SIL
@@ -9545,7 +9562,8 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
    sua fine resta ferma in fondo (left + width è sempre la barra intera: 100% / f * 100 della scatola). */
 @media (prefers-reduced-motion: no-preference) {
   .nutrition-progress.is-visible .macro-fill::before { animation: wave-fill 2.5s cubic-bezier(.2, .75, .3, 1); }
-  .nutrition-progress.is-visible .macro-fill::after { animation: wave-rail 2.5s cubic-bezier(.2, .75, .3, 1); }
+  /* Not at zero: the rail is the whole bar already, and its first frame divides by the zero. */
+  .nutrition-progress.is-visible .macro-fill:not(.fill-0)::after { animation: wave-rail 2.5s cubic-bezier(.2, .75, .3, 1); }
 }
 @keyframes wave-fill { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes wave-rail { from { left: 0; width: calc(100% * 100 / var(--f, 100)); } }
@@ -17774,7 +17792,7 @@ button.plan-create-remove-exercise.badge-delete {
 .last-session-mini {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 8px;
   min-height: 72px;
   margin: 8px -4px 0;
   padding: 8px 16px;
@@ -17786,21 +17804,26 @@ button.plan-create-remove-exercise.badge-delete {
   color: var(--ink);
   text-decoration: none;
 }
-.last-session-mini-text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.last-session-mini > .last-session-ico { margin-right: 8px; }
+.last-session-mini-text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
 .last-session-mini-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; }
+/* The day and the time, then the source: on a line of its own when it does not fit, never cut (22/12: beside a heart line it
+   said «S…»). Its dot falls outside the column when it starts the line. */
 .last-session-mini-sub {
   display: flex;
-  overflow: hidden;
+  flex-wrap: wrap;
+  margin-left: -1em;
   white-space: nowrap;
   font-family: var(--cond);
   font-size: 11.5px;
+  line-height: 16px;
   letter-spacing: .4px;
   text-transform: uppercase;
   color: var(--mut2);
 }
-.last-session-mini-sub > span:first-child { flex: none; }
-.last-session-mini-src { overflow: hidden; text-overflow: ellipsis; color: var(--mut); }
-.last-session-mini-src::before { content: "\00b7\00a0"; margin-left: .35em; color: var(--mut2); }
+.last-session-mini-sub > span { flex: none; padding-left: 1em; }
+.last-session-mini-src { position: relative; color: var(--mut); }
+.last-session-mini-src::before { content: "\00b7"; position: absolute; left: .4em; color: var(--mut2); }
 .last-session-mini-preview { flex: none; display: flex; align-items: center; gap: 4px; }
 .last-session-mini-preview.is-muscles svg { display: block; width: auto; height: 48px; }
 .last-session-mini-preview.is-heart svg { display: block; width: 64px; height: 32px; overflow: visible; }
@@ -24775,7 +24798,6 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 */
 :root:not([data-style="galassia"]) .only-vetro { display: none; }
 :root[data-style="galassia"] {
-  --glass-light: color-mix(in srgb, color-mix(in srgb, var(--accent-2) 72%, white) 38%, transparent);
   --glass-rim: rgb(255 255 255 / .13);
   --bar-cell: color-mix(in srgb, var(--ink) 70%, var(--bg));
   /* Behind an open menu. 14 pixels and 62% on the first try: «La barra delle azioni rapide sfuma troppo lo sfondo. Meno». */
@@ -24789,21 +24811,28 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
     linear-gradient(var(--page), var(--page));
   /* A card of the home: the page seen through a glass lit from the top. Measured on the approved mock. */
   --glass: linear-gradient(168deg, rgb(255 255 255 / .135), rgb(255 255 255 / .06) 56%, rgb(255 255 255 / .04));
+  /* The first card of a part: the same glass with the two colours of the palette inside. */
+  --glass-lit:
+    radial-gradient(48% 41% at 77% 55%, color-mix(in srgb, var(--accent) 19%, transparent), transparent) border-box,
+    radial-gradient(48% 28% at 4% 94%, color-mix(in srgb, var(--accent-2) 9%, transparent), transparent) border-box,
+    var(--glass) border-box;
   /* A button or a pill, and a tile on a card. */
   --glass-pill: linear-gradient(180deg, rgb(255 255 255 / .12), rgb(255 255 255 / .08));
   --glass-tile: linear-gradient(180deg, rgb(255 255 255 / .07), rgb(255 255 255 / .03));
+  /* What has to be opaque is that glass over the page, and not the navy of the palette. */
+  --surface: color-mix(in srgb, white 11%, var(--page));
+  --surface-2: color-mix(in srgb, white 9%, var(--page));
+  --r-button: 24px;
 }
 
-/* The card (Luca, 22/12, on a photo of frosted cards lit from below: «Dai questo effetto alle card»). The light is 88
-   pixels tall: in per cent it would stretch over a card as tall as the page. On `*` like the base token, which reads --solid. */
+/* One glass everywhere (22/12, Luca, of the parts under the home: «Le altre sezioni hanno colore sfondo diversi dalla home»: their
+   cards were the navy of the palette, lit from below). A card lies on the page, everything else on a card. On `*` like the base
+   token, which reads --solid. */
 :root[data-style="galassia"] *,
 :root[data-style="galassia"] *::before,
-:root[data-style="galassia"] *::after {
-  --metal-face:
-    radial-gradient(78% 88px at 50% 100%, var(--glass-light), transparent) border-box,
-    linear-gradient(180deg, rgb(255 255 255 / .09), transparent min(50%, 110px)) border-box,
-    linear-gradient(color-mix(in srgb, var(--solid) 58%, transparent), color-mix(in srgb, var(--solid) 58%, transparent)) border-box;
-}
+:root[data-style="galassia"] *::after { --metal-face: var(--glass-tile) border-box; }
+:root[data-style="galassia"] .card { --metal-face: var(--glass) border-box; }
+:root[data-style="galassia"] .card .card { --metal-face: var(--glass-tile) border-box; }
 :root[data-style="galassia"] .card,
 :root[data-style="galassia"] .tile { border-color: var(--glass-rim); }
 :root[data-style="galassia"] .card { border-radius: 28px; }
@@ -25028,7 +25057,14 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   border-radius: 24px;
   color: var(--ink);
 }
-:root[data-style="galassia"] .actions-bar > .mic-fab:not(.actions-go):not(.listening) { background: var(--metal-face); box-shadow: none; }
+/* Lit from below, over the page gone dark: the clear glass of the cards would vanish there. */
+:root[data-style="galassia"] .actions-bar > .mic-fab:not(.actions-go):not(.listening) {
+  background:
+    radial-gradient(78% 88px at 50% 100%, color-mix(in srgb, color-mix(in srgb, var(--accent-2) 72%, white) 38%, transparent), transparent) border-box,
+    linear-gradient(180deg, rgb(255 255 255 / .09), transparent 50%) border-box,
+    linear-gradient(color-mix(in srgb, var(--surface-2) 58%, transparent), color-mix(in srgb, var(--surface-2) 58%, transparent)) border-box;
+  box-shadow: none;
+}
 :root[data-style="galassia"] .actions-bar > #mic-button { order: 1; }
 :root[data-style="galassia"] .actions-bar > .actions-chat { order: 2; }
 :root[data-style="galassia"] .actions-bar > .actions-go { order: 4; color: var(--on-accent-fill); }
@@ -25113,12 +25149,8 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 :root[data-style="galassia"] .box-comment .ai-feedback,
 :root[data-style="galassia"] #comment-load .box-chat-ask,
 :root[data-style="galassia"] #sezione-oggi .memory-last { border: 1px solid var(--glass-rim); background: var(--glass) border-box; box-shadow: none; }
-/* The two colours of the palette inside the card as well: the accent behind the body, the detail low on the left. */
 .vetro-hero {
-  background:
-    radial-gradient(48% 41% at 77% 55%, color-mix(in srgb, var(--accent) 19%, transparent), transparent) border-box,
-    radial-gradient(48% 28% at 4% 94%, color-mix(in srgb, var(--accent-2) 9%, transparent), transparent) border-box,
-    var(--glass) border-box;
+  background: var(--glass-lit);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 52%) minmax(0, 1fr);
@@ -25397,3 +25429,116 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .memory-rows .memory-when { color: var(--mut); font-size: 12px; line-height: 24px; white-space: nowrap; }
 /* The cards of this section stand on the page, not inside another card. */
 :root[data-style="galassia"] #sezione-oggi .card:not(.condition-card) { margin-top: 16px; border-radius: 28px; }
+
+/* ---------- the parts under the home (22/12, the approved mocks of the sections) ----------
+   The glass of the home for the card of each part, a lighter one for what lies on it, pills for its commands. */
+:root[data-style="galassia"] main[data-home-tab] .home-slide > :is(#sezione-allenamenti, #sezione-programma),
+:root[data-style="galassia"] main[data-home-tab] .home-slide > #nutrition > .nutrition-today { background: var(--glass-lit); }
+:root[data-style="galassia"] .btn-secondary:not(:disabled),
+:root[data-style="galassia"] .feed-switch .programme-pill,
+:root[data-style="galassia"] .week-panel-now .week-panel-name,
+:root[data-style="galassia"] .week-carousel .week-nav { border-color: rgb(255 255 255 / .18); background: var(--glass-pill); box-shadow: none; }
+:root[data-style="galassia"] .week-panel-now .week-panel-name { border-color: color-mix(in srgb, var(--accent) 80%, transparent); }
+:root[data-style="galassia"] .week-carousel .week-nav { border: 1px solid rgb(255 255 255 / .18); border-radius: 50%; }
+:root[data-style="galassia"] .last-session-mini,
+:root[data-style="galassia"] .recent-fold > .last-session-block,
+:root[data-style="galassia"] .week-panel > .week-strip,
+:root[data-style="galassia"] #in-programma .card,
+:root[data-style="galassia"] .next-commands > .manual-entry-open,
+:root[data-style="galassia"] .nutrition-today > .nutrition-head,
+:root[data-style="galassia"] .nutrition-today .macro-ring,
+:root[data-style="galassia"] .nutrition-actions > .nutrition-fold { border-color: var(--glass-rim); background: var(--glass-tile) border-box; }
+
+/* The photo of a card ends in the glass: on the navy its black met black, on the glass its edge was a line. */
+:root[data-style="galassia"] .week-plan[data-photo]::before,
+:root[data-style="galassia"] main[data-home-tab] .home-slide > :is(#sezione-programma, #sezione-allenamenti)::before,
+:root[data-style="galassia"] main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-details::before {
+  -webkit-mask: linear-gradient(90deg, transparent, #000 62%), linear-gradient(180deg, #000 var(--photo-full, 44%), transparent var(--photo-foot, 100%));
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent, #000 62%), linear-gradient(180deg, #000 var(--photo-full, 44%), transparent var(--photo-foot, 100%));
+  mask-composite: intersect;
+}
+/* The rows and the days under a heading are glass, so its photo is gone where they start. */
+:root[data-style="galassia"] #sezione-allenamenti { --photo-full: 28%; --photo-foot: 52%; }
+:root[data-style="galassia"] #sezione-programma { --photo-foot: 76%; }
+:root[data-style="galassia"] #in-programma { --photo-foot: 100%; }
+/* The sheets of the check-up end at 90 of its 125 pixels. */
+:root[data-style="galassia"] .week-plan[data-photo="checkup"]::before { --photo-foot: 72%; }
+:root[data-style="galassia"] main[data-home-tab] .home-slide > :is(#sezione-programma, #sezione-allenamenti)::before,
+:root[data-style="galassia"] main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-details::before { border-top-right-radius: 27px; }
+
+/* ---------- the feed ---------- */
+:root[data-style="galassia"] main[data-home-tab] .home-slide > #sezione-feed { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+:root[data-style="galassia"] .feed-switch { margin-bottom: 32px; }
+:root[data-style="galassia"] .feed-switch .programme-pill { border-radius: 999px; color: var(--ink); }
+:root[data-style="galassia"] .feed-switch .programme-pill.is-on {
+  border-color: color-mix(in srgb, var(--accent) 80%, transparent);
+  background: color-mix(in srgb, var(--accent) 19%, transparent);
+  box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+:root[data-style="galassia"] .feed-switch .feed-search { min-width: 0; }
+:root[data-style="galassia"] .feed { gap: 40px; }
+:root[data-style="galassia"] .post { padding: 8px; border: 1px solid var(--glass-rim); border-radius: 28px; background: var(--glass) border-box; }
+:root[data-style="galassia"] .post-head { padding: 8px; }
+:root[data-style="galassia"] .post-head strong { font-weight: 500; }
+:root[data-style="galassia"] .post-head button.post-follow[class] { margin: 0; background: color-mix(in srgb, var(--accent) 12%, color-mix(in srgb, var(--bg) 50%, transparent)); }
+:root[data-style="galassia"] .post-foot { padding: 8px 8px 0; }
+:root[data-style="galassia"] .post-foot .follow-fire > button.follow-fire-button {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  padding: 0 8px;
+  border: 1px solid var(--glass-rim);
+  border-radius: 999px;
+  background: var(--glass-pill);
+}
+:root[data-style="galassia"] .post-foot .follow-fire > button.follow-fire-button.is-on {
+  padding: 0 16px 0 8px;
+  border-color: rgb(255 77 64 / .55);
+  background: rgb(255 77 64 / .1);
+  box-shadow: 0 0 16px -4px rgb(255 77 64 / .7);
+}
+:root[data-style="galassia"] .post-foot .follow-fire > button.follow-fire-button .ico { width: 24px; height: 24px; }
+
+/* The workout of a post: a dark card lit by the accent at the top, in the letters of the «Racing» card, with the photo of its
+   sport in the colour of the palette. */
+:root[data-style="galassia"] .post-card {
+  --black: #0b0a0e;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / .06);
+  border-radius: 20px;
+  background: linear-gradient(180deg, color-mix(in srgb, color-mix(in srgb, var(--accent) 82%, white) 16%, var(--black)), var(--black) 52%);
+}
+:root[data-style="galassia"] .post-card-head { align-items: center; }
+:root[data-style="galassia"] .post-card-head .ico { color: var(--accent-text); }
+:root[data-style="galassia"] .post-card-name,
+:root[data-style="galassia"] .post-card-hero,
+:root[data-style="galassia"] .post-card-row dd { font-family: 'Barlow Condensed', var(--sans); font-style: italic; font-variant-numeric: normal; }
+:root[data-style="galassia"] .post-card-name { padding-right: 4px; font-size: 22px; font-weight: 700; line-height: 28px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-text); }
+:root[data-style="galassia"] .post-card-hero { margin-top: 16px; font-size: 80px; font-weight: 800; line-height: 72px; letter-spacing: .03em; }
+:root[data-style="galassia"] .post-card-row { border-top-color: rgb(255 255 255 / .12); }
+:root[data-style="galassia"] .post-card-row dt { font-size: 12px; }
+:root[data-style="galassia"] .post-card-row dd { font-size: 32px; font-weight: 800; line-height: 40px; letter-spacing: .02em; }
+:root[data-style="galassia"] .post-card small { font-family: var(--sans); font-size: 13px; font-style: normal; font-weight: 400; line-height: 1; }
+:root[data-style="galassia"] .post-card-hero small { font-size: 20px; }
+:root[data-style="galassia"] .post-card-photo { aspect-ratio: 8 / 5; margin: 24px -24px 0 0; border-radius: 16px 0 0 16px; background: #000; }
+:root[data-style="galassia"] .post-card-photo::before {
+  background-color: color-mix(in srgb, var(--accent) 57%, white);
+  background-blend-mode: multiply;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 60%);
+  mask: linear-gradient(90deg, transparent, #000 60%);
+}
+:root[data-style="galassia"] :is(.post-card-heart, .post-card-line, .last-session-mini-preview.is-heart, .metric-heart) path { stroke: var(--accent-text); }
+
+/* ---------- the recent workouts, the plan and the food ---------- */
+:root[data-style="galassia"] .last-session-mini,
+:root[data-style="galassia"] .week-panel > .week-strip { border-radius: 20px; }
+:root[data-style="galassia"] .recent-fold[open] > summary { border-radius: 20px 20px 0 0; }
+:root[data-style="galassia"] .recent-fold > .last-session-block { border-radius: 0 0 20px 20px; }
+:root[data-style="galassia"] .week-panel .week-day { border-radius: 16px; }
+:root[data-style="galassia"] .week-panel .week-day:not(.week-day-today):not(.is-open) { box-shadow: none; }
+:root[data-style="galassia"] #in-programma .card,
+:root[data-style="galassia"] .next-commands > .manual-entry-open,
+:root[data-style="galassia"] .nutrition-today > .nutrition-head,
+:root[data-style="galassia"] .nutrition-today .macro-ring,
+:root[data-style="galassia"] .nutrition-actions > :is(.nutrition-fold, .nutrition-ask) { border-radius: 24px; }
