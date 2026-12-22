@@ -5100,14 +5100,18 @@ window.myonoDito = (function () {
     headers[header.content] = token.content;
     // Nothing is done with the answer: the page is already showing the new colour, and a failed
     // save means it is not remembered - not that it should be undone under the athlete's fingers.
-    // The home alone is drawn again after a change of style: Vetro has a hero of its own (22/12).
+    // The home alone is drawn again after a change of style: Vetro has a hero of its own (22/12). Until then its content fades
+    // away (is-changing-style), or it would show one hero under the rules of the other. The redirect is not followed: it is
+    // the whole home, downloaded for nothing.
+    var redraw = field === 'style' && window.location.pathname === '/dashboard';
+    root.classList.toggle('is-changing-style', redraw);
     fetch(form.action, {
-      method: 'POST', headers: headers, body: body.toString(), credentials: 'same-origin',
+      method: 'POST', headers: headers, body: body.toString(), credentials: 'same-origin', redirect: 'manual',
     }).then(function (saved) {
-      if (field !== 'style' || !saved.ok) return;
-      document.dispatchEvent(new CustomEvent('style-changed'));
-      if (window.location.pathname === '/dashboard') window.location.reload();
-    }).catch(function () { /* offline: applied for this visit, not stored */ });
+      if (!saved.ok && saved.type !== 'opaqueredirect') throw new Error('appearance not saved');
+      if (field === 'style') document.dispatchEvent(new CustomEvent('style-changed'));
+      if (redraw) window.location.reload();
+    }).catch(function () { root.classList.remove('is-changing-style'); /* offline: applied for this visit, not stored */ });
   });
 
   /* Bento or Galassia (12/11), in the palette's panel since 10/12: the attribute at once, saved in the background. */

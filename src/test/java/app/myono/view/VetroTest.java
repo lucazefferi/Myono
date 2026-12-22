@@ -80,6 +80,20 @@ class VetroTest {
                 .contains("\n.actions-scrim { display: none; }");
     }
 
+    /** The home of the other style is another page: until it is drawn again, one hero would show under the rules of the other. */
+    @Test
+    @DisplayName("cambiando stile in Home il contenuto sfuma via finché la pagina non è ridisegnata, e torna se non si è salvato")
+    void theHomeFadesWhileItChangesStyle() throws Exception {
+        String app = read("src/main/resources/static/js/app.js");
+        int from = app.indexOf("var redraw = field === 'style' && window.location.pathname === '/dashboard';");
+        assertThat(from).as("solo lo stile, e solo in Home").isPositive();
+        assertThat(app.substring(from, app.indexOf("});\n", app.indexOf(".catch(", from))))
+                .containsSubsequence("classList.toggle('is-changing-style', redraw)", "redirect: 'manual'",
+                        "if (redraw) window.location.reload();", ".catch(", "classList.remove('is-changing-style')");
+        assertThat(Cascade.app().winner(Cascade.chain("html.is-changing-style", "body", "main.app-shell"), "opacity", PHONE).value())
+                .isEqualTo("0");
+    }
+
     @Test
     @DisplayName("quello che disegna solo Vetro non compare in Bento")
     void onlyVetroHidesInBento() throws Exception {

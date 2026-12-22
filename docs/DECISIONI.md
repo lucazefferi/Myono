@@ -64090,7 +64090,7 @@ di 8. Le carte non sfocano quello che hanno dietro. Le linee del battito sono ne
 e la fascia vuota in cima alle carte erano difetti dei mock, e non ci sono.
 
 **Cosa resta, di proposito.** La Home di Vetro ha un'altra pagina in alto (la voce 3), quindi cambiando stile in Home la pagina si
-ricarica; altrove no. Prove: `VetroTest`, `TheVetroHomeTest`, `TheBarPagesArriveWithoutReloadingTest`,
+ricarica; altrove no. Finché non è ridisegnata il contenuto sfuma via, o si vedrebbe una Home sotto le regole dell'altra. Prove: `VetroTest`, `TheVetroHomeTest`, `TheBarPagesArriveWithoutReloadingTest`,
 `NothingBlursWhatIsBehindItTest`, le prove nuove viste rosse con una mutazione. La pagina è stata guardata in Pink e in Atomic, e una trentina di
 altre pagine in Vetro.
 

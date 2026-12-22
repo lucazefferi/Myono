@@ -6661,6 +6661,8 @@ nav.top .appearance-panel button.style-choice:hover { border-color: var(--accent
 nav.top .appearance-panel button.style-choice.is-current { border-color: var(--accent); }
 .style-choice-words { display: flex; flex-direction: column; gap: 4px; line-height: 1.2; }
 .style-choice-hint { font-size: 12px; color: var(--mut); }
+/* In the home, from the choice of the other style until the page is drawn again (app.js): its content would be half and half. */
+.is-changing-style main { opacity: 0; transition: opacity var(--motion-tap) var(--ease-exit); }
 
 /*
   La fila di pallini delle pagine pubbliche: forma, misura e anello.
