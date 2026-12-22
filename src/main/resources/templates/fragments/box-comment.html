@@ -324,7 +324,7 @@
      la riga per rispondere sotto la lettura di ogni carta: il riquadro che la include le passa il suo, la home nessuno. */-->
 <th:block th:fragment="loadAsk"
           th:with="box=${box != null and box instanceof T(app.myono.model.DashboardBox)} ? ${box} : ${T(app.myono.model.DashboardBox).LOAD},
-                   asking=${box == null or box.name() == 'LOAD'} ? #{chat.ask.placeholder} : #{box.reply.placeholder}">
+                   asking=${box == null or box.name() == 'LOAD'} ? (${style == 'galassia'} ? #{chat.ask.short} : #{chat.ask.placeholder}) : #{box.reply.placeholder}">
     <form class="box-chat-ask"
           th:action="@{/chat/ask}" method="post">
         <!--/*

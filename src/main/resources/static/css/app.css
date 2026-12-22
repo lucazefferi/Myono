@@ -8082,8 +8082,10 @@ body { overflow-x: clip; }
    era nessuno dei due - con due drop-shadow su un secondo <svg> e un terzo arco che pulsava di luce. Per un giorno l'arco
    e' stato l'accento pieno sul solco nel dettaglio: due fermate sole, ora, e il solco neutro come prima. Restano il
    disegno e il colpo, che sono movimento e non luce (la scintilla e' uscita il 12/11). In Galassia la luce torna, in fondo. */
-.gauge .gauge-stop-accent { stop-color: var(--accent); }
-.gauge .gauge-stop-detail { stop-color: var(--accent-2); }
+.gauge .gauge-stop-accent,
+.vetro-dial .gauge-stop-accent { stop-color: var(--accent); }
+.gauge .gauge-stop-detail,
+.vetro-dial .gauge-stop-detail { stop-color: var(--accent-2); }
 .gauge-arc {
   fill: none;
   stroke: url(#gaugeRun);
@@ -24779,6 +24781,13 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   /* Behind an open menu. 14 pixels and 62% on the first try: «La barra delle azioni rapide sfuma troppo lo sfondo. Meno». */
   --behind-blur: 5px;
   --behind-veil: color-mix(in srgb, var(--bg) 46%, transparent);
+  /* The page: the accent glows top right, the detail low left. */
+  --page-lights:
+    radial-gradient(181% 57% at 100% 0, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--accent) 8%, transparent) 42%, transparent),
+    radial-gradient(70% 27% at 0 73%, color-mix(in srgb, var(--accent-2) 11%, transparent), transparent),
+    linear-gradient(color-mix(in srgb, var(--bg) 76%, black), color-mix(in srgb, var(--bg) 76%, black));
+  /* A card of the home: the page seen through a glass lit from the top. Measured on the approved mock. */
+  --glass: linear-gradient(168deg, rgb(255 255 255 / .135), rgb(255 255 255 / .06) 56%, rgb(255 255 255 / .04));
 }
 
 /* The card (Luca, 22/12, on a photo of frosted cards lit from below: «Dai questo effetto alle card»). The light is 88
@@ -24797,18 +24806,23 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 :root[data-style="galassia"] .card .card { border-radius: 0; }
 :root[data-style="galassia"] .tile { border-radius: 24px; }
 
-/* The page: the accent glows top right, the detail low left. A fixed layer, so a scroll never repaints it. */
+/* A fixed layer, so a scroll never repaints it. The header is stuck to the top over what scrolls: it paints the same picture,
+   as tall as the screen, and no edge shows between the two. */
 :root[data-style="galassia"] body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
-  background:
-    radial-gradient(90% 46% at 100% 0, color-mix(in srgb, var(--accent) 26%, transparent), transparent),
-    radial-gradient(80% 42% at 0 78%, color-mix(in srgb, var(--accent-2) 13%, transparent), transparent);
+  background: var(--page-lights);
   pointer-events: none;
 }
-:root[data-style="galassia"] nav.top { border-bottom: 1px solid var(--line-soft); }
+:root[data-style="galassia"] nav.top {
+  padding-bottom: 4px;
+  border-bottom: 0;
+  background: var(--page-lights);
+  background-size: 100% 100vh;
+  background-repeat: no-repeat;
+}
 :root[data-style="galassia"] nav.top .rbtn,
 :root[data-style="galassia"] nav.top button.rbtn {
   border-color: var(--glass-rim);
@@ -25061,3 +25075,307 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 :root[data-style="galassia"] .menu-panel .menu-group > a { margin-left: 56px; }
 :root[data-style="galassia"] .menu-panel > .menu-sep { display: none; }
 :root[data-style="galassia"] .menu-panel > .menu-foot { margin-top: auto; padding: 8px; }
+
+/* ---------- the Vetro home (22/12, the approved «Misto» mock) ----------
+   The top card is 468 pixels: today, the dial and the check-up on the left, the silhouette on the right. Under it three tiles,
+   what Myono says and the last observations, each a card of its own on the page: the section that holds them has no face. */
+:root[data-style="galassia"] main[data-home-tab] .home-slide > #sezione-oggi {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+:root[data-style="galassia"] #sezione-oggi .condition-card { padding: 0; border: 0; background: none; box-shadow: none; }
+/* The day sits right under the header, as in the mock (22/12, Luca: «sopra c'è dello spazio in più nel tuo»). */
+:root[data-style="galassia"] main[data-home-tab] { padding-top: 0; }
+:root[data-style="galassia"] .page-top.home-date { padding: 0 4px; }
+:root[data-style="galassia"] .page-top.home-date .greet-today { letter-spacing: 1.6px; text-transform: uppercase; }
+.vetro-hero,
+.vetro-tiles .tile,
+:root[data-style="galassia"] .box-comment .ai-feedback,
+:root[data-style="galassia"] #comment-load .box-chat-ask,
+.memory-last { border: 1px solid var(--glass-rim); background: var(--glass) border-box; box-shadow: none; }
+/* The two colours of the palette inside the card as well: the accent behind the body, the detail low on the left. */
+.vetro-hero {
+  background:
+    radial-gradient(48% 41% at 77% 55%, color-mix(in srgb, var(--accent) 19%, transparent), transparent) border-box,
+    radial-gradient(48% 28% at 4% 94%, color-mix(in srgb, var(--accent-2) 9%, transparent), transparent) border-box,
+    var(--glass) border-box;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 52%) minmax(0, 1fr);
+  gap: 8px;
+  min-height: 468px;
+  padding: 16px;
+  border-radius: 28px;
+  overflow: hidden;
+}
+.vetro-hero.has-no-figure { grid-template-columns: minmax(0, 1fr); }
+.vetro-left { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+
+.vetro-today {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  align-items: center;
+  padding: 8px;
+  border: 1px solid var(--glass-rim);
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgb(255 255 255 / .1), rgb(255 255 255 / .03));
+  color: var(--ink);
+  text-decoration: none;
+}
+.vetro-today:hover { text-decoration: none; }
+.vetro-today-when { grid-column: 1 / 3; padding-left: 4px; color: var(--accent-2-text); font-size: 11px; line-height: 16px; letter-spacing: 1.4px; text-transform: uppercase; }
+.vetro-today-go { color: var(--mut); }
+.vetro-today-go .ico { display: block; width: 12px; height: 12px; }
+.vetro-today-sign {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--accent-text);
+}
+.vetro-today-sign .ico { display: block; width: 16px; height: 16px; }
+.vetro-today-words { grid-column: 2 / 4; min-width: 0; }
+.vetro-today-words > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vetro-today-words b { font-size: 16px; line-height: 20px; font-weight: 500; }
+.vetro-today-words small { color: var(--mut); font-size: 12px; line-height: 16px; }
+
+/* The dial. The knob and the light come when the arc has finished drawing. */
+.vetro-dial { position: relative; width: 160px; height: 160px; margin: auto 0 0; }
+.vetro-dial > svg { position: relative; display: block; overflow: visible; }
+.vetro-dial-field { position: absolute; inset: 24px; }
+.vetro-dial-ticks line { stroke-width: 1.3; stroke-linecap: round; }
+.vetro-dial-ticks .is-off { stroke: color-mix(in srgb, var(--ink) 20%, transparent); }
+.vetro-dial-ticks .is-0 { stroke: var(--accent); }
+.vetro-dial-ticks .is-1 { stroke: color-mix(in srgb, var(--accent-2) 12.5%, var(--accent)); }
+.vetro-dial-ticks .is-2 { stroke: color-mix(in srgb, var(--accent-2) 25%, var(--accent)); }
+.vetro-dial-ticks .is-3 { stroke: color-mix(in srgb, var(--accent-2) 37.5%, var(--accent)); }
+.vetro-dial-ticks .is-4 { stroke: color-mix(in srgb, var(--accent-2) 50%, var(--accent)); }
+.vetro-dial-ticks .is-5 { stroke: color-mix(in srgb, var(--accent-2) 62.5%, var(--accent)); }
+.vetro-dial-ticks .is-6 { stroke: color-mix(in srgb, var(--accent-2) 75%, var(--accent)); }
+.vetro-dial-ticks .is-7 { stroke: color-mix(in srgb, var(--accent-2) 87.5%, var(--accent)); }
+.vetro-dial-ticks .is-8 { stroke: var(--accent-2); }
+.vetro-dial-track,
+.vetro-dial-arc { fill: none; stroke-width: 4; }
+.vetro-dial-track { stroke: color-mix(in srgb, var(--ink) 9%, transparent); }
+.vetro-dial-arc { stroke-linecap: round; }
+:root[data-style="galassia"] .vetro-dial-arc { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 55%, transparent)); }
+.vetro-dial-knob { fill: #fff; stroke: var(--accent-2); stroke-width: 2; }
+:root[data-style="galassia"] .vetro-dial-knob { filter: drop-shadow(0 0 4px var(--accent-2)); }
+.vetro-dial-words { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.vetro-dial-score { color: var(--ink); line-height: 40px; white-space: nowrap; }
+.vetro-dial-score b { font-size: 40px; font-weight: 400; letter-spacing: -1px; }
+.vetro-dial-score i { color: var(--mut); font-size: 13px; font-style: normal; }
+.vetro-dial-name { color: var(--mut); font-size: 10px; line-height: 16px; letter-spacing: 1.6px; text-transform: uppercase; }
+.vetro-dial > .vetro-dial-open { position: absolute; inset: 0; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  .vetro-dial.is-visible .vetro-dial-arc { animation: vetro-dial-draw 2.5s cubic-bezier(.2, .75, .3, 1) both, vetro-dial-lit .4s linear 2.5s backwards; }
+  .vetro-dial.is-visible .vetro-dial-knob { animation: vetro-knob-in .4s var(--ease-snap) 2.3s both; }
+}
+@keyframes vetro-dial-draw { from { stroke-dashoffset: 383; } }
+@keyframes vetro-dial-lit { from { filter: none; } }
+@keyframes vetro-knob-in { from { opacity: 0; } }
+.vetro-state { margin: 16px 0 auto; font-size: 14px; line-height: 20px; letter-spacing: 0; text-transform: none; color: var(--ink); text-align: center; }
+.vetro-state::before { content: ""; display: inline-block; vertical-align: .1em; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--dot); }
+.vetro-state { --dot: var(--condition-unknown); }
+.vetro-state.is-ready { --dot: var(--condition-ready); }
+.vetro-state.is-good { --dot: var(--condition-good); }
+.vetro-state.is-caution { --dot: var(--condition-caution); }
+.vetro-state.is-easeOff { --dot: var(--condition-ease-off); }
+.vetro-state.is-rest { --dot: var(--condition-rest); }
+
+.vetro-left .checkin-door { align-self: stretch; }
+.vetro-left .checkin-state {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 8px 0 16px;
+  border: 1px solid var(--glass-rim);
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgb(255 255 255 / .16), rgb(255 255 255 / .05));
+  color: var(--ink);
+  text-decoration: none;
+}
+.vetro-left .checkin-door-label { grid-column: 1; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.vetro-left .checkin-door-word { display: none; }
+.vetro-left .checkin-door-at { grid-column: 1; color: var(--mut); font-size: 12px; line-height: 16px; }
+.vetro-left .checkin-door-go {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent-fill);
+}
+.vetro-left .checkin-state:not(.is-done) .checkin-door-go { grid-row: 1; }
+.vetro-left .is-done .checkin-door-go { border: 1px solid color-mix(in srgb, var(--accent-2) 60%, transparent); background: color-mix(in srgb, var(--accent-2) 20%, transparent); color: var(--accent-2-text); }
+.vetro-left .checkin-door-go .ico { display: block; width: 14px; height: 14px; }
+
+/* The silhouette, front first; the list lies over the left of the card and the body stays in view. */
+.recovery { display: flex; flex-direction: column; align-items: stretch; min-width: 0; margin-right: -8px; padding-top: 16px; }
+.recovery-defs { position: absolute; width: 0; height: 0; }
+.recovery-hatch-face { fill: color-mix(in srgb, var(--danger) 40%, transparent); }
+.recovery-hatch-line { fill: var(--danger); }
+.recovery-dot { fill: rgb(255 255 255 / .6); }
+.recovery-figures { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; cursor: pointer; }
+.recovery-figures::-webkit-scrollbar { display: none; }
+.recovery-figure { flex: 0 0 100%; margin: 0; scroll-snap-align: center; }
+.recovery-figure > svg { display: block; height: 372px; max-width: 100%; margin: 0 auto; }
+/* The body lets the card through, so the loaded muscles are the brightest thing on it. */
+.recovery-figure image { opacity: .8; }
+.recovery-load { fill: var(--accent); }
+.recovery-pain { fill: #fff; stroke: var(--danger); stroke-width: 6; }
+.recovery-injury { fill: var(--danger); }
+.today-dots.recovery-pager { position: static; justify-content: center; gap: 8px; margin-top: 16px; }
+.recovery-pager i { width: 6px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 35%, transparent); }
+.recovery-pager i.is-on { width: 16px; background: var(--accent); }
+
+.recovery-button {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  right: 16px;
+  padding: 0 16px;
+  border: 1px solid var(--glass-rim);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgb(255 255 255 / .18), rgb(255 255 255 / .1)), color-mix(in srgb, var(--bg) 40%, transparent);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 34px;
+  list-style: none;
+  cursor: pointer;
+}
+.recovery-button::-webkit-details-marker { display: none; }
+.recovery-button::before { content: ""; position: absolute; inset: -5px 0; }
+.recovery-word { display: flex; align-items: center; gap: 8px; }
+.recovery-word .ico { display: block; width: 14px; height: 14px; }
+.recovery-word.is-close,
+.recovery-list[open] .recovery-word { display: none; }
+.recovery-list[open] .recovery-word.is-close { display: flex; }
+.recovery-list[open] .recovery-button { border-color: color-mix(in srgb, var(--accent) 75%, transparent); background: linear-gradient(180deg, rgb(255 255 255 / .1), transparent), color-mix(in srgb, var(--accent) 32%, color-mix(in srgb, var(--bg) 76%, black)); }
+.recovery-panel {
+  position: absolute;
+  z-index: 1;
+  inset: 8px auto 8px 8px;
+  width: 200px;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border: 1px solid var(--glass-rim);
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgb(255 255 255 / .07), rgb(255 255 255 / .03)), rgb(14 12 18 / .9);
+  overflow-y: auto;
+}
+/* Nothing blurs what is behind it here, so what is behind the list steps aside. */
+.vetro-hero:has(.recovery-list[open]) > .vetro-left { visibility: hidden; }
+.recovery-panel ul { margin: 0; padding: 0; list-style: none; }
+.recovery-eyebrow { margin: 0; color: var(--accent-text); font-size: 11px; line-height: 16px; letter-spacing: 1.6px; text-transform: uppercase; }
+.recovery-head { margin: 4px 0 16px; font-size: 27px; line-height: 32px; }
+.recovery-rows li { display: grid; grid-template-columns: minmax(0, 1fr) 52px; column-gap: 8px; align-items: center; }
+.recovery-rows li + li { margin-top: 8px; }
+.recovery-name { font-size: 14px; line-height: 16px; }
+.recovery-when { grid-row: 2; grid-column: 1; color: var(--mut); font-size: 12px; line-height: 16px; }
+.recovery-bar { grid-column: 2; grid-row: 1 / span 2; display: block; width: 52px; height: 4px; border-radius: 2px; overflow: hidden; }
+.recovery-bar-track { fill: color-mix(in srgb, var(--ink) 16%, transparent); }
+.recovery-panel .recovery-sores { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 16px; }
+.recovery-sores li { padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--danger) 55%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--danger) 16%, transparent); font-size: 12px; line-height: 16px; }
+.recovery-panel .recovery-key { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 8px 16px; margin-top: auto; padding-top: 16px; color: var(--mut); font-size: 11px; line-height: 16px; }
+.recovery-key li::before { content: ""; display: inline-block; vertical-align: -1px; width: 10px; height: 10px; margin-right: 8px; border-radius: 3px; background: var(--accent); }
+.recovery-key .is-ready::before { background: #7b7b83; }
+.recovery-sores li::before { content: ""; display: inline-block; vertical-align: -1px; width: 10px; height: 10px; margin-right: 8px; }
+.recovery-sores .is-pain::before,
+.recovery-key .is-pain::before { box-sizing: border-box; border: 2px solid var(--danger); border-radius: 50%; background: #fff; }
+.recovery-sores .is-injury::before,
+.recovery-key .is-injury::before { border-radius: 50%; background: var(--danger); }
+
+/* Steps, sleep and heart. */
+.vetro-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.vetro-tiles:empty { display: none; }
+.vetro-tiles .tile { --tile-line: var(--accent); position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 112px; padding: 16px; border-radius: 24px; }
+.vetro-tiles .tile-label { gap: 4px; font-size: 11px; line-height: 16px; letter-spacing: 1px; color: var(--mut); white-space: nowrap; }
+.vetro-tiles .tile-label > .ico { width: 12px; height: 12px; color: var(--mut); }
+.vetro-tiles .sleep-tile .tile-label > .ico { color: #8b6cff; }
+.vetro-tiles .heart-tile .tile-label > .ico { color: #ff4d5e; }
+.vetro-tiles .tile-value { margin-top: 4px; flex-wrap: nowrap; }
+.vetro-tiles .tile-value b { color: var(--ink); font-size: 20px; line-height: 24px; letter-spacing: 0; white-space: nowrap; }
+.vetro-tiles .tile-value .tile-unit { color: var(--mut); font-size: 12px; font-style: normal; }
+/* The day of the figure is on its page; a tile with nothing to draw says what is missing. */
+.vetro-tiles .tile:not(.is-empty):not(.is-behind):not(.heart-tile) .tile-foot { display: none; }
+.vetro-tiles .tile-hint { font-size: 11px; }
+.vetro-tiles :is(.tile-columns, .sleep-steps, .heart-bars, .tile-spark) { display: block; width: 100%; height: 32px; margin-top: auto; }
+.vetro-tiles .tile-columns { display: grid; }
+.vetro-tiles .tile-columns i { background: color-mix(in srgb, var(--ink) 28%, transparent); }
+.vetro-tiles .tile-columns i.is-today { background: var(--accent); }
+.vetro-tiles .tile-spark path { fill: none; stroke: #8b6cff; stroke-width: 2; stroke-linecap: round; }
+/* One colour for the night, as in the mock: the stages are told on its page. */
+.vetro-tiles .sleep-steps line { stroke: #8b6cff; stroke-width: 1.8; }
+.vetro-tiles .heart-bars line.is-now { stroke: #ff4d5e; }
+
+/* What Myono says: a dark card whose edge runs from the accent to the detail, and the line to answer under it. */
+:root[data-style="galassia"] #comment-load { margin-top: 24px; }
+:root[data-style="galassia"] #comment-load .ai-feedback {
+  margin: 0;
+  padding: 16px;
+  border: 1.5px solid transparent;
+  border-radius: 28px;
+  background:
+    linear-gradient(180deg, #16131a, #0f0d13) padding-box,
+    linear-gradient(100deg, color-mix(in srgb, var(--accent) 75%, #0f0d13), color-mix(in srgb, var(--accent-2) 75%, #0f0d13)) border-box;
+  box-shadow: 0 0 24px -6px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+:root[data-style="galassia"] #comment-load .set-label { margin: 0 0 8px; color: var(--accent-2-text); }
+:root[data-style="galassia"] #comment-load .ai-feedback-box,
+:root[data-style="galassia"] #comment-load.is-advice-open .ai-feedback-box { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+:root[data-style="galassia"] #comment-load .ai-feedback-stars { display: none; }
+:root[data-style="galassia"] #comment-load .ai-feedback-body { padding: 0; font-size: 16px; line-height: 24px; }
+/* Closed, three lines that end with an ellipsis: the fade of the other boxes darkened the third. */
+:root[data-style="galassia"] #comment-load:not(.is-advice-open) .advice-fold .ai-feedback-body {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  max-height: none;
+  -webkit-mask: none;
+  mask: none;
+}
+:root[data-style="galassia"] #comment-load .ai-feedback-foot { align-items: center; margin: -4px 0 -8px; }
+:root[data-style="galassia"] #comment-load .ai-feedback-foot > .box-advice-when { margin: 0 0 0 auto; }
+:root[data-style="galassia"] #comment-load .advice-more > summary { color: var(--accent-text); }
+:root[data-style="galassia"] #comment-load .advice-more > summary::after { display: none; }
+:root[data-style="galassia"] #comment-load .box-chat-ask,
+:root[data-style="galassia"] #comment-load.is-advice-open .box-chat-ask {
+  margin: 16px 0 0;
+  padding: 0 8px 0 0;
+  border: 1px solid var(--glass-rim);
+  border-radius: 28px;
+  background: var(--glass) border-box;
+}
+:root[data-style="galassia"] #comment-load .box-chat-ask-input { min-height: 52px; padding-left: 16px; border: 0; background: none; box-shadow: none; }
+/* Nothing written, nothing to send: only the microphone, as in the mock. */
+:root[data-style="galassia"] #comment-load .box-chat-ask:has(.box-chat-ask-input:placeholder-shown) .box-chat-ask-send { display: none; }
+
+/* The last observations, each on its row. */
+:root[data-style="galassia"] #sezione-oggi .memory-last { padding: 16px; }
+.memory-last .card-top { margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--line-soft); }
+.memory-last .card-top h3 { margin: 0; color: var(--mut); font-size: 11px; line-height: 16px; font-weight: 400; letter-spacing: 1.6px; text-transform: uppercase; }
+.memory-last .memory-more { display: flex; align-items: center; gap: 4px; color: var(--accent-text); font-size: 14px; letter-spacing: 0; text-transform: none; }
+.memory-last .memory-more .ico { display: block; width: 10px; height: 10px; }
+.memory-rows { margin: 0; padding: 0; list-style: none; }
+.memory-rows li { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 8px; padding: 16px 0; }
+.memory-rows li + li { border-top: 1px solid var(--line-soft); }
+.memory-rows li:last-child { padding-bottom: 0; }
+.memory-rows li::before { content: ""; width: 7px; height: 7px; margin-top: 8px; border-radius: 50%; background: var(--accent-2); }
+.memory-card .memory-rows .memory-text { margin: 0; font-size: 16px; line-height: 21px; color: var(--ink); }
+.memory-rows .memory-when { color: var(--mut); font-size: 12px; line-height: 21px; white-space: nowrap; }
+/* The cards of this section stand on the page, not inside another card. */
+:root[data-style="galassia"] #sezione-oggi .card:not(.condition-card) { margin-top: 16px; border-radius: 28px; }

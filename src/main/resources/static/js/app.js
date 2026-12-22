@@ -14275,10 +14275,11 @@ document.addEventListener('toggle', function (event) {
     var step = slides[1].offsetLeft - slides[0].offsetLeft;
     return step > 0 ? Math.round(track.scrollLeft / step) : 0;
   }
+  // The silhouette of the Vetro home (22/12) turns the same way: front, then back.
   document.addEventListener('scroll', function (event) {
     var track = event.target;
-    if (!track || !track.classList || !track.classList.contains('today-carousel')) return;
-    var box = track.closest('.readiness-today');
+    if (!track || !track.matches || !track.matches('.today-carousel, .recovery-figures')) return;
+    var box = track.closest('.readiness-today, .recovery');
     if (!box) return;
     var at = dotAt(track);
     box.querySelectorAll('.today-dots i').forEach(function (dot, i) {
@@ -14286,6 +14287,13 @@ document.addEventListener('toggle', function (event) {
       if (dot.classList.contains('is-on') !== on) dot.classList.toggle('is-on', on);
     });
   }, { capture: true, passive: true });
+  // A tap on the silhouette opens and closes its list, as its button does (22/12, Luca: «Elenco dei muscoli deve apparire anche
+  // toccando la silouette»); a swipe turns it and sends no click.
+  document.addEventListener('click', function (event) {
+    var body = event.target instanceof Element ? event.target.closest('[data-recovery-open]') : null;
+    var list = body && body.closest('.recovery').querySelector('.recovery-list');
+    if (list) list.open = !list.open;
+  });
 })();
 
 /*

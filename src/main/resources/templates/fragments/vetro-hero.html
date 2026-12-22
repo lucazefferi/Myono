@@ -30,7 +30,7 @@
                               th:attr="y1=${tick.major()} ? 2 : 5, transform='rotate(' + ${tick.angle()} + ' 80 80)'"/>
                     </g>
                     <circle class="vetro-dial-track" cx="80" cy="80" r="61"/>
-                    <circle class="vetro-dial-arc" cx="80" cy="80" r="61" transform="rotate(-90 80 80)" stroke="url(#dialRun)"
+                    <path class="vetro-dial-arc" d="M80 19a61 61 0 1 1 0 122a61 61 0 1 1 0-122" stroke="url(#dialRun)"
                             th:if="${dial.score() != null}"
                             th:attr="stroke-dasharray=${dial.length()}, stroke-dashoffset=${dial.offset()}"/>
                     <circle class="vetro-dial-knob" cx="80" cy="19" r="4" th:if="${dial.score() != null}"
@@ -129,7 +129,7 @@
     <span class="today-dots recovery-pager" aria-hidden="true"><i class="is-on"></i><i></i></span>
     <details class="recovery-list">
         <summary class="recovery-button">
-            <span class="recovery-word"><span th:replace="~{fragments/icons :: icon('bars')}"></span><th:block th:text="#{recovery.open}">Muscles</th:block></span>
+            <span class="recovery-word"><span th:replace="~{fragments/icons :: icon('lines')}"></span><th:block th:text="#{recovery.open}">Muscles</th:block></span>
             <span class="recovery-word is-close"><span th:replace="~{fragments/icons :: icon('remove')}"></span><th:block th:text="#{recovery.close}">Close</th:block></span>
         </summary>
         <div class="recovery-panel">
@@ -149,8 +149,9 @@
             <ul class="recovery-sores" th:unless="${figure.sores().isEmpty()}">
                 <li th:each="sore, at : ${figure.sores()}" th:if="${at.index < 3}"
                     th:with="area=#{${sore.area().messageKey()}}, side=${#strings.toLowerCase(sore.side().name())}"
-                    th:text="#{${'recovery.side.' + side}(${#strings.capitalize(area)})} + ' · '
-                             + (${sore.injury()} ? #{recovery.injury} : #{recovery.pain(${sore.intensity()})})">Shoulder R · pain 3</li>
+                    th:class="${sore.injury()} ? 'is-injury' : 'is-pain'"
+                    th:text="#{${'recovery.side.' + side}(${#strings.capitalize(area)})}
+                             + (${sore.injury()} ? '' : ' · ' + #{recovery.pain(${sore.intensity()})})">Shoulder R · pain 3</li>
             </ul>
             <ul class="recovery-key" aria-hidden="true">
                 <li class="is-loaded" th:text="#{recovery.key.loaded}">loaded</li>
