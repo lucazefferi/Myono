@@ -64,6 +64,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-12 (6) — La CI parte solo sulle pull request verso `main`, e su `main` si arriva solo da lì: verde, rivista, con l'ok di Luca
 - 2026-11-13 (3) — La CI è quella di Fedelix: l'immagine passa da Trivy, le librerie da Dependency-Check, la storia da Gitleaks, e SpotBugs per ora scrive senza bloccare
 - 2026-12-12 (5) — Main aveva 24 prove rosse: due difetti veri, regole della casa rotte nel foglio di stile, e prove rimaste indietro
+- 2026-12-22 (1) — Una giornata di lavoro persa con la macchina della sessione: il lavoro in corso si salva sul ramo, commit e push a ogni pezzo
 
 ### Il coach e il modello
 
@@ -64025,3 +64026,24 @@ Hyrox da 17 blocchi.
 `<noscript>`, sulla palestra e sui blocchi. Le schede nella proposta di un piano restano senza presa (`rowsStill`): sono da leggere. Prove: `TheRowsAreDraggedTest` (righe da 64 e spazio per la presa in
 «Modifica», presa solo in «Modifica», «Riordina» solo senza script), ognuna vista rossa con una mutazione.
 
+
+## 2026-12-22 (1) — Una giornata di lavoro persa con la macchina della sessione: il lavoro in corso si salva sul ramo, commit e push a ogni pezzo
+
+**Cosa è successo.** Il 22/12 verso le 20:30 la macchina su cui girava la sessione di lavoro è stata sostituita con una nuova, a
+lavoro in corso. La conversazione è rimasta, il disco no: su quello nuovo c'è solo quello che era su GitHub, cioè `main` fino
+all'unione della sera prima. Sono spariti tre rami: «Volume» al posto di «Tonnellaggio» con la carta Racing, lo stile Vetro (in un
+commit), e la Home di Vetro con la sagoma del recupero (in corso). Con loro i mock, le catture e il database di prova. Luca: *«In che
+senso rifaccio il lavoro di oggi?»*, *«E tutti i token che ho sprecato?»*.
+
+**Perché era solo lì.** Dal 30/09 si spinge all'ordine di Luca (*«attendi mia conferma per fare push e merge su main»*), e la regola
+era stata letta come «nessun push», anche sul ramo di lavoro. Ma un commit in locale sta sullo stesso disco di un file non salvato:
+lo stile Vetro era in un commit, ed è sparito lo stesso.
+
+**Cosa si fa da adesso** (Luca: *«D'ora in poi committa periodicamente sul branch così non rischiamo più di perdere ore di
+lavoro»*). A ogni pezzo che compila, e comunque prima di una suite intera o di un lavoro lungo, un commit e subito il push sul ramo
+del lavoro. La procedura è il passo 0 della skill `rilascio`, la regola è nel `CLAUDE.md` in radice.
+
+**Cosa non cambia, di proposito.** Su `main` si arriva come prima: una pull request, la suite da pulito, la revisione, e solo a
+«spingi tutto». Un ramo spinto non fa partire niente: la CI parte sulle PR verso `main`, e Railway pubblica `main`. Un salvataggio
+non è un lavoro finito: passa l'hook del commit e non la suite, e prima della PR i salvataggi diventano il commit del lotto. I mock
+e le catture restano fuori dal repository: le tavole approvate le ha Luca nella chat, e dopo la perdita le ha rimandate lui.

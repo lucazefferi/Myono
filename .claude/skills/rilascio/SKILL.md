@@ -5,6 +5,18 @@ description: Portare un cambiamento di Myono dal codice alla produzione - suite 
 
 # Il rilascio
 
+0. **I punti di salvataggio, mentre si lavora** (Luca, 22/12: *«D'ora in poi committa periodicamente sul branch così non
+   rischiamo più di perdere ore di lavoro»*). Il 22/12 la macchina della sessione è stata sostituita a lavoro in corso e una
+   giornata è sparita: tre rami erano solo in locale, due con i loro commit, perché si spingeva solo all'ordine di Luca.
+   **Un commit in locale non salva niente: salva il push.** Quindi a ogni pezzo che compila - e comunque prima di una suite
+   intera o di un lavoro lungo - `git commit` e subito `git push -u origin <ramo>`: sul ramo del lavoro, mai su `main`, senza
+   PR (un ramo spinto non fa partire né la CI né il deploy). Il salvataggio passa l'hook del commit (compilazione e prove
+   veloci), non la suite intera, e il suo messaggio comincia con «Salvataggio:». I documenti non li tocca, o li tocca per
+   intero: non dice mai il falso. **Non è un rilascio**: la suite da pulito, i documenti, la revisione (3b) e la PR restano
+   quelli dei passi sotto, e partono quando Luca dice «spingi tutto». Prima della PR i salvataggi si raccolgono nel commit
+   del loro lotto, su un ramo nuovo da `main` (`git merge --squash <ramo>`; con più lotti,
+   `git restore --source=<ultimo salvataggio del lotto> -SW -- .` e un commit per lotto): `main` prende i commit del ramo
+   uno per uno (passo 4), e un «Salvataggio:» lì non ci deve arrivare.
 1. **La suite, da pulito**: `mvn -o -q clean verify`, con Docker acceso. Verde, o non si committa: `verify` lancia anche
    le prove d'integrazione e SpotBugs, che dal 13/11 blocca (con `clean test` il 14/11 `main` è finito rosso per quattro
    segnalazioni che nessuno aveva visto, DECISIONI 2026-11-13 (20)). L'hook prima del commit
