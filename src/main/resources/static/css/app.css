@@ -16684,6 +16684,9 @@ button.plan-create-remove-exercise.badge-delete {
   border-radius: 14px;
   pointer-events: none;
 }
+/* The dark under the Racing card (22/12), over the photo and under the postcard: story.js paints it where the card is. */
+.story-shade { opacity: 0; transition: opacity var(--motion-in) ease; }
+.story-shade.is-on { opacity: 1; }
 .story-canvas.has-photo { background: none; }
 /* Il video scelto come sfondo (05/12): lo si vede dipinto sulla tela della foto, alla sua posa (story.js, scorri), e lui sta
    sotto, grande quanto la cartolina e coperto. Era un punto trasparente, e su iPhone non si vedeva niente (Luca, 05/12, con la
@@ -16765,7 +16768,7 @@ button.plan-create-remove-exercise.badge-delete {
 .story-trashed { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .story-trashed .btn { width: auto; }
 @media (prefers-reduced-motion: reduce) {
-  .story-layer, .story-trash, .story-guide { transition: none; }
+  .story-layer, .story-shade, .story-trash, .story-guide { transition: none; }
 }
 
 /* ---------- il riquadro che dice cosa manca ----------
@@ -17004,8 +17007,8 @@ button.plan-create-remove-exercise.badge-delete {
 /* Sulla pastiglia accesa, bianca, il campione chiaro sparirebbe: il suo filo diventa scuro. */
 .story-tray .story-mask:has(input:checked) .story-ink-swatch { border-color: rgba(0, 0, 0, .35); }
 /* The colours: two rows of circles, one tint each, the chosen one ringed in white (19/12). */
-.story-tray[data-look="app"] [data-for="bn"],
-.story-tray[data-look="bn"] [data-for="app"] { display: none; }
+.story-tray[data-look="racing"] [data-for="bn"],
+.story-tray[data-look="bn"] [data-for="racing"] { display: none; }
 .story-tray .story-swatches { flex-wrap: nowrap; gap: 4px; }
 .story-tray .story-swatches .story-mask,
 .story-tray .story-swatches .story-mask:has(input:checked) { padding: 4px; border: 2px solid transparent; background: none; }
@@ -25441,6 +25444,8 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 :root[data-style="galassia"] .week-panel-now .week-panel-name,
 :root[data-style="galassia"] .week-carousel .week-nav { border-color: rgb(255 255 255 / .18); background: var(--glass-pill); box-shadow: none; }
 :root[data-style="galassia"] .week-panel-now .week-panel-name { border-color: color-mix(in srgb, var(--accent) 80%, transparent); }
+/* The bar at the foot of the food box is not a button's face (07/12): not in glass either. */
+:root[data-style="galassia"] .meal-past.is-bar .meal-past-toggle { background: none; }
 :root[data-style="galassia"] .week-carousel .week-nav { border: 1px solid rgb(255 255 255 / .18); border-radius: 50%; }
 :root[data-style="galassia"] .last-session-mini,
 :root[data-style="galassia"] .recent-fold > .last-session-block,

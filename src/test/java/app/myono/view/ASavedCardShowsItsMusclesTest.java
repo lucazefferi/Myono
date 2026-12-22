@@ -27,7 +27,7 @@ class ASavedCardShowsItsMusclesTest {
 
         String map = TemplatePages.element(page, "class=\"card muscle-map is-plan\"");
         assertThat(map).contains("Cosa alleni con questa scheda").contains("Pettorali").contains("62%")
-                .doesNotContain("Tonnellaggio").doesNotContain("data-sheet-open");
+                .doesNotContain("Volume").doesNotContain("data-sheet-open");
         assertThat(map.split("<svg role=\"img\"", -1)).as("fronte e retro").hasSize(3);
         assertThat(page.indexOf("class=\"card muscle-map is-plan\"")).as("sotto gli esercizi")
                 .isGreaterThan(page.indexOf("id=\"plan-read\""));
