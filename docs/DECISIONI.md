@@ -709,6 +709,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-21 (14) — «Modifica» della scheda di palestra e i blocchi delle altre schede: le righe come in lettura, la presa per trascinare, e «Riordina» via
 - 2026-12-22 (3) — La Home di Vetro e la sagoma del recupero: i muscoli grandi tornano grigi in 48 ore, i piccoli in 36
 - 2026-12-23 (6) — Le schede di palestra di un piano come le chiede l'atleta: la richiesta intera, le gambe di chi corre in due schede al più, nessun esercizio in due schede
+- 2026-12-23 (8) — Esercizi diversi in ogni scheda di palestra, di base e per tutti
 
 ### Nutrizione, peso, check-up e salute
 
@@ -64416,3 +64417,40 @@ di Luca e su una foto di neve, salvando l'immagine: con Racing le parole bianche
 **Cosa si perde, e resta così.** Con i numeri sciolti (senza carta) bianchi su una foto quasi tutta bianca in basso le etichette
 piccole si leggono meno: lì reggeva la vignettatura. Le scritte nere sono a un tocco. E chi ricarica come foto una cartolina già
 salvata ha due vignettature e le scritte vecchie sotto: si parte dalla foto originale.
+
+## 2026-12-23 (8) — Esercizi diversi in ogni scheda di palestra, di base e per tutti
+
+Luca, 23/12, con le catture della proposta uscita poche ore dopo la (6): *«E non c'è variabilità negli esercizi se non glielo chiedo io,
+li mette tutti uguali»*, e poi *«Esercizi diversi di default»*. Le due schede «Parte alta» avevano lo stesso rematore, lo stesso curl, lo
+stesso push down, le stesse alzate; il curl e il push down erano in tutte e tre.
+
+**Perché.** La regola della (6), «nessun esercizio in due schede», aveva due eccezioni, e quel piano ci cadeva in pieno:
+- **il metodo che ripete di proposito**: la «progressione semplice» tocca a chi non ha detto da quanto si allena, a chi è agli inizi, al
+  rientro e agli over 60, e lì il server lasciava passare tutto. Lo diceva anche «Cosa ho capito»: «total body con gli stessi esercizi»;
+- **l'esercizio nominato**: «bicipiti con i manubri» voleva dire lo stesso curl in ogni scheda.
+
+**Cosa cambia.**
+- **Un esercizio è in una scheda sola della settimana**, qualunque sia il metodo e anche se l'atleta l'ha nominato. Torna in due o tre
+  solo se lo dice lui («panca due volte», «in ogni scheda»): è il numero in `times`. `GymMethod.repeats`, `WeekRules.repeats` e il campo
+  `different` («tutte diverse») sono usciti: adesso è sempre così.
+- **La progressione semplice ripete i movimenti, non gli esercizi**: una spinta, un rematore, un hinge in ogni scheda, ognuno con la sua
+  variante facile. Un blocco di forza torna sulla stessa alzata con una variante vicina.
+- **Quando il coach ripete lo stesso, il server cambia meglio**: stesso movimento, stessi muscoli e nessuno in più (un push down non
+  diventa un dip, che carica la spalla), lo stesso capo della spalla (`SHOULDER_HEADS`: un'alzata posteriore non diventa frontale), un
+  altro attrezzo fra quelli di una palestra. Un plank può diventare un crunch, con le sue ripetizioni.
+- **Due schede non hanno lo stesso nome**: il coach dice cosa allena di più ognuna, e se non lo fa il server aggiunge una lettera.
+- **In una scheda, un secondo esercizio dello stesso movimento viene dopo tutti gli altri movimenti**: una parte alta aveva due rematori e
+  due alzate posteriori, e nessuna spinta.
+
+Tre schede scritte uguali («Parte alta» con plank, pulley, curl con manubri, push down, alzate laterali, pectoral inversa) adesso escono
+con diciotto esercizi diversi e i nomi «Parte alta A», «B» e «C».
+
+**Deliberatamente non fatto.**
+- **La regola di Davide per i principianti** («le stesse cinque o sei basi in ogni seduta») era il motivo dell'eccezione, e questa scelta
+  di Luca la supera: glielo si dice.
+- **Le schede già salvate restano come sono.** E quelle che l'atleta ha già nel piano non si confrontano ancora con le nuove: il coach ne
+  sa solo il tipo, «gambe» o «parte alta».
+
+**Come è stato provato.** `TheWeekOfTheCardsHoldsTest` parte da tre schede uguali e le vuole diverse, con i nomi diversi; ogni regola è
+stata vista rossa togliendola. Il modello di produzione da qui non si raggiunge: quello che è provato è che anche se ripete, le schede
+escono diverse.

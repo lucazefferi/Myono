@@ -79,8 +79,7 @@ class TheCardsOfAWeekLiveTogetherTest {
     /** Their words read as the contract asks. */
     private static final String READ = NAMES + ",\"unwanted\":[],\"wanted\":[\"" + String.join("\",\"", DEADLIFT, LEG_CURL,
             BENCH, INCLINE, CURL, RAISE) + "\"],\"zones\":[],\"asked\":{},\"opens\":[\"ABS\"],\"closed\":[\"LEGS\"],"
-            + "\"times\":[{\"id\":\"" + DEADLIFT + "\",\"times\":1},{\"id\":\"" + LEG_CURL + "\",\"times\":1}],"
-            + "\"different\":true}";
+            + "\"times\":[{\"id\":\"" + DEADLIFT + "\",\"times\":1},{\"id\":\"" + LEG_CURL + "\",\"times\":1}]}";
 
     /** Their words not read at all: only what the server reads by itself is left. */
     private static final String NOT_READ = NAMES + ",\"unwanted\":[],\"wanted\":[],\"zones\":[],\"asked\":{}}";
@@ -187,8 +186,8 @@ class TheCardsOfAWeekLiveTogetherTest {
                 .containsExactlyInAnyOrder(DEADLIFT, LEG_CURL);
         assertThat(List.of(DEADLIFT, LEG_CURL, BENCH, INCLINE, CURL, RAISE)).as("every exercise they named")
                 .allSatisfy(id -> assertThat(cardsWith(cards, id)).isPositive());
-        assertThat(cards.stream().flatMap(List::stream).map(CatalogExercise::id).filter(id -> !id.equals(BENCH)))
-                .as("«tutte diverse»: only the bench comes back, they want it alternated").doesNotHaveDuplicates();
+        assertThat(cards.stream().flatMap(List::stream).map(CatalogExercise::id))
+                .as("«Esercizi diversi di default»: the bench they named too").doesNotHaveDuplicates();
     }
 
     @Test
@@ -200,8 +199,7 @@ class TheCardsOfAWeekLiveTogetherTest {
 
         assertThat(cards.stream().filter(card -> card.stream().anyMatch(one -> trains(one, Zone.LEGS, Zone.GLUTES))))
                 .as("three runs in the plan: the legs in two cards").hasSizeLessThanOrEqualTo(GymCardCheck.MOST_LEG_CARDS);
-        assertThat(cards.stream().flatMap(List::stream).map(CatalogExercise::id).filter(id -> !id.equals(BENCH)))
-                .doesNotHaveDuplicates();
+        assertThat(cards.stream().flatMap(List::stream).map(CatalogExercise::id)).doesNotHaveDuplicates();
         assertThat(List.of(DEADLIFT, LEG_CURL, INCLINE, CURL, RAISE)).as("read by the server in their words")
                 .allSatisfy(id -> assertThat(cardsWith(cards, id)).isPositive());
     }

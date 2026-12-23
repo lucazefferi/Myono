@@ -13,9 +13,10 @@ import app.myono.model.SportType;
  */
 public enum GymMethod {
 
-    /** L0-L1, coming back, over 60: simple progression, full body, the same variants. */
-    LINEAR("SIMPLE PROGRESSION - full body, the same few variants in every card, so they learn them; reps climb to the top"
-            + " of the range before the load."),
+    /** L0-L1, coming back, over 60: simple progression, full body, the easy variants. */
+    LINEAR("SIMPLE PROGRESSION - full body, unless another rule keeps the legs out of a card; the same movements come back"
+            + " in the week (a press, a row, a hinge), each card with its own easy variant; reps climb to the top of the range"
+            + " before the load."),
 
     /** Another endurance sport: concurrent training. */
     CONCURRENT("CONCURRENT - they train an endurance sport too: few heavy fundamentals, 3-4 x 4-6, far from failure"
@@ -27,8 +28,8 @@ public enum GymMethod {
             + " with the rest after the pair, and say so in the note of the first."),
 
     /** L3+ who want strength: blocks, this one a strength block. */
-    BLOCKS("BLOCKS - this is a strength block: low ranges and the most specific variants on the main lifts, few"
-            + " accessories."),
+    BLOCKS("BLOCKS - this is a strength block: low ranges and the most specific variants on the main lifts, a close variant"
+            + " of the same lift when it comes back in the week, few accessories."),
 
     /** L2-L3 for mass, and the default from a year of practice: daily undulating. */
     UNDULATING("DAILY UNDULATING - the same movement with a different range in two cards of the week (for example"
@@ -49,11 +50,6 @@ public enum GymMethod {
 
     GymMethod(String instruction) {
         this.instruction = instruction;
-    }
-
-    /** Whether the same exercise in two cards is the purpose: learning it, or a strength block on it. */
-    boolean repeats() {
-        return this == LINEAR || this == BLOCKS;
     }
 
     /** The message key of the line in «Cosa ho capito». */

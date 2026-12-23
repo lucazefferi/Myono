@@ -46,7 +46,7 @@ class GymCardCheckTest {
 
     private static final String PUSH = card("Spinta", "THURSDAY",
             exercise("Barbell_Bench_Press_-_Medium_Grip", 4, 8, 150), exercise("Dumbbell_Shoulder_Press", 3, 10, 120),
-            exercise("Plank", 3, 40, 60));
+            exercise("Crunches", 3, 15, 60));
     private static final String LEGS = card("Gambe", "MONDAY", exercise("Barbell_Squat", 4, 8, 150),
             exercise("Romanian_Deadlift", 3, 10, 120), exercise("Plank", 3, 40, 60));
 
