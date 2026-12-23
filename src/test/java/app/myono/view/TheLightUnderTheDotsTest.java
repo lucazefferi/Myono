@@ -41,6 +41,20 @@ class TheLightUnderTheDotsTest {
     }
 
     @Test
+    @DisplayName("nel «+» i puntini sono del solo accento, e pieni; nell'anello fra accento e dettaglio")
+    void thePlusIsOfTheAccentAlone() throws IOException {
+        Cascade css = Cascade.app();
+        List<Cascade.El> plus = Cascade.chain("html[data-style=galassia]", "body", "nav.bottom-bar", "label.mic-fab.actions-fab",
+                "span.dot-field.only-vetro", "canvas.dot-light");
+        assertThat(css.winner(plus, "border-color", Cascade.Context.PHONE).value()).isEqualTo("var(--accent)");
+        assertThat(css.winner(plus, "color", Cascade.Context.PHONE).value()).isEqualTo("var(--accent)");
+        assertThat(css.winner(plus.subList(0, 5), "opacity", Cascade.Context.PHONE)).as("no veil on the dots of the «+»").isNull();
+        List<Cascade.El> ring = Cascade.chain("html[data-style=galassia]", "body", "span.vetro-dial-field",
+                "span.dot-field.only-vetro", "canvas.dot-light");
+        assertThat(css.winner(ring, "border", Cascade.Context.PHONE).value()).contains("var(--accent-2)");
+    }
+
+    @Test
     @DisplayName("ferma con le animazioni ridotte, spenta quando non si vede e in Bento, mai più di trenta volte al secondo")
     void itCostsLittle() throws IOException {
         assertThat(read("static/js/dot-field.js")).contains("(prefers-reduced-motion: reduce)").contains("if (!still.matches) { requestAnimationFrame(step); }")

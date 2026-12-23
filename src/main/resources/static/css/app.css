@@ -24956,9 +24956,8 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 }
 :root[data-style="galassia"] .actions-fab > svg { position: relative; transition: rotate var(--motion-in) var(--ease-snap); }
 :root[data-style="galassia"] .actions-toggle:checked ~ .bottom-bar .actions-fab > svg { rotate: 45deg; }
-/* The dots of the ring have no colour of their own here. */
-:root[data-style="galassia"] .actions-fab .dot-field { opacity: .4; }
-:root[data-style="galassia"] .actions-fab .dot-light { border-color: white; color: white; }
+/* The dots of the «+» are of the accent alone (Luca, 23/12: «Solo accento dentro al +»); white and faint until then. */
+:root[data-style="galassia"] .actions-fab .dot-light { border-color: var(--accent); }
 :root[data-style="galassia"] .actions-toggle:not(:checked) ~ .bottom-bar.is-small {
   --bar-h: 50px;
   --disc: 44px;
