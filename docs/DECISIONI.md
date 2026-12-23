@@ -793,6 +793,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 (21) — Le barre di avanzamento sono onde fin dove sono cariche, sette gobbe su una barra piena
 - 2026-12-10 (2) — Il promemoria del piano alimentare si apre: i piatti del prossimo pasto, poi «Il tuo piano di oggi»; il piano lascia «Dettagli alimentazione»
 - 2026-12-10 (11) — Il box dell'alimentazione: un numero apre lo storico; Galleria e File si aprono sopra l'inquadratura e la stima parte da sola
+- 2026-12-23 (5) — Galleria e File della fotocamera del pasto sono il campo del telefono, sotto al dito
 - 2026-12-10 (12) — Una foto che non mostra un pasto non si stima: il modello dice cosa vede, e il server rifiuta schermate, menu ed elenchi
 - 2026-12-14 (8) — Lo scontrino di un ordine torna a essere un pasto, e si stima
 - 2026-11-30 (9) — L'indolenzimento e il posto di un dolore già detto non sono una diagnosi: il commento di «Oggi» non viene più scartato
@@ -64273,7 +64274,7 @@ con le librerie di prima, senza accesso, gli indirizzi protetti con la barra in 
 
 ## 2026-12-23 (4) — La Home di Vetro dopo il primo giorno sul telefono: «CONDIZIONE: OTTIMA», la carta più corta, le righe dove fa male, «Chiedi a Myono» sopra, la luce curva
 
-Cinque correzioni di Luca, dalle catture del suo telefono.
+Sei correzioni di Luca, dalle catture del suo telefono.
 
 **La condizione si scrive «CONDIZIONE: OTTIMA».** *«Diamo un aspetto più da sistema operativo. La condizione da ora in poi sarà scritta
 CONDIZIONE: e le fasce con colore corrispondente»*. Una riga sola in maiuscoletto, la parola nel colore della sua fascia, nei due
@@ -64301,6 +64302,11 @@ oggi le righe erano del solo infortunio e il dolore era un pallino. Le righe vin
 l'altra è scuro: su un muscolo già carico, con l'accento arancione, il rosso da solo non si vedeva. Il ginocchio e le altre articolazioni
 non hanno un muscolo loro, e restano un pallino.
 
+**Un infortunio della clavicola ha il pallino sulla clavicola, e niente righe** (Luca, con la sua lussazione acromion-claveare segnata sul
+deltoide: *«dovrebbe esserci il pallino rosso sulla clavicola, non su spalla»*, *«il deltoide non deve essere tratteggiato»*). La zona
+dell'infortunio resta «spalla» per tutti i coach; cambia solo dove lo disegna la sagoma, e a dirlo è il nome (acromion, clavicola,
+claveare). Un problema sotto l'acromion è della spalla, e resta lì.
+
 **«Chiedi a Myono» sta sopra «Myono dice»**, solo in Vetro: in Bento resta sotto, come Luca l'aveva voluta il 15/12. Sta fuori dal riquadro
 del commento, così un commento che arriva da solo non cancella quello che si sta scrivendo.
 
@@ -64313,3 +64319,25 @@ di secondo a disegno, 2 su un telefono sei volte più lento; si ferma quando non
 **Come è stato provato.** A 360, 390 e 430 punti, in cinque tavolozze, con il check-up fatto e da fare, con una seduta e di riposo, con uno
 e tre dolori, con l'elenco aperto e chiuso; e in Bento. Prove: `TheConditionWordHasItsColourTest` (era `TheConditionWordHasItsDotTest`),
 `TheLightUnderTheDotsTest`, `RecoveryFigureTest`, `TheVetroHomeTest`.
+
+## 2026-12-23 (5) — Galleria e File della fotocamera del pasto sono il campo del telefono, sotto al dito
+
+Luca, dall'app su iPhone, con i due bottoni cerchiati: *«Non funzionano più»*. L'inquadratura si apriva, Galleria e File non aprivano niente.
+
+**Cosa facevano.** Dal 10/12 un bottone passava il tocco a uno script, e lo script cliccava un campo dei file nascosto, di un pixel. Sul
+computer funziona, anche con un dito vero e simulando le due app; sull'iPhone no, e da qui l'iPhone non si può provare: **la causa precisa
+non è stata vista**. Si toglie quello che lo rendeva fragile, cioè il passaggio dallo script e il campo di un pixel.
+
+**Adesso** ogni bottone è il campo stesso, trasparente e grande quanto la tessera: il tocco arriva al telefono senza passare da noi, come
+nei referti e nella chat, da dove questo difetto non è mai stato segnalato. Il resto non cambia: il menu del telefono sopra l'inquadratura, le foto nel
+campo del pasto, la stima che parte da sola. Dove il telefono non lascia scrivere i file di un campo, la macchina fotografica resta al
+selettore di sempre invece di aprire un'inquadratura da cui non si esce con una foto.
+
+**E «Al massimo 4 foto per volta» si legge.** Con troppe foto la frase finiva dietro l'inquadratura, e sembrava che non fosse successo
+niente. Ora sta sopra, al posto di «Inquadra tutto il piatto».
+
+**Se torna a non aprirsi**, la prova da fare è chiudere l'app e riaprirla: se dopo funziona, è il telefono che crede ancora aperto un menu
+di prima, e la correzione è nell'app nativa, non nella pagina.
+
+**Come è stato provato.** Con un dito vero sull'icona e sulla scritta, nei due stili e simulando iPhone e Android: si apre ogni volta; con
+cinque foto si legge il rifiuto, con due il foglio si chiude e la stima parte. Prove: `TheMealCameraTest`, `EveryFileChooserHasItsMostTest`.

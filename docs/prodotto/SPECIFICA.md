@@ -2529,6 +2529,10 @@ informativo senza vendor lock-in.
   > foto scelte del pasto. Galleria e File aprono il selettore del telefono; senza fotocamera (negata, o l'app Android di prima)
   > il foglio lo dice e restano loro. Il foglio del pasto di `/diet` resta al selettore. Sostituisce il menu del telefono al
   > tocco della macchina fotografica (`docs/DECISIONI.md`, 2026-12-07 (5)).
+  > **[v4.859] (2026-12-23)** **Galleria e File sono il campo del telefono sotto al dito**, non un bottone che lo apre da uno
+  > script: sull'iPhone non si aprivano più. Con più foto di quelle che il pasto prende, la frase si legge sull'inquadratura.
+  > Dove il telefono non lascia scrivere i file di un campo, la macchina fotografica resta al selettore (`docs/DECISIONI.md`,
+  > 2026-12-23 (5)).
   > **[v4.757] (2026-12-10)** **Il promemoria del piano si apre toccandolo**, con la V a destra: prima i piatti del pasto che
   > ricorda, uno per riga con la quantità, poi la riga «Il tuo piano di oggi» e sotto una riga per pasto del giorno di cui parla
   > (oggi, o domani dopo l'ultimo pasto, «Il tuo piano di domani»), la spunta quando l'ora è passata. Esce da «Dettagli

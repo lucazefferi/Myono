@@ -59,8 +59,8 @@ class TheVetroHomeTest {
         when(recovery.of(eq(BodyPages.ATHLETE), anyBoolean(), any(), any(), any(), any())).thenReturn(new RecoveryFigure(false, List.of(
                 new RecoveryFigure.Load(Muscle.QUADRICEPS, .9, Instant.parse("2026-09-28T05:00:00Z"), false),
                 new RecoveryFigure.Load(Muscle.GLUTES, .7, null, true)), List.of(
-                new RecoveryFigure.Sore(BodyArea.SHOULDER, BodyArea.Side.RIGHT, 3, false),
-                new RecoveryFigure.Sore(BodyArea.ANKLE_FOOT, BodyArea.Side.LEFT, 0, true))));
+                new RecoveryFigure.Sore(BodyArea.SHOULDER, BodyArea.Side.RIGHT, 3, false, false),
+                new RecoveryFigure.Sore(BodyArea.ANKLE_FOOT, BodyArea.Side.LEFT, 0, true, false))));
         when(pages.memory.listAll(BodyPages.ATHLETE)).thenReturn(List.of(habit("Dormi meglio se ti alleni la mattina", 1),
                 habit("Il ginocchio dà fastidio dopo 12 km", 2), habit("Recuperi prima se mangi subito", 3), habit("Quarta", 4)));
     }

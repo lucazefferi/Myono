@@ -83,9 +83,32 @@ class EveryCoachKnowsTheInjuriesTest {
                 new AthleteInjury(athlete, "Ginocchio sinistro", TODAY.minusDays(3), null), livedWith));
 
         assertThat(new OpenInjuries(history, pains).hurting(athlete, TODAY)).containsExactly(
-                new OpenInjuries.Hurt(app.myono.model.BodyArea.CALF, app.myono.model.BodyArea.Side.RIGHT, 8, false),
-                new OpenInjuries.Hurt(app.myono.model.BodyArea.QUADS, app.myono.model.BodyArea.Side.LEFT, 2, false),
-                new OpenInjuries.Hurt(app.myono.model.BodyArea.KNEE, app.myono.model.BodyArea.Side.LEFT, 0, true));
+                new OpenInjuries.Hurt(app.myono.model.BodyArea.CALF, app.myono.model.BodyArea.Side.RIGHT, 8, false, false),
+                new OpenInjuries.Hurt(app.myono.model.BodyArea.QUADS, app.myono.model.BodyArea.Side.LEFT, 2, false, false),
+                new OpenInjuries.Hurt(app.myono.model.BodyArea.KNEE, app.myono.model.BodyArea.Side.LEFT, 0, true, false));
+    }
+
+    /** Luca, 23/12, with this very injury: the dot belongs on the collarbone, and the area of the injury stays the shoulder. */
+    @Test
+    @DisplayName("un infortunio della clavicola si riconosce dal nome, e uno della spalla o sotto l'acromion no")
+    void anInjuryOfTheCollarbone() {
+        UUID athlete = UUID.randomUUID();
+        HistoryAndRecordsService history = mock(HistoryAndRecordsService.class);
+        app.myono.repository.PainReportRepository pains = mock(app.myono.repository.PainReportRepository.class);
+        java.util.function.Function<String, List<OpenInjuries.Hurt>> hurting = name -> {
+            when(history.openInjuries(athlete)).thenReturn(List.of(new AthleteInjury(athlete, name, TODAY.minusDays(3), null)));
+            return new OpenInjuries(history, pains).hurting(athlete, TODAY);
+        };
+        for (String name : List.of("Lussazione acromion claveare destra", "Lussazione acromion-clavicolare", "Frattura della clavicola",
+                "Lussazione acromioclaveare", "AC joint sprain", "Broken collarbone", "Fractured right clavicle")) {
+            assertThat(hurting.apply(name)).as(name).allMatch(OpenInjuries.Hurt::collarbone);
+        }
+        assertThat(hurting.apply("Lussazione acromion claveare destra")).as("la zona resta la spalla, per tutti i coach")
+                .extracting(OpenInjuries.Hurt::area).contains(app.myono.model.BodyArea.SHOULDER);
+        for (String name : List.of("Lussazione della spalla destra", "Conflitto subacromiale", "Borsite sub-acromiale",
+                "Impingement sub acromiale", "Tendinite del sovraspinato")) {
+            assertThat(hurting.apply(name)).as(name).noneMatch(OpenInjuries.Hurt::collarbone);
+        }
     }
 
     @Test

@@ -24,7 +24,7 @@ class RecoveryFigureTest {
     @Test
     @DisplayName("la destra dell'atleta è a sinistra del disegno di fronte e a destra di quello da dietro")
     void theRightShoulderIsOnTheRightSide() {
-        RecoveryFigure figure = hurting(new RecoveryFigure.Sore(BodyArea.SHOULDER, Side.RIGHT, 3, false));
+        RecoveryFigure figure = hurting(new RecoveryFigure.Sore(BodyArea.SHOULDER, Side.RIGHT, 3, false, false));
 
         assertThat(figure.spots("front")).hasSize(1).allMatch(spot -> spot.x() < figure.width("front") / 2);
         assertThat(figure.spots("back")).hasSize(1).allMatch(spot -> spot.x() > figure.width("back") / 2);
@@ -33,8 +33,8 @@ class RecoveryFigureTest {
     @Test
     @DisplayName("senza un lato detto, un posto doppio si segna da tutte e due le parti e la schiena una volta, in mezzo")
     void withoutASide() {
-        assertThat(hurting(new RecoveryFigure.Sore(BodyArea.KNEE, Side.NONE, 2, false)).spots("front")).hasSize(2);
-        RecoveryFigure back = hurting(new RecoveryFigure.Sore(BodyArea.LOWER_BACK, Side.NONE, 2, false));
+        assertThat(hurting(new RecoveryFigure.Sore(BodyArea.KNEE, Side.NONE, 2, false, false)).spots("front")).hasSize(2);
+        RecoveryFigure back = hurting(new RecoveryFigure.Sore(BodyArea.LOWER_BACK, Side.NONE, 2, false, false));
         assertThat(back.spots("back")).extracting(RecoveryFigure.Spot::x).containsExactly(back.width("back") / 2);
         assertThat(back.spots("front")).as("da davanti la schiena non si vede").isEmpty();
     }
@@ -43,8 +43,8 @@ class RecoveryFigureTest {
     @DisplayName("un dolore e un infortunio colorano a righe i muscoli del loro lato e basta, di fronte e da dietro")
     void whatHurtsHatchesItsSide() {
         for (boolean injury : new boolean[] {true, false}) {
-            RecoveryFigure left = hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.LEFT, injury ? 0 : 4, injury));
-            RecoveryFigure both = hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.BOTH, injury ? 0 : 4, injury));
+            RecoveryFigure left = hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.LEFT, injury ? 0 : 4, injury, false));
+            RecoveryFigure both = hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.BOTH, injury ? 0 : 4, injury, false));
 
             assertThat(left.hurting("back")).hasSize(1);
             List<Double> starts = java.util.regex.Pattern.compile("M\\s*([\\d.]+)").matcher(left.hurting("back").get(0)).results()
@@ -58,12 +58,25 @@ class RecoveryFigureTest {
     @Test
     @DisplayName("un muscolo si colora una volta sola anche se dolore e infortunio sono lì, e un ginocchio resta un pallino")
     void aMuscleIsHatchedOnce() {
-        RecoveryFigure figure = hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.LEFT, 0, true),
-                new RecoveryFigure.Sore(BodyArea.CALF, Side.BOTH, 4, false));
+        RecoveryFigure figure = hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.LEFT, 0, true, false),
+                new RecoveryFigure.Sore(BodyArea.CALF, Side.BOTH, 4, false, false));
         assertThat(figure.hurting("back")).isEqualTo(
-                hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.BOTH, 4, false)).hurting("back")).hasSize(1);
+                hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.BOTH, 4, false, false)).hurting("back")).hasSize(1);
 
-        RecoveryFigure knee = hurting(new RecoveryFigure.Sore(BodyArea.KNEE, Side.RIGHT, 4, false));
+        // The acromioclavicular dislocation of 23/12: Luca put the dot on the collarbone, and wants the deltoid clean.
+        RecoveryFigure collarbone = hurting(new RecoveryFigure.Sore(BodyArea.SHOULDER, Side.RIGHT, 0, true, true));
+        RecoveryFigure shoulder = hurting(new RecoveryFigure.Sore(BodyArea.SHOULDER, Side.RIGHT, 0, true, false));
+        for (String view : List.of("front", "back")) {
+            int middle = collarbone.width(view) / 2;
+            assertThat(collarbone.hurting(view)).as("niente righe sul deltoide, " + view).isEmpty();
+            assertThat(collarbone.spots(view)).singleElement().satisfies(dot -> {
+                assertThat(Math.abs(dot.x() - middle)).isLessThan(Math.abs(shoulder.spots(view).get(0).x() - middle));
+                assertThat(dot.y()).isLessThan(shoulder.spots(view).get(0).y());
+                assertThat(dot.x() > middle).isEqualTo("back".equals(view));
+            });
+        }
+
+        RecoveryFigure knee = hurting(new RecoveryFigure.Sore(BodyArea.KNEE, Side.RIGHT, 4, false, false));
         assertThat(knee.hurting("front")).isEmpty();
         assertThat(knee.spots("front")).hasSize(1);
     }
@@ -73,11 +86,11 @@ class RecoveryFigureTest {
     void theHatchWinsOverTheDots() {
         RecoveryFigure.Load calves = new RecoveryFigure.Load(Muscle.CALVES, 1, Instant.parse("2026-12-24T07:00:00Z"), true);
         String quiet = dots(calves);
-        String left = dots(calves, new RecoveryFigure.Sore(BodyArea.CALF, Side.LEFT, 4, false));
+        String left = dots(calves, new RecoveryFigure.Sore(BodyArea.CALF, Side.LEFT, 4, false, false));
 
-        assertThat(quiet).isEqualTo(hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.BOTH, 4, false)).hurting("back").get(0));
-        assertThat(left).isEqualTo(hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.RIGHT, 4, false)).hurting("back").get(0));
-        assertThat(dots(calves, new RecoveryFigure.Sore(BodyArea.CALF, Side.BOTH, 4, false))).isEmpty();
+        assertThat(quiet).isEqualTo(hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.BOTH, 4, false, false)).hurting("back").get(0));
+        assertThat(left).isEqualTo(hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.RIGHT, 4, false, false)).hurting("back").get(0));
+        assertThat(dots(calves, new RecoveryFigure.Sore(BodyArea.CALF, Side.BOTH, 4, false, false))).isEmpty();
         assertThat(dots(new RecoveryFigure.Load(Muscle.CALVES, 1, calves.ready(), false))).as("senza DOMS").isEmpty();
     }
 
@@ -88,8 +101,8 @@ class RecoveryFigureTest {
     @Test
     @DisplayName("un infortunio si disegna sopra a un dolore, mai sotto")
     void theInjuriesAreOnTop() {
-        assertThat(hurting(new RecoveryFigure.Sore(BodyArea.ANKLE_FOOT, Side.LEFT, 0, true),
-                new RecoveryFigure.Sore(BodyArea.SHOULDER, Side.RIGHT, 3, false)).spots("front"))
+        assertThat(hurting(new RecoveryFigure.Sore(BodyArea.ANKLE_FOOT, Side.LEFT, 0, true, false),
+                new RecoveryFigure.Sore(BodyArea.SHOULDER, Side.RIGHT, 3, false, false)).spots("front"))
                 .extracting(RecoveryFigure.Spot::injury).containsExactly(false, true);
     }
 
@@ -120,7 +133,7 @@ class RecoveryFigureTest {
         for (BodyArea area : BodyArea.values()) {
             for (boolean female : new boolean[] {true, false}) {
                 RecoveryFigure figure = new RecoveryFigure(female, List.of(),
-                        List.of(new RecoveryFigure.Sore(area, Side.NONE, 2, false)));
+                        List.of(new RecoveryFigure.Sore(area, Side.NONE, 2, false, false)));
                 assertThat(figure.spots("front").size() + figure.spots("back").size()).as(area + " " + female).isPositive();
                 for (String view : List.of("front", "back")) {
                     assertThat(figure.spots(view)).allMatch(spot -> spot.x() > 0 && spot.x() < figure.width(view)
