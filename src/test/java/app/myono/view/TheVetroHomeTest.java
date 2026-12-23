@@ -105,9 +105,36 @@ class TheVetroHomeTest {
         String recoveryCard = TemplatePages.element(pages.render(VETRO), "class=\"recovery\"");
 
         assertThat(recoveryCard).contains("/img/corpo/maschio-fronte-piatta.png").contains("/img/corpo/maschio-retro-piatta.png");
-        assertThat(recoveryCard).contains("fill-opacity=\"0.93\"").contains("url(#recoveryDots)");
+        assertThat(recoveryCard).as("il più carico nell'accento, l'altro un passo verso il dettaglio")
+                .contains("class=\"recovery-load is-load-10\"").contains("class=\"recovery-load is-load-8\"")
+                .doesNotContain("fill-opacity").contains("url(#recoveryDots)");
+        assertThat(TemplatePages.element(recoveryCard, "class=\"recovery-rows\"")).as("la barra dell'elenco ha il colore del suo gruppo")
+                .contains("class=\"recovery-load is-load-10\"").contains("class=\"recovery-load is-load-8\"");
         assertThat(recoveryCard.split("class=\"recovery-pain\"", -1)).as("la spalla si vede da tutte e due le parti").hasSize(3);
         assertThat(recoveryCard).contains("class=\"recovery-injury\"").contains("url(#recoveryHatch)");
+        assertThat(recoveryCard.split("class=\"recovery-ring\"", -1)).as("un radar per ogni pallino: due dolori e quattro infortuni").hasSize(7);
+        assertThat(recoveryCard.split("class=\"recovery-ring is-late\"", -1)).hasSize(7);
+        assertThat(recoveryCard).as("gli anelli sotto il loro pallino")
+                .containsPattern("(?s)class=\"recovery-ring\"[^>]*>\\s*<circle class=\"recovery-ring is-late\"[^>]*>\\s*<circle r=\"13\" class=\"recovery-pain\"");
+    }
+
+    @Test
+    @DisplayName("la scala del carico ha un colore per passo, dal dettaglio all'accento; il radar gira solo per chi non ha chiesto meno movimento")
+    void theScaleAndTheRadar() throws Exception {
+        Cascade css = Cascade.app();
+        for (int step = 0; step <= RecoveryFigure.STEPS; step++) {
+            List<Cascade.El> muscle = Cascade.chain("html[data-style=galassia]", "body", "svg", "path.recovery-load.is-load-" + step);
+            assertThat(css.winner(muscle, "fill", Cascade.Context.PHONE).value()).as("passo " + step)
+                    .isEqualTo(step == 0 ? "var(--accent-2)" : step == RecoveryFigure.STEPS ? "var(--accent)"
+                            : "color-mix(in oklab, var(--accent) " + step * 10 + "%, var(--accent-2))");
+        }
+        String sheet = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", "");
+        assertThat(sheet).as("il bordo bianco: un pallino rosso spariva su un muscolo carico")
+                .contains(".recovery-injury { fill: var(--danger); stroke: #fff; stroke-width: 3; }");
+        assertThat(sheet).as("fermo, l'anello non si vede").containsPattern("\\.recovery-ring \\{[^}]*opacity: 0;[^}]*\\}");
+        assertThat(sheet).containsPattern("@media \\(prefers-reduced-motion: no-preference\\) \\{\\s*\\.recovery-ring \\{ animation: recovery-radar [^}]*infinite; \\}")
+                .contains("@keyframes recovery-radar");
+        assertThat(sheet.split("animation: recovery-radar", -1)).as("una dichiarazione sola, dentro quel @media").hasSize(2);
     }
 
     @Test

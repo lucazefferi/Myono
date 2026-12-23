@@ -25445,9 +25445,34 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 .recovery-figure > svg { display: block; height: 286px; max-width: 100%; margin: 0 auto; }
 /* The body lets the card through, so the loaded muscles are the brightest thing on it. */
 .recovery-figure image { opacity: .8; }
+/* The scale of the load (23/12, Luca: «scala da accento a dettaglio, dove dettaglio è meno affaticato e accento più»): one
+   class for each step that RecoveryFigure counts, the last one the accent itself. The accent alone, more or less faint,
+   showed «troppa poca differenza». */
 .recovery-load { fill: var(--accent); }
+.recovery-load.is-load-0 { fill: var(--accent-2); }
+.recovery-load.is-load-1 { fill: color-mix(in oklab, var(--accent) 10%, var(--accent-2)); }
+.recovery-load.is-load-2 { fill: color-mix(in oklab, var(--accent) 20%, var(--accent-2)); }
+.recovery-load.is-load-3 { fill: color-mix(in oklab, var(--accent) 30%, var(--accent-2)); }
+.recovery-load.is-load-4 { fill: color-mix(in oklab, var(--accent) 40%, var(--accent-2)); }
+.recovery-load.is-load-5 { fill: color-mix(in oklab, var(--accent) 50%, var(--accent-2)); }
+.recovery-load.is-load-6 { fill: color-mix(in oklab, var(--accent) 60%, var(--accent-2)); }
+.recovery-load.is-load-7 { fill: color-mix(in oklab, var(--accent) 70%, var(--accent-2)); }
+.recovery-load.is-load-8 { fill: color-mix(in oklab, var(--accent) 80%, var(--accent-2)); }
+.recovery-load.is-load-9 { fill: color-mix(in oklab, var(--accent) 90%, var(--accent-2)); }
 .recovery-pain { fill: #fff; stroke: var(--danger); stroke-width: 6; }
-.recovery-injury { fill: var(--danger); }
+/* The white edge: a red dot was lost on a loaded muscle of a red or orange accent (Luca, 23/12). */
+.recovery-injury { fill: var(--danger); stroke: #fff; stroke-width: 3; }
+/* The radar on every dot, of a pain as of an injury (Luca, 23/12: «stile radar e o pulsazione»): two rings that leave the
+   dot one after the other. Still, and unseen, for who asked for less motion. */
+.recovery-ring { fill: none; stroke: #fff; stroke-width: 4; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .recovery-ring { animation: recovery-radar 1.8s cubic-bezier(.2, .6, .3, 1) infinite; }
+  .recovery-ring.is-late { animation-delay: .9s; }
+}
+@keyframes recovery-radar {
+  0% { transform: scale(1); opacity: .95; }
+  80%, 100% { transform: scale(2.7); opacity: 0; }
+}
 .today-dots.recovery-pager { position: static; justify-content: center; gap: 8px; margin-top: 8px; }
 .recovery-pager i { width: 6px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 35%, transparent); }
 .recovery-pager i.is-on { width: 16px; background: var(--accent); }

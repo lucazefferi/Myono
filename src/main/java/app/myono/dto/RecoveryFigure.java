@@ -7,7 +7,6 @@ import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -44,11 +43,6 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
         public int percent() {
             return (int) Math.round(share * 100);
         }
-
-        /** How strong the accent is over the grey muscle, never so faint that a loaded one looks recovered. */
-        public String opacity() {
-            return String.format(Locale.ROOT, "%.2f", .25 + .75 * share);
-        }
     }
 
     /**
@@ -63,9 +57,10 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
     /**
      * One group on a drawing.
      *
+     * @param step where it is on the scale, as {@link #step(Load)} counts it
      * @param dots where its DOMS are drawn: the whole group, less the side that hurts, which is hatched; empty without DOMS
      */
-    public record Shape(String path, String opacity, String dots) {
+    public record Shape(String path, int step, String dots) {
     }
 
     /** A dot on a drawing, where it hurts. */
@@ -126,6 +121,12 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
 
     private static final List<Integer> BOTH = List.of(-1, 1);
 
+    /** The steps of the scale of the drawing: 0 is the detail colour, the last one the accent (the classes {@code is-load-N}). */
+    public static final int STEPS = 10;
+
+    /** The scale is never stretched to less than half a load: see {@link #step(Load)}. */
+    private static final double LEAST_TOP = .5;
+
     /** The drawing of one side, {@code front} or {@code back}: the flat one of the cards. */
     public String image(String view) {
         return "/img/corpo/" + (female ? "femmina-" : "maschio-") + (back(view) ? "retro" : "fronte") + "-piatta.png";
@@ -139,6 +140,17 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
         return drawn(view).height();
     }
 
+    /**
+     * Where a group is on the scale of the drawing, from the detail colour to the accent (Luca, 23/12: «scala da accento a
+     * dettaglio, dove dettaglio è meno affaticato e accento più»; the accent alone, more or less faint, showed «troppa poca
+     * differenza»). Against the most loaded group, so the whole scale is used whatever the workout was; but never against
+     * less than half a load, so the groups cool down to the detail colour before they go back to grey.
+     */
+    public int step(Load load) {
+        double top = Math.max(LEAST_TOP, loads.stream().mapToDouble(Load::share).max().orElse(0));
+        return (int) Math.round(STEPS * Math.min(1, load.share() / top));
+    }
+
     /** The groups that still carry something, on one side. */
     public List<Shape> shapes(String view) {
         Map<Muscle, Set<Integer>> halves = hurtingHalves(view);
@@ -148,7 +160,7 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
             if (path != null) {
                 Set<Integer> quiet = load.doms() ? new HashSet<>(BOTH) : new HashSet<>();
                 quiet.removeAll(halves.getOrDefault(load.muscle(), Set.of()));
-                shapes.add(new Shape(path, load.opacity(), half(path, quiet, width(view) / 2.0)));
+                shapes.add(new Shape(path, step(load), half(path, quiet, width(view) / 2.0)));
             }
         }
         return shapes;

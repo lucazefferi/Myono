@@ -113,11 +113,22 @@ class RecoveryFigureTest {
     }
 
     @Test
-    @DisplayName("un gruppo appena carico si vede sempre, e uno pieno è pieno")
-    void theColourFollowsTheLoad() {
+    @DisplayName("la scala va dal dettaglio all'accento contro il gruppo più carico, mai contro meno di mezzo carico")
+    void theScaleOfTheLoad() {
         Instant ready = Instant.parse("2026-12-24T07:00:00Z");
-        assertThat(new RecoveryFigure.Load(Muscle.CHEST, 1, ready, false).opacity()).isEqualTo("1.00");
-        assertThat(new RecoveryFigure.Load(Muscle.CHEST, .05, ready, false).opacity()).isEqualTo("0.29");
+        RecoveryFigure.Load shoulders = new RecoveryFigure.Load(Muscle.SHOULDERS, .8, ready, false);
+        RecoveryFigure.Load chest = new RecoveryFigure.Load(Muscle.CHEST, .4, ready, false);
+        RecoveryFigure.Load calves = new RecoveryFigure.Load(Muscle.CALVES, .02, ready, false);
+        RecoveryFigure fresh = new RecoveryFigure(false, List.of(shoulders, chest, calves), List.of());
+
+        assertThat(fresh.step(shoulders)).as("il più carico è l'accento, anche sotto il pieno").isEqualTo(RecoveryFigure.STEPS);
+        assertThat(fresh.step(chest)).isEqualTo(5);
+        assertThat(fresh.step(calves)).as("il meno carico è il dettaglio").isZero();
+        assertThat(fresh.shapes("front")).extracting(RecoveryFigure.Shape::step).containsExactly(10, 5, 0);
+
+        RecoveryFigure.Load almost = new RecoveryFigure.Load(Muscle.CHEST, .1, ready, false);
+        assertThat(new RecoveryFigure(false, List.of(almost), List.of()).step(almost))
+                .as("quasi recuperato: verso il dettaglio, non l'accento pieno").isEqualTo(2);
         assertThat(new RecoveryFigure.Load(Muscle.CHEST, .456, ready, false).percent()).isEqualTo(46);
     }
 
