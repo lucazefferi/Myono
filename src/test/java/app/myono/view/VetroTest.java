@@ -94,6 +94,14 @@ class VetroTest {
                 .isEqualTo("0");
     }
 
+    /** The row of tabs kept the first card off the welcome, and Vetro does not draw the row: they touched (23/12). */
+    @Test
+    @DisplayName("il benvenuto di chi è appena arrivato sta staccato dalla prima carta della Home")
+    void theWelcomeKeepsItsRoom() throws IOException {
+        assertThat(Cascade.app().winner(Cascade.chain(VETRO, "body", "main.app-shell[data-home-tab]", "form.card.plan-adapts.welcome-card"),
+                "margin-bottom", PHONE).value()).isEqualTo("16px");
+    }
+
     @Test
     @DisplayName("quello che disegna solo Vetro non compare in Bento")
     void onlyVetroHidesInBento() throws Exception {

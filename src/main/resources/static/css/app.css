@@ -24885,6 +24885,8 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 /* The home without its row of tabs: the bar below holds them. Each part is a whole glass card. */
 :root[data-style="galassia"] main[data-home-tab] { --tab-h: 0px; }
 :root[data-style="galassia"] main[data-home-tab] :is(.home-tabs, .home-tab-frame, .home-slide-ico) { display: none; }
+/* The row of tabs also kept the first card off the welcome of who has just arrived: without it they touched (23/12). */
+:root[data-style="galassia"] main[data-home-tab] > .welcome-card { margin-bottom: 16px; }
 :root[data-style="galassia"] main[data-home-tab] .home-slide > :is(#sezione-oggi, #sezione-feed, #sezione-allenamenti, #sezione-programma),
 :root[data-style="galassia"] main[data-home-tab] .home-slide > #nutrition > .nutrition-today {
   clip-path: none;

@@ -80,17 +80,17 @@ class GalassiaTest {
     }
 
     @Test
-    @DisplayName("lo stile dell'atleta e' nel tag html, e chi non ha fatto l'accesso ha Galassia (dal 28/11)")
+    @DisplayName("lo stile dell'atleta e' nel tag html, e chi non ha fatto l'accesso ha Vetro (dal 23/12)")
     void theStyleIsOnTheTag() throws Exception {
         assertThat(page(LookStyle.GALASSIA)).containsPattern("<html[^>]*data-style=\"galassia\"");
         assertThat(page(LookStyle.BENTO)).containsPattern("<html[^>]*data-style=\"bento\"");
 
         CurrentAthlete nobody = mock(CurrentAthlete.class);
         when(nobody.profile()).thenReturn(Optional.empty());
-        assertThat(new ThemeAdvice(nobody, mock(AthleteClock.class)).currentStyle()).as("Bento for all since 16/12").isEqualTo("bento");
+        assertThat(new ThemeAdvice(nobody, mock(AthleteClock.class)).currentStyle()).as("Vetro for all since 23/12").isEqualTo("galassia");
         CurrentAthlete luca = mock(CurrentAthlete.class);
-        when(luca.profile()).thenReturn(Optional.of(profile(LookStyle.GALASSIA)));
-        assertThat(new ThemeAdvice(luca, mock(AthleteClock.class)).currentStyle()).isEqualTo("galassia");
+        when(luca.profile()).thenReturn(Optional.of(profile(LookStyle.BENTO)));
+        assertThat(new ThemeAdvice(luca, mock(AthleteClock.class)).currentStyle()).as("the one chosen").isEqualTo("bento");
     }
 
     @Test
@@ -128,7 +128,7 @@ class GalassiaTest {
         verify(users).updateAppearance(LUCA.id(), null, LookStyle.BENTO);
 
         mvc.perform(MockMvcRequestBuilders.post("/appearance").param("style", "<script>"));
-        verify(users, org.mockito.Mockito.times(2)).updateAppearance(LUCA.id(), null, LookStyle.BENTO);
+        verify(users, org.mockito.Mockito.times(2)).updateAppearance(LUCA.id(), null, LookStyle.DEFAULT);
 
         mvc.perform(MockMvcRequestBuilders.post("/appearance").param("accent", "neon"));
         verify(users).updateAppearance(LUCA.id(), Accent.NEON, null);
@@ -139,7 +139,7 @@ class GalassiaTest {
     void everyStyleHasItsSheetAndItsWords() throws IOException {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
         for (LookStyle style : LookStyle.values()) {
-            // Bento è il foglio di base, senza un blocco suo; ogni altro stile ha il suo (anche ora che Galassia è il default).
+            // Bento è il foglio di base, senza un blocco suo; ogni altro stile ha il suo (anche ora che Vetro è il predefinito).
             if (style != LookStyle.BENTO) {
                 assertThat(css).as(style.id()).contains(":root[data-style=\"" + style.id() + "\"]");
             }

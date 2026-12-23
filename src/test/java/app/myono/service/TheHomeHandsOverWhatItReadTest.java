@@ -69,4 +69,24 @@ class TheHomeHandsOverWhatItReadTest {
         verify(pains, never()).openFor(any());
         assertThat(injuries.fingerprint(ATHLETE, null)).as("la stessa impronta letta qui").isEqualTo(handed);
     }
+
+    /** Every home draws the silhouette since 23/12: what hurts is in the coach's fingerprint too, and it was read for each. */
+    @Test
+    @DisplayName("l'impronta del coach e la sagoma leggono gli infortuni una volta per pagina, e i dolori li hanno dalla pagina")
+    void whatHurtsIsReadOnce() {
+        PainReportRepository pains = mock(PainReportRepository.class);
+        HistoryAndRecordsService history = mock(HistoryAndRecordsService.class);
+        LocalDate today = LocalDate.of(2026, 12, 23);
+        List<PainReport> open = List.of(new PainReport(BodyArea.KNEE, BodyArea.Side.LEFT, 3, today, Instant.parse("2026-12-23T08:00:00Z"),
+                null));
+        when(history.openInjuries(ATHLETE)).thenReturn(List.of());
+        OpenInjuries injuries = new OpenInjuries(history, pains);
+        OnePageReads page = OnePageReads.of(ATHLETE, mock(WeekAvailabilityService.class), mock(DailyCheckInService.class));
+
+        injuries.fingerprint(ATHLETE, open, today, page);
+        assertThat(injuries.hurting(ATHLETE, today, open, page)).containsExactly(
+                new OpenInjuries.Hurt(BodyArea.KNEE, BodyArea.Side.LEFT, 3, false));
+        verify(history, org.mockito.Mockito.times(1)).openInjuries(ATHLETE);
+        verify(pains, never()).openFor(any());
+    }
 }

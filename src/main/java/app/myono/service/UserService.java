@@ -504,7 +504,7 @@ public class UserService {
     }
 
     /**
-     * Saves the palette chosen from the top bar, and with it the ground it is drawn on; and the style, Bento or Galassia,
+     * Saves the palette chosen from the top bar, and with it the ground it is drawn on; and the style, Bento or Vetro,
      * chosen from the selector beside it (12/11).
      *
      * <p>Null means "leave it as it is", for each of the two: each selector posts only its own. The theme is not a separate choice any more (29/09: each palette

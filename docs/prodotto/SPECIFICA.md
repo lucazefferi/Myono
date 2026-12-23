@@ -1914,8 +1914,8 @@ informativo senza vendor lock-in.
 > **[v4.809] (2026-12-16)** **La mappa dei muscoli conta le ripetizioni**: la % di un gruppo è le sue ripetizioni sulle
 > ripetizioni della seduta, e il colore segue quella, non più il tonnellaggio; i kg restano accanto. Vale anche per le sedute già
 > fatte (`docs/DECISIONI.md`, 2026-12-16 (12)).
-> **[v4.808] (2026-12-16)** **Bento è lo stile di tutti**: il predefinito, e gli account in Galassia passano a Bento (V294);
-> Galassia, dal 22/12 Vetro (v4.853), si sceglie dal profilo (`docs/DECISIONI.md`, 2026-12-16 (11)).
+> **[v4.808] (2026-12-16)** *(sostituito da [v4.857])* **Bento è lo stile di tutti**: il predefinito, e gli account in Galassia passano
+> a Bento (V294); Galassia, dal 22/12 Vetro (v4.853), si sceglie dal profilo (`docs/DECISIONI.md`, 2026-12-16 (11)).
 > **[v4.807] (2026-12-16)** **Le schede del piano sono nella proposta**: le palestre che Myono scrive per il piano si scrivono mentre
 > l'atleta aspetta (la schermata d'attesa del piano), si vedono sotto le settimane con le righe della scheda salvata, e il sì salva
 > quelle viste; corsa, trail, Hyrox e CrossFit hanno una scheda per tipo di seduta con i loro blocchi. Sopra, «Cosa ho capito» dal
@@ -4448,12 +4448,16 @@ informativo senza vendor lock-in.
 > la gara e i due comandi, poi il cibo (`docs/DECISIONI.md`, 2026-10-05 (20)).
 > **[v4.65] (2026-09-29)** Le tavolozze sono cinque e tutte scure: rosa/ciano (default), Atomic, Chrome, Neon e Tiffany; Lime e Blueberry (chiare) sono tolte
 > (`docs/DECISIONI.md`, 2026-09-29 (12)).
+> **[v4.857] (2026-12-23)** *(sostituisce [v4.808])* **Vetro è lo stile di tutti**: il predefinito, anche prima dell'accesso e nelle
+> pagine d'errore, e gli account in Bento passano a Vetro una volta (V299). Bento si rimette da «Colori e stile», e la scelta resta
+> sull'account, su ogni dispositivo (`docs/DECISIONI.md`, 2026-12-23 (1)). Dalle altre pagine le icone della barra aprono la parte
+> della Home che nominano, e «Indietro» torna sulla parte lasciata (2026-12-23 (2)).
 > **[v4.853] (2026-12-22)** *(sostituisce Galassia, da [v4.540] in poi)* **I due stili sono Bento e Vetro.** Vetro ha preso il posto
 > di Galassia per chi l'aveva scelta (il valore salvato resta `galassia`). Le carte di ogni pagina sono un vetro scuro solo, con le
 > luci dei due colori della tavolozza dietro. La barra in basso porta le parti della Home in due capsule - Oggi, Feed, Allenamenti,
 > il «+», Piano, Alimentazione, menu - e sopra la Home la fila di cartigli non c'è. Il «+» apre quattro tessere due per due
 > (microfono, chat, pasto, attività), il menu è una colonna di tessere, e dietro la pagina si scurisce e si sfoca. Bento è
-> quello di prima, e lo stile di partenza (`docs/DECISIONI.md`, 2026-12-22 (2)).
+> quello di prima, e lo stile di partenza fino al 23/12 (v4.857; `docs/DECISIONI.md`, 2026-12-22 (2)).
 > **[v4.540] (2026-11-13)** **Accanto alla tavolozza si sceglie lo stile, Bento o Galassia** (Vetro dal 22/12, v4.853): un secondo selettore nella testata
 > (il pallino pieno, il pallino con l'alone), salvato sull'account (`users.preferred_style`, V226; dal 28/11 Galassia per tutti, e Bento si
 > sceglie: fino ad allora Bento finché non si sceglieva, v4.638). Galassia accende l'anello della condizione (un filo sottile che si assottiglia ai capi, con l'alone nei due colori,
@@ -4461,7 +4465,7 @@ informativo senza vendor lock-in.
 > settimana, il check-up da fare e l'onda del saluto; Bento è l'aspetto di prima. In tutti e due gli stili l'anello non ha più
 > le scintille (resta il battito), la porta del check-up è una tessera («Check-up» e sotto «Da fare» o «Fatto»), i bottoni con
 > una parola e quelli d'invio hanno il raggio delle tessere (16 punti) e la versione sta sotto «Beta». Le pagine prima
-> dell'accesso sono in Galassia dal 28/11, come quelle d'errore (v4.638; fino ad allora Bento, `docs/DECISIONI.md`, 2026-11-13 (1)).
+> dell'accesso hanno lo stile predefinito, come quelle d'errore: Bento, Galassia dal 28/11 (v4.638), Bento dal 16/12 (v4.808), Vetro dal 23/12 (v4.857; `docs/DECISIONI.md`, 2026-11-13 (1)).
 > **[v4.552] (2026-11-14)** **In Galassia i bottoni pieni sono vetro**: ogni pieno - i bottoni nell'accento, il rosso delle
 > conferme, i quadratini delle righe di comando, «Registra un pasto» e la sua piega, «Come sto andando oggi?» - è un vetro scuro
 > tinto del suo colore, con il bordo e l'alone di quel colore solo e la scritta bianca; spento resta spento. **L'anello delle

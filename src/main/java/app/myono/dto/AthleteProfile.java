@@ -67,7 +67,7 @@ public record AthleteProfile(
         boolean onboardingPending,
 
         /**
-         * Bento or Galassia (V226), the axis beside the palette: here for the same reason as the accent - every page writes it
+         * Bento or Vetro (V226), the axis beside the palette: here for the same reason as the accent - every page writes it
          * into {@code <html data-style="…">}, and the row is already read once per page.
          */
         LookStyle preferredStyle) {

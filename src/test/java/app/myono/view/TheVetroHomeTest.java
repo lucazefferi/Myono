@@ -50,7 +50,7 @@ class TheVetroHomeTest {
     @BeforeEach
     void anAthleteWhoTrainedTheirLegs() {
         pages.controller.setRecovery(recovery);
-        when(recovery.of(eq(BodyPages.ATHLETE), anyBoolean(), any(), any())).thenReturn(new RecoveryFigure(false, List.of(
+        when(recovery.of(eq(BodyPages.ATHLETE), anyBoolean(), any(), any(), any(), any())).thenReturn(new RecoveryFigure(false, List.of(
                 new RecoveryFigure.Load(Muscle.QUADRICEPS, .9, Instant.parse("2026-09-28T05:00:00Z"), false),
                 new RecoveryFigure.Load(Muscle.GLUTES, .7, null, true)), List.of(
                 new RecoveryFigure.Sore(BodyArea.SHOULDER, BodyArea.Side.RIGHT, 3, false),
@@ -142,6 +142,6 @@ class TheVetroHomeTest {
 
         assertThat(home).contains("class=\"readiness\"").doesNotContain("vetro-hero").doesNotContain("recovery-figures");
         assertThat(TemplatePages.element(home, "id=\"memory\"")).doesNotContain("memory-rows");
-        verify(recovery, never()).of(any(), anyBoolean(), any(), any());
+        verify(recovery, never()).of(any(), anyBoolean(), any(), any(), any(), any());
     }
 }
