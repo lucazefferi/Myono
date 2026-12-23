@@ -605,6 +605,8 @@ public class HistoryAndRecordsService {
                 TextLimits.clip(note, TextLimits.INJURY_NOTE));
         injury.locate(area, side);
         injuries.save(injury);
+        // The coach reads it now, in the background: how often to ask, what it is and where to mark it on the silhouette.
+        published.publishEvent(new app.myono.event.InjuryToRead(userId, injury.getId()));
         return java.util.Optional.of(injury.getId());
     }
 

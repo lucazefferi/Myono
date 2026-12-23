@@ -653,5 +653,8 @@ letti da un personal trainer, non con una prova che fissa gli esercizi (DECISION
 36 sui piccoli - *«Muscolo grande 48 ore, piccolo 36»*, tempi di Luca. **Un allenamento senza serie si stima dai minuti**
 (`MuscleRecovery.estimated`) e si divide per sport (`MuscleWork.worked`): numeri scelti da Claude e confermati da Davide (23/12), e stanno solo
 lì; uno sport nuovo non compila finché non li dice. I DOMS, i dolori e gli infortuni li legge da dove li leggono i coach
-(`OpenInjuries.hurting`), mai da una lista sua. Il coach non legge questa sagoma: un numero che la usasse in un consiglio è una
+(`OpenInjuries.marks`, gli stessi di `hurting`), mai da una lista sua. **Dal 23/12 un infortunio sta dove l'ha letto il coach**
+(`AthleteInjury.placeRead`, V300: il posto e il lato che `InjuryCadenceReader` scrive con la cadenza e la natura, da `BodyPlace`), e
+solo il disegno lo usa: cosa una seduta toglie resta deciso dalle zone (`zones()`, `hurting`). Un posto nuovo si aggiunge a
+`BodyPlace`, al `CHECK` in una migrazione, a `RecoveryFigure.PLACES` e alle due lingue (`RecoveryFigureTest.everyPlaceIsSomewhere`). Il coach non legge questa sagoma: un numero che la usasse in un consiglio è una
 regola di allenamento, e la decide Davide.

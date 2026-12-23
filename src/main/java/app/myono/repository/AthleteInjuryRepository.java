@@ -45,22 +45,25 @@ public interface AthleteInjuryRepository extends JpaRepository<AthleteInjury, UU
     long deleteByIdAndUserId(UUID id, UUID userId);
 
     /**
-     * Scrive la lettura di ogni quanti giorni chiedere com'è adesso (16/11, V236), sulla riga di quell'atleta: due colonne
-     * che il salvataggio dell'infortunio non scrive, e una query sua, così una lettura in sottofondo non riscrive il nome
-     * appena cambiato dalla pagina.
+     * Scrive la lettura di ogni quanti giorni chiedere com'è adesso (16/11, V236), con la natura (V266) e il posto sul corpo
+     * (23/12, V300), sulla riga di quell'atleta: colonne che il salvataggio dell'infortunio non scrive, e una query sua, così
+     * una lettura in sottofondo non riscrive il nome appena cambiato dalla pagina.
      *
      * @return quante righe ha scritto: zero se l'infortunio non c'è più o non è suo
      */
     @org.springframework.data.jpa.repository.Modifying
     @org.springframework.transaction.annotation.Transactional
     @org.springframework.data.jpa.repository.Query(value = """
-            UPDATE athlete_injuries SET check_every_days = :days, nature = :nature, check_read_of = :readOf
+            UPDATE athlete_injuries SET check_every_days = :days, nature = :nature, read_place = :place, read_side = :side,
+                   check_read_of = :readOf
             WHERE id = :id AND user_id = :userId
             """, nativeQuery = true)
     int writeCheckInterval(@org.springframework.data.repository.query.Param("id") UUID id,
             @org.springframework.data.repository.query.Param("userId") UUID userId,
             @org.springframework.data.repository.query.Param("days") Short days,
             @org.springframework.data.repository.query.Param("nature") String nature,
+            @org.springframework.data.repository.query.Param("place") String place,
+            @org.springframework.data.repository.query.Param("side") String side,
             @org.springframework.data.repository.query.Param("readOf") String readOf);
 
     /**
