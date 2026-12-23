@@ -274,8 +274,9 @@
     <!--/* «ATTENZIONE ALLE GAMBE» (20/11, Davide, con la cattura: «qua deve dire "quando avvii la scheda ti proporrò quali esercizi
          sostituire, evitare o alleggerire" e tasto sotto "va bene". E sparisce avviso dopo aver accettato»): la scheda di oggi
          carica le gambe e la corsa dura è domani o oggi (HeavyLegs). Non porta più alla scheda: dice cosa succederà e si chiude,
-         per quella scheda e quel giorno (CoachNudges.Kind.CHANGES_SEEN). Un modulo: il tocco si scrive sul server. */-->
-    <form class="card nudge-card heavy-legs-notice" id="gambe-pesanti" th:if="${gymNoticeToday != null}" th:action="@{/dashboard/gambe-ok}"
+         per quella scheda e quel giorno (CoachNudges.Kind.CHANGES_SEEN). Un modulo: il tocco si scrive sul server.
+         In Vetro dal 23/12 è l'allarme accanto all'anello, che apre lo stesso avviso in un foglio (vetro-hero :: hero). */-->
+    <form class="card nudge-card heavy-legs-notice" id="gambe-pesanti" th:if="${gymNoticeToday != null and 'galassia' != style}" th:action="@{/dashboard/gambe-ok}"
           method="post" aria-labelledby="gambe-pesanti-titolo">
         <h2 class="nudge-card-title" id="gambe-pesanti-titolo"
             th:text="${gymNoticeToday.strengthTest()} ? #{dashboard.gymNotice.test.title}

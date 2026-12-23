@@ -42,6 +42,11 @@
                 </span>
                 <button type="button" class="vetro-dial-open" data-sheet-open="condizione" th:if="${dial.score() != null}"
                         th:attr="aria-label=#{condition.sheet.open}"></button>
+                <!--/* The warning about today's card, as an alarm by the ring (23/12, Luca: «Gli avvisi devono essere più
+                     evidenti, mettine uno tipo allarme in home vicino anello»): a tap opens the whole notice, below. */-->
+                <button type="button" class="vetro-alarm" data-sheet-open="avviso-oggi" th:if="${gymNoticeToday != null}"
+                        th:attr="aria-label=#{dashboard.gymNotice.open}"><span
+                        th:replace="~{fragments/icons :: icon('alert')}"></span></button>
             </div>
             <p th:replace="~{fragments/readiness-hero :: conditionLine}"></p>
             <th:block th:replace="~{fragments/daily-check-in :: door}"></th:block>
@@ -57,6 +62,31 @@
         <th:block th:replace="~{fragments/readiness-hero :: sleepTile}"></th:block>
         <th:block th:replace="~{fragments/readiness-hero :: heartTile}"></th:block>
     </div>
+    <!--/* The whole notice the alarm opens: what the card under «Oggi» says in Bento, with the same «Va bene» that closes it for
+         that card and that day (dashboard/gambe-ok). */-->
+    <dialog class="checkin-dialog" id="avviso-oggi" th:if="${gymNoticeToday != null}" aria-labelledby="avviso-oggi-h">
+        <form class="checkin-form alarm-sheet" th:action="@{/dashboard/gambe-ok}" method="post">
+            <header class="checkin-dialog-head">
+                <div>
+                    <p class="eyebrow alarm-sheet-eyebrow"><span th:replace="~{fragments/icons :: icon('alert')}"></span><th:block
+                       th:text="#{dashboard.gymNotice.eyebrow}">Warning</th:block></p>
+                    <h2 id="avviso-oggi-h"
+                        th:text="${gymNoticeToday.strengthTest()} ? #{dashboard.gymNotice.test.title}
+                                 : (${gymNoticeToday.onlyLegs()} ? #{dashboard.heavyLegs.title} : #{dashboard.gymNotice.title})">Watch
+                        today's card</h2>
+                </div>
+                <button type="button" class="orb-x" data-sheet-close th:attr="aria-label=#{records.edit.close}">
+                    <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+                </button>
+            </header>
+            <div class="record-sheet-body">
+                <p class="alarm-sheet-text"
+                   th:text="${gymNoticeToday.strengthTest()} ? #{dashboard.gymNotice.test.text(${gymNoticeToday.zonesText()})}
+                            : #{dashboard.gymNotice.text(${gymNoticeToday.zonesText()})}">Today's card loads your legs.</p>
+                <button type="submit" class="btn btn-primary btn-block" th:text="#{dashboard.heavyLegs.ok}">OK</button>
+            </div>
+        </form>
+    </dialog>
 </th:block>
 
 <!--/* What today asks: the session, the race or the rest, with the next session under a day of rest. The whole card opens it, as
