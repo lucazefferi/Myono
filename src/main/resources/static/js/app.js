@@ -1573,11 +1573,11 @@ window.myonoDito = (function () {
     const taglio = pieno ? parole.lastIndexOf(' ', tetto) : -1;
     dove.value = pieno ? parole.slice(0, taglio > 0 ? taglio : tetto) : parole;
     dove.dispatchEvent(new Event('input', { bubbles: true }));
-    const frase = document.getElementById('validation-messages')?.dataset.dictationFull;
     if (!pieno) {
       return;
     }
     ferma();
+    const frase = document.getElementById('validation-messages')?.dataset.dictationFull;
     if (frase && dove.form) {
       dove.setCustomValidity(frase.replace('{0}', String(tetto)));
       window.myonoShowInvalid(dove);

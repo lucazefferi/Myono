@@ -423,7 +423,7 @@ public class GymDesigner {
     }
 
     /**
-     * La chiamata con un livello di ragionamento suo: lo scheletro a {@link #skeletonReasoning}, tutto il resto a
+     * The call with its own level of reasoning: the skeleton of one card at {@link #skeletonReasoning}, the rest at
      * {@link #reasoningEffort}.
      */
     private Answer ask(UUID userId, ChatClient client, String instructions, String user, int maxTokens, String step,
@@ -982,7 +982,8 @@ public class GymDesigner {
                exercise trains those parts in any card, not even in a full-body or complete one: the server takes it out. An
                exercise they just name ("voglio la panca") closes nothing.
             7g. "times": one entry {"id":"...","times":1} for each exercise they say how many times a week they want ("una
-               volta alla settimana stacchi" is 1, "panca due volte" is 2). It is in that many cards.
+               volta alla settimana stacchi" is 1, "panca due volte" is 2). It is in that many cards. The legs count too:
+               "gambe una volta a settimana" is {"id":"LEGS","times":1}, and they are in that many cards, no more.
             7h. "different": true when they want the cards different from each other ("tre schede tutte diverse"): then no
                exercise is in two cards, but one they ask for more than once.
             7i. "COMPLETE" ("schede complete", "tutti i distretti muscolari") is every muscle group of the week, biceps,
@@ -993,8 +994,8 @@ public class GymDesigner {
             10. Before answering, check: every id is in the catalogue; every exercise in "wanted" is in a card; with
                 "zones", every exercise trains one of them; the numbers in "asked" are in the cards; every card starts as
                 "opens" says, and nothing else trains a part in "closed"; no exercise is in two cards unless it is the
-                purpose; the legs are in at most two cards when they also run or ride; no card contradicts what the
-                athlete asked; the fundamentals are there unless the athlete listed the exercises
+                purpose; the legs are in at most two cards when they also run or ride, unless they said how many; no card
+                contradicts what the athlete asked; the fundamentals are there unless the athlete listed the exercises
                 they want or limited the parts of the body; pushing and pulling are balanced over the week; each card
                 fits its time.
             """;

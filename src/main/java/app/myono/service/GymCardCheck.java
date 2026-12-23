@@ -140,9 +140,9 @@ public class GymCardCheck {
         /** Another exercise for a part the athlete gave the exercises of (23/12): «per le gambe stacchi e leg curl». */
         NOT_FOR_THAT_PART("for that part of the body the athlete said which exercises they want, and this is not one of them -"
                 + " use one that trains another part"),
-        /** The legs in a third card, for who also runs or rides (23/12, Luca: «Gambe ogni giorno per uno che fa anche corsa»). */
-        LEGS_AGAIN("the athlete also trains a sport of the legs, and the legs are already in two cards of the week - use one for"
-                + " the upper body or the core"),
+        /** The legs in one card too many: a third for who also runs or rides (23/12, Luca: «Gambe ogni giorno per uno che fa anche corsa»). */
+        LEGS_AGAIN("the legs are already in as many cards of the week as this athlete should have - use one for the upper body"
+                + " or the core"),
         /** The same exercise in two cards (23/12): it is asked to change, and never costs the card an exercise. */
         IN_ANOTHER_CARD("another card of this week has it - use a different exercise for the same job, one that no card has");
 
@@ -256,13 +256,19 @@ public class GymCardCheck {
      *
      * @param opens     the parts of the body every card starts with
      * @param closed    the parts they said the exercises of: nothing else trains them
-     * @param times     in how many cards of the week an exercise goes, by id
+     * @param times     in how many cards of the week an exercise goes, by id; and the legs, by the name of their part
      * @param different no exercise in two cards, but the ones they asked for
      */
     public record WeekAsked(Set<Zone> opens, Set<Zone> closed, Map<String, Integer> times, boolean different) {
 
         /** Nothing said about the week. */
         public static final WeekAsked NOTHING = new WeekAsked(Set.of(), Set.of(), Map.of(), false);
+
+        /** In how many cards they want the legs; null when they did not say it. */
+        Integer legs() {
+            return LEG_ZONES.stream().map(part -> times.get(part.name())).filter(java.util.Objects::nonNull)
+                    .max(Comparator.naturalOrder()).orElse(null);
+        }
 
         /** «Gambe» is the legs and the glutes, however the coach wrote it. */
         public WeekAsked {
@@ -605,9 +611,9 @@ public class GymCardCheck {
     }
 
     /**
-     * The cards that may train the legs (23/12, Luca: «Gambe ogni giorno per uno che fa anche corsa nel piano?»): for who also
-     * trains a sport of the legs, {@link #MOST_LEG_CARDS} of them - first the ones with the leg exercises they asked for, then
-     * the ones with the most. All of them without such a sport, or when the athlete asked for the legs themselves.
+     * The cards that may train the legs (23/12, Luca: «Gambe ogni giorno per uno che fa anche corsa nel piano?»): as many as the
+     * athlete said, or {@link #MOST_LEG_CARDS} for who also trains a sport of the legs - first the ones with the leg exercises
+     * they asked for, then the ones with the most. All of them without such a sport, or when the cards are for the legs.
      */
     private static Set<Integer> legCards(Reading reading, Map<String, CatalogExercise> known) {
         List<Integer> cards = new ArrayList<>();
@@ -616,12 +622,14 @@ public class GymCardCheck {
         }
         boolean askedForLegs = !reading.only().isEmpty()
                 || LEG_ZONES.stream().anyMatch(part -> reading.zones().contains(part) || reading.week().opens().contains(part));
-        if (!reading.rules().legSport() || askedForLegs || cards.size() <= MOST_LEG_CARDS) {
+        Integer said = reading.week().legs();
+        int most = said != null ? said : reading.rules().legSport() && !askedForLegs ? MOST_LEG_CARDS : cards.size();
+        if (cards.size() <= most) {
             return Set.copyOf(cards);
         }
         cards.sort(Comparator.comparingLong((Integer card) -> -legsIn(reading.sheets().get(card), known, reading.wanted()))
                 .thenComparingLong(card -> -legsIn(reading.sheets().get(card), known, known.keySet())));
-        return Set.copyOf(cards.subList(0, MOST_LEG_CARDS));
+        return Set.copyOf(cards.subList(0, most));
     }
 
     /** How many exercises of the card train the legs, among these. */
