@@ -37,9 +37,12 @@ class TheExerciseKeyIsOneRuleTest {
         String records = Files.readString(Path.of("src/main/java/app/myono/repository/GymRecordRepository.java"),
                 StandardCharsets.UTF_8);
         assertThat(records)
+                .contains("coalesce('v:' || lower(n.variant) || '|', '')")
                 .contains("CASE WHEN n.catalog_id IS NOT NULL")
                 .doesNotContain("n.replaced_from")
                 .contains("THEN 'c:' || n.catalog_id")
-                .contains("ELSE 'n:' || lower(btrim(n.exercise_name)) END AS key");
+                .contains("ELSE 'n:' || lower(btrim(n.exercise_name)) END\"\"\";");
+        assertThat(records.split("'c:' \\|\\| n.catalog_id", -1)).as("una copia sola, per i record e per il meglio delle serie")
+                .hasSize(2);
     }
 }

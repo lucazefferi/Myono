@@ -51,6 +51,14 @@ public record ExerciseKey(String value) {
         return new ExerciseKey(how == null ? exercise : VARIANT + how + ExerciseVariant.SEPARATOR + exercise);
     }
 
+    /**
+     * The slot a set is measured in against the athlete's best (23/12): one side at a time and both sides are two histories
+     * of the same exercise, and so are a set with a load and one without.
+     */
+    public static String slot(String key, boolean singleLimb, boolean loaded) {
+        return key + (singleLimb ? "|1" : "|2") + (loaded ? "kg" : "bw");
+    }
+
     /** Il nome come lo confronta lo storico: senza spazi ai bordi e senza maiuscole, come {@code lower(trim(...))}. */
     public static String nameKey(String name) {
         return name == null ? "" : name.strip().toLowerCase(Locale.ROOT);

@@ -107,10 +107,11 @@ public class MuscleRecovery {
                     .stream().filter(session -> Boolean.TRUE.equals(session.getHard()))
                     .map(PlannedSession::getDoneActivityId).collect(Collectors.toSet());
             Map<String, SportLoad> named = named(userId, recent);
+            Map<String, Double> bests = gym.isEmpty() ? Map.of() : work.bests(userId, gym.values());
             for (Activity activity : recent) {
                 UUID behindIt = behind.get(activity.getId());
                 WorkoutSession session = behindIt == null ? null : gym.get(behindIt);
-                Map<Muscle, Double> sets = session == null ? Map.of() : work.sets(session);
+                Map<Muscle, Double> sets = session == null ? Map.of() : work.sets(session, bests);
                 done.add(new Done(sets.isEmpty() ? estimated(activity, hard.contains(activity.getId()), named) : sets,
                         activity.getStartTime().plusSeconds(Objects.requireNonNullElse(activity.getDurationSeconds(), 0))));
             }

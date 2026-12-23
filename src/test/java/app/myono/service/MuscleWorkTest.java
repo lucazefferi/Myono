@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import app.myono.dto.CatalogExercise;
 import app.myono.dto.CatalogExercise.Muscle;
+import app.myono.dto.ExerciseKey;
 import app.myono.dto.MuscleMap;
 import app.myono.dto.PlanExerciseView;
 import app.myono.dto.PlanSetView;
@@ -23,8 +24,9 @@ import app.myono.model.WorkoutSession;
 
 /**
  * «Muscoli al lavoro» (10/12, Davide): the work of a workout shared among the muscles of its exercises, the main ones full
- * and the helping ones half, twice with «Gamba singola». Since 16/12 (Luca) the share and the colour are the reps, not the
- * kilos; the kilos stay as the tonnage, with the body weight where there is no load.
+ * and the helping ones half. Since 23/12 (Luca) the share and the colour are the sets, each worth what it is against the
+ * athlete's best in that exercise ({@link SetEffort}); the kilos stay as the volume, twice with «Gamba singola», with the
+ * body weight where there is no load.
  */
 class MuscleWorkTest {
 
@@ -70,7 +72,7 @@ class MuscleWorkTest {
     }
 
     @Test
-    @DisplayName("senza carico i chili sono il peso corporeo; senza peso nel profilo le ripetizioni contano lo stesso")
+    @DisplayName("senza carico i chili sono il peso corporeo; senza peso nel profilo la serie conta lo stesso")
     void bodyWeightWhereThereIsNoLoad() {
         List<WorkoutExerciseLog> crunch = List.of(done("Crunch", "20", null));
 
@@ -82,30 +84,67 @@ class MuscleWorkTest {
 
     /**
      * 16/12, Luca: «risulta rosso solo petto perché ho fatto esercizi di forza mentre altro ho fatto esercizi bfr». Heavy
-     * and few reps must not outweigh light and many: the share is the reps on the group over the reps of the workout.
+     * and few reps must not outweigh light and many, and (23/12) light and many must not outweigh the rest either: a set is
+     * a set, whatever its kilos and its reps.
      */
     @Test
-    @DisplayName("le quote e il colore vanno con le ripetizioni, non con i chili")
-    void repsNotKilosDecideTheShare() {
+    @DisplayName("le quote e il colore vanno con le serie: né i chili né le ripetizioni da soli fanno il più lavorato")
+    void setsNotKilosNorRepsDecideTheShare() {
         CatalogExercise bench = exercise("panca", CatalogExercise.Dose.REPS, List.of(Muscle.CHEST), List.of());
         CatalogExercise curl = exercise("curl", CatalogExercise.Dose.REPS, List.of(Muscle.BICEPS), List.of());
+        WorkoutExerciseLog curls = done("Curl", "30", "5");
+        curls.addSet(UUID.randomUUID(), "30", new BigDecimal("5"), (short) 60).toggle();
 
-        MuscleMap map = map(List.of(done("Panca", "5", "100"), done("Curl", "30", "5")),
-                Map.of("Panca", bench, "Curl", curl), null).orElseThrow();
+        MuscleMap map = map(List.of(done("Panca", "5", "100"), curls), Map.of("Panca", bench, "Curl", curl), null)
+                .orElseThrow();
 
         assertThat(map.groups()).extracting(MuscleMap.Group::muscle).containsExactly(Muscle.BICEPS, Muscle.CHEST);
-        assertThat(map.groups()).extracting(MuscleMap.Group::percent).containsExactly(86, 14);
-        assertThat(map.groups()).extracting(MuscleMap.Group::kg).containsExactly(150L, 500L);
-        assertThat(map.groups().get(0).colour()).as("il più lavorato a ripetizioni è rosso").isEqualTo("#e81c24");
+        assertThat(map.groups()).extracting(MuscleMap.Group::percent).as("due serie contro una").containsExactly(67, 33);
+        assertThat(map.groups()).extracting(MuscleMap.Group::kg).containsExactly(300L, 500L);
+        assertThat(map.groups().get(0).colour()).as("il più lavorato a serie è rosso").isEqualTo("#e81c24");
+    }
+
+    /**
+     * 23/12, Luca: a leg extension in BFR, four sets of many reps at a very low weight, was 30% of a workout of arms. Against
+     * the athlete's best in that exercise each of those sets is worth less than one; the curls, at their best, are whole.
+     */
+    @Test
+    @DisplayName("una serie leggera contro il proprio meglio vale meno di una serie: il BFR non fa i quadricipiti i più lavorati")
+    void aLightSetAgainstTheBestIsWorthLess() {
+        CatalogExercise extension = exercise("leg", CatalogExercise.Dose.REPS, List.of(Muscle.QUADRICEPS), List.of());
+        CatalogExercise curl = exercise("curl", CatalogExercise.Dose.REPS, List.of(Muscle.BICEPS), List.of());
+        WorkoutExerciseLog legs = done("Leg extension", "25", "15");
+        WorkoutExerciseLog arms = done("Curl", "10", "14");
+        for (int more = 0; more < 3; more++) {
+            legs.addSet(UUID.randomUUID(), "25", new BigDecimal("15"), (short) 30).toggle();
+            arms.addSet(UUID.randomUUID(), "10", new BigDecimal("14"), (short) 90).toggle();
+        }
+        Map<String, CatalogExercise> known = Map.of("Leg extension", extension, "Curl", curl);
+        // The best: 60 kg for 10, a strength of 80; a set of 25 at 15 kg is 27.5, worth .5 + .5 × 27.5 / 80 = .67.
+        Map<String, Double> bests = Map.of(ExerciseKey.slot(legs.key().value(), false, true), 80.0);
+
+        MuscleMap measured = MuscleWork.of(List.of(legs, arms), e -> Optional.ofNullable(known.get(e.getExerciseName())),
+                e -> Map.of(), List.of(), b -> Optional.empty(), null, false, bests).orElseThrow();
+
+        assertThat(measured.groups()).extracting(MuscleMap.Group::muscle).containsExactly(Muscle.BICEPS, Muscle.QUADRICEPS);
+        assertThat(measured.groups()).extracting(MuscleMap.Group::percent).as("4 serie contro 4 × 0,67").containsExactly(60, 40);
+        assertThat(measured.group(Muscle.QUADRICEPS).kg()).as("il volume resta quello sollevato").isEqualTo(1500L);
+        assertThat(map(List.of(legs, arms), known, null).orElseThrow().groups()).extracting(MuscleMap.Group::percent)
+                .as("senza storico l'allenamento si misura su sé stesso: quattro serie e quattro serie").containsExactly(50, 50);
     }
 
     @Test
-    @DisplayName("con Gamba singola il lavoro conta due volte")
-    void singleLimbCountsTwice() {
+    @DisplayName("con Gamba singola i chili contano due volte, e la serie una")
+    void singleLimbLiftsTwiceAndIsOneSet() {
         WorkoutExerciseLog lunge = done("Squat", "10", "16");
         lunge.singleLimb(true);
 
-        assertThat(map(List.of(lunge), Map.of("Squat", SQUAT), null).orElseThrow().totalKg()).isEqualTo(320);
+        MuscleMap map = map(List.of(lunge, done("Crunch", "20", null)), Map.of("Squat", SQUAT, "Crunch", CRUNCH), null)
+                .orElseThrow();
+
+        assertThat(map.totalKg()).isEqualTo(320);
+        assertThat(map.group(Muscle.ABDOMINALS).percent()).as("una serie di crunch e una di affondi").isEqualTo(50);
+        assertThat(map.group(Muscle.QUADRICEPS).percent()).isEqualTo(33);
     }
 
     @Test
@@ -154,8 +193,8 @@ class MuscleWorkTest {
 
     /**
      * CrossFit by its blocks (13/12, Luca: «muscoli anche su CrossFit»): a ticked set of a block that names an exercise of the
-     * catalogue lifts its planned reps × kg, the body weight without a load, once per round of an AMRAP; a block without reps,
-     * or not ticked, lifts nothing.
+     * catalogue counts one and lifts its planned reps × kg, the body weight without a load, once per round of an AMRAP; a
+     * block without reps, or not ticked, counts and lifts nothing.
      */
     @Test
     @DisplayName("un WOD lavora sui muscoli dei suoi blocchi del catalogo, giri compresi")
@@ -174,6 +213,7 @@ class MuscleWorkTest {
         assertThat(map.totalKg()).as("10 × 40, e 20 × 75 per tre giri").isEqualTo(400 + 4500);
         assertThat(map.groups()).extracting(MuscleMap.Group::muscle)
                 .containsExactly(Muscle.ABDOMINALS, Muscle.QUADRICEPS, Muscle.GLUTES);
+        assertThat(map.groups()).extracting(MuscleMap.Group::percent).as("tre giri contro una serie").containsExactly(75, 17, 8);
         assertThat(MuscleWork.of(List.of(), e -> Optional.empty(), e -> Map.of(), List.of(thrusters),
                 b -> Optional.empty(), null, false)).as("un blocco senza esercizio del catalogo non porta niente").isEmpty();
     }
@@ -192,26 +232,26 @@ class MuscleWorkTest {
     }
 
     @Test
-    @DisplayName("una scheda salvata fatta tutta: ogni serie conta le sue ripetizioni previste, come un allenamento")
+    @DisplayName("una scheda salvata fatta tutta: ogni serie prevista conta una, come un allenamento al proprio meglio")
     void aSavedCardDoneWhole() {
-        // 4 x 6 squat = 24 reps shared as 2:1 (quads 16, glutes 8), 3 x 20 crunch = 60 (abs); the plank is in seconds.
+        // 4 sets of squat shared as 2:1 (quads 2.67, glutes 1.33), 3 sets of crunch (abs); the plank is in seconds.
         MuscleMap map = planMap(List.of(planned("Squat", 4, "6", null, false), planned("Crunch", 3, "20", null, false),
                 planned("Plank", 3, "40", null, false)), Map.of("Squat", SQUAT, "Crunch", CRUNCH, "Plank", PLANK))
                 .orElseThrow();
 
         assertThat(map.groups()).extracting(MuscleMap.Group::muscle)
                 .containsExactly(Muscle.ABDOMINALS, Muscle.QUADRICEPS, Muscle.GLUTES);
-        assertThat(map.groups()).extracting(MuscleMap.Group::percent).containsExactly(71, 19, 10);
+        assertThat(map.groups()).extracting(MuscleMap.Group::percent).containsExactly(43, 38, 19);
         assertThat(map.groups().get(0).colour()).as("il più lavorato è rosso").isEqualTo("#e81c24");
     }
 
     @Test
-    @DisplayName("una scheda: un lato alla volta conta doppio, «8-10» conta 8, e un esercizio scritto a mano lavora il suo gruppo")
+    @DisplayName("una scheda: un lato alla volta è una serie, «8-10» è una serie, e un esercizio scritto a mano lavora il suo gruppo")
     void aSavedCardCountsLikeAWorkout() {
         MuscleMap map = planMap(List.of(planned("Squat bulgaro", 2, "8-10", null, true),
-                planned("Il mio esercizio", 2, "16", "BICEPS", false)), Map.of("Squat bulgaro", SQUAT)).orElseThrow();
+                planned("Il mio esercizio", 2, "30", "BICEPS", false)), Map.of("Squat bulgaro", SQUAT)).orElseThrow();
 
-        // squat 2 x 8 x 2 sides = 32 reps shared 2:1 (quads 21.3, glutes 10.7); hand-written 2 x 16 = 32 on the biceps.
+        // squat: 2 sets shared 2:1 (quads 1.33, glutes .67), whatever the sides; hand-written: 2 sets on the biceps.
         assertThat(map.group(Muscle.BICEPS).percent()).isEqualTo(50);
         assertThat(map.group(Muscle.QUADRICEPS).percent()).isEqualTo(33);
         assertThat(map.group(Muscle.GLUTES).percent()).isEqualTo(17);
@@ -224,12 +264,12 @@ class MuscleWorkTest {
                 Map.of("Plank", PLANK))).isEmpty();
     }
 
-    /** 22/12: the recovery figure counts sets, not reps or kilos. */
+    /** 22/12: the recovery figure counts sets; since 23/12 each is worth what it is against the athlete's best. */
     @Test
     @DisplayName("le serie di un gruppo: una intera sul muscolo principale, mezza su chi aiuta, e solo quelle spuntate")
     void theSetsOfEachGroup() {
         WorkoutExerciseLog squat = done("Squat", "10", "60");
-        squat.addSet(UUID.randomUUID(), "8", new BigDecimal("70"), (short) 90).toggle();
+        squat.addSet(UUID.randomUUID(), "10", new BigDecimal("60"), (short) 90).toggle();
         squat.addSet(UUID.randomUUID(), "8", new BigDecimal("70"), (short) 90);
         done("Plank", "60", null);
         ExerciseCatalog catalog = org.mockito.Mockito.mock(ExerciseCatalog.class);
@@ -237,7 +277,12 @@ class MuscleWorkTest {
         org.mockito.Mockito.when(catalog.recognised("Squat")).thenReturn(Optional.of(SQUAT));
         org.mockito.Mockito.when(catalog.recognised("Plank")).thenReturn(Optional.of(PLANK));
 
-        assertThat(new MuscleWork(null, null, null, catalog).sets(session)).as("due serie fatte, la terza no, il plank a secondi no")
+        MuscleWork work = new MuscleWork(null, null, null, catalog, null);
+        assertThat(work.sets(session, Map.of())).as("due serie fatte, la terza no, il plank a secondi no")
                 .isEqualTo(Map.of(Muscle.QUADRICEPS, 2.0, Muscle.GLUTES, 1.0));
+        // Against a best of 160 the two sets of 10 at 60 kg (a strength of 80) are worth three quarters each.
+        assertThat(work.sets(session, Map.of(ExerciseKey.slot(squat.key().value(), false, true), 160.0)))
+                .as("contro un meglio doppio ogni serie vale tre quarti")
+                .isEqualTo(Map.of(Muscle.QUADRICEPS, 1.5, Muscle.GLUTES, 0.75));
     }
 }

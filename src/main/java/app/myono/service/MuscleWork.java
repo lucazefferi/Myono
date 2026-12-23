@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import app.myono.dto.CatalogExercise;
+import app.myono.dto.ExerciseKey;
 import app.myono.dto.MuscleMap;
 import app.myono.model.Sex;
 import app.myono.model.SportType;
@@ -24,6 +25,7 @@ import app.myono.model.WorkoutBlockRep;
 import app.myono.model.WorkoutExerciseLog;
 import app.myono.model.WorkoutSetLog;
 import app.myono.repository.ActivitySourceRepository;
+import app.myono.repository.GymRecordRepository;
 import app.myono.repository.UserAccountRepository;
 import app.myono.repository.WorkoutSessionRepository;
 
@@ -31,21 +33,22 @@ import app.myono.repository.WorkoutSessionRepository;
  * «Muscoli al lavoro» of a gym workout (10/12, Davide: «una silhouette umana [...] con evidenziati i gruppi muscolari che hanno
  * lavorato»).
  *
- * <p>The share and the colour of a group are its reps over the workout's reps (16/12, Luca: «il colore delle zone muscolari più
- * o meno lavorate in base al numero di serie e ripetizioni totali non sul peso»: with heavy presses and light BFR work the chest
- * was red and the rest looked idle). Until 16/12 they were its share of the tonnage. Every ticked set counts its reps, twice
- * with «Gamba singola» or «Braccio singolo»; the reps go to the exercise's muscles in the catalogue, the main ones full and the
- * helping ones half, so the shares add up to the whole; red is the group with most reps. The kg of each group and the tonnage
- * stay beside it: reps × kg, the body weight without a load. An hand-written exercise works the group the athlete chose for it
- * from the list of the card, full; without a choice on the exercise of the catalogue its name is
+ * <p>The share and the colour of a group are its sets over the workout's sets, each set worth from a half to one by how close
+ * it came to the athlete's best in that exercise ({@link SetEffort}; 23/12, Luca: «trovare un modo algoritmico per mettere in
+ * correlazione ripetizioni, serie e carico»). By reps alone (16/12) a leg extension with many reps at a very low weight made
+ * the quadriceps 30% of a workout of arms; by tonnage (until 16/12) heavy presses made the chest red and the rest idle. A set
+ * done one side at a time is one set. The sets go to the exercise's muscles in the catalogue, the main ones full and the
+ * helping ones half, so the shares add up to the whole; red is the group with most. The kg of each group and the volume stay
+ * beside it: reps × kg, twice one side at a time, the body weight without a load. An hand-written exercise works the group the
+ * athlete chose for it from the list of the card, full; without a choice on the exercise of the catalogue its name is
  * ({@link ExerciseCatalog#recognised}); with neither it works nothing. Java only, no model. One counted in seconds or metres
  * (a plank, a sled) is left out.
  *
  * <p>A CrossFit workout (13/12, Luca: «muscoli anche su CrossFit») works by its blocks that name an exercise of the catalogue:
- * every ticked set of the block counts its planned reps (and reps × kg for the tonnage), once per round of an AMRAP. A block
- * without reps (a run, a row for time) works nothing, like a plank.
+ * every ticked set of the block counts one, once per round of an AMRAP (and its planned reps × kg for the volume). A block
+ * without reps (a run, a row for time) works nothing, like a plank. A saved card counts every planned set as one.
  *
- * <p>No call to the model and one read of the workout, with the athlete inside the query.
+ * <p>No call to the model; one read of the workout and one of the athlete's bests, with the athlete inside the queries.
  */
 @Service
 public class MuscleWork {
@@ -66,13 +69,31 @@ public class MuscleWork {
     private final UserAccountRepository users;
     private final ActivitySourceRepository sources;
     private final ExerciseCatalog catalog;
+    private final GymRecordRepository records;
 
     public MuscleWork(WorkoutSessionRepository sessions, UserAccountRepository users, ActivitySourceRepository sources,
-            ExerciseCatalog catalog) {
+            ExerciseCatalog catalog, GymRecordRepository records) {
         this.sessions = sessions;
         this.users = users;
         this.sources = sources;
         this.catalog = catalog;
+        this.records = records;
+    }
+
+    /**
+     * The athlete's strongest sets a workout is measured against, by {@link ExerciseKey#slot}: those of the 180 days before
+     * the first of these workouts, up to the last of them. Empty without workouts.
+     */
+    @Transactional(readOnly = true)
+    public Map<String, Double> bests(UUID userId, java.util.Collection<app.myono.model.WorkoutSession> workouts) {
+        java.util.Optional<java.time.Instant> first = workouts.stream().map(app.myono.model.WorkoutSession::getStartedAt)
+                .filter(java.util.Objects::nonNull).min(java.util.Comparator.naturalOrder());
+        java.util.Optional<java.time.Instant> last = workouts.stream().map(app.myono.model.WorkoutSession::getStartedAt)
+                .filter(java.util.Objects::nonNull).max(java.util.Comparator.naturalOrder());
+        if (first.isEmpty() || last.isEmpty()) {
+            return Map.of();
+        }
+        return records.bestSets(userId, first.get().minus(SetEffort.LOOK_BACK), last.get().plusSeconds(1));
     }
 
     /** The map of a gym workout of this athlete, or empty when nothing in it can be placed on a muscle. */
@@ -82,7 +103,7 @@ public class MuscleWork {
         BigDecimal body = athlete.map(UserAccount::getWeightKg).orElse(null);
         boolean female = athlete.map(UserAccount::getSex).orElse(null) == Sex.FEMALE;
         return sessions.findByIdAndUserId(sessionId, userId).flatMap(session -> of(session.getExercises(), this::exerciseOf,
-                MuscleWork::chosen, session.getBlocks(), this::blockExercise, body, female));
+                MuscleWork::chosen, session.getBlocks(), this::blockExercise, body, female, bests(userId, List.of(session))));
     }
 
     /**
@@ -98,38 +119,74 @@ public class MuscleWork {
             return Map.of();
         }
         Map<UUID, MuscleMap> maps = new java.util.HashMap<>();
-        for (app.myono.model.WorkoutSession session : sessions.findByUserIdAndIdIn(userId, sessionIds)) {
+        List<app.myono.model.WorkoutSession> workouts = sessions.findByUserIdAndIdIn(userId, sessionIds);
+        Map<String, Double> bests = bests(userId, workouts);
+        for (app.myono.model.WorkoutSession session : workouts) {
             of(session.getExercises(), this::exerciseOf, MuscleWork::chosen, session.getBlocks(), this::blockExercise, bodyKg,
-                    female).ifPresent(map -> maps.put(session.getId(), map));
+                    female, bests).ifPresent(map -> maps.put(session.getId(), map));
         }
         return maps;
     }
 
     /**
-     * How many sets each group did in a workout (22/12, the recovery figure of {@link MuscleRecovery}): every ticked set counts
-     * one on the main muscles and half on the helping ones, once for a set done one side at a time, and once per round of an
-     * AMRAP. The same exercises as the map: one counted in seconds or metres, or that nothing places, is left out.
+     * How many sets each group did in a workout (22/12, the recovery figure of {@link MuscleRecovery}), by the rule of the map:
+     * every ticked set is worth from a half to one against {@code bests} ({@link SetEffort}), on the main muscles full and on
+     * the helping ones half, once for a set done one side at a time, and once per round of an AMRAP. The same exercises as
+     * the map: one counted in seconds or metres, or that nothing places, is left out.
      */
-    Map<CatalogExercise.Muscle, Double> sets(app.myono.model.WorkoutSession session) {
+    Map<CatalogExercise.Muscle, Double> sets(app.myono.model.WorkoutSession session, Map<String, Double> bests) {
         Map<CatalogExercise.Muscle, Double> sets = new EnumMap<>(CatalogExercise.Muscle.class);
-        for (WorkoutBlockLog block : session.getBlocks()) {
-            blockExercise(block).filter(found -> found.dose() == CatalogExercise.Dose.REPS).ifPresent(found -> {
-                double done = block.getReps().stream().filter(rep -> rep.isCompleted() && reps(rep) > 0)
-                        .mapToDouble(rep -> rep.getRounds() == null || rep.getRounds() <= 0 ? 1 : rep.getRounds()).sum();
-                weights(found).forEach((muscle, weight) -> sets.merge(muscle, weight * done, Double::sum));
-            });
+        work(session.getExercises(), this::exerciseOf, MuscleWork::chosen, session.getBlocks(), this::blockExercise, bests,
+                null, (weights, done, lifted) -> weights.forEach((muscle, weight) -> sets.merge(muscle, weight * done, Double::sum)));
+        sets.values().removeIf(count -> count <= 0);
+        return sets;
+    }
+
+    /** What an exercise or a block did: the muscles it works, the sets it counts for and the kg it lifted. */
+    @FunctionalInterface
+    private interface Worked {
+        void accept(Map<CatalogExercise.Muscle, Double> weights, double sets, double lifted);
+    }
+
+    /**
+     * Every exercise and every block of a workout that can be placed on a muscle, with the sets it counts for and the kg it
+     * lifted: one walk for the map and for the sets of the recovery figure.
+     */
+    private static void work(List<WorkoutExerciseLog> exercises,
+            Function<WorkoutExerciseLog, Optional<CatalogExercise>> lookup,
+            Function<WorkoutExerciseLog, Map<CatalogExercise.Muscle, Double>> unknown, List<WorkoutBlockLog> blocks,
+            Function<WorkoutBlockLog, Optional<CatalogExercise>> blockLookup, Map<String, Double> bests, BigDecimal bodyKg,
+            Worked worked) {
+        for (WorkoutBlockLog block : blocks) {
+            Optional<CatalogExercise> found = blockLookup.apply(block);
+            if (found.isEmpty() || found.get().dose() != CatalogExercise.Dose.REPS) {
+                continue;
+            }
+            double lifted = 0;
+            double done = 0;
+            for (WorkoutBlockRep rep : block.getReps()) {
+                if (rep.isCompleted() && reps(rep) > 0) {
+                    lifted += lifted(rep, bodyKg);
+                    done += rep.getRounds() == null || rep.getRounds() <= 0 ? 1 : rep.getRounds();
+                }
+            }
+            worked.accept(weights(found.get()), done, lifted);
         }
-        for (WorkoutExerciseLog exercise : session.getExercises()) {
-            Optional<CatalogExercise> found = exerciseOf(exercise);
+        for (WorkoutExerciseLog exercise : exercises) {
+            Optional<CatalogExercise> found = lookup.apply(exercise);
             if (found.isPresent() && found.get().dose() != CatalogExercise.Dose.REPS) {
                 continue;
             }
-            long done = exercise.getSets().stream().filter(set -> set.isCompleted() && reps(set) > 0).count();
-            (found.isPresent() ? weights(found.get()) : chosen(exercise))
-                    .forEach((muscle, weight) -> sets.merge(muscle, weight * done, Double::sum));
+            double lifted = 0;
+            int sides = exercise.isSingleLimb() ? 2 : 1;
+            for (WorkoutSetLog set : exercise.getSets()) {
+                if (set.isCompleted()) {
+                    lifted += lifted(set, bodyKg) * sides;
+                }
+            }
+            worked.accept(found.isPresent() ? weights(found.get()) : unknown.apply(exercise),
+                    SetEffort.sets(exercise, bests, MuscleWork::reps), lifted);
         }
-        sets.values().removeIf(count -> count <= 0);
-        return sets;
     }
 
     /**
@@ -229,7 +286,7 @@ public class MuscleWork {
     }
 
     /**
-     * The same, with the blocks of a CrossFit workout.
+     * The same, with the blocks of a CrossFit workout, measured against the workout itself.
      *
      * @param blockLookup the exercise of the catalogue a block names; empty leaves the block out
      */
@@ -237,49 +294,32 @@ public class MuscleWork {
             Function<WorkoutExerciseLog, Optional<CatalogExercise>> lookup,
             Function<WorkoutExerciseLog, Map<CatalogExercise.Muscle, Double>> unknown, List<WorkoutBlockLog> blocks,
             Function<WorkoutBlockLog, Optional<CatalogExercise>> blockLookup, BigDecimal bodyKg, boolean female) {
+        return of(exercises, lookup, unknown, blocks, blockLookup, bodyKg, female, Map.of());
+    }
+
+    /**
+     * The same, measured against the athlete's bests too.
+     *
+     * @param bests the strongest set of each exercise by {@link ExerciseKey#slot}; one that is missing is the workout's own
+     */
+    static Optional<MuscleMap> of(List<WorkoutExerciseLog> exercises,
+            Function<WorkoutExerciseLog, Optional<CatalogExercise>> lookup,
+            Function<WorkoutExerciseLog, Map<CatalogExercise.Muscle, Double>> unknown, List<WorkoutBlockLog> blocks,
+            Function<WorkoutBlockLog, Optional<CatalogExercise>> blockLookup, BigDecimal bodyKg, boolean female,
+            Map<String, Double> bests) {
         Map<CatalogExercise.Muscle, Double> kg = new EnumMap<>(CatalogExercise.Muscle.class);
-        Map<CatalogExercise.Muscle, Double> reps = new EnumMap<>(CatalogExercise.Muscle.class);
-        for (WorkoutBlockLog block : blocks) {
-            Optional<CatalogExercise> found = blockLookup.apply(block);
-            if (found.isEmpty() || found.get().dose() != CatalogExercise.Dose.REPS) {
-                continue;
-            }
-            double lifted = 0;
-            double done = 0;
-            for (WorkoutBlockRep rep : block.getReps()) {
-                if (rep.isCompleted()) {
-                    lifted += lifted(rep, bodyKg);
-                    done += reps(rep);
-                }
-            }
-            place(kg, weights(found.get()), lifted);
-            place(reps, weights(found.get()), done);
-        }
-        for (WorkoutExerciseLog exercise : exercises) {
-            Optional<CatalogExercise> found = lookup.apply(exercise);
-            if (found.isPresent() && found.get().dose() != CatalogExercise.Dose.REPS) {
-                continue;
-            }
-            Map<CatalogExercise.Muscle, Double> weights = found.isPresent() ? weights(found.get()) : unknown.apply(exercise);
-            double lifted = 0;
-            double done = 0;
-            int sides = exercise.isSingleLimb() ? 2 : 1;
-            for (WorkoutSetLog set : exercise.getSets()) {
-                if (set.isCompleted()) {
-                    lifted += lifted(set, bodyKg) * sides;
-                    done += reps(set) * sides;
-                }
-            }
+        Map<CatalogExercise.Muscle, Double> sets = new EnumMap<>(CatalogExercise.Muscle.class);
+        work(exercises, lookup, unknown, blocks, blockLookup, bests, bodyKg, (weights, done, lifted) -> {
             place(kg, weights, lifted);
-            place(reps, weights, done);
-        }
-        return mapOf(kg, reps, female);
+            place(sets, weights, done);
+        });
+        return mapOf(kg, sets, female);
     }
 
     /**
      * The map of a saved gym card done whole (21/12, Luca: «Ogni scheda memorizzata deve mostrare silouette dei muscoli
-     * allenati facendola tutta»): every set counts its planned reps, twice for one side at a time, by the same rule as a
-     * workout. A hand-written exercise works the group chosen for it; one counted in seconds or metres works nothing.
+     * allenati facendola tutta»): every planned set with reps counts one, as a set of a workout at the athlete's best. A
+     * hand-written exercise works the group chosen for it; one counted in seconds or metres works nothing.
      */
     public Optional<MuscleMap> ofPlan(app.myono.dto.TrainingPlanView plan, boolean female) {
         if (plan == null || plan.exercises() == null) {
@@ -303,7 +343,7 @@ public class MuscleWork {
     static Optional<MuscleMap> ofPlan(List<app.myono.dto.PlanExerciseView> exercises,
             Function<app.myono.dto.PlanExerciseView, Optional<CatalogExercise>> lookup, boolean female) {
         Map<CatalogExercise.Muscle, Double> kg = new EnumMap<>(CatalogExercise.Muscle.class);
-        Map<CatalogExercise.Muscle, Double> reps = new EnumMap<>(CatalogExercise.Muscle.class);
+        Map<CatalogExercise.Muscle, Double> sets = new EnumMap<>(CatalogExercise.Muscle.class);
         for (app.myono.dto.PlanExerciseView exercise : exercises) {
             Optional<CatalogExercise> found = lookup.apply(exercise);
             if (found.isPresent() && found.get().dose() != CatalogExercise.Dose.REPS) {
@@ -316,29 +356,29 @@ public class MuscleWork {
             double done = 0;
             for (app.myono.dto.PlanSetView set : exercise.sets() == null ? List.<app.myono.dto.PlanSetView>of() : exercise.sets()) {
                 int count = leadingReps(set.reps());
-                done += count * sides;
+                done += count > 0 ? 1 : 0;
                 lifted += set.weightKg() == null ? 0 : set.weightKg().doubleValue() * count * sides;
             }
             place(kg, weights, lifted);
-            place(reps, weights, done);
+            place(sets, weights, done);
         }
-        return mapOf(kg, reps, female);
+        return mapOf(kg, sets, female);
     }
 
-    /** The groups by reps, red for the one with most, beside their kg; empty when no rep is placed. */
-    private static Optional<MuscleMap> mapOf(Map<CatalogExercise.Muscle, Double> kg, Map<CatalogExercise.Muscle, Double> reps,
+    /** The groups by their sets, red for the one with most, beside their kg; empty when no set is placed. */
+    private static Optional<MuscleMap> mapOf(Map<CatalogExercise.Muscle, Double> kg, Map<CatalogExercise.Muscle, Double> sets,
             boolean female) {
-        double allReps = reps.values().stream().mapToDouble(Double::doubleValue).sum();
-        if (allReps <= 0) {
+        double all = sets.values().stream().mapToDouble(Double::doubleValue).sum();
+        if (all <= 0) {
             return Optional.empty();
         }
         double sum = kg.values().stream().mapToDouble(Double::doubleValue).sum();
-        double most = reps.values().stream().mapToDouble(Double::doubleValue).max().orElse(0);
+        double most = sets.values().stream().mapToDouble(Double::doubleValue).max().orElse(0);
         List<MuscleMap.Group> groups = new ArrayList<>();
-        reps.entrySet().stream()
+        sets.entrySet().stream()
                 .sorted(Map.Entry.<CatalogExercise.Muscle, Double>comparingByValue().reversed())
                 .forEach(entry -> groups.add(new MuscleMap.Group(entry.getKey(), Math.round(kg.getOrDefault(entry.getKey(), 0.0)),
-                        (int) Math.round(entry.getValue() * 100 / allReps), MuscleMap.colour(entry.getValue(), most))));
+                        (int) Math.round(entry.getValue() * 100 / all), MuscleMap.colour(entry.getValue(), most))));
         return Optional.of(new MuscleMap(female, Math.round(sum), groups));
     }
 
