@@ -7875,6 +7875,52 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
 .session-single.is-on { border-color: var(--accent); }
 .session-single > .session-single-box { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--accent); }
 .session-single > small { margin-left: auto; color: var(--mut); font-size: 12.5px; white-space: nowrap; }
+/* «Imposta una variante» (23/12): the command is a row like «Braccio singolo», with the «?» at its right. The «?» is laid
+   over the corner of the row and not beside it, so the box that opens under the command is as wide as the card. */
+.session-variant { position: relative; margin: 0 0 16px; }
+.session-variant-open {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-right: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  font-size: 15px;
+  list-style: none;
+  cursor: pointer;
+}
+.session-variant-open::-webkit-details-marker { display: none; }
+.session-variant-open.is-on,
+.session-variant-set[open] > .session-variant-open { border-color: var(--accent); }
+.session-variant-open > .ico { width: 16px; height: 16px; flex: none; color: var(--accent-text); }
+.session-variant-open > span { min-width: 0; overflow-wrap: anywhere; }
+.session-variant-open > small { margin-left: auto; color: var(--mut); font-size: 12.5px; white-space: nowrap; }
+.session-variant-why { position: absolute; top: 0; right: 0; flex: none; }
+.session-variant-why > summary { justify-content: center; width: 32px; min-height: 44px; }
+.session-variant-box { margin-top: 8px; padding: 16px; border: 1px solid var(--accent-line); border-radius: 16px; }
+.session-variant-label { display: block; margin: 0 0 8px; }
+.session-variant-field { display: flex; align-items: center; gap: 8px; }
+.session-variant-field > input { flex: 1 1 0; min-width: 0; }
+.session-variant-field > .btn { flex: none; width: auto; min-height: 48px; padding: 0 16px; }
+.session-variant-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.session-variant-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.session-variant-chip.is-none { color: var(--mut); }
+/* The variant under the name of the exercise: a line of its own in the accent, smaller than the name. */
+.session-exercise-variant { flex: 0 0 100%; font-size: 15px; line-height: 1.2; font-weight: 400; color: var(--accent-text); }
 /* Le etichette dei moduli della carta sono occhielli maiuscoli (RIP, KG, NOTA): queste due sono caselle da leggere. */
 .session-exercise label.session-single,
 .session-exercise label.session-keep-note {

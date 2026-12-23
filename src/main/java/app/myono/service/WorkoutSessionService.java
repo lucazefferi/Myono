@@ -1212,6 +1212,41 @@ public class WorkoutSessionService {
         });
     }
 
+    /** How many variants of one exercise a card offers as chips, and how many rows are read to find them. */
+    static final int VARIANT_CHIPS = 6;
+    private static final int VARIANTS_READ = 200;
+
+    /**
+     * The variants the athlete already used for each exercise of this workout, the most recent first, without the one the
+     * exercise has now: the chips of «Imposta una variante». By exercise of the workout; one without any is not there.
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, List<String>> variantsUsed(UUID userId, UUID sessionId) {
+        return sessions.findByIdAndUserId(sessionId, userId).map(session -> {
+            Map<app.myono.dto.ExerciseKey, List<String>> byExercise = new java.util.HashMap<>();
+            for (app.myono.dto.UsedVariant used : sessions.variantsUsed(userId, PageRequest.of(0, VARIANTS_READ))) {
+                List<String> names = byExercise.computeIfAbsent(used.exercise(), key -> new ArrayList<>());
+                String how = app.myono.model.ExerciseVariant.key(used.variant());
+                if (names.size() < VARIANT_CHIPS
+                        && names.stream().noneMatch(name -> app.myono.model.ExerciseVariant.key(name).equals(how))) {
+                    names.add(used.variant());
+                }
+            }
+            Map<UUID, List<String>> chips = new java.util.HashMap<>();
+            for (WorkoutExerciseLog exercise : session.getExercises()) {
+                String now = app.myono.model.ExerciseVariant.key(exercise.getVariant());
+                List<String> names = byExercise
+                        .getOrDefault(app.myono.dto.ExerciseKey.ofLine(exercise.getCatalogId(), exercise.getExerciseName(), null),
+                                List.of())
+                        .stream().filter(name -> !app.myono.model.ExerciseVariant.key(name).equals(now)).toList();
+                if (!names.isEmpty()) {
+                    chips.put(exercise.getId(), names);
+                }
+            }
+            return Map.copyOf(chips);
+        }).orElseGet(Map::of);
+    }
+
     /**
      * «Imposta una variante» (23/12, Luca: «ogni esercizio ha uno storico diverso per le varianti»): the free text the
      * exercise is done in today, or none. Only on an open exercise. The schedule remembers it like «Braccio singolo», so

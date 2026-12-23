@@ -938,6 +938,9 @@
             <h3 class="session-exercise-name">
 <span class="exercise-order" aria-hidden="true" th:text="#{exercise.order(${exerciseNumber})}">Esercizio 1</span>
                 <span class="session-exercise-label" th:text="${exercise.exerciseName()}">Panca piana</span>
+                <!--/* The variant the exercise is done in today (23/12), under its name: it has a history of its own. */-->
+                <span class="session-exercise-variant" th:if="${exercise.variant() != null}"
+                      th:text="#{session.variant.line(${exercise.variant()})}">variante braccio singolo</span>
                 <!--/* The pen beside the name of an exercise added here (21/12): it opens the field to rename it, which is
                      hidden once the exercise has a name. A tap on it does not fold the card (app.js). */-->
                 <button class="session-rename-open" type="button" data-rename-open
@@ -1129,6 +1132,56 @@
         <!--/* Su un esercizio concluso nessuna delle domande e dei comandi qui sotto: cambierebbero quello che non si
              modifica piu' (21/10). */-->
         <th:block th:unless="${locked}">
+
+        <!--/* «Imposta una variante» (23/12, Luca: «un comando "imposta una variante" che apre box di testo, affianco un ? che
+             apre fumetto che spiega a cosa serve»). The same exercise done another way keeps its photo and takes the name
+             typed here; its loads, records and trend are its own (ExerciseKey). The chips are the variants used before for
+             this exercise, and «Nessuna variante» goes back to the exercise as it is. Outside the form of the sets: each
+             button posts the variant alone, and the card comes back. */-->
+        <div class="session-variant" th:if="${!exercise.leftOut()}"
+             th:with="variantAt=@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/variante'},
+                      usedBefore=${variantsUsed != null ? variantsUsed.get(exercise.id()) : null}">
+            <details class="session-variant-set">
+                <summary class="session-variant-open" th:classappend="${exercise.variant() != null} ? 'is-on'">
+                    <th:block th:replace="~{fragments/icons :: icon('plus')}"></th:block>
+                    <span th:text="${exercise.variant() != null} ? #{session.variant.is(${exercise.variant()})} : #{session.variant.open}">Imposta una variante</span>
+                    <small th:if="${exercise.variant() != null}" th:text="#{session.variant.change}">Cambia</small>
+                </summary>
+                <div class="session-variant-box">
+                    <form method="post" th:action="${variantAt}" th:hx-post="${variantAt}"
+                          th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML">
+                        <label class="session-variant-label" th:for="'session-variant-' + ${exercise.id()}"
+                               th:text="#{session.variant.name}">Nome della variante</label>
+                        <div class="session-variant-field">
+                            <input type="text" name="variant" autocomplete="off" enterkeyhint="done"
+                                   th:id="'session-variant-' + ${exercise.id()}"
+                                   th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_VARIANT}"
+                                   th:value="${exercise.variant()}" th:placeholder="#{session.variant.placeholder}">
+                            <button class="btn btn-primary" type="submit" th:text="#{session.variant.save}">Imposta</button>
+                        </div>
+                    </form>
+                    <div class="session-variant-chips" th:if="${usedBefore != null or exercise.variant() != null}">
+                        <form method="post" th:each="used : ${usedBefore}" th:action="${variantAt}" th:hx-post="${variantAt}"
+                              th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML">
+                            <input type="hidden" name="variant" th:value="${used}">
+                            <button class="session-variant-chip" type="submit" th:text="${used}">con sbarra</button>
+                        </form>
+                        <form method="post" th:if="${exercise.variant() != null}" th:action="${variantAt}" th:hx-post="${variantAt}"
+                              th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML">
+                            <input type="hidden" name="variant" value="">
+                            <button class="session-variant-chip is-none" type="submit" th:text="#{session.variant.none}">Nessuna variante</button>
+                        </form>
+                    </div>
+                </div>
+            </details>
+            <details class="explain session-variant-why">
+                <summary>
+                    <span class="explain-mark" aria-hidden="true">?</span>
+                    <span class="sr-only" th:text="#{session.variant.what}">A cosa serve una variante</span>
+                </summary>
+                <p class="explain-body" th:text="#{session.variant.help}">Una variante è lo stesso esercizio fatto in un altro modo.</p>
+            </details>
+        </div>
 
         <!--/*
           ---------- la sostituzione dell'ultima volta (19/10) ----------

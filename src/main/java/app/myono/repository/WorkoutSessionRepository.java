@@ -36,6 +36,21 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
 
     Optional<WorkoutSession> findByIdAndUserId(UUID id, UUID userId);
 
+    /**
+     * The variants this athlete gave to exercises, the most recent first, each with its exercise (23/12): the chips of
+     * «Imposta una variante». Grouped by the database; the window is the cap.
+     */
+    @Query("""
+            SELECT new app.myono.dto.UsedVariant(e.catalogId, e.exerciseName, e.variant, MAX(s.startedAt))
+            FROM WorkoutExerciseLog e
+              JOIN e.session s
+            WHERE s.userId = :userId
+              AND e.variant IS NOT NULL
+            GROUP BY e.catalogId, e.exerciseName, e.variant
+            ORDER BY MAX(s.startedAt) DESC, e.variant
+            """)
+    List<app.myono.dto.UsedVariant> variantsUsed(@Param("userId") UUID userId, Pageable window);
+
     /** Several workouts of one athlete at once, for the home's muscle previews: exercises and sets come by @BatchSize. */
     List<WorkoutSession> findByUserIdAndIdIn(UUID userId, java.util.Collection<UUID> ids);
 
