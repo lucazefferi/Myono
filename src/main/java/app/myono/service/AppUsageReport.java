@@ -81,7 +81,7 @@ public class AppUsageReport {
         int period = periodOf(days);
         LocalDate today = LocalDate.now(clock);
         LocalDate since = today.minusDays(period - 1L);
-        // Senza gli admin (25/11, Luca: «Vogliamo vedere cosa fanno gli utenti non i founder e creatori»): le letture con
+        // Senza gli admin (25/11:, Luca: «Vogliamo vedere cosa fanno gli utenti non i founder e creatori»): le letture con
         // l'atleta lasciano fuori i loro account; i contatori anonimi non li hanno contati (FeatureUses.count).
         String[] notCounted = admins.emails().toArray(String[]::new);
         Map<String, Long> counters = usage.usesSince(since);
