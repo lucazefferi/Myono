@@ -64596,7 +64596,9 @@ ridistribuire le modifiche) e i modelli degli aggregatori, che sono un pezzo uni
 credito e di dire che è stato modificato: la frase sta nel piè di pagina, accanto a quella di RepDB, e nell'intestazione di ogni
 file. `tools/body-3d.py` legge la versione leggera del modello e scrive un file per corpo, `static/img/corpo/corpo-3d-*-1.1.0.bin`,
 circa 540 KB l'uno: la superficie, a quale cella del modello appartiene ogni punto, quali celle sono ogni muscolo di Myono, e dove
-sta sulla pelle ogni posto dei pallini. Tutta l'anatomia è lì, e una prova tiene i posti sulle stesse facce della sagoma piatta.
+sta sulla pelle ogni posto dei pallini. Tutta l'anatomia è lì, e una prova tiene i posti sulle stesse facce della sagoma piatta. È un tipo
+di file nuovo per la cartella statica (`.bin`), aggiunto all'elenco di `NoPageIsPublishedFromTheStaticFolderTest`: è pubblico come
+ogni immagine, non contiene niente di un atleta, e il browser non lo apre come pagina.
 
 **Niente libreria.** La pagina di prova usava three.js da una rete di distribuzione. In app non si può (la CSP non apre a nessun
 altro sito) e non serve: un corpo solo e una tavolozza piccola si disegnano con WebGL 2 scritto a mano, in uno script di casa. Una
