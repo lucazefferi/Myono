@@ -162,6 +162,14 @@ public class DashboardController {
         this.phoneHistory = phoneHistory;
     }
 
+    private app.myono.service.HomeNotices homeNotices;
+
+    /** The X on the notices that open over the Home (23/12); null in the tests, and then they stay in the page. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setHomeNotices(app.myono.service.HomeNotices homeNotices) {
+        this.homeNotices = homeNotices;
+    }
+
     private app.myono.service.MuscleRecovery recovery;
 
     /** The silhouette of the recovery, on the Vetro home (22/12). */
@@ -881,6 +889,9 @@ public class DashboardController {
         }
 
         gatherBanners(model);
+        // The notices that ask for something open over the Home until settled, or until the X of today (23/12).
+        model.addAttribute("noticesPop", homeNotices != null && app.myono.service.HomeNotices.asks(model)
+                && !homeNotices.closedToday(user.id(), athlete.now().today()));
         return "dashboard/index";
     }
 
@@ -949,6 +960,18 @@ public class DashboardController {
         heavyLegs.noticeForToday(userId, today, java.time.Instant.now(),
                 org.springframework.context.i18n.LocaleContextHolder.getLocale())
                 .ifPresent(notice -> heavyLegs.noticeSeen(userId, notice, today));
+        return "redirect:/dashboard";
+    }
+
+    /**
+     * The X on the notices open over the Home (23/12, Luca: «mettici una X per chiuderlo ma se non soddisfatto il giorno
+     * dopo torna»): closed for the athlete's day, they stay in the page. A plain form; the athlete is the session's.
+     */
+    @PostMapping("/dashboard/avvisi-chiusi")
+    public String noticesClosed() {
+        if (homeNotices != null) {
+            homeNotices.closeForToday(currentUserProvider.get().id(), athlete.now().today());
+        }
         return "redirect:/dashboard";
     }
 

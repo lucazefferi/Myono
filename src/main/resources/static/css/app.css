@@ -4064,7 +4064,8 @@ body button.keyboard-done.is-android:active { background: #4a5151; }
 .setup-banners > .card { margin-top: 0; }
 /* Sulla home la pila sta dentro la pagina, sotto «Oggi» (06/12): la colonna e il rientro sono già quelli di .app-shell. */
 .app-shell > .setup-banners,
-.today-notices > .setup-banners { max-width: none; margin: 16px 0 0; padding: 0; }
+.today-notices > .setup-banners,
+.notices-pop > .setup-banners { max-width: none; margin: 16px 0 0; padding: 0; }
 .mt-24 { margin-top: 24px; }
 .lang-switch { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 16px; }
 .lang-switch a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
@@ -20507,7 +20508,9 @@ h2.home-section-title {
 .today-notices > :last-child { margin-bottom: 0; }
 /* `.card .card` would strip them to text in the card: they stay cards, as they were under it, like the cards under the week. */
 .today-notices > .card,
-.today-notices > .setup-banners > .card {
+.today-notices > .setup-banners > .card,
+.notices-pop > .card,
+.notices-pop > .setup-banners > .card {
   margin-inline: 0;
   padding: 24px 16px;
   border: 1px solid var(--line);
@@ -20517,7 +20520,9 @@ h2.home-section-title {
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
 }
 .today-notices > .card.nudge-card,
-.today-notices > .setup-banners > .card.nudge-card { border: 1.5px solid var(--accent); }
+.today-notices > .setup-banners > .card.nudge-card,
+.notices-pop > .card.nudge-card,
+.notices-pop > .setup-banners > .card.nudge-card { border: 1.5px solid var(--accent); }
 /* Lo stacco fra le sezioni della home che non hanno un titolo fuori (02/11, Luca: «La card alimentazione deve avere stesso
    distacco che c'è tra alimentazione e attività recenti», e il titolo «Attività recenti» dentro la carta «lasciando invariata
    la distanza dalla scheda sopra»). 69 punti: era la distanza dall'ultima tessera del cibo alla carta, con in mezzo il titolo
@@ -25225,6 +25230,48 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 @keyframes vetro-dial-lit { from { filter: none; } }
 @keyframes vetro-knob-in { from { opacity: 0; } }
 .vetro-left .gauge-state { margin: 8px 0 auto; }
+
+/* THE NOTICES OPEN OVER THE HOME UNTIL SETTLED (23/12, Luca: «che siano fastidiosi finché non vengono risolti così siamo certi
+   che utente li legga, mettici una X per chiuderlo ma se non soddisfatto il giorno dopo torna»). The cards of the page, in
+   their place: the server adds is-pop and they are drawn over everything, bars included, on a veil; the page under them
+   does not scroll. The X is the form of the head. In both styles, and with no script. Closed, the wrapper draws nothing and
+   its cards are the cards of «Oggi», as before it. */
+.notices-pop { display: contents; }
+/* Above the bars: the page, the track and the section are stacking contexts under them (2, 7 and 1 against the 30 of the bar). */
+body:has(.notices-pop.is-pop) main.app-shell,
+.home-track:has(.notices-pop.is-pop),
+.home-section:has(.notices-pop.is-pop) { z-index: 1000; }
+/* In Bento the folder is cut out of «Oggi» with a clip-path, which cuts what is fixed inside it too: the notices stayed
+   under the tabs. With the id, to pass the rule of the folder. */
+:root[data-style] main[data-home-tab] .home-slide > #sezione-oggi:has(.notices-pop.is-pop) { z-index: 1000; clip-path: none; }
+.notices-pop.is-pop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(var(--safe-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 24px);
+  /* Opaque: on a page this dark even a twentieth of what is under shows, and was read as part of the notices. */
+  background: var(--bg);
+  /* A swipe to the side on them does not turn the sections of the Home. */
+  touch-action: pan-y;
+}
+body:has(.notices-pop.is-pop) { overflow: hidden; }
+/* The page that slides in is a transform, and under a transform «fixed» is measured on the page, not on the screen. */
+body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
+/* Centred when they fit, from the top when they do not: the margins give way, a centred overflow would cut the head. */
+.notices-pop.is-pop > * { flex: none; width: 100%; max-width: 480px; margin: 0 auto; }
+.notices-pop.is-pop > :first-child { margin-top: auto; }
+.notices-pop.is-pop > :last-child { margin-bottom: auto; }
+.notices-pop.is-pop > .setup-banners { display: grid; gap: 16px; }
+.notices-pop.is-pop > .card,
+.notices-pop.is-pop > .setup-banners > .card { margin-top: 0; margin-bottom: 0; }
+.notices-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.notices-pop-title { margin: 0; font-size: 24px; font-weight: 500; line-height: 32px; color: var(--ink); }
+.notices-pop-head > .orb-x { flex: none; width: 44px; height: 44px; }
 
 /* The alarm by the ring (23/12, Luca: «Gli avvisi devono essere più evidenti, mettine uno tipo allarme in home vicino anello»):
    on the upper right of the dial, above the button that opens the sheet of the condition; a ring leaves it, like a siren. */

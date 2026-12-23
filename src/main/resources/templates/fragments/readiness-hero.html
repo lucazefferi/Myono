@@ -353,7 +353,8 @@
     */-->
     <!--/* «Come va?», un dolore alla volta (fragments/pain-ask): risposto uno, la carta diventa il prossimo senza lasciare
          la home, e dopo l'ultimo si va in chat con il quadro (PainRoundController, 15/10). */-->
-    <th:block th:if="${painAsk != null}">
+    <!--/* While the notices are open over the Home the pain is asked there, first (dashboard/index, .notices-pop). */-->
+    <th:block th:if="${painAsk != null and noticesPop != true}">
         <section th:replace="~{fragments/pain-ask :: painAsk}"></section>
     </th:block>
 
