@@ -19,9 +19,11 @@ import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import app.myono.dto.CatalogExercise;
 import app.myono.dto.GymBrief;
 import app.myono.dto.GymCard;
 import app.myono.dto.GymDraft;
+import app.myono.model.SportType;
 import app.myono.model.SupportedLanguage;
 import app.myono.service.GymCardCheck.Fault;
 import app.myono.service.GymCardCheck.Reading;
@@ -46,6 +48,9 @@ import app.myono.service.GymCardCheck.Reading;
  *   <li>Java controlla ({@link GymCardCheck}); per un esercizio che non va richiama il coach e gli chiede di cambiare
  *       solo quello, dicendo perché, fino a {@link #REPAIRS} volte; quello che non va ancora esce dalla scheda, senza una
  *       parola all'atleta.</li>
+ *   <li>la settimana si tiene insieme (23/12): lo scheletro sceglie gli esercizi di ogni scheda, e il server controlla che
+ *       nessuno torni in due schede, che le gambe di chi corre stiano in due al più, e quello che l'atleta ha detto della
+ *       settimana - con cosa si apre ogni scheda, quante volte va un esercizio, per una zona solo quelli.</li>
  *   <li>gli esercizi che l'atleta ha chiesto ci sono per forza (04/12): il coach dice quali ha letto ({@code wanted}),
  *       quelli che mancano gli si chiede di metterli, e se ancora mancano li mette Java ({@link GymCardCheck}).</li>
  * </ol>
@@ -77,7 +82,7 @@ public class GymDesigner {
      * legge e crea le schede su ragionamento alto»; dal 05/12 al livello di {@link #CARDS_REASONING}): sotto, la chiamata va
      * senza ragionamento ({@code ModelParameters}).
      */
-    private static final int MAX_REPAIR_TOKENS = 600;
+    private static final int MAX_REPAIR_TOKENS = 1000;
 
     /**
      * Il livello di ragionamento delle schede quando la proprietà manca: medio (05/12). Alto dal 04/12, ma il ragionamento
@@ -100,10 +105,10 @@ public class GymDesigner {
     static final String SKELETON_REASONING = "low";
 
     /**
-     * Lo scheletro della settimana in parallelo ({@link #inParallel}): nomi, giorni, una frase per scheda e la lettura
-     * delle parole; sette schede stanno in poche centinaia di token.
+     * The skeleton of the week ({@link #inParallel}): names, days, a sentence and the exercises of every card (23/12), and how
+     * the words were read. Seven cards of seven exercises are about 1,200 tokens.
      */
-    static final int MAX_SKELETON_TOKENS = 1500;
+    static final int MAX_SKELETON_TOKENS = 2500;
 
     /** Un gruppo di al più due schede ({@link #groupsOf}): la metà di quello che serve a sette. */
     static final int MAX_PART_TOKENS = 3000;
@@ -122,7 +127,7 @@ public class GymDesigner {
     static final int REPAIRS = 2;
 
     /** Quanti esercizi si chiede di cambiare in una volta: quelli che stanno in {@link #MAX_REPAIR_TOKENS}. */
-    static final int MOST_REPAIRED_AT_ONCE = 6;
+    static final int MOST_REPAIRED_AT_ONCE = 10;
 
 
     private static final String SURFACE = "gym designer";
@@ -277,7 +282,8 @@ public class GymDesigner {
         if (allowed.expert()) {
             athlete.append(EXPERT_FIRST);
         }
-        GymMethod method = methodFor(userId, brief);
+        Set<SportType> sports = sportsBeside(userId, brief);
+        GymMethod method = methodFor(userId, brief, sports);
         athlete.append(method.promptLine());
         long started = System.nanoTime();
         boolean halves = brief.cards() <= 1 && fresh && singleInParts;
@@ -304,6 +310,8 @@ public class GymDesigner {
             if (!brief.onlyPicked()) {
                 reading = check.withNamed(reading, named, allowed);
             }
+            reading = reading.in(new GymCardCheck.WeekRules(sports.stream().anyMatch(GymMethod.OF_THE_LEGS::contains),
+                    method.repeats()));
         }
         // Meno schede di quelle chieste non sono una proposta: quattro sedute con tre schede lasciano un giorno vuoto.
         if (reading == null || reading.sheets().size() != brief.cards()) {
@@ -311,11 +319,14 @@ public class GymDesigner {
         }
         for (int round = 0; round < REPAIRS; round++) {
             List<Fault> faults = check.faults(reading, allowed);
-            if (faults.isEmpty()) {
+            // Only repeats are left, or nothing: the server changes them by itself, without another call and its wait.
+            if (faults.stream().allMatch(fault -> fault.reason().mayStay())) {
                 break;
             }
-            // Pochi per volta: la risposta ha un tetto di token, e una risposta tagliata non cambia niente.
-            List<Fault> asked = faults.subList(0, Math.min(faults.size(), MOST_REPAIRED_AT_ONCE));
+            // Pochi per volta: la risposta ha un tetto di token, e una risposta tagliata non cambia niente. Prima quelli che
+            // escono dalla scheda, poi quelli che un'altra scheda ha già.
+            List<Fault> asked = faults.stream().sorted(java.util.Comparator.comparing(fault -> fault.reason().mayStay()))
+                    .limit(MOST_REPAIRED_AT_ONCE).toList();
             progress.say("plan.wait.say.repair");
             log.info("Gym cards for user {}: asking to replace {} exercise(s), round {}", userId, asked.size(), round + 1);
             Answer repaired = ask(userId, client, system, repairRequest(reading, asked, request), MAX_REPAIR_TOKENS,
@@ -328,7 +339,7 @@ public class GymDesigner {
         // A card the repairs left short is completed once (18/12): what cannot be used leaves it, and nothing took its place.
         // Only a card that loses exercises: one designed short stays as the coach wrote it.
         if (reading.only().isEmpty()) {
-            List<Fault> left = check.faults(reading, allowed);
+            List<Fault> left = check.faults(reading, allowed).stream().filter(fault -> !fault.reason().mayStay()).toList();
             Map<Integer, Integer> kept = keptPerCard(reading, left);
             if (left.stream().anyMatch(fault -> kept.get(fault.card()) < FEWEST_IN_THE_CARD)) {
                 log.info("Gym cards for user {}: asking to complete the cards left short ({})", userId, kept);
@@ -353,6 +364,7 @@ public class GymDesigner {
             }
             reading = check.withEveryAsked(reading, allowed);
         }
+        reading = check.opened(check.withoutRepeats(reading, allowed), allowed);
         List<GymCard> cards = check.finish(reading, allowed, brief, written);
         if (cards.isEmpty()) {
             return GymDraft.problem("plan.write.error.notUsable");
@@ -361,16 +373,21 @@ public class GymDesigner {
         if (!topicPolicy.passes(said, SURFACE) || !secondCheck.passes(userId, said, SURFACE)) {
             return GymDraft.problem(CoachTopicPolicy.WITHHELD_KEY);
         }
-        return GymDraft.of(cards.stream().map(card -> withWarmUp(card, written)).toList()).withMethod(method);
+        return GymDraft.of(cards.stream().map(card -> withWarmUp(card, allowed, written)).toList()).withMethod(method);
     }
 
     /**
-     * Il riscaldamento in fondo al perché, scritto da Java con una frase fissa: generale, poi due serie leggere del primo
-     * esercizio della scheda - quello vero, dopo i controlli.
+     * The warm-up at the end of the why, written by Java with a fixed sentence: general, then two light sets of the first main
+     * lift of the card - the real one, after the checks. Not of the exercise for the abs that opens it (23/12).
      */
-    private GymCard withWarmUp(GymCard card, SupportedLanguage written) {
+    private GymCard withWarmUp(GymCard card, GymCatalogue.Allowed allowed, SupportedLanguage written) {
+        Map<String, CatalogExercise> known = allowed.byId();
+        String first = card.exercises().stream()
+                .filter(exercise -> known.containsKey(exercise.catalogId())
+                        && known.get(exercise.catalogId()).role() == CatalogExercise.Role.MAIN)
+                .findFirst().orElse(card.exercises().get(0)).name();
         String warmUp = messages.getMessage("plan.fixed.warmUp",
-                new Object[] {GymCardCheck.WARM_UP_MINUTES, card.exercises().get(0).name()}, written.toLocale());
+                new Object[] {GymCardCheck.WARM_UP_MINUTES, first}, written.toLocale());
         String why = card.summary() == null ? warmUp : card.summary() + " " + warmUp;
         return new GymCard(card.name(), card.day(), why, card.exercises());
     }
@@ -462,6 +479,15 @@ public class GymDesigner {
                 AiBudgetGuard.reasoningTokensOf(usage));
     }
 
+    /** What the first step reads in the athlete's words, for the whole week: the calls after it leave it out. */
+    private static final List<String> READ_FROM_THE_WORDS =
+            List.of("unwanted", "wanted", "zones", "asked", "opens", "closed", "times", "different");
+
+    /** The same fields in the shape of the answer, empty: one text for the three answers that carry them. */
+    private static final String READ_FROM_THE_WORDS_JSON = """
+            "unwanted":[],"wanted":[],"zones":[],"asked":{"sets":[],"everySets":null,"restMin":null,"restMax":null},
+             "opens":[],"closed":[],"times":[],"different":false}""";
+
     // ---------- le schede in parallelo ----------
 
     /**
@@ -546,18 +572,23 @@ public class GymDesigner {
         return split;
     }
 
-    /** La richiesta dello scheletro: tutte le scelte della settimana, nessun esercizio. */
+    /**
+     * The request of the skeleton: every choice of the week, the exercises included (23/12). Until then it said only what each
+     * card trains, and the cards, written at the same time by calls that do not see each other, chose the same ones: pulldown,
+     * row and plank in all three, the legs in each.
+     */
     static String skeletonRequest(int count) {
-        return "\nFIRST STEP - PLAN THE WEEK, DO NOT WRITE THE EXERCISES YET. The " + count + " cards will be designed"
-                + " one by one from your plan, so decide here everything that concerns the whole week: the split, each"
-                + " card's name and day (rules 2 and 3), and in \"trains\" what each card trains and how - the muscles,"
-                + " the movement patterns and the fundamentals it carries - in one or two sentences. Put in each card's"
-                + " \"wanted\" the catalogue ids of the exercises the athlete asked for that belong in it (rule 7b), and"
-                + " read their words as rules 7, 7b, 7c and 7d say.\n"
+        return "\nFIRST STEP - PLAN THE WEEK. The " + count + " cards will be written at the same time by coaches who do not see"
+                + " each other, so decide here everything that concerns the whole week: the split, each card's name and day"
+                + " (rules 2 and 3), in \"trains\" what it trains and how, in one sentence, and in \"exercises\" the catalogue"
+                + " ids of ITS exercises, in the order they are done, as many as the rules say for this athlete and this time."
+                + " Choose them looking at the week as a whole: what the athlete asked first (rules 7 to 7h); every muscle group"
+                + " trained; pulling at least as much as pushing; no exercise in two cards unless repeating it is the purpose;"
+                + " the legs in at most two cards when they also run or ride. Put in each card's \"wanted\" the ids of the"
+                + " exercises the athlete asked for that are in it. Do not write sets, repetitions or notes yet.\n"
                 + "ANSWER WITH THIS JSON AND NOTHING ELSE, exactly " + count + " cards in the order they are trained:\n"
-                + "{\"cards\":[{\"name\":\"...\",\"day\":\"MONDAY\",\"trains\":\"...\",\"wanted\":[]}],"
-                + "\"unwanted\":[],\"wanted\":[],\"zones\":[],"
-                + "\"asked\":{\"sets\":[],\"everySets\":null,\"restMin\":null,\"restMax\":null}}\n";
+                + "{\"cards\":[{\"name\":\"...\",\"day\":\"MONDAY\",\"trains\":\"...\",\"exercises\":[],\"wanted\":[]}],\n "
+                + READ_FROM_THE_WORDS_JSON + "\n";
     }
 
     /** Lo scheletro della risposta, o null quando non si legge o non ha esattamente le schede chieste. */
@@ -582,25 +613,40 @@ public class GymDesigner {
             if (!one.path("day").asString("").isBlank()) {
                 text.append(", ").append(one.path("day").asString(""));
             }
-            text.append(": ").append(one.path("trains").asString("")).append('\n');
+            text.append(": ").append(one.path("trains").asString(""));
+            List<String> exercises = idsIn(one.path("exercises"));
+            text.append(exercises.isEmpty() ? "" : " Exercises: " + String.join(", ", exercises)).append('\n');
         }
         List<String> wanted = new ArrayList<>();
         List<String> numbers = new ArrayList<>();
         for (int card : group) {
             numbers.add(String.valueOf(card + 1));
-            cards.get(card).path("wanted").forEach(id -> wanted.add(id.asString("")));
+            wanted.addAll(idsIn(cards.get(card).path("wanted")));
         }
         text.append("\nNOW DESIGN ONLY CARD").append(group.size() > 1 ? "S " : " ").append(String.join(" AND ", numbers))
-                .append(", with the name and day above, training what the plan says - the other cards are designed"
-                        + " elsewhere, so do not use the exercises that belong to them.");
+                .append(", with the name and day above and the exercises the plan gives it, in that order: write their sets,"
+                        + " repetitions, rest, effort and notes. The other cards are written elsewhere at the same time. Change"
+                        + " an exercise only when a rule or the athlete's words forbid it, with one that NO card of the plan"
+                        + " has.");
         if (!wanted.isEmpty()) {
             text.append(" These asked-for exercises go in ").append(group.size() > 1 ? "these cards" : "this card")
                     .append(": ").append(String.join(", ", wanted)).append('.');
         }
         text.append("\nAnswer with the same JSON, with exactly ").append(group.size())
-                .append(" card(s) in \"cards\"; this replaces rule 1. Leave \"unwanted\", \"wanted\", \"zones\" and"
-                        + " \"asked\" out: they are already read.\n");
+                .append(" card(s) in \"cards\"; this replaces rule 1. Leave out ").append(String.join(", ", READ_FROM_THE_WORDS))
+                .append(": they are already read.\n");
         return text.toString();
+    }
+
+    /** The ids of a list of the answer, the ones written as text. */
+    private static List<String> idsIn(JsonNode list) {
+        List<String> ids = new ArrayList<>();
+        list.forEach(id -> {
+            if (!id.asString("").isBlank()) {
+                ids.add(id.asString("").strip());
+            }
+        });
+        return ids;
     }
 
     /**
@@ -635,11 +681,7 @@ public class GymDesigner {
                 cards.add(card);
             }
         }
-        for (String field : List.of("unwanted", "wanted", "zones", "asked")) {
-            if (skeleton.has(field)) {
-                whole.set(field, skeleton.path(field));
-            }
-        }
+        READ_FROM_THE_WORDS.stream().filter(skeleton::has).forEach(field -> whole.set(field, skeleton.path(field)));
         return whole.toString();
     }
 
@@ -735,12 +777,11 @@ public class GymDesigner {
                 + " (not single exercises), in \"exercises\" how many exercises it has - together " + FEWEST_IN_THE_CARD
                 + " to " + MOST_IN_THE_CARD + ", as rule 4 and the rules on how many exercises say for this athlete and"
                 + " this time - and in \"wanted\" the catalogue ids of the exercises the athlete asked for that go in it"
-                + " (rule 7b). Read their words as rules 7, 7b, 7c and 7d say.\n"
+                + " (rule 7b). Read their words as rules 7 to 7h say.\n"
                 + "ANSWER WITH THIS JSON AND NOTHING ELSE:\n"
                 + "{\"cards\":[{\"name\":\"...\",\"day\":\"MONDAY\",\"trains\":\"...\",\"halves\":["
-                + "{\"trains\":\"...\",\"exercises\":4,\"wanted\":[]},{\"trains\":\"...\",\"exercises\":3,\"wanted\":[]}]}],"
-                + "\"unwanted\":[],\"wanted\":[],\"zones\":[],"
-                + "\"asked\":{\"sets\":[],\"everySets\":null,\"restMin\":null,\"restMax\":null}}\n";
+                + "{\"trains\":\"...\",\"exercises\":4,\"wanted\":[]},{\"trains\":\"...\",\"exercises\":3,\"wanted\":[]}]}],\n "
+                + READ_FROM_THE_WORDS_JSON + "\n";
     }
 
     /**
@@ -795,8 +836,8 @@ public class GymDesigner {
                 ? " Write \"why\" for the WHOLE card, both halves, as rule 6 says."
                 : " Leave \"why\" empty: it is written with the first half.");
         text.append("\nAnswer with the same JSON, with exactly 1 card in \"cards\" holding only this half's exercises; this"
-                + " replaces rule 1 and the count of rule 4. Leave \"unwanted\", \"wanted\", \"zones\" and \"asked\" out:"
-                + " they are already read.\n");
+                + " replaces rule 1 and the count of rule 4. Leave out " + String.join(", ", READ_FROM_THE_WORDS)
+                + ": they are already read.\n");
         return text.toString();
     }
 
@@ -834,20 +875,23 @@ public class GymDesigner {
         }
         card.put("why", why);
         card.set("exercises", exercises);
-        for (String field : List.of("unwanted", "wanted", "zones", "asked")) {
-            if (skeleton.has(field)) {
-                whole.set(field, skeleton.path(field));
-            }
-        }
+        READ_FROM_THE_WORDS.stream().filter(skeleton::has).forEach(field -> whole.set(field, skeleton.path(field)));
         return whole.toString();
     }
 
+    /** The sports the athlete trains beside the gym: the ones of their goals and the ones of the plan being written. */
+    private Set<SportType> sportsBeside(UUID userId, GymBrief brief) {
+        Set<SportType> sports = new java.util.HashSet<>(catalogue.sportsOf(userId));
+        brief.beside().forEach(part -> sports.add(part.sport()));
+        return sports;
+    }
+
     /** The method of these cards (21/12): from the gym level, the goal, the minutes, the other sports and the age. */
-    GymMethod methodFor(UUID userId, GymBrief brief) {
+    GymMethod methodFor(UUID userId, GymBrief brief, Set<SportType> sports) {
         java.time.LocalDate born = java.util.Optional.ofNullable(users.getProfile(userId))
                 .map(app.myono.dto.AthleteProfile::birthDate).orElse(null);
         boolean over60 = born != null && !born.plusYears(60).isAfter(clock.today(userId));
-        return GymMethod.of(catalogue.gymBand(userId), brief.focus(), brief.minutes(), catalogue.sportsOf(userId), over60);
+        return GymMethod.of(catalogue.gymBand(userId), brief.focus(), brief.minutes(), sports, over60);
     }
 
     /**
@@ -873,7 +917,8 @@ public class GymDesigner {
 
             {"cards":[{"name":"Spinta","day":"MONDAY","why":"...","exercises":[
                {"id":"Barbell_Bench_Press_-_Medium_Grip","sets":4,"reps":"6-10","rest":150,"rir":2,"note":"..."}]}],
-             "unwanted":[],"wanted":[],"zones":[],"asked":{"sets":[],"everySets":null,"restMin":null,"restMax":null}}
+             "unwanted":[],"wanted":[],"zones":[],"asked":{"sets":[],"everySets":null,"restMin":null,"restMax":null},
+             "opens":[],"closed":[],"times":[],"different":false}
 
             1. CARDS. Exactly as many as the athlete asked, in the order they are trained in the week.
             2. "name": short, what the card trains - "Spinta", "Gambe e core", "Total body A". Never "Giorno 1".
@@ -929,11 +974,27 @@ public class GymDesigner {
                the shortest and the longest rest they want, in seconds ("recupero tra 60 e 90 secondi" is 60 and 90,
                "non più di un minuto" is only restMax 60). null or empty for what they did not say. Use the same numbers
                in the cards: the server applies them anyway.
+            7e. "opens": the parts of the body EVERY card starts with, when they say it ("all'inizio di ogni scheda un esercizio
+               per l'addome" is ["ABS"]), with the words of "zones". The first exercise of every card trains it, whatever order
+               the rules give: the server puts it there.
+            7f. "closed": the parts for which they say WHICH exercises they want and nothing more ("per le gambe una volta a
+               settimana stacchi e una volta leg curl" is ["LEGS","GLUTES"], "per il petto solo panca" is ["CHEST"]). No other
+               exercise trains those parts in any card, not even in a full-body or complete one: the server takes it out. An
+               exercise they just name ("voglio la panca") closes nothing.
+            7g. "times": one entry {"id":"...","times":1} for each exercise they say how many times a week they want ("una
+               volta alla settimana stacchi" is 1, "panca due volte" is 2). It is in that many cards.
+            7h. "different": true when they want the cards different from each other ("tre schede tutte diverse"): then no
+               exercise is in two cards, but one they ask for more than once.
+            7i. "COMPLETE" ("schede complete", "tutti i distretti muscolari") is every muscle group of the week, biceps,
+               triceps, side of the shoulders and core included, also for who trains another sport - and the parts in "closed"
+               only with the exercises they named.
             8. NEVER A WEIGHT anywhere. You do not know what this person lifts today; they choose the load.
             9. Names, notes and "why" in the athlete's language. Ids stay as they are.
             10. Before answering, check: every id is in the catalogue; every exercise in "wanted" is in a card; with
-                "zones", every exercise trains one of them; the numbers in "asked" are in the cards; no card
-                contradicts what the athlete asked; the fundamentals are there unless the athlete listed the exercises
+                "zones", every exercise trains one of them; the numbers in "asked" are in the cards; every card starts as
+                "opens" says, and nothing else trains a part in "closed"; no exercise is in two cards unless it is the
+                purpose; the legs are in at most two cards when they also run or ride; no card contradicts what the
+                athlete asked; the fundamentals are there unless the athlete listed the exercises
                 they want or limited the parts of the body; pushing and pulling are balanced over the week; each card
                 fits its time.
             """;
@@ -972,6 +1033,12 @@ public class GymDesigner {
         }
         if (brief.daysByThePlan()) {
             text.append("\nThe days are decided by their training plan: leave \"day\" out.\n");
+            if (!brief.beside().isEmpty()) {
+                text.append("Every week the same plan also has: ").append(brief.beside().stream()
+                        .map(part -> part.sport().name().toLowerCase(Locale.ROOT) + " " + part.times()
+                                + (part.times() == 1 ? " time" : " times")).collect(Collectors.joining(", ")))
+                        .append(". Design the cards to live with it.\n");
+            }
         } else if (!brief.oneCard()) {
             text.append("\nTHE WEEK THE CARDS GO IN (from their calendar) - choose the days:\n");
             week.forEach(line -> text.append("- ").append(line).append('\n'));
@@ -1004,8 +1071,8 @@ public class GymDesigner {
             }
             text.append(String.join(", ", ids)).append('\n');
         }
-        text.append("\nTHESE EXERCISES CANNOT BE USED. Replace each with another exercise from the catalogue that does"
-                + " the same job in that card, and change nothing else:\n");
+        text.append("\nTHESE EXERCISES CANNOT BE USED. Replace each with another exercise from the catalogue that NO card of"
+                + " the week has, for the same job in that card unless its reason says otherwise, and change nothing else:\n");
         for (Fault fault : faults) {
             text.append("- card ").append(fault.card() + 1).append(", position ").append(fault.position() + 1)
                     .append(": ").append(fault.reason().said()).append('\n');

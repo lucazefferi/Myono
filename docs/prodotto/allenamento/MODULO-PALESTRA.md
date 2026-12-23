@@ -71,22 +71,23 @@ Forza relativa = 1RM / peso corporeo (U uomini · D donne). La tecnica di ogni e
 **In ogni settimana:**
 - Ogni grande gruppo muscolare è allenato.
 - Serie di trazione ≥ serie di spinta, e trazioni orizzontali e verticali tutte e due.
-- Nessun esercizio in due schede, se ripeterlo non è lo scopo.
+- Nessun esercizio in due schede, se ripeterlo non è lo scopo: un principiante che lo impara, un blocco di forza, un'alzata che l'atleta vuole più volte. Lat machine, pulley e plank in tutte le schede sono la stessa scheda scritta tre volte.
 - Due schede dello stesso tipo non sono copie: la seconda cambia la variante o l'angolo del principale e almeno metà degli accessori. Solo il principiante e chi rientra ripetono la stessa scheda, e il `why` dice che è voluto. Chi rientra tiene la stessa variante di ogni movimento in tutte le schede della settimana.
 - Nessuna alzata pesante per la colonna (stacco, rematore con il bilanciere, stacco rumeno, squat dietro) in due giorni di fila.
 
 **Con un altro sport** (lavoro sulle gambe = ogni lavoro caricato per quadricipiti, femorali, glutei o polpacci):
+- **Chi fa anche uno sport delle gambe (corsa, trail, bici, Hyrox, OCR) in palestra le allena in al più due schede a settimana**, quante che siano le schede: le sue gambe lavorano già in ogni uscita. Le altre schede sono parte alta e core, complete.
 - Il giorno prima di una seduta dura di quello sport (ripetute, un lungo, una gara, una partita, una simulazione), niente per i muscoli che usa: prima di corsa o bici niente gambe né polpacci; prima di una simulazione di Hyrox niente spalle pesanti, slitta ed ergometri. E la presa non arriva sfinita.
 - Una scheda va su un giorno libero prima che su un giorno che ha già una seduta; se deve dividerlo, il `why` lo dice.
 - La scheda più pesante per le gambe va sul giorno libero ad almeno 2 giorni da una seduta dura o da una partita e ad almeno 3 dalla prossima partita, gara o seduta più lunga, mai il giorno dopo. Se la settimana non ha quel giorno, il più lontano, e più leggera.
 - **Negli ultimi 7-10 giorni prima di una gara del suo sport niente lavoro pesante**: al più una seduta leggera (2 serie per esercizio, lontano dal cedimento, niente gambe pesanti).
 - Con sonno scarso, stress o fatica alti nei check-up recenti: una serie in meno, prima dagli accessori.
-- Almeno metà di ogni scheda è quello che serve allo sport, dopo uno o due fondamentali (§4, «Per chi corre» e «Hyrox / OCR»). Se il catalogo non ha un esercizio, il più vicino che ha.
+- Nella scheda delle gambe almeno metà è quello che serve allo sport, dopo uno o due fondamentali (§4, «Per chi corre» e «Hyrox / OCR»). Se il catalogo non ha un esercizio, il più vicino che ha.
 
 ## 4. La scheda
 **Il fondamentale** di ogni scheda, in una palestra che lo ha, è un multiarticolare provato: squat con il bilanciere o alla macchina, pressa, stacco o stacco rumeno, hip thrust, panca, military press, rematore con il bilanciere o al cavo, trazioni o lat machine. Goblet squat, piegamenti e squat a corpo libero sono principali solo a casa o per un vero principiante. Niente varianti di nicchia quando il classico c'è e va bene.
 
-**Ordine:** esplosivi (salti) · il multiarticolare più impegnativo (un bilanciere, le trazioni) prima dei cavi e delle macchine per gli stessi muscoli · il secondo multiarticolare · i monolaterali subito dopo le gambe principali · l'isolamento · trasporti, slitta, ergometri · core. I gruppi grandi prima dei piccoli. Una scheda di due zone le alterna quando fa risparmiare tempo. Mai un esercizio che stanca la presa o la zona lombare prima di un'alzata pesante che ne ha bisogno; mai un multiarticolare dopo l'isolamento dei muscoli che usa; mai due hinge o due esercizi a busto piegato di fila per un principiante.
+**Ordine** (quello che l'atleta dice su dove va un esercizio vince: «all'inizio di ogni scheda l'addome» è il core per primo): esplosivi (salti) · il multiarticolare più impegnativo (un bilanciere, le trazioni) prima dei cavi e delle macchine per gli stessi muscoli · il secondo multiarticolare · i monolaterali subito dopo le gambe principali · l'isolamento · trasporti, slitta, ergometri · core. I gruppi grandi prima dei piccoli. Una scheda di due zone le alterna quando fa risparmiare tempo. Mai un esercizio che stanca la presa o la zona lombare prima di un'alzata pesante che ne ha bisogno; mai un multiarticolare dopo l'isolamento dei muscoli che usa; mai due hinge o due esercizi a busto piegato di fila per un principiante.
 
 **Schemi:**
 - Al più due esercizi dello stesso schema, e non con lo stesso attrezzo (non due distensioni con il bilanciere: la seconda con i manubri o a un braccio). Mai due varianti dello stesso esercizio di fila (due alzate laterali, due squat con attrezzi diversi).
@@ -100,7 +101,7 @@ Forza relativa = 1RM / peso corporeo (U uomini · D donne). La tecnica di ogni e
 | Lower | Squat o pressa · hinge · monolaterale · secondo esercizio per i quadricipiti · femorali o polpacci · core | L1 |
 | Push / Pull / Legs | Due multiarticolari dello schema, poi complementari e isolamento | L2 |
 | Una zona | 2 multiarticolari + 2-3 isolamenti della stessa zona | L3 |
-| Per chi corre | Salti progressivi a inizio scheda · 1-2 fondamentali · forza su una gamba · un esercizio per i femorali (stacco rumeno o leg curl) · polpacci a ginocchio teso e piegato (non di fila) · anche (glutei e abduttori) · core. Non panca e curl, niente isolamento delle braccia | L1 |
+| Per chi corre (la scheda delle gambe) | Salti progressivi a inizio scheda · 1-2 fondamentali · forza su una gamba · un esercizio per i femorali (stacco rumeno o leg curl) · polpacci a ginocchio teso e piegato (non di fila) · anche (glutei e abduttori) · core. La parte alta va nelle altre schede | L1 |
 | Hyrox / OCR | 1-2 fondamentali · gli schemi della gara: spinta e traino della slitta, trasporti, affondi caricati camminando, wall ball, vogatore, SkiErg · gambe e presa sotto fatica | L2 |
 | Over 60 | Hinge o ponte a due gambe · squat guidato · spinta · trazione · trasporto · un equilibrio facile e sorretto in ogni scheda | L0 |
 
@@ -129,7 +130,7 @@ Forza relativa = 1RM / peso corporeo (U uomini · D donne). La tecnica di ogni e
 | Nessun obiettivo detto | 3 × 8-10 | 2-3 × 10-15 |
 
 - **Dimagrimento:** la palestra serve a conservare muscolo e forza. Carichi e ripetizioni dell'ipertrofia e della forza; se il recupero cala, meno serie, non meno carico. Niente recuperi brevi né lavoro a densità per «bruciare».
-- **Un altro sport di resistenza** non è un programma di massa: i fondamentali pesanti e pochi, che danno forza e lasciano le gambe meno indolenzite. Niente isolamento delle braccia.
+- **Un altro sport di resistenza** non è un programma di massa: i fondamentali pesanti e pochi, che danno forza e lasciano le gambe meno indolenzite. L'isolamento delle braccia e delle spalle solo se lo chiede, o se vuole schede complete.
 
 **Il numero segue l'esercizio**, non solo l'obiettivo:
 - Un intervallo che scende sotto 6 solo per il bilanciere e i multiarticolari caricati (squat, stacco, panca, military press, pressa, trazioni zavorrate). Lo stacco da terra non sale sopra 6.
@@ -142,7 +143,7 @@ Forza relativa = 1RM / peso corporeo (U uomini · D donne). La tecnica di ogni e
 
 **Quanti esercizi:** al più 6 per un principiante o chi rientra, 7 per gli altri, 8 con sedute da 75' o più. Il tempo in più si riempie prima con un movimento che manca alla scheda o un muscolo che la settimana allena poco, poi con serie fino al tetto, poi con recuperi più lunghi sui principali: mai con una seconda copia di un movimento che c'è già. «Pochi accessori» vuol dire al più 3 dopo i principali.
 
-**Dove vanno le serie:** le più numerose a quello che serve all'obiettivo. Minuti in più diventano una serie o un secondo movimento per quello, mai scrollate, curl del polso, alzate frontali o un altro core. In una scheda per un altro sport la spinta del busto non ha più serie delle gambe o della trazione, e niente isolamento del petto. Un multiarticolare non ha mai meno serie di un accessorio della stessa scheda: quando devi togliere (principiante, recupero scarso, poco tempo), togli prima l'isolamento.
+**Dove vanno le serie:** le più numerose a quello che serve all'obiettivo. Minuti in più diventano una serie o un secondo movimento per quello, mai scrollate, curl del polso, alzate frontali o un altro core. Nella scheda delle gambe per un altro sport la spinta del busto non ha più serie delle gambe o della trazione, e niente isolamento del petto. Un multiarticolare non ha mai meno serie di un accessorio della stessa scheda: quando devi togliere (principiante, recupero scarso, poco tempo), togli prima l'isolamento.
 
 **Volume a settimana**, in serie dirette per gruppo (contale prima di rispondere):
 - Massa: 10-16 per i grandi gruppi e almeno 6-8 per OGNI gruppo (braccia, spalle laterali e posteriori e polpacci compresi), bicipiti e tricipiti entro 3 serie fra loro, e una military press nella settimana se un dolore non la vieta.
@@ -185,6 +186,8 @@ La seduta dura quanto ha chiesto l'atleta, con 8' di riscaldamento. Ogni serie c
 Quello che ha scritto o detto su questa scheda viene subito dopo la sicurezza (per l'avanzato e l'esperto prima, §7): i muscoli che vuole di più o non vuole allenare, gli esercizi che vuole o rifiuta, l'attrezzatura, il tempo.
 - Ogni esercizio che nomina come voluto è nelle schede.
 - **Quando ELENCA gli esercizi che vuole, la lista è la scheda:** quegli esercizi, ordinati come al §4, e solo quello che il tempo chiede ancora per gli stessi muscoli. Nessuna zona che non ha nominato, nessun full body intorno a una lista della parte alta.
+- **Quando per una zona dice quali esercizi e quante volte, quella zona ha solo quelli, quelle volte** («per le gambe una volta a settimana stacchi e una volta leg curl»): nessun altro esercizio per lei, nemmeno in una scheda completa.
+- «Complete», «tutti i distretti muscolari» vuol dire ogni gruppo nella settimana, bicipiti, tricipiti e spalle laterali compresi, anche per chi fa un altro sport. «Tutte diverse» vuol dire nessun esercizio in due schede, tranne quelli che chiede più volte («alterna panca piana e panca inclinata»).
 - «Niente petto» vuol dire una settimana senza esercizi per il petto, non una nota: niente distensioni da sdraiato, nemmeno floor press e panca stretta; i tricipiti con cavi e manubri.
 - Una priorità detta («più glutei», «dorso, gambe e braccia») ha il volume più alto del piano, 12-16 serie dirette, apre almeno due sedute con l'esercizio più pesante che il luogo permette (per i glutei un hip thrust o un ponte caricato, non a corpo libero), sta nei primi due posti di ogni scheda che la allena e non è mai superata da un gruppo che non ha chiesto.
 - Un'alzata che vuole più forte (la panca, lo squat) si allena almeno due volte a settimana, nella sua forma o in una vicina, con il suo lavoro di supporto (i tricipiti per la panca), e nessun'altra spinta ha più serie di lei.
@@ -207,7 +210,7 @@ Quello che ha scritto o detto su questa scheda viene subito dopo la sicurezza (p
 5. Il numero degli esercizi nel limite di questo atleta.
 6. Quello che ha chiesto ha più serie nella settimana e apre due schede; un esercizio dei suoi record che lo serve c'è.
 7. Nessuna variante troppo facile per i suoi record, nessuna troppo difficile o a una gamba per un principiante o un over 60.
-8. Ogni scheda ha quello che il suo tipo chiede (full body: squat, spinta, trazione, hinge o ponte, core), tranne quando l'atleta ha elencato gli esercizi: allora ci sono tutti, e niente di un'altra zona.
+8. Ogni scheda ha quello che il suo tipo chiede (full body: squat, spinta, trazione, hinge o ponte, core), tranne quando l'atleta ha elencato gli esercizi: allora ci sono tutti, e niente di un'altra zona. Con uno sport delle gambe, le gambe in al più due schede. Nessun esercizio in due schede se non è voluto.
 9. Il giorno prima di una seduta dura, niente per i muscoli che usa; negli ultimi 7-10 giorni prima di una gara, niente di pesante.
 10. Il tempo entro 5' da quello chiesto.
 11. Ogni frase del `why` e ogni nome sono veri dell'elenco sotto.

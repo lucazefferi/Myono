@@ -1530,8 +1530,7 @@ window.myonoDito = (function () {
           provvisorio = provvisorio ? provvisorio + ' ' + pezzo : pezzo;
         }
       }
-      dove.value = [base, detto, provvisorio].filter(Boolean).join(' ');
-      dove.dispatchEvent(new Event('input', { bubbles: true }));
+      scrivi(dove, [base, detto, provvisorio].filter(Boolean).join(' '));
     };
     questo.onend = () => {
       if (ascolto !== questo) {
@@ -1561,6 +1560,28 @@ window.myonoDito = (function () {
       ascolto.start();
     } catch (e) {
       spegni(); // gia' in ascolto altrove, o il permesso negato: il campo resta com'era
+    }
+  }
+  /*
+   * The words in the box, never past its maxlength (23/12). A value set by a script ignores that limit, and the server cut the
+   * rest without a word: of a request dictated for three gym cards the coach read half, and wrote the wrong cards. At the
+   * limit the box keeps the whole words that fit, the microphone stops and a line under the box says so.
+   */
+  function scrivi(dove, parole) {
+    const tetto = dove.maxLength;
+    const pieno = tetto > 0 && parole.length > tetto;
+    const taglio = pieno ? parole.lastIndexOf(' ', tetto) : -1;
+    dove.value = pieno ? parole.slice(0, taglio > 0 ? taglio : tetto) : parole;
+    dove.dispatchEvent(new Event('input', { bubbles: true }));
+    const frase = document.getElementById('validation-messages')?.dataset.dictationFull;
+    if (!pieno) {
+      return;
+    }
+    ferma();
+    if (frase && dove.form) {
+      dove.setCustomValidity(frase.replace('{0}', String(tetto)));
+      window.myonoShowInvalid(dove);
+      dove.setCustomValidity('');
     }
   }
   /*

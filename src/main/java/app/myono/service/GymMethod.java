@@ -19,7 +19,8 @@ public enum GymMethod {
 
     /** Another endurance sport: concurrent training. */
     CONCURRENT("CONCURRENT - they train an endurance sport too: few heavy fundamentals, 3-4 x 4-6, far from failure"
-            + " (2-4 in reserve), and what that sport needs; no arm isolation."),
+            + " (2-4 in reserve), and what that sport needs. The legs are in at most two cards of the week: the others train"
+            + " the upper body and the core. Arm isolation only when they ask for the arms or for complete cards."),
 
     /** Short sessions: antagonist supersets. */
     SUPERSETS("ANTAGONIST SUPERSETS - the session is short: pair a push with a pull (bench and row), one after the other,"
@@ -40,10 +41,19 @@ public enum GymMethod {
     static final Set<SportType> ENDURANCE = Set.of(SportType.RUNNING, SportType.TRAIL, SportType.CYCLING,
             SportType.SWIMMING, SportType.HYROX, SportType.OCR);
 
+    /** The ones of them that load the legs: with one the legs are in few cards of the week ({@link GymCardCheck}, 23/12). */
+    static final Set<SportType> OF_THE_LEGS = ENDURANCE.stream().filter(sport -> sport != SportType.SWIMMING)
+            .collect(java.util.stream.Collectors.toUnmodifiableSet());
+
     private final String instruction;
 
     GymMethod(String instruction) {
         this.instruction = instruction;
+    }
+
+    /** Whether the same exercise in two cards is the purpose: learning it, or a strength block on it. */
+    boolean repeats() {
+        return this == LINEAR || this == BLOCKS;
     }
 
     /** The message key of the line in «Cosa ho capito». */

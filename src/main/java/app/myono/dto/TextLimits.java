@@ -65,14 +65,21 @@ public final class TextLimits {
     public static final int GOAL_DETAIL = 300;
     /** Ciascuna delle tre risposte libere del profilo: intenzione, limiti, condizioni alimentari. */
     public static final int INTAKE_TEXT = 600;
-    /** Gli esercizi che l'atleta vuole o non vuole, nel builder delle schede (04/10). */
-    public static final int GYM_PREFERENCES = 300;
+    /**
+     * What the athlete wants from their gym cards, in their words (04/10). A thousand since 23/12: it was 300, and a request
+     * dictated for three cards was cut in half on its way to the coach, who never read «at the start of every card an
+     * exercise for the abs». About 300 tokens in a call of 12,000. Not a column: it lives in the request and the session.
+     */
+    public static final int GYM_PREFERENCES = 1_000;
     /** What the athlete adds for a run or trail card written by Myono (12/12): a few lines, like the gym's wishes. */
     public static final int RUN_WISHES = 300;
     /** «Ripianifica la settimana»: perché e come, a parole (30/10). Poche righe: è una domanda, non un diario. */
     public static final int WEEK_REQUEST = 400;
-    /** Il riquadro di «Nuovo piano» (05/11): quello che l'atleta vuole che il piano tenga in conto. Poche righe, come sopra. */
-    public static final int PLAN_NOTE = 400;
+    /**
+     * Il riquadro di «Nuovo piano» (05/11): quello che l'atleta vuole che il piano tenga in conto. Dettato come le schede di
+     * palestra, due passi prima, e lungo uguale (23/12: erano 400).
+     */
+    public static final int PLAN_NOTE = GYM_PREFERENCES;
 
     // ---------- la cartolina da condividere ----------
 

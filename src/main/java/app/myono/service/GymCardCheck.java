@@ -2,7 +2,9 @@ package app.myono.service;
 
 import java.time.DayOfWeek;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -81,6 +83,12 @@ public class GymCardCheck {
     static final int MOST_KEPT_LONG = 8;
     static final int LONG_SESSION_MINUTES = 75;
 
+    /** In how many cards of the week the legs are, at most, for who also trains a sport of the legs (23/12, Luca). */
+    static final int MOST_LEG_CARDS = 2;
+
+    /** «Gambe»: the legs and the glutes, the parts of the catalogue's filter. */
+    private static final Set<Zone> LEG_ZONES = Set.of(Zone.LEGS, Zone.GLUTES);
+
     /** Le serie di un esercizio a cui la risposta non le ha date. */
     static final int DEFAULT_SETS = 3;
     private static final int MOST_REPS = 30;
@@ -128,12 +136,25 @@ public class GymCardCheck {
         OUTSIDE_THE_ZONES("it trains a part of the body the athlete did not ask for - use one for the parts they named"),
         /** Il terzo dello stesso schema in una scheda (18/12): tre curl lo stesso giorno, rule B dice al più due. */
         THIRD_OF_THE_SAME_MOVEMENT("it is the third exercise of the same movement in this card (rule B: at most two) - use"
-                + " one that trains something the card or the week is missing");
+                + " one that trains something the card or the week is missing"),
+        /** Another exercise for a part the athlete gave the exercises of (23/12): «per le gambe stacchi e leg curl». */
+        NOT_FOR_THAT_PART("for that part of the body the athlete said which exercises they want, and this is not one of them -"
+                + " use one that trains another part"),
+        /** The legs in a third card, for who also runs or rides (23/12, Luca: «Gambe ogni giorno per uno che fa anche corsa»). */
+        LEGS_AGAIN("the athlete also trains a sport of the legs, and the legs are already in two cards of the week - use one for"
+                + " the upper body or the core"),
+        /** The same exercise in two cards (23/12): it is asked to change, and never costs the card an exercise. */
+        IN_ANOTHER_CARD("another card of this week has it - use a different exercise for the same job, one that no card has");
 
         private final String said;
 
         Reason(String said) {
             this.said = said;
+        }
+
+        /** Whether the exercise can still be used as it is: it is better changed, and it stays when nothing takes its place. */
+        boolean mayStay() {
+            return this == IN_ANOTHER_CARD;
         }
 
         public String said() {
@@ -170,6 +191,11 @@ public class GymCardCheck {
 
         public Sheet {
             lines = List.copyOf(lines);
+        }
+
+        /** Whether the exercise is in this card. */
+        boolean has(String id) {
+            return lines.stream().anyMatch(line -> line.id().equals(id));
         }
 
         /** La stessa, con un esercizio cambiato. */
@@ -224,6 +250,46 @@ public class GymCardCheck {
     }
 
     /**
+     * How the athlete wants the week, as the coach read it in their words (23/12: «tre schede tutte diverse [...] per le gambe
+     * una volta alla settimana stacchi, una volta leg curl [...] all'inizio di ogni scheda un esercizio per l'addome», and
+     * three cards with the legs in each and the plank last). The server holds the cards to it.
+     *
+     * @param opens     the parts of the body every card starts with
+     * @param closed    the parts they said the exercises of: nothing else trains them
+     * @param times     in how many cards of the week an exercise goes, by id
+     * @param different no exercise in two cards, but the ones they asked for
+     */
+    public record WeekAsked(Set<Zone> opens, Set<Zone> closed, Map<String, Integer> times, boolean different) {
+
+        /** Nothing said about the week. */
+        public static final WeekAsked NOTHING = new WeekAsked(Set.of(), Set.of(), Map.of(), false);
+
+        /** «Gambe» is the legs and the glutes, however the coach wrote it. */
+        public WeekAsked {
+            opens = Set.copyOf(opens);
+            Set<Zone> parts = EnumSet.noneOf(Zone.class);
+            parts.addAll(closed);
+            if (parts.contains(Zone.LEGS)) {
+                parts.add(Zone.GLUTES);
+            }
+            closed = Set.copyOf(parts);
+            times = Map.copyOf(times);
+        }
+    }
+
+    /**
+     * What Java knows of the week the cards go in.
+     *
+     * @param legSport the athlete also trains a sport of the legs: they are in at most {@link #MOST_LEG_CARDS} cards
+     * @param repeats  the same exercise in two cards is the purpose: a beginner learns it, a strength block insists on it
+     */
+    public record WeekRules(boolean legSport, boolean repeats) {
+
+        /** One card, or a caller that has no week: nothing to hold it to. */
+        public static final WeekRules NONE = new WeekRules(false, true);
+    }
+
+    /**
      * La risposta letta.
      *
      * @param sheets   le schede, al più quante chieste
@@ -233,9 +299,11 @@ public class GymCardCheck {
      * @param asked    i numeri che l'atleta ha chiesto (04/12)
      * @param only     con «Solo questi esercizi» (04/12) gli id scelti dal catalogo, e le schede sono fatte di loro; vuoto
      *                 altrimenti
+     * @param week     how the athlete wants the week (23/12)
+     * @param rules    what Java knows of the week (23/12)
      */
     public record Reading(List<Sheet> sheets, Set<String> unwanted, Set<String> wanted, Set<Zone> zones, Asked asked,
-            Set<String> only) {
+            Set<String> only, WeekAsked week, WeekRules rules) {
 
         public Reading {
             sheets = List.copyOf(sheets);
@@ -244,6 +312,14 @@ public class GymCardCheck {
             zones = Set.copyOf(zones);
             asked = asked == null ? Asked.NOTHING : asked;
             only = only == null ? Set.of() : Set.copyOf(only);
+            week = week == null ? WeekAsked.NOTHING : week;
+            rules = rules == null ? WeekRules.NONE : rules;
+        }
+
+        /** Without a week: one card, or nothing said about it. */
+        public Reading(List<Sheet> sheets, Set<String> unwanted, Set<String> wanted, Set<Zone> zones, Asked asked,
+                Set<String> only) {
+            this(sheets, unwanted, wanted, zones, asked, only, WeekAsked.NOTHING, WeekRules.NONE);
         }
 
         /** Senza «Solo questi esercizi». */
@@ -266,7 +342,7 @@ public class GymCardCheck {
             }
             Set<String> all = new HashSet<>(wanted);
             all.addAll(picked);
-            return new Reading(sheets, unwanted, all, zones, asked, onlyThese ? Set.copyOf(picked) : Set.of());
+            return new Reading(sheets, unwanted, all, zones, asked, onlyThese ? Set.copyOf(picked) : Set.of(), week, rules);
         }
 
         /** The same, with these ids among the asked ones too. */
@@ -276,29 +352,44 @@ public class GymCardCheck {
             }
             Set<String> all = new HashSet<>(wanted);
             all.addAll(more);
-            return new Reading(sheets, unwanted, all, zones, asked, only);
+            return new Reading(sheets, unwanted, all, zones, asked, only, week, rules);
+        }
+
+        /** The same, in the week Java knows. */
+        Reading in(WeekRules known) {
+            return new Reading(sheets, unwanted, wanted, zones, asked, only, week, known);
         }
 
         /** La stessa, con un esercizio cambiato. */
         Reading with(int card, int position, Line line) {
             List<Sheet> changed = new ArrayList<>(sheets);
             changed.set(card, sheets.get(card).with(position, line));
-            return new Reading(changed, unwanted, wanted, zones, asked, only);
+            return new Reading(changed, unwanted, wanted, zones, asked, only, week, rules);
         }
 
         /** La stessa, con un esercizio in più a quel posto della scheda (oltre l'ultimo, in fondo). */
         Reading withAdded(int card, int position, Line line) {
+            List<Line> lines = new ArrayList<>(sheets.get(card).lines());
+            lines.add(Math.max(0, Math.min(lines.size(), position)), line);
+            return withLines(card, lines);
+        }
+
+        /** The same, with these exercises in a card. */
+        Reading withLines(int card, List<Line> lines) {
             List<Sheet> changed = new ArrayList<>(sheets);
             Sheet sheet = sheets.get(card);
-            List<Line> lines = new ArrayList<>(sheet.lines());
-            lines.add(Math.max(0, Math.min(lines.size(), position)), line);
             changed.set(card, new Sheet(sheet.name(), sheet.day(), sheet.why(), lines));
-            return new Reading(changed, unwanted, wanted, zones, asked, only);
+            return new Reading(changed, unwanted, wanted, zones, asked, only, week, rules);
         }
 
         /** Se l'id c'è in una delle schede. */
         boolean has(String id) {
-            return sheets.stream().anyMatch(sheet -> sheet.lines().stream().anyMatch(line -> line.id().equals(id)));
+            return cardsWith(id) > 0;
+        }
+
+        /** In how many cards the exercise is. */
+        int cardsWith(String id) {
+            return (int) sheets.stream().filter(sheet -> sheet.has(id)).count();
         }
     }
 
@@ -328,7 +419,7 @@ public class GymCardCheck {
                 }
             }
             return sheets.isEmpty() ? null : new Reading(sheets, ids(root.path("unwanted")), ids(root.path("wanted")),
-                    zones(root.path("zones")), asked(root.path("asked")));
+                    zones(root.path("zones")), asked(root.path("asked")), Set.of(), week(root), WeekRules.NONE);
         } catch (Exception notJson) {
             log.info("The designed gym cards were not usable JSON: {}", notJson.getClass().getSimpleName());
             return null;
@@ -360,7 +451,7 @@ public class GymCardCheck {
 
     /** I numeri chiesti della risposta: uno fuori misura non conta, come se non l'avesse detto. */
     private static Asked asked(JsonNode node) {
-        Map<String, Integer> setsFor = new java.util.HashMap<>();
+        Map<String, Integer> setsFor = new HashMap<>();
         for (JsonNode one : node.path("sets")) {
             int sets = number(one.path("sets"));
             String id = one.path("id").isTextual() ? one.path("id").asString("").strip() : "";
@@ -373,6 +464,20 @@ public class GymCardCheck {
         int most = number(node.path("restMax"));
         return new Asked(setsFor, every >= 1 && every <= MOST_ASKED_SETS ? every : null,
                 least > 0 && least <= MOST_ASKED_REST ? least : null, most > 0 && most <= MOST_ASKED_REST ? most : null);
+    }
+
+    /** How they want the week, from the answer; what is not there, or out of measure, was not said. */
+    private static WeekAsked week(JsonNode root) {
+        Map<String, Integer> times = new HashMap<>();
+        for (JsonNode one : root.path("times")) {
+            int cards = number(one.path("times"));
+            String id = one.path("id").isTextual() ? one.path("id").asString("").strip() : "";
+            if (!id.isEmpty() && cards >= 1 && cards <= GymBrief.MOST_DAYS) {
+                times.put(id, cards);
+            }
+        }
+        return new WeekAsked(zones(root.path("opens")), zones(root.path("closed")), times,
+                root.path("different").asBoolean(false));
     }
 
     /** Un esercizio della risposta; lo stesso formato per la scheda e per una sostituzione. */
@@ -426,6 +531,9 @@ public class GymCardCheck {
     public List<Fault> faults(Reading reading, GymCatalogue.Allowed allowed) {
         Map<String, CatalogExercise> known = allowed.byId();
         List<Fault> faults = new ArrayList<>();
+        Set<Integer> legCards = legCards(reading, known);
+        Set<Zone> closed = closed(reading, known);
+        Map<String, Integer> cardsSoFar = new HashMap<>();
         for (int card = 0; card < reading.sheets().size(); card++) {
             Set<String> seen = new HashSet<>();
             Map<CatalogExercise.Pattern, Integer> patterns = new java.util.EnumMap<>(CatalogExercise.Pattern.class);
@@ -436,7 +544,11 @@ public class GymCardCheck {
                         : reading.unwanted().contains(id) ? Reason.NOT_WANTED
                         : !seen.add(id) ? Reason.TWICE_IN_THE_CARD
                         : outsideTheZones(reading, known.get(id)) ? Reason.OUTSIDE_THE_ZONES
-                        : aThird(reading, known.get(id), patterns) ? Reason.THIRD_OF_THE_SAME_MOVEMENT : null;
+                        : !reading.wanted().contains(id) && trains(known.get(id), closed) ? Reason.NOT_FOR_THAT_PART
+                        : !reading.wanted().contains(id) && !legCards.contains(card) && trains(known.get(id), LEG_ZONES)
+                                ? Reason.LEGS_AGAIN
+                        : aThird(reading, known.get(id), patterns) ? Reason.THIRD_OF_THE_SAME_MOVEMENT
+                        : inAnotherCard(reading, id, cardsSoFar) ? Reason.IN_ANOTHER_CARD : null;
                 if (reason != null) {
                     faults.add(new Fault(card, position, id, reason));
                 }
@@ -471,6 +583,70 @@ public class GymCardCheck {
         return before >= 2 && !chosen;
     }
 
+    /** Whether the exercise's main muscles are in one of these parts of the body. */
+    private static boolean trains(CatalogExercise exercise, Set<Zone> parts) {
+        return exercise.zones().stream().anyMatch(parts::contains);
+    }
+
+    /** The parts closed to other exercises, only where an asked exercise trains them: a part is never left with nothing. */
+    private static Set<Zone> closed(Reading reading, Map<String, CatalogExercise> known) {
+        if (reading.week().closed().isEmpty()) {
+            return Set.of();
+        }
+        Set<Zone> trained = EnumSet.noneOf(Zone.class);
+        reading.wanted().stream().map(known::get).filter(java.util.Objects::nonNull)
+                .forEach(exercise -> trained.addAll(exercise.zones()));
+        if (trained.stream().anyMatch(LEG_ZONES::contains)) {
+            trained.addAll(LEG_ZONES);
+        }
+        Set<Zone> closed = new HashSet<>(reading.week().closed());
+        closed.retainAll(trained);
+        return closed;
+    }
+
+    /**
+     * The cards that may train the legs (23/12, Luca: «Gambe ogni giorno per uno che fa anche corsa nel piano?»): for who also
+     * trains a sport of the legs, {@link #MOST_LEG_CARDS} of them - first the ones with the leg exercises they asked for, then
+     * the ones with the most. All of them without such a sport, or when the athlete asked for the legs themselves.
+     */
+    private static Set<Integer> legCards(Reading reading, Map<String, CatalogExercise> known) {
+        List<Integer> cards = new ArrayList<>();
+        for (int card = 0; card < reading.sheets().size(); card++) {
+            cards.add(card);
+        }
+        boolean askedForLegs = !reading.only().isEmpty()
+                || LEG_ZONES.stream().anyMatch(part -> reading.zones().contains(part) || reading.week().opens().contains(part));
+        if (!reading.rules().legSport() || askedForLegs || cards.size() <= MOST_LEG_CARDS) {
+            return Set.copyOf(cards);
+        }
+        cards.sort(Comparator.comparingLong((Integer card) -> -legsIn(reading.sheets().get(card), known, reading.wanted()))
+                .thenComparingLong(card -> -legsIn(reading.sheets().get(card), known, known.keySet())));
+        return Set.copyOf(cards.subList(0, MOST_LEG_CARDS));
+    }
+
+    /** How many exercises of the card train the legs, among these. */
+    private static long legsIn(Sheet sheet, Map<String, CatalogExercise> known, Set<String> among) {
+        return sheet.lines().stream().filter(line -> among.contains(line.id()) && known.containsKey(line.id())
+                && trains(known.get(line.id()), LEG_ZONES)).count();
+    }
+
+    /**
+     * Whether earlier cards of the week have this exercise already, as many as it goes in (23/12: pulldown, row and plank in
+     * all three cards, written by three calls that do not see each other). The number the athlete said comes first; one they
+     * asked for without a number may come back, and so may any when repeating is the purpose and they did not ask otherwise.
+     */
+    private static boolean inAnotherCard(Reading reading, String id, Map<String, Integer> cardsSoFar) {
+        int before = cardsSoFar.merge(id, 1, Integer::sum) - 1;
+        if (before == 0 || !reading.only().isEmpty()) {
+            return false;
+        }
+        Integer asked = reading.week().times().get(id);
+        if (asked != null) {
+            return before >= asked;
+        }
+        return !reading.wanted().contains(id) && (reading.week().different() || !reading.rules().repeats());
+    }
+
     // ---------- gli esercizi chiesti ----------
 
     /**
@@ -487,11 +663,16 @@ public class GymCardCheck {
             if (!known.containsKey(id)) {
                 log.info("An asked gym exercise is not allowed for this athlete: {}",
                         ExerciseCatalog.ID.matcher(id).matches() ? id : "not an id");
-            } else if (!reading.unwanted().contains(id) && !reading.has(id)) {
+            } else if (!reading.unwanted().contains(id) && reading.cardsWith(id) < cardsFor(reading, id)) {
                 missing.add(id);
             }
         }
         return missing;
+    }
+
+    /** In how many cards an asked exercise is at least: one, or the number the athlete said (23/12), never more than the cards. */
+    private static int cardsFor(Reading reading, String id) {
+        return Math.min(reading.sheets().size(), reading.week().times().getOrDefault(id, 1));
     }
 
     /**
@@ -521,22 +702,103 @@ public class GymCardCheck {
     }
 
     /**
-     * Le schede con ogni esercizio chiesto che ancora manca, messo da Java in fondo alla scheda più corta, con le serie e
-     * il recupero di quando la risposta non li dice: l'ultima strada, dopo che il coach è stato richiamato a metterlo lui.
+     * The cards with every asked exercise still missing, put by the server at the end of a card, the last way, after the
+     * coach was called again to do it: the shortest among the cards that train its part already, or the shortest of all.
      */
     public Reading withEveryAsked(Reading reading, GymCatalogue.Allowed allowed) {
+        Map<String, CatalogExercise> known = allowed.byId();
         Reading filled = reading;
         for (String id : missing(reading, allowed)) {
-            int shortest = 0;
-            for (int card = 1; card < filled.sheets().size(); card++) {
-                if (filled.sheets().get(card).lines().size() < filled.sheets().get(shortest).lines().size()) {
-                    shortest = card;
-                }
+            CatalogExercise exercise = known.get(id);
+            while (filled.cardsWith(id) < cardsFor(filled, id)) {
+                Reading now = filled;
+                int card = java.util.stream.IntStream.range(0, now.sheets().size()).boxed()
+                        .filter(one -> !now.sheets().get(one).has(id))
+                        .min(Comparator.comparing((Integer one) -> now.sheets().get(one).lines().stream()
+                                        .noneMatch(line -> known.containsKey(line.id())
+                                                && trains(known.get(line.id()), exercise.zones())))
+                                .thenComparingInt(one -> now.sheets().get(one).lines().size()))
+                        .orElseThrow();
+                log.info("Gym card: an asked exercise added by the server: {}", id);
+                filled = filled.withAdded(card, Integer.MAX_VALUE, byTheServer(exercise));
             }
-            log.info("Gym card: an asked exercise added by the server: {}", id);
-            filled = filled.withAdded(shortest, Integer.MAX_VALUE, new Line(id, DEFAULT_SETS, 0, 0, DEFAULT_REST, null));
         }
         return filled;
+    }
+
+    /** The numbers of an exercise the server adds, from the table of the rules: a main lift 8-10, the rest 10-15. */
+    private static Line byTheServer(CatalogExercise exercise) {
+        boolean main = exercise.role() == CatalogExercise.Role.MAIN;
+        boolean counted = exercise.dose() == Dose.REPS;
+        int rest = main ? 150 : exercise.pattern() == CatalogExercise.Pattern.CORE ? 60 : DEFAULT_REST;
+        return new Line(exercise.id(), DEFAULT_SETS, !counted ? 0 : main ? 8 : 10, !counted ? 0 : main ? 10 : 15, rest, null);
+    }
+
+    // ---------- la settimana (23/12) ----------
+
+    /**
+     * The cards without the exercises another card has, after the coach was asked to change them: in their place the closest
+     * the athlete may do and no card has - the same movement counted the same way, then the same muscles, the same role, no
+     * harder. The coach's numbers stay, not the note, which was about the other. With nothing close the exercise stays.
+     */
+    public Reading withoutRepeats(Reading reading, GymCatalogue.Allowed allowed) {
+        Map<String, CatalogExercise> known = allowed.byId();
+        Reading changed = reading;
+        for (Fault fault : faults(reading, allowed)) {
+            if (fault.reason() != Reason.IN_ANOTHER_CARD) {
+                continue;
+            }
+            CatalogExercise repeated = known.get(fault.id());
+            Reading now = changed;
+            Optional<CatalogExercise> other = allowed.exercises().stream()
+                    .filter(one -> one.pattern() == repeated.pattern() && one.dose() == repeated.dose()
+                            && one.technique() <= Math.max(2, repeated.technique())
+                            && !now.has(one.id()) && !now.unwanted().contains(one.id()))
+                    .min(Comparator.comparing((CatalogExercise one) -> one.technique() > repeated.technique())
+                            .thenComparing(one -> !one.zones().equals(repeated.zones()))
+                            .thenComparing(one -> one.role() != repeated.role())
+                            .thenComparing(one -> one.unilateral() != repeated.unilateral()));
+            if (other.isEmpty()) {
+                log.info("Gym card: an exercise stays in two cards, nothing close to take its place: {}", fault.id());
+                continue;
+            }
+            Line line = now.sheets().get(fault.card()).lines().get(fault.position());
+            log.info("Gym card: an exercise of another card changed by the server: {} -> {}", fault.id(), other.get().id());
+            changed = now.with(fault.card(), fault.position(), new Line(other.get().id(), line.sets(), line.amount(),
+                    line.upTo(), line.rest(), null, line.effort()));
+        }
+        return changed;
+    }
+
+    /**
+     * The cards opened by the part of the body the athlete asked for («all'inizio di ogni scheda deve esserci un esercizio per
+     * l'addome», 23/12, and the plank was last in all three): its exercise moves to the top of each card, whatever order the
+     * rules give, and a card without one gets it from the catalogue.
+     */
+    public Reading opened(Reading reading, GymCatalogue.Allowed allowed) {
+        Set<Zone> opens = reading.week().opens();
+        if (opens.isEmpty() || !reading.only().isEmpty()) {
+            return reading;
+        }
+        Map<String, CatalogExercise> known = allowed.byId();
+        Reading opened = reading;
+        for (int card = 0; card < reading.sheets().size(); card++) {
+            Reading now = opened;
+            List<Line> lines = now.sheets().get(card).lines();
+            Optional<Line> opener = lines.stream()
+                    .filter(line -> known.containsKey(line.id()) && trains(known.get(line.id()), opens)).findFirst()
+                    .or(() -> allowed.exercises().stream()
+                            .filter(one -> trains(one, opens) && one.technique() == 1 && !now.has(one.id())
+                                    && !now.unwanted().contains(one.id()))
+                            .findFirst().map(GymCardCheck::byTheServer));
+            if (opener.isPresent()) {
+                List<Line> ordered = new ArrayList<>(lines);
+                ordered.remove(opener.get());
+                ordered.add(0, opener.get());
+                opened = now.withLines(card, ordered);
+            }
+        }
+        return opened;
     }
 
     // ---------- la scheda che l'atleta vede ----------
@@ -549,9 +811,12 @@ public class GymCardCheck {
     public List<GymCard> finish(Reading reading, GymCatalogue.Allowed allowed, GymBrief brief,
             SupportedLanguage language) {
         Map<String, CatalogExercise> known = allowed.byId();
-        Set<Integer> faulty = new HashSet<>();
+        Set<Map.Entry<Integer, Integer>> faulty = new HashSet<>();
         for (Fault fault : faults(reading, allowed)) {
-            faulty.add(fault.card() * MOST_EXERCISES + fault.position());
+            if (fault.reason().mayStay()) {
+                continue;
+            }
+            faulty.add(Map.entry(fault.card(), fault.position()));
             log.info("Gym card exercise dropped after the repairs: {} ({})", fault.reason(),
                     ExerciseCatalog.ID.matcher(fault.id()).matches() ? fault.id() : "not an id");
         }
@@ -563,7 +828,7 @@ public class GymCardCheck {
             int seconds = WARM_UP_MINUTES * 60;
             boolean full = false;
             for (int position = 0; position < sheet.lines().size(); position++) {
-                if (faulty.contains(card * MOST_EXERCISES + position)) {
+                if (faulty.contains(Map.entry(card, position))) {
                     continue;
                 }
                 Line line = sheet.lines().get(position);

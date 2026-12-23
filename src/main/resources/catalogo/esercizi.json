@@ -5150,7 +5150,8 @@
    "nameIt": "Curl con bilanciere",
    "nameEn": "Barbell curl",
    "aliases": [
-    "curl bilanciere"
+    "curl bilanciere",
+    "bicipiti con bilanciere"
    ],
    "searchWords": [
     "curl",
@@ -5223,7 +5224,8 @@
    "nameEn": "Dumbbell curl",
    "aliases": [
     "curl manubri",
-    "bicep curl"
+    "bicep curl",
+    "bicipiti con manubri"
    ],
    "searchWords": [
     "curl",
@@ -5407,7 +5409,8 @@
    "nameIt": "Curl ai cavi",
    "nameEn": "Cable curl",
    "aliases": [
-    "curl cavi"
+    "curl cavi",
+    "bicipiti ai cavi"
    ],
    "searchWords": [
     "curl",
