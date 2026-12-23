@@ -113,7 +113,19 @@
             <span class="last-session-mini-src" th:text="#{${block.activity().sourceKey()}}">Garmin</span>
         </span>
     </span>
-    <span class="last-session-mini-preview is-muscles" th:if="${block.muscles() != null}" th:with="map=${block.muscles()}">
+    <th:block th:with="map=${block.rowMuscles()}, heart=${block.rowHeart()}">
+        <th:block th:replace="~{fragments/last-session :: miniPreview}"></th:block>
+    </th:block>
+    <span class="last-session-mini-fire" th:with="given=${block.fires() != null ? block.fires().count() : 0}"
+          th:classappend="${given == 0} ? 'is-zero'" th:attr="aria-label=#{fire.count(${given})}">
+        <th:block th:replace="~{fragments/icons :: icon('flame')}"></th:block><th:block th:if="${given > 0}" th:text="${given}">3</th:block>
+    </span>
+</th:block>
+
+<!--/* What a closed row shows of its workout: the muscles it loaded, or its heart line; always one of the two (22/12, Luca:
+     «Attività recenti deve sempre mostrare battito o silouette»). It reads `map` and `heart` from the context. */-->
+<th:block th:fragment="miniPreview">
+    <span class="last-session-mini-preview is-muscles" th:if="${map != null}">
         <svg th:each="view : ${ {'front', 'back'} }" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
              th:with="w=${map.width(view, false)}, h=${map.height(view, false)}"
              th:attr="viewBox='0 0 ' + ${w} + ' ' + ${h}">
@@ -121,20 +133,16 @@
             <path th:each="shape : ${map.shapes(view, false)}" th:attr="d=${shape.path()}, fill=${shape.colour()}"/>
         </svg>
     </span>
-    <span class="last-session-mini-preview is-heart" th:if="${block.muscles() == null and block.heart() != null}">
+    <span class="last-session-mini-preview is-heart" th:if="${map == null and heart != null}">
         <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"
-             th:attr="viewBox=${block.heart().viewBox()}">
-            <path th:attr="d=${block.heart().path()}"/>
+             th:attr="viewBox=${heart.viewBox()}">
+            <path th:attr="d=${heart.path()}"/>
         </svg>
-    </span>
-    <span class="last-session-mini-fire" th:with="given=${block.fires() != null ? block.fires().count() : 0}"
-          th:classappend="${given == 0} ? 'is-zero'" th:attr="aria-label=#{fire.count(${given})}">
-        <th:block th:replace="~{fragments/icons :: icon('flame')}"></th:block><th:block th:if="${given > 0}" th:text="${given}">3</th:block>
     </span>
 </th:block>
 
-<!--/* The face of a race or a test, closed: on the right the time written, when there is one. It reads `raced`
-     (FinishedRace) from the context. */-->
+<!--/* The face of a race or a test, closed: the day, and the time written in place of the start time when there is one, so that
+     the preview has the place of the others' on the right (22/12). It reads `raced` (FinishedRace) from the context. */-->
 <th:block th:fragment="miniRaceFace">
     <span class="last-session-ico sport-ink" th:attr="data-sport=${raced.event().sportSuffix()}">
         <th:block th:replace="~{fragments/icons :: icon('race-flag')}"></th:block>
@@ -142,13 +150,17 @@
     <span class="last-session-mini-text">
         <span class="last-session-mini-name" th:text="${raced.event().title()}">Mezza di Verona</span>
         <span class="last-session-mini-sub">
-            <span th:text="${when.formatDate(raced.event().eventOn(), 'd MMM')}
-                           + (${raced.event().startsAt() != null} ? ' · ' + ${raced.startsAtLabel()} : '')">27 set · 09:30</span>
+            <span><th:block th:text="${when.formatDate(raced.event().eventOn(), 'd MMM')}">27 set</th:block><span
+                  class="last-session-mini-time" th:if="${raced.time() != null}" th:text="' · ' + ${raced.time()}"> · 1:42:07</span><th:block
+                  th:if="${raced.time() == null and raced.event().startsAt() != null}"
+                  th:text="' · ' + ${raced.startsAtLabel()}"> · 09:30</th:block></span>
             <span class="last-session-mini-src"
                   th:text="#{'event.kind.' + ${raced.event().kind().messageSuffix()}}">Gara</span>
         </span>
     </span>
-    <span class="last-session-mini-time" th:if="${raced.time() != null}" th:text="${raced.time()}">1:42:07</span>
+    <th:block th:with="map=${raced.rowMuscles()}, heart=${raced.rowHeart()}">
+        <th:block th:replace="~{fragments/last-session :: miniPreview}"></th:block>
+    </th:block>
 </th:block>
 
 <!--/*

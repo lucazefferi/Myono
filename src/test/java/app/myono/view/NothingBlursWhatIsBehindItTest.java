@@ -56,8 +56,8 @@ class NothingBlursWhatIsBehindItTest {
             if (sheet.endsWith("app.css")) {
                 bar = rule(rules, "\n.bottom-bar {") + rule(rules, "\n.has-liquid-glass .bottom-bar {");
                 assertThat(bar).as("the written exception: the bottom bar is real glass (Luca, 02/12: «Sfocatura vera», then"
-                        + " «effetto distorsione Liquid Glass»)").contains("backdrop-filter: blur(")
-                        .contains("backdrop-filter: url(#vetro-liquido)");
+                        + " «effetto distorsione Liquid Glass»)").contains("backdrop-filter: var(--bar-behind, blur(")
+                        .contains("backdrop-filter: var(--bar-behind, url(#vetro-liquido)");
             }
             String others = rules;
             for (String one : bar.split("(?<=\\n})")) {

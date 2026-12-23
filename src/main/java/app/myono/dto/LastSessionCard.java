@@ -29,9 +29,17 @@ package app.myono.dto;
  *                      «Valuta questo allenamento»; null without readings
  * @param fires         the flames the athlete's followers gave it (14/12), shown to the athlete under the row; null when
  *                      there are none or they were not read
+ * @param bySport       the silhouette of what its sport works (22/12), for a row with neither of the two above; null when it
+ *                      has one of them, or nobody asked
  */
 public record LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRating rating,
-        Integer volumeKg, Integer activeKcal, MuscleMap muscles, HeartPreview heart, WorkoutFires fires) {
+        Integer volumeKg, Integer activeKcal, MuscleMap muscles, HeartPreview heart, WorkoutFires fires, MuscleMap bySport) {
+
+    /** Without the silhouette of its sport. */
+    public LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRating rating, Integer volumeKg,
+            Integer activeKcal, MuscleMap muscles, HeartPreview heart, WorkoutFires fires) {
+        this(activity, zone, rating, volumeKg, activeKcal, muscles, heart, fires, null);
+    }
 
     /** Without the flames. */
     public LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRating rating, Integer volumeKg,
@@ -58,17 +66,35 @@ public record LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRat
 
     /** The same card with its muscle map. */
     public LastSessionCard withMuscles(MuscleMap map) {
-        return new LastSessionCard(activity, zone, rating, volumeKg, activeKcal, map, heart, fires);
+        return new LastSessionCard(activity, zone, rating, volumeKg, activeKcal, map, heart, fires, bySport);
     }
 
     /** The same card with its heart-rate line. */
     public LastSessionCard withHeart(HeartPreview line) {
-        return new LastSessionCard(activity, zone, rating, volumeKg, activeKcal, muscles, line, fires);
+        return new LastSessionCard(activity, zone, rating, volumeKg, activeKcal, muscles, line, fires, bySport);
     }
 
     /** The same card with the flames its followers gave it. */
     public LastSessionCard withFires(WorkoutFires given) {
-        return new LastSessionCard(activity, zone, rating, volumeKg, activeKcal, muscles, heart, given);
+        return new LastSessionCard(activity, zone, rating, volumeKg, activeKcal, muscles, heart, given, bySport);
+    }
+
+    /** The same card with the silhouette of what its sport works. */
+    public LastSessionCard withSport(MuscleMap map) {
+        return new LastSessionCard(activity, zone, rating, volumeKg, activeKcal, muscles, heart, fires, map);
+    }
+
+    /**
+     * The silhouette on the closed row of «Attività recenti» (22/12, Luca: «Attività recenti deve sempre mostrare battito o
+     * silouette»): of its exercises, or of its sport when it has no heart line either; null when the row draws the line.
+     */
+    public MuscleMap rowMuscles() {
+        return muscles != null ? muscles : heart == null ? bySport : null;
+    }
+
+    /** The heart-rate line on the closed row; null when the row draws the muscles of its exercises, or there is no line. */
+    public HeartPreview rowHeart() {
+        return muscles == null ? heart : null;
     }
 
     /** Where the heart-rate line opens (13/12): the workout's page, at its charts. */

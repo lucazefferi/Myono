@@ -223,4 +223,21 @@ class MuscleWorkTest {
         assertThat(planMap(List.of(planned("Plank", 3, "40", null, false), planned("Mistero", 3, "10", null, false)),
                 Map.of("Plank", PLANK))).isEmpty();
     }
+
+    /** 22/12: the recovery figure counts sets, not reps or kilos. */
+    @Test
+    @DisplayName("le serie di un gruppo: una intera sul muscolo principale, mezza su chi aiuta, e solo quelle spuntate")
+    void theSetsOfEachGroup() {
+        WorkoutExerciseLog squat = done("Squat", "10", "60");
+        squat.addSet(UUID.randomUUID(), "8", new BigDecimal("70"), (short) 90).toggle();
+        squat.addSet(UUID.randomUUID(), "8", new BigDecimal("70"), (short) 90);
+        done("Plank", "60", null);
+        ExerciseCatalog catalog = org.mockito.Mockito.mock(ExerciseCatalog.class);
+        org.mockito.Mockito.when(catalog.find(null)).thenReturn(Optional.empty());
+        org.mockito.Mockito.when(catalog.recognised("Squat")).thenReturn(Optional.of(SQUAT));
+        org.mockito.Mockito.when(catalog.recognised("Plank")).thenReturn(Optional.of(PLANK));
+
+        assertThat(new MuscleWork(null, null, null, catalog).sets(session)).as("due serie fatte, la terza no, il plank a secondi no")
+                .isEqualTo(Map.of(Muscle.QUADRICEPS, 2.0, Muscle.GLUTES, 1.0));
+    }
 }

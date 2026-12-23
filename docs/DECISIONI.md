@@ -707,6 +707,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-21 (9) — RIR e CED nella scheda, l'esecuzione come il mock B, e il catalogo che scorre
 - 2026-12-21 (12) — Il metodo della guida lo sceglie Java, nel piano di corsa e nelle schede di palestra; la guida nella scheda di corsa
 - 2026-12-21 (14) — «Modifica» della scheda di palestra e i blocchi delle altre schede: le righe come in lettura, la presa per trascinare, e «Riordina» via
+- 2026-12-22 (3) — La Home di Vetro e la sagoma del recupero: i muscoli grandi tornano grigi in 48 ore, i piccoli in 36
 
 ### Nutrizione, peso, check-up e salute
 
@@ -1229,6 +1230,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-20 (3) — La scritta su un bottone pieno è nell'altro colore della tavolozza, scurito o schiarito
 - 2026-12-20 (7) — Cartolina: il campo del titolo torna largo, e i pezzi si stringono fino a un quinto
 - 2026-12-21 (7) — Home in Bento: la linea delle calorie si disegna da sinistra, e l'anello della condizione si disegna una volta sola
+- 2026-12-22 (2) — Lo stile Vetro prende il posto di Galassia: le parti della Home nella barra in basso, il «+» nel suo anello, i Comandi Rapidi e il menu a tessere, un vetro solo per tutte le pagine
+- 2026-12-22 (4) — «Attività recenti»: ogni riga ha la linea del battito o la sagoma dei muscoli
 
 ### Mobile e integrazioni
 
@@ -64047,3 +64050,102 @@ del lavoro. La procedura è il passo 0 della skill `rilascio`, la regola è nel 
 «spingi tutto». Un ramo spinto non fa partire niente: la CI parte sulle PR verso `main`, e Railway pubblica `main`. Un salvataggio
 non è un lavoro finito: passa l'hook del commit e non la suite, e prima della PR i salvataggi diventano il commit del lotto. I mock
 e le catture restano fuori dal repository: le tavole approvate le ha Luca nella chat, e dopo la perdita le ha rimandate lui.
+
+## 2026-12-22 (2) — Lo stile Vetro prende il posto di Galassia: le parti della Home nella barra in basso, il «+» nel suo anello, i Comandi Rapidi e il menu a tessere, un vetro solo per tutte le pagine
+
+**Cosa c'era.** Galassia era Bento con le luci accese: le stesse scatole, la stessa fila di cartigli sopra la Home, la stessa
+barra. Luca, davanti a tre mock («Petrolio», «Editoriale» e il «Misto» dei due): *«Misto ok implementalo al posto di galassia»*,
+per tutte le pagine e nella tavolozza scelta dall'atleta. Il nome che si legge è «Vetro», scelto da lui; il valore salvato resta
+`galassia`, quindi niente migrazione, e chi aveva Galassia si trova su Vetro. Bento resta lo stile di partenza di tutti, e non si
+è mosso: ogni regola nuova nomina solo `:root[data-style="galassia"]`.
+
+**Un vetro solo.** La prima versione dava alle carte del Feed, di Allenamenti, del Piano e di Alimentazione il blu della
+tavolozza con una luce dal basso, come nei loro mock. Luca: *«Le altre sezioni hanno colore sfondo diversi dalla home»*. Adesso
+ogni carta di ogni pagina è il vetro della carta della Home, con i valori misurati sul mock approvato; quello che sta su una carta
+è un vetro più leggero, e i comandi sono pastiglie. La luce dal basso è rimasta sui soli Comandi Rapidi, dove il vetro chiaro
+sparirebbe sulla pagina scurita.
+
+**La barra in basso porta le parti della Home** (*«la barra sotto deve replicare i cartigli che sono ora sopra alla home»*): Oggi,
+Feed e Allenamenti, il «+», Piano, Alimentazione e il menu, in due capsule (*«Barra in basso così»*, su un'immagine). In Home
+un'icona fa scorrere il carosello, da un'altra pagina apre la Home su quella parte. La fila di cartigli sopra la Home in Vetro
+non c'è. Il calendario e la chat, che in Bento sono nella barra, in Vetro sono il primo nel menu e la seconda fra i Comandi Rapidi.
+**Il «+»** ha solo il contorno e il segno nell'accento: pieno era *«troppo ingombrante e non matcha col resto»*. Dentro si muove un
+retino di punti, lo stesso del cerchio della condizione (la voce 3).
+
+**I Comandi Rapidi sono quattro tessere, due per due** (*«a griglia non a elenco»*): il microfono, la chat, il pasto in basso a
+sinistra e l'attività in basso a destra. **Il menu è una colonna di tessere** senza pannello. Dietro, la pagina si scurisce e si
+sfoca di 5 punti; con 14 era *«sfuma troppo lo sfondo. Meno»*. **La sfocatura è della pagina** (`filter`), non di quello che le sta
+sopra: un `backdrop-filter` resta vietato (`NothingBlursWhatIsBehindItTest`), e questa c'è solo con un menu aperto, quando niente
+scorre. **Il gruppo «Follower» del menu si chiama «Feed»** (*«Follower diventa feed»*), in tutti e due gli stili, e dentro ha
+sempre Feed e Follower. **L'omino che corre è una forma sola** (*«sistema icona passo che ha delle sovrapposizioni»*): era fatto di
+pezzi, e un colore trasparente si vedeva doppio dove si toccavano.
+
+**Un difetto trovato strada facendo, in tutti e due gli stili.** Su un telefono lento il menu del «+» si apriva e si richiudeva
+da solo: il clic che il browser manda dopo il gesto arrivava 800-970 ms dopo il dito, oltre i 600 in cui lo si scartava (7
+aperture su 10, con il processore rallentato otto volte). Adesso sono due secondi (`MANGIA_MS`).
+
+**Dove Vetro si scosta dai mock, di proposito.** Le scritte hanno i due pesi di Jost, 400 e 500, e le distanze stanno sulla griglia
+di 8. Le carte non sfocano quello che hanno dietro. Le linee del battito sono nel colore della tavolozza. La foto del cibo tagliata
+e la fascia vuota in cima alle carte erano difetti dei mock, e non ci sono.
+
+**Cosa resta, di proposito.** La Home di Vetro ha un'altra pagina in alto (la voce 3), quindi cambiando stile in Home la pagina si
+ricarica; altrove no. Finché non è ridisegnata il contenuto sfuma via, o si vedrebbe una Home sotto le regole dell'altra. Prove: `VetroTest`, `TheVetroHomeTest`, `TheBarPagesArriveWithoutReloadingTest`,
+`NothingBlursWhatIsBehindItTest`, le prove nuove viste rosse con una mutazione. La pagina è stata guardata in Pink e in Atomic, e una trentina di
+altre pagine in Vetro.
+
+## 2026-12-22 (3) — La Home di Vetro e la sagoma del recupero: i muscoli grandi tornano grigi in 48 ore, i piccoli in 36
+
+**Cosa c'era.** In Home la sagoma era quella dell'ultima seduta, e il giorno dopo non diceva più niente. Luca: *«Silouette deve
+mostrare la condizione dei muscoli, gli ultimi allenati sono colorati in base a quanto e dove ha caricato l'allenamento e
+gradualmente col recupero il colore torna verso il grigio che indica muscolo sano»*.
+
+**La regola** (`MuscleRecovery`, in Java, nessuna chiamata al modello):
+- **I tempi sono di Luca**: *«Muscolo grande 48 ore, piccolo 36»*. Grandi: quadricipiti, femorali, glutei, dorsali, centro della
+  schiena, lombari e petto. Gli altri sono piccoli.
+- **Il carico è in serie**: ogni serie spuntata vale una sui muscoli principali e mezza sugli aiutanti, gli stessi della mappa dei
+  muscoli. Dieci serie colorano un gruppo in pieno. Il colore scende in linea retta dalla fine dell'allenamento, due allenamenti
+  vicini si sommano, e sotto il 5% il gruppo è recuperato.
+- **I DOMS del check-up tengono la zona accesa** almeno al 70%, qualunque ora sia, con un puntinato sopra (Luca: *«i DOMs indicati
+  nel checkup vanno in silhouette e la silhouette deve mostrare dolori e infortuni»*). Un dolore è un pallino bianco con il bordo
+  rosso, un infortunio un pallino rosso con la zona tratteggiata: sono quelli aperti che leggono anche i coach
+  (`OpenInjuries.hurting`).
+
+**La corsa e gli altri sport: numeri scelti da Claude, da confermare con Davide.** Non hanno serie, quindi si stimano dai minuti
+(`MuscleRecovery.estimated`) e si dividono fra i gruppi che lo sport allena (`MuscleWork.worked`):
+
+| Sport | Una serie ogni | Dove |
+|---|---|---|
+| Corsa, e uno sport non riconosciuto | 10 minuti | polpacci 35%, quadricipiti 25%, femorali 20%, glutei 20% |
+| Trail | 10 minuti | quadricipiti 50%, polpacci 20%, femorali 15%, glutei 15% |
+| Nuoto | 10 minuti | dorsali 35%, spalle 30%, tricipiti 20%, petto 15% |
+| Bici | 20 minuti | come la corsa |
+| Trekking | 20 minuti, e solo da 2 ore e 500 metri di salita | come il trail |
+| Hyrox, OCR, CrossFit senza blocchi | 5 minuti | tutto il corpo |
+| Camminata, palestra o corso registrati dall'orologio | niente | non dicono cosa hanno allenato |
+
+Una seduta che il piano conta come dura pesa una volta e mezza. Uno sport scritto in «Altro» usa le zone che il coach ne ha già letto.
+
+**La Home di Vetro.** Una carta sola: a sinistra cosa chiede oggi (la seduta, la gara o il riposo con la prossima; toccandola si
+apre), la condizione su una ghiera a sessanta tacche e il check-up; a destra la sagoma, di fronte, con il dorso a uno scorrimento.
+**L'elenco dei muscoli si apre da «Muscoli» e toccando la sagoma** (*«Elenco dei muscoli deve apparire anche toccando la
+silouette»*): i tre gruppi più carichi con quando sono pronti, arrotondato alla mezz'ora, i dolori e la legenda. **Dentro la
+ghiera si muove un retino di punti** fra accento e dettaglio (Luca, su un video: *«colori che variano e sfumano in intensità,
+posizione»*): tre luci che si spostano intere sotto una maschera ferma, spente con «riduci movimento». Sotto: Passi, Sonno e
+Battito, «Myono dice» con la riga per rispondere, e le ultime tre osservazioni (*«anteprima ultime 2/3 osservazioni salvate»*).
+
+**Solo in Vetro, scelta di Luca** (*«Solo nel Misto»*): in Bento la sagoma non c'è e la lettura non si fa. In Vetro la Home fa dieci
+letture in più, sulle ultime sessanta ore, e restano dieci con il doppio degli allenamenti (`TheHomeCountsItsQueriesIT`). Prove: `MuscleRecoveryTest`, `RecoveryFigureTest`, `ConditionDialTest`,
+`MuscleWorkTest`, `TheVetroHomeTest`, e `ASessionFindsItsActivityIT` per la query nuova.
+
+## 2026-12-22 (4) — «Attività recenti»: ogni riga ha la linea del battito o la sagoma dei muscoli
+
+**Cosa c'era.** Una riga chiusa di «Attività recenti» mostrava le sagome per una palestra fatta in app e la linea del battito per
+una corsa con il battito. Una corsa senza battito, una palestra dell'orologio, una gara: niente, e il posto restava vuoto. Luca:
+*«Attività recenti deve sempre mostrare battito o silouette»*.
+
+**Cosa fa.** Nell'ordine: i muscoli degli esercizi fatti; la linea del battito, adesso anche per una palestra dell'orologio; la
+sagoma di quello che lo sport allena (`MuscleWork.worked`, le stesse parti della voce 3). Vale nei due stili, e per le gare e i
+test. Una gara mostra il tempo fatto al posto dell'ora di partenza, perché a destra c'è la sagoma.
+
+**Cosa resta, di proposito.** Una palestra dell'orologio senza battito ha la sagoma grigia: la registrazione non dice cosa ha
+allenato, e un colore sarebbe inventato. Prove: `TrainingDayGroupingTest`, `ARaceIsARecentActivityTest`, `MuscleWorkTest`.

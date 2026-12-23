@@ -8,7 +8,8 @@
  * - turns the track on (has-carousel) and puts it on the open tab;
  * - keeps the track as tall as the part in view, so a short part does not leave the height of a long one under it;
  * - follows which part is in view: the lit tab, the address (a reload or the home redrawn stays on it);
- * - scrolls the track to a tab touched in the row;
+ * - scrolls the track to a tab touched in the row, or to a part touched in the bottom bar (Vetro, 22/12: the bar holds the
+ *   parts of the home), and lights that cell;
  * - fetches the feed at once where the server did not draw it, and its pages and «Tutti / Seguiti» in place.
  * Without it every tab is a link to the home with that tab open.
  * ------------------------------------------------------------------------- */
@@ -118,9 +119,21 @@
       });
   }
 
-  /** Makes a tab the open one: the row and the address. */
+  /** Lights the cell of the bottom bar that names this part (Vetro), and puts the others out. */
+  function light(tab) {
+    document.querySelectorAll('.bottom-bar [data-home-part]').forEach(function (cell) {
+      var on = cell.dataset.homePart === tab;
+      cell.classList.toggle('is-on', on);
+      // The home cell keeps saying «this page»; a part says «here» only while it is the one in view.
+      if (!cell.classList.contains('bar-part')) return;
+      if (on) cell.setAttribute('aria-current', 'location'); else cell.removeAttribute('aria-current');
+    });
+  }
+
+  /** Makes a tab the open one: the row, the bottom bar and the address. */
   function open(main, tab) {
     main.dataset.homeTab = tab;
+    light(tab);
     main.querySelectorAll('.home-tab[data-tab]').forEach(function (a) {
       var on = a.dataset.tab === tab;
       a.classList.toggle('is-on', on);
@@ -173,6 +186,7 @@
     main.classList.add('has-carousel');
     track.scrollLeft = at * stepOf(track);
     if (names[at] !== main.dataset.homeTab) open(main, names[at]);
+    else light(names[at]);
     fit(track, [at]);
 
     var timer = 0;
@@ -248,6 +262,19 @@
 
     var lazy = main.querySelector('#feed-body[data-feed-lazy]');
     if (lazy) loadFeed(main, track, lazy.dataset.feedSrc);
+
+    // A part touched in the bottom bar (Vetro) scrolls the track to it, like its tab in the row. In capture: app.js would
+    // take the same click as a page to fetch and swap in.
+    page.ascolta(document, 'click', function (event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      var target = event.target instanceof Element ? event.target : null;
+      var cell = target && target.closest('.bottom-bar .bar-part[data-home-part]');
+      var to = cell ? names.indexOf(cell.dataset.homePart) : -1;
+      if (to < 0 || !track.isConnected) return;
+      event.preventDefault();
+      if (window.scrollY > 0) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      if (to !== at) track.scrollTo({ left: to * stepOf(track), behavior: still && still.matches ? 'instant' : 'smooth' });
+    }, true);
 
     // The home icon of the bar, on the home, goes back to «Oggi»: app.js scrolls the page to the top and stops there.
     page.ascolta(document, 'click', function (event) {

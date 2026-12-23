@@ -391,7 +391,23 @@
       anchor with a disclosure widget in it is a box where half the taps do something different
       from the other half.
     */-->
-    <a class="card memory-card" id="memory" th:if="${newestNote != null}" th:href="@{/memory}">
+    <!--/* In Vetro the last three, each on its row with its day, and how many more there are (22/12, Luca: «nuove osservazioni che
+         mostra anteprima ultime 2/3 osservazioni salvate»). Still one link: every row opens the same list. */-->
+    <a class="card memory-card memory-last" id="memory" th:if="${lastNotes != null and !lastNotes.isEmpty()}" th:href="@{/memory}">
+        <div class="card-top">
+            <h3 class="eyebrow" th:text="#{memory.recent.heading}">New notes</h3>
+            <span class="memory-more" th:if="${otherNewNotes + 1 > lastNotes.size()}"><th:block
+                  th:text="#{memory.recent.more(${otherNewNotes + 1 - lastNotes.size()})}">4 more</th:block><span
+                  th:replace="~{fragments/icons :: icon('chev-right')}"></span></span>
+        </div>
+        <ul class="memory-rows">
+            <li th:each="note : ${lastNotes}">
+                <span class="memory-text" th:text="${note.content()}">Note.</span>
+                <span class="memory-when" th:text="${when.format(note.createdAt(), 'dd/MM')}">21/12</span>
+            </li>
+        </ul>
+    </a>
+    <a class="card memory-card" id="memory" th:if="${lastNotes == null and newestNote != null}" th:href="@{/memory}">
         <div class="card-top">
             <h3 th:text="#{memory.recent.heading}">New notes</h3>
             <!--/* Only when there is something to count. "and 0 more" is worse than silence. */-->

@@ -239,6 +239,64 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
     }
 
     /**
+     * The Vetro home reads the silhouette of the recovery on top of what Bento reads (22/12): a fixed few, whatever the athlete
+     * did in the last two days and a half. Measured as a difference, on the same athlete and on the same day of the week, and
+     * again with twice the gym workouts: a read for each would show there.
+     *
+     * <p>Measured on 22/12 with three gym workouts done in the app: 58 for Bento, 68 for Vetro, and 68 again with six.
+     */
+    @Test
+    @DisplayName("la home di Vetro aggiunge poche letture, e non una per allenamento")
+    void theVetroHomeAddsAFixedFew() throws Exception {
+        CurrentUserPrincipal athlete = anAthleteWithAYear();
+        gymInTheApp(athlete.userId(), 1, 3);
+        int bento = secondOpening(athlete);
+        jdbc.update("UPDATE users SET preferred_style = 'galassia' WHERE id = ?", athlete.userId());
+        int three = secondOpening(athlete);
+        gymInTheApp(athlete.userId(), 4, 6);
+        int six = secondOpening(athlete);
+
+        System.out.println("S-042 home statements: bento=" + bento + " vetro=" + three + " vetro, il doppio delle palestre=" + six);
+        assertThat(three - bento).as("le letture della sagoma").isBetween(1, VETRO_READS);
+        assertThat(six).as("con il doppio delle palestre").isLessThanOrEqualTo(three);
+    }
+
+    /** What the silhouette may read: the workouts, their sessions with exercises and sets, the planned ones, the DOMS, what hurts. */
+    private static final int VETRO_READS = 10;
+
+    /** Gym workouts of one exercise and four sets done in the app, one every four hours back from now, each behind its activity. */
+    private void gymInTheApp(UUID athlete, int from, int to) {
+        for (int n = from; n <= to; n++) {
+            UUID session = UUID.randomUUID();
+            UUID exercise = UUID.randomUUID();
+            jdbc.update("""
+                    INSERT INTO workout_sessions (id, user_id, plan_name, started_at, finished_at, sport)
+                    VALUES (?, ?, 'Gambe', now() - make_interval(hours => ?), now() - make_interval(hours => ?), 'STRENGTH')
+                    """, session, athlete, n * 4 + 1, n * 4);
+            jdbc.update("""
+                    INSERT INTO workout_exercise_notes (id, session_id, position, exercise_name, catalog_id)
+                    VALUES (?, ?, 0, 'Squat con bilanciere', 'Barbell_Squat')
+                    """, exercise, session);
+            jdbc.update("""
+                    INSERT INTO workout_set_logs (id, exercise_note_id, position, planned_reps, reps, weight_kg, completed)
+                    SELECT gen_random_uuid(), ?, s, '8', '8', 60, true FROM generate_series(1, 4) s
+                    """, exercise);
+            jdbc.update("""
+                    INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type, duration_s, moving_time_s)
+                    VALUES (gen_random_uuid(), ?, 'IN_APP', ?, now() - make_interval(hours => ?), 'STRENGTH', 3600, 3600)
+                    """, athlete, session.toString(), n * 4 + 1);
+        }
+    }
+
+    private int secondOpening(CurrentUserPrincipal athlete) throws Exception {
+        CountedStatements.startOnThisThread();
+        mvc.perform(get("/dashboard").with(user(athlete))).andExpect(status().isOk());
+        CountedStatements.STATEMENTS.getAndSet(0);
+        mvc.perform(get("/dashboard").with(user(athlete))).andExpect(status().isOk());
+        return CountedStatements.STATEMENTS.getAndSet(0);
+    }
+
+    /**
      * Un'atleta con un anno di dati, come quella che apre la home tutti i giorni (scan S-247).
      *
      * <p>Fino al 03/10 erano cinque corse e nient'altro: la home non entrava nei rami delle schede, delle sedute in

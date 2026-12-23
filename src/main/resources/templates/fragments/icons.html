@@ -502,17 +502,13 @@
             <path d="M865 78Q865 40 832 56C752 100 688 190 688 300V515Q688 540 712 540H775V768a45 45 0 0 0 90 0Z"/>
         </g>
     </svg>
-    <!--/* Aggiungere un'attivita': l'atleta che corre, con le tre righe della velocita'. Busto e testa sono forme, braccia,
-         gambe e righe tratti con le punte tonde. */-->
+    <!--/* Adding an activity: the running athlete with the three speed lines. The figure is ONE outline since 22/12 (Luca, on
+         the Vetro bar: «sistema icona passo che ha delle sovrapposizioni»): head, arms, torso and legs were separate shapes,
+         and a translucent colour painted twice where they met. Traced by the union of those same shapes, not by hand. */-->
     <svg th:case="'add-activity'" class="ico" viewBox="0 0 24 24" aria-hidden="true">
-        <g transform="scale(0.03) translate(-85 -12)" fill="currentColor" stroke="currentColor"
-           stroke-linecap="round" stroke-linejoin="round">
-            <path d="M165 158H240M120 288H215M148 416H255" fill="none" stroke-width="46"/>
-            <circle cx="648" cy="170" r="88" stroke="none"/>
-            <path d="M305 232 420 117 498 193" fill="none" stroke-width="88"/>
-            <path d="M442 332 548 232Q574 214 600 240L668 306 555 447Z" stroke="none"/>
-            <path d="M628 290 712 405 822 300" fill="none" stroke-width="90"/>
-            <path d="M152 688 412 428 576 588 482 686" fill="none" stroke-width="100" stroke-linejoin="miter"/>
+        <g transform="scale(0.03) translate(-85 -12)" fill="currentColor">
+            <path d="M165 158H240M120 288H215M148 416H255" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="46"/>
+            <path d="M736 161l-2-8l-3-13l-3-8l-7-11l-5-7l-9-9l-7-6l-11-7l-7-3l-13-4l-12-3l-13 0l-9 1l-13 3l-12 4l-7 5l-7 4l-10 9l-11 13l-7 11l-3 8l-4 17l-1 17l1 9l3 13l6 15l5 8l6 8l-7-2l-9 0l-8 2l-9 5l-106 100l113 115l69-86l52 71l8 8l7 5l6 2l11 3l12-1l5-1l9-4l9-6l112-108l4-4l4-8l3-8l1-9l-1-12l-3-8l-5-8l-8-8l-10-6l-8-3l-9-1l-12 1l-11 5l-7 4l-75 72l-54-74l-5-6l15-3l15-6l15-10l12-12l10-15l6-15l4-17ZM609 249ZM469 226l5 4l8 4l8 2l6 1l5 0l9-2l8-3l5-3l7-5l3-5l5-7l2-5l1-6l1-9l0-5l-3-9l-3-7l-5-7l-82-80l-7-5l-8-4l-9-2l-8 0l-9 2l-5 1l-5 3l-7 5l-117 117l-7 9l-4 8l-2 8l0 9l2 11l4 8l7 9l7 6l10 5l8 2l9 0l11-2l8-4l9-7l84-84ZM444 654l-4 5l-5 9l-2 6l-1 10l1 10l1 6l2 6l5 9l6 7l5 4l6 4l9 4l6 1l10 1l7-1l9-2l12-6l7-6l128-134l-234-229l-298 297l-7 11l-3 9l-2 10l0 10l4 12l6 11l10 10l11 6l12 4l14 0l12-4l9-4l7-7l225-225l94 91Z"/>
         </g>
     </svg>
 
@@ -726,6 +722,11 @@
 
     <!--/* I cursori (25/11): sfoglia il catalogo con i filtri, accanto al nome di un esercizio. Due tacche su due righe, il
          segno che i telefoni usano per «filtra». */-->
+    <svg th:case="'lines'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 6h16M4 12h16M4 18h16"/>
+    </svg>
+
     <svg th:case="'sliders'" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"
          stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
         <path d="M4 7h9M17 7h3M4 17h3M11 17h9"/>

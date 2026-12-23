@@ -21,8 +21,24 @@ import app.myono.service.Durations;
  * @param result il risultato scritto, o null quando non c'è ancora
  * @param zone la zona della frequenza media mostrata, per il massimo dell'atleta, o null
  * @param run la corsa dell'orologio collegata, o null
+ * @param bySport the silhouette of what its sport works (22/12), for the closed row of a race without a workout; null with one
  */
-public record FinishedRace(AthleteEventView event, ResultView result, Integer zone, LastSessionCard run) {
+public record FinishedRace(AthleteEventView event, ResultView result, Integer zone, LastSessionCard run, MuscleMap bySport) {
+
+    /** Without the silhouette of its sport. */
+    public FinishedRace(AthleteEventView event, ResultView result, Integer zone, LastSessionCard run) {
+        this(event, result, zone, run, null);
+    }
+
+    /** The silhouette on the closed row: the one of its workout, or of its sport ({@link LastSessionCard#rowMuscles}). */
+    public MuscleMap rowMuscles() {
+        return run == null ? bySport : run.rowMuscles();
+    }
+
+    /** The heart-rate line on the closed row, of its workout; null without one. */
+    public HeartPreview rowHeart() {
+        return run == null ? null : run.rowHeart();
+    }
 
     /** Vero quando l'atleta ha scritto un numero: una riga del risultato vuota non è un risultato. */
     public boolean hasResult() {

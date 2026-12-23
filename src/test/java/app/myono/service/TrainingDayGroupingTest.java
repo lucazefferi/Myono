@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -64,9 +65,12 @@ class TrainingDayGroupingTest {
         when(users.getProfile(any())).thenThrow(new IllegalStateException("no profile"));
         return new LastSessionsService(activities, mock(WorkoutSessionRepository.class),
                 mock(HeartRateZoneCalculator.class), users, results, clock, planned, muscles,
-                mock(app.myono.repository.TelemetryQueryRepository.class),
-                mock(app.myono.repository.WorkoutFireRepository.class));
+                telemetry, mock(app.myono.repository.WorkoutFireRepository.class), namedSports);
     }
+
+    private final app.myono.repository.TelemetryQueryRepository telemetry =
+            mock(app.myono.repository.TelemetryQueryRepository.class);
+    private final NamedSports namedSports = mock(NamedSports.class);
 
     private final app.myono.repository.PlannedSessionRepository planned =
             mock(app.myono.repository.PlannedSessionRepository.class);
@@ -118,6 +122,68 @@ class TrainingDayGroupingTest {
         assertThat(days.get(0).sessions().get(0).muscles()).isSameAs(todays);
         assertThat(days.get(1).sessions()).extracting(app.myono.dto.LastSessionCard::muscles)
                 .as("a gym workout without a map, and a run, keep the tonnage and the rest").containsOnlyNulls();
+    }
+
+    /** A minute of heart rate every thirty seconds, enough for a line. */
+    private static List<app.myono.repository.TelemetryQueryRepository.Sample> beats() {
+        return java.util.stream.IntStream.range(0, 60)
+                .mapToObj(i -> new app.myono.repository.TelemetryQueryRepository.Sample(i * 30, 120.0 + i % 7)).toList();
+    }
+
+    /**
+     * Luca, 22/12: «Attività recenti deve sempre mostrare battito o silouette». Until then a run without heart rate, a gym
+     * workout from a watch and a race had neither. The line when it was recorded, also for the gym from a watch; if not, what
+     * the sport works, and the grey silhouette for a gym workout that does not say.
+     */
+    @Test
+    @DisplayName("every row has a heart line or a silhouette: of its exercises, else of its sport")
+    void everyRowHasAHeartLineOrASilhouette() {
+        ActivitySummary withHeart = at("2026-08-15T18:00", "RUNNING");
+        ActivitySummary bare = at("2026-08-14T18:00", "RUNNING");
+        ActivitySummary gymWithHeart = at("2026-08-13T18:00", "STRENGTH");
+        ActivitySummary gymBare = at("2026-08-12T18:00", "STRENGTH");
+        AthleteEventView half = marked(EventKind.RACE, "2026-08-11", "09:30", 120);
+        when(results.byEvent(eq(ATHLETE), any())).thenReturn(java.util.Map.of());
+        when(telemetry.heartRatesOf(eq(ATHLETE), any())).thenReturn(
+                java.util.Map.of(withHeart.id(), beats(), gymWithHeart.id(), beats()));
+
+        List<TrainingDay> days = serviceReading(withHeart, bare, gymWithHeart, gymBare)
+                .forAthlete(ATHLETE, NOW, List.of(half));
+
+        List<app.myono.dto.LastSessionCard> cards = days.stream().flatMap(day -> day.sessions().stream()).toList();
+        assertThat(cards.get(0).rowHeart()).as("the line it recorded").isNotNull();
+        assertThat(cards.get(0).rowMuscles()).as("one of the two, not both").isNull();
+        assertThat(cards.get(1).rowHeart()).isNull();
+        assertThat(cards.get(1).rowMuscles().groups()).as("a run: the calves first, and only the legs")
+                .extracting(app.myono.dto.MuscleMap.Group::muscle)
+                .startsWith(app.myono.dto.CatalogExercise.Muscle.CALVES).hasSize(4);
+        assertThat(cards.get(2).rowHeart()).as("a gym workout from a watch draws its line too").isNotNull();
+        assertThat(cards.get(3).rowMuscles().groups()).as("it does not say what it worked: the grey silhouette").isEmpty();
+        FinishedRace race = days.get(4).races().get(0);
+        assertThat(race.rowMuscles().groups()).as("a race without its workout: what its sport works").hasSize(4);
+        org.mockito.Mockito.verify(namedSports, org.mockito.Mockito.never()).of(any(), anyCollection());
+    }
+
+    private static final SportLoad UPPER_BODY =
+            new SportLoad(null, SessionLoads.Intensity.MODERATE, null, false, SportLoad.Effort.MODERATE);
+
+    /** A sport written in «Altro» colours what its name was read to load, with one read for all the names of the card. */
+    @Test
+    @DisplayName("a sport the athlete wrote colours what its name loads, in one read")
+    void aNamedSportColoursWhatItLoads() {
+        Instant when = Instant.parse("2026-08-15T16:00:00Z");
+        ActivitySummary canoe = new ActivitySummary(UUID.randomUUID(), when, "OTHER", "Canoa", 3600, null,
+                null, null, null, null, null, null, null, "MANUAL", null, null, null, null);
+        when(namedSports.of(eq(ATHLETE), anyCollection())).thenReturn(java.util.Map.of("canoa", UPPER_BODY));
+
+        List<TrainingDay> days = serviceReading(canoe, at("2026-08-14T18:00", "RUNNING"))
+                .forAthlete(ATHLETE, NOW, List.of());
+
+        assertThat(days.get(0).sessions().get(0).rowMuscles().groups())
+                .extracting(app.myono.dto.MuscleMap.Group::muscle)
+                .startsWith(app.myono.dto.CatalogExercise.Muscle.LATS)
+                .doesNotContain(app.myono.dto.CatalogExercise.Muscle.CALVES);
+        org.mockito.Mockito.verify(namedSports, org.mockito.Mockito.times(1)).of(ATHLETE, List.of("Canoa"));
     }
 
     /**

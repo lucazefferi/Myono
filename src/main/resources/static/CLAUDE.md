@@ -249,7 +249,8 @@ pochi fps» (29/09, `docs/DECISIONI.md`). Il fondo quasi pieno fa il lavoro da s
 `NothingBlursWhatIsBehindItTest` tiene la proprieta' fuori dai fogli. **L'eccezione e' una, scritta** (02/12, Luca: *«Sfocatura
 vera»*, poi *«effetto distorsione Liquid Glass»*): la barra in basso, con la lente `#vetro-liquido` dove si disegna (Chromium) e
 la sfocatura altrove, misurate a circa 1,3 ms per fotogramma contro 0,5-0,85 senza (DECISIONI 2026-12-02 (6)). Un'altra
-superficie non la prende. **E un `view-transition-name` e' una radice dello sfondo**: un discendente dell'elemento che lo porta
+superficie non la prende. **Quello che sta dietro a un menu aperto in Vetro si sfoca da se'** (22/12): un `filter: blur` su `main`,
+testata e piede solo con la casella spuntata, quando niente scorre; mai un `backdrop-filter` sul velo. **E un `view-transition-name` e' una radice dello sfondo**: un discendente dell'elemento che lo porta
 (la barra, i suoi `::before`) vede dietro di se' solo l'elemento, e il suo `backdrop-filter` non sfoca niente, senza un errore -
 la sfocatura sul `::before` della barra e' stata approvata guardando catture in cui non c'era. Il filtro va sull'elemento con il
 nome, e si prova con un valore esagerato prima di dire che si vede. **E un SVG che anima il
@@ -571,3 +572,16 @@ un foglio. Chi scopre qualcosa con `hidden` è coperto; **con una classe no**, e
 Un ascolto che chiude le altre pieghe quando una si apre passa da `window.myonoTieniFermo(aperta, chiudi)`, o il sommario
 toccato scappa sotto al dito; e la carta intorno conta solo se ci sta tutta, perché una carta che contiene un modulo intero
 mandava la pagina alla sua cima.
+
+**In Vetro la barra in basso e' il carosello della Home** (22/12): le parti (`.bar-part[data-home-part]`) hanno tutte l'indirizzo della
+Home, quindi la pagina non le conta come icone sue. La cella accesa la tiene `home-tabs.js` (`light`), il tocco in Home fa scorrere il
+binario e lo prende prima di `app.js` (in cattura), e le parti non si preparano in anticipo. La barra ha nel markup le celle dei due
+stili: chi le misura o le conta guarda solo quelle disegnate (`getClientRects().length`).
+
+**Il clic che segue un gesto puo' arrivare quasi un secondo dopo il dito** (22/12): su un telefono lento 800-970 ms, misurati con il
+processore rallentato otto volte. Chi lo scarta lo aspetta due secondi, disarmandosi al tocco dopo: con 600 ms il «+» apriva e
+richiudeva il suo menu. Vale per il gesto sul «+» e per i microfoni (`myonoDito`).
+
+**Il retino di punti e' uno** (22/12, `fragments/dot-field`, nel cerchio della condizione e nel «+»): tre luci, ognuna un elemento
+suo che si sposta intero con `transform` e `opacity`, sotto una maschera di punti ferma. Mai punti animati uno a uno, ne' un `mask` che
+si muove: si ridipingerebbe a ogni fotogramma.
