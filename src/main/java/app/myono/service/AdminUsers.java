@@ -17,8 +17,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import app.myono.dto.AdminFigures;
 import app.myono.dto.AdminUsersPage;
@@ -31,6 +29,7 @@ import app.myono.model.PlanInForce;
 import app.myono.repository.AdminUsersRepository;
 import app.myono.security.AdminAccounts;
 import app.myono.security.SessionTerminator;
+import app.myono.util.AfterCommit;
 import app.myono.util.IdGenerator;
 import app.myono.util.RateLimiter;
 
@@ -469,7 +468,7 @@ public class AdminUsers {
         rows.recordChange(ids.newId(), actor, target, PLAN, before.name(), chosen.name());
         // Due valori e non quattro: gli id della riga e della sessione, il resto nel testo (src/main/java/CLAUDE.md, SpotBugs).
         securityLog.info("Plan changed by admin {} for user {}", actor, account.id() + ": " + before + " -> " + chosen);
-        afterCommit(() -> plans.forget(target));
+        AfterCommit.run(() -> plans.forget(target));
     }
 
     /**
@@ -498,7 +497,7 @@ public class AdminUsers {
         securityLog.info("Account activated by admin {}: user {}", actor, account.id());
         // Le due risposte in memoria valgono da adesso: chi è admin (in attesa non lo era) e la prova, che parte alla prima
         // lettura del piano.
-        afterCommit(() -> {
+        AfterCommit.run(() -> {
             admins.forget(target);
             plans.forget(target);
         });
@@ -590,20 +589,6 @@ public class AdminUsers {
             throw new Refused(true);
         }
         return account;
-    }
-
-    /** Dopo il commit, o subito senza una transazione (le prove che chiamano a mano). */
-    private static void afterCommit(Runnable action) {
-        if (TransactionSynchronizationManager.isSynchronizationActive()) {
-            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                @Override
-                public void afterCommit() {
-                    action.run();
-                }
-            });
-        } else {
-            action.run();
-        }
     }
 
     /** Per il foglio del piano: le scelte di una riga, nell'ordine della cattura. */

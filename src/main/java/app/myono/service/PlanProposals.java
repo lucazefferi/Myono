@@ -3,6 +3,7 @@ package app.myono.service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -60,12 +61,15 @@ public class PlanProposals {
      *                spente (29/11, Luca: «non c'è il rischio che confondi quelle sedute che già ci sono con le sedute che
      *                avrebbe dovuto inserire il piano?»)
      * @param runMethod the method its runs follow (21/12, {@link RunMethod}), said in «Cosa ho capito»; null without running
+     * @param gymCards the gym cards Myono wrote for it (23/12, {@link GymOnPlan}), the first thing the page shows
      */
     public record Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks,
             List<String> gymsInARow, List<PlannedSessionService.MonthGrid> months, int laterMonths,
-            java.util.Set<java.time.LocalDate> ownDays, Beside beside, List<RunCard> runCards, RunMethod runMethod) {
+            java.util.Set<java.time.LocalDate> ownDays, Beside beside, List<RunCard> runCards, RunMethod runMethod,
+            List<GymOnPlan> gymCards) {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public Proposal {
+            gymCards = gymCards == null ? List.of() : List.copyOf(gymCards);
             runCards = runCards == null ? List.of() : List.copyOf(runCards);
             ownDays = ownDays == null ? java.util.Set.of() : java.util.Set.copyOf(ownDays);
             beside = beside == null ? Beside.NONE : beside;
@@ -78,7 +82,7 @@ public class PlanProposals {
         public Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks, List<String> gymsInARow,
                 List<PlannedSessionService.MonthGrid> months, int laterMonths, java.util.Set<java.time.LocalDate> ownDays,
                 Beside beside, List<RunCard> runCards) {
-            this(outcome, plan, weeks, gymsInARow, months, laterMonths, ownDays, beside, runCards, null);
+            this(outcome, plan, weeks, gymsInARow, months, laterMonths, ownDays, beside, runCards, null, List.of());
         }
 
         public Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks) {
@@ -111,25 +115,6 @@ public class PlanProposals {
             return weeks == null ? List.of() : weeks.stream().filter(week -> !week.isEmpty()).toList();
         }
 
-        /**
-         * The line on top of a week (12/12, Luca: «reso ben comprensibile»): its sessions grouped by discipline, in the order
-         * they come, «2 Calcio · Palestra: Forza e stabilità · Corsa: Ripetute brevi».
-         */
-        public List<Part> summaryOf(PlanWeekView week) {
-            if (week == null) {
-                return List.of();
-            }
-            java.util.LinkedHashMap<String, List<PlanWeekView.Row>> groups = new java.util.LinkedHashMap<>();
-            for (PlanWeekView.Row row : week.rows()) {
-                String sport = row.sportKey() == null ? "" : row.sportKey();
-                String key = sport + "|" + (row.sportName() == null ? "" : row.sportName().strip().toLowerCase(java.util.Locale.ROOT));
-                groups.computeIfAbsent(key, any -> new ArrayList<>()).add(row);
-            }
-            return groups.values().stream().map(rows -> new Part(rows.get(0).sportKey(), rows.get(0).sportName(),
-                    rows.stream().map(PlanWeekView.Row::name).filter(name -> name != null && !name.isBlank()).distinct()
-                            .toList(), rows.size())).toList();
-        }
-
         /** Se una casella del calendario ha sedute che c'erano già, e non di questo piano: si disegnano spente. */
         public boolean othersOn(PlannedSessionService.MonthCell cell) {
             return cell.sessions() > 0 && !ownDays.contains(cell.day());
@@ -149,43 +134,18 @@ public class PlanProposals {
         }
 
         /**
-         * What the icons of the months mean (12/12, Luca: «Leggenda sopra con le icone che appaiono e spiegazione»): one line per
-         * discipline and sign drawn on the plan's own days, in the order they first appear, with the names of its sessions.
+         * What the icons of the months mean (12/12, Luca: «Leggenda sopra con le icone che appaiono»): one line per discipline
+         * and sign drawn on the plan's own days, in the order they first appear. One word each since 23/12.
          */
         public List<Key> legend() {
             if (months == null) {
                 return List.of();
             }
             java.util.LinkedHashMap<String, Key> keys = new java.util.LinkedHashMap<>();
-            java.util.Map<String, List<String>> names = new java.util.HashMap<>();
-            java.util.Set<java.time.LocalDate> seen = new java.util.HashSet<>();
-            for (PlannedSessionService.MonthGrid month : months) {
-                for (PlannedSessionService.MonthCell cell : month.cells()) {
-                    if (!ownDays.contains(cell.day()) || !seen.add(cell.day())) {
-                        continue;
-                    }
-                    List<PlanWeekView.Row> rows = rowsOn(cell.day());
-                    for (PlannedSessionService.MonthCell.Glyph glyph : cell.glyphs()) {
-                        String id = glyph.sport() + "|" + glyph.sign();
-                        Key key = keys.computeIfAbsent(id, any -> new Key(glyph.sport(), glyph.sign(),
-                                glyph.isLetter() ? writtenName(rows) : null, List.of()));
-                        List<String> said = names.computeIfAbsent(id, any -> new ArrayList<>());
-                        if (glyph.sign() == null) {
-                            rows.stream().filter(row -> glyph.sport().equals(row.icon()) || glyph.sport().equals(row.sportKey()))
-                                    .map(PlanWeekView.Row::name).filter(name -> name != null && !name.isBlank()
-                                            && !name.equalsIgnoreCase(key.name()) && !said.contains(name)
-                                            && said.size() < Key.MOST_NAMES)
-                                    .forEach(said::add);
-                        } else if ("race".equals(glyph.sign()) && said.isEmpty()) {
-                            cell.events().stream().filter(event -> event.kind() == app.myono.model.EventKind.RACE)
-                                    .map(app.myono.dto.AthleteEventView::title).filter(java.util.Objects::nonNull)
-                                    .findFirst().ifPresent(said::add);
-                        }
-                    }
-                }
-            }
-            return keys.entrySet().stream().map(entry -> new Key(entry.getValue().glyph(), entry.getValue().sign(),
-                    entry.getValue().name(), names.get(entry.getKey()))).toList();
+            months.stream().flatMap(month -> month.cells().stream()).filter(cell -> ownDays.contains(cell.day()))
+                    .forEach(cell -> cell.glyphs().forEach(glyph -> keys.computeIfAbsent(glyph.sport() + "|" + glyph.sign(),
+                            any -> new Key(glyph.sport(), glyph.sign(), glyph.isLetter() ? writtenName(rowsOn(cell.day())) : null))));
+            return List.copyOf(keys.values());
         }
 
         private static String writtenName(List<PlanWeekView.Row> rows) {
@@ -206,23 +166,6 @@ public class PlanProposals {
             return months.stream().flatMap(month -> month.cells().stream()).filter(cell -> day.equals(cell.day()))
                     .map(PlannedSessionService.MonthCell::sign).filter(sign -> "test".equals(sign) || "race".equals(sign))
                     .findFirst().orElse(null);
-        }
-
-        /**
-         * The seven days of a week of the plan, with its sessions and the days of rest (12/12, «Elenco sotto»); empty for a week
-         * without sessions.
-         */
-        public List<Day> daysOf(PlanWeekView week) {
-            if (week == null || week.rows().isEmpty() || week.rows().get(0).on() == null) {
-                return List.of();
-            }
-            java.time.LocalDate monday = week.rows().get(0).on().with(java.time.DayOfWeek.MONDAY);
-            List<Day> days = new ArrayList<>(7);
-            for (int i = 0; i < 7; i++) {
-                java.time.LocalDate day = monday.plusDays(i);
-                days.add(new Day(day, week.rows().stream().filter(row -> day.equals(row.on())).toList()));
-            }
-            return days;
         }
 
         /** Le sedute che il piano ha scritto. */
@@ -246,14 +189,8 @@ public class PlanProposals {
      * @param glyph the discipline as {@code MonthCell.Glyph} names it, «running» or «letter-C»
      * @param sign  «test», «race», «event», or null for a session
      * @param name  the written sport's name for a letter, or null: the page says the discipline or the sign
-     * @param names the names of its sessions in the plan, «Cambi di ritmo», at most {@link #MOST_NAMES}
      */
-    public record Key(String glyph, String sign, String name, List<String> names) {
-        static final int MOST_NAMES = 3;
-
-        public Key {
-            names = names == null ? List.of() : List.copyOf(names);
-        }
+    public record Key(String glyph, String sign, String name) {
 
         public boolean isLetter() {
             return glyph != null && glyph.startsWith("letter-");
@@ -267,39 +204,6 @@ public class PlanProposals {
         /** The discipline the colour rules read: a letter is «other». */
         public String sport() {
             return isLetter() ? "other" : glyph;
-        }
-    }
-
-    /**
-     * A piece of a week's line: one discipline, the names of its sessions and how many there are.
-     *
-     * @param sport     the discipline's key, «running»
-     * @param sportName the written sport's name, said in place of «Altro», or null
-     */
-    public record Part(String sport, String sportName, List<String> names, int count) {
-        public Part {
-            names = names == null ? List.of() : List.copyOf(names);
-        }
-
-        /** Whether the part is its discipline alone, «2 Calcio»: one name, and it is the discipline's word. */
-        public boolean namedAsItsSport(String word) {
-            return names.isEmpty() || names.size() == 1 && word != null && names.get(0).equalsIgnoreCase(word);
-        }
-    }
-
-    /** A day of a week of the proposal: its sessions, none on a day of rest. */
-    public record Day(java.time.LocalDate day, List<PlanWeekView.Row> rows) {
-        public Day {
-            rows = rows == null ? List.of() : List.copyOf(rows);
-        }
-
-        public boolean isRest() {
-            return rows.isEmpty();
-        }
-
-        public String label(java.util.Locale locale) {
-            return java.time.format.DateTimeFormatter.ofPattern("EEEE d", locale == null ? java.util.Locale.ROOT : locale)
-                    .format(day);
         }
     }
 
@@ -358,6 +262,8 @@ public class PlanProposals {
     private PlannedSessionCards cards;
     private TrainingPlanService plans;
     private ScheduleTemplates templates;
+    private GymBuilder gym;
+    private MuscleWork muscles;
 
     public PlanProposals(PlanBookService book, PlanCalendar calendar, PlatformTransactionManager transactionManager,
             EntityManager entities, app.myono.repository.PlannedSessionRepository sessions, PlannedSessionService planned,
@@ -379,6 +285,54 @@ public class PlanProposals {
         this.templates = templates;
     }
 
+    /** Who saves Myono's gym cards and draws the muscles they work (23/12); absent in the tests that build this by hand. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void showGymCardsWith(GymBuilder gym, MuscleWork muscles) {
+        this.gym = gym;
+        this.muscles = muscles;
+    }
+
+    /** «Lunedì» in the athlete's language. */
+    private static String nameOf(java.time.LocalDate day, Locale locale) {
+        String name = day.getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, locale);
+        return name.isEmpty() ? name : name.substring(0, 1).toUpperCase(locale) + name.substring(1);
+    }
+
+    /**
+     * A gym card Myono wrote for the plan (23/12, Luca on the proposal: «le cose principali sono le schede che ora sono in
+     * basso»): saved at the yes as it is seen.
+     *
+     * @param on      the first day the plan runs it, or null when it is not on the calendar
+     * @param muscles the muscles it works done whole, the silhouettes of «Scegli la scheda»; null when nothing can be drawn
+     */
+    public record GymOnPlan(app.myono.dto.GymCard card, java.time.LocalDate on, app.myono.dto.MuscleMap muscles) {
+
+        public String dayName(Locale locale) {
+            return on == null ? null : nameOf(on, locale);
+        }
+    }
+
+    /** The drafted cards with their first day and their muscles; saved in the transaction that is rolled back. */
+    private List<GymOnPlan> gymCards(UUID userId, app.myono.dto.GymDraft drafted, List<UUID> saved,
+            List<app.myono.model.PlannedSession> rows) {
+        if (drafted == null || drafted.failed()) {
+            return List.of();
+        }
+        Map<UUID, app.myono.dto.MuscleMap> drawn = saved.size() == drafted.cards().size() && muscles != null
+                ? muscles.ofPlans(userId, plans.withIds(userId, saved)) : Map.of();
+        List<GymOnPlan> shown = new ArrayList<>();
+        for (int i = 0; i < drafted.cards().size(); i++) {
+            UUID id = i < saved.size() ? saved.get(i) : null;
+            java.time.LocalDate on = rows.stream().filter(row -> id != null && id.equals(row.getPlanId()))
+                    .map(app.myono.model.PlannedSession::getPlannedOn).filter(java.util.Objects::nonNull)
+                    .min(java.util.Comparator.naturalOrder()).orElse(null);
+            shown.add(new GymOnPlan(drafted.cards().get(i), on, id == null ? null : drawn.get(id)));
+        }
+        shown.sort(java.util.Comparator.comparing(GymOnPlan::on, java.util.Comparator.nullsLast(
+                java.util.Comparator.comparing(java.time.LocalDate::getDayOfWeek))));
+        return List.copyOf(shown);
+    }
+
     /**
      * A card the plan will run, one per kind of session (16/12, Luca: «Le schede devono essere mostrate così! Anche quelle di
      * altri sport come la corsa e Hyrox»): the blocks the first «Inizia» of that session would write
@@ -398,14 +352,17 @@ public class PlanProposals {
             blocks = blocks == null ? List.of() : List.copyOf(blocks);
         }
 
-        /** «Martedì» in the athlete's language. */
         public String dayName(Locale locale) {
-            String name = on.getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, locale);
-            return name.isEmpty() ? name : name.substring(0, 1).toUpperCase(locale) + name.substring(1);
+            return nameOf(on, locale);
         }
 
         public String sportKey() {
             return "sport." + sport.name().toLowerCase(Locale.ROOT);
+        }
+
+        /** The discipline's icon, as the months draw it. */
+        public String icon() {
+            return app.myono.model.SportType.iconFor(sport.name().toLowerCase(Locale.ROOT));
         }
     }
 
@@ -506,15 +463,23 @@ public class PlanProposals {
         });
     }
 
-    /** Il piano di questa richiesta, scritto e letto in una transazione che si annulla. */
-    public Proposal propose(UUID userId, PlanBookService.Request request, Locale locale) {
+    /**
+     * Il piano di questa richiesta, scritto e letto in una transazione che si annulla. With Myono's gym cards ({@code drafted},
+     * null while they are being written) saved and put on the plan as the yes does (23/12), so that the months and the weeks
+     * say the cards and not the planner's own words for a gym day.
+     */
+    public Proposal propose(UUID userId, PlanBookService.Request request, app.myono.dto.GymDraft drafted, Locale locale) {
         return transactions.execute(status -> {
             status.setRollbackOnly();
-            PlanBookService.Outcome outcome = book.create(userId, request);
-            if (!outcome.created()) {
-                return new Proposal(outcome, null, List.of());
+            PlanBookService.Outcome planned = book.create(userId, request);
+            if (!planned.created()) {
+                return new Proposal(planned, null, List.of());
             }
+            List<UUID> saved = gym == null || drafted == null ? List.of() : gym.saveForAPlan(userId, drafted);
             // Le righe sono ancora nella sessione di Hibernate: le letture fatte con JDBC non le vedrebbero.
+            entities.flush();
+            PlanBookService.Outcome outcome = saved.isEmpty() ? planned
+                    : book.attachMyonoCards(userId, planned.planId(), saved).map(planned::with).orElse(planned);
             entities.flush();
             List<PlanWeekView> weeks = new ArrayList<>();
             Optional<PlanWeekView> first = calendar.week(userId, outcome.planId(), 1, locale);
@@ -542,7 +507,7 @@ public class PlanProposals {
                 java.time.LocalDate ends = lastDay(cycle != null && cycle.getRaceOn() != null ? cycle.getRaceOn() : starts, days);
                 later = laterThanTheMost(starts, ends);
                 for (java.time.YearMonth month : monthsOf(starts, ends)) {
-                    var grid = planned.month(userId, month);
+                    var grid = this.planned.month(userId, month);
                     months.add(grid.withEvents(events.between(userId, grid.cells().get(0).day(),
                             grid.cells().get(grid.cells().size() - 1).day())));
                 }
@@ -555,7 +520,8 @@ public class PlanProposals {
                     : Beside.of(cycle.isBesideOthers(), !cycle.isOfSchedules() && !merged, outcome.alongside(), locale);
             return new Proposal(outcome, book.card(userId, outcome.planId(), locale).orElse(null), List.copyOf(weeks),
                     gymsInARow(rows, locale), List.copyOf(months), later, java.util.Set.copyOf(days), beside,
-                    runCards(userId, rows, starts, locale), calendar.runMethodOf(userId, outcome.planId()));
+                    runCards(userId, rows, starts, locale), calendar.runMethodOf(userId, outcome.planId()),
+                    gymCards(userId, drafted, saved, rows));
         });
     }
 

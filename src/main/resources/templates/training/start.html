@@ -231,12 +231,7 @@
                          silouette dei muscoli allenati facendola tutta»): the drawings of the home's previews (MuscleWork.ofPlan). */-->
                     <span class="start-card-muscles" aria-hidden="true" th:with="map=${cardMuscles?.get(option.plan().id())}"
                           th:if="${cardMuscles?.get(option.plan().id()) != null}">
-                        <svg th:each="view : ${ {'front', 'back'} }" xmlns="http://www.w3.org/2000/svg"
-                             th:with="w=${map.width(view, false)}, h=${map.height(view, false)}"
-                             th:attr="viewBox='0 0 ' + ${w} + ' ' + ${h}">
-                            <image x="0" y="0" th:attr="href=@{${map.image(view, false)}}, width=${w}, height=${h}"/>
-                            <path th:each="shape : ${map.shapes(view, false)}" th:attr="d=${shape.path()}, fill=${shape.colour()}"/>
-                        </svg>
+                        <th:block th:replace="~{fragments/muscle-map :: mini(${map})}"></th:block>
                     </span>
                     <span class="start-open" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('chev-right')}"></span></span>
                 </a>

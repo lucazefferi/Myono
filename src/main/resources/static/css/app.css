@@ -23808,20 +23808,18 @@ html.is-typing .actions-bar { visibility: hidden; }
 
 /* THE PROPOSAL'S LEGEND, BUBBLE AND WEEKS (12/12, Luca, on the «Calcio» proposal: «Leggenda sopra con le icone che appaiono e
    spiegazione», «Toccando icone appare fumetto che dice cosa è previsto quel giorno», «Elenco sotto»; the mock approved the
-   same evening). The legend is two columns of the month's glyphs with what they are; the bubble is a solid card framed in the
-   accent under the grid; the weeks are the tiles of «Le prossime settimane» (coming-*), without the links. */
-.plan-key-list { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px 8px; }
+   same evening). The legend is the month's glyphs with a word each, in the months' card since 23/12; the bubble is a solid
+   card framed in the accent under the grid; the weeks have the rows of «Le prossime settimane» (coming-*), without the links. */
+.plan-key-list { list-style: none; margin: 16px 16px 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; }
 .plan-key-row { display: flex; gap: 8px; align-items: center; min-width: 0; }
-.plan-key-ico { position: relative; flex: 0 0 36px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--frame);
-  display: grid; place-items: center; color: #fff; }
-.plan-key-ico .ico { width: 20px; height: 20px; }
+.plan-key-ico { position: relative; flex: none; width: 18px; height: 18px; display: grid; place-items: center; color: #fff; }
+.plan-key-ico .ico { width: 18px; height: 18px; }
 .plan-key-ico.is-test .ico { color: var(--corner-test, #ffd24a); }
+.plan-key-ico:has(> .agenda-month-sign) { margin-right: 4px; }
 .plan-key-ico .agenda-month-sign { position: absolute; top: -4px; right: -6px; }
 .plan-key-ico.is-theirs { opacity: .45; }
 .plan-key-box { width: 16px; height: 16px; border-radius: 4px; border: 1.5px dashed var(--mut); }
-.plan-key-words { display: flex; flex-direction: column; min-width: 0; }
-.plan-key-name { font-size: 14px; line-height: 1.3; color: var(--ink); overflow-wrap: anywhere; }
-.plan-key-sub { font-size: 11px; line-height: 1.3; letter-spacing: .04em; text-transform: uppercase; color: var(--mut); }
+.plan-key-name { font-size: 13px; line-height: 1.3; color: var(--mut); overflow-wrap: anywhere; }
 .plan-proposal-month .agenda-month { position: relative; }
 .plan-proposal-month [data-proposal-day] { cursor: pointer; }
 .plan-proposal-month [data-proposal-day].is-asked > span { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 10px; }
@@ -23863,18 +23861,11 @@ html.is-typing .actions-bar { visibility: hidden; }
   .plan-carousel-head,
   .plan-carousel-dots { display: none; }
 }
-.plan-week-sum { margin: 0; padding: 8px 16px; border: 1px solid var(--line-soft); border-radius: 16px;
-  background: rgba(255, 255, 255, .04); font-size: 13px; line-height: 1.45; color: var(--mut); }
-.plan-week-sum-key { color: var(--ink); }
-.plan-weeks-carousel .coming-week-days { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 0; padding: 0; }
-.plan-weeks-carousel .coming-day { border-bottom: 0; }
-.plan-weeks-carousel .plan-week-tile { border: 1px solid var(--frame); border-radius: 16px; background: var(--metal-face);
-  box-shadow: var(--shadow-tile); }
-.plan-weeks-carousel .plan-week-tile .coming-day-open { padding: 16px; }
-.plan-weeks-carousel .plan-week-tile .coming-day-ring { border-style: solid; }
-.plan-weeks-carousel .plan-week-tile .coming-day-name { font-size: 17px; }
-.plan-weeks-carousel .coming-day.is-rest { padding: 4px 16px; opacity: .7; }
-.plan-weeks-carousel .coming-day-meta.plan-proposal-how { display: block; white-space: normal; line-height: 1.45; }
+.plan-weeks-carousel .coming-week-days { margin: 0; padding: 0; }
+.plan-weeks-carousel .coming-day-open { padding: 8px 0; min-height: 56px; }
+.plan-weeks-carousel .coming-day-ring { border-style: solid; }
+.plan-weeks-carousel .coming-day-name { font-size: 16px; }
+.plan-week-how { margin: 0 0 0 -4px; padding: 0 0 16px 56px; font-size: 13px; line-height: 1.45; color: var(--mut); }
 
 /* «Follower» (13/12): follow with follow-back. The rows are the house rows; the face is a round initial, the command at the
    right has a floor so the names line up, and «Nuovo» under a follower who came since the last visit is in the accent. */
@@ -24685,27 +24676,62 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .goals-year label { margin: 0; overflow: hidden; font-size: 15px; letter-spacing: 0; text-overflow: ellipsis;
   text-transform: none; white-space: nowrap; color: var(--ink); }
 
-/* ---------- La proposta del piano: «Cosa ho capito» e «Le schede del piano» (16/12, i mock confermati) ----------
-   Le schede si leggono e basta: una carta per scheda, l'occhiello con la disciplina e il giorno, il nome, e sotto le righe
-   strette della scheda salvata (Luca, 16/12: «Le schede devono essere mostrate così!»): le stesse classi, nessuna copia. */
-.plan-understood-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 16px; }
-.plan-understood-list li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 16px; align-items: center; }
-.plan-understood-tick { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--accent); color: var(--on-accent, #fff); }
-.plan-understood-tick .ico { width: 18px; height: 18px; }
+/* ---------- A PLAN'S PROPOSAL (16/12; lighter since 23/12) ----------
+   Luca, 23/12: «Troppo carica e disordinata questa schermata, le cose principali sono le schede che ora sono in basso». The
+   cards come first, a row each in one card: the muscles they work (or the discipline), the name, the day; a tap opens the
+   narrow rows of the saved card in place (16/12: «Le schede devono essere mostrate così!»), with no frame of their own. */
+.plan-proposal-ask { margin: 16px 0 0; font-size: 17px; line-height: 1.4; color: var(--ink); }
+.plan-understood-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.plan-understood-list li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; align-items: start; font-size: 15px; line-height: 20px; }
+.plan-understood-tick { display: grid; place-items: center; height: 20px; color: var(--accent-text); }
+.plan-understood-tick .ico { width: 16px; height: 16px; }
 .plan-cards-preview { margin: 32px 0 24px; }
 .plan-cards-preview-h { margin: 0 0 8px; color: var(--accent); font-size: 14px; line-height: 1.4; text-transform: uppercase;
   letter-spacing: .12em; }
-.plan-cards-preview > p.muted { margin: 0 0 16px; }
-.plan-card-preview { margin-bottom: 16px; }
-/* «Rifai solo le schede palestra» under the gym cards (18/12): the words, then the command, full width. */
-.plan-cards-redo { display: grid; gap: 8px; margin-bottom: 16px; }
-.plan-cards-redo label { margin: 0; }
-.plan-cards-redo-go { width: 100%; }
-.plan-card-preview-when { margin: 0 0 4px; text-transform: uppercase; letter-spacing: .1em; font-size: 13px; color: var(--mut); }
-.plan-card-preview-title { margin: 0 0 16px; font-size: 22px; line-height: 1.2; font-weight: 500; }
+.plan-cards-list { padding-block: 4px; }
+.plan-cards-list + .plan-cards-list { margin-top: 16px; }
+.plan-cards-list > details + details { border-top: 1px solid var(--line-soft); }
+.plan-card-preview-top,
+.plan-redo-top { display: grid; grid-template-columns: 56px minmax(0, 1fr) 16px; gap: 16px; align-items: center; min-height: 56px;
+  list-style: none; cursor: pointer; }
+.plan-card-preview-top:has(> .is-muscles) { min-height: 80px; }
+.plan-card-preview-top::-webkit-details-marker,
+.plan-redo-top::-webkit-details-marker,
+.plan-week-fold > summary::-webkit-details-marker,
+.plan-proposal-alike > summary::-webkit-details-marker { display: none; }
+.plan-card-preview-top::after,
+.plan-redo-top::after,
+.plan-week-fold > summary::after,
+.plan-proposal-alike > summary::after { content: ""; flex: none; justify-self: center; width: 8px; height: 8px; border-right: 2px solid var(--ink-2);
+  border-bottom: 2px solid var(--ink-2); transform: rotate(45deg) translate(-2px, -2px); transition: transform .16s ease; }
+.plan-card-preview[open] > .plan-card-preview-top::after,
+.plan-redo[open] > .plan-redo-top::after,
+.plan-week-fold[open] > summary::after,
+.plan-proposal-alike[open] > summary::after { transform: rotate(225deg) translate(-1px, -1px); }
+.plan-week-fold > summary { list-style: none; cursor: pointer; }
+.plan-proposal-alike.is-fold { padding-block: 0; }
+.plan-proposal-alike.is-fold[open] { padding-bottom: 16px; }
+.plan-proposal-alike > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; margin: 0; list-style: none; cursor: pointer; }
+.plan-week-fold > summary::after { margin-right: 4px; }
+.plan-card-preview-ico { display: grid; place-items: center; width: 40px; height: 40px; justify-self: center; border: 1px solid var(--frame);
+  border-radius: 50%; }
+.plan-card-preview-ico .ico { display: block; width: 20px; height: 20px; }
+.plan-card-preview-ico.is-muscles { display: flex; justify-content: center; gap: 4px; width: 56px; height: 60px; border: 0; border-radius: 0; }
+.plan-card-preview-ico.is-muscles svg { display: block; width: auto; height: 60px; }
+.plan-card-preview-copy { display: grid; gap: 4px; min-width: 0; }
+.plan-card-preview-title { overflow: hidden; font-size: 18px; line-height: 1.2; font-weight: 500; color: var(--ink); text-overflow: ellipsis; white-space: nowrap; }
+.plan-card-preview-when { overflow: hidden; font-size: 13px; line-height: 1.3; color: var(--mut); text-overflow: ellipsis; white-space: nowrap; }
+.plan-card-preview .gym-card-list.is-glance,
+.plan-card-preview .plan-card-preview-blocks.is-glance { margin-bottom: 16px; padding: 0; border: 0; border-top: 1px solid var(--line-soft);
+  border-radius: 0; background: none; }
 /* A preview row does not open: there is nothing more to read in it. */
 .plan-card-preview-blocks > details > summary { pointer-events: none; }
+/* «Rifai solo le schede palestra» under the gym cards (18/12): folded, then the words and the command. */
+.plan-redo-top { font-size: 15px; color: var(--accent-text); }
+.plan-redo-top .ai-mark { justify-self: center; }
+.plan-redo form { display: grid; gap: 8px; margin: 0 0 16px; }
+.plan-redo label { margin: 0; }
+.plan-redo-go { width: 100%; }
 
 /* ---------- THE CONDITION AND «BRUCIATE OGGI» WITHOUT A BOX (20/12) ----------
    Luca, on the two cards at the top of the Home: «Rimuovi l'effetto neon di sfondo di questi due campi», then «Rimuovi box di

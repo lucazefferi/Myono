@@ -1189,8 +1189,9 @@ public class TrainingPlanService {
         }
         plans.saveAll(created);
         exercisesWritten(userId);
-        log.info("Stored {} confirmed coach gym plans with {} exercises for user {}",
-                created.size(), exerciseCount, userId);
+        int exercises = exerciseCount;
+        app.myono.util.AfterCommit.run(() -> log.info("Stored {} confirmed coach gym plans with {} exercises for user {}",
+                created.size(), exercises, userId));
         return Optional.of(new CoachPlansWritten(created.size(), exerciseCount,
                 created.stream().map(TrainingPlan::getId).toList()));
     }

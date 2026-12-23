@@ -290,6 +290,15 @@ public class MuscleWork {
                 : catalog.find(exercise.catalogId()).or(() -> catalog.recognised(exercise.name())), female);
     }
 
+    /** The maps of these cards of the athlete, by card id, on the figure of their sex; a card that draws nothing is not there. */
+    @Transactional(readOnly = true)
+    public Map<UUID, MuscleMap> ofPlans(UUID userId, List<app.myono.dto.TrainingPlanView> cards) {
+        boolean female = users.findById(userId).map(UserAccount::getSex).orElse(null) == Sex.FEMALE;
+        Map<UUID, MuscleMap> maps = new java.util.HashMap<>();
+        cards.forEach(card -> ofPlan(card, female).ifPresent(map -> maps.put(card.id(), map)));
+        return maps;
+    }
+
     /** The same from a card's exercises, with the exercise of the catalogue each one is. */
     static Optional<MuscleMap> ofPlan(List<app.myono.dto.PlanExerciseView> exercises,
             Function<app.myono.dto.PlanExerciseView, Optional<CatalogExercise>> lookup, boolean female) {

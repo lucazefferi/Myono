@@ -710,6 +710,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-22 (3) — La Home di Vetro e la sagoma del recupero: i muscoli grandi tornano grigi in 48 ore, i piccoli in 36
 - 2026-12-23 (6) — Le schede di palestra di un piano come le chiede l'atleta: la richiesta intera, le gambe di chi corre in due schede al più, nessun esercizio in due schede
 - 2026-12-23 (8) — Esercizi diversi in ogni scheda di palestra, di base e per tutti
+- 2026-12-23 (9) — La proposta di un piano mostra prima le schede: via la spiegazione in cima, una parola per icona, una riga per seduta
 
 ### Nutrizione, peso, check-up e salute
 
@@ -61228,6 +61229,9 @@ lo script di prima, sulla stessa pagina, usciva a «Piani» con «Indietro».
 
 ## 2026-12-12 (14) — La proposta di un piano, mesi e settimane in un carosello ciascuno; ogni allenamento una tessera
 
+> **Dal 23/12** una seduta è una riga che si apre, non più una tessera con tutte le sue parole; la riga che riassumeva la settimana e i
+> riposi sono usciti (2026-12-23 (9)). I due caroselli restano.
+
 Luca, la stessa sera, sulla proposta della (13): *«Il calendario mensile e settimana spiegata un solo blocco per ognuno,
 scorribile come carosello, reso ben comprensibile»*, e mentre il mock si faceva *«I vari allenamenti devono stare in tessere
 ben visibili che li suddivide»*. Mock approvato con *«Va bene»*.
@@ -62702,6 +62706,8 @@ con il costo a zero, alla seconda settimana) e `neverIsReadAndKept`.
 come ogni costo: il piano non toglie una seduta per lei. Non è il caso di nessun piano a più discipline.
 
 ## 2026-12-16 (10) — Le schede del piano sono nella proposta: le palestre di Myono scritte durante l'attesa, corsa e Hyrox come la scheda salvata
+
+> **Dal 23/12** le schede stanno in cima alla proposta, non sotto le settimane, e solo la prima è aperta (2026-12-23 (9)).
 
 **Cosa non andava.** Luca, con la proposta sul telefono: *«Porcodio ma tutte le modifiche al piano che avevamo deciso? Le schede
 che devono essere subito alla proposta, animazione di creazione piano»*. Il mock «Le schede del piano» del 16/12 mattina era
@@ -64454,3 +64460,36 @@ con diciotto esercizi diversi e i nomi «Parte alta A», «B» e «C».
 **Come è stato provato.** `TheWeekOfTheCardsHoldsTest` parte da tre schede uguali e le vuole diverse, con i nomi diversi; ogni regola è
 stata vista rossa togliendola. Il modello di produzione da qui non si raggiunge: quello che è provato è che anche se ripete, le schede
 escono diverse.
+
+## 2026-12-23 (9) — La proposta di un piano mostra prima le schede: via la spiegazione in cima, una parola per icona, una riga per seduta
+
+Luca, 23/12, con un video della proposta sul telefono: *«Troppo carica e disordinata questa schermata, le cose principali sono le schede
+che ora sono in basso, all'inizio togli la spiegazione sotto "per ora ho fatto così"»*.
+
+**Perché era così.** La pagina era cresciuta un pezzo per volta (07/11, 12/12, 16/12, 18/12), ognuno aggiunto sotto quelli di prima: la
+domanda con tre righe di spiegazione, una carta di legenda con le parole sotto ogni icona, il mese, le settimane con tutte le parole di
+ogni seduta e i riposi in mezzo, «Cosa ho capito», e in fondo le schede, tutte aperte.
+
+**Cosa cambia.**
+- **In cima ci sono le schede.** Prima le palestre di Myono, nell'ordine della settimana: le sagome dei muscoli che allenano (quelle di
+  «Scegli la scheda»), il nome, il giorno e quanti esercizi hanno. La prima è aperta, le altre si aprono con un tocco. Poi, in una
+  seconda carta, le sedute degli altri sport.
+- **Sotto la domanda non c'è più niente**, e nemmeno sotto «Le schede del piano».
+- **«Rifai solo le schede palestra»** è l'ultima riga delle palestre, chiusa: si apre sulla casella delle parole.
+- **La leggenda sta nella carta del mese**, un'icona e una parola.
+- **Nelle settimane ogni seduta è una riga**, e cosa si fa si legge aprendola. I riposi li dice già il calendario.
+- **Le palestre in giorni di fila** stanno in una riga che si apre sui giorni.
+
+**Il calendario adesso dice i nomi delle schede.** Fino a ieri nel mese e nelle settimane una palestra di Myono aveva il nome generico
+della seduta, e il nome della scheda si leggeva solo in fondo. La proposta salva le schede e le mette nel piano dentro la transazione
+che poi annulla (`PlanProposals.propose`), con lo stesso codice del sì: il giorno e il nome che si vedono sono quelli che il sì scrive,
+e nel database non resta niente. Il registro delle schede salvate si scrive solo quando la transazione si chiude davvero (`AfterCommit`).
+La pagina calcola la proposta una volta sola, con le schede già dentro; e un piano che nel frattempo non si può più creare non fa
+partire il coach: le schede si chiedono solo dopo che la proposta c'è (`TheProposalShowsItsCardsTest.aRefusedProposalStartsNoCards`).
+
+**Deliberatamente non fatto.** Le settimane non sono più a tessere, come Luca le aveva volute il 12/12: con tutte le parole di ogni seduta
+erano la parte più lunga della pagina. Glielo si dice con le catture.
+
+**Come è stato provato.** `TheProposalSaysWhatEachDayIsTest.theCardsComeFirst` e le altre della pagina, viste rosse una per una;
+`TheAthletesCardsInAPlanIT.myonosCardsAreInTheProposal` su PostgreSQL. Guardata a 360 e 430, in Vetro e in Bento, con un piano di corsa e
+palestra e un coach finto.

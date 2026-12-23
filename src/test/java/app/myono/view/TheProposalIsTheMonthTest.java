@@ -233,7 +233,7 @@ class TheProposalIsTheMonthTest {
 
         assertThat(page).containsPattern("class=\"agenda-month-cell agenda-month-busy plan-proposal-theirs\"[^>]*>\\s*<span aria-label=\"2026-11-12")
                 .doesNotContainPattern("plan-proposal-theirs\"[^>]*>\\s*<span aria-label=\"2026-11-10");
-        assertThat(page).as("la legenda in cima la dice (12/12)").contains("Già nel calendario").contains("di un altro piano, spente");
+        assertThat(page).as("la legenda in cima la dice (12/12)").contains("Già nel calendario");
         assertThat(page).as("al presente: niente è ancora nel calendario").contains("Metto 16 sedute su 21: negli altri giorni hai già altri allenamenti.");
         assertThat(page.indexOf("plan-proposal-dropped")).as("prima del sì").isLessThan(page.indexOf("/piani/conferma"));
 

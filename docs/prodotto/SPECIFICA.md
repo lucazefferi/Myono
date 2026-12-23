@@ -1922,9 +1922,13 @@ informativo senza vendor lock-in.
 > **[v4.808] (2026-12-16)** *(sostituito da [v4.857])* **Bento è lo stile di tutti**: il predefinito, e gli account in Galassia passano
 > a Bento (V294); Galassia, dal 22/12 Vetro (v4.853), si sceglie dal profilo (`docs/DECISIONI.md`, 2026-12-16 (11)).
 > **[v4.807] (2026-12-16)** **Le schede del piano sono nella proposta**: le palestre che Myono scrive per il piano si scrivono mentre
-> l'atleta aspetta (la schermata d'attesa del piano), si vedono sotto le settimane con le righe della scheda salvata, e il sì salva
+> l'atleta aspetta (la schermata d'attesa del piano), si vedono in cima (sotto le settimane fino a [v4.863]) con le righe della scheda salvata, e il sì salva
 > quelle viste; corsa, trail, Hyrox e CrossFit hanno una scheda per tipo di seduta con i loro blocchi. Sopra, «Cosa ho capito» dal
 > riquadro (`docs/DECISIONI.md`, 2026-12-16 (10)).
+> **[v4.863] (2026-12-23)** **La proposta di un piano mostra prima le schede**: le palestre di Myono con le sagome dei muscoli e il loro
+> giorno, la prima aperta, poi le sedute degli altri sport. Sotto la domanda non c'è più una spiegazione; la leggenda sta nella carta
+> del mese, una parola per icona; nelle settimane ogni seduta è una riga che si apre, con il nome della sua scheda
+> (`docs/DECISIONI.md`, 2026-12-23 (9)).
 > **[v4.862] (2026-12-23)** **Esercizi diversi in ogni scheda, di base e per tutti**: ogni esercizio è in una scheda sola della settimana,
 > anche per un principiante, in un blocco di forza e quando l'atleta lo nomina; torna in due o tre solo se lo dice lui («panca due volte»).
 > Fino ad allora i metodi che ripetono di proposito e gli esercizi nominati tornavano in tutte. Lo stesso muscolo si allena con un altro
