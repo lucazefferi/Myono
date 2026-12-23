@@ -1,0 +1,101 @@
+package app.myono.dto;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Set;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import app.myono.dto.CatalogExercise.Muscle;
+import app.myono.model.BodyArea;
+import app.myono.model.BodyArea.Side;
+
+/**
+ * Where the silhouette draws what it says (22/12): a pain and an injury on their own side of the body, seen from the front and
+ * from behind, and only on the drawing where that place is seen.
+ */
+class RecoveryFigureTest {
+
+    private static RecoveryFigure hurting(RecoveryFigure.Sore... sores) {
+        return new RecoveryFigure(false, List.of(), List.of(sores));
+    }
+
+    @Test
+    @DisplayName("la destra dell'atleta è a sinistra del disegno di fronte e a destra di quello da dietro")
+    void theRightShoulderIsOnTheRightSide() {
+        RecoveryFigure figure = hurting(new RecoveryFigure.Sore(BodyArea.SHOULDER, Side.RIGHT, 3, false));
+
+        assertThat(figure.spots("front")).hasSize(1).allMatch(spot -> spot.x() < figure.width("front") / 2);
+        assertThat(figure.spots("back")).hasSize(1).allMatch(spot -> spot.x() > figure.width("back") / 2);
+    }
+
+    @Test
+    @DisplayName("senza un lato detto, un posto doppio si segna da tutte e due le parti e la schiena una volta, in mezzo")
+    void withoutASide() {
+        assertThat(hurting(new RecoveryFigure.Sore(BodyArea.KNEE, Side.NONE, 2, false)).spots("front")).hasSize(2);
+        RecoveryFigure back = hurting(new RecoveryFigure.Sore(BodyArea.LOWER_BACK, Side.NONE, 2, false));
+        assertThat(back.spots("back")).extracting(RecoveryFigure.Spot::x).containsExactly(back.width("back") / 2);
+        assertThat(back.spots("front")).as("da davanti la schiena non si vede").isEmpty();
+    }
+
+    @Test
+    @DisplayName("un infortunio segna i muscoli del suo lato e basta; un dolore non segna una zona")
+    void anInjuryHatchesItsSide() {
+        RecoveryFigure left = hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.LEFT, 0, true));
+        RecoveryFigure both = hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.BOTH, 0, true));
+
+        assertThat(left.injured("back")).hasSize(1);
+        List<Double> starts = java.util.regex.Pattern.compile("M\\s*([\\d.]+)").matcher(left.injured("back").get(0)).results()
+                .map(piece -> Double.valueOf(piece.group(1))).toList();
+        assertThat(starts).as("da dietro la sinistra è a sinistra").isNotEmpty().allMatch(x -> x < left.width("back") / 2.0);
+        assertThat(both.injured("back").get(0).length()).isGreaterThan(left.injured("back").get(0).length());
+        assertThat(hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.LEFT, 4, false)).injured("back")).isEmpty();
+    }
+
+    @Test
+    @DisplayName("un infortunio si disegna sopra a un dolore, mai sotto")
+    void theInjuriesAreOnTop() {
+        assertThat(hurting(new RecoveryFigure.Sore(BodyArea.ANKLE_FOOT, Side.LEFT, 0, true),
+                new RecoveryFigure.Sore(BodyArea.SHOULDER, Side.RIGHT, 3, false)).spots("front"))
+                .extracting(RecoveryFigure.Spot::injury).containsExactly(false, true);
+    }
+
+    @Test
+    @DisplayName("un gruppo appena carico si vede sempre, e uno pieno è pieno")
+    void theColourFollowsTheLoad() {
+        Instant ready = Instant.parse("2026-12-24T07:00:00Z");
+        assertThat(new RecoveryFigure.Load(Muscle.CHEST, 1, ready, false).opacity()).isEqualTo("1.00");
+        assertThat(new RecoveryFigure.Load(Muscle.CHEST, .05, ready, false).opacity()).isEqualTo("0.29");
+        assertThat(new RecoveryFigure.Load(Muscle.CHEST, .456, ready, false).percent()).isEqualTo(46);
+    }
+
+    @Test
+    @DisplayName("l'elenco dice i più carichi, e il titolo la zona del primo; tutto recuperato non ha una zona")
+    void theListAndItsHeadline() {
+        Instant ready = Instant.parse("2026-12-24T07:00:00Z");
+        RecoveryFigure figure = new RecoveryFigure(false, List.of(new RecoveryFigure.Load(Muscle.QUADRICEPS, .9, ready, false),
+                new RecoveryFigure.Load(Muscle.CHEST, .4, ready, false)), List.of());
+        assertThat(figure.top(1)).extracting(RecoveryFigure.Load::muscle).containsExactly(Muscle.QUADRICEPS);
+        assertThat(figure.top(3)).hasSize(2);
+        assertThat(figure.zone()).isEqualTo(CatalogExercise.Zone.LEGS);
+        assertThat(hurting().zone()).isNull();
+    }
+
+    @Test
+    @DisplayName("ogni zona del corpo che un dolore può nominare ha il suo posto su almeno un disegno, tutti e due i corpi")
+    void everyAreaIsSomewhere() {
+        for (BodyArea area : BodyArea.values()) {
+            for (boolean female : new boolean[] {true, false}) {
+                RecoveryFigure figure = new RecoveryFigure(female, List.of(),
+                        List.of(new RecoveryFigure.Sore(area, Side.NONE, 2, false)));
+                assertThat(figure.spots("front").size() + figure.spots("back").size()).as(area + " " + female).isPositive();
+                for (String view : List.of("front", "back")) {
+                    assertThat(figure.spots(view)).allMatch(spot -> spot.x() > 0 && spot.x() < figure.width(view)
+                            && spot.y() > 0 && spot.y() < figure.height(view));
+                }
+            }
+        }
+        assertThat(RecoveryFigure.of(Set.of(BodyArea.QUADS))).containsExactly(Muscle.QUADRICEPS);
+    }
+}

@@ -127,6 +127,23 @@
   font-display: swap;
 }
 
+/* Barlow Condensed italic (22/12): the name and the figures of a workout's dark card, the letters Luca chose for the «Racing»
+   card. Two weights, latin only, SIL OFL, from the package @fontsource/barlow-condensed 5.0.13. */
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('/fonts/barlow-condensed-latin-700-italic.woff2') format('woff2');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('/fonts/barlow-condensed-latin-800-italic.woff2') format('woff2');
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+}
+
 /*
   Jost: un geometrico simile a Futura, auto-hostato, ed e' il carattere di tutta l'interfaccia.
 
@@ -135,7 +152,7 @@
   le regole ne chiedevano sette - 500, 650, 700, 750 e 800 accanto ai due di adesso: il testo e il grassetto, e basta. Il
   500 e' diventato 400, tutto il resto 600, e i file del 500, del 700 e dell'800 sono usciti con le loro regole. Manrope e
   Barlow Condensed, che nessuna regola nominava piu' dal giorno in cui --sans e --cond sono diventati Jost, sono usciti
-  con loro. TwoWeightsPerFontTest tiene il conto.
+  con loro (il Barlow corsivo e' tornato il 22/12, qui sopra, per un'altra cosa). TwoWeightsPerFontTest tiene il conto.
 
   Chiesto un font come Futura ma presente sia su Android che su Apple. Futura di sistema c'e' su
   Apple e non su Android, e Impact aveva lo stesso problema. Jost e' un omaggio libero a Futura (SIL
@@ -6644,6 +6661,8 @@ nav.top .appearance-panel button.style-choice:hover { border-color: var(--accent
 nav.top .appearance-panel button.style-choice.is-current { border-color: var(--accent); }
 .style-choice-words { display: flex; flex-direction: column; gap: 4px; line-height: 1.2; }
 .style-choice-hint { font-size: 12px; color: var(--mut); }
+/* In the home, from the choice of the other style until the page is drawn again (app.js): its content would be half and half. */
+.is-changing-style main { opacity: 0; transition: opacity var(--motion-tap) var(--ease-exit); }
 
 /*
   La fila di pallini delle pagine pubbliche: forma, misura e anello.
@@ -6812,8 +6831,8 @@ html.keyboard-open .actions-bar { visibility: hidden; }
   /* La sfocatura dove la lente non si disegna (iPhone, Safari) è leggera (03/12, sull'iPhone: «fa una sfocatura ma troppo
      satura, non si intravede ciò che c'è sotto»): era blur(16px) saturate(170%). A 5 pixel il testo sottile sotto la barra
      spariva del tutto; a 2 si intravede, morbido (guardato a scala 3). */
-  -webkit-backdrop-filter: blur(2px) saturate(110%);
-  backdrop-filter: blur(2px) saturate(110%);
+  -webkit-backdrop-filter: var(--bar-behind, blur(2px) saturate(110%));
+  backdrop-filter: var(--bar-behind, blur(2px) saturate(110%));
 }
 /* La superficie: dritta, con il filo neon (sotto). */
 .bottom-bar::before {
@@ -6853,8 +6872,8 @@ html:not(.has-liquid-glass) .bottom-bar::before {
 }
 /* La lente, dove si disegna: vedi la regola della barra. */
 .has-liquid-glass .bottom-bar {
-  -webkit-backdrop-filter: url(#vetro-liquido) blur(1px) saturate(170%);
-  backdrop-filter: url(#vetro-liquido) blur(1px) saturate(170%);
+  -webkit-backdrop-filter: var(--bar-behind, url(#vetro-liquido) blur(1px) saturate(170%));
+  backdrop-filter: var(--bar-behind, url(#vetro-liquido) blur(1px) saturate(170%));
 }
 .liquid-glass-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
@@ -8082,8 +8101,10 @@ body { overflow-x: clip; }
    era nessuno dei due - con due drop-shadow su un secondo <svg> e un terzo arco che pulsava di luce. Per un giorno l'arco
    e' stato l'accento pieno sul solco nel dettaglio: due fermate sole, ora, e il solco neutro come prima. Restano il
    disegno e il colpo, che sono movimento e non luce (la scintilla e' uscita il 12/11). In Galassia la luce torna, in fondo. */
-.gauge .gauge-stop-accent { stop-color: var(--accent); }
-.gauge .gauge-stop-detail { stop-color: var(--accent-2); }
+.gauge .gauge-stop-accent,
+.vetro-dial .gauge-stop-accent { stop-color: var(--accent); }
+.gauge .gauge-stop-detail,
+.vetro-dial .gauge-stop-detail { stop-color: var(--accent-2); }
 .gauge-arc {
   fill: none;
   stroke: url(#gaugeRun);
@@ -9543,7 +9564,8 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
    sua fine resta ferma in fondo (left + width è sempre la barra intera: 100% / f * 100 della scatola). */
 @media (prefers-reduced-motion: no-preference) {
   .nutrition-progress.is-visible .macro-fill::before { animation: wave-fill 2.5s cubic-bezier(.2, .75, .3, 1); }
-  .nutrition-progress.is-visible .macro-fill::after { animation: wave-rail 2.5s cubic-bezier(.2, .75, .3, 1); }
+  /* Not at zero: the rail is the whole bar already, and its first frame divides by the zero. */
+  .nutrition-progress.is-visible .macro-fill:not(.fill-0)::after { animation: wave-rail 2.5s cubic-bezier(.2, .75, .3, 1); }
 }
 @keyframes wave-fill { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes wave-rail { from { left: 0; width: calc(100% * 100 / var(--f, 100)); } }
@@ -16631,6 +16653,8 @@ button.plan-create-remove-exercise.badge-delete {
 .story-frame.has-one-mask .story-hint { justify-content: center; }
 .story-frame.has-one-mask .story-hint-hand, .story-frame.has-one-mask .story-hint-tap { display: none; }
 .story-frame.has-one-mask .story-hint-drag { margin-top: 0; }
+/* Over the workout's card it covered a label (22/12): with a card it stands above it, in the free part of the photo. */
+.story-stage:has([data-story-cycle="story-layout"][data-now="carta"]) .story-hint { top: 26%; }
 /* Il nome dell'allenamento: un rettangolo smussato con il solo bordo, bianco (Luca, 01/10: «solo un bordo bianco, interno
    trasparente, testo e placeholder in bianco»; era una pillola bianca piena). Dal 23/11 sta nel suo vassoio, sul velo scuro
    sopra la foto: bianco in ogni tavolozza.
@@ -16664,6 +16688,9 @@ button.plan-create-remove-exercise.badge-delete {
   border-radius: 14px;
   pointer-events: none;
 }
+/* The dark under the Racing card (22/12), over the photo and under the postcard: story.js paints it where the card is. */
+.story-shade { opacity: 0; transition: opacity var(--motion-in) ease; }
+.story-shade.is-on { opacity: 1; }
 .story-canvas.has-photo { background: none; }
 /* Il video scelto come sfondo (05/12): lo si vede dipinto sulla tela della foto, alla sua posa (story.js, scorri), e lui sta
    sotto, grande quanto la cartolina e coperto. Era un punto trasparente, e su iPhone non si vedeva niente (Luca, 05/12, con la
@@ -16745,7 +16772,7 @@ button.plan-create-remove-exercise.badge-delete {
 .story-trashed { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .story-trashed .btn { width: auto; }
 @media (prefers-reduced-motion: reduce) {
-  .story-layer, .story-trash, .story-guide { transition: none; }
+  .story-layer, .story-shade, .story-trash, .story-guide { transition: none; }
 }
 
 /* ---------- il riquadro che dice cosa manca ----------
@@ -16984,8 +17011,8 @@ button.plan-create-remove-exercise.badge-delete {
 /* Sulla pastiglia accesa, bianca, il campione chiaro sparirebbe: il suo filo diventa scuro. */
 .story-tray .story-mask:has(input:checked) .story-ink-swatch { border-color: rgba(0, 0, 0, .35); }
 /* The colours: two rows of circles, one tint each, the chosen one ringed in white (19/12). */
-.story-tray[data-look="app"] [data-for="bn"],
-.story-tray[data-look="bn"] [data-for="app"] { display: none; }
+.story-tray[data-look="racing"] [data-for="bn"],
+.story-tray[data-look="bn"] [data-for="racing"] { display: none; }
 .story-tray .story-swatches { flex-wrap: nowrap; gap: 4px; }
 .story-tray .story-swatches .story-mask,
 .story-tray .story-swatches .story-mask:has(input:checked) { padding: 4px; border: 2px solid transparent; background: none; }
@@ -17772,7 +17799,7 @@ button.plan-create-remove-exercise.badge-delete {
 .last-session-mini {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 8px;
   min-height: 72px;
   margin: 8px -4px 0;
   padding: 8px 16px;
@@ -17784,21 +17811,26 @@ button.plan-create-remove-exercise.badge-delete {
   color: var(--ink);
   text-decoration: none;
 }
-.last-session-mini-text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.last-session-mini > .last-session-ico { margin-right: 8px; }
+.last-session-mini-text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
 .last-session-mini-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; }
+/* The day and the time, then the source: on a line of its own when it does not fit, never cut (22/12: beside a heart line it
+   said «S…»). Its dot falls outside the column when it starts the line. */
 .last-session-mini-sub {
   display: flex;
-  overflow: hidden;
+  flex-wrap: wrap;
+  margin-left: -1em;
   white-space: nowrap;
   font-family: var(--cond);
   font-size: 11.5px;
+  line-height: 16px;
   letter-spacing: .4px;
   text-transform: uppercase;
   color: var(--mut2);
 }
-.last-session-mini-sub > span:first-child { flex: none; }
-.last-session-mini-src { overflow: hidden; text-overflow: ellipsis; color: var(--mut); }
-.last-session-mini-src::before { content: "\00b7\00a0"; margin-left: .35em; color: var(--mut2); }
+.last-session-mini-sub > span { flex: none; padding-left: 1em; }
+.last-session-mini-src { position: relative; color: var(--mut); }
+.last-session-mini-src::before { content: "\00b7"; position: absolute; left: .4em; color: var(--mut2); }
 .last-session-mini-preview { flex: none; display: flex; align-items: center; gap: 4px; }
 .last-session-mini-preview.is-muscles svg { display: block; width: auto; height: 48px; }
 .last-session-mini-preview.is-heart svg { display: block; width: 64px; height: 32px; overflow: visible; }
@@ -17810,7 +17842,9 @@ button.plan-create-remove-exercise.badge-delete {
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
 }
-.last-session-mini-time { flex: none; font-size: 15px; }
+.last-session-mini-time { color: var(--ink); }
+/* A race has no flames: its preview stays in line with the others. */
+.last-session-mini-preview + .recent-chev { margin-left: 24px; }
 
 /* Il «+» sotto la testata dello storico: la stessa scatola della home, alta 44 (sulla home e' 37, in
    una carta: in DA-FARE §23). E' un collegamento, quindi niente sottolineatura. */
@@ -21515,25 +21549,53 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
   font-size: 14px;
   white-space: nowrap;
 }
-/* THE SAVED GYM CARD, READ (21/12, Luca on the exercises of the opened card: «troppo compressa verticalmente ingrandisci icone
-   font e dai più aria al tutto»): the closed rows of the reading view are 64 points with a 40-point thumbnail, the name at 17
-   and the sets at 15. The tight rows of 04/12 stay where a card is written: the creation and «Modifica». */
-.plan-gym-draft.is-reading [data-plan-create-exercise-list].is-glance { padding: 4px 16px; }
-.plan-gym-draft.is-reading [data-plan-create-exercise-list].is-glance > details:not([open]) > .plan-create-exercise-summary.has-thumb {
+/* THE SAVED GYM CARD (21/12, Luca on the exercises of the opened card: «troppo compressa verticalmente ingrandisci icone
+   font e dai più aria al tutto»): the closed rows are 64 points with a 40-point thumbnail, the name at 17 and the sets at 15,
+   read and in «Modifica» alike (21/12, a tester: «quando vai in modifica [...] diventa tutto più piccolo invece dovrebbe
+   rimanere tutto come la visualizzazione [...] e a fianco quella barretta che ti permette di trascinarlo»). In «Modifica» the
+   grip sits on the left of each row. The creation keeps the tight rows of 04/12. */
+.plan-gym-draft [data-plan-create-exercise-list].is-glance { padding: 4px 16px; }
+.plan-gym-draft [data-plan-create-exercise-list].is-glance > details:not([open]) > .plan-create-exercise-summary.has-thumb {
   grid-template-columns: 40px minmax(0, 1fr);
   gap: 16px;
   min-height: 64px;
   padding: 8px 0;
 }
-.plan-gym-draft.is-reading [data-plan-create-exercise-list].is-glance > details:not([open]) .exercise-thumb {
+.plan-gym-draft [data-plan-create-exercise-list].is-glance > details:not([open]) .exercise-thumb {
   flex-basis: 40px;
   width: 40px;
   height: 40px;
   border-radius: 10px;
 }
-.plan-gym-draft.is-reading [data-plan-create-exercise-list].is-glance > details:not([open]) .exercise-thumb .ico { width: 24px; height: 24px; }
-.plan-gym-draft.is-reading [data-plan-create-exercise-list].is-glance > details:not([open]) .plan-create-exercise-summary-name { font-size: 17px; }
-.plan-gym-draft.is-reading [data-plan-create-exercise-list].is-glance > details:not([open]) .plan-create-exercise-summary-meta { font-size: 15px; }
+.plan-gym-draft [data-plan-create-exercise-list].is-glance > details:not([open]) .exercise-thumb .ico { width: 24px; height: 24px; }
+.plan-gym-draft [data-plan-create-exercise-list].is-glance > details:not([open]) .plan-create-exercise-summary-name { font-size: 17px; }
+.plan-gym-draft [data-plan-create-exercise-list].is-glance > details:not([open]) .plan-create-exercise-summary-meta { font-size: 15px; }
+.plan-gym-draft.is-writing [data-plan-create-exercise-list].is-glance > details:not(:only-child):not([open]) > .plan-create-exercise-summary.has-thumb {
+  padding-left: 32px;
+}
+/* The blocks of a saved schedule of the other sports, the same (21/12, Luca: «stessa cosa di tutte le schede»): rows of 64 with
+   a 40-point thumbnail, the name at 17, and the grip on the left - the page is always written, so the grip is always there. */
+.plan-blocks [data-plan-create-block-list].is-glance { padding: 4px 16px; }
+.plan-blocks [data-plan-create-block-list].is-glance > details:not([open]) > .plan-create-exercise-summary {
+  gap: 16px;
+  min-height: 64px;
+  padding: 8px 0;
+}
+.plan-blocks [data-plan-create-block-list].is-glance > details:not([open]) > .plan-create-exercise-summary.has-thumb {
+  grid-template-columns: 40px minmax(0, 1fr);
+}
+.plan-blocks [data-plan-create-block-list].is-glance > details:not([open]) .exercise-thumb {
+  flex-basis: 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+}
+.plan-blocks [data-plan-create-block-list].is-glance > details:not([open]) .exercise-thumb .ico { width: 24px; height: 24px; }
+.plan-blocks [data-plan-create-block-list].is-glance > details:not([open]) .plan-create-exercise-summary-name { font-size: 17px; }
+.plan-blocks [data-plan-create-block-list].is-glance > details:not([open]) .plan-create-exercise-summary-meta { font-size: 15px; }
+.plan-blocks [data-plan-create-block-list].is-glance > details:not(:only-child):not([open]) > .plan-create-exercise-summary {
+  padding-left: 32px;
+}
 
 /* Aperta: la riga si riduce alla freccia, al centro; il nome e la miniatura li ha la carta sotto. */
 .plan-read-fold[open] > .plan-read-summary {
@@ -23071,7 +23133,8 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .gym-revise .gym-revise-send { align-self: stretch; justify-content: center; }
 /* ---------- Dragging blocks and exercises while a plan is written (04/12) ----------
    The grip ([data-row-grip], the one «Riordina» has) sits on the left of every row summary in the creation lists, as tall as the
-   row. Not with one row, without script, or on a saved plan ([data-rows-still], 09/12). The gesture is in app.js. */
+   row. Not with one row, without script, or on a saved plan read ([data-rows-still], 09/12); the saved gym card has it in
+   «Modifica» (21/12). The gesture is in app.js. */
 .plan-row-grip { display: none; }
 :is([data-plan-create-block-list], [data-plan-create-exercise-list]) > details > .plan-create-exercise-summary > .plan-row-grip {
   display: flex;
@@ -24731,3 +24794,766 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .charts-missing-title { font-size: 18px; line-height: 24px; font-weight: 500; }
 .charts-missing-text { grid-column: 1 / -1; margin: 0; color: var(--mut); font-size: 14px; line-height: 20px; }
 .charts-missing-load { grid-column: 1 / -1; width: 100%; margin-top: 8px; }
+
+/*
+  ========== VETRO ==========
+
+  The second style, new since 22/12 (Luca: «Misto ok implementalo al posto di galassia», named «Vetro»; the stored value stays
+  `galassia`): one dark glass for the cards of every page, the parts of the home in the bottom bar, the quick commands and the menu as
+  glass tiles over the page gone dark and blurred. Everything here names only `:root[data-style="galassia"]`, so Bento never moves.
+
+  NO BACKDROP BLUR (NothingBlursWhatIsBehindItTest): the page is blurred itself, with a filter, only while a menu is open and
+  nothing scrolls. The cards are gradients.
+*/
+:root:not([data-style="galassia"]) .only-vetro { display: none; }
+:root[data-style="galassia"] {
+  --glass-rim: rgb(255 255 255 / .13);
+  --bar-cell: color-mix(in srgb, var(--ink) 70%, var(--bg));
+  /* Behind an open menu. 14 pixels and 62% on the first try: «La barra delle azioni rapide sfuma troppo lo sfondo. Meno». */
+  --behind-blur: 5px;
+  --behind-veil: color-mix(in srgb, var(--bg) 46%, transparent);
+  /* The page: the accent glows top right, the detail low left. */
+  --page: color-mix(in srgb, var(--bg) 76%, black);
+  --page-lights:
+    radial-gradient(181% 57% at 100% 0, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--accent) 8%, transparent) 42%, transparent),
+    radial-gradient(70% 27% at 0 73%, color-mix(in srgb, var(--accent-2) 11%, transparent), transparent),
+    linear-gradient(var(--page), var(--page));
+  /* A card of the home: the page seen through a glass lit from the top. Measured on the approved mock. */
+  --glass: linear-gradient(168deg, rgb(255 255 255 / .135), rgb(255 255 255 / .06) 56%, rgb(255 255 255 / .04));
+  /* The first card of a part: the same glass with the two colours of the palette inside. */
+  --glass-lit:
+    radial-gradient(48% 41% at 77% 55%, color-mix(in srgb, var(--accent) 19%, transparent), transparent) border-box,
+    radial-gradient(48% 28% at 4% 94%, color-mix(in srgb, var(--accent-2) 9%, transparent), transparent) border-box,
+    var(--glass) border-box;
+  /* A button or a pill, and a tile on a card. */
+  --glass-pill: linear-gradient(180deg, rgb(255 255 255 / .12), rgb(255 255 255 / .08));
+  --glass-tile: linear-gradient(180deg, rgb(255 255 255 / .07), rgb(255 255 255 / .03));
+  /* What has to be opaque is that glass over the page, and not the navy of the palette. */
+  --surface: color-mix(in srgb, white 11%, var(--page));
+  --surface-2: color-mix(in srgb, white 9%, var(--page));
+  --r-button: 24px;
+}
+
+/* One glass everywhere (22/12, Luca, of the parts under the home: «Le altre sezioni hanno colore sfondo diversi dalla home»: their
+   cards were the navy of the palette, lit from below). A card lies on the page, everything else on a card. On `*` like the base
+   token, which reads --solid. */
+:root[data-style="galassia"] *,
+:root[data-style="galassia"] *::before,
+:root[data-style="galassia"] *::after { --metal-face: var(--glass-tile) border-box; }
+:root[data-style="galassia"] .card { --metal-face: var(--glass) border-box; }
+:root[data-style="galassia"] .card .card { --metal-face: var(--glass-tile) border-box; }
+:root[data-style="galassia"] .card,
+:root[data-style="galassia"] .tile { border-color: var(--glass-rim); }
+:root[data-style="galassia"] .card { border-radius: 28px; }
+:root[data-style="galassia"] .card .card { border-radius: 0; }
+:root[data-style="galassia"] .tile { border-radius: 24px; }
+
+/* A fixed layer, so a scroll never repaints it. The header is stuck to the top over what scrolls: it paints the same picture,
+   as tall as the screen, and no edge shows between the two. */
+:root[data-style="galassia"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--page-lights);
+  pointer-events: none;
+}
+/* The page goes dark where it passes behind the bar: through the glass of the capsules one could read it. Under the bars of
+   the page itself, which stand above the bottom one. */
+:root[data-style="galassia"]:not(.keyboard-open) body:has(> .bottom-bar)::after {
+  content: "";
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 3;
+  height: calc(var(--barra-giu) + var(--viewport-bottom, 0px) + 66px);
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--page) 80%, transparent) 40%, color-mix(in srgb, var(--page) 94%, transparent));
+  pointer-events: none;
+}
+:root[data-style="galassia"] nav.top {
+  padding-bottom: 4px;
+  border-bottom: 0;
+  background: var(--page-lights);
+  background-size: 100% 100vh;
+  background-repeat: no-repeat;
+}
+:root[data-style="galassia"] nav.top .rbtn,
+:root[data-style="galassia"] nav.top button.rbtn {
+  border-color: var(--glass-rim);
+  background: linear-gradient(180deg, rgb(255 255 255 / .12), rgb(255 255 255 / .03));
+}
+
+/* The home without its row of tabs: the bar below holds them. Each part is a whole glass card. */
+:root[data-style="galassia"] main[data-home-tab] { --tab-h: 0px; }
+:root[data-style="galassia"] main[data-home-tab] :is(.home-tabs, .home-tab-frame, .home-slide-ico) { display: none; }
+/* The row of tabs also kept the first card off the welcome of who has just arrived: without it they touched (23/12). */
+:root[data-style="galassia"] main[data-home-tab] > .welcome-card { margin-bottom: 16px; }
+:root[data-style="galassia"] main[data-home-tab] .home-slide > :is(#sezione-oggi, #sezione-feed, #sezione-allenamenti, #sezione-programma),
+:root[data-style="galassia"] main[data-home-tab] .home-slide > #nutrition > .nutrition-today {
+  clip-path: none;
+  border: 1px solid var(--glass-rim);
+  border-radius: 28px;
+}
+
+/* ---------- the field of dots ----------
+   A grid of dots that shows only where one of three lights passes (fragments/dot-field.html). The lights move whole, by
+   transform and opacity; the mask stays still. */
+.dot-field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  -webkit-mask: radial-gradient(circle, #000 .6px, transparent 1px) 0 0 / 4px 4px, radial-gradient(circle, #000 .6px, transparent 1px) 2px 2px / 4px 4px;
+  mask: radial-gradient(circle, #000 .6px, transparent 1px) 0 0 / 4px 4px, radial-gradient(circle, #000 .6px, transparent 1px) 2px 2px / 4px 4px;
+  pointer-events: none;
+}
+.dot-field > i { position: absolute; inset: -10%; border-radius: 50%; }
+.dot-field > i:nth-child(1) { background: radial-gradient(closest-side, var(--accent), transparent); translate: -28% 18%; }
+.dot-field > i:nth-child(2) { background: radial-gradient(closest-side, var(--accent-2), transparent); translate: 30% -20%; }
+.dot-field > i:nth-child(3) {
+  background: linear-gradient(115deg, transparent 32%, var(--accent) 44%, var(--accent-2) 56%, transparent 68%);
+  opacity: .5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-style="galassia"] .dot-field > i:nth-child(1) { animation: dot-light-a 11s ease-in-out infinite alternate; }
+  :root[data-style="galassia"] .dot-field > i:nth-child(2) { animation: dot-light-b 8s ease-in-out infinite alternate; }
+  :root[data-style="galassia"] .dot-field > i:nth-child(3) { animation: dot-light-c 6s ease-in-out infinite; }
+}
+@keyframes dot-light-a {
+  from { transform: translate(-14%, 24%) scale(.8); opacity: .95; }
+  50% { transform: translate(34%, -30%) scale(1.15); opacity: .45; }
+  to { transform: translate(52%, 16%) scale(.9); opacity: .9; }
+}
+@keyframes dot-light-b {
+  from { transform: translate(8%, -12%) scale(.85); opacity: .35; }
+  50% { transform: translate(-42%, 26%) scale(1.1); opacity: 1; }
+  to { transform: translate(-64%, -10%) scale(.8); opacity: .5; }
+}
+@keyframes dot-light-c {
+  from { transform: translateX(-90%); opacity: 0; }
+  50% { opacity: .9; }
+  to { transform: translateX(90%); opacity: 0; }
+}
+
+/* ---------- the bar: two capsules and the «+» ----------
+   Luca, 22/12: «Barra in basso così». Three cells a side of a ring in the glass of the capsules, with only the outline and the
+   sign in colour («+ solo contorno e icona colorati»: the full disc was «troppo ingombrante e non matcha col resto»). */
+:root[data-style="galassia"] .bottom-bar {
+  /* Between the capsules there is the page: the glass of the whole bar would draw a box there. */
+  --bar-behind: none;
+  --capsule:
+    linear-gradient(180deg, rgb(255 255 255 / .09), transparent 40%) padding-box,
+    color-mix(in srgb, var(--bg) 94%, transparent) padding-box;
+  --capsule-shade: 0 16px 32px -12px rgb(0 0 0 / .6);
+  --bar-h: 58px;
+  --disc: 50px;
+  --lit: 42px;
+  width: calc(100% - 32px);
+  height: var(--bar-h);
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) calc(var(--disc) + 20px) repeat(3, minmax(0, 1fr));
+  justify-items: center;
+  border-radius: calc(var(--bar-h) / 2);
+}
+:root[data-style="galassia"] .bottom-bar::before,
+:root[data-style="galassia"] .bottom-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(50% - var(--disc) / 2 - 10px);
+  border: 1px solid var(--glass-rim);
+  border-radius: calc(var(--bar-h) / 2);
+  background: var(--capsule);
+  box-shadow: var(--capsule-shade);
+}
+:root[data-style="galassia"] .bottom-bar::after { inset: 0 0 0 auto; }
+:root[data-style="galassia"] .bottom-bar > .bar-wave { display: none; }
+:root[data-style="galassia"] .bottom-bar > .bar-icon { color: var(--bar-cell); }
+:root[data-style="galassia"] .bottom-bar > .bar-icon > svg { position: relative; width: 24px; height: 24px; }
+:root[data-style="galassia"] .bottom-bar > .bar-icon::after { display: none; }
+:root[data-style="galassia"] .bottom-bar > .bar-icon.is-on { color: var(--accent-text); }
+:root[data-style="galassia"] .bottom-bar > .bar-icon.is-on::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--lit);
+  height: var(--lit);
+  margin: calc(var(--lit) / -2) 0 0 calc(var(--lit) / -2);
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+:root[data-style="galassia"] .actions-bar > .actions-go {
+  --vetro: var(--accent);
+  border: 1px solid color-mix(in oklch, var(--vetro) 75%, white);
+  background:
+    radial-gradient(80% 60% at 35% 8%, rgb(255 255 255 / .34), transparent) padding-box,
+    linear-gradient(150deg, color-mix(in oklch, var(--vetro) 88%, white), var(--vetro) 50%, color-mix(in oklch, var(--vetro) 78%, black)) padding-box;
+  box-shadow: 0 8px 24px -4px color-mix(in srgb, var(--vetro) 70%, transparent), inset 0 1px 0 rgb(255 255 255 / .5);
+}
+:root[data-style="galassia"] .bottom-bar > .actions-fab {
+  width: var(--disc);
+  height: var(--disc);
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  background: var(--capsule);
+  box-shadow: var(--capsule-shade);
+  color: var(--accent-text);
+}
+:root[data-style="galassia"] .actions-fab > svg { position: relative; transition: rotate var(--motion-in) var(--ease-snap); }
+:root[data-style="galassia"] .actions-toggle:checked ~ .bottom-bar .actions-fab > svg { rotate: 45deg; }
+/* The dots of the ring have no colour of their own here. */
+:root[data-style="galassia"] .actions-fab .dot-field { opacity: .4; }
+:root[data-style="galassia"] .actions-fab .dot-field > i:nth-child(-n + 2) { background: radial-gradient(closest-side, white, transparent); }
+:root[data-style="galassia"] .actions-fab .dot-field > i:nth-child(3) { background: linear-gradient(115deg, transparent 32%, white 50%, transparent 68%); }
+:root[data-style="galassia"] .actions-toggle:not(:checked) ~ .bottom-bar.is-small {
+  --bar-h: 50px;
+  --disc: 44px;
+  --lit: 36px;
+  width: calc(100% - 64px);
+  padding: 0;
+}
+:root[data-style="galassia"] .actions-toggle:not(:checked) ~ .bottom-bar.is-small > .actions-fab { width: var(--disc); height: var(--disc); }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style="galassia"] .actions-fab > svg { transition: none; }
+}
+
+/* ---------- what is behind an open menu: dark and blurred ---------- */
+.actions-scrim { display: none; }
+:root[data-style="galassia"] .actions-scrim {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  margin: 0;
+  background: var(--behind-veil);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--motion-in) ease, visibility var(--motion-in);
+}
+:root[data-style="galassia"] .actions-toggle:checked ~ .actions-scrim { opacity: 1; visibility: visible; }
+:root[data-style="galassia"] .menu-scrim { background: var(--behind-veil); }
+:root[data-style="galassia"] body:has(> .actions-toggle:checked) > :is(main, nav.top, .site-footer),
+:root[data-style="galassia"] body:has(> .menu-toggle:checked) > :is(main, nav.top, .site-footer, .bottom-bar) { filter: blur(var(--behind-blur)); }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style="galassia"] .actions-scrim { transition: none; }
+}
+
+/* ---------- the quick commands: four glass tiles, two by two ---------- */
+:root[data-style="galassia"] .actions-bar {
+  left: 16px;
+  right: 16px;
+  width: auto;
+  max-width: 460px;
+  bottom: calc(var(--barra-giu) + var(--viewport-bottom, 0px) + 58px + 16px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: none;
+  grid-auto-flow: row;
+  gap: 16px;
+  padding: 0;
+}
+:root[data-style="galassia"] .actions-bar::before,
+:root[data-style="galassia"] .actions-bar > .actions-hint,
+:root[data-style="galassia"] .actions-bar > .mic-fab::before { display: none; }
+:root[data-style="galassia"] .actions-bar > .mic-fab {
+  order: 3;
+  width: auto;
+  height: 112px;
+  padding: 16px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  border: 1px solid var(--glass-rim);
+  border-radius: 24px;
+  color: var(--ink);
+}
+/* Lit from below, over the page gone dark: the clear glass of the cards would vanish there. */
+:root[data-style="galassia"] .actions-bar > .mic-fab:not(.actions-go):not(.listening) {
+  background:
+    radial-gradient(78% 88px at 50% 100%, color-mix(in srgb, color-mix(in srgb, var(--accent-2) 72%, white) 38%, transparent), transparent) border-box,
+    linear-gradient(180deg, rgb(255 255 255 / .09), transparent 50%) border-box,
+    linear-gradient(color-mix(in srgb, var(--surface-2) 58%, transparent), color-mix(in srgb, var(--surface-2) 58%, transparent)) border-box;
+  box-shadow: none;
+}
+:root[data-style="galassia"] .actions-bar > #mic-button { order: 1; }
+:root[data-style="galassia"] .actions-bar > .actions-chat { order: 2; }
+:root[data-style="galassia"] .actions-bar > .actions-go { order: 4; color: var(--on-accent-fill); }
+:root[data-style="galassia"] .actions-bar > .mic-fab > svg,
+:root[data-style="galassia"] .actions-bar > .mic-fab > .ico {
+  width: 44px;
+  height: 44px;
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+:root[data-style="galassia"] .actions-bar > .actions-go > .ico { border-color: rgb(255 255 255 / .3); background: rgb(255 255 255 / .2); }
+:root[data-style="galassia"] .actions-bar > .listening { color: var(--bar); }
+.actions-word { font-size: 16px; line-height: 20px; }
+:root[data-style="galassia"] .actions-chat > .bar-dot { top: 16px; right: 16px; }
+:root[data-style="galassia"] .actions-bar .mic-pulse { border-radius: 24px; }
+:root[data-style="galassia"] .actions-toggle:checked ~ .mic-status { bottom: calc(var(--barra-giu) + 58px + 16px + 240px + 16px); }
+
+/* ---------- the menu: a column of glass tiles, no panel ---------- */
+:root[data-style="galassia"] .menu-panel {
+  width: min(314px, 88vw);
+  padding: calc(8px + var(--safe-top)) calc(16px + var(--safe-right)) calc(16px + env(safe-area-inset-bottom, 0px)) 0;
+  gap: 8px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+:root[data-style="galassia"] .menu-panel > * { flex: 0 0 auto; }
+:root[data-style="galassia"] .menu-panel > :is(.menu-hero, a.menu-top, .menu-group, .menu-install, .menu-foot, a.menu-onboarding) {
+  --solid: var(--surface-2);
+  margin: 0;
+  border: 1px solid var(--glass-rim);
+  border-radius: 26px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / .1), rgb(255 255 255 / .02) 60%) padding-box,
+    color-mix(in srgb, var(--surface-2) 58%, transparent) padding-box;
+}
+:root[data-style="galassia"] .menu-panel > .menu-hero { gap: 16px; padding: 16px; border-radius: 28px; }
+:root[data-style="galassia"] .menu-hero .ai-left-meter,
+:root[data-style="galassia"] .menu-hero .ai-left-reset { padding: 8px 16px; border-radius: 16px; }
+:root[data-style="galassia"] .menu-panel > a.menu-onboarding { border-color: var(--accent-line); }
+:root[data-style="galassia"] .menu-panel .menu-top { min-height: 50px; padding: 0 16px 0 8px; border-radius: 25px; font-size: 17px; }
+:root[data-style="galassia"] .menu-panel .menu-top > .ico {
+  width: 36px;
+  height: 36px;
+  flex-basis: 36px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 11%, transparent);
+  color: var(--ink);
+}
+:root[data-style="galassia"] .menu-panel > a.menu-top[aria-current="page"] {
+  border-color: var(--accent-line);
+  background: color-mix(in srgb, var(--accent) 20%, color-mix(in srgb, var(--surface-2) 58%, transparent));
+}
+:root[data-style="galassia"] .menu-panel > a.menu-top[aria-current="page"] > .ico {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+  color: var(--accent-text);
+}
+:root[data-style="galassia"] .menu-panel .menu-group > a { margin-left: 56px; }
+:root[data-style="galassia"] .menu-panel > .menu-sep { display: none; }
+:root[data-style="galassia"] .menu-panel > .menu-foot { margin-top: auto; padding: 8px; }
+
+/* ---------- the Vetro home (22/12, the approved «Misto» mock) ----------
+   The top card is 468 pixels: today, the dial and the check-up on the left, the silhouette on the right. Under it three tiles,
+   what Myono says and the last observations, each a card of its own on the page: the section that holds them has no face. */
+:root[data-style="galassia"] main[data-home-tab] .home-slide > #sezione-oggi {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+:root[data-style="galassia"] #sezione-oggi .condition-card { padding: 0; border: 0; background: none; box-shadow: none; }
+/* The day sits right under the header, as in the mock (22/12, Luca: «sopra c'è dello spazio in più nel tuo»). */
+:root[data-style="galassia"] main[data-home-tab] { padding-top: 0; }
+:root[data-style="galassia"] .page-top.home-date { padding: 0 4px; }
+:root[data-style="galassia"] .page-top.home-date .greet-today { letter-spacing: 1.6px; text-transform: uppercase; }
+.vetro-hero,
+.vetro-tiles .tile,
+:root[data-style="galassia"] .box-comment .ai-feedback:not(.ai-summary),
+:root[data-style="galassia"] #comment-load .box-chat-ask,
+:root[data-style="galassia"] #sezione-oggi .memory-last { border: 1px solid var(--glass-rim); background: var(--glass) border-box; box-shadow: none; }
+.vetro-hero {
+  background: var(--glass-lit);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 52%) minmax(0, 1fr);
+  gap: 8px;
+  min-height: 468px;
+  padding: 16px;
+  border-radius: 28px;
+  overflow: hidden;
+}
+.vetro-hero.has-no-figure { grid-template-columns: minmax(0, 1fr); }
+.vetro-left { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+
+.vetro-today {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  align-items: center;
+  padding: 8px;
+  border: 1px solid var(--glass-rim);
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgb(255 255 255 / .1), rgb(255 255 255 / .03));
+  color: var(--ink);
+  text-decoration: none;
+}
+.vetro-today:hover { text-decoration: none; }
+.vetro-today-when { grid-column: 1 / 3; padding-left: 4px; color: var(--accent-2-text); font-size: 11px; line-height: 16px; letter-spacing: 1.4px; text-transform: uppercase; }
+.vetro-today-go { color: var(--mut); }
+.vetro-today-go .ico { display: block; width: 12px; height: 12px; }
+.vetro-today-sign {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--accent-text);
+}
+.vetro-today-sign .ico { display: block; width: 16px; height: 16px; }
+.vetro-today-words { grid-column: 2 / 4; min-width: 0; }
+.vetro-today-words > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vetro-today-words b { font-size: 16px; line-height: 20px; font-weight: 500; }
+.vetro-today-words small { color: var(--mut); font-size: 12px; line-height: 16px; }
+
+/* The dial. The knob and the light come when the arc has finished drawing. */
+.vetro-dial { position: relative; width: 160px; height: 160px; margin: auto 0 0; }
+.vetro-dial > svg { position: relative; display: block; overflow: visible; }
+.vetro-dial-field { position: absolute; inset: 24px; }
+.vetro-dial-ticks line { stroke-width: 1.3; stroke-linecap: round; }
+.vetro-dial-ticks .is-off { stroke: color-mix(in srgb, var(--ink) 20%, transparent); }
+.vetro-dial-ticks .is-0 { stroke: var(--accent); }
+.vetro-dial-ticks .is-1 { stroke: color-mix(in srgb, var(--accent-2) 12.5%, var(--accent)); }
+.vetro-dial-ticks .is-2 { stroke: color-mix(in srgb, var(--accent-2) 25%, var(--accent)); }
+.vetro-dial-ticks .is-3 { stroke: color-mix(in srgb, var(--accent-2) 37.5%, var(--accent)); }
+.vetro-dial-ticks .is-4 { stroke: color-mix(in srgb, var(--accent-2) 50%, var(--accent)); }
+.vetro-dial-ticks .is-5 { stroke: color-mix(in srgb, var(--accent-2) 62.5%, var(--accent)); }
+.vetro-dial-ticks .is-6 { stroke: color-mix(in srgb, var(--accent-2) 75%, var(--accent)); }
+.vetro-dial-ticks .is-7 { stroke: color-mix(in srgb, var(--accent-2) 87.5%, var(--accent)); }
+.vetro-dial-ticks .is-8 { stroke: var(--accent-2); }
+.vetro-dial-track,
+.vetro-dial-arc { fill: none; stroke-width: 4; }
+.vetro-dial-track { stroke: color-mix(in srgb, var(--ink) 9%, transparent); }
+.vetro-dial-arc { stroke-linecap: round; }
+:root[data-style="galassia"] .vetro-dial-arc { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 55%, transparent)); }
+.vetro-dial-knob { fill: #fff; stroke: var(--accent-2); stroke-width: 2; }
+:root[data-style="galassia"] .vetro-dial-knob { filter: drop-shadow(0 0 4px var(--accent-2)); }
+.vetro-dial-words { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.vetro-dial-score { color: var(--ink); line-height: 40px; white-space: nowrap; }
+.vetro-dial-score b { font-size: 40px; font-weight: 400; letter-spacing: -1px; }
+.vetro-dial-score i { color: var(--mut); font-size: 13px; font-style: normal; }
+.vetro-dial-name { color: var(--mut); font-size: 10px; line-height: 16px; letter-spacing: 1.6px; text-transform: uppercase; }
+.vetro-dial > .vetro-dial-open { position: absolute; inset: 0; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; cursor: pointer; }
+@media (prefers-reduced-motion: no-preference) {
+  .vetro-dial.is-visible .vetro-dial-arc { animation: vetro-dial-draw 2.5s cubic-bezier(.2, .75, .3, 1) both, vetro-dial-lit .4s linear 2.5s backwards; }
+  .vetro-dial.is-visible .vetro-dial-knob { animation: vetro-knob-in .4s var(--ease-snap) 2.3s both; }
+}
+@keyframes vetro-dial-draw { from { stroke-dashoffset: 383; } }
+@keyframes vetro-dial-lit { from { filter: none; } }
+@keyframes vetro-knob-in { from { opacity: 0; } }
+.vetro-state { --dot: var(--condition-unknown); margin: 16px 0 auto; font-size: 14px; line-height: 20px; letter-spacing: 0; text-transform: none; color: var(--ink); text-align: center; }
+.vetro-state::before { content: ""; display: inline-block; vertical-align: .1em; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--dot); }
+.vetro-state.is-ready { --dot: var(--condition-ready); }
+.vetro-state.is-good { --dot: var(--condition-good); }
+.vetro-state.is-caution { --dot: var(--condition-caution); }
+.vetro-state.is-easeOff { --dot: var(--condition-ease-off); }
+.vetro-state.is-rest { --dot: var(--condition-rest); }
+
+.vetro-left .checkin-door { align-self: stretch; }
+.vetro-left .checkin-state {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 32px;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 8px 0 16px;
+  border: 1px solid var(--glass-rim);
+  border-radius: 24px;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--accent-2-text) 16%, transparent), color-mix(in srgb, var(--accent-2-text) 4%, transparent)),
+    var(--glass-pill);
+  color: var(--ink);
+  text-decoration: none;
+}
+.vetro-left .checkin-door-label { grid-column: 1; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.vetro-left .checkin-door-word { display: none; }
+.vetro-left .checkin-door-at { grid-column: 1; color: var(--mut); font-size: 12px; line-height: 16px; }
+.vetro-left .checkin-door-go {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent-fill);
+}
+.vetro-left .checkin-state:not(.is-done) .checkin-door-go { grid-row: 1; }
+.vetro-left .is-done .checkin-door-go { border: 1px solid color-mix(in srgb, var(--accent-2-text) 60%, transparent); background: color-mix(in srgb, var(--accent-2-text) 20%, transparent); color: var(--accent-2-text); }
+.vetro-left .checkin-door-go .ico { display: block; width: 14px; height: 14px; }
+
+/* The silhouette, front first; the list lies over the left of the card and the body stays in view. */
+.recovery { display: flex; flex-direction: column; align-items: stretch; min-width: 0; margin-right: -8px; padding-top: 16px; }
+.recovery-defs { position: absolute; width: 0; height: 0; }
+.recovery-hatch-face { fill: color-mix(in srgb, var(--danger) 40%, transparent); }
+.recovery-hatch-line { fill: var(--danger); }
+.recovery-dot { fill: rgb(255 255 255 / .6); }
+.recovery-figures { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; cursor: pointer; }
+.recovery-figures::-webkit-scrollbar { display: none; }
+.recovery-figure { flex: 0 0 100%; margin: 0; scroll-snap-align: center; }
+.recovery-figure > svg { display: block; height: 372px; max-width: 100%; margin: 0 auto; }
+/* The body lets the card through, so the loaded muscles are the brightest thing on it. */
+.recovery-figure image { opacity: .8; }
+.recovery-load { fill: var(--accent); }
+.recovery-pain { fill: #fff; stroke: var(--danger); stroke-width: 6; }
+.recovery-injury { fill: var(--danger); }
+.today-dots.recovery-pager { position: static; justify-content: center; gap: 8px; margin-top: 16px; }
+.recovery-pager i { width: 6px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 35%, transparent); }
+.recovery-pager i.is-on { width: 16px; background: var(--accent); }
+
+.recovery-button {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  right: 16px;
+  padding: 0 16px;
+  border: 1px solid var(--glass-rim);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgb(255 255 255 / .18), rgb(255 255 255 / .1)), color-mix(in srgb, var(--bg) 40%, transparent);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 34px;
+  list-style: none;
+  cursor: pointer;
+}
+.recovery-button::-webkit-details-marker { display: none; }
+.recovery-button::before { content: ""; position: absolute; inset: -5px 0; }
+.recovery-word { display: flex; align-items: center; gap: 8px; }
+.recovery-word .ico { display: block; width: 14px; height: 14px; }
+.recovery-word.is-close,
+.recovery-list[open] .recovery-word { display: none; }
+.recovery-list[open] .recovery-word.is-close { display: flex; }
+.recovery-list[open] .recovery-button { border-color: color-mix(in srgb, var(--accent) 75%, transparent); background: linear-gradient(180deg, rgb(255 255 255 / .1), transparent), color-mix(in srgb, var(--accent) 32%, color-mix(in srgb, var(--bg) 76%, black)); }
+.recovery-panel {
+  position: absolute;
+  z-index: 1;
+  inset: 8px auto 8px 8px;
+  width: 200px;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border: 1px solid var(--glass-rim);
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgb(255 255 255 / .07), rgb(255 255 255 / .03)), rgb(14 12 18 / .9);
+  overflow-y: auto;
+}
+/* Nothing blurs what is behind it here, so what is behind the list steps aside. */
+.vetro-hero:has(.recovery-list[open]) > .vetro-left { visibility: hidden; }
+.recovery-panel ul { margin: 0; padding: 0; list-style: none; }
+.recovery-eyebrow { margin: 0; color: var(--accent-text); font-size: 11px; line-height: 16px; letter-spacing: 1.6px; text-transform: uppercase; }
+.recovery-head { margin: 4px 0 16px; font-size: 27px; line-height: 32px; }
+.recovery-rows li { display: grid; grid-template-columns: minmax(0, 1fr) 52px; column-gap: 8px; align-items: center; }
+.recovery-rows li + li { margin-top: 8px; }
+.recovery-name { font-size: 14px; line-height: 16px; }
+.recovery-when { grid-row: 2; grid-column: 1; color: var(--mut); font-size: 12px; line-height: 16px; }
+.recovery-bar { grid-column: 2; grid-row: 1 / span 2; display: block; width: 52px; height: 4px; border-radius: 2px; overflow: hidden; }
+.recovery-bar-track { fill: color-mix(in srgb, var(--ink) 16%, transparent); }
+.recovery-panel .recovery-sores { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 16px; }
+.recovery-sores li { padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--danger) 55%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--danger) 16%, transparent); font-size: 12px; line-height: 16px; }
+.recovery-panel .recovery-key { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 8px 16px; margin-top: auto; padding-top: 16px; color: var(--mut); font-size: 11px; line-height: 16px; }
+.recovery-key li::before { content: ""; display: inline-block; vertical-align: -1px; width: 10px; height: 10px; margin-right: 8px; border-radius: 3px; background: var(--accent); }
+.recovery-key .is-ready::before { background: #7b7b83; }
+.recovery-sores li::before { content: ""; display: inline-block; vertical-align: -1px; width: 10px; height: 10px; margin-right: 8px; }
+.recovery-sores .is-pain::before,
+.recovery-key .is-pain::before { box-sizing: border-box; border: 2px solid var(--danger); border-radius: 50%; background: #fff; }
+.recovery-sores .is-injury::before,
+.recovery-key .is-injury::before { border-radius: 50%; background: var(--danger); }
+
+/* Steps, sleep and heart. */
+.vetro-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.vetro-tiles:not(:has(*)) { display: none; }
+.vetro-tiles .tile { --tile-line: var(--accent); position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 112px; padding: 16px; border-radius: 24px; }
+.vetro-tiles .tile-label { gap: 4px; font-size: 11px; line-height: 16px; letter-spacing: 1px; color: var(--mut); white-space: nowrap; }
+.vetro-tiles .tile-label > .ico { width: 12px; height: 12px; color: var(--mut); }
+.vetro-tiles .sleep-tile .tile-label > .ico { color: #8b6cff; }
+.vetro-tiles .heart-tile .tile-label > .ico { color: #ff4d5e; }
+.vetro-tiles .tile-value { margin-top: 4px; flex-wrap: nowrap; }
+.vetro-tiles .tile-value b { color: var(--ink); font-size: 20px; line-height: 24px; letter-spacing: 0; white-space: nowrap; }
+.vetro-tiles .tile-value .tile-unit { color: var(--mut); font-size: 12px; font-style: normal; }
+/* The day of the figure is on its page; a tile with nothing to draw says what is missing. */
+.vetro-tiles .tile:not(.is-empty):not(.is-behind):not(.heart-tile) .tile-foot { display: none; }
+.vetro-tiles .tile-hint { font-size: 11px; }
+.vetro-tiles :is(.tile-columns, .sleep-steps, .heart-bars, .tile-spark) { display: block; width: 100%; height: 32px; margin-top: auto; }
+.vetro-tiles .tile-columns { display: grid; }
+.vetro-tiles .tile-columns i { background: color-mix(in srgb, var(--ink) 28%, transparent); }
+.vetro-tiles .tile-columns i.is-today { background: var(--accent); }
+.vetro-tiles .tile-spark path { fill: none; stroke: #8b6cff; stroke-width: 2; stroke-linecap: round; }
+/* One colour for the night, as in the mock: the stages are told on its page. */
+.vetro-tiles .sleep-steps line { stroke: #8b6cff; stroke-width: 1.8; }
+.vetro-tiles .heart-bars line.is-now { stroke: #ff4d5e; }
+
+/* What Myono says: a dark card whose edge runs from the accent to the detail, and the line to answer under it. */
+:root[data-style="galassia"] #comment-load { margin-top: 24px; }
+:root[data-style="galassia"] #comment-load .ai-feedback {
+  margin: 0;
+  padding: 16px;
+  border: 1.5px solid transparent;
+  border-radius: 28px;
+  background:
+    linear-gradient(180deg, #16131a, #0f0d13) padding-box,
+    linear-gradient(100deg, color-mix(in srgb, var(--accent) 75%, #0f0d13), color-mix(in srgb, var(--accent-2) 75%, #0f0d13)) border-box;
+  box-shadow: 0 0 22px -8px color-mix(in srgb, var(--accent) 50%, transparent);
+}
+:root[data-style="galassia"] #comment-load .set-label { margin: 0 0 8px; color: var(--accent-2-text); }
+:root[data-style="galassia"] #comment-load .ai-feedback-box,
+:root[data-style="galassia"] #comment-load.is-advice-open .ai-feedback-box { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+:root[data-style="galassia"] #comment-load .ai-feedback-stars { display: none; }
+:root[data-style="galassia"] #comment-load .ai-feedback-body { padding: 0; font-size: 16px; line-height: 24px; }
+/* Closed, three lines that end with an ellipsis: the fade of the other boxes darkened the third. */
+:root[data-style="galassia"] #comment-load:not(.is-advice-open) .advice-fold .ai-feedback-body {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  max-height: none;
+  -webkit-mask: none;
+  mask: none;
+}
+:root[data-style="galassia"] #comment-load .ai-feedback-foot { align-items: center; margin: -4px 0 -8px; }
+:root[data-style="galassia"] #comment-load .ai-feedback-foot > .box-advice-when { margin: 0 0 0 auto; }
+:root[data-style="galassia"] #comment-load .advice-more > summary { color: var(--accent-text); }
+:root[data-style="galassia"] #comment-load .advice-more > summary::after { display: none; }
+:root[data-style="galassia"] #comment-load .box-chat-ask,
+:root[data-style="galassia"] #comment-load.is-advice-open .box-chat-ask {
+  margin: 16px 0 0;
+  padding: 0 8px 0 0;
+  border: 1px solid var(--glass-rim);
+  border-radius: 28px;
+  background: var(--glass) border-box;
+}
+:root[data-style="galassia"] #comment-load .box-chat-ask-input { min-height: 52px; padding-left: 16px; border: 0; background: none; box-shadow: none; }
+/* Nothing written, nothing to send: only the microphone, as in the mock. */
+:root[data-style="galassia"] #comment-load .box-chat-ask:has(.box-chat-ask-input:placeholder-shown) .box-chat-ask-send { display: none; }
+
+/* The last observations, each on its row. */
+:root[data-style="galassia"] #sezione-oggi .memory-last { padding: 16px; }
+.memory-last .card-top { margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--line-soft); }
+.memory-last .card-top h3 { margin: 0; color: var(--mut); font-size: 11px; line-height: 16px; font-weight: 400; letter-spacing: 1.6px; text-transform: uppercase; }
+.memory-last .memory-more { display: flex; align-items: center; gap: 4px; color: var(--accent-text); font-size: 14px; letter-spacing: 0; text-transform: none; }
+.memory-last .memory-more .ico { display: block; width: 10px; height: 10px; }
+.memory-rows { margin: 0; padding: 0; list-style: none; }
+.memory-rows li { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 8px; padding: 8px 0; }
+.memory-rows li + li { border-top: 1px solid var(--line-soft); }
+.memory-rows li:last-child { padding-bottom: 0; }
+.memory-rows li::before { content: ""; width: 7px; height: 7px; margin-top: 8px; border-radius: 50%; background: var(--accent-2-text); }
+.memory-card .memory-rows .memory-text { margin: 0; font-size: 16px; line-height: 24px; color: var(--ink); }
+.memory-rows .memory-when { color: var(--mut); font-size: 12px; line-height: 24px; white-space: nowrap; }
+/* The cards of this section stand on the page, not inside another card. */
+:root[data-style="galassia"] #sezione-oggi .card:not(.condition-card) { margin-top: 16px; border-radius: 28px; }
+:root[data-style="galassia"] #sezione-oggi .today-notices > .sync-line { margin-top: 16px; }
+
+/* ---------- the parts under the home (22/12, the approved mocks of the sections) ----------
+   The glass of the home for the card of each part, a lighter one for what lies on it, pills for its commands. */
+:root[data-style="galassia"] main[data-home-tab] .home-slide > :is(#sezione-allenamenti, #sezione-programma),
+:root[data-style="galassia"] main[data-home-tab] .home-slide > #nutrition > .nutrition-today { background: var(--glass-lit); }
+:root[data-style="galassia"] .btn-secondary:not(:disabled),
+:root[data-style="galassia"] .feed-switch .programme-pill,
+:root[data-style="galassia"] .week-panel-now .week-panel-name,
+:root[data-style="galassia"] .week-carousel .week-nav { border-color: rgb(255 255 255 / .18); background: var(--glass-pill); box-shadow: none; }
+:root[data-style="galassia"] .week-panel-now .week-panel-name { border-color: color-mix(in srgb, var(--accent) 80%, transparent); }
+/* The bar at the foot of the food box is not a button's face (07/12): not in glass either. */
+:root[data-style="galassia"] .meal-past.is-bar .meal-past-toggle { background: none; }
+:root[data-style="galassia"] .chat-form { border-color: var(--glass-rim); background: var(--glass) border-box; }
+:root[data-style="galassia"] .week-carousel .week-nav { border: 1px solid rgb(255 255 255 / .18); border-radius: 50%; }
+:root[data-style="galassia"] .last-session-mini,
+:root[data-style="galassia"] .recent-fold > .last-session-block,
+:root[data-style="galassia"] .week-panel > .week-strip,
+:root[data-style="galassia"] #in-programma .card,
+:root[data-style="galassia"] .next-commands > .manual-entry-open,
+:root[data-style="galassia"] .nutrition-today > .nutrition-head,
+:root[data-style="galassia"] .nutrition-today .macro-ring,
+:root[data-style="galassia"] .nutrition-actions > .nutrition-fold { border-color: var(--glass-rim); background: var(--glass-tile) border-box; }
+
+/* The photo of a card ends in the glass: on the navy its black met black, on the glass its edge was a line. */
+:root[data-style="galassia"] .week-plan[data-photo]::before,
+:root[data-style="galassia"] main[data-home-tab] .home-slide > :is(#sezione-programma, #sezione-allenamenti)::before,
+:root[data-style="galassia"] main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-details::before {
+  -webkit-mask: linear-gradient(90deg, transparent, #000 62%), linear-gradient(180deg, #000 var(--photo-full, 44%), transparent var(--photo-foot, 100%));
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent, #000 62%), linear-gradient(180deg, #000 var(--photo-full, 44%), transparent var(--photo-foot, 100%));
+  mask-composite: intersect;
+}
+/* The rows and the days under a heading are glass, so its photo is gone where they start. */
+:root[data-style="galassia"] #sezione-allenamenti { --photo-full: 28%; --photo-foot: 52%; }
+:root[data-style="galassia"] #sezione-programma { --photo-foot: 76%; }
+:root[data-style="galassia"] #in-programma { --photo-foot: 100%; }
+/* The sheets of the check-up end at 90 of its 125 pixels. */
+:root[data-style="galassia"] .week-plan[data-photo="checkup"]::before { --photo-foot: 72%; }
+:root[data-style="galassia"] main[data-home-tab] .home-slide > :is(#sezione-programma, #sezione-allenamenti)::before,
+:root[data-style="galassia"] main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-details::before { border-top-right-radius: 27px; }
+
+/* ---------- the feed ---------- */
+:root[data-style="galassia"] main[data-home-tab] .home-slide > #sezione-feed { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+:root[data-style="galassia"] .feed-switch { margin-bottom: 32px; }
+:root[data-style="galassia"] .feed-switch .programme-pill { border-radius: 999px; color: var(--ink); }
+:root[data-style="galassia"] .feed-switch .programme-pill.is-on {
+  border-color: color-mix(in srgb, var(--accent) 80%, transparent);
+  background: color-mix(in srgb, var(--accent) 19%, transparent);
+  box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--accent) 60%, transparent);
+}
+:root[data-style="galassia"] .feed-switch .feed-search { min-width: 0; }
+:root[data-style="galassia"] .feed { gap: 40px; }
+:root[data-style="galassia"] .post { padding: 8px; border: 1px solid var(--glass-rim); border-radius: 28px; background: var(--glass) border-box; }
+:root[data-style="galassia"] .post-head { padding: 8px; }
+:root[data-style="galassia"] .post-head strong { font-weight: 500; }
+:root[data-style="galassia"] .post-head button.post-follow[class] { margin: 0; background: color-mix(in srgb, var(--accent) 12%, color-mix(in srgb, var(--bg) 50%, transparent)); }
+:root[data-style="galassia"] .post-foot { padding: 8px 8px 0; }
+:root[data-style="galassia"] .post-foot .follow-fire > button.follow-fire-button {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  padding: 0 8px;
+  border: 1px solid var(--glass-rim);
+  border-radius: 999px;
+  background: var(--glass-pill);
+}
+:root[data-style="galassia"] .post-foot .follow-fire > button.follow-fire-button.is-on {
+  padding: 0 16px 0 8px;
+  border-color: rgb(255 77 64 / .55);
+  background: rgb(255 77 64 / .1);
+  box-shadow: 0 0 16px -4px rgb(255 77 64 / .7);
+}
+:root[data-style="galassia"] .post-foot .follow-fire > button.follow-fire-button .ico { width: 24px; height: 24px; }
+
+/* The workout of a post: a dark card lit by the accent at the top, in the letters of the «Racing» card, with the photo of its
+   sport in the colour of the palette. */
+:root[data-style="galassia"] .post-card {
+  --black: #0b0a0e;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / .06);
+  border-radius: 20px;
+  background: linear-gradient(180deg, color-mix(in srgb, color-mix(in srgb, var(--accent) 82%, white) 16%, var(--black)), var(--black) 52%);
+}
+:root[data-style="galassia"] .post-card-head { align-items: center; }
+:root[data-style="galassia"] .post-card-head .ico { color: var(--accent-text); }
+:root[data-style="galassia"] .post-card-name,
+:root[data-style="galassia"] .post-card-hero,
+:root[data-style="galassia"] .post-card-row dd { font-family: 'Barlow Condensed', var(--sans); font-style: italic; font-variant-numeric: normal; }
+:root[data-style="galassia"] .post-card-name { padding-right: 4px; font-size: 22px; font-weight: 700; line-height: 28px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-text); }
+:root[data-style="galassia"] .post-card-hero { margin-top: 16px; font-size: 80px; font-weight: 800; line-height: 72px; letter-spacing: .03em; }
+:root[data-style="galassia"] .post-card-row { border-top-color: rgb(255 255 255 / .12); }
+:root[data-style="galassia"] .post-card-row dt { font-size: 12px; }
+:root[data-style="galassia"] .post-card-row dd { font-size: 32px; font-weight: 800; line-height: 40px; letter-spacing: .02em; }
+:root[data-style="galassia"] .post-card small { font-family: var(--sans); font-size: 13px; font-style: normal; font-weight: 400; line-height: 1; }
+:root[data-style="galassia"] .post-card-hero small { font-size: 20px; }
+:root[data-style="galassia"] .post-card-photo { aspect-ratio: 8 / 5; margin: 24px -24px 0 0; border-radius: 16px 0 0 16px; background: #000; }
+:root[data-style="galassia"] .post-card-photo::before {
+  background-color: color-mix(in srgb, var(--accent) 57%, white);
+  background-blend-mode: multiply;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 60%);
+  mask: linear-gradient(90deg, transparent, #000 60%);
+}
+:root[data-style="galassia"] :is(.post-card-heart, .post-card-line, .last-session-mini-preview.is-heart, .metric-heart) path { stroke: var(--accent-text); }
+
+/* ---------- the recent workouts, the plan and the food ---------- */
+:root[data-style="galassia"] .last-session-mini,
+:root[data-style="galassia"] .week-panel > .week-strip { border-radius: 20px; }
+:root[data-style="galassia"] .recent-fold[open] > summary { border-radius: 20px 20px 0 0; }
+:root[data-style="galassia"] .recent-fold > .last-session-block { border-radius: 0 0 20px 20px; }
+:root[data-style="galassia"] .week-panel .week-day { border-radius: 16px; }
+:root[data-style="galassia"] .week-panel .week-day:not(.week-day-today):not(.is-open) { box-shadow: none; }
+:root[data-style="galassia"] #in-programma .card,
+:root[data-style="galassia"] .next-commands > .manual-entry-open,
+:root[data-style="galassia"] .nutrition-today > .nutrition-head,
+:root[data-style="galassia"] .nutrition-today .macro-ring,
+:root[data-style="galassia"] .nutrition-actions > :is(.nutrition-fold, .nutrition-ask) { border-radius: 24px; }

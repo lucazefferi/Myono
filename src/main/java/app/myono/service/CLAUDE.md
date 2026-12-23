@@ -647,3 +647,11 @@ legge la foto di una scheda ragiona a `app.ai.reasoning.cards`, alto; chi proget
 del catalogo per il coach è lo stesso, byte per byte, per chi è nello stesso luogo senza dolori: è quello che il fornitore
 tiene in cache, quindi niente dell'atleta va in `GymCatalogue.Allowed.promptBlock`. Le regole si provano con atleti tipo
 letti da un personal trainer, non con una prova che fissa gli esercizi (DECISIONI 2026-11-28 (9)).
+
+**Quanto è recuperato un muscolo lo dice `MuscleRecovery`, in Java** (22/12, la sagoma della Home di Vetro): le serie fatte per gruppo
+(`MuscleWork.sets`, gli stessi esercizi e gli stessi pesi della mappa dei muscoli), che scendono a zero in 48 ore sui gruppi grandi e in
+36 sui piccoli - *«Muscolo grande 48 ore, piccolo 36»*, tempi di Luca. **Un allenamento senza serie si stima dai minuti**
+(`MuscleRecovery.estimated`) e si divide per sport (`MuscleWork.worked`): numeri scelti da Claude e confermati da Davide (23/12), e stanno solo
+lì; uno sport nuovo non compila finché non li dice. I DOMS, i dolori e gli infortuni li legge da dove li leggono i coach
+(`OpenInjuries.hurting`), mai da una lista sua. Il coach non legge questa sagoma: un numero che la usasse in un consiglio è una
+regola di allenamento, e la decide Davide.

@@ -86,17 +86,28 @@ public class OpenInjuries {
      * infortunio oltre i giorni della sua natura, o con cui l'atleta convive, no.
      */
     public List<Hurt> hurting(UUID userId, LocalDate today) {
-        List<PainReport> open = pains.openFor(userId);
+        return hurting(userId, today, null, null);
+    }
+
+    /** The same from what the page has read, for the silhouette of the home (23/12); null to read it here. */
+    List<Hurt> hurting(UUID userId, LocalDate today, List<PainReport> openPains, OnePageReads reads) {
+        List<PainReport> open = openPains != null ? openPains : pains.openFor(userId);
         List<Hurt> hurts = new java.util.ArrayList<>();
         for (PainReport pain : open) {
             hurts.add(new Hurt(pain.area(), pain.side(), pain.intensity(), false));
         }
-        for (AthleteInjury injury : history.openInjuries(userId)) {
+        for (AthleteInjury injury : openInjuries(userId, reads)) {
             if (today != null && InjuryWindow.stillLimits(injury, open, today)) {
                 injury.zones().forEach(zone -> hurts.add(new Hurt(zone, injury.side(), 0, true)));
             }
         }
         return hurts;
+    }
+
+    /** The open injuries, once for the page when there is one ({@link OnePageReads#openInjuries}). */
+    private List<AthleteInjury> openInjuries(UUID userId, OnePageReads reads) {
+        OnePageReads page = OnePageReads.forThe(reads, userId);
+        return page == null ? history.openInjuries(userId) : page.openInjuries(() -> history.openInjuries(userId));
     }
 
     /** For how many days a new injury is the health subject (13/12): no question about an old note meanwhile. */
@@ -174,17 +185,17 @@ public class OpenInjuries {
      * @param openPains i dolori aperti dell'atleta, letti in questa richiesta; null per leggerli qui
      */
     public String fingerprint(UUID userId, List<PainReport> openPains) {
-        return fingerprint(userId, openPains, LocalDate.now(InjuryWindow.ROME));
+        return fingerprint(userId, openPains, LocalDate.now(InjuryWindow.ROME), null);
     }
 
     /**
      * La stessa impronta, con il giorno dell'atleta (revisione del 30/11): la Home lo passa, ed è quello con cui il blocco dice
-     * se un infortunio limita ancora; senza, il giorno di Roma.
+     * se un infortunio limita ancora; senza, il giorno di Roma. E gli infortuni dalle letture della pagina, se ci sono (23/12).
      */
-    public String fingerprint(UUID userId, List<PainReport> openPains, LocalDate today) {
+    public String fingerprint(UUID userId, List<PainReport> openPains, LocalDate today, OnePageReads reads) {
         StringBuilder facts = new StringBuilder();
         List<PainReport> open = openPains != null ? openPains : pains.openFor(userId);
-        for (AthleteInjury injury : history.openInjuries(userId)) {
+        for (AthleteInjury injury : openInjuries(userId, reads)) {
             // La natura, «ci convivo» e i giorni passati cambiano il blocco (30/11): nell'impronta, o i riquadri restano con le
             // cautele di prima.
             facts.append(injury.getId()).append('|').append(injury.getName()).append('|')

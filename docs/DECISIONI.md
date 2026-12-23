@@ -64,6 +64,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-12 (6) — La CI parte solo sulle pull request verso `main`, e su `main` si arriva solo da lì: verde, rivista, con l'ok di Luca
 - 2026-11-13 (3) — La CI è quella di Fedelix: l'immagine passa da Trivy, le librerie da Dependency-Check, la storia da Gitleaks, e SpotBugs per ora scrive senza bloccare
 - 2026-12-12 (5) — Main aveva 24 prove rosse: due difetti veri, regole della casa rotte nel foglio di stile, e prove rimaste indietro
+- 2026-12-22 (1) — Una giornata di lavoro persa con la macchina della sessione: il lavoro in corso si salva sul ramo, commit e push a ogni pezzo
 
 ### Il coach e il modello
 
@@ -705,6 +706,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-21 (8) — Le 16 differenze fra la guida della palestra e le regole di oggi: le risposte di Luca, e il modulo al posto di `GymRules`
 - 2026-12-21 (9) — RIR e CED nella scheda, l'esecuzione come il mock B, e il catalogo che scorre
 - 2026-12-21 (12) — Il metodo della guida lo sceglie Java, nel piano di corsa e nelle schede di palestra; la guida nella scheda di corsa
+- 2026-12-21 (14) — «Modifica» della scheda di palestra e i blocchi delle altre schede: le righe come in lettura, la presa per trascinare, e «Riordina» via
+- 2026-12-22 (3) — La Home di Vetro e la sagoma del recupero: i muscoli grandi tornano grigi in 48 ore, i piccoli in 36
 
 ### Nutrizione, peso, check-up e salute
 
@@ -1227,6 +1230,11 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-20 (3) — La scritta su un bottone pieno è nell'altro colore della tavolozza, scurito o schiarito
 - 2026-12-20 (7) — Cartolina: il campo del titolo torna largo, e i pezzi si stringono fino a un quinto
 - 2026-12-21 (7) — Home in Bento: la linea delle calorie si disegna da sinistra, e l'anello della condizione si disegna una volta sola
+- 2026-12-22 (2) — Lo stile Vetro prende il posto di Galassia: le parti della Home nella barra in basso, il «+» nel suo anello, i Comandi Rapidi e il menu a tessere, un vetro solo per tutte le pagine
+- 2026-12-22 (4) — «Attività recenti»: ogni riga ha la linea del battito o la sagoma dei muscoli
+- 2026-12-22 (5) — «Tonnellaggio» diventa «Volume», e nella cartolina la carta Racing al posto di «App»
+- 2026-12-23 (1) — Vetro per tutti: lo stile predefinito, e chi era in Bento passa a Vetro
+- 2026-12-23 (2) — Dalla barra si apre la parte giusta della Home anche dalle altre pagine, e gli avvisi non si raddoppiano più
 
 ### Mobile e integrazioni
 
@@ -1371,6 +1379,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-12 (7) — L'indirizzo per scriverci è `info@myono.it`: informativa 1.28 e termini 1.3
 - 2026-11-12 (8) — L'account Instagram è `@myono_app`, e la vecchia casella email esce dall'app prima di chiudersi su Aruba
 - 2026-11-13 (2) — Spring Boot 4.1.2 e l'immagine di base aggiornata: le quattro CVE critiche di Tomcat che Trivy ha trovato in produzione
+- 2026-12-23 (3) — Spring Boot 4.1.4 e l'immagine di base aggiornata: le due falle critiche che la CI non arrivava a leggere
 - 2026-11-13 (4) — SpotBugs, la sicurezza: 22 query su 31 diventano una costante, e le liste di id un array; 9 restano costruite, con i dati sempre come segnaposto
 - 2026-11-13 (9) — SpotBugs, il resto della sicurezza: sei corrette e un rimando rinforzato; le altre false, lasciate com'erano
 - 2026-11-13 (10) — SpotBugs, i record condivisi: chi esce dalla richiesta tiene una copia delle sue collezioni
@@ -48147,7 +48156,7 @@ non sulla PR.
 **Deliberatamente non fatto.**
 - **Nessuna lettura periodica di `main`**: una CVE uscita dopo l'ultima PR la vede la PR dopo, o gli avvisi di
   Dependabot (S-094). Fedelix fa lo stesso.
-- **Nessun file di eccezioni per Dependency-Check** (`suppressionFile`): Fedelix non l'ha. Il primo falso allarme
+- **Nessun file di eccezioni per Dependency-Check** (`suppressionFile`; dal 23/12 c'è, 2026-12-23 (3)): Fedelix non l'ha. Il primo falso allarme
   fermerà ogni PR finché non c'è (quello tolto il 26/08 ne aveva uno su Tomcat); la strada è un
   `dependency-check-suppressions.xml` con la stessa regola degli altri tre (motivo, ok di Luca, scadenza), e la riga
   nel pom. OSS Index, senza credenziali, si spegne da solo: restano NVD, Central, KEV e RetireJS.
@@ -62741,6 +62750,8 @@ al contrario. Galassia resta una scelta del profilo, accanto alla tavolozza.
 **Non fatto, di proposito.** Chi aveva scelto Galassia da sé dopo il 28/11 non si distingue da chi ci era stato messo: passano
 tutti a Bento, come chiesto.
 
+**Aggiornato il 23/12**: il predefinito è Vetro, e tutti ci passano (2026-12-23 (1)).
+
 ## 2026-12-16 (12) — La mappa dei muscoli conta le ripetizioni, non i chili: la forza pesante non oscura più il lavoro leggero
 
 Luca, 16/12, sulla mappa di una seduta dove solo il petto era rosso: *«Il colore delle zone muscolari più o meno lavorate in base
@@ -63997,3 +64008,264 @@ che apre il foglio con «una pizza» già scritto (`offerTheMealUnder`, che usan
 panino») manda il turno al coach con la proposta sotto: costa una risposta del modello, ma il caso sbagliato all'opposto era
 lasciare senza risposta quello che l'atleta voleva dire. Una domanda con un pasto dentro resta del coach, senza la proposta, come
 nella (11). Il telefono che ha la chat aperta tace la notifica dei due messaggi; con l'app chiusa ne arrivano due.
+
+## 2026-12-21 (14) — «Modifica» della scheda di palestra e i blocchi delle altre schede: le righe come in lettura, la presa per trascinare, e «Riordina» via
+
+**Cosa c'era.** Un tester, girato da Luca il 21/12 con la cattura di «Modifica»: *«quando non stai in modifica le vedi larghe
+le vedi più alte, tipo squat con bilanciere [...]. Invece quando vai in modifica [...] diventa tutto più piccolo invece secondo me
+dovrebbe rimanere tutto come la visualizzazione mentre non sei modifica e poi a fianco quando apri il modifica quella barretta che ti
+permette di trascinarlo»*, e poi: *«Toglierei il riordino e mettere il modifica a destra, così è più simmetrico e poi riordino lo
+metterei praticamente dentro il modifica»*. Luca: *«Qua la scheda è sempre piccola»*. Le righe da 64 punti della lettura (21/12,
+la scheda aperta «troppo compressa») valevano solo in lettura: in «Modifica» tornavano le righe strette della creazione. E dal
+09/12 (2026-12-09 (4)) la scheda salvata non aveva la presa: l'ordine si cambiava da «Riordina», una vista a parte.
+
+**Cosa fa adesso.** In «Modifica» le righe chiuse della scheda di palestra sono quelle della lettura (64 punti, miniatura da 40,
+nome a 17), con la presa a sinistra: si trascinano come nella creazione, la barra «Salva modifiche» compare e il salvataggio manda
+l'ordine nuovo con il resto (`TrainingPlanService.rewriteGym` riscrive per id e nell'ordine ricevuto). «Riordina» non c'è più
+accanto a «Esercizi», e «Modifica» sta a destra. Provato con un dito vero (CDP) su `/plans/{id}?modifica=1`: la riga spostata,
+i campi rinumerati, la barra scoperta.
+
+**E le altre schede** (Luca, visto il risultato: *«Stessa cosa di tutte le schede»*): i blocchi di una scheda salvata di corsa,
+Hyrox, CrossFit e degli altri sport hanno le stesse righe da 64 con la miniatura da 40 e la presa a sinistra, e «Riordina» non c'è
+più. Quella pagina non ha una lettura e una «Modifica»: si scrive sempre, quindi la presa c'è sempre (`rowsStill=false` in
+`plan/blocks.html`). Il salvataggio tiene l'ordine (`TrainingPlanService.rewriteBlocks`); provato con un dito vero su una scheda di
+Hyrox da 17 blocchi.
+
+**Cosa resta, di proposito.** La vista «Riordina» resta per chi non ha lo script, che non trascina: il collegamento è in un
+`<noscript>`, sulla palestra e sui blocchi. Le schede nella proposta di un piano restano senza presa (`rowsStill`): sono da leggere. Prove: `TheRowsAreDraggedTest` (righe da 64 e spazio per la presa in
+«Modifica», presa solo in «Modifica», «Riordina» solo senza script), ognuna vista rossa con una mutazione.
+
+
+## 2026-12-22 (1) — Una giornata di lavoro persa con la macchina della sessione: il lavoro in corso si salva sul ramo, commit e push a ogni pezzo
+
+**Cosa è successo.** Il 22/12 verso le 20:30 la macchina su cui girava la sessione di lavoro è stata sostituita con una nuova, a
+lavoro in corso. La conversazione è rimasta, il disco no: su quello nuovo c'è solo quello che era su GitHub, cioè `main` fino
+all'unione della sera prima. Sono spariti tre rami: «Volume» al posto di «Tonnellaggio» con la carta Racing, lo stile Vetro (in un
+commit), e la Home di Vetro con la sagoma del recupero (in corso). Con loro i mock, le catture e il database di prova. Luca: *«In che
+senso rifaccio il lavoro di oggi?»*, *«E tutti i token che ho sprecato?»*.
+
+**Perché era solo lì.** Dal 30/09 si spinge all'ordine di Luca (*«attendi mia conferma per fare push e merge su main»*), e la regola
+era stata letta come «nessun push», anche sul ramo di lavoro. Ma un commit in locale sta sullo stesso disco di un file non salvato:
+lo stile Vetro era in un commit, ed è sparito lo stesso.
+
+**Cosa si fa da adesso** (Luca: *«D'ora in poi committa periodicamente sul branch così non rischiamo più di perdere ore di
+lavoro»*). A ogni pezzo che compila, e comunque prima di una suite intera o di un lavoro lungo, un commit e subito il push sul ramo
+del lavoro. La procedura è il passo 0 della skill `rilascio`, la regola è nel `CLAUDE.md` in radice.
+
+**Cosa non cambia, di proposito.** Su `main` si arriva come prima: una pull request, la suite da pulito, la revisione, e solo a
+«spingi tutto». Un ramo spinto non fa partire niente: la CI parte sulle PR verso `main`, e Railway pubblica `main`. Un salvataggio
+non è un lavoro finito: passa l'hook del commit e non la suite, e prima della PR i salvataggi diventano il commit del lotto. I mock
+e le catture restano fuori dal repository: le tavole approvate le ha Luca nella chat, e dopo la perdita le ha rimandate lui.
+
+## 2026-12-22 (2) — Lo stile Vetro prende il posto di Galassia: le parti della Home nella barra in basso, il «+» nel suo anello, i Comandi Rapidi e il menu a tessere, un vetro solo per tutte le pagine
+
+**Cosa c'era.** Galassia era Bento con le luci accese: le stesse scatole, la stessa fila di cartigli sopra la Home, la stessa
+barra. Luca, davanti a tre mock («Petrolio», «Editoriale» e il «Misto» dei due): *«Misto ok implementalo al posto di galassia»*,
+per tutte le pagine e nella tavolozza scelta dall'atleta. Il nome che si legge è «Vetro», scelto da lui; il valore salvato resta
+`galassia`, quindi niente migrazione, e chi aveva Galassia si trova su Vetro. Bento resta lo stile di partenza di tutti (fino al 23/12: 2026-12-23 (1)), e non si
+è mosso: ogni regola nuova nomina solo `:root[data-style="galassia"]`.
+
+**Un vetro solo.** La prima versione dava alle carte del Feed, di Allenamenti, del Piano e di Alimentazione il blu della
+tavolozza con una luce dal basso, come nei loro mock. Luca: *«Le altre sezioni hanno colore sfondo diversi dalla home»*. Adesso
+ogni carta di ogni pagina è il vetro della carta della Home, con i valori misurati sul mock approvato; quello che sta su una carta
+è un vetro più leggero, e i comandi sono pastiglie. La luce dal basso è rimasta sui soli Comandi Rapidi, dove il vetro chiaro
+sparirebbe sulla pagina scurita.
+
+**La barra in basso porta le parti della Home** (*«la barra sotto deve replicare i cartigli che sono ora sopra alla home»*): Oggi,
+Feed e Allenamenti, il «+», Piano, Alimentazione e il menu, in due capsule (*«Barra in basso così»*, su un'immagine). In Home
+un'icona fa scorrere il carosello, da un'altra pagina apre la Home su quella parte. La fila di cartigli sopra la Home in Vetro
+non c'è. Il calendario e la chat, che in Bento sono nella barra, in Vetro sono il primo nel menu e la seconda fra i Comandi Rapidi.
+**Il «+»** ha solo il contorno e il segno nell'accento: pieno era *«troppo ingombrante e non matcha col resto»*. Dentro si muove un
+retino di punti, lo stesso del cerchio della condizione (la voce 3).
+
+**I Comandi Rapidi sono quattro tessere, due per due** (*«a griglia non a elenco»*): il microfono, la chat, il pasto in basso a
+sinistra e l'attività in basso a destra. **Il menu è una colonna di tessere** senza pannello. Dietro, la pagina si scurisce e si
+sfoca di 5 punti; con 14 era *«sfuma troppo lo sfondo. Meno»*. **La sfocatura è della pagina** (`filter`), non di quello che le sta
+sopra: un `backdrop-filter` resta vietato (`NothingBlursWhatIsBehindItTest`), e questa c'è solo con un menu aperto, quando niente
+scorre. **Il gruppo «Follower» del menu si chiama «Feed»** (*«Follower diventa feed»*), in tutti e due gli stili, e dentro ha
+sempre Feed e Follower. **L'omino che corre è una forma sola** (*«sistema icona passo che ha delle sovrapposizioni»*): era fatto di
+pezzi, e un colore trasparente si vedeva doppio dove si toccavano.
+
+**Un difetto trovato strada facendo, in tutti e due gli stili.** Su un telefono lento il menu del «+» si apriva e si richiudeva
+da solo: il clic che il browser manda dopo il gesto arrivava 800-970 ms dopo il dito, oltre i 600 in cui lo si scartava (7
+aperture su 10, con il processore rallentato otto volte). Adesso sono due secondi (`MANGIA_MS`).
+
+**Dove Vetro si scosta dai mock, di proposito.** Le scritte hanno i due pesi di Jost, 400 e 500, e le distanze stanno sulla griglia
+di 8. Le carte non sfocano quello che hanno dietro. Le linee del battito sono nel colore della tavolozza. La foto del cibo tagliata
+e la fascia vuota in cima alle carte erano difetti dei mock, e non ci sono.
+
+**Cosa resta, di proposito.** La Home di Vetro ha un'altra pagina in alto (la voce 3), quindi cambiando stile in Home la pagina si
+ricarica; altrove no. Finché non è ridisegnata il contenuto sfuma via, o si vedrebbe una Home sotto le regole dell'altra. Prove: `VetroTest`, `TheVetroHomeTest`, `TheBarPagesArriveWithoutReloadingTest`,
+`NothingBlursWhatIsBehindItTest`, le prove nuove viste rosse con una mutazione. La pagina è stata guardata in Pink e in Atomic, e una trentina di
+altre pagine in Vetro.
+
+## 2026-12-22 (3) — La Home di Vetro e la sagoma del recupero: i muscoli grandi tornano grigi in 48 ore, i piccoli in 36
+
+**Cosa c'era.** In Home la sagoma era quella dell'ultima seduta, e il giorno dopo non diceva più niente. Luca: *«Silouette deve
+mostrare la condizione dei muscoli, gli ultimi allenati sono colorati in base a quanto e dove ha caricato l'allenamento e
+gradualmente col recupero il colore torna verso il grigio che indica muscolo sano»*.
+
+**La regola** (`MuscleRecovery`, in Java, nessuna chiamata al modello):
+- **I tempi sono di Luca**: *«Muscolo grande 48 ore, piccolo 36»*. Grandi: quadricipiti, femorali, glutei, dorsali, centro della
+  schiena, lombari e petto. Gli altri sono piccoli.
+- **Il carico è in serie**: ogni serie spuntata vale una sui muscoli principali e mezza sugli aiutanti, gli stessi della mappa dei
+  muscoli. Dieci serie colorano un gruppo in pieno. Il colore scende in linea retta dalla fine dell'allenamento, due allenamenti
+  vicini si sommano, e sotto il 5% il gruppo è recuperato.
+- **I DOMS del check-up tengono la zona accesa** almeno al 70%, qualunque ora sia, con un puntinato sopra (Luca: *«i DOMs indicati
+  nel checkup vanno in silhouette e la silhouette deve mostrare dolori e infortuni»*). Un dolore è un pallino bianco con il bordo
+  rosso, un infortunio un pallino rosso con la zona tratteggiata: sono quelli aperti che leggono anche i coach
+  (`OpenInjuries.hurting`).
+
+**La corsa e gli altri sport: numeri scelti da Claude, confermati da Davide** (Luca, 23/12). Non hanno serie, quindi si stimano dai minuti
+(`MuscleRecovery.estimated`) e si dividono fra i gruppi che lo sport allena (`MuscleWork.worked`):
+
+| Sport | Una serie ogni | Dove |
+|---|---|---|
+| Corsa, e uno sport non riconosciuto | 10 minuti | polpacci 35%, quadricipiti 25%, femorali 20%, glutei 20% |
+| Trail | 10 minuti | quadricipiti 50%, polpacci 20%, femorali 15%, glutei 15% |
+| Nuoto | 10 minuti | dorsali 35%, spalle 30%, tricipiti 20%, petto 15% |
+| Bici | 20 minuti | come la corsa |
+| Trekking | 20 minuti, e solo da 2 ore e 500 metri di salita | come il trail |
+| Hyrox, OCR, CrossFit senza blocchi | 5 minuti | tutto il corpo |
+| Camminata, palestra o corso registrati dall'orologio | niente | non dicono cosa hanno allenato |
+
+Una seduta che il piano conta come dura pesa una volta e mezza. Uno sport scritto in «Altro» usa le zone che il coach ne ha già letto.
+
+**La Home di Vetro.** Una carta sola: a sinistra cosa chiede oggi (la seduta, la gara o il riposo con la prossima; toccandola si
+apre), la condizione su una ghiera a sessanta tacche e il check-up; a destra la sagoma, di fronte, con il dorso a uno scorrimento.
+**L'elenco dei muscoli si apre da «Muscoli» e toccando la sagoma** (*«Elenco dei muscoli deve apparire anche toccando la
+silouette»*): i tre gruppi più carichi con quando sono pronti, arrotondato alla mezz'ora, i dolori e la legenda. **Dentro la
+ghiera si muove un retino di punti** fra accento e dettaglio (Luca, su un video: *«colori che variano e sfumano in intensità,
+posizione»*): tre luci che si spostano intere sotto una maschera ferma, spente con «riduci movimento». Sotto: Passi, Sonno e
+Battito, «Myono dice» con la riga per rispondere, e le ultime tre osservazioni (*«anteprima ultime 2/3 osservazioni salvate»*).
+
+**Solo in Vetro, scelta di Luca** (*«Solo nel Misto»*): in Bento la sagoma non c'è e la lettura non si fa. In Vetro la Home fa dieci
+letture in più (sette dal 23/12), sulle ultime sessanta ore, e restano quelle con il doppio degli allenamenti (`TheHomeCountsItsQueriesIT`). Prove: `MuscleRecoveryTest`, `RecoveryFigureTest`, `ConditionDialTest`,
+`MuscleWorkTest`, `TheVetroHomeTest`, e `ASessionFindsItsActivityIT` per la query nuova.
+
+## 2026-12-22 (4) — «Attività recenti»: ogni riga ha la linea del battito o la sagoma dei muscoli
+
+**Cosa c'era.** Una riga chiusa di «Attività recenti» mostrava le sagome per una palestra fatta in app e la linea del battito per
+una corsa con il battito. Una corsa senza battito, una palestra dell'orologio, una gara: niente, e il posto restava vuoto. Luca:
+*«Attività recenti deve sempre mostrare battito o silouette»*.
+
+**Cosa fa.** Nell'ordine: i muscoli degli esercizi fatti; la linea del battito, adesso anche per una palestra dell'orologio; la
+sagoma di quello che lo sport allena (`MuscleWork.worked`, le stesse parti della voce 3). Vale nei due stili, e per le gare e i
+test. Una gara mostra il tempo fatto al posto dell'ora di partenza, perché a destra c'è la sagoma.
+
+**Cosa resta, di proposito.** Una palestra dell'orologio senza battito ha la sagoma grigia: la registrazione non dice cosa ha
+allenato, e un colore sarebbe inventato. Prove: `TrainingDayGroupingTest`, `ARaceIsARecentActivityTest`, `MuscleWorkTest`.
+
+## 2026-12-22 (5) — «Tonnellaggio» diventa «Volume», e nella cartolina la carta Racing al posto di «App»
+
+**La parola.** Luca: *«D'ora in poi tonnellaggio diventa volume»*. In ogni scritta dell'app: le caselle di un allenamento, la mappa
+dei muscoli, il Feed, la cartolina. I kg si contano come prima. **Nella guida della palestra «tonnellaggio» resta**: lì «volume» è
+il numero di serie, che è un'altra cosa, e la guida la legge il coach.
+
+**La carta.** Nella cartolina «App» copiava la carta dell'app, quattro caselle uguali su una scatola. Luca ha scelto il mock
+«Racing»: *«Racing, al posto della carta App»*, *«Anche le corsa e altri sport»*. Lo sport e il giorno in alto; grande il numero che
+conta - la distanza dove c'è, il volume in palestra, altrimenti il tempo -; sotto, in fila, gli altri; in fondo i muscoli con le loro barre, o
+la linea del battito con la media. Le lettere sono Barlow Condensed, corsivo. **Il colore è quello della tavolozza scelta**, sulla
+linea, sulle barre e sull'icona (*«linea battito [...] colore della palette selezionata e anche icona alta»*).
+
+**Nessuna scatola: il fondo della foto si scurisce** (*«Sfondo sfumato è bella»*). Lo scuro va da un lato all'altro della foto, scende
+fino in fondo e segue la carta quando la si sposta o la si stringe, senza un bordo che si veda (*«Rimpicciolita non deve mostrare
+contorni»*). È un livello suo sotto al testo, disegnato in quattro pixel di larghezza e stirato, perché cambia solo dall'alto in
+basso; l'immagine salvata lo ridisegna con la stessa funzione.
+
+**Due difetti trovati strada facendo.** Cambiando carta dopo aver preparato un video si salvava il video vecchio: adesso si rifà. E
+la linea del battito era più spessa dove saliva, anche nelle tre carte in bianco e nero: adesso è uguale dappertutto. «Valori», in
+griglia o in riga, resta per le carte in bianco e nero: Racing li ha sempre in riga. Prove: `TheRacingCardTest`,
+`StoryCardServiceTest`, `TheStoryColoursAreTheAppsTest`, `SharingAWorkoutTest`, e `TheVolumeLiftedIsRealSqlIT` per gli esercizi
+contati.
+
+## 2026-12-23 (1) — Vetro per tutti: lo stile predefinito, e chi era in Bento passa a Vetro
+
+**Cosa è cambiato.** Luca: *«imposta vetro come tema predefinito (per tutti si aprirà in Bento, se utente cambia tema ovviamente
+deve rimanere memorizzato)»*. **Come si è letta la parentesi**: «Bento» lì sta per Vetro, perché il predefinito chiesto è Vetro e lo
+stile con cui l'app si apre è quello. Quindi l'app si apre in Vetro per tutti, anche per chi è già iscritto. Se voleva dire che gli
+iscritti di oggi restano in Bento, si torna indietro con una migrazione di una riga.
+
+**Cosa fa adesso.** `LookStyle.DEFAULT` è Vetro (`galassia`, il valore salvato non cambia nome): le pagine prima dell'accesso, quelle
+d'errore e un valore sconosciuto. La V299 mette Vetro come default della colonna `users.preferred_style` e porta a Vetro ogni
+account in Bento, una volta sola, come la V294 aveva fatto al contrario (2026-12-16 (11)).
+
+**La scelta resta memorizzata** sull'account, non sul telefono: chi torna a Bento lo ritrova all'accesso dopo, su ogni dispositivo
+e dopo ogni rilascio, perché una migrazione gira una volta sola. `EveryoneStartsInVetroIT` lo prova sul database vero: nasce in
+Vetro, una riga in Bento passa, poi l'atleta rimette Bento e un altro avvio non glielo toglie.
+
+**Un difetto trovato strada facendo.** La Home ha una pagina diversa per ogni stile, e la barra cambia pagina senza ricaricare. Un'app
+lasciata aperta in Bento mentre l'account passava a Vetro - con la V299, o scegliendolo da un altro telefono - mostrava la Home di uno
+vestita con i colori dell'altro. Ora lo scambio confronta anche lo stile, come già faceva con la versione, e se è diverso carica la
+pagina intera (`releaseOf`). Visto in Chromium nei due versi, prima e dopo.
+
+**La prima Home di chi arriva.** Guardate in Vetro le pagine che un nuovo iscritto incontra: accesso, iscrizione, accordo di prova,
+configurazione iniziale, Home vuota, le altre parti, l'errore 404. Una cosa non andava: in Vetro la fila dei cartigli non c'è, e la
+carta «Da dove cominci?» toccava quella della sagoma. Ora sta a 16 punti.
+
+**Cosa costa.** La Home di Vetro legge più di quella di Bento, per la sagoma (2026-12-22 (3)), e ora la aprono tutti. Tre di quelle
+dieci letture erano doppie: DOMS, dolori e infortuni la Home li aveva già letti per il coach. Ora la sagoma li riceve dalla pagina
+(`OnePageReads`), e ne restano sette per chi ha fatto palestra negli ultimi due giorni, sempre sette quanti che siano gli allenamenti.
+Misurato anche di domenica e di lunedì, i giorni in cui la Home legge di più: 65 letture prima, 62 adesso, contro un tetto di 60 che
+sarebbe diventato rosso la prima domenica; il tetto sale a 62 (`TheHomeCountsItsQueriesIT` dice quali restano). Nessuna chiamata al modello.
+
+**Non fatto, di proposito.** Chi dopo il 16/12 aveva rimesso Bento da sé non si distingue da chi ci era stato messo: passa anche
+lui, e lo rimette da «Colori e stile». La vetrina e le pagine legali hanno i loro colori fissi, senza stile. Prove:
+`VetroIsTheDefaultTest` (era `BentoIsTheDefaultTest`), `EveryoneStartsInVetroIT` (era `EveryoneStartsInBentoIT`), `GalassiaTest`,
+`VetroTest`, `TheBarPagesArriveWithoutReloadingTest`.
+
+## 2026-12-23 (2) — Dalla barra si apre la parte giusta della Home anche dalle altre pagine, e gli avvisi non si raddoppiano più
+
+Trovati guardando Vetro prima di darlo a tutti; il primo era in produzione dalla mattina del 23/12.
+
+**Feed, Allenamenti, Piano e Alimentazione aprivano «Oggi».** Dalla Home le icone di Vetro andavano bene, e anche dalle pagine come
+il peso; dal Calendario e dalla chat portavano tutte su «Oggi». Per arrivare subito la barra tiene pronta una copia della Home (2026-11-09 (12)), e la teneva per
+percorso: `/dashboard` pronta rispondeva anche a `/dashboard?tab=feed`. Lo stesso difetto, in tutti e due gli stili, riportava su
+«Oggi» chi tornava indietro dal Calendario a una Home lasciata su «Piano». Ora una copia risponde solo all'indirizzo con cui è stata
+chiesta, parametri compresi; `tab` e `pasto` dicono solo dove aprire una Home che per il resto è la stessa, quindi la copia va bene e
+si apre sulla parte giusta già al primo fotogramma. La velocità resta quella di prima.
+
+**Gli avvisi della Home comparivano due volte.** «Scegli un obiettivo» stava sotto «Oggi» e anche sopra la data, arrivando dal
+Calendario; e andando dalla Home al Calendario l'avviso di quella pagina si perdeva. La Home disegna gli avvisi al suo interno (06/12), le
+altre pagine sopra al contenuto, e lo scambio prendeva la prima pila che trovava. Ora cambia solo quella sopra al contenuto
+(`avvisiDelGuscio`).
+
+**Come è stato provato.** Lo stesso banco con gli script di prima e con quelli nuovi, telefono da 390: le quattro parti dal Calendario,
+due da Alimentazione, con la copia pronta e senza, «Indietro», «Pasto» e l'icona della Home. Prima sei giri sbagliati su dieci, ora
+nessuno.
+Prove: `TheBarPagesArriveWithoutReloadingTest`.
+
+## 2026-12-23 (3) — Spring Boot 4.1.4 e l'immagine di base aggiornata: le due falle critiche che la CI non arrivava a leggere
+
+Dal 4/12 (PR #287) al 23/12 nessuna corsa della CI è arrivata in fondo, su 153: rossa per qualche prova, o con le prove verdi per SpotBugs
+senza memoria. I passi dopo si saltavano, e Trivy non leggeva più l'immagine. Corretta la memoria (PR #452), la prima corsa intera ha
+trovato, su quello che era in produzione:
+
+- **nel jar, due CVE critiche**: CVE-2026-118028 in Tomcat 11.0.27 (una regola di `RewriteValve` che vieta o reindirizza non ferma la
+  richiesta) e CVE-2026-59414 in Spring Boot 4.1.2 (le regole scritte con `PathRequest` ed `EndpointRequest` non riconoscono un
+  indirizzo con la barra in fondo, e lo lasciano aperto);
+- **nell'immagine di base, una alta** in glibc (CVE-2026-136270), che chiede di essere già dentro il contenitore.
+
+**Myono non era scoperto.** `RewriteValve` non c'è, e la catena di sicurezza è scritta con percorsi suoi: le pagine pubbliche in elenco,
+tutto il resto con l'accesso (`SecurityConfig`), senza `PathRequest` né `EndpointRequest`. Si aggiorna lo stesso: una CI
+sempre rossa non la guarda più nessuno, e la falla che ci tocca passerebbe come queste.
+
+**Cosa cambia.** Il parent passa da Spring Boot 4.1.2 a **4.1.4**, che porta Tomcat 11.0.30 e la correzione delle regole; salgono anche
+Hibernate (da 7.4.13 a 7.4.18), Spring Framework 7.0.12, Spring Security 7.1.4, Jackson 3.1.9 e il driver PostgreSQL 42.7.15, mentre
+Flyway e Thymeleaf restano uguali. Il `Dockerfile` prende il digest dell'immagine del 16/12, letto uguale da tre registri, e la Java in
+produzione passa da 21.0.13 a 21.0.13.1.
+
+**Due eccezioni per Dependency-Check, con l'ok di Luca del 23/12.** Tenevano rosso il giro del lunedì dal 7/12, e l'aggiornamento non le
+toglie: CVE-2026-53914 riguarda la cache di chi compila in Kotlin, CVE-2022-31691 gli editor Spring Tools, scambiati per nome con
+`spring-boot-devtools`, che nel jar non c'è. Stanno in `dependency-check-suppressions.xml`, una per CVE e per pacchetto, con il motivo e
+una scadenza (30/06/2027): una falla nuova di Kotlin si vede lo stesso. Una PR che cambia quel file fa girare il controllo che lo legge.
+
+**Deliberatamente non fatto.**
+- **Spring Boot 4.2**, che Dependabot propone nella PR #431 con altre nove librerie: è un'altra linea, Spring AI 2.0 è costruita sulla
+  4.1, e quella PR è rossa. Va guardata da sola.
+
+**Come è stato provato.** `mvn verify` intero su 4.1.4, come in CI: 7.476 prove, 602 d'integrazione sulla TimescaleDB vera, SpotBugs
+pulito. L'immagine costruita dal `Dockerfile` vero (la parte che va in produzione, con il jar appena provato) e letta da Trivy alla
+soglia della CI: zero; lo stesso Trivy sul jar di prima le vede tutte e due. Accesa con il profilo `prod` su un database vuoto: Java
+21.0.13.1, Tomcat 11.0.30, le 299 migrazioni da zero, lo schema convalidato da Hibernate 7.4.18, `/actuator/health` a 200. E sull'app
+con le librerie di prima, senza accesso, gli indirizzi protetti con la barra in fondo portano tutti a `/login`.

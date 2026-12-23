@@ -52,9 +52,8 @@ public class StoryController {
     public String sheet(@PathVariable UUID id, Locale locale, Model model) {
         CurrentUser user = currentUserProvider.get();
         model.addAttribute("card", cards.card(id, user.id(), locale));
-        // The workout's card as «Attività recenti» draws it (18/12, Luca: «condividere questa card dell'allenamento con
-        // tonnellaggio»), and its muscle map for the figures («doppia o solo fronte o solo retro»): both drawn on the
-        // canvas only if the athlete chooses them.
+        // The workout's card (18/12, Luca: «condividere questa card dell'allenamento») and its muscle map for the figures
+        // («doppia o solo fronte o solo retro»): both drawn on the canvas only if the athlete chooses them.
         LastSessionCard face = cards.activityOf(id, user.id()).flatMap(activity -> lastSessions.cardOf(user.id(), activity))
                 .orElse(null);
         model.addAttribute("block", face);

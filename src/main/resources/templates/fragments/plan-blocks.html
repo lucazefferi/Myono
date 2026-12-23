@@ -379,8 +379,8 @@
                   photo=${thumbed and row != null} ? ${exercisePhotos?.withPhotos(row.photoId())} : null,
                   loadSaid=${row == null or !row.uniform()} ? null : ${row.loadSaid()},
                   titleKey=${T(app.myono.dto.PlanBlocksForm.BlockRow).titleKeyOf(row, scheduleSport)}" th:classappend="${thumbed} ? 'has-thumb'">
-    <!--/* Drag grip (04/12, Luca: «metti ovunque la logica di trascinare blocchi»; app.js). Not on a saved plan, which has
-         «Riordina» (rowsStill, Luca 09/12). */-->
+    <!--/* Drag grip (04/12, Luca: «metti ovunque la logica di trascinare blocchi»; app.js). Not where rowsStill says so (the
+         proposal); a saved schedule has it since 21/12. */-->
     <span class="plan-grip plan-row-grip" data-row-grip aria-hidden="true" th:unless="${rowsStill}"></span>
     <!--/* LA RIGA SI LEGGE A COLPO D'OCCHIO (03/12, Luca: «deve essere visualizzata rapidamente con solo le righe di ogni
          blocco [...] per le stazioni nome esercizio con foto da db di esercizi kg e rep»): nell'Hyrox, nel CrossFit e nell'OCR la

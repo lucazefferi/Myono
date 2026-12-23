@@ -166,6 +166,11 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // sole aperte per l'impronta dei riquadri. Ora la corsa dell'Hyrox sta nella stessa lettura degli allenamenti, e le
         // note aperte l'impronta le prende da quelle che la pagina ha letto (OnePageReads.notesRead, MemoryService.openOf):
         // 60, sul tetto, senza alzarlo.
+        // Il 23/12 Vetro diventa lo stile di tutti (V299), e questa prova conta la sua Home: la sagoma del recupero legge gli
+        // allenamenti degli ultimi due giorni e mezzo, cosa c'è dietro e le sedute del piano che hanno chiuso. Con faketime,
+        // spostando anche le date del seme: 65 la domenica, sopra il tetto. Tre letture erano doppie e sono uscite (DOMS, dolori e
+        // infortuni, che la Home legge per il coach: MuscleRecovery le riceve da OnePageReads): 62 la domenica e il lunedì, 56 di
+        // mercoledì. Le tre che restano non le legge nessun altro, e il tetto sale a 62.
         assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(HOME_CEILING);
 
         // Il bilancio del giorno (V271, 01/12) si scrive dopo e fuori dalla richiesta: dentro la transazione di sola lettura
@@ -184,7 +189,7 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
     }
 
     /** Il tetto della seconda apertura: il giorno più caro della settimana, com'è misurato qui sopra. */
-    private static final int HOME_CEILING = 60;
+    private static final int HOME_CEILING = 62;
 
     /**
      * La stessa atleta con uno sport «Altro» col suo nome (15/11): «Motocross» in programma domani, e ieri un'ora di
@@ -236,6 +241,66 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         System.out.println("S-042 home statements with a named sport: unread=" + unread + " read=" + read);
         assertThat(unread).as("query della home con un nome ancora da leggere").isLessThanOrEqualTo(HOME_CEILING);
         assertThat(read).as("query della home con il nome letto").isLessThanOrEqualTo(HOME_CEILING);
+    }
+
+    /**
+     * The Vetro home reads the silhouette of the recovery on top of what Bento reads (22/12): a fixed few, whatever the athlete
+     * did in the last two days and a half. Measured as a difference, on the same athlete and on the same day of the week, and
+     * again with twice the gym workouts: a read for each would show there.
+     *
+     * <p>Measured on 22/12 with three gym workouts done in the app: 58 for Bento, 68 for Vetro, and 68 again with six. On 23/12, with
+     * what the page had already read handed over: 65, seven more than Bento, and on a Sunday 71 against 64.
+     */
+    @Test
+    @DisplayName("la home di Vetro aggiunge poche letture, e non una per allenamento")
+    void theVetroHomeAddsAFixedFew() throws Exception {
+        CurrentUserPrincipal athlete = anAthleteWithAYear();
+        gymInTheApp(athlete.userId(), 1, 3);
+        jdbc.update("UPDATE users SET preferred_style = 'bento' WHERE id = ?", athlete.userId());
+        int bento = secondOpening(athlete);
+        jdbc.update("UPDATE users SET preferred_style = 'galassia' WHERE id = ?", athlete.userId());
+        int three = secondOpening(athlete);
+        gymInTheApp(athlete.userId(), 4, 6);
+        int six = secondOpening(athlete);
+
+        System.out.println("S-042 home statements: bento=" + bento + " vetro=" + three + " vetro, il doppio delle palestre=" + six);
+        assertThat(three - bento).as("le letture della sagoma").isBetween(1, VETRO_READS);
+        assertThat(six).as("con il doppio delle palestre").isLessThanOrEqualTo(three);
+    }
+
+    /** What the silhouette may read: the workouts, what is behind them, their sessions with exercises, sets and blocks, the planned ones. */
+    private static final int VETRO_READS = 7;
+
+    /** Gym workouts of one exercise and four sets done in the app, one every four hours back from now, each behind its activity. */
+    private void gymInTheApp(UUID athlete, int from, int to) {
+        for (int n = from; n <= to; n++) {
+            UUID session = UUID.randomUUID();
+            UUID exercise = UUID.randomUUID();
+            jdbc.update("""
+                    INSERT INTO workout_sessions (id, user_id, plan_name, started_at, finished_at, sport)
+                    VALUES (?, ?, 'Gambe', now() - make_interval(hours => ?), now() - make_interval(hours => ?), 'STRENGTH')
+                    """, session, athlete, n * 4 + 1, n * 4);
+            jdbc.update("""
+                    INSERT INTO workout_exercise_notes (id, session_id, position, exercise_name, catalog_id)
+                    VALUES (?, ?, 0, 'Squat con bilanciere', 'Barbell_Squat')
+                    """, exercise, session);
+            jdbc.update("""
+                    INSERT INTO workout_set_logs (id, exercise_note_id, position, planned_reps, reps, weight_kg, completed)
+                    SELECT gen_random_uuid(), ?, s, '8', '8', 60, true FROM generate_series(1, 4) s
+                    """, exercise);
+            jdbc.update("""
+                    INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type, duration_s, moving_time_s)
+                    VALUES (gen_random_uuid(), ?, 'IN_APP', ?, now() - make_interval(hours => ?), 'STRENGTH', 3600, 3600)
+                    """, athlete, session.toString(), n * 4 + 1);
+        }
+    }
+
+    private int secondOpening(CurrentUserPrincipal athlete) throws Exception {
+        CountedStatements.startOnThisThread();
+        mvc.perform(get("/dashboard").with(user(athlete))).andExpect(status().isOk());
+        CountedStatements.STATEMENTS.getAndSet(0);
+        mvc.perform(get("/dashboard").with(user(athlete))).andExpect(status().isOk());
+        return CountedStatements.STATEMENTS.getAndSet(0);
     }
 
     /**

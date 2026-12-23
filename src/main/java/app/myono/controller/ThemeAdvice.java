@@ -111,9 +111,9 @@ public class ThemeAdvice {
     }
 
     /**
-     * Bento or Galassia, written into {@code <html data-style="…">} beside the accent: two axes, two attributes.
+     * Bento or Vetro, written into {@code <html data-style="…">} beside the accent: two axes, two attributes.
      *
-     * <p>Only from the profile. The pages before sign-in are drawn in the default, Galassia since 28/11 ({@link
+     * <p>Only from the profile. The pages before sign-in are drawn in the default, Vetro since 23/12 ({@link
      * LookStyle#DEFAULT}): the sign-in page and the vetrina wear the brand's fixed colours anyway, and the cookie that carries
      * the palette there (LookCookie) stays two ids - a third would change a format that browsers already hold for a year,
      * for pages that show no ring and no coach.

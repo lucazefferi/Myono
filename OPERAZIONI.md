@@ -2296,10 +2296,10 @@ un ambiente di test arriverà dopo (`docs/lavoro/DA-FARE.md` §91).
   una segnalazione nuova esce nel log di `mvn verify` come riga `[ERROR] Medium: …` o `[ERROR] High: …` e la build finisce `BUILD FAILURE`, in
   locale e nella CI. Si corregge; un falso allarme ha un'eccezione in `spotbugs-exclude.xml` solo con l'ok di Luca.
 - **Le eccezioni**, ognuna con il motivo e l'ok di Luca: `.trivyignore.yaml` (anche con una scadenza: dopo, Trivy torna
-  rosso), `.gitleaksignore` (un falso allarme per riga, nella forma `commit:file:regola:riga`), `spotbugs-exclude.xml`.
-  Per Dependency-Check un file non c'è ancora, come in Fedelix: al primo falso allarme si aggiunge
-  `dependency-check-suppressions.xml` con la stessa regola, e la riga `suppressionFile` nel pom.
-- **Dependency-Check solo quando la PR cambia il `pom.xml`, e ogni lunedì** (dal 13/11, come in Fedelix; ogni notte fino
+  rosso), `.gitleaksignore` (un falso allarme per riga, nella forma `commit:file:regola:riga`), `spotbugs-exclude.xml` e, dal
+  23/12, `dependency-check-suppressions.xml` (anche lui con una scadenza; una voce per CVE e per pacchetto). Le due di oggi scadono
+  il 30/06/2027.
+- **Dependency-Check solo quando la PR cambia il `pom.xml` o le sue eccezioni, e ogni lunedì** (dal 13/11, come in Fedelix; ogni notte fino
   al 21/11, poi il lunedì come Fedelix, per i minuti gratuiti di GitHub - Luca: *«cambia solo lo Scan il lunedì»*): il giro
   `vulnerabilities.yml` (il lunedì alle 2:17 UTC, o a mano da Actions → «Vulnerabilità» → «Run workflow») aggiorna il
   database NVD, lo salva e controlla `main`; le PR riprendono la sua copia. Una vulnerabilità uscita il martedì si vede
@@ -2366,6 +2366,10 @@ Verify in this order:
 > nessuna migrazione. È la prima build con il digest dell'11/11, e con Java 21.0.13 al posto di 21.0.12; Hibernate sale
 > di otto versioni di correzione, e valida lo schema all'avvio. Da guardare: che il deploy arrivi a `SUCCESS` e che il
 > registro d'avvio dica `Release v… running`. Tornare indietro è un revert del commit.
+
+> **[23/12] Spring Boot 4.1.4 e l'immagine di base del 16/12** (`docs/DECISIONI.md` 2026-12-23 (3)). Nessuna variabile e nessuna
+> migrazione. Java passa a 21.0.13.1 e Hibernate sale di cinque versioni di correzione. Da guardare le stesse due cose: il deploy
+> `SUCCESS` e `Release v… running` nel registro d'avvio. Tornare indietro è un revert del commit.
 
 ---
 

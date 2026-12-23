@@ -61,7 +61,7 @@ class TheBarPagesArriveWithoutReloadingTest {
         String barra = withoutMarkupComments(read(LAYOUT));
         barra = barra.substring(barra.indexOf("<nav class=\"bottom-bar\""), barra.indexOf("</nav>",
                 barra.indexOf("<nav class=\"bottom-bar\"")));
-        Matcher icona = Pattern.compile("<a class=\"bar-icon\" th:href=\"@\\{([^}]+)\\}\"").matcher(barra);
+        Matcher icona = Pattern.compile("<a class=\"bar-icon(?: only-bento)?\" th:href=\"@\\{([^}]+)\\}\"").matcher(barra);
         List<String> icone = new ArrayList<>();
         while (icona.find()) {
             icone.add("'" + icona.group(1) + "'");
@@ -88,9 +88,47 @@ class TheBarPagesArriveWithoutReloadingTest {
         String release = js.substring(js.indexOf("function releaseOf(root) {"));
         release = release.substring(0, release.indexOf("\n  }") + 4);
         assertThat(release).contains("link[rel=\"stylesheet\"][href*=\"/css/app\"]").contains("script[src*=\"/js/app\"]");
+        assertThat(release).as("e lo stile: un'app aperta in Bento mentre l'account passa a Vetro (V299, 23/12) mostrava la Home di"
+                + " uno vestita dall'altro").contains("root.documentElement.getAttribute('data-style')");
         String layout = withoutMarkupComments(read(LAYOUT));
         assertThat(layout).as("i due file che il confronto cerca stanno nel guscio")
                 .contains("<link rel=\"stylesheet\" th:href=\"@{/css/app.css}\">").contains("<script th:src=\"@{/js/app.js}\"");
+    }
+
+    /**
+     * The pages asked for ahead were kept by path alone, so the home ready for «/dashboard» answered «/dashboard?tab=feed» too:
+     * from the calendar the four parts of the Vetro bar all opened «Oggi», and so did going back to the home left on «Piano»
+     * (23/12, seen in Chromium in both ways). A ready page now answers its whole address, and the words that only say where
+     * the home opens put the part in view on the copy, before it is drawn.
+     */
+    @Test
+    @DisplayName("a page asked for ahead answers its own address, and the home opens on the part it names")
+    void aReadyPageAnswersItsOwnAddress() throws IOException {
+        String js = withoutCodeComments(read(JS));
+        assertThat(js).contains("var DOVE_SI_APRE = ['tab', 'pasto'];").contains("return suo.pathname + suo.search;");
+        int from = js.indexOf("function vai(url, conStoria) {");
+        String vai = js.substring(from, js.indexOf("function restaQui(", from));
+        assertThat(vai).contains("var chiave = chiaveDi(destinazione);").contains("var preparata = pronta(chiave);")
+                .contains("delete pronte[chiave];");
+        assertThat(js).as("no copy is kept or taken by its path alone").doesNotContain("pronte[dove.pathname]")
+                .doesNotContain("pronte[destinazione.pathname]").doesNotContain("pronta(destinazione.pathname)");
+        assertThat(vai.indexOf("if (preparata) apriLaParte(nuovo, destinazione);")).as("the part is set before the page is drawn")
+                .isPositive().isLessThan(vai.indexOf("scambia(doc, destinazione.href, conStoria);"));
+        String tabs = withoutCodeComments(read(Path.of("src/main/resources/static/js/home-tabs.js")));
+        assertThat(tabs).as("and the row of tabs follows it").contains("else mark(main, names[at]);");
+    }
+
+    /**
+     * The home draws its notices under «Oggi» (06/12), every other page in the frame, above the content. Swapping one page for
+     * the other took the first pile it met: coming from the calendar the home had them twice, and going there they were lost
+     * (23/12, «Scegli un obiettivo» twice for who has just arrived).
+     */
+    @Test
+    @DisplayName("a swap changes the notices of the frame, never those inside the page")
+    void theNoticesOfTheHomeStayInTheHome() throws IOException {
+        String js = withoutCodeComments(read(JS));
+        assertThat(js).contains("var avvisi = avvisiDelGuscio(document);").contains("var avvisiNuovi = avvisiDelGuscio(doc);")
+                .containsPattern("function avvisiDelGuscio\\(root\\) \\{[^}]*return !una\\.closest\\('main\\.app-shell'\\);");
     }
 
     @Test

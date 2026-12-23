@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import app.myono.dto.CatalogExercise;
 import app.myono.dto.MuscleMap;
 import app.myono.model.Sex;
+import app.myono.model.SportType;
 import app.myono.model.UserAccount;
 import app.myono.model.WorkoutBlockLog;
 import app.myono.model.WorkoutBlockRep;
@@ -48,6 +49,18 @@ import app.myono.repository.WorkoutSessionRepository;
  */
 @Service
 public class MuscleWork {
+
+    private static final Map<CatalogExercise.Muscle, Double> RUN = Map.of(CatalogExercise.Muscle.CALVES, .35,
+            CatalogExercise.Muscle.QUADRICEPS, .25, CatalogExercise.Muscle.HAMSTRINGS, .2, CatalogExercise.Muscle.GLUTES, .2);
+    private static final Map<CatalogExercise.Muscle, Double> HILLS = Map.of(CatalogExercise.Muscle.QUADRICEPS, .5,
+            CatalogExercise.Muscle.CALVES, .2, CatalogExercise.Muscle.HAMSTRINGS, .15, CatalogExercise.Muscle.GLUTES, .15);
+    private static final Map<CatalogExercise.Muscle, Double> SWIM = Map.of(CatalogExercise.Muscle.LATS, .35,
+            CatalogExercise.Muscle.SHOULDERS, .3, CatalogExercise.Muscle.TRICEPS, .2, CatalogExercise.Muscle.CHEST, .15);
+    private static final Map<CatalogExercise.Muscle, Double> CORE = Map.of(CatalogExercise.Muscle.ABDOMINALS, .6,
+            CatalogExercise.Muscle.LOWER_BACK, .4);
+    private static final Map<CatalogExercise.Muscle, Double> WHOLE = Map.of(CatalogExercise.Muscle.QUADRICEPS, .25,
+            CatalogExercise.Muscle.GLUTES, .2, CatalogExercise.Muscle.HAMSTRINGS, .15, CatalogExercise.Muscle.SHOULDERS, .15,
+            CatalogExercise.Muscle.LATS, .15, CatalogExercise.Muscle.ABDOMINALS, .1);
 
     private final WorkoutSessionRepository sessions;
     private final UserAccountRepository users;
@@ -90,6 +103,68 @@ public class MuscleWork {
                     female).ifPresent(map -> maps.put(session.getId(), map));
         }
         return maps;
+    }
+
+    /**
+     * How many sets each group did in a workout (22/12, the recovery figure of {@link MuscleRecovery}): every ticked set counts
+     * one on the main muscles and half on the helping ones, once for a set done one side at a time, and once per round of an
+     * AMRAP. The same exercises as the map: one counted in seconds or metres, or that nothing places, is left out.
+     */
+    Map<CatalogExercise.Muscle, Double> sets(app.myono.model.WorkoutSession session) {
+        Map<CatalogExercise.Muscle, Double> sets = new EnumMap<>(CatalogExercise.Muscle.class);
+        for (WorkoutBlockLog block : session.getBlocks()) {
+            blockExercise(block).filter(found -> found.dose() == CatalogExercise.Dose.REPS).ifPresent(found -> {
+                double done = block.getReps().stream().filter(rep -> rep.isCompleted() && reps(rep) > 0)
+                        .mapToDouble(rep -> rep.getRounds() == null || rep.getRounds() <= 0 ? 1 : rep.getRounds()).sum();
+                weights(found).forEach((muscle, weight) -> sets.merge(muscle, weight * done, Double::sum));
+            });
+        }
+        for (WorkoutExerciseLog exercise : session.getExercises()) {
+            Optional<CatalogExercise> found = exerciseOf(exercise);
+            if (found.isPresent() && found.get().dose() != CatalogExercise.Dose.REPS) {
+                continue;
+            }
+            long done = exercise.getSets().stream().filter(set -> set.isCompleted() && reps(set) > 0).count();
+            (found.isPresent() ? weights(found.get()) : chosen(exercise))
+                    .forEach((muscle, weight) -> sets.merge(muscle, weight * done, Double::sum));
+        }
+        sets.values().removeIf(count -> count <= 0);
+        return sets;
+    }
+
+    /**
+     * The groups a sport works, as parts of one, for a workout without exercises: what {@link MuscleRecovery} counts and what a row
+     * of «Attività recenti» draws. Empty for a gym workout or a class from a watch, whose record does not say. An unknown sport
+     * works like a run, as everywhere (09/11), and a Hyrox, an obstacle race or a CrossFit class the whole body.
+     */
+    static Map<CatalogExercise.Muscle, Double> worked(SportType sport) {
+        return switch (sport) {
+            case RUNNING, CYCLING, WALKING, OTHER -> RUN;
+            case TRAIL, HIKING -> HILLS;
+            case SWIMMING -> SWIM;
+            case HYROX, OCR, CROSSFIT -> WHOLE;
+            case STRENGTH, TRAINING -> Map.of();
+        };
+    }
+
+    /** The same for a sport the athlete wrote, from the three regions its name was read to load. */
+    static Map<CatalogExercise.Muscle, Double> worked(SportLoad read) {
+        Map<CatalogExercise.Muscle, Double> parts = new EnumMap<>(CatalogExercise.Muscle.class);
+        if (read.lower() != null) {
+            RUN.forEach((muscle, part) -> parts.merge(muscle, part, Double::sum));
+        }
+        if (read.upper() != null) {
+            SWIM.forEach((muscle, part) -> parts.merge(muscle, part, Double::sum));
+        }
+        if (read.core() != null) {
+            CORE.forEach((muscle, part) -> parts.merge(muscle, part, Double::sum));
+        }
+        return parts;
+    }
+
+    /** The silhouette of a workout without exercises, from the groups its sport works; no group in colour when it does not say. */
+    static MuscleMap ofSport(Map<CatalogExercise.Muscle, Double> worked, boolean female) {
+        return mapOf(Map.of(), worked, female).orElseGet(() -> new MuscleMap(female, 0, List.of()));
     }
 
     /** The group the athlete chose for a hand-written exercise, full; empty when none. */

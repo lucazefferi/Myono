@@ -79,7 +79,7 @@ class StoryCardServiceTest {
     @Test
     @DisplayName("una corsa: distanza, tempo, passo, e niente frequenza")
     void aRunShowsDistanceTimeAndPace() {
-        allenamento(new StoryFacts(ALLENAMENTO, false, 10000.0, 2903, 290.0, 712, null, null));
+        allenamento(new StoryFacts(ALLENAMENTO, false, 10000.0, 2903, 290.0, 712, null, null, null));
 
         StoryCard card = cartolina();
 
@@ -98,7 +98,7 @@ class StoryCardServiceTest {
     @Test
     @DisplayName("il passo non si ricava dividendo: e' quello misurato")
     void thePaceIsTheMeasuredOne() {
-        allenamento(new StoryFacts(ALLENAMENTO, false, 10000.0, 2903, 285.0, null, null, null));
+        allenamento(new StoryFacts(ALLENAMENTO, false, 10000.0, 2903, 285.0, null, null, null, null));
 
         assertThat(cartolina().stats())
                 .extracting(StoryCard.Stat::value)
@@ -109,7 +109,7 @@ class StoryCardServiceTest {
     @Test
     @DisplayName("una camminata senza passo misurato ha due colonne, non un trattino")
     void aWalkWithoutAPaceHasTwoColumns() {
-        allenamento(new StoryFacts(ALLENAMENTO, false, 4200.0, 3120, null, null, null, null));
+        allenamento(new StoryFacts(ALLENAMENTO, false, 4200.0, 3120, null, null, null, null, null));
 
         StoryCard card = cartolina();
 
@@ -129,59 +129,88 @@ class StoryCardServiceTest {
     @Test
     @DisplayName("senza distanza o senza passo le calorie prendono il posto vuoto; una corsa piena resta di tre")
     void theCaloriesTakeAColumnThatIsFree() {
-        allenamento(new StoryFacts(ALLENAMENTO, false, null, 5400, null, 812, null, null));
+        allenamento(new StoryFacts(ALLENAMENTO, false, null, 5400, null, 812, null, null, null));
         StoryCard card = cartolina();
         assertThat(card.stats()).extracting(StoryCard.Stat::label).containsExactly("Tempo", "Calorie");
         assertThat(card.stats()).extracting(StoryCard.Stat::value).containsExactly("1:30:00", "812 kcal");
 
-        allenamento(new StoryFacts(ALLENAMENTO, false, 4200.0, 3120, null, 260, null, null));
+        allenamento(new StoryFacts(ALLENAMENTO, false, 4200.0, 3120, null, 260, null, null, null));
         assertThat(cartolina().stats()).extracting(StoryCard.Stat::label)
                 .as("una camminata senza passo misurato").containsExactly("Distanza", "Tempo", "Calorie");
 
-        allenamento(new StoryFacts(ALLENAMENTO, false, 10000.0, 2903, 290.0, 712, null, null));
+        allenamento(new StoryFacts(ALLENAMENTO, false, 10000.0, 2903, 290.0, 712, null, null, null));
         assertThat(cartolina().stats()).extracting(StoryCard.Stat::label)
                 .containsExactly("Distanza", "Tempo", "Passo medio");
 
-        allenamento(new StoryFacts(ALLENAMENTO, false, null, 5400, null, 0, null, null));
+        allenamento(new StoryFacts(ALLENAMENTO, false, null, 5400, null, 0, null, null, null));
         assertThat(cartolina().stats()).extracting(StoryCard.Stat::label)
                 .as("«0 kcal» su una foto direbbe una cosa falsa").containsExactly("Tempo");
-        allenamento(new StoryFacts(ALLENAMENTO, false, null, 5400, null, null, null, null));
+        allenamento(new StoryFacts(ALLENAMENTO, false, null, 5400, null, null, null, null, null));
         assertThat(cartolina().stats()).extracting(StoryCard.Stat::label)
                 .as("senza peso nel profilo: niente calorie, e niente trattino").containsExactly("Tempo");
     }
 
     /**
-     * <b>Il tonnellaggio prende il posto delle calorie.</b> Le colonne sono al massimo tre, quindi è
+     * <b>Il volume prende il posto delle calorie.</b> Le colonne sono al massimo tre, quindi è
      * una che cede: le calorie di una seduta sono una stima da durata e peso corporeo — lo stesso
-     * numero per un'ora leggera e per un'ora pesante — mentre il tonnellaggio è misurato serie per
+     * numero per un'ora leggera e per un'ora pesante — mentre il volume è misurato serie per
      * serie, ed è il numero che un palestrato posta.
      */
     @Test
-    @DisplayName("una seduta di palestra: tempo, serie, tonnellaggio")
+    @DisplayName("una seduta di palestra: tempo, serie, volume")
     void aGymSessionShowsTimeSetsAndVolume() {
-        allenamento(new StoryFacts(ALLENAMENTO, true, null, 4360, null, 412, 24, 7082));
+        allenamento(new StoryFacts(ALLENAMENTO, true, null, 4360, null, 412, 24, 7, 7082));
 
         StoryCard card = cartolina();
 
         assertThat(card.stats()).extracting(StoryCard.Stat::label)
-                .containsExactly("Tempo", "Serie", "Tonnellaggio");
+                .containsExactly("Tempo", "Serie", "Volume");
         assertThat(card.stats()).extracting(StoryCard.Stat::value)
                 .as("il separatore segue la lingua, come i chilometri")
                 .containsExactly("1:12:40", "24", "7.082 kg");
     }
 
     /**
-     * <b>A corpo libero non c'è un tonnellaggio</b>, e zero non è una colonna: lì tornano le
+     * <b>A corpo libero non c'è un volume</b>, e zero non è una colonna: lì tornano le
      * calorie, che sono l'unica cosa che quella seduta sa dire oltre al tempo e alle serie. Una
      * cartolina con «0 kg» sopra direbbe una cosa falsa a chi la guarda.
      */
     @Test
     @DisplayName("senza chili sollevati tornano le calorie")
     void bodyweightFallsBackToCalories() {
-        allenamento(new StoryFacts(ALLENAMENTO, true, null, 4360, null, 412, 24, 0));
+        allenamento(new StoryFacts(ALLENAMENTO, true, null, 4360, null, 412, 24, 7, 0));
 
         assertThat(cartolina().stats()).extracting(StoryCard.Stat::label)
                 .containsExactly("Tempo", "Serie", "Calorie");
+    }
+
+    /**
+     * The Racing card (22/12, Luca: «Racing, al posto della carta App», «Anche le corsa e altri sport»): the figure that counts
+     * comes first and is the big one - the distance, the volume of a gym workout, the time when there is neither - and at most
+     * three follow. A figure the workout does not have is not on the card.
+     */
+    @Test
+    @DisplayName("la carta Racing: prima il numero che conta, poi al più tre, per ogni sport")
+    void theRacingCardLeadsWithTheFigureThatCounts() {
+        allenamento(new StoryFacts(ALLENAMENTO, false, 10020.0, 2903, 290.0, 712, null, null, null));
+        assertThat(cartolina().racing()).extracting(StoryCard.Stat::label)
+                .containsExactly("Distanza", "Tempo", "Passo medio", "Calorie");
+        assertThat(cartolina().racing()).extracting(StoryCard.Stat::value)
+                .containsExactly("10,02 km", "48:23", "4:50/km", "712 kcal");
+
+        allenamento(new StoryFacts(ALLENAMENTO, true, null, 4360, null, 412, 24, 7, 7082));
+        assertThat(cartolina().racing()).extracting(StoryCard.Stat::label)
+                .containsExactly("Volume", "Tempo", "Esercizi", "Calorie");
+        assertThat(cartolina().racing()).extracting(StoryCard.Stat::value)
+                .containsExactly("7.082 kg", "1:12:40", "7", "412 kcal");
+
+        allenamento(new StoryFacts(ALLENAMENTO, false, null, 5400, null, 812, null, null, null));
+        assertThat(cartolina().racing()).as("un Motocross scritto a mano: il tempo è il numero grande")
+                .extracting(StoryCard.Stat::value).containsExactly("1:30:00", "812 kcal");
+
+        allenamento(new StoryFacts(ALLENAMENTO, true, null, 4360, null, null, 24, 7, 0));
+        assertThat(cartolina().racing()).as("a corpo libero niente «0 kg»")
+                .extracting(StoryCard.Stat::value).containsExactly("1:12:40", "7");
     }
 
     /**
@@ -192,7 +221,7 @@ class StoryCardServiceTest {
     @Test
     @DisplayName("il record accende la coppa, e solo per chi ce l'ha")
     void thePersonalBestLightsTheBadge() {
-        allenamento(new StoryFacts(ALLENAMENTO, false, 10000.0, 2903, 290.0, null, null, null));
+        allenamento(new StoryFacts(ALLENAMENTO, false, 10000.0, 2903, 290.0, null, null, null, null));
         assertThat(cartolina().personalBest()).isFalse();
 
         when(activities.personalBests(ATLETA)).thenReturn(Map.of(ALLENAMENTO, "10k"));
@@ -208,7 +237,7 @@ class StoryCardServiceTest {
     void theBadgeIsLookedUpOnTheWorkoutNotTheSession() {
         UUID seduta = UUID.randomUUID();
         when(facts.find(seduta, ATLETA)).thenReturn(Optional.of(
-                new StoryFacts(ALLENAMENTO, false, 10000.0, 2903, 290.0, null, null, null)));
+                new StoryFacts(ALLENAMENTO, false, 10000.0, 2903, 290.0, null, null, null, null)));
         when(activities.personalBests(ATLETA)).thenReturn(Map.of(ALLENAMENTO, "10k"));
 
         assertThat(service.card(seduta, ATLETA, Locale.ITALIAN).personalBest()).isTrue();
@@ -221,7 +250,7 @@ class StoryCardServiceTest {
     @Test
     @DisplayName("10,0 km in italiano, 10.0 km in inglese")
     void theSeparatorFollowsTheLanguage() {
-        allenamento(new StoryFacts(ALLENAMENTO, false, 10000.0, 2903, 290.0, null, null, null));
+        allenamento(new StoryFacts(ALLENAMENTO, false, 10000.0, 2903, 290.0, null, null, null, null));
 
         assertThat(service.card(ALLENAMENTO, ATLETA, Locale.ENGLISH)
                 .stats()).extracting(StoryCard.Stat::value).first().isEqualTo("10.0 km");

@@ -68,4 +68,23 @@ class ASessionFindsItsActivityIT extends DatabaseIntegrationTestBase {
 
         assertThat(sources.activityOf(athlete, session)).contains(activity);
     }
+
+    /** 22/12: the recovery figure reads the sessions of its days together, one query instead of one per workout. */
+    @Test
+    @DisplayName("le sedute dietro agli allenamenti di una finestra si leggono insieme, solo le proprie e solo quelle di quei giorni")
+    void theSessionsBehindAWindow() {
+        UUID session = UUID.randomUUID();
+        UUID activity = service.createWithResult(athlete, finished(session), "Giorno 1").activityId();
+        UUID someoneElses = UUID.randomUUID();
+        service.createWithResult(other, finished(someoneElses), "Giorno 1");
+
+        Instant from = Instant.parse("2026-10-22T00:00:00Z");
+        Instant to = Instant.parse("2026-10-23T00:00:00Z");
+        assertThat(sources.sessionsBehind(athlete, from, to)).isEqualTo(java.util.Map.of(activity, session));
+        assertThat(sources.sessionsBehind(athlete, to, to.plusSeconds(86_400))).as("il giorno dopo").isEmpty();
+
+        jdbc.update("DELETE FROM activity_sources WHERE activity_id = ?", activity);
+        jdbc.update("UPDATE activities SET source = 'MANUAL', external_id = NULL WHERE id = ?", activity);
+        assertThat(sources.sessionsBehind(athlete, from, to)).as("un allenamento senza seduta").isEmpty();
+    }
 }

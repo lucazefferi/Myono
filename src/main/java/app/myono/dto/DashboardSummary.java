@@ -713,6 +713,11 @@ public record DashboardSummary(
         return circumference * (1 - (score == null ? 0 : score) / 100.0);
     }
 
+    /** The same number on the dial of the Vetro home (22/12). */
+    public ConditionDial dial() {
+        return new ConditionDial(readiness());
+    }
+
     /**
      * Whether the ratio suggests the athlete is ramping up faster than their body is adapting.
      *

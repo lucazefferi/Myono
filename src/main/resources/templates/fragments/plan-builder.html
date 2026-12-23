@@ -202,9 +202,11 @@
                 <th:block th:unless="${writing}"><th:block th:replace="~{fragments/icons :: icon('edit')}"></th:block></th:block>
                 <span th:text="${writing} ? #{plan.edit.done} : #{plan.edit.open}">Modifica</span>
             </a>
-            <a class="plan-reorder-open" th:if="${reordering != true and plan.exercises().size() > 1}"
+            <!--/* «Riordina» only without script (21/12, a tester: «Toglierei il riordino e mettere il modifica a destra [...] e poi
+                 riordino lo metterei praticamente dentro il modifica»): with script the rows move by their grip in «Modifica». */-->
+            <noscript th:if="${reordering != true and plan.exercises().size() > 1}"><a class="plan-reorder-open"
                th:href="@{'/plans/' + ${plan.id()}(riordina='1')} + '#plan-read'"
-               th:text="#{plan.reorder.open}">Reorder</a>
+               th:text="#{plan.reorder.open}">Reorder</a></noscript>
             <a class="plan-reorder-open" th:if="${reordering == true}"
                th:href="@{'/plans/' + ${plan.id()}} + '#plan-read'" th:text="#{plan.reorder.done}">Done</a>
         </div>
@@ -233,7 +235,7 @@
               th:unless="${reordering == true}" th:action="@{'/plans/' + ${plan.id()} + '/gym'}"
               th:classappend="${editing == true or gymTyped != null or plan.exercises().isEmpty()} ? 'is-writing' : 'is-reading'"
               data-plan-create-max-exercises="12" data-plan-create-max-sets="12"
-              th:with="gymDraft=${gymTyped != null} ? ${gymTyped} : ${plan.gymDraft()}, draft=${gymDraft.draft()}, draftIds=${gymDraft.ids()}, draftSetIds=${gymDraft.setIds()}, rowsStill=true"
+              th:with="gymDraft=${gymTyped != null} ? ${gymTyped} : ${plan.gymDraft()}, draft=${gymDraft.draft()}, draftIds=${gymDraft.ids()}, draftSetIds=${gymDraft.setIds()}, rowsStill=${editing != true and gymTyped == null and !plan.exercises().isEmpty()}"
               th:attr="data-plan-create-exercise-label=#{plan.field.exercise},
                        data-plan-create-set-one=#{plan.createWizard.oneSet},
                        data-plan-create-set-many=#{plan.createWizard.manySets('{count}')}">

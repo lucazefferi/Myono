@@ -249,7 +249,8 @@ pochi fps» (29/09, `docs/DECISIONI.md`). Il fondo quasi pieno fa il lavoro da s
 `NothingBlursWhatIsBehindItTest` tiene la proprieta' fuori dai fogli. **L'eccezione e' una, scritta** (02/12, Luca: *«Sfocatura
 vera»*, poi *«effetto distorsione Liquid Glass»*): la barra in basso, con la lente `#vetro-liquido` dove si disegna (Chromium) e
 la sfocatura altrove, misurate a circa 1,3 ms per fotogramma contro 0,5-0,85 senza (DECISIONI 2026-12-02 (6)). Un'altra
-superficie non la prende. **E un `view-transition-name` e' una radice dello sfondo**: un discendente dell'elemento che lo porta
+superficie non la prende. **Quello che sta dietro a un menu aperto in Vetro si sfoca da se'** (22/12): un `filter: blur` su `main`,
+testata e piede solo con la casella spuntata, quando niente scorre; mai un `backdrop-filter` sul velo. **E un `view-transition-name` e' una radice dello sfondo**: un discendente dell'elemento che lo porta
 (la barra, i suoi `::before`) vede dietro di se' solo l'elemento, e il suo `backdrop-filter` non sfoca niente, senza un errore -
 la sfocatura sul `::before` della barra e' stata approvata guardando catture in cui non c'era. Il filtro va sull'elemento con il
 nome, e si prova con un valore esagerato prima di dire che si vede. **E un SVG che anima il
@@ -296,7 +297,10 @@ tocca lo schermo resta fresca (`rinfresca`). Misurato con il dito, telefono simu
 fotogramma (DECISIONI 2026-11-09 (12)).
 **E una pagina di un altro rilascio non si scambia** (03/12, `releaseOf`): se `app.css` o `app.js` della pagina nuova hanno
 un'altra impronta, si carica intera - un'app aperta durante un deploy vestiva il contenuto nuovo con lo stile e lo script
-vecchi. **E quello che le richieste leggono dalla testata viaggia con la pagina nuova**: il gettone dei moduli (`meta[name="_csrf"]`) lo
+vecchi. Dal 23/12 conta anche `data-style`: la Home ha una pagina per stile. **Una pagina pronta risponde al suo indirizzo intero**
+(`chiaveDi`), non al percorso: `/dashboard` pronta apriva «Oggi» anche per `?tab=feed`. Un parametro nuovo della Home che dice solo dove
+aprirla va in `DOVE_SI_APRE`, uno che cambia quello che il server disegna no. **E gli avvisi che lo scambio cambia sono quelli sopra al
+`<main>`** (`avvisiDelGuscio`): la Home ha i suoi dentro (DECISIONI 2026-12-23 (2)). **E quello che le richieste leggono dalla testata viaggia con la pagina nuova**: il gettone dei moduli (`meta[name="_csrf"]`) lo
 scambio lo copia, perché la pagina nuova può arrivare con un'altra sessione. Il 06/10, dopo un rilascio, la testata mandava il
 gettone della sessione di prima e ogni messaggio della chat era un 403 (DECISIONI 2026-10-06 (8)). Una riga nuova nella testata
 che uno script legge a ogni richiesta va copiata anche lei. Lo stesso per la barra in basso, che resta: il pallino sul fumetto di Myono e il nome del
@@ -571,3 +575,20 @@ un foglio. Chi scopre qualcosa con `hidden` è coperto; **con una classe no**, e
 Un ascolto che chiude le altre pieghe quando una si apre passa da `window.myonoTieniFermo(aperta, chiudi)`, o il sommario
 toccato scappa sotto al dito; e la carta intorno conta solo se ci sta tutta, perché una carta che contiene un modulo intero
 mandava la pagina alla sua cima.
+
+**In Vetro la barra in basso e' il carosello della Home** (22/12): le parti (`.bar-part[data-home-part]`) hanno tutte l'indirizzo della
+Home, quindi la pagina non le conta come icone sue. La cella accesa la tiene `home-tabs.js` (`light`), il tocco in Home fa scorrere il
+binario e lo prende prima di `app.js` (in cattura), e le parti non si preparano in anticipo. La barra ha nel markup le celle dei due
+stili: chi le misura o le conta guarda solo quelle disegnate (`getClientRects().length`).
+
+**Il clic che segue un gesto puo' arrivare quasi un secondo dopo il dito** (22/12): su un telefono lento 800-970 ms, misurati con il
+processore rallentato otto volte. Chi lo scarta lo aspetta due secondi, disarmandosi al tocco dopo: con 600 ms il «+» apriva e
+richiudeva il suo menu. Vale per il gesto sul «+» e per i microfoni (`myonoDito`).
+
+**Il retino di punti e' uno** (22/12, `fragments/dot-field`, nel cerchio della condizione e nel «+»): tre luci, ognuna un elemento
+suo che si sposta intero con `transform` e `opacity`, sotto una maschera di punti ferma. Mai punti animati uno a uno, ne' un `mask` che
+si muove: si ridipingerebbe a ogni fotogramma.
+
+**La carta Racing della cartolina scurisce la foto, non ha una scatola** (22/12, `racingShade` in `story.js`): la stessa funzione
+disegna il livello sotto al testo (`[data-story-shade]`, quattro pixel stirati) e l'immagine salvata. Chi cambia lo scuro cambia lei,
+o l'anteprima e il file non si somigliano piu'. E una scelta nuova della carta entra in `firmaDelVideo`, o si salva il video di prima.

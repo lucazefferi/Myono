@@ -5,8 +5,8 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * How the interface is drawn, chosen by the athlete beside the palette: «Bento», the tiles and full colours the application
- * had until 12/11, or «Galassia», the same tiles with thin lights and halos in the palette's two colours.
+ * How the interface is drawn, chosen by the athlete beside the palette: «Bento», the tiles and full colours, or «Vetro», one dark
+ * glass for every card. Vetro took the place of «Galassia» on 22/12 and keeps its id, {@code galassia}: the stored rows did not move.
  *
  * <p>Luca, 12/11, on the mocks of the ring and of «Myono dice»: <i>«imposta un selettore affianco a quello delle palette che
  * permette di passare dallo stile attuale (bento, un pallino color accento pieno) e uno per passare a questo (stile galassia,
@@ -19,18 +19,18 @@ import java.util.Optional;
  */
 public enum LookStyle {
 
-    /** Since 15/12 the Galassia of the mocks, without the halos; the default since 16/12 (V294). */
+    /** Since 15/12 the Galassia of the mocks, without the halos; the default from 16/12 (V294) to 23/12. */
     BENTO("bento"),
 
-    /** The same tiles, with the ring and the coach's box lit by a halo; the default from 28/11 to 16/12, chosen from the profile. */
+    /** «Vetro» since 22/12, and the default since 23/12 (V299); as «Galassia» it was from 28/11 (V260) to 16/12. */
     GALASSIA("galassia");
 
     /**
-     * Used whenever no valid preference is available, and the look every account starts with (V294). Bento since 16/12, for
-     * everybody, the accounts in Galassia included (Luca: «imposta bento come stile predefinito per tutti, chi era galassia
-     * viene portato automaticamente a bento»); Galassia from 28/11 (V260), Bento before.
+     * Used whenever no valid preference is available, and the look every account starts with: the same value as the column's
+     * default. Vetro since 23/12 for everybody, the accounts in Bento included (V299, Luca: «imposta vetro come tema predefinito»).
+     * Whoever goes back to Bento stays there: the choice is on the account, and nothing writes that row again.
      */
-    public static final LookStyle DEFAULT = BENTO;
+    public static final LookStyle DEFAULT = GALASSIA;
 
     private final String id;
 

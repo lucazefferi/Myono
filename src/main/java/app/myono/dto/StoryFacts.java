@@ -17,7 +17,7 @@ import java.util.UUID;
  * @param activityId       the workout the card is about, whichever id arrived: a row of the history passes the id of
  *                         the session behind it, and a record belongs to the workout (10/10)
  * @param gym              which of the two kinds this is, and therefore which figures the card
- *                         shows — a gym session gets time, sets and the tonnage it lifted,
+ *                         shows — a gym session gets time, sets and the volume it lifted,
  *                         everything else gets distance, time and pace, and the calories in the
  *                         column one of those leaves free (15/11). A session of another sport
  *                         - a live run, a block schedule - is everything else (10/10)
@@ -31,10 +31,10 @@ import java.util.UUID;
  *                         in the application writes a companion activity row carrying an estimate
  *                         (see {@code InAppWorkoutHistory})
  * @param setsDone         sets actually completed, gym only
- * @param volumeKg         il tonnellaggio: ripetizioni × carico sulle sole serie spuntate,
- *                         arrotondato al chilo. Zero per una seduta a corpo libero e per tutto
- *                         quello che non è una seduta — e zero non è una colonna, vedi
- *                         {@code StoryCardService}
+ * @param exercisesDone    the exercises with at least one completed set, gym only: the Racing card says them (22/12)
+ * @param volumeKg         the volume («Tonnellaggio» on the cards until 22/12): reps × load on the ticked sets only, rounded
+ *                         to the kilo. Zero for a bodyweight session and for whatever is not a session, and zero is not a
+ *                         column, see {@code StoryCardService}
  */
 public record StoryFacts(
         UUID activityId,
@@ -44,5 +44,6 @@ public record StoryFacts(
         Double paceSecondsPerKm,
         Integer calories,
         Integer setsDone,
+        Integer exercisesDone,
         Integer volumeKg) {
 }

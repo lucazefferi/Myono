@@ -192,6 +192,17 @@ public final class GymPages {
             return open(plan, null, exerciseId, Map.of());
         }
 
+        /** {@code /plans/{id}} without «Modifica»: the exercises read, as the card first opens. */
+        public Map<String, Object> read(TrainingPlanView plan) {
+            when(plans.find(ATHLETE, plan.id())).thenReturn(Optional.of(plan));
+            ExtendedModelMap model = new ExtendedModelMap();
+            String view = controller.open(plan.id(), null, null, null, model);
+            if (!"plan/index".equals(view)) {
+                throw new IllegalStateException("la scheda non si e' aperta: " + view);
+            }
+            return new HashMap<>(model);
+        }
+
         private Map<String, Object> open(TrainingPlanView plan, String riordina, UUID sostituisci,
                 Map<String, Object> flash) {
             when(plans.find(ATHLETE, plan.id())).thenReturn(Optional.of(plan));

@@ -37,7 +37,7 @@ class TheRowsAreDraggedTest {
      * had one.
      */
     @Test
-    @DisplayName("la scheda salvata non ha la presa, né sui blocchi né sugli esercizi; la creazione sì, anche lo stampo")
+    @DisplayName("la palestra in lettura non ha la presa; in «Modifica» sì, i blocchi salvati sì, la creazione anche nello stampo")
     void onlyTheCreationHasTheGrip() {
         var run = new app.myono.dto.TrainingPlanView(UUID.randomUUID(), "Ripetute", null, List.of(), 0,
                 app.myono.model.SportType.RUNNING, List.of(
@@ -46,12 +46,20 @@ class TheRowsAreDraggedTest {
                         app.myono.dto.UniformBlocks.view(UUID.randomUUID(), app.myono.model.TrainingPlanBlock.Kind.WORK,
                                 4, 1000, null, null, 90, null)));
         String savedBlocks = AScheduleOfEverySportTest.blocksPage(new GymPages.Server(), run, java.util.Map.of());
-        assertThat(savedBlocks).contains("data-plan-create-block-list").doesNotContain("data-row-grip")
-                .contains("data-rows-still=\"still\"");
+        assertThat(savedBlocks).as("la scheda a blocchi salvata si scrive sempre: la presa c'è (21/12)")
+                .contains("data-plan-create-block-list").contains("data-row-grip").doesNotContain("data-rows-still")
+                .contains("<noscript><a class=\"plan-reorder-open\"");
 
-        String savedGym = GymPages.planPage(new GymPages.Server().open(GymPages.forzaA(), null));
+        String savedGym = GymPages.planPage(new GymPages.Server().read(GymPages.forzaA()));
         assertThat(savedGym).contains("data-plan-create-exercise-list").doesNotContain("data-row-grip")
                 .contains("data-rows-still=\"still\"");
+        assertThat(savedGym).as("«Riordina» solo senza script (21/12): con lo script si trascina in «Modifica»")
+                .contains("<noscript><a class=\"plan-reorder-open\"");
+        // In «Modifica» the saved gym card has the grip (21/12, a tester: «a fianco quando apri il modifica quella barretta
+        // che ti permette di trascinarlo»).
+        String editedGym = GymPages.planPage(new GymPages.Server().open(GymPages.forzaA(), null));
+        assertThat(editedGym).contains("data-plan-create-exercise-list").contains("data-row-grip")
+                .doesNotContain("data-rows-still");
 
         java.util.Map<String, Object> runModel = new java.util.HashMap<>();
         new GymPages.Server().newPlan("RUNNING", runModel);
@@ -76,6 +84,33 @@ class TheRowsAreDraggedTest {
         assertThat(script).contains("list.dispatchEvent(new CustomEvent('plan-rows-moved'");
         assertThat(script.split("addEventListener\\('plan-rows-moved'", -1)).as("i blocchi e gli esercizi").hasSize(3);
         assertThat(script).contains("event.target.closest('[data-row-grip]')");
+    }
+
+    /**
+     * «Modifica» of a saved gym card keeps the rows of the reading view (21/12, a tester: «quando vai in modifica [...] diventa
+     * tutto più piccolo invece dovrebbe rimanere tutto come la visualizzazione»), with room on the left for the grip.
+     */
+    @Test
+    @DisplayName("in «Modifica» e nei blocchi delle altre schede le righe sono alte come in lettura, con lo spazio per la presa")
+    void theEditedRowsReadLikeTheReadOnes() throws java.io.IOException {
+        for (String mode : List.of("is-reading", "is-writing", "blocks")) {
+            var specs = new java.util.ArrayList<>(SHELL);
+            specs.addAll("blocks".equals(mode)
+                    ? List.of("form.plan-blocks", "div.plan-create-exercise-list.is-glance[data-plan-create-block-list]",
+                            "details.plan-create-exercise-card", "summary.plan-create-exercise-summary.has-thumb")
+                    : List.of("form.plan-create-wizard.plan-gym-draft." + mode, "div.plan-create-exercise-list.is-glance"
+                    + "[data-plan-create-exercise-list]", "details.plan-create-exercise-card",
+                    "summary.plan-create-exercise-summary.has-thumb"));
+            var chain = new java.util.ArrayList<>(Cascade.chain(specs.toArray(String[]::new)));
+            int row = SHELL.size() + 2;
+            chain.set(row, chain.get(row).at(true, false));
+            var won = Cascade.app().winner(chain, "min-height", Cascade.Context.PHONE);
+            assertThat(won == null ? null : won.value()).as(mode).isEqualTo("64px");
+            if (!"is-reading".equals(mode)) {
+                var pad = Cascade.app().winner(chain, "padding-left", Cascade.Context.PHONE);
+                assertThat(pad == null ? null : pad.value()).as("lo spazio della presa").isEqualTo("32px");
+            }
+        }
     }
 
     @Test

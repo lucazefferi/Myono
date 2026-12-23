@@ -686,13 +686,13 @@ e quando si decide che serve un motivo in più per aprire l'applicazione un gior
 
 ---
 
-## 12. Il paragone sotto al tonnellaggio
+## 12. Il paragone sotto al volume (fino al 22/12 «tonnellaggio»)
 
 **Stato:** spunto del 22/09, non avviato. Il come si decide quando si fa.
 
 **L'idea.** «7.082 kg» non dice niente finché non gli si mette accanto una cosa che si può
 immaginare: *«un piccolo commento sotto — "un piccolo aereo", "l'equivalente di un elefante
-adulto", cazzate del genere, anche divertenti»*. Sotto al tonnellaggio, sulla cartolina.
+adulto", cazzate del genere, anche divertenti»*. Sotto al volume, sulla cartolina.
 
 **La direzione decisa:** *«non farei fare ad AI, farei un set enorme predefinito — 500 frasi, o
 10k divise in fasce — in base al tonnellaggio ne pesca una»*. Un elenco scritto una volta (anche
@@ -702,7 +702,7 @@ sull'immagine che l'atleta sta per pubblicare.
 
 **Le due cose da non sbagliare**, perché si scoprono tardi:
 
-- **La scelta deve essere stabile** — stesso allenamento, stessa frase: l'indice dal tonnellaggio
+- **La scelta deve essere stabile** — stesso allenamento, stessa frase: l'indice dal volume
   più l'id dell'allenamento, mai dal momento in cui si guarda.
 - **I paragoni devono reggere**: un elefante adulto sta sulle cinque o sei tonnellate. Un'equivalenza
   sbagliata è l'applicazione che dice una cosa falsa con la faccia simpatica. *(Un modo di averlo
@@ -5363,7 +5363,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§9** | Il trend vede la seduta in corso | punto «in corso» nell'andamento del carico. Da decidere: sedute abbandonate, dove vale il filtro, come si disegna | — | da fare |
 | ~~**§10**~~ | ~~La maschera con il tonnellaggio~~ | fatta il 25/09: il «kg» piccolo e i filetti fra le colonne | — | **fatta** |
 | **§11** | La frase del giorno | elenco o modello, e se guarda i dati deve guardarli tutti | — | da fare |
-| **§12** | Il paragone sotto al tonnellaggio | elenco per fasce (grande quanto serve), mai il modello a runtime. Scelta stabile, paragoni veri, profondita' per fascia | il tonnellaggio (fatto) | da fare |
+| **§12** | Il paragone sotto al volume | elenco per fasce (grande quanto serve), mai il modello a runtime. Scelta stabile, paragoni veri, profondita' per fascia | il volume (fatto) | da fare |
 | **§14** | Sette temi, per l'applicazione e per le foto condivise | stessi colori, stessa maschera, cambia solo il colore. Una sorgente sola per i due. Da decidere: quali sette, e se Chiaro/Scuro/Retro80 sono tre di loro | — | da fare |
 | **§17** | ~~La migrazione a Spring Boot 4 e Spring AI 2~~ | Boot 4.1.1 e Spring AI 2.0.1 (scan S-093) | — | fatta (18/10) |
 | **§28** | Piani di allenamento, fase 2 | ~~tutte le settimane scritte alla creazione, il contenuto dei piani senza gara~~ (fatto il 03/10, DECISIONI (33)) (le tappe e le sedute dure di due piani sono nella §31; il passo dell'onboarding nella §29) | — | fatta (03/10) |
@@ -5390,7 +5390,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§80** | Ogni proposta di modifica in Home e in chat | lo specchio di ogni proposta dall'altra parte, applicabile dalle due; un dolore da solo propone; la regola 8e solo quando c'è | — | decisa (07/11), da fare |
 | ~~**§81**~~ | ~~La proposta del piano come calendario del mese~~ | «Ti va bene?», i mesi del piano, «Sì» o «No, cambio qualcosa» con le parole | — | **fatta (07/11)**, v1.9.5 |
 | **§82** | Salute letta anche ad app chiusa | iPhone: la consegna in sottofondo di HealthKit; Android: un lavoro ogni quindici minuti; un gettone del dispositivo e un consenso nuovo. Garmin diretto scartato (le API non ci sono più) | Luca | per Luca (07/11) |
-| **§83** | Le letture della Home la domenica | il 15/11 quattro tolte (68 → 64), il 20/11 check-up e settimane (64 → 60, tetto a 60); resta da decidere la lettura per riga delle ultime sessioni | Luca, per la lettura per riga | in lista |
+| **§83** | Le letture della Home la domenica | il 15/11 quattro tolte (68 → 64), il 20/11 check-up e settimane (64 → 60, tetto a 60); il 23/12, con Vetro per tutti, DOMS, dolori e infortuni una volta sola e tetto a 62; resta da decidere la lettura per riga delle ultime sessioni | Luca, per la lettura per riga | in lista |
 | **§84** | Ogni richiesta della Home anche in chat | fatti peso e settimana; restano check-up, dolori, gara, test, piano, benvenuto, profilo, obiettivi, gambe pesanti, testo cambiato | — | in corso (08/11) |
 | **§85** | Togliere la colonna `users.notes_tidied_at` | il riordino di notte è tolto l'08/12; la colonna nel rilascio dopo, con una migrazione | niente | da fare (08/12) |
 | **§86** | Niente più ricaricamenti | fatto il nero fra due pagine; restano i moduli di Home, Calendario e Chat, poi le altre pagine una alla volta | — | in corso (08/11) |
@@ -5416,6 +5416,8 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§113** | Ottimizzare le sincronizzazioni | i dati da fuori senza aprire l'app: HealthKit in sottofondo su iPhone, un lavoro periodico su Android, la notifica con il §101, Garmin diretto se Garmin ci accetta | il conto di GitHub Actions, il programma partner di Garmin | in lista (29/11) |
 | **§114** | «Nuovo piano»: prima le schede di Myono, poi i mesi | la specifica è in `SCHEDE-PRIMA-DEL-PIANO.md`: schede scritte in sottofondo e modificabili prima dei mesi, «Sì» senza modello, tre difetti trovati, sei lotti | la lettura di Luca; le sei decisioni sono prese (29/11) | **specifica scritta il 29/11, da approvare; il lotto 1 è fatto (29/11)** |
 | **§115** | Il dolore calibrato | un dolore senza risposta scende in 3 giorni e si chiude in 7; in palestra da 6 escono solo i pesanti e il carico assiale, da 3 a 5 il 20%; un infortunio limita per i giorni della sua natura (7-90, dal giorno dell'infortunio); le cautele una volta; i DOMS una voce loro che scende di un punto al giorno (1-2 niente, 3-4 il 5%, 5 il 10%); la condizione con cui si convive | il caso vero di Roberto; Davide sulla tabella degli infortuni | fatto (30/11): restano i bottoni dei DOMS in chat e il comando «ci convivo» sulla pagina degli infortuni |
+| **§125** | «Piano» dice che la settimana è vuota quando non lo è | «Non hai ancora programmato niente per questa settimana» compare anche con sedute messe a mano: guarda gli obiettivi a settimana, non le sedute | nessuno | in lista (Luca, 23/12: *«spingi poi risolviamo dopo»*) |
+| **§126** | La sagoma in 3D, che si gira col dito | un modello del corpo diviso negli stessi gruppi muscolari, una libreria WebGL servita da `/js`, la sagoma di oggi dove il 3D non va | trovare un modello con la licenza giusta; Luca per il mock | in lista (Luca, 23/12: *«lo facciamo dopo»*) |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
@@ -6030,3 +6032,41 @@ visibile; ogni query nuova ha la sua `*IT`. Per i passi 1-4 non serve una build 
 
 **Se non si fa.** Con una trentina di tester il carosello resterebbe vuoto quasi per tutti: per questo prima il passo 2, che dà
 un motivo per condividere il link.
+
+---
+
+## 125. «Piano» dice «Non hai ancora programmato niente» con sedute messe a mano — *in lista (Luca, 23/12)*
+
+**Cosa succede.** In «Piano» la frase «Non hai ancora programmato niente per questa settimana» può comparire sotto una settimana che
+ha delle sedute, messe a mano dall'atleta. Trovata il 22/12 guardando Vetro; succede nei due stili, e c'era già prima. Luca, 23/12:
+*«spingi poi risolviamo dopo»*.
+
+**Perché.** `fragments/week-strip.html` la mostra quando `nextWorkout.hasTargets()` è falso, cioè quando l'atleta non ha dichiarato
+quante volte a settimana si allena: guarda gli obiettivi, non le sedute.
+
+**Come si chiude.** La stessa pagina ha già letto le sedute della settimana: la frase compare solo se anche quelle mancano, e se ci
+sono ma manca l'obiettivo si invita a dichiararlo, senza dire che la settimana è vuota. Nessuna lettura in più, e una prova coi due casi.
+
+**Se non si fa.** Chi programma a mano senza dichiarare gli obiettivi legge una frase falsa sulla sua settimana.
+
+---
+
+## 126. La sagoma della Home in 3D, che si gira col dito — *in lista (Luca, 23/12)*
+
+**Cosa vuole Luca.** 22/12: *«E se volessi che la silouette in home fosse un modello 3d ruotabile col tocco?»*; 23/12: *«lo facciamo
+dopo»*. Oggi la sagoma del recupero (DECISIONI 2026-12-22 (3)) è un disegno, di fronte e di spalle, e si passa dall'uno all'altro scorrendo.
+
+**Cosa serve.**
+- **Un modello del corpo**, uomo e donna, diviso negli stessi gruppi muscolari della sagoma, con una licenza che permette l'uso
+  commerciale. È il pezzo che manca, e quello che decide i tempi: i modelli anatomici belli spesso non sono divisi così, o non si
+  possono usare in un'app a pagamento.
+- **Una libreria WebGL** servita da `/js`: la regola sugli script accetta solo i nostri, e non c'è un passo di compilazione. Si carica
+  dopo la Home, mai prima, perché pesa più di tutto lo script di adesso.
+- **Il gesto.** Scorrere in orizzontale oggi cambia parte della Home, e dentro alla sagoma passa da davanti a dietro: girare il modello
+  col dito deve vincere solo sopra alla sagoma, come fa già il carosello.
+- **La sagoma di oggi resta** dove WebGL non c'è, con «riduci movimento» e per chi usa un lettore di schermo.
+- **Uguale su iPhone e Android**, e la batteria: il modello si disegna quando si tocca, non di continuo.
+
+**Primo passo**: cercare il modello, poi un mock con quello vero, girato col dito su un telefono, prima di scrivere altro.
+
+**Se non si fa.** La sagoma resta com'è: di fronte e di spalle, con il carosello.
