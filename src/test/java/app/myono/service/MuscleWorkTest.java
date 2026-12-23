@@ -118,6 +118,23 @@ class MuscleWorkTest {
                 Map.of("Plank", PLANK, "Squat", SQUAT), "75")).isEmpty();
     }
 
+    /** 23/12, Luca, with 11.539 kg on the page and 8.149 on the story of the same workout: «Conta il volume più alto sempre». */
+    @Test
+    @DisplayName("the map's total is the workout's whole volume: also the written loads of what no muscle takes")
+    void theTotalIsTheWholeVolume() {
+        WorkoutExerciseLog lunge = done("Squat", "10", "20");
+        lunge.singleLimb(true);
+
+        // Squat one side at a time 10 × 20 × 2, crunch at body weight 20 × 75, an unknown exercise 10 × 50, a plank with 10 kg.
+        MuscleMap map = map(List.of(lunge, done("Crunch", "20", null), done("Qualcosa", "10", "50"), done("Plank", "60", "10"),
+                done("Altro", "12", null)), Map.of("Squat", SQUAT, "Crunch", CRUNCH, "Plank", PLANK), "75").orElseThrow();
+
+        assertThat(map.totalKg()).as("400 + 1500 on the muscles, 500 + 600 written and unplaced, nothing for no load")
+                .isEqualTo(3000);
+        assertThat(map.groups().stream().mapToLong(MuscleMap.Group::kg).sum()).as("the groups keep what they took")
+                .isEqualTo(1900);
+    }
+
     @Test
     @DisplayName("un esercizio scritto a mano lavora sul gruppo scelto dall'atleta")
     void aHandWrittenExerciseLiftsOnItsGroup() {

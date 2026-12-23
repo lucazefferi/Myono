@@ -716,6 +716,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-23 (9) — La proposta di un piano mostra prima le schede: via la spiegazione in cima, una parola per icona, una riga per seduta
 - 2026-12-23 (12) — La sagoma del recupero si guarda anche in 3D: piatta di default, un comando sopra la gira, il modello è un file nostro senza librerie
 - 2026-12-23 (15) — I secondi di un passo vanno da 0 a 59: «Avanti» si ferma, e il server non legge più 5:90 come 6:30
+- 2026-12-23 (17) — Un volume solo per allenamento, il più alto: quello della mappa dei muscoli anche sulla carta, nel feed e sulla cartolina
 
 ### Nutrizione, peso, check-up e salute
 
@@ -64725,3 +64726,25 @@ tabulazione, e il fuoco non sposta più niente. Stesso giro in Chromium: il caro
 
 **Come è stato provato.** `TapADayOnTheHomeTest.oneOpensAtATime`, rossa con la regola vecchia; il giro in Chromium qui sopra, su
 tre giorni. Su un telefono vero non è stato provato.
+
+## 2026-12-23 (17) — Un volume solo per allenamento, il più alto: quello della mappa dei muscoli anche sulla carta, nel feed e sulla cartolina
+
+**Cosa non andava.** Luca, il 23/12, con la pagina di un allenamento che diceva «Volume 11.539 kg» e la sua cartolina 8.149:
+*«La carta mostra volume differente perché?»*. Erano due regole. La mappa dei muscoli (`MuscleWork`, regole di Davide del 10/12)
+conta le serie senza carico al peso del corpo, due volte quelle a un lato, e i blocchi. La carta di «Attività recenti», il feed e
+la cartolina sommavano in SQL solo ripetizioni per carico scritto. Luca: *«Conta il volume più alto sempre»*.
+
+**Cosa fa ora.** Il numero è uno, quello della mappa, ed è il volume intero dell'allenamento: quello che prendono i muscoli più
+i carichi scritti degli esercizi che nessun muscolo prende (a tempo, o sconosciuti al catalogo), così non è mai più basso della
+somma di prima (`MuscleMap.totalKg`). La carta lo prende dalla sua mappa (`LastSessionCard.withMuscles`, che vale per la Home, il
+feed e il profilo) e la cartolina da quella dell'allenamento (`StoryCardService.withTheMapsVolume`).
+
+**Deliberatamente non fatto.**
+- Un allenamento senza mappa (niente che un muscolo prenda) tiene la somma dei carichi scritti: non c'è un altro numero con cui
+  confrontarlo.
+- La stima delle calorie non cambia: ha la sua regola, e si scrive una volta alla fine dell'allenamento.
+- La riga del cestino dice ancora la somma dei carichi scritti: la seduta lì è cancellata, e la mappa non la legge.
+- Un esercizio a tempo con un carico conta ancora secondi per chili, come nella somma di prima: toglierlo abbasserebbe il numero.
+
+**Come è stato provato.** `MuscleWorkTest.theTotalIsTheWholeVolume`, `LastSessionCardTest.theCardSaysTheMapsVolume` e
+`StoryCardServiceTest.theStorySaysTheMapsVolume`, rosse senza la modifica. Sui dati di Luca non è stato verificato.

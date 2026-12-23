@@ -11,7 +11,9 @@ import java.util.Map;
  * the group that worked most, and the groups in order under it.
  *
  * @param female  the female silhouette; the male one otherwise, also when the profile does not say (Davide, 10/12)
- * @param totalKg the tonnage of the workout that the catalogue could place on muscles, rounded
+ * @param totalKg the workout's volume, rounded: what the muscles took (body weight where there is no load, twice one side
+ *                at a time) plus the written loads of the exercises no muscle takes; the one number of the card, the page
+ *                and the story (23/12). For a saved card, what its muscles take
  * @param groups  every group that worked, most reps first; empty means there is nothing to draw
  */
 public record MuscleMap(boolean female, long totalKg, List<Group> groups) {
