@@ -755,7 +755,8 @@ public class GymCardCheck {
                             && one.technique() <= Math.max(2, repeated.technique())
                             && !now.has(one.id()) && !now.unwanted().contains(one.id()))
                     .min(Comparator.comparing((CatalogExercise one) -> one.technique() > repeated.technique())
-                            .thenComparing(one -> !one.zones().equals(repeated.zones()))
+                            .thenComparing(one -> !Set.copyOf(one.primaryMuscles())
+                                    .equals(Set.copyOf(repeated.primaryMuscles())))
                             .thenComparing(one -> one.role() != repeated.role())
                             .thenComparing(one -> one.unilateral() != repeated.unilateral()));
             if (other.isEmpty()) {

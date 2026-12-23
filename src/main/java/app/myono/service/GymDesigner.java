@@ -95,8 +95,9 @@ public class GymDesigner {
     static final String CARDS_REASONING = "medium";
 
     /**
-     * Il livello di ragionamento dello scheletro ({@link #inParts}, {@link #inParallel}) quando la proprietà manca: basso
-     * (06/12). La prima proposta dopo le due metà ha messo 25,7 secondi nello scheletro, con 3.285 token di ragionamento, e
+     * Il livello di ragionamento dello scheletro di una scheda sola ({@link #inParts}) quando la proprietà manca: basso
+     * (06/12). Quello di una settimana ({@link #inParallel}) dal 23/12 sceglie gli esercizi di tutte le schede, e ragiona a
+     * {@link #CARDS_REASONING} come chi le scrive. La prima proposta dopo le due metà ha messo 25,7 secondi nello scheletro, con 3.285 token di ragionamento, e
      * 8,6 e 9,8 nelle due metà: due terzi dell'attesa erano il piano, che non scrive un esercizio. Gli esercizi, le serie e i
      * recuperi li scrivono le metà e le parti, a {@link #CARDS_REASONING}; e quello che lo scheletro sbaglia di misurabile
      * (un esercizio chiesto che manca, uno fuori dalle zone, le metà fuori misura) lo fermano gli stessi controlli di prima.
@@ -507,8 +508,7 @@ public class GymDesigner {
         long started = System.nanoTime();
         progress.planning();
         progress.say("plan.wait.say.week");
-        Answer planned = ask(userId, client, system, asked + skeletonRequest(count), MAX_SKELETON_TOKENS, "skeleton",
-                skeletonReasoning);
+        Answer planned = ask(userId, client, system, asked + skeletonRequest(count), MAX_SKELETON_TOKENS, "skeleton");
         if (planned.failed()) {
             return planned;
         }
@@ -582,7 +582,7 @@ public class GymDesigner {
                 + " each other, so decide here everything that concerns the whole week: the split, each card's name and day"
                 + " (rules 2 and 3), in \"trains\" what it trains and how, in one sentence, and in \"exercises\" the catalogue"
                 + " ids of ITS exercises, in the order they are done, as many as the rules say for this athlete and this time."
-                + " Choose them looking at the week as a whole: what the athlete asked first (rules 7 to 7h); every muscle group"
+                + " Choose them looking at the week as a whole: what the athlete asked first (rules 7 to 7i); every muscle group"
                 + " trained; pulling at least as much as pushing; no exercise in two cards unless repeating it is the purpose;"
                 + " the legs in at most two cards when they also run or ride. Put in each card's \"wanted\" the ids of the"
                 + " exercises the athlete asked for that are in it. Do not write sets, repetitions or notes yet.\n"
@@ -777,7 +777,7 @@ public class GymDesigner {
                 + " (not single exercises), in \"exercises\" how many exercises it has - together " + FEWEST_IN_THE_CARD
                 + " to " + MOST_IN_THE_CARD + ", as rule 4 and the rules on how many exercises say for this athlete and"
                 + " this time - and in \"wanted\" the catalogue ids of the exercises the athlete asked for that go in it"
-                + " (rule 7b). Read their words as rules 7 to 7h say.\n"
+                + " (rule 7b). Read their words as rules 7 to 7i say.\n"
                 + "ANSWER WITH THIS JSON AND NOTHING ELSE:\n"
                 + "{\"cards\":[{\"name\":\"...\",\"day\":\"MONDAY\",\"trains\":\"...\",\"halves\":["
                 + "{\"trains\":\"...\",\"exercises\":4,\"wanted\":[]},{\"trains\":\"...\",\"exercises\":3,\"wanted\":[]}]}],\n "
