@@ -452,6 +452,8 @@
                              ricopia lo stesso comportamento»). La prima volta tutti gli anni in pochi minuti, poi solo le
                              ultime modifiche; la copia resta nella cache come prima. -->
                         <nvdDatafeedUrl>https://nvd.nist.gov/feeds/json/cve/2.0/nvdcve-2.0-{0}.json.gz</nvdDatafeedUrl>
+                        <!-- The false alarms, each with its reason, Luca's ok and an end date (OPERAZIONI 6.4b). -->
+                        <suppressionFile>${project.basedir}/dependency-check-suppressions.xml</suppressionFile>
                     </configuration>
                 </plugin>
             </plugins>

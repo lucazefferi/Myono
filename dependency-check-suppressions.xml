@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Le eccezioni di Dependency-Check: ognuna con il motivo, l'ok di Luca e una scadenza (dopo, la CI torna rossa e si riguarda).
+  Una per CVE e per pacchetto, mai per libreria intera: una falla nuova della stessa libreria deve vedersi.
+-->
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.4.xsd">
+  <!--
+    La falla è nella cache di compilazione di Kotlin, cioè in chi compila codice Kotlin. Myono non ne compila: ha solo le librerie
+    che servono a far girare quelle scritte in Kotlin da altri. La correzione è Kotlin 2.4.20, che Spring Boot 4.1 non porta:
+    quando arriva, questa voce si toglie. Ok di Luca, 23/12.
+  -->
+  <suppress until="2027-06-30Z">
+    <notes>Kotlin build cache: Myono compiles no Kotlin, and ships only its runtime libraries.</notes>
+    <packageUrl regex="true">^pkg:maven/org\.jetbrains\.kotlin/kotlin-(stdlib(-common|-jdk7|-jdk8)?|reflect)@.*$</packageUrl>
+    <cve>CVE-2026-53914</cve>
+  </suppress>
+  <!--
+    La falla è di Spring Tools, le estensioni per Eclipse e VS Code. Il controllo le scambia per nome con spring-boot-devtools, che
+    è un'altra cosa, serve solo in sviluppo e nel jar di produzione non c'è. Ok di Luca, 23/12.
+  -->
+  <suppress until="2027-06-30Z">
+    <notes>Spring Tools (editor extensions), matched by name with spring-boot-devtools, which the production jar leaves out.</notes>
+    <packageUrl regex="true">^pkg:maven/org\.springframework\.boot/spring-boot-devtools@.*$</packageUrl>
+    <cve>CVE-2022-31691</cve>
+  </suppress>
+</suppressions>

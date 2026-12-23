@@ -177,7 +177,8 @@ jobs:
           BASE: ${{ github.base_ref }}
         run: |
           changed=$(git diff --name-only "origin/$BASE...HEAD")
-          if printf '%s\n' "$changed" | grep -qE '^(pom\.xml|\.mvn/|src/main/resources/static/vendor/|tools/vendor/)'; then
+          # The exceptions file counts too: a PR that changes it must run the check that reads it.
+          if printf '%s\n' "$changed" | grep -qE '^(pom\.xml|dependency-check-suppressions\.xml|\.mvn/|src/main/resources/static/vendor/|tools/vendor/)'; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "Nessuna libreria cambiata: controllo saltato (lo fa il giro del lunedì, vulnerabilities.yml)."

@@ -48156,7 +48156,7 @@ non sulla PR.
 **Deliberatamente non fatto.**
 - **Nessuna lettura periodica di `main`**: una CVE uscita dopo l'ultima PR la vede la PR dopo, o gli avvisi di
   Dependabot (S-094). Fedelix fa lo stesso.
-- **Nessun file di eccezioni per Dependency-Check** (`suppressionFile`): Fedelix non l'ha. Il primo falso allarme
+- **Nessun file di eccezioni per Dependency-Check** (`suppressionFile`; dal 23/12 c'è, 2026-12-23 (3)): Fedelix non l'ha. Il primo falso allarme
   fermerà ogni PR finché non c'è (quello tolto il 26/08 ne aveva uno su Tomcat); la strada è un
   `dependency-check-suppressions.xml` con la stessa regola degli altri tre (motivo, ok di Luca, scadenza), e la riga
   nel pom. OSS Index, senza credenziali, si spegne da solo: restano NVD, Central, KEV e RetireJS.
@@ -64255,12 +64255,14 @@ Hibernate (da 7.4.13 a 7.4.18), Spring Framework 7.0.12, Spring Security 7.1.4, 
 Flyway e Thymeleaf restano uguali. Il `Dockerfile` prende il digest dell'immagine del 16/12, letto uguale da tre registri, e la Java in
 produzione passa da 21.0.13 a 21.0.13.1.
 
+**Due eccezioni per Dependency-Check, con l'ok di Luca del 23/12.** Tenevano rosso il giro del lunedì dal 7/12, e l'aggiornamento non le
+toglie: CVE-2026-53914 riguarda la cache di chi compila in Kotlin, CVE-2022-31691 gli editor Spring Tools, scambiati per nome con
+`spring-boot-devtools`, che nel jar non c'è. Stanno in `dependency-check-suppressions.xml`, una per CVE e per pacchetto, con il motivo e
+una scadenza (30/06/2027): una falla nuova di Kotlin si vede lo stesso. Una PR che cambia quel file fa girare il controllo che lo legge.
+
 **Deliberatamente non fatto.**
 - **Spring Boot 4.2**, che Dependabot propone nella PR #431 con altre nove librerie: è un'altra linea, Spring AI 2.0 è costruita sulla
   4.1, e quella PR è rossa. Va guardata da sola.
-- **Le due segnalazioni di Dependency-Check**, rosse dal 7/12, l'aggiornamento non le toglie: CVE-2026-53914 riguarda la cache di chi
-  compila in Kotlin, CVE-2022-31691 gli editor Spring Tools, scambiati per nome con `spring-boot-devtools`, che nel jar non c'è. Sono
-  falsi allarmi, e un'eccezione vuole l'ok di Luca (`OPERAZIONI.md` §6.4b).
 
 **Come è stato provato.** `mvn verify` intero su 4.1.4, come in CI: 7.476 prove, 602 d'integrazione sulla TimescaleDB vera, SpotBugs
 pulito. L'immagine costruita dal `Dockerfile` vero (la parte che va in produzione, con il jar appena provato) e letta da Trivy alla
