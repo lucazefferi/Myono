@@ -23439,6 +23439,44 @@ details.session-exercise:not([open]) > summary > .session-source > .badge-conclu
 details.session-exercise[open] > summary > .exercise-thumb { flex-basis: 48px; width: 48px; height: 48px; border-radius: 12px; }
 details.session-exercise.is-current[open] > summary > .exercise-thumb { flex-basis: 96px; width: 96px; height: 96px; border-radius: 16px; }
 details.session-exercise.is-current[open] .session-exercise-label { font-size: 24px; line-height: 1.15; }
+/* THE THREE COMMANDS UNDER THE NAME, BESIDE THE PHOTO (23/12, Luca: «I tre comandi in alto sotto nome esercizio, entrambi
+   alzato e allineato a immagine»). On the card being done the name goes up to the top of the photo and «Come si fa»,
+   «Sostituisci» and «Trend» sit under it, down to the foot of the photo; from 21/12 they were at the foot of the card, under
+   the sets. They stay outside the summary (a tap on them must not fold the card): the head keeps a row of their height in
+   the column of the name, under the name and its badges, and the row of the commands is pulled up into it. So a name on two
+   lines, or a badge, pushes them down and nothing overlaps. Icon over word, or three words do not fit beside the photo at
+   360. On a card opened by hand they are a row under its short head. */
+details.session-exercise.is-current[open] > summary { row-gap: 0; align-items: start; }
+details.session-exercise.is-current[open] > summary > .exercise-thumb { grid-row: 1 / span 3; align-self: start; }
+details.session-exercise.is-current[open] > summary > .session-source > * { margin-top: 4px; }
+details.session-exercise.is-current[open] > summary::after {
+  content: "";
+  grid-column: 2 / -1;
+  grid-row: 3;
+  height: 44px;
+  margin-top: 4px;
+}
+details.session-exercise.is-current[open] > .session-tools {
+  position: relative;
+  z-index: 1;
+  grid-template-columns: minmax(0, 10fr) minmax(0, 13fr) minmax(0, 6fr);
+  gap: 4px;
+  margin: -44px 0 16px 104px;
+}
+details.session-exercise.is-current[open] > .session-tools:not(.has-how) { grid-template-columns: minmax(0, 13fr) minmax(0, 6fr); }
+details.session-exercise.is-current[open] > .session-tools > .session-how > summary { width: calc((100% - 8px) * 10 / 29); }
+details.session-exercise.is-current[open] > .session-tools .session-tool,
+details.session-exercise.is-current[open] > .session-tools button.session-tool,
+details.session-exercise.is-current[open] > .session-tools button.session-tool:active {
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 2px;
+  padding: 0 2px;
+  font-size: 11.5px;
+}
+details.session-exercise.is-current[open] > .session-tools .session-tool > .ico { flex: 0 0 100%; }
+/* What a command opens is read on the whole card, from under the photo. */
+details.session-exercise.is-current[open] > .session-tools > .session-how > .session-how-text { margin-left: -104px; }
 details.session-exercise[open]:not(.is-current) .session-ex-sub { display: flex; }
 details.session-exercise[open]:not(.is-current) .session-ex-sub > .session-ex-dots { margin-left: auto; }
 details.session-exercise[open]:not(.is-current) > .session-ex-chips,

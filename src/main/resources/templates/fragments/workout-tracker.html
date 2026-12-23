@@ -1059,6 +1059,41 @@
             </span>
         </summary>
 
+        <!--/* The three commands under the name (23/12, Luca: «I tre comandi in alto sotto nome esercizio, entrambi alzato e
+             allineato a immagine»): on the card being done beside the big photo, on a card opened by hand under its short
+             head. From 21/12 they were at the foot, under the sets; outside the summary, or a tap would fold the card. */-->
+        <th:block th:with="how=${howTo?.get(exercise.id())},
+                           showHow=${how != null and !exercise.leftOut()},
+                           showSwap=${!locked and !exercise.leftOut()}">
+        <div class="session-tools" th:classappend="${(showHow ? 'has-how ' : '') + (showSwap ? 'has-swap' : '')}">
+            <details class="session-how" th:if="${showHow}">
+                <summary class="session-tool">
+                    <th:block th:replace="~{fragments/icons :: icon('info')}"></th:block>
+                    <span th:text="#{session.tool.how}">Come si fa</span>
+                </summary>
+                <p class="session-how-text" th:text="${how}">Scapole addotte.</p>
+            </details>
+            <!--/* Il «?» accanto a «Sostituisci per oggi» (06/11, Davide: «Metti ? affianco a sostituisci per oggi»), con la
+                 spiegazione che aveva fino al 26/10: tolta quando la riga si e' compattata, senza che nessuno lo chiedesse. */-->
+            <div class="session-swap" th:if="${showSwap}">
+                <button class="session-tool session-swap-open" type="button"
+                        th:hx-get="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/similar'}"
+                        hx-target="#trend-slot" hx-swap="innerHTML">
+                    <th:block th:replace="~{fragments/icons :: icon('swap')}"></th:block>
+                    <span th:text="#{session.tool.swap}">Sostituisci</span>
+                </button>
+                <details class="explain">
+                    <summary>
+                        <span class="explain-mark" aria-hidden="true">?</span>
+                        <span class="sr-only" th:text="#{session.swap.explain}">Cosa fa «Sostituisci per oggi»</span>
+                    </summary>
+                    <p class="explain-body" th:text="#{session.swap.help}">Solo per questa volta.</p>
+                </details>
+            </div>
+            <button th:replace="~{fragments/workout-tracker :: trendEntry(${exercise})}"></button>
+        </div>
+        </th:block>
+
         <!--/*
           ---------- «Come si esegue» e «Sostituisci per oggi», due comandi in una riga (26/10) ----------
 
@@ -1733,38 +1768,6 @@
                       th:text="#{saved.exercise}">Exercise saved</span>
             </div>
         </form>
-        <!--/* The commands at the foot of the card (21/12, the mock B): «Come si fa», «Sostituisci» and «Trend» under the sets. */-->
-        <th:block th:with="how=${howTo?.get(exercise.id())},
-                           showHow=${how != null and !exercise.leftOut()},
-                           showSwap=${!locked and !exercise.leftOut()}">
-        <div class="session-tools" th:classappend="${(showHow ? 'has-how ' : '') + (showSwap ? 'has-swap' : '')}">
-            <details class="session-how" th:if="${showHow}">
-                <summary class="session-tool">
-                    <th:block th:replace="~{fragments/icons :: icon('info')}"></th:block>
-                    <span th:text="#{session.tool.how}">Come si fa</span>
-                </summary>
-                <p class="session-how-text" th:text="${how}">Scapole addotte.</p>
-            </details>
-            <!--/* Il «?» accanto a «Sostituisci per oggi» (06/11, Davide: «Metti ? affianco a sostituisci per oggi»), con la
-                 spiegazione che aveva fino al 26/10: tolta quando la riga si e' compattata, senza che nessuno lo chiedesse. */-->
-            <div class="session-swap" th:if="${showSwap}">
-                <button class="session-tool session-swap-open" type="button"
-                        th:hx-get="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/similar'}"
-                        hx-target="#trend-slot" hx-swap="innerHTML">
-                    <th:block th:replace="~{fragments/icons :: icon('swap')}"></th:block>
-                    <span th:text="#{session.tool.swap}">Sostituisci</span>
-                </button>
-                <details class="explain">
-                    <summary>
-                        <span class="explain-mark" aria-hidden="true">?</span>
-                        <span class="sr-only" th:text="#{session.swap.explain}">Cosa fa «Sostituisci per oggi»</span>
-                    </summary>
-                    <p class="explain-body" th:text="#{session.swap.help}">Solo per questa volta.</p>
-                </details>
-            </div>
-            <button th:replace="~{fragments/workout-tracker :: trendEntry(${exercise})}"></button>
-        </div>
-        </th:block>
 
 
         <!--/*
