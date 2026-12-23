@@ -43,8 +43,9 @@ class EveryCoachKeepsTheHealthBoundaryTest {
                     + " in JSON",
             "SportNameReader.java", "classifica cosa carica uno sport dal nome scritto dall'atleta, con valori di un"
                     + " elenco chiuso, in JSON",
-            "InjuryCadenceReader.java", "dice ogni quanti giorni chiedere com'e' adesso un infortunio, con un intero"
-                    + " da 2 a 30, in JSON: decide quando si chiede, non cosa fare");
+            "InjuryCadenceReader.java", "dice ogni quanti giorni chiedere com'e' adesso un infortunio (un intero da 2 a 30),"
+                    + " che cos'e' e dove sta sul corpo (elenchi chiusi), in JSON: decide quando si chiede, per quanti"
+                    + " giorni limita e dove si disegna, non cosa fare");
 
     @Test
     @DisplayName("le regole della chat finiscono con il confine sulla salute, e dopo viene solo il tono")
@@ -129,8 +130,8 @@ class EveryCoachKeepsTheHealthBoundaryTest {
                     + " butta, e l'atleta legge solo la riga che ne scrive Java sotto «Piano creato»",
             "SportNameReader.java", "risponde con valori di un elenco chiuso e due caselle, in JSON: un valore fuori"
                     + " elenco butta la lettura, e l'atleta non la legge mai",
-            "InjuryCadenceReader.java", "risponde con un intero, in JSON: fuori da 2-30 si butta, e l'atleta non lo"
-                    + " legge mai (la domanda della carta la scrive Java)",
+            "InjuryCadenceReader.java", "risponde con un intero e valori di elenchi chiusi, in JSON: fuori da 2-30 o"
+                    + " dall'elenco si butta, e l'atleta non lo legge mai (la domanda della carta la scrive Java)",
             "SecondCheck.java", "e' il controllo: risponde con una parola, OK o il motivo per"
                     + " trattenere, che l'atleta non legge mai (SecondCheckTest)");
 

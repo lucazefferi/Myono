@@ -182,7 +182,12 @@ giorni l'infortunio limita la scheda e le sedute (da 7 a 90), contati dal più r
 l'atleta l'ha registrato e un dolore nuovo nella zona. **Una risposta senza la natura** - un nome che non c'è, il campo che manca,
 la risposta troncata - **non si scrive** (dalla revisione del 30/11: si scriveva neurologica, e l'infortunio non si rileggeva più):
 finché non c'è, l'infortunio vale il più prudente (`NEUROLOGICAL_OR_OTHER`, 90) e si riprova. Le letture di prima, senza la natura,
-si rifanno una volta. E nel blocco dei dolori e degli infortuni, che ogni superficie riceve (`OpenInjuries`), da quel giorno ognuno detto prima di
+si rifanno una volta. **Dal 23/12 nella stessa chiamata anche dove sta sul corpo** (`{"days":n,"nature":"…","place":"…","side":"…"}`,
+V300, `BodyPlace`): un posto da un elenco chiuso di trentadue - le diciassette zone e quelli più fini, le costole, la clavicola, la
+tibia - o `NOWHERE`, e il lato; se l'infortunio ha già una zona il messaggio la dice («ALREADY RECORDED ON: KNEE, LEFT»). Serve solo
+alla sagoma della Home di Vetro (`OpenInjuries.marks`): nessun coach lo legge, e le cautele restano sulle zone. Un posto fuori
+dall'elenco si scrive `NOWHERE`, e la sagoma torna alle parole chiuse. Le letture di prima, senza il posto, si rifanno una volta, e
+la lettura la chiedono anche il salvataggio di un infortunio e la sagoma che ne trova uno non letto (2026-12-23 (10)). E nel blocco dei dolori e degli infortuni, che ogni superficie riceve (`OpenInjuries`), da quel giorno ognuno detto prima di
 oggi porta «ALREADY EXPLAINED»: cure, segnali d'allarme e «stai attento» non si ripetono, su nessuna superficie (§115 D). **E
 un indolenzimento dopo l'allenamento** si registra con lo strumento `reportDoms` (la zona del check-up e il numero da 1 a 5 detto
 dall'atleta, V267), mai con `reportPain`: la regola è nel prompt (`SecureCoachPrompt.WHEN_IT_HURTS`), e la risposta dello strumento
