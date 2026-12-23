@@ -32,6 +32,10 @@ FILES = {'male_front': 'maschio-fronte', 'male_back': 'maschio-retro',
          'female_front': 'femmina-fronte', 'female_back': 'femmina-retro'}
 KEYS = {'male_front': 'MALE_FRONT', 'male_back': 'MALE_BACK', 'female_front': 'FEMALE_FRONT', 'female_back': 'FEMALE_BACK'}
 
+# Seen from the front, the outer band of the lower leg is the tibialis and the side of the calf in one piece: it lights with the
+# calves too (Luca, 23/12, circling it grey: «i polpacci devono essere tutti illuminati anche da davanti»).
+SHARED = {'CALVES': 'TIBIALIS'}
+
 # --- the flat drawing: one component per muscle
 FLAT_BOX = {'male_front': (57, 422), 'male_back': (452, 800), 'female_front': (848, 1157), 'female_back': (1191, 1498)}
 FLAT_Y = (25, 978)
@@ -104,6 +108,11 @@ def path(mask, scale, epsilon, min_area):
     return ''.join(parts)
 
 
+def shared(groups):
+    """The masks of the groups, each with the piece it lights together with another one."""
+    return {m: mask | groups[SHARED[m]] if SHARED.get(m) in groups else mask for m, mask in groups.items()}
+
+
 def save_grey(grey, alpha, file):
     Image.fromarray(np.dstack([grey, alpha]), 'LA').save(file, optimize=True)
 
@@ -122,7 +131,7 @@ def flat(drawing, name, debug):
                             cv2.FONT_HERSHEY_SIMPLEX, 0.45, (0, 0, 255), 1)
         cv2.imwrite(str(Path(debug) / f'macchie-{name}.png'), vis)
     split = np.nonzero(labels == 13)[0].min() if name == 'female_back' else 0
-    used, out = set(), {}
+    used, groups = set(), {}
     for muscle, ids in GROUPS[name].items():
         mask = np.zeros((h, w), bool)
         for i in ids:
@@ -136,10 +145,11 @@ def flat(drawing, name, debug):
                 piece = labels == i
             used.add(9 if isinstance(i, str) else i)
             mask |= piece
-        out[muscle] = path(mask, FLAT_HEIGHT / h, 0.5, 12)
+        groups[muscle] = mask
     missed = [i for i in range(1, n) if i not in used and stats[i, 4] >= 30]
     if missed:
         sys.exit(f'{name}: macchie senza gruppo {missed}: il disegno è cambiato, rifai GROUPS')
+    out = {m: path(mask, FLAT_HEIGHT / h, 0.5, 12) for m, mask in shared(groups).items()}
     width = round(w * FLAT_HEIGHT / h)
     small = cv2.resize(grey, (width, FLAT_HEIGHT), interpolation=cv2.INTER_AREA)
     alpha = cv2.resize(silhouette_alpha(grey), (width, FLAT_HEIGHT), interpolation=cv2.INTER_AREA)
@@ -187,7 +197,7 @@ def striped(drawing, name):
         box[top:bottom, int(cx - half):int(cx + half)] = True
         lumbar = cv2.morphologyEx((figure & ~muscles & box).astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
         groups['LOWER_BACK'] = lumbar.astype(bool)
-    out = {m: path(mask, 1, 0.5, 6) for m, mask in groups.items()}
+    out = {m: path(mask, 1, 0.5, 6) for m, mask in shared(groups).items()}
     alpha = silhouette_alpha(grey)
     save_grey(grey, alpha, IMG / f'{FILES[name]}-striato.png')
     # The fibres: the muscles brightened so that their middle grey is white, alone; multiplied onto the colour they keep the

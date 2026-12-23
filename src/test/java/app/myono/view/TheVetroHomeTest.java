@@ -15,17 +15,23 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalTime;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import app.myono.dto.BoxAdvice;
 import app.myono.dto.CatalogExercise.Muscle;
 import app.myono.dto.MemoryEntry;
 import app.myono.dto.PlannedSessionView;
 import app.myono.dto.RecoveryFigure;
 import app.myono.model.BodyArea;
+import app.myono.model.DashboardBox;
 import app.myono.model.MemorySource;
 import app.myono.model.PlannedStatus;
 import app.myono.model.SportType;
@@ -53,8 +59,9 @@ class TheVetroHomeTest {
         when(recovery.of(eq(BodyPages.ATHLETE), anyBoolean(), any(), any(), any(), any())).thenReturn(new RecoveryFigure(false, List.of(
                 new RecoveryFigure.Load(Muscle.QUADRICEPS, .9, Instant.parse("2026-09-28T05:00:00Z"), false),
                 new RecoveryFigure.Load(Muscle.GLUTES, .7, null, true)), List.of(
-                new RecoveryFigure.Sore(BodyArea.SHOULDER, BodyArea.Side.RIGHT, 3, false),
-                new RecoveryFigure.Sore(BodyArea.ANKLE_FOOT, BodyArea.Side.LEFT, 0, true))));
+                new RecoveryFigure.Sore(BodyArea.SHOULDER, BodyArea.Side.RIGHT, 3, false, false),
+                new RecoveryFigure.Sore(BodyArea.ANKLE_FOOT, BodyArea.Side.LEFT, 0, true, false),
+                new RecoveryFigure.Sore(BodyArea.SHOULDER, BodyArea.Side.RIGHT, 0, true, true))));
         when(pages.memory.listAll(BodyPages.ATHLETE)).thenReturn(List.of(habit("Dormi meglio se ti alleni la mattina", 1),
                 habit("Il ginocchio dà fastidio dopo 12 km", 2), habit("Recuperi prima se mangi subito", 3), habit("Quarta", 4)));
     }
@@ -111,7 +118,7 @@ class TheVetroHomeTest {
                 .contains("data-tappable");
         assertThat(TemplatePages.element(recoveryCard, "class=\"recovery-list\"")).startsWith("<details")
                 .contains("Gambe ancora cariche").contains("pronti lun 7:00").contains("DOMS oggi").contains("Spalla dx · dolore 3")
-                .contains("Caviglia o piede sx");
+                .contains("Caviglia o piede sx").contains("Clavicola dx · infortunio");
         String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
         assertThat(js).contains("[data-recovery-open]").contains(".recovery-list");
     }
@@ -133,6 +140,43 @@ class TheVetroHomeTest {
 
         pages.controller.setRecovery(null);
         assertThat(pages.render(VETRO)).contains("has-no-figure").doesNotContain("recovery-figures");
+    }
+
+    /** «Chiedi a myono sopra al box myono dice» (Luca, 23/12), whatever the box holds: a comment, a wait, nothing before the check-up. */
+    @Test
+    @DisplayName("la riga per chiedere è una sola: in Vetro sopra a quello che dice Myono, in Bento sotto")
+    void theLineToAskComesFirst() throws Exception {
+        BoxAdvice written = new BoxAdvice("<p>Oggi resta senza seduta.</p>", BodyPages.NOW.moment().toInstant(), BodyPages.NOW.today(), false, 1, "oggi");
+        Map<String, Runnable> states = new LinkedHashMap<>();
+        states.put("niente di scritto", () -> { });
+        states.put("in attesa", () -> when(pages.comments.needingAdvice(eq(BodyPages.ATHLETE), any(), any(), any(), any()))
+                .thenReturn(Set.of(DashboardBox.LOAD)));
+        states.put("con il commento", () -> when(pages.comments.stored(eq(BodyPages.ATHLETE), any()))
+                .thenReturn(new EnumMap<>(Map.of(DashboardBox.LOAD, written))));
+        states.put("prima del check-up", () -> when(pages.comments.awaitsTheCheckUp(eq(BodyPages.ATHLETE), any(), any())).thenReturn(true));
+
+        for (var state : states.entrySet()) {
+            state.getValue().run();
+            for (String style : List.of("galassia", "bento")) {
+                String home = pages.render(Map.of("style", style));
+                int box = Math.max(home.indexOf("id=\"comment-load\""), home.indexOf("readiness-fallback"));
+                assertThat(home.split("class=\"box-chat-ask\"", -1)).as(state.getKey() + ", " + style).hasSize(2);
+                assertThat(box).as(state.getKey() + ", " + style).isPositive();
+                assertThat(home.indexOf("class=\"box-chat-ask\"") < box).as(state.getKey() + ", " + style).isEqualTo("galassia".equals(style));
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("il commento che arriva da solo in Vetro non porta una seconda riga per chiedere")
+    void theCommentThatArrivesHasNoLine() {
+        Map<String, Object> model = new HashMap<>(Map.of("box", DashboardBox.LOAD, "boxCommentPending", false, "boxAdvice",
+                new BoxAdvice("<p>Oggi resta senza seduta.</p>", BodyPages.NOW.moment().toInstant(), BodyPages.NOW.today(), false, 1, "oggi")));
+        model.put("when", new AvailableInTheAppTest.Clock(BodyPages.NOW.moment().getZone()));
+        assertThat(TemplatePages.view("fragments/box-comment :: comment", model)).contains("class=\"box-chat-ask\"");
+        model.put("style", "galassia");
+        assertThat(TemplatePages.view("fragments/box-comment :: comment", model)).contains("Oggi resta senza seduta.")
+                .doesNotContain("class=\"box-chat-ask\"");
     }
 
     @Test

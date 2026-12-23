@@ -164,7 +164,7 @@ class TheConditionSeesWhatTheLoadCannotTest {
      * frase e il consiglio non sono più quelli di chi è pronto.
      */
     @Test
-    @DisplayName("un dolore forte aperto: a 90 l'anello non è «pronto a spingere», al più «buona condizione»")
+    @DisplayName("un dolore forte aperto: a 90 la condizione non è «Ottima», al più «Buona»")
     void aStrongPainIsNeverReady() {
         // Con il polpaccio a 6 il dolore toglie 18: da 100 a 82, ancora nella fascia di chi è pronto, e la parola non lo dice.
         DashboardSummary hurting = rested(new ConditionToday(List.of(Reason.PAIN_STRONG), Set.of(), null, true, 6));

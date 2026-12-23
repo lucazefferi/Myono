@@ -71,10 +71,10 @@ entra nella regola di quella misura. Solo fra quelle carte (`TheDisciplineIsBigT
 (`ComingUp.order`): in cima la cosa più vicina, sotto quella dopo, test o sedute, e nient'altro - Luca: *«i
 test devono valere come un allenamento normale»*.
 
-**E il puntino della condizione** (14/11, Luca: *«Pallino della condizione varia da verde blu giallo arancio rosso per valore a
-decrescere»*): davanti alla parola sotto l'anello, un colore per fascia dai gettoni `--condition-*` di `:root`, fissi in ogni
-tavolozza; la fascia la scrive il server sulla parola (`is-ready`, `is-good`…). Una fascia nuova prende un gettone suo
-(`TheConditionWordHasItsDotTest`).
+**E la condizione si scrive «CONDIZIONE: OTTIMA»** (23/12, Luca: *«sarà scritta CONDIZIONE: e le fasce con colore corrispondente»*): una
+riga sola per i due stili (`readiness-hero :: conditionLine`), la parola nel colore della fascia, dai gettoni `--condition-*` di `:root`,
+fissi in ogni tavolozza; la fascia la scrive il server (`is-ready`, `is-good`…). Una fascia nuova prende un gettone suo e una parola
+sola di nove lettere al massimo (`TheConditionWordHasItsColourTest`).
 
 **Ogni grafico ha i suoi periodi, le medie, la fascia e il dito** (Davide, 22/11, sul peso e sul check-up tutti a punte: *«quando ci
 sono molte variabili [il grafico] non deve essere tutto punte»*, e *«per qualsiasi grafico in app (anche quelli creati da screen o

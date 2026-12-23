@@ -135,8 +135,8 @@ class TheCoachReadsTheScheduleOfTodayTest {
                 Map.of(SessionLoads.Region.UPPER, SessionLoads.Intensity.HEAVY), Map.of(), List.of(), true)));
         OpenInjuries injuries = mock(OpenInjuries.class);
         when(injuries.hurting(ATHLETE, TODAY)).thenReturn(List.of(
-                new OpenInjuries.Hurt(app.myono.model.BodyArea.CALF, app.myono.model.BodyArea.Side.RIGHT, 8, false),
-                new OpenInjuries.Hurt(app.myono.model.BodyArea.KNEE, app.myono.model.BodyArea.Side.LEFT, 0, true)));
+                new OpenInjuries.Hurt(app.myono.model.BodyArea.CALF, app.myono.model.BodyArea.Side.RIGHT, 8, false, false),
+                new OpenInjuries.Hurt(app.myono.model.BodyArea.KNEE, app.myono.model.BodyArea.Side.LEFT, 0, true, false)));
         scheduled.setHurts(new org.springframework.beans.factory.support.StaticListableBeanFactory(
                 Map.of("injuries", injuries)).getBeanProvider(OpenInjuries.class));
 
