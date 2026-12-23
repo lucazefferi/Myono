@@ -53,8 +53,9 @@
                         </summary>
                         <th:block th:replace="~{fragments/last-session :: sessionBlock}"></th:block>
                     </details>
-                    <!--/* The coach on the newest workout, under its row and outside the fold: what «Valuta» wrote stays in
-                         view with the row closed (01/12: written only when the athlete asks). */-->
+                    <!--/* The coach on the newest workout, under its row: what «Valuta» wrote (01/12: only when the athlete
+                         asks). Since 23/12 it shows with the row open and not closed (app.css, .recent-fold ~ .box-comment);
+                         it stays outside the fold because the answer replaces it by id. */-->
                     <th:block th:if="${row.first()}">
                         <th:block th:replace="~{fragments/box-comment :: forBox('LAST_SESSION')}"></th:block>
                     </th:block>

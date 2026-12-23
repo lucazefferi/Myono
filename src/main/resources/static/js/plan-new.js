@@ -273,7 +273,7 @@
   /*
    * I controlli del server che la pagina fa prima di andare avanti (Luca, 30/11: «Se non completo alcune cose nello step
    * precedente, che sono cose obbligatorie, non posso andare nello step successivo»): le settimane da 1 al tetto, il giorno di
-   * fine entro lo stesso tetto, il giorno di una gara nuova. Senza, si arrivava alla palestra e «Visiona proposta del piano»
+   * fine entro lo stesso tetto, il giorno di una gara nuova, i secondi di un passo fino a 59. Senza, si arrivava alla palestra e «Visiona proposta del piano»
    * riportava al passo 3. Le frasi sono quelle del server (data-plan-said), e il server rifiuta comunque.
    */
   function failsItsCheck(form, field) {
@@ -287,6 +287,10 @@
     if (kind === 'weeks') {
       var n = parseInt(value, 10);
       return !/^[0-9]{1,2}$/.test(value) || n < 1 || n > most;
+    }
+    // The seconds of a pace (23/12, a tester's «5:90»): sixty and more is not a time.
+    if (kind === 'seconds') {
+      return value !== '' && (!/^[0-9]{1,2}$/.test(value) || parseInt(value, 10) > 59);
     }
     if (kind === 'until') {
       var until = dayOf(value);

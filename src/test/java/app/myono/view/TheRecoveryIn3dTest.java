@@ -182,6 +182,27 @@ class TheRecoveryIn3dTest {
         assertThat(script).contains("getContext('webgl2'").contains(".catch(function () {");
     }
 
+    /**
+     * Luca's recording of v1.33.7 on the iPhone (23/12): the body turned for the time of the press beat and let go. «Una volta
+     * che l'utente inizia a trascinare la silhouette deve poterla trascinare fin tanto che non stacca il dito», «nel momento
+     * che stacco il dito si ferma», and of the beat «quell'animazione va tolta».
+     */
+    @Test
+    @DisplayName("il corpo segue il dito finché non si stacca e si ferma con lui, senza il battito del tocco")
+    void theBodyFollowsTheFingerUntilItLifts() throws Exception {
+        String script = Files.readString(RESOURCES.resolve("static/js/recovery-3d.js"), StandardCharsets.UTF_8);
+        assertThat(script).as("the finger is followed with touch events, and the page is held still under a turn")
+                .contains("canvas.addEventListener('touchmove'").contains("{ passive: false }")
+                .contains("if (event.cancelable) event.preventDefault();")
+                .contains("if (event.pointerType === 'touch') return;");
+        assertThat(script).as("no push kept after the lift").doesNotContain("speed");
+
+        String css = Files.readString(RESOURCES.resolve("static/css/app.css"), StandardCharsets.UTF_8);
+        assertThat(css).contains("\n.recovery-3d canvas { touch-action: pan-y; }");
+        assertThat(Files.readString(RESOURCES.resolve("static/js/app.js"), StandardCharsets.UTF_8))
+                .as("the tap still ticks, the body does not shrink").containsPattern("var NEVER_MOVES = '[^']*\\.recovery-3d'");
+    }
+
     @Test
     @DisplayName("il 3D prende il posto della sagoma piatta solo quando è acceso, e non sposta la carta")
     void theStageTakesTheFlatOnesPlace() throws Exception {
