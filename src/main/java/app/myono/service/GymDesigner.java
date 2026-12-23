@@ -311,8 +311,7 @@ public class GymDesigner {
             if (!brief.onlyPicked()) {
                 reading = check.withNamed(reading, named, allowed);
             }
-            reading = reading.in(new GymCardCheck.WeekRules(sports.stream().anyMatch(GymMethod.OF_THE_LEGS::contains),
-                    method.repeats()));
+            reading = reading.in(new GymCardCheck.WeekRules(sports.stream().anyMatch(GymMethod.OF_THE_LEGS::contains)));
         }
         // Meno schede di quelle chieste non sono una proposta: quattro sedute con tre schede lasciano un giorno vuoto.
         if (reading == null || reading.sheets().size() != brief.cards()) {
@@ -482,12 +481,12 @@ public class GymDesigner {
 
     /** What the first step reads in the athlete's words, for the whole week: the calls after it leave it out. */
     private static final List<String> READ_FROM_THE_WORDS =
-            List.of("unwanted", "wanted", "zones", "asked", "opens", "closed", "times", "different");
+            List.of("unwanted", "wanted", "zones", "asked", "opens", "closed", "times");
 
     /** The same fields in the shape of the answer, empty: one text for the three answers that carry them. */
     private static final String READ_FROM_THE_WORDS_JSON = """
             "unwanted":[],"wanted":[],"zones":[],"asked":{"sets":[],"everySets":null,"restMin":null,"restMax":null},
-             "opens":[],"closed":[],"times":[],"different":false}""";
+             "opens":[],"closed":[],"times":[]}""";
 
     // ---------- le schede in parallelo ----------
 
@@ -583,7 +582,7 @@ public class GymDesigner {
                 + " (rules 2 and 3), in \"trains\" what it trains and how, in one sentence, and in \"exercises\" the catalogue"
                 + " ids of ITS exercises, in the order they are done, as many as the rules say for this athlete and this time."
                 + " Choose them looking at the week as a whole: what the athlete asked first (rules 7 to 7i); every muscle group"
-                + " trained; pulling at least as much as pushing; no exercise in two cards unless repeating it is the purpose;"
+                + " trained; pulling at least as much as pushing; no exercise in two cards (rule 7h);"
                 + " the legs in at most two cards when they also run or ride. Put in each card's \"wanted\" the ids of the"
                 + " exercises the athlete asked for that are in it. Do not write sets, repetitions or notes yet.\n"
                 + "ANSWER WITH THIS JSON AND NOTHING ELSE, exactly " + count + " cards in the order they are trained:\n"
@@ -918,11 +917,12 @@ public class GymDesigner {
             {"cards":[{"name":"Spinta","day":"MONDAY","why":"...","exercises":[
                {"id":"Barbell_Bench_Press_-_Medium_Grip","sets":4,"reps":"6-10","rest":150,"rir":2,"note":"..."}]}],
              "unwanted":[],"wanted":[],"zones":[],"asked":{"sets":[],"everySets":null,"restMin":null,"restMax":null},
-             "opens":[],"closed":[],"times":[],"different":false}
+             "opens":[],"closed":[],"times":[]}
 
             1. CARDS. Exactly as many as the athlete asked, in the order they are trained in the week.
             2. "name": short, what the card trains - "Spinta", "Gambe e core", "Total body A". Never "Giorno 1".
-               The name is true: a card called "Braccia" trains arms.
+               The name is true: a card called "Braccia" trains arms. Never the same name for two cards: say what each
+               one trains more ("Spinta e tricipiti", "Dorso e bicipiti", not "Parte alta" twice).
             3. "day": the weekday for that card, in English capitals (MONDAY...SUNDAY), one different day per card,
                chosen from the week you are given: not on their rest days when another day is free, not the day before
                a hard session unless the card is light on the legs, and with a day between two gym sessions when the
@@ -982,10 +982,14 @@ public class GymDesigner {
                exercise trains those parts in any card, not even in a full-body or complete one: the server takes it out. An
                exercise they just name ("voglio la panca") closes nothing.
             7g. "times": one entry {"id":"...","times":1} for each exercise they say how many times a week they want ("una
-               volta alla settimana stacchi" is 1, "panca due volte" is 2). It is in that many cards. The legs count too:
+               volta alla settimana stacchi" is 1, "panca due volte" is 2, "in ogni scheda" is as many as the cards). It is
+               in that many cards; one with no number is in ONE card. The legs count too:
                "gambe una volta a settimana" is {"id":"LEGS","times":1}, and they are in that many cards, no more.
-            7h. "different": true when they want the cards different from each other ("tre schede tutte diverse"): then no
-               exercise is in two cards, but one they ask for more than once.
+            7h. VARIETY, always, also when they do not ask for it: no exercise is in two cards of the week. The second card for
+               the same muscles trains them with OTHER exercises - another row, another press, another curl, another
+               pushdown, another exercise for the core - and with another tool where there is one (dumbbells, cables, machine,
+               barbell). When they name a kind of exercise ("bicipiti con i manubri", "alzate ai cavi"), each card has a
+               different one of that kind. The server changes every repeat.
             7i. "COMPLETE" ("schede complete", "tutti i distretti muscolari") is every muscle group of the week, biceps,
                triceps, side of the shoulders and core included, also for who trains another sport - and the parts in "closed"
                only with the exercises they named.
@@ -993,8 +997,8 @@ public class GymDesigner {
             9. Names, notes and "why" in the athlete's language. Ids stay as they are.
             10. Before answering, check: every id is in the catalogue; every exercise in "wanted" is in a card; with
                 "zones", every exercise trains one of them; the numbers in "asked" are in the cards; every card starts as
-                "opens" says, and nothing else trains a part in "closed"; no exercise is in two cards unless it is the
-                purpose; the legs are in at most two cards when they also run or ride, unless they said how many; no card
+                "opens" says, and nothing else trains a part in "closed"; no exercise is in two cards, but one they asked for
+                more than once; the legs are in at most two cards when they also run or ride, unless they said how many; no card
                 contradicts what the athlete asked; the fundamentals are there unless the athlete listed the exercises
                 they want or limited the parts of the body; pushing and pulling are balanced over the week; each card
                 fits its time.

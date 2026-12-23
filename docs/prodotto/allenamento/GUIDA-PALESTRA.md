@@ -463,7 +463,7 @@ Regola C di Davide: in una palestra che li ha, l'esercizio principale di ogni sc
 4. **I record:** la variante che l'atleta fa già e che serve l'obiettivo; mai una versione scarica di un movimento che fa con il peso; mai una variante leggera per chi solleva pesante (regola C, E).
 5. **L'obiettivo:** gli esercizi del suo sport (§9.7-9.9), il gruppo che vuole sviluppare in testa alla scheda.
 6. **Il caricabile:** un complementare si carica in modo che conti.
-7. **Varietà nella settimana:** nessun esercizio in due schede, salvo che la ripetizione sia lo scopo (principianti, rientro: le stesse cinque o sei basi in ogni seduta).
+7. **Varietà nella settimana:** nessun esercizio in due schede, per nessuno (Luca, 23/12: *«Esercizi diversi di default»*), tranne un'alzata che l'atleta vuole più volte. Il principiante e chi rientra ritrovano gli stessi movimenti, ognuno con una variante facile diversa.
 
 ### 7.4 Ordine dentro la scheda
 1. **Esplosivi** (se ci sono): salti, lanci, olimpici, a sistema nervoso fresco.
@@ -611,7 +611,7 @@ Se l'atleta ha chiesto una divisione, si usa quella; se i suoi giorni non la reg
 
 ### 9.11 Principianti
 - **ACSM 2009:** 2-3 sedute full body, 1-3 serie da 8-12 ripetizioni al 60-70%, multiarticolari e monoarticolari, macchine e pesi liberi.
-- **Regole di Davide:** 3 × 10 sui principali e 2 × 12 sugli altri; al più 6 esercizi; le stesse cinque o sei basi in ogni seduta, circa dieci esercizi diversi nella settimana; una nota tecnica per ogni esercizio; prima le versioni a due gambe e le macchine.
+- **Regole di Davide:** 3 × 10 sui principali e 2 × 12 sugli altri; al più 6 esercizi; gli stessi movimenti in ogni seduta, dal 23/12 con un esercizio diverso per scheda (prima: le stesse cinque o sei basi, circa dieci esercizi nella settimana; Luca: *«Esercizi diversi di default»*); una nota tecnica per ogni esercizio; prima le versioni a due gambe e le macchine.
 - **Progressione:** di seduta in seduta, finché dura (§11.4).
 
 ### 9.12 Salute generale
@@ -1044,7 +1044,7 @@ L'1RM misurato così è molto ripetibile (Grgic 2020). Vale per L3+ su alzate es
 | Hyrox | 1-2 fondamentali · slitta o trasporto · affondi caricati · wall ball o ergometro · presa |
 | Over 60 | Hinge o ponte a due gambe · squat guidato · spinta · trazione · trasporto · equilibrio sorretto |
 
-**Passo 6 — Esercizi.** Per ogni spazio un id dal catalogo permesso, con i criteri del §7.3: richiesta, livello e tecnica, record, obiettivo, caricabilità. Nessun esercizio in due schede, salvo principianti e rientro.
+**Passo 6 — Esercizi.** Per ogni spazio un id dal catalogo permesso, con i criteri del §7.3: richiesta, livello e tecnica, record, obiettivo, caricabilità. Nessun esercizio in due schede, se l'atleta non lo vuole più volte.
 
 **Passo 7 — Ordine.** §7.4.
 
@@ -1137,7 +1137,7 @@ Il conto dei minuti dell'esempio: 8 + (660 + 660 + 460 + 390 + 280 + 390 + 200) 
 | 6 | Corpo libero con un massimo noto | Ogni serie ≤ ⅔ del massimo, ≥ 120" di recupero | Il modello |
 | 7 | Schemi | ≤ 2 dello stesso schema e non con lo stesso attrezzo; mai due varianti dello stesso esercizio di fila; ≤ 2 hinge | Il modello; il server rifiuta il terzo dello stesso schema |
 | 8 | Completezza | Full body: squat o pressa, spinta, trazione, hinge o ponte, core; scheda delle gambe: squat o pressa e un secondo esercizio per i quadricipiti | Il modello |
-| 9 | Settimana | Ogni grande gruppo allenato; trazioni ≥ spinte, orizzontali e verticali presenti; nessun esercizio in due schede, salvo principianti e rientro; con uno sport delle gambe, le gambe in al più due schede | Il modello; il server cambia l'esercizio ripetuto e rifiuta le gambe nella terza scheda |
+| 9 | Settimana | Ogni grande gruppo allenato; trazioni ≥ spinte, orizzontali e verticali presenti; nessun esercizio in due schede; con uno sport delle gambe, le gambe in al più due schede | Il modello; il server cambia l'esercizio ripetuto e rifiuta le gambe nella terza scheda |
 | 10 | Volume | Fasce della regola E; priorità dell'atleta 12-16 serie dirette e in testa a due schede | Il modello |
 | 11 | Altro sport | Il giorno prima di una seduta dura niente per i muscoli che usa; nessuna alzata pesante per la colonna in due giorni di fila | Il modello |
 | 12 | Tempo | Entro 5' dei minuti chiesti | Il modello; il server taglia gli ultimi esercizi oltre il 20% in più |

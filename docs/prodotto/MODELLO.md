@@ -1505,13 +1505,14 @@ sceglie lo scheletro, guardandole tutte. Il modello dice anche cosa ha letto del
 | `opens` | con cosa si apre ogni scheda («all'inizio l'addome») | porta in testa l'esercizio che c'è, o ne mette uno di tecnica facile |
 | `closed` | la zona che ha solo gli esercizi nominati («per le gambe stacchi e leg curl») | fa cambiare ogni altro esercizio di quella zona; senza nessun esercizio chiesto per la zona non vale |
 | `times` | quante volte a settimana un esercizio, o le gambe | l'esercizio è in tante schede; le gambe in non di più |
-| `different` | «tutte diverse» | nessun esercizio in due schede, nemmeno per un principiante |
 
 Da solo tiene altre due regole: **le gambe in al più due schede** per chi fa anche corsa, trail, bici, Hyrox o OCR
 (`GymCardCheck.MOST_LEG_CARDS`; restano dove il lavoro è di più, e gli esercizi di gambe che l'atleta ha chiesto non si toccano), e
-**nessun esercizio in due schede**, tranne con i metodi che ripetono di proposito (`GymMethod.repeats`) o se l'ha chiesto l'atleta. Un
-esercizio ripetuto non fa partire una chiamata da solo: quello che il modello lascia uguale lo cambia il server con uno vicino, con gli
-stessi numeri, e non esce mai dalla scheda.
+**nessun esercizio in due schede**, per tutti e senza chiederlo (Luca, 23/12: *«Esercizi diversi di default»*): anche un esercizio
+nominato sta in una scheda sola, e torna solo quante volte ha detto l'atleta (`times`). Un esercizio ripetuto non fa partire una chiamata
+da solo: quello che il modello lascia uguale lo cambia il server con uno vicino (stesso movimento, stessi muscoli e nessuno in più, stesso
+capo della spalla, un altro attrezzo), con gli stessi numeri, e non esce mai dalla scheda. Due schede con lo stesso nome prendono una
+lettera, «Parte alta A» e «Parte alta B».
 
 **Nessuna scheda di ripiego.** Se il modello è spento, non risponde, rifiuta, o le interazioni sono finite, la pagina lo
 dice e l'atleta riprova (`plan.write.error.*`): la scheda di Java di prima era la scheda che non piaceva, e tenerla viva
