@@ -793,6 +793,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 (21) — Le barre di avanzamento sono onde fin dove sono cariche, sette gobbe su una barra piena
 - 2026-12-10 (2) — Il promemoria del piano alimentare si apre: i piatti del prossimo pasto, poi «Il tuo piano di oggi»; il piano lascia «Dettagli alimentazione»
 - 2026-12-10 (11) — Il box dell'alimentazione: un numero apre lo storico; Galleria e File si aprono sopra l'inquadratura e la stima parte da sola
+- 2026-12-23 (5) — Galleria e File della fotocamera del pasto sono il campo del telefono, sotto al dito
 - 2026-12-10 (12) — Una foto che non mostra un pasto non si stima: il modello dice cosa vede, e il server rifiuta schermate, menu ed elenchi
 - 2026-12-14 (8) — Lo scontrino di un ordine torna a essere un pasto, e si stima
 - 2026-11-30 (9) — L'indolenzimento e il posto di un dolore già detto non sono una diagnosi: il commento di «Oggi» non viene più scartato
@@ -64328,3 +64329,25 @@ altezza» di Instagram del 02/11. Salgono con lei i Comandi Rapidi, «Ti ascolto
 e tre dolori, con l'elenco aperto e chiuso; e in Bento. Prove: `TheConditionWordHasItsColourTest` (era `TheConditionWordHasItsDotTest`),
 `TheLightUnderTheDotsTest`, `RecoveryFigureTest`, `MuscleRecoveryTest`, `EveryCoachKnowsTheInjuriesTest`, `TheMuscleMapIsLucasDrawingTest`,
 `TheBarShrinksWhenScrollingTest`, `TheVetroHomeTest`.
+
+## 2026-12-23 (5) — Galleria e File della fotocamera del pasto sono il campo del telefono, sotto al dito
+
+Luca, dall'app su iPhone, con i due bottoni cerchiati: *«Non funzionano più»*. L'inquadratura si apriva, Galleria e File non aprivano niente.
+
+**Cosa facevano.** Dal 10/12 un bottone passava il tocco a uno script, e lo script cliccava un campo dei file nascosto, di un pixel. Sul
+computer funziona, anche con un dito vero e simulando le due app; sull'iPhone no, e da qui l'iPhone non si può provare: **la causa precisa
+non è stata vista**. Si toglie quello che lo rendeva fragile, cioè il passaggio dallo script e il campo di un pixel.
+
+**Adesso** ogni bottone è il campo stesso, trasparente e grande quanto la tessera: il tocco arriva al telefono senza passare da noi, come
+nei referti e nella chat, da dove questo difetto non è mai stato segnalato. Il resto non cambia: il menu del telefono sopra l'inquadratura, le foto nel
+campo del pasto, la stima che parte da sola. Dove il telefono non lascia scrivere i file di un campo, la macchina fotografica resta al
+selettore di sempre invece di aprire un'inquadratura da cui non si esce con una foto.
+
+**E «Al massimo 4 foto per volta» si legge.** Con troppe foto la frase finiva dietro l'inquadratura, e sembrava che non fosse successo
+niente. Ora sta sopra, al posto di «Inquadra tutto il piatto».
+
+**Se torna a non aprirsi**, la prova da fare è chiudere l'app e riaprirla: se dopo funziona, è il telefono che crede ancora aperto un menu
+di prima, e la correzione è nell'app nativa, non nella pagina.
+
+**Come è stato provato.** Con un dito vero sull'icona e sulla scritta, nei due stili e simulando iPhone e Android: si apre ogni volta; con
+cinque foto si legge il rifiuto, con due il foglio si chiude e la stima parte. Prove: `TheMealCameraTest`, `EveryFileChooserHasItsMostTest`.
