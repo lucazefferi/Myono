@@ -2,8 +2,7 @@
   The field of dots (22/12, Luca, on a recording of a placeholder he liked: «inserire questo effetto dentro al cerchio
   condizione, con colori che variano e sfumano in intensità, posizione, gradiente tra accento e dettaglio», then «stesso
   effetto anche dentro cerchio col +»): a fine grid of dots that only shows where a soft light passes, and the light
-  wanders and changes between the two colours of the palette. Three lights, each an element of its own moved whole with
-  transform and opacity (NoDrawingAnimatesInsideTest), behind a mask of dots that stays still (app.css, «THE FIELD OF
-  DOTS»). Only Vetro draws it, inside whatever holds it: the holder gives the shape.
+  wanders and changes between the two colours of the palette. The light is a small bitmap (js/dot-field.js) behind a mask of
+  dots that stays still (app.css, «the field of dots»). Only Vetro draws it, inside whatever holds it: the holder gives the shape.
 */-->
-<span th:fragment="field" class="dot-field only-vetro" aria-hidden="true"><i></i><i></i><i></i></span>
+<span th:fragment="field" class="dot-field only-vetro" aria-hidden="true"><canvas class="dot-light"></canvas></span>

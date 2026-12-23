@@ -545,10 +545,10 @@
      selettori della testata), e le pastiglie di scelta, che non sono comandi (src/main/resources/CLAUDE.md). */
   --r-button: 12px;
   --bar-h: 70px;
-  /* Quanto sta la barra in basso dal fondo dello schermo (02/11, Luca: «mettila alla stessa identica altezza» della barra di
-     Instagram, misurata su una cattura di iPhone 17: 21 punti dal fondo, cioe' 13 dentro la zona sicura da 34). Senza zona
-     sicura (un browser sul computer, un Android con i tasti) otto punti. */
-  --barra-giu: max(8px, calc(env(safe-area-inset-bottom, 0px) - 13px));
+  /* How far the bottom bar is from the end of the screen: the whole safe area, 34 points on an iPhone, and 16, the margin of
+     its sides, where there is none. From 02/11 it entered 13 of those points to be as low as Instagram's, eight above the bar
+     of the phone: Luca, 23/12, «Alza la barra dal fondo perché è troppo attaccata». */
+  --barra-giu: max(16px, env(safe-area-inset-bottom, 0px));
   /*
     I due caratteri, con un nome ciascuno.
 
@@ -965,8 +965,7 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
    apre l'applicazione: quella e' l'anello, subito sotto. Maiuscoletto e spaziatura come le altre
    etichette della pagina, cosi' si legge come un'intestazione e non come una frase. Grigia e non
    nell'accento come nel mock: l'occhiello di una carta qui e' grigio, e un colore che dice
-   "cliccami" su una data che non si clicca le darebbe un significato suo. --mut2, il grigio di
-   .gauge-caption: era `var(--muted)`, un gettone che non esiste, e una `var()` senza ripiego su una
+   "cliccami" su una data che non si clicca le darebbe un significato suo. --mut2: era `var(--muted)`, un gettone che non esiste, e una `var()` senza ripiego su una
    proprieta' ereditata vale `inherit` - la data usciva bianca come il saluto (verifiche del 26/09). */
 .greet-today {
   margin: 0 0 4px;
@@ -5134,7 +5133,7 @@ fieldset.pain-rating {
      (999) cut the corners of two lines of text (critica della pagina, E1). */
   border-radius: 24px;
   background: var(--panel);
-  scroll-margin-bottom: calc(var(--bar-h) + 24px);
+  scroll-margin-bottom: calc(var(--barra-giu) + var(--bar-h) + 8px);
 }
 /* Tutta la prima riga per se': e' il pezzo che si legge mentre si scrive. */
 .chat-form #chat-input,
@@ -6783,10 +6782,8 @@ html.keyboard-open .actions-bar { visibility: hidden; }
   position: fixed;
   left: 0;
   right: 0;
-  /* All'altezza della barra di Instagram (--barra-giu, 02/11): 21 punti dal fondo su iPhone 17. Prima era otto punti sopra
-     la zona sicura (Luca: «Sposta barra un pelo più in basso [...] occhio che non sia troppo bassa rischiando di triggerare
-     chiusura schede di iOS»), poi «mettila alla stessa identica altezza» di Instagram, che entra di 13 punti nella zona
-     sicura e lascia gli altri 21 alla barretta del gesto. */
+  /* Just above the safe area (--barra-giu): out of the gesture of the phone too («occhio che non sia troppo bassa rischiando di
+     triggerare chiusura schede di iOS», Luca). */
   bottom: calc(var(--barra-giu) + var(--viewport-bottom, 0px));
   z-index: 30;
   /* Larga quanto la pagina meno ventidue punti per lato, e non di piu' di 460: sul telefono e' quasi tutta la larghezza, su
@@ -8274,33 +8271,25 @@ body button.gauge-open:active { box-shadow: none; }
   color: var(--accent-text);
 }
 .gauge-outof { font-size: 17px; font-weight: 400; color: var(--mut); }
-/* What the ring measures, under the ring. Quieter than the state below it: it names the
-   measurement once and should not compete with the reading, which is the part that changes. */
-.gauge-caption {
-  margin: 0;
-  font-family: var(--cond);
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 2.4px;
-  text-transform: uppercase;
-  color: var(--mut2);
-}
 
-/* The reading, and the word the card is about: bigger than the caption over it (mock 01 makes it
-   the card's title), still condensed and in capitals. Measured, not guessed: beside a 156-point
-   ring on a 360-point phone the column is 122 points, and "ATTENZIONE" with its "?" fits at 14
-   with a third of a point of spacing - at 20 it ran 47 points past the card, at
-   15 still 7. "DATI ASSENTI" goes on two lines, which is why it is not a single-line label. */
+/* «CONDIZIONE: OTTIMA» (Luca, 23/12): one line in small capitals, the word in the colour of its band, the same in every palette. */
 .gauge-state {
   margin: 0;
-  font-family: var(--cond);
-  font-size: 14px;
-  font-weight: 400;
-  letter-spacing: .3px;
-  line-height: 1.15;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 1.2px;
+  text-align: center;
   text-transform: uppercase;
-  color: var(--ink);
+  white-space: nowrap;
+  color: var(--mut);
 }
+.gauge-state b { font-weight: 500; color: var(--band); }
+.gauge-state.is-ready { --band: var(--condition-ready); }
+.gauge-state.is-good { --band: var(--condition-good); }
+.gauge-state.is-caution { --band: var(--condition-caution); }
+.gauge-state.is-easeOff { --band: var(--condition-ease-off); }
+.gauge-state.is-rest { --band: var(--condition-rest); }
+.gauge-state.is-unknown { --band: var(--condition-unknown); }
 
 /* ---------- section explainers ---------- */
 /*
@@ -11819,9 +11808,8 @@ body.is-dragging-session * {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  /* Appena sopra la barra in basso (Davide, 20/11: «deve essere più bassa, vicino alla barra comandi»): lo stesso fondo della
-     barra (--barra-giu) più la sua altezza e otto punti d'aria. Prima contava la zona sicura intera più trenta, e su iPhone
-     restavano quaranta punti vuoti fra le due. */
+  /* Just above the bottom bar (Davide, 20/11: «deve essere più bassa, vicino alla barra comandi»): the bar's own bottom
+     (--barra-giu), its height and eight points of air, so that the two move together. */
   bottom: calc(var(--barra-giu) + var(--viewport-bottom, 0px) + var(--bar-h) + 8px);
   z-index: 7;
   display: flex;
@@ -19060,18 +19048,9 @@ label.error-page-menu {
 .condition-card .gauge-hero { width: min(150px, 38vw); height: min(150px, 38vw); }
 .condition-card .gauge-hero .gauge-score { font-size: clamp(30px, 9vw, 38px); }
 .condition-card .gauge-hero .gauge-outof { font-size: 13px; }
-/* Le parole dell'anello si dispongono da sole nella tessera: la parola che dice cosa misura in alto a sinistra,
-   come l'etichetta di ogni altra tessera; l'anello al centro dello spazio che resta; lo stato e la porta del
-   check-up in basso. */
+/* The words of the ring take their own places in the tile: the ring in the middle of what is left, the condition and the door of
+   the check-up below. */
 .readiness-left .readiness-text { display: contents; }
-.readiness-left .gauge-caption {
-  order: -1;
-  align-self: flex-start;
-  margin: 0 0 4px 4px;
-  font-size: 9.5px;
-  letter-spacing: .8px;
-  white-space: nowrap;
-}
 .readiness-left .gauge-hero { margin: auto 0; }
 .readiness-left .checkin-door { margin-top: 8px; align-self: stretch; }
 /* LA PORTA DEL CHECK-UP E' UNA TESSERA (Luca, 12/11: «Check up da fare così non mi piace rendilo una card con spessore»), con
@@ -19108,31 +19087,9 @@ label.error-page-menu {
 }
 .checkin-door-word { font-size: 19px; line-height: 1.1; color: var(--accent-text); }
 .checkin-state.is-done .checkin-door-word { color: var(--accent-2-text); }
-/* LA PAROLA DELLO STATO, DAL 14/11 (Luca, su «PRONTO A SPINGERE» in maiuscolo a capo: «scritto così è brutto trova uno stile più
-   bello e adatto alla home (sia tema galassia che bento, anche uguali)», mock A): la frase com'e' scritta, in minuscolo e
-   centrata, con davanti un puntino nel colore della fascia (i gettoni --condition-*, sopra in :root). Le parole lunghe
-   («Consigliato il riposo») vanno su due righe pari (balance). Il «?» va nell'angolo in alto a destra della tessera, come
-   nelle tessere accanto: e' il summary intero, 44 per 44, come il «?» delle testate; il segno disegnato sta a 8 punti
-   dall'angolo, e il bersaglio si stende verso la tessera. */
-/* Alta quanto la sua riga, dal 06/12: fino ad allora quanto il summary che la portava fino al 14/11 (44, piu' gli 8 e i 4 sopra),
-   perche' la fila non si accorciasse. Quei trenta punti li prende l'anello, piu' grande (sopra, Luca: «Dai meno margine superiore
-   e inferiore alla scritta buona condizione»). */
-.readiness-left .gauge-state { margin-top: 0; padding-top: 0; min-height: 0; font-family: var(--sans); font-size: 15px; font-weight: 400; letter-spacing: 0;
-  line-height: 1.2; text-transform: none; text-align: center; text-wrap: balance; }
-.readiness-left .gauge-state::before { content: ""; display: inline-block; vertical-align: .12em; width: 8px; height: 8px;
-  margin-right: 8px; border-radius: 50%; }
-.readiness-left .gauge-state.is-ready::before { background: var(--condition-ready); }
-.readiness-left .gauge-state.is-good::before { background: var(--condition-good); }
-.readiness-left .gauge-state.is-caution::before { background: var(--condition-caution); }
-.readiness-left .gauge-state.is-easeOff::before { background: var(--condition-ease-off); }
-.readiness-left .gauge-state.is-rest::before { background: var(--condition-rest); }
-.readiness-left .gauge-state.is-unknown::before { background: var(--condition-unknown); }
 .readiness-left .readiness-state > summary { position: absolute; top: 0; right: 0; width: 44px; height: 44px; min-height: 44px;
   margin: 0; padding: 8px; justify-content: flex-end; align-items: flex-start; }
 .readiness-left .readiness-state .explain-mark { width: 16px; height: 16px; font-size: 11px; }
-/* A 360 il «?» toccava la fine di «CONDIZIONE FISICA» (misurato: zero punti d'aria); la scritta si stringe di un soffio solo li',
-   e restano sette punti. */
-@media (max-width: 374px) { .readiness-left .gauge-caption { letter-spacing: .4px; } }
 
 /* I NUMERI, IN SCHEDE UNA SOPRA L'ALTRA: la colonna e' stretta (134 punti a 360), quindi niente
    griglia a colonne e niente subgrid - le righe condivise servivano ad allineare due schede
@@ -22755,21 +22712,6 @@ details.plan-create-exercise-card[data-block-kind][open] {
 :root[data-style="bento"] .kcal-ring path { stroke-width: 1.15; }
 :root[data-style="galassia"] .kcal-ring .kcal-reveal,
 :root[data-style="bento"] .kcal-ring .kcal-reveal { stroke-width: 8; }
-/* Il puntino della condizione si accende nel suo colore. */
-:root[data-style="galassia"] .readiness-left .gauge-state::before,
-:root[data-style="bento"] .readiness-left .gauge-state::before { box-shadow: 0 0 4px var(--dot), 0 0 10px var(--dot); }
-:root[data-style="galassia"] .readiness-left .gauge-state,
-:root[data-style="bento"] .readiness-left .gauge-state { --dot: var(--condition-unknown); }
-:root[data-style="galassia"] .readiness-left .gauge-state.is-ready,
-:root[data-style="bento"] .readiness-left .gauge-state.is-ready { --dot: var(--condition-ready); }
-:root[data-style="galassia"] .readiness-left .gauge-state.is-good,
-:root[data-style="bento"] .readiness-left .gauge-state.is-good { --dot: var(--condition-good); }
-:root[data-style="galassia"] .readiness-left .gauge-state.is-caution,
-:root[data-style="bento"] .readiness-left .gauge-state.is-caution { --dot: var(--condition-caution); }
-:root[data-style="galassia"] .readiness-left .gauge-state.is-easeOff,
-:root[data-style="bento"] .readiness-left .gauge-state.is-easeOff { --dot: var(--condition-ease-off); }
-:root[data-style="galassia"] .readiness-left .gauge-state.is-rest,
-:root[data-style="bento"] .readiness-left .gauge-state.is-rest { --dot: var(--condition-rest); }
 /* La foschia al centro, come nel mock: un velo scuro con un soffio dei due colori. Ferma, un fondo e non un'ombra. */
 :root[data-style="galassia"] .gauge-hero::before,
 :root[data-style="bento"] .gauge-hero::before {
@@ -24509,14 +24451,13 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   font-size: 13px;
   line-height: 22px;
 }
-:root[data-style="bento"] .readiness-left::before,
-:root[data-style="bento"] .readiness-left .gauge-caption { display: none; }
+:root[data-style="bento"] .readiness-left::before { display: none; }
 :root[data-style="bento"] .condition-card .gauge-hero { width: 128px; height: 116px; margin: 0; }
 :root[data-style="bento"] .condition-card .gauge-hero > svg { visibility: hidden; }
 :root[data-style="bento"] .condition-card .gauge-hero .gauge-inner { inset: 32px 0 auto; place-items: start center; }
 :root[data-style="bento"] .condition-card .gauge-hero .gauge-score { font-size: 34px; line-height: 44px; letter-spacing: -1px; }
 :root[data-style="bento"] .condition-card .gauge-hero .gauge-outof { font-size: 14px; }
-:root[data-style="bento"] .readiness-left .gauge-state { margin: 0; align-self: end; font-family: var(--sans); font-size: 15px; line-height: 20px; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+:root[data-style="bento"] .readiness-left .gauge-state { align-self: end; font-size: 11px; line-height: 20px; letter-spacing: .4px; }
 /* The check-up is a low card: done, a line with the hour; to do, the command in the accent with the card's edge in it. */
 :root[data-style="bento"] .readiness-left .checkin-door > .checkin-state,
 :root[data-style="bento"] .readiness-left .checkin-door > .checkin-state:not(.is-done) {
@@ -24895,8 +24836,8 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 }
 
 /* ---------- the field of dots ----------
-   A grid of dots that shows only where one of three lights passes (fragments/dot-field.html). The lights move whole, by
-   transform and opacity; the mask stays still. */
+   A grid of dots that shows only where the light under it passes (fragments/dot-field.html). The light is a small bitmap
+   (js/dot-field.js), stretched; the mask stays still. The two colours reach the script as the two of the canvas. */
 .dot-field {
   position: absolute;
   inset: 0;
@@ -24906,33 +24847,7 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   mask: radial-gradient(circle, #000 .6px, transparent 1px) 0 0 / 4px 4px, radial-gradient(circle, #000 .6px, transparent 1px) 2px 2px / 4px 4px;
   pointer-events: none;
 }
-.dot-field > i { position: absolute; inset: -10%; border-radius: 50%; }
-.dot-field > i:nth-child(1) { background: radial-gradient(closest-side, var(--accent), transparent); translate: -28% 18%; }
-.dot-field > i:nth-child(2) { background: radial-gradient(closest-side, var(--accent-2), transparent); translate: 30% -20%; }
-.dot-field > i:nth-child(3) {
-  background: linear-gradient(115deg, transparent 32%, var(--accent) 44%, var(--accent-2) 56%, transparent 68%);
-  opacity: .5;
-}
-@media (prefers-reduced-motion: no-preference) {
-  :root[data-style="galassia"] .dot-field > i:nth-child(1) { animation: dot-light-a 11s ease-in-out infinite alternate; }
-  :root[data-style="galassia"] .dot-field > i:nth-child(2) { animation: dot-light-b 8s ease-in-out infinite alternate; }
-  :root[data-style="galassia"] .dot-field > i:nth-child(3) { animation: dot-light-c 6s ease-in-out infinite; }
-}
-@keyframes dot-light-a {
-  from { transform: translate(-14%, 24%) scale(.8); opacity: .95; }
-  50% { transform: translate(34%, -30%) scale(1.15); opacity: .45; }
-  to { transform: translate(52%, 16%) scale(.9); opacity: .9; }
-}
-@keyframes dot-light-b {
-  from { transform: translate(8%, -12%) scale(.85); opacity: .35; }
-  50% { transform: translate(-42%, 26%) scale(1.1); opacity: 1; }
-  to { transform: translate(-64%, -10%) scale(.8); opacity: .5; }
-}
-@keyframes dot-light-c {
-  from { transform: translateX(-90%); opacity: 0; }
-  50% { opacity: .9; }
-  to { transform: translateX(90%); opacity: 0; }
-}
+.dot-light { display: block; width: 100%; height: 100%; border: 0 solid var(--accent-2); color: var(--accent); }
 
 /* ---------- the bar: two capsules and the «+» ----------
    Luca, 22/12: «Barra in basso così». Three cells a side of a ring in the glass of the capsules, with only the outline and the
@@ -25005,8 +24920,7 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 :root[data-style="galassia"] .actions-toggle:checked ~ .bottom-bar .actions-fab > svg { rotate: 45deg; }
 /* The dots of the ring have no colour of their own here. */
 :root[data-style="galassia"] .actions-fab .dot-field { opacity: .4; }
-:root[data-style="galassia"] .actions-fab .dot-field > i:nth-child(-n + 2) { background: radial-gradient(closest-side, white, transparent); }
-:root[data-style="galassia"] .actions-fab .dot-field > i:nth-child(3) { background: linear-gradient(115deg, transparent 32%, white 50%, transparent 68%); }
+:root[data-style="galassia"] .actions-fab .dot-light { border-color: white; color: white; }
 :root[data-style="galassia"] .actions-toggle:not(:checked) ~ .bottom-bar.is-small {
   --bar-h: 50px;
   --disc: 44px;
@@ -25141,8 +25055,9 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 :root[data-style="galassia"] .menu-panel > .menu-foot { margin-top: auto; padding: 8px; }
 
 /* ---------- the Vetro home (22/12, the approved «Misto» mock) ----------
-   The top card is 468 pixels: today, the dial and the check-up on the left, the silhouette on the right. Under it three tiles,
-   what Myono says and the last observations, each a card of its own on the page: the section that holds them has no face. */
+   The top card is 372 pixels: today, the dial and the check-up on the left, the silhouette on the right. It was 468 until 23/12
+   (Luca: «meno aria verticale tra loro e l'anello, così si accorcia tutta la scheda della condizione»). Under it three tiles, what
+   Myono says and the last observations, each a card of its own on the page: the section that holds them has no face. */
 :root[data-style="galassia"] main[data-home-tab] .home-slide > #sezione-oggi {
   padding: 0;
   border: 0;
@@ -25158,7 +25073,7 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .vetro-hero,
 .vetro-tiles .tile,
 :root[data-style="galassia"] .box-comment .ai-feedback:not(.ai-summary),
-:root[data-style="galassia"] #comment-load .box-chat-ask,
+:root[data-style="galassia"] #sezione-oggi .box-chat-ask,
 :root[data-style="galassia"] #sezione-oggi .memory-last { border: 1px solid var(--glass-rim); background: var(--glass) border-box; box-shadow: none; }
 .vetro-hero {
   background: var(--glass-lit);
@@ -25166,7 +25081,7 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   display: grid;
   grid-template-columns: minmax(0, 52%) minmax(0, 1fr);
   gap: 8px;
-  min-height: 468px;
+  min-height: 372px;
   padding: 16px;
   border-radius: 28px;
   overflow: hidden;
@@ -25233,7 +25148,6 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .vetro-dial-score { color: var(--ink); line-height: 40px; white-space: nowrap; }
 .vetro-dial-score b { font-size: 40px; font-weight: 400; letter-spacing: -1px; }
 .vetro-dial-score i { color: var(--mut); font-size: 13px; font-style: normal; }
-.vetro-dial-name { color: var(--mut); font-size: 10px; line-height: 16px; letter-spacing: 1.6px; text-transform: uppercase; }
 .vetro-dial > .vetro-dial-open { position: absolute; inset: 0; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) {
   .vetro-dial.is-visible .vetro-dial-arc { animation: vetro-dial-draw 2.5s cubic-bezier(.2, .75, .3, 1) both, vetro-dial-lit .4s linear 2.5s backwards; }
@@ -25242,19 +25156,17 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 @keyframes vetro-dial-draw { from { stroke-dashoffset: 383; } }
 @keyframes vetro-dial-lit { from { filter: none; } }
 @keyframes vetro-knob-in { from { opacity: 0; } }
-.vetro-state { --dot: var(--condition-unknown); margin: 16px 0 auto; font-size: 14px; line-height: 20px; letter-spacing: 0; text-transform: none; color: var(--ink); text-align: center; }
-.vetro-state::before { content: ""; display: inline-block; vertical-align: .1em; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--dot); }
-.vetro-state.is-ready { --dot: var(--condition-ready); }
-.vetro-state.is-good { --dot: var(--condition-good); }
-.vetro-state.is-caution { --dot: var(--condition-caution); }
-.vetro-state.is-easeOff { --dot: var(--condition-ease-off); }
-.vetro-state.is-rest { --dot: var(--condition-rest); }
+.vetro-left .gauge-state { margin: 8px 0 auto; }
+@media (max-width: 374px) { .vetro-left .gauge-state { letter-spacing: .6px; } }
 
+/* The check-up in the same voice: what it is, and under it how it stands. */
 .vetro-left .checkin-door { align-self: stretch; }
 .vetro-left .checkin-state {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 32px;
   align-items: center;
+  align-content: center;
+  gap: 0 8px;
   min-height: 48px;
   padding: 0 8px 0 16px;
   border: 1px solid var(--glass-rim);
@@ -25265,9 +25177,8 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   color: var(--ink);
   text-decoration: none;
 }
-.vetro-left .checkin-door-label { grid-column: 1; font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink); }
-.vetro-left .checkin-door-word { display: none; }
-.vetro-left .checkin-door-at { grid-column: 1; color: var(--mut); font-size: 12px; line-height: 16px; }
+.vetro-left .checkin-door-label { grid-column: 1; line-height: 16px; }
+.vetro-left .checkin-door-word { grid-column: 1; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--accent-text); }
 .vetro-left .checkin-door-go {
   grid-column: 2;
   grid-row: 1 / span 2;
@@ -25279,26 +25190,26 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   background: var(--accent);
   color: var(--on-accent-fill);
 }
-.vetro-left .checkin-state:not(.is-done) .checkin-door-go { grid-row: 1; }
 .vetro-left .is-done .checkin-door-go { border: 1px solid color-mix(in srgb, var(--accent-2-text) 60%, transparent); background: color-mix(in srgb, var(--accent-2-text) 20%, transparent); color: var(--accent-2-text); }
 .vetro-left .checkin-door-go .ico { display: block; width: 14px; height: 14px; }
 
 /* The silhouette, front first; the list lies over the left of the card and the body stays in view. */
-.recovery { display: flex; flex-direction: column; align-items: stretch; min-width: 0; margin-right: -8px; padding-top: 16px; }
+.recovery { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; min-width: 0; margin-right: -8px; }
 .recovery-defs { position: absolute; width: 0; height: 0; }
-.recovery-hatch-face { fill: color-mix(in srgb, var(--danger) 40%, transparent); }
+/* Dark between the stripes: over a loaded muscle the red alone was lost in an orange accent. */
+.recovery-hatch-face { fill: rgb(20 14 18 / .62); }
 .recovery-hatch-line { fill: var(--danger); }
 .recovery-dot { fill: rgb(255 255 255 / .6); }
 .recovery-figures { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; cursor: pointer; }
 .recovery-figures::-webkit-scrollbar { display: none; }
 .recovery-figure { flex: 0 0 100%; margin: 0; scroll-snap-align: center; }
-.recovery-figure > svg { display: block; height: 372px; max-width: 100%; margin: 0 auto; }
+.recovery-figure > svg { display: block; height: 286px; max-width: 100%; margin: 0 auto; }
 /* The body lets the card through, so the loaded muscles are the brightest thing on it. */
 .recovery-figure image { opacity: .8; }
 .recovery-load { fill: var(--accent); }
 .recovery-pain { fill: #fff; stroke: var(--danger); stroke-width: 6; }
 .recovery-injury { fill: var(--danger); }
-.today-dots.recovery-pager { position: static; justify-content: center; gap: 8px; margin-top: 16px; }
+.today-dots.recovery-pager { position: static; justify-content: center; gap: 8px; margin-top: 8px; }
 .recovery-pager i { width: 6px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 35%, transparent); }
 .recovery-pager i.is-on { width: 16px; background: var(--accent); }
 
@@ -25342,23 +25253,23 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .vetro-hero:has(.recovery-list[open]) > .vetro-left { visibility: hidden; }
 .recovery-panel ul { margin: 0; padding: 0; list-style: none; }
 .recovery-eyebrow { margin: 0; color: var(--accent-text); font-size: 11px; line-height: 16px; letter-spacing: 1.6px; text-transform: uppercase; }
-.recovery-head { margin: 4px 0 16px; font-size: 27px; line-height: 32px; }
+.recovery-head { margin: 4px 0 8px; font-size: 20px; line-height: 24px; }
 .recovery-rows li { display: grid; grid-template-columns: minmax(0, 1fr) 52px; column-gap: 8px; align-items: center; }
 .recovery-rows li + li { margin-top: 8px; }
 .recovery-name { font-size: 14px; line-height: 16px; }
 .recovery-when { grid-row: 2; grid-column: 1; color: var(--mut); font-size: 12px; line-height: 16px; }
 .recovery-bar { grid-column: 2; grid-row: 1 / span 2; display: block; width: 52px; height: 4px; border-radius: 2px; overflow: hidden; }
 .recovery-bar-track { fill: color-mix(in srgb, var(--ink) 16%, transparent); }
-.recovery-panel .recovery-sores { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 16px; }
+.recovery-panel .recovery-sores { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 16px; }
 .recovery-sores li { padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--danger) 55%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--danger) 16%, transparent); font-size: 12px; line-height: 16px; }
-.recovery-panel .recovery-key { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 8px 16px; margin-top: auto; padding-top: 16px; color: var(--mut); font-size: 11px; line-height: 16px; }
+.recovery-panel .recovery-key { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 16px; margin-top: auto; padding-top: 8px; color: var(--mut); font-size: 11px; line-height: 16px; }
+/* Three sores fill the panel: they say their own colours. */
+.recovery-sores:has(li:nth-child(3)) + .recovery-key { display: none; }
 .recovery-key li::before { content: ""; display: inline-block; vertical-align: -1px; width: 10px; height: 10px; margin-right: 8px; border-radius: 3px; background: var(--accent); }
 .recovery-key .is-ready::before { background: #7b7b83; }
 .recovery-sores li::before { content: ""; display: inline-block; vertical-align: -1px; width: 10px; height: 10px; margin-right: 8px; }
-.recovery-sores .is-pain::before,
-.recovery-key .is-pain::before { box-sizing: border-box; border: 2px solid var(--danger); border-radius: 50%; background: #fff; }
-.recovery-sores .is-injury::before,
-.recovery-key .is-injury::before { border-radius: 50%; background: var(--danger); }
+.recovery-sores .is-pain::before { box-sizing: border-box; border: 2px solid var(--danger); border-radius: 50%; background: #fff; }
+.recovery-sores .is-injury::before { border-radius: 50%; background: var(--danger); }
 
 /* Steps, sleep and heart. */
 .vetro-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
@@ -25383,8 +25294,12 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .vetro-tiles .sleep-steps line { stroke: #8b6cff; stroke-width: 1.8; }
 .vetro-tiles .heart-bars line.is-now { stroke: #ff4d5e; }
 
-/* What Myono says: a dark card whose edge runs from the accent to the detail, and the line to answer under it. */
-:root[data-style="galassia"] #comment-load { margin-top: 24px; }
+/* The line to ask, and under it what Myono says (Luca, 23/12): a dark card whose edge runs from the accent to the detail. */
+:root[data-style="galassia"] #sezione-oggi .box-chat-ask { padding: 0 8px 0 0; border-radius: 28px; }
+:root[data-style="galassia"] #sezione-oggi .box-chat-ask-input { min-height: 52px; padding-left: 16px; border: 0; background: none; box-shadow: none; }
+/* Nothing written, nothing to send: only the microphone, as in the mock. */
+:root[data-style="galassia"] #sezione-oggi .box-chat-ask:has(.box-chat-ask-input:placeholder-shown) .box-chat-ask-send { display: none; }
+:root[data-style="galassia"] #comment-load { margin-top: 16px; }
 :root[data-style="galassia"] #comment-load .ai-feedback {
   margin: 0;
   padding: 16px;
@@ -25413,17 +25328,6 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 :root[data-style="galassia"] #comment-load .ai-feedback-foot > .box-advice-when { margin: 0 0 0 auto; }
 :root[data-style="galassia"] #comment-load .advice-more > summary { color: var(--accent-text); }
 :root[data-style="galassia"] #comment-load .advice-more > summary::after { display: none; }
-:root[data-style="galassia"] #comment-load .box-chat-ask,
-:root[data-style="galassia"] #comment-load.is-advice-open .box-chat-ask {
-  margin: 16px 0 0;
-  padding: 0 8px 0 0;
-  border: 1px solid var(--glass-rim);
-  border-radius: 28px;
-  background: var(--glass) border-box;
-}
-:root[data-style="galassia"] #comment-load .box-chat-ask-input { min-height: 52px; padding-left: 16px; border: 0; background: none; box-shadow: none; }
-/* Nothing written, nothing to send: only the microphone, as in the mock. */
-:root[data-style="galassia"] #comment-load .box-chat-ask:has(.box-chat-ask-input:placeholder-shown) .box-chat-ask-send { display: none; }
 
 /* The last observations, each on its row. */
 :root[data-style="galassia"] #sezione-oggi .memory-last { padding: 16px; }

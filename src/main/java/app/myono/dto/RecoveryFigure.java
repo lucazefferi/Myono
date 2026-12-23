@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -52,13 +53,18 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
     /**
      * A place that hurts: a pain with its number, or an injury.
      *
-     * @param intensity from 1 to 10; 0 for an injury, which has none
+     * @param intensity  from 1 to 10; 0 for an injury, which has none
+     * @param collarbone on the collarbone, not on the muscle of its area: the dot is there, and nothing is hatched (Luca, 23/12)
      */
-    public record Sore(BodyArea area, BodyArea.Side side, int intensity, boolean injury) {
+    public record Sore(BodyArea area, BodyArea.Side side, int intensity, boolean injury, boolean collarbone) {
     }
 
-    /** One group on a drawing. */
-    public record Shape(String path, String opacity, boolean doms) {
+    /**
+     * One group on a drawing.
+     *
+     * @param dots where its DOMS are drawn: the whole group, less the side that hurts, which is hatched; empty without DOMS
+     */
+    public record Shape(String path, String opacity, String dots) {
     }
 
     /** A dot on a drawing, where it hurts. */
@@ -94,6 +100,11 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
             Map.entry(BodyArea.CALF, new Place(true, true, true, 54, 534, 42, 538)),
             Map.entry(BodyArea.ANKLE_FOOT, new Place(true, true, true, 62, 640, 47, 648))));
 
+    /** The outer end of the collarbone, where Luca put it on his own silhouette (23/12). */
+    private static final Place COLLARBONE = new Place(true, true, true, 47, 140, 34, 162);
+
+    private static final List<Integer> BOTH = List.of(-1, 1);
+
     /** The drawing of one side, {@code front} or {@code back}: the flat one of the cards. */
     public String image(String view) {
         return "/img/corpo/" + (female ? "femmina-" : "maschio-") + (back(view) ? "retro" : "fronte") + "-piatta.png";
@@ -109,35 +120,45 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
 
     /** The groups that still carry something, on one side. */
     public List<Shape> shapes(String view) {
+        Map<Muscle, Set<Integer>> halves = hurtingHalves(view);
         List<Shape> shapes = new ArrayList<>();
         for (Load load : loads) {
             String path = drawn(view).paths().get(load.muscle());
             if (path != null) {
-                shapes.add(new Shape(path, load.opacity(), load.doms()));
+                Set<Integer> quiet = load.doms() ? new HashSet<>(BOTH) : new HashSet<>();
+                quiet.removeAll(halves.getOrDefault(load.muscle(), Set.of()));
+                shapes.add(new Shape(path, load.opacity(), half(path, quiet, width(view) / 2.0)));
             }
         }
         return shapes;
     }
 
-    /** The muscles of the injured areas, on their side of the body: the hatched zones. A joint has no muscle of its own. */
-    public List<String> injured(String view) {
+    /**
+     * The muscles where it hurts, on their side of the body: the hatched zones, of a pain as of an injury (Luca, 23/12, with a
+     * pain in the calves: «dovrebbero essere colorati con le righe»). Each muscle once, whatever hurts there; a knee and a
+     * collarbone have none of their own, and keep the dot alone.
+     */
+    public List<String> hurting(String view) {
         Map<Muscle, String> paths = drawn(view).paths();
-        List<String> zones = new ArrayList<>();
-        for (Sore sore : sores) {
-            if (sore.injury()) {
-                of(Set.of(sore.area())).stream().filter(paths::containsKey)
-                        .map(muscle -> half(paths.get(muscle), sides(sore, view), width(view) / 2.0))
-                        .filter(path -> !path.isEmpty()).forEach(zones::add);
-            }
-        }
-        return zones;
+        return hurtingHalves(view).entrySet().stream().filter(hurt -> paths.containsKey(hurt.getKey()))
+                .map(hurt -> half(paths.get(hurt.getKey()), hurt.getValue(), width(view) / 2.0))
+                .filter(path -> !path.isEmpty()).toList();
+    }
+
+    private Map<Muscle, Set<Integer>> hurtingHalves(String view) {
+        Map<Muscle, Set<Integer>> halves = new EnumMap<>(Muscle.class);
+        sores.stream().filter(sore -> !sore.collarbone()).forEach(sore -> of(Set.of(sore.area())).forEach(muscle ->
+                halves.computeIfAbsent(muscle, first -> new HashSet<>()).addAll(sides(sore, view))));
+        // The outer band of the lower leg is in the drawing of both (tools/muscle-shapes.py): the calves have it already.
+        halves.getOrDefault(Muscle.TIBIALIS, new HashSet<>()).removeAll(halves.getOrDefault(Muscle.CALVES, Set.of()));
+        return halves;
     }
 
     /** The dots of the places that hurt and are seen from this side, the injuries on top. */
     public List<Spot> spots(String view) {
         List<Spot> spots = new ArrayList<>();
         for (Sore sore : sores) {
-            Place place = PLACES.get(sore.area());
+            Place place = sore.collarbone() ? COLLARBONE : PLACES.get(sore.area());
             if (!(back(view) ? place.back() : place.front())) {
                 continue;
             }
@@ -186,12 +207,12 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
         return switch (sore.side()) {
             case RIGHT -> List.of(right);
             case LEFT -> List.of(-right);
-            case BOTH, NONE -> List.of(-1, 1);
+            case BOTH, NONE -> BOTH;
         };
     }
 
     /** The pieces of a group on these halves: its path has a closed piece for each part of the muscle, both sides of the body. */
-    private static String half(String path, List<Integer> sides, double middle) {
+    private static String half(String path, Collection<Integer> sides, double middle) {
         StringBuilder kept = new StringBuilder();
         for (String piece : path.split("(?=M)")) {
             if (!piece.isBlank()) {

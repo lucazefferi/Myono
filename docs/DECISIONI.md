@@ -1235,6 +1235,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-22 (5) — «Tonnellaggio» diventa «Volume», e nella cartolina la carta Racing al posto di «App»
 - 2026-12-23 (1) — Vetro per tutti: lo stile predefinito, e chi era in Bento passa a Vetro
 - 2026-12-23 (2) — Dalla barra si apre la parte giusta della Home anche dalle altre pagine, e gli avvisi non si raddoppiano più
+- 2026-12-23 (4) — La Home di Vetro dopo il primo giorno sul telefono: «CONDIZIONE: OTTIMA», la carta più corta, le righe dove fa male, «Chiedi a Myono» sopra, la luce curva, la barra più alta
 
 ### Mobile e integrazioni
 
@@ -64136,12 +64137,12 @@ apre), la condizione su una ghiera a sessanta tacche e il check-up; a destra la 
 **L'elenco dei muscoli si apre da «Muscoli» e toccando la sagoma** (*«Elenco dei muscoli deve apparire anche toccando la
 silouette»*): i tre gruppi più carichi con quando sono pronti, arrotondato alla mezz'ora, i dolori e la legenda. **Dentro la
 ghiera si muove un retino di punti** fra accento e dettaglio (Luca, su un video: *«colori che variano e sfumano in intensità,
-posizione»*): tre luci che si spostano intere sotto una maschera ferma, spente con «riduci movimento». Sotto: Passi, Sonno e
-Battito, «Myono dice» con la riga per rispondere, e le ultime tre osservazioni (*«anteprima ultime 2/3 osservazioni salvate»*).
+posizione»*), spento con «riduci movimento». Sotto: Passi, Sonno e Battito, «Myono dice» con la riga per rispondere, e le ultime tre osservazioni (*«anteprima ultime 2/3 osservazioni salvate»*).
 
 **Solo in Vetro, scelta di Luca** (*«Solo nel Misto»*): in Bento la sagoma non c'è e la lettura non si fa. In Vetro la Home fa dieci
 letture in più (sette dal 23/12), sulle ultime sessanta ore, e restano quelle con il doppio degli allenamenti (`TheHomeCountsItsQueriesIT`). Prove: `MuscleRecoveryTest`, `RecoveryFigureTest`, `ConditionDialTest`,
-`MuscleWorkTest`, `TheVetroHomeTest`, e `ASessionFindsItsActivityIT` per la query nuova.
+`MuscleWorkTest`, `TheVetroHomeTest`, e `ASessionFindsItsActivityIT` per la query nuova. **Dal 23/12 (4)** anche un dolore colora a
+righe il suo muscolo, la riga per chiedere sta sopra «Myono dice», e la luce sotto i puntini è una sola.
 
 ## 2026-12-22 (4) — «Attività recenti»: ogni riga ha la linea del battito o la sagoma dei muscoli
 
@@ -64269,3 +64270,61 @@ pulito. L'immagine costruita dal `Dockerfile` vero (la parte che va in produzion
 soglia della CI: zero; lo stesso Trivy sul jar di prima le vede tutte e due. Accesa con il profilo `prod` su un database vuoto: Java
 21.0.13.1, Tomcat 11.0.30, le 299 migrazioni da zero, lo schema convalidato da Hibernate 7.4.18, `/actuator/health` a 200. E sull'app
 con le librerie di prima, senza accesso, gli indirizzi protetti con la barra in fondo portano tutti a `/login`.
+
+## 2026-12-23 (4) — La Home di Vetro dopo il primo giorno sul telefono: «CONDIZIONE: OTTIMA», la carta più corta, le righe dove fa male, «Chiedi a Myono» sopra, la luce curva, la barra più alta
+
+Otto correzioni di Luca, dalle catture del suo telefono.
+
+**La condizione si scrive «CONDIZIONE: OTTIMA».** *«Diamo un aspetto più da sistema operativo. La condizione da ora in poi sarà scritta
+CONDIZIONE: e le fasce con colore corrispondente»*. Una riga sola in maiuscoletto, la parola nel colore della sua fascia, nei due
+stili. Prima era una frase con un puntino davanti, e in Vetro «Condizione» stava anche dentro l'anello. Le fasce restano le cinque del 03/10, con una parola sola
+ciascuna (**proposte da Claude, da confermare con Luca**):
+
+| Punteggio | Prima | Adesso |
+|---|---|---|
+| 80-100 | Pronto a spingere | Ottima, verde |
+| 60-79 | Buona condizione | Buona, azzurro |
+| 40-59 | Attenzione | Media, giallo |
+| 20-39 | Consigliato il riposo | Bassa, arancione |
+| 0-19 | Riposo assoluto | Critica, rosso |
+| nessun dato | Dati assenti | n/d, grigio |
+
+Una parola di nove lettere al massimo: di più, a 360 punti non ci sta (`TheConditionWordHasItsColourTest`). Il check-up parla allo stesso
+modo: «CHECK-UP» e sotto «FATTO 07:40» o «DA FARE».
+
+**La carta è più corta**: 372 punti invece di 468 (*«meno aria verticale tra loro e l'anello, così si accorcia tutta la scheda della
+condizione»*). La sagoma scende in proporzione e poggia in basso, così «Muscoli» non le copre la testa. Nell'elenco dei muscoli ogni
+dolore dice «dolore 4» e ogni infortunio «infortunio», quindi la legenda tiene solo «carico» e «recuperato».
+
+**Un dolore colora a righe il suo muscolo**, come un infortunio (*«Dolore al polpaccio, dovrebbero essere colorati con le righe, no?»*). Fino a
+oggi le righe erano del solo infortunio e il dolore era un pallino. Le righe vincono sui puntini dei DOMS e lo spazio fra una riga e
+l'altra è scuro: su un muscolo già carico, con l'accento arancione, il rosso da solo non si vedeva. Il ginocchio e le altre articolazioni
+non hanno un muscolo loro, e restano un pallino.
+
+**Un infortunio della clavicola ha il pallino sulla clavicola, e niente righe** (Luca, con la sua lussazione acromion-claveare segnata sul
+deltoide: *«dovrebbe esserci il pallino rosso sulla clavicola, non su spalla»*, *«il deltoide non deve essere tratteggiato»*). La zona
+dell'infortunio resta «spalla» per tutti i coach; cambia solo dove lo disegna la sagoma, e a dirlo è il nome (acromion, clavicola,
+claveare). Un problema sotto l'acromion è della spalla, e resta lì.
+
+**I polpacci si accendono interi anche davanti** (*«devono essere tutti illuminati anche da davanti, non solo da dietro»*). Nel disegno di
+fronte la fascia esterna della gamba è il tibiale e il fianco del polpaccio in un pezzo solo, ed era del solo tibiale: con i polpacci
+carichi o doloranti restava grigia. Adesso è di tutti e due, nell'uomo e nella donna, nel disegno piatto e in quello striato, quindi
+ovunque ci sia la sagoma. A farlo è `tools/muscle-shapes.py`, che dai due disegni di Luca riscrive il resto identico.
+
+**«Chiedi a Myono» sta sopra «Myono dice»**, solo in Vetro: in Bento resta sotto, come Luca l'aveva voluta il 15/12. Sta fuori dal riquadro
+del commento, così un commento che arriva da solo non cancella quello che si sta scrivendo.
+
+**La luce sotto i puntini è curva** (*«ha una riga dritta tra i colori, deve essere curvilinea che cambia durante il movimento. Più
+organica»*, *«qua ci sono dei tagli netti»*). La riga era la terza delle tre luci del 22/12, una banda inclinata dentro un cerchio che si
+spostava: il suo bordo tagliava i puntini. Adesso è un'immagine di 24 pixel per lato che lo schermo allarga, ridisegnata trenta volte al
+secondo (`dot-field.js`): il confine fra i due colori è una curva che cambia forma, e la luce finisce prima del bordo. Costa 0,2 millesimi
+di secondo a disegno, 2 su un telefono sei volte più lento; si ferma quando non si vede e con «riduci movimento». Vale anche per il «+».
+
+**La barra in basso è più alta** (*«Alza la barra dal fondo perché è troppo attaccata»*): sta sopra la zona sicura del telefono, 34 punti dal
+fondo su iPhone invece di 21, e almeno 16 dove una zona sicura non c'è (erano 8). Vale nei due stili, e sostituisce «alla stessa identica
+altezza» di Instagram del 02/11. Salgono con lei i Comandi Rapidi, «Ti ascolto» e la pillola del recupero.
+
+**Come è stato provato.** A 360, 390 e 430 punti, in cinque tavolozze, con il check-up fatto e da fare, con una seduta e di riposo, con uno
+e tre dolori, con l'elenco aperto e chiuso; e in Bento. Prove: `TheConditionWordHasItsColourTest` (era `TheConditionWordHasItsDotTest`),
+`TheLightUnderTheDotsTest`, `RecoveryFigureTest`, `MuscleRecoveryTest`, `EveryCoachKnowsTheInjuriesTest`, `TheMuscleMapIsLucasDrawingTest`,
+`TheBarShrinksWhenScrollingTest`, `TheVetroHomeTest`.

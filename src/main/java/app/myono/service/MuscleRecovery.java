@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import app.myono.dto.CatalogExercise.Muscle;
 import app.myono.dto.RecoveryFigure;
 import app.myono.model.Activity;
+import app.myono.model.BodyArea;
 import app.myono.model.PlannedSession;
 import app.myono.model.SportType;
 import app.myono.model.WorkoutSession;
@@ -117,7 +118,8 @@ public class MuscleRecovery {
         Set<Muscle> sore = PainAdaptation.Sore.of(OnePageReads.forThe(page, userId).doms(), today)
                 .map(open -> RecoveryFigure.of(open.parts())).orElse(Set.of());
         return figure(female, done, sore, injuries.hurting(userId, today, openPains, page).stream()
-                .map(hurt -> new RecoveryFigure.Sore(hurt.area(), hurt.side(), hurt.intensity(), hurt.injury())).toList(), now);
+                .map(hurt -> new RecoveryFigure.Sore(hurt.collarbone() ? BodyArea.SHOULDER : hurt.area(), hurt.side(),
+                        hurt.intensity(), hurt.injury(), hurt.collarbone())).distinct().toList(), now);
     }
 
     /** The silhouette from the workouts, the sore groups and the places that hurt. */

@@ -14,13 +14,13 @@ import app.myono.view.Cascade.Context;
 import app.myono.view.Cascade.Winner;
 
 /**
- * <b>La barra in basso all'altezza di Instagram, che si stringe scorrendo in giù</b> (Luca, 02/11: <i>«mettila alla stessa
- * identica altezza»</i>, poi <i>«Annulla lo stile Instagram [...] lascia abbassamento e ridimensionamento durante
- * scroll»</i>), e <b>la barra delle azioni senza sfondo</b> (<i>«togli tutto lo sfondo e lascia solo le tre icone con
+ * <b>La barra in basso staccata dal fondo</b> (Luca, 23/12: <i>«Alza la barra dal fondo perché è troppo attaccata»</i>; dal
+ * 02/11 era all'altezza di quella di Instagram), <b>che si stringe scorrendo in giù</b> (02/11: <i>«lascia abbassamento e
+ * ridimensionamento durante scroll»</i>), e <b>la barra delle azioni senza sfondo</b> (<i>«togli tutto lo sfondo e lascia solo le tre icone con
  * bordino color dettaglio»</i>, poi <i>«Bordo icone colore accento non dettaglio»</i>). Lo stile Instagram intero è sul ramo {@code barra-instagram}, da riprovare.
  *
- * <p>Lo scorrimento non si può fare qui: le misure le ha prese il browser (62 punti intera, 46 stretta, 21 dal fondo con la
- * zona sicura di iPhone 17), e questa prova tiene le regole che le danno e il legame fra lo script e il foglio.
+ * <p>Lo scorrimento non si può fare qui: le misure le ha prese il browser (62 punti intera, 46 stretta, 34 dal fondo con la
+ * zona sicura di iPhone), e questa prova tiene le regole che le danno e il legame fra lo script e il foglio.
  */
 class TheBarShrinksWhenScrollingTest {
 
@@ -38,10 +38,10 @@ class TheBarShrinksWhenScrollingTest {
     }
 
     @Test
-    @DisplayName("21 punti dal fondo con la zona sicura di iPhone (34 - 13), otto senza; la barra delle azioni sopra di lei")
-    void itSitsWhereInstagramsDoes() throws IOException {
+    @DisplayName("sopra la zona sicura del telefono (34 punti su iPhone), sedici dove non c'è; la barra delle azioni sopra di lei")
+    void itStaysOffTheBottomOfTheScreen() throws IOException {
         String css = css();
-        assertThat(css).contains("--barra-giu: max(8px, calc(env(safe-area-inset-bottom, 0px) - 13px));");
+        assertThat(css).contains("--barra-giu: max(16px, env(safe-area-inset-bottom, 0px));");
         assertThat(rule(css, ".bottom-bar")).contains("bottom: calc(var(--barra-giu) + var(--viewport-bottom, 0px));");
         assertThat(rule(css, ".actions-bar"))
                 .contains("bottom: calc(var(--barra-giu) + var(--viewport-bottom, 0px) + 62px + 12px);");

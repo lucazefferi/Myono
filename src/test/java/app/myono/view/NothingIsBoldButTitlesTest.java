@@ -36,8 +36,10 @@ class NothingIsBoldButTitlesTest {
             ".week-plan .next-planned-title", ".today-slide-name", ".plan-card-preview-title",
             // What is on today in Bento's condition card (15/12 night, Luca chose «normale, peso 500» over 400).
             ":root[data-style=\"bento\"] .readiness-today .today-slide-name",
-            // Vetro (22/12, the approved mocks): what is on today in the first card, and the word of the check-up's button.
-            ".vetro-today-words b", ".vetro-left .checkin-door-label",
+            // Vetro (22/12, the approved mocks): what is on today in the first card, and how the check-up stands.
+            ".vetro-today-words b", ".vetro-left .checkin-door-word",
+            // «CONDIZIONE: OTTIMA» (Luca, 23/12): the word in the colour of its band, twelve pixels tall.
+            ".gauge-state b",
             // Its feed (22/12, the same mocks): the athlete's name, and the card of the workout in the letters of the Racing card.
             ":root[data-style=\"galassia\"] .post-head strong", ":root[data-style=\"galassia\"] .post-card-name",
             ":root[data-style=\"galassia\"] .post-card-hero", ":root[data-style=\"galassia\"] .post-card-row dd",

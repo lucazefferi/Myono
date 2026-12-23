@@ -585,9 +585,10 @@ stili: chi le misura o le conta guarda solo quelle disegnate (`getClientRects().
 processore rallentato otto volte. Chi lo scarta lo aspetta due secondi, disarmandosi al tocco dopo: con 600 ms il «+» apriva e
 richiudeva il suo menu. Vale per il gesto sul «+» e per i microfoni (`myonoDito`).
 
-**Il retino di punti e' uno** (22/12, `fragments/dot-field`, nel cerchio della condizione e nel «+»): tre luci, ognuna un elemento
-suo che si sposta intero con `transform` e `opacity`, sotto una maschera di punti ferma. Mai punti animati uno a uno, ne' un `mask` che
-si muove: si ridipingerebbe a ogni fotogramma.
+**Il retino di punti e' uno** (22/12, `fragments/dot-field`, nel cerchio della condizione e nel «+»): una maschera di punti ferma, e
+sotto una luce sola, un'immagine di 24 pixel per lato disegnata da `dot-field.js` e allargata dal browser. Mai punti animati uno a uno, ne'
+un `mask` che si muove: si ridipingerebbe a ogni fotogramma. E mai una forma con un bordo che si sposta li' sotto: fino al 23/12 le luci
+erano tre `div`, e una banda inclinata lasciava una riga dritta e dei tagli (Luca; `TheLightUnderTheDotsTest`).
 
 **La carta Racing della cartolina scurisce la foto, non ha una scatola** (22/12, `racingShade` in `story.js`): la stessa funzione
 disegna il livello sotto al testo (`[data-story-shade]`, quattro pixel stirati) e l'immagine salvata. Chi cambia lo scuro cambia lei,

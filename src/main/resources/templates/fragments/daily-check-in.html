@@ -107,14 +107,13 @@
 <div class="checkin-door" th:if="${dailyCheckIn != null}">
     <a class="checkin-state is-done" th:href="@{/check-up}">
         <span class="checkin-door-label" th:text="#{checkin.card.eyebrow}">Check-up</span>
-        <span class="checkin-door-word" th:text="#{checkin.door.done}">Done</span>
+        <span class="checkin-door-word" th:text="${'galassia' == style and when != null and dailyCheckIn.updatedAt != null}
+              ? #{checkin.door.at(${when.format(dailyCheckIn.updatedAt, 'HH:mm')})} : #{checkin.door.done}">Done 07:40</span>
         <!--/* The new Bento (15/12): done is a line with the hour, not a pill. */-->
         <span class="checkin-door-line only-bento" th:if="${when != null and dailyCheckIn.updatedAt != null}"
               th:text="#{checkin.door.doneAt(${when.format(dailyCheckIn.updatedAt, 'HH:mm')})}">Check-up done at 07:40</span>
         <span class="checkin-door-line only-bento" th:unless="${when != null and dailyCheckIn.updatedAt != null}"
               th:text="#{checkin.card.eyebrow} + ' · ' + #{checkin.door.done}">Check-up · Done</span>
-        <span class="checkin-door-at only-vetro" th:text="${when != null and dailyCheckIn.updatedAt != null}
-              ? #{checkin.door.at(${when.format(dailyCheckIn.updatedAt, 'HH:mm')})} : #{checkin.door.done}">done at 07:40</span>
         <span class="checkin-door-go only-vetro" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('check')}"></span></span>
     </a>
 </div>
