@@ -811,7 +811,9 @@ informativo senza vendor lock-in.
   > (`docs/DECISIONI.md`, 2026-12-22 (3)).
   > **[v4.858] (2026-12-23)** **La condizione è una parola sola nel suo colore, e la carta di Vetro è più corta.** «CONDIZIONE: OTTIMA» da
   > 80, «BUONA» da 60, «MEDIA» da 40, «BASSA» da 20, «CRITICA» sotto, «N/D» senza dati, nei due stili. In Vetro un dolore aperto colora a
-  > righe il suo muscolo come un infortunio, e «Chiedi a Myono» sta sopra «Myono dice» (`docs/DECISIONI.md`, 2026-12-23 (4)).
+  > righe il suo muscolo come un infortunio (uno della clavicola è un pallino sulla clavicola), i polpacci si accendono interi anche di
+  > fronte, e «Chiedi a Myono» sta sopra «Myono dice». La barra in basso, nei due stili, sta sopra la zona sicura del telefono: 34 punti
+  > dal fondo su iPhone, almeno 16 dove non c'è (`docs/DECISIONI.md`, 2026-12-23 (4)).
   > **[v4.822] (2026-12-18)** **Nella Home i cartigli sono Oggi, Feed, Allenamenti, Piano, Alimentazione**: «Allenamenti» prima di
   > «Piano» (`docs/DECISIONI.md`, 2026-12-18 (8)).
   > **[v4.823] (2026-12-18)** **La cartolina di una palestra fatta in Myono può portare le sagome dei muscoli**, fronte e retro o una
@@ -2200,7 +2202,7 @@ informativo senza vendor lock-in.
 > le ore (`docs/DECISIONI.md`, 2026-11-02 (19)).
   > **[v4.347] (2026-11-02)** Il bordino delle tre tessere delle azioni è nell'accento, non più nel colore di dettaglio, e la
 > barra si stringe subito, senza la partenza lenta di prima (`docs/DECISIONI.md`, 2026-11-02 (16)).
-> **[v4.346] (2026-11-02)** **La barra in basso all'altezza di quella di Instagram** (21 punti dal fondo su iPhone 17), **più
+> **[v4.346] (2026-11-02)** *(l'altezza è quella della [v4.858])* **La barra in basso all'altezza di quella di Instagram** (21 punti dal fondo su iPhone 17), **più
 > piccola scorrendo in giù e di nuovo intera scorrendo in su**; la barra delle azioni sono le sue tre tessere, con il bordino
 > nell'accento (dal [v4.347]) e senza sfondo. Sulla home niente titoli fuori dalle carte: «In programma» non c'è (dal [v4.365] è una carta), «Piano di allenamento»
 > sta dentro la sua carta, gli stacchi restano (`docs/DECISIONI.md`, 2026-11-02 (16)).

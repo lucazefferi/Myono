@@ -60,7 +60,8 @@ class TheVetroHomeTest {
                 new RecoveryFigure.Load(Muscle.QUADRICEPS, .9, Instant.parse("2026-09-28T05:00:00Z"), false),
                 new RecoveryFigure.Load(Muscle.GLUTES, .7, null, true)), List.of(
                 new RecoveryFigure.Sore(BodyArea.SHOULDER, BodyArea.Side.RIGHT, 3, false, false),
-                new RecoveryFigure.Sore(BodyArea.ANKLE_FOOT, BodyArea.Side.LEFT, 0, true, false))));
+                new RecoveryFigure.Sore(BodyArea.ANKLE_FOOT, BodyArea.Side.LEFT, 0, true, false),
+                new RecoveryFigure.Sore(BodyArea.SHOULDER, BodyArea.Side.RIGHT, 0, true, true))));
         when(pages.memory.listAll(BodyPages.ATHLETE)).thenReturn(List.of(habit("Dormi meglio se ti alleni la mattina", 1),
                 habit("Il ginocchio dà fastidio dopo 12 km", 2), habit("Recuperi prima se mangi subito", 3), habit("Quarta", 4)));
     }
@@ -117,7 +118,7 @@ class TheVetroHomeTest {
                 .contains("data-tappable");
         assertThat(TemplatePages.element(recoveryCard, "class=\"recovery-list\"")).startsWith("<details")
                 .contains("Gambe ancora cariche").contains("pronti lun 7:00").contains("DOMS oggi").contains("Spalla dx · dolore 3")
-                .contains("Caviglia o piede sx");
+                .contains("Caviglia o piede sx").contains("Clavicola dx · infortunio");
         String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
         assertThat(js).contains("[data-recovery-open]").contains(".recovery-list");
     }

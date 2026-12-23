@@ -149,6 +149,8 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
         Map<Muscle, Set<Integer>> halves = new EnumMap<>(Muscle.class);
         sores.stream().filter(sore -> !sore.collarbone()).forEach(sore -> of(Set.of(sore.area())).forEach(muscle ->
                 halves.computeIfAbsent(muscle, first -> new HashSet<>()).addAll(sides(sore, view))));
+        // The outer band of the lower leg is in the drawing of both (tools/muscle-shapes.py): the calves have it already.
+        halves.getOrDefault(Muscle.TIBIALIS, new HashSet<>()).removeAll(halves.getOrDefault(Muscle.CALVES, Set.of()));
         return halves;
     }
 

@@ -62,6 +62,11 @@ class RecoveryFigureTest {
                 new RecoveryFigure.Sore(BodyArea.CALF, Side.BOTH, 4, false, false));
         assertThat(figure.hurting("back")).isEqualTo(
                 hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.BOTH, 4, false, false)).hurting("back")).hasSize(1);
+        // The outer band of the leg is of the calves and of the tibialis, the muscle of an ankle.
+        RecoveryFigure.Sore ankle = new RecoveryFigure.Sore(BodyArea.ANKLE_FOOT, Side.LEFT, 0, true, false);
+        RecoveryFigure.Sore calf = new RecoveryFigure.Sore(BodyArea.CALF, Side.LEFT, 4, false, false);
+        assertThat(hurting(ankle, calf).hurting("front")).isEqualTo(hurting(calf).hurting("front")).hasSize(1);
+        assertThat(hurting(ankle).hurting("front")).hasSize(1);
 
         // The acromioclavicular dislocation of 23/12: Luca put the dot on the collarbone, and wants the deltoid clean.
         RecoveryFigure collarbone = hurting(new RecoveryFigure.Sore(BodyArea.SHOULDER, Side.RIGHT, 0, true, true));

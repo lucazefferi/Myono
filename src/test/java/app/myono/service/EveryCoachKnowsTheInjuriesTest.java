@@ -100,7 +100,7 @@ class EveryCoachKnowsTheInjuriesTest {
             return new OpenInjuries(history, pains).hurting(athlete, TODAY);
         };
         for (String name : List.of("Lussazione acromion claveare destra", "Lussazione acromion-clavicolare", "Frattura della clavicola",
-                "Lussazione acromioclaveare", "AC joint sprain", "Broken collarbone", "Fractured right clavicle")) {
+                "Lussazione acromioclaveare", "Distorsione sterno-claveare", "AC joint sprain", "Broken collarbone", "Fractured right clavicle")) {
             assertThat(hurting.apply(name)).as(name).allMatch(OpenInjuries.Hurt::collarbone);
         }
         assertThat(hurting.apply("Lussazione acromion claveare destra")).as("la zona resta la spalla, per tutti i coach")

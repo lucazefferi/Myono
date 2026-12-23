@@ -84,6 +84,12 @@ class TheMuscleMapIsLucasDrawingTest {
                 List<Muscle> drawn = map.shapes(view, false).stream().map(s -> s.muscle()).toList();
                 assertThat(drawn).as("%s %s", female ? "donna" : "uomo", view).contains(Muscle.TRAPS, Muscle.CALVES);
             }
+            for (boolean striped : new boolean[] {false, true}) {
+                double[] calves = edges(map, Muscle.CALVES, striped);
+                double[] band = edges(map, Muscle.TIBIALIS, striped);
+                assertThat(calves).as("i polpacci di fronte arrivano al bordo esterno delle gambe (Luca, 23/12)")
+                        .containsExactly(band, org.assertj.core.data.Offset.offset(1.0));
+            }
             List<String> back = map.shapes("back", false).stream()
                     .filter(s -> s.muscle() == Muscle.TRICEPS || s.muscle() == Muscle.FOREARMS).map(s -> s.path()).toList();
             assertThat(back).hasSize(2).doesNotHaveDuplicates();
@@ -156,6 +162,14 @@ class TheMuscleMapIsLucasDrawingTest {
         String sheet = TemplatePages.element(TemplatePages.view("fragments/muscle-map :: card(map=${muscleMap})", open),
                 "id=\"muscoli\"");
         assertThat(sheet).contains(" open=\"open\"").contains("data-sheet-autoopen-drop=\"mappa\"");
+    }
+
+    /** The leftmost and the rightmost point of a group, from the front. */
+    private static double[] edges(MuscleMap map, Muscle muscle, boolean striped) {
+        String path = map.shapes("front", striped).stream().filter(s -> s.muscle() == muscle).findFirst().orElseThrow().path();
+        java.util.DoubleSummaryStatistics x = Pattern.compile("[ML]\\s*([\\d.]+)").matcher(path).results()
+                .mapToDouble(point -> Double.parseDouble(point.group(1))).summaryStatistics();
+        return new double[] {x.getMin(), x.getMax()};
     }
 
     private static List<MuscleMap.Group> everyGroup() {

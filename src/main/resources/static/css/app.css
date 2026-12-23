@@ -545,10 +545,10 @@
      selettori della testata), e le pastiglie di scelta, che non sono comandi (src/main/resources/CLAUDE.md). */
   --r-button: 12px;
   --bar-h: 70px;
-  /* Quanto sta la barra in basso dal fondo dello schermo (02/11, Luca: «mettila alla stessa identica altezza» della barra di
-     Instagram, misurata su una cattura di iPhone 17: 21 punti dal fondo, cioe' 13 dentro la zona sicura da 34). Senza zona
-     sicura (un browser sul computer, un Android con i tasti) otto punti. */
-  --barra-giu: max(8px, calc(env(safe-area-inset-bottom, 0px) - 13px));
+  /* How far the bottom bar is from the end of the screen: the whole safe area, 34 points on an iPhone, and 16, the margin of
+     its sides, where there is none. From 02/11 it entered 13 of those points to be as low as Instagram's, eight above the bar
+     of the phone: Luca, 23/12, «Alza la barra dal fondo perché è troppo attaccata». */
+  --barra-giu: max(16px, env(safe-area-inset-bottom, 0px));
   /*
     I due caratteri, con un nome ciascuno.
 
@@ -5133,7 +5133,7 @@ fieldset.pain-rating {
      (999) cut the corners of two lines of text (critica della pagina, E1). */
   border-radius: 24px;
   background: var(--panel);
-  scroll-margin-bottom: calc(var(--bar-h) + 24px);
+  scroll-margin-bottom: calc(var(--barra-giu) + var(--bar-h) + 8px);
 }
 /* Tutta la prima riga per se': e' il pezzo che si legge mentre si scrive. */
 .chat-form #chat-input,
@@ -6782,10 +6782,8 @@ html.keyboard-open .actions-bar { visibility: hidden; }
   position: fixed;
   left: 0;
   right: 0;
-  /* All'altezza della barra di Instagram (--barra-giu, 02/11): 21 punti dal fondo su iPhone 17. Prima era otto punti sopra
-     la zona sicura (Luca: «Sposta barra un pelo più in basso [...] occhio che non sia troppo bassa rischiando di triggerare
-     chiusura schede di iOS»), poi «mettila alla stessa identica altezza» di Instagram, che entra di 13 punti nella zona
-     sicura e lascia gli altri 21 alla barretta del gesto. */
+  /* Just above the safe area (--barra-giu): out of the gesture of the phone too («occhio che non sia troppo bassa rischiando di
+     triggerare chiusura schede di iOS», Luca). */
   bottom: calc(var(--barra-giu) + var(--viewport-bottom, 0px));
   z-index: 30;
   /* Larga quanto la pagina meno ventidue punti per lato, e non di piu' di 460: sul telefono e' quasi tutta la larghezza, su
@@ -11810,9 +11808,8 @@ body.is-dragging-session * {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  /* Appena sopra la barra in basso (Davide, 20/11: «deve essere più bassa, vicino alla barra comandi»): lo stesso fondo della
-     barra (--barra-giu) più la sua altezza e otto punti d'aria. Prima contava la zona sicura intera più trenta, e su iPhone
-     restavano quaranta punti vuoti fra le due. */
+  /* Just above the bottom bar (Davide, 20/11: «deve essere più bassa, vicino alla barra comandi»): the bar's own bottom
+     (--barra-giu), its height and eight points of air, so that the two move together. */
   bottom: calc(var(--barra-giu) + var(--viewport-bottom, 0px) + var(--bar-h) + 8px);
   z-index: 7;
   display: flex;

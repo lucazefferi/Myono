@@ -1236,7 +1236,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-22 (5) — «Tonnellaggio» diventa «Volume», e nella cartolina la carta Racing al posto di «App»
 - 2026-12-23 (1) — Vetro per tutti: lo stile predefinito, e chi era in Bento passa a Vetro
 - 2026-12-23 (2) — Dalla barra si apre la parte giusta della Home anche dalle altre pagine, e gli avvisi non si raddoppiano più
-- 2026-12-23 (4) — La Home di Vetro dopo il primo giorno sul telefono: «CONDIZIONE: OTTIMA», la carta più corta, le righe dove fa male, «Chiedi a Myono» sopra, la luce curva
+- 2026-12-23 (4) — La Home di Vetro dopo il primo giorno sul telefono: «CONDIZIONE: OTTIMA», la carta più corta, le righe dove fa male, «Chiedi a Myono» sopra, la luce curva, la barra più alta
 
 ### Mobile e integrazioni
 
@@ -64272,9 +64272,9 @@ soglia della CI: zero; lo stesso Trivy sul jar di prima le vede tutte e due. Acc
 21.0.13.1, Tomcat 11.0.30, le 299 migrazioni da zero, lo schema convalidato da Hibernate 7.4.18, `/actuator/health` a 200. E sull'app
 con le librerie di prima, senza accesso, gli indirizzi protetti con la barra in fondo portano tutti a `/login`.
 
-## 2026-12-23 (4) — La Home di Vetro dopo il primo giorno sul telefono: «CONDIZIONE: OTTIMA», la carta più corta, le righe dove fa male, «Chiedi a Myono» sopra, la luce curva
+## 2026-12-23 (4) — La Home di Vetro dopo il primo giorno sul telefono: «CONDIZIONE: OTTIMA», la carta più corta, le righe dove fa male, «Chiedi a Myono» sopra, la luce curva, la barra più alta
 
-Sei correzioni di Luca, dalle catture del suo telefono.
+Otto correzioni di Luca, dalle catture del suo telefono.
 
 **La condizione si scrive «CONDIZIONE: OTTIMA».** *«Diamo un aspetto più da sistema operativo. La condizione da ora in poi sarà scritta
 CONDIZIONE: e le fasce con colore corrispondente»*. Una riga sola in maiuscoletto, la parola nel colore della sua fascia, nei due
@@ -64307,6 +64307,11 @@ deltoide: *«dovrebbe esserci il pallino rosso sulla clavicola, non su spalla»*
 dell'infortunio resta «spalla» per tutti i coach; cambia solo dove lo disegna la sagoma, e a dirlo è il nome (acromion, clavicola,
 claveare). Un problema sotto l'acromion è della spalla, e resta lì.
 
+**I polpacci si accendono interi anche davanti** (*«devono essere tutti illuminati anche da davanti, non solo da dietro»*). Nel disegno di
+fronte la fascia esterna della gamba è il tibiale e il fianco del polpaccio in un pezzo solo, ed era del solo tibiale: con i polpacci
+carichi o doloranti restava grigia. Adesso è di tutti e due, nell'uomo e nella donna, nel disegno piatto e in quello striato, quindi
+ovunque ci sia la sagoma. A farlo è `tools/muscle-shapes.py`, che dai due disegni di Luca riscrive il resto identico.
+
 **«Chiedi a Myono» sta sopra «Myono dice»**, solo in Vetro: in Bento resta sotto, come Luca l'aveva voluta il 15/12. Sta fuori dal riquadro
 del commento, così un commento che arriva da solo non cancella quello che si sta scrivendo.
 
@@ -64316,9 +64321,14 @@ spostava: il suo bordo tagliava i puntini. Adesso è un'immagine di 24 pixel per
 secondo (`dot-field.js`): il confine fra i due colori è una curva che cambia forma, e la luce finisce prima del bordo. Costa 0,2 millesimi
 di secondo a disegno, 2 su un telefono sei volte più lento; si ferma quando non si vede e con «riduci movimento». Vale anche per il «+».
 
+**La barra in basso è più alta** (*«Alza la barra dal fondo perché è troppo attaccata»*): sta sopra la zona sicura del telefono, 34 punti dal
+fondo su iPhone invece di 21, e almeno 16 dove una zona sicura non c'è (erano 8). Vale nei due stili, e sostituisce «alla stessa identica
+altezza» di Instagram del 02/11. Salgono con lei i Comandi Rapidi, «Ti ascolto» e la pillola del recupero.
+
 **Come è stato provato.** A 360, 390 e 430 punti, in cinque tavolozze, con il check-up fatto e da fare, con una seduta e di riposo, con uno
 e tre dolori, con l'elenco aperto e chiuso; e in Bento. Prove: `TheConditionWordHasItsColourTest` (era `TheConditionWordHasItsDotTest`),
-`TheLightUnderTheDotsTest`, `RecoveryFigureTest`, `TheVetroHomeTest`.
+`TheLightUnderTheDotsTest`, `RecoveryFigureTest`, `MuscleRecoveryTest`, `EveryCoachKnowsTheInjuriesTest`, `TheMuscleMapIsLucasDrawingTest`,
+`TheBarShrinksWhenScrollingTest`, `TheVetroHomeTest`.
 
 ## 2026-12-23 (5) — Galleria e File della fotocamera del pasto sono il campo del telefono, sotto al dito
 
