@@ -45,6 +45,16 @@
     <dialog th:replace="~{fragments/muscle-map :: sheet(${map})}"></dialog>
 </section>
 
+<!--/* The two flat figures, front and back, small in a row: a card of «Scegli la scheda» (21/12) and of a plan's proposal (23/12). */-->
+<th:block th:fragment="mini(map)">
+    <svg th:each="view : ${ {'front', 'back'} }" xmlns="http://www.w3.org/2000/svg"
+         th:with="w=${map.width(view, false)}, h=${map.height(view, false)}"
+         th:attr="viewBox='0 0 ' + ${w} + ' ' + ${h}">
+        <image x="0" y="0" th:attr="href=@{${map.image(view, false)}}, width=${w}, height=${h}"/>
+        <path th:each="shape : ${map.shapes(view, false)}" th:attr="d=${shape.path()}, fill=${shape.colour()}"/>
+    </svg>
+</th:block>
+
 <!--/* The two flat figures, front and back, with the groups in their colours. */-->
 <th:block th:fragment="figures(map)">
         <figure class="muscle-map-figure" th:each="view : ${ {'front', 'back'} }"

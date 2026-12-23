@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import app.myono.dto.CatalogExercise;
 import app.myono.dto.CatalogExercise.Zone;
 import app.myono.dto.GymBrief;
+import app.myono.dto.GymCard;
 import app.myono.dto.ScannedSchedule.ScannedExercise;
 import app.myono.model.BodyArea;
 import app.myono.model.GymPlace;
@@ -34,10 +35,9 @@ class TheWeekOfTheCardsHoldsTest {
     private static final GymCardCheck CHECK = new GymCardCheck(app.myono.TestJson.mapper());
     private static final GymBrief THREE = GymBrief.fromChat(3, 60, GymPlace.FULL_GYM, null);
 
-    /** Who also runs; who does not; and the methods that repeat an exercise on purpose. */
-    private static final WeekRules RUNNER = new WeekRules(true, false);
-    private static final WeekRules ONLY_GYM = new WeekRules(false, false);
-    private static final WeekRules REPEATING = new WeekRules(false, true);
+    /** Who also runs, and who does not. */
+    private static final WeekRules RUNNER = new WeekRules(true);
+    private static final WeekRules ONLY_GYM = new WeekRules(false);
 
     private static final String BENCH = "Barbell_Bench_Press_-_Medium_Grip";
     private static final String INCLINE = "Incline_Dumbbell_Press";
@@ -109,18 +109,18 @@ class TheWeekOfTheCardsHoldsTest {
     }
 
     @Test
-    @DisplayName("lo stesso esercizio in due schede si cambia, tranne quando ripeterlo è lo scopo o l'ha chiesto l'atleta")
+    @DisplayName("lo stesso esercizio in due schede si cambia per tutti, anche uno nominato; torna solo quante volte ha detto l'atleta")
     void noExerciseIsInTwoCards() {
         String[] cards = {card("Plank", BENCH, ROW), card("Plank", PRESS, PULLDOWN), card("Plank", INCLINE, "Barbell_Curl")};
 
         assertThat(cardsAt(week(ONLY_GYM, "", cards), Reason.IN_ANOTHER_CARD)).containsExactly(1, 2);
-        assertThat(cardsAt(week(REPEATING, "", cards), Reason.IN_ANOTHER_CARD)).as("chi impara ripete").isEmpty();
-        assertThat(cardsAt(week(REPEATING, "\"different\":true", cards), Reason.IN_ANOTHER_CARD)).as("«tutte diverse»")
-                .containsExactly(1, 2);
+        assertThat(cardsAt(week(RUNNER, "", cards), Reason.IN_ANOTHER_CARD)).as("chi corre").containsExactly(1, 2);
         assertThat(cardsAt(week(ONLY_GYM, "\"wanted\":[\"Plank\"]", cards), Reason.IN_ANOTHER_CARD)).as("chiesto, senza un numero")
-                .isEmpty();
-        assertThat(cardsAt(week(REPEATING, "\"wanted\":[\"Plank\"],\"times\":[{\"id\":\"Plank\",\"times\":2}]", cards),
-                Reason.IN_ANOTHER_CARD)).as("«due volte a settimana»").containsExactly(2);
+                .containsExactly(1, 2);
+        for (int times : new int[] {2, 3}) {
+            assertThat(cardsAt(week(ONLY_GYM, "\"wanted\":[\"Plank\"],\"times\":[{\"id\":\"Plank\",\"times\":" + times + "}]", cards),
+                    Reason.IN_ANOTHER_CARD)).as("«%d volte a settimana»", times).isEqualTo(times == 2 ? List.of(2) : List.of());
+        }
         assertThat(CHECK.finish(week(ONLY_GYM, "", cards), ALLOWED, THREE, SupportedLanguage.ITALIAN)).as("non si perde mai")
                 .hasSize(3).allSatisfy(card -> assertThat(card.exercises()).hasSize(3));
     }
@@ -160,6 +160,44 @@ class TheWeekOfTheCardsHoldsTest {
         assertThat(ids(changed, 1)).as("né in un'altra scheda, né uno che non vuole").doesNotContain("Plank", "Dead_Bug");
         assertThat(ids(changed, 0)).as("la prima resta com'è").containsExactly("Plank", BENCH, ROW);
         assertThat(CHECK.faults(changed, ALLOWED)).isEmpty();
+    }
+
+    @Test
+    @DisplayName("23/12, tre parti alte uguali: ogni scheda ha i suoi esercizi, vicini a quelli che ripeteva, e un nome suo")
+    void threeEqualCardsBecomeThree() {
+        String[] same = {"Plank", ROW, "Dumbbell_Bicep_Curl", "Triceps_Pushdown", "Side_Lateral_Raise", "Reverse_Machine_Flyes"};
+        Reading reading = CHECK.read("{\"cards\":[" + String.join(",", card(same), card(same), card(same)).replace("\"-\"",
+                "\"Parte alta\"") + "]}", THREE).in(RUNNER);
+        List<GymCard> cards = CHECK.finish(CHECK.withoutRepeats(reading, ALLOWED), ALLOWED, THREE, SupportedLanguage.ITALIAN);
+
+        assertThat(cards).extracting(GymCard::name).containsExactly("Parte alta A", "Parte alta B", "Parte alta C");
+        List<CatalogExercise> all = cards.stream().flatMap(card -> card.exercises().stream())
+                .map(one -> ALLOWED.find(one.catalogId()).orElseThrow()).toList();
+        assertThat(all).extracting(CatalogExercise::id).hasSize(18).doesNotHaveDuplicates();
+        for (int at = 0; at < 18; at++) {
+            CatalogExercise first = ALLOWED.find(same[at % 6]).orElseThrow();
+            assertThat(all.get(at)).as("%s al posto di %s", all.get(at).id(), first.id()).satisfies(one -> {
+                assertThat(one.pattern()).isEqualTo(first.pattern());
+                assertThat(one.secondaryMuscles()).as("un push down non diventa un dip").doesNotContain(
+                        CatalogExercise.Muscle.CHEST);
+            });
+        }
+        assertThat(all.stream().filter(one -> GymCardCheck.SHOULDER_HEADS.get(1).contains(one.id())))
+                .as("un'alzata posteriore resta posteriore").hasSize(3);
+        assertThat(cards.get(1).exercises().get(0).sets().get(0).reps()).as("un crunch si conta, non si tiene per secondi")
+                .isEqualTo("10-15");
+    }
+
+    @Test
+    @DisplayName("ogni isolamento della spalla del catalogo ha il suo capo, laterale, posteriore, frontale o rotatore")
+    void everyShoulderIsolationHasItsHead() {
+        Set<String> heads = GymCardCheck.SHOULDER_HEADS.stream().flatMap(Set::stream).collect(Collectors.toSet());
+        assertThat(ALLOWED.exercises().stream().filter(one -> one.pattern() == CatalogExercise.Pattern.SHOULDER_ISOLATION
+                && one.primaryMuscles().contains(CatalogExercise.Muscle.SHOULDERS)
+                && !one.primaryMuscles().contains(CatalogExercise.Muscle.TRAPS)).map(CatalogExercise::id))
+                .as("le tirate al mento e l'halo lavorano su tutta la spalla").filteredOn(id -> !id.equals("kettlebell-halo"))
+                .isSubsetOf(heads);
+        assertThat(heads).allSatisfy(id -> assertThat(ALLOWED.find(id)).as(id).isPresent());
     }
 
     @Test

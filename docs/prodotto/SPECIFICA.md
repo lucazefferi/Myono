@@ -814,6 +814,16 @@ informativo senza vendor lock-in.
   > righe il suo muscolo come un infortunio (uno della clavicola è un pallino sulla clavicola), i polpacci si accendono interi anche di
   > fronte, e «Chiedi a Myono» sta sopra «Myono dice». La barra in basso, nei due stili, sta sopra la zona sicura del telefono: 34 punti
   > dal fondo su iPhone, almeno 16 dove non c'è (`docs/DECISIONI.md`, 2026-12-23 (4)).
+  > **[v4.864] (2026-12-23)** **Un infortunio sta sulla sagoma dove l'ha letto il coach**: le costole, la clavicola, la tibia, lo
+  > sterno, la scapola, la mano e gli altri posti che le diciassette zone non hanno. La lettura che il coach fa di ogni infortunio
+  > (ogni quanti giorni chiedere, che cos'è) dice anche il posto e il lato, da un elenco chiuso; finché non c'è, la sagoma lo mette
+  > dove dicono le parole del nome. L'elenco sotto «Muscoli» nomina tutti i posti che fanno male, fino a sei. Le cautele sulle sedute
+  > non cambiano: restano sulle zone (`docs/DECISIONI.md`, 2026-12-23 (10)).
+  > **[v4.865] (2026-12-23)** *(corregge la [v4.854]: le osservazioni erano solo quelle degli ultimi sette giorni)* **In Vetro l'avviso
+  > sulla scheda di oggi è un allarme accanto all'anello, e in fondo ci sono le ultime tre osservazioni salvate.** Il triangolo
+  > d'avviso, in alto a destra dell'anello, apre un foglio con la spiegazione intera e «Va bene»; la carta dell'avviso più giù in Vetro
+  > non c'è più, in Bento resta sotto «Oggi». «Ultime osservazioni» mostra le ultime tre abitudini salvate, di qualunque età, e dice
+  > quante altre ce ne sono (`docs/DECISIONI.md`, 2026-12-23 (11)).
   > **[v4.822] (2026-12-18)** **Nella Home i cartigli sono Oggi, Feed, Allenamenti, Piano, Alimentazione**: «Allenamenti» prima di
   > «Piano» (`docs/DECISIONI.md`, 2026-12-18 (8)).
   > **[v4.823] (2026-12-18)** **La cartolina di una palestra fatta in Myono può portare le sagome dei muscoli**, fronte e retro o una
@@ -1922,11 +1932,19 @@ informativo senza vendor lock-in.
 > **[v4.808] (2026-12-16)** *(sostituito da [v4.857])* **Bento è lo stile di tutti**: il predefinito, e gli account in Galassia passano
 > a Bento (V294); Galassia, dal 22/12 Vetro (v4.853), si sceglie dal profilo (`docs/DECISIONI.md`, 2026-12-16 (11)).
 > **[v4.807] (2026-12-16)** **Le schede del piano sono nella proposta**: le palestre che Myono scrive per il piano si scrivono mentre
-> l'atleta aspetta (la schermata d'attesa del piano), si vedono sotto le settimane con le righe della scheda salvata, e il sì salva
+> l'atleta aspetta (la schermata d'attesa del piano), si vedono in cima (sotto le settimane fino a [v4.863]) con le righe della scheda salvata, e il sì salva
 > quelle viste; corsa, trail, Hyrox e CrossFit hanno una scheda per tipo di seduta con i loro blocchi. Sopra, «Cosa ho capito» dal
 > riquadro (`docs/DECISIONI.md`, 2026-12-16 (10)).
+> **[v4.863] (2026-12-23)** **La proposta di un piano mostra prima le schede**: le palestre di Myono con le sagome dei muscoli e il loro
+> giorno, la prima aperta, poi le sedute degli altri sport. Sotto la domanda non c'è più una spiegazione; la leggenda sta nella carta
+> del mese, una parola per icona; nelle settimane ogni seduta è una riga che si apre, con il nome della sua scheda
+> (`docs/DECISIONI.md`, 2026-12-23 (9)).
+> **[v4.862] (2026-12-23)** **Esercizi diversi in ogni scheda, di base e per tutti**: ogni esercizio è in una scheda sola della settimana,
+> anche per un principiante, in un blocco di forza e quando l'atleta lo nomina; torna in due o tre solo se lo dice lui («panca due volte»).
+> Fino ad allora i metodi che ripetono di proposito e gli esercizi nominati tornavano in tutte. Lo stesso muscolo si allena con un altro
+> esercizio e un altro attrezzo, e due schede non hanno più lo stesso nome (`docs/DECISIONI.md`, 2026-12-23 (8)).
 > **[v4.860] (2026-12-23)** **Le schede di palestra di un piano si guardano insieme**: per chi fa anche corsa, trail, bici, Hyrox o OCR le
-> gambe sono in al più due schede della settimana, nessun esercizio è in due schede se non è lo scopo o non l'ha chiesto l'atleta, e quello
+> gambe sono in al più due schede della settimana, nessun esercizio è in due schede *(le eccezioni sono uscite con [v4.862])*, e quello
 > che l'atleta dice della settimana vale - con cosa si apre ogni scheda, quante volte un esercizio, per una zona solo quelli che nomina.
 > «Ci sono esercizi che preferisci?» e il riquadro di «Nuovo piano» tengono 1.000 caratteri (300 e 400 fino ad allora), e una dettatura
 > che non ci sta lo dice (`docs/DECISIONI.md`, 2026-12-23 (6)).
@@ -4730,7 +4748,7 @@ informativo senza vendor lock-in.
 >
 > **[v4.782] (2026-12-13)** Un referto che trova o sospetta un infortunio lo apre: la lettura della foto ne dice il nome, e il foglio «Controlla» ha «Segna come infortunio» già spuntato, con il nome da correggere (vuoto: il nome della zona). Salvato, l'infortunio compare in «Dolori e infortuni» con la zona, il lato e la data dell'esame, il referto ci si collega, e condizione e sedute ne tengono conto come per ogni infortunio. La casella si toglie, e c'è anche in «Modifica» finché il referto non è collegato. Con dieci infortuni aperti il referto si salva e l'infortunio no, e la pagina lo dice. Per due settimane da un infortunio nuovo il coach non chiede delle note vecchie, né in chat né in «Myono dice».
 >
-> **[v4.574] (2026-11-20)** La carta «Attenzione alle gambe» della Home dice che all'avvio della scheda Myono proporrà quali esercizi sostituire, evitare o alleggerire, e si chiude con «Va bene». In scheda, sopra al primo esercizio, c'è l'elenco «Cosa ti consiglio di cambiare» (gambe pesanti e avvisi del dolore, con le zone che caricano) con «Ho capito»; i comandi sono nella carta di ogni esercizio. Sostituisce la carta «Gambe pesanti».
+> **[v4.574] (2026-11-20)** *(in Vetro dalla [v4.865] è un allarme accanto all'anello, con la stessa frase)* La carta «Attenzione alle gambe» della Home dice che all'avvio della scheda Myono proporrà quali esercizi sostituire, evitare o alleggerire, e si chiude con «Va bene». In scheda, sopra al primo esercizio, c'è l'elenco «Cosa ti consiglio di cambiare» (gambe pesanti e avvisi del dolore, con le zone che caricano) con «Ho capito»; i comandi sono nella carta di ogni esercizio. Sostituisce la carta «Gambe pesanti».
 >
 > **[v4.575] (2026-11-20)** La carta della Home non riguarda solo le gambe: dice «La scheda prevista per oggi carica {zone}: quando avvii l'attività ti consiglierò quali modifiche fare», per ogni zona che la scheda di oggi carica e che pesa (dolore, infortunio, DOMS, stanchezza); con le sole gambe il titolo resta «Attenzione alle gambe». L'elenco in scheda si intitola «Cosa ti consiglio di modificare» e dice che in ogni esercizio c'è la rispettiva modifica; i comandi di un esercizio sono in colonna, tutti uguali.
 

@@ -615,32 +615,43 @@ public class PlanBookController {
         if (pending == null) {
             return "redirect:/piani/nuovo";
         }
-        var proposal = proposals.propose(userId, pending.request(), locale);
+        // Myono's gym cards come with the proposal (16/12): while they are written the page is the waiting screen of the plan.
+        // The ones already written are taken before it, because its calendar says them (23/12); a job starts only after it,
+        // once the plan can be created.
+        var cards = pending.drafted() != null ? java.util.Optional.<app.myono.service.ProposalJobs.Job<
+                app.myono.service.PlanCardDrafts.Ask, app.myono.dto.GymDraft>>empty()
+                : cardsOf(userId, pending.request(), pending.cards(), false);
+        if (cards.isPresent() && cards.get().done()) {
+            pending = pending.withDrafted(cards.get().draft());
+            session.setAttribute(PENDING, pending);
+        }
+        var proposal = proposals.propose(userId, pending.request(), pending.drafted(), locale);
         if (!proposal.created()) {
             session.removeAttribute(PENDING);
             return refusedPending(proposal.outcome().error(), pending.request(), pending.draft(), redirect);
         }
-        // Myono's gym cards come with the proposal (16/12): while they are written the page is the waiting screen of the plan.
-        var cards = pending.drafted() != null ? java.util.Optional.<app.myono.service.ProposalJobs.Job<
-                app.myono.service.PlanCardDrafts.Ask, app.myono.dto.GymDraft>>empty()
-                : cardsOf(userId, pending.request(), pending.cards());
-        if (cards.isPresent()) {
-            if (!cards.get().done()) {
-                model.addAttribute("planWait", true);
-                model.addAttribute("draftProgress", cards.get().progress());
-                model.addAttribute("planCardNow", cardNow(cards.get().progress(), cards.get().brief().count()));
-                model.addAttribute("readyFrom", 1);
-                model.addAttribute("readyTo", cardsReady(cards.get().progress(), cards.get().brief().count(), false));
-                // The plan's other cards (running, Hyrox...), written by the server at once: their notebooks are there from the
-                // start, and the gym ones count after them (18/12, Luca: «E per schede di altre discipline ovviamente»).
-                List<String> others = proposal.runCards().stream()
-                        .map(card -> app.myono.model.SportType.iconFor(card.sport().name())).toList();
-                model.addAttribute("otherReady", others);
-                model.addAttribute("readyOffset", others.size());
-                return "training/plan-proposal-wait";
-            }
+        if (pending.drafted() == null) {
+            cards = cardsOf(userId, pending.request(), pending.cards());
+        }
+        if (cards.isPresent() && cards.get().done() && pending.drafted() == null) {
+            // Written at once, with nothing to wait for: the proposal again, with them in its calendar.
             pending = pending.withDrafted(cards.get().draft());
             session.setAttribute(PENDING, pending);
+            proposal = proposals.propose(userId, pending.request(), pending.drafted(), locale);
+        }
+        if (cards.isPresent() && !cards.get().done()) {
+            model.addAttribute("planWait", true);
+            model.addAttribute("draftProgress", cards.get().progress());
+            model.addAttribute("planCardNow", cardNow(cards.get().progress(), cards.get().brief().count()));
+            model.addAttribute("readyFrom", 1);
+            model.addAttribute("readyTo", cardsReady(cards.get().progress(), cards.get().brief().count(), false));
+            // The plan's other cards (running, Hyrox...), written by the server at once: their notebooks are there from the
+            // start, and the gym ones count after them (18/12, Luca: «E per schede di altre discipline ovviamente»).
+            List<String> others = proposal.runCards().stream()
+                    .map(card -> app.myono.model.SportType.iconFor(card.sport().name())).toList();
+            model.addAttribute("otherReady", others);
+            model.addAttribute("readyOffset", others.size());
+            return "training/plan-proposal-wait";
         }
         model.addAttribute("proposal", proposal);
         model.addAttribute("myonoCards", programme.isAvailable()
@@ -764,6 +775,12 @@ public class PlanBookController {
      */
     private java.util.Optional<app.myono.service.ProposalJobs.Job<app.myono.service.PlanCardDrafts.Ask, app.myono.dto.GymDraft>>
             cardsOf(UUID userId, PlanBookService.Request request, List<UUID> cards) {
+        return cardsOf(userId, request, cards, true);
+    }
+
+    /** The same, starting a job only when {@code start}: without it, the one that is there for this proposal or nothing. */
+    private java.util.Optional<app.myono.service.ProposalJobs.Job<app.myono.service.PlanCardDrafts.Ask, app.myono.dto.GymDraft>>
+            cardsOf(UUID userId, PlanBookService.Request request, List<UUID> cards, boolean start) {
         int missing = PlanBookService.myonoCardsOf(request, cards);
         if (cardDrafts == null || missing <= 0 || !programme.isAvailable()) {
             return java.util.Optional.empty();
@@ -772,6 +789,9 @@ public class PlanBookController {
         var job = cardDrafts.take(userId);
         if (job.isPresent() && (!job.get().done() || ask.equals(job.get().brief()))) {
             return job;
+        }
+        if (!start) {
+            return java.util.Optional.empty();
         }
         return java.util.Optional.of(cardDrafts.start(userId, ask,
                 () -> gymBuilder.draftForAPlan(userId, ask.count(), ask.alongside(), ask.asked())));

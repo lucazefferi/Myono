@@ -313,7 +313,10 @@ Bento non si muove; quello che solo lui disegna porta `only-vetro`. **Il vetro �
 (`--glass-lit` per la prima di una parte, con le due luci), `--glass-tile` per quello che sta su una carta, `--glass-pill` per un comando,
 `--glass-rim` per il bordo. Una superficie nuova prende uno di questi, mai il blu della tavolozza: le sezioni ce l'avevano, e
 Luca: *«Le altre sezioni hanno colore sfondo diversi dalla home»*. **La barra in basso porta le parti della Home** (`.bar-part`), e la
-Home ha una pagina in alto sua (`fragments/vetro-hero`, con la sagoma del recupero). Un pezzo che esiste nei due stili si scrive con
+Home ha una pagina in alto sua (`fragments/vetro-hero`, con la sagoma del recupero). **L'avviso sulla scheda di oggi lì è un allarme
+accanto all'anello** (23/12, `.vetro-alarm`, `data-sheet-open="avviso-oggi"`; Luca: *«Gli avvisi devono essere più evidenti»*): apre
+un foglio con la frase intera e «Va bene», e la carta `#gambe-pesanti` si disegna solo in Bento. Un avviso nuovo sulla seduta di oggi
+passa da quel foglio, non da una carta in fondo alla Home (`TheHeavyLegsNoticeIsOnTheHomeTest`). Un pezzo che esiste nei due stili si scrive con
 `'galassia' == style`, e si guarda in tutti e due (`VetroTest`, `TheVetroHomeTest`).
 Galassia è un blocco solo in fondo ad `app.css`, sotto `:root[data-style="galassia"]`, ed è l'unico posto dove un alone c'è
 (`NoGlowTest` guarda tutto il resto), con due eccezioni scritte lì: la vetrina, e dal 01/12 l'alone arancione degli anelli dei macro
@@ -757,15 +760,16 @@ perche' cambiano con gli scopi scelti.
   sopra»*; `training/plan-proposal.html`): la legenda sopra il mese la calcola `PlanProposals.Proposal.legend` dalle caselle
   dei giorni del piano, quindi una sagoma o un segno nuovo nel mese ci entra da sé; il fumetto di un giorno è una carta scritta
   dal server, nascosta, una per giorno con le sue sedute (`rowsOn`), e `static/js/plan-proposal.js` la mostra e la nasconde,
-  una a schermo; sotto, le settimane con le classi di «Le prossime settimane» (`coming-*`) e niente che si apre. **Nelle caselle
+  una a schermo; sotto, le settimane con le classi di «Le prossime settimane» (`coming-*`). **Nelle caselle
   del mese uno sport scritto a mano è la sua iniziale** (`MonthCell.glyphOf`), bianca come le altre sagome
   (`TheProposalSaysWhatEachDayIsTest`). **Dal 16/12 le schede del piano sono nella proposta** (Luca: *«Le schede devono essere
   mostrate così! Anche quelle di altri sport come la corsa e Hyrox»*): le righe della scheda salvata, `plan-create :: gymCardRows`
-  per la palestra e `plan-blocks :: blockSummary` per i blocchi, mai un disegno loro. **Dal 12/12 sera mesi e settimane sono un carosello ciascuno** (Luca: *«un solo blocco
+  per la palestra e `plan-blocks :: blockSummary` per i blocchi, mai un disegno loro. **Dal 23/12 sono la prima cosa della pagina**
+  (*«Troppo carica e disordinata [...] le cose principali sono le schede»*): una riga ognuna, la prima aperta; una cosa nuova nella
+  proposta va sotto le schede, chiusa o in una riga, mai una spiegazione. **Dal 12/12 sera mesi e settimane sono un carosello ciascuno** (Luca: *«un solo blocco
   per ognuno, scorribile come carosello»*): `.plan-carousel` con `data-carousel`, una pagina per mese o settimana, il nome fra le
-  frecce e i pallini; le parole della testata le porta ogni pagina (`data-title`, `data-count`), lo script le copia. **E ogni
-  allenamento di una settimana è una tessera** (`.plan-week-tile`, *«tessere ben visibili»*): l'eccezione scritta a «una tessera
-  dentro una carta ha un filo», solo lì e nei blocchi di «Ultima sessione».
+  frecce e i pallini; le parole della testata le porta ogni pagina (`data-title`, `data-count`), lo script le copia. Ogni seduta di
+  una settimana è una riga che si apre (`.plan-week-fold`; fino al 23/12 una tessera con tutte le sue parole).
 - **Una pagina che nasconde parti secondo una scelta** («Nuovo piano», `[data-plan-for]`) **spegne** i campi
   delle parti che nasconde (`disabled`): un campo spento non ferma l'invio e non parte. Cosi' le date possono
   essere il calendario del telefono (`type="date"`, chiesto da Luca il 03/10), che scritto a meta' in una parte

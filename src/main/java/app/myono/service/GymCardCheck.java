@@ -86,6 +86,21 @@ public class GymCardCheck {
     /** In how many cards of the week the legs are, at most, for who also trains a sport of the legs (23/12, Luca). */
     static final int MOST_LEG_CARDS = 2;
 
+    /** What a repeated exercise is changed with first: a cable for a dumbbell, not a band or the rings (23/12). */
+    private static final Set<CatalogExercise.Equipment> GYM_TOOLS = Set.of(CatalogExercise.Equipment.BARBELL,
+            CatalogExercise.Equipment.DUMBBELL, CatalogExercise.Equipment.CABLE, CatalogExercise.Equipment.MACHINE);
+
+    /**
+     * The heads of the shoulder - side, rear, front, the rotators - which the catalogue does not tell apart: a repeated rear
+     * raise is never changed with a front one (23/12).
+     */
+    static final List<Set<String>> SHOULDER_HEADS = List.of(
+            Set.of("Side_Lateral_Raise", "Seated_Side_Lateral_Raise", "Cable_Seated_Lateral_Raise", "Dumbbell_Scaption"),
+            Set.of("Reverse_Flyes", "Reverse_Machine_Flyes", "Cable_Rear_Delt_Fly", "Face_Pull", "Band_Pull_Apart",
+                    "own_prone_ytw", "ring-face-pull", "dumbbell-reverse-fly", "dumbbell-face-pull"),
+            Set.of("Front_Dumbbell_Raise", "ez-bar-front-raise", "cable-front-raise"),
+            Set.of("External_Rotation", "External_Rotation_with_Band", "cable-external-rotation"));
+
     /** «Gambe»: the legs and the glutes, the parts of the catalogue's filter. */
     private static final Set<Zone> LEG_ZONES = Set.of(Zone.LEGS, Zone.GLUTES);
 
@@ -254,15 +269,14 @@ public class GymCardCheck {
      * una volta alla settimana stacchi, una volta leg curl [...] all'inizio di ogni scheda un esercizio per l'addome», and
      * three cards with the legs in each and the plank last). The server holds the cards to it.
      *
-     * @param opens     the parts of the body every card starts with
-     * @param closed    the parts they said the exercises of: nothing else trains them
-     * @param times     in how many cards of the week an exercise goes, by id; and the legs, by the name of their part
-     * @param different no exercise in two cards, but the ones they asked for
+     * @param opens  the parts of the body every card starts with
+     * @param closed the parts they said the exercises of: nothing else trains them
+     * @param times  in how many cards of the week an exercise goes, by id; and the legs, by the name of their part
      */
-    public record WeekAsked(Set<Zone> opens, Set<Zone> closed, Map<String, Integer> times, boolean different) {
+    public record WeekAsked(Set<Zone> opens, Set<Zone> closed, Map<String, Integer> times) {
 
         /** Nothing said about the week. */
-        public static final WeekAsked NOTHING = new WeekAsked(Set.of(), Set.of(), Map.of(), false);
+        public static final WeekAsked NOTHING = new WeekAsked(Set.of(), Set.of(), Map.of());
 
         /** «Gambe» is the legs and the glutes, however the coach wrote it. */
         public WeekAsked {
@@ -287,12 +301,11 @@ public class GymCardCheck {
      * What Java knows of the week the cards go in.
      *
      * @param legSport the athlete also trains a sport of the legs: they are in at most {@link #MOST_LEG_CARDS} cards
-     * @param repeats  the same exercise in two cards is the purpose: a beginner learns it, a strength block insists on it
      */
-    public record WeekRules(boolean legSport, boolean repeats) {
+    public record WeekRules(boolean legSport) {
 
-        /** One card, or a caller that has no week: nothing to hold it to. */
-        public static final WeekRules NONE = new WeekRules(false, true);
+        /** Who trains only in the gym, and one card. */
+        public static final WeekRules NONE = new WeekRules(false);
     }
 
     /**
@@ -482,8 +495,7 @@ public class GymCardCheck {
                 times.put(LEG_ZONES.stream().map(Zone::name).filter(id::equalsIgnoreCase).findFirst().orElse(id), cards);
             }
         }
-        return new WeekAsked(zones(root.path("opens")), zones(root.path("closed")), times,
-                root.path("different").asBoolean(false));
+        return new WeekAsked(zones(root.path("opens")), zones(root.path("closed")), times);
     }
 
     /** Un esercizio della risposta; lo stesso formato per la scheda e per una sostituzione. */
@@ -639,20 +651,13 @@ public class GymCardCheck {
     }
 
     /**
-     * Whether earlier cards of the week have this exercise already, as many as it goes in (23/12: pulldown, row and plank in
-     * all three cards, written by three calls that do not see each other). The number the athlete said comes first; one they
-     * asked for without a number may come back, and so may any when repeating is the purpose and they did not ask otherwise.
+     * Whether earlier cards of the week have this exercise already, as many as it goes in: one, or the number the athlete said.
+     * For everybody, whatever their method and also for one they named (23/12, Luca: «non c'è variabilità negli esercizi se non
+     * glielo chiedo»: the same curl and the same pushdown in three cards).
      */
     private static boolean inAnotherCard(Reading reading, String id, Map<String, Integer> cardsSoFar) {
         int before = cardsSoFar.merge(id, 1, Integer::sum) - 1;
-        if (before == 0 || !reading.only().isEmpty()) {
-            return false;
-        }
-        Integer asked = reading.week().times().get(id);
-        if (asked != null) {
-            return before >= asked;
-        }
-        return !reading.wanted().contains(id) && (reading.week().different() || !reading.rules().repeats());
+        return reading.only().isEmpty() && before >= cardsFor(reading, id);
     }
 
     // ---------- gli esercizi chiesti ----------
@@ -678,7 +683,7 @@ public class GymCardCheck {
         return missing;
     }
 
-    /** In how many cards an asked exercise is at least: one, or the number the athlete said (23/12), never more than the cards. */
+    /** In how many cards of the week an exercise goes: one, or the number the athlete said (23/12), never more than the cards. */
     private static int cardsFor(Reading reading, String id) {
         return Math.min(reading.sheets().size(), reading.week().times().getOrDefault(id, 1));
     }
@@ -746,9 +751,10 @@ public class GymCardCheck {
 
     /**
      * The cards without the exercises another card has, after the coach was asked to change them: in their place the closest
-     * the athlete may do, that no card has and that can stay there - the same movement counted the same way, then the same
-     * muscles, the same role, no harder. The coach's numbers stay, not the note, which was about the other. With nothing close
-     * the exercise stays.
+     * the athlete may do, that no card has and that can stay there - the same movement counted the same way (a plank may
+     * become a crunch), then the same muscles and no others (a dip for a pushdown would load the shoulder), the same role, no
+     * harder, with another tool of the gym. The coach's numbers stay, not the note, which was about the other. With nothing
+     * close the exercise stays.
      */
     public Reading withoutRepeats(Reading reading, GymCatalogue.Allowed allowed) {
         Map<String, CatalogExercise> known = allowed.byId();
@@ -761,21 +767,35 @@ public class GymCardCheck {
             Reading now = changed;
             Line line = now.sheets().get(fault.card()).lines().get(fault.position());
             changed = allowed.exercises().stream()
-                    .filter(one -> one.pattern() == repeated.pattern() && one.dose() == repeated.dose()
+                    .filter(one -> one.pattern() == repeated.pattern()
+                            && (one.dose() == repeated.dose() || one.pattern() == CatalogExercise.Pattern.CORE)
                             && one.technique() <= Math.max(2, repeated.technique()) && !now.has(one.id()))
                     .sorted(Comparator.comparing((CatalogExercise one) -> one.technique() > repeated.technique())
                             .thenComparing(one -> !Set.copyOf(one.primaryMuscles())
                                     .equals(Set.copyOf(repeated.primaryMuscles())))
+                            .thenComparing(one -> shoulderHead(one) != shoulderHead(repeated))
+                            .thenComparing(one -> !repeated.secondaryMuscles().containsAll(one.secondaryMuscles()))
                             .thenComparing(one -> one.role() != repeated.role())
-                            .thenComparing(one -> one.unilateral() != repeated.unilateral()))
-                    .map(one -> now.with(fault.card(), fault.position(), new Line(one.id(), line.sets(), line.amount(),
-                            line.upTo(), line.rest(), null, line.effort())))
+                            .thenComparing(one -> one.unilateral() != repeated.unilateral())
+                            .thenComparing(one -> !GYM_TOOLS.contains(one.equipment().tool())
+                                    || one.equipment().tool() == repeated.equipment().tool()))
+                    .map(one -> {
+                        Line numbers = one.dose() == repeated.dose() ? line : byTheServer(one);
+                        return now.with(fault.card(), fault.position(), new Line(one.id(), line.sets(), numbers.amount(),
+                                numbers.upTo(), line.rest(), null, line.effort()));
+                    })
                     .filter(next -> stays(next, allowed, fault.card(), fault.position()))
                     .findFirst().orElse(now);
             log.info("Gym card: an exercise of another card: {} -> {}", fault.id(),
                     changed.sheets().get(fault.card()).lines().get(fault.position()).id());
         }
         return changed;
+    }
+
+    /** The head of the shoulder it trains, its place in {@link #SHOULDER_HEADS}; -1 for every other exercise. */
+    private static int shoulderHead(CatalogExercise exercise) {
+        return java.util.stream.IntStream.range(0, SHOULDER_HEADS.size())
+                .filter(head -> SHOULDER_HEADS.get(head).contains(exercise.id())).findFirst().orElse(-1);
     }
 
     /** Whether the exercise at that place is still in the card when it is finished. */
@@ -891,7 +911,21 @@ public class GymCardCheck {
         if (withDays) {
             cards.sort(java.util.Comparator.comparing(GymCard::day));
         }
-        return List.copyOf(cards);
+        return withTheirOwnNames(cards);
+    }
+
+    /** No two cards with the same name: the ones that share it take a letter, in their order (23/12: two «Parte alta»). */
+    private static List<GymCard> withTheirOwnNames(List<GymCard> cards) {
+        Map<String, Integer> letters = new HashMap<>();
+        return cards.stream().map(card -> {
+            String name = card.name();
+            if (name == null || cards.stream().filter(other -> name.equalsIgnoreCase(other.name())).count() < 2) {
+                return card;
+            }
+            char letter = (char) ('A' + letters.merge(name.toLowerCase(java.util.Locale.ROOT), 1, Integer::sum) - 1);
+            String cut = name.length() + 2 <= MAX_NAME ? name : name.substring(0, MAX_NAME - 2).strip();
+            return new GymCard(cut + " " + letter, card.day(), card.summary(), card.exercises());
+        }).toList();
     }
 
     /** How many exercises a card of this session keeps. */

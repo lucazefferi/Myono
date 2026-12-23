@@ -23,6 +23,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 
 import app.myono.model.AthleteInjury;
+import app.myono.model.BodyPlace;
 
 /**
  * Gli infortuni aperti arrivano a ogni coach.
@@ -83,32 +84,87 @@ class EveryCoachKnowsTheInjuriesTest {
                 new AthleteInjury(athlete, "Ginocchio sinistro", TODAY.minusDays(3), null), livedWith));
 
         assertThat(new OpenInjuries(history, pains).hurting(athlete, TODAY)).containsExactly(
-                new OpenInjuries.Hurt(app.myono.model.BodyArea.CALF, app.myono.model.BodyArea.Side.RIGHT, 8, false, false),
-                new OpenInjuries.Hurt(app.myono.model.BodyArea.QUADS, app.myono.model.BodyArea.Side.LEFT, 2, false, false),
-                new OpenInjuries.Hurt(app.myono.model.BodyArea.KNEE, app.myono.model.BodyArea.Side.LEFT, 0, true, false));
+                new OpenInjuries.Hurt(app.myono.model.BodyArea.CALF, app.myono.model.BodyArea.Side.RIGHT, 8, false),
+                new OpenInjuries.Hurt(app.myono.model.BodyArea.QUADS, app.myono.model.BodyArea.Side.LEFT, 2, false),
+                new OpenInjuries.Hurt(app.myono.model.BodyArea.KNEE, app.myono.model.BodyArea.Side.LEFT, 0, true));
     }
 
-    /** Luca, 23/12, with this very injury: the dot belongs on the collarbone, and the area of the injury stays the shoulder. */
+    /**
+     * Luca, 23/12, with this very injury: the dot belongs on the collarbone, and the area of the injury stays the shoulder.
+     * Since the coach reads where an injury is, this is what the silhouette shows until that reading is there.
+     */
     @Test
-    @DisplayName("un infortunio della clavicola si riconosce dal nome, e uno della spalla o sotto l'acromion no")
+    @DisplayName("finché il coach non l'ha letto, un infortunio della clavicola si riconosce dal nome, e uno della spalla no")
     void anInjuryOfTheCollarbone() {
         UUID athlete = UUID.randomUUID();
         HistoryAndRecordsService history = mock(HistoryAndRecordsService.class);
         app.myono.repository.PainReportRepository pains = mock(app.myono.repository.PainReportRepository.class);
-        java.util.function.Function<String, List<OpenInjuries.Hurt>> hurting = name -> {
+        java.util.function.Function<String, List<OpenInjuries.Mark>> marks = name -> {
             when(history.openInjuries(athlete)).thenReturn(List.of(new AthleteInjury(athlete, name, TODAY.minusDays(3), null)));
-            return new OpenInjuries(history, pains).hurting(athlete, TODAY);
+            return new OpenInjuries(history, pains).marks(athlete, TODAY, null, null);
         };
         for (String name : List.of("Lussazione acromion claveare destra", "Lussazione acromion-clavicolare", "Frattura della clavicola",
                 "Lussazione acromioclaveare", "Distorsione sterno-claveare", "AC joint sprain", "Broken collarbone", "Fractured right clavicle")) {
-            assertThat(hurting.apply(name)).as(name).allMatch(OpenInjuries.Hurt::collarbone);
+            assertThat(marks.apply(name)).as(name).isNotEmpty().allMatch(mark -> mark.place() == BodyPlace.COLLARBONE);
         }
-        assertThat(hurting.apply("Lussazione acromion claveare destra")).as("la zona resta la spalla, per tutti i coach")
+        assertThat(marks.apply("Lussazione acromion claveare destra")).as("un posto solo, anche se il nome dice spalla e collo")
+                .containsExactly(new OpenInjuries.Mark(BodyPlace.COLLARBONE, app.myono.model.BodyArea.Side.RIGHT, 0, true));
+        assertThat(new OpenInjuries(history, pains).hurting(athlete, TODAY)).as("la zona resta la spalla, per tutti i coach")
                 .extracting(OpenInjuries.Hurt::area).contains(app.myono.model.BodyArea.SHOULDER);
         for (String name : List.of("Lussazione della spalla destra", "Conflitto subacromiale", "Borsite sub-acromiale",
                 "Impingement sub acromiale", "Tendinite del sovraspinato")) {
-            assertThat(hurting.apply(name)).as(name).noneMatch(OpenInjuries.Hurt::collarbone);
+            assertThat(marks.apply(name)).as(name).noneMatch(mark -> mark.place() == BodyPlace.COLLARBONE);
         }
+    }
+
+    /** Luca, 23/12: «Dolori e infortuni vanno sempre letti dal modello e posizionati nella parte corretta della silouette». */
+    @Test
+    @DisplayName("sulla sagoma un infortunio sta dove l'ha letto il coach, e uno non ancora letto si fa leggere")
+    void theSilhouetteMarksWhereTheCoachReadIt() {
+        UUID athlete = UUID.randomUUID();
+        HistoryAndRecordsService history = mock(HistoryAndRecordsService.class);
+        app.myono.repository.PainReportRepository pains = mock(app.myono.repository.PainReportRepository.class);
+        org.springframework.context.ApplicationEventPublisher events = mock(org.springframework.context.ApplicationEventPublisher.class);
+        OpenInjuries open = new OpenInjuries(history, pains);
+        open.setEvents(events);
+        app.myono.model.BodyArea.Side right = app.myono.model.BodyArea.Side.RIGHT;
+
+        // No closed word names the ribs: before the reading the silhouette had nothing to draw.
+        AthleteInjury ribs = new AthleteInjury(athlete, "Frattura tre costole dx", TODAY.minusDays(3), null);
+        when(history.openInjuries(athlete)).thenReturn(List.of(ribs));
+        assertThat(open.marks(athlete, TODAY, null, null)).isEmpty();
+        org.mockito.Mockito.verify(events).publishEvent(new app.myono.event.InjuryToRead(athlete, ribs.getId()));
+
+        ribs.readCheckInterval((short) 28, app.myono.model.InjuryNature.SIMPLE_FRACTURE,
+                AthleteInjury.fingerprintOf("Frattura tre costole dx", null));
+        ribs.readWhere(BodyPlace.RIBS, right);
+        org.mockito.Mockito.clearInvocations(events);
+        assertThat(open.marks(athlete, TODAY, null, null)).containsExactly(new OpenInjuries.Mark(BodyPlace.RIBS, right, 0, true));
+        org.mockito.Mockito.verifyNoInteractions(events);
+
+        // The reading wins over the words: «spalla» in the name, and the coach read the shoulder blade.
+        AthleteInjury blade = new AthleteInjury(athlete, "Frattura alla spalla, la scapola", TODAY.minusDays(3), null);
+        blade.readCheckInterval((short) 28, app.myono.model.InjuryNature.SIMPLE_FRACTURE,
+                AthleteInjury.fingerprintOf("Frattura alla spalla, la scapola", null));
+        blade.readWhere(BodyPlace.SHOULDER_BLADE, app.myono.model.BodyArea.Side.NONE);
+        when(history.openInjuries(athlete)).thenReturn(List.of(blade));
+        assertThat(open.marks(athlete, TODAY, null, null)).extracting(OpenInjuries.Mark::place)
+                .containsExactly(BodyPlace.SHOULDER_BLADE);
+
+        // Read, and not a place on the body: back to the words, and not asked again.
+        AthleteInjury knee = new AthleteInjury(athlete, "Ginocchio sinistro", TODAY.minusDays(3), null);
+        knee.readCheckInterval((short) 7, app.myono.model.InjuryNature.CONTRACTURE, AthleteInjury.fingerprintOf("Ginocchio sinistro", null));
+        knee.readWhere(BodyPlace.NOWHERE, app.myono.model.BodyArea.Side.NONE);
+        when(history.openInjuries(athlete)).thenReturn(List.of(knee));
+        assertThat(open.marks(athlete, TODAY, null, null))
+                .containsExactly(new OpenInjuries.Mark(BodyPlace.KNEE, app.myono.model.BodyArea.Side.LEFT, 0, true));
+        org.mockito.Mockito.verifyNoInteractions(events);
+
+        // A pain is on the place of its zone, with its number.
+        when(history.openInjuries(athlete)).thenReturn(List.of());
+        when(pains.openFor(athlete)).thenReturn(List.of(new app.myono.repository.PainReportRepository.PainReport(
+                app.myono.model.BodyArea.CALF, right, 6, TODAY, null)));
+        assertThat(open.marks(athlete, TODAY, null, null)).containsExactly(new OpenInjuries.Mark(BodyPlace.CALF, right, 6, false));
     }
 
     @Test

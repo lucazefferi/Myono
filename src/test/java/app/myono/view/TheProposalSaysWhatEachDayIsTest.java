@@ -65,17 +65,16 @@ class TheProposalSaysWhatEachDayIsTest {
     }
 
     @Test
-    @DisplayName("la leggenda dice ogni icona del mese, una volta, con le sedute che ha: la C è «Calcio»")
+    @DisplayName("la leggenda dice ogni icona del mese, una volta e con una parola: la C è «Calcio»")
     void theLegendSaysTheIcons() {
         List<PlanProposals.Key> legend = proposal().legend();
         assertThat(legend).extracting(PlanProposals.Key::glyph).containsExactly("letter-C", "running");
-        assertThat(legend.get(0).name()).isEqualTo("Calcio");
-        assertThat(legend.get(1).names()).containsExactly("Cambi di ritmo");
+        assertThat(legend).extracting(PlanProposals.Key::name).containsExactly("Calcio", null);
 
         String page = page();
-        assertThat(page).contains("Cosa c&#39;è nel piano").contains("plan-key-list").contains("ico-letter")
-                .containsPattern("(?s)plan-key-name\">Calcio<").containsPattern("(?s)plan-key-sub\">Cambi di ritmo<");
-        assertThat(page.indexOf("plan-key-list")).as("sopra il mese").isLessThan(page.indexOf("agenda-month-grid"));
+        assertThat(page).contains("ico-letter").containsPattern("plan-key-name\">Calcio<").containsPattern("plan-key-name\">Corsa<");
+        assertThat(page.indexOf("plan-key-list")).as("nella carta dei mesi, sopra la griglia (23/12)")
+                .isGreaterThan(page.indexOf("plan-months-carousel")).isLessThan(page.indexOf("agenda-month-grid"));
     }
 
     @Test
@@ -94,23 +93,22 @@ class TheProposalSaysWhatEachDayIsTest {
 
     /**
      * Luca, 12/12: «Il calendario mensile e settimana spiegata un solo blocco per ognuno, scorribile come carosello, reso ben
-     * comprensibile», and «I vari allenamenti devono stare in tessere ben visibili che li suddivide». Each week is a slide of
-     * one card, with a line that sums it up and a tile per session; the days of rest stay rows.
+     * comprensibile». Each week is a slide of one card, a row per session that opens on its words; until 23/12 («Troppo
+     * carica e disordinata questa schermata») every row had all its words, between the days of rest.
      */
     @Test
-    @DisplayName("sotto il mese le settimane sono un carosello: una riga che le riassume, una tessera per seduta, i riposi")
+    @DisplayName("sotto il mese le settimane sono un carosello: una riga per seduta, che si apre su cosa si fa")
     void theWeeksAreACarousel() {
-        assertThat(proposal().summaryOf(proposal().weeks().get(0))).extracting(PlanProposals.Part::count).containsExactly(2, 1);
-
         String page = page();
         int weeks = page.indexOf("plan-weeks-carousel");
         assertThat(weeks).as("sotto il mese").isGreaterThan(page.indexOf("agenda-month-grid"));
         String card = page.substring(weeks, page.indexOf("plan-proposal-answer"));
         assertThat(card).contains("data-carousel").contains("data-carousel-track")
                 .containsPattern("data-carousel-title>Settimana 1<").contains("14 dic – 20 dic · 1 di 1")
-                .containsPattern("(?s)plan-week-sum\"><span class=\"plan-week-sum-key\">2 Calcio</span> · Corsa: Cambi di ritmo</p>")
-                .contains("Riposo").doesNotContain("<details");
-        assertThat(card.split("coming-day plan-week-tile", -1)).as("una tessera per seduta").hasSize(4);
+                .containsPattern("(?s)<summary class=\"coming-day-open\">(?:(?!</summary>).)*coming-day-name\">Cambi di ritmo<"
+                        + "(?:(?!</summary>).)*</summary>\\s*<p class=\"plan-week-how\">35′ · 6 × 1′ veloce, 1′ facile</p>")
+                .doesNotContain("Riposo");
+        assertThat(card.split("<details class=\"plan-week-fold\">", -1)).as("una riga per seduta, chiusa").hasSize(4);
         assertThat(card).as("una settimana sola: niente frecce e niente pallini")
                 .containsPattern("plan-carousel-arrow is-off\"[^>]*data-carousel-next|data-carousel-next[^>]*is-off")
                 .doesNotContain("plan-carousel-dots");
@@ -152,9 +150,11 @@ class TheProposalSaysWhatEachDayIsTest {
         var work = app.myono.dto.PlanBlocksForm.BlockRow.uniform(app.myono.model.TrainingPlanBlock.Kind.WORK, 3, null, 480,
                 "4:38/km", 60, null);
         var run = new PlanProposals.RunCard(SportType.RUNNING, THU, 1, "Soglia 3 × 8′", List.of(warm, work));
+        var push = new app.myono.dto.GymCard("Spinta", java.time.DayOfWeek.FRIDAY, null, List.of(bench));
         var base = proposal();
         var withRuns = new PlanProposals.Proposal(base.outcome(), null, base.weeks(), List.of(), base.months(), 0,
-                base.ownDays(), PlanProposals.Beside.NONE, List.of(run), app.myono.service.RunMethod.DANIELS);
+                base.ownDays(), PlanProposals.Beside.NONE, List.of(run), app.myono.service.RunMethod.DANIELS,
+                List.of(new PlanProposals.GymOnPlan(gym, LocalDate.of(2026, 12, 14), null), new PlanProposals.GymOnPlan(push, null, null)));
         Map<String, Object> model = new HashMap<>();
         model.put("proposal", withRuns);
         model.put("myonoCards", 1);
@@ -174,13 +174,32 @@ class TheProposalSaysWhatEachDayIsTest {
         assertThat(page).contains("Cosa ho capito").contains("Domenica: mai Palestra")
                 .contains("Corsa, le sedute dure a turno: Soglia, Ripetute")
                 .contains("Le schede del piano")
-                .containsPattern("(?s)plan-card-preview-when\">Palestra · Lunedì<.*?Gambe A.*?plan-read-list is-glance"
-                        + ".*?Squat con bilanciere.*?2 × 6")
-                .containsPattern("(?s)plan-card-preview-when\">Corsa · Giovedì, settimana 1<.*?Soglia 3 × 8′"
+                .containsPattern("(?s)plan-card-preview-title\">Gambe A<.*?plan-card-preview-when\">Lunedì · 1 esercizio<"
+                        + ".*?plan-read-list is-glance.*?Squat con bilanciere.*?2 × 6")
+                .as("fuori dal calendario non dice un giorno")
+                .containsPattern("(?s)plan-card-preview-title\">Spinta<.*?plan-card-preview-when\">1 esercizio<")
+                .containsPattern("(?s)plan-card-preview-title\">Soglia 3 × 8′<.*?plan-card-preview-when\">Corsa · Giovedì, settimana 1<"
                         + ".*?data-block-kind=\"WORK\".*?3 × 8:00 · 4:38/km")
                 .as("the sentence about cards written at the yes goes: they are here").doesNotContain("scritta da Myono quando confermi");
-        assertThat(page.indexOf("Le schede del piano")).as("sotto le settimane, sopra la risposta")
-                .isGreaterThan(page.indexOf("plan-weeks-carousel")).isLessThan(page.indexOf("plan-proposal-answer"));
+    }
+
+    /**
+     * Luca, 23/12: <i>«Troppo carica e disordinata questa schermata, le cose principali sono le schede che ora sono in basso,
+     * all'inizio togli la spiegazione sotto "per ora ho fatto così"»</i>.
+     */
+    @Test
+    @DisplayName("le schede sono in cima, la prima aperta, e sotto la domanda non c'è nessuna spiegazione")
+    void theCardsComeFirst() {
+        String page = pageWithTheCards();
+        assertThat(page).as("dopo la domanda, le schede")
+                .containsPattern("(?s)ho fatto così: ti va bene\\?</p>\\s*</header>\\s*(?:<!--.*?-->\\s*)*<section class=\"plan-cards-preview\">"
+                        + "\\s*<h2[^>]*>Le schede del piano</h2>\\s*<div class=\"card plan-cards-list\">");
+        assertThat(page.indexOf("Soglia 3 × 8′")).as("prima del calendario, delle settimane e di «Cosa ho capito»")
+                .isLessThan(page.indexOf("plan-months-carousel"));
+        assertThat(page.indexOf("plan-weeks-carousel")).isLessThan(page.indexOf("Cosa ho capito"));
+        assertThat(page).containsPattern("(?s)<details class=\"plan-card-preview\" open=\"open\">(?:(?!</summary>).)*Gambe A<")
+                .containsPattern("(?s)<details class=\"plan-card-preview\">(?:(?!</summary>).)*Spinta<")
+                .containsPattern("(?s)<details class=\"plan-card-preview\">(?:(?!</summary>).)*Soglia 3 × 8′<");
     }
 
     /** Luca, 21/12: «Metodo nel piano», said in «Cosa ho capito» before the box's rules. */
@@ -189,7 +208,7 @@ class TheProposalSaysWhatEachDayIsTest {
     void theMethodsAreSaid() {
         var base = proposal();
         var withMethod = new PlanProposals.Proposal(base.outcome(), null, base.weeks(), List.of(), base.months(), 0,
-                base.ownDays(), PlanProposals.Beside.NONE, List.of(), app.myono.service.RunMethod.POLARIZED);
+                base.ownDays(), PlanProposals.Beside.NONE, List.of(), app.myono.service.RunMethod.POLARIZED, List.of());
         Map<String, Object> model = new HashMap<>();
         model.put("proposal", withMethod);
         model.put("myonoCards", 0);
@@ -214,11 +233,12 @@ class TheProposalSaysWhatEachDayIsTest {
     void thePhotosOpenInTheSheetAndTheCardsCanBeRedone() {
         String page = pageWithTheCards();
         assertThat(page).contains("id=\"exercise-photo\"");
-        assertThat(page).containsPattern("(?s)<form class=\"card plan-cards-redo\" method=\"post\" action=\"/piani/proposta/schede/rifai\".*?"
-                + "name=\"cambia\".*?Rifai solo le schede palestra");
-        int redo = page.indexOf("plan-cards-redo");
+        assertThat(page).as("un comando chiuso, che apre le parole")
+                .containsPattern("(?s)<details class=\"plan-redo\">\\s*<summary(?:(?!</summary>).)*Rifai solo le schede palestra"
+                        + ".*?<form method=\"post\" action=\"/piani/proposta/schede/rifai\".*?name=\"cambia\".*?</form>");
+        int redo = page.indexOf("plan-redo");
         assertThat(redo).as("dopo la palestra, prima della corsa").isGreaterThan(page.indexOf("Gambe A"))
                 .isLessThan(page.indexOf("Soglia 3 × 8′"));
-        assertThat(page()).as("senza palestre il comando non c'è").doesNotContain("plan-cards-redo");
+        assertThat(page()).as("senza palestre il comando non c'è").doesNotContain("plan-redo");
     }
 }

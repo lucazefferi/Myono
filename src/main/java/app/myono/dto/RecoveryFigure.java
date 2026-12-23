@@ -13,6 +13,7 @@ import java.util.Set;
 
 import app.myono.dto.CatalogExercise.Muscle;
 import app.myono.model.BodyArea;
+import app.myono.model.BodyPlace;
 
 /**
  * «I tuoi muscoli» on the Vetro home (22/12, Luca: «gli ultimi allenati sono colorati in base a quanto e dove ha caricato
@@ -53,10 +54,10 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
     /**
      * A place that hurts: a pain with its number, or an injury.
      *
-     * @param intensity  from 1 to 10; 0 for an injury, which has none
-     * @param collarbone on the collarbone, not on the muscle of its area: the dot is there, and nothing is hatched (Luca, 23/12)
+     * @param place     where the dot is; a bone or a joint has no muscle of its own, and nothing is hatched (Luca, 23/12)
+     * @param intensity from 1 to 10; 0 for an injury, which has none
      */
-    public record Sore(BodyArea area, BodyArea.Side side, int intensity, boolean injury, boolean collarbone) {
+    public record Sore(BodyPlace place, BodyArea.Side side, int intensity, boolean injury) {
     }
 
     /**
@@ -72,7 +73,7 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
     }
 
     /**
-     * Where an area is on the drawings.
+     * Where a place is on the drawings.
      *
      * @param paired whether the body has two of it; the others sit on the middle when no side was said
      * @param front  whether it is seen from the front, and {@code back} from behind
@@ -81,27 +82,47 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
     private record Place(boolean paired, boolean front, boolean back, int x, int y, int femaleX, int femaleY) {
     }
 
-    private static final Map<BodyArea, Place> PLACES = new EnumMap<>(Map.ofEntries(
-            Map.entry(BodyArea.NECK, new Place(false, true, true, 12, 118, 10, 142)),
-            Map.entry(BodyArea.SHOULDER, new Place(true, true, true, 86, 158, 62, 178)),
-            Map.entry(BodyArea.CHEST, new Place(false, true, false, 40, 172, 30, 192)),
-            Map.entry(BodyArea.UPPER_BACK, new Place(false, false, true, 40, 186, 30, 204)),
-            Map.entry(BodyArea.LOWER_BACK, new Place(false, false, true, 16, 278, 14, 290)),
-            Map.entry(BodyArea.BICEPS, new Place(true, true, false, 90, 218, 66, 226)),
-            Map.entry(BodyArea.TRICEPS, new Place(true, false, true, 90, 206, 66, 218)),
-            Map.entry(BodyArea.ELBOW, new Place(true, true, true, 96, 262, 74, 268)),
-            Map.entry(BodyArea.WRIST, new Place(true, true, true, 110, 346, 94, 348)),
-            Map.entry(BodyArea.CORE, new Place(false, true, false, 14, 258, 12, 262)),
-            Map.entry(BodyArea.HIP, new Place(true, true, true, 50, 312, 40, 322)),
-            Map.entry(BodyArea.GLUTES, new Place(true, false, true, 32, 344, 32, 352)),
-            Map.entry(BodyArea.QUADS, new Place(true, true, false, 48, 410, 42, 410)),
-            Map.entry(BodyArea.HAMSTRINGS, new Place(true, false, true, 42, 440, 36, 440)),
-            Map.entry(BodyArea.KNEE, new Place(true, true, true, 54, 478, 44, 484)),
-            Map.entry(BodyArea.CALF, new Place(true, true, true, 54, 534, 42, 538)),
-            Map.entry(BodyArea.ANKLE_FOOT, new Place(true, true, true, 62, 640, 47, 648))));
+    /**
+     * Every place but {@link BodyPlace#NOWHERE}, looked at on the four drawings ({@code RecoveryFigureTest} asks for all of
+     * them). The collarbone is its outer end, where Luca put it on his own silhouette (23/12).
+     */
+    private static final Map<BodyPlace, Place> PLACES = new EnumMap<>(Map.ofEntries(
+            Map.entry(BodyPlace.HEAD, new Place(false, true, true, 0, 32, 0, 56)),
+            Map.entry(BodyPlace.FACE, new Place(false, true, false, 0, 64, 0, 84)),
+            Map.entry(BodyPlace.NECK, new Place(false, true, true, 12, 118, 10, 142)),
+            Map.entry(BodyPlace.SHOULDER, new Place(true, true, true, 86, 158, 62, 178)),
+            Map.entry(BodyPlace.COLLARBONE, new Place(true, true, true, 47, 140, 34, 162)),
+            Map.entry(BodyPlace.SHOULDER_BLADE, new Place(true, false, true, 46, 168, 34, 188)),
+            Map.entry(BodyPlace.CHEST, new Place(false, true, false, 40, 172, 30, 192)),
+            Map.entry(BodyPlace.STERNUM, new Place(false, true, false, 0, 168, 0, 190)),
+            Map.entry(BodyPlace.RIBS, new Place(true, true, true, 42, 216, 30, 228)),
+            Map.entry(BodyPlace.UPPER_BACK, new Place(false, false, true, 40, 186, 30, 204)),
+            Map.entry(BodyPlace.LOWER_BACK, new Place(false, false, true, 16, 278, 14, 290)),
+            Map.entry(BodyPlace.TAILBONE, new Place(false, false, true, 0, 312, 0, 316)),
+            Map.entry(BodyPlace.CORE, new Place(false, true, false, 14, 258, 12, 262)),
+            Map.entry(BodyPlace.UPPER_ARM, new Place(true, true, true, 90, 212, 66, 222)),
+            Map.entry(BodyPlace.BICEPS, new Place(true, true, false, 90, 218, 66, 226)),
+            Map.entry(BodyPlace.TRICEPS, new Place(true, false, true, 90, 206, 66, 218)),
+            Map.entry(BodyPlace.ELBOW, new Place(true, true, true, 96, 262, 74, 268)),
+            Map.entry(BodyPlace.FOREARM, new Place(true, true, true, 103, 304, 84, 308)),
+            Map.entry(BodyPlace.WRIST, new Place(true, true, true, 110, 346, 94, 348)),
+            Map.entry(BodyPlace.HAND, new Place(true, true, true, 112, 374, 97, 378)),
+            Map.entry(BodyPlace.HIP, new Place(true, true, true, 50, 312, 40, 322)),
+            Map.entry(BodyPlace.GROIN, new Place(true, true, false, 20, 352, 16, 358)),
+            Map.entry(BodyPlace.GLUTES, new Place(true, false, true, 32, 344, 32, 352)),
+            Map.entry(BodyPlace.THIGH, new Place(true, true, true, 46, 425, 39, 425)),
+            Map.entry(BodyPlace.QUADS, new Place(true, true, false, 48, 410, 42, 410)),
+            Map.entry(BodyPlace.HAMSTRINGS, new Place(true, false, true, 42, 440, 36, 440)),
+            Map.entry(BodyPlace.KNEE, new Place(true, true, true, 54, 478, 44, 484)),
+            Map.entry(BodyPlace.SHIN, new Place(true, true, false, 47, 560, 40, 566)),
+            Map.entry(BodyPlace.CALF, new Place(true, true, true, 54, 534, 42, 538)),
+            Map.entry(BodyPlace.ACHILLES, new Place(true, false, true, 59, 612, 45, 620)),
+            Map.entry(BodyPlace.ANKLE_FOOT, new Place(true, true, true, 62, 640, 47, 648)),
+            Map.entry(BodyPlace.FOOT, new Place(true, true, true, 66, 672, 50, 676))));
 
-    /** The outer end of the collarbone, where Luca put it on his own silhouette (23/12). */
-    private static final Place COLLARBONE = new Place(true, true, true, 47, 140, 34, 162);
+    /** The muscles hatched for a place finer than the areas; the others of those are bones and joints, and keep the dot alone. */
+    private static final Map<BodyPlace, Set<Muscle>> FINER = Map.of(BodyPlace.FOREARM, Set.of(Muscle.FOREARMS),
+            BodyPlace.GROIN, Set.of(Muscle.ADDUCTORS), BodyPlace.SHIN, Set.of(Muscle.TIBIALIS));
 
     private static final List<Integer> BOTH = List.of(-1, 1);
 
@@ -135,8 +156,8 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
 
     /**
      * The muscles where it hurts, on their side of the body: the hatched zones, of a pain as of an injury (Luca, 23/12, with a
-     * pain in the calves: «dovrebbero essere colorati con le righe»). Each muscle once, whatever hurts there; a knee and a
-     * collarbone have none of their own, and keep the dot alone.
+     * pain in the calves: «dovrebbero essere colorati con le righe»). Each muscle once, whatever hurts there; a knee, a
+     * collarbone and the ribs have none of their own, and keep the dot alone.
      */
     public List<String> hurting(String view) {
         Map<Muscle, String> paths = drawn(view).paths();
@@ -147,7 +168,7 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
 
     private Map<Muscle, Set<Integer>> hurtingHalves(String view) {
         Map<Muscle, Set<Integer>> halves = new EnumMap<>(Muscle.class);
-        sores.stream().filter(sore -> !sore.collarbone()).forEach(sore -> of(Set.of(sore.area())).forEach(muscle ->
+        sores.forEach(sore -> muscles(sore.place()).forEach(muscle ->
                 halves.computeIfAbsent(muscle, first -> new HashSet<>()).addAll(sides(sore, view))));
         // The outer band of the lower leg is in the drawing of both (tools/muscle-shapes.py): the calves have it already.
         halves.getOrDefault(Muscle.TIBIALIS, new HashSet<>()).removeAll(halves.getOrDefault(Muscle.CALVES, Set.of()));
@@ -158,8 +179,8 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
     public List<Spot> spots(String view) {
         List<Spot> spots = new ArrayList<>();
         for (Sore sore : sores) {
-            Place place = sore.collarbone() ? COLLARBONE : PLACES.get(sore.area());
-            if (!(back(view) ? place.back() : place.front())) {
+            Place place = PLACES.get(sore.place());
+            if (place == null || !(back(view) ? place.back() : place.front())) {
                 continue;
             }
             int middle = width(view) / 2;
@@ -185,6 +206,12 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
     /** The zone of the most loaded group, for the headline; null when everything has recovered. */
     public CatalogExercise.Zone zone() {
         return loads.isEmpty() ? null : loads.get(0).muscle().zone();
+    }
+
+    /** The groups hatched where a place hurts: those of its area, or those of a place finer than the areas. */
+    private static Set<Muscle> muscles(BodyPlace place) {
+        BodyArea area = place.area();
+        return area != null ? of(Set.of(area)) : FINER.getOrDefault(place, Set.of());
     }
 
     /** The groups that work in these areas of the body. */

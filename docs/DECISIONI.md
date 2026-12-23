@@ -259,6 +259,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-21 (10) — In chat una proposta ignorata non ferma più la chat vocale, e la casella ha il suo microfono
 - 2026-12-21 (11) — Un pasto detto in chat lo propone il server, con «Registra un pasto» e le parole già scritte
 - 2026-12-21 (13) — Un pasto detto in chat insieme ad altro: risponde il coach, e sotto il server propone il pasto
+- 2026-12-23 (10) — Un infortunio sta sulla sagoma dove l'ha letto il coach: le costole, la clavicola, la tibia
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -709,6 +710,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-21 (14) — «Modifica» della scheda di palestra e i blocchi delle altre schede: le righe come in lettura, la presa per trascinare, e «Riordina» via
 - 2026-12-22 (3) — La Home di Vetro e la sagoma del recupero: i muscoli grandi tornano grigi in 48 ore, i piccoli in 36
 - 2026-12-23 (6) — Le schede di palestra di un piano come le chiede l'atleta: la richiesta intera, le gambe di chi corre in due schede al più, nessun esercizio in due schede
+- 2026-12-23 (8) — Esercizi diversi in ogni scheda di palestra, di base e per tutti
+- 2026-12-23 (9) — La proposta di un piano mostra prima le schede: via la spiegazione in cima, una parola per icona, una riga per seduta
 
 ### Nutrizione, peso, check-up e salute
 
@@ -1239,6 +1242,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-23 (2) — Dalla barra si apre la parte giusta della Home anche dalle altre pagine, e gli avvisi non si raddoppiano più
 - 2026-12-23 (4) — La Home di Vetro dopo il primo giorno sul telefono: «CONDIZIONE: OTTIMA», la carta più corta, le righe dove fa male, «Chiedi a Myono» sopra, la luce curva, la barra più alta
 - 2026-12-23 (7) — La cartolina ha meno vignettatura: la foto resta viva sopra e sotto le scritte
+- 2026-12-23 (11) — La Home di Vetro: l'avviso sulla scheda di oggi è un allarme accanto all'anello, e le ultime osservazioni restano
 
 ### Mobile e integrazioni
 
@@ -61227,6 +61231,9 @@ lo script di prima, sulla stessa pagina, usciva a «Piani» con «Indietro».
 
 ## 2026-12-12 (14) — La proposta di un piano, mesi e settimane in un carosello ciascuno; ogni allenamento una tessera
 
+> **Dal 23/12** una seduta è una riga che si apre, non più una tessera con tutte le sue parole; la riga che riassumeva la settimana e i
+> riposi sono usciti (2026-12-23 (9)). I due caroselli restano.
+
 Luca, la stessa sera, sulla proposta della (13): *«Il calendario mensile e settimana spiegata un solo blocco per ognuno,
 scorribile come carosello, reso ben comprensibile»*, e mentre il mock si faceva *«I vari allenamenti devono stare in tessere
 ben visibili che li suddivide»*. Mock approvato con *«Va bene»*.
@@ -62702,6 +62709,8 @@ come ogni costo: il piano non toglie una seduta per lei. Non è il caso di nessu
 
 ## 2026-12-16 (10) — Le schede del piano sono nella proposta: le palestre di Myono scritte durante l'attesa, corsa e Hyrox come la scheda salvata
 
+> **Dal 23/12** le schede stanno in cima alla proposta, non sotto le settimane, e solo la prima è aperta (2026-12-23 (9)).
+
 **Cosa non andava.** Luca, con la proposta sul telefono: *«Porcodio ma tutte le modifiche al piano che avevamo deciso? Le schede
 che devono essere subito alla proposta, animazione di creazione piano»*. Il mock «Le schede del piano» del 16/12 mattina era
 confermato e non era mai stato scritto: le palestre che Myono scrive per il piano si scrivevano solo al «Sì, metti a calendario»
@@ -64080,7 +64089,9 @@ Feed e Allenamenti, il «+», Piano, Alimentazione e il menu, in due capsule (*�
 un'icona fa scorrere il carosello, da un'altra pagina apre la Home su quella parte. La fila di cartigli sopra la Home in Vetro
 non c'è. Il calendario e la chat, che in Bento sono nella barra, in Vetro sono il primo nel menu e la seconda fra i Comandi Rapidi.
 **Il «+»** ha solo il contorno e il segno nell'accento: pieno era *«troppo ingombrante e non matcha col resto»*. Dentro si muove un
-retino di punti, lo stesso del cerchio della condizione (la voce 3).
+retino di punti, lo stesso del cerchio della condizione (la voce 3). **Dal 23/12 i suoi punti sono del solo accento, e pieni**
+(Luca: *«Dentro la cerchio del + voglio l'effetto color accento»*, *«Solo accento dentro al +»*): fino ad allora erano bianchi e
+al 40%, e nel cerchio della condizione restano fra accento e dettaglio (`TheLightUnderTheDotsTest`).
 
 **I Comandi Rapidi sono quattro tessere, due per due** (*«a griglia non a elenco»*): il microfono, la chat, il pasto in basso a
 sinistra e l'attività in basso a destra. **Il menu è una colonna di tessere** senza pannello. Dietro, la pagina si scurisce e si
@@ -64416,3 +64427,148 @@ di Luca e su una foto di neve, salvando l'immagine: con Racing le parole bianche
 **Cosa si perde, e resta così.** Con i numeri sciolti (senza carta) bianchi su una foto quasi tutta bianca in basso le etichette
 piccole si leggono meno: lì reggeva la vignettatura. Le scritte nere sono a un tocco. E chi ricarica come foto una cartolina già
 salvata ha due vignettature e le scritte vecchie sotto: si parte dalla foto originale.
+
+## 2026-12-23 (8) — Esercizi diversi in ogni scheda di palestra, di base e per tutti
+
+Luca, 23/12, con le catture della proposta uscita poche ore dopo la (6): *«E non c'è variabilità negli esercizi se non glielo chiedo io,
+li mette tutti uguali»*, e poi *«Esercizi diversi di default»*. Le due schede «Parte alta» avevano lo stesso rematore, lo stesso curl, lo
+stesso push down, le stesse alzate; il curl e il push down erano in tutte e tre.
+
+**Perché.** La regola della (6), «nessun esercizio in due schede», aveva due eccezioni, e quel piano ci cadeva in pieno:
+- **il metodo che ripete di proposito**: la «progressione semplice» tocca a chi non ha detto da quanto si allena, a chi è agli inizi, al
+  rientro e agli over 60, e lì il server lasciava passare tutto. Lo diceva anche «Cosa ho capito»: «total body con gli stessi esercizi»;
+- **l'esercizio nominato**: «bicipiti con i manubri» voleva dire lo stesso curl in ogni scheda.
+
+**Cosa cambia.**
+- **Un esercizio è in una scheda sola della settimana**, qualunque sia il metodo e anche se l'atleta l'ha nominato. Torna in due o tre
+  solo se lo dice lui («panca due volte», «in ogni scheda»): è il numero in `times`. `GymMethod.repeats`, `WeekRules.repeats` e il campo
+  `different` («tutte diverse») sono usciti: adesso è sempre così.
+- **La progressione semplice ripete i movimenti, non gli esercizi**: una spinta, un rematore, un hinge in ogni scheda, ognuno con la sua
+  variante facile. Un blocco di forza torna sulla stessa alzata con una variante vicina.
+- **Quando il coach ripete lo stesso, il server cambia meglio**: stesso movimento, stessi muscoli e nessuno in più (un push down non
+  diventa un dip, che carica la spalla), lo stesso capo della spalla (`SHOULDER_HEADS`: un'alzata posteriore non diventa frontale), un
+  altro attrezzo fra quelli di una palestra. Un plank può diventare un crunch, con le sue ripetizioni.
+- **Due schede non hanno lo stesso nome**: il coach dice cosa allena di più ognuna, e se non lo fa il server aggiunge una lettera.
+- **In una scheda, un secondo esercizio dello stesso movimento viene dopo tutti gli altri movimenti**: una parte alta aveva due rematori e
+  due alzate posteriori, e nessuna spinta.
+
+Tre schede scritte uguali («Parte alta» con plank, pulley, curl con manubri, push down, alzate laterali, pectoral inversa) adesso escono
+con diciotto esercizi diversi e i nomi «Parte alta A», «B» e «C».
+
+**Deliberatamente non fatto.**
+- **La regola di Davide per i principianti** («le stesse cinque o sei basi in ogni seduta») era il motivo dell'eccezione, e questa scelta
+  di Luca la supera: glielo si dice.
+- **Le schede già salvate restano come sono.** E quelle che l'atleta ha già nel piano non si confrontano ancora con le nuove: il coach ne
+  sa solo il tipo, «gambe» o «parte alta».
+
+**Come è stato provato.** `TheWeekOfTheCardsHoldsTest` parte da tre schede uguali e le vuole diverse, con i nomi diversi; ogni regola è
+stata vista rossa togliendola. Il modello di produzione da qui non si raggiunge: quello che è provato è che anche se ripete, le schede
+escono diverse.
+
+## 2026-12-23 (9) — La proposta di un piano mostra prima le schede: via la spiegazione in cima, una parola per icona, una riga per seduta
+
+Luca, 23/12, con un video della proposta sul telefono: *«Troppo carica e disordinata questa schermata, le cose principali sono le schede
+che ora sono in basso, all'inizio togli la spiegazione sotto "per ora ho fatto così"»*.
+
+**Perché era così.** La pagina era cresciuta un pezzo per volta (07/11, 12/12, 16/12, 18/12), ognuno aggiunto sotto quelli di prima: la
+domanda con tre righe di spiegazione, una carta di legenda con le parole sotto ogni icona, il mese, le settimane con tutte le parole di
+ogni seduta e i riposi in mezzo, «Cosa ho capito», e in fondo le schede, tutte aperte.
+
+**Cosa cambia.**
+- **In cima ci sono le schede.** Prima le palestre di Myono, nell'ordine della settimana: le sagome dei muscoli che allenano (quelle di
+  «Scegli la scheda»), il nome, il giorno e quanti esercizi hanno. La prima è aperta, le altre si aprono con un tocco. Poi, in una
+  seconda carta, le sedute degli altri sport.
+- **Sotto la domanda non c'è più niente**, e nemmeno sotto «Le schede del piano».
+- **«Rifai solo le schede palestra»** è l'ultima riga delle palestre, chiusa: si apre sulla casella delle parole.
+- **La leggenda sta nella carta del mese**, un'icona e una parola.
+- **Nelle settimane ogni seduta è una riga**, e cosa si fa si legge aprendola. I riposi li dice già il calendario.
+- **Le palestre in giorni di fila** stanno in una riga che si apre sui giorni.
+
+**Il calendario adesso dice i nomi delle schede.** Fino a ieri nel mese e nelle settimane una palestra di Myono aveva il nome generico
+della seduta, e il nome della scheda si leggeva solo in fondo. La proposta salva le schede e le mette nel piano dentro la transazione
+che poi annulla (`PlanProposals.propose`), con lo stesso codice del sì: il giorno e il nome che si vedono sono quelli che il sì scrive,
+e nel database non resta niente. Il registro delle schede salvate si scrive solo quando la transazione si chiude davvero (`AfterCommit`).
+La pagina calcola la proposta una volta sola, con le schede già dentro; e un piano che nel frattempo non si può più creare non fa
+partire il coach: le schede si chiedono solo dopo che la proposta c'è (`TheProposalShowsItsCardsTest.aRefusedProposalStartsNoCards`).
+
+**Deliberatamente non fatto.** Le settimane non sono più a tessere, come Luca le aveva volute il 12/12: con tutte le parole di ogni seduta
+erano la parte più lunga della pagina. Glielo si dice con le catture.
+
+**Come è stato provato.** `TheProposalSaysWhatEachDayIsTest.theCardsComeFirst` e le altre della pagina, viste rosse una per una;
+`TheAthletesCardsInAPlanIT.myonosCardsAreInTheProposal` su PostgreSQL. Guardata a 360 e 430, in Vetro e in Bento, con un piano di corsa e
+palestra e un coach finto.
+
+## 2026-12-23 (10) — Un infortunio sta sulla sagoma dove l'ha letto il coach: le costole, la clavicola, la tibia
+
+Luca, 23/12, con due catture - una frattura alle costole nella pagina «Dolori e infortuni», e la Home di Vetro senza niente sul
+costato -: *«Dolori e infortuni vanno sempre letti dal modello e posizionati nella parte corretta della silouette»*.
+
+**Cosa non andava.** La sagoma metteva un infortunio dove dicevano le sue parole chiuse (`AthleteInjury.zones()`, le diciassette zone
+del check-up e delle cautele): «costole» non è fra quelle, e la frattura non aveva un punto. La clavicola c'era solo per
+un'espressione regolare aggiunta la mattina (2026-12-23 (4)). Un nome scritto in un altro modo, o una parte del corpo che le zone non
+hanno - la tibia, lo sterno, la scapola, la mano -, restava fuori dal disegno: un elenco di parole non conosce mai tutte le ossa.
+
+**Cosa cambia.**
+- **La lettura che il coach fa già di ogni infortunio dice anche dove sta.** `InjuryCadenceReader` (16/11: ogni quanti giorni
+  chiedere; 30/11: che cos'è) risponde ora `{"days":n,"nature":"…","place":"…","side":"…"}`: un posto da un elenco chiuso di
+  trentadue (`BodyPlace`: le diciassette zone più testa, viso, clavicola, scapola, sterno, costole, coccige, braccio, avambraccio,
+  mano, inguine, coscia, tibia, tendine d'Achille e piede) o `NOWHERE`, e il lato. È la stessa chiamata, sulla stessa corsia e con la
+  stessa impronta del nome e della nota: due campi in più nella risposta, nessuna chiamata nuova a regime.
+- **Si scrive in due colonne sue** (V300, `read_place` e `read_side` su `athlete_injuries`, con i `CHECK` sugli elenchi chiusi).
+  `body_area` non si tocca: dice «nato da un dolore», e decide le sedute.
+- **Una zona che l'infortunio ha già** (da un dolore, dalla chat, da un referto) arriva al coach - «ALREADY RECORDED ON: KNEE, LEFT» -
+  e il posto è quella parte, o una più fine dentro di lei, da quel lato.
+- **La sagoma segna il posto letto** (`OpenInjuries.marks`, `RecoveryFigure.PLACES`): il pallino lì, davanti e dietro dove si vede, e
+  le righe sui muscoli di quel posto quando ne ha. Finché non è letto, o se la lettura non trova un posto, vale la regola di prima:
+  le parole chiuse, e la clavicola dal nome.
+- **Chi la chiede.** Il salvataggio di un infortunio (`HistoryAndRecordsService.hurt`), il giro dei messaggi del coach (com'era) e la
+  sagoma, quando trova un infortunio senza una lettura di adesso. Sempre in sottofondo, mai dentro la richiesta della pagina.
+- **Le letture di prima si rifanno una volta**, perché non hanno il posto: al più tre al giorno per atleta, com'era.
+- **L'elenco sotto «Muscoli» nomina tutti i posti che fanno male**, fino a sei, e con più di tre toglie una riga dei muscoli: con il
+  polpaccio, la caviglia e la clavicola le costole erano la quarta voce, e l'elenco si fermava a tre.
+
+**Cosa vede l'atleta subito dopo il rilascio.** Alla prima apertura della Home la sagoma è quella di prima, e parte la lettura; dalla
+successiva il pallino è al suo posto. Chi ha più di tre infortuni aperti li vede sistemati in più giorni.
+
+**Deliberatamente non fatto.**
+- **Le cautele non leggono il posto.** Cosa una scheda o una seduta toglie per un infortunio resta deciso dalle parole chiuse e dalle
+  diciassette zone (`AthleteInjury.zones()`, `OpenInjuries.hurting`): farlo dipendere dalla lettura del modello è una regola di
+  allenamento, e la decide Davide. Nessun coach legge il posto.
+- **I dolori restano sulle diciassette zone.** Un dolore nasce già con la sua zona, scelta dall'atleta nel check-up o dal coach in chat
+  (`reportPain`): un posto più fine anche per loro vuol dire una colonna, un parametro dello strumento e altre voci nel check-up. Da
+  decidere con Luca.
+- **Un posto solo per infortunio**: «frattura di tibia e perone» è la tibia.
+
+**Quanto costa.** Nessuna chiamata in più a regime; una rilettura per ogni infortunio aperto dopo il rilascio, sulla corsia del
+servizio e dentro i suoi tetti (`docs/prodotto/LIMITI.md`).
+
+**Come è stato provato.** `AnInjuryIsReadForHowOftenToAskTest` (il posto dall'elenco chiuso, le costole scritte, la rilettura, la
+zona già nota detta al coach), `EveryCoachKnowsTheInjuriesTest.theSilhouetteMarksWhereTheCoachReadIt`, `RecoveryFigureTest` (ogni
+posto ha un punto sui disegni), `TheVetroHomeTest.aPlaceFinerThanTheZones`, viste rosse una per una; `AnInjuryKeepsHowOftenToAskIT` su
+PostgreSQL. I quattordici posti nuovi guardati sui quattro disegni, e la Home in locale con un atleta di prova e un coach finto: una
+frattura di tre costole a destra sta sul costato destro, davanti e dietro.
+
+## 2026-12-23 (11) — La Home di Vetro: l'avviso sulla scheda di oggi è un allarme accanto all'anello, e le ultime osservazioni restano
+
+Luca, 23/12, con due catture della Home di Vetro, una con un segno arancione accanto all'anello: *«Gli avvisi devono essere più
+evidenti, mettine uno tipo allarme in home vicino anello che ricadi apre la spiegazione intera. Sono sparite le ultime osservazioni da
+sotto la home»*.
+
+**Le osservazioni.** La carta di Vetro era nata come «le ultime tre osservazioni» (2026-12-22 (3)), ma leggeva l'elenco di Bento:
+solo le abitudini nate negli ultimi sette giorni. A chi non ne aveva di nuove la carta spariva. Ora in Vetro sono le ultime tre
+abitudini salvate, di qualunque età (`DashboardController.savedNotes`: aperte, non nascoste), con il titolo «Ultime osservazioni» e
+«altre n» quando ce ne sono di più. In Bento resta «Nuove osservazioni», quelle della settimana.
+
+**L'allarme.** L'avviso sulla scheda di oggi (`gymNoticeToday`: le gambe ancora cariche, una zona con un dolore, un infortunio o i
+DOMS, il test di forza) in Vetro era una carta sotto «Myono dice», due schermate più giù della carta che dice cosa c'è oggi. Ora è un
+triangolo d'avviso accanto all'anello, in alto a destra, nel colore degli avvisi, con un cerchio che pulsa (fermo per chi ha chiesto
+meno movimento). Al tocco apre un foglio dal basso con la spiegazione intera e «Va bene», lo stesso invio di prima: dopo il sì
+l'allarme non c'è più. In Vetro la carta più giù non si disegna più; in Bento l'avviso è già subito sotto «Oggi», e resta una carta.
+
+**Deliberatamente non fatto.** Gli altri avvisi della Home (il piano da impostare, la settimana, la seduta saltata, i referti, gli
+accordi) restano carte dove sono: l'allarme è per quello che riguarda la seduta di oggi. Se Luca li vuole lì, il foglio ne può
+elencare più di uno.
+
+**Come è stato provato.** `TheHeavyLegsNoticeIsOnTheHomeTest.inVetroItIsAnAlarmByTheRing` e
+`TheVetroHomeTest.theLastThreeObservations`, viste rosse. Guardata a 360 e 402, in rosa e in arancione, con un tocco vero
+sull'allarme. Solo in Vetro: in Bento non cambia niente.

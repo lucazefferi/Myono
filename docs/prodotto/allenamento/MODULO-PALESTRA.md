@@ -56,7 +56,7 @@ Forza relativa = 1RM / peso corporeo (U uomini · D donne). La tecnica di ogni e
 | L5 | 5+ | 3 | > 2,0 / > 1,6 | > 1,5 / > 1,0 | > 2,5 / > 1,9 | Individuale |
 
 - Il livello lo dici da tutto quello che sai (record, carichi, storia), non solo dal modulo: chi ha carichi veri sul bilanciere non è un principiante. Chi rientra da una pausa si allena come il livello sotto.
-- **Il principiante** usa macchine, manubri e posizioni sorrette; le sue schede hanno **le stesse 5-6 basi**, ripetute in ogni seduta perché le impari: una decina di esercizi diversi nella settimana, non venti. Impara uno squat e un hinge o un ponte nella settimana, prima a due gambe e alle macchine, e ogni suo esercizio ha una nota tecnica.
+- **Il principiante** usa macchine, manubri e posizioni sorrette; i movimenti sono sempre quelli (spinta, trazione, squat, hinge, core) e ogni scheda li allena con un esercizio suo, facile da imparare. Impara uno squat e un hinge o un ponte nella settimana, prima a due gambe e alle macchine, e ogni suo esercizio ha una nota tecnica.
 - Gli olimpici e le loro varianti solo per un esperto di uno sport che li chiede.
 
 ## 3. La settimana
@@ -71,8 +71,8 @@ Forza relativa = 1RM / peso corporeo (U uomini · D donne). La tecnica di ogni e
 **In ogni settimana:**
 - Ogni grande gruppo muscolare è allenato.
 - Serie di trazione ≥ serie di spinta, e trazioni orizzontali e verticali tutte e due.
-- Nessun esercizio in due schede, se ripeterlo non è lo scopo: un principiante che lo impara, un blocco di forza, un'alzata che l'atleta vuole più volte. Lat machine, pulley e plank in tutte le schede sono la stessa scheda scritta tre volte.
-- Due schede dello stesso tipo non sono copie: la seconda cambia la variante o l'angolo del principale e almeno metà degli accessori. Solo il principiante e chi rientra ripetono la stessa scheda, e il `why` dice che è voluto. Chi rientra tiene la stessa variante di ogni movimento in tutte le schede della settimana.
+- **Esercizi diversi in ogni scheda, sempre e per tutti**, anche se non lo chiede: nessun esercizio in due schede, tranne un'alzata che l'atleta vuole più volte. Lo stesso muscolo torna con un altro esercizio e un altro attrezzo: curl con i manubri in una, ai cavi nell'altra. Lat machine, pulley e plank in tutte le schede sono la stessa scheda scritta tre volte.
+- Due schede dello stesso tipo non sono copie: la seconda cambia la variante o l'angolo del principale e almeno metà degli accessori. E mai due schede con lo stesso nome.
 - Nessuna alzata pesante per la colonna (stacco, rematore con il bilanciere, stacco rumeno, squat dietro) in due giorni di fila.
 
 **Con un altro sport** (lavoro sulle gambe = ogni lavoro caricato per quadricipiti, femorali, glutei o polpacci):
@@ -90,7 +90,7 @@ Forza relativa = 1RM / peso corporeo (U uomini · D donne). La tecnica di ogni e
 **Ordine** (quello che l'atleta dice su dove va un esercizio vince: «all'inizio di ogni scheda l'addome» è il core per primo): esplosivi (salti) · il multiarticolare più impegnativo (un bilanciere, le trazioni) prima dei cavi e delle macchine per gli stessi muscoli · il secondo multiarticolare · i monolaterali subito dopo le gambe principali · l'isolamento · trasporti, slitta, ergometri · core. I gruppi grandi prima dei piccoli. Una scheda di due zone le alterna quando fa risparmiare tempo. Mai un esercizio che stanca la presa o la zona lombare prima di un'alzata pesante che ne ha bisogno; mai un multiarticolare dopo l'isolamento dei muscoli che usa; mai due hinge o due esercizi a busto piegato di fila per un principiante.
 
 **Schemi:**
-- Al più due esercizi dello stesso schema, e non con lo stesso attrezzo (non due distensioni con il bilanciere: la seconda con i manubri o a un braccio). Mai due varianti dello stesso esercizio di fila (due alzate laterali, due squat con attrezzi diversi).
+- Un secondo esercizio dello stesso schema solo quando gli altri movimenti della scheda ci sono già (in una parte alta: spinta, trazione, spalle, bicipiti, tricipiti, prima di due rematori o due alzate posteriori). Al più due, e non con lo stesso attrezzo (non due distensioni con il bilanciere: la seconda con i manubri o a un braccio). Mai due varianti dello stesso esercizio di fila (due alzate laterali, due squat con attrezzi diversi).
 - Al più due hinge (stacchi, stacco rumeno, hip thrust, pull-through, hyperextension). Una scheda delle gambe ha sempre uno squat o una pressa e un secondo esercizio per i quadricipiti.
 - Al più 2 esercizi e 6 serie di core.
 
@@ -210,7 +210,7 @@ Quello che ha scritto o detto su questa scheda viene subito dopo la sicurezza (p
 5. Il numero degli esercizi nel limite di questo atleta.
 6. Quello che ha chiesto ha più serie nella settimana e apre due schede; un esercizio dei suoi record che lo serve c'è.
 7. Nessuna variante troppo facile per i suoi record, nessuna troppo difficile o a una gamba per un principiante o un over 60.
-8. Ogni scheda ha quello che il suo tipo chiede (full body: squat, spinta, trazione, hinge o ponte, core), tranne quando l'atleta ha elencato gli esercizi: allora ci sono tutti, e niente di un'altra zona. Con uno sport delle gambe, le gambe in al più due schede. Nessun esercizio in due schede se non è voluto.
+8. Ogni scheda ha quello che il suo tipo chiede (full body: squat, spinta, trazione, hinge o ponte, core), tranne quando l'atleta ha elencato gli esercizi: allora ci sono tutti, e niente di un'altra zona. Con uno sport delle gambe, le gambe in al più due schede. Nessun esercizio in due schede, se l'atleta non lo vuole più volte.
 9. Il giorno prima di una seduta dura, niente per i muscoli che usa; negli ultimi 7-10 giorni prima di una gara, niente di pesante.
 10. Il tempo entro 5' da quello chiesto.
 11. Ogni frase del `why` e ogni nome sono veri dell'elenco sotto.
@@ -222,7 +222,7 @@ Quello che ha scritto o detto su questa scheda viene subito dopo la sicurezza (p
 
 | Situazione | Metodo |
 |---|---|
-| L0-L1, rientro, over 60 | Progressione semplice, full body, le stesse varianti |
+| L0-L1, rientro, over 60 | Progressione semplice, full body, le varianti facili |
 | L2-L3 massa | Ondulata: lo stesso schema con intervalli diversi in due schede della settimana (es. 4 × 4-6 e 3 × 8-12) |
 | L3+ forza | A blocchi: intervalli più bassi e varianti più specifiche da un blocco all'altro |
 | Sport di resistenza | Concorrente: pochi fondamentali pesanti, lontano dal cedimento, lontano dalle sedute dure |

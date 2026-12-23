@@ -21,7 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 import app.myono.dto.CatalogExercise.Muscle;
 import app.myono.dto.RecoveryFigure;
 import app.myono.model.Activity;
-import app.myono.model.BodyArea;
 import app.myono.model.PlannedSession;
 import app.myono.model.SportType;
 import app.myono.model.WorkoutSession;
@@ -38,7 +37,8 @@ import app.myono.repository.WorkoutSessionRepository;
  *
  * <p>The sets are those of the exercises ({@link MuscleWork#sets}). A run, a swim or a ride has none, so they are estimated
  * from its minutes ({@link #estimated}): an estimate that Davide has confirmed (23/12). The DOMS of today keep a group lit
- * whatever the hours say, and the pains and the injuries are the ones every coach reads ({@link OpenInjuries#hurting}).
+ * whatever the hours say, and the pains and the injuries are the ones every coach reads, each on its place
+ * ({@link OpenInjuries#marks}): an injury where the coach read it is.
  *
  * <p>Java only, no model, and a fixed number of reads of the last two days and a half. The DOMS, the pains and the injuries are
  * those the page has read ({@link OnePageReads}): every home draws the silhouette since 23/12, and it read them a second time.
@@ -117,9 +117,8 @@ public class MuscleRecovery {
         }
         Set<Muscle> sore = PainAdaptation.Sore.of(OnePageReads.forThe(page, userId).doms(), today)
                 .map(open -> RecoveryFigure.of(open.parts())).orElse(Set.of());
-        return figure(female, done, sore, injuries.hurting(userId, today, openPains, page).stream()
-                .map(hurt -> new RecoveryFigure.Sore(hurt.collarbone() ? BodyArea.SHOULDER : hurt.area(), hurt.side(),
-                        hurt.intensity(), hurt.injury(), hurt.collarbone())).distinct().toList(), now);
+        return figure(female, done, sore, injuries.marks(userId, today, openPains, page).stream()
+                .map(mark -> new RecoveryFigure.Sore(mark.place(), mark.side(), mark.intensity(), mark.injury())).toList(), now);
     }
 
     /** The silhouette from the workouts, the sore groups and the places that hurt. */

@@ -61,7 +61,7 @@ class ThePlanIsProposedBeforeItIsWrittenTest {
                 mock(app.myono.service.OnboardingService.class), mock(GymBuilder.class),
                 mock(app.myono.service.WeekAvailabilityService.class), null, proposals);
         PlanBookService.Outcome created = new PlanBookService.Outcome(PLAN, null, null, 16, 0, 0);
-        when(proposals.propose(any(), any(), any())).thenReturn(new PlanProposals.Proposal(created, null, List.of()));
+        when(proposals.propose(any(), any(), any(), any())).thenReturn(new PlanProposals.Proposal(created, null, List.of()));
         when(proposals.outcomeOf(any(), any())).thenReturn(created);
         when(book.create(any(), any())).thenReturn(created);
         MockHttpServletRequest request = new MockHttpServletRequest();

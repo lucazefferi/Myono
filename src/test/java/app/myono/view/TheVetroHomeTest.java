@@ -31,6 +31,7 @@ import app.myono.dto.MemoryEntry;
 import app.myono.dto.PlannedSessionView;
 import app.myono.dto.RecoveryFigure;
 import app.myono.model.BodyArea;
+import app.myono.model.BodyPlace;
 import app.myono.model.DashboardBox;
 import app.myono.model.MemorySource;
 import app.myono.model.PlannedStatus;
@@ -59,9 +60,9 @@ class TheVetroHomeTest {
         when(recovery.of(eq(BodyPages.ATHLETE), anyBoolean(), any(), any(), any(), any())).thenReturn(new RecoveryFigure(false, List.of(
                 new RecoveryFigure.Load(Muscle.QUADRICEPS, .9, Instant.parse("2026-09-28T05:00:00Z"), false),
                 new RecoveryFigure.Load(Muscle.GLUTES, .7, null, true)), List.of(
-                new RecoveryFigure.Sore(BodyArea.SHOULDER, BodyArea.Side.RIGHT, 3, false, false),
-                new RecoveryFigure.Sore(BodyArea.ANKLE_FOOT, BodyArea.Side.LEFT, 0, true, false),
-                new RecoveryFigure.Sore(BodyArea.SHOULDER, BodyArea.Side.RIGHT, 0, true, true))));
+                new RecoveryFigure.Sore(BodyPlace.SHOULDER, BodyArea.Side.RIGHT, 3, false),
+                new RecoveryFigure.Sore(BodyPlace.ANKLE_FOOT, BodyArea.Side.LEFT, 0, true),
+                new RecoveryFigure.Sore(BodyPlace.COLLARBONE, BodyArea.Side.RIGHT, 0, true))));
         when(pages.memory.listAll(BodyPages.ATHLETE)).thenReturn(List.of(habit("Dormi meglio se ti alleni la mattina", 1),
                 habit("Il ginocchio dà fastidio dopo 12 km", 2), habit("Recuperi prima se mangi subito", 3), habit("Quarta", 4)));
     }
@@ -123,6 +124,46 @@ class TheVetroHomeTest {
         assertThat(js).contains("[data-recovery-open]").contains(".recovery-list");
     }
 
+    /** 23/12: a fracture of the ribs was not on the silhouette; the coach now reads where an injury is. */
+    @Test
+    @DisplayName("un infortunio letto sulle costole ha il suo pallino sulla sagoma e il suo nome nell'elenco, in italiano e in inglese")
+    void aPlaceFinerThanTheZones() throws Exception {
+        when(recovery.of(eq(BodyPages.ATHLETE), anyBoolean(), any(), any(), any(), any())).thenReturn(new RecoveryFigure(false,
+                List.of(), List.of(new RecoveryFigure.Sore(BodyPlace.RIBS, BodyArea.Side.RIGHT, 0, true))));
+        String recoveryCard = TemplatePages.element(pages.render(VETRO), "class=\"recovery\"");
+
+        assertThat(TemplatePages.element(recoveryCard, "class=\"recovery-list\"")).contains("Costole dx · infortunio");
+        assertThat(recoveryCard).as("il pallino dell'infortunio, di fronte e da dietro")
+                .containsPattern("(?s)class=\"recovery-injury\".*class=\"recovery-injury\"");
+        // With the calf, the ankle and the collarbone it was the fourth, and the list stopped at three: all of them are named,
+        // and a row of the muscles makes room.
+        Instant ready = Instant.parse("2026-09-28T05:00:00Z");
+        when(recovery.of(eq(BodyPages.ATHLETE), anyBoolean(), any(), any(), any(), any())).thenReturn(new RecoveryFigure(false,
+                List.of(new RecoveryFigure.Load(Muscle.QUADRICEPS, .9, ready, false), new RecoveryFigure.Load(Muscle.GLUTES, .7, ready, false),
+                        new RecoveryFigure.Load(Muscle.CALVES, .5, ready, false)),
+                List.of(new RecoveryFigure.Sore(BodyPlace.CALF, BodyArea.Side.BOTH, 4, false),
+                        new RecoveryFigure.Sore(BodyPlace.ANKLE_FOOT, BodyArea.Side.LEFT, 0, true),
+                        new RecoveryFigure.Sore(BodyPlace.COLLARBONE, BodyArea.Side.RIGHT, 0, true),
+                        new RecoveryFigure.Sore(BodyPlace.RIBS, BodyArea.Side.RIGHT, 0, true))));
+        String list = TemplatePages.element(pages.render(VETRO), "class=\"recovery-list\"");
+        assertThat(list).contains("Polpaccio dx e sx · dolore 4").contains("Clavicola dx · infortunio").contains("Costole dx · infortunio");
+        assertThat(TemplatePages.element(list, "class=\"recovery-rows\"").split("<li", -1)).as("due gruppi, per far posto").hasSize(3);
+
+        java.util.Properties italian = new java.util.Properties();
+        java.util.Properties english = new java.util.Properties();
+        try (var it = Files.newBufferedReader(Path.of("src/main/resources/messages_it.properties"), StandardCharsets.UTF_8);
+                var en = Files.newBufferedReader(Path.of("src/main/resources/messages.properties"), StandardCharsets.UTF_8)) {
+            italian.load(it);
+            english.load(en);
+        }
+        for (BodyPlace place : BodyPlace.values()) {
+            if (place != BodyPlace.NOWHERE) {
+                assertThat(italian.getProperty(place.messageKey())).as(place.name()).isNotBlank();
+                assertThat(english.getProperty(place.messageKey())).as(place.name()).isNotBlank();
+            }
+        }
+    }
+
     @Test
     @DisplayName("le ultime tre osservazioni con il giorno, e quante altre ce ne sono")
     void theLastThreeObservations() throws Exception {
@@ -131,6 +172,14 @@ class TheVetroHomeTest {
         assertThat(notes).startsWith("<a").contains("href=\"/memory\"");
         assertThat(notes.split("<li>", -1)).hasSize(4);
         assertThat(notes).contains("Dormi meglio se ti alleni la mattina").contains("altre 1").doesNotContain("Quarta");
+        assertThat(notes).contains("Ultime osservazioni");
+
+        // Luca, 23/12: «Sono sparite le ultime osservazioni da sotto la home». The week is of Bento: here the last saved stay.
+        when(pages.memory.listAll(BodyPages.ATHLETE)).thenReturn(List.of(habit("Recuperi meglio dopo due giorni facili", 9),
+                habit("Il lungo ti riesce meglio al mattino", 30)));
+        assertThat(TemplatePages.element(pages.render(VETRO), "id=\"memory\"")).contains("Recuperi meglio dopo due giorni facili")
+                .contains("Il lungo ti riesce meglio al mattino").doesNotContain("memory-more");
+        assertThat(pages.render(Map.of("style", "bento"))).as("in Bento la carta è delle nuove, della settimana").doesNotContain("id=\"memory\"");
     }
 
     @Test

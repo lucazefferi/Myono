@@ -810,6 +810,17 @@ se l'allenamento l'aveva già (un `.FIT` prima), e `no workout of this athlete i
 mai valori. Il tetto al minuto è quello dei lotti di allenamenti (`WORKOUTS_PER_MINUTE`, sei): tre serie e un lotto per
 lettura ci stanno; un 429 lascia quell'allenamento senza grafico fino all'apertura dopo.
 
+### 6.1sedecies Dove sta un infortunio sul corpo (V300, dal 23/12/2026)
+
+V300 aggiunge ad `athlete_injuries` due colonne vuote, `read_place` e `read_side`, con i loro `CHECK`: un `ALTER TABLE` senza
+riscrittura della tabella, niente da fare su Railway e nessuna variabile nuova (DECISIONI 2026-12-23 (10)). Dopo il deploy ogni
+infortunio aperto si rilegge una volta, in sottofondo, alla prima apertura della Home o al primo giro dei messaggi: una chiamata per
+infortunio sulla corsia del servizio (`service:injury-cadence`, al più tre al giorno per atleta), e intanto la sagoma lo disegna
+com'era. Da guardare, in sola lettura: `SELECT read_place, count(*) FROM athlete_injuries WHERE resolved_on IS NULL GROUP BY 1;`
+(le righe vuote scendono nei giorni dopo il rilascio; `NOWHERE` è «letto, senza un posto»). Nel registro le righe sono quelle di
+prima, `Could not read how often to ask about an injury` e `Reading an injury failed`: dicono un fornitore giù, mai un nome. Tornare
+alla versione di prima dopo V300 regge: le due colonne non le mappa nessuno.
+
 ### 6.1quindecies Da quanto si pratica ogni disciplina, e il test di corsa che scrive il suo risultato (V293, dal 16/12/2026)
 
 **La V293** aggiunge `user_disciplines.experience`, vuota per tutti, con un vincolo sui cinque valori (`JUST_STARTED`,

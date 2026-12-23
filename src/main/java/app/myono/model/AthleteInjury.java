@@ -82,6 +82,19 @@ public class AthleteInjury {
     @Column(name = "lives_with", insertable = false, updatable = false)
     private boolean livesWith;
 
+    /**
+     * Where it is on the body, for the silhouette (23/12, V300): read by the coach with the cadence and the nature, on the same
+     * fingerprint; null until it is read. Not {@link #bodyArea}, which says «born from a pain» and decides the sessions.
+     */
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+    @Column(name = "read_place", length = 16, insertable = false, updatable = false)
+    private BodyPlace readPlace;
+
+    /** The side the same reading gave, or null with it. */
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+    @Column(name = "read_side", length = 5, insertable = false, updatable = false)
+    private BodyArea.Side readSide;
+
     /** L'impronta del nome e della nota su cui è stata fatta la lettura ({@link #fingerprintOf}), o null. */
     @Column(name = "check_read_of", length = 64, insertable = false, updatable = false)
     private String checkReadOf;
@@ -126,11 +139,24 @@ public class AthleteInjury {
     }
 
     /**
-     * Se la lettura dell'intervallo è stata fatta sul nome e sulla nota di adesso, natura compresa: una lettura di prima del
-     * 30/11, senza la natura, si rifà una volta.
+     * Se la lettura dell'intervallo è stata fatta sul nome e sulla nota di adesso, natura e posto sul corpo compresi: una lettura
+     * di prima del 30/11, senza la natura, o di prima del 23/12, senza il posto, si rifà una volta.
      */
     public boolean checkIntervalIsCurrent() {
-        return natureIsRead();
+        return natureIsRead() && readPlace != null;
+    }
+
+    /**
+     * Where the coach read it is, when the reading is of the name and the note of now and it is a place on the body; null
+     * otherwise, and the silhouette falls back to the closed words ({@link #zones()}).
+     */
+    public BodyPlace placeRead() {
+        return readPlace != null && readPlace != BodyPlace.NOWHERE && readOfNow() ? readPlace : null;
+    }
+
+    /** The side for the silhouette: the one read with the place, or the one the name says when the reading gave none. */
+    public BodyArea.Side sideRead() {
+        return readSide != null && readSide != BodyArea.Side.NONE ? readSide : side();
     }
 
     /** La natura letta, o la più prudente quando non lo è ancora ({@link InjuryNature#NEUROLOGICAL_OR_OTHER}). */
@@ -212,6 +238,12 @@ public class AthleteInjury {
     public void readCheckInterval(Short days, InjuryNature nature, String readOf) {
         readCheckInterval(days, readOf);
         this.nature = nature;
+    }
+
+    /** Where the coach read it is, for the tests that do not go through the database. */
+    public void readWhere(BodyPlace place, BodyArea.Side side) {
+        this.readPlace = place;
+        this.readSide = side;
     }
 
     public BodyArea.Side getBodySide() {

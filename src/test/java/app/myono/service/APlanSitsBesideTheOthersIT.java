@@ -76,12 +76,12 @@ class APlanSitsBesideTheOthersIT extends DatabaseIntegrationTestBase {
         Set<LocalDate> gymTests = testDaysOf(athlete);
         allHeavy(gym.planId());
 
-        PlanProposals.Proposal skipped = proposals.propose(athlete, plan(SportType.RUNNING), Locale.ITALIAN);
+        PlanProposals.Proposal skipped = proposals.propose(athlete, plan(SportType.RUNNING), null, Locale.ITALIAN);
         assertThat(skipped.written()).as("come fino ad allora: i giorni sono della palestra").isZero();
         assertThat(skipped.offersBeside()).as("e la proposta offre «Mettile lo stesso»").isTrue();
 
         PlanBookService.Request beside = plan(SportType.RUNNING).besideOthers(true);
-        PlanProposals.Proposal proposed = proposals.propose(athlete, beside, Locale.ITALIAN);
+        PlanProposals.Proposal proposed = proposals.propose(athlete, beside, null, Locale.ITALIAN);
         assertThat(proposed.written()).as("con la scelta le corse entrano").isPositive();
         assertThat(proposed.beside().sessions()).as("e la proposta dice che stanno accanto").isEqualTo(proposed.written());
         assertThat(proposed.beside().hardTogether()).as("tre palestre pesanti nei soli tre giorni: le dure insieme, dette")
@@ -90,7 +90,7 @@ class APlanSitsBesideTheOthersIT extends DatabaseIntegrationTestBase {
                 .as("la proposta non scrive niente").isEqualTo(1);
 
         PlanProposals.Proposal withoutHard = proposals.propose(athlete,
-                plan(SportType.RUNNING).beside(app.myono.model.BesideChoice.WITHOUT_HARD), Locale.ITALIAN);
+                plan(SportType.RUNNING).beside(app.myono.model.BesideChoice.WITHOUT_HARD), null, Locale.ITALIAN);
         assertThat(withoutHard.beside().hardTogether()).as("«Non metterle»: nessuna dura insieme").isEmpty();
         assertThat(withoutHard.beside().hardSkipped()).as("saltano, e i loro giorni si dicono").isNotEmpty();
         assertThat(withoutHard.written()).as("e il piano ne scrive di meno").isLessThan(proposed.written());
@@ -171,11 +171,11 @@ class APlanSitsBesideTheOthersIT extends DatabaseIntegrationTestBase {
         jdbc.update("INSERT INTO planned_sessions (id, user_id, sport_type, planned_on) VALUES (?, ?, 'RUNNING', ?)",
                 UUID.randomUUID(), athlete, ownRun);
 
-        PlanProposals.Proposal skipped = proposals.propose(athlete, marathon, Locale.ITALIAN);
+        PlanProposals.Proposal skipped = proposals.propose(athlete, marathon, null, Locale.ITALIAN);
         assertThat(skipped.offersBeside()).as("un blocco verso una gara ha la scelta anche lui").isTrue();
 
         PlanProposals.Proposal without = proposals.propose(athlete,
-                marathon.beside(app.myono.model.BesideChoice.WITHOUT_HARD), Locale.ITALIAN);
+                marathon.beside(app.myono.model.BesideChoice.WITHOUT_HARD), null, Locale.ITALIAN);
         assertThat(without.written()).as("accanto, il blocco scrive di più").isGreaterThan(skipped.written());
         assertThat(without.beside().sessions()).as("e mette delle sedute nei giorni della palestra").isPositive();
         assertThat(without.beside().hardTogether()).as("con «Non metterle» nessuna dura insieme").isEmpty();
