@@ -264,29 +264,29 @@ class ASwapForTodayLeavesThePlanAloneTest {
     @DisplayName("il sostituto è un esercizio con la sua identità: va a storico come lui e non come quello che ha sostituito")
     void theSubstituteHasItsOwnIdentity() {
         CatalogExercise chosen = CANDIDATES.similarTo(SQUAT).get(1);
-        app.myono.dto.ExerciseKey squat = app.myono.dto.ExerciseKey.ofLine(SQUAT, "Squat con bilanciere");
+        app.myono.dto.ExerciseKey squat = app.myono.dto.ExerciseKey.ofLine(SQUAT, "Squat con bilanciere", null);
 
         service.swapToday(athlete, sessionId, todaySquat.getId(), chosen.id(), "it", NONE);
 
         // Luca, 08/10: «deve metterlo a storico e tenerlo a memoria se in futuro l'utente lo rifacesse, ma non deve
         // considerarlo nello storico e nel trend dell'esercizio sostituito».
         assertThat(todaySquat.getCatalogId()).as("la riga è il sostituto del catalogo").isEqualTo(chosen.id());
-        assertThat(app.myono.dto.ExerciseKey.ofLine(todaySquat.getCatalogId(), todaySquat.getExerciseName()))
-                .isEqualTo(app.myono.dto.ExerciseKey.ofLine(chosen.id(), "qualunque nome"))
+        assertThat(app.myono.dto.ExerciseKey.ofLine(todaySquat.getCatalogId(), todaySquat.getExerciseName(), null))
+                .isEqualTo(app.myono.dto.ExerciseKey.ofLine(chosen.id(), "qualunque nome", null))
                 .isNotEqualTo(squat);
 
         // Un secondo cambio parte ancora dallo squat, e il sostituto scritto a mano porta il suo nome e nessun id.
         service.swapTodayToName(athlete, sessionId, todaySquat.getId(), "Hammer strength", null, NONE);
         assertThat(todaySquat.getCatalogId()).isNull();
-        assertThat(app.myono.dto.ExerciseKey.ofLine(todaySquat.getCatalogId(), todaySquat.getExerciseName()))
-                .isEqualTo(app.myono.dto.ExerciseKey.ofLine(null, "hammer strength")).isNotEqualTo(squat);
+        assertThat(app.myono.dto.ExerciseKey.ofLine(todaySquat.getCatalogId(), todaySquat.getExerciseName(), null))
+                .isEqualTo(app.myono.dto.ExerciseKey.ofLine(null, "hammer strength", null)).isNotEqualTo(squat);
         assertThat(service.todaySwapsFor(athlete, sessionId, todaySquat.getId()).orElseThrow().options())
                 .as("le alternative sono quelle dello squat, anche se la riga non ne porta più l'id").isNotEmpty();
 
         // Rimesso lo squat, la riga è di nuovo lui, con il suo id.
         service.swapToday(athlete, sessionId, todaySquat.getId(), null, "it", NONE);
         assertThat(todaySquat.getCatalogId()).isEqualTo(SQUAT);
-        assertThat(app.myono.dto.ExerciseKey.ofLine(todaySquat.getCatalogId(), todaySquat.getExerciseName()))
+        assertThat(app.myono.dto.ExerciseKey.ofLine(todaySquat.getCatalogId(), todaySquat.getExerciseName(), null))
                 .isEqualTo(squat);
     }
 

@@ -121,7 +121,7 @@ public class GymCoachService {
         for (app.myono.model.WorkoutExerciseLog exercise : session.getExercises()) {
             if (exercise.countsForThePlan()) {
                 oggi.put(exercise.getPlanExerciseId(),
-                        app.myono.dto.ExerciseKey.ofLine(exercise.getCatalogId(), exercise.getExerciseName()));
+                        exercise.key());
             }
         }
         java.util.Map<UUID, LoadPoint> last = new java.util.HashMap<>();

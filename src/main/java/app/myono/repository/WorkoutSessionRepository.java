@@ -19,6 +19,21 @@ import org.springframework.data.repository.query.Param;
  */
 public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, UUID> {
 
+    /**
+     * Which rows are one of the asked exercises, for every query of the history: without a variant by catalogue id, or by
+     * name when written by hand; with a variant by its whole key, written here like {@link app.myono.dto.ExerciseKey}
+     * writes it ({@code v:<variant>|c:<id>}). {@code :names} holds both the names and the keys of the variants
+     * ({@code ExerciseHistory}): a variant is never read with its exercise (23/12).
+     */
+    String ASKED_EXERCISE = """
+            ((e.variant IS NULL
+              AND (e.catalogId IN :catalogIds
+                   OR (e.catalogId IS NULL AND lower(trim(e.exerciseName)) IN :names)))
+             OR (e.variant IS NOT NULL
+                 AND concat('v:', lower(e.variant), '|',
+                            CASE WHEN e.catalogId IS NOT NULL THEN concat('c:', e.catalogId)
+                                 ELSE concat('n:', lower(trim(e.exerciseName))) END) IN :names))""";
+
     Optional<WorkoutSession> findByIdAndUserId(UUID id, UUID userId);
 
     /** Several workouts of one athlete at once, for the home's muscle previews: exercises and sets come by @BatchSize. */
@@ -91,8 +106,8 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
               AND s.finishedAt IS NOT NULL
               AND EXISTS (SELECT 1 FROM WorkoutExerciseLog e
                           WHERE e.session = s
-                            AND (e.catalogId IN :catalogIds
-                                 OR (e.catalogId IS NULL AND lower(trim(e.exerciseName)) IN :names)))
+                            AND """ + ASKED_EXERCISE + """
+                         )
             ORDER BY s.startedAt DESC, s.id
             """)
     List<WorkoutSession> finishedWithExercises(@Param("userId") UUID userId,
@@ -178,7 +193,7 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
      * e il più recente viene per primo.
      */
     @Query("""
-            SELECT new app.myono.dto.ExerciseLoadPoint(e.planExerciseId, e.catalogId, e.exerciseName,
+            SELECT new app.myono.dto.ExerciseLoadPoint(e.planExerciseId, e.catalogId, e.exerciseName, e.variant,
                    s.startedAt, max(l.weightKg))
             FROM WorkoutSetLog l
               JOIN l.exerciseLog e
@@ -191,7 +206,7 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
               AND (e.painEased IS NULL OR e.painEased = false)
               AND l.completed = true
               AND l.weightKg IS NOT NULL
-            GROUP BY e.planExerciseId, e.catalogId, e.exerciseName, s.startedAt
+            GROUP BY e.planExerciseId, e.catalogId, e.exerciseName, e.variant, s.startedAt
             ORDER BY s.startedAt DESC
             """)
     List<app.myono.dto.ExerciseLoadPoint> loadTrendOfPlan(@Param("userId") UUID userId,
@@ -242,8 +257,7 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
               AND s.finishedAt IS NOT NULL
               AND l.completed = true
               AND l.weightKg IS NOT NULL
-              AND (e.catalogId IN :catalogIds
-                   OR (e.catalogId IS NULL AND lower(trim(e.exerciseName)) IN :names))
+              AND """ + ASKED_EXERCISE + """
             ORDER BY s.startedAt DESC
             """)
     List<app.myono.dto.LoadSet> loadHistoryOfExercises(@Param("userId") UUID userId,
@@ -257,7 +271,8 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
      * né quelli alleggeriti per un dolore ({@code pain_eased}), che abbasserebbero un andamento che non è sceso.
      */
     @Query("""
-            SELECT new app.myono.dto.TrendSet(s.id, s.startedAt, e.id, e.catalogId, e.exerciseName, e.note, l.weightKg,
+            SELECT new app.myono.dto.TrendSet(s.id, s.startedAt, e.id, e.catalogId, e.exerciseName, e.variant, e.note,
+                   l.weightKg,
                    l.reps, l.completed, l.restSeconds, l.plannedRestSeconds)
             FROM WorkoutSetLog l
               JOIN l.exerciseLog e
@@ -266,8 +281,7 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
               AND s.finishedAt IS NOT NULL
               AND e.leftOut = false
               AND (e.painEased IS NULL OR e.painEased = false)
-              AND (e.catalogId IN :catalogIds
-                   OR (e.catalogId IS NULL AND lower(trim(e.exerciseName)) IN :names))
+              AND """ + ASKED_EXERCISE + """
             ORDER BY s.startedAt DESC, e.id ASC, l.position ASC
             """)
     List<app.myono.dto.TrendSet> trendOfExercises(@Param("userId") UUID userId,
@@ -294,7 +308,7 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
      * {@link app.myono.dto.ExerciseLoadPoint#key()}, e due righe della stessa seduta diventano un punto nel servizio.
      */
     @Query("""
-            SELECT new app.myono.dto.ExerciseLoadPoint(e.planExerciseId, e.catalogId, e.exerciseName,
+            SELECT new app.myono.dto.ExerciseLoadPoint(e.planExerciseId, e.catalogId, e.exerciseName, e.variant,
                    s.startedAt, max(l.weightKg))
             FROM WorkoutSetLog l
               JOIN l.exerciseLog e
@@ -303,9 +317,8 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
               AND s.finishedAt IS NOT NULL
               AND l.completed = true
               AND l.weightKg IS NOT NULL
-              AND (e.catalogId IN :catalogIds
-                   OR (e.catalogId IS NULL AND lower(trim(e.exerciseName)) IN :names))
-            GROUP BY e.planExerciseId, e.catalogId, e.exerciseName, s.startedAt
+              AND """ + ASKED_EXERCISE + """
+            GROUP BY e.planExerciseId, e.catalogId, e.exerciseName, e.variant, s.startedAt
             ORDER BY s.startedAt DESC
             """)
     List<app.myono.dto.ExerciseLoadPoint> loadTrendOfExercises(@Param("userId") UUID userId,
@@ -332,8 +345,7 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
               AND l.completed = true
               AND l.weightKg > 0
               AND (e.painEased IS NULL OR e.painEased = false)
-              AND (e.catalogId IN :catalogIds
-                   OR (e.catalogId IS NULL AND lower(trim(e.exerciseName)) IN :names))
+              AND """ + ASKED_EXERCISE + """
             ORDER BY s.startedAt DESC, s.id, e.position, e.id, l.position
             """)
     List<app.myono.dto.LoggedLoad> lastLoadsOfExercises(@Param("userId") UUID userId,

@@ -63,10 +63,12 @@ public class GymRecordRepository {
     public List<GymRecord> bestLifts(UUID userId, java.time.ZoneId zone, String placeholder) {
         return jdbc.query("""
                 WITH lifted AS (
-                    SELECT CASE WHEN n.catalog_id IS NOT NULL
+                    SELECT coalesce('v:' || lower(n.variant) || '|', '')
+                           || CASE WHEN n.catalog_id IS NOT NULL
                                 THEN 'c:' || n.catalog_id
                                 ELSE 'n:' || lower(btrim(n.exercise_name)) END AS key,
-                           (array_agg(n.exercise_name ORDER BY s.started_at DESC))[1] AS latest_name,
+                           (array_agg(n.exercise_name || coalesce(' · ' || n.variant, '')
+                                      ORDER BY s.started_at DESC))[1] AS latest_name,
                            max(s.started_at) AS latest_at,
                            l.weight_kg,
                            (s.started_at AT TIME ZONE ?)::date AS on_day

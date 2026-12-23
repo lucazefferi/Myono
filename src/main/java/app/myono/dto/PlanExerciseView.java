@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
  * One exercise and its sets, in order.
@@ -13,9 +14,23 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
  *                  gettone pagato per niente, e il nome dice già tutto
  * @param muscle    il gruppo muscolare scelto dall'atleta per un esercizio scritto a mano (V281, 10/12), o null
  * @param singleLimb a braccio o gamba singola, come dice la scheda (V282, 11/12)
+ * @param variant   the variant the last workout did it in (V302, 23/12), or null: a history of its own, and the model
+ *                  reads it beside the name
  */
 public record PlanExerciseView(UUID id, String name, String notes, List<PlanSetView> sets,
-        @JsonIgnore String catalogId, @JsonIgnore String muscle, @JsonIgnore boolean singleLimb, @JsonIgnore Short effort) {
+        @JsonIgnore String catalogId, @JsonIgnore String muscle, @JsonIgnore boolean singleLimb, @JsonIgnore Short effort,
+        @JsonInclude(JsonInclude.Include.NON_NULL) String variant) {
+
+    /** Without a variant: the rows built before V302, and the tests. */
+    public PlanExerciseView(UUID id, String name, String notes, List<PlanSetView> sets, String catalogId, String muscle,
+            boolean singleLimb, Short effort) {
+        this(id, name, notes, sets, catalogId, muscle, singleLimb, effort, null);
+    }
+
+    /** Which exercise it is for the history: the key of the records ({@link ExerciseKey}). */
+    public ExerciseKey key() {
+        return ExerciseKey.ofLine(catalogId, name, variant);
+    }
 
     /** Without a chosen group or one side: every row of the catalogue, and the tests. */
     public PlanExerciseView(UUID id, String name, String notes, List<PlanSetView> sets, String catalogId) {

@@ -28,7 +28,7 @@ import app.myono.repository.WorkoutSessionRepository;
 @Service
 public class ExerciseHistory {
 
-    private static final ExerciseKey PLACEHOLDER = ExerciseKey.ofLine(null, TrainingPlanService.NEW_EXERCISE_NAME);
+    private static final ExerciseKey PLACEHOLDER = ExerciseKey.ofLine(null, TrainingPlanService.NEW_EXERCISE_NAME, null);
 
     /** Un {@code IN} vuoto non si scrive: una stringa vuota non è l'id né il nome di nessun esercizio. */
     private static final List<String> NOTHING = List.of("");
@@ -104,13 +104,20 @@ public class ExerciseHistory {
                 .toList();
     }
 
-    private static List<String> catalogIds(Collection<ExerciseKey> keys) {
-        List<String> ids = keys.stream().map(ExerciseKey::catalogId).filter(Objects::nonNull).toList();
+    /** The catalogue ids to look for: of the exercises asked without a variant. */
+    static List<String> catalogIds(Collection<ExerciseKey> keys) {
+        List<String> ids = keys.stream().filter(key -> !key.hasVariant()).map(ExerciseKey::catalogId)
+                .filter(Objects::nonNull).toList();
         return ids.isEmpty() ? NOTHING : ids;
     }
 
-    private static List<String> names(Collection<ExerciseKey> keys) {
-        List<String> names = keys.stream().map(ExerciseKey::name).filter(Objects::nonNull).toList();
+    /**
+     * The names to look for: of the hand-written exercises asked without a variant, and the whole key of every variant,
+     * which the queries rebuild on the rows that have one ({@code WorkoutSessionRepository.ASKED_EXERCISE}).
+     */
+    static List<String> names(Collection<ExerciseKey> keys) {
+        List<String> names = keys.stream().map(key -> key.hasVariant() ? key.value() : key.name())
+                .filter(Objects::nonNull).toList();
         return names.isEmpty() ? NOTHING : names;
     }
 }

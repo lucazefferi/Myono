@@ -91,10 +91,8 @@ public class ExerciseTrends {
         if (asked.isEmpty()) {
             return Map.of();
         }
-        List<String> ids = asked.stream().map(ExerciseKey::catalogId).filter(Objects::nonNull).toList();
-        List<String> names = asked.stream().map(ExerciseKey::name).filter(Objects::nonNull).toList();
-        List<TrendSet> rows = sessions.trendOfExercises(userId, ids.isEmpty() ? List.of("") : ids,
-                names.isEmpty() ? List.of("") : names, PageRequest.of(0, MOST_ROWS));
+        List<TrendSet> rows = sessions.trendOfExercises(userId, ExerciseHistory.catalogIds(asked),
+                ExerciseHistory.names(asked), PageRequest.of(0, MOST_ROWS));
         Map<ExerciseKey, List<TrendSet>> byKey = new LinkedHashMap<>();
         rows.forEach(row -> byKey.computeIfAbsent(row.key(), key -> new ArrayList<>()).add(row));
         Map<ExerciseKey, Trend> trends = new LinkedHashMap<>();

@@ -210,6 +210,6 @@ class ASwapIsRememberedTest {
     }
 
     private String offerKey(String name) {
-        return app.myono.dto.ExerciseKey.ofLine(null, name).value();
+        return app.myono.dto.ExerciseKey.ofLine(null, name, null).value();
     }
 }

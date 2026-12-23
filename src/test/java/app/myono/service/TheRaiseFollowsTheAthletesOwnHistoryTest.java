@@ -110,7 +110,7 @@ class TheRaiseFollowsTheAthletesOwnHistoryTest {
     }
 
     private static TrendSet set(Instant when, String kg) {
-        return new TrendSet(UUID.randomUUID(), when, UUID.randomUUID(), null, "Curl con manubri", null,
+        return new TrendSet(UUID.randomUUID(), when, UUID.randomUUID(), null, "Curl con manubri", null, null,
                 new BigDecimal(kg), "10", true, null, null);
     }
 
