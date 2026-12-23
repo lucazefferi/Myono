@@ -122,7 +122,7 @@ public class OpenInjuries {
     }
 
     /**
-     * Where the silhouette of the home marks the pains and the injuries of today (23/12, Luca, with «Frattura tre costole dx»
+     * Where the silhouette of the home marks the pains and the injuries of today (23/12, Luca, with a fracture of the ribs
      * that it did not show: <i>«Dolori e infortuni vanno sempre letti dal modello e posizionati nella parte corretta della
      * silouette»</i>). The same pains and injuries as {@link #hurting}; an injury is where the coach read it is, and until it
      * is read, or when the reading found no place, where the closed words say. One without a reading of now is asked for.

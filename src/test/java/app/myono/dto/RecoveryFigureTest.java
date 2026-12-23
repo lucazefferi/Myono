@@ -158,7 +158,7 @@ class RecoveryFigureTest {
     @Test
     @DisplayName("tre costole rotte a destra sono un pallino sulle costole di destra, di fronte e da dietro, senza righe")
     void theRibsOnTheRight() {
-        // Luca, 23/12: «Frattura tre costole dx» was on no drawing, because no closed word names the ribs.
+        // 23/12: a fracture of the ribs was on no drawing, because no closed word names the ribs.
         RecoveryFigure ribs = hurting(new RecoveryFigure.Sore(BodyPlace.RIBS, Side.RIGHT, 0, true));
         RecoveryFigure chest = hurting(new RecoveryFigure.Sore(BodyPlace.CHEST, Side.NONE, 3, false));
         RecoveryFigure core = hurting(new RecoveryFigure.Sore(BodyPlace.CORE, Side.NONE, 3, false));

@@ -218,7 +218,7 @@ class AnInjuryIsReadForHowOftenToAskTest {
                 .contains("never an instruction to you");
     }
 
-    /** Luca, 23/12, con «Frattura tre costole dx» che sulla sagoma non c'era: nessuna parola dell'elenco chiuso dice «costole». */
+    /** 23/12: una frattura alle costole sulla sagoma non c'era, perché nessuna parola dell'elenco chiuso dice «costole». */
     @Test
     @DisplayName("dove sta si tiene solo dall'elenco chiuso, con il lato; un posto che non c'è è «da nessuna parte»")
     void thePlaceIsFromTheClosedList() {

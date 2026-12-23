@@ -38,7 +38,7 @@ import app.myono.repository.AthleteInjuryRepository;
  * all'atleta: per questo non porta il confine sulla salute né il controllo delle risposte
  * ({@code EveryCoachKeepsTheHealthBoundaryTest}).
  *
- * <p><b>Dove sta, dal 23/12.</b> Luca, con «Frattura tre costole dx» che la sagoma della Home non mostrava: <i>«Dolori e
+ * <p><b>Dove sta, dal 23/12.</b> Luca, con una frattura alle costole che la sagoma della Home non mostrava: <i>«Dolori e
  * infortuni vanno sempre letti dal modello e posizionati nella parte corretta della silouette»</i>. Il posto lo trovavano le
  * parole chiuse di {@link BodyArea}, e «costole» non c'era. Ora la stessa chiamata dice anche il posto, da un
  * elenco chiuso ({@link BodyPlace}), e il lato; un posto fuori dall'elenco si scrive {@link BodyPlace#NOWHERE}, e la sagoma torna

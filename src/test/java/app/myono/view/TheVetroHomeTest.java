@@ -124,7 +124,7 @@ class TheVetroHomeTest {
         assertThat(js).contains("[data-recovery-open]").contains(".recovery-list");
     }
 
-    /** Luca, 23/12: «Frattura tre costole dx» was not on the silhouette; the coach now reads where an injury is. */
+    /** 23/12: a fracture of the ribs was not on the silhouette; the coach now reads where an injury is. */
     @Test
     @DisplayName("un infortunio letto sulle costole ha il suo pallino sulla sagoma e il suo nome nell'elenco, in italiano e in inglese")
     void aPlaceFinerThanTheZones() throws Exception {

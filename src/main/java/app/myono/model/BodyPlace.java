@@ -5,8 +5,8 @@ import java.util.Optional;
 
 /**
  * Where on the body an injury or a pain is drawn (23/12): the areas of {@link BodyArea} and the places finer than them, a closed
- * list the coach chooses from when it reads an injury ({@code InjuryCadenceReader}). Luca, with «Frattura tre costole dx» that
- * the silhouette did not show: <i>«Dolori e infortuni vanno sempre letti dal modello e posizionati nella parte corretta della
+ * list the coach chooses from when it reads an injury ({@code InjuryCadenceReader}). Luca, when a fracture of the ribs
+ * was on no drawing: <i>«Dolori e infortuni vanno sempre letti dal modello e posizionati nella parte corretta della
  * silouette»</i>. The words of {@link BodyArea#namedIn} knew no ribs, and a list of words never knows every bone.
  *
  * <p>Only for the drawing: what a session loads is still decided by the areas ({@code PainAdaptation}). The {@code CHECK} of

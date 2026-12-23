@@ -64500,8 +64500,8 @@ palestra e un coach finto.
 
 ## 2026-12-23 (10) — Un infortunio sta sulla sagoma dove l'ha letto il coach: le costole, la clavicola, la tibia
 
-Luca, 23/12, con la pagina «Dolori e infortuni» («Frattura tre costole dx») e la Home di Vetro senza niente sul costato: *«Dolori e
-infortuni vanno sempre letti dal modello e posizionati nella parte corretta della silouette»*.
+Luca, 23/12, con due catture - una frattura alle costole nella pagina «Dolori e infortuni», e la Home di Vetro senza niente sul
+costato -: *«Dolori e infortuni vanno sempre letti dal modello e posizionati nella parte corretta della silouette»*.
 
 **Cosa non andava.** La sagoma metteva un infortunio dove dicevano le sue parole chiuse (`AthleteInjury.zones()`, le diciassette zone
 del check-up e delle cautele): «costole» non è fra quelle, e la frattura non aveva un punto. La clavicola c'era solo per
@@ -64545,8 +64545,8 @@ servizio e dentro i suoi tetti (`docs/prodotto/LIMITI.md`).
 **Come è stato provato.** `AnInjuryIsReadForHowOftenToAskTest` (il posto dall'elenco chiuso, le costole scritte, la rilettura, la
 zona già nota detta al coach), `EveryCoachKnowsTheInjuriesTest.theSilhouetteMarksWhereTheCoachReadIt`, `RecoveryFigureTest` (ogni
 posto ha un punto sui disegni), `TheVetroHomeTest.aPlaceFinerThanTheZones`, viste rosse una per una; `AnInjuryKeepsHowOftenToAskIT` su
-PostgreSQL. I quattordici posti nuovi guardati sui quattro disegni, e la Home in locale con un coach finto: «Frattura tre costole dx»
-sul costato destro, davanti e dietro.
+PostgreSQL. I quattordici posti nuovi guardati sui quattro disegni, e la Home in locale con un atleta di prova e un coach finto: una
+frattura di tre costole a destra sta sul costato destro, davanti e dietro.
 
 ## 2026-12-23 (11) — La Home di Vetro: l'avviso sulla scheda di oggi è un allarme accanto all'anello, e le ultime osservazioni restano
 
