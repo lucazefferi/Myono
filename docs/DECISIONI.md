@@ -1235,6 +1235,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-22 (5) — «Tonnellaggio» diventa «Volume», e nella cartolina la carta Racing al posto di «App»
 - 2026-12-23 (1) — Vetro per tutti: lo stile predefinito, e chi era in Bento passa a Vetro
 - 2026-12-23 (2) — Dalla barra si apre la parte giusta della Home anche dalle altre pagine, e gli avvisi non si raddoppiano più
+- 2026-12-23 (4) — La cartolina ha meno vignettatura: la foto resta viva sopra e sotto le scritte
 
 ### Mobile e integrazioni
 
@@ -64269,3 +64270,19 @@ pulito. L'immagine costruita dal `Dockerfile` vero (la parte che va in produzion
 soglia della CI: zero; lo stesso Trivy sul jar di prima le vede tutte e due. Accesa con il profilo `prod` su un database vuoto: Java
 21.0.13.1, Tomcat 11.0.30, le 299 migrazioni da zero, lo schema convalidato da Hibernate 7.4.18, `/actuator/health` a 200. E sull'app
 con le librerie di prima, senza accesso, gli indirizzi protetti con la barra in fondo portano tutti a `/login`.
+
+## 2026-12-23 (4) — La cartolina ha meno vignettatura: la foto resta viva sopra e sotto le scritte
+
+**Cosa c'era.** Luca, con due cartoline Racing e le foto di partenza accanto: *«La maschera sembra avere troppa vignettatura»*. I
+bui erano due, uno sopra all'altro: la vignettatura della maschera, che dall'08/10 (*«aumenta la vignettatura»*) partiva dal 28% del
+raggio e arrivava all'85% negli angoli, e dal 22/12 quello sotto la carta Racing, all'82%. Negli angoli in basso facevano il 97%: le
+scarpe e l'asfalto sparivano, e il cielo in alto era spento.
+
+**Cosa fa adesso** (`story.js`). La vignettatura parte dal 42% del raggio e arriva al 50% negli angoli (`vignetta`), e il buio sotto
+la carta Racing è al 72% (`SHADE`). Vale per ogni disposizione, per la foto e per il video. Provato con lo script vero sulla foto
+di Luca e su una foto di neve, salvando l'immagine: con Racing le parole bianche sulla neve hanno un contrasto da 5,4 a 1 in su.
+`TheRacingCardTest.theVignetteLeavesThePhotoAlive` tiene i due numeri e la loro somma, rossa con quelli di prima.
+
+**Cosa si perde, e resta così.** Con i numeri sciolti (senza carta) bianchi su una foto quasi tutta bianca in basso le etichette
+piccole si leggono meno: lì reggeva la vignettatura. Le scritte nere sono a un tocco. E chi ricarica come foto una cartolina già
+salvata ha due vignettature e le scritte vecchie sotto: si parte dalla foto originale.

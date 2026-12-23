@@ -19,6 +19,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -94,11 +96,28 @@ class TheRacingCardTest {
     }
 
     @Test
+    @DisplayName("la vignettatura non spegne la foto: angoli al più al 60%, e con il buio della carta il fondo non è nero")
+    void theVignetteLeavesThePhotoAlive() throws IOException {
+        String script = Files.readString(SCRIPT, StandardCharsets.UTF_8);
+        double corner = number(function(script, "vignetta"), "addColorStop\\(1, \"rgba\\(0,0,0,([.0-9]+)\\)");
+        double shade = number(script, "var SHADE = ([.0-9]+);");
+        assertThat(corner).as("Luca, 23/12: «troppa vignettatura», era 0.85").isBetween(0.3, 0.6);
+        assertThat(shade).as("sulla neve le parole bianche si leggono ancora").isGreaterThanOrEqualTo(0.7);
+        assertThat(1 - (1 - corner) * (1 - shade)).as("i due bui sommati negli angoli in basso, erano 0.97").isLessThan(0.9);
+    }
+
+    @Test
     @DisplayName("si aspettano le lettere della carta, e cambiare carta rifà il video")
     void theLettersAndTheVideo() throws IOException {
         String script = Files.readString(SCRIPT, StandardCharsets.UTF_8);
         assertThat(function(script, "pronti")).contains("italic 700 20px 'Barlow Condensed'").contains("italic 800 20px 'Barlow Condensed'");
         assertThat(function(script, "firmaDelVideo")).contains("cardLook").contains("cardPalette");
+    }
+
+    private static double number(String text, String pattern) {
+        Matcher found = Pattern.compile(pattern).matcher(text);
+        assertThat(found.find()).as("%s", pattern).isTrue();
+        return Double.parseDouble(found.group(1));
     }
 
     private static String function(String script, String name) {

@@ -3254,8 +3254,10 @@ informativo senza vendor lock-in.
   > agganciano alla mezzeria con una riga azzurra. Mentre si trascina compare un cestino in fondo: un pezzo lasciato lì
   > sparisce, e sotto alla cartolina compaiono «Rimetti «Numeri»» o «Rimetti «Titolo»» e «Rimetti tutto com'era». Le
   > cifre sono grandi come il titolo (80 su 1080), cifre, etichette e titolo del carattere pulito sono in Inter Tight (il
-  > claim e il piede restano Poppins), e la vignettatura della maschera senza veli è più scura (angoli all'85%).
-  > `docs/DECISIONI.md`, 2026-10-08 (2).
+  > claim e il piede restano Poppins), e la vignettatura della maschera senza veli è più scura (angoli all'85%;
+  > al 50% da **[v4.858]**). `docs/DECISIONI.md`, 2026-10-08 (2).
+  > **[v4.858]** (2026-12-23) **Meno vignettatura**: il buio parte dal 42% del raggio e arriva al 50% negli angoli, e quello sotto la
+  > carta Racing è al 72% (era 82%). `docs/DECISIONI.md`, 2026-12-23 (4).
   > **[v4.207]** (2026-10-12) **Anche la foto si sposta e si ingrandisce**: un dito che parte fuori dalle scritte la sposta, due
   > la ingrandiscono o la stringono attorno al punto fra le dita (da metà a quattro volte la misura che riempie la cartolina);
   > dove non arriva resta il fondo scuro, sotto ai veli. Ne tiene sempre almeno un quarto di cartolina per lato. Non va nel
