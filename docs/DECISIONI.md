@@ -1249,6 +1249,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-23 (7) — La cartolina ha meno vignettatura: la foto resta viva sopra e sotto le scritte
 - 2026-12-23 (11) — La Home di Vetro: l'avviso sulla scheda di oggi è un allarme accanto all'anello, e le ultime osservazioni restano
 - 2026-12-23 (16) — Il tocco su un giorno della settimana non riporta più il carosello della Home alla prima scheda
+- 2026-12-23 (18) — L'avviso del Cestino ha «Ho capito», che lo chiude
 
 ### Mobile e integrazioni
 
@@ -64748,3 +64749,15 @@ feed e il profilo) e la cartolina da quella dell'allenamento (`StoryCardService.
 
 **Come è stato provato.** `MuscleWorkTest.theTotalIsTheWholeVolume`, `LastSessionCardTest.theCardSaysTheMapsVolume` e
 `StoryCardServiceTest.theStorySaysTheMapsVolume`, rosse senza la modifica. Sui dati di Luca non è stato verificato.
+
+## 2026-12-23 (18) — L'avviso del Cestino ha «Ho capito», che lo chiude
+
+Luca, con la cattura della Home (v1.33.9): *«Avviso cestino rimane a oltranza, metti un comando "ho capito" che lo chiude»*.
+
+- **Perché restava**: l'avviso lo disegna il guscio (`layout :: trashKept`) sopra al `<main>`, e Home, Calendario e Chat cambiano
+  solo il `<main>`: la frase di un'eliminazione restava su ogni pagina della barra fino a un caricamento intero.
+- **Il comando**: «Ho capito» (`trash.dismiss`) accanto a «Ripristina», sotto la frase; lo toglie un ascolto solo sul documento in
+  `app.js` (`[data-trash-dismiss]`). Senza script non fa niente: l'avviso se ne va al caricamento dopo, com'era.
+- **Non fatto di proposito**: l'avviso non si chiude da solo dopo qualche secondo. «Ripristina» deve restare a portata finché
+  l'atleta non dice di aver visto.
+
