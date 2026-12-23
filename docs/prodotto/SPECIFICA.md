@@ -819,6 +819,11 @@ informativo senza vendor lock-in.
   > (ogni quanti giorni chiedere, che cos'è) dice anche il posto e il lato, da un elenco chiuso; finché non c'è, la sagoma lo mette
   > dove dicono le parole del nome. L'elenco sotto «Muscoli» nomina tutti i posti che fanno male, fino a sei. Le cautele sulle sedute
   > non cambiano: restano sulle zone (`docs/DECISIONI.md`, 2026-12-23 (10)).
+  > **[v4.865] (2026-12-23)** *(corregge la [v4.854]: le osservazioni erano solo quelle degli ultimi sette giorni)* **In Vetro l'avviso
+  > sulla scheda di oggi è un allarme accanto all'anello, e in fondo ci sono le ultime tre osservazioni salvate.** Il triangolo
+  > d'avviso, in alto a destra dell'anello, apre un foglio con la spiegazione intera e «Va bene»; la carta dell'avviso più giù in Vetro
+  > non c'è più, in Bento resta sotto «Oggi». «Ultime osservazioni» mostra le ultime tre abitudini salvate, di qualunque età, e dice
+  > quante altre ce ne sono (`docs/DECISIONI.md`, 2026-12-23 (11)).
   > **[v4.822] (2026-12-18)** **Nella Home i cartigli sono Oggi, Feed, Allenamenti, Piano, Alimentazione**: «Allenamenti» prima di
   > «Piano» (`docs/DECISIONI.md`, 2026-12-18 (8)).
   > **[v4.823] (2026-12-18)** **La cartolina di una palestra fatta in Myono può portare le sagome dei muscoli**, fronte e retro o una
@@ -4743,7 +4748,7 @@ informativo senza vendor lock-in.
 >
 > **[v4.782] (2026-12-13)** Un referto che trova o sospetta un infortunio lo apre: la lettura della foto ne dice il nome, e il foglio «Controlla» ha «Segna come infortunio» già spuntato, con il nome da correggere (vuoto: il nome della zona). Salvato, l'infortunio compare in «Dolori e infortuni» con la zona, il lato e la data dell'esame, il referto ci si collega, e condizione e sedute ne tengono conto come per ogni infortunio. La casella si toglie, e c'è anche in «Modifica» finché il referto non è collegato. Con dieci infortuni aperti il referto si salva e l'infortunio no, e la pagina lo dice. Per due settimane da un infortunio nuovo il coach non chiede delle note vecchie, né in chat né in «Myono dice».
 >
-> **[v4.574] (2026-11-20)** La carta «Attenzione alle gambe» della Home dice che all'avvio della scheda Myono proporrà quali esercizi sostituire, evitare o alleggerire, e si chiude con «Va bene». In scheda, sopra al primo esercizio, c'è l'elenco «Cosa ti consiglio di cambiare» (gambe pesanti e avvisi del dolore, con le zone che caricano) con «Ho capito»; i comandi sono nella carta di ogni esercizio. Sostituisce la carta «Gambe pesanti».
+> **[v4.574] (2026-11-20)** *(in Vetro dalla [v4.865] è un allarme accanto all'anello, con la stessa frase)* La carta «Attenzione alle gambe» della Home dice che all'avvio della scheda Myono proporrà quali esercizi sostituire, evitare o alleggerire, e si chiude con «Va bene». In scheda, sopra al primo esercizio, c'è l'elenco «Cosa ti consiglio di cambiare» (gambe pesanti e avvisi del dolore, con le zone che caricano) con «Ho capito»; i comandi sono nella carta di ogni esercizio. Sostituisce la carta «Gambe pesanti».
 >
 > **[v4.575] (2026-11-20)** La carta della Home non riguarda solo le gambe: dice «La scheda prevista per oggi carica {zone}: quando avvii l'attività ti consiglierò quali modifiche fare», per ogni zona che la scheda di oggi carica e che pesa (dolore, infortunio, DOMS, stanchezza); con le sole gambe il titolo resta «Attenzione alle gambe». L'elenco in scheda si intitola «Cosa ti consiglio di modificare» e dice che in ogni esercizio c'è la rispettiva modifica; i comandi di un esercizio sono in colonna, tutti uguali.
 
