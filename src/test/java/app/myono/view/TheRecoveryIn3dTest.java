@@ -77,6 +77,31 @@ class TheRecoveryIn3dTest {
         assertThat(card.indexOf("recovery-figures")).as("la sagoma piatta resta").isPositive();
     }
 
+    /** Luca, 23/12: «Bottoni muscoli e 2d/3d sono troppo grande e grezzi», and «Muscoli non parla solo di muscoli». */
+    @Test
+    @DisplayName("i due comandi sono pastiglie piccole sulla stessa riga, e l'elenco si apre da «Dettagli»")
+    void theTwoCommandsAreSmallChips() throws Exception {
+        String list = TemplatePages.element(card(false), "class=\"recovery-button\"");
+        assertThat(list).contains(">Dettagli</span>").contains("is-close\">Chiudi</span>").as("la parola sola, senza icona")
+                .doesNotContain("<svg");
+
+        String css = Files.readString(RESOURCES.resolve("static/css/app.css"), StandardCharsets.UTF_8);
+        String listChip = rule(css, "\n.recovery-button {");
+        String turnChip = rule(css, "\n.recovery button.recovery-turn {");
+        for (String chip : List.of(listChip, turnChip)) {
+            assertThat(chip).contains("top: 16px;").contains("line-height: 26px;").contains("font-size: 13px;")
+                    .contains("border: 1px solid var(--glass-rim);").doesNotContain("gradient");
+        }
+        assertThat(listChip).as("a sinistra del 3D, che è largo 36 con 8 di passo").contains("right: 60px;");
+        assertThat(turnChip).contains("right: 16px;").contains("width: 36px;");
+    }
+
+    private static String rule(String css, String opening) {
+        int start = css.indexOf(opening);
+        assertThat(start).as(opening).isPositive();
+        return css.substring(start, css.indexOf("\n}", start));
+    }
+
     @Test
     @DisplayName("il corpo in 3D riceve dal server il carico, i DOMS, le zone a righe e i pallini")
     void theServerSaysWhatIsColoured() throws Exception {

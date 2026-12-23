@@ -64579,12 +64579,19 @@ sull'allarme. Solo in Vetro: in Bento non cambia niente.
 **Chiesto da Luca**, il 23/12: *«Rendiamo la silouette della home un modello 3d?»*, poi, vista la pagina di prova: *«Portala adesso
 ma il 2d è di default e voglio sopra un comando 3d per vedere questa e appare 2d per tornare alla versione piatta»*.
 
-**Cosa fa.** Nella carta della Home di Vetro la sagoma del recupero resta quella piatta, fronte e retro. Sopra, sotto «Muscoli», c'è
-un comando che dice «3D»: toccato, al posto della sagoma piatta compare lo stesso corpo in tre dimensioni, che si gira con un dito,
+**Cosa fa.** Nella carta della Home di Vetro la sagoma del recupero resta quella piatta, fronte e retro. Sopra, accanto a «Dettagli»,
+c'è un comando che dice «3D»: toccato, al posto della sagoma piatta compare lo stesso corpo in tre dimensioni, che si gira con un dito,
 e il comando dice «2D» per tornare indietro. Il corpo in 3D mostra le stesse cose con gli stessi segni: il carico nell'accento, più
 pieno dove il muscolo ha lavorato di più, i DOMS a puntini, la zona di un dolore o di un infortunio a righe rosse, il pallino bianco
 con il bordo rosso per un dolore e quello rosso per un infortunio. Un tocco sul corpo apre l'elenco dei muscoli, come sulla sagoma
 piatta. La scelta non si ricorda: ogni volta che la Home si disegna, la sagoma è quella piatta.
+
+**I due comandi, e «Dettagli».** Viste le catture, Luca: *«Bottoni muscoli e 2d/3d sono troppo grande e grezzi, sistemali. Muscoli
+non parla solo di muscoli quindi rinominalo, tipo "dettagli"»*. Erano due pastiglie da 36 punti una sotto l'altra, con l'icona e
+una sfumatura, e quella del 3D finiva accanto alla testa. Ora sono due pastiglie da 28 sulla stessa riga, in alto a destra: la
+parola sola, a 13 punti, un filo di bordo e un velo, con l'accento sul bordo quando sono accese. Il dito ne prende 44 lo stesso.
+«Muscoli» si chiama «Dettagli» («Details»), perché l'elenco che apre dice anche i dolori e gli infortuni; aperto dice «Chiudi», e
+si stringe, perché a 360 punti copriva l'angolo dell'elenco. L'icona a tre righe, che usava solo lui, è tolta.
 
 **Chi decide cosa si colora.** Il server, come per la sagoma piatta: `RecoveryFigure` scrive nella pagina i muscoli carichi con la
 loro forza, quelli a righe con il lato (`hatched()`, la stessa regola di `hurting`) e i posti dei pallini. Lo script
@@ -64620,6 +64627,7 @@ quanto è fluido su un telefono vero. Lo prova Luca.
 
 **Come è stato provato.** `TheRecoveryIn3dTest`, sei prove viste rosse senza le modifiche: la sagoma piatta di default e il
 comando, i dati scritti dal server, i due file con ogni muscolo sui due lati e ogni posto sulle facce giuste, il credito nel file e
-nel piè di pagina, lo script senza anatomia né librerie, la tela al posto della sagoma. In Chromium a 360 e 402: il comando, il
+nel piè di pagina, lo script senza anatomia né librerie, la tela al posto della sagoma; e una settima per le due pastiglie e la
+parola «Dettagli», rossa anche lei senza la modifica. In Chromium a 360 e 402: il comando, il
 corpo girato con un dito vero, il tocco che apre l'elenco, il ritorno alla sagoma piatta, uomo e donna, e ogni posto dei pallini
 guardato davanti e dietro sui due corpi.

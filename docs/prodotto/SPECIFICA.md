@@ -809,8 +809,8 @@ informativo senza vendor lock-in.
   > check-up lo tengono acceso, e si vedono i dolori e gli infortuni aperti. Si gira con un dito; l'elenco si apre da «Muscoli» o
   > toccando la sagoma. Sotto: Passi, Sonno e Battito, «Myono dice», le ultime tre osservazioni. In Bento la scheda è quella di prima
   > (`docs/DECISIONI.md`, 2026-12-22 (3)).
-  > **[v4.866] (2026-12-23)** **La sagoma del recupero si guarda anche in 3D.** Di default è quella piatta; sopra, sotto «Muscoli»,
-  > il comando «3D» mette al suo posto lo stesso corpo in tre dimensioni, che si gira con un dito, con gli stessi colori e gli stessi
+  > **[v4.866] (2026-12-23)** **La sagoma del recupero si guarda anche in 3D.** Di default è quella piatta; in alto a
+  > destra, accanto a «Dettagli» (fino al 23/12 «Muscoli»: l'elenco dice anche dolori e infortuni), il comando «3D» mette al suo posto lo stesso corpo in tre dimensioni, che si gira con un dito, con gli stessi colori e gli stessi
   > segni; il comando diventa «2D» e riporta alla sagoma piatta. Un tocco sul corpo apre l'elenco dei muscoli. La scelta non si
   > ricorda. Dove il telefono non sa disegnarlo resta la sagoma piatta, senza il comando (`docs/DECISIONI.md`, 2026-12-23 (12)).
   > **[v4.858] (2026-12-23)** **La condizione è una parola sola nel suo colore, e la carta di Vetro è più corta.** «CONDIZIONE: OTTIMA» da
