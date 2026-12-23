@@ -1232,6 +1232,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-21 (7) — Home in Bento: la linea delle calorie si disegna da sinistra, e l'anello della condizione si disegna una volta sola
 - 2026-12-22 (2) — Lo stile Vetro prende il posto di Galassia: le parti della Home nella barra in basso, il «+» nel suo anello, i Comandi Rapidi e il menu a tessere, un vetro solo per tutte le pagine
 - 2026-12-22 (4) — «Attività recenti»: ogni riga ha la linea del battito o la sagoma dei muscoli
+- 2026-12-22 (5) — «Tonnellaggio» diventa «Volume», e nella cartolina la carta Racing al posto di «App»
 
 ### Mobile e integrazioni
 
@@ -64149,3 +64150,26 @@ test. Una gara mostra il tempo fatto al posto dell'ora di partenza, perché a de
 
 **Cosa resta, di proposito.** Una palestra dell'orologio senza battito ha la sagoma grigia: la registrazione non dice cosa ha
 allenato, e un colore sarebbe inventato. Prove: `TrainingDayGroupingTest`, `ARaceIsARecentActivityTest`, `MuscleWorkTest`.
+
+## 2026-12-22 (5) — «Tonnellaggio» diventa «Volume», e nella cartolina la carta Racing al posto di «App»
+
+**La parola.** Luca: *«D'ora in poi tonnellaggio diventa volume»*. In ogni scritta dell'app: le caselle di un allenamento, la mappa
+dei muscoli, il Feed, la cartolina. I kg si contano come prima. **Nella guida della palestra «tonnellaggio» resta**: lì «volume» è
+il numero di serie, che è un'altra cosa, e la guida la legge il coach.
+
+**La carta.** Nella cartolina «App» copiava la carta dell'app, quattro caselle uguali su una scatola. Luca ha scelto il mock
+«Racing»: *«Racing, al posto della carta App»*, *«Anche le corsa e altri sport»*. Lo sport e il giorno in alto; grande il numero che
+conta - la distanza dove c'è, il volume in palestra, altrimenti il tempo -; sotto, in fila, gli altri; in fondo i muscoli con le loro barre, o
+la linea del battito con la media. Le lettere sono Barlow Condensed, corsivo. **Il colore è quello della tavolozza scelta**, sulla
+linea, sulle barre e sull'icona (*«linea battito [...] colore della palette selezionata e anche icona alta»*).
+
+**Nessuna scatola: il fondo della foto si scurisce** (*«Sfondo sfumato è bella»*). Lo scuro va da un lato all'altro della foto, scende
+fino in fondo e segue la carta quando la si sposta o la si stringe, senza un bordo che si veda (*«Rimpicciolita non deve mostrare
+contorni»*). È un livello suo sotto al testo, disegnato in quattro pixel di larghezza e stirato, perché cambia solo dall'alto in
+basso; l'immagine salvata lo ridisegna con la stessa funzione.
+
+**Due difetti trovati strada facendo.** Cambiando carta dopo aver preparato un video si salvava il video vecchio: adesso si rifà. E
+la linea del battito era più spessa dove saliva, anche nelle tre carte in bianco e nero: adesso è uguale dappertutto. «Valori», in
+griglia o in riga, resta per le carte in bianco e nero: Racing li ha sempre in riga. Prove: `TheRacingCardTest`,
+`StoryCardServiceTest`, `TheStoryColoursAreTheAppsTest`, `SharingAWorkoutTest`, e `TheVolumeLiftedIsRealSqlIT` per gli esercizi
+contati.

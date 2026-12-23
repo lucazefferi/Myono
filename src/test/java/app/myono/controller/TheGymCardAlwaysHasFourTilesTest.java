@@ -38,10 +38,10 @@ import app.myono.model.WorkoutEffectiveness;
  * La carta dell'ultima seduta di palestra ha sempre gli stessi quattro riquadri, allo stesso posto.
  *
  * <p><b>Chiesto così:</b> <i>«Il box dell'ultimo allenamento di palestra deve mostrare SEMPRE durata
- * in alto a sinistra, calorie bruciate in alto a destra, tonnellaggio in basso a sinistra e qualità
+ * in alto a sinistra, calorie bruciate in alto a destra, volume in basso a sinistra e qualità
  * in basso a destra.»</i> Con la fotografia di una seduta di dieci minuti che ne mostrava due —
  * durata e qualità — e di una di un'ora e mezza che ne mostrava quattro diversi: serie, durata,
- * tonnellaggio, qualità.
+ * volume, qualità.
  *
  * <p>Reso e non letto, perché «sempre» è una proprietà della resa: la seduta peggiore — niente
  * calorie, niente chili, niente voto — deve uscire con quattro riquadri che dicono che cosa manca,
@@ -50,12 +50,12 @@ import app.myono.model.WorkoutEffectiveness;
 class TheGymCardAlwaysHasFourTilesTest {
 
     @Test
-    @DisplayName("una seduta completa: durata, calorie, tonnellaggio, qualita'")
+    @DisplayName("una seduta completa: durata, calorie, volume, qualita'")
     void aFullSession() {
         String html = render(new LastSessionCard(gym(4980, 520), null,
                 WorkoutRating.of(WorkoutEffectiveness.GOOD), 7082));
 
-        assertThat(labels(html)).containsExactly("Durata", "Calorie totali", "Tonnellaggio",
+        assertThat(labels(html)).containsExactly("Durata", "Calorie totali", "Volume",
                 "Qualità allenamento");
         assertThat(html).contains("1:23:00").contains("520 kcal").contains("7.082 kg")
                 .contains("BUONA")
@@ -68,18 +68,18 @@ class TheGymCardAlwaysHasFourTilesTest {
     void anEmptySession() {
         String html = render(new LastSessionCard(gym(null, null), null, WorkoutRating.none(), null));
 
-        assertThat(labels(html)).containsExactly("Durata", "Calorie totali", "Tonnellaggio",
+        assertThat(labels(html)).containsExactly("Durata", "Calorie totali", "Volume",
                 "Qualità allenamento");
         assertThat(html).contains("Non registrata").contains("Non stimate")
                 .contains("Non registrato").contains("Non valutato");
     }
 
     @Test
-    @DisplayName("a corpo libero il tonnellaggio lo dice")
+    @DisplayName("a corpo libero il volume lo dice")
     void bodyweight() {
         String html = render(new LastSessionCard(gym(600, 60), null, WorkoutRating.none(), 0));
 
-        assertThat(labels(html)).containsExactly("Durata", "Calorie totali", "Tonnellaggio",
+        assertThat(labels(html)).containsExactly("Durata", "Calorie totali", "Volume",
                 "Qualità allenamento");
         assertThat(html).contains("Corpo libero").doesNotContain("0 kg");
     }
@@ -101,7 +101,7 @@ class TheGymCardAlwaysHasFourTilesTest {
         String grid = html.substring(html.indexOf("<ul class=\"metric-grid\""),
                 html.indexOf("</ul>", html.indexOf("<ul class=\"metric-grid\"")));
 
-        assertThat(labels(html)).containsExactly("Durata", "Calorie totali", "Tonnellaggio");
+        assertThat(labels(html)).containsExactly("Durata", "Calorie totali", "Volume");
         assertThat(grid).contains("<button class=\"metric-ask\"").contains("Valuta questo allenamento")
                 .contains("box-ask-icon").contains("hx-post=\"/dashboard/comment/last_session\"")
                 .doesNotContain("BUONA").doesNotContain("Qualità allenamento");
@@ -142,7 +142,7 @@ class TheGymCardAlwaysHasFourTilesTest {
                 .contains("href=\"/sessions/" + workout.inAppSessionId() + "?mappa#muscoli\"")
                 .contains("maschio-fronte-piatta.png").contains("maschio-retro-piatta.png")
                 .contains("fill=\"#e81c24\"").contains("fill=\"#96b88c\"")
-                .doesNotContain("7.082 kg").doesNotContain("Tonnellaggio");
+                .doesNotContain("7.082 kg").doesNotContain("Volume");
     }
 
     /** Le etichette delle caselle, in ordine: le legge anche {@link ARunCardHasItsTimeAndGradeTest}. */

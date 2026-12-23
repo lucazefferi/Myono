@@ -585,3 +585,7 @@ richiudeva il suo menu. Vale per il gesto sul «+» e per i microfoni (`myonoDit
 **Il retino di punti e' uno** (22/12, `fragments/dot-field`, nel cerchio della condizione e nel «+»): tre luci, ognuna un elemento
 suo che si sposta intero con `transform` e `opacity`, sotto una maschera di punti ferma. Mai punti animati uno a uno, ne' un `mask` che
 si muove: si ridipingerebbe a ogni fotogramma.
+
+**La carta Racing della cartolina scurisce la foto, non ha una scatola** (22/12, `racingShade` in `story.js`): la stessa funzione
+disegna il livello sotto al testo (`[data-story-shade]`, quattro pixel stirati) e l'immagine salvata. Chi cambia lo scuro cambia lei,
+o l'anteprima e il file non si somigliano piu'. E una scelta nuova della carta entra in `firmaDelVideo`, o si salva il video di prima.

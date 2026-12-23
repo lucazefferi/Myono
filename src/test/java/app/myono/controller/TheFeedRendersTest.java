@@ -113,7 +113,7 @@ class TheFeedRendersTest {
     }
 
     @Test
-    @DisplayName("in palestra il numero grande è il tonnellaggio, con le calorie sotto")
+    @DisplayName("in palestra il numero grande è il volume, con le calorie sotto")
     void aGymSaysItsTonnage() {
         ActivitySummary gym = new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-12-14T16:10:00Z"),
                 SportType.STRENGTH.id(), null, 5635, null, null, null, null, null, null, null, 494, "MYONO", null, null,

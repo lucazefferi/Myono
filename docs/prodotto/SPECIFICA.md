@@ -816,7 +816,12 @@ informativo senza vendor lock-in.
   > **[v4.824] (2026-12-18)** **La cartolina può portare la carta dell'allenamento** come la mostra «Attività recenti», con il
   > tonnellaggio al posto di «Valuta questo allenamento» e senza «Apri l'allenamento» e i suoi comandi (`docs/DECISIONI.md`,
   > 2026-12-18 (10)).
-  > **[v4.825] (2026-12-18)** **Nella cartolina la carta dell'allenamento ha quattro stili** - App, Editoriale, Biglietto, Scheda
+  > **[v4.856] (2026-12-22)** *(sostituisce la carta «App» di [v4.824] e [v4.825])* **La prima carta della cartolina è «Racing»**, per
+  > ogni sport: lo sport e il giorno, grande la distanza (il volume in palestra, il tempo dove non c'è né l'una né l'altro), gli altri
+  > numeri in fila, e i muscoli o la linea del battito, nel colore della tavolozza scelta. Non ha una scatola: la foto si scurisce
+  > verso il fondo, da un lato all'altro, senza bordi. **E «Tonnellaggio» si chiama «Volume»** in ogni scritta dell'app; i kg si
+  > contano come prima (`docs/DECISIONI.md`, 2026-12-22 (5)).
+  > **[v4.825] (2026-12-18)** **Nella cartolina la carta dell'allenamento ha quattro stili** - App (Racing dal 22/12), Editoriale, Biglietto, Scheda
   > tecnica, gli ultimi tre in bianco e nero, senza data né orario - con i valori in griglia 2×2 o in riga (`docs/DECISIONI.md`,
   > 2026-12-18 (11)).
   > **[v4.826] (2026-12-18)** **Il battito nella casella vuota delle carte in bianco e nero della cartolina**, e **nei grafici di una
@@ -3292,7 +3297,7 @@ informativo senza vendor lock-in.
 > **[v4.159]** (2026-10-08) **Una serie aggiunta per sbaglio si toglie con la «×» al posto del numero**, finché non è spuntata
 > (`docs/DECISIONI.md`, 2026-10-08 (11)).
 - **[v3.9] (2026-09-22) La cartolina da condividere di una seduta mostra TEMPO · SERIE ·
-  TONNELLAGGIO**: le calorie cedono il posto perché sono una stima e il tonnellaggio è misurato. A
+  VOLUME** («Tonnellaggio» fino al 22/12): le calorie cedono il posto perché sono una stima e il volume è misurato. A
   corpo libero (nessun chilo sollevato) tornano le calorie.
   > **[v4.566]** (2026-11-15) Un allenamento che non è palestra mostra distanza, tempo e passo, e le calorie nella colonna
   > che manca, al più tre: un «Motocross» scritto a mano è «Tempo · Calorie» (`docs/DECISIONI.md`, 2026-11-15 (8)).
@@ -3312,7 +3317,7 @@ informativo senza vendor lock-in.
   > **[v3.15]** prima le calorie di un orologio entravano nel monitor intere, riposo compreso, e la
   > stima di una seduta fatta nell'app veniva ignorata e ricalcolata a MET per minuti.
 - **[v3.13] (2026-09-23) La carta dell'ultima seduta di palestra ha sempre quattro riquadri, fissi:**
-  durata in alto a sinistra, calorie in alto a destra, tonnellaggio in basso a sinistra, qualità in
+  durata in alto a sinistra, calorie in alto a destra, volume in basso a sinistra, qualità in
   basso a destra. Un valore che manca non toglie il riquadro: scrive cosa manca («Non stimate»,
   «Corpo libero», «Non valutato»). Serie e battito escono dalla carta: restano nella
   cartolina da condividere (le serie) e nei dati dei coach. Le corse tengono la griglia di prima.
@@ -3322,7 +3327,7 @@ informativo senza vendor lock-in.
   > e un riquadro senza valore si toglieva, facendo scorrere gli altri.
   > **[v4.783] (2026-12-13)** In basso a sinistra, al posto del tonnellaggio, le due sagome piatte della mappa dei muscoli,
   > fronte e retro, con i soli colori dei gruppi: niente scritte né chili, e un tocco apre la mappa grande sulla pagina della
-  > seduta. Il tonnellaggio resta dove la mappa non c'è (niente sui muscoli, o una palestra dell'orologio senza esercizi)
+  > seduta. Il volume resta dove la mappa non c'è (niente sui muscoli, o una palestra dell'orologio senza esercizi)
   > (`docs/DECISIONI.md`, 2026-12-13 (4)).
   > **[v4.788] (2026-12-13)** Su un allenamento che non è palestra e ha il battito registrato, la terza casella è
   > «Battito», con la linea del battito dell'allenamento; «Valuta questo allenamento» passa nella casella a destra. Un tocco
@@ -3336,7 +3341,7 @@ informativo senza vendor lock-in.
   kcal. Il battito stimato non si scrive sull'allenamento.
   > **[v3.14]** prima era MET 3,5 lordo per i minuti d'orologio: dieci minuti senza serie valevano
   > circa 50 kcal.
-- **[v3.8] (2026-09-22) La carta dell'ultima sessione mostra il TONNELLAGGIO al posto della zona
+- **[v3.8] (2026-09-22) La carta dell'ultima sessione mostra il VOLUME al posto della zona
   di battito**, per gli allenamenti che ne hanno uno: somma di ripetizioni × carico sulle sole serie
   spuntate. Un'ora di palestra sta quasi sempre in zona 1, quindi quel riquadro diceva la stessa
   cosa su ogni seduta. Zero non si stampa (corpo libero), e su una corsa il battito resta.
@@ -5200,7 +5205,7 @@ informativo senza vendor lock-in.
   (si vede solo il numero). Il feed si carica quando si apre il cartiglio (`/feed`, la stessa pagina come frammento).
   > **[v4.828] (2026-12-19)** *(sostituisce «la foto della disciplina delle carte della home [...] senza distanza»)* **Un post è
   > la carta nera della cartolina** («Editoriale»), sul fondo della pagina, senza una carta dietro: lo sport e la sua icona, il
-  > numero grande (i km, o il tonnellaggio senza distanza, o il tempo), sotto i muscoli o la linea del battito, e quando non ci
+  > numero grande (i km, o il volume senza distanza, o il tempo), sotto i muscoli o la linea del battito, e quando non ci
   > sono la foto della disciplina; poi tempo e calorie in riga e, fuori dalla carta, i flame. Uguale in ogni tavolozza
   > (`docs/DECISIONI.md`, 2026-12-19 (1)). Così in Bento; in Vetro (v4.853) il post è una carta di vetro, e la carta nera ha le
   > lettere di Racing e il colore della tavolozza.
