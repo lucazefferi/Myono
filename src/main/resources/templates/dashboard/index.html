@@ -391,13 +391,14 @@
       anchor with a disclosure widget in it is a box where half the taps do something different
       from the other half.
     */-->
-    <!--/* In Vetro the last three, each on its row with its day, and how many more there are (22/12, Luca: «nuove osservazioni che
-         mostra anteprima ultime 2/3 osservazioni salvate»). Still one link: every row opens the same list. */-->
+    <!--/* In Vetro the last three saved, each on its row with its day, and how many more there are (22/12, Luca: «nuove
+         osservazioni che mostra anteprima ultime 2/3 osservazioni salvate»). Of any age since 23/12: with the week of Bento the
+         card was gone after seven days without a new one. Still one link: every row opens the same list. */-->
     <a class="card memory-card memory-last" id="memory" th:if="${lastNotes != null and !lastNotes.isEmpty()}" th:href="@{/memory}">
         <div class="card-top">
-            <h3 class="eyebrow" th:text="#{memory.recent.heading}">New notes</h3>
-            <span class="memory-more" th:if="${otherNewNotes + 1 > lastNotes.size()}"><th:block
-                  th:text="#{memory.recent.more(${otherNewNotes + 1 - lastNotes.size()})}">4 more</th:block><span
+            <h3 class="eyebrow" th:text="#{memory.last.heading}">Last notes</h3>
+            <span class="memory-more" th:if="${moreNotes > 0}"><th:block
+                  th:text="#{memory.recent.more(${moreNotes})}">4 more</th:block><span
                   th:replace="~{fragments/icons :: icon('chev-right')}"></span></span>
         </div>
         <ul class="memory-rows">

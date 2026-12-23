@@ -108,10 +108,16 @@ public class DashboardController {
      * prompt and the home too (03/10).
      */
     static List<MemoryEntry> newNotesSince(List<MemoryEntry> memories, Instant since) {
-        return memories.stream()
-                .filter(entry -> entry.isHabit() && entry.createdAt().isAfter(since) && entry.isOpen()
-                        && !entry.isHidden())
-                .toList();
+        return savedNotes(memories).stream().filter(entry -> entry.createdAt().isAfter(since)).toList();
+    }
+
+    /**
+     * What the Vetro card «Ultime osservazioni» previews: the habits Myono worked out, open and not set aside, whatever their
+     * age. With the week of {@link #newNotesSince} the card left the home as soon as seven days passed without a new one
+     * (Luca, 23/12: «Sono sparite le ultime osservazioni da sotto la home»).
+     */
+    static List<MemoryEntry> savedNotes(List<MemoryEntry> memories) {
+        return memories.stream().filter(entry -> entry.isHabit() && entry.isOpen() && !entry.isHidden()).toList();
     }
 
     /** La settimana da impostare, che la carta della home chiede la domenica e il lunedì (29/10). */
@@ -851,9 +857,13 @@ public class DashboardController {
         List<MemoryEntry> newNotes = newNotesSince(memories, Instant.now().minus(NEW_NOTES_WINDOW));
         model.addAttribute("newestNote", newNotes.isEmpty() ? null : newNotes.get(0));
         model.addAttribute("otherNewNotes", Math.max(0, newNotes.size() - 1));
-        // Vetro shows the last three with the count of the rest, and the silhouette; Bento never pays its reads (22/12).
+        // Vetro shows the last three saved, of any age, with the count of the rest, and the silhouette; Bento never pays its
+        // reads (22/12).
         if (app.myono.model.LookStyle.GALASSIA.id().equals(model.getAttribute("style"))) {
-            model.addAttribute("lastNotes", newNotes.subList(0, Math.min(LAST_NOTES, newNotes.size())));
+            List<MemoryEntry> saved = savedNotes(memories);
+            int shown = Math.min(LAST_NOTES, saved.size());
+            model.addAttribute("lastNotes", saved.subList(0, shown));
+            model.addAttribute("moreNotes", saved.size() - shown);
             if (recovery != null) {
                 boolean female = athlete.profile().map(app.myono.dto.AthleteProfile::sex).orElse(null)
                         == app.myono.model.Sex.FEMALE;

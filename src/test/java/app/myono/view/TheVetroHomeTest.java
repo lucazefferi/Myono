@@ -158,6 +158,14 @@ class TheVetroHomeTest {
         assertThat(notes).startsWith("<a").contains("href=\"/memory\"");
         assertThat(notes.split("<li>", -1)).hasSize(4);
         assertThat(notes).contains("Dormi meglio se ti alleni la mattina").contains("altre 1").doesNotContain("Quarta");
+        assertThat(notes).contains("Ultime osservazioni");
+
+        // Luca, 23/12: «Sono sparite le ultime osservazioni da sotto la home». The week is of Bento: here the last saved stay.
+        when(pages.memory.listAll(BodyPages.ATHLETE)).thenReturn(List.of(habit("Recuperi meglio dopo due giorni facili", 9),
+                habit("Il lungo ti riesce meglio al mattino", 30)));
+        assertThat(TemplatePages.element(pages.render(VETRO), "id=\"memory\"")).contains("Recuperi meglio dopo due giorni facili")
+                .contains("Il lungo ti riesce meglio al mattino").doesNotContain("memory-more");
+        assertThat(pages.render(Map.of("style", "bento"))).as("in Bento la carta è delle nuove, della settimana").doesNotContain("id=\"memory\"");
     }
 
     @Test
