@@ -25290,6 +25290,38 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .recovery-pager i { width: 6px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 35%, transparent); }
 .recovery-pager i.is-on { width: 16px; background: var(--accent); }
 
+/* The body in 3D (23/12) takes the place of the flat one and as much of the card, so turning it on moves nothing. A finger
+   across it turns the body, and up or down still scrolls the page. */
+.recovery-3d { display: none; height: 300px; touch-action: pan-y; cursor: grab; }
+.recovery-3d > canvas { display: block; width: 100%; height: 100%; }
+.recovery[data-view="3d"] .recovery-3d { display: block; }
+.recovery[data-view="3d"] .recovery-figures,
+.recovery[data-view="3d"] .recovery-pager { display: none; }
+/* Its command, above the body and under «Muscoli»: it says where it takes you, 3D from the flat one and 2D back. */
+.recovery button.recovery-turn {
+  position: absolute;
+  z-index: 2;
+  top: 60px;
+  right: 16px;
+  width: 44px;
+  padding: 0;
+  border: 1px solid var(--glass-rim);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgb(255 255 255 / .18), rgb(255 255 255 / .1)), color-mix(in srgb, var(--bg) 40%, transparent);
+  box-shadow: none;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 34px;
+  cursor: pointer;
+}
+.recovery button.recovery-turn::before { content: ""; position: absolute; inset: -5px 0; }
+.recovery button.recovery-turn[aria-busy="true"] { opacity: .55; }
+.recovery[data-view="3d"] button.recovery-turn { border-color: color-mix(in srgb, var(--accent) 75%, transparent); }
+.recovery-turn-word.is-flat,
+.recovery[data-view="3d"] .recovery-turn-word { display: none; }
+.recovery[data-view="3d"] .recovery-turn-word.is-flat { display: inline; }
+
 .recovery-button {
   position: absolute;
   z-index: 2;
