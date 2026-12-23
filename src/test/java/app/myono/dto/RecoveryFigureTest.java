@@ -69,6 +69,23 @@ class RecoveryFigureTest {
     }
 
     @Test
+    @DisplayName("dove fa male ci sono le righe e non i puntini dei DOMS, che restano sull'altro lato")
+    void theHatchWinsOverTheDots() {
+        RecoveryFigure.Load calves = new RecoveryFigure.Load(Muscle.CALVES, 1, Instant.parse("2026-12-24T07:00:00Z"), true);
+        String quiet = dots(calves);
+        String left = dots(calves, new RecoveryFigure.Sore(BodyArea.CALF, Side.LEFT, 4, false));
+
+        assertThat(quiet).isEqualTo(hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.BOTH, 4, false)).hurting("back").get(0));
+        assertThat(left).isEqualTo(hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.RIGHT, 4, false)).hurting("back").get(0));
+        assertThat(dots(calves, new RecoveryFigure.Sore(BodyArea.CALF, Side.BOTH, 4, false))).isEmpty();
+        assertThat(dots(new RecoveryFigure.Load(Muscle.CALVES, 1, calves.ready(), false))).as("senza DOMS").isEmpty();
+    }
+
+    private static String dots(RecoveryFigure.Load load, RecoveryFigure.Sore... sores) {
+        return new RecoveryFigure(false, List.of(load), List.of(sores)).shapes("back").get(0).dots();
+    }
+
+    @Test
     @DisplayName("un infortunio si disegna sopra a un dolore, mai sotto")
     void theInjuriesAreOnTop() {
         assertThat(hurting(new RecoveryFigure.Sore(BodyArea.ANKLE_FOOT, Side.LEFT, 0, true),

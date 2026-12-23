@@ -58,8 +58,12 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
     public record Sore(BodyArea area, BodyArea.Side side, int intensity, boolean injury) {
     }
 
-    /** One group on a drawing. */
-    public record Shape(String path, String opacity, boolean doms) {
+    /**
+     * One group on a drawing.
+     *
+     * @param dots where its DOMS are drawn: the whole group, less the side that hurts, which is hatched; empty without DOMS
+     */
+    public record Shape(String path, String opacity, String dots) {
     }
 
     /** A dot on a drawing, where it hurts. */
@@ -95,6 +99,8 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
             Map.entry(BodyArea.CALF, new Place(true, true, true, 54, 534, 42, 538)),
             Map.entry(BodyArea.ANKLE_FOOT, new Place(true, true, true, 62, 640, 47, 648))));
 
+    private static final List<Integer> BOTH = List.of(-1, 1);
+
     /** The drawing of one side, {@code front} or {@code back}: the flat one of the cards. */
     public String image(String view) {
         return "/img/corpo/" + (female ? "femmina-" : "maschio-") + (back(view) ? "retro" : "fronte") + "-piatta.png";
@@ -110,11 +116,14 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
 
     /** The groups that still carry something, on one side. */
     public List<Shape> shapes(String view) {
+        Map<Muscle, Set<Integer>> halves = hurtingHalves(view);
         List<Shape> shapes = new ArrayList<>();
         for (Load load : loads) {
             String path = drawn(view).paths().get(load.muscle());
             if (path != null) {
-                shapes.add(new Shape(path, load.opacity(), load.doms()));
+                Set<Integer> quiet = load.doms() ? new HashSet<>(BOTH) : new HashSet<>();
+                quiet.removeAll(halves.getOrDefault(load.muscle(), Set.of()));
+                shapes.add(new Shape(path, load.opacity(), half(path, quiet, width(view) / 2.0)));
             }
         }
         return shapes;
@@ -126,15 +135,19 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
      * its own, and keeps the dot alone.
      */
     public List<String> hurting(String view) {
+        Map<Muscle, String> paths = drawn(view).paths();
+        return hurtingHalves(view).entrySet().stream().filter(hurt -> paths.containsKey(hurt.getKey()))
+                .map(hurt -> half(paths.get(hurt.getKey()), hurt.getValue(), width(view) / 2.0))
+                .filter(path -> !path.isEmpty()).toList();
+    }
+
+    private Map<Muscle, Set<Integer>> hurtingHalves(String view) {
         Map<Muscle, Set<Integer>> halves = new EnumMap<>(Muscle.class);
         for (Sore sore : sores) {
             of(Set.of(sore.area())).forEach(muscle ->
                     halves.computeIfAbsent(muscle, first -> new HashSet<>()).addAll(sides(sore, view)));
         }
-        Map<Muscle, String> paths = drawn(view).paths();
-        return halves.entrySet().stream().filter(hurt -> paths.containsKey(hurt.getKey()))
-                .map(hurt -> half(paths.get(hurt.getKey()), hurt.getValue(), width(view) / 2.0))
-                .filter(path -> !path.isEmpty()).toList();
+        return halves;
     }
 
     /** The dots of the places that hurt and are seen from this side, the injuries on top. */
@@ -190,7 +203,7 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
         return switch (sore.side()) {
             case RIGHT -> List.of(right);
             case LEFT -> List.of(-right);
-            case BOTH, NONE -> List.of(-1, 1);
+            case BOTH, NONE -> BOTH;
         };
     }
 

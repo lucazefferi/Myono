@@ -150,12 +150,14 @@
             <p class="gauge-caption" th:text="#{dashboard.readiness.label}">Condition</p>
 
             <!--/*
-              La parola dello stato, e la fascia su di lei (14/11): il foglio di stile ne fa il colore del puntino davanti,
-              fisso per fascia - verde, blu, giallo, arancio, rosso man mano che scende (Luca). Fino al 14/11 la parola e il
-              «?» erano il summary; dal 14/11 il «?» sta nell'angolo della tessera, ed e' lui il summary (sotto).
+              The condition reads «CONDIZIONE: OTTIMA» (23/12, Luca: «La condizione da ora in poi sarà scritta CONDIZIONE: e le
+              fasce con colore corrispondente»): the same line in the two styles, the word in the colour of its band - green,
+              blue, yellow, orange, red as it goes down. The «?» sits in the corner of the tile and is the summary (below).
             */-->
-            <p class="gauge-state" th:classappend="'is-' + ${summary.readinessLabel()}"
-               th:text="#{'dashboard.readiness.' + ${summary.readinessLabel()}}">Ready</p>
+            <p th:fragment="conditionLine" class="gauge-state" th:classappend="'is-' + ${summary.readinessLabel()}">
+                <span th:text="#{vetro.condition} + ':'">Condition:</span>
+                <b th:text="#{'dashboard.readiness.' + ${summary.readinessLabel()}}">Excellent</b>
+            </p>
 
             <!--/*
               Il «?» nell'angolo in alto a destra, come nelle tessere accanto (14/11, mock A): il summary intero sta
@@ -365,13 +367,20 @@
         <section th:replace="~{fragments/pain-ask :: painAsk}"></section>
     </th:block>
 
+    <!--/* In Vetro la riga per chiedere sta sopra a quello che dice Myono (Luca, 23/12: «Chiedi a myono sopra al box myono
+         dice»), in ogni caso: con il commento, in attesa, prima del check-up. Fuori dal riquadro, così il commento che arriva
+         non porta via quello che l'atleta sta scrivendo. In Bento resta sotto. */-->
+    <th:block th:if="${painAsk == null and 'galassia' == style}">
+        <th:block th:replace="~{fragments/box-comment :: loadAsk}"></th:block>
+    </th:block>
+
     <!--/* Il mattino prima del check-up (01/12): il posto del commento in testa, vuoto, e nient'altro - non il commento di ieri,
          non la nota di riserva. Fatto il check-up, o arrivato un allenamento di oggi, torna il commento
          (DashboardCommentService.awaitsTheCheckUp). La riga per chiedere resta: la carta Oggi ce l'ha sempre. Dal 20/12 senza la
          frase e il bottone che invitavano al check-up: lo fa l'avviso nella carta della condizione. */-->
     <th:block th:if="${painAsk == null and awaitsCheckUp == true}">
         <div th:replace="~{fragments/box-comment :: invite}"></div>
-        <th:block th:replace="~{fragments/box-comment :: loadAsk}"></th:block>
+        <th:block th:if="${'galassia' != style}"><th:block th:replace="~{fragments/box-comment :: loadAsk}"></th:block></th:block>
     </th:block>
 
     <th:block th:if="${painAsk == null and awaitsCheckUp != true}"
@@ -407,7 +416,7 @@
             <th:block th:if="${loadAdvicePending}">
                 <th:block th:replace="~{fragments/box-comment :: forBox('LOAD')}"></th:block>
             </th:block>
-            <th:block th:unless="${loadAdvicePending}">
+            <th:block th:unless="${loadAdvicePending or 'galassia' == style}">
                 <th:block th:replace="~{fragments/box-comment :: loadAsk}"></th:block>
             </th:block>
         </th:block>

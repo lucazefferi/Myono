@@ -245,8 +245,9 @@
            th:text="#{${boxCoachBack.coachBackKey()}(${backDay})}">The coach is back tomorrow.</p>
     </th:block>
     <!--/* La riga per rispondere sotto ogni lettura (10/12, Davide: «Aggiungi box per rispondere alle valutazioni e
-         approfondire»): sotto quella di oggi sempre, sotto le altre quando c'è una lettura. */-->
-    <th:block th:if="${box.name() == 'LOAD' or boxAdvice != null}">
+         approfondire»): sotto quella di oggi sempre, sotto le altre quando c'è una lettura. In Vetro quella di oggi sta sopra,
+         fuori dal riquadro: la scrive readiness-hero (23/12). */-->
+    <th:block th:if="${box.name() == 'LOAD' ? 'galassia' != style : boxAdvice != null}">
         <th:block th:replace="~{fragments/box-comment :: loadAsk}"></th:block>
     </th:block>
 </div>

@@ -39,13 +39,11 @@
                 <span class="vetro-dial-words">
                     <span class="vetro-dial-score"><b data-countup th:if="${dial.score() != null}" th:text="${dial.score()}">96</b><b
                           th:if="${dial.score() == null}">&#8212;</b><i>/100</i></span>
-                    <span class="vetro-dial-name" th:text="#{vetro.condition}">Condition</span>
                 </span>
                 <button type="button" class="vetro-dial-open" data-sheet-open="condizione" th:if="${dial.score() != null}"
                         th:attr="aria-label=#{condition.sheet.open}"></button>
             </div>
-            <p class="gauge-state vetro-state" th:classappend="'is-' + ${summary.readinessLabel()}"
-               th:text="#{'dashboard.readiness.' + ${summary.readinessLabel()}}">Ready to push</p>
+            <p th:replace="~{fragments/readiness-hero :: conditionLine}"></p>
             <th:block th:replace="~{fragments/daily-check-in :: door}"></th:block>
         </div>
         <th:block th:if="${recovery != null}">
@@ -118,7 +116,7 @@
                 <image x="0" y="0" th:attr="href=${picture}, width=${w}, height=${h}"/>
                 <th:block th:each="shape : ${figure.shapes(view)}">
                     <path class="recovery-load" th:attr="d=${shape.path()}, fill-opacity=${shape.opacity()}"/>
-                    <path th:if="${shape.doms()}" fill="url(#recoveryDots)" th:attr="d=${shape.path()}"/>
+                    <path th:unless="${shape.dots().isEmpty()}" fill="url(#recoveryDots)" th:attr="d=${shape.dots()}"/>
                 </th:block>
                 <path th:each="zone : ${figure.hurting(view)}" fill="url(#recoveryHatch)" th:attr="d=${zone}"/>
                 <circle th:each="spot : ${figure.spots(view)}" r="13" th:class="${spot.injury()} ? 'recovery-injury' : 'recovery-pain'"
@@ -151,13 +149,11 @@
                     th:with="area=#{${sore.area().messageKey()}}, side=${#strings.toLowerCase(sore.side().name())}"
                     th:class="${sore.injury()} ? 'is-injury' : 'is-pain'"
                     th:text="#{${'recovery.side.' + side}(${#strings.capitalize(area)})}
-                             + (${sore.injury()} ? '' : ' · ' + #{recovery.pain(${sore.intensity()})})">Shoulder R · pain 3</li>
+                             + ' · ' + (${sore.injury()} ? #{recovery.injury} : #{recovery.pain(${sore.intensity()})})">Shoulder R · pain 3</li>
             </ul>
             <ul class="recovery-key" aria-hidden="true">
                 <li class="is-loaded" th:text="#{recovery.key.loaded}">loaded</li>
                 <li class="is-ready" th:text="#{recovery.key.ready}">recovered</li>
-                <li class="is-pain" th:text="#{recovery.key.pain}">pain</li>
-                <li class="is-injury" th:text="#{recovery.key.injury}">injury</li>
             </ul>
         </div>
     </details>
