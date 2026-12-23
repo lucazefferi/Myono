@@ -25222,15 +25222,16 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .vetro-left .checkin-door-go .ico { display: block; width: 14px; height: 14px; }
 
 /* The silhouette, front first; the list lies over the left of the card and the body stays in view. */
-.recovery { display: flex; flex-direction: column; align-items: stretch; min-width: 0; margin-right: -8px; padding-top: 16px; }
+.recovery { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; min-width: 0; margin-right: -8px; }
 .recovery-defs { position: absolute; width: 0; height: 0; }
-.recovery-hatch-face { fill: color-mix(in srgb, var(--danger) 40%, transparent); }
+/* Dark between the stripes: over a loaded muscle the red alone was lost in an orange accent. */
+.recovery-hatch-face { fill: rgb(20 14 18 / .62); }
 .recovery-hatch-line { fill: var(--danger); }
 .recovery-dot { fill: rgb(255 255 255 / .6); }
 .recovery-figures { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; cursor: pointer; }
 .recovery-figures::-webkit-scrollbar { display: none; }
 .recovery-figure { flex: 0 0 100%; margin: 0; scroll-snap-align: center; }
-.recovery-figure > svg { display: block; height: 312px; max-width: 100%; margin: 0 auto; }
+.recovery-figure > svg { display: block; height: 286px; max-width: 100%; margin: 0 auto; }
 /* The body lets the card through, so the loaded muscles are the brightest thing on it. */
 .recovery-figure image { opacity: .8; }
 .recovery-load { fill: var(--accent); }
