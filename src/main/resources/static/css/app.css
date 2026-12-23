@@ -18737,7 +18737,10 @@ dialog.cam::backdrop { background: #000; }
   font-size: 14px;
   text-align: center;
 }
-.cam .cam-hint[hidden] { display: none; }
+.cam .cam-hint[hidden],
+.cam .cam-said:not(:empty) ~ .cam-hint { display: none; }
+.cam .cam-said { position: absolute; left: 16px; right: 16px; bottom: 184px; }
+.cam .cam-said .alert { margin: 0; background: rgb(0 0 0 / .72); color: #fff; }
 .cam .cam-bar {
   position: absolute;
   left: 0;
@@ -18752,7 +18755,11 @@ dialog.cam::backdrop { background: #000; }
   box-sizing: border-box;
   background: #000;
 }
-.cam .cam-opt { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #fff; font-size: 13px; }
+.cam .cam-opt { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0; color: #fff; font-size: 13px;
+  letter-spacing: normal; text-transform: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* The phone's own field over the whole tile: the finger lands on it (23/12). */
+.cam .cam-opt input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.cam .cam-opt input:focus-visible + .cam-opt-ico { outline: 2px solid #fff; outline-offset: 2px; }
 .cam .cam-opt-ico { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: rgb(255 255 255 / .14);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 2px 0 rgb(0 0 0 / .6); }
 .cam .cam-opt-ico .ico { width: 24px; height: 24px; }

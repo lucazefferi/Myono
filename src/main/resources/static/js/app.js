@@ -3743,7 +3743,8 @@ window.myonoDito = (function () {
  * ------------------------------------------------------------------------ */
 (function () {
   function slotFor(input) {
-    var form = input.form || input.closest('form');
+    // The meal camera is a sheet beside its form, with a place of its own: under it nobody would read the form's.
+    var form = input.closest('dialog.cam') || input.form || input.closest('form');
     var here = form ? form.querySelector('[data-photo-lost-here]') : null;
     if (here) {
       return { into: here };
@@ -3791,25 +3792,22 @@ window.myonoDito = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
- * La fotocamera del pasto (07/12).
+ * The meal camera (07/12, Luca: «Icona fotocamera se cliccata apre direttamente fotocamera con visuale tipo scanner, pen
+ * bottoni di opzione "galleria" e "file" con stile come da cellulare»).
  *
- * Luca: «Icona fotocamera se cliccata apre direttamente fotocamera con visuale tipo scanner, pen bottoni di opzione
- * "galleria" e "file" con stile come da cellulare». Sulla home il tocco sulla macchina fotografica del pasto
- * (`label[data-scanner]`) non apre più il menu del telefono: apre il foglio `dialog.cam` con l'inquadratura dal vivo
- * (getUserMedia, la fotocamera dietro). Lo scatto è una foto JPEG messa nel campo `photo` del modulo, accanto a quelle già
- * scelte, e un `change` lanciato a mano fa il resto come per una foto scelta: il nome nella casella, la X, il tetto dei
- * file; poi la stima parte da sola, senza «Analizza foto» (`estimateNow`). Galleria e File aprono un selettore dentro al
- * foglio (`data-cam-picker`, 10/12), nel tocco stesso (un selettore si apre solo dentro un gesto), sopra l'inquadratura: le
- * foto scelte passano nel campo come lo scatto, e la stima parte da sola anche per loro. Galleria con `image/*`, File con i
- * due tipi che il server prende, che su Android apre i File e non le Foto; i tipi stanno sui bottoni (`data-cam-accept`).
- * Sull'iPhone il selettore resta il menu del telefono (Libreria foto, Scatta foto, Scegli file): andare dritti alla libreria
- * chiede un plugin nativo e una build nuova delle app. Dove il telefono non lascia scrivere i file di un campo, Galleria e
- * File chiudono il foglio e aprono il selettore di sempre.
+ * On the home a tap on the camera of the meal (`label[data-scanner]`) opens the `dialog.cam` sheet, the picture live from the
+ * back camera, instead of the phone's menu. The shot is a JPEG put in the `photo` field of the form beside the photos already
+ * chosen, and a `change` sent by hand does what a chosen photo does: the name in the field, its X, the most files; then the
+ * estimate starts by itself (`estimateNow`).
  *
- * DOVE LA FOTOCAMERA NON C'È il tocco resta quello di prima: senza getUserMedia (una pagina non sicura, un browser vecchio) il
- * click passa all'etichetta e si apre il selettore. Negata, o rifiutata dal telefono, il foglio lo dice e restano Galleria e
- * File. Il flusso si chiude con il foglio, da qualunque parte si chiuda (la X, lo scatto, il tasto indietro): la luce della
- * fotocamera non resta accesa.
+ * «Galleria» and «File» are two file fields of the page under the finger, never a script that clicks a hidden one: on the
+ * iPhone they stopped opening (23/12, Luca: «Non funzionano più»). The phone opens its own menu over the picture, and what is
+ * chosen takes the road of the shot. On the iPhone that menu stays (library, camera, files): straight to the library needs a
+ * native plugin.
+ *
+ * WITHOUT THE CAMERA, or where a phone does not let a script write the files of a field, the tap keeps the phone's own picker
+ * and the sheet does not open. Refused, the sheet says it, and Galleria and File stay. However the sheet closes, the light of
+ * the camera goes off with it.
  * ------------------------------------------------------------------------ */
 (function () {
   var cameraStream = null;
@@ -3846,6 +3844,7 @@ window.myonoDito = (function () {
     sheet.classList.remove('is-off');
     sheet.querySelector('[data-cam-hint]').hidden = false;
     sheet.querySelector('[data-cam-off]').hidden = true;
+    sheet.querySelector('.cam-said').textContent = '';
     sheet.showModal();
     var video = sheet.querySelector('[data-cam-feed]');
     navigator.mediaDevices.getUserMedia({
@@ -3922,11 +3921,11 @@ window.myonoDito = (function () {
     var label = event.target.closest('label[data-scanner]');
     if (label) {
       var field = label.querySelector('input[type="file"]');
-      // Il click che il selettore riceve da Galleria e File, qui sotto, risale fino all'etichetta: passa.
+      // A click on the field itself, from a keyboard, keeps the phone's own picker.
       if (!field || event.target === field || field.disabled) return;
       var camera = document.getElementById(label.getAttribute('data-scanner'));
       if (!camera || typeof camera.showModal !== 'function' || !navigator.mediaDevices
-          || typeof navigator.mediaDevices.getUserMedia !== 'function') return;
+          || typeof navigator.mediaDevices.getUserMedia !== 'function' || !canWriteFiles()) return;
       event.preventDefault();
       openCamera(camera);
       return;
@@ -3937,21 +3936,6 @@ window.myonoDito = (function () {
       closeCamera(sheet);
     } else if (event.target.closest('[data-cam-shoot]')) {
       takePhoto(sheet, event.target.closest('[data-cam-shoot]'));
-    } else if (event.target.closest('[data-cam-pick]')) {
-      var accept = event.target.closest('[data-cam-pick]').getAttribute('data-cam-accept');
-      var inside = sheet.querySelector('[data-cam-picker]');
-      if (inside && canWriteFiles()) {
-        // Sopra l'inquadratura: il foglio resta aperto, e se la scelta si annulla si resta qui.
-        inside.accept = accept;
-        inside.value = '';
-        inside.click();
-        return;
-      }
-      var picker = cameraField(sheet);
-      if (!picker) return;
-      picker.accept = accept;
-      closeCamera(sheet);
-      picker.click();
     }
   });
 
@@ -3963,13 +3947,11 @@ window.myonoDito = (function () {
     }
   }
 
-  /*
-   * Le foto scelte da Galleria o File dentro al foglio (10/12): passano nel campo del modulo accanto a quelle già scelte, come
-   * lo scatto, e la stima parte da sola (estimateNow). Nessuna scelta, e il foglio resta com'era.
-   */
+  /* The photos chosen from Galleria or File go in the form's field like the shot, and the estimate starts by itself (10/12,
+     Davide). Nothing chosen, and the sheet stays as it was. */
   document.addEventListener('change', function (event) {
     var inside = event.target;
-    if (!inside.matches || !inside.matches('[data-cam-picker]')) return;
+    if (!inside.matches || !inside.matches('[data-cam-pick]')) return;
     var sheet = inside.closest('dialog.cam');
     var field = sheet ? cameraField(sheet) : null;
     if (!field || !inside.files || !inside.files.length) return;
