@@ -526,6 +526,15 @@ suo, `carousel.js`**, perché lo usa anche la vista grande della mappa dei musco
 **La mappa dei muscoli ha uno script suo, `muscle-map.js`** (13/12): nella vista grande un tocco su un muscolo lo borda e
 scrive sotto nome, quota e chili, presi dagli attributi che il server ha messo sul tracciato. Non scrive una parola sua.
 
+**La sagoma del recupero in 3D ha uno script suo, `recovery-3d.js`** (23/12): la sagoma piatta è quella che la pagina disegna, e
+`[data-recovery-3d]` mette `data-view="3d"` sulla `.recovery`; solo allora scarica il file del corpo e lo disegna. **Niente
+libreria**: WebGL 2 scritto a mano, perché la CSP non apre a una rete di distribuzione e un corpo solo non la chiede. **E niente
+anatomia**: cosa si colora lo scrive il server negli `<i>` di `.recovery-3d`, e quali celle sono un muscolo e dove sta un posto lo
+dice l'intestazione del file (`tools/body-3d.py`). Un muscolo o un posto nuovo si aggiunge nello strumento e si rigenerano i due
+file, con un nome nuovo se cambia la versione del modello. Si ridisegna solo mentre si muove, una tela alla volta, e dove WebGL 2 o
+il file mancano il comando sparisce e resta la sagoma piatta. Il dito di lato lo gira (`touch-action: pan-y` sulla tela), e il
+clic dopo un trascinamento si ferma, o aprirebbe l'elenco (`TheRecoveryIn3dTest`).
+
 **«Nuovo piano» ha uno script suo, `plan-new.js`** (30/11), con i nomi in inglese: il modulo di prima in `app.js` è tolto. Una
 pagina sola, non una delle tre della barra: si carica intera. I passi, le parti da spegnere, le tessere che stanno da sole, le
 volte con − e +, i controlli di «Avanti», il riepilogo, l'avanti al tocco, la storia di un passo per voce e le risposte tenute in

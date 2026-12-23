@@ -25290,29 +25290,64 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .recovery-pager i { width: 6px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 35%, transparent); }
 .recovery-pager i.is-on { width: 16px; background: var(--accent); }
 
-.recovery-button {
+/* The body in 3D (23/12) takes the place of the flat one and as much of the card, so turning it on moves nothing. A finger
+   across it turns the body, and up or down still scrolls the page. */
+.recovery-3d { display: none; height: 300px; touch-action: pan-y; cursor: grab; }
+.recovery-3d > canvas { display: block; width: 100%; height: 100%; }
+.recovery[data-view="3d"] .recovery-3d { display: block; }
+.recovery[data-view="3d"] .recovery-figures,
+.recovery[data-view="3d"] .recovery-pager { display: none; }
+/* Its command, the chip on the right of «Dettagli»: it says where it takes you, 3D from the flat one and 2D back. */
+.recovery button.recovery-turn {
   position: absolute;
   z-index: 2;
   top: 16px;
   right: 16px;
+  width: 36px;
+  padding: 0;
+  border: 1px solid var(--glass-rim);
+  border-radius: 14px;
+  background: rgb(255 255 255 / .07);
+  box-shadow: none;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: .02em;
+  line-height: 26px;
+  cursor: pointer;
+}
+.recovery button.recovery-turn::before { content: ""; position: absolute; inset: -8px -4px; }
+.recovery button.recovery-turn[aria-busy="true"] { opacity: .55; }
+.recovery[data-view="3d"] button.recovery-turn { border-color: color-mix(in srgb, var(--accent) 75%, transparent); background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.recovery-turn-word.is-flat,
+.recovery[data-view="3d"] .recovery-turn-word { display: none; }
+.recovery[data-view="3d"] .recovery-turn-word.is-flat { display: inline; }
+
+/* Two small chips on one line (23/12, Luca: «troppo grande e grezzi»): the list on the left, 3D on the right. Thin, with
+   the word alone; the finger still gets 44 points of height from the ::before. */
+.recovery-button {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  right: 60px;
   padding: 0 16px;
   border: 1px solid var(--glass-rim);
-  border-radius: 18px;
-  background: linear-gradient(180deg, rgb(255 255 255 / .18), rgb(255 255 255 / .1)), color-mix(in srgb, var(--bg) 40%, transparent);
+  border-radius: 14px;
+  background: rgb(255 255 255 / .07);
   color: var(--ink);
-  font-size: 14px;
-  line-height: 34px;
+  font-size: 13px;
+  letter-spacing: .02em;
+  line-height: 26px;
   list-style: none;
   cursor: pointer;
 }
 .recovery-button::-webkit-details-marker { display: none; }
-.recovery-button::before { content: ""; position: absolute; inset: -5px 0; }
-.recovery-word { display: flex; align-items: center; gap: 8px; }
-.recovery-word .ico { display: block; width: 14px; height: 14px; }
+.recovery-button::before { content: ""; position: absolute; inset: -8px 0; }
 .recovery-word.is-close,
 .recovery-list[open] .recovery-word { display: none; }
-.recovery-list[open] .recovery-word.is-close { display: flex; }
-.recovery-list[open] .recovery-button { border-color: color-mix(in srgb, var(--accent) 75%, transparent); background: linear-gradient(180deg, rgb(255 255 255 / .1), transparent), color-mix(in srgb, var(--accent) 32%, color-mix(in srgb, var(--bg) 76%, black)); }
+.recovery-list[open] .recovery-word.is-close { display: inline; }
+/* Open, the chip is narrower: at 360 the list comes up to 225 points, and «Chiudi» with its full margin lay over its corner. */
+.recovery-list[open] .recovery-button { padding: 0 8px; border-color: color-mix(in srgb, var(--accent) 75%, transparent); background: color-mix(in srgb, var(--accent) 22%, transparent); }
 .recovery-panel {
   position: absolute;
   z-index: 1;
