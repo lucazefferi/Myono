@@ -1238,6 +1238,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-23 (1) — Vetro per tutti: lo stile predefinito, e chi era in Bento passa a Vetro
 - 2026-12-23 (2) — Dalla barra si apre la parte giusta della Home anche dalle altre pagine, e gli avvisi non si raddoppiano più
 - 2026-12-23 (4) — La Home di Vetro dopo il primo giorno sul telefono: «CONDIZIONE: OTTIMA», la carta più corta, le righe dove fa male, «Chiedi a Myono» sopra, la luce curva, la barra più alta
+- 2026-12-23 (7) — La cartolina ha meno vignettatura: la foto resta viva sopra e sotto le scritte
 
 ### Mobile e integrazioni
 
@@ -64399,3 +64400,19 @@ esercizi dal 05/12, perché adesso li sceglie lui; per una scheda sola, che i su
 **Come è stato provato.** `TheCardsOfAWeekLiveTogetherTest` rifà la richiesta di quel giorno, parola per parola, con un coach finto che
 risponde come allora; `TheWeekOfTheCardsHoldsTest` tiene ogni regola da sola, vista rossa togliendola. Il modello di produzione da qui non
 si raggiunge: quello che è provato è che, anche se risponde male, le regole reggono. Le sue schede vere si guardano dopo il deploy.
+
+## 2026-12-23 (7) — La cartolina ha meno vignettatura: la foto resta viva sopra e sotto le scritte
+
+**Cosa c'era.** Luca, con due cartoline Racing e le foto di partenza accanto: *«La maschera sembra avere troppa vignettatura»*. I
+bui erano due, uno sopra all'altro: la vignettatura della maschera, che dall'08/10 (*«aumenta la vignettatura»*) partiva dal 28% del
+raggio e arrivava all'85% negli angoli, e dal 22/12 quello sotto la carta Racing, all'82%. Negli angoli in basso facevano il 97%: le
+scarpe e l'asfalto sparivano, e il cielo in alto era spento.
+
+**Cosa fa adesso** (`story.js`). La vignettatura parte dal 42% del raggio e arriva al 50% negli angoli (`vignetta`), e il buio sotto
+la carta Racing è al 72% (`SHADE`). Vale per ogni disposizione, per la foto e per il video. Provato con lo script vero sulla foto
+di Luca e su una foto di neve, salvando l'immagine: con Racing le parole bianche sulla neve hanno un contrasto da 5,4 a 1 in su.
+`TheRacingCardTest.theVignetteLeavesThePhotoAlive` tiene i due numeri e la loro somma, rossa con quelli di prima.
+
+**Cosa si perde, e resta così.** Con i numeri sciolti (senza carta) bianchi su una foto quasi tutta bianca in basso le etichette
+piccole si leggono meno: lì reggeva la vignettatura. Le scritte nere sono a un tocco. E chi ricarica come foto una cartolina già
+salvata ha due vignettature e le scritte vecchie sotto: si parte dalla foto originale.

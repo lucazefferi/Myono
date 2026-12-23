@@ -908,8 +908,11 @@
   var PLAIN = { before: "", unit: 600, family: "'Inter Tight'" };
   var RACING = { before: "italic ", unit: 700, family: "'Barlow Condensed'" };
 
-  /* How dark it gets under the Racing card, and its colour: white words stay readable on snow. */
-  var SHADE = 0.82;
+  /*
+   * How dark it gets under the Racing card, and its colour: white words stay readable on snow. It adds up with vignetta():
+   * at 0.82 over the old vignette the foot of the photo was black (23/12).
+   */
+  var SHADE = 0.72;
   var SHADE_INK = "5, 7, 14";
 
   function onRacing() {
@@ -3108,18 +3111,16 @@
   }
 
   /*
-   * La vignettatura della maschera senza veli (Luca, 01/10: «un po' di vignettatura scura, circa il 50% dell'editor iOS»):
-   * il centro resta la foto com'e', gli angoli scuriscono. Tiene leggibili il marchio in alto e il blocco in basso senza i
-   * veli, che sono l'altra maschera. Piu' scura dall'08/10 (Luca: «aumenta la vignettatura», visto nel mockup): il buio
-   * parte dal 28% del raggio invece che dal 42%, e negli angoli arriva all'85% invece del 55%.
+   * The vignette of the mask without veils: the middle stays the photo as it is, the corners darken so the logo reads.
+   * Lighter since 23/12 (Luca: «La maschera sembra avere troppa vignettatura»): it starts at 42% of the radius and reaches
+   * 50% in the corners; from 08/10 it was 28% and 85%, and it dulled the whole sky.
    */
   function vignetta() {
     var raggio = Math.hypot(G.W / 2, G.H / 2);
-    var buio = ctx.createRadialGradient(G.W / 2, G.H / 2, raggio * 0.28, G.W / 2, G.H / 2, raggio);
+    var buio = ctx.createRadialGradient(G.W / 2, G.H / 2, raggio * 0.42, G.W / 2, G.H / 2, raggio);
     buio.addColorStop(0, "rgba(0,0,0,0)");
-    buio.addColorStop(0.42, "rgba(0,0,0,.3)");
-    buio.addColorStop(0.72, "rgba(0,0,0,.62)");
-    buio.addColorStop(1, "rgba(0,0,0,.85)");
+    buio.addColorStop(0.5, "rgba(0,0,0,.12)");
+    buio.addColorStop(1, "rgba(0,0,0,.5)");
     ctx.fillStyle = buio;
     ctx.fillRect(0, 0, G.W, G.H);
   }
