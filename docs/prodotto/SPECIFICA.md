@@ -814,6 +814,11 @@ informativo senza vendor lock-in.
   > righe il suo muscolo come un infortunio (uno della clavicola è un pallino sulla clavicola), i polpacci si accendono interi anche di
   > fronte, e «Chiedi a Myono» sta sopra «Myono dice». La barra in basso, nei due stili, sta sopra la zona sicura del telefono: 34 punti
   > dal fondo su iPhone, almeno 16 dove non c'è (`docs/DECISIONI.md`, 2026-12-23 (4)).
+  > **[v4.864] (2026-12-23)** **Un infortunio sta sulla sagoma dove l'ha letto il coach**: le costole, la clavicola, la tibia, lo
+  > sterno, la scapola, la mano e gli altri posti che le diciassette zone non hanno. La lettura che il coach fa di ogni infortunio
+  > (ogni quanti giorni chiedere, che cos'è) dice anche il posto e il lato, da un elenco chiuso; finché non c'è, la sagoma lo mette
+  > dove dicono le parole del nome. L'elenco sotto «Muscoli» nomina tutti i posti che fanno male, fino a sei. Le cautele sulle sedute
+  > non cambiano: restano sulle zone (`docs/DECISIONI.md`, 2026-12-23 (10)).
   > **[v4.822] (2026-12-18)** **Nella Home i cartigli sono Oggi, Feed, Allenamenti, Piano, Alimentazione**: «Allenamenti» prima di
   > «Piano» (`docs/DECISIONI.md`, 2026-12-18 (8)).
   > **[v4.823] (2026-12-18)** **La cartolina di una palestra fatta in Myono può portare le sagome dei muscoli**, fronte e retro o una

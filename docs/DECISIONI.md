@@ -259,6 +259,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-21 (10) — In chat una proposta ignorata non ferma più la chat vocale, e la casella ha il suo microfono
 - 2026-12-21 (11) — Un pasto detto in chat lo propone il server, con «Registra un pasto» e le parole già scritte
 - 2026-12-21 (13) — Un pasto detto in chat insieme ad altro: risponde il coach, e sotto il server propone il pasto
+- 2026-12-23 (10) — Un infortunio sta sulla sagoma dove l'ha letto il coach: le costole, la clavicola, la tibia
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -64495,3 +64496,53 @@ erano la parte più lunga della pagina. Glielo si dice con le catture.
 **Come è stato provato.** `TheProposalSaysWhatEachDayIsTest.theCardsComeFirst` e le altre della pagina, viste rosse una per una;
 `TheAthletesCardsInAPlanIT.myonosCardsAreInTheProposal` su PostgreSQL. Guardata a 360 e 430, in Vetro e in Bento, con un piano di corsa e
 palestra e un coach finto.
+
+## 2026-12-23 (10) — Un infortunio sta sulla sagoma dove l'ha letto il coach: le costole, la clavicola, la tibia
+
+Luca, 23/12, con due catture - una frattura alle costole nella pagina «Dolori e infortuni», e la Home di Vetro senza niente sul
+costato -: *«Dolori e infortuni vanno sempre letti dal modello e posizionati nella parte corretta della silouette»*.
+
+**Cosa non andava.** La sagoma metteva un infortunio dove dicevano le sue parole chiuse (`AthleteInjury.zones()`, le diciassette zone
+del check-up e delle cautele): «costole» non è fra quelle, e la frattura non aveva un punto. La clavicola c'era solo per
+un'espressione regolare aggiunta la mattina (2026-12-23 (4)). Un nome scritto in un altro modo, o una parte del corpo che le zone non
+hanno - la tibia, lo sterno, la scapola, la mano -, restava fuori dal disegno: un elenco di parole non conosce mai tutte le ossa.
+
+**Cosa cambia.**
+- **La lettura che il coach fa già di ogni infortunio dice anche dove sta.** `InjuryCadenceReader` (16/11: ogni quanti giorni
+  chiedere; 30/11: che cos'è) risponde ora `{"days":n,"nature":"…","place":"…","side":"…"}`: un posto da un elenco chiuso di
+  trentadue (`BodyPlace`: le diciassette zone più testa, viso, clavicola, scapola, sterno, costole, coccige, braccio, avambraccio,
+  mano, inguine, coscia, tibia, tendine d'Achille e piede) o `NOWHERE`, e il lato. È la stessa chiamata, sulla stessa corsia e con la
+  stessa impronta del nome e della nota: due campi in più nella risposta, nessuna chiamata nuova a regime.
+- **Si scrive in due colonne sue** (V300, `read_place` e `read_side` su `athlete_injuries`, con i `CHECK` sugli elenchi chiusi).
+  `body_area` non si tocca: dice «nato da un dolore», e decide le sedute.
+- **Una zona che l'infortunio ha già** (da un dolore, dalla chat, da un referto) arriva al coach - «ALREADY RECORDED ON: KNEE, LEFT» -
+  e il posto è quella parte, o una più fine dentro di lei, da quel lato.
+- **La sagoma segna il posto letto** (`OpenInjuries.marks`, `RecoveryFigure.PLACES`): il pallino lì, davanti e dietro dove si vede, e
+  le righe sui muscoli di quel posto quando ne ha. Finché non è letto, o se la lettura non trova un posto, vale la regola di prima:
+  le parole chiuse, e la clavicola dal nome.
+- **Chi la chiede.** Il salvataggio di un infortunio (`HistoryAndRecordsService.hurt`), il giro dei messaggi del coach (com'era) e la
+  sagoma, quando trova un infortunio senza una lettura di adesso. Sempre in sottofondo, mai dentro la richiesta della pagina.
+- **Le letture di prima si rifanno una volta**, perché non hanno il posto: al più tre al giorno per atleta, com'era.
+- **L'elenco sotto «Muscoli» nomina tutti i posti che fanno male**, fino a sei, e con più di tre toglie una riga dei muscoli: con il
+  polpaccio, la caviglia e la clavicola le costole erano la quarta voce, e l'elenco si fermava a tre.
+
+**Cosa vede l'atleta subito dopo il rilascio.** Alla prima apertura della Home la sagoma è quella di prima, e parte la lettura; dalla
+successiva il pallino è al suo posto. Chi ha più di tre infortuni aperti li vede sistemati in più giorni.
+
+**Deliberatamente non fatto.**
+- **Le cautele non leggono il posto.** Cosa una scheda o una seduta toglie per un infortunio resta deciso dalle parole chiuse e dalle
+  diciassette zone (`AthleteInjury.zones()`, `OpenInjuries.hurting`): farlo dipendere dalla lettura del modello è una regola di
+  allenamento, e la decide Davide. Nessun coach legge il posto.
+- **I dolori restano sulle diciassette zone.** Un dolore nasce già con la sua zona, scelta dall'atleta nel check-up o dal coach in chat
+  (`reportPain`): un posto più fine anche per loro vuol dire una colonna, un parametro dello strumento e altre voci nel check-up. Da
+  decidere con Luca.
+- **Un posto solo per infortunio**: «frattura di tibia e perone» è la tibia.
+
+**Quanto costa.** Nessuna chiamata in più a regime; una rilettura per ogni infortunio aperto dopo il rilascio, sulla corsia del
+servizio e dentro i suoi tetti (`docs/prodotto/LIMITI.md`).
+
+**Come è stato provato.** `AnInjuryIsReadForHowOftenToAskTest` (il posto dall'elenco chiuso, le costole scritte, la rilettura, la
+zona già nota detta al coach), `EveryCoachKnowsTheInjuriesTest.theSilhouetteMarksWhereTheCoachReadIt`, `RecoveryFigureTest` (ogni
+posto ha un punto sui disegni), `TheVetroHomeTest.aPlaceFinerThanTheZones`, viste rosse una per una; `AnInjuryKeepsHowOftenToAskIT` su
+PostgreSQL. I quattordici posti nuovi guardati sui quattro disegni, e la Home in locale con un atleta di prova e un coach finto: una
+frattura di tre costole a destra sta sul costato destro, davanti e dietro.

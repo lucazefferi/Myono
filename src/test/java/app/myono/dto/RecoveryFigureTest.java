@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import app.myono.dto.CatalogExercise.Muscle;
 import app.myono.model.BodyArea;
 import app.myono.model.BodyArea.Side;
+import app.myono.model.BodyPlace;
 
 /**
  * Where the silhouette draws what it says (22/12): a pain and an injury on their own side of the body, seen from the front and
@@ -24,7 +25,7 @@ class RecoveryFigureTest {
     @Test
     @DisplayName("la destra dell'atleta è a sinistra del disegno di fronte e a destra di quello da dietro")
     void theRightShoulderIsOnTheRightSide() {
-        RecoveryFigure figure = hurting(new RecoveryFigure.Sore(BodyArea.SHOULDER, Side.RIGHT, 3, false, false));
+        RecoveryFigure figure = hurting(new RecoveryFigure.Sore(BodyPlace.SHOULDER, Side.RIGHT, 3, false));
 
         assertThat(figure.spots("front")).hasSize(1).allMatch(spot -> spot.x() < figure.width("front") / 2);
         assertThat(figure.spots("back")).hasSize(1).allMatch(spot -> spot.x() > figure.width("back") / 2);
@@ -33,8 +34,8 @@ class RecoveryFigureTest {
     @Test
     @DisplayName("senza un lato detto, un posto doppio si segna da tutte e due le parti e la schiena una volta, in mezzo")
     void withoutASide() {
-        assertThat(hurting(new RecoveryFigure.Sore(BodyArea.KNEE, Side.NONE, 2, false, false)).spots("front")).hasSize(2);
-        RecoveryFigure back = hurting(new RecoveryFigure.Sore(BodyArea.LOWER_BACK, Side.NONE, 2, false, false));
+        assertThat(hurting(new RecoveryFigure.Sore(BodyPlace.KNEE, Side.NONE, 2, false)).spots("front")).hasSize(2);
+        RecoveryFigure back = hurting(new RecoveryFigure.Sore(BodyPlace.LOWER_BACK, Side.NONE, 2, false));
         assertThat(back.spots("back")).extracting(RecoveryFigure.Spot::x).containsExactly(back.width("back") / 2);
         assertThat(back.spots("front")).as("da davanti la schiena non si vede").isEmpty();
     }
@@ -43,8 +44,8 @@ class RecoveryFigureTest {
     @DisplayName("un dolore e un infortunio colorano a righe i muscoli del loro lato e basta, di fronte e da dietro")
     void whatHurtsHatchesItsSide() {
         for (boolean injury : new boolean[] {true, false}) {
-            RecoveryFigure left = hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.LEFT, injury ? 0 : 4, injury, false));
-            RecoveryFigure both = hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.BOTH, injury ? 0 : 4, injury, false));
+            RecoveryFigure left = hurting(new RecoveryFigure.Sore(BodyPlace.CALF, Side.LEFT, injury ? 0 : 4, injury));
+            RecoveryFigure both = hurting(new RecoveryFigure.Sore(BodyPlace.CALF, Side.BOTH, injury ? 0 : 4, injury));
 
             assertThat(left.hurting("back")).hasSize(1);
             List<Double> starts = java.util.regex.Pattern.compile("M\\s*([\\d.]+)").matcher(left.hurting("back").get(0)).results()
@@ -58,19 +59,19 @@ class RecoveryFigureTest {
     @Test
     @DisplayName("un muscolo si colora una volta sola anche se dolore e infortunio sono lì, e un ginocchio resta un pallino")
     void aMuscleIsHatchedOnce() {
-        RecoveryFigure figure = hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.LEFT, 0, true, false),
-                new RecoveryFigure.Sore(BodyArea.CALF, Side.BOTH, 4, false, false));
+        RecoveryFigure figure = hurting(new RecoveryFigure.Sore(BodyPlace.CALF, Side.LEFT, 0, true),
+                new RecoveryFigure.Sore(BodyPlace.CALF, Side.BOTH, 4, false));
         assertThat(figure.hurting("back")).isEqualTo(
-                hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.BOTH, 4, false, false)).hurting("back")).hasSize(1);
+                hurting(new RecoveryFigure.Sore(BodyPlace.CALF, Side.BOTH, 4, false)).hurting("back")).hasSize(1);
         // The outer band of the leg is of the calves and of the tibialis, the muscle of an ankle.
-        RecoveryFigure.Sore ankle = new RecoveryFigure.Sore(BodyArea.ANKLE_FOOT, Side.LEFT, 0, true, false);
-        RecoveryFigure.Sore calf = new RecoveryFigure.Sore(BodyArea.CALF, Side.LEFT, 4, false, false);
+        RecoveryFigure.Sore ankle = new RecoveryFigure.Sore(BodyPlace.ANKLE_FOOT, Side.LEFT, 0, true);
+        RecoveryFigure.Sore calf = new RecoveryFigure.Sore(BodyPlace.CALF, Side.LEFT, 4, false);
         assertThat(hurting(ankle, calf).hurting("front")).isEqualTo(hurting(calf).hurting("front")).hasSize(1);
         assertThat(hurting(ankle).hurting("front")).hasSize(1);
 
         // The acromioclavicular dislocation of 23/12: Luca put the dot on the collarbone, and wants the deltoid clean.
-        RecoveryFigure collarbone = hurting(new RecoveryFigure.Sore(BodyArea.SHOULDER, Side.RIGHT, 0, true, true));
-        RecoveryFigure shoulder = hurting(new RecoveryFigure.Sore(BodyArea.SHOULDER, Side.RIGHT, 0, true, false));
+        RecoveryFigure collarbone = hurting(new RecoveryFigure.Sore(BodyPlace.COLLARBONE, Side.RIGHT, 0, true));
+        RecoveryFigure shoulder = hurting(new RecoveryFigure.Sore(BodyPlace.SHOULDER, Side.RIGHT, 0, true));
         for (String view : List.of("front", "back")) {
             int middle = collarbone.width(view) / 2;
             assertThat(collarbone.hurting(view)).as("niente righe sul deltoide, " + view).isEmpty();
@@ -81,7 +82,7 @@ class RecoveryFigureTest {
             });
         }
 
-        RecoveryFigure knee = hurting(new RecoveryFigure.Sore(BodyArea.KNEE, Side.RIGHT, 4, false, false));
+        RecoveryFigure knee = hurting(new RecoveryFigure.Sore(BodyPlace.KNEE, Side.RIGHT, 4, false));
         assertThat(knee.hurting("front")).isEmpty();
         assertThat(knee.spots("front")).hasSize(1);
     }
@@ -91,11 +92,11 @@ class RecoveryFigureTest {
     void theHatchWinsOverTheDots() {
         RecoveryFigure.Load calves = new RecoveryFigure.Load(Muscle.CALVES, 1, Instant.parse("2026-12-24T07:00:00Z"), true);
         String quiet = dots(calves);
-        String left = dots(calves, new RecoveryFigure.Sore(BodyArea.CALF, Side.LEFT, 4, false, false));
+        String left = dots(calves, new RecoveryFigure.Sore(BodyPlace.CALF, Side.LEFT, 4, false));
 
-        assertThat(quiet).isEqualTo(hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.BOTH, 4, false, false)).hurting("back").get(0));
-        assertThat(left).isEqualTo(hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.RIGHT, 4, false, false)).hurting("back").get(0));
-        assertThat(dots(calves, new RecoveryFigure.Sore(BodyArea.CALF, Side.BOTH, 4, false, false))).isEmpty();
+        assertThat(quiet).isEqualTo(hurting(new RecoveryFigure.Sore(BodyPlace.CALF, Side.BOTH, 4, false)).hurting("back").get(0));
+        assertThat(left).isEqualTo(hurting(new RecoveryFigure.Sore(BodyPlace.CALF, Side.RIGHT, 4, false)).hurting("back").get(0));
+        assertThat(dots(calves, new RecoveryFigure.Sore(BodyPlace.CALF, Side.BOTH, 4, false))).isEmpty();
         assertThat(dots(new RecoveryFigure.Load(Muscle.CALVES, 1, calves.ready(), false))).as("senza DOMS").isEmpty();
     }
 
@@ -106,8 +107,8 @@ class RecoveryFigureTest {
     @Test
     @DisplayName("un infortunio si disegna sopra a un dolore, mai sotto")
     void theInjuriesAreOnTop() {
-        assertThat(hurting(new RecoveryFigure.Sore(BodyArea.ANKLE_FOOT, Side.LEFT, 0, true, false),
-                new RecoveryFigure.Sore(BodyArea.SHOULDER, Side.RIGHT, 3, false, false)).spots("front"))
+        assertThat(hurting(new RecoveryFigure.Sore(BodyPlace.ANKLE_FOOT, Side.LEFT, 0, true),
+                new RecoveryFigure.Sore(BodyPlace.SHOULDER, Side.RIGHT, 3, false)).spots("front"))
                 .extracting(RecoveryFigure.Spot::injury).containsExactly(false, true);
     }
 
@@ -133,13 +134,18 @@ class RecoveryFigureTest {
     }
 
     @Test
-    @DisplayName("ogni zona del corpo che un dolore può nominare ha il suo posto su almeno un disegno, tutti e due i corpi")
-    void everyAreaIsSomewhere() {
-        for (BodyArea area : BodyArea.values()) {
+    @DisplayName("ogni posto del corpo che un dolore o un infortunio può avere è su almeno un disegno, tutti e due i corpi")
+    void everyPlaceIsSomewhere() {
+        for (BodyPlace place : BodyPlace.values()) {
             for (boolean female : new boolean[] {true, false}) {
                 RecoveryFigure figure = new RecoveryFigure(female, List.of(),
-                        List.of(new RecoveryFigure.Sore(area, Side.NONE, 2, false, false)));
-                assertThat(figure.spots("front").size() + figure.spots("back").size()).as(area + " " + female).isPositive();
+                        List.of(new RecoveryFigure.Sore(place, Side.NONE, 2, false)));
+                int spots = figure.spots("front").size() + figure.spots("back").size();
+                if (place == BodyPlace.NOWHERE) {
+                    assertThat(spots).as("quello che non è un posto non si disegna").isZero();
+                    continue;
+                }
+                assertThat(spots).as(place + " " + female).isPositive();
                 for (String view : List.of("front", "back")) {
                     assertThat(figure.spots(view)).allMatch(spot -> spot.x() > 0 && spot.x() < figure.width(view)
                             && spot.y() > 0 && spot.y() < figure.height(view));
@@ -147,5 +153,47 @@ class RecoveryFigureTest {
             }
         }
         assertThat(RecoveryFigure.of(Set.of(BodyArea.QUADS))).containsExactly(Muscle.QUADRICEPS);
+    }
+
+    @Test
+    @DisplayName("tre costole rotte a destra sono un pallino sulle costole di destra, di fronte e da dietro, senza righe")
+    void theRibsOnTheRight() {
+        // 23/12: a fracture of the ribs was on no drawing, because no closed word names the ribs.
+        RecoveryFigure ribs = hurting(new RecoveryFigure.Sore(BodyPlace.RIBS, Side.RIGHT, 0, true));
+        RecoveryFigure chest = hurting(new RecoveryFigure.Sore(BodyPlace.CHEST, Side.NONE, 3, false));
+        RecoveryFigure core = hurting(new RecoveryFigure.Sore(BodyPlace.CORE, Side.NONE, 3, false));
+        for (String view : List.of("front", "back")) {
+            int middle = ribs.width(view) / 2;
+            assertThat(ribs.hurting(view)).as("un osso non ha righe, " + view).isEmpty();
+            assertThat(ribs.spots(view)).singleElement().satisfies(dot -> {
+                assertThat(dot.injury()).isTrue();
+                assertThat(dot.x() > middle).as("la destra dell'atleta, " + view).isEqualTo("back".equals(view));
+            });
+        }
+        assertThat(ribs.spots("front").get(0).y()).as("sotto il petto, sopra la pancia")
+                .isGreaterThan(chest.spots("front").get(0).y()).isLessThan(core.spots("front").get(0).y());
+        assertThat(hurting(new RecoveryFigure.Sore(BodyPlace.RIBS, Side.NONE, 0, true)).spots("front")).hasSize(2);
+    }
+
+    @Test
+    @DisplayName("un posto in mezzo al corpo è un pallino solo, e i posti fini con un muscolo lo colorano a righe")
+    void theFinerPlaces() {
+        for (BodyPlace middle : List.of(BodyPlace.HEAD, BodyPlace.STERNUM, BodyPlace.TAILBONE)) {
+            RecoveryFigure figure = hurting(new RecoveryFigure.Sore(middle, Side.RIGHT, 0, true));
+            String view = middle == BodyPlace.TAILBONE ? "back" : "front";
+            assertThat(figure.spots(view)).as(middle.name()).extracting(RecoveryFigure.Spot::x)
+                    .containsExactly(figure.width(view) / 2);
+        }
+        assertThat(hurting(new RecoveryFigure.Sore(BodyPlace.STERNUM, Side.NONE, 0, true)).spots("back")).isEmpty();
+        assertThat(hurting(new RecoveryFigure.Sore(BodyPlace.SHOULDER_BLADE, Side.LEFT, 0, true)).spots("front")).isEmpty();
+        for (BodyPlace muscle : List.of(BodyPlace.FOREARM, BodyPlace.GROIN, BodyPlace.SHIN)) {
+            assertThat(hurting(new RecoveryFigure.Sore(muscle, Side.LEFT, 0, true)).hurting("front")).as(muscle.name()).hasSize(1);
+        }
+        for (BodyPlace bone : List.of(BodyPlace.UPPER_ARM, BodyPlace.THIGH, BodyPlace.HAND, BodyPlace.FOOT, BodyPlace.HEAD,
+                BodyPlace.ACHILLES)) {
+            RecoveryFigure figure = hurting(new RecoveryFigure.Sore(bone, Side.LEFT, 0, true));
+            assertThat(figure.hurting("front")).as(bone.name()).isEmpty();
+            assertThat(figure.hurting("back")).as(bone.name()).isEmpty();
+        }
     }
 }

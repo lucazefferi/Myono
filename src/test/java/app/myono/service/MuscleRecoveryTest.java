@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import app.myono.dto.CatalogExercise.Muscle;
 import app.myono.dto.RecoveryFigure;
 import app.myono.model.Activity;
+import app.myono.model.BodyPlace;
 import app.myono.model.PlannedSession;
 import app.myono.model.SportType;
 import app.myono.model.WorkoutSession;
@@ -197,23 +198,11 @@ class MuscleRecoveryTest {
     @DisplayName("dolori e infortuni sono quelli che leggono tutti i coach")
     void thePainsEveryCoachReads() {
         done();
-        when(injuries.hurting(ATHLETE, TODAY, List.of(), page)).thenReturn(List.of(
-                new OpenInjuries.Hurt(app.myono.model.BodyArea.SHOULDER, app.myono.model.BodyArea.Side.RIGHT, 3, false, false),
-                new OpenInjuries.Hurt(app.myono.model.BodyArea.ANKLE_FOOT, app.myono.model.BodyArea.Side.LEFT, 0, true, false)));
+        when(injuries.marks(ATHLETE, TODAY, List.of(), page)).thenReturn(List.of(
+                new OpenInjuries.Mark(BodyPlace.SHOULDER, app.myono.model.BodyArea.Side.RIGHT, 3, false),
+                new OpenInjuries.Mark(BodyPlace.RIBS, app.myono.model.BodyArea.Side.RIGHT, 0, true)));
         assertThat(silhouette(false).sores()).containsExactly(
-                new RecoveryFigure.Sore(app.myono.model.BodyArea.SHOULDER, app.myono.model.BodyArea.Side.RIGHT, 3, false, false),
-                new RecoveryFigure.Sore(app.myono.model.BodyArea.ANKLE_FOOT, app.myono.model.BodyArea.Side.LEFT, 0, true, false));
-    }
-
-    @Test
-    @DisplayName("un infortunio della clavicola ha un posto solo sulla sagoma, anche se la sua nota parla di spalla e di collo")
-    void theCollarboneIsOnePlace() {
-        done();
-        app.myono.model.BodyArea.Side right = app.myono.model.BodyArea.Side.RIGHT;
-        when(injuries.hurting(ATHLETE, TODAY, List.of(), page)).thenReturn(List.of(
-                new OpenInjuries.Hurt(app.myono.model.BodyArea.NECK, right, 0, true, true),
-                new OpenInjuries.Hurt(app.myono.model.BodyArea.SHOULDER, right, 0, true, true)));
-        assertThat(silhouette(false).sores())
-                .containsExactly(new RecoveryFigure.Sore(app.myono.model.BodyArea.SHOULDER, right, 0, true, true));
+                new RecoveryFigure.Sore(BodyPlace.SHOULDER, app.myono.model.BodyArea.Side.RIGHT, 3, false),
+                new RecoveryFigure.Sore(BodyPlace.RIBS, app.myono.model.BodyArea.Side.RIGHT, 0, true));
     }
 }

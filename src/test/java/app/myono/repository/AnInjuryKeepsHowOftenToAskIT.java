@@ -42,25 +42,37 @@ class AnInjuryKeepsHowOftenToAskIT extends DatabaseIntegrationTestBase {
 
         assertThat(injuries.findByIdAndUserId(id, athlete).orElseThrow().checkEvery(7)).as("non letto: sette").isEqualTo(7);
 
-        assertThat(injuries.writeCheckInterval(id, other, (short) 2, "TENDINOPATHY", readOf)).as("non sua").isZero();
-        assertThat(injuries.writeCheckInterval(id, athlete, (short) 28, "TENDINOPATHY", readOf)).isEqualTo(1);
+        assertThat(injuries.writeCheckInterval(id, other, (short) 2, "TENDINOPATHY", "SHIN", "NONE", readOf)).as("non sua").isZero();
+        assertThat(injuries.writeCheckInterval(id, athlete, (short) 28, "TENDINOPATHY", "SHIN", "RIGHT", readOf)).isEqualTo(1);
 
         AthleteInjury read = injuries.findByIdAndUserId(id, athlete).orElseThrow();
         assertThat(read.checkIntervalIsCurrent()).isTrue();
         assertThat(read.checkEvery(7)).isEqualTo(28);
+        // Dove sta (23/12, V300): il posto e il lato letti dal coach, solo dai due elenchi chiusi.
+        assertThat(read.placeRead()).isEqualTo(app.myono.model.BodyPlace.SHIN);
+        assertThat(read.sideRead()).isEqualTo(app.myono.model.BodyArea.Side.RIGHT);
 
-        assertThat(injuries.writeCheckInterval(id, athlete, null, "TENDINOPATHY", readOf)).as("letta, senza numero").isEqualTo(1);
+        assertThat(injuries.writeCheckInterval(id, athlete, null, "TENDINOPATHY", "NOWHERE", "NONE", readOf)).as("letta, senza numero").isEqualTo(1);
         assertThat(injuries.findByIdAndUserId(id, athlete).orElseThrow().checkEvery(7)).isEqualTo(7);
 
-        assertThatThrownBy(() -> injuries.writeCheckInterval(id, athlete, (short) 31, "TENDINOPATHY", readOf))
+        assertThatThrownBy(() -> injuries.writeCheckInterval(id, athlete, (short) 31, "TENDINOPATHY", "SHIN", "NONE", readOf))
                 .isInstanceOf(DataIntegrityViolationException.class);
-        assertThatThrownBy(() -> injuries.writeCheckInterval(id, athlete, (short) 1, "TENDINOPATHY", readOf))
+        assertThatThrownBy(() -> injuries.writeCheckInterval(id, athlete, (short) 1, "TENDINOPATHY", "SHIN", "NONE", readOf))
                 .isInstanceOf(DataIntegrityViolationException.class);
         // La natura (30/11, V266): solo dall'elenco chiuso di InjuryNature.
         assertThat(injuries.findByIdAndUserId(id, athlete).orElseThrow().nature())
                 .isEqualTo(app.myono.model.InjuryNature.TENDINOPATHY);
-        assertThatThrownBy(() -> injuries.writeCheckInterval(id, athlete, (short) 7, "BROKEN_LEG", readOf))
+        assertThatThrownBy(() -> injuries.writeCheckInterval(id, athlete, (short) 7, "BROKEN_LEG", "SHIN", "NONE", readOf))
                 .isInstanceOf(DataIntegrityViolationException.class);
+        assertThat(injuries.findByIdAndUserId(id, athlete).orElseThrow().placeRead()).as("letto, e non è un posto").isNull();
+        assertThatThrownBy(() -> injuries.writeCheckInterval(id, athlete, (short) 7, "TENDINOPATHY", "SPLEEN", "NONE", readOf))
+                .isInstanceOf(DataIntegrityViolationException.class);
+        assertThatThrownBy(() -> injuries.writeCheckInterval(id, athlete, (short) 7, "TENDINOPATHY", "SHIN", "UP", readOf))
+                .isInstanceOf(DataIntegrityViolationException.class);
+        for (app.myono.model.BodyPlace place : app.myono.model.BodyPlace.values()) {
+            assertThat(injuries.writeCheckInterval(id, athlete, (short) 7, "TENDINOPATHY", place.name(), "BOTH", readOf))
+                    .as(place.name()).isEqualTo(1);
+        }
     }
 
     /** «Ci convivo» (30/11, V268): solo un infortunio aperto, e solo dell'atleta. */

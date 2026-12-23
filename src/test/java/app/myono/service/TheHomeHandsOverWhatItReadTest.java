@@ -85,7 +85,7 @@ class TheHomeHandsOverWhatItReadTest {
 
         injuries.fingerprint(ATHLETE, open, today, page);
         assertThat(injuries.hurting(ATHLETE, today, open, page)).containsExactly(
-                new OpenInjuries.Hurt(BodyArea.KNEE, BodyArea.Side.LEFT, 3, false, false));
+                new OpenInjuries.Hurt(BodyArea.KNEE, BodyArea.Side.LEFT, 3, false));
         verify(history, org.mockito.Mockito.times(1)).openInjuries(ATHLETE);
         verify(pains, never()).openFor(any());
     }
