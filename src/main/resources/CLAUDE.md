@@ -313,7 +313,10 @@ Bento non si muove; quello che solo lui disegna porta `only-vetro`. **Il vetro �
 (`--glass-lit` per la prima di una parte, con le due luci), `--glass-tile` per quello che sta su una carta, `--glass-pill` per un comando,
 `--glass-rim` per il bordo. Una superficie nuova prende uno di questi, mai il blu della tavolozza: le sezioni ce l'avevano, e
 Luca: *«Le altre sezioni hanno colore sfondo diversi dalla home»*. **La barra in basso porta le parti della Home** (`.bar-part`), e la
-Home ha una pagina in alto sua (`fragments/vetro-hero`, con la sagoma del recupero). Un pezzo che esiste nei due stili si scrive con
+Home ha una pagina in alto sua (`fragments/vetro-hero`, con la sagoma del recupero). **L'avviso sulla scheda di oggi lì è un allarme
+accanto all'anello** (23/12, `.vetro-alarm`, `data-sheet-open="avviso-oggi"`; Luca: *«Gli avvisi devono essere più evidenti»*): apre
+un foglio con la frase intera e «Va bene», e la carta `#gambe-pesanti` si disegna solo in Bento. Un avviso nuovo sulla seduta di oggi
+passa da quel foglio, non da una carta in fondo alla Home (`TheHeavyLegsNoticeIsOnTheHomeTest`). Un pezzo che esiste nei due stili si scrive con
 `'galassia' == style`, e si guarda in tutti e due (`VetroTest`, `TheVetroHomeTest`).
 Galassia è un blocco solo in fondo ad `app.css`, sotto `:root[data-style="galassia"]`, ed è l'unico posto dove un alone c'è
 (`NoGlowTest` guarda tutto il resto), con due eccezioni scritte lì: la vetrina, e dal 01/12 l'alone arancione degli anelli dei macro

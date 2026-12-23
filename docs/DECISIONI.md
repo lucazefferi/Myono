@@ -1242,6 +1242,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-23 (2) — Dalla barra si apre la parte giusta della Home anche dalle altre pagine, e gli avvisi non si raddoppiano più
 - 2026-12-23 (4) — La Home di Vetro dopo il primo giorno sul telefono: «CONDIZIONE: OTTIMA», la carta più corta, le righe dove fa male, «Chiedi a Myono» sopra, la luce curva, la barra più alta
 - 2026-12-23 (7) — La cartolina ha meno vignettatura: la foto resta viva sopra e sotto le scritte
+- 2026-12-23 (11) — La Home di Vetro: l'avviso sulla scheda di oggi è un allarme accanto all'anello, e le ultime osservazioni restano
 
 ### Mobile e integrazioni
 
@@ -64546,3 +64547,28 @@ zona già nota detta al coach), `EveryCoachKnowsTheInjuriesTest.theSilhouetteMar
 posto ha un punto sui disegni), `TheVetroHomeTest.aPlaceFinerThanTheZones`, viste rosse una per una; `AnInjuryKeepsHowOftenToAskIT` su
 PostgreSQL. I quattordici posti nuovi guardati sui quattro disegni, e la Home in locale con un atleta di prova e un coach finto: una
 frattura di tre costole a destra sta sul costato destro, davanti e dietro.
+
+## 2026-12-23 (11) — La Home di Vetro: l'avviso sulla scheda di oggi è un allarme accanto all'anello, e le ultime osservazioni restano
+
+Luca, 23/12, con due catture della Home di Vetro, una con un segno arancione accanto all'anello: *«Gli avvisi devono essere più
+evidenti, mettine uno tipo allarme in home vicino anello che ricadi apre la spiegazione intera. Sono sparite le ultime osservazioni da
+sotto la home»*.
+
+**Le osservazioni.** La carta di Vetro era nata come «le ultime tre osservazioni» (2026-12-22 (3)), ma leggeva l'elenco di Bento:
+solo le abitudini nate negli ultimi sette giorni. A chi non ne aveva di nuove la carta spariva. Ora in Vetro sono le ultime tre
+abitudini salvate, di qualunque età (`DashboardController.savedNotes`: aperte, non nascoste), con il titolo «Ultime osservazioni» e
+«altre n» quando ce ne sono di più. In Bento resta «Nuove osservazioni», quelle della settimana.
+
+**L'allarme.** L'avviso sulla scheda di oggi (`gymNoticeToday`: le gambe ancora cariche, una zona con un dolore, un infortunio o i
+DOMS, il test di forza) in Vetro era una carta sotto «Myono dice», due schermate più giù della carta che dice cosa c'è oggi. Ora è un
+triangolo d'avviso accanto all'anello, in alto a destra, nel colore degli avvisi, con un cerchio che pulsa (fermo per chi ha chiesto
+meno movimento). Al tocco apre un foglio dal basso con la spiegazione intera e «Va bene», lo stesso invio di prima: dopo il sì
+l'allarme non c'è più. In Vetro la carta più giù non si disegna più; in Bento l'avviso è già subito sotto «Oggi», e resta una carta.
+
+**Deliberatamente non fatto.** Gli altri avvisi della Home (il piano da impostare, la settimana, la seduta saltata, i referti, gli
+accordi) restano carte dove sono: l'allarme è per quello che riguarda la seduta di oggi. Se Luca li vuole lì, il foglio ne può
+elencare più di uno.
+
+**Come è stato provato.** `TheHeavyLegsNoticeIsOnTheHomeTest.inVetroItIsAnAlarmByTheRing` e
+`TheVetroHomeTest.theLastThreeObservations`, viste rosse. Guardata a 360 e 402, in rosa e in arancione, con un tocco vero
+sull'allarme. Solo in Vetro: in Bento non cambia niente.

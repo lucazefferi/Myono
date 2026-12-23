@@ -25194,6 +25194,46 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 @keyframes vetro-dial-lit { from { filter: none; } }
 @keyframes vetro-knob-in { from { opacity: 0; } }
 .vetro-left .gauge-state { margin: 8px 0 auto; }
+
+/* The alarm by the ring (23/12, Luca: «Gli avvisi devono essere più evidenti, mettine uno tipo allarme in home vicino anello»):
+   on the upper right of the dial, above the button that opens the sheet of the condition; a ring leaves it, like a siren. */
+.vetro-dial > .vetro-alarm {
+  position: absolute;
+  top: -8px;
+  right: -24px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  color: var(--warn);
+  cursor: pointer;
+}
+.vetro-alarm::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1.5px solid var(--warn);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--warn) 18%, var(--solid));
+}
+.vetro-alarm::after { content: ""; position: absolute; inset: 4px; border: 1.5px solid var(--warn); border-radius: 50%; opacity: 0; }
+.vetro-alarm > svg { position: relative; width: 22px; height: 22px; }
+@media (prefers-reduced-motion: no-preference) {
+  .vetro-alarm::after { animation: vetro-alarm-ring 2s ease-out infinite; }
+}
+@keyframes vetro-alarm-ring {
+  from { transform: scale(1); opacity: .8; }
+  70%, to { transform: scale(1.6); opacity: 0; }
+}
+.alarm-sheet-eyebrow { display: flex; align-items: center; gap: 8px; color: var(--warn); }
+.alarm-sheet-eyebrow > svg { width: 16px; height: 16px; }
+.alarm-sheet-text { margin: 0 0 24px; color: var(--ink); font-size: 16px; line-height: 24px; }
 @media (max-width: 374px) { .vetro-left .gauge-state { letter-spacing: .6px; } }
 
 /* The check-up in the same voice: what it is, and under it how it stands. */

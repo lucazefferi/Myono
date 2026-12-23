@@ -61,6 +61,36 @@ class TheHeavyLegsNoticeIsOnTheHomeTest {
                 .contains("La scheda prevista per oggi carica le gambe, spalla sinistra: quando avvii l&#39;attività ti consiglierò quali modifiche fare.");
     }
 
+    /** Luca, 23/12, con la Home di Vetro e la carta due schermate più giù: «Gli avvisi devono essere più evidenti, mettine uno
+        tipo allarme in home vicino anello» che al tocco «apre la spiegazione intera». */
+    @Test
+    @DisplayName("in Vetro l'avviso è un allarme sull'anello che apre un foglio con la frase intera e «Va bene»; la carta in fondo non c'è")
+    void inVetroItIsAnAlarmByTheRing() throws Exception {
+        HomePages home = new HomePages();
+        when(home.heavyLegs.noticeForToday(any(), any(), any(), any())).thenReturn(Optional.of(
+                new HeavyLegs.Notice(UUID.randomUUID(), List.of("la spalla destra"), false)));
+
+        String vetro = home.render(Map.of("style", "galassia"));
+
+        String dial = TemplatePages.element(vetro, "class=\"vetro-dial\"");
+        assertThat(TemplatePages.element(dial, "class=\"vetro-alarm\"")).startsWith("<button type=\"button\"")
+                .contains("data-sheet-open=\"avviso-oggi\"").contains("aria-label=\"Apri l&#39;avviso sulla scheda di oggi\"")
+                .contains("<svg");
+        String sheet = TemplatePages.element(vetro, "id=\"avviso-oggi\"");
+        assertThat(sheet).startsWith("<dialog").contains("Attenzione alla scheda di oggi")
+                .contains("La scheda prevista per oggi carica la spalla destra: quando avvii l&#39;attività ti consiglierò quali modifiche fare.")
+                .contains("method=\"post\"").contains("action=\"/dashboard/gambe-ok\"").contains(">Va bene<")
+                .contains("data-sheet-close");
+        assertThat(vetro).as("una volta sola: la carta sotto «Oggi» è di Bento").doesNotContain("id=\"gambe-pesanti\"");
+
+        String bento = home.render(Map.of("style", "bento"));
+        assertThat(bento).contains("id=\"gambe-pesanti\"").doesNotContain("vetro-alarm").doesNotContain("id=\"avviso-oggi\"");
+
+        when(home.heavyLegs.noticeIsSeen(any(), any(), any())).thenReturn(true);
+        assertThat(home.render(Map.of("style", "galassia"))).as("dopo «Va bene»").doesNotContain("vetro-alarm")
+                .doesNotContain("avviso-oggi");
+    }
+
     @Test
     @DisplayName("dopo «Va bene» la carta non c'è; il tocco chiude quella scheda in quel giorno e torna alla Home")
     void afterOkItIsGone() throws Exception {
