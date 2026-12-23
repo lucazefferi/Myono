@@ -619,6 +619,21 @@ public class PlanBookService {
     }
 
     /**
+     * What Myono's gym cards of this request are asked for: the answers of the form, null when there are none, and with other
+     * sports in the plan their sessions of every week (23/12: with three runs in the plan the legs were in every card, and
+     * nobody had told the coach). One place for the wait of the proposal, its cards written again and the yes.
+     */
+    public static app.myono.dto.GymBrief gymAskedOf(Request request) {
+        app.myono.dto.GymBrief asked = request.gym() == null ? null : request.gym().asked();
+        List<app.myono.dto.DisciplineMix.Part> others = request.mix() == null ? List.of() : request.mix().parts().stream()
+                .filter(part -> part.sport() != SportType.STRENGTH).toList();
+        if (others.isEmpty()) {
+            return asked;
+        }
+        return (asked == null ? app.myono.dto.GymBrief.forAPlan(gymDaysOf(request)) : asked).withBeside(others);
+    }
+
+    /**
      * Le palestre a settimana che il modulo ha chiesto: quelle della palestra nel mix, o le sedute di un piano di palestra;
      * zero per un piano senza palestra o verso una gara del generatore, che le schede non le usa.
      */

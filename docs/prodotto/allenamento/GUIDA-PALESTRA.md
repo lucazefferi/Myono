@@ -547,7 +547,7 @@ Se l'atleta ha chiesto una divisione, si usa quella; se i suoi giorni non la reg
 | **Resistenza muscolare** | 12-20 / 15-25 | 40-65%, 1-3 RIR | 6-10 | 30-90" | 2-3 | — |
 | **Potenza** | 1-5 esplosive | 30-80% secondo l'esercizio, velocità massima | 3-6 serie per esercizio | 2-5' | 2-3 | Olimpici solo per esperti di sport che li chiedono (D) |
 | **Dimagrimento / ricomposizione** | 5-10 / 10-15 | Come ipertrofia e forza | 8-16 | 1,5-3' | 2-3 | 3 × 10 / 3 × 15 |
-| **Sport di resistenza** (corsa, bici, triathlon) | 3-6 / 8 | 80-88%, 2-4 RIR | 4-8 | 2-3' | 1-2 | 3-4 × 5 lontano dal cedimento / 2-3 × 8; niente isolamento delle braccia |
+| **Sport di resistenza** (corsa, bici, triathlon) | 3-6 / 8 | 80-88%, 2-4 RIR | 4-8 | 2-3' | 1-2 | 3-4 × 5 lontano dal cedimento / 2-3 × 8; gambe in al più due schede; braccia isolate solo se le chiede |
 | **Hyrox, OCR** | 5-8 / 8-15, stazioni a metri e secondi | Forza + resistenza alla forza | 6-10 | 1-3' | 2 | Gli schemi della gara (H) |
 | **Rientro dopo una pausa** | 10 / 12 | 60-70%, ≥ 3-4 RIR | 4-8 | 1,5-2' | 2-3 | 2 × 10 e 2 × 12, lontano dal cedimento |
 | **Principianti** | 8-12 / 10-15 | 60-70%, 2-4 RIR | 6-10 | 1,5-2' | 2-3 (full body) | 3 × 10 / 2 × 12 |
@@ -584,7 +584,8 @@ Se l'atleta ha chiesto una divisione, si usa quella; se i suoi giorni non la reg
 
 ### 9.7 Corsa (e gli altri sport di resistenza: bici, triathlon, nuoto)
 - **Evidenze:** forza pesante e pliometria migliorano l'economia di corsa (circa 2-8%) e la prestazione a tempo senza peggiorare la resistenza (Balsalobre-Fernández 2016; Blagrove 2018; Rønnestad e Mujika 2014). Probabilmente riducono anche gli infortuni (Lauersen 2018).
-- **Struttura** (regole E e H): 1-2 fondamentali pesanti e pochi (3-4 × 5, lontano dal cedimento), poi almeno metà della scheda per quello che serve alla corsa: forza su una gamba, un esercizio per i femorali (stacco rumeno o leg curl), polpacci a ginocchio teso e piegato, anche (glutei e abduttori), core. Niente panca e curl come centro della scheda, niente isolamento delle braccia.
+- **Struttura** (regole E e H): 1-2 fondamentali pesanti e pochi (3-4 × 5, lontano dal cedimento), poi almeno metà della scheda per quello che serve alla corsa: forza su una gamba, un esercizio per i femorali (stacco rumeno o leg curl), polpacci a ginocchio teso e piegato, anche (glutei e abduttori), core.
+- **Le gambe in al più due schede a settimana** (Luca, 23/12: *«Gambe ogni giorno per uno che fa anche corsa nel piano?»*), quante che siano le schede: le gambe lavorano già in ogni uscita. Le altre schede sono parte alta e core, complete; braccia e spalle isolate se le chiede, o se vuole schede complete. Il numero è di Myono, non di uno studio **(euristica)**.
 - **Pliometria:** pogo jump, saltelli alla corda, balzi, salti sul box; 40-100 contatti a seduta secondo il livello **(euristica)**; mai stanchi, a inizio seduta.
 - **Periodizzazione con la corsa** (GUIDA-CORSA §12.1): 2 volte in base, 1-2 in costruzione, 1 in fase specifica; nessuna seduta pesante negli ultimi 7-10 giorni prima della gara.
 - **Ciclismo:** stessi principi; più squat, leg press e hinge, meno monolaterale e polpacci.
@@ -1136,7 +1137,7 @@ Il conto dei minuti dell'esempio: 8 + (660 + 660 + 460 + 390 + 280 + 390 + 200) 
 | 6 | Corpo libero con un massimo noto | Ogni serie ≤ ⅔ del massimo, ≥ 120" di recupero | Il modello |
 | 7 | Schemi | ≤ 2 dello stesso schema e non con lo stesso attrezzo; mai due varianti dello stesso esercizio di fila; ≤ 2 hinge | Il modello; il server rifiuta il terzo dello stesso schema |
 | 8 | Completezza | Full body: squat o pressa, spinta, trazione, hinge o ponte, core; scheda delle gambe: squat o pressa e un secondo esercizio per i quadricipiti | Il modello |
-| 9 | Settimana | Ogni grande gruppo allenato; trazioni ≥ spinte, orizzontali e verticali presenti; nessun esercizio in due schede, salvo principianti e rientro | Il modello |
+| 9 | Settimana | Ogni grande gruppo allenato; trazioni ≥ spinte, orizzontali e verticali presenti; nessun esercizio in due schede, salvo principianti e rientro; con uno sport delle gambe, le gambe in al più due schede | Il modello; il server cambia l'esercizio ripetuto e rifiuta le gambe nella terza scheda |
 | 10 | Volume | Fasce della regola E; priorità dell'atleta 12-16 serie dirette e in testa a due schede | Il modello |
 | 11 | Altro sport | Il giorno prima di una seduta dura niente per i muscoli che usa; nessuna alzata pesante per la colonna in due giorni di fila | Il modello |
 | 12 | Tempo | Entro 5' dei minuti chiesti | Il modello; il server taglia gli ultimi esercizi oltre il 20% in più |

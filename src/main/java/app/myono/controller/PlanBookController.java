@@ -715,7 +715,7 @@ public class PlanBookController {
         if (words.length() > app.myono.dto.TextLimits.GYM_PREFERENCES) {
             words = words.substring(0, app.myono.dto.TextLimits.GYM_PREFERENCES);
         }
-        app.myono.dto.GymBrief before = pending.request().gym() == null ? null : pending.request().gym().asked();
+        app.myono.dto.GymBrief before = PlanBookService.gymAskedOf(pending.request());
         app.myono.dto.GymBrief asked = (before == null ? app.myono.dto.GymBrief.forAPlan(missing) : before)
                 .withMoreWords(words);
         PlanBookService.Request request = pending.request().withGymAsked(asked);
@@ -768,7 +768,7 @@ public class PlanBookController {
         if (cardDrafts == null || missing <= 0 || !programme.isAvailable()) {
             return java.util.Optional.empty();
         }
-        var ask = new app.myono.service.PlanCardDrafts.Ask(missing, cards, request.gym().asked());
+        var ask = new app.myono.service.PlanCardDrafts.Ask(missing, cards, PlanBookService.gymAskedOf(request));
         var job = cardDrafts.take(userId);
         if (job.isPresent() && (!job.get().done() || ask.equals(job.get().brief()))) {
             return job;
@@ -907,7 +907,7 @@ public class PlanBookController {
             // Accanto alle schede spuntate, quelle che le completano (03/11: «hai Gambe → scrive una parte alta»).
             List<UUID> saved = drafted != null && !drafted.failed() && !drafted.cards().isEmpty()
                     ? gymBuilder.saveForAPlan(userId, drafted)
-                    : gymBuilder.writeForAPlan(userId, missing, cards, request.gym().asked());
+                    : gymBuilder.writeForAPlan(userId, missing, cards, PlanBookService.gymAskedOf(request));
             written = book.attachMyonoCards(userId, outcome.planId(), saved).orElse(written);
         }
         // Dalla configurazione ancora aperta (31/10, la sezione «Il tuo allenamento»): il piano nasce e si torna lì, a

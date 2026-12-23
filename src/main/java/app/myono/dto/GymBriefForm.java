@@ -52,7 +52,7 @@ public class GymBriefForm implements java.io.Serializable {
         boolean oneCard = "one".equalsIgnoreCase(gymCards == null ? "" : gymCards.strip());
         return new Read(new GymBrief(times, oneCard, GymSplit.fromId(gymSplit), minutes(gymMinutes),
                 GymFocus.fromId(gymFocus), GymPlace.fromId(gymPlace),
-                preferences(gymPreferences), false, gymPicked, gymOnlyPicked), null);
+                preferences(gymPreferences), false, gymPicked, gymOnlyPicked, java.util.List.of()), null);
     }
 
     /**
