@@ -267,7 +267,7 @@ class TheGymBuilderTest {
         typed.setGymMinutes("1000");
         typed.setGymSplit("<script>");
         typed.setGymPlace("home_dumbbells");
-        typed.setGymPreferences("x".repeat(400));
+        typed.setGymPreferences("x".repeat(app.myono.dto.TextLimits.GYM_PREFERENCES + 1));
         GymBrief brief = typed.read().brief();
         assertThat(brief.times()).isEqualTo(2);
         assertThat(brief.oneCard()).isTrue();

@@ -74,10 +74,18 @@ public class OpenInjuries {
     /**
      * Un posto che oggi fa male: un dolore aperto, o la zona di un infortunio che limita ancora ({@link InjuryWindow#stillLimits}).
      *
-     * @param intensity il numero del dolore, da 1 a 10; 0 per un infortunio, che non ne ha uno
+     * @param intensity  il numero del dolore, da 1 a 10; 0 per un infortunio, che non ne ha uno
+     * @param collarbone an injury of the collarbone or of its joint with the shoulder, from its name ({@link #COLLARBONE})
      */
-    public record Hurt(BodyArea area, BodyArea.Side side, int intensity, boolean injury) {
+    public record Hurt(BodyArea area, BodyArea.Side side, int intensity, boolean injury, boolean collarbone) {
     }
+
+    /**
+     * The names of an injury of the collarbone (23/12, Luca, with an acromioclavicular dislocation drawn on the deltoid): the area
+     * is the shoulder, the place is not. The subacromial ones are of the shoulder.
+     */
+    private static final java.util.regex.Pattern COLLARBONE = java.util.regex.Pattern.compile(
+            "(?<!sub)(?<!sub[- ])acromi|clavic|clavear|collar ?bone|\\bac[- ]joint\\b", java.util.regex.Pattern.CASE_INSENSITIVE);
 
     /**
      * I posti che fanno male oggi, per dire accanto a ogni seduta di oggi e di domani se la carica (01/12,
@@ -94,11 +102,12 @@ public class OpenInjuries {
         List<PainReport> open = openPains != null ? openPains : pains.openFor(userId);
         List<Hurt> hurts = new java.util.ArrayList<>();
         for (PainReport pain : open) {
-            hurts.add(new Hurt(pain.area(), pain.side(), pain.intensity(), false));
+            hurts.add(new Hurt(pain.area(), pain.side(), pain.intensity(), false, false));
         }
         for (AthleteInjury injury : openInjuries(userId, reads)) {
             if (today != null && InjuryWindow.stillLimits(injury, open, today)) {
-                injury.zones().forEach(zone -> hurts.add(new Hurt(zone, injury.side(), 0, true)));
+                boolean collarbone = injury.getName() != null && COLLARBONE.matcher(injury.getName()).find();
+                injury.zones().forEach(zone -> hurts.add(new Hurt(zone, injury.side(), 0, true, collarbone)));
             }
         }
         return hurts;

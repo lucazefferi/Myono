@@ -3665,7 +3665,7 @@ chiaro, senza la campana e senza il filo dall'accento al dettaglio; le icone su 
 pastiglia da 78 nel colore di dettaglio** (`--accent-2`), con l'icona nel colore del fondo; il «+» una pastiglia come le altre.
 Misure prese dalla cattura di Instagram su iPhone 17: barra alta 56, margini di 21 ai lati, pastiglia accesa 78×41.
 
-**Cosa è rimasto** in `main` (DECISIONI 2026-11-02 (16)): l'altezza dal fondo (21 punti su iPhone 17) e la barra che si
+**Cosa è rimasto** in `main` (DECISIONI 2026-11-02 (16)): l'altezza dal fondo (21 punti su iPhone 17, 34 dal 23/12) e la barra che si
 stringe scorrendo in giù. **Per riprovarla**: rebase del ramo su `main`, poi le prove (la campana non c'è, quindi va tolta
 `TheBellIsWholeUnderEveryIconTest` con la sua misura in `SpacingIsOnTheScaleTest`), i documenti e le catture. **Se non si
 fa:** resta la barra di sempre, con la campana.

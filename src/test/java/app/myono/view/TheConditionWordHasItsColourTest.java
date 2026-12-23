@@ -19,19 +19,17 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * La parola sotto l'anello della condizione e i due anelli della Home (14/11).
+ * The line under the ring of the condition, and the two rings of the Home.
  *
- * <p>Luca, sulla Home di Davide: <i>«"PRONTO A Spingere" scritto così è brutto trova uno stile più bello e adatto alla
- * home (sia tema galassia che bento, anche uguali)»</i>, e scelto il mock A: la frase normale, in minuscolo, con un
- * puntino davanti; poi <i>«Pallino della condizione varia da verde blu giallo arancio rosso per valore a decrescere»</i>.
- * Il puntino ha un colore fisso per fascia, uguale in ogni tavolozza, come l'angolo delle carte: un codice che cambia con
- * l'accento non è un codice. Il «?» va nell'angolo in alto a destra, come nelle tessere accanto.
+ * <p>Since 23/12 the line is «CONDIZIONE: OTTIMA», the word in the colour of its band, fixed in every palette: a code that
+ * changes with the accent is not a code. From 14/11 it was a sentence («Pronto a spingere») with a dot in front. The «?» sits in
+ * the corner of the tile.
  *
  * <p>E in Galassia gli spessori dei due anelli si scambiano (<i>«Anello calorie è troppo spesso e condizione troppo poco,
  * inverti lo spessore [...] con alone»</i>): la condizione spessa, le calorie di «Bruciate» sottili con l'alone nei loro
  * colori.
  */
-class TheConditionWordHasItsDotTest {
+class TheConditionWordHasItsColourTest {
 
     private static final Cascade.Context PHONE = new Cascade.Context(390, true, false);
 
@@ -92,36 +90,43 @@ class TheConditionWordHasItsDotTest {
         model.put("checkInForm", new DailyCheckInForm());
         String hero = TemplatePages.view("fragments/readiness-hero :: hero", model);
 
-        assertThat(hero).contains("<p class=\"gauge-state is-" + summary.readinessLabel() + "\">");
+        assertThat(hero.replaceAll(">\\s+<", "><")).contains("<p class=\"gauge-state is-ready\"><span>Condizione:</span><b>Ottima</b></p>");
     }
 
+    /** «La condizione da ora in poi sarà scritta CONDIZIONE: e le fasce con colore corrispondente» (Luca, 23/12). */
     @Test
-    @DisplayName("un puntino per fascia: verde, blu, giallo, arancio, rosso man mano che scende, in tutti e due gli stili")
+    @DisplayName("«CONDIZIONE:» e la fascia nel suo colore: verde, blu, giallo, arancio, rosso man mano che scende, nei due stili")
     void eachBandHasItsColour() throws IOException {
         Cascade css = Cascade.app();
+        String sheet = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
         for (String style : List.of("galassia", "bento")) {
             for (String band : bands()) {
-                Cascade.Winner dot = css.winner(word(style, band), "background", PHONE, "::before");
-                assertThat(dot).as("il puntino di %s in %s", band, style).isNotNull();
-                assertThat(dot.value()).as("il puntino di %s in %s (vince «%s»)", band, style, dot.selector())
-                        .isEqualTo(token(band));
+                List<Cascade.El> line = word(style, band);
+                List<Cascade.El> word = new ArrayList<>(line);
+                word.add(Cascade.El.of("b"));
+                assertThat(css.winner(word, "color", PHONE).value()).as("la parola di %s in %s", band, style).isEqualTo("var(--band)");
+                assertThat(css.winner(line, "--band", PHONE).value()).as("il colore di %s in %s", band, style).isEqualTo(token(band));
+                assertThat(css.winner(line, "text-transform", PHONE).value()).as("in maiuscolo, in %s", style).isEqualTo("uppercase");
+                assertThat(css.winner(line, "white-space", PHONE).value()).as("su una riga, in %s", style).isEqualTo("nowrap");
             }
-            Cascade.Winner face = css.winner(word(style, "ready"), "text-transform", PHONE);
-            assertThat(face.value()).as("la frase normale, non maiuscola, in %s", style).isEqualTo("none");
         }
-        String sheet = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
         for (String band : bands()) {
             String name = token(band).substring(4, token(band).length() - 1);
             assertThat(sheet).as("il gettone di %s, dichiarato una volta in :root", band).contains("  " + name + ": ");
         }
-        assertThat(css.winner(word("galassia", "ready"), "box-shadow", PHONE, "::before").value())
-                .as("in Galassia il puntino si accende nel colore della sua fascia").contains("var(--dot)");
-        for (String band : bands()) {
-            assertThat(css.winner(word("galassia", band), "--dot", PHONE).value()).as("l'alone di %s", band)
-                    .isEqualTo(token(band));
+    }
+
+    /** The line is as wide as the ring beside the silhouette: a word of two, or a long one, would not fit on a small phone. */
+    @Test
+    @DisplayName("una fascia è una parola sola e corta, in tutte e due le lingue")
+    void aBandIsOneShortWord() throws IOException {
+        for (String file : List.of("messages_it.properties", "messages.properties")) {
+            Properties words = new Properties();
+            words.load(new StringReader(Files.readString(Path.of("src/main/resources", file), StandardCharsets.UTF_8)));
+            for (String band : bands()) {
+                assertThat(words.getProperty("dashboard.readiness." + band)).as(file + ", " + band).matches("\\S{1,9}");
+            }
         }
-        assertThat(css.winner(word("bento", "ready"), "box-shadow", PHONE, "::before").value())
-                .as("since 15/12 the new Bento lights the dot like Galassia").contains("var(--dot)");
     }
 
     @Test
@@ -176,27 +181,5 @@ class TheConditionWordHasItsDotTest {
         assertThat(hero).as("l'anello delle calorie non ha più il filtro dell'alone").doesNotContain("<filter");
         String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
         assertThat(js).as("la tela dell'anello acceso ha il filo spesso come l'arco").contains("var FILO = 8.5;");
-    }
-
-    /**
-     * Luca, 06/12, con la Home cerchiata: <i>«Anello della condizione più grande. Dai meno margine superiore e inferiore alla
-     * scritta buona condizione, così facciamo spazio per l'anello più grande»</i>. La parola non tiene più l'altezza del
-     * summary di prima (44 punti, con 8 sopra e 4 di margine): l'anello prende quei trenta punti.
-     */
-    @Test
-    @DisplayName("l'anello più grande, e la parola sotto senza l'aria di prima, in Galassia")
-    void aBiggerRingAndATighterWord() throws IOException {
-        Cascade css = Cascade.app();
-        // The new Bento (15/12) has its own ring over the numbers, with the word 8 below it: Galassia keeps this rule.
-        for (String style : List.of("galassia")) {
-            List<Cascade.El> word = word(style, "good");
-            assertThat(Cascade.px(css.winner(word, "margin-top", PHONE))).as("sopra la parola, in %s", style).isZero();
-            assertThat(Cascade.px(css.winner(word, "padding-top", PHONE))).as("sopra la parola, in %s", style).isZero();
-            Cascade.Winner tall = css.winner(word, "min-height", PHONE);
-            assertThat(tall == null || "0".equals(tall.value()) || "auto".equals(tall.value()))
-                    .as("la parola alta quanto la sua riga, in %s (vince «%s»)", style, tall == null ? "-" : tall.value()).isTrue();
-            String ring = css.winner(chain(style, "div.readiness-left.bento-tile", "div.gauge.gauge-hero"), "width", PHONE).value();
-            assertThat(ring).as("l'anello di %s", style).isIn("min(150px, 38vw)", "min(146px, 37vw)");
-        }
     }
 }

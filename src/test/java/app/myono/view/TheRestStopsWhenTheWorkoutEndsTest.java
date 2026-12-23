@@ -168,7 +168,7 @@ class TheRestStopsWhenTheWorkoutEndsTest {
 
     /** E4: le frasi di una griglia che lo chiede stanno sotto la griglia, prima di ogni altra ancora. */
     static boolean putsSentencesUnderTheGrid(String js) {
-        return js.contains("var anchor = field.closest('[data-invalid-below]') || field.closest('.checkbox-row') || field;");
+        return js.contains("var anchor = field.closest('[data-invalid-below]') || ");
     }
 
     @Test

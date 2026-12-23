@@ -58,10 +58,43 @@ class TheMealCameraTest {
                 .isLessThan(cam.indexOf("data-cam-shoot"));
         assertThat(cam.indexOf("data-cam-pick=\"file\"")).as("File a destra").isGreaterThan(cam.indexOf("data-cam-shoot"));
         assertThat(cam).as("Galleria apre le foto, File i due tipi che il server prende (AiPhotoRules)")
-                .contains("data-cam-pick=\"gallery\" data-cam-accept=\"image/*\"")
-                .contains("data-cam-pick=\"file\" data-cam-accept=\"image/jpeg,image/png\"");
+                .contains("accept=\"image/*\" data-cam-pick=\"gallery\"")
+                .contains("accept=\"image/jpeg,image/png\" data-cam-pick=\"file\"");
         assertThat(opening(TemplatePages.element(cam, "<button type=\"button\" class=\"cam-shutter\"")))
                 .contains("data-photo-name=\"Foto del piatto\"");
+    }
+
+    /**
+     * On Luca's iPhone the two buttons opened nothing (23/12: «Non funzionano più»): a script clicked a field of one pixel. Here
+     * each one is the phone's own field over the whole tile, and nothing in the script opens a picker.
+     */
+    @Test
+    @DisplayName("Galleria e File sono il campo del telefono sotto al dito, grande quanto la tessera, e nessuno script lo clicca")
+    void theTapLandsOnTheField() throws Exception {
+        String box = TemplatePages.element(new HomePages().render(Map.of()), "<div class=\"meal-log\" id=\"pasto\"");
+        String cam = TemplatePages.element(box, "<dialog class=\"cam\" id=\"pasto-camera\"");
+        assertThat(cam.split("<label class=\"cam-opt\"", -1)).as("due tessere").hasSize(3);
+        for (String tile : new String[] {cam.substring(cam.indexOf("<label class=\"cam-opt\""), cam.indexOf("cam-shutter")),
+                cam.substring(cam.lastIndexOf("<label class=\"cam-opt\""))}) {
+            String field = opening(tile.substring(tile.indexOf("<input")));
+            assertThat(field).contains("type=\"file\"").contains("multiple").contains("data-files-most=\"")
+                    .doesNotContain("aria-hidden").doesNotContain("sr-only").doesNotContain("tabindex").doesNotContain("disabled");
+        }
+        String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"));
+        int at = css.indexOf(".cam .cam-opt input {");
+        assertThat(at).isPositive();
+        assertThat(css.substring(at, css.indexOf('}', at))).contains("position: absolute").contains("inset: 0")
+                .contains("width: 100%").contains("height: 100%").contains("opacity: 0").doesNotContain("pointer-events");
+
+        String code = ScriptSource.code(ScriptSource.APP);
+        String camera = code.substring(code.indexOf("function cameraField("), code.indexOf("function stopCamera(") + 1)
+                + ScriptSource.handler(code, "click", "label[data-scanner]") + ScriptSource.handler(code, "change", "data-cam-pick");
+        assertThat(camera).doesNotContain(".click()");
+        assertThat(ScriptSource.handler(code, "click", "label[data-scanner]"))
+                .as("dove i file di un campo non si scrivono, resta il selettore del telefono").contains("!canWriteFiles()");
+        assertThat(ScriptSource.function(code, "slotFor")).as("il rifiuto di troppe foto si legge sull'inquadratura")
+                .contains("input.closest('dialog.cam')");
+        assertThat(cam).contains("<div class=\"cam-said\" data-photo-lost-here");
     }
 
     @Test
@@ -102,7 +135,7 @@ class TheMealCameraTest {
         // spunta [...] partire in automatico la stima come per la foto scattata»): la funzione e le sue due chiamate
         assertThat(code.split("estimateNow\\(", -1)).as("lo scatto e la scelta dentro al foglio fanno partire la stima")
                 .hasSize(4);
-        assertThat(ScriptSource.handler(code, "change", "data-cam-picker")).contains("estimateNow(field)");
+        assertThat(ScriptSource.handler(code, "change", "data-cam-pick")).contains("estimateNow(field)");
         assertThat(shoot.indexOf("if (shooting ||")).as("uno scatto alla volta: un doppio tocco mandava due foto uguali")
                 .isPositive().isLessThan(shoot.indexOf("shooting = true"));
         assertThat(shoot.indexOf("shooting = true")).isLessThan(shoot.indexOf("toBlob"));
@@ -114,9 +147,8 @@ class TheMealCameraTest {
         String click = ScriptSource.handler(code, "click", "label[data-scanner]");
         assertThat(click.indexOf("getUserMedia")).as("senza fotocamera il tocco resta all'etichetta").isPositive()
                 .isLessThan(click.indexOf("event.preventDefault()"));
-        assertThat(click).as("il click che Galleria e File danno al campo passa").contains("event.target === field")
+        assertThat(click).as("il click sul campo, da tastiera, passa").contains("event.target === field")
                 .contains("field.disabled");
-        assertThat(click).as("il tipo lo dice il bottone").contains("getAttribute('data-cam-accept')");
         assertThat(ScriptSource.function(code, "openCamera")).as("la fotocamera di dietro").contains("'environment'")
                 .contains("withoutCamera(");
     }

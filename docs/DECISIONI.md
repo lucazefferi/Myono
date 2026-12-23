@@ -708,6 +708,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-21 (12) — Il metodo della guida lo sceglie Java, nel piano di corsa e nelle schede di palestra; la guida nella scheda di corsa
 - 2026-12-21 (14) — «Modifica» della scheda di palestra e i blocchi delle altre schede: le righe come in lettura, la presa per trascinare, e «Riordina» via
 - 2026-12-22 (3) — La Home di Vetro e la sagoma del recupero: i muscoli grandi tornano grigi in 48 ore, i piccoli in 36
+- 2026-12-23 (6) — Le schede di palestra di un piano come le chiede l'atleta: la richiesta intera, le gambe di chi corre in due schede al più, nessun esercizio in due schede
 
 ### Nutrizione, peso, check-up e salute
 
@@ -793,6 +794,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-01 (21) — Le barre di avanzamento sono onde fin dove sono cariche, sette gobbe su una barra piena
 - 2026-12-10 (2) — Il promemoria del piano alimentare si apre: i piatti del prossimo pasto, poi «Il tuo piano di oggi»; il piano lascia «Dettagli alimentazione»
 - 2026-12-10 (11) — Il box dell'alimentazione: un numero apre lo storico; Galleria e File si aprono sopra l'inquadratura e la stima parte da sola
+- 2026-12-23 (5) — Galleria e File della fotocamera del pasto sono il campo del telefono, sotto al dito
 - 2026-12-10 (12) — Una foto che non mostra un pasto non si stima: il modello dice cosa vede, e il server rifiuta schermate, menu ed elenchi
 - 2026-12-14 (8) — Lo scontrino di un ordine torna a essere un pasto, e si stima
 - 2026-11-30 (9) — L'indolenzimento e il posto di un dolore già detto non sono una diagnosi: il commento di «Oggi» non viene più scartato
@@ -1235,7 +1237,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-22 (5) — «Tonnellaggio» diventa «Volume», e nella cartolina la carta Racing al posto di «App»
 - 2026-12-23 (1) — Vetro per tutti: lo stile predefinito, e chi era in Bento passa a Vetro
 - 2026-12-23 (2) — Dalla barra si apre la parte giusta della Home anche dalle altre pagine, e gli avvisi non si raddoppiano più
-- 2026-12-23 (4) — La cartolina ha meno vignettatura: la foto resta viva sopra e sotto le scritte
+- 2026-12-23 (4) — La Home di Vetro dopo il primo giorno sul telefono: «CONDIZIONE: OTTIMA», la carta più corta, le righe dove fa male, «Chiedi a Myono» sopra, la luce curva, la barra più alta
+- 2026-12-23 (7) — La cartolina ha meno vignettatura: la foto resta viva sopra e sotto le scritte
 
 ### Mobile e integrazioni
 
@@ -64137,12 +64140,12 @@ apre), la condizione su una ghiera a sessanta tacche e il check-up; a destra la 
 **L'elenco dei muscoli si apre da «Muscoli» e toccando la sagoma** (*«Elenco dei muscoli deve apparire anche toccando la
 silouette»*): i tre gruppi più carichi con quando sono pronti, arrotondato alla mezz'ora, i dolori e la legenda. **Dentro la
 ghiera si muove un retino di punti** fra accento e dettaglio (Luca, su un video: *«colori che variano e sfumano in intensità,
-posizione»*): tre luci che si spostano intere sotto una maschera ferma, spente con «riduci movimento». Sotto: Passi, Sonno e
-Battito, «Myono dice» con la riga per rispondere, e le ultime tre osservazioni (*«anteprima ultime 2/3 osservazioni salvate»*).
+posizione»*), spento con «riduci movimento». Sotto: Passi, Sonno e Battito, «Myono dice» con la riga per rispondere, e le ultime tre osservazioni (*«anteprima ultime 2/3 osservazioni salvate»*).
 
 **Solo in Vetro, scelta di Luca** (*«Solo nel Misto»*): in Bento la sagoma non c'è e la lettura non si fa. In Vetro la Home fa dieci
 letture in più (sette dal 23/12), sulle ultime sessanta ore, e restano quelle con il doppio degli allenamenti (`TheHomeCountsItsQueriesIT`). Prove: `MuscleRecoveryTest`, `RecoveryFigureTest`, `ConditionDialTest`,
-`MuscleWorkTest`, `TheVetroHomeTest`, e `ASessionFindsItsActivityIT` per la query nuova.
+`MuscleWorkTest`, `TheVetroHomeTest`, e `ASessionFindsItsActivityIT` per la query nuova. **Dal 23/12 (4)** anche un dolore colora a
+righe il suo muscolo, la riga per chiedere sta sopra «Myono dice», e la luce sotto i puntini è una sola.
 
 ## 2026-12-22 (4) — «Attività recenti»: ogni riga ha la linea del battito o la sagoma dei muscoli
 
@@ -64271,7 +64274,134 @@ soglia della CI: zero; lo stesso Trivy sul jar di prima le vede tutte e due. Acc
 21.0.13.1, Tomcat 11.0.30, le 299 migrazioni da zero, lo schema convalidato da Hibernate 7.4.18, `/actuator/health` a 200. E sull'app
 con le librerie di prima, senza accesso, gli indirizzi protetti con la barra in fondo portano tutti a `/login`.
 
-## 2026-12-23 (4) — La cartolina ha meno vignettatura: la foto resta viva sopra e sotto le scritte
+## 2026-12-23 (4) — La Home di Vetro dopo il primo giorno sul telefono: «CONDIZIONE: OTTIMA», la carta più corta, le righe dove fa male, «Chiedi a Myono» sopra, la luce curva, la barra più alta
+
+Otto correzioni di Luca, dalle catture del suo telefono.
+
+**La condizione si scrive «CONDIZIONE: OTTIMA».** *«Diamo un aspetto più da sistema operativo. La condizione da ora in poi sarà scritta
+CONDIZIONE: e le fasce con colore corrispondente»*. Una riga sola in maiuscoletto, la parola nel colore della sua fascia, nei due
+stili. Prima era una frase con un puntino davanti, e in Vetro «Condizione» stava anche dentro l'anello. Le fasce restano le cinque del 03/10, con una parola sola
+ciascuna (proposte da Claude, **confermate da Luca il 23/12**):
+
+| Punteggio | Prima | Adesso |
+|---|---|---|
+| 80-100 | Pronto a spingere | Ottima, verde |
+| 60-79 | Buona condizione | Buona, azzurro |
+| 40-59 | Attenzione | Media, giallo |
+| 20-39 | Consigliato il riposo | Bassa, arancione |
+| 0-19 | Riposo assoluto | Critica, rosso |
+| nessun dato | Dati assenti | n/d, grigio |
+
+Una parola di nove lettere al massimo: di più, a 360 punti non ci sta (`TheConditionWordHasItsColourTest`). Il check-up parla allo stesso
+modo: «CHECK-UP» e sotto «FATTO 07:40» o «DA FARE».
+
+**La carta è più corta**: 372 punti invece di 468 (*«meno aria verticale tra loro e l'anello, così si accorcia tutta la scheda della
+condizione»*). La sagoma scende in proporzione e poggia in basso, così «Muscoli» non le copre la testa. Nell'elenco dei muscoli ogni
+dolore dice «dolore 4» e ogni infortunio «infortunio», quindi la legenda tiene solo «carico» e «recuperato».
+
+**Un dolore colora a righe il suo muscolo**, come un infortunio (*«Dolore al polpaccio, dovrebbero essere colorati con le righe, no?»*). Fino a
+oggi le righe erano del solo infortunio e il dolore era un pallino. Le righe vincono sui puntini dei DOMS e lo spazio fra una riga e
+l'altra è scuro: su un muscolo già carico, con l'accento arancione, il rosso da solo non si vedeva. Il ginocchio e le altre articolazioni
+non hanno un muscolo loro, e restano un pallino.
+
+**Un infortunio della clavicola ha il pallino sulla clavicola, e niente righe** (Luca, con la sua lussazione acromion-claveare segnata sul
+deltoide: *«dovrebbe esserci il pallino rosso sulla clavicola, non su spalla»*, *«il deltoide non deve essere tratteggiato»*). La zona
+dell'infortunio resta «spalla» per tutti i coach; cambia solo dove lo disegna la sagoma, e a dirlo è il nome (acromion, clavicola,
+claveare). Un problema sotto l'acromion è della spalla, e resta lì.
+
+**I polpacci si accendono interi anche davanti** (*«devono essere tutti illuminati anche da davanti, non solo da dietro»*). Nel disegno di
+fronte la fascia esterna della gamba è il tibiale e il fianco del polpaccio in un pezzo solo, ed era del solo tibiale: con i polpacci
+carichi o doloranti restava grigia. Adesso è di tutti e due, nell'uomo e nella donna, nel disegno piatto e in quello striato, quindi
+ovunque ci sia la sagoma. A farlo è `tools/muscle-shapes.py`, che dai due disegni di Luca riscrive il resto identico.
+
+**«Chiedi a Myono» sta sopra «Myono dice»**, solo in Vetro: in Bento resta sotto, come Luca l'aveva voluta il 15/12. Sta fuori dal riquadro
+del commento, così un commento che arriva da solo non cancella quello che si sta scrivendo.
+
+**La luce sotto i puntini è curva** (*«ha una riga dritta tra i colori, deve essere curvilinea che cambia durante il movimento. Più
+organica»*, *«qua ci sono dei tagli netti»*). La riga era la terza delle tre luci del 22/12, una banda inclinata dentro un cerchio che si
+spostava: il suo bordo tagliava i puntini. Adesso è un'immagine di 24 pixel per lato che lo schermo allarga, ridisegnata trenta volte al
+secondo (`dot-field.js`): il confine fra i due colori è una curva che cambia forma, e la luce finisce prima del bordo. Costa 0,2 millesimi
+di secondo a disegno, 2 su un telefono sei volte più lento; si ferma quando non si vede e con «riduci movimento». Vale anche per il «+».
+
+**La barra in basso è più alta** (*«Alza la barra dal fondo perché è troppo attaccata»*): sta sopra la zona sicura del telefono, 34 punti dal
+fondo su iPhone invece di 21, e almeno 16 dove una zona sicura non c'è (erano 8). Vale nei due stili, e sostituisce «alla stessa identica
+altezza» di Instagram del 02/11. Salgono con lei i Comandi Rapidi, «Ti ascolto» e la pillola del recupero.
+
+**Come è stato provato.** A 360, 390 e 430 punti, in cinque tavolozze, con il check-up fatto e da fare, con una seduta e di riposo, con uno
+e tre dolori, con l'elenco aperto e chiuso; e in Bento. Prove: `TheConditionWordHasItsColourTest` (era `TheConditionWordHasItsDotTest`),
+`TheLightUnderTheDotsTest`, `RecoveryFigureTest`, `MuscleRecoveryTest`, `EveryCoachKnowsTheInjuriesTest`, `TheMuscleMapIsLucasDrawingTest`,
+`TheBarShrinksWhenScrollingTest`, `TheVetroHomeTest`.
+
+## 2026-12-23 (5) — Galleria e File della fotocamera del pasto sono il campo del telefono, sotto al dito
+
+Luca, dall'app su iPhone, con i due bottoni cerchiati: *«Non funzionano più»*. L'inquadratura si apriva, Galleria e File non aprivano niente.
+
+**Cosa facevano.** Dal 10/12 un bottone passava il tocco a uno script, e lo script cliccava un campo dei file nascosto, di un pixel. Sul
+computer funziona, anche con un dito vero e simulando le due app; sull'iPhone no, e da qui l'iPhone non si può provare: **la causa precisa
+non è stata vista**. Si toglie quello che lo rendeva fragile, cioè il passaggio dallo script e il campo di un pixel.
+
+**Adesso** ogni bottone è il campo stesso, trasparente e grande quanto la tessera: il tocco arriva al telefono senza passare da noi, come
+nei referti e nella chat, da dove questo difetto non è mai stato segnalato. Il resto non cambia: il menu del telefono sopra l'inquadratura, le foto nel
+campo del pasto, la stima che parte da sola. Dove il telefono non lascia scrivere i file di un campo, la macchina fotografica resta al
+selettore di sempre invece di aprire un'inquadratura da cui non si esce con una foto.
+
+**E «Al massimo 4 foto per volta» si legge.** Con troppe foto la frase finiva dietro l'inquadratura, e sembrava che non fosse successo
+niente. Ora sta sopra, al posto di «Inquadra tutto il piatto».
+
+**Se torna a non aprirsi**, la prova da fare è chiudere l'app e riaprirla: se dopo funziona, è il telefono che crede ancora aperto un menu
+di prima, e la correzione è nell'app nativa, non nella pagina.
+
+**Come è stato provato.** Con un dito vero sull'icona e sulla scritta, nei due stili e simulando iPhone e Android: si apre ogni volta; con
+cinque foto si legge il rifiuto, con due il foglio si chiude e la stima parte. Prove: `TheMealCameraTest`, `EveryFileChooserHasItsMostTest`.
+
+## 2026-12-23 (6) — Le schede di palestra di un piano come le chiede l'atleta: la richiesta intera, le gambe di chi corre in due schede al più, nessun esercizio in due schede
+
+Luca, 23/12, con le catture della proposta di un piano di corsa e palestra: *«è così difficile fare delle schede decenti? Gambe ogni
+giorno per uno che fa anche corsa nel piano?»*. Aveva dettato: tre schede diverse e complete, per le gambe una volta gli stacchi e una
+volta il leg curl seduto, panca piana e inclinata alternate, un esercizio per l'addome all'inizio di ogni scheda, bicipiti con i manubri,
+alzate laterali ai cavi. Sono arrivate le gambe in tutte e tre, lat machine, pulley e plank uguali in ogni scheda, l'addome in fondo, e
+né i bicipiti né le alzate.
+
+**Perché.**
+- **La richiesta era tagliata.** 394 caratteri dettati in un riquadro da 300, che si fermava senza dirlo: l'addome in testa, i bicipiti e
+  le alzate non sono mai arrivati al coach.
+- **La regola la dicevamo noi.** Per chi corre il modulo chiedeva «almeno metà di ogni scheda» per le gambe, e non diceva in quante
+  schede.
+- **Le tre schede le scrivevano tre chiamate che non si vedono**, da un piano della settimana che diceva solo cosa allena ognuna: ognuna
+  sceglieva gli stessi esercizi. E che nel piano c'erano tre corse non lo sapeva nessuna.
+- **Il server non lo controllava**: guardava ogni scheda da sola.
+
+**Cosa cambia.**
+- **Il riquadro tiene 1.000 caratteri** (anche quello di «Nuovo piano», che ne teneva 400), e in ogni casella col microfono una dettatura
+  che non ci sta si ferma alle parole intere e lo dice, sotto alla casella. Nella tessera del pasto, piena nell'accento, la frase è
+  nell'inchiostro della tessera: in rosso non si leggeva.
+- **Gli esercizi della settimana si scelgono in un posto solo**: lo scheletro li dà a ogni scheda guardandole tutte, e ragiona a medio
+  come chi le scrive; ogni scheda riceve i suoi e vede quelli delle altre. Il coach sa quante volte a settimana l'atleta corre nel piano.
+- **Le parole sulla settimana hanno il loro posto nella risposta, e il server le tiene**: con cosa si apre ogni scheda (`opens`), la zona
+  che ha solo gli esercizi nominati (`closed`), quante volte un esercizio, o le gambe (`times`), schede tutte diverse (`different`).
+- **Chi fa anche corsa, trail, bici, Hyrox o OCR ha le gambe in al più due schede** (`GymCardCheck.MOST_LEG_CARDS`), quante che siano; le
+  altre sono parte alta e core. Non vale per chi chiede schede di sole gambe o dice lui quante volte.
+- **Nessun esercizio in due schede**, se ripeterlo non è lo scopo (il principiante, il rientro, un blocco di forza) o non l'ha chiesto
+  l'atleta. Quello che il coach lascia uguale lo cambia il server con uno vicino, stessi muscoli e stessi numeri: mai un buco.
+- Le due serie leggere del riscaldamento sono del primo fondamentale, non dell'addome che apre, e il fondamentale tiene le sue cinque serie.
+
+Con le stesse parole e lo stesso coach del 23/12, che ripete i suoi errori, adesso escono: **A** plank, stacco da terra, panca piana, pulley,
+lat machine, alzate laterali ai cavi; **B** mountain climber, panca inclinata, leg curl seduto, rematore con i manubri, trazioni assistite,
+curl con i manubri; **C** plank sulle mani, panca piana, rematore alla macchina, lat machine presa stretta.
+
+**Il prezzo**: qualche secondo di attesa in più. Lo scheletro di più schede passa da basso a medio, il livello a cui si scelgono gli
+esercizi dal 05/12, perché adesso li sceglie lui; per una scheda sola, che i suoi li sceglie dopo, resta basso.
+
+**Deliberatamente non fatto.**
+- **Il numero due è di Claude, non di Davide**: glielo si fa confermare. È una costante sola.
+- **Le schede già salvate restano come sono**: si rifanno da una proposta nuova.
+- **Un esercizio ripetuto non fa partire una chiamata da solo**: lo cambia il server, senza far aspettare.
+
+**Come è stato provato.** `TheCardsOfAWeekLiveTogetherTest` rifà la richiesta di quel giorno, parola per parola, con un coach finto che
+risponde come allora; `TheWeekOfTheCardsHoldsTest` tiene ogni regola da sola, vista rossa togliendola. Il modello di produzione da qui non
+si raggiunge: quello che è provato è che, anche se risponde male, le regole reggono. Le sue schede vere si guardano dopo il deploy.
+
+## 2026-12-23 (7) — La cartolina ha meno vignettatura: la foto resta viva sopra e sotto le scritte
 
 **Cosa c'era.** Luca, con due cartoline Racing e le foto di partenza accanto: *«La maschera sembra avere troppa vignettatura»*. I
 bui erano due, uno sopra all'altro: la vignettatura della maschera, che dall'08/10 (*«aumenta la vignettatura»*) partiva dal 28% del

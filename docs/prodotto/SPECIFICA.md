@@ -809,6 +809,11 @@ informativo senza vendor lock-in.
   > check-up lo tengono acceso, e si vedono i dolori e gli infortuni aperti. Si gira con un dito; l'elenco si apre da «Muscoli» o
   > toccando la sagoma. Sotto: Passi, Sonno e Battito, «Myono dice», le ultime tre osservazioni. In Bento la scheda è quella di prima
   > (`docs/DECISIONI.md`, 2026-12-22 (3)).
+  > **[v4.858] (2026-12-23)** **La condizione è una parola sola nel suo colore, e la carta di Vetro è più corta.** «CONDIZIONE: OTTIMA» da
+  > 80, «BUONA» da 60, «MEDIA» da 40, «BASSA» da 20, «CRITICA» sotto, «N/D» senza dati, nei due stili. In Vetro un dolore aperto colora a
+  > righe il suo muscolo come un infortunio (uno della clavicola è un pallino sulla clavicola), i polpacci si accendono interi anche di
+  > fronte, e «Chiedi a Myono» sta sopra «Myono dice». La barra in basso, nei due stili, sta sopra la zona sicura del telefono: 34 punti
+  > dal fondo su iPhone, almeno 16 dove non c'è (`docs/DECISIONI.md`, 2026-12-23 (4)).
   > **[v4.822] (2026-12-18)** **Nella Home i cartigli sono Oggi, Feed, Allenamenti, Piano, Alimentazione**: «Allenamenti» prima di
   > «Piano» (`docs/DECISIONI.md`, 2026-12-18 (8)).
   > **[v4.823] (2026-12-18)** **La cartolina di una palestra fatta in Myono può portare le sagome dei muscoli**, fronte e retro o una
@@ -932,7 +937,7 @@ informativo senza vendor lock-in.
 > perché. Il sonno detto nel check-up conta solo se il check-up è di oggi, e «Cosa ho guardato» dice il check-up di ieri «non
 > ancora fatto oggi» (o «non ancora fatto oggi; dal precedente: …» quando la sua fatica pesa ancora), non «in ordine»; la
 > fatica e l'indolenzimento del check-up valgono 48 ore come prima. **Con un dolore forte aperto la parola sotto l'anello non
-> è mai «Pronto a spingere»**: da 80 in su è «Buona condizione», con la sua frase e il suo consiglio (`docs/DECISIONI.md`,
+> è mai «Pronto a spingere»** (dalla [v4.858] «Ottima»): da 80 in su è «Buona condizione» (oggi «Buona»), con la sua frase e il suo consiglio (`docs/DECISIONI.md`,
 > 2026-12-01 (2)); quanto toglie il dolore lo dice la v4.663.
 
 > **[v4.299] (2026-10-29)** **La condizione fisica non è più il carico da solo**: al carico (la settimana meno la fatica dei
@@ -975,14 +980,14 @@ informativo senza vendor lock-in.
 > «Rallenta»: la fatica degli ultimi tre giorni, o la settimana oltre il solito. `docs/DECISIONI.md`,
 > 2026-10-02 (4).
 
-> **[v4.70] (2026-10-03)** **La parola sotto l'anello ha cinque fasce**, al posto delle quattro (Pronto da 75,
+> **[v4.70] (2026-10-03)** *(le parole sono quelle della [v4.858]; le fasce sono queste)* **La parola sotto l'anello ha cinque fasce**, al posto delle quattro (Pronto da 75,
 > Attenzione da 45 a 74, Rallenta sotto): da 80 «Pronto a spingere» (mai con un dolore forte aperto, [v4.661]), da 60 «Buona condizione», da 40 «Attenzione»,
 > da 20 «Consigliato il riposo», sotto 20 «Riposo assoluto». ~~«Riposato» e «Dati assenti» restano.~~ Il «?» le elenca,
 > e non dice più che il numero scende stando fermi. `docs/DECISIONI.md`, 2026-10-03.
 > **[v4.84] (2026-10-03)** **«Riposato» non c'è più**: una settimana senza allenamenti è la fascia del suo punteggio,
-> «Pronto a spingere» con un 100. Resta «Dati assenti» (`docs/DECISIONI.md`, 2026-10-03 (22)).
+> «Pronto a spingere» con un 100 (dalla [v4.858] «Ottima»). Resta «Dati assenti» («n/d») (`docs/DECISIONI.md`, 2026-10-03 (22)).
 >
-> **[v4.559] (2026-11-14)** **La parola si scrive com'è, con un puntino del colore della fascia**: non più in maiuscolo
+> **[v4.559] (2026-11-14)** *(sostituito dalla [v4.858]: il colore è sulla parola)* **La parola si scrive com'è, con un puntino del colore della fascia**: non più in maiuscolo
 > condensato, ma in minuscolo a 15 punti, centrata, con davanti un puntino verde («Pronto a spingere»), blu («Buona
 > condizione»), giallo («Attenzione»), arancio («Consigliato il riposo»), rosso («Riposo assoluto») o grigio («Dati
 > assenti»), uguale in ogni tavolozza; in Galassia il puntino si accende. Il «?» sta nell'angolo in alto a destra della
@@ -1920,6 +1925,11 @@ informativo senza vendor lock-in.
 > l'atleta aspetta (la schermata d'attesa del piano), si vedono sotto le settimane con le righe della scheda salvata, e il sì salva
 > quelle viste; corsa, trail, Hyrox e CrossFit hanno una scheda per tipo di seduta con i loro blocchi. Sopra, «Cosa ho capito» dal
 > riquadro (`docs/DECISIONI.md`, 2026-12-16 (10)).
+> **[v4.860] (2026-12-23)** **Le schede di palestra di un piano si guardano insieme**: per chi fa anche corsa, trail, bici, Hyrox o OCR le
+> gambe sono in al più due schede della settimana, nessun esercizio è in due schede se non è lo scopo o non l'ha chiesto l'atleta, e quello
+> che l'atleta dice della settimana vale - con cosa si apre ogni scheda, quante volte un esercizio, per una zona solo quelli che nomina.
+> «Ci sono esercizi che preferisci?» e il riquadro di «Nuovo piano» tengono 1.000 caratteri (300 e 400 fino ad allora), e una dettatura
+> che non ci sta lo dice (`docs/DECISIONI.md`, 2026-12-23 (6)).
 > **[v4.836] (2026-12-21)** **Un referto non toglie più una zona dalle schede di palestra, e gli esercizi chiesti ci sono anche
 > quando il coach non li legge**: una scheda non esce più «senza gambe finché non hai il via libera» (un via libera nell'app non c'è),
 > e «leg curl, adduzioni e abduzioni» scritti dall'atleta il server li riconosce da sé nel catalogo e li mette (`docs/DECISIONI.md`,
@@ -2197,7 +2207,7 @@ informativo senza vendor lock-in.
 > le ore (`docs/DECISIONI.md`, 2026-11-02 (19)).
   > **[v4.347] (2026-11-02)** Il bordino delle tre tessere delle azioni è nell'accento, non più nel colore di dettaglio, e la
 > barra si stringe subito, senza la partenza lenta di prima (`docs/DECISIONI.md`, 2026-11-02 (16)).
-> **[v4.346] (2026-11-02)** **La barra in basso all'altezza di quella di Instagram** (21 punti dal fondo su iPhone 17), **più
+> **[v4.346] (2026-11-02)** *(l'altezza è quella della [v4.858])* **La barra in basso all'altezza di quella di Instagram** (21 punti dal fondo su iPhone 17), **più
 > piccola scorrendo in giù e di nuovo intera scorrendo in su**; la barra delle azioni sono le sue tre tessere, con il bordino
 > nell'accento (dal [v4.347]) e senza sfondo. Sulla home niente titoli fuori dalle carte: «In programma» non c'è (dal [v4.365] è una carta), «Piano di allenamento»
 > sta dentro la sua carta, gli stacchi restano (`docs/DECISIONI.md`, 2026-11-02 (16)).
@@ -2526,6 +2536,10 @@ informativo senza vendor lock-in.
   > foto scelte del pasto. Galleria e File aprono il selettore del telefono; senza fotocamera (negata, o l'app Android di prima)
   > il foglio lo dice e restano loro. Il foglio del pasto di `/diet` resta al selettore. Sostituisce il menu del telefono al
   > tocco della macchina fotografica (`docs/DECISIONI.md`, 2026-12-07 (5)).
+  > **[v4.859] (2026-12-23)** **Galleria e File sono il campo del telefono sotto al dito**, non un bottone che lo apre da uno
+  > script: sull'iPhone non si aprivano più. Con più foto di quelle che il pasto prende, la frase si legge sull'inquadratura.
+  > Dove il telefono non lascia scrivere i file di un campo, la macchina fotografica resta al selettore (`docs/DECISIONI.md`,
+  > 2026-12-23 (5)).
   > **[v4.757] (2026-12-10)** **Il promemoria del piano si apre toccandolo**, con la V a destra: prima i piatti del pasto che
   > ricorda, uno per riga con la quantità, poi la riga «Il tuo piano di oggi» e sotto una riga per pasto del giorno di cui parla
   > (oggi, o domani dopo l'ultimo pasto, «Il tuo piano di domani»), la spunta quando l'ora è passata. Esce da «Dettagli
@@ -3255,9 +3269,9 @@ informativo senza vendor lock-in.
   > sparisce, e sotto alla cartolina compaiono «Rimetti «Numeri»» o «Rimetti «Titolo»» e «Rimetti tutto com'era». Le
   > cifre sono grandi come il titolo (80 su 1080), cifre, etichette e titolo del carattere pulito sono in Inter Tight (il
   > claim e il piede restano Poppins), e la vignettatura della maschera senza veli è più scura (angoli all'85%;
-  > al 50% da **[v4.858]**). `docs/DECISIONI.md`, 2026-10-08 (2).
-  > **[v4.858]** (2026-12-23) **Meno vignettatura**: il buio parte dal 42% del raggio e arriva al 50% negli angoli, e quello sotto la
-  > carta Racing è al 72% (era 82%). `docs/DECISIONI.md`, 2026-12-23 (4).
+  > al 50% da **[v4.861]**). `docs/DECISIONI.md`, 2026-10-08 (2).
+  > **[v4.861]** (2026-12-23) **Meno vignettatura**: il buio parte dal 42% del raggio e arriva al 50% negli angoli, e quello sotto la
+  > carta Racing è al 72% (era 82%). `docs/DECISIONI.md`, 2026-12-23 (7).
   > **[v4.207]** (2026-10-12) **Anche la foto si sposta e si ingrandisce**: un dito che parte fuori dalle scritte la sposta, due
   > la ingrandiscono o la stringono attorno al punto fra le dita (da metà a quattro volte la misura che riempie la cartolina);
   > dove non arriva resta il fondo scuro, sotto ai veli. Ne tiene sempre almeno un quarto di cartolina per lato. Non va nel

@@ -1244,7 +1244,8 @@
 */-->
 <span id="validation-messages" hidden
       th:attr="data-required=#{validation.required},
-               data-email=#{validation.email}"></span>
+               data-email=#{validation.email},
+               data-dictation-full=#{validation.dictationFull}"></span>
 
 <!--/*
   The confirmation asked before anything is deleted.
@@ -1314,5 +1315,6 @@
 <script th:src="@{/js/pieghe.js}" defer></script>
 <!--/* The tabs of the home (14/12): the tab without a new page, the edge swipe, the frame of the open part, the feed. */-->
 <script th:src="@{/js/home-tabs.js}" defer></script>
+<script th:src="@{/js/dot-field.js}" defer></script>
 </body>
 </html>

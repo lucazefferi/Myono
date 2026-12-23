@@ -55,6 +55,10 @@ class TheMissingCardsAreWrittenTest {
         when(book.create(any(), any())).thenReturn(new PlanBookService.Outcome(PLAN, null, null, 16, 0, 0));
     }
 
+    /** Nothing asked about the cards, and the two runs of the plan beside them, so the coach knows whose legs they are (23/12). */
+    private static final app.myono.dto.GymBrief RUNS_TOO = app.myono.dto.GymBrief.forAPlan(3)
+            .withBeside(List.of(new app.myono.dto.DisciplineMix.Part(app.myono.model.SportType.RUNNING, 2)));
+
     /** Corsa due volte e palestra tre, con le schede scelte dal modulo. */
     private RedirectAttributesModelMap send(String schede, List<String> ticked) {
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
@@ -68,12 +72,12 @@ class TheMissingCardsAreWrittenTest {
     @DisplayName("«Nuove, me le scrive Myono» con tre palestre: Myono ne scrive tre, e si attaccano al piano")
     void newOnesAreAllWritten() {
         List<UUID> written = List.of(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
-        when(builder.writeForAPlan(ATHLETE, 3, List.of(), null)).thenReturn(written);
+        when(builder.writeForAPlan(ATHLETE, 3, List.of(), RUNS_TOO)).thenReturn(written);
         when(book.attachMyonoCards(ATHLETE, PLAN, written)).thenReturn(Optional.of(new PlanCalendar.Written(24, 0, 0)));
 
         RedirectAttributesModelMap redirect = send("nuove", List.of(UUID.randomUUID().toString()));
 
-        verify(builder).writeForAPlan(ATHLETE, 3, List.of(), null);
+        verify(builder).writeForAPlan(ATHLETE, 3, List.of(), RUNS_TOO);
         verify(book).attachMyonoCards(ATHLETE, PLAN, written);
         assertThat(redirect.getFlashAttributes().get("writtenCount")).isEqualTo(24);
     }
@@ -85,7 +89,7 @@ class TheMissingCardsAreWrittenTest {
         send("mie", List.of(legs.toString()));
 
         // Accanto alla scheda spuntata: le due che mancano la completano (03/11, «hai Gambe → scrive una parte alta»).
-        verify(builder).writeForAPlan(ATHLETE, 2, List.of(legs), null);
+        verify(builder).writeForAPlan(ATHLETE, 2, List.of(legs), RUNS_TOO);
     }
 
     @Test
