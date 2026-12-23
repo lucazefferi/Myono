@@ -746,8 +746,9 @@ public class GymCardCheck {
 
     /**
      * The cards without the exercises another card has, after the coach was asked to change them: in their place the closest
-     * the athlete may do and no card has - the same movement counted the same way, then the same muscles, the same role, no
-     * harder. The coach's numbers stay, not the note, which was about the other. With nothing close the exercise stays.
+     * the athlete may do, that no card has and that can stay there - the same movement counted the same way, then the same
+     * muscles, the same role, no harder. The coach's numbers stay, not the note, which was about the other. With nothing close
+     * the exercise stays.
      */
     public Reading withoutRepeats(Reading reading, GymCatalogue.Allowed allowed) {
         Map<String, CatalogExercise> known = allowed.byId();
@@ -758,25 +759,29 @@ public class GymCardCheck {
             }
             CatalogExercise repeated = known.get(fault.id());
             Reading now = changed;
-            Optional<CatalogExercise> other = allowed.exercises().stream()
+            Line line = now.sheets().get(fault.card()).lines().get(fault.position());
+            changed = allowed.exercises().stream()
                     .filter(one -> one.pattern() == repeated.pattern() && one.dose() == repeated.dose()
-                            && one.technique() <= Math.max(2, repeated.technique())
-                            && !now.has(one.id()) && !now.unwanted().contains(one.id()))
-                    .min(Comparator.comparing((CatalogExercise one) -> one.technique() > repeated.technique())
+                            && one.technique() <= Math.max(2, repeated.technique()) && !now.has(one.id()))
+                    .sorted(Comparator.comparing((CatalogExercise one) -> one.technique() > repeated.technique())
                             .thenComparing(one -> !Set.copyOf(one.primaryMuscles())
                                     .equals(Set.copyOf(repeated.primaryMuscles())))
                             .thenComparing(one -> one.role() != repeated.role())
-                            .thenComparing(one -> one.unilateral() != repeated.unilateral()));
-            if (other.isEmpty()) {
-                log.info("Gym card: an exercise stays in two cards, nothing close to take its place: {}", fault.id());
-                continue;
-            }
-            Line line = now.sheets().get(fault.card()).lines().get(fault.position());
-            log.info("Gym card: an exercise of another card changed by the server: {} -> {}", fault.id(), other.get().id());
-            changed = now.with(fault.card(), fault.position(), new Line(other.get().id(), line.sets(), line.amount(),
-                    line.upTo(), line.rest(), null, line.effort()));
+                            .thenComparing(one -> one.unilateral() != repeated.unilateral()))
+                    .map(one -> now.with(fault.card(), fault.position(), new Line(one.id(), line.sets(), line.amount(),
+                            line.upTo(), line.rest(), null, line.effort())))
+                    .filter(next -> stays(next, allowed, fault.card(), fault.position()))
+                    .findFirst().orElse(now);
+            log.info("Gym card: an exercise of another card: {} -> {}", fault.id(),
+                    changed.sheets().get(fault.card()).lines().get(fault.position()).id());
         }
         return changed;
+    }
+
+    /** Whether the exercise at that place is still in the card when it is finished. */
+    private boolean stays(Reading reading, GymCatalogue.Allowed allowed, int card, int position) {
+        return faults(reading, allowed).stream()
+                .noneMatch(fault -> fault.card() == card && fault.position() == position && !fault.reason().mayStay());
     }
 
     /**
@@ -791,20 +796,21 @@ public class GymCardCheck {
         }
         Map<String, CatalogExercise> known = allowed.byId();
         Reading opened = reading;
-        for (int card = 0; card < reading.sheets().size(); card++) {
+        for (int one = 0; one < reading.sheets().size(); one++) {
+            int card = one;
             Reading now = opened;
-            List<Line> lines = now.sheets().get(card).lines();
-            Optional<Line> opener = lines.stream()
-                    .filter(line -> known.containsKey(line.id()) && trains(known.get(line.id()), opens)).findFirst()
-                    .or(() -> allowed.exercises().stream()
-                            .filter(one -> trains(one, opens) && one.technique() == 1 && !now.has(one.id())
-                                    && !now.unwanted().contains(one.id()))
-                            .findFirst().map(GymCardCheck::byTheServer));
-            if (opener.isPresent()) {
-                List<Line> ordered = new ArrayList<>(lines);
-                ordered.remove(opener.get());
-                ordered.add(0, opener.get());
-                opened = now.withLines(card, ordered);
+            List<Line> lines = new ArrayList<>(now.sheets().get(card).lines());
+            java.util.OptionalInt there = java.util.stream.IntStream.range(0, lines.size())
+                    .filter(at -> known.containsKey(lines.get(at).id()) && trains(known.get(lines.get(at).id()), opens)
+                            && stays(now, allowed, card, at)).findFirst();
+            if (there.isPresent()) {
+                lines.add(0, lines.remove(there.getAsInt()));
+                opened = now.withLines(card, lines);
+            } else {
+                opened = allowed.exercises().stream()
+                        .filter(exercise -> trains(exercise, opens) && exercise.technique() == 1 && !now.has(exercise.id()))
+                        .map(exercise -> now.withAdded(card, 0, byTheServer(exercise)))
+                        .filter(next -> stays(next, allowed, card, 0)).findFirst().orElse(now);
             }
         }
         return opened;
@@ -830,6 +836,8 @@ public class GymCardCheck {
                     ExerciseCatalog.ID.matcher(fault.id()).matches() ? fault.id() : "not an id");
         }
         boolean withDays = hasItsDays(reading, brief);
+        // The main lift is the first exercise, or the second under the one that opens the card.
+        int openers = reading.week().opens().isEmpty() ? 0 : 1;
         List<GymCard> cards = new ArrayList<>();
         for (int card = 0; card < reading.sheets().size(); card++) {
             Sheet sheet = reading.sheets().get(card);
@@ -855,7 +863,7 @@ public class GymCardCheck {
                 }
                 // Senza un numero di serie valgono tre; il coach ne scrive da 2 a 4, 5 sul principale (21/12). Quelli che
                 // l'atleta ha chiesto vincono (04/12).
-                int most = exercises.isEmpty() ? MAIN_MOST_SETS : MOST_SETS;
+                int most = exercises.size() <= openers ? MAIN_MOST_SETS : MOST_SETS;
                 int sets = reading.asked().sets(line.id(), line.sets() <= 0 ? DEFAULT_SETS
                         : Math.max(LEAST_SETS, Math.min(most, line.sets())));
                 int rest = reading.asked().rest(SetFields.onTheRestGrid(line.rest() > 0 ? line.rest() : DEFAULT_REST));

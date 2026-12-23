@@ -708,6 +708,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-21 (12) — Il metodo della guida lo sceglie Java, nel piano di corsa e nelle schede di palestra; la guida nella scheda di corsa
 - 2026-12-21 (14) — «Modifica» della scheda di palestra e i blocchi delle altre schede: le righe come in lettura, la presa per trascinare, e «Riordina» via
 - 2026-12-22 (3) — La Home di Vetro e la sagoma del recupero: i muscoli grandi tornano grigi in 48 ore, i piccoli in 36
+- 2026-12-23 (6) — Le schede di palestra di un piano come le chiede l'atleta: la richiesta intera, le gambe di chi corre in due schede al più, nessun esercizio in due schede
 
 ### Nutrizione, peso, check-up e salute
 
@@ -64269,3 +64270,48 @@ pulito. L'immagine costruita dal `Dockerfile` vero (la parte che va in produzion
 soglia della CI: zero; lo stesso Trivy sul jar di prima le vede tutte e due. Accesa con il profilo `prod` su un database vuoto: Java
 21.0.13.1, Tomcat 11.0.30, le 299 migrazioni da zero, lo schema convalidato da Hibernate 7.4.18, `/actuator/health` a 200. E sull'app
 con le librerie di prima, senza accesso, gli indirizzi protetti con la barra in fondo portano tutti a `/login`.
+
+## 2026-12-23 (6) — Le schede di palestra di un piano come le chiede l'atleta: la richiesta intera, le gambe di chi corre in due schede al più, nessun esercizio in due schede
+
+Luca, 23/12, con le catture della proposta di un piano di corsa e palestra: *«è così difficile fare delle schede decenti? Gambe ogni
+giorno per uno che fa anche corsa nel piano?»*. Aveva dettato: tre schede diverse e complete, per le gambe una volta gli stacchi e una
+volta il leg curl seduto, panca piana e inclinata alternate, un esercizio per l'addome all'inizio di ogni scheda, bicipiti con i manubri,
+alzate laterali ai cavi. Sono arrivate le gambe in tutte e tre, lat machine, pulley e plank uguali in ogni scheda, l'addome in fondo, e
+né i bicipiti né le alzate.
+
+**Perché.**
+- **La richiesta era tagliata.** 394 caratteri dettati in un riquadro da 300, che si fermava senza dirlo: l'addome in testa, i bicipiti e
+  le alzate non sono mai arrivati al coach.
+- **La regola la dicevamo noi.** Per chi corre il modulo chiedeva «almeno metà di ogni scheda» per le gambe, e non diceva in quante
+  schede.
+- **Le tre schede le scrivevano tre chiamate che non si vedono**, da un piano della settimana che diceva solo cosa allena ognuna: ognuna
+  sceglieva gli stessi esercizi. E che nel piano c'erano tre corse non lo sapeva nessuna.
+- **Il server non lo controllava**: guardava ogni scheda da sola.
+
+**Cosa cambia.**
+- **Il riquadro tiene 1.000 caratteri** (anche quello di «Nuovo piano», che ne teneva 400), e la dettatura che non ci sta lo dice.
+- **Gli esercizi della settimana si scelgono in un posto solo**: lo scheletro li dà a ogni scheda guardandole tutte, e ragiona a medio
+  come chi le scrive; ogni scheda riceve i suoi e vede quelli delle altre. Il coach sa quante volte a settimana l'atleta corre nel piano.
+- **Le parole sulla settimana hanno il loro posto nella risposta, e il server le tiene**: con cosa si apre ogni scheda (`opens`), la zona
+  che ha solo gli esercizi nominati (`closed`), quante volte un esercizio, o le gambe (`times`), schede tutte diverse (`different`).
+- **Chi fa anche corsa, trail, bici, Hyrox o OCR ha le gambe in al più due schede** (`GymCardCheck.MOST_LEG_CARDS`), quante che siano; le
+  altre sono parte alta e core. Non vale per chi chiede schede di sole gambe o dice lui quante volte.
+- **Nessun esercizio in due schede**, se ripeterlo non è lo scopo (il principiante, il rientro, un blocco di forza) o non l'ha chiesto
+  l'atleta. Quello che il coach lascia uguale lo cambia il server con uno vicino, stessi muscoli e stessi numeri: mai un buco.
+- Le due serie leggere del riscaldamento sono del primo fondamentale, non dell'addome che apre, e il fondamentale tiene le sue cinque serie.
+
+Con le stesse parole e lo stesso coach del 23/12, che ripete i suoi errori, adesso escono: **A** plank, stacco da terra, panca piana, pulley,
+lat machine, alzate laterali ai cavi; **B** mountain climber, panca inclinata, leg curl seduto, rematore con i manubri, trazioni assistite,
+curl con i manubri; **C** plank sulle mani, panca piana, rematore alla macchina, lat machine presa stretta.
+
+**Il prezzo**: qualche secondo di attesa in più. Lo scheletro di più schede passa da basso a medio, il livello a cui si scelgono gli
+esercizi dal 05/12, perché adesso li sceglie lui; per una scheda sola, che i suoi li sceglie dopo, resta basso.
+
+**Deliberatamente non fatto.**
+- **Il numero due è di Claude, non di Davide**: glielo si fa confermare. È una costante sola.
+- **Le schede già salvate restano come sono**: si rifanno da una proposta nuova.
+- **Un esercizio ripetuto non fa partire una chiamata da solo**: lo cambia il server, senza far aspettare.
+
+**Come è stato provato.** `TheCardsOfAWeekLiveTogetherTest` rifà la richiesta di quel giorno, parola per parola, con un coach finto che
+risponde come allora; `TheWeekOfTheCardsHoldsTest` tiene ogni regola da sola, vista rossa togliendola. Il modello di produzione da qui non
+si raggiunge: quello che è provato è che, anche se risponde male, le regole reggono. Le sue schede vere si guardano dopo il deploy.

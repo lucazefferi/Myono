@@ -1920,6 +1920,11 @@ informativo senza vendor lock-in.
 > l'atleta aspetta (la schermata d'attesa del piano), si vedono sotto le settimane con le righe della scheda salvata, e il sì salva
 > quelle viste; corsa, trail, Hyrox e CrossFit hanno una scheda per tipo di seduta con i loro blocchi. Sopra, «Cosa ho capito» dal
 > riquadro (`docs/DECISIONI.md`, 2026-12-16 (10)).
+> **[v4.860] (2026-12-23)** **Le schede di palestra di un piano si guardano insieme**: per chi fa anche corsa, trail, bici, Hyrox o OCR le
+> gambe sono in al più due schede della settimana, nessun esercizio è in due schede se non è lo scopo o non l'ha chiesto l'atleta, e quello
+> che l'atleta dice della settimana vale - con cosa si apre ogni scheda, quante volte un esercizio, per una zona solo quelli che nomina.
+> «Ci sono esercizi che preferisci?» e il riquadro di «Nuovo piano» tengono 1.000 caratteri (300 e 400 fino ad allora), e una dettatura
+> che non ci sta lo dice (`docs/DECISIONI.md`, 2026-12-23 (6)).
 > **[v4.836] (2026-12-21)** **Un referto non toglie più una zona dalle schede di palestra, e gli esercizi chiesti ci sono anche
 > quando il coach non li legge**: una scheda non esce più «senza gambe finché non hai il via libera» (un via libera nell'app non c'è),
 > e «leg curl, adduzioni e abduzioni» scritti dall'atleta il server li riconosce da sé nel catalogo e li mette (`docs/DECISIONI.md`,
