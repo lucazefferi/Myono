@@ -64116,7 +64116,7 @@ gradualmente col recupero il colore torna verso il grigio che indica muscolo san
   rosso, un infortunio un pallino rosso con la zona tratteggiata: sono quelli aperti che leggono anche i coach
   (`OpenInjuries.hurting`).
 
-**La corsa e gli altri sport: numeri scelti da Claude, da confermare con Davide.** Non hanno serie, quindi si stimano dai minuti
+**La corsa e gli altri sport: numeri scelti da Claude, confermati da Davide** (Luca, 23/12). Non hanno serie, quindi si stimano dai minuti
 (`MuscleRecovery.estimated`) e si dividono fra i gruppi che lo sport allena (`MuscleWork.worked`):
 
 | Sport | Una serie ogni | Dove |
