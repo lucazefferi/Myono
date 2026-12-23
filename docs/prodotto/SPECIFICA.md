@@ -813,6 +813,9 @@ informativo senza vendor lock-in.
   > destra, accanto a «Dettagli» (fino al 23/12 «Muscoli»: l'elenco dice anche dolori e infortuni), il comando «3D» mette al suo posto lo stesso corpo in tre dimensioni, che si gira con un dito, con gli stessi colori e gli stessi
   > segni; il comando diventa «2D» e riporta alla sagoma piatta. Un tocco sul corpo apre l'elenco dei muscoli. La scelta non si
   > ricorda. Dove il telefono non sa disegnarlo resta la sagoma piatta, senza il comando (`docs/DECISIONI.md`, 2026-12-23 (12)).
+  > **[v4.867] (2026-12-23)** **Il corpo in 3D segue il dito finché non si stacca, e si ferma con lui**: un primo movimento di lato
+  > è una rotazione e la pagina sotto resta ferma, uno in su o in giù scorre la pagina. Niente spinta dopo il rilascio e niente
+  > battito al tocco (Luca, dall'iPhone: girava solo per un attimo). `docs/DECISIONI.md`, 2026-12-23 (12).
   > **[v4.858] (2026-12-23)** **La condizione è una parola sola nel suo colore, e la carta di Vetro è più corta.** «CONDIZIONE: OTTIMA» da
   > 80, «BUONA» da 60, «MEDIA» da 40, «BASSA» da 20, «CRITICA» sotto, «N/D» senza dati, nei due stili. In Vetro un dolore aperto colora a
   > righe il suo muscolo come un infortunio (uno della clavicola è un pallino sulla clavicola), i polpacci si accendono interi anche di
@@ -3263,6 +3266,15 @@ informativo senza vendor lock-in.
   > **[v4.811] (2026-12-16)** **Il giorno prima a tessere piccole non c'è più**: la carta è l'elenco delle ultime quindici
   > attività, cinque per pagina, ogni attività una riga chiusa che si apre con le sue caselle e «Apri l'allenamento ›»; in
   > fondo «Storico» e «Record» al posto di «Tutti gli allenamenti». `docs/DECISIONI.md`, 2026-12-16 (14).
+  >
+  > **[v4.868] (2026-12-23)** **«Myono dice» sull'ultimo allenamento si vede a riga aperta**, sotto le sue caselle, e non più
+  > sotto la riga chiusa (Luca: *«Deve apparire solo quando aperto la scheda non fisso»*). `docs/DECISIONI.md`, 2026-12-23 (13).
+  > **[v4.869] (2026-12-23)** **Uno scheletro delle schede di palestra senza le schede chieste si richiede una volta**, dicendo
+  > quante ne aveva: sette sedute full body finivano in «scheda non utilizzabile». `docs/DECISIONI.md`, 2026-12-23 (14).
+  > **[v4.870] (2026-12-23)** **I secondi del passo in «Nuovo piano» vanno da 0 a 59**: «Avanti» si ferma con la frase, e il
+  > server non legge più 5:90 come 6:30. `docs/DECISIONI.md`, 2026-12-23 (15).
+  > **[v4.871] (2026-12-23)** **Il tocco su un giorno della settimana, dalla scheda «Piano» della Home, non riporta più alla prima
+  > scheda**: il radio del giorno è nascosto dove sta, non a `-9999px`. `docs/DECISIONI.md`, 2026-12-23 (16).
 - **[v3.12] (2026-09-23) Il menu laterale ha in testata la foto del profilo e il nome** (solo il
   primo, al posto di «MENU»), con l'iniziale quando la foto non c'è; la foto si carica solo quando
   il menu si apre. Le voci di primo livello hanno la loro icona, bianca o nera secondo il tema.

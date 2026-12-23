@@ -9943,7 +9943,8 @@ window.myonoDito = (function () {
   // E le icone della barra in basso (04/11, Luca: «le icone devono rimanere immobili col tocco normale»): salgono solo col
   // dito tenuto, nel gesto della barra. Il «+» batte ancora.
   // Nor the veil of the quick commands (22/12): a label as wide as the screen, and it would beat whole.
-  var NEVER_MOVES = '.menu-panel, .bottom-bar > .bar-icon, .actions-scrim';
+  // Nor the body in 3D (23/12, Luca: «Quell'animazione va tolta»): it shrank under the finger that turns it.
+  var NEVER_MOVES = '.menu-panel, .bottom-bar > .bar-icon, .actions-scrim, .recovery-3d';
   var CLASSES = ['is-tapped', 'is-tapped-icon', 'is-tapped-card'];
   var ICON = 'svg, .ico, .session-detail-mark, .box-ask-icon, .record-ico, '
       + '.event-row-edit, .memory-row-edit';

@@ -57,6 +57,25 @@ class PaceIsTwoBoxesTest {
                 .isNull();
     }
 
+    /** A tester, 23/12, with «5:90» and «5:99» in the boxes: «Nei secondi mi fa mettere un valore maggiore di 59». */
+    @Test
+    @DisplayName("sessanta secondi e più non sono un passo: «Avanti» si ferma, e il server non lo legge come 6:30")
+    void sixtySecondsAreNotATime() throws java.io.IOException {
+        assertThat(ProgrammeController.pace(5, 90)).as("era 390 secondi, cioè 6:30").isNull();
+        assertThat(ProgrammeController.pace(5, 60)).isNull();
+        assertThat(ProgrammeController.pace(5, 59)).isEqualTo((short) 359);
+
+        String page = java.nio.file.Files.readString(PAGE, java.nio.charset.StandardCharsets.UTF_8);
+        for (String box : java.util.List.of("plan-pace-sec", "plan-pace-five-sec")) {
+            int at = page.indexOf("id=\"" + box + "\"");
+            assertThat(page.substring(at, page.indexOf('>', page.indexOf("data-plan-said", at)))).as(box)
+                    .contains("data-plan-check=\"seconds\"").contains("data-plan-said=#{programme.setup.pace.sec.most}");
+        }
+        assertThat(java.nio.file.Files.readString(Path.of("src/main/resources/static/js/plan-new.js"),
+                java.nio.charset.StandardCharsets.UTF_8))
+                .contains("if (kind === 'seconds') {").contains("parseInt(value, 10) > 59");
+    }
+
     /**
      * Un passo di venti minuti al chilometro o di trenta secondi non è un atleta che si prepara a
      * una gara: è un dito scivolato. Il ripiego del generatore è più onesto di dodici settimane

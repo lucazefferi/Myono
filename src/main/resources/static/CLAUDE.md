@@ -532,8 +532,11 @@ libreria**: WebGL 2 scritto a mano, perché la CSP non apre a una rete di distri
 anatomia**: cosa si colora lo scrive il server negli `<i>` di `.recovery-3d`, e quali celle sono un muscolo e dove sta un posto lo
 dice l'intestazione del file (`tools/body-3d.py`). Un muscolo o un posto nuovo si aggiunge nello strumento e si rigenerano i due
 file, con un nome nuovo se cambia la versione del modello. Si ridisegna solo mentre si muove, una tela alla volta, e dove WebGL 2 o
-il file mancano il comando sparisce e resta la sagoma piatta. Il dito di lato lo gira (`touch-action: pan-y` sulla tela), e il
-clic dopo un trascinamento si ferma, o aprirebbe l'elenco (`TheRecoveryIn3dTest`).
+il file mancano il comando sparisce e resta la sagoma piatta. **Il dito si segue con gli eventi del tocco, non del
+puntatore** (23/12): su iPhone il puntatore si perde appena la pagina prova a scorrere, e il corpo girava per un attimo. Il primo
+movimento di lato è una rotazione, e da lì `preventDefault` tiene ferma la pagina finché il dito non si stacca; staccato, il corpo
+si ferma, senza spinta. Il clic dopo un trascinamento si ferma, o aprirebbe l'elenco, e la tela non batte al tocco
+(`NEVER_MOVES`; `TheRecoveryIn3dTest`).
 
 **«Nuovo piano» ha uno script suo, `plan-new.js`** (30/11), con i nomi in inglese: il modulo di prima in `app.js` è tolto. Una
 pagina sola, non una delle tre della barra: si carica intera. I passi, le parti da spegnere, le tessere che stanno da sole, le

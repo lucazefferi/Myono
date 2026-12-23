@@ -246,7 +246,7 @@
     gl.depthFunc(gl.LEQUAL);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
-    var scene = { stage: stage, canvas: canvas, gl: gl, angle: -.6, speed: 0, target: 0, held: null, moved: 0, asked: false };
+    var scene = { stage: stage, canvas: canvas, gl: gl, angle: -.6, target: 0, held: null, touch: null, moved: 0, asked: false };
     scene.paint = function () { paint(); ask(); };
     var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (still) scene.angle = 0;
@@ -292,18 +292,15 @@
       requestAnimationFrame(step);
     }
 
-    // It comes to face you by itself, then keeps a little of the finger's push and stops.
+    // It comes to face you by itself; after that it turns with the finger and stops with it.
     function step() {
       if (scene.target !== null) {
         var gap = scene.target - scene.angle;
         scene.angle = Math.abs(gap) < .004 ? scene.target : scene.angle + gap * .14;
         if (scene.angle === scene.target) scene.target = null;
-      } else if (!scene.held) {
-        scene.angle += scene.speed;
-        scene.speed *= .92;
       }
       draw();
-      if (scene.target !== null || (!scene.held && Math.abs(scene.speed) > .0008)) ask();
+      if (scene.target !== null) ask();
     }
 
     function fit() {
@@ -316,28 +313,70 @@
       ask();
     }
 
-    canvas.addEventListener('pointerdown', function (event) {
-      scene.held = event.pointerId;
-      scene.x = event.clientX;
+    function hold(x) {
+      scene.x = x;
       scene.moved = 0;
-      scene.speed = 0;
       scene.target = null;
+    }
+
+    function turn(x) {
+      var by = x - scene.x;
+      scene.x = x;
+      scene.moved += Math.abs(by);
+      scene.angle += by * .011;
+      ask();
+    }
+
+    function touchOf(event) {
+      for (var i = 0; i < event.changedTouches.length; i++) {
+        if (event.changedTouches[i].identifier === scene.touch) return event.changedTouches[i];
+      }
+      return null;
+    }
+
+    /*
+     * A finger is followed with touch events, from the first move to the lift (23/12, Luca's recording on the iPhone: the body
+     * turned for a moment and let go). The likely cause, not measured on a phone: with pointer events WebKit takes the
+     * gesture back for the page's scroll and sends pointercancel. A first move to the side is a turn, and preventDefault from
+     * that move on keeps the page still under it; a first move up or down is the page's, and the body does not turn.
+     */
+    canvas.addEventListener('touchstart', function (event) {
+      if (scene.touch !== null || event.changedTouches.length !== 1) return;
+      var touch = event.changedTouches[0];
+      scene.touch = touch.identifier;
+      scene.y = touch.clientY;
+      scene.turning = null;
+      hold(touch.clientX);
+    }, { passive: true });
+    canvas.addEventListener('touchmove', function (event) {
+      var touch = touchOf(event);
+      if (!touch) return;
+      if (scene.turning === null) {
+        scene.turning = Math.abs(touch.clientY - scene.y) <= Math.abs(touch.clientX - scene.x) * 1.5;
+      }
+      if (!scene.turning) return;
+      if (event.cancelable) event.preventDefault();
+      turn(touch.clientX);
+    }, { passive: false });
+    ['touchend', 'touchcancel'].forEach(function (name) {
+      canvas.addEventListener(name, function (event) {
+        if (touchOf(event)) scene.touch = null;
+      }, { passive: true });
+    });
+
+    // The mouse, and a pen: a finger's pointer events are left to the touch events above.
+    canvas.addEventListener('pointerdown', function (event) {
+      if (event.pointerType === 'touch') return;
+      scene.held = event.pointerId;
+      hold(event.clientX);
       canvas.setPointerCapture(event.pointerId);
     });
     canvas.addEventListener('pointermove', function (event) {
-      if (scene.held !== event.pointerId) return;
-      var by = event.clientX - scene.x;
-      scene.x = event.clientX;
-      scene.moved += Math.abs(by);
-      scene.speed = still ? 0 : by * .011;
-      scene.angle += by * .011;
-      ask();
+      if (scene.held === event.pointerId) turn(event.clientX);
     });
     ['pointerup', 'pointercancel'].forEach(function (name) {
       canvas.addEventListener(name, function (event) {
-        if (scene.held !== event.pointerId) return;
-        scene.held = null;
-        ask();
+        if (scene.held === event.pointerId) scene.held = null;
       });
     });
     // The click that ends a turn is not a tap: it would open the list of the muscles.

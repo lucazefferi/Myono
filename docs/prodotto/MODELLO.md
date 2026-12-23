@@ -1503,7 +1503,9 @@ trattenerlo (`SafeRewrite` qui non c'è, come non c'era): la pagina dice di ripr
 
 **E le schede di una settimana si controllano insieme** (23/12, Luca: *«Gambe ogni giorno per uno che fa anche corsa nel piano?»*;
 `GymCardCheck`, `docs/DECISIONI.md` 2026-12-23 (6)). Più schede le scrivono chiamate che non si vedono, quindi gli esercizi di ognuna li
-sceglie lo scheletro, guardandole tutte. Il modello dice anche cosa ha letto della settimana, e il server lo tiene:
+sceglie lo scheletro, guardandole tutte. **Uno scheletro che non ha esattamente le schede chieste si richiede una volta**, dicendo
+quante ne aveva (23/12, sette sedute full body finite in «scheda non utilizzabile»; `docs/DECISIONI.md` 2026-12-23 (14)); alla
+seconda la proposta si ferma con la frase di sempre. Il modello dice anche cosa ha letto della settimana, e il server lo tiene:
 
 | Campo | Cosa vuol dire | Cosa fa il server |
 |---|---|---|

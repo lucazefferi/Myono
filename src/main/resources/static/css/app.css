@@ -10276,9 +10276,11 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
    "+" e non "~": sono tutti fratelli qui dentro, e "~" prende ogni fratello successivo - aprirne uno
    aprirebbe anche tutti quelli dopo di lui. E' lo stesso inciampo evitato sui pannelli di /planned.
 
-   Il radio e' fuori schermo e non "hidden": hidden lo toglierebbe dall'ordine di tabulazione, e con
-   lui il solo modo di aprire un giorno da tastiera. */
-.week-plan-toggle { position: absolute; left: -9999px; }
+   The radio is invisible and not "hidden": hidden would take it out of the tab order, the only way to open a day from the
+   keyboard. And it is hidden where it stands, not parked off to the left (23/12, a tester: «Quando clicco i giorni mi riporta
+   alla home»): the tap focuses it, the browser scrolls a focused field into view, and at -9999px that was the first part of
+   the home's carousel. */
+.week-plan-toggle { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
 /* Il giorno e' un contenitore di carte, una per disciplina, e lo apre il radio (Luca, 29/09); la carta e' una carta. */
 .week-plan-day { display: none; }
 /* Fra una carta e l'altra dello stesso giorno lo stesso passo che fra le sezioni, e la prima non aggiunge il margine
@@ -17778,6 +17780,9 @@ button.plan-create-remove-exercise.badge-delete {
 .recent-fold[open] > summary .last-session-mini-time { display: none; }
 .recent-fold > .last-session-block { border-top: 0; border-radius: 0 0 16px 16px; }
 .recent-row > .box-comment.is-empty { display: none; }
+/* The coach on the newest workout shows with its row open (23/12, Luca: «Deve apparire solo quando aperto la scheda non
+   fisso»): closed, the list is five small cards and nothing between them. */
+.recent-fold:not([open]) ~ .box-comment { display: none; }
 .recent-pager a.is-edge { opacity: .35; cursor: default; }
 .recent-fold > .last-session-block > .record-tile.last-session-row > .record-open > :not(.recent-open-label) { display: none; }
 .recent-open-label { display: none; }
@@ -25293,6 +25298,7 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 /* The body in 3D (23/12) takes the place of the flat one and as much of the card, so turning it on moves nothing. A finger
    across it turns the body, and up or down still scrolls the page. */
 .recovery-3d { display: none; height: 300px; touch-action: pan-y; cursor: grab; }
+.recovery-3d canvas { touch-action: pan-y; }
 .recovery-3d > canvas { display: block; width: 100%; height: 100%; }
 .recovery[data-view="3d"] .recovery-3d { display: block; }
 .recovery[data-view="3d"] .recovery-figures,

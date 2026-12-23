@@ -165,6 +165,21 @@ class DashboardShapeTest {
                 .contains("@{/sessions}").contains("@{/storico/record}");
     }
 
+    /** Luca, 23/12, with the box circled under a closed row: «Deve apparire solo quando aperto la scheda non fisso». */
+    @Test
+    @DisplayName("the coach on the newest workout shows with its row open, and not under a closed one")
+    void theCoachOnTheNewestWorkoutShowsWithItsRowOpen() throws IOException {
+        String fragment = read(LAST_SESSION);
+        int fold = fragment.indexOf("<details class=\"recent-fold\"\n");
+        int box = fragment.indexOf("box-comment :: forBox('LAST_SESSION')", fold);
+        assertThat(fold).isPositive();
+        assertThat(fragment.substring(fold, box)).as("the box follows its fold, in the same row")
+                .contains("</details>").doesNotContain("</li>");
+
+        assertThat(Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8))
+                .contains("\n.recent-fold:not([open]) ~ .box-comment { display: none; }");
+    }
+
     private static int count(String haystack, String needle) {
         int found = 0;
         for (int at = haystack.indexOf(needle); at >= 0; at = haystack.indexOf(needle, at + 1)) {

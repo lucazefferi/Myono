@@ -332,9 +332,15 @@ public class ProgrammeController {
      * <p>Fuori scala vale come non detto: un passo di venti minuti al chilometro o di trenta secondi
      * non è un atleta che si prepara a una gara, è un dito scivolato, e il ripiego del generatore è
      * più onesto di un programma costruito su quel numero.
+     *
+     * <p>Sixty seconds and more are off the scale too (23/12, a tester's «5:90»): it was read as 6:30 and the plan was
+     * written on it without a word. The page stops «Avanti» on it; here it is not a pace.
      */
     static Short pace(Integer minutes, Integer seconds) {
         if (minutes == null && seconds == null) {
+            return null;
+        }
+        if (seconds != null && (seconds < 0 || seconds > 59)) {
             return null;
         }
         int total = (minutes == null ? 0 : minutes) * 60 + (seconds == null ? 0 : seconds);
