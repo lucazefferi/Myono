@@ -255,6 +255,34 @@ class AnInjuryIsReadForHowOftenToAskTest {
     }
 
     @Test
+    @DisplayName("la zona che la chat o un referto gli hanno già dato arriva al coach, e uno senza zona non la inventa")
+    void theZoneAlreadyRecordedIsSaid() {
+        AthleteInjury located = stored("Distorsione", null);
+        located.locate(BodyArea.KNEE, BodyArea.Side.LEFT);
+        AthleteInjury bare = stored("Frattura tre costole dx", null);
+        String reply = "{\"days\":28,\"nature\":\"SIMPLE_FRACTURE\",\"place\":\"KNEE\",\"side\":\"LEFT\"}";
+        theModelAnswers(reply);
+        // A chain of its own, to read what is said: a deep stub gives another mock to whoever asks again.
+        ChatClient client = mock(ChatClient.class);
+        ChatClient.ChatClientRequestSpec request = mock(ChatClient.ChatClientRequestSpec.class, Answers.RETURNS_DEEP_STUBS);
+        when(client.prompt()).thenReturn(request);
+        when(request.options(any(org.springframework.ai.chat.prompt.ChatOptions.Builder.class))).thenReturn(request);
+        when(request.system(anyString())).thenReturn(request);
+        when(request.user(anyString())).thenReturn(request);
+        when(request.call().chatResponse()).thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage(reply)))));
+        when(coach.withoutTools()).thenReturn(Optional.of(client));
+
+        reader.read(ATHLETE, located.getId());
+        reader.read(ATHLETE, bare.getId());
+
+        org.mockito.ArgumentCaptor<String> said = org.mockito.ArgumentCaptor.forClass(String.class);
+        verify(request, times(2)).user(said.capture());
+        assertThat(said.getAllValues().get(0)).contains("\"Distorsione\"").endsWith("\nALREADY RECORDED ON: KNEE, LEFT");
+        assertThat(said.getAllValues().get(1)).contains("Frattura tre costole dx").doesNotContain("ALREADY RECORDED");
+        assertThat(InjuryCadenceReader.INSTRUCTIONS).contains("ALREADY RECORDED ON");
+    }
+
+    @Test
     @DisplayName("un infortunio letto prima del 23/12, senza il posto, si rilegge una volta")
     void aReadingWithoutAPlaceIsReadAgain() {
         AthleteInjury before = stored("Frattura tre costole dx", null);
