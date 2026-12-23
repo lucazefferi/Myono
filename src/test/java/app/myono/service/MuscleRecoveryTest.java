@@ -26,7 +26,6 @@ import app.myono.model.SportType;
 import app.myono.model.WorkoutSession;
 import app.myono.repository.ActivityRepository;
 import app.myono.repository.ActivitySourceRepository;
-import app.myono.repository.DomsRepository;
 import app.myono.repository.PlannedSessionRepository;
 import app.myono.repository.WorkoutSessionRepository;
 
@@ -136,11 +135,12 @@ class MuscleRecoveryTest {
     private final ActivitySourceRepository sources = mock(ActivitySourceRepository.class);
     private final WorkoutSessionRepository sessions = mock(WorkoutSessionRepository.class);
     private final PlannedSessionRepository planned = mock(PlannedSessionRepository.class);
-    private final DomsRepository doms = mock(DomsRepository.class);
+    private final DailyCheckInService checkIns = mock(DailyCheckInService.class);
+    private final OnePageReads page = OnePageReads.of(ATHLETE, mock(WeekAvailabilityService.class), checkIns);
     private final MuscleWork work = mock(MuscleWork.class);
     private final OpenInjuries injuries = mock(OpenInjuries.class);
     private final NamedSports named = mock(NamedSports.class);
-    private final MuscleRecovery recovery = new MuscleRecovery(activities, sources, sessions, planned, doms, work, injuries, named);
+    private final MuscleRecovery recovery = new MuscleRecovery(activities, sources, sessions, planned, work, injuries, named);
 
     private static Activity workout(String sport, int endedHoursAgo, int minutes) {
         Activity activity = new Activity(UUID.randomUUID(), ATHLETE,
@@ -149,9 +149,13 @@ class MuscleRecoveryTest {
         return activity;
     }
 
+    private RecoveryFigure silhouette(boolean female) {
+        return recovery.of(ATHLETE, female, TODAY, NOW, List.of(), page);
+    }
+
     private void done(Activity... all) {
         when(activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(eq(ATHLETE), any(), any())).thenReturn(List.of(all));
-        when(doms.openFor(ATHLETE)).thenReturn(List.of());
+        when(checkIns.doms(ATHLETE)).thenReturn(List.of());
     }
 
     @Test
@@ -167,7 +171,7 @@ class MuscleRecoveryTest {
         when(sessions.findByUserIdAndIdIn(eq(ATHLETE), anyCollection())).thenReturn(List.of(log));
         when(work.sets(log)).thenReturn(Map.of(Muscle.CHEST, 8.0));
 
-        RecoveryFigure figure = recovery.of(ATHLETE, true, TODAY, NOW);
+        RecoveryFigure figure = silhouette(true);
         assertThat(figure.female()).isTrue();
         assertThat(share(figure, Muscle.CHEST)).as("otto serie, a metà del recupero").isCloseTo(.4, within(.001));
         assertThat(share(figure, Muscle.CALVES)).as("quaranta minuti facili").isCloseTo(.14, within(.001));
@@ -176,7 +180,7 @@ class MuscleRecoveryTest {
         when(hard.getHard()).thenReturn(true);
         when(hard.getDoneActivityId()).thenReturn(run.getId());
         when(planned.findByUserIdAndDoneActivityIdIn(eq(ATHLETE), anyCollection())).thenReturn(List.of(hard));
-        assertThat(share(recovery.of(ATHLETE, true, TODAY, NOW), Muscle.CALVES)).as("le ripetute").isCloseTo(.21, within(.001));
+        assertThat(share(silhouette(true), Muscle.CALVES)).as("le ripetute").isCloseTo(.21, within(.001));
     }
 
     /** The first version asked an empty map for the session of a workout that has none, and the whole home was an error. */
@@ -186,17 +190,17 @@ class MuscleRecoveryTest {
         Activity hike = workout("HIKING", 1, 180);
         hike.setElevationGainMeters(new BigDecimal("900"));
         done(hike);
-        assertThat(recovery.of(ATHLETE, false, TODAY, NOW).loads().get(0).muscle()).isEqualTo(Muscle.QUADRICEPS);
+        assertThat(silhouette(false).loads().get(0).muscle()).isEqualTo(Muscle.QUADRICEPS);
     }
 
     @Test
     @DisplayName("dolori e infortuni sono quelli che leggono tutti i coach")
     void thePainsEveryCoachReads() {
         done();
-        when(injuries.hurting(ATHLETE, TODAY)).thenReturn(List.of(
+        when(injuries.hurting(ATHLETE, TODAY, List.of(), page)).thenReturn(List.of(
                 new OpenInjuries.Hurt(app.myono.model.BodyArea.SHOULDER, app.myono.model.BodyArea.Side.RIGHT, 3, false),
                 new OpenInjuries.Hurt(app.myono.model.BodyArea.ANKLE_FOOT, app.myono.model.BodyArea.Side.LEFT, 0, true)));
-        assertThat(recovery.of(ATHLETE, false, TODAY, NOW).sores()).containsExactly(
+        assertThat(silhouette(false).sores()).containsExactly(
                 new RecoveryFigure.Sore(app.myono.model.BodyArea.SHOULDER, app.myono.model.BodyArea.Side.RIGHT, 3, false),
                 new RecoveryFigure.Sore(app.myono.model.BodyArea.ANKLE_FOOT, app.myono.model.BodyArea.Side.LEFT, 0, true));
     }

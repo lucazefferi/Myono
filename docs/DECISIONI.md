@@ -1233,6 +1233,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-22 (2) — Lo stile Vetro prende il posto di Galassia: le parti della Home nella barra in basso, il «+» nel suo anello, i Comandi Rapidi e il menu a tessere, un vetro solo per tutte le pagine
 - 2026-12-22 (4) — «Attività recenti»: ogni riga ha la linea del battito o la sagoma dei muscoli
 - 2026-12-22 (5) — «Tonnellaggio» diventa «Volume», e nella cartolina la carta Racing al posto di «App»
+- 2026-12-23 (1) — Vetro per tutti: lo stile predefinito, e chi era in Bento passa a Vetro
+- 2026-12-23 (2) — Dalla barra si apre la parte giusta della Home anche dalle altre pagine, e gli avvisi non si raddoppiano più
 
 ### Mobile e integrazioni
 
@@ -62747,6 +62749,8 @@ al contrario. Galassia resta una scelta del profilo, accanto alla tavolozza.
 **Non fatto, di proposito.** Chi aveva scelto Galassia da sé dopo il 28/11 non si distingue da chi ci era stato messo: passano
 tutti a Bento, come chiesto.
 
+**Aggiornato il 23/12**: il predefinito è Vetro, e tutti ci passano (2026-12-23 (1)).
+
 ## 2026-12-16 (12) — La mappa dei muscoli conta le ripetizioni, non i chili: la forza pesante non oscura più il lavoro leggero
 
 Luca, 16/12, sulla mappa di una seduta dove solo il petto era rosso: *«Il colore delle zone muscolari più o meno lavorate in base
@@ -64057,7 +64061,7 @@ e le catture restano fuori dal repository: le tavole approvate le ha Luca nella 
 **Cosa c'era.** Galassia era Bento con le luci accese: le stesse scatole, la stessa fila di cartigli sopra la Home, la stessa
 barra. Luca, davanti a tre mock («Petrolio», «Editoriale» e il «Misto» dei due): *«Misto ok implementalo al posto di galassia»*,
 per tutte le pagine e nella tavolozza scelta dall'atleta. Il nome che si legge è «Vetro», scelto da lui; il valore salvato resta
-`galassia`, quindi niente migrazione, e chi aveva Galassia si trova su Vetro. Bento resta lo stile di partenza di tutti, e non si
+`galassia`, quindi niente migrazione, e chi aveva Galassia si trova su Vetro. Bento resta lo stile di partenza di tutti (fino al 23/12: 2026-12-23 (1)), e non si
 è mosso: ogni regola nuova nomina solo `:root[data-style="galassia"]`.
 
 **Un vetro solo.** La prima versione dava alle carte del Feed, di Allenamenti, del Piano e di Alimentazione il blu della
@@ -64135,7 +64139,7 @@ posizione»*): tre luci che si spostano intere sotto una maschera ferma, spente 
 Battito, «Myono dice» con la riga per rispondere, e le ultime tre osservazioni (*«anteprima ultime 2/3 osservazioni salvate»*).
 
 **Solo in Vetro, scelta di Luca** (*«Solo nel Misto»*): in Bento la sagoma non c'è e la lettura non si fa. In Vetro la Home fa dieci
-letture in più, sulle ultime sessanta ore, e restano dieci con il doppio degli allenamenti (`TheHomeCountsItsQueriesIT`). Prove: `MuscleRecoveryTest`, `RecoveryFigureTest`, `ConditionDialTest`,
+letture in più (sette dal 23/12), sulle ultime sessanta ore, e restano quelle con il doppio degli allenamenti (`TheHomeCountsItsQueriesIT`). Prove: `MuscleRecoveryTest`, `RecoveryFigureTest`, `ConditionDialTest`,
 `MuscleWorkTest`, `TheVetroHomeTest`, e `ASessionFindsItsActivityIT` per la query nuova.
 
 ## 2026-12-22 (4) — «Attività recenti»: ogni riga ha la linea del battito o la sagoma dei muscoli
@@ -64173,3 +64177,59 @@ la linea del battito era più spessa dove saliva, anche nelle tre carte in bianc
 griglia o in riga, resta per le carte in bianco e nero: Racing li ha sempre in riga. Prove: `TheRacingCardTest`,
 `StoryCardServiceTest`, `TheStoryColoursAreTheAppsTest`, `SharingAWorkoutTest`, e `TheVolumeLiftedIsRealSqlIT` per gli esercizi
 contati.
+
+## 2026-12-23 (1) — Vetro per tutti: lo stile predefinito, e chi era in Bento passa a Vetro
+
+**Cosa è cambiato.** Luca: *«imposta vetro come tema predefinito (per tutti si aprirà in Bento, se utente cambia tema ovviamente
+deve rimanere memorizzato)»*. **Come si è letta la parentesi**: «Bento» lì sta per Vetro, perché il predefinito chiesto è Vetro e lo
+stile con cui l'app si apre è quello. Quindi l'app si apre in Vetro per tutti, anche per chi è già iscritto. Se voleva dire che gli
+iscritti di oggi restano in Bento, si torna indietro con una migrazione di una riga.
+
+**Cosa fa adesso.** `LookStyle.DEFAULT` è Vetro (`galassia`, il valore salvato non cambia nome): le pagine prima dell'accesso, quelle
+d'errore e un valore sconosciuto. La V299 mette Vetro come default della colonna `users.preferred_style` e porta a Vetro ogni
+account in Bento, una volta sola, come la V294 aveva fatto al contrario (2026-12-16 (11)).
+
+**La scelta resta memorizzata** sull'account, non sul telefono: chi torna a Bento lo ritrova all'accesso dopo, su ogni dispositivo
+e dopo ogni rilascio, perché una migrazione gira una volta sola. `EveryoneStartsInVetroIT` lo prova sul database vero: nasce in
+Vetro, una riga in Bento passa, poi l'atleta rimette Bento e un altro avvio non glielo toglie.
+
+**Un difetto trovato strada facendo.** La Home ha una pagina diversa per ogni stile, e la barra cambia pagina senza ricaricare. Un'app
+lasciata aperta in Bento mentre l'account passava a Vetro - con la V299, o scegliendolo da un altro telefono - mostrava la Home di uno
+vestita con i colori dell'altro. Ora lo scambio confronta anche lo stile, come già faceva con la versione, e se è diverso carica la
+pagina intera (`releaseOf`). Visto in Chromium nei due versi, prima e dopo.
+
+**La prima Home di chi arriva.** Guardate in Vetro le pagine che un nuovo iscritto incontra: accesso, iscrizione, accordo di prova,
+configurazione iniziale, Home vuota, le altre parti, l'errore 404. Una cosa non andava: in Vetro la fila dei cartigli non c'è, e la
+carta «Da dove cominci?» toccava quella della sagoma. Ora sta a 16 punti.
+
+**Cosa costa.** La Home di Vetro legge più di quella di Bento, per la sagoma (2026-12-22 (3)), e ora la aprono tutti. Tre di quelle
+dieci letture erano doppie: DOMS, dolori e infortuni la Home li aveva già letti per il coach. Ora la sagoma li riceve dalla pagina
+(`OnePageReads`), e ne restano sette per chi ha fatto palestra negli ultimi due giorni, sempre sette quanti che siano gli allenamenti.
+Misurato anche di domenica e di lunedì, i giorni in cui la Home legge di più: 65 letture prima, 62 adesso, contro un tetto di 60 che
+sarebbe diventato rosso la prima domenica; il tetto sale a 62 (`TheHomeCountsItsQueriesIT` dice quali restano). Nessuna chiamata al modello.
+
+**Non fatto, di proposito.** Chi dopo il 16/12 aveva rimesso Bento da sé non si distingue da chi ci era stato messo: passa anche
+lui, e lo rimette da «Colori e stile». La vetrina e le pagine legali hanno i loro colori fissi, senza stile. Prove:
+`VetroIsTheDefaultTest` (era `BentoIsTheDefaultTest`), `EveryoneStartsInVetroIT` (era `EveryoneStartsInBentoIT`), `GalassiaTest`,
+`VetroTest`, `TheBarPagesArriveWithoutReloadingTest`.
+
+## 2026-12-23 (2) — Dalla barra si apre la parte giusta della Home anche dalle altre pagine, e gli avvisi non si raddoppiano più
+
+Trovati guardando Vetro prima di darlo a tutti; il primo era in produzione dalla mattina del 23/12.
+
+**Feed, Allenamenti, Piano e Alimentazione aprivano «Oggi».** Dalla Home le icone di Vetro andavano bene, e anche dalle pagine come
+il peso; dal Calendario e dalla chat portavano tutte su «Oggi». Per arrivare subito la barra tiene pronta una copia della Home (2026-11-09 (12)), e la teneva per
+percorso: `/dashboard` pronta rispondeva anche a `/dashboard?tab=feed`. Lo stesso difetto, in tutti e due gli stili, riportava su
+«Oggi» chi tornava indietro dal Calendario a una Home lasciata su «Piano». Ora una copia risponde solo all'indirizzo con cui è stata
+chiesta, parametri compresi; `tab` e `pasto` dicono solo dove aprire una Home che per il resto è la stessa, quindi la copia va bene e
+si apre sulla parte giusta già al primo fotogramma. La velocità resta quella di prima.
+
+**Gli avvisi della Home comparivano due volte.** «Scegli un obiettivo» stava sotto «Oggi» e anche sopra la data, arrivando dal
+Calendario; e andando dalla Home al Calendario l'avviso di quella pagina si perdeva. La Home disegna gli avvisi al suo interno (06/12), le
+altre pagine sopra al contenuto, e lo scambio prendeva la prima pila che trovava. Ora cambia solo quella sopra al contenuto
+(`avvisiDelGuscio`).
+
+**Come è stato provato.** Lo stesso banco con gli script di prima e con quelli nuovi, telefono da 390: le quattro parti dal Calendario,
+due da Alimentazione, con la copia pronta e senza, «Indietro», «Pasto» e l'icona della Home. Prima sei giri sbagliati su dieci, ora
+nessuno.
+Prove: `TheBarPagesArriveWithoutReloadingTest`.

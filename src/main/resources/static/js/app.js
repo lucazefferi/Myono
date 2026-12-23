@@ -11184,24 +11184,44 @@ document.addEventListener('toggle', function (event) {
       });
   }
 
-  function pronta(percorso) {
-    var una = pronte[percorso];
+  /** The words of an address that only say where the home opens: the page the server draws is the same without them. */
+  var DOVE_SI_APRE = ['tab', 'pasto'];
+
+  /**
+   * What a ready page answers to: its address, query included, without the words above (23/12). It was the path alone, so the
+   * home asked for ahead answered «/dashboard?tab=feed» too: from the Calendar every part of the bar opened «Oggi».
+   */
+  function chiaveDi(indirizzo) {
+    var suo = new URL(indirizzo, window.location.href);
+    DOVE_SI_APRE.forEach(function (parola) { suo.searchParams.delete(parola); });
+    return suo.pathname + suo.search;
+  }
+
+  function pronta(chiave) {
+    var una = pronte[chiave];
     if (una && Date.now() - una.at < VALIDITA) return una;
-    delete pronte[percorso];
+    delete pronte[chiave];
     return null;
   }
 
   function prepara(href) {
-    var dove = new URL(href, window.location.href);
-    if (!suaPagina(dove.pathname) || dove.pathname === window.location.pathname || pronta(dove.pathname)) return;
+    var chiave = chiaveDi(href);
+    var dove = new URL(chiave, window.location.href);
+    if (!suaPagina(dove.pathname) || dove.pathname === window.location.pathname || pronta(chiave)) return;
     var testo = chiedi(dove.href, true);
     var una = { testo: testo, at: Date.now(), doc: null };
-    pronte[dove.pathname] = una;
+    pronte[chiave] = una;
     testo.then(function (arrivato) {
-      aTelefonoFermo(function () { if (pronte[dove.pathname] === una && !una.doc) una.doc = leggi(arrivato); });
+      aTelefonoFermo(function () { if (pronte[chiave] === una && !una.doc) una.doc = leggi(arrivato); });
     }, function () {
-      if (pronte[dove.pathname] === una) delete pronte[dove.pathname];
+      if (pronte[chiave] === una) delete pronte[chiave];
     });
+  }
+
+  /** A home asked for ahead opens on the part its address names: the parts are all in it, and home-tabs.js does the rest. */
+  function apriLaParte(main, dove) {
+    var parte = dove.searchParams.get('tab');
+    if (parte && main.querySelector('.home-slide[data-slide="' + CSS.escape(parte) + '"]')) main.dataset.homeTab = parte;
   }
 
   function dimentica() {
@@ -11285,11 +11305,16 @@ document.addEventListener('toggle', function (event) {
     window.location.href = url;
   }
 
-  /** Il rilascio di una pagina: gli indirizzi di app.css e app.js, con la loro impronta. */
+  /**
+   * What a page is dressed in: the addresses of app.css and app.js, with their fingerprints, and since 23/12 the style. The home
+   * has another page for each style, so an app left open in Bento while the account passed to Vetro, from another phone or with
+   * V299, dressed one in the clothes of the other.
+   */
   function releaseOf(root) {
     var css = root.querySelector('link[rel="stylesheet"][href*="/css/app"]');
     var js = root.querySelector('script[src*="/js/app"]');
-    return (css ? percorsoDi(css.getAttribute('href')) : '') + ' ' + (js ? percorsoDi(js.getAttribute('src')) : '');
+    return (css ? percorsoDi(css.getAttribute('href')) : '') + ' ' + (js ? percorsoDi(js.getAttribute('src')) : '')
+        + ' ' + root.documentElement.getAttribute('data-style');
   }
 
   // Dopo il prossimo disegno: il fotogramma parte, e il lavoro subito dietro. Una pagina nascosta non disegna, e lo
@@ -11303,6 +11328,16 @@ document.addEventListener('toggle', function (event) {
     };
     window.requestAnimationFrame(function () { window.setTimeout(una, 0); });
     window.setTimeout(una, 100);
+  }
+
+  /**
+   * The notices of the frame, above the page. Those inside the page come and go with it: the home draws its own under «Oggi»
+   * (06/12), and taken for the frame's they were on it twice coming from the calendar, and lost going there (23/12).
+   */
+  function avvisiDelGuscio(root) {
+    return Array.prototype.filter.call(root.querySelectorAll('.setup-banners'), function (una) {
+      return !una.closest('main.app-shell');
+    })[0] || null;
   }
 
   /**
@@ -11335,8 +11370,8 @@ document.addEventListener('toggle', function (event) {
       var suo = doc.querySelector('meta[name="' + nome + '"]');
       if (mio && suo) mio.setAttribute('content', suo.getAttribute('content') || '');
     });
-    var avvisi = document.querySelector('.setup-banners');
-    var avvisiNuovi = doc.querySelector('.setup-banners');
+    var avvisi = avvisiDelGuscio(document);
+    var avvisiNuovi = avvisiDelGuscio(doc);
     if (avvisi && avvisiNuovi) avvisi.replaceWith(document.importNode(avvisiNuovi, true));
     else if (avvisi) avvisi.remove();
     else if (avvisiNuovi) vecchio.before(document.importNode(avvisiNuovi, true));
@@ -11449,12 +11484,13 @@ document.addEventListener('toggle', function (event) {
     inCorso = mia;
     // Quella pronta se c'e' (anche ancora per strada: si aspetta lei, non se ne chiede un'altra), e poi
     // si consuma: la prossima volta si richiede.
-    var preparata = pronta(destinazione.pathname);
+    var chiave = chiaveDi(destinazione);
+    var preparata = pronta(chiave);
     // Gia' letta a telefono fermo, se c'e' stato il tempo (09/11); se no si legge adesso.
     var letta = preparata
       ? (preparata.doc ? Promise.resolve(preparata.doc) : preparata.testo.then(leggi))
       : chiedi(destinazione.href).then(leggi);
-    delete pronte[destinazione.pathname];
+    delete pronte[chiave];
     letta
       .then(function (doc) {
         if (inCorso !== mia) return; // un altro tocco e' arrivato dopo: vince lui
@@ -11465,6 +11501,7 @@ document.addEventListener('toggle', function (event) {
         if (!nuovo || ignoti.length) {
           throw new Error('pagina intera');
         }
+        if (preparata) apriLaParte(nuovo, destinazione);
         scambia(doc, destinazione.href, conStoria);
         // La chat preparata adesso si vede: e' vista (06/11). Le altre pagine pronte portano ancora il pallino acceso, e si
         // buttano.

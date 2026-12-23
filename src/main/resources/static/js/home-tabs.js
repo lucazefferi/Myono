@@ -130,8 +130,8 @@
     });
   }
 
-  /** Makes a tab the open one: the row, the bottom bar and the address. */
-  function open(main, tab) {
+  /** Shows a tab as the open one: the page, the row and the bottom bar. */
+  function mark(main, tab) {
     main.dataset.homeTab = tab;
     light(tab);
     main.querySelectorAll('.home-tab[data-tab]').forEach(function (a) {
@@ -139,6 +139,11 @@
       a.classList.toggle('is-on', on);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
+  }
+
+  /** Makes a tab the open one, in the address too. */
+  function open(main, tab) {
+    mark(main, tab);
     var before = window.location.href;
     try {
       window.history.replaceState(window.history.state, '', addressOf(window.location.href, tab));
@@ -185,8 +190,9 @@
     var at = Math.max(0, names.indexOf(wanted));
     main.classList.add('has-carousel');
     track.scrollLeft = at * stepOf(track);
+    // The row too: a home asked for ahead was drawn with «Oggi» lit, and app.js names the part it opens on (23/12).
     if (names[at] !== main.dataset.homeTab) open(main, names[at]);
-    else light(names[at]);
+    else mark(main, names[at]);
     fit(track, [at]);
 
     var timer = 0;

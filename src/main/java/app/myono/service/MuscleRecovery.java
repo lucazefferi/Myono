@@ -26,7 +26,7 @@ import app.myono.model.SportType;
 import app.myono.model.WorkoutSession;
 import app.myono.repository.ActivityRepository;
 import app.myono.repository.ActivitySourceRepository;
-import app.myono.repository.DomsRepository;
+import app.myono.repository.PainReportRepository.PainReport;
 import app.myono.repository.PlannedSessionRepository;
 import app.myono.repository.WorkoutSessionRepository;
 
@@ -39,7 +39,8 @@ import app.myono.repository.WorkoutSessionRepository;
  * from its minutes ({@link #estimated}): those numbers are a first estimate and wait for Davide. The DOMS of today keep a group lit
  * whatever the hours say, and the pains and the injuries are the ones every coach reads ({@link OpenInjuries#hurting}).
  *
- * <p>Java only, no model, and a fixed number of reads of the last two days and a half.
+ * <p>Java only, no model, and a fixed number of reads of the last two days and a half. The DOMS, the pains and the injuries are
+ * those the page has read ({@link OnePageReads}): every home draws the silhouette since 23/12, and it read them a second time.
  */
 @Service
 public class MuscleRecovery {
@@ -69,19 +70,17 @@ public class MuscleRecovery {
     private final ActivitySourceRepository sources;
     private final WorkoutSessionRepository sessions;
     private final PlannedSessionRepository planned;
-    private final DomsRepository doms;
     private final MuscleWork work;
     private final OpenInjuries injuries;
     private final NamedSports namedSports;
 
     public MuscleRecovery(ActivityRepository activities, ActivitySourceRepository sources, WorkoutSessionRepository sessions,
-            PlannedSessionRepository planned, DomsRepository doms, MuscleWork work, OpenInjuries injuries,
+            PlannedSessionRepository planned, MuscleWork work, OpenInjuries injuries,
             NamedSports namedSports) {
         this.activities = activities;
         this.sources = sources;
         this.sessions = sessions;
         this.planned = planned;
-        this.doms = doms;
         this.work = work;
         this.injuries = injuries;
         this.namedSports = namedSports;
@@ -93,7 +92,8 @@ public class MuscleRecovery {
 
     /** The silhouette of this athlete now. */
     @Transactional(readOnly = true)
-    public RecoveryFigure of(UUID userId, boolean female, LocalDate today, Instant now) {
+    public RecoveryFigure of(UUID userId, boolean female, LocalDate today, Instant now, List<PainReport> openPains,
+            OnePageReads page) {
         Instant from = now.minus(BIG).minus(LONGEST);
         List<Activity> recent = activities.findByUserIdAndStartTimeBetweenOrderByStartTimeAsc(userId, from, now);
         List<Done> done = new ArrayList<>();
@@ -114,9 +114,9 @@ public class MuscleRecovery {
                         activity.getStartTime().plusSeconds(Objects.requireNonNullElse(activity.getDurationSeconds(), 0))));
             }
         }
-        Set<Muscle> sore = PainAdaptation.Sore.of(doms.openFor(userId), today)
+        Set<Muscle> sore = PainAdaptation.Sore.of(OnePageReads.forThe(page, userId).doms(), today)
                 .map(open -> RecoveryFigure.of(open.parts())).orElse(Set.of());
-        return figure(female, done, sore, injuries.hurting(userId, today).stream()
+        return figure(female, done, sore, injuries.hurting(userId, today, openPains, page).stream()
                 .map(hurt -> new RecoveryFigure.Sore(hurt.area(), hurt.side(), hurt.intensity(), hurt.injury())).toList(), now);
     }
 

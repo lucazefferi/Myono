@@ -166,6 +166,11 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // sole aperte per l'impronta dei riquadri. Ora la corsa dell'Hyrox sta nella stessa lettura degli allenamenti, e le
         // note aperte l'impronta le prende da quelle che la pagina ha letto (OnePageReads.notesRead, MemoryService.openOf):
         // 60, sul tetto, senza alzarlo.
+        // Il 23/12 Vetro diventa lo stile di tutti (V299), e questa prova conta la sua Home: la sagoma del recupero legge gli
+        // allenamenti degli ultimi due giorni e mezzo, cosa c'è dietro e le sedute del piano che hanno chiuso. Con faketime,
+        // spostando anche le date del seme: 65 la domenica, sopra il tetto. Tre letture erano doppie e sono uscite (DOMS, dolori e
+        // infortuni, che la Home legge per il coach: MuscleRecovery le riceve da OnePageReads): 62 la domenica e il lunedì, 56 di
+        // mercoledì. Le tre che restano non le legge nessun altro, e il tetto sale a 62.
         assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(HOME_CEILING);
 
         // Il bilancio del giorno (V271, 01/12) si scrive dopo e fuori dalla richiesta: dentro la transazione di sola lettura
@@ -184,7 +189,7 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
     }
 
     /** Il tetto della seconda apertura: il giorno più caro della settimana, com'è misurato qui sopra. */
-    private static final int HOME_CEILING = 60;
+    private static final int HOME_CEILING = 62;
 
     /**
      * La stessa atleta con uno sport «Altro» col suo nome (15/11): «Motocross» in programma domani, e ieri un'ora di
@@ -243,13 +248,15 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
      * did in the last two days and a half. Measured as a difference, on the same athlete and on the same day of the week, and
      * again with twice the gym workouts: a read for each would show there.
      *
-     * <p>Measured on 22/12 with three gym workouts done in the app: 58 for Bento, 68 for Vetro, and 68 again with six.
+     * <p>Measured on 22/12 with three gym workouts done in the app: 58 for Bento, 68 for Vetro, and 68 again with six. On 23/12, with
+     * what the page had already read handed over: 65, seven more than Bento, and on a Sunday 71 against 64.
      */
     @Test
     @DisplayName("la home di Vetro aggiunge poche letture, e non una per allenamento")
     void theVetroHomeAddsAFixedFew() throws Exception {
         CurrentUserPrincipal athlete = anAthleteWithAYear();
         gymInTheApp(athlete.userId(), 1, 3);
+        jdbc.update("UPDATE users SET preferred_style = 'bento' WHERE id = ?", athlete.userId());
         int bento = secondOpening(athlete);
         jdbc.update("UPDATE users SET preferred_style = 'galassia' WHERE id = ?", athlete.userId());
         int three = secondOpening(athlete);
@@ -261,8 +268,8 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         assertThat(six).as("con il doppio delle palestre").isLessThanOrEqualTo(three);
     }
 
-    /** What the silhouette may read: the workouts, their sessions with exercises and sets, the planned ones, the DOMS, what hurts. */
-    private static final int VETRO_READS = 10;
+    /** What the silhouette may read: the workouts, what is behind them, their sessions with exercises, sets and blocks, the planned ones. */
+    private static final int VETRO_READS = 7;
 
     /** Gym workouts of one exercise and four sets done in the app, one every four hours back from now, each behind its activity. */
     private void gymInTheApp(UUID athlete, int from, int to) {

@@ -210,7 +210,7 @@ public class UserAccount {
     private String preferredAccent = Accent.DEFAULT.id();
 
     /**
-     * Preferred interface style, Bento or Galassia (V226), stored as its id like the accent: the CHECK in the migration
+     * Preferred interface style, Bento or Vetro (V226), stored as its id like the accent: the CHECK in the migration
      * and {@link LookStyle} hold the same two values.
      */
     @Column(name = "preferred_style", nullable = false, length = 16)
@@ -611,7 +611,7 @@ public class UserAccount {
     }
 
     public LookStyle getPreferredStyle() {
-        // Parsed defensively, like the accent: an unexpected value falls back to the default (Galassia since 28/11).
+        // Parsed defensively, like the accent: an unexpected value falls back to the default.
         return LookStyle.fromIdOrDefault(preferredStyle);
     }
 

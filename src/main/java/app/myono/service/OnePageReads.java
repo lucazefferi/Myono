@@ -41,6 +41,7 @@ public final class OnePageReads {
     private java.util.List<app.myono.repository.DomsRepository.Doms> doms;
     private List<app.myono.dto.MemoryEntry> allNotes;
     private Boolean checkedInToday;
+    private List<app.myono.model.AthleteInjury> openInjuries;
 
     private OnePageReads(UUID userId, Function<LocalDate, Optional<WeekAvailabilityRepository.Stored>> readStored,
             Function<LocalDate, Set<DayOfWeek>> readPlanDaysOff,
@@ -103,6 +104,14 @@ public final class OnePageReads {
     /** Le note aperte da quelle già lette, o null se la pagina non le ha lette o l'elenco potrebbe essere tagliato. */
     List<app.myono.dto.MemoryEntry> openNotes() {
         return MemoryService.openOf(allNotes);
+    }
+
+    /** The open injuries: read by the first part of the page that asks, and handed to the others (23/12). */
+    List<app.myono.model.AthleteInjury> openInjuries(Supplier<List<app.myono.model.AthleteInjury>> read) {
+        if (openInjuries == null) {
+            openInjuries = List.copyOf(read.get());
+        }
+        return openInjuries;
     }
 
     /** I DOMS detti, com'è in {@link DailyCheckInService#doms} (dal 30/11 al posto dell'ultimo check-up, V267). */
