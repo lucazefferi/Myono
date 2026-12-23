@@ -271,7 +271,7 @@ class ThePlansPagesRenderTest {
         assertThat(step(html, 22)).as("il nome").contains("id=\"plan-title\" name=\"titolo\"")
                 .contains("indipendente dal nome della gara");
         assertThat(step(html, 23)).as("la nota con il microfono (05/11)")
-                .containsPattern("<textarea id=\"plan-note\" name=\"nota\" rows=\"3\"\\s+maxlength=\"400\"")
+                .containsPattern("<textarea id=\"plan-note\" name=\"nota\" rows=\"3\"\\s+maxlength=\"1000\"")
                 .contains("domenica sempre corsa, lunedì sempre palestra, mai attività pesanti al giovedì");
         assertThat(step(html, 24)).as("il riepilogo lo compone lo script").contains("data-plan-summary hidden");
         assertThat(TemplatePages.element(html, "<span class=\"replan-field plan-note-field\""))

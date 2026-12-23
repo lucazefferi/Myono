@@ -3564,7 +3564,10 @@ window.myonoDito = (function () {
       above.parentNode.insertBefore(note, previous);
       return;
     }
-    var anchor = field.closest('[data-invalid-below]') || field.closest('.checkbox-row') || field;
+    // A box with its microphone (.has-dictate) takes the message under both: inside, it was written over the microphone (23/12).
+    var spoken = field.closest('.has-dictate');
+    var anchor = field.closest('[data-invalid-below]') || (spoken !== field.form && spoken) || field.closest('.checkbox-row')
+      || field;
     // And after the whole ROW when the field is one of several side by side. Inserted inside a
     // row, the message becomes one more column of it: reported on the record time, three boxes
     // h/m/s, where "Il valore deve essere inferiore o uguale a 59" took the row and squeezed the

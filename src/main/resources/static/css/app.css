@@ -12310,10 +12310,13 @@ body.is-dragging-session * {
    gone now and this is the only ask line left on the home, so these rules are the whole of it. */
 .box-chat-ask {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin: 16px 0 0;
 }
+/* A refusal takes a line of its own under the box: beside it, it squeezed the box away (23/12). */
+.box-chat-ask > .field-error-live { order: 1; flex: 0 0 100%; margin: 0; }
 
 /*
   Aperto il consiglio, la riga per rispondere entra nel riquadro.
@@ -25424,6 +25427,7 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 :root[data-style="galassia"] #comment-load .box-chat-ask-input { min-height: 52px; padding-left: 16px; border: 0; background: none; box-shadow: none; }
 /* Nothing written, nothing to send: only the microphone, as in the mock. */
 :root[data-style="galassia"] #comment-load .box-chat-ask:has(.box-chat-ask-input:placeholder-shown) .box-chat-ask-send { display: none; }
+:root[data-style="galassia"] #comment-load .box-chat-ask > .field-error-live { padding: 0 8px 16px 16px; }
 
 /* The last observations, each on its row. */
 :root[data-style="galassia"] #sezione-oggi .memory-last { padding: 16px; }

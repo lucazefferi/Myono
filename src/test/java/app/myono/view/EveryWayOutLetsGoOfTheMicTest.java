@@ -143,6 +143,21 @@ class EveryWayOutLetsGoOfTheMicTest {
         assertThat(ScriptSource.handler(modulo, "error", "schermo(false);")).contains("silenzio.basta();");
     }
 
+    /** 23/12: a request for three gym cards, 394 characters dictated into a box of 300, reached the coach cut in half. */
+    @Test
+    @DisplayName("una dettatura più lunga della casella si ferma al limite, a parole intere, e lo dice sotto alla casella")
+    void aDictationThatDoesNotFitSaysSo() throws IOException {
+        String casella = casella();
+        assertThat(ScriptSource.block(casella, casella.indexOf('{', casella.indexOf("questo.onresult = (e) =>"))))
+                .contains("scrivi(dove, ");
+        assertThat(ScriptSource.function(casella, "scrivi")).contains("const tetto = dove.maxLength;")
+                .contains("parole.lastIndexOf(' ', tetto)").contains("ferma();").contains("dataset.dictationFull")
+                .contains("window.myonoShowInvalid(dove);");
+        assertThat(ScriptSource.function(ScriptSource.code(ScriptSource.APP), "show"))
+                .as("sotto alla casella con il suo microfono, o la frase gli finisce sopra")
+                .contains("field.closest('.has-dictate')").contains("(spoken !== field.form && spoken)");
+    }
+
     @Test
     @DisplayName("i due microfoni: toccato ascolta, ritoccato smette senza mandare, tenuto e alzato manda, spostato via lascia")
     void aTapWaitsAHoldSends() throws IOException {

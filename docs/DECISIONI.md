@@ -64289,7 +64289,8 @@ né i bicipiti né le alzate.
 - **Il server non lo controllava**: guardava ogni scheda da sola.
 
 **Cosa cambia.**
-- **Il riquadro tiene 1.000 caratteri** (anche quello di «Nuovo piano», che ne teneva 400), e la dettatura che non ci sta lo dice.
+- **Il riquadro tiene 1.000 caratteri** (anche quello di «Nuovo piano», che ne teneva 400), e in ogni casella col microfono una dettatura
+  che non ci sta si ferma alle parole intere e lo dice, sotto alla casella.
 - **Gli esercizi della settimana si scelgono in un posto solo**: lo scheletro li dà a ogni scheda guardandole tutte, e ragiona a medio
   come chi le scrive; ogni scheda riceve i suoi e vede quelli delle altre. Il coach sa quante volte a settimana l'atleta corre nel piano.
 - **Le parole sulla settimana hanno il loro posto nella risposta, e il server le tiene**: con cosa si apre ogni scheda (`opens`), la zona
