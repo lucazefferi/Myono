@@ -1379,6 +1379,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-12 (7) — L'indirizzo per scriverci è `info@myono.it`: informativa 1.28 e termini 1.3
 - 2026-11-12 (8) — L'account Instagram è `@myono_app`, e la vecchia casella email esce dall'app prima di chiudersi su Aruba
 - 2026-11-13 (2) — Spring Boot 4.1.2 e l'immagine di base aggiornata: le quattro CVE critiche di Tomcat che Trivy ha trovato in produzione
+- 2026-12-23 (3) — Spring Boot 4.1.4 e l'immagine di base aggiornata: le due falle critiche che la CI non arrivava a leggere
 - 2026-11-13 (4) — SpotBugs, la sicurezza: 22 query su 31 diventano una costante, e le liste di id un array; 9 restano costruite, con i dati sempre come segnaposto
 - 2026-11-13 (9) — SpotBugs, il resto della sicurezza: sei corrette e un rimando rinforzato; le altre false, lasciate com'erano
 - 2026-11-13 (10) — SpotBugs, i record condivisi: chi esce dalla richiesta tiene una copia delle sue collezioni
@@ -64233,3 +64234,36 @@ altre pagine sopra al contenuto, e lo scambio prendeva la prima pila che trovava
 due da Alimentazione, con la copia pronta e senza, «Indietro», «Pasto» e l'icona della Home. Prima sei giri sbagliati su dieci, ora
 nessuno.
 Prove: `TheBarPagesArriveWithoutReloadingTest`.
+
+## 2026-12-23 (3) — Spring Boot 4.1.4 e l'immagine di base aggiornata: le due falle critiche che la CI non arrivava a leggere
+
+Dal 4/12 (PR #287) al 23/12 nessuna corsa della CI è arrivata in fondo, su 153: rossa per qualche prova, o con le prove verdi per SpotBugs
+senza memoria. I passi dopo si saltavano, e Trivy non leggeva più l'immagine. Corretta la memoria (PR #452), la prima corsa intera ha
+trovato, su quello che era in produzione:
+
+- **nel jar, due CVE critiche**: CVE-2026-118028 in Tomcat 11.0.27 (una regola di `RewriteValve` che vieta o reindirizza non ferma la
+  richiesta) e CVE-2026-59414 in Spring Boot 4.1.2 (le regole scritte con `PathRequest` ed `EndpointRequest` non riconoscono un
+  indirizzo con la barra in fondo, e lo lasciano aperto);
+- **nell'immagine di base, una alta** in glibc (CVE-2026-136270), che chiede di essere già dentro il contenitore.
+
+**Myono non era scoperto.** `RewriteValve` non c'è, e la catena di sicurezza è scritta con percorsi suoi: le pagine pubbliche in elenco,
+tutto il resto con l'accesso (`SecurityConfig`), senza `PathRequest` né `EndpointRequest`. Si aggiorna lo stesso: una CI
+sempre rossa non la guarda più nessuno, e la falla che ci tocca passerebbe come queste.
+
+**Cosa cambia.** Il parent passa da Spring Boot 4.1.2 a **4.1.4**, che porta Tomcat 11.0.30 e la correzione delle regole; salgono anche
+Hibernate (da 7.4.13 a 7.4.18), Spring Framework 7.0.12, Spring Security 7.1.4, Jackson 3.1.9 e il driver PostgreSQL 42.7.15, mentre
+Flyway e Thymeleaf restano uguali. Il `Dockerfile` prende il digest dell'immagine del 16/12, letto uguale da tre registri, e la Java in
+produzione passa da 21.0.13 a 21.0.13.1.
+
+**Deliberatamente non fatto.**
+- **Spring Boot 4.2**, che Dependabot propone nella PR #431 con altre nove librerie: è un'altra linea, Spring AI 2.0 è costruita sulla
+  4.1, e quella PR è rossa. Va guardata da sola.
+- **Le due segnalazioni di Dependency-Check**, rosse dal 7/12, l'aggiornamento non le toglie: CVE-2026-53914 riguarda la cache di chi
+  compila in Kotlin, CVE-2022-31691 gli editor Spring Tools, scambiati per nome con `spring-boot-devtools`, che nel jar non c'è. Sono
+  falsi allarmi, e un'eccezione vuole l'ok di Luca (`OPERAZIONI.md` §6.4b).
+
+**Come è stato provato.** `mvn verify` intero su 4.1.4, come in CI: 7.476 prove, 602 d'integrazione sulla TimescaleDB vera, SpotBugs
+pulito. L'immagine costruita dal `Dockerfile` vero (la parte che va in produzione, con il jar appena provato) e letta da Trivy alla
+soglia della CI: zero; lo stesso Trivy sul jar di prima le vede tutte e due. Accesa con il profilo `prod` su un database vuoto: Java
+21.0.13.1, Tomcat 11.0.30, le 299 migrazioni da zero, lo schema convalidato da Hibernate 7.4.18, `/actuator/health` a 200. E sull'app
+con le librerie di prima, senza accesso, gli indirizzi protetti con la barra in fondo portano tutti a `/login`.

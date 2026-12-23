@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.2</version>
+        <version>4.1.4</version>
         <relativePath/>
     </parent>
 
@@ -28,13 +28,14 @@
           and the same property is named once more in <dependencyManagement> below, which is the only way
           Dependabot sees it (scan S-094, DependabotSeesEveryPinTest). Boot 4.1.x manages Tomcat, Log4j, Logback
           and the PostgreSQL driver at or above the 3.5 line's pins; 4.1.1's Tomcat 11.0.24 and Jackson 3.1.5 had
-          CVEs published after it, which Trivy found on 13/11, and 4.1.2 brings 11.0.27 and 3.1.7.
+          CVEs published after it, which Trivy found on 13/11, and 4.1.2 brings 11.0.27 and 3.1.7; then 4.1.2's Tomcat and
+          spring-boot-security had theirs, found on 23/12, and 4.1.4 brings Tomcat 11.0.30 and the fix.
           Empty since 13/11. Jackson 2 (still on the classpath: OpenAI's SDK, which Spring AI 2 calls, reads its JSON
           with it) was pinned at 2.21.7 because Boot 4.1.1 managed 2.21.5; 4.1.2 manages 2.21.7 itself, and a pin
           equal to the parent's value is not a floor but a fixed number, which the next parent could not raise.
         -->
-        <!-- MB for SpotBugs. The plugin's default, 512, no longer holds this code: from 21/12 to 23/12 (PRs 443 to 451) the CI
-             passed every test and then went red on SpotBugs' OutOfMemoryError. -->
+        <!-- MB for SpotBugs. The plugin's default, 512, no longer holds this code: from 04/12 to 23/12 (PRs 287 to 451) no CI run
+             reached the end, red on a test or, with the tests green, on SpotBugs' OutOfMemoryError. -->
         <spotbugs.maxHeap>3072</spotbugs.maxHeap>
     </properties>
 

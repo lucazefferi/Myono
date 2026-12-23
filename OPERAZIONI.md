@@ -2367,6 +2367,10 @@ Verify in this order:
 > di otto versioni di correzione, e valida lo schema all'avvio. Da guardare: che il deploy arrivi a `SUCCESS` e che il
 > registro d'avvio dica `Release v… running`. Tornare indietro è un revert del commit.
 
+> **[23/12] Spring Boot 4.1.4 e l'immagine di base del 16/12** (`docs/DECISIONI.md` 2026-12-23 (3)). Nessuna variabile e nessuna
+> migrazione. Java passa a 21.0.13.1 e Hibernate sale di cinque versioni di correzione. Da guardare le stesse due cose: il deploy
+> `SUCCESS` e `Release v… running` nel registro d'avvio. Tornare indietro è un revert del commit.
+
 ---
 
 ## 7. Authentication/session production settings
