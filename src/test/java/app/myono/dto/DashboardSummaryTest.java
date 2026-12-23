@@ -28,7 +28,7 @@ class DashboardSummaryTest {
     @ParameterizedTest(name = "{0} -> {1}")
     @CsvSource({"100, ready", "80, ready", "79, good", "73, good", "60, good", "59, caution", "40, caution",
             "39, easeOff", "20, easeOff", "19, rest", "10, rest"})
-    @DisplayName("cinque fasce: 73 e' buona condizione, non attenzione")
+    @DisplayName("cinque fasce: 73 e' «Buona», non «Media»")
     void theFiveBands(int score, String label) {
         assertThat(DashboardSummary.bandOf(score)).isEqualTo(label);
     }

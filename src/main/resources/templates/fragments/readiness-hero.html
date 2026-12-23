@@ -52,7 +52,7 @@
 
       Non serve nessun caso particolare per disegnarlo: readinessDashOffset restituisce l'intera
       circonferenza quando il punteggio e' nullo, cioe' arco lungo zero, e readinessLabel dice gia'
-      "unknown", che in italiano e' "Dati assenti". Cambia solo il numero al centro, che diventa un
+      "unknown", che in italiano e' "n/d". Cambia solo il numero al centro, che diventa un
       trattino invece di sparire lasciando "/100" da solo.
     */-->
     <!--/*
@@ -139,16 +139,6 @@
           native disclosure immediately below the readiness state word»).
         */-->
         <div class="readiness-text">
-            <!--/*
-              What the number is, said in one word under it.
-
-              Reported after use: a ring with "45/100" and "ATTENZIONE" under it does not say what is
-              being scored out of a hundred - it could be the week, the plan, the last session. It is
-              physical condition, so the ring now says so, above the state rather than instead of it:
-              the word names the measurement, the state is the reading.
-            */-->
-            <p class="gauge-caption" th:text="#{dashboard.readiness.label}">Condition</p>
-
             <!--/*
               The condition reads «CONDIZIONE: OTTIMA» (23/12, Luca: «La condizione da ora in poi sarà scritta CONDIZIONE: e le
               fasce con colore corrispondente»): the same line in the two styles, the word in the colour of its band - green,

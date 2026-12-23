@@ -965,8 +965,7 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
    apre l'applicazione: quella e' l'anello, subito sotto. Maiuscoletto e spaziatura come le altre
    etichette della pagina, cosi' si legge come un'intestazione e non come una frase. Grigia e non
    nell'accento come nel mock: l'occhiello di una carta qui e' grigio, e un colore che dice
-   "cliccami" su una data che non si clicca le darebbe un significato suo. --mut2, il grigio di
-   .gauge-caption: era `var(--muted)`, un gettone che non esiste, e una `var()` senza ripiego su una
+   "cliccami" su una data che non si clicca le darebbe un significato suo. --mut2: era `var(--muted)`, un gettone che non esiste, e una `var()` senza ripiego su una
    proprieta' ereditata vale `inherit` - la data usciva bianca come il saluto (verifiche del 26/09). */
 .greet-today {
   margin: 0 0 4px;
@@ -8274,17 +8273,6 @@ body button.gauge-open:active { box-shadow: none; }
   color: var(--accent-text);
 }
 .gauge-outof { font-size: 17px; font-weight: 400; color: var(--mut); }
-/* What the ring measures, under the ring. Quieter than the state below it: it names the
-   measurement once and should not compete with the reading, which is the part that changes. */
-.gauge-caption {
-  margin: 0;
-  font-family: var(--cond);
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 2.4px;
-  text-transform: uppercase;
-  color: var(--mut2);
-}
 
 /* «CONDIZIONE: OTTIMA» (Luca, 23/12): one line in small capitals, the word in the colour of its band, the same in every palette. */
 .gauge-state {
@@ -19063,18 +19051,9 @@ label.error-page-menu {
 .condition-card .gauge-hero { width: min(150px, 38vw); height: min(150px, 38vw); }
 .condition-card .gauge-hero .gauge-score { font-size: clamp(30px, 9vw, 38px); }
 .condition-card .gauge-hero .gauge-outof { font-size: 13px; }
-/* Le parole dell'anello si dispongono da sole nella tessera: la parola che dice cosa misura in alto a sinistra,
-   come l'etichetta di ogni altra tessera; l'anello al centro dello spazio che resta; lo stato e la porta del
-   check-up in basso. */
+/* The words of the ring take their own places in the tile: the ring in the middle of what is left, the condition and the door of
+   the check-up below. */
 .readiness-left .readiness-text { display: contents; }
-.readiness-left .gauge-caption {
-  order: -1;
-  align-self: flex-start;
-  margin: 0 0 4px 4px;
-  font-size: 9.5px;
-  letter-spacing: .8px;
-  white-space: nowrap;
-}
 .readiness-left .gauge-hero { margin: auto 0; }
 .readiness-left .checkin-door { margin-top: 8px; align-self: stretch; }
 /* LA PORTA DEL CHECK-UP E' UNA TESSERA (Luca, 12/11: «Check up da fare così non mi piace rendilo una card con spessore»), con
@@ -19114,9 +19093,6 @@ label.error-page-menu {
 .readiness-left .readiness-state > summary { position: absolute; top: 0; right: 0; width: 44px; height: 44px; min-height: 44px;
   margin: 0; padding: 8px; justify-content: flex-end; align-items: flex-start; }
 .readiness-left .readiness-state .explain-mark { width: 16px; height: 16px; font-size: 11px; }
-/* A 360 il «?» toccava la fine di «CONDIZIONE FISICA» (misurato: zero punti d'aria); la scritta si stringe di un soffio solo li',
-   e restano sette punti. */
-@media (max-width: 374px) { .readiness-left .gauge-caption { letter-spacing: .4px; } }
 
 /* I NUMERI, IN SCHEDE UNA SOPRA L'ALTRA: la colonna e' stretta (134 punti a 360), quindi niente
    griglia a colonne e niente subgrid - le righe condivise servivano ad allineare due schede
@@ -24478,8 +24454,7 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   font-size: 13px;
   line-height: 22px;
 }
-:root[data-style="bento"] .readiness-left::before,
-:root[data-style="bento"] .readiness-left .gauge-caption { display: none; }
+:root[data-style="bento"] .readiness-left::before { display: none; }
 :root[data-style="bento"] .condition-card .gauge-hero { width: 128px; height: 116px; margin: 0; }
 :root[data-style="bento"] .condition-card .gauge-hero > svg { visibility: hidden; }
 :root[data-style="bento"] .condition-card .gauge-hero .gauge-inner { inset: 32px 0 auto; place-items: start center; }

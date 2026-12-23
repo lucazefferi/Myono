@@ -489,8 +489,8 @@ public record DashboardSummary(
      *
      * <p>L'anello entra a fasce (17/11, Luca: «cambio condizione [...] significativo nel momento in cui passa da una fascia
      * all'altra»): dal riposo sale ogni ora, e il numero esatto - poi la decina, che cambiava ogni due ore - faceva riscrivere
-     * il commento a caso più volte al giorno. Cambia solo quando la parola cambia (pronto, buona condizione, attenzione,
-     * riposo consigliato, riposo assoluto: {@link #bandOf}).
+     * il commento a caso più volte al giorno. Cambia solo quando la parola cambia (ottima, buona, media, bassa, critica:
+     * {@link #bandOf}).
      */
     public String factsFingerprint() {
         return factsFingerprintAt(Instant.now());
@@ -659,23 +659,22 @@ public record DashboardSummary(
      *
      * <p><b>«Riposato» non c'è più</b> (Luca, 03/10: <i>«Riposato nelle fasce»</i>). Era uno stato a sé, per una settimana
      * senza allenamenti e tre giorni senza fatica, scritto sopra a un punteggio che diceva 100: due parole per la
-     * stessa condizione, e la fascia è quella che si spiega con i numeri. Ora una settimana vuota è «pronto a spingere»
-     * come ogni 100.
+     * stessa condizione, e la fascia è quella che si spiega con i numeri. Ora una settimana vuota è «Ottima» come ogni 100.
      *
-     * <p><b>Con un dolore forte aperto non si è «pronti a spingere»</b> (01/12): il dolore toglie 10 punti, e da 93 restava 83,
+     * <p><b>Con un dolore forte aperto la condizione non è mai «Ottima»</b> (01/12): il dolore toglie 10 punti, e da 93 restava 83,
      * con sotto «Hai recuperato: puoi allenarti come vuoi» e la seduta di qualità «è il giorno giusto» mentre il polpaccio
      * era a 8. La parola, la frase e il consiglio leggono tutti questa ({@link #readinessNote()}, {@code readiness-hero.html}).
      *
-     * @return an i18n key suffix: {@code ready} (80 e oltre, «Pronto a spingere», mai con un dolore forte aperto),
-     *     {@code good} (60-79), {@code caution} (40-59), {@code easeOff} (20-39, «Consigliato il riposo»), {@code rest}
-     *     (sotto 20, «Riposo assoluto») or {@code unknown}
+     * @return an i18n key suffix: {@code ready} (80 e oltre, «Ottima», mai con un dolore forte aperto), {@code good} (60-79,
+     *     «Buona»), {@code caution} (40-59, «Media»), {@code easeOff} (20-39, «Bassa»), {@code rest} (sotto 20, «Critica») or
+     *     {@code unknown} («n/d»); the words are one each since 23/12 (Luca: «CONDIZIONE: e le fasce»)
      */
     public String readinessLabel() {
         Integer score = readiness();
         return score == null ? "unknown" : labelOf(score, condition);
     }
 
-    /** La fascia del punteggio, e con un dolore forte aperto al più «buona condizione»: la regola sola dell'anello. */
+    /** La fascia del punteggio, e con un dolore forte aperto al più «Buona»: la regola sola dell'anello. */
     static String labelOf(int score, ConditionToday condition) {
         String band = bandOf(score);
         boolean strongPain = condition != null && condition.reasons().contains(ConditionToday.Reason.PAIN_STRONG);
@@ -686,7 +685,7 @@ public record DashboardSummary(
      * La parola per un punteggio, in cinque fasce (Luca, 03/10, con «Attenzione» sotto un 73: «0/20 riposo assoluto,
      * 20/40 consigliato il riposo, 40/60 attenzione, 60/80 buona condizione, 80/100 pronto a spingere»). Erano quattro,
      * con «Attenzione» da 45 a 74: un 73 di uno che sta bene si leggeva come un allarme. Il limite basso di ogni fascia
-     * e' suo: 60 e' «buona condizione».
+     * e' suo: 60 e' «Buona».
      */
     static String bandOf(int score) {
         if (score >= 80) {
