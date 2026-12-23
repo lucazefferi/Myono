@@ -22467,9 +22467,11 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .trash-foot { margin: 16px 0 0; font-size: 13px; line-height: 1.5; }
 .trash-empty a { white-space: nowrap; }
 .trash-kept-row { max-width: 520px; margin: 16px auto 0; padding: 0 16px; }
-.card.trash-kept { display: flex; align-items: center; gap: 16px; margin: 0 0 16px; padding: 16px; }
-.trash-kept > span { flex: 1 1 0; min-width: 0; font-size: 14.5px; line-height: 1.45; }
+/* The sentence on its own line, «Ripristina» and «Ho capito» under it on the right (23/12): three in a row left the words a narrow column. */
+.card.trash-kept { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; margin: 0 0 16px; padding: 16px; }
+.trash-kept > span { flex: 1 1 100%; min-width: 0; font-size: 14.5px; line-height: 1.45; }
 .trash-kept form { flex: none; margin: 0; }
+.trash-kept > .trash-dismiss, .trash-kept form .btn { flex: none; width: auto; margin: 0; }
 
 /*
   «Nuovo piano» a passi (30/11, Luca sui mock: «più interattivo e mobile»). Senza script i passi stanno uno sotto l'altro;

@@ -46,6 +46,11 @@ class TheHistoryRowsTest {
                 .as("un avviso che si legge, con il ruolo che lo fa leggere")
                 .contains("role=\"status\"").contains("Eliminato. Per 30 giorni lo ritrovi nel Cestino.")
                 .contains("action=\"/cestino/" + ActivityPages.Server.KEPT + "/ripristina\"");
+        // It stayed on screen across every page of the bar, which swaps only <main> (23/12, Luca: «rimane a oltranza, metti
+        // un comando "ho capito" che lo chiude").
+        assertThat(TemplatePages.element(page, "class=\"card trash-kept\""))
+                .contains("data-trash-dismiss").contains("Ho capito");
+        assertThat(ScriptSource.code(ScriptSource.APP)).contains("[data-trash-dismiss]");
         assertThat(TemplatePages.view("layout :: trashKept", Map.of()))
                 .as("e senza niente da dire, niente avviso").doesNotContain("trash-kept\"");
     }

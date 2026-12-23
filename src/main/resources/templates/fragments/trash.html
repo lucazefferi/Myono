@@ -8,4 +8,8 @@
     <form th:action="@{'/cestino/' + ${id} + '/ripristina'}" method="post">
         <button class="btn btn-secondary btn-sm" type="submit" th:text="#{trash.restore}">Restore</button>
     </form>
+    <!--/* It closes the sentence (23/12, Luca: «rimane a oltranza, metti un comando "ho capito" che lo chiude»): outside
+         <main>, it outlived every page of the bar. */-->
+    <button class="btn btn-secondary btn-sm trash-dismiss" type="button" data-trash-dismiss
+            th:text="#{trash.dismiss}">Got it</button>
 </section>
