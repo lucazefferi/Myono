@@ -126,8 +126,26 @@ class ARaceIsARecentActivityTest {
         String first = before.substring(before.indexOf("class=\"last-session-mini\""));
         first = first.substring(0, first.indexOf("</summary>"));
         assertThat(text(first)).as("la gara prima della corsa dello stesso giorno")
-                .contains("Mezza di Verona 27 set · 09:30 Gara");
+                .as("il tempo scritto al posto dell'ora: a destra c'è l'anteprima, come nelle altre righe (22/12)")
+                .contains("Mezza di Verona 27 set · 1:42:07 Gara");
         assertThat(before.indexOf("Mezza di Verona")).isLessThan(before.indexOf("href=\"/activities/"));
+    }
+
+    /** Luca, 22/12: «Attività recenti deve sempre mostrare battito o silouette», e una gara non aveva né l'una né l'altra. */
+    @Test
+    @DisplayName("la riga chiusa di una gara ha la sagoma della sua disciplina, o quella della sua corsa")
+    void theClosedRowOfARaceHasAPreview() {
+        app.myono.dto.MuscleMap grey = new app.myono.dto.MuscleMap(false, 0, List.of());
+        FinishedRace alone = new FinishedRace(half(EventKind.RACE, null), null, null, null, grey);
+        FinishedRace withItsRun = new FinishedRace(half(EventKind.RACE, null), null, null,
+                run("2026-09-27T07:31:00Z").withSport(grey));
+
+        for (FinishedRace race : List.of(alone, withItsRun)) {
+            String card = TheGymCardAlwaysHasFourTilesTest.renderCard(
+                    List.of(new TrainingDay(SUNDAY, List.of(), List.of(race))));
+            String row = card.substring(card.indexOf("class=\"last-session-mini\""));
+            assertThat(row.substring(0, row.indexOf("</summary>"))).contains("last-session-mini-preview is-muscles");
+        }
     }
 
     /**

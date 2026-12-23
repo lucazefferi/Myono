@@ -45,11 +45,11 @@ class TheBackgroundIsLightTest {
     }
 
     @Test
-    @DisplayName("in Galassia e in Bento una carta è piatta: niente luce, spazzolatura, alone d'angolo, fianco né ombra")
+    @DisplayName("in Bento una carta è piatta: niente luce, spazzolatura, alone d'angolo, fianco né ombra")
     void theCardIsFlat() throws Exception {
         Cascade css = Cascade.app();
         Cascade.Context phone = new Cascade.Context(390, true, false);
-        for (String style : List.of("html[data-style=galassia]", "html[data-style=bento]")) {
+        for (String style : List.of("html[data-style=bento]")) {
             List<Cascade.El> card = Cascade.chain(style, "body", "main.app-shell", "section.card");
             assertThat(css.winner(card, "--metal-face", phone).value()).as(style)
                     .isEqualTo("linear-gradient(var(--solid), var(--solid))");

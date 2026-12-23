@@ -61,7 +61,7 @@ class TheBarPagesArriveWithoutReloadingTest {
         String barra = withoutMarkupComments(read(LAYOUT));
         barra = barra.substring(barra.indexOf("<nav class=\"bottom-bar\""), barra.indexOf("</nav>",
                 barra.indexOf("<nav class=\"bottom-bar\"")));
-        Matcher icona = Pattern.compile("<a class=\"bar-icon\" th:href=\"@\\{([^}]+)\\}\"").matcher(barra);
+        Matcher icona = Pattern.compile("<a class=\"bar-icon(?: only-bento)?\" th:href=\"@\\{([^}]+)\\}\"").matcher(barra);
         List<String> icone = new ArrayList<>();
         while (icona.find()) {
             icone.add("'" + icona.group(1) + "'");

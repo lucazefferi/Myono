@@ -85,7 +85,7 @@ class EveryTapIsFeltTest {
                 .contains("var SAFETY_MS = 800;").contains("addEventListener('pageshow'");
         // E le icone della barra in basso, dal 04/11 (Luca: «le icone devono rimanere immobili col tocco normale»).
         assertThat(js).as("le voci del menu laterale non battono, e nemmeno il pannello che le contiene; le icone della barra ferme")
-                .contains("var NEVER_MOVES = '.menu-panel, .bottom-bar > .bar-icon';").contains("el.closest(NEVER_MOVES)");
+                .contains("var NEVER_MOVES = '.menu-panel, .bottom-bar > .bar-icon, .actions-scrim';").contains("el.closest(NEVER_MOVES)");
         assertThat(js).as("mai un riquadro: ne' la carta ne' la tessera che contiene il comando")
                 .doesNotContain("boxAround").doesNotContain("is-tapped-box").doesNotContain("MAX_BOX_HEIGHT")
                 .doesNotContain("NOT_A_BOX");

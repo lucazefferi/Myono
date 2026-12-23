@@ -62,6 +62,9 @@
       delle schede»). La colonna di sinistra e' una sola, cosi' senza numeri - un account appena
       creato - l'anello resta al centro della carta e non appeso a sinistra di uno spazio vuoto.
     */-->
+    <!--/* Vetro has a hero of its own (22/12); the page is drawn again when the style changes (app.js), so only one is here. */-->
+    <th:block th:if="${'galassia' == style}"><th:block th:replace="~{fragments/vetro-hero :: hero}"></th:block></th:block>
+    <th:block th:unless="${'galassia' == style}">
     <div class="readiness">
       <div class="readiness-left bento-tile">
         <!--/* data-when-seen: il disegno dell'arco e il battito cominciano quando
@@ -231,6 +234,7 @@
       </div>
       <th:block th:replace="~{fragments/readiness-hero :: numbers}"></th:block>
     </div>
+    </th:block>
     <!--/* What the ring counted, with no points (21/12, Luca: «Rendi più intuitivo il box non solo testo buttato lì», then the
          confirmed mock): each workout of the last four days with its silhouette, three dots for how much it weighed and a wave
          bar for how much of it is recovered; then sleep, check-up, steps and pains as four tiles, fine, weighing or missing. */-->
@@ -642,7 +646,9 @@
             <span th:text="#{dashboard.steps}">Steps</span>
         </span>
         <span class="tile-value">
-            <b data-countup th:text="${todaySteps.steps()}">8432</b>
+            <b data-countup th:unless="${'galassia' == style}" th:text="${todaySteps.steps()}">8432</b>
+            <b data-countup="thousands" th:if="${'galassia' == style}"
+               th:text="${#numbers.formatInteger(todaySteps.steps(), 1, 'DEFAULT')}">8.432</b>
         </span>
         <!--/* La sola data, come il sonno (09/12, Luca: «togliamo "del giorno" [...] "notte del" da tutte le pastiglie»; dal 30/09
              c'era la parola sopra la data): la data dice di che giorno è il numero. */-->
@@ -654,7 +660,7 @@
         <!--/* Toccata porta all'andamento (23/10), come le calorie: in fondo, perche' la casella comincia con la sua etichetta. */-->
         <!--/* In Bento the seven days as columns from edge to edge, the highest touching the top and today lit (15/12 night,
              Luca: «Passi metterei colonne con ultimi 7 giorni ma con grafico che tocca i vertici»). */-->
-        <span class="tile-columns only-bento" data-when-seen aria-hidden="true"
+        <span class="tile-columns" data-when-seen aria-hidden="true"
               th:if="${homeLines != null and !homeLines.steps().isEmpty()}">
             <i th:each="column : ${homeLines.steps()}" th:class="'h-' + ${column.step()}"
                th:classappend="${column.today()} ? 'is-today'"></i>
@@ -710,7 +716,11 @@
             <!--/* Il sonno non conta (Luca, 28/09: «solo le cifre che variano durante la giornata»): e' la
                  lettura di una notte, non cambia fino alla prossima. I passi, il carico, le calorie e il
                  punteggio si muovono con la giornata, e quelli contano. */-->
-            <b th:text="${behind} ? ${T(app.myono.dto.HealthSleepView).NOT_YET} : ${lastNight.asHoursAndMinutes()}">7h 20m</b>
+            <b th:unless="${'galassia' == style}"
+               th:text="${behind} ? ${T(app.myono.dto.HealthSleepView).NOT_YET} : ${lastNight.asHoursAndMinutes()}">7h 20m</b>
+            <b th:if="${'galassia' == style}" th:with="slept=${behind ? 0 : lastNight.minutes()}"><th:block
+               th:text="${slept / 60}">7</th:block><i class="tile-unit">h</i> <th:block
+               th:text="${#numbers.formatInteger(slept % 60, 2)}">20</th:block><i class="tile-unit">m</i></b>
         </span>
         <span class="tile-foot">
             <span class="tile-hint" th:if="${behind}" th:text="#{dashboard.sleep.behind}">refresh your apps</span>
@@ -724,9 +734,9 @@
         <th:block th:with="steps=${!behind and phoneShapes != null and phoneShapes.sleep() != null
                                   and phoneShapes.sleep().day().equals(lastNight.date())} ? ${phoneShapes.sleep()} : null">
             <th:block th:if="${steps != null}">
-                <svg th:replace="~{fragments/phone-shapes :: sleep(${steps}, 'is-small only-bento')}"></svg>
+                <svg th:replace="~{fragments/phone-shapes :: sleep(${steps}, 'is-small')}"></svg>
             </th:block>
-            <svg class="tile-spark only-bento" data-when-seen th:if="${steps == null and !behind and homeLines != null and homeLines.path('sonno') != null}" viewBox="0 0 100 28"
+            <svg class="tile-spark" data-when-seen th:if="${steps == null and !behind and homeLines != null and homeLines.path('sonno') != null}" viewBox="0 0 100 28"
                  preserveAspectRatio="none" aria-hidden="true"><path th:attr="d=${homeLines.path('sonno')}" vector-effect="non-scaling-stroke"/></svg>
         </th:block>
         <a class="tile-open" th:unless="${behind}" th:href="@{/salute/sonno}"
@@ -756,13 +766,17 @@
   (PhoneShapes.Heart). «—» finché non arriva: un'app di prima non legge le fasce.
 */-->
 <th:block th:fragment="heartTile">
-    <div class="tile tile-small has-history heart-tile only-bento" th:if="${healthEnabled == true and pair == true}"
+    <div class="tile tile-small has-history heart-tile" th:if="${healthEnabled == true and pair == true}"
          th:with="heart=${phoneShapes == null ? null : phoneShapes.heart()}">
         <span class="tile-label">
             <span th:replace="~{fragments/icons :: icon('heart')}"></span>
             <span th:text="#{dashboard.heart}">Heart</span>
         </span>
-        <span class="tile-value"><b th:text="${heart != null} ? ${heart.range()} : '—'">47–108</b></span>
+        <span class="tile-value">
+            <b th:unless="${'galassia' == style and heart != null}" th:text="${heart != null} ? ${heart.range()} : '—'">47–108</b>
+            <b th:if="${'galassia' == style and heart != null}"><th:block th:text="${heart.low()}">47</th:block><i
+               class="tile-unit" th:text="'–' + ${heart.high()}">–108</i></b>
+        </span>
         <th:block th:if="${heart != null}">
             <svg th:replace="~{fragments/phone-shapes :: heart(${heart}, 'is-small')}"></svg>
         </th:block>

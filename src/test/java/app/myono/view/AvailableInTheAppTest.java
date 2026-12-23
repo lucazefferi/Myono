@@ -304,6 +304,12 @@ class AvailableInTheAppTest {
                     .ofPattern(pattern, java.util.Locale.ROOT).withZone(zone).format(moment);
         }
 
+        /** An instant with the names of the days, in Italian ({@code AthleteTimeFormat.formatInLanguage}). */
+        public String formatInLanguage(java.time.Instant moment, String pattern) {
+            return moment == null ? "" : java.time.format.DateTimeFormatter
+                    .ofPattern(pattern, java.util.Locale.ITALIAN).withZone(zone).format(moment);
+        }
+
         /** Un giorno, come lo scrive la pagina vera ({@code AthleteTimeFormat.formatDate}): in italiano. */
         public String formatDate(java.time.LocalDate day, String pattern) {
             return day == null ? "" : java.time.format.DateTimeFormatter

@@ -160,3 +160,7 @@ nuova lasciava allo script la frase delle serie con il segnaposto `'__COUNT__'`:
 l'attributo usciva «COUNT serie», lo script cercava `__COUNT__` e non lo trovava, e sotto ogni esercizio della
 proposta di Myono si leggeva «COUNT serie» (05/10). Un segnaposto per uno script si scrive senza trattini doppi
 (`{count}`), e si prova sulla pagina resa contro quello che lo script sostituisce (`TheSetCountSaysTheNumberTest`).
+
+**Lo stile si chiede al contrario, `'galassia' == style`** (22/12): `NoTemplateCarriesInlineCodeTest` legge `style ==` dentro a un
+attributo come uno stile in linea. E `style` manca nelle prove che costruiscono un controller a mano: con il valore scritto prima, il
+confronto con un nullo è falso invece di fermare la pagina.

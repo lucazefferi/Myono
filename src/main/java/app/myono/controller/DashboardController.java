@@ -156,6 +156,14 @@ public class DashboardController {
         this.phoneHistory = phoneHistory;
     }
 
+    private app.myono.service.MuscleRecovery recovery;
+
+    /** The silhouette of the recovery, on the Vetro home (22/12). */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setRecovery(app.myono.service.MuscleRecovery recovery) {
+        this.recovery = recovery;
+    }
+
     /** I referti medici (20/11): la carta «Novità» per chi non ha ancora risposto; null nelle prove, e allora la carta non c'è. */
     private app.myono.service.MedicalReportService medicalReports;
 
@@ -266,6 +274,9 @@ public class DashboardController {
      * chiesta da chiunque sappia scrivere un indirizzo.
      */
     private static final int FURTHEST_WEEK = 12;
+
+    /** How many observations the Vetro home previews (22/12, Luca: «anteprima ultime 2/3 osservazioni salvate»). */
+    private static final int LAST_NOTES = 3;
 
     /**
      * Renders the home.
@@ -840,6 +851,16 @@ public class DashboardController {
         List<MemoryEntry> newNotes = newNotesSince(memories, Instant.now().minus(NEW_NOTES_WINDOW));
         model.addAttribute("newestNote", newNotes.isEmpty() ? null : newNotes.get(0));
         model.addAttribute("otherNewNotes", Math.max(0, newNotes.size() - 1));
+        // Vetro shows the last three with the count of the rest, and the silhouette; Bento never pays its reads (22/12).
+        if (app.myono.model.LookStyle.GALASSIA.id().equals(model.getAttribute("style"))) {
+            model.addAttribute("lastNotes", newNotes.subList(0, Math.min(LAST_NOTES, newNotes.size())));
+            if (recovery != null) {
+                boolean female = athlete.profile().map(app.myono.dto.AthleteProfile::sex).orElse(null)
+                        == app.myono.model.Sex.FEMALE;
+                model.addAttribute("recovery", recovery.of(user.id(), female, athlete.now().today(), Instant.now()));
+                trace.mark("recovery");
+            }
+        }
 
         String tab = homeTab(address);
         model.addAttribute("homeTab", tab);

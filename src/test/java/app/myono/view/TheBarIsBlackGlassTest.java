@@ -55,9 +55,9 @@ class TheBarIsBlackGlassTest {
         assertThat(layout).contains("<filter id=\"vetro-liquido\"").contains("th:href=\"@{/img/vetro-liquido-mappa.png}\"")
                 .contains("<feDisplacementMap in=\"SourceGraphic\" in2=\"mappa\"");
         assertThat(Path.of("src/main/resources/static/img/vetro-liquido-mappa.png")).exists();
-        assertThat(rule(css, ".has-liquid-glass .bottom-bar")).contains("backdrop-filter: url(#vetro-liquido)");
+        assertThat(rule(css, ".has-liquid-glass .bottom-bar")).contains("backdrop-filter: var(--bar-behind, url(#vetro-liquido)");
         assertThat(rule(css, ".bottom-bar")).as("sulla barra, con la sfocatura dove la lente non si disegna")
-                .contains("border-radius: 18px;").contains("backdrop-filter: blur(");
+                .contains("border-radius: 18px;").contains("backdrop-filter: var(--bar-behind, blur(");
         assertThat(js).contains("classList.add('has-liquid-glass')");
     }
 

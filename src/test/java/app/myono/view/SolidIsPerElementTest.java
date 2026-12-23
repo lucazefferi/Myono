@@ -75,9 +75,9 @@ class SolidIsPerElementTest {
             assertThat(selectors)
                     .as(property + " legge --solid: dichiarata su :root lo legge da :root e"
                             + " ignora per sempre quello dell'elemento che la usa")
-                    .allSatisfy(selector -> assertThat(selector)
-                            .as("il selettore che la dichiara")
-                            .contains("*"));
+                    .allSatisfy(selector -> assertThat(selector.split(","))
+                            .as("il selettore che la dichiara: ogni elemento o una classe (il vetro di una carta), mai la radice")
+                            .noneMatch(part -> part.strip().matches(":root(\\[[^\\]]*])*")));
         }
     }
 
