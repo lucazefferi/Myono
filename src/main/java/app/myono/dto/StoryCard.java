@@ -18,14 +18,22 @@ import java.util.List;
  * @param stats        the big figures, in the order they are drawn, left to right
  * @param personalBest whether this workout is the athlete's fastest at a classic distance, which
  *                     puts the small cup under the workout's name
+ * @param racing       the figures of the Racing card (22/12): the big one first - the distance, or the volume of a gym workout,
+ *                     or the time - and at most three in the row under it
  *
  * <p>No heart rate since 01/10 (Luca: «togli fc media per la corsa, altre discipline info sono sempre quelle»): the line
  * under the figures is now the name the athlete writes in the sheet.
  */
-public record StoryCard(List<Stat> stats, boolean personalBest) {
+public record StoryCard(List<Stat> stats, boolean personalBest, List<Stat> racing) {
     /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
     public StoryCard {
         stats = stats == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(stats));
+        racing = racing == null ? List.of() : List.copyOf(racing);
+    }
+
+    /** Without the figures of the Racing card. */
+    public StoryCard(List<Stat> stats, boolean personalBest) {
+        this(stats, personalBest, List.of());
     }
 
     /** One column: the small word above, the big figure below. */

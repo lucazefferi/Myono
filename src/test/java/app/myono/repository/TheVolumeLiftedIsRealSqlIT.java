@@ -99,7 +99,7 @@ class TheVolumeLiftedIsRealSqlIT extends DatabaseIntegrationTestBase {
      * modo in cui una query nativa sbagliata arriva in fondo.
      */
     @Test
-    @DisplayName("e la cartolina legge lo stesso tonnellaggio")
+    @DisplayName("e la cartolina legge lo stesso volume")
     void theShareCardReadsTheSameVolume() {
         set(1, "10", "84", true);      // 840
         set(2, "8-10", "84", true);    // 672: il più basso della forbice
@@ -115,6 +115,28 @@ class TheVolumeLiftedIsRealSqlIT extends DatabaseIntegrationTestBase {
         assertThat(facts.gym()).isTrue();
         assertThat(facts.volumeKg()).isEqualTo(840 + 672);
         assertThat(facts.setsDone()).isEqualTo(3);
+        assertThat(facts.exercisesDone()).as("la carta Racing conta gli esercizi con almeno una serie fatta").isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("un esercizio senza nessuna serie fatta non conta fra gli esercizi della cartolina")
+    void anExerciseWithNothingDoneIsNotCounted() {
+        set(1, "10", "84", true);
+        UUID skipped = UUID.randomUUID();
+        jdbc.update("""
+                INSERT INTO workout_exercise_notes (id, session_id, position, exercise_name)
+                VALUES (?, ?, 2, 'Croci ai cavi')
+                """, skipped, session);
+        jdbc.update("""
+                INSERT INTO workout_set_logs (id, exercise_note_id, position, reps, weight_kg, completed)
+                VALUES (?, ?, 1, '12', 15, false)
+                """, UUID.randomUUID(), skipped);
+        jdbc.update("""
+                INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type, duration_s, calories)
+                VALUES (?, ?, 'IN_APP', ?, now(), 'STRENGTH', 3600, 412)
+                """, UUID.randomUUID(), athlete, session.toString());
+
+        assertThat(story.find(session, athlete).orElseThrow().exercisesDone()).isEqualTo(1);
     }
 
     /** «Attività recenti» reads fifteen sessions in one query: the same sum, by session, only the athlete's. */

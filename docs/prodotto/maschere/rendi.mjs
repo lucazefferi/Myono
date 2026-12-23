@@ -4,7 +4,7 @@ import fs from 'node:fs';
 // Le discipline: i dati sono di esempio, le colonne sono quelle che il server sceglie.
 const DISCIPLINE = {
   palestra: { hr: null, pb: null,
-    stats: [['Tempo','1:23:02'], ['Serie','19'], ['Tonnellaggio','7.082 kg']] },
+    stats: [['Tempo','1:23:02'], ['Serie','19'], ['Volume','7.082 kg']] },
   corsa: { hr: '163 bpm', pb: 'Nuovo record personale (PB)',
     stats: [['Distanza','10,0 km'], ['Tempo','41:12'], ['Passo medio','4:07/km']] },
   // il caso piu' largo che esista: una maratona lenta, per vedere se la riga sta nei margini

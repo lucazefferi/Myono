@@ -56,23 +56,29 @@
             <path th:each="shape : ${muscles.shapes(view, false)}" th:attr="d=${shape.path()}, fill=${shape.colour()}"/>
         </svg>
     </div>
-    <!--/* The workout's card as «Attività recenti» draws it (18/12, Luca: «condividere questa card dell'allenamento con
-         tonnellaggio al posto di "valuta questo allenamento" e senza le scritte che ho cancellato»): the sport, the name (without
-         day, time and source: Luca, «togli anche le scritte oggi l'orario e myono+garmin»), and the same tiles - with the tonnage as the fourth (shareFace) - without «Apri l'allenamento» and
-         its commands. Never shown here: story.js reads the words, the icons and the figures, and draws the card on the
-         canvas when «Le informazioni» is «Carta». */-->
+    <!--/* The workout's card (18/12, Luca: «condividere questa card dell'allenamento»), never shown here: story.js reads the
+         words, the icon and the figures, and draws the card on the canvas when «Le informazioni» is «Carta». The tiles are those
+         of «Attività recenti», with the volume as the fourth (shareFace), for the black-and-white cards; the Racing card has the
+         day and its own figures, the big one first (22/12, in place of the app's card). */-->
     <div class="story-face-data" hidden data-story-face th:if="${block != null}" th:with="shareFace=true">
         <span data-face-icon><th:block th:replace="~{fragments/icons :: icon(${block.iconName()})}"></th:block></span>
         <span data-face-title
               th:text="${block.ownName()} ?: #{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}">Run</span>
+        <span data-face-day th:text="${when.formatInLanguage(block.activity().startTime(), 'EEE d MMM')}">Tue 15 Dec</span>
+        <ul data-face-racing>
+            <li th:each="figure : ${card.racing()}" th:data-label="${figure.label()}" th:data-value="${figure.value()}"></li>
+        </ul>
         <th:block th:replace="~{fragments/last-session :: tiles}"></th:block>
         <!--/* The heart line of the workout, gym included: the black-and-white cards draw it in the cell the figures leave
              empty (18/12, Luca: «Quando c'è battito deve mostrarlo nella parte vuota della scheda»). */-->
         <svg data-face-heart th:if="${block.heart() != null}" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
-             preserveAspectRatio="none" th:attr="viewBox=${block.heart().viewBox()}, data-label=#{lastSession.heart}">
+             preserveAspectRatio="none"
+             th:with="average=${block.activity().avgHeartRate()}"
+             th:attr="viewBox=${block.heart().viewBox()}, data-label=#{lastSession.heart},
+                      data-average=${average} == null ? null : ${average} + ' bpm', data-average-label=#{story.heart.avg}">
             <path th:attr="d=${block.heart().path()}"/>
         </svg>
-        <!--/* The shares of the four muscles that worked most, for the bars of «Scheda tecnica» (18/12). */-->
+        <!--/* The shares of the four muscles that worked most, for the bars of Racing and «Scheda tecnica» (18/12). */-->
         <ul data-face-muscles th:if="${block.muscles() != null}">
             <li th:each="group : ${block.muscles().top(4)}"
                 th:attr="data-name=#{${'musclemap.muscle.' + group.muscle().name()}}, data-percent=${group.percent()}"></li>
@@ -93,6 +99,9 @@
         <!--/* La foto, su una tela sua SOTTO alla cartolina (12/10): il dito la sposta e la ingrandisce come le scritte, e
              ridisegna solo lei. La cartolina sopra e' trasparente dove c'e' la foto, con i veli e il marchio. */-->
         <canvas class="story-photo-layer" width="1080" height="1920" data-story-photo-layer aria-hidden="true" hidden></canvas>
+        <!--/* The dark under the Racing card (22/12): it only changes from top to bottom, so a few pixels stretched are enough. */-->
+        <canvas class="story-photo-layer story-shade" width="4" height="480" data-story-shade aria-hidden="true"
+                th:if="${block != null}"></canvas>
         <canvas class="story-canvas" width="1080" height="1920"
                 data-story-canvas th:attr="aria-label=#{story.preview}"></canvas>
         <!--/* Le due scritte, ognuna su una tela sua sopra alla cartolina (08/10): il dito sposta e ingrandisce queste, con un
@@ -186,18 +195,19 @@
          the figures in two by two or in one row. Choosing one shows the card («Le informazioni» goes to «Carta»). The tray shows
          only the choices of the card on (19/12: it covered the card): the app's palettes for the app card, black or white and
          the figures' tone for the others. */-->
-    <div class="story-tray" data-story-tray="carte" data-look="app" hidden th:if="${block != null}">
+    <div class="story-tray" data-story-tray="carte" data-look="racing" hidden th:if="${block != null}">
         <fieldset class="story-masks">
             <legend class="story-legend" th:text="#{story.cards.look}">Card</legend>
-            <th:block th:each="look : ${ {'app', 'editoriale', 'biglietto', 'tecnica'} }">
+            <th:block th:each="look : ${ {'racing', 'editoriale', 'biglietto', 'tecnica'} }">
                 <label class="story-mask">
                     <input type="radio" name="story-card-look" data-story-card-look
-                           th:value="${look}" th:checked="${look == 'app'}">
-                    <span th:text="#{'story.card.' + ${look}}">App</span>
+                           th:value="${look}" th:checked="${look == 'racing'}">
+                    <span th:text="#{'story.card.' + ${look}}">Racing</span>
                 </label>
             </th:block>
         </fieldset>
-        <fieldset class="story-masks">
+        <!--/* Racing has its figures in a row, always. */-->
+        <fieldset class="story-masks" data-for="bn">
             <legend class="story-legend" th:text="#{story.cards.figures}">Figures</legend>
             <th:block th:each="figures : ${ {'griglia', 'riga'} }">
                 <label class="story-mask">
@@ -207,11 +217,11 @@
                 </label>
             </th:block>
         </fieldset>
-        <!--/* The app card's palette, the black-and-white cards' face, and the figures in colour or in black and white
+        <!--/* The Racing card's palette, the black-and-white cards' face, and the figures in colour or in black and white
              (18/12, Luca: «variante colorata o bn», «sia bianche che nere», «quella app selezionabile con palette dell'app»). */-->
         <!--/* Circles only, like the colours (19/12, Luca: «Anche qua solo cerchi con colori»). */-->
-        <fieldset class="story-masks story-swatches" data-for="app">
-            <legend class="story-legend" th:text="#{story.cards.palette}">App colours</legend>
+        <fieldset class="story-masks story-swatches" data-for="racing">
+            <legend class="story-legend" th:text="#{story.cards.palette}">Racing colours</legend>
             <th:block th:each="palette : ${ {'mia', 'pink', 'atomic', 'chrome', 'neon', 'tiffany'} }">
                 <label class="story-mask">
                     <input type="radio" name="story-card-palette" data-story-card-palette

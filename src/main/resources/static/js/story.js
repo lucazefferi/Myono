@@ -234,10 +234,10 @@
    * informazioni» is «carta». The sizes are the card's on the phone times CARD_K, in canvas pixels.
    */
   var faccia = null;
-  /* Which card (the app's, or a black-and-white one) and the figures in a grid or a row. */
-  var cardLook = "app";
+  /* Which card (the Racing one, or a black-and-white one) and the figures of the latter in a grid or a row. */
+  var cardLook = "racing";
   var cardFigures = "griglia";
-  /* The app card's palette («mia» is the athlete's), the black-and-white cards' face, and the figures in colour or not. */
+  /* The Racing card's palette («mia» is the athlete's), the black-and-white cards' face, and the figures in colour or not. */
   var cardPalette = "mia";
   var cardInk = "nero";
   var figureTone = "colori";
@@ -265,6 +265,8 @@
    */
   var fotoPosa = { x: 0, y: 0, s: 1 };
   var fotoTela = null;
+  /* The dark under the Racing card, between the photo and the postcard (showShade). */
+  var shadeLayer = null;
   /*
    * Ogni pezzo e' una tela sua sopra alla cartolina, e il dito muove la tela, non il disegno (08/10: «ora il movimento delle
    * informazioni e' poco fluido e molto grezzo»). Fino ad allora ogni movimento del dito ridisegnava tutta la cartolina -
@@ -382,6 +384,7 @@
     canvas = sheet.querySelector("[data-story-canvas]");
     ctx = canvas.getContext("2d");
     fotoTela = sheet.querySelector("[data-story-photo-layer]");
+    shadeLayer = sheet.querySelector("[data-story-shade]");
     lasciaIlVideo();
     photo = null;
     fotoPosa = { x: 0, y: 0, s: 1 };
@@ -451,7 +454,7 @@
       });
     });
     var look = sheet.querySelector("[data-story-card-look]:checked");
-    cardLook = look ? look.value : "app";
+    cardLook = look ? look.value : "racing";
     cardsTrayShowsTheLook();
     var figuresIn = sheet.querySelector("[data-story-card-figures]:checked");
     cardFigures = figuresIn ? figuresIn.value : "griglia";
@@ -471,9 +474,9 @@
           cardFigures = input.value;
         } else if (input.hasAttribute("data-story-card-palette")) {
           cardPalette = input.value;
-          cardLook = "app";
-          var app = sheet.querySelector("[data-story-card-look][value=\"app\"]");
-          if (app) { app.checked = true; }
+          cardLook = "racing";
+          var racing = sheet.querySelector("[data-story-card-look][value=\"racing\"]");
+          if (racing) { racing.checked = true; }
         } else if (input.hasAttribute("data-story-card-ink")) {
           cardInk = input.value;
         } else {
@@ -580,7 +583,8 @@
     // quello di sistema senza dirlo.
     var caratteri = ["400 20px Jost", "500 20px Jost", "600 34px 'Inter Tight'", "800 34px 'Inter Tight'", "400 16px Poppins", "500 20px Poppins", "600 20px Poppins",
                      "600 24px 'Inter Tight'", "800 80px 'Inter Tight'",
-                     "400 60px Knewave", "italic 700 20px Kanit"];
+                     "400 60px Knewave", "italic 700 20px Kanit",
+                     "italic 700 20px 'Barlow Condensed'", "italic 800 20px 'Barlow Condensed'"];
     var attese = caratteri.map(function (f) {
       return document.fonts ? document.fonts.load(f) : Promise.resolve();
     });
@@ -783,7 +787,7 @@
     return { info: freshPiece(), info2: freshPiece(), titolo: freshPiece(), muscoli: freshPiece() };
   }
 
-  /* The face of the workout's card the server wrote: the sport's icon, the name, the small line and the tiles. */
+  /* The workout's card the server wrote: the sport's icon, the name, the day, the Racing figures, the tiles of the others. */
   function readFace() {
     var face = sheet.querySelector("[data-story-face]");
     if (!face) {
@@ -800,27 +804,29 @@
       // The line, not the heart icon of the label: the line's drawing is the one that stretches.
       var heart = li.classList.contains("metric-heart") ? li.querySelector("svg[preserveAspectRatio] path") : null;
       var value = li.querySelector(".metric-value");
-      var sub = li.querySelector(".metric-sub");
       tiles.push({
         hero: li.classList.contains("metric-volume") || li.classList.contains("metric-distance"),
         kind: heart ? "heart" : "metric",
-        icon: label ? label.querySelector("svg") : null,
         label: label ? label.textContent.trim().toUpperCase() : "",
         value: value ? value.textContent.trim() : "",
         missing: !!(value && value.classList.contains("metric-missing")),
-        sub: sub ? sub.textContent.trim() : "",
         path: heart ? new Path2D(heart.getAttribute("d")) : null,
-        box: heart ? heart.ownerSVGElement.getAttribute("viewBox").split(" ").map(Number) : null,
-        img: null
+        box: heart ? heart.ownerSVGElement.getAttribute("viewBox").split(" ").map(Number) : null
       });
     });
     return {
       icon: icon,
       img: null,
       title: (face.querySelector("[data-face-title]") || {}).textContent || "",
+      day: ((face.querySelector("[data-face-day]") || {}).textContent || "").toUpperCase(),
+      racing: Array.prototype.map.call(face.querySelectorAll("[data-face-racing] li"), function (li) {
+        return { label: li.dataset.label.toUpperCase(), value: li.dataset.value };
+      }),
       heart: (function () {
         var line = face.querySelector("svg[data-face-heart] path");
-        return line ? { kind: "heart", label: (line.ownerSVGElement.dataset.label || "").toUpperCase(),
+        var data = line ? line.ownerSVGElement.dataset : {};
+        return line ? { kind: "heart", label: (data.label || "").toUpperCase(),
+          average: data.average || "", averageLabel: (data.averageLabel || "").toUpperCase(),
           path: new Path2D(line.getAttribute("d")),
           box: line.ownerSVGElement.getAttribute("viewBox").split(" ").map(Number) } : null;
       })(),
@@ -850,40 +856,17 @@
     });
   }
 
-  /* The card's colours: the page's own tokens, read once, so the card is the one the athlete sees in the app. */
-  function cardInks() {
+  /* The colour of the Racing card's icon, line and bars: the chosen palette's accent, or the athlete's own, read from the page. */
+  function cardAccent() {
     var css = getComputedStyle(document.documentElement);
-    function token(name, fallback) {
-      var v = css.getPropertyValue(name).trim();
-      return v || fallback;
-    }
-    return {
-      accent: token("--accent-text", token("--accent", "#ff009f")),
-      ink: token("--ink", "#f4f4fa"),
-      mut: token("--mut", "#a8acba"),
-      face: token("--surface", "#0b1e35")
-    };
-  }
-
-  /* The app card's colours: the athlete's own, or the chosen palette's accent and surface. */
-  function appInks() {
-    var own = faccia.inks || cardInks();
-    var chosen = CARD_PALETTES[cardPalette];
-    return chosen ? { accent: chosen.accent, ink: own.ink, mut: own.mut, face: chosen.face } : own;
+    return CARD_ACCENTS[cardPalette] || css.getPropertyValue("--accent-text").trim() || CARD_ACCENTS.pink;
   }
 
   function faceReady() {
     if (!faccia) {
       return Promise.resolve();
     }
-    faccia.inks = cardInks();
-    var waits = [iconImage(faccia.icon, faccia.inks.accent).then(function (img) { faccia.img = img; })];
-    faccia.tiles.forEach(function (tile) {
-      if (tile.icon) {
-        waits.push(iconImage(tile.icon, faccia.inks.accent).then(function (img) { tile.img = img; }));
-      }
-    });
-    return Promise.all(waits);
+    return iconImage(faccia.icon, "#ffffff").then(function (img) { faccia.img = img; });
   }
 
   function roundedRect(x, y, w, h, r) {
@@ -908,11 +891,7 @@
     return cut + "…";
   }
 
-  /*
-   * The workout's card, as the numbers' piece: the sport's icon and the name over a line, then the tiles
-   * two by two - the duration, the calories, the figures, the tonnage - in the app's colours, on a face a touch see-through
-   * so the photo shows at its edges. Where the numbers stand, above the name the athlete writes.
-   */
+  /* The workout's card, as the numbers' piece: it stands where the numbers stand, above the name the athlete writes. */
   function workoutCard() {
     if (cardLook === "editoriale") {
       editorialCard();
@@ -921,145 +900,180 @@
     } else if (cardLook === "tecnica") {
       specCard();
     } else {
-      appCard();
+      racingCard();
     }
   }
 
-  /* The app's card: the tiles two by two, or all in one row. */
-  function appCard() {
-    var k = CARD_K;
-    var inks = appInks();
-    var pad = 20 * k;
-    var headH = 48 * k;
-    var gap = 12 * k;
-    var inRow = cardFigures === "riga";
-    // In a row the figures stand side by side, and the body or the heart line takes a wide tile under them.
-    var tiles = inRow ? faccia.tiles.filter(function (t) { return t.kind === "metric"; }) : faccia.tiles;
-    var art = inRow ? faccia.tiles.filter(function (t) { return t.kind !== "metric"; })[0] : null;
-    var cols = inRow ? Math.max(1, tiles.length) : 2;
-    var tileH = (inRow ? 112 : 132) * k;
-    var artH = art ? 150 * k : 0;
-    var rows = Math.ceil(tiles.length / cols);
-    var h = pad + headH + 20 * k + rows * tileH + Math.max(0, rows - 1) * gap + (art ? gap + artH : 0) + pad;
-    var w = CARD_W;
-    var x = (G.W - w) / 2;
+  /* The letters of a big number: the app's, or the Racing card's. */
+  var PLAIN = { before: "", unit: 600, family: "'Inter Tight'" };
+  var RACING = { before: "italic ", unit: 700, family: "'Barlow Condensed'" };
+
+  /* How dark it gets under the Racing card, and its colour: white words stay readable on snow. */
+  var SHADE = 0.82;
+  var SHADE_INK = "5, 7, 14";
+
+  function onRacing() {
+    return disposizione === "carta" && !!faccia && cardLook === "racing";
+  }
+
+  /*
+   * The dark under the Racing card (22/12, Luca: «molto sfumato come nell'esempio», then «rimpicciolita non deve mostrare
+   * contorni»). It has no sides: always as wide as the postcard. It fades in above the card, and runs to the foot while the card
+   * stands in the lower part; moved up, it fades out below. It follows the card's place, size and turn.
+   */
+  function racingShade(c) {
+    var box = scatole.info;
+    var o = spostamenti.info;
+    if (!onRacing() || !box || o.via) {
+      return;
+    }
+    var tall = (box.h * Math.abs(Math.cos(o.r || 0)) + box.w * Math.abs(Math.sin(o.r || 0))) * o.s;
+    var top = box.y + box.h / 2 + o.y - tall / 2;
+    var bottom = top + tall;
+    var from = top - 160 - tall * 0.4;
+    // Below the card: all the dark down to the edge within a quarter of the postcard, and less and less over the next quarter.
+    var quarter = G.H / 4;
+    var end = Math.min(G.H, bottom + 2 * quarter);
+    var left = 1 - softStep((G.H - bottom - quarter) / quarter);
+    var full = top + tall * 0.25;
+    var shade = c.createLinearGradient(0, from, 0, end);
+    function stop(y, strength) {
+      shade.addColorStop(Math.max(0, Math.min(1, (y - from) / (end - from))),
+        "rgba(" + SHADE_INK + ", " + (SHADE * strength).toFixed(3) + ")");
+    }
+    for (var i = 0; i <= 8; i++) {
+      stop(from + (full - from) * i / 8, softStep(i / 8));
+    }
+    for (var j = 0; j <= 8; j++) {
+      stop(bottom + (end - bottom) * j / 8, 1 - (1 - left) * softStep(j / 8));
+    }
+    c.fillStyle = shade;
+    c.fillRect(0, from, G.W, end - from);
+  }
+
+  /* From 0 to 1 without a corner at either end: a straight ramp shows where it starts and where it stops. */
+  function softStep(t) {
+    var x = Math.max(0, Math.min(1, t));
+    return x * x * (3 - 2 * x);
+  }
+
+  /*
+   * The dark on the screen: a small canvas stretched as large as the postcard - it only changes from top to bottom - painted
+   * again at every move of the finger, under the postcard so the logo stays lit.
+   */
+  function showShade() {
+    if (!shadeLayer) {
+      return;
+    }
+    var on = onRacing() && !!scatole.info && !spostamenti.info.via;
+    shadeLayer.classList.toggle("is-on", on);
+    if (!on) {
+      return;
+    }
+    var c = shadeLayer.getContext("2d");
+    c.setTransform(shadeLayer.width / G.W, 0, 0, shadeLayer.height / G.H, 0, 0);
+    c.clearRect(0, 0, G.W, G.H);
+    racingShade(c);
+  }
+
+  /* A line in the Racing letters, smaller until it fits its room; returns how wide it came out. */
+  function racingWords(text, x, y, size, room, colour, weight) {
+    var s = size;
+    function set() {
+      ctx.font = RACING.before + (weight || 700) + " " + Math.round(s) + "px " + RACING.family;
+    }
+    set();
+    while (s > size * 0.6 && ctx.measureText(text).width > room) {
+      s -= 1;
+      set();
+    }
+    var shown = fitted(text, room);
+    ctx.fillStyle = colour;
+    ctx.fillText(shown, x, y);
+    return ctx.measureText(shown).width;
+  }
+
+  /*
+   * The Racing card (22/12, Luca: «Racing, al posto della carta App», «Anche le corsa e altri sport»), without a box, straight on
+   * the photo: the sport and the day, the figure that counts large, the others in a row, and at the foot the muscles that worked
+   * most or, without them, the heart line with its average. Icon, bars and line in the palette's colour. In canvas pixels.
+   */
+  function racingCard() {
+    var white = "#ffffff";
+    var soft = "rgba(255, 255, 255, 0.74)";
+    var accent = cardAccent();
+    var hero = faccia.racing[0];
+    var row = faccia.racing.slice(1, 4);
+    var muscles = faccia.muscles.slice(0, 4);
+    var heart = muscles.length ? null : faccia.heart;
+    var footH = muscles.length ? 48 + Math.ceil(muscles.length / 2) * 80 : (heart ? 192 : 0);
+    var w = G.W - 2 * G.MARGIN;
+    var h = 88 + (hero ? 248 : 0) + (row.length ? 168 : 0) + footH;
+    var x = G.MARGIN;
     var y = q.value + 16 - h;
     scatole.info = { x: x, y: y, w: w, h: h };
-
     ctx.save();
-    ctx.globalAlpha = 0.94;
-    roundedRect(x, y, w, h, 24 * k);
-    ctx.fillStyle = inks.face;
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    // An evident edge (18/12, Luca: «Bordo della card evidente»), so the card stands out on any photo.
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.42)";
-    ctx.stroke();
-
-    var icon = 32 * k;
-    iconIn(faccia.img, inks.accent, x + pad, y + pad + (headH - icon) / 2 - 4 * k, icon);
-    var tx = x + pad + icon + 16 * k;
-    var room = x + w - pad - tx;
+    ctx.textBaseline = "alphabetic";
+    ctx.textAlign = "right";
+    var dayW = racingWords(faccia.day, x + w, y + 64, 40, w / 3, soft);
     ctx.textAlign = "left";
-    ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = inks.ink;
-    ctx.font = "400 " + Math.round(22 * k) + "px Jost";
-    ctx.textBaseline = "middle";
-    ctx.fillText(fitted(faccia.title, room), tx, y + pad + headH / 2 - 4 * k);
-    ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = "rgba(255, 255, 255, 0.10)";
-    ctx.fillRect(x, y + pad + headH, w, 2);
-
-    var top = y + pad + headH + 20 * k;
-    var tileW = (w - 2 * pad - gap * (cols - 1)) / cols;
-    var placed = tiles.map(function (tile, i) {
-      return { tile: tile, x: x + pad + (i % cols) * (tileW + gap), y: top + Math.floor(i / cols) * (tileH + gap), w: tileW,
-        h: tileH };
-    });
-    if (art) {
-      placed.push({ tile: art, x: x + pad, y: top + rows * (tileH + gap), w: w - 2 * pad, h: artH });
+    iconIn(faccia.img, accent, x, y + 2, 72);
+    racingWords(faccia.title.toUpperCase(), x + 96, y + 64, 80, w - 96 - dayW - 32, white, 800);
+    var top = y + 88;
+    if (hero) {
+      racingWords(hero.label, x, top + 48, 32, w, soft);
+      numberWithUnit(hero.value, x - 4, top + 240, 240, w, white, white, 800, RACING);
+      top += 248;
     }
-    placed.forEach(function (at) {
-      var tile = at.tile;
-      var tx0 = at.x;
-      var ty0 = at.y;
-      var tileW = at.w;
-      var tileH = at.h;
-      roundedRect(tx0, ty0, tileW, tileH, 16 * k);
-      ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.09)";
-      ctx.stroke();
-      var ip = (inRow ? 12 : 16) * k;
-      if (tile.kind === "muscles") {
-        var sides = ["front", "back"].filter(function (v) { return corpi[v] && corpi[v].img; });
-        var fh = tileH - 2 * 12 * k;
-        var widths = sides.map(function (v) { return corpi[v].w * fh / corpi[v].h; });
-        var total = widths.reduce(function (a, b) { return a + b; }, 0) + 12 * k * Math.max(0, sides.length - 1);
-        var fx = tx0 + (tileW - total) / 2;
-        sides.forEach(function (v, j) {
-          drawSide(corpi[v], fx, ty0 + 12 * k, fh);
-          fx += widths[j] + 12 * k;
-        });
-        return;
-      }
-      var lx = tx0 + ip;
-      if (tile.img) {
-        iconIn(tile.img, inks.accent, lx, ty0 + ip + 2 * k, 18 * k);
-        lx += 26 * k;
-      }
-      ctx.fillStyle = inks.mut;
-      // A long word («TONNELLAGGIO») gets smaller until it fits, and only then the ellipsis.
-      var labelRoom = tx0 + tileW - ip - lx;
-      var labelSize = 13 * k;
-      ctx.font = "400 " + Math.round(labelSize) + "px Jost";
-      while (labelSize > 10 * k && ctx.measureText(tile.label).width > labelRoom) {
-        labelSize -= 1;
-        ctx.font = "400 " + Math.round(labelSize) + "px Jost";
-      }
-      ctx.fillText(fitted(tile.label, labelRoom), lx, ty0 + ip + 16 * k);
-      if (tile.kind === "heart") {
-        var b = tile.box;
-        var gx = tx0 + ip;
-        var gy = ty0 + ip + 32 * k;
-        var gw = tileW - 2 * ip;
-        var gh = tileH - 2 * ip - 32 * k;
-        ctx.save();
-        ctx.translate(gx, gy);
-        ctx.scale(gw / b[2], gh / b[3]);
-        ctx.translate(-b[0], -b[1]);
-        ctx.strokeStyle = inks.accent;
-        ctx.lineWidth = 2.5 * k * b[3] / gh;
-        ctx.lineJoin = "round";
-        ctx.stroke(tile.path);
-        ctx.restore();
-        return;
-      }
-      ctx.fillStyle = tile.missing ? inks.mut : inks.ink;
-      // The figure gets smaller until it fits, like the label: «9.480 kg» is never «9.480…».
-      var valueSize = (tile.missing ? 18 : 28) * k;
-      ctx.font = "400 " + Math.round(valueSize) + "px Jost";
-      while (valueSize > (inRow ? 12 : 16) * k && ctx.measureText(tile.value).width > tileW - 2 * ip) {
-        valueSize -= 1;
-        ctx.font = "400 " + Math.round(valueSize) + "px Jost";
-      }
-      ctx.fillText(fitted(tile.value, tileW - 2 * ip), tx0 + ip, ty0 + ip + 62 * k);
-      if (tile.sub) {
-        ctx.fillStyle = inks.mut;
-        ctx.font = "400 " + Math.round(13 * k) + "px Jost";
-        ctx.fillText(fitted(tile.sub, tileW - 2 * ip), tx0 + ip, ty0 + ip + 88 * k);
-      }
+    row.forEach(function (figure, i) {
+      var cx = x + i * w / 3;
+      racingWords(figure.label, cx, top + 72, 32, w / 3 - 24, soft);
+      numberWithUnit(figure.value, cx, top + 152, 88, w / 3 - 24, white, soft, 700, RACING);
     });
+    top += row.length ? 168 : 0;
+    if (footH) {
+      ctx.fillStyle = "rgba(255, 255, 255, 0.24)";
+      ctx.fillRect(x, top + 32, w, 2);
+    }
+    if (muscles.length) {
+      racingMuscles(muscles, x, top + 48, w, accent, white, soft);
+    } else if (heart) {
+      var side = heart.average ? 248 : 0;
+      racingWords(heart.label, x, top + 80, 32, w - side, soft);
+      heartLine(heart, x, top + 96, w - side, 80, accent);
+      if (side) {
+        racingWords(heart.averageLabel, x + w - side + 32, top + 80, 32, side - 32, soft);
+        numberWithUnit(heart.average, x + w - side + 32, top + 160, 88, side - 32, white, soft, 700, RACING);
+      }
+    }
     ctx.restore();
   }
 
+  /* The muscles that worked most, two by two: the name, its share, and the bar under them. */
+  function racingMuscles(muscles, x, y, w, accent, white, soft) {
+    var gap = 56;
+    var col = (w - gap) / 2;
+    var most = barScaleTop(muscles.reduce(function (top, m) { return Math.max(top, m.percent); }, 0));
+    muscles.forEach(function (m, i) {
+      var mx = x + (i % 2) * (col + gap);
+      var my = y + Math.floor(i / 2) * 80;
+      ctx.textAlign = "right";
+      var share = racingWords(m.percent + "%", mx + col, my + 44, 36, col / 3, soft);
+      ctx.textAlign = "left";
+      racingWords(m.name.toUpperCase(), mx, my + 44, 36, col - share - 16, white);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.2)";
+      roundedRect(mx, my + 56, col, 8, 4);
+      ctx.fill();
+      ctx.fillStyle = accent;
+      roundedRect(mx, my + 56, Math.max(8, col * Math.min(1, m.percent / most)), 8, 4);
+      ctx.fill();
+    });
+  }
 
   /* ---- The three black-and-white cards (18/12, Luca: «monocromatici [...] bianco e nero», «anche versioni con informazioni
      in riga anziché tabella 2x2»). Sizes in the phone's points times CARD_K, as the app's card. ---- */
 
-  var MONO = { white: "#f5f5f2", grey: "#9a9a96", line: "rgba(255, 255, 255, 0.16)", paper: "#f5f5f2", ink: "#0b0b0b" };
+  var MONO = { white: "#f5f5f2", ink: "#0b0b0b" };
 
   /*
    * The two faces of the black-and-white cards (18/12, Luca: «entrambe devono essere selezionabili sia bianche che nere»):
@@ -1075,23 +1089,17 @@
   };
 
   /*
-   * The app's card in one of the app's palettes (18/12, Luca: «quella app selezionabile con palette dell'app»): the accent
-   * for the icons and the surface for the face, as app.css writes them; «mia» is the athlete's own, read from the page.
+   * The accent of each of the app's palettes, as app.css writes it (18/12, Luca: «selezionabile con palette dell'app»; 22/12, on
+   * the Racing card: «linea battito [...] colore della palette selezionata e anche icona alta»); «mia» is the athlete's own.
    */
-  var CARD_PALETTES = {
-    pink: { accent: "#ff009f", face: "#0b1e35" },
-    atomic: { accent: "#ff5c23", face: "#1a1c27" },
-    chrome: { accent: "#a78bff", face: "#1a1929" },
-    neon: { accent: "#39ff14", face: "#131d18" },
-    tiffany: { accent: "#14c8bf", face: "#11242a" }
-  };
+  var CARD_ACCENTS = { pink: "#ff009f", atomic: "#ff5c23", chrome: "#a78bff", neon: "#39ff14", tiffany: "#14c8bf" };
 
   /* The figures that are numbers on the card, without the muscles and the heart line. */
   function figuresOf() {
     return faccia.tiles.filter(function (t) { return t.kind === "metric" && !t.missing; });
   }
 
-  /* The big figure: the tonnage of a gym workout, the distance of the rest, or the first. */
+  /* The big figure: the volume of a gym workout, the distance of the rest, or the first. */
   function heroOf() {
     var figures = figuresOf();
     return figures.filter(function (t) { return t.hero; })[0] || figures[0] || null;
@@ -1115,15 +1123,22 @@
     return m ? { n: m[1], u: m[2] } : { n: value || "", u: "" };
   }
 
-  /* A number with its unit, at most `room` wide: both shrink together until they fit. */
-  function numberWithUnit(value, x, y, size, room, colour, unitColour, weight) {
+  /* A number with its unit, at most `room` wide: both shrink together until they fit. In the letters given, or the app's. */
+  function numberWithUnit(value, x, y, size, room, colour, unitColour, weight, letters) {
     var parts = splitUnit(value);
     var s = size;
+    var type = letters || PLAIN;
+    function setNumber() {
+      ctx.font = type.before + weight + " " + Math.round(s) + "px " + type.family;
+    }
+    function setUnit() {
+      ctx.font = type.before + type.unit + " " + Math.round(s * 0.42) + "px " + type.family;
+    }
     function unitWidth() {
-      ctx.font = weight + " " + Math.round(s) + "px 'Inter Tight'";
+      setNumber();
       var w = ctx.measureText(parts.n).width;
       if (parts.u) {
-        ctx.font = "600 " + Math.round(s * 0.42) + "px 'Inter Tight'";
+        setUnit();
         w += s * 0.1 + ctx.measureText(parts.u).width;
       }
       return w;
@@ -1131,12 +1146,12 @@
     while (s > size * 0.5 && unitWidth() > room) {
       s -= 1;
     }
-    ctx.font = weight + " " + Math.round(s) + "px 'Inter Tight'";
+    setNumber();
     ctx.fillStyle = colour;
     ctx.fillText(parts.n, x, y);
     if (parts.u) {
       var nw = ctx.measureText(parts.n).width;
-      ctx.font = "600 " + Math.round(s * 0.42) + "px 'Inter Tight'";
+      setUnit();
       ctx.fillStyle = unitColour;
       ctx.fillText(parts.u, x + nw + s * 0.1, y);
     }
@@ -1229,18 +1244,19 @@
   /* The heart line in a box, in one colour. */
   function heartLine(tile, x, y, w, h, colour) {
     var b = tile.box;
+    // The path is stretched, not the pen: a pen stretched with it drew a line thicker where it climbs.
+    var line = new Path2D();
+    line.addPath(tile.path, new DOMMatrix([w / b[2], 0, 0, h / b[3], x - b[0] * w / b[2], y - b[1] * h / b[3]]));
     ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(w / b[2], h / b[3]);
-    ctx.translate(-b[0], -b[1]);
     ctx.strokeStyle = colour;
-    ctx.lineWidth = 1.8 * CARD_K * b[3] / h;
+    ctx.lineWidth = 1.8 * CARD_K;
     ctx.lineJoin = "round";
-    ctx.stroke(tile.path);
+    ctx.lineCap = "round";
+    ctx.stroke(line);
     ctx.restore();
   }
 
-  /* An icon of the face in one colour, from the image made for the app's card (accent) repainted. */
+  /* An icon of the face in one colour: the image made once, repainted. */
   var mono = {};
   function iconIn(img, colour, x, y, size) {
     if (!img) {
@@ -1643,6 +1659,9 @@
       tela.style.transform = "translate(" + ((c.x + o.x - d.x) / G.W * 100) + "%, " + ((c.y + o.y - d.y) / G.H * 100)
         + "%) rotate(" + (o.r || 0) + "rad) scale(" + (o.s / (disegnata[n] || 1) * stretto) + ")";
     });
+    if (!nome || nome === "info") {
+      showShade();
+    }
   }
 
   /* Un pezzo che torna al suo posto, o che riappare, ci arriva con un piccolo rimbalzo invece di saltarci. */
@@ -1704,11 +1723,11 @@
    * changes show while they are made (19/12, Luca: «copre tutta la card e non si vede cosa applica le modifiche nel mentre che
    * le faccio»). The name's tray stays at the bottom, on the keyboard.
    */
-  /* The cards' tray shows only the choices of the card on: the app's palettes, or black or white and the figures' tone. */
+  /* The cards' tray shows only the choices of the card on: the palettes, or the figures' place, black or white and the tone. */
   function cardsTrayShowsTheLook() {
     var tray = sheet.querySelector("[data-story-tray=\"carte\"]");
     if (tray) {
-      tray.dataset.look = cardLook === "app" ? "app" : "bn";
+      tray.dataset.look = cardLook === "racing" ? "racing" : "bn";
     }
   }
 
@@ -2616,8 +2635,9 @@
     }
   }
 
+  /* Light only under black words: the Racing card's are always white. */
   function fondoColore() {
-    return inchiostro === "nero" ? "#e9ebf2" : "#0b0f1d";
+    return inchiostro === "nero" && !onRacing() ? "#e9ebf2" : "#0b0f1d";
   }
 
   /* La foto alla sua misura: 1 la fa riempire il riquadro, ritagliata e mai deformata. */
@@ -3399,6 +3419,7 @@
     tela.width = G.W;
     tela.height = G.H;
     var c = tela.getContext("2d");
+    racingShade(c);
     c.drawImage(canvas, 0, 0);
     PEZZI.forEach(function (nome) {
       var o = spostamenti[nome];
@@ -3634,7 +3655,8 @@
   function firmaDelVideo() {
     var nome = sheet.querySelector("[data-story-name]");
     return JSON.stringify([videoUrl, fotoPosa, spostamenti, carattereScelto, inchiostro, inchiostroMarchio, posizione,
-      disposizione, allineamento, maschera, nome ? nome.value : ""]);
+      disposizione, allineamento, maschera, sagome, fotoBn, cardLook, cardPalette, cardFigures, cardInk, figureTone,
+      nome ? nome.value : ""]);
   }
 
   /*

@@ -65,6 +65,27 @@ class TheStoryColoursAreTheAppsTest {
     }
 
     /**
+     * 22/12, Luca, on the Racing card: <i>«linea battito [...] colore della palette selezionata e anche icona alta»</i>. The accent
+     * of each palette, as app.css writes it; the chrome violet is lightened there ({@code --accent-ink}), and its swatch says so.
+     */
+    @Test
+    @DisplayName("la carta Racing prende l'accento della tavolozza scelta")
+    void theRacingCardWearsThePalettesAccent() throws IOException {
+        String script = Files.readString(SCRIPT, StandardCharsets.UTF_8);
+        String css = Files.readString(CSS, StandardCharsets.UTF_8);
+        String accents = script.substring(script.indexOf("var CARD_ACCENTS = {"), script.indexOf("};", script.indexOf("var CARD_ACCENTS = {")));
+        for (Accent tavolozza : Accent.values()) {
+            Matcher colour = Pattern.compile("[ {]" + tavolozza.id() + ": \"(#[0-9a-f]{6})\"").matcher(accents);
+            assertThat(colour.find()).as("CARD_ACCENTS ha " + tavolozza.id()).isTrue();
+            if (tavolozza == Accent.CHROME) {
+                assertThat(css).contains(".story-logo-ink-chrome { background: linear-gradient(90deg, " + colour.group(1));
+            } else {
+                assertThat(colour.group(1)).as(tavolozza.id()).isEqualTo(variabile(blocco(css, tavolozza), "--accent-base"));
+            }
+        }
+    }
+
+    /**
      * <b>Una tinta delle scritte è sempre piena, anche quando si chiama come una tavolozza</b> (23/11, Luca, con la cattura:
      * <i>«Tiffany non è pieno ma è sfumato nelle info»</i>). «tiffany» è sia una tinta delle scritte sia una tavolozza del
      * logo, e il colore di una scritta guardava prima le tavolozze: le informazioni in Tiffany prendevano la sfumatura

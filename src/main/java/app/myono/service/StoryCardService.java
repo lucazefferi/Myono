@@ -76,21 +76,45 @@ public class StoryCardService {
                 found.gym() ? gymStats(found, locale) : activityStats(found, locale),
                 // L'allenamento, non l'id che e' arrivato: una riga dello storico passa quello della seduta, e i record
                 // sono degli allenamenti - un 10 km da record corso col telefono non aveva mai la corona.
-                !found.gym() && isPersonalBest(found.activityId(), userId));
+                !found.gym() && isPersonalBest(found.activityId(), userId), racing(found, locale));
     }
 
     /**
-     * Tempo, serie, tonnellaggio: quello che una seduta di palestra sa davvero di sé.
+     * The figures of the Racing card (22/12, Luca: «Racing, al posto della carta App», «Anche le corsa e altri sport»): the one
+     * that counts first and big - the distance, or what a gym workout lifted, or the time when there is neither - then the time,
+     * the pace or the exercises, and the calories. A figure the workout does not have is left out.
+     */
+    private List<StoryCard.Stat> racing(StoryFacts found, Locale locale) {
+        List<StoryCard.Stat> figures = new ArrayList<>(4);
+        if (isSome(found.distanceMeters())) {
+            figures.add(stat("story.label.distance", kilometres(found.distanceMeters(), 2, locale), locale));
+        } else if (isSome(found.volumeKg())) {
+            figures.add(stat("story.label.volume", kilos(found.volumeKg(), locale), locale));
+        }
+        if (isSome(found.durationSeconds())) {
+            figures.add(stat("story.label.time", DistanceProgress.clock(found.durationSeconds()), locale));
+        }
+        if (isSome(found.paceSecondsPerKm())) {
+            figures.add(stat("story.label.pace", DistanceProgress.clock((int) Math.round(found.paceSecondsPerKm())) + PER_KM, locale));
+        } else if (found.gym() && isSome(found.exercisesDone())) {
+            figures.add(stat("story.label.exercises", String.valueOf(found.exercisesDone()), locale));
+        }
+        if (isSome(found.calories())) {
+            figures.add(stat("story.label.calories", found.calories() + KCAL, locale));
+        }
+        return figures;
+    }
+
+    private static boolean isSome(Number figure) {
+        return figure != null && figure.doubleValue() > 0;
+    }
+
+    /**
+     * Time, sets, volume: what a gym session really knows of itself.
      *
-     * <p><b>Il tonnellaggio prende il posto delle calorie</b>, e le calorie restano solo dove un
-     * tonnellaggio non c'è. Le colonne sono al massimo tre, quindi è una che cede il posto
-     * all'altra: le calorie di una seduta sono una stima da durata e peso corporeo — lo stesso
-     * numero per un'ora leggera e per un'ora pesante — mentre il tonnellaggio è misurato serie per
-     * serie. È anche il numero che un palestrato posta, come un runner posta il passo.
-     *
-     * <p>Una seduta a corpo libero non ha chili da sommare: lì il tonnellaggio è zero, che non è
-     * una colonna, e tornano le calorie. Zero non si stampa mai — una cartolina con «0 kg» sopra
-     * dice una cosa falsa a chi la guarda.
+     * <p><b>The volume takes the place of the calories</b>, which stay only where there is no volume: at most three columns, so
+     * one gives way. The calories of a session are an estimate from time and body weight, the volume is measured set by set, and
+     * it is the number a lifter posts. A bodyweight session has none, and zero is never printed.
      */
     private List<StoryCard.Stat> gymStats(StoryFacts found, Locale locale) {
         List<StoryCard.Stat> stats = new ArrayList<>(3);
@@ -131,7 +155,7 @@ public class StoryCardService {
     private List<StoryCard.Stat> activityStats(StoryFacts found, Locale locale) {
         List<StoryCard.Stat> stats = new ArrayList<>(3);
         if (found.distanceMeters() != null && found.distanceMeters() > 0) {
-            stats.add(stat("story.label.distance", kilometres(found.distanceMeters(), locale), locale));
+            stats.add(stat("story.label.distance", kilometres(found.distanceMeters(), 1, locale), locale));
         }
         if (found.durationSeconds() != null && found.durationSeconds() > 0) {
             stats.add(stat("story.label.time", DistanceProgress.clock(found.durationSeconds()), locale));
@@ -152,10 +176,10 @@ public class StoryCardService {
      * <p>The separator follows the athlete's language, exactly as the same figure does on the
      * history page — a card that writes it the other way round looks like somebody else's.
      */
-    private static String kilometres(double meters, Locale locale) {
+    private static String kilometres(double meters, int decimals, Locale locale) {
         NumberFormat format = NumberFormat.getNumberInstance(locale);
-        format.setMinimumFractionDigits(1);
-        format.setMaximumFractionDigits(1);
+        format.setMinimumFractionDigits(decimals);
+        format.setMaximumFractionDigits(decimals);
         return format.format(meters / 1000.0) + KM;
     }
 

@@ -144,7 +144,7 @@ class SharingAWorkoutTest {
      * time · source, the duration, the calories with the active ones, the figures, the tonnage - and the «Carta» choice.
      */
     @Test
-    @DisplayName("la cartolina porta la carta dell'allenamento con il tonnellaggio, senza «Apri l'allenamento» e senza «Valuta»")
+    @DisplayName("la cartolina porta la carta dell'allenamento con il volume, senza «Apri l'allenamento» e senza «Valuta»")
     void theWorkoutCardIsAChoice() {
         app.myono.dto.MuscleMap map = new app.myono.dto.MuscleMap(false, 9480, List.of(
                 new app.myono.dto.MuscleMap.Group(app.myono.dto.CatalogExercise.Muscle.QUADRICEPS, 9480, 100,
@@ -164,7 +164,7 @@ class SharingAWorkoutTest {
         String face = TemplatePages.element(TemplatePages.view("fragments/story :: sheet", model), "data-story-face");
         assertThat(face).contains("Palestra").doesNotContain("Oggi").doesNotContain("14:07").doesNotContain("Myono+Garmin")
                 .contains("1:33:55").contains("494 kcal").contains("di cui 353 attive").contains("metric-muscles")
-                .contains("Tonnellaggio").contains("9.480 kg")
+                .contains("Volume").contains("9.480 kg")
                 .doesNotContain("recent-open-label").doesNotContain("last-session-tools").doesNotContain("Valuta")
                 .doesNotContain("metric-ask-slot")
                 .doesNotContain("Non valutato").doesNotContain("delete-x");
@@ -172,9 +172,9 @@ class SharingAWorkoutTest {
         assertThat(sheet).contains("value=\"carta\"").contains("data-when=\"carta\"");
         // The black-and-white cards and the figures in a row (18/12, «implementa anche queste», «anche versioni con
         // informazioni in riga anziché tabella 2x2»): the tray, the big figure marked, the shares of the muscles.
-        // And (18/12) the app card's palettes, the black-and-white cards black or white, the figures in colour or not,
+        // And (18/12) the coloured card's palettes, the black-and-white cards black or white, the figures in colour or not,
         // «Minimale», and the photo in black and white.
-        for (String look : List.of("app", "editoriale", "biglietto", "tecnica", "griglia", "riga", "mia", "neon", "tiffany",
+        for (String look : List.of("racing", "editoriale", "biglietto", "tecnica", "griglia", "riga", "mia", "neon", "tiffany",
                 "nero", "bianco", "colori", "bn", "minimale")) {
             assertThat(sheet).contains("value=\"" + look + "\"");
         }
