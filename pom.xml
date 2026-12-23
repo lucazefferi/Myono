@@ -33,6 +33,9 @@
           with it) was pinned at 2.21.7 because Boot 4.1.1 managed 2.21.5; 4.1.2 manages 2.21.7 itself, and a pin
           equal to the parent's value is not a floor but a fixed number, which the next parent could not raise.
         -->
+        <!-- MB for SpotBugs. The plugin's default, 512, no longer holds this code: from 21/12 to 23/12 (PRs 443 to 451) the CI
+             passed every test and then went red on SpotBugs' OutOfMemoryError. -->
+        <spotbugs.maxHeap>3072</spotbugs.maxHeap>
     </properties>
 
     <dependencies>
