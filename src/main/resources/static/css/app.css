@@ -3027,12 +3027,14 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
    quelli dopo grigio»; then «Il tuo mock mostra ancora esecuzione vecchia»). The row has no box of its own in the grid, so
    the pill is drawn by its number: a layer as wide as the grid (100cqw) and as tall as the row, behind the cells. Done is
    the detail colour full («Le serie chiuse color dettaglio»), with the boxes in white glass; the set to do now has the accent's edge and its rest in the accent; the
-   sets after it are grey until their turn. Only the numbers sit in the boxes: the plan's figure under them goes. */
-.session-exercise .session-grid-kg:not(.session-grid-sides) { container-type: inline-size; isolation: isolate; row-gap: 24px; }
-.session-exercise .session-grid-kg:not(.session-grid-sides) > .session-row-n,
-.session-exercise .session-grid-kg:not(.session-grid-sides) > .session-row-x { position: relative; align-self: stretch; display: grid; place-items: center; }
-.session-exercise .session-grid-kg:not(.session-grid-sides) > .session-row-n::before,
-.session-exercise .session-grid-kg:not(.session-grid-sides) > .session-row-x::before {
+   sets after it are grey until their turn. Only the numbers sit in the boxes: the plan's figure under them goes.
+   With «Braccio singolo» too (23/12, Luca: «non si illuminano le serie concluse»): that grid had the colours of a done
+   set and no pill under them, so the boxes stayed grey. */
+.session-exercise .session-grid-kg { container-type: inline-size; isolation: isolate; row-gap: 24px; }
+.session-exercise .session-grid-kg > .session-row-n,
+.session-exercise .session-grid-kg > .session-row-x { position: relative; align-self: stretch; display: grid; place-items: center; }
+.session-exercise .session-grid-kg > .session-row-n::before,
+.session-exercise .session-grid-kg > .session-row-x::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -3044,9 +3046,9 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   border: 1px solid var(--line);
   background: transparent;
 }
-.session-exercise .session-grid-kg:not(.session-grid-sides) .session-plan { display: none; }
-.session-exercise .session-grid-kg:not(.session-grid-sides) input.session-box { height: 48px; padding-top: 0; padding-bottom: 0; }
-.session-exercise .session-grid-kg:not(.session-grid-sides) > .plan-tick { width: 48px; height: 48px; align-self: center; border-radius: 50%; }
+.session-exercise .session-grid-kg .session-plan { display: none; }
+.session-exercise .session-grid-kg input.session-box { height: 48px; padding-top: 0; padding-bottom: 0; }
+.session-exercise .session-grid-kg > .plan-tick { width: 48px; height: 48px; align-self: center; border-radius: 50%; }
 .session-exercise .session-grid-kg > .session-row-n.is-done::before { background: var(--accent-2); border-color: transparent; }
 .session-exercise .session-grid-kg > .session-row-n.is-done { color: var(--on-accent-2); }
 .session-exercise .session-cell.is-done input.session-box {
@@ -3059,8 +3061,8 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
 /* A gap with «Prossima» between the sets done and the one to do (21/12, Luca: «Metti un distacco tra serie conclusa e
    prossima serie con in mezzo una scritta "prossima"»; then «più grande, stampatello, in grigio», the same space above and
    below): every cell of that row moves down, the word sits in the middle of the gap. */
-.session-exercise .session-grid-kg:not(.session-grid-sides) > .is-gap { margin-top: 48px; }
-.session-exercise .session-grid-kg:not(.session-grid-sides) > .session-row-n[data-next]::after {
+.session-exercise .session-grid-kg > .is-gap { margin-top: 48px; }
+.session-exercise .session-grid-kg > .session-row-n[data-next]::after {
   content: attr(data-next);
   position: absolute;
   top: -46px;
@@ -3638,32 +3640,61 @@ body button.keyboard-done.is-android:active { background: #4a5151; }
 
   Ferma sotto la barra in alto, alla sua altezza misurata (--altezza-barra, da app.js; 69 finche' lo
   script non l'ha misurata: 12 + 44 + 12 e il filo). Opaca, perche' gli esercizi le passano sotto.
-  L'occhiello e il nome su una riga, il tempo a 32 invece di 46, i due comandi alti 44 - il bersaglio
-  di un dito, non di piu'. Dentro #workout-tracker, quindi smette di stare ferma dove il tracker finisce.
+  Dentro #workout-tracker, quindi smette di stare ferma dove il tracker finisce.
+
+  THREE ROWS SINCE 23/12 (Luca, with the card circled: «Troppo alta questa carta copre troppo schermo»): the name on one
+  line with the sets beside it, the bar, then the time beside the two commands. It was five rows, six with a name on two
+  lines. The counter and the commands give their children to the card (display: contents) and `order` puts them in
+  rows, so the markup stays the one of the finished head. The words «In esecuzione» are read and not drawn: the dot and
+  the running time say it. The commands stay 44 tall, the reach of a finger.
 */
 .session-top.is-running {
   position: sticky;
   top: var(--altezza-barra, 69px);
   z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 8px;
   margin-top: 0;
-  padding: 16px 16px 16px;
+  padding: 8px 16px;
   background: var(--metal-face), var(--bg);
 }
-.session-top.is-running .session-live { display: inline-flex; margin: 0 8px 0 0; vertical-align: middle; }
-.session-top.is-running > .page-title {
-  display: inline;
-  font-size: 18px;
-  vertical-align: middle;
+.session-top.is-running .session-counter,
+.session-top.is-running .session-actions-head { display: contents; }
+.session-top.is-running .session-live { order: 1; flex: none; margin: 0; }
+.session-top.is-running .session-live > span:not(.session-live-dot) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.session-top.is-running .session-counter { margin-top: 4px; }
-.session-top.is-running .session-counter-time { font-size: 32px; }
-.session-top.is-running .session-sets b { font-size: 20px; }
-.session-top.is-running .session-sets small { font-size: 14px; }
-.session-top.is-running .session-sets-label { margin-top: 4px; font-size: 11.5px; }
-.session-top.is-running .session-meter { margin-top: 8px; }
-.session-top.is-running .session-counter-hint { margin-top: 4px; }
-.session-top.is-running .session-actions-head { margin-top: 8px; }
+.session-top.is-running > .page-title {
+  order: 2;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.session-top.is-running .session-sets { order: 3; flex: none; }
+.session-top.is-running .session-sets b { font-size: 16px; }
+.session-top.is-running .session-sets small { font-size: 13px; }
+.session-top.is-running .session-sets-label { display: inline; margin: 0; font-size: 12px; }
+.session-top.is-running .session-lighter { order: 4; flex: 0 0 100%; margin: 0; }
+.session-top.is-running .session-meter { order: 5; flex: 0 0 100%; margin: 8px 0; }
+.session-top.is-running .session-counter-time { order: 6; flex: none; font-size: 24px; line-height: 1; }
+.session-top.is-running .session-actions-finish { order: 7; position: relative; flex: 1 1 0; min-width: 0; }
+.session-top.is-running .session-actions-delete { order: 8; flex: none; }
+.session-top.is-running .session-counter-hint { order: 9; flex: 0 0 100%; margin-top: 4px; }
 .session-top.is-running .session-actions-head .btn { min-height: 44px; padding-block: 0; }
+/* On a narrow phone «Termina allenamento» goes on two lines inside its 44 instead of being cut. */
+.session-top.is-running .session-actions-finish .btn { padding-inline: 8px; font-size: 15px; line-height: 1.1; white-space: normal; }
+.session-top.is-running .session-actions-delete .btn { padding-inline: 8px; }
 
 /*
   Lo stesso contatore, in home, come promemoria di un allenamento aperto.
@@ -7854,10 +7885,10 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
 }
 .session-exercise label.session-single { color: var(--ink); font-size: 15px; }
 .session-exercise label.session-keep-note { color: var(--mut); font-size: 14px; }
-/* Due spunte per serie, sinistra e destra: le tre scatole cedono quattro punti a testa. */
-/* Due spunte per serie, sinistra e destra, e niente colonna dei secondi (mock A, 10/12): il campo resta nel modulo. */
-.session-grid-sides { grid-template-columns: 22px repeat(2, minmax(0, 1fr)) 52px 52px; }
-.session-grid-sides .plan-tick { width: 52px; min-width: 52px; }
+/* Two ticks a set, left and right, and no column for the rest (mock A, 10/12): the field stays in the form. Round and 48
+   like the tick of every other set since 23/12, when this grid took the pill too. */
+.session-grid-sides { grid-template-columns: 22px repeat(2, minmax(0, 1fr)) 48px 48px; }
+.session-grid-sides .plan-tick { width: 48px; min-width: 48px; }
 .session-grid-sides .session-cell-rest { display: none; }
 /* «Memorizza appunto», sotto il campo dell'appunto (10/12). */
 .session-keep-note { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; color: var(--mut);

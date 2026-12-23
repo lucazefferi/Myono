@@ -1586,12 +1586,15 @@
                         <span aria-hidden="true">&#10003;</span>
                     </button>
                     <!--/* One arm or one leg at a time (10/12): a tick per side, each its own button, so one press sends one
-                         side. The set is done when both are (WorkoutSetLog.toggle(Side)). */-->
+                         side. The set is done when both are (WorkoutSetLog.toggle(Side)). Each carries the state of its
+                         set, like the single tick (23/12): the pill of a done set is drawn under both. */-->
                     <th:block th:if="${exercise.singleLimb()}"
                               th:with="side=${exercisePhotos?.limbOf(exercise.catalogId(), exercise.exerciseName())}">
                         <!--/* data-rest-then: the rest pill says which side comes next (mock A, «poi gamba Dx»). */-->
                         <button class="plan-tick" type="submit" name="toggleLeft" th:value="${set.id()}"
                                 th:disabled="${workout.isFinished()}"
+                                th:classappend="${set.completed()} ? 'is-done' : (${locked} ? 'is-skipped'
+                                                : (${setStat.index == nextSet} ? (${setStat.index > 0} ? 'is-now is-gap' : 'is-now') : 'is-later'))"
                                 th:attr="aria-pressed=${set.leftDone()}, data-set-n=${setStat.count},
                                          data-rest-then=${set.rightDone()} ? null : #{${'session.single.next.' + side + '.right'}},
                                          aria-label=#{session.single.toggleLeft(${setStat.count})}">
@@ -1599,6 +1602,8 @@
                         </button>
                         <button class="plan-tick" type="submit" name="toggleRight" th:value="${set.id()}"
                                 th:disabled="${workout.isFinished()}"
+                                th:classappend="${set.completed()} ? 'is-done' : (${locked} ? 'is-skipped'
+                                                : (${setStat.index == nextSet} ? (${setStat.index > 0} ? 'is-now is-gap' : 'is-now') : 'is-later'))"
                                 th:attr="aria-pressed=${set.rightDone()}, data-set-n=${setStat.count},
                                          data-rest-then=${set.leftDone()} ? null : #{${'session.single.next.' + side + '.left'}},
                                          aria-label=#{session.single.toggleRight(${setStat.count})}">

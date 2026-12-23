@@ -1188,10 +1188,27 @@ public class WorkoutSessionService {
     /**
      * «Braccio singolo» / «Gamba singola», messa o tolta (10/12, Davide): con la casella ogni serie ha due spunte, una per
      * lato. Solo su un esercizio aperto: concluso o in una seduta chiusa non cambia più.
+     *
+     * <p>The schedule remembers it (23/12, Luca: «Scheda deve memorizzare braccio singolo e metterlo già di default alla
+     * prossima esecuzione»): a box that changes is written on the exercise of the schedule too, and the next «Esegui»
+     * starts from it. Only when it changes, because the form sends the box at every save; and not for an exercise swapped
+     * for today, which is not the one of the schedule.
      */
     @Transactional
     public void singleLimb(UUID userId, UUID sessionId, UUID exerciseLogId, boolean single) {
-        openExercise(userId, sessionId, exerciseLogId).ifPresent(exercise -> exercise.singleLimb(single));
+        openExercise(userId, sessionId, exerciseLogId).ifPresent(exercise -> {
+            if (exercise.isSingleLimb() == single) {
+                return;
+            }
+            exercise.singleLimb(single);
+            UUID planId = exercise.getSession().getPlanId();
+            if (planId == null || exercise.getPlanExerciseId() == null || exercise.getReplacedFrom() != null) {
+                return;
+            }
+            plans.findByIdAndUserId(planId, userId)
+                    .flatMap(plan -> plan.exercise(exercise.getPlanExerciseId()))
+                    .ifPresent(line -> line.singleLimb(single));
+        });
     }
 
     /**

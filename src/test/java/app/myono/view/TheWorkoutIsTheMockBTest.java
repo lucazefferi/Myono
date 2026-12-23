@@ -62,6 +62,25 @@ class TheWorkoutIsTheMockBTest {
                 .contains("> .session-row-n[data-next]::after {");
     }
 
+    /**
+     * 23/12, Luca, with three sets done at one arm: «Braccio singolo non si illuminano le serie concluse». The grid of the
+     * two ticks was left out of the pill, and kept the colours of a done set with nothing under them.
+     */
+    @Test
+    @DisplayName("con «Braccio singolo» la serie è la stessa pillola, e le due spunte portano lo stato della serie")
+    void aSetAtOneSideIsThePillToo() throws IOException {
+        String css = Files.readString(CSS, StandardCharsets.UTF_8);
+        assertThat(css).doesNotContain(".session-grid-kg:not(.session-grid-sides)")
+                .contains(".session-exercise .session-grid-kg > .session-row-n.is-done::before { background: var(--accent-2);")
+                .contains(".session-grid-sides .plan-tick { width: 48px; min-width: 48px; }");
+        String html = Files.readString(TRACKER, StandardCharsets.UTF_8);
+        for (String side : java.util.List.of("toggleLeft", "toggleRight")) {
+            int at = html.indexOf("name=\"" + side + "\"");
+            String button = html.substring(at, html.indexOf("</button>", at));
+            assertThat(button).as(side).contains("${set.completed()} ? 'is-done'").contains("'is-now is-gap'");
+        }
+    }
+
     @Test
     @DisplayName("dopo «Termina» si aspetta il coach in una schermata intera, con «Quanto hai spinto?» dentro")
     void theCoachIsAwaitedOnAScreen() throws IOException {
