@@ -64087,7 +64087,9 @@ Feed e Allenamenti, il «+», Piano, Alimentazione e il menu, in due capsule (*�
 un'icona fa scorrere il carosello, da un'altra pagina apre la Home su quella parte. La fila di cartigli sopra la Home in Vetro
 non c'è. Il calendario e la chat, che in Bento sono nella barra, in Vetro sono il primo nel menu e la seconda fra i Comandi Rapidi.
 **Il «+»** ha solo il contorno e il segno nell'accento: pieno era *«troppo ingombrante e non matcha col resto»*. Dentro si muove un
-retino di punti, lo stesso del cerchio della condizione (la voce 3).
+retino di punti, lo stesso del cerchio della condizione (la voce 3). **Dal 23/12 i suoi punti sono del solo accento, e pieni**
+(Luca: *«Dentro la cerchio del + voglio l'effetto color accento»*, *«Solo accento dentro al +»*): fino ad allora erano bianchi e
+al 40%, e nel cerchio della condizione restano fra accento e dettaglio (`TheLightUnderTheDotsTest`).
 
 **I Comandi Rapidi sono quattro tessere, due per due** (*«a griglia non a elenco»*): il microfono, la chat, il pasto in basso a
 sinistra e l'attività in basso a destra. **Il menu è una colonna di tessere** senza pannello. Dietro, la pagina si scurisce e si
