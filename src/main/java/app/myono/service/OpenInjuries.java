@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 
 import app.myono.model.AthleteInjury;
 import app.myono.model.BodyArea;
+import app.myono.model.BodyPlace;
 import app.myono.repository.PainReportRepository;
 import app.myono.repository.PainReportRepository.PainReport;
 
@@ -74,15 +75,23 @@ public class OpenInjuries {
     /**
      * Un posto che oggi fa male: un dolore aperto, o la zona di un infortunio che limita ancora ({@link InjuryWindow#stillLimits}).
      *
-     * @param intensity  il numero del dolore, da 1 a 10; 0 per un infortunio, che non ne ha uno
-     * @param collarbone an injury of the collarbone or of its joint with the shoulder, from its name ({@link #COLLARBONE})
+     * @param intensity il numero del dolore, da 1 a 10; 0 per un infortunio, che non ne ha uno
      */
-    public record Hurt(BodyArea area, BodyArea.Side side, int intensity, boolean injury, boolean collarbone) {
+    public record Hurt(BodyArea area, BodyArea.Side side, int intensity, boolean injury) {
+    }
+
+    /**
+     * A place to mark on the silhouette of the home (23/12): a pain on the place of its area, an injury where the coach read it
+     * is ({@link AthleteInjury#placeRead}).
+     *
+     * @param intensity from 1 to 10 for a pain; 0 for an injury, which has none
+     */
+    public record Mark(BodyPlace place, BodyArea.Side side, int intensity, boolean injury) {
     }
 
     /**
      * The names of an injury of the collarbone (23/12, Luca, with an acromioclavicular dislocation drawn on the deltoid): the area
-     * is the shoulder, the place is not. The subacromial ones are of the shoulder.
+     * is the shoulder, the place is not. The subacromial ones are of the shoulder. Only until the coach has read the injury.
      */
     private static final java.util.regex.Pattern COLLARBONE = java.util.regex.Pattern.compile(
             "(?<!sub)(?<!sub[- ])acromi|clavic|clavear|collar ?bone|\\bac[- ]joint\\b", java.util.regex.Pattern.CASE_INSENSITIVE);
@@ -97,20 +106,52 @@ public class OpenInjuries {
         return hurting(userId, today, null, null);
     }
 
-    /** The same from what the page has read, for the silhouette of the home (23/12); null to read it here. */
+    /** The same from what the page has read (23/12); null to read it here. */
     List<Hurt> hurting(UUID userId, LocalDate today, List<PainReport> openPains, OnePageReads reads) {
         List<PainReport> open = openPains != null ? openPains : pains.openFor(userId);
         List<Hurt> hurts = new java.util.ArrayList<>();
         for (PainReport pain : open) {
-            hurts.add(new Hurt(pain.area(), pain.side(), pain.intensity(), false, false));
+            hurts.add(new Hurt(pain.area(), pain.side(), pain.intensity(), false));
         }
         for (AthleteInjury injury : openInjuries(userId, reads)) {
             if (today != null && InjuryWindow.stillLimits(injury, open, today)) {
-                boolean collarbone = injury.getName() != null && COLLARBONE.matcher(injury.getName()).find();
-                injury.zones().forEach(zone -> hurts.add(new Hurt(zone, injury.side(), 0, true, collarbone)));
+                injury.zones().forEach(zone -> hurts.add(new Hurt(zone, injury.side(), 0, true)));
             }
         }
         return hurts;
+    }
+
+    /**
+     * Where the silhouette of the home marks the pains and the injuries of today (23/12, Luca, with «Frattura tre costole dx»
+     * that it did not show: <i>«Dolori e infortuni vanno sempre letti dal modello e posizionati nella parte corretta della
+     * silouette»</i>). The same pains and injuries as {@link #hurting}; an injury is where the coach read it is, and until it
+     * is read, or when the reading found no place, where the closed words say. One without a reading of now is asked for.
+     */
+    List<Mark> marks(UUID userId, LocalDate today, List<PainReport> openPains, OnePageReads reads) {
+        List<PainReport> open = openPains != null ? openPains : pains.openFor(userId);
+        List<Mark> marks = new java.util.ArrayList<>();
+        for (PainReport pain : open) {
+            marks.add(new Mark(BodyPlace.of(pain.area()), pain.side(), pain.intensity(), false));
+        }
+        for (AthleteInjury injury : openInjuries(userId, reads)) {
+            if (today == null || !InjuryWindow.stillLimits(injury, open, today)) {
+                continue;
+            }
+            if (!injury.checkIntervalIsCurrent() && events != null) {
+                events.publishEvent(new app.myono.event.InjuryToRead(userId, injury.getId()));
+            }
+            BodyPlace read = injury.placeRead();
+            if (read != null) {
+                marks.add(new Mark(read, injury.sideRead(), 0, true));
+                continue;
+            }
+            if (injury.getName() != null && COLLARBONE.matcher(injury.getName()).find()) {
+                marks.add(new Mark(BodyPlace.COLLARBONE, injury.side(), 0, true));
+                continue;
+            }
+            injury.zones().forEach(zone -> marks.add(new Mark(BodyPlace.of(zone), injury.side(), 0, true)));
+        }
+        return marks.stream().distinct().toList();
     }
 
     /** The open injuries, once for the page when there is one ({@link OnePageReads#openInjuries}). */
@@ -152,6 +193,14 @@ public class OpenInjuries {
 
     /** Il fuso dell'atleta, per dire «ieri alle 16:31»; null nelle prove che costruiscono la classe a mano (allora UTC). */
     private AthleteClock clock;
+
+    /** Who asks the coach to read an injury the silhouette found unread; null in the tests that build the class by hand. */
+    private org.springframework.context.ApplicationEventPublisher events;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public void setEvents(org.springframework.context.ApplicationEventPublisher events) {
+        this.events = events;
+    }
 
     @org.springframework.beans.factory.annotation.Autowired
     public void setClock(AthleteClock clock) {

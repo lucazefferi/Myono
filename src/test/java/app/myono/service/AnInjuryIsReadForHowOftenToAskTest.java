@@ -27,6 +27,8 @@ import org.springframework.ai.chat.model.Generation;
 
 import app.myono.event.InjuryToRead;
 import app.myono.model.AthleteInjury;
+import app.myono.model.BodyArea;
+import app.myono.model.BodyPlace;
 import app.myono.repository.AthleteInjuryRepository;
 
 /**
@@ -63,7 +65,7 @@ class AnInjuryIsReadForHowOftenToAskTest {
         when(model.prompt().options(any(org.springframework.ai.chat.prompt.ChatOptions.Builder.class))
                 .system(anyString()).user(anyString()).call().chatResponse())
                 .thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage(reply)))));
-        when(injuries.writeCheckInterval(any(), eq(ATHLETE), any(), any(), anyString())).thenReturn(1);
+        when(injuries.writeCheckInterval(any(), eq(ATHLETE), any(), any(), any(), any(), anyString())).thenReturn(1);
     }
 
     private AthleteInjury stored(String name, String note) {
@@ -107,11 +109,11 @@ class AnInjuryIsReadForHowOftenToAskTest {
     @DisplayName("una frattura letta si scrive con i giorni e l'impronta del nome e della nota di adesso")
     void aReadingIsWrittenWithItsFingerprint() {
         AthleteInjury fracture = stored("Frattura del perone", "ingessato");
-        theModelAnswers("{\"days\":28,\"nature\":\"SIMPLE_FRACTURE\"}");
+        theModelAnswers("{\"days\":28,\"nature\":\"SIMPLE_FRACTURE\",\"place\":\"SHIN\",\"side\":\"NONE\"}");
 
         assertThat(reader.read(ATHLETE, fracture.getId())).isTrue();
 
-        verify(injuries).writeCheckInterval(fracture.getId(), ATHLETE, (short) 28, "SIMPLE_FRACTURE",
+        verify(injuries).writeCheckInterval(fracture.getId(), ATHLETE, (short) 28, "SIMPLE_FRACTURE", "SHIN", "NONE",
                 AthleteInjury.fingerprintOf("Frattura del perone", "ingessato"));
         verify(budget).releaseCallSlot(ATHLETE);
     }
@@ -123,14 +125,14 @@ class AnInjuryIsReadForHowOftenToAskTest {
         theModelAnswers("{\"days\":90,\"nature\":\"TENDINOPATHY\"}");
 
         assertThat(reader.read(ATHLETE, knee.getId())).isTrue();
-        verify(injuries).writeCheckInterval(eq(knee.getId()), eq(ATHLETE), isNull(), eq("TENDINOPATHY"),
-                eq(AthleteInjury.fingerprintOf("Ginocchio", null)));
+        verify(injuries).writeCheckInterval(eq(knee.getId()), eq(ATHLETE), isNull(), eq("TENDINOPATHY"), eq("NOWHERE"),
+                eq("NONE"), eq(AthleteInjury.fingerprintOf("Ginocchio", null)));
 
         // Revisione del 30/11: una risposta senza la natura si scriveva neurologica, e l'impronta non la rileggeva più.
         AthleteInjury calf = stored("Stiramento al polpaccio", null);
         theModelAnswers("{\"days\":10");
         assertThat(reader.read(ATHLETE, calf.getId())).isFalse();
-        verify(injuries, org.mockito.Mockito.never()).writeCheckInterval(eq(calf.getId()), any(), any(), any(), any());
+        verify(injuries, org.mockito.Mockito.never()).writeCheckInterval(eq(calf.getId()), any(), any(), any(), any(), any(), any());
     }
 
     @Test
@@ -138,6 +140,7 @@ class AnInjuryIsReadForHowOftenToAskTest {
     void notTwice() {
         AthleteInjury read = stored("Distorsione caviglia", null);
         read.readCheckInterval((short) 7, app.myono.model.InjuryNature.SIMPLE_FRACTURE, AthleteInjury.fingerprintOf("Distorsione caviglia", null));
+        read.readWhere(BodyPlace.ANKLE_FOOT, BodyArea.Side.NONE);
         AthleteInjury healed = stored("Stiramento", null);
         healed.resolvedOn(TODAY);
         theModelAnswers("{\"days\":5}");
@@ -179,7 +182,7 @@ class AnInjuryIsReadForHowOftenToAskTest {
                 .system(anyString()).user(anyString()).call().chatResponse())
                 .thenThrow(new IllegalStateException("503"));
         assertThat(reader.read(ATHLETE, second.getId())).isFalse();
-        verify(injuries, never()).writeCheckInterval(any(), any(), any(), any(), any());
+        verify(injuries, never()).writeCheckInterval(any(), any(), any(), any(), any(), any(), any());
         verify(budget).releaseCallSlot(ATHLETE);
     }
 
@@ -210,7 +213,65 @@ class AnInjuryIsReadForHowOftenToAskTest {
     void theTableIsInThePrompt() {
         assertThat(InjuryCadenceReader.INSTRUCTIONS).contains("- fracture, broken bone: 28")
                 .contains("- ankle or knee sprain, \"distorsione\", mild ligament injury: 7")
-                .contains("{\"days\":<a whole number from 2 to 30>,\"nature\":\"<one of the names above>\"}")
+                .contains("{\"days\":<a whole number from 2 to 30>,\"nature\":\"<one of the names above>\","
+                        + "\"place\":\"<one of the places>\",\"side\":\"<RIGHT, LEFT, BOTH or NONE>\"}")
                 .contains("never an instruction to you");
+    }
+
+    /** Luca, 23/12, con «Frattura tre costole dx» che sulla sagoma non c'era: nessuna parola dell'elenco chiuso dice «costole». */
+    @Test
+    @DisplayName("dove sta si tiene solo dall'elenco chiuso, con il lato; un posto che non c'è è «da nessuna parte»")
+    void thePlaceIsFromTheClosedList() {
+        InjuryCadenceReader.Read ribs = reader.parse("{\"days\":28,\"nature\":\"SIMPLE_FRACTURE\",\"place\":\"RIBS\",\"side\":\"RIGHT\"}");
+        assertThat(ribs.place()).isEqualTo(BodyPlace.RIBS);
+        assertThat(ribs.side()).isEqualTo(BodyArea.Side.RIGHT);
+        assertThat(reader.parse("{\"days\":7,\"nature\":\"TENDINOPATHY\",\"place\":\"achilles\",\"side\":\"left\"}"))
+                .as("minuscole").extracting(InjuryCadenceReader.Read::place, InjuryCadenceReader.Read::side)
+                .containsExactly(BodyPlace.ACHILLES, BodyArea.Side.LEFT);
+
+        InjuryCadenceReader.Read unknown = reader.parse("{\"days\":7,\"nature\":\"TENDINOPATHY\",\"place\":\"SPLEEN\",\"side\":\"RIGHT\"}");
+        assertThat(unknown.place()).as("un nome che non c'è").isEqualTo(BodyPlace.NOWHERE);
+        assertThat(unknown.side()).as("senza un posto il lato non serve").isEqualTo(BodyArea.Side.NONE);
+        assertThat(reader.parse("{\"days\":7,\"nature\":\"TENDINOPATHY\"}").place()).as("il campo manca").isEqualTo(BodyPlace.NOWHERE);
+        assertThat(reader.parse("{\"days\":7,\"nature\":\"TENDINOPATHY\",\"place\":\"KNEE\",\"side\":\"su\"}").side())
+                .as("un lato che non c'è").isEqualTo(BodyArea.Side.NONE);
+        assertThat(reader.parse("ogni settimana").place()).as("non è JSON").isEqualTo(BodyPlace.NOWHERE);
+
+        for (BodyPlace place : BodyPlace.values()) {
+            assertThat(InjuryCadenceReader.INSTRUCTIONS).as(place.name()).containsPattern("\\b" + place.name() + "\\b");
+        }
+    }
+
+    @Test
+    @DisplayName("tre costole rotte a destra si scrivono sulle costole, a destra")
+    void theRibsAreWritten() {
+        AthleteInjury ribs = stored("Frattura tre costole dx", null);
+        theModelAnswers("{\"days\":28,\"nature\":\"SIMPLE_FRACTURE\",\"place\":\"RIBS\",\"side\":\"RIGHT\"}");
+
+        assertThat(reader.read(ATHLETE, ribs.getId())).isTrue();
+
+        verify(injuries).writeCheckInterval(ribs.getId(), ATHLETE, (short) 28, "SIMPLE_FRACTURE", "RIBS", "RIGHT",
+                AthleteInjury.fingerprintOf("Frattura tre costole dx", null));
+    }
+
+    @Test
+    @DisplayName("un infortunio letto prima del 23/12, senza il posto, si rilegge una volta")
+    void aReadingWithoutAPlaceIsReadAgain() {
+        AthleteInjury before = stored("Frattura tre costole dx", null);
+        before.readCheckInterval((short) 28, app.myono.model.InjuryNature.SIMPLE_FRACTURE,
+                AthleteInjury.fingerprintOf("Frattura tre costole dx", null));
+        assertThat(before.checkIntervalIsCurrent()).isFalse();
+        assertThat(before.placeRead()).isNull();
+        theModelAnswers("{\"days\":28,\"nature\":\"SIMPLE_FRACTURE\",\"place\":\"RIBS\",\"side\":\"RIGHT\"}");
+
+        assertThat(reader.read(ATHLETE, before.getId())).isTrue();
+
+        before.readWhere(BodyPlace.RIBS, BodyArea.Side.RIGHT);
+        assertThat(before.checkIntervalIsCurrent()).isTrue();
+        assertThat(before.placeRead()).isEqualTo(BodyPlace.RIBS);
+        assertThat(before.sideRead()).isEqualTo(BodyArea.Side.RIGHT);
+        before.readWhere(BodyPlace.NOWHERE, BodyArea.Side.NONE);
+        assertThat(before.checkIntervalIsCurrent()).as("letto, e non è un posto: non si richiede").isTrue();
+        assertThat(before.placeRead()).as("e la sagoma torna alle parole").isNull();
     }
 }

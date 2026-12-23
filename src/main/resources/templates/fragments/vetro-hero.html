@@ -146,7 +146,7 @@
             </ul>
             <ul class="recovery-sores" th:unless="${figure.sores().isEmpty()}">
                 <li th:each="sore, at : ${figure.sores()}" th:if="${at.index < 3}"
-                    th:with="area=${sore.collarbone()} ? #{recovery.collarbone} : #{${sore.area().messageKey()}}, side=${#strings.toLowerCase(sore.side().name())}"
+                    th:with="area=#{${sore.place().messageKey()}}, side=${#strings.toLowerCase(sore.side().name())}"
                     th:class="${sore.injury()} ? 'is-injury' : 'is-pain'"
                     th:text="#{${'recovery.side.' + side}(${#strings.capitalize(area)})}
                              + ' · ' + (${sore.injury()} ? #{recovery.injury} : #{recovery.pain(${sore.intensity()})})">Shoulder R · pain 3</li>

@@ -300,3 +300,4 @@ V296__the_phones_pace_in_blocks.sql -1676723597
 V297__the_phones_series_with_a_distance.sql -378428096
 V298__how_hard_each_exercise.sql 352626981
 V299__vetro_for_everyone.sql 959034248
+V300__an_injury_has_its_place_on_the_body.sql -465019136
