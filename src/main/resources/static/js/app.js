@@ -1530,8 +1530,7 @@ window.myonoDito = (function () {
           provvisorio = provvisorio ? provvisorio + ' ' + pezzo : pezzo;
         }
       }
-      dove.value = [base, detto, provvisorio].filter(Boolean).join(' ');
-      dove.dispatchEvent(new Event('input', { bubbles: true }));
+      scrivi(dove, [base, detto, provvisorio].filter(Boolean).join(' '));
     };
     questo.onend = () => {
       if (ascolto !== questo) {
@@ -1561,6 +1560,28 @@ window.myonoDito = (function () {
       ascolto.start();
     } catch (e) {
       spegni(); // gia' in ascolto altrove, o il permesso negato: il campo resta com'era
+    }
+  }
+  /*
+   * The words in the box, never past its maxlength (23/12). A value set by a script ignores that limit, and the server cut the
+   * rest without a word: of a request dictated for three gym cards the coach read half, and wrote the wrong cards. At the
+   * limit the box keeps the whole words that fit, the microphone stops and a line under the box says so.
+   */
+  function scrivi(dove, parole) {
+    const tetto = dove.maxLength;
+    const pieno = tetto > 0 && parole.length > tetto;
+    const taglio = pieno ? parole.lastIndexOf(' ', tetto) : -1;
+    dove.value = pieno ? parole.slice(0, taglio > 0 ? taglio : tetto) : parole;
+    dove.dispatchEvent(new Event('input', { bubbles: true }));
+    if (!pieno) {
+      return;
+    }
+    ferma();
+    const frase = document.getElementById('validation-messages')?.dataset.dictationFull;
+    if (frase && dove.form) {
+      dove.setCustomValidity(frase.replace('{0}', String(tetto)));
+      window.myonoShowInvalid(dove);
+      dove.setCustomValidity('');
     }
   }
   /*
@@ -3543,7 +3564,10 @@ window.myonoDito = (function () {
       above.parentNode.insertBefore(note, previous);
       return;
     }
-    var anchor = field.closest('[data-invalid-below]') || field.closest('.checkbox-row') || field;
+    // A box with its microphone (.has-dictate) takes the message under both: inside, it was written over the microphone (23/12).
+    var spoken = field.closest('.has-dictate');
+    var anchor = field.closest('[data-invalid-below]') || (spoken !== field.form && spoken) || field.closest('.checkbox-row')
+      || field;
     // And after the whole ROW when the field is one of several side by side. Inserted inside a
     // row, the message becomes one more column of it: reported on the record time, three boxes
     // h/m/s, where "Il valore deve essere inferiore o uguale a 59" took the row and squeezed the

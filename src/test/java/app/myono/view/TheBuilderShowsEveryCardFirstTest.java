@@ -322,7 +322,7 @@ class TheBuilderShowsEveryCardFirstTest {
         assertThat(brief).contains("class=\"plan-goal-tile\"")
                 .contains("type=\"range\" id=\"plan-gym-minutes\" name=\"gymMinutes\"")
                 .contains("name=\"gymSplit\"").contains("name=\"gymPlace\"")
-                .contains("name=\"gymPreferences\"").contains("maxlength=\"300\"")
+                .contains("name=\"gymPreferences\"").contains("maxlength=\"1000\"")
                 .contains("data-plan-intake-card").contains("id=\"plan-intake-limits\"")
                 .contains("34 anni · 78,4 kg");
         assertThat(page).contains("/js/gym-brief.js");

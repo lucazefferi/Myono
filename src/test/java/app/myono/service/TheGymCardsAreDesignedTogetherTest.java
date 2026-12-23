@@ -178,13 +178,13 @@ class TheGymCardsAreDesignedTogetherTest {
     }
 
     @Test
-    @DisplayName("lo scheletro della settimana ragiona a basso, le schede al livello delle schede")
-    void theSkeletonThinksLess() {
+    @DisplayName("the skeleton of a week chooses the exercises (23/12): it reasons like the calls that write the cards")
+    void theSkeletonReasonsLikeTheCards() {
         ChatClient client = answering(new CountDownLatch(3), new AtomicBoolean(true));
 
         designer.design(ATHLETE, THREE, WEEK, List.of());
 
-        assertThat(effortsOf(client)).containsExactly(GymDesigner.SKELETON_REASONING, GymDesigner.CARDS_REASONING,
+        assertThat(effortsOf(client)).containsExactly(GymDesigner.CARDS_REASONING, GymDesigner.CARDS_REASONING,
                 GymDesigner.CARDS_REASONING, GymDesigner.CARDS_REASONING);
     }
 
