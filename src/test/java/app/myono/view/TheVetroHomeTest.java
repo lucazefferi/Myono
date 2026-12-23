@@ -135,6 +135,20 @@ class TheVetroHomeTest {
         assertThat(TemplatePages.element(recoveryCard, "class=\"recovery-list\"")).contains("Costole dx · infortunio");
         assertThat(recoveryCard).as("il pallino dell'infortunio, di fronte e da dietro")
                 .containsPattern("(?s)class=\"recovery-injury\".*class=\"recovery-injury\"");
+        // With the calf, the ankle and the collarbone it was the fourth, and the list stopped at three: all of them are named,
+        // and a row of the muscles makes room.
+        Instant ready = Instant.parse("2026-09-28T05:00:00Z");
+        when(recovery.of(eq(BodyPages.ATHLETE), anyBoolean(), any(), any(), any(), any())).thenReturn(new RecoveryFigure(false,
+                List.of(new RecoveryFigure.Load(Muscle.QUADRICEPS, .9, ready, false), new RecoveryFigure.Load(Muscle.GLUTES, .7, ready, false),
+                        new RecoveryFigure.Load(Muscle.CALVES, .5, ready, false)),
+                List.of(new RecoveryFigure.Sore(BodyPlace.CALF, BodyArea.Side.BOTH, 4, false),
+                        new RecoveryFigure.Sore(BodyPlace.ANKLE_FOOT, BodyArea.Side.LEFT, 0, true),
+                        new RecoveryFigure.Sore(BodyPlace.COLLARBONE, BodyArea.Side.RIGHT, 0, true),
+                        new RecoveryFigure.Sore(BodyPlace.RIBS, BodyArea.Side.RIGHT, 0, true))));
+        String list = TemplatePages.element(pages.render(VETRO), "class=\"recovery-list\"");
+        assertThat(list).contains("Polpaccio dx e sx · dolore 4").contains("Clavicola dx · infortunio").contains("Costole dx · infortunio");
+        assertThat(TemplatePages.element(list, "class=\"recovery-rows\"").split("<li", -1)).as("due gruppi, per far posto").hasSize(3);
+
         java.util.Properties italian = new java.util.Properties();
         java.util.Properties english = new java.util.Properties();
         try (var it = Files.newBufferedReader(Path.of("src/main/resources/messages_it.properties"), StandardCharsets.UTF_8);
