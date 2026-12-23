@@ -80,7 +80,7 @@ proposti Claude e li ha approvati Luca il 29/10** (*«Numeri in griglia vanno be
 
 - **Tetto delle sottrazioni: −30**, tranne il dolore, che si aggiunge (01/12); il numero non scende mai sotto 10, come oggi.
   Fino al 01/12 il dolore toglieva −5 da 3 a 5 e −10 da 6 a 10, dentro al tetto: con il polpaccio a 8 Davide era a 83,
-  «Pronto a spingere».
+  «Pronto a spingere» (oggi «Ottima»).
 - **Un dato che manca non toglie niente**: niente telefono, niente check-up, un giorno di pasti non registrato. La «?» della
   condizione dice da cosa è fatta oggi e cosa manca, invece di nasconderlo.
 - **La motivazione del check-up non entra**: non è un dato del corpo, e abbassare la condizione a chi è svogliato gli toglierebbe

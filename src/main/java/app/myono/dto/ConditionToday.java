@@ -43,7 +43,8 @@ public record ConditionToday(List<Reason> reasons, Set<Source> missing, java.tim
      * condizione totale»</i>, poi <i>«3 punti per ogni grado di dolore e infortunio deve rimanere come prima»</i>: un dolore a 10
      * toglie 30, a 8 ne toglie 24). Fino ad allora un dolore da 3 a 5
      * toglieva 5 punti e uno da 6 a 10 ne toglieva 10, dentro al tetto di trenta: Davide con il polpaccio a 8 era a 83,
-     * «Pronto a spingere» (oggi «Ottima»). Non guarda né il tipo né la zona del dolore: deciso così, semplice. L'infortunio resta com'era.
+     * «Pronto a spingere» (oggi «Ottima»). Non guarda né il tipo né la zona del dolore: deciso così, semplice. L'infortunio
+     * resta com'era.
      */
     public static final int PER_PAIN_POINT = 3;
 
