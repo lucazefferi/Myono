@@ -44,7 +44,7 @@ class TheBestSetsOfAnAthleteIT extends DatabaseIntegrationTestBase {
         set(bench, 1, "10", "60", true);
         set(bench, 2, "8-10", "70", true);
         set(bench, 3, "5", "100", false);
-        set(bench, 4, "50", "20", true);
+        set(bench, 4, "50", "40", true);
         UUID renamed = exercise(athlete, BENCH, "Bench press", null, false, "2026-09-17T17:00:00Z");
         set(renamed, 1, "6", "75", true);
         UUID oneArm = exercise(athlete, null, " Push Down ", null, true, "2026-09-12T17:00:00Z");
@@ -65,7 +65,7 @@ class TheBestSetsOfAnAthleteIT extends DatabaseIntegrationTestBase {
                 ExerciseKey.slot(pushDown, true, false),
                 ExerciseKey.slot(ExerciseKey.ofLine(null, "Push down", "con sbarra").value(), false, true));
         assertThat(best.get(ExerciseKey.slot(benchKey, false, true)))
-                .as("75 kg per 6 = 90; 70 per «8-10» = 88,7; 20 per 50 conta 30 ripetizioni = 40; non la serie non fatta, non agosto, non l'altro atleta")
+                .as("75 kg per 6 = 90; 70 per «8-10» = 88,7; 40 per 50 conta 30 ripetizioni = 80; non la serie non fatta, non agosto, non l'altro atleta")
                 .isCloseTo(90, within(.001));
         assertThat(best.get(ExerciseKey.slot(pushDown, true, true))).isCloseTo(14, within(.001));
         assertThat(best.get(ExerciseKey.slot(pushDown, true, false))).as("senza carico, e a zero chili: le ripetizioni")

@@ -139,7 +139,7 @@ class MuscleWorkTest {
         WorkoutExerciseLog lunge = done("Squat", "10", "16");
         lunge.singleLimb(true);
 
-        MuscleMap map = map(List.of(lunge, done("Crunch", "20", null)), Map.of("Squat", SQUAT, "Crunch", CRUNCH), null)
+        MuscleMap map = map(List.of(lunge, done("Crunch", "15", null)), Map.of("Squat", SQUAT, "Crunch", CRUNCH), null)
                 .orElseThrow();
 
         assertThat(map.totalKg()).isEqualTo(320);
