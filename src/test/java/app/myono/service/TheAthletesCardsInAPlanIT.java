@@ -82,7 +82,7 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
                     || (SELECT count(*) FROM training_plans WHERE user_id = ?)""";
         String before = jdbc.queryForObject(counts, String.class, athlete, athlete, athlete);
 
-        PlanProposals.Proposal proposal = proposals.propose(athlete, runAndGym(List.of(legs), null),
+        PlanProposals.Proposal proposal = proposals.propose(athlete, runAndGym(List.of(legs), null), null,
                 java.util.Locale.ITALIAN);
 
         assertThat(proposal.created()).isTrue();
@@ -106,6 +106,52 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
                 .mapToLong(c -> c.sessions()).sum();
         assertThat(drawn).as("le sedute della proposta, disegnate nei mesi").isPositive();
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
+    }
+
+    /**
+     * Myono's gym cards are the first thing of the proposal (23/12, Luca: <i>«le cose principali sono le schede che ora sono in
+     * basso»</i>): they are saved and put in the plan inside the transaction that is rolled back, so the proposal says on which
+     * day each one falls, the calendar calls the sessions by their names, and the yes writes the same.
+     */
+    @Test
+    @DisplayName("le schede di Myono nella proposta: il giorno, i muscoli e i nomi del calendario; niente resta, e il sì scrive lo stesso")
+    void myonosCardsAreInTheProposal() {
+        UUID athlete = ItUsers.insert(jdbc, "plan-proposal-myono");
+        var draft = app.myono.dto.GymDraft.of(List.of(aCard("Gambe e tirata", "Squat con bilanciere", "Leg curl seduto"),
+                aCard("Parte alta", "Panca piana con bilanciere", "Pulley basso")));
+        String counts = """
+                SELECT (SELECT count(*) FROM planned_sessions WHERE user_id = ?) || '/'
+                    || (SELECT count(*) FROM macro_cycles WHERE user_id = ?) || '/'
+                    || (SELECT count(*) FROM training_plans WHERE user_id = ?)""";
+        String before = jdbc.queryForObject(counts, String.class, athlete, athlete, athlete);
+
+        PlanProposals.Proposal proposal = proposals.propose(athlete, runAndGym(List.of(), null), draft, java.util.Locale.ITALIAN);
+
+        assertThat(jdbc.queryForObject(counts, String.class, athlete, athlete, athlete))
+                .as("piani, sedute e schede come prima").isEqualTo(before);
+        assertThat(proposal.gymCards()).extracting(gym -> gym.card().name())
+                .containsExactlyInAnyOrder("Gambe e tirata", "Parte alta");
+        assertThat(proposal.gymCards()).allSatisfy(gym -> assertThat(gym.muscles()).as(gym.card().name()).isNotNull());
+        assertThat(proposal.gymCards()).extracting(gym -> gym.on().getDayOfWeek()).as("nell'ordine della settimana").isSorted();
+        assertThat(proposal.weeks().stream().flatMap(week -> week.rows().stream()).map(app.myono.dto.PlanWeekView.Row::name))
+                .contains("Gambe e tirata", "Parte alta");
+
+        var confirmed = book.create(athlete, runAndGym(List.of(), null));
+        book.attachMyonoCards(athlete, confirmed.planId(), builder.saveForAPlan(athlete, draft));
+        for (PlanProposals.GymOnPlan gym : proposal.gymCards()) {
+            assertThat(jdbc.queryForObject("""
+                    SELECT min(s.planned_on) FROM planned_sessions s JOIN training_plans c ON c.id = s.plan_id
+                     WHERE s.macro_cycle_id = ? AND c.name = ?
+                    """, LocalDate.class, confirmed.planId(), gym.card().name())).as(gym.card().name()).isEqualTo(gym.on());
+        }
+        jdbc.update("DELETE FROM users WHERE id = ?", athlete);
+    }
+
+    private static app.myono.dto.GymCard aCard(String name, String... exercises) {
+        var set = new app.myono.dto.ScannedSchedule.ScannedSet("8", null, null, null);
+        return new app.myono.dto.GymCard(name, java.time.DayOfWeek.MONDAY, null, java.util.Arrays.stream(exercises)
+                .map(one -> new app.myono.dto.ScannedSchedule.ScannedExercise(one, List.of(set, set, set), null, null, null, false))
+                .toList());
     }
 
     /**

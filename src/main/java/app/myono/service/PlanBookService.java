@@ -300,6 +300,11 @@ public class PlanBookService {
             return new Outcome(null, key, null);
         }
 
+        /** The same plan, with the numbers of its weeks written again. */
+        Outcome with(PlanCalendar.Written weeks) {
+            return new Outcome(planId, error, conflict, weeks.written(), weeks.dropped(), weeks.counted(), weeks.alongside());
+        }
+
         public boolean created() {
             return planId != null;
         }

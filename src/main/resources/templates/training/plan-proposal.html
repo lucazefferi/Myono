@@ -23,32 +23,90 @@
         <p class="page-top-meta" th:if="${proposal.plan() != null}"
            th:text="#{trainingPlan.proposal.dates(${proposal.plan().startLabel()}, ${proposal.plan().endLabel()})}">
             From 9 Nov to 3 Jan</p>
+        <p class="plan-proposal-ask" th:text="#{trainingPlan.proposal.ask}">This is how I've made it for now: does it work for you?</p>
     </header>
 
     <!--/*
-      LA PROPOSTA È IL CALENDARIO DEL MESE (07/11, Luca: «la prima schermata del piano, dove c'è scritto prove, metti a calendario,
-      deve mostrarmi il calendario mensile, non la lista delle sedute col numero scritto a parole. [...] Deve mostrarmi subito il
-      piano mensile, mi dice: io per ora l'ho fatto così, ti va bene? Sì, l'utente lo approva, no, scrivi delle modifiche»). Fino
-      ad allora era una lista di settimane. I mesi sono quelli di «Attività programmate», letti nella transazione che si annulla
-      (PlanProposals): le sedute della proposta, quelle che c'erano già e le date segnate, test del piano compresi. Le caselle non
-      portano da nessuna parte, perché niente è ancora scritto.
+      THE CARDS FIRST (23/12, Luca: «Troppo carica e disordinata questa schermata, le cose principali sono le schede che ora sono
+      in basso, all'inizio togli la spiegazione sotto "per ora ho fatto così"»): Myono's gym cards, written while the athlete
+      waited (PlanCardDrafts) and saved at the yes as they are seen, each with the muscles it works; then one per kind of
+      session of the other sports, with the blocks the first «Inizia» will write (PlanProposals.runCards). A row each, the first
+      one open; until then they stood below the calendar, all open.
     */-->
-    <section class="card plan-proposal-head">
-        <h2 class="card-h" th:text="#{trainingPlan.proposal.ask}">This is how I've made it for now: does it work for you?</h2>
-        <p th:text="#{trainingPlan.proposal.body}">Nothing is on your calendar yet.</p>
-        <p class="muted" th:if="${myonoCards > 0 and (planCards == null or planCards.failed() or planCards.cards().isEmpty())}"
+    <section class="plan-cards-preview" th:if="${!proposal.gymCards().isEmpty() or !proposal.runCards().isEmpty() or myonoCards > 0}">
+        <h2 class="eyebrow plan-cards-preview-h" th:text="#{trainingPlan.proposal.cards}">The plan's cards</h2>
+        <p class="muted" th:if="${myonoCards > 0 and proposal.gymCards().isEmpty()}"
            th:text="#{trainingPlan.proposal.myonoCards(${myonoCards})}">The gym sessions become cards written by Myono.</p>
-        <!--/* Le palestre di fila, dette (06/11, Davide: «Anche palestre di fila deve essere segnalato»): con «Quando approvo io»
-             il piano le evita dove può, e quelle che restano si approvano con il sì, o si tolgono con le parole. */-->
-        <div class="plan-proposal-alike" th:unless="${proposal.gymsInARow().isEmpty()}">
-            <p class="plan-proposal-alike-head" th:text="#{trainingPlan.proposal.alike(${proposal.gymsInARow().size()})}">Two gyms
-                on consecutive days:</p>
-            <ul class="plan-proposal-alike-days">
-                <li th:each="pair : ${proposal.gymsInARow()}" th:text="${pair}">Wed 11 – Thu 12 Nov</li>
-            </ul>
-            <p class="muted" th:text="#{trainingPlan.proposal.alike.help}">Saying yes approves them.</p>
+        <div class="card plan-cards-list" th:unless="${proposal.gymCards().isEmpty()}">
+            <details class="plan-card-preview" th:each="gym, at : ${proposal.gymCards()}" th:attr="open=${at.first} ? 'open' : null">
+                <summary class="plan-card-preview-top">
+                    <span class="plan-card-preview-ico" aria-hidden="true" th:classappend="${gym.muscles() != null} ? 'is-muscles'"
+                          th:with="map=${gym.muscles()}">
+                        <th:block th:if="${map != null}"><th:block th:insert="~{fragments/muscle-map :: mini(${map})}"></th:block></th:block>
+                        <th:block th:if="${map == null}"><th:block th:insert="~{fragments/icons :: icon('sport-strength')}"></th:block></th:block>
+                    </span>
+                    <span class="plan-card-preview-copy" th:with="day=${gym.dayName(#locale)}">
+                        <strong class="plan-card-preview-title" th:text="${gym.card().name()} ?: #{sport.strength}">Legs A</strong>
+                        <span class="plan-card-preview-when"
+                              th:text="${day == null} ? #{trainingPlan.proposal.cards.gym(${gym.card().exercises().size()})}
+                                       : #{trainingPlan.proposal.cards.gymOn(${day}, ${gym.card().exercises().size()})}">Gym · Monday · 8 exercises</span>
+                    </span>
+                </summary>
+                <th:block th:replace="~{fragments/plan-create :: gymCardRows(${gym.card()})}"></th:block>
+            </details>
+            <!--/* «Rifai solo le schede palestra» (18/12, Luca: «io volevo solo rifare le schede»): the gym cards again, from these
+                 and the words, and the rest of the proposal as it is (PlanBookController.redoCards). Folded since 23/12. */-->
+            <details class="plan-redo">
+                <summary class="plan-redo-top"><span class="ai-mark" aria-hidden="true"><span
+                        th:replace="~{fragments/icons :: icon('ai')}"></span></span><span
+                        th:text="#{trainingPlan.proposal.redo}">Redo only the gym cards</span></summary>
+                <form method="post" th:action="@{/piani/proposta/schede/rifai}" data-send-once>
+                    <label for="plan-cards-change" th:text="#{trainingPlan.proposal.redo.label}">What should change in the cards?</label>
+                    <textarea id="plan-cards-change" name="cambia" rows="2" th:maxlength="${T(app.myono.dto.TextLimits).GYM_PREFERENCES}"
+                              th:placeholder="#{trainingPlan.proposal.redo.placeholder}"></textarea>
+                    <button class="btn btn-secondary plan-redo-go" type="submit"><span class="ai-mark" aria-hidden="true"><span
+                            th:replace="~{fragments/icons :: icon('ai')}"></span></span><span
+                            th:text="#{trainingPlan.proposal.redo}">Redo only the gym cards</span></button>
+                </form>
+            </details>
+        </div>
+        <div class="card plan-cards-list" th:unless="${proposal.runCards().isEmpty()}">
+            <details class="plan-card-preview" th:each="run : ${proposal.runCards()}">
+                <summary class="plan-card-preview-top">
+                    <span class="plan-card-preview-ico sport-ink" aria-hidden="true"
+                          th:attr="data-sport=${run.sport().name().toLowerCase()}"><th:block
+                            th:replace="~{fragments/icons :: icon(${run.icon()})}"></th:block></span>
+                    <span class="plan-card-preview-copy">
+                        <strong class="plan-card-preview-title" th:text="${run.title()}">Threshold 3 × 8′</strong>
+                        <span class="plan-card-preview-when" th:with="sportName=${#messages.msg(run.sportKey())}"
+                              th:text="#{trainingPlan.proposal.cards.when(${sportName}, ${run.dayName(#locale)}, ${run.week()})}">Running · Tuesday, week 1</span>
+                    </span>
+                </summary>
+                <!--/* Le righe strette della scheda salvata a blocchi (plan-blocks :: blockSummary), ferme: si leggono e basta. */-->
+                <div class="plan-create-exercise-list is-glance plan-card-preview-blocks" data-plan-create-block-list
+                     data-rows-still="still"
+                     th:with="scheduleSport=${run.sport()}, rowsStill=true"
+                     th:classappend="${run.sport().name() == 'HYROX' or run.sport().name() == 'OCR'} ? 'has-runs'">
+                    <details class="plan-create-exercise-card" th:each="row : ${run.blocks()}"
+                             th:attr="data-block-kind=${row.kind == null} ? 'WORK' : ${row.kind},
+                                      data-run-block=${row.runs()} ? 'true' : null">
+                        <th:block th:replace="~{fragments/plan-blocks :: blockSummary(${row})}"></th:block>
+                    </details>
+                </div>
+            </details>
         </div>
     </section>
+
+    <!--/* Le palestre di fila, dette (06/11, Davide: «Anche palestre di fila deve essere segnalato»): con «Quando approvo io» il
+         piano le evita dove può, e quelle che restano si approvano con il sì, o si tolgono con le parole. */-->
+    <details class="plan-proposal-alike is-fold" th:unless="${proposal.gymsInARow().isEmpty()}">
+        <summary class="plan-proposal-alike-head" th:text="#{trainingPlan.proposal.alike(${proposal.gymsInARow().size()})}">Two gyms
+            on consecutive days</summary>
+        <ul class="plan-proposal-alike-days">
+            <li th:each="pair : ${proposal.gymsInARow()}" th:text="${pair}">Wed 11 – Thu 12 Nov</li>
+        </ul>
+        <p class="muted" th:text="#{trainingPlan.proposal.alike.help}">Saying yes approves them.</p>
+    </details>
 
     <!--/* Le sedute che non ci stavano, dette prima del sì (29/11): fino ad allora la frase arrivava dopo, e la proposta
          mostrava un mese quasi vuoto senza dire perché. */-->
@@ -72,44 +130,12 @@
                 ${proposal.dropped()}, '/piani/proposta/accanto', ${proposal.beside().possible()},
                 ${proposal.beside().possible()})}"></th:block>
     </th:block>
-    <!--/* WHAT THE ICONS MEAN (12/12, Luca: «Leggenda sopra con le icone che appaiono e spiegazione (esempio test corsa, test
-         forza, palestra, corsa ecc)»): one line per discipline and sign drawn on the plan's days, with the names of its
-         sessions, and the dimmed days of other plans when there are some. A tap on a day opens its bubble (plan-proposal.js). */-->
-    <section class="card plan-key" th:unless="${proposal.legend().isEmpty()}">
-        <h2 class="card-h" th:text="#{trainingPlan.proposal.key.title}">What is in the plan</h2>
-        <p class="muted" th:text="#{trainingPlan.proposal.key.tap}">Tap a day to see the session.</p>
-        <ul class="plan-key-list">
-            <li class="plan-key-row" th:each="key : ${proposal.legend()}"
-                th:with="sportWord=${#messages.msgOrNull('sport.' + key.sport())}">
-                <span class="plan-key-ico sport-ink" th:classappend="${key.sign() != null} ? 'is-' + ${key.sign()}"
-                      th:attr="data-sport=${key.sport()}" aria-hidden="true">
-                    <span th:replace="~{fragments/icons :: icon(${key.icon()})}"></span>
-                    <span class="agenda-month-sign is-test" th:if="${key.sign() == 'test'}">T</span>
-                    <span class="agenda-month-sign is-race" th:if="${key.sign() == 'race'}"><th:block
-                            th:replace="~{fragments/icons :: icon('race-flag')}"></th:block></span>
-                    <span class="agenda-month-sign is-event" th:if="${key.sign() == 'event'}"><th:block
-                            th:replace="~{fragments/icons :: icon('star')}"></th:block></span>
-                </span>
-                <span class="plan-key-words">
-                    <span class="plan-key-name" th:if="${key.sign() == null}" th:text="${key.name()} ?: ${sportWord}">Running</span>
-                    <span class="plan-key-name" th:if="${key.sign() == 'test'}"
-                          th:text="#{trainingPlan.proposal.key.test(${key.name()} ?: ${sportWord})}">Running test</span>
-                    <span class="plan-key-name" th:if="${key.sign() == 'race'}" th:text="#{trainingPlan.proposal.key.race}">Race</span>
-                    <span class="plan-key-name" th:if="${key.sign() == 'event'}" th:text="#{trainingPlan.proposal.key.event}">Marked
-                        date</span>
-                    <span class="plan-key-sub" th:unless="${key.names().isEmpty()}"
-                          th:text="${#strings.listJoin(key.names(), ', ')}">changes of pace, short repeats</span>
-                </span>
-            </li>
-            <li class="plan-key-row" th:if="${proposal.hasOthers()}">
-                <span class="plan-key-ico is-theirs" aria-hidden="true"><span class="plan-key-box"></span></span>
-                <span class="plan-key-words">
-                    <span class="plan-key-name" th:text="#{trainingPlan.proposal.key.theirs}">Already on the calendar</span>
-                    <span class="plan-key-sub" th:text="#{trainingPlan.proposal.key.theirs.sub}">another plan's, dimmed</span>
-                </span>
-            </li>
-        </ul>
-    </section>
+    <!--/*
+      LA PROPOSTA È IL CALENDARIO DEL MESE (07/11, Luca: «deve mostrarmi il calendario mensile, non la lista delle sedute col numero
+      scritto a parole»). I mesi sono quelli di «Attività programmate», letti nella transazione che si annulla (PlanProposals): le
+      sedute della proposta, quelle che c'erano già e le date segnate, test del piano compresi. Le caselle non portano da nessuna
+      parte, perché niente è ancora scritto.
+    */-->
     <!--/* THE MONTHS ARE ONE CARD THAT SCROLLS SIDEWAYS (12/12, Luca: «Il calendario mensile e settimana spiegata un solo blocco
          per ognuno, scorribile come carosello, reso ben comprensibile»): a slide per month, the name and «Mese 1 di 2» on
          top between the arrows, the dots below. Until then the first three months stood open and the others were folded.
@@ -129,6 +155,33 @@
             <button class="orb-x plan-carousel-arrow" type="button" data-carousel-next th:classappend="${total == 1} ? 'is-off'"
                     th:attr="aria-label=#{trainingPlan.proposal.month.next}">›</button>
         </div>
+        <!--/* WHAT THE ICONS MEAN (12/12, Luca: «Leggenda sopra con le icone che appaiono»): one icon and one word each, in the
+             months' own card since 23/12; it was a card before it, with the names of the sessions. A tap on a day opens its
+             bubble (plan-proposal.js). */-->
+        <ul class="plan-key-list" th:unless="${proposal.legend().isEmpty()}">
+            <li class="plan-key-row" th:each="key : ${proposal.legend()}"
+                th:with="sportWord=${#messages.msgOrNull('sport.' + key.sport())}">
+                <span class="plan-key-ico sport-ink" th:classappend="${key.sign() != null} ? 'is-' + ${key.sign()}"
+                      th:attr="data-sport=${key.sport()}" aria-hidden="true">
+                    <span th:replace="~{fragments/icons :: icon(${key.icon()})}"></span>
+                    <span class="agenda-month-sign is-test" th:if="${key.sign() == 'test'}">T</span>
+                    <span class="agenda-month-sign is-race" th:if="${key.sign() == 'race'}"><th:block
+                            th:replace="~{fragments/icons :: icon('race-flag')}"></th:block></span>
+                    <span class="agenda-month-sign is-event" th:if="${key.sign() == 'event'}"><th:block
+                            th:replace="~{fragments/icons :: icon('star')}"></th:block></span>
+                </span>
+                <span class="plan-key-name" th:if="${key.sign() == null}" th:text="${key.name()} ?: ${sportWord}">Running</span>
+                <span class="plan-key-name" th:if="${key.sign() == 'test'}"
+                      th:text="#{trainingPlan.proposal.key.test(${key.name()} ?: ${sportWord})}">Running test</span>
+                <span class="plan-key-name" th:if="${key.sign() == 'race'}" th:text="#{trainingPlan.proposal.key.race}">Race</span>
+                <span class="plan-key-name" th:if="${key.sign() == 'event'}" th:text="#{trainingPlan.proposal.key.event}">Marked
+                    date</span>
+            </li>
+            <li class="plan-key-row" th:if="${proposal.hasOthers()}">
+                <span class="plan-key-ico is-theirs" aria-hidden="true"><span class="plan-key-box"></span></span>
+                <span class="plan-key-name" th:text="#{trainingPlan.proposal.key.theirs}">Already on the calendar</span>
+            </li>
+        </ul>
         <div class="plan-carousel-track" data-carousel-track>
             <div class="plan-carousel-slide plan-proposal-month" th:each="month, at : ${proposal.drawnMonths()}"
                  th:attr="data-title=${month.label(#locale)}, data-count=#{trainingPlan.proposal.month.count(${at.count}, ${total})}">
@@ -143,9 +196,9 @@
     <p class="muted plan-proposal-more" th:if="${proposal.laterMonths() > 0}"
        th:text="#{trainingPlan.proposal.laterMonths(${proposal.laterMonths()})}">The other months are on the plan's page.</p>
     <!--/* WEEK BY WEEK, ONE CARD THAT SCROLLS SIDEWAYS (12/12, Luca: «Elenco sotto», then «un solo blocco per ognuno, scorribile
-         come carosello» and «I vari allenamenti devono stare in tessere ben visibili che li suddivide»): a slide per week, a
-         line that sums it up, each session a tile of its own and the days of rest small between them. The rows are those of
-         «Le prossime settimane» (coming-*); nothing opens, nothing is written yet. */-->
+         come carosello»): a slide per week and a row per session, those of «Le prossime settimane» (coming-*). A tap opens what
+         the session is. Until 23/12 each was a tile with all its words, under a line that summed the week up and between the
+         days of rest, which the calendar above already shows. */-->
     <section class="card plan-carousel plan-weeks-carousel" data-carousel th:unless="${proposal.weekSlides().isEmpty()}"
              th:with="total=${proposal.weekSlides().size()}, first=${proposal.weekSlides()[0]}"
              th:attr="aria-roledescription=#{trainingPlan.proposal.carousel}, aria-label=#{trainingPlan.proposal.weeks.title}">
@@ -170,25 +223,11 @@
                     <th:block th:text="#{trainingPlan.proposal.week.kicker(${w.number()})}">Week 1</th:block>
                     <span class="plan-carousel-count" th:text="${dates}">14 Dec – 20 Dec</span>
                 </h3>
-                <p class="plan-week-sum"><th:block th:each="part, pi : ${proposal.summaryOf(w)}"
-                        th:with="word=${part.sportName()} ?: ${#messages.msgOrNull('sport.' + part.sport())}"><th:block
-                        th:unless="${pi.first}"> · </th:block><span class="plan-week-sum-key" th:if="${part.namedAsItsSport(word)}"
-                        th:text="${part.count() > 1} ? ${part.count()} + ' ' + ${word} : ${word}">2 Football</span><th:block
-                        th:unless="${part.namedAsItsSport(word)}"
-                        th:text="(${word != null} ? ${word} + ': ' : '') + ${#strings.listJoin(part.names(), ', ')}">Gym: Strength
-                        and stability</th:block></th:block></p>
                 <ul class="coming-week-days">
-                    <th:block th:each="d : ${proposal.daysOf(w)}">
-                        <li class="coming-day is-rest" th:if="${d.isRest()}">
-                            <span class="coming-day-ring" aria-hidden="true">Zz</span>
-                            <span class="coming-day-body">
-                                <span class="coming-day-when" th:text="${d.label(#locale)}">Monday 14</span>
-                                <span class="coming-day-rest" th:text="#{planned.weeks.rest}">Rest</span>
-                            </span>
-                        </li>
-                        <li class="coming-day plan-week-tile" th:each="row : ${d.rows()}" th:with="sign=${proposal.signOn(d.day())}"
-                            th:classappend="${sign != null} ? 'is-' + ${sign}">
-                            <div class="coming-day-open">
+                    <li class="coming-day plan-week-row" th:each="row : ${w.rows()}" th:with="sign=${proposal.signOn(row.on())}"
+                        th:classappend="${sign != null} ? 'is-' + ${sign}">
+                        <details class="plan-week-fold">
+                            <summary class="coming-day-open">
                                 <span class="coming-day-ring sport-ink" th:attr="data-sport=${row.sportKey()}" aria-hidden="true">
                                     <span th:replace="~{fragments/icons :: icon(${row.icon()})}"></span>
                                     <span class="coming-day-sign" th:if="${sign == 'race'}"><th:block
@@ -196,14 +235,13 @@
                                     <span class="coming-day-sign" th:if="${sign == 'test'}">T</span>
                                 </span>
                                 <span class="coming-day-body">
-                                    <span class="coming-day-when" th:text="${d.label(#locale)}">Tuesday 15</span>
+                                    <span class="coming-day-when" th:text="${row.day()}">Tue 15</span>
                                     <span class="coming-day-name" th:text="${row.name()}">Changes of pace</span>
-                                    <span class="coming-day-meta plan-proposal-how" th:unless="${#strings.isEmpty(row.how())}"
-                                          th:text="${row.how()}">35′ of running</span>
                                 </span>
-                            </div>
-                        </li>
-                    </th:block>
+                            </summary>
+                            <p class="plan-week-how" th:text="${#strings.isEmpty(row.how())} ? ${row.name()} : ${row.how()}">35′ of running</p>
+                        </details>
+                    </li>
                 </ul>
             </div>
         </div>
@@ -240,53 +278,6 @@
         </ul>
         <p class="muted" th:if="${planNoteKey != null}" th:text="#{${planNoteKey}}">Your words could not be read.</p>
     </section>
-
-    <!--/*
-      LE SCHEDE DEL PIANO (16/12, il mock di Luca confermato: «Le schede che devono essere subito alla proposta»): le palestre
-      che Myono scrive per il piano, scritte mentre l'atleta aspettava (PlanCardDrafts) e salvate al sì così come si vedono, e una
-      scheda per ogni tipo di seduta di corsa del piano, con i blocchi che il primo «Inizia» scriverà (PlanProposals.runCards).
-      Si leggono e basta: le righe strette, a destra le serie o la misura.
-    */-->
-    <th:block th:with="gyms=${planCards != null and !planCards.failed()} ? ${planCards.cards()} : ${ {} }">
-    <section class="plan-cards-preview" th:if="${!gyms.isEmpty() or !proposal.runCards().isEmpty()}">
-        <h2 class="eyebrow plan-cards-preview-h" th:text="#{trainingPlan.proposal.cards}">The plan's cards</h2>
-        <p class="muted" th:text="#{trainingPlan.proposal.cards.body}">Ready to run: I save them when you confirm.</p>
-        <article class="card plan-card-preview" th:each="gym : ${gyms}">
-            <p class="eyebrow plan-card-preview-when"
-               th:text="${gym.day() == null} ? #{sport.strength} : #{sport.strength} + ' · ' + ${#strings.capitalize(gym.day().getDisplayName(T(java.time.format.TextStyle).FULL, #locale))}">Gym · Monday</p>
-            <h3 class="plan-card-preview-title" th:text="${gym.name()}">Legs A</h3>
-            <th:block th:replace="~{fragments/plan-create :: gymCardRows(${gym})}"></th:block>
-        </article>
-        <!--/* «Rifai solo le schede palestra» (18/12, Luca: «io volevo solo rifare le schede»): the gym cards again, from these and
-             the words, and the rest of the proposal as it is (PlanBookController.redoCards). Under the gym cards, before the
-             running ones. */-->
-        <form th:unless="${gyms.isEmpty()}" class="card plan-cards-redo" method="post" th:action="@{/piani/proposta/schede/rifai}"
-              data-send-once>
-            <label for="plan-cards-change" th:text="#{trainingPlan.proposal.redo.label}">What should change in the cards?</label>
-            <textarea id="plan-cards-change" name="cambia" rows="2" th:maxlength="${T(app.myono.dto.TextLimits).GYM_PREFERENCES}"
-                      th:placeholder="#{trainingPlan.proposal.redo.placeholder}"></textarea>
-            <button class="btn btn-secondary plan-cards-redo-go" type="submit"><span class="ai-mark" aria-hidden="true"><span
-                    th:replace="~{fragments/icons :: icon('ai')}"></span></span><span
-                    th:text="#{trainingPlan.proposal.redo}">Redo only the gym cards</span></button>
-        </form>
-        <article class="card plan-card-preview" th:each="run : ${proposal.runCards()}">
-            <p class="eyebrow plan-card-preview-when" th:with="sportName=${#messages.msg(run.sportKey())}"
-               th:text="#{trainingPlan.proposal.cards.when(${sportName}, ${run.dayName(#locale)}, ${run.week()})}">Running · Tuesday, week 1</p>
-            <h3 class="plan-card-preview-title" th:text="${run.title()}">Threshold 3 × 8′</h3>
-            <!--/* Le righe strette della scheda salvata a blocchi (plan-blocks :: blockSummary), ferme: si leggono e basta. */-->
-            <div class="plan-create-exercise-list is-glance plan-card-preview-blocks" data-plan-create-block-list
-                 data-rows-still="still"
-                 th:with="scheduleSport=${run.sport()}, rowsStill=true"
-                 th:classappend="${run.sport().name() == 'HYROX' or run.sport().name() == 'OCR'} ? 'has-runs'">
-                <details class="plan-create-exercise-card" th:each="row : ${run.blocks()}"
-                         th:attr="data-block-kind=${row.kind == null} ? 'WORK' : ${row.kind},
-                                  data-run-block=${row.runs()} ? 'true' : null">
-                    <th:block th:replace="~{fragments/plan-blocks :: blockSummary(${row})}"></th:block>
-                </details>
-            </div>
-        </article>
-    </section>
-    </th:block>
 
     <!--/* LA RISPOSTA: «Sì» scrive il piano; «No, cambio qualcosa» torna al modulo (PlanBookController.resume). */-->
     <section class="card plan-proposal-answer" id="risposta">

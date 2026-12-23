@@ -203,13 +203,7 @@ public class LiveWorkoutController {
         if (muscles == null || choice.disciplines().isEmpty() || choice.opened().sport() != SportType.STRENGTH) {
             return Map.of();
         }
-        boolean female = athlete.profile().map(app.myono.dto.AthleteProfile::sex).orElse(null)
-                == app.myono.model.Sex.FEMALE;
-        Map<UUID, app.myono.dto.MuscleMap> maps = new java.util.HashMap<>();
-        for (StartChoice.Option option : choice.opened().plans()) {
-            muscles.ofPlan(option.plan(), female).ifPresent(map -> maps.put(option.plan().id(), map));
-        }
-        return maps;
+        return muscles.ofPlans(currentUser.get().id(), choice.opened().plans().stream().map(StartChoice.Option::plan).toList());
     }
 
     /**

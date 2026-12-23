@@ -74,7 +74,7 @@ class TheProposalShowsItsCardsTest {
                 mock(app.myono.service.WeekAvailabilityService.class), null, proposals);
         controller.draftCardsWith(new PlanCardDrafts(queued::add));
         PlanBookService.Outcome created = new PlanBookService.Outcome(PLAN, null, null, 16, 0, 0);
-        when(proposals.propose(any(), any(), any())).thenReturn(new PlanProposals.Proposal(created, null, List.of()));
+        when(proposals.propose(any(), any(), any(), any())).thenReturn(new PlanProposals.Proposal(created, null, List.of()));
         when(proposals.outcomeOf(any(), any())).thenReturn(created);
         when(book.create(any(), any())).thenReturn(created);
         when(gymBuilder.draftForAPlan(eq(ATHLETE), anyInt(), any(), any())).thenReturn(cards);
@@ -140,10 +140,28 @@ class TheProposalShowsItsCardsTest {
         assertThat(controller.proposal(session, Locale.ITALIAN, shown, new RedirectAttributesModelMap()))
                 .isEqualTo("training/plan-proposal");
         assertThat(shown.getAttribute("planCards")).isEqualTo(cards);
+        verify(proposals).propose(eq(ATHLETE), any(), eq(cards), eq(Locale.ITALIAN));
+        verify(proposals, times(2).description("one plan per page: the wait's and this one")).propose(any(), any(), any(), any());
         assertThat(queued).as("opened again, the proposal does not pay for the cards twice").isEmpty();
         controller.proposal(session, Locale.ITALIAN, new ExtendedModelMap(), new RedirectAttributesModelMap());
         assertThat(queued).isEmpty();
         verify(gymBuilder, times(1)).draftForAPlan(eq(ATHLETE), anyInt(), any(), any());
+    }
+
+    /** The cards are a job only once the plan can be created: a proposal that is refused pays the coach for nothing (23/12). */
+    @Test
+    @DisplayName("a proposal that is refused does not start the cards")
+    void aRefusedProposalStartsNoCards() {
+        send();
+        queued.clear();
+        // The job is gone, as after a restart: the page would start it again.
+        controller.draftCardsWith(new PlanCardDrafts(queued::add));
+        when(proposals.propose(any(), any(), any(), any())).thenReturn(new PlanProposals.Proposal(
+                new PlanBookService.Outcome(null, "trainingPlan.error.cards", null, 0, 0, 0), null, List.of()));
+
+        assertThat(controller.proposal(session, Locale.ITALIAN, new ExtendedModelMap(), new RedirectAttributesModelMap()))
+                .startsWith("redirect:");
+        assertThat(queued).as("no job for a plan that is not there").isEmpty();
     }
 
     @Test
