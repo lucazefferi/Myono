@@ -64280,7 +64280,7 @@ Otto correzioni di Luca, dalle catture del suo telefono.
 **La condizione si scrive «CONDIZIONE: OTTIMA».** *«Diamo un aspetto più da sistema operativo. La condizione da ora in poi sarà scritta
 CONDIZIONE: e le fasce con colore corrispondente»*. Una riga sola in maiuscoletto, la parola nel colore della sua fascia, nei due
 stili. Prima era una frase con un puntino davanti, e in Vetro «Condizione» stava anche dentro l'anello. Le fasce restano le cinque del 03/10, con una parola sola
-ciascuna (**proposte da Claude, da confermare con Luca**):
+ciascuna (proposte da Claude, **confermate da Luca il 23/12**):
 
 | Punteggio | Prima | Adesso |
 |---|---|---|
