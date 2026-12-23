@@ -3275,6 +3275,10 @@ informativo senza vendor lock-in.
   > server non legge più 5:90 come 6:30. `docs/DECISIONI.md`, 2026-12-23 (15).
   > **[v4.871] (2026-12-23)** **Il tocco su un giorno della settimana, dalla scheda «Piano» della Home, non riporta più alla prima
   > scheda**: il radio del giorno è nascosto dove sta, non a `-9999px`. `docs/DECISIONI.md`, 2026-12-23 (16).
+  > **[v4.872] (2026-12-23)** **Il volume di un allenamento di palestra è uno solo, quello della mappa dei muscoli**, anche sulla
+  > carta di «Attività recenti», nel feed e sulla cartolina: peso del corpo dove non c'è carico, due volte a un lato, più i
+  > carichi scritti di quello che nessun muscolo prende (Luca: *«Conta il volume più alto sempre»*). Prima carta e cartolina
+  > sommavano solo ripetizioni per carico. `docs/DECISIONI.md`, 2026-12-23 (17).
 - **[v3.12] (2026-09-23) Il menu laterale ha in testata la foto del profilo e il nome** (solo il
   primo, al posto di «MENU»), con l'iniziale quando la foto non c'è; la foto si carica solo quando
   il menu si apre. Le voci di primo livello hanno la loro icona, bianca o nera secondo il tema.

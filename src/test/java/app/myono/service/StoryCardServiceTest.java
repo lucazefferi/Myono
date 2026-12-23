@@ -51,13 +51,16 @@ class StoryCardServiceTest {
     private StoryFactsRepository facts;
     private ActivityQueryRepository activities;
     private StoryCardService service;
+    private MuscleWork muscles;
 
     @BeforeEach
     void setUp() {
         facts = mock(StoryFactsRepository.class);
         activities = mock(ActivityQueryRepository.class);
         when(activities.personalBests(any())).thenReturn(Map.of());
-        service = new StoryCardService(facts, activities, bundle());
+        muscles = mock(MuscleWork.class);
+        when(muscles.ofActivity(any(), any())).thenReturn(Optional.empty());
+        service = new StoryCardService(facts, activities, bundle(), muscles);
     }
 
     private static MessageSource bundle() {
@@ -148,6 +151,17 @@ class StoryCardServiceTest {
         allenamento(new StoryFacts(ALLENAMENTO, false, null, 5400, null, null, null, null, null));
         assertThat(cartolina().stats()).extracting(StoryCard.Stat::label)
                 .as("senza peso nel profilo: niente calorie, e niente trattino").containsExactly("Tempo");
+    }
+
+    /** 23/12, Luca, with 11.539 kg on the page of a workout and 8.149 on its story: «Conta il volume più alto sempre». */
+    @Test
+    @DisplayName("the story of a gym workout says the volume of its muscle map, not the sum of the written loads")
+    void theStorySaysTheMapsVolume() {
+        allenamento(new StoryFacts(ALLENAMENTO, true, null, 4360, null, 412, 24, 7, 8149));
+        when(muscles.ofActivity(ATLETA, ALLENAMENTO))
+                .thenReturn(Optional.of(new app.myono.dto.MuscleMap(false, 11539, java.util.List.of())));
+
+        assertThat(cartolina().stats()).extracting(StoryCard.Stat::value).contains("11.539 kg").doesNotContain("8.149 kg");
     }
 
     /**

@@ -32,9 +32,9 @@ import java.util.UUID;
  *                         (see {@code InAppWorkoutHistory})
  * @param setsDone         sets actually completed, gym only
  * @param exercisesDone    the exercises with at least one completed set, gym only: the Racing card says them (22/12)
- * @param volumeKg         the volume («Tonnellaggio» on the cards until 22/12): reps × load on the ticked sets only, rounded
- *                         to the kilo. Zero for a bodyweight session and for whatever is not a session, and zero is not a
- *                         column, see {@code StoryCardService}
+ * @param volumeKg         the volume («Tonnellaggio» on the cards until 22/12): as read, reps × load on the ticked sets
+ *                         only, rounded to the kilo; {@code StoryCardService} puts the muscle map's volume in its place
+ *                         when the workout has a map (23/12). Zero for whatever is not a session, and zero is not a column
  */
 public record StoryFacts(
         UUID activityId,
@@ -46,4 +46,10 @@ public record StoryFacts(
         Integer setsDone,
         Integer exercisesDone,
         Integer volumeKg) {
+
+    /** The same facts with another volume: the muscle map's, when the workout has one. */
+    public StoryFacts withVolume(Integer kilos) {
+        return new StoryFacts(activityId, gym, distanceMeters, durationSeconds, paceSecondsPerKm, calories, setsDone,
+                exercisesDone, kilos);
+    }
 }

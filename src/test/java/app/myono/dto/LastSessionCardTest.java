@@ -137,4 +137,14 @@ class LastSessionCardTest {
         return new ActivitySummary(UUID.randomUUID(), Instant.now(), SportType.RUNNING.id(), null,
                 2352, 6000.0, 392.0, 161, 174, null, null, null, null, "WATCH", null, null, null, null);
     }
+
+    /** 23/12, Luca, with 11.539 kg on the page of a workout and 8.149 on its card: «Conta il volume più alto sempre». */
+    @Test
+    @DisplayName("a card with its muscle map says the map's volume; without one, the sum of the written loads stays")
+    void theCardSaysTheMapsVolume() {
+        LastSessionCard card = new LastSessionCard(null, null, null, 8149);
+
+        assertThat(card.withMuscles(new MuscleMap(false, 11539, java.util.List.of())).volumeKg()).isEqualTo(11539);
+        assertThat(card.withMuscles(null).volumeKg()).isEqualTo(8149);
+    }
 }

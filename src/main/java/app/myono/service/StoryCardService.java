@@ -46,12 +46,26 @@ public class StoryCardService {
     private final StoryFactsRepository facts;
     private final ActivityQueryRepository activities;
     private final MessageSource messages;
+    private final MuscleWork muscles;
 
     public StoryCardService(StoryFactsRepository facts, ActivityQueryRepository activities,
-            MessageSource messages) {
+            MessageSource messages, MuscleWork muscles) {
         this.facts = facts;
         this.activities = activities;
         this.messages = messages;
+        this.muscles = muscles;
+    }
+
+    /**
+     * A gym workout with the volume its muscle map says (23/12, Luca: «Conta il volume più alto sempre»): the story said
+     * 8.149 kg, the sum of the written loads, and the page of the same workout 11.539. Without a map the sum stays.
+     */
+    private StoryFacts withTheMapsVolume(StoryFacts found, UUID userId) {
+        if (!found.gym()) {
+            return found;
+        }
+        return muscles.ofActivity(userId, found.activityId())
+                .map(map -> found.withVolume((int) Math.min(Integer.MAX_VALUE, map.totalKg()))).orElse(found);
     }
 
     /** The activity a story opens on: the id itself, or the activity of the gym session behind a history row. */
@@ -69,8 +83,8 @@ public class StoryCardService {
      */
     @Transactional(readOnly = true)
     public StoryCard card(UUID id, UUID userId, Locale locale) {
-        StoryFacts found = facts.find(id, userId)
-                .orElseThrow(() -> new NotFoundException("No workout " + id + " to share"));
+        StoryFacts found = withTheMapsVolume(facts.find(id, userId)
+                .orElseThrow(() -> new NotFoundException("No workout " + id + " to share")), userId);
 
         return new StoryCard(
                 found.gym() ? gymStats(found, locale) : activityStats(found, locale),
