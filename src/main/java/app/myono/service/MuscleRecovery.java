@@ -36,7 +36,7 @@ import app.myono.repository.WorkoutSessionRepository;
  * 36»), a straight line from the end of the workout; two workouts close together add up.
  *
  * <p>The sets are those of the exercises ({@link MuscleWork#sets}). A run, a swim or a ride has none, so they are estimated
- * from its minutes ({@link #estimated}): those numbers are a first estimate and wait for Davide. The DOMS of today keep a group lit
+ * from its minutes ({@link #estimated}): an estimate that Davide has confirmed (23/12). The DOMS of today keep a group lit
  * whatever the hours say, and the pains and the injuries are the ones every coach reads ({@link OpenInjuries#hurting}).
  *
  * <p>Java only, no model, and a fixed number of reads of the last two days and a half. The DOMS, the pains and the injuries are
