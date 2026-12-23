@@ -362,16 +362,16 @@ class CoachTopicPolicyTest {
      * grew with rows times heading - 2.4 seconds on ten thousand characters (giro 6). Twenty thousand
      * characters here, half heading and half rows.
      *
-     * <p>The second reading is the one timed. The first pays for the JIT, and on the machine the
-     * suite runs on it had reached 480 ms of the 500 by the 25/09 - one run in three went red over
-     * the same code. A server answers warm, and the growth this guards against is seconds warm too.
+     * <p>The second reading is the one timed, because the first pays for the JIT. The limit is five seconds since 22/12: it was
+     * 500 ms, and a healthy reading takes 300 to 700 ms on a busy machine, so the suite split in three went red over the same
+     * code. With the heading copied whole the same table takes 18 seconds or more.
      */
     @Test
     @DisplayName("a table's heading is not copied whole under every row")
     void aLongHeadingIsNotCopiedUnderEveryRow() {
         String table = "| " + "a ".repeat(5_000) + "|\n" + "|x|\n".repeat(2_500);
         policy.screen(table);
-        assertTimeoutPreemptively(Duration.ofMillis(500), () -> policy.screen(table), "screen");
+        assertTimeoutPreemptively(Duration.ofSeconds(5), () -> policy.screen(table), "screen");
     }
 
     @Test
