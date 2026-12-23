@@ -40,17 +40,32 @@ class RecoveryFigureTest {
     }
 
     @Test
-    @DisplayName("un infortunio segna i muscoli del suo lato e basta; un dolore non segna una zona")
-    void anInjuryHatchesItsSide() {
-        RecoveryFigure left = hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.LEFT, 0, true));
-        RecoveryFigure both = hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.BOTH, 0, true));
+    @DisplayName("un dolore e un infortunio colorano a righe i muscoli del loro lato e basta, di fronte e da dietro")
+    void whatHurtsHatchesItsSide() {
+        for (boolean injury : new boolean[] {true, false}) {
+            RecoveryFigure left = hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.LEFT, injury ? 0 : 4, injury));
+            RecoveryFigure both = hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.BOTH, injury ? 0 : 4, injury));
 
-        assertThat(left.injured("back")).hasSize(1);
-        List<Double> starts = java.util.regex.Pattern.compile("M\\s*([\\d.]+)").matcher(left.injured("back").get(0)).results()
-                .map(piece -> Double.valueOf(piece.group(1))).toList();
-        assertThat(starts).as("da dietro la sinistra è a sinistra").isNotEmpty().allMatch(x -> x < left.width("back") / 2.0);
-        assertThat(both.injured("back").get(0).length()).isGreaterThan(left.injured("back").get(0).length());
-        assertThat(hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.LEFT, 4, false)).injured("back")).isEmpty();
+            assertThat(left.hurting("back")).hasSize(1);
+            List<Double> starts = java.util.regex.Pattern.compile("M\\s*([\\d.]+)").matcher(left.hurting("back").get(0)).results()
+                    .map(piece -> Double.valueOf(piece.group(1))).toList();
+            assertThat(starts).as("da dietro la sinistra è a sinistra").isNotEmpty().allMatch(x -> x < left.width("back") / 2.0);
+            assertThat(both.hurting("back").get(0).length()).isGreaterThan(left.hurting("back").get(0).length());
+            assertThat(both.hurting("front")).as("il polpaccio si vede anche di fronte").hasSize(1);
+        }
+    }
+
+    @Test
+    @DisplayName("un muscolo si colora una volta sola anche se dolore e infortunio sono lì, e un ginocchio resta un pallino")
+    void aMuscleIsHatchedOnce() {
+        RecoveryFigure figure = hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.LEFT, 0, true),
+                new RecoveryFigure.Sore(BodyArea.CALF, Side.BOTH, 4, false));
+        assertThat(figure.hurting("back")).isEqualTo(
+                hurting(new RecoveryFigure.Sore(BodyArea.CALF, Side.BOTH, 4, false)).hurting("back")).hasSize(1);
+
+        RecoveryFigure knee = hurting(new RecoveryFigure.Sore(BodyArea.KNEE, Side.RIGHT, 4, false));
+        assertThat(knee.hurting("front")).isEmpty();
+        assertThat(knee.spots("front")).hasSize(1);
     }
 
     @Test

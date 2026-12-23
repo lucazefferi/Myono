@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -119,18 +120,21 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
         return shapes;
     }
 
-    /** The muscles of the injured areas, on their side of the body: the hatched zones. A joint has no muscle of its own. */
-    public List<String> injured(String view) {
-        Map<Muscle, String> paths = drawn(view).paths();
-        List<String> zones = new ArrayList<>();
+    /**
+     * The muscles where it hurts, on their side of the body: the hatched zones, of a pain as of an injury (Luca, 23/12, with a
+     * pain in the calves: «dovrebbero essere colorati con le righe»). Each muscle once, whatever hurts there; a knee has none of
+     * its own, and keeps the dot alone.
+     */
+    public List<String> hurting(String view) {
+        Map<Muscle, Set<Integer>> halves = new EnumMap<>(Muscle.class);
         for (Sore sore : sores) {
-            if (sore.injury()) {
-                of(Set.of(sore.area())).stream().filter(paths::containsKey)
-                        .map(muscle -> half(paths.get(muscle), sides(sore, view), width(view) / 2.0))
-                        .filter(path -> !path.isEmpty()).forEach(zones::add);
-            }
+            of(Set.of(sore.area())).forEach(muscle ->
+                    halves.computeIfAbsent(muscle, first -> new HashSet<>()).addAll(sides(sore, view)));
         }
-        return zones;
+        Map<Muscle, String> paths = drawn(view).paths();
+        return halves.entrySet().stream().filter(hurt -> paths.containsKey(hurt.getKey()))
+                .map(hurt -> half(paths.get(hurt.getKey()), hurt.getValue(), width(view) / 2.0))
+                .filter(path -> !path.isEmpty()).toList();
     }
 
     /** The dots of the places that hurt and are seen from this side, the injuries on top. */
@@ -191,7 +195,7 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
     }
 
     /** The pieces of a group on these halves: its path has a closed piece for each part of the muscle, both sides of the body. */
-    private static String half(String path, List<Integer> sides, double middle) {
+    private static String half(String path, Collection<Integer> sides, double middle) {
         StringBuilder kept = new StringBuilder();
         for (String piece : path.split("(?=M)")) {
             if (!piece.isBlank()) {
