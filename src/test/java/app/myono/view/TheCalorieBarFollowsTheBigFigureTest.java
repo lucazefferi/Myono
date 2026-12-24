@@ -215,13 +215,15 @@ class TheCalorieBarFollowsTheBigFigureTest {
         assertThat(fromThePhone).contains("Attive di oggi").doesNotContain(">Attive<").contains(">412<");
     }
 
-    private static NutritionDay.Entry meal(int kcal, int carbs, int protein, int fat) {
+    /** A meal with these figures: also {@code TheFoodBoxOfVetroTest}'s. */
+    static NutritionDay.Entry meal(int kcal, int carbs, int protein, int fat) {
         return new NutritionDay.Entry(UUID.randomUUID(), "Pasta al pomodoro e pollo", kcal,
                 new BigDecimal(carbs), new BigDecimal(protein), new BigDecimal(fat),
                 NutritionSource.TEXT, false, Instant.parse("2026-09-25T11:00:00Z"));
     }
 
-    private static Map<String, Object> cardFor(NutritionDay.Entry entry, int burned) {
+    /** The model of the card for a day with that meal: also {@code TheFoodBoxOfVetroTest}'s. */
+    static Map<String, Object> cardFor(NutritionDay.Entry entry, int burned) {
         Map<String, Object> model = new HashMap<>();
         model.put("nutrition", new NutritionDay(LocalDate.of(2026, 9, 25), List.of(entry), TARGETS));
         model.put("nutritionEstimateAvailable", true);
@@ -241,7 +243,7 @@ class TheCalorieBarFollowsTheBigFigureTest {
     }
 
     /** One ring of the monitor, by its macro class: what the athlete reads in that tile. */
-    private static String row(String html, String rowClass) {
+    static String row(String html, String rowClass) {
         // Dal 10/12 ogni pastiglia porta anche data-opens-history: dopo la classe possono venire altri attributi.
         Matcher li = Pattern.compile("(?s)<li class=\"macro-ring\\s[^\"]*\\b" + rowClass + "\\b[^\"]*\"[^>]*>.*?</li>")
                 .matcher(html);

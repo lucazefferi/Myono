@@ -349,7 +349,8 @@ si anima mai un testo mentre lo si legge, e della barra in basso solo due cose: 
 scorrendo** (Luca, 02/11), l'unica eccezione al «solo `transform` e `opacity`» - larghezza, altezza e margini, perché un
 `transform` sulla barra fissa la fa arrancare (2026-11-02 (16)). **La seconda eccezione è l'onda delle barre di avanzamento** (02/12): si scopre con un `clip-path` sul suo
 `::before`, e la pista che la segue sposta `left` e `width` sull'`::after`: strisce alte dieci punti, due secondi e mezzo al primo
-ingresso, perché uno `scaleX` sulla scatola stirava le gobbe. **La terza è l'anello di Bento** (15/12): la tela si scopre lungo l'arco con un angolo in una maschera conica, una volta (DECISIONI 2026-12-15 (10)). Il primo uso: la seduta
+ingresso, perché uno `scaleX` sulla scatola stirava le gobbe; le lineette della barra delle calorie (24/12) si scoprono allo stesso
+modo (`ticks-fill`). **La terza è l'anello di Bento** (15/12): la tela si scopre lungo l'arco con un angolo in una maschera conica, una volta (DECISIONI 2026-12-15 (10)). Il primo uso: la seduta
 trascinata nell'agenda, il cerchio a 1,6 volte (`TheMotionHasOneVocabularyTest`). Il secondo, le transizioni:
 fra Home, Calendario e Chat la pagina entra dal lato dell'icona (`data-arrive-from`, 2026-10-02 (9)), **già piena e mai da
 opacità zero** (05/11: il fondo scuro fra le due pagine sembrava un ricaricamento), **in `--motion-in` e non più `--motion-big`**
@@ -526,10 +527,13 @@ suo, `carousel.js`**, perché lo usa anche la vista grande della mappa dei musco
 **La mappa dei muscoli ha uno script suo, `muscle-map.js`** (13/12): nella vista grande un tocco su un muscolo lo borda e
 scrive sotto nome, quota e chili, presi dagli attributi che il server ha messo sul tracciato. Non scrive una parola sua.
 
-**La sagoma del recupero ha due disegni nello stesso riquadro** (24/12, al posto del corpo in 3D del 23/12): il piatto è quello che
-la pagina mostra, e `[data-recovery-turn]` mette `data-view="anatomy"` sulla `.recovery`, che mostra l'`svg.is-anatomy` di ogni
-vista e nasconde l'altro. **Le immagini del disegno anatomico stanno in `data-href`**, e `app.js` le passa a `href` al primo tocco:
-scritte subito in `href` le chiederebbe ogni Home, mezzo megabyte per un disegno che pochi aprono (`TheVetroHomeTest`). Il colore
+**La sagoma del recupero ha due disegni nello stesso riquadro** (24/12, al posto del corpo in 3D del 23/12): il piatto (2D) e
+l'anatomico (HD). L'interruttore `[data-recovery-turn]` mette o toglie `data-view="anatomy"` sulla `.recovery`, che mostra
+l'`svg.is-anatomy` di ogni vista e nasconde l'altro, e lo dice all'account (`POST /appearance/figure`): la pagina dopo nasce già
+così dal server (`recoveryAnatomy`). **Le immagini del disegno anatomico stanno in `data-href`** finché il disegno in vista è il
+piatto, e `app.js` le passa a `href` al primo tocco: scritte subito in `href` le chiederebbe ogni Home, mezzo megabyte per un disegno
+che non tutti aprono (`TheVetroHomeTest`). **Chi cambia quello che la Home mostra senza ricaricarla butta le pagine preparate**
+(`figure-changed`, come `style-changed`), o tornando indietro si rivede quella di prima. Il colore
 sta sotto le fibre, che gli fanno da maschera e gli stanno sopra moltiplicate, come nella vista grande della mappa. Un segno nuovo
 della sagoma si scrive una volta nel frammento: i due disegni escono dallo stesso giro.
 

@@ -303,3 +303,4 @@ V299__vetro_for_everyone.sql 959034248
 V300__an_injury_has_its_place_on_the_body.sql -848255243
 V301__the_schedule_remembers_one_arm_or_one_leg.sql 1604926058
 V302__an_exercise_has_its_variants.sql -1244604384
+V303__the_silhouette_remembers_its_drawing.sql -589657786

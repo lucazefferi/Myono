@@ -819,6 +819,9 @@ informativo senza vendor lock-in.
   > **[v4.879] (2026-12-24)** **Il corpo in 3D non c'è più: al suo posto la sagoma anatomica.** Sostituisce [v4.866] e [v4.867].
   > Il comando accanto a «Dettagli» dice «HD» e mette al posto della sagoma piatta il disegno anatomico con le fibre, con gli stessi
   > colori e gli stessi segni; ritoccato riporta alla piatta. `docs/DECISIONI.md`, 2026-12-24 (8).
+  > **[v4.883] (2026-12-24)** **Il comando è un interruttore «2D | HD», e la scelta si ricorda**: accesa la parola del disegno in
+  > vista, e la Home dopo si apre lì, su ogni dispositivo (`users.anatomical_figure`, V303). Di partenza il 2D.
+  > `docs/DECISIONI.md`, 2026-12-24 (13).
   > **[v4.858] (2026-12-23)** **La condizione è una parola sola nel suo colore, e la carta di Vetro è più corta.** «CONDIZIONE: OTTIMA» da
   > 80, «BUONA» da 60, «MEDIA» da 40, «BASSA» da 20, «CRITICA» sotto, «N/D» senza dati, nei due stili. In Vetro un dolore aperto colora a
   > righe il suo muscolo come un infortunio (uno della clavicola è un pallino sulla clavicola), i polpacci si accendono interi anche di
@@ -1504,12 +1507,19 @@ informativo senza vendor lock-in.
 > l'allenamento ha fatto ai dolori e agli infortuni aperti. La settimana e la seduta di domani le nomina solo quando dicono se
 > una scelta dell'allenamento era giusta («con le ripetute di domani hai fatto bene ad abbassare i carichi»); cosa c'è in
 > programma lo dice il consiglio in testa (`docs/DECISIONI.md`, 2026-12-02 (2)).
+> **[v4.880] (2026-12-24)** **La barra delle calorie effettive è a lineette, e gli anelli dei macro non hanno più alone.** Le
+> lineette sono inclinate di 20 gradi, grigie sulla pista e dal colore di dettaglio all'accento fin dove la barra è carica; le altre
+> barre restano a onda ([v4.677]). Sostituisce, per questa barra, l'onda con il suo neon di [v4.678], e toglie l'alone arancione di
+> [v4.670]: oltre l'obiettivo restano arancioni i numeri. In Vetro ogni anello sta dentro una scala di quaranta tacche accese fino
+> alla sua percentuale, il box del pasto è il box scuro di «Myono dice», e «Come sto andando?», «Dettagli alimentazione» e
+> «Registra un pasto passato» sono scuri come lui; Bento tiene i suoi pieni (`docs/DECISIONI.md`, 2026-12-24 (10)).
 > **[v4.677] (2026-12-02)** **Le barre a onda si riempiono scoprendosi**: l'onda è già disegnata alla sua misura e si scopre da
 > sinistra fino al suo punto, come una curva sola; prima la barra intera si allargava da zero e le gobbe si stiravano. La linea
 > sottile a destra parte sempre dalla punta dell'onda e finisce ferma in fondo. E a ogni ripetizione dell'onda non c'è più la tacca.
 > **[v4.678] (2026-12-02)** **Gli anelli dei macro sono un pelo più sottili, e l'onda ha il loro spessore**: le barre a onda
 > passano da un tratto di 3 punti a uno di 5,5, quello degli anelli in Galassia. In Galassia l'onda delle calorie ha anche il
-> loro neon, nel suo colore; la linea grigia dritta a destra resta senza (`docs/DECISIONI.md`, 2026-12-02 (4)).
+> loro neon, nel suo colore *(fino al 24/12: dalla [v4.880] la barra delle calorie è a lineette e gli anelli non hanno alone)*; la
+> linea grigia dritta a destra resta senza (`docs/DECISIONI.md`, 2026-12-02 (4)).
 > **[v4.711] (2026-12-05)** **Un allenamento chiude ogni seduta del suo sport in programma quel giorno**: una corsa qualsiasi
 > chiude le ripetute, la soglia e il lento; una palestra con un'altra scheda chiude la palestra in programma; anche una seduta
 > spostata su un giorno in cui l'allenamento c'è già (`docs/DECISIONI.md`, 2026-12-05 (1)).
@@ -1813,6 +1823,10 @@ informativo senza vendor lock-in.
 > 2026-11-05 (19)).
 > **[v4.445] (2026-11-05)** **Il coach annuncia in chat che da oggi scrive da solo**: «Ciao» con il nome dell'account, una
 > volta, alla prima apertura dell'app, per gli account di prima del 06/11 e fino al 30/11 (`docs/DECISIONI.md`, 2026-11-05 (18)).
+> **[v4.881] (2026-12-24)** **In Vetro la chat è un comando della testata, con lo stesso pallino** quando il coach ha scritto
+> ([v4.444]); Bento tiene il fumetto nella barra. I comandi della testata sono da 36 punti (34 sotto i 375), con 44 per 44 sotto il
+> dito, così il marchio e «Beta» restano sulla stessa riga. **La tavolozza e lo stile non sono più nella testata**: stanno in testa
+> al menu laterale, fra il profilo e la X ([v4.540]; `docs/DECISIONI.md`, 2026-12-24 (11)).
 > **[v4.444] (2026-11-05)** **Quando il coach ha scritto, il fumetto di Myono nella barra ha un pallino** nel colore di
 > dettaglio, che ogni dieci secondi rimbalza (*dal 06/11, v4.451, ogni cinque*), e in chat i suoi messaggi arrivati dall'ultima apertura portano «Nuovo»; aprire la
 > chat li segna visti. Vale per ogni messaggio del coach, anche quelli scritti da Java (`docs/DECISIONI.md`, 2026-11-05 (17)).
@@ -2590,8 +2604,8 @@ informativo senza vendor lock-in.
   > linea dell'obiettivo a gradini, il campo arancione sopra e azzurro sotto, la media al giorno e i giorni in deficit; le
   > pastiglie S, M, Tutto stanno lì e valgono per tutto il foglio. L'obiettivo e le attive di ogni giorno si tengono da oggi
   > (`nutrition_day_balances`, V271): il grafico parte dal 01/12 (`docs/DECISIONI.md`, 2026-12-01 (17)).
-  > **[v4.670] (2026-12-01)** Oltre l'obiettivo un anello dei macro resta nel suo colore con un alone arancione, e i suoi numeri
-  > sono arancioni. Il promemoria del piano c'è sempre: il prossimo pasto di oggi, il primo di oggi se il piano non scrive
+  > **[v4.670] (2026-12-01)** Oltre l'obiettivo un anello dei macro resta nel suo colore con un alone arancione *(tolto il 24/12,
+  > [v4.880]: restano arancioni i numeri)*, e i suoi numeri sono arancioni. Il promemoria del piano c'è sempre: il prossimo pasto di oggi, il primo di oggi se il piano non scrive
   > gli orari, il primo di domani dopo l'ultimo. Nei dettagli il piano di oggi è a righe aperte, con la spunta per i pasti la
   > cui ora è passata, i piatti e le calorie (`docs/DECISIONI.md`, 2026-12-01 (18)).
   > **[v4.671] (2026-12-01)** Un piano che non scrive gli orari dei pasti scorre con le fasce dei loro nomi: colazione da
@@ -3306,6 +3320,14 @@ informativo senza vendor lock-in.
   > **[v4.879] (2026-12-24)** **Via il corpo in 3D dalla Home di Vetro**: il comando accanto a «Dettagli» («HD») mette al posto della
   > sagoma piatta quella anatomica con le fibre, con gli stessi colori, righe e pallini. Sostituisce [v4.866] e [v4.867].
   > `docs/DECISIONI.md`, 2026-12-24 (8).
+  > **[v4.880] (2026-12-24)** **Il box del cibo**: la barra delle calorie effettive a lineette, gli anelli dei macro senza alone; in
+  > Vetro le tacche attorno agli anelli e il box del pasto scuro come «Myono dice». `docs/DECISIONI.md`, 2026-12-24 (10).
+  > **[v4.881] (2026-12-24)** **La testata**: in Vetro la chat con il suo pallino, i comandi da 36 punti, la tavolozza e lo stile
+  > in testa al menu laterale. `docs/DECISIONI.md`, 2026-12-24 (11).
+  > **[v4.882] (2026-12-24)** **In Vetro le tessere dentro una carta sono di vetro scuro**, nelle cinque tavolozze.
+  > `docs/DECISIONI.md`, 2026-12-24 (12).
+  > **[v4.883] (2026-12-24)** **La sagoma del recupero ha un interruttore «2D | HD» e l'account ricorda la scelta** (V303); di
+  > partenza il 2D. `docs/DECISIONI.md`, 2026-12-24 (13).
 - **[v3.12] (2026-09-23) Il menu laterale ha in testata la foto del profilo e il nome** (solo il
   primo, al posto di «MENU»), con l'iniziale quando la foto non c'è; la foto si carica solo quando
   il menu si apre. Le voci di primo livello hanno la loro icona, bianca o nera secondo il tema.
@@ -4539,7 +4561,11 @@ informativo senza vendor lock-in.
 > il «+», Piano, Alimentazione, menu - e sopra la Home la fila di cartigli non c'è. Il «+» apre quattro tessere due per due
 > (microfono, chat, pasto, attività), il menu è una colonna di tessere, e dietro la pagina si scurisce e si sfoca. Bento è
 > quello di prima, e lo stile di partenza fino al 23/12 (v4.857; `docs/DECISIONI.md`, 2026-12-22 (2)).
-> **[v4.540] (2026-11-13)** **Accanto alla tavolozza si sceglie lo stile, Bento o Galassia** (Vetro dal 22/12, v4.853): un secondo selettore nella testata
+> **[v4.882] (2026-12-24)** **In Vetro le tessere dentro una carta sono di vetro scuro**, nelle cinque tavolozze: le tre della Home
+> e la carta di oggi, i macro, le righe e le caselle delle pagine, la tessera di un evento del piano con la matita e la X. Le carte,
+> le pastiglie, i bottoni e le tessere del menu restano di vetro chiaro; una gara tiene il suo bordo nell'accento. Bento non cambia
+> (`docs/DECISIONI.md`, 2026-12-24 (12)).
+> **[v4.540] (2026-11-13)** **Accanto alla tavolozza si sceglie lo stile, Bento o Galassia** (Vetro dal 22/12, v4.853): un secondo selettore nella testata *(dal 24/12 in testa al menu laterale, [v4.881])*
 > (il pallino pieno, il pallino con l'alone), salvato sull'account (`users.preferred_style`, V226; dal 28/11 Galassia per tutti, e Bento si
 > sceglie: fino ad allora Bento finché non si sceglieva, v4.638). Galassia accende l'anello della condizione (un filo sottile che si assottiglia ai capi, con l'alone nei due colori,
 > più stretto: 146 punti), «Myono dice» (scuro, testo bianco, il bordo che sfuma dall'accento al dettaglio), i pallini della

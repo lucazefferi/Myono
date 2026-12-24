@@ -216,6 +216,10 @@ public class UserAccount {
     @Column(name = "preferred_style", nullable = false, length = 16)
     private String preferredStyle = LookStyle.DEFAULT.id();
 
+    /** Which drawing the silhouette of the home opens on (V303): the anatomical one when true, the flat one otherwise. */
+    @Column(name = "anatomical_figure", nullable = false)
+    private boolean anatomicalFigure;
+
     /**
      * When the guided setup was finished or waved away; null while it is still open.
      *
@@ -617,6 +621,14 @@ public class UserAccount {
 
     public void setPreferredStyle(LookStyle style) {
         this.preferredStyle = style.id();
+    }
+
+    public boolean isAnatomicalFigure() {
+        return anatomicalFigure;
+    }
+
+    public void setAnatomicalFigure(boolean anatomicalFigure) {
+        this.anatomicalFigure = anatomicalFigure;
     }
 
     public Instant getOnboardingDoneAt() {

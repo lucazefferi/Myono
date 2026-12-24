@@ -68,7 +68,7 @@ class GalassiaTest {
     private static AthleteProfile profile(LookStyle style) {
         return new AthleteProfile("Luca", "luca@example.com", LocalDate.of(1990, 5, 14), null, null, null,
                 SupportedLanguage.ITALIAN, Theme.DARK, Accent.PINK, null, null, null, null, null, null, "Europe/Rome",
-                false, style);
+                false, style, false);
     }
 
     private static String page(LookStyle style) throws Exception {
@@ -237,8 +237,10 @@ class GalassiaTest {
                 "div.confirm-actions", "button.btn.btn-danger"));
         fills.put("var(--accent-2)", Cascade.chain(root, "body", "main.app-shell", "div.next-commands",
                 "a.manual-entry.manual-entry-open", "span.manual-entry-plus"));
-        java.util.List<Cascade.El> nutrition = Cascade.chain(root, "body", "main.app-shell", "section.nutrition-today",
-                "div.nutrition-actions");
+        // The two fills of the food box are Bento's since 24/12: in Vetro they are the dark boxes of the variant C1
+        // (TheFoodBoxOfVetroTest).
+        java.util.List<Cascade.El> nutrition = Cascade.chain("html[data-style=bento]", "body", "main.app-shell",
+                "section.nutrition-today", "div.nutrition-actions");
         java.util.List<Cascade.El> meal = new java.util.ArrayList<>(nutrition);
         meal.add(Cascade.El.of("div.meal-log"));
         java.util.List<Cascade.El> ask = new java.util.ArrayList<>(nutrition);
@@ -287,34 +289,5 @@ class GalassiaTest {
         assertThat(css.winner(chain, "border", phone).value()).as(where + ": il bordo del suo colore").contains("var(--vetro)");
         assertThat(css.winner(chain, "box-shadow", phone).value()).as(where + ": l'alone del suo colore solo")
                 .contains("color-mix(in srgb, var(--vetro)").doesNotContain("var(--accent").doesNotContain("var(--danger");
-    }
-
-    /**
-     * Il box del cibo in Galassia (01/12, il mock approvato): la barra delle calorie effettive va dal dettaglio all'accento, e
-     * i tre anelli dei macro hanno l'alone del loro colore - la luce che dal 14/11 aveva l'anello delle calorie accanto al
-     * numero (Luca: <i>«con aloni come anello condizione»</i>), andato con il mock. In Bento la barra e gli archi sono pieni e
-     * senza alone.
-     */
-    @Test
-    @DisplayName("in Galassia la barra delle calorie va dal dettaglio all'accento e gli anelli dei macro hanno l'alone, anche nel nuovo Bento")
-    void theCalorieRingGlows() throws IOException {
-        Cascade css = Cascade.app();
-        Cascade.Context phone = new Cascade.Context(390, true, false);
-        java.util.List<Cascade.El> arc = Cascade.chain("html[data-style=galassia]", "body", "main.app-shell",
-                "section.nutrition-today", "ul.macro-rings", "li.macro-ring.macro-carbs", "span.macro-ring-dial", "svg");
-        // Sull'SVG intero, non sull'arco: Safari su iPhone non disegna un filtro su un pezzo dentro un SVG (01/12).
-        assertThat(css.winner(arc, "filter", phone).value()).contains("var(--macro)");
-        java.util.List<Cascade.El> fill = Cascade.chain("html[data-style=galassia]", "body", "main.app-shell",
-                "section.nutrition-today", "div.nutrition-head", "div.nutrition-progress", "span.nutrition-progress-track",
-                "span.macro-fill.fill-50");
-        // Dal 01/12 la barra è un'onda: il colore sta in --bar, e lo prende l'onda (LE BARRE A ONDA).
-        assertThat(css.winner(fill, "--bar", phone).value()).contains("var(--accent-2)").contains("var(--accent)");
-        java.util.List<Cascade.El> bento = new java.util.ArrayList<>(arc);
-        bento.set(0, Cascade.El.of("html[data-style=bento]"));
-        // Since 15/12 Bento is the Galassia of the mocks: the same halo and the same bar.
-        assertThat(css.winner(bento, "filter", phone).value()).contains("var(--macro)");
-        java.util.List<Cascade.El> bentoFill = new java.util.ArrayList<>(fill);
-        bentoFill.set(0, Cascade.El.of("html[data-style=bento]"));
-        assertThat(css.winner(bentoFill, "--bar", phone).value()).contains("var(--accent-2)").contains("var(--accent)");
     }
 }

@@ -295,9 +295,6 @@
   /* Dal 02/12 il tratto è quello degli anelli dei macro in Galassia (Luca: «la serpentina stesso effetto neon e stesso
      spessore degli anelli», DA-FARE §119): 5,5 punti, in un pezzo alto 14 perché la curva non tocchi i bordi. */
   --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='14'%3E%3Cpath d='M-46 7 C-34.5 3.4 -34.5 3.4 -23 7 S-11.5 10.6 0 7 S11.5 3.4 23 7 S34.5 10.6 46 7 S57.5 3.4 69 7 S80.5 10.6 92 7' fill='none' stroke='black' stroke-width='5.5'/%3E%3C/svg%3E");
-  /* Il neon dell'onda in Galassia: la stessa onda, sfumata, in un pezzo più alto. È un secondo strato della maschera, non un
-     drop-shadow: un filtro su un elemento con la maschera si disegna prima della maschera, e la maschera se lo mangia. */
-  --wave-glow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='30'%3E%3Cfilter id='g' filterUnits='userSpaceOnUse' x='-60' y='0' width='170' height='30'%3E%3CfeGaussianBlur stdDeviation='3.5'/%3E%3C/filter%3E%3Cpath d='M-46 15 C-34.5 11.4 -34.5 11.4 -23 15 S-11.5 18.6 0 15 S11.5 11.4 23 15 S34.5 18.6 46 15 S57.5 11.4 69 15 S80.5 18.6 92 15' fill='none' stroke='black' stroke-width='8' filter='url(%23g)'/%3E%3C/svg%3E");
   --field-soft: rgba(255, 255, 255, .015);
   --track: rgba(255, 255, 255, .07);
 
@@ -5953,10 +5950,9 @@ nav.top button.rbtn:active {
   box-shadow: none;
 }
 
-/* Lo spazio si apre prima della tavolozza, non prima del profilo: cosi' i controlli (dal 10/12 la tavolozza, nell'app la
-   sincronizzazione, e il profilo) stanno insieme a destra e il marchio ha tutta la sinistra. Con l'auto sull'ultimo dei due la luna restava
-   appiccicata al logo, in mezzo al niente. */
-.top .appearance { margin-left: auto; }
+/* The room opens after the brand, so the commands (in the app the sync, in Vetro the chat, the flame) sit together on the right
+   whichever comes first; until 24/12 it opened before the palette, which is in the menu now. */
+nav.top .logo { margin-right: auto; }
 
 /* ---------- qui c'erano le tre righe dell'hamburger ----------
 
@@ -6074,6 +6070,8 @@ body:has(> .menu-toggle:checked) > :is(main, nav.top, .site-footer, .bottom-bar)
 
 /* La fascia arriva ai bordi: margini negativi pari al padding del cassetto, la tacca compresa. */
 .menu-hero {
+  /* The box the look's panel hangs from (.appearance-panel). */
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -6130,6 +6128,8 @@ body:has(> .menu-toggle:checked) > :is(main, nav.top, .site-footer, .bottom-bar)
 }
 .menu-kind { font-size: 12.5px; line-height: 1.3; color: var(--mut); }
 .menu-close { margin: 0; align-self: flex-start; }
+/* The look beside the X, at the top like it (24/12). */
+.menu-head > .appearance { align-self: flex-start; }
 
 /* Il consumo del coach in due riquadri, «quanto» e «quando si rinnova», sotto un'etichetta col «?». Il frammento e' lo
    stesso di prima (ai-allowance): cambia la disposizione, una griglia nel <summary>. */
@@ -6542,9 +6542,8 @@ nav.top .top-sync.is-done .top-sync-tick path { opacity: 1; animation: top-sync-
 */
 .appearance .appearance-panel {
   position: absolute;
-  /* Larghi quanto la barra, non quanto il pulsante: vedi il commento su .appearance. Otto pixel per
-     parte e non zero: il contenitore e' la barra, e la barra arriva al bordo dello schermo - un
-     pannello incollato al vetro si legge come tagliato anche quando e' intero. */
+  /* As wide as the head of the menu it hangs from (.menu-hero, since 24/12; the header's bar until then), not as the
+     button: see the comment on .appearance. Eight pixels a side and not zero, or it reads as cut by the edge. */
   left: 8px;
   right: 8px;
   top: calc(100% + 8px);
@@ -6559,7 +6558,7 @@ nav.top .top-sync.is-done .top-sync-tick path { opacity: 1; animation: top-sync-
   box-shadow: var(--shadow-panel);
 }
 
-/* No gap: each button already carries 13px of padding on every side, so the dots sit 26px apart
+/* No gap: each button already carries 8px of padding on every side, so the dots sit 16px apart
    with 44px of target between their centres and nothing overlaps.
 
    E va a capo, che e' la seconda meta' della correzione dello sbordamento. Sette pastiglie stanno in
@@ -6596,13 +6595,14 @@ nav.top .top-sync.is-done .top-sync-tick path { opacity: 1; animation: top-sync-
   border: 1px solid var(--line);
   cursor: pointer;
 }
-/* Dentro il pannello restano grandi: li' sono il controllo da premere, non un'indicazione. */
+/* In the panel they are the control to press, not a sign: a dot of 28 in a target of 44. It was 18 in 50 until 24/12, and
+   five of those no longer fit one row in the panel of the menu, narrower than the header's. */
 .appearance-panel button.swatch {
-  width: 18px;
-  height: 18px;
+  width: 28px;
+  height: 28px;
   position: relative;
   box-sizing: content-box;
-  padding: 16px;
+  padding: 8px;
   border: none;
   background-clip: content-box;
   background-origin: content-box;
@@ -6619,7 +6619,7 @@ nav.top .top-sync.is-done .top-sync-tick path { opacity: 1; animation: top-sync-
 .appearance-panel button.swatch.is-current::after {
   content: "";
   position: absolute;
-  inset: 10px;
+  inset: 4px;
   border-radius: 50%;
   box-shadow: 0 0 0 1.5px var(--ink-2);
 }
@@ -6669,11 +6669,10 @@ nav.top .top-sync.is-done .top-sync-tick path { opacity: 1; animation: top-sync-
     0 0 16px 4px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 /* Le due righe del pannello: bottoni d'invio, ma righe di scelta e non comandi della pagina - quindi senza la materia dei
-   bottoni (button[class] e il suo :active, e nav.top button con la pillola, il maiuscolo e il colore al passaggio), che qui si
-   toglie con un antenato nel selettore (src/main/resources/static/CLAUDE.md). La scelta in uso ha il bordo nell'accento, come il pallino della tavolozza ha l'anello. */
-nav.top .appearance-panel button.style-choice,
-nav.top .appearance-panel button.style-choice:active,
-nav.top .appearance-panel button.style-choice:hover {
+   bottoni (button[class] e il suo :active), che qui si toglie con un antenato nel selettore - il menu, dal 24/12 - (src/main/resources/static/CLAUDE.md). La scelta in uso ha il bordo nell'accento, come il pallino della tavolozza ha l'anello. */
+.menu-panel .appearance-panel button.style-choice,
+.menu-panel .appearance-panel button.style-choice:active,
+.menu-panel .appearance-panel button.style-choice:hover {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -6692,8 +6691,8 @@ nav.top .appearance-panel button.style-choice:hover {
   text-transform: none;
   cursor: pointer;
 }
-nav.top .appearance-panel button.style-choice:hover { border-color: var(--accent-line); }
-nav.top .appearance-panel button.style-choice.is-current { border-color: var(--accent); }
+.menu-panel .appearance-panel button.style-choice:hover { border-color: var(--accent-line); }
+.menu-panel .appearance-panel button.style-choice.is-current { border-color: var(--accent); }
 .style-choice-words { display: flex; flex-direction: column; gap: 4px; line-height: 1.2; }
 .style-choice-hint { font-size: 12px; color: var(--mut); }
 /* In the home, from the choice of the other style until the page is drawn again (app.js): its content would be half and half. */
@@ -9443,14 +9442,30 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 }
 .nutrition-kcal-of > :first-child { font-size: 12px; color: var(--mut); }
 .nutrition-progress { margin-top: 16px; }
+/* ---------- THE CALORIE BAR IS TICKS (24/12, Luca: «elimina la barra ondulata e la barra ora diventa una serie di lineette
+   verticali inclinate a dx di 20% colorate fin dove saturate e grigie per il rimanente della barra») ----------
+   Only this bar: the others keep the wave (LE BARRE A ONDA). The track is skewed as a whole, so every tick leans and none is
+   cut at the ends; the ticks are one gradient, one every eight points. The fill is the same ticks in the two colours of the
+   palette, measured on the whole track (--f turns the fill's width back into the track's), so a tick keeps its colour as the
+   day fills. Where the browser rounds, the track ends on a whole tick and the fill stops on one. */
 .nutrition-progress-track {
+  --ticks: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 8px);
   display: block;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--field);
-  overflow: hidden;
-  --macro: var(--accent);
+  width: calc(round(down, 100% - 3px, 8px) + 3px);
+  height: 18px;
+  margin: 0 auto;
+  transform: skewX(-20deg);
+  background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--ink) 20%, transparent) 0 3px, transparent 3px 8px);
 }
+.nutrition-progress-track > .macro-fill {
+  background: linear-gradient(90deg, var(--accent-2), var(--accent)) left / calc(100% * 100 / var(--f, 100)) 100% no-repeat;
+  -webkit-mask: var(--ticks);
+  mask: var(--ticks);
+}
+.nutrition-progress-track > .macro-fill:not(.fill-100) { width: round(down, calc(var(--f, 100) * 1%), 8px); }
+.nutrition-progress-track > .macro-fill.fill-0 { width: 0; }
+.nutrition-progress-track > .macro-fill::before,
+.nutrition-progress-track > .macro-fill::after { content: none; }
 /* Oltre l'obiettivo la barra resta nel colore della tavolozza, ed è arancione solo il numero delle calorie effettive (Luca,
    01/12: «la barra delle calorie deve rimanere color palette e diventa arancio solo il numero delle calorie effettive quando
    sforano»). */
@@ -9473,16 +9488,9 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 /* Un pelo più sottili (Luca, 02/12, DA-FARE §119): 4,3 su 44 è un tratto da 6,25 punti sull'anello da 64, era 7,3. */
 .macro-ring-dial circle { fill: none; stroke-width: 4.3; }
 .macro-ring-track { stroke: var(--field); }
+/* The scale of notches around a ring is Vetro's (24/12): the other style does not draw it. */
+.macro-ring-dial .macro-ring-scale { display: none; }
 .macro-ring-arc { stroke: color-mix(in srgb, var(--macro), black var(--macro-shade)); stroke-linecap: round; }
-/* Oltre l'obiettivo l'anello resta nel suo colore e prende un alone arancione (Luca, 01/12, sull'anello tutto arancione: «Non
-   mi piace così, rimetti i colori e fai un alone arancione agli anelli fuori limite»). L'eccezione scritta in Bento alla regola
-   senza aloni (NoGlowTest): l'arco non si anima, quindi l'alone è fermo e non si ridisegna. I numeri restano arancioni
-   (macro-over, Davide 25/09; sotto). */
-/* Sull'SVG intero e non sull'arco: Safari su iPhone non disegna un filtro su un pezzo dentro un SVG, e l'alone sul telefono
-   non c'era (Luca, 01/12, in Galassia: «Mancano effetti neon agli anelli»). */
-.macro-ring.is-over .macro-ring-dial svg {
-  filter: drop-shadow(0 0 2px var(--over)) drop-shadow(0 0 6px color-mix(in srgb, var(--over) 70%, transparent));
-}
 .macro-ring-pct {
   position: absolute;
   inset: 0;
@@ -9493,8 +9501,9 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
-/* Fuori scala la percentuale dentro l'anello e la cifra sotto restano arancioni (Luca, 01/12: «I numeri dentro i cerchi e
-   sotto rimangono arancioni quando fuori scala»); l'anello resta nel suo colore, con l'alone. */
+/* Over the target the percentage in the ring and the figure under it go orange (Luca, 01/12: «I numeri dentro i cerchi e
+   sotto rimangono arancioni quando fuori scala»); the ring keeps its colour, and since 24/12 has no halo («Togli alone neon
+   ai cerchi macro»). */
 .macro-ring.is-over .macro-ring-pct { color: var(--over); }
 .macro-ring-name { justify-content: center; gap: 4px; font-size: 13px; color: var(--mut); }
 .macro-ring-amount { font-size: 16px; color: var(--ink); white-space: nowrap; }
@@ -9605,41 +9614,14 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
   /* Il colore è dell'onda (LE BARRE A ONDA, sotto le larghezze), non della scatola. */
   --bar: var(--macro);
 }
-/*
-  ---------- e le barre si riempiono ----------
-
-  "Le linee del monitor nutrizionale devono crescere da sx verso dx con le stesse tempistiche
-  dell'anello all'inizio - portale a 1 sec tutte", poi "falle caricare in due secondi anziche' in un
-  secondo, ma solo quelle", e infine "aumenta tempo a 2,5 secondi".
-
-  Due secondi e mezzo, quindi, mentre l'anello resta a uno. La stessa curva pero' si', perche' e' quella a
-  dare il carattere del movimento: quello che cambia e' che una barra ha una lunghezza da percorrere e
-  la si guarda percorrerla, mentre l'anello e' un numero che si posa.
-
-  Tutte e quattro insieme: sono i quattro pezzi di una giornata sola, e sfalsarle direbbe che uno
-  viene prima dell'altro.
-
-  La classe la mette app.js quando la lista entra nello schermo - la scheda alimentare sta sotto alla
-  piega, e una barra che si riempie mentre nessuno la guarda e' una barra che nessuno vede riempirsi.
-  Senza script la classe non arriva, non c'e' nessuna animazione, e la barra e' piena come e' sempre
-  stata: e' per questo che si aggiunge una regola invece di toglierla.
-*/
-/* DAL 02/12 SI SCOPRE L'ONDA, NON SI ALLARGA LA SCATOLA (Luca: «ora le gobbe sono le stesse e semplicemente è come se fosse
-   compressa e si allungasse, invece deve essere come una barra unica già curvata che si riempie gradualmente fino a fermarsi al
-   punto rispettivo»). Era un scaleX(0) sulla scatola, e con l'onda dentro (LE BARRE A ONDA) le gobbe si stiravano con lei.
-   Adesso l'onda sta ferma alla sua misura e si scopre da sinistra (clip-path sul ::before), fino alla percentuale della barra;
-   la pista dopo è già al suo posto. È l'eccezione scritta al «solo transform e opacity» (src/main/resources/static/CLAUDE.md): un ritaglio su una
-   striscia alta dieci punti, per due secondi e mezzo, al primo ingresso. */
-/* E la pista segue la punta (Luca, 02/12: «La linea stretta a dx deve toccare la fine della serpentina durante l'animazione»):
-   parte dall'inizio della barra e il suo inizio scorre con la punta dell'onda, con la stessa durata e la stessa curva, mentre la
-   sua fine resta ferma in fondo (left + width è sempre la barra intera: 100% / f * 100 della scatola). */
+/* The calorie bar fills from the left when it enters the screen (app.js adds the class), in two and a half seconds on the
+   ring's curve: the ticks are uncovered where they stand, by a clip, never stretched. Without the script the bar is simply
+   full to its point. The written exception to «only transform and opacity» (src/main/resources/static/CLAUDE.md): a clip on
+   a strip eighteen points high, once. */
 @media (prefers-reduced-motion: no-preference) {
-  .nutrition-progress.is-visible .macro-fill::before { animation: wave-fill 2.5s cubic-bezier(.2, .75, .3, 1); }
-  /* Not at zero: the rail is the whole bar already, and its first frame divides by the zero. */
-  .nutrition-progress.is-visible .macro-fill:not(.fill-0)::after { animation: wave-rail 2.5s cubic-bezier(.2, .75, .3, 1); }
+  .nutrition-progress.is-visible .macro-fill { animation: ticks-fill 2.5s cubic-bezier(.2, .75, .3, 1); }
 }
-@keyframes wave-fill { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes wave-rail { from { left: 0; width: calc(100% * 100 / var(--f, 100)); } }
+@keyframes ticks-fill { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 /* Width from a class, never a style attribute: script-src/style-src 'self' with no
    'unsafe-inline' blocks an inline style, and every bar would sit at zero. Five per cent
    steps are finer than the eye reads on a 4px bar.
@@ -9671,15 +9653,12 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 
 /* ---------- LE BARRE A ONDA (Luca, 01/12, con il lettore della musica in auto: «le barre falle così», «con effetto ondulato
    [...] che arriva solo fin dove è carica la barra») ----------
-   Ogni barra di avanzamento dell'app - le calorie effettive, la settimana in Home, il blocco del piano, la riserva del coach e
-   le barre degli admin - è un'onda nel suo colore fin dove è carica, poi la pista dritta e sottile con il pallino in fondo. Il
+   Ogni barra di avanzamento dell'app - la settimana in Home, il blocco del piano, la riserva del coach e le barre degli
+   admin; non più le calorie effettive, a lineette dal 24/12 - è un'onda nel suo colore fin dove è carica, poi la pista dritta e sottile con il pallino in fondo. Il
    colore sta in --bar sulla scatola che si riempie (.macro-fill, .ai-left-fill), e lo prende l'onda: il ::before, tagliato a
    onda da una maschera (--wave, un periodo da 46 punti ripetuto). La pista è il ::after, a destra dell'onda: la sua larghezza
    si calcola dalla percentuale (--f, sulla classe fill-N), perché la larghezza della barra intera la scatola non la sa. A zero
-   la scatola prende tutta la barra e resta solo la pista. Gli anelli no («Anelli non mi piacciono»). La crescita all'ingresso
-   all'ingresso è l'onda che si scopre (wave-fill sul ::before, dal 02/12): la scatola non si allarga più, o le gobbe si
-   stiravano. */
-.nutrition-progress-track,
+   la scatola prende tutta la barra e resta solo la pista. Gli anelli no («Anelli non mi piacciono»). */
 .macro-track,
 .week-cycle-bar,
 .ai-left-track,
@@ -22950,10 +22929,6 @@ details.plan-create-exercise-card[data-block-kind][open] {
 :root[data-style="galassia"] .macro-picks .macro-pick[aria-pressed="true"],
 :root[data-style="galassia"] button.plan-new:not(:disabled),
 :root[data-style="galassia"] .next-commands .manual-entry-plus,
-:root[data-style="galassia"] .nutrition-actions > .meal-log,
-:root[data-style="galassia"] .nutrition-actions > .nutrition-ask,
-:root[data-style="galassia"] .nutrition-actions > .meal-log label.meal-photo,
-:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-send:not(:disabled),
 :root[data-style="galassia"] .chat-action-choices .pain-check .btn:not(:disabled),
 :root[data-style="galassia"] .chat-voice-bar[data-state="listening"] .chat-voice-orb,
 :root[data-style="galassia"] .chat-voice-bar[data-state="speaking"] .chat-voice-orb,
@@ -23020,7 +22995,6 @@ details.plan-create-exercise-card[data-block-kind][open] {
 :root[data-style="bento"] .next-commands .manual-entry-plus { --vetro: var(--accent-2); --on-vetro: var(--on-detail-fill); }
 :root[data-style="galassia"] .next-commands .manual-entry-flag,
 :root[data-style="bento"] .next-commands .manual-entry-flag { --vetro: var(--accent); }
-:root[data-style="galassia"] .nutrition-actions > .nutrition-ask,
 :root[data-style="bento"] .nutrition-actions > .nutrition-ask { --vetro: var(--accent-2); --on-vetro: var(--on-detail-fill); }
 /* Il globo della chat vocale (25/11): vetro dell'accento mentre ascolta, del dettaglio mentre il coach parla. Si muovono le
    barrette e l'anello dentro; lui solo nel battito, una `scale` che il compositore fa senza ridipingerlo. */
@@ -23028,8 +23002,6 @@ details.plan-create-exercise-card[data-block-kind][open] {
 :root[data-style="bento"] .chat-voice-bar[data-state="speaking"] .chat-voice-orb { --vetro: var(--accent-2); --on-vetro: var(--on-detail-fill); }
 /* I quadratini e i comandi piccoli della piega, un alone piu' corto: sono alti 32-44 punti, e quello dei bottoni li avvolgeva. */
 :root[data-style="galassia"] .next-commands .manual-entry-plus,
-:root[data-style="galassia"] .nutrition-actions > .meal-log label.meal-photo,
-:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-send:not(:disabled),
 :root[data-style="bento"] .next-commands .manual-entry-plus,
 :root[data-style="bento"] .nutrition-actions > .meal-log label.meal-photo,
 :root[data-style="bento"] .nutrition-actions > .meal-log .meal-send:not(:disabled) {
@@ -23039,8 +23011,6 @@ details.plan-create-exercise-card[data-block-kind][open] {
 }
 /* Dentro alle due tessere della carta Alimentazione l'inchiostro torna chiaro (in Bento e' scuro, sul pieno), e il segno
    prende il colore del vetro schiarito. */
-:root[data-style="galassia"] .nutrition-actions > .meal-log,
-:root[data-style="galassia"] .nutrition-actions > .nutrition-ask,
 :root[data-style="bento"] .nutrition-actions > .meal-log,
 :root[data-style="bento"] .nutrition-actions > .nutrition-ask {
   --ink: var(--on-vetro);
@@ -23050,23 +23020,17 @@ details.plan-create-exercise-card[data-block-kind][open] {
   --accent-text: var(--on-vetro);
   --on-accent: var(--on-vetro);
 }
-:root[data-style="galassia"] .nutrition-actions .nutrition-ask button.box-ask-tile,
 :root[data-style="bento"] .nutrition-actions .nutrition-ask button.box-ask-tile { color: var(--on-vetro); }
 :root[data-style="galassia"] .nutrition-actions .nutrition-ask .waiting-sheet,
 :root[data-style="bento"] .nutrition-actions .nutrition-ask .waiting-sheet { --wait-cut: rgb(14 15 26); }
 /* La tessera del pasto: il campo e' un velo chiaro sul vetro con il filo del colore; lo spento della piega legge gli stessi gettoni. */
-:root[data-style="galassia"] .nutrition-actions > .meal-log,
 :root[data-style="bento"] .nutrition-actions > .meal-log {
   --line: color-mix(in srgb, var(--vetro) 55%, transparent);
   --line-soft: color-mix(in srgb, var(--vetro) 30%, transparent);
   --field: rgb(255 255 255 / .06);
 }
-:root[data-style="galassia"] .nutrition-actions > .meal-log ::placeholder,
 :root[data-style="bento"] .nutrition-actions > .meal-log ::placeholder { color: color-mix(in srgb, var(--on-vetro) 70%, transparent); }
-:root[data-style="galassia"] .nutrition-actions > .meal-log label.meal-photo,
 :root[data-style="bento"] .nutrition-actions > .meal-log label.meal-photo { color: var(--on-vetro); }
-:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-field input,
-:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-field textarea,
 :root[data-style="bento"] .nutrition-actions > .meal-log .meal-field input,
 :root[data-style="bento"] .nutrition-actions > .meal-log .meal-field textarea { border-color: var(--line-soft); }
 
@@ -23081,57 +23045,10 @@ details.plan-create-exercise-card[data-block-kind][open] {
   background-clip: text;
   color: transparent;
 }
-:root[data-style="galassia"] .nutrition-progress-track > .macro-fill,
-:root[data-style="bento"] .nutrition-progress-track > .macro-fill { --bar: linear-gradient(90deg, var(--accent-2), var(--accent)); }
 /* Oltre l'obiettivo il numero perde il gradiente e diventa arancione; la barra resta nei due colori. */
 :root[data-style="galassia"] .nutrition-hero-main .nutrition-kcal-value.is-over,
 :root[data-style="bento"] .nutrition-hero-main .nutrition-kcal-value.is-over { background: none; color: var(--over); }
-:root[data-style="galassia"] .macro-ring-arc,
 :root[data-style="bento"] .macro-ring-arc { stroke-width: 3.8; }
-/* Il neon degli anelli in Galassia (Luca, 01/12: «Mancano effetti neon agli anelli in galassia»): tre aloni nel colore del macro
-   sull'SVG intero - Safari non li disegna sull'arco - e una foschia dello stesso colore al centro, come l'anello delle calorie
-   del 14/11. Oltre l'obiettivo l'alone è arancione. Gli anelli sono fermi: niente si ridisegna. */
-:root[data-style="galassia"] .macro-ring-dial svg,
-:root[data-style="bento"] .macro-ring-dial svg {
-  filter:
-    drop-shadow(0 0 1.5px color-mix(in srgb, var(--macro) 90%, transparent))
-    drop-shadow(0 0 5px color-mix(in srgb, var(--macro) 70%, transparent))
-    drop-shadow(0 0 10px color-mix(in srgb, var(--macro) 40%, transparent));
-}
-:root[data-style="galassia"] .macro-ring-dial::before,
-:root[data-style="bento"] .macro-ring-dial::before {
-  content: "";
-  position: absolute;
-  inset: 8%;
-  border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--macro) 20%, transparent) 0, transparent 70%);
-  pointer-events: none;
-}
-:root[data-style="galassia"] .macro-ring.is-over .macro-ring-dial svg,
-:root[data-style="bento"] .macro-ring.is-over .macro-ring-dial svg {
-  filter:
-    drop-shadow(0 0 2px var(--over))
-    drop-shadow(0 0 6px color-mix(in srgb, var(--over) 85%, transparent))
-    drop-shadow(0 0 12px color-mix(in srgb, var(--over) 45%, transparent));
-}
-/* L'onda delle calorie con il neon degli anelli (Luca, 02/12, DA-FARE §119): il secondo strato della maschera (--wave-glow) è
-   l'alone, nel colore dell'onda; lo strato si allarga di otto punti sopra e sotto. La pista dritta a destra (::after) resta
-   grigia e senza neon. Piena, la barra è una linea, senza maschera: l'alone è un'ombra. */
-:root[data-style="galassia"] .nutrition-progress-track > .macro-fill::before,
-:root[data-style="bento"] .nutrition-progress-track > .macro-fill::before {
-  inset: -8px 0;
-  -webkit-mask: var(--wave) left center / 46px 14px repeat-x, var(--wave-glow) left center / 46px 30px repeat-x;
-  mask: var(--wave) left center / 46px 14px repeat-x, var(--wave-glow) left center / 46px 30px repeat-x;
-}
-:root[data-style="galassia"] .nutrition-progress-track > .macro-fill.fill-100::before,
-:root[data-style="bento"] .nutrition-progress-track > .macro-fill.fill-100::before {
-  inset: auto 0;
-  top: 4.25px;
-  height: 5.5px;
-  -webkit-mask: none;
-  mask: none;
-  box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 70%, transparent), 0 0 12px color-mix(in srgb, var(--accent) 40%, transparent);
-}
 
 /* L'ingresso in Galassia (il ridisegno del 28/11): l'icona del passo nei due colori con il suo alone, le tessere scelte
    accese, «Avanti» nei due colori. In Bento restano piene e piatte (la sezione dell'ingresso). */
@@ -24935,9 +24852,14 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
     radial-gradient(48% 41% at 77% 55%, color-mix(in srgb, var(--accent) 19%, transparent), transparent) border-box,
     radial-gradient(48% 28% at 4% 94%, color-mix(in srgb, var(--accent-2) 9%, transparent), transparent) border-box,
     var(--glass) border-box;
-  /* A button or a pill, and a tile on a card. */
+  /* A button or a pill: light glass. */
   --glass-pill: linear-gradient(180deg, rgb(255 255 255 / .12), rgb(255 255 255 / .08));
-  --glass-tile: linear-gradient(180deg, rgb(255 255 255 / .07), rgb(255 255 255 / .03));
+  /* A tile on a card: dark glass since 24/12 (Luca: «Le tessere in tutta la app si vedono poco con sfondo, prova a farle di
+     vetro scuro anziché chiaro»). Light on light, a tile was its card again. */
+  --glass-tile: linear-gradient(180deg, rgb(8 10 22 / .52), rgb(8 10 22 / .4));
+  /* A box that speaks or takes what is said: «Myono dice», and since 24/12 the meal box and the commands of the food. */
+  --dark-box: linear-gradient(180deg, #16131a, #0f0d13);
+  --dark-box-lit: linear-gradient(100deg, color-mix(in srgb, var(--accent) 75%, #0f0d13), color-mix(in srgb, var(--accent-2) 75%, #0f0d13));
   /* What has to be opaque is that glass over the page, and not the navy of the palette. */
   --surface: color-mix(in srgb, white 11%, var(--page));
   --surface-2: color-mix(in srgb, white 9%, var(--page));
@@ -24991,6 +24913,21 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   border-color: var(--glass-rim);
   background: linear-gradient(180deg, rgb(255 255 255 / .12), rgb(255 255 255 / .03));
 }
+/* The chat in the header (24/12, Luca: «Aggiungi in alto a dx comando con icona chat e pallino quando c'è un nuovo messaggio in
+   chat»): the dot of an unread answer on the rim, top right, ringed in the page's dark; lit while the chat is the open page. */
+:root[data-style="galassia"] nav.top .top-chat { position: relative; }
+:root[data-style="galassia"] nav.top .top-chat > .bar-dot { top: 0; right: 0; box-shadow: 0 0 0 2px var(--page); }
+:root[data-style="galassia"] nav.top .top-chat[aria-current="page"] { border-color: var(--accent-line); color: var(--accent-text); }
+/* The commands of the header are 36 points (24/12, Luca: «diminuisci dimensione icone in alto così logo e beta rimangono
+   affiancati», then «anche su iPhone, sono troppo ingombranti ora»); with the palette gone to the menu they are three at most,
+   and the brand keeps «Beta» beside it at 360. The finger still gets 44 by 44: the ::after reaches five points past the
+   inside of the rim, which is half the gap to the neighbour. In both styles, so the header is one. */
+nav.top .rbtn { position: relative; width: 36px; height: 36px; min-height: 36px; }
+nav.top .rbtn::after { content: ""; position: absolute; inset: -5px; }
+nav.top .top-sync .ico,
+nav.top .top-sync-tick { width: 22px; height: 22px; }
+nav.top .notif-btn .ico { width: 24px; height: 24px; }
+nav.top .top-chat .ico { width: 20px; height: 20px; }
 
 /* The home without its row of tabs: the bar below holds them. Each part is a whole glass card. */
 :root[data-style="galassia"] main[data-home-tab] { --tab-h: 0px; }
@@ -25238,8 +25175,8 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 :root[data-style="galassia"] main[data-home-tab] { padding-top: 0; }
 :root[data-style="galassia"] .page-top.home-date { padding: 0 4px; }
 :root[data-style="galassia"] .page-top.home-date .greet-today { letter-spacing: 1.6px; text-transform: uppercase; }
+.vetro-tiles .tile { border: 1px solid var(--glass-rim); background: var(--glass-tile) border-box; box-shadow: none; }
 .vetro-hero,
-.vetro-tiles .tile,
 :root[data-style="galassia"] .box-comment .ai-feedback:not(.ai-summary),
 :root[data-style="galassia"] #sezione-oggi .box-chat-ask,
 :root[data-style="galassia"] #sezione-oggi .memory-last { border: 1px solid var(--glass-rim); background: var(--glass) border-box; box-shadow: none; }
@@ -25266,7 +25203,7 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   padding: 8px;
   border: 1px solid var(--glass-rim);
   border-radius: 20px;
-  background: linear-gradient(180deg, rgb(255 255 255 / .1), rgb(255 255 255 / .03));
+  background: var(--glass-tile) border-box;
   color: var(--ink);
   text-decoration: none;
 }
@@ -25494,13 +25431,15 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 .recovery[data-view="anatomy"] .recovery-figure > svg { display: none; }
 .recovery[data-view="anatomy"] .recovery-figure > svg.is-anatomy { display: block; }
 .recovery-fibres { mix-blend-mode: multiply; pointer-events: none; }
-/* Its command, the chip on the right of «Dettagli»: lit while the anatomical drawing is the one in view. */
+/* Its switch, the chip on the right of «Dettagli» (24/12, Luca: «uno switch 2D/HD»): the two words side by side, and the
+   one of the drawing in view lit. A tap anywhere on it changes drawing. */
 .recovery button.recovery-turn {
   position: absolute;
   z-index: 2;
   top: 16px;
   right: 16px;
-  width: 36px;
+  display: flex;
+  width: 58px;
   padding: 0;
   border: 1px solid var(--glass-rim);
   border-radius: 14px;
@@ -25514,7 +25453,9 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
   cursor: pointer;
 }
 .recovery button.recovery-turn::before { content: ""; position: absolute; inset: -8px -4px; }
-.recovery[data-view="anatomy"] button.recovery-turn { border-color: color-mix(in srgb, var(--accent) 75%, transparent); background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.recovery-turn-word { flex: 1; border-radius: 13px; color: var(--mut); }
+.recovery:not([data-view="anatomy"]) .recovery-turn-word.is-2d,
+.recovery[data-view="anatomy"] .recovery-turn-word.is-hd { background: color-mix(in srgb, var(--accent) 34%, transparent); color: var(--ink); }
 
 /* Two small chips on one line (23/12, Luca: «troppo grande e grezzi»): the list on the left, the drawing on the right. Thin, with
    the word alone; the finger still gets 44 points of height from the ::before. */
@@ -25522,7 +25463,7 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
   position: absolute;
   z-index: 2;
   top: 16px;
-  right: 60px;
+  right: 82px;
   padding: 0 16px;
   border: 1px solid var(--glass-rim);
   border-radius: 14px;
@@ -25541,6 +25482,13 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 .recovery-list[open] .recovery-word.is-close { display: inline; }
 /* Open, the chip is narrower: at 360 the list comes up to 225 points, and «Chiudi» with its full margin lay over its corner. */
 .recovery-list[open] .recovery-button { padding: 0 8px; border-color: color-mix(in srgb, var(--accent) 75%, transparent); background: color-mix(in srgb, var(--accent) 22%, transparent); }
+/* Under 382 points the switch and the chip do not both fit beside the open list (24/12: the switch is two words where the
+   command was one): the switch is 48 wide, the chip 4 from it, and «Chiudi» keeps 4 of margin. */
+@media (max-width: 381px) {
+  .recovery button.recovery-turn { width: 48px; }
+  .recovery-button { right: 68px; }
+  .recovery-list[open] .recovery-button { padding: 0 4px; }
+}
 .recovery-panel {
   position: absolute;
   z-index: 1;
@@ -25611,9 +25559,7 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
   padding: 16px;
   border: 1.5px solid transparent;
   border-radius: 28px;
-  background:
-    linear-gradient(180deg, #16131a, #0f0d13) padding-box,
-    linear-gradient(100deg, color-mix(in srgb, var(--accent) 75%, #0f0d13), color-mix(in srgb, var(--accent-2) 75%, #0f0d13)) border-box;
+  background: var(--dark-box) padding-box, var(--dark-box-lit) border-box;
   box-shadow: 0 0 22px -8px color-mix(in srgb, var(--accent) 50%, transparent);
 }
 :root[data-style="galassia"] #comment-load .set-label { margin: 0 0 8px; color: var(--accent-2-text); }
@@ -25671,8 +25617,18 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 :root[data-style="galassia"] #in-programma .card,
 :root[data-style="galassia"] .next-commands > .manual-entry-open,
 :root[data-style="galassia"] .nutrition-today > .nutrition-head,
-:root[data-style="galassia"] .nutrition-today .macro-ring,
-:root[data-style="galassia"] .nutrition-actions > .nutrition-fold { border-color: var(--glass-rim); background: var(--glass-tile) border-box; }
+:root[data-style="galassia"] .nutrition-today .macro-ring { border-color: var(--glass-rim); background: var(--glass-tile) border-box; }
+/* An event of the plan and the note of the week keep their own rim: a race is framed in the accent, a verdict has its stripe. */
+:root[data-style="galassia"] .next-workout .record-tile.event-row > .record-open,
+:root[data-style="galassia"] .week-verdict { background: var(--glass-tile) border-box; }
+:root[data-style="galassia"] .next-workout .record-tile.event-row:not(.event-row-race) > .record-open { border-color: var(--glass-rim); }
+/* The pen and the X beside an event, the same dark glass (24/12, Luca, circled with the event: «Anche queste scure»). */
+:root[data-style="galassia"] .next-workout .record-tile.event-row .event-row-edit::before,
+:root[data-style="galassia"] .next-workout .record-tile.event-row > .record-erase button.orb-x::before {
+  border: 1px solid var(--glass-rim);
+  background: var(--glass-tile) border-box;
+  box-shadow: none;
+}
 
 /* The photo of a card ends in the glass: on the navy its black met black, on the glass its edge was a line. */
 :root[data-style="galassia"] .week-plan[data-photo]::before,
@@ -25767,3 +25723,73 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 :root[data-style="galassia"] .nutrition-today > .nutrition-head,
 :root[data-style="galassia"] .nutrition-today .macro-ring,
 :root[data-style="galassia"] .nutrition-actions > :is(.nutrition-fold, .nutrition-ask) { border-radius: 24px; }
+
+/* ---------- the food box, variant C1 (24/12) ----------
+   Luca, of the two proposals before it: «il box nero non è male ma replica il box myono dice della Home», then «Alimentare
+   variante c1 ma vanno adattati anche il bottone come sto andando e gli altri». A ring sits inside a scale of forty notches,
+   lit up to its percentage; the meal box is the dark box of «Myono dice»; the commands beside it are dark too. */
+:root[data-style="galassia"] .macro-ring-dial { width: 76px; height: 76px; }
+:root[data-style="galassia"] .macro-ring-dial > svg:not(.macro-ring-scale) { position: absolute; inset: 8px; width: 60px; height: 60px; }
+/* A dash is a quarter of its step: the turn puts the first notch upright at the top. */
+:root[data-style="galassia"] .macro-ring-dial > .macro-ring-scale { display: block; position: absolute; inset: 0; rotate: -91.125deg; }
+:root[data-style="galassia"] .macro-ring-dial :is(.macro-ring-track, .macro-ring-arc) { stroke-width: 3.2; }
+.macro-ring-dial .macro-ring-notches { stroke: color-mix(in srgb, var(--ink) 22%, transparent); stroke-width: 3.6; }
+/* The lit ones carry their count in the attribute, written by the server. */
+.macro-ring-dial .macro-ring-notches:not(.is-lit) { stroke-dasharray: .25 .75; }
+.macro-ring-dial .macro-ring-notches.is-lit { stroke: color-mix(in srgb, var(--macro), black var(--macro-shade)); }
+:root[data-style="galassia"] .macro-ring-pct { font-size: 15px; }
+:root[data-style="galassia"] .macro-ring-name,
+:root[data-style="galassia"] #nutrition[data-on-home] > .nutrition-today .macro-ring-name {
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
+}
+:root[data-style="galassia"] .macro-ring-name > .ico { display: none; }
+:root[data-style="galassia"] .macro-ring-amount { font-size: 20px; }
+
+/* The ink of the page again: the rules of every style darken it for a box filled with a colour. */
+:root[data-style="galassia"] .nutrition-actions > .meal-log,
+:root[data-style="galassia"] .nutrition-actions > .nutrition-ask {
+  --ink: inherit;
+  --ink-2: inherit;
+  --mut: inherit;
+  --mut2: inherit;
+  --accent-text: inherit;
+  color: var(--ink);
+  box-shadow: none;
+}
+:root[data-style="galassia"] .nutrition-actions > .meal-log {
+  --line: inherit;
+  --line-soft: inherit;
+  --field: inherit;
+  padding: 8px;
+  border: 1.5px solid transparent;
+  border-radius: 28px;
+  background: var(--dark-box) padding-box, var(--dark-box-lit) border-box;
+  box-shadow: 0 0 22px -8px color-mix(in srgb, var(--accent) 50%, transparent);
+}
+:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-log-body { padding: 0; }
+:root[data-style="galassia"] .nutrition-actions > .meal-log ::placeholder { color: color-mix(in srgb, var(--ink) 60%, transparent); }
+/* The camera in the accent and the arrow in the detail, each a ring: the two ends of the rim of the box. */
+:root[data-style="galassia"] .nutrition-actions > .meal-log label.meal-photo,
+:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-send:not(:disabled) {
+  border: 1px solid color-mix(in srgb, var(--accent) 75%, transparent);
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  color: var(--accent-text);
+}
+:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-send:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent-2) 75%, transparent);
+  color: var(--accent-2-text);
+}
+:root[data-style="galassia"] .nutrition-actions > .meal-log .ai-mark-corner { color: var(--accent-2-text); }
+:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-field :is(input, textarea) { height: 48px; padding-left: 8px; border: 0; background: none; box-shadow: none; }
+:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-mic { color: color-mix(in srgb, var(--ink) 85%, transparent); }
+/* «Come sto andando?» in the detail, the fold and the bar of a past meal with the rim of every dark tile. */
+:root[data-style="galassia"] .nutrition-actions > .nutrition-ask { border: 1px solid color-mix(in srgb, var(--accent-2) 70%, transparent); background: var(--dark-box); }
+:root[data-style="galassia"] .nutrition-actions .nutrition-ask .box-ask-icon { color: var(--accent-2-text); }
+:root[data-style="galassia"] .nutrition-actions > .nutrition-fold,
+:root[data-style="galassia"] .nutrition-today > .meal-past.is-bar { border-color: rgb(255 255 255 / .14); background: var(--dark-box); }
