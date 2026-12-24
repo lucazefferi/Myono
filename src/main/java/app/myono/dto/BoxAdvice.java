@@ -50,6 +50,14 @@ public record BoxAdvice(String html, Instant writtenAt, LocalDate day, boolean s
      */
     public static final String WITHHELD = "WITHHELD";
 
+    /**
+     * Whether the advice says anything once its tags are gone (24/12, Luca: «Myono dice vuoto non va bene»): a reading
+     * stored with no words showed «Myono dice» and the hour over an empty box.
+     */
+    public boolean hasWords() {
+        return html != null && !html.replaceAll("<[^>]*>", " ").replace("&nbsp;", " ").isBlank();
+    }
+
     /** Whether this is the mark of withheld advice rather than advice; see {@link #WITHHELD}. */
     public boolean isWithheld() {
         return WITHHELD.equals(html);

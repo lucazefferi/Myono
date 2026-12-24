@@ -375,7 +375,7 @@
 
     <th:block th:if="${painAsk == null and awaitsCheckUp != true}"
               th:with="loadBox=${T(app.myono.model.DashboardBox).LOAD},
-                       hasLoadAdvice=${boxComments != null and boxComments.get(loadBox) != null},
+                       hasLoadAdvice=${boxComments != null and boxComments.get(loadBox) != null and boxComments.get(loadBox).hasWords()},
                        loadAdvicePending=${boxPending != null and boxPending.contains(loadBox)}">
         <!--/* Il messaggio alternativo, mai una frase sola (Luca, 17/11: «deve mostrare messaggio alternativo non farlo
              sparire», «abbastanza elaborato [...] consigli tecnici sugli allenamenti o sulla condizione di salute»):
@@ -405,6 +405,10 @@
             </th:block>
             <th:block th:if="${loadAdvicePending}">
                 <th:block th:replace="~{fragments/box-comment :: forBox('LOAD')}"></th:block>
+            </th:block>
+            <!--/* Nothing to show and nothing on its way: the sentence that starts the day (24/12). */-->
+            <th:block th:if="${!loadAdvicePending and (planFeatures == null or planFeatures.allows('HOME_COMMENTS'))}">
+                <div th:replace="~{fragments/box-comment :: invite}"></div>
             </th:block>
             <th:block th:unless="${loadAdvicePending or 'galassia' == style}">
                 <th:block th:replace="~{fragments/box-comment :: loadAsk}"></th:block>

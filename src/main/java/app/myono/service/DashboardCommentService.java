@@ -522,6 +522,8 @@ public class DashboardCommentService {
         // a reading written before every answer went through it (23/09), which sat under the
         // "withheld" notice when its rewrite was withheld - «prendi un Oki» under «non la mostro»
         // (scan S-106). A few short texts per page: the cost of never having to trust the store.
+        // A reading with no words is not a reading (24/12): it showed «Myono dice» over an empty box.
+        stored.entrySet().removeIf(entry -> !entry.getValue().hasWords());
         stored.entrySet().removeIf(entry -> entry.getValue().isWithheld()
                 || topicPolicy.screen(entry.getValue().html()) != CoachTopicPolicy.Crossing.NONE);
         // E il parere del cibo scritto prima dell'ultimo pasto della giornata (Luca, 03/10): «Fino ad ora non hai mangiato

@@ -48,11 +48,30 @@ class TheMorningInvitesTheCheckUpTest {
 
         String page = home.render(Map.of());
 
-        String place = TemplatePages.element(page, "class=\"box-comment box-invite\"");
-        assertThat(place).contains("id=\"comment-load\"").contains("hidden")
-                .doesNotContain("Buongiorno").doesNotContain("Compila il check-up").doesNotContain("Myono dice");
+        // Since 24/12 the place says how to start the day (Luca: «Myono dice vuoto non va bene, ci va messaggio»).
+        String place = TemplatePages.element(page, "id=\"comment-load\"");
+        assertThat(place).doesNotContain(" hidden").contains("Myono dice")
+                .contains(START_THE_DAY).doesNotContain("Buongiorno");
         assertThat(page).doesNotContain("Il commento di ieri sera.").doesNotContain("box-invite-go")
                 .as("la riga per chiedere in chat resta").contains("class=\"box-chat-ask\"");
+    }
+
+    static final String START_THE_DAY =
+            "Compila il check-up e aggiorna le app dei dispositivi di rilevamento per iniziare la giornata.";
+
+    @Test
+    @DisplayName("un commento salvato senza parole non è un riquadro vuoto: c'è la frase per iniziare la giornata")
+    void aWordlessCommentSaysHowToStart() throws Exception {
+        HomePages home = new HomePages();
+        Map<DashboardBox, BoxAdvice> stored = new EnumMap<>(DashboardBox.class);
+        stored.put(DashboardBox.LOAD, new BoxAdvice("<p> </p>", Instant.parse("2026-09-25T22:34:00Z"),
+                BodyPages.NOW.today(), false, 1, "oggi"));
+        when(home.comments.stored(eq(BodyPages.ATHLETE), any())).thenReturn(stored);
+        when(home.comments.awaitsTheCheckUp(eq(BodyPages.ATHLETE), any(), any())).thenReturn(false);
+
+        String page = home.render(Map.of());
+
+        assertThat(page).contains(START_THE_DAY).doesNotContain("ai-feedback-body\"><p> </p>");
     }
 
     @Test
@@ -64,7 +83,7 @@ class TheMorningInvitesTheCheckUpTest {
 
         String page = home.render(Map.of());
 
-        assertThat(page).contains("Il commento di ieri sera.").doesNotContain("box-invite");
+        assertThat(page).contains("Il commento di ieri sera.").doesNotContain("dashboard.comment.startTheDay").doesNotContain(START_THE_DAY);
     }
 
     /** Una Home aperta prima del rilascio, o rimasta aperta da ieri, chiede ancora il commento: riceve il posto vuoto. */
