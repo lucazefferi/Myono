@@ -61,7 +61,7 @@ class TheTrendFollowsTheCatalogueExerciseTest {
     }
 
     private static ExerciseLoadPoint point(UUID line, String catalogId, String name, String day, String kg) {
-        return new ExerciseLoadPoint(line, catalogId, name, Instant.parse(day + "T17:00:00Z"), new BigDecimal(kg));
+        return new ExerciseLoadPoint(line, catalogId, name, null, Instant.parse(day + "T17:00:00Z"), new BigDecimal(kg));
     }
 
     @Test
@@ -123,7 +123,7 @@ class TheTrendFollowsTheCatalogueExerciseTest {
         squat.linkToCatalog("Barbell_Squat", CatalogLinkedBy.CHOICE);
         TrainingPlanExercise goblet = plan.addExercise(UUID.randomUUID(), "Goblet squat", null);
         when(sessions.loadTrendOfExercises(eq(ATHLETE), any(), any(), any())).thenReturn(List.of(
-                new ExerciseLoadPoint(squat.getId(), null, "Goblet squat",
+                new ExerciseLoadPoint(squat.getId(), null, "Goblet squat", null,
                         Instant.parse("2026-09-10T17:00:00Z"), new BigDecimal("16")),
                 point(squat.getId(), "Barbell_Squat", "Squat con bilanciere", "2026-09-03", "100"),
                 point(squat.getId(), "Barbell_Squat", "Squat con bilanciere", "2026-09-17", "105"),

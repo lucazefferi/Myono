@@ -22,13 +22,13 @@ class TheExerciseKeyIsOneRuleTest {
     @Test
     @DisplayName("del catalogo e' il suo id, comunque si chiami; scritto a mano e' il nome, senza maiuscole e spazi")
     void catalogueByIdFreeByName() {
-        assertThat(ExerciseKey.ofLine(BENCH, "Panca piana con bilanciere"))
-                .isEqualTo(ExerciseKey.ofLine(BENCH, "Bench press"))
-                .isNotEqualTo(ExerciseKey.ofLine(null, "Panca piana con bilanciere"));
-        assertThat(ExerciseKey.ofLine(null, "  Panca PERSONAL ")).isEqualTo(ExerciseKey.ofLine(null, "panca personal"))
-                .isNotEqualTo(ExerciseKey.ofLine(null, "Panca personale"));
-        assertThat(ExerciseKey.ofLine(BENCH, "x").catalogId()).isEqualTo(BENCH);
-        assertThat(ExerciseKey.ofLine(null, "Èrcole").name()).isEqualTo("èrcole");
+        assertThat(ExerciseKey.ofLine(BENCH, "Panca piana con bilanciere", null))
+                .isEqualTo(ExerciseKey.ofLine(BENCH, "Bench press", null))
+                .isNotEqualTo(ExerciseKey.ofLine(null, "Panca piana con bilanciere", null));
+        assertThat(ExerciseKey.ofLine(null, "  Panca PERSONAL ", null)).isEqualTo(ExerciseKey.ofLine(null, "panca personal", null))
+                .isNotEqualTo(ExerciseKey.ofLine(null, "Panca personale", null));
+        assertThat(ExerciseKey.ofLine(BENCH, "x", null).catalogId()).isEqualTo(BENCH);
+        assertThat(ExerciseKey.ofLine(null, "Èrcole", null).name()).isEqualTo("èrcole");
     }
 
     @Test
@@ -37,9 +37,12 @@ class TheExerciseKeyIsOneRuleTest {
         String records = Files.readString(Path.of("src/main/java/app/myono/repository/GymRecordRepository.java"),
                 StandardCharsets.UTF_8);
         assertThat(records)
+                .contains("coalesce('v:' || lower(n.variant) || '|', '')")
                 .contains("CASE WHEN n.catalog_id IS NOT NULL")
                 .doesNotContain("n.replaced_from")
                 .contains("THEN 'c:' || n.catalog_id")
-                .contains("ELSE 'n:' || lower(btrim(n.exercise_name)) END AS key");
+                .contains("ELSE 'n:' || lower(btrim(n.exercise_name)) END\"\"\";");
+        assertThat(records.split("'c:' \\|\\| n.catalog_id", -1)).as("una copia sola, per i record e per il meglio delle serie")
+                .hasSize(2);
     }
 }

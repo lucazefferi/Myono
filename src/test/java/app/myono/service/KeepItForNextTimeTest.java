@@ -169,6 +169,27 @@ class KeepItForNextTimeTest {
     }
 
     @Test
+    @DisplayName("«Braccio singolo» spuntato in seduta resta sulla scheda, e tolto se ne va")
+    void oneSideIsRememberedByTheSchedule() {
+        service.singleLimb(athlete, sessionId, todayBench.getId(), true);
+        assertThat(todayBench.isSingleLimb()).isTrue();
+        assertThat(bench.isSingleLimb()).as("la prossima «Esegui» parte già così").isTrue();
+
+        service.singleLimb(athlete, sessionId, todayBench.getId(), false);
+        assertThat(bench.isSingleLimb()).isFalse();
+    }
+
+    @Test
+    @DisplayName("su un esercizio sostituito per oggi la casella resta della seduta")
+    void aSwapForTodayKeepsItsBox() {
+        todayBench.replaceWith("Panca con manubri");
+        service.singleLimb(athlete, sessionId, todayBench.getId(), true);
+
+        assertThat(todayBench.isSingleLimb()).isTrue();
+        assertThat(bench.isSingleLimb()).as("la scheda ha ancora la panca piana").isFalse();
+    }
+
+    @Test
     @DisplayName("la spunta non si scrive dove la riga non c'e'")
     void theTickNeedsTheRow() {
         service.keepInPlan(athlete, sessionId, todayBench.getId(), true);

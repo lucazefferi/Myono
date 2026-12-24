@@ -90,6 +90,11 @@ class TheLibraryTakesAFingerTest {
                 continue;
             }
             for (String one : rule.group(1).split(",")) {
+                // The one exception (23/12): while the notices are open over the Home they cover the bars too, and the page
+                // that holds them goes above the bars with them. With no notice open the rule does not apply.
+                if (one.strip().startsWith("body:has(.notices-pop.is-pop) ")) {
+                    continue;
+                }
                 if (one.strip().matches("(?:.*[\\s>+~])?[\\w-]*\\.app-shell(?:[.:\\[][^\\s>+~]*)?")) {
                     found.add(Integer.parseInt(z.group(1)));
                     break;

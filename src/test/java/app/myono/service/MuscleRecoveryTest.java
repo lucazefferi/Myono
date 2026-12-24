@@ -170,7 +170,8 @@ class MuscleRecoveryTest {
         when(log.getId()).thenReturn(session);
         when(sources.sessionsBehind(eq(ATHLETE), any(), any())).thenReturn(Map.of(gym.getId(), session));
         when(sessions.findByUserIdAndIdIn(eq(ATHLETE), anyCollection())).thenReturn(List.of(log));
-        when(work.sets(log)).thenReturn(Map.of(Muscle.CHEST, 8.0));
+        when(work.bests(any(), any())).thenReturn(SetBests.none());
+        when(work.sets(eq(log), any())).thenReturn(Map.of(Muscle.CHEST, 8.0));
 
         RecoveryFigure figure = silhouette(true);
         assertThat(figure.female()).isTrue();

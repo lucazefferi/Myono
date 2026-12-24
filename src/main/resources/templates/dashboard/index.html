@@ -262,6 +262,23 @@
       referti, i testi del test cambiati, «Come sarà la tua settimana?». Restano in cima il benvenuto, la prima cosa di chi
       arriva, e le frasi che rispondono a un gesto appena fatto («Salvato»).
     */-->
+    <!--/* THEY OPEN OVER THE HOME UNTIL SETTLED (23/12, Luca: «che siano fastidiosi finché non vengono risolti così siamo certi
+         che utente li legga, mettici una X per chiuderlo ma se non soddisfatto il giorno dopo torna»). The same cards, in their
+         place: with something that asks and no X today the server adds is-pop, and the sheet draws them over everything
+         (HomeNotices). The X is a form: closed for today, they are the cards of the page. The pain to tell is here only then;
+         otherwise it is in «Oggi» (readiness-hero). No script. */-->
+    <div class="notices-pop" th:classappend="${noticesPop == true} ? 'is-pop'"
+         th:attr="role=${noticesPop == true} ? 'dialog' : null, aria-modal=${noticesPop == true} ? 'true' : null,
+                  aria-labelledby=${noticesPop == true} ? 'avvisi-titolo' : null">
+    <form class="notices-pop-head" th:if="${noticesPop == true}" th:action="@{/dashboard/avvisi-chiusi}" method="post">
+        <h2 class="notices-pop-title" id="avvisi-titolo" th:text="#{dashboard.notices.title}">Notices</h2>
+        <button type="submit" class="orb-x" th:attr="aria-label=#{dashboard.notices.close}">
+            <span th:replace="~{fragments/icons :: icon('remove')}"></span>
+        </button>
+    </form>
+    <div class="card notices-pop-pain" th:if="${painAsk != null and noticesPop == true}">
+        <section th:replace="~{fragments/pain-ask :: painAsk}"></section>
+    </div>
     <th:block th:replace="~{layout :: setupBanners(true)}"></th:block>
     <form class="card nudge-card" id="imposta-piano" th:if="${planNudge == true}" th:action="@{/dashboard/imposta-piano}"
           method="post" aria-labelledby="imposta-piano-titolo">
@@ -275,8 +292,9 @@
          sostituire, evitare o alleggerire" e tasto sotto "va bene". E sparisce avviso dopo aver accettato»): la scheda di oggi
          carica le gambe e la corsa dura è domani o oggi (HeavyLegs). Non porta più alla scheda: dice cosa succederà e si chiude,
          per quella scheda e quel giorno (CoachNudges.Kind.CHANGES_SEEN). Un modulo: il tocco si scrive sul server.
-         In Vetro dal 23/12 è l'allarme accanto all'anello, che apre lo stesso avviso in un foglio (vetro-hero :: hero). */-->
-    <form class="card nudge-card heavy-legs-notice" id="gambe-pesanti" th:if="${gymNoticeToday != null and 'galassia' != style}" th:action="@{/dashboard/gambe-ok}"
+         In Vetro dal 23/12 è l'allarme accanto all'anello, che apre lo stesso avviso in un foglio (vetro-hero :: hero); la
+         carta c'è anche lì finché gli avvisi sono aperti sopra la Home. */-->
+    <form class="card nudge-card heavy-legs-notice" id="gambe-pesanti" th:if="${gymNoticeToday != null and ('galassia' != style or noticesPop == true)}" th:action="@{/dashboard/gambe-ok}"
           method="post" aria-labelledby="gambe-pesanti-titolo">
         <h2 class="nudge-card-title" id="gambe-pesanti-titolo"
             th:text="${gymNoticeToday.strengthTest()} ? #{dashboard.gymNotice.test.title}
@@ -358,6 +376,7 @@
          Il giorno dopo una seduta non fatta, e solo allora: la condizione sta dentro il frammento su un th:block, non qui sullo
          stesso tag del th:replace, che ha precedenza 100 contro i 300 di th:if (FragmentPrecedenceTest). */-->
     <div th:replace="~{fragments/skip-box :: skipBox}"></div>
+    </div>
     <!--/* «Inizia un allenamento» grande fra «Oggi» e «In programma» c'era dall'11/10 al 07/11 (Luca: «Elimina quel bottone»):
          un allenamento libero si inizia dall'azione rapida della barra, uno in programma dalla sua carta. */-->
     <!--/* I TITOLI FRA LE CARTE (Luca, 03/10: «Separa le card qua con testo bianco come in esempio "in programma"

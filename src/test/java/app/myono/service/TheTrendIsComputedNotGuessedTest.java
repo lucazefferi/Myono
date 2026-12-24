@@ -31,7 +31,7 @@ class TheTrendIsComputedNotGuessedTest {
         List<TrendSet> rows = new ArrayList<>();
         for (int i = 0; i < sets; i++) {
             rows.add(new TrendSet(sessionId, NOW.minusSeconds(86_400L * daysAgo), log, "Barbell_Bench_Press_-_Medium_Grip",
-                    "Panca piana", note, new BigDecimal(kg), reps, i < sets - undone, rest, planned));
+                    "Panca piana", null, note, new BigDecimal(kg), reps, i < sets - undone, rest, planned));
         }
         return rows;
     }

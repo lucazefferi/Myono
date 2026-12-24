@@ -374,7 +374,7 @@
                 <th:block th:replace="~{fragments/exercise-photo :: thumb(${photo})}"></th:block>
             </span>
             <span class="plan-create-exercise-summary-copy">
-                <strong class="plan-create-exercise-summary-name" th:text="${exercise.name()}">Panca piana</strong>
+                <strong class="plan-create-exercise-summary-name" th:text="${exercise.named()}">Panca piana</strong>
                 <span class="plan-create-exercise-summary-meta"
                       th:with="first=${exercise.glance(#locale)}"
                       th:text="(${#lists.size(exercise.sets()) == 1} ? #{plan.createWizard.oneSet}

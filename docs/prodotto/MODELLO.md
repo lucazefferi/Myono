@@ -1313,7 +1313,12 @@ storia. `docs/DECISIONI.md` 2026-10-04 (8).
 **Il coach della palestra vede la volta prima (03/10).** Per ogni esercizio della scheda, il carico
 più pesante della seduta più recente prima di questa, e la differenza con oggi fatta da Java: «LAST
 TIME (28/09): heaviest 60 kg; today's heaviest 62.5 kg (+2.5 kg)». Una query per seduta.
-`docs/DECISIONI.md` 2026-10-03 (27).
+`docs/DECISIONI.md` 2026-10-03 (27). **E una variante gli è detta (24/12).** Un esercizio fatto in una variante scritta
+dall'atleta («braccio singolo», «con sbarra») ha nella sua riga «DONE AS A VARIANT the athlete named «…»»: un altro modo di
+farlo, con carichi suoi; un carico lontano da quello della scheda è la variante, non un passo indietro, e la «volta prima» è
+quella della stessa variante (`ExerciseKey`). Dalla chat, `gymSessions` di `getWorkoutAnalysis` la nomina («Push down al cavo ·
+braccio singolo: 20×10»). Sono al più 40 caratteri dell'atleta, puliti da `ExerciseVariant.clean`, e stanno fra i dati della
+seduta come il nome di un esercizio scritto a mano; circa 35 token per esercizio in variante. `docs/DECISIONI.md` 2026-12-24 (5).
 
 **Il riepilogo della seduta vede il cibo di oggi e di ieri (29/10).** Il blocco EATING (`EatingFigures`): il
 mangiato di oggi fin qui con gli obiettivi, e il totale di ieri, dal monitor del cibo e con il giorno del cibo (dalle 04:00

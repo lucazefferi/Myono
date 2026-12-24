@@ -466,14 +466,14 @@ public class ScheduledSessions {
         }
         List<PlanExerciseView> exercises = plan.exercises() == null ? List.of() : plan.exercises();
         Map<ExerciseKey, ExerciseTrends.Trend> trend = trends.of(userId, exercises.stream()
-                .map(one -> ExerciseKey.ofLine(one.catalogId(), one.name())).toList(), zone);
+                .map(PlanExerciseView::key).toList(), zone);
         for (PlanExerciseView exercise : exercises) {
             text.append(indent).append("  * ").append(exercise.name()).append(": ").append(sets(exercise.sets()));
             if (exercise.notes() != null && !exercise.notes().isBlank()) {
                 text.append("; note in the schedule: ").append(ExerciseTrends.oneLine(exercise.notes()));
             }
             text.append('\n');
-            ExerciseTrends.Trend line = trend.get(ExerciseKey.ofLine(exercise.catalogId(), exercise.name()));
+            ExerciseTrends.Trend line = trend.get(exercise.key());
             if (line != null) {
                 text.append(indent).append("    trend: ").append(line.line()).append('\n');
                 if (!line.notes().isEmpty()) {

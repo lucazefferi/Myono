@@ -3027,12 +3027,14 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
    quelli dopo grigio»; then «Il tuo mock mostra ancora esecuzione vecchia»). The row has no box of its own in the grid, so
    the pill is drawn by its number: a layer as wide as the grid (100cqw) and as tall as the row, behind the cells. Done is
    the detail colour full («Le serie chiuse color dettaglio»), with the boxes in white glass; the set to do now has the accent's edge and its rest in the accent; the
-   sets after it are grey until their turn. Only the numbers sit in the boxes: the plan's figure under them goes. */
-.session-exercise .session-grid-kg:not(.session-grid-sides) { container-type: inline-size; isolation: isolate; row-gap: 24px; }
-.session-exercise .session-grid-kg:not(.session-grid-sides) > .session-row-n,
-.session-exercise .session-grid-kg:not(.session-grid-sides) > .session-row-x { position: relative; align-self: stretch; display: grid; place-items: center; }
-.session-exercise .session-grid-kg:not(.session-grid-sides) > .session-row-n::before,
-.session-exercise .session-grid-kg:not(.session-grid-sides) > .session-row-x::before {
+   sets after it are grey until their turn. Only the numbers sit in the boxes: the plan's figure under them goes.
+   With «Braccio singolo» too (23/12, Luca: «non si illuminano le serie concluse»): that grid had the colours of a done
+   set and no pill under them, so the boxes stayed grey. */
+.session-exercise .session-grid-kg { container-type: inline-size; isolation: isolate; row-gap: 24px; }
+.session-exercise .session-grid-kg > .session-row-n,
+.session-exercise .session-grid-kg > .session-row-x { position: relative; align-self: stretch; display: grid; place-items: center; }
+.session-exercise .session-grid-kg > .session-row-n::before,
+.session-exercise .session-grid-kg > .session-row-x::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -3044,9 +3046,9 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   border: 1px solid var(--line);
   background: transparent;
 }
-.session-exercise .session-grid-kg:not(.session-grid-sides) .session-plan { display: none; }
-.session-exercise .session-grid-kg:not(.session-grid-sides) input.session-box { height: 48px; padding-top: 0; padding-bottom: 0; }
-.session-exercise .session-grid-kg:not(.session-grid-sides) > .plan-tick { width: 48px; height: 48px; align-self: center; border-radius: 50%; }
+.session-exercise .session-grid-kg .session-plan { display: none; }
+.session-exercise .session-grid-kg input.session-box { height: 48px; padding-top: 0; padding-bottom: 0; }
+.session-exercise .session-grid-kg > .plan-tick { width: 48px; height: 48px; align-self: center; border-radius: 50%; }
 .session-exercise .session-grid-kg > .session-row-n.is-done::before { background: var(--accent-2); border-color: transparent; }
 .session-exercise .session-grid-kg > .session-row-n.is-done { color: var(--on-accent-2); }
 .session-exercise .session-cell.is-done input.session-box {
@@ -3059,8 +3061,8 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
 /* A gap with «Prossima» between the sets done and the one to do (21/12, Luca: «Metti un distacco tra serie conclusa e
    prossima serie con in mezzo una scritta "prossima"»; then «più grande, stampatello, in grigio», the same space above and
    below): every cell of that row moves down, the word sits in the middle of the gap. */
-.session-exercise .session-grid-kg:not(.session-grid-sides) > .is-gap { margin-top: 48px; }
-.session-exercise .session-grid-kg:not(.session-grid-sides) > .session-row-n[data-next]::after {
+.session-exercise .session-grid-kg > .is-gap { margin-top: 48px; }
+.session-exercise .session-grid-kg > .session-row-n[data-next]::after {
   content: attr(data-next);
   position: absolute;
   top: -46px;
@@ -3638,32 +3640,61 @@ body button.keyboard-done.is-android:active { background: #4a5151; }
 
   Ferma sotto la barra in alto, alla sua altezza misurata (--altezza-barra, da app.js; 69 finche' lo
   script non l'ha misurata: 12 + 44 + 12 e il filo). Opaca, perche' gli esercizi le passano sotto.
-  L'occhiello e il nome su una riga, il tempo a 32 invece di 46, i due comandi alti 44 - il bersaglio
-  di un dito, non di piu'. Dentro #workout-tracker, quindi smette di stare ferma dove il tracker finisce.
+  Dentro #workout-tracker, quindi smette di stare ferma dove il tracker finisce.
+
+  THREE ROWS SINCE 23/12 (Luca, with the card circled: «Troppo alta questa carta copre troppo schermo»): the name on one
+  line with the sets beside it, the bar, then the time beside the two commands. It was five rows, six with a name on two
+  lines. The counter and the commands give their children to the card (display: contents) and `order` puts them in
+  rows, so the markup stays the one of the finished head. The words «In esecuzione» are read and not drawn: the dot and
+  the running time say it. The commands stay 44 tall, the reach of a finger.
 */
 .session-top.is-running {
   position: sticky;
   top: var(--altezza-barra, 69px);
   z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 8px;
   margin-top: 0;
-  padding: 16px 16px 16px;
+  padding: 8px 16px;
   background: var(--metal-face), var(--bg);
 }
-.session-top.is-running .session-live { display: inline-flex; margin: 0 8px 0 0; vertical-align: middle; }
-.session-top.is-running > .page-title {
-  display: inline;
-  font-size: 18px;
-  vertical-align: middle;
+.session-top.is-running .session-counter,
+.session-top.is-running .session-actions-head { display: contents; }
+.session-top.is-running .session-live { order: 1; flex: none; margin: 0; }
+.session-top.is-running .session-live > span:not(.session-live-dot) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.session-top.is-running .session-counter { margin-top: 4px; }
-.session-top.is-running .session-counter-time { font-size: 32px; }
-.session-top.is-running .session-sets b { font-size: 20px; }
-.session-top.is-running .session-sets small { font-size: 14px; }
-.session-top.is-running .session-sets-label { margin-top: 4px; font-size: 11.5px; }
-.session-top.is-running .session-meter { margin-top: 8px; }
-.session-top.is-running .session-counter-hint { margin-top: 4px; }
-.session-top.is-running .session-actions-head { margin-top: 8px; }
+.session-top.is-running > .page-title {
+  order: 2;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.session-top.is-running .session-sets { order: 3; flex: none; }
+.session-top.is-running .session-sets b { font-size: 16px; }
+.session-top.is-running .session-sets small { font-size: 13px; }
+.session-top.is-running .session-sets-label { display: inline; margin: 0; font-size: 12px; }
+.session-top.is-running .session-lighter { order: 4; flex: 0 0 100%; margin: 0; }
+.session-top.is-running .session-meter { order: 5; flex: 0 0 100%; margin: 8px 0; }
+.session-top.is-running .session-counter-time { order: 6; flex: none; font-size: 24px; line-height: 1; }
+.session-top.is-running .session-actions-finish { order: 7; position: relative; flex: 1 1 0; min-width: 0; }
+.session-top.is-running .session-actions-delete { order: 8; flex: none; }
+.session-top.is-running .session-counter-hint { order: 9; flex: 0 0 100%; margin-top: 4px; }
 .session-top.is-running .session-actions-head .btn { min-height: 44px; padding-block: 0; }
+/* On a narrow phone «Termina allenamento» goes on two lines inside its 44 instead of being cut. */
+.session-top.is-running .session-actions-finish .btn { padding-inline: 8px; font-size: 15px; line-height: 1.1; white-space: normal; }
+.session-top.is-running .session-actions-delete .btn { padding-inline: 8px; }
 
 /*
   Lo stesso contatore, in home, come promemoria di un allenamento aperto.
@@ -4033,7 +4064,8 @@ body button.keyboard-done.is-android:active { background: #4a5151; }
 .setup-banners > .card { margin-top: 0; }
 /* Sulla home la pila sta dentro la pagina, sotto «Oggi» (06/12): la colonna e il rientro sono già quelli di .app-shell. */
 .app-shell > .setup-banners,
-.today-notices > .setup-banners { max-width: none; margin: 16px 0 0; padding: 0; }
+.today-notices > .setup-banners,
+.notices-pop > .setup-banners { max-width: none; margin: 16px 0 0; padding: 0; }
 .mt-24 { margin-top: 24px; }
 .lang-switch { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 16px; }
 .lang-switch a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
@@ -7847,6 +7879,52 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
 .session-single.is-on { border-color: var(--accent); }
 .session-single > .session-single-box { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--accent); }
 .session-single > small { margin-left: auto; color: var(--mut); font-size: 12.5px; white-space: nowrap; }
+/* «Imposta una variante» (23/12): the command is a row like «Braccio singolo», with the «?» at its right. The «?» is laid
+   over the corner of the row and not beside it, so the box that opens under the command is as wide as the card. */
+.session-variant { position: relative; margin: 0 0 16px; }
+.session-variant-open {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-right: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  font-size: 15px;
+  list-style: none;
+  cursor: pointer;
+}
+.session-variant-open::-webkit-details-marker { display: none; }
+.session-variant-open.is-on,
+.session-variant-set[open] > .session-variant-open { border-color: var(--accent); }
+.session-variant-open > .ico { width: 16px; height: 16px; flex: none; color: var(--accent-text); }
+.session-variant-open > span { min-width: 0; overflow-wrap: anywhere; }
+.session-variant-open > small { margin-left: auto; color: var(--mut); font-size: 12.5px; white-space: nowrap; }
+.session-variant-why { position: absolute; top: 0; right: 0; flex: none; }
+.session-variant-why > summary { justify-content: center; width: 32px; min-height: 44px; }
+.session-variant-box { margin-top: 8px; padding: 16px; border: 1px solid var(--accent-line); border-radius: 16px; }
+.session-variant-label { display: block; margin: 0 0 8px; }
+.session-variant-field { display: flex; align-items: center; gap: 8px; }
+.session-variant-field > input { flex: 1 1 0; min-width: 0; }
+.session-variant-field > .btn { flex: none; width: auto; min-height: 48px; padding: 0 16px; }
+.session-variant-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.session-variant-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.session-variant-chip.is-none { color: var(--mut); }
+/* The variant under the name of the exercise: a line of its own in the accent, smaller than the name. */
+.session-exercise-variant { flex: 0 0 100%; font-size: 15px; line-height: 1.2; font-weight: 400; color: var(--accent-text); }
 /* Le etichette dei moduli della carta sono occhielli maiuscoli (RIP, KG, NOTA): queste due sono caselle da leggere. */
 .session-exercise label.session-single,
 .session-exercise label.session-keep-note {
@@ -7858,10 +7936,10 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
 }
 .session-exercise label.session-single { color: var(--ink); font-size: 15px; }
 .session-exercise label.session-keep-note { color: var(--mut); font-size: 14px; }
-/* Due spunte per serie, sinistra e destra: le tre scatole cedono quattro punti a testa. */
-/* Due spunte per serie, sinistra e destra, e niente colonna dei secondi (mock A, 10/12): il campo resta nel modulo. */
-.session-grid-sides { grid-template-columns: 22px repeat(2, minmax(0, 1fr)) 52px 52px; }
-.session-grid-sides .plan-tick { width: 52px; min-width: 52px; }
+/* Two ticks a set, left and right, and no column for the rest (mock A, 10/12): the field stays in the form. Round and 48
+   like the tick of every other set since 23/12, when this grid took the pill too. */
+.session-grid-sides { grid-template-columns: 22px repeat(2, minmax(0, 1fr)) 48px 48px; }
+.session-grid-sides .plan-tick { width: 48px; min-width: 48px; }
 .session-grid-sides .session-cell-rest { display: none; }
 /* «Memorizza appunto», sotto il campo dell'appunto (10/12). */
 .session-keep-note { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; color: var(--mut);
@@ -20485,7 +20563,9 @@ h2.home-section-title {
 .today-notices > :last-child { margin-bottom: 0; }
 /* `.card .card` would strip them to text in the card: they stay cards, as they were under it, like the cards under the week. */
 .today-notices > .card,
-.today-notices > .setup-banners > .card {
+.today-notices > .setup-banners > .card,
+.notices-pop > .card,
+.notices-pop > .setup-banners > .card {
   margin-inline: 0;
   padding: 24px 16px;
   border: 1px solid var(--line);
@@ -20495,7 +20575,9 @@ h2.home-section-title {
   box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-card);
 }
 .today-notices > .card.nudge-card,
-.today-notices > .setup-banners > .card.nudge-card { border: 1.5px solid var(--accent); }
+.today-notices > .setup-banners > .card.nudge-card,
+.notices-pop > .card.nudge-card,
+.notices-pop > .setup-banners > .card.nudge-card { border: 1.5px solid var(--accent); }
 /* Lo stacco fra le sezioni della home che non hanno un titolo fuori (02/11, Luca: «La card alimentazione deve avere stesso
    distacco che c'è tra alimentazione e attività recenti», e il titolo «Attività recenti» dentro la carta «lasciando invariata
    la distanza dalla scheda sopra»). 69 punti: era la distanza dall'ultima tessera del cibo alla carta, con in mezzo il titolo
@@ -23414,6 +23496,44 @@ details.session-exercise:not([open]) > summary > .session-source > .badge-conclu
 details.session-exercise[open] > summary > .exercise-thumb { flex-basis: 48px; width: 48px; height: 48px; border-radius: 12px; }
 details.session-exercise.is-current[open] > summary > .exercise-thumb { flex-basis: 96px; width: 96px; height: 96px; border-radius: 16px; }
 details.session-exercise.is-current[open] .session-exercise-label { font-size: 24px; line-height: 1.15; }
+/* THE THREE COMMANDS UNDER THE NAME, BESIDE THE PHOTO (23/12, Luca: «I tre comandi in alto sotto nome esercizio, entrambi
+   alzato e allineato a immagine»). On the card being done the name goes up to the top of the photo and «Come si fa»,
+   «Sostituisci» and «Trend» sit under it, down to the foot of the photo; from 21/12 they were at the foot of the card, under
+   the sets. They stay outside the summary (a tap on them must not fold the card): the head keeps a row of their height in
+   the column of the name, under the name and its badges, and the row of the commands is pulled up into it. So a name on two
+   lines, or a badge, pushes them down and nothing overlaps. Icon over word, or three words do not fit beside the photo at
+   360. On a card opened by hand they are a row under its short head. */
+details.session-exercise.is-current[open] > summary { row-gap: 0; align-items: start; }
+details.session-exercise.is-current[open] > summary > .exercise-thumb { grid-row: 1 / span 3; align-self: start; }
+details.session-exercise.is-current[open] > summary > .session-source > * { margin-top: 4px; }
+details.session-exercise.is-current[open] > summary::after {
+  content: "";
+  grid-column: 2 / -1;
+  grid-row: 3;
+  height: 44px;
+  margin-top: 4px;
+}
+details.session-exercise.is-current[open] > .session-tools {
+  position: relative;
+  z-index: 1;
+  grid-template-columns: minmax(0, 10fr) minmax(0, 13fr) minmax(0, 6fr);
+  gap: 4px;
+  margin: -44px 0 16px 104px;
+}
+details.session-exercise.is-current[open] > .session-tools:not(.has-how) { grid-template-columns: minmax(0, 13fr) minmax(0, 6fr); }
+details.session-exercise.is-current[open] > .session-tools > .session-how > summary { width: calc((100% - 8px) * 10 / 29); }
+details.session-exercise.is-current[open] > .session-tools .session-tool,
+details.session-exercise.is-current[open] > .session-tools button.session-tool,
+details.session-exercise.is-current[open] > .session-tools button.session-tool:active {
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 4px;
+  padding: 0;
+  font-size: 11.5px;
+}
+details.session-exercise.is-current[open] > .session-tools .session-tool > .ico { flex: 0 0 100%; }
+/* What a command opens is read on the whole card, from under the photo. */
+details.session-exercise.is-current[open] > .session-tools > .session-how > .session-how-text { margin-left: -104px; }
 details.session-exercise[open]:not(.is-current) .session-ex-sub { display: flex; }
 details.session-exercise[open]:not(.is-current) .session-ex-sub > .session-ex-dots { margin-left: auto; }
 details.session-exercise[open]:not(.is-current) > .session-ex-chips,
@@ -25206,6 +25326,48 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 @keyframes vetro-knob-in { from { opacity: 0; } }
 .vetro-left .gauge-state { margin: 8px 0 auto; }
 
+/* THE NOTICES OPEN OVER THE HOME UNTIL SETTLED (23/12, Luca: «che siano fastidiosi finché non vengono risolti così siamo certi
+   che utente li legga, mettici una X per chiuderlo ma se non soddisfatto il giorno dopo torna»). The cards of the page, in
+   their place: the server adds is-pop and they are drawn over everything, bars included, on a veil; the page under them
+   does not scroll. The X is the form of the head. In both styles, and with no script. Closed, the wrapper draws nothing and
+   its cards are the cards of «Oggi», as before it. */
+.notices-pop { display: contents; }
+/* Above the bars: the page, the track and the section are stacking contexts under them (2, 7 and 1 against the 30 of the bar). */
+body:has(.notices-pop.is-pop) main.app-shell,
+.home-track:has(.notices-pop.is-pop),
+.home-section:has(.notices-pop.is-pop) { z-index: 1000; }
+/* In Bento the folder is cut out of «Oggi» with a clip-path, which cuts what is fixed inside it too: the notices stayed
+   under the tabs. With the id, to pass the rule of the folder. */
+:root[data-style] main[data-home-tab] .home-slide > #sezione-oggi:has(.notices-pop.is-pop) { z-index: 1000; clip-path: none; }
+.notices-pop.is-pop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(var(--safe-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 24px);
+  /* Opaque: on a page this dark even a twentieth of what is under shows, and was read as part of the notices. */
+  background: var(--bg);
+  /* A swipe to the side on them does not turn the sections of the Home. */
+  touch-action: pan-y;
+}
+body:has(.notices-pop.is-pop) { overflow: hidden; }
+/* The page that slides in is a transform, and under a transform «fixed» is measured on the page, not on the screen. */
+body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
+/* Centred when they fit, from the top when they do not: the margins give way, a centred overflow would cut the head. */
+.notices-pop.is-pop > * { flex: none; width: 100%; max-width: 480px; margin: 0 auto; }
+.notices-pop.is-pop > :first-child { margin-top: auto; }
+.notices-pop.is-pop > :last-child { margin-bottom: auto; }
+.notices-pop.is-pop > .setup-banners { display: grid; gap: 16px; }
+.notices-pop.is-pop > .card,
+.notices-pop.is-pop > .setup-banners > .card { margin-top: 0; margin-bottom: 0; }
+.notices-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.notices-pop-title { margin: 0; font-size: 24px; font-weight: 500; line-height: 32px; color: var(--ink); }
+.notices-pop-head > .orb-x { flex: none; width: 44px; height: 44px; }
+
 /* The alarm by the ring (23/12, Luca: «Gli avvisi devono essere più evidenti, mettine uno tipo allarme in home vicino anello»):
    on the upper right of the dial, above the button that opens the sheet of the condition; a ring leaves it, like a siren. */
 .vetro-dial > .vetro-alarm {
@@ -25294,9 +25456,34 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .recovery-figure > svg { display: block; height: 286px; max-width: 100%; margin: 0 auto; }
 /* The body lets the card through, so the loaded muscles are the brightest thing on it. */
 .recovery-figure image { opacity: .8; }
+/* The scale of the load (23/12, Luca: «scala da accento a dettaglio, dove dettaglio è meno affaticato e accento più»): one
+   class for each step that RecoveryFigure counts, the last one the accent itself. The accent alone, more or less faint,
+   showed «troppa poca differenza». */
 .recovery-load { fill: var(--accent); }
+.recovery-load.is-load-0 { fill: var(--accent-2); }
+.recovery-load.is-load-1 { fill: color-mix(in oklab, var(--accent) 10%, var(--accent-2)); }
+.recovery-load.is-load-2 { fill: color-mix(in oklab, var(--accent) 20%, var(--accent-2)); }
+.recovery-load.is-load-3 { fill: color-mix(in oklab, var(--accent) 30%, var(--accent-2)); }
+.recovery-load.is-load-4 { fill: color-mix(in oklab, var(--accent) 40%, var(--accent-2)); }
+.recovery-load.is-load-5 { fill: color-mix(in oklab, var(--accent) 50%, var(--accent-2)); }
+.recovery-load.is-load-6 { fill: color-mix(in oklab, var(--accent) 60%, var(--accent-2)); }
+.recovery-load.is-load-7 { fill: color-mix(in oklab, var(--accent) 70%, var(--accent-2)); }
+.recovery-load.is-load-8 { fill: color-mix(in oklab, var(--accent) 80%, var(--accent-2)); }
+.recovery-load.is-load-9 { fill: color-mix(in oklab, var(--accent) 90%, var(--accent-2)); }
 .recovery-pain { fill: #fff; stroke: var(--danger); stroke-width: 6; }
-.recovery-injury { fill: var(--danger); }
+/* The white edge: a red dot was lost on a loaded muscle of a red or orange accent (Luca, 23/12). */
+.recovery-injury { fill: var(--danger); stroke: #fff; stroke-width: 3; }
+/* The radar on every dot, of a pain as of an injury (Luca, 23/12: «stile radar e o pulsazione»): two rings that leave the
+   dot one after the other. Still, and unseen, for who asked for less motion. */
+.recovery-ring { fill: none; stroke: #fff; stroke-width: 4; opacity: 0; pointer-events: none; transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .recovery-ring { animation: recovery-radar 1.8s cubic-bezier(.2, .6, .3, 1) infinite; }
+  .recovery-ring.is-late { animation-delay: .9s; }
+}
+@keyframes recovery-radar {
+  0% { transform: scale(1); opacity: .95; }
+  80%, 100% { transform: scale(2.7); opacity: 0; }
+}
 .today-dots.recovery-pager { position: static; justify-content: center; gap: 8px; margin-top: 8px; }
 .recovery-pager i { width: 6px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 35%, transparent); }
 .recovery-pager i.is-on { width: 16px; background: var(--accent); }

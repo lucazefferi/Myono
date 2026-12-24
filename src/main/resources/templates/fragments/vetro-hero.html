@@ -145,12 +145,15 @@
                  th:attr="viewBox='0 0 ' + ${w} + ' ' + ${h}, aria-label=#{musclemap.figureLabel(${side})}">
                 <image x="0" y="0" th:attr="href=${picture}, width=${w}, height=${h}"/>
                 <th:block th:each="shape : ${figure.shapes(view)}">
-                    <path class="recovery-load" th:attr="d=${shape.path()}, fill-opacity=${shape.opacity()}"/>
+                    <path th:class="'recovery-load is-load-' + ${shape.step()}" th:attr="d=${shape.path()}"/>
                     <path th:unless="${shape.dots().isEmpty()}" fill="url(#recoveryDots)" th:attr="d=${shape.dots()}"/>
                 </th:block>
                 <path th:each="zone : ${figure.hurting(view)}" fill="url(#recoveryHatch)" th:attr="d=${zone}"/>
-                <circle th:each="spot : ${figure.spots(view)}" r="13" th:class="${spot.injury()} ? 'recovery-injury' : 'recovery-pain'"
-                        th:attr="cx=${spot.x()}, cy=${spot.y()}"/>
+                <th:block th:each="spot : ${figure.spots(view)}">
+                    <circle class="recovery-ring" r="13" th:attr="cx=${spot.x()}, cy=${spot.y()}"/>
+                    <circle class="recovery-ring is-late" r="13" th:attr="cx=${spot.x()}, cy=${spot.y()}"/>
+                    <circle r="13" th:class="${spot.injury()} ? 'recovery-injury' : 'recovery-pain'" th:attr="cx=${spot.x()}, cy=${spot.y()}"/>
+                </th:block>
             </svg>
         </figure>
     </div>
@@ -161,7 +164,7 @@
     <div class="recovery-3d" role="img" data-recovery-open data-tappable
          th:attr="data-body=@{${figure.solid()}}, aria-label=#{recovery.solid.label}">
         <i th:each="load : ${figure.loads()}"
-           th:attr="data-muscle=${load.muscle().name()}, data-strength=${load.opacity()}, data-doms=${load.doms()}"></i>
+           th:attr="data-muscle=${load.muscle().name()}, data-accent=${figure.accentShare(load)}, data-doms=${load.doms()}"></i>
         <i th:each="zone : ${figure.hatched()}" th:attr="data-hatch=${zone.muscle().name()}, data-side=${zone.side().name()}"></i>
         <i th:each="sore : ${figure.sores()}"
            th:attr="data-spot=${sore.place().name()}, data-side=${sore.side().name()}, data-injury=${sore.injury()}"></i>
@@ -185,7 +188,7 @@
                           : #{recovery.ready(${when.formatInLanguage(row.ready(), 'EEE H:mm')})}">ready Thu 7:00</span>
                     <svg class="recovery-bar" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
                         <rect class="recovery-bar-track" width="100" height="4"/>
-                        <rect class="recovery-load" height="4" th:attr="width=${row.percent()}"/>
+                        <rect height="4" th:class="'recovery-load is-load-' + ${figure.step(row)}" th:attr="width=${row.percent()}"/>
                     </svg>
                 </li>
             </ul>

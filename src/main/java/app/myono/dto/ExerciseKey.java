@@ -1,5 +1,7 @@
 package app.myono.dto;
 
+import app.myono.model.ExerciseVariant;
+
 import java.util.Locale;
 
 /**
@@ -25,19 +27,36 @@ import java.util.Locale;
  * {@code C.UTF-8} o {@code en_US.UTF-8} abbassa le lettere accentate come Java, con il {@code C} puro no.
  * {@code AnExerciseIsItsCatalogueIdOrItsNameIT} lo prova con una «È».
  *
- * @param value {@code c:<id del catalogo>} o {@code n:<nome senza maiuscole>}
+ * <p>A variant is an exercise of its own (23/12, Luca: <i>«ogni esercizio ha uno storico diverso per le varianti»</i>): the
+ * key of «push down, variante braccio singolo» is not the one of the push down, so half the load on one arm does not bend
+ * the trend of the exercise. The variant comes first, up to the first «|», which a stored variant never holds
+ * ({@code ExerciseVariant}, and the columns' check of V302); the queries write the same string for the rows with a variant.
+ *
+ * @param value {@code c:<id del catalogo>} o {@code n:<nome senza maiuscole>}; with a variant,
+ *              {@code v:<variant in lower case>|} before it
  */
 public record ExerciseKey(String value) {
 
     private static final String CATALOGUE = "c:";
     private static final String NAME = "n:";
+    private static final String VARIANT = "v:";
 
-    /** La chiave di una riga di scheda o di seduta: il suo esercizio del catalogo, o il nome che porta. */
-    public static ExerciseKey ofLine(String catalogId, String name) {
-        if (catalogId != null) {
-            return new ExerciseKey(CATALOGUE + catalogId);
-        }
-        return new ExerciseKey(NAME + nameKey(name));
+    /**
+     * La chiave di una riga di scheda o di seduta: il suo esercizio del catalogo, o il nome che porta, e la variante in cui
+     * è fatta (null: l'esercizio com'è).
+     */
+    public static ExerciseKey ofLine(String catalogId, String name, String variant) {
+        String exercise = catalogId != null ? CATALOGUE + catalogId : NAME + nameKey(name);
+        String how = ExerciseVariant.key(variant);
+        return new ExerciseKey(how == null ? exercise : VARIANT + how + ExerciseVariant.SEPARATOR + exercise);
+    }
+
+    /**
+     * The slot a set is measured in against the athlete's best (23/12): one side at a time and both sides are two histories
+     * of the same exercise, and so are a set with a load and one without.
+     */
+    public static String slot(String key, boolean singleLimb, boolean loaded) {
+        return key + (singleLimb ? "|1" : "|2") + (loaded ? "kg" : "bw");
     }
 
     /** Il nome come lo confronta lo storico: senza spazi ai bordi e senza maiuscole, come {@code lower(trim(...))}. */
@@ -45,13 +64,24 @@ public record ExerciseKey(String value) {
         return name == null ? "" : name.strip().toLowerCase(Locale.ROOT);
     }
 
+    /** True when the key is of a variant: the queries look for it whole, not by catalogue id or by name. */
+    public boolean hasVariant() {
+        return value.startsWith(VARIANT);
+    }
+
     /** L'esercizio del catalogo, o null per un esercizio scritto a mano. */
     public String catalogId() {
-        return value.startsWith(CATALOGUE) ? value.substring(CATALOGUE.length()) : null;
+        String exercise = exercise();
+        return exercise.startsWith(CATALOGUE) ? exercise.substring(CATALOGUE.length()) : null;
     }
 
     /** Il nome senza maiuscole, o null per un esercizio del catalogo. */
     public String name() {
-        return value.startsWith(NAME) ? value.substring(NAME.length()) : null;
+        String exercise = exercise();
+        return exercise.startsWith(NAME) ? exercise.substring(NAME.length()) : null;
+    }
+
+    private String exercise() {
+        return hasVariant() ? value.substring(value.indexOf(ExerciseVariant.SEPARATOR) + 1) : value;
     }
 }

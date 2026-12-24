@@ -384,6 +384,7 @@ public class WorkoutSessionService {
                     set.getRestSeconds(), set.getRestUpToSeconds()));
             // One arm or one leg, as the schedule says (V282, 11/12): after the sets, so they follow the tick.
             exerciseLog.singleLimb(exercise.isSingleLimb());
+            exerciseLog.variant(exercise.getVariant());
             // The suggestion the last finished workout left ready: apply the increase now, mark the
             // exercise so the tracker draws the raise arrow, and leave it awaiting the athlete's
             // confirmation. Nothing is computed here - the verdict was worked out on finishing, so
@@ -689,7 +690,7 @@ public class WorkoutSessionService {
         Map<UUID, app.myono.dto.ExerciseKey> keys = new java.util.HashMap<>();
         Map<app.myono.dto.ExerciseKey, LoadProgression.Kit> kits = new java.util.HashMap<>();
         plan.getExercises().forEach(line -> {
-            app.myono.dto.ExerciseKey key = app.myono.dto.ExerciseKey.ofLine(line.getCatalogId(), line.getName());
+            app.myono.dto.ExerciseKey key = line.key();
             keys.put(line.getId(), key);
             kits.putIfAbsent(key, LoadProgression.kitOf(links.valid(line.getCatalogId())
                     .map(app.myono.dto.CatalogExercise::equipment).orElse(null), line.getName()));
@@ -1188,10 +1189,81 @@ public class WorkoutSessionService {
     /**
      * «Braccio singolo» / «Gamba singola», messa o tolta (10/12, Davide): con la casella ogni serie ha due spunte, una per
      * lato. Solo su un esercizio aperto: concluso o in una seduta chiusa non cambia più.
+     *
+     * <p>The schedule remembers it (23/12, Luca: «Scheda deve memorizzare braccio singolo e metterlo già di default alla
+     * prossima esecuzione»): a box that changes is written on the exercise of the schedule too, and the next «Esegui»
+     * starts from it. Only when it changes, because the form sends the box at every save; and not for an exercise swapped
+     * for today, which is not the one of the schedule.
      */
     @Transactional
     public void singleLimb(UUID userId, UUID sessionId, UUID exerciseLogId, boolean single) {
-        openExercise(userId, sessionId, exerciseLogId).ifPresent(exercise -> exercise.singleLimb(single));
+        openExercise(userId, sessionId, exerciseLogId).ifPresent(exercise -> {
+            if (exercise.isSingleLimb() == single) {
+                return;
+            }
+            exercise.singleLimb(single);
+            UUID planId = exercise.getSession().getPlanId();
+            if (planId == null || exercise.getPlanExerciseId() == null || exercise.getReplacedFrom() != null) {
+                return;
+            }
+            plans.findByIdAndUserId(planId, userId)
+                    .flatMap(plan -> plan.exercise(exercise.getPlanExerciseId()))
+                    .ifPresent(line -> line.singleLimb(single));
+        });
+    }
+
+    /** How many variants of one exercise a card offers as chips, and how many rows are read to find them. */
+    static final int VARIANT_CHIPS = 6;
+    private static final int VARIANTS_READ = 200;
+
+    /**
+     * The variants the athlete already used for each exercise of this workout, the most recent first, without the one the
+     * exercise has now: the chips of «Imposta una variante». By exercise of the workout; one without any is not there.
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, List<String>> variantsUsed(UUID userId, UUID sessionId) {
+        return sessions.findByIdAndUserId(sessionId, userId).map(session -> {
+            Map<app.myono.dto.ExerciseKey, List<String>> byExercise = new java.util.HashMap<>();
+            for (app.myono.dto.UsedVariant used : sessions.variantsUsed(userId, PageRequest.of(0, VARIANTS_READ))) {
+                List<String> names = byExercise.computeIfAbsent(used.exercise(), key -> new ArrayList<>());
+                String how = app.myono.model.ExerciseVariant.key(used.variant());
+                if (names.size() < VARIANT_CHIPS
+                        && names.stream().noneMatch(name -> app.myono.model.ExerciseVariant.key(name).equals(how))) {
+                    names.add(used.variant());
+                }
+            }
+            Map<UUID, List<String>> chips = new java.util.HashMap<>();
+            for (WorkoutExerciseLog exercise : session.getExercises()) {
+                String now = app.myono.model.ExerciseVariant.key(exercise.getVariant());
+                List<String> names = byExercise
+                        .getOrDefault(app.myono.dto.ExerciseKey.ofLine(exercise.getCatalogId(), exercise.getExerciseName(), null),
+                                List.of())
+                        .stream().filter(name -> !app.myono.model.ExerciseVariant.key(name).equals(now)).toList();
+                if (!names.isEmpty()) {
+                    chips.put(exercise.getId(), names);
+                }
+            }
+            return Map.copyOf(chips);
+        }).orElseGet(Map::of);
+    }
+
+    /**
+     * «Imposta una variante» (23/12, Luca: «ogni esercizio ha uno storico diverso per le varianti»): the free text the
+     * exercise is done in today, or none. Only on an open exercise. The schedule remembers it like «Braccio singolo», so
+     * the next «Esegui» starts from it; not for an exercise swapped for today, which is not the one of the schedule.
+     */
+    @Transactional
+    public void variant(UUID userId, UUID sessionId, UUID exerciseLogId, String typed) {
+        openExercise(userId, sessionId, exerciseLogId).ifPresent(exercise -> {
+            exercise.variant(typed);
+            UUID planId = exercise.getSession().getPlanId();
+            if (planId == null || exercise.getPlanExerciseId() == null || exercise.getReplacedFrom() != null) {
+                return;
+            }
+            plans.findByIdAndUserId(planId, userId)
+                    .flatMap(plan -> plan.exercise(exercise.getPlanExerciseId()))
+                    .ifPresent(line -> line.variant(exercise.getVariant()));
+        });
     }
 
     /**
@@ -1306,13 +1378,13 @@ public class WorkoutSessionService {
         java.time.ZoneId zone = clock.zoneOf(userId);
         List<app.myono.dto.PlanExerciseView> voci = plan.exercises();
         List<app.myono.dto.ExerciseLoadPoint> punti = exerciseHistory.points(userId,
-                voci.stream().map(voce -> app.myono.dto.ExerciseKey.ofLine(voce.catalogId(), voce.name())).toList(),
+                voci.stream().map(app.myono.dto.PlanExerciseView::key).toList(),
                 TREND_ROWS);
 
         Map<UUID, LoadTrendView> trends = new java.util.HashMap<>();
         for (app.myono.dto.PlanExerciseView voce : voci) {
             List<app.myono.dto.ExerciseLoadPoint> suoi =
-                    ofTheExercise(punti, app.myono.dto.ExerciseKey.ofLine(voce.catalogId(), voce.name()));
+                    ofTheExercise(punti, voce.key());
             if (suoi.isEmpty()) {
                 continue;
             }
@@ -1326,7 +1398,7 @@ public class WorkoutSessionService {
 
     /** Quale esercizio è una riga di seduta: un'alternativa scelta per oggi è il suo nome. */
     private static app.myono.dto.ExerciseKey keyOf(WorkoutExerciseLog exercise) {
-        return app.myono.dto.ExerciseKey.ofLine(exercise.getCatalogId(), exercise.getExerciseName());
+        return exercise.key();
     }
 
     /** I punti di un esercizio, uno per seduta: due righe della stessa seduta sono un punto, il più alto. */
@@ -1355,9 +1427,8 @@ public class WorkoutSessionService {
                 .flatMap(plan -> plan.getExercises().stream()
                         .filter(exercise -> exercise.getId().equals(planExerciseId))
                         .findFirst())
-                .map(exercise -> conStorico(userId,
-                        app.myono.dto.ExerciseKey.ofLine(exercise.getCatalogId(), exercise.getName()),
-                        exercise.getName()));
+                .map(exercise -> conStorico(userId, exercise.key(),
+                        app.myono.model.ExerciseVariant.named(exercise.getName(), exercise.getVariant())));
     }
 
     /**
@@ -1376,7 +1447,8 @@ public class WorkoutSessionService {
     public Optional<LoadTrendView> loadTrend(UUID userId, UUID sessionId, UUID exerciseLogId) {
         return sessions.findByIdAndUserId(sessionId, userId)
                 .flatMap(session -> session.exercise(exerciseLogId))
-                .map(exercise -> conStorico(userId, keyOf(exercise), exercise.getExerciseName()));
+                .map(exercise -> conStorico(userId, keyOf(exercise),
+                        app.myono.model.ExerciseVariant.named(exercise.getExerciseName(), exercise.getVariant())));
     }
 
     /**
@@ -1579,8 +1651,7 @@ public class WorkoutSessionService {
                         .filter(session -> !session.usesBlocks())
                         .map(session -> new Done(coach.sessionContext(session), session.getExercises().stream()
                                 .filter(exercise -> !exercise.isLeftOut())
-                                .map(exercise -> app.myono.dto.ExerciseKey.ofLine(exercise.getCatalogId(),
-                                        exercise.getExerciseName()))
+                                .map(WorkoutExerciseLog::key)
                                 .distinct().toList()))
                         .orElse(null));
         if (done == null) {
@@ -1902,7 +1973,7 @@ public class WorkoutSessionService {
             Map<UUID, app.myono.dto.ExerciseKey> esercizi = new java.util.HashMap<>();
             Map<app.myono.dto.ExerciseKey, LoadProgression.Kit> attrezzi = new java.util.HashMap<>();
             plan.getExercises().forEach(line -> {
-                app.myono.dto.ExerciseKey key = app.myono.dto.ExerciseKey.ofLine(line.getCatalogId(), line.getName());
+                app.myono.dto.ExerciseKey key = line.key();
                 esercizi.put(line.getId(), key);
                 attrezzi.putIfAbsent(key, LoadProgression.kitOf(links.valid(line.getCatalogId())
                         .map(app.myono.dto.CatalogExercise::equipment).orElse(null), line.getName()));
@@ -1966,8 +2037,7 @@ public class WorkoutSessionService {
             if (!exercise.countsForThePlan() || exercise.isLeftOut()) {
                 continue;
             }
-            app.myono.dto.ExerciseKey key =
-                    app.myono.dto.ExerciseKey.ofLine(exercise.getCatalogId(), exercise.getExerciseName());
+            app.myono.dto.ExerciseKey key = exercise.key();
             if (!esercizi.contains(key)) {
                 continue;
             }
@@ -2629,7 +2699,7 @@ public class WorkoutSessionService {
             Map<UUID, List<app.myono.dto.PastSwapOffer.Option>> past =
                     pastSwapOptions(userId, session.getPlanId(), asking.keySet());
             asking.forEach((planExerciseId, exercise) -> {
-                String today = app.myono.dto.ExerciseKey.ofLine(exercise.getCatalogId(), exercise.getExerciseName()).value();
+                String today = app.myono.dto.ExerciseKey.ofLine(exercise.getCatalogId(), exercise.getExerciseName(), null).value();
                 List<app.myono.dto.PastSwapOffer.Option> mine = past.getOrDefault(planExerciseId, List.of()).stream()
                         .filter(option -> !option.key().equals(today)).toList();
                 if (!mine.isEmpty()) {
@@ -2655,7 +2725,7 @@ public class WorkoutSessionService {
         Map<UUID, Map<String, app.myono.dto.PastSwapOffer.Option>> found = new java.util.LinkedHashMap<>();
         for (List<app.myono.dto.PastSwapSet> row : byRow.values()) {
             app.myono.dto.PastSwapSet first = row.get(0);
-            String key = app.myono.dto.ExerciseKey.ofLine(first.catalogId(), first.exerciseName()).value();
+            String key = app.myono.dto.ExerciseKey.ofLine(first.catalogId(), first.exerciseName(), null).value();
             Map<String, app.myono.dto.PastSwapOffer.Option> mine =
                     found.computeIfAbsent(first.planExerciseId(), voice -> new java.util.LinkedHashMap<>());
             if (mine.containsKey(key)) {
@@ -2854,7 +2924,7 @@ public class WorkoutSessionService {
         if (exercise.getSets().stream().anyMatch(set -> set.getPlannedWeightKg() != null)) {
             return null;
         }
-        app.myono.dto.ExerciseKey key = app.myono.dto.ExerciseKey.ofLine(exercise.getCatalogId(), exercise.getExerciseName());
+        app.myono.dto.ExerciseKey key = exercise.key();
         Instant before = exercise.getSession() == null ? null : exercise.getSession().getStartedAt();
         return latest(exerciseHistory.points(userId, List.of(key), TREND_ROWS), key, before);
     }
@@ -2876,11 +2946,10 @@ public class WorkoutSessionService {
     private Map<UUID, BigDecimal> lastLoads(UUID userId, List<app.myono.dto.WorkoutExerciseLogView> exercises,
             Instant before) {
         List<app.myono.dto.ExerciseLoadPoint> points = exerciseHistory.points(userId, exercises.stream()
-                .map(exercise -> app.myono.dto.ExerciseKey.ofLine(exercise.catalogId(), exercise.exerciseName()))
-                .toList(), TREND_ROWS);
+                .map(app.myono.dto.WorkoutExerciseLogView::key).toList(), TREND_ROWS);
         Map<UUID, BigDecimal> last = new java.util.HashMap<>();
         for (app.myono.dto.WorkoutExerciseLogView exercise : exercises) {
-            BigDecimal kg = latest(points, app.myono.dto.ExerciseKey.ofLine(exercise.catalogId(), exercise.exerciseName()),
+            BigDecimal kg = latest(points, exercise.key(),
                     before);
             if (kg != null) {
                 last.put(exercise.id(), kg);
@@ -3069,7 +3138,7 @@ public class WorkoutSessionService {
                 exercise.isLeftOut(), exercise.getReplacedFrom(),
                 exercise.offersToKeep(), exercise.isKeptInPlan(), exercise.getCatalogId(),
                 exercise.getPlanExerciseId(), exercise.getPainEased(), exercise.isConcluded(), exercise.isSingleLimb(),
-                exercise.isNoteKept());
+                exercise.isNoteKept(), exercise.getVariant());
     }
 
     /**

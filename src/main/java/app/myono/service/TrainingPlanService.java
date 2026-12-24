@@ -1513,11 +1513,12 @@ public class TrainingPlanService {
             if (!fresh) {
                 item = plan.exercise(id).orElseThrow();
                 String before = item.getName();
-                app.myono.dto.ExerciseKey was = app.myono.dto.ExerciseKey.ofLine(item.getCatalogId(), before);
+                app.myono.dto.ExerciseKey was = item.key();
                 item.update(exerciseName(row.getName()), clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES));
                 links.follow(item, before, row.getCatalogId(), userId);
-                if (!app.myono.dto.ExerciseKey.ofLine(item.getCatalogId(), item.getName()).equals(was)) {
+                if (!item.key().equals(was)) {
                     item.setCoachRaiseStep(null);
+                    item.variant(null);
                 }
             } else {
                 item = addNamed(plan, userId, row.getName(), clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES),
@@ -1689,13 +1690,14 @@ public class TrainingPlanService {
             TrainingPlanExercise item = plan.exercise(row.getId()).orElse(null);
             if (item != null) {
                 String before = item.getName();
-                app.myono.dto.ExerciseKey was = app.myono.dto.ExerciseKey.ofLine(item.getCatalogId(), before);
+                app.myono.dto.ExerciseKey was = item.key();
                 item.update(exerciseName(row.getName()), clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES));
                 links.follow(item, before, row.getCatalogId(), userId);
                 renamed |= !item.getName().equals(before) | chooseMuscle(item, row);
-                if (!app.myono.dto.ExerciseKey.ofLine(item.getCatalogId(), item.getName()).equals(was)) {
-                    // Un altro esercizio sulla stessa riga: il consiglio di salire era di quello di prima.
+                if (!item.key().equals(was)) {
+                    // Un altro esercizio sulla stessa riga: il consiglio di salire e la variante erano di quello di prima.
                     item.setCoachRaiseStep(null);
+                    item.variant(null);
                 }
                 if (row.getSets() == null) {
                     continue;
@@ -1735,9 +1737,7 @@ public class TrainingPlanService {
      */
     private void loadsOfLastTime(UUID userId, TrainingPlanExercise exercise,
             Map<app.myono.dto.ExerciseKey, List<BigDecimal>> read) {
-        List<BigDecimal> last = read.computeIfAbsent(
-                app.myono.dto.ExerciseKey.ofLine(exercise.getCatalogId(), exercise.getName()),
-                key -> history.lastLoads(userId, key));
+        List<BigDecimal> last = read.computeIfAbsent(exercise.key(), key -> history.lastLoads(userId, key));
         for (int i = 0; i < exercise.getSets().size() && i < last.size(); i++) {
             app.myono.model.TrainingPlanSet set = exercise.getSets().get(i);
             if (set.getWeightKg() == null) {
@@ -1905,7 +1905,7 @@ public class TrainingPlanService {
                         .map(set -> new PlanSetView(set.getId(), set.getPosition(), set.getReps(),
                                 set.getWeightKg(), set.getRestSeconds(), set.getRestUpToSeconds()))
                         .toList(), exercise.getCatalogId(), exercise.getMuscle(), exercise.isSingleLimb(),
-                exercise.getEffort());
+                exercise.getEffort(), exercise.getVariant());
     }
 
     /**

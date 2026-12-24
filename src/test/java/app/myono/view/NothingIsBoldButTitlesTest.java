@@ -56,7 +56,7 @@ class NothingIsBoldButTitlesTest {
             // La parola di un bottone (19/12, Luca: «le scritte in bianco così piccole dentro tutti i bottoni si leggono
             // male»): il comando è la sola cosa sul bottone, e si legge al secondo peso.
             ".btn", ".agenda-command", ".plan-new",
-            ".live-run-title", ".live-iv-notice-title",
+            ".live-run-title", ".live-iv-notice-title", ".notices-pop-title",
             // Gli avvisi importanti (02/11, Luca: «Va bene grassetto su avvisi importanti»): i compromessi sotto l'anteprima di
             // «Riorganizza» e la domanda sulle due sedute nello stesso giorno.
             ".adapt-card .adapt-compromises li, .replan-doubles p",

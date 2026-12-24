@@ -19,16 +19,37 @@ import java.util.UUID;
  * @param concluded   concluso (21/10; dal 24/10 dalla spunta dell'ultima serie): la carta si legge e non si scrive
  * @param singleLimb  «Braccio singolo» / «Gamba singola» spuntata (V280, 10/12): due spunte per serie, ripetizioni per lato
  * @param noteKept    «Memorizza appunto» spuntata (V280): la nota torna nelle prossime sedute della scheda
+ * @param variant     the variant it is done in (V302, 23/12), or null: read under the name, and a history of its own
  */
 public record WorkoutExerciseLogView(UUID id, String exerciseName, String note,
         boolean addedDuringSession,
         java.math.BigDecimal coachRaiseStepKg, boolean coachRaisePending,
         List<WorkoutSetLogView> sets, boolean leftOut, String replacedFrom,
         boolean offersToKeep, boolean keepInPlan, String catalogId, UUID planExerciseId, Boolean painEased,
-        boolean concluded, boolean singleLimb, boolean noteKept) {
+        boolean concluded, boolean singleLimb, boolean noteKept, String variant) {
     /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
     public WorkoutExerciseLogView {
         sets = sets == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(sets));
+    }
+
+    /** Without a variant: the views built before V302, in the tests. */
+    public WorkoutExerciseLogView(UUID id, String exerciseName, String note, boolean addedDuringSession,
+            java.math.BigDecimal coachRaiseStepKg, boolean coachRaisePending, List<WorkoutSetLogView> sets,
+            boolean leftOut, String replacedFrom, boolean offersToKeep, boolean keepInPlan, String catalogId,
+            UUID planExerciseId, Boolean painEased, boolean concluded, boolean singleLimb, boolean noteKept) {
+        this(id, exerciseName, note, addedDuringSession, coachRaiseStepKg, coachRaisePending, sets, leftOut,
+                replacedFrom, offersToKeep, keepInPlan, catalogId, planExerciseId, painEased, concluded, singleLimb,
+                noteKept, null);
+    }
+
+    /** Which exercise it is for the history: the key of the records ({@link ExerciseKey}). */
+    public ExerciseKey key() {
+        return ExerciseKey.ofLine(catalogId, exerciseName, variant);
+    }
+
+    /** The name with its variant in one line, where there is no room for two; the name alone without one. */
+    public String named() {
+        return app.myono.model.ExerciseVariant.named(exerciseName, variant);
     }
 
     /** Both arms or both legs together: views built before V280, in the tests. */

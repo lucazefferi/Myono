@@ -70,9 +70,9 @@ class TheTrackerTakesAFingerTest {
         // accanto, fianco compreso.
         assertThat(tick).anyMatch(r -> r.contains("height: 52px") && r.contains("align-self: start"));
         // The rows of the workout are pills since 21/12 (the mock B): boxes of 48 and a round tick as tall as them.
-        String pill = ".session-exercise .session-grid-kg:not(.session-grid-sides) > .plan-tick {";
+        String pill = ".session-exercise .session-grid-kg > .plan-tick {";
         assertThat(tick).anyMatch(r -> r.startsWith(pill) && r.contains("height: 48px"));
-        assertThat(sheet).contains(".session-exercise .session-grid-kg:not(.session-grid-sides) input.session-box { height: 48px;");
+        assertThat(sheet).contains(".session-exercise .session-grid-kg input.session-box { height: 48px;");
         for (String rule : tick) {
             if (rule.startsWith(pill)) {
                 continue;
