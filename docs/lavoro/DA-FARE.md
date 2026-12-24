@@ -5417,7 +5417,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§114** | «Nuovo piano»: prima le schede di Myono, poi i mesi | la specifica è in `SCHEDE-PRIMA-DEL-PIANO.md`: schede scritte in sottofondo e modificabili prima dei mesi, «Sì» senza modello, tre difetti trovati, sei lotti | la lettura di Luca; le sei decisioni sono prese (29/11) | **specifica scritta il 29/11, da approvare; il lotto 1 è fatto (29/11)** |
 | **§115** | Il dolore calibrato | un dolore senza risposta scende in 3 giorni e si chiude in 7; in palestra da 6 escono solo i pesanti e il carico assiale, da 3 a 5 il 20%; un infortunio limita per i giorni della sua natura (7-90, dal giorno dell'infortunio); le cautele una volta; i DOMS una voce loro che scende di un punto al giorno (1-2 niente, 3-4 il 5%, 5 il 10%); la condizione con cui si convive | il caso vero di Roberto; Davide sulla tabella degli infortuni | fatto (30/11): restano i bottoni dei DOMS in chat e il comando «ci convivo» sulla pagina degli infortuni |
 | **§125** | «Piano» dice che la settimana è vuota quando non lo è | «Non hai ancora programmato niente per questa settimana» compare anche con sedute messe a mano: guarda gli obiettivi a settimana, non le sedute | nessuno | in lista (Luca, 23/12: *«spingi poi risolviamo dopo»*) |
-| **§126** | La sagoma in 3D, che si gira col dito | un modello del corpo diviso negli stessi gruppi muscolari, una libreria WebGL servita da `/js`, la sagoma di oggi dove il 3D non va | trovare un modello con la licenza giusta; Luca per il mock | in lista (Luca, 23/12: *«lo facciamo dopo»*) |
+| **§126** | La sagoma in 3D, che si gira col dito | niente: fatta il 23/12 e tolta il 24/12 (Luca: *«fa schifo»*), al suo posto la sagoma anatomica | nessuno | chiusa (DECISIONI 2026-12-24 (8)) |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
@@ -6051,25 +6051,10 @@ sono ma manca l'obiettivo si invita a dichiararlo, senza dire che la settimana �
 
 ---
 
-## 126. La sagoma della Home in 3D, che si gira col dito — *in lista (Luca, 23/12)*
+## 126. La sagoma della Home in 3D, che si gira col dito — *fatta il 23/12 e tolta il 24/12*
 
-**Cosa vuole Luca.** 22/12: *«E se volessi che la silouette in home fosse un modello 3d ruotabile col tocco?»*; 23/12: *«lo facciamo
-dopo»*. Oggi la sagoma del recupero (DECISIONI 2026-12-22 (3)) è un disegno, di fronte e di spalle, e si passa dall'uno all'altro scorrendo.
-
-**Cosa serve.**
-- **Un modello del corpo**, uomo e donna, diviso negli stessi gruppi muscolari della sagoma, con una licenza che permette l'uso
-  commerciale. È il pezzo che manca, e quello che decide i tempi: i modelli anatomici belli spesso non sono divisi così, o non si
-  possono usare in un'app a pagamento.
-- **Una libreria WebGL** servita da `/js`: la regola sugli script accetta solo i nostri, e non c'è un passo di compilazione. Si carica
-  dopo la Home, mai prima, perché pesa più di tutto lo script di adesso.
-- **Il gesto.** Scorrere in orizzontale oggi cambia parte della Home, e dentro alla sagoma passa da davanti a dietro: girare il modello
-  col dito deve vincere solo sopra alla sagoma, come fa già il carosello.
-- **La sagoma di oggi resta** dove WebGL non c'è, con «riduci movimento» e per chi usa un lettore di schermo.
-- **Uguale su iPhone e Android**, e la batteria: il modello si disegna quando si tocca, non di continuo.
-
-**Primo passo**: cercare il modello, poi un mock con quello vero, girato col dito su un telefono, prima di scrivere altro.
-
-**Se non si fa.** La sagoma resta com'è: di fronte e di spalle, con il carosello.
+Fatta il 23/12 (DECISIONI 2026-12-23 (12)) e tolta il giorno dopo da Luca: *«Togli il modello 3d che fa schifo, sostituiscilo con la
+silouette dettagliata»*. Al suo posto c'è la sagoma anatomica (DECISIONI 2026-12-24 (8)). Non resta niente da fare.
 
 ## 127. «Il tuo resoconto»: settimanale, mensile e annuale — *deciso il 24/12 (Luca), da avviare*
 

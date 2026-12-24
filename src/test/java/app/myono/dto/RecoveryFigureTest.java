@@ -27,8 +27,8 @@ class RecoveryFigureTest {
     void theRightShoulderIsOnTheRightSide() {
         RecoveryFigure figure = hurting(new RecoveryFigure.Sore(BodyPlace.SHOULDER, Side.RIGHT, 3, false));
 
-        assertThat(figure.spots("front")).hasSize(1).allMatch(spot -> spot.x() < figure.width("front") / 2);
-        assertThat(figure.spots("back")).hasSize(1).allMatch(spot -> spot.x() > figure.width("back") / 2);
+        assertThat(figure.spots("front")).hasSize(1).allMatch(spot -> spot.x() < figure.width("front", false) / 2);
+        assertThat(figure.spots("back")).hasSize(1).allMatch(spot -> spot.x() > figure.width("back", false) / 2);
     }
 
     @Test
@@ -36,7 +36,7 @@ class RecoveryFigureTest {
     void withoutASide() {
         assertThat(hurting(new RecoveryFigure.Sore(BodyPlace.KNEE, Side.NONE, 2, false)).spots("front")).hasSize(2);
         RecoveryFigure back = hurting(new RecoveryFigure.Sore(BodyPlace.LOWER_BACK, Side.NONE, 2, false));
-        assertThat(back.spots("back")).extracting(RecoveryFigure.Spot::x).containsExactly(back.width("back") / 2);
+        assertThat(back.spots("back")).extracting(RecoveryFigure.Spot::x).containsExactly(back.width("back", false) / 2);
         assertThat(back.spots("front")).as("da davanti la schiena non si vede").isEmpty();
     }
 
@@ -47,12 +47,12 @@ class RecoveryFigureTest {
             RecoveryFigure left = hurting(new RecoveryFigure.Sore(BodyPlace.CALF, Side.LEFT, injury ? 0 : 4, injury));
             RecoveryFigure both = hurting(new RecoveryFigure.Sore(BodyPlace.CALF, Side.BOTH, injury ? 0 : 4, injury));
 
-            assertThat(left.hurting("back")).hasSize(1);
-            List<Double> starts = java.util.regex.Pattern.compile("M\\s*([\\d.]+)").matcher(left.hurting("back").get(0)).results()
+            assertThat(left.hurting("back", false)).hasSize(1);
+            List<Double> starts = java.util.regex.Pattern.compile("M\\s*([\\d.]+)").matcher(left.hurting("back", false).get(0)).results()
                     .map(piece -> Double.valueOf(piece.group(1))).toList();
-            assertThat(starts).as("da dietro la sinistra è a sinistra").isNotEmpty().allMatch(x -> x < left.width("back") / 2.0);
-            assertThat(both.hurting("back").get(0).length()).isGreaterThan(left.hurting("back").get(0).length());
-            assertThat(both.hurting("front")).as("il polpaccio si vede anche di fronte").hasSize(1);
+            assertThat(starts).as("da dietro la sinistra è a sinistra").isNotEmpty().allMatch(x -> x < left.width("back", false) / 2.0);
+            assertThat(both.hurting("back", false).get(0).length()).isGreaterThan(left.hurting("back", false).get(0).length());
+            assertThat(both.hurting("front", false)).as("il polpaccio si vede anche di fronte").hasSize(1);
         }
     }
 
@@ -61,20 +61,20 @@ class RecoveryFigureTest {
     void aMuscleIsHatchedOnce() {
         RecoveryFigure figure = hurting(new RecoveryFigure.Sore(BodyPlace.CALF, Side.LEFT, 0, true),
                 new RecoveryFigure.Sore(BodyPlace.CALF, Side.BOTH, 4, false));
-        assertThat(figure.hurting("back")).isEqualTo(
-                hurting(new RecoveryFigure.Sore(BodyPlace.CALF, Side.BOTH, 4, false)).hurting("back")).hasSize(1);
+        assertThat(figure.hurting("back", false)).isEqualTo(
+                hurting(new RecoveryFigure.Sore(BodyPlace.CALF, Side.BOTH, 4, false)).hurting("back", false)).hasSize(1);
         // The outer band of the leg is of the calves and of the tibialis, the muscle of an ankle.
         RecoveryFigure.Sore ankle = new RecoveryFigure.Sore(BodyPlace.ANKLE_FOOT, Side.LEFT, 0, true);
         RecoveryFigure.Sore calf = new RecoveryFigure.Sore(BodyPlace.CALF, Side.LEFT, 4, false);
-        assertThat(hurting(ankle, calf).hurting("front")).isEqualTo(hurting(calf).hurting("front")).hasSize(1);
-        assertThat(hurting(ankle).hurting("front")).hasSize(1);
+        assertThat(hurting(ankle, calf).hurting("front", false)).isEqualTo(hurting(calf).hurting("front", false)).hasSize(1);
+        assertThat(hurting(ankle).hurting("front", false)).hasSize(1);
 
         // The acromioclavicular dislocation of 23/12: Luca put the dot on the collarbone, and wants the deltoid clean.
         RecoveryFigure collarbone = hurting(new RecoveryFigure.Sore(BodyPlace.COLLARBONE, Side.RIGHT, 0, true));
         RecoveryFigure shoulder = hurting(new RecoveryFigure.Sore(BodyPlace.SHOULDER, Side.RIGHT, 0, true));
         for (String view : List.of("front", "back")) {
-            int middle = collarbone.width(view) / 2;
-            assertThat(collarbone.hurting(view)).as("niente righe sul deltoide, " + view).isEmpty();
+            int middle = collarbone.width(view, false) / 2;
+            assertThat(collarbone.hurting(view, false)).as("niente righe sul deltoide, " + view).isEmpty();
             assertThat(collarbone.spots(view)).singleElement().satisfies(dot -> {
                 assertThat(Math.abs(dot.x() - middle)).isLessThan(Math.abs(shoulder.spots(view).get(0).x() - middle));
                 assertThat(dot.y()).isLessThan(shoulder.spots(view).get(0).y());
@@ -83,7 +83,7 @@ class RecoveryFigureTest {
         }
 
         RecoveryFigure knee = hurting(new RecoveryFigure.Sore(BodyPlace.KNEE, Side.RIGHT, 4, false));
-        assertThat(knee.hurting("front")).isEmpty();
+        assertThat(knee.hurting("front", false)).isEmpty();
         assertThat(knee.spots("front")).hasSize(1);
     }
 
@@ -94,14 +94,14 @@ class RecoveryFigureTest {
         String quiet = dots(calves);
         String left = dots(calves, new RecoveryFigure.Sore(BodyPlace.CALF, Side.LEFT, 4, false));
 
-        assertThat(quiet).isEqualTo(hurting(new RecoveryFigure.Sore(BodyPlace.CALF, Side.BOTH, 4, false)).hurting("back").get(0));
-        assertThat(left).isEqualTo(hurting(new RecoveryFigure.Sore(BodyPlace.CALF, Side.RIGHT, 4, false)).hurting("back").get(0));
+        assertThat(quiet).isEqualTo(hurting(new RecoveryFigure.Sore(BodyPlace.CALF, Side.BOTH, 4, false)).hurting("back", false).get(0));
+        assertThat(left).isEqualTo(hurting(new RecoveryFigure.Sore(BodyPlace.CALF, Side.RIGHT, 4, false)).hurting("back", false).get(0));
         assertThat(dots(calves, new RecoveryFigure.Sore(BodyPlace.CALF, Side.BOTH, 4, false))).isEmpty();
         assertThat(dots(new RecoveryFigure.Load(Muscle.CALVES, 1, calves.ready(), false))).as("senza DOMS").isEmpty();
     }
 
     private static String dots(RecoveryFigure.Load load, RecoveryFigure.Sore... sores) {
-        return new RecoveryFigure(false, List.of(load), List.of(sores)).shapes("back").get(0).dots();
+        return new RecoveryFigure(false, List.of(load), List.of(sores)).shapes("back", false).get(0).dots();
     }
 
     @Test
@@ -124,7 +124,7 @@ class RecoveryFigureTest {
         assertThat(fresh.step(shoulders)).as("il più carico è l'accento, anche sotto il pieno").isEqualTo(RecoveryFigure.STEPS);
         assertThat(fresh.step(chest)).isEqualTo(5);
         assertThat(fresh.step(calves)).as("il meno carico è il dettaglio").isZero();
-        assertThat(fresh.shapes("front")).extracting(RecoveryFigure.Shape::step).containsExactly(10, 5, 0);
+        assertThat(fresh.shapes("front", false)).extracting(RecoveryFigure.Shape::step).containsExactly(10, 5, 0);
 
         RecoveryFigure.Load almost = new RecoveryFigure.Load(Muscle.CHEST, .1, ready, false);
         assertThat(new RecoveryFigure(false, List.of(almost), List.of()).step(almost))
@@ -158,12 +158,57 @@ class RecoveryFigureTest {
                 }
                 assertThat(spots).as(place + " " + female).isPositive();
                 for (String view : List.of("front", "back")) {
-                    assertThat(figure.spots(view)).allMatch(spot -> spot.x() > 0 && spot.x() < figure.width(view)
-                            && spot.y() > 0 && spot.y() < figure.height(view));
+                    assertThat(figure.spots(view)).allMatch(spot -> spot.x() > 0 && spot.x() < figure.width(view, false)
+                            && spot.y() > 0 && spot.y() < figure.height(view, false));
                 }
             }
         }
         assertThat(RecoveryFigure.of(Set.of(BodyArea.QUADS))).containsExactly(Muscle.QUADRICEPS);
+    }
+
+    /** Luca, 24/12: «sostituiscilo con la silouette dettagliata [...] quella più anatomica». */
+    @Test
+    @DisplayName("sul disegno anatomico: gli stessi gruppi con lo stesso passo, le righe dal lato giusto, e ogni pallino portato dentro il corpo")
+    void theAnatomicalDrawingTakesTheSameMarks() {
+        RecoveryFigure.Load calves = new RecoveryFigure.Load(Muscle.CALVES, .8, Instant.parse("2026-09-28T05:00:00Z"), true);
+        for (boolean female : new boolean[] {true, false}) {
+            RecoveryFigure figure = new RecoveryFigure(female, List.of(calves),
+                    List.of(new RecoveryFigure.Sore(BodyPlace.CALF, Side.LEFT, 4, false)));
+            for (String view : List.of("front", "back")) {
+                assertThat(figure.image(view, true)).endsWith("-striato.png");
+                assertThat(figure.fibres(view)).endsWith("-fibre.png");
+                assertThat(figure.image(view, false)).endsWith("-piatta.png");
+                assertThat(figure.shapes(view, true)).extracting(RecoveryFigure.Shape::step)
+                        .isEqualTo(figure.shapes(view, false).stream().map(RecoveryFigure.Shape::step).toList()).hasSize(1);
+                assertThat(figure.shapes(view, true).get(0).path()).as("il suo disegno, non quello piatto")
+                        .isNotEqualTo(figure.shapes(view, false).get(0).path());
+                double middle = figure.width(view, true) / 2.0;
+                List<Double> starts = java.util.regex.Pattern.compile("M\\s*([\\d.]+)").matcher(figure.hurting(view, true).get(0)).results()
+                        .map(match -> Double.parseDouble(match.group(1))).toList();
+                assertThat(starts).as("la sinistra dell'atleta: a sinistra da dietro, a destra di fronte").isNotEmpty()
+                        .allMatch(x -> "back".equals(view) ? x < middle : x > middle);
+                assertThat(figure.shapes(view, true).get(0).dots()).as("i DOMS solo dal lato che non fa male").isNotEmpty()
+                        .isNotEqualTo(figure.shapes(view, true).get(0).path());
+            }
+        }
+        for (BodyPlace place : BodyPlace.values()) {
+            for (boolean female : new boolean[] {true, false}) {
+                RecoveryFigure figure = new RecoveryFigure(female, List.of(), List.of(new RecoveryFigure.Sore(place, Side.NONE, 2, false)));
+                for (String view : List.of("front", "back")) {
+                    assertThat(figure.carried(view, false)).as("sulla piatta i posti sono già i suoi").isNull();
+                    java.util.regex.Matcher carried = java.util.regex.Pattern.compile("translate\\((-?[\\d.]+) 0\\) scale\\(([\\d.]+)\\)")
+                            .matcher(figure.carried(view, true));
+                    assertThat(carried.matches()).isTrue();
+                    double moved = Double.parseDouble(carried.group(1));
+                    double taller = Double.parseDouble(carried.group(2));
+                    assertThat(taller).isCloseTo(figure.height(view, true) / (double) figure.height(view, false), org.assertj.core.data.Offset.offset(.001));
+                    assertThat(moved + taller * (figure.width(view, false) / 2)).as("il mezzo resta il mezzo")
+                            .isCloseTo(figure.width(view, true) / 2.0, org.assertj.core.data.Offset.offset(.1));
+                    assertThat(figure.spots(view)).as(place + " " + view).allMatch(spot -> moved + taller * spot.x() > 0
+                            && moved + taller * spot.x() < figure.width(view, true) && taller * spot.y() < figure.height(view, true));
+                }
+            }
+        }
     }
 
     @Test
@@ -174,8 +219,8 @@ class RecoveryFigureTest {
         RecoveryFigure chest = hurting(new RecoveryFigure.Sore(BodyPlace.CHEST, Side.NONE, 3, false));
         RecoveryFigure core = hurting(new RecoveryFigure.Sore(BodyPlace.CORE, Side.NONE, 3, false));
         for (String view : List.of("front", "back")) {
-            int middle = ribs.width(view) / 2;
-            assertThat(ribs.hurting(view)).as("un osso non ha righe, " + view).isEmpty();
+            int middle = ribs.width(view, false) / 2;
+            assertThat(ribs.hurting(view, false)).as("un osso non ha righe, " + view).isEmpty();
             assertThat(ribs.spots(view)).singleElement().satisfies(dot -> {
                 assertThat(dot.injury()).isTrue();
                 assertThat(dot.x() > middle).as("la destra dell'atleta, " + view).isEqualTo("back".equals(view));
@@ -193,18 +238,18 @@ class RecoveryFigureTest {
             RecoveryFigure figure = hurting(new RecoveryFigure.Sore(middle, Side.RIGHT, 0, true));
             String view = middle == BodyPlace.TAILBONE ? "back" : "front";
             assertThat(figure.spots(view)).as(middle.name()).extracting(RecoveryFigure.Spot::x)
-                    .containsExactly(figure.width(view) / 2);
+                    .containsExactly(figure.width(view, false) / 2);
         }
         assertThat(hurting(new RecoveryFigure.Sore(BodyPlace.STERNUM, Side.NONE, 0, true)).spots("back")).isEmpty();
         assertThat(hurting(new RecoveryFigure.Sore(BodyPlace.SHOULDER_BLADE, Side.LEFT, 0, true)).spots("front")).isEmpty();
         for (BodyPlace muscle : List.of(BodyPlace.FOREARM, BodyPlace.GROIN, BodyPlace.SHIN)) {
-            assertThat(hurting(new RecoveryFigure.Sore(muscle, Side.LEFT, 0, true)).hurting("front")).as(muscle.name()).hasSize(1);
+            assertThat(hurting(new RecoveryFigure.Sore(muscle, Side.LEFT, 0, true)).hurting("front", false)).as(muscle.name()).hasSize(1);
         }
         for (BodyPlace bone : List.of(BodyPlace.UPPER_ARM, BodyPlace.THIGH, BodyPlace.HAND, BodyPlace.FOOT, BodyPlace.HEAD,
                 BodyPlace.ACHILLES)) {
             RecoveryFigure figure = hurting(new RecoveryFigure.Sore(bone, Side.LEFT, 0, true));
-            assertThat(figure.hurting("front")).as(bone.name()).isEmpty();
-            assertThat(figure.hurting("back")).as(bone.name()).isEmpty();
+            assertThat(figure.hurting("front", false)).as(bone.name()).isEmpty();
+            assertThat(figure.hurting("back", false)).as(bone.name()).isEmpty();
         }
     }
 }

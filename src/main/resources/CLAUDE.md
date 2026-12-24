@@ -13,6 +13,8 @@ mock.
 **E un mock si mostra in tutti e due gli stili, Bento e Vetro** (Luca, 14/11, quando il secondo era Galassia: *«Devo sempre mostrare i mock stile
 galassia e stile Bento»*): le catture a coppie, lo stesso pezzo nei due stili. Quello che regge in uno può non reggere
 nell'altro, e l'atleta sceglie (skill `controllo-ui`).
+**E prima di mostrarlo passa il controllo della skill `anti-slop`** (Luca, 24/12, con la mappa «Anti AI-slop design»): i dieci
+segni dell'aspetto «fatto dall'IA», già confrontati con le regole di questo file.
 
 **La carta dell'allenamento in corso sulla Home e' in grassetto, ed e' una per due** (Luca, 15/11: *«Grassetta un po' il
 tutto perché si deve vedere bene, io stesso prima non lo vedevo»*): la palestra in corso (`running-workout :: one`) e la

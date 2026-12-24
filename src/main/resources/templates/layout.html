@@ -919,10 +919,6 @@
                th:text="#{footer.exerciseDataSource}">RepDB (repdb.co)</a>
         </p>
 
-        <!--/* The credit the licence of the 3D body asks for, where the app lists its licences (23/12): the sentence is the
-             model's own, the same in both languages, and says that it was adapted (tools/body-3d.py). */-->
-        <p class="footer-note" th:text="#{footer.bodyModel}">3D body: human-muscle-rig</p>
-
         <p class="footer-copy"
            th:text="#{footer.copyright(${#dates.year(#dates.createNow())})}">
             © 2026 Myono. All rights reserved.
@@ -1320,7 +1316,5 @@
 <!--/* The tabs of the home (14/12): the tab without a new page, the edge swipe, the frame of the open part, the feed. */-->
 <script th:src="@{/js/home-tabs.js}" defer></script>
 <script th:src="@{/js/dot-field.js}" defer></script>
-<!--/* The recovery silhouette in 3D (23/12): nothing is asked for until its command is pressed. */-->
-<script th:src="@{/js/recovery-3d.js}" defer></script>
 </body>
 </html>

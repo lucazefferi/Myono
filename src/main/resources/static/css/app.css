@@ -25455,7 +25455,7 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 .recovery-figure { flex: 0 0 100%; margin: 0; scroll-snap-align: center; }
 .recovery-figure > svg { display: block; height: 286px; max-width: 100%; margin: 0 auto; }
 /* The body lets the card through, so the loaded muscles are the brightest thing on it. */
-.recovery-figure image { opacity: .8; }
+.recovery-body { opacity: .8; }
 /* The scale of the load (23/12, Luca: «scala da accento a dettaglio, dove dettaglio è meno affaticato e accento più»): one
    class for each step that RecoveryFigure counts, the last one the accent itself. The accent alone, more or less faint,
    showed «troppa poca differenza». */
@@ -25488,15 +25488,13 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 .recovery-pager i { width: 6px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 35%, transparent); }
 .recovery-pager i.is-on { width: 16px; background: var(--accent); }
 
-/* The body in 3D (23/12) takes the place of the flat one and as much of the card, so turning it on moves nothing. A finger
-   across it turns the body, and up or down still scrolls the page. */
-.recovery-3d { display: none; height: 300px; touch-action: pan-y; cursor: grab; }
-.recovery-3d canvas { touch-action: pan-y; }
-.recovery-3d > canvas { display: block; width: 100%; height: 100%; }
-.recovery[data-view="3d"] .recovery-3d { display: block; }
-.recovery[data-view="3d"] .recovery-figures,
-.recovery[data-view="3d"] .recovery-pager { display: none; }
-/* Its command, the chip on the right of «Dettagli»: it says where it takes you, 3D from the flat one and 2D back. */
+/* The anatomical drawing (24/12, Luca: «sostituiscilo con la silouette dettagliata [...] quella più anatomica») takes the
+   place of the flat one in the same box, so turning it on moves nothing. Its colour lies under the fibres of the drawing. */
+.recovery-figure > svg.is-anatomy,
+.recovery[data-view="anatomy"] .recovery-figure > svg { display: none; }
+.recovery[data-view="anatomy"] .recovery-figure > svg.is-anatomy { display: block; }
+.recovery-fibres { mix-blend-mode: multiply; pointer-events: none; }
+/* Its command, the chip on the right of «Dettagli»: lit while the anatomical drawing is the one in view. */
 .recovery button.recovery-turn {
   position: absolute;
   z-index: 2;
@@ -25516,13 +25514,9 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
   cursor: pointer;
 }
 .recovery button.recovery-turn::before { content: ""; position: absolute; inset: -8px -4px; }
-.recovery button.recovery-turn[aria-busy="true"] { opacity: .55; }
-.recovery[data-view="3d"] button.recovery-turn { border-color: color-mix(in srgb, var(--accent) 75%, transparent); background: color-mix(in srgb, var(--accent) 22%, transparent); }
-.recovery-turn-word.is-flat,
-.recovery[data-view="3d"] .recovery-turn-word { display: none; }
-.recovery[data-view="3d"] .recovery-turn-word.is-flat { display: inline; }
+.recovery[data-view="anatomy"] button.recovery-turn { border-color: color-mix(in srgb, var(--accent) 75%, transparent); background: color-mix(in srgb, var(--accent) 22%, transparent); }
 
-/* Two small chips on one line (23/12, Luca: «troppo grande e grezzi»): the list on the left, 3D on the right. Thin, with
+/* Two small chips on one line (23/12, Luca: «troppo grande e grezzi»): the list on the left, the drawing on the right. Thin, with
    the word alone; the finger still gets 44 points of height from the ::before. */
 .recovery-button {
   position: absolute;
