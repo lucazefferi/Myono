@@ -249,7 +249,9 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
      * again with twice the gym workouts: a read for each would show there.
      *
      * <p>Measured on 22/12 with three gym workouts done in the app: 58 for Bento, 68 for Vetro, and 68 again with six. On 23/12, with
-     * what the page had already read handed over: 65, seven more than Bento, and on a Sunday 71 against 64.
+     * what the page had already read handed over: 65, seven more than Bento, and on a Sunday 71 against 64. On 24/12 one more,
+     * eight: the athlete's best sets, which every set of those workouts is weighed against ({@code MuscleWork.bests}) - one
+     * read grouped by the database, and none without a gym workout in the window.
      */
     @Test
     @DisplayName("la home di Vetro aggiunge poche letture, e non una per allenamento")
@@ -268,8 +270,11 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         assertThat(six).as("con il doppio delle palestre").isLessThanOrEqualTo(three);
     }
 
-    /** What the silhouette may read: the workouts, what is behind them, their sessions with exercises, sets and blocks, the planned ones. */
-    private static final int VETRO_READS = 7;
+    /**
+     * What the silhouette may read: the workouts, what is behind them, their sessions with exercises, sets and blocks, the
+     * planned ones, and the athlete's best sets (24/12).
+     */
+    private static final int VETRO_READS = 8;
 
     /** Gym workouts of one exercise and four sets done in the app, one every four hours back from now, each behind its activity. */
     private void gymInTheApp(UUID athlete, int from, int to) {

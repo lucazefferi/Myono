@@ -300,6 +300,14 @@ final class TrackerPages {
                         null, null, null, false)));
     }
 
+    /** The same exercise, done in a variant (V302). */
+    static WorkoutExerciseLogView inVariante(WorkoutExerciseLogView open, String variant) {
+        return new WorkoutExerciseLogView(open.id(), open.exerciseName(), open.note(), open.addedDuringSession(),
+                open.coachRaiseStepKg(), open.coachRaisePending(), open.sets(), open.leftOut(), open.replacedFrom(),
+                open.offersToKeep(), open.keepInPlan(), open.catalogId(), open.planExerciseId(), open.painEased(),
+                open.concluded(), open.singleLimb(), open.noteKept(), variant);
+    }
+
     /** In corso: tre esercizi, l'ultimo tolto per oggi. */
     static WorkoutSessionView inCorso() {
         return new WorkoutSessionView(UUID.randomUUID(), "Forza B — tirata",

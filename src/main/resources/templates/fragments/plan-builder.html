@@ -235,7 +235,7 @@
               th:unless="${reordering == true}" th:action="@{'/plans/' + ${plan.id()} + '/gym'}"
               th:classappend="${editing == true or gymTyped != null or plan.exercises().isEmpty()} ? 'is-writing' : 'is-reading'"
               data-plan-create-max-exercises="12" data-plan-create-max-sets="12"
-              th:with="gymDraft=${gymTyped != null} ? ${gymTyped} : ${plan.gymDraft()}, draft=${gymDraft.draft()}, draftIds=${gymDraft.ids()}, draftSetIds=${gymDraft.setIds()}, rowsStill=${editing != true and gymTyped == null and !plan.exercises().isEmpty()}"
+              th:with="gymDraft=${gymTyped != null} ? ${gymTyped} : ${plan.gymDraft()}, draft=${gymDraft.draft()}, draftIds=${gymDraft.ids()}, draftSetIds=${gymDraft.setIds()}, rowsStill=${editing != true and gymTyped == null and !plan.exercises().isEmpty()}, rowVariants=${gymTyped != null} ? null : ${plan.exercises().![variant()]}"
               th:attr="data-plan-create-exercise-label=#{plan.field.exercise},
                        data-plan-create-set-one=#{plan.createWizard.oneSet},
                        data-plan-create-set-many=#{plan.createWizard.manySets('{count}')}">
