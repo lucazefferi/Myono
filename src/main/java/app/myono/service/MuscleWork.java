@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.atomic.DoubleAdder;
 import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -149,8 +150,9 @@ public class MuscleWork {
     }
 
     /**
-     * Every exercise and every block of a workout that can be placed on a muscle, with the sets it counts for and the kg it
-     * lifted: one walk for the map and for the sets of the recovery figure.
+     * Every exercise and every block of a workout, with the muscles it works, the sets it counts for and the kg it lifted: one
+     * walk for the map and for the sets of the recovery figure. An exercise no muscle takes (counted in seconds or metres, or
+     * unknown to the catalogue) comes with no muscle, no set and its written loads only, for the workout's volume.
      */
     private static void work(List<WorkoutExerciseLog> exercises,
             Function<WorkoutExerciseLog, Optional<CatalogExercise>> lookup,
@@ -174,18 +176,18 @@ public class MuscleWork {
         }
         for (WorkoutExerciseLog exercise : exercises) {
             Optional<CatalogExercise> found = lookup.apply(exercise);
-            if (found.isPresent() && found.get().dose() != CatalogExercise.Dose.REPS) {
-                continue;
-            }
+            boolean timed = found.isPresent() && found.get().dose() != CatalogExercise.Dose.REPS;
+            Map<CatalogExercise.Muscle, Double> weights = timed ? Map.<CatalogExercise.Muscle, Double>of()
+                    : found.isPresent() ? weights(found.get()) : unknown.apply(exercise);
+            boolean placed = weights.values().stream().mapToDouble(Double::doubleValue).sum() > 0;
             double lifted = 0;
             int sides = exercise.isSingleLimb() ? 2 : 1;
             for (WorkoutSetLog set : exercise.getSets()) {
                 if (set.isCompleted()) {
-                    lifted += lifted(set, bodyKg) * sides;
+                    lifted += lifted(set, placed ? bodyKg : null) * sides;
                 }
             }
-            worked.accept(found.isPresent() ? weights(found.get()) : unknown.apply(exercise),
-                    SetEffort.sets(exercise, bests, MuscleWork::reps), lifted);
+            worked.accept(weights, placed ? SetEffort.sets(exercise, bests, MuscleWork::reps) : 0, lifted);
         }
     }
 
@@ -309,11 +311,13 @@ public class MuscleWork {
             Map<String, Double> bests) {
         Map<CatalogExercise.Muscle, Double> kg = new EnumMap<>(CatalogExercise.Muscle.class);
         Map<CatalogExercise.Muscle, Double> sets = new EnumMap<>(CatalogExercise.Muscle.class);
+        DoubleAdder whole = new DoubleAdder();
         work(exercises, lookup, unknown, blocks, blockLookup, bests, bodyKg, (weights, done, lifted) -> {
             place(kg, weights, lifted);
             place(sets, weights, done);
+            whole.add(lifted);
         });
-        return mapOf(kg, sets, female);
+        return mapOf(kg, sets, whole.sum(), female);
     }
 
     /**
@@ -368,11 +372,19 @@ public class MuscleWork {
     /** The groups by their sets, red for the one with most, beside their kg; empty when no set is placed. */
     private static Optional<MuscleMap> mapOf(Map<CatalogExercise.Muscle, Double> kg, Map<CatalogExercise.Muscle, Double> sets,
             boolean female) {
+        return mapOf(kg, sets, kg.values().stream().mapToDouble(Double::doubleValue).sum(), female);
+    }
+
+    /**
+     * The same with the workout's whole volume as its total (23/12, Luca: «Conta il volume più alto sempre»): what the muscles
+     * took, plus the written loads of the exercises no muscle takes. The card, the page and the story read this one number.
+     */
+    private static Optional<MuscleMap> mapOf(Map<CatalogExercise.Muscle, Double> kg, Map<CatalogExercise.Muscle, Double> sets,
+            double sum, boolean female) {
         double all = sets.values().stream().mapToDouble(Double::doubleValue).sum();
         if (all <= 0) {
             return Optional.empty();
         }
-        double sum = kg.values().stream().mapToDouble(Double::doubleValue).sum();
         double most = sets.values().stream().mapToDouble(Double::doubleValue).max().orElse(0);
         List<MuscleMap.Group> groups = new ArrayList<>();
         sets.entrySet().stream()

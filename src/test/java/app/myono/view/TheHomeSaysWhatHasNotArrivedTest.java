@@ -74,7 +74,9 @@ class TheHomeSaysWhatHasNotArrivedTest {
     void everythingArrived() {
         String page = hero(steps(4200), night(TODAY), new DailyEnergy(232, false, 353));
         assertThat(page).contains(">5h 10m<").contains(">27/10<").doesNotContain("is-behind")
-                .doesNotContain("phone-behind").doesNotContain("refresha le app");
+                .doesNotContain("phone-behind");
+        // The sleep tile's own «refresha le app», not «Myono dice», which says it too since 24/12.
+        assertThat(page).doesNotContainPattern(">\\s*refresha le app\\s*<");
     }
 
     @Test

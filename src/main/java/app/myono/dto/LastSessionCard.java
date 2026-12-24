@@ -17,7 +17,8 @@ package app.myono.dto;
  * @param zone          which heart-rate zone the average sat in, or null when the athlete has no
  *                      maximum on file and for a session that recorded no heart rate at all
  * @param rating        the coach's grade for it, or the fact that it is worth asking for one
- * @param volumeKg      il tonnellaggio: ripetizioni per carico, sulle sole serie spuntate. Null
+ * @param volumeKg      il volume: quello della mappa dei muscoli quando la carta ne ha una (withMuscles), altrimenti
+ *                      ripetizioni per carico, sulle sole serie spuntate. Null
  *                      per un allenamento che non è una seduta di palestra, e zero per una seduta
  *                      fatta a corpo libero — che è un numero da non stampare, vedi hasVolume()
  * @param activeKcal    le calorie attive dell'allenamento: le totali meno il riposo dei suoi minuti
@@ -64,9 +65,13 @@ public record LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRat
         this(activity, zone, rating, volumeKg, null);
     }
 
-    /** The same card with its muscle map. */
+    /**
+     * The same card with its muscle map, and the map's volume in place of the sum of the written loads (23/12, Luca: «Conta
+     * il volume più alto sempre»): the card said 8.149 kg and the page of the same workout 11.539, by two rules.
+     */
     public LastSessionCard withMuscles(MuscleMap map) {
-        return new LastSessionCard(activity, zone, rating, volumeKg, activeKcal, map, heart, fires, bySport);
+        Integer volume = map == null ? volumeKg : Integer.valueOf((int) Math.min(Integer.MAX_VALUE, map.totalKg()));
+        return new LastSessionCard(activity, zone, rating, volume, activeKcal, map, heart, fires, bySport);
     }
 
     /** The same card with its heart-rate line. */

@@ -716,6 +716,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-23 (9) — La proposta di un piano mostra prima le schede: via la spiegazione in cima, una parola per icona, una riga per seduta
 - 2026-12-23 (12) — La sagoma del recupero si guarda anche in 3D: piatta di default, un comando sopra la gira, il modello è un file nostro senza librerie
 - 2026-12-23 (15) — I secondi di un passo vanno da 0 a 59: «Avanti» si ferma, e il server non legge più 5:90 come 6:30
+- 2026-12-23 (17) — Un volume solo per allenamento, il più alto: quello della mappa dei muscoli anche sulla carta, nel feed e sulla cartolina
 
 ### Nutrizione, peso, check-up e salute
 
@@ -1248,6 +1249,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-23 (7) — La cartolina ha meno vignettatura: la foto resta viva sopra e sotto le scritte
 - 2026-12-23 (11) — La Home di Vetro: l'avviso sulla scheda di oggi è un allarme accanto all'anello, e le ultime osservazioni restano
 - 2026-12-23 (16) — Il tocco su un giorno della settimana non riporta più il carosello della Home alla prima scheda
+- 2026-12-23 (18) — L'avviso del Cestino ha «Ho capito», che lo chiude
+- 2026-12-24 (1) — «Myono dice» senza commento dice come iniziare la giornata, mai un riquadro vuoto
 
 ### Mobile e integrazioni
 
@@ -64725,3 +64728,53 @@ tabulazione, e il fuoco non sposta più niente. Stesso giro in Chromium: il caro
 
 **Come è stato provato.** `TapADayOnTheHomeTest.oneOpensAtATime`, rossa con la regola vecchia; il giro in Chromium qui sopra, su
 tre giorni. Su un telefono vero non è stato provato.
+
+## 2026-12-23 (17) — Un volume solo per allenamento, il più alto: quello della mappa dei muscoli anche sulla carta, nel feed e sulla cartolina
+
+**Cosa non andava.** Luca, il 23/12, con la pagina di un allenamento che diceva «Volume 11.539 kg» e la sua cartolina 8.149:
+*«La carta mostra volume differente perché?»*. Erano due regole. La mappa dei muscoli (`MuscleWork`, regole di Davide del 10/12)
+conta le serie senza carico al peso del corpo, due volte quelle a un lato, e i blocchi. La carta di «Attività recenti», il feed e
+la cartolina sommavano in SQL solo ripetizioni per carico scritto. Luca: *«Conta il volume più alto sempre»*.
+
+**Cosa fa ora.** Il numero è uno, quello della mappa, ed è il volume intero dell'allenamento: quello che prendono i muscoli più
+i carichi scritti degli esercizi che nessun muscolo prende (a tempo, o sconosciuti al catalogo), così non è mai più basso della
+somma di prima (`MuscleMap.totalKg`). La carta lo prende dalla sua mappa (`LastSessionCard.withMuscles`, che vale per la Home, il
+feed e il profilo) e la cartolina da quella dell'allenamento (`StoryCardService.withTheMapsVolume`).
+
+**Deliberatamente non fatto.**
+- Un allenamento senza mappa (niente che un muscolo prenda) tiene la somma dei carichi scritti: non c'è un altro numero con cui
+  confrontarlo.
+- La stima delle calorie non cambia: ha la sua regola, e si scrive una volta alla fine dell'allenamento.
+- La riga del cestino dice ancora la somma dei carichi scritti: la seduta lì è cancellata, e la mappa non la legge.
+- Un esercizio a tempo con un carico conta ancora secondi per chili, come nella somma di prima: toglierlo abbasserebbe il numero.
+
+**Come è stato provato.** `MuscleWorkTest.theTotalIsTheWholeVolume`, `LastSessionCardTest.theCardSaysTheMapsVolume` e
+`StoryCardServiceTest.theStorySaysTheMapsVolume`, rosse senza la modifica. Sui dati di Luca non è stato verificato.
+
+## 2026-12-23 (18) — L'avviso del Cestino ha «Ho capito», che lo chiude
+
+Luca, con la cattura della Home (v1.33.9): *«Avviso cestino rimane a oltranza, metti un comando "ho capito" che lo chiude»*.
+
+- **Perché restava**: l'avviso lo disegna il guscio (`layout :: trashKept`) sopra al `<main>`, e Home, Calendario e Chat cambiano
+  solo il `<main>`: la frase di un'eliminazione restava su ogni pagina della barra fino a un caricamento intero.
+- **Il comando**: «Ho capito» (`trash.dismiss`) accanto a «Ripristina», sotto la frase; lo toglie un ascolto solo sul documento in
+  `app.js` (`[data-trash-dismiss]`). Senza script non fa niente: l'avviso se ne va al caricamento dopo, com'era.
+- **Non fatto di proposito**: l'avviso non si chiude da solo dopo qualche secondo. «Ripristina» deve restare a portata finché
+  l'atleta non dice di aver visto.
+
+## 2026-12-24 (1) — «Myono dice» senza commento dice come iniziare la giornata, mai un riquadro vuoto
+
+Luca, con la Home di Vetro all'1:06 (v1.33.10): *«Myono dice vuoto non va bene, ci va messaggio "compila il check-up e Refresha
+e eventuali app dei dispositivi di rilevamento per iniziare la giornata"»*. Il riquadro aveva «Myono dice» e l'ora (00:34), e
+niente sotto.
+
+- **Perché era vuoto**: la Home mostrava il commento salvato anche quando non aveva parole (un `html` fatto solo di tag), e il
+  riquadro usciva con il titolo, l'ora e il corpo vuoto. Da adesso un commento senza parole non è un commento
+  (`BoxAdvice.hasWords`, tolto in `DashboardCommentService.stored` e non contato in `readiness-hero`). Perché il modello o la
+  riscrittura l'abbiano salvato così alle 00:34 non si vede senza i registri di produzione.
+- **Al suo posto la frase per iniziare la giornata** (`dashboard.comment.startTheDay`), in un riquadro «Myono dice»
+  (`box-comment :: invite`): prima del check-up, e quando non c'è un commento né uno in arrivo. Il riquadro vuoto e nascosto
+  del 20/12 (2026-12-20 (1)) non c'è più. Il Gratuito resta con la sua riga.
+- **Non fatto**: la frase non cambia se il check-up è già fatto; Luca l'ha chiesta così.
+- **«Refresha»** (24/12, Luca: *«"Refresha le app"»*): la frase dice «refresha le app», con la sua parola, non «aggiorna».
+
