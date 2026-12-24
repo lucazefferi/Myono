@@ -39,6 +39,7 @@ Due cose non stanno qui, perché sono istruzioni per chi lavora e non documenti 
 | [`MODELLO.md`](prodotto/MODELLO.md) | cosa fa e non fa l'intelligenza artificiale: salute, nome, controlli del server, argomenti, dati, costi; e in fondo (§10) il perimetro della chat con le prove a mano |
 | [`CATALOGO-ALLENAMENTI.md`](prodotto/CATALOGO-ALLENAMENTI.md) | il catalogo degli allenamenti di Hyrox e di CrossFit (poi OCR), ognuno in tre versioni per livello, da cui vengono i modelli di «Nuovo circuito» e le sedute di Hyrox e di CrossFit di un piano (DA-FARE §108): la pagina che Davide rilegge, scritta dal file `catalogo/allenamenti.json`; `TheWorkoutCataloguePageIsCurrentTest` la confronta e lascia in `target/` quella giusta |
 | [`CHECK-UP.md`](prodotto/CHECK-UP.md) | il check-up giornaliero |
+| [`RESOCONTI.md`](prodotto/RESOCONTI.md) | il resoconto settimanale, mensile e annuale con i progressi (passo per battito, carichi, sonno): il progetto del 24/12, da avviare (DA-FARE §127) |
 | [`PROMEMORIA-PESO.md`](prodotto/PROMEMORIA-PESO.md) | il promemoria settimanale del peso |
 | [`APP-MOBILE.md`](prodotto/APP-MOBILE.md) | l'app mobile (Capacitor) e i dati di salute letti dal telefono |
 | [`ALLENAMENTI-IN-ESECUZIONE.md`](prodotto/ALLENAMENTI-IN-ESECUZIONE.md) | le sedute registrate dal vivo nell'app: la corsa, il trail e la bici col GPS del telefono (lotto 1), poi ripetute, Hyrox e CrossFit |

@@ -139,6 +139,23 @@ class TheDrawerRendersTest {
         return html.substring(from, html.indexOf("</aside>", from));
     }
 
+    /**
+     * 23/12, Luca: «Con menu laterale aperto non devo poter interagire con gli elementi sotto, se ora tocco chiedi a myono
+     * mentre menù è aperto mi apre tastiera sopra al menu».
+     */
+    @Test
+    @DisplayName("with the drawer open the page under it takes no finger, and a field being written loses its keyboard")
+    void nothingUnderTheOpenDrawerIsTouched() throws Exception {
+        String css = Files.readString(Path.of("src/main/resources/static/css/app.css"));
+        assertThat(css).contains("\nbody:has(> .menu-toggle:checked) > :is(main, nav.top, .site-footer, .bottom-bar)"
+                + " { pointer-events: none; }");
+
+        String script = Files.readString(Path.of("src/main/resources/static/js/app.js"));
+        int opened = script.indexOf("event.target.id !== 'menu-toggle' || !event.target.checked");
+        assertThat(script.substring(opened, opened + 700)).contains("var writing = document.activeElement;")
+                .contains("!writing.closest('.menu-panel')").contains("writing.blur();");
+    }
+
     private static String render(AthleteType tipo, String currentPath) throws Exception {
         return render(tipo, currentPath, false);
     }
