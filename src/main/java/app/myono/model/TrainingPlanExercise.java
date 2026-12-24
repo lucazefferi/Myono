@@ -77,6 +77,24 @@ public class TrainingPlanExercise {
     @Column(name = "single_limb", nullable = false)
     private boolean singleLimb;
 
+    /** The variant the last workout did it in (V302, 23/12), or null: the next one starts from it. */
+    @Column(name = "variant", length = ExerciseVariant.MAX)
+    private String variant;
+
+    public String getVariant() {
+        return variant;
+    }
+
+    /** Sets the variant as {@link ExerciseVariant#clean} stores it; empty is no variant. */
+    public void variant(String typed) {
+        this.variant = ExerciseVariant.clean(typed);
+    }
+
+    /** Which exercise it is for the history: the key of the records. */
+    public app.myono.dto.ExerciseKey key() {
+        return app.myono.dto.ExerciseKey.ofLine(catalogId, name, variant);
+    }
+
     /** How hard it is pushed (V298, 21/12): null no target, 0 to failure («CED»), 1 to 5 repetitions in reserve («RIR»). */
     @Column(name = "effort")
     private Short effort;

@@ -453,7 +453,7 @@
                           th:with="photo=${exercisePhotos?.withPhotos(exercise.catalogId(), exercise.exerciseName())}">
                         <th:block th:replace="~{fragments/exercise-photo :: thumb(${photo})}"></th:block>
                     </span>
-                    <span class="session-recap-name" th:text="${exercise.exerciseName()}">Crunch</span>
+                    <span class="session-recap-name" th:text="${exercise.named()}">Crunch</span>
                     <span class="session-recap-meta" th:with="lifted=${exercise.liftedLabel(#locale)}"
                           th:text="#{session.recap.sets(${exercise.doneCount()}, ${exercise.setCount()})}
                                    + (${lifted == null} ? '' : ' · ' + #{session.recap.kg(${lifted})})">3/3 serie · 630 kg</span>
@@ -938,6 +938,9 @@
             <h3 class="session-exercise-name">
 <span class="exercise-order" aria-hidden="true" th:text="#{exercise.order(${exerciseNumber})}">Esercizio 1</span>
                 <span class="session-exercise-label" th:text="${exercise.exerciseName()}">Panca piana</span>
+                <!--/* The variant the exercise is done in today (23/12), under its name: it has a history of its own. */-->
+                <span class="session-exercise-variant" th:if="${exercise.variant() != null}"
+                      th:text="#{session.variant.line(${exercise.variant()})}">variante braccio singolo</span>
                 <!--/* The pen beside the name of an exercise added here (21/12): it opens the field to rename it, which is
                      hidden once the exercise has a name. A tap on it does not fold the card (app.js). */-->
                 <button class="session-rename-open" type="button" data-rename-open
@@ -1059,6 +1062,41 @@
             </span>
         </summary>
 
+        <!--/* The three commands under the name (23/12, Luca: «I tre comandi in alto sotto nome esercizio, entrambi alzato e
+             allineato a immagine»): on the card being done beside the big photo, on a card opened by hand under its short
+             head. From 21/12 they were at the foot, under the sets; outside the summary, or a tap would fold the card. */-->
+        <th:block th:with="how=${howTo?.get(exercise.id())},
+                           showHow=${how != null and !exercise.leftOut()},
+                           showSwap=${!locked and !exercise.leftOut()}">
+        <div class="session-tools" th:classappend="${(showHow ? 'has-how ' : '') + (showSwap ? 'has-swap' : '')}">
+            <details class="session-how" th:if="${showHow}">
+                <summary class="session-tool">
+                    <th:block th:replace="~{fragments/icons :: icon('info')}"></th:block>
+                    <span th:text="#{session.tool.how}">Come si fa</span>
+                </summary>
+                <p class="session-how-text" th:text="${how}">Scapole addotte.</p>
+            </details>
+            <!--/* Il «?» accanto a «Sostituisci per oggi» (06/11, Davide: «Metti ? affianco a sostituisci per oggi»), con la
+                 spiegazione che aveva fino al 26/10: tolta quando la riga si e' compattata, senza che nessuno lo chiedesse. */-->
+            <div class="session-swap" th:if="${showSwap}">
+                <button class="session-tool session-swap-open" type="button"
+                        th:hx-get="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/similar'}"
+                        hx-target="#trend-slot" hx-swap="innerHTML">
+                    <th:block th:replace="~{fragments/icons :: icon('swap')}"></th:block>
+                    <span th:text="#{session.tool.swap}">Sostituisci</span>
+                </button>
+                <details class="explain">
+                    <summary>
+                        <span class="explain-mark" aria-hidden="true">?</span>
+                        <span class="sr-only" th:text="#{session.swap.explain}">Cosa fa «Sostituisci per oggi»</span>
+                    </summary>
+                    <p class="explain-body" th:text="#{session.swap.help}">Solo per questa volta.</p>
+                </details>
+            </div>
+            <button th:replace="~{fragments/workout-tracker :: trendEntry(${exercise})}"></button>
+        </div>
+        </th:block>
+
         <!--/*
           ---------- «Come si esegue» e «Sostituisci per oggi», due comandi in una riga (26/10) ----------
 
@@ -1094,6 +1132,56 @@
         <!--/* Su un esercizio concluso nessuna delle domande e dei comandi qui sotto: cambierebbero quello che non si
              modifica piu' (21/10). */-->
         <th:block th:unless="${locked}">
+
+        <!--/* «Imposta una variante» (23/12, Luca: «un comando "imposta una variante" che apre box di testo, affianco un ? che
+             apre fumetto che spiega a cosa serve»). The same exercise done another way keeps its photo and takes the name
+             typed here; its loads, records and trend are its own (ExerciseKey). The chips are the variants used before for
+             this exercise, and «Nessuna variante» goes back to the exercise as it is. Outside the form of the sets: each
+             button posts the variant alone, and the card comes back. */-->
+        <div class="session-variant" th:if="${!exercise.leftOut()}"
+             th:with="variantAt=@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/variante'},
+                      usedBefore=${variantsUsed != null ? variantsUsed.get(exercise.id()) : null}">
+            <details class="session-variant-set">
+                <summary class="session-variant-open" th:classappend="${exercise.variant() != null} ? 'is-on'">
+                    <th:block th:replace="~{fragments/icons :: icon('plus')}"></th:block>
+                    <span th:text="${exercise.variant() != null} ? #{session.variant.is(${exercise.variant()})} : #{session.variant.open}">Imposta una variante</span>
+                    <small th:if="${exercise.variant() != null}" th:text="#{session.variant.change}">Cambia</small>
+                </summary>
+                <div class="session-variant-box">
+                    <form method="post" th:action="${variantAt}" th:hx-post="${variantAt}"
+                          th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML">
+                        <label class="session-variant-label" th:for="'session-variant-' + ${exercise.id()}"
+                               th:text="#{session.variant.name}">Nome della variante</label>
+                        <div class="session-variant-field">
+                            <input type="text" name="variant" autocomplete="off" enterkeyhint="done"
+                                   th:id="'session-variant-' + ${exercise.id()}"
+                                   th:maxlength="${T(app.myono.dto.TextLimits).EXERCISE_VARIANT}"
+                                   th:value="${exercise.variant()}" th:placeholder="#{session.variant.placeholder}">
+                            <button class="btn btn-primary" type="submit" th:text="#{session.variant.save}">Imposta</button>
+                        </div>
+                    </form>
+                    <div class="session-variant-chips" th:if="${usedBefore != null or exercise.variant() != null}">
+                        <form method="post" th:each="used : ${usedBefore}" th:action="${variantAt}" th:hx-post="${variantAt}"
+                              th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML">
+                            <input type="hidden" name="variant" th:value="${used}">
+                            <button class="session-variant-chip" type="submit" th:text="${used}">con sbarra</button>
+                        </form>
+                        <form method="post" th:if="${exercise.variant() != null}" th:action="${variantAt}" th:hx-post="${variantAt}"
+                              th:hx-target="'#session-exercise-' + ${exercise.id()}" hx-swap="outerHTML">
+                            <input type="hidden" name="variant" value="">
+                            <button class="session-variant-chip is-none" type="submit" th:text="#{session.variant.none}">Nessuna variante</button>
+                        </form>
+                    </div>
+                </div>
+            </details>
+            <details class="explain session-variant-why">
+                <summary>
+                    <span class="explain-mark" aria-hidden="true">?</span>
+                    <span class="sr-only" th:text="#{session.variant.what}">A cosa serve una variante</span>
+                </summary>
+                <p class="explain-body" th:text="#{session.variant.help}">Una variante è lo stesso esercizio fatto in un altro modo.</p>
+            </details>
+        </div>
 
         <!--/*
           ---------- la sostituzione dell'ultima volta (19/10) ----------
@@ -1586,12 +1674,15 @@
                         <span aria-hidden="true">&#10003;</span>
                     </button>
                     <!--/* One arm or one leg at a time (10/12): a tick per side, each its own button, so one press sends one
-                         side. The set is done when both are (WorkoutSetLog.toggle(Side)). */-->
+                         side. The set is done when both are (WorkoutSetLog.toggle(Side)). Each carries the state of its
+                         set, like the single tick (23/12): the pill of a done set is drawn under both. */-->
                     <th:block th:if="${exercise.singleLimb()}"
                               th:with="side=${exercisePhotos?.limbOf(exercise.catalogId(), exercise.exerciseName())}">
                         <!--/* data-rest-then: the rest pill says which side comes next (mock A, «poi gamba Dx»). */-->
                         <button class="plan-tick" type="submit" name="toggleLeft" th:value="${set.id()}"
                                 th:disabled="${workout.isFinished()}"
+                                th:classappend="${set.completed()} ? 'is-done' : (${locked} ? 'is-skipped'
+                                                : (${setStat.index == nextSet} ? (${setStat.index > 0} ? 'is-now is-gap' : 'is-now') : 'is-later'))"
                                 th:attr="aria-pressed=${set.leftDone()}, data-set-n=${setStat.count},
                                          data-rest-then=${set.rightDone()} ? null : #{${'session.single.next.' + side + '.right'}},
                                          aria-label=#{session.single.toggleLeft(${setStat.count})}">
@@ -1599,6 +1690,8 @@
                         </button>
                         <button class="plan-tick" type="submit" name="toggleRight" th:value="${set.id()}"
                                 th:disabled="${workout.isFinished()}"
+                                th:classappend="${set.completed()} ? 'is-done' : (${locked} ? 'is-skipped'
+                                                : (${setStat.index == nextSet} ? (${setStat.index > 0} ? 'is-now is-gap' : 'is-now') : 'is-later'))"
                                 th:attr="aria-pressed=${set.rightDone()}, data-set-n=${setStat.count},
                                          data-rest-then=${set.leftDone()} ? null : #{${'session.single.next.' + side + '.left'}},
                                          aria-label=#{session.single.toggleRight(${setStat.count})}">
@@ -1728,38 +1821,6 @@
                       th:text="#{saved.exercise}">Exercise saved</span>
             </div>
         </form>
-        <!--/* The commands at the foot of the card (21/12, the mock B): «Come si fa», «Sostituisci» and «Trend» under the sets. */-->
-        <th:block th:with="how=${howTo?.get(exercise.id())},
-                           showHow=${how != null and !exercise.leftOut()},
-                           showSwap=${!locked and !exercise.leftOut()}">
-        <div class="session-tools" th:classappend="${(showHow ? 'has-how ' : '') + (showSwap ? 'has-swap' : '')}">
-            <details class="session-how" th:if="${showHow}">
-                <summary class="session-tool">
-                    <th:block th:replace="~{fragments/icons :: icon('info')}"></th:block>
-                    <span th:text="#{session.tool.how}">Come si fa</span>
-                </summary>
-                <p class="session-how-text" th:text="${how}">Scapole addotte.</p>
-            </details>
-            <!--/* Il «?» accanto a «Sostituisci per oggi» (06/11, Davide: «Metti ? affianco a sostituisci per oggi»), con la
-                 spiegazione che aveva fino al 26/10: tolta quando la riga si e' compattata, senza che nessuno lo chiedesse. */-->
-            <div class="session-swap" th:if="${showSwap}">
-                <button class="session-tool session-swap-open" type="button"
-                        th:hx-get="@{'/sessions/' + ${workout.id()} + '/exercises/' + ${exercise.id()} + '/similar'}"
-                        hx-target="#trend-slot" hx-swap="innerHTML">
-                    <th:block th:replace="~{fragments/icons :: icon('swap')}"></th:block>
-                    <span th:text="#{session.tool.swap}">Sostituisci</span>
-                </button>
-                <details class="explain">
-                    <summary>
-                        <span class="explain-mark" aria-hidden="true">?</span>
-                        <span class="sr-only" th:text="#{session.swap.explain}">Cosa fa «Sostituisci per oggi»</span>
-                    </summary>
-                    <p class="explain-body" th:text="#{session.swap.help}">Solo per questa volta.</p>
-                </details>
-            </div>
-            <button th:replace="~{fragments/workout-tracker :: trendEntry(${exercise})}"></button>
-        </div>
-        </th:block>
 
 
         <!--/*

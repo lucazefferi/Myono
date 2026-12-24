@@ -283,7 +283,11 @@ sono un carosello**, tutte nella pagina: una sezione nuova si disegna con la hom
 **E gli avvisi della home stanno sotto «Oggi»** (06/12, Luca: *«Confermo avvisi sotto alla scheda con condizione»*), **e dal
 14/12 dentro la sua carta**, in `.today-notices` (*«I messaggi sempre sulla scheda di oggi»*: sotto la carta li vedeva ogni
 scheda del carosello): un avviso nuovo della home va lì dentro, non in cima; **e dal 15/12 «Non hai fatto questo allenamento» (`skip-box :: skipBox`) è l'ultimo**, sotto gli avvisi con il bordo magenta (*«I messaggi con bordo magenta sono più importanti»*): un avviso nuovo col bordo magenta va sopra di lui; quelli del guscio la pagina li chiama con `layout :: setupBanners(true)`
-(`TheNoticesSitUnderTodayTest`).
+(`TheNoticesSitUnderTodayTest`). **E dal 23/12 si aprono sopra la Home finché non sono risolti** (Luca: *«che siano fastidiosi
+finché non vengono risolti così siamo certi che utente li legga, mettici una X per chiuderlo ma se non soddisfatto il giorno dopo
+torna»*): le stesse carte, nel loro posto, dentro `.notices-pop`; quando qualcosa chiede e oggi non c'è stata la X il server mette
+`is-pop`, e il foglio di stile le disegna sopra tutto. Un avviso nuovo che chiede qualcosa all'atleta va dentro `.notices-pop`
+**e** in `HomeNotices.asks`, o resta una carta che nessuno apre; la X è un modulo, senza script (`TheNoticesOpenOverTheHomeTest`).
 **In chat una proposta che tocca sedute o date è una carta, come la vetrina** (16/11, Luca: *«deve mostrare sempre così
 graficamente pulito [...] le sedute che sposta e che modifica [...] E sempre con un rimando link alla sezione apposita»*):
 `fragments/proposal-card`, nel fumetto del coach al posto del primo paragrafo del riepilogo - il titolo breve, una riga per

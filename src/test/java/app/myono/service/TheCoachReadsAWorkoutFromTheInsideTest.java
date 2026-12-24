@@ -169,6 +169,9 @@ class TheCoachReadsAWorkoutFromTheInsideTest {
         squat.addSet(UUID.randomUUID(), "5", new BigDecimal("80"), (short) 120).toggle();
         squat.addSet(UUID.randomUUID(), "5", new BigDecimal("80"), (short) 120).toggle();
         squat.addSet(UUID.randomUUID(), "5", new BigDecimal("85"), (short) 120);
+        app.myono.model.WorkoutExerciseLog oneArm = gym.addExercise(UUID.randomUUID(), null, "Push down al cavo");
+        oneArm.variant("braccio singolo");
+        oneArm.addSet(UUID.randomUUID(), "10", new BigDecimal("20"), (short) 60).toggle();
         app.myono.repository.WorkoutSessionRepository sessions = mock(app.myono.repository.WorkoutSessionRepository.class);
         when(sessions.findByUserIdAndFinishedAtIsNotNullAndStartedAtBetweenOrderByStartedAtAsc(eq(ATHLETE), any(), any()))
                 .thenReturn(List.of(gym));
@@ -179,7 +182,8 @@ class TheCoachReadsAWorkoutFromTheInsideTest {
 
         Map<String, Object> day = tools.getWorkoutAnalysis("2026-10-15", context());
         assertThat(day.get("gymSessions")).isEqualTo(List.of(Map.of("schedule", "Test di forza",
-                "exercises", List.of("Squat: 80×5, 80×5 · rest 120s"))));
+                "exercises", List.of("Squat: 80×5, 80×5 · rest 120s",
+                        "Push down al cavo · braccio singolo: 20×10 · rest 60s"))));
         assertThat(tools.getWorkoutAnalysis("2026-04-01", context())).as("più di sei mesi fa").doesNotContainKey("gymSessions");
     }
 

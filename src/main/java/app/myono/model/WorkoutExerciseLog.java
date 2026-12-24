@@ -121,6 +121,24 @@ public class WorkoutExerciseLog {
     @Column(name = "note_kept", nullable = false)
     private boolean noteKept;
 
+    /** The variant it is done in today (V302, 23/12), or null: a history of its own ({@code ExerciseKey}). */
+    @Column(name = "variant", length = ExerciseVariant.MAX)
+    private String variant;
+
+    public String getVariant() {
+        return variant;
+    }
+
+    /** Sets the variant as {@link ExerciseVariant#clean} stores it; empty is no variant. */
+    public void variant(String typed) {
+        this.variant = ExerciseVariant.clean(typed);
+    }
+
+    /** Which exercise it is for the history: the key of the records. */
+    public app.myono.dto.ExerciseKey key() {
+        return app.myono.dto.ExerciseKey.ofLine(catalogId, exerciseName, variant);
+    }
+
     /** The muscle group the athlete chose for an exercise the catalogue does not know (V281, 10/12); null until then. */
     @Column(name = "muscle", length = 20)
     private String muscle;

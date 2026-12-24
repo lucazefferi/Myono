@@ -74,7 +74,7 @@ class TheCoachReadsTheScheduleOfTodayTest {
         when(loads.ofPlans(eq(ATHLETE), anyCollection())).thenReturn(Map.of(scanned, new SessionLoads.Load(
                 Map.of(SessionLoads.Region.LOWER, SessionLoads.Intensity.HEAVY), Map.of(), List.of(), true)));
         when(trends.of(eq(ATHLETE), anyCollection(), any())).thenReturn(Map.of(
-                ExerciseKey.ofLine(null, "Squat al multipower"), new ExerciseTrends.Trend("Squat al multipower",
+                ExerciseKey.ofLine(null, "Squat al multipower", null), new ExerciseTrends.Trend("Squat al multipower",
                         "Squat al multipower: 4 sessions, top set 85 kg x 5 -> 90 kg x 5, trend rising",
                         List.of("2026-10-28: ginocchio ok"), "rising")));
 

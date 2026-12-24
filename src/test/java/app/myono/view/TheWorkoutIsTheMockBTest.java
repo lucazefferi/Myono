@@ -30,9 +30,13 @@ class TheWorkoutIsTheMockBTest {
                 .contains("class=\"session-ex-chips\"")
                 .contains("data-rename-open")
                 .doesNotContain("session-row-no");
+        // Since 23/12 under the name, beside the photo (Luca: «I tre comandi in alto sotto nome esercizio»); at the foot before.
         assertThat(html.indexOf("class=\"session-tools\""))
-                .as("i comandi stanno in fondo, sotto le serie")
-                .isGreaterThan(html.indexOf("class=\"session-exercise-form\""));
+                .as("i comandi stanno sotto il nome, prima delle serie")
+                .isPositive().isLessThan(html.indexOf("class=\"session-ex-chips\""));
+        assertThat(Files.readString(CSS, StandardCharsets.UTF_8)).as("alzati accanto alla foto, larga 96 più 8 di passo")
+                .contains("details.session-exercise.is-current[open] > .session-tools {")
+                .contains("  margin: -44px 0 16px 104px;");
     }
 
     @Test
@@ -60,6 +64,25 @@ class TheWorkoutIsTheMockBTest {
         assertThat(css)
                 .contains("> .is-gap { margin-top: 48px; }")
                 .contains("> .session-row-n[data-next]::after {");
+    }
+
+    /**
+     * 23/12, Luca, with three sets done at one arm: «Braccio singolo non si illuminano le serie concluse». The grid of the
+     * two ticks was left out of the pill, and kept the colours of a done set with nothing under them.
+     */
+    @Test
+    @DisplayName("con «Braccio singolo» la serie è la stessa pillola, e le due spunte portano lo stato della serie")
+    void aSetAtOneSideIsThePillToo() throws IOException {
+        String css = Files.readString(CSS, StandardCharsets.UTF_8);
+        assertThat(css).doesNotContain(".session-grid-kg:not(.session-grid-sides)")
+                .contains(".session-exercise .session-grid-kg > .session-row-n.is-done::before { background: var(--accent-2);")
+                .contains(".session-grid-sides .plan-tick { width: 48px; min-width: 48px; }");
+        String html = Files.readString(TRACKER, StandardCharsets.UTF_8);
+        for (String side : java.util.List.of("toggleLeft", "toggleRight")) {
+            int at = html.indexOf("name=\"" + side + "\"");
+            String button = html.substring(at, html.indexOf("</button>", at));
+            assertThat(button).as(side).contains("${set.completed()} ? 'is-done'").contains("'is-now is-gap'");
+        }
     }
 
     @Test

@@ -63,7 +63,7 @@ class AnExerciseIsItsCatalogueIdOrItsNameIT extends DatabaseIntegrationTestBase 
 
         List<ExerciseLoadPoint> points = sessions.loadTrendOfExercises(athlete, List.of(BENCH), NOTHING,
                 PageRequest.of(0, 50));
-        assertThat(points).extracting(ExerciseLoadPoint::key).containsOnly(ExerciseKey.ofLine(BENCH, "x"));
+        assertThat(points).extracting(ExerciseLoadPoint::key).containsOnly(ExerciseKey.ofLine(BENCH, "x", null));
         assertThat(points).extracting(point -> point.kg().stripTrailingZeros().toPlainString())
                 .containsExactly("75", "70");
         assertThat(sessions.loadTrendOfExercises(athlete, NOTHING, NOTHING, PageRequest.of(0, 50)))
@@ -86,18 +86,18 @@ class AnExerciseIsItsCatalogueIdOrItsNameIT extends DatabaseIntegrationTestBase 
         lift(athlete, null, null, TrainingPlanService.NEW_EXERCISE_NAME, null, "99", "2026-09-16T17:00:00Z");
 
         assertThat(sessions.loadHistoryOfExercises(athlete, NOTHING,
-                List.of(ExerciseKey.ofLine(null, "Panca mia").name()), PageRequest.of(0, 50)))
+                List.of(ExerciseKey.ofLine(null, "Panca mia", null).name()), PageRequest.of(0, 50)))
                 .extracting(set -> set.kg().stripTrailingZeros().toPlainString()).containsExactly("42.5", "40");
         assertThat(sessions.loadHistoryOfExercises(athlete, NOTHING,
-                List.of(ExerciseKey.ofLine(null, "ÈRCOLE PRESS").name()), PageRequest.of(0, 50)))
+                List.of(ExerciseKey.ofLine(null, "ÈRCOLE PRESS", null).name()), PageRequest.of(0, 50)))
                 .as("una maiuscola accentata: lower() del database e quello di Java dicono lo stesso")
                 .hasSize(1);
         // Luca, 08/10: il sostituto va a storico e si ritrova se l'atleta lo rifà, ma non è mai nello storico di quello che
         // ha sostituito.
-        List<String> manubri = List.of(ExerciseKey.ofLine(null, "Panca con manubri").name());
+        List<String> manubri = List.of(ExerciseKey.ofLine(null, "Panca con manubri", null).name());
         assertThat(sessions.loadTrendOfExercises(athlete, NOTHING, manubri, PageRequest.of(0, 50)))
                 .singleElement().satisfies(point ->
-                        assertThat(point.key()).isEqualTo(ExerciseKey.ofLine(null, "panca con manubri")));
+                        assertThat(point.key()).isEqualTo(ExerciseKey.ofLine(null, "panca con manubri", null)));
         assertThat(sessions.loadHistoryOfExercises(athlete, NOTHING, manubri, PageRequest.of(0, 50)))
                 .extracting(set -> set.kg().stripTrailingZeros().toPlainString()).containsExactly("24");
         assertThat(sessions.lastLoadsOfExercises(athlete, NOTHING, manubri, PageRequest.of(0, 50)))
@@ -155,9 +155,9 @@ class AnExerciseIsItsCatalogueIdOrItsNameIT extends DatabaseIntegrationTestBase 
         set(last, 4, "70", true);
         set(last, 5, "80", false);
 
-        assertThat(history.lastLoads(athlete, ExerciseKey.ofLine(BENCH, "x")))
+        assertThat(history.lastLoads(athlete, ExerciseKey.ofLine(BENCH, "x", null)))
                 .extracting(kg -> kg.stripTrailingZeros().toPlainString()).containsExactly("60", "65", "70");
-        assertThat(history.lastLoads(athlete, ExerciseKey.ofLine(null, "Panca piana con bilanciere")))
+        assertThat(history.lastLoads(athlete, ExerciseKey.ofLine(null, "Panca piana con bilanciere", null)))
                 .as("scritta a mano è un altro esercizio").isEmpty();
     }
 
@@ -177,7 +177,7 @@ class AnExerciseIsItsCatalogueIdOrItsNameIT extends DatabaseIntegrationTestBase 
         UUID eased = lift(athlete, card, line, BENCH, "Panca piana con bilanciere", null, "64", "2026-09-17T17:00:00Z");
         jdbc.update("UPDATE workout_exercise_notes SET pain_eased = true WHERE id = ?", eased);
 
-        assertThat(history.lastLoads(athlete, ExerciseKey.ofLine(BENCH, "x")))
+        assertThat(history.lastLoads(athlete, ExerciseKey.ofLine(BENCH, "x", null)))
                 .extracting(kg -> kg.stripTrailingZeros().toPlainString()).containsExactly("80");
         assertThat(sessions.loadTrendOfPlan(athlete, card, PageRequest.of(0, 50)))
                 .extracting(point -> point.kg().stripTrailingZeros().toPlainString()).containsExactly("80");

@@ -293,6 +293,7 @@ public class WorkoutSessionController {
                     // La proposta dello scarico in cima (01/12): «Abbassa» o «Lascia così».
                     model.addAttribute("deloadOffer", sessions.deloadOffer(userId, workout));
                     model.addAttribute("pastSwaps", sessions.pastSwaps(userId, sessionId));
+                    model.addAttribute("variantsUsed", sessions.variantsUsed(userId, sessionId));
                     // La carta «Dall'orologio» di una seduta a blocchi finita e unita all'allenamento dell'orologio.
                     watchLaps.card(userId, workout).ifPresent(card -> model.addAttribute("watch", card));
                     // «Carica foto o file .FIT» in fondo a una seduta finita (24/10, Luca: «Anche nella pagina
@@ -894,6 +895,20 @@ public class WorkoutSessionController {
     }
 
     /**
+     * «Imposta una variante» (23/12, Luca: «un comando "imposta una variante" che apre box di testo»): the free text typed in
+     * the card, or a chip of one used before; empty takes the variant away. The card comes back with the name of the
+     * variant, and with the loads, the trend and «l'ultima volta» of that variant.
+     */
+    @PostMapping("/sessions/{sessionId}/exercises/{exerciseId}/variante")
+    public String variant(@PathVariable UUID sessionId, @PathVariable UUID exerciseId,
+            @RequestParam(name = "variant", required = false) String variant,
+            @RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
+            RedirectAttributes redirect, HttpServletResponse response) {
+        sessions.variant(currentUser.get().id(), sessionId, exerciseId, variant);
+        return answerWithCard(sessionId, exerciseId, htmx, model, redirect, response);
+    }
+
+    /**
      * The athlete confirms the coach's suggested heavier load for one exercise. The badge stays;
      * the prompt goes. The card is redrawn so the confirmation controls disappear.
      */
@@ -1379,6 +1394,8 @@ public class WorkoutSessionController {
         model.addAttribute("deloadOffer", sessions.deloadOffer(reader, workout));
         // La sostituzione dell'ultima volta sopra gli esercizi (19/10): viaggia con ogni carta, come l'avviso del dolore.
         model.addAttribute("pastSwaps", sessions.pastSwaps(reader, workout.id()));
+        // Le varianti già usate sotto «Imposta una variante» (23/12): viaggiano con ogni carta, come le miniature.
+        model.addAttribute("variantsUsed", sessions.variantsUsed(reader, workout.id()));
     }
 
     /**

@@ -131,6 +131,11 @@ public class GymCoachPrompt {
         if (exercise.isSingleLimb()) {
             context.append("Done one arm or one leg at a time: the reps of each set are per side.\n");
         }
+        if (exercise.getVariant() != null) {
+            context.append("DONE AS A VARIANT the athlete named «").append(exercise.getVariant())
+                    .append("»: another way of doing this exercise, with loads of its own. A load far from the plan's"
+                            + " is the variant, not a regression; LAST TIME above is the last time of this variant.\n");
+        }
         if (exercise.getNote() != null && !exercise.getNote().isBlank()) {
             context.append("Athlete's note: ").append(exercise.getNote().strip()).append('\n');
         }

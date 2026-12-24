@@ -61,9 +61,9 @@ class AMyonoCardIsLikeAnEditorCardTest {
     @Test
     @DisplayName("Myono: i chili dell'ultima volta nelle serie vuote, una lettura per esercizio; il carico scritto resta")
     void theLoadsOfLastTimeFillTheEmptySets() {
-        when(history.lastLoads(eq(athlete), eq(ExerciseKey.ofLine(BENCH, "Panca piana con bilanciere"))))
+        when(history.lastLoads(eq(athlete), eq(ExerciseKey.ofLine(BENCH, "Panca piana con bilanciere", null))))
                 .thenReturn(List.of(new BigDecimal("60"), new BigDecimal("65")));
-        when(history.lastLoads(eq(athlete), eq(ExerciseKey.ofLine(SQUAT, "Squat con bilanciere")))).thenReturn(List.of());
+        when(history.lastLoads(eq(athlete), eq(ExerciseKey.ofLine(SQUAT, "Squat con bilanciere", null)))).thenReturn(List.of());
         ScannedExercise bench = new ScannedExercise("Panca piana con bilanciere", three(null), null, BENCH);
         ScannedExercise benchTyped = new ScannedExercise("Panca piana con bilanciere", three(new BigDecimal("70")), null,
                 BENCH);
@@ -84,7 +84,7 @@ class AMyonoCardIsLikeAnEditorCardTest {
                 .containsExactly(new BigDecimal("70"), new BigDecimal("65"), null);
         assertThat(written.get(0).getExercises().get(0).getSets()).extracting(TrainingPlanSet::getRestSeconds)
                 .as("il recupero com'era").containsOnly((short) 90);
-        verify(history, times(1)).lastLoads(eq(athlete), eq(ExerciseKey.ofLine(BENCH, "Panca piana con bilanciere")));
+        verify(history, times(1)).lastLoads(eq(athlete), eq(ExerciseKey.ofLine(BENCH, "Panca piana con bilanciere", null)));
     }
 
     /**

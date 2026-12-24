@@ -454,7 +454,8 @@ public class CoachTools {
                     .findFirst().orElse(exercise.getSets().stream().map(WorkoutSetLog::getPlannedRestSeconds)
                             .filter(java.util.Objects::nonNull).findFirst().orElse(null));
             String note = trim(exercise.getNote());
-            exercises.add(exercise.getExerciseName() + ": " + String.join(", ", done)
+            exercises.add(app.myono.model.ExerciseVariant.named(exercise.getExerciseName(), exercise.getVariant())
+                    + ": " + String.join(", ", done)
                     + (rest == null ? "" : " · rest " + rest + "s") + (note.isEmpty() ? "" : " · note: " + note));
         }
         Map<String, Object> shape = new LinkedHashMap<>();

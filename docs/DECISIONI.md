@@ -717,6 +717,9 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-23 (12) — La sagoma del recupero si guarda anche in 3D: piatta di default, un comando sopra la gira, il modello è un file nostro senza librerie
 - 2026-12-23 (15) — I secondi di un passo vanno da 0 a 59: «Avanti» si ferma, e il server non legge più 5:90 come 6:30
 - 2026-12-23 (17) — Un volume solo per allenamento, il più alto: quello della mappa dei muscoli anche sulla carta, nel feed e sulla cartolina
+- 2026-12-24 (3) — La seduta: «In esecuzione» su tre righe, «Braccio singolo» con la pillola e ricordato dalla scheda, i tre comandi accanto alla foto
+- 2026-12-24 (5) — Una variante è un esercizio suo: «Imposta una variante», con il suo storico, i suoi record e il suo trend
+- 2026-12-24 (6) — «Cosa hai allenato» pesa ogni serie per quanto è stata dura, e «Schiena centrale» diventa «Dorso»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -1252,6 +1255,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-23 (18) — L'avviso del Cestino ha «Ho capito», che lo chiude
 - 2026-12-24 (1) — «Myono dice» senza commento dice come iniziare la giornata, mai un riquadro vuoto
 - 2026-12-24 (2) — A menu aperto la pagina sotto non prende il dito, e un campo che si scriveva perde la tastiera
+- 2026-12-24 (4) — Gli avvisi della Home si aprono sopra la pagina finché non sono risolti, con una X che vale per oggi
+- 2026-12-24 (7) — La sagoma del recupero va dal colore di dettaglio all'accento, e dolori e infortuni pulsano come un radar, anche in 3D
 
 ### Mobile e integrazioni
 
@@ -64798,3 +64803,168 @@ rimasto dopo una chiusura lascerebbe la pagina morta. La regola del foglio di st
 **Come è stato provato.** `TheDrawerRendersTest.nothingUnderTheOpenDrawerIsTouched`, rossa senza la modifica. In Chromium a 402,
 in Vetro: con il velo tolto dal tocco, sotto il dito prima c'era il campo e ora non c'è niente; un campo con il fuoco lo perde
 quando il menu si apre. Sull'iPhone lo riprova Luca.
+
+## 2026-12-24 (3) — La seduta: «In esecuzione» su tre righe, «Braccio singolo» con la pillola e ricordato dalla scheda, i tre comandi accanto alla foto
+
+**Cosa non andava.** Luca, il 23/12, dal telefono, in quattro messaggi sulla seduta di palestra.
+- La carta in cima: *«Troppo alta questa carta copre troppo schermo»*. Erano cinque righe, sei con un nome su due: il nome, le
+  serie fatte, la barra, il tempo, i comandi.
+- *«Braccio singolo non si illuminano le serie concluse»*: la griglia delle due spunte, sinistra e destra, era rimasta fuori
+  dalla pillola delle serie (`:not(.session-grid-sides)`). Aveva i colori di una serie fatta e niente sotto, quindi le caselle
+  restavano grigie.
+- *«Scheda deve memorizzare braccio singolo e metterlo già di default alla prossima esecuzione»*: la casella valeva per la seduta
+  in corso, e ogni «Esegui» ripartiva a due braccia.
+- *«I tre comandi in alto sotto nome esercizio, entrambi alzato e allineato a immagine»*: «Come si fa», «Sostituisci» e «Trend»
+  dal 21/12 stavano in fondo alla carta dell'esercizio, sotto le serie.
+
+**Cosa fa ora.**
+- «In esecuzione» sta su tre righe: il nome (su una riga, tagliato con i puntini) accanto alle serie fatte, la barra, il tempo
+  accanto ai comandi. A 360 «Termina allenamento» va su due righe dentro i suoi 44 punti, invece di essere tagliato.
+- Con «Braccio singolo» o «Gamba singola» la serie è la stessa pillola delle altre: le due spunte sono tonde, da 48, e portano
+  lo stato della serie (fatta, prossima, dopo).
+- La casella che cambia in seduta scrive anche l'esercizio della scheda (`WorkoutSessionService.singleLimb`), e la prossima
+  «Esegui» parte già così. Solo quando cambia, perché il modulo la manda a ogni salvataggio; e non per un esercizio sostituito
+  per oggi, che non è quello della scheda. V301 porta sulla scheda le caselle spuntate prima: per ogni esercizio decide
+  l'ultima seduta in cui è stato fatto, e solo verso «sì».
+- I tre comandi sono tornati in alto: nell'esercizio in corso sono tre tessere piccole accanto alla foto, sotto il nome; in una
+  carta aperta a mano stanno sotto la sua testata corta. Fuori dalla testata, o un tocco chiuderebbe la carta.
+
+**Deliberatamente non fatto.**
+- V301 non toglie la casella a nessuna scheda: una che dice già «sì» resta com'è.
+- Un esercizio aggiunto in palestra, fuori scheda, non ha una riga di scheda che lo ricordi.
+
+**Come è stato provato.** `TheRunningHeadIsStickyTest.theRunningHeadIsThreeRows`, `TheWorkoutIsTheMockBTest.aSetAtOneSideIsThePillToo`
+e `theTrackerDrawsTheMock`, `TheHowToTravelsWithTheWorkoutTest.theHowToIsOnTheCard`, `KeepItForNextTimeTest.oneSideIsRememberedByTheSchedule`
+e `aSwapForTodayKeepsItsBox`, e su PostgreSQL `TheScheduleRemembersOneSideIT`: rosse senza la modifica. I tre comandi guardati a
+360 e a 430, in Bento e in Vetro. Sul telefono lo riprova Luca.
+
+## 2026-12-24 (4) — Gli avvisi della Home si aprono sopra la pagina finché non sono risolti, con una X che vale per oggi
+
+**Cosa non andava.** Luca, il 23/12: *«Adesso i dolori e altri avvisi come scheda ma che siano fastidiosi finché non vengono
+risolti così siamo certi che utente li legga, mettici una X per chiuderlo ma se non soddisfatto il giorno dopo torna»*. Gli
+avvisi erano carte dentro la scheda «Oggi»: chi non scorreva non li leggeva, e un avviso non letto restava lì.
+
+**Cosa fa ora.** Quando la Home ha qualcosa che chiede - un dolore da raccontare, un avviso di configurazione, il piano da
+impostare, le gambe pesanti di oggi, una seduta non fatta, la settimana da impostare, le novità dei referti, un testo
+dell'accordo cambiato - le stesse carte si aprono sopra la pagina, a tutto schermo, con il titolo «Avvisi» e una X
+(`HomeNotices`, `.notices-pop.is-pop`). Rispondere a una carta la toglie. La X le chiude per il giorno dell'atleta e le lascia
+nella pagina, come carte; il giorno dopo, se qualcosa chiede ancora, si riaprono. Il segno è uno per atleta e per giorno, fra i
+«visti» di `coach_nudges` (`CHANGES_SEEN`, soggetto `home-notices:<data>`): se ne va con l'account e con la pulizia dei segni
+vecchi. Non c'è script: è la pagina resa dal server, e la X è un modulo (`POST /dashboard/avvisi-chiusi`).
+
+**Deliberatamente non fatto.**
+- Nessun avviso nuovo e nessuna regola nuova su quando compare: `HomeNotices.asks` legge il modello che la Home ha già deciso.
+- La X non risolve niente: un avviso che resta vero torna ogni giorno. È quello che è stato chiesto, e vale anche per «Imposta
+  il tuo piano».
+- L'allarme accanto all'anello, in Vetro, resta: a foglio chiuso è il modo di riaprire l'avviso di oggi.
+- Nessuna tabella e nessuna migrazione.
+
+**Come è stato provato.** `TheNoticesOpenOverTheHomeTest`, con il controller vero e la pagina resa (aperti; chiusi con la X;
+niente da chiedere; il segno è del giorno): rossa senza la modifica. Guardato in Chromium a 402, in Vetro e in Bento. Sul
+telefono lo riprova Luca.
+
+## 2026-12-24 (5) — Una variante è un esercizio suo: «Imposta una variante», con il suo storico, i suoi record e il suo trend
+
+**Cosa non andava.** Luca, il 23/12, con un push down fatto a un braccio a metà del carico: *«voglio anche un opzione "aggiungi
+variante" per ogni esercizio che crea più varianti (tipo qua faccio braccio singolo e dimezzo carico ma in questo modo inquino
+il trend) che va a storico. Ogni esercizio ha uno storico diverso per le varianti, tipo "push down cavo, variante braccio
+singolo" "push down cavo" "push down cavo variante con sbarra"»*. Lo storico era dell'esercizio: un giorno a un braccio finiva
+sulla stessa linea dei giorni a due, e il trend scendeva della metà.
+
+**Cosa fa ora.**
+- Nella carta dell'esercizio, in seduta, c'è «Imposta una variante» con accanto un «?» che dice a cosa serve (*«Un comando
+  "imposta una variante" che apre box di testo, affianco un ? che apre fumetto che spiega a cosa serve»*). Apre una casella di
+  testo libero, al più 40 caratteri (`TextLimits.EXERCISE_VARIANT`), e sotto le varianti già usate per quell'esercizio, al più
+  sei, a un tocco; «Nessuna variante» la toglie.
+- *«La variante è un testo libero scelto da utente, rimane associata immagine di quell'esercizio ma acquisisce il nome della
+  variante inserito»*: l'esercizio resta quello del catalogo - foto, muscoli, «Come si fa», cautele - e il nome porta la
+  variante: «variante braccio singolo» sotto il nome in seduta, «Push down al cavo · braccio singolo» nel riepilogo, nella riga
+  della scheda, nel titolo del trend e nei record.
+- Lo storico è della variante. La chiave dei record (`ExerciseKey`) ha la variante davanti, in minuscolo
+  (`v:<variante>|c:<id>`): «Braccio singolo» e «braccio singolo» sono la stessa. «L'ultima volta», il trend, i record e il
+  confronto del coach leggono solo le sedute fatte in quel modo, e l'esercizio senza variante non legge le sue varianti.
+- La scheda la ricorda, come «Braccio singolo»: impostata in seduta, la prossima «Esegui» parte con quella. Non per un
+  esercizio sostituito per oggi; e cambiare l'esercizio su una riga della scheda toglie la variante, che era di quello di prima.
+- Il coach lo sa: nel commento di fine seduta la riga dell'esercizio dice che è una variante con carichi suoi, e la sua «volta
+  prima» è quella della stessa variante; dalla chat, un giorno di palestra letto da dentro la nomina. Senza, leggeva 20 chili
+  contro i 40 della scheda e lo chiamava un passo indietro.
+- V302: due colonne vuote (`workout_exercise_notes.variant`, `training_plan_exercises.variant`), con un vincolo che tiene il
+  testo come lo pulisce `ExerciseVariant.clean` (mai vuoto, senza spazi ai bordi, senza «|», che nella chiave separa la variante
+  dall'esercizio), e un indice sulle sole righe con una variante.
+
+**Deliberatamente non fatto.**
+- La variante si imposta in seduta, non dalla pagina della scheda: è lì che si decide come si fa l'esercizio oggi.
+- Le sedute già fatte non si riscrivono: quelle a un braccio di prima restano nello storico dell'esercizio.
+- Nessun elenco chiuso e nessuna correzione del testo: «a un braccio» e «braccio singolo» sono due varianti. Per questo quelle
+  già usate stanno a un tocco.
+- La casella «Braccio singolo» resta un'altra cosa: dice che le ripetizioni sono per lato e conta i chili due volte. Una
+  variante con quel nome è solo un nome.
+- «Cosa hai allenato» e la sagoma mettono la variante sui muscoli dell'esercizio: «con sbarra» non sposta il lavoro.
+- Il modello non sceglie e non propone varianti.
+
+**Come è stato provato.** `ExerciseVariantTest`, `AVariantIsRememberedByTheScheduleTest`, `AVariantIsSetOnTheCardTest`,
+`TheExerciseKeyIsOneRuleTest`, `TheGymCoachSeesLastTimeTest.aVariantIsSaid`, `TheCoachReadsAWorkoutFromTheInsideTest.theDayReadsTheGymToo`
+e, su PostgreSQL, `AVariantHasItsOwnHistoryIT` (storico, record e varianti usate, mai quelli di un altro atleta): rosse senza la
+modifica. La carta guardata in Bento e in Vetro. Sul telefono lo riprova Luca.
+
+## 2026-12-24 (6) — «Cosa hai allenato» pesa ogni serie per quanto è stata dura, e «Schiena centrale» diventa «Dorso»
+
+**Cosa non andava.** Luca, il 23/12, con le catture della v1.33.7: *«il conteggio dei gruppi muscolari che hanno lavorato di più
+nella scheda tramite serie non è rappresentativo [...] bisogna trovare un modo algoritmico per mettere in correlazione
+ripetizioni, serie e carico per restituire una percentuale realistica dei gruppi muscolari che hanno lavorato»*. Con le sole
+ripetizioni (dal 16/12) una leg extension a carico molto basso e tante ripetizioni faceva dei quadricipiti il 30% di un
+allenamento di braccia; con i chili (fino al 16/12) le spinte pesanti facevano il petto rosso e il resto fermo.
+
+**Cosa fa ora.** La quota di un gruppo sono le sue serie sulle serie dell'allenamento, e ogni serie spuntata vale da mezza a
+una, secondo quanto è vicina al meglio dell'atleta in quell'esercizio (`SetEffort`). La forza di una serie sono i chili alzati
+dalle ripetizioni - chili × (1 + ripetizioni / 30), con le ripetizioni contate fino a 30 - o le sole ripetizioni se non c'è
+carico. Il meglio è la serie più forte dei 180 giorni prima di quell'allenamento e dell'allenamento stesso, fra quelle fatte
+nello stesso modo: stesso esercizio e stessa variante, un lato o due, con il carico o senza (`ExerciseKey.slot`). Ogni allenamento
+si misura su quelli prima di lui, mai su quelli dopo (`SetBests`): letto in un elenco o da solo, le sue quote sono le stesse. Al proprio meglio o sopra una serie vale
+una; a metà del meglio vale tre quarti; mai meno di mezza. Le serie vanno ai muscoli dell'esercizio come prima, intere sui
+principali e mezze su chi aiuta. La mappa della seduta, la carta di «Attività recenti» e la sagoma del recupero in Home leggono
+queste serie; il volume in chili non cambia. Costa una lettura in più per pagina, non per allenamento
+(`GymRecordRepository.bestSets`, con l'atleta nella query).
+
+**E «Schiena centrale» si chiama «Dorso»** (Luca: *«togli "schiena centrale" rinominandolo in "dorso"»*): cambia l'etichetta
+italiana del gruppo, non il gruppo.
+
+**Deliberatamente non fatto.**
+- **Il pavimento di mezza serie e i 180 giorni li ha scelti Claude, e sono da confermare con Davide.** Sotto la mezza una serie
+  leggera spariva, e una serie fatta non è niente.
+- Niente RIR dichiarato e niente battito nella misura: usa solo ripetizioni e chili scritti in seduta.
+- La prima volta di un esercizio il meglio è la seduta stessa: la sua serie più forte vale una.
+- Un esercizio a tempo o a metri resta fuori dalle quote, come prima.
+- Una scheda salvata, non eseguita, conta ogni serie prevista come una.
+
+**Come è stato provato.** `SetEffortTest`, `SetBestsTest`, `MuscleWorkTest.aLightSetAgainstTheBestIsWorthLess` e
+`theSetsOfEachGroup`, `MuscleRecoveryTest` e, su PostgreSQL, `TheBestSetsOfAnAthleteIT`: rosse senza la modifica. Sui dati di Luca non è stato
+verificato.
+
+## 2026-12-24 (7) — La sagoma del recupero va dal colore di dettaglio all'accento, e dolori e infortuni pulsano come un radar, anche in 3D
+
+**Cosa non andava.** Luca, il 23/12: sulla sagoma della Home *«c'è troppa poca differenza»* fra i gruppi, e *«i pallini degli
+infortuni rossi su certe palette spariscono»*; e ancora: *«Stile radar e o pulsazione sui punti dei dolori e degli infortuni»*.
+Il carico di un gruppo era l'accento più o meno trasparente: fra un gruppo al massimo e uno a metà cambiava poco, e sulle
+tavolozze calde il rosso di un infortunio si perdeva sull'accento.
+
+**Cosa fa ora.** Fra i cinque mock, da A a E, Luca ha scelto la E: *«scala da accento a dettaglio, dove dettaglio è meno
+affaticato e accento più»*.
+- Ogni gruppo ha un gradino da 0 a 10 (`RecoveryFigure.step`): a 0 è il colore di dettaglio della tavolozza, a 10 l'accento, in
+  mezzo la loro miscela. La scala si tende sul gruppo più carico, ma mai su meno di mezzo carico: con poco lavoro rimasto niente
+  diventa accento pieno. Le barre dell'elenco prendono lo stesso colore.
+- Il pallino di un infortunio è rosso con il bordo bianco, quello di un dolore bianco con il bordo rosso. Da ognuno partono due
+  anelli che si allargano e svaniscono ogni 1,8 secondi; con «riduci movimento» stanno fermi.
+- Il corpo in 3D è uguale: la stessa scala (`data-accent`, da 0 a 100, che `recovery-3d.js` mescola con lo stesso `color-mix`),
+  gli stessi pallini e lo stesso radar, ridisegnato solo mentre il 3D è acceso e a schermo.
+
+**Deliberatamente non fatto.**
+- Le scale A-D dei mock (accento più largo, rosso in cima, scala di rossi) non ci sono.
+- Dieci gradini e non una scala continua: sono classi del foglio di stile, perché la CSP non lascia uno stile in linea.
+- **Il mezzo carico come fondo della scala l'ha scelto Claude, da confermare con Davide.**
+- Solo in Vetro: in Bento la sagoma del recupero non c'è (2026-12-22 (3)).
+- Il posto di un dolore è ancora quello delle zone del corpo: il posto più fine, come per gli infortuni, è un lavoro a parte.
+
+**Come è stato provato.** `RecoveryFigureTest.theScaleOfTheLoad`, `TheVetroHomeTest.theSilhouette` e `theScaleAndTheRadar`,
+`TheRecoveryIn3dTest.theServerSaysWhatIsColoured` e `theSpotsAreTheFlatOnes`: rosse con le mutazioni. Guardata nelle cinque
+tavolozze, piatta e in 3D, in Chromium con WebGL software. Sul telefono lo riprova Luca.

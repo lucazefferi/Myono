@@ -16,6 +16,8 @@
   var BASE = [123, 125, 134];
   var LENS = 1 / Math.tan(11 * Math.PI / 180);   // a long lens: the body is not bent by the eye being close
   var SPOT = .046;   // a spot, as a share of the body's height: what the flat silhouette draws
+  var SWEEP = 1800;   // the radar of a spot, in ms: the flat silhouette's (recovery-radar)
+  var REACH = '2.6';   // how far the radar goes, in spots: the square each spot is drawn in
   var bodies = {};   // address -> the promise of its file
   var live = null;   // the one body being drawn; a home that arrives again starts its own
 
@@ -71,20 +73,32 @@
     + '  v_injury = a_injury;\n'
     + '  v_shown = smoothstep(-.3, -.05, a_at.w * u_turn.x);\n'
     + '  gl_Position = vec4(r.x * u_lens.x, r.y * u_lens.y, (far - .03 - u_lens.w) * far, far);\n'
-    + '  gl_PointSize = u_px;\n'
+    + '  gl_PointSize = u_px * ' + REACH + ';\n'
     + '}';
 
-  // The flat silhouette's two signs: a pain is white with a red rim, an injury is red and a little smaller.
+  // The flat silhouette's two signs (.recovery-pain, .recovery-injury): a pain is white with a red rim, an injury is red with
+  // a white edge, so no palette hides it (23/12, Luca: «i pallini degli infortuni rossi su certe palette spariscono»). Around
+  // each one two white rings go out and fade, half a sweep apart: the same radar; u_sweep below zero is no radar.
   var SPOT_FRAGMENT = '#version 300 es\n'
     + 'precision highp float;\n'
-    + 'in float v_injury; in float v_shown; uniform vec3 u_danger; uniform float u_px;\n'
+    + 'in float v_injury; in float v_shown; uniform vec3 u_danger; uniform float u_px; uniform float u_sweep;\n'
     + 'out vec4 colour;\n'
     + 'void main() {\n'
-    + '  float d = length(gl_PointCoord * 2. - 1.);\n'
+    + '  float d = length(gl_PointCoord * 2. - 1.) * ' + REACH + ';\n'
     + '  float edge = 2.5 / u_px;\n'
-    + '  float rim = v_injury > .5 ? .81 : 1.;\n'
-    + '  vec3 c = v_injury > .5 || d > .625 ? u_danger : vec3(1.);\n'
-    + '  colour = vec4(c, v_shown * (1. - smoothstep(rim - edge, rim, d)));\n'
+    + '  float rim = v_injury > .5 ? .906 : 1.;\n'
+    + '  vec3 c = v_injury > .5 ? (d > .72 ? vec3(1.) : u_danger) : (d > .625 ? u_danger : vec3(1.));\n'
+    + '  float spot = 1. - smoothstep(rim - edge, rim, d);\n'
+    + '  float ring = 0.;\n'
+    + '  for (int i = 0; i < 2; i++) {\n'
+    + '    float t = min(fract(u_sweep + float(i) * .5) / .8, 1.);\n'
+    + '    float grown = mix(1., 2.7, t);\n'
+    + '    float line = 1. - smoothstep(.125 * grown, .125 * grown + edge, abs(d - .8125 * grown));\n'
+    + '    ring = max(ring, u_sweep < 0. ? 0. : .95 * (1. - t) * line);\n'
+    + '  }\n'
+    + '  float shown = v_shown * max(spot, ring);\n'
+    + '  if (shown < .004) discard;\n'
+    + '  colour = vec4(mix(vec3(1.), c, spot), shown);\n'
     + '}';
 
   function read(buffer) {
@@ -129,16 +143,36 @@
     return made;
   }
 
-  // Any colour the style sheet can write, as three numbers: the canvas reads it for us.
-  function colourOf(stage, token, fallback) {
+  // Any colour the style sheet can write, as three numbers: the canvas reads it for us. A colour the canvas cannot read
+  // leaves the ink that was there, and the fallback is given.
+  function inkOf(written, fallback) {
     var ink = document.createElement('canvas').getContext('2d');
-    var written = getComputedStyle(stage).getPropertyValue(token).trim();
     if (!ink || !written) return fallback;
-    ink.fillStyle = '#000';
+    ink.fillStyle = '#010203';
     ink.fillStyle = written;
+    if (ink.fillStyle === '#010203') return fallback;
     ink.fillRect(0, 0, 1, 1);
     var pixel = ink.getImageData(0, 0, 1, 1).data;
     return pixel[3] ? [pixel[0], pixel[1], pixel[2]] : fallback;
+  }
+
+  function colourOf(stage, token, fallback) {
+    return inkOf(getComputedStyle(stage).getPropertyValue(token).trim(), fallback);
+  }
+
+  // The scale of the load, from the detail colour to the accent, mixed as the style sheet mixes it for the flat silhouette
+  // (.recovery-load.is-load-N); the plain colour between the two where the canvas cannot read that mix.
+  function scaleOf(stage) {
+    var style = getComputedStyle(stage), accent = colourOf(stage, '--accent', [255, 92, 35]);
+    var detail = colourOf(stage, '--accent-2', accent), mixed = {};
+    return function (share) {
+      if (!mixed[share]) {
+        var plain = [0, 1, 2].map(function (i) { return detail[i] + (accent[i] - detail[i]) * share / 100; });
+        mixed[share] = inkOf('color-mix(in oklab, ' + style.getPropertyValue('--accent').trim() + ' ' + share + '%, '
+            + style.getPropertyValue('--accent-2').trim() + ')', plain);
+      }
+      return mixed[share];
+    };
   }
 
   function sidesOf(entry, side) {
@@ -149,18 +183,18 @@
 
   // The palette: one pixel a cell, the colour the muscle has and, in its alpha, whether it is hatched or dotted.
   function palette(stage, head) {
-    var accent = colourOf(stage, '--accent', [255, 92, 35]);
+    var colourAt = scaleOf(stage);
     var pixels = new Uint8Array(head.cells * 4);
     for (var cell = 0; cell < head.cells; cell++) pixels.set([BASE[0], BASE[1], BASE[2], PLAIN], cell * 4);
     var strength = {};
     stage.querySelectorAll('[data-muscle]').forEach(function (load) {
       var muscle = head.muscles[load.dataset.muscle] || {};
-      var share = parseFloat(load.dataset.strength) || 0;
+      var share = parseInt(load.dataset.accent, 10) || 0;
       ['right', 'left', 'mid'].forEach(function (side) {
         (muscle[side] || []).forEach(function (at) {
-          if (share > (strength[at] || 0)) {
+          if (!(at in strength) || share > strength[at]) {
             strength[at] = share;
-            for (var i = 0; i < 3; i++) pixels[at * 4 + i] = BASE[i] + (accent[i] - BASE[i]) * share;
+            for (var i = 0; i < 3; i++) pixels[at * 4 + i] = colourAt(share)[i];
           }
           if (load.dataset.doms === 'true') pixels[at * 4 + 3] = DOTS;
         });
@@ -246,8 +280,9 @@
     gl.depthFunc(gl.LEQUAL);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
-    var scene = { stage: stage, canvas: canvas, gl: gl, angle: -.6, target: 0, held: null, touch: null, moved: 0, asked: false };
-    scene.paint = function () { paint(); ask(); };
+    var scene = { stage: stage, canvas: canvas, gl: gl, angle: -.6, target: 0, held: null, touch: null, moved: 0, asked: false,
+        sweep: -1, sweeping: false, seen: true };
+    scene.paint = function () { paint(); ask(); radar(); };
     var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (still) scene.angle = 0;
 
@@ -279,6 +314,7 @@
         lens(marks, eye);
         gl.uniform3fv(gl.getUniformLocation(marks, 'u_danger'), danger);
         gl.uniform1f(gl.getUniformLocation(marks, 'u_px'), Math.max(8, SPOT * canvas.height * .93));
+        gl.uniform1f(gl.getUniformLocation(marks, 'u_sweep'), scene.sweep);
         gl.enable(gl.BLEND);
         gl.bindVertexArray(dotted);
         gl.drawArrays(gl.POINTS, 0, marked.length / 5);
@@ -301,6 +337,23 @@
       }
       draw();
       if (scene.target !== null) ask();
+    }
+
+    // The radar of the spots: the body is drawn again only while it is the one shown and on the screen, and never where
+    // motion is asked to be reduced. It stops by itself, and showing the body again starts it.
+    function sweep(now) {
+      scene.sweeping = false;
+      var card = stage.closest('.recovery');
+      if (scene.stopped || !scene.seen || !card || card.getAttribute('data-view') !== '3d') return;
+      scene.sweep = (now % SWEEP) / SWEEP;
+      draw();
+      radar();
+    }
+
+    function radar() {
+      if (still || !marked.length || scene.sweeping) return;
+      scene.sweeping = true;
+      requestAnimationFrame(sweep);
     }
 
     function fit() {
@@ -387,15 +440,22 @@
 
     scene.watch = new ResizeObserver(fit);
     scene.watch.observe(stage);
+    scene.sight = new IntersectionObserver(function (entries) {
+      scene.seen = entries[entries.length - 1].isIntersecting;
+      if (scene.seen) radar();
+    });
+    scene.sight.observe(canvas);
     scene.stop = function () {
       scene.stopped = true;
       scene.watch.disconnect();
+      scene.sight.disconnect();
       var lose = gl.getExtension('WEBGL_lose_context');
       if (lose) lose.loseContext();
       canvas.remove();
     };
     stage.appendChild(canvas);
     fit();
+    radar();
     draw();
     return scene;
   }
