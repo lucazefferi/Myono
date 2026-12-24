@@ -82,19 +82,19 @@ public class MuscleWork {
     }
 
     /**
-     * The athlete's strongest sets a workout is measured against, by {@link ExerciseKey#slot}: those of the 180 days before
-     * the first of these workouts, up to the last of them. Empty without workouts.
+     * The athlete's strongest sets these workouts are measured against, each against those before it ({@link SetBests}):
+     * from the 180 days before the first of them up to the last. None without workouts.
      */
     @Transactional(readOnly = true)
-    public Map<String, Double> bests(UUID userId, java.util.Collection<app.myono.model.WorkoutSession> workouts) {
+    public SetBests bests(UUID userId, java.util.Collection<app.myono.model.WorkoutSession> workouts) {
         java.util.Optional<java.time.Instant> first = workouts.stream().map(app.myono.model.WorkoutSession::getStartedAt)
                 .filter(java.util.Objects::nonNull).min(java.util.Comparator.naturalOrder());
         java.util.Optional<java.time.Instant> last = workouts.stream().map(app.myono.model.WorkoutSession::getStartedAt)
                 .filter(java.util.Objects::nonNull).max(java.util.Comparator.naturalOrder());
         if (first.isEmpty() || last.isEmpty()) {
-            return Map.of();
+            return SetBests.none();
         }
-        return records.bestSets(userId, first.get().minus(SetEffort.LOOK_BACK), last.get().plusSeconds(1));
+        return new SetBests(records.bestSets(userId, first.get().minus(SetEffort.LOOK_BACK), last.get().plusSeconds(1)));
     }
 
     /** The map of a gym workout of this athlete, or empty when nothing in it can be placed on a muscle. */
@@ -104,7 +104,8 @@ public class MuscleWork {
         BigDecimal body = athlete.map(UserAccount::getWeightKg).orElse(null);
         boolean female = athlete.map(UserAccount::getSex).orElse(null) == Sex.FEMALE;
         return sessions.findByIdAndUserId(sessionId, userId).flatMap(session -> of(session.getExercises(), this::exerciseOf,
-                MuscleWork::chosen, session.getBlocks(), this::blockExercise, body, female, bests(userId, List.of(session))));
+                MuscleWork::chosen, session.getBlocks(), this::blockExercise, body, female,
+                bests(userId, List.of(session)).until(session.getStartedAt())));
     }
 
     /**
@@ -121,10 +122,10 @@ public class MuscleWork {
         }
         Map<UUID, MuscleMap> maps = new java.util.HashMap<>();
         List<app.myono.model.WorkoutSession> workouts = sessions.findByUserIdAndIdIn(userId, sessionIds);
-        Map<String, Double> bests = bests(userId, workouts);
+        SetBests bests = bests(userId, workouts);
         for (app.myono.model.WorkoutSession session : workouts) {
             of(session.getExercises(), this::exerciseOf, MuscleWork::chosen, session.getBlocks(), this::blockExercise, bodyKg,
-                    female, bests).ifPresent(map -> maps.put(session.getId(), map));
+                    female, bests.until(session.getStartedAt())).ifPresent(map -> maps.put(session.getId(), map));
         }
         return maps;
     }

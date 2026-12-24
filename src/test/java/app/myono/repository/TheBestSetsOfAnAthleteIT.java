@@ -57,7 +57,9 @@ class TheBestSetsOfAnAthleteIT extends DatabaseIntegrationTestBase {
         set(exercise(athlete, BENCH, "Panca piana", null, false, "2026-10-01T00:00:00Z"), 1, "10", "200", true);
         set(exercise(other, BENCH, "Panca piana", null, false, "2026-09-11T17:00:00Z"), 1, "10", "300", true);
 
-        Map<String, Double> best = records.bestSets(athlete, FROM, UNTIL);
+        java.util.List<app.myono.dto.SetBest> rows = records.bestSets(athlete, FROM, UNTIL);
+        Map<String, Double> best = new java.util.HashMap<>();
+        rows.forEach(row -> best.merge(row.slot(), row.strength(), Math::max));
 
         String benchKey = ExerciseKey.ofLine(BENCH, "x", null).value();
         String pushDown = ExerciseKey.ofLine(null, "Push down", null).value();
@@ -70,6 +72,10 @@ class TheBestSetsOfAnAthleteIT extends DatabaseIntegrationTestBase {
         assertThat(best.get(ExerciseKey.slot(pushDown, true, true))).isCloseTo(14, within(.001));
         assertThat(best.get(ExerciseKey.slot(pushDown, true, false))).as("senza carico, e a zero chili: le ripetizioni")
                 .isCloseTo(20, within(.001));
+        assertThat(rows).filteredOn(row -> row.slot().equals(ExerciseKey.slot(benchKey, false, true)))
+                .as("una riga per allenamento, con il suo inizio: ognuno si misura su quelli prima")
+                .extracting(row -> row.at() + " " + Math.round(row.strength()))
+                .containsExactlyInAnyOrder("2026-09-10T17:00:00Z 89", "2026-09-17T17:00:00Z 90");
         assertThat(records.bestSets(other, FROM, UNTIL)).hasSize(1);
     }
 

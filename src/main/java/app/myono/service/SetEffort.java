@@ -13,8 +13,9 @@ import app.myono.model.WorkoutSetLog;
  * What a ticked set is worth in «Cosa hai allenato» and in the recovery figure (23/12, Luca: a leg extension with many reps at
  * a very low weight made the quadriceps the most worked group of a workout of arms): from half a set to a whole one, by how
  * close it came to the athlete's own best in that exercise. The strength of a set is its kg raised by its reps (Epley, reps
- * counted up to 30); without a load it is the reps. The best is the strongest set of the last 180 days and of the workout
- * itself, among sets done the same way ({@link ExerciseKey#slot}). The floor of a half is a choice to confirm with Davide.
+ * counted up to 30); without a load it is the reps. The best is the strongest set of the 180 days before the workout and of
+ * the workout itself ({@link SetBests}), among sets done the same way ({@link ExerciseKey#slot}). The floor of a half is a
+ * choice to confirm with Davide.
  */
 final class SetEffort {
 

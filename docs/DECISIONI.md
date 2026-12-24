@@ -64918,8 +64918,9 @@ allenamento di braccia; con i chili (fino al 16/12) le spinte pesanti facevano i
 **Cosa fa ora.** La quota di un gruppo sono le sue serie sulle serie dell'allenamento, e ogni serie spuntata vale da mezza a
 una, secondo quanto è vicina al meglio dell'atleta in quell'esercizio (`SetEffort`). La forza di una serie sono i chili alzati
 dalle ripetizioni - chili × (1 + ripetizioni / 30), con le ripetizioni contate fino a 30 - o le sole ripetizioni se non c'è
-carico. Il meglio è la serie più forte degli ultimi 180 giorni e della seduta stessa, fra quelle fatte nello stesso modo: stesso
-esercizio e stessa variante, un lato o due, con il carico o senza (`ExerciseKey.slot`). Al proprio meglio o sopra una serie vale
+carico. Il meglio è la serie più forte dei 180 giorni prima di quell'allenamento e dell'allenamento stesso, fra quelle fatte
+nello stesso modo: stesso esercizio e stessa variante, un lato o due, con il carico o senza (`ExerciseKey.slot`). Ogni allenamento
+si misura su quelli prima di lui, mai su quelli dopo (`SetBests`): letto in un elenco o da solo, le sue quote sono le stesse. Al proprio meglio o sopra una serie vale
 una; a metà del meglio vale tre quarti; mai meno di mezza. Le serie vanno ai muscoli dell'esercizio come prima, intere sui
 principali e mezze su chi aiuta. La mappa della seduta, la carta di «Attività recenti» e la sagoma del recupero in Home leggono
 queste serie; il volume in chili non cambia. Costa una lettura in più per pagina, non per allenamento
@@ -64936,8 +64937,8 @@ italiana del gruppo, non il gruppo.
 - Un esercizio a tempo o a metri resta fuori dalle quote, come prima.
 - Una scheda salvata, non eseguita, conta ogni serie prevista come una.
 
-**Come è stato provato.** `SetEffortTest`, `MuscleWorkTest.aLightSetAgainstTheBestIsWorthLess` e `theSetsOfEachGroup`,
-`MuscleRecoveryTest` e, su PostgreSQL, `TheBestSetsOfAnAthleteIT`: rosse senza la modifica. Sui dati di Luca non è stato
+**Come è stato provato.** `SetEffortTest`, `SetBestsTest`, `MuscleWorkTest.aLightSetAgainstTheBestIsWorthLess` e
+`theSetsOfEachGroup`, `MuscleRecoveryTest` e, su PostgreSQL, `TheBestSetsOfAnAthleteIT`: rosse senza la modifica. Sui dati di Luca non è stato
 verificato.
 
 ## 2026-12-24 (7) — La sagoma del recupero va dal colore di dettaglio all'accento, e dolori e infortuni pulsano come un radar, anche in 3D
