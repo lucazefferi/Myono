@@ -14408,3 +14408,12 @@ document.addEventListener('toggle', function (event) {
   });
 })();
 
+
+/* «Ho capito» closes the bin's sentence (23/12, Luca: «rimane a oltranza»): it sits outside <main>, so the bar's pages, which
+   swap only <main>, never took it away. One listener on the document, for every page. */
+document.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-trash-dismiss]");
+  if (!button) return;
+  const row = button.closest(".trash-kept-row") || button.closest(".trash-kept");
+  if (row) row.remove();
+});

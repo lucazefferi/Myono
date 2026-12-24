@@ -3279,9 +3279,9 @@ informativo senza vendor lock-in.
   > carta di «Attività recenti», nel feed e sulla cartolina: peso del corpo dove non c'è carico, due volte a un lato, più i
   > carichi scritti di quello che nessun muscolo prende (Luca: *«Conta il volume più alto sempre»*). Prima carta e cartolina
   > sommavano solo ripetizioni per carico. `docs/DECISIONI.md`, 2026-12-23 (17).
-  > **[v4.873] (2026-12-23)** **A menu laterale aperto la pagina sotto non prende il dito**, e un campo che si stava scrivendo
+  > **[v4.873] (2026-12-24)** **A menu laterale aperto la pagina sotto non prende il dito**, e un campo che si stava scrivendo
   > perde la tastiera (Luca: *«da menu aperto tutto quello che è sotto non deve essere interagibile»*). `docs/DECISIONI.md`,
-  > 2026-12-23 (18).
+  > 2026-12-24 (2).
 - **[v3.12] (2026-09-23) Il menu laterale ha in testata la foto del profilo e il nome** (solo il
   primo, al posto di «MENU»), con l'iniziale quando la foto non c'è; la foto si carica solo quando
   il menu si apre. Le voci di primo livello hanno la loro icona, bianca o nera secondo il tema.
