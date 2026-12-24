@@ -16380,6 +16380,15 @@ button.orb-x.goal-step:hover {
   font-size: 12.5px;
   line-height: 1.2;
 }
+/* The variant the schedule remembers, under the name (24/12); on a closed narrow row it takes a line of its own (below). */
+.plan-create-exercise-summary-variant {
+  overflow: hidden;
+  color: var(--accent-text);
+  font-size: 13px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 /* «4 × 4-6 · RIR 2» (21/12): how hard only on the open card; closed, the list says what is done. */
 .plan-create-exercise-summary-line { display: block; min-width: 0; }
 details:not([open]) > summary .plan-create-exercise-summary-effort { display: none; }
@@ -21536,6 +21545,9 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
   font-size: 14px;
   white-space: nowrap;
 }
+/* A row with a variant (24/12): the name and the sets on the first line, the variant on a line of its own under them. */
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]).is-glance > details:not([open]) .plan-create-exercise-summary-copy { flex-wrap: wrap; row-gap: 4px; }
+:is([data-plan-create-block-list], [data-plan-create-exercise-list]).is-glance > details:not([open]) .plan-create-exercise-summary-variant { order: 1; flex: 0 0 100%; }
 /* LA SCHEDA DI PALESTRA SALVATA A RIGHE STRETTE (04/12, Luca: «E scheda palestra a righe strette»): ogni carta è una piega
    ([data-plan-read-fold]), e l'elenco chiuso è un riquadro solo, con un filo fra le righe, come i blocchi qui sopra. La carta
    aperta (is-open sul <li>, dal server dopo un comando e da app.js al tocco: un :has() qui la cascata non lo legge) resta la
@@ -23653,7 +23665,10 @@ html.is-typing .actions-bar { visibility: hidden; }
 .session-recap-head::-webkit-details-marker { display: none; }
 .session-recap-head .exercise-thumb { width: 32px; height: 32px; flex-basis: 32px; border-radius: 8px; pointer-events: none; }
 .session-recap-head .exercise-thumb .ico { width: 18px; height: 18px; }
-.session-recap-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; color: var(--ink); }
+.session-recap-name { min-width: 0; font-size: 16px; color: var(--ink); }
+/* The name and, under it, its variant: each cut by its own dots, so a long name never hides the variant (24/12). */
+.session-recap-name > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.session-recap-variant { font-size: 13px; line-height: 1.2; color: var(--accent-text); }
 .session-recap-meta { font-size: 14px; color: var(--mut); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .session-recap-sets { margin: 0 0 8px 40px; padding: 0; list-style: none; display: grid; gap: 4px; }
 .session-recap-sets > li { display: flex; gap: 8px; font-size: 14.5px; font-variant-numeric: tabular-nums; color: var(--ink); }

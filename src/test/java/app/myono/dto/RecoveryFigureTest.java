@@ -202,7 +202,7 @@ class RecoveryFigureTest {
                     double moved = Double.parseDouble(carried.group(1));
                     double taller = Double.parseDouble(carried.group(2));
                     assertThat(taller).isCloseTo(figure.height(view, true) / (double) figure.height(view, false), org.assertj.core.data.Offset.offset(.001));
-                    assertThat(moved + taller * (figure.width(view, false) / 2)).as("il mezzo resta il mezzo")
+                    assertThat(moved + taller * (figure.width(view, false) / 2.0)).as("il mezzo resta il mezzo")
                             .isCloseTo(figure.width(view, true) / 2.0, org.assertj.core.data.Offset.offset(.1));
                     assertThat(figure.spots(view)).as(place + " " + view).allMatch(spot -> moved + taller * spot.x() > 0
                             && moved + taller * spot.x() < figure.width(view, true) && taller * spot.y() < figure.height(view, true));

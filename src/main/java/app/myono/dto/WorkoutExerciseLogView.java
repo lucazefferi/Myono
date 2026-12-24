@@ -47,11 +47,6 @@ public record WorkoutExerciseLogView(UUID id, String exerciseName, String note,
         return ExerciseKey.ofLine(catalogId, exerciseName, variant);
     }
 
-    /** The name with its variant in one line, where there is no room for two; the name alone without one. */
-    public String named() {
-        return app.myono.model.ExerciseVariant.named(exerciseName, variant);
-    }
-
     /** Both arms or both legs together: views built before V280, in the tests. */
     public WorkoutExerciseLogView(UUID id, String exerciseName, String note, boolean addedDuringSession,
             java.math.BigDecimal coachRaiseStepKg, boolean coachRaisePending, List<WorkoutSetLogView> sets,

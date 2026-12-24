@@ -231,7 +231,7 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
             return null;
         }
         double taller = height(view, true) / (double) height(view, false);
-        double moved = width(view, true) / 2.0 - taller * (width(view, false) / 2);
+        double moved = width(view, true) / 2.0 - taller * (width(view, false) / 2.0);
         return String.format(java.util.Locale.ROOT, "translate(%.1f 0) scale(%.4f)", moved, taller);
     }
 

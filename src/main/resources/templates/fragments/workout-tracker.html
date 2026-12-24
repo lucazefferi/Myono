@@ -453,7 +453,13 @@
                           th:with="photo=${exercisePhotos?.withPhotos(exercise.catalogId(), exercise.exerciseName())}">
                         <th:block th:replace="~{fragments/exercise-photo :: thumb(${photo})}"></th:block>
                     </span>
-                    <span class="session-recap-name" th:text="${exercise.named()}">Crunch</span>
+                    <!--/* The variant on a line of its own (24/12): beside the name the dots of a long name cut it off, and
+                         «Panca piana con bilan…» said nothing of the arm it was done with. */-->
+                    <span class="session-recap-name">
+                        <span class="session-recap-label" th:text="${exercise.exerciseName()}">Crunch</span>
+                        <small class="session-recap-variant" th:if="${exercise.variant() != null}"
+                               th:text="#{session.variant.line(${exercise.variant()})}">variante braccio singolo</small>
+                    </span>
                     <span class="session-recap-meta" th:with="lifted=${exercise.liftedLabel(#locale)}"
                           th:text="#{session.recap.sets(${exercise.doneCount()}, ${exercise.setCount()})}
                                    + (${lifted == null} ? '' : ' · ' + #{session.recap.kg(${lifted})})">3/3 serie · 630 kg</span>

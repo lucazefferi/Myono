@@ -8064,6 +8064,9 @@ window.myonoDito = (function () {
     if (name) {
       var typed = nameField ? nameField.value.trim() : '';
       name.textContent = typed || fallback;
+      // The variant was of the exercise the row had (24/12): another name hides it, as saving drops it.
+      var variant = exercise.querySelector('[data-plan-create-summary-variant]');
+      if (variant) variant.hidden = typed.toLowerCase() !== (variant.getAttribute('data-variant-of') || '').trim().toLowerCase();
     }
     if (sets) {
       sets.textContent = setGlance(form, exercise);

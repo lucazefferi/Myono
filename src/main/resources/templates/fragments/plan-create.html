@@ -354,6 +354,14 @@
                                 data-plan-create-summary-name
                                 th:text="${#strings.isEmpty(ex.name())}
                                          ? #{plan.field.exercise} : ${ex.name()}">Exercise</strong>
+                        <!--/* The variant the saved schedule remembers for this row (24/12), under the name: the next «Esegui»
+                             starts from it. Only on a saved schedule (rowVariants, from plan-builder), by the order of its
+                             rows; data-variant-of is the exercise it belongs to, and app.js hides it when the name becomes
+                             another one, as the server drops it on save. */-->
+                        <small class="plan-create-exercise-summary-variant" data-plan-create-summary-variant
+                               th:if="${rowVariants != null and exRow.index < #lists.size(rowVariants) and rowVariants[exRow.index] != null}"
+                               th:attr="data-variant-of=${ex.name()}"
+                               th:text="#{session.variant.line(${rowVariants[exRow.index]})}">variante braccio singolo</small>
                         <!--/* «4 × 4-6» when every set has the same repetitions, «· RIR 2» or «· CED» only on the open card
                              (21/12, the mock of RIR and CED): the closed list says what is done, the open card how hard. */-->
                         <span class="plan-create-exercise-summary-line"><span class="plan-create-exercise-summary-meta"
