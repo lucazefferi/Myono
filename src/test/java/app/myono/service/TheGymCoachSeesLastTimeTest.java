@@ -44,6 +44,22 @@ class TheGymCoachSeesLastTimeTest {
                 .doesNotContain("FIRST TIME");
     }
 
+    /**
+     * 23/12, Luca: a variant («braccio singolo») halves the load. Without the line the coach read 20 kg against the 40 of
+     * the schedule and called it a step back.
+     */
+    @Test
+    @DisplayName("una variante è detta al coach: il carico lontano dalla scheda è la variante, non un passo indietro")
+    void aVariantIsSaid() {
+        WorkoutExerciseLog pushdown = exercise("Push down al cavo", set(true, "10", "20"));
+        assertThat(new GymCoachPrompt().exerciseContext(pushdown, null, ROME)).doesNotContain("VARIANT");
+
+        when(pushdown.getVariant()).thenReturn("braccio singolo");
+
+        assertThat(new GymCoachPrompt().exerciseContext(pushdown, null, ROME))
+                .contains("DONE AS A VARIANT the athlete named «braccio singolo»").contains("not a regression");
+    }
+
     @Test
     @DisplayName("senza una volta prima lo dice, invece di confrontare con niente")
     void firstTimeSaysSo() {
