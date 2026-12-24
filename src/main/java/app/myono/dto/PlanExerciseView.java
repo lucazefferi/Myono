@@ -32,6 +32,11 @@ public record PlanExerciseView(UUID id, String name, String notes, List<PlanSetV
         return ExerciseKey.ofLine(catalogId, name, variant);
     }
 
+    /** The name with its variant in one line, as the card reads it; the name alone without one. Not a field of the JSON. */
+    public String named() {
+        return app.myono.model.ExerciseVariant.named(name, variant);
+    }
+
     /** Without a chosen group or one side: every row of the catalogue, and the tests. */
     public PlanExerciseView(UUID id, String name, String notes, List<PlanSetView> sets, String catalogId) {
         this(id, name, notes, sets, catalogId, null, false, null);

@@ -1447,7 +1447,8 @@ public class WorkoutSessionService {
     public Optional<LoadTrendView> loadTrend(UUID userId, UUID sessionId, UUID exerciseLogId) {
         return sessions.findByIdAndUserId(sessionId, userId)
                 .flatMap(session -> session.exercise(exerciseLogId))
-                .map(exercise -> conStorico(userId, keyOf(exercise), exercise.getExerciseName()));
+                .map(exercise -> conStorico(userId, keyOf(exercise),
+                        app.myono.model.ExerciseVariant.named(exercise.getExerciseName(), exercise.getVariant())));
     }
 
     /**
