@@ -57,7 +57,7 @@ class TheMorningInvitesTheCheckUpTest {
     }
 
     static final String START_THE_DAY =
-            "Compila il check-up e aggiorna le app dei dispositivi di rilevamento per iniziare la giornata.";
+            "Compila il check-up e refresha le app dei dispositivi di rilevamento per iniziare la giornata.";
 
     @Test
     @DisplayName("un commento salvato senza parole non è un riquadro vuoto: c'è la frase per iniziare la giornata")
