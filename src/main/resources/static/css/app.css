@@ -24866,9 +24866,11 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
     radial-gradient(48% 41% at 77% 55%, color-mix(in srgb, var(--accent) 19%, transparent), transparent) border-box,
     radial-gradient(48% 28% at 4% 94%, color-mix(in srgb, var(--accent-2) 9%, transparent), transparent) border-box,
     var(--glass) border-box;
-  /* A button or a pill, and a tile on a card. */
+  /* A button or a pill: light glass. */
   --glass-pill: linear-gradient(180deg, rgb(255 255 255 / .12), rgb(255 255 255 / .08));
-  --glass-tile: linear-gradient(180deg, rgb(255 255 255 / .07), rgb(255 255 255 / .03));
+  /* A tile on a card: dark glass since 24/12 (Luca: «Le tessere in tutta la app si vedono poco con sfondo, prova a farle di
+     vetro scuro anziché chiaro»). Light on light, a tile was its card again. */
+  --glass-tile: linear-gradient(180deg, rgb(8 10 22 / .52), rgb(8 10 22 / .4));
   /* What has to be opaque is that glass over the page, and not the navy of the palette. */
   --surface: color-mix(in srgb, white 11%, var(--page));
   --surface-2: color-mix(in srgb, white 9%, var(--page));
@@ -25184,8 +25186,8 @@ nav.top .top-chat .ico { width: 20px; height: 20px; }
 :root[data-style="galassia"] main[data-home-tab] { padding-top: 0; }
 :root[data-style="galassia"] .page-top.home-date { padding: 0 4px; }
 :root[data-style="galassia"] .page-top.home-date .greet-today { letter-spacing: 1.6px; text-transform: uppercase; }
+.vetro-tiles .tile { border: 1px solid var(--glass-rim); background: var(--glass-tile) border-box; box-shadow: none; }
 .vetro-hero,
-.vetro-tiles .tile,
 :root[data-style="galassia"] .box-comment .ai-feedback:not(.ai-summary),
 :root[data-style="galassia"] #sezione-oggi .box-chat-ask,
 :root[data-style="galassia"] #sezione-oggi .memory-last { border: 1px solid var(--glass-rim); background: var(--glass) border-box; box-shadow: none; }
@@ -25212,7 +25214,7 @@ nav.top .top-chat .ico { width: 20px; height: 20px; }
   padding: 8px;
   border: 1px solid var(--glass-rim);
   border-radius: 20px;
-  background: linear-gradient(180deg, rgb(255 255 255 / .1), rgb(255 255 255 / .03));
+  background: var(--glass-tile) border-box;
   color: var(--ink);
   text-decoration: none;
 }
@@ -25619,6 +25621,17 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 :root[data-style="galassia"] .nutrition-today > .nutrition-head,
 :root[data-style="galassia"] .nutrition-today .macro-ring,
 :root[data-style="galassia"] .nutrition-actions > .nutrition-fold { border-color: var(--glass-rim); background: var(--glass-tile) border-box; }
+/* An event of the plan and the note of the week keep their own rim: a race is framed in the accent, a verdict has its stripe. */
+:root[data-style="galassia"] .next-workout .record-tile.event-row > .record-open,
+:root[data-style="galassia"] .week-verdict { background: var(--glass-tile) border-box; }
+:root[data-style="galassia"] .next-workout .record-tile.event-row:not(.event-row-race) > .record-open { border-color: var(--glass-rim); }
+/* The pen and the X beside an event, the same dark glass (24/12, Luca, circled with the event: «Anche queste scure»). */
+:root[data-style="galassia"] .next-workout .record-tile.event-row .event-row-edit::before,
+:root[data-style="galassia"] .next-workout .record-tile.event-row > .record-erase button.orb-x::before {
+  border: 1px solid var(--glass-rim);
+  background: var(--glass-tile) border-box;
+  box-shadow: none;
+}
 
 /* The photo of a card ends in the glass: on the navy its black met black, on the glass its edge was a line. */
 :root[data-style="galassia"] .week-plan[data-photo]::before,
