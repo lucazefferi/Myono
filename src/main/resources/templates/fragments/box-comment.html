@@ -253,12 +253,19 @@
 </div>
 
 <!--/*
-  Il posto del commento in testa finché aspetta il check-up di oggi (01/12): vuoto e nascosto, con l'id del riquadro, perché lo
-  script ci metta il commento quando arriva (DashboardCommentController, app.js «al ritorno nell'app»). Fino al 20/12 c'era la
-  frase di Java «Buongiorno Davide, compila il check-up…» con il suo bottone; Luca: «Togli questa box sotto alle info che è
-  inutile, anche bottone compila il check-up sotto». L'invito è l'avviso «Check-up da fare» nella carta della condizione.
+  Il posto del commento in testa quando non c'è un commento da mostrare (24/12, Luca: «Myono dice vuoto non va bene, ci va
+  messaggio "compila il check-up e Refresha e eventuali app dei dispositivi di rilevamento per iniziare la giornata"»): prima del
+  check-up, e quando il commento salvato non ha parole. L'id è quello del riquadro, perché lo script ci metta il commento quando
+  arriva (DashboardCommentController, app.js «al ritorno nell'app»). Dal 20/12 al 24/12 era vuoto e nascosto.
 */-->
-<div th:fragment="invite" class="box-comment box-invite" id="comment-load" hidden></div>
+<div th:fragment="invite" class="box-comment" id="comment-load">
+    <div class="ai-feedback">
+        <span class="set-label" th:text="#{dashboard.comment.heading}">Myono says</span>
+        <div class="ai-feedback-box" aria-live="polite">
+            <div class="ai-feedback-body"><p th:text="#{dashboard.comment.startTheDay}">Fill in the check-up to start the day.</p></div>
+        </div>
+    </div>
+</div>
 
 <!--/* Il bottone del parere del cibo, fuori dalla sua carta (vedi il commento dentro di askFor). */-->
 <th:block th:fragment="ask">

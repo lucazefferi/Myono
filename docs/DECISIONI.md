@@ -1250,6 +1250,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-23 (11) — La Home di Vetro: l'avviso sulla scheda di oggi è un allarme accanto all'anello, e le ultime osservazioni restano
 - 2026-12-23 (16) — Il tocco su un giorno della settimana non riporta più il carosello della Home alla prima scheda
 - 2026-12-23 (18) — L'avviso del Cestino ha «Ho capito», che lo chiude
+- 2026-12-24 (1) — «Myono dice» senza commento dice come iniziare la giornata, mai un riquadro vuoto
 
 ### Mobile e integrazioni
 
@@ -64760,4 +64761,19 @@ Luca, con la cattura della Home (v1.33.9): *«Avviso cestino rimane a oltranza, 
   `app.js` (`[data-trash-dismiss]`). Senza script non fa niente: l'avviso se ne va al caricamento dopo, com'era.
 - **Non fatto di proposito**: l'avviso non si chiude da solo dopo qualche secondo. «Ripristina» deve restare a portata finché
   l'atleta non dice di aver visto.
+
+## 2026-12-24 (1) — «Myono dice» senza commento dice come iniziare la giornata, mai un riquadro vuoto
+
+Luca, con la Home di Vetro all'1:06 (v1.33.10): *«Myono dice vuoto non va bene, ci va messaggio "compila il check-up e Refresha
+e eventuali app dei dispositivi di rilevamento per iniziare la giornata"»*. Il riquadro aveva «Myono dice» e l'ora (00:34), e
+niente sotto.
+
+- **Perché era vuoto**: la Home mostrava il commento salvato anche quando non aveva parole (un `html` fatto solo di tag), e il
+  riquadro usciva con il titolo, l'ora e il corpo vuoto. Da adesso un commento senza parole non è un commento
+  (`BoxAdvice.hasWords`, tolto in `DashboardCommentService.stored` e non contato in `readiness-hero`). Perché il modello o la
+  riscrittura l'abbiano salvato così alle 00:34 non si vede senza i registri di produzione.
+- **Al suo posto la frase per iniziare la giornata** (`dashboard.comment.startTheDay`), in un riquadro «Myono dice»
+  (`box-comment :: invite`): prima del check-up, e quando non c'è un commento né uno in arrivo. Il riquadro vuoto e nascosto
+  del 20/12 (2026-12-20 (1)) non c'è più. Il Gratuito resta con la sua riga.
+- **Non fatto**: la frase non cambia se il check-up è già fatto; Luca l'ha chiesta così.
 

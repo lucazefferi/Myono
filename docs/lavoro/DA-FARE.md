@@ -6070,3 +6070,29 @@ dopo»*. Oggi la sagoma del recupero (DECISIONI 2026-12-22 (3)) è un disegno, d
 **Primo passo**: cercare il modello, poi un mock con quello vero, girato col dito su un telefono, prima di scrivere altro.
 
 **Se non si fa.** La sagoma resta com'è: di fronte e di spalle, con il carosello.
+
+## 127. «Il tuo resoconto»: settimanale, mensile e annuale — *deciso il 24/12 (Luca), da avviare*
+
+Luca, 24/12, con un post di un'altra app («year in review: mese migliore, serie più lunga, vittoria più grande, una cosa da
+migliorare»): *«Prepara un piano per implementare queste analisi dati in app, in modo che si possano fare dei report settimanali
+mensili e annuali all'utente»*, e poi *«Deve anche palesare i progressi atletici»*. Decisioni: **lo vedono tutti i piani**, e il
+resoconto della domenica **si aggiunge** alla chiusura della giornata, non la sostituisce.
+
+- **I numeri li calcola Java** (`AthleteRecap`, una lettura per periodo): allenamenti (quanti, ore, km, volume, per sport, contro il
+  periodo prima), costanza (settimane di fila, sedute in programma fatte), record nuovi e miglioramento più grande, sonno, passi,
+  battito a riposo, HRV (media, il periodo migliore, tendenza), condizione e check-up, peso e pasti registrati (solo cifre).
+- **I progressi** (Luca: *«miglioramento nel rapporto passo/battito medio negli sport a distanza, miglioramenti nei carichi negli
+  sport con pesi, miglioramenti nella media sonno ecc»*): l'efficienza aerobica (passo per battito sulle parti facili e costanti,
+  corse simili con simili, pendenza tolta), il massimale stimato dei tre esercizi migliorati di più (da `ExerciseHistory` e
+  `ExerciseTrends`, senza gli esercizi alleggeriti per un dolore), il sonno (media, notti corte, regolarità), il cuore (riposo e HRV).
+  Cosa è un miglioramento vero e cosa è rumore lo decide Davide.
+- **«Una cosa che non hai notato»**: poche regole di Java con il loro perché (per esempio il sonno corto prima delle sedute peggiori);
+  il modello sceglie la più utile e la dice. Le regole le decide Davide.
+- **Il testo**: una chiamata per resoconto, dentro la spesa del piano e i controlli del server, salvata; il Gratuito ha i numeri e il
+  testo nei suoi limiti. Forma fissa: titolo, vittoria più grande, momento migliore, serie più lunga, la cosa non notata, una cosa da
+  migliorare.
+- **La pagina** `/resoconto?periodo=settimana|mese|anno`, con i grafici di casa; mock prima, in Bento e Vetro.
+- **Quando**: la domenica sera, il primo del mese, il 31/12; notifica sul telefono (iPhone e Android uguali) e messaggio in chat, un
+  giro programmato con una query per tutti.
+- **Da condividere**: «Il mio anno» come cartolina.
+- **Lotti**: 1) numeri e progressi, pagina settimanale; 2) testo del modello e cosa non notata; 3) mese, anno, notifiche; 4) cartolina.
