@@ -6109,3 +6109,17 @@ Scelti da Claude scrivendo le misure del 24/12 (`docs/DECISIONI.md` 2026-12-24 (
   (`RecoveryFigure.LEAST_TOP`).
 
 **Se non si fa.** Restano numeri di buon senso senza la firma di chi decide le regole di allenamento.
+
+---
+
+## 130. Vetro «slavato» sul rosa e ciano — *da decidere con Luca (24/12)*
+
+**Cosa manca.** Luca, 24/12: *«ora tutta l'app, soprattutto a palette magenta ciano, ha un aspetto slavato e appannato»*. La
+causa misurata: il vetro chiaro delle carte sopra uno sfondo tinto schiarisce tutto e toglie saturazione ai due colori. Il mock
+con il vetro tinto (A e B) non è piaciuto - *«Troppo nero nella correzione dei colori magenta ciano»* - e la sua risposta sono
+state le tessere di vetro scuro, fatte il 24/12 (`docs/DECISIONI.md` 2026-12-24 (12)). Le carte sono rimaste di vetro chiaro.
+
+**Come si chiude.** Guardando la Home sul telefono con le tessere scure: se basta, la voce si chiude così; se no, un mock nuovo
+delle sole carte (meno velo chiaro, non più nero), da confermare prima di scriverlo.
+
+**Se non si fa.** Sul rosa e ciano le carte restano un po' velate, con le tessere che ora si staccano.
