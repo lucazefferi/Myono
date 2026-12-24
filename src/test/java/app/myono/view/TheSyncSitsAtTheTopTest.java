@@ -49,7 +49,7 @@ class TheSyncSitsAtTheTopTest {
     private static String page(boolean nativeApp) throws Exception {
         AthleteProfile profile = new AthleteProfile("Luca", "luca@example.com", LocalDate.of(1990, 5, 14), null, null, null,
                 SupportedLanguage.ITALIAN, Theme.DARK, Accent.PINK, null, null, null, null, null, null, "Europe/Rome",
-                false, LookStyle.BENTO);
+                false, LookStyle.BENTO, false);
         MvcResult result = MockMvcBuilders.standaloneSetup(new Nowhere())
                 .setControllerAdvice(new GlobalMvcExceptionHandler(LayoutModels.of(profile, LUCA))).build()
                 .perform(MockMvcRequestBuilders.get("/non-c-e-sync")).andReturn();

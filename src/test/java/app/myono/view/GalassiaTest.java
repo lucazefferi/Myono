@@ -68,7 +68,7 @@ class GalassiaTest {
     private static AthleteProfile profile(LookStyle style) {
         return new AthleteProfile("Luca", "luca@example.com", LocalDate.of(1990, 5, 14), null, null, null,
                 SupportedLanguage.ITALIAN, Theme.DARK, Accent.PINK, null, null, null, null, null, null, "Europe/Rome",
-                false, style);
+                false, style, false);
     }
 
     private static String page(LookStyle style) throws Exception {

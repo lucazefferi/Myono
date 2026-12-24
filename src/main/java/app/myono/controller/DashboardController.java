@@ -875,6 +875,8 @@ public class DashboardController {
             if (recovery != null) {
                 boolean female = athlete.profile().map(app.myono.dto.AthleteProfile::sex).orElse(null)
                         == app.myono.model.Sex.FEMALE;
+                model.addAttribute("recoveryAnatomy",
+                        athlete.profile().map(app.myono.dto.AthleteProfile::anatomicalFigure).orElse(false));
                 model.addAttribute("recovery", recovery.of(user.id(), female, athlete.now().today(), Instant.now(),
                         openPains, pageReads));
                 trace.mark("recovery");

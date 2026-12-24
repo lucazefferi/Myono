@@ -25431,13 +25431,15 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 .recovery[data-view="anatomy"] .recovery-figure > svg { display: none; }
 .recovery[data-view="anatomy"] .recovery-figure > svg.is-anatomy { display: block; }
 .recovery-fibres { mix-blend-mode: multiply; pointer-events: none; }
-/* Its command, the chip on the right of «Dettagli»: lit while the anatomical drawing is the one in view. */
+/* Its switch, the chip on the right of «Dettagli» (24/12, Luca: «uno switch 2D/HD»): the two words side by side, and the
+   one of the drawing in view lit. A tap anywhere on it changes drawing. */
 .recovery button.recovery-turn {
   position: absolute;
   z-index: 2;
   top: 16px;
   right: 16px;
-  width: 36px;
+  display: flex;
+  width: 58px;
   padding: 0;
   border: 1px solid var(--glass-rim);
   border-radius: 14px;
@@ -25451,7 +25453,9 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
   cursor: pointer;
 }
 .recovery button.recovery-turn::before { content: ""; position: absolute; inset: -8px -4px; }
-.recovery[data-view="anatomy"] button.recovery-turn { border-color: color-mix(in srgb, var(--accent) 75%, transparent); background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.recovery-turn-word { flex: 1; border-radius: 13px; color: var(--mut); }
+.recovery:not([data-view="anatomy"]) .recovery-turn-word.is-2d,
+.recovery[data-view="anatomy"] .recovery-turn-word.is-hd { background: color-mix(in srgb, var(--accent) 34%, transparent); color: var(--ink); }
 
 /* Two small chips on one line (23/12, Luca: «troppo grande e grezzi»): the list on the left, the drawing on the right. Thin, with
    the word alone; the finger still gets 44 points of height from the ::before. */
@@ -25459,7 +25463,7 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
   position: absolute;
   z-index: 2;
   top: 16px;
-  right: 60px;
+  right: 82px;
   padding: 0 16px;
   border: 1px solid var(--glass-rim);
   border-radius: 14px;
@@ -25478,6 +25482,13 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 .recovery-list[open] .recovery-word.is-close { display: inline; }
 /* Open, the chip is narrower: at 360 the list comes up to 225 points, and «Chiudi» with its full margin lay over its corner. */
 .recovery-list[open] .recovery-button { padding: 0 8px; border-color: color-mix(in srgb, var(--accent) 75%, transparent); background: color-mix(in srgb, var(--accent) 22%, transparent); }
+/* Under 382 points the switch and the chip do not both fit beside the open list (24/12: the switch is two words where the
+   command was one): the switch is 48 wide, the chip 4 from it, and «Chiudi» keeps 4 of margin. */
+@media (max-width: 381px) {
+  .recovery button.recovery-turn { width: 48px; }
+  .recovery-button { right: 68px; }
+  .recovery-list[open] .recovery-button { padding: 0 4px; }
+}
 .recovery-panel {
   position: absolute;
   z-index: 1;

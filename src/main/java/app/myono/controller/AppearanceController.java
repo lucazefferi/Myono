@@ -4,6 +4,7 @@ import app.myono.model.Accent;
 import app.myono.model.LookStyle;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.UserService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -52,6 +53,18 @@ public class AppearanceController {
                 style == null ? null : LookStyle.fromIdOrDefault(style));
 
         return "redirect:" + safeReturnPath(from);
+    }
+
+    /**
+     * Stores the drawing the silhouette of the home was left on (24/12, Luca: «uno switch 2D/HD che memorizza come lo ha
+     * lasciato utente»). Asked by the script of the switch, which has already changed the drawing: nothing to send back.
+     *
+     * @param anatomical true for the anatomical drawing (HD), false for the flat one (2D)
+     */
+    @PostMapping("/appearance/figure")
+    public ResponseEntity<Void> rememberFigure(@RequestParam boolean anatomical) {
+        users.rememberFigure(currentUser.get().id(), anatomical);
+        return ResponseEntity.noContent().build();
     }
 
     /**

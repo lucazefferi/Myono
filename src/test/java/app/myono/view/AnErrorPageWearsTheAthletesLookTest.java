@@ -80,7 +80,7 @@ class AnErrorPageWearsTheAthletesLookTest {
         return new AthleteProfile("Giulia Rossi", "giulia@example.com", LocalDate.of(1993, 4, 12),
                 new BigDecimal("62"), new BigDecimal("168"), null, SupportedLanguage.ITALIAN,
                 Theme.DARK, Accent.NEON, Sex.FEMALE, Lifestyle.ACTIVE, AthleteType.HYBRID,
-                null, null, null, "Europe/Rome", false, app.myono.model.LookStyle.BENTO);
+                null, null, null, "Europe/Rome", false, app.myono.model.LookStyle.BENTO, false);
     }
 
     private static MvcResult get(app.myono.controller.LayoutModel layout, String path, Cookie... cookies)

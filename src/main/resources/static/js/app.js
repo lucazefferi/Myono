@@ -11241,6 +11241,8 @@ document.addEventListener('toggle', function (event) {
   }
   // The home of the other look is another page (22/12): what was prepared in the old one is thrown away.
   document.addEventListener('style-changed', dimentica);
+  // And so is the home prepared with the other drawing of the silhouette (24/12).
+  document.addEventListener('figure-changed', dimentica);
 
   // «Ho visto la chat», con il gettone dei moduli della pagina nuova: lo scambio l'ha appena copiato nella testata.
   function vista() {
@@ -14352,19 +14354,28 @@ document.addEventListener('toggle', function (event) {
     var list = body && body.closest('.recovery').querySelector('.recovery-list');
     if (list) list.open = !list.open;
   });
-  // Its command puts the anatomical drawing in the place of the flat one, and gives it back (24/12, Luca: «sostituiscilo con
-  // la silouette dettagliata»). The images of that drawing are asked for here, the first time, and not by every home.
+  // Its switch puts the anatomical drawing in the place of the flat one, and gives it back (24/12, Luca: «sostituiscilo con
+  // la silouette dettagliata», then «uno switch 2D/HD che memorizza come lo ha lasciato utente»). The images of that drawing
+  // are asked for here, the first time, and not by every home. The account remembers the choice, so the next home opens on
+  // it; the homes prepared before the tap still hold the other drawing, and are thrown away (figure-changed).
   document.addEventListener('click', function (event) {
     var turn = event.target instanceof Element ? event.target.closest('[data-recovery-turn]') : null;
     var box = turn && turn.closest('.recovery');
     if (!box) return;
     var on = box.getAttribute('data-view') !== 'anatomy';
     if (on) box.setAttribute('data-view', 'anatomy'); else box.removeAttribute('data-view');
-    turn.setAttribute('aria-pressed', String(on));
+    turn.setAttribute('aria-checked', String(on));
     box.querySelectorAll('image[data-href]').forEach(function (image) {
       image.setAttribute('href', image.getAttribute('data-href'));
       image.removeAttribute('data-href');
     });
+    var token = document.querySelector('meta[name="_csrf"]');
+    var header = document.querySelector('meta[name="_csrf_header"]');
+    var headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
+    if (token && header && token.content && header.content) headers[header.content] = token.content;
+    fetch('/appearance/figure', { method: 'POST', credentials: 'same-origin', headers: headers, body: 'anatomical=' + on })
+      .catch(function () {});
+    document.dispatchEvent(new CustomEvent('figure-changed'));
   });
 })();
 
