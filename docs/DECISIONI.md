@@ -65,6 +65,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (3) — La CI è quella di Fedelix: l'immagine passa da Trivy, le librerie da Dependency-Check, la storia da Gitleaks, e SpotBugs per ora scrive senza bloccare
 - 2026-12-12 (5) — Main aveva 24 prove rosse: due difetti veri, regole della casa rotte nel foglio di stile, e prove rimaste indietro
 - 2026-12-22 (1) — Una giornata di lavoro persa con la macchina della sessione: il lavoro in corso si salva sul ramo, commit e push a ogni pezzo
+- 2026-12-24 (9) — Le indicazioni della mappa «Anti AI-slop design» diventano una skill nostra, e niente di terzi si installa
 
 ### Il coach e il modello
 
@@ -64990,8 +64991,9 @@ serve [...] l'avevamo già in app prima»*, quindi è stata scritta direttamente
   piè di pagina, perché il modello non è più distribuito con l'app.
 
 **Deliberatamente non fatto.**
-- **«HD» è una parola scelta da Claude, da confermare con Luca**: «Anatomica», scritta per prima, non sta nella riga con
-  «Dettagli» e a 360 punti copriva la carta «Oggi».
+- Il comando non dice «Anatomica», scritta per prima: non sta nella riga con «Dettagli», e a 360 punti copriva la carta «Oggi».
+  «HD» l'ha proposta Claude; Luca, viste le catture: *«Chiamalo 3d non anatomica così sta tutto nella pastiglia»*, e subito dopo
+  *«Anzi no va bene HD»*.
 - Un tocco su un muscolo non dice nome, quota e chili come nella vista grande di una seduta: qui il tocco apre l'elenco (22/12).
 - Solo in Vetro: in Bento la sagoma del recupero non c'è (2026-12-22 (3)).
 - I posti non sono rimisurati uno per uno sul disegno anatomico: portati in proporzione, e guardati tutti sui quattro disegni.
@@ -65000,3 +65002,32 @@ serve [...] l'avevamo già in app prima»*, quindi è stata scritta direttamente
 `RecoveryFigureTest.theAnatomicalDrawingTakesTheSameMarks`: rosse con le mutazioni (immagini chieste subito, disegno mai mostrato,
 pastiglia larga, posti portati con la larghezza, tracciati del disegno piatto). In Chromium, in Vetro, a 360 e 402: nessuna
 immagine chiesta prima del tocco, quattro dopo; fronte, retro ed elenco aperto. Sul telefono lo riprova Luca.
+
+## 2026-12-24 (9) — Le indicazioni della mappa «Anti AI-slop design» diventano una skill nostra, e niente di terzi si installa
+
+**Chiesto da Luca**, il 24/12, con l'immagine di una mappa («100 free skills - Anti AI-slop design map»): *«Registra queste
+indicazioni per il futuro dopo averne verificato la compatibilità con nostre regole attuali. Creane una skill se necessario»*.
+Il 15/12 i mock fatti con due skill di design installate erano tornati indietro con *«Bocciati»* e *«È orribile butta via
+tutto»*, e le skill erano state tolte: le indicazioni buone non erano scritte da nessuna parte.
+
+**Cosa c'è ora.** La skill `anti-slop` (`.claude/skills/anti-slop/SKILL.md`), da usare prima di mostrare un mock, un redesign
+o una pagina nuova: il giro in quattro passi (leggere, segnare, rifare, controllare), i dieci segni dell'aspetto «fatto
+dall'IA» con accanto la regola nostra che li copre, le regole di chi rifinisce, e la lista corta prima di mandarlo. La nominano
+il `CLAUDE.md` in radice, `src/main/resources/CLAUDE.md` accanto alle regole dei mock, e la skill `controllo-ui`.
+
+**Il confronto con le nostre regole.** Delle cento voci della mappa:
+- **entrano così come sono** i dieci segni e la lista «prima di pubblicare»: le nostre prove ne coprono già cinque
+  (`NoGlowTest`, `NothingIsBoldButTitlesTest`, `ContrastTest`, il filo delle tessere dentro una carta, le icone nostre);
+- **entrano adattate** quattro regole: «un accento» è l'accento più il colore di dettaglio della tavolozza; «375 punti» è 360;
+  «una richiesta per pagina» vale per l'azione in evidenza, non per i dati, che restano in vista (Luca, 15/12: *«non far fare
+  troppe azioni all'utente per ottenere ciò che vuole sapere»*); il «file del design» sono i `CLAUDE.md` delle cartelle, che ci sono già;
+- **restano fuori** le ottanta voci che sono strumenti: le sette skill e raccolte di terzi con i loro comandi di installazione,
+  e i blocchi pronti (shadcn/ui, Tailwind, Magic UI, Motion for React, daisyUI, React Bits, raccolte di icone, Google Fonts).
+
+**Deliberatamente non fatto.**
+- **Niente di terzi è stato installato.** Una skill di terzi porta nel repository istruzioni e codice di altri: se ne prova una
+  solo quando Luca la nomina, come il 15/12.
+- Niente React, Tailwind o passo di compilazione: «the stack is the stack».
+- Nessuna prova nuova: i segni che una prova può vedere ce l'hanno già; gli altri (testi vuoti, tre carte per riempire) li vede
+  chi guarda la cattura.
+- Le pagine di oggi non sono state ripassate con la skill: vale dai prossimi mock.
