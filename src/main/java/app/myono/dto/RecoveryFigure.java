@@ -6,7 +6,6 @@ import java.util.Collection;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -128,36 +127,29 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
     /** The scale is never stretched to less than half a load: see {@link #step(Load)}. */
     private static final double LEAST_TOP = .5;
 
-    /** A muscle hatched on the body in 3D, on the side that was said. */
-    public record Zone(Muscle muscle, BodyArea.Side side) {
-    }
-
     /**
-     * The body in 3D, written by {@code tools/body-3d.py}: asked for only when the athlete turns it on. Its name carries the
-     * model's version, because an image is kept a year.
+     * The drawing of one side, {@code front} or {@code back}: the flat one of the card, or the striated one that the command
+     * of the card puts in its place (24/12, Luca: «sostituiscilo con la silouette dettagliata [...] quella più anatomica»).
      */
-    public String solid() {
-        return "/img/corpo/corpo-3d-" + (female ? "femmina" : "maschio") + "-1.1.0.bin";
+    public String image(String view, boolean striped) {
+        return picture(view, striped ? "striato" : "piatta");
     }
 
-    /** The muscles where it hurts, each with its side, once: what the body in 3D hatches, by the rule of {@link #hurting}. */
-    public List<Zone> hatched() {
-        Set<Zone> zones = new LinkedHashSet<>();
-        sores.forEach(sore -> muscles(sore.place()).forEach(muscle -> zones.add(new Zone(muscle, sore.side()))));
-        return List.copyOf(zones);
+    /** The fibres of the striated drawing: the mask of the colour under them, and laid over it. */
+    public String fibres(String view) {
+        return picture(view, "fibre");
     }
 
-    /** The drawing of one side, {@code front} or {@code back}: the flat one of the cards. */
-    public String image(String view) {
-        return "/img/corpo/" + (female ? "femmina-" : "maschio-") + (back(view) ? "retro" : "fronte") + "-piatta.png";
+    private String picture(String view, String kind) {
+        return "/img/corpo/" + (female ? "femmina-" : "maschio-") + (back(view) ? "retro-" : "fronte-") + kind + ".png";
     }
 
-    public int width(String view) {
-        return drawn(view).width();
+    public int width(String view, boolean striped) {
+        return drawn(view, striped).width();
     }
 
-    public int height(String view) {
-        return drawn(view).height();
+    public int height(String view, boolean striped) {
+        return drawn(view, striped).height();
     }
 
     /**
@@ -171,21 +163,16 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
         return (int) Math.round(STEPS * Math.min(1, load.share() / top));
     }
 
-    /** The same place on the scale as how much of the accent is in the colour, from 0 to 100: what the body in 3D mixes. */
-    public int accentShare(Load load) {
-        return step(load) * 100 / STEPS;
-    }
-
     /** The groups that still carry something, on one side. */
-    public List<Shape> shapes(String view) {
+    public List<Shape> shapes(String view, boolean striped) {
         Map<Muscle, Set<Integer>> halves = hurtingHalves(view);
         List<Shape> shapes = new ArrayList<>();
         for (Load load : loads) {
-            String path = drawn(view).paths().get(load.muscle());
+            String path = drawn(view, striped).paths().get(load.muscle());
             if (path != null) {
                 Set<Integer> quiet = load.doms() ? new HashSet<>(BOTH) : new HashSet<>();
                 quiet.removeAll(halves.getOrDefault(load.muscle(), Set.of()));
-                shapes.add(new Shape(path, step(load), half(path, quiet, width(view) / 2.0)));
+                shapes.add(new Shape(path, step(load), half(path, quiet, width(view, striped) / 2.0)));
             }
         }
         return shapes;
@@ -196,10 +183,10 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
      * pain in the calves: «dovrebbero essere colorati con le righe»). Each muscle once, whatever hurts there; a knee, a
      * collarbone and the ribs have none of their own, and keep the dot alone.
      */
-    public List<String> hurting(String view) {
-        Map<Muscle, String> paths = drawn(view).paths();
+    public List<String> hurting(String view, boolean striped) {
+        Map<Muscle, String> paths = drawn(view, striped).paths();
         return hurtingHalves(view).entrySet().stream().filter(hurt -> paths.containsKey(hurt.getKey()))
-                .map(hurt -> half(paths.get(hurt.getKey()), hurt.getValue(), width(view) / 2.0))
+                .map(hurt -> half(paths.get(hurt.getKey()), hurt.getValue(), width(view, striped) / 2.0))
                 .filter(path -> !path.isEmpty()).toList();
     }
 
@@ -212,7 +199,7 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
         return halves;
     }
 
-    /** The dots of the places that hurt and are seen from this side, the injuries on top. */
+    /** The dots of the places that hurt and are seen from this side, the injuries on top: where they are on the flat drawing. */
     public List<Spot> spots(String view) {
         List<Spot> spots = new ArrayList<>();
         for (Sore sore : sores) {
@@ -220,7 +207,7 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
             if (place == null || !(back(view) ? place.back() : place.front())) {
                 continue;
             }
-            int middle = width(view) / 2;
+            int middle = width(view, false) / 2;
             int away = female ? place.femaleX() : place.x();
             int y = female ? place.femaleY() : place.y();
             if (!place.paired() && sore.side() == BodyArea.Side.NONE) {
@@ -233,6 +220,19 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
         }
         spots.sort(java.util.Comparator.comparing(Spot::injury));
         return spots;
+    }
+
+    /**
+     * What carries the dots onto the anatomical drawing, as an SVG transform: it is the same body, taller, around its own
+     * middle. Null on the flat one, where the places were measured.
+     */
+    public String carried(String view, boolean striped) {
+        if (!striped) {
+            return null;
+        }
+        double taller = height(view, true) / (double) height(view, false);
+        double moved = width(view, true) / 2.0 - taller * (width(view, false) / 2);
+        return String.format(java.util.Locale.ROOT, "translate(%.1f 0) scale(%.4f)", moved, taller);
     }
 
     /** The first {@code n} groups, for the list. */
@@ -293,7 +293,7 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
         return "back".equals(view);
     }
 
-    private MuscleFigure.Drawn drawn(String view) {
-        return MuscleFigure.drawn(female, back(view), false);
+    private MuscleFigure.Drawn drawn(String view, boolean striped) {
+        return MuscleFigure.drawn(female, back(view), striped);
     }
 }

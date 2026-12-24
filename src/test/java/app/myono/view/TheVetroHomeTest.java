@@ -110,12 +110,74 @@ class TheVetroHomeTest {
                 .doesNotContain("fill-opacity").contains("url(#recoveryDots)");
         assertThat(TemplatePages.element(recoveryCard, "class=\"recovery-rows\"")).as("la barra dell'elenco ha il colore del suo gruppo")
                 .contains("class=\"recovery-load is-load-10\"").contains("class=\"recovery-load is-load-8\"");
-        assertThat(recoveryCard.split("class=\"recovery-pain\"", -1)).as("la spalla si vede da tutte e due le parti").hasSize(3);
+        assertThat(recoveryCard.split("class=\"recovery-pain\"", -1)).as("la spalla si vede da tutte e due le parti, sui due disegni").hasSize(5);
         assertThat(recoveryCard).contains("class=\"recovery-injury\"").contains("url(#recoveryHatch)");
-        assertThat(recoveryCard.split("class=\"recovery-ring\"", -1)).as("un radar per ogni pallino: due dolori e quattro infortuni").hasSize(7);
-        assertThat(recoveryCard.split("class=\"recovery-ring is-late\"", -1)).hasSize(7);
+        assertThat(recoveryCard.split("class=\"recovery-ring\"", -1)).as("un radar per ogni pallino: due dolori e quattro infortuni, sui due disegni")
+                .hasSize(13);
+        assertThat(recoveryCard.split("class=\"recovery-ring is-late\"", -1)).hasSize(13);
         assertThat(recoveryCard).as("gli anelli sotto il loro pallino")
                 .containsPattern("(?s)class=\"recovery-ring\"[^>]*>\\s*<circle class=\"recovery-ring is-late\"[^>]*>\\s*<circle r=\"13\" class=\"recovery-pain\"");
+    }
+
+    /** Luca, 24/12: «Togli il modello 3d [...] sostituiscilo con la silouette dettagliata [...] quella più anatomica». */
+    @Test
+    @DisplayName("un comando mette la sagoma anatomica al posto di quella piatta, con gli stessi segni; le sue immagini si chiedono solo allora")
+    void theAnatomicalDrawingIsOneTapAway() throws Exception {
+        String recoveryCard = TemplatePages.element(pages.render(VETRO), "class=\"recovery\"");
+
+        assertThat(recoveryCard).as("piatta finché l'atleta non lo chiede, e niente più 3D").startsWith("<div class=\"recovery\">")
+                .doesNotContain("data-view").doesNotContain("recovery-3d").doesNotContain(".bin");
+        assertThat(TemplatePages.element(recoveryCard, "data-recovery-turn")).startsWith("<button type=\"button\"")
+                .contains("aria-pressed=\"false\"").contains("aria-label=\"Sagoma anatomica\"").contains(">HD</button>");
+        String front = TemplatePages.element(recoveryCard, "class=\"is-anatomy\"");
+        assertThat(front).startsWith("<svg").contains("viewBox=\"0 0 352 955\"").as("le immagini aspettano il comando")
+                .contains("data-href=\"/img/corpo/maschio-fronte-striato.png\"").contains("data-href=\"/img/corpo/maschio-fronte-fibre.png\"")
+                .doesNotContain(" href=");
+        assertThat(front).as("il colore sotto le fibre, che gli stanno anche sopra")
+                .containsPattern("<g mask=\"url\\(#recovery-fibres-front\\)\">\\s*<path class=\"recovery-load is-load-10\"")
+                .containsPattern("(?s)</g>\\s*<image class=\"recovery-fibres\"");
+        assertThat(front).as("gli stessi segni, portati sul disegno più alto").contains("url(#recoveryHatch)").contains("class=\"recovery-pain\"")
+                .contains("class=\"recovery-injury\"").containsPattern("<g transform=\"translate\\(-?[\\d.]+ 0\\) scale\\(1\\.3643\\)\">");
+        assertThat(recoveryCard).as("di schiena le righe del gluteo con i DOMS").contains("data-href=\"/img/corpo/maschio-retro-striato.png\"")
+                .containsPattern("<g mask=\"url\\(#recovery-fibres-back\\)\">");
+        assertThat(recoveryCard.split("<g>", -1)).as("sulla piatta né maschera né spostamento: due gruppi nudi per vista").hasSize(5);
+
+        String sheet = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
+        assertThat(sheet).contains(".recovery-figure > svg.is-anatomy,\n.recovery[data-view=\"anatomy\"] .recovery-figure > svg { display: none; }")
+                .contains(".recovery[data-view=\"anatomy\"] .recovery-figure > svg.is-anatomy { display: block; }")
+                .contains(".recovery-fibres { mix-blend-mode: multiply; pointer-events: none; }");
+        String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
+        assertThat(js).contains("closest('[data-recovery-turn]')").contains("box.setAttribute('data-view', 'anatomy')")
+                .contains("box.querySelectorAll('image[data-href]')").contains("image.setAttribute('href', image.getAttribute('data-href'))");
+        assertThat(Files.readString(Path.of("src/main/resources/templates/layout.html"), StandardCharsets.UTF_8))
+                .doesNotContain("recovery-3d").doesNotContain("bodyModel");
+    }
+
+    /** Luca, 23/12: «Bottoni muscoli e 2d/3d sono troppo grande e grezzi», and «Muscoli non parla solo di muscoli». */
+    @Test
+    @DisplayName("i due comandi sono pastiglie piccole sulla stessa riga, e l'elenco si apre da «Dettagli»")
+    void theTwoCommandsAreSmallChips() throws Exception {
+        String list = TemplatePages.element(TemplatePages.element(pages.render(VETRO), "class=\"recovery\""), "class=\"recovery-button\"");
+        assertThat(list).contains(">Dettagli</span>").contains("is-close\">Chiudi</span>").as("la parola sola, senza icona")
+                .doesNotContain("<svg");
+
+        String css = Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8);
+        String listChip = rule(css, "\n.recovery-button {");
+        String turnChip = rule(css, "\n.recovery button.recovery-turn {");
+        for (String chip : List.of(listChip, turnChip)) {
+            assertThat(chip).contains("top: 16px;").contains("line-height: 26px;").contains("font-size: 13px;")
+                    .contains("border: 1px solid var(--glass-rim);").doesNotContain("gradient");
+        }
+        assertThat(listChip).as("a sinistra del comando del disegno, che è largo 36 con 8 di passo").contains("right: 60px;");
+        assertThat(turnChip).contains("right: 16px;").contains("width: 36px;");
+        assertThat(css).as("acceso finché il disegno anatomico è quello in vista")
+                .contains(".recovery[data-view=\"anatomy\"] button.recovery-turn { border-color: color-mix(in srgb, var(--accent) 75%, transparent);");
+    }
+
+    private static String rule(String css, String opening) {
+        int start = css.indexOf(opening);
+        assertThat(start).as(opening).isPositive();
+        return css.substring(start, css.indexOf("\n}", start));
     }
 
     @Test

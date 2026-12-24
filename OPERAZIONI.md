@@ -1006,18 +1006,6 @@ testa al catalogo) ha tre obblighi che reggono finché i file ci sono:
 - **le immagini non vanno a nessun modello generativo**, né per provarle né per farne altre a loro somiglianza.
 Le domande sulla licenza: support@repdb.co.
 
-**Il corpo in 3D della sagoma del recupero è `human-muscle-rig` 1.1.0 (dal 23/12/2026)**, di Robin Neubauer, con licenza CC BY 4.0,
-adattato da BodyParts3D (CC BY 4.0). In app ci sono due file ricavati dal modello, uno per corpo, in
-`static/img/corpo/corpo-3d-*-1.1.0.bin`; li scrive `tools/body-3d.py` dalle due release scaricate a mano dalla pagina del progetto
-(`python3 -I tools/body-3d.py <release maschile> <release femminile>`, serve numpy), e l'app non chiama mai quel sito. La licenza
-chiede due cose, che reggono finché i file ci sono:
-- **il credito resta visibile**, con il nome dell'autore, la licenza e la fonte da cui è adattato: è la frase `footer.bodyModel` nel
-  piè di pagina dell'app, e sta anche nell'intestazione di ogni file. Chi ridisegna il piè di pagina la tiene
-  (`TheRecoveryIn3dTest`);
-- **si dice che è stato modificato**: la frase lo dice («adattato per Myono»), e l'intestazione del file dice come.
-Una versione nuova del modello cambia il nome dei file (le immagini restano in cache un anno): il numero sta in `tools/body-3d.py`
-e in `RecoveryFigure.solid()`.
-
 **Al primo deploy le righe scritte erano 169, ai successivi 0**, finché il file non cambia: allora solo quelle cambiate. Al
 primo deploy dopo l'aggiunta del 10/10 (Hyrox e CrossFit) le righe scritte sono le 35 nuove: `Exercise catalogue: 204
 exercises, 35 rows written`. Le sette voci di prima ritoccate quel giorno non contano, perché nella tabella vanno solo l'id,
