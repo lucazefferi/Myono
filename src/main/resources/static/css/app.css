@@ -6031,6 +6031,10 @@ nav.top button.rbtn:active {
 
 .menu-toggle:checked ~ .menu-scrim { opacity: 1; visibility: visible; }
 .menu-toggle:checked ~ .menu-panel { transform: translateX(0); visibility: visible; }
+/* With the drawer open nothing under it takes a finger (23/12, Luca: «da menu aperto tutto quello che è sotto non deve essere
+   interagibile»): on his iPhone «Chiedi a Myono» opened the keyboard over the drawer. The scrim covers the page; this takes
+   the page out of hit-testing too, so a tap cannot land on a field behind it whatever the browser does with the scrim. */
+body:has(> .menu-toggle:checked) > :is(main, nav.top, .site-footer, .bottom-bar) { pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .menu-scrim, .menu-panel { transition: none; }

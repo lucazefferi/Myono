@@ -1251,6 +1251,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-23 (16) — Il tocco su un giorno della settimana non riporta più il carosello della Home alla prima scheda
 - 2026-12-23 (18) — L'avviso del Cestino ha «Ho capito», che lo chiude
 - 2026-12-24 (1) — «Myono dice» senza commento dice come iniziare la giornata, mai un riquadro vuoto
+- 2026-12-24 (2) — A menu aperto la pagina sotto non prende il dito, e un campo che si scriveva perde la tastiera
 
 ### Mobile e integrazioni
 
@@ -64778,3 +64779,22 @@ niente sotto.
 - **Non fatto**: la frase non cambia se il check-up è già fatto; Luca l'ha chiesta così.
 - **«Refresha»** (24/12, Luca: *«"Refresha le app"»*): la frase dice «refresha le app», con la sua parola, non «aggiorna».
 
+## 2026-12-24 (2) — A menu aperto la pagina sotto non prende il dito, e un campo che si scriveva perde la tastiera
+
+**Cosa non andava.** Luca, il 23/12, sull'iPhone: *«Con menu laterale aperto non devo poter interagire con gli elementi sotto, se
+ora tocco chiedi a myono mentre menù è aperto mi apre tastiera sopra al menu»*. A menu aperto la pagina era coperta solo dal
+velo (`.menu-scrim`), che è un'etichetta sopra la pagina: niente toglieva la pagina dal tocco, e niente toglieva il fuoco a un
+campo che lo aveva già. In Chromium il velo prende il tocco e chiude il menu, quindi il tocco che arriva al campo sotto non è
+stato riprodotto qui: è dell'iPhone. Riprodotto invece l'altro modo di avere la tastiera sopra al menu: un campo della pagina con
+il fuoco lo teneva quando il menu si apriva.
+
+**Cosa fa ora.** A menu aperto la pagina, la barra in alto, il piè di pagina e la barra in basso non prendono il dito
+(`pointer-events: none`, gli stessi quattro che Vetro sfoca): un tocco non può finire su un campo dietro il menu, qualunque cosa
+faccia il browser con il velo. E all'apertura un campo della pagina che aveva il fuoco lo perde, e la sua tastiera scende.
+
+**Deliberatamente non fatto.** Non c'è `inert` sulla pagina: il menu si chiude anche da script, in più punti, e un attributo
+rimasto dopo una chiusura lascerebbe la pagina morta. La regola del foglio di stile segue la casella del menu da sola.
+
+**Come è stato provato.** `TheDrawerRendersTest.nothingUnderTheOpenDrawerIsTouched`, rossa senza la modifica. In Chromium a 402,
+in Vetro: con il velo tolto dal tocco, sotto il dito prima c'era il campo e ora non c'è niente; un campo con il fuoco lo perde
+quando il menu si apre. Sull'iPhone lo riprova Luca.
