@@ -1,8 +1,8 @@
 SET LOCAL lock_timeout = '5s';
 
 -- La scheda ricorda «Braccio singolo» / «Gamba singola» (Luca, 23/12: «Scheda deve memorizzare braccio singolo e metterlo
--- già di default alla prossima esecuzione»; docs/DECISIONI.md 2026-12-23 (12)). Da qui la casella spuntata in seduta scrive
--- anche l'esercizio della scheda (WorkoutSessionService.singleLimb). Questa migrazione porta sulla scheda le caselle
+-- già di default alla prossima esecuzione»; docs/DECISIONI.md, 24/12/2026, la seduta). Da qui la casella spuntata in seduta
+-- scrive anche l'esercizio della scheda (WorkoutSessionService.singleLimb). Questa migrazione porta sulla scheda le caselle
 -- spuntate PRIMA: per ogni esercizio di una scheda conta l'ultima seduta in cui è stato fatto, e non una in cui era
 -- sostituito per oggi.
 --

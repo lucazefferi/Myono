@@ -6098,3 +6098,29 @@ resoconto della domenica **si aggiunge** alla chiusura della giornata, non la so
   giro programmato con una query per tutti.
 - **Da condividere**: «Il mio anno» come cartolina.
 - **Lotti**: 1) numeri e progressi, pagina settimanale; 2) testo del modello e cosa non notata; 3) mese, anno, notifiche; 4) cartolina.
+
+---
+
+## 128. La sagoma: anche i dolori nel punto giusto — *in lista (Luca, 23/12)*
+
+**Cosa manca.** Un infortunio dal 23/12 sta sulla sagoma nel punto letto dal modello (la clavicola, le costole). Un dolore sta
+ancora sulla zona del corpo scelta nel modulo, una delle diciassette. Luca, 23/12: *«Adesso i dolori»*.
+
+**Come si chiude.** La stessa lettura degli infortuni (`InjuryCadenceReader`, il posto e il lato) sul testo di un dolore, una volta
+per dolore e sulla corsia del servizio; finché non è letto, il pallino resta sulla sua zona. Le regole sul costo sono quelle del
+23/12 (`docs/DECISIONI.md` 2026-12-23 (10)).
+
+**Se non si fa.** Un dolore «alla spalla» che è sulla clavicola ha il pallino sul deltoide.
+
+---
+
+## 129. Tre numeri da far vedere a Davide — *da confermare (24/12)*
+
+Scelti da Claude scrivendo le misure del 24/12 (`docs/DECISIONI.md` 2026-12-24 (6) e (7)); finché Davide non li guarda valgono così.
+
+- **Mezza serie**: in «Cosa hai allenato» una serie non vale mai meno di mezza, per quanto leggera (`SetEffort.FLOOR`).
+- **180 giorni**: il meglio dell'atleta in un esercizio si cerca negli ultimi sei mesi (`SetEffort.LOOK_BACK`).
+- **Mezzo carico**: la scala dei colori della sagoma del recupero si tende sul gruppo più carico, ma mai su meno di mezzo carico
+  (`RecoveryFigure.LEAST_TOP`).
+
+**Se non si fa.** Restano numeri di buon senso senza la firma di chi decide le regole di allenamento.

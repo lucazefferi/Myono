@@ -1,8 +1,8 @@
 SET LOCAL lock_timeout = '5s';
 
 -- La variante di un esercizio (Luca, 23/12: «ogni esercizio ha uno storico diverso per le varianti, tipo "push down cavo,
--- variante braccio singolo"»; docs/DECISIONI.md 2026-12-23 (13)). Un testo libero scritto dall'atleta in seduta: l'esercizio
--- resta quello del catalogo (foto, muscoli, cautele), ma lo storico, i record e il trend sono della variante
+-- variante braccio singolo"»; docs/DECISIONI.md, 24/12/2026, la variante). Un testo libero scritto dall'atleta in seduta:
+-- l'esercizio resta quello del catalogo (foto, muscoli, cautele), ma lo storico, i record e il trend sono della variante
 -- (ExerciseKey). Sulla riga della seduta dice com'è stato fatto quel giorno; sulla riga della scheda, come parte la
 -- prossima seduta.
 --

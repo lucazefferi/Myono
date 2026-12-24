@@ -805,7 +805,7 @@ informativo senza vendor lock-in.
   > (`docs/DECISIONI.md`, 2026-12-18 (7)).
   > **[v4.854] (2026-12-22)** **La scheda «Oggi» in Vetro è una carta sola con la sagoma del recupero.** A sinistra cosa chiede oggi (la
   > seduta, la gara, o il riposo con la prossima), la condizione su una ghiera a tacche e il check-up; a destra quanto è recuperato
-  > ogni gruppo muscolare: colorato in base a quanto ha lavorato, torna grigio in 48 ore se è grande e in 36 se è piccolo; i DOMS del
+  > ogni gruppo muscolare: colorato in base a quanto ha lavorato (dalla [v4.878] dal colore di dettaglio all'accento), torna grigio in 48 ore se è grande e in 36 se è piccolo; i DOMS del
   > check-up lo tengono acceso, e si vedono i dolori e gli infortuni aperti. Si gira con un dito; l'elenco si apre da «Muscoli» o
   > toccando la sagoma. Sotto: Passi, Sonno e Battito, «Myono dice», le ultime tre osservazioni. In Bento la scheda è quella di prima
   > (`docs/DECISIONI.md`, 2026-12-22 (3)).
@@ -1933,7 +1933,7 @@ informativo senza vendor lock-in.
 > seduta e nella scheda (`docs/DECISIONI.md`, 2026-11-03 (16)).
 > **[v4.810] (2026-12-16)** **Il commento del coach a fine seduta sta nella carta di «Quanto hai spinto?»**, in cima: toccata la
 > scala resta il commento, non più «Segnato: …»; non sta più dentro «Muscoli al lavoro» (`docs/DECISIONI.md`, 2026-12-16 (13)).
-> **[v4.809] (2026-12-16)** **La mappa dei muscoli conta le ripetizioni**: la % di un gruppo è le sue ripetizioni sulle
+> **[v4.809] (2026-12-16)** *(sostituito da [v4.877]: le serie, pesate per quanto sono state dure)* **La mappa dei muscoli conta le ripetizioni**: la % di un gruppo è le sue ripetizioni sulle
 > ripetizioni della seduta, e il colore segue quella, non più il tonnellaggio; i kg restano accanto. Vale anche per le sedute già
 > fatte (`docs/DECISIONI.md`, 2026-12-16 (12)).
 > **[v4.808] (2026-12-16)** *(sostituito da [v4.857])* **Bento è lo stile di tutti**: il predefinito, e gli account in Galassia passano
@@ -2968,7 +2968,7 @@ informativo senza vendor lock-in.
   seduta per seduta.
   > **[v4.759] (2026-12-10)** Non più una voce sotto le serie: «Trend» è il terzo comando sotto il nome, accanto a «Come si
   > fa» e «Sostituisci» (Davide: *«Trend carichi spostalo lì così accorciamo le card degli esercizi»*), anche a seduta finita.
-  > Nella stessa carta, sopra le serie, la casella «Gamba singola» o «Braccio singolo» (dall'etichetta del catalogo; «Lato
+  > Nella stessa carta, sopra le serie, la casella «Gamba singola» o «Braccio singolo» (dalla [v4.874] la scheda la ricorda; dalla [v4.876] accanto c'è «Imposta una variante»; dall'etichetta del catalogo; «Lato
   > singolo» su un nome scritto a mano che il catalogo non riconosce; niente su un esercizio del catalogo neutro): spuntata, ogni serie ha due spunte, Sx e Dx, le ripetizioni sono per lato e il totale dei kg conta tutti e
   > due. Sotto, il campo «Appunti» con «Memorizza appunto», che lo riporta nelle prossime sedute della scheda. Un esercizio
   > aperto alla volta: aprirne uno chiude gli altri (`docs/DECISIONI.md`, 2026-12-10 (7)).
@@ -3282,6 +3282,24 @@ informativo senza vendor lock-in.
   > **[v4.873] (2026-12-24)** **A menu laterale aperto la pagina sotto non prende il dito**, e un campo che si stava scrivendo
   > perde la tastiera (Luca: *«da menu aperto tutto quello che è sotto non deve essere interagibile»*). `docs/DECISIONI.md`,
   > 2026-12-24 (2).
+  > **[v4.874] (2026-12-24)** **La seduta di palestra: «In esecuzione» sta su tre righe** (nome e serie, barra, tempo e
+  > comandi); **con «Braccio singolo» le serie fatte si accendono come le altre, e la scheda ricorda la casella** per la prossima
+  > «Esegui» (V301 porta sulla scheda quelle spuntate prima); **«Come si fa», «Sostituisci» e «Trend» stanno accanto alla foto**,
+  > sotto il nome, nell'esercizio in corso. `docs/DECISIONI.md`, 2026-12-24 (3).
+  > **[v4.875] (2026-12-24)** **Gli avvisi della Home si aprono sopra la pagina finché non sono risolti**: le stesse carte, a
+  > tutto schermo, con una X che le chiude per oggi e le lascia nella pagina; il giorno dopo, se qualcosa chiede ancora, si
+  > riaprono (Luca: *«che siano fastidiosi finché non vengono risolti»*). `docs/DECISIONI.md`, 2026-12-24 (4).
+  > **[v4.876] (2026-12-24)** **Un esercizio ha le sue varianti**: in seduta «Imposta una variante» apre una casella di testo
+  > libero (al più 40 caratteri) con un «?» accanto e le varianti già usate a un tocco. La variante tiene la foto e i muscoli
+  > dell'esercizio e ne porta il nome («Push down al cavo · braccio singolo»), e ha lo storico, i record e il trend suoi; la
+  > scheda la ricorda per la prossima «Esegui» (V302). `docs/DECISIONI.md`, 2026-12-24 (5).
+  > **[v4.877] (2026-12-24)** **«Cosa hai allenato» pesa ogni serie per quanto è stata dura**: una serie vale da mezza a una
+  > secondo quanto è vicina al meglio dell'atleta in quell'esercizio (chili e ripetizioni insieme), così tante ripetizioni a
+  > carico basso non fanno il gruppo più lavorato; vale anche per la sagoma del recupero. **E «Schiena centrale» si chiama
+  > «Dorso».** Sostituisce [v4.809]. `docs/DECISIONI.md`, 2026-12-24 (6).
+  > **[v4.878] (2026-12-24)** **La sagoma del recupero va dal colore di dettaglio (poco affaticato) all'accento (molto)**, non
+  > più dall'accento trasparente a quello pieno; **i pallini di dolori e infortuni pulsano come un radar**, e quello di un
+  > infortunio ha il bordo bianco. Il corpo in 3D è uguale. `docs/DECISIONI.md`, 2026-12-24 (7).
 - **[v3.12] (2026-09-23) Il menu laterale ha in testata la foto del profilo e il nome** (solo il
   primo, al posto di «MENU»), con l'iniziale quando la foto non c'è; la foto si carica solo quando
   il menu si apre. Le voci di primo livello hanno la loro icona, bianca o nera secondo il tema.

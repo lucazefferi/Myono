@@ -810,6 +810,25 @@ se l'allenamento l'aveva già (un `.FIT` prima), e `no workout of this athlete i
 mai valori. Il tetto al minuto è quello dei lotti di allenamenti (`WORKOUTS_PER_MINUTE`, sei): tre serie e un lotto per
 lettura ci stanno; un 429 lascia quell'allenamento senza grafico fino all'apertura dopo.
 
+### 6.1duodevicies La variante di un esercizio (V302, dal 24/12/2026)
+
+V302 aggiunge una colonna vuota, `variant` (40 caratteri), a `workout_exercise_notes` e a `training_plan_exercises`, ognuna con un
+`CHECK` che la vuole pulita (mai vuota, senza spazi ai bordi, senza «|»), e un indice sulle sole righe di seduta con una variante
+(DECISIONI 2026-12-24 (5)). Niente da fare su Railway e nessuna variabile nuova. **Cosa costa al deploy**: le due colonne non
+riscrivono le tabelle, ma il vincolo legge le righe una volta e l'indice si costruisce dentro la migrazione, e per quel tempo le
+due tabelle sono ferme, in lettura e in scrittura (chi apre una seduta o spunta una serie aspetta un attimo). Il blocco si prende
+sotto un `lock_timeout` di cinque secondi: se non arriva, la migrazione fallisce, l'applicazione nuova non parte, resta in piedi
+quella di prima e si rilancia il deploy. Da guardare, in sola lettura:
+`SELECT count(*) FROM workout_exercise_notes WHERE variant IS NOT NULL;`. Tornare alla versione di prima dopo V302 regge: le
+colonne non le mappa nessuno, e le sedute fatte in una variante tornano nello storico del loro esercizio.
+
+### 6.1septendecies La scheda ricorda «Braccio singolo» (V301, dal 24/12/2026)
+
+V301 non cambia lo schema: è un `UPDATE` solo, che mette `single_limb` a vero sugli esercizi di scheda la cui ultima seduta è stata
+fatta un lato alla volta (DECISIONI 2026-12-24 (3)). Solo verso «sì», mai su una riga sostituita per oggi, e solo sulle schede
+dello stesso atleta della seduta. Legge una volta `workout_exercise_notes` con le sue sedute e riscrive poche righe: la casella
+c'è dal 10/12. Niente da fare a mano, niente nel registro. Tornare alla versione di prima regge: la colonna c'era già.
+
 ### 6.1sedecies Dove sta un infortunio sul corpo (V300, dal 23/12/2026)
 
 V300 aggiunge ad `athlete_injuries` due colonne vuote, `read_place` e `read_side`, con i loro `CHECK`: un `ALTER TABLE` senza

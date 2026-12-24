@@ -536,7 +536,12 @@ il file mancano il comando sparisce e resta la sagoma piatta. **Il dito si segue
 puntatore** (23/12): su iPhone il puntatore si perde appena la pagina prova a scorrere, e il corpo girava per un attimo. Il primo
 movimento di lato è una rotazione, e da lì `preventDefault` tiene ferma la pagina finché il dito non si stacca; staccato, il corpo
 si ferma, senza spinta. Il clic dopo un trascinamento si ferma, o aprirebbe l'elenco, e la tela non batte al tocco
-(`NEVER_MOVES`; `TheRecoveryIn3dTest`).
+(`NEVER_MOVES`; `TheRecoveryIn3dTest`). **E i colori sono quelli della sagoma piatta, non suoi** (24/12): il server scrive su ogni
+gruppo `data-accent`, da 0 a 100, e lo script lo mescola fra il colore di dettaglio e l'accento con lo stesso `color-mix` del
+foglio di stile, letto da una tela; i pallini hanno gli stessi colori (infortunio rosso con il bordo bianco, dolore bianco con il
+bordo rosso) e lo stesso radar, `SWEEP` millisecondi come l'animazione `recovery-radar`, che la prova tiene uguali. Il radar è il
+solo ridisegno senza un dito: gira solo con il 3D acceso, a schermo e senza «riduci movimento». Una scala o un segno nuovo della
+sagoma si scrive nei due posti.
 
 **«Nuovo piano» ha uno script suo, `plan-new.js`** (30/11), con i nomi in inglese: il modulo di prima in `app.js` è tolto. Una
 pagina sola, non una delle tre della barra: si carica intera. I passi, le parti da spegnere, le tessere che stanno da sole, le
