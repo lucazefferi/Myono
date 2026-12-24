@@ -1259,6 +1259,10 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-24 (4) — Gli avvisi della Home si aprono sopra la pagina finché non sono risolti, con una X che vale per oggi
 - 2026-12-24 (7) — La sagoma del recupero va dal colore di dettaglio all'accento, e dolori e infortuni pulsano come un radar
 - 2026-12-24 (8) — Il corpo in 3D esce dalla Home: al suo posto la sagoma anatomica, con le fibre
+- 2026-12-24 (10) — Il box del cibo: la barra delle calorie a lineette, gli anelli senza alone, e in Vetro le tacche e il box scuro
+- 2026-12-24 (11) — La testata di Vetro ha la chat, i suoi comandi sono più piccoli, e la tavolozza sta nel menu laterale
+- 2026-12-24 (12) — In Vetro le tessere sono di vetro scuro, in tutte le tavolozze
+- 2026-12-24 (13) — La sagoma ha un interruttore 2D/HD, e l'account ricorda dove l'atleta l'ha lasciato
 
 ### Mobile e integrazioni
 
@@ -64982,6 +64986,7 @@ serve [...] l'avevamo già in app prima»*, quindi è stata scritta direttamente
 - Accanto a «Dettagli» il comando dice «HD», nella stessa pastiglia di prima. Toccato, al posto della sagoma piatta c'è il disegno
   anatomico con le fibre, quello della vista grande di «Cosa hai allenato» (2026-12-13), nello stesso riquadro e con lo stesso
   scorrimento fra fronte e retro; resta acceso finché è quello in vista, e ritoccato riporta alla piatta. La scelta non si ricorda.
+  *(Dal 2026-12-24 (13) il comando è un interruttore «2D | HD», e la scelta si ricorda.)*
 - I segni sono gli stessi: il carico dal colore di dettaglio all'accento, sotto le fibre del disegno; i DOMS a puntini; la zona di
   un dolore o di un infortunio a righe; i pallini con il loro radar. I posti dei pallini sono misurati sul disegno piatto e portati
   su quello anatomico in proporzione, attorno al mezzo del corpo (`RecoveryFigure.carried`): è lo stesso corpo, più alto.
@@ -65031,3 +65036,115 @@ il `CLAUDE.md` in radice, `src/main/resources/CLAUDE.md` accanto alle regole dei
 - Nessuna prova nuova: i segni che una prova può vedere ce l'hanno già; gli altri (testi vuoti, tre carte per riempire) li vede
   chi guarda la cattura.
 - Le pagine di oggi non sono state ripassate con la skill: vale dai prossimi mock.
+
+## 2026-12-24 (10) — Il box del cibo: la barra delle calorie a lineette, gli anelli senza alone, e in Vetro le tacche e il box scuro
+
+**Cosa non andava.** Luca, il 24/12, sul box dell'alimentazione: *«Togli alone neon ai cerchi macro, elimina la barra ondulata e
+la barra ora diventa una serie di lineette verticali inclinate a dx di 20% colorate fin dove salite e grigie per il rimanente
+della barra»*. Poi, con il mock confermato: *«fai un redesign anche della scheda per inserire pasti e dei campi dei macro più
+coerente con lo stile attuale vetro/dashboard tecnologica futuristica»*. Delle proposte: *«il box nero non è male ma replica il box
+myono dice della Home»*, e la scelta: *«Alimentare variante c1 ma vanno adattati anche il bottone come sto andando e gli altri»*.
+
+**Cosa fa ora, nei due stili.**
+- **La barra delle calorie effettive è una fila di lineette** inclinate di 20 gradi, una ogni 8 punti: grigie sulla pista, dal colore
+  di dettaglio all'accento fin dove è carica. All'ingresso si scoprono da sinistra, ferme (`ticks-fill`, un `clip-path`); con
+  «riduci movimento» niente. **Solo questa barra**: le altre barre di avanzamento restano a onda (2026-12-01 (21)).
+- **Gli anelli dei macro non hanno più alone**: né il neon di Vetro (2026-12-02 (4)) né quello arancione oltre l'obiettivo
+  (2026-12-01 (18)). Oltre l'obiettivo i numeri restano arancioni: è quello a dirlo. Anche l'onda delle calorie aveva il neon: è
+  andata con l'onda.
+
+**Cosa fa ora, solo in Vetro** (la variante C1).
+- **Ogni anello sta dentro una scala di quaranta tacche**, accese nel colore del macro fino alla sua percentuale e mai oltre le
+  quaranta; senza obiettivo restano spente. Le conta il server: due cerchi tratteggiati, non quaranta linee, e l'attributo dice
+  quante sono accese. Il nome del macro è in maiuscolo, senza icona; l'anello è più piccolo (60 punti in un quadrante da 76).
+- **Il box del pasto è il box scuro di «Myono dice»**: fondo scuro, bordo che sfuma dall'accento al dettaglio. Sta scritto una volta
+  sola (`--dark-box`, `--dark-box-lit`) e lo leggono tutti e due. La fotocamera è un anello nell'accento, la freccia d'invio uno nel
+  dettaglio, il campo non ha un fondo suo.
+- **«Come sto andando?», «Dettagli alimentazione» e «Registra un pasto passato» sono scuri come lui**; «Come sto andando?» ha il
+  filo del colore di dettaglio.
+- Bento tiene i suoi pieni di vetro lucido (2026-12-16 (3)) e non disegna la scala.
+
+**Diverso dal mock approvato**, e perché: il rientro del box del pasto è 8 punti tutto attorno e non 8 per 12, perché 12 non è
+sulla scala degli spazi; la fotocamera e la freccia usano il colore di testo dell'accento e del dettaglio, che si legge su ogni
+tavolozza, e non il colore pieno; le tacche sono trattini di un cerchio e non quaranta linee, uguali a vederle.
+
+**Deliberatamente non fatto.**
+- Le altre barre (i macro nei dettagli, i tetti del modello) restano a onda: Luca ha chiesto questa.
+- La C1 non è in Bento: nasce dal vetro, e Bento è l'altro stile.
+
+**Prove.** `TheCalorieBarIsTicksTest`, `TheFoodBoxOfVetroTest`, e aggiornate `TheBarsAreWavesTest`, `NoGlowTest` (l'eccezione
+dell'alone arancione non c'è più) e `GalassiaTest` (i due pieni del cibo sono di Bento). Guardato nei due stili a 360 e 430, e la
+pagina «Alimentazione».
+
+## 2026-12-24 (11) — La testata di Vetro ha la chat, i suoi comandi sono più piccoli, e la tavolozza sta nel menu laterale
+
+**Cosa non andava.** Luca, il 24/12: *«Aggiungi in alto a dx comando con icona chat e pallino quando c'è un nuovo messaggio in
+chat»*. Poi, dal telefono: *«Su Android diminuisci dimensione icone in alto così logo e beta rimangono affiancati»*, *«Diminuisci
+le anche su iPhone, sono troppo ingombranti ora»*. E: *«Icona colore palette via da home e dentro menu laterale»*, con il punto
+segnato su una cattura, fra il profilo e la X: *«Comando palette qua»*.
+
+**Cosa fa ora.**
+- **In Vetro la chat è un comando della testata**, con il pallino del colore di dettaglio quando il coach ha scritto. È lo stesso
+  pallino del fumetto della barra (2026-11-05 (17)): lo stesso conto, e lo scambio fra le pagine lo aggiorna su tutti e due
+  (`data-top-chat`). Bento tiene il suo fumetto nella barra e non ha il comando.
+- **I comandi della testata sono da 36 punti** (34 sotto i 375), nei due stili: erano 44, e a 360 il marchio e «Beta» andavano a
+  capo. Il dito ne prende comunque 44 per 44, con uno pseudo-elemento trasparente.
+- **La tavolozza e lo stile stanno nel menu laterale**, in testa, fra il profilo e la X: un comando rotondo che apre il pannello di
+  prima sotto la testata del menu, con le cinque tavolozze su una riga (pallini da 28 punti in 44 di tocco) e i due stili. Nella
+  testata restano la sincronizzazione (nell'app), la chat (in Vetro) e le fiamme.
+
+**Deliberatamente non fatto.**
+- Il comando della chat non è in Bento: lì la chat è già nella barra, e due porte per la stessa pagina sono una di troppo.
+- Il pannello non è diventato una pagina delle impostazioni: resta un tocco per aprirlo e uno per scegliere.
+
+**Prove.** `TheTopCommandsAreSmallTest`, `TheCoachSaysWhatIsNewTest` (il comando e il suo pallino), `TheSyncSitsAtTheTopTest`,
+`LanguageSwitcherTest` e `GalassiaTest` (il controllo fra il profilo e la X, e nessuno nella testata). Con un dito vero: una
+tavolozza scelta dal menu e rimessa.
+
+## 2026-12-24 (12) — In Vetro le tessere sono di vetro scuro, in tutte le tavolozze
+
+**Cosa non andava.** Luca, il 24/12: *«ora tutta l'app, soprattutto a palette magenta ciano, ha un aspetto slavato e appannato»*,
+e poi: *«Le tessere in tutta la app si vedono poco con sfondo, prova a farle di vetro scuro anziché chiaro»*. Sulla cattura,
+cerchiati la tessera di un evento del piano e i due quadrati accanto (la matita e la X): *«Anche queste scure»*. E: *«Tessere
+scure in tutte le palette mi raccomando»*. La causa, misurata: una tessera era vetro chiaro sopra una carta di vetro chiaro, cioè
+la sua carta un'altra volta.
+
+**Cosa fa ora, in Vetro.** Il vetro di una tessera (`--glass-tile`) è scuro, e lo leggono tutte le tessere dentro una carta: le
+tre della Home e la carta di oggi, i macro, le righe e le caselle delle pagine, la tessera di un evento del piano con la matita e
+la X, la nota della settimana. Vale per le cinque tavolozze, perché il vetro scuro non ha colore suo. Una gara tiene il suo bordo
+nell'accento, e la nota della settimana la sua riga.
+
+**Deliberatamente non fatto.**
+- **Le carte, le pastiglie, i bottoni e le tessere del menu restano di vetro chiaro**: scuro su scuro avrebbe tolto la gerarchia
+  che il cambio doveva dare.
+- **Il vetro tinto del mock A/B non è applicato.** Era l'altra risposta allo «slavato»; Luca: *«Troppo nero nella correzione dei
+  colori magenta ciano»*, e la sua scelta sono state le tessere scure. Cosa resta dello «slavato» si riprende con lui
+  (`docs/lavoro/DA-FARE.md` §130).
+- Bento non cambia.
+
+**Prove.** `TheTilesAreDarkGlassTest`. Guardate Home, Piano e Allenamenti a 430 e 360, e la Home e il Piano nelle cinque tavolozze.
+
+## 2026-12-24 (13) — La sagoma ha un interruttore 2D/HD, e l'account ricorda dove l'atleta l'ha lasciato
+
+**Chiesto da Luca**, il 24/12, con la sagoma anatomica appena arrivata dietro al comando «HD» (2026-12-24 (8)): *«Metti uno switch
+2D/HD che memorizza come lo ha lasciato utente e rimane così, default 2D»*. Fino a qui la scelta non si ricordava: ogni Home
+ripartiva dalla sagoma piatta.
+
+**Cosa fa ora.**
+- **Il comando è un interruttore con le due parole, «2D» e «HD»**: accesa quella del disegno in vista, l'altra spenta ma
+  leggibile. Un tocco in qualunque punto cambia disegno.
+- **L'account ricorda la scelta** (`users.anatomical_figure`, V303; `POST /appearance/figure`): la Home dopo si apre su quel
+  disegno, anche su un altro telefono, come la tavolozza e lo stile. Di partenza è il 2D per tutti.
+- **In HD la pagina chiede subito le immagini del disegno anatomico**; in 2D aspettano il primo tocco, come prima.
+- **Le Home preparate prima del tocco si buttano** (`figure-changed`), o tornando da un'altra pagina si rivedrebbe l'altro disegno.
+- **Sotto i 382 punti l'interruttore e «Chiudi» si stringono**: a 360 «Chiudi» finiva sopra l'angolo dell'elenco aperto.
+
+**Deliberatamente non fatto.**
+- La scelta non sta nel telefono (`localStorage`): la pagina arriverebbe piatta e cambierebbe sotto gli occhi, e non seguirebbe
+  l'atleta sull'altro dispositivo.
+- Niente interruttore in Bento, dove la sagoma del recupero non c'è.
+- Se la richiesta non arriva (senza rete) il disegno cambia lo stesso e la scelta non si ricorda: nessun messaggio, perché
+  l'atleta ha già quello che ha chiesto.
+
+**Prove.** `TheVetroHomeTest`: la pagina in HD, il controller, l'account e il profilo, lo script, il foglio. Con un dito vero a
+360 e 430: 2D, HD, ricarico e resta HD, elenco aperto, di nuovo 2D.

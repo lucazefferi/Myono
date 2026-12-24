@@ -810,6 +810,15 @@ se l'allenamento l'aveva già (un `.FIT` prima), e `no workout of this athlete i
 mai valori. Il tetto al minuto è quello dei lotti di allenamenti (`WORKOUTS_PER_MINUTE`, sei): tre serie e un lotto per
 lettura ci stanno; un 429 lascia quell'allenamento senza grafico fino all'apertura dopo.
 
+### 6.1undevicies La sagoma ricorda il suo disegno (V303, dal 24/12/2026)
+
+V303 aggiunge a `users` la colonna `anatomical_figure`, vero o falso, falso di partenza: è la scelta fra la sagoma piatta (2D) e
+quella anatomica (HD) della Home di Vetro, che l'interruttore scrive con `POST /appearance/figure` (DECISIONI 2026-12-24 (13)).
+Niente da fare su Railway e nessuna variabile nuova. **Cosa costa al deploy**: una colonna con un valore fisso di partenza non
+riscrive la tabella; il blocco su `users` dura un istante e si prende sotto un `lock_timeout` di cinque secondi (se non arriva, la
+migrazione fallisce, resta in piedi la versione di prima e si rilancia il deploy). Niente di personale. Tornare alla versione di
+prima dopo V303 regge: la colonna non la mappa nessuno, e chi nasce nel frattempo prende il valore di partenza.
+
 ### 6.1duodevicies La variante di un esercizio (V302, dal 24/12/2026)
 
 V302 aggiunge una colonna vuota, `variant` (40 caratteri), a `workout_exercise_notes` e a `training_plan_exercises`, ognuna con un

@@ -111,7 +111,9 @@ importati)»*, poi *«prendi una regola anche per grafici futuri»*). Un grafico
 **Una barra di avanzamento è un'onda fin dove è carica** (01/12, Luca: *«le barre falle così»*, *«7 e 7»*): la scatola che si
 riempie è `.macro-fill` o `.ai-left-fill` con la classe `fill-N`, e dice il suo colore in `--bar`, mai in `background`; l'onda e
 la pista le disegna la regola «LE BARRE A ONDA» in `app.css` (`TheBarsAreWavesTest`). Una barra nuova usa quelle scatole, non
-una sua. Piena è dritta. Gli anelli no. **E all'ingresso l'onda si scopre, ferma, fino al suo punto** (02/12, Luca: *«deve essere
+una sua. Piena è dritta. Gli anelli no. **La barra delle calorie effettive no: dal 24/12 è a lineette** (Luca: *«una serie di
+lineette verticali inclinate»*), una maschera sulla stessa scatola (`--ticks`, `TheCalorieBarIsTicksTest`); è l'unica, e una barra nuova
+resta un'onda. **E all'ingresso l'onda si scopre, ferma, fino al suo punto** (02/12, Luca: *«deve essere
 come una barra unica già curvata che si riempie gradualmente»*): `wave-fill` sul `::before`, mai uno `scaleX` sulla scatola, che stira le
 gobbe; e la pista (`wave-rail` sull'`::after`) parte dalla punta, con la fine ferma (`TheBarsAreWavesTest`).
 
@@ -325,8 +327,13 @@ un foglio con la frase intera e «Va bene», e la carta `#gambe-pesanti` si dise
 passa da quel foglio, non da una carta in fondo alla Home (`TheHeavyLegsNoticeIsOnTheHomeTest`). Un pezzo che esiste nei due stili si scrive con
 `'galassia' == style`, e si guarda in tutti e due (`VetroTest`, `TheVetroHomeTest`).
 Galassia è un blocco solo in fondo ad `app.css`, sotto `:root[data-style="galassia"]`, ed è l'unico posto dove un alone c'è
-(`NoGlowTest` guarda tutto il resto), con due eccezioni scritte lì: la vetrina, e dal 01/12 l'alone arancione degli anelli dei macro
-oltre l'obiettivo, in tutti e due gli stili (Luca: *«fai un alone arancione agli anelli fuori limite»*). Fermo, mai su qualcosa che si ridisegna a ogni fotogramma. L'anello acceso è una tela disegnata
+(`NoGlowTest` guarda tutto il resto), con un'eccezione scritta lì: la vetrina. L'alone arancione degli anelli dei macro oltre
+l'obiettivo (01/12) è uscito il 24/12 con ogni alone degli anelli (Luca: *«Togli alone neon ai cerchi macro»*): oltre l'obiettivo
+parlano i numeri arancioni. Un alone è fermo, mai su qualcosa che si ridisegna a ogni fotogramma.
+**In Vetro una tessera dentro una carta è vetro scuro** (`--glass-tile`, 24/12, Luca: *«falle di vetro scuro anziché chiaro»*), e una
+carta, una pastiglia, un bottone e una tessera del menu sono vetro chiaro: una tessera nuova legge quel vetro e non ne scrive uno
+suo (`TheTilesAreDarkGlassTest`). **Il box scuro con il bordo che sfuma** (`--dark-box`, `--dark-box-lit`) è di «Myono dice» e del
+box del pasto, e sta scritto lì una volta (`TheFoodBoxOfVetroTest`). L'anello acceso è una tela disegnata
 una volta da `app.js` («L'anello di Galassia»). Una superficie nuova che in Galassia deve accendersi aggiunge le sue regole in quel
 blocco, non un alone suo altrove.
 **Dal 15/12 Bento è il Galassia dei mock** (Luca: *«galassia rimane uguale a ora, bento diventa il galassia di questo
@@ -423,7 +430,8 @@ mandare a capo.
   interattivo e' la trappola gia' pagata con "rimuovi esercizio" che salvava l'esercizio. **La X e
   ogni comando piccolo prendono 44 punti** (di layout: dal 29/09 il dito della X che cancella o chiude ne prende 38, `clip-path: inset(3px)`,
   per evitare tocchi indesiderati - Luca, «la X ovunque»), anche dove il disegno e' piu' piccolo: un margine
-  negativo o uno pseudo-elemento trasparente allargano il bersaglio senza cambiare il disegno. **Lo
+  negativo o uno pseudo-elemento trasparente allargano il bersaglio senza cambiare il disegno (i comandi della testata dal
+  24/12: 36 punti di disegno, 44 per 44 sotto il dito, `TheTopCommandsAreSmallTest`). **Lo
   pseudo-elemento si misura dal bordo interno**: il filo da 1 di un bottone secondario gliene toglie uno
   per lato, e «Togli per oggi» o «+30s» prendevano 42 accanto a un pieno da 44 (26/09, misurato col dito:
   `.btn-sm::after`, `.rest-timer .btn::after`).

@@ -128,7 +128,7 @@
   on the silhouette (Luca, 22/12: «Elenco dei muscoli deve apparire anche toccando la silouette»); without a script, from the
   button alone.
 */-->
-<div th:fragment="recovery(figure)" class="recovery">
+<div th:fragment="recovery(figure)" class="recovery" th:with="hd=${recoveryAnatomy == true}" th:attr="data-view=${hd} ? 'anatomy'">
     <svg class="recovery-defs" aria-hidden="true">
         <pattern id="recoveryHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
             <rect class="recovery-hatch-face" width="7" height="7"/><rect class="recovery-hatch-line" width="7" height="3"/>
@@ -138,27 +138,30 @@
         </pattern>
     </svg>
     <!--/* THE TWO DRAWINGS (24/12, Luca: «Togli il modello 3d [...] sostituiscilo con la silouette dettagliata [...] quella più
-         anatomica»): the flat one is what the card shows, and the command puts the striated one of «Cosa hai allenato» in
-         its place, with the same colours, stripes and dots. Its images are asked for only then (data-href, app.js). */-->
+         anatomica»): the flat one (2D) and the striated one of «Cosa hai allenato» (HD) in the same place, with the same
+         colours, stripes and dots. The switch chooses, and the account remembers (recoveryAnatomy; «uno switch 2D/HD che
+         memorizza come lo ha lasciato utente»). The images of the striated one are asked for only when it is the one in
+         view: at the first tap (data-href, app.js), or by the page when the athlete left it there. */-->
     <div class="recovery-figures" data-recovery-open data-tappable role="region" th:attr="aria-label=#{recovery.title}">
         <figure class="recovery-figure" th:each="view : ${ {'front', 'back'} }"
                 th:with="side=${view == 'front'} ? #{musclemap.front} : #{musclemap.back}">
             <svg th:each="striped : ${ {false, true} }" role="img" xmlns="http://www.w3.org/2000/svg"
-                 th:with="picture=@{${figure.image(view, striped)}}, w=${figure.width(view, striped)}, h=${figure.height(view, striped)}"
+                 th:with="picture=@{${figure.image(view, striped)}}, fibres=@{${figure.fibres(view)}},
+                          w=${figure.width(view, striped)}, h=${figure.height(view, striped)}"
                  th:class="${striped} ? 'is-anatomy'"
                  th:attr="viewBox='0 0 ' + ${w} + ' ' + ${h}, aria-label=#{musclemap.figureLabel(${side})}">
                 <mask th:if="${striped}" th:id="'recovery-fibres-' + ${view}">
-                    <image x="0" y="0" th:attr="data-href=@{${figure.fibres(view)}}, width=${w}, height=${h}"/>
+                    <image x="0" y="0" th:attr="href=${hd} ? ${fibres}, data-href=${hd} ? null : ${fibres}, width=${w}, height=${h}"/>
                 </mask>
                 <image class="recovery-body" x="0" y="0"
-                       th:attr="href=${striped} ? null : ${picture}, data-href=${striped} ? ${picture}, width=${w}, height=${h}"/>
+                       th:attr="href=${!striped or hd} ? ${picture}, data-href=${striped and !hd} ? ${picture}, width=${w}, height=${h}"/>
                 <!--/* On the striated drawing the colour lies under its fibres, which are its mask and are laid over it too. */-->
                 <g th:attr="mask=${striped} ? 'url(#recovery-fibres-' + ${view} + ')'">
                     <path th:each="shape : ${figure.shapes(view, striped)}" th:class="'recovery-load is-load-' + ${shape.step()}"
                           th:attr="d=${shape.path()}"/>
                 </g>
                 <image th:if="${striped}" class="recovery-fibres" x="0" y="0"
-                       th:attr="data-href=@{${figure.fibres(view)}}, width=${w}, height=${h}"/>
+                       th:attr="href=${hd} ? ${fibres}, data-href=${hd} ? null : ${fibres}, width=${w}, height=${h}"/>
                 <th:block th:each="shape : ${figure.shapes(view, striped)}">
                     <path th:unless="${shape.dots().isEmpty()}" fill="url(#recoveryDots)" th:attr="d=${shape.dots()}"/>
                 </th:block>
@@ -174,8 +177,11 @@
         </figure>
     </div>
     <span class="today-dots recovery-pager" aria-hidden="true"><i class="is-on"></i><i></i></span>
-    <button type="button" class="recovery-turn" data-recovery-turn aria-pressed="false" th:attr="aria-label=#{recovery.anatomy.open}"
-            th:text="#{recovery.anatomy}">HD</button>
+    <button type="button" class="recovery-turn" data-recovery-turn role="switch"
+            th:attr="aria-checked=${hd} ? 'true' : 'false', aria-label=#{recovery.anatomy.open}">
+        <span class="recovery-turn-word is-2d" th:text="#{recovery.flat}">2D</span>
+        <span class="recovery-turn-word is-hd" th:text="#{recovery.anatomy}">HD</span>
+    </button>
     <details class="recovery-list">
         <summary class="recovery-button">
             <span class="recovery-word" th:text="#{recovery.open}">Details</span>

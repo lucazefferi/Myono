@@ -70,7 +70,13 @@ public record AthleteProfile(
          * Bento or Vetro (V226), the axis beside the palette: here for the same reason as the accent - every page writes it
          * into {@code <html data-style="…">}, and the row is already read once per page.
          */
-        LookStyle preferredStyle) {
+        LookStyle preferredStyle,
+
+        /**
+         * The drawing the silhouette of the home opens on (V303): the anatomical one when true. Here like the style: the
+         * home reads this row already, and a lookup of its own for one boolean would be a second read of the table.
+         */
+        boolean anatomicalFigure) {
 
     public static AthleteProfile from(UserAccount account) {
         return new AthleteProfile(
@@ -91,7 +97,8 @@ public record AthleteProfile(
                 account.getHipCm(),
                 account.getTimeZone(),
                 account.getOnboardingDoneAt() == null,
-                account.getPreferredStyle());
+                account.getPreferredStyle(),
+                account.isAnatomicalFigure());
     }
 
     /**

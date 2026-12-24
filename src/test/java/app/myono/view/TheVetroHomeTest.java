@@ -23,6 +23,33 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
+import java.time.LocalDate;
+import java.util.Optional;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import app.myono.controller.AppearanceController;
+import app.myono.dto.AthleteProfile;
+import app.myono.model.Accent;
+import app.myono.model.LookStyle;
+import app.myono.model.Role;
+import app.myono.model.SupportedLanguage;
+import app.myono.model.Theme;
+import app.myono.model.UserAccount;
+import app.myono.repository.UserAccountRepository;
+import app.myono.security.CurrentUser;
+import app.myono.security.CurrentUserProvider;
+import app.myono.service.UserService;
+import app.myono.repository.UserDisciplineRepository;
+import app.myono.repository.UserGoalRepository;
+import app.myono.service.AthleteClock;
+import app.myono.service.DashboardService;
+import app.myono.util.IdGenerator;
+import app.myono.service.WeightGuardrail;
+import app.myono.service.WeightLogService;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.authentication.rememberme.PersistentTokenRepository;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import app.myono.dto.BoxAdvice;
@@ -121,14 +148,16 @@ class TheVetroHomeTest {
 
     /** Luca, 24/12: «Togli il modello 3d [...] sostituiscilo con la silouette dettagliata [...] quella più anatomica». */
     @Test
-    @DisplayName("un comando mette la sagoma anatomica al posto di quella piatta, con gli stessi segni; le sue immagini si chiedono solo allora")
+    @DisplayName("l'interruttore mette la sagoma anatomica al posto di quella piatta, con gli stessi segni; le sue immagini si chiedono solo allora")
     void theAnatomicalDrawingIsOneTapAway() throws Exception {
         String recoveryCard = TemplatePages.element(pages.render(VETRO), "class=\"recovery\"");
 
         assertThat(recoveryCard).as("piatta finché l'atleta non lo chiede, e niente più 3D").startsWith("<div class=\"recovery\">")
                 .doesNotContain("data-view").doesNotContain("recovery-3d").doesNotContain(".bin");
-        assertThat(TemplatePages.element(recoveryCard, "data-recovery-turn")).startsWith("<button type=\"button\"")
-                .contains("aria-pressed=\"false\"").contains("aria-label=\"Sagoma anatomica\"").contains(">HD</button>");
+        assertThat(TemplatePages.element(recoveryCard, "data-recovery-turn")).as("un interruttore con le due parole, sul 2D")
+                .startsWith("<button type=\"button\"").contains("role=\"switch\"").contains("aria-checked=\"false\"")
+                .contains("aria-label=\"Sagoma anatomica\"")
+                .containsPattern("(?s)<span class=\"recovery-turn-word is-2d\">2D</span>\\s*<span class=\"recovery-turn-word is-hd\">HD</span>");
         String front = TemplatePages.element(recoveryCard, "class=\"is-anatomy\"");
         assertThat(front).startsWith("<svg").contains("viewBox=\"0 0 352 955\"").as("le immagini aspettano il comando")
                 .contains("data-href=\"/img/corpo/maschio-fronte-striato.png\"").contains("data-href=\"/img/corpo/maschio-fronte-fibre.png\"")
@@ -148,9 +177,73 @@ class TheVetroHomeTest {
                 .contains(".recovery-fibres { mix-blend-mode: multiply; pointer-events: none; }");
         String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
         assertThat(js).contains("closest('[data-recovery-turn]')").contains("box.setAttribute('data-view', 'anatomy')")
+                .contains("turn.setAttribute('aria-checked', String(on))")
                 .contains("box.querySelectorAll('image[data-href]')").contains("image.setAttribute('href', image.getAttribute('data-href'))");
         assertThat(Files.readString(Path.of("src/main/resources/templates/layout.html"), StandardCharsets.UTF_8))
                 .doesNotContain("recovery-3d").doesNotContain("bodyModel");
+    }
+
+    /** Luca, 24/12: «Metti uno switch 2D/HD che memorizza come lo ha lasciato utente e rimane così, default 2D». */
+    @Test
+    @DisplayName("la sagoma si apre sul disegno su cui l'atleta l'ha lasciata: in HD la pagina chiede già le sue immagini, e l'interruttore lo dice")
+    void theSilhouetteOpensOnTheDrawingItWasLeftOn() throws Exception {
+        when(pages.athlete.profile()).thenReturn(Optional.of(new AthleteProfile("Luca", "luca@example.com", LocalDate.of(1990, 5, 14),
+                null, null, null, SupportedLanguage.ITALIAN, Theme.DARK, Accent.PINK, null, null, null, null, null, null, "Europe/Rome",
+                false, LookStyle.GALASSIA, true)));
+
+        String recoveryCard = TemplatePages.element(pages.render(VETRO), "class=\"recovery\"");
+
+        assertThat(recoveryCard).as("il disegno anatomico è quello in vista").startsWith("<div class=\"recovery\" data-view=\"anatomy\">")
+                .as("e nessuna immagine aspetta un tocco").doesNotContain("data-href");
+        assertThat(TemplatePages.element(recoveryCard, "data-recovery-turn")).contains("aria-checked=\"true\"");
+        assertThat(TemplatePages.element(recoveryCard, "class=\"is-anatomy\"")).contains(" href=\"/img/corpo/maschio-fronte-striato.png\"")
+                .contains(" href=\"/img/corpo/maschio-fronte-fibre.png\"");
+        assertThat(recoveryCard).contains(" href=\"/img/corpo/maschio-fronte-piatta.png\"").contains(" href=\"/img/corpo/maschio-retro-striato.png\"");
+
+        String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
+        assertThat(js).as("il tocco lo dice all'account, e le Home preparate prima si buttano")
+                .contains("fetch('/appearance/figure', { method: 'POST', credentials: 'same-origin', headers: headers, body: 'anatomical=' + on })")
+                .contains("document.dispatchEvent(new CustomEvent('figure-changed'));")
+                .contains("document.addEventListener('figure-changed', dimentica);");
+    }
+
+    @Test
+    @DisplayName("il controller ricorda il disegno che riceve, e senza un valore vero non scrive niente")
+    void theControllerRemembersTheDrawing() throws Exception {
+        UserService users = mock(UserService.class);
+        CurrentUserProvider current = mock(CurrentUserProvider.class);
+        CurrentUser luca = new CurrentUser(UUID.randomUUID(), "luca@example.com", "Luca", Role.USER);
+        when(current.get()).thenReturn(luca);
+        var mvc = MockMvcBuilders.standaloneSetup(new AppearanceController(users, current)).build();
+
+        mvc.perform(MockMvcRequestBuilders.post("/appearance/figure").param("anatomical", "true"))
+                .andExpect(MockMvcResultMatchers.status().isNoContent());
+        verify(users).rememberFigure(luca.id(), true);
+        mvc.perform(MockMvcRequestBuilders.post("/appearance/figure").param("anatomical", "false"))
+                .andExpect(MockMvcResultMatchers.status().isNoContent());
+        verify(users).rememberFigure(luca.id(), false);
+
+        mvc.perform(MockMvcRequestBuilders.post("/appearance/figure").param("anatomical", "<script>"))
+                .andExpect(MockMvcResultMatchers.status().isBadRequest());
+        mvc.perform(MockMvcRequestBuilders.post("/appearance/figure")).andExpect(MockMvcResultMatchers.status().isBadRequest());
+        org.mockito.Mockito.verifyNoMoreInteractions(users);
+    }
+
+    @Test
+    @DisplayName("la scelta sta sull'account, parte dal 2D e arriva al profilo che la Home legge")
+    void theChoiceLivesOnTheAccount() {
+        UUID id = UUID.randomUUID();
+        UserAccount account = new UserAccount(id, "luca@example.com", "x", "Luca", null);
+        assertThat(AthleteProfile.from(account).anatomicalFigure()).as("2D di partenza").isFalse();
+
+        UserAccountRepository accounts = mock(UserAccountRepository.class);
+        when(accounts.findById(id)).thenReturn(Optional.of(account));
+        new UserService(accounts, mock(UserDisciplineRepository.class), mock(UserGoalRepository.class), new WeightGuardrail(),
+                mock(PasswordEncoder.class), mock(IdGenerator.class), mock(PersistentTokenRepository.class), mock(DashboardService.class),
+                mock(WeightLogService.class), mock(AthleteClock.class), mock(PlatformTransactionManager.class)).rememberFigure(id, true);
+
+        assertThat(account.isAnatomicalFigure()).isTrue();
+        assertThat(AthleteProfile.from(account).anatomicalFigure()).isTrue();
     }
 
     /** Luca, 23/12: «Bottoni muscoli e 2d/3d sono troppo grande e grezzi», and «Muscoli non parla solo di muscoli». */
@@ -168,10 +261,15 @@ class TheVetroHomeTest {
             assertThat(chip).contains("top: 16px;").contains("line-height: 26px;").contains("font-size: 13px;")
                     .contains("border: 1px solid var(--glass-rim);").doesNotContain("gradient");
         }
-        assertThat(listChip).as("a sinistra del comando del disegno, che è largo 36 con 8 di passo").contains("right: 60px;");
-        assertThat(turnChip).contains("right: 16px;").contains("width: 36px;");
-        assertThat(css).as("acceso finché il disegno anatomico è quello in vista")
-                .contains(".recovery[data-view=\"anatomy\"] button.recovery-turn { border-color: color-mix(in srgb, var(--accent) 75%, transparent);");
+        assertThat(listChip).as("a sinistra dell'interruttore, che è largo 58 con 8 di passo").contains("right: 82px;");
+        assertThat(turnChip).contains("right: 16px;").contains("width: 58px;").contains("display: flex;");
+        assertThat(css).as("accesa la parola del disegno in vista, l'altra spenta ma leggibile")
+                .contains(".recovery-turn-word { flex: 1; border-radius: 13px; color: var(--mut); }")
+                .contains(".recovery:not([data-view=\"anatomy\"]) .recovery-turn-word.is-2d,\n.recovery[data-view=\"anatomy\"] .recovery-turn-word.is-hd {"
+                        + " background: color-mix(in srgb, var(--accent) 34%, transparent); color: var(--ink); }");
+        assertThat(css).as("sotto i 382 punti l'interruttore e «Chiudi» si stringono, o «Chiudi» finisce sull'angolo dell'elenco")
+                .containsPattern("@media \\(max-width: 381px\\) \\{\\s*\\.recovery button\\.recovery-turn \\{ width: 48px; \\}\\s*"
+                        + "\\.recovery-button \\{ right: 68px; \\}\\s*\\.recovery-list\\[open\\] \\.recovery-button \\{ padding: 0 4px; \\}\\s*\\}");
     }
 
     private static String rule(String css, String opening) {

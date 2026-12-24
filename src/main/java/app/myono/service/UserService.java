@@ -526,6 +526,15 @@ public class UserService {
         }
     }
 
+    /**
+     * Remembers which drawing the athlete left the silhouette of the home on (24/12): the anatomical one, or the flat one.
+     * On the account like the palette, so it is the same on their other devices.
+     */
+    @Transactional
+    public void rememberFigure(UUID userId, boolean anatomical) {
+        require(userId).setAnatomicalFigure(anatomical);
+    }
+
     /** How direct this athlete has asked the coach to be, on training and on eating. */
     @Transactional(readOnly = true)
     public CoachTones getCoachTones(UUID userId) {

@@ -199,7 +199,30 @@ class TheCoachSaysWhatIsNewTest {
                 .contains("4% { translate: 0 -7px; }").contains("8% { translate: 0 0; }").contains("11% { translate: 0 -4px; }");
         String js = Files.readString(Path.of("src/main/resources/static/js/app.js"));
         assertThat(js).as("fra Home, Calendario e Chat la barra resta: lo scambio prende il pallino dalla pagina nuova")
-                .contains("doc.querySelector('[data-bar-chat]')");
+                .contains("['[data-bar-chat]', '[data-top-chat]'].forEach(");
+    }
+
+    /** The same dot on the chat command of Vetro's header (24/12, Luca: «comando con icona chat e pallino»). */
+    @Test
+    @DisplayName("in Vetro la chat è un comando della testata: pallino e nome solo quando il coach ha scritto, acceso sulla chat")
+    void theDotOnTheHeaderCommand() throws Exception {
+        String lit = render("layout", Set.of("a[data-top-chat]"), model -> {
+            model.setVariable("coachUnread", true);
+            model.setVariable("currentPath", "/dashboard");
+        });
+        assertThat(lit).contains("class=\"rbtn top-chat only-vetro\"").contains("href=\"/chat\"").contains("class=\"bar-dot\"")
+                .contains("aria-label=\"Myono, messaggi nuovi\"").doesNotContain("aria-current");
+
+        String quiet = render("layout", Set.of("a[data-top-chat]"), model -> {
+            model.setVariable("coachUnread", false);
+            model.setVariable("currentPath", "/chat");
+        });
+        assertThat(quiet).doesNotContain("bar-dot").contains("aria-label=\"Myono\"").contains("aria-current=\"page\"");
+
+        String css = Files.readString(Path.of("src/main/resources/static/css/app.css"));
+        assertThat(css).as("il pallino sul bordo del comando, in alto a destra, e il comando acceso sulla chat")
+                .contains(":root[data-style=\"galassia\"] nav.top .top-chat > .bar-dot { top: 0; right: 0;")
+                .contains(":root[data-style=\"galassia\"] nav.top .top-chat[aria-current=\"page\"] { border-color: var(--accent-line);");
     }
 
     private static String render(String template, Set<String> selectors, Consumer<WebContext> model) {

@@ -176,96 +176,10 @@
         </span>
     </a>
 
-    <!--/*
-      Colour selector, top right: closed it shows only what is in force - the accent you picked and
-      the mode you are in - and opens to the four colours and the switch.
-
-      A <details>, so it opens and closes with no JavaScript and no inline handler, the same trick
-      the drawer uses. Inside, every choice is a submit button in one form: four accents and one
-      mode. That is why it survives a blocked script and needs no CSP exception.
-
-      "from" is the path to come back to, so changing colour does not also change page. The
-      controller accepts it only when it is a path on this application - a redirect target taken
-      from a request is an open redirect otherwise.
-
-      The active swatch carries aria-current as well as a ring, so it is not colour alone that says
-      which one is on: that matters most for exactly the athlete who cares about the colours.
-    */-->
-    <!--/*
-      Lingua e tema non stanno piu' qui, ed e' la risposta a "sembrano messi a caso".
-
-      Erano due controlli affiancati che non sono la stessa cosa. Il tema e' una preferenza su come
-      guardi l'applicazione e si cambia piu' di una volta - si passa al chiaro perche' si e' al sole
-      in gara. La lingua e' una preferenza su chi sei: si sceglie una volta e non si tocca piu'.
-      Metterle una accanto all'altra in cima diceva che erano dello stesso tipo, e non lo sono.
-
-      La lingua e' nel menu, dove sta gia', e nel piede della pagina. Qui restava una bandiera, che
-      per una lingua e' comunque una cattiva etichetta: l'italiano si parla anche fuori dall'Italia.
-
-      Resta il tema, come un pulsante tondo solo, della stessa forma del profilo accanto. Il
-      pallino dell'accento e' uscito dal riassunto: la scelta del colore e' dentro al pannello, e
-      averla anche fuori faceva della barra tre cose invece di due.
-    */-->
-    <!--/* One round control for the look (10/12, Luca: «bottone tema bento e galassia sta dentro a quello della palette»): the
-         palette and, below it, Bento and Galassia, in one form towards /appearance. They were two controls side by side
-         until 10/12; one went to make room for the sync button. */-->
-    <details class="appearance">
-        <summary th:attr="aria-label=#{appearance.open},title=#{appearance.open}">
-            <!--/* Il pallino dice quale colore e' in uso adesso, senza aprire niente. Chiesto
-                 indietro dopo averlo tolto: da solo il controllo diceva "qui si cambia aspetto" ma
-                 non quale aspetto hai, e il colore e' la meta' della scelta che si vede su ogni
-                 schermata. Prende la classe dell'accento corrente, quindi cambia con lui. */-->
-            <span class="swatch is-current" aria-hidden="true"
-                  th:classappend="'swatch-' + ${accent}"></span>
-        </summary>
-
-        <form class="appearance-panel" method="post" th:action="@{/appearance}">
-            <input type="hidden" name="from" th:value="${currentPath}">
-
-            <span class="appearance-row">
-                <button th:each="choice : ${accents}" type="submit" name="accent"
-                        th:value="${choice.id()}" class="swatch"
-                        th:classappend="'swatch-' + ${choice.id()}
-                                + (${choice.id() == accent} ? ' is-current' : '')"
-                        th:attr="aria-current=${choice.id() == accent} ? 'true' : null,
-                                 aria-label=#{'accent.' + ${choice.messageSuffix()}},
-                                 title=#{'accent.' + ${choice.messageSuffix()}}"></button>
-            </span>
-            <span class="appearance-styles">
-                <button th:each="choice : ${styles}" type="submit" name="style" th:value="${choice.id()}"
-                        class="style-choice" th:classappend="${choice.id() == style} ? 'is-current'"
-                        th:attr="aria-current=${choice.id() == style} ? 'true' : null">
-                    <span class="style-dot" aria-hidden="true" th:classappend="'style-dot-' + ${choice.id()}"></span>
-                    <span class="style-choice-words">
-                        <span class="style-choice-name" th:text="#{'style.' + ${choice.id()}}">Bento</span>
-                        <span class="style-choice-hint" th:text="#{'style.' + ${choice.id()} + '.hint'}">Tessere piene</span>
-                    </span>
-                </button>
-            </span>
-
-            <!--/*
-              Qui c'era il bottone chiaro/scuro, e con lui le due icone (la luna e il sole) nel riassunto. Spento (Luca, 29/09: «per ora
-              disabilita la scelta dello sfondo chiaro o scuro»): lo sfondo lo porta la tavolozza, sempre scuro, e il tema chiaro e'
-              uscito anche dal foglio il 03/10. Tolto dal documento e non nascosto: un controllo nascosto resta raggiungibile da
-              tastiera.
-            */-->
-            <!--/*
-              Qui stavano i tre passi dello sfondo - intero, mezzo, spento.
-
-              "Togli selettore sfondi impostandolo in automatico su spento per ora, poi generero'
-              un'immagine da mettere in sfondo successivamente." Quindi l'illustrazione e' fuori,
-              spenta per tutti da V67, e con lei il controllo: tre bottoni che scelgono fra tre
-              intensita' di niente sono tre bottoni che non fanno niente.
-
-              Tolto qui e non nascosto: un controllo nascosto e' un controllo che resta nel
-              documento, raggiungibile da tastiera e leggibile da uno screen reader. Il resto -
-              colonna, enum, CHECK, il ramo di app.css che dipinge - e' intatto, ed e' esattamente
-              quello che serve quando l'immagine nuova arriva.
-            */-->
-        </form>
-    </details>
+    <!--/* The look (palette and style) left the header for the menu on 24/12 (Luca: «Icona colore palette via da home e dentro menu
+         laterale»): layout, «menu-head». Here stay the sync, the chat of Vetro and the flame. */-->
     <!--/* Sync with the phone's health store (10/12, Luca: «Aggiungi un bottone così in alto a dx che sincronizza con stessa
-         animazione»): only in the app, after the palette (Luca: «Bottone sincro e palette invertili»). While a read runs the
+         animazione»): only in the app, the first command of the header since the palette went to the menu (24/12). While a read runs the
          arrows turn and the ring fills, then the ring closes and the tick shows (health-sync.js, markTop); a tap away from
          the Home goes there and reads (app.js, «Sincronizza in alto»). */-->
     <a th:if="${nativeApp == true}" class="rbtn top-sync" th:href="@{/dashboard}" data-health-sync-top
@@ -294,6 +208,15 @@
          le notifiche»): flames given to the athlete's workouts and new followers, with a red dot and a bubble of the two
          counts while something is new. The profile moved to the head of the drawer. On the end of the setup it is a button
          that closes it, like the brand above. */-->
+    <!--/* Vetro (24/12, Luca: «Aggiungi in alto a dx comando con icona chat e pallino quando c'è un nuovo messaggio in
+         chat»): the chat is a command of the header, between the sync and the flame, with the dot of CoachUnreadAdvice; the
+         swap between pages takes the dot from the new page (app.js, data-top-chat). Bento keeps its bubble in the bar. */-->
+    <a class="rbtn top-chat only-vetro" th:href="@{/chat}" th:unless="${stepId == 'done'}" data-top-chat
+       th:attr="aria-label=${coachUnread == true} ? #{nav.chat.unread} : #{nav.chat},title=#{nav.chat},
+                aria-current=${currentPath == '/chat' or (currentPath != null and #strings.startsWith(currentPath, '/chat/'))} ? 'page' : null">
+        <span th:replace="~{fragments/icons :: icon('chat')}"></span>
+        <span class="bar-dot" th:if="${coachUnread == true}" aria-hidden="true"></span>
+    </a>
     <th:block th:with="noticesNew=${notices != null ? notices.total() : 0}">
     <button th:if="${stepId == 'done'}" class="rbtn notif-btn" type="submit" form="onboarding-close" name="to"
             value="/notifiche" th:attr="aria-label=#{notices.open}">
@@ -396,6 +319,66 @@
         <span class="menu-me-go" th:text="#{menu.myProfile} + ' ›'">Your profile ›</span>
         </span>
         </a>
+        <!--/* The look, in the menu since 24/12 (Luca: «Icona colore palette via da home e dentro menu laterale»): one round
+             control that shows the palette in use and opens the palettes and, below them, Bento and Vetro, in one form
+             towards /appearance. A <details>, so it works with no script; every choice is a submit button, and «from» is
+             the path to come back to (the controller accepts only a path of this application). The panel hangs under the
+             head of the menu (app.css, .appearance-panel). */-->
+        <details class="appearance">
+            <summary th:attr="aria-label=#{appearance.open},title=#{appearance.open}">
+                <!--/* Il pallino dice quale colore e' in uso adesso, senza aprire niente. Chiesto
+                     indietro dopo averlo tolto: da solo il controllo diceva "qui si cambia aspetto" ma
+                     non quale aspetto hai, e il colore e' la meta' della scelta che si vede su ogni
+                     schermata. Prende la classe dell'accento corrente, quindi cambia con lui. */-->
+                <span class="swatch is-current" aria-hidden="true"
+                      th:classappend="'swatch-' + ${accent}"></span>
+            </summary>
+
+            <form class="appearance-panel" method="post" th:action="@{/appearance}">
+                <input type="hidden" name="from" th:value="${currentPath}">
+
+                <span class="appearance-row">
+                    <button th:each="choice : ${accents}" type="submit" name="accent"
+                            th:value="${choice.id()}" class="swatch"
+                            th:classappend="'swatch-' + ${choice.id()}
+                                    + (${choice.id() == accent} ? ' is-current' : '')"
+                            th:attr="aria-current=${choice.id() == accent} ? 'true' : null,
+                                     aria-label=#{'accent.' + ${choice.messageSuffix()}},
+                                     title=#{'accent.' + ${choice.messageSuffix()}}"></button>
+                </span>
+                <span class="appearance-styles">
+                    <button th:each="choice : ${styles}" type="submit" name="style" th:value="${choice.id()}"
+                            class="style-choice" th:classappend="${choice.id() == style} ? 'is-current'"
+                            th:attr="aria-current=${choice.id() == style} ? 'true' : null">
+                        <span class="style-dot" aria-hidden="true" th:classappend="'style-dot-' + ${choice.id()}"></span>
+                        <span class="style-choice-words">
+                            <span class="style-choice-name" th:text="#{'style.' + ${choice.id()}}">Bento</span>
+                            <span class="style-choice-hint" th:text="#{'style.' + ${choice.id()} + '.hint'}">Tessere piene</span>
+                        </span>
+                    </button>
+                </span>
+
+                <!--/*
+                  Qui c'era il bottone chiaro/scuro, e con lui le due icone (la luna e il sole) nel riassunto. Spento (Luca, 29/09: «per ora
+                  disabilita la scelta dello sfondo chiaro o scuro»): lo sfondo lo porta la tavolozza, sempre scuro, e il tema chiaro e'
+                  uscito anche dal foglio il 03/10. Tolto dal documento e non nascosto: un controllo nascosto resta raggiungibile da
+                  tastiera.
+                */-->
+                <!--/*
+                  Qui stavano i tre passi dello sfondo - intero, mezzo, spento.
+
+                  "Togli selettore sfondi impostandolo in automatico su spento per ora, poi generero'
+                  un'immagine da mettere in sfondo successivamente." Quindi l'illustrazione e' fuori,
+                  spenta per tutti da V67, e con lei il controllo: tre bottoni che scelgono fra tre
+                  intensita' di niente sono tre bottoni che non fanno niente.
+
+                  Tolto qui e non nascosto: un controllo nascosto e' un controllo che resta nel
+                  documento, raggiungibile da tastiera e leggibile da uno screen reader. Il resto -
+                  colonna, enum, CHECK, il ramo di app.css che dipinge - e' intatto, ed e' esattamente
+                  quello che serve quando l'immagine nuova arriva.
+                */-->
+            </form>
+        </details>
         <label for="menu-toggle" class="rbtn menu-close orb-x" th:attr="aria-label=#{nav.close}">
             <span th:replace="~{fragments/icons :: icon('remove')}"></span>
         </label>
