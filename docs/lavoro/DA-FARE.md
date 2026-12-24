@@ -5416,7 +5416,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§113** | Ottimizzare le sincronizzazioni | i dati da fuori senza aprire l'app: HealthKit in sottofondo su iPhone, un lavoro periodico su Android, la notifica con il §101, Garmin diretto se Garmin ci accetta | il conto di GitHub Actions, il programma partner di Garmin | in lista (29/11) |
 | **§114** | «Nuovo piano»: prima le schede di Myono, poi i mesi | la specifica è in `SCHEDE-PRIMA-DEL-PIANO.md`: schede scritte in sottofondo e modificabili prima dei mesi, «Sì» senza modello, tre difetti trovati, sei lotti | la lettura di Luca; le sei decisioni sono prese (29/11) | **specifica scritta il 29/11, da approvare; il lotto 1 è fatto (29/11)** |
 | **§115** | Il dolore calibrato | un dolore senza risposta scende in 3 giorni e si chiude in 7; in palestra da 6 escono solo i pesanti e il carico assiale, da 3 a 5 il 20%; un infortunio limita per i giorni della sua natura (7-90, dal giorno dell'infortunio); le cautele una volta; i DOMS una voce loro che scende di un punto al giorno (1-2 niente, 3-4 il 5%, 5 il 10%); la condizione con cui si convive | il caso vero di Roberto; Davide sulla tabella degli infortuni | fatto (30/11): restano i bottoni dei DOMS in chat e il comando «ci convivo» sulla pagina degli infortuni |
-| **§125** | «Piano» dice che la settimana è vuota quando non lo è | «Non hai ancora programmato niente per questa settimana» compare anche con sedute messe a mano: guarda gli obiettivi a settimana, non le sedute | nessuno | in lista (Luca, 23/12: *«spingi poi risolviamo dopo»*) |
+| **§125** | «Piano» dice che la settimana è vuota quando non lo è | niente: la frase guarda anche le sedute e le date della settimana | nessuno | chiusa (DECISIONI 2026-12-24 (14)) |
 | **§126** | La sagoma in 3D, che si gira col dito | niente: fatta il 23/12 e tolta il 24/12 (Luca: *«fa schifo»*), al suo posto la sagoma anatomica | nessuno | chiusa (DECISIONI 2026-12-24 (8)) |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
@@ -6035,19 +6035,10 @@ un motivo per condividere il link.
 
 ---
 
-## 125. «Piano» dice «Non hai ancora programmato niente» con sedute messe a mano — *in lista (Luca, 23/12)*
+## 125. «Piano» dice «Non hai ancora programmato niente» con sedute messe a mano — *fatta il 24/12*
 
-**Cosa succede.** In «Piano» la frase «Non hai ancora programmato niente per questa settimana» può comparire sotto una settimana che
-ha delle sedute, messe a mano dall'atleta. Trovata il 22/12 guardando Vetro; succede nei due stili, e c'era già prima. Luca, 23/12:
-*«spingi poi risolviamo dopo»*.
-
-**Perché.** `fragments/week-strip.html` la mostra quando `nextWorkout.hasTargets()` è falso, cioè quando l'atleta non ha dichiarato
-quante volte a settimana si allena: guarda gli obiettivi, non le sedute.
-
-**Come si chiude.** La stessa pagina ha già letto le sedute della settimana: la frase compare solo se anche quelle mancano, e se ci
-sono ma manca l'obiettivo si invita a dichiararlo, senza dire che la settimana è vuota. Nessuna lettura in più, e una prova coi due casi.
-
-**Se non si fa.** Chi programma a mano senza dichiarare gli obiettivi legge una frase falsa sulla sua settimana.
+La frase compare solo se mancano gli obiettivi, le sedute e le date segnate di questa settimana (`docs/DECISIONI.md` 2026-12-24
+(14)). L'invito a dichiarare un obiettivo, che la voce proponeva, non si è fatto. Non resta niente da fare.
 
 ---
 
@@ -6124,7 +6115,7 @@ delle sole carte (meno velo chiaro, non più nero), da confermare prima di scriv
 
 **Se non si fa.** Sul rosa e ciano le carte restano un po' velate, con le tessere che ora si staccano.
 
-## 128. Le classifiche settimanali, mensili e annuali — *chiesto il 24/12 (Luca), da avviare*
+## 131. Le classifiche settimanali, mensili e annuali — *chiesto il 24/12 (Luca), da avviare*
 
 Luca, 24/12: *«dobbiamo inserire classifiche settimanali e mensili per kg sollevati, km corsi, numero di allenamenti completati»*, poi *«E annuali»*.
 Il piano intero è in `docs/prodotto/CLASSIFICHE.md`: tre classifiche (kg, km, allenamenti), settimana, mese e anno nel fuso di Roma,

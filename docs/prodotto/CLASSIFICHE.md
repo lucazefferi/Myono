@@ -1,6 +1,6 @@
 # Le classifiche settimanali, mensili e annuali
 
-Stato: **progetto, non ancora avviato** (DA-FARE §128). Chiesto da Luca il 24/12/2026: *«dobbiamo inserire classifiche settimanali
+Stato: **progetto, non ancora avviato** (DA-FARE §131). Chiesto da Luca il 24/12/2026: *«dobbiamo inserire classifiche settimanali
 e mensili per kg sollevati, km corsi, numero di allenamenti completati»*, poi *«E annuali»*.
 
 ## Cosa si classifica
