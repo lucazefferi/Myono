@@ -816,6 +816,9 @@ informativo senza vendor lock-in.
   > **[v4.867] (2026-12-23)** **Il corpo in 3D segue il dito finché non si stacca, e si ferma con lui**: un primo movimento di lato
   > è una rotazione e la pagina sotto resta ferma, uno in su o in giù scorre la pagina. Niente spinta dopo il rilascio e niente
   > battito al tocco (Luca, dall'iPhone: girava solo per un attimo). `docs/DECISIONI.md`, 2026-12-23 (12).
+  > **[v4.879] (2026-12-24)** **Il corpo in 3D non c'è più: al suo posto la sagoma anatomica.** Sostituisce [v4.866] e [v4.867].
+  > Il comando accanto a «Dettagli» dice «HD» e mette al posto della sagoma piatta il disegno anatomico con le fibre, con gli stessi
+  > colori e gli stessi segni; ritoccato riporta alla piatta. `docs/DECISIONI.md`, 2026-12-24 (8).
   > **[v4.858] (2026-12-23)** **La condizione è una parola sola nel suo colore, e la carta di Vetro è più corta.** «CONDIZIONE: OTTIMA» da
   > 80, «BUONA» da 60, «MEDIA» da 40, «BASSA» da 20, «CRITICA» sotto, «N/D» senza dati, nei due stili. In Vetro un dolore aperto colora a
   > righe il suo muscolo come un infortunio (uno della clavicola è un pallino sulla clavicola), i polpacci si accendono interi anche di
@@ -3299,7 +3302,10 @@ informativo senza vendor lock-in.
   > «Dorso».** Sostituisce [v4.809]. `docs/DECISIONI.md`, 2026-12-24 (6).
   > **[v4.878] (2026-12-24)** **La sagoma del recupero va dal colore di dettaglio (poco affaticato) all'accento (molto)**, non
   > più dall'accento trasparente a quello pieno; **i pallini di dolori e infortuni pulsano come un radar**, e quello di un
-  > infortunio ha il bordo bianco. Il corpo in 3D è uguale. `docs/DECISIONI.md`, 2026-12-24 (7).
+  > infortunio ha il bordo bianco. `docs/DECISIONI.md`, 2026-12-24 (7).
+  > **[v4.879] (2026-12-24)** **Via il corpo in 3D dalla Home di Vetro**: il comando accanto a «Dettagli» («HD») mette al posto della
+  > sagoma piatta quella anatomica con le fibre, con gli stessi colori, righe e pallini. Sostituisce [v4.866] e [v4.867].
+  > `docs/DECISIONI.md`, 2026-12-24 (8).
 - **[v3.12] (2026-09-23) Il menu laterale ha in testata la foto del profilo e il nome** (solo il
   primo, al posto di «MENU»), con l'iniziale quando la foto non c'è; la foto si carica solo quando
   il menu si apre. Le voci di primo livello hanno la loro icona, bianca o nera secondo il tema.

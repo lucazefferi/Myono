@@ -65,6 +65,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-13 (3) — La CI è quella di Fedelix: l'immagine passa da Trivy, le librerie da Dependency-Check, la storia da Gitleaks, e SpotBugs per ora scrive senza bloccare
 - 2026-12-12 (5) — Main aveva 24 prove rosse: due difetti veri, regole della casa rotte nel foglio di stile, e prove rimaste indietro
 - 2026-12-22 (1) — Una giornata di lavoro persa con la macchina della sessione: il lavoro in corso si salva sul ramo, commit e push a ogni pezzo
+- 2026-12-24 (9) — Le indicazioni della mappa «Anti AI-slop design» diventano una skill nostra, e niente di terzi si installa
 
 ### Il coach e il modello
 
@@ -1256,7 +1257,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-24 (1) — «Myono dice» senza commento dice come iniziare la giornata, mai un riquadro vuoto
 - 2026-12-24 (2) — A menu aperto la pagina sotto non prende il dito, e un campo che si scriveva perde la tastiera
 - 2026-12-24 (4) — Gli avvisi della Home si aprono sopra la pagina finché non sono risolti, con una X che vale per oggi
-- 2026-12-24 (7) — La sagoma del recupero va dal colore di dettaglio all'accento, e dolori e infortuni pulsano come un radar, anche in 3D
+- 2026-12-24 (7) — La sagoma del recupero va dal colore di dettaglio all'accento, e dolori e infortuni pulsano come un radar
+- 2026-12-24 (8) — Il corpo in 3D esce dalla Home: al suo posto la sagoma anatomica, con le fibre
 
 ### Mobile e integrazioni
 
@@ -64589,6 +64591,9 @@ sull'allarme. Solo in Vetro: in Bento non cambia niente.
 
 ## 2026-12-23 (12) — La sagoma del recupero si guarda anche in 3D: piatta di default, un comando sopra la gira, il modello è un file nostro senza librerie
 
+> **Tolto il 24/12**: il corpo in 3D è uscito dalla Home, e al suo posto c'è la sagoma anatomica (2026-12-24 (8)). «Dettagli» e
+> le due pastiglie restano.
+
 **Chiesto da Luca**, il 23/12: *«Rendiamo la silouette della home un modello 3d?»*, poi, vista la pagina di prova: *«Portala adesso
 ma il 2d è di default e voglio sopra un comando 3d per vedere questa e appare 2d per tornare alla versione piatta»*.
 
@@ -64941,7 +64946,7 @@ italiana del gruppo, non il gruppo.
 `theSetsOfEachGroup`, `MuscleRecoveryTest` e, su PostgreSQL, `TheBestSetsOfAnAthleteIT`: rosse senza la modifica. Sui dati di Luca non è stato
 verificato.
 
-## 2026-12-24 (7) — La sagoma del recupero va dal colore di dettaglio all'accento, e dolori e infortuni pulsano come un radar, anche in 3D
+## 2026-12-24 (7) — La sagoma del recupero va dal colore di dettaglio all'accento, e dolori e infortuni pulsano come un radar
 
 **Cosa non andava.** Luca, il 23/12: sulla sagoma della Home *«c'è troppa poca differenza»* fra i gruppi, e *«i pallini degli
 infortuni rossi su certe palette spariscono»*; e ancora: *«Stile radar e o pulsazione sui punti dei dolori e degli infortuni»*.
@@ -64955,8 +64960,6 @@ affaticato e accento più»*.
   diventa accento pieno. Le barre dell'elenco prendono lo stesso colore.
 - Il pallino di un infortunio è rosso con il bordo bianco, quello di un dolore bianco con il bordo rosso. Da ognuno partono due
   anelli che si allargano e svaniscono ogni 1,8 secondi; con «riduci movimento» stanno fermi.
-- Il corpo in 3D è uguale: la stessa scala (`data-accent`, da 0 a 100, che `recovery-3d.js` mescola con lo stesso `color-mix`),
-  gli stessi pallini e lo stesso radar, ridisegnato solo mentre il 3D è acceso e a schermo.
 
 **Deliberatamente non fatto.**
 - Le scale A-D dei mock (accento più largo, rosso in cima, scala di rossi) non ci sono.
@@ -64965,6 +64968,66 @@ affaticato e accento più»*.
 - Solo in Vetro: in Bento la sagoma del recupero non c'è (2026-12-22 (3)).
 - Il posto di un dolore è ancora quello delle zone del corpo: il posto più fine, come per gli infortuni, è un lavoro a parte.
 
-**Come è stato provato.** `RecoveryFigureTest.theScaleOfTheLoad`, `TheVetroHomeTest.theSilhouette` e `theScaleAndTheRadar`,
-`TheRecoveryIn3dTest.theServerSaysWhatIsColoured` e `theSpotsAreTheFlatOnes`: rosse con le mutazioni. Guardata nelle cinque
-tavolozze, piatta e in 3D, in Chromium con WebGL software. Sul telefono lo riprova Luca.
+**Come è stato provato.** `RecoveryFigureTest.theScaleOfTheLoad`, `TheVetroHomeTest.theSilhouette` e `theScaleAndTheRadar`:
+rosse con le mutazioni. Guardata nelle cinque tavolozze in Chromium. Sul telefono lo riprova Luca. Il corpo in 3D, che aveva
+preso la stessa scala e lo stesso radar, è uscito lo stesso giorno: 2026-12-24 (8).
+
+## 2026-12-24 (8) — Il corpo in 3D esce dalla Home: al suo posto la sagoma anatomica, con le fibre
+
+**Cosa non andava.** Luca, il 24/12, con il corpo in 3D in produzione da un giorno (2026-12-23 (12)): *«Togli il modello 3d che fa
+schifo, sostituiscilo con la silouette dettagliata che si apriva prima»*, e poi: *«Quella più anatomica»*. Sul mock: *«Non mi
+serve [...] l'avevamo già in app prima»*, quindi è stata scritta direttamente.
+
+**Cosa fa ora.**
+- Accanto a «Dettagli» il comando dice «HD», nella stessa pastiglia di prima. Toccato, al posto della sagoma piatta c'è il disegno
+  anatomico con le fibre, quello della vista grande di «Cosa hai allenato» (2026-12-13), nello stesso riquadro e con lo stesso
+  scorrimento fra fronte e retro; resta acceso finché è quello in vista, e ritoccato riporta alla piatta. La scelta non si ricorda.
+- I segni sono gli stessi: il carico dal colore di dettaglio all'accento, sotto le fibre del disegno; i DOMS a puntini; la zona di
+  un dolore o di un infortunio a righe; i pallini con il loro radar. I posti dei pallini sono misurati sul disegno piatto e portati
+  su quello anatomico in proporzione, attorno al mezzo del corpo (`RecoveryFigure.carried`): è lo stesso corpo, più alto.
+- Le quattro immagini del disegno anatomico, mezzo megabyte in tutto, si chiedono al primo tocco sul comando e non a ogni Home
+  (`data-href`, che `app.js` trasforma in `href`).
+- Tolti: `recovery-3d.js`, i due file del corpo (1,1 MB), `tools/body-3d.py`, `TheRecoveryIn3dTest`, e il credito del modello nel
+  piè di pagina, perché il modello non è più distribuito con l'app.
+
+**Deliberatamente non fatto.**
+- Il comando non dice «Anatomica», scritta per prima: non sta nella riga con «Dettagli», e a 360 punti copriva la carta «Oggi».
+  «HD» l'ha proposta Claude; Luca, viste le catture: *«Chiamalo 3d non anatomica così sta tutto nella pastiglia»*, e subito dopo
+  *«Anzi no va bene HD»*.
+- Un tocco su un muscolo non dice nome, quota e chili come nella vista grande di una seduta: qui il tocco apre l'elenco (22/12).
+- Solo in Vetro: in Bento la sagoma del recupero non c'è (2026-12-22 (3)).
+- I posti non sono rimisurati uno per uno sul disegno anatomico: portati in proporzione, e guardati tutti sui quattro disegni.
+
+**Come è stato provato.** `TheVetroHomeTest.theAnatomicalDrawingIsOneTapAway` e `theTwoCommandsAreSmallChips`,
+`RecoveryFigureTest.theAnatomicalDrawingTakesTheSameMarks`: rosse con le mutazioni (immagini chieste subito, disegno mai mostrato,
+pastiglia larga, posti portati con la larghezza, tracciati del disegno piatto). In Chromium, in Vetro, a 360 e 402: nessuna
+immagine chiesta prima del tocco, quattro dopo; fronte, retro ed elenco aperto. Sul telefono lo riprova Luca.
+
+## 2026-12-24 (9) — Le indicazioni della mappa «Anti AI-slop design» diventano una skill nostra, e niente di terzi si installa
+
+**Chiesto da Luca**, il 24/12, con l'immagine di una mappa («100 free skills - Anti AI-slop design map»): *«Registra queste
+indicazioni per il futuro dopo averne verificato la compatibilità con nostre regole attuali. Creane una skill se necessario»*.
+Il 15/12 i mock fatti con due skill di design installate erano tornati indietro con *«Bocciati»* e *«È orribile butta via
+tutto»*, e le skill erano state tolte: le indicazioni buone non erano scritte da nessuna parte.
+
+**Cosa c'è ora.** La skill `anti-slop` (`.claude/skills/anti-slop/SKILL.md`), da usare prima di mostrare un mock, un redesign
+o una pagina nuova: il giro in quattro passi (leggere, segnare, rifare, controllare), i dieci segni dell'aspetto «fatto
+dall'IA» con accanto la regola nostra che li copre, le regole di chi rifinisce, e la lista corta prima di mandarlo. La nominano
+il `CLAUDE.md` in radice, `src/main/resources/CLAUDE.md` accanto alle regole dei mock, e la skill `controllo-ui`.
+
+**Il confronto con le nostre regole.** Delle cento voci della mappa:
+- **entrano così come sono** i dieci segni e la lista «prima di pubblicare»: le nostre prove ne coprono già cinque
+  (`NoGlowTest`, `NothingIsBoldButTitlesTest`, `ContrastTest`, il filo delle tessere dentro una carta, le icone nostre);
+- **entrano adattate** quattro regole: «un accento» è l'accento più il colore di dettaglio della tavolozza; «375 punti» è 360;
+  «una richiesta per pagina» vale per l'azione in evidenza, non per i dati, che restano in vista (Luca, 15/12: *«non far fare
+  troppe azioni all'utente per ottenere ciò che vuole sapere»*); il «file del design» sono i `CLAUDE.md` delle cartelle, che ci sono già;
+- **restano fuori** le ottanta voci che sono strumenti: le sette skill e raccolte di terzi con i loro comandi di installazione,
+  e i blocchi pronti (shadcn/ui, Tailwind, Magic UI, Motion for React, daisyUI, React Bits, raccolte di icone, Google Fonts).
+
+**Deliberatamente non fatto.**
+- **Niente di terzi è stato installato.** Una skill di terzi porta nel repository istruzioni e codice di altri: se ne prova una
+  solo quando Luca la nomina, come il 15/12.
+- Niente React, Tailwind o passo di compilazione: «the stack is the stack».
+- Nessuna prova nuova: i segni che una prova può vedere ce l'hanno già; gli altri (testi vuoti, tre carte per riempire) li vede
+  chi guarda la cattura.
+- Le pagine di oggi non sono state ripassate con la skill: vale dai prossimi mock.

@@ -224,6 +224,7 @@ Le procedure sono skill in `.claude/skills/`: si caricano quando servono, o con 
 |---|---|
 | `rilascio` | dalla suite verde al deploy `SUCCESS` su Railway |
 | `controllo-ui` | guardare un'interfaccia: la larghezza giusta, le tavolozze, un dito vero |
+| `anti-slop` | prima di mostrare un mock: i dieci segni dell'aspetto «fatto dall'IA» e le regole di chi rifinisce, lette con le nostre |
 | `scan` | lo scan di produzione, per il giro 2 e i successivi |
 | `scan-voce` | una voce dello scan che cambia stato, e il memo che la segue |
 | `foto-carta` | una foto nuova per le carte della Home: inquadratura, filtro, nome nuovo |

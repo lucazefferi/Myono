@@ -9949,8 +9949,7 @@ window.myonoDito = (function () {
   // E le icone della barra in basso (04/11, Luca: «le icone devono rimanere immobili col tocco normale»): salgono solo col
   // dito tenuto, nel gesto della barra. Il «+» batte ancora.
   // Nor the veil of the quick commands (22/12): a label as wide as the screen, and it would beat whole.
-  // Nor the body in 3D (23/12, Luca: «Quell'animazione va tolta»): it shrank under the finger that turns it.
-  var NEVER_MOVES = '.menu-panel, .bottom-bar > .bar-icon, .actions-scrim, .recovery-3d';
+  var NEVER_MOVES = '.menu-panel, .bottom-bar > .bar-icon, .actions-scrim';
   var CLASSES = ['is-tapped', 'is-tapped-icon', 'is-tapped-card'];
   var ICON = 'svg, .ico, .session-detail-mark, .box-ask-icon, .record-ico, '
       + '.event-row-edit, .memory-row-edit';
@@ -14348,6 +14347,20 @@ document.addEventListener('toggle', function (event) {
     var body = event.target instanceof Element ? event.target.closest('[data-recovery-open]') : null;
     var list = body && body.closest('.recovery').querySelector('.recovery-list');
     if (list) list.open = !list.open;
+  });
+  // Its command puts the anatomical drawing in the place of the flat one, and gives it back (24/12, Luca: «sostituiscilo con
+  // la silouette dettagliata»). The images of that drawing are asked for here, the first time, and not by every home.
+  document.addEventListener('click', function (event) {
+    var turn = event.target instanceof Element ? event.target.closest('[data-recovery-turn]') : null;
+    var box = turn && turn.closest('.recovery');
+    if (!box) return;
+    var on = box.getAttribute('data-view') !== 'anatomy';
+    if (on) box.setAttribute('data-view', 'anatomy'); else box.removeAttribute('data-view');
+    turn.setAttribute('aria-pressed', String(on));
+    box.querySelectorAll('image[data-href]').forEach(function (image) {
+      image.setAttribute('href', image.getAttribute('data-href'));
+      image.removeAttribute('data-href');
+    });
   });
 })();
 

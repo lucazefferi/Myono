@@ -27,6 +27,7 @@ trappole che sopravvivono più a lungo sono quelle che si rendono senza errori
 5. **Un gesto si prova con un dito vero**, `Input.dispatchTouchEvent` via CDP, e il banco si prova
    prima sulla versione rotta (sotto, «a bench»).
 6. **Si guarda lo scatto**, aprendo l'immagine: un test che legge il sorgente non ha visto niente.
+7. **Un mock, prima di mandarlo, passa anche la skill `anti-slop`**: qui si dice come si guarda, lì cosa si cerca.
 
 **"Does it fit" is answered inside a box of the right width, not on a page of the right width.**
 Rendering the whole screen to judge one card puts every other rule in the sheet between you and the
