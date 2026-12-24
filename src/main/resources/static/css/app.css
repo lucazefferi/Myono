@@ -5950,10 +5950,9 @@ nav.top button.rbtn:active {
   box-shadow: none;
 }
 
-/* Lo spazio si apre prima della tavolozza, non prima del profilo: cosi' i controlli (dal 10/12 la tavolozza, nell'app la
-   sincronizzazione, e il profilo) stanno insieme a destra e il marchio ha tutta la sinistra. Con l'auto sull'ultimo dei due la luna restava
-   appiccicata al logo, in mezzo al niente. */
-.top .appearance { margin-left: auto; }
+/* The room opens after the brand, so the commands (in the app the sync, in Vetro the chat, the flame) sit together on the right
+   whichever comes first; until 24/12 it opened before the palette, which is in the menu now. */
+nav.top .logo { margin-right: auto; }
 
 /* ---------- qui c'erano le tre righe dell'hamburger ----------
 
@@ -6071,6 +6070,8 @@ body:has(> .menu-toggle:checked) > :is(main, nav.top, .site-footer, .bottom-bar)
 
 /* La fascia arriva ai bordi: margini negativi pari al padding del cassetto, la tacca compresa. */
 .menu-hero {
+  /* The box the look's panel hangs from (.appearance-panel). */
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -6127,6 +6128,8 @@ body:has(> .menu-toggle:checked) > :is(main, nav.top, .site-footer, .bottom-bar)
 }
 .menu-kind { font-size: 12.5px; line-height: 1.3; color: var(--mut); }
 .menu-close { margin: 0; align-self: flex-start; }
+/* The look beside the X, at the top like it (24/12). */
+.menu-head > .appearance { align-self: flex-start; }
 
 /* Il consumo del coach in due riquadri, «quanto» e «quando si rinnova», sotto un'etichetta col «?». Il frammento e' lo
    stesso di prima (ai-allowance): cambia la disposizione, una griglia nel <summary>. */
@@ -6539,9 +6542,8 @@ nav.top .top-sync.is-done .top-sync-tick path { opacity: 1; animation: top-sync-
 */
 .appearance .appearance-panel {
   position: absolute;
-  /* Larghi quanto la barra, non quanto il pulsante: vedi il commento su .appearance. Otto pixel per
-     parte e non zero: il contenitore e' la barra, e la barra arriva al bordo dello schermo - un
-     pannello incollato al vetro si legge come tagliato anche quando e' intero. */
+  /* As wide as the head of the menu it hangs from (.menu-hero, since 24/12; the header's bar until then), not as the
+     button: see the comment on .appearance. Eight pixels a side and not zero, or it reads as cut by the edge. */
   left: 8px;
   right: 8px;
   top: calc(100% + 8px);
@@ -6556,7 +6558,7 @@ nav.top .top-sync.is-done .top-sync-tick path { opacity: 1; animation: top-sync-
   box-shadow: var(--shadow-panel);
 }
 
-/* No gap: each button already carries 13px of padding on every side, so the dots sit 26px apart
+/* No gap: each button already carries 8px of padding on every side, so the dots sit 16px apart
    with 44px of target between their centres and nothing overlaps.
 
    E va a capo, che e' la seconda meta' della correzione dello sbordamento. Sette pastiglie stanno in
@@ -6593,13 +6595,14 @@ nav.top .top-sync.is-done .top-sync-tick path { opacity: 1; animation: top-sync-
   border: 1px solid var(--line);
   cursor: pointer;
 }
-/* Dentro il pannello restano grandi: li' sono il controllo da premere, non un'indicazione. */
+/* In the panel they are the control to press, not a sign: a dot of 28 in a target of 44. It was 18 in 50 until 24/12, and
+   five of those no longer fit one row in the panel of the menu, narrower than the header's. */
 .appearance-panel button.swatch {
-  width: 18px;
-  height: 18px;
+  width: 28px;
+  height: 28px;
   position: relative;
   box-sizing: content-box;
-  padding: 16px;
+  padding: 8px;
   border: none;
   background-clip: content-box;
   background-origin: content-box;
@@ -6616,7 +6619,7 @@ nav.top .top-sync.is-done .top-sync-tick path { opacity: 1; animation: top-sync-
 .appearance-panel button.swatch.is-current::after {
   content: "";
   position: absolute;
-  inset: 10px;
+  inset: 4px;
   border-radius: 50%;
   box-shadow: 0 0 0 1.5px var(--ink-2);
 }
@@ -6666,11 +6669,10 @@ nav.top .top-sync.is-done .top-sync-tick path { opacity: 1; animation: top-sync-
     0 0 16px 4px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 /* Le due righe del pannello: bottoni d'invio, ma righe di scelta e non comandi della pagina - quindi senza la materia dei
-   bottoni (button[class] e il suo :active, e nav.top button con la pillola, il maiuscolo e il colore al passaggio), che qui si
-   toglie con un antenato nel selettore (src/main/resources/static/CLAUDE.md). La scelta in uso ha il bordo nell'accento, come il pallino della tavolozza ha l'anello. */
-nav.top .appearance-panel button.style-choice,
-nav.top .appearance-panel button.style-choice:active,
-nav.top .appearance-panel button.style-choice:hover {
+   bottoni (button[class] e il suo :active), che qui si toglie con un antenato nel selettore - il menu, dal 24/12 - (src/main/resources/static/CLAUDE.md). La scelta in uso ha il bordo nell'accento, come il pallino della tavolozza ha l'anello. */
+.menu-panel .appearance-panel button.style-choice,
+.menu-panel .appearance-panel button.style-choice:active,
+.menu-panel .appearance-panel button.style-choice:hover {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -6689,8 +6691,8 @@ nav.top .appearance-panel button.style-choice:hover {
   text-transform: none;
   cursor: pointer;
 }
-nav.top .appearance-panel button.style-choice:hover { border-color: var(--accent-line); }
-nav.top .appearance-panel button.style-choice.is-current { border-color: var(--accent); }
+.menu-panel .appearance-panel button.style-choice:hover { border-color: var(--accent-line); }
+.menu-panel .appearance-panel button.style-choice.is-current { border-color: var(--accent); }
 .style-choice-words { display: flex; flex-direction: column; gap: 4px; line-height: 1.2; }
 .style-choice-hint { font-size: 12px; color: var(--mut); }
 /* In the home, from the choice of the other style until the page is drawn again (app.js): its content would be half and half. */
@@ -24925,26 +24927,16 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 :root[data-style="galassia"] nav.top .top-chat { position: relative; }
 :root[data-style="galassia"] nav.top .top-chat > .bar-dot { top: 0; right: 0; box-shadow: 0 0 0 2px var(--page); }
 :root[data-style="galassia"] nav.top .top-chat[aria-current="page"] { border-color: var(--accent-line); color: var(--accent-text); }
-/* The commands of the header are 36 points, and 34 under 375 (24/12, Luca, of the four of Vetro: «diminuisci dimensione icone in
-   alto così logo e beta rimangono affiancati», then «anche su iPhone, sono troppo ingombranti ora»): the brand keeps «Beta»
-   beside it down to 360. The finger still gets 44 points of height and, sideways, as far as half the gap to its neighbour
-   (42, and 38 under 375): the ::after reaches past the circle, measured from inside the rim of one point. In both styles, so
-   the header is one. */
-nav.top { --cmd: 36px; gap: 6px; }
-nav.top .rbtn,
-nav.top .appearance > summary { position: relative; width: var(--cmd); height: var(--cmd); min-height: var(--cmd); }
-nav.top .rbtn::after,
-nav.top .appearance > summary::after { content: ""; position: absolute; inset: -5px -4px; }
+/* The commands of the header are 36 points (24/12, Luca: «diminuisci dimensione icone in alto così logo e beta rimangono
+   affiancati», then «anche su iPhone, sono troppo ingombranti ora»); with the palette gone to the menu they are three at most,
+   and the brand keeps «Beta» beside it at 360. The finger still gets 44 by 44: the ::after reaches five points past the
+   inside of the rim, which is half the gap to the neighbour. In both styles, so the header is one. */
+nav.top .rbtn { position: relative; width: 36px; height: 36px; min-height: 36px; }
+nav.top .rbtn::after { content: ""; position: absolute; inset: -5px; }
 nav.top .top-sync .ico,
 nav.top .top-sync-tick { width: 22px; height: 22px; }
 nav.top .notif-btn .ico { width: 24px; height: 24px; }
 nav.top .top-chat .ico { width: 20px; height: 20px; }
-nav.top .appearance > summary .swatch { width: 14px; height: 14px; }
-@media (max-width: 374px) {
-  nav.top { --cmd: 34px; gap: 4px; }
-  nav.top .rbtn::after,
-  nav.top .appearance > summary::after { inset: -6px -3px; }
-}
 
 /* The home without its row of tabs: the bar below holds them. Each part is a whole glass card. */
 :root[data-style="galassia"] main[data-home-tab] { --tab-h: 0px; }

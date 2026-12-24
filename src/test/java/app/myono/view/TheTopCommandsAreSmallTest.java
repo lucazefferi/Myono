@@ -3,47 +3,35 @@ package app.myono.view;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * The commands of the header are 36 points, 34 under 375, so the brand keeps «Beta» beside it with the four of Vetro (Luca,
- * 24/12: «diminuisci dimensione icone in alto così logo e beta rimangono affiancati», then «anche su iPhone, sono troppo
- * ingombranti ora»). The finger still gets 44 points of height: the {@code ::after} reaches past the circle.
+ * The commands of the header are 36 points, so the brand keeps «Beta» beside it at 360 (Luca, 24/12: «diminuisci dimensione
+ * icone in alto così logo e beta rimangono affiancati», then «anche su iPhone, sono troppo ingombranti ora»). The finger still
+ * gets 44 by 44: the {@code ::after} reaches past the circle, half the gap to its neighbour.
  */
 class TheTopCommandsAreSmallTest {
 
-    private static final Cascade.Context WIDE = new Cascade.Context(390, true, false);
-
     @Test
-    @DisplayName("i comandi della testata sono da 36 punti, 34 sotto i 375, nei due stili; il dito ne prende 44 in altezza")
+    @DisplayName("i comandi della testata sono da 36 punti nei due stili, e il dito ne prende 44 per 44")
     void theCommandsLeaveRoomForTheBrand() throws IOException {
         Cascade css = Cascade.app();
         for (String style : List.of("galassia", "bento")) {
-            List<Cascade.El> nav = Cascade.chain("html[data-style=" + style + "]", "body", "nav.top");
-            assertThat(css.winner(nav, "--cmd", WIDE).value()).as(style).isEqualTo("36px");
-            assertThat(css.winner(nav, "--cmd", Cascade.Context.PHONE).value()).as(style + " a 360").isEqualTo("34px");
-            List<List<Cascade.El>> commands = new ArrayList<>();
             for (String command : List.of("a.rbtn.top-sync", "a.rbtn.top-chat.only-vetro", "a.rbtn.notif-btn")) {
-                List<Cascade.El> chain = new ArrayList<>(nav);
-                chain.add(Cascade.El.of(command));
-                commands.add(chain);
-            }
-            List<Cascade.El> palette = new ArrayList<>(nav);
-            palette.add(Cascade.El.of("details.appearance"));
-            palette.add(Cascade.El.of("summary"));
-            commands.add(palette);
-            for (List<Cascade.El> command : commands) {
+                List<Cascade.El> chain = Cascade.chain("html[data-style=" + style + "]", "body", "nav.top", command);
                 for (String side : List.of("width", "height", "min-height")) {
-                    assertThat(css.winner(command, side, WIDE).value()).as(style + " " + command.getLast() + " " + side)
-                            .isEqualTo("var(--cmd)");
+                    assertThat(css.winner(chain, side, Cascade.Context.PHONE).value()).as(style + " " + command + " " + side)
+                            .isEqualTo("36px");
                 }
-                // Inside a rim of one point: 34 + 5 + 5 and 32 + 6 + 6 are the 44 under the finger; sideways, half the gap.
-                assertThat(css.winner(command, "inset", WIDE, "::after").value()).isEqualTo("-5px -4px");
-                assertThat(css.winner(command, "inset", Cascade.Context.PHONE, "::after").value()).isEqualTo("-6px -3px");
+                // Inside a rim of one point: 34 + 5 + 5 is the 44; sideways it is half the gap of eight, so two never overlap.
+                assertThat(css.winner(chain, "inset", Cascade.Context.PHONE, "::after").value()).isEqualTo("-5px");
             }
+            List<Cascade.El> nav = Cascade.chain("html[data-style=" + style + "]", "body", "nav.top");
+            assertThat(css.winner(nav, "gap", Cascade.Context.PHONE).value()).as(style + ": 36 + 8 is the 44 of each").isEqualTo("8px");
+            assertThat(css.winner(Cascade.chain("html[data-style=" + style + "]", "body", "nav.top", "a.logo"), "margin-right",
+                    Cascade.Context.PHONE).value()).as(style + ": the room opens after the brand").isEqualTo("auto");
         }
     }
 }

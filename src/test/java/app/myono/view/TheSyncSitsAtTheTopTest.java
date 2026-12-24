@@ -59,15 +59,15 @@ class TheSyncSitsAtTheTopTest {
     }
 
     @Test
-    @DisplayName("nell'app il bottone sta dopo il tondo dei colori e prima del profilo; nella web app non c'è")
-    void inTheAppBetweenTheLookAndTheProfile() throws Exception {
+    @DisplayName("nell'app il bottone è il primo comando della testata, prima della fiamma; nella web app non c'è")
+    void inTheAppFirstOfTheHeader() throws Exception {
         String app = page(true);
-        int look = app.indexOf("<details class=\"appearance\"");
         int sync = app.indexOf("data-health-sync-top");
-        int profile = app.indexOf("href=\"/profile\"", sync);
-        assertThat(look).isPositive();
-        assertThat(sync).as("dopo i colori").isGreaterThan(look);
-        assertThat(profile).as("prima del profilo").isGreaterThan(sync);
+        int flame = app.indexOf("notif-btn", sync);
+        // The round control of the colours was before it until 24/12: it is in the menu now (LanguageSwitcherTest).
+        assertThat(sync).isPositive();
+        assertThat(flame).as("prima della fiamma").isGreaterThan(sync);
+        assertThat(app.indexOf("<details class=\"appearance\"")).as("i colori sono nel menu, dopo la testata").isGreaterThan(flame);
         assertThat(app).containsPattern("<a class=\"rbtn top-sync\" href=\"/dashboard\" data-health-sync-top[^>]*"
                 + "aria-label=\"Sincronizza\"");
 

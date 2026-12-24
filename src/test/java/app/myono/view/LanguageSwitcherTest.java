@@ -135,6 +135,13 @@ class LanguageSwitcherTest {
                 .as("the accents are still choosable, inside the panel")
                 .contains("name=\"accent\"");
         assertThat(layout).contains("aria-label=#{appearance.open}");
+        // 24/12, Luca: «Icona colore palette via da home e dentro menu laterale».
+        int control = layout.indexOf("<details class=\"appearance\">");
+        assertThat(control).as("in the head of the menu, before its X")
+                .isGreaterThan(layout.indexOf("<div class=\"menu-head\""))
+                .isLessThan(layout.indexOf("class=\"rbtn menu-close orb-x\""));
+        assertThat(layout.substring(layout.indexOf("<nav class=\"top\""), layout.indexOf("</nav>")))
+                .as("and no longer in the header").doesNotContain("appearance");
     }
 
     /**
@@ -152,13 +159,13 @@ class LanguageSwitcherTest {
      *
      * <p>The containing block moved once, on purpose: it used to be {@code .appearance} itself, and
      * the panel measured against a pill forty pixels wide at the right-hand edge of the bar — so it
-     * grew leftwards and its left edge landed off a 390px screen. It is {@code nav.top} now, which is
-     * capped at 520px and centred, so the panel cannot be wider than the bar. What this test has to
+     * grew leftwards and its left edge landed off a 390px screen. It was {@code nav.top} until 24/12, which is
+     * capped at 520px and centred, and is the head of the menu since the control moved there. What this test has to
      * keep true is that <em>something</em> is positioned: with no positioned ancestor at all the
      * panel would measure against the viewport and span a desktop window end to end.
      */
     @Test
-    @DisplayName("the theme panel opens over the page, not inside the bar")
+    @DisplayName("the theme panel opens over the menu, under its head, not inside the row of the control")
     void theThemePanelIsADropdown() throws IOException {
         String css = Files.readString(Path.of("src/main/resources/static/css/app.css"),
                 StandardCharsets.UTF_8);
@@ -172,8 +179,12 @@ class LanguageSwitcherTest {
                 .contains("position: absolute")
                 .contains("top: calc(100% + 8px)")
                 .contains("z-index: 40");
-        assertThat(css)
-                .as("and nav.top is the box it is positioned against")
-                .contains("nav.top {\n  position: relative;");
+        // The header's bar until 24/12; the head of the menu since the control moved there.
+        int head = css.indexOf(".menu-hero {");
+        assertThat(css.substring(head, css.indexOf('}', head)))
+                .as("and the head of the menu is the box it is positioned against")
+                .contains("position: relative;");
+        // Five palettes in one row of the menu's panel: a dot of 28 in a target of 44 (24/12).
+        assertThat(css).containsPattern("\\.appearance-panel button\\.swatch \\{\\s*width: 28px;\\s*height: 28px;[^}]*padding: 8px;");
     }
 }
