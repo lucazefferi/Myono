@@ -9488,6 +9488,8 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 /* Un pelo più sottili (Luca, 02/12, DA-FARE §119): 4,3 su 44 è un tratto da 6,25 punti sull'anello da 64, era 7,3. */
 .macro-ring-dial circle { fill: none; stroke-width: 4.3; }
 .macro-ring-track { stroke: var(--field); }
+/* The scale of notches around a ring is Vetro's (24/12): the other style does not draw it. */
+.macro-ring-dial .macro-ring-scale { display: none; }
 .macro-ring-arc { stroke: color-mix(in srgb, var(--macro), black var(--macro-shade)); stroke-linecap: round; }
 .macro-ring-pct {
   position: absolute;
@@ -22927,10 +22929,6 @@ details.plan-create-exercise-card[data-block-kind][open] {
 :root[data-style="galassia"] .macro-picks .macro-pick[aria-pressed="true"],
 :root[data-style="galassia"] button.plan-new:not(:disabled),
 :root[data-style="galassia"] .next-commands .manual-entry-plus,
-:root[data-style="galassia"] .nutrition-actions > .meal-log,
-:root[data-style="galassia"] .nutrition-actions > .nutrition-ask,
-:root[data-style="galassia"] .nutrition-actions > .meal-log label.meal-photo,
-:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-send:not(:disabled),
 :root[data-style="galassia"] .chat-action-choices .pain-check .btn:not(:disabled),
 :root[data-style="galassia"] .chat-voice-bar[data-state="listening"] .chat-voice-orb,
 :root[data-style="galassia"] .chat-voice-bar[data-state="speaking"] .chat-voice-orb,
@@ -22997,7 +22995,6 @@ details.plan-create-exercise-card[data-block-kind][open] {
 :root[data-style="bento"] .next-commands .manual-entry-plus { --vetro: var(--accent-2); --on-vetro: var(--on-detail-fill); }
 :root[data-style="galassia"] .next-commands .manual-entry-flag,
 :root[data-style="bento"] .next-commands .manual-entry-flag { --vetro: var(--accent); }
-:root[data-style="galassia"] .nutrition-actions > .nutrition-ask,
 :root[data-style="bento"] .nutrition-actions > .nutrition-ask { --vetro: var(--accent-2); --on-vetro: var(--on-detail-fill); }
 /* Il globo della chat vocale (25/11): vetro dell'accento mentre ascolta, del dettaglio mentre il coach parla. Si muovono le
    barrette e l'anello dentro; lui solo nel battito, una `scale` che il compositore fa senza ridipingerlo. */
@@ -23005,8 +23002,6 @@ details.plan-create-exercise-card[data-block-kind][open] {
 :root[data-style="bento"] .chat-voice-bar[data-state="speaking"] .chat-voice-orb { --vetro: var(--accent-2); --on-vetro: var(--on-detail-fill); }
 /* I quadratini e i comandi piccoli della piega, un alone piu' corto: sono alti 32-44 punti, e quello dei bottoni li avvolgeva. */
 :root[data-style="galassia"] .next-commands .manual-entry-plus,
-:root[data-style="galassia"] .nutrition-actions > .meal-log label.meal-photo,
-:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-send:not(:disabled),
 :root[data-style="bento"] .next-commands .manual-entry-plus,
 :root[data-style="bento"] .nutrition-actions > .meal-log label.meal-photo,
 :root[data-style="bento"] .nutrition-actions > .meal-log .meal-send:not(:disabled) {
@@ -23016,8 +23011,6 @@ details.plan-create-exercise-card[data-block-kind][open] {
 }
 /* Dentro alle due tessere della carta Alimentazione l'inchiostro torna chiaro (in Bento e' scuro, sul pieno), e il segno
    prende il colore del vetro schiarito. */
-:root[data-style="galassia"] .nutrition-actions > .meal-log,
-:root[data-style="galassia"] .nutrition-actions > .nutrition-ask,
 :root[data-style="bento"] .nutrition-actions > .meal-log,
 :root[data-style="bento"] .nutrition-actions > .nutrition-ask {
   --ink: var(--on-vetro);
@@ -23027,23 +23020,17 @@ details.plan-create-exercise-card[data-block-kind][open] {
   --accent-text: var(--on-vetro);
   --on-accent: var(--on-vetro);
 }
-:root[data-style="galassia"] .nutrition-actions .nutrition-ask button.box-ask-tile,
 :root[data-style="bento"] .nutrition-actions .nutrition-ask button.box-ask-tile { color: var(--on-vetro); }
 :root[data-style="galassia"] .nutrition-actions .nutrition-ask .waiting-sheet,
 :root[data-style="bento"] .nutrition-actions .nutrition-ask .waiting-sheet { --wait-cut: rgb(14 15 26); }
 /* La tessera del pasto: il campo e' un velo chiaro sul vetro con il filo del colore; lo spento della piega legge gli stessi gettoni. */
-:root[data-style="galassia"] .nutrition-actions > .meal-log,
 :root[data-style="bento"] .nutrition-actions > .meal-log {
   --line: color-mix(in srgb, var(--vetro) 55%, transparent);
   --line-soft: color-mix(in srgb, var(--vetro) 30%, transparent);
   --field: rgb(255 255 255 / .06);
 }
-:root[data-style="galassia"] .nutrition-actions > .meal-log ::placeholder,
 :root[data-style="bento"] .nutrition-actions > .meal-log ::placeholder { color: color-mix(in srgb, var(--on-vetro) 70%, transparent); }
-:root[data-style="galassia"] .nutrition-actions > .meal-log label.meal-photo,
 :root[data-style="bento"] .nutrition-actions > .meal-log label.meal-photo { color: var(--on-vetro); }
-:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-field input,
-:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-field textarea,
 :root[data-style="bento"] .nutrition-actions > .meal-log .meal-field input,
 :root[data-style="bento"] .nutrition-actions > .meal-log .meal-field textarea { border-color: var(--line-soft); }
 
@@ -23061,7 +23048,6 @@ details.plan-create-exercise-card[data-block-kind][open] {
 /* Oltre l'obiettivo il numero perde il gradiente e diventa arancione; la barra resta nei due colori. */
 :root[data-style="galassia"] .nutrition-hero-main .nutrition-kcal-value.is-over,
 :root[data-style="bento"] .nutrition-hero-main .nutrition-kcal-value.is-over { background: none; color: var(--over); }
-:root[data-style="galassia"] .macro-ring-arc,
 :root[data-style="bento"] .macro-ring-arc { stroke-width: 3.8; }
 
 /* L'ingresso in Galassia (il ridisegno del 28/11): l'icona del passo nei due colori con il suo alone, le tessere scelte
@@ -24871,6 +24857,9 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   /* A tile on a card: dark glass since 24/12 (Luca: «Le tessere in tutta la app si vedono poco con sfondo, prova a farle di
      vetro scuro anziché chiaro»). Light on light, a tile was its card again. */
   --glass-tile: linear-gradient(180deg, rgb(8 10 22 / .52), rgb(8 10 22 / .4));
+  /* A box that speaks or takes what is said: «Myono dice», and since 24/12 the meal box and the commands of the food. */
+  --dark-box: linear-gradient(180deg, #16131a, #0f0d13);
+  --dark-box-lit: linear-gradient(100deg, color-mix(in srgb, var(--accent) 75%, #0f0d13), color-mix(in srgb, var(--accent-2) 75%, #0f0d13));
   /* What has to be opaque is that glass over the page, and not the navy of the palette. */
   --surface: color-mix(in srgb, white 11%, var(--page));
   --surface-2: color-mix(in srgb, white 9%, var(--page));
@@ -25559,9 +25548,7 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
   padding: 16px;
   border: 1.5px solid transparent;
   border-radius: 28px;
-  background:
-    linear-gradient(180deg, #16131a, #0f0d13) padding-box,
-    linear-gradient(100deg, color-mix(in srgb, var(--accent) 75%, #0f0d13), color-mix(in srgb, var(--accent-2) 75%, #0f0d13)) border-box;
+  background: var(--dark-box) padding-box, var(--dark-box-lit) border-box;
   box-shadow: 0 0 22px -8px color-mix(in srgb, var(--accent) 50%, transparent);
 }
 :root[data-style="galassia"] #comment-load .set-label { margin: 0 0 8px; color: var(--accent-2-text); }
@@ -25619,8 +25606,7 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 :root[data-style="galassia"] #in-programma .card,
 :root[data-style="galassia"] .next-commands > .manual-entry-open,
 :root[data-style="galassia"] .nutrition-today > .nutrition-head,
-:root[data-style="galassia"] .nutrition-today .macro-ring,
-:root[data-style="galassia"] .nutrition-actions > .nutrition-fold { border-color: var(--glass-rim); background: var(--glass-tile) border-box; }
+:root[data-style="galassia"] .nutrition-today .macro-ring { border-color: var(--glass-rim); background: var(--glass-tile) border-box; }
 /* An event of the plan and the note of the week keep their own rim: a race is framed in the accent, a verdict has its stripe. */
 :root[data-style="galassia"] .next-workout .record-tile.event-row > .record-open,
 :root[data-style="galassia"] .week-verdict { background: var(--glass-tile) border-box; }
@@ -25726,3 +25712,73 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 :root[data-style="galassia"] .nutrition-today > .nutrition-head,
 :root[data-style="galassia"] .nutrition-today .macro-ring,
 :root[data-style="galassia"] .nutrition-actions > :is(.nutrition-fold, .nutrition-ask) { border-radius: 24px; }
+
+/* ---------- the food box, variant C1 (24/12) ----------
+   Luca, of the two proposals before it: «il box nero non è male ma replica il box myono dice della Home», then «Alimentare
+   variante c1 ma vanno adattati anche il bottone come sto andando e gli altri». A ring sits inside a scale of forty notches,
+   lit up to its percentage; the meal box is the dark box of «Myono dice»; the commands beside it are dark too. */
+:root[data-style="galassia"] .macro-ring-dial { width: 76px; height: 76px; }
+:root[data-style="galassia"] .macro-ring-dial > svg:not(.macro-ring-scale) { position: absolute; inset: 8px; width: 60px; height: 60px; }
+/* A dash is a quarter of its step: the turn puts the first notch upright at the top. */
+:root[data-style="galassia"] .macro-ring-dial > .macro-ring-scale { display: block; position: absolute; inset: 0; rotate: -91.125deg; }
+:root[data-style="galassia"] .macro-ring-dial :is(.macro-ring-track, .macro-ring-arc) { stroke-width: 3.2; }
+.macro-ring-dial .macro-ring-notches { stroke: color-mix(in srgb, var(--ink) 22%, transparent); stroke-width: 3.6; }
+/* The lit ones carry their count in the attribute, written by the server. */
+.macro-ring-dial .macro-ring-notches:not(.is-lit) { stroke-dasharray: .25 .75; }
+.macro-ring-dial .macro-ring-notches.is-lit { stroke: color-mix(in srgb, var(--macro), black var(--macro-shade)); }
+:root[data-style="galassia"] .macro-ring-pct { font-size: 15px; }
+:root[data-style="galassia"] .macro-ring-name,
+:root[data-style="galassia"] #nutrition[data-on-home] > .nutrition-today .macro-ring-name {
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
+}
+:root[data-style="galassia"] .macro-ring-name > .ico { display: none; }
+:root[data-style="galassia"] .macro-ring-amount { font-size: 20px; }
+
+/* The ink of the page again: the rules of every style darken it for a box filled with a colour. */
+:root[data-style="galassia"] .nutrition-actions > .meal-log,
+:root[data-style="galassia"] .nutrition-actions > .nutrition-ask {
+  --ink: inherit;
+  --ink-2: inherit;
+  --mut: inherit;
+  --mut2: inherit;
+  --accent-text: inherit;
+  color: var(--ink);
+  box-shadow: none;
+}
+:root[data-style="galassia"] .nutrition-actions > .meal-log {
+  --line: inherit;
+  --line-soft: inherit;
+  --field: inherit;
+  padding: 8px;
+  border: 1.5px solid transparent;
+  border-radius: 28px;
+  background: var(--dark-box) padding-box, var(--dark-box-lit) border-box;
+  box-shadow: 0 0 22px -8px color-mix(in srgb, var(--accent) 50%, transparent);
+}
+:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-log-body { padding: 0; }
+:root[data-style="galassia"] .nutrition-actions > .meal-log ::placeholder { color: color-mix(in srgb, var(--ink) 60%, transparent); }
+/* The camera in the accent and the arrow in the detail, each a ring: the two ends of the rim of the box. */
+:root[data-style="galassia"] .nutrition-actions > .meal-log label.meal-photo,
+:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-send:not(:disabled) {
+  border: 1px solid color-mix(in srgb, var(--accent) 75%, transparent);
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  color: var(--accent-text);
+}
+:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-send:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent-2) 75%, transparent);
+  color: var(--accent-2-text);
+}
+:root[data-style="galassia"] .nutrition-actions > .meal-log .ai-mark-corner { color: var(--accent-2-text); }
+:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-field :is(input, textarea) { height: 48px; padding-left: 8px; border: 0; background: none; box-shadow: none; }
+:root[data-style="galassia"] .nutrition-actions > .meal-log .meal-mic { color: color-mix(in srgb, var(--ink) 85%, transparent); }
+/* «Come sto andando?» in the detail, the fold and the bar of a past meal with the rim of every dark tile. */
+:root[data-style="galassia"] .nutrition-actions > .nutrition-ask { border: 1px solid color-mix(in srgb, var(--accent-2) 70%, transparent); background: var(--dark-box); }
+:root[data-style="galassia"] .nutrition-actions .nutrition-ask .box-ask-icon { color: var(--accent-2-text); }
+:root[data-style="galassia"] .nutrition-actions > .nutrition-fold,
+:root[data-style="galassia"] .nutrition-today > .meal-past.is-bar { border-color: rgb(255 255 255 / .14); background: var(--dark-box); }

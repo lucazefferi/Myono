@@ -229,6 +229,15 @@
                         <circle class="macro-ring-arc" cx="22" cy="22" r="18" pathLength="100" th:if="${macro.target() != null}"
                                 th:attr="stroke-dasharray=${(macro.bar().percent() > 100 ? 100 : macro.bar().percent()) + ' 100'}"/>
                     </svg>
+                    <!--/* The scale around the ring, drawn in Vetro only (24/12, variant C1): forty notches, lit up to the percentage.
+                         Two dashed circles, so the server writes a count and not forty lines; the dash pattern of the lit
+                         one stops after that many. */-->
+                    <svg class="macro-ring-scale" viewBox="0 0 76 76" aria-hidden="true" focusable="false"
+                         th:with="lit=${macro.target() == null ? 0 : ((macro.bar().percent() > 100 ? 100 : macro.bar().percent()) * 40 + 50) / 100}">
+                        <circle class="macro-ring-notches" cx="38" cy="38" r="36" pathLength="40"/>
+                        <circle class="macro-ring-notches is-lit" cx="38" cy="38" r="36" pathLength="40" th:if="${lit > 0}"
+                                th:attr="stroke-dasharray=${#strings.repeat('.25 .75 ', lit) + '0 40'}"/>
+                    </svg>
                     <span class="macro-ring-pct" th:if="${macro.target() != null}"
                           th:text="${macro.bar().percent()} + '%'">81%</span>
                 </span>

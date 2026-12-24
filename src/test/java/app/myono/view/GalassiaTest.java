@@ -237,8 +237,10 @@ class GalassiaTest {
                 "div.confirm-actions", "button.btn.btn-danger"));
         fills.put("var(--accent-2)", Cascade.chain(root, "body", "main.app-shell", "div.next-commands",
                 "a.manual-entry.manual-entry-open", "span.manual-entry-plus"));
-        java.util.List<Cascade.El> nutrition = Cascade.chain(root, "body", "main.app-shell", "section.nutrition-today",
-                "div.nutrition-actions");
+        // The two fills of the food box are Bento's since 24/12: in Vetro they are the dark boxes of the variant C1
+        // (TheFoodBoxOfVetroTest).
+        java.util.List<Cascade.El> nutrition = Cascade.chain("html[data-style=bento]", "body", "main.app-shell",
+                "section.nutrition-today", "div.nutrition-actions");
         java.util.List<Cascade.El> meal = new java.util.ArrayList<>(nutrition);
         meal.add(Cascade.El.of("div.meal-log"));
         java.util.List<Cascade.El> ask = new java.util.ArrayList<>(nutrition);
