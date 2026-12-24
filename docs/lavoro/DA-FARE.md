@@ -6073,6 +6073,8 @@ dopo»*. Oggi la sagoma del recupero (DECISIONI 2026-12-22 (3)) è un disegno, d
 
 ## 127. «Il tuo resoconto»: settimanale, mensile e annuale — *deciso il 24/12 (Luca), da avviare*
 
+Il progetto intero è in `docs/prodotto/RESOCONTI.md`; qui sotto il riassunto.
+
 Luca, 24/12, con un post di un'altra app («year in review: mese migliore, serie più lunga, vittoria più grande, una cosa da
 migliorare»): *«Prepara un piano per implementare queste analisi dati in app, in modo che si possano fare dei report settimanali
 mensili e annuali all'utente»*, e poi *«Deve anche palesare i progressi atletici»*. Decisioni: **lo vedono tutti i piani**, e il
