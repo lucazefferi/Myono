@@ -183,7 +183,7 @@ public final class TextLimits {
     /** Il nome di un esercizio. */
     public static final int EXERCISE_NAME = 120;
     /** La variante di un esercizio, scritta dall'atleta («braccio singolo», «con sbarra»; 23/12, V302). */
-    public static final int EXERCISE_VARIANT = app.myono.model.ExerciseVariant.MAX;
+    public static final int EXERCISE_VARIANT = 40;
     /** Le note di un esercizio nella scheda. */
     public static final int EXERCISE_NOTES = 300;
     /** Le ripetizioni di una serie, che sono testo: «8», «8-10», «max». */

@@ -30,9 +30,13 @@ class TheWorkoutIsTheMockBTest {
                 .contains("class=\"session-ex-chips\"")
                 .contains("data-rename-open")
                 .doesNotContain("session-row-no");
+        // Since 23/12 under the name, beside the photo (Luca: «I tre comandi in alto sotto nome esercizio»); at the foot before.
         assertThat(html.indexOf("class=\"session-tools\""))
-                .as("i comandi stanno in fondo, sotto le serie")
-                .isGreaterThan(html.indexOf("class=\"session-exercise-form\""));
+                .as("i comandi stanno sotto il nome, prima delle serie")
+                .isPositive().isLessThan(html.indexOf("class=\"session-ex-chips\""));
+        assertThat(Files.readString(CSS, StandardCharsets.UTF_8)).as("alzati accanto alla foto, larga 96 più 8 di passo")
+                .contains("details.session-exercise.is-current[open] > .session-tools {")
+                .contains("  margin: -44px 0 16px 104px;");
     }
 
     @Test

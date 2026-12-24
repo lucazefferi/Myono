@@ -204,6 +204,29 @@ class TheRecoveryIn3dTest {
                 .as("the tap still ticks, the body does not shrink").containsPattern("var NEVER_MOVES = '[^']*\\.recovery-3d'");
     }
 
+    /**
+     * The two signs and their radar are the flat silhouette's (23/12, Luca: «i pallini degli infortuni rossi su certe palette
+     * spariscono», «stile radar e o pulsazione sui punti dei dolori e degli infortuni»): an injury keeps its white edge, and the
+     * radar has one length for the two drawings.
+     */
+    @Test
+    @DisplayName("i pallini del 3D sono quelli della sagoma piatta: l'infortunio col bordo bianco, e lo stesso radar")
+    void theSpotsAreTheFlatOnes() throws Exception {
+        String script = Files.readString(RESOURCES.resolve("static/js/recovery-3d.js"), StandardCharsets.UTF_8);
+        String css = Files.readString(RESOURCES.resolve("static/css/app.css"), StandardCharsets.UTF_8);
+
+        assertThat(script).as("an injury is red with a white edge, a pain white with a red rim")
+                .contains("vec3 c = v_injury > .5 ? (d > .72 ? vec3(1.) : u_danger) : (d > .625 ? u_danger : vec3(1.));");
+        java.util.regex.Matcher sweep = java.util.regex.Pattern.compile("var SWEEP = (\\d+);").matcher(script);
+        assertThat(sweep.find()).isTrue();
+        assertThat(css).as("one length for the flat radar and for the one in 3D")
+                .contains("animation: recovery-radar " + Integer.parseInt(sweep.group(1)) / 1000.0 + "s ");
+        assertThat(script).as("no radar where motion is reduced, and none while the flat one is shown or the body is off the screen")
+                .contains("if (still || !marked.length || scene.sweeping) return;")
+                .contains("if (scene.stopped || !scene.seen || !card || card.getAttribute('data-view') !== '3d') return;")
+                .contains("gl.uniform1f(gl.getUniformLocation(marks, 'u_sweep'), scene.sweep);");
+    }
+
     @Test
     @DisplayName("il 3D prende il posto della sagoma piatta solo quando è acceso, e non sposta la carta")
     void theStageTakesTheFlatOnesPlace() throws Exception {

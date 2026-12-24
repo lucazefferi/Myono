@@ -16,6 +16,8 @@
   var BASE = [123, 125, 134];
   var LENS = 1 / Math.tan(11 * Math.PI / 180);   // a long lens: the body is not bent by the eye being close
   var SPOT = .046;   // a spot, as a share of the body's height: what the flat silhouette draws
+  var SWEEP = 1800;   // the radar of a spot, in ms: the flat silhouette's (recovery-radar)
+  var REACH = '2.6';   // how far the radar goes, in spots: the square each spot is drawn in
   var bodies = {};   // address -> the promise of its file
   var live = null;   // the one body being drawn; a home that arrives again starts its own
 
@@ -71,20 +73,32 @@
     + '  v_injury = a_injury;\n'
     + '  v_shown = smoothstep(-.3, -.05, a_at.w * u_turn.x);\n'
     + '  gl_Position = vec4(r.x * u_lens.x, r.y * u_lens.y, (far - .03 - u_lens.w) * far, far);\n'
-    + '  gl_PointSize = u_px;\n'
+    + '  gl_PointSize = u_px * ' + REACH + ';\n'
     + '}';
 
-  // The flat silhouette's two signs: a pain is white with a red rim, an injury is red and a little smaller.
+  // The flat silhouette's two signs (.recovery-pain, .recovery-injury): a pain is white with a red rim, an injury is red with
+  // a white edge, so no palette hides it (23/12, Luca: «i pallini degli infortuni rossi su certe palette spariscono»). Around
+  // each one two white rings go out and fade, half a sweep apart: the same radar; u_sweep below zero is no radar.
   var SPOT_FRAGMENT = '#version 300 es\n'
     + 'precision highp float;\n'
-    + 'in float v_injury; in float v_shown; uniform vec3 u_danger; uniform float u_px;\n'
+    + 'in float v_injury; in float v_shown; uniform vec3 u_danger; uniform float u_px; uniform float u_sweep;\n'
     + 'out vec4 colour;\n'
     + 'void main() {\n'
-    + '  float d = length(gl_PointCoord * 2. - 1.);\n'
+    + '  float d = length(gl_PointCoord * 2. - 1.) * ' + REACH + ';\n'
     + '  float edge = 2.5 / u_px;\n'
-    + '  float rim = v_injury > .5 ? .81 : 1.;\n'
-    + '  vec3 c = v_injury > .5 || d > .625 ? u_danger : vec3(1.);\n'
-    + '  colour = vec4(c, v_shown * (1. - smoothstep(rim - edge, rim, d)));\n'
+    + '  float rim = v_injury > .5 ? .906 : 1.;\n'
+    + '  vec3 c = v_injury > .5 ? (d > .72 ? vec3(1.) : u_danger) : (d > .625 ? u_danger : vec3(1.));\n'
+    + '  float spot = 1. - smoothstep(rim - edge, rim, d);\n'
+    + '  float ring = 0.;\n'
+    + '  for (int i = 0; i < 2; i++) {\n'
+    + '    float t = min(fract(u_sweep + float(i) * .5) / .8, 1.);\n'
+    + '    float grown = mix(1., 2.7, t);\n'
+    + '    float line = 1. - smoothstep(.125 * grown, .125 * grown + edge, abs(d - .8125 * grown));\n'
+    + '    ring = max(ring, u_sweep < 0. ? 0. : .95 * (1. - t) * line);\n'
+    + '  }\n'
+    + '  float shown = v_shown * max(spot, ring);\n'
+    + '  if (shown < .004) discard;\n'
+    + '  colour = vec4(mix(vec3(1.), c, spot), shown);\n'
     + '}';
 
   function read(buffer) {
@@ -266,8 +280,9 @@
     gl.depthFunc(gl.LEQUAL);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
-    var scene = { stage: stage, canvas: canvas, gl: gl, angle: -.6, target: 0, held: null, touch: null, moved: 0, asked: false };
-    scene.paint = function () { paint(); ask(); };
+    var scene = { stage: stage, canvas: canvas, gl: gl, angle: -.6, target: 0, held: null, touch: null, moved: 0, asked: false,
+        sweep: -1, sweeping: false, seen: true };
+    scene.paint = function () { paint(); ask(); radar(); };
     var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (still) scene.angle = 0;
 
@@ -299,6 +314,7 @@
         lens(marks, eye);
         gl.uniform3fv(gl.getUniformLocation(marks, 'u_danger'), danger);
         gl.uniform1f(gl.getUniformLocation(marks, 'u_px'), Math.max(8, SPOT * canvas.height * .93));
+        gl.uniform1f(gl.getUniformLocation(marks, 'u_sweep'), scene.sweep);
         gl.enable(gl.BLEND);
         gl.bindVertexArray(dotted);
         gl.drawArrays(gl.POINTS, 0, marked.length / 5);
@@ -321,6 +337,23 @@
       }
       draw();
       if (scene.target !== null) ask();
+    }
+
+    // The radar of the spots: the body is drawn again only while it is the one shown and on the screen, and never where
+    // motion is asked to be reduced. It stops by itself, and showing the body again starts it.
+    function sweep(now) {
+      scene.sweeping = false;
+      var card = stage.closest('.recovery');
+      if (scene.stopped || !scene.seen || !card || card.getAttribute('data-view') !== '3d') return;
+      scene.sweep = (now % SWEEP) / SWEEP;
+      draw();
+      radar();
+    }
+
+    function radar() {
+      if (still || !marked.length || scene.sweeping) return;
+      scene.sweeping = true;
+      requestAnimationFrame(sweep);
     }
 
     function fit() {
@@ -407,15 +440,22 @@
 
     scene.watch = new ResizeObserver(fit);
     scene.watch.observe(stage);
+    scene.sight = new IntersectionObserver(function (entries) {
+      scene.seen = entries[entries.length - 1].isIntersecting;
+      if (scene.seen) radar();
+    });
+    scene.sight.observe(canvas);
     scene.stop = function () {
       scene.stopped = true;
       scene.watch.disconnect();
+      scene.sight.disconnect();
       var lose = gl.getExtension('WEBGL_lose_context');
       if (lose) lose.loseContext();
       canvas.remove();
     };
     stage.appendChild(canvas);
     fit();
+    radar();
     draw();
     return scene;
   }
