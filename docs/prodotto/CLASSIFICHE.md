@@ -1,11 +1,11 @@
-# Le classifiche settimanali e mensili
+# Le classifiche settimanali, mensili e annuali
 
 Stato: **progetto, non ancora avviato** (DA-FARE §128). Chiesto da Luca il 24/12/2026: *«dobbiamo inserire classifiche settimanali
-e mensili per kg sollevati, km corsi, numero di allenamenti completati»*.
+e mensili per kg sollevati, km corsi, numero di allenamenti completati»*, poi *«E annuali»*.
 
 ## Cosa si classifica
 
-Tre classifiche, ognuna per la **settimana** (da lunedì a domenica) e per il **mese**:
+Tre classifiche, ognuna per la **settimana** (da lunedì a domenica), il **mese** e l'**anno**:
 
 | Classifica | Cosa si somma | Da dove |
 |---|---|---|
@@ -43,7 +43,7 @@ ogni atleta non sarebbe la stessa gara.
 - **Una query per classifica e periodo, per tutti**, mai una per atleta: la somma la fa PostgreSQL, con `LIMIT` per i primi e una
   seconda lettura per la propria posizione (`src/main/java/app/myono/repository/CLAUDE.md`). Con un `*IT` per ognuna.
 - **Le somme si tengono in una tabella** (atleta, periodo, classifica, numero), aggiornata quando un allenamento si chiude, si
-  unisce o si elimina, e rifatta di notte per la settimana e il mese in corso: la pagina legge le righe pronte.
+  unisce o si elimina, e rifatta di notte per la settimana, il mese e l'anno in corso: la pagina legge le righe pronte.
 - La cache, se serve, ha tetto e scadenza (`CacheConfig`); la chiave dice il periodo, la vista e, per «Seguiti», l'atleta
   (`CacheKeyTenantTest`).
 - Nessun dato nuovo da chiedere: si usano quelli che l'app ha già. L'informativa va aggiornata (chi vede il tuo nome e i tuoi
@@ -51,11 +51,11 @@ ogni atleta non sarebbe la stessa gara.
 
 ## Dove si vede
 
-- Una pagina `/classifiche`: in alto settimana e mese, sotto le tre classifiche come pastiglie, poi «Seguiti» e «Tutti»; dal menu e
+- Una pagina `/classifiche`: in alto settimana, mese e anno, sotto le tre classifiche come pastiglie, poi «Seguiti» e «Tutti»; dal menu e
   da una carta nel Feed della Home. **Il mock prima**, in Bento e in Vetro.
-- **A fine settimana e a fine mese** una riga in «Notifiche» a chi è salito sul podio o ha migliorato la sua posizione, sul
+- **A fine settimana, mese e anno** una riga in «Notifiche» a chi è salito sul podio o ha migliorato la sua posizione, sul
   telefono come le altre (`SocialPush`). *Da decidere con Luca.*
-- Si collega al resoconto (`RESOCONTI.md`): la posizione della settimana e del mese entra nel resoconto.
+- Si collega al resoconto (`RESOCONTI.md`): la posizione della settimana, del mese e dell'anno entra nel resoconto dello stesso periodo.
 
 ## In che ordine
 

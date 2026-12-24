@@ -6124,10 +6124,10 @@ delle sole carte (meno velo chiaro, non più nero), da confermare prima di scriv
 
 **Se non si fa.** Sul rosa e ciano le carte restano un po' velate, con le tessere che ora si staccano.
 
-## 128. Le classifiche settimanali e mensili — *chiesto il 24/12 (Luca), da avviare*
+## 128. Le classifiche settimanali, mensili e annuali — *chiesto il 24/12 (Luca), da avviare*
 
-Luca, 24/12: *«dobbiamo inserire classifiche settimanali e mensili per kg sollevati, km corsi, numero di allenamenti completati»*.
-Il piano intero è in `docs/prodotto/CLASSIFICHE.md`: tre classifiche (kg, km, allenamenti), settimana e mese nel fuso di Roma,
+Luca, 24/12: *«dobbiamo inserire classifiche settimanali e mensili per kg sollevati, km corsi, numero di allenamenti completati»*, poi *«E annuali»*.
+Il piano intero è in `docs/prodotto/CLASSIFICHE.md`: tre classifiche (kg, km, allenamenti), settimana, mese e anno nel fuso di Roma,
 «Seguiti» e «Tutti» come il Feed, chi nasconde i suoi allenamenti fuori da «Tutti», un interruttore per uscire, solo numeri che
 l'app crede, le somme in una tabella aggiornata quando un allenamento cambia, una query per tutti. Da decidere: i 16-17 anni, gli
 allenamenti scritti a mano, i tetti (Davide), le notifiche, il mock.
