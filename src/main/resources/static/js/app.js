@@ -9670,6 +9670,12 @@ window.myonoDito = (function () {
     if (!event.target || event.target.id !== 'menu-toggle' || !event.target.checked) {
       return;
     }
+    // A field of the page that was being written loses the focus, and its keyboard goes: it is under the drawer now.
+    var writing = document.activeElement;
+    if (writing && writing.matches && writing.matches('input, textarea, select, [contenteditable]')
+        && writing.id !== 'menu-toggle' && !writing.closest('.menu-panel')) {
+      writing.blur();
+    }
     document.querySelectorAll('.menu-panel img[data-src]').forEach(function (img) {
       img.addEventListener('load', function () { img.hidden = false; }, { once: true });
       img.src = img.getAttribute('data-src');
