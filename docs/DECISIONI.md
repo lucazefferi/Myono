@@ -64776,4 +64776,5 @@ niente sotto.
   (`box-comment :: invite`): prima del check-up, e quando non c'è un commento né uno in arrivo. Il riquadro vuoto e nascosto
   del 20/12 (2026-12-20 (1)) non c'è più. Il Gratuito resta con la sua riga.
 - **Non fatto**: la frase non cambia se il check-up è già fatto; Luca l'ha chiesta così.
+- **«Refresha»** (24/12, Luca: *«"Refresha le app"»*): la frase dice «refresha le app», con la sua parola, non «aggiorna».
 
