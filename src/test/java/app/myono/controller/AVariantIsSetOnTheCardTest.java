@@ -26,13 +26,6 @@ import app.myono.dto.WorkoutSessionView;
  */
 class AVariantIsSetOnTheCardTest {
 
-    private static WorkoutExerciseLogView inVariant(WorkoutExerciseLogView open, String variant) {
-        return new WorkoutExerciseLogView(open.id(), open.exerciseName(), open.note(), open.addedDuringSession(),
-                open.coachRaiseStepKg(), open.coachRaisePending(), open.sets(), open.leftOut(), open.replacedFrom(),
-                open.offersToKeep(), open.keepInPlan(), open.catalogId(), open.planExerciseId(), open.painEased(),
-                open.concluded(), open.singleLimb(), open.noteKept(), variant);
-    }
-
     private static String card(String page, UUID id) {
         int start = page.indexOf("id=\"session-exercise-" + id + "\"");
         assertThat(start).as("the card is there").isPositive();
@@ -44,7 +37,7 @@ class AVariantIsSetOnTheCardTest {
     @DisplayName("il comando apre il box con il «?»; le varianti già usate sono lì; impostata, la carta porta il suo nome")
     void theCommandTheBoxAndTheName() {
         WorkoutExerciseLogView pushdown = TrackerPages.esercizio("Push down al cavo", 3);
-        WorkoutExerciseLogView oneArm = inVariant(TrackerPages.esercizio("Curl con manubri", 3), "braccio singolo");
+        WorkoutExerciseLogView oneArm = TrackerPages.inVariante(TrackerPages.esercizio("Curl con manubri", 3), "braccio singolo");
         WorkoutSessionView workout = new WorkoutSessionView(UUID.randomUUID(), "Braccia", Instant.parse("2026-12-23T17:00:00Z"),
                 null, null, null, List.of(pushdown, oneArm, TrackerPages.toltoPerOggi("Affondi")), null);
         TrackerPages pages = new TrackerPages().with(workout);

@@ -64887,8 +64887,11 @@ sulla stessa linea dei giorni a due, e il trend scendeva della metà.
   sei, a un tocco; «Nessuna variante» la toglie.
 - *«La variante è un testo libero scelto da utente, rimane associata immagine di quell'esercizio ma acquisisce il nome della
   variante inserito»*: l'esercizio resta quello del catalogo - foto, muscoli, «Come si fa», cautele - e il nome porta la
-  variante: «variante braccio singolo» sotto il nome in seduta, «Push down al cavo · braccio singolo» nel riepilogo, nella riga
-  della scheda, nel titolo del trend e nei record.
+  variante: «variante braccio singolo» su una riga sua sotto il nome - in seduta, nel riepilogo della seduta finita e nella riga
+  della scheda salvata - e «Push down al cavo · braccio singolo» dove la riga è una sola, nel titolo del trend e nei record.
+  Nel riepilogo fino al 24/12 stava accanto al nome, e i puntini di un nome lungo la tagliavano («Panca piana con bilan…»);
+  la pagina della scheda non la diceva affatto, benché la prossima «Esegui» parta da lì. Nella scheda in modifica, se il nome
+  della riga diventa un altro esercizio la riga smette subito di dirla, come il salvataggio la toglie.
 - Lo storico è della variante. La chiave dei record (`ExerciseKey`) ha la variante davanti, in minuscolo
   (`v:<variante>|c:<id>`): «Braccio singolo» e «braccio singolo» sono la stessa. «L'ultima volta», il trend, i record e il
   confronto del coach leggono solo le sedute fatte in quel modo, e l'esercizio senza variante non legge le sue varianti.
@@ -64912,9 +64915,10 @@ sulla stessa linea dei giorni a due, e il trend scendeva della metà.
 - Il modello non sceglie e non propone varianti.
 
 **Come è stato provato.** `ExerciseVariantTest`, `AVariantIsRememberedByTheScheduleTest`, `AVariantIsSetOnTheCardTest`,
-`TheExerciseKeyIsOneRuleTest`, `TheGymCoachSeesLastTimeTest.aVariantIsSaid`, `TheCoachReadsAWorkoutFromTheInsideTest.theDayReadsTheGymToo`
+`AVariantIsReadUnderTheNameTest` (la riga della variante nel riepilogo e nella scheda), `TheExerciseKeyIsOneRuleTest`,
+`TheGymCoachSeesLastTimeTest.aVariantIsSaid`, `TheCoachReadsAWorkoutFromTheInsideTest.theDayReadsTheGymToo`
 e, su PostgreSQL, `AVariantHasItsOwnHistoryIT` (storico, record e varianti usate, mai quelli di un altro atleta): rosse senza la
-modifica. La carta guardata in Bento e in Vetro. Sul telefono lo riprova Luca.
+modifica. La carta, il riepilogo e la scheda guardati in Bento e in Vetro, a 402 e a 360. Sul telefono lo riprova Luca.
 
 ## 2026-12-24 (6) — «Cosa hai allenato» pesa ogni serie per quanto è stata dura, e «Schiena centrale» diventa «Dorso»
 
@@ -64949,6 +64953,11 @@ italiana del gruppo, non il gruppo.
 **Come è stato provato.** `SetEffortTest`, `SetBestsTest`, `MuscleWorkTest.aLightSetAgainstTheBestIsWorthLess` e
 `theSetsOfEachGroup`, `MuscleRecoveryTest` e, su PostgreSQL, `TheBestSetsOfAnAthleteIT`: rosse senza la modifica. Sui dati di Luca non è stato
 verificato.
+
+**Quanto costa.** Nessuna chiamata al modello. Una lettura in più per pagina, raggruppata dal database: il meglio delle serie
+dell'atleta negli ultimi 180 giorni. Sulla Home di Vetro la sagoma passa da sette letture a otto, e resta un numero fisso, non
+una per allenamento (`TheHomeCountsItsQueriesIT.theVetroHomeAddsAFixedFew`, tetto alzato da 7 a 8 con il perché); nessuna, senza
+una palestra nella finestra.
 
 ## 2026-12-24 (7) — La sagoma del recupero va dal colore di dettaglio all'accento, e dolori e infortuni pulsano come un radar
 
@@ -65007,6 +65016,9 @@ serve [...] l'avevamo già in app prima»*, quindi è stata scritta direttamente
 `RecoveryFigureTest.theAnatomicalDrawingTakesTheSameMarks`: rosse con le mutazioni (immagini chieste subito, disegno mai mostrato,
 pastiglia larga, posti portati con la larghezza, tracciati del disegno piatto). In Chromium, in Vetro, a 360 e 402: nessuna
 immagine chiesta prima del tocco, quattro dopo; fronte, retro ed elenco aperto. Sul telefono lo riprova Luca.
+Al rilascio SpotBugs ha trovato una divisione intera nel trasporto dei pallini (`RecoveryFigure.carried`): con una sagoma
+piatta larga un numero dispari di punti il suo mezzo finiva mezzo punto più in là. Ora è il mezzo vero
+(`RecoveryFigureTest.theAnatomicalDrawingTakesTheSameMarks`, rossa con la divisione di prima).
 
 ## 2026-12-24 (9) — Le indicazioni della mappa «Anti AI-slop design» diventano una skill nostra, e niente di terzi si installa
 

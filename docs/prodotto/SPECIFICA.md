@@ -3308,8 +3308,9 @@ informativo senza vendor lock-in.
   > riaprono (Luca: *«che siano fastidiosi finché non vengono risolti»*). `docs/DECISIONI.md`, 2026-12-24 (4).
   > **[v4.876] (2026-12-24)** **Un esercizio ha le sue varianti**: in seduta «Imposta una variante» apre una casella di testo
   > libero (al più 40 caratteri) con un «?» accanto e le varianti già usate a un tocco. La variante tiene la foto e i muscoli
-  > dell'esercizio e ne porta il nome («Push down al cavo · braccio singolo»), e ha lo storico, i record e il trend suoi; la
-  > scheda la ricorda per la prossima «Esegui» (V302). `docs/DECISIONI.md`, 2026-12-24 (5).
+  > dell'esercizio e ne porta il nome - «variante braccio singolo» su una riga sua sotto il nome in seduta, nel riepilogo e
+  > nella riga della scheda, «Push down al cavo · braccio singolo» nel titolo del trend e nei record - e ha lo storico, i
+  > record e il trend suoi; la scheda la ricorda per la prossima «Esegui» (V302). `docs/DECISIONI.md`, 2026-12-24 (5).
   > **[v4.877] (2026-12-24)** **«Cosa hai allenato» pesa ogni serie per quanto è stata dura**: una serie vale da mezza a una
   > secondo quanto è vicina al meglio dell'atleta in quell'esercizio (chili e ripetizioni insieme), così tante ripetizioni a
   > carico basso non fanno il gruppo più lavorato; vale anche per la sagoma del recupero. **E «Schiena centrale» si chiama
