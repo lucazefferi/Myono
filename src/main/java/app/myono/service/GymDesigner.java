@@ -115,7 +115,8 @@ public class GymDesigner {
     static final int MAX_PART_TOKENS = 3000;
 
     /**
-     * Quante chiamate insieme al più per le schede (05/12): con lo scheletro, due correzioni e un'aggiunta sono otto, sotto
+     * Quante chiamate insieme al più per le schede (05/12): con lo scheletro, due correzioni e un'aggiunta sono otto, nove
+     * quando lo scheletro si chiede due volte (23/12), sotto
      * le dieci al minuto dell'atleta ({@code app.ratelimit.ai-per-minute}) e gli otto posti per atleta del guardiano.
      */
     static final int MOST_PARALLEL = 4;
@@ -500,7 +501,8 @@ public class GymDesigner {
      * nella forma di una risposta sola ({@link #merged}), e i controlli dopo sono quelli di sempre.
      *
      * <p>Il giorno e il nome di ogni scheda sono quelli dello scheletro: due chiamate che non si vedono non possono
-     * accordarsi su un giorno. Una chiamata che fallisce fa fallire la proposta, con la sua frase.
+     * accordarsi su un giorno. Una chiamata che fallisce fa fallire la proposta, con la sua frase. Uno scheletro senza
+     * esattamente le schede chieste si chiede una seconda volta, dicendo quante ne aveva ({@link #skeletonAgain}).
      */
     private Answer inParallel(UUID userId, ChatClient client, String system, String asked, int count,
             GymProgress progress) {
@@ -513,7 +515,18 @@ public class GymDesigner {
         }
         JsonNode skeleton = skeletonOf(planned.text(), count);
         if (skeleton == null) {
-            log.info("Gym cards for user {}: the week's skeleton was not usable", userId);
+            int written = cardsIn(planned.text());
+            log.info("Gym cards for user {}: the week's skeleton had {} card(s) of {}, asking again", userId, written, count);
+            planned = ask(userId, client, system, asked + skeletonRequest(count) + skeletonAgain(written, count),
+                    MAX_SKELETON_TOKENS, "skeleton");
+            if (planned.failed()) {
+                return planned;
+            }
+            skeleton = skeletonOf(planned.text(), count);
+        }
+        if (skeleton == null) {
+            log.info("Gym cards for user {}: the week's skeleton was not usable ({} card(s) of {})", userId,
+                    cardsIn(planned.text()), count);
             return new Answer(null, "plan.write.error.notUsable");
         }
         log.info("Gym cards for user {}: skeleton in {} ms", userId, (System.nanoTime() - started) / 1_000_000);
@@ -590,11 +603,32 @@ public class GymDesigner {
                 + READ_FROM_THE_WORDS_JSON + "\n";
     }
 
+    /**
+     * The second ask of the skeleton, said once (23/12, a tester: seven sessions, full body, and twice «Myono non è riuscito a
+     * scrivere una scheda utilizzabile»): the first answer did not have the cards asked for, and the proposal stopped there.
+     */
+    static String skeletonAgain(int written, int count) {
+        return "\nYOUR FIRST ANSWER " + (written < 0 ? "WAS NOT THE JSON ASKED FOR" : "HAD " + written + " CARD(S)") + ". "
+                + count + " are needed, one for each gym session of the week, each with its own name, day and exercises -"
+                + " also when every session trains the whole body: then they are " + count + " different full-body cards."
+                + " Answer again with the JSON, exactly " + count + " cards.\n";
+    }
+
     /** Lo scheletro della risposta, o null quando non si legge o non ha esattamente le schede chieste. */
     JsonNode skeletonOf(String reply, int count) {
+        JsonNode root = skeletonRead(reply);
+        return root != null && root.path("cards").isArray() && root.path("cards").size() == count ? root : null;
+    }
+
+    /** How many cards a skeleton's answer has; -1 when it is not JSON with a list of cards. Nothing of the athlete in it. */
+    int cardsIn(String reply) {
+        JsonNode root = skeletonRead(reply);
+        return root != null && root.path("cards").isArray() ? root.path("cards").size() : -1;
+    }
+
+    private JsonNode skeletonRead(String reply) {
         try {
-            JsonNode root = json.readTree(AiPhotoRules.stripFences(reply == null ? "" : reply));
-            return root.path("cards").isArray() && root.path("cards").size() == count ? root : null;
+            return json.readTree(AiPhotoRules.stripFences(reply == null ? "" : reply));
         } catch (Exception notJson) {
             log.info("The gym skeleton was not usable JSON: {}", notJson.getClass().getSimpleName());
             return null;

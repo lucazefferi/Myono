@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -127,6 +128,25 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
     /** The scale is never stretched to less than half a load: see {@link #step(Load)}. */
     private static final double LEAST_TOP = .5;
 
+    /** A muscle hatched on the body in 3D, on the side that was said. */
+    public record Zone(Muscle muscle, BodyArea.Side side) {
+    }
+
+    /**
+     * The body in 3D, written by {@code tools/body-3d.py}: asked for only when the athlete turns it on. Its name carries the
+     * model's version, because an image is kept a year.
+     */
+    public String solid() {
+        return "/img/corpo/corpo-3d-" + (female ? "femmina" : "maschio") + "-1.1.0.bin";
+    }
+
+    /** The muscles where it hurts, each with its side, once: what the body in 3D hatches, by the rule of {@link #hurting}. */
+    public List<Zone> hatched() {
+        Set<Zone> zones = new LinkedHashSet<>();
+        sores.forEach(sore -> muscles(sore.place()).forEach(muscle -> zones.add(new Zone(muscle, sore.side()))));
+        return List.copyOf(zones);
+    }
+
     /** The drawing of one side, {@code front} or {@code back}: the flat one of the cards. */
     public String image(String view) {
         return "/img/corpo/" + (female ? "femmina-" : "maschio-") + (back(view) ? "retro" : "fronte") + "-piatta.png";
@@ -149,6 +169,11 @@ public record RecoveryFigure(boolean female, List<Load> loads, List<Sore> sores)
     public int step(Load load) {
         double top = Math.max(LEAST_TOP, loads.stream().mapToDouble(Load::share).max().orElse(0));
         return (int) Math.round(STEPS * Math.min(1, load.share() / top));
+    }
+
+    /** The same place on the scale as how much of the accent is in the colour, from 0 to 100: what the body in 3D mixes. */
+    public int accentShare(Load load) {
+        return step(load) * 100 / STEPS;
     }
 
     /** The groups that still carry something, on one side. */

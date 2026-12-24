@@ -343,7 +343,8 @@
                 <span class="programme-pace-sep" aria-hidden="true">:</span>
                 <input type="text" id="plan-pace-sec" name="paceSec" inputmode="numeric" placeholder="45"
                        th:maxlength="${T(app.myono.dto.TextLimits).TIME_BOX}"
-                       th:value="${draft.paceSec()}" th:attr="aria-label=#{programme.setup.pace.sec}">
+                       th:value="${draft.paceSec()}" data-plan-check="seconds"
+                       th:attr="aria-label=#{programme.setup.pace.sec}, data-plan-said=#{programme.setup.pace.sec.most}">
             </div>
             <p class="plan-help" th:text="#{programme.setup.pace.help}">What you can run one flat kilometre in.</p>
             <label class="plan-q" for="plan-pace-five-min" th:text="#{programme.setup.paceFive}">5 km pace</label>
@@ -354,7 +355,8 @@
                 <span class="programme-pace-sep" aria-hidden="true">:</span>
                 <input type="text" id="plan-pace-five-sec" name="paceFiveSec" inputmode="numeric" placeholder="10"
                        th:maxlength="${T(app.myono.dto.TextLimits).TIME_BOX}"
-                       th:value="${draft.paceFiveSec()}" th:attr="aria-label=#{programme.setup.paceFive.sec}">
+                       th:value="${draft.paceFiveSec()}" data-plan-check="seconds"
+                       th:attr="aria-label=#{programme.setup.paceFive.sec}, data-plan-said=#{programme.setup.pace.sec.most}">
             </div>
             <p class="plan-help" th:text="#{programme.setup.paceFive.help}">The pace you hold over 5 km.</p>
             <p class="plan-help" th:if="${paceFromProfile == true}" th:text="#{programme.setup.pace.fromProfile}">It's the

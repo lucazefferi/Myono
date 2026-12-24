@@ -260,6 +260,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-21 (11) — Un pasto detto in chat lo propone il server, con «Registra un pasto» e le parole già scritte
 - 2026-12-21 (13) — Un pasto detto in chat insieme ad altro: risponde il coach, e sotto il server propone il pasto
 - 2026-12-23 (10) — Un infortunio sta sulla sagoma dove l'ha letto il coach: le costole, la clavicola, la tibia
+- 2026-12-23 (14) — Lo scheletro della settimana senza le schede chieste si richiede una volta: sette sedute full body non finiscono più in «scheda non utilizzabile»
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -697,6 +698,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-13 (11) — «Attività recenti» ridisegnata: una riga giorno · fonte · ora, il giorno prima a tessere piccole con l'anteprima, e la mappa dei muscoli anche sul CrossFit
 - 2026-12-16 (12) — La mappa dei muscoli conta le ripetizioni, non i chili: la forza pesante non oscura più il lavoro leggero
 - 2026-12-16 (13) — Il commento del coach sta nella carta di «Quanto hai spinto?»: toccata la scala resta lui, non «Segnato…»
+- 2026-12-23 (13) — Il coach sull'ultimo allenamento si legge a riga aperta, non sotto la riga chiusa
 - 2026-12-16 (14) — «Attività recenti» è un elenco delle ultime quindici, cinque per pagina, ogni attività una riga che si apre; «Indietro» da un allenamento torna lì
 - 2026-12-11 (2) — La seduta finita come scheda corta; la scheda salvata si apre in lettura, con «Modifica» e il lato singolo; i muscoli con il tonnellaggio
 - 2026-12-20 (4) — I blocchi verso maratona e mezza come li scrive un allenatore: ogni seduta sale a gradini, il lungo al più +10%, uno scarico ogni tre o quattro settimane, le corse facili diverse fra loro
@@ -712,6 +714,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-23 (6) — Le schede di palestra di un piano come le chiede l'atleta: la richiesta intera, le gambe di chi corre in due schede al più, nessun esercizio in due schede
 - 2026-12-23 (8) — Esercizi diversi in ogni scheda di palestra, di base e per tutti
 - 2026-12-23 (9) — La proposta di un piano mostra prima le schede: via la spiegazione in cima, una parola per icona, una riga per seduta
+- 2026-12-23 (12) — La sagoma del recupero si guarda anche in 3D: piatta di default, un comando sopra la gira, il modello è un file nostro senza librerie
+- 2026-12-23 (15) — I secondi di un passo vanno da 0 a 59: «Avanti» si ferma, e il server non legge più 5:90 come 6:30
 
 ### Nutrizione, peso, check-up e salute
 
@@ -1243,6 +1247,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-23 (4) — La Home di Vetro dopo il primo giorno sul telefono: «CONDIZIONE: OTTIMA», la carta più corta, le righe dove fa male, «Chiedi a Myono» sopra, la luce curva, la barra più alta
 - 2026-12-23 (7) — La cartolina ha meno vignettatura: la foto resta viva sopra e sotto le scritte
 - 2026-12-23 (11) — La Home di Vetro: l'avviso sulla scheda di oggi è un allarme accanto all'anello, e le ultime osservazioni restano
+- 2026-12-23 (16) — Il tocco su un giorno della settimana non riporta più il carosello della Home alla prima scheda
 
 ### Mobile e integrazioni
 
@@ -64572,3 +64577,151 @@ elencare più di uno.
 **Come è stato provato.** `TheHeavyLegsNoticeIsOnTheHomeTest.inVetroItIsAnAlarmByTheRing` e
 `TheVetroHomeTest.theLastThreeObservations`, viste rosse. Guardata a 360 e 402, in rosa e in arancione, con un tocco vero
 sull'allarme. Solo in Vetro: in Bento non cambia niente.
+
+## 2026-12-23 (12) — La sagoma del recupero si guarda anche in 3D: piatta di default, un comando sopra la gira, il modello è un file nostro senza librerie
+
+**Chiesto da Luca**, il 23/12: *«Rendiamo la silouette della home un modello 3d?»*, poi, vista la pagina di prova: *«Portala adesso
+ma il 2d è di default e voglio sopra un comando 3d per vedere questa e appare 2d per tornare alla versione piatta»*.
+
+**Cosa fa.** Nella carta della Home di Vetro la sagoma del recupero resta quella piatta, fronte e retro. Sopra, accanto a «Dettagli»,
+c'è un comando che dice «3D»: toccato, al posto della sagoma piatta compare lo stesso corpo in tre dimensioni, che si gira con un dito,
+e il comando dice «2D» per tornare indietro. Il corpo in 3D mostra le stesse cose con gli stessi segni: il carico nell'accento, più
+pieno dove il muscolo ha lavorato di più, i DOMS a puntini, la zona di un dolore o di un infortunio a righe rosse, il pallino bianco
+con il bordo rosso per un dolore e quello rosso per un infortunio. Un tocco sul corpo apre l'elenco dei muscoli, come sulla sagoma
+piatta. La scelta non si ricorda: ogni volta che la Home si disegna, la sagoma è quella piatta.
+
+**I due comandi, e «Dettagli».** Viste le catture, Luca: *«Bottoni muscoli e 2d/3d sono troppo grande e grezzi, sistemali. Muscoli
+non parla solo di muscoli quindi rinominalo, tipo "dettagli"»*. Erano due pastiglie da 36 punti una sotto l'altra, con l'icona e
+una sfumatura, e quella del 3D finiva accanto alla testa. Ora sono due pastiglie da 28 sulla stessa riga, in alto a destra: la
+parola sola, a 13 punti, un filo di bordo e un velo, con l'accento sul bordo quando sono accese. Il dito ne prende 44 lo stesso.
+«Muscoli» si chiama «Dettagli» («Details»), perché l'elenco che apre dice anche i dolori e gli infortuni; aperto dice «Chiudi», e
+si stringe, perché a 360 punti copriva l'angolo dell'elenco. L'icona a tre righe, che usava solo lui, è tolta.
+
+**Il dito, sull'iPhone.** Sulla v1.33.7 Luca, con una registrazione dello schermo: *«la silhouette 3D prende il trascinamento e
+la rotazione solamente nella durata dell'animazione di pulsazione quando si seleziona un elemento. Quell'animazione va tolta e una
+volta che l'utente inizia a trascinare la silhouette deve poterla trascinare fin tanto che non stacca il dito. Se io lo mantengo
+attaccato e faccio destra-sinistra 4 volte, la silhouette fa destra-sinistra 4 volte di conseguenza. Nel momento che stacco il dito
+si ferma.»* Nella registrazione il corpo gira per un attimo, rimpicciolito dal battito del tocco, e poi resta fermo sotto il dito.
+- **La causa più probabile, non misurata su un telefono**: il dito era seguito con gli eventi del puntatore, e su iPhone il browser
+  si riprende il gesto per lo scorrimento della pagina (`pointercancel`) appena il dito si sposta un po' in verticale; in Chromium
+  non succede, ed è lì che era stato provato. Ora il dito è seguito con gli eventi del tocco, dal primo movimento a quando si
+  stacca: se il primo movimento è di lato è una rotazione, e da lì la pagina sotto resta ferma (`preventDefault`), anche se il dito
+  sale, scende o esce dalla figura; se il primo movimento è in su o in giù è lo scorrimento della pagina, e il corpo non gira.
+  Il mouse usa ancora il puntatore.
+- **Staccato il dito si ferma**: la spinta che il corpo teneva dopo il rilascio è tolta.
+- **Niente battito**: `.recovery-3d` è fra gli elementi che non si muovono al tocco (`NEVER_MOVES` in `app.js`). Il tic del tocco
+  che apre l'elenco resta.
+- Prova `theBodyFollowsTheFingerUntilItLifts`, rossa senza la modifica; in Chromium con un dito vero: quattro volte destra e
+  sinistra senza staccare, col dito che va su e giù di 40 punti e fuori dalla figura, il corpo lo segue e la pagina non scorre;
+  staccato in corsa, resta dov'è; un dito che parte in su scorre la pagina; un tocco apre l'elenco. **Sull'iPhone lo riprova Luca.**
+
+**Chi decide cosa si colora.** Il server, come per la sagoma piatta: `RecoveryFigure` scrive nella pagina i muscoli carichi con la
+loro forza, quelli a righe con il lato (`hatched()`, la stessa regola di `hurting`) e i posti dei pallini. Lo script
+(`static/js/recovery-3d.js`) non conosce un muscolo: disegna quello che trova, sul file del corpo.
+
+**Il modello.** `human-muscle-rig` 1.1.0 di Robin Neubauer, uomo e donna, con i muscoli già divisi nei gruppi da palestra; licenza
+CC BY 4.0, adattato da BodyParts3D (CC BY 4.0 anche lui). Scartati: Gymmetry (solo il corpo maschile, e una licenza che obbliga a
+ridistribuire le modifiche) e i modelli degli aggregatori, che sono un pezzo unico con i muscoli dipinti sopra. La licenza chiede il
+credito e di dire che è stato modificato: la frase sta nel piè di pagina, accanto a quella di RepDB, e nell'intestazione di ogni
+file. `tools/body-3d.py` legge la versione leggera del modello e scrive un file per corpo, `static/img/corpo/corpo-3d-*-1.1.0.bin`,
+circa 540 KB l'uno: la superficie, a quale cella del modello appartiene ogni punto, quali celle sono ogni muscolo di Myono, e dove
+sta sulla pelle ogni posto dei pallini. Tutta l'anatomia è lì, e una prova tiene i posti sulle stesse facce della sagoma piatta. È un tipo
+di file nuovo per la cartella statica (`.bin`), aggiunto all'elenco di `NoPageIsPublishedFromTheStaticFolderTest`: è pubblico come
+ogni immagine, non contiene niente di un atleta, e il browser non lo apre come pagina.
+
+**Niente libreria.** La pagina di prova usava three.js da una rete di distribuzione. In app non si può (la CSP non apre a nessun
+altro sito) e non serve: un corpo solo e una tavolozza piccola si disegnano con WebGL 2 scritto a mano, in uno script di casa. Una
+libreria in `static/vendor` sarebbe stata mezzo megabyte da tenere aggiornato per una figura.
+
+**Cosa costa.** Niente finché non si tocca «3D»: lo script è piccolo e il file del corpo si scarica al primo tocco, poi resta in
+cache un anno (per questo il nome porta la versione del modello). Il corpo si ridisegna solo mentre si muove; fermo non consuma.
+Dove WebGL 2 non c'è, o il file non arriva, resta la sagoma piatta e il comando sparisce, senza un errore a schermo.
+
+**Deliberatamente non fatto.**
+- **Solo in Vetro.** La sagoma del recupero c'è solo lì; la mappa «Cosa hai allenato» e la cartolina restano piatte.
+- **Nessun nome al tocco di un muscolo.** La pagina di prova lo scriveva; in app il tocco apre l'elenco, che i nomi li ha già, scritti
+  dal server.
+- **I lombari a righe prendono tutta la fascia lombare del modello**, che sale fino a metà schiena: il modello non la divide.
+- **La posa è quella del modello**, braccia un po' aperte e palmi in avanti.
+
+**Non provato su un iPhone.** Qui il 3D gira in Chromium senza scheda grafica: si vede che disegna, si gira e risponde al dito, non
+quanto è fluido su un telefono vero. Lo prova Luca.
+
+**Come è stato provato.** `TheRecoveryIn3dTest`, sei prove viste rosse senza le modifiche: la sagoma piatta di default e il
+comando, i dati scritti dal server, i due file con ogni muscolo sui due lati e ogni posto sulle facce giuste, il credito nel file e
+nel piè di pagina, lo script senza anatomia né librerie, la tela al posto della sagoma; e una settima per le due pastiglie e la
+parola «Dettagli», rossa anche lei senza la modifica. In Chromium a 360 e 402: il comando, il
+corpo girato con un dito vero, il tocco che apre l'elenco, il ritorno alla sagoma piatta, uomo e donna, e ogni posto dei pallini
+guardato davanti e dietro sui due corpi.
+
+## 2026-12-23 (13) — Il coach sull'ultimo allenamento si legge a riga aperta, non sotto la riga chiusa
+
+**Chiesto da Luca**, il 23/12, con «Attività recenti» e il riquadro «Myono dice» cerchiato sotto la prima riga chiusa: *«Deve
+apparire solo quando aperto la scheda non fisso»*.
+
+**Com'era.** Dal 16/12 «Attività recenti» è un elenco di righe chiuse che si aprono. Il riquadro del coach sull'allenamento in cima,
+quello che scrive «Valuta questo allenamento», stava sotto la sua riga e fuori dalla piega, apposta: restava in vista a riga chiusa.
+Così fra la prima e la seconda riga c'era sempre un riquadro alto quanto due righe, con il suo campo per rispondere.
+
+**Ora.** Il riquadro si vede quando la riga dell'allenamento è aperta, sotto le sue caselle, e sparisce quando si chiude: una regola
+del foglio di stile (`.recent-fold:not([open]) ~ .box-comment`), che vale anche senza script. Il riquadro resta dov'era nella
+pagina, fuori dalla piega, perché la risposta del coach lo sostituisce per id. Vale per il commento, per l'attesa («Myono sta
+guardando…») e per l'errore: tutti nascono dal bottone, che sta dentro la riga aperta.
+
+**Deliberatamente non fatto.** A riga chiusa niente dice che un commento c'è: la riga non ha un segno. Se serve, è un segno piccolo
+sulla riga, non il riquadro.
+
+**Come è stato provato.** `DashboardShapeTest.theCoachOnTheNewestWorkoutShowsWithItsRowOpen`, rossa senza la regola; in Chromium,
+con e senza script: chiusa non si vede, aperta sì, richiusa no.
+
+## 2026-12-23 (14) — Lo scheletro della settimana senza le schede chieste si richiede una volta: sette sedute full body non finiscono più in «scheda non utilizzabile»
+
+**Cosa non andava.** Un tester, il 23/12: *«Quando provo a fare una scheda palestra con 7 sedute alla settimana con 90 minuti di
+allenamento, massa, full body, mi dà questo errore»*, cioè «Myono non è riuscito a scrivere una scheda utilizzabile». Dal registro
+di Railway: due tentativi, e tutti e due si fermano al primo passo, lo scheletro della settimana (`GymDesigner.inParallel`), con
+«the week's skeleton was not usable». La risposta era JSON, ma non aveva esattamente sette schede. Quante ne avesse il registro
+non lo diceva; dai token è la misura di una scheda sola (circa 160 token di risposta, contro i 500 delle quattro schede riuscite
+due minuti prima allo stesso atleta). È la lettura più probabile, non verificata: la risposta del modello non si conserva.
+
+**Cosa fa ora.** Uno scheletro senza esattamente le schede chieste si chiede una seconda volta, una sola, dicendo quante ne aveva
+e che ne servono tante quante le sedute, diverse, anche quando ogni seduta allena tutto il corpo (`skeletonAgain`). Il registro
+dice quante schede aveva la risposta, la prima e la seconda volta (`cardsIn`): un numero, niente dell'atleta. Se anche la seconda
+non le ha, la frase resta quella di prima.
+
+**Deliberatamente non fatto.** Non si ripiega su una chiamata sola per tutta la settimana: per sette schede sono i 44-83 secondi
+che il 05/12 hanno fatto nascere lo scheletro. E il prompt del primo passo non cambia finché il registro non dice cosa risponde
+davvero il modello. La chiamata in più conta nei tetti come ogni altra (nove al più, sotto le dieci al minuto).
+
+**Come è stato provato.** `TheGymCardsAreDesignedTogetherTest.aShortSkeletonIsAskedAgain`, con il modello finto: rossa senza la
+seconda richiesta. Con il modello vero non è stato provato: lo riprova il tester dopo il deploy.
+
+## 2026-12-23 (15) — I secondi di un passo vanno da 0 a 59: «Avanti» si ferma, e il server non legge più 5:90 come 6:30
+
+**Cosa non andava.** Un tester, il 23/12, con 5:90 e 5:99 nelle caselle del passo di «Nuovo piano»: *«Nei secondi mi fa mettere
+un valore maggiore di 59»*. Le due caselle dei secondi accettavano due cifre qualsiasi, e `ProgrammeController.pace` sommava:
+5:90 diventava 390 secondi, cioè 6:30 al chilometro, e il piano si scriveva su quel passo senza dire niente.
+
+**Cosa fa ora.** «Avanti» si ferma sulla casella con «I secondi vanno da 0 a 59.» (`data-plan-check="seconds"`, lo stesso
+controllo delle settimane e delle date), e per il server sessanta secondi e più non sono un passo: vale come non detto, come un
+passo fuori scala.
+
+**Deliberatamente non fatto.** Le caselle dei tempi del profilo (`fragments/time-boxes.html`) hanno lo stesso buco e non sono
+toccate qui: sono un altro modulo, con il suo salvataggio.
+
+**Come è stato provato.** `PaceIsTwoBoxesTest.sixtySecondsAreNotATime`, rossa senza la correzione. In un browser non è stato
+guardato.
+
+## 2026-12-23 (16) — Il tocco su un giorno della settimana non riporta più il carosello della Home alla prima scheda
+
+**Cosa non andava.** Un tester, il 23/12, sulla scheda «Piano» della Home: *«Quando clicco i giorni mi riporta alla home invece
+di mostrare subito i dettagli di quel giorno»*. Il giorno è un'etichetta per un radio nascosto, e il radio era nascosto
+parcheggiandolo a `left: -9999px`. Il tocco gli dà il fuoco, il browser porta in vista il campo che ha il fuoco, e «in vista» per
+un campo a sinistra di tutto era l'inizio del carosello: la prima scheda, «Oggi». Il giorno si apriva, ma sotto una scheda che
+non si guardava più. Riprodotto in Chromium a 402 con un dito vero: dalla scheda «Piano» ogni tocco su un giorno riportava lo
+scorrimento a zero.
+
+**Cosa fa ora.** Il radio è nascosto dove sta (un punto trasparente, senza tocco), non spostato: resta nell'ordine di
+tabulazione, e il fuoco non sposta più niente. Stesso giro in Chromium: il carosello resta su «Piano» e il giorno si apre.
+
+**Come è stato provato.** `TapADayOnTheHomeTest.oneOpensAtATime`, rossa con la regola vecchia; il giro in Chromium qui sopra, su
+tre giorni. Su un telefono vero non è stato provato.

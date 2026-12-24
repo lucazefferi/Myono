@@ -148,6 +148,12 @@ class TapADayOnTheHomeTest {
         assertThat(css)
                 .contains(".week-plan-toggle:checked + .week-plan-day { display: flex;")
                 .doesNotContain(".week-plan-toggle:checked ~");
+        // A tester, 23/12: «Quando clicco i giorni mi riporta alla home». The tap focuses the radio, the browser scrolls a
+        // focused field into view, and parked at -9999px that was the first part of the home's carousel.
+        assertThat(css).as("the radio is hidden where it stands")
+                .contains("\n.week-plan-toggle { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0;"
+                        + " pointer-events: none; }")
+                .doesNotContain(".week-plan-toggle { position: absolute; left: -9999px; }");
     }
 
     /**

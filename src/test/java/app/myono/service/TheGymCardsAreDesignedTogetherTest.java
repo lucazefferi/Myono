@@ -80,6 +80,9 @@ class TheGymCardsAreDesignedTogetherTest {
 
     /** Le richieste delle parti, per vedere cosa ha ricevuto ognuna. */
     private final Map<String, String> asked = new ConcurrentHashMap<>();
+    /** What the fake model answers to the first step before the good skeleton, and what it was asked each time. */
+    private final java.util.Deque<String> badSkeletons = new java.util.concurrent.ConcurrentLinkedDeque<>();
+    private final List<String> skeletonAsks = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     private static ResourceBundleMessageSource messages() {
         ResourceBundleMessageSource source = new ResourceBundleMessageSource();
@@ -128,7 +131,9 @@ class TheGymCardsAreDesignedTogetherTest {
             when(spec.call().chatResponse()).thenAnswer(call -> {
                 String reply;
                 if (user.contains("FIRST STEP - PLAN THE WEEK")) {
-                    reply = SKELETON;
+                    skeletonAsks.add(user);
+                    String bad = badSkeletons.poll();
+                    reply = bad == null ? SKELETON : bad;
                 } else {
                     String key = PARTS.keySet().stream().filter(user::contains).findFirst().orElseThrow();
                     asked.put(key, user);
@@ -175,6 +180,30 @@ class TheGymCardsAreDesignedTogetherTest {
         // Ogni parte vede tutto lo scheletro, e l'esercizio chiesto va solo alla scheda a cui lo scheletro l'ha dato.
         assertThat(asked.get("NOW DESIGN ONLY CARD 1,")).contains("Card 3 \"Gambe\"").doesNotContain("go in this card");
         assertThat(asked.get("NOW DESIGN ONLY CARD 2,")).contains("go in this card: Barbell_Deadlift");
+    }
+
+    /** A tester, 23/12: seven sessions, full body, and twice «Myono non è riuscito a scrivere una scheda utilizzabile». */
+    @Test
+    @DisplayName("a skeleton without the cards asked for is asked once more, saying how many it had; twice is the refusal")
+    void aShortSkeletonIsAskedAgain() {
+        String one = "{\"cards\":[{\"name\":\"Total body\",\"day\":\"MONDAY\",\"trains\":\"tutto\",\"wanted\":[]}]}";
+        badSkeletons.add(one);
+        answering(new CountDownLatch(3), new AtomicBoolean(true));
+
+        GymDraft draft = designer.design(ATHLETE, THREE, WEEK, List.of());
+
+        assertThat(draft.errorKey()).isNull();
+        assertThat(draft.cards()).extracting(GymCard::name).containsExactly("Spinta", "Trazione", "Gambe");
+        assertThat(skeletonAsks).hasSize(2);
+        assertThat(skeletonAsks.get(0)).doesNotContain("YOUR FIRST ANSWER");
+        assertThat(skeletonAsks.get(1)).contains("YOUR FIRST ANSWER HAD 1 CARD(S). 3 are needed")
+                .contains("3 different full-body cards");
+
+        skeletonAsks.clear();
+        badSkeletons.add(one);
+        badSkeletons.add("non è JSON");
+        assertThat(designer.design(ATHLETE, THREE, WEEK, List.of()).errorKey()).isEqualTo("plan.write.error.notUsable");
+        assertThat(skeletonAsks).as("one more ask, not a loop").hasSize(2);
     }
 
     @Test

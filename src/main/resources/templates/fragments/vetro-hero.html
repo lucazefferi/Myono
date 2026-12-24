@@ -158,10 +158,25 @@
         </figure>
     </div>
     <span class="today-dots recovery-pager" aria-hidden="true"><i class="is-on"></i><i></i></span>
+    <!--/* The same body in 3D (23/12, Luca: «il 2d è di default e voglio sopra un comando 3d»): the flat one is what the page
+         draws, and the command above turns this one on and off. Here is what the server decided - the loaded muscles, the
+         hatched ones, the spots - and recovery-3d.js draws it on the body's file; it knows no anatomy. */-->
+    <div class="recovery-3d" role="img" data-recovery-open data-tappable
+         th:attr="data-body=@{${figure.solid()}}, aria-label=#{recovery.solid.label}">
+        <i th:each="load : ${figure.loads()}"
+           th:attr="data-muscle=${load.muscle().name()}, data-accent=${figure.accentShare(load)}, data-doms=${load.doms()}"></i>
+        <i th:each="zone : ${figure.hatched()}" th:attr="data-hatch=${zone.muscle().name()}, data-side=${zone.side().name()}"></i>
+        <i th:each="sore : ${figure.sores()}"
+           th:attr="data-spot=${sore.place().name()}, data-side=${sore.side().name()}, data-injury=${sore.injury()}"></i>
+    </div>
+    <button type="button" class="recovery-turn" data-recovery-3d aria-pressed="false" th:attr="aria-label=#{recovery.solid.open}">
+        <span class="recovery-turn-word" th:text="#{recovery.solid}">3D</span>
+        <span class="recovery-turn-word is-flat" th:text="#{recovery.flat}">2D</span>
+    </button>
     <details class="recovery-list">
         <summary class="recovery-button">
-            <span class="recovery-word"><span th:replace="~{fragments/icons :: icon('lines')}"></span><th:block th:text="#{recovery.open}">Muscles</th:block></span>
-            <span class="recovery-word is-close"><span th:replace="~{fragments/icons :: icon('remove')}"></span><th:block th:text="#{recovery.close}">Close</th:block></span>
+            <span class="recovery-word" th:text="#{recovery.open}">Details</span>
+            <span class="recovery-word is-close" th:text="#{recovery.close}">Close</span>
         </summary>
         <div class="recovery-panel">
             <p class="eyebrow recovery-eyebrow" th:text="#{recovery.title}">Your muscles</p>
