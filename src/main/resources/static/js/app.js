@@ -11393,15 +11393,19 @@ document.addEventListener('toggle', function (event) {
     if (cassetto && cassettoNuovo) cassetto.innerHTML = cassettoNuovo.innerHTML;
     // Il pallino sul fumetto (05/11): la barra resta, e se il coach ha scritto lo dice la pagina nuova - con il nome del
     // fumetto, che lo dice a chi non lo vede. Aperta la chat, la pagina nuova non ce l'ha piu'.
-    var fumetto = document.querySelector('[data-bar-chat]');
-    var fumettoNuovo = doc.querySelector('[data-bar-chat]');
-    if (fumetto && fumettoNuovo) {
+    // The same for the chat command in the header of Vetro (24/12), which also says whether the chat is the open page.
+    ['[data-bar-chat]', '[data-top-chat]'].forEach(function (quale) {
+      var fumetto = document.querySelector(quale);
+      var fumettoNuovo = doc.querySelector(quale);
+      if (!fumetto || !fumettoNuovo) return;
       var pallino = fumetto.querySelector('.bar-dot');
       var pallinoNuovo = fumettoNuovo.querySelector('.bar-dot');
       if (pallino && !pallinoNuovo) pallino.remove();
       else if (!pallino && pallinoNuovo) fumetto.appendChild(document.importNode(pallinoNuovo, true));
       fumetto.setAttribute('aria-label', fumettoNuovo.getAttribute('aria-label') || '');
-    }
+      if (fumettoNuovo.hasAttribute('aria-current')) fumetto.setAttribute('aria-current', 'page');
+      else fumetto.removeAttribute('aria-current');
+    });
 
     // Gli script del contenuto nuovo: quelli noti si caricano solo se non ci sono gia', e mai due volte.
     var daCaricare = [];

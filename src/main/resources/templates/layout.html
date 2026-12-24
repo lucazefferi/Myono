@@ -294,6 +294,15 @@
          le notifiche»): flames given to the athlete's workouts and new followers, with a red dot and a bubble of the two
          counts while something is new. The profile moved to the head of the drawer. On the end of the setup it is a button
          that closes it, like the brand above. */-->
+    <!--/* Vetro (24/12, Luca: «Aggiungi in alto a dx comando con icona chat e pallino quando c'è un nuovo messaggio in
+         chat»): the chat is a command of the header, between the sync and the flame, with the dot of CoachUnreadAdvice; the
+         swap between pages takes the dot from the new page (app.js, data-top-chat). Bento keeps its bubble in the bar. */-->
+    <a class="rbtn top-chat only-vetro" th:href="@{/chat}" th:unless="${stepId == 'done'}" data-top-chat
+       th:attr="aria-label=${coachUnread == true} ? #{nav.chat.unread} : #{nav.chat},title=#{nav.chat},
+                aria-current=${currentPath == '/chat' or (currentPath != null and #strings.startsWith(currentPath, '/chat/'))} ? 'page' : null">
+        <span th:replace="~{fragments/icons :: icon('chat')}"></span>
+        <span class="bar-dot" th:if="${coachUnread == true}" aria-hidden="true"></span>
+    </a>
     <th:block th:with="noticesNew=${notices != null ? notices.total() : 0}">
     <button th:if="${stepId == 'done'}" class="rbtn notif-btn" type="submit" form="onboarding-close" name="to"
             value="/notifiche" th:attr="aria-label=#{notices.open}">

@@ -12,7 +12,8 @@ import org.junit.jupiter.api.Test;
  * <b>Le barre di avanzamento sono onde fin dove sono cariche</b> (Luca, 01/12, con il lettore della musica in auto: «le barre
  * falle così», poi «portiamolo a 7 e 7»). Il colore di una barra sta in {@code --bar} sulla scatola che si riempie, e lo prende
  * l'onda; una scatola che rimette il suo colore in {@code background} torna una barra piena e piatta, senza che niente si
- * rompa. Chiesto alla cascata, sulle catene vere delle barre.
+ * rompa. Chiesto alla cascata, sulle catene vere delle barre. The calorie bar left the waves on 24/12: it is ticks
+ * ({@link TheCalorieBarIsTicksTest}).
  */
 class TheBarsAreWavesTest {
 
@@ -21,8 +22,6 @@ class TheBarsAreWavesTest {
     void everyBarIsAWave() throws IOException {
         Cascade css = Cascade.app();
         List<List<Cascade.El>> fills = List.of(
-                Cascade.chain("html", "body", "main.app-shell", "div.nutrition-progress", "span.nutrition-progress-track",
-                        "span.macro-fill.fill-50"),
                 Cascade.chain("html", "body", "main.app-shell", "div.condition-numbers", "span.macro-track.tile-bar",
                         "span.macro-fill.fill-50"),
                 Cascade.chain("html", "body", "main.app-shell", "span.week-cycle-bar", "span.macro-fill.fill-50"),
@@ -51,23 +50,18 @@ class TheBarsAreWavesTest {
     }
 
     /**
-     * L'onda si scopre, la scatola non si allarga (Luca, 02/12: «ora le gobbe sono le stesse e semplicemente è come se fosse
-     * compressa e si allungasse, invece deve essere come una barra unica già curvata che si riempie gradualmente»). Un
-     * {@code scaleX} su {@code .macro-fill} stira l'onda che sta dentro: l'animazione è un ritaglio sul solo {@code ::before}.
+     * No wave grows from nothing: a {@code scaleX} on the box stretched the humps (Luca, 02/12: «come se fosse compressa e si
+     * allungasse»). The one bar that fills on entering, the calories, is ticks since 24/12 and is uncovered by a clip.
      */
     @Test
-    @DisplayName("all'ingresso l'onda ferma si scopre da sinistra; nessuna barra si allarga da zero")
-    void theWaveIsUncoveredNotStretched() throws IOException {
+    @DisplayName("nessuna barra a onda si allarga da zero: niente animazione sulla scatola dell'onda")
+    void noWaveGrowsFromNothing() throws IOException {
         String sheet = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"))
                 .replaceAll("(?s)/\\*.*?\\*/", "");
-        assertThat(sheet)
-                .contains(".nutrition-progress.is-visible .macro-fill::before { animation: wave-fill")
-                .contains("@keyframes wave-fill { from { clip-path: inset(0 100% 0 0); }")
-                .as("e la pista parte dalla punta: si muove con l'onda, la sua fine ferma")
-                .contains(".nutrition-progress.is-visible .macro-fill:not(.fill-0)::after { animation: wave-rail")
-                .contains("@keyframes wave-rail { from { left: 0; width: calc(100% * 100 / var(--f, 100)); } }")
-                .as("nessuna animazione sulla scatola dell'onda")
-                .doesNotContainPattern("\\.macro-fill \\{ animation:")
-                .doesNotContain("@keyframes macro-grow");
+        assertThat(java.util.regex.Pattern.compile("[^{}]*\\.macro-fill \\{ animation: [^;]*;").matcher(sheet).results()
+                .map(found -> found.group().trim()).toList()).as("la sola scatola animata è quella delle lineette, con un ritaglio")
+                .containsExactly(".nutrition-progress.is-visible .macro-fill { animation: ticks-fill 2.5s cubic-bezier(.2, .75, .3, 1);");
+        assertThat(sheet).doesNotContain("@keyframes macro-grow")
+                .as("l'ingresso dell'onda è uscito con la barra delle calorie").doesNotContain("wave-fill").doesNotContain("wave-rail");
     }
 }
