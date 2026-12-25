@@ -52,7 +52,8 @@ class ASecondDeletionLandsOnTheSignInTest {
         UserService users = mock(UserService.class);
         when(users.getProfile(athlete)).thenThrow(new NotFoundException("No account " + athlete));
         GdprService gdpr = new GdprService(users, mock(AccountResetRepository.class),
-                mock(DashboardService.class), mock(TelemetryQueryService.class), mock(FitFileStorage.class),
+                mock(DashboardService.class), mock(TelemetryQueryService.class),
+                mock(app.myono.service.SixMonths.class), mock(FitFileStorage.class),
                 mock(PasswordEncoder.class), mock(PlatformTransactionManager.class));
         CurrentUserProvider current = mock(CurrentUserProvider.class);
         when(current.get()).thenReturn(new CurrentUser(athlete, "a@b.c", "A", Role.USER));

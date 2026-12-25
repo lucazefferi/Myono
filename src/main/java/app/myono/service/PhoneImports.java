@@ -48,10 +48,13 @@ public class PhoneImports {
     private final TrashRepository trash;
     private final TelemetryIntake series;
     private final FitFileStorage files;
+    private final DashboardService dashboard;
+    private final SixMonths sixMonths;
 
     public PhoneImports(HealthConsentRepository consents, ImportJobRepository jobs, AccountResetRepository gates,
             ActivityService activities, HealthStepsService steps, HealthSleepService sleep, HealthHeartService heart,
-            TrashRepository trash, TelemetryIntake series, FitFileStorage files) {
+            TrashRepository trash, TelemetryIntake series, FitFileStorage files,
+            DashboardService dashboard, SixMonths sixMonths) {
         this.consents = consents;
         this.jobs = jobs;
         this.gates = gates;
@@ -62,6 +65,8 @@ public class PhoneImports {
         this.trash = trash;
         this.series = series;
         this.files = files;
+        this.dashboard = dashboard;
+        this.sixMonths = sixMonths;
     }
 
     /**
@@ -71,7 +76,8 @@ public class PhoneImports {
      * <p>A workout only an import saw goes with its telemetry and laps; one Myono, the athlete's hand or a screenshot saw too
      * is rebuilt from what remains ({@link ActivityService#deleteAllImported}) and loses the imported readings from its series
      * ({@link TelemetryIntake#forgetTheImports}). The phone's own permissions and its originals are not touched: they are
-     * the phone's. The files still in the queue go after the commit, like the ones of the reset ({@link GdprService}).
+     * the phone's. After the commit, like the reset ({@link GdprService}): what is kept in memory - the home's
+     * figures and the coach's six months - and the files still in the queue.
      *
      * <p>And the copies in the bin that hold imported rows (20/11): restored later, they put them back.
      */
@@ -86,7 +92,11 @@ public class PhoneImports {
         steps.delete(userId);
         sleep.delete(userId);
         heart.forget(userId);
-        AfterCommit.run(() -> forgetTheFiles(userId));
+        AfterCommit.run(() -> {
+            dashboard.invalidate(userId);
+            sixMonths.forget(userId);
+            forgetTheFiles(userId);
+        });
     }
 
     /** The rows are gone by now: a file that stays is named in the log for the operator, and is not an error page. */

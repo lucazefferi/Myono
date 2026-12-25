@@ -90,14 +90,15 @@ class DeletingTheAccountForgetsEverythingTest {
         AccountResetRepository erasure = mock(AccountResetRepository.class);
         TelemetryQueryService charts = mock(TelemetryQueryService.class);
         DashboardService dashboard = mock(DashboardService.class);
+        SixMonths sixMonths = mock(SixMonths.class);
         FitFileStorage storage = mock(FitFileStorage.class);
         PlatformTransactionManager transactions = mock(PlatformTransactionManager.class);
-        GdprService gdpr = new GdprService(users, erasure, dashboard, charts,
+        GdprService gdpr = new GdprService(users, erasure, dashboard, charts, sixMonths,
                 storage, encoder, transactions);
 
         assertThat(gdpr.deleteAccount(userId, "la-password")).isEqualTo(GdprService.Deletion.DELETED);
 
-        var order = inOrder(transactions, erasure, users, charts, dashboard, storage);
+        var order = inOrder(transactions, erasure, users, charts, dashboard, sixMonths, storage);
         order.verify(transactions).getTransaction(any());
         // Un DELETE solo, a cascata su un anno di telemetria: oltre i trenta secondi di ogni
         // connessione, e non deve fallire (scan S-135).
@@ -110,6 +111,8 @@ class DeletingTheAccountForgetsEverythingTest {
         // righe che stavano per sparire. I grafici (S-137) e, fino al 24/09 dimenticata, la home.
         order.verify(charts).forget(userId);
         order.verify(dashboard).invalidate(userId);
+        // The coach's summary of six months: for six hours after «Ricomincia da zero» it still had it (audit, 25/12).
+        order.verify(sixMonths).forget(userId);
         // Fuori dal database, dopo: una cancellazione fallita lascia l'account intero, con i suoi file.
         order.verify(storage).deleteAllFor(userId);
         // E solo lì: una volta, non prima della transazione.

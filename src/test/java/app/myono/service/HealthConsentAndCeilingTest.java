@@ -123,7 +123,8 @@ class HealthConsentAndCeilingTest {
         var series = mock(TelemetryIntake.class);
 
         new PhoneImports(consents, jobs, mock(app.myono.repository.AccountResetRepository.class), activities, steps, sleep,
-                heart, mock(app.myono.repository.TrashRepository.class), series, mock(FitFileStorage.class)).eraseAll(USER);
+                heart, mock(app.myono.repository.TrashRepository.class), series, mock(FitFileStorage.class),
+                mock(DashboardService.class), mock(SixMonths.class)).eraseAll(USER);
 
         var order = org.mockito.Mockito.inOrder(consents, jobs, series, activities, steps, sleep, heart);
         order.verify(consents).revokeAll(USER);

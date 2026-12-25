@@ -1248,7 +1248,8 @@ ancora così, e se non lo è dice che può metterla da parte. `docs/DECISIONI.md
 **I sei mesi sono un blocco mese per mese** (03/10, `SixMonths`): per ogni mese le sedute per disciplina con
 chilometri e ore, il programma fatto su quello in agenda, le medie del check-up e il peso medio; sotto, la
 riga dei km a settimana, gli infortuni del periodo con le date e i record stabiliti. Contato da Java dalle
-letture esistenti, una volta ogni sei ore per atleta; lo leggono la chat e chi
+letture esistenti, una volta ogni sei ore per atleta, e buttato via subito quando l'atleta cancella i suoi dati (25/12); lo
+leggono la chat e chi
 scrive un piano o una scheda. Nel blocco delle note entrano al più **cinque riassunti di chat**, marcati
 `[chat summary]` e senza l'invecchiamento di una nota; e una regola dice al coach **fin dove arriva la sua
 memoria**, così risponde a tutti allo stesso modo. `docs/DECISIONI.md` 2026-10-03 (39).

@@ -12,6 +12,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;
 
@@ -63,7 +64,7 @@ import app.myono.repository.ActivityQueryRepository.MonthFigures;
  * l'aveva contato - {@code SixMonthsTest} lo rende e lo tiene sotto un tetto). Si
  * calcola una volta ogni sei ore per atleta
  * ({@link CacheConfig#SIX_MONTHS}): un allenamento appena finito ci entra al prossimo giro, e il
- * titolo dice fin dove arriva.
+ * titolo dice fin dove arriva. Una cancellazione no: chi cancella i suoi dati lo svuota subito ({@link #forget}).
  */
 @Component
 public class SixMonths {
@@ -123,6 +124,12 @@ public class SixMonths {
                 activities.monthlyFigures(userId, from.atStartOfDay(zone).toInstant(), zone),
                 activities.firstOnRecord(userId),
                 activities.newestMeasured(userId, MEASURED_LISTED));
+    }
+
+    /** Drops the summary kept for this athlete: whoever erases their data calls it after the commit. */
+    @CacheEvict(value = CacheConfig.SIX_MONTHS, key = "#userId")
+    public void forget(UUID userId) {
+        // The annotation does the work, as in DashboardService#invalidate.
     }
 
     /** Il testo, separato dalle letture perché una prova possa renderlo senza un database. */

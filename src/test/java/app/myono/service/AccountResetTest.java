@@ -144,7 +144,8 @@ public class AccountResetTest {
                         "{bcrypt}hash", app.myono.model.AccountStatus.ACTIVE)));
 
         GdprService gdpr = new GdprService(
-                users, reset, mock(DashboardService.class), mock(TelemetryQueryService.class), storage, encoder,
+                users, reset, mock(DashboardService.class), mock(TelemetryQueryService.class),
+                mock(SixMonths.class), storage, encoder,
                 mock(org.springframework.transaction.PlatformTransactionManager.class));
 
         assertThat(gdpr.resetRecordedData(userId, "not-the-password")).isFalse();
