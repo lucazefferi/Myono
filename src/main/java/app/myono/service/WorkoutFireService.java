@@ -20,7 +20,8 @@ import app.myono.util.RateLimiter;
 /**
  * The flames on an athlete's workout (14/12, Luca: «le fiammelle tipo like, tu e altri 11»): a tap gives one, a second tap
  * takes it back. Since 16/12 whoever may see the workout gives one, as on Instagram ({@link ProfileRecapService#mayView}),
- * and the INSERT checks it again with the workout's owner.
+ * and the INSERT checks it again with the workout's owner. Past the hour's taps nothing is written, so the owner is checked
+ * on its own before the flames are read: else any workout's could be (security audit, 25/12).
  */
 @Service
 public class WorkoutFireService {
@@ -54,7 +55,8 @@ public class WorkoutFireService {
             return new Tap(Tapped.NOT_THERE, WorkoutFires.NONE);
         }
         if (!limits.tryConsumeFor(viewer, "workout-fire", PER_HOUR, Duration.ofHours(1))) {
-            return new Tap(Tapped.TOO_MANY, of(viewer, activityId));
+            return fires.isOf(person.id(), activityId) ? new Tap(Tapped.TOO_MANY, of(viewer, activityId))
+                    : new Tap(Tapped.NOT_THERE, WorkoutFires.NONE);
         }
         if (!fires.take(viewer, person.id(), activityId)) {
             if (!fires.give(viewer, person.id(), activityId)) {

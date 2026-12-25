@@ -73,6 +73,12 @@ public class WorkoutFireRepository {
         return jdbc.update(TAKE, activityId, viewer, owner) == 1;
     }
 
+    /** Whether the workout is one of {@code owner}'s. */
+    public boolean isOf(UUID owner, UUID activityId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM activities WHERE id = ? AND user_id = ?)",
+                Boolean.class, activityId, owner));
+    }
+
     /** The flames of each workout, as the viewer sees them; a workout with none is not in the map. */
     public Map<UUID, WorkoutFires> of(UUID viewer, Collection<UUID> activityIds) {
         Map<UUID, WorkoutFires> fires = new HashMap<>();

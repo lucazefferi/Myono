@@ -113,6 +113,18 @@ class WorkoutFiresIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
+    @DisplayName("un allenamento è di chi lo ha fatto, e di nessun altro")
+    void aWorkoutBelongsToItsAthlete() {
+        UUID marco = named("fire-owner", "Marco");
+        UUID luca = named("fire-other", "Luca");
+        UUID run = workoutOf(marco);
+
+        assertThat(fires.isOf(marco, run)).isTrue();
+        assertThat(fires.isOf(luca, run)).isFalse();
+        assertThat(fires.isOf(marco, UUID.randomUUID())).isFalse();
+    }
+
+    @Test
     @DisplayName("un allenamento cancellato porta via i suoi flame")
     void aDeletedWorkoutTakesItsFlames() {
         UUID marco = named("fire-del-owner", "Marco");
