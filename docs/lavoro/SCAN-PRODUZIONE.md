@@ -2994,7 +2994,7 @@ in `src/test/CLAUDE.md` (una proprietà che si vede eseguendo si prova eseguendo
 - **Correzione proposta**: una corsa scritta a mano è «dichiarata», non «rilevata».
 
 ### S-171 — I lavori notturni del modello girano anche sugli account sospesi
-**BASSO · VERIFICATO (giro 3, 24/09: `findEngagedSince` restituisce l'atleta `SUSPENDED`) · CORRETTO (lotto 19: le intuizioni notturne e la compattazione trovano solo gli account ACTIVE; ASuspendedAccountIsNotWorkedAtNightIT, rossa prima. ItUsers crea atleti ACTIVE, come il suo javadoc diceva)**
+**BASSO · VERIFICATO (giro 3, 24/09: `findEngagedSince` restituisce l'atleta `SUSPENDED`) · CORRETTO (lotto 19: le intuizioni notturne e la compattazione trovano solo gli account ACTIVE; ASuspendedAccountIsNotWorkedAtNightIT, rossa prima. ItUsers crea atleti ACTIVE, come il suo javadoc diceva; il 25/12 l'audit ha trovato una terza lettura nata dopo, il giro delle note al tu, e ora anche quella guarda solo gli ACTIVE, TheNotesAreRewrittenToYouOnceIT)**
 
 - **Dove**: `UserActivitySummaryRepository.findEngagedSince` (intuizioni notturne) e
   `ChatMessageRepository.findUsersWithMoreMessagesThan` (compattazione) non guardano

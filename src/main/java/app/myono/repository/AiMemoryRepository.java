@@ -129,12 +129,14 @@ public class AiMemoryRepository {
 
     /**
      * The athletes whose open notes have not been rewritten to them yet (V291): those with at least one open note written by
-     * the model or the athlete, not a habit - habits are Java's sentences and change with the night. At most {@code limit}.
+     * the model or the athlete, not a habit - habits are Java's sentences and change with the night. Active accounts only
+     * (S-171): a suspended athlete's notes do not go to the provider, and wait here until the account opens again. At most
+     * {@code limit}.
      */
     public List<UUID> findAthletesWithNotesNotToYou(int limit) {
         return jdbc.query("""
                 SELECT u.id FROM users u
-                WHERE u.notes_to_you_at IS NULL
+                WHERE u.notes_to_you_at IS NULL AND u.account_status = 'ACTIVE'
                   AND EXISTS (SELECT 1 FROM ai_memory m
                               WHERE m.user_id = u.id AND m.habit_key IS NULL
                                 AND m.resolved_at IS NULL AND m.hidden_at IS NULL)
