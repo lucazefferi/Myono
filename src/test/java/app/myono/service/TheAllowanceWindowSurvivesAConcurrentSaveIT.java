@@ -1,6 +1,7 @@
 package app.myono.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 import app.myono.DatabaseIntegrationTestBase;
 import app.myono.ItUsers;
@@ -66,8 +67,8 @@ class TheAllowanceWindowSurvivesAConcurrentSaveIT extends DatabaseIntegrationTes
             Timestamp stored = jdbc.queryForObject(
                     "SELECT ai_allowance_from FROM users WHERE id = ?", Timestamp.class, athlete);
             assertThat(stored).as("la finestra dopo il salvataggio della tavolozza").isNotNull();
-            assertThat(stored.toInstant().truncatedTo(ChronoUnit.MILLIS))
-                    .isEqualTo(windowOpened.truncatedTo(ChronoUnit.MILLIS));
+            // The database rounds to the microsecond: truncating both sides failed when that crossed a millisecond.
+            assertThat(stored.toInstant()).isCloseTo(windowOpened, within(1, ChronoUnit.MILLIS));
             assertThat(jdbc.queryForObject("SELECT preferred_accent FROM users WHERE id = ?", String.class, athlete))
                     .as("e la tavolozza è salvata").isEqualToIgnoringCase("atomic");
         } finally {
