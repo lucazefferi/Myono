@@ -378,7 +378,7 @@ codice e ogni `server.tomcat.*`, e va rossa quando uno nasce senza la sua riga q
   fra tutti, senza nomi. I tetti sono quelli proposti il 15/11, tenuti dopo una settimana di misura in cui il più attivo ha
   avuto al più 8 in volo, 22 in dieci secondi, 47 al minuto, 107 scritture in un'ora e 181 in un giorno, e nessun rifiuto
   (`docs/lavoro/DA-FARE.md` §96); `APP_REQUEST_BUDGET_REFUSE=false` torna alla sola misura. I tetti:
-  `AthleteRequestBudget.IN_FLIGHT = 12` richieste in volo
+  `AthleteRequestBudget.IN_FLIGHT = 9` richieste in volo, una meno delle connessioni al database (12 fino al 25/12)
   (`AthleteRequestBudget.AHEAD_IN_FLIGHT = 6` per le pagine preparate in sottofondo), `AthleteRequestBudget.PER_TEN_SECONDS = 60`
   in dieci secondi, `AthleteRequestBudget.PER_MINUTE = 240` al minuto, `AthleteRequestBudget.WRITES_PER_HOUR = 900` scritture
   all'ora e `AthleteRequestBudget.WRITES_PER_DAY = 3_000` al giorno. Chi non è entrato e i file statici non contano.

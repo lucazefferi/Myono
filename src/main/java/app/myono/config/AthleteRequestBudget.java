@@ -45,7 +45,7 @@ import app.myono.security.CurrentUserPrincipal;
  * finestra, e un riepilogo ogni ora con i massimi visti. Dai registri si scelgono i numeri, e il rifiuto si accende con
  * la sua interfaccia.
  *
- * <p><b>Acceso il 22/11</b> (Luca: *«Ok metti quelli»*), con i tetti proposti e senza cambiarli: in una settimana di misura
+ * <p><b>Acceso il 22/11</b> (Luca: *«Ok metti quelli»*), con i tetti proposti e senza cambiarli (dal 25/12 quello in volo è 9, da 12): in una settimana di misura
  * (148 riepiloghi) il più attivo ha avuto al più 8 richieste in volo (4 in sottofondo), 22 in dieci secondi, 47 in un
  * minuto, 107 scritture in un'ora e 181 in un giorno, e nessuna richiesta sarebbe stata rifiutata. Un rifiuto è un 429 con
  * {@code Retry-After}: a una richiesta htmx lo mostra {@code app.js} («I rifiuti che si vedono», 15/11), e il tracker riprova
@@ -70,8 +70,11 @@ public class AthleteRequestBudget extends OncePerRequestFilter {
 
     private static final Logger log = LoggerFactory.getLogger(AthleteRequestBudget.class);
 
-    /** Le richieste in volo di un atleta, insieme. */
-    static final int IN_FLIGHT = 12;
+    /**
+     * The requests of one athlete in flight together: under the ten connections of the database's pool, so slow pages of one
+     * athlete leave one to the others. Twelve until 25/12 (audit V-08); the busiest ever measured is eight.
+     */
+    static final int IN_FLIGHT = 9;
 
     /**
      * Di quelle, le pagine preparate in sottofondo ({@code X-Myono-Ahead}): un tetto loro, più basso, così non prendono tutti
