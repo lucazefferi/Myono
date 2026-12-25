@@ -65373,3 +65373,8 @@ correggono qui, gli altri stanno in `DA-FARE.md` §131.
   lo richiede subito prima. La spesa resta nel registro. Scartato un lucchetto sull'atleta attorno a ogni scrittura: chiude anche
   gli ultimi millesimi, ma chiede di cambiare l'ordine delle cancellazioni e ogni penna. **Restano fuori** quei millesimi, un
   testo ancora in coda che nessuno ha cominciato a leggere, e le righe che uno strumento della chat scrive a metà di una risposta.
+- **Le richieste insieme di un atleta scendono da 12 a 9.** Le connessioni al database sono dieci: dodici pagine lente di un
+  atleta solo le tenevano tutte, e gli altri aspettavano. Con nove, una resta sempre libera, e una prova tiene il tetto sotto il
+  numero delle connessioni. Il più attivo misurato è arrivato a 8 (novembre) e a 7 (la settimana del 25/12), senza rifiuti: il
+  margine è stretto, quindi una riga `refused, past in flight` di un atleta vero vuol dire che va rialzato insieme alle
+  connessioni. `APP_REQUEST_BUDGET_REFUSE=false` lo spegne senza un rilascio.

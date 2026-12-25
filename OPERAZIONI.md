@@ -3672,7 +3672,7 @@ says, all without personal data:
   credit or spending limit; it does not pass by itself, the account is topped up.
 - `Request budget: athlete … refused, past …` and, once an hour, `Request budget (refusing), last hour: most in flight …`
   (`AthleteRequestBudget`, measured since 15/11, **refusing since 22/11**): how many requests one athlete makes, together and
-  over time, and the ones past a limit answered 429 with `Retry-After` (12 in flight and 6 of them prepared ahead, 60 in ten
+  over time, and the ones past a limit answered 429 with `Retry-After` (9 in flight, one under the database pool of ten - 12 until 25/12 - and 6 of them prepared ahead, 60 in ten
   seconds, 240 a minute, 900 writes an hour, 3,000 a day; `docs/prodotto/LIMITI.md` §3). In the week of measuring the busiest
   athlete reached 8, 4, 22, 47, 107 and 181, and nobody would have been refused. **A `refused` line for a real athlete in a
   normal session means a number is too low**: set `APP_REQUEST_BUDGET_REFUSE=false` on Railway (measuring only, no release),

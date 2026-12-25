@@ -86,13 +86,13 @@ class PastALimitTheRequestIsRefusedTest {
     }
 
     @Test
-    @DisplayName("la tredicesima in volo: 429 fra due secondi, non resta in volo, e le dodici passano")
-    void theThirteenthInFlightIsRefused() throws Exception {
+    @DisplayName("quella oltre il tetto in volo: 429 fra due secondi, non resta in volo, e le altre passano")
+    void theOnePastTheCeilingInFlightIsRefused() throws Exception {
         List<Integer> statuses = new ArrayList<>();
         budget.doFilter(new MockHttpServletRequest("GET", "/dashboard"), new MockHttpServletResponse(),
                 nested(AthleteRequestBudget.IN_FLIGHT + 1, statuses));
 
-        assertThat(statuses).as("la più interna, la tredicesima").containsExactly(429);
+        assertThat(statuses).as("la più interna").containsExactly(429);
         assertThat(budget.inFlight(athlete)).as("finite, nessuna resta in volo").isZero();
     }
 

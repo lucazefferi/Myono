@@ -102,17 +102,30 @@ class AthleteRequestBudgetTest {
     }
 
     @Test
-    @DisplayName("tredici in volo insieme: una riga, e finite tornano a zero; le pagine in sottofondo dalla settima")
+    @DisplayName("una più del tetto in volo insieme: una riga, e finite tornano a zero; le pagine in sottofondo dalla settima")
     void theRequestsInFlight() throws Exception {
+        int tooMany = AthleteRequestBudget.IN_FLIGHT + 1;
         List<Integer> seen = new ArrayList<>();
-        budget.doFilter(request("GET", "/dashboard"), new MockHttpServletResponse(), nested(13, seen, false));
-        assertThat(seen).as("le richieste in volo, una dentro l'altra").endsWith(13);
-        assertThat(passedLines()).singleElement().satisfies(line -> assertThat(line).contains("in flight: 13 of 12"));
+        budget.doFilter(request("GET", "/dashboard"), new MockHttpServletResponse(), nested(tooMany, seen, false));
+        assertThat(seen).as("le richieste in volo, una dentro l'altra").endsWith(tooMany);
+        assertThat(passedLines()).singleElement().satisfies(line -> assertThat(line).contains("in flight: " + tooMany + " of " + AthleteRequestBudget.IN_FLIGHT));
         assertThat(budget.inFlight(athlete)).as("finite, nessuna resta in volo").isZero();
 
         now.addAndGet(60_000);
         budget.doFilter(ahead(), new MockHttpServletResponse(), nested(7, new ArrayList<>(), true));
         assertThat(passedLines()).last().satisfies(line -> assertThat(line).contains("prepared ahead in flight: 7 of 6"));
+    }
+
+    /** One athlete must not be able to hold every connection, and the others' pages with them (25/12, audit V-08). */
+    @Test
+    @DisplayName("il tetto in volo sta sotto le connessioni al database: una resta sempre agli altri")
+    void theOthersKeepAConnection() throws Exception {
+        java.util.Properties settings = new java.util.Properties();
+        try (var in = getClass().getResourceAsStream("/application.properties")) {
+            settings.load(in);
+        }
+        assertThat(AthleteRequestBudget.IN_FLIGHT)
+                .isLessThan(Integer.parseInt(settings.getProperty("spring.datasource.hikari.maximum-pool-size")));
     }
 
     @Test

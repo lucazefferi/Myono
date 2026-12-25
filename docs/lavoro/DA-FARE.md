@@ -4589,7 +4589,7 @@ coach e nei moduli (DECISIONI 2026-11-15 (2), dal mock approvato). Resta, **dal 
 riga di ogni ora, `Request budget (measuring), last hour` - proporre i numeri a Luca e, con il suo ok, accendere il rifiuto
 (Luca, 15/11: *«Dopo una settimana»*). Cloudflare non lo sostituisce: vede gli indirizzi, non gli atleti.
 
-**Il 22/11, fatto.** Una settimana di registri (148 riepiloghi orari dal 15/11): il più attivo ha avuto al più 8 richieste in volo
+**Il 22/11, fatto** (dal 25/12 il tetto in volo è 9, sotto le dieci connessioni al database). Una settimana di registri (148 riepiloghi orari dal 15/11): il più attivo ha avuto al più 8 richieste in volo
 (4 in sottofondo), 22 in dieci secondi, 47 al minuto, 107 scritture in un'ora e 181 in un giorno, e nessuna richiesta sarebbe
 stata rifiutata. Proposti i tetti di prima, senza cambiarli; Luca: *«Ok metti quelli»*. Il rifiuto è acceso, con l'interruttore
 `APP_REQUEST_BUDGET_REFUSE` per tornare alla sola misura (DECISIONI 2026-11-22 (4)).
