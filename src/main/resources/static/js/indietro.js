@@ -44,11 +44,14 @@
   /** I bordi dello schermo, dove il telefono ha il suo gesto «indietro». */
   var BORDO = 24;
 
-  /** L'indirizzo di una pagina come si ricorda: percorso e parametri, senza l'ancora e senza quelli dei fogli. */
+  /**
+   * A page's address as the stack keeps it: path and parameters, without the anchor and without the sheets' own ones. One
+   * slash at the start, always: «//example.org» followed as a link is another site.
+   */
   function chiave(href, togli) {
     var url = new URL(href, 'https://myono.invalid');
     (togli || []).forEach(function (nome) { url.searchParams.delete(nome); });
-    return url.pathname + url.search;
+    return url.pathname.replace(/^\/+/, '/') + url.search;
   }
 
   /** La pila dopo l'arrivo su una pagina. */
