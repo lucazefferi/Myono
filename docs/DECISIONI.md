@@ -65330,3 +65330,6 @@ correggono qui, gli altri stanno in `DA-FARE.md` §131.
 - **I flame oltre i 120 tocchi all'ora.** La risposta «troppi tocchi» portava il conto dell'allenamento chiesto senza guardare
   se era della persona nella pagina: bastava passare il limite per leggere quelli di chiunque. Ora lì si risponde 404. La
   lettura degli elenchi non cambia.
+- **«Esci» a sessione scaduta** toglie il telefono dalle notifiche. La regola del 27/11 lo toglieva solo se era di chi esce: a
+  sessione finita non c'era nessuno, e il telefono continuava a ricevere i messaggi del coach. Ora basta il codice del telefono,
+  che conosce solo lui; senza il gettone CSRF non si tocca niente.

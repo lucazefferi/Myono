@@ -173,6 +173,23 @@ class WebSecurityIT extends DatabaseIntegrationTestBase {
                 .andExpect(redirectedUrl("/?loggedOut"));
     }
 
+    /** The phone stops getting the athlete's notifications even when the session had already expired (security audit, 25/12). */
+    @Test
+    @DisplayName("signing out after the session has expired still takes the phone off the notifications")
+    void logoutWithoutASessionForgetsThePhone() throws Exception {
+        java.util.UUID athlete = app.myono.ItUsers.insert(jdbc, "esci-scaduta");
+        String token = "a1".repeat(32);
+        jdbc.update("INSERT INTO push_devices (id, user_id, platform, token) VALUES (?, ?, 'APNS', ?)",
+                java.util.UUID.randomUUID(), athlete, token);
+        String left = "SELECT count(*) FROM push_devices WHERE token = ?";
+
+        mockMvc.perform(post("/logout").param("pushToken", token));
+        assertThat(jdbc.queryForObject(left, Integer.class, token)).as("without the CSRF token nothing goes").isEqualTo(1);
+
+        mockMvc.perform(post("/logout").param("pushToken", token).with(csrf())).andExpect(redirectedUrl("/?loggedOut"));
+        assertThat(jdbc.queryForObject(left, Integer.class, token)).isZero();
+    }
+
     /**
      * And what the browser keeps of the site goes with the session (scan S-121): htmx used to save
      * whole pages of the athlete in localStorage, and they outlived the logout. HTTPS, as behind the

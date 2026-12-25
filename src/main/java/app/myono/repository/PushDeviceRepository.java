@@ -18,8 +18,7 @@ import app.myono.model.PushPlatform;
  * <p><b>Un codice, un telefono, un atleta.</b> Il codice che Apple o Google danno all'app è unico nella tabella: se sullo
  * stesso telefono entra un altro atleta, la riga passa a lui ({@link #register}). Così nessuno riceve i messaggi di un
  * altro, anche quando l'uscita del primo non ha tolto il telefono. Ogni lettura e ogni cancellazione nomina l'atleta, tranne
- * quella che toglie un codice che Apple o Google dicono non più valido ({@link #forgetToken}): quel codice non è più di
- * nessuno.
+ * {@link #forgetToken}: il codice lo dice il telefono che esce, o Apple e Google quando non è più valido.
  */
 @Repository
 public class PushDeviceRepository {
@@ -93,12 +92,12 @@ public class PushDeviceRepository {
                 """, UUID.class, names, most);
     }
 
-    /** Toglie il telefono di questo atleta (l'uscita, o la pagina che lo chiede); un codice di un altro non si tocca. */
+    /** Toglie il telefono di questo atleta (la pagina che lo chiede); un codice di un altro non si tocca. */
     public void forget(UUID userId, String token) {
         jdbc.update("DELETE FROM push_devices WHERE user_id = ? AND token = ?", userId, token);
     }
 
-    /** Toglie un codice che Apple o Google dicono non più valido: non è più di nessuno. */
+    /** Removes a code whoever it is registered for: Apple or Google say it is no longer valid, or its own phone signs out. */
     public void forgetToken(String token) {
         jdbc.update("DELETE FROM push_devices WHERE token = ?", token);
     }
