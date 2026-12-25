@@ -65351,3 +65351,11 @@ correggono qui, gli altri stanno in `DA-FARE.md` §131.
   referti stanno fra le istruzioni del server, che `UnnamedMedicines` non rilegge: il nome passava. Ora lo toglie `ReportFacts`,
   nel nome, nell'infortunio e nel testo, prima del taglio a 1.600 caratteri. Il blocco delle analisi non cambia: «insulina» lì è
   un esame. Scartato spostare i referti fra i dati dell'atleta: stesso risultato, con il prompt della chat da ridisegnare.
+- **Spento «Analisi e referti», nemmeno le parole del coach tornano al modello.** Non riceveva più i documenti, ma rileggeva le
+  sue risposte che ne parlavano: nella storia della chat, nei riquadri della Home e nel riassunto della notte. Il database tiene
+  già la data dello spegnimento: quello che il coach ha scritto prima resta a schermo e fuori da ogni prompt, e torna se si
+  riaccende (`ReportFacts.kept`, una regola per tutti). Costo accettato: appena spento, il coach non ricorda le sue ultime
+  risposte; quelle dell'atleta sì. Scartato segnare ogni testo che nomina un referto: due colonne, ogni penna da cambiare, e
+  niente per i testi già scritti. **Resta fuori** quello che è già finito in una nota: non si distingue dalle altre, si vede in
+  «Le tue note» e si cancella da lì. E un referto cancellato da solo, con il consenso acceso, lascia ancora le risposte che ne
+  parlano.

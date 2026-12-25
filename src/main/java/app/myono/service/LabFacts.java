@@ -1,10 +1,12 @@
 package app.myono.service;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.stereotype.Component;
@@ -59,6 +61,11 @@ public class LabFacts {
     public LabFacts(LabRepository labs, ReportFacts reportFacts) {
         this(labs);
         this.reportFacts = reportFacts;
+    }
+
+    /** When «Analisi e referti» was switched off: {@link ReportFacts#offSince}. */
+    Optional<Instant> offSince(UUID userId) {
+        return reportFacts == null ? Optional.empty() : reportFacts.offSince(userId);
     }
 
     /**

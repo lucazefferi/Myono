@@ -59,6 +59,20 @@ public class MedicalReportRepository {
                 }, userId).stream().findFirst();
     }
 
+    /**
+     * When the athlete switched off reports or lab results, whichever came last; empty while both are on or were never given.
+     * One row «Analisi e referti» in the page, one date here.
+     */
+    public Optional<Instant> papersOffSince(UUID userId) {
+        return jdbc.query("""
+                SELECT max(off) AS off FROM (
+                    SELECT coach_off_at AS off FROM report_consents WHERE user_id = ?
+                    UNION ALL
+                    SELECT coach_off_at FROM lab_consents WHERE user_id = ?) switched
+                """, (rs, row) -> Optional.ofNullable(rs.getTimestamp("off")).map(Timestamp::toInstant), userId, userId)
+                .getFirst();
+    }
+
     /** Accende o spegne il consenso ai referti, da «I tuoi consensi». Senza consenso non c'è riga, e non succede niente. */
     public void coach(UUID userId, boolean on, Instant when) {
         jdbc.update("UPDATE report_consents SET coach_off_at = ? WHERE user_id = ?",
