@@ -34,6 +34,11 @@ public class PushDevices {
         devices.forget(userId, token);
     }
 
+    /** Takes a phone off the notifications by its code, whoever it was registered for: the sign-out, also without a session. */
+    public void forgetToken(String token) {
+        devices.forgetToken(token);
+    }
+
     /**
      * Toglie tutti i telefoni dell'atleta (revisione del 28/11): quando si chiudono le sue altre sessioni, al cambio della
      * password, chi veniva chiuso fuori non deve continuare a leggere i messaggi del coach sulla schermata di blocco.
