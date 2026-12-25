@@ -65347,3 +65347,7 @@ correggono qui, gli altri stanno in `DA-FARE.md` §131.
   corsa; vale anche per le ripetute, su iPhone e Android, senza una build nuova. E con il GPS spento in «I tuoi consensi», una
   corsa avviata prima e riaperta dice subito al telefono di fermarsi. Una seconda scheda che si fa da parte non passa la
   chiave: fermerebbe la corsa dell'altra.
+- **I farmaci dei referti in chat.** Il coach non legge mai il nome di un farmaco scritto dall'atleta (S-104), ma in chat i
+  referti stanno fra le istruzioni del server, che `UnnamedMedicines` non rilegge: il nome passava. Ora lo toglie `ReportFacts`,
+  nel nome, nell'infortunio e nel testo, prima del taglio a 1.600 caratteri. Il blocco delle analisi non cambia: «insulina» lì è
+  un esame. Scartato spostare i referti fra i dati dell'atleta: stesso risultato, con il prompt della chat da ridisegnare.

@@ -55,6 +55,18 @@ class ReportFactsTest {
     }
 
     @Test
+    @DisplayName("un farmaco scritto in un referto non arriva al coach, né dal nome né dal testo, anche a cavallo del taglio")
+    void noMedicineNames() {
+        String cut = "x".repeat(ReportFacts.CHARS_EACH - 6) + " tachipirina 1000 al bisogno";
+        StringBuilder text = new StringBuilder();
+        ReportFacts.appendTo(text, List.of(report("Visita, terapia con Voltaren", TODAY, "Prosegue ibuprofene per 5 giorni. Condropatia."),
+                report("Visita", TODAY, cut)), TODAY);
+
+        assertThat(text.toString()).contains("[medicine]").contains("Condropatia.")
+                .doesNotContainIgnoringCase("voltaren").doesNotContainIgnoringCase("ibuprofene").doesNotContainIgnoringCase("tachi");
+    }
+
+    @Test
     @DisplayName("un tetto: i primi quattro col testo, gli altri solo nominati; e il testo tagliato")
     void theCaps() {
         List<MedicalReport> many = new ArrayList<>();
