@@ -146,6 +146,22 @@ test('leaving the page keeps the phone going; stop forgets only when the run is 
       [{ key: KEY, forget: false }, { key: KEY, forget: true }]);
   }));
 
+/*
+ * Security audit, 25/12: a run reopened in pause and deleted left the phone's GPS on, because this page had never started it
+ * and did not know which run to stop.
+ */
+test('a page that never started the phone stops it by the key of its run', () =>
+  withPhone(null, async () => {
+    const { phone, asked } = fakePhone([]);
+    globalThis.Capacitor = { Plugins: { MyonoHealth: phone } };
+    source(() => {}, () => {}, () => {}).stop(true, KEY);
+    assert.deepEqual(asked, [['stop', { key: KEY, forget: true }]]);
+
+    asked.length = 0;
+    source(() => {}, () => {}, () => {}).stop(false);
+    assert.deepEqual(asked, [], 'without a key there is no run to stop');
+  }));
+
 test('a closed page asks whether the phone still follows its run', () =>
   withPhone(null, async () => {
     const { phone } = fakePhone([]);
@@ -182,7 +198,8 @@ test('a GPS switched off in the consents page asks neither the page nor the phon
       assert.equal(gps.run(KEY, 0), 'none', 'nor the phone once the run starts');
       await settle();
       assert.equal(watched(), 0);
-      assert.deepEqual(asked, []);
+      assert.deepEqual(asked, [['stop', { key: KEY, forget: true }]],
+        'a run started before the switch: the phone is told to stop following it');
     } finally {
       globalThis.document = document;
     }

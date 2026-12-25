@@ -1022,6 +1022,13 @@
       return found && typeof found.startRunTracking === 'function' && typeof found.runFixes === 'function'
         ? found : null;
     }
+    /** Tells the phone to stop following a run; another run's key, or an app without the native piece, does nothing. */
+    function stopPhone(runKey, forget) {
+      var found = plugin || phone();
+      if (found && runKey && typeof found.stopRunTracking === 'function') {
+        found.stopRunTracking({ key: runKey, forget: !!forget }).catch(function () {});
+      }
+    }
     function watch() {
       if (off) {
         return false;
@@ -1087,6 +1094,8 @@
        */
       run: function (runKey, after) {
         if (off) {
+          // The run was started before the GPS was switched off, and the phone may still be following it.
+          stopPhone(runKey, true);
           return 'none';
         }
         plugin = phone();
@@ -1112,12 +1121,13 @@
         }
         return 'phone';
       },
-      /** Ferma il GPS. forget: la corsa e' finita (salvata o buttata), il telefono butta i suoi punti. */
-      stop: function (forget) {
+      /**
+       * Stops the GPS. forget: the run is over (saved or deleted), and the phone throws its points away. runKey: which run,
+       * for a page reopened in pause that never started the phone itself.
+       */
+      stop: function (forget, runKey) {
         unwatch();
-        if (plugin && key && typeof plugin.stopRunTracking === 'function') {
-          plugin.stopRunTracking({ key: key, forget: !!forget }).catch(function () {});
-        }
+        stopPhone(key || runKey, forget);
         phoneOn = false;
         if (timer !== null) {
           root.clearInterval(timer);
@@ -1682,7 +1692,7 @@
 
   /** forget: la corsa e' finita, salvata o buttata, e il telefono butta i suoi punti. */
   function stopWatching(forget) {
-    gps.stop(!!forget);
+    gps.stop(!!forget, forget ? run.key : null);
     watchId = null;
     // Le coordinate se ne vanno con il GPS: la ripresa riparte da un punto nuovo, e il tratto della pausa non si conta.
     track = { anchor: null, jumps: 0 };
