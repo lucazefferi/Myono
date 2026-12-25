@@ -172,7 +172,7 @@ public class UserAccount {
      * che le due pagine scrivono in cima ({@code TheConsentNamesTheTextItWasGivenToTest} le tiene
      * uguali). Chi cambia il testo la alza.
      */
-    public static final String POLICY_VERSION = "1.46";
+    public static final String POLICY_VERSION = "1.47";
 
     /**
      * The set of phone readings the application has (V279): 1 until 09/12, 2 with resting heart rate and HRV. Raise it
@@ -239,6 +239,17 @@ public class UserAccount {
     /** Which set of phone readings the athlete saw when choosing the consents (V279); see {@link #PHONE_READS_NOW}. */
     @Column(name = "phone_reads_seen", nullable = false)
     private short phoneReadsSeen;
+
+    /**
+     * When the athlete let the Myono team study their plans' outcomes without their name (V305, 25/12); null if never given
+     * or switched off. Off until switched on: it is health data (GDPR art. 9).
+     */
+    @Column(name = "research_consent_at")
+    private Instant researchConsentAt;
+
+    /** The last answer to the research question, from the home's pop-up or the switch; null until then (V305). */
+    @Column(name = "research_answered_at")
+    private Instant researchAnsweredAt;
 
     /**
      * The three answers taken before anything is written for this athlete. See {@code AthleteIntake}
@@ -667,6 +678,31 @@ public class UserAccount {
         }
         phoneReadsSeen = PHONE_READS_NOW;
         return true;
+    }
+
+    /** The one pop-up the home holds, phone news first: an athlete past the setup is never asked two things at once. */
+    public enum HomeAsk { NONE, PHONE_READS, RESEARCH }
+
+    /** What the home asks this athlete now (25/12). */
+    public HomeAsk homeAsk() {
+        if (hasNewPhoneReadsToSee()) {
+            return HomeAsk.PHONE_READS;
+        }
+        return onboardingDoneAt != null && researchAnsweredAt == null ? HomeAsk.RESEARCH : HomeAsk.NONE;
+    }
+
+    /** The research answer: yes keeps the first date it was given on, no takes it away. */
+    public void answerResearch(boolean yes, Instant when) {
+        researchAnsweredAt = when;
+        researchConsentAt = !yes ? null : researchConsentAt == null ? when : researchConsentAt;
+    }
+
+    public Instant getResearchConsentAt() {
+        return researchConsentAt;
+    }
+
+    public Instant getResearchAnsweredAt() {
+        return researchAnsweredAt;
     }
 
     /** Opens it again, for an athlete who asks to be walked through a second time. */

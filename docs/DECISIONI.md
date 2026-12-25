@@ -1468,6 +1468,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-25 (6) — «Elimina i dati importati» toglie anche i file .FIT, e le due finestre dicono cosa si cancella e cosa resta
 - 2026-12-25 (7) — «Ricomincia da zero» cancella anche il profilo e riparte dall'onboarding
 - 2026-12-25 (8) — I dodici punti piccoli dell'audit, uno per uno
+- 2026-12-25 (9) — I dati degli atleti entrano nelle analisi del team, solo con un consenso loro; il coach continua a parlare di uno solo
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -6109,7 +6110,8 @@ E il confine, che l'atleta ha posto subito dopo e con l'accento giusto — *"con
 dati generici reperibili online, MAI i dati di altri utenti iscritti all'applicazione, è
 importantissimo"* — è scritto per esteso e senza scorciatoie: *non i tempi di un altro atleta, non una
 media presa su di loro, non «altri utenti come te», non una classifica, **nemmeno in forma anonima,
-nemmeno come numero**.* Dire solo "usa i suoi dati" non sarebbe bastato: una media su altri iscritti
+nemmeno come numero**.* *(Dal 25/12 il divieto resta per il coach, e i dati dei piani di chi lo
+accende entrano nelle analisi del team, che diventano regole scritte: 2026-12-25 (9).)* Dire solo "usa i suoi dati" non sarebbe bastato: una media su altri iscritti
 non è il dato di nessuno in particolare, ed è esattamente la forma in cui il divieto verrebbe
 aggirato senza accorgersene.
 
@@ -65379,3 +65381,39 @@ correggono qui, gli altri stanno in `DA-FARE.md` §131.
   margine è stretto, quindi una riga `refused, past in flight` di un atleta vero vuol dire che va rialzato insieme alle
   connessioni. `APP_REQUEST_BUDGET_REFUSE=false` lo spegne senza un rilascio. **I volti delle persone non occupano posti**: «Seguiti» ne
   chiede fino a trenta insieme, letture brevi, e uno rifiutato restava un'immagine rotta (rilettura dello sviluppatore).
+
+## 2026-12-25 (9) — I dati degli atleti entrano nelle analisi del team, solo con un consenso loro; il coach continua a parlare di uno solo
+
+Davide, 25/12, dopo lo studio dei concorrenti e la domanda su cosa difende Myono: *«Annulliamo la regola e richiediamo
+consenso»*. La regola era quella del 13/09 (2026-09-13 (4)): il coach usa i dati dell'atleta e la conoscenza pubblica, *«MAI i dati
+di altri utenti iscritti all'applicazione»*, nemmeno in forma anonima. Con quella regola Myono non poteva imparare dai suoi piani:
+quale progressione porta davvero a un tempo, quale scheda fa male a chi corre, restavano domande senza risposta, e la risposta è
+proprio quello che un altro non può copiare.
+
+**Cosa cambia, con le due scelte di Davide.** *«Solo le vostre analisi»*: i piani di chi accende il consenso li studia il team,
+senza il nome, per correggere le regole con cui Myono li scrive; quello che ne esce sono regole scritte nelle guide (la corsa, la
+palestra), decise da Davide come sempre, mai un numero preso dagli altri dentro un prompt. **Il coach non cambia**: parla solo
+dell'atleta che ha davanti, e `OnlyThisAthleteReachesTheCoachTest` resta com'è, con il divieto di `JOIN users` nei repository.
+*«Interruttore + pop-up»*: una riga «Aiuta a migliorare i piani» in «I tuoi consensi», spenta finché l'atleta non la accende (sono
+dati sulla salute, art. 9: il consenso è esplicito, separato da quello dell'iscrizione), e una domanda una volta sola sulla Home a
+chi ha chiuso l'ingresso, con «No, grazie» e «Sì, partecipo».
+
+**Come è fatto.** Due colonne su `users` (V305): `research_consent_at`, quando l'ha acceso, vuota se mai acceso o spento, e
+`research_answered_at`, l'ultima risposta, dal pop-up o dall'interruttore; vuota, la Home chiede. Tutte e due restano dopo
+«Ricomincia da zero», come gli altri consensi (`AccountResetRepository.KEPT_COLUMNS`). **Un pop-up alla volta, da una lettura
+sola**: `UserAccount.homeAsk()` dice cosa chiede la Home, prima la novità del telefono e poi questa domanda, e
+`UserService.homeAskOf` sostituisce `hasNewPhoneReadsToSee` - la Home faceva già una lettura dell'account per la novità, e
+la domanda non ne aggiunge una. Il pop-up non si chiude (come quello del 09/12), ma qui la scelta è una e si fa lì: i due
+bottoni mandano `POST /consensi/ricerca` con `da=home` e si torna alla Home. Nella pagina la riga è come quelle delle analisi:
+spenta il tocco apre il pop-up con il testo a cui si dice sì e l'informativa, accesa un modulo vero la spegne; un `acceso` che
+non è `true` o `false` è un 400. Un «sì» ripetuto non sposta la data del primo. **Informativa 1.47**: la finalità nuova nella
+tabella del §4, con la sua base (consenso esplicito, art. 9.2.a) e un paragrafo su chi guarda, come (un codice al posto di nome,
+email e foto), cosa ne esce e cosa succede spegnendo. Il consenso dell'iscrizione non si allarga: questo è un altro, e
+nessuno deve riaccettare l'informativa (§12: *«te lo chiediamo di nuovo invece di darlo per rinnovato»*, ed è quello che fa il
+pop-up).
+
+**Quello che di proposito non c'è ancora.** I dati da studiare: oggi un piano finito o eliminato non lascia scritto com'è
+andato, e l'esito del piano è il primo lavoro (DA-FARE §134, parte A); le analisi con Davide sono la parte C. **Chi scrive la
+prima query delle analisi la filtra su `research_consent_at IS NOT NULL`**, e non la mette mai dove arriva il coach. Il pop-up
+lo vede anche chi si iscrive da oggi, alla prima Home dopo l'ingresso: un passo in più nell'ingresso, che è già lungo, non
+valeva la stessa domanda.

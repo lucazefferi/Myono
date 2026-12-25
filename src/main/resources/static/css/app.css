@@ -12326,7 +12326,10 @@ body.is-dragging-session * {
 
 /* The news of a new phone reading on the home (09/12): a pop-up that opens by itself and does not close. With the script it
    waits to be modal, so it never shows for a frame in the page. */
+/* The title takes the focus when the pop-up opens (25/12): otherwise the first link or button wears the focus ring from the
+   start, and on the research question that was «Leggi l'informativa». */
 .phone-news-h { margin: 0 0 8px; font-size: 20px; line-height: 1.25; }
+.phone-news-h:focus { outline: none; }
 .phone-news-p { margin: 0 0 16px; font-size: 15px; line-height: 1.5; }
 .phone-news .btn-block { margin: 8px 0 8px; }
 @media (scripting: enabled) {

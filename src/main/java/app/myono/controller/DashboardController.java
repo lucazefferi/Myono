@@ -347,8 +347,11 @@ public class DashboardController {
         model.addAttribute("reportNotice", welcomeCard == null && medicalReports != null
                 && medicalReports.noticeDue(user.id()));
         model.addAttribute("planNudge", welcomeCard == null && planNudge.showsFor(user.id(), athlete.now()));
-        boolean phoneReadsNews = users.hasNewPhoneReadsToSee(user.id());
+        // One pop-up at a time, from one read of the account: the new phone reading, then the research question (25/12).
+        app.myono.model.UserAccount.HomeAsk homeAsk = users.homeAskOf(user.id());
+        boolean phoneReadsNews = homeAsk == app.myono.model.UserAccount.HomeAsk.PHONE_READS;
         model.addAttribute("phoneReadsNews", phoneReadsNews);
+        model.addAttribute("researchAsk", homeAsk == app.myono.model.UserAccount.HomeAsk.RESEARCH);
         if (phoneReadsNews) {
             model.addAttribute("phoneNewsStore", NativeAppAdvice.storeOf(request.getHeader("User-Agent")));
         }

@@ -270,7 +270,10 @@ In home le proposte stanno nella carta «Myono propone» della sezione «Oggi»;
 suo.
 **E una novità che va scelta per forza è un pop-up che non si chiude** (09/12, la lettura del battito): `confirm-dialog` con
 `data-sheet-autoopen` e `data-sheet-locked` (Escape fermato in `app.js`, e se Chrome lo chiude lo stesso si riapre), senza X, con un comando solo verso la pagina dove si
-sceglie, che la chiude quando si apre (un «Fatto» in fondo non si vedeva, 09/12). Una novità che si può rimandare resta una carta sotto «Oggi», come i referti.
+sceglie, che la chiude quando si apre (un «Fatto» in fondo non si vedeva, 09/12). **Quando la scelta è un sì o un no, si risponde
+lì** (25/12, il consenso alle analisi): i due bottoni nel pop-up, un modulo solo. **E la Home ne apre uno alla volta**, da
+`UserAccount.homeAsk()`: un pop-up nuovo che si apre da solo entra lì, in fila, non con un `th:if` suo accanto agli altri. Una
+novità che si può rimandare resta una carta sotto «Oggi», come i referti.
 **E le notifiche fra atleti stanno nella fiamma in alto a destra** (14/12, Luca: *«icona fiamma […] che racchiude le
 notifiche»*): un tipo nuovo (un commento, un invito) è una riga di «Notifiche» (`NoticeRepository`, `notices/index`) e un numero
 nel fumetto, non un segno rosso suo su un'icona della barra; e se suona sul telefono passa da `SocialPush` con un `PushTap` suo.

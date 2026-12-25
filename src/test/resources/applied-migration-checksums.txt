@@ -305,3 +305,4 @@ V301__the_schedule_remembers_one_arm_or_one_leg.sql 1604926058
 V302__an_exercise_has_its_variants.sql -1244604384
 V303__the_silhouette_remembers_its_drawing.sql -589657786
 V304__a_reset_leaves_its_time.sql 1246102922
+V305__the_research_consent.sql 1709033456

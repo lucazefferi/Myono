@@ -68,7 +68,8 @@ public class ConsentsController {
      *
      * <p>{@code ?consenso=passi} la disegna con il pop-up di quella lettura aperto: è dove porta l'interruttore di una
      * lettura mai concessa senza script (25/10); con lo script il tocco lo apre sulla pagina. Così anche {@code analisi} e
-     * {@code referti} senza consenso (29/11). Una parola che non è un consenso mai dato non apre niente.
+     * {@code referti} senza consenso (29/11), e {@code ricerca} spenta (25/12). Una parola che non è un consenso mai dato non
+     * apre niente.
      */
     @GetMapping("/consensi")
     public String page(@RequestParam(value = "consenso", required = false) String asking, Model model) {
@@ -116,6 +117,25 @@ public class ConsentsController {
         putRows(userId, model);
         model.addAttribute("changed", read);
         return "user/consents :: phone";
+    }
+
+    /**
+     * The research consent (25/12): {@code acceso=true} lets the Myono team study the athlete's plans without their name,
+     * {@code false} takes it back. From the home's pop-up ({@code da=home}) the answer goes back to the home; from the switch,
+     * to the row. Anything but {@code true} or {@code false} is a 400.
+     */
+    @PostMapping("/consensi/ricerca")
+    public String research(@RequestParam("acceso") String on, @RequestParam(value = "da", required = false) String from,
+            RedirectAttributes redirect) {
+        if (!"true".equals(on) && !"false".equals(on)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+        users.answerResearch(currentUser.get().id(), Boolean.parseBoolean(on));
+        if ("home".equals(from)) {
+            return "redirect:/dashboard";
+        }
+        redirect.addFlashAttribute("researchChanged", Boolean.TRUE);
+        return "redirect:/consensi#consensi-ricerca";
     }
 
     /**

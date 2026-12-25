@@ -56,6 +56,7 @@ class TheConsentsPageTest {
 
     private static final Instant GIVEN = Instant.parse("2026-10-17T09:00:00Z");
     private static final Instant OFF = Instant.parse("2026-10-22T18:00:00Z");
+    private static final Instant RESEARCH_GIVEN = Instant.parse("2026-12-25T09:00:00Z");
 
     private static List<ConsentRow> rows() {
         return List.of(new ConsentRow(PhoneRead.STEPS, ConsentRow.State.OFF, OFF),
@@ -295,6 +296,77 @@ class TheConsentsPageTest {
                 .doesNotContain("/ritira").doesNotContain("icon-trash").doesNotContain("data-confirm=")
                 .contains("Analisi e referti").contains("quelli salvati restano, e li elimini dalle loro pagine");
         assertThat(both.split("class=\"record-tile body-row consent-row\"", -1)).as("due righe, due interruttori").hasSize(3);
+    }
+
+    /**
+     * The research consent (25/12): off until switched on, the never-given switch opens its pop-up like the others, the
+     * given one is a real form that switches it off; the home's answer goes back to the home.
+     */
+    @Test
+    @DisplayName("il consenso alle analisi: in «I tuoi consensi» la riga: spenta apre il pop-up, accesa è un modulo che spegne")
+    void theConsentsPageHasTheSwitch() {
+        String never = researchPage(null, null);
+        String row = researchRow(never);
+        assertThat(row).contains("Aiuta a migliorare i piani").contains("Non ancora concesso: tocca per accenderlo")
+                .containsPattern("<a class=\"consent-switch\"\\s+role=\"switch\"\\s+aria-checked=\"false\"\\s+"
+                        + "href=\"/consensi\\?consenso=ricerca#consenso-chiedi-ricerca\"\\s+data-consent-first\\s+"
+                        + "data-consent-dialog=\"consenso-chiedi-ricerca\"");
+        String dialog = never.substring(never.indexOf("id=\"consenso-chiedi-ricerca\""));
+        dialog = dialog.substring(0, dialog.indexOf("</dialog>"));
+        assertThat(dialog).contains("action=\"/consensi/ricerca\"").contains("name=\"acceso\" value=\"true\"")
+                .contains("href=\"/privacy-policy\"").contains("data-consent-first-cancel").doesNotContain("open=");
+        assertThat(researchSection(never)).contains("Il coach continua a parlare solo di te");
+
+        String on = researchPage(RESEARCH_GIVEN, RESEARCH_GIVEN);
+        assertThat(researchRow(on)).contains("Concesso il 25/12/2026")
+                .containsPattern("action=\"/consensi/ricerca\"[\\s\\S]*?name=\"acceso\" value=\"false\"[\\s\\S]*?aria-checked=\"true\"");
+        assertThat(researchSection(on)).as("acceso, niente pop-up").doesNotContain("consenso-chiedi-ricerca");
+
+        assertThat(researchRow(researchPage(null, RESEARCH_GIVEN))).as("detto no").contains("Spento il 25/12/2026").contains("data-consent-first");
+    }
+
+    @Test
+    @DisplayName("il controller: sì e no si scrivono, dalla Home si torna alla Home, un acceso che non è vero o falso è 400")
+    void theControllerWritesTheAnswer() {
+        var users = mock(UserService.class);
+        var current = mock(CurrentUserProvider.class);
+        UUID athlete = UUID.randomUUID();
+        when(current.get()).thenReturn(new CurrentUser(athlete, "a@example.com", "A", app.myono.model.Role.USER));
+        var controller = new ConsentsController(mock(HealthConsentService.class), users, current, mock(app.myono.service.LabService.class));
+
+        assertThatThrownBy(() -> controller.research("forse", null, new RedirectAttributesModelMap()))
+                .isInstanceOf(ResponseStatusException.class);
+        verify(users, never()).answerResearch(any(), anyBoolean());
+
+        assertThat(controller.research("true", "home", new RedirectAttributesModelMap())).isEqualTo("redirect:/dashboard");
+        verify(users).answerResearch(athlete, true);
+        var redirect = new RedirectAttributesModelMap();
+        assertThat(controller.research("false", null, redirect)).isEqualTo("redirect:/consensi#consensi-ricerca");
+        verify(users).answerResearch(athlete, false);
+        assertThat(redirect.getFlashAttributes().get("researchChanged")).isEqualTo(Boolean.TRUE);
+        assertThat(controller.research("false", "altrove", new RedirectAttributesModelMap()))
+                .as("un'origine sconosciuta torna ai consensi").isEqualTo("redirect:/consensi#consensi-ricerca");
+    }
+
+    private static String researchPage(Instant consentAt, Instant answeredAt) {
+        return render("user/consents", Set.of("main"), model -> {
+            model.setVariable("rows", List.of());
+            model.setVariable("back", "/connections#salute");
+            model.setVariable("account", new UserService.AccountConsent(GIVEN, "1.47", consentAt, answeredAt));
+            model.setVariable("policyVersion", "1.47");
+            model.setVariable("nativeApp", false);
+            model.setVariable("when", new AthleteTimeFormat(ZoneId.of("Europe/Rome"), Locale.ITALIAN));
+        });
+    }
+
+    private static String researchSection(String html) {
+        String section = html.substring(html.indexOf("id=\"consensi-ricerca\""));
+        return section.substring(0, section.indexOf("</section>"));
+    }
+
+    private static String researchRow(String html) {
+        String row = html.substring(html.indexOf("id=\"consenso-ricerca\""));
+        return row.substring(0, row.indexOf("</li>"));
     }
 
     private static String section(String html) {
