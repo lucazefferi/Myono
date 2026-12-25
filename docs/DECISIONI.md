@@ -65333,3 +65333,7 @@ correggono qui, gli altri stanno in `DA-FARE.md` §131.
 - **«Esci» a sessione scaduta** toglie il telefono dalle notifiche. La regola del 27/11 lo toglieva solo se era di chi esce: a
   sessione finita non c'era nessuno, e il telefono continuava a ricevere i messaggi del coach. Ora basta il codice del telefono,
   che conosce solo lui; senza il gettone CSRF non si tocca niente.
+- **La foto del profilo** (`/profile/photo`) ha un indirizzo uguale per tutti, e il browser la mostrava per un'ora senza chiedere:
+  dopo un'uscita l'atleta dopo vedeva la faccia di quello prima. Ora la tiene ma chiede ogni volta, e senza cambi il server
+  risponde 304, senza la foto. Le facce delle altre persone restano com'erano: il loro indirizzo ha il codice della persona e la
+  data della foto, e richiederle a ogni feed sarebbero dodici richieste in più.
