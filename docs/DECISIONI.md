@@ -65327,3 +65327,6 @@ correggono qui, gli altri stanno in `DA-FARE.md` §131.
   note di un atleta sospeso andavano al fornitore. Chi riapre l'account le trova riscritte dopo: nessuno viene segnato come fatto.
 - **«Indietro» resta dentro Myono.** Una pagina aperta con un indirizzo come `//altro-sito/x` finiva nella pila di `indietro.js`,
   e da lì il bottone portava fuori. `chiave()`, da cui passa ogni indirizzo della pila, tiene una barra sola.
+- **I flame oltre i 120 tocchi all'ora.** La risposta «troppi tocchi» portava il conto dell'allenamento chiesto senza guardare
+  se era della persona nella pagina: bastava passare il limite per leggere quelli di chiunque. Ora lì si risponde 404. La
+  lettura degli elenchi non cambia.

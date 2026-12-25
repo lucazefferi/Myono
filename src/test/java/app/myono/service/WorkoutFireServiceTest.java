@@ -17,6 +17,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import app.myono.dto.Person;
+import app.myono.dto.WorkoutFires;
 import app.myono.event.FlameGiven;
 import app.myono.repository.WorkoutFireRepository;
 import app.myono.service.WorkoutFireService.Tapped;
@@ -85,10 +86,21 @@ class WorkoutFireServiceTest {
     void tooMany() {
         Person marco = person(true, false);
         when(limits.tryConsumeFor(eq(viewer), any(), anyLong(), any(Duration.class))).thenReturn(false);
+        when(repository.isOf(marco.id(), run)).thenReturn(true);
 
         assertThat(service.tap(viewer, marco, run).tapped()).isEqualTo(Tapped.TOO_MANY);
         verify(repository, never()).give(any(), any(), any());
         verify(repository, never()).take(any(), any(), any());
         verify(events, never()).publishEvent(any(Object.class));
+    }
+
+    @Test
+    @DisplayName("oltre i tocchi dell'ora l'allenamento di un altro resta «non trovato», e i suoi flame non si leggono")
+    void tooManyOnAStrangersWorkout() {
+        Person marco = person(true, false);
+        when(limits.tryConsumeFor(eq(viewer), any(), anyLong(), any(Duration.class))).thenReturn(false);
+
+        assertThat(service.tap(viewer, marco, run)).isEqualTo(new WorkoutFireService.Tap(Tapped.NOT_THERE, WorkoutFires.NONE));
+        verify(repository, never()).of(any(), any());
     }
 }
