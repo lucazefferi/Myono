@@ -33,7 +33,7 @@ import app.myono.view.TemplatePages;
  */
 class TheProfileRecapRendersTest {
 
-    private static final HeartPreview HEART = HeartPreview.of(List.of(0, 60, 120), List.of(140.0, 160.0, 150.0));
+    private static final HeartPreview HEART = HeartPreview.of(app.myono.HeartSlices.of(List.of(0, 60, 120), List.of(140.0, 160.0, 150.0)));
 
     private static Person marco(boolean iFollow) {
         return new Person(UUID.randomUUID(), "0123456789ab", "Marco Rossi", iFollow, true, false, null, null, 12);

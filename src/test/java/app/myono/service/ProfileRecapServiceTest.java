@@ -17,6 +17,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import app.myono.dto.HeartPreview.Slice;
 import app.myono.dto.ActivitySummary;
 import app.myono.dto.AthleteDiscipline;
 import app.myono.dto.AthleteProfile;
@@ -25,7 +26,6 @@ import app.myono.dto.ProfileRecap;
 import app.myono.model.SportType;
 import app.myono.repository.ActivityQueryRepository;
 import app.myono.repository.TelemetryQueryRepository;
-import app.myono.repository.TelemetryQueryRepository.Sample;
 import app.myono.repository.UserDisciplineRepository;
 
 /**
@@ -85,9 +85,9 @@ class ProfileRecapServiceTest {
             rows.add(run("2026-12-1" + (i % 3) + "T07:10:00Z"));
         }
         when(activities.findNewestPage(marco, 0, ProfileRecap.SHOWN + 1)).thenReturn(rows);
-        when(telemetry.heartRatesOf(eq(marco), any())).thenReturn(Map.of(
-                rows.get(0).id(), List.of(new Sample(0, 140.0), new Sample(60, 150.0), new Sample(120, 160.0)),
-                rows.get(1).id(), List.of(new Sample(0, 150.0))));
+        when(telemetry.heartSlicesOf(eq(marco), any())).thenReturn(Map.of(
+                rows.get(0).id(), List.of(new Slice(1, 0, 140), new Slice(1, 60, 150), new Slice(1, 120, 160)),
+                rows.get(1).id(), List.of(new Slice(1, 0, 150))));
 
         ProfileRecap recap = recaps.recap(viewer, marco(true, false));
         assertThat(recaps.recap(viewer, marco(false, false)).visible())

@@ -4,9 +4,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import app.myono.DatabaseIntegrationTestBase;
 import app.myono.RequiresDocker;
+import app.myono.HeartSlices;
+import app.myono.dto.HeartPreview;
+import app.myono.dto.HeartPreview.Slice;
 import app.myono.model.TelemetryMetric;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -98,11 +106,51 @@ class TheTelemetryReadsAsItWasRecordedIT extends DatabaseIntegrationTestBase {
         UUID theirs = activity(stranger);
         reading(theirs, stranger, 0, 150);
 
-        var read = telemetry.heartRatesOf(athlete, java.util.List.of(first, second, theirs));
+        var read = telemetry.heartSlicesOf(athlete, java.util.List.of(first, second, theirs));
 
         assertThat(read).containsOnlyKeys(first, second);
-        assertThat(read.get(first)).containsExactly(new TelemetryQueryRepository.Sample(0, 120.0),
-                new TelemetryQueryRepository.Sample(60, 140.0));
-        assertThat(read.get(second)).containsExactly(new TelemetryQueryRepository.Sample(0, 100.0));
+        assertThat(read.get(first)).containsExactly(new Slice(1, 0, 120), new Slice(1, 60, 140));
+        assertThat(read.get(second)).containsExactly(new Slice(1, 0, 100));
+    }
+
+    /**
+     * The database averages the slices since 25/12, and the line is the one Java drew from every reading: irregular readings
+     * with gaps and fractions of a second, readings all in one second, and two readings only.
+     */
+    @Test
+    @DisplayName("la linea del battito contata dal database è quella che Java contava da tutte le letture")
+    void theLineIsTheSame() {
+        UUID athlete = app.myono.ItUsers.insert(jdbc, "stessa-linea");
+        Random random = new Random(25);
+        Map<UUID, List<Slice>> expected = new HashMap<>();
+        for (int workout = 0; workout < 12; workout++) {
+            UUID activity = activity(athlete);
+            List<Long> millis = new ArrayList<>();
+            List<Double> bpm = new ArrayList<>();
+            int readings = workout == 0 ? 2 : workout == 1 ? 5 : 40 + random.nextInt(400);
+            long at = random.nextInt(5_000);
+            for (int i = 0; i < readings; i++) {
+                int hr = 80 + random.nextInt(110);
+                jdbc.update("INSERT INTO telemetry_samples (time, activity_id, user_id, hr) VALUES (?, ?, ?, ?)",
+                        Timestamp.from(START.plusMillis(at)), activity, athlete, hr);
+                millis.add(at);
+                bpm.add((double) hr);
+                at += workout == 1 ? 50 : random.nextInt(40) == 0 ? 600_000 : 700 + random.nextInt(9_000);
+            }
+            // As the statement rounds them: to the nearest second, halves away from zero.
+            List<Integer> offsets = millis.stream().map(m -> (int) Math.round((m - millis.getFirst()) / 1000.0)).toList();
+            expected.put(activity, HeartSlices.of(offsets, bpm));
+        }
+
+        Map<UUID, List<Slice>> read = telemetry.heartSlicesOf(athlete, expected.keySet());
+
+        assertThat(read).containsOnlyKeys(expected.keySet());
+        expected.forEach((activity, slices) -> {
+            assertThat(read.get(activity)).usingRecursiveComparison().withComparatorForType(
+                    (a, b) -> Math.abs(a - b) < 1e-9 ? 0 : Double.compare(a, b), Double.class).isEqualTo(slices);
+            assertThat(HeartPreview.of(read.get(activity))).isEqualTo(HeartPreview.of(slices));
+        });
+        assertThat(read.values()).as("two readings, and five in one second, are not a line")
+                .filteredOn(slices -> HeartPreview.of(slices) == null).hasSize(2);
     }
 }

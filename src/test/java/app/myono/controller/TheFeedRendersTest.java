@@ -88,7 +88,7 @@ class TheFeedRendersTest {
     @Test
     @DisplayName("la carta nera: i km grandi, la linea del battito, tempo sotto, e niente foto")
     void theCardHasTheHeartLine() {
-        HeartPreview heart = HeartPreview.of(List.of(0, 600, 1200, 1800), List.of(110.0, 150.0, 156.0, 152.0));
+        HeartPreview heart = HeartPreview.of(app.myono.HeartSlices.of(List.of(0, 600, 1200, 1800), List.of(110.0, 150.0, 156.0, 152.0)));
         LastSessionCard withHeart = new LastSessionCard(run().activity(), null, null, null, null, null, heart);
         Post post = new Post(person("dddddddddddd", "Roberto Vignoli", true), withHeart,
                 new WorkoutFires(1, true, List.of()), "run", "a", TODAY);

@@ -65359,3 +65359,9 @@ correggono qui, gli altri stanno in `DA-FARE.md` §131.
   niente per i testi già scritti. **Resta fuori** quello che è già finito in una nota: non si distingue dalle altre, si vede in
   «Le tue note» e si cancella da lì. E un referto cancellato da solo, con il consenso acceso, lascia ancora le risposte che ne
   parlano.
+- **La linea del battito** di Home, feed e profilo ha trenta punti (2026-12-20 (1)), ma per contarli si portavano in Java tutte le
+  letture di ogni allenamento: decine di migliaia a pagina. Ora le medie le fa il database (`heartSlicesOf`) e tornano al più
+  trenta righe per allenamento. La linea è la stessa: la prova la confronta con il conto di prima su serie irregolari, con buchi
+  e con due letture. Il database legge ancora tutte le righe: quello che se ne va è il trasporto e la memoria. Scartato salvare i
+  punti pronti: ogni cancellazione, fusione e ripristino avrebbe dovuto rifarli, e uno dimenticato mostrerebbe un battito
+  cancellato. Scartato per ora leggere solo fra inizio e fine dell'allenamento: l'inizio si può correggere senza spostare le letture.

@@ -378,16 +378,14 @@ public class LastSessionsService {
         if (moving.isEmpty()) {
             return;
         }
-        Map<UUID, List<app.myono.repository.TelemetryQueryRepository.Sample>> read = telemetry.heartRatesOf(userId, moving);
+        Map<UUID, List<app.myono.dto.HeartPreview.Slice>> read = telemetry.heartSlicesOf(userId, moving);
         if (read.isEmpty()) {
             return;
         }
         byDay.replaceAll((day, cards) -> cards.stream()
                 .map(card -> {
-                    var samples = read.get(card.activity().id());
-                    return samples == null ? card : card.withHeart(app.myono.dto.HeartPreview.of(
-                            samples.stream().map(app.myono.repository.TelemetryQueryRepository.Sample::offsetSeconds).toList(),
-                            samples.stream().map(app.myono.repository.TelemetryQueryRepository.Sample::value).toList()));
+                    var slices = read.get(card.activity().id());
+                    return slices == null ? card : card.withHeart(app.myono.dto.HeartPreview.of(slices));
                 })
                 .collect(java.util.stream.Collectors.toCollection(ArrayList::new)));
     }

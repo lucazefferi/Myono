@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import app.myono.dto.HeartPreview;
 import app.myono.model.TelemetryMetric;
 
 /**
@@ -67,23 +68,36 @@ public class TelemetryQueryRepository {
     }
 
     /**
-     * The heart-rate readings of several workouts in one read (13/12, the preview on the home's card): readings only, with
-     * each workout's seconds counted from its first reading, in order. One statement for the card, never one per block.
+     * The heart rate of several workouts for their small line, in one read: each workout's time, from its first reading to its
+     * last, in {@link HeartPreview#POINTS} equal slices, and per slice the readings, their mean second and their mean rate. A
+     * slice without readings is not there. Averaged here since 25/12: a page of the feed carried tens of thousands of readings
+     * to draw thirty points each.
      */
-    public java.util.Map<UUID, List<Sample>> heartRatesOf(UUID userId, java.util.Collection<UUID> activityIds) {
-        java.util.Map<UUID, List<Sample>> out = new java.util.HashMap<>();
+    public java.util.Map<UUID, List<HeartPreview.Slice>> heartSlicesOf(UUID userId, java.util.Collection<UUID> activityIds) {
+        java.util.Map<UUID, List<HeartPreview.Slice>> out = new java.util.HashMap<>();
         if (activityIds == null || activityIds.isEmpty()) {
             return out;
         }
+        int points = HeartPreview.POINTS;
         jdbc.query("""
-                SELECT activity_id, EXTRACT(EPOCH FROM (time - MIN(time) OVER (PARTITION BY activity_id)))::int AS offset_s, hr
-                FROM telemetry_samples
-                WHERE user_id = ? AND activity_id = ANY(CAST(? AS uuid[])) AND hr IS NOT NULL
-                ORDER BY activity_id, time
+                WITH readings AS (
+                    SELECT activity_id, hr, EXTRACT(EPOCH FROM (time - MIN(time) OVER workout))::int AS second,
+                           EXTRACT(EPOCH FROM (MAX(time) OVER workout - MIN(time) OVER workout))::int AS span
+                    FROM telemetry_samples
+                    WHERE user_id = ? AND activity_id = ANY(CAST(? AS uuid[])) AND hr IS NOT NULL
+                    WINDOW workout AS (PARTITION BY activity_id)),
+                sliced AS (
+                    SELECT activity_id, hr, second,
+                           CASE WHEN span = 0 THEN 0 ELSE LEAST(? - 1, FLOOR(second::float8 / span * ?))::int END AS slice
+                    FROM readings)
+                SELECT activity_id, COUNT(*) AS readings, AVG(second)::float8 AS seconds, AVG(hr)::float8 AS bpm
+                FROM sliced
+                GROUP BY activity_id, slice
+                ORDER BY activity_id, slice
                 """, rs -> {
-            out.computeIfAbsent(rs.getObject("activity_id", UUID.class), id -> new ArrayList<>())
-                    .add(new Sample(rs.getInt("offset_s"), rs.getDouble("hr")));
-        }, userId, SqlArrays.uuids(activityIds));
+            out.computeIfAbsent(rs.getObject("activity_id", UUID.class), id -> new ArrayList<>()).add(
+                    new HeartPreview.Slice(rs.getInt("readings"), rs.getDouble("seconds"), rs.getDouble("bpm")));
+        }, userId, SqlArrays.uuids(activityIds), points, points);
         return out;
     }
 
