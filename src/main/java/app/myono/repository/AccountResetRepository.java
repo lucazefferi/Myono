@@ -6,7 +6,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 /**
- * Erases everything one athlete has recorded, leaving the account standing.
+ * Takes one athlete back to the day they signed up: everything recorded goes, and so does the profile; the account stays.
  *
  * <p>Deliberately not {@code deleteAll()} on ten Spring Data repositories. This is a destructive
  * operation whose whole value is that it misses nothing, and ten calls in ten places is ten chances
@@ -27,11 +27,12 @@ import org.springframework.stereotype.Repository;
  *       clearing it would hand the athlete a fresh twenty-five interactions on demand — a reset
  *       button that is also a way around the limit. The ledger is a record of what was billed, not
  *       of what the athlete did, and a bill does not stop existing because the training was erased.
- *   <li><b>{@code user_photos}</b>, {@code user_goals}, {@code user_disciplines} and the profile
- *       itself. These are who the athlete is and what they are training for, not what they have
- *       done. Somebody starting their season again wants an empty history, not to re-enter their
- *       height.
+ *   <li><b>the account itself</b>: how the athlete signs in, their plan, what they agreed to, the language and the look,
+ *       and the people they follow or have blocked ({@link #KEPT_COLUMNS}).
  * </ul>
+ *
+ * <p>Until 25/12 the profile, the photo, the goals and the disciplines stayed too; since then starting over begins from
+ * the onboarding, so what the onboarding asks is erased with the rest.
  */
 @Repository
 public class AccountResetRepository {
@@ -188,7 +189,49 @@ public class AccountResetRepository {
         // non chi e' l'atleta, e "ricomincia da capo" non puo' lasciare in piedi il calendario di
         // una stagione che non esiste piu'.
         "athlete_events",
+        // Who the athlete is and what they train for: asked again by the onboarding (25/12).
+        "athlete_week_days",
+        "athlete_weeks",
+        "user_goals",
+        "user_disciplines",
+        "user_photos",
     };
+
+    /** The columns of {@code users} that go back to the value of a new account, which is each column's own default. */
+    private static final String[] PROFILE_COLUMNS = {
+        "birth_date", "sex", "height_cm", "weight_kg", "target_weight_kg", "waist_cm", "neck_cm", "hip_cm", "max_hr",
+        "lifestyle", "athlete_type", "training_place", "target_kcal", "target_protein_g", "target_carbs_g", "target_fat_g",
+        "intake_intent", "intake_limitations", "intake_diet_conditions", "intake_no_diet_conditions", "intake_updated_at",
+        "separate_run_and_gym", "alike_days_apart", "alike_asks", "never_train_days", "weight_reminder_days_mask",
+        "coach_tone", "nutrition_tone",
+        // Null opens the onboarding, asks for the phone's consents again and shows the home's welcome card.
+        "onboarding_done_at", "phone_reads_chosen_at", "phone_reads_seen", "welcome_done_at",
+    };
+
+    /**
+     * The columns of {@code users} a reset leaves alone, for the test that compares both lists with the schema: a column
+     * added next year must be put in one of the two.
+     */
+    public static final java.util.List<String> KEPT_COLUMNS = java.util.List.of(
+            // How the athlete signs in, and the name and address the others know them by.
+            "id", "email", "password_hash", "role", "display_name", "profile_code", "created_at", "updated_at",
+            // What they agreed to.
+            "health_consent_at", "consented_policy_version", "tester_terms_accepted_at", "tester_terms_version",
+            // The plan, the trial and the coach's allowance: a reset must not buy them again.
+            "account_status", "plan", "plan_since", "plan_anchor", "trial_ends_at", "trial_owed", "admin_lives_plan",
+            "ai_allowance_from", "ai_allowance_until", "plan_nudge_tapped_at",
+            // Language, look and phone.
+            "preferred_language", "preferred_theme", "preferred_accent", "preferred_style", "anatomical_figure",
+            "time_zone", "coach_push",
+            // Who sees the workouts, and the notices already read.
+            "workouts_hidden", "followers_seen_at", "notices_seen_at", "report_notice_at", "welcome_was_member",
+            // Work done once per account on notes that are gone, and when the app was last open.
+            "notes_tidied_at", "notes_to_you_at", "last_seen_at", "last_seen_on");
+
+    /** The profile columns a reset clears, for the same test. */
+    public static java.util.List<String> clearedColumns() {
+        return java.util.List.of(PROFILE_COLUMNS);
+    }
 
     /**
      * The list, for the test that checks it against the schema.
@@ -239,7 +282,7 @@ public class AccountResetRepository {
     }
 
     /**
-     * Deletes this athlete's recorded data.
+     * Deletes this athlete's data and takes the profile back to a new account's.
      *
      * <p>Every statement filters on the user id and nothing else is ever interpolated — the table
      * names come from the constant above, never from a caller.
@@ -252,6 +295,8 @@ public class AccountResetRepository {
         for (String table : TABLES) {
             removed += jdbc.update("DELETE FROM " + table + " WHERE user_id = ?", userId);
         }
+        jdbc.update("UPDATE users SET " + String.join(" = DEFAULT, ", PROFILE_COLUMNS)
+                + " = DEFAULT, updated_at = now() WHERE id = ?", userId);
         return removed;
     }
 }

@@ -28,6 +28,8 @@
           prima settimana proposta dal coach, dove c'era il passo che la chiedeva: andata con la settimana (L7).
         */-->
         <div class="step-heading onboarding-welcome-head">
+            <!--/* Chi arriva da «Ricomincia da zero» (25/12): la conferma, in cima alla prima pagina. */-->
+            <div class="alert alert-success" role="status" th:if="${successKey}" th:text="#{${successKey}}">Erased.</div>
             <p class="onboarding-caption"
                th:with="first=#{'onboarding.' + ${requiredSteps[0]} + '.tab'},
                         second=#{'onboarding.' + ${requiredSteps[1]} + '.tab'}"

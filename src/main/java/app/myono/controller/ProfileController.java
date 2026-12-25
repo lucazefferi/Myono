@@ -456,14 +456,15 @@ public class ProfileController {
      * <p>A redirect either way (taglio 9, D3, 27/09). A refusal rendered the page from the POST with its
      * sentence inside a closed fold at the bottom of a page that stood at the top: the refusal of an
      * irreversible action could not be seen at all, and whoever tried again spent the five attempts of
-     * the minute. Now it goes back to its sheet, opened by the server, with the sentence in view. And success
-     * lands at the top, without the anchor that took it to the bottom of the page while «I tuoi dati
-     * sono stati azzerati» stood at the top: half of what the page draws has just gone, and the honest
-     * way to show it is the page again, from the sentence that says so.
+     * the minute. Now it goes back to its sheet, opened by the server, with the sentence in view.
+     *
+     * <p>Success lands on the first page of the onboarding (25/12). This session forgets that the setup was over, and the
+     * other sessions end: they remembered it too, and would have gone on inside an account with no profile.
      */
     @PostMapping("/profile/reset")
     public String resetData(
             @RequestParam String password,
+            HttpServletRequest request,
             RedirectAttributes redirectAttributes) {
 
         CurrentUser user = currentUserProvider.get();
@@ -475,8 +476,10 @@ public class ProfileController {
             return "redirect:/profile?ricomincia=true#ricomincia";
         }
 
+        sessionTerminator.endOtherSessionsKeepingPhones(request);
+        OnboardingGate.askAgain(request.getSession());
         redirectAttributes.addFlashAttribute("successKey", "reset.done");
-        return "redirect:/profile";
+        return "redirect:/welcome";
     }
 
     /** @return the message key of the first problem found, or {@code null} when the form is fine */

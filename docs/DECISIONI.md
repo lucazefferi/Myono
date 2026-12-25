@@ -1466,6 +1466,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-25 (4) — I fogli di stile viaggiano senza i commenti: app.css scende da 401 a 111 KB
 - 2026-12-25 (5) — I tre giri che chiamano il modello hanno i loro thread: un modello lento non ferma più le importazioni
 - 2026-12-25 (6) — «Elimina i dati importati» toglie anche i file .FIT, e le due finestre dicono cosa si cancella e cosa resta
+- 2026-12-25 (7) — «Ricomincia da zero» cancella anche il profilo e riparte dall'onboarding
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -65286,3 +65287,31 @@ tiene una copia, e porta a «Ricomincia da zero» chi vuole togliere anche il re
 
 **Prove.** `ErasingTheImportsLeavesOnlyWhatIsOursIT`, `SomethingToEraseIT`, `TheResetSaysWhatItErasesTest`; le finestre guardate in
 Bento e in Vetro, a 402 e a 360.
+
+## 2026-12-25 (7) — «Ricomincia da zero» cancella anche il profilo e riparte dall'onboarding
+
+**Chiesto da Luca**, il 25/12: *«ti direi ricomincia tutto da zero ripartendo dall'onboarding»*. Fino a ieri il bottone era una via
+di mezzo: toglieva quello che l'atleta aveva registrato e teneva dati fisici, obiettivi, discipline e foto. Il nome prometteva di
+più. Questa voce supera quello che la (6) dice di «Ricomincia da zero».
+
+**Tre bottoni, un compito ciascuno.** «Elimina i dati importati», solo in Sincronizzazioni: via quello che è venuto da fuori.
+«Ricomincia da zero», nel profilo: via tutto, e si torna alle prime domande. «Elimina l'account»: via tutto, e non si entra più.
+Il primo non si toglie: chi ha importato i dati di un altro orologio non deve perdere pasti e schede, e chi ritira il consenso
+deve poterli cancellare da soli.
+
+**Cosa se ne va in più**: data di nascita, sesso, misure, bersagli dei pasti, limiti e condizioni detti al coach, tono del coach,
+promemoria del peso, obiettivi, discipline, settimane riorganizzate, foto.
+
+**Cosa resta, e perché.**
+- Email, password, nome: altrimenti è «Elimina l'account».
+- Piano, prova e consumi del coach: o il bottone ridarebbe il coach gratis.
+- L'accordo del test: è la prova che è stato accettato.
+- Chi si segue e chi si è bloccato: sono legami con altre persone, e chi è bloccato resta bloccato.
+- Lingua, aspetto, notifiche, e le letture del telefono spente: chi le aveva spente non deve ritrovarle accese.
+
+**Come.** `AccountResetRepository` ha due elenchi delle colonne di `users`, quelle che tornano al valore di un account nuovo e
+quelle che restano; una colonna nuova va messa in uno dei due, o `TheResetKeepsWhatItPromisesIT` è rossa. La sessione ricordava
+l'onboarding finito: ora se lo dimentica, e le altre sessioni si chiudono. I telefoni delle notifiche restano registrati.
+
+**Prove.** `TheResetKeepsWhatItPromisesIT`, `TheErasuresNeedTheTokenIT` (dopo il reset la Home rimanda alle prime domande),
+`TheResetSaysWhatItErasesTest`.

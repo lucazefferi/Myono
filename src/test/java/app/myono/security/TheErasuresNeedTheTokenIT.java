@@ -100,6 +100,26 @@ class TheErasuresNeedTheTokenIT extends DatabaseIntegrationTestBase {
                 Integer.class, athlete)).as("i passi").isEqualTo(1);
     }
 
+    /** The session remembers that the setup was over: starting over must make it forget, or every page would open on an empty profile. */
+    @Test
+    @DisplayName("«Ricomincia da zero» riporta all'onboarding anche la sessione che lo ricordava finito")
+    void startingOverOpensTheOnboardingAgain() throws Exception {
+        String email = jdbc.queryForObject("SELECT email FROM users WHERE id = ?", String.class, athlete);
+        var session = (org.springframework.mock.web.MockHttpSession) mvc.perform(
+                        org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders
+                                .formLogin("/login").user(email).password(PASSWORD))
+                .andExpect(status().is3xxRedirection()).andReturn().getRequest().getSession();
+        mvc.perform(get("/dashboard").session(session)).andExpect(status().isOk());
+
+        mvc.perform(post("/profile/reset").param("password", PASSWORD).session(session)
+                        .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/welcome"));
+
+        mvc.perform(get("/welcome").session(session)).andExpect(status().isOk());
+        mvc.perform(get("/dashboard").session(session))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/welcome/body"));
+    }
+
     @Test
     @DisplayName("e la pagina 403 c'è: «Accesso negato», non «Non trovato»")
     void theForbiddenPageIsServed() throws Exception {
