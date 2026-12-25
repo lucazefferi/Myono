@@ -45,6 +45,11 @@ class TheNotesAreRewrittenToYouOnceIT extends DatabaseIntegrationTestBase {
 
         assertThat(memories.findAthletesWithNotesNotToYou(100_000)).contains(athlete, neighbour).doesNotContain(onlyHabits);
 
+        jdbc.update("UPDATE users SET account_status = 'SUSPENDED' WHERE id = ?", neighbour);
+        assertThat(memories.findAthletesWithNotesNotToYou(100_000)).as("a suspended account's notes stay here")
+                .contains(athlete).doesNotContain(neighbour);
+        jdbc.update("UPDATE users SET account_status = 'ACTIVE' WHERE id = ?", neighbour);
+
         assertThat(memories.rewordOpenNote(note, neighbour, "Hai dolore.")).as("not the neighbour's to reword").isFalse();
         assertThat(memories.rewordOpenNote(note, athlete, "Hai dolore al ginocchio destro.")).isTrue();
         assertThat(jdbc.queryForObject("SELECT content FROM ai_memory WHERE id = ?", String.class, note))

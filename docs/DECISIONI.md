@@ -1467,6 +1467,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-25 (5) — I tre giri che chiamano il modello hanno i loro thread: un modello lento non ferma più le importazioni
 - 2026-12-25 (6) — «Elimina i dati importati» toglie anche i file .FIT, e le due finestre dicono cosa si cancella e cosa resta
 - 2026-12-25 (7) — «Ricomincia da zero» cancella anche il profilo e riparte dall'onboarding
+- 2026-12-25 (8) — I dodici punti piccoli dell'audit, uno per uno
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -65315,3 +65316,12 @@ l'onboarding finito: ora se lo dimentica, e le altre sessioni si chiudono. I tel
 
 **Prove.** `TheResetKeepsWhatItPromisesIT`, `TheErasuresNeedTheTokenIT` (dopo il reset la Home rimanda alle prime domande),
 `TheResetSaysWhatItErasesTest`.
+
+## 2026-12-25 (8) — I dodici punti piccoli dell'audit, uno per uno
+
+**Chiesto da Luca**, il 25/12, sui punti rimasti dell'audit di sicurezza e prestazioni: *«fixa un punto alla volta […] L'obiettivo
+è non avere regressioni, sistemare i punti, ovviamente mantenendo sempre un codice semplice e capibile»*. Dodici punti si
+correggono qui, gli altri stanno in `DA-FARE.md` §131.
+
+- **Le note riscritte al tu** (V291) si cercano solo fra gli account attivi, come gli altri lavori della notte (S-171): prima le
+  note di un atleta sospeso andavano al fornitore. Chi riapre l'account le trova riscritte dopo: nessuno viene segnato come fatto.
