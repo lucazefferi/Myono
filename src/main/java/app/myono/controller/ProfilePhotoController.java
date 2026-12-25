@@ -2,7 +2,6 @@ package app.myono.controller;
 
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
-import java.time.Duration;
 import java.util.UUID;
 
 import org.springframework.http.CacheControl;
@@ -30,11 +29,16 @@ import app.myono.service.ProfilePhotoService;
  *
  * <p>Cached privately and revalidated by ETag. It is drawn on every page, so re-sending fifteen
  * kilobytes each time would be waste; but a URL cached without a validator would keep showing the
- * old face after a change. {@code private} on the cache header matters as much: this is one person's
- * photograph and no shared proxy has any business keeping a copy.
+ * old face after a change, and after a sign-out the next athlete on the same browser would see the face
+ * of the one before: so the browser asks every time ({@link #KEPT_BUT_ASKED}). {@code private} on the
+ * cache header matters as much: this is one person's photograph and no shared proxy has any business
+ * keeping a copy.
  */
 @Controller
 public class ProfilePhotoController {
+
+    /** The browser may keep the photo, but asks before showing it; also on the 304, which renews the copy it has. */
+    private static final CacheControl KEPT_BUT_ASKED = CacheControl.noCache().cachePrivate();
 
     private final ProfilePhotoService photos;
     private final PhotoUploadLimit photoLimit;
@@ -67,12 +71,12 @@ public class ProfilePhotoController {
 
         String etag = photo.etag();
         if (etag.equals(ifNoneMatch)) {
-            return ResponseEntity.status(304).eTag(etag).build();
+            return ResponseEntity.status(304).eTag(etag).cacheControl(KEPT_BUT_ASKED).build();
         }
 
         return ResponseEntity.ok()
                 .eTag(etag)
-                .cacheControl(CacheControl.maxAge(Duration.ofHours(1)).cachePrivate().mustRevalidate())
+                .cacheControl(KEPT_BUT_ASKED)
                 .contentType(MediaType.parseMediaType(photo.contentType()))
                 // The bytes were produced by this application's own encoder, but the header costs
                 // nothing and removes any question about a browser sniffing them as something else.
