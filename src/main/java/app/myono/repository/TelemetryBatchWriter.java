@@ -139,24 +139,19 @@ public class TelemetryBatchWriter {
         }
         jdbcTemplate.queryForObject(
                 "SELECT set_config('timescaledb.max_tuples_decompressed_per_dml_transaction', '0', true)", String.class);
-        onTheSeries("UPDATE telemetry_samples SET hr = NULL", " AND hr IS NOT NULL", userId,
-                shared.stream().filter(one -> one.photo() && one.phoneHeart()));
-        onTheSeries("UPDATE telemetry_samples SET hr = NULL, power_w = NULL, cadence = NULL, altitude_m = NULL,"
-                + " vertical_oscillation_mm = NULL, vertical_ratio = NULL, ground_contact_ms = NULL", "", userId,
-                shared.stream().filter(one -> !one.photo() && one.ownPace()));
-        onTheSeries("DELETE FROM telemetry_samples", " AND pace_s_km IS NULL AND speed_m_s IS NULL AND distance_m IS NULL",
-                userId, shared.stream().filter(one -> !one.photo() && one.ownPace()));
-        onTheSeries("DELETE FROM telemetry_samples", "", userId,
-                shared.stream().filter(one -> !one.photo() && !one.ownPace()));
+        jdbcTemplate.update("UPDATE telemetry_samples SET hr = NULL"
+                + " WHERE user_id = ? AND activity_id = ANY(?) AND hr IS NOT NULL", userId,
+                idsOf(shared.stream().filter(one -> one.photo() && one.phoneHeart())));
+        UUID[] ownPace = idsOf(shared.stream().filter(one -> !one.photo() && one.ownPace()));
+        jdbcTemplate.update("UPDATE telemetry_samples SET hr = NULL, power_w = NULL, cadence = NULL, altitude_m = NULL,"
+                + " vertical_oscillation_mm = NULL, vertical_ratio = NULL, ground_contact_ms = NULL"
+                + " WHERE user_id = ? AND activity_id = ANY(?)", userId, ownPace);
+        jdbcTemplate.update("DELETE FROM telemetry_samples WHERE user_id = ? AND activity_id = ANY(?)"
+                + " AND pace_s_km IS NULL AND speed_m_s IS NULL AND distance_m IS NULL", userId, ownPace);
+        jdbcTemplate.update("DELETE FROM telemetry_samples WHERE user_id = ? AND activity_id = ANY(?)", userId,
+                idsOf(shared.stream().filter(one -> !one.photo() && !one.ownPace())));
         jdbcTemplate.update("UPDATE activities SET series_heart_from_phone = FALSE, series_phone_blocks = FALSE"
                 + " WHERE user_id = ? AND id = ANY(?)", userId, idsOf(shared.stream()));
-    }
-
-    private void onTheSeries(String change, String and, UUID userId, Stream<Shared> workouts) {
-        UUID[] ids = idsOf(workouts);
-        if (ids.length > 0) {
-            jdbcTemplate.update(change + " WHERE user_id = ? AND activity_id = ANY(?)" + and, userId, ids);
-        }
     }
 
     private static UUID[] idsOf(Stream<Shared> workouts) {
