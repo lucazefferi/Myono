@@ -805,6 +805,8 @@ public class MemoryService {
      * a note that is not there - not theirs, or deleted in another tab - is {@link #NO_SUCH_NOTE}, which
      * the page answers with the list and no sentence.
      *
+     * <p>A change has its own pace and ceiling ({@link AiBudgetGuard#reserveEditedNote}), apart from the questions.
+     *
      * @return null when it was saved (or already said that), {@link #NO_SUCH_NOTE}, or a message key
      *     explaining why it was not saved
      */
@@ -823,20 +825,11 @@ public class MemoryService {
         if (stored.get().strip().equals(cleaned)) {
             return null;
         }
-        String refusal = refusalFor(userId);
-        if (refusal != null) {
-            return refusal;
-        }
-
         EmbeddingModel model = embeddingModel.getIfAvailable();
         if (model == null) {
             return "memory.error.unavailable";
         }
-        // The note counted among the twenty-five, as one step under the athlete's lock - or why not. It was a check and
-        // then a separate write of the row, outside the lock the other callers take (the rule of the audit's M-7): ten
-        // saves in parallel at 24 of 25 all passed, and the ledger had 34 rows (scan S-116). The check in refusalFor
-        // stays, for the per-minute limit and the fast answer; this is the gate that decides.
-        AiBudgetGuard.Reservation reservation = budget.reserve(userId, "note");
+        AiBudgetGuard.Reservation reservation = budget.reserveEditedNote(userId);
         if (reservation.refused()) {
             return refusalKeyOf(reservation.refusal());
         }
@@ -862,43 +855,17 @@ public class MemoryService {
 
     /** Cosa dice la pagina di una nota rifiutata dalla prenotazione. */
     private static String refusalKeyOf(AiBudgetGuard.Refusal refusal) {
-        if (refusal.planMessageKey() != null) {
-            // Un tetto del piano (lotto 4) torna domani, con la settimana o con il rinnovo: «per oggi» direbbe il falso.
-            return refusal.planMessageKey();
-        }
-        return refusal == AiBudgetGuard.Refusal.SYSTEM_BUSY ? "memory.error.unavailable" : "memory.error.dailyLimit";
+        return switch (refusal) {
+            case TOO_FAST -> "memory.error.tooFast";
+            case SYSTEM_BUSY -> "memory.error.unavailable";
+            default -> "memory.error.tooManyEdits";
+        };
     }
 
     /** I token in entrata di un embedding, come li dice il fornitore; null se non li dice. */
     private static Integer promptTokensOf(EmbeddingResponse embedded) {
         return embedded.getMetadata() == null || embedded.getMetadata().getUsage() == null ? null
                 : embedded.getMetadata().getUsage().getPromptTokens();
-    }
-
-    /**
-     * The shared allowance, applied to a note the athlete is writing.
-     *
-     * <p>One counter for what an athlete asks the application to do with the model — questions and
-     * notes. (Photographs have a lane of their own, {@code AiBudgetGuard.PHOTO_PREFIX}.) The
-     * alternative was a second limiter here on the
-     * grounds that an embedding costs a five-hundredth of a completion, and that would have been
-     * cheaper and worse: two limiters mean two places to reason about, two to get wrong, and a
-     * feature that can be looped without appearing in the number anybody watches. The daily
-     * allowance is generous enough that charging a note as an interaction costs nobody anything.
-     *
-     * @return a message key when the write should be refused, or null to go ahead
-     */
-    private String refusalFor(UUID userId) {
-        AiBudgetGuard.Refusal refusal = budget.checkAllowance(userId);
-        if (refusal == null) {
-            return null;
-        }
-        if (refusal.planMessageKey() != null) {
-            return refusal.planMessageKey();
-        }
-        return refusal == AiBudgetGuard.Refusal.TOO_FAST
-                ? "memory.error.tooFast"
-                : "memory.error.dailyLimit";
     }
 
     /** Everything the coach remembers, newest first, for the cards that show one of them (RF-11). */

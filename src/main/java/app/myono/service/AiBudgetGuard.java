@@ -176,9 +176,10 @@ public class AiBudgetGuard {
      * neither counted against the cap nor refused by it: nearly every one happens inside a
      * completion that has already passed the gate, so refusing one would mean paying for that
      * completion and then throwing away the notes it needed — the ledger poorer and the answer
-     * worse. The exception is a note from a form - a date marked on the calendar or corrected, the
-     * reason a session was skipped, the race a plan marks when it is opened - which has no
-     * completion above it, and so a ceiling of its own where its embedding is asked for:
+     * worse. The exceptions are a note from a form - a date marked on the calendar or corrected, the
+     * reason a session was skipped, the race a plan marks when it is opened - and, since 25/12, a
+     * note the athlete corrects ({@link #reserveEditedNote}): neither has a
+     * completion above it, and so each has a ceiling of its own where its embedding is asked for:
      * {@link #reserveFormNote}. This paragraph used to say "every embedding hangs off a
      * completion", and then that the exceptions were "bounded where they are written", by the
      * limiter on {@code POST /events} and because "a session is skipped once". The limiter covered
@@ -188,7 +189,7 @@ public class AiBudgetGuard {
     public static final String UNCAPPED_PREFIX = "embed:";
 
     /**
-     * The ledger tag of a note written from what the athlete typed in a form: the one embedding with
+     * The ledger tag of a note written from what the athlete typed in a form: an embedding with
      * a ceiling, {@link #reserveFormNote}. In the embeddings' lane, so neither the twenty-five nor
      * the platform ceiling, which count completions, see it.
      */
@@ -200,6 +201,16 @@ public class AiBudgetGuard {
      * stops here, after thirty rows instead of hundreds of megabytes an hour.
      */
     static final long FORM_NOTES_PER_DAY = 30;
+
+    /**
+     * The ledger tag of a note the athlete corrects, by hand or with a yes in chat ({@link #reserveEditedNote}). An
+     * embedding like {@link #FORM_NOTE}: until 25/12 it had no lane, and one athlete correcting a note a thousand times
+     * used up the platform's calls for everybody.
+     */
+    public static final String EDITED_NOTE = UNCAPPED_PREFIX + "edit";
+
+    /** Corrections of a note one athlete may make in a day (Luca, 25/12). */
+    static final long EDITED_NOTES_PER_DAY = 30;
 
     /**
      * Prefix marking work the application does on the athlete's behalf, paid for separately.
@@ -619,12 +630,17 @@ public class AiBudgetGuard {
     }
 
     private Refusal allowanceFor(UUID userId, String feature) {
-        if (!rateLimiter.tryConsumeFor(userId, "ai-minute", callsPerMinute, Duration.ofMinutes(1))) {
-            securityLog.info("AI rate limit hit userId={}", userId);
-            refused("too_fast");
-            return Refusal.TOO_FAST;
+        return tooFast(userId) ? Refusal.TOO_FAST : dailyCap(userId, feature);
+    }
+
+    /** Spends one of the calls of this minute, and says whether there was none left. */
+    private boolean tooFast(UUID userId) {
+        if (rateLimiter.tryConsumeFor(userId, "ai-minute", callsPerMinute, Duration.ofMinutes(1))) {
+            return false;
         }
-        return dailyCap(userId, feature);
+        securityLog.info("AI rate limit hit userId={}", userId);
+        refused("too_fast");
+        return true;
     }
 
     /**
@@ -1303,14 +1319,30 @@ public class AiBudgetGuard {
      * a count and an insert with nothing between them let two requests both see twenty-nine.
      */
     public Reservation reserveFormNote(UUID userId) {
+        return reserveNoteEmbedding(userId, FORM_NOTE, FORM_NOTES_PER_DAY, "form_note_cap");
+    }
+
+    /**
+     * The per-minute pace and the daily ceiling of a corrected note, and its ledger row. Neither the plan's spend nor the
+     * platform ceiling is asked: a correction is one embedding, and it is saved also when the coach is at rest.
+     */
+    public Reservation reserveEditedNote(UUID userId) {
+        if (tooFast(userId)) {
+            return new Reservation(Refusal.TOO_FAST, null);
+        }
+        return reserveNoteEmbedding(userId, EDITED_NOTE, EDITED_NOTES_PER_DAY, "edited_note_cap");
+    }
+
+    /** The bucket of one kind of note and its row, as one step under the athlete's lock. */
+    private Reservation reserveNoteEmbedding(UUID userId, String feature, long perDay, String reason) {
         try {
             ReentrantLock lock = lockFor(userId);
             lock.lock();
             try {
-                if (!isUnlimited(userId) && !roomIn(FORM_NOTES_PER_DAY, momentsOf(userId), FORM_NOTE)) {
-                    return new Reservation(laneFull("form_note_cap", Refusal.DAILY_CAP_REACHED), null);
+                if (!isUnlimited(userId) && !roomIn(perDay, momentsOf(userId), feature)) {
+                    return new Reservation(laneFull(reason, Refusal.DAILY_CAP_REACHED), null);
                 }
-                return new Reservation(null, recordCall(userId, FORM_NOTE));
+                return new Reservation(null, recordCall(userId, feature));
             } finally {
                 lock.unlock();
             }

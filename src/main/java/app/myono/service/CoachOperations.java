@@ -3618,7 +3618,7 @@ public class CoachOperations {
 
     /**
      * La scrittura di un sì che chiama il fornitore, dopo il commit della conferma (04/11): oggi la nota riscritta, che
-     * {@link MemoryService#editNote} paga con un embedding e conta fra le interazioni del giorno, come la pagina. La chiama
+     * {@link MemoryService#editNote} paga con un embedding e conta nel tetto delle note corrette, come la pagina. La chiama
      * {@link CoachActionTurns} su quello che {@link #confirmPendingChange} ha restituito; ogni altro esito passa com'è.
      */
     public Map<String, Object> writeAfterTheYes(UUID userId, Map<String, Object> confirmed) {
