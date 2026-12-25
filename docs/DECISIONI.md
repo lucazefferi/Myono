@@ -65342,3 +65342,8 @@ correggono qui, gli altri stanno in `DA-FARE.md` §131.
   «Elimina i dati importati» svuota anche le cifre della Home, che restavano fino a un quarto d'ora. Un allenamento solo
   aggiunto o tolto entra ancora al giro dopo, come deciso il 03/10. Una pagina che si stava disegnando in quell'istante può
   ancora rimetterlo: è una finestra di millisecondi, e non si chiude.
+- **Il GPS del telefono dopo «Elimina».** Una corsa riaperta in pausa non aveva avviato lei il telefono, e «Elimina» o «Salva»
+  non gli dicevano di fermarsi: poteva restare acceso fino al limite delle dodici ore. Ora la pagina passa la chiave della sua
+  corsa; vale anche per le ripetute, su iPhone e Android, senza una build nuova. E con il GPS spento in «I tuoi consensi», una
+  corsa avviata prima e riaperta dice subito al telefono di fermarsi. Una seconda scheda che si fa da parte non passa la
+  chiave: fermerebbe la corsa dell'altra.

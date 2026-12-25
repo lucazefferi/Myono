@@ -880,8 +880,8 @@ GPS while the screen is on and sends the server only totals. Inside the app two 
   of type `location` (`FOREGROUND_SERVICE_LOCATION`) with the «Myono · Corsa in corso» notification, framework APIs only;
   iOS runs `RunTracker` with `UIBackgroundModes = [location]`, `allowsBackgroundLocationUpdates`, the blue indicator and,
   from iOS 17, a `CLBackgroundActivitySession`. Both keep the points in memory, numbered (`RunTrack`, `RunTracker`): at
-  most 50,000, never on disk or on the network, gone with Delete/Save or with the app, and the GPS stops by itself after
-  twelve hours. The page (`run.js` `gpsSource`, used by the run and by the intervals) takes them every second while in
+  most 50,000, never on disk or on the network, gone with Delete/Save (since 25/12 also from a page reopened in pause, which had not started the phone itself, or with the GPS
+  switched off in the consents) or with the app, and the GPS stops by itself after twelve hours. The page (`run.js` `gpsSource`, used by the run and by the intervals) takes them every second while in
   front, and all of them when it comes back or is reopened, and counts them with the same rules as the browser's GPS: the
   real distance, not the straight line across the gap. A page reopened after the system closed it goes on if the app still
   follows its run, and pauses at the last moment seen only if the app was closed too. Trusted page only, a key that is a

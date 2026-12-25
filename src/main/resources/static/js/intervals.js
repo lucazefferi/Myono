@@ -779,7 +779,7 @@
   }
   /** forget: le ripetute sono finite, salvate o buttate, e il telefono butta i suoi punti. */
   function stopWatching(forget) {
-    gps.stop(!!forget);
+    gps.stop(!!forget, forget ? s.key : null);
     watchId = null;
     track = { anchor: null, jumps: 0 };
     recent = [];
