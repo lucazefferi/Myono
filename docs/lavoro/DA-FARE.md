@@ -6127,3 +6127,58 @@ Il piano intero è in `docs/prodotto/CLASSIFICHE.md`: tre classifiche (kg, km, a
 «Seguiti» e «Tutti» come il Feed, chi nasconde i suoi allenamenti fuori da «Tutti», un interruttore per uscire, solo numeri che
 l'app crede, le somme in una tabella aggiornata quando un allenamento cambia, una query per tutti. Da decidere: i 16-17 anni, gli
 allenamenti scritti a mano, i tetti (Davide), le notifiche, il mock.
+
+## 131. L'audit del 25/12: quello che resta dopo i primi quattordici punti — *in lista (Luca, 25/12)*
+
+**Da dove viene.** L'audit di sicurezza e prestazioni del 25/12 (nessuna falla grave o alta). I due difetti medi della sicurezza dei
+costi e delle foto, i dati importati, i fogli di stile e i thread del coach sono in DECISIONI 2026-12-25 (1)-(6); altri dodici punti
+li ha scelti Luca lo stesso giorno. Il resto è qui, una riga per punto: problema, poi soluzione.
+
+**Da decidere (Luca)**
+- **A9.** Chi conosce l'indirizzo di un atleta può tenergli chiuso l'accesso sbagliando apposta la password: il blocco si rinnova
+  (S-025 accettava un quarto d'ora). Limitare quanto pesa una rete sola, e oltre il tetto chiedere la verifica Cloudflare.
+- **A10.** Dall'accesso si capisce se un indirizzo è già iscritto («in attesa» o «errore»). Lo stesso messaggio nei due casi, e si
+  perde la scritta «in attesa».
+
+**Da verificare, manca un fatto**
+- **B1.** Un invio lentissimo può tenere lo spazio degli upload di tutti: guardare nei log i 408, poi un tempo massimo.
+- **B2.** Una «İ» turca nell'indirizzo può far contare a parte i tentativi di accesso: vedere come la tratta il database.
+- **B4.** Le chiavi di firma delle app sono legate a `main` solo dal file del workflow: vedere chi può scrivere nel repository.
+- **B5.** Ripristinare una copia riporta dati cancellati: aggiungere a `OPERAZIONI.md` il passo che li ricancella.
+- **B6.** Il GPS può continuare dopo «Esci»: una prova su telefono, e decidere se l'uscita lo ferma.
+- **B7.** Il coach segna «convive con l'infortunio» con qualsiasi pezzo del messaggio come prova: chiedere una frase vera. **Davide.**
+
+**Rinforzi**
+- **C2.** L'informativa dice meno di quello che profilo e feed mostrano (età, discipline, sagoma, calorie): aggiornarla.
+- **C3.** L'accesso TCP al database (S-003): vedere se è ancora aperto, e chiuderlo.
+- **C4.** Dettagli di salute di persone in `DECISIONI.md` e il nome del proxy del database qui: toglierli. Nella storia restano.
+- **C5.** Senza il suo segreto Turnstile si spegne con un avviso solo nei log: renderlo ben visibile.
+- **C6.** I 50 megapixel di una foto non contano i byte per pixel: un PNG a 16 bit piccolo ne occupa centinaia di MB.
+- **C7.** `TrashRepository` copia e ripristina per id: il controllo dell'atleta lo fa solo chi lo chiama.
+- **C8.** La pagina di errore legge le intestazioni di inoltro non ripulite.
+- **C9.** Un link con `?lang=` cambia la lingua salvata.
+- **C10.** Un passo enorme potrebbe non entrare nella colonna e far fallire «Termina» (non osservato).
+- **C11.** CI: togliere `NVD_API_KEY` dalle pull request, fissare la macchina che firma Android.
+- **C12.** L'audit non ha controllato le librerie: leggere il rapporto di Dependency-Check.
+
+**Prestazioni**
+- **D2 (alta).** Il messaggio della sera parte un atleta alla volta: oltre circa mille Pro non finisce in tempo (stima). Tre o quattro
+  insieme, prima chi è più vicino a mezzanotte.
+- **Database.** D3: le letture della telemetria senza inizio e fine cercano in tutti i blocchi. D4: «Seguiti» parte dagli allenamenti
+  di tutti. D5: la Home carica le schede intere per nomi e un conteggio. D6: i giri del coach ripassano ogni atleta, invece di chiedere
+  chi ha novità. D7: ogni chiamata al modello risomma i consumi di tutti. D8: le pagine admin leggono tabelle intere (indici sulle
+  date). D19: le foto del feed si rileggono anche se uguali. D20: alcuni indici nuovi bloccano la tabella nel deploy. D21: lo storico
+  scorre tre volte tutta la storia. D22: la Home legge anche le note chiuse. D23: la ricerca persone scorre tutti gli utenti.
+- **Server.** D9: `AthleteClock` legge il database dentro la cache. D10: lo spazio degli upload resta occupato mentre il modello
+  risponde. D11: un atleta può prendere 8 dei 20 posti del modello. D12: una risposta oltre i 100 secondi di Cloudflare è un errore
+  pagato. D13: oltre 100 note in coda, le altre si perdono. D24: i tempi di spegnimento non concordano. D25: i grafici in memoria
+  arrivano a circa 100 MB. D26: sei pulizie notturne insieme. D27: il `.FIT` si legge a transazione aperta. D28: l'avvio aspetta la
+  scrittura del catalogo.
+- **Pagine.** D14: gli script viaggiano con i commenti. D15: aprire l'app disegna circa quattro pagine. D16: le altre pagine si
+  ripreparano ogni 30 secondi. D17: ogni link si cerca anche come file. D18: il catalogo disegna tutti gli esercizi. D29: ogni icona
+  riscrive il suo disegno. D30: la mappa dei muscoli pesa 660 KB. D31: il modello 3D parte non compresso. D32: i caratteri arrivano
+  dopo lo stile. D33: ogni aggiornamento ripassa tutta la pagina. D34: l'attesa della proposta chiede ogni 1-2 secondi. D35: ogni
+  messaggio ridisegna tutta la chat. D36: la pagina pubblica carica subito dodici schermate.
+
+**Se non si fa:** nessun dato esposto oggi per quello che si è visto; A9 resta un dispetto possibile, e D2 diventa un problema vero
+solo con molti più atleti.
