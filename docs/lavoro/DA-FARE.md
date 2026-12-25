@@ -4599,6 +4599,11 @@ dei limiti di oggi, raro, non si vede sulla pagina.
 
 ## 97. I piani nell'app: Gratuito, Pro e Premium con le loro regole — *deciso (21/11), lotti 2-7 fatti (22/11); restano i pagamenti e la fine della prova*
 
+> **25/12, i pagamenti veri dopo la beta** (Davide, sullo studio dei concorrenti: *«pagamenti dopo la beta solo se metriche sono
+> positive»*): non si fanno durante la beta, e dopo solo se i numeri della beta vanno bene. Quando si faranno, lo studio
+> (`STUDIO-CONCORRENTI.md`, lamentela 1) dice cosa promettere: prezzo chiaro, disdetta in un tocco, promemoria prima del rinnovo,
+> niente tolto al Gratuito dopo.
+
 Luca, 21/11: i piani del business plan (`docs/DECISIONI.md`, 2026-11-07 (27) e 2026-11-21 (6) «I piani»). Fino al 22/11 tutti avevano tutto:
 dal 22/11 `AthletePlan` ha `FREE`, `PRO` e `PREMIUM` (scritti a mano), c'è la prova di 14 giorni (lotto 3, sotto) e
 ogni piano ha i suoi tetti, con il tetto di spesa al mese (lotto 4, sotto); dal 22/11 sera l'atleta vede il limite (lotto
@@ -6120,7 +6125,7 @@ delle sole carte (meno velo chiaro, non più nero), da confermare prima di scriv
 
 **Se non si fa.** Sul rosa e ciano le carte restano un po' velate, con le tessere che ora si staccano.
 
-## 128. Le classifiche settimanali, mensili e annuali — *chiesto il 24/12 (Luca), da avviare*
+## 132. Le classifiche settimanali, mensili e annuali — *chiesto il 24/12 (Luca), da avviare* (fino al 25/12 era una seconda §128, per errore)
 
 Luca, 24/12: *«dobbiamo inserire classifiche settimanali e mensili per kg sollevati, km corsi, numero di allenamenti completati»*, poi *«E annuali»*.
 Il piano intero è in `docs/prodotto/CLASSIFICHE.md`: tre classifiche (kg, km, allenamenti), settimana, mese e anno nel fuso di Roma,
@@ -6182,3 +6187,11 @@ li ha scelti Luca lo stesso giorno. Il resto è qui, una riga per punto: problem
 
 **Se non si fa:** nessun dato esposto oggi per quello che si è visto; A9 resta un dispetto possibile, e D2 diventa un problema vero
 solo con molti più atleti.
+
+## 133. Mettere in pausa il piano e spostare la gara da un comando che si vede — *da migliorare (Davide, 25/12)*
+
+Dallo studio dei concorrenti (`STUDIO-CONCORRENTI.md`, lamentela 5): la prima critica a Runna è che cambiare la data della gara è
+difficile e che un piano non si mette in pausa per una malattia o un infortunio. Davide, 25/12: *«c'è in parte va migliorato»*.
+Oggi la pausa, la ripresa e lo spostamento di una data li fa il coach in chat (SPECIFICA [v4.407]); da guardare dove stanno
+nelle pagine del piano e del calendario, e portarli a un comando visibile senza passare dalla chat. Prima il mock.
+
