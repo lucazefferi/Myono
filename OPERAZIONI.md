@@ -810,6 +810,16 @@ se l'allenamento l'aveva già (un `.FIT` prima), e `no workout of this athlete i
 mai valori. Il tetto al minuto è quello dei lotti di allenamenti (`WORKOUTS_PER_MINUTE`, sei): tre serie e un lotto per
 lettura ci stanno; un 429 lascia quell'allenamento senza grafico fino all'apertura dopo.
 
+### 6.1unvicies Il consenso alle analisi (V305, dal 25/12/2026)
+
+V305 aggiunge a `users` due colonne vuote, `research_consent_at` e `research_answered_at`: il consenso «Aiuta a migliorare i piani»
+e l'ultima risposta (DECISIONI 2026-12-25 (9)). Niente da fare su Railway e nessuna variabile nuova. **Dopo il deploy** la Home
+chiede una volta a ogni atleta che ha chiuso l'ingresso, e l'informativa è la 1.47 (nessuno deve riaccettarla). **Cosa costa al
+deploy**: due colonne senza valore non riscrivono la tabella, sotto un `lock_timeout` di cinque secondi. **Chi estrae dati per le
+analisi** prende solo le righe con `research_consent_at IS NOT NULL`, senza nome, email né foto, e mai su un servizio che il
+coach legge. Tornare alla versione di prima regge: le colonne non le mappa nessuno, e la domanda ripartirebbe solo per chi non ha
+risposto.
+
 ### 6.1vicies «Ricomincia da zero» lascia la sua ora (V304, dal 25/12/2026)
 
 V304 aggiunge a `users` la colonna vuota `data_reset_at`, che «Ricomincia da zero» riempie con la sua ora: una risposta del modello

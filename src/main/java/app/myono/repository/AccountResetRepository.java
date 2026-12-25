@@ -217,6 +217,7 @@ public class AccountResetRepository {
             "id", "email", "password_hash", "role", "display_name", "profile_code", "created_at", "updated_at",
             // What they agreed to.
             "health_consent_at", "consented_policy_version", "tester_terms_accepted_at", "tester_terms_version",
+            "research_consent_at", "research_answered_at",
             // The plan, the trial and the coach's allowance: a reset must not buy them again.
             "account_status", "plan", "plan_since", "plan_anchor", "trial_ends_at", "trial_owed", "admin_lives_plan",
             "ai_allowance_from", "ai_allowance_until", "plan_nudge_tapped_at",

@@ -235,6 +235,57 @@
         </dialog>
     </section>
 
+    <!--/* Il consenso alle analisi (25/12, il «mai i dati degli altri» riaperto con un consenso): acceso, il team di Myono studia
+         come sono andati i piani dell'atleta, senza il suo nome, per correggere le regole che li scrivono; il coach continua a
+         parlare solo di lui. Spento finché non lo accende (art. 9): spento, il tocco apre il pop-up con il testo a cui si dice sì;
+         acceso, un modulo vero lo spegne. La Home lo chiede una volta; la risposta si cambia qui. */-->
+    <section id="consensi-ricerca" th:with="research=${account != null and account.researchOn()},
+             answered=${account != null ? account.researchAnsweredAt() : null}">
+        <h2 class="page-section-h consents-h" th:text="#{consents.research.h}">Improving the plans</h2>
+        <div class="card profile-rows">
+            <ul class="record-list">
+                <li class="record-tile body-row consent-row" id="consenso-ricerca">
+                    <div class="record-open">
+                        <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('trend-up')}"></span></span>
+                        <span class="record-head">
+                            <span class="record-what" th:text="#{consents.research}">Help improve the plans</span>
+                            <span class="record-sub consent-now" th:if="${researchChanged != null}"
+                                  th:text="${research} ? #{consents.sub.onNow} : #{consents.sub.offNow}">Switched off now</span>
+                            <span class="record-sub" th:if="${researchChanged == null and research}"
+                                  th:text="#{consents.sub.granted(${when.format(account.researchConsentAt(), 'dd/MM/yyyy')})}">Given on</span>
+                            <span class="record-sub" th:if="${researchChanged == null and !research and answered != null}"
+                                  th:text="#{consents.sub.off(${when.format(answered, 'dd/MM/yyyy')})}">Off since</span>
+                            <span class="record-sub" th:if="${researchChanged == null and !research and answered == null}"
+                                  th:text="#{consents.sub.notGiven}">Not given yet</span>
+                        </span>
+                    </div>
+                    <form th:if="${research}" class="consent-form" method="post" th:action="@{/consensi/ricerca}">
+                        <input type="hidden" name="acceso" value="false">
+                        <button type="submit" class="consent-switch" role="switch" aria-checked="true"
+                                th:attr="aria-label=#{consents.research}"><i></i></button>
+                    </form>
+                    <a th:unless="${research}" class="consent-switch" role="switch" aria-checked="false"
+                       th:href="@{/consensi(consenso='ricerca')} + '#consenso-chiedi-ricerca'"
+                       data-consent-first data-consent-dialog="consenso-chiedi-ricerca" th:attr="aria-label=#{consents.research}"><i></i></a>
+                </li>
+            </ul>
+        </div>
+        <p class="muted consent-note" th:text="#{consents.research.note}">The coach keeps speaking of you only.</p>
+        <dialog th:unless="${research}" class="confirm-dialog" id="consenso-chiedi-ricerca"
+                th:attr="open=${asking == 'ricerca'} ? 'open' : null">
+            <form method="post" class="confirm-form" th:action="@{/consensi/ricerca}">
+                <input type="hidden" name="acceso" value="true">
+                <p class="confirm-question"><th:block th:text="#{consents.research.ask}">I agree.</th:block>
+                    <a th:href="@{/privacy-policy}" th:text="#{labs.consent.policy}">Privacy notice</a></p>
+                <div class="confirm-actions">
+                    <a class="btn btn-secondary" th:href="@{/consensi}" data-consent-first-cancel
+                       th:text="#{confirm.cancel}">Cancel</a>
+                    <button class="btn btn-primary" type="submit" th:text="#{confirm.ok}">Confirm</button>
+                </div>
+            </form>
+        </dialog>
+    </section>
+
     <h2 class="page-section-h consents-h" th:text="#{consents.account}">Your account</h2>
     <div class="card profile-rows">
         <ul class="record-list">

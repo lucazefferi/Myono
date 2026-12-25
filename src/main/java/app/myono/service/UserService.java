@@ -179,13 +179,29 @@ public class UserService {
      * per la parte «Il tuo account» della pagina «I tuoi consensi» (23/10). Senza interruttore: senza il primo non c'è
      * l'account.
      */
-    public record AccountConsent(Instant healthConsentAt, String policyVersion) {
+    public record AccountConsent(Instant healthConsentAt, String policyVersion, Instant researchConsentAt,
+            Instant researchAnsweredAt) {
+
+        public AccountConsent(Instant healthConsentAt, String policyVersion) {
+            this(healthConsentAt, policyVersion, null, null);
+        }
+
+        /** The research consent is on (25/12). */
+        public boolean researchOn() {
+            return researchConsentAt != null;
+        }
     }
 
     @Transactional(readOnly = true)
     public java.util.Optional<AccountConsent> accountConsentOf(UUID userId) {
-        return users.findById(userId).map(account ->
-                new AccountConsent(account.getHealthConsentAt(), account.getConsentedPolicyVersion()));
+        return users.findById(userId).map(account -> new AccountConsent(account.getHealthConsentAt(),
+                account.getConsentedPolicyVersion(), account.getResearchConsentAt(), account.getResearchAnsweredAt()));
+    }
+
+    /** The research answer, from the home's pop-up or the switch of «I tuoi consensi» (25/12). */
+    @Transactional
+    public void answerResearch(UUID userId, boolean yes) {
+        users.findById(userId).ifPresent(account -> account.answerResearch(yes, Instant.now()));
     }
 
     /**
@@ -204,10 +220,10 @@ public class UserService {
         });
     }
 
-    /** Whether the home holds the sheet of a new phone reading for this athlete (09/12, V279). */
+    /** The pop-up the home holds for this athlete, if any: the new phone reading (09/12) or the research question (25/12). */
     @Transactional(readOnly = true)
-    public boolean hasNewPhoneReadsToSee(UUID userId) {
-        return users.findById(userId).map(UserAccount::hasNewPhoneReadsToSee).orElse(false);
+    public UserAccount.HomeAsk homeAskOf(UUID userId) {
+        return users.findById(userId).map(UserAccount::homeAsk).orElse(UserAccount.HomeAsk.NONE);
     }
 
     /** «I tuoi consensi» opened: the news sheet stops opening on the home. True if the athlete had it. */

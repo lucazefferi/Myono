@@ -32,7 +32,7 @@ class TheNewPhoneReadingIsAskedOnTheHomeTest {
     @DisplayName("sulla Home un pop-up che si apre da solo, senza X, con un comando solo verso «I tuoi consensi»")
     void theHomeHoldsTheNews() throws Exception {
         HomePages home = new HomePages();
-        when(home.users.hasNewPhoneReadsToSee(BodyPages.ATHLETE)).thenReturn(true);
+        when(home.users.homeAskOf(BodyPages.ATHLETE)).thenReturn(UserAccount.HomeAsk.PHONE_READS);
 
         String page = home.render(Map.of());
 
@@ -58,7 +58,7 @@ class TheNewPhoneReadingIsAskedOnTheHomeTest {
                 .as("Chrome su Android è la web app").isEqualTo("web");
 
         HomePages home = new HomePages();
-        when(home.users.hasNewPhoneReadsToSee(BodyPages.ATHLETE)).thenReturn(true);
+        when(home.users.homeAskOf(BodyPages.ATHLETE)).thenReturn(UserAccount.HomeAsk.PHONE_READS);
         for (String store : new String[] {"ios", "android"}) {
             var model = home.model(Map.of());
             model.addAttribute("phoneNewsStore", store);
@@ -78,7 +78,7 @@ class TheNewPhoneReadingIsAskedOnTheHomeTest {
     @DisplayName("senza novità da vedere il pop-up non c'è")
     void noNewsNoSheet() throws Exception {
         HomePages home = new HomePages();
-        when(home.users.hasNewPhoneReadsToSee(BodyPages.ATHLETE)).thenReturn(false);
+        when(home.users.homeAskOf(BodyPages.ATHLETE)).thenReturn(UserAccount.HomeAsk.NONE);
 
         assertThat(home.render(Map.of())).doesNotContain("novita-letture");
     }

@@ -312,13 +312,32 @@
             data-sheet-autoopen="1" data-sheet-locked aria-labelledby="novita-letture-h">
         <div class="confirm-form">
             <p class="card-eyebrow" th:text="#{dashboard.phoneNews.eyebrow}">News</p>
-            <h2 class="phone-news-h" id="novita-letture-h" th:text="#{dashboard.phoneNews.title}">Resting heart rate and HRV, too</h2>
+            <h2 class="phone-news-h" tabindex="-1" autofocus id="novita-letture-h" th:text="#{dashboard.phoneNews.title}">Resting heart rate and HRV, too</h2>
             <p class="phone-news-p" th:text="#{dashboard.phoneNews.text}">Myono can now read your resting heart rate and HRV.</p>
             <!--/* In the app only that phone's own store; the web names both. */-->
             <p class="phone-news-p" th:text="#{${'dashboard.phoneNews.connect.' + (phoneNewsStore ?: 'web')}}">Connect it to Apple Health.</p>
             <p class="phone-news-p muted" th:text="#{dashboard.phoneNews.choose}">Look at your consents before you go on.</p>
             <a class="btn btn-primary btn-block" th:href="@{/consensi}" th:text="#{dashboard.phoneNews.go}">Choose your consents</a>
         </div>
+    </dialog>
+
+    <!--/* The research question (25/12): asked once to everyone past the setup, never with the phone news. It does not close:
+         «No, grazie» and «Sì, partecipo» answer it here, and «I tuoi consensi» changes the answer later. */-->
+    <dialog class="confirm-dialog phone-news" id="consenso-ricerca-chiedi" th:if="${researchAsk == true}" open
+            data-sheet-autoopen="1" data-sheet-locked aria-labelledby="consenso-ricerca-chiedi-h">
+        <form class="confirm-form" method="post" th:action="@{/consensi/ricerca}">
+            <input type="hidden" name="da" value="home">
+            <p class="card-eyebrow" th:text="#{dashboard.research.eyebrow}">A question</p>
+            <h2 class="phone-news-h" tabindex="-1" autofocus id="consenso-ricerca-chiedi-h" th:text="#{dashboard.research.title}">Will you help us improve the plans?</h2>
+            <p class="phone-news-p" th:text="#{dashboard.research.text}">With your permission, the team studies your plans.</p>
+            <p class="phone-news-p" th:text="#{dashboard.research.coach}">The coach keeps speaking of you only.</p>
+            <p class="phone-news-p muted"><th:block th:text="#{dashboard.research.later}">You can change your mind.</th:block>
+                <a th:href="@{/privacy-policy}" th:text="#{labs.consent.policy}">Privacy notice</a></p>
+            <div class="confirm-actions">
+                <button class="btn btn-secondary" type="submit" name="acceso" value="false" th:text="#{dashboard.research.no}">No, thanks</button>
+                <button class="btn btn-primary" type="submit" name="acceso" value="true" th:text="#{dashboard.research.yes}">Yes, count me in</button>
+            </div>
+        </form>
     </dialog>
 
     <!--/* LA NOVITÀ DEI REFERTI MEDICI (20/11, Luca: «Manda nuovo consenso spiegando che ora utente può caricare e memorizzare
