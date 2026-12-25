@@ -1460,6 +1460,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-26 (5) — La pagina «Utenti» dice da dove l'ultimo accesso: l'app per iPhone, quella per Android o il sito
 - 2026-11-26 — I file .FIT sono al massimo 5 per invio, non più 20
 - 2026-11-25 (12) — Un invio di file ha un numero massimo: il selettore non lascia sceglierne di più, e il server rifiuta prima di aprirne uno
+- 2026-12-25 (1) — Correggere una nota mille volte non spegne più il coach a tutti: trenta correzioni al giorno per atleta, fuori dal conto comune
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -65160,3 +65161,30 @@ ripartiva dalla sagoma piatta.
 
 **Prove.** `TheVetroHomeTest`: la pagina in HD, il controller, l'account e il profilo, lo script, il foglio. Con un dito vero a
 360 e 430: 2D, HD, ricarico e resta HD, elenco aperto, di nuovo 2D.
+
+## 2026-12-25 (1) — Correggere una nota mille volte non spegne più il coach a tutti: trenta correzioni al giorno per atleta, fuori dal conto comune
+
+**Cosa non andava**, trovato dall'audit di sicurezza del 25/12. La correzione di una nota è un embedding, che costa
+quasi niente (mille correzioni, circa 0,0003 dollari), ma nel registro era una riga senza corsia (`note`), e nelle 1.000 chiamate al giorno di tutta
+l'applicazione pesava come una risposta del coach. I freni per atleta sono in dollari dal 28/11, e i dollari non si
+muovevano: un Gratuito che correggeva la stessa nota per circa cento minuti, dieci volte al minuto, finiva le chiamate di
+tutti, e il coach rifiutava ogni atleta fino a ventiquattro ore.
+
+**Chiesto da Luca**, il 25/12: *«Non c'è un blocco per user? Per evitare di sforare?»*, e sulla proposta *«Fallo adesso con
+30»*.
+
+**Cosa fa ora.**
+- **Trenta correzioni al giorno per atleta** (`AiBudgetGuard.EDITED_NOTES_PER_DAY`), con il secchio delle altre corsie: dodici
+  di fila, poi una ogni 48 minuti. È la regola che le note dai moduli avevano già (S-097), e le dieci al minuto restano.
+- **La riga è `embed:edit`**: non conta nelle chiamate dell'applicazione, nelle domande né nella spesa del piano. Così una nota
+  si corregge anche a spesa finita o con il coach a riposo, e chi arriva al tetto delle note parla ancora con il coach.
+- **La frase del rifiuto dice quella cosa lì**: «Hai corretto molte note di seguito», non più «le interazioni AI».
+- Vale anche per la nota riscritta dalla chat con il sì dell'atleta, che passa dalla stessa strada.
+
+**Deliberatamente non fatto.**
+- **Una quota per atleta sulle 1.000 chiamate**: resta com'era il 14/11 (*«Lascia com'è»*). Le altre chiamate costano, e la
+  spesa del piano ferma prima chi le ripete.
+- **Alzare le 1.000**: avrebbe solo allungato i cento minuti.
+- L'admin «Senza limiti» non ha questo tetto, come per le note dai moduli: le sue correzioni non toccano più nessuno.
+
+**Prove.** `CorrectingANoteDoesNotStopTheCoachTest`, vista rossa con la riga di prima.

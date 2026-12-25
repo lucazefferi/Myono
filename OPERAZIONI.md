@@ -2593,6 +2593,12 @@ S-097, reopened in round 3). Past the ceiling the note is not written and the lo
 from forms are at today's ceiling`; the date and the skip themselves are saved as usual. Refusals
 leave the line `AI request refused: form_note_cap`.
 
+**A note the athlete corrects has the same ceiling since 2026-12-25**: 30 a day (`AiBudgetGuard.EDITED_NOTES_PER_DAY`, tagged
+`embed:edit`; `note` in the rows before that day), twelve in a row and then one every 48 minutes. Those rows no longer count
+in `app.ai.daily-platform-call-cap`: until then one athlete correcting a note a thousand times, about a hundred minutes and
+a fraction of a cent, used it all up and the coach was refused to everybody. Refusals leave the line
+`AI request refused: edited_note_cap`; a run of them from one evening is a script, not an athlete.
+
 ### What it costs as the user base grows, and the one setting that blocks it first
 
 **`app.ai.daily-platform-call-cap=2000` is a spending limit, not a safety detail.** It is the whole

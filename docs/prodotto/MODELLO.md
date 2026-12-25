@@ -2077,7 +2077,8 @@ domanda sono due domande, e lo stesso per «Ricorda questo» e «Leggi la foto»
 
 **Tre cose che si pagavano senza motivo, dopo le verifiche del taglio 7 (27/09).** «Salva» su una nota con le stesse
 parole - il foglio si apre anche a chi tocca la riga per leggerla - pagava un embedding e una delle 25 domande, e lo
-stesso un id che non era dell'atleta: ora la nota si legge prima, e solo una correzione vera paga. **La foto mandata
+stesso un id che non era dell'atleta: ora la nota si legge prima, e solo una correzione vera paga. Dal 25/12 la paga nel suo tetto (`embed:edit`,
+30 al giorno), non fra le domande. **La foto mandata
 senza testo** in chat pagava una lettura delle note sulla riga che scrive il server («Guarda questa foto e dimmi cosa
 ne pensi.»): ora si leggono solo le parole dell'atleta. **La didascalia di «Leggi la foto»** andava al modello
 intera - un campo di un modulo multipart può essere lungo quanto un file, e 400 KB scritti a mano erano circa

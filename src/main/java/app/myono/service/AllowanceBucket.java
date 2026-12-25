@@ -25,7 +25,7 @@ import app.myono.repository.AiCallMoment;
  *
  * <p>Dal numero al giorno che la configurazione dice ({@link #daily}): il ritmo è un giorno diviso quel numero, la capacità
  * i tre ottavi. Dal 22/11 il numero è del piano ({@link PlanCaps}): dal 24/11 le domande del Pro (25) sono 10 di fila e una
- * ogni 58 minuti; i commenti della home (16) 6 e uno ogni 90 minuti; le letture per le note e le note dai moduli (30) 12 e
+ * ogni 58 minuti; i commenti della home (16) 6 e uno ogni 90 minuti; le letture per le note, le note dai moduli e le note corrette (30) 12 e
  * una ogni 48 minuti; i token del Pro (2.500.000) 937.500 e 1.736 al minuto. Le foto non più, dal 24/11: si usano anche
  * tutte di fila, contate nel giorno o nella settimana del piano ({@link MonthlySpend}). In una giornata sveglia di sedici ore fa circa il numero.
  * <b>Un numero a zero non si passa qui</b>: il secchio non scende sotto uno, e da zero farebbe un tetto da uno al giorno
