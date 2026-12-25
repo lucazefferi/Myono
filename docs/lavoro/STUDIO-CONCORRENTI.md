@@ -147,8 +147,21 @@ Garmin non dà accesso (la regola del 30/11).
    cosa fare se manca.
 4. **Assistenza con una persona**: chi risponde e in quanto tempo, scritto dove si chiede aiuto.
 5. **Pausa del piano e cambio della gara da un comando visibile**, non solo dalla chat (da verificare cosa c'è già).
-6. **Le classifiche e i resoconti (§127 e §128)**: sono le leve sociali e di costanza che Strava e Bevel usano. I pericoli da
+6. **Le classifiche e i resoconti (§127 e §132)**: sono le leve sociali e di costanza che Strava e Bevel usano. I pericoli da
    evitare sono quelli di Strava: trucchi nelle classifiche e funzioni spostate a pagamento.
+
+## Le risposte del 25/12
+
+Davide, sui sei punti qui sopra:
+
+| Punto | Risposta | Cosa vuol dire |
+|---|---|---|
+| 1. Pagamenti | *«pagamenti dopo la beta solo se metriche sono positive»* | non durante la beta; dopo, solo con numeri buoni (DA-FARE §97) |
+| 2. Il perché della condizione | *«c'è già toccando numero condizione»* | c'è: toccando il numero della condizione si vede. La lamentela 3 qui sopra lo dava per mancante: era un errore dello studio |
+| 3. Lo stato della sincronizzazione | *«anche»* | c'è anche questo (la riga «Salute collegata» e «refresha le app» quando i dati non sono arrivati) |
+| 4. Assistenza | *«rispondiamo io o Luca»* | risponde una persona, Davide o Luca |
+| 5. Pausa e gara da un comando | *«c'è in parte va migliorato»* | in lista: DA-FARE §133 |
+| 6. Classifiche e resoconti | *«in programma»* | DA-FARE §127 e §132 |
 
 ## Fonti
 
