@@ -22,7 +22,8 @@ import app.myono.repository.MedicalReportRepository;
  *
  * <p><b>Con il consenso ai referti acceso</b>, in «I tuoi consensi» (29/11; fino ad allora sempre, senza un interruttore): un referto salvato lo conosce
  * ogni consiglio, e spento non esce niente ({@link MedicalReportRepository#latestForTheCoach}). Il blocco ha un tetto - pochi referti,
- * un testo tagliato - perché i referti sono dati dell'atleta e il prompt ha un costo (<i>«docs/prodotto/LIMITI.md»</i>), e un
+ * un testo tagliato, i farmaci senza nome (25/12: in chat il blocco sta fra le istruzioni, che {@link UnnamedMedicines} non
+ * rilegge) - perché i referti sono dati dell'atleta e il prompt ha un costo (<i>«docs/prodotto/LIMITI.md»</i>), e un
  * referto vecchio si dice vecchio: i giorni li conta Java.
  */
 @Component
@@ -67,7 +68,7 @@ public class ReportFacts {
         int index = 0;
         for (MedicalReport report : latest) {
             long days = ChronoUnit.DAYS.between(report.takenOn(), today);
-            text.append("- ").append(TextLimits.oneLine(report.name())).append(" (").append(report.kind().name());
+            text.append("- ").append(TextLimits.oneLine(CoachTopicPolicy.withoutMedicineNames(report.name()))).append(" (").append(report.kind().name());
             if (report.area() != null) {
                 text.append(", ").append(report.area().name().toLowerCase(Locale.ROOT).replace('_', ' '));
                 if (report.side() != app.myono.model.BodyArea.Side.NONE) {
@@ -75,12 +76,14 @@ public class ReportFacts {
                 }
             }
             if (report.injuryName() != null) {
-                text.append(", linked to the injury \"").append(TextLimits.oneLine(report.injuryName())).append('"');
+                text.append(", linked to the injury \"").append(TextLimits.oneLine(CoachTopicPolicy.withoutMedicineNames(report.injuryName())))
+                        .append('"');
             }
             text.append("), exam ").append(days <= 0 ? "today" : days == 1 ? "yesterday" : days + " days ago");
             if (index < FULL) {
-                String body = report.body().length() <= CHARS_EACH ? report.body()
-                        : report.body().substring(0, CHARS_EACH) + "...";
+                // Before the cut: half a name would pass.
+                String body = CoachTopicPolicy.withoutMedicineNames(report.body());
+                body = body.length() <= CHARS_EACH ? body : body.substring(0, CHARS_EACH) + "...";
                 text.append(":\n  ").append(body.replace("\n", "\n  ")).append('\n');
             } else {
                 text.append(" (text not shown here)\n");
