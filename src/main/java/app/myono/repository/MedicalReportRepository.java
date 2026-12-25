@@ -61,7 +61,7 @@ public class MedicalReportRepository {
 
     /**
      * When the athlete switched off reports or lab results, whichever came last; empty while both are on or were never given.
-     * One row «Analisi e referti» in the page, one date here.
+     * Two switches in the page and one date here: what the coach wrote does not say which of the two it read.
      */
     public Optional<Instant> papersOffSince(UUID userId) {
         return jdbc.query("""

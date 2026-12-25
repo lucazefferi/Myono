@@ -309,6 +309,9 @@ public class ChatCompactionService {
     private String summarise(UUID userId, ChatClient client, List<ChatMessage> transcript,
             UUID callId) {
         String text = transcriptOf(transcript, reportFacts == null ? Optional.empty() : reportFacts.offSince(userId));
+        if (text.isBlank()) {
+            return NOTHING;
+        }
         try {
             // Stored as a note and shown in /memory, so it is written in the athlete's language.
             var response = client.prompt()

@@ -96,6 +96,23 @@ class ChatCompactionServiceTest {
         verify(memory, never()).remember(any(), anyString(), any());
     }
 
+    /** The coach alone wrote, and «Analisi e referti» was switched off since: the model refuses an empty text (25/12). */
+    @Test
+    @DisplayName("messages all left out by the switched-off consent go without a note, and without asking the model")
+    void nothingLeftToRead() {
+        athleteHas(150);
+        ReportFacts papers = mock(ReportFacts.class);
+        when(papers.offSince(USER)).thenReturn(java.util.Optional.of(java.time.Instant.now()));
+        when(client.prompt().system(anyString()).user("")).thenThrow(new IllegalArgumentException("text cannot be empty"));
+        ChatCompactionService withPapers = new ChatCompactionService(messages, memory, budget,
+                CoachLanguages.englishSpeaker(), new CoachTopicPolicy(), mock(NoteMerger.class), null, papers);
+
+        assertThat(withPapers.compact(client, USER)).isEqualTo(2);
+
+        verify(memory, never()).remember(any(), anyString(), any(), any());
+        verify(messages).deleteAllInBatch(any());
+    }
+
     @Test
     @DisplayName("a long history becomes a note, and only then is deleted")
     void longHistoryIsCompacted() {

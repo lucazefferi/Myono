@@ -1544,7 +1544,7 @@ public class AiBudgetGuard {
      * reads these columns when it is switched on.
      *
      * <p>Best effort, deliberately: failing to record what something cost must never be the reason somebody does not get
-     * their answer. The token ceilings read these columns, and until they are written the row counts at its lane's
+     * their answer - only a reset is ({@link StartedOver}). The token ceilings read these columns, and until they are written the row counts at its lane's
      * estimate ({@link #estimateOf}, 14/11) for as long as the call may be in flight ({@link #IN_FLIGHT}): an update that
      * fails leaves the estimate in place that long, and then nothing. A response with no usage block writes its model
      * and no tokens, and weighs its estimate for as long as the ledger is read ({@link #weighsItsEstimate}, 22/11): it

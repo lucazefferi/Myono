@@ -96,6 +96,30 @@ class PastALimitTheRequestIsRefusedTest {
         assertThat(budget.inFlight(athlete)).as("finite, nessuna resta in volo").isZero();
     }
 
+    /** «Seguiti» asks for a face per person, thirty at once: a refused one would stay a broken picture (25/12). */
+    @Test
+    @DisplayName("i volti delle persone non occupano posti in volo: oltre il tetto si vedono lo stesso")
+    void theFacesTakeNoPlace() throws Exception {
+        List<Integer> statuses = new ArrayList<>();
+        FilterChain faces = (req, res) -> {
+            for (int i = 0; i < 2; i++) {
+                MockHttpServletResponse face = new MockHttpServletResponse();
+                budget.doFilter(new MockHttpServletRequest("GET", "/persone/p/abc123/foto"), face,
+                        (inner, answered) -> assertThat(budget.inFlight(athlete)).isEqualTo(AthleteRequestBudget.IN_FLIGHT));
+                statuses.add(face.getStatus());
+            }
+        };
+        for (int i = 0; i < AthleteRequestBudget.IN_FLIGHT; i++) {
+            FilterChain inside = faces;
+            faces = (req, res) -> budget.doFilter(new MockHttpServletRequest("GET", "/dashboard"),
+                    new MockHttpServletResponse(), inside);
+        }
+        faces.doFilter(null, null);
+
+        assertThat(statuses).containsExactly(200, 200);
+        assertThat(budget.inFlight(athlete)).as("e uscendo non liberano un posto non loro").isZero();
+    }
+
     @Test
     @DisplayName("la novecentounesima scrittura dell'ora: 429 fino alla fine dell'ora; le letture passano")
     void theWritesOfTheHour() throws Exception {

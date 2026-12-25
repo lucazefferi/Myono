@@ -65357,7 +65357,7 @@ correggono qui, gli altri stanno in `DA-FARE.md` §131.
   riaccende (`ReportFacts.kept`, una regola per tutti). Costo accettato: appena spento, il coach non ricorda le sue ultime
   risposte; quelle dell'atleta sì. Scartato segnare ogni testo che nomina un referto: due colonne, ogni penna da cambiare, e
   niente per i testi già scritti. **Resta fuori** quello che è già finito in una nota: non si distingue dalle altre, si vede in
-  «Le tue note» e si cancella da lì. E un referto cancellato da solo, con il consenso acceso, lascia ancora le risposte che ne
+  «Le tue note» e si cancella da lì. Messaggi vecchi tutti esclusi se ne vanno senza una nota, senza chiedere al modello. E un referto cancellato da solo, con il consenso acceso, lascia ancora le risposte che ne
   parlano.
 - **La linea del battito** di Home, feed e profilo ha trenta punti (2026-12-20 (1)), ma per contarli si portavano in Java tutte le
   letture di ogni allenamento: decine di migliaia a pagina. Ora le medie le fa il database (`heartSlicesOf`) e tornano al più
@@ -65377,4 +65377,5 @@ correggono qui, gli altri stanno in `DA-FARE.md` §131.
   atleta solo le tenevano tutte, e gli altri aspettavano. Con nove, una resta sempre libera, e una prova tiene il tetto sotto il
   numero delle connessioni. Il più attivo misurato è arrivato a 8 (novembre) e a 7 (la settimana del 25/12), senza rifiuti: il
   margine è stretto, quindi una riga `refused, past in flight` di un atleta vero vuol dire che va rialzato insieme alle
-  connessioni. `APP_REQUEST_BUDGET_REFUSE=false` lo spegne senza un rilascio.
+  connessioni. `APP_REQUEST_BUDGET_REFUSE=false` lo spegne senza un rilascio. **I volti delle persone non occupano posti**: «Seguiti» ne
+  chiede fino a trenta insieme, letture brevi, e uno rifiutato restava un'immagine rotta (rilettura dello sviluppatore).
