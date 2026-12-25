@@ -125,9 +125,9 @@ class TrainingDayGroupingTest {
     }
 
     /** A minute of heart rate every thirty seconds, enough for a line. */
-    private static List<app.myono.repository.TelemetryQueryRepository.Sample> beats() {
+    private static List<app.myono.dto.HeartPreview.Slice> beats() {
         return java.util.stream.IntStream.range(0, 60)
-                .mapToObj(i -> new app.myono.repository.TelemetryQueryRepository.Sample(i * 30, 120.0 + i % 7)).toList();
+                .mapToObj(i -> new app.myono.dto.HeartPreview.Slice(1, i * 30, 120.0 + i % 7)).toList();
     }
 
     /**
@@ -144,7 +144,7 @@ class TrainingDayGroupingTest {
         ActivitySummary gymBare = at("2026-08-12T18:00", "STRENGTH");
         AthleteEventView half = marked(EventKind.RACE, "2026-08-11", "09:30", 120);
         when(results.byEvent(eq(ATHLETE), any())).thenReturn(java.util.Map.of());
-        when(telemetry.heartRatesOf(eq(ATHLETE), any())).thenReturn(
+        when(telemetry.heartSlicesOf(eq(ATHLETE), any())).thenReturn(
                 java.util.Map.of(withHeart.id(), beats(), gymWithHeart.id(), beats()));
 
         List<TrainingDay> days = serviceReading(withHeart, bare, gymWithHeart, gymBare)

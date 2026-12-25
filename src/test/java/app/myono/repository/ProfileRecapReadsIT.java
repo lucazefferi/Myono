@@ -17,6 +17,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import app.myono.DatabaseIntegrationTestBase;
 import app.myono.ItUsers;
 import app.myono.RequiresDocker;
+import app.myono.dto.HeartPreview;
 import app.myono.dto.ActivitySummary;
 import app.myono.dto.Person;
 
@@ -95,11 +96,11 @@ class ProfileRecapReadsIT extends DatabaseIntegrationTestBase {
         assertThat(activities.findNewestPage(marco, 0, 2)).extracting(ActivitySummary::id).containsExactly(newer, silent);
         assertThat(activities.findNewestPage(marco, 2, 2)).extracting(ActivitySummary::id).containsExactly(old);
 
-        Map<UUID, List<TelemetryQueryRepository.Sample>> beats = telemetry.heartRatesOf(marco, List.of(newer, silent, old));
+        Map<UUID, List<HeartPreview.Slice>> beats = telemetry.heartSlicesOf(marco, List.of(newer, silent, old));
 
         assertThat(beats).containsOnlyKeys(newer);
-        assertThat(beats.get(newer)).hasSize(60).allSatisfy(s -> assertThat(s.value()).isBetween(120.0, 180.0));
-        assertThat(telemetry.heartRatesOf(other, List.of(newer)).get(newer)).as("ognuno legge solo i suoi campioni")
-                .allSatisfy(s -> assertThat(s.value()).isEqualTo(200.0));
+        assertThat(beats.get(newer)).hasSize(HeartPreview.POINTS).allSatisfy(s -> assertThat(s.bpm()).isBetween(120.0, 180.0));
+        assertThat(telemetry.heartSlicesOf(other, List.of(newer)).get(newer)).as("ognuno legge solo i suoi campioni")
+                .allSatisfy(s -> assertThat(s.bpm()).isEqualTo(200.0));
     }
 }

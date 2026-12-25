@@ -125,8 +125,8 @@ class ARunCardHasItsTimeAndGradeTest {
     @DisplayName("con il battito, la sua linea in una casella prima di «Valuta questo allenamento», e apre i grafici")
     void theHeartLineSitsBeforeTheAssessButton() {
         ActivitySummary run = trail();
-        app.myono.dto.HeartPreview line = app.myono.dto.HeartPreview.of(
-                java.util.List.of(0, 60, 120, 180, 240), java.util.List.of(80.0, 120.0, 131.0, 128.0, 142.0));
+        app.myono.dto.HeartPreview line = app.myono.dto.HeartPreview.of(app.myono.HeartSlices.of(
+                java.util.List.of(0, 60, 120, 180, 240), java.util.List.of(80.0, 120.0, 131.0, 128.0, 142.0)));
         String html = TheGymCardAlwaysHasFourTilesTest.renderNewest(new LastSessionCard(run, null, WorkoutRating.none(),
                 null, 236).withHeart(line));
         String grid = html.substring(html.indexOf("<ul class=\"metric-grid\""),
@@ -147,8 +147,8 @@ class ARunCardHasItsTimeAndGradeTest {
     @Test
     @DisplayName("due letture, o tutte nello stesso secondo, non fanno una linea")
     void tooFewReadingsDrawNothing() {
-        assertThat(app.myono.dto.HeartPreview.of(java.util.List.of(0, 60), java.util.List.of(90.0, 120.0))).isNull();
-        assertThat(app.myono.dto.HeartPreview.of(java.util.List.of(5, 5, 5), java.util.List.of(90.0, 120.0, 110.0))).isNull();
+        assertThat(app.myono.dto.HeartPreview.of(app.myono.HeartSlices.of(java.util.List.of(0, 60), java.util.List.of(90.0, 120.0)))).isNull();
+        assertThat(app.myono.dto.HeartPreview.of(app.myono.HeartSlices.of(java.util.List.of(5, 5, 5), java.util.List.of(90.0, 120.0, 110.0)))).isNull();
     }
 
     /** 6 km in 33:49, scritto a mano: il trail della cattura. */

@@ -58,7 +58,7 @@ public class WorkoutPreviews {
         }
         Map<UUID, BigDecimal> lifted = activities.liftedIn(sessions, owners);
         Map<UUID, MuscleMap> maps = new HashMap<>();
-        Map<UUID, List<TelemetryQueryRepository.Sample>> beats = new HashMap<>();
+        Map<UUID, List<HeartPreview.Slice>> beats = new HashMap<>();
         for (Map.Entry<UUID, List<ActivitySummary>> one : byOwner.entrySet()) {
             List<UUID> gym = new ArrayList<>();
             List<UUID> others = new ArrayList<>();
@@ -75,7 +75,7 @@ public class WorkoutPreviews {
                         profile != null && profile.sex() == Sex.FEMALE));
             }
             if (!others.isEmpty()) {
-                beats.putAll(telemetry.heartRatesOf(one.getKey(), others));
+                beats.putAll(telemetry.heartSlicesOf(one.getKey(), others));
             }
         }
         List<LastSessionCard> cards = new ArrayList<>();
@@ -86,13 +86,10 @@ public class WorkoutPreviews {
                     : lifted.get(session).setScale(0, RoundingMode.HALF_UP).intValue();
             LastSessionCard card = new LastSessionCard(row, null, null, kilos);
             MuscleMap map = session == null ? null : maps.get(session);
-            List<TelemetryQueryRepository.Sample> samples = beats.get(row.id());
             if (map != null) {
                 card = card.withMuscles(map);
-            } else if (samples != null) {
-                card = card.withHeart(HeartPreview.of(
-                        samples.stream().map(TelemetryQueryRepository.Sample::offsetSeconds).toList(),
-                        samples.stream().map(TelemetryQueryRepository.Sample::value).toList()));
+            } else {
+                card = card.withHeart(HeartPreview.of(beats.get(row.id())));
             }
             cards.add(card);
         }
