@@ -305,8 +305,8 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
 
     /** Whether the athlete started over («Ricomincia da zero») after this call was asked for. */
     @Query(value = """
-            SELECT EXISTS (SELECT 1 FROM ai_calls c JOIN users u ON u.id = c.user_id
-                           WHERE c.id = :id AND u.data_reset_at > c.created_at)
+            SELECT EXISTS (SELECT 1 FROM ai_calls c WHERE c.id = :id
+                           AND c.created_at < (SELECT u.data_reset_at FROM users u WHERE u.id = c.user_id))
             """, nativeQuery = true)
     boolean askedBeforeTheReset(@Param("id") UUID id);
 }
