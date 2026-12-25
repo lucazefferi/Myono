@@ -220,10 +220,8 @@ public class MemoryService {
         // reaches this line having just paid for a completion whose answer is the thing being
         // stored. Refusing the embedding would throw away a call already billed, which is worse
         // for the budget than making it.
-        budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
-
         try {
-            store(userId, model, cleaned, model.embed(cleaned), source, merging);
+            store(userId, model, cleaned, embedded(userId, model, cleaned), source, merging);
             return true;
         } catch (RuntimeException e) {
             log.warn("Could not store memory for user {}: {}", userId, e.toString());
@@ -472,8 +470,7 @@ public class MemoryService {
                 for (String piece : pieces.get()) {
                     String text = written(piece);
                     if (!text.isBlank() && text.length() <= MAX_CONTENT_LENGTH) {
-                        budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
-                        storeOne(userId, model, text, model.embed(text), source, noFurtherSplit);
+                        storeOne(userId, model, text, embedded(userId, model, text), source, noFurtherSplit);
                     }
                 }
                 return;
@@ -498,8 +495,7 @@ public class MemoryService {
             List<Piece> pieces = merge.get().merge().pieces();
             if (pieces.size() == 1 && pieces.get(0).fromTheNew()) {
                 String merged = written(pieces.get(0).note());
-                budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
-                memories.saveReplacing(idGenerator.newId(), userId, merged, model.embed(merged), kept,
+                memories.saveReplacing(idGenerator.newId(), userId, merged, embedded(userId, model, merged), kept,
                         merge.get().merge().replaces(), SUPERSEDED);
             } else {
                 memories.saveReplacing(userId, dated(userId, model, pieces, null, merge.get().near(), kept),
@@ -530,9 +526,8 @@ public class MemoryService {
             java.time.Instant said = piece.fromTheNew() ? newSaid : piece.fromOlder().stream()
                     .map(byId::get).filter(java.util.Objects::nonNull).map(MemoryEntry::createdAt)
                     .max(java.util.Comparator.naturalOrder()).orElse(newSaid);
-            budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
             notes.add(new app.myono.repository.AiMemoryRepository.DatedNote(idGenerator.newId(), text,
-                    model.embed(text), source, said));
+                    embedded(userId, model, text), source, said));
         }
         return notes;
     }
@@ -625,12 +620,13 @@ public class MemoryService {
         if (whyNot(userId, model, cleaned) != null) {
             return;
         }
-        if (budget.reserveFormNote(userId).refused()) {
+        AiBudgetGuard.Reservation reservation = budget.reserveFormNote(userId);
+        if (reservation.refused()) {
             log.info("Memory for user {} not stored: the notes from forms are at today's ceiling",
                     userId);
             return;
         }
-        storeUnlessSaid(userId, model, cleaned, note.source(), NoteMerging.NONE);
+        storeUnlessSaid(userId, model, cleaned, note.source(), NoteMerging.NONE, reservation.callId());
     }
 
     /**
@@ -670,15 +666,28 @@ public class MemoryService {
         // Recorded, never refused: every caller of this method has just paid for the completion
         // that wrote the note. The notes with no completion above them come through
         // onNoteToRemember, which has the ceiling.
-        budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
-        return storeUnlessSaid(userId, model, cleaned, source, merging);
+        return storeUnlessSaid(userId, model, cleaned, source, merging,
+                budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write"));
+    }
+
+    /**
+     * The embedding of a note about to be saved, and its row in the ledger.
+     *
+     * @throws AiBudgetGuard.StartedOver when the athlete erased everything meanwhile: the note is not saved
+     */
+    private float[] embedded(UUID userId, EmbeddingModel model, String text) {
+        UUID callId = budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
+        float[] embedding = model.embed(text);
+        budget.refuseIfStartedOver(callId);
+        return embedding;
     }
 
     /** The embedding, the search for a note that already says it, and the row: the ledger is done. */
     private Remembered storeUnlessSaid(UUID userId, EmbeddingModel model, String cleaned,
-            MemorySource source, NoteMerging merging) {
+            MemorySource source, NoteMerging merging, UUID callId) {
         try {
             float[] embedding = model.embed(cleaned);
+            budget.refuseIfStartedOver(callId);
             // Only a note that lasts as long counts as saying it. A note the athlete asked to keep is
             // never pruned; an observation the application wrote goes past three hundred; and the
             // sentence about the goals is replaced at the next «Analizza», so it never says anything
@@ -722,9 +731,8 @@ public class MemoryService {
         if (unwritable != null) {
             return unwritable;
         }
-        budget.recordCall(userId, AiBudgetGuard.UNCAPPED_PREFIX + "write");
         try {
-            float[] embedding = model.embed(cleaned);
+            float[] embedding = embedded(userId, model, cleaned);
             memories.replaceTheOne(idGenerator.newId(), userId, cleaned, embedding, MemorySource.PROFILE);
             return Remembered.STORED;
         } catch (RuntimeException e) {

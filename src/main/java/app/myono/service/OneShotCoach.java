@@ -292,6 +292,8 @@ public class OneShotCoach {
             answer = DaysInWords.inWords(answer, clock.today(userId), speaks);
             // La nota sempre (01/12, Luca: «sempre», «interessa tutelarci legalmente»): sotto ogni testo che il coach scrive
             // qui, non solo dove il controllo ha visto una diagnosi.
+            // Asked again: the second check and the rewrite above are calls of their own, and take seconds.
+            budget.refuseIfStartedOver(callId);
             return new Written(answer, null, speaks);
 
         } catch (RuntimeException e) {

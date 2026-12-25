@@ -226,7 +226,9 @@ public class AccountResetRepository {
             // Who sees the workouts, and the notices already read.
             "workouts_hidden", "followers_seen_at", "notices_seen_at", "report_notice_at", "welcome_was_member",
             // Work done once per account on notes that are gone, and when the app was last open.
-            "notes_tidied_at", "notes_to_you_at", "last_seen_at", "last_seen_on");
+            "notes_tidied_at", "notes_to_you_at", "last_seen_at", "last_seen_on",
+            // When the athlete last started over: written by the reset itself (V304).
+            "data_reset_at");
 
     /** The profile columns a reset clears, for the same test. */
     public static java.util.List<String> clearedColumns() {
@@ -287,6 +289,9 @@ public class AccountResetRepository {
      * <p>Every statement filters on the user id and nothing else is ever interpolated — the table
      * names come from the constant above, never from a caller.
      *
+     * <p>Last, the time of the reset: an answer the model was asked for before it is not used
+     * ({@link AiCallRepository#askedBeforeTheReset}). By this application's clock, as the calls' own times are.
+     *
      * @return how many rows went, for the log line
      */
     public int deleteRecordedDataOf(UUID userId) {
@@ -296,7 +301,8 @@ public class AccountResetRepository {
             removed += jdbc.update("DELETE FROM " + table + " WHERE user_id = ?", userId);
         }
         jdbc.update("UPDATE users SET " + String.join(" = DEFAULT, ", PROFILE_COLUMNS)
-                + " = DEFAULT, updated_at = now() WHERE id = ?", userId);
+                + " = DEFAULT, updated_at = now(), data_reset_at = ? WHERE id = ?",
+                java.sql.Timestamp.from(java.time.Instant.now()), userId);
         return removed;
     }
 }

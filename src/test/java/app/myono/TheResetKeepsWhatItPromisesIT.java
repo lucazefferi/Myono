@@ -143,7 +143,7 @@ class TheResetKeepsWhatItPromisesIT extends DatabaseIntegrationTestBase {
             assertThat(after.get(column)).as("users.%s dopo il reset", column).isEqualTo(ofANewAccount.get(column));
         }
         for (String column : AccountResetRepository.KEPT_COLUMNS) {
-            if (!column.equals("updated_at")) {
+            if (!Set.of("updated_at", "data_reset_at").contains(column)) {
                 assertThat(after.get(column)).as("users.%s, che resta", column).isEqualTo(before.get(column));
             }
         }

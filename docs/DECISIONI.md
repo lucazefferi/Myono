@@ -65365,3 +65365,11 @@ correggono qui, gli altri stanno in `DA-FARE.md` §131.
   e con due letture. Il database legge ancora tutte le righe: quello che se ne va è il trasporto e la memoria. Scartato salvare i
   punti pronti: ogni cancellazione, fusione e ripristino avrebbe dovuto rifarli, e uno dimenticato mostrerebbe un battito
   cancellato. Scartato per ora leggere solo fra inizio e fine dell'allenamento: l'inizio si può correggere senza spostare le letture.
+- **Quello che il modello stava scrivendo durante «Ricomincia da zero» non si salva più.** Una nota, un riquadro della Home o un
+  messaggio del coach chiesti prima dell'azzeramento e arrivati dopo finivano nell'account appena svuotato, con le parole appena
+  cancellate. Ora l'azzeramento lascia la sua ora (`users.data_reset_at`, V304) e il guardiano della spesa, da cui passa ogni
+  risposta del modello, rifiuta quelle chieste prima (`AiBudgetGuard.refuseIfStartedOver`): i chiamanti trattavano già una
+  chiamata fallita come «niente da scrivere». Chi aspetta ancora prima di salvare - il calcolo della nota, il secondo controllo -
+  lo richiede subito prima. La spesa resta nel registro. Scartato un lucchetto sull'atleta attorno a ogni scrittura: chiude anche
+  gli ultimi millesimi, ma chiede di cambiare l'ordine delle cancellazioni e ogni penna. **Restano fuori** quei millesimi, un
+  testo ancora in coda che nessuno ha cominciato a leggere, e le righe che uno strumento della chat scrive a metà di una risposta.

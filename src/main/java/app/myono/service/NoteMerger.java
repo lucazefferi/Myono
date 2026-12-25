@@ -101,7 +101,7 @@ public class NoteMerger {
             // Il controllo di ogni testo che l'atleta legge: la nota unita si legge nella pagina delle note.
             return read(reply, older).filter(merged -> merged.pieces().stream()
                     .allMatch(piece -> topicPolicy.passes(piece.note(), "note merge")));
-        } catch (MemoryService.NoteMerging.NotNow e) {
+        } catch (MemoryService.NoteMerging.NotNow | AiBudgetGuard.StartedOver e) {
             throw e;
         } catch (RuntimeException e) {
             log.warn("Could not merge the notes of user {}: {}", userId, e.toString());
@@ -250,7 +250,7 @@ public class NoteMerger {
             String reply = asked(client, userId, SPLIT_PROMPT, "NOTE:\n" + note.strip(), reservation);
             return readSplit(reply).filter(pieces -> pieces.stream()
                     .allMatch(piece -> topicPolicy.passes(piece, "note split")));
-        } catch (MemoryService.NoteMerging.NotNow e) {
+        } catch (MemoryService.NoteMerging.NotNow | AiBudgetGuard.StartedOver e) {
             throw e;
         } catch (RuntimeException e) {
             log.warn("Could not split a note of user {}: {}", userId, e.toString());

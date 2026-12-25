@@ -1551,6 +1551,7 @@ public class AiBudgetGuard {
      * used to write zero, a paid call that weighed nothing.
      *
      * @param callId what {@link #recordCall} returned, or null when the caller has no row to fill
+     * @throws StartedOver once the cost is written, when the answer is about data the athlete has erased
      */
     public void recordSpend(UUID callId, ChatResponse response) {
         recordSpend(callId, response, null);
@@ -1566,9 +1567,41 @@ public class AiBudgetGuard {
         // One figure for the whole call. For a chat turn with tools that is still true: Spring AI
         // accumulates the usage of every round into the final response, and adding the rounds on
         // top wrote them twice (scan S-052).
-        if (callId == null || response == null || response.getMetadata() == null) {
-            return;
+        if (callId != null && response != null && response.getMetadata() != null) {
+            writeSpend(callId, response, cachedInFirstRound);
         }
+        refuseIfStartedOver(callId);
+    }
+
+    /**
+     * An answer asked for before «Ricomincia da zero» and arrived after it: about data that is gone, so it is not used. Every
+     * caller already treats a call that fails as nothing to write.
+     */
+    public static final class StartedOver extends RuntimeException {
+        StartedOver() {
+            super("the athlete started over while this was being written", null, false, false);
+        }
+    }
+
+    /**
+     * Refuses to go on with a call the athlete has started over since. {@link #recordSpend} asks it for every answer of the
+     * model; whoever waits again before saving - an embedding, a second check - asks it once more, right before.
+     *
+     * <p>A few milliseconds stay open between this question and the write. A question that fails refuses nothing.
+     */
+    public void refuseIfStartedOver(UUID callId) {
+        boolean startedOver = false;
+        try {
+            startedOver = callId != null && calls.askedBeforeTheReset(callId);
+        } catch (RuntimeException e) {
+            log.warn("Could not tell whether call {} is older than a reset: {}", callId, e.toString());
+        }
+        if (startedOver) {
+            throw new StartedOver();
+        }
+    }
+
+    private void writeSpend(UUID callId, ChatResponse response, Integer cachedInFirstRound) {
         var usage = response.getMetadata().getUsage();
         String model = response.getMetadata().getModel();
         // Una risposta senza il blocco usage arriva come un uso vuoto, a zero (EmptyUsage, o lo zero di
