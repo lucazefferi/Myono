@@ -6192,13 +6192,13 @@ solo con molti più atleti.
 rimette a posto i pesi»), tutti e due del 24/12. Davide, 25/12: *«Dovremmo farne anche qualcuno su corsa e ibridi»*; poi l'ordine:
 la corsa è il 3, il runner sulla panca diventa il 4.
 
-**Prima della serie, lo speciale di Natale** (Davide, 25/12): la cena di famiglia con i personaggi del tribunale, Myono che arriva a
+**Prima della serie, lo speciale di Natale** (Davide, 25/12): il pranzo di famiglia con i personaggi del tribunale, Myono che arriva a
 salvare la situazione quando sembra persa, e in fondo il teaser della serie. Esce da solo, prima dell'episodio 1. **I personaggi
 sono fissi** (*«rendiamolo fissi»*): stesso disegno e stessa voce in ogni episodio. **Il gancio sta nel primo secondo**, non come
 nell'episodio 2, fermo sette secondi sul disco.
 **Le voci si recitano, non si leggono** (*«il tono di voce è molto monotono e non coinvolgente, myono deve parlare più
 epicamente»*): di ogni battuta si registrano più letture, sempre più cariche, e si tiene la più viva; quando parla Myono la musica
-si ferma.
+si ferma. **Finché non chiede la massima qualità, solo anteprime ultraleggere** (*«così fai prima»*).
 
 - **Episodio 3, corsa: «La corsetta tranquilla».** L'imputato trasforma ogni corsa facile in una gara e stacca l'amico. Alibi:
   *«Mi ha superato uno col passeggino»*. Testimone il suo cuore, che sa dire solo *«Centosettantotto!»*. Myono: *«Facile vuol dire
