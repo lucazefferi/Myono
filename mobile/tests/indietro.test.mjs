@@ -121,3 +121,11 @@ test('a page that changes its address in place takes the top of the stack with i
     ['/planned', '/sessions/3'], 'only the page on top');
   assert.deepEqual(indietro.rinomina([], '/dashboard', '/dashboard?tab=feed'), []);
 });
+
+/* Security audit, 25/12: an address starting with two slashes is another site when it is followed as a link. */
+test('the way back is always an address of this site', () => {
+  for (const [address, kept] of [['//example.org/x', '/example.org/x'], ['///example.org/x', '/example.org/x'],
+    ['/\\example.org/x', '/example.org/x'], ['/', '/'], ['/chat?da=//x', '/chat?da=//x']]) {
+    assert.equal(indietro.chiave('https://myono.test' + address), kept);
+  }
+});
