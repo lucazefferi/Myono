@@ -1035,8 +1035,8 @@ sparse in quaranta voci non si vedono.
     come sono (DECISIONI 2026-09-27 (7), «Gli spessori»).
   E le carte hanno di nuovo la luce del metallo: *«le schede contenenti informazioni prima avevano effetto
   metallico ora sono piatte, adeguare sennò i bottoni ora risultano fuori luogo»* (stessa parte).
-- **Con Davide**: le «limitazioni» scritte all'iscrizione che restano dopo «Ricomincia da zero», e quello che il coach
-  ha ricavato dai dati del telefono che resta dopo «Elimina i dati importati» (sotto, stesso elenco).
+- **Con Davide**: quello che il coach ha ricavato dai dati importati, che resta dopo «Elimina i dati importati» (sotto, stesso
+  elenco). Le «limitazioni» dell'iscrizione se ne vanno con «Ricomincia da zero» dal 25/12.
 - **Le decisioni dell'ingresso (taglio 10)**, sul ramo (sotto, «In lista dopo i difetti dell'ingresso»):
   - **i valori ×10 già salvati dalla configurazione** («39,5» kg salvato 395, «12,5» km 125): correggerli a mano o
     chiederli all'atleta; le query in lettura sono in `OPERAZIONI.md` §1.1, non eseguite. La soglia dei km è di **Davide**;
@@ -2077,10 +2077,6 @@ fa». Le correzioni sono in DECISIONI 2026-09-27 (3) e (4), «Dopo le verifiche�
   cancellato oggi è nelle copie fatte prima: il foglio di «Elimina l'account» e l'informativa §7 lo dicono **senza un
   numero di giorni**. *Se non si fa:* le due frasi restano vere ma vaghe, e una copia tenuta per sempre tiene per
   sempre ogni account cancellato.
-- **Le «limitazioni» scritte all'iscrizione restano dopo «Ricomincia da zero»** (**Davide**, e Luca): `users.intake_limitations`
-  è testo libero sulla salute, tenuto come profilo («Account e profilo restano»), mentre gli infortuni se ne vanno. Chi
-  azzera per dimenticare un infortunio lo ritrova lì. *Se non si fa:* il coach può continuare a leggere un limite che
-  l'atleta credeva cancellato; la frase del reset non lo nomina.
 - **Quello che il coach ha ricavato dai dati del telefono resta** dopo «Elimina i dati importati» (**Luca**, **Davide**):
   le note della memoria e i commenti della home scritti leggendo passi e sonno. La promessa è «quello che è arrivato dal
   telefono», e i dati ricavati non lo sono. *Se non si fa:* dopo il ritiro del consenso il coach può ancora ricordare

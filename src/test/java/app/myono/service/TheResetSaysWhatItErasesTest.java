@@ -97,17 +97,18 @@ class TheResetSaysWhatItErasesTest {
         GOES.put("athlete_hidden_records", List.of("record nascosti", "hidden records"));
         GOES.put("athlete_results", List.of("risultati", "results"));
         GOES.put("athlete_events", List.of("gare, eventi e obiettivi con una data", "races, events and dated goals"));
+        // Since 25/12 starting over begins from the onboarding: what it asks goes too.
+        GOES.put("user_disciplines", List.of("le discipline", "disciplines"));
+        GOES.put("user_goals", List.of("gli obiettivi", "your goals"));
+        GOES.put("user_photos", List.of("la foto", "your photo"));
+        GOES.put("athlete_weeks", List.of("Riorganizza la settimana", "Rearrange the week"));
+        GOES.put("athlete_week_days", List.of("Riorganizza la settimana", "Rearrange the week"));
     }
 
     /** Ogni tabella tenuta di proposito, e la parola che la nomina in quello che resta. */
     private static final Map<String, List<String>> STAYS = Map.ofEntries(
             Map.entry("ai_calls", List.of("uso del coach", "coach use")),
             Map.entry("health_request_limits", List.of("limiti del giorno", "day's limits")),
-            Map.entry("user_disciplines", List.of("discipline", "disciplines")),
-            Map.entry("user_goals", List.of("obiettivi", "goals")),
-            Map.entry("user_photos", List.of("foto", "photo")),
-            Map.entry("athlete_weeks", List.of("Riorganizza la settimana", "Rearrange the week")),
-            Map.entry("athlete_week_days", List.of("Riorganizza la settimana", "Rearrange the week")),
             // Le letture spente da «I tuoi consensi» (V172): una scelta, come i giorni toccati in «Riorganizza».
             Map.entry("phone_reads_off", List.of("letture spente", "readings switched off")),
             // Quello che ha accettato entrando (V214, 07/11): un accordo detto resta detto.

@@ -63,11 +63,6 @@ public class AccountResetTest {
             // The same for the phone's health requests: a window of counters, emptied every night,
             // and a reset that cleared it would reopen the limit on demand.
             "health_request_limits",
-            // Who the athlete is and what they train for, not what they have done.
-            "user_disciplines", "user_goals", "user_photos",
-            // Quando puo' allenarsi, settimana per settimana (V180, 29/10; la griglia di prima, V126, e' andata con la V181): come
-            // le discipline, una preferenza e non un fatto registrato.
-            "athlete_weeks", "athlete_week_days",
             // Le letture spente da «I tuoi consensi» (V172, 23/10): una scelta su cosa leggere, non un dato registrato. Chi
             // ricomincia da capo non deve ritrovarsi a leggere quello che aveva spento.
             "phone_reads_off",

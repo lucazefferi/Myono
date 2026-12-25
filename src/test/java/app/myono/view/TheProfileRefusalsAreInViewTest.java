@@ -83,19 +83,15 @@ class TheProfileRefusalsAreInViewTest {
     }
 
     @Test
-    @DisplayName("«Ricomincia da zero» riuscito: in cima, senza ancora, con la conferma in vista")
+    @DisplayName("«Ricomincia da zero» riuscito: si va alla prima pagina dell'onboarding, con la conferma")
     void aResetLandsOnTop() {
         var page = new AccountPages.Profile();
         when(page.gdpr.resetRecordedData(eq(AccountPages.ATHLETE), anyString())).thenReturn(true);
 
         MvcResult result = page.post("/profile/reset", "password", "giusta");
 
-        assertThat(result.getResponse().getRedirectedUrl()).isEqualTo("/profile");
-        String rendered = page.page(result.getFlashMap());
-        assertThat(TemplatePages.element(rendered, "data-arrive-here"))
-                .contains("I tuoi dati sono stati azzerati");
-        assertThat(TemplatePages.element(rendered, "id=\"ricomincia\""))
-                .doesNotContainPattern("<dialog[^>]*\\sopen[\\s=>]");
+        assertThat(result.getResponse().getRedirectedUrl()).isEqualTo("/welcome");
+        assertThat(result.getFlashMap().get("successKey")).isEqualTo("reset.done");
     }
 
     @Test

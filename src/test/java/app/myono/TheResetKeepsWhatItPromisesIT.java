@@ -80,7 +80,18 @@ class TheResetKeepsWhatItPromisesIT extends DatabaseIntegrationTestBase {
                     .isPositive();
         }
 
+        jdbc.update("""
+                UPDATE users SET birth_date = DATE '1990-05-01', sex = 'male', height_cm = 180, weight_kg = 70,
+                       target_weight_kg = 68, waist_cm = 80, neck_cm = 38, max_hr = 190, target_kcal = 2400,
+                       intake_intent = ?, intake_limitations = ?, intake_no_diet_conditions = true, alike_asks = true,
+                       weight_reminder_days_mask = 3, coach_tone = 'strict', onboarding_done_at = now(),
+                       phone_reads_chosen_at = now(), phone_reads_seen = 1, plan = 'PRO', preferred_theme = 'light'
+                 WHERE id = ?""", mark, mark, a);
+        Map<String, Object> accountBefore = jdbc.queryForMap("SELECT * FROM users WHERE id = ?", a);
+
         assertThat(gdpr.resetRecordedData(a, "la-password")).isTrue();
+
+        theProfileIsANewAccounts(accountBefore, jdbc.queryForMap("SELECT * FROM users WHERE id = ?", a));
 
         for (String table : AccountResetRepository.clearedTables()) {
             assertThat(countOf(table, a)).as("%s dopo il reset", table).isZero();
@@ -116,6 +127,26 @@ class TheResetKeepsWhatItPromisesIT extends DatabaseIntegrationTestBase {
         }
         assertThat(Files.exists(storage.directoryFor(a))).as("la cartella dei file di A").isFalse();
         jdbc.update("DELETE FROM users WHERE id IN (?, ?)", a, b);
+    }
+
+    /** Every column of the account is in one of the two lists: the cleared ones hold a new account's value, the others are as before. */
+    private static void theProfileIsANewAccounts(Map<String, Object> before, Map<String, Object> after) {
+        Set<String> both = new TreeSet<>(AccountResetRepository.clearedColumns());
+        both.addAll(AccountResetRepository.KEPT_COLUMNS);
+        assertThat(both).as("ogni colonna di users o si azzera o resta: decidi quale")
+                .containsExactlyInAnyOrderElementsOf(after.keySet())
+                .hasSize(AccountResetRepository.clearedColumns().size() + AccountResetRepository.KEPT_COLUMNS.size());
+        Map<String, Object> ofANewAccount = Map.of("intake_no_diet_conditions", false, "alike_asks", false,
+                "weight_reminder_days_mask", 0, "coach_tone", "balanced", "nutrition_tone", "balanced",
+                "phone_reads_seen", 0);
+        for (String column : AccountResetRepository.clearedColumns()) {
+            assertThat(after.get(column)).as("users.%s dopo il reset", column).isEqualTo(ofANewAccount.get(column));
+        }
+        for (String column : AccountResetRepository.KEPT_COLUMNS) {
+            if (!column.equals("updated_at")) {
+                assertThat(after.get(column)).as("users.%s, che resta", column).isEqualTo(before.get(column));
+            }
+        }
     }
 
     private int countOf(String table, UUID athlete) {

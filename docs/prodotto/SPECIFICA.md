@@ -2525,6 +2525,10 @@ informativo senza vendor lock-in.
   > dal database (restano i file, dopo il commit), «Ricomincia da zero» non ne parla più, e fra quello che resta non
   > ci sono più «i servizi collegati». `provider_events` non c'è più (V167): resta da cancellare a mano solo
   > `persistent_logins` (`docs/DECISIONI.md`, 2026-10-19 (9)).
+  > **[v4.885] (2026-12-25)** **«Ricomincia da zero» cancella anche il profilo** - dati fisici, obiettivi, discipline, foto - e
+  > riporta all'onboarding. Restano email, password e nome, il piano con i suoi conteggi, l'accordo del test, lingua e aspetto,
+  > le notifiche, chi si segue e chi si è bloccato (DECISIONI 2026-12-25 (7)). Superato quindi, qui sopra, «quello che resta (la
+  > foto, le discipline)».
 
 > **[v1.1] Da RF-13 in poi: quello che il prodotto è diventato.** I dodici requisiti qui sopra
 > sono l'MVP di luglio — importa i file, guarda i numeri, fai una domanda. Quello in produzione fa

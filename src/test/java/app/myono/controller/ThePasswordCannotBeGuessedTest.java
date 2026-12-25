@@ -110,7 +110,7 @@ class ThePasswordCannotBeGuessedTest {
         RedirectAttributesModelMap last = null;
         for (int attempt = 1; attempt <= 6; attempt++) {
             last = new RedirectAttributesModelMap();
-            page.controller.resetData("sbagliata" + attempt, last);
+            page.controller.resetData("sbagliata" + attempt, new org.springframework.mock.web.MockHttpServletRequest(), last);
         }
 
         verify(page.gdpr, times(5)).resetRecordedData(eq(page.athlete), anyString());

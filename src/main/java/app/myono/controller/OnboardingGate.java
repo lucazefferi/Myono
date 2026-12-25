@@ -65,6 +65,11 @@ public class OnboardingGate implements HandlerInterceptor {
     /** Session key: the setup is over for this athlete, so stop asking the database. */
     private static final String SETUP_FINISHED = "myono.setupFinished";
 
+    /** Forgets that the setup was over, for the session of an athlete who has just started over (25/12). */
+    static void askAgain(HttpSession session) {
+        session.removeAttribute(SETUP_FINISHED);
+    }
+
     /** Le card del test accettate tutte, ricordato per la sessione come l'onboarding finito (07/11). */
     static final String TESTER_DONE = "myono.testerDone";
 
@@ -124,7 +129,8 @@ public class OnboardingGate implements HandlerInterceptor {
         //
         // Only the closed answer is cached, and that asymmetry is the whole correctness argument:
         // "still open" is a state the athlete is actively leaving, so it must be re-read until it
-        // changes, while "closed" is a one-way door for the life of a session. Somebody who finishes
+        // changes, while "closed" lasts for the life of a session: only «Ricomincia da zero» opens it again, and it
+        // forgets the answer here (askAgain) and ends the other sessions. Somebody who finishes
         // the setup is let through on the very next request; somebody who logs in afterwards pays one
         // read and no more.
         HttpSession session = request.getSession(false);

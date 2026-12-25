@@ -135,6 +135,19 @@ public class SessionTerminator {
      * di chi cambia la password si registra di nuovo alla prossima apertura dell'app.
      */
     public void endOtherSessions(HttpServletRequest request) {
+        endOtherSessionsKeepingPhones(request);
+        Authentication signedIn = SecurityContextHolder.getContext().getAuthentication();
+        if (pushDevices != null && signedIn != null
+                && signedIn.getPrincipal() instanceof CurrentUserPrincipal athlete) {
+            pushDevices.forgetAll(athlete.userId());
+        }
+    }
+
+    /**
+     * Expires the other sessions and leaves the phones registered for notifications: for an athlete who starts over
+     * (25/12), who is shutting nobody out. A remembered device signs in again by itself, and meets the onboarding.
+     */
+    public void endOtherSessionsKeepingPhones(HttpServletRequest request) {
         Authentication signedIn = SecurityContextHolder.getContext().getAuthentication();
         if (signedIn == null) {
             return;
@@ -145,9 +158,6 @@ public class SessionTerminator {
             if (!session.getSessionId().equals(keep)) {
                 session.expireNow();
             }
-        }
-        if (pushDevices != null && signedIn.getPrincipal() instanceof CurrentUserPrincipal athlete) {
-            pushDevices.forgetAll(athlete.userId());
         }
     }
 

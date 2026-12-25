@@ -51,17 +51,18 @@ public class GdprService {
     }
 
     /**
-     * Erases everything the athlete has recorded, and keeps their account.
+     * Takes the athlete back to the onboarding: erases everything they have, and keeps their account.
      *
      * <p>Between "delete one activity" and "delete my account" there was nothing, and the gap is a
      * real place to be: a season that ended, a test account full of rubbish, six months of somebody
-     * else's watch data imported by mistake. Starting again means keeping the profile while removing
-     * the recorded history.
+     * else's watch data imported by mistake. Starting again means what it says: the athlete answers the
+     * onboarding like somebody who has just signed up (25/12; until then the profile stayed).
      *
      * <p>Gone: activities and their telemetry, imported files and the jobs that imported them,
      * workouts, gym schedules, meals, the chat, everything the coach remembers, and the advice under
-     * the dashboard boxes. Kept: the account, the profile, the goals, the disciplines, the profile
-     * photograph - and the AI ledger, which is the record of what was billed.
+     * the dashboard boxes, the body figures, the goals, the disciplines and the photograph. Kept: the way in,
+     * the plan, the agreements, the look, the people followed or blocked - and the AI ledger, which is the
+     * record of what was billed.
      *
      * <p>Password-confirmed, exactly like account deletion. Irreversible; the page states that there
      * is no copy created by this operation.
