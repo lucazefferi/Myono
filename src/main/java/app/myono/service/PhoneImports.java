@@ -2,14 +2,20 @@ package app.myono.service;
 
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import app.myono.repository.AccountResetRepository;
 import app.myono.repository.HealthConsentRepository;
+import app.myono.repository.ImportJobRepository;
+import app.myono.repository.TrashRepository;
+import app.myono.util.AfterCommit;
 
 /**
- * «Elimina i dati importati»: everything the phone sent, and the consents it was read under, in one
- * transaction (taglio 9, D10 and D6, 27/09).
+ * «Elimina i dati importati»: everything the phone sent, the workouts of the {@code .FIT} files (25/12), and the consents
+ * the phone was read under, in one transaction (taglio 9, D10 and D6, 27/09).
  *
  * <p>Its own class because the erasure belongs to none of the three services that read - steps, nights
  * and workouts each own their table, and the withdrawal is one act by the athlete over all three. It was
@@ -30,51 +36,71 @@ import app.myono.repository.HealthConsentRepository;
 @Service
 public class PhoneImports {
 
+    private static final Logger log = LoggerFactory.getLogger(PhoneImports.class);
+
     private final HealthConsentRepository consents;
-    private final HealthWorkoutService workouts;
+    private final ImportJobRepository jobs;
+    private final AccountResetRepository gates;
+    private final ActivityService activities;
     private final HealthStepsService steps;
     private final HealthSleepService sleep;
     private final HealthHeartService heart;
-    private final app.myono.repository.TrashRepository trash;
+    private final TrashRepository trash;
     private final TelemetryIntake series;
+    private final FitFileStorage files;
 
-    public PhoneImports(HealthConsentRepository consents, HealthWorkoutService workouts,
-            HealthStepsService steps, HealthSleepService sleep, HealthHeartService heart,
-            app.myono.repository.TrashRepository trash, TelemetryIntake series) {
-        this.series = series;
-        this.heart = heart;
-        this.trash = trash;
+    public PhoneImports(HealthConsentRepository consents, ImportJobRepository jobs, AccountResetRepository gates,
+            ActivityService activities, HealthStepsService steps, HealthSleepService sleep, HealthHeartService heart,
+            TrashRepository trash, TelemetryIntake series, FitFileStorage files) {
         this.consents = consents;
-        this.workouts = workouts;
+        this.jobs = jobs;
+        this.gates = gates;
+        this.activities = activities;
         this.steps = steps;
         this.sleep = sleep;
+        this.heart = heart;
+        this.trash = trash;
+        this.series = series;
+        this.files = files;
     }
 
     /**
-     * Withdraws every consent, then erases the workouts, the steps, the nights and the heart days the phone sent.
+     * Withdraws every consent, then erases everything imported: what the phone sent and the workouts of the {@code .FIT}
+     * files (25/12, Luca: «I file fit sono dati importati»).
      *
-     * <p>A workout seen by the phone only goes with its telemetry and laps; one seen by a
-     * {@code .FIT} too is rebuilt from the sources that remain ({@code ActivityService.deleteAllFromSource}), and one
-     * seen by Myono or a screenshot too loses the phone's readings from its series ({@link TelemetryIntake#forgetThePhone}).
-     * The phone's own permissions and its originals are not touched: they are the phone's.
+     * <p>A workout only an import saw goes with its telemetry and laps; one Myono, the athlete's hand or a screenshot saw too
+     * is rebuilt from what remains ({@link ActivityService#deleteAllImported}) and loses the imported readings from its series
+     * ({@link TelemetryIntake#forgetTheImports}). The phone's own permissions and its originals are not touched: they are
+     * the phone's. The files still in the queue go after the commit, like the ones of the reset ({@link GdprService}).
      *
-     * <p>E le copie del Cestino che hanno righe del telefono (revisione del 20/11): ripristinate dopo il ritiro rimettevano
-     * nel database un allenamento di Salute senza un consenso a tenerlo ({@code TrashRepository.forgetThePhone}).
+     * <p>And the copies in the bin that hold imported rows (20/11): restored later, they put them back.
      */
     @Transactional
     public void eraseAll(UUID userId) {
+        gates.allowALongErasure();
         consents.revokeAll(userId);
-        series.forgetThePhone(userId);
-        workouts.deleteAll(userId);
-        trash.forgetThePhone(userId);
+        jobs.forgetAllOf(userId);
+        series.forgetTheImports(userId);
+        activities.deleteAllImported(userId);
+        trash.forgetTheImports(userId);
         steps.delete(userId);
         sleep.delete(userId);
         heart.forget(userId);
+        AfterCommit.run(() -> forgetTheFiles(userId));
+    }
+
+    /** The rows are gone by now: a file that stays is named in the log for the operator, and is not an error page. */
+    private void forgetTheFiles(UUID userId) {
+        try {
+            files.deleteAllFor(userId);
+        } catch (RuntimeException e) {
+            log.error("Files left on disk after erasing the imports userId={} ({})", userId, e.getClass().getSimpleName());
+        }
     }
 
     /**
      * Whether the row «Elimina i dati importati» has anything to do: a consent of any text, or anything
-     * the phone sent. Read whether or not the pilot is on, like the erasure.
+     * the phone or a file brought. Read whether or not the pilot is on, like the erasure.
      */
     @Transactional(readOnly = true)
     public boolean somethingToErase(UUID userId) {

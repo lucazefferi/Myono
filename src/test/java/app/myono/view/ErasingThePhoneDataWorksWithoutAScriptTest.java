@@ -43,7 +43,8 @@ class ErasingThePhoneDataWorksWithoutAScriptTest {
                 .doesNotContainPattern("<dialog[^>]*\\sopen[\\s=>]");
         assertThat(sheet).as("con un modulo vero").contains("action=\"/connections/phone/erase\"")
                 .contains("method=\"post\"").contains("data-send-once")
-                .as("e la frase dice le notti e il battito").contains("passi, notti, battito a riposo, HRV e allenamenti");
+                .as("e la frase dice le notti e il battito").contains("passi, calorie, notti, battito a riposo, HRV e allenamenti").contains("ai file .FIT")
+                .as("e cosa resta").contains("li allenamenti registrati con Myono");
     }
 
     @Test
@@ -93,7 +94,7 @@ class ErasingThePhoneDataWorksWithoutAScriptTest {
         assertThat((Map<String, Object>) result.getFlashMap()).containsEntry("healthErased", true);
         String page = AccountPages.connections(server.get(Map.of("healthErased", true)));
         assertThat(TemplatePages.element(page, "data-arrive-here"))
-                .contains("Passi, notti, battito a riposo, HRV e allenamenti importati eliminati");
+                .contains("Dati importati eliminati: passi, notti, battito a riposo, HRV e allenamenti");
     }
 
     @Test

@@ -4978,8 +4978,8 @@ informativo senza vendor lock-in.
   > tuoi consensi» sotto la carta Salute di Sincronizzazioni. Un interruttore per passi, calorie, sonno, allenamenti e GPS,
   > che vale subito:
   > - spenta, la lettura non si chiede al telefono e il server non la scrive (`phone_reads_off`, V172);
-  > - quello che è arrivato resta: si cancella con «Elimina i dati importati», che dal 25/12 toglie il battito del telefono
-  >   anche dagli allenamenti visti pure da Myono **[v4.884]**;
+  > - quello che è arrivato resta: si cancella con «Elimina i dati importati», che dal 25/12 toglie anche gli allenamenti
+  >   dei `.FIT` e il battito del telefono dagli allenamenti visti pure da Myono **[v4.884]**;
   > - le calorie si leggono con i passi: con i passi spenti la loro riga è ferma;
   > - il GPS spento fa correre a tempo: la corsa e le ripetute non chiedono la posizione.
   >
@@ -7429,7 +7429,7 @@ JPA (niente lazy loading in render, contratti espliciti, ArchUnit lo verifica).
 | `GET /profile` · ~~`POST /profile`~~ · **[v4.42]** `POST /profile/{foglio}` · `POST /profile/password` · **[v4.41]** `POST /profile/reset` | MVC | Profilo, password e «Ricomincia da zero». **[v4.41]** Ogni rifiuto rimanda al profilo (PRG) con la frase in flash e l'ancora della sua carta; le password non vanno nel flash. **[v4.42]** Un foglio scrive solo i suoi campi (`ProfileSheet`; un nome che non c'è è 404, il modulo lungo è 405) e il rifiuto torna al suo foglio aperto (`/profile?corpo=true#corpo`) |
 | `GET /memory` (**[v4.36]** `?aggiungi=true`, `?nota={id}`: il foglio aperto) · `POST /memory` · `POST /memory/{id}` · `POST /memory/{id}/delete` · `POST /memory/{id}/reopen` · `POST /memory/photo` | MVC | Memoria del coach: la pagina, una nota nuova, la correzione, la cancellazione, la riapertura, la lettura di una foto. **[v4.35]** Mancavano tutte tranne la prima e la cancellazione; un rifiuto torna con il testo scritto. **[v4.36]** Le tre scritture rispondono con un redirect anche a HTMX; un rifiuto riapre il suo foglio |
 | ~~`POST /privacy/export`~~ · `POST /privacy/delete-account` | MVC | GDPR. *[v4.41] L'export non esiste (v4.6, RF-12): la riga lo nominava ancora*. **[v4.42]** La password sbagliata torna al foglio aperto (`/privacy?elimina=true#elimina`) |
-| **[v4.41]** `POST /connections/phone/erase` | MVC | «Elimina i dati importati»: ritira i tre consensi e cancella passi, notti e allenamenti del telefono in una transazione; CSRF, cinque al minuto, anche a pilota spento. ~~L'API `DELETE /api/health/imports` resta, dietro il pilota~~ **[v4.43]** È la sola: l'API non c'è più (T9-D7) |
+| **[v4.41]** `POST /connections/phone/erase` | MVC | «Elimina i dati importati»: ritira i consensi e cancella in una transazione quello che è arrivato dal telefono e, **[v4.884] (2026-12-25)**, gli allenamenti dei `.FIT`; CSRF, cinque al minuto, anche a pilota spento. ~~L'API `DELETE /api/health/imports` resta, dietro il pilota~~ **[v4.43]** È la sola: l'API non c'è più (T9-D7) |
 | **[v4.42]** `GET /connections/phone-fragment` | MVC | Il blocco di quello che il telefono ha letto, per lo script dopo una lettura; 404 a pilota spento |
 | **[v4.41]** `/error/403` | MVC | La pagina del rifiuto dei filtri di sicurezza per chi ha l'accesso (il gettone CSRF che non combacia) |
 

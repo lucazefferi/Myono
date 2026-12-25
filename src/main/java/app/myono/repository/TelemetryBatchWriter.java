@@ -97,43 +97,43 @@ public class TelemetryBatchWriter {
     }
 
     /**
-     * The workouts of an athlete that the phone and Myono, the athlete's hand or a screenshot both saw, and no file or
-     * watch provider did: the ones that stay when the phone's data go, with a series that may hold the phone's readings.
-     * One with a {@code .FIT} is left alone: the file's series takes the phone's place, and V295 marked some of those too.
+     * The workouts of an athlete that an import and Myono, the athlete's hand or a screenshot both saw: the ones that stay
+     * when the imported data go, with a series that may hold what was imported.
      */
-    private static final String SHARED_WITH_THE_PHONE = """
+    private static final String SHARED_WITH_AN_IMPORT = """
             SELECT a.id, a.series_from_photo, a.series_heart_from_phone,
                    EXISTS (SELECT 1 FROM activity_sources s
                            JOIN workout_sessions w ON w.user_id = s.user_id AND w.id::text = s.external_id
                            WHERE s.activity_id = a.id AND s.user_id = a.user_id AND s.provider = 'IN_APP'
-                             AND w.client_key IS NOT NULL AND w.distance_m IS NOT NULL
-                             AND NOT w.distance_typed) AS recorded_live
+                             AND w.client_key IS NOT NULL AND w.distance_m IS NOT NULL AND NOT w.distance_typed)
+                   AND NOT EXISTS (SELECT 1 FROM activity_sources s WHERE s.activity_id = a.id AND s.user_id = a.user_id
+                                   AND s.provider NOT IN ('HEALTHKIT', 'HEALTH_CONNECT', 'IN_APP', 'MANUAL', 'PHOTO'))
+                   AS own_pace
             FROM activities a
             WHERE a.user_id = ? AND NOT a.series_from_live
               AND EXISTS (SELECT 1 FROM activity_sources s WHERE s.activity_id = a.id AND s.user_id = a.user_id
-                          AND s.provider IN ('HEALTHKIT', 'HEALTH_CONNECT'))
-              AND EXISTS (SELECT 1 FROM activity_sources s WHERE s.activity_id = a.id AND s.user_id = a.user_id
                           AND s.provider IN ('IN_APP', 'MANUAL', 'PHOTO'))
-              AND NOT EXISTS (SELECT 1 FROM activity_sources s WHERE s.activity_id = a.id AND s.user_id = a.user_id
-                              AND s.provider NOT IN ('HEALTHKIT', 'HEALTH_CONNECT', 'IN_APP', 'MANUAL', 'PHOTO'))
+              AND EXISTS (SELECT 1 FROM activity_sources s WHERE s.activity_id = a.id AND s.user_id = a.user_id
+                          AND s.provider NOT IN ('IN_APP', 'MANUAL', 'PHOTO'))
             """;
 
-    private record Shared(UUID id, boolean photo, boolean phoneHeart, boolean live) {
+    private record Shared(UUID id, boolean photo, boolean phoneHeart, boolean ownPace) {
     }
 
     /**
-     * Takes the phone's readings out of the series of the workouts that stay when the phone's data are erased. Asked
-     * before the observations go, because they are what says which workouts the phone saw. A screenshot keeps its lines
-     * without the phone's heart rate, a run recorded live keeps its pace and distance, and every other series was the
-     * phone's alone and goes. The statements do not grow with the history.
+     * Takes what was imported out of the series of the workouts that stay when the imported data are erased. Asked before
+     * the observations go, because they are what says which workouts an import saw. A screenshot keeps its lines without the
+     * phone's heart rate, a run recorded live keeps its pace and distance beside the phone's readings, and every other
+     * series was imported and goes: a {@code .FIT} brings its own pace, which cannot be told from Myono's afterwards.
+     * The statements do not grow with the history.
      *
      * <p>A series older than thirty days is compressed (V1), and TimescaleDB refuses a transaction that opens more than a
      * hundred thousand of its rows: some thirty workouts, and the whole erasure failed. The ceiling is lifted here only.
      */
-    public void forgetThePhone(UUID userId) {
-        List<Shared> shared = jdbcTemplate.query(SHARED_WITH_THE_PHONE, (rs, row) -> new Shared(
+    public void forgetTheImports(UUID userId) {
+        List<Shared> shared = jdbcTemplate.query(SHARED_WITH_AN_IMPORT, (rs, row) -> new Shared(
                 rs.getObject("id", UUID.class), rs.getBoolean("series_from_photo"),
-                rs.getBoolean("series_heart_from_phone"), rs.getBoolean("recorded_live")), userId);
+                rs.getBoolean("series_heart_from_phone"), rs.getBoolean("own_pace")), userId);
         if (shared.isEmpty()) {
             return;
         }
@@ -143,11 +143,11 @@ public class TelemetryBatchWriter {
                 shared.stream().filter(one -> one.photo() && one.phoneHeart()));
         onTheSeries("UPDATE telemetry_samples SET hr = NULL, power_w = NULL, cadence = NULL, altitude_m = NULL,"
                 + " vertical_oscillation_mm = NULL, vertical_ratio = NULL, ground_contact_ms = NULL", "", userId,
-                shared.stream().filter(one -> !one.photo() && one.live()));
+                shared.stream().filter(one -> !one.photo() && one.ownPace()));
         onTheSeries("DELETE FROM telemetry_samples", " AND pace_s_km IS NULL AND speed_m_s IS NULL AND distance_m IS NULL",
-                userId, shared.stream().filter(one -> !one.photo() && one.live()));
+                userId, shared.stream().filter(one -> !one.photo() && one.ownPace()));
         onTheSeries("DELETE FROM telemetry_samples", "", userId,
-                shared.stream().filter(one -> !one.photo() && !one.live()));
+                shared.stream().filter(one -> !one.photo() && !one.ownPace()));
         jdbcTemplate.update("UPDATE activities SET series_heart_from_phone = FALSE, series_phone_blocks = FALSE"
                 + " WHERE user_id = ? AND id = ANY(?)", userId, idsOf(shared.stream()));
     }

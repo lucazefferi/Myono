@@ -76,9 +76,9 @@ class SomethingToEraseIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("solo gli allenamenti dal telefono, dei due fornitori")
-    void onlyWorkoutsFromThePhone() {
-        for (String provider : new String[] {"HEALTH_CONNECT", "HEALTHKIT"}) {
+    @DisplayName("solo gli allenamenti importati, dai due telefoni o da un file")
+    void onlyImportedWorkouts() {
+        for (String provider : new String[] {"HEALTH_CONNECT", "HEALTHKIT", "FIT_UPLOAD"}) {
             UUID athlete = ItUsers.insert(jdbc, "solo-allenamenti-" + provider.toLowerCase());
             aWorkoutFrom(athlete, provider);
             assertThat(consents.anythingToErase(athlete)).as(provider).isTrue();
@@ -86,10 +86,12 @@ class SomethingToEraseIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("un allenamento di un'altra sorgente non conta, e nemmeno i dati di un'altra atleta")
+    @DisplayName("un allenamento fatto con Myono non conta, e nemmeno i dati di un'altra atleta")
     void notAnotherSourceNorAnotherAthlete() {
-        UUID athlete = ItUsers.insert(jdbc, "solo-fit");
-        aWorkoutFrom(athlete, "FIT_UPLOAD");
+        UUID athlete = ItUsers.insert(jdbc, "solo-myono");
+        aWorkoutFrom(athlete, "IN_APP");
+        aWorkoutFrom(athlete, "MANUAL");
+        aWorkoutFrom(athlete, "PHOTO");
         UUID other = ItUsers.insert(jdbc, "altra-atleta");
         jdbc.update("INSERT INTO health_consents (user_id, scope, granted_at, text_version) VALUES (?, 'steps', now(), 2)",
                 other);

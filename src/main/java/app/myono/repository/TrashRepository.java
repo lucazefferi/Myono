@@ -316,16 +316,15 @@ public class TrashRepository {
     }
 
     /**
-     * Le copie che hanno righe del telefono - un allenamento di Salute o di Health Connect, o una sua osservazione -
-     * se ne vanno con il consenso ritirato (revisione del 20/11): ripristinate dopo il ritiro, rimettevano nel database dati
-     * del telefono senza un consenso a tenerli. La copia intera, anche dove c'è un orologio accanto: il Cestino è una
-     * comodità, il ritiro un diritto.
+     * The copies holding a row of an import - a workout of the phone or of a {@code .FIT}, or one of its observations - go
+     * with the imported data (20/11, the files since 25/12): restored afterwards, they put back what had been erased. The
+     * whole copy, whoever else saw the workout: the bin is a convenience, the withdrawal a right.
      */
-    private static final String FORGET_THE_PHONE = """
+    private static final String FORGET_THE_IMPORTS = """
             DELETE FROM trash_items t WHERE t.user_id = ? AND EXISTS (
                 SELECT 1 FROM jsonb_array_elements(t.payload->'tables') tab, jsonb_array_elements(tab->'rows') r
-                WHERE (tab->>'table' = 'activities' AND r->>'source' IN ('HEALTHKIT', 'HEALTH_CONNECT'))
-                   OR (tab->>'table' = 'activity_sources' AND r->>'provider' IN ('HEALTHKIT', 'HEALTH_CONNECT')))
+                WHERE (tab->>'table' = 'activities' AND r->>'source' NOT IN ('IN_APP', 'MANUAL', 'PHOTO'))
+                   OR (tab->>'table' = 'activity_sources' AND r->>'provider' NOT IN ('IN_APP', 'MANUAL', 'PHOTO')))
             """;
 
     /** Gli allenamenti a meno della finestra da quelli dati, che non sono loro: la disciplina di ognuno e di chi gli sta accanto. */
@@ -351,8 +350,8 @@ public class TrashRepository {
                 (Object) ids).contains(true);
     }
 
-    public int forgetThePhone(UUID userId) {
-        return jdbc.update(FORGET_THE_PHONE, userId);
+    public int forgetTheImports(UUID userId) {
+        return jdbc.update(FORGET_THE_IMPORTS, userId);
     }
 
     public int deleteAll(UUID userId) {

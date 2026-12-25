@@ -226,8 +226,8 @@ public class HealthConsentRepository {
     }
 
     /**
-     * Whether there is anything to erase or withdraw: a consent, of any text, or something the phone
-     * sent - steps, nights, workouts.
+     * Whether there is anything to erase or withdraw: a consent, of any text, or something
+     * imported - steps, nights, workouts of the phone or of a file.
      *
      * <p>For the row «Elimina i dati importati», which was drawn only with a consent to the text of today:
      * data arrived before the consents were recorded (V91), or under the text of before (S-130), could
@@ -241,8 +241,11 @@ public class HealthConsentRepository {
                     OR EXISTS (SELECT 1 FROM health_sleep_nights WHERE user_id = ?)
                     OR EXISTS (SELECT 1 FROM health_heart_days WHERE user_id = ?)
                     OR EXISTS (SELECT 1 FROM activity_sources
-                                WHERE user_id = ? AND provider IN ('HEALTHKIT', 'HEALTH_CONNECT'))
-                """, Boolean.class, userId, userId, userId, userId, userId));
+                                WHERE user_id = ? AND provider NOT IN ('IN_APP', 'MANUAL', 'PHOTO'))
+                    OR EXISTS (SELECT 1 FROM activities
+                                WHERE user_id = ? AND source NOT IN ('IN_APP', 'MANUAL', 'PHOTO'))
+                    OR EXISTS (SELECT 1 FROM import_jobs WHERE user_id = ?)
+                """, Boolean.class, userId, userId, userId, userId, userId, userId, userId));
     }
 
     /**

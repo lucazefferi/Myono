@@ -10048,6 +10048,9 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
   line-height: 1.5;
 }
 .reset-list li + li { margin-top: 4px; }
+.reset-list.is-kept li { border-left-color: var(--accent); }
+.reset-head { margin: 16px 0 0; font-size: 16px; }
+.reset-head + .reset-list { margin-top: 8px; }
 
 /* ---------- the schedule builder's one Save ---------- */
 /*
