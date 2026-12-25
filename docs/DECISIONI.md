@@ -65337,3 +65337,8 @@ correggono qui, gli altri stanno in `DA-FARE.md` §131.
   dopo un'uscita l'atleta dopo vedeva la faccia di quello prima. Ora la tiene ma chiede ogni volta, e senza cambi il server
   risponde 304, senza la foto. Le facce delle altre persone restano com'erano: il loro indirizzo ha il codice della persona e la
   data della foto, e richiederle a ogni feed sarebbero dodici richieste in più.
+- **I sei mesi del coach dopo una cancellazione.** Il riassunto (`SixMonths`) resta in memoria sei ore: dopo «Ricomincia da
+  zero» o «Elimina i dati importati» il coach continuava a leggere i dati cancellati. Ora chi cancella lo svuota, dopo il commit;
+  «Elimina i dati importati» svuota anche le cifre della Home, che restavano fino a un quarto d'ora. Un allenamento solo
+  aggiunto o tolto entra ancora al giro dopo, come deciso il 03/10. Una pagina che si stava disegnando in quell'istante può
+  ancora rimetterlo: è una finestra di millisecondi, e non si chiude.

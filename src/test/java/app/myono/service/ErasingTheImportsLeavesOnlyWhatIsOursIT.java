@@ -13,11 +13,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
 
 import app.myono.DatabaseIntegrationTestBase;
 import app.myono.ItUsers;
 import app.myono.RequiresDocker;
 import app.myono.dto.ParsedSample;
+import app.myono.config.CacheConfig;
 
 /**
  * «Elimina i dati importati» takes everything imported, and the phone's heart rate also out of the workouts Myono saw.
@@ -34,6 +37,7 @@ class ErasingTheImportsLeavesOnlyWhatIsOursIT extends DatabaseIntegrationTestBas
     @Autowired private JdbcTemplate jdbc;
     @Autowired private TelemetryIntake intake;
     @Autowired private PhoneImports phone;
+    @Autowired private CacheManager caches;
 
     @Test
     @DisplayName("via dalla palestra, dallo screenshot e dalla corsa dal vivo; i .FIT se ne vanno; il passo e gli altri atleti restano")
@@ -163,5 +167,24 @@ class ErasingTheImportsLeavesOnlyWhatIsOursIT extends DatabaseIntegrationTestBas
     private int count(UUID activity, String column) {
         return jdbc.queryForObject("SELECT count(" + column + ") FROM telemetry_samples WHERE activity_id = ?",
                 Integer.class, activity);
+    }
+
+    /** The coach went on reading the erased workouts for six hours, in the summary kept in memory (audit, 25/12). */
+    @Test
+    @DisplayName("the coach's six months and the home's figures leave the memory with the data, and only this athlete's")
+    void whatIsKeptInMemoryGoesToo() {
+        UUID athlete = ItUsers.insert(jdbc, "importati-memoria");
+        UUID neighbour = ItUsers.insert(jdbc, "importati-memoria-vicino");
+        Cache months = caches.getCache(CacheConfig.SIX_MONTHS);
+        Cache home = caches.getCache(CacheConfig.DASHBOARD_SUMMARY);
+        months.put(athlete, "six months");
+        home.put(athlete, "figures");
+        months.put(neighbour, "six months");
+
+        phone.eraseAll(athlete);
+
+        assertThat(months.get(athlete)).isNull();
+        assertThat(home.get(athlete)).isNull();
+        assertThat(months.get(neighbour)).isNotNull();
     }
 }
