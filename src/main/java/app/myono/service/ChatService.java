@@ -2,6 +2,7 @@ package app.myono.service;
 
 import app.myono.dto.TextLimits;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -1200,7 +1201,7 @@ public class ChatService {
         // dirlo. Fra i dati dell'atleta: dentro ci sono i titoli delle sedute e le parole che il coach ha ripreso da lui.
         StringBuilder homeBlock = new StringBuilder();
         if (homeAdvice != null) {
-            HomeAndChat.homeForTheChat(homeBlock, homeAdvice.advice(userId), now.today());
+            HomeAndChat.homeForTheChat(homeBlock, ReportFacts.kept(homeAdvice.advice(userId), labFacts.offSince(userId)), now.today());
         }
 
         return """
@@ -1418,14 +1419,18 @@ public class ChatService {
         return text == null ? 0 : text.length();
     }
 
-    /** The last few exchanges, oldest first, as the model expects them. */
-    private List<Message> recentHistory(ChatConversation conversation, UUID userId) {
+    /**
+     * The last few exchanges, oldest first, as the model expects them; without the coach's own replies of before «Analisi e
+     * referti» was switched off ({@link ReportFacts#kept}).
+     */
+    List<Message> recentHistory(ChatConversation conversation, UUID userId) {
         List<ChatMessage> recent = messages.findByConversationIdAndUserIdOrderByCreatedAtDesc(
                 conversation.getId(), userId, PageRequest.of(0, HISTORY_TURNS * 2));
 
         List<ChatMessage> chronological = new ArrayList<>(recent);
         Collections.reverse(chronological);
 
+        Optional<Instant> papersOff = labFacts.offSince(userId);
         List<Message> replay = new ArrayList<>();
         for (int i = 0; i < chronological.size(); i++) {
             ChatMessage message = chronological.get(i);
@@ -1441,7 +1446,7 @@ public class ChatService {
             }
             // Also covers the rare pagination boundary where only the refusal half is returned.
             if (message.getRole() == ChatMessage.Role.ASSISTANT
-                    && topicPolicy.isRefusal(message.getContent())) {
+                    && (topicPolicy.isRefusal(message.getContent()) || !ReportFacts.kept(message.getCreatedAt(), papersOff))) {
                 continue;
             }
             replay.add(message.getRole() == ChatMessage.Role.USER

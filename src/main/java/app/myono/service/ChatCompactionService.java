@@ -3,7 +3,9 @@ package app.myono.service;
 import app.myono.model.ChatMessage;
 import app.myono.model.MemorySource;
 import app.myono.repository.ChatMessageRepository;
+import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
@@ -134,19 +136,22 @@ public class ChatCompactionService {
     public ChatCompactionService(
             ChatMessageRepository messages, MemoryService memory, AiBudgetGuard budget,
             AthleteLanguage language, CoachTopicPolicy topicPolicy, NoteMerger merger) {
-        this(messages, memory, budget, language, topicPolicy, merger, null);
+        this(messages, memory, budget, language, topicPolicy, merger, null, null);
     }
 
     @org.springframework.beans.factory.annotation.Autowired
     public ChatCompactionService(
             ChatMessageRepository messages, MemoryService memory, AiBudgetGuard budget,
-            AthleteLanguage language, CoachTopicPolicy topicPolicy, NoteMerger merger, app.myono.repository.PainReportRepository pains) {        this.messages = messages;
+            AthleteLanguage language, CoachTopicPolicy topicPolicy, NoteMerger merger, app.myono.repository.PainReportRepository pains,
+            ReportFacts reportFacts) {
+        this.messages = messages;
         this.memory = memory;
         this.budget = budget;
         this.language = language;
         this.topicPolicy = topicPolicy;
         this.merger = merger;
         this.pains = pains;
+        this.reportFacts = reportFacts;
     }
 
     /** Athletes with enough history to be worth compacting. */
@@ -235,6 +240,17 @@ public class ChatCompactionService {
      */
     private final app.myono.repository.PainReportRepository pains;
 
+    private final ReportFacts reportFacts;
+
+    /** The conversation as the model reads it, without the coach's replies the athlete has switched off ({@link ReportFacts#kept}). */
+    static String transcriptOf(List<ChatMessage> transcript, Optional<Instant> papersOff) {
+        return transcript.stream()
+                .filter(message -> message.getRole() == ChatMessage.Role.USER
+                        || ReportFacts.kept(message.getCreatedAt(), papersOff))
+                .map(message -> message.getRole() + ": " + message.getContent())
+                .collect(Collectors.joining("\n"));
+    }
+
     /** I dolori detti passati dopo l'ultimo dei messaggi riassunti: per quelli, le parole dei messaggi sono storia. */
     private List<app.myono.repository.PainReportRepository.Passed> passedAfter(UUID userId, List<ChatMessage> transcript) {
         java.time.Instant last = transcript.get(transcript.size() - 1).getCreatedAt();
@@ -292,9 +308,7 @@ public class ChatCompactionService {
      */
     private String summarise(UUID userId, ChatClient client, List<ChatMessage> transcript,
             UUID callId) {
-        String text = transcript.stream()
-                .map(message -> message.getRole() + ": " + message.getContent())
-                .collect(Collectors.joining("\n"));
+        String text = transcriptOf(transcript, reportFacts == null ? Optional.empty() : reportFacts.offSince(userId));
         try {
             // Stored as a note and shown in /memory, so it is written in the athlete's language.
             var response = client.prompt()

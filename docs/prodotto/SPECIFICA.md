@@ -4814,7 +4814,7 @@ informativo senza vendor lock-in.
 > primo. Una voce si apre a pagina intera, con il testo, e **«Spiegamelo in parole semplici»**: una chiamata a richiesta, scritta sul
 > referto, che si rifà solo se lo si chiede (`docs/DECISIONI.md`, 2026-11-20 (2)).
 > **Il coach li conosce con il consenso «Referti» acceso** (in «I tuoi consensi»): il testo dei più recenti sta nel blocco dei fatti della chat e di chi scrive
-> un piano o una scheda (`ReportFacts`, dentro `LabFacts`), e nel prompt dei riquadri «Oggi» e delle schede della home; spento, i referti restano nella pagina, non se ne caricano di nuovi e al coach non arriva niente. **[v4.647]** *Fino al 29/11 sempre, senza un interruttore.* **Salvare,
+> un piano o una scheda (`ReportFacts`, dentro `LabFacts`), e nel prompt dei riquadri «Oggi» e delle schede della home; spento, i referti restano nella pagina, non se ne caricano di nuovi e al coach non arriva niente, **[v4.886] (2026-12-25)** nemmeno le risposte e i riquadri che aveva scritto prima: restano a schermo, e tornano al coach se lo si riaccende. **[v4.647]** *Fino al 29/11 sempre, senza un interruttore.* **Salvare,
 > correggere o togliere un referto riscrive il consiglio di «Oggi»** (`ReportSaved`): non c'è un commento del coach sul referto
 > stesso. Il consenso (art. 9) si chiede alla prima lettura con una casella, o dal pop-up dell'interruttore; «I tuoi consensi» lo spegne, e i referti salvati restano (**[v4.647]**: *fino ad allora il ritiro li cancellava tutti*).
 >

@@ -1,15 +1,21 @@
 package app.myono.service;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.stereotype.Component;
 
+import app.myono.dto.BoxAdvice;
 import app.myono.dto.MedicalReport;
 import app.myono.dto.TextLimits;
+import app.myono.model.DashboardBox;
 import app.myono.repository.MedicalReportRepository;
 
 /**
@@ -53,6 +59,33 @@ public class ReportFacts {
 
     public ReportFacts(MedicalReportRepository reports) {
         this.reports = reports;
+    }
+
+    /** When «Analisi e referti» was switched off; empty while it is on. What the coach wrote before is asked of {@link #kept}. */
+    Optional<Instant> offSince(UUID userId) {
+        return reports.papersOffSince(userId);
+    }
+
+    /**
+     * Whether something the coach wrote may go back to the model (25/12). With the papers switched off, what it wrote before
+     * may tell what they said: it stays on the athlete's screen and out of the prompt. Switched on again, it all returns.
+     */
+    static boolean kept(Instant writtenAt, Optional<Instant> offSince) {
+        return offSince.isEmpty() || writtenAt != null && writtenAt.isAfter(offSince.get());
+    }
+
+    /** The home's cards that may go back to the model: {@link #kept(Instant, Optional)}, card by card. */
+    static Map<DashboardBox, BoxAdvice> kept(Map<DashboardBox, BoxAdvice> cards, Optional<Instant> offSince) {
+        if (offSince.isEmpty()) {
+            return cards;
+        }
+        Map<DashboardBox, BoxAdvice> kept = new EnumMap<>(DashboardBox.class);
+        cards.forEach((box, card) -> {
+            if (kept(card.writtenAt(), offSince)) {
+                kept.put(box, card);
+            }
+        });
+        return kept;
     }
 
     /** Il blocco per questo atleta, o niente: senza referti. */

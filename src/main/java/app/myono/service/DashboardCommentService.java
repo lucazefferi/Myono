@@ -1,5 +1,6 @@
 package app.myono.service;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.EnumSet;
@@ -8,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -1428,6 +1430,17 @@ public class DashboardCommentService {
         this.reportFacts = reportFacts;
     }
 
+    private Optional<Instant> papersOff(UUID userId) {
+        return reportFacts == null ? Optional.empty() : reportFacts.offSince(userId);
+    }
+
+    /** The coach's last chat reply of today, or of today since «Analisi e referti» was switched off ({@link ReportFacts#kept}). */
+    private void appendTodaysChat(StringBuilder text, UUID userId, LocalDate today, ZoneId zone) {
+        Instant midnight = today.atStartOfDay(zone).toInstant();
+        Instant since = papersOff(userId).filter(midnight::isBefore).orElse(midnight);
+        chats.latestFromTheCoach(userId, since).ifPresent(reply -> HomeAndChat.chatForTheHome(text, reply));
+    }
+
     /**
      * Un referto e' stato salvato, corretto o tolto (20/11, Luca: <i>«Ogni caricamento di un referto deve triggerare [...] una
      * eventuale nuovo commento in home»</i>): il consiglio di «Oggi» si segna da riscrivere - il
@@ -1675,8 +1688,7 @@ public class DashboardCommentService {
         appendOtherBoxes(text, userId, now, box);
         // Cosa la chat ha detto oggi (22/11, HomeAndChat): non un fatto, la parola del coach da non contraddire senza dirlo.
         if (chats != null) {
-            chats.latestFromTheCoach(userId, now.today().atStartOfDay(now.zone()).toInstant())
-                    .ifPresent(reply -> HomeAndChat.chatForTheHome(text, reply));
+            appendTodaysChat(text, userId, now.today(), now.zone());
         }
         appendPreviousAdvice(text, userId, now, box);
         text.append('\n');
@@ -2267,7 +2279,7 @@ public class DashboardCommentService {
     // su una chiamata che c'e' e che passa il testo sbagliato.
     void appendPreviousAdvice(StringBuilder text, UUID userId, AthleteNow now,
             DashboardBox box) {
-        BoxAdvice previous = comments.advice(userId).get(box);
+        BoxAdvice previous = ReportFacts.kept(comments.advice(userId), papersOff(userId)).get(box);
         if (previous == null || previous.html() == null || previous.html().isBlank()) {
             return;
         }
@@ -3426,7 +3438,7 @@ public class DashboardCommentService {
      * contraddicono i blocchi datati sopra hanno torto loro.
      */
     void appendOtherBoxes(StringBuilder text, UUID userId, AthleteNow now, DashboardBox box) {
-        Map<DashboardBox, BoxAdvice> stored = comments.advice(userId);
+        Map<DashboardBox, BoxAdvice> stored = ReportFacts.kept(comments.advice(userId), papersOff(userId));
         LocalDate today = now.today();
         StringBuilder others = new StringBuilder();
         stored.forEach((otherBox, advice) -> {
@@ -3712,8 +3724,7 @@ public class DashboardCommentService {
         }
         // Cosa la chat ha detto oggi: un consiglio accettato in chat («abbassa i carichi») è una ragione per giudicare.
         if (chats != null) {
-            chats.latestFromTheCoach(userId, today.atStartOfDay(zone).toInstant())
-                    .ifPresent(reply -> HomeAndChat.chatForTheHome(text, reply));
+            appendTodaysChat(text, userId, today, zone);
         }
     }
 
