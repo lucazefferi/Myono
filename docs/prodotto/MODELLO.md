@@ -2178,6 +2178,7 @@ l'atleta legge «non disponibile», e il registro lo dice una volta (DECISIONI 2
 | I parametri che il modello accetta: ragionamento `none` e `max_completion_tokens` su Chat Completions dalla famiglia gpt-5 in poi; dal 16/10 il ragionamento dalla Responses API per le chiamate da 400 token in su | `ModelParameters`, `ResponsesChatModel`, in `AiConfig` | `TheModelIsAskedInParametersItAcceptsTest`, `TheChatReasonsThroughTheResponsesApiTest` |
 | La chat comincia uguale per tutti, per la cache | `CoachPrompt.rules`, `ChatService` | `TheChatPromptStartsTheSameForEveryoneTest` |
 | Quanto era in cache, per chiamata | `AiBudgetGuard.recordSpend`, `BoundedToolRounds` | `TheLedgerKnowsWhatWasCachedTest` |
+| Una risposta chiesta prima di «Ricomincia da zero» e arrivata dopo non si usa: né nota, né riquadro, né messaggio (25/12) | `AiBudgetGuard.refuseIfStartedOver`, `users.data_reset_at` (V304) | `AnAnswerDoesNotOutliveTheResetIT` |
 | La storia lunga, solo quella dell'atleta e con un tetto | `CoachLongView`, `ProgrammeFeedbackRepository.findForTheCoach` | `TheCoachSeesTheLongViewTest`, `AProgrammesFeedbackIsReadByItsOwnerIT`, `EveryToolFailsClosedWithoutAnAthleteTest` |
 
 **Per cambiare una regola:** si cambia il testo in `SecureCoachPrompt` (non in una copia), si

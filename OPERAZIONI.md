@@ -810,6 +810,14 @@ se l'allenamento l'aveva già (un `.FIT` prima), e `no workout of this athlete i
 mai valori. Il tetto al minuto è quello dei lotti di allenamenti (`WORKOUTS_PER_MINUTE`, sei): tre serie e un lotto per
 lettura ci stanno; un 429 lascia quell'allenamento senza grafico fino all'apertura dopo.
 
+### 6.1vicies «Ricomincia da zero» lascia la sua ora (V304, dal 25/12/2026)
+
+V304 aggiunge a `users` la colonna vuota `data_reset_at`, che «Ricomincia da zero» riempie con la sua ora: una risposta del modello
+chiesta prima e arrivata dopo non si usa (DECISIONI 2026-12-25 (8)). Niente da fare su Railway e nessuna variabile nuova. **Cosa
+costa al deploy**: una colonna senza valore non riscrive la tabella; il blocco su `users` dura un istante, sotto un
+`lock_timeout` di cinque secondi. **Nel registro**: `the athlete started over while this was being written` accanto a una nota o a
+una risposta non salvata è questo rifiuto, non un guasto. Tornare alla versione di prima regge: la colonna non la mappa nessuno.
+
 ### 6.1undevicies La sagoma ricorda il suo disegno (V303, dal 24/12/2026)
 
 V303 aggiunge a `users` la colonna `anatomical_figure`, vero o falso, falso di partenza: è la scelta fra la sagoma piatta (2D) e

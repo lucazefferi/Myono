@@ -302,4 +302,11 @@ public interface AiCallRepository extends JpaRepository<AiCall, UUID> {
             @Param("outputTokens") Integer outputTokens,
             @Param("cachedInputTokens") Integer cachedInputTokens,
             @Param("model") String model);
+
+    /** Whether the athlete started over («Ricomincia da zero») after this call was asked for. */
+    @Query(value = """
+            SELECT EXISTS (SELECT 1 FROM ai_calls c JOIN users u ON u.id = c.user_id
+                           WHERE c.id = :id AND u.data_reset_at > c.created_at)
+            """, nativeQuery = true)
+    boolean askedBeforeTheReset(@Param("id") UUID id);
 }
