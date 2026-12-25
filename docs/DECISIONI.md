@@ -1465,6 +1465,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-25 (3) — «Elimina i dati importati» toglie il battito del telefono anche dagli allenamenti che restano
 - 2026-12-25 (4) — I fogli di stile viaggiano senza i commenti: app.css scende da 401 a 111 KB
 - 2026-12-25 (5) — I tre giri che chiamano il modello hanno i loro thread: un modello lento non ferma più le importazioni
+- 2026-12-25 (6) — «Elimina i dati importati» toglie anche i file .FIT, e le due finestre dicono cosa si cancella e cosa resta
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -65213,11 +65214,11 @@ una foto vera si legge com'era.
 vivo, uno scritto a mano, uno screenshot) dopo «Elimina i dati importati» resta, com'è giusto; ma restava anche la sua serie
 secondo per secondo, con il battito letto dal telefono. Il feed e il coach continuavano a leggerlo dopo il ritiro del consenso.
 
-**Cosa fa ora** (`TelemetryIntake.forgetThePhone`, nella stessa transazione, prima che le osservazioni del telefono spariscano).
+**Cosa fa ora** (`TelemetryIntake.forgetTheImports`, nella stessa transazione, prima che le osservazioni del telefono spariscano).
 - Lo screenshot tiene le sue linee e perde il battito del telefono.
 - La corsa registrata dal vivo tiene passo e distanza e perde il resto.
 - Ogni altra serie era solo del telefono, e va via intera.
-- Un allenamento che ha anche un `.FIT` non si tocca: la serie è quella del file.
+- Un allenamento che ha anche un `.FIT`: vedi la voce (6), lo stesso giorno.
 - I grafici in memoria di quell'atleta si dimenticano, dopo il commit.
 
 **La trappola.** Le serie oltre i trenta giorni sono compresse, e TimescaleDB rifiuta una transazione che ne apre più di 100.000
@@ -65226,7 +65227,7 @@ righe: con una trentina di allenamenti sarebbe fallita la cancellazione intera. 
 **Deliberatamente non fatto.** Chi ha cancellato **prima** di oggi può avere ancora quel battito. Toglierlo è cancellare dati, e
 non si annulla: lo decide Luca.
 
-**Prove.** `ErasingThePhoneTakesItsHeartRateIT`, vista rossa senza la correzione, e con le serie compresse rossa senza il tetto alzato.
+**Prove.** `ErasingTheImportsLeavesOnlyWhatIsOursIT`, vista rossa senza la correzione, e con le serie compresse rossa senza il tetto alzato.
 
 ## 2026-12-25 (4) — I fogli di stile viaggiano senza i commenti: app.css scende da 401 a 111 KB
 
@@ -65255,3 +65256,33 @@ chiusura degli allenamenti dimenticati e quella delle sessioni.
 **Deliberatamente non fatto.** Il messaggio della sera parte ancora un atleta alla volta: è un altro punto dell'audit.
 
 **Prove.** `ASlowModelDoesNotStopTheOtherJobsIT`: con i tre giri fermi, un altro lavoro parte lo stesso.
+
+## 2026-12-25 (6) — «Elimina i dati importati» toglie anche i file .FIT, e le due finestre dicono cosa si cancella e cosa resta
+
+**Chiesto da Luca**, il 25/12: *«elimina dati importati devi eliminare tutti i dati importati. I file fit sono dati importati.
+Quindi ovviamente nel pop-up deve indicare quali dati andrà a cancellare»*, e su «Ricomincia da zero»: *«bisogna fare ben
+chiarezza su queste 2 cose»*. Fino a ieri il primo bottone toglieva solo quello che veniva dal telefono, e lo diceva in un
+paragrafo; il secondo elencava tutto in due frasi lunghissime.
+
+**La regola.** Importato è tutto quello che non è nato in Myono: Salute, Health Connect e i `.FIT`. Nato in Myono è quello che
+l'atleta ha registrato con l'app, scritto a mano o fatto leggere da uno screenshot.
+
+**Cosa fa ora «Elimina i dati importati»** (`PhoneImports.eraseAll`, una transazione).
+- Toglie passi, calorie, notti, battito, HRV e allenamenti del telefono, e gli allenamenti dei `.FIT`; anche i file in coda,
+  le copie nel Cestino e la memoria dei file già caricati, così lo stesso file si può ricaricare.
+- Un allenamento visto anche da Myono resta con i suoi numeri, senza quello che ci aveva aggiunto l'importazione.
+- La riga compare anche a chi ha solo `.FIT`.
+
+**Le due finestre** hanno due elenchi, «Si cancella» e «Resta». La prima dice che un `.FIT` va ricaricato, perché Myono non ne
+tiene una copia, e porta a «Ricomincia da zero» chi vuole togliere anche il resto. Il suo bottone non dice più «Elimina tutto».
+
+**«Ricomincia da zero» non è cambiato**: cancella tutto, importato o no, e tiene account, profilo, obiettivi e discipline.
+
+**Limiti noti.**
+- Il passo di una corsa dal vivo unita a un `.FIT` se ne va con la serie del file: nel database non si distinguono più. Distanza
+  e tempo di Myono restano.
+- Se il telefono ha portato un passo suo, misurato e non a blocchi, su una corsa dal vivo, quel passo resta: stesso motivo.
+- Le note del coach scritte leggendo quei dati restano (`DA-FARE.md`).
+
+**Prove.** `ErasingTheImportsLeavesOnlyWhatIsOursIT`, `SomethingToEraseIT`, `TheResetSaysWhatItErasesTest`; le finestre guardate in
+Bento e in Vetro, a 402 e a 360.

@@ -802,9 +802,13 @@
             </header>
             <div class="record-sheet-body">
                 <p th:text="#{reset.body}">Erases everything you have recorded and keeps your account.</p>
+                <h3 class="reset-head" th:text="#{erase.goes}">Erased</h3>
                 <ul class="reset-list">
-                    <li th:text="#{reset.goes}">Erased: …</li>
-                    <li th:text="#{reset.stays}">Kept: …</li>
+                    <li th:each="voce : ${#strings.listSplit(#messages.msg('reset.goes'), ';')}" th:text="${#strings.capitalize(#strings.trim(voce))}">Workouts</li>
+                </ul>
+                <h3 class="reset-head" th:text="#{erase.stays}">Kept</h3>
+                <ul class="reset-list is-kept">
+                    <li th:each="voce : ${#strings.listSplit(#messages.msg('reset.stays'), ';')}" th:text="${#strings.capitalize(#strings.trim(voce))}">Profile</li>
                 </ul>
                 <p class="muted profile-sheet-note" th:text="#{reset.exportFirst}">
                     This cannot be undone and there is no copy.

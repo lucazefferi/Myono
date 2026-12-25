@@ -238,24 +238,6 @@ public class HealthWorkoutService {
         return Optional.of(laps);
     }
 
-    /**
-     * Ogni osservazione arrivata da un telefono, di qualunque dei due provider.
-     *
-     * <p>Per provider non si poteva piu' chiedere: il comando e' uno solo, e il provider lo sa il
-     * ponte nativo - cioe' proprio quello che da un browser non c'e'. Chi apriva la pagina dal sito
-     * non aveva modo di cancellare niente, che e' il contrario di *"ritirare il consenso dev'essere
-     * facile quanto darlo"*. Nominarli tutti e due e' anche la risposta giusta a chi cambia
-     * telefono: le importazioni non sono la stessa cosa del telefono da cui sono venute.
-     *
-     * <p>Il consenso lo ritira {@link PhoneImports#eraseAll}, per primo e per tutti e tre gli ambiti, nella
-     * stessa transazione.
-     */
-    @Transactional
-    public void deleteAll(UUID userId) {
-        activities.deleteAllFromSource(userId, "HEALTHKIT");
-        activities.deleteAllFromSource(userId, "HEALTH_CONNECT");
-    }
-
     private void validate(HealthWorkoutUpload.Workout workout, HealthWorkoutWindow window,
             HashSet<String> seen) {
         // Cominciato e finito dentro la finestra: *"devo prendere tutti gli allenamenti passati,

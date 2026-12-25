@@ -111,6 +111,11 @@ public interface ImportJobRepository extends JpaRepository<ImportJob, UUID> {
             """, nativeQuery = true)
     int forgetWhatKeptNothing(@Param("userId") UUID userId, @Param("fileSha256") String fileSha256);
 
+    /** Clears this athlete's uploads, waiting for an import in flight ({@link #holdForImport}); one still queued never starts. */
+    @Modifying
+    @Query(value = "DELETE FROM import_jobs WHERE user_id = :userId", nativeQuery = true)
+    int forgetAllOf(@Param("userId") UUID userId);
+
     List<ImportJob> findByUserIdOrderByCreatedAtDesc(UUID userId, Pageable pageable);
 
     /**

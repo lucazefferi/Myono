@@ -64,7 +64,7 @@ public class ConnectionsController {
     public String connections(@RequestParam Map<String, String> asked, Model model) {
         UUID userId = currentUser.get().id();
         model.addAttribute("healthEnabled", healthEnabled);
-        // Whether there is anything the phone sent, or a consent of any text, to erase: the row
+        // Whether there is anything imported, from the phone or a file, or a consent of any text, to erase: the row
         // «Elimina i dati importati» shows then, with the pilot on or off. It showed only with a consent
         // to the text of today, and data read before V91 or under the text of before could not be
         // erased from the page (D5, and the critica, E5).

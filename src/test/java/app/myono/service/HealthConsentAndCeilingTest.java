@@ -117,17 +117,19 @@ class HealthConsentAndCeilingTest {
     void erasingWithdrawsTheConsentFirst() {
         var steps = mock(HealthStepsService.class);
         var sleep = mock(HealthSleepService.class);
-        var workouts = mock(HealthWorkoutService.class);
+        var activities = mock(ActivityService.class);
+        var jobs = mock(app.myono.repository.ImportJobRepository.class);
         var heart = mock(HealthHeartService.class);
         var series = mock(TelemetryIntake.class);
 
-        new PhoneImports(consents, workouts, steps, sleep, heart, mock(app.myono.repository.TrashRepository.class), series)
-                .eraseAll(USER);
+        new PhoneImports(consents, jobs, mock(app.myono.repository.AccountResetRepository.class), activities, steps, sleep,
+                heart, mock(app.myono.repository.TrashRepository.class), series, mock(FitFileStorage.class)).eraseAll(USER);
 
-        var order = org.mockito.Mockito.inOrder(consents, series, workouts, steps, sleep, heart);
+        var order = org.mockito.Mockito.inOrder(consents, jobs, series, activities, steps, sleep, heart);
         order.verify(consents).revokeAll(USER);
-        order.verify(series).forgetThePhone(USER);
-        order.verify(workouts).deleteAll(USER);
+        order.verify(jobs).forgetAllOf(USER);
+        order.verify(series).forgetTheImports(USER);
+        order.verify(activities).deleteAllImported(USER);
         order.verify(steps).delete(USER);
         order.verify(sleep).delete(USER);
         order.verify(heart).forget(USER);

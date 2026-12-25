@@ -20,14 +20,14 @@ import app.myono.RequiresDocker;
 import app.myono.dto.ParsedSample;
 
 /**
- * «Elimina i dati importati» takes the phone's heart rate also out of the workouts another source saw.
+ * «Elimina i dati importati» takes everything imported, and the phone's heart rate also out of the workouts Myono saw.
  *
  * <p>Found by the security audit of 25/12: a workout seen by the phone and by Myono stayed, as it should, and its series
  * stayed with it, so the feed and the coach went on reading a heart rate whose consent had been withdrawn.
  */
 @SpringBootTest
 @RequiresDocker
-class ErasingThePhoneTakesItsHeartRateIT extends DatabaseIntegrationTestBase {
+class ErasingTheImportsLeavesOnlyWhatIsOursIT extends DatabaseIntegrationTestBase {
 
     private static final Instant START = Instant.now().minus(2, ChronoUnit.DAYS).truncatedTo(ChronoUnit.SECONDS);
 
@@ -36,7 +36,7 @@ class ErasingThePhoneTakesItsHeartRateIT extends DatabaseIntegrationTestBase {
     @Autowired private PhoneImports phone;
 
     @Test
-    @DisplayName("via dalla palestra, dallo screenshot e dalla corsa dal vivo; il passo, il file e gli altri atleti restano")
+    @DisplayName("via dalla palestra, dallo screenshot e dalla corsa dal vivo; i .FIT se ne vanno; il passo e gli altri atleti restano")
     void theReadingsOfThePhoneGo() {
         UUID athlete = ItUsers.insert(jdbc, "ritiro-battito");
         UUID other = ItUsers.insert(jdbc, "ritiro-battito-altro");
@@ -52,6 +52,11 @@ class ErasingThePhoneTakesItsHeartRateIT extends DatabaseIntegrationTestBase {
         intake.acceptFromThePhone(athlete, run, at(3), 600, heart(3));
         UUID file = workout(athlete, 4, "HEALTHKIT", "FIT_UPLOAD");
         intake.accept(athlete, file, at(4), 600, heart(4));
+        UUID gymWithAFile = workout(athlete, 6, "FIT_UPLOAD", "IN_APP");
+        intake.accept(athlete, gymWithAFile, at(6), 600, heart(6));
+        jdbc.update("""
+                INSERT INTO import_jobs (id, user_id, original_filename, stored_path, file_sha256, status, attempts, created_at)
+                VALUES (gen_random_uuid(), ?, 'corsa.fit', 'x/corsa.fit', repeat('a', 64), 'PENDING', 0, now())""", athlete);
         UUID onlyMyono = workout(athlete, 5, "IN_APP", "MANUAL");
         intake.accept(athlete, onlyMyono, at(5), 600, heart(5));
         UUID others = workout(other, 1, "HEALTHKIT", "IN_APP");
@@ -65,7 +70,14 @@ class ErasingThePhoneTakesItsHeartRateIT extends DatabaseIntegrationTestBase {
         assertThat(count(screenshot, "pace_s_km")).as("screenshot: le sue linee").isPositive();
         assertThat(count(run, "hr")).as("corsa dal vivo: il battito").isZero();
         assertThat(count(run, "pace_s_km")).as("corsa dal vivo: il passo di Myono").isPositive();
-        assertThat(count(file, "hr")).as("il file ha una serie sua").isPositive();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM activities WHERE id = ?", Integer.class, file))
+                .as("visto solo da un file e dal telefono: importato, se ne va").isZero();
+        assertThat(count(file, "*")).isZero();
+        assertThat(jdbc.queryForObject("SELECT source FROM activities WHERE id = ?", String.class, gymWithAFile))
+                .as("la palestra con un file accanto resta di Myono").isEqualTo("IN_APP");
+        assertThat(count(gymWithAFile, "*")).as("senza la serie del file").isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM import_jobs WHERE user_id = ?", Integer.class, athlete))
+                .as("e un file in coda non si importa dopo").isZero();
         assertThat(count(onlyMyono, "hr")).as("mai visto dal telefono").isPositive();
         assertThat(count(others, "hr")).as("un altro atleta").isPositive();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM activities WHERE user_id = ? AND series_heart_from_phone",

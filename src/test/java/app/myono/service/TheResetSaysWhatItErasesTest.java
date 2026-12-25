@@ -192,14 +192,16 @@ class TheResetSaysWhatItErasesTest {
     }
 
     @Test
-    @DisplayName("«Elimina i dati importati» nomina le notti, che cancella")
+    @DisplayName("«Elimina i dati importati» nomina le notti e i file .FIT, che cancella, e quello che resta")
     void thePhoneErasureNamesTheNights() throws IOException {
         Properties it = bundle("messages_it.properties");
         Properties en = bundle("messages.properties");
-        for (String key : List.of("health.eraseConfirm", "health.deleted", "explain.health")) {
-            assertThat(it.getProperty(key)).as(key).contains("notti");
-            assertThat(en.getProperty(key)).as(key).contains("nights");
+        for (String key : List.of("health.erase.goes", "health.deleted", "explain.health")) {
+            assertThat(it.getProperty(key)).as(key).contains("notti").contains(".FIT");
+            assertThat(en.getProperty(key)).as(key).contains("nights").contains(".FIT");
         }
+        assertThat(it.getProperty("health.erase.stays")).contains("registrati con Myono").contains("scritti a mano");
+        assertThat(it.getProperty("health.erase.note")).as("un .FIT non ha una copia").contains("caricati di nuovo");
     }
 
     private static Properties bundle(String name) throws IOException {

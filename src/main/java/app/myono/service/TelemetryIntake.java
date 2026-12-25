@@ -185,12 +185,12 @@ public class TelemetryIntake {
     }
 
     /**
-     * Takes the phone's readings out of the workouts another source also saw (25/12), before their observations are erased:
+     * Takes the imported readings out of the workouts Myono, the athlete or a screenshot also saw (25/12), before their observations are erased:
      * until then «Elimina i dati importati» left the heart rate there, and the feed and the coach went on reading it.
      */
     @Transactional
-    public void forgetThePhone(UUID userId) {
-        writer.forgetThePhone(userId);
+    public void forgetTheImports(UUID userId) {
+        writer.forgetTheImports(userId);
         // After the commit: a chart asked for in between would be drawn again from the rows about to go.
         AfterCommit.run(() -> charts.forget(userId));
     }

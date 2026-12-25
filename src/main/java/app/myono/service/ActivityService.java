@@ -643,6 +643,12 @@ public class ActivityService {
         log.info("Deleted activity {} for user {}", activityId, userId);
     }
 
+    /** Every workout imported from a phone or a file, whatever brought it ({@link #deleteAllFromSource}, one source at a time). */
+    @Transactional
+    public void deleteAllImported(UUID userId) {
+        sources.importedProviders(userId).forEach(source -> deleteAllFromSource(userId, source));
+    }
+
     /** How many workouts one statement of {@link #deleteAllFromSource} deletes. */
     private static final int SWEEP_SLICE = 1_000;
 

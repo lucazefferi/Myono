@@ -105,7 +105,8 @@ class OnePhoneTwoAppsIsOneWorkoutIT extends DatabaseIntegrationTestBase {
                 .as("e non scrive niente")
                 .isEqualTo(touched);
 
-        phone.deleteAll(athlete);
+        activities.deleteAllFromSource(athlete, "HEALTHKIT");
+        activities.deleteAllFromSource(athlete, "HEALTH_CONNECT");
 
         assertThat(count("activities", athlete)).isZero();
         assertThat(count("activity_sources", athlete)).isZero();
@@ -131,7 +132,8 @@ class OnePhoneTwoAppsIsOneWorkoutIT extends DatabaseIntegrationTestBase {
                 .as("la corsa dell'orologio non aveva lap: prende quelli del telefono")
                 .isEqualTo(2);
 
-        phone.deleteAll(athlete);
+        activities.deleteAllFromSource(athlete, "HEALTHKIT");
+        activities.deleteAllFromSource(athlete, "HEALTH_CONNECT");
 
         assertThat(jdbc.queryForMap("""
                 SELECT source, distance_m::int AS metres, avg_power_w, calories

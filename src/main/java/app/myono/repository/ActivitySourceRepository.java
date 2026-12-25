@@ -340,6 +340,19 @@ public class ActivitySourceRepository {
                 """, timestamp(startTime), userId, provider(provider), externalId) == 1;
     }
 
+    /**
+     * The sources this athlete's workouts were imported from: every one but Myono, the athlete's hand and a screenshot. Also
+     * read from the workouts themselves, for the rows written before the observations existed (V88).
+     */
+    public List<String> importedProviders(UUID userId) {
+        return jdbc.queryForList("""
+                SELECT provider FROM activity_sources WHERE user_id = ? AND provider NOT IN ('IN_APP', 'MANUAL', 'PHOTO')
+                UNION
+                SELECT source FROM activities WHERE user_id = ? AND source NOT IN ('IN_APP', 'MANUAL', 'PHOTO')
+                ORDER BY 1
+                """, String.class, userId, userId);
+    }
+
     /** Removes every observation from one provider and returns affected canonical activities. */
     public List<UUID> deleteProvider(UUID userId, String provider) {
         String normalized = provider(provider);

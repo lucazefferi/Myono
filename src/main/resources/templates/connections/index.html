@@ -316,7 +316,17 @@
                 <div class="record-sheet-body">
                     <p class="alert alert-error" data-arrive-here th:if="${healthEraseError}"
                        th:text="#{${healthEraseError}}">Too many deletions.</p>
-                    <p th:text="#{health.eraseConfirm}">Everything that came from your phone is erased.</p>
+                    <p th:text="#{health.eraseConfirm}">Removes what came from outside.</p>
+                    <h3 class="reset-head" th:text="#{erase.goes}">Erased</h3>
+                    <ul class="reset-list">
+                        <li th:each="voce : ${#strings.listSplit(#messages.msg('health.erase.goes'), ';')}" th:text="${#strings.capitalize(#strings.trim(voce))}">Workouts</li>
+                    </ul>
+                    <h3 class="reset-head" th:text="#{erase.stays}">Kept</h3>
+                    <ul class="reset-list is-kept">
+                        <li th:each="voce : ${#strings.listSplit(#messages.msg('health.erase.stays'), ';')}" th:text="${#strings.capitalize(#strings.trim(voce))}">Profile</li>
+                    </ul>
+                    <p class="muted" th:text="#{health.erase.note}">This cannot be undone.</p>
+                    <p class="muted"><a th:href="@{/profile(ricomincia=true)} + '#ricomincia'" th:text="#{health.erase.all}">Start again</a></p>
                 </div>
                 <div class="checkin-save-row">
                     <button class="btn btn-danger checkin-submit" type="submit" data-sheet-save
