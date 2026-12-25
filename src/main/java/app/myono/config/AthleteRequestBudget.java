@@ -39,7 +39,7 @@ import app.myono.security.CurrentUserPrincipal;
  * connessioni del database e rallentare tutti. Cloudflare non lo vede: è traffico con la sessione.
  *
  * <p><b>Perché solo misura.</b> I numeri devono reggere l'uso vero, e l'uso vero è largo: la Home fa 9-10 richieste
- * insieme (i riquadri del coach, le pagine preparate in sottofondo), il tracker ne fa 150-300 in una seduta (salva a
+ * (i riquadri del coach, le pagine preparate in sottofondo; misurate, al più 8 in volo), il tracker ne fa 150-300 in una seduta (salva a
  * ogni campo). Un tetto sbagliato rifiuta una serie a metà palestra, e oggi un rifiuto a una richiesta htmx non si vede
  * (DA-FARE §96, il secondo passo). Quindi prima si guarda: una riga quando un atleta passerebbe un tetto, una volta per
  * finestra, e un riepilogo ogni ora con i massimi visti. Dai registri si scelgono i numeri, e il rifiuto si accende con
@@ -139,6 +139,7 @@ public class AthleteRequestBudget extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         Usage mine = null;
+        int places = 0;
         boolean ahead = false;
         long retryAfter = 0;
         // Una misura che solleva non tocca la richiesta (revisione del 15/11): un errore del conto non diventa un 500, e
@@ -147,11 +148,12 @@ public class AthleteRequestBudget extends OncePerRequestFilter {
             UUID athlete = athleteOf();
             if (athlete != null && !staticFiles.matches(request)) {
                 ahead = request.getHeader(app.myono.controller.ChatController.PREPARED_AHEAD) != null;
+                places = aFace(request) ? 0 : 1;
                 boolean write = !READS.contains(request.getMethod());
                 // Il riferimento resta in mano alla richiesta: se la cache lo dimentica mentre è in volo, l'uscita torna su
                 // di lui e non su uno nuovo, che andrebbe sotto zero.
                 Usage entered = usage.get(athlete, id -> new Usage());
-                Usage.Entry entry = entered.enter(millis.getAsLong(), ahead, write, peaks, refuse);
+                Usage.Entry entry = entered.enter(millis.getAsLong(), places, ahead, write, peaks, refuse);
                 for (String limit : entry.passed()) {
                     log.info(refuse ? "Request budget: athlete {} refused, past {}"
                             : "Request budget (measuring, nothing refused): athlete {} past {}", athlete, limit);
@@ -173,7 +175,7 @@ public class AthleteRequestBudget extends OncePerRequestFilter {
             chain.doFilter(request, response);
         } finally {
             if (mine != null) {
-                mine.leave(ahead);
+                mine.leave(places, ahead);
             }
         }
     }
@@ -235,6 +237,15 @@ public class AthleteRequestBudget extends OncePerRequestFilter {
             + "Just a moment" + MIDDLE
             + "Too many requests right now: this was not sent. You will be back on the Home shortly."
             + "</p></header><a class=\"btn btn-primary auth-go\" href=\"/dashboard\">Back to the Home" + FOOT;
+
+    /**
+     * Somebody's face in a list ({@code PeopleController#photo}): a page of «Seguiti» asks for thirty together, each one short
+     * read, and a refused one stays a broken picture. It takes no place in flight; the time windows count it as any other.
+     */
+    private static boolean aFace(HttpServletRequest request) {
+        String path = request.getRequestURI();
+        return "GET".equals(request.getMethod()) && path.startsWith("/persone/p/") && path.endsWith("/foto");
+    }
 
     /** Una pagina aperta: chiede HTML e non è htmx. Uno script ({@code fetch}) e htmx leggono lo stato, non il corpo. */
     private static boolean aPageOpened(HttpServletRequest request) {
@@ -304,11 +315,11 @@ public class AthleteRequestBudget extends OncePerRequestFilter {
          * {@code app.js} aspetta), il resto della finestra piena per le altre. Le finestre la contano lo stesso: chi insiste
          * aspetta la fine della finestra, non riparte con lei.
          */
-        Entry enter(long now, boolean ahead, boolean write, Peaks peaks, boolean refuse) {
+        Entry enter(long now, int places, boolean ahead, boolean write, Peaks peaks, boolean refuse) {
             List<String> passed = new ArrayList<>();
             lock.lock();
             try {
-                inFlight++;
+                inFlight += places;
                 if (ahead) {
                     aheadInFlight++;
                 }
@@ -316,7 +327,7 @@ public class AthleteRequestBudget extends OncePerRequestFilter {
                 int inMinute = minute.add(now);
                 int hour = write ? writesHour.add(now) : writesHour.count(now);
                 int day = write ? writesDay.add(now) : writesDay.count(now);
-                boolean crowded = inFlight > IN_FLIGHT || aheadInFlight > AHEAD_IN_FLIGHT;
+                boolean crowded = places > 0 && inFlight > IN_FLIGHT || aheadInFlight > AHEAD_IN_FLIGHT;
                 if (crowded && (!inFlightTold || now - inFlightToldAt >= MINUTE)) {
                     inFlightTold = true;
                     inFlightToldAt = now;
@@ -355,7 +366,7 @@ public class AthleteRequestBudget extends OncePerRequestFilter {
                     wait = Math.max(wait, writesDay.secondsLeft(now));
                 }
                 // Rifiutata, non resta in volo: l'uscita non passerà da qui.
-                inFlight--;
+                inFlight -= places;
                 if (ahead) {
                     aheadInFlight--;
                 }
@@ -365,10 +376,10 @@ public class AthleteRequestBudget extends OncePerRequestFilter {
             }
         }
 
-        void leave(boolean ahead) {
+        void leave(int places, boolean ahead) {
             lock.lock();
             try {
-                inFlight--;
+                inFlight -= places;
                 if (ahead) {
                     aheadInFlight--;
                 }
