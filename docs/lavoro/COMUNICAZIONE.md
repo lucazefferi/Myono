@@ -19,6 +19,38 @@ Le regole valgono per ogni contenuto:
 
 ---
 
+## Come si costruisce un video: otto pezzi, sempre in quest'ordine
+
+Lo scheletro da cui parte ogni video nuovo (Davide, 25/12: *«Analizza e memorizza»*). Viene da un reel di @curiosita.lab che lo
+spiega e lo usa su se stesso: quando l'ha registrato aveva 1.985 «mi piace» e 3.599 salvataggi, quasi due per ogni «mi piace».
+
+| | Pezzo | Cosa fa | In un nostro cartone |
+|---|---|---|---|
+| 1 | **Il gancio** | rompe con quello che stavano guardando, e si fermano | l'accusa o l'immagine assurda, nel primo secondo |
+| 2 | **L'introduzione** | in pochi secondi dice cosa ottiene chi resta | chi è l'imputato e di cosa è accusato |
+| 3 | **Il primo corpo** | una cosa che serve e che non sapevano | il primo testimone, con una battuta che regge da sola |
+| 4 | **La domanda in sospeso** | apre una domanda e non risponde subito: **conta più del gancio** | «Ma il testimone peggiore deve ancora parlare» |
+| 5 | **Il secondo corpo** | un'altra cosa, più forte della prima | il secondo testimone |
+| 6 | **Un'altra domanda in sospeso** | come la 4 | «E qui in aula succede una cosa mai vista» |
+| 7 | **L'ultimo corpo** | la risposta, la cosa più forte di tutte | Myono risolve, con una cosa che l'app fa davvero |
+| 8 | **La chiamata all'azione** | il passo successivo, detto a chi è arrivato fin lì: è il più interessato | «Seguici per la prossima udienza» |
+
+**Quello che il reel fa e non dice** (misurato sulla registrazione):
+- **Una domanda resta aperta 25 secondi**: al secondo 8 «il più importante non è l'hook», e la risposta arriva al 33.
+- **Si vede una cosa che si costruisce**: un palazzo, un piano per ogni pezzo, e chi guarda vuole vederlo finito.
+- **L'immagine fa quello che dice la voce**: il mondo grigio che prende colore, la lampadina che si accende, un piano appeso alla
+  gru finché la domanda è aperta.
+- **Non sta mai ferma** più di un secondo, con un cambio forte ogni secondo e mezzo.
+- **Le scritte** sono da una a quattro parole, insieme alla voce, in alto, lontane dai bottoni di Instagram.
+- **Il finale rimanda all'inizio** («te ne sei accorto? questo video è costruito…»), e viene voglia di rivederlo.
+
+**Come lo usiamo.** La promessa si mantiene: se il testimone peggiore deve ancora parlare, quello che arriva è davvero il più
+forte, o la volta dopo non ci crede nessuno. In un cartone la domanda in sospeso è della storia, non dell'informazione. Il
+silenzio prima di una battuta è una scelta, e resta. Una sola chiamata all'azione. Il gancio non promette mai salute: vale la
+regola sul tono qui sopra.
+
+---
+
 ## La settimana 1, in breve
 
 Cinque video, due caroselli, le storie di ogni giorno. Tutto si gira in **una sessione di 45-60 minuti** (la lista

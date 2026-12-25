@@ -6199,6 +6199,8 @@ nell'episodio 2, fermo sette secondi sul disco.
 **Le voci si recitano, non si leggono** (*«il tono di voce è molto monotono e non coinvolgente, myono deve parlare più
 epicamente»*): di ogni battuta si registrano più letture, sempre più cariche, e si tiene la più viva; quando parla Myono la musica
 si ferma. **Finché non chiede la massima qualità, solo anteprime ultraleggere** (*«così fai prima»*).
+**Ogni episodio nuovo si costruisce in otto pezzi**, con la domanda in sospeso fra un testimone e l'altro: lo schema è in
+[`COMUNICAZIONE.md`](COMUNICAZIONE.md), «Come si costruisce un video».
 
 - **Episodio 3, corsa: «La corsetta tranquilla».** L'imputato trasforma ogni corsa facile in una gara e stacca l'amico. Alibi:
   *«Mi ha superato uno col passeggino»*. Testimone il suo cuore, che sa dire solo *«Centosettantotto!»*. Myono: *«Facile vuol dire
