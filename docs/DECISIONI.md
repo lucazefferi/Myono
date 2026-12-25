@@ -1461,6 +1461,10 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-26 — I file .FIT sono al massimo 5 per invio, non più 20
 - 2026-11-25 (12) — Un invio di file ha un numero massimo: il selettore non lascia sceglierne di più, e il server rifiuta prima di aprirne uno
 - 2026-12-25 (1) — Correggere una nota mille volte non spegne più il coach a tutti: trenta correzioni al giorno per atleta, fuori dal conto comune
+- 2026-12-25 (2) — Una foto fatta di centinaia di passate non blocca più le foto degli altri: se ne leggono dodici
+- 2026-12-25 (3) — «Elimina i dati importati» toglie il battito del telefono anche dagli allenamenti che restano
+- 2026-12-25 (4) — I fogli di stile viaggiano senza i commenti: app.css scende da 401 a 111 KB
+- 2026-12-25 (5) — I tre giri che chiamano il modello hanno i loro thread: un modello lento non ferma più le importazioni
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -65188,3 +65192,66 @@ tutti, e il coach rifiutava ogni atleta fino a ventiquattro ore.
 - L'admin «Senza limiti» non ha questo tetto, come per le note dai moduli: le sue correzioni non toccano più nessuno.
 
 **Prove.** `CorrectingANoteDoesNotStopTheCoachTest`, vista rossa con la riga di prima.
+
+## 2026-12-25 (2) — Una foto fatta di centinaia di passate non blocca più le foto degli altri: se ne leggono dodici
+
+**Cosa non andava**, trovato dall'audit del 25/12. Un JPEG progressivo ridisegna l'immagine intera a ogni passata, una passata
+pesa meno di cento byte e nessuno le contava: un file da 100 KB costruito apposta teneva occupata una delle due decodifiche di
+tutta l'applicazione per minuti. Con due account si fermavano le foto di tutti. Il peso e i megapixel erano già limitati, le
+passate no.
+
+**Cosa fa ora.** `ImageShrink` legge le prime dodici (`MOST_PASSES`). Una fotocamera o un programma ne scrivono una decina, quindi
+una foto vera si legge com'era.
+
+**Deliberatamente non fatto.** Non si rifiuta il file: una foto strana ma innocua si legge lo stesso, al più meno nitida.
+
+**Prove.** `AManyPassPhotoDoesNotHoldADecoderTest`, vista rossa senza il tetto; una foto progressiva vera esce uguale.
+
+## 2026-12-25 (3) — «Elimina i dati importati» toglie il battito del telefono anche dagli allenamenti che restano
+
+**Cosa non andava**, trovato dall'audit del 25/12. Un allenamento visto dal telefono e anche da Myono (la palestra, la corsa dal
+vivo, uno scritto a mano, uno screenshot) dopo «Elimina i dati importati» resta, com'è giusto; ma restava anche la sua serie
+secondo per secondo, con il battito letto dal telefono. Il feed e il coach continuavano a leggerlo dopo il ritiro del consenso.
+
+**Cosa fa ora** (`TelemetryIntake.forgetThePhone`, nella stessa transazione, prima che le osservazioni del telefono spariscano).
+- Lo screenshot tiene le sue linee e perde il battito del telefono.
+- La corsa registrata dal vivo tiene passo e distanza e perde il resto.
+- Ogni altra serie era solo del telefono, e va via intera.
+- Un allenamento che ha anche un `.FIT` non si tocca: la serie è quella del file.
+- I grafici in memoria di quell'atleta si dimenticano, dopo il commit.
+
+**La trappola.** Le serie oltre i trenta giorni sono compresse, e TimescaleDB rifiuta una transazione che ne apre più di 100.000
+righe: con una trentina di allenamenti sarebbe fallita la cancellazione intera. Il tetto si alza solo per questa transazione.
+
+**Deliberatamente non fatto.** Chi ha cancellato **prima** di oggi può avere ancora quel battito. Toglierlo è cancellare dati, e
+non si annulla: lo decide Luca.
+
+**Prove.** `ErasingThePhoneTakesItsHeartRateIT`, vista rossa senza la correzione, e con le serie compresse rossa senza il tetto alzato.
+
+## 2026-12-25 (4) — I fogli di stile viaggiano senza i commenti: app.css scende da 401 a 111 KB
+
+**Cosa non andava**, misurato dall'audit del 25/12. `app.css` pesa 1,36 MB, 401 KB compresso, ed è per metà commenti. Ferma il
+primo disegno di ogni pagina, e siccome cambia nome quasi a ogni rilascio si riscaricava ogni volta.
+
+**Cosa fa ora.** I commenti restano nel sorgente e si tolgono quando il file si serve (`StyleSheetsConfig`), una volta sola: il
+risultato resta in memoria. 401 KB diventano 111, e gli altri fogli si dimezzano. Nome con l'impronta e cache di un anno come
+prima. Nessun passo di build.
+
+**Deliberatamente non fatto.** Gli script: togliere i commenti a un JavaScript vuol dire riconoscere le espressioni regolari e i
+modelli di testo, e uno sbaglio rompe la pagina.
+
+**Prove.** Chromium ha letto i sei fogli prima e dopo: stesse regole, una per una (5.708 in `app.css`).
+`AStyleSheetLosesOnlyItsCommentsTest`, `TheStyleSheetsTravelWithoutCommentsIT`.
+
+## 2026-12-25 (5) — I tre giri che chiamano il modello hanno i loro thread: un modello lento non ferma più le importazioni
+
+**Cosa non andava**, trovato dall'audit del 25/12. Con i thread virtuali Spring esegue tutti i lavori `fixedDelay` su un thread solo,
+uno dopo l'altro. Erano nove, e tre chiamano il modello: con il modello lento si fermavano anche le importazioni dei `.FIT`, la
+chiusura degli allenamenti dimenticati e quella delle sessioni.
+
+**Cosa fa ora.** I messaggi della giornata, quelli con l'app chiusa e le note riscritte all'atleta girano su tre thread loro
+(`CoachRoundsConfig`), uno per giro. Gli altri lavori restano dov'erano.
+
+**Deliberatamente non fatto.** Il messaggio della sera parte ancora un atleta alla volta: è un altro punto dell'audit.
+
+**Prove.** `ASlowModelDoesNotStopTheOtherJobsIT`: con i tre giri fermi, un altro lavoro parte lo stesso.

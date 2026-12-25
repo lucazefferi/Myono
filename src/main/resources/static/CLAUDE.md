@@ -604,3 +604,6 @@ erano tre `div`, e una banda inclinata lasciava una riga dritta e dei tagli (Luc
 **La carta Racing della cartolina scurisce la foto, non ha una scatola** (22/12, `racingShade` in `story.js`): la stessa funzione
 disegna il livello sotto al testo (`[data-story-shade]`, quattro pixel stirati) e l'immagine salvata. Chi cambia lo scuro cambia lei,
 o l'anteprima e il file non si somigliano piu'. E una scelta nuova della carta entra in `firmaDelVideo`, o si salva il video di prima.
+
+**I commenti dei fogli di stile non arrivano al browser** (25/12): li toglie `StyleSheetsConfig` quando serve il file, quindi
+nel sorgente si commenta come prima. Quelli degli script invece viaggiano.

@@ -101,7 +101,8 @@ public class CoachNudgeRound {
      * Ogni pochi minuti, i messaggi dovuti di chi riceve le notifiche. Un atleta che fallisce non ferma gli altri: il giro
      * dopo riprova.
      */
-    @Scheduled(fixedDelayString = "${app.coach-nudges.every:PT10M}", initialDelayString = "${app.coach-nudges.first:PT3M}")
+    @Scheduled(fixedDelayString = "${app.coach-nudges.every:PT10M}", initialDelayString = "${app.coach-nudges.first:PT3M}",
+            scheduler = app.myono.config.CoachRoundsConfig.COACH_ROUNDS)
     public void catchUpDue() {
         if (!enabled) {
             return;

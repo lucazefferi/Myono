@@ -36,10 +36,12 @@ public class PhoneImports {
     private final HealthSleepService sleep;
     private final HealthHeartService heart;
     private final app.myono.repository.TrashRepository trash;
+    private final TelemetryIntake series;
 
     public PhoneImports(HealthConsentRepository consents, HealthWorkoutService workouts,
             HealthStepsService steps, HealthSleepService sleep, HealthHeartService heart,
-            app.myono.repository.TrashRepository trash) {
+            app.myono.repository.TrashRepository trash, TelemetryIntake series) {
+        this.series = series;
         this.heart = heart;
         this.trash = trash;
         this.consents = consents;
@@ -52,7 +54,8 @@ public class PhoneImports {
      * Withdraws every consent, then erases the workouts, the steps, the nights and the heart days the phone sent.
      *
      * <p>A workout seen by the phone only goes with its telemetry and laps; one seen by a
-     * {@code .FIT} too is rebuilt from the sources that remain ({@code ActivityService.deleteAllFromSource}).
+     * {@code .FIT} too is rebuilt from the sources that remain ({@code ActivityService.deleteAllFromSource}), and one
+     * seen by Myono or a screenshot too loses the phone's readings from its series ({@link TelemetryIntake#forgetThePhone}).
      * The phone's own permissions and its originals are not touched: they are the phone's.
      *
      * <p>E le copie del Cestino che hanno righe del telefono (revisione del 20/11): ripristinate dopo il ritiro rimettevano
@@ -61,6 +64,7 @@ public class PhoneImports {
     @Transactional
     public void eraseAll(UUID userId) {
         consents.revokeAll(userId);
+        series.forgetThePhone(userId);
         workouts.deleteAll(userId);
         trash.forgetThePhone(userId);
         steps.delete(userId);

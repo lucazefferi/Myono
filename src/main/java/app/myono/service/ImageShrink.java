@@ -77,6 +77,12 @@ public final class ImageShrink {
      */
     static final int DECODER_WAIT_MS = 2_000;
 
+    /**
+     * How many passes of a progressive JPEG are read. A camera or an editor writes about ten; every further pass redraws
+     * the whole picture, and a file of 100 KB with thousands of them held a decoder for minutes (security audit, 25/12).
+     */
+    static final int MOST_PASSES = 12;
+
     /** Equo: chi aspetta da più tempo passa prima, e nessuno resta indietro per sempre. */
     private static final Semaphore DECODING = new Semaphore(DECODERS, true);
 
@@ -236,6 +242,7 @@ public final class ImageShrink {
                 ImageReadParam param = reader.getDefaultReadParam();
                 int step = subsampling(width, height, maxEdge);
                 param.setSourceSubsampling(step, step, 0, 0);
+                param.setSourceProgressivePasses(0, MOST_PASSES);
                 return reader.read(0, param);
             } finally {
                 reader.dispose();
