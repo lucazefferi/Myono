@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
+import app.myono.util.AfterCommit;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -180,6 +182,17 @@ public class TelemetryIntake {
     public Result acceptEstimate(UUID userId, UUID activityId, Instant start, Integer durationSeconds,
             List<ParsedSample> samples) {
         return take(userId, activityId, start, durationSeconds, samples, Kind.ESTIMATE);
+    }
+
+    /**
+     * Takes the phone's readings out of the workouts another source also saw (25/12), before their observations are erased:
+     * until then «Elimina i dati importati» left the heart rate there, and the feed and the coach went on reading it.
+     */
+    @Transactional
+    public void forgetThePhone(UUID userId) {
+        writer.forgetThePhone(userId);
+        // After the commit: a chart asked for in between would be drawn again from the rows about to go.
+        AfterCommit.run(() -> charts.forget(userId));
     }
 
     private Result take(UUID userId, UUID activityId, Instant start, Integer durationSeconds,

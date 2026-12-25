@@ -3112,6 +3112,10 @@ retried at the next sweep, and a run of them is worth reading. V118 (the column 
 "now" on the ticked sets of workouts open during the deploy, so nobody training through it is
 closed at their start time.
 
+These share one thread, one after the other. **Since 2026-12-25 the three rounds that call the model**
+(`app.day-bookends.every`, `app.coach-nudges.every`, `app.notes.to-you-every`) run on three threads of their own, `coach-round-N`
+in the log: a slow provider delays its own round and no longer the imports.
+
 Six-field Spring cron (second first), so `0 15 20 3 9 *` is "20:15 on 3 September" — which is
 how to make the insight job run once, on demand, without waiting for Monday: set the variable to
 a one-off time a few minutes out, let the service restart, and **put the default back afterwards**.

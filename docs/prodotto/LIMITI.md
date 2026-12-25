@@ -349,6 +349,7 @@ codice e ogni `server.tomcat.*`, e va rossa quando uno nasce senza la sua riga q
 | Byte di caricamenti in arrivo insieme | i multipart di tutti gli atleti, contati dal `Content-Length` prima che Tomcat legga le parti; lo spool su `/dev/shm` ha circa 61 MB; oltre, 503 | `UploadGate.SPOOL_BUDGET_KB = 57_344` (56 MB) | 57.344 KB |
 | Caricamenti in corso per atleta | il secondo dello stesso atleta, mentre il primo arriva, prende il 503; le foto in fila partono una per richiesta, una dopo l'altra | uno, `UploadGate` | uno |
 | Fra quanto riprovare | `Retry-After` del 503 dei caricamenti | `UploadGate.RETRY_AFTER_SECONDS = 10` | 10 s |
+| Passate lette di un JPEG progressivo | ogni foto; oltre, le passate in più non si leggono | `ImageShrink.MOST_PASSES = 12` | 12 |
 | Decodifiche di foto insieme | ogni foto per il modello e quella del profilo; una costa 50-60 MB di heap e fino a 2 s di CPU | `ImageShrink.DECODERS = 2` | 2 |
 | Attesa di una decodifica | poi la foto non si legge, «Myono sta leggendo altre foto», e si rimanda | `ImageShrink.DECODER_WAIT_MS = 2_000` | 2.000 ms |
 | Ricerche intere della settimana insieme | «Ripianifica la settimana», la chat, il mattino; la settimana patologica costa circa mezzo secondo di CPU, e una richiesta ne fa fino a tre | `WeekRearranger.SEARCHES_AT_ONCE = 1` | 1 |

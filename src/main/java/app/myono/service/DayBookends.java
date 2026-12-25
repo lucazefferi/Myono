@@ -332,7 +332,8 @@ public class DayBookends {
      * ({@link AthleteClock#now}): le 8 di Roma non sono le 8 di chi si allena a New York. Un atleta che fallisce non ferma gli
      * altri.
      */
-    @Scheduled(fixedDelayString = "${app.day-bookends.every:PT5M}", initialDelayString = "${app.day-bookends.first:PT2M}")
+    @Scheduled(fixedDelayString = "${app.day-bookends.every:PT5M}", initialDelayString = "${app.day-bookends.first:PT2M}",
+            scheduler = app.myono.config.CoachRoundsConfig.COACH_ROUNDS)
     public void writeDue() {
         if (!enabled) {
             return;

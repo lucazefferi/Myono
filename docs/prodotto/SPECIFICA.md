@@ -4978,7 +4978,8 @@ informativo senza vendor lock-in.
   > tuoi consensi» sotto la carta Salute di Sincronizzazioni. Un interruttore per passi, calorie, sonno, allenamenti e GPS,
   > che vale subito:
   > - spenta, la lettura non si chiede al telefono e il server non la scrive (`phone_reads_off`, V172);
-  > - quello che è arrivato resta: si cancella con «Elimina i dati importati»;
+  > - quello che è arrivato resta: si cancella con «Elimina i dati importati», che dal 25/12 toglie il battito del telefono
+  >   anche dagli allenamenti visti pure da Myono **[v4.884]**;
   > - le calorie si leggono con i passi: con i passi spenti la loro riga è ferma;
   > - il GPS spento fa correre a tempo: la corsa e le ripetute non chiedono la posizione.
   >

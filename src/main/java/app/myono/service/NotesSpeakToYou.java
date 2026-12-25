@@ -60,7 +60,8 @@ public class NotesSpeakToYou {
     }
 
     /** A round: a few minutes after the start, then every half hour, until nobody is left. */
-    @Scheduled(fixedDelayString = "${app.notes.to-you-every:PT30M}", initialDelayString = "${app.notes.to-you-first:PT5M}")
+    @Scheduled(fixedDelayString = "${app.notes.to-you-every:PT30M}", initialDelayString = "${app.notes.to-you-first:PT5M}",
+            scheduler = app.myono.config.CoachRoundsConfig.COACH_ROUNDS)
     public void round() {
         ChatClient client = coach.withoutTools().orElse(null);
         if (client == null) {
