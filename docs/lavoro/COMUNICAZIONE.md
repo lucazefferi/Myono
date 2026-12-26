@@ -53,10 +53,10 @@ regola sul tono qui sopra.
 
 ---
 
-## Video — «Secco»: i tre errori — *bozza, seconda anteprima del 26/12 da approvare (Davide)*
+## Video — «Secco»: i tre errori — *definitivo del 26/12, doppiato, da pubblicare (Davide)*
 
 Un video per farsi seguire (Davide, 26/12: *«Facciamo un video per fare follower»*, con *«spiegazione biologica e biomeccanica»*,
-*«volume spazzatura e multi frequenza»* e l'invito a seguire subito dopo l'introduzione). 62 secondi, costruito sugli otto pezzi qui
+*«volume spazzatura e multi frequenza»* e l'invito a seguire subito dopo l'introduzione). 64 secondi, costruito sugli otto pezzi qui
 sopra. Lo scheletro è vero, in 3D: il modello biomeccanico aperto MyoSim (licenza Apache 2.0, uso commerciale permesso), con i
 muscoli di tutto il corpo disegnati da noi lungo i loro percorsi reali.
 
@@ -86,7 +86,20 @@ il video non lo dà.
 
 **La parolaccia** va bene per la pagina; Meta non la accetta nelle inserzioni: per sponsorizzarlo serve un gancio pulito.
 
-**Come si chiude.** L'approvazione di Davide su testo e numeri, il doppiaggio, la versione piena con la didascalia.
+**La voce.** Davide ha approvato la seconda anteprima e ha chiesto il doppiaggio: *«Voce uomo senza accento e bassa»*. È «Brando Vox»
+di ElevenLabs, italiano standard e la più bassa fra quelle misurate, 1.115 crediti in tutto; musica ed effetti sono nostri.
+
+**La copertina.** Lo scheletro in posa, «Ti alleni da anni ma resti secco?» e «Ecco i 3 errori»: senza la parolaccia, perché in
+griglia resta fissa.
+
+**La didascalia**
+> Mezze ripetizioni, volume spazzatura, poche proteine. 💀
+>
+> Quale errore fai tu? Scrivi 1, 2 o 3.
+>
+> #palestra #ipertrofia #massamuscolare #allenamento
+
+**Come si chiude.** Davide lo riascolta con l'audio acceso e lo pubblica.
 
 ---
 
