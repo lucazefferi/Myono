@@ -18,6 +18,10 @@ Le regole valgono per ogni contenuto:
   ElevenLabs si usa solo per doppiare la versione definitiva, quando Davide dice «massima qualità».
   **Anche dopo il doppiaggio si manda prima la versione leggera** (pochi MB, si apre in chat), poi quella piena: il 26/12 «Secco» era
   arrivato solo da 83 MB, e Davide: *«non me l'hai mandata!»*.
+- **La voce dei video che spiegano è sempre la stessa** (Davide, 26/12: *«salva la voce, in modo che in futuro sia sempre la
+  stessa»*): «Brando Vox» di ElevenLabs, uomo, bassa, italiano standard. Codice e impostazioni sono in
+  [`video-secco/`](video-secco/README.md) (`eleven/voce.json`), ed è salvata nel nostro conto: chi l'ha pubblicata deve dare 730
+  giorni di preavviso prima di toglierla. I personaggi del Processo tengono le loro.
 - **Un carosello nuovo parte da quello del lancio** ([`carosello-lancio/`](carosello-lancio/README.md), 09/11): le 16 slide
   approvate, i titoli che fanno una storia sola e le regole del disegno.
 
@@ -48,6 +52,11 @@ spiega e lo usa su se stesso: quando l'ha registrato aveva 1.985 «mi piace» e 
 - **Le scritte** sono da una a quattro parole, insieme alla voce, in alto, lontane dai bottoni di Instagram.
 - **Il finale rimanda all'inizio** («te ne sei accorto? questo video è costruito…»), e viene voglia di rivederlo.
 
+**Misurato sul nostro primo episodio** (il leg day, 26/12, quattro ore dopo l'uscita: 1.415 visualizzazioni, il 96% da chi non ci
+segue). Al secondo 8 guardava ancora il 51%, al 21 il 42%, al 57 il 25%; poi arrivano i cartelli finali e in due secondi si scende
+all'11%, e all'ultimo secondo resta il 3%. Quindi **l'invito a seguire va anche a metà**, dopo la prima cosa utile, e **i cartelli
+finali devono essere corti**.
+
 **Come lo usiamo.** La promessa si mantiene: se il testimone peggiore deve ancora parlare, quello che arriva è davvero il più
 forte, o la volta dopo non ci crede nessuno. In un cartone la domanda in sospeso è della storia, non dell'informazione. Il
 silenzio prima di una battuta è una scelta, e resta. Una sola chiamata all'azione. Il gancio non promette mai salute: vale la
@@ -55,10 +64,10 @@ regola sul tono qui sopra.
 
 ---
 
-## Video — «Secco»: i tre errori — *definitivo del 26/12, doppiato, da pubblicare (Davide)*
+## Video — «Secco»: i tre errori — *doppiato, ultima versione del 26/12, da pubblicare (Davide)*
 
 Un video per farsi seguire (Davide, 26/12: *«Facciamo un video per fare follower»*, con *«spiegazione biologica e biomeccanica»*,
-*«volume spazzatura e multi frequenza»* e l'invito a seguire subito dopo l'introduzione). 64 secondi, costruito sugli otto pezzi qui
+*«volume spazzatura e multi frequenza»* e un invito a seguire). 66 secondi, costruito sugli otto pezzi qui
 sopra. Lo scheletro è vero, in 3D: il modello biomeccanico aperto MyoSim (licenza Apache 2.0, uso commerciale permesso), con i
 muscoli di tutto il corpo disegnati da noi lungo i loro percorsi reali.
 
@@ -68,15 +77,19 @@ La prima versione parlava del tricipite, e Davide l'ha corretta: *«Parliamo di 
 
 | Pezzo | Cosa si dice | Cosa si vede |
 |---|---|---|
-| Gancio | «Ti alleni da anni, ma resti un secco di merda?» | uno scheletro in posa da culturista, con i muscoli sottili su tutto il corpo |
+| Gancio | «Ti alleni da anni, ma resti un secco di merda?» | uno scheletro in posa da culturista, con i muscoli sottili su tutto il corpo; la scritta è «DIMMERDA?», tutto attaccato (Davide: *«è più colloquiale»*) |
 | Introduzione | «Ecco i tre errori che ti impediscono di diventare enorme.» | i numeri 1, 2 e 3 addosso; su «enorme» lo stesso corpo si gonfia |
-| Invito | «Ma prima seguici, o resterai un secco a vita.» | il dito preme «Segui»; su «a vita» arrivano le ragnatele |
 | Errore 1 | «Le mezze ripetizioni. Un muscolo cresce di più quando lavora allungato. E nello squat, più scendi, più i glutei si allungano. In uno studio, lo squat completo li ha fatti crescere il triplo del mezzo squat. Vale anche per petto, schiena e braccia.» | il mezzo squat a 86 gradi e quello completo a 138; le due colonne, +2,2% e +6,7%, e «×3» |
+| Invito | «Ma prima di andare avanti, seguici, o resterai un secco a vita.» | il dito sale mentre parla e preme «Segui»; su «a vita» arrivano le ragnatele |
 | Domanda aperta | «Ma puoi fare ripetizioni perfette, e buttare via metà delle serie.» | venti dischi, uno per serie: dieci finiscono nel bidone |
 | Errore 2 | «Il volume spazzatura. Se fai troppe serie per lo stesso muscolo nello stesso giorno, dopo una decina aggiungi quasi solo fatica. La soluzione? La multifrequenza: stesse serie, divise in due giorni. Così contano tutte.» | venti serie di petto il lunedì, quelle sopra la decima diventano grigie; dieci passano al giovedì e si riaccendono |
 | Domanda aperta | «Il terzo errore, però, non lo fai in palestra: lo fai a tavola.» | lo scheletro con il bilanciere, poi davanti a un piatto con tre piselli |
-| Errore 3 | «Il muscolo cresce fino a due giorni dopo l'allenamento. Ma gli servono mattoni: le proteine. 1,6 grammi per chilo, ogni giorno. Pesi 70 chili? 112 grammi.» | la curva dei due giorni, i filamenti del muscolo che si aggiungono, 70 × 1,6 = 112 |
+| Errore 3 | «Il muscolo cresce fino a due giorni dopo l'allenamento. Ma gli servono mattoni: le proteine. 1,6 grammi per chilo, ogni giorno. Pesi 70 chili? 112 grammi.» | la curva della sintesi proteica nei due giorni, «rispetto al riposo», i filamenti del muscolo che si aggiungono, 70 × 1,6 = 112 |
 | Finale | «Se ti alleni da bestia e mangi da passerotto, resti così. Nel prossimo video: come far crescere il petto.» | un passerotto che becca il cranio, lo scheletro secco dell'inizio, i pettorali accesi |
+
+**Cosa è cambiato dopo il doppiaggio** (Davide, 26/12). L'invito stava al secondo 7, prima di aver dato qualcosa: ora viene dopo il
+primo errore, al 21. Il grafico diceva «Costruzione del muscolo +112%», e sembrava che il muscolo raddoppiasse: ora è «Sintesi
+proteica, rispetto al riposo». Il logo sta in alto a destra per tutto il video, piccolo, fuori dai comandi di Instagram.
 
 **Da dove vengono i numeri.** Il triplo è uno studio solo, su 17 uomini in 10 settimane (Kubo et al., 2019: glutei +6,7% con lo
 squat completo, +2,2% con il mezzo squat). Sugli altri muscoli il vantaggio medio del movimento completo è piccolo (Wolf et al.,
@@ -86,18 +99,24 @@ sola**: a parità di serie cambia poco (Schoenfeld et al., 2019), serve a divide
 due giorni è Phillips et al., 1997; 1,6 g per chilo è Morton et al., 2018. Sulle calorie in più non c'è un numero solido, quindi
 il video non lo dà.
 
-**La parolaccia** va bene per la pagina; Meta non la accetta nelle inserzioni: per sponsorizzarlo serve un gancio pulito.
+**La parolaccia** va bene per la pagina; Meta non la accetta nelle inserzioni: per sponsorizzarlo serve un gancio pulito. E da
+aprile 2026 anche in Italia Instagram non consiglia i post con linguaggio forte a chi ha meno di 18 anni (TuttoAndroid, 10/04/2026):
+nel primo episodio erano il 23% di chi ha guardato.
 
-**La voce.** Davide ha approvato la seconda anteprima e ha chiesto il doppiaggio: *«Voce uomo senza accento e bassa»*. È «Brando Vox»
-di ElevenLabs, italiano standard e la più bassa fra quelle misurate, 1.115 crediti in tutto; musica ed effetti sono nostri.
+**La voce.** Quella fissa (regola in cima), chiesta da Davide per questo video: *«Voce uomo senza accento e bassa»*. In tutto 1.165
+crediti; musica ed effetti sono nostri.
 
 **La copertina.** Lo scheletro in posa, «Ti alleni da anni ma resti secco?» e «Ecco i 3 errori»: senza la parolaccia, perché in
 griglia resta fissa.
 
 **La didascalia**
-> Mezze ripetizioni, volume spazzatura, poche proteine. 💀
+> 3 errori che ti tengono secco 💀
 >
-> Quale errore fai tu? Scrivi 1, 2 o 3.
+> 1. Mezze ripetizioni → fai il movimento completo
+> 2. Troppe serie in un giorno → dividile in due
+> 3. Poche proteine → 1,6 g per chilo, ogni giorno
+>
+> Salvalo per il prossimo allenamento. Quale errore fai tu?
 >
 > #palestra #ipertrofia #massamuscolare #allenamento
 

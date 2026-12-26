@@ -25,7 +25,7 @@ metti('sale',sfrec(.34),.02,-19); metti('ossa',camp('scrocchio-1'),.30,-13); a=g
 # 2
 e3,en=w('02',2),w('02',8); [metti('errore %d'%(i+1),camp('plop-1',0,.3,(1,1.14,1.30)[i]),e3+i*.13,-14.5) for i in range(3)]; metti('carica',camp('carica-1'),en-.10,-16,dura=.9,fo=.3); metti('si gonfia',elastico(.32,110,420),en-.04,-17,fo=.06); metti('ENORME',camp('impatto-1'),en+.04,-11,fo=.4,dura=.9); metti('muscoli',camp('aura-1',0,1.0),en,-21,fo=.4)
 # 3
-s=w('03',2)+.26; metti('dito',sfrec(.20,500,3500),s-.20,-29); metti('CLIC',camp('interruttore-2'),s-.01,-20); metti('ding',camp('ding-1'),s+.03,-26,dura=.9,fo=.4); metti('coriandoli',camp('coriandoli-1'),s+.10,-32,dura=.9,fo=.3); o=w('03',6)-.05
+s=w('03',5)+.26; metti('stacco',sfrec(.22,400,3200),g('03')-.24,-19); metti('dito',sfrec(.20,500,3500),s-.20,-29); metti('CLIC',camp('interruttore-2'),s-.01,-20); metti('ding',camp('ding-1'),s+.03,-26,dura=.9,fo=.4); metti('coriandoli',camp('coriandoli-1'),s+.10,-32,dura=.9,fo=.3); o=w('03',9)-.05
 for k in range(7): metti('ragnatela',tic(1300+k*210),o+.02+k*.055,-23,pan=.5*(-1)**k)
 metti('ragno',elastico(.6,900,420),o+.10,-30,fi=.03,fo=.1); metti('grillo',camp('grillo-1'),o+.45,-23,dura=.9,fo=.2)
 # 4 lo squat

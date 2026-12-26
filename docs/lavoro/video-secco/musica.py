@@ -46,9 +46,9 @@ def scienza(a,b,g=1,bpm=112,acc=((53,60,65,68),(49,56,65,68),(56,60,63,68),(51,5
             if s==4 or s==12: metti(MA,t,.17*g,.1,TAMB)
             if s%2==0: metti(PC,t,.09*g,.3*(-1)**(k//2),TAMB)
         k+=1
-g=lambda k:T[k][0]; X=dict(tri=g('04')-.16,tut=g('08')-.14,meta=g('09')-.14,ser=g('11')-.14,mul=g('13a')-.05,ter=g('14')-.16,tav=W['14'][9]-.06,cre=g('15a')-.16,pas=g('17a')-.16,res=g('17b')-.02)
-pieno(.0,g('03')-.10,1.0); scienza(g('03')-.10,W['03'][6]-.05,.75,bpm=118); scienza(X['tri'],X['tut'],.95,bpm=112)
-pieno(X['tut'],X['meta'],.70,camp=False); pieno(X['meta'],X['ser'],.62,camp=False); r=t_(X['ser']-X['meta']); u=np.linspace(0,1,len(r)); metti(filtra(rg.normal(0,1,len(r)),600,5000)*u**3*.30,X['meta'],.8)
+g=lambda k:T[k][0]; X=dict(tri=g('04')-.16,seg=g('03')-.16,tut=g('08')-.14,meta=g('09')-.14,ser=g('11')-.14,mul=g('13a')-.05,ter=g('14')-.16,tav=W['14'][9]-.06,cre=g('15a')-.16,pas=g('17a')-.16,res=g('17b')-.02)
+pieno(.0,X['tri'],1.0); scienza(X['tri'],X['tut'],.95,bpm=112); scienza(X['seg'],W['03'][9]-.05,.75,bpm=118)
+pieno(X['tut'],X['seg'],.70,camp=False); pieno(X['meta'],X['ser'],.62,camp=False); r=t_(X['ser']-X['meta']); u=np.linspace(0,1,len(r)); metti(filtra(rg.normal(0,1,len(r)),600,5000)*u**3*.30,X['meta'],.8)
 pieno(X['ser'],X['mul'],.66,camp=False); scienza(X['mul'],X['ter'],1.0,bpm=124,acc=((56,60,63,68),(51,58,63,67),(53,60,65,68),(49,56,61,65)))
 pieno(X['ter'],X['tav'],.55,camp=False); p=.19; [metti(corda(n+12),X['tav']+.10+k*p,.55,.2*(-1)**k) for k,n in enumerate((53,0,56,60,0,56,53)) if n and X['tav']+k*p<X['cre']-.1]
 scienza(X['cre'],g('16a')-.1,.85,bpm=116,bat=False); scienza(g('16a')-.1,X['pas'],1.0,bpm=116)

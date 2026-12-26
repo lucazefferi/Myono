@@ -1,0 +1,11 @@
+{
+  "nome": "Brando Vox – Expressive, Confident, Conversational",
+  "voice_id": "ovchBcE0QzMVMrtS8r4T",
+  "public_owner_id": "7398804d9eaf2f463899a907587c33a390591775784f87857b6d0e1e4e3e66f6",
+  "modello": "eleven_v4",
+  "lingua": "it",
+  "impostazioni": {"stability": 0.5, "similarity_boost": 0.85, "speed": 1.12},
+  "seme": 5,
+  "regia": "[very deep low voice, brisk pace, calm authority] ",
+  "note": "Uomo, bassa, italiano standard. La regia fra parentesi va davanti a ogni blocco: senza, la voce sale di tono. Le parole da calcare si scrivono in MAIUSCOLO. Dopo la lettura si accelera ancora di 1,05-1,2 volte senza cambiare il tono."
+}
