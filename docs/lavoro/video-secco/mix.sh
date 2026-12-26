@@ -1,0 +1,2 @@
+#!/bin/bash
+cd "$(dirname "$0")"; LM=${1:-.62} ${PY:-python3} suono.py 2>&1 | tail -1 && ffmpeg -y -v error -i colonna.wav -af "volume=2.0dB,aresample=192000,alimiter=limit=0.60:attack=1.5:release=70:level=0,aresample=48000" -ac 2 col-finale.wav && ffmpeg -y -v error -i col-finale.wav -ac 1 -ar 16000 finale16.wav && ffmpeg -v info -i col-finale.wav -af ebur128=peak=true -f null - 2>&1 | grep -E "I:|Peak:" | tail -2; echo SUONO PRONTO

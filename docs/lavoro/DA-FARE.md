@@ -5419,6 +5419,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | **§115** | Il dolore calibrato | un dolore senza risposta scende in 3 giorni e si chiude in 7; in palestra da 6 escono solo i pesanti e il carico assiale, da 3 a 5 il 20%; un infortunio limita per i giorni della sua natura (7-90, dal giorno dell'infortunio); le cautele una volta; i DOMS una voce loro che scende di un punto al giorno (1-2 niente, 3-4 il 5%, 5 il 10%); la condizione con cui si convive | il caso vero di Roberto; Davide sulla tabella degli infortuni | fatto (30/11): restano i bottoni dei DOMS in chat e il comando «ci convivo» sulla pagina degli infortuni |
 | **§125** | «Piano» dice che la settimana è vuota quando non lo è | «Non hai ancora programmato niente per questa settimana» compare anche con sedute messe a mano: guarda gli obiettivi a settimana, non le sedute | nessuno | in lista (Luca, 23/12: *«spingi poi risolviamo dopo»*) |
 | **§126** | La sagoma in 3D, che si gira col dito | niente: fatta il 23/12 e tolta il 24/12 (Luca: *«fa schifo»*), al suo posto la sagoma anatomica | nessuno | chiusa (DECISIONI 2026-12-24 (8)) |
+| **§134** | «Il processo»: gli episodi 3, 4 e 5 del cartone | la corsetta tranquilla (corsa), il runner sulla panca (ibrido), Corsa contro Palestra (ibrido); di riserva 9,98 km (corsa) | lo script approvato da Davide, un episodio alla volta | in lista (Davide, 25/12) |
 | **§91** | La CI come in Fedelix, il resto | la protezione di `main` su GitHub (GitHub Pro); il ramo `develop` con l'ambiente di test | il conto di GitHub Actions; GitHub Pro | controlli e SpotBugs bloccante fatti (13/11), il resto in lista |
 | ~~**§50**~~ | Niente grassetto fuori dai titoli | fatta: i titoli a 500, tutto il resto a 400 (`NothingIsBoldButTitlesTest`) | — | fatta il 31/10 |
 | **§51** | Alleggerire il codice senza cambiare quello che fa | il CSS diviso e potato, le quattro classi più grandi spezzate, l'archivio delle decisioni | nessuno | deciso il 31/10, in lista |
@@ -6195,3 +6196,41 @@ difficile e che un piano non si mette in pausa per una malattia o un infortunio.
 Oggi la pausa, la ripresa e lo spostamento di una data li fa il coach in chat (SPECIFICA [v4.407]); da guardare dove stanno
 nelle pagine del piano e del calendario, e portarli a un comando visibile senza passare dalla chat. Prima il mock.
 
+## 134. «Il processo»: gli episodi 3, 4 e 5 del cartone — *in lista (Davide, 25/12)*
+
+**Cos'è.** La serie di cartoni per i social ambientata in un tribunale. Ci sono già l'episodio 1 («il leg day») e il 2 («chi non
+rimette a posto i pesi»), tutti e due del 24/12; il primo è uscito il 26/12. Davide, 25/12: *«Dovremmo farne anche qualcuno su
+corsa e ibridi»*; poi l'ordine: la corsa è il 3, il runner sulla panca diventa il 4.
+
+**Prima della serie, lo speciale di Natale** (Davide, 25/12): il pranzo di famiglia con i personaggi del tribunale, Myono che arriva a
+salvare la situazione quando sembra persa, e in fondo il teaser della serie. Esce da solo, prima dell'episodio 1. **I personaggi
+sono fissi** (*«rendiamolo fissi»*): stesso disegno e stessa voce in ogni episodio. **Il gancio sta nel primo secondo**, non come
+nell'episodio 2, fermo sette secondi sul disco.
+**Le voci si recitano, non si leggono** (*«il tono di voce è molto monotono e non coinvolgente, myono deve parlare più
+epicamente»*): di ogni battuta si registrano più letture, sempre più cariche, e si tiene la più viva; quando parla Myono la musica
+si ferma. **Finché non chiede la massima qualità, solo anteprime ultraleggere** (*«così fai prima»*).
+**Ogni episodio nuovo si costruisce in otto pezzi**, con la domanda in sospeso fra un testimone e l'altro: lo schema è in
+[`COMUNICAZIONE.md`](COMUNICAZIONE.md), «Come si costruisce un video».
+
+- **Episodio 3, corsa: «La corsetta tranquilla».** L'imputato trasforma ogni corsa facile in una gara e stacca l'amico. Alibi:
+  *«Mi ha superato uno col passeggino»*. Testimone il suo cuore, che sa dire solo *«Centosettantotto!»*. Myono: *«Facile vuol dire
+  che riesci a parlare. Parli»*, e si sente solo il fiatone. Lo annuncia il finale del 2. Il suo finale annuncia il 4, con la
+  battuta tolta dal 2: *«Quello che sta al telefono sulla panca!»*, tutti guardano Myono, *«Perché guardate me?»*.
+- **Episodio 4, ibrido: «Il runner sulla panca».** Un runner occupa la panca al telefono perché carica la corsa di stamattina.
+  Alibi: *«Se non la carico, non è successa»*. La vittima è la panca: *«Ventidue minuti che mi scalda»*. Myono gli fa vibrare la
+  fine del recupero: era di 90 secondi.
+- **Episodio 5, ibrido: «Corsa contro Palestra».** Una causa di separazione: si litigano l'affidamento dell'atleta (*«Martedì lo
+  voglio io!»*, *«Martedì ha le ripetute!»*). Myono fa il calendario: mai ripetute dopo le gambe pesanti, e un giorno di riposo che
+  le fa urlare tutte e due. Si chiude con *«Team Corsa o Team Palestra?»*.
+- **Di riserva, corsa: «9,98 km».** L'imputato gira intorno ai bidoni sotto casa per arrivare a 10,00. Testimone la signora del
+  terzo piano. Myono: *«Il piano diceva otto»*.
+
+**Perché.** I primi due episodi parlano solo di palestra, e chi scopre la pagina da lì pensa a un'app per la sala pesi; il pubblico
+scelto è chi unisce corsa e palestra. In ogni episodio Myono risolve con una cosa che l'app fa già: il timer del recupero, il passo
+del lento, la settimana che incastra le due discipline, i chilometri della seduta.
+
+**Come si chiude.** Un episodio alla volta: lo script approvato da Davide, una bozza leggera con voci, musica ed effetti, poi la
+versione piena con la didascalia. Gli script vanno in [`COMUNICAZIONE.md`](COMUNICAZIONE.md), la lista dei contenuti; qui resta
+l'ordine, e la voce esce con l'ultimo episodio.
+
+**Se non si fa.** La serie resta una serie di palestra, e il finale del 2 annuncia una corsa che non arriva.

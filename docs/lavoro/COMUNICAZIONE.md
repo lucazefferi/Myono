@@ -14,8 +14,134 @@ Le regole valgono per ogni contenuto:
   qualunque brano.
 - **Il nome è Myono** dal 09/11 ([`REBRANDING.md`](REBRANDING.md)): nelle frasi con la maiuscola, nel logo il disegno minuscolo.
   Fino ad allora i testi dicevano **[nome]**, e i copioni qui sotto lo dicono ancora.
+- **Le anteprime dei video sono leggere e gratuite** (Davide, 25 e 26/12): bassa definizione, voce, musica ed effetti fatti da noi.
+  ElevenLabs si usa solo per doppiare la versione definitiva, quando Davide dice «massima qualità».
+  **Anche dopo il doppiaggio si manda prima la versione leggera** (pochi MB, si apre in chat), poi quella piena: il 26/12 «Secco» era
+  arrivato solo da 83 MB, e Davide: *«non me l'hai mandata!»*.
+- **La voce dei video che spiegano è sempre la stessa** (Davide, 26/12: *«salva la voce, in modo che in futuro sia sempre la
+  stessa»*): «Brando Vox» di ElevenLabs, uomo, bassa, italiano standard. Codice e impostazioni sono in
+  [`video-secco/`](video-secco/README.md) (`eleven/voce.json`), ed è salvata nel nostro conto: chi l'ha pubblicata deve dare 730
+  giorni di preavviso prima di toglierla. I personaggi del Processo tengono le loro.
 - **Un carosello nuovo parte da quello del lancio** ([`carosello-lancio/`](carosello-lancio/README.md), 09/11): le 16 slide
   approvate, i titoli che fanno una storia sola e le regole del disegno.
+
+---
+
+## Come si costruisce un video: otto pezzi, sempre in quest'ordine
+
+Lo scheletro da cui parte ogni video nuovo (Davide, 25/12: *«Analizza e memorizza»*). Viene da un reel di @curiosita.lab che lo
+spiega e lo usa su se stesso: quando l'ha registrato aveva 1.985 «mi piace» e 3.599 salvataggi, quasi due per ogni «mi piace».
+
+| | Pezzo | Cosa fa | In un nostro cartone |
+|---|---|---|---|
+| 1 | **Il gancio** | rompe con quello che stavano guardando, e si fermano | l'accusa o l'immagine assurda, nel primo secondo |
+| 2 | **L'introduzione** | in pochi secondi dice cosa ottiene chi resta | chi è l'imputato e di cosa è accusato |
+| 3 | **Il primo corpo** | una cosa che serve e che non sapevano | il primo testimone, con una battuta che regge da sola |
+| 4 | **La domanda in sospeso** | apre una domanda e non risponde subito: **conta più del gancio** | «Ma il testimone peggiore deve ancora parlare» |
+| 5 | **Il secondo corpo** | un'altra cosa, più forte della prima | il secondo testimone |
+| 6 | **Un'altra domanda in sospeso** | come la 4 | «E qui in aula succede una cosa mai vista» |
+| 7 | **L'ultimo corpo** | la risposta, la cosa più forte di tutte | Myono risolve, con una cosa che l'app fa davvero |
+| 8 | **La chiamata all'azione** | il passo successivo, detto a chi è arrivato fin lì: è il più interessato | «Seguici per la prossima udienza» |
+
+**Quello che il reel fa e non dice** (misurato sulla registrazione):
+- **Una domanda resta aperta 25 secondi**: al secondo 8 «il più importante non è l'hook», e la risposta arriva al 33.
+- **Si vede una cosa che si costruisce**: un palazzo, un piano per ogni pezzo, e chi guarda vuole vederlo finito.
+- **L'immagine fa quello che dice la voce**: il mondo grigio che prende colore, la lampadina che si accende, un piano appeso alla
+  gru finché la domanda è aperta.
+- **Non sta mai ferma** più di un secondo, con un cambio forte ogni secondo e mezzo.
+- **Le scritte** sono da una a quattro parole, insieme alla voce, in alto, lontane dai bottoni di Instagram.
+- **Il finale rimanda all'inizio** («te ne sei accorto? questo video è costruito…»), e viene voglia di rivederlo.
+
+**Misurato sul nostro primo episodio** (il leg day, 26/12, quattro ore dopo l'uscita: 1.415 visualizzazioni, il 96% da chi non ci
+segue). Al secondo 8 guardava ancora il 51%, al 21 il 42%, al 57 il 25%; poi arrivano i cartelli finali e in due secondi si scende
+all'11%, e all'ultimo secondo resta il 3%. Quindi **l'invito a seguire va anche a metà**, dopo la prima cosa utile, e **i cartelli
+finali devono essere corti**.
+
+**Come lo usiamo.** La promessa si mantiene: se il testimone peggiore deve ancora parlare, quello che arriva è davvero il più
+forte, o la volta dopo non ci crede nessuno. In un cartone la domanda in sospeso è della storia, non dell'informazione. Il
+silenzio prima di una battuta è una scelta, e resta. Una sola richiesta, la stessa a metà e alla fine. Il gancio non promette mai
+salute: vale la regola sul tono qui sopra.
+
+## Un video nuovo, passo per passo
+
+La strada fatta con «Secco», da ripetere (Davide, 26/12: salvata *«come guida per altri»*).
+
+1. **Il copione** sugli otto pezzi qui sopra, con una fonte per ogni numero. Testo e numeri li approva Davide.
+2. **L'anteprima leggera** (540×960, pochi MB), con voce, musica ed effetti nostri: non costa niente, e si corregge qui.
+3. **Il giro di controllo**: il numero detto è quello scritto, ogni frase ha la sua immagine nello stesso momento, e il video si
+   capisce anche senza audio.
+4. **Il doppiaggio** con la voce fissa: una lettura per blocco. Si misura il tono, e un riconoscitore rilegge ogni frase dal file
+   montato: nessuno qui può ascoltare, quindi l'ultima parola sul suono è di Davide.
+5. **Di nuovo l'anteprima leggera**, e la massima qualità (1080×1920) solo quando Davide la chiede.
+6. **Prima di consegnare** si guarda il file vero, non i pezzi: i fotogrammi contati e in movimento, il volume intorno a −14 LUFS,
+   ogni frase riconosciuta.
+7. **La copertina**, senza parolacce e leggibile nel ritaglio 3:4 della griglia, e **la didascalia**, corta.
+
+**Dove Instagram copre il video** (misurato sull'iPhone di Davide nella vista estesa, su 1080×1920): taglia 54 pixel per lato; in
+alto i comandi arrivano fino a 226; a destra le icone stanno oltre 913, fra 1275 e 1900; in basso nome e didascalia cominciano a
+1700. Scritte, fonti, logo e bottoni stanno fuori da lì.
+
+---
+
+## Video — «Secco»: i tre errori — *doppiato, ultima versione del 26/12, da pubblicare (Davide)*
+
+Un video per farsi seguire (Davide, 26/12: *«Facciamo un video per fare follower»*, con *«spiegazione biologica e biomeccanica»*,
+*«volume spazzatura e multi frequenza»* e un invito a seguire). 66 secondi, costruito sugli otto pezzi qui
+sopra. Lo scheletro è vero, in 3D: il modello biomeccanico aperto MyoSim (licenza Apache 2.0, uso commerciale permesso), con i
+muscoli di tutto il corpo disegnati da noi lungo i loro percorsi reali.
+
+La prima versione parlava del tricipite, e Davide l'ha corretta: *«Parliamo di essere secchi ma ti focalizzi su braccia»*, *«dico che
+è cresciuto del 40% in più ma a grafico mostri 19.9»*, *«Se ti fermi prima del limite è poco chiaro»*. Da lì due regole per ogni video:
+**il numero detto è il numero scritto**, e **ogni frase ha la sua immagine**, nello stesso momento.
+
+| Pezzo | Cosa si dice | Cosa si vede |
+|---|---|---|
+| Gancio | «Ti alleni da anni, ma resti un secco di merda?» | uno scheletro in posa da culturista, con i muscoli sottili su tutto il corpo; la scritta è «DIMMERDA?», tutto attaccato (Davide: *«è più colloquiale»*) |
+| Introduzione | «Ecco i tre errori che ti impediscono di diventare enorme.» | i numeri 1, 2 e 3 addosso; su «enorme» lo stesso corpo si gonfia |
+| Errore 1 | «Le mezze ripetizioni. Un muscolo cresce di più quando lavora allungato. E nello squat, più scendi, più i glutei si allungano. In uno studio, lo squat completo li ha fatti crescere il triplo del mezzo squat. Vale anche per petto, schiena e braccia.» | il mezzo squat a 86 gradi e quello completo a 138; le due colonne, +2,2% e +6,7%, e «×3» |
+| Invito | «Ma prima di andare avanti, seguici, o resterai un secco a vita.» | il dito sale mentre parla e preme «Segui»; su «a vita» arrivano le ragnatele |
+| Domanda aperta | «Ma puoi fare ripetizioni perfette, e buttare via metà delle serie.» | venti dischi, uno per serie: dieci finiscono nel bidone |
+| Errore 2 | «Il volume spazzatura. Se fai troppe serie per lo stesso muscolo nello stesso giorno, dopo una decina aggiungi quasi solo fatica. La soluzione? La multifrequenza: stesse serie, divise in due giorni. Così contano tutte.» | venti serie di petto il lunedì, quelle sopra la decima diventano grigie; dieci passano al giovedì e si riaccendono |
+| Domanda aperta | «Il terzo errore, però, non lo fai in palestra: lo fai a tavola.» | lo scheletro con il bilanciere, poi davanti a un piatto con tre piselli |
+| Errore 3 | «Il muscolo cresce fino a due giorni dopo l'allenamento. Ma gli servono mattoni: le proteine. 1,6 grammi per chilo, ogni giorno. Pesi 70 chili? 112 grammi.» | la curva della sintesi proteica nei due giorni, «rispetto al riposo», i filamenti del muscolo che si aggiungono, 70 × 1,6 = 112 |
+| Finale | «Se ti alleni da bestia e mangi da passerotto, resti così. Nel prossimo video: come far crescere il petto.» | un passerotto che becca il cranio, lo scheletro secco dell'inizio, i pettorali accesi |
+
+**Cosa è cambiato dopo il doppiaggio** (Davide, 26/12). L'invito stava al secondo 7, prima di aver dato qualcosa: ora viene dopo il
+primo errore, al 21. Il grafico diceva «Costruzione del muscolo +112%», e sembrava che il muscolo raddoppiasse: ora è «Sintesi
+proteica, rispetto al riposo». Il logo sta in alto a destra per tutto il video, piccolo, fuori dai comandi di Instagram.
+
+**Da dove vengono i numeri.** Il triplo è uno studio solo, su 17 uomini in 10 settimane (Kubo et al., 2019: glutei +6,7% con lo
+squat completo, +2,2% con il mezzo squat). Sugli altri muscoli il vantaggio medio del movimento completo è piccolo (Wolf et al.,
+2023), quindi per petto, schiena e braccia il video dà il consiglio e nessun numero. La decina di serie viene da una meta-analisi
+non ancora rivista (Remmert et al., 2025: circa 11 serie per muscolo a seduta). **La multifrequenza non fa crescere di più da
+sola**: a parità di serie cambia poco (Schoenfeld et al., 2019), serve a dividerle, e il video la dice così. La crescita fino a
+due giorni è Phillips et al., 1997; 1,6 g per chilo è Morton et al., 2018. Sulle calorie in più non c'è un numero solido, quindi
+il video non lo dà.
+
+**La parolaccia** va bene per la pagina; Meta non la accetta nelle inserzioni: per sponsorizzarlo serve un gancio pulito. E da
+aprile 2026 anche in Italia Instagram non consiglia i post con linguaggio forte a chi ha meno di 18 anni (TuttoAndroid, 10/04/2026,
+letto solo nei risultati di ricerca: da ricontrollare). Nel primo episodio erano il 23% di chi ha guardato.
+
+**La voce.** Quella fissa (regola in cima), chiesta da Davide per questo video: *«Voce uomo senza accento e bassa»*. In tutto 1.165
+crediti; musica ed effetti sono nostri.
+
+**La copertina.** Lo scheletro in posa, «Ti alleni da anni ma resti secco?» e «Ecco i 3 errori»: senza la parolaccia, perché in
+griglia resta fissa.
+
+**La didascalia**
+> 3 errori che ti tengono secco 💀
+>
+> 1. Mezze ripetizioni → fai il movimento completo
+> 2. Troppe serie in un giorno → dividile in due
+> 3. Poche proteine → 1,6 g per chilo, ogni giorno
+>
+> Salvalo per il prossimo allenamento. Quale errore fai tu?
+>
+> #palestra #ipertrofia #massamuscolare #allenamento
+
+**I sorgenti** (le scene 3D, le letture della voce, gli effetti, come si rifà) sono in [`video-secco/`](video-secco/README.md).
+
+**Come si chiude.** Davide lo riascolta con l'audio acceso e lo pubblica.
 
 ---
 
