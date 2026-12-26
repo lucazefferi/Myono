@@ -208,7 +208,8 @@ public final class HistoryPages {
                     mock(app.myono.service.DashboardService.class), results,
                     mock(app.myono.service.RaceRuns.class));
             history = new app.myono.service.HistoryAndRecordsService(activities, lifts, recordRows,
-                    injuryRows, hidden, new app.myono.service.ExerciseCatalog(app.myono.TestJson.mapper()), event -> { });
+                    injuryRows, hidden, new app.myono.service.ExerciseCatalog(app.myono.TestJson.mapper()), event -> { },
+                    mock(app.myono.repository.ActivityRepository.class));
             CurrentUserProvider current = mock(CurrentUserProvider.class);
             when(current.get()).thenReturn(new CurrentUser(ATHLETE, "giulia@example.com", "Giulia", Role.USER));
             app.myono.controller.CurrentAthlete athlete = mock(app.myono.controller.CurrentAthlete.class);

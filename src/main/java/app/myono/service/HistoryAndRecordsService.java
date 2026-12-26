@@ -61,6 +61,8 @@ public class HistoryAndRecordsService {
     private final AthleteRecordRepository declared;
     private final AthleteInjuryRepository injuries;
     private final HiddenRecordRepository hidden;
+    /** The athlete's workouts, read by id for {@link #againstTheRecord}. */
+    private final app.myono.repository.ActivityRepository workoutRows;
 
     /** Il nome di un record scritto a mano letto come esercizio del catalogo, per accoppiarlo a quello calcolato. */
     private final ExerciseCatalog catalog;
@@ -74,8 +76,10 @@ public class HistoryAndRecordsService {
     public HistoryAndRecordsService(ActivityQueryRepository activities, GymRecordRepository lifts,
             AthleteRecordRepository declared, AthleteInjuryRepository injuries,
             HiddenRecordRepository hidden, ExerciseCatalog catalog,
-            org.springframework.context.ApplicationEventPublisher published) {
+            org.springframework.context.ApplicationEventPublisher published,
+            app.myono.repository.ActivityRepository workoutRows) {
         this.published = published;
+        this.workoutRows = workoutRows;
         this.activities = activities;
         this.lifts = lifts;
         this.declared = declared;
@@ -85,6 +89,49 @@ public class HistoryAndRecordsService {
     }
 
     // ---------------------------------------------------------------- i record
+
+    /**
+     * A run against the record on its distance (26/12): its total time, and the record as the records page shows it.
+     *
+     * @param seconds the run's total time, the measure of {@link ActivityQueryRepository#records}
+     * @param recordSeconds the record, this run included: equal to {@code seconds} when this run is the record
+     * @param recordOn the day of the record
+     */
+    public record AgainstTheRecord(RunDistance distance, int seconds, int recordSeconds, LocalDate recordOn) {
+
+        /** This run is the record on its distance, or beats the one the page shows. */
+        public boolean isTheRecord() {
+            return seconds <= recordSeconds;
+        }
+    }
+
+    /**
+     * A run of the athlete against their record on the same distance, or nothing (26/12; a 5 km test in 25:12 was
+     * judged without the 23:12 of September: «dovrebbe vedere che sono calato, dovrebbe dirmelo»). Total time against
+     * total time, as {@link #records} counts it, and only a run on one of the five distances: a 7 km run has no record
+     * to be held against.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<AgainstTheRecord> againstTheRecord(UUID userId, java.time.ZoneId zone, UUID activityId) {
+        if (activityId == null) {
+            return java.util.Optional.empty();
+        }
+        var run = workoutRows.findByIdAndUserId(activityId, userId).orElse(null);
+        if (run == null || !"RUNNING".equals(run.getSportType()) || run.getDistanceMeters() == null
+                || run.getDurationSeconds() == null || run.getDurationSeconds() <= 0) {
+            return java.util.Optional.empty();
+        }
+        RunDistance distance = RunDistance.ofMetres(run.getDistanceMeters().doubleValue());
+        if (distance == null) {
+            return java.util.Optional.empty();
+        }
+        String key = "records." + distance.id();
+        return records(userId, zone).getOrDefault(RecordArea.RUN, List.of()).stream()
+                .filter(row -> key.equals(row.labelKey()))
+                .findFirst()
+                .flatMap(row -> java.util.Optional.ofNullable(Durations.secondsFrom(row.value()))
+                        .map(best -> new AgainstTheRecord(distance, run.getDurationSeconds(), best, row.when())));
+    }
 
     /**
      * Tutti i record dell'atleta, area per area, con una riga per cosa.

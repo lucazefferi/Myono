@@ -90,4 +90,23 @@ class EveryRunDistanceIsInTheQueryTest {
                         + " piccolo al piu' grande, sempre'")
                 .isSorted();
     }
+
+    @Test
+    @DisplayName("e le fasce di metri di RunDistance.ofMetres sono quelle di ogni query che ritaglia le distanze")
+    void theRangesAreTheQuerys() throws IOException {
+        // 26/12: the assessment of a run reads its distance in Java, and a 5 km counted by Java and not by the records
+        // query (or the other way round) would be held against a record that is not its own.
+        String source = Files.readString(QUERY, StandardCharsets.UTF_8);
+        java.util.regex.Matcher ranges = java.util.regex.Pattern
+                .compile("BETWEEN\\s+(\\d+)\\s+AND\\s+(\\d+)\\s+THEN\\s+'([a-z0-9]+)'").matcher(source);
+        int seen = 0;
+        while (ranges.find()) {
+            RunDistance distance = RunDistance.from(ranges.group(3));
+            assertThat(distance).as("'%s' è una distanza", ranges.group(3)).isNotNull();
+            assertThat(new int[] {distance.fromMetres(), distance.toMetres()}).as("%s", distance.id())
+                    .containsExactly(Integer.parseInt(ranges.group(1)), Integer.parseInt(ranges.group(2)));
+            seen++;
+        }
+        assertThat(seen).as("le fasce di più di una query").isGreaterThan(RunDistance.values().length);
+    }
 }

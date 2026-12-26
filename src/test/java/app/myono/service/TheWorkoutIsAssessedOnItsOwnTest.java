@@ -102,6 +102,40 @@ class TheWorkoutIsAssessedOnItsOwnTest {
         assertThat(DashboardCommentService.trendAgainst(run, List.of())).isEmpty();
     }
 
+    @Test
+    @DisplayName("un test sui 5 km contro il record dei 5 km: quanto più lento e da quando, scritto da Java nel contesto")
+    void aRunIsHeldAgainstItsRecord() {
+        ActivitySummary test = new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-12-01T15:53:00Z"),
+                SportType.RUNNING.id(), "Test", 1512, 5000.0, 302.4, 139, null, null, null, null, 358, "IN_APP",
+                UUID.randomUUID(), null, null, null);
+        HistoryAndRecordsService records = mock(HistoryAndRecordsService.class);
+        when(records.againstTheRecord(ATHLETE, ROME, test.id())).thenReturn(Optional.of(
+                new HistoryAndRecordsService.AgainstTheRecord(app.myono.model.RunDistance.FIVE_K, 1512, 1392,
+                        LocalDate.of(2026, 9, 27))));
+        DashboardCommentService service = service(summaryOf(test), mock(WorkoutSessionService.class, RETURNS_DEEP_STUBS),
+                mock(OpenInjuries.class), mock(ScheduledSessions.class), mock(AthleteEventService.class, RETURNS_DEEP_STUBS),
+                mock(ChatHistoryService.class));
+        service.setRecords(records);
+
+        String prompt = service.contextFor(ATHLETE, NOW, DashboardBox.LAST_SESSION);
+
+        assertThat(prompt).as("26/12: «dovrebbe vedere che sono calato, dovrebbe dirmelo»")
+                .contains("THIS RUN AGAINST THEIR RECORD ON 5 KM")
+                .contains("- Their record: 23:12, set on 2026-09-27 (66 days ago). This run: 25:12, 2:00 slower than"
+                        + " the record (8.6% slower).")
+                .contains(DashboardCommentService.AGAINST_THE_RECORD);
+    }
+
+    @Test
+    @DisplayName("una corsa che è il record lo dice, senza una differenza")
+    void aRunThatIsTheRecordSaysSo() {
+        String text = DashboardCommentService.againstTheRecord(new HistoryAndRecordsService.AgainstTheRecord(
+                app.myono.model.RunDistance.TEN_K, 2861, 2861, TODAY), TODAY);
+
+        assertThat(text).contains("- This run, 47:41, is their record on 10 km.").doesNotContain("Their record:")
+                .doesNotContain("slower than the record (");
+    }
+
     private static ActivitySummary run(String when, double pace, int heart) {
         return new ActivitySummary(UUID.randomUUID(), Instant.parse(when), SportType.RUNNING.id(), null, 2400, 8000.0,
                 pace, heart, null, null, null, null, 500, "HEALTHKIT", null, null, null, null);
