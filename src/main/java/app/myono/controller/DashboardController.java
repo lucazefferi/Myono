@@ -579,8 +579,10 @@ public class DashboardController {
         model.addAttribute("programmePlans", programmePlans);
         // Un test con la sua seduta annullata non è più da fare (10/11, Luca: «Test corsa è stato annullato ma rimane la card
         // in programma»): niente carta, né nella fila né nella riga della testata. La data resta, e torna con la seduta.
+        // E un test fatto non è più da fare (26/12): la sua seduta spuntata, e la carta con «Inizia il test» restava fino a domani.
         List<AthleteEventView> liveTests = testCards.stream()
-                .filter(test -> !app.myono.dto.DayPlan.testCalledOff(byDay, test)).toList();
+                .filter(test -> !app.myono.dto.DayPlan.testCalledOff(byDay, test)
+                        && !app.myono.dto.DayPlan.testDone(byDay, test)).toList();
         model.addAttribute("testCards", liveTests);
         AthleteEventView liveTest = liveTests.isEmpty() ? null : liveTests.get(0);
         model.addAttribute("testCard", liveTest);

@@ -223,6 +223,21 @@ public record DayPlan(LocalDate day, List<PlannedSessionView> sessions) {
     }
 
     /**
+     * Un test già fatto (26/12, sotto «Inizia il test» con la seduta del test già spuntata: «l'ho fatto il test!!»): quel giorno
+     * c'è una seduta della sua disciplina fatta e nessuna da fare. La carta del test restava fino al giorno dopo, perché se ne
+     * andava solo annullata ({@link #testCalledOff}). La stessa regola, con le fatte al posto delle saltate.
+     *
+     * @param byDay le sedute per giorno, con quelle fatte
+     */
+    public static boolean testDone(java.util.Map<LocalDate, List<PlannedSessionView>> byDay, AthleteEventView test) {
+        if (byDay == null || test == null) {
+            return false;
+        }
+        return calledOff(test.sport(), byDay.getOrDefault(test.eventOn(), List.of()), PlannedSessionView::sport,
+                PlannedSessionView::isDone, PlannedSessionView::isOpen);
+    }
+
+    /**
      * La regola, una per la Home, i messaggi del coach e il suo contesto (10/11): fra le sedute del giorno del test, quelle
      * della sua disciplina (tutte, per un test senza): almeno una saltata e nessuna da fare.
      */

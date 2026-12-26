@@ -725,6 +725,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-26 (1) — Un piano lascia il suo esito quando finisce, si lascia o si elimina: la riga che le analisi leggeranno
 - 2026-12-26 (2) — Le ripetute registrate in Myono hanno il grafico del passo, come la corsa
 - 2026-12-26 (7) — Un test pesa come un'ora dura, e il peso degli allenamenti ha cinque pallini
+- 2026-12-26 (9) — Un test fatto non ha più la carta, e «Myono dice» a check-up fatto non chiede il check-up
 
 ### Nutrizione, peso, check-up e salute
 
@@ -65592,3 +65593,26 @@ prima. Guardata sul banco in Bento e Vetro.
 
 **Non fatto qui**: il ridisegno della sezione di creazione della cartolina (*«molto confusionaria»*), che è un'interfaccia nuova e
 si mostra prima con un mock.
+
+## 2026-12-26 (9) — Un test fatto non ha più la carta, e «Myono dice» a check-up fatto non chiede il check-up
+
+Il 26/12, con le catture delle 22:53 e delle 23:08: *«Il check-up l'ho fatto»* sotto «Myono dice · Compila il check-up e refresha
+le app…», con il check-up fatto alle 22:52, e *«Porcodio l'ho fatto il test!!»* sotto la carta «Test corsa · Inizia il test», con
+la seduta del test già spuntata.
+
+**La carta del test.** Sotto la settimana una carta di test se ne andava solo annullata (`DayPlan.testCalledOff`): fatto, il test
+restava «da fare» fino al giorno dopo. **Ora** anche fatto (`DayPlan.testDone`): una seduta della sua disciplina fatta quel giorno
+e nessuna da fare, la stessa regola con le fatte al posto delle saltate.
+
+**«Myono dice».** Il posto del commento mostrava l'invito («Compila il check-up…», 24/12) anche quando il commento c'era ma la Home
+non lo mostrava: trattenuto dal controllo del server o senza parole. Fatto il check-up, il commento scritto dopo non si riscrive
+fino al momento successivo (`loadDue`), e intanto l'invito chiedeva quello che era stato appena fatto. **Ora** con il check-up di
+oggi fatto il posto mostra la nota di Java sulla condizione (`box-comment :: standIn`), la stessa della riga sopra il riquadro;
+l'invito resta per chi il check-up non l'ha fatto. Il check-up «di oggi» è uno solo, `ConditionToday.checkedInToday()`, per la
+pagina e per il servizio dei commenti.
+
+**Non fatto qui**: capire perché quel commento è uscito senza parole o trattenuto. Senza i registri di produzione non si sa; la
+riga `AI request refused` o quella del controllo lo dicono.
+
+Prove: `TheTestHasItsCardTest.aTestDoneLeavesItsCard`, `TheMorningInvitesTheCheckUpTest.aCheckUpDoneIsNeverAskedAgain` (rossa
+con il template di prima).

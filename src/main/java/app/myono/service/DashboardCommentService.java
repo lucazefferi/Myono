@@ -1164,7 +1164,7 @@ public class DashboardCommentService {
 
     /** Se il check-up di oggi c'è. */
     private static boolean checkUpToday(DashboardSummary summary) {
-        return summary.condition() != null && summary.condition().checkUp() != null && summary.condition().checkUpToday();
+        return summary.condition() != null && summary.condition().checkedInToday();
     }
 
     /**

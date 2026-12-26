@@ -267,6 +267,25 @@
     </div>
 </div>
 
+<!--/*
+  A check-up done and no comment to show (26/12: «Il check-up l'ho fatto» under «Compila il check-up»): the comment written after
+  it was held back by the check or came with no words, and the invite told the athlete to do what they had done. In its place the
+  note Java writes on the condition, the same as the line above the box (readiness-fallback), never a sentence that is false.
+*/-->
+<div th:fragment="standIn" class="box-comment" id="comment-load">
+    <div class="ai-feedback">
+        <span class="set-label" th:text="#{dashboard.comment.heading}">Myono says</span>
+        <div class="ai-feedback-box" aria-live="polite">
+            <div class="ai-feedback-body"><p>
+                <span th:text="#{'dashboard.readiness.note.' + ${summary.readinessNote()}}">Based on your recent load.</span>
+                <span th:text="#{'dashboard.readiness.tip.' + ${summary.readinessLabel()}}">Keep to the plan.</span>
+                <span th:if="${fallbackPains != null and !fallbackPains.isEmpty()}"
+                      th:text="#{dashboard.readiness.tip.pain(${fallbackPains})}">Keep an eye on the pain.</span>
+            </p></div>
+        </div>
+    </div>
+</div>
+
 <!--/* Il bottone del parere del cibo, fuori dalla sua carta (vedi il commento dentro di askFor). */-->
 <th:block th:fragment="ask">
     <th:block th:replace="~{fragments/box-comment :: askFor('NUTRITION')}"></th:block>
