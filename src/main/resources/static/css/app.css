@@ -16836,7 +16836,7 @@ button.plan-create-remove-exercise.badge-delete {
 .story-trash .ico { display: block; width: 20px; height: 20px; }
 .story-frame.is-dragging .story-trash { opacity: 1; translate: 0 0; scale: 1; }
 .story-trash.is-hot { background: var(--danger); border-color: var(--danger); scale: 1.28; }
-.story-frame.is-dragging .story-hint, .story-frame.has-touched .story-hint { opacity: 0; }
+.story-frame.is-dragging .story-hint, .story-frame.has-touched .story-hint, .story-frame.has-tray-open .story-hint { opacity: 0; }
 /* I «Rimetti», nel vassoio della freccia: una riga al centro che va a capo. */
 .story-trashed { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .story-trashed .btn { width: auto; }

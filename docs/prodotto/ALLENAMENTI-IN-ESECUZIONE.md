@@ -150,6 +150,7 @@ della casa; le decisioni sono in `docs/DECISIONI.md` 2026-10-10 (11). I lotti do
 - **La traccia** (13/12): con la distanza del GPS il corpo porta anche i metri ogni cinque secondi (`trailSeconds`,
   `trailMeters`, al più 1440 punti, **mai una posizione**); il server ne fa il grafico del passo e lo unisce al battito
   dell'orologio che arriva dopo (DECISIONI 2026-12-13 (8)). Una traccia che non regge si lascia fuori, e la corsa si salva.
+  Dal 26/12 la mandano anche le ripetute (lotto 2, sotto).
 - **Le risposte**: la seduta da aprire; 422 `IMPLAUSIBLE` (la distanza non è possibile per lo sport: «Salva senza
   distanza»); 409 `OWNER` (la corsa è di un altro atleta: il corpo porta l'impronta di chi l'ha fatta, e su un browser
   condiviso un'altra atleta può essere entrata da un'altra scheda); 400 (un corpo che una pagina vera non manda, o che non
@@ -348,7 +349,9 @@ il passo arancione e la distanza azzurra); le decisioni in `docs/DECISIONI.md` 2
   libera dal 15/11 non ha più questa regola, le ripetute sì), e una copia
   di un'altra scheda riapre quella.
 - **Il salvataggio** è `POST /api/allenamento/ripetute` (`LiveWorkoutController.saveIntervals`): il lettore severo della
-  corsa, sedici KiB, gli stessi limiti e la stessa impronta dell'atleta. `LiveWorkoutService.saveIntervals` fa i controlli
+  corsa, quarantotto KiB (sedici fino al 26/12), gli stessi limiti e la stessa impronta dell'atleta. **Dal 26/12 porta il passo**,
+  come la corsa (`addToTrail` del nucleo, `trailSeconds` e `trailMeters`, mai una posizione), e l'allenamento ha il grafico del
+  passo (DECISIONI 2026-12-26 (2)). `LiveWorkoutService.saveIntervals` fa i controlli
   della corsa, poi quelli delle serie (`checkSteps`: ogni numero nei limiti della sua colonna, la somma dei tempi e dei
   recuperi dentro il tempo, quella dei metri dentro la distanza); rilegge la scheda e, se è
   ancora quella della pagina, copia i suoi blocchi (`WorkoutSession.copyBlocksFrom`, lo stesso di «Esegui») e mette i numeri

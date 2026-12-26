@@ -39,6 +39,7 @@ class LiveIntervalsAreInTheHistoryIT extends DatabaseIntegrationTestBase {
     @Autowired private LiveWorkoutService live;
     @Autowired private TrainingPlanRepository plans;
     @Autowired private TransactionTemplate transactions;
+    @Autowired private app.myono.repository.TelemetryQueryRepository telemetry;
 
     private UUID athlete;
 
@@ -94,5 +95,41 @@ class LiveIntervalsAreInTheHistoryIT extends DatabaseIntegrationTestBase {
                 .isEqualTo(saved.sessionId());
         assertThat(jdbc.queryForObject("SELECT count(*) FROM workout_sessions WHERE user_id = ?", Integer.class, athlete))
                 .isEqualTo(1);
+    }
+
+    /**
+     * Il passo delle ripetute (26/12, un allenamento a blocchi registrato in Myono senza il grafico del passo: «Ha gps e tempo
+     * registrato deve poterlo fare»): i metri mandati dal telefono diventano la serie dell'allenamento, come quelli della corsa.
+     */
+    @Test
+    @DisplayName("con il passo del telefono, l'allenamento ha la sua serie: distanza e passo a ogni punto")
+    void theTrailBecomesThePace() {
+        TrainingPlan plan = transactions.execute(status -> plans.save(UniformBlocks.fourByThousand(athlete,
+                SportType.RUNNING)));
+        String print = transactions.execute(status -> RunSteps.of(plans.findByIdAndUserId(plan.getId(), athlete)
+                .orElseThrow()).orElseThrow().print());
+        Instant start = Instant.now().minus(60, ChronoUnit.MINUTES).truncatedTo(ChronoUnit.SECONDS);
+        LiveWorkoutService.LiveRun run = new LiveWorkoutService.LiveRun(UUID.randomUUID(), SportType.RUNNING, start,
+                start.plusSeconds(600), 600, 2_000, 0, Instant.now(), false);
+        List<Integer> seconds = new java.util.ArrayList<>();
+        List<Integer> meters = new java.util.ArrayList<>();
+        for (int second = 0; second <= 600; second += 5) {
+            seconds.add(second);
+            meters.add(second * 10 / 3);
+        }
+        List<LiveWorkoutService.StepMeasure> steps = List.of(new LiveWorkoutService.StepMeasure(600, 2000, null),
+                new LiveWorkoutService.StepMeasure(null, null, null), new LiveWorkoutService.StepMeasure(null, null, null),
+                new LiveWorkoutService.StepMeasure(null, null, null), new LiveWorkoutService.StepMeasure(null, null, null),
+                new LiveWorkoutService.StepMeasure(null, null, null));
+
+        LiveWorkoutService.Saved saved = live.saveIntervals(athlete, new LiveWorkoutService.IntervalsRun(run, plan.getId(),
+                print, steps, new LiveWorkoutService.RunTrail(seconds, meters)), Instant.now(), Locale.ITALIAN);
+
+        assertThat(saved.ok()).isTrue();
+        UUID activity = jdbc.queryForObject("SELECT id FROM activities WHERE user_id = ?", UUID.class, athlete);
+        List<app.myono.dto.ParsedSample> samples = telemetry.samplesOf(activity, athlete);
+        assertThat(samples).hasSize(seconds.size());
+        assertThat(samples.get(samples.size() - 1).distanceM()).isEqualTo(2000f);
+        assertThat(samples.get(60).speedMs()).as("3,3 m/s, il passo di 5:00").isBetween(3.2f, 3.4f);
     }
 }

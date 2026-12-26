@@ -135,6 +135,45 @@ test('the save body has the keys the server reads, a row per set, and no positio
   assert.ok(without.steps.every((step) => step.m === null), 'senza distanza, nessuna serie ha metri');
 });
 
+/*
+ * Il passo delle ripetute (26/12, un allenamento a blocchi registrato in Myono senza il grafico del passo: «Ha gps e tempo
+ * registrato deve poterlo fare»): i metri contati, a un punto ogni pochi secondi, con la regola della corsa (run.js
+ * addToTrail), nella copia e nel salvataggio. Mai una posizione.
+ */
+test('the save body carries the trail of the counted metres, and none without the distance', () => {
+  const core = require('../../src/main/resources/static/js/run.js');
+  const s = started();
+  s.lat = 45.43;
+  for (let second = 0; second <= 600; second += 5) {
+    s.meters = second * 3.3;
+    core.addToTrail(s, T0 + second * 1000);
+  }
+  iv.stop(s, STEPS, T0 + 601000);
+  const body = iv.saveBody(s, STEPS, T0 + 602000, false);
+  assert.deepEqual(Object.keys(body).sort(), [...iv.SAVE_KEYS].sort());
+  assert.equal(body.trailSeconds.length, 121);
+  assert.equal(body.trailSeconds[1], 5);
+  assert.equal(body.trailMeters[120], Math.min(1980, body.distanceMeters));
+  assert.ok(body.trailMeters.every((m, i) => i === 0 || m >= body.trailMeters[i - 1]), 'i metri non tornano indietro');
+  assert.equal(JSON.stringify(body).includes('45.43'), false);
+  const without = iv.saveBody(s, STEPS, T0 + 602000, true);
+  assert.equal(without.trailSeconds, null, 'senza distanza, niente passo');
+  assert.equal(without.trailMeters, null);
+  assert.ok(iv.DRAFT_KEYS.includes('trail') && iv.DRAFT_KEYS.includes('trailStep'), 'il passo resta nella copia');
+});
+
+test('a draft with a broken trail keeps the intervals and drops the trail', () => {
+  const s = started();
+  s.trail = [[0, 0], [5, 'x']];
+  s.lastSeen = T0 + 1000;
+  const read = iv.readDraft(JSON.stringify(iv.draftOf(s)), OWNER, PLAN, STEPS.length, T0 + 2000);
+  assert.ok(read.draft, 'le ripetute restano');
+  assert.equal(read.draft.trail, undefined, 'il passo rotto se ne va');
+  s.trail = [[0, 0], [5, 16]];
+  assert.deepEqual(iv.readDraft(JSON.stringify(iv.draftOf(s)), OWNER, PLAN, STEPS.length, T0 + 2000).draft.trail,
+    [[0, 0], [5, 16]]);
+});
+
 test('the draft keeps only numbers and state, and is refused for another athlete or when broken', () => {
   const s = started();
   s.anchor = { lat: 45.43, lon: 10.99 };

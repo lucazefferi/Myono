@@ -37,11 +37,13 @@
   /** Le sole chiavi della copia sul telefono: numeri e stato, mai una posizione. */
   var DRAFT_KEYS = ['v', 'owner', 'tab', 'key', 'planId', 'planPrint', 'sport', 'phase', 'index', 'startedAt',
     'stoppedAt', 'meters', 'stepStartMs', 'stepStartM', 'recStartMs', 'recStartM', 'lastSeen', 'results', 'undo',
-    'phoneSeq', 'phoneGps', 'laps', 'tapAt', 'stepFirstT', 'stepFirstM'];
+    'phoneSeq', 'phoneGps', 'laps', 'tapAt', 'stepFirstT', 'stepFirstM',
+    // Il passo (26/12), come la corsa (run.js addToTrail): coppie [secondi da START, metri fatti], mai una posizione.
+    'trail', 'trailStep'];
 
   /** Le sole chiavi del salvataggio, quelle che il server legge (LiveWorkoutController.IntervalsBody). */
   var SAVE_KEYS = ['key', 'planId', 'planPrint', 'sport', 'startedAt', 'stoppedAt', 'movingSeconds', 'distanceMeters',
-    'sentAt', 'owner', 'steps'];
+    'sentAt', 'owner', 'steps', 'trailSeconds', 'trailMeters'];
 
   /** La forma di un id di scheda. */
   var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -291,8 +293,15 @@
       distanceMeters: withoutDistance || !(meters > 0) ? null : meters,
       sentAt: Math.round(now),
       owner: s.owner,
-      steps: stepsOut
+      steps: stepsOut,
+      // Il passo (26/12), solo con i metri del GPS: il grafico del passo dell'allenamento, come per la corsa.
+      trailSeconds: null,
+      trailMeters: null
     };
+    if (!withoutDistance && meters > 0 && core.isTrail(s.trail) && s.trail.length >= 2) {
+      body.trailSeconds = s.trail.map(function (point) { return point[0]; });
+      body.trailMeters = s.trail.map(function (point) { return Math.min(point[1], meters); });
+    }
     var only = {};
     SAVE_KEYS.forEach(function (key) { only[key] = body[key]; });
     return only;
@@ -340,6 +349,14 @@
     }
     if (draft.owner !== owner || now - draft.startedAt > core.DRAFT_LIFE_MS) {
       return { draft: null, forget: true };
+    }
+    if (draft.trail !== undefined && !core.isTrail(draft.trail)) {
+      // A trail that is not one is dropped, not the intervals: the sets are saved without the pace.
+      delete draft.trail;
+      delete draft.trailStep;
+    }
+    if (draft.trailStep !== undefined && !(Number.isInteger(draft.trailStep) && draft.trailStep >= 1)) {
+      delete draft.trailStep;
     }
     if (draft.planId !== plan.planId) {
       // Un id che non e' un id si butta: la pagina ci costruirebbe un indirizzo (scan del lotto 2, sicurezza).
@@ -718,6 +735,7 @@
         s.meters += step.add;
         recent.push({ t: fix.t, meters: s.meters });
         noteCounted(s, fix.t);
+        core.addToTrail(s, fix.t);
       }
       if (fix.accuracy <= rules().worstAccuracy) {
         gpsState = 'on';
