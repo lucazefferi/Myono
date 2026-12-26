@@ -721,6 +721,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-24 (3) — La seduta: «In esecuzione» su tre righe, «Braccio singolo» con la pillola e ricordato dalla scheda, i tre comandi accanto alla foto
 - 2026-12-24 (5) — Una variante è un esercizio suo: «Imposta una variante», con il suo storico, i suoi record e il suo trend
 - 2026-12-24 (6) — «Cosa hai allenato» pesa ogni serie per quanto è stata dura, e «Schiena centrale» diventa «Dorso»
+- 2026-12-26 (1) — Un piano lascia il suo esito quando finisce, si lascia o si elimina: la riga che le analisi leggeranno
 
 ### Nutrizione, peso, check-up e salute
 
@@ -65417,3 +65418,35 @@ andato, e l'esito del piano è il primo lavoro (DA-FARE §134, parte A); le anal
 prima query delle analisi la filtra su `research_consent_at IS NOT NULL`**, e non la mette mai dove arriva il coach. Il pop-up
 lo vede anche chi si iscrive da oggi, alla prima Home dopo l'ingresso: un passo in più nell'ingresso, che è già lungo, non
 valeva la stessa domanda.
+
+## 2026-12-26 (1) — Un piano lascia il suo esito quando finisce, si lascia o si elimina: la riga che le analisi leggeranno
+
+La parte A di DA-FARE §134, dopo il consenso alle analisi (2026-12-25 (9)); il 26/12, dopo il consenso: *«poi continua»*.
+Fino a oggi un piano chiuso teneva solo le sue sedute, e uno eliminato nemmeno quelle: le fatte perdevano il legame
+(`ProgrammeService.dropSessionsOf`), e la gara e i test non dicevano più di quale preparazione erano il risultato. Le analisi del
+team non avrebbero avuto niente da leggere.
+
+**La riga** (`plan_outcomes`, V306): com'è finito (`FINISHED`, `ABANDONED`, `DELETED`) e quando, il tipo, gli scopi, la
+disciplina, la gara, l'inizio, la fine prevista, le settimane e i giorni a settimana; le sedute del piano fino alla fine, le fatte
+e le saltate; i minuti, i km e il carico degli allenamenti che le hanno fatte; l'obiettivo di tempo e il tempo della gara
+collegata; i risultati dei test dai 60 giorni prima dell'inizio alla fine (`PlanTests.STILL_FRESH_DAYS`, la stessa finestra del
+test d'inizio), in un `jsonb`, il primo è il «prima» e l'ultimo il «dopo»; i dolori detti durante il piano e ancora aperti, quelli
+passati nel frattempo, e gli infortuni cominciati. Tutto contato dal database, in un'istruzione sola (`PlanOutcomeRepository`).
+
+**Due momenti, un conto** (`PlanOutcomes`). **La notte, alle 03:40**, scrive l'esito di ogni piano finito o lasciato che non
+l'ha ancora, per tutti gli atleti: un piano si chiude in cinque posti (la gara passata, «Chiudi», «Sostituisci», un blocco nuovo,
+un piano di schede che si è fermato), e un posto nuovo è coperto da sé. **Prima di un'eliminazione**, perché le righe se ne vanno
+col piano: «Elimina» lo scrive per primo, prima delle date spuntate (che si portano via la gara e i test) e prima del piano (che
+si porta via il legame delle sedute fatte); un piano aperto diventa `DELETED` di oggi, uno già chiuso tiene la sua fine. Un
+piano fuso in un altro non ne ha: continua nell'altro. La riga si scrive una volta sola (`uq_plan_outcomes_plan`, `ON CONFLICT DO
+NOTHING`), e `plan_id` non ha una chiave esterna apposta: l'esito resta dopo il piano.
+
+**È la storia dell'atleta**, scritta per tutti e cancellata con l'account o con «Ricomincia da zero». Le analisi la leggono solo
+con il consenso acceso (`users.research_consent_at`), e il coach mai.
+
+**Quello che di proposito non c'è.** Nessuna pagina la mostra ancora: prima i dati, poi il mock di dove l'atleta la vede (§134).
+**I dolori passati sono contati a metà**: una riga di `pain_reports` se ne va quando il dolore passa, e `pains_passed` tiene la
+zona con l'ultima volta che è passata, non quando era cominciato; un dolore detto e passato due volte nello stesso piano conta
+una. **La prima notte** scrive anche i piani chiusi prima di oggi, con quello che è rimasto: le sedute fatte ci sono, quelle tolte
+da una chiusura vecchia no. Le prove: `APlanLeavesItsOutcomeIT` (tre, viste fallire togliendo la finestra dei test, il filtro dei
+piani fusi e quello degli aperti) e `ADeletedPlanLeavesItsOutcomeFirstTest` (l'ordine in «Elimina»).

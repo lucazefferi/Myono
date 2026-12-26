@@ -161,22 +161,25 @@ class EveryStoredEnumFitsItsCheckIT extends DatabaseIntegrationTestBase {
             Map.entry("phone_reads_off.what", ids(app.myono.model.PhoneRead.values(), app.myono.model.PhoneRead::id)));
 
     /** Le colonne con un {@code CHECK} a elenco che nessun enum scrive, con il posto che le scrive. */
-    private static final Map<String, String> LITERALS = Map.of(
+    private static final Map<String, String> LITERALS = Map.ofEntries(
             // V246: cosa cambia una riga del registro dei cambi, scritto solo da AdminUsers (PLAN, STATUS).
-            "account_changes.what", "AdminUsers.PLAN e AdminUsers.STATUS",
-            "health_daily_steps.provider", "il @Pattern di HealthStepsUpload",
-            "health_sleep_nights.provider", "il @Pattern di HealthSleepUpload",
-            "health_heart_days.provider", "il @Pattern di HealthHeartUpload",
-            "user_photos.content_type", "ProfilePhotoService.STORED_TYPE",
-            "lab_values.qualifier", "LabLine.qualifierOf e LabVisionService.parse",
+            Map.entry("account_changes.what", "AdminUsers.PLAN e AdminUsers.STATUS"),
+            Map.entry("health_daily_steps.provider", "il @Pattern di HealthStepsUpload"),
+            Map.entry("health_sleep_nights.provider", "il @Pattern di HealthSleepUpload"),
+            Map.entry("health_heart_days.provider", "il @Pattern di HealthHeartUpload"),
+            Map.entry("user_photos.content_type", "ProfilePhotoService.STORED_TYPE"),
+            Map.entry("lab_values.qualifier", "LabLine.qualifierOf e LabVisionService.parse"),
             // V197 (03/11): la risposta alla proposta del passo dal test, scritta solo da AthleteResult.decidePace.
-            "athlete_results.pace_decision", "AthleteResult.decidePace: APPLIED o KEPT",
+            Map.entry("athlete_results.pace_decision", "AthleteResult.decidePace: APPLIED o KEPT"),
             // V261 (28/11): il CHECK nomina solo OTHER, per dire su quale riga sta sport_name; la colonna la scrive
             // UserDisciplineRepository con SportType.id(), e non è un elenco dei valori ammessi.
-            "user_disciplines.discipline", "UserDisciplineRepository.replaceAll, con SportType.id()",
+            Map.entry("user_disciplines.discipline", "UserDisciplineRepository.replaceAll, con SportType.id()"),
+            // V306 (26/12): l'esito di un piano, scritto solo da PlanOutcomeRepository con m.status o 'DELETED', e m.kind.
+            Map.entry("plan_outcomes.ending", "PlanOutcomeRepository: FINISHED, ABANDONED o DELETED"),
+            Map.entry("plan_outcomes.kind", "PlanOutcomeRepository, da macro_cycles.kind"),
             // V179: il modo del recupero e' di ogni serie (training_plan_block_sets.recovery_mode), e questa colonna non la
             // scrive piu' nessuno; resta per il codice di prima durante il rilascio, e si toglie con la migrazione dopo.
-            "training_plan_blocks.recovery_mode", "nessuno dalla V179: si toglie nel rilascio dopo");
+            Map.entry("training_plan_blocks.recovery_mode", "nessuno dalla V179: si toglie nel rilascio dopo"));
 
     @Autowired
     private JdbcTemplate jdbc;

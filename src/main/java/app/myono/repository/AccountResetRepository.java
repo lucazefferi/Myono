@@ -110,6 +110,8 @@ public class AccountResetRepository {
         // blocco attivo e nessuna seduta dentro, cioe' un'etichetta "settimana 4 di 12" sopra una
         // striscia vuota.
         "macro_cycles",
+        // L'esito dei piani (V306, 26/12): la storia dei piani che non ci sono più, che se ne va con loro.
+        "plan_outcomes",
         "telemetry_samples",
         "activity_sources",
         "activities",

@@ -119,3 +119,5 @@ INSERT INTO push_devices (id, user_id, platform, token) VALUES (gen_random_uuid(
 INSERT INTO follows (user_id, followed_id) VALUES ('{A}', '{B}'), ('{B}', '{A}');
 INSERT INTO follow_blocks (user_id, blocked_id) VALUES ('{A}', '{B}');
 INSERT INTO workout_fires (activity_id, owner_id, user_id) VALUES ('{ID6}', '{B}', '{A}');
+INSERT INTO plan_outcomes (id, user_id, plan_id, ending, ended_on, kind, purposes, started_on, planned_end_on, weeks, sessions_due, sessions_done, sessions_skipped, done_minutes, done_km, done_load, pains_open, pains_passed, injuries_started) VALUES (gen_random_uuid(), '{A}', '{ID8}', 'DELETED', current_date, 'GENERATED', 'RACE', current_date - 28, current_date + 30, 4, 10, 7, 1, 420, 60.5, 300, 1, 0, 0);
+INSERT INTO plan_outcomes (id, user_id, plan_id, ending, ended_on, kind, purposes, started_on, planned_end_on, weeks, sessions_due, sessions_done, sessions_skipped, done_minutes, done_km, done_load, pains_open, pains_passed, injuries_started) VALUES (gen_random_uuid(), '{B}', '{ID16}', 'FINISHED', current_date, 'GENERATED', 'RACE', current_date - 28, current_date, 4, 8, 8, 0, 400, 50, 280, 0, 0, 0);
