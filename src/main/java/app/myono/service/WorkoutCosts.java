@@ -3,6 +3,7 @@ package app.myono.service;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -18,8 +19,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import app.myono.dto.DashboardSummary;
 import app.myono.dto.WorkoutCost;
+import app.myono.model.AthleteEvent;
 import app.myono.model.AthleteResult;
+import app.myono.model.EventKind;
 import app.myono.model.SportType;
+import app.myono.repository.AthleteEventRepository;
 import app.myono.repository.AthleteResultRepository;
 import app.myono.repository.EffortRepository;
 import app.myono.repository.EffortRepository.DoneSet;
@@ -104,10 +108,10 @@ public class WorkoutCosts {
     private final AthleteResultRepository results;
     private final AthleteClock clock;
     private final NamedSports namedSports;
-    private final app.myono.repository.AthleteEventRepository events;
+    private final AthleteEventRepository events;
 
     public WorkoutCosts(EffortRepository efforts, AthleteResultRepository results, AthleteClock clock,
-            NamedSports namedSports, app.myono.repository.AthleteEventRepository events) {
+            NamedSports namedSports, AthleteEventRepository events) {
         this.namedSports = namedSports;
         this.efforts = efforts;
         this.results = results;
@@ -122,11 +126,11 @@ public class WorkoutCosts {
         if (workouts.isEmpty()) {
             return List.of();
         }
-        java.time.ZoneId zone = clock.zoneOf(userId);
+        ZoneId zone = clock.zoneOf(userId);
         LocalDate today = now.atZone(zone).toLocalDate();
-        List<app.myono.model.AthleteEvent> tests = events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId,
+        List<AthleteEvent> tests = events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId,
                 today.minusDays(DashboardSummary.COUNTED.toDays() + 1), today).stream()
-                .filter(event -> event.getKind() == app.myono.model.EventKind.TEST).toList();
+                .filter(event -> event.getKind() == EventKind.TEST).toList();
         return withTheTests(costsOf(userId, workouts), workouts, tests, zone);
     }
 
@@ -167,12 +171,12 @@ public class WorkoutCosts {
      * @param costs the costs, in the order of {@code workouts}
      */
     static List<WorkoutCost> withTheTests(List<WorkoutCost> costs, List<Recent> workouts,
-            List<app.myono.model.AthleteEvent> tests, java.time.ZoneId zone) {
+            List<AthleteEvent> tests, ZoneId zone) {
         if (tests.isEmpty()) {
             return costs;
         }
         List<WorkoutCost> out = new ArrayList<>(costs);
-        for (app.myono.model.AthleteEvent test : tests) {
+        for (AthleteEvent test : tests) {
             int heaviest = -1;
             for (int i = 0; i < workouts.size(); i++) {
                 Recent one = workouts.get(i);
