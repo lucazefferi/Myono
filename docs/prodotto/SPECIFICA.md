@@ -2026,6 +2026,9 @@ informativo senza vendor lock-in.
 > della sua disciplina, nel primo giorno senza conflitti con le sedute attorno (*fino al 26/12 una carta che diceva «rifallo»,
 > senza azione*); senza una seduta dura dove metterlo la proposta non c'è. **E la proposta di un test si apre in un foglio**:
 > sulla Home una riga con «Vedi proposta» (`docs/DECISIONI.md`, 2026-12-26 (10)).
+> **[v4.897] (2026-12-26)** **Un test o una gara di corsa più lenti del record della loro distanza diventano un'osservazione**:
+> «Il tuo ultimo test di 5 km è più lento del tuo record», con i due tempi accanto; la scrive la notte, e un test più recente che
+> vale il record la toglie (`docs/DECISIONI.md`, 2026-12-26 (11)).
 > **[v4.396] (2026-11-03)** **Il risultato di un test di forza** chiede chili e ripetizioni della serie migliore di squat, panca
 > e stacco; **quello del nuoto** il tempo sui 400 m e sui 200 m. **I piani per gli altri sport di resistenza** hanno il loro
 > test: venti minuti a tutta, distanza e frequenza media (`docs/DECISIONI.md`, 2026-11-03 (16)).

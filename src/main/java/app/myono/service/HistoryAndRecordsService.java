@@ -121,16 +121,41 @@ public class HistoryAndRecordsService {
                 || run.getDurationSeconds() == null || run.getDurationSeconds() <= 0) {
             return java.util.Optional.empty();
         }
-        RunDistance distance = RunDistance.ofMetres(run.getDistanceMeters().doubleValue());
-        if (distance == null) {
-            return java.util.Optional.empty();
+        return againstTheRecord(runRecords(userId, zone), run.getDistanceMeters().doubleValue(), run.getDurationSeconds());
+    }
+
+    /**
+     * A time over {@code metres} against the record of its distance, from records read once ({@link #runRecords}), or
+     * nothing off the five distances or without a record: for a run, and for the result of a test or a race (26/12, the
+     * observations: «Perché non c'è una nuova osservazione "hai peggiorato il tempo sui 5km"»).
+     */
+    public static java.util.Optional<AgainstTheRecord> againstTheRecord(Map<RunDistance, Best> records, double metres,
+            int seconds) {
+        RunDistance distance = RunDistance.ofMetres(metres);
+        Best best = distance == null ? null : records.get(distance);
+        return best == null ? java.util.Optional.empty()
+                : java.util.Optional.of(new AgainstTheRecord(distance, seconds, best.seconds(), best.on()));
+    }
+
+    /** The best time on one of the five distances, and the day it was run. */
+    public record Best(int seconds, LocalDate on) {
+    }
+
+    /** The athlete's record on each of the five distances, as {@link #records} shows them: one read for many times. */
+    @Transactional(readOnly = true)
+    public Map<RunDistance, Best> runRecords(UUID userId, java.time.ZoneId zone) {
+        Map<RunDistance, Best> out = new java.util.EnumMap<>(RunDistance.class);
+        List<RecordRow> rows = records(userId, zone).getOrDefault(RecordArea.RUN, List.of());
+        for (RunDistance distance : RunDistance.values()) {
+            String key = "records." + distance.id();
+            rows.stream().filter(row -> key.equals(row.labelKey())).findFirst().ifPresent(row -> {
+                Integer seconds = Durations.secondsFrom(row.value());
+                if (seconds != null) {
+                    out.put(distance, new Best(seconds, row.when()));
+                }
+            });
         }
-        String key = "records." + distance.id();
-        return records(userId, zone).getOrDefault(RecordArea.RUN, List.of()).stream()
-                .filter(row -> key.equals(row.labelKey()))
-                .findFirst()
-                .flatMap(row -> java.util.Optional.ofNullable(Durations.secondsFrom(row.value()))
-                        .map(best -> new AgainstTheRecord(distance, run.getDurationSeconds(), best, row.when())));
+        return out;
     }
 
     /**
