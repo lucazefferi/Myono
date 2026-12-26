@@ -727,6 +727,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-26 (7) — Un test pesa come un'ora dura, e il peso degli allenamenti ha cinque pallini
 - 2026-12-26 (9) — Un test fatto non ha più la carta, e «Myono dice» a check-up fatto non chiede il check-up
 - 2026-12-26 (10) — Un test più lento torna in piano al posto di una seduta dura, senza conflitti, per ogni disciplina; la proposta si apre in un foglio
+- 2026-12-26 (11) — Un test o una gara più lenti del record della loro distanza diventano un'osservazione
 
 ### Nutrizione, peso, check-up e salute
 
@@ -65651,3 +65652,21 @@ passa da `TestPlacement`.
 Prove: `ATestGoesBackInPlaceOfAHardSessionTest` (i conflitti per corsa, nuoto e forza, e la prima seduta dura senza conflitti;
 rossa togliendo il controllo dei conflitti), `ATestCalibratesThePaceTest` («Applica» al posto della seduta, nessuna proposta
 senza un posto), `TheTestProposesThePaceTest` (la riga e il foglio).
+
+## 2026-12-26 (11) — Un test o una gara più lenti del record della loro distanza diventano un'osservazione
+
+Il 26/12, dopo il test dei 5 km in 25:12 con il record di 23:12 del 27/09: *«Perché non c'è una nuova osservazione "hai
+peggiorato il tempo sui 5km"»*, poi *«Osservazione ora!!»*. Le «Ultime osservazioni» sono le abitudini che Java conta ogni notte,
+e nessuna guardava i test o i record.
+
+**Ora** (`RecordEvidence`, nella notte di `NightlyJobs`): per ogni distanza dei record (1 km, 5 km, 10 km, mezza, maratona)
+l'ultimo test o l'ultima gara di corsa delle sei settimane con un tempo, contro il record di quella distanza come lo mostra la
+pagina dei record (`HistoryAndRecordsService.runRecords`, letti una volta). Più lento: «Il tuo ultimo test di 5 km è più lento del
+tuo record.» (o «La tua ultima gara…»), con i tempi a parte («25:12 contro il record di 23:12»), come ogni abitudine: niente cifre
+nella frase. Un test più recente che vale il record la toglie la notte dopo. Il confronto è quello della valutazione del 26/12
+(6), ora anche per un tempo senza allenamento (`HistoryAndRecordsService.againstTheRecord` con i record già letti).
+
+**Solo test e gare, di proposito**: un lento sui 5 km è più lento del record per costruzione, e dirlo ogni settimana sarebbe
+rumore. **E si vede la mattina dopo**, come tutte le osservazioni: le scrive la notte.
+
+Prova: `ATestSlowerThanTheRecordIsObservedTest` (rossa togliendo la regola del più recente che vale il record).

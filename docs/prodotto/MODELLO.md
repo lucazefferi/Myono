@@ -1215,7 +1215,8 @@ Java conta dal registro dell'atleta - aderenza per disciplina, tendenza del volu
 cibo, e la prima correlazione fra due tabelle: due corse in giorni consecutivi, poi una zona dolente nel
 check-up (`TrainingAfterEffects`, soglie decise da Claude su delega di Luca il 03/10, DECISIONI (38): 3 ricorrenze in sei mesi, 60%,
 30%; dal 22/10 anche il sonno e i passi medi del telefono e le sedute spostate spesso, soglie proposte da Claude e da
-correggere, DECISIONI 2026-10-22 (2)) - e scrive **tutte** le abitudini che il registro regge, una per chiave, nella lingua dell'atleta
+correggere, DECISIONI 2026-10-22 (2); dal 26/12 l'ultimo test o l'ultima gara di corsa per distanza più lenti del record,
+`RecordEvidence`, DECISIONI 2026-12-26 (11)) - e scrive **tutte** le abitudini che il registro regge, una per chiave, nella lingua dell'atleta
 e senza cifre (`HabitSentences`); quelle che non reggono più spariscono. Il modello non è nella notte.
 Ogni coach legge due blocchi (`AthleteNotes`): «cosa il coach ha capito dai dati» (al più 20, senza
 data) e «cosa l'atleta ha detto» (al più 30, con la data, i giorni e il segno «da ricontrollare» a 56

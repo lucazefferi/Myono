@@ -441,7 +441,49 @@ public class NightlyJobs {
                 .and(safely(athlete, "weigh-ins", () -> weight.evidence(athlete)))
                 .and(safely(athlete, "check-ups", () -> checkIns.evidence(athlete, EVIDENCE_DAYS)))
                 .and(safely(athlete, "food diary", () -> nutrition.evidence(athlete, EVIDENCE_DAYS)))
-                .and(safely(athlete, "phone", () -> phoneEvidenceFor(athlete)));
+                .and(safely(athlete, "phone", () -> phoneEvidenceFor(athlete)))
+                .and(safely(athlete, "records", () -> recordEvidenceFor(athlete)));
+    }
+
+    /** The records and the results of tests and races, for the observations on them; null in the tests built by hand. */
+    private HistoryAndRecordsService records;
+    private app.myono.repository.AthleteResultRepository results;
+    private app.myono.repository.AthleteEventRepository events;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setRecords(HistoryAndRecordsService records, app.myono.repository.AthleteResultRepository results,
+            app.myono.repository.AthleteEventRepository events) {
+        this.records = records;
+        this.results = results;
+        this.events = events;
+    }
+
+    /**
+     * The tests and the races of the last six weeks against the record of their distance ({@link RecordEvidence}, 26/12):
+     * the records read once, then each result with a time and a distance.
+     */
+    private List<HabitFact> recordEvidenceFor(UUID athlete) {
+        if (records == null || results == null || events == null) {
+            return List.of();
+        }
+        ZoneId zone = clock.zoneOf(athlete);
+        LocalDate today = clock.today(athlete);
+        java.util.Map<app.myono.model.RunDistance, HistoryAndRecordsService.Best> best = records.runRecords(athlete, zone);
+        if (best.isEmpty()) {
+            return List.of();
+        }
+        List<RecordEvidence.Timed> timed = new java.util.ArrayList<>();
+        for (app.myono.model.AthleteResult one : results.timedRunsSince(athlete,
+                today.minusDays(RecordEvidence.WINDOW_DAYS - 1L))) {
+            app.myono.model.EventKind kind = one.getEventId() == null ? null : events.findByIdAndUserId(one.getEventId(), athlete)
+                    .map(app.myono.model.AthleteEvent::getKind).orElse(null);
+            if (kind != app.myono.model.EventKind.TEST && kind != app.myono.model.EventKind.RACE) {
+                continue;
+            }
+            HistoryAndRecordsService.againstTheRecord(best, one.getDistanceMetres().doubleValue(), one.getDurationSeconds())
+                    .ifPresent(against -> timed.add(new RecordEvidence.Timed(kind == app.myono.model.EventKind.RACE, against)));
+        }
+        return RecordEvidence.of(timed);
     }
 
     /**
