@@ -92,6 +92,12 @@ Il dettaglio di come la chat rifiuta gli argomenti fuori tema, con i casi di pro
 > sport con le zone, i tratti e l'andamento contro le sedute dello stesso sport, contato in Java; i dolori e gli infortuni
 > aperti. La settimana, le sedute di oggi e domani e l'ultima risposta della chat arrivano come «THE PLAN AROUND IT», solo
 > come ragione per giudicare l'allenamento; niente date segnate, referti o altri riquadri (DECISIONI 2026-12-02 (2)).
+> **[26/12]** **Una corsa su una delle cinque distanze si confronta con il suo record** (1 km, 5 km, 10 km, mezza, maratona):
+> Java prende il record come lo mostra la pagina dei record, sul tempo totale, e scrive nel contesto il record, il giorno,
+> quanti giorni fa e di quanto la corsa è più lenta, o che è il record (`HistoryAndRecordsService.againstTheRecord`,
+> `DashboardCommentService.againstTheRecord`); l'istruzione `AGAINST_THE_RECORD` chiede di dirlo nelle prime righe su un test, una gara o
+> una corsa dura, e al più in una riga su un lento; sta nell'impronta. Prima un test sui 5 km in 25:12 era confrontato con la corsa della domenica e non con il 23:12 di settembre
+> (DECISIONI 2026-12-26 (6)).
 
 > **[19/11]** Il secondo controllo (la chiamata del modello che cerca diete, farmaci e diagnosi) non parte più su ogni commento
 > della home: solo se il testo contiene una parola di salute, farmaci, cibo o sintomi (`CoachTopicPolicy.needsASecondLook`); le

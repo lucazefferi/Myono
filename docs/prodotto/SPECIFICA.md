@@ -1518,6 +1518,10 @@ informativo senza vendor lock-in.
 > valutazione arriva sotto le caselle. **Il voto («Qualità allenamento») non si calcola più** (*«voto non si calcola più»*): era
 > una chiamata automatica al modello per ogni allenamento nuovo. I voti scritti prima restano sugli allenamenti più vecchi
 > (`docs/DECISIONI.md`, 2026-12-02 (1)).
+> **[v4.892] (2026-12-26)** **La valutazione di una corsa su 1 km, 5 km, 10 km, mezza o maratona la confronta con il tuo
+> record su quella distanza**, quello della pagina «Record personali»: dice di quanto sei andato più lento e da quando il record
+> resiste, o che è il tuo nuovo record. *Fino al 26/12 il confronto era solo con le ultime corse* (`docs/DECISIONI.md`,
+> 2026-12-26 (6)).
 > **[v4.676] (2026-12-02)** **La valutazione di un allenamento parla solo di lui, nel merito.** Di una palestra legge le
 > serie fatte e quelle non fatte, il carico contro l'ultima volta e l'andamento di ogni esercizio; di una corsa o di un
 > altro sport tutte le cifre, le zone, i tratti e l'andamento contro le sedute dello stesso sport prima; e cosa

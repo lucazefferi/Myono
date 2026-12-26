@@ -36,7 +36,7 @@ class TenOpenInjuriesAtMostTest {
     private final HistoryAndRecordsService history = new HistoryAndRecordsService(
             mock(ActivityQueryRepository.class), mock(GymRecordRepository.class),
             mock(AthleteRecordRepository.class), injuries, mock(HiddenRecordRepository.class),
-            CatalogLinks.EMPTY_CATALOG, event -> { });
+            CatalogLinks.EMPTY_CATALOG, event -> { }, mock(app.myono.repository.ActivityRepository.class));
     private final UUID athlete = UUID.randomUUID();
     private final LocalDate today = LocalDate.of(2026, 9, 25);
 

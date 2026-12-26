@@ -21,18 +21,45 @@ import java.util.Locale;
  */
 public enum RunDistance {
 
-    ONE_K("1k", 1000),
-    FIVE_K("5k", 5000),
-    TEN_K("10k", 10000),
-    HALF("half", 21097),
-    MARATHON("marathon", 42195);
+    ONE_K("1k", 1000, 990, 1100),
+    FIVE_K("5k", 5000, 4950, 5500),
+    TEN_K("10k", 10000, 9900, 10900),
+    HALF("half", 21097, 20890, 22000),
+    MARATHON("marathon", 42195, 41770, 43500);
 
     private final String id;
     private final int metres;
+    private final int fromMetres;
+    private final int toMetres;
 
-    RunDistance(String id, int metres) {
+    RunDistance(String id, int metres, int fromMetres, int toMetres) {
         this.id = id;
         this.metres = metres;
+        this.fromMetres = fromMetres;
+        this.toMetres = toMetres;
+    }
+
+    /**
+     * The distance a run counts for, with the ranges of the records query ({@code BETWEEN 4950 AND 5500}), or null
+     * (26/12, for the assessment of a run against its record). {@code EveryRunDistanceIsInTheQueryTest} keeps the two in step.
+     */
+    public static RunDistance ofMetres(double metres) {
+        for (RunDistance distance : values()) {
+            if (metres >= distance.fromMetres && metres <= distance.toMetres) {
+                return distance;
+            }
+        }
+        return null;
+    }
+
+    /** The range of the records query, as {@code BETWEEN from AND to}. */
+    public int fromMetres() {
+        return fromMetres;
+    }
+
+    /** The range of the records query, as {@code BETWEEN from AND to}. */
+    public int toMetres() {
+        return toMetres;
     }
 
     /** Come si chiama nella query, nel database e nella chiave del messaggio: {@code 10k}. */

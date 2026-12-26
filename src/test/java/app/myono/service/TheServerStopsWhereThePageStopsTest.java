@@ -154,6 +154,6 @@ class TheServerStopsWhereThePageStopsTest {
             AthleteRecordRepository records) {
         return new HistoryAndRecordsService(mock(app.myono.repository.ActivityQueryRepository.class),
                 mock(app.myono.repository.GymRecordRepository.class), records, injuries,
-                mock(app.myono.repository.HiddenRecordRepository.class), CatalogLinks.EMPTY_CATALOG, event -> { });
+                mock(app.myono.repository.HiddenRecordRepository.class), CatalogLinks.EMPTY_CATALOG, event -> { }, mock(app.myono.repository.ActivityRepository.class));
     }
 }

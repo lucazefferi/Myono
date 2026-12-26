@@ -106,7 +106,9 @@ class ThePromptDecidesItsOwnGenerationTest {
                 + DashboardCommentService.HEADLINE_SECTION + DashboardCommentService.everySubjectRule()
                 + DashboardCommentService.AN_OPEN_SESSION_TODAY + DashboardCommentService.AN_OPEN_SESSION_BEFORE
                 // Il testo che resta tutto il giorno (27/11): l'impronta dei riquadri non porta più la fascia.
-                + AthleteMoment.HOLDS_FOR_THE_DAY);
+                + AthleteMoment.HOLDS_FOR_THE_DAY
+                // Una corsa contro il suo record (26/12): una valutazione scritta prima non diceva il test più lento.
+                + DashboardCommentService.AGAINST_THE_RECORD);
 
         assertThat(read("PROMPT_FINGERPRINT"))
                 .as("l'impronta deve venire dalle istruzioni, altrimenti è di nuovo un numero"

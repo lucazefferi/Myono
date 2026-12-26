@@ -38,7 +38,7 @@ class AnInjuryFromAPainGivesItsSessionsBackTest {
     private final HistoryAndRecordsService history = new HistoryAndRecordsService(
             mock(ActivityQueryRepository.class), mock(GymRecordRepository.class),
             mock(AthleteRecordRepository.class), injuries, mock(HiddenRecordRepository.class),
-            CatalogLinks.EMPTY_CATALOG, published::add);
+            CatalogLinks.EMPTY_CATALOG, published::add, mock(app.myono.repository.ActivityRepository.class));
     private final UUID athlete = UUID.randomUUID();
     private final LocalDate today = LocalDate.of(2026, 11, 4);
 

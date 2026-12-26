@@ -262,6 +262,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-21 (13) — Un pasto detto in chat insieme ad altro: risponde il coach, e sotto il server propone il pasto
 - 2026-12-23 (10) — Un infortunio sta sulla sagoma dove l'ha letto il coach: le costole, la clavicola, la tibia
 - 2026-12-23 (14) — Lo scheletro della settimana senza le schede chieste si richiede una volta: sette sedute full body non finiscono più in «scheda non utilizzabile»
+- 2026-12-26 (6) — La valutazione di una corsa la confronta con il record della sua distanza
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
@@ -65524,3 +65525,25 @@ data non c'è più** (*«Togli la data da racing»*, lo stesso giorno): il nome 
 varianti, e il server non la scrive più nella cartolina. Il lato
 è nella firma del video, quindi cambiarlo rifà il video. `TheRacingCardTest.racingAlignsToTheRight`, rossa senza; guardata sul
 banco in Bento e Vetro, con e senza foto.
+
+## 2026-12-26 (6) — La valutazione di una corsa la confronta con il record della sua distanza
+
+Il 26/12, con il commento di un test sui 5 km in 25:12: *«Ho fatto il test sui 5 km e lui comunque ha memorizzato il mio record
+sui 5 km, dovrebbe vedere che sono calato, dovrebbe dirmelo, che sono andato più lento del mio record di settembre»*. **La causa**:
+la valutazione di un allenamento (`appendTheWorkoutAlone`, dal 02/12) riceve le ultime otto sedute dello stesso sport, e il
+23:12 del 27 settembre non era fra quelle; i record non li riceveva affatto. Il commento confrontava il test con la corsa della
+domenica prima.
+
+**Ora**, per una corsa su una delle cinque distanze dei record (le stesse fasce di metri della query, `RunDistance.ofMetres`),
+Java prende il record della pagina «Record personali» e lo confronta sul tempo totale, la misura di quella pagina
+(`HistoryAndRecordsService.againstTheRecord`): nel contesto vanno il record, il giorno, quanti giorni fa e di quanto la corsa è
+più lenta, in tempo e in percentuale, o che la corsa è il record. L'istruzione (`AGAINST_THE_RECORD`) chiede di pesarlo su cosa doveva
+essere la corsa: su un test, una gara o una corsa dura di quella distanza va detto nelle prime righe, con il perché come possibilità e
+senza colpe, e mai lasciato fuori; su un lento è una riga al più, perché lì più lento del record non è un calo. Sta nell'impronta,
+quindi la valutazione dell'ultimo allenamento si riscrive una volta. Prove: `TheWorkoutIsAssessedOnItsOwnTest.aRunIsHeldAgainstItsRecord`
+(rossa senza il blocco), `ARunIsHeldAgainstItsRecordTest`, e le fasce di Java contro quelle del SQL in
+`EveryRunDistanceIsInTheQueryTest`.
+
+**Cosa resta fuori, di proposito.** Il trail, il cui record non c'è (la query conta solo la corsa); una corsa fuori dalle cinque
+distanze (un 7 km non ha un record con cui confrontarsi); la palestra, che si confronta già esercizio per esercizio con l'ultima
+volta. Un record nascosto dall'atleta non si confronta.

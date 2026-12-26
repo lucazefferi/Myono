@@ -100,8 +100,9 @@ reset, from midnight Rome of 02/12): a new place that decides where a spend coun
   consiglio in testa si riscrive nei suoi momenti** (`DashboardCommentService.loadDue`: check-up, sonno al mattino, 13, 20,
   allenamento, chat), non a ogni fatto mosso: un fatto nuovo nella sua impronta non lo fa riscrivere da solo, aspetta il
   momento dopo.
-  **E la valutazione di un allenamento legge lui e basta** (02/12, `appendTheWorkoutAlone`): le serie, i dati, l'andamento
-  e i dolori aperti; la settimana e il giorno dopo solo come ragione per giudicarlo - *«se avessi speso budget per avere
+  **E la valutazione di un allenamento legge lui e basta** (02/12, `appendTheWorkoutAlone`): le serie, i dati, l'andamento,
+  dal 26/12 una corsa contro il record della sua distanza (`HistoryAndRecordsService.againstTheRecord`, la differenza fatta in
+  Java) e i dolori aperti; la settimana e il giorno dopo solo come ragione per giudicarlo - *«se avessi speso budget per avere
   quella risposta mi incazzerei»*. Un blocco nuovo del contesto condiviso non ci arriva da sé: entra lì solo se parla di
   quell'allenamento.
 - **Ogni tetto è in `docs/prodotto/LIMITI.md`**, con la corsia di ogni funzione: un tetto nuovo, o una funzione nuova

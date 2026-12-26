@@ -41,7 +41,7 @@ class ARecordFromAHandLoggedRunCanBeRemovedTest {
         when(hidden.findByUserId(athlete)).thenReturn(List.of(new HiddenRecord(athlete, RecordArea.RUN, "10k")));
         HistoryAndRecordsService records = new HistoryAndRecordsService(activities,
                 mock(GymRecordRepository.class), mock(AthleteRecordRepository.class),
-                mock(AthleteInjuryRepository.class), hidden, CatalogLinks.EMPTY_CATALOG, event -> { });
+                mock(AthleteInjuryRepository.class), hidden, CatalogLinks.EMPTY_CATALOG, event -> { }, mock(app.myono.repository.ActivityRepository.class));
 
         assertThat(records.records(athlete, ZoneId.of("Europe/Rome")).get(RecordArea.RUN)).isNull();
     }

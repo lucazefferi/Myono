@@ -747,6 +747,18 @@ public class DashboardCommentService {
     static final String TALK_ABOUT_WHAT_WAS_RUN = " km they ran, and do NOT describe the session with the plan's"
             + " figures or its split as if that were what happened";
 
+    /**
+     * What to do with a run against its record (26/12, a 5 km test in 25:12 judged against last Sunday and not against the
+     * 23:12 of September: «dovrebbe vedere che sono calato, dovrebbe dirmelo»). In the fingerprint, so the assessments
+     * written without it are written again.
+     */
+    static final String AGAINST_THE_RECORD = "- Weigh it against what the run was meant to be. A new record is the news."
+            + " On a test, a race or a hard effort on that distance the comparison is part of the assessment, not an aside:"
+            + " say it in the first lines, in plain words - how much slower and since when the record stands - then read"
+            + " why from what you have (the plan of the day, the heart, how the run went), as a possibility and without"
+            + " blaming them; never leave it out. On an easy or steady run, slower than the record is not a drop: one line"
+            + " at most.\n";
+
     /** Una seduta del programma ancora aperta, oggi: da fare, non mancata. */
     static final String AN_OPEN_SESSION_TODAY = "- A session still open late in their day is not a failure yet. Mention it"
             + " only as something still to do, never as something missed.\n";
@@ -1017,7 +1029,9 @@ public class DashboardCommentService {
                     // loro le due frasi sulla seduta rimasta aperta, oggi o il giorno dell'ultima seduta.
                     + HEADLINE_SECTION + everySubjectRule() + AN_OPEN_SESSION_TODAY + AN_OPEN_SESSION_BEFORE
                     // Il testo che resta tutto il giorno (27/11): un commento scritto prima diceva «stamattina» fino a sera.
-                    + AthleteMoment.HOLDS_FOR_THE_DAY);
+                    + AthleteMoment.HOLDS_FOR_THE_DAY
+                    // A run against its record (26/12): an assessment written before it did not say the test was slower.
+                    + AGAINST_THE_RECORD);
 
     /**
      * I fatti che entrano nell'impronta di ogni riquadro: il riepilogo, le sedute datate, le note, gli
@@ -1420,6 +1434,14 @@ public class DashboardCommentService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     void setOpenPlans(OpenPlans openPlans) {
         this.openPlans = openPlans;
+    }
+
+    /** The records (26/12), for the assessment of a run against its record; null in the tests that build the service by hand. */
+    private HistoryAndRecordsService records;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setRecords(HistoryAndRecordsService records) {
+        this.records = records;
     }
 
     /** I referti medici (20/11), per il consiglio di «Oggi»; nullo nelle prove che costruiscono il servizio a mano. */
@@ -3659,7 +3681,8 @@ public class DashboardCommentService {
      * come le legge il commento di fine seduta ({@link WorkoutSessionService#whatWasDone}); per gli altri sport le zone del
      * cuore, la forma della corsa, i tratti e la prima metà contro la seconda come li ha la chat ({@link WorkoutStretches}:
      * <i>«per qualsiasi altro sport deve analizzare tutti i dati e i grafici che ha, tutti, il più possibile»</i>) - il
-     * programma di quel giorno, le ultime sedute dello stesso sport per confrontarla, i dolori e gli infortuni aperti; e la
+     * programma di quel giorno, dal 26/12 il record della stessa distanza per una corsa ({@link #againstTheRecord}), le ultime
+     * sedute dello stesso sport per confrontarla, i dolori e gli infortuni aperti; e la
      * settimana, le sedute di oggi e domani e l'ultima risposta della chat, solo come ragione per giudicarlo (<i>«con le
      * ripetute previste domani hai fatto bene ad accettare il consiglio di abbassare i carichi»</i>). Il resto - le date
      * segnate, i referti, gli altri riquadri - lo dice il consiglio in testa.
@@ -3699,6 +3722,10 @@ public class DashboardCommentService {
             }
         }
         appendAgainstThePlan(text, userId, day, today);
+        if (records != null) {
+            records.againstTheRecord(userId, zone, workout.id())
+                    .ifPresent(against -> text.append(againstTheRecord(against, today)));
+        }
         List<ActivitySummary> alike = recent.stream().skip(1)
                 .filter(earlier -> java.util.Objects.equals(earlier.sportType(), workout.sportType()))
                 .limit(EARLIER_ALIKE).toList();
@@ -3726,6 +3753,39 @@ public class DashboardCommentService {
         if (chats != null) {
             appendTodaysChat(text, userId, today, zone);
         }
+    }
+
+    /**
+     * A run against the record on its distance, with the numbers done in Java (26/12): the record and its day, how long ago,
+     * and by how much this run is slower, or that it is the record. The model reads the difference, it does not make it.
+     */
+    static String againstTheRecord(HistoryAndRecordsService.AgainstTheRecord against, LocalDate today) {
+        String distance = switch (against.distance()) {
+            case ONE_K -> "1 km";
+            case FIVE_K -> "5 km";
+            case TEN_K -> "10 km";
+            case HALF -> "half marathon";
+            case MARATHON -> "marathon";
+        };
+        StringBuilder text = new StringBuilder("\nTHIS RUN AGAINST THEIR RECORD ON ").append(distance.toUpperCase(Locale.ROOT))
+                .append(" (computed by the app on total time, as their records page shows it):\n");
+        String time = Durations.asWritten(against.seconds());
+        if (against.isTheRecord()) {
+            text.append("- This run, ").append(time).append(", is their record on ").append(distance).append(".\n");
+        } else {
+            long ago = against.recordOn() == null ? -1
+                    : java.time.temporal.ChronoUnit.DAYS.between(against.recordOn(), today);
+            int slower = against.seconds() - against.recordSeconds();
+            text.append("- Their record: ").append(Durations.asWritten(against.recordSeconds()));
+            if (against.recordOn() != null) {
+                text.append(", set on ").append(against.recordOn()).append(" (").append(ago).append(" days ago)");
+            }
+            text.append(". This run: ").append(time).append(", ").append(Durations.asWritten(slower))
+                    .append(" slower than the record (")
+                    .append(String.format(Locale.ROOT, "%.1f", 100.0 * slower / against.recordSeconds()))
+                    .append("% slower).\n");
+        }
+        return text.append(AGAINST_THE_RECORD).toString();
     }
 
     /**
