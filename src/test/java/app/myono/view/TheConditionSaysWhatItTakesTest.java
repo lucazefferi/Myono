@@ -64,14 +64,14 @@ class TheConditionSaysWhatItTakesTest {
     @DisplayName("il foglio della condizione è il mock: sagoma, pallini, onda e quattro tessere, senza numeri (21/12)")
     void theSheetIsTheMock() {
         app.myono.dto.WorkoutCost yesterday = new app.myono.dto.WorkoutCost(java.util.UUID.randomUUID(),
-                java.time.LocalDate.now(ROME).minusDays(1).atTime(12, 0).atZone(ROME).toInstant(), 60,
+                java.time.LocalDate.now(ROME).minusDays(1).atTime(12, 0).atZone(ROME).toInstant(), 45,
                 app.myono.dto.WorkoutCost.Basis.EFFORT)
                 .named("Ripetute", "running");
 
         String sheet = sheet(new ConditionToday(List.of(Reason.SLEEP_UNDER_6), Set.of(Source.CHECK_UP)), List.of(yesterday));
 
         assertThat(sheet).as("la sagoma della corsa").contains("condition-workout-ico");
-        assertThat(sheet.split("<i class=\"is-on\"", -1)).as("molto: tre pallini accesi").hasSize(4);
+        assertThat(sheet.split("<i class=\"is-on\"", -1)).as("molto: quattro pallini accesi su cinque").hasSize(5);
         assertThat(sheet).as("il recupero è la barra a onda").containsPattern("class=\"macro-fill fill-\\d+\"");
         assertThat(sheet).as("il giorno è quello di oggi, non la condizione che si chiamava come lui").contains("Ieri");
         assertThat(sheet).contains("Molto");
