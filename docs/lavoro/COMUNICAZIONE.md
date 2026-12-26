@@ -16,6 +16,8 @@ Le regole valgono per ogni contenuto:
   Fino ad allora i testi dicevano **[nome]**, e i copioni qui sotto lo dicono ancora.
 - **Le anteprime dei video sono leggere e gratuite** (Davide, 25 e 26/12): bassa definizione, voce, musica ed effetti fatti da noi.
   ElevenLabs si usa solo per doppiare la versione definitiva, quando Davide dice «massima qualità».
+  **Anche dopo il doppiaggio si manda prima la versione leggera** (pochi MB, si apre in chat), poi quella piena: il 26/12 «Secco» era
+  arrivato solo da 83 MB, e Davide: *«non me l'hai mandata!»*.
 - **Un carosello nuovo parte da quello del lancio** ([`carosello-lancio/`](carosello-lancio/README.md), 09/11): le 16 slide
   approvate, i titoli che fanno una storia sola e le regole del disegno.
 
@@ -98,6 +100,8 @@ griglia resta fissa.
 > Quale errore fai tu? Scrivi 1, 2 o 3.
 >
 > #palestra #ipertrofia #massamuscolare #allenamento
+
+**I sorgenti** (le scene 3D, le letture della voce, gli effetti, come si rifà) sono in [`video-secco/`](video-secco/README.md).
 
 **Come si chiude.** Davide lo riascolta con l'audio acceso e lo pubblica.
 
