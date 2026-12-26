@@ -16668,31 +16668,9 @@ button.plan-create-remove-exercise.badge-delete {
 .story-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .story-title { margin: 0; font-size: 18px; }
 
-/* I numeri anche in testo, non solo dentro i pixel: un lettore di schermo non puo' leggere una
-   tela, e una figura con le cifre disegnate dentro e nient'altro attorno non dice niente a chi non
-   la vede. Serve anche a story.js, che li legge da qui invece di conoscerli. */
-.story-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.story-facts li { display: flex; align-items: baseline; gap: 4px; }
-.story-fact-label {
-  font-family: var(--cond);
-  font-size: 11.5px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: var(--mut2);
-}
-.story-fact-value { font-weight: 400; }
-
-/* Il palco: la cornice, e sopra di lei la colonna dei comandi e i vassoi (23/11). Fratelli della cornice e non figli: il dito
-   che trascina le scritte e il tocco che cambia la maschera sono ascoltati dalla cornice, e un tocco su un'icona non deve
-   arrivarci. */
-.story-stage { position: relative; margin: 16px 0; }
+/* The stage: the postcard, smaller since 26/12 so that the tabs and their panel sit under it on the phone's screen (the mock
+   with the tabs, «Mock ok»): as wide as the height the screen leaves, never under 176. */
+.story-stage { position: relative; width: min(100%, max(176px, calc((100dvh - 424px) * 9 / 16))); margin: 16px auto; }
 .story-frame { position: relative; isolation: isolate; cursor: pointer; overflow: hidden; border-radius: 14px; }
 /* Il segno del tocco: una mano bianca per lato, quella di sinistra specchiata, e la frase una volta sola in mezzo. Sotto al
    «+» del vuoto e non alla sua altezza, o la frase gli finisce sopra. Non prende il dito: il tocco lo ascolta la cornice
@@ -16722,23 +16700,23 @@ button.plan-create-remove-exercise.badge-delete {
 .story-frame.has-one-mask .story-hint { justify-content: center; }
 .story-frame.has-one-mask .story-hint-hand, .story-frame.has-one-mask .story-hint-tap { display: none; }
 .story-frame.has-one-mask .story-hint-drag { margin-top: 0; }
-/* Over the workout's card it covered a label (22/12): with a card it stands above it, in the free part of the photo. */
-.story-stage:has([data-story-cycle="story-layout"][data-now="carta"]) .story-hint { top: 26%; }
-/* Il nome dell'allenamento: un rettangolo smussato con il solo bordo, bianco (Luca, 01/10: «solo un bordo bianco, interno
-   trasparente, testo e placeholder in bianco»; era una pillola bianca piena). Dal 23/11 sta nel suo vassoio, sul velo scuro
-   sopra la foto: bianco in ogni tavolozza.
-   Con la classe del foglio davanti: `input[type="text"]` pesa 0-1-1 e una classe sola perdeva. */
+/* Over the workout's card it covered a label (22/12): with a card it stands above it, in the free part of the photo. The
+   class is story.js's (disegna). */
+.story-frame.is-card .story-hint { top: 26%; }
+/* The workout's name: a rounded box with only its border (Luca, 01/10: «solo un bordo bianco, interno trasparente»). Since
+   26/12 it is in the «Testo» tab, on the sheet and not on the photo: the page's ink, so it reads in the light theme too.
+   With the sheet's class in front: `input[type="text"]` weighs 0-1-1 and a single class lost. */
 .story-dialog input.story-name {
   display: block;
   width: 100%;
   margin: 0;
-  border: 1.5px solid rgba(255, 255, 255, .7);
+  border: 1.5px solid color-mix(in srgb, var(--ink) 70%, transparent);
   border-radius: 13px;
   background: transparent;
-  color: #fff;
+  color: var(--ink);
   text-align: center;
 }
-.story-dialog input.story-name::placeholder { color: rgba(255, 255, 255, .6); }
+.story-dialog input.story-name::placeholder { color: color-mix(in srgb, var(--ink) 60%, transparent); }
 .story-canvas {
   display: block;
   width: 100%;
@@ -16837,9 +16815,9 @@ button.plan-create-remove-exercise.badge-delete {
 .story-trash .ico { display: block; width: 20px; height: 20px; }
 .story-frame.is-dragging .story-trash { opacity: 1; translate: 0 0; scale: 1; }
 .story-trash.is-hot { background: var(--danger); border-color: var(--danger); scale: 1.28; }
-.story-frame.is-dragging .story-hint, .story-frame.has-touched .story-hint, .story-frame.has-tray-open .story-hint { opacity: 0; }
-/* I «Rimetti», nel vassoio della freccia: una riga al centro che va a capo. */
-.story-trashed { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.story-frame.is-dragging .story-hint, .story-frame.has-touched .story-hint { opacity: 0; }
+/* The «Rimetti», under the panels (26/12): a centred row that wraps. */
+.story-trashed { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
 .story-trashed .btn { width: auto; }
 @media (prefers-reduced-motion: reduce) {
   .story-layer, .story-shade, .story-trash, .story-guide { transition: none; }
@@ -16870,13 +16848,20 @@ button.plan-create-remove-exercise.badge-delete {
   pointer-events: none;
 }
 .story-empty-text {
+  padding: 0 16px;
   font-family: var(--cond);
   font-size: 13px;
   letter-spacing: 1.6px;
+  text-align: center;
+  text-wrap: balance;
   text-transform: uppercase;
   color: #fff;
   text-shadow: 0 2px 10px rgba(0, 0, 0, .8);
 }
+/* With the workout's card and no photo the «+» fell on the card: the words and the «+» go to the free top of the postcard, and
+   the hint waits for the photo, or it fell on the «+» (26/12, with the smaller preview). The classes are story.js's (disegna). */
+.story-frame.is-card.is-empty .story-empty { justify-content: flex-start; padding-top: 16%; }
+.story-frame.is-card.is-empty .story-hint { display: none; }
 /* Una <label> che fa il mestiere di un bottone: azzera il margine e il maiuscoletto della regola
    globale delle etichette, che altrimenti la fa alta e tutta in maiuscolo. */
 .story-plus {
@@ -16972,141 +16957,78 @@ button.plan-create-remove-exercise.badge-delete {
 .story-logo-ink-neon { background: linear-gradient(90deg, #39ff14, #2d7bff); }
 .story-logo-ink-tiffany { background: linear-gradient(90deg, #14c8bf, #ff8a7a); }
 
-/* ---------- i comandi a destra e i vassoi (23/11) ----------
+/* ---------- the editor under the postcard (26/12) ----------
 
-   Luca, con una schermata di Instagram: «con icone dei comandi a destra e non più nella card richiudibile». Icone bianche
-   senza faccia, con un'ombra sotto perche' una foto chiara non le spenga, come nelle storie; il tocco e' il quadrato da 44.
-   L'antenato nel selettore toglie la faccia metallica che button[class] da' a ogni bottone, anche alla pressione (pesano
-   uguale, e vince questa che viene dopo). La colonna non prende il dito: solo le icone, il resto resta della cartolina. */
-.story-rail {
-  position: absolute;
-  top: 12%;
-  right: 4px;
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  pointer-events: none;
-}
-.story-rail button.story-tool,
-.story-rail button.story-tool:active {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 12px;
-  background: none;
-  box-shadow: none;
-  color: #fff;
-  font-family: var(--sans);
-  font-size: 21px;
-  font-weight: 400;
-  letter-spacing: -.5px;
-  text-transform: none;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .65));
-  pointer-events: auto;
-}
-/* Il vassoio aperto: l'icona su un velo chiaro, come la scelta accesa nelle storie. */
-.story-rail button.story-tool[aria-expanded="true"] { background: rgba(255, 255, 255, .18); }
-.story-rail button.story-tool:disabled { opacity: .4; cursor: default; }
-.story-tool-glyph { display: block; width: 24px; height: 24px; }
-/* Le icone che girano fra le scelte: si vede quella accesa (data-now, da story.js). */
-.story-tool[data-now] > .story-tool-glyph { display: none; }
-.story-tool[data-now="orizzontali"] > [data-when="orizzontali"],
-.story-tool[data-now="verticali"] > [data-when="verticali"],
-.story-tool[data-now="carta"] > [data-when="carta"],
-.story-tool[data-now="minimale"] > [data-when="minimale"],
-.story-tool[data-now="colori"] > [data-when="colori"],
-.story-tool[data-now="bn"] > [data-when="bn"],
-.story-tool[data-now="sinistra"] > [data-when="sinistra"],
-.story-tool[data-now="centro"] > [data-when="centro"],
-.story-tool[data-now="destra"] > [data-when="destra"],
-.story-tool[data-now="nessuna"] > [data-when="nessuna"],
-.story-tool[data-now="doppia"] > [data-when="doppia"],
-.story-tool[data-now="fronte"] > [data-when="fronte"],
-.story-tool[data-now="retro"] > [data-when="retro"] { display: block; }
-/* Il colore del logo: la ruota dei colori, il segno che le storie usano per «colore». */
-.story-tool-wheel {
-  display: block;
-  width: 22px;
-  height: 22px;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: conic-gradient(#ff2d8a, #ffb23f, #c8ff3a, #3bf5c8, #2d7bff, #b04bff, #ff2d8a);
-}
-
-/* Il vassoio: in fondo alla cartolina, sopra la foto, su un velo scuro che copre le scritte sotto (trasparente, le cifre si
-   leggevano in mezzo alle pastiglie); le scelte al centro, chiare. */
-.story-tray {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 3;
+   Luca: «ridisegna anche meglio la sezione di creazione della card perché è molto confusionaria»; the mock with the tabs,
+   «Mock ok». The column of icons and the trays over the photo are gone: five tabs, an icon over a word, and one panel at a
+   time. The ancestor in the selector takes away the face that button[class] gives every button, pressed too. */
+.story-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+.story-editor .story-tabs button.story-tab,
+.story-editor .story-tabs button.story-tab:active {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 24px 16px 16px;
-  border-radius: 0 0 14px 14px;
-  background: linear-gradient(rgba(0, 0, 0, .4), rgba(0, 0, 0, .84) 24px);
-  color: #fff;
+  justify-content: center;
+  gap: 4px;
+  height: 56px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--r-button);
+  background: none;
+  box-shadow: none;
+  color: var(--mut);
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
 }
-/* Il vassoio del nome mentre si scrive (23/11): fisso, a tutta larghezza, appoggiato sulla tastiera. Il «top» lo scrive
-   story.js (sopraLaTastiera) dalla vista visibile; senza tastiera, in fondo allo schermo. */
-.story-dialog.is-naming .story-tray[data-story-tray="titolo"] {
-  position: fixed;
-  top: auto;
-  bottom: auto;
-  z-index: 10;
-  padding: 16px;
-  border-radius: 0;
-  /* Pieno: velato, le cifre della cartolina sotto trasparivano dietro il campo. */
-  background: #07080d;
+.story-tab-glyph { display: block; width: 20px; height: 20px; }
+.story-editor .story-tabs button.story-tab.is-on { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); }
+/* A floor, so that a short panel does not pull «Salva» up under the finger when the tab changes. */
+.story-panel { min-height: 160px; padding-top: 16px; }
+.story-panel .story-legend { width: 100%; margin: 0 0 8px; }
+.story-panel label.story-name-label { display: block; }
+.story-panel > .story-pick { display: flex; width: 100%; margin: 0; }
+.story-panel > .story-pick + .story-masks, .story-dialog input.story-name + .story-masks { margin-top: 16px; }
+/* The choices: equal columns in one row, 40 high, the word under its sign; the card's four looks and the four figures in two
+   by two. The written exception to the 128-point columns of the choice pills (src/main/resources/CLAUDE.md): here the
+   postcard has to stay in view above them. */
+.story-panel .story-masks:not(.story-swatches) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
+.story-panel .story-masks.story-two { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.story-panel .story-masks:not(.story-swatches) .story-mask {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 4px;
+  border-radius: var(--r-button);
+  text-align: center;
 }
-.story-tray .story-masks { justify-content: center; }
-.story-tray .story-masks + .story-masks { margin-top: 0; }
-.story-tray .story-legend { width: 100%; margin-bottom: 4px; text-align: center; color: rgba(255, 255, 255, .82); }
-.story-tray .story-mask {
-  border-color: rgba(255, 255, 255, .28);
-  background: rgba(255, 255, 255, .12);
-  color: #fff;
+.story-panel .story-masks:not(.story-swatches) .story-mask > span:last-child {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.story-tray .story-mask:has(input:checked) { border-color: #fff; background: #fff; color: #111; }
-.story-tray .story-ink-swatch { border-color: rgba(255, 255, 255, .5); }
-/* Sulla pastiglia accesa, bianca, il campione chiaro sparirebbe: il suo filo diventa scuro. */
-.story-tray .story-mask:has(input:checked) .story-ink-swatch { border-color: rgba(0, 0, 0, .35); }
-/* The colours: two rows of circles, one tint each, the chosen one ringed in white (19/12). */
-.story-tray[data-look="racing"] [data-for="bn"],
-.story-tray[data-look="bn"] [data-for="racing"] { display: none; }
-.story-tray .story-swatches { flex-wrap: nowrap; gap: 4px; }
-.story-tray .story-swatches .story-mask,
-.story-tray .story-swatches .story-mask:has(input:checked) { padding: 4px; border: 2px solid transparent; background: none; }
-.story-tray .story-swatches .story-mask:has(input:checked) { border-color: #fff; }
-.story-tray .story-swatches .story-ink-swatch { width: 20px; height: 20px; border-color: rgba(255, 255, 255, .5); }
-/* A tray never covers the information (19/12, Luca: «copre tutta la card e non si vede cosa applica le modifiche»): with the
-   information in the lower half it opens at the top, under the logo (story.js, trayPlace). */
-.story-tray.is-top {
-  top: 12%;
-  bottom: auto;
-  padding: 16px 16px 24px;
-  border-radius: 0;
-  background: linear-gradient(rgba(0, 0, 0, .84) calc(100% - 24px), rgba(0, 0, 0, .4));
-}
+/* The colours: one row of circles spread across, the chosen one ringed (19/12, «solo cerchi con colore dentro»). */
+.story-panel .story-swatches { flex-wrap: nowrap; justify-content: space-between; gap: 0; }
+.story-panel .story-swatches .story-mask,
+.story-panel .story-swatches .story-mask:has(input:checked) { padding: 4px; border: 2px solid transparent; background: none; }
+.story-panel .story-swatches .story-mask:has(input:checked) { border-color: var(--accent-ink); }
+.story-panel .story-swatches .story-ink-swatch { width: 24px; height: 24px; }
+/* Under the card's look only its own choices (story.js, cardsShowTheLook). */
+.story-panel[data-look="racing"] [data-for="bn"],
+.story-panel[data-look="bn"] [data-for="racing"] { display: none; }
 
 /* Sotto la cartolina, «Salva l'immagine» e «Condividi» affiancati e larghi uguali (21/11, il carosello); uno solo prende la riga. */
 .story-out { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 16px; }
 .story-out:has(> [data-story-share][hidden]) > [data-story-save] { grid-column: 1 / -1; }
-.story-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.story-actions .btn { flex: 1 1 auto; }
 /* Il selettore di file e' una <label> travestita da bottone: il campo vero e' nascosto, perche'
    "Scegli file / Nessun file selezionato" non e' ne' tradotto ne' della stessa famiglia del resto. */
 .story-pick { display: inline-flex; align-items: center; justify-content: center; text-align: center; }
-/* E una <label>: senza, prende il margine di ogni etichetta dei moduli, e sotto i due bottoni c'era il doppio d'aria (21/11). */
-.story-actions > .story-pick { margin: 0; }
 .story-note { margin: 8px 0 0; font-size: 12px; }
 
 /* ---------- perché questa scheda ----------
