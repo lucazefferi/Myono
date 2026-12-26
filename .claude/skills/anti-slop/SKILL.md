@@ -1,6 +1,6 @@
 ---
 name: anti-slop
-description: Il controllo «anti AI-slop» di un mock o di un'interfaccia prima di mostrarla - i dieci segni dell'aspetto «fatto dall'IA» da cercare, le regole di chi rifinisce (un accento, numeri veri, foto vere, una cosa da fare per schermata) lette con le regole di Myono, e cosa della mappa non si usa qui. Da usare prima di ogni mock, redesign o pagina nuova (anche landing e pitch), insieme a controllo-ui.
+description: Il controllo «anti AI-slop» di un mock o di un'interfaccia prima di mostrarla - i dieci segni dell'aspetto «fatto dall'IA» da cercare, le regole di chi rifinisce (un accento, numeri veri, foto vere, una cosa da fare per schermata) lette con le regole di Myono, i siti dove guardare prima di disegnare, e cosa della mappa non si usa qui. Da usare prima di ogni mock, redesign o pagina nuova (anche landing e pitch), insieme a controllo-ui.
 ---
 
 # Niente «AI slop»: il controllo prima di mostrare un mock
@@ -60,6 +60,21 @@ coincidono **vince la regola nostra**, ed è scritto accanto.
 - il testo passa il contrasto;
 - un solo passo successivo chiaro, e i dati del giorno in vista;
 - nei due stili.
+
+## Dove guardare prima di disegnare
+
+Cinque siti mandati il 26/12 (*«Installale e memorizzale»*, da un post «If you design with AI, this is all you need»). Sono
+siti da guardare, non pacchetti: non si installa niente. **Dalla sessione nel cloud non si aprono** (la rete li rifiuta, e
+nemmeno l'agente web li raggiunge): li guarda chi disegna da un browser, o una sessione a cui Luca apre l'indirizzo. Si
+guardano per l'idea, poi si rifà con le nostre regole: niente si copia, e quello che contraddice questa pagina non entra.
+
+| Sito | Cos'è (dal post) | A cosa serve da noi |
+|---|---|---|
+| `land-book.com` | raccolta di landing page | la landing e le pagine pubbliche (`lp-*`) |
+| `recent.design` | galleria di design web | la landing e le pagine pubbliche |
+| `landdding.com` | raccolta di landing page | la landing e le pagine pubbliche |
+| `60fps.design` | animazioni di interfacce per il telefono | un'animazione nuova dell'app: si prende il gesto, e si scrive con le tre durate e le due curve di `:root` (`src/main/resources/static/CLAUDE.md`) |
+| `sceneai.art` | raccolta di prompt per immagini generate | **non per l'app**: le foto sono vere (skill `foto-carta`), e un'immagine generata per riempire uno schermo è già stata bocciata (15/12). Al più, un'idea di inquadratura da rifare con una foto vera |
 
 ## Cosa della mappa non si usa qui
 
