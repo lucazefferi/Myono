@@ -221,12 +221,13 @@
         <!--/* Circles only, like the colours (19/12, Luca: «Anche qua solo cerchi con colori»). */-->
         <fieldset class="story-masks story-swatches" data-for="racing">
             <legend class="story-legend" th:text="#{story.cards.palette}">Racing colours</legend>
-            <th:block th:each="palette : ${ {'mia', 'pink', 'atomic', 'chrome', 'neon', 'tiffany'} }">
+            <!--/* The five palettes, the athlete's own checked (26/12: «ci sono due colori uguali», «I miei» was always one of them). */-->
+            <th:block th:each="palette : ${ {'pink', 'atomic', 'chrome', 'neon', 'tiffany'} }">
                 <label class="story-mask">
                     <input type="radio" name="story-card-palette" data-story-card-palette
-                           th:value="${palette}" th:checked="${palette == 'mia'}">
+                           th:value="${palette}" th:checked="${palette == (accent ?: 'pink')}">
                     <span th:class="'story-ink-swatch story-logo-ink-' + ${palette}" aria-hidden="true"></span>
-                    <span class="sr-only" th:text="${palette == 'mia'} ? #{story.card.palette.mine} : #{'story.logoInk.' + ${palette}}">Mine</span>
+                    <span class="sr-only" th:text="#{'story.logoInk.' + ${palette}}">Pink</span>
                 </label>
             </th:block>
         </fieldset>

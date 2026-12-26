@@ -174,12 +174,44 @@ class SharingAWorkoutTest {
         // informazioni in riga anziché tabella 2x2»): the tray, the big figure marked, the shares of the muscles.
         // And (18/12) the coloured card's palettes, the black-and-white cards black or white, the figures in colour or not,
         // «Minimale», and the photo in black and white.
-        for (String look : List.of("racing", "editoriale", "biglietto", "tecnica", "griglia", "riga", "mia", "neon", "tiffany",
+        for (String look : List.of("racing", "editoriale", "biglietto", "tecnica", "griglia", "riga", "pink", "neon", "tiffany",
                 "nero", "bianco", "colori", "bn", "minimale")) {
             assertThat(sheet).contains("value=\"" + look + "\"");
         }
         assertThat(face).contains("metric metric-volume").contains("data-face-muscles").contains("data-percent=\"100\"");
         assertThat(render()).doesNotContain("value=\"carta\"").doesNotContain("data-story-face");
+    }
+
+    @Test
+    @DisplayName("la tavolozza della carta Racing ha le cinque dell'app, una volta ciascuna, e parte da quella dell'atleta")
+    void theRacingPalettesHaveNoTwin() {
+        java.util.Map<String, Object> model = new java.util.HashMap<>();
+        java.time.ZoneId rome = java.time.ZoneId.of("Europe/Rome");
+        java.time.LocalDate day = java.time.LocalDate.of(2026, 12, 26);
+        app.myono.dto.ActivitySummary run = new app.myono.dto.ActivitySummary(java.util.UUID.randomUUID(),
+                day.atTime(9, 0).atZone(rome).toInstant(), "RUNNING", "Corsa", 1512, null, null, null, null, null, null,
+                null, 380, "IN_APP", java.util.UUID.randomUUID(), null, null, null, null, "HEALTH_CONNECT", "garmin");
+        model.put("card", new StoryCard(List.of(new StoryCard.Stat("Durata", "25:12")), false));
+        model.put("block", new app.myono.dto.LastSessionCard(run, null, null, null, 300, null));
+        model.put("when", new AvailableInTheAppTest.Clock(rome));
+        model.put("today", day);
+        model.put("accent", "atomic");
+        String sheet = TemplatePages.view("fragments/story :: sheet", model);
+        java.util.regex.Matcher radio = java.util.regex.Pattern
+                .compile("<input[^>]*name=\"story-card-palette\"[^>]*>").matcher(sheet);
+        List<String> values = new java.util.ArrayList<>();
+        String checked = null;
+        while (radio.find()) {
+            java.util.regex.Matcher value = java.util.regex.Pattern.compile("value=\"([a-z]+)\"").matcher(radio.group());
+            assertThat(value.find()).isTrue();
+            values.add(value.group(1));
+            if (radio.group().contains("checked")) {
+                checked = value.group(1);
+            }
+        }
+        assertThat(values).containsExactlyInAnyOrder(java.util.Arrays.stream(app.myono.model.Accent.values())
+                .map(app.myono.model.Accent::id).toArray(String[]::new));
+        assertThat(checked).isEqualTo("atomic");
     }
 
     @Test

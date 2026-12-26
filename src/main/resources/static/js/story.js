@@ -237,8 +237,8 @@
   /* Which card (the Racing one, or a black-and-white one) and the figures of the latter in a grid or a row. */
   var cardLook = "racing";
   var cardFigures = "griglia";
-  /* The Racing card's palette («mia» is the athlete's), the black-and-white cards' face, and the figures in colour or not. */
-  var cardPalette = "mia";
+  /* The Racing card's palette (the athlete's is checked), the black-and-white cards' face, and the figures in colour or not. */
+  var cardPalette = "pink";
   var cardInk = "nero";
   var figureTone = "colori";
   var CARD_K = 2.4;
@@ -458,7 +458,7 @@
     cardsTrayShowsTheLook();
     var figuresIn = sheet.querySelector("[data-story-card-figures]:checked");
     cardFigures = figuresIn ? figuresIn.value : "griglia";
-    [["story-card-palette", "mia"], ["story-card-ink", "nero"], ["story-card-tone", "colori"]].forEach(function (pair) {
+    [["story-card-palette", "pink"], ["story-card-ink", "nero"], ["story-card-tone", "colori"]].forEach(function (pair) {
       var on = sheet.querySelector("input[name=\"" + pair[0] + "\"]:checked");
       var value = on ? on.value : pair[1];
       if (pair[0] === "story-card-palette") { cardPalette = value; }
@@ -483,16 +483,7 @@
           figureTone = input.value;
         }
         cardsTrayShowsTheLook();
-        // Choosing a card shows it: «Le informazioni» goes to the card, and its icon says so.
-        var asCard = sheet.querySelector("[data-story-layout][value=\"carta\"]");
-        if (asCard && !asCard.checked) {
-          asCard.checked = true;
-          disposizione = "carta";
-          var cycle = sheet.querySelector("[data-story-cycle=\"story-layout\"]");
-          if (cycle) {
-            cycle.dataset.now = "carta";
-          }
-        }
+        showTheCard();
         numbersBack();
         disegna();
       });
@@ -855,10 +846,9 @@
     });
   }
 
-  /* The colour of the Racing card's icon, line and bars: the chosen palette's accent, or the athlete's own, read from the page. */
+  /* The colour of the Racing card's icon, line and bars: the chosen palette's accent. */
   function cardAccent() {
-    var css = getComputedStyle(document.documentElement);
-    return CARD_ACCENTS[cardPalette] || css.getPropertyValue("--accent-text").trim() || CARD_ACCENTS.pink;
+    return CARD_ACCENTS[cardPalette] || CARD_ACCENTS.pink;
   }
 
   function faceReady() {
@@ -1013,8 +1003,9 @@
    * The Racing card (22/12, Luca: «Racing, al posto della carta App», «Anche le corsa e altri sport»), without a box, straight on
    * the photo: the sport, the figure that counts large, the others in a row, and at the foot the muscles that worked
    * most or, without them, the heart line with its average. Icon, bars and line in the palette's colour. In canvas pixels.
-   * Aligned to the right (26/12: «variante allineata a dx con attività e km a dx e sotto uguale»), the sport and the big figure
-   * move to the right edge; the row and the foot stay as they are. Left and centre draw it to the left. No day since 26/12
+   * Aligned to the right (26/12: «variante allineata a dx con attività e km a dx e sotto uguale»), the sport, the big figure, each
+   * column of the row and the heart's average end on the right edge («i dati non sono allineati tutti»); the heart line still
+   * runs left to right. Left and centre draw it to the left. No day since 26/12
    * («Togli la data da racing»).
    */
   /** The height of the Racing card's heart line, in canvas pixels: 80 until 26/12, when it read as a straight line. */
@@ -1055,11 +1046,12 @@
       numberWithUnit(hero.value, right ? x + w : x - 4, top + 240, 240, w, white, white, 800, RACING, right);
       top += 248;
     }
-    ctx.textAlign = "left";
     row.forEach(function (figure, i) {
-      var cx = x + i * w / 3;
+      var cx = right ? x + (i + 1) * w / 3 : x + i * w / 3;
+      ctx.textAlign = right ? "right" : "left";
       racingWords(figure.label, cx, top + 72, 32, w / 3 - 24, soft);
-      numberWithUnit(figure.value, cx, top + 152, 88, w / 3 - 24, white, soft, 700, RACING);
+      ctx.textAlign = "left";
+      numberWithUnit(figure.value, cx, top + 152, 88, w / 3 - 24, white, soft, 700, RACING, right);
     });
     top += row.length ? 168 : 0;
     if (footH) {
@@ -1071,14 +1063,17 @@
     } else if (heart) {
       // The average under the third figure (calories), and the line in the two columns before it, taller than it was:
       // across the whole card a workout's heart read as a straight line (26/12, Luca's sketch).
-      var third = x + 2 * w / 3;
+      var third = right ? x + w : x + 2 * w / 3;
       var lineW = heart.average ? 2 * w / 3 - 48 : w;
-      racingWords(heart.label, x, top + 80, 32, lineW, soft);
+      ctx.textAlign = right ? "right" : "left";
+      racingWords(heart.label, right ? x + lineW : x, top + 80, 32, lineW, soft);
       heartLine(heart, x, top + 104, lineW, RACING_HEART_H, accent);
       if (heart.average) {
         racingWords(heart.averageLabel, third, top + 80, 32, w / 3 - 24, soft);
-        numberWithUnit(heart.average, third, top + 160, 88, w / 3 - 24, white, soft, 700, RACING);
+        ctx.textAlign = "left";
+        numberWithUnit(heart.average, third, top + 160, 88, w / 3 - 24, white, soft, 700, RACING, right);
       }
+      ctx.textAlign = "left";
     }
     ctx.restore();
   }
@@ -1124,7 +1119,7 @@
 
   /*
    * The accent of each of the app's palettes, as app.css writes it (18/12, Luca: «selezionabile con palette dell'app»; 22/12, on
-   * the Racing card: «linea battito [...] colore della palette selezionata e anche icona alta»); «mia» is the athlete's own.
+   * the Racing card: «linea battito [...] colore della palette selezionata e anche icona alta»).
    */
   var CARD_ACCENTS = { pink: "#ff009f", atomic: "#ff5c23", chrome: "#a78bff", neon: "#39ff14", tiffany: "#14c8bf" };
 
@@ -1761,6 +1756,24 @@
    * changes show while they are made (19/12, Luca: «copre tutta la card e non si vede cosa applica le modifiche nel mentre che
    * le faccio»). The name's tray stays at the bottom, on the keyboard.
    */
+  /*
+   * Choosing a card shows it: «Le informazioni» goes to the card, and its icon says so. True when it was not the card yet.
+   * Opening the cards' tray does it too (26/12: «quando tocco icona card non la mostra ma devo toccare un colore»).
+   */
+  function showTheCard() {
+    var asCard = sheet.querySelector("[data-story-layout][value=\"carta\"]");
+    if (!asCard || asCard.checked) {
+      return false;
+    }
+    asCard.checked = true;
+    disposizione = "carta";
+    var cycle = sheet.querySelector("[data-story-cycle=\"story-layout\"]");
+    if (cycle) {
+      cycle.dataset.now = "carta";
+    }
+    return true;
+  }
+
   /* The cards' tray shows only the choices of the card on: the palettes, or the figures' place, black or white and the tone. */
   function cardsTrayShowsTheLook() {
     var tray = sheet.querySelector("[data-story-tray=\"carte\"]");
@@ -1787,6 +1800,10 @@
         chiudiVassoio();
         if (era === nome) {
           return;
+        }
+        if (nome === "carte" && showTheCard()) {
+          numbersBack();
+          disegna();
         }
         var vassoio = sheet.querySelector("[data-story-tray=\"" + nome + "\"]");
         trayPlace(vassoio, nome);

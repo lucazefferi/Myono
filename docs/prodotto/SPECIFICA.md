@@ -861,6 +861,10 @@ informativo senza vendor lock-in.
   > **[v4.891] (2026-12-26)** **La carta Racing segue l'allineamento «a destra»**: lo sport con la sua sagoma e il numero grande
   > (i km, il volume) vanno sul bordo destro; la riga dei numeri, il battito e i muscoli restano uguali. A sinistra e al centro
   > resta com'era. **E la carta Racing non porta più la data**, in nessuna delle due varianti (`docs/DECISIONI.md`, 2026-12-26 (5)).
+  > **[v4.894] (2026-12-26)** *(cambia in parte [v4.891])* **A destra la carta Racing allinea tutti i dati sul bordo**: anche ogni
+  > colonna della riga dei numeri e la media del battito (*fino al 26/12 restavano a sinistra nelle loro colonne*). **Toccare l'icona
+  > delle carte mostra la carta** (prima bisognava toccare un colore), e **i colori della carta sono le cinque tavolozze dell'app**, con
+  > quella dell'atleta già scelta: *«I miei» non c'è più, era sempre uguale a una delle cinque* (`docs/DECISIONI.md`, 2026-12-26 (8)).
   > **[v4.856] (2026-12-22)** *(sostituisce la carta «App» di [v4.824] e [v4.825])* **La prima carta della cartolina è «Racing»**, per
   > ogni sport: lo sport e il giorno (*la data tolta dalla [v4.891]*), grande la distanza (il volume in palestra, il tempo dove non c'è né l'una né l'altro), gli altri
   > numeri in fila, e i muscoli o la linea del battito, nel colore della tavolozza scelta. Non ha una scatola: la foto si scurisce

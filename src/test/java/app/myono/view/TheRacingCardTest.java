@@ -124,7 +124,7 @@ class TheRacingCardTest {
     }
 
     @Test
-    @DisplayName("allineata a destra: lo sport e il numero grande stanno a destra, senza la data, sotto tutto uguale")
+    @DisplayName("allineata a destra: lo sport, il numero grande, ogni colonna della riga e la media finiscono sul bordo destro")
     void racingAlignsToTheRight() throws IOException {
         String script = Files.readString(SCRIPT, StandardCharsets.UTF_8);
         String card = function(script, "racingCard");
@@ -133,10 +133,22 @@ class TheRacingCardTest {
                 .contains("racingWords(faccia.title.toUpperCase(), x + w,")
                 .contains("iconIn(faccia.img, accent, x + w - titleW - 96,")
                 .contains("numberWithUnit(hero.value, right ? x + w : x - 4,");
-        assertThat(card.substring(card.indexOf("row.forEach"))).as("la riga e il piede non sanno dell'allineamento")
-                .doesNotContain("right");
+        assertThat(card.substring(card.indexOf("row.forEach"))).as("26/12: «i dati non sono allineati tutti»")
+                .contains("var cx = right ? x + (i + 1) * w / 3 : x + i * w / 3;")
+                .contains("numberWithUnit(figure.value, cx, top + 152, 88, w / 3 - 24, white, soft, 700, RACING, right);")
+                .contains("var third = right ? x + w : x + 2 * w / 3;")
+                .contains("numberWithUnit(heart.average, third, top + 160, 88, w / 3 - 24, white, soft, 700, RACING, right);");
         assertThat(function(script, "numberWithUnit")).contains("var at = endsAtX ? x - unitWidth() : x;");
         assertThat(function(script, "firmaDelVideo")).as("cambiare lato rifà il video").contains("allineamento");
+    }
+
+    @Test
+    @DisplayName("toccare l'icona delle carte mostra la carta, senza dover toccare un colore")
+    void theCardsToolShowsTheCard() throws IOException {
+        String script = Files.readString(SCRIPT, StandardCharsets.UTF_8);
+        assertThat(function(script, "showTheCard")).as("26/12: «quando tocco icona card non la mostra»")
+                .contains("[data-story-layout][value=\\\"carta\\\"]").contains("disposizione = \"carta\";");
+        assertThat(script).contains("if (nome === \"carte\" && showTheCard()) {");
     }
 
     @Test

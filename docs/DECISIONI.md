@@ -1270,6 +1270,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-26 (3) — Nella carta Racing la media del battito sta sotto le calorie, e la linea è più stretta e più alta
 - 2026-12-26 (4) — In fondo alla carta Racing torna il nero sfumato, anche senza foto
 - 2026-12-26 (5) — La carta Racing si allinea anche a destra: sport e km a destra, il resto uguale
+- 2026-12-26 (8) — La carta Racing a destra allinea tutti i dati, l'icona delle carte mostra la carta, e i colori sono cinque
 
 ### Mobile e integrazioni
 
@@ -65564,3 +65565,30 @@ poco, pochissimo. Prove: `WhatAWorkoutCostsTest.aTestWeighsAtLeastAHardHour` (ro
 
 **Da rivedere con Davide.** Il pavimento è un'ora dura per ogni test, corto o lungo: un 1 km al massimo pesa come un 5 km. Le
 gare non ce l'hanno: non è stato chiesto.
+
+## 2026-12-26 (8) — La carta Racing a destra allinea tutti i dati, l'icona delle carte mostra la carta, e i colori sono cinque
+
+Il 26/12, con la cattura della carta allineata a destra e una riga arancione sul bordo: *«racing allineato a dx è brutto e i dati
+non sono allineati tutti, quando tocco icona card non la mostra ma devo toccare un colore per farla apparire, inoltre ci sono due
+colori uguali»*. Tre difetti, tre cause.
+
+**I dati a destra.** La variante del 26/12 (5) portava sul bordo solo lo sport e il numero grande; la riga dei tre numeri e la media
+del battito restavano allineate a sinistra nelle loro colonne, e la terza finiva prima del bordo. **Ora** (`racingCard`), a destra,
+ogni colonna della riga finisce sul suo bordo destro, la terza su quello della carta, e la media del battito sotto le calorie anche;
+l'etichetta del battito finisce dove finisce la linea, che resta da sinistra a destra (è il tempo). I muscoli finivano già sul bordo.
+
+**L'icona delle carte.** Il vassoio delle carte si apriva, ma la disposizione restava quella di prima: la carta si vede solo con la
+disposizione «carta», e la metteva solo il cambio di una scelta dentro al vassoio. **Ora** toccare l'icona la mette
+(`showTheCard`), e così una scelta. Visto sul banco: da «orizzontali», un tocco sull'icona porta a «carta», con lo script di prima
+no.
+
+**I due colori uguali.** Il primo cerchio, «I miei», era la tavolozza dell'atleta, che è sempre una delle cinque dell'app (`Accent`):
+per chi ha il rosa, due cerchi rosa. **Ora** i cerchi sono le cinque tavolozze, e parte scelta quella dell'atleta (`accent` del
+modello, il rosa senza). Tolti «I miei», la sua chiave dei messaggi e la sua classe del foglio di stile.
+
+Prove: `TheRacingCardTest.racingAlignsToTheRight` (riscritta: prima chiedeva che la riga non sapesse del lato) e
+`theCardsToolShowsTheCard`, rossa senza la chiamata; `SharingAWorkoutTest.theRacingPalettesHaveNoTwin`, rossa con il template di
+prima. Guardata sul banco in Bento e Vetro.
+
+**Non fatto qui**: il ridisegno della sezione di creazione della cartolina (*«molto confusionaria»*), che è un'interfaccia nuova e
+si mostra prima con un mock.
