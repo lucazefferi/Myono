@@ -75,6 +75,27 @@ class TheMorningInvitesTheCheckUpTest {
     }
 
     @Test
+    @DisplayName("check-up fatto e commento senza parole: la nota della condizione, mai «Compila il check-up»")
+    void aCheckUpDoneIsNeverAskedAgain() throws Exception {
+        HomePages home = new HomePages();
+        when(home.dashboard.summaryFor(BodyPages.ATHLETE)).thenReturn(new app.myono.dto.DashboardSummary(0, null,
+                java.util.List.of(), java.util.List.of(), java.util.List.of(),
+                app.myono.dto.DashboardSummary.PlannedWeek.none(), new app.myono.dto.ConditionToday(java.util.List.of(),
+                        java.util.Set.of(), Instant.parse("2026-09-26T21:52:00Z"), true, 0)));
+        Map<DashboardBox, BoxAdvice> stored = new EnumMap<>(DashboardBox.class);
+        stored.put(DashboardBox.LOAD, new BoxAdvice("<p> </p>", Instant.parse("2026-09-26T21:53:00Z"),
+                BodyPages.NOW.today(), false, 1, "oggi"));
+        when(home.comments.stored(eq(BodyPages.ATHLETE), any())).thenReturn(stored);
+        when(home.comments.awaitsTheCheckUp(eq(BodyPages.ATHLETE), any(), any())).thenReturn(false);
+
+        String page = home.render(Map.of());
+
+        // 26/12: «Il check-up l'ho fatto», under «Compila il check-up» at 22:53 with the check-up done at 22:52.
+        String place = TemplatePages.element(page, "id=\"comment-load\"");
+        assertThat(place).contains("Myono dice").doesNotContain(START_THE_DAY).doesNotContain("dashboard.readiness.");
+    }
+
+    @Test
     @DisplayName("fatto il check-up (o con un allenamento di oggi): il commento, e nessun invito")
     void afterTheCheckUpTheComment() throws Exception {
         HomePages home = new HomePages();

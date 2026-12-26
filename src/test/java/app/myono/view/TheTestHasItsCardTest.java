@@ -109,4 +109,23 @@ class TheTestHasItsCardTest {
         assertThat(DayPlan.testCalledOff(Map.of(TODAY, List.of(skippedRun, openRun)), runTest))
                 .as("un'altra corsa da fare quel giorno: il test c'è ancora").isFalse();
     }
+
+    /** Un test fatto non ha più la carta (26/12: «Porcodio l'ho fatto il test!!», sotto «Inizia il test» del test di oggi). */
+    @Test
+    @DisplayName("la corsa del giorno del test fatta, e nessun'altra da fare: il test è fatto, e la carta non c'è più")
+    void aTestDoneLeavesItsCard() {
+        AthleteEventView runTest = event(EventKind.TEST, 0, SportType.RUNNING);
+        PlannedSessionView doneRun = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY, null,
+                new BigDecimal("5"), null, null, null, null, PlannedStatus.DONE, null, null);
+        PlannedSessionView gymDone = new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH, TODAY, null, null,
+                (short) 60, null, null, null, PlannedStatus.DONE, null, null);
+        PlannedSessionView openRun = new PlannedSessionView(UUID.randomUUID(), SportType.RUNNING, TODAY, null,
+                new BigDecimal("5"), null, null, null, null, PlannedStatus.PLANNED, null, null);
+
+        assertThat(DayPlan.testDone(Map.of(TODAY, List.of(doneRun, gymDone)), runTest)).isTrue();
+        assertThat(DayPlan.testDone(Map.of(TODAY, List.of(gymDone)), runTest))
+                .as("fatta la palestra, non la corsa: il test è ancora da fare").isFalse();
+        assertThat(DayPlan.testDone(Map.of(TODAY, List.of(doneRun, openRun)), runTest))
+                .as("un'altra corsa da fare quel giorno: il test resta").isFalse();
+    }
 }

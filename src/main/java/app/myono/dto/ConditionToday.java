@@ -101,6 +101,14 @@ public record ConditionToday(List<Reason> reasons, Set<Source> missing, java.tim
         this(reasons, missing, null, !missing.contains(Source.CHECK_UP), 0);
     }
 
+    /**
+     * Se il check-up di oggi c'è: uno salvato, e di oggi. Una regola sola per il commento in testa che lo aspetta e per il posto
+     * del commento sulla Home (26/12), che fino ad allora diceva «Compila il check-up» anche a check-up fatto.
+     */
+    public boolean checkedInToday() {
+        return checkUp != null && checkUpToday;
+    }
+
     /** Quanto toglie oggi: il resto al più {@link #MOST}, più il dolore, {@link #PER_PAIN_POINT} per punto. */
     public int points() {
         return Math.min(MOST, reasons.stream().mapToInt(Reason::points).sum()) + painPoints();
