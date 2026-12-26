@@ -139,6 +139,8 @@ SELECT jsonb_build_object('table', 'phone_reads_off', 'row', to_jsonb(t))::text 
 UNION ALL
 SELECT jsonb_build_object('table', 'plan_events', 'row', to_jsonb(t))::text FROM plan_events t JOIN me ON t.user_id = me.id
 UNION ALL
+SELECT jsonb_build_object('table', 'plan_outcomes', 'row', to_jsonb(t))::text FROM plan_outcomes t JOIN me ON t.user_id = me.id
+UNION ALL
 SELECT jsonb_build_object('table', 'planned_sessions', 'row', to_jsonb(t))::text FROM planned_sessions t JOIN me ON t.user_id = me.id
 UNION ALL
 SELECT jsonb_build_object('table', 'telemetry_samples', 'row', to_jsonb(t))::text FROM telemetry_samples t JOIN me ON t.user_id = me.id

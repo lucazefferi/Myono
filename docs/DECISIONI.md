@@ -65441,8 +65441,9 @@ si porta via il legame delle sedute fatte); un piano aperto diventa `DELETED` di
 piano fuso in un altro non ne ha: continua nell'altro. La riga si scrive una volta sola (`uq_plan_outcomes_plan`, `ON CONFLICT DO
 NOTHING`), e `plan_id` non ha una chiave esterna apposta: l'esito resta dopo il piano.
 
-**È la storia dell'atleta**, scritta per tutti e cancellata con l'account o con «Ricomincia da zero». Le analisi la leggono solo
-con il consenso acceso (`users.research_consent_at`), e il coach mai.
+**È la storia dell'atleta**, scritta per tutti e cancellata con l'account o con «Ricomincia da zero» (le due frasi che dicono
+cosa se ne va ora nominano «i programmi e il loro esito»), ed esce con l'export dei suoi dati (`scripts/export-athlete.sql`). Le
+analisi la leggono solo con il consenso acceso (`users.research_consent_at`), e il coach mai.
 
 **Quello che di proposito non c'è.** Nessuna pagina la mostra ancora: prima i dati, poi il mock di dove l'atleta la vede (§134).
 **I dolori passati sono contati a metà**: una riga di `pain_reports` se ne va quando il dolore passa, e `pains_passed` tiene la

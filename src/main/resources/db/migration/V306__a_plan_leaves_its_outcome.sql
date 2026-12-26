@@ -50,6 +50,7 @@ CREATE TABLE plan_outcomes (
     pains_passed     INTEGER NOT NULL,
     injuries_started INTEGER NOT NULL,
     created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
 
     CONSTRAINT uq_plan_outcomes_plan UNIQUE (plan_id),
     CONSTRAINT chk_plan_outcomes_ending CHECK (ending IN ('FINISHED', 'ABANDONED', 'DELETED')),
@@ -57,3 +58,6 @@ CREATE TABLE plan_outcomes (
 );
 
 CREATE INDEX idx_plan_outcomes_user ON plan_outcomes (user_id, ended_on);
+
+CREATE TRIGGER trg_plan_outcomes_updated_at BEFORE UPDATE ON plan_outcomes
+    FOR EACH ROW EXECUTE FUNCTION set_updated_at();
