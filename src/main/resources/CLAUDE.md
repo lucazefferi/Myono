@@ -841,7 +841,8 @@ il suo comando prende le stelline.
 *«Pill A per tutto»*): `.programme-kinds` e `.plan-filter` mettono le pastiglie in colonne da almeno 128 punti, alte 48, con la
 parola com'è scritta e il raggio dei bottoni; la scelta ha il bordo nell'accento e un fondo leggero. Restano loro la lista in
 colonna di un foglio del profilo, le cinque tessere delle date e le righe dei giorni e delle settimane. Un gruppo nuovo di scelte
-usa uno di quei due contenitori, non una fila sua.
+usa uno di quei due contenitori, non una fila sua. **L'eccezione scritta sono le schede della cartolina** (26/12, il mock approvato):
+righe da 40 con tre o quattro scelte (`.story-panel`), perché l'anteprima resti in vista sopra di loro (DECISIONI 2026-12-26 (12)).
 
 **Una nota grigia ha una regola sola** (11/12, Luca: *«tutti i messaggi grigi di spiegazione in app sono spaziati male e messi
 a caso, dai una regola gradevole»*): un paragrafo `p.muted` direttamente sotto una carta, una sezione, un modulo o un foglio è

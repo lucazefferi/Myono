@@ -80,7 +80,7 @@ class TheRacingCardTest {
         String html = sheet(new LastSessionCard(workout("STRENGTH", null), null, null, 3000, null, map), List.of());
         assertThat(html).containsPattern("name=\"story-card-look\"[^>]*value=\"racing\"[^>]*checked")
                 .doesNotContain("value=\"app\"").contains("data-look=\"racing\"").contains("data-story-shade");
-        assertThat(html).containsPattern("(?s)data-for=\"racing\">\\s*<legend[^>]*>Colori della carta Racing")
+        assertThat(html).containsPattern("(?s)data-for=\"racing\">\\s*<legend[^>]*>Colore")
                 .containsPattern("(?s)data-for=\"bn\">\\s*<legend[^>]*>Valori");
     }
 
@@ -143,12 +143,12 @@ class TheRacingCardTest {
     }
 
     @Test
-    @DisplayName("toccare l'icona delle carte mostra la carta, senza dover toccare un colore")
+    @DisplayName("aprire la scheda «Carta» mostra la carta, senza dover toccare un colore")
     void theCardsToolShowsTheCard() throws IOException {
         String script = Files.readString(SCRIPT, StandardCharsets.UTF_8);
         assertThat(function(script, "showTheCard")).as("26/12: «quando tocco icona card non la mostra»")
                 .contains("[data-story-layout][value=\\\"carta\\\"]").contains("disposizione = \"carta\";");
-        assertThat(script).contains("if (nome === \"carte\" && showTheCard()) {");
+        assertThat(script).as("26/12, the tabs under the postcard").contains("if (name === \"carta\" && showTheCard()) {");
     }
 
     @Test

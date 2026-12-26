@@ -37,7 +37,7 @@
       cartolina: un lettore di schermo non puo' leggere una tela, e una figura con i numeri dentro
       i pixel e nient'altro attorno non dice niente a chi non la vede.
     */-->
-    <ul class="story-facts">
+    <ul class="story-facts sr-only">
         <li th:each="s : ${card.stats()}" data-story-stat
             th:data-label="${s.label()}" th:data-value="${s.value()}">
             <span class="story-fact-label" th:text="${s.label()}">Distance</span>
@@ -146,164 +146,247 @@
             </label>
         </div>
     </div>
-    <!--/*
-      Tre scelte, e nessuna cambia COSA c'e' scritto: dove sta il marchio, con quale carattere si
-      scrivono i numeri, e di che colore. "Le maschere devono poter essere scelte sia coi due font
-      che con colori delle scritte... mostrando stesse informazioni." Le cifre le decide il server;
-      qui si decide soltanto come si dipingono.
+    </div>
+    <!--/* THE EDITOR UNDER THE PREVIEW (26/12, Luca: «ridisegna anche meglio la sezione di creazione della card perché è molto
+         confusionaria»; the mock with the tabs: «Mock ok»). The column of icons over the postcard and its trays are gone: under
+         a smaller preview five tabs, an icon and a word each, and one panel at a time with the choices of before, the same
+         fields with the same names. story.js listens to their «change» as it did; the tabs only choose what is seen. Nothing
+         here is on the canvas, so nothing ends up in the saved picture. «Carta» exists only with the workout's card. */-->
+    <div class="story-editor" data-story-editor>
+        <div class="story-tabs" role="tablist" th:attr="aria-label=#{story.tools}">
+            <button type="button" role="tab" class="story-tab is-on" id="story-tab-dati" data-story-tab="dati"
+                    aria-controls="story-panel-dati" aria-selected="true"><svg class="story-tab-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span th:text="#{story.tab.dati}">Figures</span></button>
+            <th:block th:if="${block != null}">
+            <button type="button" role="tab" class="story-tab" id="story-tab-carta" data-story-tab="carta"
+                    aria-controls="story-panel-carta" aria-selected="false"><svg class="story-tab-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 8.5h17"/><path d="M7 13h4M13 13h4M7 16.5h4M13 16.5h4"/></svg><span th:text="#{story.tab.carta}">Card</span></button>
+            </th:block>
+            <button type="button" role="tab" class="story-tab" id="story-tab-foto" data-story-tab="foto"
+                    aria-controls="story-panel-foto" aria-selected="false"><svg class="story-tab-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg><span th:text="#{story.tab.foto}">Photo</span></button>
+            <button type="button" role="tab" class="story-tab" id="story-tab-testo" data-story-tab="testo"
+                    aria-controls="story-panel-testo" aria-selected="false"><svg class="story-tab-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14M12 6v13"/></svg><span th:text="#{story.tab.testo}">Text</span></button>
+            <button type="button" role="tab" class="story-tab" id="story-tab-colori" data-story-tab="colori"
+                    aria-controls="story-panel-colori" aria-selected="false"><svg class="story-tab-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span th:text="#{story.tab.colori}">Colours</span></button>
+        </div>
 
-      Stesso disegno per i gruppi - la stessa pastiglia con il pallino - perche' sono domande dello
-      stesso tipo, e controlli diversi si imparerebbero una volta per uno.
-    */-->
-    <!--/* I COMANDI A DESTRA, COME NELLE STORIE (23/11, Luca, con una schermata di Instagram: «con icone dei comandi a destra e
-         non più nella card richiudibile»). Una colonna di icone sopra alla cartolina, fuori dalla tela: niente di qui finisce
-         nell'immagine salvata, e il dito che trascina le scritte non la tocca (sta accanto alla cornice, non dentro). Quattro
-         aprono un vassoio in fondo alla cartolina con le scelte di prima, le stesse pastiglie e gli stessi campi; tre passano
-         alla scelta dopo a ogni tocco (riga o colonna, allineamento, posto del logo), e l'icona dice quella accesa. I campi
-         sono quelli di sempre, nascosti dove non serve vederli: story.js ascolta i loro «change» come prima. «Salva»,
-         «Condividi» e «Cambia foto» restano sotto, come erano (Luca: «Salva e condividi restano sotto come è ora. Anche
-         cambia foto»). */-->
-    <div class="story-rail" data-story-rail role="toolbar" th:attr="aria-label=#{story.tools}">
-        <button type="button" class="story-tool" data-story-tool="titolo" aria-expanded="false"
-                th:attr="aria-label=#{story.name.label}"><svg class="story-tool-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14M12 6v13"/><path d="M16.5 15.5l3.5 3.5"/></svg></button>
-        <button type="button" class="story-tool story-tool-aa" data-story-tool="carattere" aria-expanded="false"
-                th:attr="aria-label=#{story.tool.type}"><span aria-hidden="true">Aa</span></button>
-        <button type="button" class="story-tool" data-story-tool="marchio" aria-expanded="false"
-                th:attr="aria-label=#{story.colours}"><span class="story-tool-wheel" aria-hidden="true"></span></button>
-        <button type="button" class="story-tool" data-story-cycle="story-body" data-now="nessuna" th:if="${muscles != null}"
-                th:attr="aria-label=#{story.bodies}"><svg class="story-tool-glyph" data-when="nessuna" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="2" fill="none"/><path d="M12 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="none"/><path d="M5 20L19 4"/></svg><svg class="story-tool-glyph" data-when="doppia" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="6" r="2" fill="currentColor"/><path d="M7.5 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="currentColor"/><circle cx="16.5" cy="6" r="2" fill="currentColor"/><path d="M16.5 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="currentColor"/></svg><svg class="story-tool-glyph" data-when="fronte" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="6" r="2" fill="currentColor"/><path d="M7.5 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="currentColor"/><circle cx="16.5" cy="6" r="2" fill="none"/><path d="M16.5 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="none"/></svg><svg class="story-tool-glyph" data-when="retro" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="6" r="2" fill="none"/><path d="M7.5 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="none"/><circle cx="16.5" cy="6" r="2" fill="currentColor"/><path d="M16.5 9.5c-1.9 0-3 1.2-3 3v3.2h1.6l.5 4.8h1.8l.5-4.8h1.6v-3.2c0-1.8-1.1-3-3-3z" fill="currentColor"/></svg></button>
-        <!--/* The photo or the video in black and white, drawn by the phone (18/12, Luca: «creare bianco e nero direttamente in
-             app senza usare modello»). */-->
-        <button type="button" class="story-tool" data-story-cycle="story-photo-tone" data-now="colori"
-                th:attr="aria-label=#{story.photoTone}"><svg class="story-tool-glyph" data-when="colori" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" stroke-dasharray="2 2"/></svg><svg class="story-tool-glyph" data-when="bn" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
-        <button type="button" class="story-tool" data-story-cycle="story-layout" data-now="orizzontali"
-                th:attr="aria-label=#{story.layouts}"><svg class="story-tool-glyph" data-when="orizzontali" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="9" width="4.5" height="6" rx="1.2"/><rect x="9.75" y="9" width="4.5" height="6" rx="1.2"/><rect x="15.5" y="9" width="4.5" height="6" rx="1.2"/></svg><svg class="story-tool-glyph" data-when="verticali" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="4.5" rx="1.2"/><rect x="5" y="9.75" width="14" height="4.5" rx="1.2"/><rect x="5" y="15.5" width="14" height="4.5" rx="1.2"/></svg><svg class="story-tool-glyph" data-when="minimale" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M6.5 15.5h3M6.5 17.5h3M14.5 15.5h3M14.5 17.5h3"/></svg><svg class="story-tool-glyph" data-when="carta" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 8.5h17"/><rect x="6" y="11" width="5" height="3.5" rx="0.8"/><rect x="13" y="11" width="5" height="3.5" rx="0.8"/><rect x="6" y="16" width="5" height="1.6" rx="0.8"/><rect x="13" y="16" width="5" height="1.6" rx="0.8"/></svg></button>
-        <button type="button" class="story-tool" data-story-tool="carte" aria-expanded="false" th:if="${block != null}"
-                th:attr="aria-label=#{story.cards}"><svg class="story-tool-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="14" rx="2.5"/><path d="M7 3.5h11.5A2.5 2.5 0 0 1 21 6v11"/></svg></button>
-        <button type="button" class="story-tool" data-story-cycle="story-align" data-now="centro"
-                th:attr="aria-label=#{story.aligns}"><svg class="story-tool-glyph" data-when="sinistra" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg><svg class="story-tool-glyph" data-when="centro" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg><svg class="story-tool-glyph" data-when="destra" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button>
-        <button type="button" class="story-tool" data-story-cycle="story-mask" data-now="destra"
-                th:attr="aria-label=#{story.masks}"><svg class="story-tool-glyph" data-when="sinistra" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h3"/></svg><svg class="story-tool-glyph" data-when="centro" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M10.5 7h3"/></svg><svg class="story-tool-glyph" data-when="destra" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M13 7h3"/></svg></button>
-        <button type="button" class="story-tool" data-story-tool="rimetti" aria-expanded="false" disabled
-                th:attr="aria-label=#{story.reset}"><svg class="story-tool-glyph" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h11a5 5 0 0 1 0 10H8"/><path d="M8 5L4 9l4 4"/></svg></button>
-    </div>
-    <!--/* I vassoi: uno aperto alla volta, in fondo alla cartolina; un tocco fuori, o sulla stessa icona, lo richiude. Il
-         colore delle scritte sta con quello del logo, sotto il cerchio dei colori (19/12). */-->
-    <!--/* The look of the workout's card (18/12, Luca, on the black-and-white mocks: «implementa anche queste», «E anche
-         versioni con informazioni in riga anziché tabella 2x2»): the app's card or one of the three in black and white, and
-         the figures in two by two or in one row. Choosing one shows the card («Le informazioni» goes to «Carta»). The tray shows
-         only the choices of the card on (19/12: it covered the card): the app's palettes for the app card, black or white and
-         the figures' tone for the others. */-->
-    <div class="story-tray" data-story-tray="carte" data-look="racing" hidden th:if="${block != null}">
-        <fieldset class="story-masks">
-            <legend class="story-legend" th:text="#{story.cards.look}">Card</legend>
-            <th:block th:each="look : ${ {'racing', 'editoriale', 'biglietto', 'tecnica'} }">
-                <label class="story-mask">
-                    <input type="radio" name="story-card-look" data-story-card-look
-                           th:value="${look}" th:checked="${look == 'racing'}">
-                    <span th:text="#{'story.card.' + ${look}}">Racing</span>
-                </label>
-            </th:block>
-        </fieldset>
-        <!--/* Racing has its figures in a row, always. */-->
-        <fieldset class="story-masks" data-for="bn">
-            <legend class="story-legend" th:text="#{story.cards.figures}">Figures</legend>
-            <th:block th:each="figures : ${ {'griglia', 'riga'} }">
-                <label class="story-mask">
-                    <input type="radio" name="story-card-figures" data-story-card-figures
-                           th:value="${figures}" th:checked="${figures == 'griglia'}">
-                    <span th:text="#{'story.card.' + ${figures}}">Grid</span>
-                </label>
-            </th:block>
-        </fieldset>
-        <!--/* The Racing card's palette, the black-and-white cards' face, and the figures in colour or in black and white
-             (18/12, Luca: «variante colorata o bn», «sia bianche che nere», «quella app selezionabile con palette dell'app»). */-->
-        <!--/* Circles only, like the colours (19/12, Luca: «Anche qua solo cerchi con colori»). */-->
-        <fieldset class="story-masks story-swatches" data-for="racing">
-            <legend class="story-legend" th:text="#{story.cards.palette}">Racing colours</legend>
+        <!--/* «Dati»: how the figures stand, and how their lines align inside their block (07/11 sera, Luca: «Allineate a
+             sinistra, al centro o a destra»), never where the block is (23/11). */-->
+        <div class="story-panel" id="story-panel-dati" role="tabpanel" aria-labelledby="story-tab-dati" data-story-panel="dati">
+            <fieldset class="story-masks">
+                <legend class="story-legend" th:text="#{story.layouts}">Layout</legend>
+                <th:block th:each="disposizione : ${block != null ? {'orizzontali', 'verticali', 'minimale', 'carta'} : {'orizzontali', 'verticali', 'minimale'}}">
+                    <label class="story-mask">
+                        <input type="radio" name="story-layout" data-story-layout
+                               th:value="${disposizione}" th:checked="${disposizione == 'orizzontali'}">
+                        <svg class="story-mask-glyph" viewBox="0 0 24 14" aria-hidden="true">
+                            <rect x="0.6" y="0.6" width="22.8" height="12.8" rx="2.2"
+                                  fill="none" stroke="currentColor" stroke-width="1.2"/>
+                            <th:block th:if="${disposizione == 'orizzontali'}">
+                                <rect x="4" y="9" width="4" height="2" rx="1" fill="currentColor"/>
+                                <rect x="10" y="9" width="4" height="2" rx="1" fill="currentColor"/>
+                                <rect x="16" y="9" width="4" height="2" rx="1" fill="currentColor"/>
+                            </th:block>
+                            <th:block th:if="${disposizione == 'verticali'}">
+                                <rect x="14" y="3" width="6" height="1.8" rx="0.9" fill="currentColor"/>
+                                <rect x="14" y="6.1" width="6" height="1.8" rx="0.9" fill="currentColor"/>
+                                <rect x="14" y="9.2" width="6" height="1.8" rx="0.9" fill="currentColor"/>
+                            </th:block>
+                            <th:block th:if="${disposizione == 'minimale'}">
+                                <rect x="3" y="10" width="5" height="1.2" rx="0.6" fill="currentColor"/>
+                                <rect x="16" y="10" width="5" height="1.2" rx="0.6" fill="currentColor"/>
+                            </th:block>
+                            <th:block th:if="${disposizione == 'carta'}">
+                                <rect x="5" y="4" width="14" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/>
+                            </th:block>
+                        </svg>
+                        <span th:text="#{'story.layout.' + ${disposizione}}">Across</span>
+                    </label>
+                </th:block>
+            </fieldset>
+            <fieldset class="story-masks">
+                <legend class="story-legend" th:text="#{story.aligns}">Alignment</legend>
+                <th:block th:each="lato, riga : ${ {'sinistra', 'centro', 'destra'} }">
+                    <label class="story-mask">
+                        <input type="radio" name="story-align" data-story-align
+                               th:value="${lato}" th:checked="${lato == 'centro'}">
+                        <svg class="story-mask-glyph" viewBox="0 0 24 14" aria-hidden="true">
+                            <th:block th:with="corto=${riga.index == 0 ? 2 : (riga.index == 1 ? 6 : 10)}">
+                                <rect x="2" y="2" width="20" height="2" rx="1" fill="currentColor"/>
+                                <rect y="6" width="12" height="2" rx="1" fill="currentColor" th:attr="x=${corto}"/>
+                                <rect x="2" y="10" width="20" height="2" rx="1" fill="currentColor"/>
+                            </th:block>
+                        </svg>
+                        <span th:text="#{'story.align.' + ${lato}}">Centre</span>
+                    </label>
+                </th:block>
+            </fieldset>
+        </div>
+
+        <!--/* «Carta»: the look of the workout's card (18/12, Luca, on the black-and-white mocks: «implementa anche queste», «E
+             anche versioni con informazioni in riga anziché tabella 2x2»), Racing or one of the three in black and white.
+             Choosing one shows the card («Dati» goes to «Carta»), and so does opening the tab (26/12: «quando tocco icona card
+             non la mostra»). Under the look only its own choices (data-look, from story.js): the five palettes for Racing
+             (18/12, «quella app selezionabile con palette dell'app»; circles only, 19/12), the figures, black or white and the
+             muscles' tone for the others («variante colorata o bn», «sia bianche che nere»). */-->
+        <div class="story-panel" id="story-panel-carta" role="tabpanel" aria-labelledby="story-tab-carta" data-story-panel="carta"
+             data-look="racing" hidden th:if="${block != null}">
+            <fieldset class="story-masks story-two">
+                <legend class="story-legend" th:text="#{story.cards.look}">Style</legend>
+                <th:block th:each="look : ${ {'racing', 'editoriale', 'biglietto', 'tecnica'} }">
+                    <label class="story-mask">
+                        <input type="radio" name="story-card-look" data-story-card-look
+                               th:value="${look}" th:checked="${look == 'racing'}">
+                        <span th:text="#{'story.card.' + ${look}}">Racing</span>
+                    </label>
+                </th:block>
+            </fieldset>
             <!--/* The five palettes, the athlete's own checked (26/12: «ci sono due colori uguali», «I miei» was always one of them). */-->
-            <th:block th:each="palette : ${ {'pink', 'atomic', 'chrome', 'neon', 'tiffany'} }">
-                <label class="story-mask">
-                    <input type="radio" name="story-card-palette" data-story-card-palette
-                           th:value="${palette}" th:checked="${palette == (accent ?: 'pink')}">
-                    <span th:class="'story-ink-swatch story-logo-ink-' + ${palette}" aria-hidden="true"></span>
-                    <span class="sr-only" th:text="#{'story.logoInk.' + ${palette}}">Pink</span>
-                </label>
-            </th:block>
-        </fieldset>
-        <fieldset class="story-masks" data-for="bn">
-            <legend class="story-legend" th:text="#{story.cards.ink}">Black and white cards</legend>
-            <th:block th:each="ink : ${ {'nero', 'bianco'} }">
-                <label class="story-mask">
-                    <input type="radio" name="story-card-ink" data-story-card-ink
-                           th:value="${ink}" th:checked="${ink == 'nero'}">
-                    <span th:text="#{'story.ink.' + ${ink}}">Black</span>
-                </label>
-            </th:block>
-        </fieldset>
-        <fieldset class="story-masks" data-for="bn" th:if="${muscles != null}">
-            <legend class="story-legend" th:text="#{story.cards.tone}">Figures</legend>
-            <th:block th:each="tone : ${ {'colori', 'bn'} }">
-                <label class="story-mask">
-                    <input type="radio" name="story-card-tone" data-story-card-tone
-                           th:value="${tone}" th:checked="${tone == 'colori'}">
-                    <span th:text="#{'story.card.tone.' + ${tone}}">In colour</span>
-                </label>
-            </th:block>
-        </fieldset>
-    </div>
-    <div class="story-tray" data-story-tray="titolo" hidden>
-        <input type="text" class="story-name" data-story-name autocomplete="off" enterkeyhint="done"
-               th:maxlength="${T(app.myono.dto.TextLimits).STORY_NAME}"
-               th:placeholder="#{story.name.placeholder}" th:attr="aria-label=#{story.name.label}">
-    </div>
-    <div class="story-tray" data-story-tray="carattere" hidden>
-        <fieldset class="story-masks">
-            <legend class="story-legend" th:text="#{story.fonts}">Typeface</legend>
-            <!--/* Il nome scritto nel suo carattere: il campione e' la risposta alla domanda, e
-                 "Pennello" scritto in Poppins costringerebbe a provarlo per sapere com'e'. */-->
-            <th:block th:each="font : ${ {'pulito', 'pennello', 'racing'} }">
-                <label class="story-mask">
-                    <input type="radio" name="story-font" data-story-font
-                           th:value="${font}" th:checked="${font == 'pulito'}">
-                    <span th:class="'story-font-sample story-font-' + ${font}"
-                          th:text="#{'story.font.' + ${font}}">Clean</span>
-                </label>
-            </th:block>
-        </fieldset>
-    </div>
-    <!--/* The colours (19/12, Luca: «comando colori voglio che apra editor sia informazioni che logo, solo senza nome solo
-         cerchi con colore dentro tutto in riga, sopra logo e sotto informazioni»): two rows of circles, the names only for
-         the screen reader. */-->
-    <div class="story-tray" data-story-tray="marchio" hidden>
-        <fieldset class="story-masks story-swatches">
-            <legend class="story-legend" th:text="#{story.colours.logo}">Logo</legend>
-            <!--/* Bianco, nero, e le cinque tavolozze dell'app con la sfumatura fra l'accento e il dettaglio, come il marchio in
-                 alto cambiando tavolozza (23/11, Luca). I valori sono gli id delle tavolozze (Accent), i nomi i loro, corti. */-->
-            <th:block th:each="tinta : ${ {'bianco', 'nero', 'pink', 'atomic', 'chrome', 'neon', 'tiffany'} }">
-                <label class="story-mask">
-                    <input type="radio" name="story-logo-ink" data-story-logo-ink
-                           th:value="${tinta}" th:checked="${tinta == 'bianco'}">
-                    <span th:class="'story-ink-swatch story-logo-ink-' + ${tinta}" aria-hidden="true"></span>
-                    <span class="sr-only" th:text="#{'story.logoInk.' + ${tinta}}">Pink</span>
-                </label>
-            </th:block>
-        </fieldset>
-        <fieldset class="story-masks story-swatches">
-            <legend class="story-legend" th:text="#{story.colours.info}">Information</legend>
-            <!--/* Otto tinte piene (23/11, Luca: «bianco, nero, verde fluo, giallo fluo, arancione atomico, magenta, ciano e
-                 Tiffany per le informazioni e i titoli»). */-->
-            <th:block th:each="tinta : ${ {'bianco', 'nero', 'verde', 'giallo', 'arancio', 'magenta', 'ciano', 'tiffany'} }">
-                <label class="story-mask">
-                    <input type="radio" name="story-ink" data-story-ink
-                           th:value="${tinta}" th:checked="${tinta == 'bianco'}">
-                    <span th:class="'story-ink-swatch story-ink-' + ${tinta}" aria-hidden="true"></span>
-                    <span class="sr-only" th:text="#{'story.ink.' + ${tinta}}">Light</span>
-                </label>
-            </th:block>
-        </fieldset>
-    </div>
-    <div class="story-tray" data-story-tray="rimetti" hidden>
+            <fieldset class="story-masks story-swatches" data-for="racing">
+                <legend class="story-legend" th:text="#{story.cards.palette}">Colour</legend>
+                <th:block th:each="palette : ${ {'pink', 'atomic', 'chrome', 'neon', 'tiffany'} }">
+                    <label class="story-mask">
+                        <input type="radio" name="story-card-palette" data-story-card-palette
+                               th:value="${palette}" th:checked="${palette == (accent ?: 'pink')}">
+                        <span th:class="'story-ink-swatch story-logo-ink-' + ${palette}" aria-hidden="true"></span>
+                        <span class="sr-only" th:text="#{'story.logoInk.' + ${palette}}">Pink</span>
+                    </label>
+                </th:block>
+            </fieldset>
+            <!--/* Racing has its figures in a row, always. */-->
+            <fieldset class="story-masks" data-for="bn">
+                <legend class="story-legend" th:text="#{story.cards.figures}">Figures</legend>
+                <th:block th:each="figures : ${ {'griglia', 'riga'} }">
+                    <label class="story-mask">
+                        <input type="radio" name="story-card-figures" data-story-card-figures
+                               th:value="${figures}" th:checked="${figures == 'griglia'}">
+                        <span th:text="#{'story.card.' + ${figures}}">Grid</span>
+                    </label>
+                </th:block>
+            </fieldset>
+            <fieldset class="story-masks" data-for="bn">
+                <legend class="story-legend" th:text="#{story.cards.ink}">Colour</legend>
+                <th:block th:each="ink : ${ {'nero', 'bianco'} }">
+                    <label class="story-mask">
+                        <input type="radio" name="story-card-ink" data-story-card-ink
+                               th:value="${ink}" th:checked="${ink == 'nero'}">
+                        <span th:text="#{'story.ink.' + ${ink}}">Black</span>
+                    </label>
+                </th:block>
+            </fieldset>
+            <fieldset class="story-masks" data-for="bn" th:if="${muscles != null}">
+                <legend class="story-legend" th:text="#{story.cards.tone}">Muscles</legend>
+                <th:block th:each="tone : ${ {'colori', 'bn'} }">
+                    <label class="story-mask">
+                        <input type="radio" name="story-card-tone" data-story-card-tone
+                               th:value="${tone}" th:checked="${tone == 'colori'}">
+                        <span th:text="#{'story.card.tone.' + ${tone}}">In colour</span>
+                    </label>
+                </th:block>
+            </fieldset>
+        </div>
+
+        <!--/* «Foto»: the photo or the video (05/12, Luca: «basta mettere video sullo sfondo anziché foto»), in colour or in
+             black and white drawn by the phone (18/12: «creare bianco e nero direttamente in app senza usare modello»), and the
+             muscles' figures of a gym workout made here (18/12: «doppia o solo fronte o solo retro»). The file field is one,
+             opened by this label and by the «+» of the empty postcard: two fields would be two states to keep in step. The
+             button's second name (data-again) is said once a photo is there. Like the photo, the video stays on the phone. */-->
+        <div class="story-panel" id="story-panel-foto" role="tabpanel" aria-labelledby="story-tab-foto" data-story-panel="foto"
+             hidden>
+            <input type="file" accept="image/*,video/*" id="story-photo" data-story-photo hidden>
+            <label class="btn btn-secondary story-pick" for="story-photo"
+                   th:data-again="#{story.change}"
+                   th:text="#{story.pick}">Choose a photo</label>
+            <fieldset class="story-masks">
+                <legend class="story-legend" th:text="#{story.photoTone}">Photo</legend>
+                <th:block th:each="tone : ${ {'colori', 'bn'} }">
+                    <label class="story-mask">
+                        <input type="radio" name="story-photo-tone" data-story-photo-tone
+                               th:value="${tone}" th:checked="${tone == 'colori'}">
+                        <span th:text="#{'story.card.tone.' + ${tone}}">In colour</span>
+                    </label>
+                </th:block>
+            </fieldset>
+            <fieldset class="story-masks story-two" th:if="${muscles != null}">
+                <legend class="story-legend" th:text="#{story.bodies}">Figures</legend>
+                <th:block th:each="figure : ${ {'nessuna', 'doppia', 'fronte', 'retro'} }">
+                    <label class="story-mask">
+                        <input type="radio" name="story-body" data-story-bodies
+                               th:value="${figure}" th:checked="${figure == 'nessuna'}">
+                        <span th:text="#{'story.body.' + ${figure}}">None</span>
+                    </label>
+                </th:block>
+            </fieldset>
+        </div>
+
+        <!--/* «Testo»: the workout's name and the typeface. Each typeface's name is written in it: the sample is the answer, and
+             «Pennello» written in Poppins would have to be tried to be known. */-->
+        <div class="story-panel" id="story-panel-testo" role="tabpanel" aria-labelledby="story-tab-testo" data-story-panel="testo"
+             hidden>
+            <label class="story-legend story-name-label" for="story-name" th:text="#{story.name.label}">Name</label>
+            <input type="text" class="story-name" id="story-name" data-story-name autocomplete="off" enterkeyhint="done"
+                   th:maxlength="${T(app.myono.dto.TextLimits).STORY_NAME}"
+                   th:placeholder="#{story.name.placeholder}">
+            <fieldset class="story-masks">
+                <legend class="story-legend" th:text="#{story.fonts}">Typeface</legend>
+                <th:block th:each="font : ${ {'pulito', 'pennello', 'racing'} }">
+                    <label class="story-mask">
+                        <input type="radio" name="story-font" data-story-font
+                               th:value="${font}" th:checked="${font == 'pulito'}">
+                        <span th:class="'story-font-sample story-font-' + ${font}"
+                              th:text="#{'story.font.' + ${font}}">Clean</span>
+                    </label>
+                </th:block>
+            </fieldset>
+        </div>
+
+        <!--/* «Colori»: the logo's colour, where it stands, and the colour of the words. The colours are circles, their names
+             for the screen reader (19/12, Luca: «solo cerchi con colore dentro tutto in riga, sopra logo e sotto
+             informazioni»). The logo in white, black, or one of the five palettes with the fade from the accent to the detail,
+             like the mark at the top (23/11); the words in eight full tints (23/11: «bianco, nero, verde fluo, giallo fluo,
+             arancione atomico, magenta, ciano e Tiffany»). */-->
+        <div class="story-panel" id="story-panel-colori" role="tabpanel" aria-labelledby="story-tab-colori"
+             data-story-panel="colori" hidden>
+            <fieldset class="story-masks story-swatches">
+                <legend class="story-legend" th:text="#{story.colours.logo}">Logo</legend>
+                <th:block th:each="tinta : ${ {'bianco', 'nero', 'pink', 'atomic', 'chrome', 'neon', 'tiffany'} }">
+                    <label class="story-mask">
+                        <input type="radio" name="story-logo-ink" data-story-logo-ink
+                               th:value="${tinta}" th:checked="${tinta == 'bianco'}">
+                        <span th:class="'story-ink-swatch story-logo-ink-' + ${tinta}" aria-hidden="true"></span>
+                        <span class="sr-only" th:text="#{'story.logoInk.' + ${tinta}}">Pink</span>
+                    </label>
+                </th:block>
+            </fieldset>
+            <fieldset class="story-masks">
+                <legend class="story-legend" th:text="#{story.masks}">Logo position</legend>
+                <th:block th:each="posto, riga : ${ {'sinistra', 'centro', 'destra'} }">
+                    <label class="story-mask">
+                        <input type="radio" name="story-mask" data-story-mask
+                               th:value="${posto}" th:checked="${posto == 'destra'}">
+                        <svg class="story-mask-glyph" viewBox="0 0 24 14" aria-hidden="true">
+                            <rect x="0.6" y="0.6" width="22.8" height="12.8" rx="2.2"
+                                  fill="none" stroke="currentColor" stroke-width="1.2"/>
+                            <circle cy="4" r="1.8" fill="currentColor"
+                                    th:attr="cx=${riga.index == 0 ? 5 : (riga.index == 1 ? 12 : 19)}"/>
+                        </svg>
+                        <span th:text="#{'story.mask.' + ${posto}}">Right</span>
+                    </label>
+                </th:block>
+            </fieldset>
+            <fieldset class="story-masks story-swatches">
+                <legend class="story-legend" th:text="#{story.colours.info}">Text</legend>
+                <th:block th:each="tinta : ${ {'bianco', 'nero', 'verde', 'giallo', 'arancio', 'magenta', 'ciano', 'tiffany'} }">
+                    <label class="story-mask">
+                        <input type="radio" name="story-ink" data-story-ink
+                               th:value="${tinta}" th:checked="${tinta == 'bianco'}">
+                        <span th:class="'story-ink-swatch story-ink-' + ${tinta}" aria-hidden="true"></span>
+                        <span class="sr-only" th:text="#{'story.ink.' + ${tinta}}">Light</span>
+                    </label>
+                </th:block>
+            </fieldset>
+        </div>
+
+        <!--/* The «Rimetti», under the panels: one per piece in the bin, and «Rimetti tutto com'era» once something was moved.
+             The row is there only when there is something to put back (story.js, cestinati). */-->
         <div class="story-trashed" data-story-trashed hidden>
             <th:block th:each="pezzo : ${muscles != null ? {'info', 'info2', 'titolo', 'muscoli'} : {'info', 'info2', 'titolo'}}">
                 <button type="button" class="btn btn-secondary btn-sm story-restore" hidden
@@ -314,96 +397,6 @@
             <button type="button" class="btn btn-secondary btn-sm story-reset" data-story-reset
                     th:text="#{story.reset}">Put everything back</button>
         </div>
-    </div>
-    <!--/* Le tre scelte che si fanno a tocchi sull'icona: i campi restano, sono la scelta vera che story.js legge. L'allineamento
-         (07/11 sera, Luca: «Allineate a sinistra, al centro o a destra») sposta le righe dentro al blocco delle informazioni e
-         mai il blocco (23/11: «non deve modificarne la posizione nello spazio ma solo allineamenti del "paragrafo"»). */-->
-    <div class="story-cycled" hidden>
-        <fieldset class="story-masks">
-            <legend class="story-legend" th:text="#{story.photoTone}">Photo</legend>
-            <th:block th:each="tone : ${ {'colori', 'bn'} }">
-                <label class="story-mask">
-                    <input type="radio" name="story-photo-tone" data-story-photo-tone
-                           th:value="${tone}" th:checked="${tone == 'colori'}">
-                    <span th:text="#{'story.card.tone.' + ${tone}}">In colour</span>
-                </label>
-            </th:block>
-        </fieldset>
-        <fieldset class="story-masks" th:if="${muscles != null}">
-            <legend class="story-legend" th:text="#{story.bodies}">Muscles</legend>
-            <th:block th:each="figure : ${ {'nessuna', 'doppia', 'fronte', 'retro'} }">
-                <label class="story-mask">
-                    <input type="radio" name="story-body" data-story-bodies
-                           th:value="${figure}" th:checked="${figure == 'nessuna'}">
-                    <span th:text="#{'story.body.' + ${figure}}">None</span>
-                </label>
-            </th:block>
-        </fieldset>
-        <fieldset class="story-masks">
-            <legend class="story-legend" th:text="#{story.masks}">Layout</legend>
-            <th:block th:each="posto, riga : ${ {'sinistra', 'centro', 'destra'} }">
-                <label class="story-mask">
-                    <input type="radio" name="story-mask" data-story-mask
-                           th:value="${posto}" th:checked="${posto == 'destra'}">
-                    <svg class="story-mask-glyph" viewBox="0 0 24 14" aria-hidden="true">
-                        <rect x="0.6" y="0.6" width="22.8" height="12.8" rx="2.2"
-                              fill="none" stroke="currentColor" stroke-width="1.2"/>
-                        <circle cy="4" r="1.8" fill="currentColor"
-                                th:attr="cx=${riga.index == 0 ? 5 : (riga.index == 1 ? 12 : 19)}"/>
-                    </svg>
-                    <span th:text="#{'story.mask.' + ${posto}}">Right</span>
-                </label>
-            </th:block>
-        </fieldset>
-        <fieldset class="story-masks">
-            <legend class="story-legend" th:text="#{story.layouts}">Stats</legend>
-            <th:block th:each="disposizione : ${block != null ? {'orizzontali', 'verticali', 'minimale', 'carta'} : {'orizzontali', 'verticali', 'minimale'}}">
-                <label class="story-mask">
-                    <input type="radio" name="story-layout" data-story-layout
-                           th:value="${disposizione}" th:checked="${disposizione == 'orizzontali'}">
-                    <svg class="story-mask-glyph" viewBox="0 0 24 14" aria-hidden="true">
-                        <rect x="0.6" y="0.6" width="22.8" height="12.8" rx="2.2"
-                              fill="none" stroke="currentColor" stroke-width="1.2"/>
-                        <th:block th:if="${disposizione == 'orizzontali'}">
-                            <rect x="4" y="9" width="4" height="2" rx="1" fill="currentColor"/>
-                            <rect x="10" y="9" width="4" height="2" rx="1" fill="currentColor"/>
-                            <rect x="16" y="9" width="4" height="2" rx="1" fill="currentColor"/>
-                        </th:block>
-                        <th:block th:if="${disposizione == 'verticali'}">
-                            <rect x="14" y="3" width="6" height="1.8" rx="0.9" fill="currentColor"/>
-                            <rect x="14" y="6.1" width="6" height="1.8" rx="0.9" fill="currentColor"/>
-                            <rect x="14" y="9.2" width="6" height="1.8" rx="0.9" fill="currentColor"/>
-                        </th:block>
-                        <th:block th:if="${disposizione == 'minimale'}">
-                            <rect x="3" y="10" width="5" height="1.2" rx="0.6" fill="currentColor"/>
-                            <rect x="16" y="10" width="5" height="1.2" rx="0.6" fill="currentColor"/>
-                        </th:block>
-                        <th:block th:if="${disposizione == 'carta'}">
-                            <rect x="5" y="4" width="14" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/>
-                        </th:block>
-                    </svg>
-                    <span th:text="#{'story.layout.' + ${disposizione}}">Across</span>
-                </label>
-            </th:block>
-        </fieldset>
-        <fieldset class="story-masks">
-            <legend class="story-legend" th:text="#{story.aligns}">Alignment</legend>
-            <th:block th:each="lato, riga : ${ {'sinistra', 'centro', 'destra'} }">
-                <label class="story-mask">
-                    <input type="radio" name="story-align" data-story-align
-                           th:value="${lato}" th:checked="${lato == 'centro'}">
-                    <svg class="story-mask-glyph" viewBox="0 0 24 14" aria-hidden="true">
-                        <th:block th:with="corto=${riga.index == 0 ? 2 : (riga.index == 1 ? 6 : 10)}">
-                            <rect x="2" y="2" width="20" height="2" rx="1" fill="currentColor"/>
-                            <rect y="6" width="12" height="2" rx="1" fill="currentColor" th:attr="x=${corto}"/>
-                            <rect x="2" y="10" width="20" height="2" rx="1" fill="currentColor"/>
-                        </th:block>
-                    </svg>
-                    <span th:text="#{'story.align.' + ${lato}}">Centre</span>
-                </label>
-            </th:block>
-        </fieldset>
-    </div>
     </div>
 
     <!--/* I DUE COMANDI SOTTO LA CARTOLINA, AFFIANCATI (21/11, Davide, con la schermata del carosello: «deve presentare i due
@@ -427,24 +420,6 @@
                 th:data-story-unavailable="#{story.unavailable}"
                 th:data-story-preparing="#{story.preparing}" th:data-story-no-video="#{story.noVideo}"
                 th:data-story-again="#{story.again}" th:data-story-old-app="#{story.oldApp}">Share</button>
-    </div>
-
-    <div class="story-actions">
-        <!--/*
-          Il campo file sta qui, uno solo, e due etichette lo aprono: questa e il piu' dentro al
-          riquadro vuoto. Due campi vorrebbero dire due stati da tenere in passo.
-
-          data-again e' come si chiama il tasto quando una foto c'e' gia': "scegli una foto" dopo
-          che ne hai scelta una non e' sbagliato, e' solo la frase di prima rimasta li'. La seconda
-          parola sta nel fascio dei messaggi come la prima, perche' lo script non conosce nessuna
-          lingua.
-        */-->
-        <!--/* Una foto o un video (05/12, Luca: «basta mettere video sullo sfondo anziché foto»): il video fa da sfondo come la
-             foto, e le scritte, il marchio e i veli restano quelli. Come la foto, resta sul telefono. */-->
-        <input type="file" accept="image/*,video/*" id="story-photo" data-story-photo hidden>
-        <label class="btn btn-secondary story-pick" for="story-photo"
-               th:data-again="#{story.change}"
-               th:text="#{story.pick}">Choose a photo</label>
     </div>
 
     <p class="muted story-note" th:text="#{story.privacy}">

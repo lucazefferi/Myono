@@ -455,7 +455,7 @@
     });
     var look = sheet.querySelector("[data-story-card-look]:checked");
     cardLook = look ? look.value : "racing";
-    cardsTrayShowsTheLook();
+    cardsShowTheLook();
     var figuresIn = sheet.querySelector("[data-story-card-figures]:checked");
     cardFigures = figuresIn ? figuresIn.value : "griglia";
     [["story-card-palette", "pink"], ["story-card-ink", "nero"], ["story-card-tone", "colori"]].forEach(function (pair) {
@@ -482,7 +482,7 @@
         } else {
           figureTone = input.value;
         }
-        cardsTrayShowsTheLook();
+        cardsShowTheLook();
         showTheCard();
         numbersBack();
         disegna();
@@ -523,8 +523,7 @@
     if (nome) {
       nome.addEventListener("input", disegna);
     }
-    vassoioAperto = null;
-    comandi();
+    editorTabs();
     tocco(sheet.querySelector(".story-frame"));
     trascina(sheet.querySelector(".story-frame"));
     sheet.querySelector("[data-story-photo]").addEventListener("change", scegliFoto);
@@ -1741,24 +1740,9 @@
     cestinati();
   }
 
-  /* Il vassoio aperto sotto alla colonna dei comandi, per nome («titolo», «carattere», «marchio», «rimetti»), o null. */
-  var vassoioAperto = null;
-
   /*
-   * I COMANDI A DESTRA, COME NELLE STORIE (23/11, Luca: «con icone dei comandi a destra e non più nella card richiudibile»).
-   * Due specie di icona. Quelle con data-story-tool aprono il loro vassoio in fondo alla cartolina, uno alla volta, e un
-   * secondo tocco lo richiude. Quelle con data-story-cycle accendono la scelta dopo del loro gruppo di campi e mandano il
-   * «change» che story.js ascoltava gia' quando i campi stavano nella piega: chi disegna non sa da dove arriva la scelta.
-   * L'icona dice quella accesa (data-now) e il lettore di schermo la sente nel nome del bottone.
-   */
-  /*
-   * Where a tray opens: at the top, under the logo, when the information sits in the lower half of the postcard, so the
-   * changes show while they are made (19/12, Luca: «copre tutta la card e non si vede cosa applica le modifiche nel mentre che
-   * le faccio»). The name's tray stays at the bottom, on the keyboard.
-   */
-  /*
-   * Choosing a card shows it: «Le informazioni» goes to the card, and its icon says so. True when it was not the card yet.
-   * Opening the cards' tray does it too (26/12: «quando tocco icona card non la mostra ma devo toccare un colore»).
+   * Choosing a card shows it: «Dati» goes to «Carta». True when it was not the card yet. Opening the «Carta» tab does it too
+   * (26/12: «quando tocco icona card non la mostra ma devo toccare un colore»).
    */
   function showTheCard() {
     var asCard = sheet.querySelector("[data-story-layout][value=\"carta\"]");
@@ -1767,184 +1751,83 @@
     }
     asCard.checked = true;
     disposizione = "carta";
-    var cycle = sheet.querySelector("[data-story-cycle=\"story-layout\"]");
-    if (cycle) {
-      cycle.dataset.now = "carta";
-    }
     return true;
   }
 
-  /* The cards' tray shows only the choices of the card on: the palettes, or the figures' place, black or white and the tone. */
-  function cardsTrayShowsTheLook() {
-    var tray = sheet.querySelector("[data-story-tray=\"carte\"]");
-    if (tray) {
-      tray.dataset.look = cardLook === "racing" ? "racing" : "bn";
+  /* The «Carta» tab shows only the choices of the card on: the palettes, or the figures, black or white and the tone. */
+  function cardsShowTheLook() {
+    var panel = sheet.querySelector("[data-story-panel=\"carta\"]");
+    if (panel) {
+      panel.dataset.look = cardLook === "racing" ? "racing" : "bn";
     }
   }
 
-  function trayPlace(tray, name) {
-    var c = centro("info");
-    var o = spostamenti.info;
-    var low = name !== "titolo" && !!c && !o.via && c.y + o.y > G.H / 2;
-    tray.classList.toggle("is-top", low);
-  }
-
-  function comandi() {
-    sheet.querySelectorAll("[data-story-tool]").forEach(function (bottone) {
-      // Il dito su un'icona non toglie il fuoco al campo del nome: senza, il campo perdeva il fuoco prima del clic, il vassoio
-      // si chiudeva da se' (blur) e il clic sulla stessa icona lo riapriva invece di chiuderlo.
-      bottone.addEventListener("pointerdown", function (e) { e.preventDefault(); });
-      bottone.addEventListener("click", function () {
-        var nome = bottone.dataset.storyTool;
-        var era = vassoioAperto;
-        chiudiVassoio();
-        if (era === nome) {
-          return;
-        }
-        if (nome === "carte" && showTheCard()) {
+  /*
+   * THE TABS UNDER THE POSTCARD (26/12, the approved mock, in place of the column of icons and its trays): one panel at a
+   * time, with the fields of before; their «change» is what the drawing listens to. «Carta» shows the card as it opens.
+   */
+  function editorTabs() {
+    sheet.querySelectorAll("[data-story-tab]").forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        var name = tab.dataset.storyTab;
+        showTab(name);
+        if (name === "carta" && showTheCard()) {
           numbersBack();
           disegna();
         }
-        var vassoio = sheet.querySelector("[data-story-tray=\"" + nome + "\"]");
-        trayPlace(vassoio, nome);
-        vassoio.hidden = false;
-        bottone.setAttribute("aria-expanded", "true");
-        vassoioAperto = nome;
-        // The hint under an open tray showed through it, over «Colori della carta» (26/12): it leaves while a tray is open.
-        sheet.querySelector(".story-frame").classList.add("has-tray-open");
-        var campo = vassoio.querySelector("input[type=text]");
-        if (campo) {
-          scriviIlNome(campo);
-        }
       });
     });
-    sheet.querySelectorAll("[data-story-cycle]").forEach(function (bottone) {
-      var scelte = Array.prototype.slice.call(
-        sheet.querySelectorAll("input[name=\"" + bottone.dataset.storyCycle + "\"]"));
-      var nome = bottone.getAttribute("aria-label");
-      function mostra() {
-        var acceso = scelte.filter(function (c) { return c.checked; })[0];
-        if (acceso) {
-          bottone.dataset.now = acceso.value;
-          bottone.setAttribute("aria-label", nome + ": " + acceso.closest("label").textContent.trim());
-        }
-      }
-      mostra();
-      bottone.addEventListener("click", function () {
-        chiudiVassoio();
-        var i = scelte.map(function (c) { return c.checked; }).indexOf(true);
-        var dopo = scelte[(i + 1) % scelte.length];
-        dopo.checked = true;
-        dopo.dispatchEvent(new Event("change", { bubbles: true }));
-        mostra();
-      });
-    });
-    // Un tocco fuori dal vassoio aperto lo richiude e non fa altro: senza, lo stesso tocco sul fianco della cartolina
-    // cambierebbe anche la maschera (tocco). Nella fase di cattura, prima che arrivi alla cornice.
-    sheet.querySelector(".story-stage").addEventListener("click", function (e) {
-      if (!vassoioAperto || e.target.closest(".story-tray, .story-rail")) {
-        return;
-      }
-      e.stopPropagation();
-      e.preventDefault();
-      chiudiVassoio();
-    }, true);
-    // «Fatto» sulla tastiera chiude il vassoio del nome, e con lui la tastiera; e cosi' la spunta sopra la tastiera di iOS e
-    // un tocco altrove, che tolgono il fuoco al campo (Luca, 23/11: «dopo aver cliccato conferma o aver cliccato fuori deve
-    // tornare a mostrare tutta la card»).
-    var nome = sheet.querySelector("[data-story-name]");
-    if (nome) {
-      nome.addEventListener("keydown", function (e) {
+    var field = sheet.querySelector("[data-story-name]");
+    if (field) {
+      field.addEventListener("focus", startNaming);
+      // «Fatto» on the keyboard closes it, and so do the tick over iOS's keyboard and a touch elsewhere, which take the focus.
+      field.addEventListener("keydown", function (e) {
         if (e.key === "Enter") {
           e.preventDefault();
-          chiudiVassoio();
+          field.blur();
         }
       });
-      nome.addEventListener("blur", function () {
-        if (vassoioAperto === "titolo") {
-          chiudiVassoio();
-        }
-      });
-    }
-    // Una volta per pagina e non per foglio: il foglio si riapre a ogni condivisione, la vista e' sempre quella.
-    if (window.visualViewport && !vistaAscoltata) {
-      vistaAscoltata = true;
-      window.visualViewport.addEventListener("resize", sopraLaTastiera);
-      window.visualViewport.addEventListener("scroll", sopraLaTastiera);
+      field.addEventListener("blur", doneNaming);
     }
   }
-  var vistaAscoltata = false;
+
+  function showTab(name) {
+    sheet.querySelectorAll("[data-story-tab]").forEach(function (tab) {
+      var on = tab.dataset.storyTab === name;
+      tab.classList.toggle("is-on", on);
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    sheet.querySelectorAll("[data-story-panel]").forEach(function (panel) {
+      panel.hidden = panel.dataset.storyPanel !== name;
+    });
+  }
 
   /*
-   * IL NOME SI SCRIVE SOPRA LA TASTIERA, COME NELLE STORIE (23/11, Luca, con la registrazione dello schermo: «se clicco sul
-   * titolo sposta male la schermata, tastiera deve essere allineata al box titolo»). Il vassoio del nome stava in fondo alla
-   * cartolina, e iOS, per mostrarlo, scorreva il foglio a modo suo: fra il campo e la tastiera restavano «Salva», «Condividi» e
-   * «Cambia foto», e a ogni lettera la vista saltava. Mentre si scrive il vassoio e' fisso e appoggiato sulla tastiera
-   * (sopraLaTastiera, dalla vista visibile, che e' cio' che la tastiera lascia); chiuso, il foglio e la pagina tornano dove
-   * erano, con la cartolina intera.
+   * The name is a field of the «Testo» tab (26/12): the keyboard brings it up like any field of the sheet. Closed, the sheet
+   * and the page go back where they were, with the whole postcard in view (23/11, Luca: «dopo aver cliccato conferma o aver
+   * cliccato fuori deve tornare a mostrare tutta la card»).
    */
-  var primaDelNome = null;
-  /* La barra di iOS sopra la tastiera (le frecce e la spunta) sta dentro la vista visibile: il suo posto, come in app.js. */
-  var BARRA_TASTIERA = 60;
+  var beforeNaming = null;
 
-  function scriviIlNome(campo) {
-    primaDelNome = { foglio: sheet.scrollTop, pagina: window.scrollY };
-    sheet.classList.add("is-naming");
-    sopraLaTastiera();
-    try {
-      campo.focus({ preventScroll: true });
-    } catch (e) {
-      campo.focus();
+  function startNaming() {
+    if (!beforeNaming) {
+      beforeNaming = { sheet: sheet.scrollTop, page: window.scrollY };
     }
   }
 
-  function sopraLaTastiera() {
-    if (!sheet || !sheet.classList.contains("is-naming")) {
+  function doneNaming() {
+    var where = beforeNaming;
+    beforeNaming = null;
+    if (!where) {
       return;
     }
-    var vassoio = sheet.querySelector("[data-story-tray=\"titolo\"]");
-    var vista = window.visualViewport;
-    var fondo = vista ? vista.offsetTop + vista.height : window.innerHeight;
-    // La tastiera c'e' quando la vista visibile e' molto piu' bassa della finestra (iOS); dove la finestra si accorcia con
-    // lei (Android) le due coincidono, e la barra di iOS non c'e'.
-    var tastiera = vista && vista.height < window.innerHeight - 120;
-    vassoio.style.top = Math.max(0, fondo - (tastiera ? BARRA_TASTIERA : 0) - vassoio.offsetHeight) + "px";
-  }
-
-  function finitoIlNome() {
-    var vassoio = sheet.querySelector("[data-story-tray=\"titolo\"]");
-    vassoio.style.top = "";
-    sheet.classList.remove("is-naming");
-    var campo = sheet.querySelector("[data-story-name]");
-    if (document.activeElement === campo) {
-      campo.blur();
+    // Twice: at once, and when the keyboard has gone down, which on iPhone still moves the view while it closes.
+    function putTheViewBack() {
+      sheet.scrollTop = where.sheet;
+      window.scrollTo({ top: where.page, behavior: "instant" });
     }
-    var dove = primaDelNome;
-    primaDelNome = null;
-    if (!dove) {
-      return;
-    }
-    // Due volte: subito, e quando la tastiera ha finito di scendere, che su iPhone sposta ancora la vista mentre si chiude.
-    function rimettiLaVista() {
-      sheet.scrollTop = dove.foglio;
-      window.scrollTo(0, dove.pagina);
-    }
-    rimettiLaVista();
-    setTimeout(rimettiLaVista, 350);
-  }
-
-  function chiudiVassoio() {
-    if (!vassoioAperto) {
-      return;
-    }
-    var era = vassoioAperto;
-    vassoioAperto = null;
-    sheet.querySelector(".story-frame").classList.remove("has-tray-open");
-    sheet.querySelector("[data-story-tray=\"" + era + "\"]").hidden = true;
-    sheet.querySelector("[data-story-tool=\"" + era + "\"]").setAttribute("aria-expanded", "false");
-    if (era === "titolo") {
-      finitoIlNome();
-    }
+    putTheViewBack();
+    setTimeout(putTheViewBack, 350);
   }
 
   /*
@@ -1978,10 +1861,7 @@
     cestinati();
   }
 
-  /*
-   * I «Rimetti», nel vassoio della freccia: uno per pezzo nel cestino, e la riga sparisce quando non c'e' niente da rimettere.
-   * Allora la freccia si spegne, e il vassoio, se era aperto, si chiude: aperto e vuoto sarebbe una striscia nera sulla foto.
-   */
+  /* The «Rimetti» under the tabs: one per piece in the bin, and the row is there only when there is something to put back. */
   function cestinati() {
     var riga = sheet.querySelector("[data-story-trashed]");
     var qualcuno = false;
@@ -1995,13 +1875,6 @@
         var o = spostamenti[n];
         return o.x || o.y || o.s !== 1 || o.r;
       });
-      var freccia = sheet.querySelector("[data-story-tool=\"rimetti\"]");
-      if (freccia) {
-        freccia.disabled = riga.hidden;
-      }
-      if (riga.hidden && vassoioAperto === "rimetti") {
-        chiudiVassoio();
-      }
     }
   }
 
@@ -2637,6 +2510,8 @@
     q = quote();
     PEZZI.forEach(disegnaPezzo);
     posa();
+    sheet.querySelector(".story-frame").classList.toggle("is-card", disposizione === "carta");
+    sheet.querySelector(".story-frame").classList.toggle("is-empty", !photo);
     sheet.querySelector("[data-story-empty]").hidden = !!photo;
     // Dopo «questo video non si apre», una foto o un altro video riportano la frase di sempre.
     var vuoto = sheet.querySelector("[data-story-empty] .story-empty-text");

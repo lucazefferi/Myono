@@ -853,7 +853,8 @@ informativo senza vendor lock-in.
   > 2026-12-18 (10)).
   > **[v4.889] (2026-12-26)** **Nella carta Racing la media del battito sta sotto le calorie**, e la linea del battito occupa le due
   > colonne prima, più alta: *fino al 26/12 la media aveva una colonna sua a destra e la linea, lunga e bassa, sembrava dritta*. Con un
-  > vassoio aperto la scritta «trascina e, con due dita…» non si vede più (`docs/DECISIONI.md`, 2026-12-26 (3)).
+  > vassoio aperto la scritta «trascina e, con due dita…» non si vede più (*i vassoi non ci sono più dalla [v4.898]*)
+  > (`docs/DECISIONI.md`, 2026-12-26 (3)).
   > **[v4.890] (2026-12-26)** *(cambia in parte [v4.861])* **In fondo alla carta Racing c'è di nuovo il nero sfumato**: dalla metà della
   > carta il buio scende fino quasi al nero sul bordo della cartolina, finché la carta sta in basso, e si vede anche senza foto (il fondo
   > blu notte passa sotto il buio). Sopra la carta la foto resta com'è, e la vignettatura resta quella leggera del 23/12
@@ -863,8 +864,18 @@ informativo senza vendor lock-in.
   > resta com'era. **E la carta Racing non porta più la data**, in nessuna delle due varianti (`docs/DECISIONI.md`, 2026-12-26 (5)).
   > **[v4.894] (2026-12-26)** *(cambia in parte [v4.891])* **A destra la carta Racing allinea tutti i dati sul bordo**: anche ogni
   > colonna della riga dei numeri e la media del battito (*fino al 26/12 restavano a sinistra nelle loro colonne*). **Toccare l'icona
-  > delle carte mostra la carta** (prima bisognava toccare un colore), e **i colori della carta sono le cinque tavolozze dell'app**, con
+  > delle carte mostra la carta** (prima bisognava toccare un colore; *dalla [v4.898] lo fa la scheda «Carta»*), e **i colori della carta sono le cinque tavolozze dell'app**, con
   > quella dell'atleta già scelta: *«I miei» non c'è più, era sempre uguale a una delle cinque* (`docs/DECISIONI.md`, 2026-12-26 (8)).
+  > **[v4.898] (2026-12-26)** *(sostituisce la colonna di icone e i vassoi della [v4.603], [v4.830] e [v4.838])* **La cartolina si
+  > modifica da cinque schede sotto l'anteprima**: Dati, Carta, Foto, Testo, Colori, un'icona e una parola ciascuna, una aperta alla
+  > volta; l'anteprima è più piccola, larga quanto lo schermo lascia sopra le schede. **Dati**: disposizione (Orizzontali,
+  > Verticali, Minimale, Carta) e allineamento. **Carta**, solo con la carta dell'allenamento: lo stile in due per due e sotto le sue
+  > scelte, i cinque colori per Racing, valori, colore e muscoli per le tre in bianco e nero; aprirla mostra la carta. **Foto**:
+  > «Scegli una foto o un video» (poi «Cambia foto o video»), a colori o in bianco e nero, e le sagome di una palestra fatta qui.
+  > **Testo**: il nome, un campo come gli altri del foglio, e il carattere. **Colori**: il logo, il suo posto e le scritte. I
+  > «Rimetti» stanno sotto le schede, solo quando c'è qualcosa da rimettere; la riga delle cifre sopra la cartolina resta solo per il
+  > lettore di schermo. Senza foto, con la carta, la scritta e il «+» stanno in alto, lontano dalla carta (`docs/DECISIONI.md`,
+  > 2026-12-26 (12)).
   > **[v4.856] (2026-12-22)** *(sostituisce la carta «App» di [v4.824] e [v4.825])* **La prima carta della cartolina è «Racing»**, per
   > ogni sport: lo sport e il giorno (*la data tolta dalla [v4.891]*), grande la distanza (il volume in palestra, il tempo dove non c'è né l'una né l'altro), gli altri
   > numeri in fila, e i muscoli o la linea del battito, nel colore della tavolozza scelta. Non ha una scatola: la foto si scurisce
@@ -880,7 +891,7 @@ informativo senza vendor lock-in.
   > 2026-12-18 (13) e (14)).
   > **[v4.829] (2026-12-19)** Nella «Scheda tecnica» le barre dei muscoli finiscono alla quota più alta arrotondata al cinque
   > sopra (24% su 25, 38% su 40), non al 100%; il numero accanto resta la quota vera (`docs/DECISIONI.md`, 2026-12-19 (2)).
-  > **[v4.830] (2026-12-19)** I vassoi della cartolina si aprono lontano dalle informazioni (in alto se stanno in basso); quello
+  > **[v4.830] (2026-12-19)** *(i vassoi non ci sono più dalla [v4.898]: le scelte stanno nelle schede sotto la cartolina)* I vassoi della cartolina si aprono lontano dalle informazioni (in alto se stanno in basso); quello
   > delle carte mostra solo le scelte della carta accesa; il cerchio dei colori ha due righe di cerchi, il logo sopra e le
   > informazioni sotto, e «Aa» è solo il carattere (`docs/DECISIONI.md`, 2026-12-19 (4)).
   > **[v4.831] (2026-12-19)** In «Minimale» la colonna di destra è un pezzo a sé: le due colonne si spostano e si ridimensionano
@@ -897,7 +908,7 @@ informativo senza vendor lock-in.
   > piene le passate, segnata quella di adesso), e la settimana in tre caselle, palestre, corse e km (`ProgrammeService.glance`).
   > Il «+» di un giorno libero sta al posto del cerchio. Il mese resta una carta sua sulla pagina
   > di un piano (`docs/DECISIONI.md`, 2026-12-19 (6)).
-  > **[v4.838] (2026-12-20)** **Cartolina**: il campo del titolo è largo quanto il vassoio (lo stringeva a 68 pixel una regola
+  > **[v4.838] (2026-12-20)** **Cartolina**: il campo del titolo è largo quanto il vassoio (*dalla [v4.898] quanto la scheda «Testo»*) (lo stringeva a 68 pixel una regola
   > delle storie del feed), e titolo, numeri e sagome si stringono fino a un quinto della loro misura, non più a metà
   > (`docs/DECISIONI.md`, 2026-12-20 (7)).
 - Le metriche aggregate provengono dagli aggregati continui TimescaleDB e sono
@@ -1371,7 +1382,7 @@ informativo senza vendor lock-in.
 > mesi del piano (al più tre) come il calendario di «Attività programmate», e in fondo «Sì, metti a calendario» o «No, cambio
 > qualcosa», con un riquadro: le parole rifanno la proposta, che torna lì, e niente va nel calendario finché non arriva il sì.
 > Sostituisce la lista delle settimane del 06/11 (`docs/DECISIONI.md`, 2026-11-07 (25)).
-> **[v4.603] (2026-11-23)** **I comandi della cartolina stanno in una colonna di icone a destra, come nelle storie**: il
+> **[v4.603] (2026-11-23)** *(la colonna e i vassoi sostituiti dalle schede sotto la cartolina della [v4.898], 26/12)* **I comandi della cartolina stanno in una colonna di icone a destra, come nelle storie**: il
 > titolo, «Aa» (carattere e colore delle scritte), il colore del logo, riga o colonna, l'allineamento, dove sta il logo,
 > rimetti. Il titolo, «Aa», il colore del logo e rimetti aprono un vassoio in fondo alla cartolina (quello del titolo,
 > mentre si scrive, appoggiato sulla tastiera; chiuso, la cartolina torna intera); gli altri tre passano alla

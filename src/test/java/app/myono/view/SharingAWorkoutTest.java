@@ -169,7 +169,7 @@ class SharingAWorkoutTest {
                 .doesNotContain("metric-ask-slot")
                 .doesNotContain("Non valutato").doesNotContain("delete-x");
         String sheet = TemplatePages.view("fragments/story :: sheet", model);
-        assertThat(sheet).contains("value=\"carta\"").contains("data-when=\"carta\"");
+        assertThat(sheet).contains("value=\"carta\"").contains("data-story-tab=\"carta\"");
         // The black-and-white cards and the figures in a row (18/12, «implementa anche queste», «anche versioni con
         // informazioni in riga anziché tabella 2x2»): the tray, the big figure marked, the shares of the muscles.
         // And (18/12) the coloured card's palettes, the black-and-white cards black or white, the figures in colour or not,
@@ -225,7 +225,7 @@ class SharingAWorkoutTest {
         String html = render(map);
         assertThat(html).contains("data-story-view=\"front\"").contains("data-story-view=\"back\"")
                 .contains("/img/corpo/maschio-fronte-piatta.png").contains("data-story-layer=\"muscoli\"")
-                .contains("data-story-cycle=\"story-body\"").contains("data-story-restore=\"muscoli\"")
+                .contains("data-story-bodies").contains("data-story-restore=\"muscoli\"")
                 .containsPattern("<path d=\"[^\"]+\" fill=\"[^\"]+\"");
         assertThat(html).containsPattern("<input[^>]*name=\"story-body\"[^>]*value=\"nessuna\"[^>]*checked=\"checked\"");
         for (String figure : List.of("doppia", "fronte", "retro")) {
@@ -456,23 +456,24 @@ class SharingAWorkoutTest {
      */
     /**
      * Davide, 21/11, con la schermata del carosello: sotto la cartolina i due bottoni affiancati, «Salva l'immagine» e
-     * «Condividi»; poi «Cambia foto». Dal 23/11 la piega «Modifica la card» non c'è più (i comandi stanno a destra, sulla
-     * cartolina), e sotto restano questi, come erano (Luca: «Salva e condividi restano sotto come è ora. Anche cambia foto»).
+     * «Condividi». Dal 26/12 fra la cartolina e la fila stanno le schede (il mock approvato), e «Cambia foto» è nella scheda
+     * «Foto».
      */
     @Test
-    @DisplayName("sotto la cartolina salva e condividi affiancati, poi la foto; la piega non c'è più")
+    @DisplayName("sotto la cartolina le schede, poi salva e condividi affiancati; la foto si sceglie nella scheda Foto")
     void saveAndShareSitUnderTheCard() {
         String html = render();
 
         int fila = html.indexOf("class=\"story-out\"");
-        int foto = html.indexOf("class=\"btn btn-secondary story-pick\"");
-        assertThat(fila).as("la fila dei due bottoni, dopo i comandi della cartolina")
-                .isGreaterThan(html.indexOf("class=\"story-frame\"")).isGreaterThan(html.indexOf("data-story-rail"));
-        String inFila = html.substring(fila, foto);
+        int schede = html.indexOf("data-story-editor");
+        assertThat(schede).as("le schede dopo la cornice").isGreaterThan(html.indexOf("class=\"story-frame\""));
+        assertThat(fila).as("la fila dei due bottoni, dopo le schede").isGreaterThan(schede);
+        String inFila = html.substring(fila);
         assertThat(inFila.indexOf("data-story-save")).as("salva a sinistra").isPositive()
                 .isLessThan(inFila.indexOf("data-story-share"));
-        assertThat(foto).as("e la foto sotto la fila").isGreaterThan(fila);
-        assertThat(html).as("niente piu' piega").doesNotContain("<details").doesNotContain("story-edit");
+        assertThat(pannello(html, "foto")).as("la foto nella sua scheda")
+                .contains("class=\"btn btn-secondary story-pick\"").contains("id=\"story-photo\"");
+        assertThat(html).as("niente piu' piega").doesNotContain("<details").doesNotContainPattern("story-edit(?![\\w-])");
     }
 
     @Test
@@ -610,72 +611,80 @@ class SharingAWorkoutTest {
      * riga si restringe invece di uscire.
      */
     /**
-     * <b>I comandi a destra, come nelle storie</b> (23/11, Luca, con una schermata di Instagram: <i>«con icone dei comandi a
-     * destra e non più nella card richiudibile, trova icone adatte (inserimento titolo, colore e stile font, disposizione
-     * scritte oriz o vert, allineamenti informazioni)»</i>; il mock approvato: <i>«Ottimo così»</i>). Una colonna di icone
-     * nell'ordine del mock: il titolo, «Aa», il colore del logo, riga o colonna, l'allineamento, il posto del logo, rimetti.
-     * Quattro aprono un vassoio, tre girano fra le scelte; ogni gruppo di campi sta dove la sua icona lo raggiunge.
+     * <b>Le schede sotto la cartolina</b> (26/12, Luca: <i>«ridisegna anche meglio la sezione di creazione della card perché è
+     * molto confusionaria»</i>; il mock con le schede: <i>«Mock ok»</i>). La colonna di icone e i vassoi sopra la foto non ci
+     * sono più: sotto un'anteprima più piccola cinque schede, un'icona e una parola ciascuna, nell'ordine del mock, e in ogni
+     * scheda le sue scelte. I campi sono quelli di prima, con gli stessi nomi: story.js ascolta i loro «change» come prima.
      */
     @Test
-    @DisplayName("i comandi a destra: titolo, Aa, colore del logo, riga o colonna, allineamento, posto del logo, rimetti")
-    void theToolsStandOnTheRight() throws IOException {
-        String sheet = render();
-        java.util.regex.Matcher comandi = java.util.regex.Pattern
-                .compile("data-story-(?:tool|cycle)=\"([a-z-]+)\"").matcher(sheet);
+    @DisplayName("sotto la cartolina cinque schede: Dati, Carta, Foto, Testo, Colori, ognuna con le sue scelte")
+    void theEditorHasFiveTabs() throws IOException {
+        String sheet = withTheCard();
+        Matcher schede = Pattern.compile("data-story-tab=\"([a-z]+)\"").matcher(sheet);
         List<String> ordine = new java.util.ArrayList<>();
-        while (comandi.find()) {
-            ordine.add(comandi.group(1));
+        while (schede.find()) {
+            ordine.add(schede.group(1));
         }
-        // Since 18/12 the photo in black and white, before the layout.
-        assertThat(ordine).containsExactly("titolo", "carattere", "marchio", "story-photo-tone", "story-layout",
-                "story-align", "story-mask", "rimetti");
-        assertThat(sheet.indexOf("data-story-rail")).as("la colonna sta sulla cartolina, dopo la cornice")
-                .isGreaterThan(sheet.indexOf("class=\"story-frame\""));
-        for (String[] dove : List.of(new String[] {"titolo", "data-story-name"},
-                new String[] {"carattere", "name=\"story-font\""},
-                // 19/12, Luca: «comando colori voglio che apra editor sia informazioni che logo [...] sopra logo e sotto
-                // informazioni»: the information's colour moved from «Aa» to the colours, under the logo's.
-                new String[] {"marchio", "name=\"story-ink\""},
-                new String[] {"marchio", "name=\"story-logo-ink\""}, new String[] {"rimetti", "data-story-reset"})) {
-            assertThat(vassoio(sheet, dove[0])).as(dove[1] + " nel vassoio " + dove[0]).contains(dove[1]);
+        assertThat(ordine).containsExactly("dati", "carta", "foto", "testo", "colori");
+        assertThat(sheet.indexOf("data-story-editor")).as("le schede sotto la cartolina, fuori dalla cornice")
+                .isGreaterThan(sheet.indexOf("class=\"story-stage\""));
+        assertThat(sheet).as("niente piu' colonna ne' vassoi").doesNotContain("story-rail").doesNotContain("data-story-tray")
+                .doesNotContain("data-story-tool").doesNotContain("data-story-cycle");
+        for (String[] dove : List.of(new String[] {"dati", "name=\"story-layout\""}, new String[] {"dati", "name=\"story-align\""},
+                new String[] {"carta", "name=\"story-card-look\""}, new String[] {"carta", "name=\"story-card-palette\""},
+                new String[] {"carta", "name=\"story-card-figures\""}, new String[] {"carta", "name=\"story-card-ink\""},
+                new String[] {"foto", "data-story-photo"}, new String[] {"foto", "name=\"story-photo-tone\""},
+                new String[] {"testo", "data-story-name"}, new String[] {"testo", "name=\"story-font\""},
+                new String[] {"colori", "name=\"story-logo-ink\""}, new String[] {"colori", "name=\"story-mask\""},
+                new String[] {"colori", "name=\"story-ink\""})) {
+            assertThat(pannello(sheet, dove[0])).as(dove[1] + " nella scheda " + dove[0]).contains(dove[1]);
         }
-        assertThat(vassoio(sheet, "carattere")).as("«Aa» is the typeface only").doesNotContain("name=\"story-ink\"");
-        String colours = vassoio(sheet, "marchio");
-        assertThat(colours.indexOf("name=\"story-logo-ink\"")).as("the logo on top, the information under it")
-                .isLessThan(colours.indexOf("name=\"story-ink\""));
-        assertThat(colours).as("only circles: the names are for the screen reader").contains("class=\"sr-only\"")
+        String colori = pannello(sheet, "colori");
+        assertThat(colori.indexOf("name=\"story-logo-ink\"")).as("il logo in cima, il suo posto, poi le scritte")
+                .isLessThan(colori.indexOf("name=\"story-mask\"")).isLessThan(colori.indexOf("name=\"story-ink\""));
+        assertThat(colori).as("solo cerchi: i nomi sono per il lettore di schermo").contains("class=\"sr-only\"")
                 .contains("story-swatches");
-        for (String gruppo : List.of("story-layout", "story-align", "story-mask")) {
-            assertThat(sheet).as("le scelte di " + gruppo + " ci sono, e l'icona gira fra loro")
-                    .contains("name=\"" + gruppo + "\"").contains("data-story-cycle=\"" + gruppo + "\"");
-        }
-        // La freccia parte spenta: finche' non c'e' niente da rimettere, il suo vassoio sarebbe vuoto.
-        assertThat(sheet).containsPattern("data-story-tool=\"rimetti\"[^>]*disabled");
+        assertThat(sheet).as("le cifre sopra la cartolina restano solo per il lettore di schermo")
+                .contains("class=\"story-facts sr-only\"");
 
         String script = withoutJsComments(read(SCRIPT));
-        assertThat(script).as("l'icona accende la scelta dopo e manda il change che il disegno ascolta")
-                .contains("dopo.checked = true;")
-                .contains("dopo.dispatchEvent(new Event(\"change\", { bubbles: true }));");
+        int mostra = script.indexOf("function showTab(");
+        assertThat(script.substring(mostra, script.indexOf("\n  }\n", mostra))).as("una scheda aperta alla volta")
+                .contains("panel.hidden = panel.dataset.storyPanel !== name;")
+                .contains("tab.setAttribute(\"aria-selected\", on ? \"true\" : \"false\");");
         assertThat(script).contains("[data-story-layout]:checked").contains("disposizione === \"verticali\"")
                 .contains("function numeriInColonna(");
+
+        String senza = render();
+        assertThat(senza).as("senza la carta dell'allenamento la scheda Carta non c'e'")
+                .doesNotContain("data-story-tab=\"carta\"").doesNotContain("data-story-panel=\"carta\"")
+                .contains("data-story-tab=\"colori\"");
     }
 
     /**
-     * <b>La cartolina parte già fatta, e i vassoi arrivano chiusi</b> (12/11, Luca: <i>«voglio che la card di condivisione
-     * presenti queste come impostazioni di default»</i>): i pallini accesi sono quelli della sua cattura - pulito, logo chiaro
-     * a destra, scritte chiare, in riga, al centro - e nessun vassoio copre la foto prima di un tocco.
+     * <b>La cartolina parte già fatta, e si apre su «Dati»</b> (12/11, Luca: <i>«voglio che la card di condivisione presenti
+     * queste come impostazioni di default»</i>): i pallini accesi sono quelli della sua cattura - pulito, logo chiaro a destra,
+     * scritte chiare, in riga, al centro - e delle schede è aperta solo la prima.
      */
     @Test
-    @DisplayName("le impostazioni di partenza della cattura di Luca, e i vassoi chiusi")
-    void theCardStartsMadeWithTheTraysClosed() {
-        String sheet = render();
-        java.util.regex.Matcher vassoi = java.util.regex.Pattern.compile("<div class=\"story-tray\"[^>]*>").matcher(sheet);
-        int quanti = 0;
-        while (vassoi.find()) {
-            quanti++;
-            assertThat(vassoi.group()).as("arriva chiuso").contains("hidden");
+    @DisplayName("le impostazioni di partenza della cattura di Luca, e aperta solo la scheda Dati")
+    void theCardStartsMadeOnTheFirstTab() {
+        String sheet = withTheCard();
+        Matcher pannelli = Pattern.compile("<div class=\"story-panel\"[^>]*>").matcher(sheet);
+        int chiusi = 0;
+        int aperti = 0;
+        while (pannelli.find()) {
+            if (pannelli.group().contains("hidden")) {
+                chiusi++;
+            } else {
+                aperti++;
+                assertThat(pannelli.group()).contains("data-story-panel=\"dati\"");
+            }
         }
-        assertThat(quanti).isEqualTo(4);
+        assertThat(aperti).isEqualTo(1);
+        assertThat(chiusi).isEqualTo(4);
+        assertThat(sheet).containsPattern("data-story-tab=\"dati\"[^>]*aria-selected=\"true\"")
+                .containsPattern("data-story-tab=\"carta\"[^>]*aria-selected=\"false\"");
         for (String[] acceso : List.of(new String[] {"story-font", "pulito"}, new String[] {"story-logo-ink", "bianco"},
                 new String[] {"story-mask", "destra"}, new String[] {"story-ink", "bianco"},
                 new String[] {"story-layout", "orizzontali"}, new String[] {"story-align", "centro"})) {
@@ -685,42 +694,54 @@ class SharingAWorkoutTest {
     }
 
     /**
-     * <b>Il nome si scrive sopra la tastiera, e chiuso torna la cartolina intera</b> (23/11, Luca, con la registrazione dello
-     * schermo: <i>«se clicco sul titolo sposta male la schermata, tastiera deve essere allineata al box titolo e dopo aver
-     * cliccato conferma o aver cliccato fuori deve tornare a mostrare tutta la card»</i>). La tastiera di iOS qui non si
-     * apre: la prova guarda i tre fatti nello script, e la posizione e le chiusure le ha guardate Chromium.
+     * <b>Il nome è un campo della scheda «Testo», e chiuso torna la cartolina intera</b> (23/11, Luca, con la registrazione
+     * dello schermo: <i>«dopo aver cliccato conferma o aver cliccato fuori deve tornare a mostrare tutta la card»</i>; dal
+     * 26/12 non è più un vassoio sopra la foto, e la tastiera lo porta su come ogni campo del foglio). La tastiera di iOS qui
+     * non si apre: la prova guarda i fatti nello script, e le chiusure le ha guardate Chromium.
      */
     @Test
-    @DisplayName("il nome si scrive sopra la tastiera; la spunta o un tocco fuori lo chiudono e rimettono la vista")
-    void theNameIsWrittenOverTheKeyboard() throws IOException {
+    @DisplayName("il nome sta nella scheda Testo con la sua etichetta; Invio o un tocco fuori lo chiudono e rimettono la vista")
+    void theNameIsAFieldOfTheTextTab() throws IOException {
+        String testo = pannello(render(), "testo");
+        assertThat(testo).contains("for=\"story-name\"").contains("id=\"story-name\"").contains("enterkeyhint=\"done\"");
         String script = withoutJsComments(read(SCRIPT));
-        int sopra = script.indexOf("function sopraLaTastiera(");
-        assertThat(script.substring(sopra, script.indexOf("\n  }\n", sopra)))
-                .as("il vassoio si appoggia al fondo della vista visibile, non alla finestra")
-                .contains("vista.offsetTop + vista.height").contains("vassoio.style.top");
-        assertThat(script).as("e la segue mentre la tastiera sale e la vista scorre")
-                .contains("window.visualViewport.addEventListener(\"resize\", sopraLaTastiera);")
-                .contains("window.visualViewport.addEventListener(\"scroll\", sopraLaTastiera);");
-        assertThat(script).as("perso il fuoco (la spunta di iOS, un tocco fuori), il vassoio si chiude")
-                .contains("nome.addEventListener(\"blur\", function () {");
-        int finito = script.indexOf("function finitoIlNome(");
+        int schede = script.indexOf("function editorTabs(");
+        assertThat(script.substring(schede, script.indexOf("\n  }\n", schede)))
+                .as("Invio toglie il fuoco, e perso il fuoco si rimette la vista")
+                .contains("field.blur();").contains("field.addEventListener(\"blur\", doneNaming);");
+        int finito = script.indexOf("function doneNaming(");
         assertThat(script.substring(finito, script.indexOf("\n  }\n", finito)))
                 .as("e il foglio e la pagina tornano dove erano")
-                .contains("sheet.scrollTop = dove.foglio;").contains("window.scrollTo(0, dove.pagina);");
+                .contains("sheet.scrollTop = where.sheet;").contains("window.scrollTo({ top: where.page, behavior: \"instant\" });");
     }
 
-    /** Il vassoio con quel nome: dal suo attributo al vassoio dopo, o alle scelte nascoste dopo l'ultimo. */
-    private static String vassoio(String sheet, String nome) {
-        int inizio = sheet.indexOf("data-story-tray=\"" + nome + "\"");
-        assertThat(inizio).as("il vassoio " + nome).isPositive();
-        int fine = sheet.indexOf("data-story-tray=", inizio + 1);
-        return sheet.substring(inizio, fine < 0 ? sheet.indexOf("class=\"story-cycled\"", inizio) : fine);
+    /** La scheda con quel nome: dal suo attributo alla scheda dopo, o ai «Rimetti» dopo l'ultima. */
+    private static String pannello(String sheet, String nome) {
+        int inizio = sheet.indexOf("data-story-panel=\"" + nome + "\"");
+        assertThat(inizio).as("la scheda " + nome).isPositive();
+        int fine = sheet.indexOf("data-story-panel=", inizio + 1);
+        return sheet.substring(inizio, fine < 0 ? sheet.indexOf("data-story-trashed", inizio) : fine);
+    }
+
+    /** The sheet of a run with the workout's card, so with the «Carta» tab. */
+    private static String withTheCard() {
+        java.util.Map<String, Object> model = new java.util.HashMap<>();
+        java.time.ZoneId rome = java.time.ZoneId.of("Europe/Rome");
+        java.time.LocalDate day = java.time.LocalDate.of(2026, 12, 26);
+        app.myono.dto.ActivitySummary run = new app.myono.dto.ActivitySummary(java.util.UUID.randomUUID(),
+                day.atTime(9, 0).atZone(rome).toInstant(), "RUNNING", "Corsa", 1512, null, null, null, null, null, null,
+                null, 380, "IN_APP", java.util.UUID.randomUUID(), null, null, null, null, "HEALTH_CONNECT", "garmin");
+        model.put("card", new StoryCard(List.of(new StoryCard.Stat("Durata", "25:12")), false));
+        model.put("block", new app.myono.dto.LastSessionCard(run, null, null, null, 300, null));
+        model.put("when", new AvailableInTheAppTest.Clock(rome));
+        model.put("today", day);
+        return TemplatePages.view("fragments/story :: sheet", model);
     }
 
     /**
      * <b>I testi si allineano a sinistra, al centro o a destra</b> (07/11 sera, Luca: <i>«per la scheda di condivisione voglio
      * che ci sia anche la possibilità di scegliere come centrare i testi, cioè come allinearli. Allineate a sinistra, al centro
-     * o a destra»</i>). Una scelta sola, dopo «Le informazioni»: allinea le righe dentro al blocco e il blocco non si muove
+     * o a destra»</i>). Una scelta sola, dopo «Disposizione»: allinea le righe dentro al blocco e il blocco non si muove
      * (23/11, Luca: <i>«non deve modificarne la posizione nello spazio ma solo allineamenti del "paragrafo"»</i>; prima la
      * colonna andava al margine, e con lo spostamento del dito sommato usciva dalla cartolina). In riga allinea l'etichetta
      * al numero di ogni colonna. Il nome dell'allenamento no: e' un pezzo a se', che si sposta col dito.
@@ -731,7 +752,7 @@ class SharingAWorkoutTest {
         String sheet = render();
         int layout = sheet.indexOf("name=\"story-layout\"");
         int align = sheet.indexOf("name=\"story-align\"");
-        assertThat(align).as("la scelta c'e', dopo «Le informazioni»").isGreaterThan(layout);
+        assertThat(align).as("la scelta c'e', dopo «Disposizione»").isGreaterThan(layout);
         assertThat(sheet.substring(align)).contains("value=\"sinistra\"").contains("value=\"destra\"")
                 .containsPattern("name=\"story-align\"[^>]*value=\"centro\"[^>]*checked");
 

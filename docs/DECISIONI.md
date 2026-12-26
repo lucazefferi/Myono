@@ -1274,6 +1274,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-26 (4) — In fondo alla carta Racing torna il nero sfumato, anche senza foto
 - 2026-12-26 (5) — La carta Racing si allinea anche a destra: sport e km a destra, il resto uguale
 - 2026-12-26 (8) — La carta Racing a destra allinea tutti i dati, l'icona delle carte mostra la carta, e i colori sono cinque
+- 2026-12-26 (12) — La cartolina si modifica da cinque schede sotto l'anteprima, non più dalla colonna di icone e dai vassoi
 
 ### Mobile e integrazioni
 
@@ -65670,3 +65671,45 @@ nella frase. Un test più recente che vale il record la toglie la notte dopo. Il
 rumore. **E si vede la mattina dopo**, come tutte le osservazioni: le scrive la notte.
 
 Prova: `ATestSlowerThanTheRecordIsObservedTest` (rossa togliendo la regola del più recente che vale il record).
+
+## 2026-12-26 (12) — La cartolina si modifica da cinque schede sotto l'anteprima, non più dalla colonna di icone e dai vassoi
+
+Il 26/12, Luca: *«ridisegna anche meglio la sezione di creazione della card perché è molto confusionaria»*. La colonna di icone sulla
+foto (23/11) aveva nove comandi senza una parola: quattro aprivano un vassoio sopra la foto, che copriva quello che cambiava (19/12,
+*«copre tutta la card»*), tre giravano fra le scelte a ogni tocco senza mostrarle, e le carte e «rimetti» si aprivano a parte. Per
+sapere cosa faceva un'icona bisognava toccarla. Il mock con le schede: *«Mock ok»*.
+
+**Ora** (`fragments/story :: sheet`, `editorTabs` in `story.js`): sotto un'anteprima più piccola (larga quanto lo schermo lascia
+sopra le schede, mai meno di 176 punti) cinque schede, un'icona e una parola ciascuna, e una sola aperta:
+- **Dati**: disposizione e allineamento;
+- **Carta**, solo con la carta dell'allenamento: lo stile e, sotto, le sole scelte di quello acceso (`data-look`, come il vassoio
+  del 19/12); aprirla mostra la carta, come l'icona dal 26/12 (8);
+- **Foto**: il bottone della foto o del video, a colori o in bianco e nero, e le sagome di una palestra fatta qui;
+- **Testo**: il nome e il carattere;
+- **Colori**: il logo, il suo posto e le scritte.
+
+I campi sono quelli di prima, con gli stessi nomi: lo script ascolta i loro «change» come prima, e le schede scelgono solo cosa si
+vede. Le scelte sono colonne uguali in una riga, alte 40 (i quattro stili e le quattro sagome in due per due); i colori, cerchi da 24.
+La parola delle schede è a 400 e non a 500 come nel mock: il secondo peso è dei titoli e dei bottoni (`NothingIsBoldButTitlesTest`).
+
+**Cambiato per conseguenza, e detto prima delle catture:**
+- I «Rimetti» (la freccia della colonna) sono una riga sotto le schede, solo quando c'è qualcosa da rimettere.
+- Il nome non è più un vassoio appoggiato sulla tastiera (23/11): è un campo della scheda «Testo», con la sua etichetta, e la
+  tastiera lo porta su come ogni campo del foglio; Invio o un tocco fuori la chiudono, e il foglio torna dov'era (`doneNaming`). Il
+  bordo del campo è del colore delle scritte della pagina e non più bianco fisso: non sta più sulla foto.
+- La riga delle cifre sopra l'anteprima resta solo per il lettore di schermo (`sr-only`): le cifre sono già sulla cartolina.
+- Con l'anteprima più piccola «Carica una foto o un video» andava a capo storto, e con la carta il «+» le cadeva sopra: la scritta
+  è centrata e bilanciata, e con la carta e senza foto scritta e «+» stanno in alto, mentre «trascina…» aspetta la foto (`is-card`
+  e `is-empty` sulla cornice, da `disegna`).
+- Le parole: «Disposizione», «Stile», «Colore», «Sagome», «Posto del logo», «Scritte», «Nome»; tolte le tre chiavi dei nomi delle
+  icone.
+
+**Un'eccezione scritta** alla regola delle pastiglie di scelta (colonne da 128, alte 48, `src/main/resources/CLAUDE.md`): qui righe
+da 40 con tre o quattro scelte, perché la cartolina resti in vista sopra di loro. Il mock le aveva così.
+
+**Non fatto**: la scheda aperta non si ricorda fra un'apertura e l'altra; il foglio si apre sempre su «Dati».
+
+Prove: `SharingAWorkoutTest.theEditorHasFiveTabs`, `theCardStartsMadeOnTheFirstTab`, `theNameIsAFieldOfTheTextTab` e
+`saveAndShareSitUnderTheCard`, e `TheRacingCardTest.theCardsToolShowsTheCard`, rosse con il foglio e lo script di prima. Guardata
+sul banco a 390 e 360 punti in Bento e Vetro, con e senza foto, con Racing e con uno stile in bianco e nero; col dito: le schede,
+la carta che si mostra, i «Rimetti» dopo uno spostamento, il nome chiuso con Invio.
