@@ -6195,15 +6195,15 @@ difficile e che un piano non si mette in pausa per una malattia o un infortunio.
 Oggi la pausa, la ripresa e lo spostamento di una data li fa il coach in chat (SPECIFICA [v4.407]); da guardare dove stanno
 nelle pagine del piano e del calendario, e portarli a un comando visibile senza passare dalla chat. Prima il mock.
 
-## 134. L'esito dei piani, per le analisi del team — *deciso il 25/12 (Davide), il consenso è fatto*
+## 134. L'esito dei piani, per le analisi del team — *deciso il 25/12 (Davide); fatti il consenso e i dati dell'esito*
 
 Il consenso c'è (`docs/DECISIONI.md` 2026-12-25 (9)): «Aiuta a migliorare i piani», spento finché l'atleta non lo accende. Restano
 due parti.
 
-- **A. L'esito di un piano, scritto quando finisce.** Oggi un piano chiuso o eliminato non lascia detto com'è andato. Una riga per
-  piano (dell'atleta, come ogni riga): tipo e settimane, sedute fatte sul totale, il carico, il risultato rispetto all'obiettivo, i
-  test prima e dopo, i dolori e gli infortuni aperti durante il piano. Si scrive per tutti (è il suo storico) e si legge per le
-  analisi solo con il consenso acceso. Prima i dati, poi un mock di dove l'atleta la vede.
+- **A. L'esito di un piano, scritto quando finisce.** *I dati ci sono dal 26/12* (`plan_outcomes`, V306, DECISIONI
+  2026-12-26 (1)): una riga quando un piano finisce, si lascia o si elimina, con le sedute fatte sul totale, il carico, la gara
+  contro l'obiettivo, i test prima e dopo, i dolori e gli infortuni. **Resta il mock di dove l'atleta la vede** (la pagina di un
+  piano chiuso, o il resoconto di `RESOCONTI.md`), da mostrare prima di scriverlo.
 - **C. Le analisi con Davide** sui piani di chi ha acceso il consenso, senza nome, fuori dall'app; quello che ne esce diventa una
   regola scritta in `GUIDA-CORSA.md` o `MODULO-PALESTRA.md`, mai un numero degli altri dentro un prompt
   (`OnlyThisAthleteReachesTheCoachTest` resta). Ogni query delle analisi filtra su `research_consent_at IS NOT NULL`.

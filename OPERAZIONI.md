@@ -810,6 +810,15 @@ se l'allenamento l'aveva già (un `.FIT` prima), e `no workout of this athlete i
 mai valori. Il tetto al minuto è quello dei lotti di allenamenti (`WORKOUTS_PER_MINUTE`, sei): tre serie e un lotto per
 lettura ci stanno; un 429 lascia quell'allenamento senza grafico fino all'apertura dopo.
 
+### 6.1duovicies L'esito dei piani (V306, dal 26/12/2026)
+
+V306 crea `plan_outcomes`, una riga per piano finito, lasciato o eliminato (DECISIONI 2026-12-26 (1)). Niente da fare su Railway e
+nessuna variabile nuova; l'ora si cambia con `app.plan.outcomes-cron` (03:40 di Roma). **La prima notte** scrive l'esito di tutti i
+piani già chiusi, in un'istruzione sola: per pochi atleti sono secondi, sotto lo `statement_timeout` di 30. **Nel registro**: `Plan
+outcomes written: N` le notti in cui ne scrive; nessuna riga vuol dire nessun piano chiuso dal giorno prima. **Cosa costa al
+deploy**: una tabella nuova, vuota. Tornare alla versione di prima regge: la tabella non la legge nessuno, e le righe scritte restano
+valide. **Chi estrae dati per le analisi** prende le righe degli atleti con `research_consent_at IS NOT NULL` (6.1unvicies).
+
 ### 6.1unvicies Il consenso alle analisi (V305, dal 25/12/2026)
 
 V305 aggiunge a `users` due colonne vuote, `research_consent_at` e `research_answered_at`: il consenso «Aiuta a migliorare i piani»

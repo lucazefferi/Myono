@@ -197,6 +197,17 @@ public class PlanBookController {
 
     private app.myono.service.FeatureUses uses;
 
+    /**
+     * Who writes a plan's outcome before it is deleted (26/12, {@link app.myono.service.PlanOutcomes}). From the setter: the tests
+     * that build the controller by hand do not delete plans.
+     */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void writeOutcomesWith(app.myono.service.PlanOutcomes outcomes) {
+        this.outcomes = outcomes;
+    }
+
+    private app.myono.service.PlanOutcomes outcomes;
+
     /** Senza la lettura del riquadro di «Nuovo piano»: le prove che non la guardano, e il piano nasce senza. */
     public PlanBookController(PlanBookService book, ProgrammeService programme,
             AthleteEventService events, PlannedSessionService planned,
@@ -1079,6 +1090,9 @@ public class PlanBookController {
      * eliminare. Diversamente devono rimanere»): gli {@code evento} spuntati se ne vanno prima ({@link
      * AthleteEventService#forgetWithThePlan}), perché i legami se ne vanno con il piano; quelli non spuntati, e tutti senza una
      * spunta, restano. Un valore che non è un id si ignora.
+     *
+     * <p>Prima di tutto l'esito del piano ({@link app.myono.service.PlanOutcomes#beforeDeleting}, 26/12): dopo, le date spuntate e
+     * il legame delle sedute fatte non ci sono più.
      */
     @PostMapping("/piani/{planId}/elimina")
     public String delete(@PathVariable UUID planId, @RequestParam(required = false) List<String> evento,
@@ -1086,6 +1100,10 @@ public class PlanBookController {
         UUID userId = currentUser.get().id();
         List<UUID> chosen = evento == null ? List.of() : evento.stream().map(PlanBookController::uuid)
                 .filter(java.util.Objects::nonNull).distinct().toList();
+        // The outcome first, while the plan still has its race, its tests and its done sessions (26/12).
+        if (outcomes != null) {
+            outcomes.beforeDeleting(userId, planId);
+        }
         int forgotten = chosen.isEmpty() ? 0 : events.forgetWithThePlan(userId, planId, chosen);
         int removed = programme.deletePlan(userId, planId);
         redirect.addFlashAttribute(removed < 0 ? "planError" : "successKey", removed < 0 ? "trainingPlan.error.gone"

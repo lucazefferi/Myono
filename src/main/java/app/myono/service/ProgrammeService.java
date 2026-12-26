@@ -218,6 +218,9 @@ public class ProgrammeService {
      * <p>Il feedback del piano se ne va con lui, per via del vincolo in V83 ({@code ON DELETE
      * CASCADE}): sono note scritte su un programma che non c'è più.
      *
+     * <p>Chi elimina un piano ne scrive prima l'esito ({@link PlanOutcomes#beforeDeleting}, 26/12): dopo, le sedute fatte non
+     * dicono più di quale piano erano.
+     *
      * @return quante sedute sono state tolte, o -1 se quel piano non è di questo atleta
      */
     @Transactional
