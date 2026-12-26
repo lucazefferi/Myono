@@ -858,8 +858,11 @@ informativo senza vendor lock-in.
   > carta il buio scende fino quasi al nero sul bordo della cartolina, finché la carta sta in basso, e si vede anche senza foto (il fondo
   > blu notte passa sotto il buio). Sopra la carta la foto resta com'è, e la vignettatura resta quella leggera del 23/12
   > (`docs/DECISIONI.md`, 2026-12-26 (4)).
+  > **[v4.891] (2026-12-26)** **La carta Racing segue l'allineamento «a destra»**: lo sport con la sua sagoma e il numero grande
+  > (i km, il volume) vanno sul bordo destro; la riga dei numeri, il battito e i muscoli restano uguali. A sinistra e al centro
+  > resta com'era. **E la carta Racing non porta più la data**, in nessuna delle due varianti (`docs/DECISIONI.md`, 2026-12-26 (5)).
   > **[v4.856] (2026-12-22)** *(sostituisce la carta «App» di [v4.824] e [v4.825])* **La prima carta della cartolina è «Racing»**, per
-  > ogni sport: lo sport e il giorno, grande la distanza (il volume in palestra, il tempo dove non c'è né l'una né l'altro), gli altri
+  > ogni sport: lo sport e il giorno (*la data tolta dalla [v4.891]*), grande la distanza (il volume in palestra, il tempo dove non c'è né l'una né l'altro), gli altri
   > numeri in fila, e i muscoli o la linea del battito, nel colore della tavolozza scelta. Non ha una scatola: la foto si scurisce
   > verso il fondo, da un lato all'altro, senza bordi. **E «Tonnellaggio» si chiama «Volume»** in ogni scritta dell'app; i kg si
   > contano come prima (`docs/DECISIONI.md`, 2026-12-22 (5)).

@@ -818,7 +818,6 @@
       icon: icon,
       img: null,
       title: (face.querySelector("[data-face-title]") || {}).textContent || "",
-      day: ((face.querySelector("[data-face-day]") || {}).textContent || "").toUpperCase(),
       racing: Array.prototype.map.call(face.querySelectorAll("[data-face-racing] li"), function (li) {
         return { label: li.dataset.label.toUpperCase(), value: li.dataset.value };
       }),
@@ -1012,8 +1011,11 @@
 
   /*
    * The Racing card (22/12, Luca: «Racing, al posto della carta App», «Anche le corsa e altri sport»), without a box, straight on
-   * the photo: the sport and the day, the figure that counts large, the others in a row, and at the foot the muscles that worked
+   * the photo: the sport, the figure that counts large, the others in a row, and at the foot the muscles that worked
    * most or, without them, the heart line with its average. Icon, bars and line in the palette's colour. In canvas pixels.
+   * Aligned to the right (26/12: «variante allineata a dx con attività e km a dx e sotto uguale»), the sport and the big figure
+   * move to the right edge; the row and the foot stay as they are. Left and centre draw it to the left. No day since 26/12
+   * («Togli la data da racing»).
    */
   /** The height of the Racing card's heart line, in canvas pixels: 80 until 26/12, when it read as a straight line. */
   var RACING_HEART_H = 128;
@@ -1032,19 +1034,28 @@
     var x = G.MARGIN;
     var y = q.value + 16 - h;
     scatole.info = { x: x, y: y, w: w, h: h };
+    var right = allineamento === "destra";
     ctx.save();
     ctx.textBaseline = "alphabetic";
-    ctx.textAlign = "right";
-    var dayW = racingWords(faccia.day, x + w, y + 64, 40, w / 3, soft);
-    ctx.textAlign = "left";
-    iconIn(faccia.img, accent, x, y + 2, 72);
-    racingWords(faccia.title.toUpperCase(), x + 96, y + 64, 80, w - 96 - dayW - 32, white, 800);
+    var titleRoom = w - 96;
+    if (right) {
+      ctx.textAlign = "right";
+      var titleW = racingWords(faccia.title.toUpperCase(), x + w, y + 64, 80, titleRoom, white, 800);
+      iconIn(faccia.img, accent, x + w - titleW - 96, y + 2, 72);
+    } else {
+      ctx.textAlign = "left";
+      iconIn(faccia.img, accent, x, y + 2, 72);
+      racingWords(faccia.title.toUpperCase(), x + 96, y + 64, 80, titleRoom, white, 800);
+    }
     var top = y + 88;
     if (hero) {
-      racingWords(hero.label, x, top + 48, 32, w, soft);
-      numberWithUnit(hero.value, x - 4, top + 240, 240, w, white, white, 800, RACING);
+      ctx.textAlign = right ? "right" : "left";
+      racingWords(hero.label, right ? x + w : x, top + 48, 32, w, soft);
+      ctx.textAlign = "left";
+      numberWithUnit(hero.value, right ? x + w : x - 4, top + 240, 240, w, white, white, 800, RACING, right);
       top += 248;
     }
+    ctx.textAlign = "left";
     row.forEach(function (figure, i) {
       var cx = x + i * w / 3;
       racingWords(figure.label, cx, top + 72, 32, w / 3 - 24, soft);
@@ -1146,8 +1157,11 @@
     return m ? { n: m[1], u: m[2] } : { n: value || "", u: "" };
   }
 
-  /* A number with its unit, at most `room` wide: both shrink together until they fit. In the letters given, or the app's. */
-  function numberWithUnit(value, x, y, size, room, colour, unitColour, weight, letters) {
+  /*
+   * A number with its unit, at most `room` wide: both shrink together until they fit. In the letters given, or the app's. It
+   * starts at x, or ends there when `endsAtX`.
+   */
+  function numberWithUnit(value, x, y, size, room, colour, unitColour, weight, letters, endsAtX) {
     var parts = splitUnit(value);
     var s = size;
     var type = letters || PLAIN;
@@ -1169,14 +1183,15 @@
     while (s > size * 0.5 && unitWidth() > room) {
       s -= 1;
     }
+    var at = endsAtX ? x - unitWidth() : x;
     setNumber();
     ctx.fillStyle = colour;
-    ctx.fillText(parts.n, x, y);
+    ctx.fillText(parts.n, at, y);
     if (parts.u) {
       var nw = ctx.measureText(parts.n).width;
       setUnit();
       ctx.fillStyle = unitColour;
-      ctx.fillText(parts.u, x + nw + s * 0.1, y);
+      ctx.fillText(parts.u, at + nw + s * 0.1, y);
     }
     return s;
   }
