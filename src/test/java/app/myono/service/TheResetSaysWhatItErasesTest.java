@@ -52,6 +52,8 @@ class TheResetSaysWhatItErasesTest {
         GOES.put("plan_events", List.of("programmi", "programmes"));
         GOES.put("macro_cycle_days", List.of("programmi", "programmes"));
         GOES.put("macro_cycle_cards", List.of("programmi", "programmes"));
+        // L'esito di ogni piano (V306, 26/12): com'è andato, e se ne va con i programmi.
+        GOES.put("plan_outcomes", List.of("il loro esito", "their outcome"));
         GOES.put("telemetry_samples", List.of("dettaglio", "detail"));
         GOES.put("activity_sources", List.of("allenamenti", "workouts"));
         GOES.put("activities", List.of("allenamenti", "workouts"));
