@@ -28,6 +28,8 @@ import app.myono.model.SportType;
 import app.myono.security.CurrentUser;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.TestCalibration;
+import app.myono.service.TestPlacement;
+import app.myono.model.SessionKind;
 
 /**
  * <b>Il test propone, l'atleta decide</b> (Luca, 03/11: *«comunicare sempre che propone delle modifiche e chiedere conferma a
@@ -58,7 +60,8 @@ class TheTestProposesThePaceTest {
     private static TestCalibration.Proposal up() {
         return new TestCalibration.Proposal(UUID.randomUUID(), "Test dei 5 km", TODAY, SportType.RUNNING,
                 TestCalibration.Verdict.UP, 258, 270, 265, false,
-                List.of(new TestCalibration.Row("run.intervals", 280, 275), new TestCalibration.Row("run.easy", 365, 360)));
+                List.of(new TestCalibration.Row("run.intervals", 280, 275), new TestCalibration.Row("run.easy", 365, 360)),
+                null);
     }
 
     private static String render(TestCalibration.Proposal proposal) {
@@ -68,10 +71,15 @@ class TheTestProposesThePaceTest {
     }
 
     @Test
-    @DisplayName("la carta: cosa dice il test, i passi di prima e quelli nuovi, «Applica» e «Lascia com'è»")
+    @DisplayName("la carta: una riga sulla Home con «Vedi proposta», e nel foglio cosa dice il test, i passi e i due verbi")
     void theCardSaysWhatItProposes() {
         TestCalibration.Proposal proposal = up();
         String html = render(proposal);
+        String row = html.substring(0, html.indexOf("<dialog"));
+        assertThat(row).as("26/12: «una scheda che si apre apposta non appiccicato lì in home»")
+                .contains("Myono propone · dal test").contains("data-sheet-open=\"proposta-test-foglio\"")
+                .contains(">Vedi proposta<").doesNotContain(">Applica<").doesNotContain("4:35");
+        assertThat(html).contains("<dialog class=\"checkin-dialog\" id=\"proposta-test-foglio\"");
         assertThat(html).contains("Myono propone · dal test").contains("Test dei 5 km").contains("Ripetute")
                 .contains("4:40").contains("4:35").contains("Lento").contains(">Applica<").contains(">Lascia com")
                 .contains("action=\"/proposte/test/" + proposal.resultId() + "/applica\"")
@@ -80,18 +88,24 @@ class TheTestProposesThePaceTest {
     }
 
     @Test
-    @DisplayName("più lento: chiede di rifare il test, senza «Applica»")
-    void slowerAsksForAnotherTest() {
+    @DisplayName("più lento: propone il test al posto di una seduta dura, con il giorno e la seduta che lascia il posto")
+    void slowerPutsTheTestBackInPlaceOfAHardSession() {
         TestCalibration.Proposal retest = new TestCalibration.Proposal(UUID.randomUUID(), "Test dei 5 km", TODAY,
-                SportType.RUNNING, TestCalibration.Verdict.RETEST, 283, 270, 270, false, List.of());
-        assertThat(render(retest)).contains("rifallo").doesNotContain(">Applica<").contains(">Lascia com");
+                SportType.RUNNING, TestCalibration.Verdict.RETEST, 283, 270, 270, false, List.of(),
+                new TestPlacement.Placement(LocalDate.of(2026, 11, 12), UUID.randomUUID(), SessionKind.QUALITY));
+        String html = render(retest);
+        assertThat(html).as("26/12: «Il test deve sempre proporre di metterlo al posto di una seduta dura, e deve dirlo»")
+                .contains("al posto di una seduta dura").contains("Giovedì 12 novembre").contains("<s>Ripetute</s>")
+                .contains("<strong>Test dei 5 km</strong>").contains(">Applica<").contains(">Lascia com")
+                .doesNotContain("rifallo");
     }
 
     @Test
     @DisplayName("«Applica» e «Lascia com'è» chiamano il servizio e tornano alla home")
     void theTwoVerbs() {
         UUID result = UUID.randomUUID();
-        when(calibration.apply(eq(ATHLETE), eq(result), eq(TODAY), any())).thenReturn(true);
+        when(calibration.apply(eq(ATHLETE), eq(result), eq(TODAY), any()))
+                .thenReturn(Optional.of(TestCalibration.Verdict.UP));
         assertThat(controller.apply(result, Locale.ITALIAN, new RedirectAttributesModelMap())).isEqualTo("redirect:/dashboard");
         verify(calibration).apply(eq(ATHLETE), eq(result), eq(TODAY), any());
         assertThat(controller.keep(result, new RedirectAttributesModelMap())).isEqualTo("redirect:/dashboard");

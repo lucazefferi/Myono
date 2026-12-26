@@ -787,18 +787,7 @@ final class MixedWeeks {
             if (before == null || today == null) {
                 continue;
             }
-            if (legsHeavy(before) && WANTS_FRESH_LEGS.contains(today.workout())) {
-                cost += FRESH_LEGS_AFTER_HEAVY;
-            }
-            if (upperHeavy(before) && INTENSE_SWIM.contains(today.workout())) {
-                cost += SWIM_AFTER_UPPER;
-            }
-            if (upperHeavy(before) && WANTS_FRESH_UPPER.contains(today.workout())) {
-                cost += FRESH_UPPER_AFTER_HEAVY;
-            }
-            if (hard(before) && hard(today)) {
-                cost += HARD_AFTER_HARD;
-            }
+            cost += clashCost(before, today);
             PlanWriter.Session twoBefore = d >= 3 ? onDay[d - 2] : null;
             if (twoBefore != null && hard(twoBefore) && hard(today) && twoBefore.sport() == today.sport()) {
                 cost += HARD_TWO_DAYS_APART;
@@ -919,6 +908,50 @@ final class MixedWeeks {
     /** Una seduta dura: dal tipo, o per una palestra con il suo carico, pesante su un distretto. */
     static boolean hard(PlanWriter.Session one) {
         return one.load() == null ? one.workout().hard() : legsHeavy(one) || upperHeavy(one);
+    }
+
+    /**
+     * What one session costs the day after another, for the rules that clash whatever the sport: fresh legs after a session
+     * heavy on the legs, an intense swim or a WOD after one heavy on the upper body, and a hard one after a hard one. The
+     * week's cost ({@link #cost}) adds it day by day, and a test put back in the plan ({@code TestPlacement}) goes only where
+     * it is zero, before and after.
+     */
+    static double clashCost(PlanWriter.Session before, PlanWriter.Session today) {
+        double cost = 0;
+        if (legsHeavy(before) && WANTS_FRESH_LEGS.contains(today.workout())) {
+            cost += FRESH_LEGS_AFTER_HEAVY;
+        }
+        if (upperHeavy(before) && INTENSE_SWIM.contains(today.workout())) {
+            cost += SWIM_AFTER_UPPER;
+        }
+        if (upperHeavy(before) && WANTS_FRESH_UPPER.contains(today.workout())) {
+            cost += FRESH_UPPER_AFTER_HEAVY;
+        }
+        if (hard(before) && hard(today)) {
+            cost += HARD_AFTER_HARD;
+        }
+        return cost;
+    }
+
+    /** Whether {@code today} clashes with {@code before}, the day before it ({@link #clashCost}). */
+    static boolean clashes(PlanWriter.Session before, PlanWriter.Session today) {
+        return clashCost(before, today) > 0;
+    }
+
+    /** The test of a discipline, as the plans write it: one per sport, hard, with its own rules for the days around it. */
+    static Workout testOf(SportType sport) {
+        if (sport == null) {
+            return Workout.OTHER_TEST;
+        }
+        return switch (sport) {
+            case RUNNING, TRAIL -> Workout.RUN_TEST;
+            case SWIMMING -> Workout.SWIM_TEST;
+            case STRENGTH -> Workout.GYM_TEST;
+            case WALKING -> Workout.WALK_TEST;
+            case HIKING -> Workout.HIKE_TEST;
+            case HYROX, OCR, CROSSFIT -> Workout.HYB_TEST;
+            default -> Workout.OTHER_TEST;
+        };
     }
 
     /**

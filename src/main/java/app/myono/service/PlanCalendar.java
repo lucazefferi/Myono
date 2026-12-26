@@ -737,9 +737,10 @@ public class PlanCalendar {
 
     /**
      * Le sedute che stanno accanto a quelle del piano ({@link #othersOf}) come le legge {@link MixedWeeks}: il giorno, la
-     * disciplina, il tipo, e per la palestra il carico della sua scheda, o «non si sa». Una query per le loro schede.
+     * disciplina, il tipo, e per la palestra il carico della sua scheda, o «non si sa». Una query per le loro schede. Anche per
+     * il giorno di un test rimesso in piano ({@code TestPlacement}), che guarda le sedute attorno con le stesse regole.
      */
-    private List<PlanWriter.Session> sessionsOf(UUID userId, List<PlannedSession> others) {
+    List<PlanWriter.Session> sessionsOf(UUID userId, List<PlannedSession> others) {
         if (others.isEmpty()) {
             return List.of();
         }

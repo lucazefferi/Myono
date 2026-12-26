@@ -27,10 +27,12 @@ import app.myono.repository.UserDisciplineRepository;
  * <b>Il test muove il passo, e solo lui</b> (Luca, 03/11: *«dopo i risultati dei test si confermano o migliorano o
  * abbassano»*, con il 2% *«solamente [...] sul passo»*; `docs/lavoro/SCHEDE-A-BLOCCHI.md` §3.1). Dal risultato di un test di
  * corsa o di nuoto Java conta il passo che il test dice, lo confronta con quello di riferimento - il chilometro secco o il
- * passo sui 100 m dichiarati, da cui il piano scrive le sue sedute - e propone: alzarlo, del 2% al più; rifare il test, se è
- * venuto peggio di oltre il 3% (un giorno storto capita); abbassarlo, del 2% al più, solo se anche un test nei dieci giorni
- * prima era venuto peggio. Entro il 2% il test conferma, e non c'è niente da proporre. Sempre una proposta con «Applica» e
- * «Lascia com'è» (*«comunicare sempre che propone delle modifiche e chiedere conferma a utente»*), mai un cambio da solo.
+ * passo sui 100 m dichiarati, da cui il piano scrive le sue sedute - e propone: alzarlo, del 2% al più; rimettere il test in
+ * piano al posto di una seduta dura, se è venuto peggio di oltre il 3% ({@link TestPlacement}; fino al 26/12 una carta che
+ * diceva «rifallo» e non faceva niente: *«Al massimo deve proporre di rimettere in piano una seduta»*); abbassarlo, del 2% al più,
+ * solo se anche un test nei dieci giorni prima era venuto peggio. Entro il 2% il test conferma, e non c'è niente da proporre.
+ * Sempre una proposta con «Applica» e «Lascia com'è» (*«comunicare sempre che propone delle modifiche e chiedere conferma a
+ * utente»*), mai un cambio da solo.
  */
 @Service
 public class TestCalibration {
@@ -45,6 +47,8 @@ public class TestCalibration {
     static final int ASK_DAYS = 14;
     /** Entro quanti giorni prima un secondo test peggiore conferma il primo. */
     static final int RETEST_DAYS = 10;
+    /** Da quanti giorni dopo il test lo si rimette in piano: due giorni per recuperare da uno sforzo massimo (26/12). */
+    static final int RETEST_FROM_DAYS = 3;
     /** L'esponente di Riegel, uno solo per i test e per il livello ({@link AthleteDiscipline.Level#RIEGEL}). */
     static final double RIEGEL = AthleteDiscipline.Level.RIEGEL;
     /** Il passo di chi non l'ha dichiarato, come i piani e i modelli. */
@@ -74,9 +78,11 @@ public class TestCalibration {
      * La proposta di un test.
      *
      * @param perHundred vero per il nuoto: i passi sono sui 100 m, non sul chilometro
+     * @param retest     per {@link Verdict#RETEST}, la seduta dura di cui il test prende il posto ({@link TestPlacement}); null
+     *                   altrimenti
      */
     public record Proposal(UUID resultId, String title, LocalDate day, SportType sport, Verdict verdict, int testPace,
-            int before, int after, boolean perHundred, List<Row> rows) {
+            int before, int after, boolean perHundred, List<Row> rows, TestPlacement.Placement retest) {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public Proposal {
             rows = rows == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(rows));
@@ -98,14 +104,19 @@ public class TestCalibration {
     private final UserDisciplineRepository disciplines;
     private final PlanEventRepository links;
     private final PlanCalendar calendar;
+    private final TestPlacement placement;
+    private final AthleteEventService dates;
 
     public TestCalibration(AthleteResultRepository results, AthleteEventRepository events,
-            UserDisciplineRepository disciplines, PlanEventRepository links, PlanCalendar calendar) {
+            UserDisciplineRepository disciplines, PlanEventRepository links, PlanCalendar calendar,
+            TestPlacement placement, AthleteEventService dates) {
         this.results = results;
         this.events = events;
         this.disciplines = disciplines;
         this.links = links;
         this.calendar = calendar;
+        this.placement = placement;
+        this.dates = dates;
     }
 
     /** Il chilometro secco che un test su {@code metres} vale, con Riegel: il passo del test per (1000 / metri)^0,06. */
@@ -172,9 +183,31 @@ public class TestCalibration {
                         && !one.getHappenedOn().isBefore(test.getHappenedOn().minusDays(RETEST_DAYS)))
                 .anyMatch(one -> impliedPace(one).filter(pace -> pace > current * (1 + RETEST_BEYOND)).isPresent());
         String title = events.findByIdAndUserId(test.getEventId(), userId).map(AthleteEvent::getTitle).orElse(null);
-        return judge(current, implied, alsoWorseBefore).map(judged -> new Proposal(test.getId(), title,
-                test.getHappenedOn(), test.getSport(), judged.verdict(), implied, current, judged.proposed(), swim,
-                rows(current, judged.proposed(), swim)));
+        Optional<Judged> judged = judge(current, implied, alsoWorseBefore);
+        if (judged.isEmpty()) {
+            return Optional.empty();
+        }
+        TestPlacement.Placement retest = null;
+        if (judged.get().verdict() == Verdict.RETEST) {
+            // Nowhere to put the test back - no hard session of its discipline without a clash - and nothing to propose.
+            Optional<TestPlacement.Placement> found = placement.placeFor(userId, test.getSport(), plansOf(userId, test),
+                    later(today.plusDays(1), test.getHappenedOn().plusDays(RETEST_FROM_DAYS)));
+            if (found.isEmpty()) {
+                return Optional.empty();
+            }
+            retest = found.get();
+        }
+        return Optional.of(new Proposal(test.getId(), title, test.getHappenedOn(), test.getSport(), judged.get().verdict(),
+                implied, current, judged.get().proposed(), swim, rows(current, judged.get().proposed(), swim), retest));
+    }
+
+    /** The plans a test belongs to. */
+    private List<UUID> plansOf(UUID userId, AthleteResult test) {
+        return links.findByUserIdAndEventId(userId, test.getEventId()).stream().map(PlanEvent::getCycleId).toList();
+    }
+
+    private static LocalDate later(LocalDate one, LocalDate other) {
+        return one.isAfter(other) ? one : other;
     }
 
     /** Le sedute che cambiano, con gli scarti dei piani: ripetute, soglia, lento e lungo; per il nuoto le serie e il lento. */
@@ -205,16 +238,18 @@ public class TestCalibration {
      * «Applica»: il passo proposto diventa quello dichiarato, e i piani legati al test si riscrivono da oggi con lui - anche
      * quelli che il passo lo tengono loro ({@link PlanCalendar#recalibrate}). La risposta si ricorda: la proposta non torna.
      *
-     * @return vero se c'era una proposta da applicare
+     * @return what was applied, or empty when there was no proposal to apply
      */
     @Transactional
-    public boolean apply(UUID userId, UUID resultId, LocalDate today, Locale locale) {
-        Optional<Proposal> found = pending(userId, today).filter(one -> one.resultId().equals(resultId)
-                && one.verdict() != Verdict.RETEST);
+    public Optional<Verdict> apply(UUID userId, UUID resultId, LocalDate today, Locale locale) {
+        Optional<Proposal> found = pending(userId, today).filter(one -> one.resultId().equals(resultId));
         if (found.isEmpty()) {
-            return false;
+            return Optional.empty();
         }
         Proposal proposal = found.get();
+        if (proposal.verdict() == Verdict.RETEST) {
+            return putTheTestBack(userId, proposal) ? Optional.of(Verdict.RETEST) : Optional.empty();
+        }
         disciplines.setPace(userId, proposal.perHundred() ? SportType.SWIMMING : SportType.RUNNING, proposal.after());
         AthleteResult result = results.findByIdAndUserId(resultId, userId).orElseThrow();
         result.decidePace(true);
@@ -223,6 +258,28 @@ public class TestCalibration {
         for (PlanEvent link : links.findByUserIdAndEventId(userId, result.getEventId())) {
             calendar.recalibrate(userId, link.getCycleId(), runPace, locale);
         }
+        return Optional.of(proposal.verdict());
+    }
+
+    /**
+     * «Applica» on a slower test (26/12): the test goes back in the plan in the place of the hard session of {@link
+     * Proposal#retest}, with its title, sport and note ({@link AthleteEventService#addInPlaceOf}), linked to the plans of the
+     * first one. The paces stay; the proposal does not come back.
+     */
+    private boolean putTheTestBack(UUID userId, Proposal proposal) {
+        AthleteResult result = results.findByIdAndUserId(proposal.resultId(), userId).orElseThrow();
+        Optional<AthleteEvent> first = events.findByIdAndUserId(result.getEventId(), userId);
+        String title = first.map(AthleteEvent::getTitle).filter(one -> !one.isBlank()).orElse(proposal.title());
+        Optional<UUID> added = dates.addInPlaceOf(userId, proposal.retest().sessionId(), title,
+                first.map(AthleteEvent::getNote).orElse(null), proposal.sport());
+        if (added.isEmpty()) {
+            return false;
+        }
+        for (PlanEvent link : links.findByUserIdAndEventId(userId, result.getEventId())) {
+            links.save(new PlanEvent(userId, link.getCycleId(), added.get()));
+        }
+        result.decidePace(false);
+        results.save(result);
         return true;
     }
 

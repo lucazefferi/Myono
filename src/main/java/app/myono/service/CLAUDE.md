@@ -554,7 +554,9 @@ vale da sola anche per la proposta, e niente di quello che `create` fa deve usci
 dell'atleta su due palestre uguali di fila** pesa `MixedWeeks.ALIKE_SAID_NO`, più di ogni regola di carico (06/11). **E nel calendario il test segue la sua seduta** (06/11): spostata
 dall'agenda la seduta della sua disciplina, la data «Test» va con lei (`AthleteEventService.testsFollow`); chi sposta sedute in
 un modo nuovo decide se il test le segue. **Dall'11/12 lo chiede anche `WeekRearrangementService.apply`** («Riorganizza», la chat,
-il mattino, «Annulla»): il test restava sul venerdì da cui la sua palestra era partita (`TheTestFollowsItsSessionIT`). **E un test ha sempre la sua seduta**
+il mattino, «Annulla»): il test restava sul venerdì da cui la sua palestra era partita (`TheTestFollowsItsSessionIT`). **E un test rimesso in piano va al posto di una seduta dura, dove non si scontra con niente** (26/12, `TestPlacement`, per ogni
+disciplina): i conflitti sono quelli dei piani (`MixedWeeks.clashes`, letti da `clashCost`, la stessa regola di `cost`). Una strada
+nuova che propone un test in un giorno passa da lì. **E un test ha sempre la sua seduta**
 (11/12, Luca: *«Il test VALE come una seduta!»*): chi scrive o sposta una data «Test» passa da `AthleteEventService.add`/`change`,
 che gliene danno una se il giorno non ne ha (`giveTheTestItsSession`); una strada nuova che scrive un test fa lo stesso. **E una seduta chiusa da un'altra scheda non è quella prevista** (12/12): il coach legge la scheda eseguita, e il test di forza chiuso da una palestra che non è il test (`StrengthTestCard.isTheTest`) non è fatto - né nelle sedute di oggi (`ScheduledSessions.ranInstead`) né come risultato collegato (`StrengthTestCard.notRunBy`); chi dice al modello che una seduta è fatta guarda cosa l'ha chiusa. **E le settimane non si
 dispongono da sole** (05/11): le sedute dure stanno ad almeno `ProgrammeWriter.HARD_DAYS_APART` giorni anche fra la domenica e

@@ -71,7 +71,8 @@ applica quelle regole.»* Quindi:
   - entro il 2% dal passo di riferimento il test **conferma**, e non si propone niente;
   - meglio di così **propone di alzare**, del 2% al più (circa 6 s/km a 5′/km);
   - peggio di oltre il 3% **propone di ripeterlo** entro dieci giorni, e solo se il secondo conferma **propone di abbassare**,
-    del 2% al più.
+    del 2% al più. *Dal 26/12 la ripetizione è una proposta concreta: il test al posto di una seduta dura della sua disciplina,
+    nel primo giorno senza conflitti con le sedute attorno, per ogni disciplina (`TestPlacement`, DECISIONI 2026-12-26 (9)).*
 - **Un test ogni sei settimane almeno**, nella settimana di scarico (si arriva riposati), oltre a quello della prima settimana
   e a quello dell'ultima; mai nell'avvicinamento a una gara. **Fatto il 03/11** nei piani per migliorare
   (`PlanWriter.TEST_EVERY_WEEKS`, `Load.DELOAD_TEST`).
