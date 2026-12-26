@@ -56,14 +56,14 @@ class TheRacingCardTest {
     }
 
     @Test
-    @DisplayName("una corsa porta il giorno, i suoi numeri con il più grande per primo, e il battito con la media")
-    void aRunCarriesItsDayItsFiguresAndItsHeart() {
+    @DisplayName("una corsa porta i suoi numeri con il più grande per primo, e il battito con la media")
+    void aRunCarriesItsFiguresAndItsHeart() {
         HeartPreview line = new HeartPreview("M4 40 L60 12 L116 24");
         String html = sheet(new LastSessionCard(workout("RUNNING", 148), null, null, null, null).withHeart(line),
                 List.of(new Stat("Distanza", "10,02 km"), new Stat("Tempo", "48:20"), new Stat("Passo medio", "4:49/km"),
                         new Stat("Calorie", "712 kcal")));
         String face = TemplatePages.element(html, "data-story-face");
-        assertThat(TemplatePages.element(face, "data-face-day")).contains("ven 18 dic");
+        assertThat(face).as("26/12: «Togli la data da racing»").doesNotContain("data-face-day");
         assertThat(TemplatePages.element(face, "data-face-racing"))
                 .containsSubsequence("data-value=\"10,02 km\"", "data-value=\"48:20\"", "data-value=\"4:49/km\"",
                         "data-value=\"712 kcal\"");
@@ -121,6 +121,22 @@ class TheRacingCardTest {
         assertThat(function(script, "disegnaFoto")).as("e va sulla tela della foto, sotto il buio")
                 .contains("var under = !!photo || groundUnderTheShade();").contains("fotoTela.hidden = !under;")
                 .contains("canvas.classList.toggle(\"has-photo\", under);");
+    }
+
+    @Test
+    @DisplayName("allineata a destra: lo sport e il numero grande stanno a destra, senza la data, sotto tutto uguale")
+    void racingAlignsToTheRight() throws IOException {
+        String script = Files.readString(SCRIPT, StandardCharsets.UTF_8);
+        String card = function(script, "racingCard");
+        assertThat(card).as("26/12: «variante allineata a dx con attività e km a dx e sotto uguale»")
+                .contains("var right = allineamento === \"destra\";").doesNotContain("faccia.day")
+                .contains("racingWords(faccia.title.toUpperCase(), x + w,")
+                .contains("iconIn(faccia.img, accent, x + w - titleW - 96,")
+                .contains("numberWithUnit(hero.value, right ? x + w : x - 4,");
+        assertThat(card.substring(card.indexOf("row.forEach"))).as("la riga e il piede non sanno dell'allineamento")
+                .doesNotContain("right");
+        assertThat(function(script, "numberWithUnit")).contains("var at = endsAtX ? x - unitWidth() : x;");
+        assertThat(function(script, "firmaDelVideo")).as("cambiare lato rifà il video").contains("allineamento");
     }
 
     @Test

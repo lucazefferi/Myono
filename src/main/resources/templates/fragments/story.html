@@ -58,13 +58,12 @@
     </div>
     <!--/* The workout's card (18/12, Luca: «condividere questa card dell'allenamento»), never shown here: story.js reads the
          words, the icon and the figures, and draws the card on the canvas when «Le informazioni» is «Carta». The tiles are those
-         of «Attività recenti», with the volume as the fourth (shareFace), for the black-and-white cards; the Racing card has the
-         day and its own figures, the big one first (22/12, in place of the app's card). */-->
+         of «Attività recenti», with the volume as the fourth (shareFace), for the black-and-white cards; the Racing card has
+         its own figures, the big one first (22/12, in place of the app's card). */-->
     <div class="story-face-data" hidden data-story-face th:if="${block != null}" th:with="shareFace=true">
         <span data-face-icon><th:block th:replace="~{fragments/icons :: icon(${block.iconName()})}"></th:block></span>
         <span data-face-title
               th:text="${block.ownName()} ?: #{'sport.' + ${#strings.toLowerCase(block.activity().sportType())}}">Run</span>
-        <span data-face-day th:text="${when.formatInLanguage(block.activity().startTime(), 'EEE d MMM')}">Tue 15 Dec</span>
         <ul data-face-racing>
             <li th:each="figure : ${card.racing()}" th:data-label="${figure.label()}" th:data-value="${figure.value()}"></li>
         </ul>

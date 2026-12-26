@@ -1267,6 +1267,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-24 (13) — La sagoma ha un interruttore 2D/HD, e l'account ricorda dove l'atleta l'ha lasciato
 - 2026-12-26 (3) — Nella carta Racing la media del battito sta sotto le calorie, e la linea è più stretta e più alta
 - 2026-12-26 (4) — In fondo alla carta Racing torna il nero sfumato, anche senza foto
+- 2026-12-26 (5) — La carta Racing si allinea anche a destra: sport e km a destra, il resto uguale
 
 ### Mobile e integrazioni
 
@@ -65509,3 +65510,17 @@ salvata è fatta nello stesso ordine. `TheRacingCardTest.theFootOfTheRacingCardI
 **Cosa resta come il 23/12, di proposito.** La vignettatura resta leggera (50% negli angoli) e sotto le scritte il buio resta al
 72%: la foto sopra la carta e il cielo restano vivi, come chiedeva Luca. Torna invece scuro il fondo della foto, l'asfalto e le
 scarpe sotto la carta: è quello che il 23/12 aveva schiarito e che oggi si chiede di rimettere. Le altre tre carte non cambiano.
+
+## 2026-12-26 (5) — La carta Racing si allinea anche a destra: sport e km a destra, il resto uguale
+
+Il 26/12: *«Racing anche variante allineata a dx con attività e km a dx e sotto uguale. Non serve mockup»*. Lo strumento
+dell'allineamento della cartolina (sinistra, centro, destra) c'era già, ma la carta Racing lo ignorava: era sempre a sinistra.
+
+**Ora** (`racingCard` in `story.js`), con «a destra» la sagoma e il nome dello sport stanno sul bordo destro e il giorno passa a
+sinistra; l'etichetta e il numero grande (i km di una corsa, il volume di una palestra) finiscono sul bordo destro
+(`numberWithUnit` con `endsAtX`). La riga dei tre numeri, la linea del battito con la media e le barre dei muscoli restano come
+sono. A sinistra e al centro la carta resta quella di prima: un centro non è stato chiesto, e la riga sotto non si centra. **E la
+data non c'è più** (*«Togli la data da racing»*, lo stesso giorno): il nome dello sport prende tutta la riga, in tutte e due le
+varianti, e il server non la scrive più nella cartolina. Il lato
+è nella firma del video, quindi cambiarlo rifà il video. `TheRacingCardTest.racingAlignsToTheRight`, rossa senza; guardata sul
+banco in Bento e Vetro, con e senza foto.
