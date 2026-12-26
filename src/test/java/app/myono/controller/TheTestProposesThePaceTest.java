@@ -95,7 +95,7 @@ class TheTestProposesThePaceTest {
                 new TestPlacement.Placement(LocalDate.of(2026, 11, 12), UUID.randomUUID(), SessionKind.QUALITY));
         String html = render(retest);
         assertThat(html).as("26/12: «Il test deve sempre proporre di metterlo al posto di una seduta dura, e deve dirlo»")
-                .contains("al posto di una seduta dura").contains("Giovedì 12 novembre").contains("<s>Ripetute</s>")
+                .contains("al posto di una seduta dura").contains("gio 12 nov").contains("<s>Ripetute</s>")
                 .contains("<strong>Test dei 5 km</strong>").contains(">Applica<").contains(">Lascia com")
                 .doesNotContain("rifallo");
     }

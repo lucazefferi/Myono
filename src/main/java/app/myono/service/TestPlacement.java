@@ -32,6 +32,11 @@ public class TestPlacement {
 
     /** The session the test would replace: its day, its id and its kind, to say on the card what goes. */
     public record Placement(LocalDate day, UUID sessionId, SessionKind kind) {
+
+        /** «gio 31 dic»: the day as the card says it, in the page's language. */
+        public String dayLabel(java.util.Locale locale) {
+            return day.format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", locale));
+        }
     }
 
     private final PlannedSessionRepository sessions;

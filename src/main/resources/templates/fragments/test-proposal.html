@@ -50,7 +50,7 @@
                           th:with="replaced=#{${'programme.kind.' + #strings.toLowerCase(retest.kind().name())}}">
                 <ul class="morning-changes">
                     <li class="morning-change">
-                        <span class="morning-day" th:text="${#strings.capitalize(#temporals.format(retest.day(), 'EEEE d MMMM'))}">Thursday 31 December</span>
+                        <span class="morning-day" th:text="${retest.dayLabel(#locale)}">Thu 31 Dec</span>
                         <span class="morning-what">
                             <s th:text="${replaced}">Intervals</s>
                             <strong th:text="${testProposal.title()}">5 km test</strong>
