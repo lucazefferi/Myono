@@ -726,6 +726,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-26 (2) — Le ripetute registrate in Myono hanno il grafico del passo, come la corsa
 - 2026-12-26 (7) — Un test pesa come un'ora dura, e il peso degli allenamenti ha cinque pallini
 - 2026-12-26 (9) — Un test fatto non ha più la carta, e «Myono dice» a check-up fatto non chiede il check-up
+- 2026-12-26 (10) — Un test più lento torna in piano al posto di una seduta dura, senza conflitti, per ogni disciplina; la proposta si apre in un foglio
 
 ### Nutrizione, peso, check-up e salute
 
@@ -65616,3 +65617,37 @@ riga `AI request refused` o quella del controllo lo dicono.
 
 Prove: `TheTestHasItsCardTest.aTestDoneLeavesItsCard`, `TheMorningInvitesTheCheckUpTest.aCheckUpDoneIsNeverAskedAgain` (rossa
 con il template di prima).
+
+## 2026-12-26 (10) — Un test più lento torna in piano al posto di una seduta dura, senza conflitti, per ogni disciplina; la proposta si apre in un foglio
+
+Il 26/12, sulla carta «Il test è venuto più lento: rifallo entro dieci giorni», sotto un 5 km di test: *«Che cazzo vuol dire
+[...] rifallo? Al massimo deve proporre di rimettere in piano una seduta di allenamento nel prossimo futuro»*, *«Se non fa nulla
+di concreto perché c'è bottone "lascia com'è"?»*, poi *«Il test deve sempre proporre di metterlo al posto di una seduta dura, e
+deve dirlo, e deve essere messo in modo da non andare in conflitto con le altre sedute (esempio: test di corsa vale come ripetute
+e mai messo dopo a gambe pesanti in palestra)»*, *«per qualsiasi test di qualsiasi disciplina»* e *«la proposta deve apparire in
+una scheda che si apre apposta non appiccicato lì in home»*.
+
+**Prima.** La regola del 03/11 (`SCHEDE-A-BLOCCHI.md` §3.1: un test peggio di oltre il 3% non abbassa i passi, si aspetta un
+secondo test) era una carta che diceva «rifallo» e aveva solo «Lascia com'è»: nessuna azione, e un bottone che non lasciava
+niente com'era.
+
+**Ora.**
+- **Il test torna in piano al posto di una seduta dura** della sua disciplina, ancora da fare, in un piano del test, da tre giorni
+  dopo il test e per tre settimane (`TestPlacement`). Il giorno non deve avere un'altra seduta dura, e il test non deve
+  scontrarsi con le sedute del giorno prima e del giorno dopo, con le regole con cui i piani dispongono le settimane, una per ogni
+  disciplina (`MixedWeeks.clashes`: gambe fresche dopo una seduta pesante per le gambe, il nuoto intenso e il WOD dopo il busto
+  pesante, mai due dure di fila). Le regole sono quelle di `MixedWeeks.cost`, che ora le legge da `clashCost`: una copia sola.
+- **La carta lo dice**: «propongo di rifarlo al posto di una seduta dura», il giorno, la seduta barrata e il test al suo posto.
+  «Applica» toglie la seduta e scrive la data «Test» del suo giorno, con la sua seduta (`AthleteEventService.addInPlaceOf`),
+  legata agli stessi piani del primo test; i passi restano. «Lascia com'è» la chiude.
+- **Senza una seduta dura dove metterlo**, la proposta non c'è: «rimettere in piano» senza un piano non vuol dire niente.
+- **La proposta di un test si apre in un foglio**, per tutti e tre i casi (alzare, abbassare, ripetere): sulla Home una riga con
+  «Vedi proposta», e nel foglio dal basso il perché, cosa cambia e i due verbi.
+
+Solo i test di corsa e di nuoto propongono di essere ripetuti: sono quelli che muovono un passo. Il test di forza propone i
+carichi (`StrengthTestLoads`). La regola del posto vale per ogni disciplina, e un'altra proposta che rimette un test in piano
+passa da `TestPlacement`.
+
+Prove: `ATestGoesBackInPlaceOfAHardSessionTest` (i conflitti per corsa, nuoto e forza, e la prima seduta dura senza conflitti;
+rossa togliendo il controllo dei conflitti), `ATestCalibratesThePaceTest` («Applica» al posto della seduta, nessuna proposta
+senza un posto), `TheTestProposesThePaceTest` (la riga e il foglio).

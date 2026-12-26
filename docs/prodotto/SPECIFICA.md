@@ -2022,6 +2022,10 @@ informativo senza vendor lock-in.
 > **[v4.895] (2026-12-26)** **Un test fatto non ha più la carta sotto la settimana** (*fino al 26/12 restava fino al giorno
 > dopo*), e **«Myono dice» con il check-up di oggi fatto non chiede il check-up**: senza un commento da mostrare dice la nota
 > della condizione (`docs/DECISIONI.md`, 2026-12-26 (9)).
+> **[v4.896] (2026-12-26)** *(cambia la [v4.397])* **Peggio di oltre il 3% il test torna in piano al posto di una seduta dura**
+> della sua disciplina, nel primo giorno senza conflitti con le sedute attorno (*fino al 26/12 una carta che diceva «rifallo»,
+> senza azione*); senza una seduta dura dove metterlo la proposta non c'è. **E la proposta di un test si apre in un foglio**:
+> sulla Home una riga con «Vedi proposta» (`docs/DECISIONI.md`, 2026-12-26 (10)).
 > **[v4.396] (2026-11-03)** **Il risultato di un test di forza** chiede chili e ripetizioni della serie migliore di squat, panca
 > e stacco; **quello del nuoto** il tempo sui 400 m e sui 200 m. **I piani per gli altri sport di resistenza** hanno il loro
 > test: venti minuti a tutta, distanza e frequenza media (`docs/DECISIONI.md`, 2026-11-03 (16)).

@@ -38,11 +38,17 @@ public class TestProposalController {
         return "fragments/test-proposal :: card";
     }
 
-    /** «Applica»: il passo nuovo e i piani del test riscritti da oggi. */
+    /** «Applica»: il passo nuovo e i piani del test riscritti da oggi, o, per un test più lento, il test di nuovo in piano. */
     @PostMapping("/proposte/test/{resultId}/applica")
     public String apply(@PathVariable UUID resultId, Locale locale, RedirectAttributes redirect) {
-        boolean done = calibration.apply(currentUser.get().id(), resultId, athlete.now().today(), locale);
-        redirect.addFlashAttribute(done ? "successKey" : "morningError", done ? "testProposal.done.applied" : "testProposal.gone");
+        java.util.Optional<TestCalibration.Verdict> done = calibration.apply(currentUser.get().id(), resultId,
+                athlete.now().today(), locale);
+        if (done.isEmpty()) {
+            redirect.addFlashAttribute("morningError", "testProposal.gone");
+        } else {
+            redirect.addFlashAttribute("successKey", done.get() == TestCalibration.Verdict.RETEST
+                    ? "testProposal.done.retest" : "testProposal.done.applied");
+        }
         return "redirect:/dashboard";
     }
 

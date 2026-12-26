@@ -250,6 +250,28 @@ public class AthleteEventService {
         return java.util.Optional.of(event.getId());
     }
 
+    /**
+     * A test in the place of one session (26/12, {@code TestPlacement}): the session, still to do and of the test's
+     * discipline, goes, and the test is written on its day through {@link #add}, which gives it its own session. Nothing is
+     * written when the session is not there any more, is done, or is of another discipline.
+     *
+     * @return the test's id, or empty when nothing was written
+     */
+    @Transactional
+    public java.util.Optional<UUID> addInPlaceOf(UUID userId, UUID sessionId, String title, String note, SportType sport) {
+        if (sessions == null || sessionId == null || sport == null) {
+            return java.util.Optional.empty();
+        }
+        java.util.Optional<PlannedSession> replaced = sessions.findByUserIdAndIdIn(userId, List.of(sessionId)).stream()
+                .filter(one -> isOpenOf(one, sport)).findFirst();
+        if (replaced.isEmpty()) {
+            return java.util.Optional.empty();
+        }
+        LocalDate day = replaced.get().getPlannedOn();
+        sessions.delete(replaced.get());
+        return add(userId, day, EventKind.TEST, title, note, sport);
+    }
+
     /** The strength test's card, for the session of a strength test; lazy, because the card service sits above this one. */
     private org.springframework.beans.factory.ObjectProvider<StrengthTestCard> strengthTestCard;
 
