@@ -937,6 +937,10 @@ informativo senza vendor lock-in.
 > la sua parola, dal più recente; sotto, quattro tessere, Sonno, Check-up, Passi e Dolori, verdi se in ordine, arancioni se pesano,
 > tratteggiate se mancano, ognuna con una parola. Sempre senza numeri. Sostituisce le frasi della v4.839 (`docs/DECISIONI.md`,
 > 2026-12-21 (3)).
+> **[v4.893] (2026-12-26)** *(cambia i pallini della v4.843)* **Il peso ha cinque pallini** (massimo, molto, abbastanza, poco,
+> pochissimo), **e un test conta come un'ora dura**: l'allenamento di quello sport nel giorno di un test si fa al massimo, e pesa
+> cinque pallini anche quando il battito o i minuti direbbero meno; pesa così anche sulla condizione (`docs/DECISIONI.md`,
+> 2026-12-26 (7)).
 
 > **[v4.851] (2026-12-21)** **Un pasto detto in chat insieme ad altro ha la risposta del coach e, sotto, la proposta del pasto**:
 > a «ho mangiato una pizza e oggi mi sento gonfio» il coach risponde al resto, e dopo la sua risposta la chat chiede «Registro «una

@@ -94,17 +94,25 @@ public class WorkoutCosts {
     /** Le serie con un massimale che servono per leggere il carico: due. */
     static final int SETS_ENOUGH = 2;
 
+    /**
+     * A test is done flat out, and weighs at least a hard hour whatever the heart or the minutes say (26/12: «Un test di
+     * corsa, che fai al massimo, deve pesare molto non 2/3»): a 5 km test at 139 average read as a fair run.
+     */
+    static final double TEST_POINTS = WorkoutCost.HARD_HOUR;
+
     private final EffortRepository efforts;
     private final AthleteResultRepository results;
     private final AthleteClock clock;
     private final NamedSports namedSports;
+    private final app.myono.repository.AthleteEventRepository events;
 
     public WorkoutCosts(EffortRepository efforts, AthleteResultRepository results, AthleteClock clock,
-            NamedSports namedSports) {
+            NamedSports namedSports, app.myono.repository.AthleteEventRepository events) {
         this.namedSports = namedSports;
         this.efforts = efforts;
         this.results = results;
         this.clock = clock;
+        this.events = events;
     }
 
     /** I costi degli allenamenti che la condizione conta adesso ({@link DashboardSummary#COUNTED}). */
@@ -114,6 +122,15 @@ public class WorkoutCosts {
         if (workouts.isEmpty()) {
             return List.of();
         }
+        java.time.ZoneId zone = clock.zoneOf(userId);
+        LocalDate today = now.atZone(zone).toLocalDate();
+        List<app.myono.model.AthleteEvent> tests = events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId,
+                today.minusDays(DashboardSummary.COUNTED.toDays() + 1), today).stream()
+                .filter(event -> event.getKind() == app.myono.model.EventKind.TEST).toList();
+        return withTheTests(costsOf(userId, workouts), workouts, tests, zone);
+    }
+
+    private List<WorkoutCost> costsOf(UUID userId, List<Recent> workouts) {
         boolean needsContent = workouts.stream().anyMatch(one -> one.effort() == null && one.trimp() == null);
         if (!needsContent) {
             return workouts.stream().map(one -> costOf(one, List.of(), Map.of(), null)
@@ -141,6 +158,35 @@ public class WorkoutCosts {
                     one.sportType()));
         }
         return costs;
+    }
+
+    /**
+     * The tests among the costs: on the day of a test, the heaviest workout of its sport (any sport, for a test without one)
+     * weighs at least {@link #TEST_POINTS}. A warm-up recorded apart stays what it was.
+     *
+     * @param costs the costs, in the order of {@code workouts}
+     */
+    static List<WorkoutCost> withTheTests(List<WorkoutCost> costs, List<Recent> workouts,
+            List<app.myono.model.AthleteEvent> tests, java.time.ZoneId zone) {
+        if (tests.isEmpty()) {
+            return costs;
+        }
+        List<WorkoutCost> out = new ArrayList<>(costs);
+        for (app.myono.model.AthleteEvent test : tests) {
+            int heaviest = -1;
+            for (int i = 0; i < workouts.size(); i++) {
+                Recent one = workouts.get(i);
+                boolean sameDay = one.start().atZone(zone).toLocalDate().equals(test.getEventOn());
+                boolean sameSport = test.getSport() == null || SportType.normalize(one.sportType()) == test.getSport();
+                if (sameDay && sameSport && (heaviest < 0 || out.get(i).points() > out.get(heaviest).points())) {
+                    heaviest = i;
+                }
+            }
+            if (heaviest >= 0 && out.get(heaviest).points() < TEST_POINTS) {
+                out.set(heaviest, out.get(heaviest).atLeast(TEST_POINTS));
+            }
+        }
+        return out;
     }
 
     /** Il costo di un allenamento, dal dato più fidato che ha. */

@@ -724,6 +724,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-24 (6) — «Cosa hai allenato» pesa ogni serie per quanto è stata dura, e «Schiena centrale» diventa «Dorso»
 - 2026-12-26 (1) — Un piano lascia il suo esito quando finisce, si lascia o si elimina: la riga che le analisi leggeranno
 - 2026-12-26 (2) — Le ripetute registrate in Myono hanno il grafico del passo, come la corsa
+- 2026-12-26 (7) — Un test pesa come un'ora dura, e il peso degli allenamenti ha cinque pallini
 
 ### Nutrizione, peso, check-up e salute
 
@@ -65547,3 +65548,19 @@ quindi la valutazione dell'ultimo allenamento si riscrive una volta. Prove: `The
 **Cosa resta fuori, di proposito.** Il trail, il cui record non c'è (la query conta solo la corsa); una corsa fuori dalle cinque
 distanze (un 7 km non ha un record con cui confrontarsi); la palestra, che si confronta già esercizio per esercizio con l'ultima
 volta. Un record nascosto dall'atleta non si confronta.
+
+## 2026-12-26 (7) — Un test pesa come un'ora dura, e il peso degli allenamenti ha cinque pallini
+
+Il 26/12, con il foglio «Cosa ho considerato» aperto sul test dei 5 km: *«Un test di corsa, che fai al massimo, deve pesare molto
+non 2/3. Poi 3 sono pochi, farei una scala a 5 pallini»*. Il test era corso in 25:12 a 139 di media: letto dal battito, come ogni
+allenamento, valeva meno di un'ora dura, e nel foglio pesava due pallini su tre.
+
+**Ora** (`WorkoutCosts.withTheTests`) nel giorno di una data «Test» l'allenamento più pesante del suo sport (di qualunque sport, se
+il test non ne ha uno) pesa almeno un'ora dura (`TEST_POINTS`, 55 punti): nel foglio e nell'anello della condizione. Un
+riscaldamento registrato a parte resta com'era. **E il peso ha cinque pallini** (`DashboardSummary.CountedWorkout`), come quote di
+un'ora dura: cinque da 0,9, quattro da 0,7, tre da metà, due da un quarto, uno sotto; le parole sono massimo, molto, abbastanza,
+poco, pochissimo. Prove: `WhatAWorkoutCostsTest.aTestWeighsAtLeastAHardHour` (rossa senza il pavimento) e
+`ReadinessFatigueTest` sui cinque pallini.
+
+**Da rivedere con Davide.** Il pavimento è un'ora dura per ogni test, corto o lungo: un 1 km al massimo pesa come un 5 km. Le
+gare non ce l'hanno: non è stato chiesto.

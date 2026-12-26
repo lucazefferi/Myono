@@ -30,6 +30,11 @@ public record WorkoutCost(UUID activityId, Instant end, double points, Basis bas
         this(activityId, end, points, basis, null, null);
     }
 
+    /** The same cost, weighing at least {@code floor} points: a test done flat out (26/12). */
+    public WorkoutCost atLeast(double floor) {
+        return new WorkoutCost(activityId, end, Math.max(points, floor), basis, title, sport);
+    }
+
     /** The same cost with the workout's title and sport, for the condition sheet that says what it counted. */
     public WorkoutCost named(String title, String sport) {
         return new WorkoutCost(activityId, end, points, basis, title, sport);

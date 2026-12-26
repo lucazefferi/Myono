@@ -162,16 +162,23 @@ public record DashboardSummary(
      */
     public record CountedWorkout(String title, String sport, Instant end, Weight weight, Left left, int recovered) {
 
-        /** From here a workout weighed a lot, or enough: the hard hour is 55 ({@link WorkoutCost#HARD_HOUR}). */
-        static final double HEAVY_FROM = 40;
-        static final double MEDIUM_FROM = 20;
+        /**
+         * How much a workout weighed, on five dots as shares of a hard hour ({@link WorkoutCost#HARD_HOUR}, 55 points): five
+         * from 0.9, four from 0.7, three from half, two from a quarter (26/12: «3 sono pochi, farei una scala a 5 pallini»;
+         * until then three dots, from 40 and 20 points). A test weighs at least a hard hour, so five.
+         */
+        static final double MAXIMAL_FROM = 0.9 * WorkoutCost.HARD_HOUR;
+        static final double HEAVY_FROM = 0.7 * WorkoutCost.HARD_HOUR;
+        static final double MEDIUM_FROM = 0.5 * WorkoutCost.HARD_HOUR;
+        static final double LIGHT_FROM = 0.25 * WorkoutCost.HARD_HOUR;
 
-        public enum Weight { HEAVY, MEDIUM, LIGHT }
+        public enum Weight { MAXIMAL, HEAVY, MEDIUM, LIGHT, VERY_LIGHT }
 
         public enum Left { STILL, MOSTLY_BACK, BACK }
 
         static Weight weightOf(double points) {
-            return points >= HEAVY_FROM ? Weight.HEAVY : points >= MEDIUM_FROM ? Weight.MEDIUM : Weight.LIGHT;
+            return points >= MAXIMAL_FROM ? Weight.MAXIMAL : points >= HEAVY_FROM ? Weight.HEAVY
+                    : points >= MEDIUM_FROM ? Weight.MEDIUM : points >= LIGHT_FROM ? Weight.LIGHT : Weight.VERY_LIGHT;
         }
 
         static Left leftOf(double points, double left) {
@@ -186,14 +193,13 @@ public record DashboardSummary(
             return (int) Math.min(95, Math.round(share * 20) * 5);
         }
 
-        /** How many of the three dots are lit: three for a lot, two for enough, one for little. */
+        /** How many of the {@link #DOTS} dots are lit, five for the most and one for the least. */
         public int dots() {
-            return switch (weight) {
-                case HEAVY -> 3;
-                case MEDIUM -> 2;
-                case LIGHT -> 1;
-            };
+            return DOTS - weight.ordinal();
         }
+
+        /** The dots of the scale. */
+        public static final int DOTS = 5;
 
         /** The sport's silhouette, as the rest of the home draws it. */
         public String iconName() {
