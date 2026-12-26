@@ -1266,6 +1266,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-24 (12) — In Vetro le tessere sono di vetro scuro, in tutte le tavolozze
 - 2026-12-24 (13) — La sagoma ha un interruttore 2D/HD, e l'account ricorda dove l'atleta l'ha lasciato
 - 2026-12-26 (3) — Nella carta Racing la media del battito sta sotto le calorie, e la linea è più stretta e più alta
+- 2026-12-26 (4) — In fondo alla carta Racing torna il nero sfumato, anche senza foto
 
 ### Mobile e integrazioni
 
@@ -65492,3 +65493,19 @@ della corsa si leggono. **E un difetto visto nella stessa cattura**: con il vass
 con due dita, ingrandisci o gira» si vedeva attraverso il vassoio, sopra «Colori della carta Racing»; ora sparisce finché un
 vassoio è aperto (`has-tray-open`), come quando si trascina. Le altre tre carte (Editoriale, Biglietto, Scheda tecnica) non
 cambiano. Guardato sul banco, in Bento e in Vetro, prima e dopo.
+
+## 2026-12-26 (4) — In fondo alla carta Racing torna il nero sfumato, anche senza foto
+
+Il 26/12, subito dopo: *«E rimetti il nero sfumato in basso alla card racing»*. Il 23/12 (7) il buio sotto la carta era sceso
+dall'82% al 72% e la vignettatura dall'85% al 50% negli angoli: il fondo della cartolina non arrivava più al nero. E **senza foto
+il buio non si vedeva affatto**: stava sulla sua tela sotto la cartolina, e la cartolina dipingeva sopra il suo fondo blu notte,
+pieno.
+
+**Ora** (`story.js`) il buio della carta ha un piede: dalla metà della carta scende fino al bordo, e sul bordo il nero è al 94%
+(`FOOT` all'80% sopra lo `SHADE` del 72%). Segue la carta come il resto del buio: con la carta spostata in alto si spegne. Senza
+foto, con la carta Racing, il fondo blu notte passa sulla tela della foto, sotto il buio (`groundUnderTheShade`), e l'immagine
+salvata è fatta nello stesso ordine. `TheRacingCardTest.theFootOfTheRacingCardIsBlack`, rossa senza il piede.
+
+**Cosa resta come il 23/12, di proposito.** La vignettatura resta leggera (50% negli angoli) e sotto le scritte il buio resta al
+72%: la foto sopra la carta e il cielo restano vivi, come chiedeva Luca. Torna invece scuro il fondo della foto, l'asfalto e le
+scarpe sotto la carta: è quello che il 23/12 aveva schiarito e che oggi si chiede di rimettere. Le altre tre carte non cambiano.

@@ -16747,7 +16747,8 @@ button.plan-create-remove-exercise.badge-delete {
   background: var(--surface-2);
 }
 /* La foto sotto alla cartolina (12/10): la cornice e' un contesto suo (isolation, nella sua regola), la tela della foto ci sta
-   dietro, e la cartolina perde il fondo quando c'e' la foto - sopra restano solo i veli, gli aloni e il marchio. */
+   dietro, e la cartolina perde il fondo quando c'e' la foto - sopra restano solo i veli, gli aloni e il marchio. Con la carta
+   Racing lo perde anche senza foto (26/12): il fondo va sulla tela della foto, sotto lo scuro della carta. */
 .story-photo-layer {
   position: absolute;
   inset: 0;
