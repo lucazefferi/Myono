@@ -14,6 +14,8 @@ Le regole valgono per ogni contenuto:
   qualunque brano.
 - **Il nome è Myono** dal 09/11 ([`REBRANDING.md`](REBRANDING.md)): nelle frasi con la maiuscola, nel logo il disegno minuscolo.
   Fino ad allora i testi dicevano **[nome]**, e i copioni qui sotto lo dicono ancora.
+- **Le anteprime dei video sono leggere e gratuite** (Davide, 25 e 26/12): bassa definizione, voce, musica ed effetti fatti da noi.
+  ElevenLabs si usa solo per doppiare la versione definitiva, quando Davide dice «massima qualità».
 - **Un carosello nuovo parte da quello del lancio** ([`carosello-lancio/`](carosello-lancio/README.md), 09/11): le 16 slide
   approvate, i titoli che fanno una storia sola e le regole del disegno.
 
@@ -48,6 +50,37 @@ spiega e lo usa su se stesso: quando l'ha registrato aveva 1.985 «mi piace» e 
 forte, o la volta dopo non ci crede nessuno. In un cartone la domanda in sospeso è della storia, non dell'informazione. Il
 silenzio prima di una battuta è una scelta, e resta. Una sola chiamata all'azione. Il gancio non promette mai salute: vale la
 regola sul tono qui sopra.
+
+---
+
+## Video — «Secco»: i tre errori — *bozza, anteprima del 26/12 da approvare (Davide)*
+
+Un video per farsi seguire (Davide, 26/12: *«Facciamo un video per fare follower»*, con *«spiegazione biologica e biomeccanica»*,
+*«volume spazzatura e multi frequenza»* e l'invito a seguire subito dopo l'introduzione). 63 secondi, costruito sugli otto pezzi qui
+sopra. Lo scheletro è vero, in 3D: il modello biomeccanico aperto MyoSim (licenza Apache 2.0, uso commerciale permesso), con i
+muscoli disegnati da noi lungo i loro percorsi reali.
+
+| Pezzo | Cosa si dice | Cosa si vede |
+|---|---|---|
+| Gancio | «Ti alleni da anni, ma resti un secco di merda?» | uno scheletro in posa da culturista, con un bicipite minuscolo |
+| Introduzione | «Ecco i tre errori che ti impediscono di essere enorme.» | i numeri 1, 2 e 3 addosso; su «enorme» compaiono i muscoli |
+| Invito | «Ma prima, seguici! O secco, ci resti.» | lo scheletro preme «Segui» con il dito |
+| Errore 1 | «Alleni il muscolo accorciato. Il capo lungo del tricipite parte dalla scapola. Braccio giù: è corto. Braccio sopra la testa: si allunga, di sette centimetri. In uno studio di dodici settimane, così il tricipite è cresciuto il quaranta per cento in più.» | il tricipite vero che si allunga, da 28 a 35 cm; le due colonne dello studio |
+| Domanda aperta | «Ma puoi avere l'esercizio perfetto, e buttare metà delle serie.» | venti dischi, uno per serie: dieci volano via |
+| Errore 2 | «Il volume spazzatura. Se ti fermi lontano dal limite, le fibre più grosse restano quasi spente. E dopo una decina di serie nello stesso giorno, aggiungi quasi solo stanchezza. La soluzione è la multifrequenza: stesse serie, divise in due o tre giorni. Così ognuna conta.» | le fibre che si spengono; i dischi grigi con il timbro «SPAZZATURA», che passano da lunedì a giovedì e si riaccendono |
+| Domanda aperta | «Il terzo errore, però, non lo fai in palestra.» | lo scheletro ai raggi X con un piatto quasi vuoto |
+| Errore 3 | «Il muscolo cresce dopo, fino a due giorni. E gli servono mattoni: le proteine. Uno virgola sei grammi per chilo, ogni giorno. Pesi settanta chili? Centododici grammi.» | i filamenti del muscolo che si aggiungono; 70 × 1,6 = 112 |
+| Finale | «Ti alleni da bestia, e mangi da passerotto? Resti così. Prossimo muscolo: il petto.» | un passerotto che becca il cranio, poi i pettorali accesi |
+
+**Da dove vengono i numeri.** Il +40% è uno studio solo, su 21 adulti (Maeo et al., 2023: +19,9% contro +13,9%); uno
+precedente (Stasinaki et al., 2018) non aveva trovato differenze. I 7 cm li calcola il modello, a gomito steso. La decina di serie viene da una meta-analisi non
+ancora rivista (Remmert et al., 2025: circa 11 serie per muscolo a seduta). **La multifrequenza non fa crescere di più da sola**: a
+parità di serie cambia poco (Schoenfeld et al., 2019), serve a dividerle, e il video la dice così. La crescita fino a due giorni è
+Phillips et al., 1997; 1,6 g per chilo è Morton et al., 2018. Sulle calorie in più non c'è un numero solido, quindi il video non lo dà.
+
+**La parolaccia** va bene per la pagina; Meta non la accetta nelle inserzioni: per sponsorizzarlo serve un gancio pulito.
+
+**Come si chiude.** L'approvazione di Davide su testo e numeri, il doppiaggio, la versione piena con la didascalia.
 
 ---
 
