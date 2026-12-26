@@ -399,12 +399,18 @@ public class LiveWorkoutService {
 
     /**
      * Le ripetute dal vivo (lotto 2, 12/10): la corsa, con la scheda da cui e' partita, la sua impronta come l'ha vista la
-     * pagina ({@link RunSteps#print}) e un numero per serie, nell'ordine dei passi.
+     * pagina ({@link RunSteps#print}), un numero per serie, nell'ordine dei passi, e dal 26/12 il passo, come la corsa
+     * ({@link RunTrail}), o null.
      */
-    public record IntervalsRun(LiveRun run, UUID planId, String planPrint, List<StepMeasure> steps) {
+    public record IntervalsRun(LiveRun run, UUID planId, String planPrint, List<StepMeasure> steps, RunTrail trail) {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public IntervalsRun {
             steps = steps == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(steps));
+        }
+
+        /** Senza il passo: le prove e le pagine di prima del 26/12. */
+        public IntervalsRun(LiveRun run, UUID planId, String planPrint, List<StepMeasure> steps) {
+            this(run, planId, planPrint, steps, null);
         }
     }
 
@@ -526,8 +532,8 @@ public class LiveWorkoutService {
     }
 
     /**
-     * The run's pace as the workout's series, through the one door every series takes ({@link TelemetryIntake}): in the
-     * save's transaction, so the workout and its pace commit together. A trail that does not hold leaves a line and no
+     * The run's pace as the workout's series, through the one door every series takes ({@link TelemetryIntake}), for the run
+     * and, from 26/12, the intervals: in the save's transaction, so the workout and its pace commit together. A trail that does not hold leaves a line and no
      * series; the run is saved all the same.
      */
     private void writeTheTrail(UUID userId, LiveRun run, WorkoutSession session, RunTrail trail) {
@@ -638,6 +644,8 @@ public class LiveWorkoutService {
         }
         log.info("Live intervals {} saved for user {} ({}, distance: {})", session.getId(), userId,
                 steps.isPresent() ? "with the sets" : "totals only", run.distanceMeters() == null ? "none" : "GPS");
+        // The pace, as the run's (26/12): a block workout recorded in Myono had its sets and no pace chart.
+        writeTheTrail(userId, run, session, sent.trail());
         return session.getId();
     }
 

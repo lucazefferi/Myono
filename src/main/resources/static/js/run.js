@@ -1179,7 +1179,7 @@
       targetReached: targetReached, draftOf: draftOf, readDraft: readDraft, unsavedRun: unsavedRun,
       endOf: endOf,
       anotherTabHasIt: anotherTabHasIt, takenOver: takenOver, saveBody: saveBody, addToTrail: addToTrail,
-      TRAIL_MOST: TRAIL_MOST, savedRedirect: savedRedirect,
+      isTrail: isTrail, TRAIL_MOST: TRAIL_MOST, savedRedirect: savedRedirect,
       reopenedFor: reopenedFor, wrongPageFor: wrongPageFor, homeCard: homeCard, draftAddress: draftAddress,
       counterLabel: counterLabel, decimals: decimals, byTime: byTime, measureAgain: measureAgain,
       drawnFor: drawnFor, tooLong: tooLong, seenWhole: seenWhole, wholeFromLastSeen: wholeFromLastSeen,
@@ -1202,7 +1202,7 @@
     OTHER_TAB_FRESH_MS: OTHER_TAB_FRESH_MS, DRAFT_EVERY_MS: DRAFT_EVERY_MS, GESTURE_QUIET_MS: GESTURE_QUIET_MS,
     SHORTEST_MOVING_MS: SHORTEST_MOVING_MS, PACE_EVERY_MS: PACE_EVERY_MS, KEEP_ALIVE_MS: KEEP_ALIVE_MS,
     newKey: newKey, csrf: csrf, timeLimit: timeLimit, refreshToken: refreshToken, screenKeeper: screenKeeper,
-    vibrate: vibrate, gpsSource: gpsSource };
+    vibrate: vibrate, gpsSource: gpsSource, addToTrail: addToTrail, isTrail: isTrail };
 
   // ---------------------------------------------------------------------------------------------------------------
   // La pagina

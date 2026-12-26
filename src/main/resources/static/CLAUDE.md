@@ -448,7 +448,9 @@ recupero aveva `orologio` per scrivere «1:27» e `orologio` per leggere «1:30�
 (12/10). `NoScriptDeclaresAFunctionTwiceTest` lo rifiuta.
 
 **Il GPS di un'attivita' dal vivo passa da `gpsSource` (run.js), mai da `watchPosition` scritto nella pagina** (lotto 5,
-15/10). Prima di START e' il GPS della pagina, che fa chiedere il permesso; da START, nell'app, e' il telefono, che tiene
+15/10). **E i suoi metri nel tempo passano da `addToTrail` del nucleo, e vanno nel corpo del salvataggio** (26/12): le
+ripetute non lo facevano, e un allenamento a blocchi registrato col GPS non aveva il grafico del passo. Una pagina nuova dal vivo
+con il GPS tiene il passo nella copia e lo manda (`trailSeconds`, `trailMeters`). Prima di START e' il GPS della pagina, che fa chiedere il permesso; da START, nell'app, e' il telefono, che tiene
 i punti anche a schermo bloccato e li da' alla pagina quando torna. Una pagina nuova con il GPS (l'Hyrox dal vivo, il
 CrossFit con la corsa) usa la stessa sorgente e tiene `phoneSeq` nella copia, o a schermo spento torna a contare il buco
 in linea retta; e `onFix(position, quiet)` disegna solo all'ultimo punto di una consegna (`run-background.test.mjs`). **E rispetta il GPS spento** da «I tuoi consensi» (23/10): la pagina porta `data-gps-off`, la sorgente non chiede

@@ -810,6 +810,17 @@ se l'allenamento l'aveva già (un `.FIT` prima), e `no workout of this athlete i
 mai valori. Il tetto al minuto è quello dei lotti di allenamenti (`WORKOUTS_PER_MINUTE`, sei): tre serie e un lotto per
 lettura ci stanno; un 429 lascia quell'allenamento senza grafico fino all'apertura dopo.
 
+### 6.1tervicies Il passo delle ripetute (dal 26/12/2026)
+
+Niente da fare su Railway e nessuna migrazione: le ripetute dal vivo mandano i metri ogni cinque secondi, come la corsa, e
+l'allenamento ha il grafico del passo (DECISIONI 2026-12-26 (2)). Il tetto del corpo passa da 16 a 48 KiB. **Dopo il rilascio**:
+il lettore severo rifiuterebbe il corpo di una pagina aperta prima, senza il passo; lo legge
+`LiveWorkoutController.IntervalsBodyBefore` (`INTERVALS_READER_BEFORE`), con la riga `Live intervals sent with the body of before
+26/12, without the trail` nel registro. **Si toglie dal 28/12**, 48 ore dopo il deploy `SUCCESS`, quando la riga non compare
+più: il lettore, il record, la riga e il caso «quello senza il passo» di `TheIntervalsBodyCarriesTheRoundsTest`. **Nel registro**:
+`Live workout … pace of N points, WRITTEN` anche dopo `Live intervals … saved`; `its trail did not hold` vuol dire un passo
+lasciato fuori, e le ripetute salvate lo stesso.
+
 ### 6.1duovicies L'esito dei piani (V306, dal 26/12/2026)
 
 V306 crea `plan_outcomes`, una riga per piano finito, lasciato o eliminato (DECISIONI 2026-12-26 (1)). Niente da fare su Railway e
@@ -999,7 +1010,8 @@ mano.** **Dopo il rilascio:** il corpo delle ripetute dal vivo ha i giri (`g`) i
 quello di una pagina aperta prima: lo legge `LiveWorkoutController.IntervalsBodyBefore` (`INTERVALS_READER_BEFORE`), con la riga
 `Live intervals sent with the body of before V273` nel registro. **Si toglie dal 06/12**, 48 ore dopo il deploy `SUCCESS` (la vita
 della copia sul telefono), quando nel registro la riga non compare più: il lettore, il record, la riga e il caso «quello di
-prima» di `TheIntervalsBodyCarriesTheRoundsTest` (DECISIONI 2026-12-04 (5)).
+prima» di `TheIntervalsBodyCarriesTheRoundsTest` (DECISIONI 2026-12-04 (5)). *Tolto il 26/12* (6.1tervicies), quando il lettore è
+diventato quello del corpo senza il passo.
 
 ### 6.1quater Ripetizioni e chili delle serie di un blocco (V272, dal 03/12/2026)
 

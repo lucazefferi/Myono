@@ -1001,6 +1001,9 @@
    * the photo: the sport and the day, the figure that counts large, the others in a row, and at the foot the muscles that worked
    * most or, without them, the heart line with its average. Icon, bars and line in the palette's colour. In canvas pixels.
    */
+  /** The height of the Racing card's heart line, in canvas pixels: 80 until 26/12, when it read as a straight line. */
+  var RACING_HEART_H = 128;
+
   function racingCard() {
     var white = "#ffffff";
     var soft = "rgba(255, 255, 255, 0.74)";
@@ -1009,7 +1012,7 @@
     var row = faccia.racing.slice(1, 4);
     var muscles = faccia.muscles.slice(0, 4);
     var heart = muscles.length ? null : faccia.heart;
-    var footH = muscles.length ? 48 + Math.ceil(muscles.length / 2) * 80 : (heart ? 192 : 0);
+    var footH = muscles.length ? 48 + Math.ceil(muscles.length / 2) * 80 : (heart ? 112 + RACING_HEART_H : 0);
     var w = G.W - 2 * G.MARGIN;
     var h = 88 + (hero ? 248 : 0) + (row.length ? 168 : 0) + footH;
     var x = G.MARGIN;
@@ -1041,12 +1044,15 @@
     if (muscles.length) {
       racingMuscles(muscles, x, top + 48, w, accent, white, soft);
     } else if (heart) {
-      var side = heart.average ? 248 : 0;
-      racingWords(heart.label, x, top + 80, 32, w - side, soft);
-      heartLine(heart, x, top + 96, w - side, 80, accent);
-      if (side) {
-        racingWords(heart.averageLabel, x + w - side + 32, top + 80, 32, side - 32, soft);
-        numberWithUnit(heart.average, x + w - side + 32, top + 160, 88, side - 32, white, soft, 700, RACING);
+      // The average under the third figure (calories), and the line in the two columns before it, taller than it was:
+      // across the whole card a workout's heart read as a straight line (26/12, Luca's sketch).
+      var third = x + 2 * w / 3;
+      var lineW = heart.average ? 2 * w / 3 - 48 : w;
+      racingWords(heart.label, x, top + 80, 32, lineW, soft);
+      heartLine(heart, x, top + 104, lineW, RACING_HEART_H, accent);
+      if (heart.average) {
+        racingWords(heart.averageLabel, third, top + 80, 32, w / 3 - 24, soft);
+        numberWithUnit(heart.average, third, top + 160, 88, w / 3 - 24, white, soft, 700, RACING);
       }
     }
     ctx.restore();
@@ -1758,6 +1764,8 @@
         vassoio.hidden = false;
         bottone.setAttribute("aria-expanded", "true");
         vassoioAperto = nome;
+        // The hint under an open tray showed through it, over «Colori della carta» (26/12): it leaves while a tray is open.
+        sheet.querySelector(".story-frame").classList.add("has-tray-open");
         var campo = vassoio.querySelector("input[type=text]");
         if (campo) {
           scriviIlNome(campo);
@@ -1885,6 +1893,7 @@
     }
     var era = vassoioAperto;
     vassoioAperto = null;
+    sheet.querySelector(".story-frame").classList.remove("has-tray-open");
     sheet.querySelector("[data-story-tray=\"" + era + "\"]").hidden = true;
     sheet.querySelector("[data-story-tool=\"" + era + "\"]").setAttribute("aria-expanded", "false");
     if (era === "titolo") {

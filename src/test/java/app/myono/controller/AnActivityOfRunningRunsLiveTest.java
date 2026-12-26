@@ -136,7 +136,8 @@ class AnActivityOfRunningRunsLiveTest {
             {"key":"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b","planId":"0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5c",
              "planPrint":"abcdef0123456789","sport":"RUNNING","startedAt":1760100000000,"stoppedAt":1760103000000,
              "movingSeconds":3000,"distanceMeters":10020,"sentAt":1760103010000,"owner":"%s",
-             "steps":[{"t":708,"m":2003,"r":null},{"t":276,"m":1001,"r":90},{"t":null,"m":null,"r":null}]}"""
+             "steps":[{"t":708,"m":2003,"r":null,"g":null},{"t":276,"m":1001,"r":90,"g":null},
+                      {"t":null,"m":null,"r":null,"g":null}],"trailSeconds":null,"trailMeters":null}"""
             .formatted(LiveWorkoutController.draftOwnerOf(ATHLETE));
 
     private static MockHttpServletRequest post(String body) {
@@ -174,8 +175,9 @@ class AnActivityOfRunningRunsLiveTest {
                 GOOD.replace("\"sport\":\"RUNNING\"", "\"sport\":\"RUNNING\",\"lat\":45.4"),
                 GOOD.replace("\"planPrint\":\"abcdef0123456789\",", ""),
                 GOOD.replace("\"t\":708", "\"t\":708.5"),
-                GOOD.replace("{\"t\":null,\"m\":null,\"r\":null}", "null"),
-                GOOD.replace("{\"t\":708,\"m\":2003,\"r\":null}", "{\"t\":708,\"m\":2003,\"r\":null,\"lon\":10}"),
+                GOOD.replace("{\"t\":null,\"m\":null,\"r\":null,\"g\":null}", "null"),
+                GOOD.replace("{\"t\":708,\"m\":2003,\"r\":null,\"g\":null}",
+                        "{\"t\":708,\"m\":2003,\"r\":null,\"g\":null,\"lon\":10}"),
                 GOOD.replace("\"sport\":\"RUNNING\"", "\"sport\":\"CYCLING\"")}) {
             assertThat(controller.saveIntervals(post(body)).getStatusCode().value()).as(body).isEqualTo(400);
         }
@@ -188,7 +190,7 @@ class AnActivityOfRunningRunsLiveTest {
         LiveWorkoutController controller = controller();
         assertThat(controller.saveIntervals(post(GOOD.replace(LiveWorkoutController.draftOwnerOf(ATHLETE),
                 LiveWorkoutController.draftOwnerOf(UUID.randomUUID())))).getStatusCode().value()).isEqualTo(409);
-        String big = GOOD.replace("\"steps\":[", "\"steps\":[" + "{\"t\":1,\"m\":null,\"r\":null},".repeat(700));
+        String big = GOOD.replace("\"steps\":[", "\"steps\":[" + "{\"t\":1,\"m\":null,\"r\":null,\"g\":null},".repeat(1500));
         assertThat(controller.saveIntervals(post(big)).getStatusCode().value()).isEqualTo(413);
         when(live.saveIntervals(eq(ATHLETE), any(), any(), any()))
                 .thenReturn(new LiveWorkoutService.Saved(null, LiveWorkoutService.Refusal.IMPLAUSIBLE));

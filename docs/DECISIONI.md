@@ -722,6 +722,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-24 (5) — Una variante è un esercizio suo: «Imposta una variante», con il suo storico, i suoi record e il suo trend
 - 2026-12-24 (6) — «Cosa hai allenato» pesa ogni serie per quanto è stata dura, e «Schiena centrale» diventa «Dorso»
 - 2026-12-26 (1) — Un piano lascia il suo esito quando finisce, si lascia o si elimina: la riga che le analisi leggeranno
+- 2026-12-26 (2) — Le ripetute registrate in Myono hanno il grafico del passo, come la corsa
 
 ### Nutrizione, peso, check-up e salute
 
@@ -1264,6 +1265,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-24 (11) — La testata di Vetro ha la chat, i suoi comandi sono più piccoli, e la tavolozza sta nel menu laterale
 - 2026-12-24 (12) — In Vetro le tessere sono di vetro scuro, in tutte le tavolozze
 - 2026-12-24 (13) — La sagoma ha un interruttore 2D/HD, e l'account ricorda dove l'atleta l'ha lasciato
+- 2026-12-26 (3) — Nella carta Racing la media del battito sta sotto le calorie, e la linea è più stretta e più alta
 
 ### Mobile e integrazioni
 
@@ -65451,3 +65453,42 @@ zona con l'ultima volta che è passata, non quando era cominciato; un dolore det
 una. **La prima notte** scrive anche i piani chiusi prima di oggi, con quello che è rimasto: le sedute fatte ci sono, quelle tolte
 da una chiusura vecchia no. Le prove: `APlanLeavesItsOutcomeIT` (tre, viste fallire togliendo la finestra dei test, il filtro dei
 piani fusi e quello degli aperti) e `ADeletedPlanLeavesItsOutcomeFirstTest` (l'ordine in «Elimina»).
+
+## 2026-12-26 (2) — Le ripetute registrate in Myono hanno il grafico del passo, come la corsa
+
+Il 26/12, con la pagina dei grafici di un 5 km che aveva solo il battito: *«Ho registrato l'allenamento con myono anche, allora
+perché non ha calcolato il grafico del passo? Ha gps e tempo registrato deve poterlo fare»*. **La causa**: dal 13/12 (2026-12-13
+(8)) la corsa libera manda al server i metri ogni cinque secondi, e da quelli nasce il grafico del passo, unito al battito
+dell'orologio; **la pagina delle ripetute** - ogni scheda di corsa a blocchi eseguita dal vivo, come quel «Lavoro 5 km» - mandava
+solo i totali e i numeri delle serie. Il GPS c'era, i metri pure, ma restavano sul telefono.
+
+**Ora le ripetute fanno come la corsa**, con gli stessi pezzi e nessuna copia: `intervals.js` tiene il passo con `addToTrail` del
+nucleo di `run.js` (un punto ogni cinque secondi, al più 1440, i secondi da START e i metri, **mai una posizione**), lo tiene
+nella copia sul telefono (una copia con un passo rotto perde il passo e tiene le serie) e lo manda nel corpo (`trailSeconds`,
+`trailMeters`), solo con i metri del GPS. Il server lo legge come quello della corsa (`IntervalsBody`, poi
+`LiveWorkoutService.RunTrail`) e lo scrive con la stessa strada, `writeTheTrail` e `TelemetryIntake.acceptFromTheRun`: il passo
+si unisce al battito dell'orologio in qualunque ordine arrivino.
+
+**Il corpo cresce**, quindi il suo tetto: da 16 a 48 KiB (duecento serie e il passo intero stanno sotto i 26,
+`theLargestBodyFits`). E il lettore severo rifiuterebbe il corpo di una pagina aperta prima del rilascio: lo legge un secondo
+lettore, il corpo di prima senza il passo, con una riga nel registro (OPERAZIONI 6.1tervicies). **Quello di prima della V273, senza
+i giri, se ne va**: OPERAZIONI diceva di toglierlo dal 06/12.
+
+**Quello che resta com'era, di proposito**: un allenamento già salvato non ha il passo (i metri nel tempo non sono mai arrivati),
+e le pagine a blocchi senza GPS - Hyrox, CrossFit, OCR al chiuso - non mandano niente, perché non hanno metri. Le prove:
+`mobile/tests/intervals.test.mjs` (il corpo e la copia), `TheIntervalsBodyCarriesTheRoundsTest` (il corpo con e senza il passo,
+il più grande sotto il tetto), `LiveIntervalsAreInTheHistoryIT.theTrailBecomesThePace` (la serie sul database), tutte viste fallire.
+
+## 2026-12-26 (3) — Nella carta Racing la media del battito sta sotto le calorie, e la linea è più stretta e più alta
+
+Il 26/12, con una cattura della cartolina e un disegno sopra: *«Media sotto a calorie, grafico battito deve essere più compresso in
+orizzontale sennò sembra una linea dritta»*. Nella carta Racing la media stava in una colonna sua all'estrema destra, e la linea
+del battito correva su tutta la larghezza che restava, alta 80 punti: su venticinque minuti di corsa costante era una riga
+piatta.
+
+**Ora** la media («MEDIA», il numero e «bpm») sta sotto la terza cifra, le calorie, nella stessa colonna; la linea occupa le
+due colonne prima (meno 48 punti d'aria) ed è alta 128 (`RACING_HEART_H` in `story.js`). La salita dell'inizio e le onde
+della corsa si leggono. **E un difetto visto nella stessa cattura**: con il vassoio delle carte aperto, la scritta «trascina e,
+con due dita, ingrandisci o gira» si vedeva attraverso il vassoio, sopra «Colori della carta Racing»; ora sparisce finché un
+vassoio è aperto (`has-tray-open`), come quando si trascina. Le altre tre carte (Editoriale, Biglietto, Scheda tecnica) non
+cambiano. Guardato sul banco, in Bento e in Vetro, prima e dopo.

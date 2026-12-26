@@ -62,10 +62,11 @@ public class LiveWorkoutController {
     static final int MOST_BYTES = 32_768;
 
     /**
-     * Il corpo delle ripetute (lotto 2): i numeri della corsa e tre per serie, al piu' {@code RunSteps.MOST_STEPS} serie -
-     * duecento serie da una trentina di byte stanno in sei KiB; sedici sono il tetto.
+     * Il corpo delle ripetute (lotto 2): i numeri della corsa e quattro per serie, al piu' {@code RunSteps.MOST_STEPS} serie -
+     * duecento serie da una quarantina di byte stanno in otto KiB - e dal 26/12 il passo, come la corsa, sotto i diciotto:
+     * quarantotto sono il tetto (sedici fino al 26/12).
      */
-    static final int MOST_INTERVALS_BYTES = 16_384;
+    static final int MOST_INTERVALS_BYTES = 49_152;
 
     /** Dieci salvataggi in dieci minuti per atleta: un doppio tocco e qualche riprova, non un ciclo. */
     static final int SAVES_PER_WINDOW = 10;
@@ -106,10 +107,10 @@ public class LiveWorkoutController {
     static final ObjectReader INTERVALS_READER = strictReaderFor(IntervalsBody.class);
 
     /**
-     * Il corpo delle ripetute di prima della V273, senza i giri di un AMRAP ({@code g}), con lo stesso lettore severo: lo
-     * manda una pagina aperta prima del rilascio del 04/12 (DA-FARE §40 lotto 4). Da togliere quando una copia sul telefono di
-     * prima non può più esistere - 48 ore dopo il deploy, {@link LiveWorkoutService#OLDEST_START} - e il registro non mostra
-     * più la riga di {@link #parseIntervals}, come dice OPERAZIONI.md.
+     * Il corpo delle ripetute di prima del 26/12, senza il passo, con lo stesso lettore severo: lo manda una pagina aperta prima
+     * del rilascio, con le ripetute a metà. Da togliere quando una copia sul telefono di prima non può più esistere - 48 ore
+     * dopo il deploy, {@link LiveWorkoutService#OLDEST_START} - e il registro non mostra più la riga di {@link #parseIntervals},
+     * come dice OPERAZIONI.md. Fino al 26/12 era il corpo di prima della V273, senza i giri, tolto come diceva lì.
      */
     private static final ObjectReader INTERVALS_READER_BEFORE = strictReaderFor(IntervalsBodyBefore.class);
 
@@ -481,11 +482,22 @@ public class LiveWorkoutController {
 
     /**
      * Il corpo delle ripetute dal vivo (lotto 2, 12/10): i numeri della corsa - senza pause, che le ripetute non hanno, e
-     * senza km scritti a mano -, la scheda e la sua impronta come le ha viste la pagina, e una riga per serie
-     * ({@link StepBody}), nell'ordine dei passi della scheda.
+     * senza km scritti a mano -, la scheda e la sua impronta come le ha viste la pagina, una riga per serie
+     * ({@link StepBody}), nell'ordine dei passi della scheda, e dal 26/12 il passo come quello della corsa
+     * ({@link RunBody#trailSeconds}): i secondi da START e i metri fatti a ogni punto, mai una coordinata, o null.
      */
     record IntervalsBody(UUID key, UUID planId, String planPrint, String sport, long startedAt, long stoppedAt,
-            int movingSeconds, Integer distanceMeters, long sentAt, String owner, List<StepBody> steps) {
+            int movingSeconds, Integer distanceMeters, long sentAt, String owner, List<StepBody> steps,
+            List<Integer> trailSeconds, List<Integer> trailMeters) {
+
+        /** The lists received, copied: the record does not change with whoever passed them (nulls inside kept). */
+        IntervalsBody {
+            steps = steps == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(steps));
+            trailSeconds = trailSeconds == null ? null
+                    : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(trailSeconds));
+            trailMeters = trailMeters == null ? null
+                    : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(trailMeters));
+        }
     }
 
     /**
@@ -495,19 +507,19 @@ public class LiveWorkoutController {
     record StepBody(Integer t, Integer m, Integer r, Integer g) {
     }
 
-    /** Il corpo di prima della V273, letto da {@link #INTERVALS_READER_BEFORE}: le serie senza i giri. */
+    /** Il corpo di prima del 26/12, letto da {@link #INTERVALS_READER_BEFORE}: le ripetute senza il passo. */
     record IntervalsBodyBefore(UUID key, UUID planId, String planPrint, String sport, long startedAt, long stoppedAt,
-            int movingSeconds, Integer distanceMeters, long sentAt, String owner, List<StepBodyBefore> steps) {
+            int movingSeconds, Integer distanceMeters, long sentAt, String owner, List<StepBody> steps) {
 
-        IntervalsBody withoutRounds() {
-            return new IntervalsBody(key, planId, planPrint, sport, startedAt, stoppedAt, movingSeconds, distanceMeters,
-                    sentAt, owner, steps == null ? null : steps.stream()
-                            .map(step -> step == null ? null : new StepBody(step.t(), step.m(), step.r(), null)).toList());
+        /** The list received, copied. */
+        IntervalsBodyBefore {
+            steps = steps == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(steps));
         }
-    }
 
-    /** Una serie del corpo di prima della V273. */
-    record StepBodyBefore(Integer t, Integer m, Integer r) {
+        IntervalsBody withoutTrail() {
+            return new IntervalsBody(key, planId, planPrint, sport, startedAt, stoppedAt, movingSeconds, distanceMeters,
+                    sentAt, owner, steps, null, null);
+        }
     }
 
     /**
@@ -734,8 +746,8 @@ public class LiveWorkoutController {
 
     /**
      * Il corpo delle ripetute letto, o niente: malformato, o con un campo in piu' o in meno (il lettore severo). Quello di
-     * adesso, o quello di una pagina aperta prima della V273 ({@link #INTERVALS_READER_BEFORE}), con una riga nel registro
-     * senza valori, che dice quando si può togliere.
+     * adesso, o quello di una pagina aperta prima del 26/12, senza il passo ({@link #INTERVALS_READER_BEFORE}), con una riga
+     * nel registro senza valori, che dice quando si può togliere.
      */
     static Optional<IntervalsBody> parseIntervals(byte[] body) {
         try {
@@ -746,8 +758,8 @@ public class LiveWorkoutController {
                 if (before == null) {
                     return Optional.empty();
                 }
-                log.info("Live intervals sent with the body of before V273");
-                return Optional.of(before.withoutRounds());
+                log.info("Live intervals sent with the body of before 26/12, without the trail");
+                return Optional.of(before.withoutTrail());
             } catch (RuntimeException malformed) {
                 return Optional.empty();
             }
@@ -776,7 +788,9 @@ public class LiveWorkoutController {
                 .map(step -> new LiveWorkoutService.StepMeasure(zeroIsNone(step.t()), zeroIsNone(step.m()), step.r(),
                         step.g()))
                 .toList();
-        return Optional.of(new LiveWorkoutService.IntervalsRun(run, parsed.planId(), parsed.planPrint(), steps));
+        LiveWorkoutService.RunTrail trail = parsed.trailSeconds() == null || parsed.trailMeters() == null ? null
+                : new LiveWorkoutService.RunTrail(parsed.trailSeconds(), parsed.trailMeters());
+        return Optional.of(new LiveWorkoutService.IntervalsRun(run, parsed.planId(), parsed.planPrint(), steps, trail));
     }
 
     private static Integer zeroIsNone(Integer value) {

@@ -851,6 +851,9 @@ informativo senza vendor lock-in.
   > **[v4.824] (2026-12-18)** **La cartolina può portare la carta dell'allenamento** come la mostra «Attività recenti», con il
   > tonnellaggio al posto di «Valuta questo allenamento» e senza «Apri l'allenamento» e i suoi comandi (`docs/DECISIONI.md`,
   > 2026-12-18 (10)).
+  > **[v4.885] (2026-12-26)** **Nella carta Racing la media del battito sta sotto le calorie**, e la linea del battito occupa le due
+  > colonne prima, più alta: *fino alla v4.884 la media aveva una colonna sua a destra e la linea, lunga e bassa, sembrava dritta*. Con un
+  > vassoio aperto la scritta «trascina e, con due dita…» non si vede più (`docs/DECISIONI.md`, 2026-12-26 (3)).
   > **[v4.856] (2026-12-22)** *(sostituisce la carta «App» di [v4.824] e [v4.825])* **La prima carta della cartolina è «Racing»**, per
   > ogni sport: lo sport e il giorno, grande la distanza (il volume in palestra, il tempo dove non c'è né l'una né l'altro), gli altri
   > numeri in fila, e i muscoli o la linea del battito, nel colore della tavolozza scelta. Non ha una scatola: la foto si scurisce
@@ -5815,6 +5818,9 @@ feature mappa): aggiungerli dopo è una migrazione additiva banale.
 
 > **[v4.786] (2026-12-13)** Dal 13/12 arrivano anche i metri ogni cinque secondi della corsa, per il grafico del passo:
 > secondi e metri, mai una posizione (DECISIONI 2026-12-13 (8)). Il percorso resta sul telefono.
+> **[v4.884] (2026-12-26)** **E dal 26/12 anche quelli delle ripetute** (le schede di corsa a blocchi eseguite dal vivo), con le
+> stesse regole: l'allenamento ha il grafico del passo, unito al battito dell'orologio. *Fino alla v4.883 le ripetute mandavano
+> solo i totali e le serie* (DECISIONI 2026-12-26 (2)).
 
 > **[v4.223] (2026-10-14)** Tre colonne in più, la dinamica di corsa: `vertical_oscillation_mm` (REAL),
 > `vertical_ratio` (REAL, percento), `ground_contact_ms` (SMALLINT), nullabili (V163). E le serie di un allenamento
