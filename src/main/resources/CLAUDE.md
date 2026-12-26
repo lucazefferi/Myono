@@ -852,6 +852,11 @@ lista è vuota** (19/12, Luca: *«Il testo grigio sciolto è presente un po' ovu
 della pagina, `p.page-top-meta` (una data, un'email, un conteggio), e la spiegazione va nel «?» (`NoLooseGreyUnderAPageTitleTest`);
 una lista o un grafico senza niente sono `p.empty-note`, una casella con il testo chiaro (DECISIONI 2026-12-19 (7)).
 
+**Un numero per l'atleta dice cosa misura, con le sue parole** (26/12, sulla proposta del test: *«che cazzo vuol dire è venuto più
+lento? Un test serve a capire il livello [...] "il test vale" che cazzo vuol dire?»*): mai il gergo dei conti («il test vale», «chilometro
+secco», «passo di riferimento»), mai un confronto senza dire con cosa. Si scrive cosa il numero vuol dire per lui («oggi corri 1 km al
+massimo in circa 4:35») e da dove viene quello che si confronta («il piano ha calcolato i ritmi su 1 km in 4:13»).
+
 **Una spiegazione sta solo dove serve davvero** (Davide, 10/12, sulla frase sotto la scala dei muscoli: *«smettila di fare over
 explaining ovunque, non trattiamo l'utente come un idiota per favore, le spiegazioni solo dove davvero servono»*): una carta dice
 il dato, non come leggerlo. Niente frase sotto un grafico o una scala che ripete quello che il disegno mostra, niente «qui
