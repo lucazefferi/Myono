@@ -914,6 +914,8 @@
    */
   var SHADE = 0.72;
   var SHADE_INK = "5, 7, 14";
+  /* The black at the foot of the Racing card (26/12: «rimetti il nero sfumato in basso»): it adds up with SHADE at the edge. */
+  var FOOT = 0.8;
 
   function onRacing() {
     return disposizione === "carta" && !!faccia && cardLook === "racing";
@@ -922,7 +924,8 @@
   /*
    * The dark under the Racing card (22/12, Luca: «molto sfumato come nell'esempio», then «rimpicciolita non deve mostrare
    * contorni»). It has no sides: always as wide as the postcard. It fades in above the card, and runs to the foot while the card
-   * stands in the lower part; moved up, it fades out below. It follows the card's place, size and turn.
+   * stands in the lower part, darker and darker to the edge (FOOT, 26/12); moved up, it fades out below. It follows the card's
+   * place, size and turn.
    */
   function racingShade(c) {
     var box = scatole.info;
@@ -952,6 +955,17 @@
     }
     c.fillStyle = shade;
     c.fillRect(0, from, G.W, end - from);
+    // The foot: from the middle of the card it darkens to the edge, as long as the card stands low.
+    var footFrom = Math.min(top + tall / 2, G.H - 160);
+    if (left <= 0 || footFrom >= G.H) {
+      return;
+    }
+    var foot = c.createLinearGradient(0, footFrom, 0, G.H);
+    for (var k = 0; k <= 8; k++) {
+      foot.addColorStop(k / 8, "rgba(" + SHADE_INK + ", " + (FOOT * left * softStep(k / 8)).toFixed(3) + ")");
+    }
+    c.fillStyle = foot;
+    c.fillRect(0, footFrom, G.W, G.H - footFrom);
   }
 
   /* From 0 to 1 without a corner at either end: a straight ramp shows where it starts and where it stops. */
@@ -2641,10 +2655,18 @@
    * i veli e gli aloni le si dipingono sopra.
    */
   function sfondo() {
-    if (!photo) {
+    if (!photo && !groundUnderTheShade()) {
       ctx.fillStyle = fondoColore();
       ctx.fillRect(0, 0, G.W, G.H);
     }
+  }
+
+  /*
+   * Racing without a photo: the ground goes on the photo's layer, under the shade, or the postcard would cover the dark
+   * (26/12). The saved image has it the same way: dipingiFoto, then racingShade, then the postcard.
+   */
+  function groundUnderTheShade() {
+    return !photo && !!shadeLayer && !!fotoTela && onRacing();
   }
 
   /* Light only under black words: the Racing card's are always white. */
@@ -2686,8 +2708,9 @@
     var c = fotoTela.getContext("2d");
     c.clearRect(0, 0, G.W, G.H);
     dipingiFoto(c);
-    fotoTela.hidden = !photo;
-    canvas.classList.toggle("has-photo", !!photo);
+    var under = !!photo || groundUnderTheShade();
+    fotoTela.hidden = !under;
+    canvas.classList.toggle("has-photo", under);
   }
 
   function veli() {

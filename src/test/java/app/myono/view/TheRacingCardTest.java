@@ -96,14 +96,31 @@ class TheRacingCardTest {
     }
 
     @Test
-    @DisplayName("la vignettatura non spegne la foto: angoli al più al 60%, e con il buio della carta il fondo non è nero")
+    @DisplayName("la vignettatura non spegne la foto: angoli al più al 60%, e sotto la carta il buio non passa il 75%")
     void theVignetteLeavesThePhotoAlive() throws IOException {
         String script = Files.readString(SCRIPT, StandardCharsets.UTF_8);
         double corner = number(function(script, "vignetta"), "addColorStop\\(1, \"rgba\\(0,0,0,([.0-9]+)\\)");
         double shade = number(script, "var SHADE = ([.0-9]+);");
         assertThat(corner).as("Luca, 23/12: «troppa vignettatura», era 0.85").isBetween(0.3, 0.6);
-        assertThat(shade).as("sulla neve le parole bianche si leggono ancora").isGreaterThanOrEqualTo(0.7);
-        assertThat(1 - (1 - corner) * (1 - shade)).as("i due bui sommati negli angoli in basso, erano 0.97").isLessThan(0.9);
+        assertThat(shade).as("sulla neve le parole bianche si leggono ancora, e la foto sotto le scritte resta viva")
+                .isBetween(0.7, 0.75);
+    }
+
+    @Test
+    @DisplayName("in fondo alla carta Racing il nero sfumato: al bordo il buio supera il 90%, e senza foto si vede lo stesso")
+    void theFootOfTheRacingCardIsBlack() throws IOException {
+        String script = Files.readString(SCRIPT, StandardCharsets.UTF_8);
+        double shade = number(script, "var SHADE = ([.0-9]+);");
+        double foot = number(script, "var FOOT = ([.0-9]+);");
+        assertThat(1 - (1 - shade) * (1 - foot)).as("26/12: «rimetti il nero sfumato in basso alla card racing»")
+                .isGreaterThan(0.9);
+        assertThat(function(script, "racingShade")).as("il piede segue la carta come il resto del buio")
+                .contains("FOOT * left * softStep(").contains("c.fillRect(0, footFrom, G.W, G.H - footFrom)");
+        assertThat(function(script, "sfondo")).as("senza foto il fondo della cartolina coprirebbe il buio")
+                .contains("!groundUnderTheShade()");
+        assertThat(function(script, "disegnaFoto")).as("e va sulla tela della foto, sotto il buio")
+                .contains("var under = !!photo || groundUnderTheShade();").contains("fotoTela.hidden = !under;")
+                .contains("canvas.classList.toggle(\"has-photo\", under);");
     }
 
     @Test
