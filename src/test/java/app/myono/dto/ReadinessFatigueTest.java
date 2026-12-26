@@ -193,7 +193,7 @@ class ReadinessFatigueTest {
         assertThat(counted).extracting(DashboardSummary.CountedWorkout::title).as("dal più recente, come nel mock")
                 .containsExactly(null, "4x800", "Lento");
         assertThat(counted).extracting(DashboardSummary.CountedWorkout::weight).containsExactly(
-                DashboardSummary.CountedWorkout.Weight.LIGHT, DashboardSummary.CountedWorkout.Weight.HEAVY,
+                DashboardSummary.CountedWorkout.Weight.VERY_LIGHT, DashboardSummary.CountedWorkout.Weight.MAXIMAL,
                 DashboardSummary.CountedWorkout.Weight.MEDIUM);
         assertThat(counted).extracting(DashboardSummary.CountedWorkout::left).as("60 - 20 ore di recupero: 22 restano")
                 .containsExactly(DashboardSummary.CountedWorkout.Left.STILL,
@@ -212,8 +212,9 @@ class ReadinessFatigueTest {
         var counted = with(List.of(lightThisMorning, hardYesterday, mediumThreeDaysAgo), RecoveryPace.usual())
                 .countedWorkoutsAt(NOW);
 
-        assertThat(counted).extracting(DashboardSummary.CountedWorkout::dots).as("molto tre, abbastanza due, poco uno")
-                .containsExactly(1, 3, 2);
+        assertThat(counted).extracting(DashboardSummary.CountedWorkout::dots)
+                .as("26/12, a cinque: un'ora dura cinque, mezza tre, un quinto di ora dura uno")
+                .containsExactly(1, 5, 3);
         assertThat(counted).extracting(DashboardSummary.CountedWorkout::recovered)
                 .as("la parte recuperata, a passi di 5 per la barra: 3,8 di 12, 38 di 60, tutto")
                 .containsExactly(30, 65, 100);

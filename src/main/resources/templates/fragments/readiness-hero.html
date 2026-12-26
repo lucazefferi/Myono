@@ -228,7 +228,7 @@
     </div>
     </th:block>
     <!--/* What the ring counted, with no points (21/12, Luca: «Rendi più intuitivo il box non solo testo buttato lì», then the
-         confirmed mock): each workout of the last four days with its silhouette, three dots for how much it weighed and a wave
+         confirmed mock): each workout of the last four days with its silhouette, five dots (three until 26/12) for how much it weighed and a wave
          bar for how much of it is recovered; then sleep, check-up, steps and pains as four tiles, fine, weighing or missing. */-->
     <dialog class="checkin-dialog" id="condizione" th:if="${summary.readiness() != null}"
             th:attr="aria-label=#{condition.sheet.title}">
@@ -258,7 +258,7 @@
                         </span>
                         <span class="condition-workout-row">
                             <span class="condition-workout-label" th:text="#{condition.sheet.weight}">Weight</span>
-                            <span class="condition-workout-dots" aria-hidden="true"><i th:each="dot : ${#numbers.sequence(1, 3)}"
+                            <span class="condition-workout-dots" aria-hidden="true"><i th:each="dot : ${#numbers.sequence(1, T(app.myono.dto.DashboardSummary.CountedWorkout).DOTS)}"
                                   th:classappend="${dot <= one.dots()} ? 'is-on'"></i></span>
                             <span class="condition-workout-word" th:text="#{'condition.weight.' + ${one.weight().name()}}">A lot</span>
                         </span>

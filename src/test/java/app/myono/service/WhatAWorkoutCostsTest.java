@@ -127,4 +127,29 @@ class WhatAWorkoutCostsTest {
 
         assertThat(WorkoutCosts.referencePace(List.of(fiveK, oneK))).as("4:30 al km, il chilometro no").isEqualTo(270.0);
     }
+
+    @Test
+    @DisplayName("un test si fa al massimo: pesa almeno un'ora dura, e il riscaldamento registrato a parte resta com'era")
+    void aTestWeighsAtLeastAHardHour() {
+        java.time.ZoneId rome = java.time.ZoneId.of("Europe/Rome");
+        Recent test = new Recent(UUID.randomUUID(), Instant.parse("2026-12-26T15:53:00Z"), 1512, "RUNNING", 30.0, null,
+                5000.0, null);
+        Recent warmUp = new Recent(UUID.randomUUID(), Instant.parse("2026-12-26T15:30:00Z"), 600, "RUNNING", 8.0, null,
+                1500.0, null);
+        Recent gymTheDayBefore = new Recent(UUID.randomUUID(), Instant.parse("2026-12-25T10:00:00Z"), 3600, "STRENGTH",
+                40.0, null, null, null);
+        List<Recent> workouts = List.of(test, warmUp, gymTheDayBefore);
+        List<WorkoutCost> costs = workouts.stream().map(one -> WorkoutCosts.costOf(one, List.of(), Map.of(), null)).toList();
+        app.myono.model.AthleteEvent fiveK = new app.myono.model.AthleteEvent(UUID.randomUUID(),
+                java.time.LocalDate.of(2026, 12, 26), app.myono.model.EventKind.TEST, "Test 5 km", null,
+                app.myono.model.SportType.RUNNING);
+
+        List<WorkoutCost> weighed = WorkoutCosts.withTheTests(costs, workouts, List.of(fiveK), rome);
+
+        assertThat(costs.get(0).points()).as("al battito era un allenamento qualunque").isLessThan(WorkoutCost.HARD_HOUR);
+        assertThat(weighed.get(0).points()).as("26/12: «deve pesare molto»").isEqualTo(WorkoutCost.HARD_HOUR);
+        assertThat(weighed.get(1)).as("il riscaldamento").isEqualTo(costs.get(1));
+        assertThat(weighed.get(2)).as("la palestra del giorno prima").isEqualTo(costs.get(2));
+        assertThat(WorkoutCosts.withTheTests(costs, workouts, List.of(), rome)).isEqualTo(costs);
+    }
 }
