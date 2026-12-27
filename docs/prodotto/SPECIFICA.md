@@ -3654,6 +3654,9 @@ informativo senza vendor lock-in.
   dall'atleta, che la seduta dice al posto dello sport ovunque. [v4.515] **Una seduta passata si cambia per tre giorni**, poi è
   definitiva: le sue caselle si leggono, non si salta, non si rimette e non si sposta, e una frase lo dice; si elimina
   ancora, come una gara passata. [v4.416]
+  > **[v4.900] (2026-12-27)** **«Non hai ancora programmato niente per questa settimana» si dice solo di una settimana vuota**:
+  > senza obiettivi a settimana dichiarati, e senza sedute né date segnate sui sette giorni di questa settimana. Fino al 27/12
+  > guardava solo gli obiettivi, e stava anche sotto le sedute messe a mano.
 - «Ripianifica la settimana» [v4.305]: un foglio dell'agenda, aperto da «Ripianifica la settimana» sotto la settimana della
   home, dove si scrive perché e come cambia la settimana; mostra l'anteprima con le due file e le frecce, e dentro «Conferma la riorganizzazione» [v4.739]. È la sola
   strada per riorganizzare la settimana [v4.549]: in cima i sette giorni con la spunta, che un tocco cambia per quella settimana
