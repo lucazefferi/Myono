@@ -175,7 +175,7 @@
   The columns above keep saying what happened on which day. That is a record, not a verdict.
 */-->
 <p class="week-verdict verdict-nothing_planned"
-   th:if="${nextWorkout != null and !nextWorkout.hasTargets()}"
+   th:if="${nextWorkout != null and nextWorkout.saysNothingPlanned(weekWindow, today)}"
    th:text="#{week.verdict.nothing_planned}">
     You have not planned anything for this week yet.
 </p>

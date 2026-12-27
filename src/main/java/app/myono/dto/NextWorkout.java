@@ -1,6 +1,7 @@
 package app.myono.dto;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 import app.myono.model.SportType;
@@ -45,6 +46,17 @@ public record NextWorkout(List<Gap> gaps, boolean hasTargets, PlanDue plan, bool
     /** Nothing to say: no targets set, everything already done, and no schedule waiting. */
     public boolean isEmpty() {
         return gaps.isEmpty() && plan == null && !restAdvised;
+    }
+
+    /**
+     * Whether the page may say that nothing is planned this week: no target declared, and nothing on this week's seven days,
+     * neither a session nor a marked date. The targets alone said it under a week full of sessions written by hand (23/12).
+     *
+     * @param shown the weeks on the page; when this one is not among them nothing is said
+     */
+    public boolean saysNothingPlanned(List<WeekAtAGlance> shown, LocalDate today) {
+        return !hasTargets && shown != null && shown.stream().anyMatch(week -> week.weeksFrom(today) == 0
+                && week.isEmpty() && week.days().stream().noneMatch(WeekAtAGlance.Day::hasEvent));
     }
 
     /**

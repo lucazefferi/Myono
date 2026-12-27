@@ -722,6 +722,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-24 (3) — La seduta: «In esecuzione» su tre righe, «Braccio singolo» con la pillola e ricordato dalla scheda, i tre comandi accanto alla foto
 - 2026-12-24 (5) — Una variante è un esercizio suo: «Imposta una variante», con il suo storico, i suoi record e il suo trend
 - 2026-12-24 (6) — «Cosa hai allenato» pesa ogni serie per quanto è stata dura, e «Schiena centrale» diventa «Dorso»
+- 2026-12-24 (14) — «Non hai ancora programmato niente» si dice solo di una settimana vuota
 - 2026-12-26 (1) — Un piano lascia il suo esito quando finisce, si lascia o si elimina: la riga che le analisi leggeranno
 - 2026-12-26 (2) — Le ripetute registrate in Myono hanno il grafico del passo, come la corsa
 - 2026-12-26 (7) — Un test pesa come un'ora dura, e il peso degli allenamenti ha cinque pallini
@@ -65183,6 +65184,23 @@ ripartiva dalla sagoma piatta.
 
 **Prove.** `TheVetroHomeTest`: la pagina in HD, il controller, l'account e il profilo, lo script, il foglio. Con un dito vero a
 360 e 430: 2D, HD, ricarico e resta HD, elenco aperto, di nuovo 2D.
+
+## 2026-12-24 (14) — «Non hai ancora programmato niente» si dice solo di una settimana vuota
+
+**Segnalato** guardando Vetro il 22/12, e detto a Luca, che l'ha messo dopo il push: *«spingi poi risolviamo dopo»*. In «Piano» la
+frase «Non hai ancora programmato niente per questa settimana» stava sotto sette colonne con delle sedute dentro.
+
+**Perché.** La frase guardava solo gli obiettivi: compariva a chi non ha dichiarato quante volte a settimana si allena, anche se
+le sedute se le era scritte a mano. Un obiettivo mancante e una settimana vuota sono due cose diverse.
+
+**La regola ora.** Si dice solo se, oltre agli obiettivi, mancano le sedute e le date segnate sui sette giorni di questa settimana
+(`NextWorkout.saysNothingPlanned`, che legge le colonne già in pagina: nessuna lettura in più). Una seduta da fare, fatta o
+saltata, o una gara di domenica, sono qualcosa in programma. Se la pagina mostra altre settimane e non questa, la frase non c'è.
+
+**Deliberatamente non fatto.** L'invito a dichiarare un obiettivo a chi ha le sedute e non l'obiettivo, che la voce in lista
+proponeva: le sedute a settimana le decide il piano, e una riga che spiega una cosa che le colonne mostrano già è una riga in più.
+
+**Prove.** `TheWeekIsCalledEmptyOnlyWhenItIsTest`, sulla striscia vera: rossa con la condizione di prima.
 
 ## 2026-12-25 (1) — Correggere una nota mille volte non spegne più il coach a tutti: trenta correzioni al giorno per atleta, fuori dal conto comune
 
