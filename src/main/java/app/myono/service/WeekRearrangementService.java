@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import app.myono.model.AthleteEvent;
 import app.myono.model.PlannedSession;
 import app.myono.model.PlannedStatus;
 import app.myono.model.SkipReason;
@@ -303,12 +304,14 @@ public class WeekRearrangementService {
                 .concat(theWeek.stream(), weekAfter.stream())
                 .map(PlannedSession::getPlanId).filter(Objects::nonNull)
                 .collect(Collectors.toSet()));
+        List<AthleteEvent> marked = events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId,
+                week.monday().minusDays(1), week.sunday().plusDays(1));
         WeekRearranger.Plan plan = WeekRearranger.rearrange(asSessions(theWeek, heavy),
                 asSessions(weekAfter, heavy), habits,
                 new WeekRearranger.Ask(firstDay, week.sunday(), limits.cannot(), pinned, pinnedDay, limits.minutes(),
-                        raceDays(userId, week.monday().minusDays(1), week.sunday().plusDays(1)))
+                        raceDays(marked))
                         .withTired(tiredDays(userId, null))
-                        .withTests(testDays(userId, week.monday().minusDays(1), week.sunday().plusDays(1), Map.of())));
+                        .withTests(testDays(marked, Map.of())));
         return new Proposal(plan, habits, stated.separateRunAndGym(), null, next ? week.monday() : null);
     }
 
@@ -337,9 +340,11 @@ public class WeekRearrangementService {
         UserService.WeekPreferences stated = users.getWeekPreferences(userId);
         WeekRearranger.Habits habits = new WeekRearranger.Habits(Boolean.TRUE.equals(stated.separateRunAndGym()), false,
                 Set.of(), Set.of(), false, stated.neverAlikeBackToBack());
+        List<AthleteEvent> marked = events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId, day.minusDays(1),
+                day.plusDays(1));
         WeekRearranger.Ask ask = new WeekRearranger.Ask(day, day, Set.of(), Map.of(), Map.of(),
-                raceDays(userId, day.minusDays(1), day.plusDays(1))).withTired(tiredDays(userId, null))
-                .withTests(testDays(userId, day.minusDays(1), day.plusDays(1), Map.of()));
+                raceDays(marked)).withTired(tiredDays(userId, null))
+                .withTests(testDays(marked, Map.of()));
         return WeekRearranger.breaks(moved, day, read, habits, ask);
     }
 
@@ -552,7 +557,11 @@ public class WeekRearrangementService {
      */
     private ForTheWeek forTheWeek(UUID userId, LocalDate monday, app.myono.dto.WeekRequest request, OnePageReads reads) {
         TrainingWeek week = TrainingWeek.containing(monday);
-        List<MarkedTest> tests = events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId, week.monday(), week.sunday())
+        // One read of the marked dates for the week's tests, its races and the days around it: it was three, and the home
+        // pays them on Sunday and Monday (27/12, TheHomeCountsItsQueriesIT).
+        List<AthleteEvent> marked = events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId,
+                week.monday().minusDays(1), week.sunday().plusDays(PlanReconciliation.TAPER_DAYS));
+        List<MarkedTest> tests = within(marked, week.monday(), week.sunday())
                 .stream().filter(event -> event.getKind() == app.myono.model.EventKind.TEST)
                 .map(event -> new MarkedTest(event.getId(), event.getEventOn(), event.getSport(), event.getTitle()))
                 .toList();
@@ -570,13 +579,15 @@ public class WeekRearrangementService {
             }
             asked = request.moving(sessionsToo);
         }
-        ForTheWeek computed = arrange(userId, monday, asked, reads);
+        ForTheWeek computed = arrange(userId, monday, asked, reads, marked);
         return new ForTheWeek(computed.rows(), computed.plan(), computed.days(), computed.sessions(), computed.firstDay(),
                 computed.minutes(), computed.races(), computed.skipped(), computed.doublesWouldKeep(), tests,
                 computed.alikeWouldKeep(), computed.back());
     }
 
-    private ForTheWeek arrange(UUID userId, LocalDate monday, app.myono.dto.WeekRequest request, OnePageReads reads) {
+    /** @param marked the marked dates from the day before the week to the end of a race's taper after it */
+    private ForTheWeek arrange(UUID userId, LocalDate monday, app.myono.dto.WeekRequest request, OnePageReads reads,
+            List<AthleteEvent> marked) {
         LocalDate today = clock.today(userId);
         TrainingWeek week = TrainingWeek.containing(monday);
         LocalDate firstDay = today.isAfter(week.monday()) ? today : week.monday();
@@ -643,8 +654,7 @@ public class WeekRearrangementService {
                     .forEach(s -> pins.put(s.id(), request.moves().get(s.id())));
         }
         // Dalla domenica prima (30/10): il lunedì dopo una gara di corsa non ha una corsa.
-        Map<LocalDate, SportType> raceSports = raceDays(userId, week.monday().minusDays(1),
-                week.sunday().plusDays(PlanReconciliation.TAPER_DAYS));
+        Map<LocalDate, SportType> raceSports = raceDays(marked);
         Set<LocalDate> races = raceSports.keySet().stream().filter(day -> !day.isBefore(week.monday()))
                 .collect(Collectors.toSet());
         // Le sedute già fatte (02/11): il giorno dopo una di loro non si mette la stessa disciplina.
@@ -652,7 +662,7 @@ public class WeekRearrangementService {
                 .collect(Collectors.toSet());
         WeekRearranger.Ask ask = new WeekRearranger.Ask(firstDay, week.sunday(), limits.cannot(), pins, limits.minutes(),
                 raceSports).withTired(tiredDays(userId, reads)).withDone(done)
-                .withTests(testDays(userId, week.monday().minusDays(1), week.sunday().plusDays(1),
+                .withTests(testDays(within(marked, week.monday().minusDays(1), week.sunday().plusDays(1)),
                         request == null ? Map.of() : request.tests()))
                 .withOff(request == null ? Map.of() : request.off())
                 .withEasy(request == null ? Set.of() : request.easy());
@@ -798,27 +808,34 @@ public class WeekRearrangementService {
         return plan.found() ? plan.changes().stream().filter(c -> c.op() == WeekRearranger.Op.DROP).count() : 0;
     }
 
+    /** The marked dates of a wider reading that fall between two days, both included. */
+    private static List<AthleteEvent> within(List<AthleteEvent> marked, LocalDate from,
+            LocalDate to) {
+        return marked.stream().filter(event -> !event.getEventOn().isBefore(from) && !event.getEventOn().isAfter(to))
+                .toList();
+    }
+
     /**
-     * Le date «Test» fra due giorni, ognuna con il suo sport (null quando non si sa), nel giorno dove la richiesta le porta
+     * Le date «Test» fra quelle segnate, ognuna con il suo sport (null quando non si sa), nel giorno dove la richiesta le porta
      * ({@code moved}, per id): per il riorganizzatore un test è la seduta del suo giorno (05/11, Luca: «Il test vale come
      * allenamento e in più si riportano i risultati. Quindi non può assolutamente stare assieme a una seduta dura»).
      */
-    private Map<LocalDate, SportType> testDays(UUID userId, LocalDate from, LocalDate to, Map<UUID, LocalDate> moved) {
+    private static Map<LocalDate, SportType> testDays(List<AthleteEvent> marked, Map<UUID, LocalDate> moved) {
         Map<LocalDate, SportType> tests = new java.util.HashMap<>();
-        events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId, from, to).stream()
+        marked.stream()
                 .filter(event -> event.getKind() == app.myono.model.EventKind.TEST)
                 .forEach(event -> tests.put(moved.getOrDefault(event.getId(), event.getEventOn()), event.getSport()));
         return tests;
     }
 
     /**
-     * Le gare segnate fra due date, comprese, ognuna con il suo sport (null quando non c'è). La gara è una data segnata e non
+     * Le gare fra le date segnate, ognuna con il suo sport (null quando non c'è). La gara è una data segnata e non
      * una seduta: il riorganizzatore non ci mette niente da un altro giorno, e il giorno dopo niente del suo sport
      * ({@link WeekRearranger.Ask#races}); la riconciliazione ci conta lo scarico. Due gare lo stesso giorno: vale la prima.
      */
-    private Map<LocalDate, SportType> raceDays(UUID userId, LocalDate from, LocalDate to) {
+    private static Map<LocalDate, SportType> raceDays(List<AthleteEvent> marked) {
         Map<LocalDate, SportType> races = new java.util.HashMap<>();
-        events.findByUserIdAndEventOnBetweenOrderByEventOnAsc(userId, from, to).stream()
+        marked.stream()
                 .filter(event -> event.getKind() == app.myono.model.EventKind.RACE)
                 .forEach(event -> races.putIfAbsent(event.getEventOn(), event.getSport()));
         return races;

@@ -175,6 +175,10 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         // spostando anche le date del seme: 65 la domenica, sopra il tetto. Tre letture erano doppie e sono uscite (DOMS, dolori e
         // infortuni, che la Home legge per il coach: MuscleRecovery le riceve da OnePageReads): 62 la domenica e il lunedì, 56 di
         // mercoledì. Le tre che restano non le legge nessun altro, e il tetto sale a 62.
+        // Il 27/12, una domenica vera, 63: quel 62 era misurato con il solo orologio della JVM spostato, e PostgreSQL restava al
+        // suo giorno. Stampate le istruzioni con la loro pila, le date segnate della settimana proposta si leggevano tre volte -
+        // i test, le gare, i test con i giorni attorno (WeekRearrangementService) - e ora una: 61 la domenica, e il lunedì con
+        // l'orologio spostato nella JVM e in PostgreSQL. Il tetto scende a 61. Chi misura un altro giorno sposta tutti e due.
         assertThat(second).as("query della seconda apertura della home").isLessThanOrEqualTo(HOME_CEILING);
 
         // Il bilancio del giorno (V271, 01/12) si scrive dopo e fuori dalla richiesta: dentro la transazione di sola lettura
@@ -193,7 +197,7 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
     }
 
     /** Il tetto della seconda apertura: il giorno più caro della settimana, com'è misurato qui sopra. */
-    private static final int HOME_CEILING = 62;
+    private static final int HOME_CEILING = 61;
 
     /**
      * La stessa atleta con uno sport «Altro» col suo nome (15/11): «Motocross» in programma domani, e ieri un'ora di
