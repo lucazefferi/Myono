@@ -35,7 +35,7 @@ coincidono **vince la regola nostra**, ed è scritto accanto.
 | Testo grigio su un colore | 4,5 a 1 sulla pagina, almeno 3 su carte e caselle (`ContrastTest`); su un pieno il testo è il suo `--on-…` |
 | Una tessera con l'icona per ogni titolo | Un titolo è testo. L'icona sta dove si preme, o dove distingue una disciplina |
 | Testimonianze inventate | Mai: niente recensioni, numeri di iscritti o loghi che non esistono. Pagamenti e abbonamenti non si presentano come funzionanti |
-| Testi che non dicono niente | Ogni frase dice cosa c'è o cosa fare. «Le spiegazioni solo dove davvero servono» (Davide, 10/12) |
+| Testi che non dicono niente | Ogni frase dice cosa c'è o cosa fare. «Le spiegazioni solo dove davvero servono» (Davide, 10/12). Una frase a effetto che va spiegata si riscrive: il titolo «Il piano perfetto dura fino a mercoledì» è tornato indietro con *«Che cazzo vuol dire»* (Luca, 27/12) |
 
 ## Le regole di chi rifinisce, lette con le nostre
 

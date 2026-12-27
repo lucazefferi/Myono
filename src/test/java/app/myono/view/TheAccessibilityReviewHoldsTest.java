@@ -54,12 +54,15 @@ class TheAccessibilityReviewHoldsTest {
     }
 
     @Test
-    @DisplayName("quello che scorre si raggiunge da tastiera: la pista della settimana e la vetrina della landing")
+    @DisplayName("quello che scorre si raggiunge da tastiera, e la carta della landing dice a voce cosa ha risposto")
     void whatScrollsTakesTheFocus() throws IOException {
         assertThat(read("src/main/resources/templates/fragments/week-strip.html"))
                 .contains("class=\"week-track\" data-week-track tabindex=\"0\" role=\"region\"");
+        // Until 27/12 the landing had a phone that scrolled; now a card that answers two questions, and what it says is a status.
         assertThat(read("src/main/resources/templates/landing.html"))
-                .contains("class=\"lp-device__view\" tabindex=\"0\" role=\"region\"");
+                .contains("<p class=\"lp-try__says\" role=\"status\">")
+                .contains("<div role=\"group\" aria-labelledby=\"lp-night\">")
+                .contains("<div role=\"group\" aria-labelledby=\"lp-calves\">");
     }
 
     @Test

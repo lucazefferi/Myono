@@ -1280,6 +1280,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-26 (8) — La carta Racing a destra allinea tutti i dati, l'icona delle carte mostra la carta, e i colori sono cinque
 - 2026-12-26 (12) — La cartolina si modifica da cinque schede sotto l'anteprima, non più dalla colonna di icone e dai vassoi
 - 2026-12-27 (1) — «Scegli la scheda» come l'elenco di un'altra app: «Crea una nuova scheda», «Importa da foto o screen», e ogni scheda con condividi, modifica, cestino e «Inizia»
+- 2026-12-27 (5) — La landing nuova: si apre sulla carta della Home da toccare, e sotto racconta una giornata con Myono
 
 ### Mobile e integrazioni
 
@@ -65857,3 +65858,82 @@ aperto e la corsa non salvata, che non sono avvisi: sono una cosa in corso. In f
 della salute. Finché qualcosa chiede, gli avvisi si aprono ancora sopra la Home (23/12): cambia dove si ritrovano dopo la X.
 
 Prova: `TheNoticesSitUnderTodayTest.theNoticesAreAboveTheLineToAsk`, nei due stili, vista rossa con gli avvisi in fondo.
+
+## 2026-12-27 (5) — La landing nuova: si apre sulla carta della Home da toccare, e sotto racconta una giornata con Myono
+
+Il 26/12 Luca ha mandato la cattura di cinque siti di design: *«Installa e fatti un giro usandole»*. Il punto debole trovato nel giro
+era il nostro sito: sul telefono l'app non si vedeva senza scorrere, e sul computer si vedeva quella di novembre, dodici catture
+di uno stile che non c'è più. Un'analisi delle pagine di quest'anno (landdding) consiglia, per un prodotto con l'IA, di aprire con
+una prova da toccare e non con una foto. Da lì il mock, mandato come pagina da provare col dito, e la risposta: *«Fai tutto ora»*.
+
+**Ora** (`landing.html`, `landing.css`, `landing.js`):
+- **L'apertura si tocca.** È la carta della Home di Vetro, disegnata dagli stessi frammenti (`vetro-hero :: ring`, `hatches`,
+  `drawing`) su una giornata inventata. Sotto, due domande, quanto hai dormito e come stanno i polpacci; rispondono l'anello, la
+  seduta di oggi, la sagoma e «Myono dice».
+- **Le risposte le conta Java con le regole dell'app** (`LandingTryout`: i punti di `ConditionToday`, le fasce di
+  `DashboardSummary.labelOf`, le soglie e il 20% di `PainAdaptation`). Sono nove, stanno nella pagina, e lo script passa solo da una
+  all'altra: il sito non può promettere quello che l'app non fa. Da 8 ore a 5 e mezza: 90, 85, 80 con i polpacci a posto, 78, 73,
+  68 con un dolore di 4 (una ripetuta in meno), 69, 64, 59 con un dolore di 7 (riposo, che è una delle due proposte dell'app per un
+  dolore forte: l'altra è dimezzare).
+- **E risponde anche da sola, finché nessuno la tocca.** Luca, con un video dell'apertura provata col dito: *«Metti delle animazioni
+  fisse automatiche così se utente non tocca capisce e vede comunque»*. Una scelta ogni 3,2 secondi, con il segno di un dito sul
+  bottone: prima i polpacci, che cambiano la seduta e accendono la sagoma, poi il sonno. Solo con la carta sullo schermo. **Il primo
+  tocco la ferma per sempre**: una scelta che cambia sotto il dito non è una scelta, e quello che si muove da solo deve potersi
+  fermare (WCAG 2.2.2). Con il movimento ridotto non parte, e un lettore di schermo legge solo le risposte a chi tocca.
+- **Sotto l'apertura la pagina racconta.** La prima stesura erano sette pezzi delle schermate in due colonne, ognuno con un titolo e
+  due righe. Luca, vedendola: *«ma solo una serie di schermate, mancano cta, mancano spiegazioni, le schermate sono tutte attaccate
+  una all'altra senza aria... deve essere una landing non una mostra di screen, contestualizza»*. Ora, in ordine:
+  - **perché esiste** (`#perche`): tre cose che succedono (hai dormito cinque ore, giovedì non puoi, ti fa male un polpaccio), cosa
+    ne fa un piano fisso e cosa ne fa Myono;
+  - **una giornata con Myono** (`#prodotto`): cinque momenti, dalle 7 alle 22. Prima l'ora e quello che succede, poi cosa fa Myono,
+    e solo dopo il pezzo dell'app, davanti a un atleta che lo sta facendo;
+  - gli otto sport con le foto delle carte della Home, i quattro passi, i limiti, i due piani, cinque domande di chi comincia,
+    l'ultimo invito, e l'installazione per ultima (08/11).
+- **Un titolo si capisce alla prima.** Quello del problema, tenuto dalla landing di novembre, era «Il piano perfetto dura fino a
+  mercoledì». Luca: *«Che cazzo vuol dire il piano dirà fino a mercoledì?»*. Ora è «Un piano fisso non sa come stai», e con lui
+  sono uscite le altre frasi a effetto: «La corsa di giovedì sa della palestra di mercoledì», «scegli quanto spingere», «i limiti
+  sono una funzione, non una mancanza» e «Domani mattina si adatta a te», che in beta chiusa non era nemmeno vera, perché l'account
+  si attiva a mano.
+- **Un invito in fondo a ogni passaggio** (problema, giornata, passi, piani, chiusura), con parole sue. Sul telefono, fra l'uno e
+  l'altro, «Crea un account» resta in basso e se ne va appena sullo schermo c'è un altro bottone: l'08/11 Luca aveva detto *«Ora la
+  cta è ripetuta troppe volte»*, e due insieme non si vedono mai.
+- **Aria**: 176 punti sopra e sotto ogni sezione sul computer e 88 sul telefono, 160 e 120 fra un momento e l'altro. «Come si
+  comincia» e «Dove ci fermiamo» sono testo sulla pagina, con un filo sopra ogni voce e senza riquadri.
+- **Gli atleti sono quelli del carosello di lancio**, già illuminati di magenta e di ciano, ritagliati dalle slide con
+  `tools/landing-pictures.py`; lo stesso script mette il colore della pagina sotto il vetro dei pezzi, che davanti a una persona
+  non si leggevano. Nessuna immagine generata (15/12).
+- **La landing è in Vetro**, lo stile di chi apre l'app la prima volta, e lo sono anche l'informativa e le condizioni, che hanno la
+  stessa barra e lo stesso piede. La barra scorre via con la pagina.
+
+**Frasi false, corrette.** La landing nominava il nuoto, uscito dall'app il 12/12, e «sette sport», che sono otto; diceva che i dati
+«li vedi solo tu», ma gli allenamenti gli altri atleti li vedono nel Feed se non li si nasconde (informativa, §6); dava al check-up
+«trenta secondi», e sono cinque tocchi. E non diceva che Myono è in beta chiusa e che un account si attiva a mano: ora sta accanto
+ai passi e nella prima domanda.
+
+**Tenuto dalle decisioni di prima**, riletto una per una: magenta e ciano senza scelta del colore (2026-11-08 (9)); «Accedi» in vista
+sul telefono con il bordo e la scritta nell'accento (2026-10-02 (7)), che dall'apertura passa nella barra in alto; sul telefono uno
+schermo per ogni sezione che racconta qualcosa (08/11; sul computer due terzi bastano); i pezzi che entrano da destra (08/11); il nastro
+«Gratis durante la beta», che ora sta più in basso e lascia leggere i due prezzi; la beta dell'app ai tester; i pagamenti detti non
+attivi.
+
+**Cambiato di quelle decisioni**: i bottoni pieni sono quelli dell'app in Vetro, a pillola e con la loro luce, al posto degli angoli
+delle carte e dell'alone scritto per la vetrina l'08/11. L'eccezione della vetrina è uscita da `NoGlowTest`.
+
+**Deliberatamente così.**
+- **Senza lo script la pagina è intera**: la carta sta sulla prima risposta e le domande non ci sono, perché un bottone che
+  non risponde sarebbe una bugia; nemmeno il bottone in basso, che non saprebbe quando andarsene. Con il movimento ridotto le
+  risposte arrivano subito e niente entra di lato.
+- **Le analisi del sangue sono solo parole**, nei passi e nei limiti: il grafico della vitamina D non aveva un'ora della giornata.
+- **I pezzi dell'app sono in italiano anche nella pagina inglese**, come le catture di prima.
+- **I pezzi invecchiano, la carta dell'apertura no**: lei usa i frammenti dell'app e cambia con loro; i ritagli si rifanno con
+  `tools/landing-pieces.mjs`, e come si fa sta in `src/main/resources/static/CLAUDE.md`. Le diciassette immagini di prima sono uscite.
+- Su un telefono da 360 × 800 la prima schermata finisce sulle due domande, e «Crea un account» è subito sotto; da 402 × 874 in su
+  ci sta.
+
+Prove, viste fallire: `LandingTryoutTest` (le nove risposte scritte una per una, perché le frasi della pagina le dicono), e in
+`LandingPageTest` `theOpeningIsOurOwnScriptAndThePageStandsWithoutIt`, `theCardPlaysUntilSomebodyTouches`,
+`theCardCarriesItsAnswers`, `thePicturesAreTheOnesOfThePage`,
+`theSiteIsInTheStyleOfTheApp`, `whoHasAnAccountFindsTheWayInOnAPhone`, `aSectionHasAScreenOfItsOwn`, `theWayInIsAlongTheStory`,
+`theSportsAreTheOnesOfTheApp`, `theClosedBetaIsSaid`, `theDoorAtHandIsOneAtATime`. Guardata a 360, 402, 430, 820, 1104 e 1440 punti,
+in italiano e in inglese; le nove risposte con un dito vero e con il movimento ridotto, la pagina senza script, e scorrendola
+tutta su cinque schermi mai due inviti insieme.

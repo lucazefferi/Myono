@@ -28,7 +28,7 @@
 <!--/* Nessun interruttore su questa pagina, quindi il tema lo scrive il server: quello
      dell'atleta se e' collegato, altrimenti quello che il browser ricorda. */-->
 <html xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${theme}, data-accent=${accent}"
-      data-theme="dark" lang="it">
+      data-theme="dark" data-style="galassia" lang="it">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -46,8 +46,8 @@
         <a class="lp-logo" th:href="@{/}" aria-label="Myono">
             <span th:replace="~{fragments/brand :: mark}"></span>
         </a>
-        <div class="lp-nav__cta lp-legal-nav">
-            <a class="lp-btn lp-btn--ghost lp-btn--sm" th:href="@{/}">Torna alla pagina</a>
+        <div class="lp-nav__cta">
+            <a class="lp-btn" th:href="@{/}">Torna alla pagina</a>
         </div>
     </div>
 </header>

@@ -60,7 +60,9 @@ class SpacingIsOnTheScaleTest {
             // La cornice del telefono della vetrina (08/11): quella di un iPhone, in proporzione allo schermo. A 8 e' un filo,
             // a 16 un telefono di dieci anni fa. Solo nella landing: il 12 e' il fuori scala piu' comune, e in app.css un
             // 12 nuovo deve andare rosso (revisione del 09/11).
-            Path.of("src/main/resources/static/css/landing.css"), Set.of("padding: 12px"));
+            // The track around the chosen answer of the opening (27/12): the buttons are 44 for the finger, and at 4 a side the two
+            // rows push «Crea un account» under the first screen of a small phone.
+            Path.of("src/main/resources/static/css/landing.css"), Set.of("padding: 12px", "padding: 2px"));
 
     private static final Pattern DECLARATION = Pattern.compile(
             "(?<![-\\w])((?:margin|padding)(?:-[a-z-]+)?|(?:row-|column-)?gap)\\s*:\\s*([^;{}]+?)\\s*(?:!important)?\\s*(?=[;}])");

@@ -681,7 +681,7 @@ public record DashboardSummary(
     }
 
     /** La fascia del punteggio, e con un dolore forte aperto al più «Buona»: la regola sola dell'anello. */
-    static String labelOf(int score, ConditionToday condition) {
+    public static String labelOf(int score, ConditionToday condition) {
         String band = bandOf(score);
         boolean strongPain = condition != null && condition.reasons().contains(ConditionToday.Reason.PAIN_STRONG);
         return "ready".equals(band) && strongPain ? "good" : band;

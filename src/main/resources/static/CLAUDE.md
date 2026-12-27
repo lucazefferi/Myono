@@ -616,3 +616,13 @@ livello dello scuro, che non si vedeva affatto.
 
 **I commenti dei fogli di stile non arrivano al browser** (25/12): li toglie `StyleSheetsConfig` quando serve il file, quindi
 nel sorgente si commenta come prima. Quelli degli script invece viaggiano.
+
+**Il sito mostra l'app vera, e in due modi** (27/12, `landing.html`): la carta dell'apertura è fatta con i frammenti della Home di
+Vetro e cambia con loro, quindi chi tocca `vetro-hero.html` o `.vetro-hero` guarda anche `/`; i pezzi della giornata sono ritagli delle
+schermate (`static/img/landing/app-*.webp`), e quando quel pezzo dell'app cambia si rifanno con `node tools/landing-pieces.mjs` (Vetro,
+rosa, largo 402, 3x, niente dietro, su un atleta di prova) e poi `python3 tools/landing-pictures.py pieces`, che mette il colore della
+pagina sotto il vetro: senza, davanti all'atleta non si leggono. Gli atleti vengono dal carosello (`… athletes`). **Un pezzo dell'app non
+sta mai da solo**: prima l'ora, cosa succede e cosa fa Myono (Luca, 27/12: *«deve essere una landing non una mostra di screen»*;
+`LandingPageTest.theWayInIsAlongTheStory`). Un'immagine che la pagina non usa più esce dalla cartella
+(`LandingPageTest.thePicturesAreTheOnesOfThePage`). Quello che la carta risponde non si scrive nella pagina né nello script: lo conta
+`LandingTryout` con le regole dell'app.

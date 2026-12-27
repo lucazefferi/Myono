@@ -1,9 +1,11 @@
 package app.myono.controller;
 
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import app.myono.security.CurrentUserProvider;
+import app.myono.service.LandingTryout;
 
 /**
  * The public front door.
@@ -31,9 +33,13 @@ public class LandingController {
         this.currentUserProvider = currentUserProvider;
     }
 
-    /** The public page, or a step aside for somebody who is already signed in. */
+    /** The public page, with the card a visitor can try, or a step aside for somebody who is already signed in. */
     @GetMapping("/")
-    public String landing() {
-        return currentUserProvider.find().isPresent() ? "redirect:/dashboard" : "landing";
+    public String landing(Model model) {
+        if (currentUserProvider.find().isPresent()) {
+            return "redirect:/dashboard";
+        }
+        model.addAttribute("card", LandingTryout.card());
+        return "landing";
     }
 }
