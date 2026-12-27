@@ -283,8 +283,9 @@
     if (!dito || dito.clientX > BORDO_INDIETRO || !suIPhone()) return;
     var target = event.target instanceof Element ? event.target : null;
     // On the home the edges change tab (home-tabs.js, 14/12): there the edge is the carousel, not «back».
+    // In the stories of the year (year-recap.js, 27/12) it is the story before: answered here too, it would leave the page.
     if (document.querySelector('dialog[open]') || (target && target.closest('.bottom-bar, .actions-bar'))
-        || siTrascina(target) || document.querySelector('[data-home-tabs]')) return;
+        || siTrascina(target) || document.querySelector('[data-home-tabs], [data-yr]')) return;
     var vai = versoDove();
     segnoIndietro = segnoIndietro || document.querySelector('.edge-back');
     if (!vai || !segnoIndietro) return;

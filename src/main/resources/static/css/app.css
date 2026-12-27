@@ -25734,3 +25734,33 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 :root[data-style="galassia"] .nutrition-actions .nutrition-ask .box-ask-icon { color: var(--accent-2-text); }
 :root[data-style="galassia"] .nutrition-actions > .nutrition-fold,
 :root[data-style="galassia"] .nutrition-today > .meal-past.is-bar { border-color: rgb(255 255 255 / .14); background: var(--dark-box); }
+
+/* «IL TUO 2026» ON THE HOME (27/12): the door to the recap of the year, from 27 December to 15 January. A photograph on the
+   right that melts into the card, as on the carousel of today. */
+.card.yr-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  gap: 4px;
+  padding: 16px 32% 16px 16px;
+  color: inherit;
+  text-decoration: none;
+}
+.yr-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 56%;
+  background: url('/img/home/corsa-pista-luce.webp') right 31% / cover no-repeat;
+  filter: grayscale(1) contrast(1.05);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 72%);
+  mask-image: linear-gradient(to right, transparent, #000 72%);
+  pointer-events: none;
+}
+.yr-card-until { font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--accent-text); }
+.yr-card-title { font-size: 20px; font-weight: 500; line-height: 1.2; text-wrap: balance; }
+.yr-card-sub { font-size: 14px; color: var(--mut); }
+.yr-card-go { position: absolute; top: 50%; right: 8px; translate: 0 -50%; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: color-mix(in srgb, var(--bg) 72%, transparent); }
+.yr-card-go .ico { display: block; width: 16px; height: 16px; }

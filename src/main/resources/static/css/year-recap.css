@@ -1,0 +1,168 @@
+/* «Il tuo 2026» (recap/year, 27/12): the year in stories, one screen each. Loaded by that page alone. Without the script the
+   stories are one under the other; .is-live is year-recap.js, which shows one at a time. */
+.app-shell.yr-shell { min-height: 100vh; min-height: 100dvh; padding: 0; }
+.yr { position: relative; isolation: isolate; overflow: hidden; }
+
+/* The commands of the page. The two sides are buttons over the whole story, under the commands of the closing one. */
+.yr > .yr-progress { position: absolute; z-index: 2; inset: calc(8px + var(--safe-top)) 16px auto; margin: 0; }
+.yr > a.yr-close { position: absolute; z-index: 3; top: calc(16px + var(--safe-top)); right: 8px; }
+.yr > button.yr-side {
+  position: absolute;
+  z-index: 1;
+  inset: 0 auto 0 0;
+  width: 33%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.yr > button.yr-side.is-next { inset: 0 0 0 auto; width: 67%; }
+.yr > button.yr-side:focus-visible { outline: 2px solid var(--accent-text); outline-offset: -8px; }
+.yr:not(.is-live) > :is(.yr-progress, .yr-side),
+.yr:not(.is-live) .yr-hint { display: none; }
+
+/* A story: its place at the top, the rest at the bottom. Taller than the screen when it needs to be, and then the page scrolls.
+   No stacking context of its own: the commands of the closing story have to rise over the two sides. */
+.yr-story {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: calc(16px + var(--safe-top)) 24px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+.yr.is-live > .yr-story:not(.is-on) { display: none; }
+.yr-place { position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 40px 24px -8px; font-size: 14px; color: var(--mut); }
+.yr-brand { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--ink); }
+.yr-body { position: relative; margin-top: auto; }
+.yr-body > :is(p, h1, h2, ul, ol) { margin: 0; }
+.yr-story :is(h1, h2):focus { outline: none; }
+
+/* The photograph melts into the page by itself: the page has a colour in Bento and a light in Vetro. */
+.yr-photo {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 64%;
+  max-height: 640px;
+  background: center / cover no-repeat;
+  filter: grayscale(1) contrast(1.05);
+  opacity: .56;
+  -webkit-mask-image: linear-gradient(#000 40%, transparent);
+  mask-image: linear-gradient(#000 40%, transparent);
+}
+.yr-photo.is-intro { background-image: url('/img/home/corsa-pista-luce.webp'); background-position: 88% 50%; }
+.yr-photo.is-gym { background-image: url('/img/home/palestra-squat-bilanciere.webp'); background-position: 72% 50%; }
+.yr-photo.is-records { background-image: url('/img/home/gara-medaglie.webp'); background-position: 72% 50%; }
+
+.yr-cover { font-weight: 500; line-height: 1; }
+.yr-cover-words { display: block; font-size: 56px; letter-spacing: -1px; }
+.yr-cover-year { display: block; margin-left: -4px; font-size: clamp(104px, 33vw, 128px); letter-spacing: -4px; color: var(--accent-text); }
+.yr-story h2.yr-kicker { font-size: 13px; font-weight: 400; letter-spacing: 2px; line-height: 1.5; text-transform: uppercase; color: var(--accent-text); }
+.yr-number {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  font-size: clamp(72px, 24vw, 96px);
+  font-weight: 500;
+  letter-spacing: -2px;
+  line-height: 1.1;
+}
+.yr-number > small { font-size: 32px; font-weight: 400; letter-spacing: 0; color: var(--mut); }
+.yr-story h2.yr-goodbye { font-size: clamp(40px, 13vw, 48px); font-weight: 500; letter-spacing: -1px; line-height: 1.1; text-wrap: balance; }
+.yr-body > .yr-lede { max-width: 32ch; margin-top: 8px; font-size: 17px; line-height: 1.45; color: var(--mut); text-wrap: pretty; }
+.yr-body > .yr-note { margin-top: 24px; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.yr-note b { color: var(--ink); }
+.yr-body > .yr-hint { margin-top: 32px; font-size: 14px; color: var(--mut); }
+
+/* The months. The bars share one height, .bar-N of app.css says how much of it. */
+.yr-body > .yr-months {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 24px;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--mut);
+}
+.yr-months > li { display: grid; gap: 4px; }
+.yr-month-room { display: flex; align-items: flex-end; height: 136px; }
+.yr-month-room > .yr-month-bar { display: block; width: 100%; border-radius: 6px; background: color-mix(in srgb, var(--ink) 20%, transparent); }
+.yr-months > .is-best .yr-month-bar { background: var(--accent); }
+.yr-months > .is-best .yr-month-days { color: var(--ink); }
+
+/* A row with a bar: a discipline, a zone. The bar compares the rows, it is not a progress. */
+.yr-body > :is(.yr-rows, .yr-zones, .yr-records) { display: grid; gap: 16px; margin-top: 24px; padding: 0; list-style: none; }
+.yr-row { display: grid; grid-template-columns: 24px minmax(0, 88px) minmax(0, 1fr) minmax(64px, auto); align-items: center; gap: 8px; font-size: 16px; }
+.yr-row-sign { color: var(--accent-2-text); }
+.yr-row-sign .ico { display: block; width: 24px; height: 24px; }
+.yr-row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yr-row-figure { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.yr-bar { display: block; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.yr-bar > span { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+.yr-zone { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; font-size: 15px; }
+.yr-zone > .yr-bar { grid-column: 1 / -1; }
+.yr-zone-share { font-variant-numeric: tabular-nums; }
+
+/* The gym: the two figures and what they say beside them. */
+.yr-gym { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; margin-top: 24px; }
+.yr-figures { display: flex; gap: 4px; }
+.yr-figures > svg { display: block; width: auto; height: 176px; }
+/* On the narrowest phones the longest muscle, «Quadricipiti», keeps its line. */
+@media (max-width: 374px) {
+  .yr-figures > svg { height: 136px; }
+}
+.yr-tiles { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.yr-gym > .yr-tiles:only-child { grid-column: 1 / -1; }
+.yr-tile {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--metal-face);
+}
+.yr-tile > b { font-size: 20px; font-weight: 500; line-height: 1.2; overflow-wrap: anywhere; }
+.yr-tile > span { font-size: 14px; line-height: 1.35; color: var(--mut); }
+
+.yr-body > .yr-records { gap: 8px; }
+.yr-record {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--metal-face);
+}
+.yr-record-sign { color: var(--accent-text); }
+.yr-record-sign .ico { display: block; width: 24px; height: 24px; }
+.yr-record-what { display: grid; min-width: 0; line-height: 1.35; }
+.yr-record-what > b { overflow-wrap: anywhere; }
+.yr-record-what > span { font-size: 13px; color: var(--mut); }
+.yr-record-value { font-size: 20px; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* The closing story: two numbers a row, and a last one alone takes the row. */
+.yr-body > .yr-tiles.is-pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 24px; }
+.yr-tiles.is-pairs > .yr-tile { padding: 16px; }
+.yr-tiles.is-pairs > .yr-tile > b { font-size: 32px; }
+.yr-tiles.is-pairs > .yr-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.yr-commands { position: relative; z-index: 2; display: grid; gap: 8px; margin-top: 24px; }
+.yr-commands > .btn { min-height: 48px; margin: 0; }
+.yr-share .ico { display: block; width: 20px; height: 20px; }
+.yr:not(.is-live) .yr-share { display: none; }
+
+:root[data-style="galassia"] .yr-cover-year,
+:root[data-style="galassia"] .yr-number { text-shadow: 0 0 24px color-mix(in srgb, var(--accent) 45%, transparent); }
+:root[data-style="galassia"] .yr-number > small { text-shadow: none; }
+:root[data-style="galassia"] :is(.yr-tile, .yr-record) { border-color: var(--glass-rim); }
+:root[data-style="galassia"] .yr-months > .is-best .yr-month-bar { box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 45%, transparent); }

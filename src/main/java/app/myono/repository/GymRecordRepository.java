@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import app.myono.dto.BeatenLift;
 import app.myono.dto.GymRecord;
 
 /**
@@ -142,5 +143,60 @@ public class GymRecordRepository {
                         rs.getObject("on_day", java.time.LocalDate.class),
                         rs.getString("catalog_id")),
                 zone.getId(), userId, placeholder);
+    }
+
+    /**
+     * The lines of {@link #bestLifts} as they stood the day before {@code to}, where the load was lifted from {@code from}
+     * on and beats an earlier one (27/12). The load beaten is the heaviest before {@code from}, or of the first day ever:
+     * a first attempt beats nothing, and counting it would make a record of every new exercise.
+     */
+    public List<BeatenLift> liftsBeaten(UUID userId, java.time.ZoneId zone, String placeholder, java.time.LocalDate from,
+            java.time.LocalDate to) {
+        java.sql.Date firstDay = java.sql.Date.valueOf(from);
+        return jdbc.query("""
+                WITH lifted AS (
+                    SELECT\s""" + EXERCISE_KEY + """
+                            AS key,
+                           (array_agg(n.exercise_name || coalesce(' · ' || n.variant, '')
+                                      ORDER BY s.started_at DESC))[1] AS latest_name,
+                           max(s.started_at) AS latest_at,
+                           l.weight_kg,
+                           (s.started_at AT TIME ZONE ?)::date AS on_day
+                      FROM workout_set_logs l
+                      JOIN workout_exercise_notes n ON n.id = l.exercise_note_id
+                      JOIN workout_sessions s ON s.id = n.session_id
+                     WHERE s.user_id = ?
+                       AND s.started_at < ?
+                       AND l.completed
+                       AND l.weight_kg IS NOT NULL
+                       AND l.weight_kg > 0
+                       AND lower(btrim(n.exercise_name)) <> lower(?)
+                     GROUP BY key, l.weight_kg, on_day
+                ), ranked AS (
+                    SELECT key, weight_kg, on_day,
+                           first_value(latest_name) OVER (PARTITION BY key ORDER BY latest_at DESC) AS shown,
+                           first_value(weight_kg) OVER (
+                               PARTITION BY key ORDER BY on_day, weight_kg DESC) AS first_kg,
+                           max(weight_kg) FILTER (WHERE on_day < ?) OVER (PARTITION BY key) AS before_kg,
+                           row_number() OVER (
+                               PARTITION BY key ORDER BY weight_kg DESC, on_day) AS place
+                      FROM lifted
+                )
+                SELECT shown, weight_kg, on_day,
+                       CASE WHEN key LIKE 'c:%' THEN substr(key, 3) END AS catalog_id,
+                       COALESCE(before_kg, first_kg) AS was_kg
+                  FROM ranked
+                 WHERE place = 1 AND on_day >= ? AND weight_kg > COALESCE(before_kg, first_kg)
+                 ORDER BY weight_kg DESC, shown
+                """,
+                (rs, row) -> new BeatenLift(
+                        new GymRecord(
+                                rs.getString("shown"),
+                                rs.getBigDecimal("weight_kg"),
+                                rs.getObject("on_day", java.time.LocalDate.class),
+                                rs.getString("catalog_id")),
+                        rs.getBigDecimal("was_kg")),
+                zone.getId(), userId, java.sql.Timestamp.from(to.atStartOfDay(zone).toInstant()), placeholder,
+                firstDay, firstDay);
     }
 }

@@ -145,7 +145,7 @@ public class AccountResetTest {
 
         GdprService gdpr = new GdprService(
                 users, reset, mock(DashboardService.class), mock(TelemetryQueryService.class),
-                mock(SixMonths.class), storage, encoder,
+                mock(SixMonths.class), mock(YearRecapService.class), storage, encoder,
                 mock(org.springframework.transaction.PlatformTransactionManager.class));
 
         assertThat(gdpr.resetRecordedData(userId, "not-the-password")).isFalse();

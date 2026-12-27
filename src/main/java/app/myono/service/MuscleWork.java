@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.atomic.DoubleAdder;
 import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -128,6 +127,83 @@ public class MuscleWork {
                     female, bests.until(session.getStartedAt())).ifPresent(map -> maps.put(session.getId(), map));
         }
         return maps;
+    }
+
+    /**
+     * What the gym workouts of a year did together (27/12, «Il tuo 2026»).
+     *
+     * @param muscles the one map of all their sets, or null when no set can be placed on a muscle
+     * @param kilos the sum of the volumes their pages show, each rounded as its page rounds it
+     * @param sets the ticked sets
+     * @param sessions the workouts with something ticked, which the other numbers come from
+     */
+    public record YearOfLifting(MuscleMap muscles, long kilos, int sets, int sessions) {
+    }
+
+    /**
+     * Many gym workouts of this athlete as one, in one read (27/12): each weighed against the bests before its own day, as
+     * its page does, and the shares taken from all the sets together, because the average of the workouts' shares would count
+     * a short one as much as a long one. A workout the map cannot draw brings its written loads, the number its card shows.
+     *
+     * @param bodyKg the athlete's weight, for an exercise without a load; null leaves those out
+     */
+    @Transactional(readOnly = true)
+    public YearOfLifting ofAll(UUID userId, java.util.Collection<UUID> sessionIds, BigDecimal bodyKg, boolean female) {
+        if (sessionIds.isEmpty()) {
+            return new YearOfLifting(null, 0, 0, 0);
+        }
+        List<app.myono.model.WorkoutSession> workouts = sessions.findByUserIdAndIdIn(userId, sessionIds);
+        SetBests bests = bests(userId, workouts);
+        Map<String, Optional<CatalogExercise>> recognised = new java.util.HashMap<>();
+        Function<WorkoutExerciseLog, Optional<CatalogExercise>> lookup = exercise -> exerciseOf(exercise,
+                name -> recognised.computeIfAbsent(name, catalog::recognised));
+        Tally year = new Tally();
+        List<UUID> undrawn = new ArrayList<>();
+        long kilos = 0;
+        int ticked = 0;
+        int withSets = 0;
+        for (app.myono.model.WorkoutSession session : workouts) {
+            Tally one = tally(session.getExercises(), lookup, MuscleWork::chosen, session.getBlocks(), this::blockExercise,
+                    bodyKg, bests.until(session.getStartedAt()));
+            int done = ticked(session);
+            ticked += done;
+            if (done > 0 || one.draws()) {
+                withSets++;
+            }
+            if (one.draws()) {
+                year.add(one);
+                kilos += Math.round(one.lifted);
+            } else {
+                undrawn.add(session.getId());
+            }
+        }
+        kilos += writtenLoads(userId, undrawn);
+        return new YearOfLifting(mapOf(year.kg, year.sets, kilos, female).orElse(null), kilos, ticked, withSets);
+    }
+
+    /** The ticked sets of a workout, whatever its exercises are: what its page counts as done. */
+    private static int ticked(app.myono.model.WorkoutSession session) {
+        int ticked = 0;
+        for (WorkoutExerciseLog exercise : session.getExercises()) {
+            for (WorkoutSetLog set : exercise.getSets()) {
+                if (set.isCompleted()) {
+                    ticked++;
+                }
+            }
+        }
+        return ticked;
+    }
+
+    /** The written loads of these workouts, each rounded as its card rounds it; no query without workouts. */
+    private long writtenLoads(UUID userId, List<UUID> sessionIds) {
+        if (sessionIds.isEmpty()) {
+            return 0;
+        }
+        long kilos = 0;
+        for (Object[] row : sessions.volumesLifted(sessionIds, userId)) {
+            kilos += ((BigDecimal) row[1]).setScale(0, java.math.RoundingMode.HALF_UP).longValue();
+        }
+        return kilos;
     }
 
     /**
@@ -253,10 +329,16 @@ public class MuscleWork {
     }
 
     private Optional<CatalogExercise> exerciseOf(WorkoutExerciseLog exercise) {
+        return exerciseOf(exercise, catalog::recognised);
+    }
+
+    /** The same with the reading of a name given: a year of workouts reads each name once. */
+    private Optional<CatalogExercise> exerciseOf(WorkoutExerciseLog exercise,
+            Function<String, Optional<CatalogExercise>> recognised) {
         if (exercise.getCatalogId() == null && groupNamed(exercise.getMuscle()).isPresent()) {
             return Optional.empty();
         }
-        return catalog.find(exercise.getCatalogId()).or(() -> catalog.recognised(exercise.getExerciseName()));
+        return catalog.find(exercise.getCatalogId()).or(() -> recognised.apply(exercise.getExerciseName()));
     }
 
     /** The exercise of the catalogue a block names, or the one its title is; empty for a station or a free block. */
@@ -310,15 +392,40 @@ public class MuscleWork {
             Function<WorkoutExerciseLog, Map<CatalogExercise.Muscle, Double>> unknown, List<WorkoutBlockLog> blocks,
             Function<WorkoutBlockLog, Optional<CatalogExercise>> blockLookup, BigDecimal bodyKg, boolean female,
             Map<String, Double> bests) {
-        Map<CatalogExercise.Muscle, Double> kg = new EnumMap<>(CatalogExercise.Muscle.class);
-        Map<CatalogExercise.Muscle, Double> sets = new EnumMap<>(CatalogExercise.Muscle.class);
-        DoubleAdder whole = new DoubleAdder();
+        Tally tally = tally(exercises, lookup, unknown, blocks, blockLookup, bodyKg, bests);
+        return mapOf(tally.kg, tally.sets, tally.lifted, female);
+    }
+
+    /** What a workout, or many, did: the kg and the sets of each group, and the kg lifted in all. */
+    private static final class Tally {
+        private final Map<CatalogExercise.Muscle, Double> kg = new EnumMap<>(CatalogExercise.Muscle.class);
+        private final Map<CatalogExercise.Muscle, Double> sets = new EnumMap<>(CatalogExercise.Muscle.class);
+        private double lifted;
+
+        /** True when a set is on a muscle, which is when there is a map to draw. */
+        private boolean draws() {
+            return !sets.isEmpty();
+        }
+
+        private void add(Tally other) {
+            other.kg.forEach((muscle, more) -> kg.merge(muscle, more, Double::sum));
+            other.sets.forEach((muscle, more) -> sets.merge(muscle, more, Double::sum));
+            lifted += other.lifted;
+        }
+    }
+
+    /** One walk of a workout into its tally: the map of a single one and the map of a year add up the same numbers. */
+    private static Tally tally(List<WorkoutExerciseLog> exercises,
+            Function<WorkoutExerciseLog, Optional<CatalogExercise>> lookup,
+            Function<WorkoutExerciseLog, Map<CatalogExercise.Muscle, Double>> unknown, List<WorkoutBlockLog> blocks,
+            Function<WorkoutBlockLog, Optional<CatalogExercise>> blockLookup, BigDecimal bodyKg, Map<String, Double> bests) {
+        Tally tally = new Tally();
         work(exercises, lookup, unknown, blocks, blockLookup, bests, bodyKg, (weights, done, lifted) -> {
-            place(kg, weights, lifted);
-            place(sets, weights, done);
-            whole.add(lifted);
+            place(tally.kg, weights, lifted);
+            place(tally.sets, weights, done);
+            tally.lifted += lifted;
         });
-        return mapOf(kg, sets, whole.sum(), female);
+        return tally;
     }
 
     /**

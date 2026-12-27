@@ -113,6 +113,15 @@ public class PhoneHistoryService {
         return HomeLines.of(repository.lastWeek(userId, since, now.today().plusDays(1)), since);
     }
 
+    /** The average resting heart rate of each month of a year which has a reading, oldest first (27/12, «Il tuo 2026»). */
+    public List<Point> restingByMonth(UUID userId, int year) {
+        if (!enabled) {
+            return List.of();
+        }
+        return repository.points(userId, PhoneFigure.RESTING, LocalDate.of(year, 1, 1), LocalDate.of(year + 1, 1, 1),
+                Unit.MONTH);
+    }
+
     /** The latest day the phone sent for a heart figure, today's included: the value at the top of its page. */
     public Optional<Point> lastDay(UUID userId, PhoneFigure figure, AthleteNow now) {
         if (!enabled) {

@@ -1,14 +1,22 @@
 package app.myono.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import app.myono.dto.CatalogExercise;
 import app.myono.dto.CatalogExercise.Muscle;
@@ -16,11 +24,14 @@ import app.myono.dto.ExerciseKey;
 import app.myono.dto.MuscleMap;
 import app.myono.dto.PlanExerciseView;
 import app.myono.dto.PlanSetView;
+import app.myono.dto.SetBest;
 import app.myono.model.Limb;
 import app.myono.model.TrainingPlanBlock;
 import app.myono.model.WorkoutBlockLog;
 import app.myono.model.WorkoutExerciseLog;
 import app.myono.model.WorkoutSession;
+import app.myono.repository.GymRecordRepository;
+import app.myono.repository.WorkoutSessionRepository;
 
 /**
  * «Muscoli al lavoro» (10/12, Davide): the work of a workout shared among the muscles of its exercises, the main ones full
@@ -301,5 +312,134 @@ class MuscleWorkTest {
         assertThat(work.sets(session, Map.of(ExerciseKey.slot(squat.key().value(), false, true), 160.0)))
                 .as("contro un meglio doppio ogni serie vale tre quarti")
                 .isEqualTo(Map.of(Muscle.QUADRICEPS, 1.5, Muscle.GLUTES, 0.75));
+    }
+
+    // ---------------------------------------------------------------- the year (27/12)
+
+    private static final UUID ATHLETE = UUID.randomUUID();
+    private static final CatalogExercise BENCH = exercise("panca", CatalogExercise.Dose.REPS, List.of(Muscle.CHEST), List.of());
+
+    private final WorkoutSessionRepository workouts = mock(WorkoutSessionRepository.class);
+    private final GymRecordRepository bests = mock(GymRecordRepository.class);
+    private final ExerciseCatalog catalogue = mock(ExerciseCatalog.class);
+
+    private static WorkoutSession workoutOn(String start) {
+        WorkoutSession workout = new WorkoutSession(UUID.randomUUID(), ATHLETE, UUID.randomUUID(), "Scheda");
+        ReflectionTestUtils.setField(workout, "startedAt", Instant.parse(start));
+        return workout;
+    }
+
+    /** An exercise of a workout with this many ticked sets, all the same. */
+    private static WorkoutExerciseLog ticked(WorkoutSession workout, String name, int sets, String reps, String kg) {
+        WorkoutExerciseLog exercise = workout.addExercise(UUID.randomUUID(), UUID.randomUUID(), name);
+        for (int set = 0; set < sets; set++) {
+            exercise.addSet(UUID.randomUUID(), reps, kg == null ? null : new BigDecimal(kg), (short) 90).toggle();
+        }
+        return exercise;
+    }
+
+    /** The service over these workouts, with a catalogue that knows the squat, the bench and the crunch by name. */
+    private MuscleWork over(WorkoutSession... year) {
+        when(workouts.findByUserIdAndIdIn(ATHLETE, ids(year))).thenReturn(List.of(year));
+        when(catalogue.find(any())).thenReturn(Optional.empty());
+        when(catalogue.recognised(any())).thenReturn(Optional.empty());
+        when(catalogue.recognised("Squat")).thenReturn(Optional.of(SQUAT));
+        when(catalogue.recognised("Panca")).thenReturn(Optional.of(BENCH));
+        when(catalogue.recognised("Crunch")).thenReturn(Optional.of(CRUNCH));
+        return new MuscleWork(workouts, null, null, catalogue, bests);
+    }
+
+    private static List<UUID> ids(WorkoutSession... year) {
+        return java.util.Arrays.stream(year).map(WorkoutSession::getId).toList();
+    }
+
+    @Test
+    @DisplayName("i chili dell'anno sono la somma di quelli delle pagine, arrotondati come loro; senza mappa valgono i carichi scritti")
+    void theYearIsTheSumOfItsPages() {
+        WorkoutSession one = workoutOn("2026-03-01T17:00:00Z");
+        ticked(one, "Squat", 1, "10", "60.04");
+        WorkoutSession two = workoutOn("2026-03-04T17:00:00Z");
+        ticked(two, "Squat", 1, "10", "60.04");
+        two.getExercises().get(0).addSet(UUID.randomUUID(), "10", new BigDecimal("100"), (short) 90);
+        WorkoutSession unknown = workoutOn("2026-03-07T17:00:00Z");
+        ticked(unknown, "Qualcosa", 2, "5", "50.05");
+        WorkoutSession opened = workoutOn("2026-03-09T17:00:00Z");
+        opened.addExercise(UUID.randomUUID(), UUID.randomUUID(), "Squat")
+                .addSet(UUID.randomUUID(), "10", new BigDecimal("100"), (short) 90);
+        MuscleWork work = over(one, two, unknown, opened);
+        List<UUID> year = ids(one, two, unknown, opened);
+        when(workouts.volumesLifted(ids(unknown, opened), ATHLETE)).thenReturn(
+                java.util.Collections.singletonList(new Object[] {unknown.getId(), new BigDecimal("500.50")}));
+
+        MuscleWork.YearOfLifting told = work.ofAll(ATHLETE, year, null, false);
+
+        verify(catalogue).recognised("Squat");
+        assertThat(told.kilos()).as("600 e 600, non 1201 da 600,4 due volte; e 500,5 che diventa 501")
+                .isEqualTo(600 + 600 + 501);
+        assertThat(told.kilos() - 501).as("i totali delle pagine").isEqualTo(
+                work.ofSessions(ATHLETE, year, null, false).values().stream().mapToLong(MuscleMap::totalKg).sum());
+        assertThat(told.muscles().totalKg()).isEqualTo(told.kilos());
+        assertThat(told.sets()).as("solo le serie spuntate, anche di un esercizio sconosciuto").isEqualTo(4);
+        assertThat(told.sessions()).as("quello aperto e basta non conta").isEqualTo(3);
+    }
+
+    @Test
+    @DisplayName("ogni allenamento si misura con il meglio di prima di lui, non con quello di fine anno")
+    void eachWorkoutAgainstTheBestsBeforeIt() {
+        WorkoutSession march = workoutOn("2026-03-01T17:00:00Z");
+        WorkoutExerciseLog bench = ticked(march, "Panca", 1, "10", "60");
+        WorkoutSession june = workoutOn("2026-06-01T17:00:00Z");
+        ticked(june, "Crunch", 1, "20", null);
+        MuscleWork work = over(march, june);
+        // The March set is a strength of 80: a whole set that day, three quarters against the 160 of June.
+        when(bests.bestSets(any(), any(), any())).thenReturn(List.of(
+                new SetBest(ExerciseKey.slot(bench.key().value(), false, true), june.getStartedAt(), 160)));
+
+        MuscleMap map = work.ofAll(ATHLETE, ids(march, june), null, false).muscles();
+
+        assertThat(map.group(Muscle.CHEST).percent()).isEqualTo(50);
+        assertThat(map.group(Muscle.ABDOMINALS).percent()).isEqualTo(50);
+        verify(bests).bestSets(ATHLETE, march.getStartedAt().minus(SetEffort.LOOK_BACK), june.getStartedAt().plusSeconds(1));
+    }
+
+    @Test
+    @DisplayName("le quote dell'anno vengono da tutte le serie, non dalla media delle quote degli allenamenti")
+    void theSharesComeFromAllTheSets() {
+        WorkoutSession shortOne = workoutOn("2026-03-01T17:00:00Z");
+        ticked(shortOne, "Crunch", 1, "20", null);
+        WorkoutSession longOne = workoutOn("2026-03-04T17:00:00Z");
+        ticked(longOne, "Panca", 3, "10", "60");
+        MuscleWork work = over(shortOne, longOne);
+
+        MuscleMap map = work.ofAll(ATHLETE, ids(shortOne, longOne), null, true).muscles();
+
+        assertThat(map.groups()).extracting(MuscleMap.Group::muscle).containsExactly(Muscle.CHEST, Muscle.ABDOMINALS);
+        assertThat(map.groups()).extracting(MuscleMap.Group::percent).as("tre serie contro una").containsExactly(75, 25);
+        assertThat(map.female()).isTrue();
+        verify(workouts, never()).volumesLifted(any(), any());
+    }
+
+    @Test
+    @DisplayName("nell'anno un lato alla volta alza due volte ed è una serie, e senza peso nel profilo il corpo non pesa")
+    void theYearKeepsTheRulesOfAWorkout() {
+        WorkoutSession one = workoutOn("2026-03-01T17:00:00Z");
+        ticked(one, "Squat", 1, "10", "16").singleLimb(true);
+        ticked(one, "Crunch", 1, "20", null);
+        MuscleWork work = over(one);
+
+        MuscleWork.YearOfLifting noWeight = work.ofAll(ATHLETE, ids(one), null, false);
+        assertThat(noWeight.kilos()).isEqualTo(320);
+        assertThat(noWeight.sets()).isEqualTo(2);
+        assertThat(work.ofAll(ATHLETE, ids(one), new BigDecimal("75"), false).kilos()).isEqualTo(320 + 1500);
+    }
+
+    @Test
+    @DisplayName("un anno senza allenamenti in palestra non legge niente e non ha una mappa")
+    void aYearWithoutGymReadsNothing() {
+        MuscleWork.YearOfLifting none = new MuscleWork(workouts, null, null, catalogue, bests)
+                .ofAll(ATHLETE, List.of(), new BigDecimal("75"), false);
+
+        assertThat(none).isEqualTo(new MuscleWork.YearOfLifting(null, 0, 0, 0));
+        verifyNoInteractions(workouts, bests);
     }
 }

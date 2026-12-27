@@ -89,12 +89,14 @@ class DeletedWorkoutTest {
     void theCacheHearsBothDirections() {
         DashboardService dashboard = mock(DashboardService.class);
         TelemetryQueryService charts = mock(TelemetryQueryService.class);
-        ImportCacheInvalidator invalidator = new ImportCacheInvalidator(dashboard, charts);
+        YearRecapService yearRecap = mock(YearRecapService.class);
+        ImportCacheInvalidator invalidator = new ImportCacheInvalidator(dashboard, charts, yearRecap);
 
         invalidator.onActivityImported(new ActivityImportedEvent(ATHLETE, ACTIVITY));
         invalidator.onActivityRemoved(new ActivityRemovedEvent(ATHLETE, ACTIVITY));
 
         verify(dashboard, times(2)).invalidate(ATHLETE);
+        verify(yearRecap, times(2)).forget(ATHLETE);
         // And the charts of the workout that went, which stayed a day in memory (scan S-137).
         verify(charts).forget(ATHLETE, ACTIVITY);
     }
