@@ -201,6 +201,27 @@ class TheHomeBannersAreLitTest {
         assertThat(bannersOnTheHome(true)).isEmpty();
     }
 
+    /** «Il tuo 2026» is for the admins alone for now (27/12, Luca), and nobody else costs its count of the workouts. */
+    @Test
+    @DisplayName("la carta del riepilogo dell'anno c'è per un admin e per nessun altro")
+    void theYearRecapIsForTheAdmins() {
+        app.myono.service.YearRecapService recaps = mock(app.myono.service.YearRecapService.class);
+        controller.setYearRecaps(recaps);
+        when(athlete.now()).thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), LocalDate.of(2026, 12, 28), LocalTime.of(10, 0)));
+        when(recaps.enough(any(), anyInt(), any())).thenReturn(true);
+
+        assertThat(yearOnTheHome(false)).as("un atleta").isNull();
+        org.mockito.Mockito.verifyNoInteractions(recaps);
+        assertThat(yearOnTheHome(true)).as("un admin").isEqualTo(2026);
+    }
+
+    private Object yearOnTheHome(boolean admin) {
+        ExtendedModelMap model = new ExtendedModelMap();
+        model.addAttribute("adminPages", admin);
+        controller.dashboard(model, new MockHttpServletRequest(), null);
+        return model.getAttribute("yearRecap");
+    }
+
     private List<SetupBanner> bannersOnTheHome() {
         return bannersOnTheHome(false);
     }

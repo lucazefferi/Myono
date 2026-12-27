@@ -732,6 +732,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-27 (2) — Un piano aperto quando la sua settimana è finita comincia con il test la settimana dopo, e uno solo
 - 2026-12-27 (3) — «Il tuo 2026»: l'anno dell'atleta in storie, dal 27 dicembre al 15 gennaio, con un'immagine da condividere
 - 2026-12-27 (4) — Gli avvisi della home subito sotto la condizione, sopra «Chiedi a Myono»
+- 2026-12-27 (8) — «Il tuo 2026» per ora solo agli admin
 
 ### Nutrizione, peso, check-up e salute
 
@@ -65968,3 +65969,15 @@ salvato, i dati del telefono, l'account. **E il piano alimentare sostituito da u
 elimina senza passare dal Cestino, e la pagina continua a dirlo.
 
 Prova: `ConfirmDialogTest.whatGoesToTheBinSaysSo`, le frasi nelle due lingue e i giorni passati da ogni pagina.
+
+## 2026-12-27 (8) — «Il tuo 2026» per ora solo agli admin
+
+Luca, viste le storie sul telefono (*«Alcune sono orribili»*), la sera del giorno in cui sono uscite: *«Toglilo da tutti per ora
+lascialo solo a Davide e Luca, gli admin»*. La carta sulla Home e `/resoconto/anno` ci sono solo per un account di
+`ADMIN_ACCOUNTS` (`AdminAccounts.isAdmin`); a tutti gli altri la carta non compare e l'indirizzo riporta alla Home, senza leggere
+niente. Chi ha già condiviso l'immagine ce l'ha: è sul suo telefono.
+
+Torna a tutti quando la grafica nuova è approvata, entro il 15 gennaio o l'anno prossimo: si tolgono la domanda in
+`YearRecapController.year` e quella in `DashboardController.addYearRecap`, insieme.
+
+Prove: `TheYearRecapPageTest.onlyTheAdmins`, `TheHomeBannersAreLitTest.theYearRecapIsForTheAdmins`.

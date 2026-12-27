@@ -45,11 +45,14 @@ import org.springframework.test.web.servlet.MockMvc;
  * regressione non passa, e un'ottimizzazione si vede abbassandola. Quanto vale oggi, e perché, è
  * accanto all'asserzione; dal 03/10 su un'atleta con un anno di dati (scan S-247).
  */
-@SpringBootTest
+@SpringBootTest(properties = "app.admin-accounts=" + TheHomeCountsItsQueriesIT.ADMIN)
 @AutoConfigureMockMvc
 @Import(CountedStatements.class)
 @RequiresDocker
 class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
+
+    /** The card of the year recap is for the admins alone for now (27/12). */
+    static final String ADMIN = "it-home-admin@admin.test";
 
     @Autowired private MockMvc mvc;
     @Autowired private UserAccountRepository users;
@@ -311,13 +314,14 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
     /**
      * The card of «Il tuo 2026» (27/12) asks at the first opening whether the year has enough workouts, and the second finds
      * the answer in memory: counted as a difference on the same athlete, because the ceiling alone would hide one more read
-     * on a quiet day. The season is forced, and only it: with the real one the case would be empty from 16 January. The year
+     * on a quiet day. No ceiling here: while the card is for the admins the athlete is one, whose Home reads once more than
+     * the others', with the card and without (62 and 62 against 61 on 27/12). The season is forced, and only it: with the real one the case would be empty from 16 January. The year
      * is the one of thirty days ago, which has at least a month of workouts on any day of the calendar.
      */
     @Test
     @DisplayName("la carta del riepilogo dell'anno non aggiunge letture alla seconda apertura")
     void theYearRecapCardAddsNothing() throws Exception {
-        CurrentUserPrincipal athlete = anAthleteWithAYear();
+        CurrentUserPrincipal athlete = anAthleteWithAYear(ADMIN);
         int year = LocalDate.now().minusDays(30).getYear();
 
         int outside = secondOpeningInASeasonOf(OptionalInt.empty(), athlete, false);
@@ -325,7 +329,6 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
 
         System.out.println("S-042 home statements: without the year recap=" + outside + " with=" + inside);
         assertThat(inside).as("la risposta è in memoria").isEqualTo(outside);
-        assertThat(inside).as("query della home con la carta").isLessThanOrEqualTo(HOME_CEILING);
     }
 
     /** The second opening while the recap tells this year, or none, checking that the page has its card or has not. */
@@ -361,8 +364,11 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
      * record, un infortunio aperto, gli obiettivi della settimana, due conversazioni.
      */
     private CurrentUserPrincipal anAthleteWithAYear() {
+        return anAthleteWithAYear(UUID.randomUUID() + "@example.com");
+    }
+
+    private CurrentUserPrincipal anAthleteWithAYear(String email) {
         UUID id = UUID.randomUUID();
-        String email = id + "@example.com";
         UserAccount account = new UserAccount(id, email, "unused-test-hash", "Test athlete", Instant.now());
         account.setBirthDate(LocalDate.of(1990, 1, 1));
         account.setAccountStatus(AccountStatus.ACTIVE);

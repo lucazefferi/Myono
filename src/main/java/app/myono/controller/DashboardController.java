@@ -911,8 +911,14 @@ public class DashboardController {
         return "dashboard/index";
     }
 
-    /** The year whose recap is ready, for its card. The day is asked first: outside the season it costs no query. */
+    /**
+     * The year whose recap is ready, for its card. For the admins alone for now, as {@link YearRecapController} answers; then
+     * the day is asked, so that outside the season it costs no query.
+     */
     private void addYearRecap(UUID userId, Model model) {
+        if (!Boolean.TRUE.equals(model.getAttribute("adminPages"))) {
+            return;
+        }
         java.util.OptionalInt year = app.myono.service.YearRecapService.yearToldOn(athlete.now().today());
         if (yearRecaps != null && year.isPresent()
                 && yearRecaps.enough(userId, year.getAsInt(), athlete.now().zone())) {
