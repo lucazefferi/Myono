@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -14,6 +15,9 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import app.myono.dto.BeatenLift;
+import app.myono.dto.BeatenRecord;
+import app.myono.dto.BeatenRun;
 import app.myono.dto.GymRecord;
 import app.myono.dto.PersonalRecord;
 import app.myono.dto.RecordForm;
@@ -191,17 +195,8 @@ public class HistoryAndRecordsService {
      */
     @Transactional(readOnly = true)
     public Map<RecordArea, List<RecordRow>> records(UUID userId, java.time.ZoneId zone) {
-        Map<RecordArea, List<AthleteRecord>> byHand = declared
-                .findByUserIdOrderByAreaAscLabelAsc(userId).stream()
-                .collect(Collectors.groupingBy(AthleteRecord::getArea,
-                        java.util.LinkedHashMap::new, Collectors.toList()));
-
-        // Quello che l'atleta ha tolto, letto una volta: una query, non una per riga.
-        Map<RecordArea, java.util.Set<String>> tolti = new java.util.EnumMap<>(RecordArea.class);
-        for (var gone : hidden.findByUserId(userId)) {
-            tolti.computeIfAbsent(gone.getArea(), a -> new java.util.HashSet<>())
-                    .add(key(gone.getLabel()));
-        }
+        Map<RecordArea, List<AthleteRecord>> byHand = byHandInAreas(userId);
+        Map<RecordArea, Set<String>> tolti = hiddenInAreas(userId);
 
         Map<RecordArea, List<RecordRow>> everything = new java.util.LinkedHashMap<>();
         for (RecordArea area : RecordArea.values()) {
@@ -214,7 +209,7 @@ public class HistoryAndRecordsService {
             // Il nascondiglio vale solo su ciò che è CALCOLATO: una riga scritta a mano si toglie
             // togliendola, e se l'atleta la riscrive deve ricomparire. Altrimenti "elimina" su un
             // record scritto a mano diventerebbe un divieto a scriverlo di nuovo.
-            java.util.Set<String> gone = tolti.getOrDefault(area, java.util.Set.of());
+            Set<String> gone = tolti.getOrDefault(area, Set.of());
             rows = rows.stream()
                     .filter(row -> row.isMine() || !gone.contains(key(row.name())))
                     .toList();
@@ -223,6 +218,66 @@ public class HistoryAndRecordsService {
             }
         }
         return everything;
+    }
+
+    /** The records the athlete wrote, by area: one read. */
+    private Map<RecordArea, List<AthleteRecord>> byHandInAreas(UUID userId) {
+        return declared.findByUserIdOrderByAreaAscLabelAsc(userId).stream()
+                .collect(Collectors.groupingBy(AthleteRecord::getArea, java.util.LinkedHashMap::new, Collectors.toList()));
+    }
+
+    /** The keys of the lines the athlete took away, by area: one read, not one per line. */
+    private Map<RecordArea, Set<String>> hiddenInAreas(UUID userId) {
+        Map<RecordArea, Set<String>> gone = new java.util.EnumMap<>(RecordArea.class);
+        for (var line : hidden.findByUserId(userId)) {
+            gone.computeIfAbsent(line.getArea(), area -> new java.util.HashSet<>()).add(key(line.getLabel()));
+        }
+        return gone;
+    }
+
+    /**
+     * The lines of the records page whose best was set in {@code year} and beats an earlier one, the largest gain first
+     * (27/12, «Il tuo 2026»). The rows are made by the page's own rules, one at a time so that each keeps the value it beat:
+     * a line taken away stays away, and one where the hand-written number is better is not here, because nothing says what
+     * that number beat, or when.
+     */
+    @Transactional(readOnly = true)
+    public List<BeatenRecord> recordsBeaten(UUID userId, java.time.ZoneId zone, int year) {
+        LocalDate from = LocalDate.of(year, 1, 1);
+        LocalDate to = from.plusYears(1);
+        Map<RecordArea, List<AthleteRecord>> byHand = byHandInAreas(userId);
+        Map<RecordArea, Set<String>> gone = hiddenInAreas(userId);
+        List<BeatenRecord> beaten = new java.util.ArrayList<>();
+        for (BeatenRun run : activities.runsBeaten(userId, zone, from, to)) {
+            double gain = (run.wasSeconds() - run.record().seconds()) / (double) run.wasSeconds();
+            detected(runRows(List.of(run.record()), byHand.get(RecordArea.RUN), zone), gone.get(RecordArea.RUN))
+                    .ifPresent(row -> beaten.add(new BeatenRecord(row, BigDecimal.valueOf(run.wasSeconds()), gain)));
+        }
+        for (BeatenLift lift : lifts.liftsBeaten(userId, zone, TrainingPlanService.NEW_EXERCISE_NAME, from, to)) {
+            double gain = lift.record().weightKg().doubleValue() / lift.wasKg().doubleValue() - 1;
+            detected(gymRows(List.of(lift.record()), byHand.get(RecordArea.GYM), zone, catalog), gone.get(RecordArea.GYM))
+                    .ifPresent(row -> beaten.add(new BeatenRecord(row, lift.wasKg(), gain)));
+        }
+        beaten.sort(java.util.Comparator.comparingDouble(BeatenRecord::gain).reversed());
+        return List.copyOf(beaten);
+    }
+
+    /**
+     * The one row that shows a number the application saw, unless the athlete took it away or it only equals a record they
+     * wrote down with an earlier day.
+     */
+    private static java.util.Optional<RecordRow> detected(List<RecordRow> rows, Set<String> gone) {
+        return rows.stream().filter(row -> !row.isMine() && !equalsAnOlderOne(row))
+                .filter(row -> gone == null || !gone.contains(key(row.name()))).findFirst();
+    }
+
+    /** Written on the same day it may be this very performance, and without a day nothing says it came first. */
+    private static boolean equalsAnOlderOne(RecordRow row) {
+        RecordMine mine = row.mine();
+        if (mine == null || mine.achievedOn() == null || row.when() == null || !mine.achievedOn().isBefore(row.when())) {
+            return false;
+        }
+        return row.value().equals(mine.typed()) || row.value().equals(mine.typed() + " kg");
     }
 
     /**

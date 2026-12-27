@@ -29,7 +29,7 @@ class NoDrawingAnimatesInsideTest {
     @Test
     @DisplayName("nessuna animazione infinita sulle forme dentro un disegno")
     void noEndlessAnimationOnAShape() throws IOException {
-        for (String sheet : List.of("app.css", "checkin.css", "live.css", "health-sync.css")) {
+        for (String sheet : List.of("app.css", "checkin.css", "live.css", "health-sync.css", "year-recap.css")) {
             Path file = Path.of("src/main/resources/static/css", sheet);
             if (!Files.exists(file)) {
                 continue;

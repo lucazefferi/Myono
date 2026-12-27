@@ -412,6 +412,13 @@
          sotto, e sotto il check-up, i test, le sedute, i risultati e la gara. Dal 06/12 le carte stanno dentro «Piano di
          allenamento», sotto «Riorganizza la settimana» (Luca: «Inglobiamo queste due box, in programma diventa "piano di
          allenamento"»): week-strip :: upNext. */-->
+    <!--/* «Il tuo 2026» (27/12): the card at the turn of the year. Out of .notices-pop: it is a gift and asks for nothing. */-->
+    <a class="card yr-card" th:if="${yearRecap != null}" th:href="@{/resoconto/anno}">
+        <span class="yr-card-until" th:text="#{yearRecap.card.until}">Until 15 January</span>
+        <b class="yr-card-title" th:text="#{yearRecap.card.title(${yearRecap})}">Your 2026 is ready</b>
+        <span class="yr-card-sub" th:text="#{yearRecap.card.sub}">The numbers of your workouts</span>
+        <span class="yr-card-go"><span th:replace="~{fragments/icons :: icon('chev-right')}">x</span></span>
+    </a>
     <!--/* La festa di una seduta di oggi fatta (week-strip :: todayFest). */-->
     <th:block th:replace="~{fragments/week-strip :: todayFest}"></th:block>
     <!--/* The newest note and the phone line live in «Oggi» too since 14/12: below the carousel they sat under every tab. */-->

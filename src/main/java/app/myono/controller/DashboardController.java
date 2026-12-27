@@ -170,6 +170,14 @@ public class DashboardController {
         this.homeNotices = homeNotices;
     }
 
+    private app.myono.service.YearRecapService yearRecaps;
+
+    /** «Il tuo 2026» (27/12): the card at the turn of the year; null in the tests that build the home without. */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setYearRecaps(app.myono.service.YearRecapService yearRecaps) {
+        this.yearRecaps = yearRecaps;
+    }
+
     private app.myono.service.MuscleRecovery recovery;
 
     /** The silhouette of the recovery, on the Vetro home (22/12). */
@@ -899,7 +907,17 @@ public class DashboardController {
         // The notices that ask for something open over the Home until settled, or until the X of today (23/12).
         model.addAttribute("noticesPop", homeNotices != null && app.myono.service.HomeNotices.asks(model)
                 && !homeNotices.closedToday(user.id(), athlete.now().today()));
+        addYearRecap(user.id(), model);
         return "dashboard/index";
+    }
+
+    /** The year whose recap is ready, for its card. The day is asked first: outside the season it costs no query. */
+    private void addYearRecap(UUID userId, Model model) {
+        java.util.OptionalInt year = app.myono.service.YearRecapService.yearToldOn(athlete.now().today());
+        if (yearRecaps != null && year.isPresent()
+                && yearRecaps.enough(userId, year.getAsInt(), athlete.now().zone())) {
+            model.addAttribute("yearRecap", year.getAsInt());
+        }
     }
 
     /**

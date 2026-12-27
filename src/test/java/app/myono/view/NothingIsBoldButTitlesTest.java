@@ -57,6 +57,8 @@ class NothingIsBoldButTitlesTest {
             // Gli avvisi importanti (02/11, Luca: «Va bene grassetto su avvisi importanti»): i compromessi sotto l'anteprima di
             // «Riorganizza» e la domanda sulle due sedute nello stesso giorno.
             ".adapt-card .adapt-compromises li, .replan-doubles p",
+            // «Il tuo 2026» (27/12, the approved mock): one title and one number a screen, read from an arm's length; and its card.
+            ".yr-cover", ".yr-number", ".yr-story h2.yr-goodbye", ".yr-tile > b", ".yr-record-value", ".yr-card-title",
             // I titoletti del coach (03/11, Luca: «dovrebbero essere un titoletto del testo, in grassetto»).
             "strong.coach-head",
             // Il titolo grande della carta del piano appena nato e quello dei giorni di questa settimana (04/11, mock B).

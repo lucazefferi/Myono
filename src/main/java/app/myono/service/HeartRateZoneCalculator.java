@@ -7,6 +7,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import app.myono.dto.AthleteProfile;
 import app.myono.dto.HeartRateZone;
 
 /**
@@ -47,6 +48,12 @@ public class HeartRateZoneCalculator {
             return DEFAULT_MAX_HR;
         }
         return 220 - age;
+    }
+
+    /** The maximum of the profile, declared or from the age, or the neutral one: before looking at a workout's own peak. */
+    public int profileMaxHeartRate(AthleteProfile profile) {
+        Integer maxHr = profile.effectiveMaxHr();
+        return maxHr != null ? maxHr : estimateMaxHeartRate(profile.birthDate());
     }
 
     /** @return the lower bpm bound of each zone, ascending */

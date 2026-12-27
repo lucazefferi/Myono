@@ -34,7 +34,8 @@ class SpacingIsOnTheScaleTest {
             Path.of("src/main/resources/static/css/footer.css"),
             Path.of("src/main/resources/static/css/health-sync.css"),
             Path.of("src/main/resources/static/css/landing.css"),
-            Path.of("src/main/resources/static/css/live.css"));
+            Path.of("src/main/resources/static/css/live.css"),
+            Path.of("src/main/resources/static/css/year-recap.css"));
 
     /** Le misure fuori scala, ricavate e non scelte: «proprieta': valore», con il perche' accanto. */
     private static final Set<String> RICAVATE = Set.of(

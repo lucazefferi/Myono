@@ -15,7 +15,6 @@ import app.myono.dto.RunningForm;
 import app.myono.dto.ActivityLaps;
 import app.myono.dto.ActivityFilter;
 import app.myono.dto.ActivitySummary;
-import app.myono.dto.AthleteProfile;
 import app.myono.model.Activity;
 import app.myono.repository.ActivityLapRepository;
 import app.myono.repository.ActivityQueryRepository;
@@ -204,13 +203,9 @@ public class ActivityQueryService {
      * higher than either, that peak is used, because a measurement beats a formula.
      */
     private List<app.myono.dto.HeartRateZone> zonesFor(Activity activity, UUID userId) {
-        AthleteProfile profile = users.getProfile(userId);
-        Integer maxHr = profile.effectiveMaxHr();
-        if (maxHr == null) {
-            maxHr = heartRateZones.estimateMaxHeartRate(profile.birthDate());
-        }
+        int maxHr = heartRateZones.profileMaxHeartRate(users.getProfile(userId));
         if (activity.getMaxHr() != null && activity.getMaxHr() > maxHr) {
-            maxHr = (int) activity.getMaxHr();
+            maxHr = activity.getMaxHr();
         }
 
         int[] seconds = telemetryQueries.secondsPerHeartRateZone(

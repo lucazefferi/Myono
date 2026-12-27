@@ -36,6 +36,12 @@ public class CacheConfig {
      */
     public static final String SIX_MONTHS = "sixMonths";
 
+    /** Whether an athlete has enough workouts for «Il tuo 2026» (27/12): one count, but the Home asks it at every opening. */
+    public static final String YEAR_RECAP_DUE = "yearRecapDue";
+
+    /** The year of an athlete as its page tells it (27/12): it reads a year of heart series, which takes seconds. */
+    public static final String YEAR_RECAP = "yearRecap";
+
     @Bean
     CacheManager cacheManager() {
         CaffeineCacheManager manager = new CaffeineCacheManager();
@@ -47,6 +53,16 @@ public class CacheConfig {
         manager.registerCustomCache(SIX_MONTHS, Caffeine.newBuilder()
                 .maximumSize(5_000)
                 .expireAfterWrite(Duration.ofHours(6))
+                .recordStats()
+                .build());
+        manager.registerCustomCache(YEAR_RECAP_DUE, Caffeine.newBuilder()
+                .maximumSize(5_000)
+                .expireAfterWrite(Duration.ofMinutes(15))
+                .recordStats()
+                .build());
+        manager.registerCustomCache(YEAR_RECAP, Caffeine.newBuilder()
+                .maximumSize(1_000)
+                .expireAfterWrite(Duration.ofMinutes(15))
                 .recordStats()
                 .build());
         manager.registerCustomCache(ACTIVITY_TELEMETRY, Caffeine.newBuilder()

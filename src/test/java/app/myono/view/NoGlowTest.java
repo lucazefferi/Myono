@@ -44,7 +44,8 @@ class NoGlowTest {
             Path.of("src/main/resources/static/css/footer.css"),
             Path.of("src/main/resources/static/css/health-sync.css"),
             Path.of("src/main/resources/static/css/landing.css"),
-            Path.of("src/main/resources/static/css/live.css"));
+            Path.of("src/main/resources/static/css/live.css"),
+            Path.of("src/main/resources/static/css/year-recap.css"));
 
     /** L'alone neon dei bottoni della vetrina, strato per strato: il pieno e quello con il bordo nell'accento. */
     private static final Path LANDING = Path.of("src/main/resources/static/css/landing.css");

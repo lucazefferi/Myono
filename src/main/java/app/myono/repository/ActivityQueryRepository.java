@@ -20,6 +20,7 @@ import org.springframework.stereotype.Repository;
 
 import app.myono.dto.ActivityFilter;
 import app.myono.dto.ActivitySummary;
+import app.myono.dto.BeatenRun;
 import app.myono.model.Activity;
 import app.myono.model.SportType;
 
@@ -1043,6 +1044,75 @@ public class ActivityQueryRepository {
                         rs.getString("origin")),
                 zone.getId(), app.myono.dto.PersonalRecord.MANUAL, app.myono.dto.PersonalRecord.DETECTED,
                 userId, app.myono.dto.PersonalRecord.RACE, userId);
+    }
+
+    /**
+     * The lines of {@link #records} as they stood the day before {@code to}, where the time was run from {@code from} on
+     * and beats an earlier one (27/12); at most five, shortest distance first. The time beaten is the best before
+     * {@code from}, or of the first day ever: a first attempt beats nothing.
+     */
+    public List<BeatenRun> runsBeaten(UUID userId, ZoneId zone, java.time.LocalDate from, java.time.LocalDate to) {
+        java.sql.Date firstDay = java.sql.Date.valueOf(from);
+        return jdbc.query("""
+                WITH every_effort AS (
+                    SELECT a.duration_s, a.distance_m,
+                           (a.start_time AT TIME ZONE ?)::date AS on_day,
+                           CASE WHEN a.source = 'MANUAL' OR EXISTS (
+                                    SELECT 1 FROM workout_sessions typed
+                                     WHERE typed.user_id = a.user_id AND typed.distance_typed
+                                       AND typed.distance_m = a.distance_m
+                                       AND typed.id::text = """ + " " + ActivitySourceRepository.SESSION_BEHIND_A + " " + """
+                                       )
+                                THEN ? ELSE ? END AS origin
+                      FROM activities a
+                     WHERE a.user_id = ?
+                       AND a.start_time < ?
+                       AND a.sport_type = 'RUNNING'
+                       AND a.distance_m IS NOT NULL
+                       AND a.duration_s > 0
+                    UNION ALL
+                    SELECT r.duration_s, r.distance_m, r.happened_on, ?
+                      FROM athlete_results r
+                     WHERE r.user_id = ?
+                       AND r.happened_on < ?
+                       AND r.distance_m IS NOT NULL
+                       AND r.duration_s > 0
+                       AND (r.sport IS NULL OR r.sport = 'RUNNING')
+                ), bucketed AS (
+                    SELECT duration_s, on_day, origin,
+                           CASE WHEN distance_m BETWEEN  990  AND 1100  THEN '1k'
+                                WHEN distance_m BETWEEN 4950  AND 5500  THEN '5k'
+                                WHEN distance_m BETWEEN 9900  AND 10900 THEN '10k'
+                                WHEN distance_m BETWEEN 20890 AND 22000 THEN 'half'
+                                WHEN distance_m BETWEEN 41770 AND 43500 THEN 'marathon'
+                           END AS bucket
+                      FROM every_effort
+                ), ranked AS (
+                    SELECT bucket, duration_s, on_day, origin,
+                           first_value(duration_s) OVER (
+                               PARTITION BY bucket ORDER BY on_day, duration_s) AS first_s,
+                           min(duration_s) FILTER (WHERE on_day < ?) OVER (PARTITION BY bucket) AS before_s,
+                           row_number() OVER (
+                               PARTITION BY bucket ORDER BY duration_s, on_day) AS place
+                      FROM bucketed
+                     WHERE bucket IS NOT NULL
+                )
+                SELECT bucket, duration_s, on_day, origin, COALESCE(before_s, first_s) AS was_s
+                  FROM ranked
+                 WHERE place = 1 AND on_day >= ? AND duration_s < COALESCE(before_s, first_s)
+                 ORDER BY CASE bucket WHEN '1k' THEN 1 WHEN '5k' THEN 2 WHEN '10k' THEN 3
+                                      WHEN 'half' THEN 4 ELSE 5 END
+                """,
+                (rs, row) -> new BeatenRun(
+                        new app.myono.dto.PersonalRecord(
+                                rs.getString("bucket"),
+                                rs.getInt("duration_s"),
+                                rs.getObject("on_day", java.time.LocalDate.class),
+                                rs.getString("origin")),
+                        rs.getInt("was_s")),
+                zone.getId(), app.myono.dto.PersonalRecord.MANUAL, app.myono.dto.PersonalRecord.DETECTED,
+                userId, Timestamp.from(to.atStartOfDay(zone).toInstant()),
+                app.myono.dto.PersonalRecord.RACE, userId, java.sql.Date.valueOf(to), firstDay, firstDay);
     }
 
     /**

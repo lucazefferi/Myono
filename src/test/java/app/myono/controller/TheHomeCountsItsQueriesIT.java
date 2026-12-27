@@ -1,6 +1,7 @@
 package app.myono.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mockStatic;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -14,12 +15,15 @@ import app.myono.model.UserAccount;
 import app.myono.repository.UserAccountRepository;
 import app.myono.security.CurrentUser;
 import app.myono.security.CurrentUserPrincipal;
+import app.myono.service.YearRecapService;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -297,6 +301,37 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
                     INSERT INTO activities (id, user_id, source, external_id, start_time, sport_type, duration_s, moving_time_s)
                     VALUES (gen_random_uuid(), ?, 'IN_APP', ?, now() - make_interval(hours => ?), 'STRENGTH', 3600, 3600)
                     """, athlete, session.toString(), n * 4 + 1);
+        }
+    }
+
+    /**
+     * The card of «Il tuo 2026» (27/12) asks at the first opening whether the year has enough workouts, and the second finds
+     * the answer in memory: counted as a difference on the same athlete, because the ceiling alone would hide one more read
+     * on a quiet day. The season is forced, and only it: with the real one the case would be empty from 16 January. The year
+     * is the one of thirty days ago, which has at least a month of workouts on any day of the calendar.
+     */
+    @Test
+    @DisplayName("la carta del riepilogo dell'anno non aggiunge letture alla seconda apertura")
+    void theYearRecapCardAddsNothing() throws Exception {
+        CurrentUserPrincipal athlete = anAthleteWithAYear();
+        int year = LocalDate.now().minusDays(30).getYear();
+
+        int outside = secondOpeningInASeasonOf(OptionalInt.empty(), athlete, false);
+        int inside = secondOpeningInASeasonOf(OptionalInt.of(year), athlete, true);
+
+        System.out.println("S-042 home statements: without the year recap=" + outside + " with=" + inside);
+        assertThat(inside).as("la risposta è in memoria").isEqualTo(outside);
+        assertThat(inside).as("query della home con la carta").isLessThanOrEqualTo(HOME_CEILING);
+    }
+
+    /** The second opening while the recap tells this year, or none, checking that the page has its card or has not. */
+    private int secondOpeningInASeasonOf(OptionalInt year, CurrentUserPrincipal athlete, boolean card) throws Exception {
+        try (MockedStatic<YearRecapService> season = mockStatic(YearRecapService.class, call ->
+                call.getMethod().getName().equals("yearToldOn") ? year : call.callRealMethod())) {
+            int statements = secondOpening(athlete);
+            String page = mvc.perform(get("/dashboard").with(user(athlete))).andReturn().getResponse().getContentAsString();
+            assertThat(page.contains("/resoconto/anno")).as("la carta è sulla Home").isEqualTo(card);
+            return statements;
         }
     }
 

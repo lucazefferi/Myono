@@ -7483,6 +7483,7 @@ JPA (niente lazy loading in render, contratti espliciti, ArchUnit lo verifica).
 | `GET/POST /login` · `POST /logout` | MVC | Autenticazione (Spring Security, throttling) |
 | `GET/POST /register` | MVC | Registrazione (rate limit ~~IP~~ **[v4.73]** per rete sui moduli che arrivano al database, venti rifiuti all'ora per rete). **[v4.73]** `?scaduta`: il modulo rifiutato per il gettone torna com'era scritto (`StaleVisit`) |
 | `GET /dashboard` | MVC | Dashboard SSR |
+| **[v4.901]** `GET /resoconto/anno` | MVC | «Il tuo 2026» (27/12): l'anno dell'atleta in storie a tutto schermo - giorni, chilometri, palestra, battito, record - dal 27 dicembre al 15 gennaio, da dieci allenamenti nell'anno; altrimenti riporta alla Home. Ci porta la carta in «Oggi». Una storia senza dati non c'è. L'ultima dà un'immagine da condividere, disegnata sul telefono, senza dati di salute |
 | `GET /activities/{id}` · `POST /activities/{id}/delete` | MVC | Dettaglio e cancellazione. **[v4.31]** `GET /activities` non c'è da [v1.1] (l'elenco è lo storico, `GET /sessions`): la riga diceva il contrario |
 | `POST /activities/{id}/time` | MVC | **[v4.30]** Il tempo effettivo: tre caselle di testo; un rifiuto torna a `#tempo` con i valori scritti |
 | `POST /activities/manual` | MVC | **[v4.30]** Un'attività scritta a mano; `back=/sessions` (lista chiusa) torna allo storico, senza torna alla home (**[v4.148]** su «Attività recenti», `#sezione-allenamenti`) |

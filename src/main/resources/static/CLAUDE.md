@@ -603,6 +603,11 @@ sotto una luce sola, un'immagine di 24 pixel per lato disegnata da `dot-field.js
 un `mask` che si muove: si ridipingerebbe a ogni fotogramma. E mai una forma con un bordo che si sposta li' sotto: fino al 23/12 le luci
 erano tre `div`, e una banda inclinata lasciava una riga dritta e dei tagli (Luca; `TheLightUnderTheDotsTest`).
 
+**Un'immagine disegnata da un'altra pagina esce da `window.myonoImmagine`** (`story.js`, 27/12, «Il tuo 2026»): la pagina
+passa la funzione che la disegna, e la strada resta una - il comando del telefono, il foglio del browser, il salvataggio sul
+computer (`TheYearPictureGoesThroughOneRoadTest`). E una pagina dove il dito di lato vuol dire qualcosa si aggiunge alla riga di
+`indietro.js` che lascia il bordo alla Home e a `[data-yr]`, o su iPhone lo stesso dito fa anche «indietro».
+
 **La carta Racing della cartolina scurisce la foto, non ha una scatola** (22/12, `racingShade` in `story.js`): la stessa funzione
 disegna il livello sotto al testo (`[data-story-shade]`, quattro pixel stirati) e l'immagine salvata. Chi cambia lo scuro cambia lei,
 o l'anteprima e il file non si somigliano piu'. E una scelta nuova della carta entra in `firmaDelVideo`, o si salva il video di prima.

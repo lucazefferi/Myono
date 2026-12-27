@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 
 /*
  * La corsa dal vivo nell'app (lotto 1 dei moduli in esecuzione, 10/10). La posizione si chiede «mentre la usi», e lo
@@ -174,6 +175,71 @@ test('the story page asks the phone first, and an app without the command falls 
   assert.match(story, /button\.dataset\.storyBusy/, "one tap at a time");
   assert.match(story, /shareFromThePhone\("save"/);
   assert.match(story, /shareFromThePhone\("share"/);
+});
+
+/*
+ * «Il tuo 2026» (27/12): a page without the story sheet shares its own picture through story.js. The script runs for real
+ * here, with a pretend phone: the picture that arrives is the one `make` drew, and the button never stays mute.
+ */
+function storyWithoutItsSheet(capacitor, navigator = {}) {
+  const window = { Capacitor: capacitor };
+  class FileReader {
+    readAsDataURL(blob) {
+      blob.arrayBuffer().then((bytes) => {
+        this.result = 'data:image/jpeg;base64,' + Buffer.from(bytes).toString('base64');
+        this.onload();
+      });
+    }
+  }
+  vm.runInNewContext(readFileSync(new URL('../../src/main/resources/static/js/story.js', import.meta.url), 'utf8'), {
+    window, navigator, document: { getElementById: () => null }, File, Blob, FileReader,
+    Node: { COMMENT_NODE: 8 }, SVGElement: class {}, setTimeout: () => 0, clearTimeout: () => {},
+  });
+  return window.myonoImmagine;
+}
+
+function shareButton() {
+  const words = { nodeType: 3, textContent: 'Condividi' };
+  return { childNodes: [words], dataset: { storyFailed: 'Non riuscito' }, words };
+}
+
+const phone = (shareImage) => ({ isNativePlatform: () => true, Plugins: { MyonoHealth: { shareImage } } });
+const settled = () => new Promise((resolve) => setTimeout(resolve, 20));
+const yearPicture = () => Promise.resolve(new File(['year'], 'myono-2026.jpg', { type: 'image/jpeg' }));
+
+test('the picture of another page goes to the phone through story.js, without the story sheet', async () => {
+  const sent = [];
+  const way = storyWithoutItsSheet(phone(async (call) => { sent.push(call); return { done: true }; }));
+  const button = shareButton();
+  assert.equal(way.can(), true);
+  way.share(button, yearPicture);
+  await settled();
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].mode, 'share');
+  assert.equal(Buffer.from(sent[0].data, 'base64').toString(), 'year');
+  assert.equal(button.words.textContent, 'Condividi');
+  assert.equal(button.dataset.storyBusy, undefined, 'the next tap works');
+});
+
+test('an app without the command shares from the page, and says so where the page cannot', async () => {
+  const old = phone(() => Promise.reject({ code: 'UNIMPLEMENTED' }));
+  const shared = [];
+  storyWithoutItsSheet(old, { share: async (what) => { shared.push(what.files[0].name); } }).share(shareButton(), yearPicture);
+  const mute = shareButton();
+  storyWithoutItsSheet(old).share(mute, yearPicture);
+  await settled();
+  assert.deepEqual(shared, ['myono-2026.jpg']);
+  assert.equal(mute.words.textContent, 'Non riuscito');
+});
+
+test('a picture the phone did not keep, or that was never drawn, is said on the button', async () => {
+  const refused = shareButton();
+  storyWithoutItsSheet(phone(() => Promise.reject({ code: 'FAILED' }))).share(refused, yearPicture);
+  const undrawn = shareButton();
+  storyWithoutItsSheet(undefined, { share: async () => {} }).share(undrawn, () => Promise.reject(new Error('no logo')));
+  await settled();
+  assert.equal(refused.words.textContent, 'Non riuscito');
+  assert.equal(undrawn.words.textContent, 'Non riuscito');
 });
 
 /*

@@ -1,6 +1,9 @@
 # Il tuo resoconto: settimanale, mensile e annuale
 
-Stato: **progetto, non ancora avviato** (DA-FARE §127). Deciso da Luca il 24/12/2026.
+Stato: **progetto** (DA-FARE §127), deciso da Luca il 24/12/2026. **Fatto il 27/12, prima del resto perché l'anno finiva: «Il tuo
+2026»** (`/resoconto/anno`, `YearRecapService`): i numeri dell'anno in storie, dal 27 dicembre al 15 gennaio, e l'immagine da
+condividere. Senza il testo del modello, i progressi, il sonno e i confronti con l'anno prima, che restano qui. Come funziona e
+cosa conta: `docs/DECISIONI.md` 2026-12-27 (3).
 
 ## Da dove nasce
 
@@ -73,7 +76,7 @@ altre regole di allenamento.
 1. I numeri e i progressi (`AthleteRecap`) e la pagina settimanale, senza il modello: funziona già da sola.
 2. Il testo del modello e «una cosa che non hai notato».
 3. Mese, anno, notifiche e messaggio in chat.
-4. La cartolina «Il mio anno».
+4. ~~La cartolina «Il mio anno»~~ fatta il 27/12, con le storie dell'anno.
 
 ## Da decidere ancora
 

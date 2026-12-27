@@ -730,6 +730,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-26 (10) — Un test più lento torna in piano al posto di una seduta dura, senza conflitti, per ogni disciplina; la proposta si apre in un foglio
 - 2026-12-26 (11) — Un test o una gara più lenti del record della loro distanza diventano un'osservazione
 - 2026-12-27 (2) — Un piano aperto quando la sua settimana è finita comincia con il test la settimana dopo, e uno solo
+- 2026-12-27 (3) — «Il tuo 2026»: l'anno dell'atleta in storie, dal 27 dicembre al 15 gennaio, con un'immagine da condividere
 
 ### Nutrizione, peso, check-up e salute
 
@@ -65796,3 +65797,48 @@ cambiamento recente: la stessa prova sul commit che ha fissato il tetto (b852bd2
 una per una. Il 62 era stato misurato con l'orologio della JVM spostato, e PostgreSQL non si sposta con lui. La lettura che
 si può togliere è il profilo riletto da `NutritionService.card` (la Home l'ha già da `CurrentAthlete.profile`), come il
 15/11 per «Attività recenti»; non fatta, la sessione si è fermata qui.
+
+## 2026-12-27 (3) — «Il tuo 2026»: l'anno dell'atleta in storie, dal 27 dicembre al 15 gennaio, con un'immagine da condividere
+
+Luca, dopo il giro sui siti di animazioni e i mock: *«Va bene. Condividi immagine. Parti ora»*. È la parte «anno» del progetto
+dei resoconti (`docs/prodotto/RESOCONTI.md`), senza il testo del modello e senza notifiche.
+
+**Cosa c'è.** Sulla Home, in «Oggi», la carta «Il tuo 2026 è pronto», dal 27 dicembre al 15 gennaio e da dieci allenamenti
+nell'anno; a gennaio racconta l'anno prima. Apre `/resoconto/anno`, a tutto schermo: fino a sette storie (apertura, giorni,
+chilometri, palestra, battito, record, chiusura), una alla volta con un tocco, un dito di lato o le frecce. Niente va avanti da
+solo: una storia dura quanto la si legge. Fuori stagione l'indirizzo riporta alla Home. L'ultima storia ha «Condividi
+l'immagine»: la disegna il telefono, la condivide l'atleta, e dentro ci sono al più giorni, chilometri, chili e record, mai il
+battito. Su un computer il bottone dice «Salva l'immagine».
+
+**Una storia senza dati non c'è, e un numero dice da dove viene.** Dove i mock dicevano di più di quello che i dati reggono,
+hanno vinto i dati:
+
+- *il battito a riposo «da gennaio a dicembre»*: il telefono lo manda dal 3 dicembre 2026. Si dice solo da tre mesi con una
+  lettura, con il primo e l'ultimo mese veri; quindi mai per il 2026;
+- *le ore e le zone del battito*: solo gli allenamenti con le letture, da cinque in su, e la pagina dice quanti sono. Le
+  letture si tengono 13 mesi: più avanti nell'anno i primi mesi mancherebbero, ed è il motivo della stagione corta;
+- *un record battuto* è un tempo o un carico che ne supera uno di prima, di corsa o in palestra, visto dall'app. Il primo
+  tentativo non batte niente, uno scritto a mano non conta (nessuno sa cosa ha battuto e quando), e pareggiarne uno scritto a
+  mano di un giorno prima nemmeno. Se ne mostrano quattro, due e due, quelli migliorati di più;
+- *le tonnellate* vengono dalle sedute registrate nell'app, e la pagina lo dice quando in palestra ce ne sono state altre. Sono
+  la somma dei volumi che le pagine delle sedute mostrano, corpo libero compreso.
+
+**Un numero solo per cosa.** Muscoli e chili da `MuscleWork`, i record dalle righe della pagina dei record, le zone tagliate
+sulla massima che usa la pagina di ogni allenamento: il riepilogo non può contraddirle.
+
+**Il costo.** Un anno di battito è una lettura da 1 a 3 secondi (misurata su 936.000 letture, non sulla tabella di produzione).
+Quindi non sta sulla Home, che fa solo un conteggio tenuto in memoria e non aggiunge query alla seconda apertura; il riepilogo
+resta in memoria 15 minuti, e in tutto il server se ne leggono due insieme (`LIMITI.md`). La revisione aveva trovato il
+contrario di quello che sembrava prudente: `sync = true` sulla cache calcola sotto il lucchetto, e l'arrivo di un allenamento, che
+deve dimenticare il riepilogo, aspettava con la sua connessione aperta. Tolto.
+
+**Due gesti sullo stesso bordo.** Su iPhone il dito dal bordo sinistro è «indietro» (`indietro.js`): nelle storie faceva tutte e
+due le cose, la storia prima e l'uscita. Lì il bordo è solo la storia prima, si esce con la X.
+
+**Non fatto.** Il testo del coach, «una cosa che non hai notato», i confronti con l'anno prima, la settimana e il mese: sono il
+resto di `RESOCONTI.md`. Nessuna notifica: la carta si trova aprendo l'app.
+
+Prove: `TheYearIsCountedOnTheAthletesDaysIT`, `TheHeartOfTheYearAgreesWithTheWorkoutsIT`, `ARecordIsBeatenOnlyIfThereWasOneIT`,
+`TheYearRecapHasItsSeasonTest`, `TheYearRecapHidesWhatItDoesNotHaveTest`, `TheYearRecapPageTest`, `TheYearRecapRendersTest`,
+`TheYearRecapIsOnTheHomeTest`, `TheRecordsBeatenFollowTheRecordsPageTest`, `TheYearPictureGoesThroughOneRoadTest`,
+`year-recap.test.mjs`; e le pagine servite dall'app con un anno di prova nel database, guardate nei due stili.

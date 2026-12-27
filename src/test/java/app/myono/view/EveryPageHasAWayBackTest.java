@@ -74,6 +74,7 @@ class EveryPageHasAWayBackTest {
             "training/live-run",    // a schermo intero: la X da pronta, poi si esce con STOP e il riepilogo
             "user/tester-welcome",  // il messaggio del test (04/11): a schermo intero, si esce con la spunta, o con «Torna a Myono»
             "training/live-intervals", // a schermo intero, come la corsa (lotto 2): la X da pronte, poi STOP e il riepilogo
+            "recap/year",          // «Il tuo 2026», a schermo intero (27/12): la X in alto torna alla home, e «Chiudi» in fondo all'ultima storia
             "layout");           // non è una pagina, è il guscio di tutte
 
     @Test

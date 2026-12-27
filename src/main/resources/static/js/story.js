@@ -25,6 +25,13 @@
 (function () {
   "use strict";
 
+  /*
+   * The way out of a picture for another page (27/12, «Il tuo 2026»): its script draws the picture and passes `make`, a
+   * function that promises the blob, and this file shares it as it does the card's. Above the guard below, because that page
+   * has no #story-slot.
+   */
+  window.myonoImmagine = { can: canShareImage, share: shareMade, save: downloadMade, rename: rename };
+
   var slot = document.getElementById("story-slot");
   // Una volta sola per documento. Dal 01/10 la Home arriva anche senza ricaricare (app.js, myonoPagina), e
   // questo file arriva con lei: caricato due volte, aggancerebbe due volte il foglio. Il contenitore si
@@ -536,7 +543,7 @@
     var condividi = sheet.querySelector("[data-story-share]");
     // Solo dove esiste davvero: su un portatile navigator.share o non c'e' o non accetta file, e
     // un bottone che non fa niente e' peggio di un bottone che non c'e'. Nell'app c'e' sempre: lo fa il telefono.
-    if (nativeImage() || (navigator.canShare && navigator.canShare({ files: [nuovoFile(new Blob())] }))) {
+    if (canShareImage()) {
       condividi.hidden = false;
       condividi.addEventListener("click", condividiNativo);
     }
@@ -3323,11 +3330,12 @@
 
   /* ---------------- uscita ---------------- */
 
+  /* The file of a blob. A picture that already has a name, one made by another page, keeps it. */
   function nuovoFile(blob) {
     if (blob && /^video\//.test(blob.type)) {
       return new File([blob], /mp4/.test(blob.type) ? "myono.mp4" : "myono.webm", { type: blob.type });
     }
-    return new File([blob], "myono.jpg", { type: "image/jpeg" });
+    return new File([blob], (blob && blob.name) || "myono.jpg", { type: "image/jpeg" });
   }
 
   /* Lo sfondo e' un video: allora esce un video. */
@@ -3731,12 +3739,13 @@
     shareFromTheBrowser(bottone);
   }
 
-  function shareFromTheBrowser(button) {
+  /* A page with a picture of its own (`make`) has said nothing yet when making it fails, so here the button says it. */
+  function shareFromTheBrowser(button, make) {
     // La WebView di Android non ha navigator.share: senza, un TypeError fuori dal catch (revisione del 27/11).
     if (typeof navigator.share !== "function") {
       return;
     }
-    var fatto = conVideo() ? preparaIlVideo(button) : immagine();
+    var fatto = conVideo() ? preparaIlVideo(button) : (make || immagine)();
     fatto.then(function (blob) {
       var file = nuovoFile(blob);
       // Safari vuole il tocco ancora «vivo»: dopo la registrazione non c'e' piu', e rifiuta. Il video resta pronto
@@ -3744,11 +3753,55 @@
       return navigator.share({ files: [file] }).catch(function (errore) {
         if (errore && errore.name === "NotAllowedError" && file.type.indexOf("video/") === 0) {
           sayOnTheButton(button, "storyAgain");
+        } else if (make && errore && errore.name !== "AbortError" && errore.name !== "InvalidStateError") {
+          sayOnTheButton(button, "storyFailed");
         }
         // Annullare la condivisione non e' un errore, e non ha niente da dire all'atleta.
       });
     }).catch(function () {
       // Il bottone l'ha gia' detto (preparaIlVideo), o era un secondo tocco.
+      if (make) {
+        sayOnTheButton(button, "storyFailed");
+      }
+    });
+  }
+
+  /* Whether this device can hand a picture to another app: the phone's command in the app, the share sheet in the browser. */
+  function canShareImage() {
+    return !!nativeImage() || (!!navigator.canShare && navigator.canShare({ files: [nuovoFile(new Blob())] }));
+  }
+
+  /*
+   * Shares the picture another page made, phone first. An older Android app has neither the command nor navigator.share:
+   * there the button says it did not work, instead of staying silent.
+   */
+  function shareMade(button, make) {
+    if (!nativeImage()) {
+      shareFromTheBrowser(button, make);
+      return;
+    }
+    shareFromThePhone("share", button, function () {
+      if (typeof navigator.share !== "function") {
+        sayOnTheButton(button, "storyFailed");
+        return;
+      }
+      shareFromTheBrowser(button, make);
+    }, make);
+  }
+
+  /* Downloads the picture another page made, where nothing can share it: a computer. */
+  function downloadMade(button, make) {
+    make().then(function (blob) {
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement("a");
+      link.href = url;
+      link.download = nuovoFile(blob).name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }).catch(function () {
+      sayOnTheButton(button, "storyFailed");
     });
   }
 
@@ -3763,9 +3816,10 @@
   /*
    * La cartolina al telefono, in JPEG e in base64 (il ponte porta testo). «save» la mette nelle Foto, «share» apre il foglio
    * di condivisione. Il bottone dice com'e' andata per due secondi, con le frasi che il server ha scritto sul bottone; un
-   * annullamento nel foglio non dice niente. UNIMPLEMENTED (un'app di prima) ricade sulla strada del browser.
+   * annullamento nel foglio non dice niente. UNIMPLEMENTED (un'app di prima) ricade sulla strada del browser. `make` e'
+   * l'immagine di un'altra pagina (shareMade); senza, la cartolina.
    */
-  function shareFromThePhone(mode, button, otherwise) {
+  function shareFromThePhone(mode, button, otherwise, make) {
     var plugin = nativeImage();
     // Un tocco alla volta: due tocchi su «Salva» erano due copie nelle Foto, e su iPhone due fogli uno sopra l'altro.
     if (button && button.dataset.storyBusy) {
@@ -3791,7 +3845,7 @@
         });
       });
     } else {
-      fatto = immagine().then(base64Of).then(function (data) {
+      fatto = (make || immagine)().then(base64Of).then(function (data) {
         return plugin.shareImage({ mode: mode, data: data });
       });
     }
@@ -3801,8 +3855,9 @@
       }
     }).catch(function (error) {
       var code = error && error.code;
-      // Il bottone ha gia' detto com'e' andata la registrazione, o era un secondo tocco, o il foglio si e' chiuso.
-      if (giaDetto(error)) {
+      // Il bottone ha gia' detto com'e' andata la registrazione, o era un secondo tocco, o il foglio si e' chiuso. Solo per il
+      // video: per un'immagine FAILED e' il telefono che non l'ha salvata, e nessuno l'ha ancora detto.
+      if (isVideo && giaDetto(error)) {
         return;
       }
       if (code === "UNIMPLEMENTED") {
@@ -3922,18 +3977,33 @@
     return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
   }
 
+  /*
+   * Where the words of a button are: its last piece with some text. Writing textContent on the button would take away the
+   * icon beside the words («Condividi l'immagine» of the year has one).
+   */
+  function wordsOf(button) {
+    var texts = Array.prototype.filter.call(button.childNodes, function (node) {
+      return node.nodeType !== Node.COMMENT_NODE && !(node instanceof SVGElement) && node.textContent.trim();
+    });
+    return texts[texts.length - 1] || button;
+  }
+
+  function rename(button, words) {
+    wordsOf(button).textContent = words;
+  }
+
   function sayOnTheButton(button, key) {
     var words = button && button.dataset[key];
     if (!words) {
       return;
     }
     if (!button.dataset.storyWords) {
-      button.dataset.storyWords = button.textContent;
+      button.dataset.storyWords = wordsOf(button).textContent;
     }
-    button.textContent = words;
+    rename(button, words);
     clearTimeout(button.storyTimer);
     button.storyTimer = setTimeout(function () {
-      button.textContent = button.dataset.storyWords;
+      rename(button, button.dataset.storyWords);
       // Via, o ogni cambio dopo (una foto al posto del video) troverebbe le parole di allora (revisione del 05/12).
       delete button.dataset.storyWords;
     }, 2500);

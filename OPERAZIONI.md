@@ -974,6 +974,14 @@ before 13/12, without the trail`. **Si toglie 48 ore dopo il deploy `SUCCESS`** 
 riga non compare più: il record, il lettore, la riga e il caso `theBodyOfBeforeStillSaves`. Il corpo del lotto 1 (senza
 `distanceTyped`) da oggi è un 400.
 
+### 6.1duovicies «Il tuo 2026» (dal 27/12/2026)
+
+Dal 27 dicembre al 15 gennaio la Home mostra la carta del riepilogo dell'anno. **Niente da fare a mano**, nessuna variabile e
+nessuna migrazione; si spegne da sé. **Cosa guardare**: la pagina `/resoconto/anno` legge un anno di battito, da 1 a 3 secondi
+misurati fuori produzione; se ne leggono due insieme (`YearRecapService.HEART_READS_AT_ONCE`) e il risultato resta in memoria 15
+minuti. Se in quei giorni il database resta alto di CPU, è la prima cosa da guardare. Le letture del battito si tengono 13 mesi:
+la stagione (`FIRST_DAY`, `LAST_DAY`) non si allunga oltre fine gennaio, o gennaio dell'anno prima sparisce dal conto.
+
 ### 6.1septies Ogni serie di un allenamento dal telefono (dal 13/12/2026)
 
 Nessuna migrazione. **Niente da fare a mano sul server**: `POST /api/health/series` accetta da subito gli elenchi nuovi

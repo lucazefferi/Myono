@@ -6050,7 +6050,9 @@ silouette dettagliata»*. Al suo posto c'è la sagoma anatomica (DECISIONI 2026-
 
 ## 127. «Il tuo resoconto»: settimanale, mensile e annuale — *deciso il 24/12 (Luca), da avviare*
 
-Il progetto intero è in `docs/prodotto/RESOCONTI.md`; qui sotto il riassunto.
+Il progetto intero è in `docs/prodotto/RESOCONTI.md`; qui sotto il riassunto. **Dal 27/12 l'anno in storie e la sua immagine ci
+sono** («Il tuo 2026», DECISIONI 2026-12-27 (3)), con i soli numeri: restano la settimana, il mese, i progressi, il testo e le
+notifiche.
 
 Luca, 24/12, con un post di un'altra app («year in review: mese migliore, serie più lunga, vittoria più grande, una cosa da
 migliorare»): *«Prepara un piano per implementare queste analisi dati in app, in modo che si possano fare dei report settimanali

@@ -1,5 +1,8 @@
 package app.myono.repository;
 
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -276,6 +279,53 @@ public class TelemetryQueryRepository {
             rounded[zone] = (int) Math.round(seconds[zone]);
         }
         return rounded;
+    }
+
+    /**
+     * The time spent at one heart rate by the workouts which share a maximum.
+     *
+     * @param maxUsed the maximum their zones are cut from: the profile's, or their own peak when higher
+     * @param workouts how many workouts the whole read covers, the same on every row
+     */
+    public record HeartSeconds(int maxUsed, int hr, double seconds, int workouts) {
+    }
+
+    /**
+     * The time at every heart rate of the workouts started in a stretch of time, {@code to} excluded, counted as
+     * {@link #secondsPerHeartRateZone} counts one of them (27/12). A few thousand rows for a year instead of a million
+     * readings, but the database walks them all: seconds of work, so never on the Home and always behind a cache.
+     *
+     * <p>The bounds on {@code t.time} only spare the chunks of the other years; the start of the workout decides.
+     */
+    public List<HeartSeconds> heartSecondsBetween(UUID userId, int profileMaxHr, Instant from, Instant to) {
+        return jdbc.query("""
+                WITH readings AS (
+                    SELECT t.activity_id,
+                           GREATEST(CAST(? AS integer), COALESCE(a.max_hr, 0)) AS max_used,
+                           t.hr,
+                           LEAST(COALESCE(EXTRACT(EPOCH FROM
+                               (LEAD(t.time) OVER (PARTITION BY t.activity_id ORDER BY t.time) - t.time)), 1), ?)
+                               AS seconds
+                      FROM activities a
+                      JOIN telemetry_samples t ON t.activity_id = a.id AND t.user_id = a.user_id
+                     WHERE a.user_id = ? AND a.start_time >= ? AND a.start_time < ?
+                       AND t.time >= ? AND t.time < ?
+                       AND t.hr IS NOT NULL
+                ), per_workout AS (
+                    SELECT activity_id, max_used, hr, SUM(seconds) AS seconds
+                      FROM readings
+                     GROUP BY activity_id, max_used, hr
+                )
+                SELECT max_used, hr, CAST(SUM(seconds) AS double precision) AS seconds,
+                       (SELECT count(DISTINCT activity_id) FROM per_workout) AS workouts
+                  FROM per_workout
+                 GROUP BY max_used, hr
+                 ORDER BY max_used, hr
+                """,
+                (rs, row) -> new HeartSeconds(rs.getInt("max_used"), rs.getInt("hr"), rs.getDouble("seconds"),
+                        rs.getInt("workouts")),
+                profileMaxHr, MOST_SECONDS_PER_READING, userId, Timestamp.from(from), Timestamp.from(to),
+                Timestamp.from(from.minus(1, ChronoUnit.DAYS)), Timestamp.from(to.plus(2, ChronoUnit.DAYS)));
     }
 
     /** One reading: seconds since the activity started, and the value (null when not recorded). */
