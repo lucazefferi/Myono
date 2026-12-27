@@ -18,6 +18,10 @@
   sono state fatte l'ultima volta. Nelle discipline col GPS la prima carta e' l'attivita' libera, senza scheda. Quale tocca
   a lei lo decide StartChoice.
 
+  DAL 27/12 OGNI SCHEDA E' UNA CARTA A DUE PIANI (Davide, con l'elenco delle schede di un'altra app: «le voglio simile a questa»;
+  mock B): sopra quello che e' e la si apre, sotto condividi, modifica, il cestino e «Inizia», che la fa partire come «Esegui»;
+  in cima «Crea una nuova scheda» e «Importa da foto o screen». Quello che segue dice com'era dal 26/10.
+
   DAL 26/10 LA CARTA APRE LA SCHEDA (Luca: «Voglio un mock per togliere il bottone modifica, al click della card devo
   entrare e poterla eseguire», e dai mock la A): una carta e' il collegamento alla sua scheda, con la freccia, e li' si
   legge, si modifica e si esegue con «Esegui». L'attivita' libera non ha una scheda da aprire: la sua carta porta alla corsa
@@ -186,55 +190,87 @@
                 </div>
                 </th:block>
 
-                <!--/* «Le tue schede» e il «+» (06/12, Luca: «il bottone nuova scheda palestra toglilo, metti un icona "+" che porta
-                     alla creazione di una nuova scheda», poi «Il + deve essere molto più evidente», e l'ordine: «Sotto palestra
-                     libera le pastiglie di selezione, sotto il testo "le tue schede" e il + e poi le varie schede già fatte»): al
-                     posto del tratteggio «+ Nuova scheda di …», un tondo pieno nell'accento a destra del titolo. Una disciplina senza
-                     niente da far partire ha la sua carta con il comando pieno, e la bici schede non ne ha. */-->
-                <div class="start-list-head" th:if="${discipline.schedulable() and !discipline.isEmpty()}">
-                    <h3 class="start-list-title" th:text="#{plan.yours}">Your schedules</h3>
-                    <a class="start-plus" th:href="@{/plans/new(sport=${discipline.sport().id()})}"
-                       th:attr="aria-label=#{'live.choice.new.' + ${sport}},title=#{'live.choice.new.' + ${sport}}">
-                        <span th:replace="~{fragments/icons :: icon('plus')}"></span>
-                    </a>
-                </div>
+                <!--/* «Crea una nuova scheda» and «Importa da foto o screen» (27/12, Davide with another app's list of schedules: «Sezione
+                     elenco schede ecc le voglio simile a questa»; mock B chosen): in place of «Le tue schede» and the round «+» of
+                     06/12. The import is the creation's photo road already chosen (?strada=foto), only where photos can be read, with
+                     the stars because it uses the model. A discipline with nothing to start has its own card with the filled command,
+                     and the bike has no schedules. */-->
+                <th:block th:if="${discipline.schedulable() and !discipline.isEmpty()}">
+                    <a class="btn btn-primary start-new" th:href="@{/plans/new(sport=${discipline.sport().id()})}"><span
+                       th:replace="~{fragments/icons :: icon('plus')}"></span><span th:text="#{live.choice.create}">Create a new schedule</span></a>
+                    <th:block th:if="${scanAvailable == true}">
+                    <a class="btn btn-secondary start-import"
+                       th:href="@{/plans/new(sport=${discipline.sport().id()},strada='foto')} + '#foto'"><span class="ai-mark"
+                       aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span><span
+                       th:text="#{live.choice.import}">Import from a photo or screenshot</span></a>
+                    </th:block>
+                </th:block>
 
-                <!--/* Una scheda: la sua pagina. Anche una vuota, dove si aggiunge il primo esercizio. Prima quelle scritte
-                     dall'atleta, poi quelle di Myono, poi quelle lette da una foto (Luca, 08/11: «metti una separazione tra le
-                     schede create dall'utente e le schede create da Myono»; V220; e 06/12, V275). La separazione dal 06/12 è
-                     un'etichetta accanto al nome, «Myono» o «Importata», e il filtro qui sopra: i titoli fra i gruppi non ci
-                     sono più. */-->
+                <!--/* One schedule, in two floors (27/12, mock B): on top what it is - the name, the sums, the marks, the last time and
+                     the muscles it works (21/12) - and the whole top opens it; below, a thread and the commands: share, edit, the bin,
+                     and «Inizia», which runs it as «Esegui» does on its page. First the athlete's own, then Myono's, then the imported
+                     ones (08/11, V220, V275), told by the mark and the filter above. The date the schedule was made is not on the row
+                     any more (mock B). Share sends the schedule in words (PlanAsText), written by the server: nothing to compose on the
+                     phone. The bin asks first, and the schedule goes to the bin (TrashService). */-->
                 <th:block th:each="origin : ${ {'mine', 'app', 'imported'} }"
                           th:with="group=${origin == 'mine'} ? ${discipline.mine()}
                                   : (${origin == 'app'} ? ${discipline.fromMyono()} : ${discipline.imported()})">
-                <a class="plan-create-choice-card start-card" th:each="option : ${group}" th:attr="data-origin=${origin}"
-                   th:href="@{/plans/{id}(id=${option.plan().id()})}">
-                    <span class="start-card-body">
-                        <span class="start-card-name"><span class="start-card-title" th:text="${option.plan().name()}">Legs</span><span
-                              class="start-tag start-origin" th:if="${origin != 'mine'}" th:classappend="'is-' + ${origin}"
-                              th:text="#{'live.choice.tag.' + ${origin}}">Myono</span><span
-                              class="start-tag" th:if="${option.isDue()}" th:text="#{live.choice.due}">Up next</span><span
-                              class="start-tag" th:if="${option.isToday()}" th:text="#{live.choice.ofToday}">Today</span></span>
-                        <span class="start-card-meta"><th:block
-                              th:replace="~{fragments/plan-blocks :: sums(${option.plan()})}">6 exercises · 18 sets</th:block></span>
-                        <span class="start-card-last"><span th:replace="~{fragments/icons :: icon('clock')}"></span><th:block
-                              th:if="${option.daysAgo() != null}"><span th:text="#{live.choice.last}">Last done</span>&#32;<b
-                              th:classappend="${option.isDue()} ? 'is-due'"
-                              th:text="#{live.choice.last.when(${option.daysAgo()})}">8 days ago</b></th:block><span
-                              th:if="${option.daysAgo() == null}" th:text="#{live.choice.last.never}">Never done</span></span>
-                        <!--/* Il giorno e l'ora in cui è nata (06/12, Luca: «anche data e ora di creazione»), nel fuso dell'atleta. */-->
-                        <span class="start-card-last start-card-made" th:if="${option.plan().createdAt() != null}"><span
-                              th:replace="~{fragments/icons :: icon('calendar')}"></span><span
-                              th:text="#{live.choice.created(${when.format(option.plan().createdAt(), 'd MMM yyyy')}, ${when.format(option.plan().createdAt(), 'HH:mm')})}">Created 6 Dec 2026 at 01:08</span></span>
-                    </span>
-                    <!--/* The muscles the card works done whole, front and back (21/12, Luca: «Ogni scheda memorizzata deve mostrare
-                         silouette dei muscoli allenati facendola tutta»): the drawings of the home's previews (MuscleWork.ofPlan). */-->
-                    <span class="start-card-muscles" aria-hidden="true" th:with="map=${cardMuscles?.get(option.plan().id())}"
-                          th:if="${cardMuscles?.get(option.plan().id()) != null}">
-                        <th:block th:replace="~{fragments/muscle-map :: mini(${map})}"></th:block>
-                    </span>
-                    <span class="start-open" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('chev-right')}"></span></span>
-                </a>
+                <article class="card start-row" th:each="option : ${group}" th:attr="data-origin=${origin}"
+                         th:with="plan=${option.plan()}">
+                    <a class="start-row-open" th:href="@{/plans/{id}(id=${plan.id()})}">
+                        <span class="start-card-body">
+                            <span class="start-card-name"><span class="start-card-title" th:text="${plan.name()}">Legs</span></span>
+                            <span class="start-card-meta"><th:block
+                                  th:replace="~{fragments/plan-blocks :: sums(${plan})}">6 exercises · 18 sets</th:block></span>
+                            <span class="start-row-tags" th:if="${origin != 'mine' or option.isDue() or option.isToday()}"><span
+                                  class="start-tag start-origin" th:if="${origin != 'mine'}" th:classappend="'is-' + ${origin}"
+                                  th:text="#{'live.choice.tag.' + ${origin}}">Myono</span><span
+                                  class="start-tag" th:if="${option.isDue()}" th:text="#{live.choice.due}">Up next</span><span
+                                  class="start-tag" th:if="${option.isToday()}" th:text="#{live.choice.ofToday}">Today</span></span>
+                            <span class="start-card-last"><span th:replace="~{fragments/icons :: icon('clock')}"></span><th:block
+                                  th:if="${option.daysAgo() != null}"><span th:text="#{live.choice.last}">Last done</span>&#32;<b
+                                  th:classappend="${option.isDue()} ? 'is-due'"
+                                  th:text="#{live.choice.last.when(${option.daysAgo()})}">8 days ago</b></th:block><span
+                                  th:if="${option.daysAgo() == null}" th:text="#{live.choice.last.never}">Never done</span></span>
+                        </span>
+                        <!--/* The muscles the card works done whole, front and back (21/12, Luca: «Ogni scheda memorizzata deve mostrare
+                             silouette dei muscoli allenati facendola tutta»): the drawings of the home's previews (MuscleWork.ofPlan). */-->
+                        <span class="start-card-muscles" aria-hidden="true" th:with="map=${cardMuscles?.get(plan.id())}"
+                              th:if="${cardMuscles?.get(plan.id()) != null}">
+                            <th:block th:replace="~{fragments/muscle-map :: mini(${map})}"></th:block>
+                        </span>
+                    </a>
+                    <div class="start-row-foot">
+                        <button class="rbtn orb-x start-share" type="button" data-share-text
+                                th:attr="data-share-words=${shareTexts?.get(plan.id())}, data-share-done=#{live.choice.shared},
+                                         aria-label=#{live.choice.share}, title=#{live.choice.share}"
+                                th:if="${shareTexts?.get(plan.id()) != null}">
+                            <span th:replace="~{fragments/icons :: icon('share')}"></span>
+                        </button>
+                        <a class="rbtn orb-x start-edit"
+                           th:href="${plan.usesBlocks() or plan.isEmpty()} ? @{/plans/{id}(id=${plan.id()})} : @{/plans/{id}(id=${plan.id()},modifica='1')} + '#plan-read'"
+                           th:attr="aria-label=#{live.choice.edit}, title=#{live.choice.edit}">
+                            <span th:replace="~{fragments/icons :: icon('edit')}"></span>
+                        </a>
+                        <form class="start-delete" method="post" th:action="@{'/plans/' + ${plan.id()} + '/delete'}"
+                              th:with="keptDays=${T(app.myono.service.TrashService).KEPT_DAYS}"
+                              th:attr="data-confirm=#{plan.deleteConfirm(${keptDays})}">
+                            <button class="rbtn orb-x start-bin" type="submit"
+                                    th:attr="aria-label=#{plan.deleteSchedule}, title=#{plan.deleteSchedule}">
+                                <span th:replace="~{fragments/icons :: icon('trash')}"></span>
+                            </button>
+                        </form>
+                        <!--/* «Copiata», where the phone has no share sheet (the Android app): share.js writes the button's word here, after the icons, which do not move. */-->
+                        <span class="start-shared" data-share-said role="status" hidden
+                              th:if="${shareTexts?.get(plan.id()) != null}"></span>
+                        <!--/* An empty schedule has nothing to run: its page says how to fill it, and the row opens it. */-->
+                        <form class="start-go" method="post" th:action="@{'/plans/' + ${plan.id()} + '/execute'}"
+                              th:unless="${plan.isEmpty()}">
+                            <button class="btn btn-primary btn-sm" type="submit"><span th:text="#{live.choice.go}">Start</span><span
+                                    th:replace="~{fragments/icons :: icon('play')}"></span></button>
+                        </form>
+                    </div>
+                </article>
                 </th:block>
 
                 <!--/* Niente da far partire (Luca, 24/10: «Migliora la schermata quando non ci sono ancora schede»): era una
@@ -268,6 +304,7 @@
     </ul>
     <link rel="stylesheet" th:href="@{/css/live.css}">
     <script th:src="@{/js/run.js}" defer></script>
+    <script th:src="@{/js/share.js}" defer></script>
 </main>
 </body>
 </html>

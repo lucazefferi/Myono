@@ -107,7 +107,8 @@
             </button>
         </form>
         <form class="plan-delete" th:action="@{'/plans/' + ${plan.id()} + '/delete'}"
-              method="post" th:attr="data-confirm=#{plan.deleteConfirm}">
+              th:with="keptDays=${T(app.myono.service.TrashService).KEPT_DAYS}"
+              method="post" th:attr="data-confirm=#{plan.deleteConfirm(${keptDays})}">
             <button class="btn btn-secondary plan-delete-button" type="submit"
                     th:attr="aria-label=#{plan.deleteSchedule}">
                 <th:block th:replace="~{fragments/icons :: icon('trash')}"></th:block>
@@ -138,7 +139,8 @@
     </p>
     <form th:if="${plan.isEmpty()}"
           th:action="@{'/plans/' + ${plan.id()} + '/delete'}"
-          method="post" th:attr="data-confirm=#{plan.deleteConfirm}">
+          th:with="keptDays=${T(app.myono.service.TrashService).KEPT_DAYS}"
+          method="post" th:attr="data-confirm=#{plan.deleteConfirm(${keptDays})}">
         <button class="btn btn-danger" type="submit"
                 th:text="#{plan.delete}">Delete schedule</button>
     </form>

@@ -95,6 +95,8 @@ public class LiveWorkoutController {
     /** Il GPS spento in «I tuoi consensi» (23/10): la corsa e le ripetute misurano solo il tempo. */
     private final app.myono.service.HealthConsentService consents;
     private app.myono.service.MuscleWork muscles;
+    private app.myono.service.PlanAsText planText;
+    private app.myono.service.ScheduleVisionService vision;
     /**
      * Il lettore del corpo, severo: un salvataggio porta quello che la pagina manda, e niente di diverso. L'ObjectMapper
      * di Spring Boot ignora i campi sconosciuti, prende {@code 12.9} per {@code 12}, un {@code null} per zero e la seconda
@@ -180,6 +182,9 @@ public class LiveWorkoutController {
         model.addAttribute("pickSport", sport == null && !choice.single());
         model.addAttribute("startScope", scope);
         model.addAttribute("cardMuscles", musclesOf(choice));
+        model.addAttribute("shareTexts", shareTextsOf(choice));
+        // «Importa da foto o screen» only where the photos of a schedule can be read (27/12).
+        model.addAttribute("scanAvailable", vision != null && vision.isAvailable());
         if (today != null) {
             // La foto della disciplina, come la carta di oggi della home e dallo stesso mazzo: lo stesso giorno, la stessa.
             String photo = today.photo(null);
@@ -194,6 +199,29 @@ public class LiveWorkoutController {
     @org.springframework.beans.factory.annotation.Autowired
     void setMuscles(app.myono.service.MuscleWork muscles) {
         this.muscles = muscles;
+    }
+
+    /** Each schedule in words, for its share button; without it (the tests that build the controller by hand) no button. */
+    @org.springframework.beans.factory.annotation.Autowired
+    void setPlanText(app.myono.service.PlanAsText planText, app.myono.service.ScheduleVisionService vision) {
+        this.planText = planText;
+        this.vision = vision;
+    }
+
+    /**
+     * Each schedule of the opened discipline in plain words, by id (27/12, the share button of mock B): written once here,
+     * from the schedules the page already read, so the phone shares what the server wrote.
+     */
+    private Map<UUID, String> shareTextsOf(StartChoice choice) {
+        if (planText == null || choice.disciplines().isEmpty()) {
+            return Map.of();
+        }
+        java.util.Locale locale = LocaleContextHolder.getLocale();
+        Map<UUID, String> texts = new java.util.HashMap<>();
+        for (StartChoice.Option option : choice.opened().plans()) {
+            texts.put(option.plan().id(), planText.of(option.plan(), locale));
+        }
+        return texts;
     }
 
     /**
