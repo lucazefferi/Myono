@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 import app.myono.dto.AthleteNow;
 import app.myono.dto.YearRecap;
+import app.myono.security.AdminAccounts;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.YearRecapService;
 
@@ -22,17 +23,27 @@ public class YearRecapController {
     private final YearRecapService recaps;
     private final CurrentUserProvider currentUser;
     private final CurrentAthlete athlete;
+    private final AdminAccounts admins;
 
-    public YearRecapController(YearRecapService recaps, CurrentUserProvider currentUser, CurrentAthlete athlete) {
+    public YearRecapController(YearRecapService recaps, CurrentUserProvider currentUser, CurrentAthlete athlete,
+            AdminAccounts admins) {
         this.recaps = recaps;
         this.currentUser = currentUser;
         this.athlete = athlete;
+        this.admins = admins;
     }
 
-    /** The stories of the year, full screen; the Home outside the season, or with too few workouts to tell. */
+    /**
+     * The stories of the year, full screen; the Home outside the season, or with too few workouts to tell. For the admins
+     * alone until it is redrawn (27/12, Luca: «Toglilo da tutti per ora, lascialo solo a Davide e Luca»); the card of the
+     * Home asks the same.
+     */
     @GetMapping("/resoconto/anno")
     public String year(Model model) {
         UUID userId = currentUser.get().id();
+        if (!admins.isAdmin(userId)) {
+            return "redirect:/dashboard";
+        }
         AthleteNow now = athlete.now();
         OptionalInt told = YearRecapService.yearToldOn(now.today());
         if (told.isEmpty() || !recaps.enough(userId, told.getAsInt(), now.zone())) {

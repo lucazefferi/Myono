@@ -976,7 +976,8 @@ riga non compare più: il record, il lettore, la riga e il caso `theBodyOfBefore
 
 ### 6.1duovicies «Il tuo 2026» (dal 27/12/2026)
 
-Dal 27 dicembre al 15 gennaio la Home mostra la carta del riepilogo dell'anno. **Niente da fare a mano**, nessuna variabile e
+Dal 27 dicembre al 15 gennaio la Home mostra la carta del riepilogo dell'anno, **per ora solo agli admin** (`ADMIN_ACCOUNTS`; dal 27/12 sera,
+DECISIONI 2026-12-27 (8)). **Niente da fare a mano**, nessuna variabile e
 nessuna migrazione; si spegne da sé. **Cosa guardare**: la pagina `/resoconto/anno` legge un anno di battito, da 1 a 3 secondi
 misurati fuori produzione; se ne leggono due insieme (`YearRecapService.HEART_READS_AT_ONCE`) e il risultato resta in memoria 15
 minuti. Se in quei giorni il database resta alto di CPU, è la prima cosa da guardare. Le letture del battito si tengono 13 mesi:
