@@ -605,7 +605,9 @@ erano tre `div`, e una banda inclinata lasciava una riga dritta e dei tagli (Luc
 
 **Un'immagine disegnata da un'altra pagina esce da `window.myonoImmagine`** (`story.js`, 27/12, «Il tuo 2026»): la pagina
 passa la funzione che la disegna, e la strada resta una - il comando del telefono, il foglio del browser, il salvataggio sul
-computer (`TheYearPictureGoesThroughOneRoadTest`). E una pagina dove il dito di lato vuol dire qualcosa si aggiunge alla riga di
+computer (`TheYearPictureGoesThroughOneRoadTest`). **E quell'immagine è la storia che si guarda, misurata e ridipinta** (`measured`, `draw`):
+una cosa nuova in una storia ci entra da sé se è testo, un filo sopra (`border-top`), un'immagine o un `<svg>`; quello che è solo per
+lo schermo porta `data-yr-out`. E una pagina dove il dito di lato vuol dire qualcosa si aggiunge alla riga di
 `indietro.js` che lascia il bordo alla Home e a `[data-yr]`, o su iPhone lo stesso dito fa anche «indietro».
 
 **La carta Racing della cartolina scurisce la foto, non ha una scatola** (22/12, `racingShade` in `story.js`): la stessa funzione

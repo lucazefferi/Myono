@@ -14,16 +14,36 @@ import java.util.List;
  *
  * @param daysElapsed the days of the year up to today, or all of them once it is over
  * @param months always twelve, January first, with zeros where nothing happened
+ * @param disciplines the slices of the pie, most trained first; the ones after the fourth are one slice without a sport
  * @param distances the disciplines with kilometres, most first; the ones after the fourth are one row without a sport
  * @param longest the longest outing, or null without kilometres
  * @param gym null without a gym workout
  * @param heart null without enough workouts with a heart series
  */
-public record YearRecap(int year, int daysElapsed, List<Month> months, List<Distance> distances, Longest longest, Gym gym,
-        Heart heart, Records records) {
+public record YearRecap(int year, int daysElapsed, List<Month> months, List<Discipline> disciplines, List<Distance> distances,
+        Longest longest, Gym gym, Heart heart, Records records) {
 
     /** A month: the days with at least one workout, and the workouts. */
     public record Month(int month, int days, int workouts) {
+
+        /** A dot a day, three in a row from the bottom up: the path of the ones from {@code first} to {@code last}, counted from 1. */
+        public static String dots(int first, int last) {
+            StringBuilder path = new StringBuilder();
+            for (int day = first - 1; day < last; day++) {
+                path.append('M').append(4 + day % 3 * 8).append(' ').append(84 - day / 3 * 8).append("h.01");
+            }
+            return path.toString();
+        }
+    }
+
+    /**
+     * A slice of the pie: a discipline by how many workouts it had.
+     *
+     * @param sport the name of the {@code SportType}, or null for the slice which adds up the others
+     * @param percent whole, and the slices add up to 100: 0 is a slice under one in a hundred
+     * @param start where the slice begins, in the percents of the ones before it
+     */
+    public record Discipline(String sport, int workouts, int percent, int start) {
     }
 
     /**
@@ -75,6 +95,7 @@ public record YearRecap(int year, int daysElapsed, List<Month> months, List<Dist
 
     public YearRecap {
         months = List.copyOf(months);
+        disciplines = List.copyOf(disciplines);
         distances = List.copyOf(distances);
     }
 
@@ -86,6 +107,11 @@ public record YearRecap(int year, int daysElapsed, List<Month> months, List<Dist
     /** Whether the year is at its last day or past it: a leap year has one more. */
     public boolean over() {
         return daysElapsed >= Year.of(year).length();
+    }
+
+    /** The workouts of the year, of every discipline. */
+    public int workouts() {
+        return disciplines.stream().mapToInt(Discipline::workouts).sum();
     }
 
     /** All the metres of the listed disciplines. */

@@ -85,7 +85,7 @@ class TheYearRecapPageTest {
     @DisplayName("a gennaio apre a schermo intero le storie dell'anno prima")
     void theStories() {
         AthleteNow now = itIs("2027-01-15T22:00:00Z");
-        YearRecap recap = new YearRecap(2026, 365, List.of(new YearRecap.Month(1, 12, 14)), List.of(), null,
+        YearRecap recap = new YearRecap(2026, 365, List.of(new YearRecap.Month(1, 12, 14)), List.of(), List.of(), null,
                 new YearRecap.Gym(14, 0, 0, 0, 50, null), null, new YearRecap.Records(0, List.of()));
         when(recaps.enough(ATHLETE, 2026, ROME)).thenReturn(true);
         when(recaps.of(ATHLETE, now)).thenReturn(recap);
