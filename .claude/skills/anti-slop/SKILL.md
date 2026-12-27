@@ -64,16 +64,17 @@ coincidono **vince la regola nostra**, ed è scritto accanto.
 ## Dove guardare prima di disegnare
 
 Cinque siti mandati il 26/12 (*«Installale e memorizzale»*, da un post «If you design with AI, this is all you need»). Sono
-siti da guardare, non pacchetti: non si installa niente. **Dalla sessione nel cloud non si aprono** (la rete li rifiuta, e
-nemmeno l'agente web li raggiunge): li guarda chi disegna da un browser, o una sessione a cui Luca apre l'indirizzo. Si
+siti da guardare, non pacchetti: non si installa niente. **Dal 27/12 si aprono anche
+dalla sessione nel cloud** (il browser di `controllo-ui`), tranne `land-book.com`: ferma i browser automatici con una pagina
+contro i robot, che non si aggira, e lo guarda chi disegna da un browser suo. Si
 guardano per l'idea, poi si rifà con le nostre regole: niente si copia, e quello che contraddice questa pagina non entra.
 
 | Sito | Cos'è (dal post) | A cosa serve da noi |
 |---|---|---|
 | `land-book.com` | raccolta di landing page | la landing e le pagine pubbliche (`lp-*`) |
 | `recent.design` | galleria di design web | la landing e le pagine pubbliche |
-| `landdding.com` | raccolta di landing page | la landing e le pagine pubbliche |
-| `60fps.design` | animazioni di interfacce per il telefono | un'animazione nuova dell'app: si prende il gesto, e si scrive con le tre durate e le due curve di `:root` (`src/main/resources/static/CLAUDE.md`) |
+| `landdding.com` | raccolta di landing page, quattro gratis per categoria | la landing e le pagine pubbliche. Nel suo rapporto del 2026, per un prodotto con l'IA la prima schermata è una prova che si tocca, non una foto del prodotto |
+| `60fps.design` | animazioni di interfacce per il telefono, tutte da guardare gratis. Le sue skill sono per SwiftUI e chiedono il suo server a pagamento: non si installano | un'animazione nuova dell'app: si prende il gesto, e si scrive con le tre durate e le due curve di `:root` (`src/main/resources/static/CLAUDE.md`) |
 | `sceneai.art` | raccolta di prompt per immagini generate | **non per l'app**: le foto sono vere (skill `foto-carta`), e un'immagine generata per riempire uno schermo è già stata bocciata (15/12). Al più, un'idea di inquadratura da rifare con una foto vera |
 
 ## Cosa della mappa non si usa qui
