@@ -487,6 +487,12 @@
         <span class="menu-label" th:text="#{nav.home}">Home</span>
     </a>
 
+    <!--/* «Il tuo 2026», from 27 December to 15 January (YearRecapAdvice): opened again whenever one wants. */-->
+    <a class="menu-top" th:if="${yearRecap != null}" th:href="@{/resoconto/anno}">
+        <span th:replace="~{fragments/icons :: icon('record')}"></span>
+        <span class="menu-label" th:text="#{yearRecap.title(${yearRecap})}">Your 2026</span>
+    </a>
+
     <!--/* «Follower» (13/12, Luca: «una voce a sé nel menu laterale, follower che racchiude ricerca e nuovi follow», poi «mettila
          in alto per prima sotto home»). I nuovi follower dal 14/12 li dice la fiamma in alto, non una bolla qui. */-->
     <!--/* Dal 14/12 un gruppo (Luca: «Sotto la voce follower si apre e ci deve essere "follower" [...] "Feed"»): la pagina delle

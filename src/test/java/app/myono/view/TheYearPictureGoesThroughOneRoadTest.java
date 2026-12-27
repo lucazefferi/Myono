@@ -3,6 +3,7 @@ package app.myono.view;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 import org.junit.jupiter.api.DisplayName;
@@ -22,8 +23,8 @@ class TheYearPictureGoesThroughOneRoadTest {
     @DisplayName("l'immagine dell'anno esce da story.js, mai da una strada sua")
     void theRoadIsTheOneOfTheStory() throws IOException {
         String recap = ScriptSource.code(RECAP);
-        assertThat(recap).contains("window.myonoImmagine").contains("way.share(share, picture)")
-                .contains("way.save(share, picture)")
+        assertThat(recap).contains("window.myonoImmagine").contains("way.share(share, make)")
+                .contains("way.save(share, make)")
                 .doesNotContain("shareImage").doesNotContain("navigator.share").doesNotContain("Capacitor")
                 .doesNotContain("createObjectURL");
     }
@@ -42,10 +43,10 @@ class TheYearPictureGoesThroughOneRoadTest {
     @DisplayName("senza il marchio l'immagine non si disegna")
     void withoutTheLogoThereIsNoPicture() throws IOException {
         String recap = ScriptSource.code(RECAP);
-        assertThat(ScriptSource.function(recap, "logoReady")).contains("/img/myono-story.png")
-                .contains("addEventListener(\"error\", reject)");
+        assertThat(ScriptSource.function(recap, "logoReady")).contains("/img/myono-story.png");
+        assertThat(ScriptSource.function(recap, "loaded")).contains("addEventListener(\"error\", reject)");
         String make = ScriptSource.function(recap, "makePicture");
-        assertThat(make).as("si disegna dopo il marchio e i caratteri").contains("Promise.all([logoReady(), lettersReady()])");
+        assertThat(make).as("si disegna dopo il marchio e i caratteri").contains("Promise.all([logoReady(), lettersReady(), photoOf(story)])");
         assertThat(make.indexOf("draw(")).isGreaterThan(make.indexOf("logoReady()"));
         assertThat(ScriptSource.function(recap, "draw")).contains("c.drawImage(logo");
         assertThat(Path.of("src/main/resources/static/img/myono-story.png")).exists();
@@ -59,17 +60,20 @@ class TheYearPictureGoesThroughOneRoadTest {
         assertThat(ScriptSource.function(recap, "makePicture")).contains("toBlob(").contains("\"image/jpeg\", 0.92");
         String draw = ScriptSource.function(recap, "draw");
         int ground = draw.indexOf("c.fillRect(0, 0, W, H)");
-        assertThat(ground).isPositive().isLessThan(draw.indexOf("drawImage(")).isLessThan(draw.indexOf("write("))
-                .isLessThan(draw.indexOf("drawTile("));
+        assertThat(ground).isPositive().isLessThan(draw.indexOf("drawScene(")).isLessThan(draw.indexOf("drawImage("))
+                .isLessThan(draw.indexOf("drawPart("));
         assertThat(ScriptSource.function(recap, "palette")).contains("ground: token(\"--bg\")");
     }
 
+    /** 27/12, Luca: every screen is shared as it is. What is only for the screen, the hint and the commands, stays out. */
     @Test
-    @DisplayName("nell'immagine ci sono solo le cifre della storia che chiude, al più quattro")
-    void onlyTheFiguresOfTheClosingStory() throws IOException {
+    @DisplayName("l'immagine è la schermata: le sue parole, i suoi disegni, senza comandi e senza quello che è solo per lo schermo")
+    void thePictureIsTheStory() throws IOException {
         String recap = ScriptSource.code(RECAP);
-        assertThat(recap).contains("var MOST_FIGURES = 4;");
-        assertThat(ScriptSource.function(recap, "figures")).contains("\"[data-yr-figure]\"").contains("MOST_FIGURES");
-        assertThat(ScriptSource.function(recap, "draw")).contains("figures()").doesNotContain("querySelector");
+        assertThat(ScriptSource.function(recap, "makePicture")).contains("\".yr-body\"").contains("\".yr-top\"")
+                .doesNotContain("yr-commands");
+        assertThat(ScriptSource.function(recap, "measured")).contains("sr-only").contains("data-yr-out");
+        assertThat(Files.readString(Path.of("src/main/resources/templates/recap/year.html")))
+                .contains("class=\"yr-hint\" data-yr-out");
     }
 }

@@ -119,6 +119,21 @@ class TheYearRecapHidesWhatItDoesNotHaveTest {
     }
 
     @Test
+    @DisplayName("la torta: le quattro più allenate, le altre in uno spicchio, e il giro fa cento")
+    void theSlicesAddUp() {
+        sports(new SportRow("RUNNING", 33, 0, 1, 33), new SportRow("STRENGTH", 34, 0, 1, 34), new SportRow("SWIMMING", 20, 0, 1, 20),
+                new SportRow("WALKING", 7, 0, 1, 7), new SportRow("CYCLING", 4, 0, 1, 4), new SportRow("OTHER", 9, 0, 1, 9));
+        when(muscles.ofAll(eq(ATHLETE), any(), any(), eq(true))).thenReturn(new MuscleWork.YearOfLifting(null, 0, 0, 0));
+
+        List<YearRecap.Discipline> slices = recap().disciplines();
+
+        assertThat(slices).extracting(YearRecap.Discipline::sport).containsExactly("STRENGTH", "RUNNING", "SWIMMING", "WALKING", null);
+        assertThat(slices).extracting(YearRecap.Discipline::workouts).containsExactly(34, 33, 20, 7, 13);
+        assertThat(slices.stream().mapToInt(YearRecap.Discipline::percent).sum()).isEqualTo(100);
+        assertThat(slices.get(4).start() + slices.get(4).percent()).isEqualTo(100);
+    }
+
+    @Test
     @DisplayName("i mesi sono sempre dodici, a zero dove non c'è niente")
     void twelveMonths() {
         when(year.months(ATHLETE, ROME, FROM, TO)).thenReturn(List.of(new MonthRow(2, 5, 6), new MonthRow(12, 3, 3)));

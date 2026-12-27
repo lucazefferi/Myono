@@ -19,36 +19,27 @@ test('a tap, a short move and a finger going down are not a swipe', () => {
   assert.equal(recap.swipe(100, 90), 0);
 });
 
-test('the year of the title stands on a line of its own, in both languages', () => {
-  assert.deepEqual(recap.titleOf('Il tuo 2026'), { words: 'Il tuo', year: '2026' });
-  assert.deepEqual(recap.titleOf(' Your 2027 '), { words: 'Your', year: '2027' });
-  assert.deepEqual(recap.titleOf('Il tuo anno'), { words: 'Il tuo anno', year: '' });
+test('a story fills the width of the picture, its body ends on the last free line', () => {
+  const place = recap.placeFor(342, 400, 0);
+  assert.equal(place.x, recap.MARGIN);
+  assert.ok(Math.abs(place.scale * 342 - (recap.W - 2 * recap.MARGIN)) < 0.001);
+  assert.ok(Math.abs(place.body + 400 * place.scale - recap.BOTTOM) < 0.001);
 });
 
-test('one to four figures fill their area: every row reaches both margins', () => {
-  const left = recap.MARGIN;
-  const right = recap.W - recap.MARGIN;
-  for (const count of [1, 2, 3, 4]) {
-    const tiles = recap.tilesFor(count);
-    assert.equal(tiles.length, count);
-    const rows = Map.groupBy(tiles, (tile) => tile.y);
-    for (const row of rows.values()) {
-      assert.equal(row[0].x, left, `${count} figures: the row starts on the margin`);
-      const last = row[row.length - 1];
-      assert.equal(last.x + last.w, right, `${count} figures: the row ends on the margin`);
-    }
+test('a tall story gets smaller instead of climbing over the logo, and what stands on top never meets the body', () => {
+  for (const [body, top] of [[900, 0], [314, 152], [500, 200]]) {
+    const place = recap.placeFor(312, body, top);
+    assert.ok(place.top > recap.TOP);
+    assert.ok(place.body >= place.top + top * place.scale - 0.001, `${body} and ${top}: they overlap`);
   }
 });
 
-test('no tile lies over another, and nothing is drawn without figures', () => {
-  assert.deepEqual(recap.tilesFor(0), []);
-  for (const count of [2, 3, 4]) {
-    const tiles = recap.tilesFor(count);
-    tiles.forEach((a, i) => tiles.slice(i + 1).forEach((b) => {
-      const apart = a.x + a.w < b.x || b.x + b.w < a.x || a.y + a.h < b.y || b.y + b.h < a.y;
-      assert.ok(apart, `${count} figures: two tiles overlap`);
-    }));
-  }
+test('a colour mixed by the browser is written as every canvas reads it', () => {
+  assert.equal(recap.plain('color(srgb 1 0 0.5 / 0.25)'), 'rgba(255, 0, 128, 0.25)');
+  assert.equal(recap.plain('color(srgb 0.2 0.4 1)'), 'rgba(51, 102, 255, 1)');
+  assert.equal(recap.plain('rgb(15, 29, 56)'), 'rgb(15, 29, 56)');
+  assert.equal(recap.through('rgb(15, 29, 56)', 0.5), 'rgba(15, 29, 56, 0.5)');
+  assert.equal(recap.through('color(srgb 0 0 0)', 0), 'rgba(0, 0, 0, 0)');
 });
 
 test('from the left edge a finger goes to the story before, and does not leave the page as well', () => {

@@ -32,6 +32,10 @@ class TheYearRecapRendersTest {
 
     private static final int[] DAYS = {11, 9, 14, 17, 19, 16, 12, 10, 18, 22, 21, 18};
 
+    private static final List<YearRecap.Discipline> SPORTS = List.of(new YearRecap.Discipline("STRENGTH", 94, 47, 0),
+            new YearRecap.Discipline("RUNNING", 71, 35, 47), new YearRecap.Discipline("WALKING", 24, 12, 82),
+            new YearRecap.Discipline("SWIMMING", 11, 6, 94), new YearRecap.Discipline(null, 1, 0, 100));
+
     private static List<YearRecap.Month> months(int[] days) {
         List<YearRecap.Month> months = new ArrayList<>();
         for (int i = 0; i < days.length; i++) {
@@ -65,7 +69,7 @@ class TheYearRecapRendersTest {
     }
 
     private static YearRecap full(int daysElapsed, YearRecap.Gym gym, YearRecap.Heart heart) {
-        return new YearRecap(2026, daysElapsed, months(DAYS),
+        return new YearRecap(2026, daysElapsed, months(DAYS), SPORTS,
                 List.of(new YearRecap.Distance("RUNNING", 812_000, 100), new YearRecap.Distance("WALKING", 286_000, 35),
                         new YearRecap.Distance("CYCLING", 124_000, 15), new YearRecap.Distance("SWIMMING", 56_000, 7),
                         new YearRecap.Distance(null, 6_000, 1)),
@@ -82,7 +86,8 @@ class TheYearRecapRendersTest {
 
     /** Ten days of walking without a distance: the least the page is opened for. */
     private static YearRecap minimal() {
-        return new YearRecap(2026, 365, months(new int[] {0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 4, 5}), List.of(), null, null, null,
+        return new YearRecap(2026, 365, months(new int[] {0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 4, 5}),
+                List.of(new YearRecap.Discipline("WALKING", 10, 100, 0)), List.of(), null, null, null,
                 new YearRecap.Records(0, List.of()));
     }
 
@@ -103,11 +108,12 @@ class TheYearRecapRendersTest {
         return html.replaceAll("<[^>]*>", " ").replace("&#39;", "'").replaceAll("\\s+", " ").trim();
     }
 
+    /** The numbers of the closing story, each with what it counts. */
     private static List<String> figures(String page) {
         List<String> figures = new ArrayList<>();
-        Matcher figure = Pattern.compile("data-yr-figure[^>]*data-label=\"([^\"]*)\" data-value=\"([^\"]*)\"").matcher(page);
+        Matcher figure = Pattern.compile("<b>([^<]*)</b><span>([^<]*)</span>").matcher(story(page, "end"));
         while (figure.find()) {
-            figures.add(figure.group(2) + " " + figure.group(1));
+            figures.add(figure.group(1) + " " + figure.group(2));
         }
         return figures;
     }
@@ -125,7 +131,7 @@ class TheYearRecapRendersTest {
                 .contains("Ottobre è il mese più costante: 22 giorni.");
         assertThat(words(story(page, "distance"))).contains("1.284 km").contains("Corsa 812 km").contains("Altro 6,0 km")
                 .contains("L'uscita più lunga: 24,3 km (corsa, 12 ottobre).");
-        assertThat(words(story(page, "gym"))).contains("312 t Il peso sollevato in 94 sedute.").contains("Quadricipiti")
+        assertThat(words(story(page, "gym"))).contains("312 tonnellate Il peso sollevato in 94 sedute.").contains("Quadricipiti")
                 .contains("2.140 serie").contains("52 min a seduta");
         assertThat(words(story(page, "heart"))).contains("212 ore").contains("Con il battito registrato, in 140 allenamenti.")
                 .contains("Zona 2 - Fondo lento 39%").contains("Battito a riposo: 69 in gennaio, 58 in dicembre.");
@@ -147,7 +153,7 @@ class TheYearRecapRendersTest {
     }
 
     @Test
-    @DisplayName("solo i giorni: tre storie, nessuna frase su quello che non c'è, un numero solo da condividere")
+    @DisplayName("solo i giorni: tre storie, nessuna frase su quello che non c'è, un numero solo alla fine")
     void aYearWithTheDaysAlone() {
         String page = page(minimal(), Locale.ITALIAN);
 
@@ -163,7 +169,7 @@ class TheYearRecapRendersTest {
     @Test
     @DisplayName("il 30 dicembre di un anno bisestile l'anno non è ancora finito")
     void aLeapYearHasOneMoreDay() {
-        YearRecap recap = new YearRecap(2028, 365, months(DAYS), List.of(), null, null, null, new YearRecap.Records(0, List.of()));
+        YearRecap recap = new YearRecap(2028, 365, months(DAYS), List.of(), List.of(), null, null, null, new YearRecap.Records(0, List.of()));
         String page = page(recap, Locale.ITALIAN);
 
         assertThat(words(story(page, "days"))).contains("Su 365 giorni dell'anno finora.");
@@ -177,7 +183,8 @@ class TheYearRecapRendersTest {
                 List.of(new HeartRateZone(1, 95, 98), new HeartRateZone(2, 114, 2), new HeartRateZone(3, 133, 0)), List.of());
         String story = story(page(full(361, gym(94, 94, 312_000), heart), Locale.ITALIAN), "heart");
 
-        assertThat(story).contains("class=\"bar-100\"").containsOnlyOnce("class=\"bar-5\"").containsOnlyOnce("class=\"bar-0\"");
+        assertThat(story).contains("width=\"98%\"").containsOnlyOnce("width=\"3%\"");
+        assertThat(story.split("class=\"yr-track\"", -1)).as("la pista c'è per tutte").hasSize(4);
     }
 
     /** Read aloud, «22 ottobre» is a date: the month comes before its days. */
@@ -187,16 +194,61 @@ class TheYearRecapRendersTest {
         assertThat(words(story(page(full(), Locale.ITALIAN), "days"))).contains("ottobre 22 O").doesNotContain("22 ottobre");
     }
 
-    /** The picture is drawn from these attributes, already written in the athlete's language. */
     @Test
-    @DisplayName("i numeri dell'ultima storia portano etichetta e valore per l'immagine")
-    void theClosingNumbersCarryLabelAndValue() {
+    @DisplayName("l'ultima storia ha i numeri dell'anno, ognuno con la sua icona")
+    void theClosingNumbers() {
         assertThat(figures(page(full(), Locale.ITALIAN))).containsExactly("187 giorni in movimento", "1.284 km",
                 "312 tonnellate sollevate", "9 record battuti");
         assertThat(figures(page(full(), Locale.ENGLISH))).containsExactly("187 active days", "1,284 km", "312 tonnes lifted",
                 "9 records beaten");
-        assertThat(story(page(full(), Locale.ITALIAN), "end")).contains("data-story-failed=\"").contains("data-story-denied=\"")
-                .contains("data-story-unavailable=\"").contains("data-story-saved=\"").contains("href=\"/dashboard\"");
+        assertThat(TemplatePages.element(story(page(full(), Locale.ITALIAN), "end"), "is-pairs").split("<svg", -1)).hasSize(5);
+    }
+
+    /** 27/12, Luca: «devo poter condividere ogni schermata non solo ultima», «immagini di sfondo mancano in tante». */
+    @Test
+    @DisplayName("ogni storia ha la sua foto, una diversa per ognuna, e il suo Condividi con le frasi dei rifiuti")
+    void everyStoryHasItsPhotoAndIsShared() {
+        String page = page(full(), Locale.ITALIAN);
+        java.util.Set<String> photos = new java.util.HashSet<>();
+        for (String name : full().stories()) {
+            String story = story(page, name);
+            Matcher photo = Pattern.compile("class=\"yr-photo\"[^>]*src=\"(/img/anno/[a-z-]+\\.webp)\"").matcher(story);
+            assertThat(photo.find()).as("la foto di " + name).isTrue();
+            assertThat(java.nio.file.Path.of("src/main/resources/static" + photo.group(1))).exists();
+            photos.add(photo.group(1));
+            assertThat(TemplatePages.element(story, "data-yr-share")).as("il bottone di " + name).contains("Condividi")
+                    .contains("data-story-failed=\"").contains("data-story-denied=\"").contains("data-story-unavailable=\"")
+                    .contains("data-story-saved=\"").contains("data-yr-save=\"");
+        }
+        assertThat(photos).hasSize(full().stories().size());
+        assertThat(story(page, "end")).contains("href=\"/dashboard\"");
+    }
+
+    /** 27/12, Luca: a pie and not photographs, «nella parte alta della 2, non in una nuova». */
+    @Test
+    @DisplayName("la torta delle discipline sta nella storia dei giorni, sopra di loro, e i suoi spicchi fanno il giro intero")
+    void thePieIsOnTopOfTheDays() {
+        String days = story(page(full(), Locale.ITALIAN), "days");
+        String pie = TemplatePages.element(days, "class=\"yr-top\"");
+
+        assertThat(days.indexOf("yr-top")).isLessThan(days.indexOf("yr-body"));
+        assertThat(words(pie)).contains("201 allenamenti").contains("Palestra 47%").contains("Corsa 35%")
+                .contains("Camminata 12%").contains("Nuoto 6%").contains("Altro &lt;1%");
+        assertThat(pie.split("class=\"yr-slice", -1)).as("uno spicchio sotto l'uno per cento non si disegna").hasSize(5);
+        assertThat(pie).contains("stroke-dashoffset=\"0\"").contains("stroke-dashoffset=\"-47\"").contains("stroke-dashoffset=\"-94\"");
+
+        assertThat(page(minimal(), Locale.ITALIAN)).as("una disciplina sola non ha una torta").doesNotContain("yr-top");
+    }
+
+    @Test
+    @DisplayName("un mese ha un punto per ogni suo giorno, acceso per ogni giorno di allenamento")
+    void aDotADay() {
+        String february = story(page(full(), Locale.ITALIAN), "days").split("<li", -1)[SPORTS.size() + 2];
+        Matcher rest = Pattern.compile("yr-dots-rest\"[^>]* d=\"([^\"]*)\"").matcher(february);
+        Matcher lit = Pattern.compile("yr-dots-lit\"[^>]* d=\"([^\"]*)\"").matcher(february);
+        assertThat(rest.find() && lit.find()).isTrue();
+        assertThat(lit.group(1).split("h", -1)).hasSize(DAYS[1] + 1);
+        assertThat(rest.group(1).split("h", -1)).hasSize(28 - DAYS[1] + 1);
     }
 
     @Test

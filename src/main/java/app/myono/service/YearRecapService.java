@@ -65,6 +65,7 @@ public class YearRecapService {
      */
     static final int HEART_READS_AT_ONCE = 2;
 
+    static final int DISCIPLINES_SHOWN = 4;
     static final int DISTANCES_SHOWN = 4;
     static final int RECORDS_SHOWN = 4;
 
@@ -121,8 +122,9 @@ public class YearRecapService {
         Instant to = startOf(told + 1, now.zone());
         AthleteProfile profile = users.getProfile(userId);
         Map<SportType, SportRow> sports = bySport(userId, from, to);
-        return new YearRecap(told, daysElapsed(told, now.today()), months(userId, now.zone(), from, to), distances(sports),
-                longest(userId, now.zone(), from, to), gym(userId, sports.get(SportType.STRENGTH), profile, from, to),
+        return new YearRecap(told, daysElapsed(told, now.today()), months(userId, now.zone(), from, to),
+                disciplines(sports), distances(sports), longest(userId, now.zone(), from, to),
+                gym(userId, sports.get(SportType.STRENGTH), profile, from, to),
                 heart(userId, told, profile, from, to), beaten(userId, now.zone(), told));
     }
 
@@ -165,6 +167,64 @@ public class YearRecapService {
     private static SportRow together(SportRow one, SportRow other) {
         return new SportRow(one.sport(), one.workouts() + other.workouts(), one.metres() + other.metres(),
                 one.seconds() + other.seconds(), one.timed() + other.timed());
+    }
+
+    /**
+     * The slices of the pie, most trained first: past the fourth they are one. {@code OTHER} has no name of its own to show, so
+     * it goes with them. The percents are rounded so that they add up to 100: the largest remainders take what is left.
+     */
+    static List<YearRecap.Discipline> disciplines(Map<SportType, SportRow> sports) {
+        List<Map.Entry<SportType, Integer>> named = new ArrayList<>();
+        int others = 0;
+        int all = 0;
+        for (Map.Entry<SportType, SportRow> sport : sports.entrySet()) {
+            int workouts = sport.getValue().workouts();
+            all += workouts;
+            if (sport.getKey() == SportType.OTHER) {
+                others += workouts;
+            } else if (workouts > 0) {
+                named.add(Map.entry(sport.getKey(), workouts));
+            }
+        }
+        named.sort(Map.Entry.<SportType, Integer>comparingByValue().reversed());
+        List<String> names = new ArrayList<>();
+        List<Integer> counts = new ArrayList<>();
+        for (Map.Entry<SportType, Integer> sport : named) {
+            if (names.size() < DISCIPLINES_SHOWN) {
+                names.add(sport.getKey().name());
+                counts.add(sport.getValue());
+            } else {
+                others += sport.getValue();
+            }
+        }
+        if (others > 0) {
+            names.add(null);
+            counts.add(others);
+        }
+        int[] percents = percents(counts, all);
+        List<YearRecap.Discipline> slices = new ArrayList<>();
+        int start = 0;
+        for (int i = 0; i < names.size(); i++) {
+            slices.add(new YearRecap.Discipline(names.get(i), counts.get(i), percents[i], start));
+            start += percents[i];
+        }
+        return slices;
+    }
+
+    private static int[] percents(List<Integer> counts, int all) {
+        int[] percents = new int[counts.size()];
+        List<Integer> byRemainder = new ArrayList<>();
+        int left = 100;
+        for (int i = 0; i < percents.length; i++) {
+            percents[i] = counts.get(i) * 100 / all;
+            left -= percents[i];
+            byRemainder.add(i);
+        }
+        byRemainder.sort(Comparator.comparingInt((Integer i) -> counts.get(i) * 100 % all).reversed());
+        for (int i = 0; i < left && i < percents.length; i++) {
+            percents[byRemainder.get(i)]++;
+        }
+        return percents;
     }
 
     /** The disciplines with kilometres, most first: past the fourth they are one row, so that the rows still add up. */

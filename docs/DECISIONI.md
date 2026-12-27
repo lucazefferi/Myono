@@ -733,6 +733,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-27 (3) — «Il tuo 2026»: l'anno dell'atleta in storie, dal 27 dicembre al 15 gennaio, con un'immagine da condividere
 - 2026-12-27 (4) — Gli avvisi della home subito sotto la condizione, sopra «Chiedi a Myono»
 - 2026-12-27 (8) — «Il tuo 2026» per ora solo agli admin
+- 2026-12-27 (9) — «Il tuo 2026» ridisegnato: una foto per storia, la torta delle discipline, ogni storia da condividere, e la voce nel menu
 
 ### Nutrizione, peso, check-up e salute
 
@@ -65812,7 +65813,8 @@ nell'anno; a gennaio racconta l'anno prima. Apre `/resoconto/anno`, a tutto sche
 chilometri, palestra, battito, record, chiusura), una alla volta con un tocco, un dito di lato o le frecce. Niente va avanti da
 solo: una storia dura quanto la si legge. Fuori stagione l'indirizzo riporta alla Home. L'ultima storia ha «Condividi
 l'immagine»: la disegna il telefono, la condivide l'atleta, e dentro ci sono al più giorni, chilometri, chili e record, mai il
-battito. Su un computer il bottone dice «Salva l'immagine».
+battito. Su un computer il bottone dice «Salva l'immagine». **Dalla (9)** ogni storia ha la sua
+immagine, quella del battito compresa.
 
 **Una storia senza dati non c'è, e un numero dice da dove viene.** Dove i mock dicevano di più di quello che i dati reggono,
 hanno vinto i dati:
@@ -65978,6 +65980,34 @@ lascialo solo a Davide e Luca, gli admin»*. La carta sulla Home e `/resoconto/a
 niente. Chi ha già condiviso l'immagine ce l'ha: è sul suo telefono.
 
 Torna a tutti quando la grafica nuova è approvata, entro il 15 gennaio o l'anno prossimo: si tolgono la domanda in
-`YearRecapController.year` e quella in `DashboardController.addYearRecap`, insieme.
+`YearRecapController.year` e quella in `YearRecapAdvice`, insieme (fino alla (9) la seconda era in `DashboardController`).
 
-Prove: `TheYearRecapPageTest.onlyTheAdmins`, `TheHomeBannersAreLitTest.theYearRecapIsForTheAdmins`.
+Prove: `TheYearRecapPageTest.onlyTheAdmins`, `TheYearRecapIsReopenedFromTheMenuTest.nobodyElse`.
+
+## 2026-12-27 (9) — «Il tuo 2026» ridisegnato: una foto per storia, la torta delle discipline, ogni storia da condividere, e la voce nel menu
+
+Luca, con sette catture dal telefono: *«Alcune sono orribili, immagini di sfondo mancano in tante, [...] da condividere [...], metti
+icona corsa sulla distanza, bilanciere sui pesi ecc., devo poter condividere ogni schermata non solo ultima»*; poi *«È tutto
+graficamente più bello e ricercato»*.
+
+**Una foto per storia, a tutto schermo, e niente riquadri.** Sette foto dell'archivio delle carte, rifatte in grigio con la grana
+(`static/img/anno`); il colore lo mette la pagina, dal dettaglio all'accento, quindi segue la tavolozza dell'atleta. Le parole stanno
+sul buio in basso, divise da fili sottili; la cifra della storia è la cosa più grande. I giorni sono un punto l'uno, dodici colonne.
+
+**La torta delle discipline sta in alto nella seconda storia.** Il primo giro aveva messo le foto delle discipline più allenate
+(*«Non immagini delle discipline ma un grafico a torta»*), il secondo una storia sua (*«nella parte alta della 2, non in una nuova,
+senza sfondo scheda»*). Le quattro più allenate e uno spicchio per le altre; le percentuali sono arrotondate perché facciano cento.
+Con una disciplina sola la torta non c'è.
+
+**Ogni storia si condivide, com'è sullo schermo.** `year-recap.js` misura le parole e i disegni della storia e li ridipinge su
+1080 per 1920, con il marchio; restano fuori i comandi e il suggerimento. Prima c'era un disegno a parte per l'ultima storia, e i due
+non si somigliavano. **Vale anche per il battito**: fino a qui l'immagine non lo portava mai. Ora chi tocca «Condividi» su quella
+storia manda le ore e le zone che sta guardando; esce solo da quel tocco, e dal suo telefono. Su un computer il bottone salva il file.
+
+**Si riapre quando si vuole.** *«Devo poter rivedere il mio wrapped quando voglio fino al 15 gennaio»*: una voce nel menu, sotto Home,
+in ogni pagina. Chi risponde è `YearRecapAdvice`, uno solo per la voce e per la carta della Home: fuori stagione non legge niente, e
+dentro la risposta è in memoria.
+
+Prove: `TheYearRecapRendersTest` (la foto e il bottone di ogni storia, la torta, i punti), `TheYearRecapHidesWhatItDoesNotHaveTest.theSlicesAddUp`,
+`TheYearRecapIsReopenedFromTheMenuTest`, `TheYearPictureGoesThroughOneRoadTest`, `year-recap.test.mjs`; e le pagine servite dall'app con
+un anno di prova, guardate nei due stili a 390 e a 360, con le sette immagini aperte. Su un telefono vero la condivisione non è provata.
