@@ -15,31 +15,7 @@
                 <a th:replace="~{fragments/vetro-hero :: today(${todaySlides})}"></a>
             </th:block>
             <div class="vetro-dial" data-when-seen th:with="dial=${summary.dial()}">
-                <!--/* The dots inside the ring (22/12, Luca: «colori che variano e sfumano in intensità, posizione, gradiente tra
-                     accento e dettaglio»). */-->
-                <span class="vetro-dial-field" aria-hidden="true"><span th:replace="~{fragments/dot-field :: field}"></span></span>
-                <svg viewBox="0 0 160 160" width="160" height="160" aria-hidden="true">
-                    <defs>
-                        <linearGradient id="dialRun" gradientUnits="userSpaceOnUse" x1="60" y1="150" x2="100" y2="10">
-                            <stop class="gauge-stop-accent" offset="0"/>
-                            <stop class="gauge-stop-detail" offset="1"/>
-                        </linearGradient>
-                    </defs>
-                    <g class="vetro-dial-ticks">
-                        <line th:each="tick : ${dial.ticks()}" x1="80" x2="80" y2="11" th:class="${tick.look()}"
-                              th:attr="y1=${tick.major()} ? 2 : 5, transform='rotate(' + ${tick.angle()} + ' 80 80)'"/>
-                    </g>
-                    <circle class="vetro-dial-track" cx="80" cy="80" r="61"/>
-                    <path class="vetro-dial-arc" d="M80 19a61 61 0 1 1 0 122a61 61 0 1 1 0-122" stroke="url(#dialRun)"
-                            th:if="${dial.score() != null}"
-                            th:attr="stroke-dasharray=${dial.length()}, stroke-dashoffset=${dial.offset()}"/>
-                    <circle class="vetro-dial-knob" cx="80" cy="19" r="4" th:if="${dial.score() != null}"
-                            th:attr="transform='rotate(' + ${dial.end()} + ' 80 80)'"/>
-                </svg>
-                <span class="vetro-dial-words">
-                    <span class="vetro-dial-score"><b data-countup th:if="${dial.score() != null}" th:text="${dial.score()}">96</b><b
-                          th:if="${dial.score() == null}">&#8212;</b><i>/100</i></span>
-                </span>
+                <th:block th:replace="~{fragments/vetro-hero :: ring(${dial})}"></th:block>
                 <button type="button" class="vetro-dial-open" data-sheet-open="condizione" th:if="${dial.score() != null}"
                         th:attr="aria-label=#{condition.sheet.open}"></button>
                 <!--/* The warning about today's card, as an alarm by the ring (23/12, Luca: «Gli avvisi devono essere più
@@ -124,56 +100,96 @@
 </a>
 
 <!--/*
+  The drawings of the card, each by itself: the landing puts the same ones under the hands of a visitor (27/12), so what the site
+  shows is always the app of today.
+*/-->
+<th:block th:fragment="ring(dial)">
+    <!--/* The dots inside the ring (22/12, Luca: «colori che variano e sfumano in intensità, posizione, gradiente tra
+         accento e dettaglio»). */-->
+    <span class="vetro-dial-field" aria-hidden="true"><span th:replace="~{fragments/dot-field :: field}"></span></span>
+    <svg viewBox="0 0 160 160" width="160" height="160" aria-hidden="true">
+        <defs>
+            <linearGradient id="dialRun" gradientUnits="userSpaceOnUse" x1="60" y1="150" x2="100" y2="10">
+                <stop class="gauge-stop-accent" offset="0"/>
+                <stop class="gauge-stop-detail" offset="1"/>
+            </linearGradient>
+        </defs>
+        <g class="vetro-dial-ticks">
+            <line th:each="tick : ${dial.ticks()}" x1="80" x2="80" y2="11" th:class="${tick.look()}"
+                  th:attr="y1=${tick.major()} ? 2 : 5, transform='rotate(' + ${tick.angle()} + ' 80 80)'"/>
+        </g>
+        <circle class="vetro-dial-track" cx="80" cy="80" r="61"/>
+        <path class="vetro-dial-arc" d="M80 19a61 61 0 1 1 0 122a61 61 0 1 1 0-122" stroke="url(#dialRun)"
+                th:if="${dial.score() != null}"
+                th:attr="stroke-dasharray=${dial.length()}, stroke-dashoffset=${dial.offset()}"/>
+        <circle class="vetro-dial-knob" cx="80" cy="19" r="4" th:if="${dial.score() != null}"
+                th:attr="transform='rotate(' + ${dial.end()} + ' 80 80)'"/>
+    </svg>
+    <span class="vetro-dial-words">
+        <span class="vetro-dial-score"><b data-countup th:if="${dial.score() != null}" th:text="${dial.score()}">96</b><b
+              th:if="${dial.score() == null}">&#8212;</b><i>/100</i></span>
+    </span>
+</th:block>
+
+<svg th:fragment="hatches" class="recovery-defs" aria-hidden="true">
+    <pattern id="recoveryHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+        <rect class="recovery-hatch-face" width="7" height="7"/><rect class="recovery-hatch-line" width="7" height="3"/>
+    </pattern>
+    <pattern id="recoveryDots" width="8" height="8" patternUnits="userSpaceOnUse">
+        <circle class="recovery-dot" cx="2" cy="2" r="1.5"/><circle class="recovery-dot" cx="6" cy="6" r="1.5"/>
+    </pattern>
+</svg>
+
+<svg th:fragment="drawing(figure, view, striped, hd)" role="img" xmlns="http://www.w3.org/2000/svg"
+     th:with="side=${view == 'front'} ? #{musclemap.front} : #{musclemap.back}, picture=@{${figure.image(view, striped)}}, fibres=@{${figure.fibres(view)}},
+              w=${figure.width(view, striped)}, h=${figure.height(view, striped)}"
+     th:class="${striped} ? 'is-anatomy'"
+     th:attr="viewBox='0 0 ' + ${w} + ' ' + ${h}, aria-label=#{musclemap.figureLabel(${side})}">
+    <mask th:if="${striped}" th:id="'recovery-fibres-' + ${view}">
+        <image x="0" y="0" th:attr="href=${hd} ? ${fibres}, data-href=${hd} ? null : ${fibres}, width=${w}, height=${h}"/>
+    </mask>
+    <image class="recovery-body" x="0" y="0"
+           th:attr="href=${!striped or hd} ? ${picture}, data-href=${striped and !hd} ? ${picture}, width=${w}, height=${h}"/>
+    <!--/* On the striated drawing the colour lies under its fibres, which are its mask and are laid over it too. */-->
+    <g th:attr="mask=${striped} ? 'url(#recovery-fibres-' + ${view} + ')'">
+        <path th:each="shape : ${figure.shapes(view, striped)}" th:class="'recovery-load is-load-' + ${shape.step()}"
+              th:attr="d=${shape.path()}"/>
+    </g>
+    <image th:if="${striped}" class="recovery-fibres" x="0" y="0"
+           th:attr="href=${hd} ? ${fibres}, data-href=${hd} ? null : ${fibres}, width=${w}, height=${h}"/>
+    <th:block th:each="shape : ${figure.shapes(view, striped)}">
+        <path th:unless="${shape.dots().isEmpty()}" fill="url(#recoveryDots)" th:attr="d=${shape.dots()}"/>
+    </th:block>
+    <!--/* What hurts, together: the landing shows it only when the visitor says so. */-->
+    <g class="recovery-hurt">
+        <path th:each="zone : ${figure.hurting(view, striped)}" fill="url(#recoveryHatch)" th:attr="d=${zone}"/>
+        <g th:attr="transform=${figure.carried(view, striped)}">
+            <th:block th:each="spot : ${figure.spots(view)}">
+                <circle class="recovery-ring" r="13" th:attr="cx=${spot.x()}, cy=${spot.y()}"/>
+                <circle class="recovery-ring is-late" r="13" th:attr="cx=${spot.x()}, cy=${spot.y()}"/>
+                <circle r="13" th:class="${spot.injury()} ? 'recovery-injury' : 'recovery-pain'" th:attr="cx=${spot.x()}, cy=${spot.y()}"/>
+            </th:block>
+        </g>
+    </g>
+</svg>
+
+<!--/*
   How recovered the muscles are (MuscleRecovery): front first, the back a swipe away. The list opens from its button and from a tap
   on the silhouette (Luca, 22/12: «Elenco dei muscoli deve apparire anche toccando la silouette»); without a script, from the
   button alone.
 */-->
 <div th:fragment="recovery(figure)" class="recovery" th:with="hd=${recoveryAnatomy == true}" th:attr="data-view=${hd} ? 'anatomy'">
-    <svg class="recovery-defs" aria-hidden="true">
-        <pattern id="recoveryHatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
-            <rect class="recovery-hatch-face" width="7" height="7"/><rect class="recovery-hatch-line" width="7" height="3"/>
-        </pattern>
-        <pattern id="recoveryDots" width="8" height="8" patternUnits="userSpaceOnUse">
-            <circle class="recovery-dot" cx="2" cy="2" r="1.5"/><circle class="recovery-dot" cx="6" cy="6" r="1.5"/>
-        </pattern>
-    </svg>
+    <svg th:replace="~{fragments/vetro-hero :: hatches}"></svg>
     <!--/* THE TWO DRAWINGS (24/12, Luca: «Togli il modello 3d [...] sostituiscilo con la silouette dettagliata [...] quella più
          anatomica»): the flat one (2D) and the striated one of «Cosa hai allenato» (HD) in the same place, with the same
          colours, stripes and dots. The switch chooses, and the account remembers (recoveryAnatomy; «uno switch 2D/HD che
          memorizza come lo ha lasciato utente»). The images of the striated one are asked for only when it is the one in
          view: at the first tap (data-href, app.js), or by the page when the athlete left it there. */-->
     <div class="recovery-figures" data-recovery-open data-tappable role="region" th:attr="aria-label=#{recovery.title}">
-        <figure class="recovery-figure" th:each="view : ${ {'front', 'back'} }"
-                th:with="side=${view == 'front'} ? #{musclemap.front} : #{musclemap.back}">
-            <svg th:each="striped : ${ {false, true} }" role="img" xmlns="http://www.w3.org/2000/svg"
-                 th:with="picture=@{${figure.image(view, striped)}}, fibres=@{${figure.fibres(view)}},
-                          w=${figure.width(view, striped)}, h=${figure.height(view, striped)}"
-                 th:class="${striped} ? 'is-anatomy'"
-                 th:attr="viewBox='0 0 ' + ${w} + ' ' + ${h}, aria-label=#{musclemap.figureLabel(${side})}">
-                <mask th:if="${striped}" th:id="'recovery-fibres-' + ${view}">
-                    <image x="0" y="0" th:attr="href=${hd} ? ${fibres}, data-href=${hd} ? null : ${fibres}, width=${w}, height=${h}"/>
-                </mask>
-                <image class="recovery-body" x="0" y="0"
-                       th:attr="href=${!striped or hd} ? ${picture}, data-href=${striped and !hd} ? ${picture}, width=${w}, height=${h}"/>
-                <!--/* On the striated drawing the colour lies under its fibres, which are its mask and are laid over it too. */-->
-                <g th:attr="mask=${striped} ? 'url(#recovery-fibres-' + ${view} + ')'">
-                    <path th:each="shape : ${figure.shapes(view, striped)}" th:class="'recovery-load is-load-' + ${shape.step()}"
-                          th:attr="d=${shape.path()}"/>
-                </g>
-                <image th:if="${striped}" class="recovery-fibres" x="0" y="0"
-                       th:attr="href=${hd} ? ${fibres}, data-href=${hd} ? null : ${fibres}, width=${w}, height=${h}"/>
-                <th:block th:each="shape : ${figure.shapes(view, striped)}">
-                    <path th:unless="${shape.dots().isEmpty()}" fill="url(#recoveryDots)" th:attr="d=${shape.dots()}"/>
-                </th:block>
-                <path th:each="zone : ${figure.hurting(view, striped)}" fill="url(#recoveryHatch)" th:attr="d=${zone}"/>
-                <g th:attr="transform=${figure.carried(view, striped)}">
-                    <th:block th:each="spot : ${figure.spots(view)}">
-                        <circle class="recovery-ring" r="13" th:attr="cx=${spot.x()}, cy=${spot.y()}"/>
-                        <circle class="recovery-ring is-late" r="13" th:attr="cx=${spot.x()}, cy=${spot.y()}"/>
-                        <circle r="13" th:class="${spot.injury()} ? 'recovery-injury' : 'recovery-pain'" th:attr="cx=${spot.x()}, cy=${spot.y()}"/>
-                    </th:block>
-                </g>
-            </svg>
+        <figure class="recovery-figure" th:each="view : ${ {'front', 'back'} }">
+            <th:block th:each="striped : ${ {false, true} }">
+                <svg th:replace="~{fragments/vetro-hero :: drawing(${figure}, ${view}, ${striped}, ${hd})}"></svg>
+            </th:block>
         </figure>
     </div>
     <span class="today-dots recovery-pager" aria-hidden="true"><i class="is-on"></i><i></i></span>

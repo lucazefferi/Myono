@@ -7,10 +7,16 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import app.myono.model.SportType;
+import app.myono.dto.LandingTry;
+import app.myono.model.LookStyle;
+import app.myono.service.LandingTryout;
 import app.myono.view.Cascade.Context;
 import app.myono.view.Cascade.El;
 
@@ -81,6 +87,40 @@ class LandingPageTest {
                 .isGreaterThanOrEqualTo(3);
     }
 
+    /** Luca, 02/10: «Landing aggiungi bottone "accedi" con bordo e font color accento». The menu alone hides it from who comes back. */
+    @Test
+    @DisplayName("on a phone the way in for who has an account is in the bar, beside the menu")
+    void whoHasAnAccountFindsTheWayInOnAPhone() throws IOException {
+        Cascade css = Cascade.of(SHEET);
+        List<El> bar = Cascade.chain("html", "body.lp", "header.lp-nav", "div.lp-nav__inner", "div.lp-nav__cta");
+        List<El> signIn = plus(bar, List.of("a.lp-btn"));
+        assertThat(css.winner(signIn, "display", Context.PHONE).value()).isEqualTo("inline-flex");
+        assertThat(css.winner(signIn, "border-color", Context.PHONE).value()).isEqualTo("var(--accent)");
+        assertThat(css.winner(signIn, "color", Context.PHONE).value()).isEqualTo("var(--accent-text)");
+        assertThat(css.winner(plus(bar, List.of("a.lp-btn.lp-btn--primary")), "display", Context.PHONE).value())
+                .as("the other door is the full button of the opening").isEqualTo("none");
+    }
+
+    /** Luca, 08/11: «l'ideale è che ogni sezione che racconta delle informazioni sia su una schermata a parte». */
+    @Test
+    @DisplayName("on a phone each section that tells something has a screen of its own, the short ones two thirds")
+    void aSectionHasAScreenOfItsOwn() throws IOException {
+        Cascade css = Cascade.of(SHEET);
+        assertThat(css.winner(Cascade.chain("html", "body.lp", "main", "section.lp-section"), "min-height", Context.PHONE).value())
+                .isEqualTo("100svh");
+        assertThat(css.winner(Cascade.chain("html", "body.lp", "main", "section.lp-section.lp-section--short"), "min-height",
+                Context.PHONE).value()).isEqualTo("66svh");
+        java.util.regex.Matcher sections = java.util.regex.Pattern.compile("<section class=\"lp-section( lp-section--short)?(?: lp-last)?\" id=\"([\\w-]+)\">")
+                .matcher(read(PAGE));
+        Map<String, Boolean> isShort = new java.util.LinkedHashMap<>();
+        while (sections.find()) {
+            isShort.put(sections.group(2), sections.group(1) != null);
+        }
+        assertThat(isShort).as("why, what it does, for whom, how to start, where it stops, what it costs, the doubts, the way in; the app last")
+                .containsExactly(Map.entry("perche", false), Map.entry("prodotto", false), Map.entry("sport", false), Map.entry("come-funziona", false),
+                        Map.entry("limiti", false), Map.entry("piani", false), Map.entry("domande", false), Map.entry("accedi", false), Map.entry("app", true));
+    }
+
     /**
      * It is not the application's shell.
      *
@@ -129,11 +169,8 @@ class LandingPageTest {
      * <p>The sheet reads the product's tokens, so the day the accent changes the vetrina changes
      * with it. A hex code here is a second brand that drifts from the first one silently.
      *
-     * <p>The exception is the background around the screenshots inside the phone: they are pictures of
-     * the app, and the frame around them has to stay the pictures' background on the day the app's
-     * background moves - a token that moves around a picture that does not would draw a border round
-     * every screen. So it is written once, as two tokens, and every other literal colour is a black
-     * shadow.
+     * <p>The exception is a black shadow. Until 27/12 the background around the screenshots was a second one: the pieces of the
+     * app are cut out now, with nothing behind them, and the page shows through.
      */
     @Test
     @DisplayName("the stylesheet takes its colours from the product's tokens")
@@ -141,21 +178,20 @@ class LandingPageTest {
         String sheet = read(SHEET);
 
         assertThat(sheet).contains("var(--accent)").contains("var(--ink)").contains("var(--mut)");
-        // Not one hex code. The surfaces this page needs and the application does not - the band that
-        // sinks below the page, the chassis of the phone - are mixed from the real colours rather than
-        // picked by eye, so they follow them if they ever move.
+        // Not one hex code. The chassis of the phone, which the application does not have, is mixed from the real colours
+        // rather than picked by eye, so it follows them if they ever move.
         assertThat(sheet)
                 .as("every colour comes from app.css, directly or mixed from it")
                 .doesNotContainPattern("#[0-9a-fA-F]{3,8}\\b");
-        assertThat(sheet).contains("--lp-fondo: color-mix").contains("--lp-scocca: color-mix");
+        assertThat(sheet).contains("--lp-scocca: color-mix");
 
         java.util.regex.Matcher literal = java.util.regex.Pattern
                 .compile("(?m)^.*\\brgba?\\(.*$")
                 .matcher(sheet.replaceAll("(?s)/\\*.*?\\*/", ""));
         while (literal.find()) {
             assertThat(literal.group())
-                    .as("a literal colour is the screenshots' background or a black shadow, nothing else")
-                    .matches("\\s*--lp-schermo(-barra)?: rgb\\(.*|.*rgba\\(0, 0, 0, .*");
+                    .as("a literal colour is a black shadow, nothing else")
+                    .matches(".*rgba\\(0, 0, 0, .*");
         }
     }
 
@@ -222,80 +258,219 @@ class LandingPageTest {
     }
 
     /**
-     * The phone moves with a script of our own, and the page is whole without it.
+     * The opening answers with our own script, and the page is whole without it.
      *
-     * <p>Until 08/11 the phone in the hero was a drawing animated by the stylesheet alone, and this test
-     * kept every script off the page. The new landing has the real app inside a real-looking phone:
-     * twelve screens, which a finger on the screen swipes while a finger outside scrolls the page (Luca,
-     * 08/11). That needs a script, and what keeps the old promise is where the script stops.
+     * <p>From 08/11 to 27/12 the opening was a phone with twelve screenshots to swipe, and before that a drawing the sheet moved.
+     * Now it is the card of the home, which answers two questions (Luca, 27/12: <i>«Fai tutto ora»</i>). What keeps the old promise
+     * is where the script stops.
      *
-     * <p><b>Our file, deferred.</b> {@code script-src 'self'}: no library, no CDN, nothing inline - one
-     * file under /js, which waits for the page to be drawn.
+     * <p><b>Our files, deferred.</b> {@code script-src 'self'}: no library, no CDN, nothing inline - landing.js, and the light
+     * under the dots of the ring that the home has too.
      *
-     * <p><b>Without it, nothing is half-done.</b> The resting state is in the stylesheet: the phone
-     * tilted, on the home screen, and a screen that does not scroll - with the note saying "swipe the
-     * screen" hidden, because without the script it would be a lie. Asked of the cascade, with and
-     * without the class the script puts on {@code <html>}, rather than looked for in the source.
+     * <p><b>Without it, nothing is half-done.</b> The card stands on its first answer, and the questions are not on the page:
+     * a button that answers nothing would be a lie. Asked of the cascade, with and without the class the script puts on
+     * {@code <html>}, rather than looked for in the source.
      */
     @Test
-    @DisplayName("the phone moves with our own deferred script, and the page is whole without it")
-    void theFilmIsOurOwnScriptAndThePageStandsWithoutIt() throws IOException {
+    @DisplayName("the opening answers with our own deferred script, and without it the questions are not asked")
+    void theOpeningIsOurOwnScriptAndThePageStandsWithoutIt() throws IOException {
         String page = read(PAGE);
-        String script = read(Path.of("src/main/resources/static/js/landing.js"));
-
-        assertThat(page).as("no library was pulled in for it").doesNotContain("three");
         java.util.regex.Matcher tags = java.util.regex.Pattern.compile("<script\\b[^>]*>").matcher(page);
-        java.util.List<String> scripts = new java.util.ArrayList<>();
+        List<String> scripts = new java.util.ArrayList<>();
         while (tags.find()) {
             scripts.add(tags.group());
         }
         assertThat(scripts)
-                .as("one script, our own file, after the page is drawn")
-                .containsExactly("<script th:src=\"@{/js/landing.js}\" defer>");
-
-        assertThat(script.indexOf("prefers-reduced-motion: reduce"))
-                .as("whoever asked for less movement gets the page that needs no script")
-                .isBetween(0, script.indexOf("classList.add('lp-js')"));
+                .as("our own files, after the page is drawn")
+                .containsExactly("<script th:src=\"@{/js/dot-field.js}\" defer>", "<script th:src=\"@{/js/landing.js}\" defer>");
 
         Cascade css = Cascade.of(SHEET);
-        List<El> without = Cascade.chain("html", "body.lp", "main", "section.lp-hero", "div.lp-film",
-                "div.lp-film__pin", "div.lp-film__stage");
-        List<El> with = Cascade.chain("html.lp-js", "body.lp", "main", "section.lp-hero", "div.lp-film",
-                "div.lp-film__pin", "div.lp-film__stage");
-        List<String> view = List.of("div.lp-film__tilt", "div.lp-device", "div.lp-device__screen", "div.lp-device__view");
-
-        assertThat(css.winner(plus(without, view), "overflow-y", Context.PHONE_WITHOUT_SCRIPT))
-                .as("without the script the screen does not scroll: it shows the home and stays there")
-                .isNull();
-        assertThat(css.winner(plus(without, view), "overflow", Context.PHONE_WITHOUT_SCRIPT).value())
-                .isEqualTo("clip");
-        assertThat(css.winner(plus(with, view), "overflow-y", Context.PHONE).value()).isEqualTo("auto");
-
-        List<String> note = List.of("p.lp-film__note");
-        assertThat(css.winner(plus(without, note), "display", Context.PHONE_WITHOUT_SCRIPT).value())
-                .as("\"swipe the screen\" is not said where the screen cannot be swiped")
-                .isEqualTo("none");
-        assertThat(css.winner(plus(with, note), "display", Context.PHONE).value()).isEqualTo("block");
-        // E l'invito sopra al telefono, «scorri il telefono per un'anteprima», nemmeno: restava acceso senza lo script e con
-        // il movimento ridotto, sopra a uno schermo fermo sulla home (revisione del 09/11).
-        List<El> pinWithout = Cascade.chain("html", "body.lp", "main", "section.lp-hero", "div.lp-film", "div.lp-film__pin");
-        List<El> pinWith = Cascade.chain("html.lp-js", "body.lp", "main", "section.lp-hero", "div.lp-film", "div.lp-film__pin");
-        List<String> hint = List.of("p.lp-film__hint");
-        for (Context where : List.of(Context.PHONE_WITHOUT_SCRIPT, new Context(1280, false, true))) {
-            assertThat(css.winner(plus(pinWithout, hint), "display", where).value())
-                    .as("\"swipe the phone\" is not said where the phone cannot be swiped (%s)", where)
-                    .isEqualTo("none");
+        for (String asked : List.of("p.lp-try__hint", "div.lp-try__row")) {
+            List<String> ask = List.of("body.lp", "main", "section.lp-hero", "div.lp-wrap.lp-try", "div.lp-try__ask", asked);
+            for (Context where : List.of(Context.PHONE_WITHOUT_SCRIPT, new Context(1280, false, false))) {
+                assertThat(css.winner(plus(Cascade.chain("html"), ask), "display", where).value())
+                        .as("%s is not asked where nothing answers (%s)", asked, where).isEqualTo("none");
+            }
+            Cascade.Winner here = css.winner(plus(Cascade.chain("html.lp-js"), ask), "display", Context.PHONE);
+            assertThat(here == null ? "block" : here.value()).as("%s is asked where something answers", asked).isNotEqualTo("none");
         }
-        assertThat(css.winner(plus(pinWith, hint), "display", Context.PHONE).value()).isEqualTo("block");
 
-        assertThat(css.winner(plus(without, List.of("div.lp-film__tilt", "div.lp-device")), "transform",
-                Context.PHONE_WITHOUT_SCRIPT).value())
-                .as("at rest the phone is tilted, the picture the page opens on")
-                .startsWith("rotateY(");
-        int screens = page.indexOf("class=\"lp-device__view\"");
-        assertThat(page.substring(screens, page.indexOf("<img", screens) + 80))
-                .as("and the screen it rests on is the home")
-                .contains("film-home.webp");
+        String script = read(Path.of("src/main/resources/static/js/landing.js"));
+        assertThat(script)
+                .as("whoever asked for less movement gets the answers at once, and nothing comes in from the side")
+                .contains("if (calm.matches) { paint(score); return; }")
+                .contains("if (calm.matches) { write(); return; }")
+                .contains("if (!calm.matches) { bringThemIn(); }");
+    }
+
+    /**
+     * Whoever does not touch the card must see it answer all the same (Luca, 27/12: <i>«Metti delle animazioni fisse automatiche
+     * così se utente non tocca capisce e vede comunque»</i>). It plays only where movement is welcome and while it is on the
+     * screen, in silence for a screen reader. The first touch stops it for good: a choice that changes under the finger is not a
+     * choice, and what moves by itself needs a way to be stopped (WCAG 2.2.2).
+     */
+    @Test
+    @DisplayName("the card plays by itself until the first touch, and never where less movement was asked")
+    void theCardPlaysUntilSomebodyTouches() throws IOException {
+        String script = read(Path.of("src/main/resources/static/js/landing.js")).replaceAll("\\s+", " ");
+        assertThat(script)
+                .contains("var stopPlaying = calm.matches || !window.IntersectionObserver ? function () {} : playAlone();")
+                .as("only while the card is on the screen, and the page in front")
+                .contains("if (inSight && !document.hidden) { timer = setTimeout(turn, STEP); }")
+                .contains("says.setAttribute('aria-live', 'off'); button.classList.add('is-tapped'); choose(button);")
+                .as("a touch stops it before it answers")
+                .contains("stopPlaying(); choose(button);")
+                .as("nothing is left that could start it again, and the answers are read out loud")
+                .contains("return function () { inSight = false; watch.disconnect(); clearTimeout(timer); says.removeAttribute('aria-live'); };")
+                .as("the beat of the button ends first, and must not take the mark of the finger with it")
+                .contains("if (event.animationName === 'lp-tap') { event.target.classList.remove('is-tapped'); }");
+        Cascade.Winner mark = Cascade.of(SHEET).winner(plus(Cascade.chain("html.lp-js"), List.of("body.lp", "main", "section.lp-hero",
+                "div.lp-wrap.lp-try", "div.lp-try__ask", "div.lp-try__row", "div", "button.is-tapped")), "animation", Context.PHONE, "::after");
+        assertThat(mark).as("the mark of the finger is drawn").isNotNull();
+        assertThat(mark.value()).startsWith("lp-tap ");
+    }
+
+    /**
+     * The nine answers are in the page the server sends, in the visitor's language, and the card stands on the first one: the
+     * script reads them from there and knows no rule. They are counted in {@code LandingTryoutTest}.
+     */
+    @Test
+    @DisplayName("the page carries the nine answers, in both languages, and opens on the first")
+    void theCardCarriesItsAnswers() {
+        for (Locale locale : List.of(Locale.ITALIAN, Locale.ENGLISH)) {
+            String page = TemplatePages.view("landing", Map.of("card", LandingTryout.card()), locale);
+            assertThat(page).as("every word is there").doesNotContain("??");
+
+            String box = TemplatePages.element(page, "class=\"lp-wrap lp-try\"");
+            assertThat(box.split("<li ", -1)).as("an answer for each night and calves").hasSize(10);
+            assertThat(box.split("aria-pressed=\"true\"", -1)).as("one night and one state of the calves are chosen").hasSize(3);
+            assertThat(box.split("aria-pressed=\"false\"", -1)).hasSize(5);
+
+            LandingTry.Answer first = LandingTryout.card().first();
+            java.util.regex.Matcher line = java.util.regex.Pattern.compile(
+                    "<li data-night=\"FULL\" data-calves=\"FINE\" data-score=\"(\\d+)\" data-band=\"(\\w+)\" data-rest=\"false\"\\s+"
+                            + "data-state=\"([^\"]+)\"\\s+data-session=\"([^\"]+)\"\\s+data-minutes=\"([^\"]+)\"\\s+data-says=\"([^\"]+)\"")
+                    .matcher(box);
+            assertThat(line.find()).as("the first answer, with all it says").isTrue();
+            assertThat(line.group(1)).isEqualTo(String.valueOf(first.score()));
+            assertThat(line.group(2)).isEqualTo(first.band());
+            assertThat(box)
+                    .contains("<b data-countup>" + first.score() + "</b>")
+                    .contains("<p class=\"gauge-state is-" + first.band() + "\">")
+                    .contains("<b>" + line.group(3) + "</b>")
+                    .contains("<b>" + line.group(4) + "</b>")
+                    .contains("<small>" + line.group(5) + "</small>")
+                    .contains("<span>" + line.group(6) + "</span>");
+        }
+    }
+
+    /**
+     * A landing tells a story and leaves the way in along it. On 27/12 the page was seven pictures of the app in two columns, with a
+     * button at the top and one at the end: <i>«Non è una landing ma solo una serie di schermate, mancano cta, mancano spiegazioni»</i>.
+     */
+    @Test
+    @DisplayName("the invitation to sign up is at the end of each step of the story, and each moment of the day has its words")
+    void theWayInIsAlongTheStory() throws IOException {
+        String page = read(PAGE).replaceAll("(?s)<!--.*?-->", "");
+        for (String id : List.of("inizio", "perche", "prodotto", "come-funziona", "piani", "accedi")) {
+            int from = page.indexOf("id=\"" + id + "\"");
+            assertThat(page.substring(from, page.indexOf("</section>", from))).as(id).contains("th:href=\"@{/register}\"");
+        }
+        for (String moment : page.substring(page.indexOf("id=\"prodotto\""), page.indexOf("id=\"sport\"")).split("<article class=\"lp-moment\">", -1)) {
+            if (moment.contains("lp-scene__app")) {
+                assertThat(moment).as("the hour, what happens, what Myono does about it, and only then the piece of the app")
+                        .containsPattern("(?s)\\.when}.*\\.title}.*\\.text}.*lp-scene__photo.*lp-scene__app");
+            }
+        }
+    }
+
+    /** Swimming left the app on 12/12 and the landing went on naming it, with «seven sports», until 27/12. */
+    @Test
+    @DisplayName("the sports of the page are the ones an athlete can choose, in both languages, and no other is named")
+    void theSportsAreTheOnesOfTheApp() throws IOException {
+        for (Locale locale : List.of(Locale.ITALIAN, Locale.ENGLISH)) {
+            String page = TemplatePages.view("landing", Map.of("card", LandingTryout.card()), locale);
+            List<String> named = new java.util.ArrayList<>();
+            java.util.regex.Matcher tile = java.util.regex.Pattern.compile("(?s)<li class=\"lp-sport\">\\s*<img [^>]*>\\s*<span>([^<]+)</span>").matcher(page);
+            while (tile.find()) {
+                named.add(tile.group(1));
+            }
+            java.util.Properties words = new java.util.Properties();
+            try (java.io.Reader bundle = Files.newBufferedReader(Path.of("src/main/resources",
+                    locale == Locale.ITALIAN ? "messages_it.properties" : "messages.properties"))) {
+                words.load(bundle);
+            }
+            assertThat(named).containsExactlyInAnyOrderElementsOf(SportType.declarable().stream()
+                    .map(sport -> words.getProperty("sport." + sport.name().toLowerCase(Locale.ROOT))).toList());
+            assertThat(words.stringPropertyNames().stream().filter(key -> key.startsWith("landing.")).map(words::getProperty))
+                    .noneMatch(line -> line.toLowerCase(Locale.ROOT).matches("(?s).*\\b(nuoto|bici|ciclismo|swim\\w*|cycling|bike)\\b.*"));
+        }
+    }
+
+    /** Whoever signs up does not come in at once: the account is switched on by hand, and the page says it before they try. */
+    @Test
+    @DisplayName("the page says that Myono is in closed beta, beside the steps and among the questions")
+    void theClosedBetaIsSaid() {
+        for (Map.Entry<Locale, String> said : Map.of(Locale.ITALIAN, "beta chiusa", Locale.ENGLISH, "closed beta").entrySet()) {
+            String page = TemplatePages.view("landing", Map.of("card", LandingTryout.card()), said.getKey());
+            assertThat(TemplatePages.element(page, "class=\"lp-wrap lp-start\"")).contains(said.getValue());
+            assertThat(TemplatePages.element(page, "class=\"lp-questions\"")).contains(said.getValue());
+        }
+    }
+
+    /**
+     * On a phone the button stays at hand between one invitation and the next, and two are never seen together (Luca, 08/11: <i>«Ora la
+     * cta è ripetuta troppe volte»</i>): the script shows it only while no other is on the screen, so without the script it is not there.
+     */
+    @Test
+    @DisplayName("the button at the foot is on phones only, with the script, and waits until no other is on the screen")
+    void theDoorAtHandIsOneAtATime() throws IOException {
+        Cascade css = Cascade.of(SHEET);
+        List<String> bar = List.of("body.lp", "div.lp-bar");
+        List<El> withScript = plus(Cascade.chain("html.lp-js"), bar);
+        assertThat(css.winner(withScript, "display", Context.PHONE).value()).isEqualTo("flex");
+        assertThat(css.winner(withScript, "visibility", Context.PHONE).value()).isEqualTo("hidden");
+        assertThat(css.winner(plus(Cascade.chain("html.lp-js"), List.of("body.lp", "div.lp-bar.is-here")), "visibility", Context.PHONE).value())
+                .isEqualTo("visible");
+        assertThat(css.winner(withScript, "display", new Context(1280, false, false)).value()).as("a computer has it in the bar").isEqualTo("none");
+        assertThat(css.winner(plus(Cascade.chain("html"), bar), "display", Context.PHONE_WITHOUT_SCRIPT).value()).isEqualTo("none");
+        assertThat(read(Path.of("src/main/resources/static/js/landing.js")))
+                .contains("door.classList.toggle('is-here', !onScreen.size);")
+                .contains("querySelectorAll('.lp-try, main .btn, .lp-install, .lp-footer')");
+    }
+
+    /**
+     * The pieces of the app are real, and none is left over. The page of November went on showing screens the app no longer had,
+     * and the seventeen files of the old phone would have stayed in the folder with nobody asking for them.
+     */
+    @Test
+    @DisplayName("every picture of the page is in its folder with its size and its words, and the folder holds no other")
+    void thePicturesAreTheOnesOfThePage() throws IOException {
+        java.util.regex.Matcher pictures = java.util.regex.Pattern.compile(
+                "<img (?:class=\"[\\w-]+\" )?th:src=\"@\\{/img/landing/([\\w.-]+)}\" width=\"(\\d+)\" height=\"(\\d+)\" loading=\"lazy\" decoding=\"async\"\\s+"
+                        + "(?:th:alt=\"#\\{landing\\.(?:day\\.\\w+|how)\\.alt}\" )?alt=\"\"").matcher(read(PAGE));
+        List<String> named = new java.util.ArrayList<>();
+        while (pictures.find()) {
+            named.add(pictures.group(1));
+        }
+        assertThat(read(PAGE).split("/img/landing/", -1)).as("no picture escapes the pattern").hasSize(named.size() + 1);
+        try (java.util.stream.Stream<Path> files = Files.list(Path.of("src/main/resources/static/img/landing"))) {
+            assertThat(files.map(file -> file.getFileName().toString())).containsExactlyInAnyOrderElementsOf(named);
+        }
+    }
+
+    /**
+     * The site is in the style the app opens in. The pages of the law are read from here, and until 27/12 they had no style of
+     * their own: beside a landing in Vetro they would have looked like another site.
+     */
+    @Test
+    @DisplayName("the landing and the pages of the law are in Vetro, the style a new athlete finds")
+    void theSiteIsInTheStyleOfTheApp() throws IOException {
+        String vetro = "data-style=\"" + LookStyle.DEFAULT.id() + "\"";
+        assertThat(read(PAGE)).contains(vetro);
+        for (String page : List.of("privacy-policy-it", "privacy-policy-en", "terms-it", "terms-en")) {
+            assertThat(read(Path.of("src/main/resources/templates/legal", page + ".html"))).as(page).contains(vetro);
+        }
     }
 
     private static List<El> plus(List<El> chain, List<String> more) {
@@ -309,37 +484,21 @@ class LandingPageTest {
     /**
      * The rest of the landing moves too, and none of it costs a request.
      *
-     * <p>What is worth guarding is where each one is allowed to appear. The big mark of the hero enters
-     * once and then stays still, and the one in the bar does not move at all (09/11): a logo moving in a
-     * fixed bar is movement that goes along with the whole page and says nothing. The scroll-driven reveals have to stay inside {@code @supports}, because
-     * Safari does not have that timeline yet and the rule that hides a block must never reach a browser
+     * <p>What is worth guarding is where each one is allowed to appear. The mark in the bar does not move (09/11): a logo moving is
+     * movement that goes along with the whole page and says nothing. The scroll-driven reveals have to stay inside
+     * {@code @supports}, because Safari does not have that timeline yet and the rule that hides a block must never reach a browser
      * that cannot bring it back. And the paid plan is enlarged only where the cards sit side by side:
      * on a phone they stack, and a card wider than its column leaves the page instead of standing out.
-     *
-     * <p>The scanning blade that crossed the two sign-up buttons left with the landing of 08/11: the
-     * approved mock had it switched off, and the movement on the first screen is the phone now.
      */
     @Test
-    @DisplayName("the mark enters once, the reveals are guarded, the paid plan leads")
+    @DisplayName("the mark stands still, the reveals are guarded, the paid plan leads")
     void theLandingMovesWhereItShould() throws IOException {
-        String page = read(PAGE);
         String sheet = read(SHEET);
 
-        assertThat(page).doesNotContain("lp-btn--scan");
-        assertThat(sheet).doesNotContain("lp-btn--scan").doesNotContain("lp-scanner");
-
-        // Il marchio grande dell'apertura entra una volta e si ferma; quello della barra non si muove (Luca, 09/11:
-        // «Questo non animarlo»). Chiesto alla cascata, sul marchio della barra e su quello dell'apertura.
+        // Il marchio della barra non si muove (Luca, 09/11: «Questo non animarlo»). Chiesto alla cascata.
         Cascade css = Cascade.of(SHEET);
         List<El> bar = Cascade.chain("html", "body.lp", "header.lp-nav", "div.lp-nav__inner", "a.lp-logo", "span.logo-mark");
         assertThat(css.winner(bar, "animation", Context.PHONE)).as("il marchio della barra sta fermo").isNull();
-        List<El> hero = Cascade.chain("html", "body.lp", "main", "section.lp-hero", "div.lp-film", "div.lp-film__pin",
-                "div.lp-film__copy", "h1.lp-hero__brand", "span.logo-mark");
-        assertThat(css.winner(hero, "animation", Context.PHONE).value())
-                .as("quello dell'apertura entra una volta e si ferma")
-                .contains("lp-entra")
-                .contains("both")
-                .doesNotContain("infinite");
 
         // Le comparse legate allo scorrimento vivono dentro @supports: dove il browser non le sa
         // fare, la regola non si applica e i blocchi restano visibili.
@@ -351,7 +510,7 @@ class LandingPageTest {
 
         assertThat(sheet)
                 .as("the paid plan is only enlarged where the cards are side by side")
-                .contains("@media (min-width: 720px) {\n  .lp-plan--featured { transform: scale(1.045);");
+                .contains("@media (min-width: 720px) {\n  .lp-plan--featured { transform: scale(1.045); }");
     }
 
     /**
@@ -371,7 +530,7 @@ class LandingPageTest {
      *
      * <p>The two are one rule: <b>clip, never hidden</b>. It ends up in the same picture and does
      * not create a scroll container, so no reveal is caught. Since 08/11 not one box in the sheet hides
-     * its overflow: the phone's screen clips too, and scrolls only when the script makes it.
+     * its overflow.
      *
      * <p>The travel has been forty-two pixels ("si leggono come un assestamento"), almost the full width
      * ("ora è troppo accentuato"), a third of the screen, and since the landing of 08/11 it is the
@@ -393,12 +552,11 @@ class LandingPageTest {
                 .as("and the script reads the same value instead of writing its own")
                 .contains("getPropertyValue('--lp-arrivo')");
 
-        // Titoli e striscia sotto l'apertura restano fermi: si vedono senza scorrere, e un titolo che
-        // arriva insieme a cio' che introduce fa partire due movimenti nello stesso istante.
-        assertThat(script).contains("querySelectorAll('.lp-cards, .lp-steps, .lp-facts')");
+        // I titoli restano fermi: un titolo che arriva insieme a cio' che introduce fa partire due movimenti nello stesso istante.
+        assertThat(script).contains("querySelectorAll('.lp-scene__app, .lp-sports, .lp-steps, .lp-limits, .lp-cards')");
         assertThat(code)
-                .as("only whole rows of cards wait to be scrolled to, never headings or the strip")
-                .doesNotContainPattern("\\.lp-(head|pillars?|eyebrow)\\b[^{]*\\{[^}]*animation-timeline");
+                .as("only whole pieces wait to be scrolled to, never headings")
+                .doesNotContainPattern("\\.lp-head\\b[^{]*\\{[^}]*animation-timeline");
 
         assertThat(sheet)
                 .as("clipped on <main>: on <body> the overflow propagates to the viewport and one "
@@ -411,7 +569,7 @@ class LandingPageTest {
 
         int eroe = sheet.indexOf(".lp-hero {");
         assertThat(sheet.substring(eroe, sheet.indexOf("\n}", eroe)))
-                .as("the hero holds the tilted phone in without capturing the strip of words below it")
+                .as("the opening clips what it holds without capturing what is inside")
                 .contains("overflow: clip;");
     }
 }

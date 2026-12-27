@@ -8,7 +8,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -25,9 +24,8 @@ import org.junit.jupiter.api.Test;
  * velo dell'accento dall'angolo in alto a sinistra sulla faccia: tolta il 28/10 con gli aloni e rimessa il 29/10 (Luca:
  * <i>«Le luci delle card e le ombre rimettile come erano»</i>). E' un fondo, non un'ombra, e questa prova non la guarda.
  *
- * <p>Due eccezioni (the orange halo of a macro ring over its target, the third from 01/12, went on 24/12: «Togli alone neon ai
- * cerchi macro»). L'alone neon dei bottoni della vetrina (Luca, 08/11: <i>«Cta grassettate con alone neon»</i>), che va solo
- * in landing.css, scritto qui sotto strato per strato: un alone che non c'e' piu' esce anche dall'elenco. E Galassia (13/11), il
+ * <p>One exception (the orange halo of a macro ring over its target went on 24/12, the neon of the landing's buttons on 27/12:
+ * they are the full buttons of the app now). Galassia (13/11), il
  * secondo stile che l'atleta sceglie: le regole il cui selettore nomina Galassia in ogni sua parte ({@code data-style="galassia"},
  * o il pallino {@code style-dot-galassia} del selettore) stanno fuori dalla guardia, e dal 15/12 anche quelle di Bento, che è
  * il Galassia dei mock ({@code data-style="bento"}); una regola che ne nomina anche un'altra no, e
@@ -47,13 +45,6 @@ class NoGlowTest {
             Path.of("src/main/resources/static/css/live.css"),
             Path.of("src/main/resources/static/css/year-recap.css"));
 
-    /** L'alone neon dei bottoni della vetrina, strato per strato: il pieno e quello con il bordo nell'accento. */
-    private static final Path LANDING = Path.of("src/main/resources/static/css/landing.css");
-    private static final Set<String> NEON = Set.of(
-            "box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 90%, transparent)",
-            "box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 60%, transparent)",
-            "box-shadow: 0 0 44px color-mix(in srgb, var(--accent) 30%, transparent)");
-
     private static final Pattern SHADOW = Pattern.compile(
             "(box-shadow|text-shadow|filter|--[a-z0-9-]+)\\s*:\\s*([^;{}]*)");
     private static final Pattern LENGTH = Pattern.compile("(?:^|\\s)(-?[\\d.]+)(?:px)?(?=\\s|$)");
@@ -64,10 +55,6 @@ class NoGlowTest {
         for (Path sheet : SHEETS) {
             String css = withoutGalassia(Files.readString(sheet, StandardCharsets.UTF_8).replaceAll("(?s)/\\*.*?\\*/", ""));
             List<String> found = glows(css);
-            if (sheet.equals(LANDING)) {
-                assertThat(found).as("l'alone neon dei bottoni della vetrina c'e' ancora, strato per strato").containsAll(NEON);
-                found.removeAll(NEON);
-            }
             assertThat(found).as(sheet + ": un alone e' un'ombra colorata e sfocata").isEmpty();
         }
     }

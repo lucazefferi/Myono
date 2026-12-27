@@ -9,10 +9,12 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.ui.ExtendedModelMap;
 
 import app.myono.model.Role;
 import app.myono.security.CurrentUser;
 import app.myono.security.CurrentUserProvider;
+import app.myono.service.LandingTryout;
 
 /**
  * Who "/" is for.
@@ -35,7 +37,9 @@ class LandingControllerTest {
     void anonymousSeesTheLanding() {
         when(users.find()).thenReturn(Optional.empty());
 
-        assertThat(controller.landing()).isEqualTo("landing");
+        ExtendedModelMap page = new ExtendedModelMap();
+        assertThat(controller.landing(page)).isEqualTo("landing");
+        assertThat(page.getAttribute("card")).as("the card one can try").isSameAs(LandingTryout.card());
     }
 
     /** Including a remembered device, which is authenticated without anybody typing a password. */
@@ -45,6 +49,6 @@ class LandingControllerTest {
         when(users.find()).thenReturn(Optional.of(
                 new CurrentUser(UUID.randomUUID(), "athlete@myono.app", "Athlete", Role.USER)));
 
-        assertThat(controller.landing()).isEqualTo("redirect:/dashboard");
+        assertThat(controller.landing(new ExtendedModelMap())).isEqualTo("redirect:/dashboard");
     }
 }

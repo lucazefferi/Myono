@@ -333,7 +333,7 @@ un foglio con la frase intera e «Va bene», e la carta `#gambe-pesanti` si dise
 passa da quel foglio, non da una carta in fondo alla Home (`TheHeavyLegsNoticeIsOnTheHomeTest`). Un pezzo che esiste nei due stili si scrive con
 `'galassia' == style`, e si guarda in tutti e due (`VetroTest`, `TheVetroHomeTest`).
 Galassia è un blocco solo in fondo ad `app.css`, sotto `:root[data-style="galassia"]`, ed è l'unico posto dove un alone c'è
-(`NoGlowTest` guarda tutto il resto), con un'eccezione scritta lì: la vetrina. L'alone arancione degli anelli dei macro oltre
+(`NoGlowTest` guarda tutto il resto, la landing compresa dal 27/12). L'alone arancione degli anelli dei macro oltre
 l'obiettivo (01/12) è uscito il 24/12 con ogni alone degli anelli (Luca: *«Togli alone neon ai cerchi macro»*): oltre l'obiettivo
 parlano i numeri arancioni. Un alone è fermo, mai su qualcosa che si ridisegna a ogni fotogramma.
 **In Vetro una tessera dentro una carta è vetro scuro** (`--glass-tile`, 24/12, Luca: *«falle di vetro scuro anziché chiaro»*), e una

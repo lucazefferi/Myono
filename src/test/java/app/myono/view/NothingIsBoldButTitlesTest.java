@@ -63,11 +63,14 @@ class NothingIsBoldButTitlesTest {
             "strong.coach-head",
             // Il titolo grande della carta del piano appena nato e quello dei giorni di questa settimana (04/11, mock B).
             ".plan-adapts .plan-adapts-h", ".plan-adapts .plan-adapts-sub",
-            // La vetrina dell'08/11: l'invito sopra il telefono, che fa da titolo alle schermate, e il nome di ogni schermata
-            // (Luca, 08/11: «I titoli delle slide in grassetto»).
-            ".lp-film__hint", ".lp-slide__tag",
+            // The answer one has chosen in the opening of the landing (27/12, the approved mock): the word of a button.
+            ".lp-try__row button[aria-pressed=\"true\"]",
             // E il nastro sopra i piani, un avviso importante (Luca, 08/11: «GRATIS DURANTE LA BETA»).
             ".lp-plans .lp-plans__beta",
+            // The titles of the rows, of the sports and of the questions of the landing (27/12): what one reads first, and small text under it.
+            ".lp-versus tbody th",
+            ".lp-sport span",
+            ".lp-question summary",
             // E i bottoni della vetrina, le chiamate all'azione (Luca, 08/11: «Cta grassettate con alone neon»): l'eccezione
             // ai bottoni pieni senza grassetto del 31/10, solo sulla vetrina.
             ".lp-btn",

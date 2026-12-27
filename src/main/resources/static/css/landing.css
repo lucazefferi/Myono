@@ -1,792 +1,416 @@
 /*
- * Myono — la vetrina pubblica.
+ * Myono, the public pages: the landing and the legal notices.
  *
- * Solo l'impaginazione della pagina larga: i colori, i caratteri, il marchio e lo sfondo disegnato
- * arrivano da app.css, che questa pagina carica per primo. Qui non c'e' nemmeno un colore scritto a
- * mano - se domani cambia l'accento del prodotto, cambia anche la vetrina. Le due eccezioni sono il
- * telefono, che e' un oggetto e non una superficie dell'app, e il fondo delle catture: tutte e due
- * hanno i loro token qui sotto, e il perche'.
+ * Only the layout of a wide page. Colours, type, glass, buttons and the card of the opening come from app.css, which these pages
+ * load first, in the Vetro style (<html data-style="galassia">). Nothing is coloured by hand here but the black of the shadows
+ * and of the phone: the day the product changes, this page changes with it.
  *
- * Ogni classe comincia per "lp-". L'applicazione e' un guscio stretto da telefono e questa e' una
- * pagina larga da desktop: le due impaginazioni non hanno niente in comune, e un prefisso e' cio'
- * che garantisce che nessuna regola scritta qui possa arrivare su una schermata dell'app.
+ * Every class starts with "lp-": the application is a narrow shell and this is a wide page, and the prefix is what keeps a rule
+ * written here off the screens of the app.
  */
 
-/* ---------- l'impianto ---------- */
+/* ---------- the page ---------- */
 
-/*
-  Le superfici che l'applicazione non ha, e che questa pagina si ricava.
-
-  La fascia che sprofonda sotto il fondo della pagina e' una mescola del fondo vero, cosi' resta
-  giusta anche il giorno in cui il fondo cambia.
-
-  La scocca del telefono (tre toni: la luce in alto, il corpo, l'ombra in basso) e' grigio scuro come
-  un telefono vero, con un filo dell'inchiostro dentro al nero: un oggetto non cambia colore con la
-  tavolozza, ma non per questo ha bisogno di un codice esadecimale.
-
-  Il fondo delle catture invece e' scritto, ed e' l'unico: le schermate dentro al telefono sono
-  fotografie dell'app, e il fondo attorno a loro deve restare quello delle foto anche il giorno in
-  cui il fondo dell'app cambia. Un token che si muove attorno a una foto che sta ferma disegna una
-  cornice attorno a ogni schermata.
-
-  --lp-arrivo e' la strada che fanno le carte entrando da destra: la leggono le comparse del foglio
-  qui sotto e lo script, che le muove quando c'e'. Un numero solo, in un posto solo.
-*/
+/* The chassis of the phone is dark grey with a thread of ink in it: an object, not a surface of the app.
+   --lp-arrivo is the road of the pieces that come in from the right: the sheet reads it and so does landing.js. */
 .lp {
-  --lp-fondo: color-mix(in srgb, black 40%, var(--bg));
   --lp-scocca: color-mix(in srgb, var(--ink) 9%, black);
   --lp-scocca-luce: color-mix(in srgb, var(--ink) 28%, black);
   --lp-scocca-ombra: color-mix(in srgb, var(--ink) 3%, black);
-  --lp-schermo: rgb(3 16 34);
-  --lp-schermo-barra: rgb(6 17 36);
   --lp-arrivo: 110px;
+  /* The two lights of the app, placed for a page as wide as a desk. */
+  --page-lights:
+    radial-gradient(120% 90% at 100% 0, color-mix(in srgb, var(--accent) 26%, transparent),
+                    color-mix(in srgb, var(--accent) 8%, transparent) 42%, transparent),
+    radial-gradient(70% 60% at 0 92%, color-mix(in srgb, var(--accent-2) 13%, transparent), transparent),
+    linear-gradient(var(--page), var(--page));
 }
 .lp-wrap {
+  box-sizing: border-box;
   width: 100%;
   max-width: 1120px;
   margin-inline: auto;
   padding-inline: 24px;
 }
+section[id], article[id] { scroll-margin-top: 24px; }
 
-/* Il salto delle ancore deve tenere conto della barra fissa, altrimenti il titolo della sezione
-   finisce sotto di essa. */
-section[id] { scroll-margin-top: 88px; }
-
-/*
-  La pagina non scorre di lato, mai.
-
-  I blocchi arrivano da oltre il bordo destro, e un elemento fuori dal bordo destro allarga il
-  documento: misurato prima, 474 pixel di larghezza su una finestra da 412, cioe' la pagina si
-  poteva trascinare di lato e tutto sembrava spostato a sinistra con una striscia vuota a destra.
-  "E' anche decentrata, non deve esserci quello spazio in piu' a destra."
-
-  Il taglio sta su <main> e non su <body>: sul body l'overflow si propaga alla finestra, e un asse
-  ritagliato con l'altro visibile la trasformerebbe in un contenitore che scorre - lo stesso guaio
-  dell'eroe qui sotto, ma su tutta la pagina. E clip invece di hidden per la stessa ragione.
-*/
+/* The page never scrolls sideways: a piece that waits beyond the right edge widens the document (474 points measured in a window
+   of 412). Clipped on <main> and not on <body>, whose overflow goes to the window and turns it into a scroll container. */
 .lp main { overflow-x: clip; }
-
-/*
-  Ogni sezione su uno schermo suo, con il suo contenuto al centro e aria sopra e sotto.
-
-  Luca, 08/11, guardando la landing nel codice: «ora e' troppo un susseguirsi di testo. Ogni sezione
-  differente e' attaccata alle altre [...] l'ideale e' che ogni sezione che racconta delle informazioni
-  sia su una schermata a parte». Quelle brevi (le analisi, l'invito finale) non riempiono uno schermo
-  intero - «le piu' piccole non devono per forza» - ma due terzi, e restano staccate dalle vicine.
-  Una sezione piu' lunga di uno schermo e' lunga quanto il suo contenuto, con la stessa aria.
-*/
-.lp-section {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 100vh;
-  min-height: 100svh;
-  padding: clamp(80px, 10vw, 128px) 0;
-}
-.lp-section > .lp-wrap { width: 100%; }
-.lp-section--breve { min-height: 64vh; min-height: 64svh; }
-/* Due fondi oltre a quello del corpo: uno appena sollevato, uno piu' profondo del nero della
-   pagina. E' il ritmo del riferimento - chiaro, grigio, scuro - riletto su un tema scuro. */
-.lp-section--soft { background: var(--surface-2); }
-.lp-section--dark {
-  background: var(--lp-fondo);
-  border-block: 1px solid var(--line-soft);
-}
-
-.lp-head { max-width: 760px; margin-bottom: 48px; }
-.lp-head--center { margin-inline: auto; text-align: center; }
-
-.lp-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
-  font-family: var(--cond);
-  font-size: 13px;
-  font-weight: 400;
-  letter-spacing: 2.4px;
-  text-transform: uppercase;
-  color: var(--accent-text);
-}
-/* Il trattino davanti all'occhiello: e' il segno che apre ogni sezione del prodotto. */
-.lp-eyebrow::before {
-  content: "";
-  width: 24px;
-  height: 3px;
-  border-radius: 3px;
-  background: var(--accent);
-}
 
 .lp h1,
 .lp h2 {
   font-family: var(--sans);
   font-weight: 500;
-  line-height: 1.06;
   letter-spacing: -.02em;
+  color: var(--ink);
   text-wrap: balance;
 }
-.lp h2 { font-size: clamp(28px, 4.2vw, 44px); }
-.lp h3 {
-  font-family: var(--sans);
+.lp h2 { font-size: clamp(34px, 5vw, 60px); line-height: 1.06; }
+.lp h3 { font-family: var(--sans); font-size: 18px; font-weight: 500; line-height: 24px; color: var(--ink); }
+.lp p { color: var(--mut); text-wrap: pretty; }
+
+/* The air is part of the page (Luca, 27/12: «le schermate sono tutte attaccate una all'altra senza aria»): between two sections there
+   is as much of it as half a phone. On a phone each section that tells something has a screen of its own, and the short ones two
+   thirds of it (Luca, 08/11: «l'ideale è che ogni sezione che racconta delle informazioni sia su una schermata a parte»). */
+.lp-section { display: flex; flex-direction: column; justify-content: center; min-height: 66svh; padding: clamp(104px, 12vw, 176px) 0; }
+.lp-head { max-width: 720px; margin-bottom: 64px; }
+.lp-lead { margin-top: 24px; max-width: 58ch; font-size: 20px; line-height: 30px; }
+.lp-fineprint { margin-top: 24px; max-width: 68ch; font-size: 14px; line-height: 20px; }
+
+/* ---------- the buttons ---------- */
+
+/* The full button of the app (.btn-primary), as wide as its words instead of its column. Until 27/12 these pages had buttons of
+   their own, in capitals and with a neon halo. */
+.btn.lp-go {
+  width: auto;
+  min-width: 264px;
+  min-height: 56px;
+  margin: 0;
+  padding: 8px 32px;
+  border-radius: 28px;
   font-size: 17px;
-  font-weight: 500;
-  line-height: 1.3;
-  color: var(--ink);
 }
-.lp p { color: var(--mut); }
-
-.lp-lead {
-  margin-top: 16px;
-  max-width: 62ch;
-  font-size: 17px;
-  color: var(--mut);
-}
-.lp-head--center .lp-lead { margin-inline: auto; }
-
-/* ---------- i bottoni ---------- */
-/*
-  In grassetto e con un alone neon (Luca, 08/11: «Cta grassettate con alone neon»): sono le due eccezioni della vetrina
-  alle regole dell'app - il grassetto solo ai titoli (31/10) e niente aloni (28/10) - e le due prove le nominano
-  (NothingIsBoldButTitlesTest, NoGlowTest). Il peso e' 500, il piu' pieno che Jost ha. L'alone e' dei bottoni pieni e di
-  quelli con il bordo nell'accento; «Scopri come funziona», il bordo grigio, resta senza: e' l'invito secondario, e con
-  la stessa luce gareggerebbe con «Crea un account».
-
-  Angoli smussati e non piu' pillole (Luca, 08/11: «tutti i bottoni cta e titoli nello schermo [...] abbiano angoli smussati
-  con stesso raggio delle card dell'app e non più pienamente tondi»): il raggio delle carte, --r. I bottoni piccoli della
-  barra e le pastiglie dei titoli nel telefono, alti poco piu' di 30 punti, prendono --r-sm: con 18 tornerebbero tondi, e
-  13 e' il raggio a cui si vedono le carte dentro lo schermo del telefono.
-*/
-/*
-  Non riusano .btn dell'applicazione di proposito: quello e' largo quanto la sua colonna, perche'
-  in un guscio da 520px i bottoni si impilano. Qui stanno in fila, quindi la larghezza e' quella
-  del testo. Tutto il resto - la pillola, il carattere condensato, il maiuscoletto spaziato - e' lo
-  stesso, cosi' i due bottoni sono riconoscibilmente gli stessi bottoni.
-*/
+/* A door that does not compete with it: a thread and nothing inside. */
 .lp-btn {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
   min-height: 44px;
-  padding: 16px 24px;
-  border: 1px solid transparent;
-  border-radius: var(--r);
-  font-family: var(--cond);
-  font-size: 15.5px;
+  padding: 8px 16px;
+  border: 1px solid var(--glass-rim);
+  border-radius: var(--r-button);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
   font-weight: 500;
-  letter-spacing: 2px;
-  text-transform: uppercase;
+  line-height: 20px;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: transform .18s ease, background .18s ease, border-color .18s ease, color .18s ease;
+  transition: border-color var(--motion-in) ease;
 }
-.lp-btn--primary {
-  background: var(--accent);
-  color: var(--on-accent);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 90%, transparent), 0 0 22px color-mix(in srgb, var(--accent) 60%, transparent),
-              0 0 44px color-mix(in srgb, var(--accent) 30%, transparent);
-}
-.lp-btn--ghost {
-  border-color: var(--line);
-  color: var(--ink);
-}
-.lp-btn--sm { min-height: 38px; padding: 8px 16px; border-radius: var(--r-sm); font-size: 14px; }
-.lp-btn--lg { padding: 16px 32px; font-size: 16.5px; }
-/* Mai sottolineati: «a:hover» di app.css (un elemento piu' una pseudo-classe) batte la sola classe, e sul telefono il
-   passaggio resta attaccato dopo il tocco - «Scopri come funziona» restava sottolineato (Luca, 08/11, dalla cattura). */
-.lp-btn:hover { text-decoration: none; }
-.lp-btn--primary:hover { transform: translateY(-2px); }
-.lp-btn--ghost:hover { border-color: var(--accent-line); color: var(--accent-text); }
-/* Il bordo nell'accento, senza alone: il bagliore e' solo dei bottoni pieni (Luca, 09/11). */
-.lp-btn--outline {
-  border: 1.5px solid var(--accent);
-  color: var(--accent-text);
-}
-.lp-btn--outline:hover { background: var(--accent-soft); }
-@media (prefers-reduced-motion: reduce) {
-  .lp-btn { transition: none; }
-  .lp-btn:hover { transform: none; }
-}
+.lp-btn:hover { border-color: var(--accent-line); text-decoration: none; }
+.lp-btn--primary { border-color: var(--accent); }
+/* An invitation inside the story: the button says what comes next right there, and a line under it what it costs. */
+.lp-invite { display: grid; justify-items: start; gap: 16px; margin-top: 64px; }
+.lp .lp-invite .lp-hero__note { max-width: 44ch; text-align: left; }
+.lp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 32px; }
+.lp-actions .lp-btn { min-height: 56px; padding-inline: 32px; border-radius: 28px; font-size: 17px; }
 
-/* ---------- la barra in alto ---------- */
+/* ---------- the bar on top ---------- */
 
-/* Piena, senza il vetro sfocato: sotto la barra passa il telefono che si raddrizza, e una sfocatura
-   da ricalcolare a ogni passo dello scorrimento faceva scattare la pagina sull'iPhone (video del 07/11). */
+/* Part of the page, and it goes away with it. */
 .lp-nav {
-  position: fixed;
-  inset: 0 0 auto 0;
+  position: relative;
   z-index: 90;
   padding: 16px 0;
-  background: var(--bg);
-  border-bottom: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--glass-rim);
 }
-.lp-nav__inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-}
-/* Il marchio nella barra e nel piede: quello dell'app (fragments/brand :: mark, la parola ritagliata al suo inchiostro). Alto
-   come la parola era nel file intero della landing dell'08/11 (22 punti con il margine del file, 17 di inchiostro). */
+.lp-nav__inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.lp-logo { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; }
 .lp-logo .logo-mark { height: 17px; }
-.lp-logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  text-decoration: none;
-}
-.lp-nav__links { display: flex; align-items: center; gap: 24px; }
+.lp-nav__links,
 .lp-nav__menu { display: flex; align-items: center; gap: 24px; }
-.lp-nav__links a {
-  font-size: 14.5px;
-  font-weight: 400;
-  color: var(--mut);
-  text-decoration: none;
-  white-space: nowrap;
-}
+.lp-nav__links a { color: var(--mut); font-size: 15px; text-decoration: none; white-space: nowrap; }
 .lp-nav__links a:hover { color: var(--ink); }
 .lp-nav__cta { display: flex; align-items: center; gap: 8px; }
-/* Le due porte dentro al pannello esistono solo su telefono: nella barra larga ci sono gia'. */
+/* The two doors inside the panel are for the phone: the wide bar already has them. */
 .lp-nav__doors { display: none; }
 
-/*
-  Il menu su telefono, con la casella nascosta all'inizio del corpo.
-
-  La casella e' fuori campo invece che hidden: un input nascosto esce dall'ordine di tabulazione e
-  il menu diventa irraggiungibile da tastiera. Stesso motivo, stessa soluzione del drawer dell'app.
-*/
-/* La casella che comanda il menu senza JavaScript sta fuori schermo e non nascosta: hidden la
-   toglierebbe dall'ordine di tabulazione, e il menu deve restare raggiungibile da tastiera. */
+/* The box that opens the menu without JavaScript is off the screen and not hidden: hidden, it would leave the tab order, and
+   the menu with it. */
 .lp-menu-toggle { position: absolute; left: -9999px; }
-.lp-burger {
-  display: none;
-  width: 44px;
-  height: 44px;
-  padding: 16px 8px;
-  border-radius: 10px;
-  cursor: pointer;
-}
-.lp-burger span {
-  display: block;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--ink);
-}
+.lp-burger { display: none; box-sizing: border-box; width: 44px; height: 44px; padding: 16px 8px; border-radius: 12px; cursor: pointer; }
+.lp-burger span { display: block; height: 2px; border-radius: 2px; background: var(--ink); }
 .lp-burger span + span { margin-top: 4px; }
+.lp-menu-toggle:focus-visible ~ .lp-nav .lp-burger { outline: 2px solid var(--accent); }
 
 @media (max-width: 900px) {
   .lp-burger { display: block; }
-  /* I link scendono sotto la barra come un pannello, e il collegamento e' il combinatore di
-     fratelli: la casella sta prima di tutto, quindi puo' raggiungere qualunque cosa la segua. */
+  /* The links come down under the bar as a panel: the box stands before everything, so it can reach what follows it. */
   .lp-nav__links {
-    position: fixed;
-    left: 0;
-    right: 0;
-    top: 64px;
+    position: absolute;
+    inset: 100% 0 auto;
+    display: none;
     flex-direction: column;
     align-items: stretch;
     gap: 0;
-    padding: 4px 24px 16px;
-    background: var(--panel);
-    border-bottom: 1px solid var(--line-soft);
+    padding: 8px 16px 24px;
+    border-bottom: 1px solid var(--glass-rim);
+    background: var(--surface);
     box-shadow: var(--shadow-panel);
-    display: none;
   }
   .lp-menu-toggle:checked ~ .lp-nav .lp-nav__links { display: flex; }
   .lp-nav__menu { flex-direction: column; align-items: stretch; gap: 0; }
-  .lp-nav__links a {
-    display: flex;
-    align-items: center;
-    min-height: 46px;
-    border-top: 1px solid var(--line-soft);
-    font-size: 16px;
-  }
-  /*
-    Nella barra restano il marchio e l'hamburger. I due bottoni scendono nel pannello, larghi quanto
-    lui: su un telefono e' dove uno li cerca dopo aver aperto il menu.
-  */
-  .lp-nav__cta .lp-btn { display: none; }
-  .lp-nav__doors {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: 1px solid var(--line-soft);
-  }
+  .lp-nav__menu a { display: flex; align-items: center; min-height: 48px; border-bottom: 1px solid var(--line-soft); font-size: 16px; }
+  /* Who already has an account finds the way in without opening the menu (Luca, 02/10: «aggiungi bottone "accedi" con bordo e font
+     color accento»); the other door is the button of the opening. */
+  .lp-nav__cta .lp-btn { border-color: var(--accent); color: var(--accent-text); }
+  .lp-nav__cta .lp-btn--primary { display: none; }
+  .lp-nav__doors { display: grid; gap: 8px; margin-top: 16px; }
+  .lp-nav__doors .lp-btn { color: var(--ink); }
 }
 
-/* ---------- l'apertura ---------- */
+/* ---------- the opening one can try ---------- */
 
-.lp-hero {
-  position: relative;
-  /*
-    clip e non hidden, ed e' un difetto vero.
+/* On a phone the title, the card, what Myono says, the two questions and the button, in the order they are read. From 1104 the
+   words and the questions stand on the left, and the card on the right a third bigger than on a phone. */
+.lp-hero { position: relative; overflow: clip; }
+.lp-try { display: grid; gap: 8px; max-width: 508px; padding-block: 8px 24px; }
+.lp-try h1 { margin: 0; font-size: 36px; line-height: 39px; }
+.lp .lp-try__what { margin: 8px 0; font-size: 17px; line-height: 24px; }
+.lp-try__lead { display: none; }
+.lp-try__stage { display: grid; gap: 8px; }
 
-    "overflow: hidden" fa dell'eroe un contenitore che scorre - non scorre davvero, ma per il
-    browser lo e' - e "animation-timeline: view()" si lega al PIU' VICINO contenitore che scorre.
-    Le parole della striscia qui sotto si legavano quindi a questa scatola, che sta ferma: la loro
-    comparsa restava congelata a un valore qualunque per sempre. Misurato: 0,22 / 0,05 / 0 di
-    opacita' a scorrimento 0, 400, 800, 1200 e 2000 - gli stessi tre numeri, cioe' non si muoveva
-    niente. "Non si vede nemmeno se scrollo verso il basso": non era un colore troppo scuro, era questo.
-
-    "overflow: clip" ritaglia esattamente allo stesso modo e non e' un contenitore che scorre, quindi
-    dentro l'eroe la finestra torna a essere la finestra. Taglia anche il telefono di sbieco, che
-    con la prospettiva sporge oltre la sua colonna.
-  */
-  overflow: clip;
-  padding-bottom: 56px;
-}
-
-/*
-  La conferma dell'uscita, sopra il testo dell'apertura.
-
-  Verde come le conferme dell'applicazione e non nell'accento: e' un esito, non un invito, e sul
-  colore del marchio si confonderebbe con i bottoni che ha sotto.
-*/
-/* p.lp-signout e non .lp-signout: ".lp p" qui sopra e' una classe piu' un elemento e vincerebbe
-   sulla sola classe, ridipingendo la riga del grigio del testo comune. Misurato in pagina - era
-   grigia. */
 p.lp-signout {
-  margin-bottom: 24px;
-  padding: 16px 16px;
+  margin: 8px 0 16px;
+  padding: 16px;
   border: 1px solid color-mix(in srgb, var(--ok) 45%, transparent);
-  border-radius: var(--r-sm);
+  border-radius: 16px;
   background: color-mix(in srgb, var(--ok) 10%, transparent);
-  font-size: 15px;
-  font-weight: 400;
   color: var(--ok);
+  font-size: 15px;
 }
 
-.lp-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 24px;
-  padding: 4px 16px 4px 4px;
-  border: 1px solid var(--accent-line);
-  border-radius: 999px;
-  background: var(--accent-soft);
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--ink-2);
-}
-.lp-badge b {
-  padding: 4px 8px;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-family: var(--cond);
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-}
+/* The card is the one of the home (app.css, .vetro-hero), shorter: nothing in it opens. */
+.lp-try__card { height: auto; min-height: 0; }
+.lp-try__card .vetro-left { justify-content: flex-start; }
+.lp-try__card .vetro-today-when { grid-column: 1 / 4; }
+.lp-try__card .vetro-dial { margin: 16px 0 0; }
+.lp-try__card .gauge-state { margin: 16px 0 0; }
+.lp-try__card .recovery { justify-content: center; }
+.lp-try__card .recovery-figure > svg { height: 300px; margin-block: -4px; }
+.lp-try__rest { display: none; }
+.is-resting .lp-try__run { display: none; }
+.is-resting .lp-try__rest { display: block; }
 
-/* Il marchio dell'hero: un'immagine, quindi si da' l'altezza e la larghezza segue da se'. */
-.lp-hero__brand { margin: 0; }
-/* Le misure sono quelle dell'08/11 sul file intero, ridotte al solo inchiostro (151 su 191): il marchio resta grande uguale. */
-.lp-hero__brand .logo-mark { height: clamp(36px, 6.5vw, 62px); }
-/* La riga sotto: le stesse maiuscole spaziate dell'artwork, ma testo, quindi traducibile. Attaccata al marchio, come la sua
-   firma (Luca, 09/11: «Troppa distanza qua»; erano 24 punti sul telefono e 16 sul computer). I 16 di adesso sono gli 8 di
-   allora piu' il margine che il file del logo aveva sotto la parola, e che il marchio dell'app non ha. */
-.lp-hero__tagline {
-  margin-top: 16px;
-  font-family: var(--cond);
-  font-size: clamp(11px, 1.5vw, 13px);
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: var(--mut);
-}
-/* Il titolo vero della pagina, sotto il marchio: cosa fa l'app. La misura e' quella dei titoli di
-   sezione (.lp h2), cosi' l'apertura non grida piu' forte del resto. */
-.lp-hero__title { margin-top: 16px; color: var(--ink); }
-.lp-hero__sub { margin-top: 16px; font-size: 18px; line-height: 1.4; color: var(--mut); }
-.lp-hero__actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 32px; }
-.lp-hero__note { margin-top: 16px; font-size: 13.5px; color: var(--mut2); }
+/* What hurts is drawn with the rest and waits to be asked for. */
+.lp-try .recovery-hurt { opacity: 0; transition: opacity var(--motion-in) ease; }
+.lp-try.is-hurt .recovery-hurt { opacity: 1; }
 
-/* La striscia sotto l'apertura: i sette sport e le due cose che vengono con loro, nove parole. */
-.lp-pillars {
-  display: grid;
-  grid-template-columns: repeat(9, 1fr);
-  gap: 8px;
-  margin-top: 48px;
-  padding-top: 24px;
-  border-top: 1px solid var(--line-soft);
-}
-.lp-pillar {
-  padding: 4px;
-  border-right: 1px solid var(--line-soft);
-  font-family: var(--cond);
-  font-size: 13px;
-  font-weight: 400;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  text-align: center;
-  color: var(--mut);
-}
-.lp-pillar:last-child { border-right: 0; }
-
-/* ---------- il telefono dell'apertura ----------
-
-   A sinistra il testo, a destra il telefono di sbieco con la home. Lo script lo raddrizza quando e'
-   tutto in vista e lascia passare dentro le dodici schermate; senza lo script (o con il movimento
-   ridotto) la pagina e' questa e basta: il telefono di sbieco, fermo, sulla home. Tutto quello che
-   segue con html.lp-js davanti esiste solo quando lo script c'e'. */
-.lp-film__pin {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
-  gap: 48px;
-  align-items: center;
-  padding-top: 128px;
-  padding-bottom: 32px;
-}
-.lp-film__stage { display: flex; flex-direction: column; align-items: center; gap: 16px; }
-/* L'invito a scorrere: grigio come il testo, con la parte che conta nella corsa dei due colori del
-   marchio e il trattino degli occhielli nella stessa corsa. */
-.lp-film__hint {
-  display: none;
+/* «Myono dice», the box of the home. Its height does not follow its words, or the buttons under it would move. */
+.lp .lp-try__says {
+  box-sizing: border-box;
+  min-height: 60px;
   margin: 0;
-  font-family: var(--sans);
-  font-weight: 500;
-  font-size: clamp(22px, 2.4vw, 28px);
-  line-height: 1.18;
-  letter-spacing: -.01em;
-  text-wrap: balance;
+  padding: 8px 16px;
+  border: 1.5px solid transparent;
+  border-radius: 24px;
+  background: var(--dark-box) padding-box, var(--dark-box-lit) border-box;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 20px;
 }
-.lp-film__hint::before {
-  content: "";
-  display: block;
-  width: 28px;
-  height: 3px;
-  margin-bottom: 16px;
-  border-radius: 3px;
-  background: linear-gradient(90deg, var(--accent), var(--accent-3));
-}
-/* «Scorri il telefono» si dice solo dove il telefono scorre: senza lo script, o con il movimento ridotto, lo schermo sta
-   sulla home e l'invito direbbe il falso (revisione del 09/11), come l'avviso sopra al telefono. */
-html.lp-js .lp-film__hint { display: block; }
-/* Il fermo toglie lo scorrimento alla pagina per mezzo secondo (landing.js): con le barre di scorrimento sempre visibili,
-   sul computer, la barra spariva e la pagina saltava di lato due volte. Il posto della barra resta. */
-html.lp-js { scrollbar-gutter: stable; }
-.lp-film__hint span {
-  background: linear-gradient(90deg, var(--accent), var(--accent-3));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-@media (min-width: 861px) {
-  .lp-film__pin { grid-template-areas: "copy stage" "hint stage"; align-content: center; row-gap: 0; }
-  .lp-film__copy { grid-area: copy; align-self: end; }
-  .lp-film__hint { grid-area: hint; align-self: start; margin-top: 40px; max-width: 26ch; }
-  .lp-film__stage { grid-area: stage; }
-}
-.lp-film__tilt { perspective: 1800px; }
+.lp-try__says > * { display: block; }
+.lp-try__says b { color: var(--accent-2-text); font-size: 11px; font-weight: 400; line-height: 16px; letter-spacing: 1.4px; text-transform: uppercase; }
 
-/* Il telefono. --sw e' la larghezza dello schermo, e tutto il resto ne discende: l'altezza con le
-   proporzioni dell'iPhone, la fascia di stato, la barra dell'app in basso. */
-.lp-device,
-.lp-iphone {
-  padding: 12px;
-  background: linear-gradient(150deg, var(--lp-scocca-luce) 0%, var(--lp-scocca) 42%, var(--lp-scocca-ombra) 100%);
-}
-.lp-device {
-  --sw: 280px;
-  --stat: calc(var(--sw) * .1205);
-  --barh: calc(var(--sw) * .19);
-  border-radius: 56px;
-  /* Un'ombra ferma: ricalcolata a ogni passo dello scorrimento faceva scattare la pagina sull'iPhone (video del 07/11). */
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, white 22%, transparent), inset 0 0 0 5px var(--lp-scocca-ombra),
-              0 40px 80px rgba(0, 0, 0, .55);
-  transform: rotateY(-24deg) rotateX(14deg) rotateZ(6deg);
-  transform-origin: 50% 55%;
-  will-change: transform;
-}
-.lp-device__screen {
+.lp-try__ask { display: grid; gap: 8px; }
+.lp .lp-try__hint { margin: 8px 0 0; font-size: 15px; line-height: 20px; }
+.lp-try__row { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 8px; align-items: center; color: var(--mut); font-size: 15px; }
+.lp-try__row > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 2px; border: 1px solid var(--glass-rim); border-radius: 26px; background: var(--glass-tile); }
+.lp-try__row button {
   position: relative;
-  width: var(--sw);
-  height: calc(var(--sw) * 2.1641);
-  border-radius: 44px;
-  overflow: clip;
-  background: var(--lp-schermo-barra);
-  isolation: isolate;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 23px;
+  background: none;
+  box-shadow: none;
+  color: var(--mut);
+  font: 400 15px/20px var(--sans);
+  cursor: pointer;
+  transition: color var(--motion-tap), background-color var(--motion-in), border-color var(--motion-in);
 }
-/* Il riflesso del vetro, sopra a tutto. */
-.lp-device__screen::after,
-.lp-iphone__screen::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 9;
-  pointer-events: none;
-  background: linear-gradient(118deg, color-mix(in srgb, white 11%, transparent) 0%, transparent 32%);
+.lp-try__row button[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 24%, transparent); color: var(--ink); font-weight: 500; }
+.lp-try__ask .lp-go { width: 100%; margin-top: 8px; }
+.lp .lp-hero__note { margin: 0; font-size: 14px; line-height: 20px; text-align: center; }
+/* Without the script nothing would answer: the questions are not asked. */
+html:not(.lp-js) :is(.lp-try__hint, .lp-try__row, .lp-try__lead) { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lp-try .vetro-today-sign > *,
+  .lp-try .vetro-today-words > *,
+  .lp-try__says > span { transition: opacity var(--motion-tap), transform var(--motion-in) var(--ease-snap); }
+  .lp-try .is-swapping .vetro-today-sign > *,
+  .lp-try .is-swapping .vetro-today-words > *,
+  .lp-try__says.is-swapping > span { opacity: 0; transform: translateY(6px); }
+  /* The card is choosing by itself: the mark of a finger on the choice, or it would look like a button lighting up on its own. */
+  .lp-try__row button.is-tapped::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 44px;
+    height: 44px;
+    margin: auto;
+    border-radius: 50%;
+    background: var(--ink);
+    opacity: 0;
+    pointer-events: none;
+    animation: lp-tap .7s ease-out;
+  }
+  /* The number has landed: one ring of light leaves the dial. */
+  .lp-try .vetro-dial.is-landed::after {
+    content: "";
+    position: absolute;
+    inset: 18px;
+    border: 2px solid var(--accent-2);
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+    animation: lp-landed .9s cubic-bezier(.2, .6, .3, 1);
+  }
 }
-.lp-device__status {
+@keyframes lp-tap {
+  from { opacity: .55; transform: scale(.3); }
+  to { opacity: 0; transform: scale(1.5); }
+}
+@keyframes lp-landed {
+  from { opacity: .8; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.3); }
+}
+
+@media (min-width: 1104px) {
+  .lp-try {
+    grid-template: "copy stage" auto "ask stage" auto / 460px minmax(0, 1fr);
+    align-content: center;
+    gap: 32px 56px;
+    max-width: 1120px;
+    min-height: min(860px, calc(100svh - 77px));
+    padding-block: 32px;
+  }
+  .lp-try__copy { grid-area: copy; align-self: end; }
+  .lp-try h1 { margin: 0; font-size: 64px; line-height: 68px; }
+  .lp .lp-try__what { margin: 24px 0 0; color: var(--ink); font-size: 20px; line-height: 28px; }
+  .lp .lp-try__lead { display: block; margin-top: 8px; font-size: 20px; line-height: 28px; }
+  .lp-try__stage { grid-area: stage; align-self: center; justify-self: end; width: 402px; zoom: 1.34; }
+  .lp-try__ask { grid-area: ask; align-self: start; }
+  .lp .lp-try__hint { display: none; }
+  .lp-try__row { grid-template-columns: 88px minmax(0, 1fr); }
+  .lp-try__ask .lp-go { justify-self: start; width: auto; margin-top: 16px; }
+  .lp-try__ask .lp-hero__note { text-align: left; }
+}
+@media (max-width: 400px) {
+  .lp-try h1 { font-size: 33px; line-height: 36px; }
+  .lp .lp-try__says { min-height: 80px; }
+}
+
+/* ---------- the problem ---------- */
+
+/* Three days that go wrong: what a plan that does not know does with them, and what Myono does, in the box it speaks from on the home. */
+.lp-versus { width: 100%; border-collapse: collapse; text-align: left; }
+.lp-versus thead th { padding: 0 24px 16px 0; color: var(--mut); font-size: 15px; font-weight: 400; line-height: 20px; }
+.lp-versus tbody tr { border-top: 1px solid var(--glass-rim); }
+.lp-versus tbody th { width: 32%; padding: 32px 32px 32px 0; color: var(--ink); font-size: 26px; font-weight: 500; line-height: 32px; letter-spacing: -.01em; }
+.lp-versus td { padding: 24px 40px 24px 0; color: var(--mut); font-size: 18px; line-height: 26px; }
+.lp-versus .lp-versus__myono { width: 42%; padding-right: 0; }
+.lp-versus__myono span {
+  display: block;
+  padding: 16px 24px;
+  border: 1.5px solid transparent;
+  border-radius: 24px;
+  background: var(--dark-box) padding-box, var(--dark-box-lit) border-box;
+  color: var(--ink);
+}
+
+/* ---------- a day ---------- */
+
+/* Each moment has the words on one side and the scene on the other, and the side changes: magenta comes from the left and cyan from the
+   right, the two lights of the launch carousel. */
+.lp-moment { display: grid; grid-template-columns: 432px minmax(0, 1fr); gap: 96px; align-items: center; }
+.lp-moment + .lp-moment { margin-top: 160px; }
+.lp-moment:nth-of-type(even) { grid-template-columns: minmax(0, 1fr) 432px; }
+.lp-moment:nth-of-type(even) .lp-scene { order: -1; }
+.lp-moment__when { display: flex; align-items: center; gap: 16px; font-size: 17px; line-height: 24px; }
+.lp .lp-moment__when { color: var(--accent-2-text); }
+.lp-moment__when::before { content: ""; width: 32px; height: 2px; background: currentColor; }
+.lp-moment:nth-of-type(even) .lp-moment__when { color: var(--accent-text); }
+.lp-moment h3,
+.lp-start h3 { letter-spacing: -.01em; }
+.lp-moment h3 { margin-top: 16px; font-size: clamp(28px, 3.2vw, 40px); line-height: 1.12; text-wrap: balance; }
+.lp-moment__words > p + p,
+.lp-moment h3 + p { margin-top: 24px; font-size: 18px; line-height: 28px; }
+.lp .lp-platforms { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 24px; color: var(--ink); font-size: 16px; }
+.lp-platforms span { display: inline-flex; align-items: center; gap: 8px; }
+.lp-platforms svg { width: 22px; height: 22px; fill: currentColor; }
+
+/* The scene: somebody doing it, and in front the piece of the app that is about it. The photograph is light on black, and «screen» takes
+   the black away: it stands on the page with nothing around it, and fades where the piece is. */
+.lp-scene { --lp-side: 90deg; position: relative; height: 680px; }
+.lp-scene__photo {
   position: absolute;
   top: 0;
-  left: 0;
-  right: 0;
-  z-index: 7;
-  height: var(--stat);
+  right: -136px;
+  width: 560px;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(transparent, black 12%, black 50%, transparent 96%), linear-gradient(var(--lp-side), transparent, black 34%, black 80%, transparent);
+  mask-composite: intersect;
+}
+.lp-scene__app { position: absolute; bottom: 24px; left: 0; width: 368px; height: auto; }
+.lp-scene--wide .lp-scene__app { bottom: 64px; width: 472px; }
+/* The live workout is rows with nothing behind them: here they stand on a plate, or the words above the columns go into the athlete. */
+.lp-scene--live .lp-scene__app { padding: 16px; border: 1px solid var(--glass-rim); border-radius: 32px; background: color-mix(in srgb, var(--page) 84%, transparent); }
+.lp-moment:nth-of-type(even) .lp-scene { --lp-side: -90deg; }
+.lp-moment:nth-of-type(even) .lp-scene__photo { right: auto; left: -136px; }
+.lp-moment:nth-of-type(even) .lp-scene__app { right: 0; left: auto; }
+
+/* ---------- the sports ---------- */
+
+/* The photographs of the cards of the home, which already fade into black on the left, lit in magenta and cyan like the athletes above. */
+.lp-sports { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.lp-sport {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 8% 0 11%;
-  box-sizing: border-box;
-  background: var(--lp-schermo-barra);
-}
-.lp-device__status,
-.lp-iphone__status {
-  color: white;
-  font: 400 13px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
-}
-.lp-device__island,
-.lp-iphone__island {
-  position: absolute;
-  top: 1.6%;
-  left: 50%;
-  z-index: 8;
-  width: 32%;
-  height: 3.5%;
-  transform: translateX(-50%);
-  border-radius: 999px;
+  height: 104px;
+  padding-left: 32px;
+  border: 1px solid var(--glass-rim);
+  border-radius: 24px;
   background: black;
 }
-.lp-device__view { position: absolute; top: var(--stat); left: 0; right: 0; bottom: 0; overflow: clip; }
-/* Le schermate: ognuna alta quanto lo schermo del telefono, una per scorrimento, a pagine (scroll-snap). */
-.lp-slide {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-  padding-bottom: var(--barh);
-  background: var(--lp-schermo);
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-}
-/* Le ripetute dal vivo sono a schermo intero su nero, come nell'app: la loro schermata ha il fondo nero anche ai lati. */
-.lp-slide--nero { background: black; }
-.lp-slide__shot { flex: 1; min-height: 0; display: flex; justify-content: center; }
-.lp-slide__shot img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: top center; }
-/* Il nome della funzione sopra la schermata: una pastiglia nel colore di dettaglio con il contorno
-   nell'accento (Luca, 08/11), cioe' i due colori del marchio insieme. */
-.lp-slide__head {
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 16px 0 8px;
-}
-.lp-slide__tag {
-  padding: 8px 16px;
-  border: 2px solid var(--accent);
-  border-radius: var(--r-sm);
-  background: var(--accent-2);
-  color: var(--on-accent-2);
-  font-family: var(--cond);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 2px;
-  line-height: 1;
-  text-transform: uppercase;
-}
-.lp-slide__note {
-  margin: 0 24px;
-  text-align: center;
-  font-size: 13.5px;
-  line-height: 1.4;
-  text-wrap: balance;
-}
-/* La barra in basso dell'app, sopra a tutte le schermate. */
-.lp-device__bar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 6;
-  width: 100%;
-  height: auto;
-  pointer-events: none;
-}
-/* Con lo script lo schermo scorre. Niente overscroll-behavior: contain - dall'ultima schermata (o
-   dalla prima) uno scorrimento in piu' passa alla pagina. */
-html.lp-js .lp-device__view {
-  overflow-y: auto;
-  scrollbar-width: none;
-  scroll-snap-type: y mandatory;
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
-}
-html.lp-js .lp-device__view::-webkit-scrollbar { display: none; }
+.lp-sport img { position: absolute; z-index: -1; top: 0; right: 0; width: 288px; height: 100%; object-fit: cover; object-position: 50% 14%; filter: brightness(1.5); }
+.lp-sport::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, var(--accent) 40%, var(--accent-2)); mix-blend-mode: multiply; }
+.lp-sport span { color: var(--ink); font-size: 22px; font-weight: 500; line-height: 28px; }
+.lp-sports + .lp-lead { margin-top: 40px; }
 
-/* L'avviso sotto il telefono: il dito sullo schermo scorre le schermate, fuori scorre la pagina. Solo
-   con lo script - senza, lo schermo non scorre e l'avviso direbbe il falso - e solo quando il telefono
-   e' dritto, cioe' quando lo schermo si puo' toccare (Luca, 08/11). */
-.lp-film__note {
-  display: none;
-  margin: 0;
-  max-width: 340px;
-  text-align: center;
-  font-size: 13px;
-  line-height: 1.45;
-  text-wrap: balance;
-}
-.lp-film__note i { font-style: normal; color: var(--accent-text); }
-html.lp-js .lp-film__note {
-  display: block;
-  opacity: 0;
-  transform: translateY(6px);
-  transition: opacity .35s ease, transform .35s ease;
-}
-html.lp-js .lp-film__note.is-on { opacity: 1; transform: none; }
-.lp-film__note--mouse { display: none; }
-@media (hover: hover) and (pointer: fine) {
-  .lp-film__note--touch { display: none; }
-  .lp-film__note--mouse { display: inline; }
-}
-/* Il dito sullo schermo: la mano e i due archi, tre maschere dipinte nel colore d'accento. Sparisce
-   al primo tocco. */
-.lp-touch {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  z-index: 7;
-  width: 76px;
-  height: 74px;
-  margin: -37px 0 0 -30px;
-  pointer-events: none;
-  opacity: 0;
-  transform: scale(.85);
-  transition: opacity .3s ease, transform .3s ease;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .6));
-}
-.lp-touch.is-on { opacity: 1; transform: none; }
-.lp-touch__part {
-  position: absolute;
-  inset: 0;
-  background: var(--accent);
-  -webkit-mask: var(--lp-maschera) center / contain no-repeat;
-  mask: var(--lp-maschera) center / contain no-repeat;
-}
-.lp-touch__hand { --lp-maschera: url("/img/landing/tocco-mano.png"); }
-.lp-touch__arc--1 { --lp-maschera: url("/img/landing/tocco-arco-1.png"); }
-.lp-touch__arc--2 { --lp-maschera: url("/img/landing/tocco-arco-2.png"); }
-@media (prefers-reduced-motion: no-preference) {
-  .lp-touch.is-on .lp-touch__hand { animation: lp-tocco-mano 1.8s ease-in-out infinite; }
-  .lp-touch.is-on .lp-touch__arc--1 { animation: lp-tocco-arco-1 1.8s ease-out infinite; }
-  .lp-touch.is-on .lp-touch__arc--2 { animation: lp-tocco-arco-2 1.8s ease-out infinite; }
-}
-@keyframes lp-tocco-mano { 0%, 100% { transform: translate(0, 0); } 10% { transform: translate(-2px, -2px); } 24% { transform: translate(0, 0); } }
-@keyframes lp-tocco-arco-1 { 0%, 8% { opacity: 0; } 18% { opacity: 1; } 70% { opacity: 1; } 88%, 100% { opacity: 0; } }
-@keyframes lp-tocco-arco-2 { 0%, 18% { opacity: 0; } 30% { opacity: 1; } 70% { opacity: 1; } 88%, 100% { opacity: 0; } }
+/* ---------- how to start, where we stop, the questions ---------- */
 
-/* Con lo script il telefono e' grande quanto lo lascia lo schermo: deve starci intero, dritto, con
-   l'avviso sopra, nel punto in cui la pagina si ferma. */
-html.lp-js .lp-device { --sw: min(300px, calc((100svh - 150px) / 2.24)); }
+/* Text on the page: a thread above each, and no card. */
+.lp-start { display: grid; grid-template-columns: minmax(0, 1fr) 512px; gap: 96px; align-items: center; }
+.lp-steps { display: grid; gap: 32px; margin: 56px 0 0; padding: 0; list-style: none; }
+.lp-step { display: grid; grid-template-columns: 56px minmax(0, 1fr); }
+.lp-step__n { grid-row: 1 / 3; color: var(--accent-text); font-size: 40px; line-height: 40px; }
+.lp-step h3,
+.lp-limit h3 { font-size: 22px; line-height: 28px; }
+.lp-step p,
+.lp-limit p { margin-top: 8px; font-size: 17px; line-height: 26px; }
+/* The title on one side and its answers on the other. */
+.lp-beside { display: grid; grid-template-columns: 416px minmax(0, 1fr); gap: 96px; align-items: start; }
+.lp-beside .lp-head { margin: 0; }
+.lp-beside h2 { font-size: clamp(34px, 4vw, 48px); }
+.lp-limits { display: grid; gap: 32px; }
+.lp-limit { padding-top: 24px; border-top: 1px solid var(--glass-rim); }
+.lp-question { border-bottom: 1px solid var(--glass-rim); }
+.lp-question:first-child { border-top: 1px solid var(--glass-rim); }
+.lp-question summary { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 44px; padding: 24px 8px 24px 0; color: var(--ink); font-size: 20px; font-weight: 500; line-height: 26px; list-style: none; cursor: pointer; }
+.lp-question summary::-webkit-details-marker { display: none; }
+.lp-question summary::after { content: ""; flex: none; width: 9px; height: 9px; border: solid var(--accent-text); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform var(--motion-in) ease; }
+.lp-question[open] summary::after { transform: rotate(-135deg); }
+.lp-question p { max-width: 58ch; padding-bottom: 32px; font-size: 17px; line-height: 26px; }
 
-@media (max-width: 860px) {
-  .lp-film__pin { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 112px; }
-  .lp-film__stage { padding-top: 8px; padding-bottom: 24px; }
-  .lp-device { --sw: min(260px, calc(100vw - 96px)); }
-  html.lp-js .lp-device { --sw: min(300px, calc(100vw - 80px), calc((100svh - 190px) / 2.22)); }
-  /* All'apertura il testo riempie da solo il primo schermo, con piu' aria; il telefono arriva scorrendo, senza
-     spuntare in fondo (Luca, 07/11: «quando la apri c'e' un pezzo di telefono che spunta dentro»). */
-  .lp-film__copy {
-    min-height: calc(100vh - 112px);
-    min-height: calc(100svh - 112px);
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding-bottom: 32px;
-  }
-  .lp-film__copy .lp-badge { align-self: flex-start; margin-bottom: 32px; }
-  .lp-film__copy .lp-hero__title { margin-top: 32px; }
-  .lp-film__copy .lp-hero__actions { margin-top: 40px; }
-  .lp-film__copy .lp-hero__note { margin-top: 24px; }
-  /* L'invito sopra al telefono, vicino (Luca, 07/11: «meno spazio qua»). */
-  .lp-film__hint { position: relative; z-index: 1; padding: 24px 8px 0; text-align: center; }
-  .lp-film__hint::before { margin-inline: auto; }
-}
-/* Gli schermi bassi (Safari sull'iPhone con la barra aperta, l'iPhone SE): l'aria dell'apertura si
-   stringe perche' i tre bottoni stiano nel primo schermo, senza il telefono che spunta sotto. */
-@media (max-width: 860px) and (max-height: 720px) {
-  .lp-film__pin { padding-top: 88px; }
-  .lp-film__copy { min-height: calc(100vh - 88px); min-height: calc(100svh - 88px); padding-bottom: 16px; }
-  .lp-film__copy .lp-badge { margin-bottom: 16px; }
-  .lp-hero__brand .logo-mark { height: 32px; }
-  .lp-film__copy .lp-hero__title { margin-top: 16px; font-size: 28px; }
-  .lp-film__copy .lp-hero__sub { margin-top: 8px; font-size: 16px; }
-  .lp-film__copy .lp-hero__actions { margin-top: 24px; gap: 8px; }
-  .lp-film__copy .lp-hero__actions .lp-btn { min-height: 46px; padding-block: 8px; }
-  .lp-film__copy .lp-hero__note { margin-top: 16px; }
-}
+/* ---------- the pieces come in while the page scrolls ----------
 
-/* ==========================================================================
-   Il resto della vetrina si muove: il marchio, l'apertura, le carte, il piano
-   ==========================================================================
-
-   Ogni cosa parte dallo stato in cui deve restare: chi ha chiesto meno movimento, o un browser che
-   non sa fare una cosa, vede la pagina ferma e intera. Le animazioni tolgono e poi rimettono, non
-   nascondono qualcosa che poi qualcuno deve mostrare.
-   ========================================================================== */
-
-/* ---------- il marchio entra ----------
-
-   Quello grande dell'apertura, una volta sola, e poi sta fermo: entrare una volta e' l'atto di
-   presentarsi. Quello della barra no (Luca, 09/11: «Questo non animarlo»): sta li' dal primo istante,
-   e due marchi che arrivano insieme da destra erano un movimento di troppo. */
-@media (prefers-reduced-motion: no-preference) {
-  .lp-hero__brand .logo-mark {
-    animation: lp-entra .7s cubic-bezier(.3, .8, .35, 1) .15s both;
-  }
-}
-
-/* ---------- l'apertura entra ----------
-
-   Le comparse legate allo scorrimento non servono a niente per quello che sta gia' sullo schermo
-   quando la pagina si apre: sono gia' arrivate. Qui il tempo va bene, ed e' l'unico posto della
-   vetrina in cui e' cosi'. Sale una riga per volta, dal basso, nell'ordine in cui si legge.
-
-   "both" perche' senza, durante il ritardo, ogni pezzo si vedrebbe al suo posto per un istante e
-   poi sparirebbe per rientrare. */
-@media (prefers-reduced-motion: no-preference) {
-  .lp-badge, .lp-hero__brand, .lp-hero__title, .lp-hero__sub, .lp-hero__actions, .lp-hero__note {
-    animation: lp-eroe .85s cubic-bezier(.2, .8, .3, 1) both;
-  }
-  .lp-hero__brand { animation-delay: .08s; }
-  .lp-hero__title { animation-delay: .16s; }
-  .lp-hero__sub { animation-delay: .26s; }
-  .lp-hero__actions { animation-delay: .36s; }
-  .lp-hero__note { animation-delay: .46s; }
-}
-@keyframes lp-eroe {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: none; }
-}
-
-/* ---------- le carte arrivano mentre si scorre ----------
-
-   Da destra, una fila per volta (Luca, 08/11: le pastiglie che entrano da destra), di --lp-arrivo:
-   abbastanza perche' si legga come un arrivo e non come un assestamento, poco abbastanza da finire
-   prima che l'occhio ci si attacchi. I titoli delle sezioni restano fermi: dicono dove sei, e un
-   titolo che arriva insieme a cio' che introduce fa partire due movimenti nello stesso istante.
-
-   Con lo script le muove lui, con la stessa strada letta dalla stessa variabile: il suo conto e'
-   legato allo scorrimento della finestra anche su Safari, che "animation-timeline: view()" non lo
-   sa ancora fare. Senza lo script le muove il foglio, dove il browser lo sa fare; dove non lo sa,
-   la regola non si applica e le carte stanno al loro posto, ferme e intere.
-
-   Il ritaglio su <main> resta e va lasciato: un elemento spostato a destra allarga comunque il
-   documento, e senza il taglio la pagina si trascina di lato per tutta la durata dell'entrata. */
+   From the right (Luca, 08/11), and landing.js does it where it runs, on Safari too. Without the script the sheet does it where
+   the browser can; where it cannot, the rule does not apply and everything stands in its place. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    html:not(.lp-js) .lp-cards,
-    html:not(.lp-js) .lp-steps,
-    html:not(.lp-js) .lp-facts {
+    html:not(.lp-js) :is(.lp-scene__app, .lp-sports, .lp-steps, .lp-limits, .lp-cards) {
       animation: lp-entra linear both;
       animation-timeline: view();
       animation-range: cover 0% cover 25%;
@@ -798,170 +422,21 @@ html.lp-js .lp-device { --sw: min(300px, calc((100svh - 150px) / 2.24)); }
   to { opacity: 1; transform: none; }
 }
 
-/* Le schede rispondono al dito. Due pixel e un bordo: quanto basta a dire "questa e' una cosa",
-   niente di piu' - non sono premibili e non devono sembrarlo. */
-.lp-card { transition: transform .2s ease, border-color .2s ease; }
-.lp-card:hover { transform: translateY(-3px); border-color: var(--accent-line); }
-@media (prefers-reduced-motion: reduce) {
-  .lp-card { transition: none; }
-  .lp-card:hover { transform: none; }
-}
+/* ---------- the plans ---------- */
 
-/* ---------- il piano Pro, messo in risalto ----------
-
-   Piu' grande degli altri, con un filo che respira. Il velo dell'accento sul fondo e' la luce della
-   carta; l'alone che respirava e' andato via il 28/10.
-
-   Il rialzo e' scale e non un'altezza diversa: la fila resta una griglia di celle uguali, quindi
-   nessuno degli altri si sposta, e su telefono - dove le schede si impilano - lo tolgo, perche' li'
-   una scheda piu' larga delle altre esce dalla colonna invece di emergere. */
-.lp-plan--featured {
-  background:
-    radial-gradient(120% 80% at 50% 0%,
-                    color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
-    linear-gradient(180deg, var(--surface), var(--surface-2));
-}
-@media (min-width: 720px) {
-  .lp-plan--featured { transform: scale(1.045); z-index: 1; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .lp-plan--featured { animation: lp-piano 3.6s ease-in-out infinite; }
-  .lp-plan__tag { animation: lp-etichetta 3.6s ease-in-out infinite; }
-}
-/* Il bordo respira, non il contenuto: e' la scheda a farsi notare, e il prezzo dentro deve restare
-   leggibile mentre lo fa. Un filo netto e niente alone (28/10, «elimina tutti gli effetti glow»). */
-@keyframes lp-piano {
-  0%, 100% { box-shadow: var(--shadow-card), 0 0 0 1px color-mix(in srgb, var(--accent) 26%, transparent); }
-  50% { box-shadow: var(--shadow-card), 0 0 0 1px color-mix(in srgb, var(--accent) 70%, transparent); }
-}
-@keyframes lp-etichetta {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-2px); }
-}
-
-/* ---------- le carte ---------- */
-
-.lp-cards { display: grid; gap: 16px; }
-.lp-cards--2 { grid-template-columns: repeat(2, 1fr); }
-.lp-cards--3 { grid-template-columns: repeat(3, 1fr); }
-
-.lp-card {
-  padding: 24px 24px;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--r);
-  background: linear-gradient(180deg, var(--surface), var(--surface-2));
-  box-shadow: var(--shadow-card);
-}
-.lp-card p { margin-top: 8px; font-size: 15px; }
-/* Il giorno che rompe il piano, sopra a cosa fa l'app quel giorno: le tre carte del problema. */
-.lp-card__if {
-  display: inline-block;
-  margin-bottom: 8px;
-  font-family: var(--cond);
-  font-size: 12px;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--accent-text);
-}
-.lp-card__if + h3 { margin-bottom: 4px; }
-/* Le carte dei limiti non sono carte da sfogliare: sono affermazioni. Niente rilievo, un filo
-   d'accento a sinistra e basta. */
-.lp-card--line {
-  background: none;
-  box-shadow: none;
-  border-left: 3px solid var(--accent);
-}
-
-/* ---------- il telefono collegato ---------- */
-
-/* Le due piattaforme, ognuna con il suo marchio: chi legge «Salute» riconosce la mela prima della parola. */
-.lp-platforms {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  margin: 16px 0 8px;
-}
-.lp-platform {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-}
-.lp-platform svg { flex: none; width: 24px; height: 24px; fill: var(--ink); }
-.lp-platform > span { display: flex; flex-direction: column; text-align: left; line-height: 1.15; }
-.lp-platform b { font-size: 15px; font-weight: 400; color: var(--ink); }
-.lp-platform small { font-size: 11px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--mut); }
-
-/* ---------- i quattro passi ---------- */
-
-.lp-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.lp-step {
-  padding: 24px 24px;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--r);
-  background: var(--surface);
-}
-.lp-step__n {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  margin-bottom: 16px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-family: var(--cond);
-  font-size: 17px;
-  font-weight: 400;
-}
-.lp-step p { margin-top: 8px; font-size: 14.5px; }
-
-.lp-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
-.lp-fact {
-  padding: 24px 16px;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--r-sm);
-  background: var(--field);
-}
-.lp-fact b {
-  display: block;
-  margin-bottom: 4px;
-  font-family: var(--sans);
-  font-size: 32px;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -.03em;
-  color: var(--accent-text);
-}
-.lp-fact span { font-size: 14.5px; color: var(--mut); }
-
-/* ---------- i piani ---------- */
-
-/* Il titolo a sinistra e la home vera in un telefono di sbieco a destra. */
-.lp-plans-top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 56px;
-  align-items: center;
-  margin-bottom: 40px;
-}
-.lp-plans-top .lp-head { margin-bottom: 0; }
-.lp-iphone-stage { display: flex; justify-content: center; padding: 16px 48px 40px 0; perspective: 1800px; }
-/* Lo stesso telefono dell'apertura, piu' piccolo e fermo, con lo spessore del fianco disegnato da due
-   ombre nette: qui non si raddrizza mai, quindi il fianco si vede sempre. */
+/* The home of today in a phone seen from the side: an ornament, and it stands still. The two hard shadows are its side. */
+.lp-iphone-stage { display: flex; justify-content: center; padding: 16px 32px 40px 0; perspective: 1800px; }
 .lp-iphone {
   width: 280px;
+  padding: 12px;
   border-radius: 52px;
+  background: linear-gradient(150deg, var(--lp-scocca-luce) 0%, var(--lp-scocca) 42%, var(--lp-scocca-ombra) 100%);
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, white 22%, transparent), inset 0 0 0 5px var(--lp-scocca-ombra),
               8px 8px 0 -1px color-mix(in srgb, var(--ink) 15%, black), 9px 9px 0 -1px color-mix(in srgb, var(--ink) 23%, black),
               40px 60px 70px rgba(0, 0, 0, .55);
   transform: rotateY(-24deg) rotateX(14deg) rotateZ(6deg);
 }
-.lp-iphone__screen { position: relative; border-radius: 42px; overflow: clip; background: var(--lp-schermo-barra); }
+.lp-iphone__screen { position: relative; border-radius: 42px; overflow: clip; background: var(--page); }
 .lp-iphone__screen img { display: block; width: 100%; height: auto; }
 .lp-iphone__status {
   position: absolute;
@@ -971,79 +446,50 @@ html.lp-js .lp-device { --sw: min(300px, calc((100svh - 150px) / 2.24)); }
   display: flex;
   align-items: center;
   justify-content: space-between;
+  color: white;
+  font: 400 13px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+}
+.lp-iphone__island {
+  position: absolute;
+  top: 1.6%;
+  left: 50%;
+  width: 32%;
+  height: 3.5%;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: black;
 }
 
+.lp-cards { display: grid; gap: 24px; }
+.lp-cards--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .lp-plan {
-  position: relative;
   display: flex;
   flex-direction: column;
-  padding: 32px 24px;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--r);
-  background: linear-gradient(180deg, var(--surface), var(--surface-2));
+  padding: 32px;
+  border: 1px solid var(--glass-rim);
+  border-radius: 28px;
+  background: var(--glass) border-box;
 }
-.lp-plan--featured {
-  border: 1px solid var(--accent-line);
-  box-shadow: var(--shadow-card);
-}
-.lp-plan__tag {
-  position: absolute;
-  top: -12px;
-  left: 24px;
-  padding: 4px 16px;
-  border-radius: 999px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-family: var(--cond);
-  font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 1.6px;
-  text-transform: uppercase;
+/* The paid one leads: the glass of the first card of the app, and the accent on its edge. */
+.lp-plan--featured { border-color: var(--accent-line); background: var(--glass-lit); }
+/* It is a little larger only where the two stand side by side: on a phone a card wider than its column leaves the page. */
+@media (min-width: 720px) {
+  .lp-plan--featured { transform: scale(1.045); }
 }
 .lp-plan h3 { font-size: 20px; }
-.lp-plan__price {
-  margin-top: 8px;
-  font-family: var(--sans);
-  font-size: 36px;
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: -.03em;
-  color: var(--ink);
-}
-.lp-plan__price small {
-  margin-left: 4px;
-  font-family: var(--cond);
-  font-size: 15px;
-  font-weight: 400;
-  letter-spacing: 1.6px;
-  text-transform: uppercase;
-  color: var(--mut2);
-}
-.lp-plan__note { margin-top: 8px; font-size: 14px; color: var(--mut2); }
-/* Il prezzo all'anno e' quello che si paga davvero: si legge per primo, nell'inchiostro pieno - senza
-   grassetto, che dal 31/10 e' solo dei titoli. */
-.lp-plan__note b { font-weight: 400; color: var(--ink); }
-.lp-plan__note--minor { margin-top: 4px; font-size: 12px; opacity: .75; }
-.lp-plan__list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 24px 0 24px;
-  padding: 0;
-  list-style: none;
-}
-.lp-plan__list li {
-  position: relative;
-  padding-left: 24px;
-  font-size: 15px;
-  color: var(--ink-2);
-}
-/* La spunta e' disegnata dal foglio: un carattere in piu' nel markup di ogni riga sarebbe letto
-   ad alta voce da uno screen reader senza voler dire niente. */
+.lp-plan__price { margin-top: 8px; font-size: 40px; line-height: 48px; letter-spacing: -.02em; }
+.lp .lp-plan__price { color: var(--ink); }
+.lp-plan__price small { color: var(--mut); font-size: 16px; letter-spacing: 0; }
+.lp-plan__note { margin-top: 4px; font-size: 15px; line-height: 20px; }
+/* What is paid a year is what is really paid: it reads first. */
+.lp-plan__note b { color: var(--ink); font-weight: 400; }
+.lp-plan__list { display: grid; gap: 8px; margin: 24px 0 32px; padding: 0; list-style: none; }
+.lp-plan__list li { position: relative; padding-left: 24px; color: var(--ink-2); font-size: 16px; line-height: 24px; }
+/* The tick is drawn: a character in the markup would be read aloud on every line. */
 .lp-plan__list li::before {
   content: "";
   position: absolute;
-  left: 2px;
+  left: 4px;
   top: 6px;
   width: 5px;
   height: 9px;
@@ -1051,25 +497,20 @@ html.lp-js .lp-device { --sw: min(300px, calc((100svh - 150px) / 2.24)); }
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
-/* ---------- il nastro: gratis durante la beta ----------
+/* The button at the foot of the card, so the two stand on one line; its words may take two. */
+.lp-plan .btn { min-height: 56px; margin: auto 0 0; border-radius: 28px; text-align: center; line-height: 20px; }
 
-   Un nastro rosso di sbieco sopra le tre carte (Luca, 08/11: «una riga rossa 45 gradi sopra e scrivi
-   GRATIS DURANTE LA BETA»): i prezzi restano leggibili sotto, e dicono la proposta; il nastro dice che
-   oggi non si paga. Rosso e non nell'accento: e' un avviso sopra a tutto, e sul magenta dei bottoni
-   si confonderebbe con loro. L'inchiostro scuro dei bottoni pieni ci si legge sopra.
-
-   Un pezzo di nastro intero, con le sue estremita' di sbieco, lungo quanto basta ad attraversare le
-   carte in diagonale: tagliato dalla loro scatola finiva in due tagli dritti, e sembrava un pezzo
-   rimasto a meta'. Sul telefono le carte sono una colonna, e il nastro la attraversa al centro, sul
-   Pro, uscendo dai lati dello schermo (li' lo taglia <main>, che non lascia allargare la pagina). Non
-   prende il dito: i bottoni sotto restano premibili. */
+/* The tape across the two cards (Luca, 08/11: «una riga rossa 45 gradi sopra e scrivi GRATIS DURANTE LA BETA»): the prices are
+   the proposal, the tape says that today nobody pays. Red and not in the accent: it is a notice over everything. It crosses
+   below the middle, where the lists are, so that every price can be read; it does not take the finger, and the buttons under it
+   still answer. On a phone it leaves by the sides of the screen, where <main> cuts it. */
 .lp-plans { position: relative; }
 .lp-plans .lp-plans__beta {
   position: absolute;
   left: 50%;
-  top: 50%;
+  top: 67%;
   z-index: 2;
-  width: min(520px, 150%);
+  width: min(440px, 150%);
   margin: 0;
   padding: 16px 0;
   transform: translate(-50%, -50%) rotate(-45deg);
@@ -1085,214 +526,168 @@ html.lp-js .lp-device { --sw: min(300px, calc((100svh - 150px) / 2.24)); }
   text-transform: uppercase;
   pointer-events: none;
 }
-/* Il bottone del piano va in fondo alla carta, cosi' i tre bottoni sono allineati anche quando gli
-   elenchi hanno lunghezze diverse; e va a capo, perche' «Comincia con 14 giorni di Pro gratis»
-   in una riga sola e' piu' largo della carta. */
-.lp-plan .lp-btn {
-  margin-top: auto;
-  padding-block: 16px;
-  white-space: normal;
-  text-align: center;
-  line-height: 1.25;
-}
 
-.lp-fineprint {
-  max-width: 68ch;
-  margin: 32px auto 0;
-  font-size: 13.5px;
-  color: var(--mut2);
-  text-align: center;
-}
+/* ---------- the last call, and the app ---------- */
 
-/* Gli inviti in fondo alle sezioni corte: centrati, staccati dal blocco sopra. Su telefono larghi quanto la colonna, come
-   quelli dell'apertura (.lp-hero__actions, sotto i 460). */
-.lp-section__cta { justify-content: center; margin-top: 48px; }
-
-/* ---------- l'invito finale ---------- */
-
-.lp-cta { max-width: 720px; text-align: center; }
-.lp-cta .lp-hero__actions { justify-content: center; margin-top: 24px; }
-.lp-cta .lp-eyebrow { justify-content: center; }
-
-/* ---------- l'app da installare ---------- */
-
-/*
-  L'icona vera accanto al testo, e non un disegno che le somiglia: quella ufficiale di myono, la «o»
-  sulla sua tessera scura (docs/lavoro/logo-myono/ufficiale/icona-rosa.svg), che il manifest
-  consegnera' al telefono dopo il rebranding, con cui questa pagina va online. Su una pagina che
-  promette un'applicazione, far vedere l'icona costa una <img> e vale quanto un paragrafo.
-
-  La tessera, gli angoli tondi e i bordi chiari sono nel file: la pagina non aggiunge cornici (quella
-  sfumata serviva all'anello di prima, scuro sul fondo scuro). drop-shadow e non box-shadow: il file
-  ha gli angoli arrotondati e il resto trasparente, e una box-shadow disegnerebbe l'ombra del
-  riquadro.
-*/
-.lp-install {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: clamp(20px, 4vw, 40px);
-}
-.lp-install__icon {
-  width: 112px;
-  height: 112px;
-  filter: drop-shadow(0 14px 30px rgba(0, 0, 0, .5));
-}
-.lp-install .lp-head { margin-bottom: 24px; }
-
-/*
-  Il bottone e' la <summary>, perche' e' lei che apre: dare l'aspetto del bottone a qualcos'altro
-  vorrebbe dire uno script che apra il pannello. Restano da togliere il triangolino - due regole,
-  che i due motori lo disegnano in due modi - e da rimettere il cursore, che una summary non ha.
-*/
-.lp-install__how > summary {
-  list-style: none;
-  cursor: pointer;
-}
-.lp-install__how > summary::-webkit-details-marker { display: none; }
-
-.lp-install__steps {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-width: 62ch;
-  margin: 24px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.lp-install__steps li {
-  position: relative;
-  padding-left: 24px;
-  font-size: 15px;
-  color: var(--ink-2);
-}
-/* Un pallino e non la spunta dei piani: quelle sono cose che l'abbonamento comprende tutte insieme,
-   queste sono tre strade di cui se ne prende una. */
-.lp-install__steps li::before {
-  content: "";
+/* The athlete of the cover of the carousel, about to lift: the page ends where the training begins. */
+.lp-last { position: relative; min-height: 92svh; overflow: clip; }
+.lp-last__photo {
   position: absolute;
-  left: 3px;
-  top: .62em;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
+  right: max(-64px, calc(50vw - 760px));
+  bottom: 0;
+  width: min(66vw, 960px);
+  height: auto;
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(90deg, transparent, black 24%, black 88%, transparent), linear-gradient(transparent, black 16%, black 78%, transparent);
+  mask-composite: intersect;
 }
-.lp-install__note {
-  max-width: 62ch;
-  margin-top: 24px;
-  font-size: 13.5px;
-  color: var(--mut2);
-}
+.lp-last__words { position: relative; max-width: 480px; }
+.lp-last .lp-hero__note { margin-top: 24px; text-align: left; }
 
-/* L'app per il telefono che arriva: un riquadro nel velo dell'accento, come l'etichetta della beta in cima, perche' dice
-   a che punto e' la beta. p.lp-install__soon e non la sola classe: «.lp p» qui sopra la ridipingerebbe di grigio. */
-p.lp-install__soon {
-  max-width: 62ch;
-  margin-top: 24px;
-  padding: 16px 16px;
-  border: 1px solid var(--accent-line);
-  border-radius: var(--r-sm);
-  background: var(--accent-soft);
-  font-size: 15px;
-  line-height: 1.5;
-  color: var(--ink-2);
-}
+/* The real icon, the one the manifest gives to the phone: tile, corners and edge are in the file, so the shadow is a drop-shadow. */
+.lp-install { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 40px 48px; }
+.lp-install__icon { align-self: start; width: 112px; height: 112px; filter: drop-shadow(0 14px 30px rgba(0, 0, 0, .5)); }
+.lp-install .lp-head { margin-bottom: 32px; }
+.lp-install h2 { font-size: clamp(30px, 3.4vw, 40px); }
+/* The button is the <summary>, which is what opens: it only loses its triangle, which two engines draw in two ways. */
+.lp-install__how > summary { list-style: none; cursor: pointer; }
+.lp-install__how > summary::-webkit-details-marker { display: none; }
+.lp-install__steps { display: grid; gap: 8px; max-width: 62ch; margin: 24px 0 0; padding: 0; list-style: none; }
+.lp-install__steps li { position: relative; padding-left: 24px; color: var(--ink-2); font-size: 16px; line-height: 24px; }
+/* Three roads of which one takes one: a dot, and not the tick of the plans. */
+.lp-install__steps li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.lp-install__note { max-width: 62ch; margin-top: 24px; font-size: 14px; line-height: 20px; }
+.lp p.lp-install__soon { max-width: 62ch; margin-top: 16px; color: var(--ink-2); font-size: 15px; line-height: 22px; }
 
-/* Sotto i 620 l'icona sale sopra al testo: 112 pixel tolti a una colonna da 300 lascerebbero al
-   titolo una parola per riga. */
-@media (max-width: 620px) {
-  .lp-install { grid-template-columns: minmax(0, 1fr); }
-}
-
-/*
-  A chi la sta gia' usando installata, questa sezione non ha niente da dire.
-
-  "display-mode: standalone" e' vero soltanto dentro l'applicazione installata, cioe' esattamente
-  nel caso in cui invitare a installarla e' un invito a rifare una cosa fatta. Una media query e
-  non uno script - la sezione deve sparire anche dove lo script non arriva - e sparisce con lei la voce che la indica, perche'
-  un'ancora verso una sezione nascosta e' un collegamento che non porta da nessuna parte.
-*/
+/* Whoever has it installed already has nothing to read here, nor in the entry of the menu that leads here. */
 @media (display-mode: standalone) {
   #app,
   .lp a[href="#app"] { display: none; }
 }
 
-/* ---------- il piede ---------- */
+/* ---------- the door at hand ---------- */
 
-.lp-footer { padding: 48px 0 24px; border-top: 1px solid var(--line-soft); background: var(--lp-fondo); }
-.lp-footer__grid {
-  display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr;
-  gap: 32px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--line-soft);
-}
-.lp-footer p { margin-top: 16px; max-width: 40ch; font-size: 14px; }
-.lp-footer h4 {
-  margin-bottom: 16px;
-  font-family: var(--cond);
-  font-size: 13px;
-  font-weight: 400;
-  letter-spacing: 2.2px;
-  text-transform: uppercase;
-  color: var(--ink);
-}
-.lp-footer__links { display: flex; flex-direction: column; gap: 8px; }
-.lp-footer__links a { font-size: 14.5px; color: var(--mut); text-decoration: none; }
-.lp-footer__links a:hover { color: var(--accent-text); }
-.lp-footer__bottom {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px;
-  padding-top: 24px;
-  font-size: 13px;
-  color: var(--mut2);
-}
-
-/* ---------- gli schermi stretti ---------- */
-
-@media (max-width: 980px) {
-  .lp-steps { grid-template-columns: repeat(2, 1fr); }
-  .lp-cards--3 { grid-template-columns: repeat(2, 1fr); }
-}
-
+/* On a phone, between one invitation and the next: it comes when no other button to sign up is on the screen, and leaves when there is
+   one (landing.js). Two of them are never seen together (Luca, 08/11: «Ora la cta è ripetuta troppe volte»; 27/12: «mancano cta»). */
+.lp-bar { display: none; }
 @media (max-width: 860px) {
-  /* Il titolo dei piani sopra, centrato, e il telefono sotto, piu' piccolo. */
-  .lp-plans-top { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 24px; }
-  .lp-plans-top .lp-head { margin-inline: auto; text-align: center; }
-  .lp-plans-top .lp-eyebrow { justify-content: center; }
-  .lp-iphone-stage { padding: 8px 0 24px; }
+  /* The page fades out under it: the button lies on the page, not on the picture that is passing by. */
+  .lp-js .lp-bar {
+    position: fixed;
+    z-index: 80;
+    inset: auto 0 0;
+    display: flex;
+    justify-content: center;
+    padding: 48px 16px calc(16px + env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, color-mix(in srgb, var(--page) 92%, transparent) 56px);
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity var(--motion-in) ease, transform var(--motion-in) var(--ease-snap), visibility 0s var(--motion-in);
+  }
+  .lp-bar .lp-go { flex: 1; max-width: 480px; min-height: 48px; pointer-events: auto; }
+  .lp-js .lp-bar.is-here { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-js .lp-bar { transition: none; }
+}
+
+/* ---------- the foot ---------- */
+
+.lp-footer { padding: 48px 0 24px; border-top: 1px solid var(--glass-rim); }
+.lp-footer__grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 32px; padding-bottom: 24px; }
+.lp-footer p { margin-top: 16px; max-width: 40ch; font-size: 15px; line-height: 22px; }
+.lp-footer h4 { margin-bottom: 8px; color: var(--ink); font-family: var(--sans); font-size: 15px; font-weight: 400; line-height: 20px; }
+.lp-footer__links { display: grid; }
+.lp-footer__links a { display: flex; align-items: center; min-height: 32px; color: var(--mut); font-size: 15px; text-decoration: none; }
+.lp-footer__links a:hover { color: var(--ink); }
+.lp-footer__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 24px; color: var(--mut); font-size: 14px; }
+.lp-footer__legal { display: flex; gap: 8px 24px; white-space: nowrap; }
+
+/* ---------- narrow screens ---------- */
+
+/* A small laptop: the piece leaves room for the athlete, who stays whole inside the window. */
+@media (max-width: 1279px) {
+  .lp-scene__photo { right: -48px; }
+  .lp-moment:nth-of-type(even) .lp-scene__photo { left: -48px; }
+  .lp-scene--wide .lp-scene__app { width: 408px; }
+}
+
+@media (max-width: 1103px) {
+  .lp-moment,
+  .lp-moment:nth-of-type(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
+  .lp-scene--wide .lp-scene__app { width: 100%; }
+  .lp-start { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
+  .lp-beside { grid-template-columns: 320px minmax(0, 1fr); gap: 48px; }
+}
+@media (max-width: 860px) {
+  /* One column: the words, then the scene as wide as the screen, with the athlete above the piece of the app. */
+  .lp-moment,
+  .lp-moment:nth-of-type(even),
+  .lp-start,
+  .lp-beside { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .lp-moment + .lp-moment { margin-top: 120px; }
+  .lp-moment:nth-of-type(even) .lp-scene { order: 0; }
+  .lp-scene { display: flex; flex-direction: column; justify-content: flex-end; height: auto; min-height: 480px; margin-inline: -24px; padding: 232px 24px 0; }
+  .lp-scene__photo,
+  .lp-moment:nth-of-type(even) .lp-scene__photo {
+    right: 0;
+    left: 0;
+    width: 100%;
+    height: 560px;
+    mask-image: linear-gradient(transparent, black 12%, black 44%, transparent 94%);
+  }
+  .lp-scene .lp-scene__app,
+  .lp-moment:nth-of-type(even) .lp-scene__app { position: relative; right: auto; bottom: 0; left: auto; width: 100%; max-width: 352px; margin-inline: auto; }
+  .lp-iphone-stage { padding: 24px 0 32px; }
   .lp-iphone { width: 220px; }
+  .lp-install { grid-template-columns: auto minmax(0, 1fr); }
+  .lp-install .lp-iphone-stage { grid-column: 1 / -1; }
+  /* The last call: the words, and the athlete under them as large as the screen can hold. */
+  .lp-last { padding-bottom: 0; }
+  .lp-last__photo { position: static; order: 2; align-self: center; width: 136%; margin-top: 8px; }
 }
-
 @media (max-width: 680px) {
-  .lp-section { padding-block: 80px; }
-  .lp-head { margin-bottom: 32px; }
+  .lp-wrap { padding-inline: 16px; }
+  .lp-section { padding-block: 88px; }
+  .lp-section:not(.lp-section--short) { min-height: 100svh; }
+  .lp-head { margin-bottom: 48px; }
+  .lp-lead { margin-top: 16px; font-size: 18px; line-height: 27px; }
+  .lp-scene { margin-inline: -16px; padding-inline: 16px; }
+  .lp-moment__words > p + p,
+  .lp-moment h3 + p { margin-top: 16px; font-size: 17px; line-height: 26px; }
+  .lp-moment__words .lp-moment__when { font-size: 16px; }
   .lp-cards--2,
-  .lp-cards--3 { grid-template-columns: 1fr; }
-  /* Le carte di una riga sola, due per fila: impilate una per riga facevano scorrere quattro
-     schermi per quattro frasi. */
-  .lp-cards--fitte { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .lp-cards--fitte .lp-card { padding: 16px 16px; }
-  .lp-cards--fitte .lp-card h3 { font-size: 15.5px; line-height: 1.25; }
-  .lp-cards--fitte .lp-card p { margin-top: 4px; font-size: 13px; line-height: 1.45; }
-  .lp-steps { gap: 8px; }
-  .lp-step { padding: 16px 16px; }
-  .lp-step h3 { font-size: 15.5px; }
-  .lp-step p { font-size: 13px; }
-  .lp-facts { gap: 8px; }
-  .lp-fact { padding: 16px 8px; }
-  .lp-fact span { font-size: 12px; }
-  .lp-footer__grid { grid-template-columns: 1fr; }
-  /* Nove colonne su un telefono sono nove parole tagliate a meta': tre righe da tre. */
-  .lp-pillars { grid-template-columns: repeat(3, 1fr); gap: 16px 4px; margin-top: 8px; }
-  .lp-pillar:nth-child(3n) { border-right: 0; }
-}
-
-@media (max-width: 460px) {
-  .lp-hero__actions .lp-btn { flex: 1 1 100%; }
+  .lp-sports { grid-template-columns: minmax(0, 1fr); }
+  .lp-sports { gap: 8px; }
+  .lp-sport { height: 80px; padding-left: 24px; border-radius: 20px; }
+  .lp-sport img { width: 208px; }
+  .lp-sport span { font-size: 20px; }
+  /* No head on the table: each answer carries the name of who gives it. */
+  .lp-versus,
+  .lp-versus tbody,
+  .lp-versus tr,
+  .lp-versus tbody th,
+  .lp-versus td,
+  .lp-versus .lp-versus__myono { display: block; width: auto; padding: 0; }
+  .lp-versus thead { position: absolute; left: -9999px; }
+  .lp-versus tbody tr { padding: 32px 0; }
+  .lp-versus td { margin-top: 16px; font-size: 17px; line-height: 25px; }
+  .lp-versus :is(td, span)[data-who]::before { content: attr(data-who); display: block; margin-bottom: 4px; font-size: 14px; line-height: 20px; }
+  .lp-versus span[data-who]::before { color: var(--accent-2-text); }
+  .lp-steps { margin-top: 40px; }
+  .lp-step { grid-template-columns: 48px minmax(0, 1fr); }
+  .lp-invite { margin-top: 48px; }
+  .lp-plan { padding: 24px 16px; }
+  .lp-plans .lp-plans__beta { top: 72%; width: 720px; }
+  .lp-install { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .lp-footer__grid { grid-template-columns: minmax(0, 1fr); }
+  .lp-footer__links a { min-height: 44px; }
+  .btn.lp-go,
+  .lp-invite,
+  .lp-actions > * { width: 100%; }
+  .lp .lp-invite .lp-hero__note { justify-self: center; text-align: center; }
 }
 
 /* ---------- l'informativa ---------- */
@@ -1304,13 +699,7 @@ p.lp-install__soon {
   La misura e' 68 caratteri circa: piu' larga di cosi' l'occhio perde la riga, e questo e' un testo
   che qualcuno deve leggere per intero almeno una volta.
 */
-/* La barra e' fissa, quindi la prima riga del documento le finiva sotto: qui sopra c'e' la sua
-   altezza piu' l'aria che avrebbe avuto comunque. Visto in pagina - la parola "informativa" era
-   tagliata a meta'. */
-.lp-legal { padding: calc(72px + clamp(24px, 4vw, 48px)) 0 clamp(56px, 7vw, 92px); }
-/* Su telefono la vetrina nasconde i bottoni della barra e li manda nel menu, che qui non c'e': senza
-   questo, da un telefono si esce da questa pagina solo dal piede. */
-.lp-legal-nav .lp-btn { display: inline-flex; }
+.lp-legal { padding: clamp(24px, 4vw, 48px) 0 clamp(56px, 7vw, 96px); }
 .lp-legal .lp-wrap { max-width: 760px; }
 .lp-legal h1 { margin: 4px 0 16px; }
 /* I collegamenti dentro il testo sottolineati (08/12, revisione di accessibilita'): il rosa sul grigio del testo fa 2,7 a 1, e
