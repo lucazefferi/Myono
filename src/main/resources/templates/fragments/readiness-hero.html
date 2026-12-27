@@ -321,6 +321,9 @@
     <!--/* E la corsa dal vivo non salvata sul telefono, sotto (lotto 1b, 10/10): la mostra run.js. */-->
     <th:block th:replace="~{fragments/live-draft :: home}"></th:block>
 
+    <!--/* All the notices of the home (27/12, Luca: «sopra a chiedi a myono»): before the pain, the coach and the line to ask. */-->
+    <div th:replace="~{fragments/home-notices :: notices}"></div>
+
     <!--/*
       ---------- the coach's reading of all of it, where the athlete looks first ----------
 
@@ -353,7 +356,7 @@
     */-->
     <!--/* «Come va?», un dolore alla volta (fragments/pain-ask): risposto uno, la carta diventa il prossimo senza lasciare
          la home, e dopo l'ultimo si va in chat con il quadro (PainRoundController, 15/10). */-->
-    <!--/* While the notices are open over the Home the pain is asked there, first (dashboard/index, .notices-pop). */-->
+    <!--/* While the notices are open over the Home the pain is asked there, first (fragments/home-notices, .notices-pop). */-->
     <th:block th:if="${painAsk != null and noticesPop != true}">
         <section th:replace="~{fragments/pain-ask :: painAsk}"></section>
     </th:block>

@@ -731,6 +731,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-26 (11) — Un test o una gara più lenti del record della loro distanza diventano un'osservazione
 - 2026-12-27 (2) — Un piano aperto quando la sua settimana è finita comincia con il test la settimana dopo, e uno solo
 - 2026-12-27 (3) — «Il tuo 2026»: l'anno dell'atleta in storie, dal 27 dicembre al 15 gennaio, con un'immagine da condividere
+- 2026-12-27 (4) — Gli avvisi della home subito sotto la condizione, sopra «Chiedi a Myono»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -65803,7 +65804,7 @@ si può togliere è il profilo riletto da `NutritionService.card` (la Home l'ha 
 Luca, dopo il giro sui siti di animazioni e i mock: *«Va bene. Condividi immagine. Parti ora»*. È la parte «anno» del progetto
 dei resoconti (`docs/prodotto/RESOCONTI.md`), senza il testo del modello e senza notifiche.
 
-**Cosa c'è.** Sulla Home, in «Oggi», la carta «Il tuo 2026 è pronto», dal 27 dicembre al 15 gennaio e da dieci allenamenti
+**Cosa c'è.** Sulla Home, fra gli avvisi di «Oggi» (sezione (4)), la carta «Il tuo 2026 è pronto», dal 27 dicembre al 15 gennaio e da dieci allenamenti
 nell'anno; a gennaio racconta l'anno prima. Apre `/resoconto/anno`, a tutto schermo: fino a sette storie (apertura, giorni,
 chilometri, palestra, battito, record, chiusura), una alla volta con un tocco, un dito di lato o le frecce. Niente va avanti da
 solo: una storia dura quanto la si legge. Fuori stagione l'indirizzo riporta alla Home. L'ultima storia ha «Condividi
@@ -65842,3 +65843,17 @@ Prove: `TheYearIsCountedOnTheAthletesDaysIT`, `TheHeartOfTheYearAgreesWithTheWor
 `TheYearRecapHasItsSeasonTest`, `TheYearRecapHidesWhatItDoesNotHaveTest`, `TheYearRecapPageTest`, `TheYearRecapRendersTest`,
 `TheYearRecapIsOnTheHomeTest`, `TheRecordsBeatenFollowTheRecordsPageTest`, `TheYearPictureGoesThroughOneRoadTest`,
 `year-recap.test.mjs`; e le pagine servite dall'app con un anno di prova nel database, guardate nei due stili.
+
+## 2026-12-27 (4) — Gli avvisi della home subito sotto la condizione, sopra «Chiedi a Myono»
+
+Luca, sulla carta «Il tuo 2026» che stava in fondo a «Oggi»: *«Avviso della carta subito sotto scheda home, sopra a chiedi a
+myono. Tutti gli avvisi d'ora in poi andranno lì»*. Dal 14/12 gli avvisi chiudevano la carta, dopo il commento del coach e
+«Quanto hai spinto?»: chiusi con la X, per ritrovarli si scorreva più di uno schermo.
+
+Ora stanno in `fragments/home-notices`, che la carta della condizione chiama dopo l'anello e i numeri: in Bento prima di «Myono
+dice», in Vetro prima della riga per chiedere, che lì sta sopra al commento. L'ordine fra loro non cambia: quelli che chiedono,
+«Non hai fatto questo allenamento», e per ultimo quello che non chiede niente, «Il tuo 2026». Restano sopra di loro l'allenamento
+aperto e la corsa non salvata, che non sono avvisi: sono una cosa in corso. In fondo a «Oggi» restano la nota nuova e la riga
+della salute. Finché qualcosa chiede, gli avvisi si aprono ancora sopra la Home (23/12): cambia dove si ritrovano dopo la X.
+
+Prova: `TheNoticesSitUnderTodayTest.theNoticesAreAboveTheLineToAsk`, nei due stili, vista rossa con gli avvisi in fondo.

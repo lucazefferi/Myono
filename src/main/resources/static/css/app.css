@@ -20473,12 +20473,14 @@ h2.home-section-title {
 .home-section > .next-workout,
 .home-section > .condition-card { margin-inline: 0; }
 .home-section > :last-child { margin-bottom: 0; }
-/* The notices of the home sit inside «Oggi», under its content (14/12, Luca: «I messaggi sempre sulla scheda di oggi»):
-   the wrapper draws nothing, and its cards line up with the others in the section. */
-.today-notices { display: contents; }
-.today-notices > :last-child { margin-bottom: 0; }
+/* The notices of the home sit inside «Oggi», right under the condition (27/12, fragments/home-notices), and the newest note with
+   the phone line close it: the two wrappers draw nothing, and their cards line up with the others in the section. */
+.today-notices,
+.today-notes { display: contents; }
+.today-notes > :last-child { margin-bottom: 0; }
 /* `.card .card` would strip them to text in the card: they stay cards, as they were under it, like the cards under the week. */
 .today-notices > .card,
+.today-notes > .card,
 .today-notices > .setup-banners > .card,
 .notices-pop > .card,
 .notices-pop > .setup-banners > .card {
@@ -25537,7 +25539,9 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 .memory-rows .memory-when { color: var(--mut); font-size: 12px; line-height: 24px; white-space: nowrap; }
 /* The cards of this section stand on the page, not inside another card. */
 :root[data-style="galassia"] #sezione-oggi .card:not(.condition-card) { margin-top: 16px; border-radius: 28px; }
-:root[data-style="galassia"] #sezione-oggi .today-notices > .sync-line { margin-top: 16px; }
+/* In the stack the gap is the stack's own: with the margin too it was 32. */
+:root[data-style="galassia"] #sezione-oggi .setup-banners > .card { margin-top: 0; }
+:root[data-style="galassia"] #sezione-oggi .today-notes > .sync-line { margin-top: 16px; }
 
 /* ---------- the parts under the home (22/12, the approved mocks of the sections) ----------
    The glass of the home for the card of each part, a lighter one for what lies on it, pills for its commands. */

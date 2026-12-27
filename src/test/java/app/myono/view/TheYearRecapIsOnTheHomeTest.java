@@ -37,7 +37,7 @@ class TheYearRecapIsOnTheHomeTest {
     @Test
     @DisplayName("mai fra gli avvisi che si aprono sopra la home finché non si risolvono")
     void itNeverOpensOverTheHome() throws Exception {
-        String page = Files.readString(Path.of("src/main/resources/templates/dashboard/index.html"), StandardCharsets.UTF_8);
+        String page = Files.readString(Path.of("src/main/resources/templates/fragments/home-notices.html"), StandardCharsets.UTF_8);
 
         assertThat(TemplatePages.element(page, "notices-pop")).isNotEmpty().doesNotContain("yr-card");
         assertThat(page).contains("yr-card");

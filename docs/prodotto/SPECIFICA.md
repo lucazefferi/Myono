@@ -2194,6 +2194,9 @@ informativo senza vendor lock-in.
 > **[v4.367] (2026-11-02)** Il secondo tocco sul microfono della chat mandava il messaggio (mentre ascoltava era la freccia
 > dell'invio), il silenzio lo chiudeva senza aspettare le ultime parole, e il microfono del pasto non si teneva premuto per
 > mandare (`docs/DECISIONI.md`, 2026-11-02 (37)).
+> **[v4.902] (2026-12-27)** **Tutti gli avvisi della home stanno subito sotto la condizione e i numeri del giorno, sopra «Chiedi a
+> Myono»**, compresa la carta «Il tuo 2026»; prima chiudevano «Oggi». Un allenamento rimasto aperto resta sopra di loro
+> (`docs/DECISIONI.md`, 2026-12-27 (4)).
 > **[v4.794] (2026-12-14)** **Gli avvisi della home stanno dentro la carta «Oggi»**, sotto il suo contenuto, con la nota e la
 > riga della salute: sotto la carta li vedeva ogni scheda. «Monitor nutrizionale» del menu apre il cartiglio Alimentazione della
 > home, non più `/diet` (`docs/DECISIONI.md`, 2026-12-14 (6)).

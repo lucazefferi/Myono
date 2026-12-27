@@ -170,8 +170,8 @@ class WhyDidYouSkipItTest {
         assertThat(read(FRAGMENT))
                 .as("su un th:block dentro il frammento, dove nessun th:replace le passa davanti")
                 .contains("<th:block th:fragment=\"skipBox\" th:if=\"${skipAsk != null}\">");
-        assertThat(read(DASHBOARD))
-                .as("e la pagina lo include e basta")
+        assertThat(read(Path.of("src/main/resources/templates/fragments/home-notices.html")))
+                .as("e gli avvisi della home lo includono e basta")
                 .contains("<div th:replace=\"~{fragments/skip-box :: skipBox}\"></div>");
     }
 
