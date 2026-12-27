@@ -32,7 +32,8 @@ import app.myono.model.SportType;
  * allenamento fai?» e delle pagine a cui portava. La seduta di oggi in cima, le discipline in pastiglie, le schede con
  * quella che tocca a lei. Dal 26/10 una carta apre la sua scheda, dove si esegue, e INIZIA con la penna accanto non c'e'
  * piu' (Luca: «Voglio un mock per togliere il bottone modifica, al click della card devo entrare e poterla eseguire», e
- * dai mock la A). Dal 14/12 la disciplina si sceglie prima, dalle tessere di «Avvia un'attività».
+ * dai mock la A). Dal 14/12 la disciplina si sceglie prima, dalle tessere di «Avvia un'attività». Dal 27/12 (mock B) ogni
+ * scheda ha di nuovo «Inizia», con condividi, modifica e il cestino.
  */
 class TheStartPageTest {
 
@@ -103,30 +104,36 @@ class TheStartPageTest {
     }
 
     /**
-     * «Le tue schede» e il «+» (06/12, Luca: <i>«il bottone nuova scheda palestra toglilo, metti un icona "+"»</i>, <i>«Il +
-     * deve essere molto più evidente»</i>, e l'ordine: <i>«Sotto palestra libera le pastiglie di selezione, sotto il testo "le
-     * tue schede" e il + e poi le varie schede già fatte»</i>). Sulla bici, che schede non ne ha, niente.
+     * «Crea una nuova scheda» e «Importa da foto o screen» (27/12, Davide con l'elenco delle schede di un'altra app: <i>«Sezione
+     * elenco schede ecc le voglio simile a questa»</i>; mock B), al posto di «Le tue schede» e del «+» del 06/12: sotto
+     * «Palestra libera» e il filtro, sopra le schede. L'importazione è la strada della foto della creazione, già scelta, solo
+     * dove le foto si leggono, con le stelline. Sulla bici, che schede non ne ha, niente.
      */
     @Test
-    @DisplayName("palestra libera, il filtro, «Le tue schede» con il «+», poi le schede")
-    void freeGymThenTheFilterThenTheHeadWithThePlus() {
+    @DisplayName("palestra libera, il filtro, «Crea una nuova scheda» e «Importa da foto o screen», poi le schede")
+    void freeGymThenTheFilterThenCreateAndImport() {
         TrainingPlanView shape = GymPages.forzaA();
         TrainingPlanView written = new TrainingPlanView(UUID.randomUUID(), "Test di forza", null, shape.exercises(),
                 shape.totalSets(), SportType.STRENGTH, List.of(), true);
-        String page = page(StartChoice.of(List.of(written, gym("Spinta")), Map.of(), NOW, null, null), null, Map.of());
+        String page = page(StartChoice.of(List.of(written, gym("Spinta")), Map.of(), NOW, null, null), null,
+                Map.of("scanAvailable", true));
         String gym = TemplatePages.element(page, "data-start-panel=\"STRENGTH\"");
 
         int libera = gym.indexOf("class=\"start-free-gym\"");
         int filtro = gym.indexOf("class=\"start-filter\"");
-        int titolo = gym.indexOf(">Le tue schede<");
-        int piu = gym.indexOf("class=\"start-plus\"");
+        int crea = gym.indexOf(">Crea una nuova scheda<");
+        int importa = gym.indexOf(">Importa da foto o screen<");
         int prima = gym.indexOf(">Spinta<");
-        assertThat(List.of(libera, filtro, titolo, piu, prima)).as("in quest'ordine").isSorted().doesNotContain(-1);
-        String plus = TemplatePages.element(gym, "class=\"start-plus\"");
-        assertThat(plus).startsWith("<a class=\"start-plus\" href=\"/plans/new?sport=STRENGTH\"")
-                .contains("aria-label=\"Nuova scheda di palestra\"");
-        assertThat(gym).as("il tratteggio non c'e' piu'").doesNotContain("start-new");
+        assertThat(List.of(libera, filtro, crea, importa, prima)).as("in quest'ordine").isSorted().doesNotContain(-1);
+        assertThat(TemplatePages.element(gym, "start-new")).startsWith("<a class=\"btn btn-primary start-new\" href=\"/plans/new?sport=STRENGTH\"");
+        assertThat(TemplatePages.element(gym, "start-import").replaceAll("\\s+", " "))
+                .startsWith("<a class=\"btn btn-secondary start-import\" href=\"/plans/new?sport=STRENGTH&amp;strada=foto#foto\"")
+                .as("usa il modello: le stelline").contains("ico-ai");
+        assertThat(gym).as("il titolo e il «+» non ci sono più").doesNotContain("Le tue schede").doesNotContain("start-plus");
         assertThat(page).as("niente segni nella testata").doesNotContain("page-top-signs");
+        assertThat(TemplatePages.element(page(StartChoice.of(List.of(gym("Spinta")), Map.of(), NOW, null, null), null,
+                Map.of()), "data-start-panel=\"STRENGTH\"")).as("senza la lettura delle foto niente importazione")
+                .contains("start-new").doesNotContain("start-import");
 
         assertThat(page).as("la bici non c'e' piu' (12/12)").doesNotContain("data-start-panel=\"CYCLING\"");
     }
@@ -140,22 +147,43 @@ class TheStartPageTest {
     }
 
     /**
-     * Luca, 06/12: <i>«Le schede create devo mantenere oltre a suddivisione [...] anche data e ora di creazione»</i>. Sotto
-     * l'ultima volta, il giorno e l'ora in cui è nata, nel fuso dell'atleta: le 00:08 UTC del 6 dicembre sono l'01:08 a Roma.
+     * Ogni scheda a due piani (27/12, mock B): sopra il nome, i conti e l'ultima volta, che aprono la scheda; sotto condividi
+     * (il testo scritto dal server), modifica, il cestino che chiede prima, e «Inizia», che la fa partire come «Esegui». Una
+     * scheda vuota non ha niente da far partire, e una a blocchi si modifica dove si legge. La data di creazione del 06/12 non
+     * c'è più sulla riga (mock B).
      */
     @Test
-    @DisplayName("ogni scheda dice il giorno e l'ora in cui è nata, nel fuso dell'atleta")
-    void eachCardSaysWhenItWasCreated() {
+    @DisplayName("ogni scheda: sopra cosa è, sotto condividi, modifica, cestino e «Inizia»")
+    void eachScheduleHasItsCommands() {
         TrainingPlanView shape = GymPages.forzaA();
-        TrainingPlanView made = new TrainingPlanView(UUID.randomUUID(), "Spinta", null, shape.exercises(),
+        TrainingPlanView push = new TrainingPlanView(UUID.randomUUID(), "Spinta", null, shape.exercises(),
                 shape.totalSets(), SportType.STRENGTH, List.of(), false, false, Instant.parse("2026-12-06T00:08:00Z"));
+        TrainingPlanView empty = new TrainingPlanView(UUID.randomUUID(), "Vuota", null, List.of(), 0);
         Map<String, Object> more = new HashMap<>();
         more.put("when", new RomeClock());
-        String gym = TemplatePages.element(page(StartChoice.of(List.of(made, gym("Senza data")), Map.of(), NOW, null,
-                null), null, more), "data-start-panel=\"STRENGTH\"");
+        more.put("shareTexts", Map.of(push.id(), "Spinta\n1. Panca piana: 3 × 10 · 40 kg"));
+        String gym = TemplatePages.element(page(StartChoice.of(List.of(push, empty), Map.of(), NOW, null, null), null, more),
+                "data-start-panel=\"STRENGTH\"");
 
-        assertThat(gym).contains("Creata il 6 dic 2026 alle 01:08");
-        assertThat(gym.split("start-card-made", -1)).as("solo la scheda che sa quando è nata").hasSize(2);
+        String row = TemplatePages.element(gym, "data-origin=\"mine\"");
+        assertThat(row).startsWith("<article class=\"card start-row\"")
+                .contains("<a class=\"start-row-open\" href=\"/plans/" + push.id() + "\"").contains(">Spinta<")
+                .contains("5 esercizi · 15 serie").contains("Mai fatta")
+                .as("la data di creazione non c'è più").doesNotContain("Creata il");
+        String foot = TemplatePages.element(row, "class=\"start-row-foot\"");
+        assertThat(foot).contains("data-share-text").contains("data-share-words=\"Spinta\n1. Panca piana: 3 × 10 · 40 kg\"")
+                .contains("data-share-done=\"Copiata\"").contains("aria-label=\"Condividi la scheda\"")
+                .contains("href=\"/plans/" + push.id() + "?modifica=1#plan-read\"").contains("aria-label=\"Modifica la scheda\"")
+                .contains("action=\"/plans/" + push.id() + "/delete\"")
+                .as("va nel Cestino, e lo dice").contains("data-confirm=\"Sei sicuro di voler eliminare questa scheda? "
+                        + "Va nel Cestino con i suoi esercizi e le sue serie: per 30 giorni puoi rimetterla.\"")
+                .contains("action=\"/plans/" + push.id() + "/execute\"").contains(">Inizia<");
+        assertThat(List.of(foot.indexOf("data-share-text"), foot.indexOf("aria-label=\"Modifica la scheda\""),
+                foot.indexOf("/delete\""), foot.indexOf("/execute\""))).as("condividi, modifica, cestino, Inizia").isSorted();
+
+        String nothing = gym.substring(gym.indexOf(">Vuota<"));
+        assertThat(nothing).as("una scheda vuota non parte e non si condivide").doesNotContain("/execute")
+                .doesNotContain("data-share-text").contains("href=\"/plans/" + empty.id() + "\" aria-label=\"Modifica la scheda\"");
     }
 
     /** Il {@code when} delle pagine, per l'atleta a Roma e in italiano ({@code AthleteTimeFormat} non si costruisce da qui). */
@@ -182,7 +210,8 @@ class TheStartPageTest {
                 .contains("<button class=\"plan-create-choice-card start-card\" type=\"submit\"")
                 .contains(">Palestra libera<").contains("Senza scheda · a esercizi")
                 .contains("Alla fine la tieni come scheda, se vuoi").contains("class=\"start-play\"");
-        assertThat(gym.indexOf("class=\"start-free-gym\"")).as("sopra il «+»").isLessThan(gym.indexOf("class=\"start-plus\""));
+        assertThat(gym.indexOf("class=\"start-free-gym\"")).as("sopra «Crea una nuova scheda»")
+                .isLessThan(gym.indexOf(">Crea una nuova scheda<"));
         assertThat(TemplatePages.element(page(StartChoice.of(List.of(gym("Spinta")), Map.of(), NOW, null, "RUNNING"), null,
                 Map.of()), "data-start-panel=\"RUNNING\"")).doesNotContain("palestra-libera");
 
@@ -264,21 +293,19 @@ class TheStartPageTest {
         String gym = TemplatePages.element(page, "data-start-panel=\"STRENGTH\"");
         assertThat(gym).contains(">Tocca a lei<").contains("Ultima volta").contains(">8 giorni fa<").contains(">ieri<")
                 .contains("5 esercizi · 15 serie").as("la riga non ripete lo sport").doesNotContain("Palestra · 5")
-                .as("il «+» al posto del tratteggio (06/12)")
-                .contains("<a class=\"start-plus\" href=\"/plans/new?sport=STRENGTH\"").contains("Nuova scheda di palestra");
-        // Ogni carta e' il collegamento alla sua scheda, con la freccia: li' si legge, si modifica e si esegue.
+                .as("«Crea una nuova scheda» al posto del «+» (27/12)")
+                .contains("<a class=\"btn btn-primary start-new\" href=\"/plans/new?sport=STRENGTH\"");
+        // Ogni scheda apre la sua pagina dalla parte di sopra, e sotto ha i suoi comandi (27/12, mock B).
         for (TrainingPlanView plan : List.of(legs, push, arms)) {
             String card = TemplatePages.element(gym, "href=\"/plans/" + plan.id() + "\"");
-            assertThat(card).as(plan.name()).startsWith("<a class=\"plan-create-choice-card start-card\"")
-                    .contains(">" + plan.name() + "<").contains("class=\"start-open\"").doesNotContain("<input");
+            assertThat(card).as(plan.name()).startsWith("<a class=\"start-row-open\"")
+                    .contains(">" + plan.name() + "<").doesNotContain("<input");
         }
         assertThat(gym).as("la palestra non si fa col GPS").doesNotContain("/allenamento/corsa");
-        // I soli moduli sono quelli di «Altro sport» (08/11), che porta il nome scritto, e di «Palestra libera» (14/11), che
-        // apre una seduta senza scheda: nessuno sceglie una scheda.
-        assertThat(page.replaceAll("(?s)<form class=\"start-(other|free-gym)\".*?</form>", ""))
-                .as("niente INIZIA e niente penna: la carta apre, la scheda esegue").doesNotContain("live-foot")
-                .doesNotContain("data-start-go").doesNotContain("data-start-edit").doesNotContain("name=\"scelta\"")
-                .doesNotContain("method=\"post\"").doesNotContain("Modifica la scheda");
+        // «Inizia» torna sulla riga (27/12, mock B): un modulo per scheda verso la sua esecuzione, nessuno che sceglie una
+        // scheda fra tante.
+        assertThat(page.split("/execute\"", -1)).as("un «Inizia» per scheda").hasSize(4);
+        assertThat(page).doesNotContain("live-foot").doesNotContain("name=\"scelta\"");
         assertThat(page).as("la corsa non salvata la scrive run.js, e nasce nascosta").contains("data-live-draft hidden");
     }
 
@@ -297,7 +324,8 @@ class TheStartPageTest {
                 .contains("href=\"/allenamento/corsa?sport=RUNNING\"").contains(">Corsa libera<")
                 .contains("Senza scheda · col GPS").contains("Tempo, distanza e passo").contains("class=\"start-play\"")
                 .doesNotContain("start-open");
-        assertThat(run).as("la corsa la crea il «+»").contains("<a class=\"start-plus\" href=\"/plans/new?sport=RUNNING\"");
+        assertThat(run).as("la corsa la crea «Crea una nuova scheda»")
+                .contains("<a class=\"btn btn-primary start-new\" href=\"/plans/new?sport=RUNNING\"");
         assertThat(page).as("la bici non si sceglie piu' (12/12)").doesNotContain("data-start-panel=\"CYCLING\"")
                 .doesNotContain("data-start-panel=\"SWIMMING\"");
         String swim = TemplatePages.element(page(StartChoice.of(List.of(gym("Gambe")), Map.of(), NOW, null, "CROSSFIT"), null,
@@ -308,7 +336,7 @@ class TheStartPageTest {
         assertThat(empty).contains(">Ancora nessuna scheda<").contains("la scrivi tu, te la scrive Myono o la fotografi")
                 .contains("class=\"btn btn-primary start-empty-go\"").contains("Nuova scheda di CrossFit")
                 .contains("start-empty-ico");
-        assertThat(swim).as("niente tratteggio sotto: il comando e' nella carta").doesNotContain("class=\"start-new\"")
+        assertThat(swim).as("niente «Crea» sotto: il comando e' nella carta").doesNotContain("start-new")
                 .contains("href=\"/plans/new?sport=CROSSFIT\"").doesNotContain("start-card");
     }
 

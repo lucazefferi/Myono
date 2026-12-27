@@ -50,9 +50,6 @@ class NothingIsBoldButTitlesTest {
             // The dates of a week in «Le prossime settimane» (11/12): the title of its card.
             ".coming-week-dates",
             ".lp h1, .lp h2", ".lp h3", ".live-draft-title", ".live-today-title", ".start-card-name",
-            // «Le tue schede» sopra le schede di «Scegli la scheda», accanto al «+» (06/12, Luca: «sotto il testo "le tue
-            // schede" e il +»).
-            ".start-list-title",
             // La parola di un bottone (19/12, Luca: «le scritte in bianco così piccole dentro tutti i bottoni si leggono
             // male»): il comando è la sola cosa sul bottone, e si legge al secondo peso.
             ".btn", ".agenda-command", ".plan-new",

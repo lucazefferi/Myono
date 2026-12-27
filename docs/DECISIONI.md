@@ -1275,6 +1275,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-26 (5) — La carta Racing si allinea anche a destra: sport e km a destra, il resto uguale
 - 2026-12-26 (8) — La carta Racing a destra allinea tutti i dati, l'icona delle carte mostra la carta, e i colori sono cinque
 - 2026-12-26 (12) — La cartolina si modifica da cinque schede sotto l'anteprima, non più dalla colonna di icone e dai vassoi
+- 2026-12-27 (1) — «Scegli la scheda» come l'elenco di un'altra app: «Crea una nuova scheda», «Importa da foto o screen», e ogni scheda con condividi, modifica, cestino e «Inizia»
 
 ### Mobile e integrazioni
 
@@ -65713,3 +65714,40 @@ Prove: `SharingAWorkoutTest.theEditorHasFiveTabs`, `theCardStartsMadeOnTheFirstT
 `saveAndShareSitUnderTheCard`, e `TheRacingCardTest.theCardsToolShowsTheCard`, rosse con il foglio e lo script di prima. Guardata
 sul banco a 390 e 360 punti in Bento e Vetro, con e senza foto, con Racing e con uno stile in bianco e nero; col dito: le schede,
 la carta che si mostra, i «Rimetti» dopo uno spostamento, il nome chiuso con Invio.
+
+## 2026-12-27 (1) — «Scegli la scheda» come l'elenco di un'altra app: «Crea una nuova scheda», «Importa da foto o screen», e ogni scheda con condividi, modifica, cestino e «Inizia»
+
+Il 27/12, Davide, con la cattura dell'elenco delle schede di un'altra app: *«Sezione elenco schede ecc le voglio simile a
+questa»*. Due varianti a confronto, una riga sola come nella cattura (A) e una carta a due piani (B): *«B»*.
+
+**Ora** (`training/start.html`, `live.css`):
+- **In cima, sotto il filtro, «Crea una nuova scheda»**, pieno a tutta larghezza, al posto di «Le tue schede» e del «+» del 06/12
+  (2026-12-06 (4)); sotto, **«Importa da foto o screen»**, con le stelline perché legge il modello. È la strada della foto della
+  creazione già scelta (`/plans/new?…&strada=foto#foto`), e c'è solo dove le foto di una scheda si leggono
+  (`ScheduleVisionService.isAvailable`, dal controller).
+- **Ogni scheda è una carta a due piani.** Sopra quello che è: il nome, esercizi e serie (o blocchi, km e minuti), le etichette
+  «Myono», «Importata», «Tocca a lei», l'ultima volta e le sagome dei muscoli (21/12); tutta la parte di sopra apre la scheda.
+  Sotto, dopo un filo: **condividi, modifica, il cestino e «Inizia»**.
+- **«Inizia» fa partire la scheda come «Esegui»** sulla sua pagina (`POST /plans/<built-in function id>/execute`, le stesse regole: un allenamento
+  alla volta, la corsa dal vivo per le ripetute). Una scheda vuota non ce l'ha: la riga la apre, e lì si riempie. Torna così
+  l'avvio dall'elenco tolto il 26/10 (2026-10-26 (10)), su richiesta.
+- **Modifica** apre la scheda di palestra già in «Modifica» (`?modifica=1`); una scheda a blocchi si modifica dove si legge.
+- **Il cestino chiede prima**, con la conferma di sempre, e la scheda va nel Cestino (`TrashService`). La frase diceva «non si
+  può annullare», falso dal 20/11: ora dice che va nel Cestino e per quanti giorni si rimette (`TrashService.KEPT_DAYS`), anche
+  sulla pagina della scheda.
+- **Condividi manda la scheda in parole** con la condivisione del telefono: il nome, poi un esercizio per riga («1. Panca piana:
+  3 × 10 · 62,5 kg · recupero 1:30») o un blocco per riga («Lavoro: 6 × 1000 m a 4:38/km, recupero 1:30 corsa lenta») e il totale.
+  Il testo lo scrive Java dalla scheda che la pagina ha già letto (`PlanAsText`, nella lingua dell'atleta, i decimali con la
+  virgola), mai il modello. Dove il telefono non ha la condivisione (l'app Android: la sua WebView non ce l'ha) il testo si copia
+  e accanto alle icone compare «Copiata». Lo script è quello di «Condividi il profilo», che sa fare tutti e due: `persone.js` ora
+  si chiama `share.js`.
+
+**Tolto, di proposito, come nella variante B**: il giorno e l'ora in cui la scheda è nata, sulla riga dal 06/12.
+
+**Non fatto**: le schede «Storico» e «Calcolo 1RM» della cattura. Lo storico c'è già altrove; il calcolo dell'1RM in Myono non
+c'è, e resta una domanda aperta.
+
+Prove: `TheStartPageTest.freeGymThenTheFilterThenCreateAndImport` e `eachScheduleHasItsCommands` (rosse con il template di
+prima), le altre della pagina riscritte; `PlanAsTextTest` (rossa con i decimali scritti da `toPlainString`). Guardata sul banco in
+Vetro a 390 e 360; col dito: la copia con «Copiata», la conferma del cestino, «Modifica» aperta, «Importa» sulla foto, «Inizia»
+che apre l'allenamento.

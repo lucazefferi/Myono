@@ -22873,7 +22873,6 @@ details.plan-create-exercise-card[data-block-kind][open] {
 :root[data-style="galassia"] .chat-voice-bar[data-state="listening"] .chat-voice-orb,
 :root[data-style="galassia"] .chat-voice-bar[data-state="speaking"] .chat-voice-orb,
 :root[data-style="galassia"] .start-filter-pill:has(input:checked),
-:root[data-style="galassia"] .start-plus,
 :root[data-style="bento"] .btn-primary:not(:disabled),
 :root[data-style="bento"] .btn-danger:not(:disabled),
 :root[data-style="bento"] .macro-picks .macro-pick[aria-pressed="true"],
@@ -22886,8 +22885,7 @@ details.plan-create-exercise-card[data-block-kind][open] {
 :root[data-style="bento"] .chat-action-choices .pain-check .btn:not(:disabled),
 :root[data-style="bento"] .chat-voice-bar[data-state="listening"] .chat-voice-orb,
 :root[data-style="bento"] .chat-voice-bar[data-state="speaking"] .chat-voice-orb,
-:root[data-style="bento"] .start-filter-pill:has(input:checked),
-:root[data-style="bento"] .start-plus {
+:root[data-style="bento"] .start-filter-pill:has(input:checked) {
   --vetro: var(--accent);
   border: 1px solid color-mix(in oklch, var(--vetro) 75%, white);
   /* The mock 3a (19/12, Luca, on the magenta mixed into the page's navy: «sembra solo uva», then «desaturata/appannata»):

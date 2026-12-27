@@ -814,7 +814,7 @@ niente da clonare, senza un errore (`PlanAddExerciseTest.theSavedPlanAddsLikeThe
 validazione ferma l'invio, o resta sopra alla frase.
 
 **I segni sono tre e non hanno niente dietro: `+`, `×`, la penna.** Puliti, nel colore dell'accento,
-**mai un bollo pieno** — accanto a una parola un cerchio pieno pesa piu' della parola. *L'eccezione scritta* e' il «+» di «Le tue schede» in «Scegli la scheda» (`.start-plus`, 06/12, Luca: *«Il + deve essere molto più evidente»*): li' il «+» e' il comando della riga, da solo. Venti pixel e
+**mai un bollo pieno** — accanto a una parola un cerchio pieno pesa piu' della parola. Il «+» pieno di «Le tue schede» in «Scegli la scheda» (06/12) non c'e' piu' dal 27/12: al suo posto il bottone «Crea una nuova scheda» (mock B). Venti pixel e
 non quindici: sotto, sono segni che si indovinano. Le sagome delle discipline prendono l'accento
 ovunque, **tranne nel calendario mensile, dove sono bianche** (e gialle quelle di un test, che è la sua seduta: 11/12, `is-test`; **e una data segnata è la sagoma della sua disciplina con il
 suo segno**, la T, la bandiera o la stella, uno per casella in alto a destra, mai una stella da sola - Luca, 11/12, *«mai»*: `MonthCell.glyphs`, `sign`) (06/11, Luca: «icone nel calendario tutte bianche»;

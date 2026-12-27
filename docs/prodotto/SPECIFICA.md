@@ -1613,10 +1613,18 @@ informativo senza vendor lock-in.
 > **[v4.730] (2026-12-06)** **«Scegli la scheda» ha un filtro in cima, «Tutte», «Mie», «Myono», «Importate», con il numero, e
 > un'etichetta «Myono» o «Importata» accanto al nome** (erano i gruppi «Le tue schede» e «Scritte da Myono», [v4.513]; il filtro
 > c'è con almeno due origini), **e ogni carta dice il giorno e l'ora in cui è nata**
-> («Creata il 6 dic 2026 alle 01:08», nel fuso dell'atleta). Importata è una scheda nata da una foto letta, dal 06/12
+> («Creata il 6 dic 2026 alle 01:08», nel fuso dell'atleta; *tolto dalla [v4.899]*). Importata è una scheda nata da una foto letta, dal 06/12
 > (`training_plans.imported`, V275): quelle fotografate prima restano fra le «Mie». **«+ Nuova scheda» non è più la prima voce
 > tratteggiata** ([v4.513]): **sotto l'attività libera c'è il filtro, poi «Le tue schede» con un «+» pieno a destra, poi le
 > schede**; il «+» porta alla nuova scheda di quella disciplina, e sulla bici non c'è (`docs/DECISIONI.md`, 2026-12-06 (4)).
+> *Il titolo e il «+» sostituiti dalla [v4.899].*
+> **[v4.899] (2026-12-27)** *(cambia [v4.730])* **«Scegli la scheda» come l'elenco di un'altra app**: sotto il filtro **«Crea una
+> nuova scheda»**, pieno, e **«Importa da foto o screen»**, con le stelline, solo dove le foto si leggono, che apre la creazione
+> con la foto già scelta. **Ogni scheda è una carta a due piani**: sopra il nome, esercizi e serie, le etichette, l'ultima volta e
+> le sagome dei muscoli, che aprono la scheda; sotto **condividi** (la scheda in parole con la condivisione del telefono, o
+> copiata con «Copiata» dove non c'è), **modifica** (la palestra già in «Modifica»), **il cestino** (chiede prima; la scheda va
+> nel Cestino per 30 giorni, e la conferma ora lo dice anche sulla pagina della scheda) e **«Inizia»**, che la fa partire come
+> «Esegui»; una scheda vuota non ha «Inizia». Il giorno della creazione non c'è più (`docs/DECISIONI.md`, 2026-12-27 (1)).
 > **[v4.686] (2026-12-03)** **Nelle pillole di «Questa settimana» c'è la sagoma dell'allenamento del giorno**, fatto o in
 > programma, al posto dell'archetto sotto, piccola e nel colore opposto alla pillola (rosa sui giorni passati, azzurra su oggi);
 > **una seduta saltata è una pillola grigia con la sagoma nera e una riga nera di traverso**. Un giorno
