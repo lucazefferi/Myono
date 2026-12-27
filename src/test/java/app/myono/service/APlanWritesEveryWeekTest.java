@@ -274,6 +274,31 @@ class APlanWritesEveryWeekTest {
         }
     }
 
+    /**
+     * 27/12, a Sunday: a plan opened with Monday, Wednesday and Friday as its days had nothing left in its first week, and
+     * the start test went with it; the first rewrite then put one on Monday, beside the one of week five.
+     */
+    @Test
+    @DisplayName("aperto di domenica con la settimana già finita, il piano comincia con il test la settimana dopo")
+    void aPlanOpenedWhenItsWeekIsOverOpensWithItsTestTheWeekAfter() {
+        LocalDate sunday = MONDAY.plusDays(6);
+        Set<DayOfWeek> off = EnumSet.of(DayOfWeek.TUESDAY, DayOfWeek.THURSDAY, DayOfWeek.SATURDAY, DayOfWeek.SUNDAY);
+        for (PlanPurpose purpose : List.of(PlanPurpose.IMPROVE_SPORT, PlanPurpose.ACTIVITY_RETURN)) {
+            for (SportType sport : DISCIPLINES) {
+                var spec = new PlanWriter.Spec(purpose, sport, null, sunday, sunday, sunday.plusWeeks(6), null, 3, off,
+                        Set.of(), new BigDecimal("30"), 270, false);
+                List<Week> weeks = PlanWriter.write(spec);
+                String what = purpose + " " + sport;
+                assertThat(weeks.get(0).sessions()).as("%s: la prima settimana è finita", what).isEmpty();
+                Session first = all(weeks).stream().min(java.util.Comparator.comparing(Session::day)).orElseThrow();
+                assertThat(PlanTests.Test.is(first.workout())).as("%s: la prima seduta è il test, non %s", what,
+                        first.workout()).isTrue();
+                assertThat(all(weeks).stream().filter(one -> PlanTests.Test.is(one.workout()))
+                        .filter(one -> one.day().isBefore(sunday.plusWeeks(2)))).as("%s: uno solo", what).hasSize(1);
+            }
+        }
+    }
+
     @Test
     @DisplayName("riscritto dopo il test, il piano non lo rimette nei giorni che restano della stessa settimana")
     void aTestAlreadyRunIsNotWrittenAgain() {

@@ -559,19 +559,39 @@ public final class PlanWriter {
             this(number, total, monday, factor, load, quality, soft, level, gentle, rehab, null, 0, null, 0, false, 0, -1,
                     null);
         }
+
+        /**
+         * This week with the start test the first week had no day for (27/12: a plan opened on a Sunday, with its days already
+         * past, lost it, as {@link MixedWeeks} never did): a loading week starts with it, a deload has it as its test.
+         */
+        Frame carryingTheStartTest() {
+            Load carried = load == Load.LOAD ? Load.START_TEST : load == Load.DELOAD ? Load.DELOAD_TEST : load;
+            return new Frame(number, total, monday, factor, carried, quality, soft, level, gentle, rehab, q1, q1Rung, q2,
+                    q2Rung, eased, strides, walk, longKm);
+        }
     }
 
     // ---------------------------------------------------------------- il piano
 
-    /** Tutte le settimane del piano, dalla prima all'ultima. Vuoto se le date non tornano. */
+    /**
+     * All the plan's weeks, first to last; empty when the dates do not add up. A first week with no day left for its test
+     * hands it to the second ({@link Frame#carryingTheStartTest}).
+     */
     public static List<Week> write(Spec spec) {
         if (spec == null || spec.purpose() == null || spec.planStart() == null || spec.end() == null
                 || spec.end().isBefore(spec.planStart())) {
             return List.of();
         }
         List<Week> weeks = new ArrayList<>();
-        for (Frame frame : coached(spec, frames(spec))) {
-            weeks.add(fill(spec, frame, 0));
+        List<Frame> frames = new ArrayList<>(coached(spec, frames(spec)));
+        for (int i = 0; i < frames.size(); i++) {
+            Frame frame = frames.get(i);
+            Week week = fill(spec, frame, 0);
+            weeks.add(week);
+            if (i + 1 < frames.size() && frame.load() == Load.START_TEST && testDue(spec, frame)
+                    && week.sessions().stream().noneMatch(one -> PlanTests.Test.is(one.workout()))) {
+                frames.set(i + 1, frames.get(i + 1).carryingTheStartTest());
+            }
         }
         return List.copyOf(weeks);
     }

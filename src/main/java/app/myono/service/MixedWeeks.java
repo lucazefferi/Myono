@@ -365,6 +365,9 @@ final class MixedWeeks {
             if (mix.isMixed()) {
                 sessions = split(sessions);
             }
+            // A week that already has its test, one moved there by hand included, takes no test left behind (27/12).
+            LocalDate thisMonday = firstMonday.plusWeeks(w);
+            pendingTests.removeIf(test -> base.testedIn(test.sport(), thisMonday));
             boolean testsHere = w == 0 || !pendingTests.isEmpty();
             if (w > 0 && !pendingTests.isEmpty()) {
                 sessions = withTests(sessions, pendingTests);
