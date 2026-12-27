@@ -1454,6 +1454,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-11-15 (2) — I rifiuti che si vedono: un 429 o un 503 a una richiesta htmx dice cosa è successo, e il tracker riprova da solo
 - 2026-11-15 (3) — La Home della domenica di nuovo sotto il tetto: quattro letture di cose che aveva già in mano, e il tetto scende a 64
 - 2026-11-20 (7) — La Home legge una volta la settimana della carta e l'ultimo check-up: quattro letture in meno, e il tetto scende a 60
+- 2026-12-27 (6) — La Home della domenica legge le date segnate una volta: due letture in meno, e il tetto scende a 61
 - 2026-11-15 (9) — Il blocco del disco esce dall'app: a guardare il volume del database è un monitor su Railway
 - 2026-11-13 (27) — Strava se ne va del tutto: gli allenamenti importati si cancellano, e il nome resta solo nella storia
 - 2026-11-23 (2) — «Mantieni l'accesso» non si perde più dopo un deploy: tre richieste insieme non sembrano un furto
@@ -65796,9 +65797,8 @@ prima seduta era `RUN_INTERVALS`); le tre IT, rosse oggi, domenica, e verdi con 
 
 **Resta rossa `TheHomeCountsItsQueriesIT`** (due prove): la domenica vera la Home fa 63 letture, il tetto è 62. Non è un
 cambiamento recente: la stessa prova sul commit che ha fissato il tetto (b852bd2e2, 24/12) fa 63, con le stesse istruzioni
-una per una. Il 62 era stato misurato con l'orologio della JVM spostato, e PostgreSQL non si sposta con lui. La lettura che
-si può togliere è il profilo riletto da `NutritionService.card` (la Home l'ha già da `CurrentAthlete.profile`), come il
-15/11 per «Attività recenti»; non fatta, la sessione si è fermata qui.
+una per una. Il 62 era stato misurato con l'orologio della JVM spostato, e PostgreSQL non si sposta con lui. Tolte le letture
+doppie nella sezione (6); quella che questa pagina indicava, il profilo riletto da `NutritionService.card`, era sbagliata.
 
 ## 2026-12-27 (3) — «Il tuo 2026»: l'anno dell'atleta in storie, dal 27 dicembre al 15 gennaio, con un'immagine da condividere
 
@@ -65937,3 +65937,19 @@ Prove, viste fallire: `LandingTryoutTest` (le nove risposte scritte una per una,
 `theSportsAreTheOnesOfTheApp`, `theClosedBetaIsSaid`, `theDoorAtHandIsOneAtATime`. Guardata a 360, 402, 430, 820, 1104 e 1440 punti,
 in italiano e in inglese; le nove risposte con un dito vero e con il movimento ridotto, la pagina senza script, e scorrendola
 tutta su cinque schermi mai due inviti insieme.
+
+## 2026-12-27 (6) — La Home della domenica legge le date segnate una volta: due letture in meno, e il tetto scende a 61
+
+`TheHomeCountsItsQueriesIT` era rossa la domenica, 63 letture contro 62, e con lei la CI di `main`. Stampate le 63 istruzioni
+con la loro pila: per la carta della settimana proposta `WeekRearrangementService` chiedeva le date segnate tre volte, i test
+della settimana, le gare e i test con i giorni attorno. Ora le legge una volta, sulla finestra più larga (dal giorno prima
+della settimana alla fine dello scarico di una gara), e ognuno ne prende i suoi giorni. Lo stesso per le altre due strade che
+chiedevano gare e test uno dopo l'altro: la proposta della settimana e l'avviso di una seduta spostata a mano. Cosa
+propone la settimana non cambia. Misurato: 63 → 61 la domenica vera e il lunedì; il tetto scende a 61.
+
+**La strada scritta in (2) non toglieva niente**, provata e annullata: `NutritionCardModel` apre una transazione sua, e dentro
+di lei il profilo, gli obiettivi scritti dall'atleta e i sette giorni sono già una lettura sola dell'account. Quale lettura è
+doppia lo dice l'elenco delle istruzioni, non il codice.
+
+**Un altro giorno si misura spostando due orologi.** Il 62 veniva da `faketime` sulla sola JVM. Il lunedì di qui è misurato con
+la JVM e PostgreSQL spostati insieme: un cluster a parte, avviato con `LD_PRELOAD` di `libfaketimeMT` e lo stesso scarto.
