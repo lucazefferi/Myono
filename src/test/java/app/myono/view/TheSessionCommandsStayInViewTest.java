@@ -123,7 +123,7 @@ class TheSessionCommandsStayInViewTest {
         int frammento = markup.indexOf("th:fragment=\"deleteWorkout(");
         assertThat(frammento).as("il comando e' un frammento solo").isGreaterThan(0);
         assertThat(markup.substring(frammento, markup.indexOf("</form>", frammento)))
-                .contains("data-confirm=#{history.deleteConfirm}")
+                .contains("data-confirm=#{history.deleteConfirm(${keptDays})}")
                 .contains("name=\"from\" value=\"tracker\"");
 
         assertThat(markup.split("th:fragment=\"deleteWorkout\\(", -1).length - 1)

@@ -52,7 +52,7 @@ class ADestructiveIconHasAirAroundItTest {
         int form = card.indexOf("<form class=\"session-delete\"");
         assertThat(form).isPositive();
         assertThat(card.substring(form, card.indexOf('>', form)))
-                .contains("data-confirm=#{lastSession.deleteConfirm}").contains("data-send-once");
+                .contains("data-confirm=#{lastSession.deleteConfirm(${keptDays})}").contains("data-send-once");
         assertThat(css()).doesNotContainPattern("\\.last-session-tools > \\.session-delete \\{[^}]*destructive-gap");
     }
 

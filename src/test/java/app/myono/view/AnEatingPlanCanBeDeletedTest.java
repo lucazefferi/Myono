@@ -29,7 +29,8 @@ class AnEatingPlanCanBeDeletedTest {
         String card = page.substring(page.indexOf("id=\"scheda-alimentare\""));
         card = card.substring(0, card.indexOf("</section>"));
         assertThat(card).containsPattern("<form class=\"diet-plan-delete\" action=\"/diet/plan/delete\" method=\"post\""
-                + "\\s+data-confirm=\"Il piano alimentare salvato verrà eliminato definitivamente\\. Vuoi continuare\\?\"")
+                + "\\s+data-confirm=\"Sei sicuro di voler eliminare il piano alimentare\\? "
+                + "Va nel Cestino: per 30 giorni puoi rimetterlo\\.\"")
                 .contains(">Elimina il piano</button>");
 
         BodyPages.Diet none = new BodyPages.Diet();

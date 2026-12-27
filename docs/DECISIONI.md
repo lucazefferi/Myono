@@ -1265,6 +1265,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-23 (11) — La Home di Vetro: l'avviso sulla scheda di oggi è un allarme accanto all'anello, e le ultime osservazioni restano
 - 2026-12-23 (16) — Il tocco su un giorno della settimana non riporta più il carosello della Home alla prima scheda
 - 2026-12-23 (18) — L'avviso del Cestino ha «Ho capito», che lo chiude
+- 2026-12-27 (7) — «Non si può annullare» resta solo su quello che non si recupera
 - 2026-12-24 (1) — «Myono dice» senza commento dice come iniziare la giornata, mai un riquadro vuoto
 - 2026-12-24 (2) — A menu aperto la pagina sotto non prende il dito, e un campo che si scriveva perde la tastiera
 - 2026-12-24 (4) — Gli avvisi della Home si aprono sopra la pagina finché non sono risolti, con una X che vale per oggi
@@ -65953,3 +65954,17 @@ doppia lo dice l'elenco delle istruzioni, non il codice.
 
 **Un altro giorno si misura spostando due orologi.** Il 62 veniva da `faketime` sulla sola JVM. Il lunedì di qui è misurato con
 la JVM e PostgreSQL spostati insieme: un cluster a parte, avviato con `LD_PRELOAD` di `libfaketimeMT` e lo stesso scarto.
+
+## 2026-12-27 (7) — «Non si può annullare» resta solo su quello che non si recupera
+
+Dal 20/11 un allenamento, una scheda e il piano alimentare eliminati restano nel Cestino, e la conferma diceva ancora «Non si può
+annullare»: una frase più vecchia del Cestino. Il 27/12 l'aveva persa solo la scheda di palestra. Luca: *«Solo ci ciò che non si
+può recuperare»*. Ora le conferme di un allenamento (Home, storico, pagina, seduta aperta, calendario), di una scheda a blocchi, un
+WOD, un circuito o un'attività, e del piano alimentare dicono «Va nel Cestino: per 30 giorni puoi rimetterlo», con i giorni di
+`TrashService.KEPT_DAYS`.
+
+**La frase resta dove è vera**: una seduta in programma, una data segnata, una nota, un referto e i suoi valori, un allenamento dal vivo non
+salvato, i dati del telefono, l'account. **E il piano alimentare sostituito da un'importazione**: `DietPlanStore.replace` lo
+elimina senza passare dal Cestino, e la pagina continua a dirlo.
+
+Prova: `ConfirmDialogTest.whatGoesToTheBinSaysSo`, le frasi nelle due lingue e i giorni passati da ogni pagina.
