@@ -17,7 +17,7 @@
 # the runtime image on 2026-12-23, the same way, and from Docker Hub too.
 
 # ---------- build stage ----------
-FROM maven:3.9-eclipse-temurin-21@sha256:c2a2c58516d160f43b50f12baa427ca86989e0bc942609e04aff61da5d9a7d74 AS build
+FROM maven:3.10.2-eclipse-temurin-27@sha256:f290c21ed5f807f94c4d9cb4bfd7d73fa2be3b3905ee508130352935eea0e23f AS build
 WORKDIR /app
 
 # Copy the POM first so the dependency layer is cached until the POM itself changes.
