@@ -729,6 +729,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-26 (9) — Un test fatto non ha più la carta, e «Myono dice» a check-up fatto non chiede il check-up
 - 2026-12-26 (10) — Un test più lento torna in piano al posto di una seduta dura, senza conflitti, per ogni disciplina; la proposta si apre in un foglio
 - 2026-12-26 (11) — Un test o una gara più lenti del record della loro distanza diventano un'osservazione
+- 2026-12-27 (2) — Un piano aperto quando la sua settimana è finita comincia con il test la settimana dopo, e uno solo
 
 ### Nutrizione, peso, check-up e salute
 
@@ -65769,3 +65770,29 @@ Prove: `TheStartPageTest.freeGymThenTheFilterThenCreateAndImport` e `eachSchedul
 prima), le altre della pagina riscritte; `PlanAsTextTest` (rossa con i decimali scritti da `toPlainString`). Guardata sul banco in
 Vetro a 390 e 360; col dito: la copia con «Copiata», la conferma del cestino, «Modifica» aperta, «Importa» sulla foto, «Inizia»
 che apre l'allenamento.
+
+## 2026-12-27 (2) — Un piano aperto quando la sua settimana è finita comincia con il test la settimana dopo, e uno solo
+
+La CI di `main` era rossa dal 26/12 su tre prove dei piani (`AHandMovedSessionStaysIT.aTestMovedByHandKeepsItsDate`,
+`APlanSitsBesideTheOthersIT`, tutte e due le prove), e solo il sabato e la domenica: di mercoledì, con l'orologio spostato
+(`faketime`), erano verdi. Non era la prova: era il piano. Un atleta che si allena lunedì, mercoledì e venerdì e apre il
+piano di domenica ha la prima settimana già finita, e `PlanWriter.write` scriveva il test d'inizio solo in quella - nessun
+giorno, nessun test. Il piano cominciava con le ripetute, contro la regola del 05/11 (*«il primo allenamento nei piani deve
+sempre essere un test»*). E alla prima riscrittura con una seduta spostata a mano `MixedWeeks`, che i test rimasti senza
+giorno li porta alla settimana dopo, ne metteva uno il lunedì: due test.
+
+Ora le due strade fanno la stessa cosa. `PlanWriter.write`: una prima settimana di test senza il test, perché non ha giorni,
+passa il test alla seconda (`Frame.carryingTheStartTest`: una settimana di carico diventa la settimana del test d'inizio, uno
+scarico lo scarico con il test). `MixedWeeks.write`: un test rimasto indietro non entra in una settimana che il suo test ce
+l'ha già (`Spec.testedIn`, anche quello spostato lì a mano), che è la domanda che `PlanWriter.testDue` faceva già.
+
+Prove: `APlanWritesEveryWeekTest.aPlanOpenedWhenItsWeekIsOverOpensWithItsTestTheWeekAfter` (rossa senza la correzione: la
+prima seduta era `RUN_INTERVALS`); le tre IT, rosse oggi, domenica, e verdi con le due correzioni, di domenica e di mercoledì
+(`faketime`). Con la sola correzione di `PlanWriter` `aTestMovedToTheNextWeekIsNotWrittenAgain` diventava rossa (tre test):
+è quella che ha portato la seconda.
+
+**Resta rossa `TheHomeCountsItsQueriesIT`** (due prove): la domenica vera la Home fa 63 letture, il tetto è 62. Non è un
+cambiamento recente: la stessa prova sul commit che ha fissato il tetto (b852bd2e2, 24/12) fa 63, con le stesse istruzioni
+una per una. Il 62 era stato misurato con l'orologio della JVM spostato, e PostgreSQL non si sposta con lui. La lettura che
+si può togliere è il profilo riletto da `NutritionService.card` (la Home l'ha già da `CurrentAthlete.profile`), come il
+15/11 per «Attività recenti»; non fatta, la sessione si è fermata qui.
