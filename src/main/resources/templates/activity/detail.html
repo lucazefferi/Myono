@@ -270,7 +270,8 @@
          carta, l'ultima cosa della pagina e la piu' accesa. Il mock lo mette nel ⋯, che non entra (il
          default del piano); la conferma e' quella di sempre, e diventa rosso sotto il dito. */-->
     <form class="activity-delete" th:action="@{'/activities/' + ${activity.id()} + '/delete'}" method="post"
-          th:attr="data-confirm=#{activity.delete.confirm}">
+          th:with="keptDays=${T(app.myono.service.TrashService).KEPT_DAYS}"
+          th:attr="data-confirm=#{activity.delete.confirm(${keptDays})}">
         <button class="btn btn-quiet" type="submit" th:text="#{activity.delete}">Delete activity</button>
     </form>
 </main>

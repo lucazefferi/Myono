@@ -1017,7 +1017,8 @@
                 <form class="record-erase" th:action="@{'/activities/' + ${fatta.id()} + '/delete'}" method="post">
                     <input type="hidden" name="back" value="/planned">
                     <button class="orb-x" type="submit"
-                            th:attr="data-confirm=#{activity.delete.confirm},aria-label=#{planned.delete}">
+                            th:with="keptDays=${T(app.myono.service.TrashService).KEPT_DAYS}"
+                            th:attr="data-confirm=#{activity.delete.confirm(${keptDays})},aria-label=#{planned.delete}">
                         <span th:replace="~{fragments/icons :: icon('remove')}"></span>
                     </button>
                 </form>

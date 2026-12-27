@@ -6204,3 +6204,20 @@ due parti.
   (`OnlyThisAthleteReachesTheCoachTest` resta). Ogni query delle analisi filtra su `research_consent_at IS NOT NULL`.
 
 Se non si fa: il consenso raccoglie sì senza niente da studiare, e i piani continuano a seguire solo le regole scritte a mano.
+
+## 135. Il massimale stimato (1RM) dei tuoi esercizi — *deciso il 27/12 (Luca); da avviare, prima il mock*
+
+**Cos'è**: il peso più alto che si solleva una volta sola, stimato da una serie normale (80 kg × 5 fanno circa 90 kg), per vedere se
+si diventa più forti anche quando cambiano pesi e ripetizioni. Nasce dalla voce «Calcolo 1RM» nella cattura di Davide
+(DECISIONI 2026-12-27 (1)); Luca: *«1rm ok»*, da fare in un'altra sessione.
+
+**C'è già**: la formula, `StrengthTestLoads.oneRepMax` (Brzycki), usata per il test di forza e per lo sforzo delle sedute; la storia di
+un esercizio da ogni scheda, `ExerciseHistory`, con la chiave dei record `ExerciseKey`. Si riusano, non se ne scrive una seconda. Il
+conto è di Java, senza modello.
+
+**Da decidere sul mock** (Bento e Vetro): dove sta (la pagina di un esercizio, i record, o una voce accanto alle schede), se si può
+anche calcolare da un peso e delle ripetizioni scritti a mano come nella cattura, e fino a quante ripetizioni la stima si mostra:
+sopra una decina è poco affidabile, e il numero lo decide Davide. Va detto che è una stima. Fuori le serie che non contano per la
+scheda (`replaced_from`, `pain_eased`) e gli esercizi senza un carico.
+
+**Se non si fa**: il massimale resta un conto interno, e chi cambia ripetizioni non vede se è più forte.

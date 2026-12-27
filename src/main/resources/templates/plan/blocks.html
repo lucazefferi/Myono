@@ -221,7 +221,8 @@
 
     <!--/* Il modulo del cestino: vuoto, dopo il modulo della scheda; il bottone e' sopra (form=). */-->
     <form id="plan-blocks-delete" th:action="@{'/plans/' + ${plan.id()} + '/delete'}" method="post"
-          th:attr="data-confirm=#{${'plan.noun.deleteConfirm.' + noun}}"></form>
+          th:with="keptDays=${T(app.myono.service.TrashService).KEPT_DAYS}"
+          th:attr="data-confirm=#{${'plan.noun.deleteConfirm.' + noun}(${keptDays})}"></form>
 
     <!--/* «Attività salvata», come la palestra: dopo un invio senza script (blocksSaved), e dopo ogni salvataggio da
          solo (app.js, data-plan-saved). */-->

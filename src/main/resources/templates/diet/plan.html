@@ -196,7 +196,8 @@
                  quieto, come «Elimina attività», con la conferma di sempre (data-confirm). Un modulo suo, fratello dei moduli dei
                  pasti e mai dentro uno di loro. */-->
             <form class="diet-plan-delete" th:action="@{/diet/plan/delete}" method="post"
-                  th:attr="data-confirm=#{diet.plan.deleteConfirm}">
+                  th:with="keptDays=${T(app.myono.service.TrashService).KEPT_DAYS}"
+                  th:attr="data-confirm=#{diet.plan.deleteConfirm(${keptDays})}">
                 <button class="btn btn-quiet" type="submit" th:text="#{diet.plan.delete}">Delete the plan</button>
             </form>
         </section>

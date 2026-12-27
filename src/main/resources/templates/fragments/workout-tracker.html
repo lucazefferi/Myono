@@ -788,7 +788,8 @@
 
 <form th:fragment="deleteWorkout(extraClass, label)" th:class="${extraClass}"
       th:action="@{'/sessions/' + ${workout.id()} + '/delete'}" method="post"
-      th:attr="data-confirm=#{history.deleteConfirm}">
+      th:with="keptDays=${T(app.myono.service.TrashService).KEPT_DAYS}"
+      th:attr="data-confirm=#{history.deleteConfirm(${keptDays})}">
     <input type="hidden" name="from" value="tracker">
     <!--/* La parola cambia con il posto e non il comando: nella pillola accanto a "termina
          allenamento" ci sta "elimina", in fondo alla carta di una seduta finita c'e' spazio per

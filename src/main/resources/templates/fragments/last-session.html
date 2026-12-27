@@ -282,7 +282,8 @@
             <th:block th:replace="~{fragments/last-session :: shareAndCharts}"></th:block>
             <form class="session-delete" method="post"
                   th:action="@{'/activities/' + ${block.activity().id()} + '/delete'}"
-                  th:attr="data-confirm=#{lastSession.deleteConfirm}" data-send-once>
+                  th:with="keptDays=${T(app.myono.service.TrashService).KEPT_DAYS}"
+                  th:attr="data-confirm=#{lastSession.deleteConfirm(${keptDays})}" data-send-once>
                 <input type="hidden" name="back" value="/dashboard">
                 <button class="rbtn delete-x orb-x" type="submit"
                         th:attr="aria-label=#{lastSession.delete}">

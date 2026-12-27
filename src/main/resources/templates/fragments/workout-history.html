@@ -252,9 +252,10 @@
             <form class="history-delete" th:if="${workout.isSession()}"
                   th:with="deleteAt=${filter.chosen() == null}
                           ? @{'/sessions/' + ${workout.id()} + '/delete'(page=${page})}
-                          : @{'/sessions/' + ${workout.id()} + '/delete'(page=${page},sport=${filter.chosenId()})}"
+                          : @{'/sessions/' + ${workout.id()} + '/delete'(page=${page},sport=${filter.chosenId()})},
+                          keptDays=${T(app.myono.service.TrashService).KEPT_DAYS}"
                   th:action="${deleteAt}" method="post"
-                  th:attr="data-confirm=#{history.deleteConfirm}"
+                  th:attr="data-confirm=#{history.deleteConfirm(${keptDays})}"
                   th:hx-post="${deleteAt}"
                   hx-target="#workout-history" hx-swap="outerHTML">
                 <button class="rbtn delete-x orb-x" type="submit"

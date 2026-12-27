@@ -157,6 +157,44 @@ class ConfirmDialogTest {
     }
 
     /**
+     * What goes to the bin says so, with the days it stays there, and never that it cannot be undone: the sentence was
+     * older than the bin (20/11) and false since. What is really lost keeps the old one.
+     */
+    @Test
+    @DisplayName("«non si può annullare» only for what does not come back")
+    void whatGoesToTheBinSaysSo() throws IOException {
+        List<String> kept = List.of("plan.deleteConfirm", "plan.noun.deleteConfirm.scheda", "plan.noun.deleteConfirm.wod",
+                "plan.noun.deleteConfirm.circuito", "plan.noun.deleteConfirm.attivita", "activity.delete.confirm",
+                "history.deleteConfirm", "lastSession.deleteConfirm", "diet.plan.deleteConfirm");
+        for (String key : kept) {
+            assertThat(bundle("messages_it.properties").getProperty(key)).as(key)
+                    .contains("Cestino", "{0} giorni").doesNotContain("annullare", "definitivamente");
+            assertThat(bundle("messages.properties").getProperty(key)).as(key)
+                    .contains("the Bin", "{0} days").doesNotContain("undone", "for good");
+        }
+        for (String key : List.of("memory.deleteConfirm", "planned.deleteConfirm", "labs.report.delete.confirm",
+                "privacy.delete.confirm")) {
+            assertThat(bundle("messages_it.properties").getProperty(key)).as(key).contains("Non si può annullare");
+        }
+        // And every page that asks one of them hands over the days: without, the athlete reads «{0} giorni».
+        java.util.regex.Pattern asked = java.util.regex.Pattern.compile(
+                "data-confirm=#\\{(?:plan\\.deleteConfirm|activity\\.delete\\.confirm|history\\.deleteConfirm"
+                        + "|lastSession\\.deleteConfirm|diet\\.plan\\.deleteConfirm|\\$\\{'plan\\.noun\\.deleteConfirm\\.' \\+ noun\\})"
+                        + "(\\(\\$\\{keptDays\\}\\))?\\}");
+        int found = 0;
+        try (var paths = Files.walk(TEMPLATES)) {
+            for (Path page : paths.filter(path -> path.toString().endsWith(".html")).toList()) {
+                var match = asked.matcher(readQuietly(page));
+                while (match.find()) {
+                    found++;
+                    assertThat(match.group(1)).as("%s: %s", page, match.group()).isNotNull();
+                }
+            }
+        }
+        assertThat(found).as("the pages that ask").isGreaterThanOrEqualTo(10);
+    }
+
+    /**
      * Nothing destructive is left unwired.
      *
      * <p>The forms carried onsubmit="return confirm(…)" once, and script-src 'self' blocked it: the
