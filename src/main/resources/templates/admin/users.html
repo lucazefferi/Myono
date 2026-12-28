@@ -10,7 +10,9 @@
 
   IL FOGLIO DEL PIANO E' UNO, SCELTO DAL SERVER (?piano=<id>): la riga porta all'indirizzo con il foglio aperto, e senza
   script il foglio e' un pannello nel flusso con la X che torna alla pagina. Uno per pagina e non uno per riga, perche'
-  l'elenco cresce con gli iscritti (src/main/resources/CLAUDE.md: si inietta quando l'elenco e' illimitato).
+  l'elenco cresce con gli iscritti (src/main/resources/CLAUDE.md: si inietta quando l'elenco e' illimitato). Il suo id
+  porta quello della persona (piano-<id>, elimina-<id>): con un id uguale per tutti, chiuso il primo foglio, ogni altra riga
+  riapriva quello rimasto nella pagina, con «Salva» e «Elimina l'account» della persona sbagliata (28/12).
 
   L'EMAIL E «ELIMINA L'ACCOUNT» (Luca, 22/11): l'email sotto il nome di ogni riga, tagliata con i puntini, e intera nei
   fogli; solo th:text. In fondo al foglio del piano di un atleta la riga di pericolo apre il foglio della conferma
@@ -92,7 +94,8 @@
                                     : #{admin.users.joinedDaysAgo(${line.daysSinceJoined()})})">
                     <!--/* Chi e' in attesa non ha il foglio del piano: la riga porta a quello di «Elimina l'account». */-->
                     <a class="record-open" th:if="${line.deletable()}"
-                       th:href="@{/admin/utenti(p=${users.page()}, elimina=${line.id()})} + ${users.queryTail()} + '#elimina'" data-sheet-open="elimina">
+                       th:href="@{/admin/utenti(p=${users.page()}, elimina=${line.id()})} + ${users.queryTail()} + '#elimina-' + ${line.id()}"
+                       th:attr="data-sheet-open='elimina-' + ${line.id()}">
                         <span class="record-head">
                             <span class="record-what" th:text="${line.name()}">Paolo M.</span>
                             <span class="record-sub admin-email" th:text="${line.email()}">paolo@example.com</span>
@@ -129,8 +132,8 @@
                     <th:block th:with="name=${line.who().name() == 'ME'} ? #{admin.users.me(${line.name()})} : ${line.name()},
                                        state=${line.suspended()} ? #{admin.users.suspended} : #{${line.planKey()}}">
                         <a class="record-open" th:if="${line.changeable()}"
-                           th:href="@{/admin/utenti(p=${users.page()}, piano=${line.id()})} + ${users.queryTail()} + '#piano'"
-                           data-sheet-open="piano">
+                           th:href="@{/admin/utenti(p=${users.page()}, piano=${line.id()})} + ${users.queryTail()} + '#piano-' + ${line.id()}"
+                           th:attr="data-sheet-open='piano-' + ${line.id()}">
                             <span class="record-head">
                                 <span class="record-what" th:text="${name}">Marco R.</span>
                                 <span class="record-sub admin-email" th:text="${line.email()}">marco@example.com</span>
@@ -141,8 +144,8 @@
                         </a>
                         <!--/* Un atleta sospeso non cambia piano, ma si elimina: la riga porta al foglio della conferma. */-->
                         <a class="record-open" th:if="${!line.changeable() and line.deletable()}"
-                           th:href="@{/admin/utenti(p=${users.page()}, elimina=${line.id()})} + ${users.queryTail()} + '#elimina'"
-                           data-sheet-open="elimina">
+                           th:href="@{/admin/utenti(p=${users.page()}, elimina=${line.id()})} + ${users.queryTail()} + '#elimina-' + ${line.id()}"
+                           th:attr="data-sheet-open='elimina-' + ${line.id()}">
                             <span class="record-head">
                                 <span class="record-what" th:text="${name}">Sara B.</span>
                                 <span class="record-sub admin-email" th:text="${line.email()}">sara@example.com</span>
@@ -178,7 +181,7 @@
 
     <!--/* Il foglio del piano, quando l'indirizzo ne chiede uno e la riga si puo' cambiare. Per se' l'admin ha anche
          «Senza limiti», in cima; la prova non e' una scelta, e chi e' in prova parte dal suo Gratuito. */-->
-    <dialog class="checkin-dialog" id="piano" th:if="${sheetLine != null}"
+    <dialog class="checkin-dialog" th:id="'piano-' + ${sheetLine.id()}" th:if="${sheetLine != null}"
             open data-sheet-autoopen="1" data-sheet-autoopen-drop="piano"
             th:with="mine=${sheetLine.who().name() == 'ME'},
                      today=${#numbers.formatDecimal(sheetLine.todayDollars(), 1, 'DEFAULT', 2, 'DEFAULT')},
@@ -219,8 +222,8 @@
                 <div class="card profile-rows admin-erase" th:if="${sheetLine.deletable()}">
                     <ul class="record-list">
                         <li class="record-tile body-row is-danger">
-                            <a class="record-open" data-sheet-open="elimina" data-sheet-replaces
-                               th:href="@{/admin/utenti(p=${users.page()}, elimina=${sheetLine.id()})} + ${users.queryTail()} + '#elimina'">
+                            <a class="record-open" data-sheet-replaces th:attr="data-sheet-open='elimina-' + ${sheetLine.id()}"
+                               th:href="@{/admin/utenti(p=${users.page()}, elimina=${sheetLine.id()})} + ${users.queryTail()} + '#elimina-' + ${sheetLine.id()}">
                                 <span class="record-ico" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('remove')}"></span></span>
                                 <span class="record-head">
                                     <span class="record-what" th:text="#{admin.delete.heading}">Delete the account</span>
@@ -244,7 +247,7 @@
     <!--/* «Elimina l'account» (22/11): chi se ne va, cosa se ne va, e l'email da riscrivere. Aperto dal server con
          ?elimina=<id>, o chiuso accanto al foglio del piano, che lo apre con la riga di pericolo. Un rifiuto torna qui
          con la frase e quello che era scritto. Il bottone chiede ancora, come «Elimina l'account» dell'atleta. */-->
-    <dialog class="checkin-dialog" id="elimina" th:if="${deleteLine != null}"
+    <dialog class="checkin-dialog" th:id="'elimina-' + ${deleteLine.id()}" th:if="${deleteLine != null}"
             th:with="apre=${deleteOpen == true}"
             th:attr="open=${apre} ? 'open' : null, data-sheet-autoopen=${apre} ? '1' : null,
                      data-sheet-autoopen-drop=${apre} ? 'elimina' : null, aria-label=#{admin.delete.heading}">

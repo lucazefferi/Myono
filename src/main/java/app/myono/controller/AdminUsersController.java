@@ -26,7 +26,8 @@ import app.myono.service.AdminUsers;
  * server: la riga dell'altro admin senza il foglio è solo il disegno.
  *
  * <p><b>Il foglio lo sceglie il server</b> ({@code ?piano=<id>}), uno per pagina: la riga è un collegamento all'indirizzo
- * con il foglio aperto, come i fogli dello storico, e l'elenco può essere lungo senza un foglio per riga nel markup. Lo
+ * con il foglio aperto, come i fogli dello storico, e l'elenco può essere lungo senza un foglio per riga nel markup. L'id
+ * del foglio porta quello della persona, o un'altra riga riaprirebbe il foglio già nella pagina. Lo
  * stesso per «Elimina l'account» ({@code ?elimina=<id>}, 22/11): dalla riga di pericolo in fondo al foglio del piano, o dalla
  * riga di chi il foglio del piano non ce l'ha (in attesa, sospeso); il foglio della conferma è nel markup anche quando
  * quello del piano è aperto, perché con lo script la riga di pericolo lo apre senza ricaricare.
@@ -99,7 +100,7 @@ public class AdminUsersController {
         if (email != null && email.length() <= app.myono.dto.TextLimits.EMAIL) {
             flash.addFlashAttribute("deleteTyped", email);
         }
-        return back(page, query) + "&elimina=" + id + "#elimina";
+        return back(page, query) + "&elimina=" + id + "#elimina-" + id;
     }
 
     /** Il piano scelto nel foglio. Un valore che non è un piano è un 400, l'altro admin un 403 ({@link AdminUsers}). */
