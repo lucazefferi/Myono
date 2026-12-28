@@ -110,6 +110,10 @@ public class TrainingPlanService {
      * nome libero resta com'è scritto. Tutte le strade che scrivono un esercizio nuovo passano da qui: la scheda
      * nuova, Myono, la chat, la foto.
      *
+     * <p>What it loads is written with it when Java knows it (28/12, {@link CatalogLink#readingOf}): read only after the save, on
+     * another thread, the proposal of a plan arranged its week without knowing which card was legs, and the yes could put it on
+     * another day.
+     *
      * @param sentId l'id scelto dalla lista o dal catalogo, o null
      */
     private TrainingPlanExercise addNamed(TrainingPlan plan, UUID userId, String written, String notes, String sentId) {
@@ -117,6 +121,8 @@ public class TrainingPlanService {
         CatalogLink.Link link = links.of(name, sentId);
         TrainingPlanExercise added = plan.addExercise(ids.newId(), links.standardName(name, link, userId), notes);
         link(added, link);
+        links.readingOf(added.getName(), link)
+                .ifPresent(reading -> added.read(added.getName(), reading.load(), reading.lighterAlternative()));
         return added;
     }
 

@@ -740,6 +740,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (4) — Una musica nostra sotto le storie del 2026
 - 2026-12-28 (5) — L'immagine del 2026 si legge intera anche in un post
 - 2026-12-28 (6) — Un piano nuovo lo rilegge il coach, e le sue regole valgono su ogni settimana: gambe fresche, corse che cambiano, palestra equilibrata
+- 2026-12-28 (15) — La conferma di un piano mette le schede nei giorni che la proposta ha mostrato
 - 2026-12-28 (10) — Un esercizio della seduta si apre sempre in cima, subito sotto la carta «In esecuzione»
 - 2026-12-28 (12) — «Braccio singolo»: il recupero resta, e la spunta è una sola, tagliata in due
 - 2026-12-28 (13) — Il riepilogo del coach è la carta nera con il bordo colorato, come «Myono dice»
@@ -66452,3 +66453,26 @@ barre degli amministratori e le calorie. Le tacche sono grigie sulla pista e van
 
 Escono `--wave`, «LE BARRE A ONDA» e `TheBarsAreWavesTest`. Prova: `TheProgressBarsAreTicksTest`, che guarda ogni pista nei due stili e
 che nessun template disegni una barra fuori da quelle.
+
+## 2026-12-28 (15) — La conferma di un piano mette le schede nei giorni che la proposta ha mostrato
+
+L'ha detto una prova d'integrazione diventata rossa sul codice di tutti i giorni: la proposta metteva «Gambe e tirata» di lunedì, il
+piano confermato la scriveva di martedì. Non era un caso della prova: succede anche in produzione, dal 23/12.
+
+**La causa.** La settimana si dispone su quello che ogni scheda carica: le gambe pesanti lontano dalle corse dure. Cosa carica un
+esercizio si leggeva dopo il salvataggio della scheda, su un altro thread. La proposta scrive il piano e lo annulla, quindi per lei
+le schede nuove erano sempre «non si sa»; la conferma salva davvero, e se la lettura finiva prima del calendario la settimana
+veniva un'altra. Prima di tutto era sbagliata la proposta: disponeva le schede senza sapere quale è di gambe.
+
+**Adesso**
+- **Quello che Java sa si scrive con l'esercizio** (`CatalogLink.readingOf`, dentro l'unica strada che ne aggiunge uno): un esercizio
+  del catalogo, e un nome comune scritto a mano. Un nome che nessuno conosce resta alla lettura dopo il salvataggio, con il modello,
+  e fino ad allora conta come se caricasse, com'era.
+- **Il sì salva le schede e le mette in calendario in una transazione sola** (`PlanProposals.writeCards`), con lo stesso gesto della
+  proposta e della rilettura del coach: in mezzo non può entrare niente.
+
+Le schede che Myono scrive alla conferma, quando la proposta non le aveva, restano fuori da quella transazione, perché chiamano il
+modello.
+
+Prove: `TheAthletesCardsInAPlanIT.theReadingOfTheExercisesMovesNoCard`, che fa vincere ogni volta la lettura; `TheYesWritesTheCardsInOneGoTest`;
+`AWrittenNameLinksToTheCatalogueTest.anExerciseJavaKnowsIsBornWithItsLoad`.
