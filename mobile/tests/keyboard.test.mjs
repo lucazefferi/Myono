@@ -46,5 +46,5 @@ test('niente barra ˄ ˅ ✓: la vista che riceve la tastiera non ha inputAccess
 test('la pagina sa della tastiera con una classe, e il foglio di stile la usa con lo stesso nome', () => {
   // Lo Swift riceve \(open): nel template letterale ci vuole \\(open), o Node toglie la barra e resta «(open)».
   assert.match(swift, /classList\.toggle\('keyboard-open', \\\(open\)\)/);
-  assert.match(css, /html\.keyboard-open \.bottom-bar,\s*html\.keyboard-open \.actions-bar \{ visibility: hidden; \}/);
+  assert.match(css, /html\.keyboard-open \.bottom-bar,\s*html\.keyboard-open \.bar-glass,\s*html\.keyboard-open \.actions-bar \{ visibility: hidden; \}/);
 });
