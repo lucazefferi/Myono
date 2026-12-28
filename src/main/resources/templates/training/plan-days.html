@@ -25,7 +25,7 @@
             <!--/* From the guided creation with «Mettila anche in calendario»: the cards are made, and this plan uses them. */-->
             <div class="alert alert-notice" role="status" data-arrive-here th:if="${successKey}" th:text="#{${successKey}}">Cards created.</div>
 
-            <form id="plan-days" th:action="@{/piani/nuovo/giorni}" method="post" data-send-once data-steps-keep data-steps-ends=""
+            <form id="plan-days" th:action="@{/piani/nuovo/giorni}" method="post" autocomplete="off" data-send-once data-steps-keep data-steps-ends=""
                   data-waiting="plan-days-wait" th:attr="data-steps-version=${version}">
                 <fieldset class="day-keys">
                     <legend class="sr-only" th:text="#{plan.days.heading}">Which days can you?</legend>

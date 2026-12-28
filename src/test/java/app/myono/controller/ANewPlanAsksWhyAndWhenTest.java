@@ -123,8 +123,34 @@ class ANewPlanAsksWhyAndWhenTest {
         plan.on(List.of("MONDAY", "THURSDAY"), List.of("OTHER"), "Trail running", null, new RedirectAttributesModelMap());
         assertThat(plan.request().discipline()).as("scritto come uno dei nostri: è quello").isEqualTo(SportType.TRAIL);
 
-        plan.on(List.of("MONDAY", "THURSDAY"), List.of("OTHER"), "  ", null, new RedirectAttributesModelMap());
-        assertThat(kept().sports()).as("«Altro» senza un nome non è uno sport").isEmpty();
+        RedirectAttributesModelMap unnamed = new RedirectAttributesModelMap();
+        plan.on(List.of("MONDAY", "THURSDAY"), List.of("RUNNING", "OTHER"), "  ", null, unnamed);
+        assertThat(NewPlanForTests.flash(unnamed)).as("«Altro» senza un nome non è uno sport, e si dice")
+                .containsEntry("planError", "plan.days.error.name");
+        assertThat(kept().days()).as("i giorni restano").hasSize(2);
+    }
+
+    /** The review of 28/12: the ticks of a 10 km, kept by the browser, came back on the plan of who only goes to the gym. */
+    @Test
+    @DisplayName("la pagina dei giorni ha un'altra versione quando mostra altri sport: le spunte tenute dal browser sono della gara")
+    void theVersionFollowsTheSportsDrawn() {
+        when(plan.users.getDisciplines(NewPlanForTests.ATHLETE)).thenReturn(List.of(new app.myono.dto.AthleteDiscipline(SportType.STRENGTH, null, null)));
+        plan.because("RACE");
+        plan.questions.towards(null, "KM10", null, "3", null, plan.session, new RedirectAttributesModelMap());
+        String race = versionDrawn();
+        assertThat(versionDrawn()).as("la stessa pagina, la stessa versione").isEqualTo(race);
+        plan.because("FIT");
+        String gym = versionDrawn();
+        assertThat(gym).isNotEqualTo(race);
+        when(plan.users.getDisciplines(NewPlanForTests.ATHLETE)).thenReturn(java.util.stream.Stream.of(SportType.RUNNING, SportType.STRENGTH)
+                .map(sport -> new app.myono.dto.AthleteDiscipline(sport, null, null)).toList());
+        assertThat(versionDrawn()).as("uno sport aggiunto nel profilo si vede").isNotEqualTo(gym);
+    }
+
+    private String versionDrawn() {
+        ExtendedModelMap model = new ExtendedModelMap();
+        plan.questions.days(Locale.ITALIAN, plan.session, model, new RedirectAttributesModelMap());
+        return (String) model.get("version");
     }
 
     @Test

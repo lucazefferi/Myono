@@ -259,7 +259,8 @@ class TheNewPlanPagesRenderTest {
         model.put("planErrorArg", 6);
         assertThat(page("training/plan-days", model)).contains("Hai già 6 piani aperti").doesNotContain("{0}")
                 .as("le risposte tenute dal browser valgono solo su queste (steps.js)")
-                .containsPattern("<form id=\"plan-days\"[^>]*data-steps-version=\"a1\"");
+                .containsPattern("<form id=\"plan-days\"[^>]*data-steps-version=\"a1\"")
+                .as("e il browser non rimette le spunte di prima").containsPattern("<form id=\"plan-days\"[^>]*autocomplete=\"off\"");
         Map<String, Object> cards = days(fit(), BOTH, List.of());
         cards.put("successKey", "saved.plan.toAPlan");
         assertThat(TemplatePages.element(page("training/plan-days", cards), "class=\"alert alert-notice\"")).contains("role=\"status\"")
@@ -276,6 +277,17 @@ class TheNewPlanPagesRenderTest {
             assertThat(tall(style, "form", "fieldset.day-keys", "label.day-key")).as("un giorno").isGreaterThanOrEqualTo(56);
             assertThat(tall(style, "form", "p.day-with", "button.day-change")).as("«Cambia»").isGreaterThanOrEqualTo(44);
         }
+    }
+
+    /** Seven keys in a row on the 360 wide phone: 43.4 points each, until the row took the 4 of its gap on both sides. */
+    @Test
+    @DisplayName("sette giorni in fila a 360: ogni tasto è largo almeno 44")
+    void sevenKeysInARowTakeAFinger() throws IOException {
+        var keys = Cascade.chain("html[data-style=bento]", "body", "main.app-shell", "div.onboarding", "div.step-body", "form", "fieldset.day-keys");
+        int gap = Cascade.px(Cascade.app().winner(keys, "gap", Context.PHONE));
+        String margin = Cascade.app().winner(keys, "margin", Context.PHONE).value();
+        int out = -Integer.parseInt(margin.replaceAll("^0 (-?\\d+)px$", "$1"));
+        assertThat((360 - 2 * 16 + 2 * out - 6 * gap) / 7.0).isGreaterThanOrEqualTo(44);
     }
 
     private static int tall(String style, String... inside) throws IOException {

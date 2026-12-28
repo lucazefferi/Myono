@@ -29,7 +29,7 @@
                 </button>
             </form>
 
-            <form th:action="@{/piani/nuovo/gara}" method="post" data-send-once data-steps-keep data-steps-ends=""
+            <form th:action="@{/piani/nuovo/gara}" method="post" autocomplete="off" data-send-once data-steps-keep data-steps-ends=""
                   th:attr="data-steps-version=${version}">
                 <fieldset class="programme-kinds">
                     <legend class="sr-only" th:text="#{plan.race.heading}">Which race?</legend>

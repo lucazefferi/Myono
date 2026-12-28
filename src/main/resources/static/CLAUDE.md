@@ -542,7 +542,8 @@ rimandati all'inizio»*). Ogni modulo a passi aveva la sua risposta, o nessuna. 
 quindi freccia, gesto e tasto del telefono tornano tutti al passo prima; le risposte si tengono a ogni cambio (`data-steps-keep`, in
 sessionStorage, per indirizzo, un giorno al massimo) e tornano comunque si arrivi alla pagina, tranne dove il modulo lo ha riscritto
 il server; finito il giro si buttano (`data-steps-ends`). Un modulo a passi nuovo prende i segni e non scrive una pila sua. La
-freccia di quelle pagine è `a[data-back]`. **Chi porta indietro da uno script passa da `goBackTo`** (`indietro.js`): un
+freccia di quelle pagine è `a[data-back]`. Un modulo con `data-steps-version` ha anche
+`autocomplete="off"`, o tornando con il tasto del telefono il browser rimette le spunte di prima. **Chi porta indietro da uno script passa da `goBackTo`** (`indietro.js`): un
 `location.assign` aggiunge una voce, e il tasto di Android dopo la freccia riportava avanti. **«Che giorni puoi?» ha `plan-days.js`**: dice quanti giorni e quali sport, con le parole
 già scritte nella pagina dal server.
 

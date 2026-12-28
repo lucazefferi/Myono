@@ -45,6 +45,13 @@
     }
   }
 
+  // «Vai» on the keyboard closes the sheet: it sent the form from inside it, with the days still to choose.
+  form.addEventListener('keydown', function (event) {
+    if (event.key !== 'Enter' || !event.target.matches('input[name="altro"]')) return;
+    event.preventDefault();
+    event.target.closest('dialog').querySelector('.btn[data-sheet-close]').click();
+  });
+
   form.addEventListener('change', say);
   form.addEventListener('input', say);
   // The answers kept from before come back after this script (steps.js), and the page can return from the browser's cache.

@@ -58,9 +58,13 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
     }
 
     private static PlanBookService.Request runAndGym(List<UUID> cards, Boolean alike) {
+        return runAndGym(new PlanBookService.Gym(cards, alike == null ? null : alike ? "si" : "mai"));
+    }
+
+    private static PlanBookService.Request runAndGym(PlanBookService.Gym gym) {
         return new PlanBookService.Request(EnumSet.of(PlanPurpose.IMPROVE_SPORT), null, SportType.RUNNING, null, 6, null,
                 null, null, null, null, (short) 4, null, null, false, Set.of(), PlanBookService.Choice.ASK,
-                DisciplineMix.read("RUNNING:2,STRENGTH:2"), new PlanBookService.Gym(cards, alike == null ? null : alike ? "si" : "mai"));
+                DisciplineMix.read("RUNNING:2,STRENGTH:2"), gym);
     }
 
     @Autowired private StrengthTestCard testCard;
@@ -136,7 +140,9 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
                     || (SELECT count(*) FROM training_plans WHERE user_id = ?)""";
         String before = jdbc.queryForObject(counts, String.class, athlete, athlete, athlete);
 
-        PlanProposals.Proposal proposal = proposals.propose(athlete, runAndGym(List.of(), null), draft, java.util.Locale.ITALIAN);
+        PlanBookService.Request asked = runAndGym(new PlanBookService.Gym(List.of(), null,
+                new app.myono.dto.GymBrief(2, false, null, 45, null, null, null, true)));
+        PlanProposals.Proposal proposal = proposals.propose(athlete, asked, draft, java.util.Locale.ITALIAN);
 
         assertThat(jdbc.queryForObject(counts, String.class, athlete, athlete, athlete))
                 .as("piani, sedute e schede come prima").isEqualTo(before);
@@ -144,6 +150,10 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
                 .containsExactlyInAnyOrder("Gambe e tirata", "Parte alta");
         assertThat(gymsOf(proposal)).allSatisfy(gym -> assertThat(gym.card().exercises()).as(gym.detail()).hasSize(2));
         assertThat(proposal.week().hasGymWithoutCard()).isFalse();
+        assertThat(gymsOf(proposal)).extracting(app.myono.dto.ProposedWeek.Session::minutes).as("quanto dura la scheda chiesta").containsOnly(45);
+        assertThat(gymsOf(proposals.propose(athlete, asked, null, java.util.Locale.ITALIAN)))
+                .as("senza scheda lo dicono le parole, e il loro numero è un altro («60 min» e «65'» sulla stessa riga)")
+                .isNotEmpty().allSatisfy(gym -> assertThat(gym.how()).containsPattern("\\d+['′]")).allSatisfy(gym -> assertThat(gym.minutes()).isNull());
         assertThat(proposal.weeks().stream().flatMap(week -> week.rows().stream()).map(app.myono.dto.PlanWeekView.Row::name))
                 .contains("Gambe e tirata", "Parte alta");
 

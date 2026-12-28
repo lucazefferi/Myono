@@ -226,7 +226,7 @@ public class PlanProposals {
             app.myono.dto.GymCard exercises = written.getOrDefault(row.card(),
                     card.filter(one -> !one.usesBlocks()).map(app.myono.dto.GymCard::of).orElse(null));
             return new ProposedWeek.Session(sport, row.icon(), null, exercises == null ? null : exercises.name(), row.amount(),
-                    written.containsKey(row.card()) || exercises == null ? minutes : null, exercises, List.of(), row.how());
+                    written.containsKey(row.card()) ? minutes : null, exercises, List.of(), row.how());
         }
         return new ProposedWeek.Session(sport, row.icon(), row.name(), null, row.amount(), null, null,
                 planned == null ? List.of() : blocksOf(planned, card, locale), row.how());

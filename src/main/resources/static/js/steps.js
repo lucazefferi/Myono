@@ -10,7 +10,8 @@
  *     The arrow, «Indietro» of the page, the phone's gesture and its button all go back one entry, which is the step before.
  *   - THE ANSWERS ARE KEPT at every change, by the page's address, and given back however the page is reached, on the step it
  *     was left at. What the server wrote itself (a refusal, the return from a proposal) wins over them: a plain form says
- *     which answers it was drawn with (data-steps-version), and the ones kept from another version are not given back.
+ *     which answers it was drawn with (data-steps-version), and the ones kept from another version are not given back. Not by
+ *     the browser either, which refills the fields of an entry come back to: such a form says autocomplete="off".
  *
  * In sessionStorage: this tab only, a day at most, never sent anywhere. Signing out clears it (Clear-Site-Data), and so does
  * any page without an athlete, so whoever signs in next finds nothing. A form with data-steps-ends (the path whose answers it
@@ -281,6 +282,11 @@
   });
 
   window.addEventListener('pagehide', function () { if (opened) keep(opened, at()); });
+
+  // A page the browser kept whole in memory is drawn with the answers of then: asked again.
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted && document.querySelector('form[data-steps-version]')) window.location.reload();
+  });
 
   function onPage() {
     write(document.body.hasAttribute('data-zone') ? arrive(read(), here(), Date.now()) : []);

@@ -66561,12 +66561,19 @@ telefono tornano al passo di prima; le risposte si tengono a ogni cambio e torna
 scritto il server, dopo un rifiuto. Stanno nella scheda del browser, un giorno al massimo, non partono mai, e finito il giro si buttano.
 Le pagine di «Nuovo piano» le tiene il server, nella sessione, e ognuna dice con quali risposte è stata disegnata
 (`data-steps-version`): quelle del browser valgono solo su quelle. Senza, un giorno aggiunto con «Cambia» spariva tornando indietro,
-perché il browser rimetteva i giorni di prima. «Ricomincia da capo» butta anche le risposte e la proposta di un piano.
+perché il browser rimetteva i giorni di prima. Conta quello che la pagina **mostra**, sport compresi: le spunte di una 10 km tornavano
+sul piano di chi fa solo palestra. E il browser ha anche una memoria sua, che rimette i campi di una pagina a cui si torna con il tasto
+del telefono: quei moduli la spengono (`autocomplete="off"`). «Ricomincia da capo» butta anche le risposte e la proposta di un piano.
 
 **E la freccia fa un passo indietro nella storia del telefono**, invece di aggiungerne uno in avanti: su Android, dopo la freccia, il
 tasto «indietro» riportava alla pagina appena lasciata. Vale in tutta l'app (`indietro.js`). Il browser non dice gli indirizzi delle
 pagine di prima, perché la nostra politica del referrer li nasconde anche a noi, ma dà una chiave a ognuna: il nome lo teniamo noi. Dove
-il browser non dice nemmeno la chiave la freccia fa com'era.
+il browser non dice nemmeno la chiave la freccia fa com'era. Una pagina inviata e tornata su sé stessa («Cambia qualcosa», un rifiuto)
+sono due voci: la freccia le passa tutte e due.
+
+**E una pagina mai vista non prende il posto di quella da cui si arriva.** «Che giorni puoi?» si apre anche dal calendario, con la gara
+già scelta: la freccia scriveva «Quale gara?» sopra il calendario, e poi girava fra due domande senza più tornarci (revisione del
+28/12, provato nel browser). Ora scende fino alla pagina, se c'è; se no lascia il suo posto e basta.
 
 Prove: `mobile/tests/steps.test.mjs`, `mobile/tests/indietro.test.mjs`, `EveryPageHasAWayBackTest`.
 

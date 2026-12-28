@@ -78,16 +78,20 @@
 
   /**
    * The stack before a link that goes back to a page as it should be reopened (16/12, «Indietro» from a plan's proposal,
-   * which reopened the form at step 1: the page below on the stack is the form as first opened). This page leaves the
-   * stack and the one below takes the link's address, so the arrival is not a step and the one before stays where it was.
+   * which reopened the form at step 1: the page below on the stack is the form as first opened). The stack goes down to that
+   * page, which takes the link's address, so the arrival is not a step and the one before stays where it was. A page the
+   * athlete has not been on (28/12: «Che giorni puoi?» opened from the calendar) takes the place of this one only: written
+   * over the page below, the arrow never came back to the calendar.
    */
   function tornaA(pila, pagina, destinazione) {
-    if (!precedente(pila, pagina)) {
+    var top = pila.length - 1;
+    if (top < 0 || pila[top] !== pagina) {
       return pila.slice();
     }
-    var nuova = pila.slice(0, -1);
-    nuova[nuova.length - 1] = destinazione;
-    return nuova;
+    var path = destinazione.split('?')[0];
+    var at = top - 1;
+    while (at >= 0 && pila[at].split('?')[0] !== path) at--;
+    return pila.slice(0, at < 0 ? top : at).concat(destinazione);
   }
 
   /**
@@ -120,10 +124,18 @@
     return n >= 2 && pila[n - 1] === pagina ? pila[n - 2] : null;
   }
 
-  /** Which page is under this one in the browser's history, by the names kept for its entries; null when it is not known. */
-  function pageBelow(entries, index, names) {
-    var under = index > 0 ? entries[index - 1] : null;
-    return under && Object.prototype.hasOwnProperty.call(names, under.key) ? names[under.key] : null;
+  /**
+   * How many entries down that page is in the browser's history, by the names kept for them; 0 when it is not there. Only the
+   * entries of the page in view are passed over: a form sent and come back to is two of the same page.
+   */
+  function entriesDown(entries, index, names, page) {
+    var here = entries[index] && names[entries[index].key];
+    for (var at = index - 1; at >= 0; at--) {
+      var name = Object.prototype.hasOwnProperty.call(names, entries[at].key) ? names[entries[at].key] : null;
+      if (name === page) return index - at;
+      if (name === null || name !== here) return 0;
+    }
+    return 0;
   }
 
   /** The names of the entries still in the history, with this page's. */
@@ -149,7 +161,7 @@
 
   if (typeof module === 'object' && module.exports) {
     module.exports = { chiave: chiave, arriva: arriva, precedente: precedente, sostituisci: sostituisci, gesto: gesto,
-      dalBordo: dalBordo, tornaA: tornaA, rinomina: rinomina, pageBelow: pageBelow, named: named, TETTO: TETTO };
+      dalBordo: dalBordo, tornaA: tornaA, rinomina: rinomina, entriesDown: entriesDown, named: named, TETTO: TETTO };
     return;
   }
 
@@ -366,13 +378,14 @@
   document.addEventListener('touchcancel', lasciaIlBordo, { passive: true });
 
   /**
-   * To the page of before: through the browser's history where it is the entry below, or Android's «back» after the arrow
-   * brought up again the page just left (28/12). Where the browser does not tell what is below, a new entry as always.
+   * To the page of before: through the browser's history where it is below, or Android's «back» after the arrow brought up
+   * again the page just left (28/12). Where the browser does not tell what is below, a new entry as always.
    */
   function goBackTo(page, href) {
     var at = browserHistory();
-    if (at && pageBelow(at.entries, at.index, entryNames()) === page) {
-      window.history.back();
+    var down = at ? entriesDown(at.entries, at.index, entryNames(), page) : 0;
+    if (down) {
+      window.history.go(-down);
     } else {
       window.location.assign(href || page);
     }

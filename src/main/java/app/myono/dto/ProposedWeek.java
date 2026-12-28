@@ -64,7 +64,7 @@ public record ProposedWeek(List<Day> days) {
      * @param title  «Corsa lunga»; null for a gym session, which is called by its sport
      * @param detail the name of its card («Parte alta»), or whose session it is; null when there is nothing to add
      * @param amount «9 km», «3 × 5′», or null
-     * @param minutes how long a gym session is, or null
+     * @param minutes how long a gym card of Myono's lasts, or null: without a card the words say how long, and it is another number
      * @param card   the gym card, opened by a tap; null for the other sports, or while it is not written
      * @param blocks the blocks of a run, or of a Hyrox, opened by a tap
      * @param how    what to do, in words, for a session with neither

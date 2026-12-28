@@ -1689,14 +1689,19 @@ dialog > p.muted,
 .onboarding .plan-sports:has(input[value="OTHER"]:checked) .plan-other-name { display: block; }
 
 /* «Che giorni puoi?»: seven keys (.day-key), and what they add up to under them. */
-.onboarding .day-keys { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; border: 0; }
-@media (min-width: 400px) { .onboarding .day-keys { gap: 8px; } }
+.onboarding .day-keys { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0 -4px; padding: 0; border: 0; }
+@media (min-width: 400px) { .onboarding .day-keys { gap: 8px; margin: 0; } }
 .onboarding .day-said { margin: 24px 0 8px; font-size: 20px; font-weight: 500; line-height: 26px; color: var(--ink); }
 .onboarding .day-with { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; min-height: 44px; margin: 0; font-size: 16px;
   line-height: 24px; color: var(--mut); }
 .onboarding .day-with[hidden] { display: none; }
 .onboarding .day-change { min-height: 44px; padding: 0; background: none; box-shadow: none; font-family: var(--sans); font-size: 16px;
   color: var(--accent-2-text); }
+/* Without script nothing opens a sheet: its choices stand under the days, and its commands have nothing to do. */
+@media (scripting: none) {
+  #plan-days > .checkin-dialog:not([open]) { display: block; position: static; width: 100%; max-width: none; margin: 16px 0 0; }
+  .onboarding .day-change, #plan-days > .checkin-dialog:not([open]) [data-sheet-close] { display: none; }
+}
 
 /* «Ecco la tua settimana»: a row a day, and a tap opens what the session is. */
 .onboarding .typical-week { margin: 0; padding: 4px 16px; list-style: none; }

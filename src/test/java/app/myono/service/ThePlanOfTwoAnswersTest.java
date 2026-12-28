@@ -12,6 +12,7 @@ import app.myono.dto.AthleteEventView;
 import app.myono.dto.AthleteNow;
 import app.myono.dto.DisciplineMix;
 import app.myono.dto.PlanAnswers;
+import app.myono.dto.PlanChange;
 import app.myono.model.EventKind;
 import app.myono.model.PlanRace;
 import app.myono.model.PlanReason;
@@ -86,6 +87,16 @@ class ThePlanOfTwoAnswersTest {
         assertThat(mix(answers, null)).isEqualTo(Map.of(SportType.RUNNING, 1, SportType.STRENGTH, 2));
         assertThat(mix(answers.on(days(3), List.of(), null, three.subList(0, 1)), null)).as("una sola non sposta niente")
                 .isEqualTo(Map.of(SportType.RUNNING, 2, SportType.STRENGTH, 1));
+    }
+
+    @Test
+    @DisplayName("la spunta ha il numero della settimana scritta, e uno sport senza sedute non ne ha una: mai «0 volte a settimana»")
+    void theTickCountsWhatWasWritten() {
+        PlanBookService.Request oneDay = request(PlanAnswers.none(ATHLETE).because(PlanReason.FIT).on(days(1), List.of(), null, null), null, null);
+        PlanChange asked = new PlanChange(null, 4, Map.of(SportType.RUNNING, 2, SportType.STRENGTH, 3), null, null, null, false, null);
+        PlanChange said = PlanFromAnswers.asWritten(asked, oneDay);
+        assertThat(said.times()).isEqualTo(Map.of(SportType.STRENGTH, 1));
+        assertThat(said.total()).isEqualTo(1);
     }
 
     /** MODULO-CORSA: a marathon asks a longest run of 28-35 km, and from 20 km a week it stopped at 13. */

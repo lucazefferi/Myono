@@ -209,14 +209,15 @@ public class NewPlanController {
         }
         PlanFromAnswers.Trained trained = PlanFromAnswers.trainedFor(answers, users.getDisciplines(userId), date);
         // A race with a block of its own has its own sports: there is nothing to change, and no card of the athlete in it.
+        // So has a race of a sport of its own; and a race that is run trains running, with the gym or without.
+        List<SportType> choices = PlanFromAnswers.choicesFor(answers, date);
         model.addAttribute("answers", answers);
-        model.addAttribute("version", version(answers.trainable(), answers.sports(), answers.sportName(), answers.cards()));
+        // The sports as they are drawn, not only as they were answered: a race draws others, and its ticks are not a plan's.
+        model.addAttribute("version", version(answers.trainable(), trained.sports(), trained.written(), choices, answers.cards()));
         model.addAttribute("chosenDays", answers.trainable().stream().map(DayOfWeek::name).toList());
         model.addAttribute("weekdays", WeekdayChoice.week(locale));
         model.addAttribute("trained", trained);
         model.addAttribute("trainedKeys", trained.sports().stream().map(sport -> "sport." + sport.name().toLowerCase(Locale.ROOT)).toList());
-        // So has a race of a sport of its own; and a race that is run trains running, with the gym or without.
-        List<SportType> choices = PlanFromAnswers.choicesFor(answers, date);
         model.addAttribute("ownBlock", choices.isEmpty());
         model.addAttribute("sportChoices", choices);
         model.addAttribute("canWriteSport", choices.equals(SportType.declarable()));
@@ -254,6 +255,10 @@ public class NewPlanController {
         session.setAttribute(ANSWERS, answers);
         if (answers.days().isEmpty()) {
             return refused("trainingPlan.error.noDays", answers, redirect);
+        }
+        // «Altro» without a name is no sport: left out in silence, the plan had the ones the athlete had just taken away.
+        if (sport != null && sport.contains(SportType.OTHER.name()) && (written == null || written.isBlank())) {
+            return refused("plan.days.error.name", answers, redirect);
         }
         if (!rateLimiter.tryConsumeFor(userId, "events", eventsPerHour, Duration.ofHours(1))) {
             return refused("event.error.tooFast", answers, redirect);

@@ -110,8 +110,24 @@ test('a link that knows its way back takes the place of the page below, and the 
   assert.equal(indietro.precedente(dopo, '/piani/nuovo?riprendi='), '/piani', 'and back from the form goes to the plans');
 });
 
-test('with nothing below, the link is followed and the pile is left as it is', () => {
-  assert.deepEqual(indietro.tornaA(['/piani/proposta'], '/piani/proposta', '/piani/nuovo?riprendi='), ['/piani/proposta']);
+test('a page never opened takes the place of the one in view only, and the arrow comes back to where it was opened from', () => {
+  // «Che giorni puoi?» opened from the calendar with its race: the arrow went round between two questions, for ever.
+  let pila = ['/dashboard', '/programma', '/piani/nuovo/giorni'];
+  pila = indietro.arriva(indietro.tornaA(pila, '/piani/nuovo/giorni', '/piani/nuovo/gara'), '/piani/nuovo/gara');
+  assert.deepEqual(pila, ['/dashboard', '/programma', '/piani/nuovo/gara']);
+  pila = indietro.arriva(indietro.tornaA(pila, '/piani/nuovo/gara', '/piani/nuovo'), '/piani/nuovo');
+  assert.deepEqual(pila, ['/dashboard', '/programma', '/piani/nuovo']);
+  assert.equal(indietro.precedente(pila, '/piani/nuovo'), '/programma');
+
+  assert.deepEqual(indietro.tornaA(['/piani/proposta'], '/piani/proposta', '/piani/nuovo?riprendi='), ['/piani/nuovo?riprendi='],
+    'with nothing below too');
+  assert.deepEqual(indietro.tornaA(['/chat'], '/piani/proposta', '/piani/nuovo'), ['/chat'], 'a stack that does not know this page stays');
+});
+
+test('a link back to a page further down goes down to it: the ones in between were after it', () => {
+  // «Va bene, si parte» refused brings to the race: its arrow is «Perché ti alleni?», not the days it was sent from.
+  const pila = ['/piani', '/piani/nuovo', '/piani/nuovo/gara', '/piani/nuovo/giorni', '/piani/proposta', '/piani/nuovo/gara'];
+  assert.deepEqual(indietro.tornaA(pila, '/piani/nuovo/gara', '/piani/nuovo'), ['/piani', '/piani/nuovo']);
 });
 
 test('a page that changes its address in place takes the top of the stack with it', () => {
@@ -130,13 +146,18 @@ test('the way back is always an address of this site', () => {
   }
 });
 
-test('back is one entry of the browser history only when the page below is the one to go to', () => {
+test('back goes through the browser history down to the page to go to, over the entries of the page in view only', () => {
   const entries = [{ key: 'a' }, { key: 'b' }, { key: 'c' }];
   const names = { a: '/piani', b: '/piani/nuovo' };
-  assert.equal(indietro.pageBelow(entries, 2, names), '/piani/nuovo');
-  assert.equal(indietro.pageBelow(entries, 1, names), '/piani');
-  assert.equal(indietro.pageBelow(entries, 0, names), null, 'nothing below');
-  assert.equal(indietro.pageBelow([{ key: 'z' }, { key: 'c' }], 1, names), null, 'an entry nobody named: a step inside a page');
+  assert.equal(indietro.entriesDown(entries, 2, names, '/piani/nuovo'), 1);
+  assert.equal(indietro.entriesDown(entries, 1, names, '/piani'), 1);
+  assert.equal(indietro.entriesDown(entries, 0, names, '/piani'), 0, 'nothing below');
+  assert.equal(indietro.entriesDown([{ key: 'z' }, { key: 'c' }], 1, names, '/piani'), 0, 'an entry nobody named: a step inside a page');
+  assert.equal(indietro.entriesDown(entries, 2, names, '/piani'), 0, 'another page is in between: the athlete was there after it');
+  // «Cambia qualcosa» comes back to the proposal: two entries of the same page.
+  const changed = [{ key: 'a' }, { key: 'b' }, { key: 'c' }, { key: 'd' }];
+  const twice = { a: '/piani', b: '/piani/nuovo/giorni', c: '/piani/proposta', d: '/piani/proposta' };
+  assert.equal(indietro.entriesDown(changed, 3, twice, '/piani/nuovo/giorni'), 2);
 });
 
 test('the names follow the history: this page is written, the entries that are gone are dropped', () => {
