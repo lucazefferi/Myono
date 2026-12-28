@@ -590,6 +590,9 @@ un foglio. Chi scopre qualcosa con `hidden` è coperto; **con una classe no**, e
 Un ascolto che chiude le altre pieghe quando una si apre passa da `window.myonoTieniFermo(aperta, chiudi)`, o il sommario
 toccato scappa sotto al dito; e la carta intorno conta solo se ci sta tutta, perché una carta che contiene un modulo intero
 mandava la pagina alla sua cima.
+**Un esercizio della seduta no: si apre sempre in cima, sotto la carta «In esecuzione»** (28/12, `window.myonoExerciseOnTop`,
+`AnExerciseOpensAtTheTopTest`), anche tornando verso l'alto. Una cosa nuova che sta ferma sullo schermo entra in `limiti`, o
+quello che si apre ci finisce sotto.
 
 **In Vetro la barra in basso e' il carosello della Home** (22/12): le parti (`.bar-part[data-home-part]`) hanno tutte l'indirizzo della
 Home, quindi la pagina non le conta come icone sue. La cella accesa la tiene `home-tabs.js` (`light`), il tocco in Home fa scorrere il
