@@ -169,19 +169,20 @@ public class PlanProposals {
     }
 
     /**
-     * The week the plan repeats: the first whole one with neither a test nor less work than the others, or the fullest when
-     * there is none (a plan of two weeks, a race close by).
+     * The week the plan repeats: whole, with neither a test nor less work than the others, and of those the fullest, the first
+     * at a tie - in the others some sessions gave way to workouts already on the calendar. The fullest of all when there is
+     * none (a plan of two weeks, a race close by).
      *
      * @param starts the first day of the plan: a week cut by it is not whole
      */
     static PlanWeekView typicalWeek(List<PlanWeekView> weeks, java.time.LocalDate starts, java.util.Set<java.time.LocalDate> tests) {
         List<PlanWeekView> written = weeks.stream().filter(week -> !week.isEmpty()).toList();
+        java.util.Comparator<PlanWeekView> fullest = java.util.Comparator.comparingInt((PlanWeekView week) -> week.rows().size())
+                .thenComparing(week -> -week.number());
         return written.stream().filter(week -> !week.lighter())
                 .filter(week -> week.rows().stream().map(PlanWeekView.Row::on).noneMatch(tests::contains))
                 .filter(week -> starts == null || !mondayOf(week).isBefore(starts))
-                .findFirst()
-                .orElseGet(() -> written.stream().max(java.util.Comparator.comparingInt((PlanWeekView week) -> week.rows().size())
-                        .thenComparing(week -> -week.number())).orElse(null));
+                .max(fullest).or(() -> written.stream().max(fullest)).orElse(null);
     }
 
     private static java.time.LocalDate mondayOf(PlanWeekView week) {

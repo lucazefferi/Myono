@@ -126,8 +126,10 @@ public class PlanProposalController {
         model.addAttribute("gymMethod", plan.drafted() == null || plan.drafted().failed() ? null : plan.drafted().method());
         model.addAttribute("understood", PlanNoteSaid.of(answers.wishes(), answers.change(), locale));
         model.addAttribute("changeLeft", plan.left());
-        // The guide keeps days of rest, two for who is starting: said when the plan uses fewer days than it was given.
-        model.addAttribute("daysUsed", proposal.week().days().stream().filter(day -> !day.sessions().isEmpty()).count());
+        // The guide keeps days of rest, two for who is starting: said when the plan uses fewer days than it was given, and not
+        // when what empties a day is another workout, which the page says by itself.
+        model.addAttribute("daysUsed", proposal.dropped() > 0 ? 0
+                : proposal.week().days().stream().filter(day -> !day.sessions().isEmpty()).count());
         model.addAttribute("daysGiven", answers.trainable().size());
         return shell("training/plan-proposal", model);
     }

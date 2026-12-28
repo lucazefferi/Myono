@@ -198,7 +198,10 @@ class TheProposalIsTheWeekTest {
         String skipped = beside(0, 24, new PlanProposals.Beside(false, true, 0));
         assertThat(skipped).contains("Non posso mettere nessuna delle 24 sedute")
                 .containsPattern("(?s)action=\"/piani/proposta/accanto\".*?name=\"si\" value=\"true\".*?>Mettile lo stesso<")
-                .contains("due sedute dure nello stesso giorno solo se non c&#39;è un altro modo").doesNotContain(">Saltale<");
+                .doesNotContain(">Saltale<");
+        assertThat(TemplatePages.element(skipped, "<div class=\"alert alert-notice plan-proposal-dropped\""))
+                .as("la frase e il suo comando nella stessa riga d'avviso, senza spiegazioni").contains(">Mettile lo stesso<")
+                .doesNotContain("class=\"muted\"");
         assertThat(skipped.indexOf("plan-proposal-dropped")).as("prima del sì").isLessThan(skipped.indexOf("/piani/conferma"));
 
         String beside = beside(20, 0, new PlanProposals.Beside(true, true, 20));

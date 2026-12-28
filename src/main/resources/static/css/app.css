@@ -1639,7 +1639,6 @@ dialog > p.muted,
 .onboarding .goals-parts { margin-bottom: 24px; }
 .onboarding .programme-kinds > .programme-pill { min-height: 52px; border-radius: 16px; font-size: 16px; }
 .onboarding .onboarding-level > .programme-pill { font-size: 15px; }
-.onboarding .programme-pill:has(input:focus-visible) { outline-color: var(--accent-text); }
 
 /* Peso e altezza: il nome, il numero grande con l'unità, e − e + ai lati (li mette lo script). */
 .onboarding .onboarding-figure { margin-top: 24px; text-align: center; }
@@ -1744,7 +1743,7 @@ dialog > p.muted,
 .onboarding .plan-understood-list { margin: 0 0 16px; }
 
 /* «Cambia qualcosa: scrivilo o dillo»: one box, and its command only when there is something to send. */
-.onboarding form.plan-change, .onboarding form.plan-proposal-beside { flex: none; margin: 0 0 16px; }
+.onboarding form.plan-change { flex: none; margin: 0 0 16px; }
 .onboarding .plan-change-field textarea { min-height: 56px; padding: 16px 48px 16px 16px; border-radius: 28px; font-size: 16px;
   line-height: 24px; field-sizing: content; }
 .onboarding .plan-change-field.replan-field .replan-mic { bottom: 6px; }
@@ -14651,12 +14650,8 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
   color: var(--on-accent);
 }
 .event-kinds > .programme-pill:has(input:checked) .ico { color: var(--on-accent); }
-/* L'anello del fuoco solo dalla tastiera, come sulle pastiglie delle discipline: dopo un tocco la tessera piena portava un
-   secondo bordo, che si leggeva come una seconda scelta. E il radio nascosto sta nella sua tessera (position), non nel
-   foglio: e' la trappola del foglio che scorreva di lato (2026-10-24 (9)). */
+/* Il radio nascosto sta nella sua tessera (position), non nel foglio: e' la trappola del foglio che scorreva di lato (2026-10-24 (9)). */
 .event-kinds > .programme-pill { position: relative; }
-.event-kinds > .programme-pill:focus-within { outline: none; }
-.event-kinds > .programme-pill:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 /* Il giorno e il nome con la loro sagoma dentro al campo, a sinistra (mock B): il calendario e la bandiera. */
 .event-field { position: relative; display: block; }
 .event-field > .ico {
@@ -14763,7 +14758,8 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
   opacity: 0;
   pointer-events: none;
 }
-.programme-pill:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The focus ring is the keyboard's: after a tap the chosen pill wore a second edge, read as a second choice. */
+.programme-pill:focus-visible, .programme-pill:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 
 /* LE DISCIPLINE IN UNA FILA DI PASTIGLIE: «Scegli la scheda» (23/10, radio) e lo storico (24/10, collegamenti a ?sport=;
    Luca: «deve essere come la pagina schede, quindi pillole in alto per filtrare»). Una fila che scorre di lato, larga
@@ -21719,6 +21715,9 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .move-warnings p { margin: 0; }
 .move-warnings ul { margin: 8px 0 0; padding-left: 16px; }
 
+/* The sessions that did not fit, and «Mettile lo stesso» in the same box (28/12). */
+.plan-proposal-dropped > p { margin: 0; }
+
 /* La proposta del piano (06/11): le palestre di fila dette in un riquadro col filo del giallo che avverte, sopra ai due comandi. */
 .plan-proposal-alike {
   margin: 16px 0;
@@ -22384,8 +22383,8 @@ details.plan-create-exercise-card[data-block-kind][open] {
 /* L'attesa di htmx: nascosta finché la richiesta non parte (htmx mette htmx-request sull'attesa stessa). */
 .proposal-wait.htmx-indicator { display: none; }
 .proposal-wait.htmx-indicator.htmx-request { display: flex; opacity: 1; }
-/* The plan's wait (16/12): a whole-page post, so plan-new.js turns it on when the form really leaves. */
-.proposal-wait.htmx-indicator.is-on { display: flex; opacity: 1; }
+/* In Vetro the ground is the page's picture, as under the header: a flat colour cut the screen in two (28/12). */
+:root[data-style="galassia"] .proposal-wait { background: var(--page-lights); }
 .proposal-wait-inner { display: flex; flex-direction: column; align-items: center; gap: 16px; max-width: 320px; }
 .proposal-wait-brand .logo-mark { height: 28px; }
 .proposal-wait-art { position: relative; display: grid; place-items: center; width: 232px; height: 232px; margin: 8px 0; }

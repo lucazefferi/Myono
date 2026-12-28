@@ -36,12 +36,19 @@ class TheProposalShowsTheWeekItRepeatsTest {
     @Test
     @DisplayName("la prima settimana intera senza il test: né quella tagliata dalla partenza, né uno scarico")
     void theFirstWholeOrdinaryWeek() {
-        List<PlanWeekView> weeks = List.of(week(1, 3, 6), week(2, 0, 2, 6), week(3, 0, 2, 6).lighter(true), week(4, 0, 2, 6), week(5, 0, 2, 6));
+        List<PlanWeekView> weeks = List.of(week(1, 0, 3, 6), week(2, 0, 2, 6), week(3, 0, 2, 6).lighter(true), week(4, 0, 2, 6), week(5, 0, 2, 6));
         assertThat(PlanProposals.typicalWeek(weeks, MONDAY.plusDays(3), NO_TESTS).number())
                 .as("il piano parte di giovedì: la prima non è intera").isEqualTo(2);
         assertThat(PlanProposals.typicalWeek(weeks, MONDAY, NO_TESTS).number()).as("parte di lunedì: è già la prima").isEqualTo(1);
         assertThat(PlanProposals.typicalWeek(weeks, MONDAY.plusDays(3), Set.of(MONDAY.plusWeeks(1))).number())
                 .as("il test è nella seconda, la terza è di scarico").isEqualTo(4);
+    }
+
+    @Test
+    @DisplayName("e la più piena: dove altri allenamenti hanno preso il posto, la settimana non è quella che il piano ripete")
+    void notTheOneOtherWorkoutsEmptied() {
+        List<PlanWeekView> weeks = List.of(week(1, 2), week(2, 2, 4), week(3, 0, 2, 4, 6), week(4, 0, 2, 4, 6));
+        assertThat(PlanProposals.typicalWeek(weeks, MONDAY, NO_TESTS).number()).isEqualTo(3);
     }
 
     @Test

@@ -550,7 +550,7 @@ mano della sua disciplina le conta fra le sue** (02/11): le passa a `MixedWeeks`
 di meno, e non le adotta né le cancella mai - nessuna riga con `macro_cycle_id` vuoto si tocca da un piano. **E le schede di
 palestra dell'atleta** spuntate nel modulo (V193, `macro_cycle_cards`) prendono il posto delle sue palestre in
 `MixedWeeks.withCards`, lette da `SessionLoads.ofCards`: una scheda non si divide e non si riscrive mai. **E quello che l'atleta ha
-scritto nel riquadro di «Nuovo piano»** (05/11) lo tiene il piano come `PlanWishes` (V205) e lo paga `MixedWeeks.wishCost`: una
+scritto per cambiare il piano** (05/11, dal 28/12 sotto la proposta) lo tiene il piano come `PlanWishes` (V205) e lo paga `MixedWeeks.wishCost`: una
 regola nuova che viene dalle parole è un costo lì (nei blocchi verso una gara uno scambio di giorni in `ProgrammeWriter.wished`), e le
 parole le legge solo `PlanNoteReader`, una volta. **E un test vale come la seduta del suo giorno** (05/11): un piano non scrive sul giorno
 di un test o di una gara che non sono suoi (`PlanTests.ofOthers`), un test della sua disciplina è una seduta fissata, e il
@@ -558,7 +558,7 @@ riorganizzatore sul giorno di un test lascia solo la sua seduta (`WeekRearranger
 scheda** (06/11): una per atleta, `StrengthTestCard`, riconosciuta dal segno di V211 e mai dal nome, scritta da
 `createBuilderPlans` la prima volta e riusata dopo; `PlanCalendar.giveTheTestItsCard` la mette sulla palestra del giorno del
 test prima di salvare le righe, e `StrengthTestLoads` non le propone i carichi del test. Non è una palestra del piano: il modulo non la offre, il server
-la rifiuta e `cardsOf` la ignora (06/11). **E un piano nuovo dal modulo si propone prima di scriversi** (06/11, `PlanProposals`): la
+la rifiuta e `cardsOf` la ignora (06/11). **E un piano nuovo si propone prima di scriversi** (06/11, `PlanProposals`): la
 stessa `create`, in una transazione che si annulla, con le settimane lette da `PlanCalendar.week`; una regola nuova della creazione
 vale da sola anche per la proposta, e niente di quello che `create` fa deve uscire dal database prima del commit. **E il no
 dell'atleta su due palestre uguali di fila** pesa `MixedWeeks.ALIKE_SAID_NO`, più di ogni regola di carico (06/11). **E nel calendario il test segue la sua seduta** (06/11): spostata

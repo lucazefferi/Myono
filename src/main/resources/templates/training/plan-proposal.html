@@ -23,17 +23,15 @@
         <div class="step-body">
             <!--/* The days with other workouts (30/11, Luca: «più che un vietare metterei un alert»): skipped, and «Mettile lo
                  stesso» puts the sessions beside; beside, and «Saltale» skips them again. */-->
-            <th:block th:unless="${proposal.beside().on()}">
-                <th:block th:replace="~{training/plan-proposal :: droppedLine('trainingPlan.proposal', ${proposal.written()},
+            <div class="alert alert-notice plan-proposal-dropped" role="status"
+                 th:if="${!proposal.beside().on() and proposal.dropped() > 0}">
+                <th:block th:replace="~{training/plan-proposal :: droppedWords('trainingPlan.proposal', ${proposal.written()},
                         ${proposal.dropped()})}"></th:block>
-            </th:block>
-            <form th:if="${proposal.offersBeside()}" method="post" th:action="@{/piani/proposta/accanto}" class="plan-proposal-beside"
-                  data-send-once>
-                <input type="hidden" name="si" value="true">
-                <button class="btn btn-secondary" type="submit" th:text="#{trainingPlan.proposal.beside.yes}">Put them in anyway</button>
-                <p class="muted" th:text="#{trainingPlan.proposal.beside.help}">Next to your other workouts: two hard ones on a
-                    day only when there is no other way.</p>
-            </form>
+                <form th:if="${proposal.offersBeside()}" method="post" th:action="@{/piani/proposta/accanto}" data-send-once>
+                    <input type="hidden" name="si" value="true">
+                    <button class="day-change" type="submit" th:text="#{trainingPlan.proposal.beside.yes}">Put them in anyway</button>
+                </form>
+            </div>
             <th:block th:if="${proposal.beside().on()}">
                 <th:block th:replace="~{training/plan-proposal :: besideLines(${proposal.beside()}, 'trainingPlan.proposal',
                         ${proposal.dropped()}, '/piani/proposta/accanto', ${proposal.beside().possible()},
@@ -180,12 +178,12 @@
   (trainingPlan.created).
 */-->
 <th:block th:fragment="droppedLine(prefix, written, dropped)">
-    <p class="alert alert-notice plan-proposal-dropped" role="status" th:if="${dropped > 0 and written > 0}"
-       th:text="#{${prefix} + '.dropped'(${written}, ${written + dropped}, ${dropped})}">I added 1 session of 8: on the
-        other days you already have other workouts.</p>
-    <p class="alert alert-notice plan-proposal-dropped" role="status" th:if="${dropped > 0 and written == 0}"
-       th:text="#{${prefix} + '.droppedAll'(${dropped})}">I did not add any of the 8 sessions.</p>
+    <div class="alert alert-notice plan-proposal-dropped" role="status" th:if="${dropped > 0}"><th:block
+            th:replace="~{training/plan-proposal :: droppedWords(${prefix}, ${written}, ${dropped})}"></th:block></div>
 </th:block>
+<p th:fragment="droppedWords(prefix, written, dropped)"
+   th:text="${written > 0} ? #{${prefix} + '.dropped'(${written}, ${written + dropped}, ${dropped})}
+            : #{${prefix} + '.droppedAll'(${dropped})}">I added 1 session of 8: on the other days you already have other workouts.</p>
 
 <!--/*
   Un piano accanto agli altri allenamenti (30/11, «Mettile lo stesso»), detto nella proposta (prefix trainingPlan.proposal, al

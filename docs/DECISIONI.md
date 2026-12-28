@@ -740,6 +740,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (4) — Una musica nostra sotto le storie del 2026
 - 2026-12-28 (5) — L'immagine del 2026 si legge intera anche in un post
 - 2026-12-28 (6) — Un piano nuovo lo rilegge il coach, e le sue regole valgono su ogni settimana: gambe fresche, corse che cambiano, palestra equilibrata
+- 2026-12-28 (17) — Entrare e avere un piano: due schermate e due domande
 - 2026-12-28 (15) — La conferma di un piano mette le schede nei giorni che la proposta ha mostrato
 - 2026-12-28 (10) — Un esercizio della seduta si apre sempre in cima, subito sotto la carta «In esecuzione»
 - 2026-12-28 (12) — «Braccio singolo»: il recupero resta, e la spunta è una sola, tagliata in due
@@ -1505,6 +1506,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-25 (7) — «Ricomincia da zero» cancella anche il profilo e riparte dall'onboarding
 - 2026-12-25 (8) — I dodici punti piccoli dell'audit, uno per uno
 - 2026-12-25 (9) — I dati degli atleti entrano nelle analisi del team, solo con un consenso loro; il coach continua a parlare di uno solo
+- 2026-12-28 (18) — «Indietro» torna al passo di prima, con le risposte già scritte
 - 2026-12-28 (7) — In un elenco ogni riga apre il suo foglio: «Utenti» riapriva sempre quello della prima persona
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
@@ -66476,3 +66478,64 @@ modello.
 
 Prove: `TheAthletesCardsInAPlanIT.theReadingOfTheExercisesMovesNoCard`, che fa vincere ogni volta la lettura; `TheYesWritesTheCardsInOneGoTest`;
 `AWrittenNameLinksToTheCatalogueTest.anExerciseJavaKnowsIsBornWithItsLoad`.
+
+## 2026-12-28 (17) — Entrare e avere un piano: due schermate e due domande
+
+Chiesto il 28/12, dopo i messaggi dei tester: *«dobbiamo snellire al massimo tutta la fruizione e l'esperienza in app [...] anche se si
+perde di profondità»*, e prima *«L'onboarding di adesso togli il piano di allenamento. Il piano di allenamento lo lasciamo solo in app.
+Dopo l'onboarding l'utente entra in applicazione e deve esserci un'animazione obbligatoria tipo tutorial, tipo guida, che gli fa vedere
+dove creare un piano di allenamento e glielo fa creare»*. Un account nuovo arrivava al piano dopo otto schermate di ingresso e
+diciassette di «Nuovo piano», in circa venticinque minuti, e le schede e il piano gli chiedevano due volte le stesse cose. Il progetto è
+`docs/lavoro/SNELLIRE.md`; questo è il suo primo lotto.
+
+**L'ingresso chiede chi sei e cosa ti piace fare.** «Chi sei?» sono sesso, peso e altezza, con il nome e la nascita solo se mancano;
+«Cosa ti piace fare?» sono le tessere delle discipline e un livello solo per tutte: «Sto iniziando», «Mi alleno già», «Da anni».
+Escono dall'ingresso il passo, i chilometri, la vita di tutti i giorni, l'obiettivo di peso e le note libere: si scrivono nel profilo,
+e nessuno le chiede più per partire.
+
+**La Home fa una cosa alla volta, in fila** (`UserAccount.homeAsk`): dentro l'app «Collega il telefono», un consenso solo per tutte le
+letture, con «Scegli» per chi le vuole una a una; poi la guida, che accende «Piano» e porta a crearne uno. La prima volta non si salta;
+se il piano non nasce torna, e da lì ha «Più tardi». Chi era già entrato non la vede mai (V308). La domanda sulla ricerca aspetta una
+settimana.
+
+**«Nuovo piano» è «Perché ti alleni?» e «Che giorni puoi?»**, con «Quale gara?» in mezzo per chi ne prepara una. Il resto lo decide Java
+da quello che sa (`PlanFromAnswers`, `WeekShare`), e chi non è d'accordo cambia la settimana che vede invece della domanda che non
+capiva. La proposta è «Ecco la tua settimana»: una riga al giorno, riposi compresi, che si apre sulla scheda o sui blocchi, e sotto
+«Cambia qualcosa: scrivilo o dillo». Le parole le legge il modello solo se qualcuno le scrive (`PlanNoteReader`): il piano dalle due
+risposte non gli costa niente. Capisce anche quali giorni, quante volte, quanti minuti, quante settimane e dove, e **quello che non sa
+fare lo dice** invece di lasciarlo cadere.
+
+**La settimana mostrata è la più piena di quelle intere, senza test né scarico.** Se in altri giorni ci sono già allenamenti, la prima
+settimana può averne una sola: mostrata per prima diceva che il piano era quello. E l'avviso delle sedute che non ci stanno porta
+dentro il suo comando, «Mettile lo stesso», senza una spiegazione sotto.
+
+**Cosa si perde**: la scelta fine del piano, i mesi, la legenda e i caroselli della proposta, «Rifai solo le schede palestra», la carta
+«Il tuo piano si adatta a te» e il foglio che chiedeva di collegare due piani. In Home, per tutti, gli avvisi «Scegli un obiettivo» e
+«Aggiungi quanto ti muovi». Il modulo di prima esce dal codice, con i suoi due script, undici classi di prove e 169 testi per lingua.
+
+**Regole di allenamento scelte da Claude, da confermare con Davide**: dodici settimane senza una gara; 45 minuti di palestra per chi
+inizia e 60 per gli altri; sei sedute a settimana al massimo, cinque per chi inizia, e della stessa disciplina 3, 3, 4, 5 e 6
+dal primo livello all'ultimo; come si dividono (`WeekShare`: con quattro giorni due corse e due palestre, chi vuole forza tre palestre
+e una corsa); i tre livelli
+dell'ingresso sui cinque di prima; il passo da cui parte chi non ha mai corso con l'app.
+
+**Non fatto apposta**: minuti, luogo e divisione non hanno una domanda nemmeno in una piega, perché da lì il modulo di prima era arrivato
+a diciassette passi. E le schede dell'atleta si scelgono ancora, da «Usa le mie schede»: è l'unica cosa che Java non può indovinare.
+
+Prove: `TheNewPlanPagesRenderTest`, `TheProposalIsTheWeekTest`, `TheProposalShowsTheWeekItRepeatsTest`,
+`TheFirstHomeLeadsToThePlanTest`, `TheAthletesCardsInAPlanIT`.
+
+## 2026-12-28 (18) — «Indietro» torna al passo di prima, con le risposte già scritte
+
+Dai tester, il 28/12: *«in creazione piano e in onboarding in tutte le sezioni a step, premendo indietro si viene rimandati all'inizio e
+non alla sezione precedente. Invece deve rimandare alla sezione precedente con salvato già quello che aveva scritto prima l'utente»*.
+
+**La causa era una per modulo.** «Nuovo piano» rimetteva le risposte solo dopo un ricaricamento o l'«indietro» del telefono; «Crea
+scheda» usciva dalla pagina da qualunque passo e non teneva niente; l'ingresso perdeva quello che era scritto e non ancora inviato.
+
+**Adesso la regola è una sola, in `steps.js`**: un passo è una voce della storia del browser, quindi la freccia, il gesto e il tasto del
+telefono tornano al passo di prima; le risposte si tengono a ogni cambio e tornano comunque si arrivi alla pagina. Vince quello che ha
+scritto il server, dopo un rifiuto. Stanno nella scheda del browser, un giorno al massimo, non partono mai, e finito il giro si buttano.
+Le pagine di «Nuovo piano» le tiene il server, nella sessione.
+
+Prove: `mobile/tests/steps.test.mjs`, `mobile/tests/indietro.test.mjs`, `EveryPageHasAWayBackTest`.

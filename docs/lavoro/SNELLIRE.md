@@ -5,8 +5,8 @@ semplificazione e snellimento di tutti i processi, anche se si perde di profondi
 profondità, o almeno serve un target piccolissimo che non sta rispondendo bene. Il target dei casual o comunque di chi non è
 fissato coi dati la reputa troppo complessa»*.
 
-**È una proposta: aspetta la scelta fra «adesso» e «in lista».** Di quello che c'è qui è scritto solo l'ingresso senza il piano, in
-quattro schermate, sul ramo `onboarding-e-guida`. I percorsi nuovi si toccano nella prova «Myono snello, da provare»
+**A che punto è**: il lotto 1 è in scrittura sul ramo `entrare-e-avere-un-piano`; gli altri aspettano che i tester lo provino. I
+percorsi nuovi si toccano nella prova «Myono snello, da provare»
 (<https://claude.ai/artifact/6iZmr8ZuhH3bHa4GXhcjjj>, privata), in Vetro e in Bento, dal primo accesso alla fine di un allenamento: è il
 disegno da seguire.
 
@@ -23,7 +23,7 @@ dentro la pagina, senza le barre.
 | Comandi in «Piano» | 35, 30 nella prima schermata | 2 |
 | Comandi in «Alimentazione» | 24, 19 nella prima schermata | 3 |
 | Menu | 12 voci e 31 sottovoci | 6 righe |
-| Barra in basso (Vetro) | 6 voci senza nome e il «+» | 4 voci con il nome e il «+» |
+| Barra in basso (Vetro) | 6 voci senza nome e il «+» | 5 voci con il nome e il «+»: il Feed resta |
 | Check-up | 5 scale, il testo e i dolori | 1 tocco |
 | Consensi del telefono | 6 scelte | 1 |
 
@@ -59,7 +59,7 @@ troppe; i consensi arrivano in mezzo. Quello che piace è la sincronizzazione de
 | **Fine** | riepilogo e valutazione | «Com'è andata?» (facile, giusta, dura) e una riga per la prossima volta |
 | **Cibo** | anelli, barra, tessere, schede e storico | un numero, «Oggi ti restano», e il campo del pasto con la foto, la voce o il testo. Proteine, carboidrati e grassi si aprono sotto |
 | **Spostare o saltare** | «Riorganizza», le regole della settimana, i fogli della seduta | «Non oggi?»: domani, un altro giorno, saltala |
-| **Menu** | 12 voci e 31 sottovoci | «Tu»: i tuoi allenamenti, corpo, amici, telefono e orologio, aspetto, profilo e dati |
+| **Menu** | 12 voci e 31 sottovoci | «Tu»: i tuoi allenamenti, corpo, telefono e orologio, aspetto, profilo e dati. Il Feed resta nella barra |
 
 ## 4. Cosa si perde
 
@@ -73,9 +73,8 @@ Si perde davvero, e chi usa l'app per i dati se ne accorge:
 - **RIR, CED, varianti e trend in primo piano** durante la seduta: restano, sotto «···».
 - **«Organizza» con le regole della settimana**: una regola si scrive nella settimana proposta («la domenica mai palestra»), dove
   il piano la legge già. Quelle salvate continuano a valere.
-- **Il Feed in barra**: passa in «Tu», alla riga «Amici».
 
-**Decisioni di prima che questo cambia**: le parti della Home (14 e 22/12), il Feed nella barra (22/12), la chat in testata (24/12),
+**Decisioni di prima che questo cambia**: le parti della Home (14 e 22/12), la chat in testata (24/12),
 gli anelli dei macro (24/12), i tre comandi sotto il nome dell'esercizio (23/12), RIR e CED sulla scheda (21/12).
 
 **Restano com'erano**: i due stili e le cinque tavolozze, la lista verticale degli esercizi, il riposo sopra la pagina, l'anello e la
@@ -84,7 +83,7 @@ sagoma del recupero, le regole che scrivono i piani e la rilettura del coach.
 ## 5. In che ordine
 
 1. **Entrare e avere un piano**: ingresso in due schermate, consenso unico, guida sulla prima Home, piano in due domande, «Indietro»
-   che torna al passo prima. È metà fatto sul ramo, ed è dove si perde la gente.
+   che torna al passo prima. È dove si perde la gente.
 2. **«Oggi» e il check-up a un tocco.**
 3. **Allenamento, fine e cibo.**
 4. **«Tu» al posto del menu**, e le pagine che non servono più escono dal codice.
@@ -92,12 +91,13 @@ sagoma del recupero, le regole che scrivono i piani e la rilettura del coach.
 Ogni lotto va su `main` da solo, e i tester lo provano prima del successivo. **Ha funzionato se** un account nuovo arriva al piano in
 meno di tre minuti: il 27/12 uno ce ne ha messi circa venticinque.
 
-## 6. Da decidere
+## 6. Deciso, e da decidere
+
+**Deciso il 28/12**: un'app sola per tutti, senza modalità esperto; il Feed resta nella barra; i punti proposti per «Come ti senti?»
+(«Bene» 0, «Così così» −10, «Male» −10 più tre per grado di dolore) non vanno, e la regola si rifà con Davide prima del lotto 2.
 
 | Domanda | Proposta | Chi |
 |---|---|---|
-| Un'app sola per tutti, o una modalità esperto? | una sola | Luca |
-| Il Feed fuori dalla barra? | sì, in «Tu · Amici» | Luca |
-| Quanto pesa la risposta a «Come ti senti?» sulla condizione | i punti di oggi: «Bene» 0, «Così così» −10, «Male» −10 più tre per grado di dolore (un fastidio 2, fa male 5, mi blocca 8) | Davide |
+| Quanto pesa la risposta a «Come ti senti?» sulla condizione | da rifare | Davide |
 | Cosa fa alla settimana un dolore toccato sul corpo | le regole che ci sono già, con il grado della parola scelta. La prova è più severa: con «fa male» ferma due giorni le gambe, con «mi blocca» tutta la settimana | Davide |
 | Minuti e settimane che decide Myono | 45 minuti per chi inizia e 60 per gli altri, dodici settimane senza una gara | Davide |
