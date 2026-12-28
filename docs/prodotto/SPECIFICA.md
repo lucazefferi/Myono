@@ -1553,6 +1553,11 @@ informativo senza vendor lock-in.
 > [v4.670]: oltre l'obiettivo restano arancioni i numeri. In Vetro ogni anello sta dentro una scala di quaranta tacche accese fino
 > alla sua percentuale, il box del pasto è il box scuro di «Myono dice», e «Come sto andando?», «Dettagli alimentazione» e
 > «Registra un pasto passato» sono scuri come lui; Bento tiene i suoi pieni (`docs/DECISIONI.md`, 2026-12-24 (10)).
+> **[v4.913] (2026-12-28)** **Il box del cibo dice le calorie bruciate, basali e attive, e il bilancio di oggi**: accanto alla cifra
+> grande un quadrante con la lancetta (deficit a sinistra, in pari in alto, surplus a destra: mangiato meno basali e attive fino a
+> ora), e sotto la barra Assunte, Basali e Attive. Solo se un dispositivo somma la giornata con le basali; altrimenti il box è
+> quello di prima. Con il quadrante la riga sotto la barra dice «Ne restano» o «Oltre di», non «Deficit calorico»
+> (`docs/DECISIONI.md`, 2026-12-28 (11)).
 > **[v4.677] (2026-12-02)** **Le barre a onda si riempiono scoprendosi**: l'onda è già disegnata alla sua misura e si scopre da
 > sinistra fino al suo punto, come una curva sola; prima la barra intera si allargava da zero e le gobbe si stiravano. La linea
 > sottile a destra parte sempre dalla punta dell'onda e finisce ferma in fondo. E a ogni ripetizione dell'onda non c'è più la tacca.
