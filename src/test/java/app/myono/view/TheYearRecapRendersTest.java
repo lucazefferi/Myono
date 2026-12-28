@@ -306,8 +306,8 @@ class TheYearRecapRendersTest {
 
     /** 28/12, Luca: «continuano a sembrare dati riferiti al solo muscolo citato». */
     @Test
-    @DisplayName("serie e minuti stanno sotto le tonnellate, e accanto alla sagoma c'è solo il muscolo")
-    void theTotalsAreNotTheMuscles() {
+    @DisplayName("prima i numeri dell'anno, e per ultimo il muscolo più allenato")
+    void theMuscleIsReadLast() {
         String gym = words(story(page(full(), Locale.ITALIAN), "gym"));
 
         assertThat(gym).containsSubsequence("tonnellate", "2.140 serie totali", "52 min in media a seduta", "Quadricipiti il gruppo più allenato");

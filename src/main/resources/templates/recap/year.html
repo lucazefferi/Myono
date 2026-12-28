@@ -165,25 +165,25 @@
             </p>
             <p class="yr-number" th:unless="${lifted}"><span th:text="${gym.sessions()}">94</span> <small th:text="#{yearRecap.gym.sessions(${gym.sessions()})}">sessions</small></p>
             <p class="yr-like" th:unless="${lifted}" th:text="#{yearRecap.gym.there}">at the gym.</p>
-            <!--/* The totals of the year over the figure: in a column under the muscle they were read as that muscle's (28/12, Luca). */-->
-            <ul class="yr-tiles" th:if="${gym.sets() > 0 or gym.averageMinutes() != null}">
-                <li class="yr-tile" th:if="${gym.sets() > 0}">
-                    <b th:text="${#numbers.formatInteger(gym.sets(), 1, 'DEFAULT')}">2,140</b>
-                    <span th:text="#{yearRecap.gym.sets(${gym.sets()})}">sets in total</span>
-                </li>
-                <li class="yr-tile" th:if="${gym.averageMinutes() != null}">
-                    <b th:text="${gym.averageMinutes()} + ' ' + #{yearRecap.unit.minutes}">52 min</b>
-                    <span th:text="#{yearRecap.gym.average}">on average per session</span>
-                </li>
-            </ul>
-            <div class="yr-gym" th:if="${gym.muscles() != null}">
-                <div class="yr-figures" aria-hidden="true">
+            <div class="yr-gym" th:if="${gym.muscles() != null or gym.sets() > 0 or gym.averageMinutes() != null}">
+                <div class="yr-figures" aria-hidden="true" th:if="${gym.muscles() != null}">
                     <th:block th:replace="~{fragments/muscle-map :: mini(${gym.muscles()}, true)}"></th:block>
                 </div>
-                <p class="yr-muscle">
-                    <b th:text="#{'musclemap.muscle.' + ${gym.muscles().first().muscle().name()}}">Quadriceps</b>
-                    <span th:text="#{yearRecap.gym.muscle}">your most trained group</span>
-                </p>
+                <!--/* The muscle is the last: over them, sets and minutes were read as that muscle's (28/12, Luca). */-->
+                <ul class="yr-tiles">
+                    <li class="yr-tile" th:if="${gym.sets() > 0}">
+                        <b th:text="${#numbers.formatInteger(gym.sets(), 1, 'DEFAULT')}">2,140</b>
+                        <span th:text="#{yearRecap.gym.sets(${gym.sets()})}">sets in total</span>
+                    </li>
+                    <li class="yr-tile" th:if="${gym.averageMinutes() != null}">
+                        <b th:text="${gym.averageMinutes()} + ' ' + #{yearRecap.unit.minutes}">52 min</b>
+                        <span th:text="#{yearRecap.gym.average}">on average per session</span>
+                    </li>
+                    <li class="yr-tile" th:if="${gym.muscles() != null}">
+                        <b th:text="#{'musclemap.muscle.' + ${gym.muscles().first().muscle().name()}}">Quadriceps</b>
+                        <span th:text="#{yearRecap.gym.muscle}">your most trained group</span>
+                    </li>
+                </ul>
             </div>
         </div>
 
