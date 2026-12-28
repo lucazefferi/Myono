@@ -309,7 +309,7 @@ public class PlanProposals {
      * Myono wrote, saved at the yes as it is seen, or one the athlete chose among theirs (28/12, Davide: «Scelte io le schede
      * palestra e non me le mostra»).
      *
-     * @param on      the first day the plan runs it, or null when it is not on the calendar
+     * @param on      a day of the weekday the plan runs it on ({@link #usualDayOf(List)}), or null when it is not on the calendar
      * @param muscles the muscles it works done whole, the silhouettes of «Scegli la scheda»; null when nothing can be drawn
      * @param myono   whether Myono wrote it for this plan: only those can be written again from the page
      */
@@ -321,7 +321,7 @@ public class PlanProposals {
     }
 
     /**
-     * The cards of the plan's gyms with their first day and their muscles: the drafted ones, saved in the transaction that is
+     * The cards of the plan's gyms with their weekday and their muscles: the drafted ones, saved in the transaction that is
      * rolled back, and the athlete's own.
      */
     private List<GymOnPlan> gymCards(UUID userId, app.myono.dto.GymDraft drafted, List<UUID> saved, List<UUID> own,
@@ -334,10 +334,10 @@ public class PlanProposals {
                 : muscles.ofPlans(userId, cards);
         List<GymOnPlan> shown = new ArrayList<>();
         cards.stream().filter(card -> own.contains(card.id())).forEach(card -> shown.add(new GymOnPlan(
-                app.myono.dto.GymCard.of(card), firstDayOf(card.id(), rows), drawn.get(card.id()), false)));
+                app.myono.dto.GymCard.of(card), usualDayOf(card.id(), rows), drawn.get(card.id()), false)));
         for (int i = 0; i < written.size(); i++) {
             UUID id = i < saved.size() ? saved.get(i) : null;
-            shown.add(new GymOnPlan(written.get(i), firstDayOf(id, rows), id == null ? null : drawn.get(id), true));
+            shown.add(new GymOnPlan(written.get(i), usualDayOf(id, rows), id == null ? null : drawn.get(id), true));
         }
         shown.sort(java.util.Comparator.comparing(GymOnPlan::on, java.util.Comparator.nullsLast(
                 java.util.Comparator.comparing(java.time.LocalDate::getDayOfWeek))));
@@ -352,10 +352,20 @@ public class PlanProposals {
                 .anyMatch(one -> days.contains(one.session().day().with(java.time.DayOfWeek.MONDAY)));
     }
 
-    private static java.time.LocalDate firstDayOf(UUID card, List<app.myono.model.PlannedSession> rows) {
-        return rows.stream().filter(row -> card != null && card.equals(row.getPlanId()))
-                .map(app.myono.model.PlannedSession::getPlannedOn).filter(java.util.Objects::nonNull)
-                .min(java.util.Comparator.naturalOrder()).orElse(null);
+    private static java.time.LocalDate usualDayOf(UUID card, List<app.myono.model.PlannedSession> rows) {
+        return usualDayOf(rows.stream().filter(row -> card != null && card.equals(row.getPlanId()))
+                .map(app.myono.model.PlannedSession::getPlannedOn).filter(java.util.Objects::nonNull).toList());
+    }
+
+    /**
+     * The first of a card's days that falls on its usual weekday, null without days. Not simply the first day (28/12): in week
+     * one the strength test takes the place of a card and the others move, so two cards of the same plan said «Thursday».
+     */
+    static java.time.LocalDate usualDayOf(List<java.time.LocalDate> days) {
+        java.util.Map<java.time.DayOfWeek, Long> often = days.stream().collect(java.util.stream.Collectors.groupingBy(
+                java.time.LocalDate::getDayOfWeek, java.util.stream.Collectors.counting()));
+        return days.stream().min(java.util.Comparator.comparing((java.time.LocalDate day) -> -often.get(day.getDayOfWeek()))
+                .thenComparing(java.util.Comparator.naturalOrder())).orElse(null);
     }
 
     /**

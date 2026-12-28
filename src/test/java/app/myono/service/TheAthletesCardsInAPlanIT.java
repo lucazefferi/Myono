@@ -91,7 +91,7 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
         assertThat(proposal.gymCards()).as("«Scelte io le schede palestra e non me le mostra» (Davide, 28/12)").singleElement()
                 .satisfies(card -> {
                     assertThat(card.card().name()).isEqualTo("Gambe");
-                    assertThat(card.on()).as("il suo primo giorno").isNotNull();
+                    assertThat(card.on()).as("il suo giorno").isNotNull();
                     assertThat(card.myono()).as("è dell'atleta").isFalse();
                 });
         assertThat(proposal.hasMyonoCards()).isFalse();
@@ -150,10 +150,11 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
         var confirmed = book.create(athlete, runAndGym(List.of(), null));
         book.attachMyonoCards(athlete, confirmed.planId(), builder.saveForAPlan(athlete, draft));
         for (PlanProposals.GymOnPlan gym : proposal.gymCards()) {
-            assertThat(jdbc.queryForObject("""
-                    SELECT min(s.planned_on) FROM planned_sessions s JOIN training_plans c ON c.id = s.plan_id
-                     WHERE s.macro_cycle_id = ? AND c.name = ?
-                    """, LocalDate.class, confirmed.planId(), gym.card().name())).as(gym.card().name()).isEqualTo(gym.on());
+            List<LocalDate> days = jdbc.queryForList("""
+                    SELECT s.planned_on FROM planned_sessions s JOIN training_plans c ON c.id = s.plan_id
+                     WHERE s.macro_cycle_id = ? AND c.name = ? ORDER BY s.planned_on
+                    """, LocalDate.class, confirmed.planId(), gym.card().name());
+            assertThat(gym.on()).as(gym.card().name()).isEqualTo(PlanProposals.usualDayOf(days));
         }
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
     }
