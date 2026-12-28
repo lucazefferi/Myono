@@ -61,10 +61,16 @@ public record PlanReview(Map<DayOfWeek, Slot> days, List<HardRun> runs) implemen
     }
 
     public PlanReview {
-        days = days == null || days.isEmpty() ? Map.of()
-                : java.util.Collections.unmodifiableMap(new EnumMap<>(days));
+        days = java.util.Collections.unmodifiableMap(inOrder(days));
         runs = java.util.Collections.unmodifiableList(new ArrayList<>(runs == null ? List.of()
                 : runs.stream().filter(java.util.Objects::nonNull).limit(PlanWishes.MOST_RUNS).toList()));
+    }
+
+    /** The days in the order of the week, in a map of its own. */
+    private static EnumMap<DayOfWeek, Slot> inOrder(Map<DayOfWeek, Slot> days) {
+        EnumMap<DayOfWeek, Slot> copy = new EnumMap<>(DayOfWeek.class);
+        copy.putAll(days == null ? Map.of() : days);
+        return copy;
     }
 
     public boolean isEmpty() {

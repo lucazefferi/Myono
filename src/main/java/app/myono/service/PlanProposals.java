@@ -81,7 +81,7 @@ public class PlanProposals {
 
         /** Whether some of its gym cards are Myono's, the ones «Rifai solo le schede palestra» writes again. */
         public boolean hasMyonoCards() {
-            return gymCards.stream().anyMatch(GymOnPlan::myono);
+            return gymCards.stream().anyMatch(GymOnPlan::ours);
         }
 
         /** Without the running method (before 21/12). */
@@ -311,9 +311,9 @@ public class PlanProposals {
      *
      * @param on      a day of the weekday the plan runs it on ({@link #usualDayOf(List)}), or null when it is not on the calendar
      * @param muscles the muscles it works done whole, the silhouettes of «Scegli la scheda»; null when nothing can be drawn
-     * @param myono   whether Myono wrote it for this plan: only those can be written again from the page
+     * @param ours    whether Myono wrote it for this plan: only those can be written again from the page
      */
-    public record GymOnPlan(app.myono.dto.GymCard card, java.time.LocalDate on, app.myono.dto.MuscleMap muscles, boolean myono) {
+    public record GymOnPlan(app.myono.dto.GymCard card, java.time.LocalDate on, app.myono.dto.MuscleMap muscles, boolean ours) {
 
         public String dayName(Locale locale) {
             return on == null ? null : nameOf(on, locale);

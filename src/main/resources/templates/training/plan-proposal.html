@@ -49,7 +49,7 @@
                     <span class="plan-card-preview-copy" th:with="day=${gym.dayName(#locale)}">
                         <strong class="plan-card-preview-title" th:text="${gym.card().name()} ?: #{sport.strength}">Legs A</strong>
                         <span class="plan-card-preview-when"
-                              th:with="whose=${gym.myono()} ? 'gym' : 'own'"
+                              th:with="whose=${gym.ours()} ? 'gym' : 'own'"
                               th:text="${day == null} ? ${#messages.msg('trainingPlan.proposal.cards.' + whose, gym.card().exercises().size())}
                                        : ${#messages.msg('trainingPlan.proposal.cards.' + whose + 'On', day, gym.card().exercises().size())}">Gym · Monday · 8 exercises</span>
                     </span>

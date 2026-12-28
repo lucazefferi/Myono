@@ -92,7 +92,7 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
                 .satisfies(card -> {
                     assertThat(card.card().name()).isEqualTo("Gambe");
                     assertThat(card.on()).as("il suo giorno").isNotNull();
-                    assertThat(card.myono()).as("è dell'atleta").isFalse();
+                    assertThat(card.ours()).as("è dell'atleta").isFalse();
                 });
         assertThat(proposal.hasMyonoCards()).isFalse();
         assertThat(proposal.weeks()).as("una settimana di scarico c'è, e non lo sono tutte")

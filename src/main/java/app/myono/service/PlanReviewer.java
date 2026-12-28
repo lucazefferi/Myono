@@ -295,7 +295,7 @@ public class PlanReviewer {
             text.append("\nTHE GYM CARDS\n");
             for (int i = 0; i < cards.size(); i++) {
                 text.append("Card ").append(i + 1).append(" \"").append(cards.get(i).name()).append("\" (")
-                        .append(cards.get(i).myono() ? "written by Myono" : "chosen by the athlete: it cannot change")
+                        .append(cards.get(i).ours() ? "written by Myono" : "chosen by the athlete: it cannot change")
                         .append("): ").append(String.join("; ", cards.get(i).exercises())).append('\n');
             }
         }
@@ -339,7 +339,7 @@ public class PlanReviewer {
     }
 
     /** A card as the coach reads it. */
-    private record Shown(UUID id, String name, boolean myono, List<String> exercises) {
+    private record Shown(UUID id, String name, boolean ours, List<String> exercises) {
     }
 
     /** The cards of the plan in one numbering: Myono's first, in the order of the draft, which is the one a swap names. */
