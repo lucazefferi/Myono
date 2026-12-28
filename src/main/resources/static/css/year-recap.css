@@ -221,6 +221,8 @@
 .yr-gym > .yr-tiles:only-child { grid-column: 1 / -1; }
 .yr-tile { display: grid; align-content: start; min-width: 0; padding: 8px 0; border-top: 1px solid color-mix(in srgb, var(--ink) 24%, transparent); }
 .yr-tile > b { font-size: var(--yr-second); font-weight: 500; line-height: 1.2; overflow-wrap: anywhere; }
+/* The name of an exercise: a long one in the size of the words, on more lines. */
+.yr-tile > b.is-long { font-size: var(--yr-text); line-height: 1.35; text-wrap: balance; }
 .yr-tile > span { font-size: var(--yr-label); line-height: 1.35; color: var(--ink-2); }
 
 /* The records two a row, the figure first: it is what people look for. */

@@ -92,10 +92,12 @@ public record YearRecap(int year, Sex sex, LocalDate since, int daysElapsed, Lis
      * The gym.
      *
      * @param sessions every gym workout of the year, one from a watch included
-     * @param averageMinutes null when no workout has a time
+     * @param averageKilos what one of the workouts logged in the app lifts, on average; zero without kilos
+     * @param favourite the exercise with most ticked sets, null without any
+     * @param averageMinutes null when no workout has a time; told only of an athlete whose workouts come from a watch alone
      * @param muscles null when no set can be placed on a muscle
      */
-    public record Gym(int sessions, long kilos, int sets, Integer averageMinutes, MuscleMap muscles) {
+    public record Gym(int sessions, long kilos, long averageKilos, Favourite favourite, Integer averageMinutes, MuscleMap muscles) {
 
         /** An adult male African elephant, about six tonnes. */
         private static final long ELEPHANT_KILOS = 6000;
@@ -103,6 +105,19 @@ public record YearRecap(int year, Sex sex, LocalDate since, int daysElapsed, Lis
         /** How many whole elephants were lifted; zero under the first. */
         public long elephants() {
             return kilos / ELEPHANT_KILOS;
+        }
+    }
+
+    /**
+     * The exercise done most.
+     *
+     * @param known the catalogue's, whose name follows the language; null for one it does not have
+     * @param written the name on the card, null when the catalogue has it
+     */
+    public record Favourite(CatalogExercise known, String written) {
+
+        public String name(String language) {
+            return known == null ? written : known.name(language);
         }
     }
 

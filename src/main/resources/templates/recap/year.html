@@ -165,17 +165,22 @@
             </p>
             <p class="yr-number" th:unless="${lifted}"><span th:text="${gym.sessions()}">94</span> <small th:text="#{yearRecap.gym.sessions(${gym.sessions()})}">sessions</small></p>
             <p class="yr-like" th:unless="${lifted}" th:text="#{yearRecap.gym.there}">at the gym.</p>
-            <div class="yr-gym" th:if="${gym.muscles() != null or gym.sets() > 0 or gym.averageMinutes() != null}">
+            <div class="yr-gym" th:if="${gym.muscles() != null or gym.averageKilos() > 0 or gym.favourite() != null or gym.averageMinutes() != null}">
                 <div class="yr-figures" aria-hidden="true" th:if="${gym.muscles() != null}">
                     <th:block th:replace="~{fragments/muscle-map :: mini(${gym.muscles()}, true)}"></th:block>
                 </div>
-                <!--/* The muscle is the last: over them, sets and minutes were read as that muscle's (28/12, Luca). */-->
+                <!--/* The muscle is the last: over them, the other lines were read as that muscle's (28/12, Luca). The minutes only for
+                     who has nothing logged in the app. */-->
                 <ul class="yr-tiles">
-                    <li class="yr-tile" th:if="${gym.sets() > 0}">
-                        <b th:text="${#numbers.formatInteger(gym.sets(), 1, 'DEFAULT')}">2,140</b>
-                        <span th:text="#{yearRecap.gym.sets(${gym.sets()})}">sets in total</span>
+                    <li class="yr-tile" th:if="${gym.averageKilos() > 0}">
+                        <b th:text="${#numbers.formatInteger(gym.averageKilos(), 1, 'DEFAULT')} + ' kg'">7,785 kg</b>
+                        <span th:text="#{yearRecap.gym.volume}">average volume per workout</span>
                     </li>
-                    <li class="yr-tile" th:if="${gym.averageMinutes() != null}">
+                    <li class="yr-tile" th:if="${gym.favourite() != null}" th:with="name=${#strings.abbreviate(gym.favourite().name(#locale.language), 48)}">
+                        <b th:classappend="${#strings.length(name) > 11} ? 'is-long'" th:text="${name}">Bench press</b>
+                        <span th:text="#{yearRecap.gym.favourite}">your favourite exercise</span>
+                    </li>
+                    <li class="yr-tile" th:if="${gym.averageKilos() == 0 and gym.favourite() == null and gym.averageMinutes() != null}">
                         <b th:text="${gym.averageMinutes()} + ' ' + #{yearRecap.unit.minutes}">52 min</b>
                         <span th:text="#{yearRecap.gym.average}">on average per workout</span>
                     </li>

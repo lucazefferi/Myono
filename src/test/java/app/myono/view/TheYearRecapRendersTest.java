@@ -58,7 +58,7 @@ class TheYearRecapRendersTest {
         MuscleMap muscles = new MuscleMap(false, kilos, List.of(
                 new MuscleMap.Group(CatalogExercise.Muscle.QUADRICEPS, 90_000, 29, "#e4141e"),
                 new MuscleMap.Group(CatalogExercise.Muscle.GLUTES, 60_000, 19, "#ff7a00")));
-        return new YearRecap.Gym(sessions, kilos, 2140, 52, muscles);
+        return new YearRecap.Gym(sessions, kilos, kilos / sessions, new YearRecap.Favourite(null, "Squat con bilanciere"), 52, muscles);
     }
 
     private static YearRecap full(int daysElapsed, YearRecap.Gym gym) {
@@ -127,7 +127,8 @@ class TheYearRecapRendersTest {
                 .contains("L'uscita più lunga: 24,3 km (corsa, 12 ottobre).");
         assertThat(story(page, "distance")).as("la distanza e la sua unità restano sulla stessa riga").contains("24,3\u00A0km (corsa");
         assertThat(words(story(page, "gym"))).contains("Hai sollevato 312 tonnellate Pari a 52 elefanti africani × 52").contains("Quadricipiti")
-                .contains("2.140 serie totali").contains("52 min in media ad allenamento");
+                .contains("3.319 kg volume medio ad allenamento").contains("Squat con bilanciere il tuo esercizio preferito")
+                .doesNotContain("52 min");
         assertThat(words(story(page, "records"))).contains("Hai superato 9 record Eccone 3:")
                 .contains("22:41").contains("14 SET").contains("120,5 kg");
         assertThat(words(story(page, "intro"))).contains("Il mio 2026").contains("201 allenamenti");
@@ -310,8 +311,8 @@ class TheYearRecapRendersTest {
     void theMuscleIsReadLast() {
         String gym = words(story(page(full(), Locale.ITALIAN), "gym"));
 
-        assertThat(gym).containsSubsequence("tonnellate", "2.140 serie totali", "52 min in media ad allenamento", "Quadricipiti il gruppo più allenato");
-        assertThat(gym.substring(gym.indexOf("Quadricipiti"))).startsWith("Quadricipiti il gruppo più allenato").doesNotContain("serie").doesNotContain("min ");
+        assertThat(gym).containsSubsequence("tonnellate", "volume medio", "esercizio preferito", "Quadricipiti il gruppo più allenato");
+        assertThat(gym.substring(gym.indexOf("Quadricipiti"))).startsWith("Quadricipiti il gruppo più allenato").doesNotContain("volume").doesNotContain("esercizio");
     }
 
     /** 28/12, Luca: «col colore della palette come quella nella carta in home, anziché gradiente giallo rosso». */
@@ -506,8 +507,9 @@ class TheYearRecapRendersTest {
     @Test
     @DisplayName("senza chili il numero della palestra sono le sedute")
     void withoutKilosTheSessionsSpeak() {
-        String fromTheWatch = page(full(361, new YearRecap.Gym(12, 0, 0, null, null)), Locale.ITALIAN);
-        assertThat(words(story(fromTheWatch, "gym"))).contains("Hai fatto 12 sedute in palestra.").doesNotContain("serie").doesNotContain("0 kg");
+        String fromTheWatch = page(full(361, new YearRecap.Gym(12, 0, 0, null, 52, null)), Locale.ITALIAN);
+        assertThat(words(story(fromTheWatch, "gym"))).contains("Hai fatto 12 sedute in palestra.").contains("52 min in media ad allenamento")
+                .doesNotContain("kg").doesNotContain("preferito");
         assertThat(figures(fromTheWatch)).as("niente chili da condividere").hasSize(3).noneMatch(one -> one.contains("tonnellate"));
     }
 

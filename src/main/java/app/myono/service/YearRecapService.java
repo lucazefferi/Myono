@@ -259,8 +259,8 @@ public class YearRecapService {
     }
 
     /**
-     * Two bases on purpose: the workouts and their minutes are all of them, one from a watch included; the kilos, the sets
-     * and the muscles are of the ones logged in the app.
+     * Two bases on purpose: the workouts and their minutes are all of them, one from a watch included; the kilos, their
+     * average, the favourite exercise and the muscles are of the ones logged in the app.
      */
     private YearRecap.Gym gym(UUID userId, SportRow strength, AthleteProfile profile, Instant from, Instant to) {
         if (strength == null) {
@@ -270,7 +270,8 @@ public class YearRecapService {
                 profile.sex() == Sex.FEMALE);
         Integer averageMinutes = strength.timed() == 0 ? null
                 : (int) Math.round(strength.seconds() / 60.0 / strength.timed());
-        return new YearRecap.Gym(strength.workouts(), lifting.kilos(), lifting.sets(), averageMinutes,
+        long averageKilos = lifting.sessions() == 0 ? 0 : Math.round((double) lifting.kilos() / lifting.sessions());
+        return new YearRecap.Gym(strength.workouts(), lifting.kilos(), averageKilos, lifting.favourite(), averageMinutes,
                 lifting.muscles());
     }
 

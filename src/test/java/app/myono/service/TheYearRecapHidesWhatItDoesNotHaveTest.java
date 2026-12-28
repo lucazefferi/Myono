@@ -103,7 +103,7 @@ class TheYearRecapHidesWhatItDoesNotHaveTest {
         when(year.longest(ATHLETE, ROME, FROM, TO))
                 .thenReturn(Optional.of(new OutingRow("RUNNING", 21_100, LocalDate.of(2026, 10, 4))));
         when(muscles.ofAll(eq(ATHLETE), any(), any(), eq(true)))
-                .thenReturn(new MuscleWork.YearOfLifting(null, 50_000, 300, 18));
+                .thenReturn(new MuscleWork.YearOfLifting(null, 50_000, null, 18));
         when(records.recordsBeaten(ATHLETE, ROME, 2026)).thenReturn(List.of(run("5k", 0.04)));
 
         YearRecap recap = recap();
@@ -117,7 +117,7 @@ class TheYearRecapHidesWhatItDoesNotHaveTest {
     void theSlicesAddUp() {
         sports(new SportRow("RUNNING", 33, 0, 1, 33), new SportRow("STRENGTH", 34, 0, 1, 34), new SportRow("SWIMMING", 20, 0, 1, 20),
                 new SportRow("WALKING", 7, 0, 1, 7), new SportRow("CYCLING", 4, 0, 1, 4), new SportRow("OTHER", 9, 0, 1, 9));
-        when(muscles.ofAll(eq(ATHLETE), any(), any(), eq(true))).thenReturn(new MuscleWork.YearOfLifting(null, 0, 0, 0));
+        when(muscles.ofAll(eq(ATHLETE), any(), any(), eq(true))).thenReturn(new MuscleWork.YearOfLifting(null, 0, null, 0));
 
         List<YearRecap.Discipline> slices = recap().disciplines();
 
@@ -239,22 +239,23 @@ class TheYearRecapHidesWhatItDoesNotHaveTest {
     }
 
     @Test
-    @DisplayName("la palestra: le sedute sono tutte, i chili di quelle fatte in app, i minuti di quelle con un tempo")
+    @DisplayName("la palestra: le sedute sono tutte, i chili e la media di quelle fatte in app, i minuti di quelle con un tempo")
     void theGym() {
         UUID session = UUID.randomUUID();
+        YearRecap.Favourite bench = new YearRecap.Favourite(null, "Panca piana");
         sports(new SportRow("STRENGTH", 5, 0, 10_800, 4));
         when(year.gymSessions(ATHLETE, FROM, TO)).thenReturn(List.of(session));
         when(muscles.ofAll(ATHLETE, List.of(session), BODY_KG, true))
-                .thenReturn(new MuscleWork.YearOfLifting(null, 4_200, 16, 1));
+                .thenReturn(new MuscleWork.YearOfLifting(null, 4_201, bench, 2));
 
-        assertThat(recap().gym()).isEqualTo(new YearRecap.Gym(5, 4_200, 16, 45, null));
+        assertThat(recap().gym()).isEqualTo(new YearRecap.Gym(5, 4_201, 2_101, bench, 45, null));
     }
 
     @Test
     @DisplayName("senza un tempo registrato la durata media non c'è")
     void noAverageWithoutATime() {
         sports(new SportRow("STRENGTH", 5, 0, 0, 0));
-        when(muscles.ofAll(any(), any(), any(), eq(true))).thenReturn(new MuscleWork.YearOfLifting(null, 0, 0, 0));
+        when(muscles.ofAll(any(), any(), any(), eq(true))).thenReturn(new MuscleWork.YearOfLifting(null, 0, null, 0));
 
         assertThat(recap().gym().averageMinutes()).isNull();
     }
