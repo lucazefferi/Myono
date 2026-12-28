@@ -145,6 +145,9 @@ public class TrainingPlanController {
      */
     static final String BUILDER_PROPOSAL = "gymBuilderProposal";
 
+    /** «Me la scrive Myono» of the gym, at the address where its answers are kept ({@code steps.js}). */
+    private static final String GYM_WITH_MYONO = "redirect:/plans/new?sport=" + SportType.STRENGTH.id() + "&strada=coach";
+
     /** Quello che sta in sessione: le schede proposte e il brief da cui sono nate. */
     record BuilderProposal(List<GymCard> cards, GymBrief brief) implements java.io.Serializable {
     }
@@ -890,6 +893,24 @@ public class TrainingPlanController {
         return answer(userId, htmx, model);
     }
 
+    /**
+     * The proposal the session still has, for a page reopened where it was left (28/12, {@code steps.js}): as it came out the
+     * first time. With none left the page stays on its last question (204).
+     */
+    @GetMapping("/plans/new/proposal")
+    public String proposalAgain(@RequestHeader(value = "HX-Request", required = false) String htmx, Model model,
+            HttpSession session, HttpServletResponse response) {
+        if (htmx == null) {
+            return GYM_WITH_MYONO;
+        }
+        if (!(session.getAttribute(BUILDER_PROPOSAL) instanceof BuilderProposal proposal)) {
+            response.setStatus(HttpServletResponse.SC_NO_CONTENT);
+            return null;
+        }
+        shown(currentUser.get().id(), proposal, model);
+        return PLAN_CREATE_STEPS;
+    }
+
     /** Torna alle linguette senza cambiare niente. */
     @PostMapping("/plans/new/proposal")
     public String backToProposal(@RequestParam(name = "proposalTab", required = false) Integer tab,
@@ -929,7 +950,7 @@ public class TrainingPlanController {
     private static String expired(RedirectAttributes redirect, jakarta.servlet.http.HttpServletRequest request,
             HttpServletResponse response) {
         redirect.addFlashAttribute("draftError", "plan.brief.error.expired");
-        return HtmxRedirect.answer("redirect:/plans/new?strada=coach", redirect, request, response);
+        return HtmxRedirect.answer(GYM_WITH_MYONO, redirect, request, response);
     }
 
     /** La prima scheda proposta, che e' l'unica chiesta. */
@@ -952,12 +973,12 @@ public class TrainingPlanController {
         Object stored = session.getAttribute(BUILDER_PROPOSAL);
         if (!(stored instanceof BuilderProposal proposal)) {
             redirect.addFlashAttribute("draftError", "plan.brief.error.expired");
-            return "redirect:/plans/new?strada=coach";
+            return GYM_WITH_MYONO;
         }
         GymBuilder.Created created = builder.createAll(userId, proposal.cards());
         if (created.failed()) {
             redirect.addFlashAttribute("draftError", created.errorKey());
-            return "redirect:/plans/new?strada=coach";
+            return GYM_WITH_MYONO;
         }
         session.removeAttribute(BUILDER_PROPOSAL);
         ManualActivityController.forgetTheSheet(session);
@@ -1153,16 +1174,22 @@ public class TrainingPlanController {
      * «Crea scheda» di uno sport a blocchi: la scheda nasce con i blocchi scritti. Un rifiuto torna al passo «Scheda»
      * com'era scritto, con la frase, e niente e' creato. Il comando ({@code command}) lo mandava la pagina dei blocchi
      * di una scheda nuova, fino al 09/10: una pagina aperta allora lo manda ancora, e si applica dopo.
+     *
+     * @param scritta the card was written by Myono: the refusal goes back to that page, not to the one with the questions
      */
     @PostMapping("/plans/new/blocks")
     public String createBlocks(@ModelAttribute app.myono.dto.PlanBlocksForm form,
-            @RequestParam(name = "command", required = false) String command, RedirectAttributes redirect) {
+            @RequestParam(name = "command", required = false) String command,
+            @RequestParam(name = "scritta", required = false) String scritta, RedirectAttributes redirect) {
         TrainingPlanService.BlocksCreated created = plans.createBlocks(currentUser.get().id(), form, command);
         if (created.refusal() != null) {
             redirect.addFlashAttribute("blocksTyped", form);
             redirect.addFlashAttribute(BUILDER_ERROR, created.refusal());
             redirect.addFlashAttribute(BUILDER_ERROR_WHERE, form.getRefusedAt());
-            return "redirect:/plans/new?sport=" + scheduleSport(form.getSport()).id() + "#blocchi";
+            String name = app.myono.dto.SportCardBrief.nameOf(form.getSportName());
+            return "redirect:" + (SportType.OTHER.id().equals(form.getSport()) && name != null ? SportCardController.pageOf(name)
+                    : "/plans/new?sport=" + scheduleSport(form.getSport()).id())
+                    + (scritta != null ? "&scritta=1" : "") + "#blocchi";
         }
         if (created.planId() == null) {
             return "redirect:/allenamento";

@@ -8164,7 +8164,7 @@ window.myonoDito = (function () {
     reindex(form);
   }
 
-  function addExercise(form) {
+  function addExercise(form, quiet) {
     var exercises = exerciseRows(form);
     var max = parseInt(form.getAttribute('data-plan-create-max-exercises') || '12', 10);
     if (exercises.length >= max) return null;
@@ -8180,9 +8180,25 @@ window.myonoDito = (function () {
     updateControls(form);
 
     var input = row.querySelector('.plan-create-exercise-name input');
-    if (input) input.focus();
+    if (input && !quiet) input.focus();
     return row;
   }
+
+  /* The rows of a card left halfway (28/12, steps.js): as many exercises and sets as it had, before their values are given. */
+  document.addEventListener('steps:rows', function (event) {
+    var form = event.target;
+    var wanted = event.detail.exercises;
+    if (!form.matches('[data-plan-create-wizard]') || !wanted.length
+        || !form.querySelector('[data-plan-create-exercise-list]')) return;
+    while (exerciseRows(form).length < wanted.length && addExercise(form, true)) { /* one more */ }
+    exerciseRows(form).forEach(function (exercise, n) {
+      if (n >= wanted.length) { exercise.remove(); return; }
+      while (setRows(exercise).length < wanted[n] && laySet(form, exercise)) { /* one more */ }
+      setRows(exercise).slice(Math.max(1, wanted[n])).forEach(function (set) { set.remove(); });
+      exercise.open = wanted.length === 1;
+    });
+    updateControls(form);
+  });
 
   /* Le carte delle scelte fatte nel catalogo con i filtri (25/11, catalogo.js): una per esercizio, con il nome e l'id
      scritti come una scelta del menu a tendina, cosi' il riassunto e la miniatura seguono. Fino al tetto delle carte. */
@@ -8223,21 +8239,23 @@ window.myonoDito = (function () {
     }
   }
 
-  function addSet(form, button) {
-    var exercise = button.closest('[data-plan-create-exercise-row]');
-    if (!exercise) return;
+  /* An empty set at the end of the exercise, or null when it has as many as it can. */
+  function laySet(form, exercise) {
     var sets = setRows(exercise);
     var max = parseInt(form.getAttribute('data-plan-create-max-sets') || '12', 10);
-    if (sets.length >= max) return;
-
     var template = form.querySelector('[data-plan-create-set-template]');
     var list = exercise.querySelector('[data-plan-create-set-list]');
-    if (!template || !list || !template.content.firstElementChild) return;
-
+    if (sets.length >= max || !template || !list || !template.content.firstElementChild) return null;
     var row = template.content.firstElementChild.cloneNode(true);
     list.appendChild(row);
-    updateControls(form);
+    return row;
+  }
 
+  function addSet(form, button) {
+    var exercise = button.closest('[data-plan-create-exercise-row]');
+    var row = exercise && laySet(form, exercise);
+    if (!row) return;
+    updateControls(form);
     var input = row.querySelector('input');
     if (input) input.focus();
   }
@@ -8335,8 +8353,7 @@ window.myonoDito = (function () {
   }
 
   function validStep(form) {
-    var step = parseInt(form.dataset.step || '1', 10);
-    var active = stepsOf(form)[step - 1];
+    var active = stepsOf(form)[stepOf(form) - 1];
     var invalid = active && active.querySelector(':invalid');
     if (!invalid) return true;
 
@@ -8390,6 +8407,110 @@ window.myonoDito = (function () {
     var catalog = form.querySelector('[data-plan-create-catalog]');
     if (catalog) catalog.hidden = way !== 'catalog';
   }
+
+  function stepOf(form) { return parseInt(form.dataset.step || '1', 10); }
+
+  /*
+   * THE STEPS ARE ENTRIES OF THE HISTORY AND THE ANSWERS ARE KEPT (28/12, steps.js). Until then every «back» that was not the
+   * arrow - the page's link, the phone's gesture, its button - left the creation from any step and kept nothing, and the
+   * testers started again from the first question. Not a saved card being changed (data-draft): it has no steps.
+   */
+  function stepOn(form, wanted) {
+    go(form, wanted, true);
+    window.myonoSteps.forward(stepOf(form));
+    window.myonoSteps.keep(form, stepOf(form));
+  }
+
+  /* A card Myono has written is a page of its own after its questions (scritta): only its step is there. */
+  function firstStep(form) { return new URLSearchParams(window.location.search).has('scritta') ? lastStep(form) : 1; }
+
+  /* The step before, or false on the first one: there «Indietro» leaves the page. */
+  function stepBack(form) {
+    if (stepOf(form) <= firstStep(form)) return false;
+    if (!window.myonoSteps.back(1)) {
+      go(form, stepOf(form) - 1, true);
+      window.myonoSteps.stay(stepOf(form));
+      window.myonoSteps.keep(form, stepOf(form));
+    }
+    return true;
+  }
+
+  /*
+   * Where the creation opens: where it was left, with its answers; on the step the server asks for when it wrote the form
+   * itself (a photo read, a template, a refusal); on the way the address asks for («Fotografa una scheda»), whatever was being
+   * written. Once every script of the page has run, so that each follows the answers. The cards of Myono are not answers: from
+   * the last question they are asked again, if the session still has them.
+   */
+  function openWhereItWas(form) {
+    if (form.hasAttribute('data-draft')) return;
+    var own = parseInt(form.getAttribute('data-plan-create-start') || '', 10) || 0;
+    var asked = window.myonoSteps.at() === null && new URLSearchParams(window.location.search).has('strada')
+        ? chosenWay(form) : null;
+    var step = window.myonoSteps.open(form, own);
+    if (asked && asked !== chosenWay(form)) {
+      form.querySelector('[data-plan-create-how][value="' + asked + '"]').checked = true;
+      step = 1;
+    }
+    updateControls(form);
+    showTheWay(form);
+    step = Math.max(firstStep(form), Math.min(step, lastStep(form)));
+    var cards = !own && chosenWay(form) === 'coach' && step === lastStep(form);
+    if (cards) step--;
+    go(form, step, false);
+    if (!cards || window.myonoSteps.at() === null) {
+      var walked = [];
+      for (var n = firstStep(form); n <= step; n++) walked.push(n);
+      window.myonoSteps.lay(walked);
+    }
+    if (cards) askTheCards(form);
+    else window.myonoSteps.keep(form, step);
+    ['input', 'change'].forEach(function (type) {
+      form.addEventListener(type, function () { window.myonoSteps.keep(form, stepOf(form)); });
+    });
+    // «Indietro» of the page, and the iPhone's edge that taps it (indietro.js): the step before.
+    var leave = document.querySelector('a.back-link');
+    if (leave) leave.addEventListener('click', function (event) { if (stepBack(form)) event.preventDefault(); });
+  }
+
+  function askTheCards(form) {
+    form.dataset.planCreateAsked = '1';
+    window.htmx.ajax('GET', '/plans/new/proposal', { target: '#plan-create-steps', swap: 'outerHTML' }).then(function () {
+      if (!form.dataset.planCreateAsked) return;
+      // The session has none any more: the last question, with its answers.
+      delete form.dataset.planCreateAsked;
+      if (window.myonoSteps.at() !== stepOf(form)) window.myonoSteps.back(1);
+    });
+  }
+
+  /* One card of the proposal open in the editor: «Indietro» goes back to the cards, with the command the page has for it. */
+  function toTheCards(form) { return form.querySelector('[data-plan-create-to-cards]'); }
+
+  /*
+   * The cards have arrived: an entry after the last question, and one more for a card open in the editor, which goes away with
+   * it. Asked again by a page reopened, they get back what had been changed in them.
+   */
+  function theCardsAreHere(form) {
+    var here = stepOf(form) + (toTheCards(form) ? 1 : 0);
+    var at = window.myonoSteps.at();
+    if (form.dataset.planCreateAsked) {
+      delete form.dataset.planCreateAsked;
+      window.myonoSteps.again(form);
+      updateControls(form);
+    }
+    if (at > here) window.myonoSteps.back(1);
+    else if (at !== here) window.myonoSteps.forward(here);
+    window.myonoSteps.keep(form, stepOf(form));
+  }
+
+  window.addEventListener('popstate', function () {
+    var form = document.querySelector('[data-plan-create-wizard]:not([data-draft])');
+    var step = window.myonoSteps.at();
+    if (!form || step === null) return;
+    var cards = toTheCards(form);
+    if (cards && step === lastStep(form)) { cards.click(); return; }
+    go(form, step, true);
+    window.myonoSteps.keep(form, stepOf(form));
+  });
 
   function prepare(form) {
     if (!form || form.dataset.planCreateReady) return;
@@ -8445,6 +8566,7 @@ window.myonoDito = (function () {
 
     updateControls(form);
     go(form, lastStep(form), true);
+    if (!form.hasAttribute('data-draft')) theCardsAreHere(form);
   });
 
   document.addEventListener('input', function (event) {
@@ -8518,12 +8640,12 @@ window.myonoDito = (function () {
     if (!next && !back) return;
     event.preventDefault();
 
-    var step = parseInt(form.dataset.step || '1', 10);
     if (next) {
-      if (!validStep(form)) return;
-      go(form, step + 1, true);
-    } else {
-      go(form, step - 1, true);
+      if (validStep(form)) stepOn(form, stepOf(form) + 1);
+    } else if (!stepBack(form)) {
+      // A card Myono has written is the page after its questions: the step before is there.
+      var leave = document.querySelector('a.back-link');
+      if (leave) leave.click();
     }
   });
 
@@ -8535,6 +8657,9 @@ window.myonoDito = (function () {
   }, true);
 
   document.addEventListener('DOMContentLoaded', prepareAll);
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('[data-plan-create-wizard]').forEach(openWhereItWas);
+  });
   document.body.addEventListener('htmx:afterSwap', prepareAll);
   prepareAll();
 })();
@@ -8587,6 +8712,33 @@ window.myonoDito = (function () {
       return cells;
     });
   }
+
+  /* One more set of a block, a copy of its last one. */
+  function laySet(grid) {
+    var all = setRows(grid);
+    all[all.length - 1].map(function (cell) { return cell.cloneNode(true); }).forEach(function (copy) {
+      grid.appendChild(copy);
+    });
+  }
+
+  /* The blocks of a card left halfway (28/12, steps.js): as many blocks and sets as it had, before their values are given. */
+  document.addEventListener('steps:rows', function (event) {
+    var list = event.target.querySelector('[data-plan-create-block-list]');
+    var stamp = event.target.querySelector('[data-plan-create-block-template]');
+    var wanted = event.detail.blocks;
+    if (!list || !stamp || !wanted.length) return;
+    while (rows(list).length < wanted.length) list.appendChild(stamp.content.firstElementChild.cloneNode(true));
+    rows(list).forEach(function (row, n) {
+      if (n >= wanted.length) { row.remove(); return; }
+      var grid = row.querySelector('[data-block-set-list]');
+      while (setRows(grid).length < wanted[n]) laySet(grid);
+      setRows(grid).slice(Math.max(1, wanted[n])).forEach(function (cells) {
+        cells.forEach(function (cell) { cell.remove(); });
+      });
+      row.open = wanted.length === 1;
+    });
+    renumber(list);
+  });
 
   function renumberSets(grid, base) {
     var all = setRows(grid);
@@ -8989,10 +9141,7 @@ window.myonoDito = (function () {
       } else {
         var most = parseInt(addSet.getAttribute('data-most') || '50', 10);
         if (all.length >= most) return;
-        var last = all[all.length - 1];
-        last.map(function (cell) { return cell.cloneNode(true); }).forEach(function (copy) {
-          grid.appendChild(copy);
-        });
+        laySet(grid);
       }
       var row = grid.closest('[data-plan-create-block-row]');
       var list = row && row.parentElement;

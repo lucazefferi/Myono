@@ -97,6 +97,8 @@
     <link rel="stylesheet" th:href="@{/css/app.css}">
     <link rel="stylesheet" th:href="@{/css/checkin.css}">
     <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <!--/* The forms asked a step at a time (28/12): in the head, because the pages' own scripts and app.js use it. */-->
+    <script th:src="@{/js/steps.js}" defer></script>
 </head>
 <!--/*
   data-zone is the zone the server used to decide what "today" means on this page. app.js compares

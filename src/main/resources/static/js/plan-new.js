@@ -6,9 +6,9 @@
  *   - un passo alla volta, una domanda per passo (12/12), con i trattini e «Passo N di M» dai segnaposto del server (%N%,
  *     %OF%): un passo lontano si toglie con una classe (is-away) e inert, MAI con [hidden], che spegne i campi delle parti
  *     nascoste;
- *   - ogni passo è una voce della storia del browser: «Indietro», la freccia, il gesto del telefono e «Indietro» della pagina
- *     tornano al passo prima, mai all'inizio; e le risposte si tengono in sessionStorage, così una pagina tornata indietro
- *     o ricaricata riparte com'era (Luca, 12/12: «ogni step va salvato quando concluso così non si perde nulla»);
+ *   - ogni passo è una voce della storia del browser, e le risposte si tengono: «Indietro», la freccia, il gesto del telefono
+ *     e «Indietro» della pagina tornano al passo prima, mai all'inizio, e la pagina riaperta riparte da dov'era (Luca, 12/12:
+ *     «ogni step va salvato quando concluso così non si perde nulla»). Lo fa steps.js, uguale per ogni modulo a passi;
  *   - un passo con una scelta sola (data-plan-step-auto) va avanti al tocco;
  *   - le parti che le scelte non chiedono si nascondono e i loro campi si spengono (disabled): un campo spento non ferma
  *     l'invio e non parte, quindi una data scritta a metà in una parte nascosta non ferma «Visiona proposta del piano»;
@@ -351,52 +351,35 @@
     return true;
   }
 
-  /*
-   * La storia del browser, un passo per voce (12/12, Luca: «se torno indietro devo sempre essere mandato allo step precedente
-   * non all'inizio della funzionalità, ovunque sempre»). Ogni voce dice il numero del passo e quante voci ha sotto di sé
-   * (depth): avanti si aggiunge una voce, indietro si torna a quella prima, e un salto dal riepilogo torna indietro di
-   * quante voci servono, così dopo il passo saltato «Indietro» porta al passo prima di lui e non al riepilogo.
-   */
-  function stateOf() {
-    var state = window.history.state;
-    return state && typeof state.planStep === 'number' ? state : null;
-  }
-
-  function remember(form, how) {
+  /* The number of the step in view: what the history and the kept answers remember (steps.js). */
+  function numberInView(form) {
     var step = stepsOf(form)[current(form)];
-    var state = stateOf();
-    var depth = state ? state.planDepth : 0;
-    var entry = { planStep: step ? numberOf(step) : 1, planDepth: how === 'push' ? depth + 1 : depth };
-    try {
-      if (how === 'push') window.history.pushState(entry, '');
-      else window.history.replaceState(entry, '');
-    } catch (e) { /* una storia che non si scrive lascia i passi com'erano: i comandi della pagina funzionano lo stesso */ }
+    return step ? numberOf(step) : 1;
   }
 
-  function goTo(form, a, how) {
+  function goTo(form, a, forward) {
     form.dataset.step = String(a);
     showStep(form, true);
-    remember(form, how || 'replace');
-    keep(form);
+    if (forward) window.myonoSteps.forward(numberInView(form));
+    else window.myonoSteps.stay(numberInView(form));
+    window.myonoSteps.keep(form, numberInView(form));
   }
 
   /* Indietro di un passo: la voce prima nella storia, che è il passo prima; senza voci, il passo prima e basta. */
   function back(form) {
     var i = current(form);
     if (i === 0) return false;
-    var state = stateOf();
-    if (state && state.planDepth > 0) window.history.back();
-    else goTo(form, i - 1, 'replace');
+    if (!window.myonoSteps.back(1)) goTo(form, i - 1, false);
     return true;
   }
 
-  /* Un salto all'indietro (una riga del riepilogo, l'invio che torna al primo passo sbagliato): le voci in mezzo si tolgono. */
+  /*
+   * Un salto all'indietro (una riga del riepilogo, l'invio che torna al primo passo sbagliato): le voci in mezzo si tolgono,
+   * così «Indietro» dal passo saltato porta al passo prima di lui e non al riepilogo.
+   */
   function backTo(form, a) {
-    var i = current(form);
-    var state = stateOf();
-    var steps = i - a;
-    if (steps > 0 && state && state.planDepth >= steps) window.history.go(-steps);
-    else goTo(form, a, 'replace');
+    var steps = current(form) - a;
+    if (steps <= 0 || !window.myonoSteps.back(steps)) goTo(form, a, false);
   }
 
   function next(form) {
@@ -404,61 +387,7 @@
     var i = current(form);
     if (!isValid(form, list[i])) return;
     if (i >= list.length - 1) return;
-    goTo(form, i + 1, 'push');
-  }
-
-  /*
-   * Le risposte in sessionStorage, a ogni passo e a ogni scelta: una pagina tornata con il gesto del telefono, o ricaricata,
-   * le rimette. Non quelle che il server ha già rimesso (un rifiuto, «riprendi» dalla proposta: il passo da aprire c'è), e
-   * non le tre domande, che sono un foglio loro e si salvano altrove. Solo per questa scheda del browser, e mai al server.
-   */
-  var KEPT = 'myonoNewPlan';
-
-  function keep(form) {
-    var values = {};
-    all(form, 'input[name], select[name], textarea[name]').forEach(function (field) {
-      if (field.type === 'hidden' || field.type === 'file' || field.closest('[data-plan-intake-sheet]')) return;
-      var list = values[field.name] || (values[field.name] = []);
-      if (field.type === 'checkbox' || field.type === 'radio') {
-        if (field.checked) list.push(field.value);
-      } else {
-        list.push(field.value);
-      }
-    });
-    try {
-      window.sessionStorage.setItem(KEPT, JSON.stringify({ values: values, step: stepsOf(form)[current(form)]
-        ? numberOf(stepsOf(form)[current(form)]) : 1 }));
-    } catch (e) { /* senza sessionStorage si perde solo il ritorno: il modulo resta quello della pagina */ }
-  }
-
-  function keptFor(form) {
-    if (form.hasAttribute('data-plan-step-open')) return null;
-    var nav = window.performance && typeof window.performance.getEntriesByType === 'function'
-      ? window.performance.getEntriesByType('navigation')[0] : null;
-    if (!nav || (nav.type !== 'back_forward' && nav.type !== 'reload')) return null;
-    try {
-      var kept = JSON.parse(window.sessionStorage.getItem(KEPT) || 'null');
-      return kept && kept.values ? kept : null;
-    } catch (e) { return null; }
-  }
-
-  function putBack(form, kept) {
-    var counters = {};
-    all(form, 'input[name], select[name], textarea[name]').forEach(function (field) {
-      if (field.type === 'hidden' || field.type === 'file' || field.closest('[data-plan-intake-sheet]')) return;
-      if (!Object.prototype.hasOwnProperty.call(kept.values, field.name)) return;
-      var said = kept.values[field.name];
-      if (field.type === 'checkbox' || field.type === 'radio') {
-        field.checked = said.indexOf(field.value) >= 0;
-      } else {
-        var n = counters[field.name] || 0;
-        counters[field.name] = n + 1;
-        if (n < said.length) field.value = said[n];
-      }
-    });
-    all(form, '[data-plan-range]').forEach(function (range) {
-      range.dispatchEvent(new Event('input', { bubbles: true }));
-    });
+    goTo(form, i + 1, true);
   }
 
   /* Il riepilogo: una riga per passo, con le parole delle scelte, che riporta al passo. */
@@ -576,41 +505,12 @@
     if (nextButton) nextButton.dataset.word = nextButton.textContent;
     all(form, '[data-plan-times-minus], [data-plan-times-plus], [data-plan-weeks-minus], [data-plan-weeks-plus]')
       .forEach(function (b) { b.hidden = false; });
-    // Il passo da aprire: quello di un rifiuto o del ritorno dalla proposta (PlanBookController.stepOf, LAST_STEP); se no
-    // quello della voce della storia o delle risposte tenute (una pagina tornata indietro o ricaricata); se no il primo.
-    var kept = keptFor(form);
-    if (kept) putBack(form, kept);
-    weeksInStep(form, null);
-    var open = parseInt(form.getAttribute('data-plan-step-open') || '', 10);
-    var state = stateOf();
-    if (!(open > 0) && state) open = state.planStep;
-    else if (!(open > 0) && kept) open = kept.step;
-    refresh(form);
-    if (open > 0) {
-      var list = stepsOf(form);
-      var where = list.findIndex(function (p) { return numberOf(p) >= open; });
-      form.dataset.step = String(where < 0 ? list.length - 1 : where);
-    }
-    showStep(form, false);
-    // La storia: se la pagina si apre su un passo che non è il primo senza voci sue (un rifiuto, il ritorno dalla proposta),
-    // ne mette una per ogni passo prima, così «Indietro» li ripercorre uno a uno.
-    if (!state) {
-      var at = current(form);
-      var first = stepsOf(form)[0];
-      try {
-        window.history.replaceState({ planStep: first ? numberOf(first) : 1, planDepth: 0 }, '');
-        stepsOf(form).slice(1, at + 1).forEach(function (step, n) {
-          window.history.pushState({ planStep: numberOf(step), planDepth: n + 1 }, '');
-        });
-      } catch (e) { /* senza storia restano i comandi della pagina */ }
-    }
-    keep(form);
     window.addEventListener('popstate', function () {
-      var entry = stateOf();
-      if (!entry) return;
-      form.dataset.step = String(indexOfNumber(form, entry.planStep));
+      var step = window.myonoSteps.at();
+      if (step === null) return;
+      form.dataset.step = String(indexOfNumber(form, step));
       showStep(form, true);
-      keep(form);
+      window.myonoSteps.keep(form, step);
     });
     // «Indietro» della pagina (e il gesto dal bordo su iPhone, che lo tocca: indietro.js) da un passo che non è il primo
     // torna al passo prima, non a «Piani».
@@ -629,13 +529,14 @@
         if (part) part.dataset.toccate = '1';
       }
       refresh(form);
-      keep(form);
+      window.myonoSteps.keep(form, numberInView(form));
     });
     form.addEventListener('input', function (event) {
       // La frase di un controllo di «Avanti» resta sul campo fino al tocco dopo: chi lo corregge non la deve trascinare.
       if (event.target.hasAttribute('data-plan-check')) event.target.setCustomValidity('');
       if (event.target.matches('#plan-weeks')) { weeksInStep(form, null); untilLine(form); }
       if (event.target.matches('[data-plan-weeks-range]')) { weeksInStep(form, event.target.value); untilLine(form); }
+      window.myonoSteps.keep(form, numberInView(form));
     });
     // Con la tastiera aperta i comandi in fondo scendono nel flusso, o coprono il campo in cui si scrive.
     form.addEventListener('focusin', function (event) {
@@ -668,6 +569,7 @@
         var field = step.parentNode.querySelector('.plan-times-n');
         field.value = String((parseInt(field.value, 10) || 0) + (step.hasAttribute('data-plan-times-plus') ? 1 : -1));
         refresh(form);
+        window.myonoSteps.keep(form, numberInView(form));
         return;
       }
       var weekStep = t.closest('[data-plan-weeks-minus], [data-plan-weeks-plus]');
@@ -679,6 +581,7 @@
         weeksInput.value = String(Math.max(1, Math.min(most, n)));
         weeksInStep(form, null);
         untilLine(form);
+        window.myonoSteps.keep(form, numberInView(form));
         return;
       }
       if (t.closest('[data-plan-next]')) { next(form); return; }
@@ -720,6 +623,23 @@
       if (wait) wait.classList.remove('is-on');
     });
     all(form, '[type="submit"]').forEach(function (b) { b.formNoValidate = true; });
+    openWhereItWas(form);
+  }
+
+  /*
+   * Il passo da aprire: quello di un rifiuto o del ritorno dalla proposta (PlanBookController.stepOf, LAST_STEP), se no quello
+   * delle risposte tenute, se no il primo. Dopo gli ascolti del modulo, che seguono le risposte rimesse.
+   */
+  function openWhereItWas(form) {
+    var open = window.myonoSteps.open(form, parseInt(form.getAttribute('data-plan-step-open') || '', 10) || 0);
+    weeksInStep(form, null);
+    refresh(form);
+    var list = stepsOf(form);
+    var where = list.findIndex(function (p) { return numberOf(p) >= open; });
+    form.dataset.step = String(where < 0 ? list.length - 1 : where);
+    showStep(form, false);
+    window.myonoSteps.lay(list.slice(0, current(form) + 1).map(numberOf));
+    window.myonoSteps.keep(form, numberInView(form));
   }
 
   /*

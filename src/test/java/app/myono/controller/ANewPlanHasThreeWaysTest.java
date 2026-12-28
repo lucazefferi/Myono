@@ -471,7 +471,10 @@ class ANewPlanHasThreeWaysTest {
         when(server.plans.createBlocks(GymPages.ATHLETE, typed, null))
                 .thenReturn(new app.myono.service.TrainingPlanService.BlocksCreated(null, "plan.blocks.error.distance"));
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
-        assertThat(server.controller.createBlocks(typed, null, redirect)).isEqualTo("redirect:/plans/new?sport=WALKING#blocchi");
+        assertThat(server.controller.createBlocks(typed, null, null, redirect)).isEqualTo("redirect:/plans/new?sport=WALKING#blocchi");
+        assertThat(server.controller.createBlocks(typed, null, "1", new RedirectAttributesModelMap()))
+                .as("a card Myono wrote goes back to its own page, not to the questions")
+                .isEqualTo("redirect:/plans/new?sport=WALKING&scritta=1#blocchi");
         assertThat(flash(redirect)).containsEntry("blocksTyped", typed)
                 .containsEntry("builderError", "plan.blocks.error.distance");
 

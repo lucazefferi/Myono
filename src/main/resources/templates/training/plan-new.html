@@ -27,7 +27,11 @@
 </head>
 <body>
 <main class="app-shell plans-page plan-steps-page">
-    <div th:replace="~{fragments/back-link :: back(@{/piani})}">Back.</div>
+    <div class="steps-top">
+        <div th:replace="~{fragments/back-link :: back(@{/piani})}">Back.</div>
+        <!--/* «Ricomincia da capo» (28/12): c'è solo dove le risposte di prima sono tornate, fino al passo dopo (steps.js). */-->
+        <button class="steps-restart" type="button" data-steps-restart hidden th:text="#{steps.restart}">Start again</button>
+    </div>
     <header class="page-top">
         <p class="eyebrow" th:text="#{trainingPlan.page.title}">Training plans</p>
         <h1 class="page-title" th:text="#{trainingPlan.new.title}">New plan</h1>

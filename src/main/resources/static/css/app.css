@@ -1000,6 +1000,22 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   color: var(--accent-text);
   text-decoration: none;
 }
+/* The top of a form asked in steps (28/12): «Indietro», and at the end of the same line «Ricomincia da capo», so nothing under
+   it moves when the command goes away. */
+.steps-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+button.steps-restart {
+  flex: none;
+  min-height: 44px;
+  margin: -8px 0 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 13px;
+  text-align: right;
+}
 
 /* ---------- cards ---------- */
 .card {

@@ -270,7 +270,7 @@ class TheBuilderShowsEveryCardFirstTest {
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
 
         assertThat(server.controller.createProposed(new GymBriefForm(), new MockHttpSession(), redirect))
-                .isEqualTo("redirect:/plans/new?strada=coach");
+                .isEqualTo("redirect:/plans/new?sport=STRENGTH&strada=coach");
 
         verify(server.builder, never()).createAll(any(), any());
         assertThat(redirect.getFlashAttributes().get("draftError")).isEqualTo("plan.brief.error.expired");
@@ -456,6 +456,6 @@ class TheBuilderShowsEveryCardFirstTest {
         assertThat(server.controller.editProposed(0, "true", new ExtendedModelMap(), new MockHttpSession(),
                 new RedirectAttributesModelMap(), htmx, response)).isNull();
         assertThat(response.getHeader("HX-Redirect")).as("a HTMX mai un redirect: seguito dentro ai passi")
-                .isEqualTo("/plans/new?strada=coach");
+                .isEqualTo("/plans/new?sport=STRENGTH&strada=coach");
     }
 }

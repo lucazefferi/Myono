@@ -165,7 +165,7 @@ class ARunCardIsWrittenByMyonoTest {
         MockHttpServletResponse doneResponse = new MockHttpServletResponse();
         assertThat(controller.ready("RUNNING", new ExtendedModelMap(), done, htmx("GET", "/plans/new/run/ready"),
                 doneResponse)).isNull();
-        assertThat(doneResponse.getHeader("HX-Redirect")).isEqualTo("/plans/new?sport=RUNNING#blocchi");
+        assertThat(doneResponse.getHeader("HX-Redirect")).isEqualTo("/plans/new?sport=RUNNING&scritta=1#blocchi");
         assertThat((Map<String, Object>) done.getFlashAttributes()).containsEntry("runWritten", true).containsKey("blocksTyped");
 
         RedirectAttributesModelMap lost = new RedirectAttributesModelMap();
