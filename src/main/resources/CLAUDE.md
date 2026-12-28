@@ -626,7 +626,9 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   campi costano 334 byte compressi l'uno: non e' quello il motivo per cambiare strada.
 - **Aprire e chiudere e' un gancio generico** (`[data-sheet-open]` con l'id, `[data-sheet-close]`),
   delegato sul documento: agganciare trenta bottoni uno per uno vuol dire riagganciarli a ogni
-  scambio HTMX.
+  scambio HTMX. **In un elenco l'id del foglio porta la riga** (`piano-<id>`): se la pagina ha gia' un foglio con quel nome il
+  tocco apre lui e non segue il collegamento, e in «Utenti» ogni riga riapriva quello della prima persona toccata (28/12,
+  `EachRowOpensItsOwnSheetTest`).
 - **Due moduli in un foglio sono fratelli, mai annidati**, e il salva in fondo manda il suo per
   attributo (`form="..."`), perche' la barra sta sotto al corpo che scorre.
 - **Un foglio che il server manda aperto dice come si chiude senza script, e cosa togliere
