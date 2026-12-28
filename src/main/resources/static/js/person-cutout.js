@@ -10,8 +10,7 @@
   "use strict";
 
   var SIDE = 256;
-  /** The mask is made on a copy of the photograph this long, and follows its light within this many pixels. */
-  var FINE = 720;
+  /** The mask follows the light of the photograph within this many pixels, on a copy as long as LOOKED_FOR of year-recap.js. */
   var REACH = 3;
   var SMOOTH = 0.01;
 
@@ -317,7 +316,7 @@
   }
 
   if (typeof module === "object" && module.exports) {
-    module.exports = { half: half, read: read, run: run, cutout: cutout, blurred: blurred, resized: resized, whereabouts: whereabouts, FINE: FINE, SIDE: SIDE };
+    module.exports = { half: half, read: read, run: run, cutout: cutout, blurred: blurred, resized: resized, whereabouts: whereabouts, SIDE: SIDE };
     return;
   }
 

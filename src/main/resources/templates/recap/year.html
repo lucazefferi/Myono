@@ -153,11 +153,13 @@
                                : ${#numbers.formatDecimal(gym.kilos() / 1000.0, 1, 'DEFAULT', gym.kilos() < 10000 ? 1 : 0, 'DEFAULT')}">312</span>
                 <small th:text="${gym.kilos() < 1000} ? 'kg' : #{yearRecap.unit.tonnes}">tonnes</small>
             </p>
-            <p class="yr-elephants" th:if="${lifted and gym.elephants() > 0}">
-                <span th:replace="~{fragments/icons :: icon('elephant')}"></span>
-                <b th:text="'×' + ${#numbers.formatInteger(gym.elephants(), 1, 'DEFAULT')}">×52</b>
-                <span th:text="#{yearRecap.gym.elephants(${gym.elephants()})}">African elephants</span>
-            </p>
+            <th:block th:if="${lifted and gym.elephants() > 0}">
+                <p class="yr-equal" th:text="#{yearRecap.gym.elephants(${gym.elephants()})}">As much as 52 African elephants</p>
+                <p class="yr-elephants" aria-hidden="true">
+                    <span th:replace="~{fragments/icons :: icon('elephant')}"></span>
+                    <b th:text="'×' + ${#numbers.formatInteger(gym.elephants(), 1, 'DEFAULT')}">×52</b>
+                </p>
+            </th:block>
             <p class="yr-number" th:unless="${lifted}"><span th:text="${gym.sessions()}">94</span> <small th:text="#{yearRecap.gym.sessions(${gym.sessions()})}">sessions</small></p>
             <p class="yr-like" th:unless="${lifted}" th:text="#{yearRecap.gym.there}">at the gym.</p>
             <div class="yr-gym" th:if="${gym.muscles() != null or gym.sets() > 0 or gym.averageMinutes() != null}">
@@ -210,7 +212,7 @@
         </div>
 
         <div class="yr-body" th:if="${name == 'fitness'}">
-            <h2 class="yr-kicker"><span th:replace="~{fragments/icons :: icon('person')}"></span><span th:text="#{yearRecap.fitness.did}">Your fitness age</span></h2>
+            <h2 class="yr-kicker"><span th:replace="~{fragments/icons :: icon('person')}"></span><span th:text="#{yearRecap.fitness.did}">Your fitness age is</span></h2>
             <p class="yr-number"><span th:text="${fitness.years()}">29</span> <small th:text="#{yearRecap.fitness.years}">years</small></p>
             <p class="yr-like" th:text="${fitness.younger() > 0} ? #{yearRecap.fitness.younger(${fitness.younger()})} : #{yearRecap.fitness.same}">9 years younger than you.</p>
         </div>

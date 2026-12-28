@@ -126,7 +126,7 @@ class TheYearRecapRendersTest {
         assertThat(words(story(page, "distance"))).contains("Hai percorso 1.284 km Come 30 maratone.").contains("Corsa 812 km").contains("Altro 6,0 km")
                 .contains("L'uscita più lunga: 24,3 km (corsa, 12 ottobre).");
         assertThat(story(page, "distance")).as("la distanza e la sua unità restano sulla stessa riga").contains("24,3\u00A0km (corsa");
-        assertThat(words(story(page, "gym"))).contains("Hai sollevato 312 tonnellate ×52 elefanti africani").contains("Quadricipiti")
+        assertThat(words(story(page, "gym"))).contains("Hai sollevato 312 tonnellate Pari a 52 elefanti africani ×52").contains("Quadricipiti")
                 .contains("2.140 serie").contains("52 min a seduta");
         assertThat(words(story(page, "records"))).contains("Hai superato 9 record Eccone 3:")
                 .contains("22:41").contains("14 SET").contains("120,5 kg");
@@ -412,7 +412,7 @@ class TheYearRecapRendersTest {
     @Test
     @DisplayName("l'età di fitness si chiama così, e quanto è meno della sua")
     void theFitnessAge() {
-        assertThat(words(story(page(full(), Locale.ITALIAN), "fitness"))).contains("La tua età di fitness 29 anni 9 anni meno di te.");
+        assertThat(words(story(page(full(), Locale.ITALIAN), "fitness"))).contains("La tua età di fitness è 29 anni 9 anni meno di te.");
         YearRecap same = with(new YearRecap.Records(0, List.of()), NO_TOTALS, new YearRecap.Fitness(33, 0, 50));
         assertThat(words(story(page(same, Locale.ITALIAN), "fitness"))).contains("Proprio la tua età.");
     }
@@ -451,7 +451,7 @@ class TheYearRecapRendersTest {
     void aComparisonNeedsAWholeOne() {
         assertThat(of("SWIMMING").marathons()).isEqualTo(2);
         assertThat(gym(1, 5_999).elephants()).isZero();
-        assertThat(words(story(page(full(361, gym(1, 6_000)), Locale.ITALIAN), "gym"))).contains("×1 elefante africano");
+        assertThat(words(story(page(full(361, gym(1, 6_000)), Locale.ITALIAN), "gym"))).contains("Pari a un elefante africano ×1");
         assertThat(words(story(page(full(361, gym(1, 850)), Locale.ITALIAN), "gym"))).doesNotContain("elefant");
     }
 
