@@ -821,6 +821,18 @@ più: il lettore, il record, la riga e il caso «quello senza il passo» di `The
 `Live workout … pace of N points, WRITTEN` anche dopo `Live intervals … saved`; `its trail did not hold` vuol dire un passo
 lasciato fuori, e le ripetute salvate lo stesso.
 
+### 6.1tervicies Il coach che rilegge i piani (V307, dal 28/12/2026)
+
+V307 aggiunge a `macro_cycles` la colonna vuota `coach_review` (300 caratteri): i giorni e il giro delle corse dure che il coach ha
+corretto in un piano nuovo (DECISIONI 2026-12-28 (1)). Un `ALTER TABLE` senza riscrittura, niente da fare su Railway; un piano di prima
+resta vuoto e si riscrive come sempre. Tornare alla versione di prima dopo V307 regge: la colonna non la mappa nessuno, e i piani
+corretti tornano ai giorni di Java alla prima riscrittura.
+
+Da guardare i primi giorni: le righe «Plan review call» nel registro dell'applicazione (secondi, token in ingresso e in uscita) e
+«Plan review for user …: days changed/kept, runs …, N exercise(s) changed», che dice quanto spesso il coach corregge. Quanti piani:
+`SELECT count(*) FILTER (WHERE coach_review IS NOT NULL), count(*) FROM macro_cycles WHERE created_at > '2026-12-28';`. Se la proposta
+aspetta troppo o il coach corregge male, `APP_AI_PLAN_REVIEW=false` torna subito ai piani scritti da Java, senza un deploy del codice.
+
 ### 6.1duovicies L'esito dei piani (V306, dal 26/12/2026)
 
 V306 crea `plan_outcomes`, una riga per piano finito, lasciato o eliminato (DECISIONI 2026-12-26 (1)). Niente da fare su Railway e
@@ -2186,6 +2198,8 @@ found in the wrong place on the day it is needed (scan S-036); `EveryVariableIsD
 | `APP_AI_REASONING_CARDS_DESIGN` | Since 2026-12-05. The reasoning level of the gym-card designer (`GymDesigner`: the card, the replacements, the addition of an asked exercise, and since 2026-12-23 the skeleton of two or more cards, which chooses their exercises): `medium` (**the default**), or `minimal`, `low`, `high`, with its own higher output cap (`GymDesigner.MAX_REPLY_TOKENS`, 8,000 since 2026-12-05). At `medium` a proposal takes 45-85 seconds (the log, before 2026-12-04). At `high` seven proposals stopped at the output cap (`Responses API answer cut short: max_output_tokens` in the log, after 78-95 seconds) and the athlete read "Myono non è riuscito a scrivere una scheda utilizzabile": do not set `high` without raising `GymDesigner.MAX_REPLY_TOKENS` and the model's 120-second read timeout together. Watch that warning on Railway. |
 | `APP_AI_CARDS_SINGLE_IN_PARTS` | Since 2026-12-05 (DECISIONI 2026-12-05 (15)). `true` (**the default**): a proposal of **one** gym card is a skeleton and two halves written in parallel (`GymDesigner.inParts`), three calls instead of one. **`false` is the way back** to the single call of release v1.25.51 (commit `09763dc`: one call, reasoning `medium`, `GymDesigner.MAX_REPLY_TOKENS` 8,000), with no deploy. Each call writes a line `Gym call <step> for user <id>: <ms> ms, <n> tokens in (<n> cached), <n> out (<n> reasoning)`: compare the total of `skeleton` and the slower `half` with a `card` line of before (about 63 seconds on 2026-12-05). Set `false` if the halves do not shorten the wait, or if a `A gym proposal failed` or a card out of shape appears after the switch. Two or more cards are unaffected (they are written in parallel since 2026-12-05 (13)). |
 | `APP_AI_REASONING_CARDS_SKELETON` | Since 2026-12-06 (DECISIONI 2026-12-06 (1)). The reasoning level of the skeleton that plans **one** gym card before it is written (`GymDesigner.inParts`): `low` (**the default**), or `minimal`, `medium`, `high`. The halves, the parts and the repairs stay on `APP_AI_REASONING_CARDS_DESIGN`. At `medium` the skeleton of one card took 25.7 of the 39 seconds of a proposal (06/12). **The way back**: if the cards come out worse, or the `asking to replace` / `asking to add` lines per proposal grow, set `medium`; no release needed. The log line says the level: `Gym call skeleton (low)`. **Since 2026-12-23 the skeleton of two or more cards is on `APP_AI_REASONING_CARDS_DESIGN`** (DECISIONI 2026-12-23 (6)): it chooses the exercises of the week, so expect `Gym call skeleton (medium)` and some seconds more on those proposals; if the wait gets too long, that is the line to compare. |
+| `APP_AI_PLAN_REVIEW` | Since 2026-12-28 ("faglielo leggere al modello"). The coach reads every new plan - weeks and gym cards - before the athlete sees the proposal, and corrects it (`PlanReviewer`): `true` (**the default**), or `false` to go back to the plan as the server writes it. One call per proposal, about 0.3-0.4 US cents. |
+| `APP_AI_REASONING_PLAN_REVIEW` | Since 2026-12-28. The reasoning level of that call: `medium` (**the default**), or `minimal`, `low`, `high`. Lower is faster on the waiting screen and looks at the plan less. |
 | `PLAN_GENERATOR_ENABLED` | `true` by default. Set to `false` to switch the goal-first plan generator off. |
 | `MOBILE_DOWNLOAD_URL` | Optional. Where the "available in the app" panel sends somebody who opened a phone-only section in a browser. Empty shows no link, which is the honest answer while there is no listing. |
 | `APP_FLYWAY_REPAIR_ON_BOOT` | `false` by default, and it should stay unset. **Emergency only**: `true` runs `flyway repair` before migrating, which removes a failed entry from the history - the one case it is for - but also silently accepts an edited or renamed migration that was already applied. Set it for the one deploy that needs it, then remove it. Scan S-029. |

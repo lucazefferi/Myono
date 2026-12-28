@@ -98,7 +98,11 @@ public final class GymProgress {
      * whole plan.
      */
     public static GymProgress forAPlan(boolean writesCards, boolean readAfter) {
-        GymProgress progress = new GymProgress(System::nanoTime, true);
+        return forAPlan(System::nanoTime, writesCards, readAfter);
+    }
+
+    static GymProgress forAPlan(LongSupplier nanos, boolean writesCards, boolean readAfter) {
+        GymProgress progress = new GymProgress(nanos, true);
         progress.writes = writesCards;
         progress.reviews = readAfter;
         return progress;

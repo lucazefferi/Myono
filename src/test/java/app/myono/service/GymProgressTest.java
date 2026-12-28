@@ -51,6 +51,32 @@ class GymProgressTest {
         assertThat(progress.shown().percent()).isGreaterThan(writing.percent());
     }
 
+    /** The coach reading the plan (28/12) is the last stretch of the bar, or the whole of it for a plan with no card to write. */
+    @Test
+    @DisplayName("il piano riletto è l'ultimo tratto della barra, o tutta la barra se non ci sono schede da scrivere")
+    void theCoachReadingThePlanHasItsStretch() {
+        GymProgress alone = GymProgress.forAPlan(now::get, false, true);
+        assertThat(alone.shown().percent()).isZero();
+        alone.reviewing();
+        after(20);
+        assertThat(alone.shown().step()).isEqualTo(GymProgress.Step.REVIEW);
+        assertThat(alone.shown().percent()).as("il passo è tutta la barra").isGreaterThan(60).isLessThan(100);
+        assertThat(alone.shown().said().key()).isEqualTo("plan.wait.step.REVIEW");
+
+        GymProgress both = GymProgress.forAPlan(now::get, true, true);
+        both.shape(true, true);
+        both.writing(2);
+        both.partDone();
+        both.partDone();
+        both.checking();
+        after(60);
+        assertThat(both.shown().percent()).as("le schede ci sono, il piano è ancora da rileggere").isLessThan(80);
+        both.reviewing();
+        after(20);
+        assertThat(both.shown().percent()).isGreaterThan(85);
+        assertThat(GymProgress.forAPlan(now::get, true, false).shown().percent()).isZero();
+    }
+
     /**
      * Luca, 18/12: <i>«spiegare quello che sta facendo, tipo "leggo il tuo profilo" "verifico i tuoi infortuni" "leggo le tue
      * indicazioni" [...] Così fa capire all'utente che c'è lavoro dietro»</i>. Only what the designer really does is said, and
