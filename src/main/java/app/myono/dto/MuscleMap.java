@@ -95,6 +95,14 @@ public record MuscleMap(boolean female, long totalKg, List<Group> groups) {
         return groups.stream().filter(g -> g.muscle() == muscle).findFirst().orElse(null);
     }
 
+    /**
+     * Where a group that worked sits on the scale of the Home (the classes {@code is-load-N}): the accent for the one that
+     * worked most, towards the detail colour for the others.
+     */
+    public int step(CatalogExercise.Muscle muscle) {
+        return (int) Math.round((double) RecoveryFigure.STEPS * group(muscle).percent() / Math.max(1, first().percent()));
+    }
+
     /** The group the large view shows first: the one that worked most. */
     public Group first() {
         return groups.get(0);

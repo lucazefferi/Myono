@@ -237,7 +237,7 @@
                              silouette dei muscoli allenati facendola tutta»): the drawings of the home's previews (MuscleWork.ofPlan). */-->
                         <span class="start-card-muscles" aria-hidden="true" th:with="map=${cardMuscles?.get(plan.id())}"
                               th:if="${cardMuscles?.get(plan.id()) != null}">
-                            <th:block th:replace="~{fragments/muscle-map :: mini(${map})}"></th:block>
+                            <th:block th:replace="~{fragments/muscle-map :: mini(${map}, false)}"></th:block>
                         </span>
                     </a>
                     <div class="start-row-foot">
