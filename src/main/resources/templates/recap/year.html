@@ -177,7 +177,7 @@
                     </li>
                     <li class="yr-tile" th:if="${gym.averageMinutes() != null}">
                         <b th:text="${gym.averageMinutes()} + ' ' + #{yearRecap.unit.minutes}">52 min</b>
-                        <span th:text="#{yearRecap.gym.average}">on average per session</span>
+                        <span th:text="#{yearRecap.gym.average}">on average per workout</span>
                     </li>
                     <li class="yr-tile" th:if="${gym.muscles() != null}">
                         <b th:text="#{'musclemap.muscle.' + ${gym.muscles().first().muscle().name()}}">Quadriceps</b>
