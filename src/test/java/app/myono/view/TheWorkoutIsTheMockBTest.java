@@ -1,5 +1,6 @@
 package app.myono.view;
 
+import static app.myono.view.Cascade.Context.PHONE;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
@@ -67,22 +68,41 @@ class TheWorkoutIsTheMockBTest {
     }
 
     /**
-     * 23/12, Luca, with three sets done at one arm: «Braccio singolo non si illuminano le serie concluse». The grid of the
-     * two ticks was left out of the pill, and kept the colours of a done set with nothing under them.
+     * 23/12, Luca, with three sets done at one arm: «Braccio singolo non si illuminano le serie concluse». The grid of the two
+     * ticks was left out of the pill; since 28/12 there is no such grid (Davide: «Braccio singolo sparisce il rest»): the row
+     * is the one of every set, the rest is drawn, and the tick is as big as the others.
      */
     @Test
-    @DisplayName("con «Braccio singolo» la serie è la stessa pillola, e le due spunte portano lo stato della serie")
+    @DisplayName("con «Braccio singolo» la serie è la stessa pillola, con il recupero, e la spunta in due metà prende i suoi colori")
     void aSetAtOneSideIsThePillToo() throws IOException {
-        String css = Files.readString(CSS, StandardCharsets.UTF_8);
-        assertThat(css).doesNotContain(".session-grid-kg:not(.session-grid-sides)")
-                .contains(".session-exercise .session-grid-kg > .session-row-n.is-done::before { background: var(--accent-2);")
-                .contains(".session-grid-sides .plan-tick { width: 48px; min-width: 48px; }");
-        String html = Files.readString(TRACKER, StandardCharsets.UTF_8);
-        for (String side : java.util.List.of("toggleLeft", "toggleRight")) {
-            int at = html.indexOf("name=\"" + side + "\"");
-            String button = html.substring(at, html.indexOf("</button>", at));
-            assertThat(button).as(side).contains("${set.completed()} ? 'is-done'").contains("'is-now is-gap'");
+        Cascade sheet = Cascade.app();
+        for (String root : java.util.List.of("html[data-style=bento]", "html[data-style=galassia]")) {
+            String[] grid = {root, "body", "details.session-exercise.is-current[open]", "form.session-exercise-form",
+                    "div.session-grid.session-grid-kg"};
+            Cascade.Winner rest = sheet.winner(chain(grid, "span.session-cell.session-cell-rest.is-now"), "display", PHONE);
+            assertThat(rest == null ? "" : rest.value()).as("il recupero si vede").isNotEqualTo("none");
+            String empty = "button.plan-tick.is-halves.is-now";
+            assertThat(Cascade.px(sheet.winner(chain(grid, empty), "width", PHONE))).isEqualTo(48);
+            assertThat(Cascade.px(sheet.winner(chain(grid, empty), "height", PHONE))).isEqualTo(48);
+            assertThat(sheet.winner(chain(grid, empty), "background", PHONE).value()).as("la disegna il disegno").isEqualTo("none");
+
+            assertThat(half(sheet, grid, empty, "g.plan-tick-half", "path", "fill")).isEqualTo("transparent");
+            assertThat(half(sheet, grid, empty, "g.plan-tick-half.is-full", "path", "fill")).isEqualTo("var(--accent-2)");
+            assertThat(half(sheet, grid, empty, "g.plan-tick-half.is-full", "path.plan-tick-sign", "fill")).isEqualTo("none");
+            assertThat(half(sheet, grid, empty, "g.plan-tick-half.is-full", "path.plan-tick-sign", "stroke"))
+                    .isEqualTo("var(--on-accent-2)");
+            assertThat(half(sheet, grid, "button.plan-tick.is-halves.is-done", "g.plan-tick-half.is-full", "path", "fill"))
+                    .as("sulla pillola di una serie fatta, il vetro bianco delle sue scatole").isEqualTo("rgb(255 255 255 / .35)");
         }
+    }
+
+    private static java.util.List<Cascade.El> chain(String[] above, String... below) {
+        return Cascade.chain(java.util.stream.Stream.concat(java.util.Arrays.stream(above), java.util.Arrays.stream(below))
+                .toArray(String[]::new));
+    }
+
+    private static String half(Cascade sheet, String[] grid, String tick, String half, String path, String property) {
+        return sheet.winner(chain(grid, tick, "svg", half, path), property, PHONE).value();
     }
 
     @Test

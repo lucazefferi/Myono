@@ -1505,9 +1505,9 @@
               il click (app.js, show).
             */-->
             <!--/* «Braccio singolo» / «Gamba singola» (10/12, Davide): the word follows where the exercise works, from the
-                 catalogue (ExerciseCatalog.limbOf); a neutral one has no box. Ticked, every set has two ticks, left and
-                 right, and the reps are per side. Saved on change like «Memorizza per prossime sedute», and the card comes
-                 back with its ticks. singleLimbAsked says the box was there: an unticked box is not sent at all. */-->
+                 catalogue (ExerciseCatalog.limbOf); a neutral one has no box. Ticked, the tick of every set is cut in two, a half
+                 per side (28/12), and the reps are per side. Saved on change like «Memorizza per prossime sedute», and the card
+                 comes back with its ticks. singleLimbAsked says the box was there: an unticked box is not sent at all. */-->
             <th:block th:with="limb=${exercisePhotos?.limbOf(exercise.catalogId(), exercise.exerciseName())}">
             <th:block th:if="${limb != null and limb != 'NEUTRAL' and !locked}">
                 <input type="hidden" name="singleLimbAsked" value="1">
@@ -1522,17 +1522,13 @@
                            th:text="${limb == 'LEGS'} ? #{session.single.perLeg} : (${limb == 'ARMS'} ? #{session.single.perArm} : #{session.single.perSide})">rip. per gamba</small>
                 </label>
             </th:block>
-            </th:block>
             <div class="session-grid session-grid-kg" data-invalid-below
-                 th:classappend="${exercise.singleLimb()} ? 'session-grid-sides'"
                  th:with="nextSet=${exercise.nextSetIndex()}">
                 <span class="session-grid-h" aria-hidden="true"></span>
                 <span class="session-grid-h" th:text="#{plan.field.repsShort}">Rip</span>
                 <span class="session-grid-h" th:text="#{plan.field.weight}">Kg</span>
-                <span class="session-grid-h" th:unless="${exercise.singleLimb()}" th:text="#{plan.field.restShort}">Sec</span>
-                <span class="session-grid-h" th:unless="${exercise.singleLimb()}" aria-hidden="true"></span>
-                <span class="session-grid-h" th:if="${exercise.singleLimb()}" th:text="#{session.single.left}">Sx</span>
-                <span class="session-grid-h" th:if="${exercise.singleLimb()}" th:text="#{session.single.right}">Dx</span>
+                <span class="session-grid-h" th:text="#{plan.field.restShort}">Sec</span>
+                <span class="session-grid-h" aria-hidden="true"></span>
 
                 <th:block th:each="set, setStat : ${exercise.sets()}">
                     <!--/* Il numero della serie e' il suo posto nell'elenco, 1..n: e' quello che si
@@ -1631,8 +1627,6 @@
                          passava il browser e non il server, che rifiutava l'esercizio intero sopra un
                          60 che si vedeva (26/09). Ogni valore che il server prende passa: prima ancora
                          lo step era 15, e una scheda con 20 secondi bloccava la spunta. */-->
-                    <!--/* With «Gamba singola» the rest column is not drawn (the mock A, 10/12): the field stays in the form,
-                         so it is saved and the rest pill still reads it. */-->
                     <span class="session-cell session-cell-rest"
                           th:classappend="(${set.completed()} ? 'is-done ' : (${locked} ? 'is-skipped '
                                           : (${setStat.index == nextSet} ? (${setStat.index > 0} ? 'is-now is-gap ' : 'is-now ') : 'is-later ')))
@@ -1671,42 +1665,36 @@
                     <!--/* data-set-n e' per la pillola del recupero, che scrive "serie 2" nel
                          suo occhiello: il numero ce l'ha solo la riga, e l'aria-label non si legge
                          con un'espressione regolare per ricavarlo. */-->
+                    <!--/* ONE ARM OR ONE LEG AT A TIME: the tick is cut in two at 45 degrees, and every tap fills a half (28/12, Davide:
+                         «una sola spunta divisa in due da linea a 45 gradi con minimo spazio tra le due metà e ogni tocco ne
+                         riempe mezza»; two round ticks, left and right, had taken the place of the rest). The cut goes across the
+                         sign, so a half draws half of it. The set is done with both (WorkoutSetLog.toggleHalf).
+                         data-rest-then: after the first half the rest pill says the other side comes next. */-->
                     <button class="plan-tick" type="submit" name="toggle" th:value="${set.id()}" th:disabled="${workout.isFinished()}"
-                            th:unless="${exercise.singleLimb()}"
-                            th:classappend="${set.completed()} ? 'is-done' : (${locked} ? 'is-skipped'
-                                            : (${setStat.index == nextSet} ? (${setStat.index > 0} ? 'is-now is-gap' : 'is-now') : 'is-later'))"
-                            th:attr="aria-pressed=${set.completed()},
+                            th:classappend="(${exercise.singleLimb()} ? 'is-halves ' : '')
+                                            + (${set.completed()} ? 'is-done' : (${locked} ? 'is-skipped'
+                                            : (${setStat.index == nextSet} ? (${setStat.index > 0} ? 'is-now is-gap' : 'is-now') : 'is-later')))"
+                            th:attr="aria-pressed=${set.halves() == 1} ? 'mixed' : ${set.completed()},
                                      data-set-n=${setStat.count},
-                                     aria-label=#{plan.set.toggle(${setStat.count})}">
-                        <span aria-hidden="true">&#10003;</span>
+                                     data-rest-then=(${exercise.singleLimb() and set.halves() == 0}) ? (${limb == 'LEGS'} ? #{session.single.nextLeg}
+                                                    : (${limb == 'ARMS'} ? #{session.single.nextArm} : #{session.single.nextSide})) : null,
+                                     aria-label=${exercise.singleLimb()} ? #{session.single.toggle(${setStat.count})}
+                                                : #{plan.set.toggle(${setStat.count})}">
+                        <span aria-hidden="true" th:unless="${exercise.singleLimb()}">&#10003;</span>
+                        <svg viewBox="0 0 48 48" aria-hidden="true" th:if="${exercise.singleLimb()}">
+                            <g class="plan-tick-half" th:classappend="${set.halves() > 0} ? 'is-full'">
+                                <path d="M7.61 10.09A21.5 21.5 0 0 0 37.91 40.39Z"></path>
+                                <path class="plan-tick-sign" d="M15.5 24.5L21.5 30.5L24.14 27.4"></path>
+                            </g>
+                            <g class="plan-tick-half" th:classappend="${set.halves() > 1} ? 'is-full'">
+                                <path d="M40.39 37.91A21.5 21.5 0 0 0 10.09 7.61Z"></path>
+                                <path class="plan-tick-sign" d="M27.14 23.88L33 17"></path>
+                            </g>
+                        </svg>
                     </button>
-                    <!--/* One arm or one leg at a time (10/12): a tick per side, each its own button, so one press sends one
-                         side. The set is done when both are (WorkoutSetLog.toggle(Side)). Each carries the state of its
-                         set, like the single tick (23/12): the pill of a done set is drawn under both. */-->
-                    <th:block th:if="${exercise.singleLimb()}"
-                              th:with="side=${exercisePhotos?.limbOf(exercise.catalogId(), exercise.exerciseName())}">
-                        <!--/* data-rest-then: the rest pill says which side comes next (mock A, «poi gamba Dx»). */-->
-                        <button class="plan-tick" type="submit" name="toggleLeft" th:value="${set.id()}"
-                                th:disabled="${workout.isFinished()}"
-                                th:classappend="${set.completed()} ? 'is-done' : (${locked} ? 'is-skipped'
-                                                : (${setStat.index == nextSet} ? (${setStat.index > 0} ? 'is-now is-gap' : 'is-now') : 'is-later'))"
-                                th:attr="aria-pressed=${set.leftDone()}, data-set-n=${setStat.count},
-                                         data-rest-then=${set.rightDone()} ? null : #{${'session.single.next.' + side + '.right'}},
-                                         aria-label=#{session.single.toggleLeft(${setStat.count})}">
-                            <span aria-hidden="true">&#10003;</span>
-                        </button>
-                        <button class="plan-tick" type="submit" name="toggleRight" th:value="${set.id()}"
-                                th:disabled="${workout.isFinished()}"
-                                th:classappend="${set.completed()} ? 'is-done' : (${locked} ? 'is-skipped'
-                                                : (${setStat.index == nextSet} ? (${setStat.index > 0} ? 'is-now is-gap' : 'is-now') : 'is-later'))"
-                                th:attr="aria-pressed=${set.rightDone()}, data-set-n=${setStat.count},
-                                         data-rest-then=${set.leftDone()} ? null : #{${'session.single.next.' + side + '.left'}},
-                                         aria-label=#{session.single.toggleRight(${setStat.count})}">
-                            <span aria-hidden="true">&#10003;</span>
-                        </button>
-                    </th:block>
                 </th:block>
             </div>
+            </th:block>
 
             <!--/* Il rifiuto del server, senza script: un numero di questo esercizio che non si salva,
                  e niente scritto. Sotto la griglia, dove si guarda dopo aver scritto, e il redirect

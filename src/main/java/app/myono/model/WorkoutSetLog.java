@@ -83,11 +83,11 @@ public class WorkoutSetLog {
     @Column(name = "completed", nullable = false)
     private boolean completed;
 
-    /** The left side ticked, on an exercise done one arm or one leg at a time (V280). */
+    /** One side done, on an exercise done one arm or one leg at a time (V280): the first ticked, whichever arm it was. */
     @Column(name = "left_done", nullable = false)
     private boolean leftDone;
 
-    /** The right side ticked (V280). */
+    /** The other side done (V280). */
     @Column(name = "right_done", nullable = false)
     private boolean rightDone;
 
@@ -156,18 +156,19 @@ public class WorkoutSetLog {
         sidesFollowTheTick();
     }
 
-    /** Which side of a one-arm or one-leg set a tick is for. */
-    public enum Side { LEFT, RIGHT }
-
     /**
-     * Flips one side of a set done one arm or one leg at a time (10/12, Davide). The set is done when both sides are,
-     * so the last side ticked concludes the exercise exactly like the tick of a set on both sides.
+     * One tap on a set done one arm or one leg at a time (28/12, Davide: «una sola spunta divisa in due [...] ogni tocco ne
+     * riempie mezza»): the first fills a half, the second the other and the set is done, a third empties both, because a
+     * mis-tap must be undoable. The last half concludes the exercise like the tick of a set on both sides.
      */
-    public void toggle(Side side) {
-        if (side == Side.LEFT) {
-            leftDone = !leftDone;
+    public void toggleHalf() {
+        if (leftDone && rightDone) {
+            leftDone = false;
+            rightDone = false;
+        } else if (leftDone) {
+            rightDone = true;
         } else {
-            rightDone = !rightDone;
+            leftDone = true;
         }
         boolean both = leftDone && rightDone;
         if (both != completed) {

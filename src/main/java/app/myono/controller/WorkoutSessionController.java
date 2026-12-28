@@ -23,7 +23,6 @@ import app.myono.dto.GymCoachReply;
 import app.myono.dto.Pages;
 import app.myono.dto.WorkoutExerciseLogView;
 import app.myono.dto.WorkoutSessionView;
-import app.myono.model.WorkoutSetLog;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.TrainingHistoryService;
 import app.myono.service.WatchLaps;
@@ -368,9 +367,8 @@ public class WorkoutSessionController {
      *
      * @param addSet present when «+ Aggiungi serie» was pressed, {@code copy} for «Copia serie precedente» (21/12); {@code removeSet} in {@code fields} (the «×» in place of the
      *               number of a set added by mistake, 08/10) carries the set's id
-     * <p>In {@code fields} also {@code toggleLeft} and {@code toggleRight}, the set whose left or right side is ticked on an
-     * exercise with «Braccio singolo» or «Gamba singola» (10/12), each a button of its own; and {@code singleLimb}, that
-     * box, written only when {@code singleLimbAsked} says the form showed it.
+     * <p>In {@code fields} also {@code singleLimb}, the box «Braccio singolo» or «Gamba singola» (10/12), written only when
+     * {@code singleLimbAsked} says the form showed it: on such an exercise the same tick fills half a set at a time (28/12).
      *
      * @param fields every field of the form, including the CSRF token and the toggle, which
      *               {@code SetFields} ignores because they do not match its prefixes
@@ -388,24 +386,18 @@ public class WorkoutSessionController {
             RedirectAttributes redirect, HttpServletResponse response) {
 
         UUID userId = currentUser.get().id();
-        // «Braccio singolo» / «Gamba singola» (10/12): the box redraws the card, with one tick or two per set. Read from the
+        // «Braccio singolo» / «Gamba singola» (10/12): the box redraws the card, with whole ticks or halves. Read from the
         // whole form, like removeSet: an unticked box is not sent, singleLimbAsked says the form showed it.
         if (fields.containsKey("singleLimbAsked")) {
             sessions.singleLimb(userId, sessionId, exerciseId, fields.containsKey("singleLimb"));
         }
-        UUID toggleLeft = idOf(fields.get("toggleLeft"));
-        UUID toggleRight = idOf(fields.get("toggleRight"));
         // «Memorizza per prossime sedute» prima del resto: la spunta dell'ultima serie conclude l'esercizio (24/10), e
         // dopo non si scrive piu' niente, nemmeno la casella che viaggiava con lei.
         if (keepAsked != null) {
             sessions.keepInPlan(userId, sessionId, exerciseId, keep != null);
         }
         WorkoutSessionService.ExerciseSave saved =
-                toggleLeft == null && toggleRight == null
-                        ? sessions.saveExercise(userId, sessionId, exerciseId, fields, toggle, name, catalogId)
-                        : sessions.saveExercise(userId, sessionId, exerciseId, fields,
-                                toggleLeft != null ? toggleLeft : toggleRight,
-                                toggleLeft != null ? WorkoutSetLog.Side.LEFT : WorkoutSetLog.Side.RIGHT, name, catalogId);
+                sessions.saveExercise(userId, sessionId, exerciseId, fields, toggle, name, catalogId);
         if (saved == WorkoutSessionService.ExerciseSave.REFUSED) {
             if (htmx != null) {
                 response.setStatus(HttpStatus.UNPROCESSABLE_ENTITY.value());
@@ -436,7 +428,7 @@ public class WorkoutSessionController {
             return concluded(sessionId, exerciseId, sessions.nextToOpen(userId, sessionId, exerciseId).orElse(null),
                     htmx, model, redirect, response);
         }
-        if (toggle == null && toggleLeft == null && toggleRight == null) {
+        if (toggle == null) {
             model.addAttribute("savedExerciseId", exerciseId);
             redirect.addFlashAttribute("savedExerciseId", exerciseId);
         }

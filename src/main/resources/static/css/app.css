@@ -3027,8 +3027,7 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
    the pill is drawn by its number: a layer as wide as the grid (100cqw) and as tall as the row, behind the cells. Done is
    the detail colour full («Le serie chiuse color dettaglio»), with the boxes in white glass; the set to do now has the accent's edge and its rest in the accent; the
    sets after it are grey until their turn. Only the numbers sit in the boxes: the plan's figure under them goes.
-   With «Braccio singolo» too (23/12, Luca: «non si illuminano le serie concluse»): that grid had the colours of a done
-   set and no pill under them, so the boxes stayed grey. */
+   With «Braccio singolo» too (23/12, Luca: «non si illuminano le serie concluse»), which is this same grid since 28/12. */
 .session-exercise .session-grid-kg { container-type: inline-size; isolation: isolate; row-gap: 24px; }
 .session-exercise .session-grid-kg > .session-row-n,
 .session-exercise .session-grid-kg > .session-row-x { position: relative; align-self: stretch; display: grid; place-items: center; }
@@ -3085,7 +3084,30 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
 .session-exercise .session-cell.is-later,
 .session-exercise .plan-tick.is-later { opacity: .6; }
 .session-exercise .session-row-n.is-later::before { opacity: 1; }
-.session-exercise .session-grid:not(.session-grid-sides) > .session-grid-h:nth-child(4) { color: var(--accent-text); }
+.session-exercise .session-grid > .session-grid-h:nth-child(4) { color: var(--accent-text); }
+/* ONE ARM OR ONE LEG AT A TIME (28/12, Davide: «una sola spunta divisa in due da linea a 45 gradi con minimo spazio tra le
+   due metà e ogni tocco ne riempe mezza»). The svg draws the two halves, each with its half of the sign, so the button under
+   it keeps the size and nothing else: no face, no edge, no shadow. A full half is the detail colour, like a tick; on the
+   pill of a done set both are the white glass of its boxes. */
+.session-exercise .session-grid-kg > .plan-tick.is-halves,
+.session-exercise .session-grid-kg > .plan-tick.is-halves:active { border: 0; background: none; box-shadow: none; }
+.plan-tick.is-halves > svg { width: 100%; height: 100%; }
+.plan-tick-half > path {
+  fill: transparent;
+  stroke: color-mix(in srgb, var(--ink) 28%, transparent);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.plan-tick-half > .plan-tick-sign {
+  fill: none;
+  stroke: color-mix(in srgb, var(--mut) 55%, transparent);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.plan-tick-half.is-full > path { fill: var(--accent-2); stroke: var(--accent-2); }
+.plan-tick-half.is-full > .plan-tick-sign { fill: none; stroke: var(--on-accent-2); }
+.plan-tick.is-done > svg > .is-full > path { fill: rgb(255 255 255 / .35); stroke: rgb(255 255 255 / .5); }
+.plan-tick.is-done > svg > .is-full > .plan-tick-sign { fill: none; stroke: var(--on-accent-2); }
 /* The pen beside the name of an exercise added in the workout (21/12): drawn at 32, taken at 44. */
 .session-rename-open {
   position: relative;
@@ -3328,6 +3350,14 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   pointer-events: none;
   animation: tick-ring var(--motion-big) var(--ease-exit) forwards;
 }
+/* Un lato alla volta (28/12): scatta la meta' appena accesa, e l'anello aspetta la serie intera. */
+.plan-tick.is-just-ticked[aria-pressed="mixed"] .plan-tick-half:first-child,
+.plan-tick.is-just-ticked[aria-pressed="true"] .plan-tick-half:last-child {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tick-pop var(--motion-in) var(--ease-snap);
+}
+.plan-tick.is-just-ticked[aria-pressed="mixed"]::after { content: none; }
 @keyframes tick-pop {
   from { opacity: 0; transform: scale(.3); }
   to { opacity: 1; transform: none; }
@@ -3338,6 +3368,7 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
 }
 @media (prefers-reduced-motion: reduce) {
   .plan-tick.is-just-ticked > span,
+  .plan-tick.is-just-ticked .plan-tick-half,
   .plan-tick.is-just-ticked::after { animation: none; }
   .plan-tick.is-just-ticked::after { content: none; }
 }
@@ -7938,11 +7969,6 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
 }
 .session-exercise label.session-single { color: var(--ink); font-size: 15px; }
 .session-exercise label.session-keep-note { color: var(--mut); font-size: 14px; }
-/* Two ticks a set, left and right, and no column for the rest (mock A, 10/12): the field stays in the form. Round and 48
-   like the tick of every other set since 23/12, when this grid took the pill too. */
-.session-grid-sides { grid-template-columns: 22px repeat(2, minmax(0, 1fr)) 48px 48px; }
-.session-grid-sides .plan-tick { width: 48px; min-width: 48px; }
-.session-grid-sides .session-cell-rest { display: none; }
 /* «Memorizza appunto», sotto il campo dell'appunto (10/12). */
 .session-keep-note { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; color: var(--mut);
   cursor: pointer; }
