@@ -9373,7 +9373,7 @@ window.myonoDito = (function () {
     }
     var moduli = Array.prototype.slice.call(document.querySelectorAll('form.session-exercise-form'));
     for (var i = moduli.indexOf(modulo); i >= 0 && i < moduli.length; i++) {
-      var spunte = moduli[i].querySelectorAll('button[name="toggle"][aria-pressed="false"]');
+      var spunte = moduli[i].querySelectorAll('button[name="toggle"]:not([aria-pressed="true"])');
       for (var j = 0; j < spunte.length; j++) {
         if (spunte[j] === premuto || (i === moduli.indexOf(modulo)
             && parseInt(spunte[j].dataset.setN, 10) < parseInt(premuto.dataset.setN, 10))) {
@@ -9491,8 +9491,7 @@ window.myonoDito = (function () {
   // e questo listener deve solo guardarlo passare.
   document.addEventListener('submit', function (event) {
     var premuto = event.submitter;
-    if (!premuto || !premuto.matches
-        || !premuto.matches('button[name="toggle"], button[name="toggleLeft"], button[name="toggleRight"]')) {
+    if (!premuto || !premuto.matches || !premuto.matches('button[name="toggle"]')) {
       return;
     }
     // Una spunta che la validazione ferma non parte, e il recupero nemmeno. La validazione sta sullo
@@ -9502,7 +9501,8 @@ window.myonoDito = (function () {
     if (window.myonoRefuses && premuto.form && window.myonoRefuses(premuto.form, premuto)) {
       return;
     }
-    // aria-pressed e' lo stato PRIMA della spunta: "false" vuol dire che la si sta accendendo. Chi
+    // aria-pressed e' lo stato PRIMA della spunta: "false" vuol dire che la si sta accendendo, "mixed" che ne manca meta'
+    // (un lato alla volta, 28/12). Chi
     // toglie una spunta sta correggendo un errore, e il recupero di una serie che non ha fatto non
     // ha ragione di scorrere.
     if (premuto.getAttribute('aria-pressed') === 'true') {
@@ -10581,7 +10581,8 @@ window.myonoDito = (function () {
  *
  * Il server ridisegna la carta dell'esercizio a ogni spunta, quindi la spunta che si vede dopo e' un elemento nuovo: si ricorda
  * quale e' stata toccata (il suo valore e' l'id della serie) e, arrivata la carta, la si accende con `is-just-ticked` se adesso e'
- * spuntata. Il foglio di stile fa lo scatto e l'anello. Senza script, o con «riduci movimento», niente.
+ * spuntata, o ne ha mezza accesa (un lato alla volta). Il foglio di stile fa lo scatto e l'anello. Senza script, o con
+ * «riduci movimento», niente.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
@@ -10597,7 +10598,7 @@ window.myonoDito = (function () {
     var nuova = Array.prototype.find.call(document.querySelectorAll('.plan-tick'), function (una) {
       return una.value === id;
     });
-    if (!nuova || nuova.getAttribute('aria-pressed') !== 'true') return;
+    if (!nuova || nuova.getAttribute('aria-pressed') === 'false') return;
     nuova.classList.add('is-just-ticked');
     window.setTimeout(function () { nuova.classList.remove('is-just-ticked'); }, 600);
   });

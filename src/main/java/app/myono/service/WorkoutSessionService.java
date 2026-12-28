@@ -859,23 +859,12 @@ public class WorkoutSessionService {
     @Transactional
     public ExerciseSave saveExercise(UUID userId, UUID sessionId, UUID exerciseLogId,
             Map<String, String> fields, UUID toggle, String name, String catalogId) {
-        return saveExercise(userId, sessionId, exerciseLogId, fields, toggle, null, name, catalogId);
-    }
-
-    /**
-     * The same save, with the tick of one side of a set done one arm or one leg at a time (10/12).
-     *
-     * @param side the side the tick is for, or null for the set's own tick; ignored unless the exercise is single-limb
-     */
-    @Transactional
-    public ExerciseSave saveExercise(UUID userId, UUID sessionId, UUID exerciseLogId,
-            Map<String, String> fields, UUID toggle, WorkoutSetLog.Side side, String name, String catalogId) {
         Optional<WorkoutExerciseLog> concluded = sessions.findByIdAndUserId(sessionId, userId)
                 .filter(session -> !session.isFinished())
                 .flatMap(session -> session.exercise(exerciseLogId))
                 .filter(WorkoutExerciseLog::isConcluded);
         if (concluded.isPresent()) {
-            return reopenedByAnUntick(concluded.get(), toggle, side) ? ExerciseSave.SAVED : ExerciseSave.NOT_OPEN;
+            return reopenedByAnUntick(concluded.get(), toggle) ? ExerciseSave.SAVED : ExerciseSave.NOT_OPEN;
         }
         Optional<WorkoutExerciseLog> open = openExercise(userId, sessionId, exerciseLogId);
         if (open.isEmpty()) {
@@ -904,7 +893,7 @@ public class WorkoutSessionService {
                 .forEach((setId, typed) -> exercise.set(setId).ifPresent(set ->
                         set.update(typed.reps(), typed.weightKg(), typed.restSeconds())));
         if (toggle != null) {
-            exercise.set(toggle).ifPresent(set -> flip(exercise, set, side));
+            exercise.set(toggle).ifPresent(set -> flip(exercise, set));
             // L'ultima spunta conclude (Luca, 24/10: «l'esercizio è considerato terminato quando ha spuntato tutte le
             // serie»), nella stessa transazione della spunta: fra le due non passa un'altra richiesta.
             if (exercise.everySetTicked()) {
@@ -916,20 +905,20 @@ public class WorkoutSessionService {
     }
 
     /** La spunta tolta da una serie di un esercizio concluso: lo riapre (24/10). Una serie non spuntata non lo fa. */
-    private static boolean reopenedByAnUntick(WorkoutExerciseLog exercise, UUID toggle, WorkoutSetLog.Side side) {
+    private static boolean reopenedByAnUntick(WorkoutExerciseLog exercise, UUID toggle) {
         Optional<WorkoutSetLog> ticked = toggle == null ? Optional.empty()
                 : exercise.set(toggle).filter(WorkoutSetLog::isCompleted);
         ticked.ifPresent(set -> {
-            flip(exercise, set, side);
+            flip(exercise, set);
             exercise.reopen();
         });
         return ticked.isPresent();
     }
 
-    /** One side of a single-limb set, or the set's own tick: a side sent for an exercise on both sides flips the set. */
-    private static void flip(WorkoutExerciseLog exercise, WorkoutSetLog set, WorkoutSetLog.Side side) {
-        if (side != null && exercise.isSingleLimb()) {
-            set.toggle(side);
+    /** The tick of a set: a whole one, or half a tap at a time on an exercise done one arm or one leg at a time (28/12). */
+    private static void flip(WorkoutExerciseLog exercise, WorkoutSetLog set) {
+        if (exercise.isSingleLimb()) {
+            set.toggleHalf();
         } else {
             set.toggle();
         }

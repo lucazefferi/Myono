@@ -90,8 +90,10 @@ class TheMotionHasOneVocabularyTest {
                 .contains("transform var(--motion-in) var(--ease-snap);")
                 .contains(".checkin-submit.is-saving::after { content: none; }");
         String js = Files.readString(Path.of("src/main/resources/static/js/app.js"), StandardCharsets.UTF_8);
-        assertThat(js).as("solo una spunta che si accende: toglierla non fa festa")
-                .contains("if (!nuova || nuova.getAttribute('aria-pressed') !== 'true') return;");
+        assertThat(js).as("solo una spunta che si accende, intera o a metà: toglierla non fa festa")
+                .contains("if (!nuova || nuova.getAttribute('aria-pressed') === 'false') return;");
+        assertThat(css).as("a metà scatta la metà, e l'anello aspetta la serie intera")
+                .contains(".plan-tick.is-just-ticked[aria-pressed=\"mixed\"]::after { content: none; }");
     }
 
     /**

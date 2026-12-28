@@ -742,6 +742,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (6) — Un piano nuovo lo rilegge il coach, e le sue regole valgono su ogni settimana: gambe fresche, corse che cambiano, palestra equilibrata
 - 2026-12-28 (16) — «Nuovo piano» non si apriva a chi ha schede di palestra: un frammento con un argomento in meno
 - 2026-12-28 (10) — Un esercizio della seduta si apre sempre in cima, subito sotto la carta «In esecuzione»
+- 2026-12-28 (12) — «Braccio singolo»: il recupero resta, e la spunta è una sola, tagliata in due
 
 ### Nutrizione, peso, check-up e salute
 
@@ -66411,3 +66412,23 @@ sullo zero anche per chi vuole perdere peso, che un deficit lo cerca: spostarla 
 decidere con Davide.
 
 Prove: `TheCalorieDialTest`.
+
+## 2026-12-28 (12) — «Braccio singolo»: il recupero resta, e la spunta è una sola, tagliata in due
+
+Davide, con tre catture della seduta: *«Braccio singolo sparisce il rest, braccio singolo metti una sola spunta divisa in due da
+linea a 45 gradi con minimo spazio tra le due metà e ogni tocco ne riempe mezza»*. Dal 10/12 una serie fatta un lato alla volta
+aveva due spunte tonde, Sx e Dx, e per farle stare la colonna del recupero non si disegnava: i secondi restavano nel modulo,
+nascosti, e per cambiarli bisognava togliere la casella.
+
+**Adesso la riga è quella di ogni serie**, ripetizioni, chili, recupero e una spunta. Con «Braccio singolo» o «Gamba singola» il
+cerchio è tagliato a 45 gradi, con due punti di stacco: il primo tocco ne riempie metà, il secondo l'altra e la serie è fatta, un
+terzo la svuota, come togliere una spunta. Il taglio va da sinistra in alto a destra in basso perché così attraversa il segno di
+spunta, e ogni metà ne disegna un pezzo; nell'altro verso il segno ci correva sopra e copriva lo stacco.
+
+**Non c'è più un lato da scegliere.** Il server riempie la metà che manca (`WorkoutSetLog.toggleHalf`): il bottone è lo stesso
+`toggle` delle altre serie, e chi comincia dal destro non deve cercare il cerchio giusto. Le colonne `left_done` e `right_done`
+(V280) restano e vogliono dire «un lato» e «l'altro». La pillola del recupero parte a ogni metà come prima, e dopo la prima dice
+*«poi l'altro braccio»* invece di *«poi braccio Dx»*, che adesso sarebbe un'invenzione.
+
+Prove: `OneTickCutInTwoTest`, `OneArmOrOneLegTest`, `AConcludedExerciseIsReadOnlyTest.halfATickAtATime`,
+`TheWorkoutIsTheMockBTest.aSetAtOneSideIsThePillToo`.
