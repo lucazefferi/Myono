@@ -17,7 +17,7 @@
   var W = 1080;
   var H = 1920;
   var MARGIN = 72;
-  var LOGO_W = 336;
+  var LOGO_W = 248;
   var LOGO_RATIO = 312 / 1800;
   /** Other apps put their own commands over the first and the last strip of a story: nothing is written there. */
   var TOP = 184;

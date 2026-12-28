@@ -40,7 +40,7 @@
 .yr-place { position: relative; z-index: 1; pointer-events: none; display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 40px 24px -8px; font-size: var(--yr-label); color: var(--ink-2); }
 .yr-brand { font-size: var(--yr-label); letter-spacing: 2px; text-transform: uppercase; color: var(--ink); }
 /* White on every photograph and palette, beside the X (28/12, Luca): who takes a screenshot takes the logo too. */
-.yr-place > .logo-mark { flex: none; height: 16px; margin-left: auto; }
+.yr-place > .logo-mark { flex: none; height: 12px; margin-left: auto; }
 .yr-place > .logo-mark::before { background: #fff; }
 .yr-body { position: relative; isolation: isolate; margin-top: auto; }
 .yr-body > :is(p, h1, h2, ul, ol) { margin: 0; }

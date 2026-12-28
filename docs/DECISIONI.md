@@ -66176,4 +66176,4 @@ di battito, due atleti alla volta.
 Luca: *«Manca logo myono ovunque, mettilo in bianco in alto a dx»*. Sulle storie il marchio non c'era: stava solo nell'immagine di «Condividi»,
 a sinistra e nei colori dell'app. Chi fa uno screenshot, che è il gesto più facile, mandava in giro una schermata senza nome. Ora è bianco
 accanto alla X su ogni storia, e bianco in alto a destra anche nell'immagine, con «Il mio 2026» passato a sinistra. Bianco e non nei colori
-della tavolozza perché dietro c'è una foto, e può essere quella dell'atleta.
+della tavolozza perché dietro c'è una foto, e può essere quella dell'atleta. Il primo giro era un terzo più grande (*«Logo più piccolo»*).
