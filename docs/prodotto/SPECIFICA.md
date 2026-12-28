@@ -3403,6 +3403,10 @@ informativo senza vendor lock-in.
   > `docs/DECISIONI.md`, 2026-12-24 (12).
   > **[v4.883] (2026-12-24)** **La sagoma del recupero ha un interruttore «2D | HD» e l'account ricorda la scelta** (V303); di
   > partenza il 2D. `docs/DECISIONI.md`, 2026-12-24 (13).
+  >
+  > **[v4.912] (2026-12-28)** **Un esercizio si apre sempre in cima**, la sua carta subito sotto «In esecuzione»: toccato
+  > nell'elenco o aperto da solo quando si conclude quello di prima. Fino ad allora la pagina restava dov'era, e il nome finiva
+  > coperto (`docs/DECISIONI.md`, 2026-12-28 (10)).
 - **[v3.12] (2026-09-23) Il menu laterale ha in testata la foto del profilo e il nome** (solo il
   primo, al posto di «MENU»), con l'iniziale quando la foto non c'è; la foto si carica solo quando
   il menu si apre. Le voci di primo livello hanno la loro icona, bianca o nera secondo il tema.
