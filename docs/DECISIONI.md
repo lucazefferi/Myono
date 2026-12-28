@@ -66200,3 +66200,6 @@ Luca, con tre schermate di Instagram: *«FORMATO VERTICALE LEGGIBILE ANCHE NEI P
 marchio e le ultime righe restavano fuori, e per questo il marchio sembrava mancare ovunque. Ora tutto quello che è scritto sta nel centro
 4:5 (`TOP`, `BOTTOM` in `year-recap.js`, con 24 pixel d'aria), che è il taglio più stretto dei post; la foto riempie il resto. Un file solo per
 storie e post, e non due bottoni. La storia dei giorni, la più alta, viene per questo un po' più piccola. Un post quadrato la taglia ancora.
+
+**La distanza più lunga è un numero e basta**: «Distanza più lunga: 16,6 km». Diceva anche la disciplina e il giorno, e un vanto con scritto
+«camminata» non lo era più (Luca: *«metti solo la distanza maggiore coperta, fine»*).

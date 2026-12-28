@@ -66,7 +66,7 @@ class TheYearRecapRendersTest {
                 List.of(new YearRecap.Distance("RUNNING", 812_000, 100), new YearRecap.Distance("WALKING", 286_000, 35),
                         new YearRecap.Distance("CYCLING", 124_000, 15), new YearRecap.Distance("SWIMMING", 56_000, 7),
                         new YearRecap.Distance(null, 6_000, 1)),
-                new YearRecap.Longest("RUNNING", 24_300, LocalDate.of(2026, 10, 12)), gym,
+                24_300.0, gym,
                 new YearRecap.Records(9, List.of(run("records.5k", "22:41", LocalDate.of(2026, 9, 14)),
                         run("records.10k", "47:55", LocalDate.of(2026, 10, 26)),
                         new BeatenRecord(new RecordRow(null, "Squat", "120.5 kg", LocalDate.of(2026, 11, 3), null, null,
@@ -124,8 +124,8 @@ class TheYearRecapRendersTest {
         assertThat(words(story(page, "days"))).contains("2 di 9").contains("Ti sei allenato 187 giorni Su 361 giorni dell'anno finora. Più di uno su due.")
                 .contains("Ottobre è il mese più costante: 22 giorni.");
         assertThat(words(story(page, "distance"))).contains("Hai percorso 1.284 km Più di 30 maratone.").contains("Corsa 812 km").contains("Altro 6,0 km")
-                .contains("L'uscita più lunga: 24,3 km (corsa, 12 ottobre).");
-        assertThat(story(page, "distance")).as("la distanza e la sua unità restano sulla stessa riga").contains("24,3\u00A0km (corsa");
+                .contains("Distanza più lunga: 24,3 km").doesNotContain("12 ottobre");
+        assertThat(story(page, "distance")).as("la distanza e la sua unità restano sulla stessa riga").contains("24,3\u00A0km");
         assertThat(words(story(page, "gym"))).contains("Hai sollevato 312 tonnellate Pari a 52 elefanti africani × 52").contains("Quadricipiti")
                 .contains("3.319 kg volume medio ad allenamento").contains("Squat con bilanciere il tuo esercizio preferito")
                 .doesNotContain("52 min");
@@ -142,7 +142,7 @@ class TheYearRecapRendersTest {
 
         assertThat(page).contains("data-yr-title=\"My 2026\"").doesNotContain("??");
         assertThat(words(story(page, "days"))).contains("You trained 187 days").contains("October is your steadiest month: 22 days.");
-        assertThat(words(story(page, "distance"))).contains("You covered 1,284 km").contains("The longest one: 24.3 km (run, 12 October).");
+        assertThat(words(story(page, "distance"))).contains("You covered 1,284 km").contains("Longest distance: 24.3 km");
         assertThat(words(story(page, "records"))).contains("You beat 9 records Here are 3 of them:").contains("120.5 kg");
     }
 

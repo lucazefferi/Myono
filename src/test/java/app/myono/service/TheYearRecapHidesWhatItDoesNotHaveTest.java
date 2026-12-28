@@ -39,7 +39,6 @@ import app.myono.model.Theme;
 import app.myono.repository.TelemetryQueryRepository.HeartSeconds;
 import app.myono.repository.TelemetryQueryRepository;
 import app.myono.repository.YearRecapRepository.MonthRow;
-import app.myono.repository.YearRecapRepository.OutingRow;
 import app.myono.repository.YearRecapRepository.SportRow;
 import app.myono.repository.YearRecapRepository;
 
@@ -100,8 +99,7 @@ class TheYearRecapHidesWhatItDoesNotHaveTest {
     @DisplayName("un anno con tutto ha sette storie, nell'ordine")
     void theWholeYear() {
         sports(new SportRow("RUNNING", 40, 400_000, 144_000, 40), new SportRow("STRENGTH", 20, 0, 72_000, 20));
-        when(year.longest(ATHLETE, ROME, FROM, TO))
-                .thenReturn(Optional.of(new OutingRow("RUNNING", 21_100, LocalDate.of(2026, 10, 4))));
+        when(year.longest(ATHLETE, FROM, TO)).thenReturn(Optional.of(21_100.0));
         when(muscles.ofAll(eq(ATHLETE), any(), any(), eq(true)))
                 .thenReturn(new MuscleWork.YearOfLifting(null, 50_000, null, 18));
         when(records.recordsBeaten(ATHLETE, ROME, 2026)).thenReturn(List.of(run("5k", 0.04)));
@@ -109,7 +107,7 @@ class TheYearRecapHidesWhatItDoesNotHaveTest {
         YearRecap recap = recap();
 
         assertThat(recap.stories()).containsExactly("intro", "days", "distance", "gym", "records", "portrait", "end");
-        assertThat(recap.longest()).isEqualTo(new YearRecap.Longest("RUNNING", 21_100, LocalDate.of(2026, 10, 4)));
+        assertThat(recap.longest()).isEqualTo(21_100.0);
     }
 
     @Test

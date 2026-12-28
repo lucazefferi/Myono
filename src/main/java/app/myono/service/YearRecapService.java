@@ -127,7 +127,7 @@ public class YearRecapService {
         YearRecap.Totals totals = totals(userId, told, now, sports, activeDays, elapsed, from, to);
         YearRecap.Portrait portrait = byHeart(userId, profile, from, to);
         return new YearRecap(told, profile.sex(), since, elapsed, months,
-                disciplines, distances(sports), longest(userId, now.zone(), from, to),
+                disciplines, distances(sports), year.longest(userId, from, to).orElse(null),
                 gym(userId, sports.get(SportType.STRENGTH), profile, from, to),
                 beaten(userId, now.zone(), told), totals,
                 portrait == null ? AthletePortraits.ofSports(disciplines, totals, elapsed) : portrait,
@@ -250,12 +250,6 @@ public class YearRecapService {
         return rows.stream()
                 .map(row -> new YearRecap.Distance(row.sport(), row.metres(), (int) Math.round(row.metres() * 100 / most)))
                 .toList();
-    }
-
-    private YearRecap.Longest longest(UUID userId, ZoneId zone, Instant from, Instant to) {
-        return year.longest(userId, zone, from, to)
-                .map(row -> new YearRecap.Longest(SportType.normalize(row.sport()).name(), row.metres(), row.day()))
-                .orElse(null);
     }
 
     /**
