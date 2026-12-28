@@ -321,7 +321,7 @@ public class GymDesigner {
         for (int round = 0; round < REPAIRS; round++) {
             List<Fault> faults = check.faults(reading, allowed);
             // Only repeats are left, or nothing: the server changes them by itself, without another call and its wait.
-            if (faults.stream().allMatch(fault -> fault.reason().mayStay())) {
+            if (faults.stream().allMatch(fault -> fault.reason() == GymCardCheck.Reason.IN_ANOTHER_CARD)) {
                 break;
             }
             // Pochi per volta: la risposta ha un tetto di token, e una risposta tagliata non cambia niente. Prima quelli che
