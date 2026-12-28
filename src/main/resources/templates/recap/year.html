@@ -173,7 +173,8 @@
                      who has nothing logged in the app. */-->
                 <ul class="yr-tiles">
                     <li class="yr-tile" th:if="${gym.averageKilos() > 0}">
-                        <b th:text="${#numbers.formatInteger(gym.averageKilos(), 1, 'DEFAULT')} + ' kg'">7,785 kg</b>
+                        <b th:text="${gym.averageKilos() < 3000} ? ${#numbers.formatInteger(gym.averageKilos(), 1, 'DEFAULT')} + ' kg'
+                                   : ${#numbers.formatDecimal(gym.averageKilos() / 1000.0, 1, 'DEFAULT', 1, 'DEFAULT')} + ' Tn'">7.8 Tn</b>
                         <span th:text="#{yearRecap.gym.volume}">average volume per workout</span>
                     </li>
                     <li class="yr-tile" th:if="${gym.favourite() != null}" th:with="name=${#strings.abbreviate(gym.favourite().name(#locale.language), 48)}">

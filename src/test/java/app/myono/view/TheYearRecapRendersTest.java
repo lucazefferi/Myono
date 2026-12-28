@@ -127,7 +127,7 @@ class TheYearRecapRendersTest {
                 .contains("L'uscita più lunga: 24,3 km (corsa, 12 ottobre).");
         assertThat(story(page, "distance")).as("la distanza e la sua unità restano sulla stessa riga").contains("24,3\u00A0km (corsa");
         assertThat(words(story(page, "gym"))).contains("Hai sollevato 312 tonnellate Pari a 52 elefanti africani × 52").contains("Quadricipiti")
-                .contains("3.319 kg volume medio ad allenamento").contains("Squat con bilanciere il tuo esercizio preferito")
+                .contains("3,3 Tn volume medio ad allenamento").contains("Squat con bilanciere il tuo esercizio preferito")
                 .doesNotContain("52 min");
         assertThat(words(story(page, "records"))).contains("Hai superato 9 record Eccone 3:")
                 .contains("22:41").contains("14 SET").contains("120,5 kg");
@@ -313,6 +313,15 @@ class TheYearRecapRendersTest {
 
         assertThat(gym).containsSubsequence("tonnellate", "volume medio", "esercizio preferito", "Quadricipiti il gruppo più allenato");
         assertThat(gym.substring(gym.indexOf("Quadricipiti"))).startsWith("Quadricipiti il gruppo più allenato").doesNotContain("volume").doesNotContain("esercizio");
+    }
+
+    /** 28/12, Luca: «Kg se stiamo sotto i 3000kg, oltre in tonnellate scritto Tn». */
+    @Test
+    @DisplayName("il volume medio è in kg sotto i 3.000, e da lì in Tn")
+    void theAverageVolumeChangesUnit() {
+        assertThat(words(story(page(full(361, gym(1, 2_999)), Locale.ITALIAN), "gym"))).contains("2.999 kg volume medio");
+        assertThat(words(story(page(full(361, gym(1, 3_000)), Locale.ITALIAN), "gym"))).contains("3,0 Tn volume medio");
+        assertThat(words(story(page(full(361, gym(1, 7_786)), Locale.ENGLISH), "gym"))).contains("7.8 Tn average volume");
     }
 
     /** 28/12, Luca: «col colore della palette come quella nella carta in home, anziché gradiente giallo rosso». */
