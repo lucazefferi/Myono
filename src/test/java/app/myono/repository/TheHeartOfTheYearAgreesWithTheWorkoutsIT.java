@@ -64,6 +64,10 @@ class TheHeartOfTheYearAgreesWithTheWorkoutsIT extends DatabaseIntegrationTestBa
         reading(acrossMidnight, athlete, 5000, 140);
         reading(acrossMidnight, athlete, 5010, 140);
         notOfThisYear(athlete);
+        // The gym is left out: between two sets the heart is slow, however heavy they are.
+        UUID gym = workout(athlete, "2026-06-10T08:00:00Z", 180);
+        jdbc.update("UPDATE activities SET sport_type = 'STRENGTH' WHERE id = ?", gym);
+        reading(gym, athlete, 0, 100);
         UUID stranger = ItUsers.insert(jdbc, "cuore-altrui");
         UUID theirs = workout(stranger, "2026-03-10T08:00:00Z", null);
         reading(theirs, stranger, 0, 140);

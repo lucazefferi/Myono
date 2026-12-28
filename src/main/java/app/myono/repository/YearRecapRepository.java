@@ -33,6 +33,10 @@ public class YearRecapRepository {
                      LIMIT ?) AS counted
             """;
 
+    private static final String FIRST_WORKOUT = """
+            SELECT CAST(min(start_time) AT TIME ZONE ? AS date) AS day FROM activities WHERE user_id = ?
+            """;
+
     private static final String MONTHS = """
             SELECT CAST(EXTRACT(MONTH FROM start_time AT TIME ZONE ?) AS integer) AS month,
                    count(DISTINCT CAST(start_time AT TIME ZONE ? AS date)) AS days,
@@ -143,6 +147,11 @@ public class YearRecapRepository {
         Integer count = jdbc.queryForObject(WORKOUTS_UP_TO, Integer.class,
                 userId, Timestamp.from(from), Timestamp.from(to), limit);
         return count == null ? 0 : count;
+    }
+
+    /** The day of the athlete's first workout ever, imported ones included, or empty without one. */
+    public Optional<LocalDate> firstWorkout(UUID userId, ZoneId zone) {
+        return Optional.ofNullable(jdbc.queryForObject(FIRST_WORKOUT, LocalDate.class, zone.getId(), userId));
     }
 
     /** The months with at least one workout, January first. Read over one year: a month carries no year. */

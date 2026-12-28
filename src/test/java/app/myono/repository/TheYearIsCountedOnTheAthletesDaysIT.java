@@ -122,6 +122,18 @@ class TheYearIsCountedOnTheAthletesDaysIT extends DatabaseIntegrationTestBase {
         assertThat(year.bySport(athlete, FROM, TO)).containsExactly(new SportRow("STRENGTH", 3, 0, 4800, 2));
     }
 
+    /** 28/12, Luca: the year is told from the first workout, imported or logged, on the athlete's own day. */
+    @Test
+    @DisplayName("il primo allenamento, sul giorno dell'atleta, e mai quello di un altro")
+    void theFirstWorkoutEver() {
+        run(stranger, "2024-01-01T10:00:00Z", 5_000);
+        assertThat(year.firstWorkout(athlete, ROME)).isEmpty();
+
+        run(athlete, "2026-10-04T08:00:00Z", 5_000);
+        run(athlete, "2026-09-22T22:30:00Z", 5_000);
+        assertThat(year.firstWorkout(athlete, ROME)).contains(LocalDate.of(2026, 9, 23));
+    }
+
     @Test
     @DisplayName("le settimane sono quelle dell'atleta, dal lunedì: la domenica sera a Roma è già lunedì")
     void theWeeks() {

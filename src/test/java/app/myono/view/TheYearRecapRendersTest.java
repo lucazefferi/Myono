@@ -17,12 +17,11 @@ import org.junit.jupiter.api.Test;
 
 import app.myono.dto.BeatenRecord;
 import app.myono.dto.CatalogExercise;
-import app.myono.dto.HeartRateZone;
 import app.myono.dto.MuscleMap;
-import app.myono.dto.PhoneHistoryView;
 import app.myono.dto.RecordRow;
 import app.myono.dto.YearRecap;
 import app.myono.model.RecordMeasure;
+import app.myono.model.Sex;
 
 /**
  * «Il tuo 2026» rendered from the real template (27/12): a wrong expression cuts the page with status 200, and here the page is
@@ -44,22 +43,14 @@ class TheYearRecapRendersTest {
         return months;
     }
 
-    private static PhoneHistoryView.Point resting(int month, String value) {
-        return new PhoneHistoryView.Point(LocalDate.of(2026, month, 1), 20, new BigDecimal(value), null);
-    }
-
     private static BeatenRecord run(String key, String time, LocalDate day) {
         return new BeatenRecord(new RecordRow(key, null, time, day, null, null, null, RecordMeasure.TIME), BigDecimal.TEN, .03);
     }
 
-    private static YearRecap.Heart heart(int months) {
-        List<PhoneHistoryView.Point> resting = new ArrayList<>();
-        for (int month = 12 - months + 1; month <= 12; month++) {
-            resting.add(resting(month, String.valueOf(70 - month)));
-        }
-        return new YearRecap.Heart(763_200, 140, List.of(new HeartRateZone(1, 95, 22), new HeartRateZone(2, 114, 39),
-                new HeartRateZone(3, 133, 21), new HeartRateZone(4, 152, 13), new HeartRateZone(5, 171, 5)), resting);
-    }
+    private static final YearRecap.Portrait CAREFUL = new YearRecap.Portrait(YearRecap.Kind.CAREFUL, 77, 2, 2, null, null,
+            new YearRecap.Effort(40, 1, List.of(2, 77, 20, 1, 0)));
+
+    private static final LocalDate JANUARY = LocalDate.of(2026, 1, 1);
 
     private static final YearRecap.Totals NO_TOTALS = new YearRecap.Totals(1, 0, 1, 40);
 
@@ -70,28 +61,28 @@ class TheYearRecapRendersTest {
         return new YearRecap.Gym(sessions, withSets, kilos, 2140, 52, muscles);
     }
 
-    private static YearRecap full(int daysElapsed, YearRecap.Gym gym, YearRecap.Heart heart) {
-        return new YearRecap(2026, daysElapsed, months(DAYS), SPORTS,
+    private static YearRecap full(int daysElapsed, YearRecap.Gym gym) {
+        return new YearRecap(2026, Sex.MALE, JANUARY, daysElapsed, months(DAYS), SPORTS,
                 List.of(new YearRecap.Distance("RUNNING", 812_000, 100), new YearRecap.Distance("WALKING", 286_000, 35),
                         new YearRecap.Distance("CYCLING", 124_000, 15), new YearRecap.Distance("SWIMMING", 56_000, 7),
                         new YearRecap.Distance(null, 6_000, 1)),
-                new YearRecap.Longest("RUNNING", 24_300, LocalDate.of(2026, 10, 12)), gym, heart,
+                new YearRecap.Longest("RUNNING", 24_300, LocalDate.of(2026, 10, 12)), gym,
                 new YearRecap.Records(9, List.of(run("records.5k", "22:41", LocalDate.of(2026, 9, 14)),
                         run("records.10k", "47:55", LocalDate.of(2026, 10, 26)),
                         new BeatenRecord(new RecordRow(null, "Squat", "120.5 kg", LocalDate.of(2026, 11, 3), null, null,
                                 new BigDecimal("120.5"), RecordMeasure.LOAD), new BigDecimal("110"), .1))),
-                new YearRecap.Totals(31, 4, 5, 240), new YearRecap.Fitness(29, 9, 88, false, 10_000, 2712));
+                new YearRecap.Totals(31, 4, 5, 240), CAREFUL, new YearRecap.Fitness(29, 9, 88, 10_000, 2712));
     }
 
     private static YearRecap full() {
-        return full(361, gym(94, 94, 312_000), heart(12));
+        return full(361, gym(94, 94, 312_000));
     }
 
     /** Ten days of walking without a distance: the least the page is opened for. */
     private static YearRecap minimal() {
-        return new YearRecap(2026, 365, months(new int[] {0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 4, 5}),
-                List.of(new YearRecap.Discipline("WALKING", 10, 100, 0)), List.of(), null, null, null,
-                new YearRecap.Records(0, List.of()), NO_TOTALS, null);
+        return new YearRecap(2026, null, JANUARY, 365, months(new int[] {0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 4, 5}),
+                List.of(new YearRecap.Discipline("WALKING", 10, 100, 0)), List.of(), null, null,
+                new YearRecap.Records(0, List.of()), NO_TOTALS, null, null);
     }
 
     private static String page(YearRecap recap, Locale locale) {
@@ -108,7 +99,7 @@ class TheYearRecapRendersTest {
 
     /** What is read on the screen: no tags, one space. */
     private static String words(String html) {
-        return html.replaceAll("<[^>]*>", " ").replace("&#39;", "'").replaceAll("\\s+", " ").trim();
+        return html.replaceAll("<[^>]*>", " ").replace("&#39;", "'").replaceAll("[\\s\\u00A0]+", " ").trim();
     }
 
     /** The numbers of the closing story, each with what it counts. */
@@ -130,15 +121,14 @@ class TheYearRecapRendersTest {
         assertThat(page.split("data-yr-seg", -1)).hasSize(10);
         assertThat(page).contains("data-yr-title=\"Il mio 2026\"").contains("data-yr-file=\"myono-2026.jpg\"")
                 .doesNotContain("??").endsWith("</main>");
-        assertThat(words(story(page, "days"))).contains("2 di 9").contains("Su 361 giorni dell'anno finora. Più di uno su due.")
+        assertThat(words(story(page, "days"))).contains("2 di 9").contains("Ti sei allenato 187 giorni Su 361 giorni dell'anno finora. Più di uno su due.")
                 .contains("Ottobre è il mese più costante: 22 giorni.");
-        assertThat(words(story(page, "distance"))).contains("1.284 km Come 30 maratone.").contains("Corsa 812 km").contains("Altro 6,0 km")
+        assertThat(words(story(page, "distance"))).contains("Hai percorso 1.284 km Come 30 maratone.").contains("Corsa 812 km").contains("Altro 6,0 km")
                 .contains("L'uscita più lunga: 24,3 km (corsa, 12 ottobre).");
-        assertThat(words(story(page, "gym"))).contains("312 tonnellate Come 52 elefanti africani. Il peso sollevato in 94 sedute.").contains("Quadricipiti")
+        assertThat(story(page, "distance")).as("la distanza e la sua unità restano sulla stessa riga").contains("24,3\u00A0km (corsa");
+        assertThat(words(story(page, "gym"))).contains("Hai sollevato 312 tonnellate Come 52 elefanti africani. In 94 sedute.").contains("Quadricipiti")
                 .contains("2.140 serie").contains("52 min a seduta");
-        assertThat(words(story(page, "heart"))).contains("212 ore").contains("Con il battito registrato, in 140 allenamenti.")
-                .contains("39% Fondo lento").contains("Battito a riposo: 69 in gennaio, 58 in dicembre.");
-        assertThat(words(story(page, "records"))).contains("Record personali battuti nel 2026. Eccone 3:")
+        assertThat(words(story(page, "records"))).contains("Hai superato 9 record I tuoi record personali del 2026. Eccone 3:")
                 .contains("22:41").contains("14 SET").contains("120,5 kg");
         assertThat(words(story(page, "intro"))).contains("Il mio 2026").contains("201 allenamenti");
         assertThat(words(story(page, "end"))).startsWith("Il mio 2026").doesNotContain("2027");
@@ -150,10 +140,9 @@ class TheYearRecapRendersTest {
         String page = page(full(), Locale.ENGLISH);
 
         assertThat(page).contains("data-yr-title=\"My 2026\"").doesNotContain("??");
-        assertThat(words(story(page, "days"))).contains("October is your steadiest month: 22 days.");
-        assertThat(words(story(page, "distance"))).contains("1,284 km").contains("The longest one: 24.3 km (run, 12 October).");
-        assertThat(words(story(page, "heart"))).contains("Resting heart rate: 69 in January, 58 in December.");
-        assertThat(words(story(page, "records"))).contains("Personal records beaten in 2026.").contains("120.5 kg");
+        assertThat(words(story(page, "days"))).contains("You trained 187 days").contains("October is your steadiest month: 22 days.");
+        assertThat(words(story(page, "distance"))).contains("You covered 1,284 km").contains("The longest one: 24.3 km (run, 12 October).");
+        assertThat(words(story(page, "records"))).contains("You beat 9 records Your personal records of 2026.").contains("120.5 kg");
     }
 
     @Test
@@ -163,7 +152,7 @@ class TheYearRecapRendersTest {
 
         assertThat(page.split("data-yr-story=", -1)).hasSize(4);
         assertThat(words(story(page, "intro"))).contains("in 3 storie");
-        assertThat(words(story(page, "days"))).contains("Su 365 giorni dell'anno.").doesNotContain("finora")
+        assertThat(words(story(page, "days"))).contains("Hai fatto sport per 10 giorni Su 365 giorni dell'anno.").doesNotContain("finora")
                 .doesNotContain("Più di uno su due").contains("Dicembre è il mese più costante: 5 giorni.");
         assertThat(figures(page)).containsExactly("10 giorni");
         assertThat(page).doesNotContain("??").endsWith("</main>");
@@ -172,21 +161,83 @@ class TheYearRecapRendersTest {
     @Test
     @DisplayName("il 30 dicembre di un anno bisestile l'anno non è ancora finito")
     void aLeapYearHasOneMoreDay() {
-        YearRecap recap = new YearRecap(2028, 365, months(DAYS), List.of(), List.of(), null, null, null, new YearRecap.Records(0, List.of()), NO_TOTALS, null);
+        YearRecap recap = new YearRecap(2028, null, LocalDate.of(2028, 1, 1), 365, months(DAYS), List.of(), List.of(), null, null, new YearRecap.Records(0, List.of()), NO_TOTALS, null, null);
         String page = page(recap, Locale.ITALIAN);
 
         assertThat(words(story(page, "days"))).contains("Su 365 giorni dell'anno finora.");
     }
 
-    @Test
-    @DisplayName("una zona con poco tempo ha comunque un pezzo di colonna, una senza tempo no")
-    void aSmallZoneIsStillSeen() {
-        YearRecap.Heart heart = new YearRecap.Heart(763_200, 140,
-                List.of(new HeartRateZone(1, 95, 98), new HeartRateZone(2, 114, 2), new HeartRateZone(3, 133, 0)), List.of());
-        String story = story(page(full(361, gym(94, 94, 312_000), heart), Locale.ITALIAN), "heart");
+    private static YearRecap portrayed(Sex sex, YearRecap.Portrait portrait) {
+        return new YearRecap(2026, sex, JANUARY, 365, months(DAYS), SPORTS, List.of(), null, null, new YearRecap.Records(0, List.of()),
+                NO_TOTALS, portrait, null);
+    }
 
-        assertThat(story).contains("y=\"0\" height=\"96\"").containsOnlyOnce("y=\"92\" height=\"4\"").doesNotContain("height=\"0\"");
-        assertThat(story.split("class=\"yr-track\"", -1)).as("la pista c'è per tutte").hasSize(4);
+    /** 28/12, Luca: «sei uno sportivo prudente, sei rimasto in zona 2 per il 77% degli allenamenti». */
+    @Test
+    @DisplayName("che sportivo sei: il tipo, la percentuale, il commento e le cinque zone")
+    void whatKindOfAthlete() {
+        String story = story(page(full(), Locale.ITALIAN), "portrait");
+        assertThat(words(story)).contains("Sei uno sportivo prudente 77% del tuo allenamento in zona 2. Costruisci la base")
+                .contains("2 Fondo lento").contains("Su 40 ore con il battito registrato, palestra esclusa.");
+        assertThat(story).contains("y=\"0\" height=\"96\"").contains("y=\"92\" height=\"4\"").doesNotContain("height=\"0\"");
+        assertThat(story.split("class=\"yr-track\"", -1)).as("la pista c'è per tutte").hasSize(6);
+
+        YearRecap.Portrait complete = new YearRecap.Portrait(YearRecap.Kind.COMPLETE, 31, 4, 4, null, null,
+                new YearRecap.Effort(0, 33, List.of(7, 30, 30, 31, 2)));
+        assertThat(words(story(page(portrayed(Sex.FEMALE, complete), Locale.ITALIAN), "portrait")))
+                .contains("Sei una sportiva completa 31% del tuo allenamento nella zona che hai usato di più, la 4.")
+                .contains("Su meno di un'ora con il battito registrato.");
+        YearRecap.Portrait hybrid = new YearRecap.Portrait(YearRecap.Kind.HYBRID, 82, 0, 0, "STRENGTH", "RUNNING", null);
+        assertThat(words(story(page(portrayed(null, hybrid), Locale.ITALIAN), "portrait")))
+                .contains("Il tuo stile è ibrido 82% dei tuoi allenamenti fra palestra e corsa.").doesNotContain("Zona").doesNotContain("battito");
+    }
+
+    @Test
+    @DisplayName("ogni tipo ha le sue parole, nelle due lingue e per chiunque")
+    void everyKindHasItsWords() {
+        java.util.Set<String> said = new java.util.HashSet<>();
+        for (YearRecap.Kind kind : YearRecap.Kind.values()) {
+            boolean heart = kind.ordinal() <= YearRecap.Kind.COMPLETE.ordinal();
+            YearRecap.Portrait portrait = new YearRecap.Portrait(kind, 60, heart ? 1 : 0, heart ? 2 : 0, heart ? null : "RUNNING",
+                    heart ? null : "STRENGTH", heart ? new YearRecap.Effort(40, 15, List.of(30, 30, 25, 10, 5)) : null);
+            for (Sex sex : new Sex[] {Sex.MALE, Sex.FEMALE, null}) {
+                for (Locale locale : List.of(Locale.ITALIAN, Locale.ENGLISH)) {
+                    String words = words(story(page(portrayed(sex, portrait), locale), "portrait"));
+                    assertThat(words).as(kind + " " + sex + " " + locale).doesNotContain("??").doesNotContain("{").doesNotContain("''");
+                }
+            }
+            said.add(words(story(page(portrayed(Sex.MALE, portrait), Locale.ITALIAN), "portrait")));
+        }
+        assertThat(said).hasSize(YearRecap.Kind.values().length);
+    }
+
+    /** 28/12, Luca: «non mostrare mesi vuoti nel grafico». */
+    @Test
+    @DisplayName("chi comincia a settembre ha quattro mesi, larghi, e i giorni da settembre")
+    void aYearBegunInSeptember() {
+        YearRecap recap = new YearRecap(2026, Sex.FEMALE, LocalDate.of(2026, 9, 23), 96, months(DAYS).subList(8, 12), SPORTS, List.of(),
+                null, null, new YearRecap.Records(0, List.of()), NO_TOTALS, null, null);
+        String days = story(page(recap, Locale.ITALIAN), "days");
+
+        assertThat(words(days)).contains("Ti sei allenata").contains("Su 96 giorni, da settembre.").doesNotContain("agosto").doesNotContain("dell'anno");
+        assertThat(days.split("class=\"yr-dots\"", -1)).hasSize(5);
+        assertThat(days).contains("viewBox=\"0 0 48 48\"");
+        assertThat(words(story(page(recap, Locale.ENGLISH), "days"))).contains("Out of 96 days, since September.");
+    }
+
+    @Test
+    @DisplayName("ogni mese ha tutti i suoi puntini dentro il disegno, quanti che siano in fila")
+    void everyDotIsInsideTheDrawing() {
+        for (int across : new int[] {3, 4, 6, 7}) {
+            Matcher dot = Pattern.compile("M(\\d+) (\\d+)h").matcher(YearRecap.Month.dots(1, 31, across));
+            int dots = 0;
+            while (dot.find()) {
+                dots++;
+                assertThat(Integer.parseInt(dot.group(1))).isBetween(4, across * 8 - 4);
+                assertThat(Integer.parseInt(dot.group(2))).isBetween(4, YearRecap.Month.height(across) - 4);
+            }
+            assertThat(dots).isEqualTo(31);
+        }
     }
 
     /** Read aloud, «22 ottobre» is a date: the month comes before its days. */
@@ -232,7 +283,7 @@ class TheYearRecapRendersTest {
         }
         List<YearRecap.Distance> distances = "SWIMMING".equals(sports[0])
                 ? List.of(new YearRecap.Distance("SWIMMING", 90_000, 100)) : List.of();
-        return new YearRecap(2026, 365, months(DAYS), slices, distances, null, null, null, new YearRecap.Records(0, List.of()), NO_TOTALS, null);
+        return new YearRecap(2026, null, JANUARY, 365, months(DAYS), slices, distances, null, null, new YearRecap.Records(0, List.of()), NO_TOTALS, null, null);
     }
 
     /** 28/12, Luca: «E se uno ha corsa, palestra e nuoto?» A swimmer was given a runner, and a runner a barbell. */
@@ -265,6 +316,22 @@ class TheYearRecapRendersTest {
         assertThat(java.nio.file.Path.of("src/main/resources/static/img/anno/atleta-corsa-davanti.webp")).exists();
     }
 
+    /** 28/12, Luca: «Troppe misure diverse di font, crea disordine»: there were twelve. Outside them only the year and a button. */
+    @Test
+    @DisplayName("le parole delle storie hanno quattro misure, e nessun'altra")
+    void theWordsHaveFourSizes() throws java.io.IOException {
+        String sheet = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/year-recap.css"))
+                .replaceAll("(?s)/\\*.*?\\*/", "");
+        java.util.regex.Matcher rule = java.util.regex.Pattern.compile("([^{}]+)\\{[^{}]*font-size: ([^;}]+)").matcher(sheet);
+        java.util.Set<String> sizes = new java.util.TreeSet<>();
+        while (rule.find()) {
+            if (!rule.group(1).contains(".yr-year > b") && !rule.group(1).contains(".btn")) {
+                sizes.add(rule.group(2).strip());
+            }
+        }
+        assertThat(sizes).containsExactly("var(--yr-figure)", "var(--yr-label)", "var(--yr-second)", "var(--yr-text)");
+    }
+
     /** 28/12, Luca: «le icone multiple sulla distanza rompono la coerenza grafica». The sport with most kilometres speaks for all. */
     @Test
     @DisplayName("sopra ogni cifra c'è una sola icona, quella dei chilometri dello sport con più strada")
@@ -274,7 +341,7 @@ class TheYearRecapRendersTest {
     }
 
     private static YearRecap with(YearRecap.Records records, YearRecap.Totals totals, YearRecap.Fitness fitness) {
-        return new YearRecap(2026, 365, months(DAYS), SPORTS, List.of(), null, null, null, records, totals, fitness);
+        return new YearRecap(2026, Sex.FEMALE, JANUARY, 365, months(DAYS), SPORTS, List.of(), null, null, records, totals, null, fitness);
     }
 
     /** 28/12, Luca: workouts, weeks in a row, races, sports; «se non ci sono gare, N record battuti». */
@@ -298,11 +365,11 @@ class TheYearRecapRendersTest {
     void theRank() {
         YearRecap.Records none = new YearRecap.Records(0, List.of());
         YearRecap.Totals active = new YearRecap.Totals(5, 0, 2, 150);
-        assertThat(words(story(page(full(), Locale.ITALIAN), "rank"))).contains("Top 12% degli uomini della tua età")
+        assertThat(words(story(page(full(), Locale.ITALIAN), "rank"))).contains("Sei nel top 12% degli uomini della tua età")
                 .contains("E ti muovi più del 31% degli adulti del mondo.");
-        assertThat(words(story(page(with(none, NO_TOTALS, new YearRecap.Fitness(33, 0, 68, true, 10_000, 3000)), Locale.ITALIAN), "rank")))
-                .contains("Meglio del 68% delle donne della tua età").doesNotContain("mondo");
-        assertThat(words(story(page(with(none, active, null), Locale.ITALIAN), "rank"))).contains("Più attivo del 31% degli adulti del mondo.");
+        assertThat(words(story(page(with(none, NO_TOTALS, new YearRecap.Fitness(33, 0, 68, 10_000, 3000)), Locale.ITALIAN), "rank")))
+                .contains("Vai meglio del 68% delle donne della tua età").doesNotContain("mondo");
+        assertThat(words(story(page(with(none, active, null), Locale.ITALIAN), "rank"))).contains("Ti muovi più del 31% degli adulti del mondo.");
         assertThat(with(none, active, null).stories()).contains("rank").doesNotContain("fitness");
         assertThat(with(none, new YearRecap.Totals(5, 0, 2, 149), null).stories()).doesNotContain("rank");
     }
@@ -310,9 +377,9 @@ class TheYearRecapRendersTest {
     @Test
     @DisplayName("l'età di fitness dice da quale corsa viene")
     void theFitnessAge() {
-        assertThat(words(story(page(full(), Locale.ITALIAN), "fitness"))).contains("29 anni").contains("9 anni meno della tua età.")
+        assertThat(words(story(page(full(), Locale.ITALIAN), "fitness"))).contains("Il tuo fitness ha 29 anni 9 anni meno di te.")
                 .contains("10,0 km in 45:12");
-        YearRecap same = with(new YearRecap.Records(0, List.of()), NO_TOTALS, new YearRecap.Fitness(33, 0, 50, false, 10_000, 3000));
+        YearRecap same = with(new YearRecap.Records(0, List.of()), NO_TOTALS, new YearRecap.Fitness(33, 0, 50, 10_000, 3000));
         assertThat(words(story(page(same, Locale.ITALIAN), "fitness"))).contains("Proprio la tua età.");
     }
 
@@ -337,8 +404,8 @@ class TheYearRecapRendersTest {
     void aComparisonNeedsAWholeOne() {
         assertThat(of("SWIMMING").marathons()).isEqualTo(2);
         assertThat(gym(1, 1, 5_999).elephants()).isZero();
-        assertThat(words(story(page(full(361, gym(1, 1, 6_000), null), Locale.ITALIAN), "gym"))).contains("Come un elefante africano.");
-        assertThat(words(story(page(full(361, gym(1, 1, 850), null), Locale.ITALIAN), "gym"))).doesNotContain("elefant");
+        assertThat(words(story(page(full(361, gym(1, 1, 6_000)), Locale.ITALIAN), "gym"))).contains("Come un elefante africano.");
+        assertThat(words(story(page(full(361, gym(1, 1, 850)), Locale.ITALIAN), "gym"))).doesNotContain("elefant");
     }
 
     /** 27/12, Luca: a pie and not photographs, «nella parte alta della 2, non in una nuova». */
@@ -371,22 +438,14 @@ class TheYearRecapRendersTest {
     @Test
     @DisplayName("i chili dicono da quante sedute vengono, e senza chili il numero sono le sedute")
     void theKilosSayWhereTheyComeFrom() {
-        assertThat(words(story(page(full(361, gym(94, 60, 312_000), null), Locale.ITALIAN), "gym")))
-                .contains("Il peso sollevato in 60 sedute registrate nell'app, su 94 in tutto.");
-        assertThat(words(story(page(full(361, gym(1, 1, 850), null), Locale.ITALIAN), "gym")))
-                .contains("850 kg Il peso sollevato in 1 seduta.");
+        assertThat(words(story(page(full(361, gym(94, 60, 312_000)), Locale.ITALIAN), "gym")))
+                .contains("In 60 sedute registrate nell'app, su 94 in tutto.");
+        assertThat(words(story(page(full(361, gym(1, 1, 850)), Locale.ITALIAN), "gym")))
+                .contains("850 kg In 1 seduta.");
 
-        String fromTheWatch = page(full(361, new YearRecap.Gym(12, 0, 0, 0, null, null), null), Locale.ITALIAN);
+        String fromTheWatch = page(full(361, new YearRecap.Gym(12, 0, 0, 0, null, null)), Locale.ITALIAN);
         assertThat(words(story(fromTheWatch, "gym"))).contains("12 Sedute in palestra.").doesNotContain("serie").doesNotContain("0 kg");
         assertThat(figures(fromTheWatch)).as("niente chili da condividere").hasSize(3).noneMatch(one -> one.contains("tonnellate"));
-    }
-
-    @Test
-    @DisplayName("il battito a riposo si racconta da tre mesi in su, con il primo e l'ultimo mese letti davvero")
-    void restingHeartNeedsThreeMonths() {
-        assertThat(words(story(page(full(361, null, heart(2)), Locale.ITALIAN), "heart"))).doesNotContain("a riposo");
-        assertThat(words(story(page(full(361, null, heart(3)), Locale.ITALIAN), "heart")))
-                .contains("Battito a riposo: 60 in ottobre, 58 in dicembre.");
     }
 
     /** The CSP drops an inline style in silence, and the sheet «muscoli» belongs to the page of the volume. */

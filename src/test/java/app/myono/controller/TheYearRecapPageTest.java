@@ -9,6 +9,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
@@ -85,9 +86,9 @@ class TheYearRecapPageTest {
     @DisplayName("a gennaio apre a schermo intero le storie dell'anno prima")
     void theStories() {
         AthleteNow now = itIs("2027-01-15T22:00:00Z");
-        YearRecap recap = new YearRecap(2026, 365, List.of(new YearRecap.Month(1, 12, 14)), List.of(), List.of(), null,
-                new YearRecap.Gym(14, 0, 0, 0, 50, null), null, new YearRecap.Records(0, List.of()),
-                new YearRecap.Totals(1, 0, 1, 40), null);
+        YearRecap recap = new YearRecap(2026, null, LocalDate.of(2026, 1, 1), 365, List.of(new YearRecap.Month(1, 12, 14)), List.of(), List.of(), null,
+                new YearRecap.Gym(14, 0, 0, 0, 50, null), new YearRecap.Records(0, List.of()),
+                new YearRecap.Totals(1, 0, 1, 40), null, null);
         when(recaps.enough(ATHLETE, 2026, ROME)).thenReturn(true);
         when(recaps.of(ATHLETE, now)).thenReturn(recap);
 

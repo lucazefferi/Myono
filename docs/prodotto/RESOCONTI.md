@@ -3,7 +3,7 @@
 Stato: **progetto** (DA-FARE §127), deciso da Luca il 24/12/2026. **Fatto il 27/12, prima del resto perché l'anno finiva: «Il tuo
 2026»** (`/resoconto/anno`, `YearRecapService`): i numeri dell'anno in storie, dal 27 dicembre al 15 gennaio, e un'immagine da
 condividere per ogni storia. Senza il testo del modello, i progressi, il sonno e i confronti con l'anno prima, che restano qui. Come funziona e
-cosa conta: `docs/DECISIONI.md` 2026-12-27 (3) e (9), e 2026-12-28 (1) per la classifica e l'età di fitness.
+cosa conta: `docs/DECISIONI.md` 2026-12-27 (3) e (9), e 2026-12-28 (1) per le frasi, il tipo di sportivo, la classifica e l'età di fitness.
 
 ## Da dove nasce
 
