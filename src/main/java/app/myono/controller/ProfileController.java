@@ -469,6 +469,9 @@ public class ProfileController {
 
         sessionTerminator.endOtherSessionsKeepingPhones(request);
         OnboardingGate.askAgain(request.getSession());
+        // The answers of a plan and its proposal are of who trained before.
+        request.getSession().removeAttribute(NewPlanController.ANSWERS);
+        request.getSession().removeAttribute(PendingPlans.PENDING);
         redirectAttributes.addFlashAttribute("successKey", "reset.done");
         return "redirect:/welcome/body";
     }

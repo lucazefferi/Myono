@@ -43,6 +43,9 @@ public record PlanNoteSaid(String key, String day, String sportKey, List<String>
                 said.add(new PlanNoteSaid(rule("times"), null, sportKey(sport), null, change.times().get(sport)));
             }
         }
+        if (change.km() != null) {
+            said.add(new PlanNoteSaid(rule("km"), null, null, null, change.km()));
+        }
         if (change.minutes() != null) {
             said.add(new PlanNoteSaid(rule("minutes"), null, null, null, change.minutes()));
         }

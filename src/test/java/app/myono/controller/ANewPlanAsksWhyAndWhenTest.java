@@ -291,6 +291,31 @@ class ANewPlanAsksWhyAndWhenTest {
         }
     }
 
+    /** The review of 28/12: a 10 km drew two of three sports, and sending the page as it was took the third off the next plan. */
+    @Test
+    @DisplayName("la riga degli sport rimandata com'era non è una scelta, e una gara troppo vicina si dice sulla sua pagina")
+    void whatWasNotTouchedIsNotAnswered() {
+        when(plan.users.getDisciplines(NewPlanForTests.ATHLETE)).thenReturn(java.util.stream.Stream
+                .of(SportType.RUNNING, SportType.STRENGTH, SportType.CROSSFIT)
+                .map(sport -> new app.myono.dto.AthleteDiscipline(sport, null, null)).toList());
+        plan.because("RACE");
+        plan.questions.towards(null, "KM10", null, "3", null, plan.session, new RedirectAttributesModelMap());
+        plan.on(List.of("MONDAY", "THURSDAY"), List.of("RUNNING", "STRENGTH"), null, null, new RedirectAttributesModelMap());
+        assertThat(kept().sports()).isEmpty();
+        plan.because("FIT");
+        plan.on(List.of("MONDAY", "THURSDAY"), List.of("CROSSFIT", "RUNNING", "STRENGTH"), null, null, new RedirectAttributesModelMap());
+        assertThat(kept().sports()).as("e CrossFit è ancora lì").isEmpty();
+        plan.on(List.of("MONDAY", "THURSDAY"), List.of("RUNNING"), null, null, new RedirectAttributesModelMap());
+        assertThat(kept().sports()).containsExactly(SportType.RUNNING);
+
+        plan.because("RACE");
+        plan.questions.towards(null, "KM10", null, "3", null, plan.session, new RedirectAttributesModelMap());
+        plan.answers(new PlanBookService.Outcome(UUID.randomUUID(), null, null, 0, 0, 0));
+        RedirectAttributesModelMap close = new RedirectAttributesModelMap();
+        plan.on(List.of("MONDAY"), null, null, null, close);
+        assertThat(NewPlanForTests.flash(close)).containsEntry("planError", "plan.race.error.tooClose");
+    }
+
     /** The first draft read {@code Locale.getDefault()}, the server's language: «MON, TUE, WED» on the Italian page (03/10). */
     @Test
     @DisplayName("i giorni sono nella lingua dell'atleta, sette tasti di una lettera")

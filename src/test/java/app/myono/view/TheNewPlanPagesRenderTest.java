@@ -117,6 +117,10 @@ class TheNewPlanPagesRenderTest {
         assertThat(again).doesNotContain("race-marked").contains("value=\"Corsa dei tre laghi\"").contains("value=\"2027-04-11\"")
                 .containsPattern("name=\"fra\" value=\"giorno\"[^>]*checked")
                 .contains("Scegli il giorno della gara: da domani, entro due anni.");
+
+        model.put("answers", PlanAnswers.none(ATHLETE).towards(PlanRace.OTHER, "Corsa dei tre laghi", 3, null));
+        assertThat(page("training/plan-race", model)).as("il giorno rifiutato non è nelle risposte, ma la sua casella resta aperta")
+                .containsPattern("name=\"fra\" value=\"giorno\"[^>]*checked").doesNotContainPattern("name=\"fra\" value=\"3\"[^>]*checked");
     }
 
     /** The name of a race of theirs and its day are drawn only when they are asked for, by the sheet alone. */
@@ -138,6 +142,8 @@ class TheNewPlanPagesRenderTest {
         model.put("trainedKeys", trained.sports().stream().map(sport -> "sport." + sport.name().toLowerCase(Locale.ROOT)).toList());
         model.put("ownBlock", false);
         model.put("sportChoices", SportType.declarable());
+        model.put("canWriteSport", true);
+        model.put("version", "a1");
         model.put("gymCards", cards);
         return model;
     }
@@ -186,6 +192,12 @@ class TheNewPlanPagesRenderTest {
         marathon.put("ownBlock", true);
         assertThat(page("training/plan-days", marathon)).as("il blocco di una maratona ha i suoi sport: niente da cambiare")
                 .doesNotContain("cosa-alleni").contains(">Corsa<");
+
+        Map<String, Object> tenKm = days(fit(), BOTH, List.of());
+        tenKm.put("sportChoices", List.of(SportType.RUNNING, SportType.STRENGTH));
+        tenKm.put("canWriteSport", false);
+        assertThat(all("name=\"sport\" value=\"([A-Z]+)\"", page("training/plan-days", tenKm)))
+                .as("verso 10 km la settimana ha la corsa e la palestra: gli altri si spuntavano per niente").containsExactly("RUNNING", "STRENGTH");
     }
 
     private static PlanGymCard card(String name, PlanGymCard.Origin origin, int unread) {
@@ -246,7 +258,8 @@ class TheNewPlanPagesRenderTest {
         model.put("planError", "trainingPlan.error.tooMany");
         model.put("planErrorArg", 6);
         assertThat(page("training/plan-days", model)).contains("Hai già 6 piani aperti").doesNotContain("{0}")
-                .containsPattern("<form id=\"plan-days\"[^>]*data-steps-fresh=\"true\"");
+                .as("le risposte tenute dal browser valgono solo su queste (steps.js)")
+                .containsPattern("<form id=\"plan-days\"[^>]*data-steps-version=\"a1\"");
         Map<String, Object> cards = days(fit(), BOTH, List.of());
         cards.put("successKey", "saved.plan.toAPlan");
         assertThat(TemplatePages.element(page("training/plan-days", cards), "class=\"alert alert-notice\"")).contains("role=\"status\"")

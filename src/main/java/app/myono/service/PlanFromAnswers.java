@@ -5,6 +5,8 @@ import app.myono.dto.AthleteEventView;
 import app.myono.dto.DisciplineMix;
 import app.myono.dto.GymBrief;
 import app.myono.dto.PlanAnswers;
+import app.myono.dto.PlanChange;
+import app.myono.dto.PlanWishes;
 import app.myono.dto.SportCardBrief;
 import app.myono.model.Experience;
 import app.myono.model.GymPlace;
@@ -17,13 +19,17 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * The plan that two answers ask for (28/12). The form of before asked the athlete the sessions of each sport, the kilometres,
@@ -50,34 +56,137 @@ public final class PlanFromAnswers {
      * @param mine  the sports of the profile
      * @param date  the date of the calendar in the answers, or null
      * @param place where the athlete trains, or null when they have not said
+     * @param runKm the kilometres a week of their last runs, or null
      */
     public static PlanBookService.Request requestOf(PlanAnswers answers, List<AthleteDiscipline> mine, AthleteEventView date,
-            GymPlace place, LocalDate today, PlanBookService.Choice choice) {
+            GymPlace place, BigDecimal runKm, LocalDate today, PlanBookService.Choice choice) {
         PlanReason reason = answers.reason();
         boolean race = reason == PlanReason.RACE;
         RaceGoal goal = goalOf(answers, date);
-        Set<DayOfWeek> days = answers.trainable();
-        int most = answers.change().total() == null ? days.size() : Math.min(days.size(), answers.change().total());
+        Trained trained = trainedFor(answers, mine, date);
+        PlanNoteReader.Read words = takenBy(answers, trained, goal);
+        PlanWishes wishes = words.wishes();
+        PlanChange change = words.change();
+        Set<DayOfWeek> days = change.total() != null && change.total() == 1 ? theOneDay(answers.trainable(), wishes) : answers.trainable();
+        int most = change.total() == null ? days.size() : Math.min(days.size(), change.total());
         Set<DayOfWeek> off = EnumSet.allOf(DayOfWeek.class);
         off.removeAll(days);
-        Trained trained = trainedFor(answers, mine, date);
         List<DisciplineMix.Part> share = trained.written() != null || goal != null ? List.of()
-                : WeekShare.of(trained.sports(), most, leanOf(answers), sport -> yearsOf(sport, mine), answers.change().times());
+                : shareOf(answers, trained, change, most, leanOf(answers, date), sport -> yearsOf(sport, mine));
         boolean mixed = share.size() > 1;
         int perWeek = trained.written() != null
-                ? Math.min(answers.change().times().getOrDefault(SportType.OTHER, OF_THEIR_SPORT), most)
+                ? Math.min(change.times().getOrDefault(SportType.OTHER, OF_THEIR_SPORT), most)
                 : goal != null ? WeekShare.most(List.of(SportType.RUNNING), most, sport -> yearsOf(sport, mine))
                 : share.stream().mapToInt(DisciplineMix.Part::times).sum();
-        boolean newRace = race && date == null;
-        Integer weeks = race ? null : answers.change().weeks() == null ? Integer.valueOf(WEEKS) : answers.change().weeks();
+        // A race of the calendar that is there no more keeps its id: the creation refuses it, with its own sentence.
+        boolean newRace = race && answers.eventId() == null;
+        Integer weeks = race ? null : change.weeks() == null ? Integer.valueOf(WEEKS) : change.weeks();
         return new PlanBookService.Request(Set.of(reason.purpose()), null,
                 goal != null || trained.written() != null ? null : share.get(0).sport(), trained.written(), weeks, null,
                 answers.eventId(), newRace ? raceNameOf(answers) : null, newRace ? raceDayOf(answers, today) : null, goal,
-                (short) perWeek, goal == null ? null : kmOf(mine), goal == null ? null : paceOf(mine),
-                answers.wishes().nextWeek(), off, choice, mixed ? new DisciplineMix(share) : DisciplineMix.NONE,
-                gymOf(answers, mine, share, place),
-                // A race block writes its hard runs phase by phase: the turn asked for is not kept there (20/12).
-                goal == null ? answers.wishes() : answers.wishes().withoutRuns(), false, false);
+                (short) perWeek, change.km() != null ? BigDecimal.valueOf(change.km()) : goal == null ? null : kmOf(mine, runKm),
+                goal == null ? null : paceOf(mine), wishes.nextWeek(), off, choice,
+                mixed ? new DisciplineMix(share) : DisciplineMix.NONE, gymOf(answers, change, mine, share, place), wishes,
+                false, false);
+    }
+
+    /**
+     * What of the athlete's words this plan can take; {@code left} says that something stayed out. One rule for the plan and
+     * for the ticks of the proposal, which said «2 volte a settimana» over a week that had not changed:
+     *
+     * <ul>
+     * <li>a race block counts its own sessions, phase by phase: it takes the days, how many in all and the kilometres;
+     * <li>a sport the app does not have, its days, its times and its weeks: the run and the gym beside it are the plan's;
+     * <li>a race ends on its day, so no plan towards one takes how many weeks; and the gym's words need the gym.
+     * </ul>
+     */
+    public static PlanNoteReader.Read takenBy(PlanNoteReader.Read read, Trained trained, RaceGoal goal, boolean race) {
+        boolean written = trained.written() != null;
+        boolean block = goal != null;
+        boolean gym = !block && !written && trained.sports().contains(SportType.STRENGTH);
+        boolean runs = !written && trained.sports().stream().anyMatch(one -> one == SportType.RUNNING || one == SportType.TRAIL);
+        PlanWishes rules = read.wishes();
+        Map<DayOfWeek, SportType> wanted = new EnumMap<>(DayOfWeek.class);
+        rules.sports().forEach((day, sport) -> {
+            if (trained.sports().contains(sport)) {
+                wanted.put(day, sport);
+            }
+        });
+        Map<DayOfWeek, Set<SportType>> never = new EnumMap<>(DayOfWeek.class);
+        rules.never().forEach((day, no) -> never.put(day, no.stream().filter(trained.sports()::contains).collect(Collectors.toSet())));
+        PlanWishes wishes = written ? new PlanWishes(rules.off(), Map.of(), Set.of(), false, rules.nextWeek())
+                : new PlanWishes(rules.off(), wanted, rules.easy(), rules.apart() && !block, rules.nextWeek(), never,
+                        block || !runs ? List.of() : rules.runs());
+        PlanChange asked = read.change();
+        Map<SportType, Integer> times = new EnumMap<>(SportType.class);
+        times.putAll(asked.times());
+        times.keySet().removeIf(sport -> block || !(written ? sport == SportType.OTHER : trained.sports().contains(sport)));
+        PlanChange change = new PlanChange(asked.on(), written ? null : asked.total(), times, gym ? asked.minutes() : null,
+                race ? null : asked.weeks(), gym ? asked.place() : null, gym && asked.gym(), runs ? asked.km() : null);
+        return new PlanNoteReader.Read(wishes, change, read.left() || !wishes.equals(rules) || !change.equals(asked),
+                read.errorKey());
+    }
+
+    /** The words of these answers that their plan takes: another race, or other sports, can have left some behind. */
+    public static PlanNoteReader.Read takenBy(PlanAnswers answers, Trained trained, RaceGoal goal) {
+        return takenBy(new PlanNoteReader.Read(answers.wishes(), answers.change(), false, null), trained, goal,
+                answers.reason() == PlanReason.RACE);
+    }
+
+    /** One workout a week, with more days to choose from: the day they named, then the end of the week, where there is time. */
+    private static Set<DayOfWeek> theOneDay(Set<DayOfWeek> days, PlanWishes wishes) {
+        return days.stream().max(Comparator.comparing((DayOfWeek day) -> wishes.sports().containsKey(day))
+                .thenComparing(Comparator.naturalOrder())).map(Set::of).orElse(Set.of());
+    }
+
+    /**
+     * The sessions of each sport. The athlete's own cards need their gym sessions: three cards alternate on two of them, and
+     * with one the creation refused the plan on a page that cannot change it.
+     */
+    private static List<DisciplineMix.Part> shareOf(PlanAnswers answers, Trained trained, PlanChange change, int most,
+            WeekShare.Lean lean, Function<SportType, Experience> years) {
+        List<DisciplineMix.Part> share = WeekShare.of(trained.sports(), most, lean, years, change.times());
+        int perSession = PlanBookService.MOST_CARDS_PER_GYM_DAY;
+        if (change.times().containsKey(SportType.STRENGTH) || answers.cards().size() <= perSession * gymTimes(share)
+                || gymTimes(share) == 0) {
+            return share;
+        }
+        Map<SportType, Integer> asked = new EnumMap<>(SportType.class);
+        asked.putAll(change.times());
+        asked.put(SportType.STRENGTH, (answers.cards().size() + perSession - 1) / perSession);
+        return WeekShare.of(trained.sports(), most, lean, years, asked);
+    }
+
+    private static int gymTimes(List<DisciplineMix.Part> share) {
+        return share.stream().filter(part -> part.sport() == SportType.STRENGTH).mapToInt(DisciplineMix.Part::times).sum();
+    }
+
+    /**
+     * The words the plan took, with the numbers the plan has: five runs in three days are three, and the proposal said «5
+     * volte a settimana» over them. A sport that has no session left has no number to say.
+     */
+    public static PlanChange asWritten(PlanChange asked, PlanBookService.Request plan) {
+        Map<SportType, Integer> each = new EnumMap<>(SportType.class);
+        asked.times().keySet().forEach(sport -> {
+            int times = timesOf(sport, plan);
+            if (times > 0) {
+                each.put(sport, times);
+            }
+        });
+        return asked.withSessions(asked.total() == null ? null : Integer.valueOf(plan.daysPerWeek()), each);
+    }
+
+    /** The sports of the plan with no session in its week: the days are too few for them, and the proposal says so. */
+    public static List<SportType> leftOut(Trained trained, PlanBookService.Request plan) {
+        return plan.goal() != null || trained.written() != null ? List.of()
+                : trained.sports().stream().filter(sport -> timesOf(sport, plan) == 0).toList();
+    }
+
+    private static int timesOf(SportType sport, PlanBookService.Request plan) {
+        if (plan.mix().isMixed()) {
+            return plan.mix().parts().stream().filter(part -> part.sport() == sport).mapToInt(DisciplineMix.Part::times).sum();
+        }
+        return sport == (plan.sportName() != null ? SportType.OTHER : plan.discipline()) ? plan.daysPerWeek() : 0;
     }
 
     /** The runs a race block is written for when nobody says how many: its week, for {@link PlanWriter#kmIfUnsaid}. */
@@ -85,12 +194,16 @@ public final class PlanFromAnswers {
 
     /**
      * What a race block starts from, which it does not read from the profile by itself: the kilometres of the athlete's week,
-     * or the ones of their years of practice.
+     * or the ones of their years of practice - and of their last runs when they are more, which a phone connected yesterday
+     * can only tell in part. The proposal says the number, and the words change it.
      */
-    private static BigDecimal kmOf(List<AthleteDiscipline> mine) {
+    private static BigDecimal kmOf(List<AthleteDiscipline> mine, BigDecimal ran) {
         return mine.stream().filter(row -> row.sport() == SportType.RUNNING && row.weeklyKm() != null && row.weeklyKm().signum() > 0)
                 .map(AthleteDiscipline::weeklyKm).findFirst()
-                .orElseGet(() -> PlanWriter.kmIfUnsaid(yearsOf(SportType.RUNNING, mine), RUNS_TOWARDS_A_RACE));
+                .orElseGet(() -> {
+                    BigDecimal unsaid = PlanWriter.kmIfUnsaid(yearsOf(SportType.RUNNING, mine), RUNS_TOWARDS_A_RACE);
+                    return ran == null ? unsaid : unsaid.max(ran);
+                });
     }
 
     private static Short paceOf(List<AthleteDiscipline> mine) {
@@ -125,12 +238,11 @@ public final class PlanFromAnswers {
         if (goal != null) {
             return new Trained(sportsOf(goal), null);
         }
-        SportType own = date != null ? date.sport()
-                : answers.race() == PlanRace.OTHER ? SportCardBrief.ours(answers.raceName()).map(SportCardBrief.Ours::sport).orElse(null)
-                : null;
+        SportType own = ownSport(answers, date);
         if (own != null && SportType.declarable().contains(own) && own != SportType.RUNNING) {
             return new Trained(List.of(own), null);
         }
+        boolean running = runs(answers, date);
         List<SportType> chosen = answers.sports().isEmpty()
                 ? mine.stream().map(AthleteDiscipline::sport).toList() : answers.sports();
         if (chosen.contains(SportType.OTHER)) {
@@ -139,7 +251,8 @@ public final class PlanFromAnswers {
                     : answers.sportName();
             SportType ours = SportCardBrief.ours(written).map(SportCardBrief.Ours::sport)
                     .filter(SportType.declarable()::contains).orElse(null);
-            if (ours == null && written != null && !written.isBlank()) {
+            // Not for a race that is run: a 10 km was prepared with football, and without a run.
+            if (!running && ours == null && written != null && !written.isBlank()) {
                 // Its plan already runs and lifts on the other days: the other sports ticked beside it are in there.
                 return new Trained(List.of(), written);
             }
@@ -153,12 +266,9 @@ public final class PlanFromAnswers {
         LinkedHashSet<SportType> sports = new LinkedHashSet<>(chosen);
         sports.retainAll(SportType.declarable());
         // A 5 or a 10 km is run, whatever the profile says; so is a race written by hand that is a running race.
-        if (answers.race() != null && answers.race().distance() != null || own == SportType.RUNNING) {
-            LinkedHashSet<SportType> running = new LinkedHashSet<>(List.of(SportType.RUNNING));
-            if (sports.contains(SportType.STRENGTH)) {
-                running.add(SportType.STRENGTH);
-            }
-            return new Trained(List.copyOf(running), null);
+        if (running) {
+            return new Trained(sports.contains(SportType.STRENGTH) ? List.of(SportType.RUNNING, SportType.STRENGTH)
+                    : List.of(SportType.RUNNING), null);
         }
         if (sports.size() > 1) {
             if (sports.contains(SportType.OCR)) {
@@ -171,6 +281,37 @@ public final class PlanFromAnswers {
         return new Trained(sports.isEmpty() ? List.of(SportType.STRENGTH) : List.copyOf(sports), null);
     }
 
+    /** Whether the plan leads to a race that is run and has no block of its own: a 5 or a 10 km, or one the date or its name says. */
+    private static boolean runs(PlanAnswers answers, AthleteEventView date) {
+        if (answers.reason() != PlanReason.RACE || goalOf(answers, date) != null) {
+            return false;
+        }
+        return ownSport(answers, date) == SportType.RUNNING
+                || date == null && answers.race() != null && answers.race().distance() != null;
+    }
+
+    /**
+     * The sports «Cambia» offers for this plan: all of ours, only running and the gym towards a race that is run, none where the
+     * race has its own - they could be ticked, with the athlete's cards, and nothing of it reached the plan.
+     */
+    public static List<SportType> choicesFor(PlanAnswers answers, AthleteEventView date) {
+        if (goalOf(answers, date) != null) {
+            return List.of();
+        }
+        if (runs(answers, date)) {
+            return List.of(SportType.RUNNING, SportType.STRENGTH);
+        }
+        SportType own = ownSport(answers, date);
+        return own != null && SportType.declarable().contains(own) ? List.of() : SportType.declarable();
+    }
+
+    /** The sport of the race itself: the one of the date, or of the name written by hand; null for none of ours. */
+    private static SportType ownSport(PlanAnswers answers, AthleteEventView date) {
+        return date != null ? date.sport()
+                : answers.race() == PlanRace.OTHER ? SportCardBrief.ours(answers.raceName()).map(SportCardBrief.Ours::sport).orElse(null)
+                : null;
+    }
+
     /** What the block of a race trains: it runs and lifts, and Hyrox has its stations. */
     public static List<SportType> sportsOf(RaceGoal goal) {
         return goal == RaceGoal.HYROX ? List.of(SportType.RUNNING, SportType.STRENGTH, SportType.HYROX)
@@ -178,14 +319,18 @@ public final class PlanFromAnswers {
     }
 
     /** Whole words of a race's name: an ultramarathon or a half ironman is not one of these two. */
-    private static final Pattern HALF = Pattern.compile("\\b(mezza|mezzamaratona|half[ -]marathon)\\b");
-    private static final Pattern MARATHON = Pattern.compile("\\b(maratona|marathon)\\b");
+    private static final Pattern HALF = Pattern.compile(
+            "\\b(mezza|mezzamaratona|maratonina|half[ -]marathon|21[.,]097|21 ?km?)\\b");
+    private static final Pattern MARATHON = Pattern.compile("\\b(maratona|marathon|42[.,]195|42 ?km?)\\b");
+    /** «Rome Half»: only where the sport says that it is run, or a half ironman would be one. */
+    private static final Pattern HALF_RUN = Pattern.compile("\\bhalf\\b(?! ?-?ironman)");
 
     /** The race with a block of its own these answers lead to, or null: that block has its own sports and its own weeks. */
     public static RaceGoal goalOf(PlanAnswers answers, AthleteEventView date) {
         return answers.reason() != PlanReason.RACE ? null : date != null ? goalOf(date.title(), date.sport())
                 : answers.race() == null ? null
-                : answers.race() == PlanRace.OTHER ? goalOf(answers.raceName(), null) : answers.race().goal();
+                : answers.race() == PlanRace.OTHER ? goalOf(answers.raceName(), ownSport(answers, null))
+                : answers.race().goal();
     }
 
     /** The race the generator counts back from, by its sport or by its name; null for any other. */
@@ -197,16 +342,17 @@ public final class PlanFromAnswers {
         if (sport != null && sport != SportType.RUNNING) {
             return null;
         }
-        return HALF.matcher(name).find() ? RaceGoal.HALF_MARATHON : MARATHON.matcher(name).find() ? RaceGoal.MARATHON : null;
+        return HALF.matcher(name).find() || sport == SportType.RUNNING && HALF_RUN.matcher(name).find() ? RaceGoal.HALF_MARATHON
+                : MARATHON.matcher(name).find() ? RaceGoal.MARATHON : null;
     }
 
     private static String raceNameOf(PlanAnswers answers) {
         return answers.race() == PlanRace.OTHER ? answers.raceName() : answers.race().distance();
     }
 
-    private static WeekShare.Lean leanOf(PlanAnswers answers) {
+    private static WeekShare.Lean leanOf(PlanAnswers answers, AthleteEventView date) {
         return answers.reason() == PlanReason.STRONGER ? WeekShare.Lean.GYM
-                : answers.race() != null && answers.race().distance() != null ? WeekShare.Lean.RUN : WeekShare.Lean.EVEN;
+                : runs(answers, date) ? WeekShare.Lean.RUN : WeekShare.Lean.EVEN;
     }
 
     /**
@@ -224,14 +370,14 @@ public final class PlanFromAnswers {
     }
 
     /** The athlete's cards, and what Myono's ones are asked: the reason, the level's minutes, the profile's place, the words. */
-    private static PlanBookService.Gym gymOf(PlanAnswers answers, List<AthleteDiscipline> mine, List<DisciplineMix.Part> share,
-            GymPlace place) {
-        int times = share.stream().filter(part -> part.sport() == SportType.STRENGTH).mapToInt(DisciplineMix.Part::times).sum();
+    private static PlanBookService.Gym gymOf(PlanAnswers answers, PlanChange change, List<AthleteDiscipline> mine,
+            List<DisciplineMix.Part> share, GymPlace place) {
+        int times = gymTimes(share);
         Experience years = yearsOf(SportType.STRENGTH, mine);
-        int minutes = answers.change().minutes() != null ? answers.change().minutes()
+        int minutes = change.minutes() != null ? change.minutes()
                 : years != null && years.isNew() ? STARTING_MINUTES : GymBrief.DEFAULT_MINUTES;
         GymBrief asked = new GymBrief(Math.max(1, times), false, null, minutes, answers.reason().gymFocus(),
-                answers.change().place() != null ? answers.change().place() : place,
+                change.place() != null ? change.place() : place,
                 answers.gymWords(), true);
         return new PlanBookService.Gym(times > 0 ? answers.cards() : List.of(), null, asked);
     }

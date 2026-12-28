@@ -64,6 +64,8 @@ class NewPlanForTests {
     final PlanFeatures features = mock(PlanFeatures.class);
     final AthleteEventService events = mock(AthleteEventService.class);
     final UserService users = mock(UserService.class);
+    /** The kilometres of the last weeks: none until a test says so. */
+    final app.myono.service.RecentRuns runs = mock(app.myono.service.RecentRuns.class);
     final Welcome welcome = mock(Welcome.class);
     final CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
     final CurrentAthlete athlete = mock(CurrentAthlete.class);
@@ -88,7 +90,7 @@ class NewPlanForTests {
         when(events.between(any(), any(), any())).thenReturn(List.of());
         trains(SportType.RUNNING, SportType.STRENGTH);
         answers(new PlanBookService.Outcome(PLAN, null, null, 16, 0, 0));
-        pending = new PendingPlans(new PlanCardDrafts(queued::add), reviewer, gymBuilder, programme, users, events);
+        pending = new PendingPlans(new PlanCardDrafts(queued::add), reviewer, gymBuilder, programme, users, events, runs);
         questions = new NewPlanController(book, proposals, pending, features, events, users, mock(FeatureUses.class),
                 currentUser, athlete, limiter, eventsPerHour);
         proposal = new PlanProposalController(book, proposals, pending, reader, gymBuilder, welcome, currentUser, athlete);

@@ -91,6 +91,10 @@ class TheProposalIsTheWeekTest {
         model.put("changeLeft", false);
         model.put("daysUsed", 3);
         model.put("daysGiven", 3);
+        model.put("canChange", true);
+        model.put("sessionsAWeek", (short) 3);
+        model.put("leftOut", List.of());
+        model.put("fewerThanAsked", false);
         model.put("backTo", "/piani/nuovo/giorni");
         model.put("backExact", true);
         return model;
@@ -257,6 +261,26 @@ class TheProposalIsTheWeekTest {
                 .contains(">Corsa: una volta a settimana<").contains(">3 allenamenti a settimana<").doesNotContain("null");
         assertThat(page.indexOf("plan-understood-list")).isLessThan(page.indexOf("typical-week"));
         assertThat(page()).as("senza parole niente").doesNotContain("plan-understood-list");
+    }
+
+    /** The review of 28/12: three runs asked in three days took the gym out of the week, and the page did not say it. */
+    @Test
+    @DisplayName("sotto la settimana, quello che non ci sta e da dove si parte; un piano unito a quello aperto non ha «Cambia qualcosa»")
+    void whatHasNoRoomIsSaid() {
+        Map<String, Object> model = model(proposal(36, 0, PlanProposals.Beside.NONE, List.of()));
+        model.put("leftOut", List.of("sport.strength", "sport.crossfit"));
+        model.put("startKm", new java.math.BigDecimal("20"));
+        assertThat(TemplatePages.element(page(model), "class=\"typical-said\""))
+                .contains("Con 3 allenamenti a settimana resta fuori: Palestra, CrossFit.")
+                .contains("Parto da 20 km di corsa a settimana.").doesNotContain("Ne hai chiesti di più");
+        model.put("sessionsAWeek", (short) 1);
+        model.put("leftOut", List.of("sport.running"));
+        model.put("fewerThanAsked", true);
+        model.put("canChange", false);
+        String page = page(model);
+        assertThat(page).contains("Con un allenamento a settimana resta fuori: Corsa.").contains("Ne hai chiesti di più: con i giorni che hai")
+                .doesNotContain("class=\"plan-change\"");
+        assertThat(TemplatePages.element(page(), "class=\"typical-said\"")).doesNotContain("resta fuori").doesNotContain("Parto da");
     }
 
     /** What was asked and could not be read stays in its box, with why (16/12: «alterna soglia e ripetute» dropped in silence). */

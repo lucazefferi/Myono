@@ -61,6 +61,10 @@ public class PlanNoteReader {
     /** What a plan can last when the athlete says it, in weeks. */
     private static final int FEWEST_WEEKS = 2;
 
+    /** The kilometres of a week an athlete can say: beyond, it is a number read wrong. */
+    private static final int FEWEST_KM = 3;
+    private static final int MOST_KM = 150;
+
     private final CoachClient coach;
     private final AiBudgetGuard budget;
     private final ObjectMapper json;
@@ -205,7 +209,7 @@ public class PlanNoteReader {
 
                 ANSWER WITH JSON AND NOTHING ELSE. No prose, no code fences. Every key, and only these:
 
-                {"off":["monday"],"on":["saturday"],"sports":[{"day":"sunday","sport":"running"}],"never":[{"day":"saturday","sport":"strength"}],"easy":["thursday"],"apart":false,"nextWeek":false{runs},"total":null,"times":[{"sport":"running","times":3}],"minutes":null,"weeks":null,"place":null,"gym":false,"left":false}
+                {"off":["monday"],"on":["saturday"],"sports":[{"day":"sunday","sport":"running"}],"never":[{"day":"saturday","sport":"strength"}],"easy":["thursday"],"apart":false,"nextWeek":false{runs},"total":null,"times":[{"sport":"running","times":3}],"minutes":null,"weeks":null,"km":null,"place":null,"gym":false,"left":false}
 
                 - "off": the weekdays they say they never train. "I can't on Mondays" is monday. Taking a day out of the
                   plan ("togli il giovedì") is that day here.
@@ -242,6 +246,8 @@ public class PlanNoteReader {
               "un allenamento in meno" is what THE PLAN NOW has, less one.
             - "times": how many sessions a week of one of THE PLAN'S DISCIPLINES, as the final number. "Più corsa", "una
               corsa in più" is what THE PLAN NOW has, plus one; "solo due palestre" is strength with 2.
+              A count is from 1 to 5: taking a discipline out of the plan ("togli la palestra") is "left".
+            - "km": how many kilometres they say they run in a week now, or null. "Corro già 40 km a settimana" is 40.
             - "minutes": how long a gym session should last, one of 30, 45, 60, 75, 90, or null. "Più corte" is the step
               below what THE PLAN NOW has.
             - "weeks": how many weeks the plan should last, or null. "Due mesi" is 8.
@@ -273,7 +279,37 @@ public class PlanNoteReader {
             return Read.problem("trainingPlan.note.unread");
         }
         PlanWishes wishes = wishes(root, sports);
-        return new Read(wishes, change(root, sports, wishes), root.path("left").asBoolean(false), null);
+        PlanChange change = change(root, sports, wishes);
+        return new Read(wishes, change, root.path("left").asBoolean(false) || refused(root, sports, change), null);
+    }
+
+    /**
+     * Something asked that no list holds: a sport the plan does not have, six runs, a plan of sixty weeks. It is thrown away as
+     * ever, and the page says that a part was left: «togli la palestra e corri quattro volte» became four runs beside the same
+     * gym, without a word.
+     */
+    private static boolean refused(JsonNode root, List<SportType> sports, PlanChange change) {
+        for (JsonNode entry : root.path("times")) {
+            SportType sport = sport(entry.path("sport").asString(""), sports);
+            if (sport == null || !Integer.valueOf(entry.path("times").asInt(0)).equals(change.times().get(sport))) {
+                return true;
+            }
+        }
+        for (String list : List.of("sports", "never")) {
+            for (JsonNode entry : root.path(list)) {
+                if (day(entry.path("day").asString("")) == null || sport(entry.path("sport").asString(""), sports) == null) {
+                    return true;
+                }
+            }
+        }
+        return said(root, "total") && change.total() == null || said(root, "minutes") && change.minutes() == null
+                || said(root, "weeks") && change.weeks() == null || said(root, "km") && change.km() == null
+                || !root.path("place").asString("").isBlank() && change.place() == null;
+    }
+
+    /** A number that is there; zero is a way to say none. */
+    private static boolean said(JsonNode root, String key) {
+        return root.path(key).asInt(0) != 0;
     }
 
     private static PlanWishes wishes(JsonNode root, List<SportType> sports) {
@@ -327,7 +363,8 @@ public class PlanNoteReader {
         return new PlanChange(on, within(root.path("total").asInt(0), 1, GymBrief.MOST_DAYS), times,
                 GymBrief.MINUTES.contains(minutes) ? minutes : null,
                 within(root.path("weeks").asInt(0), FEWEST_WEEKS, PlanBookService.MOST_WEEKS),
-                place(root.path("place").asString("")), root.path("gym").asBoolean(false));
+                place(root.path("place").asString("")), root.path("gym").asBoolean(false),
+                within(root.path("km").asInt(0), FEWEST_KM, MOST_KM));
     }
 
     private static Integer within(int number, int least, int most) {

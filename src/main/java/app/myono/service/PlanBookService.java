@@ -327,6 +327,11 @@ public class PlanBookService {
             return planId != null;
         }
 
+        /** Created with nothing in it, and nothing on those days either: no day of the plan comes before its race. */
+        public boolean empty() {
+            return created() && written == 0 && dropped == 0 && counted == 0;
+        }
+
         public boolean asks() {
             return conflict != null;
         }

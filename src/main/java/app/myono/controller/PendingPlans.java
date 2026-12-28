@@ -1,11 +1,13 @@
 package app.myono.controller;
 
 import app.myono.dto.AthleteEventView;
+import app.myono.dto.AthleteNow;
 import app.myono.dto.GymCard;
 import app.myono.dto.GymDraft;
 import app.myono.dto.PlanAnswers;
 import app.myono.dto.PlanReview;
 import app.myono.model.BesideChoice;
+import app.myono.model.RaceGoal;
 import app.myono.service.AthleteEventService;
 import app.myono.service.GymBuilder;
 import app.myono.service.PlanBookService;
@@ -14,6 +16,7 @@ import app.myono.service.PlanFromAnswers;
 import app.myono.service.PlanReviewer;
 import app.myono.service.ProgrammeService;
 import app.myono.service.ProposalJobs;
+import app.myono.service.RecentRuns;
 import app.myono.service.UserService;
 import jakarta.servlet.http.HttpSession;
 import java.io.Serializable;
@@ -40,15 +43,17 @@ class PendingPlans {
     private final ProgrammeService programme;
     private final UserService users;
     private final AthleteEventService events;
+    private final RecentRuns runs;
 
     PendingPlans(PlanCardDrafts drafts, PlanReviewer reviewer, GymBuilder gymBuilder, ProgrammeService programme,
-            UserService users, AthleteEventService events) {
+            UserService users, AthleteEventService events, RecentRuns runs) {
         this.drafts = drafts;
         this.reviewer = reviewer;
         this.gymBuilder = gymBuilder;
         this.programme = programme;
         this.users = users;
         this.events = events;
+        this.runs = runs;
     }
 
     /**
@@ -102,14 +107,29 @@ class PendingPlans {
      * @param before the request it takes the place of, for the choices given on the way (a second race plan, the days with other
      *               workouts), or null
      */
-    PlanBookService.Request requestOf(PlanAnswers answers, LocalDate today, PlanBookService.Choice choice,
+    PlanBookService.Request requestOf(PlanAnswers answers, AthleteNow now, PlanBookService.Choice choice,
             PlanBookService.Request before) {
         UUID userId = answers.userId();
-        PlanBookService.Request asked = PlanFromAnswers.requestOf(answers, users.getDisciplines(userId),
-                dateOf(answers, today).orElse(null), users.trainingPlaceOf(userId), today,
-                before == null ? choice : before.choice());
+        AthleteEventView date = dateOf(answers, now.today()).orElse(null);
+        PlanBookService.Request asked = PlanFromAnswers.requestOf(answers, users.getDisciplines(userId), date,
+                users.trainingPlaceOf(userId), PlanFromAnswers.goalOf(answers, date) == null ? null : runs.weeklyKm(userId, now),
+                now.today(), before == null ? choice : before.choice());
         return before == null || !before.besideOthers() ? asked
                 : asked.beside(BesideChoice.of(true, before.hardBesideOk()));
+    }
+
+    /**
+     * What a proposal trains and which race block it has: what its words can change ({@link PlanFromAnswers#takenBy}).
+     *
+     * @param goal the race with a block of its own, or null
+     */
+    record Trains(PlanFromAnswers.Trained trained, RaceGoal goal) {
+    }
+
+    Trains trains(PlanAnswers answers, LocalDate today) {
+        AthleteEventView date = dateOf(answers, today).orElse(null);
+        return new Trains(PlanFromAnswers.trainedFor(answers, users.getDisciplines(answers.userId()), date),
+                PlanFromAnswers.goalOf(answers, date));
     }
 
     /** The pending plan of this athlete: one left in the session by another account is nobody's. */

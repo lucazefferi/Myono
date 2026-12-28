@@ -20,13 +20,14 @@ import java.util.Set;
  * @param weeks   how many weeks the plan has, or null
  * @param place   where they lift, or null
  * @param gym     whether the words ask something of the gym sessions: only then Myono writes the cards again with them
+ * @param km      the kilometres they run in a week now, or null: what a plan that runs starts from
  */
 public record PlanChange(Set<DayOfWeek> on, Integer total, Map<SportType, Integer> times, Integer minutes, Integer weeks,
-        GymPlace place, boolean gym) implements Serializable {
+        GymPlace place, boolean gym, Integer km) implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
-    public static final PlanChange NONE = new PlanChange(null, null, null, null, null, null, false);
+    public static final PlanChange NONE = new PlanChange(null, null, null, null, null, null, false, null);
 
     public PlanChange {
         on = on == null || on.isEmpty() ? Set.of() : Set.copyOf(EnumSet.copyOf(on));
@@ -34,7 +35,8 @@ public record PlanChange(Set<DayOfWeek> on, Integer total, Map<SportType, Intege
     }
 
     public boolean isEmpty() {
-        return on.isEmpty() && total == null && times.isEmpty() && minutes == null && weeks == null && place == null && !gym;
+        return on.isEmpty() && total == null && times.isEmpty() && minutes == null && weeks == null && place == null && !gym
+                && km == null;
     }
 
     /** What was asked before, and then this: where they disagree the last word wins. {@code off} is what it took back. */
@@ -48,11 +50,41 @@ public record PlanChange(Set<DayOfWeek> on, Integer total, Map<SportType, Intege
         all.putAll(later.times);
         return new PlanChange(days, later.total != null ? later.total : total, all,
                 later.minutes != null ? later.minutes : minutes, later.weeks != null ? later.weeks : weeks,
-                later.place != null ? later.place : place, gym || later.gym);
+                later.place != null ? later.place : place, gym || later.gym, later.km != null ? later.km : km);
+    }
+
+    /**
+     * Where the sessions asked one sport at a time do not fit together, the ones just said stay and the ones of before give
+     * way: «corri tre volte» and then «due palestre», in three days, is two gyms and a run.
+     *
+     * @param later what was just said, already in here
+     * @param days  the days there are
+     */
+    public PlanChange favouring(PlanChange later, int days) {
+        int most = total == null ? days : Math.min(days, total);
+        if (sessions(times) <= most || later.times.isEmpty() && later.total == null) {
+            return this;
+        }
+        return new PlanChange(on, later.total == null && total != null && sessions(later.times) > total ? null : total,
+                later.times, minutes, weeks, place, gym, km);
+    }
+
+    private static int sessions(Map<SportType, Integer> times) {
+        return times.values().stream().mapToInt(Integer::intValue).sum();
+    }
+
+    /** The same with other numbers for its sessions: what the plan has of the ones asked for. */
+    public PlanChange withSessions(Integer inAll, Map<SportType, Integer> each) {
+        return new PlanChange(on, inAll, each, minutes, weeks, place, gym, km);
+    }
+
+    /** The same without the days added: their page has them among the ticked ones now. */
+    public PlanChange withoutOn() {
+        return new PlanChange(null, total, times, minutes, weeks, place, gym, km);
     }
 
     /** The same without the days and how many: they were chosen again on their page, and those are the ones that count. */
     public PlanChange withoutDays() {
-        return new PlanChange(null, null, times, minutes, weeks, place, gym);
+        return new PlanChange(null, null, null, minutes, weeks, place, gym, km);
     }
 }

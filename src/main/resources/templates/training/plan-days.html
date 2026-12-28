@@ -26,7 +26,7 @@
             <div class="alert alert-notice" role="status" data-arrive-here th:if="${successKey}" th:text="#{${successKey}}">Cards created.</div>
 
             <form id="plan-days" th:action="@{/piani/nuovo/giorni}" method="post" data-send-once data-steps-keep data-steps-ends=""
-                  data-waiting="plan-days-wait" th:attr="data-steps-fresh=${planError != null} ? 'true' : null">
+                  data-waiting="plan-days-wait" th:attr="data-steps-version=${version}">
                 <fieldset class="day-keys">
                     <legend class="sr-only" th:text="#{plan.days.heading}">Which days can you?</legend>
                     <label class="day-key" th:each="day : ${weekdays}">
@@ -39,7 +39,7 @@
                         th:attr="data-days=${n}, hidden=${n != chosenDays.size()} ? 'hidden' : null"
                         th:text="#{plan.days.said(${n})}">Four days a week</span></p>
 
-                <!--/* What the plan trains, in one line. A race with a block of its own has its sports: nothing to change. */-->
+                <!--/* What the plan trains, in one line. A race with a block of its own, or a sport, has those: nothing to change. */-->
                 <p class="day-with"
                    th:with="said=${#strings.listJoin(#messages.listMsg(trainedKeys), #messages.msg('plan.days.and'))}">
                     <span data-sports-said th:attr="data-and=#{plan.days.and}, data-mine=${trained.written() ?: said}"
@@ -73,7 +73,7 @@
                                     <span class="plan-tile-check" aria-hidden="true"></span>
                                 </label>
                             </div>
-                            <div class="plan-tile-cell">
+                            <div class="plan-tile-cell" th:if="${canWriteSport}">
                                 <label class="plan-tile" data-sport="other">
                                     <input type="checkbox" name="sport" value="OTHER" th:checked="${trained.written() != null}">
                                     <span class="plan-tile-name" th:text="#{sport.other}">Other</span>
@@ -81,7 +81,7 @@
                                 </label>
                             </div>
                         </div>
-                        <label class="plan-other-name"><span th:text="#{plan.days.sports.name}">What is it called?</span>
+                        <label class="plan-other-name" th:if="${canWriteSport}"><span th:text="#{plan.days.sports.name}">What is it called?</span>
                             <input type="text" name="altro" th:value="${trained.written()}" autocomplete="off"
                                    th:maxlength="${T(app.myono.dto.TextLimits).TRAINING_PLAN_SPORT}"></label>
                         <button class="btn btn-primary btn-block" type="button" data-sheet-close th:text="#{plan.days.done}">Done</button>

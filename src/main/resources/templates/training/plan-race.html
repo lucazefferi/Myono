@@ -30,7 +30,7 @@
             </form>
 
             <form th:action="@{/piani/nuovo/gara}" method="post" data-send-once data-steps-keep data-steps-ends=""
-                  th:attr="data-steps-fresh=${planError != null} ? 'true' : null">
+                  th:attr="data-steps-version=${version}">
                 <fieldset class="programme-kinds">
                     <legend class="sr-only" th:text="#{plan.race.heading}">Which race?</legend>
                     <label class="programme-pill" th:each="race : ${raceChoices}">
@@ -46,11 +46,11 @@
                     <legend class="step-ask" th:text="#{plan.race.when}">How far off?</legend>
                     <label class="programme-pill" th:each="many : ${months}">
                         <input type="radio" name="fra" th:value="${many}"
-                               th:checked="${answers.raceOn() == null and many == answers.months()}">
+                               th:checked="${answers.raceOn() == null and planError != 'plan.race.error.day' and many == answers.months()}">
                         <span th:text="#{plan.race.months(${many})}">2 months</span>
                     </label>
                     <label class="programme-pill race-on-a-day">
-                        <input type="radio" name="fra" value="giorno" th:checked="${answers.raceOn() != null}">
+                        <input type="radio" name="fra" value="giorno" th:checked="${answers.raceOn() != null or planError == 'plan.race.error.day'}">
                         <span th:text="#{plan.race.day}">I know the day</span>
                     </label>
                 </fieldset>

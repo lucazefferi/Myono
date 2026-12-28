@@ -79,3 +79,11 @@ test('a form sent is over when another page arrives, and goes on when its own pa
   assert.equal(refused.length, 3);
   assert.equal(steps.arrive(refused, '/plans/42', NOW).length, 3, 'and after a refusal they are not over any more');
 });
+
+test('answers kept over a page the server has written again since are not given back', () => {
+  const kept = steps.put([], '/piani/nuovo/giorni', { giorni: ['MONDAY'] }, 1, NOW, 'a1');
+  assert.deepEqual(steps.find(kept, '/piani/nuovo/giorni', NOW, 'a1').values, { giorni: ['MONDAY'] });
+  assert.equal(steps.find(kept, '/piani/nuovo/giorni', NOW, 'b2'), null, 'a day added under the proposal is in the page, not in here');
+  const plain = steps.put([], '/welcome/body', { name: ['Davide'] }, 1, NOW, null);
+  assert.ok(steps.find(plain, '/welcome/body', NOW, undefined), 'a form without a version has only its answers');
+});

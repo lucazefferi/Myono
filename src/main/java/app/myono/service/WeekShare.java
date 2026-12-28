@@ -73,10 +73,10 @@ public final class WeekShare {
         return Math.min(days, starting ? MOST_STARTING : MOST);
     }
 
-    /** Running, the gym, then the others as the athlete chose them; the gym first for who wants strength, or has one day. */
+    /** Running, the gym, then the others as the athlete chose them; the gym first for who wants strength, or has one day and no race. */
     private static List<SportType> inOrder(List<SportType> sports, int days, Lean lean) {
         List<SportType> order = new ArrayList<>(sports);
-        boolean gymFirst = lean == Lean.GYM || days <= 1;
+        boolean gymFirst = lean == Lean.GYM || days <= 1 && lean != Lean.RUN;
         order.sort(Comparator.comparingInt(sport -> runs(sport) ? 1 : sport == SportType.STRENGTH ? gymFirst ? 0 : 2 : 3));
         return order;
     }

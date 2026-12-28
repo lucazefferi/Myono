@@ -88,15 +88,22 @@
                           th:text="#{plan.week.race(${planRace.title()}, ${planRace.dayInWords(#locale)})}">Until Rome Half, Sunday 28 March.</th:block>
                 <th:block th:if="${planRace == null and many > 0}"
                           th:text="#{plan.week.length(${many})}">12 weeks, a little more each time.</th:block>
+                <th:block th:if="${startKm != null}"
+                          th:text="#{plan.week.startKm(${startKm})}">I start from 20 km of running a week.</th:block>
+                <th:block th:unless="${leftOut.isEmpty()}"
+                          th:text="#{plan.week.leftOut(${sessionsAWeek}, ${#strings.listJoin(#messages.listMsg(leftOut), ', ')})}">With 3
+                    workouts a week there is no room for: Gym.</th:block>
+                <th:block th:if="${fewerThanAsked}"
+                          th:text="#{plan.week.fewer}">You asked for more: this is what your days and the rest leave room for.</th:block>
                 <th:block th:if="${daysUsed > 0 and daysUsed < daysGiven}"
                           th:text="#{plan.week.daysUsed(${daysUsed}, ${daysGiven})}">I use 3 of your 5 days: the others are for
                     recovering.</th:block>
             </p>
 
             <form class="plan-change" id="cambia" th:action="@{/piani/proposta/cambia}" method="post" data-send-once
-                  data-waiting="plan-change-wait">
+                  data-waiting="plan-change-wait" th:if="${canChange}">
                 <p class="alert alert-notice" role="status" data-arrive-here th:if="${changeError != null}"
-                   th:text="#{${changeError}}">I did not understand what to change.</p>
+                   th:text="${changeErrorArg != null} ? #{${changeError}(${changeErrorArg})} : #{${changeError}}">I did not understand what to change.</p>
                 <p class="alert alert-notice" role="status" data-arrive-here th:if="${changeError == null and changeLeft}"
                    th:text="#{plan.change.left}">Part of it cannot be changed from here.</p>
                 <label class="sr-only" for="plan-change-words" th:text="#{plan.change.label}">Change something: write it or say it</label>

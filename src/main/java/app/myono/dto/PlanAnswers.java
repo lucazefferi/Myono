@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.TreeSet;
 import java.util.Set;
 import java.util.UUID;
@@ -54,11 +55,16 @@ public record PlanAnswers(UUID userId, PlanReason reason, PlanRace race, String 
         return new PlanAnswers(userId, null, null, null, null, null, null, null, null, null, null, null, null, null);
     }
 
-    /** The first answer: a plan that is not for a race has no race left from before. */
+    /**
+     * The first answer: a plan that is not for a race has no race left from before. Another reason is another plan: what was
+     * asked under the proposal of the one before does not follow, except the days, which are the athlete's.
+     */
     public PlanAnswers because(PlanReason why) {
         boolean race = why == PlanReason.RACE;
+        boolean same = why == reason;
         return new PlanAnswers(userId, why, race ? this.race : null, race ? raceName : null, race ? months : null,
-                race ? raceOn : null, null, days, sports, sportName, cards, gymWords, wishes, change);
+                race ? raceOn : null, null, same ? days : List.copyOf(trainable()), sports, sportName, cards,
+                same ? gymWords : null, same ? wishes : null, same ? change : null);
     }
 
     /** A race that is not in the calendar yet: its day, or in how many months. */
@@ -73,19 +79,29 @@ public record PlanAnswers(UUID userId, PlanReason reason, PlanRace race, String 
                 change);
     }
 
-    /** The second answer, with what can be changed on its page: the days ticked there are all the days there are. */
+    /**
+     * The second answer, with what can be changed on its page: the days ticked there are all the days there are. How many
+     * sessions were asked for stays only when the page is sent as it was found.
+     */
     public PlanAnswers on(List<DayOfWeek> chosen, List<SportType> trained, String written, List<UUID> mine) {
+        boolean asFound = Set.copyOf(chosen).equals(trainable()) && Set.copyOf(trained).equals(Set.copyOf(sports))
+                && Objects.equals(written, sportName);
         return new PlanAnswers(userId, reason, race, raceName, months, raceOn, eventId, chosen, trained, written, mine,
-                gymWords, wishes.withoutOff(), change.withoutDays());
+                gymWords, wishes.withoutOff(), asFound ? change.withoutOn() : change.withoutDays());
     }
 
     /** What the athlete asked under the proposal, after what they had asked before: the last word wins. */
     public PlanAnswers then(String words, PlanWishes rules, PlanChange asked) {
         String gym = !asked.gym() ? gymWords : gymWords == null ? words : gymWords + "\n" + words;
         int most = 2 * TextLimits.GYM_PREFERENCES;
-        return new PlanAnswers(userId, reason, race, raceName, months, raceOn, eventId, days, sports, sportName, cards,
-                gym == null || gym.length() <= most ? gym : gym.substring(gym.length() - most),
-                wishes.then(rules, asked.on()), change.then(asked, rules.off()));
+        String kept = gym == null || gym.length() <= most ? gym : gym.substring(gym.length() - most);
+        PlanAnswers both = with(kept, wishes.then(rules, asked.on()), change.then(asked, rules.off()));
+        return both.with(kept, both.wishes, both.change.favouring(asked, both.trainable().size()));
+    }
+
+    private PlanAnswers with(String words, PlanWishes rules, PlanChange asked) {
+        return new PlanAnswers(userId, reason, race, raceName, months, raceOn, eventId, days, sports, sportName, cards, words,
+                rules, asked);
     }
 
     /** The days this plan can use: the ones ticked, with the ones added under the proposal and without the ones taken back. */

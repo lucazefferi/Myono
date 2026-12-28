@@ -23,6 +23,7 @@ import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
@@ -108,6 +109,10 @@ public class NewPlanController {
         Optional<PlanAnswers> known = evento != null ? fromTheDate(answers, uuid(evento))
                 : scheda != null ? fromTheCards(answers, scheda, locale) : Optional.empty();
         if (known.isPresent()) {
+            // The same refusal of «Preparare una gara», before two more pages: a plan towards a race is of the Pro.
+            if (known.get().reason() == PlanReason.RACE && !features.allows(userId, PlanFeatures.Feature.RACE_PLANS)) {
+                return refused(PlanFeatures.Feature.RACE_PLANS.messageKey(), answers, redirect);
+            }
             session.setAttribute(ANSWERS, known.get());
             // «Le schede sono salvate…» was written for the page the athlete ends on.
             if (model.getAttribute("successKey") != null) {
@@ -152,6 +157,7 @@ public class NewPlanController {
         model.addAttribute("firstDay", today.plusDays(1));
         model.addAttribute("lastDay", today.plusDays(MOST_DAYS_AHEAD));
         model.addAttribute("answers", answers);
+        model.addAttribute("version", version(answers.race(), answers.raceName(), answers.months(), answers.raceOn()));
         return page("training/plan-race", 2, answers, WHY, model);
     }
 
@@ -203,15 +209,18 @@ public class NewPlanController {
         }
         PlanFromAnswers.Trained trained = PlanFromAnswers.trainedFor(answers, users.getDisciplines(userId), date);
         // A race with a block of its own has its own sports: there is nothing to change, and no card of the athlete in it.
-        boolean block = PlanFromAnswers.goalOf(answers, date) != null;
         model.addAttribute("answers", answers);
+        model.addAttribute("version", version(answers.trainable(), answers.sports(), answers.sportName(), answers.cards()));
         model.addAttribute("chosenDays", answers.trainable().stream().map(DayOfWeek::name).toList());
         model.addAttribute("weekdays", WeekdayChoice.week(locale));
         model.addAttribute("trained", trained);
         model.addAttribute("trainedKeys", trained.sports().stream().map(sport -> "sport." + sport.name().toLowerCase(Locale.ROOT)).toList());
-        model.addAttribute("ownBlock", block);
-        model.addAttribute("sportChoices", SportType.declarable());
-        model.addAttribute("gymCards", block ? List.of() : book.gymCards(userId, locale));
+        // So has a race of a sport of its own; and a race that is run trains running, with the gym or without.
+        List<SportType> choices = PlanFromAnswers.choicesFor(answers, date);
+        model.addAttribute("ownBlock", choices.isEmpty());
+        model.addAttribute("sportChoices", choices);
+        model.addAttribute("canWriteSport", choices.equals(SportType.declarable()));
+        model.addAttribute("gymCards", choices.contains(SportType.STRENGTH) ? book.gymCards(userId, locale) : List.of());
         return page("training/plan-days", answers.reason() == PlanReason.RACE ? 3 : 2, answers,
                 answers.reason() == PlanReason.RACE ? RACE : WHY, model);
     }
@@ -233,11 +242,15 @@ public class NewPlanController {
         }
         String written = TextLimits.clip(altro, TextLimits.TRAINING_PLAN_SPORT);
         List<SportType> chosen = sportsOf(sport, written);
+        PlanFromAnswers.Trained shown = pending.trains(before, athlete.now().today()).trained();
         List<SportType> theirs = users.getDisciplines(userId).stream().map(AthleteDiscipline::sport).toList();
-        // The same sports as the profile's are the profile's: a sport added there later is in the next plan too.
+        // Sent as it was found, the line of the sports is no choice: a 10 km shows two of three, and the third stays for the
+        // next plan. The same sports as the profile's are the profile's: a sport added there later is in the next plan too.
+        boolean asFound = sport == null || (chosen.contains(SportType.OTHER) ? written.equals(shown.written())
+                : Set.copyOf(chosen).equals(Set.copyOf(shown.sports())));
         boolean same = !chosen.contains(SportType.OTHER) && Set.copyOf(chosen).equals(Set.copyOf(theirs));
-        PlanAnswers answers = before.on(daysOf(giorni), same ? List.of() : chosen,
-                chosen.contains(SportType.OTHER) ? written : null, uuids(scheda));
+        PlanAnswers answers = before.on(daysOf(giorni), asFound ? before.sports() : same ? List.of() : chosen,
+                asFound ? before.sportName() : chosen.contains(SportType.OTHER) ? written : null, uuids(scheda));
         session.setAttribute(ANSWERS, answers);
         if (answers.days().isEmpty()) {
             return refused("trainingPlan.error.noDays", answers, redirect);
@@ -245,15 +258,17 @@ public class NewPlanController {
         if (!rateLimiter.tryConsumeFor(userId, "events", eventsPerHour, Duration.ofHours(1))) {
             return refused("event.error.tooFast", answers, redirect);
         }
-        PlanBookService.Request request = pending.requestOf(answers, athlete.now().today(),
-                PlanBookService.Choice.from(conflitto), null);
+        PlanBookService.Request request = pending.requestOf(answers, athlete.now(), PlanBookService.Choice.from(conflitto), null);
         PlanBookService.Outcome outcome = proposals.outcomeOf(userId, request);
         if (outcome.asks()) {
             redirect.addFlashAttribute("conflict", outcome.conflict());
             return "redirect:" + DAYS;
         }
         if (!outcome.created()) {
-            return refused(outcome.error(), answers, redirect);
+            return refused(outcome.error(), answers, request, redirect);
+        }
+        if (outcome.empty()) {
+            return refused("plan.race.error.tooClose", answers, redirect);
         }
         pending.propose(session, new PendingPlans.Pending(answers, request, false));
         return "redirect:" + PlanProposalController.PROPOSAL;
@@ -267,11 +282,24 @@ public class NewPlanController {
 
     /** Back to the page that asks what was refused, with the sentence there. */
     static String refused(String why, PlanAnswers answers, RedirectAttributes redirect) {
+        return refused(why, answers, null, redirect);
+    }
+
+    /** @param plan the request refused, or null when no plan was asked for yet */
+    static String refused(String why, PlanAnswers answers, PlanBookService.Request plan, RedirectAttributes redirect) {
         redirect.addFlashAttribute("planError", why);
-        if ("trainingPlan.error.tooMany".equals(why)) {
-            redirect.addFlashAttribute("planErrorArg", PlanBookService.MOST_OPEN);
+        Integer number = argumentOf(why, plan);
+        if (number != null) {
+            redirect.addFlashAttribute("planErrorArg", number);
         }
         return "redirect:" + pageOf(why, answers);
+    }
+
+    /** The number a refusal says: how many plans can be open, or how many of the athlete's cards this one takes. */
+    static Integer argumentOf(String why, PlanBookService.Request plan) {
+        return "trainingPlan.error.tooMany".equals(why) ? Integer.valueOf(PlanBookService.MOST_OPEN)
+                : "trainingPlan.error.cards.tooMany".equals(why) && plan != null
+                        ? Integer.valueOf(PlanBookService.MOST_CARDS_PER_GYM_DAY * PlanBookService.gymDaysOf(plan)) : null;
     }
 
     /** The page of a refusal of {@link PlanBookService#create}: the reason, the race with its day, or the days. */
@@ -319,6 +347,14 @@ public class NewPlanController {
         model.addAttribute("barHidden", true);
         model.addAttribute("footerHidden", true);
         return view;
+    }
+
+    /**
+     * The answers a page draws, as one word: the ones the browser kept count only while it is the same (steps.js), or a day added
+     * under the proposal, or the cards just made, were undone by what the page had been left at.
+     */
+    private static String version(Object... drawn) {
+        return Integer.toHexString(Arrays.toString(drawn).hashCode());
     }
 
     // ---------- reading the fields ----------

@@ -116,6 +116,22 @@ class ThePasswordCannotBeGuessedTest {
         assertThat(last.getFlashAttributes().get("resetErrorKey")).isEqualTo("password.tooManyAttempts");
     }
 
+    @Test
+    @DisplayName("«Ricomincia da capo» porta via anche le risposte di un piano e la sua proposta; una password sbagliata no")
+    void startingAgainForgetsThePlanInTheMaking() {
+        Profile page = new Profile();
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.getSession().setAttribute(NewPlanController.ANSWERS, "risposte");
+        request.getSession().setAttribute(PendingPlans.PENDING, "proposta");
+        page.controller.resetData("sbagliata", request, new RedirectAttributesModelMap());
+        assertThat(request.getSession().getAttribute(NewPlanController.ANSWERS)).isNotNull();
+
+        when(page.gdpr.resetRecordedData(eq(page.athlete), anyString())).thenReturn(true);
+        assertThat(page.controller.resetData("giusta", request, new RedirectAttributesModelMap())).isEqualTo("redirect:/welcome/body");
+        assertThat(request.getSession().getAttribute(NewPlanController.ANSWERS)).isNull();
+        assertThat(request.getSession().getAttribute(PendingPlans.PENDING)).isNull();
+    }
+
     /**
      * Scan S-024, sul controller: la prova delle sessioni chiamava il terminatore da sé, e togliere
      * la chiamata da {@code changePassword} non la faceva diventare rossa.

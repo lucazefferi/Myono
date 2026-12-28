@@ -67,7 +67,7 @@ class TheAthletesWordsChangeThePlanTest {
     @DisplayName("«mercoledì no, la domenica sempre corsa»: letto con il piano davanti, la settimana si rifà, e la proposta dice cosa ha preso")
     void theWordsChangeTheWeek() {
         reads(new PlanWishes(Set.of(DayOfWeek.WEDNESDAY), Map.of(DayOfWeek.SUNDAY, SportType.RUNNING), Set.of()),
-                new PlanChange(Set.of(DayOfWeek.SUNDAY), null, null, null, null, null, false), false);
+                new PlanChange(Set.of(DayOfWeek.SUNDAY), null, null, null, null, null, false, null), false);
         assertThat(say("  il mercoledì non posso, la domenica sempre corsa ")).isEmpty();
 
         ArgumentCaptor<PlanNoteReader.Now> now = ArgumentCaptor.forClass(PlanNoteReader.Now.class);
@@ -97,7 +97,7 @@ class TheAthletesWordsChangeThePlanTest {
     void aSecondChangeJoinsTheFirst() {
         reads(off(DayOfWeek.WEDNESDAY), PlanChange.NONE, false);
         say("mercoledì no");
-        reads(PlanWishes.NONE, new PlanChange(null, null, null, 45, null, null, false), false);
+        reads(PlanWishes.NONE, new PlanChange(null, null, null, 45, null, null, false, null), false);
         say("sedute più corte");
         assertThat(plan.request().daysOff()).contains(DayOfWeek.WEDNESDAY);
         assertThat(plan.request().gym().asked().minutes()).isEqualTo(45);
@@ -118,7 +118,7 @@ class TheAthletesWordsChangeThePlanTest {
         GymDraft again = GymDraft.of(List.of(new GymCard("Parte alta", null, null, List.of()), new GymCard("Stacco", null, null, List.of())));
         when(plan.gymBuilder.revise(eq(NewPlanForTests.ATHLETE), any(), eq(cards.cards()), eq("metti lo stacco"))).thenReturn(again);
         clearInvocations(plan.gymBuilder);
-        reads(PlanWishes.NONE, new PlanChange(null, null, null, null, null, null, true), false);
+        reads(PlanWishes.NONE, new PlanChange(null, null, null, null, null, null, true, null), false);
         say("metti lo stacco");
         assertThat(plan.queued).as("un lavoro solo").hasSize(1);
         assertThat(plan.page(new ExtendedModelMap())).as("la proposta lo aspetta").isEqualTo("training/plan-proposal-wait");
@@ -127,7 +127,7 @@ class TheAthletesWordsChangeThePlanTest {
         verify(plan.proposals).propose(any(), any(), eq(again), any());
         verify(plan.gymBuilder, never()).draftForAPlan(any(), anyInt(), any(), any());
 
-        reads(PlanWishes.NONE, new PlanChange(null, null, Map.of(SportType.STRENGTH, 3), null, null, null, true), false);
+        reads(PlanWishes.NONE, new PlanChange(null, null, Map.of(SportType.STRENGTH, 3), null, null, null, true, null), false);
         say("tre palestre, con più petto");
         plan.runTheJobs();
         verify(plan.gymBuilder).draftForAPlan(eq(NewPlanForTests.ATHLETE), eq(3), any(), any());
@@ -154,7 +154,9 @@ class TheAthletesWordsChangeThePlanTest {
                 "trainingPlan.note.unread"));
         assertThat(say("domenica corsa")).containsEntry("changeError", "trainingPlan.note.unread").containsEntry("changeWords", "domenica corsa");
         reads(PlanWishes.NONE, PlanChange.NONE, true);
-        assertThat(say("corse più lunghe")).containsEntry("changeError", "plan.change.notUnderstood");
+        assertThat(say("corse più lunghe")).as("capito, e non si fa da qui").containsEntry("changeError", "plan.change.notHere");
+        reads(PlanWishes.NONE, PlanChange.NONE, false);
+        assertThat(say("boh")).containsEntry("changeError", "plan.change.notUnderstood");
         reads(new PlanWishes(Set.of(DayOfWeek.values()), Map.of(), Set.of()), PlanChange.NONE, false);
         assertThat(say("non posso mai")).containsEntry("changeError", "trainingPlan.error.noDays");
         reads(off(DayOfWeek.MONDAY), PlanChange.NONE, false);
@@ -172,6 +174,125 @@ class TheAthletesWordsChangeThePlanTest {
         ExtendedModelMap left = new ExtendedModelMap();
         plan.page(left);
         assertThat(left.getAttribute("changeLeft")).as("detto dopo l'attesa, dove un flash non arriva").isEqualTo(true);
+    }
+
+    /** The review of 28/12: a tick over a week that had not changed. What a plan cannot take leaves the words, and is said. */
+    @Test
+    @DisplayName("verso una maratona o per il calcio le parole che quel piano non può tenere non diventano una spunta: si dice che restano fuori")
+    void aTickIsAlwaysTrue() {
+        PlanChange all = new PlanChange(null, 3, Map.of(SportType.RUNNING, 2), 30, 8, app.myono.model.GymPlace.BODYWEIGHT, true, 45);
+        PlanWishes rules = new PlanWishes(Set.of(), Map.of(), Set.of(DayOfWeek.MONDAY), true, false, Map.of(),
+                List.of(PlanWishes.HardRun.INTERVALS));
+        plan.because("RACE");
+        plan.questions.towards(null, "MARATHON", null, "6", null, plan.session, new RedirectAttributesModelMap());
+        plan.on("MONDAY", "WEDNESDAY", "FRIDAY", "SUNDAY");
+        reads(rules, all, false);
+        assertThat(say("tante cose")).isEmpty();
+        assertThat(said()).as("una maratona conta da sé le sue sedute: tiene i giorni, quante in tutto e i chilometri")
+                .containsExactlyInAnyOrder("total", "km", "easy");
+        assertThat(plan.request().daysPerWeek()).isEqualTo((short) 3);
+        assertThat(plan.request().baselineKm()).isEqualByComparingTo("45");
+        assertThat(plan.request().weeks()).isNull();
+        reads(PlanWishes.NONE, new PlanChange(null, null, null, null, 8, null, false, null), false);
+        assertThat(say("fallo di 8 settimane")).containsEntry("changeError", "plan.change.notHere");
+
+        plan.because("FIT");
+        plan.on(List.of("MONDAY", "WEDNESDAY", "FRIDAY", "SUNDAY"), List.of("OTHER"), "Calcio", null, new RedirectAttributesModelMap());
+        reads(rules, new PlanChange(null, 1, Map.of(SportType.OTHER, 3), 30, 8, null, true, 45), false);
+        say("tante cose");
+        ArgumentCaptor<PlanNoteReader.Now> now = ArgumentCaptor.forClass(PlanNoteReader.Now.class);
+        verify(plan.reader, org.mockito.Mockito.atLeastOnce()).read(any(), now.capture(), any());
+        assertThat(now.getValue().sports()).as("la corsa e la palestra accanto le mette il piano").containsExactly(SportType.OTHER);
+        assertThat(said()).containsExactlyInAnyOrder("times", "weeks");
+        assertThat(plan.request().daysPerWeek()).isEqualTo((short) 3);
+    }
+
+    @Test
+    @DisplayName("i numeri delle spunte sono quelli della settimana, e uno sport senza più posto si dice: nominarlo lo riporta")
+    void theNumbersAreTheWeeks() {
+        plan.on("MONDAY", "WEDNESDAY", "FRIDAY");
+        reads(PlanWishes.NONE, new PlanChange(null, null, Map.of(SportType.RUNNING, 5), null, null, null, false, null), false);
+        say("corri cinque volte");
+        ExtendedModelMap page = page();
+        assertThat(page.get("understood")).asList().extracting("number").containsExactly(3);
+        assertThat(page.get("leftOut")).isEqualTo(List.of("sport.strength"));
+        assertThat(page.get("fewerThanAsked")).as("una frase sola").isEqualTo(false);
+        assertThat(page.get("sessionsAWeek")).isEqualTo((short) 3);
+
+        reads(PlanWishes.NONE, new PlanChange(null, null, Map.of(SportType.STRENGTH, 2), null, null, null, false, null), false);
+        say("due palestre");
+        ArgumentCaptor<PlanNoteReader.Now> now = ArgumentCaptor.forClass(PlanNoteReader.Now.class);
+        verify(plan.reader, org.mockito.Mockito.atLeastOnce()).read(any(), now.capture(), any());
+        assertThat(now.getValue().sports()).as("la palestra si può nominare anche quando non c'è").contains(SportType.STRENGTH);
+        assertThat(plan.request().mix().parts()).as("l'ultima parola vince").containsExactlyInAnyOrder(
+                new DisciplineMix.Part(SportType.STRENGTH, 2), new DisciplineMix.Part(SportType.RUNNING, 1));
+        assertThat(page().get("leftOut")).isEqualTo(List.of());
+
+        reads(PlanWishes.NONE, new PlanChange(null, 6, null, null, null, null, false, null), false);
+        say("sei allenamenti");
+        page = page();
+        assertThat(page.get("fewerThanAsked")).isEqualTo(true);
+        assertThat(page.get("understood")).asList().extracting("number").contains(3).doesNotContain(6);
+
+        reads(PlanWishes.NONE, new PlanChange(null, 1, null, null, null, null, false, null), false);
+        say("un allenamento a settimana basta");
+        assertThat(plan.request().daysPerWeek()).isEqualTo((short) 1);
+        assertThat(plan.request().daysOff()).as("uno è uno: gli altri giorni restano liberi").hasSize(6).doesNotContain(DayOfWeek.FRIDAY);
+    }
+
+    @Test
+    @DisplayName("un'altra ragione è un altro piano: le parole di prima non lo seguono; rimandare gli stessi giorni invece le tiene")
+    void anotherReasonIsAnotherPlan() {
+        reads(off(DayOfWeek.WEDNESDAY), new PlanChange(Set.of(DayOfWeek.SATURDAY), null, Map.of(SportType.RUNNING, 3), 45, 6, null, true, null), false);
+        say("mercoledì no, sabato sì, tre corse, più corte, sei settimane, più petto");
+        plan.on("MONDAY", "FRIDAY", "SATURDAY", "SUNDAY");
+        assertThat(plan.request().mix().parts()).as("la pagina com'era: le tre corse restano").contains(new DisciplineMix.Part(SportType.RUNNING, 3));
+        plan.on("MONDAY", "FRIDAY");
+        assertThat(plan.request().mix().parts()).as("i giorni toccati di nuovo contano loro")
+                .containsExactly(new DisciplineMix.Part(SportType.RUNNING, 1), new DisciplineMix.Part(SportType.STRENGTH, 1));
+        assertThat(plan.request().weeks()).isEqualTo(6);
+
+        plan.because("STRONGER");
+        plan.on("MONDAY", "FRIDAY");
+        assertThat(plan.request().weeks()).isEqualTo(12);
+        assertThat(plan.request().gym().asked().minutes()).isNotEqualTo(45);
+        assertThat(plan.request().gym().asked().words()).isNullOrEmpty();
+    }
+
+    @Test
+    @DisplayName("dove le parole non cambiano niente non si paga la lettura: un piano unito a quello aperto, una gara tolta dal calendario")
+    void nothingIsPaidForNothing() {
+        app.myono.dto.AthleteEventView race = new app.myono.dto.AthleteEventView(java.util.UUID.randomUUID(),
+                NewPlanForTests.TODAY.plusDays(60), app.myono.model.EventKind.RACE, "Maratonina di Prato", null, SportType.RUNNING, 60,
+                null, null, null, false);
+        when(plan.events.view(any(), eq(race.id()), any())).thenReturn(java.util.Optional.of(race));
+        plan.questions.why(race.id().toString(), null, java.util.Locale.ITALIAN, plan.session, new ExtendedModelMap(),
+                new RedirectAttributesModelMap());
+        plan.on("MONDAY", "WEDNESDAY");
+        assertThat(plan.request().goal()).as("«Maratonina» è una mezza").isEqualTo(app.myono.model.RaceGoal.HALF_MARATHON);
+        when(plan.events.view(any(), eq(race.id()), any())).thenReturn(java.util.Optional.empty());
+        assertThat(say("mercoledì no")).containsEntry("changeError", "trainingPlan.error.event");
+        assertThat(plan.on("MONDAY")).as("e i giorni non si fermano su un errore").isNotNull();
+        assertThat(plan.request().eventId()).as("la creazione la rifiuta da sé").isEqualTo(race.id());
+
+        when(plan.events.view(any(), eq(race.id()), any())).thenReturn(java.util.Optional.of(race));
+        plan.questions.on(List.of("MONDAY"), null, null, null, "unisci", plan.session, new RedirectAttributesModelMap());
+        plan.runTheJobs();
+        assertThat(page().get("canChange")).isEqualTo(false);
+        assertThat(say("mercoledì no")).containsEntry("changeError", "plan.change.notHere");
+        verify(plan.reader, never()).read(any(), any(), any());
+    }
+
+    private ExtendedModelMap page() {
+        plan.runTheJobs();
+        ExtendedModelMap page = new ExtendedModelMap();
+        plan.page(page);
+        return page;
+    }
+
+    private List<String> said() {
+        List<?> rules = (List<?>) page().get("understood");
+        return rules.stream().map(one -> ((PlanNoteSaid) one).key().replace("trainingPlan.note.rule.", "")).toList();
     }
 
     @Test

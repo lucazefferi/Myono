@@ -9,7 +9,8 @@
  *   - A STEP IS AN ENTRY of the browser's history ({myonoStep, myonoDepth}: which step, and how many of ours are under it).
  *     The arrow, «Indietro» of the page, the phone's gesture and its button all go back one entry, which is the step before.
  *   - THE ANSWERS ARE KEPT at every change, by the page's address, and given back however the page is reached, on the step it
- *     was left at. What the server wrote itself (a refusal, the return from a proposal) wins over them.
+ *     was left at. What the server wrote itself (a refusal, the return from a proposal) wins over them: a plain form says
+ *     which answers it was drawn with (data-steps-version), and the ones kept from another version are not given back.
  *
  * In sessionStorage: this tab only, a day at most, never sent anywhere. Signing out clears it (Clear-Site-Data), and so does
  * any page without an athlete, so whoever signs in next finds nothing. A form with data-steps-ends (the path whose answers it
@@ -84,17 +85,23 @@
   }
 
   /** The store with a form's answers in it: the newest last, the oldest out when they are too many. */
-  function put(all, key, values, step, now) {
+  function put(all, key, values, step, now, version) {
     var next = all.filter(function (one) { return one.key !== key; });
-    if (JSON.stringify(values).length <= LONGEST) next.push({ key: key, values: values, step: step, at: now });
+    if (JSON.stringify(values).length <= LONGEST) {
+      var one = { key: key, values: values, step: step, at: now };
+      if (version) one.version = version;
+      next.push(one);
+    }
     return next.slice(-MOST);
   }
 
-  /** What was answered in this form, or null: nothing, or older than a day. */
-  function find(all, key, now) {
+  /** What was answered in this form, or null: nothing, older than a day, or over answers the server has changed since. */
+  function find(all, key, now, version) {
     var one = all.filter(function (each) { return each.key === key; })[0];
-    return one && one.values && now - one.at < A_DAY ? one : null;
+    return one && one.values && now - one.at < A_DAY && (one.version || null) === (version || null) ? one : null;
   }
+
+  function versionOf(form) { return form.getAttribute('data-steps-version'); }
 
   /** A form of that path was sent: whatever its parameters, its answers are over when another page arrives. */
   function end(all, path) {
@@ -140,7 +147,7 @@
 
   /** Keeps the form as it is now, on the step it is at. Not while its answers are being written back, or forgotten. */
   function keep(form, step) {
-    if (!form.dataset.stepsBusy) write(put(read(), here(), collect(fieldsOf(form)), step || 1, Date.now()));
+    if (!form.dataset.stepsBusy) write(put(read(), here(), collect(fieldsOf(form)), step || 1, Date.now(), versionOf(form)));
   }
 
   /** The page's own scripts follow a field written from here. Not «input» on a catalogue name: it would open its menu. */
@@ -167,7 +174,7 @@
 
   /** The answers kept, given back again: part of the form has just arrived from the server. */
   function again(form) {
-    var before = find(read(), here(), Date.now());
+    var before = find(read(), here(), Date.now(), versionOf(form));
     if (before) restore(form, before.values);
   }
 
@@ -180,7 +187,7 @@
   function open(form, own) {
     opened = form;
     var walked = form.hasAttribute('data-steps-fresh') ? null : at();
-    var before = walked !== null || !own ? find(read(), here(), Date.now()) : null;
+    var before = walked !== null || !own ? find(read(), here(), Date.now(), versionOf(form)) : null;
     if (!before) return own || 1;
     restore(form, before.values);
     offerRestart(form);
