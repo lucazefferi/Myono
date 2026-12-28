@@ -15,7 +15,7 @@ import app.myono.model.OnboardingStep;
 class TheEntranceSaysThereIsMoreTest {
 
     @ParameterizedTest
-    @EnumSource(value = OnboardingStep.class, names = {"BODY", "SPORTS", "GOALS"})
+    @EnumSource(value = OnboardingStep.class, names = {"BODY", "SPORTS"})
     @DisplayName("i passi lunghi dell'ingresso hanno la pastiglia prima di «Avanti»")
     void theLongStepsSayThereIsMore(OnboardingStep step) {
         String page = new OnboardingPages().page(step);

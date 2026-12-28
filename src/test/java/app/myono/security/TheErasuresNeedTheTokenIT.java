@@ -113,11 +113,11 @@ class TheErasuresNeedTheTokenIT extends DatabaseIntegrationTestBase {
 
         mvc.perform(post("/profile/reset").param("password", PASSWORD).session(session)
                         .with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf()))
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/welcome"));
-
-        mvc.perform(get("/welcome").session(session)).andExpect(status().isOk());
-        mvc.perform(get("/dashboard").session(session))
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/welcome/body"));
+
+        mvc.perform(get("/welcome/body").session(session)).andExpect(status().isOk());
+        mvc.perform(get("/dashboard").session(session))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/welcome"));
     }
 
     @Test

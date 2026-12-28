@@ -49,7 +49,7 @@ class ThePlanKnowsThePaceAlreadyGivenTest {
         when(users.getDisciplines(any())).thenReturn(disciplines);
         PlanBookController controller = new PlanBookController(mock(PlanBookService.class), mock(ProgrammeService.class),
                 mock(AthleteEventService.class), mock(PlannedSessionService.class, org.mockito.Mockito.RETURNS_DEEP_STUBS), currentUser, athlete, new RateLimiter(),
-                30, mock(app.myono.service.OnboardingService.class), mock(GymBuilder.class),
+                30, mock(GymBuilder.class),
                 mock(app.myono.service.WeekAvailabilityService.class), mock(app.myono.service.PlanNoteReader.class), null,
                 users);
         ExtendedModelMap model = new ExtendedModelMap();
@@ -87,8 +87,7 @@ class ThePlanKnowsThePaceAlreadyGivenTest {
         UserService users = mock(UserService.class);
         PlanBookController controller = new PlanBookController(book, mock(ProgrammeService.class),
                 mock(AthleteEventService.class), mock(PlannedSessionService.class, org.mockito.Mockito.RETURNS_DEEP_STUBS),
-                currentUser, mock(CurrentAthlete.class), new RateLimiter(), 30, mock(app.myono.service.OnboardingService.class),
-                mock(GymBuilder.class), mock(app.myono.service.WeekAvailabilityService.class),
+                currentUser, mock(CurrentAthlete.class), new RateLimiter(), 30, mock(GymBuilder.class), mock(app.myono.service.WeekAvailabilityService.class),
                 mock(app.myono.service.PlanNoteReader.class), null, users);
 
         controller.save("IMPROVE_SPORT", null, "RUNNING", null, "settimane", "8", null, null, null, null, null, null,

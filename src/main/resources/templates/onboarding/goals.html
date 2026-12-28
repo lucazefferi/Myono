@@ -1,24 +1,10 @@
 <!DOCTYPE html>
 <!--
-  Question four: what they are training for.
+  The third question, optional: a weight goal, with the tiles and the target weight of «Obiettivi» (fragments/goal-row).
 
-  The coach reads this before it says anything, and it is the difference between "you ran 40 km this
-  week" and "you ran 40 of the 50 your marathon plan wants". Same vocabulary, same rows and same form
-  object as /goals.
-
-  Two ways to answer it, and both exist because the plain list did not work on a phone. The areas are
-  closed - four rows, tick one to open the goals inside it - and above them a box to write the answer in
-  words instead. "Leggi cosa ho scritto" sends the sentence to the coach, which answers with ticks in the
-  areas below; nothing is stored by pressing it, which is the whole point: a misreading costs a glance
-  rather than a wrong goal in the record that shapes every answer afterwards.
-
-  One form, two submits. The text box has to be inside the same form as the checkboxes: were it its own,
-  a reading would come back and quietly drop whatever the athlete had already ticked by hand. Which
-  button was pressed is said by formaction - an attribute, not a script, because script-src 'self'
-  blocks inline handlers.
-
-  The disciplines travel as hidden fields: they are question three's answer, they live in the same form
-  object, and a post without them would arrive as "no disciplines" and wipe it.
+  The other goals are a plan's purpose, which «Nuovo piano» asks (31/10): the ones on the account travel hidden, like the
+  disciplines. The box to write the goals in words is gone (28/12): one more thing to read, and a call to the model to pay,
+  for four tiles.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -28,209 +14,36 @@
 <body>
 <main class="app-shell">
     <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
-        <h1 class="page-title step-heading" th:text="#{onboarding.goals.heading}">What are you training for?</h1>
+        <h1 class="page-title step-heading" th:text="#{onboarding.goals.heading}">Do you have a weight goal?</h1>
 
-        <p class="muted step-heading" th:text="#{onboarding.goals.intro}">
-            Tick what you are working towards. The coach reads this before it answers.
-        </p>
         <div class="step-body">
-
-            <!--/* Il rifiuto detto una volta: sotto il suo campo quando ne ha uno (il peso target illeggibile), qui in
-                 cima e portato in vista quando non ce l'ha - e con il minimo per l'altezza, come /goals: la chiave e'
-                 la stessa, e senza l'argomento la frase diceva «il minimo e' {0} kg» (verifiche del taglio 10, D-1). */-->
-            <div class="alert alert-error" th:if="${errorKey != null and goalsErrors.isEmpty()}" data-arrive-here
+            <!--/* With the floor for the height, like /goals: the key is the same. */-->
+            <div class="alert alert-error" th:if="${errorKey}" data-arrive-here
                  th:text="#{${errorKey}(${minimumSafeWeightKg})}">Not allowed.</div>
 
-            <!--/* What the reading found, named, so a wrong tick is visible before it is saved rather
-                 than afterwards. */-->
-            <div class="alert alert-success goal-suggested" th:if="${suggested != null}">
-                <p th:text="#{onboarding.goals.suggested}">I have ticked these below — change them if
-                    I read you wrong.</p>
-                <ul>
-                    <li th:each="goal : ${suggested}"
-                        th:text="#{'goals.goal.' + ${goal.messageSuffix()}}">Marathon</li>
-                </ul>
-            </div>
-
-            <!--/*
-              Parte una volta (taglio 10, D9): un doppio tocco su «Analizza» erano due letture pagate.
-
-              IL PRIMO BOTTONE DEL MODULO E' «AVANTI», anche se non si vede (D8): l'invio implicito - Invio, o
-              «Vai» della tastiera del telefono nel peso target - preme il primo bottone d'invio del modulo, e
-              il primo era «Analizza»: una lettura del modello pagata che nessuno aveva chiesto, o «Scrivi
-              qualcosa in piu'» con le spunte non salvate. «Analizza» resta accanto alla sua casella, dove si
-              legge; questo gemello invisibile e fuori dalla tastiera fa solo da bottone predefinito, e manda
-              quello che manda «Avanti» (EnterOnTheGoalsIsContinueTest lo tiene primo, e senza formaction).
-            */-->
             <form id="goals-form" th:action="@{/welcome/goals}" th:object="${goalsForm}" method="post"
-                  data-send-once>
-                <button type="submit" class="sr-only" tabindex="-1" aria-hidden="true"
-                        th:text="#{onboarding.next}">Continue</button>
-                <th:block th:each="row, i : *{disciplines}">
-                    <input type="hidden" th:field="*{disciplines[__${i.index}__].sport}">
-                    <input type="hidden" th:field="*{disciplines[__${i.index}__].selected}">
-                    <input type="hidden" th:field="*{disciplines[__${i.index}__].weeklySessions}">
-                    <input type="hidden" th:field="*{disciplines[__${i.index}__].weeklyKm}">
-                    <!--/* Il nome della disciplina che l'app non ha (V261): senza, la sua riga arriverebbe vuota e il salva la
-                         toglierebbe. */-->
-                    <input type="hidden" th:if="${row.ownDiscipline}" th:field="*{disciplines[__${i.index}__].sportName}">
-                </th:block>
+                  data-send-once data-steps-keep data-steps-ends=""
+                  th:attr="data-steps-fresh=${refused == true} ? 'true' : null">
+                <th:block th:replace="~{fragments/disciplines :: untouched}"></th:block>
+                <th:block th:replace="~{fragments/goal-row :: kept('weight')}"></th:block>
 
-                <!--/*
-                  Four areas, closed. Ticking one opens the goals inside it.
-
-                  Eighteen checkboxes in four headed lists was a screen and a half of small print on a
-                  phone - Davide's word for it was "wall text" - and the athlete had to read all of it to
-                  find the two that were theirs. Closed, the whole question is four rows and fits above
-                  the fold.
-
-                  The tick that opens an area is NOT one of the answers: it carries no name, so nothing
-                  about it is posted. It is a disclosure control that happens to look like a checkbox,
-                  which is what it looked like in the drawing.
-
-                  Opening is CSS - `.goal-group-toggle:checked ~ .goal-group-body` - so it works with
-                  scripting off, and the input has to be a sibling of the body rather than inside the
-                  label for that selector to reach it. All four start closed; the server opens only an
-                  area that already holds a tick, so a screen re-drawn after a refused save - or after
-                  the coach has read their sentence - never hides the ticks it just put there.
-                */-->
-                <!--/* SOLO IL PESO (31/10, Luca, con l'analisi dell'ingresso: «Fai tutte le selezioni che hai proposto»): corsa,
-                     palestra e Hyrox ripetevano lo scopo che chiede «Nuovo piano». Le loro spunte viaggiano nascoste, come le
-                     discipline: un ingresso rifatto non cancella quello che l'atleta ha scritto in «Obiettivi». */-->
-                <th:block th:each="row, i : *{goals}" th:if="${row.category != 'weight'}">
-                    <input type="hidden" th:field="*{goals[__${i.index}__].selected}">
-                    <input type="hidden" th:field="*{goals[__${i.index}__].goal}">
-                    <input type="hidden" th:field="*{goals[__${i.index}__].detailText}">
-                    <input type="hidden" th:field="*{goals[__${i.index}__].obstacles}">
-                    <input type="hidden" th:field="*{goals[__${i.index}__].distanceKm}">
-                </th:block>
-                <div class="goal-group" th:each="category : ${categories}" th:if="${category.messageSuffix() == 'weight'}"
-                     th:with="suffix=${category.messageSuffix()},
-                              chosen=${chosenPerArea.getOrDefault(category.messageSuffix(), 0)}">
-                    <input type="checkbox" class="goal-group-toggle" th:id="'group-' + ${suffix}" checked>
-                    <!--/*
-                      The row says three things: which area, how many goals are chosen in it, and that
-                      it opens. The count is what makes closing safe - a closed area with an answer in
-                      it would otherwise hide that answer - and app.js keeps it right while the athlete
-                      ticks. The chevron is the same one the schedules and the ask boxes use, so a row
-                      that opens looks the same everywhere in the application.
-                    */-->
-                    <label class="goal-group-head" th:for="'group-' + ${suffix}">
-                        <span class="goal-group-name"
-                              th:text="#{'goals.category.' + ${suffix}}">Running</span>
-                        <span class="goal-group-count"
-                              th:attr="hidden=${chosen == 0} ? 'hidden' : null,
-                                       data-one=#{onboarding.goals.chosen.one},
-                                       data-many=#{onboarding.goals.chosen.many('{0}')}"
-                              th:text="${chosen == 1}
-                                       ? #{onboarding.goals.chosen.one}
-                                       : #{onboarding.goals.chosen.many(${chosen})}">1 chosen</span>
-                        <span class="goal-group-mark" aria-hidden="true"></span>
-                    </label>
-
-                    <div class="goal-group-body">
-                        <ul class="goal-list">
-                            <!--/* L'id è quello di goal-row: dimagrire, prendere peso e mantenere si escludono per id (app.js,
-                                 «dimagrire o prendere peso, non tutti e due»). Mancava, e nell'ingresso si accendevano tutte (28/11). */-->
-                            <li th:each="row, i : *{goals}" th:if="${row.category == suffix}"
-                                class="goal" th:id="'goal-' + ${row.messageSuffix}">
-                                <label class="goal-pick">
-                                    <input type="checkbox" th:field="*{goals[__${i.index}__].selected}">
-                                    <input type="hidden" th:field="*{goals[__${i.index}__].goal}">
-                                    <!--/* L'icona dell'obiettivo: con il ridisegno del 28/11 i quattro del peso sono tessere. */-->
-                                    <span class="goal-pick-ico" aria-hidden="true"
-                                          th:with="icon=${row.messageSuffix == 'weight_loss'} ? 'trend-down'
-                                                     : (${row.messageSuffix == 'weight_gain'} ? 'trend-up'
-                                                     : (${row.messageSuffix == 'body_recomposition'} ? 'recomp' : 'minus'))"><span
-                                          th:replace="~{fragments/icons :: icon(${icon})}"></span></span>
-                                    <span th:text="#{'goals.goal.' + ${row.messageSuffix}}">5k</span>
-                                </label>
-                                <!--/* The details a goal carries beyond the tick - an obstacle count, a
-                                     race distance, a free-text note - are asked on /goals. Here they
-                                     travel hidden so ticking a goal in the setup cannot clear what is
-                                     already written against it. */-->
-                                <input type="hidden" th:field="*{goals[__${i.index}__].detailText}">
-                                <input type="hidden" th:field="*{goals[__${i.index}__].obstacles}">
-                                <input type="hidden" th:field="*{goals[__${i.index}__].distanceKm}">
-                            </li>
-                        </ul>
-
-                        <!--/*
-                          The target weight lives inside the weight area, next to the two goals that
-                          give it a meaning, rather than at the foot of the screen where it read as a
-                          question of its own.
-
-                          It is the one number here with a refusal behind it: the guardrail will not
-                          accept a target below what is safe for the height on record, and the message
-                          it returns appears at the top of this same screen with the input still filled.
-
-                          goals.targetWeight is the key the goals page uses. This screen asked for
-                          field.targetWeight, which is in neither bundle, and printed
-                          ??field.targetWeight_it?? where the label belongs. Same bounds as that page,
-                          so the two cannot disagree about what a target weight may be.
-                        */-->
-                        <div class="goal-weight" th:if="${suffix == 'weight'}">
-                            <label for="targetWeightKg"
-                                   th:text="#{goals.targetWeight}">Target weight</label>
-                            <!--/* Di testo, con la virgola, e SENZA vincoli del browser: sta dentro l'area del
-                                 peso, che si chiude, e un min o un pattern su un campo nascosto fermava
-                                 «Avanti» in silenzio - 25 scritto e l'area richiusa, nessuna richiesta partita
-                                 (taglio 10, critica della pagina E1). Lo guarda il server, che riapre l'area con
-                                 il testo scritto. */-->
-                            <div class="onboarding-big" data-dial="35,200,0.5,70">
-                                <input type="text" inputmode="decimal" autocomplete="off" id="targetWeightKg"
-                                   name="targetWeightKg"
-                                   th:maxlength="${T(app.myono.dto.TextLimits).BODY_WEIGHT}"
-                                   th:value="${goalsTyped.get('targetWeightKg') != null ? goalsTyped.get('targetWeightKg')
-                                           : T(app.myono.dto.BodyWeightField).forInput(goalsForm.targetWeightKg, #locale)}">
-                                <span class="onboarding-big-unit" aria-hidden="true">kg</span>
-                            </div>
-                            <p class="field-error" data-arrive-here
-                               th:if="${goalsErrors.get('targetWeightKg') != null}"
-                               th:text="#{${goalsErrors.get('targetWeightKg')}}">Write a weight.</p>
-                            <p class="muted"
-                               th:text="#{onboarding.goals.weightHint}">Only if you have one in mind.</p>
-                        </div>
+                <div id="goals-weight">
+                    <ul class="goal-list goal-tiles">
+                        <th:block th:each="row, i : *{goals}" th:if="${row.category == 'weight'}">
+                            <th:block th:replace="~{fragments/goal-row :: row(${row}, ${i.index})}"></th:block>
+                        </th:block>
+                    </ul>
+                    <!--/* Only when a goal that asks for it is ticked (goals.js); without the script it shows. */-->
+                    <div data-goals-target>
+                        <th:block th:replace="~{fragments/goal-row :: target(${goalsForm.targetWeightKg})}"></th:block>
                     </div>
                 </div>
 
-                <!--/*
-                  The shortcut, under the list rather than over it.
-
-                  It was the first thing on the screen, and that was the wrong order: the question is
-                  "what are you training for", the four areas are the answer, and this is another way
-                  of giving it. A box of prose above the list read as the main event and pushed the
-                  list itself off the screen.
-
-                  Only where a model is configured. A box inviting somebody to write a sentence, beside
-                  a button that can only answer "unavailable", is worse than no box.
-                */-->
-                <div class="goal-text" th:if="${goalTextAvailable}">
-                    <label for="goalText" th:text="#{onboarding.goals.textLabel}">
-                        Or write it in your own words
-                    </label>
-                    <textarea th:maxlength="${T(app.myono.dto.TextLimits).GOAL_TEXT}" id="goalText" name="goalText" rows="3"
-                              th:attr="maxlength=${goalTextMax},
-                                       placeholder=#{onboarding.goals.textPlaceholder}"
-                              th:text="${goalText}"></textarea>
-                    <p class="muted" th:text="#{onboarding.goals.textHint}">
-                        One interaction from your daily allowance. I'll tick what I understood.
-                    </p>
-                    <!--/* Una lettura del modello, qualche secondo: dice che sta leggendo, da solo e non il
-                         modulo intero - «Avanti» accanto non legge niente (critica della pagina E11). */-->
-                    <button class="btn btn-secondary" type="submit" data-waiting="goal-read-wait"
-                            th:attr="formaction=@{/welcome/goals/read}"><span class="ai-mark" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('ai')}"></span></span><span th:text="#{onboarding.goals.read}">Read it</span></button>
-                    <p class="waiting-wrap" id="goal-read-wait" hidden>
-                        <th:block th:replace="~{fragments/waiting :: wait('runner', #{onboarding.goals.reading})}"></th:block>
-                    </p>
-                </div>
-
-                <th:block th:replace="~{fragments/more-below :: pill}"></th:block>
                 <button class="btn btn-primary btn-block onboarding-go" type="submit"
                         th:text="#{onboarding.next}">Continue</button>
             </form>
-
-            <div th:replace="~{fragments/onboarding-shell :: nav(${stepId}, true)}"></div>
+            <th:block th:replace="~{fragments/onboarding-shell :: skip}"></th:block>
+            <script th:src="@{/js/goals.js}" defer></script>
         </div>
     </div>
 </main>

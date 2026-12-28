@@ -7,11 +7,9 @@ import static org.mockito.Mockito.when;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.format.support.FormattingConversionService;
@@ -23,7 +21,6 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import org.springframework.web.servlet.ModelAndView;
 
-import app.myono.controller.CurrentAthlete;
 import app.myono.controller.OnboardingController;
 import app.myono.dto.AthleteProfile;
 import app.myono.dto.GoalsForm;
@@ -37,21 +34,18 @@ import app.myono.model.Theme;
 import app.myono.security.CurrentUser;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.AthleteClockForTests;
-import app.myono.service.GoalTextReader;
-import app.myono.service.GymBuilder;
 import app.myono.service.OnboardingService;
 import app.myono.service.UserService;
 import app.myono.service.UserServiceForTests;
 
 /**
- * Le schermate della configurazione guidata rese davvero (taglio 10, 27/09).
+ * The screens of the guided setup, really rendered (taglio 10, 27/09; four since 28/12).
  *
- * <p><b>Il modello lo scrive il controller vero</b>, chiamato per HTTP con il binder vero: i campi arrivano
- * come li manda il browser, il convertitore dei decimali è quello di {@code LocaleConfig} (legge la virgola),
- * la validazione è quella delle annotazioni. Una chiamata diretta al metodo non esegue {@code @Valid}, non
- * produce mai un errore di conversione e non passa dal convertitore: sarebbe verde anche su un controller che
- * non guarda la forma dei numeri (critica del server al piano, E12). I servizi sono finti, e il passo avanti
- * lo dice {@link OnboardingService#nextAfter}: le prove guardano cosa si scrive e cosa torna sulla pagina.
+ * <p><b>The model is written by the real controller</b>, called over HTTP with the real binder: the fields arrive as the
+ * browser sends them, the decimals' converter is {@code LocaleConfig}'s (it reads the comma), the validation is the
+ * annotations'. A direct call to the method runs no {@code @Valid}, never makes a conversion error and does not go through the
+ * converter: it would be green on a controller that does not look at the shape of the numbers (critica del server al piano,
+ * E12). The services are fake: the tests look at what is written and at what comes back on the page.
  */
 public final class OnboardingPages {
 
@@ -60,21 +54,10 @@ public final class OnboardingPages {
     public final OnboardingService onboarding = mock(OnboardingService.class);
     public final UserService users = mock(UserService.class);
     public final app.myono.service.SelfReportNotes selfReports = mock(app.myono.service.SelfReportNotes.class);
-    public final GoalTextReader reader = mock(GoalTextReader.class);
-    public final GymBuilder gym = mock(GymBuilder.class);
-    public final app.myono.service.TrainingPlanService plans = mock(app.myono.service.TrainingPlanService.class);
-    public final app.myono.service.PlanBookService book = mock(app.myono.service.PlanBookService.class);
-    /** I consensi del telefono, per il passo «Sincronizza» (29/11). */
-    public final app.myono.service.HealthConsentService consents = mock(app.myono.service.HealthConsentService.class);
     private final MockMvc mvc;
 
-    /** Lo stato di ogni passo, come lo dice il servizio: di partenza, tutti senza risposta. */
-    public final Map<OnboardingStep, Boolean> satisfied = new HashMap<>();
-
-    /** I passi fatti a metà: gli essenziali ci sono, il resto no (il corpo senza stile di vita). */
-    public final java.util.Set<OnboardingStep> essentialsOnly = new java.util.HashSet<>();
-    /** Se l'atleta ha spuntato la palestra: la sezione del piano mostra allora le schede (31/10). */
-    public boolean inTheGym = true;
+    /** The screens with an answer, as the service says it: none to begin with. */
+    public final java.util.Set<OnboardingStep> answered = new java.util.HashSet<>();
 
     public OnboardingPages() {
         this(giulia());
@@ -86,28 +69,24 @@ public final class OnboardingPages {
         when(users.getProfile(ATHLETE)).thenReturn(profile);
         when(users.getPreferredLanguage(ATHLETE)).thenReturn(SupportedLanguage.ITALIAN);
         when(users.getGoalsForm(ATHLETE)).thenAnswer(ask -> GoalsForm.of(List.of(), null, List.of()));
-        // La regola vera dei sedici anni, sull'oggi del servizio: è la cosa che queste prove guardano.
+        // The real rule of the sixteen years, on the service's today: it is what these tests look at.
         UserService rule = UserServiceForTests.with(
                 mock(app.myono.repository.UserAccountRepository.class), AthleteClockForTests.rome());
         when(users.ageRefusal(any())).thenAnswer(ask -> rule.ageRefusal(ask.getArgument(0)));
         when(users.updateProfile(any(), any(), any())).thenReturn(null);
-        when(onboarding.progress(any(), any())).thenAnswer(ask -> progress(ask.getArgument(1)));
-        when(onboarding.nextAfter(any(), any())).thenAnswer(ask -> next(ask.getArgument(1)));
-        when(onboarding.previousBefore(any(), any())).thenReturn(Optional.empty());
-        when(onboarding.trainsInAGym(any())).thenAnswer(ask -> inTheGym);
-        when(onboarding.isSatisfied(any(), any())).thenAnswer(ask ->
-                satisfied.getOrDefault((OnboardingStep) ask.getArgument(1), false));
-        when(reader.isAvailable()).thenReturn(true);
+        // The bars' rule is the service's, asked and not copied (verifica delle prove, O6).
+        when(onboarding.progress(any(), any())).thenAnswer(ask -> java.util.Arrays.stream(OnboardingStep.values())
+                .map(step -> OnboardingService.StepState.on(step, ask.getArgument(1), answered.contains(step))).toList());
+        when(onboarding.isOpen(any())).thenReturn(true);
+        when(onboarding.isAnswered(any(), any())).thenAnswer(ask -> answered.contains((OnboardingStep) ask.getArgument(1)));
+        when(onboarding.close(any())).thenReturn(true);
 
-        CurrentAthlete athlete = mock(CurrentAthlete.class);
-        when(athlete.profile()).thenReturn(Optional.of(profile));
         OnboardingController controller = new OnboardingController(onboarding, users, current,
-                mock(org.springframework.web.servlet.LocaleResolver.class), reader, plans, gym, selfReports,
-                book, validator(), new app.myono.service.WeightGuardrail());
-        controller.setConsents(consents);
+                mock(org.springframework.web.servlet.LocaleResolver.class), selfReports, validator(),
+                new app.myono.service.WeightGuardrail());
 
         FormattingConversionService conversions = new org.springframework.format.support.DefaultFormattingConversionService();
-        // Il convertitore di LocaleConfig, lo stesso di ogni modulo dell'applicazione.
+        // LocaleConfig's converter, the same of every form of the application.
         conversions.addConverter(String.class, BigDecimal.class,
                 typed -> typed == null || typed.isBlank() ? null : app.myono.dto.Decimals.parse(typed));
         mvc = MockMvcBuilders.standaloneSetup(controller)
@@ -124,31 +103,21 @@ public final class OnboardingPages {
     public static AthleteProfile giulia() {
         return new AthleteProfile("Giulia Rossi", "giulia@example.com", LocalDate.of(1993, 4, 12),
                 new BigDecimal("62.00"), new BigDecimal("168.00"), null, SupportedLanguage.ITALIAN,
-                Theme.DARK, Accent.TIFFANY, Sex.FEMALE, null, null, null, null, null, "Europe/Rome", false, app.myono.model.LookStyle.BENTO, false);
+                Theme.DARK, Accent.TIFFANY, Sex.FEMALE, null, null, null, null, null, "Europe/Rome", app.myono.model.LookStyle.BENTO, false);
     }
 
     /** Un'atleta appena iscritta: il nome e la data della registrazione, e nient'altro. */
     public static AthleteProfile newcomer() {
         return new AthleteProfile("Giulia Rossi", "giulia@example.com", LocalDate.of(1993, 4, 12),
                 null, null, null, SupportedLanguage.ITALIAN, Theme.DARK, Accent.TIFFANY, null,
-                Lifestyle.ACTIVE, null, null, null, null, "Europe/Rome", false, app.myono.model.LookStyle.BENTO, false);
+                Lifestyle.ACTIVE, null, null, null, null, "Europe/Rome", app.myono.model.LookStyle.BENTO, false);
     }
 
-    private List<OnboardingService.StepState> progress(OnboardingStep current) {
-        List<OnboardingService.StepState> all = new ArrayList<>();
-        for (OnboardingStep step : OnboardingStep.values()) {
-            if (step.asksSomething()) {
-                boolean done = satisfied.getOrDefault(step, false);
-                // La regola di «saltato» è quella del servizio, chiesta e non ricopiata (verifica delle prove, O6).
-                all.add(OnboardingService.StepState.on(step, current, done, done || essentialsOnly.contains(step)));
-            }
-        }
-        return all;
-    }
-
-    private static OnboardingStep next(OnboardingStep from) {
-        OnboardingStep[] all = OnboardingStep.values();
-        return from.ordinal() + 1 < all.length ? all[from.ordinal() + 1] : OnboardingStep.DONE;
+    /** An account without its birth date, as the ones opened before the sign-up asked it. */
+    public static AthleteProfile withoutABirthDate() {
+        return new AthleteProfile("Giulia Rossi", "giulia@example.com", null, null, null, null, SupportedLanguage.ITALIAN,
+                Theme.DARK, Accent.TIFFANY, null, null, null, null, null, null, "Europe/Rome",
+                app.myono.model.LookStyle.BENTO, false);
     }
 
     /** Un invio, con i campi a coppie come li manda il browser. */
@@ -164,6 +133,11 @@ public final class OnboardingPages {
         }
     }
 
+    /** An address opened, for a test that looks at where it leads. */
+    public MvcResult get(String path) {
+        return perform(MockMvcRequestBuilders.get(path).locale(java.util.Locale.ITALIAN));
+    }
+
     /** Un invio costruito dalla prova - un file, un'intestazione - sullo stesso controller. */
     public MvcResult perform(org.springframework.test.web.servlet.RequestBuilder request) {
         try {
@@ -175,8 +149,8 @@ public final class OnboardingPages {
 
     /** La schermata di un passo aperta con un GET, con questo flash, resa intera. */
     public String page(OnboardingStep step, Map<String, ?> flash) {
-        AbstractMockHttpServletRequestBuilder<?> get = MockMvcRequestBuilders.get(
-                step == OnboardingStep.WELCOME ? "/welcome" : "/welcome/" + step.id()).locale(java.util.Locale.ITALIAN);
+        AbstractMockHttpServletRequestBuilder<?> get =
+                MockMvcRequestBuilders.get("/welcome/" + step.id()).locale(java.util.Locale.ITALIAN);
         if (!flash.isEmpty()) {
             get = get.flashAttrs(new HashMap<>(flash));
         }

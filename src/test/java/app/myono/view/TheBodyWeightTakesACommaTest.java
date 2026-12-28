@@ -150,8 +150,9 @@ class TheBodyWeightTakesACommaTest {
         BodyPages.Goals server = new BodyPages.Goals();
         String page = BodyPages.render("user/goals", server.get().model());
 
+        // No pattern: «Gestire il peso» hides it, and a hidden field that is wrong stops the send without a word (28/12).
         assertThat(field(page, "targetWeightKg")).contains("type=\"text\"").contains("inputmode=\"decimal\"")
-                .contains("pattern=\"" + BodyWeightField.PATTERN + "\"")
+                .doesNotContain("pattern=")
                 .contains("maxlength=\"" + TextLimits.BODY_WEIGHT + "\"")
                 .contains("value=\"60\"");
         // Since 16/12 «Obiettivi» does not ask the km (a plan does): they travel hidden as they were saved, with the comma.
@@ -239,7 +240,7 @@ class TheBodyWeightTakesACommaTest {
         @SuppressWarnings("unchecked")
         Map<String, String> typed = (Map<String, String>) refused.model().get("goalsTyped");
         assertThat(typed.get("targetWeightKg")).hasSize(TextLimits.BODY_WEIGHT + 1);
-        assertThat(typed.get(app.myono.model.SportType.RUNNING.id())).hasSize(TextLimits.WEEKLY_KM + 1);
+        assertThat(typed.get(app.myono.model.SportType.RUNNING.id())).hasSize(DisciplineChoice.LONGEST_KM + 1);
     }
 
     @Test

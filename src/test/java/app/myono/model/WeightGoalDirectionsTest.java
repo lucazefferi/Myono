@@ -81,7 +81,7 @@ class WeightGoalDirectionsTest {
         assertThat(Files.readString(Path.of("src/main/resources/templates/fragments/goal-row.html"), StandardCharsets.UTF_8))
                 .contains(id);
         assertThat(Files.readString(Path.of("src/main/resources/templates/onboarding/goals.html"), StandardCharsets.UTF_8))
-                .contains("class=\"goal\" " + id);
+                .contains("fragments/goal-row :: row(");
     }
 
     @ParameterizedTest

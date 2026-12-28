@@ -54,7 +54,7 @@ class TheDurationIsReadFromItsChoiceTest {
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "d@example.com", "Davide", Role.USER));
         controller = new PlanBookController(book, mock(ProgrammeService.class), mock(AthleteEventService.class),
                 mock(PlannedSessionService.class), currentUser, mock(CurrentAthlete.class), new RateLimiter(), 30,
-                mock(app.myono.service.OnboardingService.class), mock(GymBuilder.class),
+                mock(GymBuilder.class),
                 mock(app.myono.service.WeekAvailabilityService.class), null);
         when(book.create(any(), any())).thenReturn(new PlanBookService.Outcome(UUID.randomUUID(), null, null, 8, 0, 0));
     }

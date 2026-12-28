@@ -79,7 +79,7 @@ class MarkingDatesHasAPaceTest {
         RateLimiter limiter = new RateLimiter();
         PlanBookController plans = new PlanBookController(book, mock(ProgrammeService.class), events,
                 mock(PlannedSessionService.class), currentUser, mock(CurrentAthlete.class), limiter, PER_HOUR,
-                mock(app.myono.service.OnboardingService.class), mock(app.myono.service.GymBuilder.class), mock(app.myono.service.WeekAvailabilityService.class));
+                mock(app.myono.service.GymBuilder.class), mock(app.myono.service.WeekAvailabilityService.class));
 
         RedirectAttributesModelMap last = new RedirectAttributesModelMap();
         for (int i = 0; i <= PER_HOUR; i++) {

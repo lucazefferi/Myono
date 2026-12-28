@@ -41,9 +41,8 @@ public enum MemorySource {
     CHAT_SUMMARY,
 
     /**
-     * Derived from what the athlete told the application elsewhere: the sentence they wrote about
-     * their goals during the setup ({@code GoalTextReader}): one note, the latest, which
-     * {@code MemoryService.rememberGoals} writes over the one before.
+     * Derived from what the athlete told the application elsewhere: the sentence about their goals that the setup read until
+     * 28/12. Nothing writes one any more; the notes written before are still theirs, and the coach still reads them.
      *
      * <p>Not a {@link #CHAT_NOTE}, and it matters beyond bookkeeping: the setup asks "is there
      * anything else I should know" and decides whether to ask by looking for a note the athlete

@@ -277,12 +277,12 @@ class TheCoachDesignsTheGymCardsTest {
     @Test
     @DisplayName("una divisione che non entra nelle schede chieste non arriva al coach, e non arriva «null»")
     void aSplitThatDoesNotFitIsLeftToTheCoach() {
-        GymBrief twoDays = GymBrief.forOnboarding(2, app.myono.model.GymSplit.PUSH_PULL_LEGS, null);
+        GymBrief twoDays = new GymBrief(2, false, app.myono.model.GymSplit.PUSH_PULL_LEGS, 60, null, null, null, false);
 
         assertThat(GymDesigner.requestBlock(twoDays, WEEK, List.of())).doesNotContain("null")
                 .doesNotContain("How they want the days split");
-        assertThat(GymDesigner.requestBlock(GymBrief.forOnboarding(3, app.myono.model.GymSplit.PUSH_PULL_LEGS, null),
-                WEEK, List.of())).contains("How they want the days split: Push/pull/legs");
+        assertThat(GymDesigner.requestBlock(new GymBrief(3, false, app.myono.model.GymSplit.PUSH_PULL_LEGS, 60, null, null,
+                null, false), WEEK, List.of())).contains("How they want the days split: Push/pull/legs");
     }
 
     @Test

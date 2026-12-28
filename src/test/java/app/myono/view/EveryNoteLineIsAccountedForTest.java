@@ -42,7 +42,7 @@ class EveryNoteLineIsAccountedForTest {
         verify(pages.selfReports).readEveryLine(any(), eq(List.of("Spalla destra", "Turni di notte", "Celiachia")),
                 eq("onboarding"));
         verify(pages.selfReports, times(1)).readEveryLine(any(), anyList(), anyString());
-        assertThat(result.getResponse().getRedirectedUrl()).isEqualTo("/welcome/sync");
+        assertThat(result.getResponse().getRedirectedUrl()).as("l'ultima schermata: si entra").isEqualTo("/dashboard");
         assertThat((Map<String, Object>) result.getFlashMap()).doesNotContainKey("notesText");
     }
 

@@ -1,7 +1,8 @@
 /*
- * «Obiettivi» (16/12): a part opens when its tile is ticked («Allenarmi», «Gestire il peso»), the name of «Altro» and the
- * row of how long show only for the disciplines ticked. Without the script everything shows, and the server keeps what the
- * tiles say (GoalsForm.dropTheSwitchedOff).
+ * «Obiettivi» (16/12), and the setup's two questions that ask the same things (28/12): a part opens when its tile is ticked
+ * («Allenarmi», «Gestire il peso»), the name of «Altro» and the row of how long show only for the disciplines ticked, and in
+ * the setup the target weight shows only for a goal that has one. Without the script everything shows, and the server keeps
+ * what the tiles say (GoalsForm.dropTheSwitchedOff, wantsWeightTarget).
  */
 (function () {
   'use strict';
@@ -18,6 +19,12 @@
     var years = form.querySelector('[data-goals-years]');
     if (years) {
       years.hidden = !years.querySelector('[data-goals-for]:not([hidden])');
+    }
+    var target = form.querySelector('[data-goals-target]');
+    if (target) {
+      // The rule of GoalsForm.wantsWeightTarget: a goal that carries a number, and never beside «maintain».
+      target.hidden = !form.querySelector('[data-goal-target="yes"]:checked')
+          || !!form.querySelector('[data-goal-target="never"]:checked');
     }
   }
 

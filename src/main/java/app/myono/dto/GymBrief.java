@@ -92,11 +92,6 @@ public record GymBrief(int times, boolean oneCard, GymSplit split, int minutes, 
         return new GymBrief(times, oneCard, split, minutes, focus, place, words, daysByThePlan, picked, onlyPicked, others);
     }
 
-    /** La configurazione iniziale: le volte, la divisione e lo scopo scelti lì. */
-    public static GymBrief forOnboarding(int times, GymSplit split, GymFocus focus) {
-        return new GymBrief(times, false, split, DEFAULT_MINUTES, focus, null, null, false);
-    }
-
     /**
      * Lo stesso brief, con le parole scritte sotto la proposta dopo quelle del modulo (04/12): la proposta rifatta le legge
      * tutte, e una seconda modifica tiene la prima. Al più il doppio della casella del modulo: il resto, il più vecchio,

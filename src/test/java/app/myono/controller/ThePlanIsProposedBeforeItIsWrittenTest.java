@@ -58,7 +58,7 @@ class ThePlanIsProposedBeforeItIsWrittenTest {
         controller = new PlanBookController(book, programme, mock(AthleteEventService.class),
                 mock(PlannedSessionService.class, org.mockito.Mockito.RETURNS_DEEP_STUBS), currentUser, athlete,
                 new RateLimiter(), 30,
-                mock(app.myono.service.OnboardingService.class), mock(GymBuilder.class),
+                mock(GymBuilder.class),
                 mock(app.myono.service.WeekAvailabilityService.class), null, proposals);
         PlanBookService.Outcome created = new PlanBookService.Outcome(PLAN, null, null, 16, 0, 0);
         when(proposals.propose(any(), any(), any(), any())).thenReturn(new PlanProposals.Proposal(created, null, List.of()));
@@ -208,7 +208,7 @@ class ThePlanIsProposedBeforeItIsWrittenTest {
     private PlanBookController withReader(app.myono.service.PlanNoteReader reader) {
         return new PlanBookController(book, programme, mock(AthleteEventService.class),
                 mock(PlannedSessionService.class), currentUser, mock(CurrentAthlete.class), new RateLimiter(), 30,
-                mock(app.myono.service.OnboardingService.class), mock(GymBuilder.class),
+                mock(GymBuilder.class),
                 mock(app.myono.service.WeekAvailabilityService.class), reader, proposals);
     }
 

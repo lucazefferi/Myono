@@ -3390,23 +3390,6 @@ window.myonoDito = (function () {
     });
   });
 
-  /* The same wait for one button of a form rather than for the form: «Analizza» of the goals reads with the model
-     and takes seconds, «Avanti» beside it does not, and the whole form saying «sto leggendo» on «Avanti» would be
-     false (taglio 10, critica della pagina E11). Only the wait: the form's data-send-once keeps the second tap. */
-  document.addEventListener('submit', function (event) {
-    var button = event.submitter;
-    if (!button || !button.hasAttribute || !button.hasAttribute('data-waiting')) {
-      return;
-    }
-    if (window.myonoRefuses(event.target, button)) {
-      return;
-    }
-    var waiting = document.getElementById(button.getAttribute('data-waiting'));
-    if (waiting) {
-      waiting.hidden = false;
-    }
-  });
-
   /* -------------------------------------------------------------------------
    * A form that is sent once.
    *
@@ -3440,12 +3423,6 @@ window.myonoDito = (function () {
     }
     document.querySelectorAll('form[data-send-once]').forEach(function (form) {
       delete form.dataset.sent;
-    });
-    document.querySelectorAll('button[data-waiting]').forEach(function (button) {
-      var waiting = document.getElementById(button.getAttribute('data-waiting'));
-      if (waiting) {
-        waiting.hidden = true;
-      }
     });
     document.querySelectorAll('form[data-waiting]').forEach(function (form) {
       var waiting = document.getElementById(form.getAttribute('data-waiting'));
@@ -6712,56 +6689,6 @@ window.myonoDito = (function () {
   // barra della condizione riparte 3/4 volte di fila».
   document.body.addEventListener('htmx:afterSwap', function (event) {
     animateFigures(event.target, !!(event.detail && event.detail.fermo));
-  });
-})();
-
-/* --------------------------------------------------------------------------
- * The count on a goal area follows what is ticked inside it.
- *
- * The four areas on the guided setup's goals screen open and close in CSS
- * alone, so the question is four rows instead of eighteen checkboxes. That
- * leaves one thing CSS cannot do: an area that is closed again with two goals
- * ticked in it would look exactly like an empty one, and the athlete would
- * submit answers they can no longer see.
- *
- * The first version cleared the ticks instead. That was worse - it destroyed an
- * answer with one tap on a control whose whole job is to hide and show - so the
- * ticks stay and the row says how many there are.
- *
- * The server renders the same figure on load, so with scripting off the count is
- * right until the athlete changes something, and the ticks are never lost either
- * way.
- * ------------------------------------------------------------------------ */
-(function () {
-  function recount(group) {
-    var label = group.querySelector('.goal-group-count');
-    if (!label) {
-      return;
-    }
-    var chosen = group.querySelectorAll('.goal-pick input[type="checkbox"]:checked').length;
-    if (chosen === 0) {
-      label.hidden = true;
-      return;
-    }
-    // The wording comes from the server, once, in the athlete's language: one string for a single
-    // goal and one with a placeholder for the rest. Writing "3 scelti" here would mean a second
-    // translation living in JavaScript.
-    var many = label.getAttribute('data-many') || '{0}';
-    label.textContent = chosen === 1
-      ? (label.getAttribute('data-one') || '1')
-      : many.replace('{0}', String(chosen));
-    label.hidden = false;
-  }
-
-  document.addEventListener('change', function (event) {
-    var field = event.target;
-    if (!field || !field.closest) {
-      return;
-    }
-    var group = field.closest('.goal-group');
-    if (group && field.matches('.goal-pick input[type="checkbox"]')) {
-      recount(group);
-    }
   });
 })();
 
@@ -14143,120 +14070,6 @@ document.addEventListener('toggle', function (event) {
   // Home, Calendario e Chat cambiano senza ricaricare: la pagina nuova arriva nel <main>.
   document.addEventListener('htmx:afterSwap', chatOnScreen);
   window.addEventListener('popstate', chatOnScreen);
-})();
-
-/*
- * Le tessere di «Cosa alleni» nell'ingresso (28/11, Davide, sul mock del ridisegno): una carta aperta alla volta. Toccata
- * una tessera spenta si sceglie e si apre la sua carta, quella di prima si chiude con un'uscita breve; ritoccata una scelta
- * si riapre con i suoi campi com'erano (non sono mai usciti dalla pagina: partono tutti con «Avanti»); si toglie solo dalla
- * spunta in alto a destra, e allora non si apre un'altra carta: compare il riepilogo di quelle scelte, con quella tolta,
- * così chi l'ha tolta per sbaglio lo vede. La carta si apre e si chiude con `hidden`, così il modulo che fa vedere quello che
- * si apre la porta sullo schermo. Senza script la pagina mostra le carte di tutte le scelte, com'era.
- */
-(function () {
-  'use strict';
-
-  // Il ripiego se `animationend` non arriva (una scheda in sottofondo): la durata vera è --motion-tap, nel foglio.
-  var LEAVE_LATEST_MS = 400;
-
-  function setUp(list) {
-    if (list.dataset.tilesReady) return;
-    list.dataset.tilesReady = 'true';
-    var recap = list.parentElement.querySelector('[data-discipline-recap]');
-    var rows = Array.prototype.slice.call(list.querySelectorAll('.discipline'));
-    var open = null;
-
-    function box(row) { return row.querySelector('.discipline-pick input[type="checkbox"]'); }
-    function body(row) { return row.querySelector('.discipline-body'); }
-    function name(row) { return (row.querySelector('.discipline-pick-name') || {}).textContent || ''; }
-
-    // Una carta che esce si nasconde alla fine della sua animazione, ma solo se nel frattempo non è tornata la carta
-    // aperta: A, B e di nuovo A in un attimo lasciava la carta di A nascosta con la tessera aperta (la revisione del 28/11).
-    function close(row, then) {
-      var card = body(row);
-      if (!card || card.hidden) { if (then) then(); return; }
-      var quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (quiet) { card.hidden = true; if (then) then(); return; }
-      var done = false;
-      function finish() {
-        if (done) return;
-        done = true;
-        card.removeEventListener('animationend', finish);
-        card.classList.remove('is-leaving');
-        if (open !== row) card.hidden = true;
-        if (then) then();
-      }
-      card.classList.add('is-leaving');
-      card.addEventListener('animationend', finish);
-      window.setTimeout(finish, LEAVE_LATEST_MS);
-    }
-
-    function show(row) {
-      if (recap) recap.hidden = true;
-      if (open === row) return;
-      var before = open;
-      open = row;
-      var card = body(row);
-      if (card) card.classList.remove('is-leaving');
-      close(before && before !== row ? before : row, function () {
-        if (open !== row) return;
-        if (card) card.hidden = false;
-      });
-    }
-
-    function removed(row) {
-      if (open === row) open = null;
-      close(row);
-      if (!recap) return;
-      var chosen = rows.filter(function (one) { return box(one).checked; }).map(name);
-      var own = list.parentElement.querySelector('.onboarding-other input[type="text"]');
-      if (own && own.value.trim()) chosen.push(own.value.trim());
-      var sentence = chosen.length
-          ? list.dataset.recapChosen.replace('%LIST%', chosen.join(', '))
-          : list.dataset.recapNone;
-      recap.textContent = sentence + ' ' + list.dataset.recapRemoved.replace('%NAME%', name(row));
-      recap.hidden = false;
-    }
-
-    rows.forEach(function (row) {
-      var card = body(row);
-      if (card) card.hidden = true;
-    });
-    // Tornata da un rifiuto, la pagina apre la carta che lo dice.
-    var refused = rows.filter(function (row) { return row.querySelector('.field-error'); })[0];
-    if (refused) show(refused);
-
-    list.addEventListener('click', function (event) {
-      var pick = event.target.closest('.discipline-pick');
-      if (!pick) return;
-      var row = pick.closest('.discipline');
-      var tick = box(row);
-      // Il clic che arriva sulla casella (la tastiera, uno screen reader) lo segue il change qui sotto.
-      if (event.target === tick) return;
-      event.preventDefault();
-      if (tick.checked && event.target.closest('.discipline-pick-tick')) {
-        tick.checked = false;
-        removed(row);
-        return;
-      }
-      tick.checked = true;
-      show(row);
-    });
-    list.addEventListener('change', function (event) {
-      var row = event.target.closest('.discipline');
-      if (!row || event.target !== box(row)) return;
-      if (event.target.checked) show(row);
-      else removed(row);
-    });
-  }
-
-  function onPage() {
-    var list = document.querySelector('[data-discipline-tiles]');
-    if (list) setUp(list);
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onPage);
-  else onPage();
 })();
 
 /*

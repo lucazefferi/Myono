@@ -65,7 +65,7 @@ class TheYearRecapHidesWhatItDoesNotHaveTest {
     void theAthlete() {
         when(users.getProfile(ATHLETE)).thenReturn(new AthleteProfile("Athlete", "a@b.c", LocalDate.of(1990, 5, 1),
                 BODY_KG, new BigDecimal("170"), (short) MAX_HR, SupportedLanguage.ITALIAN, Theme.DARK, Accent.ATOMIC,
-                Sex.FEMALE, Lifestyle.ACTIVE, null, null, null, null, null, false, LookStyle.BENTO, false));
+                Sex.FEMALE, Lifestyle.ACTIVE, null, null, null, null, null, LookStyle.BENTO, false));
     }
 
     private YearRecap on(String instant) {

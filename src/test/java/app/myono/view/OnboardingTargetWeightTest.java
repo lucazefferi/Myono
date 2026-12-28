@@ -43,10 +43,12 @@ class OnboardingTargetWeightTest {
     @DisplayName("the setup writes the target the weight page reads")
     void oneNumberOnePlace() throws IOException {
         assertThat(read(STEP))
-                .as("the setup screen sends the same property the goals page does (a text field since taglio 10)")
-                .contains("name=\"targetWeightKg\"")
+                .as("the setup screen draws the same field the goals page does (one fragment since 28/12)")
+                .contains("fragments/goal-row :: target(")
                 .as("and posts it to the handler that saves goals")
                 .contains("@{/welcome/goals}");
+        assertThat(read(Path.of("src/main/resources/templates/fragments/goal-row.html"))).contains("name=\"targetWeightKg\"");
+        assertThat(read(Path.of("src/main/resources/templates/user/goals.html"))).contains("fragments/goal-row :: target(");
         assertThat(read(WEIGHT_CONTROLLER))
                 .as("the weight page reads it back off the account, not from a copy of its own")
                 .contains("users.getGoalsForm(userId).getTargetWeightKg()");

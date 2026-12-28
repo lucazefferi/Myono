@@ -59,17 +59,10 @@ class ButtonDominoStyleTest {
                     "a.running-workout.session-counter.running-workout-stale"),
             CARTA_ESERCIZIO,
             // I bottoni dell'ingresso, sotto i loro contenitori (verifiche del taglio 10, C1 e C3): «Accedi» e «Crea
-            // account», «Avanti» e «Indietro» della configurazione, «Analizza» degli obiettivi e «Vai alla home» della
-            // fine. Nessuna catena dell'ingresso era qui, e una regola sotto .auth o .onboarding che li faceva piatti
-            // restava verde.
+            // account», «Avanti» e «Salta» della configurazione. Nessuna catena dell'ingresso era qui, e una regola sotto
+            // .auth o .onboarding che li faceva piatti restava verde.
             Cascade.chain("html", "body", "main.app-shell.auth", "form.auth-form", "button.btn.btn-primary.auth-go"),
-            Cascade.chain("html", "body", "main.app-shell", "div.onboarding", "div.step-body",
-                    "a.btn.btn-primary.btn-block.onboarding-go"),
-            Cascade.chain("html", "body", "main.app-shell", "div.onboarding", "div.step-body", "div.onboarding-nav",
-                    "a.btn.btn-quiet.onboarding-back"),
             Cascade.chain("html", "body", "main.app-shell", "div.onboarding", "div.step-body", "form#goals-form",
-                    "div.goal-text", "button.btn.btn-secondary"),
-            Cascade.chain("html", "body", "main.app-shell", "div.onboarding", "div.step-body", "form.onboarding-close",
                     "button.btn.btn-primary.btn-block.onboarding-go"));
 
     private static String css() throws IOException {

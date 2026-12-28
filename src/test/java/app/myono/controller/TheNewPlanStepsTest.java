@@ -67,7 +67,7 @@ class TheNewPlanStepsTest {
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "d@example.com", "Davide", Role.USER));
         controller = new PlanBookController(book, programme, mock(AthleteEventService.class),
                 mock(PlannedSessionService.class), currentUser, mock(CurrentAthlete.class), new RateLimiter(), 30,
-                mock(app.myono.service.OnboardingService.class), builder,
+                builder,
                 mock(app.myono.service.WeekAvailabilityService.class), null, null, users);
         when(programme.isAvailable()).thenReturn(true);
         when(book.create(any(), any())).thenReturn(new PlanBookService.Outcome(PLAN, null, null, 16, 0, 0));

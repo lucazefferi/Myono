@@ -80,25 +80,14 @@ public class DisciplineChoice {
      */
     private String sportName;
 
-    /**
-     * Le caselle dei tempi, una per parte (26/11): {@code oneKmM} e {@code oneKmS} per il passo sul km, {@code fiveKm…},
-     * {@code hundred…}, e {@code fullH}, {@code fullM}, {@code fullS} (e {@code half…}) per i tempi di Hyrox. Un tester su
-     * iPhone non poteva scrivere il passo: il campo era uno solo, «5:30», con la tastiera numerica, e la tastiera numerica
-     * dell'iPhone non ha i due punti. Le parti si leggono con {@link #joined}; il tempo intero ({@code paceOneKm}…) resta
-     * per chi lo scrive com'era (le prove, una pagina aperta prima del rilascio) e per riempire le caselle da quello salvato.
-     */
-    private final java.util.Map<String, String> parts = new java.util.HashMap<>();
-
-    /**
-     * Quanto è lungo al più un tempo di gara scritto intero, «1:25:00». Dal 26/11 nessuna pagina lo scrive più intero (le
-     * caselle, ognuna con {@link TextLimits#TIME_BOX}): il limite resta qui, per il tempo intero che arriva da una pagina di
-     * prima, ed era {@code TextLimits.RACE_TIME}.
-     */
+    /** The longest a race time is, «1:25:00»: no page asks for one, the forms only carry the saved value (28/12). */
     private static final int A_WHOLE_TIME = 8;
 
-    /** Quante caselle ha ogni tempo: due per un passo (minuti, secondi), tre per un tempo di gara (ore, minuti, secondi). */
-    private static final java.util.Map<String, Integer> PARTS_OF = java.util.Map.of(
-            "oneKm", 2, "fiveKm", 2, "hundred", 2, "full", 3, "half", 3);
+    /** The longest the kilometres of a week are, «1999,5»: carried hidden by the forms, like the rest of the level. */
+    public static final int LONGEST_KM = 7;
+
+    /** The longest a pace or a lift is, «15:00» and «182,5»: carried like the race times, and longer is not one of ours. */
+    private static final int LONGEST = 5;
 
     public DisciplineChoice() {
         // Spring instantiates one per indexed field during binding.
@@ -168,30 +157,6 @@ public class DisciplineChoice {
             SportType.WALKING, SportType.HIKING);
 
     /**
-     * Le quattro fasce degli anni di pratica nell'ingresso (28/11, il ridisegno: Davide ha voluto quattro tessere, «meno di
-     * 1», «1-3», «3-5», «più di 5», al posto del numero esatto): il valore che ogni tessera manda, il numero che sta nel
-     * mezzo della sua fascia.
-     */
-    public static final java.util.List<Integer> YEARS_BANDS = java.util.List.of(0, 2, 4, 6);
-
-    /**
-     * La tessera accesa per gli anni salvati o scritti: il numero della sua fascia, o null se non c'è niente o non si
-     * legge.
-     */
-    public static Integer yearsBand(Object years) {
-        if (years == null) {
-            return null;
-        }
-        int value;
-        try {
-            value = Integer.parseInt(years.toString().strip());
-        } catch (NumberFormatException unreadable) {
-            return null;
-        }
-        return value < 1 ? 0 : value <= 3 ? 2 : value <= 5 ? 4 : 6;
-    }
-
-    /**
      * I km a settimana come si scrivono sulla pagina degli obiettivi: fino a quattro cifre, la virgola o
      * il punto, al più due decimali. Solo cifre ASCII, come {@link BodyWeightField#PATTERN}.
      *
@@ -219,7 +184,7 @@ public class DisciplineChoice {
             return false;
         }
         String text = typed.strip();
-        if (text.length() > TextLimits.WEEKLY_KM || !KM_SHAPE.matcher(text).matches()) {
+        if (text.length() > LONGEST_KM || !KM_SHAPE.matcher(text).matches()) {
             return true;
         }
         try {
@@ -247,159 +212,14 @@ public class DisciplineChoice {
         app.myono.model.Experience band = app.myono.model.Experience.fromForm(experience);
         return new AthleteDiscipline.Level(
                 band != null ? Integer.valueOf(band.years()) : within(yearsTraining, 80),
-                runs(type) ? paceInSeconds(time("oneKm")) : null,
-                runs(type) ? paceInSeconds(time("fiveKm")) : null,
+                runs(type) ? paceInSeconds(paceOneKm) : null,
+                runs(type) ? paceInSeconds(paceFiveKm) : null,
                 type == SportType.STRENGTH ? decimal(bestSquatKg, 500) : null,
                 type == SportType.STRENGTH ? decimal(bestBenchKg, 400) : null,
-                type == SportType.SWIMMING ? secondsBetween(time("hundred"), 40, 600) : null,
-                type == SportType.HYROX ? secondsBetween(time("full"), 2700, 14400) : null,
-                type == SportType.HYROX ? secondsBetween(time("half"), 1200, 9000) : null,
+                type == SportType.SWIMMING ? secondsBetween(paceHundredM, 40, 600) : null,
+                type == SportType.HYROX ? secondsBetween(hyroxFull, 2700, 14400) : null,
+                type == SportType.HYROX ? secondsBetween(hyroxHalf, 1200, 9000) : null,
                 rated(type) ? app.myono.model.SkillLevel.fromForm(skillLevel) : null, band);
-    }
-
-    /** Il tempo intero scritto com'era, per nome: {@code oneKm} è {@link #paceOneKm}, e così via. */
-    private String whole(String time) {
-        return switch (time) {
-            case "oneKm" -> paceOneKm;
-            case "fiveKm" -> paceFiveKm;
-            case "hundred" -> paceHundredM;
-            case "full" -> hyroxFull;
-            case "half" -> hyroxHalf;
-            default -> throw new IllegalArgumentException(time);
-        };
-    }
-
-    /** I suffissi delle caselle, dalla più grande: minuti e secondi, o ore, minuti e secondi. */
-    private static String[] suffixes(String time) {
-        return PARTS_OF.get(time) == 3 ? new String[] {"H", "M", "S"} : new String[] {"M", "S"};
-    }
-
-    /** Il tempo da leggere: dalle caselle quando ne arriva almeno una, altrimenti il tempo intero. */
-    String time(String time) {
-        String[] suffixes = suffixes(time);
-        String[] typed = new String[suffixes.length];
-        for (int i = 0; i < suffixes.length; i++) {
-            typed[i] = parts.get(time + suffixes[i]);
-        }
-        return joined(whole(time), typed);
-    }
-
-    /**
-     * Le caselle in un tempo, dalla più grande: «4» e «45» fanno «4:45», «1», «25» e «0» fanno «1:25:00», e le ore vuote si
-     * tolgono («», «42», «0» fanno «42:00»). Senza nessuna casella scritta torna il tempo intero. Una casella che non è un
-     * numero di una o due cifre rende il tempo illeggibile (null): illeggibile vuol dire «non l'ha detto», come sempre qui.
-     */
-    static String joined(String whole, String... typed) {
-        boolean any = false;
-        for (String part : typed) {
-            any |= part != null && !part.isBlank();
-        }
-        if (!any) {
-            return whole;
-        }
-        StringBuilder time = new StringBuilder();
-        for (int i = 0; i < typed.length; i++) {
-            String part = typed[i] == null ? "" : typed[i].strip();
-            if (!part.isEmpty() && !part.matches("\\d{1,2}")) {
-                return null;
-            }
-            boolean first = time.length() == 0;
-            if (first && part.isEmpty() && i < typed.length - 2) {
-                continue; // le ore vuote di un tempo di gara
-            }
-            if (!first) {
-                time.append(':');
-            }
-            String number = part.isEmpty() ? "0" : part;
-            time.append(first ? number : (number.length() == 1 ? "0" + number : number));
-        }
-        return time.toString();
-    }
-
-    /**
-     * Cosa scrive la pagina in una casella: quello che è arrivato, o la parte del tempo salvato ({@code 4:45} dà «4» e
-     * «45»; un tempo di gara senza le ore, «42:00», lascia vuota la casella delle ore).
-     *
-     * @param time  il nome del tempo ({@code oneKm}, {@code full}…)
-     * @param index la casella, dalla più grande
-     */
-    public String part(String time, int index) {
-        String[] suffixes = suffixes(time);
-        String typed = parts.get(time + suffixes[index]);
-        if (typed != null) {
-            return typed;
-        }
-        String saved = whole(time);
-        if (saved == null || saved.isBlank()) {
-            return null;
-        }
-        String[] pieces = saved.strip().split("[:.']");
-        int offset = suffixes.length - pieces.length;
-        int at = index - offset;
-        return at < 0 || at >= pieces.length ? null : pieces[at];
-    }
-
-    /**
-     * Se la riga dice un passo della corsa, quando lo chiede (26/11, Luca: «Almeno uno dei due deve essere obbligatoriamente
-     * inserito»): corsa e trail dicono il chilometro secco o il passo sui 5 km, da cui il km secco si ricava
-     * ({@link AthleteDiscipline.Level#flatKilometre}), perché tutti i passi dei piani escono da lui; gli altri sport non lo
-     * chiedono.
-     */
-    public boolean saysARunPace() {
-        return !runs(SportType.normalize(sport)) || paceInSeconds(time("oneKm")) != null
-                || paceInSeconds(time("fiveKm")) != null;
-    }
-
-    /*
-     * Una casella per setter (Spring le riempie da disciplines[i].oneKmM…): un getter della mappa la dava a chiunque, e
-     * SpotBugs lo bloccava (EI_EXPOSE_REP, CI della PR #221). La mappa resta di questa classe.
-     */
-    public void setOneKmM(String value) {
-        parts.put("oneKmM", value);
-    }
-
-    public void setOneKmS(String value) {
-        parts.put("oneKmS", value);
-    }
-
-    public void setFiveKmM(String value) {
-        parts.put("fiveKmM", value);
-    }
-
-    public void setFiveKmS(String value) {
-        parts.put("fiveKmS", value);
-    }
-
-    public void setHundredM(String value) {
-        parts.put("hundredM", value);
-    }
-
-    public void setHundredS(String value) {
-        parts.put("hundredS", value);
-    }
-
-    public void setFullH(String value) {
-        parts.put("fullH", value);
-    }
-
-    public void setFullM(String value) {
-        parts.put("fullM", value);
-    }
-
-    public void setFullS(String value) {
-        parts.put("fullS", value);
-    }
-
-    public void setHalfH(String value) {
-        parts.put("halfH", value);
-    }
-
-    public void setHalfM(String value) {
-        parts.put("halfM", value);
-    }
-
-    public void setHalfS(String value) {
-        parts.put("halfS", value);
     }
 
     /** Corsa e trail: il passo sul km secco e sui cinque. */
@@ -442,9 +262,7 @@ public class DisciplineChoice {
      * a meta' non puo' rifiutare una schermata che l'atleta ha per il resto compilato.
      */
     static Integer paceInSeconds(String typed) {
-        // Piu' lungo di quanto la pagina lascia scrivere vale come illeggibile (TextLimits).
-        if (typed == null || typed.isBlank()
-                || !TextLimits.fits(typed, TextLimits.DISCIPLINE_NUMBER)) {
+        if (typed == null || typed.isBlank() || typed.strip().length() > LONGEST) {
             return null;
         }
         java.util.regex.Matcher written =
@@ -460,10 +278,8 @@ public class DisciplineChoice {
     }
 
     private static BigDecimal decimal(String typed, int most) {
-        // Prima del numero: setScale qui sotto, su un «1e-99999999» che il confronto lascia passare,
-        // lavora per secondi. Piu' lungo di quanto la pagina lascia scrivere vale come illeggibile.
-        if (typed == null || typed.isBlank()
-                || !TextLimits.fits(typed, TextLimits.DISCIPLINE_NUMBER)) {
+        // Prima del numero: setScale qui sotto, su un «1e-99999999» che il confronto lascia passare, lavora per secondi.
+        if (typed == null || typed.isBlank() || typed.strip().length() > LONGEST) {
             return null;
         }
         try {

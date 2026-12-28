@@ -31,12 +31,4 @@ class TheSetupSaysItsSentenceUnderTheFieldTest {
         assertThat(after.substring(0, after.indexOf("</p>"))).doesNotContain("Inserisci");
     }
 
-    /** O7: Invio fa «Avanti» (D8) solo se il primo bottone d'invio del modulo può partire. */
-    @Test
-    @DisplayName("il bottone predefinito degli obiettivi non è disabilitato")
-    void theDefaultButtonCanGo() {
-        String page = new OnboardingPages().page(OnboardingStep.GOALS);
-        String first = EnterOnTheGoalsIsContinueTest.submittersOf(page, "goals-form").get(0);
-        assertThat(first).doesNotContainPattern("\\sdisabled(\\s|=|>)");
-    }
 }

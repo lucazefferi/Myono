@@ -45,9 +45,8 @@ public class ProfileSetupAdvice {
     /**
      * The athlete themselves, for the two things the layout decides rather than a page.
      *
-     * <p>Today that is one: whether to offer the way back into the guided setup. It rides on the same
-     * per-request read the banners below already do, so the menu costs nothing to draw. Null on the
-     * anonymous pages, which have no menu either.
+     * <p>It rides on the same per-request read the banners below already do, so it costs nothing to draw. Null on the
+     * anonymous pages.
      */
     @ModelAttribute("athlete")
     public AthleteProfile athlete() {
@@ -57,13 +56,9 @@ public class ProfileSetupAdvice {
     /**
      * What is still missing, most consequential first.
      *
-     * <p>Order is the message: an unfinished setup comes first, then a missing maximum heart rate, which means
-     * nothing can be calculated at all, then an incomplete profile, which means the coach is guessing. Fixing them
-     * in that order is fixing them in the order that helps.
-     *
-     * <p>All of them are shown at once rather than one at a time. A queue that reveals the next
-     * task only after the previous one is done makes finishing feel like whack-a-mole, and hides
-     * how much is left.
+     * <p>A missing maximum heart rate first, which means nothing can be calculated at all, then an incomplete profile, which
+     * means the coach is guessing. An open setup is not one of them since 28/12: until it is finished no other page opens
+     * ({@code OnboardingGate}).
      */
     @ModelAttribute("setupBanners")
     public List<SetupBanner> setupBanners(HttpServletRequest request) {
@@ -80,20 +75,6 @@ public class ProfileSetupAdvice {
             return List.of();
         }
         List<SetupBanner> banners = new ArrayList<>(2);
-
-        // First, and above everything else: the guided setup is still open.
-        //
-        // Reported by Davide, from the step that sends the athlete to the schedule builder - "dopo
-        // salva scheda rimane bloccato, manca bottone avanti". He was right: the setup deliberately
-        // hands them over to real pages (the builder, the importer) and the only
-        // way back was the menu entry, which is behind the hamburger. This is the way back, on every
-        // page, for as long as the setup is unfinished.
-        // /welcome and not the step where they stopped: the door of the setup shows every step with its state, and
-        // knowing the open one here would cost the setup's queries on every page of whoever has not finished it.
-        if (profile.onboardingPending()) {
-            banners.add(new SetupBanner("setup.banner.onboarding.title",
-                    "setup.banner.onboarding", "setup.banner.action.onboarding", "/welcome"));
-        }
 
         // Not on the profile page itself: an invitation to go where you already are is noise, and
         // worse, it reads as though the form you are looking at did not save. getRequestURI()

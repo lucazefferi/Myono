@@ -46,7 +46,7 @@ class ADeletedPlanLeavesItsOutcomeFirstTest {
         PlanOutcomes outcomes = mock(PlanOutcomes.class);
         PlanBookController controller = new PlanBookController(mock(PlanBookService.class), programme, events,
                 mock(PlannedSessionService.class), currentUser, mock(CurrentAthlete.class), new RateLimiter(), 30,
-                mock(app.myono.service.OnboardingService.class), mock(GymBuilder.class),
+                mock(GymBuilder.class),
                 mock(app.myono.service.WeekAvailabilityService.class), mock(app.myono.service.PlanNoteReader.class), null,
                 mock(UserService.class));
         controller.writeOutcomesWith(outcomes);
@@ -70,7 +70,7 @@ class ADeletedPlanLeavesItsOutcomeFirstTest {
         PlanOutcomes outcomes = mock(PlanOutcomes.class);
         PlanBookController controller = new PlanBookController(mock(PlanBookService.class), programme,
                 mock(AthleteEventService.class), mock(PlannedSessionService.class), currentUser, mock(CurrentAthlete.class),
-                new RateLimiter(), 30, mock(app.myono.service.OnboardingService.class), mock(GymBuilder.class),
+                new RateLimiter(), 30, mock(GymBuilder.class),
                 mock(app.myono.service.WeekAvailabilityService.class), mock(app.myono.service.PlanNoteReader.class), null,
                 mock(UserService.class));
         controller.writeOutcomesWith(outcomes);

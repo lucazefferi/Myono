@@ -308,3 +308,4 @@ V304__a_reset_leaves_its_time.sql 1246102922
 V305__the_research_consent.sql 1709033456
 V306__a_plan_leaves_its_outcome.sql -2045505154
 V307__a_plan_keeps_what_the_coach_changed.sql 618562275
+V308__the_setup_leaves_the_plan_to_the_home.sql -1884520722

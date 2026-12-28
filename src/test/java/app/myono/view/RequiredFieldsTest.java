@@ -31,29 +31,24 @@ class RequiredFieldsTest {
         return Files.readString(TEMPLATES.resolve(name));
     }
 
+    /**
+     * The setup's first screen says it once, above the question («Tu · obbligatoria»), and marks the one field that may stay
+     * empty (28/12): every other is needed, and an asterisk on each with a legend was one more thing to read.
+     */
     @Test
-    @DisplayName("the setup's first screen marks every figure it will not walk past")
-    void theBodyStepMarksWhatItInsistsOn() throws IOException {
+    @DisplayName("the setup's first screen says it is required, and marks the one field that is not")
+    void theBodyStepMarksWhatCanWait() throws IOException {
         String body = read("onboarding/body.html");
-
-        assertThat(body)
-                .as("a legend, because a bare asterisk is a convention this screen cannot assume")
-                .contains("#{onboarding.required.legend}");
-        assertThat(body.split("class=\"field-req\"", -1).length - 1)
-                .as("name, birth date, weight, height, sex — and the legend's own mark")
-                .isEqualTo(6);
-        assertThat(body)
-                .as("and the two that are not required say so, since one unmarked field among five "
-                        + "marked ones reads as one that was forgotten")
-                .contains("#{onboarding.optional.mark}");
+        assertThat(body).doesNotContain("class=\"field-req\"")
+                .containsOnlyOnce("#{onboarding.optional.mark}");
+        assertThat(read("fragments/onboarding-shell.html"))
+                .contains("${step.required()} ? #{onboarding.required.eyebrow(${name})}");
     }
 
     @Test
-    @DisplayName("the setup says one discipline is required; «Obiettivi» does not, since a weight alone is a choice (16/12)")
-    void oneDisciplineIsAskedForInBothPlaces() throws IOException {
-        assertThat(read("onboarding/sports.html")).contains("#{goals.disciplines.required}");
-        // Since 16/12 «Obiettivi» starts with «Allenarmi» and «Gestire il peso», and either may be off: whoever only manages
-        // their weight has no discipline, so the page does not ask for one (DECISIONI 2026-12-16 (6)).
+    @DisplayName("«Obiettivi» asks for no discipline, since a weight alone is a choice (16/12)")
+    void theGoalsPageAsksForNoDiscipline() throws IOException {
+        // Whoever only manages their weight has no discipline, so the page does not ask for one (DECISIONI 2026-12-16 (6)).
         assertThat(read("user/goals.html")).doesNotContain("#{goals.disciplines.required}");
     }
 
@@ -74,22 +69,5 @@ class RequiredFieldsTest {
         assertThat(profile).contains("#{profile.needed.legend}");
         assertThat(profile.split("class=\"field-req\"", -1).length - 1)
                 .as("three rows - body, age and sex, name - and the legend").isEqualTo(4);
-        assertThat(profile)
-                .as("the setup's wording belongs to the setup, where it is true")
-                .doesNotContain("#{onboarding.required.legend}");
-    }
-
-    /**
-     * Asked for on exactly two screens: the one where somebody decides whether to answer, and the one
-     * where somebody who answered in a hurry is about to leave.
-     */
-    @Test
-    @DisplayName("both the first and the last setup screen say nothing here is final")
-    void theDisclaimerIsOnTheFirstAndLastScreen() throws IOException {
-        assertThat(read("onboarding/welcome.html")).contains("#{onboarding.editable}");
-        assertThat(read("onboarding/done.html"))
-                .contains("#{onboarding.editable}")
-                .as("and from the closing screen it leads there, closing the setup on the way (taglio 10, T10-D21)")
-                .contains("name=\"to\" value=\"/profile\"");
     }
 }

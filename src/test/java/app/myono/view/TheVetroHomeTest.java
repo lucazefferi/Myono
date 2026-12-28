@@ -189,7 +189,7 @@ class TheVetroHomeTest {
     void theSilhouetteOpensOnTheDrawingItWasLeftOn() throws Exception {
         when(pages.athlete.profile()).thenReturn(Optional.of(new AthleteProfile("Luca", "luca@example.com", LocalDate.of(1990, 5, 14),
                 null, null, null, SupportedLanguage.ITALIAN, Theme.DARK, Accent.PINK, null, null, null, null, null, null, "Europe/Rome",
-                false, LookStyle.GALASSIA, true)));
+                LookStyle.GALASSIA, true)));
 
         String recoveryCard = TemplatePages.element(pages.render(VETRO), "class=\"recovery\"");
 

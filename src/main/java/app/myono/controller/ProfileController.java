@@ -6,7 +6,6 @@ import app.myono.dto.AthleteProfile;
 import app.myono.dto.ChangePasswordForm;
 import app.myono.dto.ProfileForm;
 import app.myono.dto.ProfileNumbers;
-import app.myono.model.OnboardingStep;
 import app.myono.security.CurrentUser;
 import app.myono.security.CurrentUserProvider;
 import app.myono.security.PasswordAttempts;
@@ -17,7 +16,6 @@ import app.myono.security.PasswordPolicy;
 import app.myono.service.BodyComposition;
 import app.myono.service.GdprService;
 import app.myono.service.ProfilePhotoService;
-import app.myono.service.OnboardingService;
 import app.myono.service.UserService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -58,7 +56,6 @@ public class ProfileController {
     private final BodyComposition body;
     private final ProfilePhotoService photos;
     private final GdprService gdpr;
-    private final OnboardingService onboarding;
     /** A limit on typing the password again: see {@link PasswordAttempts}. */
     private final PasswordAttempts passwordAttempts;
     /** Closes the athlete's other sessions after a password change. */
@@ -75,7 +72,6 @@ public class ProfileController {
             BodyComposition body,
             ProfilePhotoService photos,
             GdprService gdpr,
-            OnboardingService onboarding,
             PasswordAttempts passwordAttempts,
             SessionTerminator sessionTerminator,
             Validator validator) {
@@ -87,7 +83,6 @@ public class ProfileController {
         this.body = body;
         this.photos = photos;
         this.gdpr = gdpr;
-        this.onboarding = onboarding;
         this.passwordAttempts = passwordAttempts;
         this.sessionTerminator = sessionTerminator;
         this.validator = validator;
@@ -254,9 +249,6 @@ public class ProfileController {
             return "redirect:/profile?" + sheet.id() + "=true#" + sheet.id();
         }
 
-        // Only a sheet with required data can complete the setup: the others do not ask its state at all.
-        boolean setupWasMissingSomething = sheet.required() && onboarding.isOpen(user.id())
-                && onboarding.firstMissingRequired(user.id()).isPresent();
         String refused = userService.updateProfile(user.id(), form, sheet.fields());
         if (refused != null) {
             // The rule the service keeps for every road that writes a birth date: read above too, so this is
@@ -271,9 +263,6 @@ public class ProfileController {
             // Apply the language right away rather than only at the next login, otherwise saving it
             // would appear to have done nothing.
             localeResolver.setLocale(request, response, userService.getPreferredLanguage(user.id()).toLocale());
-        }
-        if (setupWasMissingSomething && onboarding.firstMissingRequired(user.id()).isEmpty()) {
-            return "redirect:/welcome/" + onboarding.nextAfter(user.id(), OnboardingStep.SPORTS).id();
         }
         redirectAttributes.addFlashAttribute("successKey", "profile.saved");
         return "redirect:/profile";
@@ -458,8 +447,10 @@ public class ProfileController {
      * irreversible action could not be seen at all, and whoever tried again spent the five attempts of
      * the minute. Now it goes back to its sheet, opened by the server, with the sentence in view.
      *
-     * <p>Success lands on the first page of the onboarding (25/12). This session forgets that the setup was over, and the
-     * other sessions end: they remembered it too, and would have gone on inside an account with no profile.
+     * <p>Success lands on the first screen of the setup (25/12), straight and not through {@code /welcome}: a flash lives for
+     * one request, and the sentence that says it is done was lost on the second redirect (28/12). This session forgets that the
+     * setup was over, and the other sessions end: they remembered it too, and would have gone on inside an account with no
+     * profile.
      */
     @PostMapping("/profile/reset")
     public String resetData(
@@ -479,7 +470,7 @@ public class ProfileController {
         sessionTerminator.endOtherSessionsKeepingPhones(request);
         OnboardingGate.askAgain(request.getSession());
         redirectAttributes.addFlashAttribute("successKey", "reset.done");
-        return "redirect:/welcome";
+        return "redirect:/welcome/body";
     }
 
     /** @return the message key of the first problem found, or {@code null} when the form is fine */

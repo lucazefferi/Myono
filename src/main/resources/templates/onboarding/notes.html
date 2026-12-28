@@ -1,17 +1,10 @@
 <!DOCTYPE html>
 <!--
-  The question none of the fields can hold.
+  The last question, optional: what none of the fields can hold - a bad shoulder, a night shift, coeliac disease. Its command
+  closes the setup and opens the Home.
 
-  A bad shoulder, a night shift, coeliac disease, a knee that complains on stairs, "I hate mornings".
-  Every one of those changes what the coach should propose, none of them fits a form, and an athlete who
-  is never asked assumes there is nowhere to say it - so it never gets said, and the coach plans
-  overhead presses for somebody with a torn rotator cuff.
-
-  One line, one thing. Each line is read by the server for what will still be true in a month - the
-  shoulder, the shift, the gluten - and kept as a note of the athlete's (SelfReportNotes, 03/10); a line about
-  today becomes nothing. Nothing is stored as typed: since 03/10 no note is written by hand anywhere, the
-  athlete can only correct, set aside and delete what the coach keeps. The split is the line break -
-  mechanical, visible while typing, never a surprise.
+  One line, one thing. Each line is read by the server for what will still be true in a month and kept as a note of the
+  athlete's (SelfReportNotes, 03/10); a line about today becomes nothing.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
@@ -23,31 +16,27 @@
     <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
         <h1 class="page-title step-heading" th:text="#{onboarding.notes.heading}">Anything I should know?</h1>
 
-        <p class="muted step-heading" th:text="#{onboarding.notes.intro}">
-            Injuries, allergies, shift work, anything that changes how you train. One per line.
-        </p>
         <div class="step-body">
-
             <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}" data-arrive-here>
                 Not right now.
             </div>
 
-            <!--/* Parte una volta (taglio 10, D9): un doppio tocco leggeva - e pagava - ogni riga due volte. Oltre
-                 la decima le righe tornano qui, nella casella, con la frase (D10, dal flash di un redirect). */-->
-            <form th:action="@{/welcome/notes}" method="post" data-send-once>
+            <!--/* Past the tenth line the rest comes back here, in the box, with its sentence (D10, from the flash of a
+                 redirect): then the server's text wins over the one the page kept. */-->
+            <form th:action="@{/welcome/notes}" method="post" data-send-once data-steps-keep data-steps-ends=""
+                  th:attr="data-steps-fresh=${notesText != null} ? 'true' : null">
                 <label for="notes" th:text="#{onboarding.notes.label}">One thing per line</label>
-                <textarea th:maxlength="${T(app.myono.dto.TextLimits).ONBOARDING_NOTES}" id="notes" name="notes" rows="5"
+                <textarea th:maxlength="${T(app.myono.dto.TextLimits).ONBOARDING_NOTES}" id="notes" name="notes" rows="6"
                           th:attr="placeholder=#{onboarding.notes.placeholder}"
                           th:text="${notesText}"></textarea>
                 <p class="muted" th:text="#{onboarding.notes.hint}">
-                    I read each line and keep what stays true over time, among your notes.
+                    I keep what stays true over time, among your notes.
                 </p>
 
                 <button class="btn btn-primary btn-block onboarding-go" type="submit"
-                        th:text="#{onboarding.next}">Continue</button>
+                        th:text="#{onboarding.finish}">Enter Myono</button>
             </form>
-
-            <div th:replace="~{fragments/onboarding-shell :: nav(${stepId}, true)}"></div>
+            <th:block th:replace="~{fragments/onboarding-shell :: skip}"></th:block>
         </div>
     </div>
 </main>

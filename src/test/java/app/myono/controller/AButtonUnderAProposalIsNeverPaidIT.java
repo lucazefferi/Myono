@@ -15,6 +15,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -129,7 +130,7 @@ class AButtonUnderAProposalIsNeverPaidIT extends DatabaseIntegrationTestBase {
         UserAccount account = new UserAccount(athleteId, email, "unused-test-hash", "Test athlete", Instant.now());
         account.setBirthDate(LocalDate.of(1990, 1, 1));
         account.setAccountStatus(AccountStatus.ACTIVE);
-        account.markOnboardingDone();
+        ReflectionTestUtils.setField(account, "onboardingDoneAt", Instant.now());
         account.setTimeZone("Europe/Rome");
         users.saveAndFlush(account);
         return new CurrentUserPrincipal(new CurrentUser(athleteId, email, "Test athlete", Role.USER),
