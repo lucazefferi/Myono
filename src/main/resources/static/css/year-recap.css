@@ -111,11 +111,12 @@
 /* The number told with something everybody has seen. */
 .yr-body > .yr-like { margin-top: 8px; font-size: var(--yr-text); line-height: 1.45; color: var(--ink); text-wrap: balance; }
 .yr-body > .yr-like + .yr-lede { margin-top: 0; }
-/* The kilos in elephants (28/12, Luca): the words, and under them the elephant and its number, in the size of the words. */
-.yr-body > .yr-equal { margin-top: 8px; font-size: var(--yr-text); line-height: 1.45; color: var(--ink); }
-.yr-body > .yr-elephants { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: var(--yr-text); line-height: 1.2; color: var(--accent-text); }
-.yr-elephants .ico { display: block; flex: none; width: 24px; height: 24px; color: inherit; }
-.yr-elephants > b { font-weight: 500; }
+/* The kilos in elephants (28/12, Luca): a sentence with a second line under it on the same columns, so the drawing, the × and the
+   number each stand under their word whatever the number is. The × is centred and never widens its column. */
+.yr-body > .yr-equal { display: grid; grid-template-columns: repeat(3, auto) minmax(0, 1fr); align-items: center; gap: 4px; margin-top: 8px; font-size: var(--yr-text); line-height: 1.45; color: var(--ink); }
+.yr-equal-sign { line-height: 1.2; color: var(--accent-text); }
+.yr-equal-sign.is-times { justify-self: center; margin: 0 -4px; }
+.yr-equal-sign > .ico { display: block; width: 24px; height: 24px; color: inherit; }
 .yr-body > .yr-note { margin-top: 24px; font-size: var(--yr-text); line-height: 1.45; color: var(--ink-2); text-wrap: balance; }
 .yr-note b { color: var(--ink); }
 .yr-body > .yr-hint { margin-top: 8px; font-size: var(--yr-label); color: var(--mut); }
@@ -207,20 +208,20 @@
 .yr-kind { display: block; }
 
 /* The gym: the two figures and what they say beside them. */
-.yr-gym { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 24px; margin-top: 24px; }
+.yr-gym { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 24px; margin-top: 16px; }
 .yr-figures { display: flex; gap: 4px; }
-.yr-figures > svg { display: block; width: auto; height: 200px; }
+.yr-figures > svg { display: block; width: auto; height: 176px; }
 /* On the narrowest phones the longest muscle, «Quadricipiti», keeps its line. */
 @media (max-width: 374px) {
   .yr-gym { gap: 16px; }
-  .yr-figures > svg { height: 160px; }
+  .yr-figures > svg { height: 144px; }
 }
 /* What is counted stands on a thread, never in a box. */
-.yr-tiles { display: grid; margin: 0; padding: 0; list-style: none; }
-.yr-gym > .yr-tiles:only-child { grid-column: 1 / -1; }
-.yr-tile { display: grid; align-content: start; min-width: 0; padding: 8px 0; border-top: 1px solid color-mix(in srgb, var(--ink) 24%, transparent); }
-.yr-tile > b { font-size: var(--yr-second); font-weight: 500; line-height: 1.2; overflow-wrap: anywhere; }
-.yr-tile > span { font-size: var(--yr-label); line-height: 1.35; color: var(--ink-2); }
+.yr-body > .yr-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; padding: 0; list-style: none; }
+.yr-muscle { display: grid; min-width: 0; margin: 0; }
+.yr-tile { display: grid; align-content: start; min-width: 0; padding: 8px 0 0; border-top: 1px solid color-mix(in srgb, var(--ink) 24%, transparent); }
+.yr-tile > b, .yr-muscle > b { font-size: var(--yr-second); font-weight: 500; line-height: 1.2; overflow-wrap: anywhere; }
+.yr-tile > span, .yr-muscle > span { font-size: var(--yr-label); line-height: 1.35; color: var(--ink-2); }
 
 /* The records two a row, the figure first: it is what people look for. */
 .yr-body > .yr-records { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px; padding: 0; list-style: none; }
