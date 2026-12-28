@@ -1,5 +1,6 @@
 /* ---------------------------------------------------------------------------
- * Il vetro liquido della barra in basso (02/12; la lente `#vetro-liquido` in layout.html, la regola in app.css).
+ * Il vetro liquido della barra in basso (02/12; la lente `#vetro-liquido` in layout.html, e `#vetro-capsula` per le due capsule di
+ * Vetro dal 28/12; le regole in app.css).
  *
  * Un filtro SVG dietro a un elemento (`backdrop-filter: url(...)`) lo disegna solo Chromium - Chrome, Edge, la WebView
  * dell'app Android. WebKit (Safari, l'app iPhone, anche Chrome su iPhone) accetta la regola e non disegna niente, e la

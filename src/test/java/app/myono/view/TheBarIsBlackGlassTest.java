@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -18,7 +19,7 @@ import org.junit.jupiter.api.Test;
  * l'alone sotto le icone che non c'è più. Come si vede lo dicono le catture. <b>Dal 02/12 la barra in basso ha la sua faccia</b>
  * (DA-FARE §117 B, Luca: «la barra Liquid Glass solo quella che la contiene, stesso colore scuro»): lo stesso nero, con un
  * riflesso in alto e il bordo più acceso; e la barra piega con una lente quello che scorre sotto, o lo sfoca dove la lente non
- * si disegna (DECISIONI 2026-12-02 (6)).
+ * si disegna (DECISIONI 2026-12-02 (6)). In Vetro la barra sono due capsule, e il vetro sta dietro a ognuna (28/12).
  */
 class TheBarIsBlackGlassTest {
 
@@ -59,6 +60,50 @@ class TheBarIsBlackGlassTest {
         assertThat(rule(css, ".bottom-bar")).as("sulla barra, con la sfocatura dove la lente non si disegna")
                 .contains("border-radius: 18px;").contains("backdrop-filter: var(--bar-behind, blur(");
         assertThat(js).contains("classList.add('has-liquid-glass')");
+    }
+
+    /**
+     * The capsules of Vetro, from the 22/12 cut of the bar in two, had no glass at all: the pane of the whole bar was off, and nothing
+     * took its place (28/12: «Rimetti effetto vetro con distorsione dietro»).
+     */
+    @Test
+    @DisplayName("in Vetro ogni capsula ha il suo vetro: accanto alla barra e non dentro, con le sue misure, e se ne va con lei")
+    void eachCapsuleOfVetroHasItsGlass() throws IOException {
+        String layout = read("src/main/resources/templates/layout.html");
+        String css = read("src/main/resources/static/css/app.css");
+        int bar = layout.indexOf("<nav class=\"bottom-bar\"");
+        String after = layout.substring(layout.indexOf("</nav>", bar), layout.indexOf("<nav class=\"actions-bar\""));
+        assertThat(after).as("after the bar: inside it, a blur sees nothing behind")
+                .contains("<i class=\"bar-glass only-vetro\" aria-hidden=\"true\"></i>")
+                .contains("<i class=\"bar-glass is-right only-vetro\" aria-hidden=\"true\"></i>");
+        assertThat(layout).contains("<filter id=\"vetro-capsula\"").contains("th:href=\"@{/img/vetro-capsula-mappa.png}\"")
+                .contains("<feDisplacementMap in=\"SourceGraphic\" in2=\"capsula\"");
+        assertThat(Path.of("src/main/resources/static/img/vetro-capsula-mappa.png")).exists();
+
+        String pane = rule(css, ".bar-glass");
+        String capsules = rule(css, ":root[data-style=\"galassia\"] .bottom-bar");
+        String small = rule(css, ":root[data-style=\"galassia\"] .actions-toggle:not(:checked) ~ .bottom-bar.is-small");
+        String smallPane = css.substring(css.indexOf("\n.actions-toggle:not(:checked) ~ .bottom-bar.is-small ~ .bar-glass {"));
+        smallPane = smallPane.substring(0, smallPane.indexOf("}"));
+        for (String measure : List.of("--bar-h", "--disc")) {
+            assertThat(value(pane, measure)).as(measure).isEqualTo(value(capsules, measure));
+            assertThat(value(smallPane, measure)).as(measure + ", small").isEqualTo(value(small, measure));
+        }
+        assertThat(value(pane, "--bar-w")).isEqualTo("min(" + inside(value(capsules, "width")) + ", 460px)");
+        assertThat(value(smallPane, "--bar-w")).isEqualTo("min(" + inside(value(small, "width")) + ", 460px)");
+        assertThat(pane).contains("pointer-events: none;");
+        assertThat(css).as("it goes away with the bar: keyboard, typing, the wait of the coach")
+                .contains("html.keyboard-open .bar-glass,").contains("html.is-typing .bar-glass,")
+                .contains("body:has(.ai-summary-box.is-asking) :is(.bottom-bar, .bar-glass) { visibility: hidden; }");
+    }
+
+    private static String value(String rule, String property) {
+        String from = rule.substring(rule.indexOf(" " + property + ": ") + property.length() + 3);
+        return from.substring(0, from.indexOf(";"));
+    }
+
+    private static String inside(String calc) {
+        return calc.substring("calc(".length(), calc.length() - 1);
     }
 
     @Test

@@ -854,7 +854,9 @@ button, input, select, textarea {
   font-size: inherit;
   outline: none;
 }
-button { cursor: pointer; }
+/* No button keeps the browser's own border, grey and raised: a piece that wants a line draws its own. «Trend» on a finished
+   workout had no rule for it and showed that one, square, on every phone (28/12). */
+button { cursor: pointer; border: 0; }
 input::placeholder { color: var(--mut2); }
 
 /*
@@ -6802,6 +6804,7 @@ nav.top .top-sync.is-done .top-sync-tick path { opacity: 1; animation: top-sync-
    senza questa regola la barra in basso starebbe sopra la tastiera, e la tastiera la deve coprire. visibility e non display:
    il posto resta, e chiudendo la tastiera niente si sposta. */
 html.keyboard-open .bottom-bar,
+html.keyboard-open .bar-glass,
 html.keyboard-open .actions-bar { visibility: hidden; }
 
 /* ---------- la barra in fondo ----------
@@ -7949,7 +7952,9 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
 .session-swap > .explain { flex: none; margin: 0; }
 .session-exercise > .session-tools .session-tool,
 .session-exercise > .session-tools button.session-tool,
-.session-exercise > .session-tools button.session-tool:active {
+.session-exercise > .session-tools button.session-tool:active,
+.session-recap-tools > button.session-tool,
+.session-recap-tools > button.session-tool:active {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -23207,7 +23212,7 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .ai-summary-box.is-asking .proposal-wait-card { scale: .75; }
 /* The card sits inside the page's stacking, under the two bars: while it waits they step aside. */
 body:has(.ai-summary-box.is-asking) nav.top,
-body:has(.ai-summary-box.is-asking) .bottom-bar { visibility: hidden; }
+body:has(.ai-summary-box.is-asking) :is(.bottom-bar, .bar-glass) { visibility: hidden; }
 .proposal-wait-row { display: flex; align-items: center; gap: 8px; height: 12px; }
 .proposal-wait-thumb { flex: none; width: 12px; height: 12px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 18%, transparent); }
 .proposal-wait-line { flex: 1 1 0; height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 55%, transparent);
@@ -23517,6 +23522,7 @@ html:is(.keyboard-open, .is-typing) .onboarding .onboarding-go { position: stati
 html:is(.keyboard-open, .is-typing) .more-below,
 html:is(.keyboard-open, .is-typing) .save-float,
 html.is-typing .bottom-bar,
+html.is-typing .bar-glass,
 html.is-typing .actions-bar { visibility: hidden; }
 /* Il riepilogo del coach nella carta di «Quanto hai spinto?» (16/12, Luca; dal 10/12 stava dentro «Muscoli al lavoro»): la
    piega dei pareri della Home, senza la cornice di un riquadro suo dentro alla carta, sotto la scala finché c'è. Toccata la
@@ -23620,7 +23626,8 @@ html.is-typing .actions-bar { visibility: hidden; }
 .session-recap-row.is-skipped .session-recap-head,
 .session-recap-sets > li.is-skipped { opacity: .42; filter: grayscale(1); }
 .session-recap-tools { margin: 0 0 16px 40px; display: flex; }
-.session-recap-tools > .session-tool { min-height: 44px; padding-inline: 16px; }
+/* «Trend» of a finished workout is the same command as under an exercise being done: only wider, alone in its row. */
+.session-recap-tools > button.session-tool { padding-inline: 16px; }
 /* «Braccio singolo» / «Gamba singola» sulla carta della scheda (11/12). */
 .plan-create-single[hidden] { display: none; }
 .plan-create-single { margin: 16px 0 0; }
@@ -24789,13 +24796,14 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   `galassia`): one dark glass for the cards of every page, the parts of the home in the bottom bar, the quick commands and the menu as
   glass tiles over the page gone dark and blurred. Everything here names only `:root[data-style="galassia"]`, so Bento never moves.
 
-  NO BACKDROP BLUR (NothingBlursWhatIsBehindItTest): the page is blurred itself, with a filter, only while a menu is open and
-  nothing scrolls. The cards are gradients.
+  NO BACKDROP BLUR (NothingBlursWhatIsBehindItTest) but behind the two capsules of the bar: the page is blurred itself, with a
+  filter, only while a menu is open and nothing scrolls. The cards are gradients.
 */
 :root:not([data-style="galassia"]) .only-vetro { display: none; }
 :root[data-style="galassia"] {
   --glass-rim: rgb(255 255 255 / .13);
-  --bar-cell: color-mix(in srgb, var(--ink) 70%, var(--bg));
+  /* The icons of the bar: 88% of the ink since the capsules are glass (28/12), so they read on a white picture too. */
+  --bar-cell: color-mix(in srgb, var(--ink) 88%, var(--bg));
   /* Behind an open menu. 14 pixels and 62% on the first try: «La barra delle azioni rapide sfuma troppo lo sfondo. Meno». */
   --behind-blur: 5px;
   --behind-veil: color-mix(in srgb, var(--bg) 46%, transparent);
@@ -24850,15 +24858,16 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   background: var(--page-lights);
   pointer-events: none;
 }
-/* The page goes dark where it passes behind the bar: through the glass of the capsules one could read it. Under the bars of
-   the page itself, which stand above the bottom one. */
+/* The page gets darker towards the bottom, under the bar: enough for the icons to read on a white picture, and little enough to
+   see it bend in the glass of the capsules (28/12; until then it went nearly black, and the glass had nothing to show). Under
+   the bars of the page itself, which stand above the bottom one. */
 :root[data-style="galassia"]:not(.keyboard-open) body:has(> .bottom-bar)::after {
   content: "";
   position: fixed;
   inset: auto 0 0;
   z-index: 3;
   height: calc(var(--barra-giu) + var(--viewport-bottom, 0px) + 66px);
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--page) 80%, transparent) 40%, color-mix(in srgb, var(--page) 94%, transparent));
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--page) 34%, transparent) 40%, color-mix(in srgb, var(--page) 62%, transparent));
   pointer-events: none;
 }
 :root[data-style="galassia"] nav.top {
@@ -24919,7 +24928,8 @@ nav.top .top-chat .ico { width: 20px; height: 20px; }
    Luca, 22/12: «Barra in basso così». Three cells a side of a ring in the glass of the capsules, with only the outline and the
    sign in colour («+ solo contorno e icona colorati»: the full disc was «troppo ingombrante e non matcha col resto»). */
 :root[data-style="galassia"] .bottom-bar {
-  /* Between the capsules there is the page: the glass of the whole bar would draw a box there. */
+  /* Between the capsules there is the page: the glass of the whole bar would draw a box there. Each capsule has its own pane
+     behind (`.bar-glass`, below). */
   --bar-behind: none;
   --capsule:
     linear-gradient(180deg, rgb(255 255 255 / .09), transparent 40%) padding-box,
@@ -24948,6 +24958,43 @@ nav.top .top-chat .ico { width: 20px; height: 20px; }
   box-shadow: var(--capsule-shade);
 }
 :root[data-style="galassia"] .bottom-bar::after { inset: 0 0 0 auto; }
+/* The two capsules are glass (28/12: «Rimetti effetto vetro con distorsione dietro»): a light face with the light on its upper
+   rim, over a pane that bends what scrolls behind. It was lost on 22/12, when the bar became two capsules. One pane each,
+   beside the bar in the layout: inside it a blur sees nothing (static/CLAUDE.md, the root of the backdrop). Same measures as
+   the capsules, which are drawn by the bar. The lens where the browser draws an SVG filter behind an element (Chromium, the
+   Android app); WebKit does not, and there the pane is a light blur. The second written exception of
+   NothingBlursWhatIsBehindItTest. */
+:root[data-style="galassia"] .bottom-bar::before,
+:root[data-style="galassia"] .bottom-bar::after {
+  border-color: rgb(255 255 255 / .2);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / .14), transparent 42%, transparent 78%, rgb(255 255 255 / .05)) padding-box,
+    color-mix(in srgb, var(--page) 44%, transparent) padding-box;
+  box-shadow: var(--capsule-shade), inset 0 1px 0 rgb(255 255 255 / .34), inset 0 -1px 0 rgb(255 255 255 / .12);
+}
+.bar-glass {
+  --bar-h: 58px;
+  --disc: 50px;
+  --bar-w: min(100% - 32px, 460px);
+  position: fixed;
+  bottom: calc(var(--barra-giu) + var(--viewport-bottom, 0px));
+  left: calc(50% - var(--bar-w) / 2);
+  z-index: 29;
+  /* A capsule and its border: the bar leaves ten points beside the «+», and the border takes one a side. */
+  width: calc(var(--bar-w) / 2 - var(--disc) / 2 - 8px);
+  height: var(--bar-h);
+  border-radius: calc(var(--bar-h) / 2);
+  -webkit-backdrop-filter: blur(2px) saturate(140%);
+  backdrop-filter: blur(2px) saturate(140%);
+  pointer-events: none;
+  transition: width var(--motion-in) ease-out, height var(--motion-in) ease-out, left var(--motion-in) ease-out, right var(--motion-in) ease-out;
+}
+.bar-glass.is-right { left: auto; right: calc(50% - var(--bar-w) / 2); }
+.has-liquid-glass .bar-glass {
+  -webkit-backdrop-filter: url(#vetro-capsula) blur(.6px) saturate(140%);
+  backdrop-filter: url(#vetro-capsula) blur(.6px) saturate(140%);
+}
+.actions-toggle:not(:checked) ~ .bottom-bar.is-small ~ .bar-glass { --bar-h: 50px; --disc: 44px; --bar-w: min(100% - 64px, 460px); }
 :root[data-style="galassia"] .bottom-bar > .bar-wave { display: none; }
 :root[data-style="galassia"] .bottom-bar > .bar-icon { color: var(--bar-cell); }
 :root[data-style="galassia"] .bottom-bar > .bar-icon > svg { position: relative; width: 24px; height: 24px; }
@@ -24963,7 +25010,8 @@ nav.top .top-chat .ico { width: 20px; height: 20px; }
   margin: calc(var(--lit) / -2) 0 0 calc(var(--lit) / -2);
   border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
   border-radius: 50%;
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  /* The page under the accent: on glass, a white picture passing behind would take the lit icon away. */
+  background: linear-gradient(color-mix(in srgb, var(--accent) 22%, transparent) 0 0), color-mix(in srgb, var(--page) 72%, transparent);
 }
 :root[data-style="galassia"] .actions-bar > .actions-go {
   --vetro: var(--accent);
@@ -24995,7 +25043,8 @@ nav.top .top-chat .ico { width: 20px; height: 20px; }
 }
 :root[data-style="galassia"] .actions-toggle:not(:checked) ~ .bottom-bar.is-small > .actions-fab { width: var(--disc); height: var(--disc); }
 @media (prefers-reduced-motion: reduce) {
-  :root[data-style="galassia"] .actions-fab > svg { transition: none; }
+  :root[data-style="galassia"] .actions-fab > svg,
+  .bar-glass { transition: none; }
 }
 
 /* ---------- what is behind an open menu: dark and blurred ---------- */

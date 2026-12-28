@@ -30,7 +30,9 @@ import org.junit.jupiter.api.Test;
  * on its {@code ::before}: the bar has a view-transition-name, which makes it a backdrop root, and a descendant of it sees
  * nothing behind. One blur on one
  * fixed surface, measured the same way: about 1,3 ms per frame with the lens or the blur, 0,5-0,9 without
- * (DECISIONI 2026-12-02 (6)). Only there:
+ * (DECISIONI 2026-12-02 (6)). <b>And since 28/12 the two panes behind the capsules of Vetro</b> ({@code .bar-glass}, «Rimetti
+ * effetto vetro con distorsione dietro»): there the bar itself has none, so it is still one bar of glass on the screen, measured
+ * at half a millisecond a frame. Only there:
  * every other rule, the tiles and the actions bar included, stays without.
  * The landing page has its own sheet and is not covered: it is one screen with a bar over a static
  * hero, and it is not the page that was reported.
@@ -58,6 +60,11 @@ class NothingBlursWhatIsBehindItTest {
                 assertThat(bar).as("the written exception: the bottom bar is real glass (Luca, 02/12: «Sfocatura vera», then"
                         + " «effetto distorsione Liquid Glass»)").contains("backdrop-filter: var(--bar-behind, blur(")
                         .contains("backdrop-filter: var(--bar-behind, url(#vetro-liquido)");
+                assertThat(rules).as("in Vetro the panes of the capsules take the place of the glass of the whole bar")
+                        .contains("  --bar-behind: none;");
+                String panes = rule(rules, "\n.bar-glass {") + rule(rules, "\n.has-liquid-glass .bar-glass {");
+                assertThat(panes).contains("backdrop-filter: blur(").contains("backdrop-filter: url(#vetro-capsula)");
+                bar += panes;
             }
             String others = rules;
             for (String one : bar.split("(?<=\\n})")) {

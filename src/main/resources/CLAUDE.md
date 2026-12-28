@@ -900,7 +900,8 @@ filo colorato corre solo sul bordo basso, con il suo bagliore e senza alone sull
 quei gettoni, non un nero suo, e non sfoca. **Dal 02/12 la barra in basso ha la sua faccia** (`--bar-glass-*` sul suo
 `::before`: lo stesso nero, un riflesso in alto, il bordo più acceso) **ed è vetro liquido**: una lente che piega quello che
 scorre sotto dove il browser la disegna, la sfocatura altrove - l'eccezione scritta alla regola del 29/09, solo sulla barra
-stessa (`NothingBlursWhatIsBehindItTest`, DECISIONI 2026-12-02 (6)); la barra delle azioni no. **Scorrendo in giu' la barra si stringe** (`is-small`, 02/11), **e il dito che la tocca la riapre intera** (05/11): cambiano larghezza, altezza e margini, il fondo resta
+stessa (`NothingBlursWhatIsBehindItTest`, DECISIONI 2026-12-02 (6)); la barra delle azioni no. In Vetro il vetro è dietro a ognuna
+delle due capsule, con le loro misure: chi le cambia cambia anche `.bar-glass` (DECISIONI 2026-12-28 (9)). **Scorrendo in giu' la barra si stringe** (`is-small`, 02/11), **e il dito che la tocca la riapre intera** (05/11): cambiano larghezza, altezza e margini, il fondo resta
 fermo, e la campana segue dal suo `ResizeObserver` (`TheBarShrinksWhenScrollingTest`).
 **E la seconda barra, delle azioni (02/11), segue le stesse regole**: fissa, centrata con i margini automatici e non con un
 transform. Un box scuro senza bordo (il fondo e il raggio della barra in basso), e sopra le tre tessere con il filo della barra in
