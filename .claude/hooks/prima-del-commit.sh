@@ -8,10 +8,12 @@ set -u
 input=$(cat)
 
 # Il comando che sta per partire, non il testo intorno: la prima versione guardava tutto l'input, e
-# si fermava su un documento che nominava il commit dentro un heredoc.
+# si fermava su un documento che nominava il commit dentro un heredoc. Vale anche con un comando che lo lancia
+# davanti (`timeout`, `env`) o una variabile: il 28/12 due commit scritti cosi' hanno saltato le prove, e una era rossa.
+WRAPPED='((timeout|nice|nohup|time|env|command|exec|setsid)([[:space:]]+[^[:space:];&|()]+)*[[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*'
 command=$(printf '%s' "$input" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("tool_input",{}).get("command",""))' 2>/dev/null) \
   || command="$input"
-if ! printf '%s\n' "$command" | grep -Eq '(^|[;&|(]|&&|\|\|)[[:space:]]*git([[:space:]]+-C[[:space:]]+[^[:space:]]+)?[[:space:]]+commit([[:space:]]|$)'; then
+if ! printf '%s\n' "$command" | grep -Eq "(^|[;&|({])[[:space:]]*${WRAPPED}git([[:space:]]+-[cC][[:space:]]+[^[:space:]]+)*[[:space:]]+commit([[:space:]]|\$)"; then
   exit 0
 fi
 

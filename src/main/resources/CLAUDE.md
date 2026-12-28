@@ -108,14 +108,15 @@ importati)»*, poi *«prendi una regola anche per grafici futuri»*). Un grafico
   blocchi con il dito, e il fumetto da `fragments/chart-touch :: bubble`; l'allenamento (Chart.js) con il dito di lato e il valore
   sopra al punto (DECISIONI 2026-11-22 (9)). Un grafico nuovo nasce con tutto questo.
 
-**Una barra di avanzamento è un'onda fin dove è carica** (01/12, Luca: *«le barre falle così»*, *«7 e 7»*): la scatola che si
-riempie è `.macro-fill` o `.ai-left-fill` con la classe `fill-N`, e dice il suo colore in `--bar`, mai in `background`; l'onda e
-la pista le disegna la regola «LE BARRE A ONDA» in `app.css` (`TheBarsAreWavesTest`). Una barra nuova usa quelle scatole, non
-una sua. Piena è dritta. Gli anelli no. **La barra delle calorie effettive no: dal 24/12 è a lineette** (Luca: *«una serie di
-lineette verticali inclinate»*), una maschera sulla stessa scatola (`--ticks`, `TheCalorieBarIsTicksTest`); è l'unica, e una barra nuova
-resta un'onda. **E all'ingresso l'onda si scopre, ferma, fino al suo punto** (02/12, Luca: *«deve essere
-come una barra unica già curvata che si riempie gradualmente»*): `wave-fill` sul `::before`, mai uno `scaleX` sulla scatola, che stira le
-gobbe; e la pista (`wave-rail` sull'`::after`) parte dalla punta, con la fine ferma (`TheBarsAreWavesTest`).
+**Una barra di avanzamento è a tacche inclinate, accese fin dove è carica** (le calorie dal 24/12, tutte dal 28/12, Davide: *«Togli
+tutte le barre ondulate dall'app, queste falle a tacche come calorie»*): la pista è `.macro-track`, `.week-cycle-bar`, `.ai-left-track`
+o `.nutrition-progress-track`, la scatola che si riempie è `.macro-fill` o `.ai-left-fill` con la classe `fill-N`, e le tacche le
+disegna una regola sola, «THE PROGRESS BARS ARE TICKS» in `app.css` (`TheProgressBarsAreTicksTest`). Una barra nuova usa quelle scatole,
+non una sua. Vanno dal colore di dettaglio all'accento, misurati sulla pista intera; chi avvisa (la riserva del coach che finisce) dice
+i suoi due colori in `--bar-from` e `--bar-to`, mai in `background`. Gli anelli no. **All'ingresso le tacche si scoprono, ferme**
+(`ticks-fill`, un ritaglio): mai uno `scaleX`, che le stira. **Nel box del cibo «deficit» e «surplus» sono del quadrante** (28/12,
+`CalorieDial`: mangiato contro bruciato, solo con un dispositivo che somma la giornata): la distanza dall'obiettivo, accanto a lui, si
+dice «Ne restano».
 
 **Una foto sfumata in una carta e' piena dal 60% della larghezza della carta** (Luca, 03/11: *«tutte le immagini sfumate nelle
 card dell'applicazione devono avere le sfumature che ricadono nello stesso punto orizzontalmente e, dove possibile, anche
@@ -338,8 +339,9 @@ l'obiettivo (01/12) è uscito il 24/12 con ogni alone degli anelli (Luca: *«Tog
 parlano i numeri arancioni. Un alone è fermo, mai su qualcosa che si ridisegna a ogni fotogramma.
 **In Vetro una tessera dentro una carta è vetro scuro** (`--glass-tile`, 24/12, Luca: *«falle di vetro scuro anziché chiaro»*), e una
 carta, una pastiglia, un bottone e una tessera del menu sono vetro chiaro: una tessera nuova legge quel vetro e non ne scrive uno
-suo (`TheTilesAreDarkGlassTest`). **Il box scuro con il bordo che sfuma** (`--dark-box`, `--dark-box-lit`) è di «Myono dice» e del
-box del pasto, e sta scritto lì una volta (`TheFoodBoxOfVetroTest`). L'anello acceso è una tela disegnata
+suo (`TheTilesAreDarkGlassTest`). **Il box scuro con il bordo che sfuma** (`--dark-box`, `--dark-box-lit`) è di dove
+parla Myono: «Myono dice», il box del pasto e il riepilogo del coach di una seduta finita (28/12), una regola sola per i tre
+(`TheFoodBoxOfVetroTest`, `TheCoachsSummaryIsTheDarkCardTest`). L'anello acceso è una tela disegnata
 una volta da `app.js` («L'anello di Galassia»). Una superficie nuova che in Galassia deve accendersi aggiunge le sue regole in quel
 blocco, non un alone suo altrove.
 **Dal 15/12 Bento è il Galassia dei mock** (Luca: *«galassia rimane uguale a ora, bento diventa il galassia di questo
@@ -626,7 +628,9 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   campi costano 334 byte compressi l'uno: non e' quello il motivo per cambiare strada.
 - **Aprire e chiudere e' un gancio generico** (`[data-sheet-open]` con l'id, `[data-sheet-close]`),
   delegato sul documento: agganciare trenta bottoni uno per uno vuol dire riagganciarli a ogni
-  scambio HTMX.
+  scambio HTMX. **In un elenco l'id del foglio porta la riga** (`piano-<id>`): se la pagina ha gia' un foglio con quel nome il
+  tocco apre lui e non segue il collegamento, e in «Utenti» ogni riga riapriva quello della prima persona toccata (28/12,
+  `EachRowOpensItsOwnSheetTest`).
 - **Due moduli in un foglio sono fratelli, mai annidati**, e il salva in fondo manda il suo per
   attributo (`form="..."`), perche' la barra sta sotto al corpo che scorre.
 - **Un foglio che il server manda aperto dice come si chiude senza script, e cosa togliere
@@ -898,7 +902,8 @@ filo colorato corre solo sul bordo basso, con il suo bagliore e senza alone sull
 quei gettoni, non un nero suo, e non sfoca. **Dal 02/12 la barra in basso ha la sua faccia** (`--bar-glass-*` sul suo
 `::before`: lo stesso nero, un riflesso in alto, il bordo più acceso) **ed è vetro liquido**: una lente che piega quello che
 scorre sotto dove il browser la disegna, la sfocatura altrove - l'eccezione scritta alla regola del 29/09, solo sulla barra
-stessa (`NothingBlursWhatIsBehindItTest`, DECISIONI 2026-12-02 (6)); la barra delle azioni no. **Scorrendo in giu' la barra si stringe** (`is-small`, 02/11), **e il dito che la tocca la riapre intera** (05/11): cambiano larghezza, altezza e margini, il fondo resta
+stessa (`NothingBlursWhatIsBehindItTest`, DECISIONI 2026-12-02 (6)); la barra delle azioni no. In Vetro il vetro è dietro a ognuna
+delle due capsule, con le loro misure: chi le cambia cambia anche `.bar-glass` (DECISIONI 2026-12-28 (9)). **Scorrendo in giu' la barra si stringe** (`is-small`, 02/11), **e il dito che la tocca la riapre intera** (05/11): cambiano larghezza, altezza e margini, il fondo resta
 fermo, e la campana segue dal suo `ResizeObserver` (`TheBarShrinksWhenScrollingTest`).
 **E la seconda barra, delle azioni (02/11), segue le stesse regole**: fissa, centrata con i margini automatici e non con un
 transform. Un box scuro senza bordo (il fondo e il raggio della barra in basso), e sopra le tre tessere con il filo della barra in

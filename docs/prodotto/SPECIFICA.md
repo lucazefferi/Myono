@@ -1553,6 +1553,15 @@ informativo senza vendor lock-in.
 > [v4.670]: oltre l'obiettivo restano arancioni i numeri. In Vetro ogni anello sta dentro una scala di quaranta tacche accese fino
 > alla sua percentuale, il box del pasto è il box scuro di «Myono dice», e «Come sto andando?», «Dettagli alimentazione» e
 > «Registra un pasto passato» sono scuri come lui; Bento tiene i suoi pieni (`docs/DECISIONI.md`, 2026-12-24 (10)).
+> **[v4.913] (2026-12-28)** **Il box del cibo dice le calorie bruciate, basali e attive, e il bilancio di oggi**: accanto alla cifra
+> grande un quadrante con la lancetta (deficit a sinistra, in pari in alto, surplus a destra: mangiato meno basali e attive fino a
+> ora), e sotto la barra Assunte, Basali e Attive. Solo se un dispositivo somma la giornata con le basali; altrimenti il box è
+> quello di prima. Con il quadrante la riga sotto la barra dice «Ne restano» o «Oltre di», non «Deficit calorico»
+> (`docs/DECISIONI.md`, 2026-12-28 (11)).
+> **[v4.916] (2026-12-28)** **Tutte le barre di avanzamento sono a tacche come quella delle calorie**: il recupero di un allenamento in
+> «Cosa ho considerato», il blocco del piano, la riserva del coach, l'attesa di una proposta e le barre degli amministratori. Le tacche
+> sono grigie sulla pista e vanno dal dettaglio all'accento fin dove la barra è carica; la riserva del coach resta gialla dal 70% e
+> rossa dal 90%. L'onda della [v4.677] e della [v4.678] non c'è più (`docs/DECISIONI.md`, 2026-12-28 (14)).
 > **[v4.677] (2026-12-02)** **Le barre a onda si riempiono scoprendosi**: l'onda è già disegnata alla sua misura e si scopre da
 > sinistra fino al suo punto, come una curva sola; prima la barra intera si allargava da zero e le gobbe si stiravano. La linea
 > sottile a destra parte sempre dalla punta dell'onda e finisce ferma in fondo. E a ogni ripetizione dell'onda non c'è più la tacca.
@@ -1841,6 +1850,9 @@ informativo senza vendor lock-in.
 > di scarico dice «più leggera». **Al passo «Quali schede usi?»** le schede sono divise in create da te, create da Myono e importate da
 > una foto, dicono la data e si aprono sugli esercizi. L'attesa ha un passo in più, «Rileggo tutto il piano»
 > (`docs/DECISIONI.md`, 2026-12-28 (6); `docs/prodotto/MODELLO.md` §6).
+> **[v4.917] (2026-12-28)** **La conferma mette le schede di palestra nei giorni che la proposta ha mostrato.** Cosa carica un esercizio
+> del catalogo si sa da quando la scheda è scritta, e la proposta dispone la settimana su quello: prima lo sapeva solo la conferma, a
+> volte, e la scheda di gambe poteva finire un giorno più in là (`docs/DECISIONI.md`, 2026-12-28 (15)).
 > **[v4.660] (2026-12-01)** **«No, cambio qualcosa» sotto la proposta del piano riporta al modulo**, com'era scritto e
 > sull'ultimo passo, dove il riquadro delle parole dice cosa cambiare; non apre più una casella sotto la proposta
 > (`docs/DECISIONI.md`, 2026-12-01).
@@ -3060,7 +3072,7 @@ informativo senza vendor lock-in.
   > **[v4.759] (2026-12-10)** Non più una voce sotto le serie: «Trend» è il terzo comando sotto il nome, accanto a «Come si
   > fa» e «Sostituisci» (Davide: *«Trend carichi spostalo lì così accorciamo le card degli esercizi»*), anche a seduta finita.
   > Nella stessa carta, sopra le serie, la casella «Gamba singola» o «Braccio singolo» (dalla [v4.874] la scheda la ricorda; dalla [v4.876] accanto c'è «Imposta una variante»; dall'etichetta del catalogo; «Lato
-  > singolo» su un nome scritto a mano che il catalogo non riconosce; niente su un esercizio del catalogo neutro): spuntata, ogni serie ha due spunte, Sx e Dx, le ripetizioni sono per lato e il totale dei kg conta tutti e
+  > singolo» su un nome scritto a mano che il catalogo non riconosce; niente su un esercizio del catalogo neutro): spuntata, la spunta di ogni serie è in due metà, una per lato (dalla [v4.914]; prima erano due, Sx e Dx, al posto del recupero), le ripetizioni sono per lato e il totale dei kg conta tutti e
   > due. Sotto, il campo «Appunti» con «Memorizza appunto», che lo riporta nelle prossime sedute della scheda. Un esercizio
   > aperto alla volta: aprirne uno chiude gli altri (`docs/DECISIONI.md`, 2026-12-10 (7)).
   > **[v4.760] (2026-12-10)** A seduta finita, fra il riepilogo del coach e «Cosa hai fatto», e sulla pagina della sua attività,
@@ -3403,6 +3415,16 @@ informativo senza vendor lock-in.
   > `docs/DECISIONI.md`, 2026-12-24 (12).
   > **[v4.883] (2026-12-24)** **La sagoma del recupero ha un interruttore «2D | HD» e l'account ricorda la scelta** (V303); di
   > partenza il 2D. `docs/DECISIONI.md`, 2026-12-24 (13).
+  >
+  > **[v4.912] (2026-12-28)** **Un esercizio si apre sempre in cima**, la sua carta subito sotto «In esecuzione»: toccato
+  > nell'elenco o aperto da solo quando si conclude quello di prima. Fino ad allora la pagina restava dov'era, e il nome finiva
+  > coperto (`docs/DECISIONI.md`, 2026-12-28 (10)).
+  > **[v4.914] (2026-12-28)** **Un lato alla volta, la riga resta intera**: con «Braccio singolo» o «Gamba singola» il recupero c'è
+  > come in ogni serie, e la spunta è una sola, tagliata a 45 gradi in due metà. Ogni tocco ne riempie una; con due la serie è
+  > fatta, il terzo la svuota. Dopo la prima metà il recupero dice «poi l'altro braccio». `docs/DECISIONI.md`, 2026-12-28 (12).
+  > **[v4.915] (2026-12-28)** **«Riepilogo del coach» sulla carta di «Myono dice»**: a seduta finita la carta del commento, con
+  > «Quanto hai spinto?» finché non lo si dice, è scura con il bordo dall'accento al dettaglio, in Vetro e in Bento.
+  > `docs/DECISIONI.md`, 2026-12-28 (13).
 - **[v3.12] (2026-09-23) Il menu laterale ha in testata la foto del profilo e il nome** (solo il
   primo, al posto di «MENU»), con l'iniziale quando la foto non c'è; la foto si carica solo quando
   il menu si apre. Le voci di primo livello hanno la loro icona, bianca o nera secondo il tema.
@@ -4634,6 +4656,9 @@ informativo senza vendor lock-in.
 > pagine d'errore, e gli account in Bento passano a Vetro una volta (V299). Bento si rimette da «Colori e stile», e la scelta resta
 > sull'account, su ogni dispositivo (`docs/DECISIONI.md`, 2026-12-23 (1)). Dalle altre pagine le icone della barra aprono la parte
 > della Home che nominano, e «Indietro» torna sulla parte lasciata (2026-12-23 (2)).
+> **[v4.911] (2026-12-28)** **Le due capsule della barra di Vetro sono di vetro**: quello che scorre dietro si intravede, e su
+> Android e Chrome si piega sul bordo; sull'iPhone, dove Safari non sa disegnarlo, è una sfocatura leggera
+> (`docs/DECISIONI.md`, 2026-12-28 (9)).
 > **[v4.853] (2026-12-22)** *(sostituisce Galassia, da [v4.540] in poi)* **I due stili sono Bento e Vetro.** Vetro ha preso il posto
 > di Galassia per chi l'aveva scelta (il valore salvato resta `galassia`). Le carte di ogni pagina sono un vetro scuro solo, con le
 > luci dei due colori della tavolozza dietro. La barra in basso porta le parti della Home in due capsule - Oggi, Feed, Allenamenti,

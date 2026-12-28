@@ -78,7 +78,6 @@ class TheProposalShowsItsCardsTest {
         when(proposals.outcomeOf(any(), any())).thenReturn(created);
         when(book.create(any(), any())).thenReturn(created);
         when(gymBuilder.draftForAPlan(eq(ATHLETE), anyInt(), any(), any())).thenReturn(cards);
-        when(gymBuilder.saveForAPlan(ATHLETE, cards)).thenReturn(List.of(UUID.randomUUID()));
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setSession(session);
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
@@ -173,9 +172,8 @@ class TheProposalShowsItsCardsTest {
 
         assertThat(controller.confirm(session, Locale.ITALIAN, new RedirectAttributesModelMap()))
                 .startsWith("redirect:/piani/" + PLAN);
-        verify(gymBuilder).saveForAPlan(ATHLETE, cards);
+        verify(proposals).writeCards(ATHLETE, PLAN, cards);
         verify(gymBuilder, never()).writeForAPlan(any(), anyInt(), any(), any());
-        verify(book).attachMyonoCards(eq(ATHLETE), eq(PLAN), any());
     }
 
     /**

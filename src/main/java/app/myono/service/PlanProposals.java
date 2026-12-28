@@ -28,7 +28,8 @@ import jakarta.persistence.EntityManager;
  * libero lo legge il modulo una volta sola.
  *
  * <p>Gli ascolti che una creazione accende non escono dalla transazione: la lettura degli esercizi parte solo dopo un commit
- * ({@code ExerciseReader}), e qui il commit non c'è.
+ * ({@code ExerciseReader}), e qui il commit non c'è. What Java knows of a new exercise is written with it, so the week is
+ * arranged on the true loads, and the yes writes the cards of the proposal in one transaction ({@link #writeCards}).
  */
 @Service
 public class PlanProposals {
@@ -512,6 +513,28 @@ public class PlanProposals {
         }
     }
 
+    /** The drafted cards saved, and what the plan wrote with them; empty when there was nothing to save. */
+    private record Attached(List<UUID> saved, Optional<PlanCalendar.Written> written) {
+    }
+
+    /** One gesture for the proposal, the coach that reads it and the yes: the drafted cards saved and put on the plan's gym days. */
+    private Attached attach(UUID userId, UUID planId, app.myono.dto.GymDraft drafted) {
+        List<UUID> saved = gym == null || drafted == null ? List.of() : gym.saveForAPlan(userId, drafted);
+        // Le righe sono ancora nella sessione di Hibernate: le letture fatte con JDBC non le vedrebbero.
+        entities.flush();
+        return new Attached(saved, saved.isEmpty() ? Optional.empty() : book.attachMyonoCards(userId, planId, saved));
+    }
+
+    /**
+     * The yes to the cards the proposal showed, in one transaction (28/12): what an exercise loads is read after a commit, and a
+     * reading that came between the save and the calendar moved a card away from the day the athlete had seen.
+     *
+     * @return what the plan wrote, or empty when no card was saved and its gym days stay the planner's
+     */
+    public Optional<PlanCalendar.Written> writeCards(UUID userId, UUID planId, app.myono.dto.GymDraft drafted) {
+        return transactions.execute(status -> attach(userId, planId, drafted).written());
+    }
+
     /** The plan of this request as the yes would write it, in a transaction that is rolled back; null when it is not created. */
     ToReview toReview(UUID userId, PlanBookService.Request request, app.myono.dto.GymDraft drafted) {
         return transactions.execute(status -> {
@@ -520,11 +543,8 @@ public class PlanProposals {
             if (!planned.created()) {
                 return null;
             }
-            List<UUID> saved = gym == null || drafted == null ? List.of() : gym.saveForAPlan(userId, drafted);
-            entities.flush();
-            PlanBookService.Outcome outcome = saved.isEmpty() ? planned
-                    : book.attachMyonoCards(userId, planned.planId(), saved).map(planned::with).orElse(planned);
-            return new ToReview(outcome.weeks(), saved);
+            Attached attached = attach(userId, planned.planId(), drafted);
+            return new ToReview(attached.written().map(planned::with).orElse(planned).weeks(), attached.saved());
         });
     }
 
@@ -540,11 +560,8 @@ public class PlanProposals {
             if (!planned.created()) {
                 return new Proposal(planned, null, List.of());
             }
-            List<UUID> saved = gym == null || drafted == null ? List.of() : gym.saveForAPlan(userId, drafted);
-            // Le righe sono ancora nella sessione di Hibernate: le letture fatte con JDBC non le vedrebbero.
-            entities.flush();
-            PlanBookService.Outcome outcome = saved.isEmpty() ? planned
-                    : book.attachMyonoCards(userId, planned.planId(), saved).map(planned::with).orElse(planned);
+            Attached attached = attach(userId, planned.planId(), drafted);
+            PlanBookService.Outcome outcome = attached.written().map(planned::with).orElse(planned);
             entities.flush();
             List<PlanWeekView> weeks = new ArrayList<>();
             Optional<PlanWeekView> first = calendar.week(userId, outcome.planId(), 1, locale);
@@ -587,7 +604,7 @@ public class PlanProposals {
             return new Proposal(outcome, book.card(userId, outcome.planId(), locale).orElse(null), List.copyOf(weeks),
                     gymsInARow(rows, locale), List.copyOf(months), later, java.util.Set.copyOf(days), beside,
                     runCards(userId, rows, starts, locale), calendar.runMethodOf(userId, outcome.planId()),
-                    gymCards(userId, drafted, saved, request.gym() == null ? List.of() : request.gym().cards(), rows));
+                    gymCards(userId, drafted, attached.saved(), request.gym() == null ? List.of() : request.gym().cards(), rows));
         });
     }
 

@@ -49,7 +49,8 @@ import app.myono.model.ExerciseLoad;
  * modello non risponde resta la lettura di Java, e non si richiede: il nome è letto.
  *
  * <p><b>Dopo, non durante.</b> Si ascolta a transazione chiusa e su un altro thread: salvare una scheda non aspetta il
- * modello, e una lettura che fallisce non annulla il salvataggio.
+ * modello, e una lettura che fallisce non annulla il salvataggio. The load of a new exercise that Java knows is already
+ * written with it since 28/12 ({@link CatalogLink#readingOf}): here come its zones, the renamed ones and the unknown names.
  */
 @Service
 public class ExerciseReader {

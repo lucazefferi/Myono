@@ -289,12 +289,6 @@
   --surface-2: #1b2e52;
   /* Quieter fills: tiles, inputs, chips. */
   --field: rgba(255, 255, 255, .03);
-  /* L'onda delle barre di avanzamento (01/12): un periodo da 46 per 10 punti - sette gobbe su e sette giù su una barra piena del
-     telefono (Luca: «portiamolo a 7 e 7»; erano dieci) - la maschera di LE BARRE A ONDA. La curva va oltre i due bordi
-     del pezzo (02/12): tagliata lì, il tratto spesso finiva dritto e a ogni ripetizione c'era una tacca. */
-  /* Dal 02/12 il tratto è quello degli anelli dei macro in Galassia (Luca: «la serpentina stesso effetto neon e stesso
-     spessore degli anelli», DA-FARE §119): 5,5 punti, in un pezzo alto 14 perché la curva non tocchi i bordi. */
-  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='14'%3E%3Cpath d='M-46 7 C-34.5 3.4 -34.5 3.4 -23 7 S-11.5 10.6 0 7 S11.5 3.4 23 7 S34.5 10.6 46 7 S57.5 3.4 69 7 S80.5 10.6 92 7' fill='none' stroke='black' stroke-width='5.5'/%3E%3C/svg%3E");
   --field-soft: rgba(255, 255, 255, .015);
   --track: rgba(255, 255, 255, .07);
 
@@ -854,7 +848,9 @@ button, input, select, textarea {
   font-size: inherit;
   outline: none;
 }
-button { cursor: pointer; }
+/* No button keeps the browser's own border, grey and raised: a piece that wants a line draws its own. «Trend» on a finished
+   workout had no rule for it and showed that one, square, on every phone (28/12). */
+button { cursor: pointer; border: 0; }
 input::placeholder { color: var(--mut2); }
 
 /*
@@ -1778,8 +1774,7 @@ dialog > p.muted,
   color: var(--mut);
 }
 .admin-users .admin-fig-days { font-size: 11px; color: var(--mut2); }
-.admin-users .admin-period-bar { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.admin-users .admin-period-bar .ai-left-track { flex: 1 1 0; min-width: 0; height: 6px; }
+.admin-users .admin-period-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
 .admin-users .admin-period-value { font-size: 13px; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
 /* Il mese vero sopra il tetto (28/11): dopo un reset l'atleta ha avuto più AI di quella che il piano dà. */
 .admin-users .admin-period-value.is-over { color: var(--danger-ink); }
@@ -2449,8 +2444,7 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
    the pill is drawn by its number: a layer as wide as the grid (100cqw) and as tall as the row, behind the cells. Done is
    the detail colour full («Le serie chiuse color dettaglio»), with the boxes in white glass; the set to do now has the accent's edge and its rest in the accent; the
    sets after it are grey until their turn. Only the numbers sit in the boxes: the plan's figure under them goes.
-   With «Braccio singolo» too (23/12, Luca: «non si illuminano le serie concluse»): that grid had the colours of a done
-   set and no pill under them, so the boxes stayed grey. */
+   With «Braccio singolo» too (23/12, Luca: «non si illuminano le serie concluse»), which is this same grid since 28/12. */
 .session-exercise .session-grid-kg { container-type: inline-size; isolation: isolate; row-gap: 24px; }
 .session-exercise .session-grid-kg > .session-row-n,
 .session-exercise .session-grid-kg > .session-row-x { position: relative; align-self: stretch; display: grid; place-items: center; }
@@ -2507,7 +2501,30 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
 .session-exercise .session-cell.is-later,
 .session-exercise .plan-tick.is-later { opacity: .6; }
 .session-exercise .session-row-n.is-later::before { opacity: 1; }
-.session-exercise .session-grid:not(.session-grid-sides) > .session-grid-h:nth-child(4) { color: var(--accent-text); }
+.session-exercise .session-grid > .session-grid-h:nth-child(4) { color: var(--accent-text); }
+/* ONE ARM OR ONE LEG AT A TIME (28/12, Davide: «una sola spunta divisa in due da linea a 45 gradi con minimo spazio tra le
+   due metà e ogni tocco ne riempe mezza»). The svg draws the two halves, each with its half of the sign, so the button under
+   it keeps the size and nothing else: no face, no edge, no shadow. A full half is the detail colour, like a tick; on the
+   pill of a done set both are the white glass of its boxes. */
+.session-exercise .session-grid-kg > .plan-tick.is-halves,
+.session-exercise .session-grid-kg > .plan-tick.is-halves:active { border: 0; background: none; box-shadow: none; }
+.plan-tick.is-halves > svg { width: 100%; height: 100%; }
+.plan-tick-half > path {
+  fill: transparent;
+  stroke: color-mix(in srgb, var(--ink) 28%, transparent);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.plan-tick-half > .plan-tick-sign {
+  fill: none;
+  stroke: color-mix(in srgb, var(--mut) 55%, transparent);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.plan-tick-half.is-full > path { fill: var(--accent-2); stroke: var(--accent-2); }
+.plan-tick-half.is-full > .plan-tick-sign { fill: none; stroke: var(--on-accent-2); }
+.plan-tick.is-done > svg > .is-full > path { fill: rgb(255 255 255 / .35); stroke: rgb(255 255 255 / .5); }
+.plan-tick.is-done > svg > .is-full > .plan-tick-sign { fill: none; stroke: var(--on-accent-2); }
 /* The pen beside the name of an exercise added in the workout (21/12): drawn at 32, taken at 44. */
 .session-rename-open {
   position: relative;
@@ -2750,6 +2767,14 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   pointer-events: none;
   animation: tick-ring var(--motion-big) var(--ease-exit) forwards;
 }
+/* Un lato alla volta (28/12): scatta la meta' appena accesa, e l'anello aspetta la serie intera. */
+.plan-tick.is-just-ticked[aria-pressed="mixed"] .plan-tick-half:first-child,
+.plan-tick.is-just-ticked[aria-pressed="true"] .plan-tick-half:last-child {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tick-pop var(--motion-in) var(--ease-snap);
+}
+.plan-tick.is-just-ticked[aria-pressed="mixed"]::after { content: none; }
 @keyframes tick-pop {
   from { opacity: 0; transform: scale(.3); }
   to { opacity: 1; transform: none; }
@@ -2760,6 +2785,7 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
 }
 @media (prefers-reduced-motion: reduce) {
   .plan-tick.is-just-ticked > span,
+  .plan-tick.is-just-ticked .plan-tick-half,
   .plan-tick.is-just-ticked::after { animation: none; }
   .plan-tick.is-just-ticked::after { content: none; }
 }
@@ -6141,6 +6167,7 @@ nav.top .top-sync.is-done .top-sync-tick path { opacity: 1; animation: top-sync-
    senza questa regola la barra in basso starebbe sopra la tastiera, e la tastiera la deve coprire. visibility e non display:
    il posto resta, e chiudendo la tastiera niente si sposta. */
 html.keyboard-open .bottom-bar,
+html.keyboard-open .bar-glass,
 html.keyboard-open .actions-bar { visibility: hidden; }
 
 /* ---------- la barra in fondo ----------
@@ -7274,11 +7301,6 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
 }
 .session-exercise label.session-single { color: var(--ink); font-size: 15px; }
 .session-exercise label.session-keep-note { color: var(--mut); font-size: 14px; }
-/* Two ticks a set, left and right, and no column for the rest (mock A, 10/12): the field stays in the form. Round and 48
-   like the tick of every other set since 23/12, when this grid took the pill too. */
-.session-grid-sides { grid-template-columns: 22px repeat(2, minmax(0, 1fr)) 48px 48px; }
-.session-grid-sides .plan-tick { width: 48px; min-width: 48px; }
-.session-grid-sides .session-cell-rest { display: none; }
 /* «Memorizza appunto», sotto il campo dell'appunto (10/12). */
 .session-keep-note { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; color: var(--mut);
   cursor: pointer; }
@@ -7288,7 +7310,9 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
 .session-swap > .explain { flex: none; margin: 0; }
 .session-exercise > .session-tools .session-tool,
 .session-exercise > .session-tools button.session-tool,
-.session-exercise > .session-tools button.session-tool:active {
+.session-exercise > .session-tools button.session-tool:active,
+.session-recap-tools > button.session-tool,
+.session-recap-tools > button.session-tool:active {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -7616,8 +7640,8 @@ body button.gauge-open:active { box-shadow: none; }
 /* The condition sheet: a part title, then one row per workout (name, day and time, the words), then the rest as text. */
 .condition-sheet-part { margin: 16px 0 8px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); }
 .condition-sheet-part:first-child { margin-top: 0; }
-/* The condition sheet as the confirmed mock (21/12): a row per workout with its silhouette, three dots for its weight and the
-   wave bar for its recovery; then four tiles for the rest of today. Recovery and tiles say how things stand in the three
+/* The condition sheet as the confirmed mock (21/12): a row per workout with its silhouette, five dots for its weight and a bar
+   of ticks for its recovery; then four tiles for the rest of today. Recovery and tiles say how things stand in the three
    semantic tokens: --over still weighs, --warn nearly there, --ok fine. */
 .condition-workouts { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .condition-workout {
@@ -7652,7 +7676,6 @@ body button.gauge-open:active { box-shadow: none; }
 .condition-workout-dots { display: flex; gap: 8px; }
 .condition-workout-dots i { width: 12px; height: 12px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 16%, transparent); }
 .condition-workout-dots i.is-on { background: var(--accent); }
-.condition-workout-bar .macro-fill { --bar: var(--accent); }
 .condition-workout-word { font-size: 13px; text-align: right; }
 .condition-workout-word.is-still { color: var(--over); }
 .condition-workout-word.is-mostly_back { color: var(--warn); }
@@ -7892,28 +7915,14 @@ details.explain.readiness-state[open] > summary { margin-left: 0; padding-left: 
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.ai-left-track {
-  display: block;
-  width: 100%;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--track);
-  overflow: hidden;
-}
-.ai-left-fill {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  --bar: var(--accent);
-}
 /*
   E il colore avvisa, in tre gradini e non con una sfumatura: il punto di un colore qui e' che si
   noti senza essere letto, e una tinta che scivola dell'uno per cento alla volta e' una tinta che
   nessuno nota. Il giallo a settanta, il rosso a novanta - dove "ne resta parecchio" ha smesso di
   essere vero per la riserva di una giornata.
 */
-.ai-left-fill--low { --bar: var(--warn); }
-.ai-left-fill--spent { --bar: var(--danger); }
+.ai-left-fill--low { --bar-from: var(--warn); --bar-to: var(--warn); }
+.ai-left-fill--spent { --bar-from: var(--danger); --bar-to: var(--danger); }
 /* Una volta sola, sotto tutte e due: le riserve si riazzerano insieme. */
 .ai-left-reset { font-size: 12px; line-height: 1.3; color: var(--mut2); }
 .ai-left .explain-body { margin-top: 8px; }
@@ -8756,30 +8765,36 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 }
 .nutrition-kcal-of > :first-child { font-size: 12px; color: var(--mut); }
 .nutrition-progress { margin-top: 16px; }
-/* ---------- THE CALORIE BAR IS TICKS (24/12, Luca: «elimina la barra ondulata e la barra ora diventa una serie di lineette
-   verticali inclinate a dx di 20% colorate fin dove saturate e grigie per il rimanente della barra») ----------
-   Only this bar: the others keep the wave (LE BARRE A ONDA). The track is skewed as a whole, so every tick leans and none is
-   cut at the ends; the ticks are one gradient, one every eight points. The fill is the same ticks in the two colours of the
-   palette, measured on the whole track (--f turns the fill's width back into the track's), so a tick keeps its colour as the
-   day fills. Where the browser rounds, the track ends on a whole tick and the fill stops on one. */
-.nutrition-progress-track {
+/* ---------- THE PROGRESS BARS ARE TICKS ----------
+   The calories since 24/12 (Luca: «una serie di lineette verticali inclinate a dx di 20% colorate fin dove saturate e grigie per
+   il rimanente della barra»), and every other bar since 28/12 (Davide: «Togli tutte le barre ondulate dall'app, queste falle a
+   tacche come calorie»): the recovery of a workout, the block of the plan, the coach's reserve, the wait for a proposal, the
+   admins' ones. The track is skewed as a whole, so every tick leans and none is cut at the ends; the ticks are one gradient,
+   one every eight points. The fill is the same ticks in the two colours of the palette (--bar-from, --bar-to), measured on the
+   whole track (--f turns the fill's width back into the track's), so a tick keeps its colour as the bar fills. Where the
+   browser rounds, the track ends on a whole tick and the fill stops on one. */
+.nutrition-progress-track,
+.macro-track,
+.week-cycle-bar,
+.ai-left-track {
   --ticks: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 8px);
   display: block;
   width: calc(round(down, 100% - 3px, 8px) + 3px);
-  height: 18px;
-  margin: 0 auto;
+  height: 14px;
   transform: skewX(-20deg);
   background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--ink) 20%, transparent) 0 3px, transparent 3px 8px);
 }
-.nutrition-progress-track > .macro-fill {
-  background: linear-gradient(90deg, var(--accent-2), var(--accent)) left / calc(100% * 100 / var(--f, 100)) 100% no-repeat;
+.nutrition-progress > .nutrition-progress-track { height: 18px; margin: 0 auto; }
+.macro-fill,
+.ai-left-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--bar-from, var(--accent-2)), var(--bar-to, var(--accent))) left / calc(100% * 100 / var(--f, 100)) 100% no-repeat;
   -webkit-mask: var(--ticks);
   mask: var(--ticks);
 }
-.nutrition-progress-track > .macro-fill:not(.fill-100) { width: round(down, calc(var(--f, 100) * 1%), 8px); }
-.nutrition-progress-track > .macro-fill.fill-0 { width: 0; }
-.nutrition-progress-track > .macro-fill::before,
-.nutrition-progress-track > .macro-fill::after { content: none; }
+.macro-fill:not(.fill-100),
+.ai-left-fill:not(.fill-100) { width: round(down, calc(var(--f, 100) * 1%), 8px); }
 /* Oltre l'obiettivo la barra resta nel colore della tavolozza, ed è arancione solo il numero delle calorie effettive (Luca,
    01/12: «la barra delle calorie deve rimanere color palette e diventa arancio solo il numero delle calorie effettive quando
    sforano»). */
@@ -8792,6 +8807,79 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
   font-size: 13px;
   color: var(--mut);
 }
+/* ---------- THE DIAL OF THE BALANCE (28/12) ----------
+   In the place of the two small rows, when a device sums the whole day (CalorieDial). Eighty-eight points wide (Davide: «più
+   piccolo»): at 360 the title and «di 2600 kcal» keep their line beside it. Green around even, red at the two ends: the shade
+   is a class from the server, and the ticks, the edge and the light behind the needle take it as their colour. */
+.nutrition-head-split.has-dial { grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; }
+.nutrition-dial { display: block; justify-self: end; width: 88px; }
+.nutrition-dial svg { display: block; width: 100%; height: auto; overflow: visible; }
+.nutrition-dial .is-off { color: color-mix(in srgb, var(--ink) 20%, transparent); }
+.nutrition-dial .is-0 { color: var(--ok); }
+.nutrition-dial .is-1 { color: color-mix(in oklch, var(--warn) 25%, var(--ok)); }
+.nutrition-dial .is-2 { color: color-mix(in oklch, var(--warn) 50%, var(--ok)); }
+.nutrition-dial .is-3 { color: color-mix(in oklch, var(--warn) 75%, var(--ok)); }
+.nutrition-dial .is-4 { color: var(--warn); }
+.nutrition-dial .is-5 { color: color-mix(in oklch, var(--danger) 25%, var(--warn)); }
+.nutrition-dial .is-6 { color: color-mix(in oklch, var(--danger) 50%, var(--warn)); }
+.nutrition-dial .is-7 { color: color-mix(in oklch, var(--danger) 75%, var(--warn)); }
+.nutrition-dial .is-8 { color: var(--danger); }
+.nutrition-dial-ticks line { stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+.nutrition-dial path { fill: none; stroke-linecap: round; }
+.nutrition-dial-rail { stroke: color-mix(in srgb, var(--ink) 10%, transparent); stroke-width: 3.6; }
+.nutrition-dial-edge { stroke: currentColor; stroke-width: 2.4; }
+.nutrition-dial .nutrition-dial-sweep { stroke-width: 15.5; stroke-linecap: butt; }
+.nutrition-dial-dim { stop-color: currentColor; stop-opacity: 0; }
+.nutrition-dial-lit { stop-color: currentColor; stop-opacity: .55; }
+.nutrition-dial-base { stop-color: var(--ink); stop-opacity: .5; }
+.nutrition-dial-tip { stop-color: var(--ink); }
+.nutrition-dial-needle { transform-box: view-box; transform-origin: 64px 63px; }
+.nutrition-dial-disc { fill: rgb(0 0 0 / .28); stroke-width: 1.2; }
+.nutrition-dial-rim-top { stop-color: var(--ink); stop-opacity: .5; }
+.nutrition-dial-rim-foot { stop-color: var(--ink); stop-opacity: .1; }
+.nutrition-dial text {
+  fill: var(--ink);
+  font-family: var(--sans);
+  font-size: 22.5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.4px;
+  text-anchor: middle;
+}
+.nutrition-dial text.is-long { font-size: 19px; }
+.nutrition-dial-side {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 8px;
+  font-family: var(--cond);
+  font-size: 10.5px;
+  letter-spacing: .6px;
+  line-height: 16px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.nutrition-dial-side b { font-weight: 400; color: var(--ink); }
+.nutrition-dial-side i { font-style: normal; }
+/* The needle settles onto its value, with its light coming up behind it. */
+@media (prefers-reduced-motion: no-preference) {
+  .nutrition-dial.is-visible .nutrition-dial-needle { animation: dial-settle calc(var(--motion-big) * 2) var(--ease-snap) both; }
+  .nutrition-dial.is-visible .nutrition-dial-trail { animation: dial-light var(--motion-big) linear var(--motion-big) both; }
+}
+.nutrition-dial-needle.is-left { --from: 30deg; }
+.nutrition-dial-needle.is-right { --from: -30deg; }
+@keyframes dial-settle { from { transform: rotate(var(--from)); } }
+@keyframes dial-light { from { opacity: 0; } }
+/* What it is made of: eaten, resting, active. */
+.nutrition-spent {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 16px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-soft);
+}
+.nutrition-spent > div { padding: 0 16px; border-left: 1px solid var(--line-soft); }
+.nutrition-spent > :first-child { padding-left: 0; border-left: 0; }
+.nutrition-spent dt { font-family: var(--cond); font-size: 10.5px; letter-spacing: .6px; line-height: 16px; text-transform: uppercase; color: var(--mut); }
+.nutrition-spent dd { margin: 0; font-size: 17px; line-height: 24px; font-variant-numeric: tabular-nums; color: var(--ink); }
 .nutrition-gap.is-deficit .nutrition-gap-kcal { color: var(--accent-2-text); }
 .nutrition-gap.is-surplus .nutrition-gap-kcal { color: var(--over); }
 /* Tre caselle in fila, una per macro: l'anello con la percentuale dentro, il nome con la sua icona, «150 / 185 g». */
@@ -8882,12 +8970,6 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 .macro-edit-form input { margin-bottom: 8px; }
 .macro-edit-hint { margin: 4px 0 16px; font-size: 12.5px; line-height: 1.5; }
 
-.macro-track {
-  height: 4px;
-  border-radius: 999px;
-  background: var(--field);
-  overflow: hidden;
-}
 /*
   ---------- le colonne dei grafici crescono dal basso ----------
 
@@ -8921,13 +9003,6 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 .meal-more[open] .meal-more-open { display: none; }
 .meal-more[open] .meal-more-close { display: inline; }
 
-.macro-fill {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  /* Il colore è dell'onda (LE BARRE A ONDA, sotto le larghezze), non della scatola. */
-  --bar: var(--macro);
-}
 /* The calorie bar fills from the left when it enters the screen (app.js adds the class), in two and a half seconds on the
    ring's curve: the ticks are uncovered where they stand, by a clip, never stretched. Without the script the bar is simply
    full to its point. The written exception to «only transform and opacity» (src/main/resources/static/CLAUDE.md): a clip on
@@ -8964,64 +9039,6 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 .fill-90 { width: 90%; --f: 90; }
 .fill-95 { width: 95%; --f: 95; }
 .fill-100 { width: 100%; --f: 100; }
-
-/* ---------- LE BARRE A ONDA (Luca, 01/12, con il lettore della musica in auto: «le barre falle così», «con effetto ondulato
-   [...] che arriva solo fin dove è carica la barra») ----------
-   Ogni barra di avanzamento dell'app - la settimana in Home, il blocco del piano, la riserva del coach e le barre degli
-   admin; non più le calorie effettive, a lineette dal 24/12 - è un'onda nel suo colore fin dove è carica, poi la pista dritta e sottile con il pallino in fondo. Il
-   colore sta in --bar sulla scatola che si riempie (.macro-fill, .ai-left-fill), e lo prende l'onda: il ::before, tagliato a
-   onda da una maschera (--wave, un periodo da 46 punti ripetuto). La pista è il ::after, a destra dell'onda: la sua larghezza
-   si calcola dalla percentuale (--f, sulla classe fill-N), perché la larghezza della barra intera la scatola non la sa. A zero
-   la scatola prende tutta la barra e resta solo la pista. Gli anelli no («Anelli non mi piacciono»). */
-.macro-track,
-.week-cycle-bar,
-.ai-left-track,
-.admin-users .admin-period-bar .ai-left-track {
-  position: relative;
-  height: 14px;
-  border-radius: 0;
-  background: none;
-  overflow: visible;
-}
-.macro-fill,
-.ai-left-fill { position: relative; border-radius: 0; background: none; }
-.macro-fill::before,
-.ai-left-fill::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--bar);
-  -webkit-mask: var(--wave) left center / 46px 14px repeat-x;
-  mask: var(--wave) left center / 46px 14px repeat-x;
-}
-.macro-fill::after,
-.ai-left-fill::after {
-  content: "";
-  position: absolute;
-  top: 6px;
-  left: calc(100% + 4px);
-  width: calc(100% * (100 - var(--f, 100)) / var(--f, 100) - 4px);
-  height: 2px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ink) 18%, transparent);
-}
-/* Piena, la barra diventa dritta (Luca, 01/12: «Quando arriva al 100% la barra diventa dritta»): una linea dello spessore
-   dell'onda, senza maschera. Anche oltre l'obiettivo, dove la barra resta piena. */
-.macro-fill.fill-100::before,
-.ai-left-fill.fill-100::before {
-  top: 4.25px;
-  bottom: auto;
-  height: 5.5px;
-  border-radius: 999px;
-  -webkit-mask: none;
-  mask: none;
-}
-.macro-fill.fill-0,
-.ai-left-fill.fill-0 { width: 100%; }
-.macro-fill.fill-0::before,
-.ai-left-fill.fill-0::before { display: none; }
-.macro-fill.fill-0::after,
-.ai-left-fill.fill-0::after { left: 0; width: 100%; }
 
 /*
   La riga che registra un pasto: la macchina fotografica e il campo, e nella piega della home (27/09)
@@ -19556,8 +19573,7 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 
 /* Il blocco di preparazione: il testo a sinistra e, a destra, la barra di quanto e' fatto (`.week-cycle` sopra). */
 .week-cycle-text { flex: 1 1 auto; min-width: 0; }
-.week-cycle-bar { flex: 0 0 64px; height: 6px; border-radius: 999px; background: var(--field); overflow: hidden; --macro: var(--accent); }
-.week-cycle-bar .macro-fill { display: block; height: 100%; }
+.week-cycle > .week-cycle-bar { flex: 0 0 59px; }
 
 /* La gara: una tessera larga e, a destra, due pastiglie una sopra l'altra - la penna e la X. La riga non ha piu' un bordo suo: le
    tessere sono il collegamento e le due pastiglie. Dieci punti fra la penna e la X e' l'aria che una X che cancella deve avere
@@ -22112,7 +22128,8 @@ details.plan-create-exercise-card[data-block-kind][open] {
    (border-box sotto la faccia in padding-box): una sfumatura sola, senza giunture. Fuori, un alone contenuto («un po' meno glow
    attorno al box»), nei due colori dei due angoli. */
 :root[data-style="galassia"] .ai-feedback-box,
-:root[data-style="bento"] .ai-feedback-box {
+:root[data-style="bento"] .ai-feedback-box,
+:root[data-style="bento"] .session-comment-card {
   border: 1.5px solid transparent;
   background:
     radial-gradient(120% 70% at 12% 0%, rgb(255 255 255 / .08), transparent 55%) padding-box,
@@ -22125,12 +22142,16 @@ details.plan-create-exercise-card[data-block-kind][open] {
   /* L'alone del Feed sotto, come la carta della condizione (Luca, 15/12): il neon dei due angoli non c'è più, il bordo sfumato resta. */
   box-shadow: var(--neon-under), inset 0 1px 0 rgb(255 255 255 / .16);
 }
+/* Il riepilogo del coach di una seduta finita ha la faccia di «Myono dice» (28/12, Davide: «Scheda nera con bordo colorato»), non
+   l'alone, che è della Home (Luca, 15/12). */
+:root[data-style="bento"] .session-comment-card { box-shadow: inset 0 1px 0 rgb(255 255 255 / .16); }
 :root[data-style="galassia"] .ai-feedback-box .advice-more > summary,
 :root[data-style="galassia"] .ai-feedback-box .advice-more > summary:hover,
 :root[data-style="galassia"] .ai-feedback-box a,
 :root[data-style="bento"] .ai-feedback-box .advice-more > summary,
 :root[data-style="bento"] .ai-feedback-box .advice-more > summary:hover,
-:root[data-style="bento"] .ai-feedback-box a { color: #fff; }
+:root[data-style="bento"] .ai-feedback-box a,
+:root[data-style="bento"] .session-comment-card .advice-more > summary { color: #fff; }
 :root[data-style="galassia"] .ai-feedback-box .box-advice-when,
 :root[data-style="bento"] .ai-feedback-box .box-advice-when { color: rgb(255 255 255 / .62); }
 /* Aperto il consiglio, in Bento la riga per rispondere entra nel riquadro pieno; qui il riquadro resta intero, con il suo bordo, e
@@ -22495,7 +22516,7 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .ai-summary-box.is-asking .proposal-wait-card { scale: .75; }
 /* The card sits inside the page's stacking, under the two bars: while it waits they step aside. */
 body:has(.ai-summary-box.is-asking) nav.top,
-body:has(.ai-summary-box.is-asking) .bottom-bar { visibility: hidden; }
+body:has(.ai-summary-box.is-asking) :is(.bottom-bar, .bar-glass) { visibility: hidden; }
 .proposal-wait-row { display: flex; align-items: center; gap: 8px; height: 12px; }
 .proposal-wait-thumb { flex: none; width: 12px; height: 12px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 18%, transparent); }
 .proposal-wait-line { flex: 1 1 0; height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 55%, transparent);
@@ -22520,7 +22541,7 @@ body:has(.ai-summary-box.is-asking) .bottom-bar { visibility: hidden; }
 .proposal-wait-doing > span:nth-child(2) { animation-delay: 3s; }
 .proposal-wait-doing > span:nth-child(3) { animation-delay: 6s; }
 .proposal-wait-doing > span:nth-child(4) { animation-delay: 9s; }
-/* La barra vera della proposta che gira sul server (05/12, GymProgress): il passo e la percentuale, e la barra delle onde. */
+/* La barra vera della proposta che gira sul server (05/12, GymProgress): il passo e la percentuale, e la barra a tacche. */
 .proposal-wait-progress { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 .proposal-wait-step { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0;
   color: var(--accent-text); font-size: 14px; letter-spacing: 1px; text-transform: uppercase; text-align: left; }
@@ -22805,6 +22826,7 @@ html:is(.keyboard-open, .is-typing) .onboarding .onboarding-go { position: stati
 html:is(.keyboard-open, .is-typing) .more-below,
 html:is(.keyboard-open, .is-typing) .save-float,
 html.is-typing .bottom-bar,
+html.is-typing .bar-glass,
 html.is-typing .actions-bar { visibility: hidden; }
 /* Il riepilogo del coach nella carta di «Quanto hai spinto?» (16/12, Luca; dal 10/12 stava dentro «Muscoli al lavoro»): la
    piega dei pareri della Home, senza la cornice di un riquadro suo dentro alla carta, sotto la scala finché c'è. Toccata la
@@ -22823,7 +22845,7 @@ html.is-typing .actions-bar { visibility: hidden; }
   .ai-summary.advice-fold .ai-feedback-body > :first-child { margin-top: 0; }
 }
 .ai-summary .ai-feedback-foot { margin-top: 8px; }
-.session-comment-card .ai-summary-box { padding: 0; border: 0; background: none; box-shadow: none; }
+.session-comment-card .ai-summary-box { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
 .session-comment-card .ai-summary .ai-feedback-body { padding: 0; border: 0; background: none; box-shadow: none; font-size: 15px; line-height: 1.5; }
 .session-comment-card .ai-summary .ai-feedback-foot { margin-top: 4px; padding: 0; }
 .session-comment-card .ai-summary .advice-more > summary { min-height: 44px; }
@@ -22908,7 +22930,8 @@ html.is-typing .actions-bar { visibility: hidden; }
 .session-recap-row.is-skipped .session-recap-head,
 .session-recap-sets > li.is-skipped { opacity: .42; filter: grayscale(1); }
 .session-recap-tools { margin: 0 0 16px 40px; display: flex; }
-.session-recap-tools > .session-tool { min-height: 44px; padding-inline: 16px; }
+/* «Trend» of a finished workout is the same command as under an exercise being done: only wider, alone in its row. */
+.session-recap-tools > button.session-tool { padding-inline: 16px; }
 /* «Braccio singolo» / «Gamba singola» sulla carta della scheda (11/12). */
 .plan-create-single[hidden] { display: none; }
 .plan-create-single { margin: 16px 0 0; }
@@ -23885,7 +23908,7 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
    In Bento the condition ring is only the canvas, so it is uncovered along its arc by a conic mask from the start of the gauge
    (131.7° on the canvas, 221.7° for CSS, a little earlier for the round cap) at the pace of gauge-draw, and beats when it
    stops: an angle in a mask is the one property here that is not transform or opacity, animated once on one element. The
-   seven-day lines are uncovered from the left, like the waves of the bars (a dash on a line that does not scale its stroke
+   seven-day lines are uncovered from the left, like the ticks of the calories (a dash on a line that does not scale its stroke
    breaks into pieces), and the macro rings fill to their share. A held part (is-held) waits on the
    first frame. */
 @property --gauge-reveal { syntax: "<angle>"; inherits: false; initial-value: 360deg; }
@@ -24077,13 +24100,14 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   `galassia`): one dark glass for the cards of every page, the parts of the home in the bottom bar, the quick commands and the menu as
   glass tiles over the page gone dark and blurred. Everything here names only `:root[data-style="galassia"]`, so Bento never moves.
 
-  NO BACKDROP BLUR (NothingBlursWhatIsBehindItTest): the page is blurred itself, with a filter, only while a menu is open and
-  nothing scrolls. The cards are gradients.
+  NO BACKDROP BLUR (NothingBlursWhatIsBehindItTest) but behind the two capsules of the bar: the page is blurred itself, with a
+  filter, only while a menu is open and nothing scrolls. The cards are gradients.
 */
 :root:not([data-style="galassia"]) .only-vetro { display: none; }
 :root[data-style="galassia"] {
   --glass-rim: rgb(255 255 255 / .13);
-  --bar-cell: color-mix(in srgb, var(--ink) 70%, var(--bg));
+  /* The icons of the bar: 88% of the ink since the capsules are glass (28/12), so they read on a white picture too. */
+  --bar-cell: color-mix(in srgb, var(--ink) 88%, var(--bg));
   /* Behind an open menu. 14 pixels and 62% on the first try: «La barra delle azioni rapide sfuma troppo lo sfondo. Meno». */
   --behind-blur: 5px;
   --behind-veil: color-mix(in srgb, var(--bg) 46%, transparent);
@@ -24138,15 +24162,16 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
   background: var(--page-lights);
   pointer-events: none;
 }
-/* The page goes dark where it passes behind the bar: through the glass of the capsules one could read it. Under the bars of
-   the page itself, which stand above the bottom one. */
+/* The page gets darker towards the bottom, under the bar: enough for the icons to read on a white picture, and little enough to
+   see it bend in the glass of the capsules (28/12; until then it went nearly black, and the glass had nothing to show). Under
+   the bars of the page itself, which stand above the bottom one. */
 :root[data-style="galassia"]:not(.keyboard-open) body:has(> .bottom-bar)::after {
   content: "";
   position: fixed;
   inset: auto 0 0;
   z-index: 3;
   height: calc(var(--barra-giu) + var(--viewport-bottom, 0px) + 66px);
-  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--page) 80%, transparent) 40%, color-mix(in srgb, var(--page) 94%, transparent));
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--page) 34%, transparent) 40%, color-mix(in srgb, var(--page) 62%, transparent));
   pointer-events: none;
 }
 :root[data-style="galassia"] nav.top {
@@ -24204,10 +24229,11 @@ nav.top .top-chat .ico { width: 20px; height: 20px; }
 .dot-light { display: block; width: 100%; height: 100%; border: 0 solid var(--accent-2); color: var(--accent); }
 
 /* ---------- the bar: two capsules and the «+» ----------
-   Luca, 22/12: «Barra in basso così». Three cells a side of a ring in the glass of the capsules, with only the outline and the
+   Luca, 22/12: «Barra in basso così». Three cells a side of a dark ring, with only the outline and the
    sign in colour («+ solo contorno e icona colorati»: the full disc was «troppo ingombrante e non matcha col resto»). */
 :root[data-style="galassia"] .bottom-bar {
-  /* Between the capsules there is the page: the glass of the whole bar would draw a box there. */
+  /* Between the capsules there is the page: the glass of the whole bar would draw a box there. Each capsule has its own pane
+     behind (`.bar-glass`, below). */
   --bar-behind: none;
   --capsule:
     linear-gradient(180deg, rgb(255 255 255 / .09), transparent 40%) padding-box,
@@ -24230,12 +24256,42 @@ nav.top .top-chat .ico { width: 20px; height: 20px; }
   position: absolute;
   inset: 0 auto 0 0;
   width: calc(50% - var(--disc) / 2 - 10px);
-  border: 1px solid var(--glass-rim);
+  border: 1px solid rgb(255 255 255 / .2);
   border-radius: calc(var(--bar-h) / 2);
-  background: var(--capsule);
-  box-shadow: var(--capsule-shade);
+  /* The face of a glass: light, with the light on its upper rim, over the pane of `.bar-glass`. */
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / .14), transparent 42%, transparent 78%, rgb(255 255 255 / .05)) padding-box,
+    color-mix(in srgb, var(--page) 44%, transparent) padding-box;
+  box-shadow: var(--capsule-shade), inset 0 1px 0 rgb(255 255 255 / .34), inset 0 -1px 0 rgb(255 255 255 / .12);
 }
 :root[data-style="galassia"] .bottom-bar::after { inset: 0 0 0 auto; }
+/* The pane behind each capsule (28/12: «Rimetti effetto vetro con distorsione dietro»; lost on 22/12, when the bar became two
+   capsules). Beside the bar in the layout: inside it a blur sees nothing (src/main/resources/static/CLAUDE.md, the root of the backdrop). Same
+   measures as the capsules, which the bar draws. The lens where the browser draws an SVG filter behind an element (Chromium,
+   the Android app); WebKit does not, and there it is a light blur. A written exception of NothingBlursWhatIsBehindItTest. */
+.bar-glass {
+  --bar-h: 58px;
+  --disc: 50px;
+  --bar-w: min(100% - 32px, 460px);
+  position: fixed;
+  bottom: calc(var(--barra-giu) + var(--viewport-bottom, 0px));
+  left: calc(50% - var(--bar-w) / 2);
+  z-index: 29;
+  /* A capsule and its border: the bar leaves ten points beside the «+», and the border takes one a side. */
+  width: calc(var(--bar-w) / 2 - var(--disc) / 2 - 8px);
+  height: var(--bar-h);
+  border-radius: calc(var(--bar-h) / 2);
+  -webkit-backdrop-filter: blur(2px) saturate(140%);
+  backdrop-filter: blur(2px) saturate(140%);
+  pointer-events: none;
+  transition: width var(--motion-in) ease-out, height var(--motion-in) ease-out, left var(--motion-in) ease-out, right var(--motion-in) ease-out;
+}
+.bar-glass.is-right { left: auto; right: calc(50% - var(--bar-w) / 2); }
+.has-liquid-glass .bar-glass {
+  -webkit-backdrop-filter: url(#vetro-capsula) blur(.6px) saturate(140%);
+  backdrop-filter: url(#vetro-capsula) blur(.6px) saturate(140%);
+}
+.actions-toggle:not(:checked) ~ .bottom-bar.is-small ~ .bar-glass { --bar-h: 50px; --disc: 44px; --bar-w: min(100% - 64px, 460px); }
 :root[data-style="galassia"] .bottom-bar > .bar-wave { display: none; }
 :root[data-style="galassia"] .bottom-bar > .bar-icon { color: var(--bar-cell); }
 :root[data-style="galassia"] .bottom-bar > .bar-icon > svg { position: relative; width: 24px; height: 24px; }
@@ -24251,7 +24307,8 @@ nav.top .top-chat .ico { width: 20px; height: 20px; }
   margin: calc(var(--lit) / -2) 0 0 calc(var(--lit) / -2);
   border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
   border-radius: 50%;
-  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  /* The page under the accent: on glass, a white picture passing behind would take the lit icon away. */
+  background: linear-gradient(color-mix(in srgb, var(--accent) 22%, transparent) 0 0), color-mix(in srgb, var(--page) 72%, transparent);
 }
 :root[data-style="galassia"] .actions-bar > .actions-go {
   --vetro: var(--accent);
@@ -24283,7 +24340,8 @@ nav.top .top-chat .ico { width: 20px; height: 20px; }
 }
 :root[data-style="galassia"] .actions-toggle:not(:checked) ~ .bottom-bar.is-small > .actions-fab { width: var(--disc); height: var(--disc); }
 @media (prefers-reduced-motion: reduce) {
-  :root[data-style="galassia"] .actions-fab > svg { transition: none; }
+  :root[data-style="galassia"] .actions-fab > svg,
+  .bar-glass { transition: none; }
 }
 
 /* ---------- what is behind an open menu: dark and blurred ---------- */
@@ -24785,21 +24843,15 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 .vetro-tiles .sleep-steps line { stroke: #8b6cff; stroke-width: 1.8; }
 .vetro-tiles .heart-bars line.is-now { stroke: #ff4d5e; }
 
-/* The line to ask, and under it what Myono says (Luca, 23/12): a dark card whose edge runs from the accent to the detail. */
+/* The line to ask, and under it what Myono says (Luca, 23/12), on the dark card with the lit edge (below, with the box of the
+   meal). */
 :root[data-style="galassia"] #sezione-oggi .box-chat-ask { padding: 0 8px 0 0; border-radius: 28px; }
 :root[data-style="galassia"] #sezione-oggi .box-chat-ask-input { min-height: 52px; padding-left: 16px; border: 0; background: none; box-shadow: none; }
 /* Nothing written, nothing to send: only the microphone, as in the mock. */
 :root[data-style="galassia"] #sezione-oggi .box-chat-ask:has(.box-chat-ask-input:placeholder-shown) .box-chat-ask-send { display: none; }
 :root[data-style="galassia"] #sezione-oggi .box-chat-ask > .field-error-live { padding: 0 8px 16px 16px; }
 :root[data-style="galassia"] #comment-load { margin-top: 16px; }
-:root[data-style="galassia"] #comment-load .ai-feedback {
-  margin: 0;
-  padding: 16px;
-  border: 1.5px solid transparent;
-  border-radius: 28px;
-  background: var(--dark-box) padding-box, var(--dark-box-lit) border-box;
-  box-shadow: 0 0 22px -8px color-mix(in srgb, var(--accent) 50%, transparent);
-}
+:root[data-style="galassia"] #comment-load .ai-feedback { margin: 0; padding: 16px; }
 :root[data-style="galassia"] #comment-load .set-label { margin: 0 0 8px; color: var(--accent-2-text); }
 :root[data-style="galassia"] #comment-load .ai-feedback-box,
 :root[data-style="galassia"] #comment-load.is-advice-open .ai-feedback-box { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
@@ -25005,6 +25057,12 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
   --line-soft: inherit;
   --field: inherit;
   padding: 8px;
+}
+/* THE DARK CARD WITH THE LIT EDGE, where Myono speaks: «Myono dice» (23/12), the box of the meal (24/12) and the coach's summary
+   of a finished workout (28/12, Davide: «Scheda nera con bordo colorato»). One rule: three copies would drift. */
+:root[data-style="galassia"] #comment-load .ai-feedback,
+:root[data-style="galassia"] .nutrition-actions > .meal-log,
+:root[data-style="galassia"] .session-comment-card {
   border: 1.5px solid transparent;
   border-radius: 28px;
   background: var(--dark-box) padding-box, var(--dark-box-lit) border-box;

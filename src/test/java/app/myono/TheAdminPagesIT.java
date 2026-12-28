@@ -123,7 +123,7 @@ class TheAdminPagesIT extends DatabaseIntegrationTestBase {
                 .as("la riga dell'altro admin non apre il foglio").doesNotContain("piano=" + other);
         String sheet = mvc.perform(get("/admin/utenti").param("piano", athlete.toString()).with(user(admin)))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        assertThat(sheet).contains("id=\"piano\"", "/admin/utenti/" + athlete + "/piano", "value=\"PRO\"", "/js/app-")
+        assertThat(sheet).contains("id=\"piano-" + athlete + "\"", "/admin/utenti/" + athlete + "/piano", "value=\"PRO\"", "/js/app-")
                 .as("«Senza limiti» è solo per sé").doesNotContain("value=\"UNLIMITED\"")
                 .as("il Premium non c'è più (24/11)").doesNotContain("value=\"PREMIUM\"");
         String mine = mvc.perform(get("/admin/utenti").param("piano", me.toString()).with(user(admin)))
@@ -149,6 +149,25 @@ class TheAdminPagesIT extends DatabaseIntegrationTestBase {
         String drawer = mvc.perform(get("/profile").with(user(admin))).andReturn().getResponse().getContentAsString();
         assertThat(drawer).contains("/admin/utenti", "/admin/app", "/admin/costi").as("le altre pagine la tengono")
                 .contains("class=\"bottom-bar\"");
+    }
+
+    /**
+     * The sheet left in the page belongs to one person (28/12: «apre sempre info dello stesso dopo averne aperto uno»): every
+     * other row names a sheet the page does not hold, so the script follows its link instead of opening the wrong one.
+     */
+    @Test
+    @DisplayName("con il foglio di un atleta nella pagina, la riga di un altro chiede il suo e non riapre quello")
+    void anotherRowNeverReopensTheSheetInThePage() throws Exception {
+        String page = mvc.perform(get("/admin/utenti").param("piano", athlete.toString()).with(user(who(me))))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(page).as("i due fogli dell'atleta aperto")
+                .contains("id=\"piano-" + athlete + "\"", "id=\"elimina-" + athlete + "\"")
+                .as("la sua riga li riapre senza ricaricare")
+                .contains("data-sheet-open=\"piano-" + athlete + "\"", "data-sheet-open=\"elimina-" + athlete + "\"")
+                .as("le altre righe chiamano il loro")
+                .contains("data-sheet-open=\"piano-" + me + "\"", "data-sheet-open=\"elimina-" + waiting + "\"")
+                .as("che nella pagina non c'è: il tocco segue il collegamento")
+                .doesNotContain("id=\"piano-" + me + "\"", "id=\"elimina-" + waiting + "\"");
     }
 
     @Test
@@ -181,7 +200,7 @@ class TheAdminPagesIT extends DatabaseIntegrationTestBase {
         assertThat(page).contains("name=\"q\"", "value=\"atleta GIULIA\"", "Giulia Atleta")
                 .as("chi non ha quelle parole non c'è").doesNotContain("Paolo Attesa", "Davide Admin")
                 .as("la riga apre il foglio con la ricerca")
-                .contains("/admin/utenti?p=0&amp;piano=" + athlete + "&amp;q=atleta%20GIULIA#piano");
+                .contains("/admin/utenti?p=0&amp;piano=" + athlete + "&amp;q=atleta%20GIULIA#piano-" + athlete);
 
         String sheet = mvc.perform(get("/admin/utenti").param("q", "giulia").param("piano", athlete.toString())
                 .with(user(admin))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
@@ -326,7 +345,7 @@ class TheAdminPagesIT extends DatabaseIntegrationTestBase {
                 .andReturn().getResponse().getContentAsString();
         assertThat(sheet).contains("admin-sheet-email", escaped)
                 .as("la riga di pericolo in fondo, e il foglio della conferma chiuso accanto")
-                .contains("is-danger", "id=\"elimina\"", "/admin/utenti/" + athlete + "/elimina");
+                .contains("is-danger", "id=\"elimina-" + athlete + "\"", "/admin/utenti/" + athlete + "/elimina");
         String mine = mvc.perform(get("/admin/utenti").param("piano", me.toString()).with(user(admin)))
                 .andReturn().getResponse().getContentAsString();
         assertThat(mine).as("la propria riga non si elimina da qui").doesNotContain("/elimina\"");
@@ -374,7 +393,7 @@ class TheAdminPagesIT extends DatabaseIntegrationTestBase {
         mvc.perform(post("/admin/utenti/{id}/elimina", athlete).param("email", "qualcun-altro@example.test")
                         .param("p", "0").with(user(who(me))).with(csrf()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/admin/utenti?p=0&elimina=" + athlete + "#elimina"))
+                .andExpect(redirectedUrl("/admin/utenti?p=0&elimina=" + athlete + "#elimina-" + athlete))
                 .andExpect(flash().attribute("deleteError", "admin.delete.wrongEmail"))
                 .andExpect(flash().attribute("deleteTyped", "qualcun-altro@example.test"));
         mvc.perform(post("/admin/utenti/{id}/elimina", athlete).with(user(who(me))).with(csrf()))
@@ -385,7 +404,7 @@ class TheAdminPagesIT extends DatabaseIntegrationTestBase {
                         .flashAttr("deleteError", "admin.delete.wrongEmail")
                         .flashAttr("deleteTyped", "qualcun-altro@example.test"))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        assertThat(sheet).contains("id=\"elimina\"", "data-sheet-autoopen=\"1\"", "L&#39;email non è quella dell&#39;account",
+        assertThat(sheet).contains("id=\"elimina-" + athlete + "\"", "data-sheet-autoopen=\"1\"", "L&#39;email non è quella dell&#39;account",
                 "value=\"qualcun-altro@example.test\"", "</main>");
     }
 

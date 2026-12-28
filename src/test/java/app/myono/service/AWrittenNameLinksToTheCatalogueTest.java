@@ -106,6 +106,27 @@ class AWrittenNameLinksToTheCatalogueTest {
                 .containsExactly("Panca piana con bilanciere", "Lat machine", "Panca personal");
     }
 
+    /** What it loads is known with the card and not after the save: the proposal of a plan arranges its week on it (28/12). */
+    @Test
+    @DisplayName("un esercizio che Java conosce nasce con il suo carico; un nome che non conosce aspetta la lettura")
+    void anExerciseJavaKnowsIsBornWithItsLoad() {
+        TrainingPlanRepository plans = mock(TrainingPlanRepository.class);
+        PlanSaveForm form = new PlanSaveForm();
+        form.setName("Gambe");
+        form.setExercises(new ArrayList<>(List.of(row(null, "Squat con bilanciere", null), row(null, "Panca personal", null),
+                row(null, "La mossa di mio cugino", null))));
+
+        assertThat(service(plans).createStarted(athlete, form)).isPresent();
+
+        ArgumentCaptor<TrainingPlan> saved = ArgumentCaptor.forClass(TrainingPlan.class);
+        org.mockito.Mockito.verify(plans).save(saved.capture());
+        List<TrainingPlanExercise> rows = saved.getValue().getExercises();
+        assertThat(rows).extracting(TrainingPlanExercise::getMuscleLoad).as("dal catalogo, dai nomi comuni, da nessuno")
+                .containsExactly(app.myono.model.ExerciseLoad.HEAVY_LEGS, app.myono.model.ExerciseLoad.UPPER, null);
+        assertThat(rows).extracting(TrainingPlanExercise::needsReading).containsExactly(false, false, true);
+        assertThat(rows.get(1).needsZones()).as("le zone di un nome libero si leggono dopo, come prima").isTrue();
+    }
+
     /**
      * La carta della scheda: il nome scelto dalla lista torna con il suo id (il campo nascosto accanto al nome) e resta
      * una scelta; un nome nuovo è un collegamento nuovo.

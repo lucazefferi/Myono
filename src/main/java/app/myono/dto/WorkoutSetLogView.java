@@ -12,8 +12,8 @@ import java.util.UUID;
  * @param added       la serie è stata aggiunta in seduta, non viene dalla scheda
  * @param plannedRestUpToSeconds il recupero più lungo, quando la scheda l'ha scritto come intervallo («90/120»); null
  *                    per un recupero solo
- * @param leftDone    il lato sinistro spuntato, su un esercizio a braccio o gamba singola (V280)
- * @param rightDone   il lato destro spuntato
+ * @param leftDone    il primo lato fatto, su un esercizio a braccio o gamba singola (V280)
+ * @param rightDone   l'altro lato fatto
  */
 public record WorkoutSetLogView(UUID id,
         String plannedReps, BigDecimal plannedWeightKg, Short plannedRestSeconds,
@@ -59,6 +59,11 @@ public record WorkoutSetLogView(UUID id,
      */
     public boolean canBeRemoved() {
         return added && !completed;
+    }
+
+    /** The halves of the tick that are full on an exercise done one side at a time: none, one, or both on a done set (28/12). */
+    public int halves() {
+        return (leftDone ? 1 : 0) + (rightDone ? 1 : 0);
     }
 
     /** "8 × 62,5 kg" for what was actually logged, with the language's decimal separator. */

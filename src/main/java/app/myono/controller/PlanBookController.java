@@ -968,11 +968,12 @@ public class PlanBookController {
                 outcome.alongside());
         int missing = PlanBookService.myonoCardsOf(request, cards);
         if (missing > 0 && programme.isAvailable()) {
-            // Accanto alle schede spuntate, quelle che le completano (03/11: «hai Gambe → scrive una parte alta»).
-            List<UUID> saved = drafted != null && !drafted.failed() && !drafted.cards().isEmpty()
-                    ? gymBuilder.saveForAPlan(userId, drafted)
-                    : gymBuilder.writeForAPlan(userId, missing, cards, PlanBookService.gymAskedOf(request));
-            written = book.attachMyonoCards(userId, outcome.planId(), saved).orElse(written);
+            // The cards of the proposal go in as they were seen, on the days they were seen (PlanProposals#writeCards); without
+            // them Myono writes the missing ones now, beside those the athlete ticked (03/11: «hai Gambe → scrive una parte alta»).
+            written = (drafted != null && !drafted.failed() && !drafted.cards().isEmpty()
+                    ? proposals.writeCards(userId, outcome.planId(), drafted)
+                    : book.attachMyonoCards(userId, outcome.planId(),
+                            gymBuilder.writeForAPlan(userId, missing, cards, PlanBookService.gymAskedOf(request)))).orElse(written);
         }
         // Quante sedute sono entrate nel calendario, e quante no: a generatore spento non ne entra nessuna
         // per scelta, e la frase «i giorni erano di un altro piano» direbbe il falso.

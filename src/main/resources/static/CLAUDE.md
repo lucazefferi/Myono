@@ -107,7 +107,8 @@ single class. So `.session-box { padding: 0 6px; font-size: 19px }` lost silentl
 Write `input.session-box` (and `.plan-box input`, element plus class), and check the
 *computed* value rather than the rule you wrote. **The same trap has a button side**: `button[class]`
 gives every classed button the metal face, and it weighs exactly as much as `button.my-thing` — at a
-tie the later rule wins, and that one is a thousand lines further down. A control meant to look like
+tie the later rule wins, and that one is a thousand lines further down. (The bare `button` rule takes away the browser's own
+border since 28/12: who wants a line draws it, `NoButtonKeepsTheBrowsersBorderTest`.) A control meant to look like
 a row of text needs an ancestor in the selector, not a longer class name. Same day, same trap twice more: `.card h3` (also a
 class and an element) kept the exercise titles at 17px against a `.session-exercise-name` asking for
 20, and `input[type="datetime-local"]` was missing from that global list entirely, so the one field
@@ -248,7 +249,8 @@ invisibile - piu' le due barre: disegno GPU per fotogramma 2,8 ms, senza 0,4, e 
 pochi fps» (29/09, `docs/DECISIONI.md`). Il fondo quasi pieno fa il lavoro da solo, e
 `NothingBlursWhatIsBehindItTest` tiene la proprieta' fuori dai fogli. **L'eccezione e' una, scritta** (02/12, Luca: *«Sfocatura
 vera»*, poi *«effetto distorsione Liquid Glass»*): la barra in basso, con la lente `#vetro-liquido` dove si disegna (Chromium) e
-la sfocatura altrove, misurate a circa 1,3 ms per fotogramma contro 0,5-0,85 senza (DECISIONI 2026-12-02 (6)). Un'altra
+la sfocatura altrove, misurate a circa 1,3 ms per fotogramma contro 0,5-0,85 senza (DECISIONI 2026-12-02 (6)). In Vetro, dove
+la barra è due capsule, al suo posto ci sono i due `.bar-glass` accanto alla barra, con la lente `#vetro-capsula` (28/12). Un'altra
 superficie non la prende. **Quello che sta dietro a un menu aperto in Vetro si sfoca da se'** (22/12): un `filter: blur` su `main`,
 testata e piede solo con la casella spuntata, quando niente scorre; mai un `backdrop-filter` sul velo. **E un `view-transition-name` e' una radice dello sfondo**: un discendente dell'elemento che lo porta
 (la barra, i suoi `::before`) vede dietro di se' solo l'elemento, e il suo `backdrop-filter` non sfoca niente, senza un errore -
@@ -574,7 +576,7 @@ un 503 dopo una scrittura lo sa. Il banco è `docs/lavoro/mock-mobile/rifiuti/ba
 il posto di sé stesso, e quello che cambia arriva fuori banda (`hx-swap-oob`, la barra di `proposal-wait :: progress`). La
 schermata intera tornava ogni due secondi e le sue animazioni ripartivano da capo: le frasi da tre secondi dicevano sempre la
 prima (*«Dice solo "leggo il tuo profilo"»*). Una barra che cresce fra due risposte ha l'id anche sulla scatola che si riempie,
-così htmx rimette la classe di prima e la larghezza scivola; e non parte da `fill-0`, che nelle barre a onda è la pista intera.
+così htmx rimette la classe di prima e la larghezza scivola; e non parte da `fill-0`: senza una tacca accesa sembra ferma.
 
 **Un passo che cambia non sposta la pagina** (05/12, Luca con un video: *«devono rimanere ferme, costanti le visualizzazioni
 delle schede, non deve spostarle a caso»*): il passo nuovo compare dove c'era il vecchio, senza `scrollIntoView` e senza fuoco
@@ -588,6 +590,9 @@ un foglio. Chi scopre qualcosa con `hidden` è coperto; **con una classe no**, e
 Un ascolto che chiude le altre pieghe quando una si apre passa da `window.myonoTieniFermo(aperta, chiudi)`, o il sommario
 toccato scappa sotto al dito; e la carta intorno conta solo se ci sta tutta, perché una carta che contiene un modulo intero
 mandava la pagina alla sua cima.
+**Un esercizio della seduta no: si apre sempre in cima, sotto la carta «In esecuzione»** (28/12, `window.myonoExerciseOnTop`,
+`AnExerciseOpensAtTheTopTest`), anche tornando verso l'alto. Una cosa nuova che sta ferma sullo schermo entra in `limiti`, o
+quello che si apre ci finisce sotto.
 
 **In Vetro la barra in basso e' il carosello della Home** (22/12): le parti (`.bar-part[data-home-part]`) hanno tutte l'indirizzo della
 Home, quindi la pagina non le conta come icone sue. La cella accesa la tiene `home-tabs.js` (`light`), il tocco in Home fa scorrere il

@@ -740,6 +740,11 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (4) — Una musica nostra sotto le storie del 2026
 - 2026-12-28 (5) — L'immagine del 2026 si legge intera anche in un post
 - 2026-12-28 (6) — Un piano nuovo lo rilegge il coach, e le sue regole valgono su ogni settimana: gambe fresche, corse che cambiano, palestra equilibrata
+- 2026-12-28 (15) — La conferma di un piano mette le schede nei giorni che la proposta ha mostrato
+- 2026-12-28 (10) — Un esercizio della seduta si apre sempre in cima, subito sotto la carta «In esecuzione»
+- 2026-12-28 (12) — «Braccio singolo»: il recupero resta, e la spunta è una sola, tagliata in due
+- 2026-12-28 (13) — Il riepilogo del coach è la carta nera con il bordo colorato, come «Myono dice»
+- 2026-12-28 (14) — Le barre ondulate escono: ogni barra di avanzamento è a tacche, come le calorie
 
 ### Nutrizione, peso, check-up e salute
 
@@ -829,6 +834,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-10 (12) — Una foto che non mostra un pasto non si stima: il modello dice cosa vede, e il server rifiuta schermate, menu ed elenchi
 - 2026-12-14 (8) — Lo scontrino di un ordine torna a essere un pasto, e si stima
 - 2026-11-30 (9) — L'indolenzimento e il posto di un dolore già detto non sono una diagnosi: il commento di «Oggi» non viene più scartato
+- 2026-12-28 (11) — Le calorie bruciate, basali e attive, tornano nel box del cibo, con il quadrante del deficit e del surplus
 
 ### Interfaccia e marchio
 
@@ -1290,6 +1296,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-26 (12) — La cartolina si modifica da cinque schede sotto l'anteprima, non più dalla colonna di icone e dai vassoi
 - 2026-12-27 (1) — «Scegli la scheda» come l'elenco di un'altra app: «Crea una nuova scheda», «Importa da foto o screen», e ogni scheda con condividi, modifica, cestino e «Inizia»
 - 2026-12-27 (5) — La landing nuova: si apre sulla carta della Home da toccare, e sotto racconta una giornata con Myono
+- 2026-12-28 (8) — Nessun bottone tiene il bordo grigio del browser: «Trend» su un allenamento finito
+- 2026-12-28 (9) — Le due capsule della barra di Vetro tornano di vetro, e quello che passa dietro si piega sul bordo
 
 ### Mobile e integrazioni
 
@@ -1497,6 +1505,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-25 (7) — «Ricomincia da zero» cancella anche il profilo e riparte dall'onboarding
 - 2026-12-25 (8) — I dodici punti piccoli dell'audit, uno per uno
 - 2026-12-25 (9) — I dati degli atleti entrano nelle analisi del team, solo con un consenso loro; il coach continua a parlare di uno solo
+- 2026-12-28 (7) — In un elenco ogni riga apre il suo foglio: «Utenti» riapriva sempre quello della prima persona
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -66287,3 +66296,183 @@ Prove, viste fallire con 52 mutazioni: `TheWeekKeepsItsRulesTest` (tutti gli ord
 giorni «no»), `TheCoachsDaysAreFollowedTest`, `ThePlansRunsChangeEveryWeekTest`, `AWeekOfARunnersGymIsBalancedTest` (mille settimane a
 caso), `TheCoachReadsThePlanTest`, `TheCoachReadsThePlanBeforeTheProposalTest`, `GymProgressTest`, `ASavedCardInAProposalTest`,
 `TheProposalSaysWhatEachDayIsTest`, `ThePlansPagesRenderTest`; e su PostgreSQL `TheAthletesCardsInAPlanIT` e `TheCoachsWeekStaysOnThePlanIT`.
+
+## 2026-12-28 (7) — In un elenco ogni riga apre il suo foglio: «Utenti» riapriva sempre quello della prima persona
+
+Davide, con il video di «Utenti» sull'iPhone: *«continua bug che apre sempre info dello stesso dopo averne aperto uno»*. Lo
+script apre il foglio che la riga nomina, se è nella pagina, e altrimenti segue il collegamento, che lo chiede al server. In
+«Utenti» tutte le righe nominavano lo stesso foglio (`piano`, `elimina`): il primo tocco caricava la pagina con il foglio di
+quella persona, e da lì ogni altra riga riapriva quello, con «Salva» e «Elimina l'account» della persona sbagliata. Il foglio
+diceva comunque di chi era, e per eliminare va riscritta l'email; un piano salvato senza guardare il nome andava a un altro.
+
+**Il nome del foglio porta quello della riga** (`piano-<id>`, `elimina-<id>`), come già i pasti, le sedute, i record, le gare
+e gli infortuni: la riga di un altro nomina un foglio che nella pagina non c'è, e il tocco lo chiede. Vale per ogni elenco, e lo
+controlla `EachRowOpensItsOwnSheetTest` su tutti i template: «Utenti» era l'unico. Un foglio solo per tutte le righe resta
+possibile quando lo riempie lo script da quella toccata (la foto di un esercizio).
+
+Prove: `EachRowOpensItsOwnSheetTest`, `TheAdminPagesIT.anotherRowNeverReopensTheSheetInThePage`.
+
+## 2026-12-28 (8) — Nessun bottone tiene il bordo grigio del browser: «Trend» su un allenamento finito
+
+Sulla cattura di un telefono Android, cerchiato in verde: sotto un esercizio di un allenamento finito «Trend» era un riquadro
+squadrato con il bordo grigio in rilievo. È il bordo che ogni browser mette da sé a un bottone: la regola dei comandi sotto un
+esercizio non arrivava a quella riga, e niente lo toglieva. «Valuta questo allenamento», nella Home, aveva lo stesso bordo.
+
+**La regola di base ora lo toglie a ogni bottone** (`button`, in cima ad `app.css`): chi vuole una riga la disegna. «Trend» prende la
+forma dei comandi sotto un esercizio in corso, e «Valuta» torna al filo sottile della sua tessera. Guardati i bottoni di venti
+pagine prima e dopo: cambiano solo questi due.
+
+Prove: `NoButtonKeepsTheBrowsersBorderTest`.
+
+## 2026-12-28 (9) — Le due capsule della barra di Vetro tornano di vetro, e quello che passa dietro si piega sul bordo
+
+Con le due capsule cerchiate in arancione: *«Rimetti effetto vetro con distorsione dietro»*. C'era dal 02/12 (2026-12-02 (6)) e si
+era perso il 22/12, quando in Vetro la barra è diventata due capsule: un vetro solo su tutta la barra disegnava un riquadro fra
+l'una e l'altra, e l'avevamo spento senza metterne un altro. In più la faccia era piena al 94% e la pagina dietro diventava quasi
+nera, quindi il vetro non aveva niente da mostrare.
+
+**Ogni capsula ha il suo vetro** (`.bar-glass` in `layout.html`, uno a sinistra e uno a destra): accanto alla barra e non dentro,
+perché dentro non vede la pagina (`static/CLAUDE.md`, la radice dello sfondo), con le stesse misure, anche quando la barra si
+stringe, e nascosto con lei. La lente è una mappa nuova a forma di pillola (`#vetro-capsula`, disegnata da `tools/glass-lens.py`):
+ferma al centro, piega tutto intorno al bordo. La faccia è più leggera e ha la luce sul bordo alto, la pagina dietro si scurisce
+meno. Le icone sono più chiare (88% dell'inchiostro, prima 70%) e quella accesa ha il suo fondo: misurate con un foglio bianco
+dietro, il caso peggiore, stanno fra 3,1:1 e 6,4:1 nelle cinque tavolozze. Il «+» e Bento restano com'erano.
+
+**La distorsione si vede su Android e su Chrome, sull'iPhone no.** Safari, e quindi l'app per iPhone, non disegna un filtro SVG
+dietro a un elemento: la richiesta è aperta dal 2022 ([WebKit 245510](https://bugs.webkit.org/show_bug.cgi?id=245510)). Lì il
+vetro è una sfocatura leggera, quella del 03/12. Per averla anche sull'iPhone la barra dovrebbe essere disegnata dall'app, con il
+vetro di iOS, e non dalla pagina: è un lavoro suo, con una versione nuova dell'app, e non è deciso.
+
+**La misura** (il Feed a 402 punti e scala 3, `Display::DrawAndSwap` per fotogramma, due giri): 1,5-1,7 ms con la lente, 1,4-1,5
+con la sfocatura, 1,0 senza. È il mezzo millisecondo del 02/12, e se su Android lo scorrimento scatta è la prima cosa da togliere.
+
+Prove: `TheBarIsBlackGlassTest.eachCapsuleOfVetroHasItsGlass`, `NothingBlursWhatIsBehindItTest` (l'eccezione resta scritta: la barra,
+o le due capsule al suo posto).
+
+## 2026-12-28 (10) — Un esercizio della seduta si apre sempre in cima, subito sotto la carta «In esecuzione»
+
+Davide, con la cattura giusta e un video di quella sbagliata: *«Ogni esercizio deve aprirsi con questa vista, non casuale come nel
+video»*. Dal 10/12 si apre un esercizio alla volta, e aprirne uno chiude quello di prima. La pagina seguiva la regola di tutte le
+pieghe (2026-10-19 (2)): allinearsi sotto la testata dell'app se quello che si apre non ci sta, e mai tornare verso l'alto. Ma la
+testata non è l'unica cosa ferma: sotto c'è la carta «In esecuzione», e il nome dell'esercizio ci finiva dietro. E quando
+l'esercizio chiuso stava sopra, la pagina si accorciava di mezzo schermo senza seguirlo: si arrivava sulle ultime serie o sugli
+appunti. Provato col dito in Chromium, sette aperture di fila: sette volte il nome coperto, da 95 a 582 punti sotto la carta.
+
+**Adesso un esercizio ha un posto solo**, la sua carta sotto «In esecuzione» con lo stacco che le carte hanno fra loro (16 punti):
+`window.myonoExerciseOnTop` in `app.js`, per un esercizio toccato e per quello che si apre da solo quando se ne conclude uno, che
+prima aveva un conto suo. Di colpo e non scorrendo, come ogni passo che cambia. La regola delle pieghe non tocca più quelle carte,
+e per il resto della seduta (una variante, «Come si fa») conta anche la carta ferma e il recupero in sovrimpressione. Vale per le
+schede di palestra e per quelle a blocchi, che usano la stessa carta.
+
+**Non cambia l'arrivo sulla pagina**: si apre dall'alto, con l'elenco e l'esercizio in corso aperto al suo posto.
+
+Prove: `AnExerciseOpensAtTheTopTest`.
+
+## 2026-12-28 (11) — Le calorie bruciate, basali e attive, tornano nel box del cibo, con il quadrante del deficit e del surplus
+
+Davide: *«da nessuna parte c'è più modo di vedere le calorie consumate oggi, attive e basali [...] deve esserci solo se i
+dispositivi lo rilevano»*. Era vero: la casella «Bruciate» è di Bento, e da quando lo stile di partenza è Vetro (23/12) le basali
+non le diceva nessuno; le attive stavano in una riga piccola del box del cibo.
+
+**Cosa c'è ora** (`CalorieDial`, `nutrition-card :: dial`), nel box del cibo della Home e di «Alimentazione»:
+- accanto alla cifra grande un quadrante: quello che si è mangiato contro quello che si è bruciato fino a ora, basali più attive.
+  In alto si è in pari, a sinistra in deficit, a destra in surplus; la lancetta si ferma a 1000 kcal. Le tacche in cima sono
+  verdi, poi gialle verso le 450, rosse da 750; entro 100 kcal dallo zero la parola è «In pari»;
+- sotto la barra, le tre cifre di cui è fatto: Assunte, Basali, Attive.
+
+**Solo con un dispositivo che somma la giornata, basali comprese** (`CalorieDial.of`): un telefono che manda le sole attive, o
+niente, vede il box di prima, con «Assunte» e «Attive» accanto alla cifra. Mezza misura darebbe un surplus falso.
+
+**«Deficit» nel box è del quadrante.** Dal 01/12 la riga sotto la barra chiamava così la distanza dall'obiettivo: con il quadrante
+sarebbero due cifre diverse con lo stesso nome, e lì dice «Ne restano 1477 kcal» o «Oltre di 120 kcal». Senza quadrante resta
+«Deficit calorico», come l'ha voluta Luca.
+
+**Come ci si è arrivati.** Due disegni di Davide: una barra con lo zero al centro e un contachilometri. Ha scelto il secondo, poi
+*«più carino»*, *«più piccolo»* (da 136 a 88 punti: a 360 il titolo e «di 2600 kcal» stanno sulla loro riga) e *«la lancetta un
+po' più moderna e futuristica»*: il cuneo bianco è diventato un filo di luce con la scia dietro, come nei cruscotti digitali. Le
+parole «deficit» e «surplus» ai due capi, a quella misura, si toccavano: ai capi ci sono il meno e il più, e in mezzo la parola di
+adesso.
+
+**Cosa resta fuori.** Il grafico «Deficit e surplus» dello storico misura ancora la distanza dall'obiettivo. E la zona verde è
+sullo zero anche per chi vuole perdere peso, che un deficit lo cerca: spostarla sul suo obiettivo è una regola di nutrizione, da
+decidere con Davide.
+
+Prove: `TheCalorieDialTest`.
+
+## 2026-12-28 (12) — «Braccio singolo»: il recupero resta, e la spunta è una sola, tagliata in due
+
+Davide, con tre catture della seduta: *«Braccio singolo sparisce il rest, braccio singolo metti una sola spunta divisa in due da
+linea a 45 gradi con minimo spazio tra le due metà e ogni tocco ne riempe mezza»*. Dal 10/12 una serie fatta un lato alla volta
+aveva due spunte tonde, Sx e Dx, e per farle stare la colonna del recupero non si disegnava: i secondi restavano nel modulo,
+nascosti, e per cambiarli bisognava togliere la casella.
+
+**Adesso la riga è quella di ogni serie**, ripetizioni, chili, recupero e una spunta. Con «Braccio singolo» o «Gamba singola» il
+cerchio è tagliato a 45 gradi, con due punti di stacco: il primo tocco ne riempie metà, il secondo l'altra e la serie è fatta, un
+terzo la svuota, come togliere una spunta. Il taglio va da sinistra in alto a destra in basso perché così attraversa il segno di
+spunta, e ogni metà ne disegna un pezzo; nell'altro verso il segno ci correva sopra e copriva lo stacco.
+
+**Non c'è più un lato da scegliere.** Il server riempie la metà che manca (`WorkoutSetLog.toggleHalf`): il bottone è lo stesso
+`toggle` delle altre serie, e chi comincia dal destro non deve cercare il cerchio giusto. Le colonne `left_done` e `right_done`
+(V280) restano e vogliono dire «un lato» e «l'altro». La pillola del recupero parte a ogni metà come prima, e dopo la prima dice
+*«poi l'altro braccio»* invece di *«poi braccio Dx»*, che adesso sarebbe un'invenzione.
+
+**Un'eccezione di SpotBugs in meno.** Senza il lato, `saveExercise` ha cambiato firma, e l'eccezione sul suo log
+(`CRLF_INJECTION_LOGS`, 13/11 (18)) non lo prendeva più: SpotBugs è diventato rosso. Invece di spostarla è uscita: il log dice due
+valori, l'esercizio e l'atleta, e con due la segnalazione non nasce. La seduta si trova dall'esercizio.
+
+Prove: `OneTickCutInTwoTest`, `OneArmOrOneLegTest`, `AConcludedExerciseIsReadOnlyTest.halfATickAtATime`,
+`TheWorkoutIsTheMockBTest.aSetAtOneSideIsThePillToo`.
+
+## 2026-12-28 (13) — Il riepilogo del coach è la carta nera con il bordo colorato, come «Myono dice»
+
+Davide, cerchiando «Riepilogo del coach» su una seduta finita in Vetro: *«Scheda nera con bordo colorato»*. Era una tessera di vetro
+come quella dei muscoli e quella della durata, e in mezzo a loro il commento non si distingueva dai numeri.
+
+**Dove parla Myono, la carta è la stessa.** In Vetro è il box scuro di «Myono dice» (23/12) e del pasto (24/12), con il bordo che va
+dall'accento al dettaglio: una regola sola per i tre, prima erano due copie. In Bento ha la faccia di «Myono dice» di quello stile,
+scura con il bordo sfumato, ma senza l'alone, che dal 15/12 è solo della Home; «Leggi tutto» ci si legge in bianco, perché l'accento
+sopra i due colori non ci stava. Dentro resta «Quanto hai spinto?», finché non lo si dice.
+
+**L'attesa non cambia**: mentre il coach scrive la carta è ancora la schermata intera del 21/12, la sua regola pesa di più.
+
+Prova: `TheCoachsSummaryIsTheDarkCardTest`.
+
+## 2026-12-28 (14) — Le barre ondulate escono: ogni barra di avanzamento è a tacche, come le calorie
+
+Davide, su «Cosa ho considerato» in Vetro: *«Togli tutte le barre ondulate dall'app, queste falle a tacche come calorie»*. Il
+24/12 erano diventate a lineette solo le calorie, e l'onda era rimasta su tutte le altre: nello stesso foglio un recupero a zero era
+una riga sottile, uno a metà un'onda e uno pieno una barra dritta, tre disegni per la stessa cosa.
+
+**Una regola sola per tutte**: il recupero di un allenamento, il blocco del piano, la riserva del coach, l'attesa di una proposta, le
+barre degli amministratori e le calorie. Le tacche sono grigie sulla pista e vanno dal colore di dettaglio all'accento fin dove la barra
+è carica; a zero sono tutte grigie, piena sono tutte accese. Le altre sono alte 14 punti, com'erano le onde, quella delle calorie 18.
+
+**La riserva del coach che finisce resta gialla e rossa**, tutte le tacche di quel colore: lì il colore è l'avviso.
+
+**Resta la linea della barra in basso di Bento**, che è un ornamento del bordo e non dice quanto manca.
+
+Escono `--wave`, «LE BARRE A ONDA» e `TheBarsAreWavesTest`. Prova: `TheProgressBarsAreTicksTest`, che guarda ogni pista nei due stili e
+che nessun template disegni una barra fuori da quelle.
+
+## 2026-12-28 (15) — La conferma di un piano mette le schede nei giorni che la proposta ha mostrato
+
+L'ha detto una prova d'integrazione diventata rossa sul codice di tutti i giorni: la proposta metteva «Gambe e tirata» di lunedì, il
+piano confermato la scriveva di martedì. Non era un caso della prova: succede anche in produzione, dal 23/12.
+
+**La causa.** La settimana si dispone su quello che ogni scheda carica: le gambe pesanti lontano dalle corse dure. Cosa carica un
+esercizio si leggeva dopo il salvataggio della scheda, su un altro thread. La proposta scrive il piano e lo annulla, quindi per lei
+le schede nuove erano sempre «non si sa»; la conferma salva davvero, e se la lettura finiva prima del calendario la settimana
+veniva un'altra. Prima di tutto era sbagliata la proposta: disponeva le schede senza sapere quale è di gambe.
+
+**Adesso**
+- **Quello che Java sa si scrive con l'esercizio** (`CatalogLink.readingOf`, dentro l'unica strada che ne aggiunge uno): un esercizio
+  del catalogo, e un nome comune scritto a mano. Un nome che nessuno conosce resta alla lettura dopo il salvataggio, con il modello,
+  e fino ad allora conta come se caricasse, com'era.
+- **Il sì salva le schede e le mette in calendario in una transazione sola** (`PlanProposals.writeCards`), con lo stesso gesto della
+  proposta e della rilettura del coach: in mezzo non può entrare niente.
+
+Le schede che Myono scrive alla conferma, quando la proposta non le aveva, restano fuori da quella transazione, perché chiamano il
+modello.
+
+Prove: `TheAthletesCardsInAPlanIT.theReadingOfTheExercisesMovesNoCard`, che fa vincere ogni volta la lettura; `TheYesWritesTheCardsInOneGoTest`;
+`AWrittenNameLinksToTheCatalogueTest.anExerciseJavaKnowsIsBornWithItsLoad`.

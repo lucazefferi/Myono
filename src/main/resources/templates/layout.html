@@ -924,7 +924,7 @@
        th:if="${chrome == true and duringSetup == null and barHidden == null}"></label>
 <!--/* Il vetro liquido della barra in basso (02/12, Luca: «Anziché sfocatura metti effetto distorsione Liquid Glass»): una lente
      che piega verso i bordi quello che scorre sotto, con la mappa di rifrazione in /img (neutra al centro, più forte vicino al
-     bordo). La usa `.bottom-bar::before` con backdrop-filter dove il browser la sa disegnare (Chromium, e l'app Android): lo
+     bordo). La usa `.bottom-bar` con backdrop-filter dove il browser la sa disegnare (Chromium, e l'app Android): lo
      dice app.js con `has-liquid-glass`; WebKit (Safari, l'app iPhone) non disegna un filtro SVG dietro a un elemento, e tiene
      la sfocatura. Fuori dalla barra: dentro sarebbe un posto in più nella fila delle icone. */-->
 <svg class="liquid-glass-defs" aria-hidden="true" focusable="false"
@@ -934,6 +934,13 @@
         <feImage th:href="@{/img/vetro-liquido-mappa.png}" x="0" y="0" width="1" height="1" preserveAspectRatio="none"
                  result="mappa"/>
         <feDisplacementMap in="SourceGraphic" in2="mappa" scale="0.08" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <!--/* The lens of one capsule of Vetro (28/12): the map is a pill, so the page bends all around its rim. */-->
+    <filter id="vetro-capsula" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox"
+            color-interpolation-filters="sRGB">
+        <feImage th:href="@{/img/vetro-capsula-mappa.png}" x="0" y="0" width="1" height="1" preserveAspectRatio="none"
+                 result="capsula"/>
+        <feDisplacementMap in="SourceGraphic" in2="capsula" scale="0.2" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
 </svg>
 <nav class="bottom-bar" th:if="${chrome == true and duringSetup == null and barHidden == null}"
@@ -1105,6 +1112,12 @@
         </svg>
     </label>
 </nav>
+<!--/* The glass of the two capsules of Vetro (28/12), under the bar and not inside it: the bar has a view-transition-name, and
+     what is inside such an element sees nothing of the page behind. After the bar, so they shrink with it (app.css). */-->
+<th:block th:if="${chrome == true and duringSetup == null and barHidden == null}">
+<i class="bar-glass only-vetro" aria-hidden="true"></i>
+<i class="bar-glass is-right only-vetro" aria-hidden="true"></i>
+</th:block>
 
 <!--/*
   ---------- la seconda barra: le azioni (02/11) ----------
