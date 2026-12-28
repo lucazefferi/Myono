@@ -120,6 +120,22 @@
     return n >= 2 && pila[n - 1] === pagina ? pila[n - 2] : null;
   }
 
+  /** Which page is under this one in the browser's history, by the names kept for its entries; null when it is not known. */
+  function pageBelow(entries, index, names) {
+    var under = index > 0 ? entries[index - 1] : null;
+    return under && Object.prototype.hasOwnProperty.call(names, under.key) ? names[under.key] : null;
+  }
+
+  /** The names of the entries still in the history, with this page's. */
+  function named(entries, index, names, page) {
+    var kept = {};
+    entries.forEach(function (entry, at) {
+      if (at === index) kept[entry.key] = page;
+      else if (Object.prototype.hasOwnProperty.call(names, entry.key)) kept[entry.key] = names[entry.key];
+    });
+    return kept;
+  }
+
   /** The stack after the page in view changed its address in place (a tab of the home): the top follows it. */
   function rinomina(pila, prima, dopo) {
     var n = pila.length;
@@ -133,7 +149,7 @@
 
   if (typeof module === 'object' && module.exports) {
     module.exports = { chiave: chiave, arriva: arriva, precedente: precedente, sostituisci: sostituisci, gesto: gesto,
-      dalBordo: dalBordo, tornaA: tornaA, rinomina: rinomina, TETTO: TETTO };
+      dalBordo: dalBordo, tornaA: tornaA, rinomina: rinomina, pageBelow: pageBelow, named: named, TETTO: TETTO };
     return;
   }
 
@@ -167,12 +183,38 @@
 
   function registra() {
     scrivi(arriva(leggi(), qui()));
+    nameThisEntry();
+  }
+
+  /** The browser's history as it tells it: the keys of the entries, and no address. */
+  function browserHistory() {
+    var navigation = window.navigation;
+    return navigation && navigation.currentEntry ? { entries: navigation.entries(), index: navigation.currentEntry.index } : null;
+  }
+
+  function entryNames() {
+    try {
+      return JSON.parse(window.sessionStorage.getItem(CHIAVE + 'Entries') || '{}') || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function nameThisEntry() {
+    var at = browserHistory();
+    if (!at) return;
+    try {
+      window.sessionStorage.setItem(CHIAVE + 'Entries', JSON.stringify(named(at.entries, at.index, entryNames(), qui())));
+    } catch (e) {
+      // Without it going back is a new entry, as in a browser that does not tell its history.
+    }
   }
 
   // 16/12, Luca: back from a workout opened in «Attività recenti» landed on Alimentazione, the tab of the address the home
   // had arrived with. A page that rewrites its own address calls this with the address of before.
   window.myonoBackRename = function (prima) {
     scrivi(rinomina(leggi(), chiave(prima, deiFogli()), qui()));
+    nameThisEntry();
   };
 
   if (document.readyState === 'loading') {
@@ -180,6 +222,10 @@
   } else {
     registra();
   }
+  // A page the browser kept in memory comes back without loading: it is an arrival all the same.
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) registra();
+  });
   // Home, Calendario e Chat cambiano senza ricaricare: anche quelle sono pagine del flusso.
   if (window.myonoPagina) {
     window.myonoPagina.quando(registra);
@@ -261,7 +307,7 @@
     // The first screen of the setup: there is nothing before it, and the page below is the sign-in.
     if (document.querySelector('[data-back-ends]')) return null;
     var prima = precedente(leggi(), qui());
-    return prima ? function () { window.location.assign(prima); } : null;
+    return prima ? function () { goBackTo(prima); } : null;
   }
 
   /** Un elemento che il dito trascina (touch-action: none: le sedute dell'agenda, il microfono) ha già il suo gesto. */
@@ -319,6 +365,19 @@
   }, { passive: true });
   document.addEventListener('touchcancel', lasciaIlBordo, { passive: true });
 
+  /**
+   * To the page of before: through the browser's history where it is the entry below, or Android's «back» after the arrow
+   * brought up again the page just left (28/12). Where the browser does not tell what is below, a new entry as always.
+   */
+  function goBackTo(page, href) {
+    var at = browserHistory();
+    if (at && pageBelow(at.entries, at.index, entryNames()) === page) {
+      window.history.back();
+    } else {
+      window.location.assign(href || page);
+    }
+  }
+
   document.addEventListener('click', function (event) {
     var link = event.target instanceof Element ? event.target.closest(INDIETRO + ', a[data-back-exact]') : null;
     if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) {
@@ -326,13 +385,15 @@
     }
     // A link that knows the way back better than the stack (data-back-exact) is followed as written.
     if (link.hasAttribute('data-back-exact')) {
+      event.preventDefault();
       scrivi(tornaA(leggi(), qui(), chiave(link.href)));
+      goBackTo(chiave(link.href), link.href);
       return;
     }
     var prima = precedente(leggi(), qui());
     if (prima) {
       event.preventDefault();
-      window.location.assign(prima);
+      goBackTo(prima);
     }
   });
 })();

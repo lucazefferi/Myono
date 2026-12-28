@@ -66538,4 +66538,9 @@ telefono tornano al passo di prima; le risposte si tengono a ogni cambio e torna
 scritto il server, dopo un rifiuto. Stanno nella scheda del browser, un giorno al massimo, non partono mai, e finito il giro si buttano.
 Le pagine di «Nuovo piano» le tiene il server, nella sessione.
 
+**E la freccia fa un passo indietro nella storia del telefono**, invece di aggiungerne uno in avanti: su Android, dopo la freccia, il
+tasto «indietro» riportava alla pagina appena lasciata. Vale in tutta l'app (`indietro.js`). Il browser non dice gli indirizzi delle
+pagine di prima, perché la nostra politica del referrer li nasconde anche a noi, ma dà una chiave a ognuna: il nome lo teniamo noi. Dove
+il browser non dice nemmeno la chiave la freccia fa com'era.
+
 Prove: `mobile/tests/steps.test.mjs`, `mobile/tests/indietro.test.mjs`, `EveryPageHasAWayBackTest`.

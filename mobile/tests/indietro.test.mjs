@@ -129,3 +129,16 @@ test('the way back is always an address of this site', () => {
     assert.equal(indietro.chiave('https://myono.test' + address), kept);
   }
 });
+
+test('back is one entry of the browser history only when the page below is the one to go to', () => {
+  const entries = [{ key: 'a' }, { key: 'b' }, { key: 'c' }];
+  const names = { a: '/piani', b: '/piani/nuovo' };
+  assert.equal(indietro.pageBelow(entries, 2, names), '/piani/nuovo');
+  assert.equal(indietro.pageBelow(entries, 1, names), '/piani');
+  assert.equal(indietro.pageBelow(entries, 0, names), null, 'nothing below');
+  assert.equal(indietro.pageBelow([{ key: 'z' }, { key: 'c' }], 1, names), null, 'an entry nobody named: a step inside a page');
+});
+
+test('the names follow the history: this page is written, the entries that are gone are dropped', () => {
+  assert.deepEqual(indietro.named([{ key: 'a' }, { key: 'c' }], 1, { a: '/piani', b: '/piani/nuovo' }, '/chat'), { a: '/piani', c: '/chat' });
+});

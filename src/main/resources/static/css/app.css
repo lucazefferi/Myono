@@ -1738,6 +1738,11 @@ dialog > p.muted,
 .onboarding .typical-much { grid-column: 4; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .onboarding .typical-row::after { grid-column: 5; }
 .onboarding .typical-session[open] { padding-bottom: 16px; }
+/* The blocks of a run in a card this narrow: what the block is stays whole, and how much of it wraps («Ripet…», 28/12). */
+.onboarding .typical-session [data-plan-create-block-list].is-glance > details:not([open]) .plan-create-exercise-summary-copy { flex-wrap: nowrap; }
+.onboarding .typical-session [data-plan-create-block-list].is-glance > details:not([open]) .plan-create-exercise-summary-name { flex: none; }
+.onboarding .typical-session [data-plan-create-block-list].is-glance > details:not([open]) .plan-create-exercise-summary-meta {
+  flex: 1 1 0; min-width: 0; text-align: right; white-space: normal; }
 .onboarding .typical-how { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
 .onboarding .typical-said { margin: 16px 0; font-size: 16px; line-height: 24px; text-align: center; color: var(--mut); }
 .onboarding .plan-understood-list { margin: 0 0 16px; }
