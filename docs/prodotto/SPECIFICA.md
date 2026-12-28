@@ -1850,6 +1850,9 @@ informativo senza vendor lock-in.
 > di scarico dice «più leggera». **Al passo «Quali schede usi?»** le schede sono divise in create da te, create da Myono e importate da
 > una foto, dicono la data e si aprono sugli esercizi. L'attesa ha un passo in più, «Rileggo tutto il piano»
 > (`docs/DECISIONI.md`, 2026-12-28 (6); `docs/prodotto/MODELLO.md` §6).
+> **[v4.917] (2026-12-28)** **La conferma mette le schede di palestra nei giorni che la proposta ha mostrato.** Cosa carica un esercizio
+> del catalogo si sa da quando la scheda è scritta, e la proposta dispone la settimana su quello: prima lo sapeva solo la conferma, a
+> volte, e la scheda di gambe poteva finire un giorno più in là (`docs/DECISIONI.md`, 2026-12-28 (15)).
 > **[v4.660] (2026-12-01)** **«No, cambio qualcosa» sotto la proposta del piano riporta al modulo**, com'era scritto e
 > sull'ultimo passo, dove il riquadro delle parole dice cosa cambiare; non apre più una casella sotto la proposta
 > (`docs/DECISIONI.md`, 2026-12-01).

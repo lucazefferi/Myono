@@ -65,6 +65,7 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
 
     @Autowired private StrengthTestCard testCard;
     @Autowired private PlanProposals proposals;
+    @Autowired private ExerciseReader reader;
 
     /**
      * La proposta del piano (06/11, Davide: <i>«in questa fase lui ha già creato e inserito il piano, no»</i>): la stessa
@@ -148,7 +149,7 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
                 .contains("Gambe e tirata", "Parte alta");
 
         var confirmed = book.create(athlete, runAndGym(List.of(), null));
-        book.attachMyonoCards(athlete, confirmed.planId(), builder.saveForAPlan(athlete, draft));
+        proposals.writeCards(athlete, confirmed.planId(), draft);
         for (PlanProposals.GymOnPlan gym : proposal.gymCards()) {
             List<LocalDate> days = jdbc.queryForList("""
                     SELECT s.planned_on FROM planned_sessions s JOIN training_plans c ON c.id = s.plan_id
@@ -157,6 +158,58 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
             assertThat(gym.on()).as(gym.card().name()).isEqualTo(PlanProposals.usualDayOf(days));
         }
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
+    }
+
+    /**
+     * What a card loads decides its day, and it was read on another thread after the save: the proposal, which is rolled back,
+     * never knew it, and the yes knew it when that thread was faster (28/12, seen on a red run: Monday in the proposal,
+     * Tuesday in the plan). Here the reading always wins the race.
+     */
+    @Test
+    @DisplayName("la lettura degli esercizi finita prima del sì non sposta le schede dai giorni della proposta")
+    void theReadingOfTheExercisesMovesNoCard() {
+        UUID athlete = ItUsers.insert(jdbc, "plan-proposal-reading");
+        var draft = app.myono.dto.GymDraft.of(List.of(aCard("Gambe e tirata", "Squat con bilanciere", "Leg curl seduto"),
+                aCard("Parte alta", "Panca piana con bilanciere", "Pulley basso")));
+        PlanProposals.Proposal proposal = proposals.propose(athlete, runAndGym(List.of(), null), draft, java.util.Locale.ITALIAN);
+
+        var confirmed = book.create(athlete, runAndGym(List.of(), null));
+        List<UUID> saved = builder.saveForAPlan(athlete, draft);
+        theExercisesAreRead(athlete);
+        book.attachMyonoCards(athlete, confirmed.planId(), saved);
+
+        for (String card : List.of("Gambe e tirata", "Parte alta")) {
+            assertThat(daysOf(confirmed.planId(), card)).as(card + " nei giorni della proposta").isEqualTo(daysShown(proposal, card));
+        }
+        jdbc.update("DELETE FROM users WHERE id = ?", athlete);
+    }
+
+    /** Waits for the reading that starts after the save, and helps it: whoever arrives while it runs comes back at once. */
+    private void theExercisesAreRead(UUID athlete) {
+        for (int turn = 0; turn < 100; turn++) {
+            reader.readPending(athlete);
+            if (jdbc.queryForObject("""
+                    SELECT count(*) FROM training_plan_exercises e JOIN training_plans c ON c.id = e.plan_id
+                     WHERE c.user_id = ? AND e.muscle_load IS NULL""", Long.class, athlete) == 0) {
+                return;
+            }
+            java.util.concurrent.locks.LockSupport.parkNanos(20_000_000);
+        }
+        throw new AssertionError("the exercises were not read");
+    }
+
+    /** The days a card falls on, in a written plan. */
+    private List<LocalDate> daysOf(UUID plan, String card) {
+        return jdbc.queryForList("""
+                SELECT s.planned_on FROM planned_sessions s JOIN training_plans c ON c.id = s.plan_id
+                 WHERE s.macro_cycle_id = ? AND c.name = ? ORDER BY s.planned_on
+                """, LocalDate.class, plan, card);
+    }
+
+    /** The same, as the weeks of a proposal say them. */
+    private static List<LocalDate> daysShown(PlanProposals.Proposal proposal, String card) {
+        return proposal.weeks().stream().flatMap(week -> week.rows().stream()).filter(row -> card.equals(row.name()))
+                .map(app.myono.dto.PlanWeekView.Row::on).sorted().toList();
     }
 
     private static app.myono.dto.GymCard aCard(String name, String... exercises) {

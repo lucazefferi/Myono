@@ -170,6 +170,14 @@ public class CatalogLink {
         }
     }
 
+    /**
+     * What a freshly written exercise loads, when Java knows it without asking anyone: the catalogue's entry for a linked one,
+     * the table of common names for a free one. Empty leaves it to {@link ExerciseReader}, after the save.
+     */
+    java.util.Optional<ExerciseTable.Reading> readingOf(String name, Link link) {
+        return link.catalogId() == null ? ExerciseTable.read(name) : catalog.find(link.catalogId()).map(ExerciseTable::read);
+    }
+
     private static boolean isOneOfItsNames(CatalogExercise exercise, String name) {
         String written = ExerciseCatalog.normalize(name);
         return written.equals(ExerciseCatalog.normalize(exercise.nameIt()))

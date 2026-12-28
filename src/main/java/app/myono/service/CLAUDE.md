@@ -457,7 +457,10 @@ volta.
 **Un esercizio si legge una volta, e quello fatto al suo posto non è lui.** Ogni esercizio di una
 scheda sa cosa carica (`muscle_load`), letto per il nome che aveva (`read_name`): si rilegge solo
 quando il nome cambia, e chi aggiunge una strada nuova per scrivere esercizi pubblica
-`PlanExercisesWritten` (`EveryExerciseWriteIsReadTest`). E un esercizio sostituito per la seduta con
+`PlanExercisesWritten` (`EveryExerciseWriteIsReadTest`). **Quello che Java sa leggere si scrive insieme all'esercizio**
+(28/12, `CatalogLink.readingOf` in `addNamed`): letto solo dopo il salvataggio, su un altro thread, la proposta di un piano
+disponeva la settimana senza sapere quale scheda è di gambe, e il sì la metteva in un altro giorno. E quello che la proposta mostra si
+scrive in una transazione sola (`PlanProposals.writeCards`). E un esercizio sostituito per la seduta con
 un'alternativa più leggera tiene il `planExerciseId` ma **non conta per la scheda**: né il
 write-back, né la progressione, né il grafico del carico della voce - conta per il suo nome, come nei record
 (`WorkoutExerciseLog.countsForThePlan`, `replaced_from IS NULL`). **E nemmeno uno alleggerito per un dolore**

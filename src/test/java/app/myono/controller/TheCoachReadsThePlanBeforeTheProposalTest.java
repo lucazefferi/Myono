@@ -91,7 +91,6 @@ class TheCoachReadsThePlanBeforeTheProposalTest {
         when(proposals.outcomeOf(any(), any())).thenReturn(created);
         when(book.create(any(), any())).thenReturn(created);
         when(gymBuilder.draftForAPlan(eq(ATHLETE), anyInt(), any(), any())).thenReturn(written);
-        when(gymBuilder.saveForAPlan(any(), any())).thenReturn(List.of(UUID.randomUUID()));
         when(reviewer.reads(any())).thenReturn(true);
         when(reviewer.review(any(), any(), any(), any())).thenReturn(new PlanReviewer.Prepared(corrected, COACHS));
         when(reviewer.review(any(), any(), isNull(), any())).thenReturn(new PlanReviewer.Prepared(null, COACHS));
@@ -149,7 +148,7 @@ class TheCoachReadsThePlanBeforeTheProposalTest {
         assertThat(controller.confirm(session, Locale.ITALIAN, new RedirectAttributesModelMap()))
                 .startsWith("redirect:/piani/" + PLAN);
         assertThat(written().review()).isEqualTo(COACHS);
-        verify(gymBuilder).saveForAPlan(ATHLETE, corrected);
+        verify(proposals).writeCards(ATHLETE, PLAN, corrected);
         verify(reviewer, times(1)).review(any(), any(), any(), any());
     }
 
@@ -172,7 +171,7 @@ class TheCoachReadsThePlanBeforeTheProposalTest {
         assertThat(page(new ExtendedModelMap())).isEqualTo("training/plan-proposal");
         controller.confirm(session, Locale.ITALIAN, new RedirectAttributesModelMap());
         assertThat(written().review()).isEqualTo(COACHS);
-        verify(gymBuilder, never()).saveForAPlan(any(), any());
+        verify(proposals, never()).writeCards(any(), any(), any());
     }
 
     @Test
