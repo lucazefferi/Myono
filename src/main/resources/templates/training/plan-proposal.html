@@ -42,7 +42,7 @@
                 <summary class="plan-card-preview-top">
                     <span class="plan-card-preview-ico" aria-hidden="true" th:classappend="${gym.muscles() != null} ? 'is-muscles'"
                           th:with="map=${gym.muscles()}">
-                        <th:block th:if="${map != null}"><th:block th:insert="~{fragments/muscle-map :: mini(${map})}"></th:block></th:block>
+                        <th:block th:if="${map != null}"><th:block th:insert="~{fragments/muscle-map :: mini(${map}, false)}"></th:block></th:block>
                         <th:block th:if="${map == null}"><th:block th:insert="~{fragments/icons :: icon('sport-strength')}"></th:block></th:block>
                     </span>
                     <span class="plan-card-preview-copy" th:with="day=${gym.dayName(#locale)}">

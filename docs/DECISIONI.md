@@ -66119,6 +66119,10 @@ cambia il numero. È una regola di `src/main/resources/CLAUDE.md`. E «Il tuo fi
 di fitness è», e sotto il numero. **Un titolo che va a capo torna al margine**, a filo con il numero: rientrava accanto
 all'icona, e il bordo faceva uno scalino (Luca, con la riga arancione su «La tua età di fitness / è»).
 
+**I muscoli hanno i colori della tavolozza**, come nella carta della Home: l'accento per il gruppo più allenato, verso il dettaglio per gli
+altri (Luca: *«col colore della palette come quella nella carta in home, anziché gradiente giallo rosso»*, e la figura 2D, non l'anatomica).
+La mappa di un allenamento e le schede restano dalla salvia al rosso.
+
 **Gli elefanti**: «Pari a 36 elefanti africani», e sotto il disegno con «×36» nell'accento, nella misura della frase (*«sotto e di fianco icona ×36,
 stessa dimensione della scritta»*, poi *«font più piccolo»*). Il disegno l'ha scelto Luca fra due: è di IconPark, licenza
 Apache 2.0.

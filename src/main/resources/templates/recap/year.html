@@ -164,7 +164,7 @@
             <p class="yr-like" th:unless="${lifted}" th:text="#{yearRecap.gym.there}">at the gym.</p>
             <div class="yr-gym" th:if="${gym.muscles() != null or gym.sets() > 0 or gym.averageMinutes() != null}">
                 <div class="yr-figures" aria-hidden="true" th:if="${gym.muscles() != null}">
-                    <th:block th:replace="~{fragments/muscle-map :: mini(${gym.muscles()})}"></th:block>
+                    <th:block th:replace="~{fragments/muscle-map :: mini(${gym.muscles()}, true)}"></th:block>
                 </div>
                 <ul class="yr-tiles">
                     <li class="yr-tile" th:if="${gym.muscles() != null}">

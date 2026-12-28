@@ -304,6 +304,17 @@ class TheYearRecapRendersTest {
         }
     }
 
+    /** 28/12, Luca: «col colore della palette come quella nella carta in home, anziché gradiente giallo rosso». */
+    @Test
+    @DisplayName("i muscoli hanno i colori della tavolozza, come nella carta della Home")
+    void theMusclesWearTheColoursOfTheHome() {
+        String gym = story(page(full(), Locale.ITALIAN), "gym");
+
+        assertThat(gym).as("dall'accento, il gruppo più allenato, verso il dettaglio")
+                .contains("class=\"recovery-load is-load-10\"").contains("class=\"recovery-load is-load-7\"")
+                .contains("class=\"recovery-body\"").contains("-piatta.png").doesNotContain("fill=\"#");
+    }
+
     /** 28/12: the runner stands in front of the figures, and only the runner has been cut out of the photograph. */
     @Test
     @DisplayName("sui due manifesti c'è l'anno, e il corridore gli passa davanti")
