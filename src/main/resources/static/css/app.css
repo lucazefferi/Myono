@@ -289,12 +289,6 @@
   --surface-2: #1b2e52;
   /* Quieter fills: tiles, inputs, chips. */
   --field: rgba(255, 255, 255, .03);
-  /* L'onda delle barre di avanzamento (01/12): un periodo da 46 per 10 punti - sette gobbe su e sette giù su una barra piena del
-     telefono (Luca: «portiamolo a 7 e 7»; erano dieci) - la maschera di LE BARRE A ONDA. La curva va oltre i due bordi
-     del pezzo (02/12): tagliata lì, il tratto spesso finiva dritto e a ogni ripetizione c'era una tacca. */
-  /* Dal 02/12 il tratto è quello degli anelli dei macro in Galassia (Luca: «la serpentina stesso effetto neon e stesso
-     spessore degli anelli», DA-FARE §119): 5,5 punti, in un pezzo alto 14 perché la curva non tocchi i bordi. */
-  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='14'%3E%3Cpath d='M-46 7 C-34.5 3.4 -34.5 3.4 -23 7 S-11.5 10.6 0 7 S11.5 3.4 23 7 S34.5 10.6 46 7 S57.5 3.4 69 7 S80.5 10.6 92 7' fill='none' stroke='black' stroke-width='5.5'/%3E%3C/svg%3E");
   --field-soft: rgba(255, 255, 255, .015);
   --track: rgba(255, 255, 255, .07);
 
@@ -2342,8 +2336,7 @@ dialog > p.muted,
   color: var(--mut);
 }
 .admin-users .admin-fig-days { font-size: 11px; color: var(--mut2); }
-.admin-users .admin-period-bar { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.admin-users .admin-period-bar .ai-left-track { flex: 1 1 0; min-width: 0; height: 6px; }
+.admin-users .admin-period-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
 .admin-users .admin-period-value { font-size: 13px; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
 /* Il mese vero sopra il tetto (28/11): dopo un reset l'atleta ha avuto più AI di quella che il piano dà. */
 .admin-users .admin-period-value.is-over { color: var(--danger-ink); }
@@ -8308,8 +8301,8 @@ body button.gauge-open:active { box-shadow: none; }
 /* The condition sheet: a part title, then one row per workout (name, day and time, the words), then the rest as text. */
 .condition-sheet-part { margin: 16px 0 8px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); }
 .condition-sheet-part:first-child { margin-top: 0; }
-/* The condition sheet as the confirmed mock (21/12): a row per workout with its silhouette, three dots for its weight and the
-   wave bar for its recovery; then four tiles for the rest of today. Recovery and tiles say how things stand in the three
+/* The condition sheet as the confirmed mock (21/12): a row per workout with its silhouette, five dots for its weight and a bar
+   of ticks for its recovery; then four tiles for the rest of today. Recovery and tiles say how things stand in the three
    semantic tokens: --over still weighs, --warn nearly there, --ok fine. */
 .condition-workouts { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .condition-workout {
@@ -8344,7 +8337,6 @@ body button.gauge-open:active { box-shadow: none; }
 .condition-workout-dots { display: flex; gap: 8px; }
 .condition-workout-dots i { width: 12px; height: 12px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 16%, transparent); }
 .condition-workout-dots i.is-on { background: var(--accent); }
-.condition-workout-bar .macro-fill { --bar: var(--accent); }
 .condition-workout-word { font-size: 13px; text-align: right; }
 .condition-workout-word.is-still { color: var(--over); }
 .condition-workout-word.is-mostly_back { color: var(--warn); }
@@ -8584,28 +8576,14 @@ details.explain.readiness-state[open] > summary { margin-left: 0; padding-left: 
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.ai-left-track {
-  display: block;
-  width: 100%;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--track);
-  overflow: hidden;
-}
-.ai-left-fill {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  --bar: var(--accent);
-}
 /*
   E il colore avvisa, in tre gradini e non con una sfumatura: il punto di un colore qui e' che si
   noti senza essere letto, e una tinta che scivola dell'uno per cento alla volta e' una tinta che
   nessuno nota. Il giallo a settanta, il rosso a novanta - dove "ne resta parecchio" ha smesso di
   essere vero per la riserva di una giornata.
 */
-.ai-left-fill--low { --bar: var(--warn); }
-.ai-left-fill--spent { --bar: var(--danger); }
+.ai-left-fill--low { --bar-from: var(--warn); --bar-to: var(--warn); }
+.ai-left-fill--spent { --bar-from: var(--danger); --bar-to: var(--danger); }
 /* Una volta sola, sotto tutte e due: le riserve si riazzerano insieme. */
 .ai-left-reset { font-size: 12px; line-height: 1.3; color: var(--mut2); }
 .ai-left .explain-body { margin-top: 8px; }
@@ -9473,30 +9451,36 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 }
 .nutrition-kcal-of > :first-child { font-size: 12px; color: var(--mut); }
 .nutrition-progress { margin-top: 16px; }
-/* ---------- THE CALORIE BAR IS TICKS (24/12, Luca: «elimina la barra ondulata e la barra ora diventa una serie di lineette
-   verticali inclinate a dx di 20% colorate fin dove saturate e grigie per il rimanente della barra») ----------
-   Only this bar: the others keep the wave (LE BARRE A ONDA). The track is skewed as a whole, so every tick leans and none is
-   cut at the ends; the ticks are one gradient, one every eight points. The fill is the same ticks in the two colours of the
-   palette, measured on the whole track (--f turns the fill's width back into the track's), so a tick keeps its colour as the
-   day fills. Where the browser rounds, the track ends on a whole tick and the fill stops on one. */
-.nutrition-progress-track {
+/* ---------- THE PROGRESS BARS ARE TICKS ----------
+   The calories since 24/12 (Luca: «una serie di lineette verticali inclinate a dx di 20% colorate fin dove saturate e grigie per
+   il rimanente della barra»), and every other bar since 28/12 (Davide: «Togli tutte le barre ondulate dall'app, queste falle a
+   tacche come calorie»): the recovery of a workout, the block of the plan, the coach's reserve, the wait for a proposal, the
+   admins' ones. The track is skewed as a whole, so every tick leans and none is cut at the ends; the ticks are one gradient,
+   one every eight points. The fill is the same ticks in the two colours of the palette (--bar-from, --bar-to), measured on the
+   whole track (--f turns the fill's width back into the track's), so a tick keeps its colour as the bar fills. Where the
+   browser rounds, the track ends on a whole tick and the fill stops on one. */
+.nutrition-progress-track,
+.macro-track,
+.week-cycle-bar,
+.ai-left-track {
   --ticks: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 8px);
   display: block;
   width: calc(round(down, 100% - 3px, 8px) + 3px);
-  height: 18px;
-  margin: 0 auto;
+  height: 14px;
   transform: skewX(-20deg);
   background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--ink) 20%, transparent) 0 3px, transparent 3px 8px);
 }
-.nutrition-progress-track > .macro-fill {
-  background: linear-gradient(90deg, var(--accent-2), var(--accent)) left / calc(100% * 100 / var(--f, 100)) 100% no-repeat;
+.nutrition-progress > .nutrition-progress-track { height: 18px; margin: 0 auto; }
+.macro-fill,
+.ai-left-fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--bar-from, var(--accent-2)), var(--bar-to, var(--accent))) left / calc(100% * 100 / var(--f, 100)) 100% no-repeat;
   -webkit-mask: var(--ticks);
   mask: var(--ticks);
 }
-.nutrition-progress-track > .macro-fill:not(.fill-100) { width: round(down, calc(var(--f, 100) * 1%), 8px); }
-.nutrition-progress-track > .macro-fill.fill-0 { width: 0; }
-.nutrition-progress-track > .macro-fill::before,
-.nutrition-progress-track > .macro-fill::after { content: none; }
+.macro-fill:not(.fill-100),
+.ai-left-fill:not(.fill-100) { width: round(down, calc(var(--f, 100) * 1%), 8px); }
 /* Oltre l'obiettivo la barra resta nel colore della tavolozza, ed è arancione solo il numero delle calorie effettive (Luca,
    01/12: «la barra delle calorie deve rimanere color palette e diventa arancio solo il numero delle calorie effettive quando
    sforano»). */
@@ -9672,12 +9656,6 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 .macro-edit-form input { margin-bottom: 8px; }
 .macro-edit-hint { margin: 4px 0 16px; font-size: 12.5px; line-height: 1.5; }
 
-.macro-track {
-  height: 4px;
-  border-radius: 999px;
-  background: var(--field);
-  overflow: hidden;
-}
 /*
   ---------- le colonne dei grafici crescono dal basso ----------
 
@@ -9711,13 +9689,6 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 .meal-more[open] .meal-more-open { display: none; }
 .meal-more[open] .meal-more-close { display: inline; }
 
-.macro-fill {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  /* Il colore è dell'onda (LE BARRE A ONDA, sotto le larghezze), non della scatola. */
-  --bar: var(--macro);
-}
 /* The calorie bar fills from the left when it enters the screen (app.js adds the class), in two and a half seconds on the
    ring's curve: the ticks are uncovered where they stand, by a clip, never stretched. Without the script the bar is simply
    full to its point. The written exception to «only transform and opacity» (src/main/resources/static/CLAUDE.md): a clip on
@@ -9754,64 +9725,6 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
 .fill-90 { width: 90%; --f: 90; }
 .fill-95 { width: 95%; --f: 95; }
 .fill-100 { width: 100%; --f: 100; }
-
-/* ---------- LE BARRE A ONDA (Luca, 01/12, con il lettore della musica in auto: «le barre falle così», «con effetto ondulato
-   [...] che arriva solo fin dove è carica la barra») ----------
-   Ogni barra di avanzamento dell'app - la settimana in Home, il blocco del piano, la riserva del coach e le barre degli
-   admin; non più le calorie effettive, a lineette dal 24/12 - è un'onda nel suo colore fin dove è carica, poi la pista dritta e sottile con il pallino in fondo. Il
-   colore sta in --bar sulla scatola che si riempie (.macro-fill, .ai-left-fill), e lo prende l'onda: il ::before, tagliato a
-   onda da una maschera (--wave, un periodo da 46 punti ripetuto). La pista è il ::after, a destra dell'onda: la sua larghezza
-   si calcola dalla percentuale (--f, sulla classe fill-N), perché la larghezza della barra intera la scatola non la sa. A zero
-   la scatola prende tutta la barra e resta solo la pista. Gli anelli no («Anelli non mi piacciono»). */
-.macro-track,
-.week-cycle-bar,
-.ai-left-track,
-.admin-users .admin-period-bar .ai-left-track {
-  position: relative;
-  height: 14px;
-  border-radius: 0;
-  background: none;
-  overflow: visible;
-}
-.macro-fill,
-.ai-left-fill { position: relative; border-radius: 0; background: none; }
-.macro-fill::before,
-.ai-left-fill::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--bar);
-  -webkit-mask: var(--wave) left center / 46px 14px repeat-x;
-  mask: var(--wave) left center / 46px 14px repeat-x;
-}
-.macro-fill::after,
-.ai-left-fill::after {
-  content: "";
-  position: absolute;
-  top: 6px;
-  left: calc(100% + 4px);
-  width: calc(100% * (100 - var(--f, 100)) / var(--f, 100) - 4px);
-  height: 2px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ink) 18%, transparent);
-}
-/* Piena, la barra diventa dritta (Luca, 01/12: «Quando arriva al 100% la barra diventa dritta»): una linea dello spessore
-   dell'onda, senza maschera. Anche oltre l'obiettivo, dove la barra resta piena. */
-.macro-fill.fill-100::before,
-.ai-left-fill.fill-100::before {
-  top: 4.25px;
-  bottom: auto;
-  height: 5.5px;
-  border-radius: 999px;
-  -webkit-mask: none;
-  mask: none;
-}
-.macro-fill.fill-0,
-.ai-left-fill.fill-0 { width: 100%; }
-.macro-fill.fill-0::before,
-.ai-left-fill.fill-0::before { display: none; }
-.macro-fill.fill-0::after,
-.ai-left-fill.fill-0::after { left: 0; width: 100%; }
 
 /*
   La riga che registra un pasto: la macchina fotografica e il campo, e nella piega della home (27/09)
@@ -20348,8 +20261,7 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 
 /* Il blocco di preparazione: il testo a sinistra e, a destra, la barra di quanto e' fatto (`.week-cycle` sopra). */
 .week-cycle-text { flex: 1 1 auto; min-width: 0; }
-.week-cycle-bar { flex: 0 0 64px; height: 6px; border-radius: 999px; background: var(--field); overflow: hidden; --macro: var(--accent); }
-.week-cycle-bar .macro-fill { display: block; height: 100%; }
+.week-cycle > .week-cycle-bar { flex: 0 0 59px; }
 
 /* La gara: una tessera larga e, a destra, due pastiglie una sopra l'altra - la penna e la X. La riga non ha piu' un bordo suo: le
    tessere sono il collegamento e le due pastiglie. Dieci punti fra la penna e la X e' l'aria che una X che cancella deve avere
@@ -23341,7 +23253,7 @@ body:has(.ai-summary-box.is-asking) :is(.bottom-bar, .bar-glass) { visibility: h
 .proposal-wait-doing > span:nth-child(2) { animation-delay: 3s; }
 .proposal-wait-doing > span:nth-child(3) { animation-delay: 6s; }
 .proposal-wait-doing > span:nth-child(4) { animation-delay: 9s; }
-/* La barra vera della proposta che gira sul server (05/12, GymProgress): il passo e la percentuale, e la barra delle onde. */
+/* La barra vera della proposta che gira sul server (05/12, GymProgress): il passo e la percentuale, e la barra a tacche. */
 .proposal-wait-progress { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 .proposal-wait-step { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0;
   color: var(--accent-text); font-size: 14px; letter-spacing: 1px; text-transform: uppercase; text-align: left; }
@@ -24708,7 +24620,7 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
    In Bento the condition ring is only the canvas, so it is uncovered along its arc by a conic mask from the start of the gauge
    (131.7° on the canvas, 221.7° for CSS, a little earlier for the round cap) at the pace of gauge-draw, and beats when it
    stops: an angle in a mask is the one property here that is not transform or opacity, animated once on one element. The
-   seven-day lines are uncovered from the left, like the waves of the bars (a dash on a line that does not scale its stroke
+   seven-day lines are uncovered from the left, like the ticks of the calories (a dash on a line that does not scale its stroke
    breaks into pieces), and the macro rings fill to their share. A held part (is-held) waits on the
    first frame. */
 @property --gauge-reveal { syntax: "<angle>"; inherits: false; initial-value: 360deg; }
