@@ -1290,6 +1290,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-26 (12) — La cartolina si modifica da cinque schede sotto l'anteprima, non più dalla colonna di icone e dai vassoi
 - 2026-12-27 (1) — «Scegli la scheda» come l'elenco di un'altra app: «Crea una nuova scheda», «Importa da foto o screen», e ogni scheda con condividi, modifica, cestino e «Inizia»
 - 2026-12-27 (5) — La landing nuova: si apre sulla carta della Home da toccare, e sotto racconta una giornata con Myono
+- 2026-12-28 (8) — Nessun bottone tiene il bordo grigio del browser: «Trend» su un allenamento finito
+- 2026-12-28 (9) — Le due capsule della barra di Vetro tornano di vetro, e quello che passa dietro si piega sul bordo
 
 ### Mobile e integrazioni
 
@@ -66303,3 +66305,40 @@ controlla `EachRowOpensItsOwnSheetTest` su tutti i template: «Utenti» era l'un
 possibile quando lo riempie lo script da quella toccata (la foto di un esercizio).
 
 Prove: `EachRowOpensItsOwnSheetTest`, `TheAdminPagesIT.anotherRowNeverReopensTheSheetInThePage`.
+
+## 2026-12-28 (8) — Nessun bottone tiene il bordo grigio del browser: «Trend» su un allenamento finito
+
+Sulla cattura di un telefono Android, cerchiato in verde: sotto un esercizio di un allenamento finito «Trend» era un riquadro
+squadrato con il bordo grigio in rilievo. È il bordo che ogni browser mette da sé a un bottone: la regola dei comandi sotto un
+esercizio non arrivava a quella riga, e niente lo toglieva. «Valuta questo allenamento», nella Home, aveva lo stesso bordo.
+
+**La regola di base ora lo toglie a ogni bottone** (`button`, in cima ad `app.css`): chi vuole una riga la disegna. «Trend» prende la
+forma dei comandi sotto un esercizio in corso, e «Valuta» torna al filo sottile della sua tessera. Guardati i bottoni di venti
+pagine prima e dopo: cambiano solo questi due.
+
+Prove: `NoButtonKeepsTheBrowsersBorderTest`.
+
+## 2026-12-28 (9) — Le due capsule della barra di Vetro tornano di vetro, e quello che passa dietro si piega sul bordo
+
+Con le due capsule cerchiate in arancione: *«Rimetti effetto vetro con distorsione dietro»*. C'era dal 02/12 (2026-12-02 (6)) e si
+era perso il 22/12, quando in Vetro la barra è diventata due capsule: un vetro solo su tutta la barra disegnava un riquadro fra
+l'una e l'altra, e l'avevamo spento senza metterne un altro. In più la faccia era piena al 94% e la pagina dietro diventava quasi
+nera, quindi il vetro non aveva niente da mostrare.
+
+**Ogni capsula ha il suo vetro** (`.bar-glass` in `layout.html`, uno a sinistra e uno a destra): accanto alla barra e non dentro,
+perché dentro non vede la pagina (`static/CLAUDE.md`, la radice dello sfondo), con le stesse misure, anche quando la barra si
+stringe, e nascosto con lei. La lente è una mappa nuova a forma di pillola (`#vetro-capsula`, disegnata da `tools/glass-lens.py`):
+ferma al centro, piega tutto intorno al bordo. La faccia è più leggera e ha la luce sul bordo alto, la pagina dietro si scurisce
+meno. Le icone sono più chiare (88% dell'inchiostro, prima 70%) e quella accesa ha il suo fondo: misurate con un foglio bianco
+dietro, il caso peggiore, stanno fra 3,1:1 e 6,4:1 nelle cinque tavolozze. Il «+» e Bento restano com'erano.
+
+**La distorsione si vede su Android e su Chrome, sull'iPhone no.** Safari, e quindi l'app per iPhone, non disegna un filtro SVG
+dietro a un elemento: la richiesta è aperta dal 2022 ([WebKit 245510](https://bugs.webkit.org/show_bug.cgi?id=245510)). Lì il
+vetro è una sfocatura leggera, quella del 03/12. Per averla anche sull'iPhone la barra dovrebbe essere disegnata dall'app, con il
+vetro di iOS, e non dalla pagina: è un lavoro suo, con una versione nuova dell'app, e non è deciso.
+
+**La misura** (il Feed a 402 punti e scala 3, `Display::DrawAndSwap` per fotogramma, due giri): 1,5-1,7 ms con la lente, 1,4-1,5
+con la sfocatura, 1,0 senza. È il mezzo millisecondo del 02/12, e se su Android lo scorrimento scatta è la prima cosa da togliere.
+
+Prove: `TheBarIsBlackGlassTest.eachCapsuleOfVetroHasItsGlass`, `NothingBlursWhatIsBehindItTest` (l'eccezione resta scritta: la barra,
+o le due capsule al suo posto).
