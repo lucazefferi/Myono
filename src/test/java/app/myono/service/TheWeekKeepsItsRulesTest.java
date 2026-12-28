@@ -68,7 +68,12 @@ class TheWeekKeepsItsRulesTest {
 
     private static List<MixedWeeks.Week> plan(String mix, Set<DayOfWeek> off, List<MixedWeeks.Card> cards, boolean saidNo,
             boolean saidYes) {
-        PlanWriter.Spec spec = new PlanWriter.Spec(PlanPurpose.IMPROVE_SPORT, SportType.RUNNING, null, MONDAY, MONDAY,
+        return planFrom(MONDAY, mix, off, cards, saidNo, saidYes);
+    }
+
+    private static List<MixedWeeks.Week> planFrom(LocalDate start, String mix, Set<DayOfWeek> off, List<MixedWeeks.Card> cards,
+            boolean saidNo, boolean saidYes) {
+        PlanWriter.Spec spec = new PlanWriter.Spec(PlanPurpose.IMPROVE_SPORT, SportType.RUNNING, null, start, start,
                 MONDAY.plusWeeks(6).minusDays(1), null, 5, off, Set.of(), new BigDecimal("20"), 330, false, Map.of(),
                 new PlanWriter.Levels(null, null, null, Experience.TWO_TO_FOUR), List.of());
         return MixedWeeks.write(spec, DisciplineMix.read(mix),
@@ -244,6 +249,24 @@ class TheWeekKeepsItsRulesTest {
                             yesterday = today;
                         }
                     }
+                }
+            }
+        }
+    }
+
+    /** Three runs and three gyms, started on a Friday: the long run was on every Friday, for a rest on the Thursday. */
+    @Test
+    @DisplayName("chi ha libero il fine settimana ci trova il lungo, in qualunque giorno cominci il piano")
+    void theLongRunIsAtTheWeekend() {
+        for (String mix : MIXES.stream().filter(mix -> !mix.startsWith("RUNNING:1")).toList()) {
+            for (List<MixedWeeks.Card> cards : List.of(OWN_CARDS, List.<MixedWeeks.Card>of())) {
+                for (int later = 0; later < 7; later++) {
+                    List<MixedWeeks.Week> weeks = planFrom(MONDAY.plusDays(later), mix, Set.of(), cards, false, true);
+                    assertThat(weeks.subList(1, weeks.size()).stream().flatMap(week -> week.sessions().stream())
+                            .map(MixedWeeks.Placed::session).filter(one -> one.kind() == SessionKind.LONG_RUN)
+                            .map(one -> one.day().getDayOfWeek()))
+                            .as("%s, da %s", mix, MONDAY.plusDays(later).getDayOfWeek())
+                            .isNotEmpty().allMatch(day -> day.compareTo(DayOfWeek.SATURDAY) >= 0);
                 }
             }
         }

@@ -66132,7 +66132,8 @@ quelli sotto messi insieme: una regola cede solo quando nessun ordine dei giorni
    scheda del petto e la dopo apriva con la stessa.
 
 Si provano tutti gli ordini su tutti i giorni liberi, e la settimana tiene la sua forma: dopo la prima, le stesse discipline negli
-stessi giorni, anche nello scarico. Quello che cambia sta dentro le sedute. **Il test di forza prende il posto della scheda più pesante
+stessi giorni, anche nello scarico, e il lungo nel fine settimana quando è libero. Quello che cambia sta dentro le sedute. **Il test
+di forza prende il posto della scheda più pesante
 per le gambe**, non dell'ultima spuntata: è squat e stacchi, e accanto a quella le gambe in palestra diventavano tre volte in una
 settimana.
 
@@ -66172,7 +66173,7 @@ per livello, l'alternanza di chi corre una volta, «almeno quanti» e «al più 
   corregge, e in quanto tempo, lo dice il registro dopo il rilascio (`OPERAZIONI.md` §6.1tervicies).
 - **La configurazione iniziale troppo lunga**, segnalata dagli stessi tester, è un'altra cosa: si decide con un mock.
 
-Prove, viste fallire con 51 mutazioni: `TheWeekKeepsItsRulesTest` (tutti gli ordini di ogni settimana, su sette incroci e 29 combinazioni di
+Prove, viste fallire con 52 mutazioni: `TheWeekKeepsItsRulesTest` (tutti gli ordini di ogni settimana, su sette incroci e 29 combinazioni di
 giorni «no»), `TheCoachsDaysAreFollowedTest`, `ThePlansRunsChangeEveryWeekTest`, `AWeekOfARunnersGymIsBalancedTest` (mille settimane a
 caso), `TheCoachReadsThePlanTest`, `TheCoachReadsThePlanBeforeTheProposalTest`, `GymProgressTest`, `ASavedCardInAProposalTest`,
 `TheProposalSaysWhatEachDayIsTest`, `ThePlansPagesRenderTest`; e su PostgreSQL `TheAthletesCardsInAPlanIT` e `TheCoachsWeekStaysOnThePlanIT`.

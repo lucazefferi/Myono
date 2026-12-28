@@ -321,7 +321,7 @@ final class MixedWeeks {
      */
     static final double OFF_THE_CHOSEN_DAYS = 0.2;
     /** The long run from Monday to Friday (28/12): it takes the time a weekend has, where the week allows it. */
-    static final double LONG_ON_A_WEEKDAY = 4;
+    static final double LONG_ON_A_WEEKDAY = 8;
     /**
      * How much a small clash with the week before counts (28/12): it happens once, the order of the week comes back every
      * week. One that touches the fresh legs counts whole.
