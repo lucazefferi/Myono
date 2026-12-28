@@ -1497,6 +1497,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-25 (7) — «Ricomincia da zero» cancella anche il profilo e riparte dall'onboarding
 - 2026-12-25 (8) — I dodici punti piccoli dell'audit, uno per uno
 - 2026-12-25 (9) — I dati degli atleti entrano nelle analisi del team, solo con un consenso loro; il coach continua a parlare di uno solo
+- 2026-12-28 (7) — In un elenco ogni riga apre il suo foglio: «Utenti» riapriva sempre quello della prima persona
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -66287,3 +66288,18 @@ Prove, viste fallire con 52 mutazioni: `TheWeekKeepsItsRulesTest` (tutti gli ord
 giorni «no»), `TheCoachsDaysAreFollowedTest`, `ThePlansRunsChangeEveryWeekTest`, `AWeekOfARunnersGymIsBalancedTest` (mille settimane a
 caso), `TheCoachReadsThePlanTest`, `TheCoachReadsThePlanBeforeTheProposalTest`, `GymProgressTest`, `ASavedCardInAProposalTest`,
 `TheProposalSaysWhatEachDayIsTest`, `ThePlansPagesRenderTest`; e su PostgreSQL `TheAthletesCardsInAPlanIT` e `TheCoachsWeekStaysOnThePlanIT`.
+
+## 2026-12-28 (7) — In un elenco ogni riga apre il suo foglio: «Utenti» riapriva sempre quello della prima persona
+
+Davide, con il video di «Utenti» sull'iPhone: *«continua bug che apre sempre info dello stesso dopo averne aperto uno»*. Lo
+script apre il foglio che la riga nomina, se è nella pagina, e altrimenti segue il collegamento, che lo chiede al server. In
+«Utenti» tutte le righe nominavano lo stesso foglio (`piano`, `elimina`): il primo tocco caricava la pagina con il foglio di
+quella persona, e da lì ogni altra riga riapriva quello, con «Salva» e «Elimina l'account» della persona sbagliata. Il foglio
+diceva comunque di chi era, e per eliminare va riscritta l'email; un piano salvato senza guardare il nome andava a un altro.
+
+**Il nome del foglio porta quello della riga** (`piano-<id>`, `elimina-<id>`), come già i pasti, le sedute, i record, le gare
+e gli infortuni: la riga di un altro nomina un foglio che nella pagina non c'è, e il tocco lo chiede. Vale per ogni elenco, e lo
+controlla `EachRowOpensItsOwnSheetTest` su tutti i template: «Utenti» era l'unico. Un foglio solo per tutte le righe resta
+possibile quando lo riempie lo script da quella toccata (la foto di un esercizio).
+
+Prove: `EachRowOpensItsOwnSheetTest`, `TheAdminPagesIT.anotherRowNeverReopensTheSheetInThePage`.
