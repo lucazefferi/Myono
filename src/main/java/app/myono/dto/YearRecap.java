@@ -33,8 +33,15 @@ public record YearRecap(int year, Sex sex, LocalDate since, int daysElapsed, Lis
 
     private static final double MARATHON_METRES = 42_195;
 
-    /** The minutes a week the World Health Organization asks an adult for: 31% of the world's adults do not reach them (2022). */
-    private static final int MINUTES_THE_WORLD_IS_ASKED = 150;
+    /** The minutes of sport a week Eurostat counts the adults of the European Union by: 37% of men reach them, 29% of women (2019). */
+    private static final int MINUTES_EUROPE_IS_COUNTED_BY = 150;
+    private static final int MEN_WHO_REACH_THEM = 37;
+    private static final int WOMEN_WHO_REACH_THEM = 29;
+    private static final int ADULTS_WHO_REACH_THEM = 33;
+
+    /** Who trains on five days a week is one of the 9% of Europeans who do (Eurobarometer, September 2026). */
+    private static final int DAYS_OF_THE_FEW = 5;
+    private static final int THE_FEW = 9;
 
     /** Under two a row of weeks is not a row. */
     private static final int A_ROW = 2;
@@ -85,11 +92,10 @@ public record YearRecap(int year, Sex sex, LocalDate since, int daysElapsed, Lis
      * The gym.
      *
      * @param sessions every gym workout of the year, one from a watch included
-     * @param sessionsWithSets the ones logged in the app, which the kilos, the sets and the muscles come from
      * @param averageMinutes null when no workout has a time
      * @param muscles null when no set can be placed on a muscle
      */
-    public record Gym(int sessions, int sessionsWithSets, long kilos, int sets, Integer averageMinutes, MuscleMap muscles) {
+    public record Gym(int sessions, long kilos, int sets, Integer averageMinutes, MuscleMap muscles) {
 
         /** An adult male African elephant, about six tonnes. */
         private static final long ELEPHANT_KILOS = 6000;
@@ -115,8 +121,9 @@ public record YearRecap(int year, Sex sex, LocalDate since, int daysElapsed, Lis
      * @param races the races done, not the ones only marked
      * @param sports how many sports have a workout
      * @param weeklyMinutes the time of training a week, over all the year told
+     * @param weeklyDays the whole days of training a week, over the same time
      */
-    public record Totals(int weeksInARow, int races, int sports, int weeklyMinutes) {
+    public record Totals(int weeksInARow, int races, int sports, int weeklyMinutes, int weeklyDays) {
 
         public boolean row() {
             return weeksInARow >= A_ROW;
@@ -130,9 +137,9 @@ public record YearRecap(int year, Sex sex, LocalDate since, int daysElapsed, Lis
      * @param younger how many years that is under the athlete's own; zero or more
      * @param betterThan the share of people of their sex and age with less, 50 to 90
      */
-    public record Fitness(int years, int younger, int betterThan, double metres, int seconds) {
+    public record Fitness(int years, int younger, int betterThan) {
 
-        /** «Top 12%», from three quarters up; under it the share is said the other way. */
+        /** «Top 12%», from three quarters up; under it nobody is told a rank by fitness (28/12, Luca: «Questa è orribile»). */
         public boolean top() {
             return betterThan >= 75;
         }
@@ -168,11 +175,10 @@ public record YearRecap(int year, Sex sex, LocalDate since, int daysElapsed, Lis
     /**
      * The time in the zones of the heart rate, the gym left out.
      *
-     * @param hours the time with a heart rate, rounded
      * @param hard the whole percent over the threshold, zones 4 and 5
      * @param zones the whole percents of the five, lightest first
      */
-    public record Effort(long hours, int hard, List<Integer> zones) {
+    public record Effort(int hard, List<Integer> zones) {
 
         public Effort {
             zones = List.copyOf(zones);
@@ -186,9 +192,30 @@ public record YearRecap(int year, Sex sex, LocalDate since, int daysElapsed, Lis
         }
     }
 
-    /** Whether the athlete trains as long as an adult is asked to: then they are over the share of the world which does not. */
-    public boolean overTheWorld() {
-        return totals.weeklyMinutes() >= MINUTES_THE_WORLD_IS_ASKED;
+    /**
+     * One comparison with other people.
+     *
+     * @param by what they are compared on and with whom, the end of its message keys: «days», «fitness.woman», «minutes.any»
+     * @param share «top 9%», or how many out of a hundred the athlete is over
+     */
+    public record Rank(String by, int share, boolean top) {
+    }
+
+    /** The comparisons that are true and flatter, the best first and two at most: how often, how fit, how much. */
+    public List<Rank> ranks() {
+        List<Rank> ranks = new ArrayList<>();
+        String who = sex == null ? "any" : sex == Sex.FEMALE ? "woman" : "man";
+        if (totals.weeklyDays() >= DAYS_OF_THE_FEW) {
+            ranks.add(new Rank("days", THE_FEW, true));
+        }
+        if (fitness != null && fitness.top()) {
+            ranks.add(new Rank("fitness." + who, 100 - fitness.betterThan(), true));
+        }
+        if (ranks.size() < 2 && totals.weeklyMinutes() >= MINUTES_EUROPE_IS_COUNTED_BY && totals.weeklyDays() < DAYS_OF_THE_FEW) {
+            int reach = sex == null ? ADULTS_WHO_REACH_THEM : sex == Sex.FEMALE ? WOMEN_WHO_REACH_THEM : MEN_WHO_REACH_THEM;
+            ranks.add(new Rank("minutes." + who, 100 - reach, false));
+        }
+        return List.copyOf(ranks);
     }
 
     public YearRecap {
@@ -273,7 +300,7 @@ public record YearRecap(int year, Sex sex, LocalDate since, int daysElapsed, Lis
         if (records.beaten() > 0) {
             stories.add("records");
         }
-        if (fitness != null || overTheWorld()) {
+        if (!ranks().isEmpty()) {
             stories.add("rank");
         }
         if (fitness != null) {

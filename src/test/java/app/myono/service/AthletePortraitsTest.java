@@ -26,7 +26,7 @@ class AthletePortraitsTest {
             "15,35,45,5,0,PATIENT,80", "5,15,45,30,5,GRITTY,80", "7,30,30,31,2,COMPLETE,31", "0,55,5,40,0,COMPLETE,55"})
     @DisplayName("le zone dicono il tipo, e il numero è quello su cui si decide")
     void theZonesSayTheKind(int one, int two, int three, int four, int five, Kind kind, int number) {
-        Portrait portrait = AthletePortraits.ofZones(List.of(one, two, three, four, five), 40);
+        Portrait portrait = AthletePortraits.ofZones(List.of(one, two, three, four, five));
 
         assertThat(portrait.kind()).isEqualTo(kind);
         assertThat(portrait.number()).isEqualTo(number);
@@ -41,7 +41,7 @@ class AthletePortraitsTest {
                 for (int three = 0; one + two + three <= 100; three += 5) {
                     for (int four = 0; one + two + three + four <= 100; four += 5) {
                         List<Integer> zones = List.of(one, two, three, four, 100 - one - two - three - four);
-                        Portrait told = AthletePortraits.ofZones(zones, 1);
+                        Portrait told = AthletePortraits.ofZones(zones);
                         met.add(told.kind());
                         int easy = one + two;
                         int hard = 100 - easy - three;
@@ -62,7 +62,7 @@ class AthletePortraitsTest {
     }
 
     private static Portrait sports(int weeksInARow, int daysElapsed, Discipline... slices) {
-        return AthletePortraits.ofSports(List.of(slices), new YearRecap.Totals(weeksInARow, 0, slices.length, 60), daysElapsed);
+        return AthletePortraits.ofSports(List.of(slices), new YearRecap.Totals(weeksInARow, 0, slices.length, 60, 1), daysElapsed);
     }
 
     private static Discipline slice(String sport, int percent) {

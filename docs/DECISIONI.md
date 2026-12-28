@@ -66036,7 +66036,7 @@ non più piccolo. Fuori restano solo l'anno dei manifesti e il bottone stretto. 
 cifre in fila stanno al centro del loro posto** (*«Non sono centrati i dati»*).
 
 **Ogni storia è una frase.** *«Come Wrapped di Spotify: "ti sei allenato 200 giorni", "hai percorso 1400 km"»*: prima c'era un'etichetta
-(«Chilometri») e un numero. Ora si legge «Hai percorso 1.345 km», con sotto la spiegazione, che resta (*«"come 49 maratone", "come 18
+(«Chilometri») e un numero. Ora si legge «Hai percorso 1.345 km», con sotto il paragone, che resta (*«"come 49 maratone", "come 18
 elefanti"»*). «Allenato» segue il sesso del profilo; senza, «Hai fatto sport per».
 
 **L'anno parte dal primo allenamento**, importato o registrato (*«per non mostrare mesi vuoti nel grafico e per stimare la percentuale»*):
@@ -66067,7 +66067,8 @@ Claude e **li conferma Davide**. Il battito a riposo da un mese all'altro è usc
 non lo vedeva nessuno.
 
 **Sotto ogni storia due bottoni, «Condividi» e «Sostituisci immagine di sfondo»**: la foto dell'atleta prende il colore, il buio sotto le parole
-e il posto della nostra, una per storia; due dita la spostano e la ingrandiscono, uno solo cambia storia. Una foto molto chiara si
+e il posto della nostra, una per storia. **Un dito la sposta, due la ingrandiscono** (*«Ridimensionamento con due dita, spostamento con
+una»*): lì le storie si cambiano toccando i lati. **Accanto compare un cestino che rimette la nostra.** Una foto molto chiara si
 scurisce da sé (`toneOf`), o la neve cancella le parole. **La foto non parte dal telefono**: il campo non ha nome, la pagina la
 disegna e basta, e ricaricando non c'è più. L'informativa non cambia.
 
@@ -66085,7 +66086,20 @@ molto allenati, e non la usiamo.
 **La classifica non dice «mondiale» dove il mondo non è misurato.** Luca: *«tipo "meglio del 68% della popolazione mondiale"»*. Nessuno ha
 misurato la forma del mondo: FRIEND sono test da sforzo fatti negli Stati Uniti, quindi la frase è «Sei nel top 12% degli uomini della tua età», e
 si ferma a «Top 10%». Del mondo si sa una cosa: il 31% degli adulti non arriva ai 150 minuti a settimana chiesti dall'OMS (*Lancet Global
-Health* 2024). Chi in media ci arriva legge «ti muovi più del 31% degli adulti del mondo», e per chi non corre è la classifica.
+Health* 2024). Chi in media ci arriva leggeva «ti muovi più del 31% degli adulti del mondo», e Luca: *«Questa è orribile. Mi muovo meno del 69% degli
+adulti nel mondo? Impossibile, c'è qualcosa che non torna»*. Aveva ragione: era una soglia raccontata come un posto in classifica. E
+«Vai meglio del 51%» non era un vanto per nessuno.
+
+**Ora si dicono solo confronti con gente contata, e solo se fanno piacere** (`YearRecap.ranks`), il migliore per primo e due al massimo:
+
+| Chi | Cosa legge | Da dove |
+|---|---|---|
+| cinque giorni di allenamento a settimana, in media | «Sei nel top 9% degli europei» | il 9% che si allena quasi ogni giorno, Eurobarometro sullo sport, settembre 2026 |
+| la corsa migliore vale più di tre quarti | «Sei nel top 12% degli uomini della tua età, per fitness» | FRIEND, sopra |
+| 150 minuti a settimana, in media | «Ti alleni più del 63% degli uomini in Europa» (71% per le donne, 67% senza sesso) | il 37% degli uomini, il 29% delle donne e un terzo di tutti che ci arrivano nel tempo libero, Eurostat 2019 |
+
+Europa e non mondo perché quanto spesso ci si allena nel mondo non l'ha misurato nessuno. Chi non ha nessuno dei tre non ha la storia.
+Le pagine di Eurostat e dell'Eurobarometro da qui non si aprono: i numeri vengono da chi le riporta.
 
 **Da ricontrollare prima di riaprire a tutti**: le riviste non si aprono da qui, e la tabella è stata confrontata con chi la cita. Non
 hanno conferma due valori, il nono decimo delle donne di 50-59 e 60-69 anni (32,0 e 27,0).
@@ -66097,3 +66111,28 @@ tre foto scelte.
 **Sull'iPhone di Luca, lo stesso giorno, la condivisione funziona** e in fondo a ogni storia restava una striscia di foto chiara: il buio
 sotto le parole scendeva di una misura fissa, e le parole stanno più su di quanto è alta la barra dell'iPhone. Ora la conta anche il buio.
 Le catture non l'avevano visto perché Chromium non ha quella barra: si prova con `Emulation.setSafeAreaInsetsOverride`.
+
+**Nessuna storia spiega da dove viene un numero** (*«Basta con queste spiegazioni, non metterle mai»*): sono uscite «In 28 sedute registrate
+nell'app, su 31 in tutto», «Su 3 ore con il battito registrato, palestra esclusa», «stimata dalla tua corsa migliore», «La somma delle tue
+discipline» e «I tuoi record personali del 2026». Le avevo messe perché il numero fosse onesto: se un numero ha bisogno di una scusa si
+cambia il numero. È una regola di `src/main/resources/CLAUDE.md`. E «Il tuo fitness ha 35 anni» (*«non vuol dire niente»*) ora è «La tua età
+di fitness».
+
+**Gli elefanti sono un disegno grande con «×36» nell'accento** (*«metti gli elefanti più grandi»*). Il disegno l'ha scelto Luca fra due: è di
+IconPark, licenza Apache 2.0.
+
+**La persona sta davanti al numero.** Con la foto dell'atleta su un manifesto, «2026» gli finiva sulla fronte. Ora il telefono ritaglia chi c'è
+nella foto e lo ridisegna sopra le cifre, con la testa sulla loro metà bassa (`person-cutout.js`, `standing`), uguale su iPhone e su
+Android. La rete è quella di MediaPipe per i selfie (Google, Apache 2.0), 220 KB, chiesti solo quando si sceglie una foto; i suoi passi
+sono scritti nello script perché il suo motore è WebAssembly, che la nostra CSP rifiuta. Gira in un worker, così la pagina non si ferma: fra
+mezzo secondo e uno e mezzo in Chromium su un computer, su un telefono di più. Se nella foto non c'è nessuno, o il telefono non ce la fa in
+venti secondi, resta com'era: l'anno davanti alla foto. **Cosa non fa**: tiene la persona e quello che ha in mano come viene, senza ritocchi, e
+due persone sono una sagoma sola.
+
+**Il recap si aggiorna da solo.** *«Se domani faccio palestra e riapro, deve essersi aggiornato da solo»*. Per un allenamento lo faceva già; una
+gara segnata o il suo risultato ci mettevano fino a un quarto d'ora. Ora la sua memoria cade con quella della Home
+(`DashboardService.invalidate`), che chiunque cambi un numero dell'atleta chiama già: una regola sola invece di un elenco da ricordare.
+
+Prove di questo giro: `noNumberExplainsItself`, `theRank`, `everyRankHasItsWords`, `theAnswerIsKeptUntilTheWorkoutsChange`,
+`person-cutout.test.mjs` e `year-recap.test.mjs`; e in Chromium con un dito vero, a 390 e a 360: un dito, due dita, il tocco sui lati, il
+cestino anche mentre la persona si sta ancora ritagliando.

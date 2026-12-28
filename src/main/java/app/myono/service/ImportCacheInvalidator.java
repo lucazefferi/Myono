@@ -29,25 +29,21 @@ public class ImportCacheInvalidator {
 
     private final DashboardService dashboard;
     private final TelemetryQueryService charts;
-    private final YearRecapService yearRecap;
 
-    public ImportCacheInvalidator(DashboardService dashboard, TelemetryQueryService charts, YearRecapService yearRecap) {
+    public ImportCacheInvalidator(DashboardService dashboard, TelemetryQueryService charts) {
         this.dashboard = dashboard;
         this.charts = charts;
-        this.yearRecap = yearRecap;
     }
 
     @EventListener
     public void onActivityImported(ActivityImportedEvent event) {
         dashboard.invalidate(event.userId());
-        yearRecap.forget(event.userId());
         log.debug("Dashboard cache cleared for user {} after import", event.userId());
     }
 
     @EventListener
     public void onActivityRemoved(ActivityRemovedEvent event) {
         dashboard.invalidate(event.userId());
-        yearRecap.forget(event.userId());
         // And its charts, which stayed for a day after the rows had gone (scan S-137).
         event.activityIds().forEach(activityId -> charts.forget(event.userId(), activityId));
         log.debug("Dashboard cache cleared for user {} after a workout was removed", event.userId());
@@ -56,7 +52,6 @@ public class ImportCacheInvalidator {
     @EventListener
     public void onActivityChanged(ActivityChangedEvent event) {
         dashboard.invalidate(event.userId());
-        yearRecap.forget(event.userId());
         log.debug("Dashboard cache cleared for user {} after activity sources changed", event.userId());
     }
 }

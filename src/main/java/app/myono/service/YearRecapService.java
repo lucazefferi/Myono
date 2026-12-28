@@ -16,9 +16,7 @@ import java.util.OptionalInt;
 import java.util.UUID;
 import java.util.concurrent.Semaphore;
 
-import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 
 import app.myono.config.CacheConfig;
@@ -99,7 +97,7 @@ public class YearRecapService {
 
     /**
      * Whether the year has enough workouts to be told. The Home asks at every opening of the season, so the answer is kept.
-     * The key is the athlete alone, like that of {@link #of}: a season tells one year, and {@link #forget} drops both.
+     * The key is the athlete alone, like that of {@link #of}: a season tells one year, and {@link DashboardService#invalidate} drops both.
      */
     @Cacheable(value = CacheConfig.YEAR_RECAP_DUE, key = "#userId")
     public boolean enough(UUID userId, int toldYear, ZoneId zone) {
@@ -108,7 +106,7 @@ public class YearRecapService {
 
     /**
      * The recap of the year told at this moment. Seconds of work for who has a watch, because of the heart series: kept in
-     * memory. Not {@code sync}, which computes under the lock of the cache: {@link #forget} would wait for it with an import
+     * memory. Not {@code sync}, which computes under the lock of the cache: {@link DashboardService#invalidate} would wait for it with an import
      * open. Not in a transaction either, which would hold a connection all along.
      *
      * @throws java.util.NoSuchElementException outside the season: {@link #yearToldOn} is asked first
@@ -124,22 +122,16 @@ public class YearRecapService {
         LocalDate last = lastDay(told, now.today());
         int elapsed = (int) ChronoUnit.DAYS.between(since, last) + 1;
         List<YearRecap.Discipline> disciplines = disciplines(sports);
-        YearRecap.Totals totals = totals(userId, told, now, sports, elapsed, from, to);
+        List<YearRecap.Month> months = months(userId, since, now.zone(), from, to);
+        int activeDays = months.stream().mapToInt(YearRecap.Month::days).sum();
+        YearRecap.Totals totals = totals(userId, told, now, sports, activeDays, elapsed, from, to);
         YearRecap.Portrait portrait = byHeart(userId, profile, from, to);
-        return new YearRecap(told, profile.sex(), since, elapsed, months(userId, since, now.zone(), from, to),
+        return new YearRecap(told, profile.sex(), since, elapsed, months,
                 disciplines, distances(sports), longest(userId, now.zone(), from, to),
                 gym(userId, sports.get(SportType.STRENGTH), profile, from, to),
                 beaten(userId, now.zone(), told), totals,
                 portrait == null ? AthletePortraits.ofSports(disciplines, totals, elapsed) : portrait,
                 fitness(userId, told, last, now, profile));
-    }
-
-    /** Drops what is kept for this athlete: their workouts changed, or they erased them. */
-    @Caching(evict = {
-            @CacheEvict(value = CacheConfig.YEAR_RECAP, key = "#userId"),
-            @CacheEvict(value = CacheConfig.YEAR_RECAP_DUE, key = "#userId")})
-    public void forget(UUID userId) {
-        // The annotations do the work, as in DashboardService#invalidate.
     }
 
     private static Instant startOf(int year, ZoneId zone) {
@@ -268,7 +260,7 @@ public class YearRecapService {
 
     /**
      * Two bases on purpose: the workouts and their minutes are all of them, one from a watch included; the kilos, the sets
-     * and the muscles are of the ones logged in the app, and the record carries how many those are.
+     * and the muscles are of the ones logged in the app.
      */
     private YearRecap.Gym gym(UUID userId, SportRow strength, AthleteProfile profile, Instant from, Instant to) {
         if (strength == null) {
@@ -278,13 +270,13 @@ public class YearRecapService {
                 profile.sex() == Sex.FEMALE);
         Integer averageMinutes = strength.timed() == 0 ? null
                 : (int) Math.round(strength.seconds() / 60.0 / strength.timed());
-        return new YearRecap.Gym(strength.workouts(), lifting.sessions(), lifting.kilos(), lifting.sets(), averageMinutes,
+        return new YearRecap.Gym(strength.workouts(), lifting.kilos(), lifting.sets(), averageMinutes,
                 lifting.muscles());
     }
 
     /**
      * The portrait by the zones, or null without enough heart rate. Each workout's zones are cut from the maximum its own page
-     * uses, and a reading under the first zone is in the hours and in no share.
+     * uses, and a reading under the first zone is in no share.
      */
     private YearRecap.Portrait byHeart(UUID userId, AthleteProfile profile, Instant from, Instant to) {
         int profileMaxHr = heartRateZones.profileMaxHeartRate(profile);
@@ -292,10 +284,8 @@ public class YearRecapService {
         if (rows.isEmpty() || rows.getFirst().workouts() < ENOUGH_HEART) {
             return null;
         }
-        double all = 0;
         double[] inZone = new double[heartRateZones.zoneBounds(profileMaxHr).length];
         for (HeartSeconds row : rows) {
-            all += row.seconds();
             int zone = zoneOf(row.hr(), heartRateZones.zoneBounds(row.maxUsed()));
             if (zone > 0) {
                 inZone[zone - 1] += row.seconds();
@@ -304,7 +294,7 @@ public class YearRecapService {
         List<Integer> minutes = Arrays.stream(inZone).mapToObj(seconds -> (int) Math.round(seconds / 60)).toList();
         int told = minutes.stream().mapToInt(Integer::intValue).sum();
         return told == 0 ? null
-                : AthletePortraits.ofZones(Arrays.stream(percents(minutes, told)).boxed().toList(), Math.round(all / 3600));
+                : AthletePortraits.ofZones(Arrays.stream(percents(minutes, told)).boxed().toList());
     }
 
     /** Who waits for its turn holds no connection: there is no transaction around it. */
@@ -326,13 +316,14 @@ public class YearRecapService {
         return zone;
     }
 
-    private YearRecap.Totals totals(UUID userId, int told, AthleteNow now, Map<SportType, SportRow> sports, int elapsed,
-            Instant from, Instant to) {
+    private YearRecap.Totals totals(UUID userId, int told, AthleteNow now, Map<SportType, SportRow> sports, int activeDays,
+            int elapsed, Instant from, Instant to) {
         long seconds = sports.values().stream().mapToLong(SportRow::seconds).sum();
         LocalDate first = LocalDate.of(told, 1, 1);
+        int counted = Math.max(elapsed, ENOUGH_DAYS);
         return new YearRecap.Totals(longestRow(year.weeks(userId, now.zone(), from, to)),
                 year.races(userId, now.zone(), first, first.plusYears(1)), sports.size(),
-                (int) (seconds / 60 * 7 / Math.max(elapsed, ENOUGH_DAYS)));
+                (int) (seconds / 60 * 7 / counted), activeDays * 7 / counted);
     }
 
     /** The longest row of Mondays seven days apart. */
@@ -354,20 +345,14 @@ public class YearRecapService {
             return null;
         }
         LocalDate first = LocalDate.of(told, 1, 1);
-        RunRow best = null;
         double oxygen = 0;
         for (RunRow run : year.fastestRuns(userId, now.zone(), first, first.plusYears(1), FitnessAge.SHORTEST_METRES,
                 FitnessAge.LONGEST_METRES)) {
-            double worth = FitnessAge.oxygenOf(run.metres(), run.seconds());
-            if (worth > oxygen) {
-                oxygen = worth;
-                best = run;
-            }
+            oxygen = Math.max(oxygen, FitnessAge.oxygenOf(run.metres(), run.seconds()));
         }
         int age = Period.between(profile.birthDate(), last).getYears();
-        FitnessAge.Result result = best == null ? null : FitnessAge.of(oxygen, age, profile.sex());
-        return result == null ? null : new YearRecap.Fitness(result.years(), age - result.years(), result.betterThan(),
-                best.metres(), best.seconds());
+        FitnessAge.Result result = oxygen == 0 ? null : FitnessAge.of(oxygen, age, profile.sex());
+        return result == null ? null : new YearRecap.Fitness(result.years(), age - result.years(), result.betterThan());
     }
 
     private YearRecap.Records beaten(UUID userId, ZoneId zone, int told) {

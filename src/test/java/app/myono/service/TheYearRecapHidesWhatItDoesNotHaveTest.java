@@ -146,7 +146,7 @@ class TheYearRecapHidesWhatItDoesNotHaveTest {
     void theYearBeginsWithTheFirstWorkout() {
         sports(new SportRow("RUNNING", 40, 0, 96 * 3_600 / 2, 40));
         when(year.months(ATHLETE, ROME, FROM, TO)).thenReturn(List.of(new MonthRow(9, 3, 3), new MonthRow(12, 9, 9)));
-        assertThat(recap().overTheWorld()).as("su tutto l'anno sono 55 minuti a settimana").isFalse();
+        assertThat(recap().totals().weeklyMinutes()).as("su tutto l'anno").isLessThan(60);
 
         when(year.firstWorkout(ATHLETE, ROME)).thenReturn(Optional.of(LocalDate.of(2026, 9, 23)));
         YearRecap recap = recap();
@@ -234,7 +234,7 @@ class TheYearRecapHidesWhatItDoesNotHaveTest {
         when(muscles.ofAll(ATHLETE, List.of(session), BODY_KG, true))
                 .thenReturn(new MuscleWork.YearOfLifting(null, 4_200, 16, 1));
 
-        assertThat(recap().gym()).isEqualTo(new YearRecap.Gym(5, 1, 4_200, 16, 45, null));
+        assertThat(recap().gym()).isEqualTo(new YearRecap.Gym(5, 4_200, 16, 45, null));
     }
 
     @Test
@@ -262,7 +262,7 @@ class TheYearRecapHidesWhatItDoesNotHaveTest {
 
     /** 190 cuts the zones at 95, 114, 133, 152 and 171; 200 at 100, 120, 140, 160 and 180: 171 is zone 5 there and 4 here. */
     @Test
-    @DisplayName("ogni allenamento ha le zone della sua massima; sotto la prima il tempo conta nelle ore e in nessuna zona")
+    @DisplayName("ogni allenamento ha le zone della sua massima; sotto la prima il tempo non conta")
     void theZones() {
         heart(new HeartSeconds(MAX_HR, 90, 7_200, 6), new HeartSeconds(MAX_HR, 95, 1_800, 6),
                 new HeartSeconds(MAX_HR, 171, 600, 6), new HeartSeconds(200, 171, 1_200, 6));
@@ -271,7 +271,6 @@ class TheYearRecapHidesWhatItDoesNotHaveTest {
 
         assertThat(effort.zones()).containsExactly(50, 0, 0, 33, 17);
         assertThat(effort.hard()).isEqualTo(50);
-        assertThat(effort.hours()).isEqualTo(3);
     }
 
     @Test

@@ -30,6 +30,11 @@
   var LOW = 1768;
   /** Where the athlete's own photograph starts on a poster: under the first half of the figures, so that a face is under them. */
   var UNDER_THE_YEAR = 400;
+  /** Where the head of who is cut out stands instead: over the lower half of the figures, so that they are still read. */
+  var HEAD = 545;
+  /** The copy the person is looked for on, and how long the phone may take. */
+  var LOOKED_FOR = 720;
+  var PATIENCE = 20000;
   var FADE = 240;
   /** How many times larger than its place it can be made, and the longest side it is kept at. */
   var LARGEST = 4;
@@ -96,7 +101,43 @@
     };
   }
 
-  /** The pose after two fingers: what was under the middle of them stays under it, larger or smaller. */
+  /**
+   * Where a photograph is put when somebody has been cut out of it: the head over the figures, in the middle, and as large as it
+   * takes to reach the foot. {@code who} says where the head begins and its middle, as shares of the photograph.
+   */
+  function standing(width, height, who, start) {
+    var fill = Math.max(W / width, (H - start) / height);
+    var s = between(1, (H - HEAD) / ((1 - who.top) * height * fill), 2);
+    return { s: s, x: W / 2 - who.middle * width * fill * s, y: Math.min(start, HEAD - who.top * height * fill * s) };
+  }
+
+  /** Where the head of a mask is, from 0 to 1: the first line with enough of a person, and the middle of the lines under it. */
+  function headOf(mask, width, height) {
+    var enough = Math.max(2, width * 0.02);
+    var top = -1;
+    var sum = 0;
+    var count = 0;
+    for (var y = 0; y < height && (top < 0 || y < top + height * 0.08); y++) {
+      var line = 0;
+      var across = 0;
+      for (var x = 0; x < width; x++) {
+        if (mask[y * width + x] > 127) {
+          line++;
+          across += x;
+        }
+      }
+      if (top < 0 && line >= enough) {
+        top = y;
+      }
+      if (top >= 0) {
+        count += line;
+        sum += across;
+      }
+    }
+    return top < 0 ? null : { top: top / height, middle: (sum / count + 0.5) / width };
+  }
+
+  /** The pose after the fingers: what was under the middle of them stays under it, larger or smaller; one only moves it. */
   function posed(from, fingers, now) {
     var s = between(1, from.s * now.apart / fingers.apart, LARGEST);
     var by = s / from.s;
@@ -127,7 +168,7 @@
   }
 
   if (typeof module === "object" && module.exports) {
-    module.exports = { swipe: swipe, placeFor: placeFor, plain: plain, through: through, photoBox: photoBox, posed: posed, toneOf: toneOf, W: W, H: H, MARGIN: MARGIN, TOP: TOP, BOTTOM: BOTTOM };
+    module.exports = { swipe: swipe, placeFor: placeFor, plain: plain, through: through, photoBox: photoBox, posed: posed, standing: standing, headOf: headOf, toneOf: toneOf, W: W, H: H, MARGIN: MARGIN, TOP: TOP, BOTTOM: BOTTOM };
     return;
   }
 
@@ -224,6 +265,11 @@
     if (!finger || !end) {
       return;
     }
+    if (finger.moved) {
+      finger = null;
+      event.preventDefault();
+      return;
+    }
     var dx = end.clientX - finger.x;
     var dy = end.clientY - finger.y;
     var side = Math.max(Math.abs(dx), Math.abs(dy)) <= STILL ? sideOf(event.target) : 0;
@@ -250,7 +296,7 @@
       next.addEventListener("click", function () { go(1); });
     }
     root.addEventListener("touchstart", function (event) {
-      finger = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
+      finger = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY, moved: false } : null;
     }, { passive: true });
     root.addEventListener("touchend", lifted);
     root.addEventListener("touchcancel", function () { finger = null; }, { passive: true });
@@ -686,61 +732,189 @@
     c.fillStyle = light;
     c.fillRect(0, 0, W, H);
     c.globalCompositeOperation = "source-over";
+    if (mine.person) {
+      var ahead = personCanvas(index).getContext("2d");
+      ahead.clearRect(0, 0, W, H);
+      ahead.drawImage(mine.person, mine.pose.x, mine.pose.y, mine.pose.w, mine.pose.h);
+    }
   }
 
-  function putOwn(index, image) {
+  /** The photograph of the athlete in the place of ours, or ours again. */
+  function showOwn(index, isOwn) {
     var story = stories[index];
-    own[index] = { image: greyed(image), pose: null, start: story.querySelector(".yr-year") ? UNDER_THE_YEAR : 0 };
-    paintOwn(index);
-    story.querySelectorAll(".yr-scene > img").forEach(function (photo) { photo.hidden = true; });
-    story.querySelector("[data-yr-own]").hidden = false;
-    story.classList.add("is-own");
+    story.querySelectorAll(".yr-scene > img").forEach(function (photo) { photo.hidden = isOwn; });
+    story.querySelector("[data-yr-own]").hidden = !isOwn;
+    story.querySelector("[data-yr-drop]").hidden = !isOwn;
+    story.classList.toggle("is-own", isOwn);
     made[index] = null;
     if (index === at) {
-      tip.hidden = false;
+      tip.hidden = !isOwn;
       drawSoon();
     }
   }
 
-  /** The two fingers in the pixels of the picture: the scene covers the screen from its top, its sides may be out of it. */
+  function putOwn(index, image) {
+    var person = personCanvas(index);
+    var mine = { image: greyed(image), pose: null, start: person ? UNDER_THE_YEAR : 0, person: null, touched: false };
+    own[index] = mine;
+    if (person) {
+      person.hidden = true;
+      personIn(image).then(function (found) { putAhead(index, mine, found); });
+    }
+    paintOwn(index);
+    showOwn(index, true);
+  }
+
+  /** Our photograph again. The focus was on the bin, which goes with the other one. */
+  function removeOwn(index) {
+    own[index] = null;
+    var person = personCanvas(index);
+    if (person) {
+      person.hidden = true;
+    }
+    showOwn(index, false);
+    stories[index].querySelector("[data-yr-pick]").focus({ preventScroll: true });
+  }
+
+  /* ---- who stands in it, in front of the year ---- */
+
+  /** Only a poster has one: elsewhere there are no figures to stand in front of. */
+  function personCanvas(index) {
+    return stories[index].querySelector("[data-yr-person]");
+  }
+
+  /**
+   * Who is in the photograph: the mask and where the head is, or null when there is nobody, or when this phone cannot say. It is
+   * counted by a worker (person-cutout.js), on the phone: nothing of the photograph is sent.
+   */
+  function personIn(image) {
+    return new Promise(function (resolve) {
+      var by = Math.min(1, LOOKED_FOR / Math.max(image.naturalWidth, image.naturalHeight));
+      var canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * by));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * by));
+      var c = canvas.getContext("2d");
+      c.drawImage(image, 0, 0, canvas.width, canvas.height);
+      var pixels = c.getImageData(0, 0, canvas.width, canvas.height);
+      var worker = new Worker(root.dataset.yrCutout);
+      var tooLong = setTimeout(function () { answer(null); }, PATIENCE);
+      function answer(mask) {
+        clearTimeout(tooLong);
+        worker.terminate();
+        var head = mask && headOf(mask, canvas.width, canvas.height);
+        if (!head) {
+          resolve(null);
+          return;
+        }
+        for (var i = 0; i < mask.length; i++) {
+          pixels.data[i * 4 + 3] = mask[i];
+        }
+        c.putImageData(pixels, 0, 0);
+        resolve({ mask: canvas, head: head });
+      }
+      worker.addEventListener("message", function (event) { answer(event.data); });
+      worker.addEventListener("error", function () { answer(null); });
+      worker.postMessage({ network: root.dataset.yrNetwork, pixels: pixels.data, width: canvas.width, height: canvas.height });
+    }).catch(function () { return null; });
+  }
+
+  /**
+   * The person alone, as the photograph shows on the ground of the page, and then the photograph where the head is over the
+   * figures, unless the athlete has already moved it. A photograph replaced or thrown away in the meantime is left alone.
+   */
+  function putAhead(index, mine, found) {
+    if (!found || own[index] !== mine) {
+      return;
+    }
+    var person = document.createElement("canvas");
+    person.width = mine.image.width;
+    person.height = mine.image.height;
+    var c = person.getContext("2d");
+    c.fillStyle = palette().ground;
+    c.fillRect(0, 0, person.width, person.height);
+    c.globalCompositeOperation = "screen";
+    c.drawImage(mine.image, 0, 0);
+    c.globalCompositeOperation = "destination-in";
+    c.drawImage(found.mask, 0, 0, person.width, person.height);
+    mine.person = person;
+    if (!mine.touched) {
+      mine.pose = standing(person.width, person.height, found.head, mine.start);
+    }
+    paintOwn(index);
+    personCanvas(index).hidden = false;
+    made[index] = null;
+    if (index === at) {
+      drawSoon();
+    }
+  }
+
+  /* ---- the fingers ---- */
+
+  /** One finger or two in the pixels of the picture: the scene covers the screen from its top, its sides may be out of it. */
   function fingersOf(touches) {
     var scene = stories[at].querySelector(".yr-scene").getBoundingClientRect();
     var shown = Math.max(scene.width / W, scene.height / H);
     var left = scene.left + (scene.width - W * shown) / 2;
     var a = touches[0];
-    var b = touches[1];
+    var b = touches[touches.length - 1];
     return {
+      count: touches.length,
       x: ((a.clientX + b.clientX) / 2 - left) / shown,
       y: ((a.clientY + b.clientY) / 2 - scene.top) / shown,
       apart: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY))
     };
   }
 
-  /** One finger turns the stories, photograph or not: two are the photograph's. */
+  /** Whether one finger moves the photograph: not on a command, and only once it has gone further than a tap does. */
+  function oneMoves(event) {
+    if (hold) {
+      return true;
+    }
+    var touch = event.touches[0];
+    if (!finger || (event.target.closest("a, button") && !sideOf(event.target))) {
+      return false;
+    }
+    event.preventDefault();
+    finger.moved = Math.hypot(touch.clientX - finger.x, touch.clientY - finger.y) > STILL;
+    return finger.moved;
+  }
+
+  /**
+   * Behind the athlete's own photograph one finger moves it and two make it larger (28/12, Luca): there the stories are turned
+   * by a tap on the sides. A finger more or less starts again from where the photograph is, or it would jump.
+   */
   function moveOwn(event) {
-    if (!own[at] || event.touches.length !== 2) {
-      hold = null;
+    if (!own[at] || event.touches.length > 2 || (event.touches.length === 1 && !oneMoves(event))) {
       return;
     }
     event.preventDefault();
     var fingers = fingersOf(event.touches);
-    if (!hold) {
-      hold = { fingers: fingers, pose: own[at].pose };
+    if (!hold || hold.fingers.count !== fingers.count) {
+      hold = { fingers: fingers, pose: own[at].pose, waiting: hold !== null && hold.waiting };
       tip.hidden = true;
       return;
     }
     own[at].pose = posed(hold.pose, hold.fingers, fingers);
+    own[at].touched = true;
     if (!hold.waiting) {
       hold.waiting = true;
       var index = at;
       requestAnimationFrame(function () {
-        paintOwn(index);
-        made[index] = null;
         if (hold) {
           hold.waiting = false;
         }
-        drawSoon();
+        if (own[index]) {
+          paintOwn(index);
+          made[index] = null;
+          drawSoon();
+        }
       });
+    }
+  }
+
+  function letGo(event) {
+    if (!event.touches.length) {
+      hold = null;
     }
   }
 
@@ -753,6 +927,9 @@
         pickedFor = at;
         field.click();
       });
+    });
+    root.querySelectorAll("[data-yr-drop]").forEach(function (button) {
+      button.addEventListener("click", function () { removeOwn(at); });
     });
     field.addEventListener("change", function () {
       var file = field.files[0];
@@ -767,7 +944,8 @@
           listening = true;
           root.classList.add("has-own");
           root.addEventListener("touchmove", moveOwn, { passive: false });
-          root.addEventListener("touchend", function () { hold = null; }, { passive: true });
+          root.addEventListener("touchend", letGo, { passive: true });
+          root.addEventListener("touchcancel", letGo, { passive: true });
         }
       }).catch(function () { refused(button); });
       field.value = "";

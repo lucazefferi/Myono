@@ -16,9 +16,11 @@ import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import app.myono.config.CacheConfig;
 import app.myono.dto.ActivityFilter;
 import app.myono.dto.ActivitySummary;
 import app.myono.dto.AthleteDiscipline;
@@ -520,9 +522,12 @@ public class DashboardService {
      * notte e i passi dal telefono e un pasto: l'anello li sottrae ({@link Condition}), e senza l'anello restava fermo
      * fino a quindici minuti dopo il check-up appena salvato.
      */
-    @CacheEvict(value = "dashboardSummary", key = "#userId")
+    @Caching(evict = {
+            @CacheEvict(value = "dashboardSummary", key = "#userId"),
+            @CacheEvict(value = CacheConfig.YEAR_RECAP, key = "#userId"),
+            @CacheEvict(value = CacheConfig.YEAR_RECAP_DUE, key = "#userId")})
     public void invalidate(UUID userId) {
-        // The annotation does the work; the empty body is the clearest way to express it.
+        // The annotations do the work; the empty body is the clearest way to express it.
     }
 
     /**
