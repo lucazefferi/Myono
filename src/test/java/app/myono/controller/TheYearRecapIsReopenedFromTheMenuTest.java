@@ -23,7 +23,6 @@ import org.springframework.mock.web.MockHttpServletRequest;
 
 import app.myono.dto.AthleteNow;
 import app.myono.model.Role;
-import app.myono.security.AdminAccounts;
 import app.myono.security.CurrentUser;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.YearRecapService;
@@ -37,13 +36,11 @@ class TheYearRecapIsReopenedFromTheMenuTest {
     private final CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
     private final CurrentAthlete athlete = mock(CurrentAthlete.class);
     private final YearRecapService recaps = mock(YearRecapService.class);
-    private final AdminAccounts admins = mock(AdminAccounts.class);
-    private final YearRecapAdvice advice = new YearRecapAdvice(currentUser, athlete, recaps, admins);
+    private final YearRecapAdvice advice = new YearRecapAdvice(currentUser, athlete, recaps);
 
     @BeforeEach
-    void anAdminWithAYear() {
+    void anAthleteWithAYear() {
         when(currentUser.find()).thenReturn(Optional.of(new CurrentUser(ATHLETE, "a@example.com", "Luca", Role.USER)));
-        when(admins.isAdmin(ATHLETE)).thenReturn(true);
         when(recaps.enough(any(), anyInt(), any())).thenReturn(true);
         itIs(2027, 1, 15);
     }
@@ -64,17 +61,14 @@ class TheYearRecapIsReopenedFromTheMenuTest {
     }
 
     @Test
-    @DisplayName("per ora solo un admin; mai un pezzo HTMX, chi non è entrato, chi ha pochi allenamenti")
+    @DisplayName("mai un pezzo HTMX, chi non è entrato, chi ha pochi allenamenti")
     void nobodyElse() {
         MockHttpServletRequest piece = new MockHttpServletRequest();
         piece.addHeader("HX-Request", "true");
         assertThat(advice.yearRecap(piece)).isNull();
 
-        when(admins.isAdmin(ATHLETE)).thenReturn(false);
-        assertThat(advice.yearRecap(new MockHttpServletRequest())).isNull();
         verifyNoInteractions(recaps);
 
-        when(admins.isAdmin(ATHLETE)).thenReturn(true);
         when(recaps.enough(any(), anyInt(), any())).thenReturn(false);
         assertThat(advice.yearRecap(new MockHttpServletRequest())).isNull();
 
