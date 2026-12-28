@@ -427,7 +427,7 @@
                                    th:checked="${draft.ticked(card.id(), row.index)}">
                             <span class="plan-card-preview-ico is-muscles" aria-hidden="true" th:if="${card.muscles() != null}"
                                   th:with="map=${card.muscles()}"><th:block
-                                    th:insert="~{fragments/muscle-map :: mini(${map})}"></th:block></span>
+                                    th:insert="~{fragments/muscle-map :: mini(${map}, false)}"></th:block></span>
                             <span class="record-head">
                                 <span class="record-what" th:text="${card.name()}">Legs</span>
                                 <span class="record-sub plan-gym-kind" th:unless="${#strings.isEmpty(card.kind())}" th:text="${card.kind()}">Legs · Strength</span>
