@@ -24925,7 +24925,7 @@ nav.top .top-chat .ico { width: 20px; height: 20px; }
 .dot-light { display: block; width: 100%; height: 100%; border: 0 solid var(--accent-2); color: var(--accent); }
 
 /* ---------- the bar: two capsules and the «+» ----------
-   Luca, 22/12: «Barra in basso così». Three cells a side of a ring in the glass of the capsules, with only the outline and the
+   Luca, 22/12: «Barra in basso così». Three cells a side of a dark ring, with only the outline and the
    sign in colour («+ solo contorno e icona colorati»: the full disc was «troppo ingombrante e non matcha col resto»). */
 :root[data-style="galassia"] .bottom-bar {
   /* Between the capsules there is the page: the glass of the whole bar would draw a box there. Each capsule has its own pane
@@ -24952,26 +24952,19 @@ nav.top .top-chat .ico { width: 20px; height: 20px; }
   position: absolute;
   inset: 0 auto 0 0;
   width: calc(50% - var(--disc) / 2 - 10px);
-  border: 1px solid var(--glass-rim);
+  border: 1px solid rgb(255 255 255 / .2);
   border-radius: calc(var(--bar-h) / 2);
-  background: var(--capsule);
-  box-shadow: var(--capsule-shade);
-}
-:root[data-style="galassia"] .bottom-bar::after { inset: 0 0 0 auto; }
-/* The two capsules are glass (28/12: «Rimetti effetto vetro con distorsione dietro»): a light face with the light on its upper
-   rim, over a pane that bends what scrolls behind. It was lost on 22/12, when the bar became two capsules. One pane each,
-   beside the bar in the layout: inside it a blur sees nothing (static/CLAUDE.md, the root of the backdrop). Same measures as
-   the capsules, which are drawn by the bar. The lens where the browser draws an SVG filter behind an element (Chromium, the
-   Android app); WebKit does not, and there the pane is a light blur. The second written exception of
-   NothingBlursWhatIsBehindItTest. */
-:root[data-style="galassia"] .bottom-bar::before,
-:root[data-style="galassia"] .bottom-bar::after {
-  border-color: rgb(255 255 255 / .2);
+  /* The face of a glass: light, with the light on its upper rim, over the pane of `.bar-glass`. */
   background:
     linear-gradient(180deg, rgb(255 255 255 / .14), transparent 42%, transparent 78%, rgb(255 255 255 / .05)) padding-box,
     color-mix(in srgb, var(--page) 44%, transparent) padding-box;
   box-shadow: var(--capsule-shade), inset 0 1px 0 rgb(255 255 255 / .34), inset 0 -1px 0 rgb(255 255 255 / .12);
 }
+:root[data-style="galassia"] .bottom-bar::after { inset: 0 0 0 auto; }
+/* The pane behind each capsule (28/12: «Rimetti effetto vetro con distorsione dietro»; lost on 22/12, when the bar became two
+   capsules). Beside the bar in the layout: inside it a blur sees nothing (static/CLAUDE.md, the root of the backdrop). Same
+   measures as the capsules, which the bar draws. The lens where the browser draws an SVG filter behind an element (Chromium,
+   the Android app); WebKit does not, and there it is a light blur. A written exception of NothingBlursWhatIsBehindItTest. */
 .bar-glass {
   --bar-h: 58px;
   --disc: 50px;
