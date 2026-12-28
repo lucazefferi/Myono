@@ -379,7 +379,6 @@ class MuscleWorkTest {
         assertThat(told.kilos() - 501).as("i totali delle pagine").isEqualTo(
                 work.ofSessions(ATHLETE, year, null, false).values().stream().mapToLong(MuscleMap::totalKg).sum());
         assertThat(told.muscles().totalKg()).isEqualTo(told.kilos());
-        assertThat(told.sets()).as("solo le serie spuntate, anche di un esercizio sconosciuto").isEqualTo(4);
         assertThat(told.sessions()).as("quello aperto e basta non conta").isEqualTo(3);
     }
 
@@ -429,8 +428,27 @@ class MuscleWorkTest {
 
         MuscleWork.YearOfLifting noWeight = work.ofAll(ATHLETE, ids(one), null, false);
         assertThat(noWeight.kilos()).isEqualTo(320);
-        assertThat(noWeight.sets()).isEqualTo(2);
         assertThat(work.ofAll(ATHLETE, ids(one), new BigDecimal("75"), false).kilos()).isEqualTo(320 + 1500);
+    }
+
+    /** 28/12, Luca: «il tuo esercizio preferito». */
+    @Test
+    @DisplayName("l'esercizio preferito ha più serie spuntate, sotto tutti i nomi con cui è scritto")
+    void theFavouriteExercise() {
+        WorkoutSession one = workoutOn("2026-03-01T17:00:00Z");
+        ticked(one, "Qualcosa", 3, "5", "50");
+        ticked(one, "Panca", 2, "10", "60");
+        one.addExercise(UUID.randomUUID(), UUID.randomUUID(), "Squat")
+                .addSet(UUID.randomUUID(), "10", new BigDecimal("100"), (short) 90);
+        WorkoutSession two = workoutOn("2026-03-04T17:00:00Z");
+        ticked(two, "Panca piana", 2, "10", "60");
+        MuscleWork work = over(one, two);
+        when(catalogue.recognised("Panca piana")).thenReturn(Optional.of(BENCH));
+
+        assertThat(work.ofAll(ATHLETE, ids(one, two), null, false).favourite()).as("quattro serie con due nomi, contro tre")
+                .isEqualTo(new app.myono.dto.YearRecap.Favourite(BENCH, null));
+        assertThat(over(one).ofAll(ATHLETE, ids(one), null, false).favourite().name("it")).as("uno che il catalogo non ha")
+                .isEqualTo("Qualcosa");
     }
 
     @Test
@@ -439,7 +457,7 @@ class MuscleWorkTest {
         MuscleWork.YearOfLifting none = new MuscleWork(workouts, null, null, catalogue, bests)
                 .ofAll(ATHLETE, List.of(), new BigDecimal("75"), false);
 
-        assertThat(none).isEqualTo(new MuscleWork.YearOfLifting(null, 0, 0, 0));
+        assertThat(none).isEqualTo(new MuscleWork.YearOfLifting(null, 0, null, 0));
         verifyNoInteractions(workouts, bests);
     }
 }

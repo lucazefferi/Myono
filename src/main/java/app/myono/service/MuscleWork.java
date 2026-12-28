@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import app.myono.dto.CatalogExercise;
 import app.myono.dto.ExerciseKey;
 import app.myono.dto.MuscleMap;
+import app.myono.dto.YearRecap;
 import app.myono.model.Sex;
 import app.myono.model.SportType;
 import app.myono.model.UserAccount;
@@ -134,10 +135,10 @@ public class MuscleWork {
      *
      * @param muscles the one map of all their sets, or null when no set can be placed on a muscle
      * @param kilos the sum of the volumes their pages show, each rounded as its page rounds it
-     * @param sets the ticked sets
+     * @param favourite the exercise with most ticked sets, null without any
      * @param sessions the workouts with something ticked, which the other numbers come from
      */
-    public record YearOfLifting(MuscleMap muscles, long kilos, int sets, int sessions) {
+    public record YearOfLifting(MuscleMap muscles, long kilos, YearRecap.Favourite favourite, int sessions) {
     }
 
     /**
@@ -150,7 +151,7 @@ public class MuscleWork {
     @Transactional(readOnly = true)
     public YearOfLifting ofAll(UUID userId, java.util.Collection<UUID> sessionIds, BigDecimal bodyKg, boolean female) {
         if (sessionIds.isEmpty()) {
-            return new YearOfLifting(null, 0, 0, 0);
+            return new YearOfLifting(null, 0, null, 0);
         }
         List<app.myono.model.WorkoutSession> workouts = sessions.findByUserIdAndIdIn(userId, sessionIds);
         SetBests bests = bests(userId, workouts);
@@ -160,14 +161,12 @@ public class MuscleWork {
         Tally year = new Tally();
         List<UUID> undrawn = new ArrayList<>();
         long kilos = 0;
-        int ticked = 0;
+        Map<YearRecap.Favourite, Integer> done = new java.util.HashMap<>();
         int withSets = 0;
         for (app.myono.model.WorkoutSession session : workouts) {
             Tally one = tally(session.getExercises(), lookup, MuscleWork::chosen, session.getBlocks(), this::blockExercise,
                     bodyKg, bests.until(session.getStartedAt()));
-            int done = ticked(session);
-            ticked += done;
-            if (done > 0 || one.draws()) {
+            if (countSets(session, lookup, done) || one.draws()) {
                 withSets++;
             }
             if (one.draws()) {
@@ -178,20 +177,33 @@ public class MuscleWork {
             }
         }
         kilos += writtenLoads(userId, undrawn);
-        return new YearOfLifting(mapOf(year.kg, year.sets, kilos, female).orElse(null), kilos, ticked, withSets);
+        return new YearOfLifting(mapOf(year.kg, year.sets, kilos, female).orElse(null), kilos, favourite(done), withSets);
     }
 
-    /** The ticked sets of a workout, whatever its exercises are: what its page counts as done. */
-    private static int ticked(app.myono.model.WorkoutSession session) {
-        int ticked = 0;
+    /**
+     * Adds the ticked sets of a workout to the ones of each exercise; one the catalogue knows is one under all the names it
+     * was written with. Whether anything was ticked.
+     */
+    private static boolean countSets(app.myono.model.WorkoutSession session,
+            Function<WorkoutExerciseLog, Optional<CatalogExercise>> lookup, Map<YearRecap.Favourite, Integer> done) {
+        boolean any = false;
         for (WorkoutExerciseLog exercise : session.getExercises()) {
-            for (WorkoutSetLog set : exercise.getSets()) {
-                if (set.isCompleted()) {
-                    ticked++;
-                }
+            int ticked = (int) exercise.getSets().stream().filter(WorkoutSetLog::isCompleted).count();
+            if (ticked > 0) {
+                any = true;
+                done.merge(lookup.apply(exercise).map(known -> new YearRecap.Favourite(known, null))
+                        .orElseGet(() -> new YearRecap.Favourite(null, exercise.getExerciseName().strip())), ticked, Integer::sum);
             }
         }
-        return ticked;
+        return any;
+    }
+
+    /** The exercise with most sets; on a tie the first by name, so it does not change from one reading to the next. */
+    private static YearRecap.Favourite favourite(Map<YearRecap.Favourite, Integer> done) {
+        return done.entrySet().stream()
+                .min(Map.Entry.<YearRecap.Favourite, Integer>comparingByValue().reversed()
+                        .thenComparing(entry -> entry.getKey().name("it")))
+                .map(Map.Entry::getKey).orElse(null);
     }
 
     /** The written loads of these workouts, each rounded as its card rounds it; no query without workouts. */

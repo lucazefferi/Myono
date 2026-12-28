@@ -66123,9 +66123,12 @@ all'icona, e il bordo faceva uno scalino (Luca, con la riga arancione su «La tu
 altri (Luca: *«col colore della palette come quella nella carta in home, anziché gradiente giallo rosso»*, e la figura 2D, non l'anatomica).
 La mappa di un allenamento e le schede restano dalla salvia al rosso.
 
-**Accanto alla sagoma il muscolo è l'ultimo**: «626 serie totali», «81 min in media ad allenamento», «Spalle, il gruppo più allenato». Con le spalle in
-cima, i numeri sotto si leggevano come i loro (Luca: *«Che vuol dire 81min a seduta? Sembra riferito alle spalle»*). I totali in una riga
-sopra la sagoma sono stati provati e tolti: *«era meglio prima, sposta solo il muscolo più allenato sotto»*.
+**Accanto alla sagoma, tre righe, e il muscolo è l'ultima**: «7.786 kg, volume medio ad allenamento», «Panca piana, il tuo esercizio preferito»,
+«Spalle, il gruppo più allenato». Prima c'erano le spalle in cima, e sotto «626 serie» e «81 min a seduta», che si leggevano come i numeri
+delle spalle (Luca: *«Che vuol dire 81min a seduta? Sembra riferito alle spalle»*); poi al posto dei minuti l'esercizio, e al posto delle serie
+il volume medio. Il volume medio divide le tonnellate della schermata per gli allenamenti fatti in app con una serie spuntata. Il preferito
+è quello con più serie spuntate, con il nome del catalogo; a pari serie il primo per nome. I minuti restano solo a chi si allena
+con l'orologio e in app non scrive niente: senza, la sua schermata sarebbe vuota.
 
 **Le maratone sono intere, e la frase lo dice**: «Più di 5 maratone», non «Come 5», che per 250 km ne toglieva quasi una (Luca: *«Sono più di
 5 maratone»*).
