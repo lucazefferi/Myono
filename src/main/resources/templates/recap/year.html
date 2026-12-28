@@ -33,6 +33,9 @@
         <span data-yr-seg th:each="name : ${stories}"></span>
     </div>
     <a class="orb-x yr-close" th:href="@{/dashboard}" th:attr="aria-label=#{story.close}"><span th:replace="~{fragments/icons :: icon('remove')}">x</span></a>
+    <!--/* The song of the stories (28/12, Luca), only on the screen: a shared picture has no sound. */-->
+    <audio th:src="@{/audio/anno-synth.mp3}" preload="none" loop data-yr-song></audio>
+    <button type="button" class="orb-x yr-sound" data-yr-sound aria-pressed="false" hidden th:attr="aria-label=#{yearRecap.song}"><span th:replace="~{fragments/icons :: icon('voice')}">x</span></button>
     <button type="button" class="yr-side is-back" data-yr-back th:attr="aria-label=#{yearRecap.back}"></button>
     <button type="button" class="yr-side is-next" data-yr-next th:attr="aria-label=#{yearRecap.next}"></button>
 

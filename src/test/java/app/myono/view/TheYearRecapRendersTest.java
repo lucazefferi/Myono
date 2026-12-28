@@ -315,6 +315,17 @@ class TheYearRecapRendersTest {
         assertThat(gym.substring(gym.indexOf("Quadricipiti"))).startsWith("Quadricipiti il gruppo più allenato").doesNotContain("volume").doesNotContain("esercizio");
     }
 
+    /** 28/12, Luca: «metti una canzone di sottofondo mentre utente scorre carosello», «solo in app, non nelle condivise». */
+    @Test
+    @DisplayName("la musica si toglie con un bottone, e il suo file c'è")
+    void theSongCanBeSilenced() {
+        String page = page(full(), Locale.ITALIAN);
+
+        assertThat(page).containsOnlyOnce("data-yr-song").contains("<audio src=\"/audio/anno-synth.mp3\" preload=\"none\" loop")
+                .contains("data-yr-sound aria-pressed=\"false\" hidden aria-label=\"Musica\"");
+        assertThat(java.nio.file.Path.of("src/main/resources/static/audio/anno-synth.mp3")).exists();
+    }
+
     /** 28/12, Luca: «Manca logo myono ovunque, mettilo in bianco in alto a dx». */
     @Test
     @DisplayName("ogni storia ha il marchio in alto, bianco")

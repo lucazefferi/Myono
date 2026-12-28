@@ -9,6 +9,9 @@
 /* The commands of the page. The two sides are buttons over the whole story, under the commands of the closing one. */
 .yr > .yr-progress { position: absolute; z-index: 2; inset: calc(8px + var(--safe-top)) 16px auto; margin: 0; }
 .yr > a.yr-close { position: absolute; z-index: 3; top: calc(16px + var(--safe-top)); right: 8px; }
+/* The song, beside the X: struck through while it is silent. */
+.yr > button.yr-sound { position: absolute; z-index: 3; top: calc(16px + var(--safe-top)); right: 44px; }
+.yr-sound[aria-pressed="false"]::after { content: ""; position: absolute; left: 50%; top: 50%; width: 24px; height: 2px; background: currentColor; transform: translate(-50%, -50%) rotate(-45deg); }
 .yr > button.yr-side {
   position: absolute;
   z-index: 1;
@@ -37,7 +40,7 @@
   padding: calc(16px + var(--safe-top)) 24px calc(24px + env(safe-area-inset-bottom, 0px));
 }
 .yr.is-live > .yr-story:not(.is-on) { display: none; }
-.yr-place { position: relative; z-index: 1; pointer-events: none; display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 40px 24px -8px; font-size: var(--yr-label); color: var(--ink-2); }
+.yr-place { position: relative; z-index: 1; pointer-events: none; display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 72px 24px -8px; font-size: var(--yr-label); color: var(--ink-2); }
 .yr-brand { font-size: var(--yr-label); letter-spacing: 2px; text-transform: uppercase; color: var(--ink); }
 /* White on every photograph and palette, beside the X (28/12, Luca): who takes a screenshot takes the logo too. */
 .yr-place > .logo-mark { flex: none; height: 12px; margin-left: auto; }
@@ -69,7 +72,7 @@
   content: "";
   position: absolute;
   z-index: -1;
-  inset: calc(-24px - var(--safe-top)) -64px -48px -16px;
+  inset: calc(-24px - var(--safe-top)) -96px -48px -16px;
   background: linear-gradient(var(--bg), transparent);
 }
 /* The dark starts a little over the words, however tall the story is, and goes down to the edge of the glass: without the bar of
