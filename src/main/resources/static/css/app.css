@@ -1675,10 +1675,176 @@ dialog > p.muted,
   touch-action: manipulation;
 }
 
+/* «Perché ti alleni?»: four answers with their photo, one under the other; the answer is the command. The veil is behind the
+   words and over the photo, darker where they are read. */
+.onboarding form.why-tiles { display: grid; align-content: start; gap: 12px; }
+.onboarding .why-tile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: 128px;
+  padding: 16px;
+  border-radius: 16px;
+  background: center 30% / cover no-repeat;
+  overflow: hidden;
+  font-family: var(--sans);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 28px;
+  text-align: left;
+  color: #fff;
+}
+.onboarding .why-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgb(8 8 20 / .78), rgb(8 8 20 / .2));
+}
+.onboarding .why-tile[data-why="fit"] { background-image: url('/img/home/camminata-tapis.webp'); background-position: center 15%; }
+.onboarding .why-tile[data-why="leaner"] { background-image: url('/img/home/crossfit-donna.webp'); }
+.onboarding .why-tile[data-why="stronger"] { background-image: url('/img/home/palestra-squat-bilanciere.webp'); }
+.onboarding .why-tile[data-why="race"] { background-image: url('/img/home/gara-corsa-pista.webp'); }
+.onboarding .why-tile[aria-current] { box-shadow: inset 0 0 0 3px var(--accent); }
+
+/* «Quale gara?»: the ones of the calendar, a row each, then the pills. A name and a day are asked only when they are needed. */
+.onboarding form.race-marked { flex: none; display: grid; gap: 8px; margin-bottom: 24px; }
+.onboarding .race-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--field);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 20px;
+  text-align: left;
+  color: var(--ink);
+}
+.onboarding .race-row[aria-current] { border-color: var(--accent); }
+.onboarding .race-row-ico { display: grid; color: var(--accent-text); }
+.onboarding .race-row-ico .ico { width: 20px; height: 20px; }
+.onboarding .race-row-when { color: var(--mut); }
+.onboarding .step-ask { margin: 0; padding: 24px 0 8px; font-size: 18px; font-weight: 500; line-height: 24px; letter-spacing: 0;
+  text-transform: none; color: var(--ink); }
+.onboarding .race-when { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.onboarding .race-on-a-day { grid-column: 1 / -1; }
+.onboarding .race-asked, .onboarding .plan-other-name { display: none; margin: 16px 0 0; font-family: var(--sans); font-size: 16px;
+  letter-spacing: 0; text-transform: none; color: var(--mut); }
+.onboarding form:has(input[value="OTHER"]:checked) .race-asked.is-name,
+.onboarding form:has(input[value="giorno"]:checked) .race-asked.is-day,
+.onboarding .plan-sports:has(input[value="OTHER"]:checked) .plan-other-name { display: block; }
+
+/* «Che giorni puoi?»: seven keys, as tall as a thumb, and what they add up to under them. */
+.onboarding .day-keys { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; border: 0; }
+.onboarding .day-key {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 64px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--field);
+  font-family: var(--sans);
+  font-size: 20px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+}
+.onboarding .day-key input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.onboarding .day-key:has(input:checked) { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.onboarding .day-key:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+@media (min-width: 400px) { .onboarding .day-keys { gap: 8px; } }
+.onboarding .day-said { margin: 24px 0 8px; font-size: 20px; font-weight: 500; line-height: 26px; color: var(--ink); }
+.onboarding .day-with { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; min-height: 44px; margin: 0; font-size: 16px;
+  line-height: 24px; color: var(--mut); }
+.onboarding .day-with[hidden] { display: none; }
+.onboarding .day-change { min-height: 44px; padding: 0; background: none; box-shadow: none; font-family: var(--sans); font-size: 16px;
+  color: var(--accent-2-text); }
+
+/* «Ecco la tua settimana»: a row a day, and a tap opens what the session is. */
+.onboarding .typical-week { margin: 0; padding: 4px 16px; list-style: none; }
+.onboarding .typical-day + .typical-day { border-top: 1px solid var(--line-soft); }
+.onboarding .typical-row {
+  display: grid;
+  grid-template-columns: 40px 24px minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--mut);
+  list-style: none;
+}
+.onboarding summary.typical-row { cursor: pointer; }
+.onboarding .typical-row::-webkit-details-marker { display: none; }
+.onboarding summary.typical-row::after, .onboarding .all-weeks-top::after {
+  content: "";
+  justify-self: end;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-right: 2px solid var(--ink-2);
+  border-bottom: 2px solid var(--ink-2);
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform var(--motion-tap) var(--ease-snap);
+}
+.onboarding details[open] > summary.typical-row::after, .onboarding .all-weeks[open] > .all-weeks-top::after {
+  transform: rotate(225deg) translate(-1px, -1px);
+}
+.onboarding .typical-row.is-rest { min-height: 40px; }
+.onboarding .typical-row.is-rest .typical-what { grid-column: 3; font-size: 16px; color: var(--mut); }
+.onboarding .typical-when abbr { text-decoration: none; }
+.onboarding .typical-ico { display: grid; color: var(--accent-text); }
+.onboarding .typical-ico .ico { width: 20px; height: 20px; }
+.onboarding .typical-what { min-width: 0; font-size: 18px; line-height: 24px; color: var(--ink); }
+.onboarding .typical-what small { display: block; font-size: 14px; line-height: 16px; color: var(--mut); }
+.onboarding .typical-much { grid-column: 4; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.onboarding .typical-row::after { grid-column: 5; }
+.onboarding .typical-session[open] { padding-bottom: 16px; }
+.onboarding .typical-how { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.onboarding .typical-said { margin: 16px 0; font-size: 16px; line-height: 24px; text-align: center; color: var(--mut); }
+.onboarding .plan-understood-list { margin: 0 0 16px; }
+
+/* «Cambia qualcosa: scrivilo o dillo»: one box, and its command only when there is something to send. */
+.onboarding form.plan-change, .onboarding form.plan-proposal-beside { flex: none; margin: 0 0 16px; }
+.onboarding .plan-change-field textarea { min-height: 56px; padding: 16px 48px 16px 16px; border-radius: 28px; font-size: 16px;
+  line-height: 24px; field-sizing: content; }
+.onboarding .plan-change-field.replan-field .replan-mic { bottom: 6px; }
+.onboarding .plan-change-send { width: 100%; margin-top: 8px; }
+.onboarding .plan-change:has(textarea:placeholder-shown) .plan-change-send { display: none; }
+
+/* Every week, behind one fold: its sessions with their number. */
+.onboarding .all-weeks { margin: 0 0 24px; padding: 0 16px; }
+.onboarding .all-weeks-top { display: flex; align-items: center; justify-content: space-between; min-height: 56px; font-size: 16px;
+  color: var(--ink); list-style: none; cursor: pointer; }
+.onboarding .all-weeks-top::-webkit-details-marker { display: none; }
+.onboarding .all-weeks-h { margin: 16px 0 4px; font-size: 16px; font-weight: 500; line-height: 24px; color: var(--ink); }
+.onboarding .all-weeks-rows { margin: 0 0 16px; padding: 0; list-style: none; }
+.onboarding .all-weeks-rows > li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 8px; padding: 8px 0;
+  border-top: 1px solid var(--line-soft); font-size: 15px; line-height: 20px; color: var(--ink); }
+.onboarding .all-weeks-when, .onboarding .all-weeks-rows .typical-much { color: var(--mut); }
+.onboarding .all-weeks-rows .typical-much { grid-column: auto; }
+
+/* «Va bene, si parte» has a form of its own, and that is what stays at the bottom: the button alone could not leave it. */
+.onboarding form.plan-go { flex: none; position: sticky; bottom: 16px; z-index: 5; margin-top: auto; }
+.onboarding .plan-go .onboarding-go { position: static; }
+
 /* Uno schermo basso: tessere meno alte, e la domanda sta tutta senza scorrere. */
 @media (max-height: 800px) {
   .onboarding .plan-tile { height: 88px; }
   .onboarding .plan-tiles { gap: 8px; }
+  .onboarding .why-tile { min-height: 104px; }
+  .onboarding form.why-tiles { gap: 8px; }
+  .onboarding .day-key { min-height: 56px; }
 }
 
 /* ---------- fine dell'ingresso ----------
@@ -22822,7 +22988,7 @@ html:is(.keyboard-open, .is-typing) .plan-create-wizard.is-stepped .plan-create-
 html:is(.keyboard-open, .is-typing) .plan-create-wizard-ready .gym-brief > .plan-create-nav,
 html:is(.keyboard-open, .is-typing) .plan-create-wizard-ready .gym-proposal > .plan-create-nav,
 html:is(.keyboard-open, .is-typing) .plan-steps.is-stepped .plan-steps-foot,
-html:is(.keyboard-open, .is-typing) .onboarding .onboarding-go { position: static; }
+html:is(.keyboard-open, .is-typing) .onboarding :is(.onboarding-go, form.plan-go) { position: static; }
 html:is(.keyboard-open, .is-typing) .more-below,
 html:is(.keyboard-open, .is-typing) .save-float,
 html.is-typing .bottom-bar,

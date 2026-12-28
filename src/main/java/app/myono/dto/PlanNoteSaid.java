@@ -37,6 +37,9 @@ public record PlanNoteSaid(String key, String day, String sportKey, List<String>
                 said.add(new PlanNoteSaid(RULE + "on", dayName(day, locale), null));
             }
         }
+        if (change.total() != null) {
+            said.add(new PlanNoteSaid(RULE + "total", null, null, null, change.total()));
+        }
         for (SportType sport : SportType.values()) {
             if (change.times().containsKey(sport)) {
                 said.add(new PlanNoteSaid(RULE + "times", null, sportKey(sport), null, change.times().get(sport)));

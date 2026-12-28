@@ -80,7 +80,7 @@ class APlanSitsBesideTheOthersIT extends DatabaseIntegrationTestBase {
         assertThat(skipped.written()).as("come fino ad allora: i giorni sono della palestra").isZero();
         assertThat(skipped.offersBeside()).as("e la proposta offre «Mettile lo stesso»").isTrue();
 
-        PlanBookService.Request beside = plan(SportType.RUNNING).besideOthers(true);
+        PlanBookService.Request beside = plan(SportType.RUNNING).beside(app.myono.model.BesideChoice.ON);
         PlanProposals.Proposal proposed = proposals.propose(athlete, beside, null, Locale.ITALIAN);
         assertThat(proposed.written()).as("con la scelta le corse entrano").isPositive();
         assertThat(proposed.beside().sessions()).as("e la proposta dice che stanno accanto").isEqualTo(proposed.written());

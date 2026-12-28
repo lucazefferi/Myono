@@ -4,7 +4,8 @@
   two screens and the two of «Nuovo piano».
 
   Usage: <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
-  In the model: backTo, the address of the screen before, or null; stepNumber and stepCount.
+  In the model: backTo, the address of the screen before, or null; stepNumber and stepCount, or none on a page that asks
+  nothing; backExact false where «Indietro» is the page the athlete came from, whatever it was (the first of «Nuovo piano»).
 
   data-quiet: the phone is not asked about notifications along the way (app.js). data-back-ends, on the first screen of the
   setup: there is nothing to go back to, and the phone's «back» leaves the app instead of the setup (indietro.js).
@@ -17,10 +18,11 @@
     <div class="onboarding-head">
         <!--/* Always the screen before, with its answers, whatever page the athlete came from: the link wins over the stack of
              the pages (data-back-exact). */-->
-        <a th:if="${backTo != null}" class="onboarding-top-back" data-back-exact th:href="@{${backTo}}"
-           th:attr="aria-label=#{onboarding.back}"><span th:replace="~{fragments/icons :: icon('chev-left')}"></span></a>
-        <p class="sr-only" th:text="#{onboarding.progress(${stepNumber}, ${stepCount})}">Step 1 of 2</p>
-        <ol class="dash-progress" aria-hidden="true">
+        <a th:if="${backTo != null}" class="onboarding-top-back" data-back th:href="@{${backTo}}"
+           th:attr="data-back-exact=${backExact == false} ? null : 'true', aria-label=#{onboarding.back}"><span
+                th:replace="~{fragments/icons :: icon('chev-left')}"></span></a>
+        <p class="sr-only" th:if="${stepCount != null}" th:text="#{onboarding.progress(${stepNumber}, ${stepCount})}">Step 1 of 2</p>
+        <ol class="dash-progress" aria-hidden="true" th:if="${stepCount != null}">
             <li th:each="n : ${#numbers.sequence(1, stepCount)}"
                 th:classappend="${n < stepNumber} ? 'is-done' : (${n == stepNumber} ? 'is-current' : '')"></li>
         </ol>
@@ -32,6 +34,15 @@
 
     <div th:replace="${content}">The question.</div>
 </div>
+
+<!--/* What the server refused, on the pages of «Nuovo piano»: the sentence, and for a function of another plan where it is. */-->
+<th:block th:fragment="refused">
+    <th:block th:if="${planError == 'plan.feature.racePlans'}">
+        <p th:replace="~{fragments/plan-needed :: line('RACE_PLANS')}"></p>
+    </th:block>
+    <div class="alert alert-error" role="alert" data-arrive-here th:if="${planError != null and planError != 'plan.feature.racePlans'}"
+         th:text="${planErrorArg != null} ? #{${planError}(${planErrorArg})} : #{${planError}}">Choose at least one day.</div>
+</th:block>
 
 </body>
 </html>

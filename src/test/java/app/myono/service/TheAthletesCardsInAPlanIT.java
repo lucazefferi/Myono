@@ -89,13 +89,11 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
         assertThat(proposal.created()).isTrue();
         assertThat(proposal.plan()).isNotNull();
         assertThat(proposal.weeks()).hasSize(6);
-        assertThat(proposal.gymCards()).as("«Scelte io le schede palestra e non me le mostra» (Davide, 28/12)").singleElement()
-                .satisfies(card -> {
-                    assertThat(card.card().name()).isEqualTo("Gambe");
-                    assertThat(card.on()).as("il suo giorno").isNotNull();
-                    assertThat(card.ours()).as("è dell'atleta").isFalse();
-                });
-        assertThat(proposal.hasMyonoCards()).isFalse();
+        assertThat(gymsOf(proposal)).as("«Scelte io le schede palestra e non me le mostra» (Davide, 28/12)")
+                .extracting(app.myono.dto.ProposedWeek.Session::detail).contains("Gambe");
+        assertThat(gymsOf(proposal)).filteredOn(one -> "Gambe".equals(one.detail()))
+                .as("il tocco la apre, e la durata è della scheda: non la dice Myono")
+                .allSatisfy(one -> assertThat(one.card()).isNotNull()).allSatisfy(one -> assertThat(one.minutes()).isNull());
         assertThat(proposal.weeks()).as("una settimana di scarico c'è, e non lo sono tutte")
                 .anyMatch(app.myono.dto.PlanWeekView::lighter).anyMatch(week -> !week.lighter());
         assertThat(proposal.weeks().get(0).rows()).filteredOn(row -> "running".equals(row.sportKey()))
@@ -108,15 +106,16 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM planned_sessions WHERE macro_cycle_id = ?", Long.class,
                 confirmed.planId())).as("le sedute della proposta").isEqualTo(shown);
 
-        // I mesi del calendario (07/11): dal mese d'inizio del piano, con le sedute che la conferma ha scritto, lette prima di
-        // annullare - sulla stessa griglia del calendario di «Attività programmate».
-        java.time.LocalDate starts = jdbc.queryForObject("SELECT started_on FROM macro_cycles WHERE id = ?",
-                java.time.LocalDate.class, confirmed.planId());
-        assertThat(proposal.months()).isNotEmpty();
-        assertThat(proposal.months().get(0).month()).as("dal mese d'inizio").isEqualTo(java.time.YearMonth.from(starts));
-        long drawn = proposal.months().stream().flatMap(m -> m.cells().stream()).filter(c -> c.inMonth())
-                .mapToLong(c -> c.sessions()).sum();
-        assertThat(drawn).as("le sedute della proposta, disegnate nei mesi").isPositive();
+        // The week it shows (28/12): seven days from a Monday, and in each the sports the yes writes on that very day.
+        assertThat(proposal.week().days()).extracting(day -> day.on().getDayOfWeek()).containsExactly(java.time.DayOfWeek.values());
+        for (app.myono.dto.ProposedWeek.Day day : proposal.week().days()) {
+            assertThat(day.sessions().stream().map(one -> one.sport().name()).sorted().toList()).as(day.on().toString())
+                    .isEqualTo(jdbc.queryForList("SELECT sport_type FROM planned_sessions WHERE macro_cycle_id = ? AND planned_on = ? "
+                            + "ORDER BY sport_type", String.class, confirmed.planId(), day.on()));
+        }
+        assertThat(proposal.week().sessions()).filteredOn(one -> one.sport() == SportType.RUNNING).as("una corsa si apre sui suoi blocchi")
+                .isNotEmpty().allSatisfy(one -> assertThat(one.blocks()).isNotEmpty())
+                .allSatisfy(one -> assertThat(one.amount()).isNotNull());
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
     }
 
@@ -141,21 +140,19 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
 
         assertThat(jdbc.queryForObject(counts, String.class, athlete, athlete, athlete))
                 .as("piani, sedute e schede come prima").isEqualTo(before);
-        assertThat(proposal.gymCards()).extracting(gym -> gym.card().name())
+        assertThat(gymsOf(proposal)).extracting(app.myono.dto.ProposedWeek.Session::detail)
                 .containsExactlyInAnyOrder("Gambe e tirata", "Parte alta");
-        assertThat(proposal.gymCards()).allSatisfy(gym -> assertThat(gym.muscles()).as(gym.card().name()).isNotNull());
-        assertThat(proposal.gymCards()).extracting(gym -> gym.on().getDayOfWeek()).as("nell'ordine della settimana").isSorted();
+        assertThat(gymsOf(proposal)).allSatisfy(gym -> assertThat(gym.card().exercises()).as(gym.detail()).hasSize(2));
+        assertThat(proposal.week().hasGymWithoutCard()).isFalse();
         assertThat(proposal.weeks().stream().flatMap(week -> week.rows().stream()).map(app.myono.dto.PlanWeekView.Row::name))
                 .contains("Gambe e tirata", "Parte alta");
 
         var confirmed = book.create(athlete, runAndGym(List.of(), null));
         proposals.writeCards(athlete, confirmed.planId(), draft);
-        for (PlanProposals.GymOnPlan gym : proposal.gymCards()) {
-            List<LocalDate> days = jdbc.queryForList("""
-                    SELECT s.planned_on FROM planned_sessions s JOIN training_plans c ON c.id = s.plan_id
-                     WHERE s.macro_cycle_id = ? AND c.name = ? ORDER BY s.planned_on
-                    """, LocalDate.class, confirmed.planId(), gym.card().name());
-            assertThat(gym.on()).as(gym.card().name()).isEqualTo(PlanProposals.usualDayOf(days));
+        for (app.myono.dto.ProposedWeek.Day day : proposal.week().days()) {
+            for (app.myono.dto.ProposedWeek.Session gym : day.sessions().stream().filter(one -> one.card() != null).toList()) {
+                assertThat(daysOf(confirmed.planId(), gym.detail())).as(gym.detail()).contains(day.on());
+            }
         }
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
     }
@@ -182,6 +179,11 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
             assertThat(daysOf(confirmed.planId(), card)).as(card + " nei giorni della proposta").isEqualTo(daysShown(proposal, card));
         }
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
+    }
+
+    /** The gym sessions of the week the proposal shows. */
+    private static List<app.myono.dto.ProposedWeek.Session> gymsOf(PlanProposals.Proposal proposal) {
+        return proposal.week().sessions().stream().filter(one -> one.sport() == SportType.STRENGTH).toList();
     }
 
     /** Waits for the reading that starts after the save, and helps it: whoever arrives while it runs comes back at once. */

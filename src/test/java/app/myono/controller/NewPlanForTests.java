@@ -1,0 +1,175 @@
+package app.myono.controller;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.mockito.ArgumentCaptor;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.ui.ExtendedModelMap;
+import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
+
+import app.myono.dto.AthleteDiscipline;
+import app.myono.dto.AthleteNow;
+import app.myono.dto.ProposedWeek;
+import app.myono.model.Role;
+import app.myono.model.SportType;
+import app.myono.security.CurrentUser;
+import app.myono.security.CurrentUserProvider;
+import app.myono.service.AthleteEventService;
+import app.myono.service.FeatureUses;
+import app.myono.service.GymBuilder;
+import app.myono.service.PlanBookService;
+import app.myono.service.PlanCardDrafts;
+import app.myono.service.PlanFeatures;
+import app.myono.service.PlanNoteReader;
+import app.myono.service.PlanProposals;
+import app.myono.service.PlanReviewer;
+import app.myono.service.ProgrammeService;
+import app.myono.service.UserService;
+import app.myono.service.Welcome;
+import app.myono.util.RateLimiter;
+
+/**
+ * «Nuovo piano» for the tests of its pages: the two questions, the proposal and the yes over mocks, in one athlete's session.
+ * The jobs that write the cards and read the plan wait in {@link #queued} until {@link #runTheJobs()}, as the model is slow.
+ */
+class NewPlanForTests {
+
+    static final UUID ATHLETE = UUID.randomUUID();
+    static final UUID PLAN = UUID.randomUUID();
+    /** A Monday. */
+    static final LocalDate TODAY = LocalDate.of(2026, 12, 28);
+
+    final PlanBookService book = mock(PlanBookService.class);
+    final PlanProposals proposals = mock(PlanProposals.class);
+    final ProgrammeService programme = mock(ProgrammeService.class);
+    final GymBuilder gymBuilder = mock(GymBuilder.class);
+    final PlanReviewer reviewer = mock(PlanReviewer.class);
+    final PlanNoteReader reader = mock(PlanNoteReader.class);
+    final PlanFeatures features = mock(PlanFeatures.class);
+    final AthleteEventService events = mock(AthleteEventService.class);
+    final UserService users = mock(UserService.class);
+    final Welcome welcome = mock(Welcome.class);
+    final CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
+    final CurrentAthlete athlete = mock(CurrentAthlete.class);
+    final RateLimiter limiter = new RateLimiter();
+    final MockHttpSession session = new MockHttpSession();
+    final List<Runnable> queued = new ArrayList<>();
+    final PendingPlans pending;
+    final NewPlanController questions;
+    final PlanProposalController proposal;
+
+    /** An athlete who runs and lifts, whose plans can all be created. */
+    NewPlanForTests() {
+        this(30);
+    }
+
+    NewPlanForTests(long eventsPerHour) {
+        signedIn(ATHLETE);
+        when(athlete.now()).thenReturn(new AthleteNow(ZoneId.of("Europe/Rome"), TODAY, LocalTime.NOON));
+        when(programme.isAvailable()).thenReturn(true);
+        when(features.allows(any(UUID.class), any(PlanFeatures.Feature.class))).thenReturn(true);
+        when(events.view(any(), any(), any())).thenReturn(Optional.empty());
+        when(events.between(any(), any(), any())).thenReturn(List.of());
+        trains(SportType.RUNNING, SportType.STRENGTH);
+        answers(new PlanBookService.Outcome(PLAN, null, null, 16, 0, 0));
+        pending = new PendingPlans(new PlanCardDrafts(queued::add), reviewer, gymBuilder, programme, users, events);
+        questions = new NewPlanController(book, proposals, pending, features, events, users, mock(FeatureUses.class),
+                currentUser, athlete, limiter, eventsPerHour);
+        proposal = new PlanProposalController(book, proposals, pending, reader, gymBuilder, welcome, currentUser, athlete);
+    }
+
+    void signedIn(UUID who) {
+        when(currentUser.get()).thenReturn(new CurrentUser(who, "d@example.com", "Davide", Role.USER));
+    }
+
+    /** The sports of the profile. */
+    void trains(SportType... sports) {
+        when(users.getDisciplines(any())).thenReturn(List.of(sports).stream()
+                .map(sport -> new AthleteDiscipline(sport, null, null, null)).toList());
+    }
+
+    /** What the creation answers, on the proposal and at the yes. */
+    final void answers(PlanBookService.Outcome outcome) {
+        when(proposals.outcomeOf(any(), any())).thenReturn(outcome);
+        when(proposals.propose(any(), any(), any(), any())).thenReturn(shown(outcome));
+        when(book.create(any(), any())).thenReturn(outcome);
+    }
+
+    static PlanProposals.Proposal shown(PlanBookService.Outcome outcome) {
+        return new PlanProposals.Proposal(outcome, null, ProposedWeek.NONE, List.of(), null, null);
+    }
+
+    /** «Perché ti alleni?». */
+    String because(String why) {
+        return questions.because(why, session, new RedirectAttributesModelMap());
+    }
+
+    /** «Che giorni puoi?», with the sports of the profile and no card of the athlete's. */
+    String on(String... days) {
+        return on(List.of(days), null, null, null, new RedirectAttributesModelMap());
+    }
+
+    String on(List<String> days, List<String> sports, String written, List<String> cards, RedirectAttributesModelMap redirect) {
+        return questions.on(days, sports, written, cards, null, session, redirect);
+    }
+
+    /** A plan to stay in shape on Monday, Wednesday, Friday and Sunday: two runs and two gyms. */
+    void asked() {
+        because("FIT");
+        on("MONDAY", "WEDNESDAY", "FRIDAY", "SUNDAY");
+    }
+
+    /** The page of the proposal, or the one of its wait. */
+    String page(ExtendedModelMap model) {
+        return proposal.proposal(session, Locale.ITALIAN, model, new RedirectAttributesModelMap());
+    }
+
+    String yes() {
+        return proposal.confirm(session, new RedirectAttributesModelMap());
+    }
+
+    void runTheJobs() {
+        List<Runnable> now = new ArrayList<>(queued);
+        queued.clear();
+        now.forEach(Runnable::run);
+    }
+
+    /** The last plan asked for before the proposal. */
+    PlanBookService.Request request() {
+        ArgumentCaptor<PlanBookService.Request> request = ArgumentCaptor.forClass(PlanBookService.Request.class);
+        verify(proposals, atLeastOnce()).outcomeOf(eq(ATHLETE), request.capture());
+        return request.getValue();
+    }
+
+    /** The plan the yes wrote. */
+    PlanBookService.Request written() {
+        ArgumentCaptor<PlanBookService.Request> request = ArgumentCaptor.forClass(PlanBookService.Request.class);
+        verify(book).create(eq(ATHLETE), request.capture());
+        return request.getValue();
+    }
+
+    /** A copy: AssertJ's list of the flash attributes is read more than once. */
+    static Map<String, Object> flash(RedirectAttributesModelMap redirect) {
+        return new java.util.HashMap<>(redirect.getFlashAttributes());
+    }
+
+    void writesCards(app.myono.dto.GymDraft cards) {
+        when(gymBuilder.draftForAPlan(eq(ATHLETE), anyInt(), any(), any())).thenReturn(cards);
+    }
+}

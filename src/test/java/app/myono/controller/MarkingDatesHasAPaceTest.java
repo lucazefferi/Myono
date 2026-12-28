@@ -62,45 +62,32 @@ class MarkingDatesHasAPaceTest {
     }
 
     /**
-     * <b>Lo stesso secchio anche da {@code POST /piani}.</b> «Nuovo piano» con lo scopo «Gara» segna la
-     * gara sul calendario - la stessa scrittura di {@code /events} - e apre un piano: fino al 03/10 lo
-     * faceva {@code POST /programma/apri}, che senza il limite lasciava trentacinque righe in trentacinque
-     * invii (la crescita senza tetto di S-097 da una seconda porta). Un secchio solo per tutte le porte:
-     * due secchi sarebbero il doppio del limite.
+     * <b>Lo stesso secchio anche da «Nuovo piano».</b> Un piano verso una gara la segna sul calendario - la stessa scrittura di
+     * {@code /events}: fino al 03/10 lo faceva {@code POST /programma/apri}, che senza il limite lasciava trentacinque righe in
+     * trentacinque invii (la crescita senza tetto di S-097 da una seconda porta). Un secchio solo per tutte le porte: due
+     * secchi sarebbero il doppio del limite.
      */
     @Test
-    @DisplayName("dal modulo «Nuovo piano» le date contano nello stesso limite di /events")
+    @DisplayName("da «Nuovo piano» le date contano nello stesso limite di /events")
     void theNewPlanDoorCountsInTheSameBucket() {
-        AthleteEventService events = mock(AthleteEventService.class);
-        PlanBookService book = mock(PlanBookService.class);
-        when(book.create(any(), any())).thenReturn(new PlanBookService.Outcome(UUID.randomUUID(), null, null));
-        CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
-        when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "d@example.com", "Davide", Role.USER));
-        RateLimiter limiter = new RateLimiter();
-        PlanBookController plans = new PlanBookController(book, mock(ProgrammeService.class), events,
-                mock(PlannedSessionService.class), currentUser, mock(CurrentAthlete.class), limiter, PER_HOUR,
-                mock(app.myono.service.GymBuilder.class), mock(app.myono.service.WeekAvailabilityService.class));
-
-        RedirectAttributesModelMap last = new RedirectAttributesModelMap();
-        for (int i = 0; i <= PER_HOUR; i++) {
-            last = new RedirectAttributesModelMap();
-            plans.save("RACE", "Gara " + i, null, null, null, null, null, null, "nuova",
-                    "Gara " + i, "04/10/2026", null, null, null, null, null, null, null, null, null, null, null, null, null,
-                    java.util.Map.of(),
-                    Locale.ITALIAN, last);
+        NewPlanForTests plan = new NewPlanForTests(PER_HOUR);
+        plan.because("RACE");
+        plan.questions.towards(null, "HALF", null, "3", null, plan.session, new RedirectAttributesModelMap());
+        for (int i = 0; i < PER_HOUR; i++) {
+            assertThat(plan.on("TUESDAY", "SUNDAY")).isEqualTo("redirect:/piani/proposta");
         }
+        RedirectAttributesModelMap last = new RedirectAttributesModelMap();
+        plan.on(java.util.List.of("TUESDAY", "SUNDAY"), null, null, null, last);
+        assertThat(NewPlanForTests.flash(last)).containsEntry("planError", "event.error.tooFast");
 
-        verify(book, times((int) PER_HOUR)).create(any(), any());
-        assertThat(last.getFlashAttributes().get("planError")).isEqualTo("event.error.tooFast");
-
-        AthleteEventController marking = new AthleteEventController(events,
-                mock(AthleteResultService.class), mock(app.myono.service.RaceRuns.class), currentUser, mock(CurrentAthlete.class), limiter,
+        AthleteEventController marking = new AthleteEventController(plan.events,
+                mock(AthleteResultService.class), mock(app.myono.service.RaceRuns.class), plan.currentUser, plan.athlete, plan.limiter,
                 PER_HOUR);
         RedirectAttributesModelMap after = new RedirectAttributesModelMap();
         marking.add(LocalDate.of(2026, 10, 5), "RACE", "Gara", null, "RUNNING", null, null, null, null, after);
         assertThat(after.getFlashAttributes().get("eventError"))
                 .as("e /events trova il secchio gia' pieno")
                 .isEqualTo("event.error.tooFast");
-        verify(events, never()).add(any(), any(), any(), any(), any(), any(), any(), any());
+        verify(plan.events, never()).add(any(), any(), any(), any(), any(), any(), any(), any());
     }
 }

@@ -294,7 +294,7 @@ public class PlanBookService {
     public static final int MOST_CARDS_PER_GYM_DAY = 2;
 
     /** Le righe di un piano al più: il doppio di sette palestre (il {@code CHECK} di V193, da 0 a 13). */
-    static final int MOST_CARD_ROWS = 14;
+    public static final int MOST_CARD_ROWS = 14;
 
     /**
      * Com'e' andata.

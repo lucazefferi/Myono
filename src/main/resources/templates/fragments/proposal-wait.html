@@ -17,7 +17,7 @@
 
   Dal 16/12 anche il piano (Luca: «devo vedere l'animazione di creazione uguale a quella quando si creano le schede, anche per
   il piano»): con `planWait` la sagoma è il calendario e le parole parlano del piano. Lì l'invio è un modulo intero, non htmx:
-  la schermata la accende plan-new.js con `is-on`, quando l'invio parte davvero.
+  la schermata sta nascosta sotto i giorni (training/plan-days) e la mostra `data-waiting`, quando l'invio parte davvero.
 
   TRE USI, UN PEZZO. Con `waitId` è l'attesa di htmx di un bottone, con quell'id, e si vede dal tocco finché il server non
   risponde: «Fammi la proposta» (plan-create-wait) e dal 05/12 «Rifai la proposta» (gym-revise-wait; Luca: «Schermata anche a

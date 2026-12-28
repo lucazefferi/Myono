@@ -976,7 +976,7 @@ public class TrainingPlanController {
         session.removeAttribute(BUILDER_PROPOSAL);
         ManualActivityController.forgetTheSheet(session);
         if (gym.isGymCalendar()) {
-            return toThePlan(userId, created.ids(), proposal.brief().times(), true, redirect);
+            return toThePlan(userId, created.ids(), true, redirect);
         }
         redirect.addFlashAttribute("savedKey", "saved.plans");
         return "redirect:/allenamento";
@@ -1001,7 +1001,7 @@ public class TrainingPlanController {
                     GymBrief brief = gym.isGymCalendar() ? gym.read().brief() : null;
                     if (brief != null) {
                         ManualActivityController.forgetTheSheet(session);
-                        return toThePlan(userId, List.of(id), brief.times(), false, redirect);
+                        return toThePlan(userId, List.of(id), false, redirect);
                     }
                     // Caricata da «Registra un allenamento» (08/12): si torna al foglio, con questa scheda scelta.
                     Optional<String> sheet = ManualActivityController.backAfterACard(session, id, redirect);
@@ -1018,19 +1018,18 @@ public class TrainingPlanController {
      * «Mettila anche in calendario» della creazione guidata, dal 03/11 (Luca: <i>«Mettila anche in calendario anche in
      * guidata»</i>; DA-FARE §65, una strada sola): le schede appena create prendono le palestre del piano dell'atleta che ha
      * la palestra ({@code PlanBookService.takeTheGymDays}), e si arriva alla pagina del piano con la frase che lo dice; senza
-     * un piano così si arriva a «Nuovo piano» con la palestra e queste schede gia' scelte sotto «Uso le mie», e la frase che
-     * dice perche'. Un piano di schede nuovo non nasce piu': era l'ultima porta che lo creava.
-     *
-     * @param days le volte a settimana dei passi prima, per le sedute del piano nuovo
+     * un piano così si arriva ai giorni di «Nuovo piano» con la palestra e queste schede ({@link
+     * NewPlanController#withTheCards}), e la frase che dice perche'. Un piano di schede nuovo non nasce piu': era l'ultima
+     * porta che lo creava.
      */
-    private String toThePlan(UUID userId, List<UUID> cards, int days, boolean many, RedirectAttributes redirect) {
+    private String toThePlan(UUID userId, List<UUID> cards, boolean many, RedirectAttributes redirect) {
         var taken = book.takeTheGymDays(userId, cards);
         if (taken.isPresent()) {
             redirect.addFlashAttribute("successKey", many ? "saved.plans.inThePlan" : "saved.plan.inThePlan");
             return "redirect:/piani/" + taken.get().planId();
         }
         redirect.addFlashAttribute("successKey", many ? "saved.plans.toAPlan" : "saved.plan.toAPlan");
-        return "redirect:" + PlanBookController.newPlanWith(cards, days);
+        return "redirect:" + NewPlanController.withTheCards(cards);
     }
 
     @PostMapping("/plans")

@@ -37,6 +37,8 @@
   "use strict";
 
   var CHIAVE = 'myonoIndietro';
+  /** «Indietro» of a page: the link of the inner pages, and the arrow of the pages that ask one thing at a time. */
+  var INDIETRO = 'a.back-link, a[data-back]';
   /** Quante pagine si ricordano: abbastanza per tornare indietro a lungo, non tutte quelle di un pomeriggio. */
   var TETTO = 30;
   /** Quanto deve scorrere il dito, di lato, perche' sia un gesto e non un tocco. */
@@ -254,8 +256,10 @@
 
   /** Dove si torna: il collegamento «Indietro» della pagina, o la pagina sotto la cima della pila, o niente. */
   function versoDove() {
-    var link = document.querySelector('a.back-link');
+    var link = document.querySelector(INDIETRO);
     if (link) return function () { link.click(); };
+    // The first screen of the setup: there is nothing before it, and the page below is the sign-in.
+    if (document.querySelector('[data-back-ends]')) return null;
     var prima = precedente(leggi(), qui());
     return prima ? function () { window.location.assign(prima); } : null;
   }
@@ -316,7 +320,7 @@
   document.addEventListener('touchcancel', lasciaIlBordo, { passive: true });
 
   document.addEventListener('click', function (event) {
-    var link = event.target instanceof Element ? event.target.closest('a.back-link, a[data-back-exact]') : null;
+    var link = event.target instanceof Element ? event.target.closest(INDIETRO + ', a[data-back-exact]') : null;
     if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) {
       return;
     }

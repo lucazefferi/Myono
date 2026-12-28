@@ -6,8 +6,10 @@ import app.myono.model.SportType;
 import java.io.Serializable;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -25,12 +27,12 @@ import java.util.UUID;
  * @param sports    the sports of this plan, when the athlete changed them here; empty for the ones of the profile
  * @param sportName the name of a sport the app does not have, beside {@link SportType#OTHER} in {@code sports}
  * @param cards     the athlete's own gym cards, or empty when Myono writes them
- * @param said      what the athlete asked to change under the proposal, in their words
- * @param wishes    the rules of the week understood in them
- * @param change    what they change of the answers above
+ * @param gymWords  what the athlete asked of the gym sessions under the proposal, in their words, or null
+ * @param wishes    the rules of the week they asked there
+ * @param change    what their words change of the answers above
  */
 public record PlanAnswers(UUID userId, PlanReason reason, PlanRace race, String raceName, Integer months, LocalDate raceOn,
-        UUID eventId, List<DayOfWeek> days, List<SportType> sports, String sportName, List<UUID> cards, String said,
+        UUID eventId, List<DayOfWeek> days, List<SportType> sports, String sportName, List<UUID> cards, String gymWords,
         PlanWishes wishes, PlanChange change) implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -55,30 +57,43 @@ public record PlanAnswers(UUID userId, PlanReason reason, PlanRace race, String 
     public PlanAnswers because(PlanReason why) {
         boolean race = why == PlanReason.RACE;
         return new PlanAnswers(userId, why, race ? this.race : null, race ? raceName : null, race ? months : null,
-                race ? raceOn : null, null, days, sports, sportName, cards, said, wishes, change);
+                race ? raceOn : null, null, days, sports, sportName, cards, gymWords, wishes, change);
     }
 
     /** A race that is not in the calendar yet: its day, or in how many months. */
     public PlanAnswers towards(PlanRace chosen, String name, Integer inMonths, LocalDate on) {
         return new PlanAnswers(userId, PlanReason.RACE, chosen, chosen == PlanRace.OTHER ? name : null,
-                on == null ? inMonths : null, on, null, days, sports, sportName, cards, said, wishes, change);
+                on == null ? inMonths : null, on, null, days, sports, sportName, cards, gymWords, wishes, change);
     }
 
     /** A date of the calendar: the race the plan ends on, or the return it starts from. */
     public PlanAnswers forTheDate(PlanReason why, UUID event) {
-        return new PlanAnswers(userId, why, null, null, null, null, event, days, sports, sportName, cards, said, wishes, change);
+        return new PlanAnswers(userId, why, null, null, null, null, event, days, sports, sportName, cards, gymWords, wishes,
+                change);
     }
 
-    /** The second answer, with what can be changed on its page. */
+    /** The second answer, with what can be changed on its page: the days ticked there are all the days there are. */
     public PlanAnswers on(List<DayOfWeek> chosen, List<SportType> trained, String written, List<UUID> mine) {
-        return new PlanAnswers(userId, reason, race, raceName, months, raceOn, eventId, chosen, trained, written, mine, said,
-                wishes, change);
+        return new PlanAnswers(userId, reason, race, raceName, months, raceOn, eventId, chosen, trained, written, mine,
+                gymWords, wishes.withoutOff(), change.withoutDays());
     }
 
-    /** The same answers with what the athlete asked under the proposal, and what of it was understood. */
-    public PlanAnswers changed(String words, PlanWishes rules, PlanChange asked) {
-        return new PlanAnswers(userId, reason, race, raceName, months, raceOn, eventId, days, sports, sportName, cards, words,
-                rules, asked);
+    /** What the athlete asked under the proposal, after what they had asked before: the last word wins. */
+    public PlanAnswers then(String words, PlanWishes rules, PlanChange asked) {
+        String gym = !asked.gym() ? gymWords : gymWords == null ? words : gymWords + "\n" + words;
+        int most = 2 * TextLimits.GYM_PREFERENCES;
+        return new PlanAnswers(userId, reason, race, raceName, months, raceOn, eventId, days, sports, sportName, cards,
+                gym == null || gym.length() <= most ? gym : gym.substring(gym.length() - most),
+                wishes.then(rules, asked.on()), change.then(asked, rules.off()));
+    }
+
+    /** The days this plan can use: the ones ticked, with the ones added under the proposal and without the ones taken back. */
+    public Set<DayOfWeek> trainable() {
+        Set<DayOfWeek> all = EnumSet.noneOf(DayOfWeek.class);
+        all.addAll(days);
+        all.addAll(change.on());
+        all.removeAll(wishes.off());
+        return all;
     }
 
     /** Whether the race page has its answer. */

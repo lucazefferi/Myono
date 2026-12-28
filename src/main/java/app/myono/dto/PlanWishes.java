@@ -65,6 +65,39 @@ public record PlanWishes(Set<DayOfWeek> off, Map<DayOfWeek, SportType> sports, S
         this(off, sports, easy, apart, nextWeek, never, List.of());
     }
 
+    /**
+     * These rules and then others, the ones of a second «Cambia qualcosa» (28/12): where they disagree the last word wins.
+     *
+     * @param on the days the last words gave back («anzi, il giovedì posso»)
+     */
+    public PlanWishes then(PlanWishes later, Set<DayOfWeek> on) {
+        Set<DayOfWeek> no = EnumSet.noneOf(DayOfWeek.class);
+        no.addAll(off);
+        no.removeAll(on);
+        no.removeAll(later.sports.keySet());
+        no.addAll(later.off);
+        Map<DayOfWeek, SportType> wanted = new EnumMap<>(DayOfWeek.class);
+        sports.forEach((day, sport) -> {
+            if (!later.never(day, sport)) {
+                wanted.put(day, sport);
+            }
+        });
+        wanted.putAll(later.sports);
+        Map<DayOfWeek, Set<SportType>> not = new EnumMap<>(DayOfWeek.class);
+        for (PlanWishes said : List.of(this, later)) {
+            said.never.forEach((day, some) -> not.computeIfAbsent(day, any -> EnumSet.noneOf(SportType.class)).addAll(some));
+        }
+        later.sports.forEach((day, sport) -> not.getOrDefault(day, EnumSet.noneOf(SportType.class)).remove(sport));
+        Set<DayOfWeek> light = EnumSet.noneOf(DayOfWeek.class);
+        light.addAll(easy);
+        light.addAll(later.easy);
+        wanted.keySet().removeAll(no);
+        not.keySet().removeAll(no);
+        light.removeAll(no);
+        return new PlanWishes(no, wanted, light, apart || later.apart, nextWeek || later.nextWeek, not,
+                later.runs.isEmpty() ? runs : later.runs);
+    }
+
     /** The same wishes without the hard runs: a race block keeps its own sessions, phase by phase. */
     public PlanWishes withoutRuns() {
         return new PlanWishes(off, sports, easy, apart, nextWeek, never, List.of());

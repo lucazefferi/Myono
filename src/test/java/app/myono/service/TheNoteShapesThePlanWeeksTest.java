@@ -23,7 +23,7 @@ import app.myono.model.PlanPurpose;
 import app.myono.model.SportType;
 
 /**
- * Il riquadro di «Nuovo piano» cambia le settimane (05/11, Luca: <i>«deve essere proprio solo un riquadro in cui l'utente può
+ * Le parole dell'atleta cambiano le settimane del piano (05/11, Luca: <i>«deve essere proprio solo un riquadro in cui l'utente può
  * scrivere cose e la creazione del piano le tiene in considerazione»</i>, con «domenica sempre corsa, lunedì sempre palestra,
  * mai attività pesanti al giovedì»). Il modello legge le parole in un elenco chiuso ({@link PlanNoteReader#parse}), e
  * {@link MixedWeeks} dispone ogni settimana rispettandolo.
@@ -126,13 +126,13 @@ class TheNoteShapesThePlanWeeksTest {
                 {"off":["wednesday","someday"],
                  "sports":[{"day":"sunday","sport":"running"},{"day":"monday","sport":"swimming"},
                            {"day":"wednesday","sport":"strength"},{"day":"friday","sport":"strength"}],
-                 "easy":["thursday","wednesday"]}""", List.of(SportType.RUNNING, SportType.STRENGTH));
+                 "easy":["thursday","wednesday"]}""", List.of(SportType.RUNNING, SportType.STRENGTH)).wishes();
 
         assertThat(read.off()).containsExactly(DayOfWeek.WEDNESDAY);
         assertThat(read.sports()).as("il nuoto non è del piano, il mercoledì è un giorno «no»")
                 .isEqualTo(Map.of(DayOfWeek.SUNDAY, SportType.RUNNING, DayOfWeek.FRIDAY, SportType.STRENGTH));
         assertThat(read.easy()).containsExactly(DayOfWeek.THURSDAY);
-        assertThat(reader.parse("non è JSON", List.of(SportType.RUNNING)).isEmpty()).isTrue();
+        assertThat(reader.parse("non è JSON", List.of(SportType.RUNNING)).failed()).as("una risposta rotta si dice, non è «niente»").isTrue();
     }
 
     @Test
@@ -142,7 +142,7 @@ class TheNoteShapesThePlanWeeksTest {
                 TestJson.mapper());
 
         PlanWishes read = reader.parse("""
-                {"off":[],"sports":[],"easy":[],"apart":true,"nextWeek":true}""", List.of(SportType.RUNNING));
+                {"off":[],"sports":[],"easy":[],"apart":true,"nextWeek":true}""", List.of(SportType.RUNNING)).wishes();
         assertThat(read.apart()).isTrue();
         assertThat(read.nextWeek()).isTrue();
         assertThat(read.isEmpty()).isFalse();
@@ -202,7 +202,7 @@ class TheNoteShapesThePlanWeeksTest {
                 {"off":["monday"],"sports":[{"day":"sunday","sport":"strength"}],
                  "never":[{"day":"sunday","sport":"strength"},{"day":"monday","sport":"running"},
                           {"day":"friday","sport":"swimming"}],"easy":[]}""",
-                List.of(SportType.RUNNING, SportType.STRENGTH));
+                List.of(SportType.RUNNING, SportType.STRENGTH)).wishes();
 
         assertThat(read.never()).as("il lunedì è «no», il nuoto non è del piano")
                 .isEqualTo(Map.of(DayOfWeek.SUNDAY, Set.of(SportType.STRENGTH)));
@@ -241,12 +241,12 @@ class TheNoteShapesThePlanWeeksTest {
         String reply = """
                 {"off":[],"sports":[],"easy":[],"runs":["threshold","intervals","sprint","hills","fartlek","threshold"]}""";
 
-        PlanWishes read = reader.parse(reply, List.of(SportType.RUNNING, SportType.STRENGTH));
+        PlanWishes read = reader.parse(reply, List.of(SportType.RUNNING, SportType.STRENGTH)).wishes();
         assertThat(read.runs()).as("a kind that is not ours goes, and a turn is at most four").containsExactly(
                 PlanWishes.HardRun.THRESHOLD, PlanWishes.HardRun.INTERVALS, PlanWishes.HardRun.HILLS,
                 PlanWishes.HardRun.FARTLEK);
         assertThat(read.isEmpty()).isFalse();
-        assertThat(reader.parse(reply, List.of(SportType.STRENGTH)).runs()).as("a gym plan has no hard runs").isEmpty();
+        assertThat(reader.parse(reply, List.of(SportType.STRENGTH)).wishes().runs()).as("a gym plan has no hard runs").isEmpty();
 
         PlanWishes asked = new PlanWishes(Set.of(), Map.of(DayOfWeek.SUNDAY, SportType.RUNNING), Set.of(), false, false,
                 Map.of(), List.of(PlanWishes.HardRun.THRESHOLD, PlanWishes.HardRun.THRESHOLD, PlanWishes.HardRun.INTERVALS));

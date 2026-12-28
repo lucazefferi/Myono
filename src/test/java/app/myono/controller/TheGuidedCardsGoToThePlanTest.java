@@ -41,8 +41,8 @@ import app.myono.service.ProgrammeService;
 /**
  * <b>«Mettila anche in calendario anche in guidata»</b> (Luca, 03/11; DA-FARE §65, una strada sola). Le schede della
  * creazione guidata non fanno più un piano di schede: prendono le palestre del piano dell'atleta che ha la palestra, come
- * «Uso le mie» ({@link PlanBookService#takeTheGymDays}); senza un piano così, «Nuovo piano» si apre con la palestra e loro
- * già spuntate ({@link PlanBookController#create}).
+ * le schede scelte dall'atleta ({@link PlanBookService#takeTheGymDays}); senza un piano così, «Nuovo piano» si apre con la palestra e
+ * loro già scelte ({@code ANewPlanAsksWhyAndWhenTest}).
  */
 class TheGuidedCardsGoToThePlanTest {
 
@@ -130,42 +130,5 @@ class TheGuidedCardsGoToThePlanTest {
         assertThat(book.planWithGymTitle(ATHLETE, Locale.ITALIAN)).isEmpty();
         verify(planCards, never()).deleteAll(any());
         verify(calendar, never()).write(any(), any(), any());
-    }
-
-    @Test
-    @DisplayName("«Nuovo piano» con le schede: la palestra, le volte dei passi di prima, e solo le sue schede spuntate")
-    void theNewPlanFormHasTheCards() {
-        PlanBookService service = mock(PlanBookService.class);
-        UUID mine = UUID.randomUUID();
-        UUID other = UUID.randomUUID();
-        when(service.gymCards(eq(ATHLETE), any())).thenReturn(List.of(
-                new app.myono.dto.PlanGymCard(mine, "Spinta", "Spinta · Massa", "6 esercizi", 0, app.myono.dto.PlanGymCard.Origin.MINE, null, List.of(), null),
-                new app.myono.dto.PlanGymCard(other, "Gambe", "Gambe · Forza", "5 esercizi", 0, app.myono.dto.PlanGymCard.Origin.MINE, null, List.of(), null)));
-        CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
-        when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "d@example.com", "Davide", Role.USER));
-        CurrentAthlete athlete = mock(CurrentAthlete.class);
-        when(athlete.now()).thenReturn(new app.myono.dto.AthleteNow(java.time.ZoneId.of("Europe/Rome"), TODAY,
-                java.time.LocalTime.NOON));
-        PlanBookController controller = new PlanBookController(service, mock(ProgrammeService.class),
-                mock(AthleteEventService.class), mock(PlannedSessionService.class, org.mockito.Mockito.RETURNS_DEEP_STUBS),
-                currentUser, athlete,
-                new app.myono.util.RateLimiter(), 30, mock(app.myono.service.GymBuilder.class), mock(app.myono.service.WeekAvailabilityService.class));
-
-        ExtendedModelMap model = new ExtendedModelMap();
-        controller.create(null, List.of(mine.toString(), UUID.randomUUID().toString()), "3", Locale.ITALIAN, model);
-
-        PlanBookController.PlanDraft draft = (PlanBookController.PlanDraft) model.get("draft");
-        assertThat(draft.discipline()).isEqualTo("STRENGTH");
-        assertThat(draft.daysPerWeek()).isEqualTo((short) 3);
-        assertThat(draft.timesOf("STRENGTH")).isEqualTo("3");
-        assertThat(draft.newCards()).as("«Uso le mie»").isFalse();
-        assertThat(draft.ticked(mine, 0)).isTrue();
-        assertThat(draft.ticked(other, 1)).as("solo quelle appena create").isFalse();
-        assertThat(draft.cards()).as("un id che non è suo non si spunta").containsExactly(mine.toString());
-
-        assertThat(PlanBookController.newPlanWith(List.of(mine), 3)).isEqualTo("/piani/nuovo?sedute=3&scheda=" + mine);
-        ExtendedModelMap plain = new ExtendedModelMap();
-        controller.create(null, null, null, Locale.ITALIAN, plain);
-        assertThat(((PlanBookController.PlanDraft) plain.get("draft")).cards()).as("il modulo di sempre").isNull();
     }
 }

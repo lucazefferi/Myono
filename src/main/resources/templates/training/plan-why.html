@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<!--
+  «Perché ti alleni?»: the first question of «Nuovo piano» (28/12, NewPlanController). Four answers, each with its photo, and a
+  tap goes on: there is no command at the bottom. Who comes back finds the answer they gave marked.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{plan.why.heading}">Why do you train?</title>
+</head>
+<body>
+<main class="app-shell">
+    <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
+        <th:block class="step-heading">
+            <h1 class="page-title" th:text="#{plan.why.heading}">Why do you train?</h1>
+            <p class="page-top-meta" th:text="#{plan.why.line}">Tap an answer.</p>
+        </th:block>
+
+        <div class="step-body">
+            <th:block th:replace="~{fragments/onboarding-shell :: refused}"></th:block>
+            <form class="why-tiles" th:action="@{/piani/nuovo}" method="post" data-send-once>
+                <button class="why-tile" type="submit" name="perche" th:each="reason : ${reasons}" th:value="${reason.name()}"
+                        th:attr="data-why=${reason.messageSuffix()}, aria-current=${reason == answers.reason()} ? 'true' : null"
+                        th:text="#{'plan.why.' + ${reason.messageSuffix()}}">Stay in shape</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

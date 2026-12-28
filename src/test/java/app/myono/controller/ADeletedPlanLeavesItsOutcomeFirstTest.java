@@ -19,13 +19,10 @@ import app.myono.model.Role;
 import app.myono.security.CurrentUser;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.AthleteEventService;
-import app.myono.service.GymBuilder;
 import app.myono.service.PlanBookService;
 import app.myono.service.PlanOutcomes;
 import app.myono.service.PlannedSessionService;
 import app.myono.service.ProgrammeService;
-import app.myono.service.UserService;
-import app.myono.util.RateLimiter;
 
 /**
  * «Elimina» on a plan writes its outcome before anything goes (26/12, DA-FARE §134 A): the ticked dates take the race and the
@@ -45,11 +42,7 @@ class ADeletedPlanLeavesItsOutcomeFirstTest {
         AthleteEventService events = mock(AthleteEventService.class);
         PlanOutcomes outcomes = mock(PlanOutcomes.class);
         PlanBookController controller = new PlanBookController(mock(PlanBookService.class), programme, events,
-                mock(PlannedSessionService.class), currentUser, mock(CurrentAthlete.class), new RateLimiter(), 30,
-                mock(GymBuilder.class),
-                mock(app.myono.service.WeekAvailabilityService.class), mock(app.myono.service.PlanNoteReader.class), null,
-                mock(UserService.class));
-        controller.writeOutcomesWith(outcomes);
+                mock(PlannedSessionService.class), outcomes, currentUser);
 
         controller.delete(plan, List.of(race.toString()), new RedirectAttributesModelMap());
 
@@ -69,11 +62,7 @@ class ADeletedPlanLeavesItsOutcomeFirstTest {
         ProgrammeService programme = mock(ProgrammeService.class);
         PlanOutcomes outcomes = mock(PlanOutcomes.class);
         PlanBookController controller = new PlanBookController(mock(PlanBookService.class), programme,
-                mock(AthleteEventService.class), mock(PlannedSessionService.class), currentUser, mock(CurrentAthlete.class),
-                new RateLimiter(), 30, mock(GymBuilder.class),
-                mock(app.myono.service.WeekAvailabilityService.class), mock(app.myono.service.PlanNoteReader.class), null,
-                mock(UserService.class));
-        controller.writeOutcomesWith(outcomes);
+                mock(AthleteEventService.class), mock(PlannedSessionService.class), outcomes, currentUser);
 
         controller.delete(plan, null, new RedirectAttributesModelMap());
 
