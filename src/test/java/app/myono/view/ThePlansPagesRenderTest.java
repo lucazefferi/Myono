@@ -391,7 +391,10 @@ class ThePlansPagesRenderTest {
                 (name, origin) -> new app.myono.dto.PlanGymCard(UUID.randomUUID(), name, "Gambe · Forza", "2 esercizi", 0, origin,
                         origin == app.myono.dto.PlanGymCard.Origin.IMPORTED ? null : "12 dic 2026",
                         List.of(new app.myono.dto.PlanGymCard.Line("Squat con bilanciere", 4, "6-8"),
-                                new app.myono.dto.PlanGymCard.Line("Plank", 3, null)), null);
+                                new app.myono.dto.PlanGymCard.Line("Plank", 3, null)),
+                        // The figure too, as every real card has it: with none in the tests the page fell only in production.
+                        new app.myono.dto.MuscleMap(false, 3200, List.of(new app.myono.dto.MuscleMap.Group(
+                                app.myono.dto.CatalogExercise.Muscle.QUADRICEPS, 3200, 100, "#e81c24"))));
         String html = render("training/plan-new", model -> {
             newPlanPage(model);
             model.setVariable("draft", PlanBookController.PlanDraft.fresh(null));
@@ -414,6 +417,8 @@ class ThePlansPagesRenderTest {
                         + "Squat con bilanciere</span>\\s*<span class=\"plan-gym-sets\">4 × 6-8<.*?Plank</span>\\s*"
                         + "<span class=\"plan-gym-sets\">3 serie<");
         assertThat(list.split("data-plan-gym-card", -1)).as("una spunta per scheda, fuori dalla parte che si apre").hasSize(5);
+        assertThat(list.split("<span class=\"plan-card-preview-ico is-muscles\"[^>]*>\\s*<svg", -1)).as("la sagoma di ogni scheda")
+                .hasSize(5);
         assertThat(list).doesNotContainPattern("(?s)<details class=\"plan-gym-look\">(?:(?!</details>).)*<input");
     }
 

@@ -740,6 +740,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (4) — Una musica nostra sotto le storie del 2026
 - 2026-12-28 (5) — L'immagine del 2026 si legge intera anche in un post
 - 2026-12-28 (6) — Un piano nuovo lo rilegge il coach, e le sue regole valgono su ogni settimana: gambe fresche, corse che cambiano, palestra equilibrata
+- 2026-12-28 (16) — «Nuovo piano» non si apriva a chi ha schede di palestra: un frammento con un argomento in meno
 
 ### Nutrizione, peso, check-up e salute
 
@@ -66287,3 +66288,19 @@ Prove, viste fallire con 52 mutazioni: `TheWeekKeepsItsRulesTest` (tutti gli ord
 giorni «no»), `TheCoachsDaysAreFollowedTest`, `ThePlansRunsChangeEveryWeekTest`, `AWeekOfARunnersGymIsBalancedTest` (mille settimane a
 caso), `TheCoachReadsThePlanTest`, `TheCoachReadsThePlanBeforeTheProposalTest`, `GymProgressTest`, `ASavedCardInAProposalTest`,
 `TheProposalSaysWhatEachDayIsTest`, `ThePlansPagesRenderTest`; e su PostgreSQL `TheAthletesCardsInAPlanIT` e `TheCoachsWeekStaysOnThePlanIT`.
+
+## 2026-12-28 (16) — «Nuovo piano» non si apriva a chi ha schede di palestra: un frammento con un argomento in meno
+
+Dalla 1.35.20 (28/12, 16:17 ora di Roma) la pagina «Nuovo piano» si fermava a metà per chi ha almeno una scheda di palestra con la sua
+sagoma: il registro del server dice `Cannot resolve fragment. Signature "mini (map,themed)" declares 2 parameters, but fragment selection
+specifies 1`. La causa sono due rami uniti lo stesso giorno. «Il tuo 2026» ha dato a `muscle-map :: mini` un secondo argomento
+(`themed`, i colori della tavolozza), e il lotto dei piani (6) aveva scritto una chiamata nuova con uno solo: nessuno dei due file è
+cambiato in tutti e due i rami, quindi git non ha visto un conflitto, e la suite era verde perché la prova della pagina dava schede senza
+sagoma.
+
+- La chiamata passa anche il secondo argomento.
+- La prova della pagina (`ThePlansPagesRenderTest`) ha la sagoma su ogni scheda, come nell'app.
+- **Una regola nuova, con la sua prova**: ogni inclusione dà al frammento quanti argomenti dichiara (`EveryFragmentGetsItsArgumentsTest`,
+  tutti i template, i due lati). È il legame fra due file che un'unione può rompere senza che nessuno dei due sia sbagliato.
+
+Viste fallire tutte e due rimettendo la chiamata con un argomento solo.
