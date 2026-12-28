@@ -864,7 +864,9 @@ massimo in circa 4:35») e da dove viene quello che si confronta («il piano ha 
 **Una spiegazione sta solo dove serve davvero** (Davide, 10/12, sulla frase sotto la scala dei muscoli: *«smettila di fare over
 explaining ovunque, non trattiamo l'utente come un idiota per favore, le spiegazioni solo dove davvero servono»*): una carta dice
 il dato, non come leggerlo. Niente frase sotto un grafico o una scala che ripete quello che il disegno mostra, niente «qui
-puoi…» accanto a un comando che si capisce. Il perché e le regole stanno nei documenti; all'atleta serve, al più, il «?».
+puoi…» accanto a un comando che si capisce. **E mai una frase che spiega da dove viene un numero o su cosa è contato** (Luca, 28/12, su «Su 3 ore con
+il battito registrato, palestra esclusa»: *«Basta con queste spiegazioni, non metterle mai»*): se il numero ha bisogno di una scusa si cambia il
+numero, o non lo si mostra (`TheYearRecapRendersTest.noNumberExplainsItself`). Il perché e le regole stanno nei documenti; all'atleta serve, al più, il «?».
 
 **Ogni piega si apre toccandola tutta, non solo la V** (Luca, 10/12: *«in qualsiasi pastiglia espandibile e richiudibile deve
 bastare toccarla per aprirla [...] in tutte»*): lo fa `static/js/pieghe.js` per ogni `<details>`, margine compreso. Una piega

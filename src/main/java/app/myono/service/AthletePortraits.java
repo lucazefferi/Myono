@@ -24,11 +24,11 @@ final class AthletePortraits {
     /**
      * @param zones the whole percents of the five zones, lightest first, which add up to 100
      */
-    static Portrait ofZones(List<Integer> zones, long hours) {
+    static Portrait ofZones(List<Integer> zones) {
         int easy = zones.get(0) + zones.get(1);
         int middle = zones.get(2);
         int hard = zones.get(3) + zones.get(4);
-        YearRecap.Effort effort = new YearRecap.Effort(hours, hard, zones);
+        YearRecap.Effort effort = new YearRecap.Effort(hard, zones);
         if (zones.get(4) >= 25) {
             return told(Kind.FEARLESS, 5, 5, effort);
         }

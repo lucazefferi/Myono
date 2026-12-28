@@ -62,6 +62,31 @@ test('two fingers keep what is between them, and do not go past the largest', ()
   assert.equal(recap.posed(from, { x: 0, y: 0, apart: 10 }, { x: 0, y: 0, apart: 900 }).s, 4);
 });
 
+test('one finger moves the photograph and leaves it as large as it is', () => {
+  const now = recap.posed({ s: 1.5, x: -100, y: 40 }, { x: 500, y: 800, apart: 1 }, { x: 460, y: 830, apart: 1 });
+  assert.deepEqual(now, { s: 1.5, x: -140, y: 70 });
+});
+
+test('who is cut out stands with the head over the figures, in the middle, and reaches the foot', () => {
+  for (const [w, h] of [[1440, 1920], [1920, 1080], [1080, 1920]]) {
+    for (const who of [{ top: 0.05, middle: 0.5 }, { top: 0.3, middle: 0.3 }, { top: 0.5, middle: 0.6 }]) {
+      const box = recap.photoBox(w, h, recap.standing(w, h, who, 400), 400);
+      const head = box.y + who.top * box.h;
+      assert.ok(head > 400 && head < 640, `${w}x${h}, ${who.top}: the head is at ${head}`);
+      assert.ok(box.y + box.h >= recap.H - 0.001);
+    }
+  }
+});
+
+test('the head is the first line with enough of a person, and its middle is not the one of the arms', () => {
+  const mask = new Uint8ClampedArray(100 * 200);
+  mask[3 * 100 + 90] = 255;
+  for (let y = 40; y < 80; y++) mask.fill(255, y * 100 + 20, y * 100 + 40);
+  for (let y = 80; y < 200; y++) mask.fill(255, y * 100, y * 100 + 100);
+  assert.deepEqual(recap.headOf(mask, 100, 200), { top: 0.2, middle: 0.3 });
+  assert.equal(recap.headOf(new Uint8ClampedArray(100), 10, 10), null);
+});
+
 test('a photograph full of light gets as dark as ours, and a dark one is not made darker', () => {
   const counts = (from, to) => Array.from({ length: 256 }, (_, grey) => (grey >= from && grey <= to ? 10 : 0));
   const snow = counts(0, 255).map((n, grey) => (grey > 200 ? 200 : n));

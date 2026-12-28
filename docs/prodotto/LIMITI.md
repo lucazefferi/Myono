@@ -354,7 +354,7 @@ codice e ogni `server.tomcat.*`, e va rossa quando uno nasce senza la sua riga q
 | Attesa di una decodifica | poi la foto non si legge, «Myono sta leggendo altre foto», e si rimanda | `ImageShrink.DECODER_WAIT_MS = 2_000` | 2.000 ms |
 | Ricerche intere della settimana insieme | «Ripianifica la settimana», la chat, il mattino; la settimana patologica costa circa mezzo secondo di CPU, e una richiesta ne fa fino a tre | `WeekRearranger.SEARCHES_AT_ONCE = 1` | 1 |
 | Attesa del turno di una ricerca | poi la ricerca si fa corta, non si rifiuta | `WeekRearranger.SEARCH_WAIT_MS = 1_000` | 1.000 ms |
-| Letture del battito di un anno insieme | «Il tuo 2026» (27/12), da 1 a 3 secondi l'una e tenuta in memoria 15 minuti; le altre aspettano il turno senza tenere una connessione, così le altre pagine ne trovano sempre | `YearRecapService.HEART_READS_AT_ONCE = 2` | 2 |
+| Letture del battito di un anno insieme | «Il tuo 2026» (27/12), da 1 a 3 secondi l'una e tenuta in memoria 15 minuti, o fino al prossimo dato dell'atleta; le altre aspettano il turno senza tenere una connessione, così le altre pagine ne trovano sempre | `YearRecapService.HEART_READS_AT_ONCE = 2` | 2 |
 | Nodi di una ricerca, intera e corta | la corta circa 60 ms di CPU contro 500-630 | `WeekRearranger.MOST_NODES = 2_000_000`, `WeekRearranger.SHORT_NODES = 20_000` | 2.000.000 / 20.000 |
 | Una richiesta multipart | sopra le quattro foto da 10 MiB di `PhotoLimits` | `spring.servlet.multipart.max-request-size = 48MB` | 48 MB |
 | Un file in un multipart | sopra i 10 MiB di una foto | `spring.servlet.multipart.max-file-size = 25MB` | 25 MB |

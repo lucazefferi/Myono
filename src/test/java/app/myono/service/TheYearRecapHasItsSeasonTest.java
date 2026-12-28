@@ -48,6 +48,11 @@ class TheYearRecapHasItsSeasonTest {
         YearRecapService yearRecapService() {
             return service();
         }
+
+        @Bean
+        DashboardService dashboardService() {
+            return mock(DashboardService.class);
+        }
     }
 
     private static YearRecapService service() {
@@ -102,7 +107,7 @@ class TheYearRecapHasItsSeasonTest {
     }
 
     @Test
-    @DisplayName("la Home lo chiede una volta sola per atleta, e di nuovo quando i suoi allenamenti cambiano")
+    @DisplayName("la Home lo chiede una volta sola per atleta, e di nuovo quando i suoi numeri cambiano: un allenamento, una gara")
     void theAnswerIsKeptUntilTheWorkoutsChange() {
         when(YEAR.workoutsUpTo(any(), any(), any(), anyInt())).thenReturn(10);
         try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext(Recaps.class)) {
@@ -113,7 +118,7 @@ class TheYearRecapHasItsSeasonTest {
             verify(YEAR, times(1)).workoutsUpTo(eq(ATHLETE), any(), any(), anyInt());
 
             when(YEAR.workoutsUpTo(any(), any(), any(), anyInt())).thenReturn(0);
-            recaps.forget(ATHLETE);
+            context.getBean(DashboardService.class).invalidate(ATHLETE);
 
             assertThat(recaps.enough(ATHLETE, 2026, ROME)).as("dopo «Ricomincia da zero»").isFalse();
             assertThat(recaps.enough(ANOTHER, 2026, ROME)).as("l'altro atleta resta in memoria").isTrue();

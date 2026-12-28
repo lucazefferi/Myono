@@ -110,6 +110,11 @@
 /* The number told with something everybody has seen. */
 .yr-body > .yr-like { margin-top: 8px; font-size: var(--yr-text); line-height: 1.45; color: var(--ink); text-wrap: balance; }
 .yr-body > .yr-like + .yr-lede { margin-top: 0; }
+/* The kilos in elephants (28/12, Luca: «metti gli elefanti più grandi»). */
+.yr-body > .yr-elephants { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: center; column-gap: 16px; margin-top: 16px; font-size: var(--yr-text); line-height: 1.2; }
+.yr-elephants .ico { display: block; grid-row: 1 / 3; width: 72px; height: 72px; color: var(--accent-text); }
+.yr-elephants > b { align-self: end; font-size: var(--yr-second); font-weight: 500; letter-spacing: -.5px; line-height: 1.1; color: var(--accent-text); }
+.yr-elephants > span { align-self: start; }
 .yr-body > .yr-note { margin-top: 24px; font-size: var(--yr-text); line-height: 1.45; color: var(--ink-2); text-wrap: balance; }
 .yr-note b { color: var(--ink); }
 .yr-body > .yr-hint { margin-top: 8px; font-size: var(--yr-label); color: var(--mut); }
@@ -196,7 +201,6 @@
 .yr-zone-share { font-size: var(--yr-text); line-height: 1.2; font-variant-numeric: tabular-nums; }
 .yr-zone-name { font-size: var(--yr-label); line-height: 1.25; color: var(--ink-2); }
 .yr-zone-name > span:first-child { display: block; color: var(--ink); }
-.yr-body > .yr-note.is-small { margin-top: 16px; font-size: var(--yr-label); }
 
 /* The kind has a line of its own, or «senza» and «freni» part. */
 .yr-kind { display: block; }
@@ -241,18 +245,25 @@
 .yr-commands > .btn { min-height: 48px; margin: 0; }
 .yr-share .ico { display: block; width: 20px; height: 20px; }
 .yr:not(.is-live) .yr-share { display: none; }
+/* With the athlete's photograph, the bin that puts ours back stands beside the button that replaced it. */
+.is-own > .yr-commands { grid-template-columns: minmax(0, 1fr) 48px; }
+.is-own > .yr-commands > [data-yr-share] { grid-column: 1 / -1; }
+.yr-commands > .yr-drop { padding: 0; }
 /* On a short phone the zones are lower, and the two commands side by side, the long one on two lines. */
 @media (max-height: 700px) {
   .yr-column { height: 64px; }
   .yr-body > .yr-zones { margin-top: 16px; }
   .yr-zone { gap: 4px; }
-  .yr-body > .yr-note.is-small { margin-top: 8px; }
   .yr-commands { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
-  .yr-commands > .btn { padding-inline: 8px; }
+  .is-own > .yr-commands { grid-template-columns: auto minmax(0, 1fr) 48px; }
+  .is-own > .yr-commands > [data-yr-share] { grid-column: auto; }
+  .yr-commands > .btn:not(.yr-drop) { padding-inline: 8px; }
   .yr-commands > .btn[data-yr-pick] { font-size: 14px; line-height: 1.2; }
+  .is-own > .yr-commands > .btn[data-yr-pick] { padding-inline: 4px; font-size: 13px; }
+  .is-own > .yr-commands > [data-yr-pick] > .ico { display: none; }
 }
 
-/* The athlete's photograph: two fingers are its own, so the browser does not enlarge the page. Any photograph can be behind the
+/* The athlete's photograph: the fingers on it are its own, so the browser does not enlarge the page. Any photograph can be behind the
    words, so the dark under them is a little deeper. */
 .yr.has-own { touch-action: pan-y; }
 .is-own .yr-year { isolation: isolate; }

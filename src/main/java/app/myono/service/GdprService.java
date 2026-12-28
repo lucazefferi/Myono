@@ -30,7 +30,6 @@ public class GdprService {
     private final DashboardService dashboard;
     private final TelemetryQueryService charts;
     private final SixMonths sixMonths;
-    private final YearRecapService yearRecap;
     private final FitFileStorage storage;
     private final PasswordEncoder passwordEncoder;
     private final TransactionTemplate inOneTransaction;
@@ -41,7 +40,6 @@ public class GdprService {
             DashboardService dashboard,
             TelemetryQueryService charts,
             SixMonths sixMonths,
-            YearRecapService yearRecap,
             FitFileStorage storage,
             PasswordEncoder passwordEncoder,
             PlatformTransactionManager transactions) {
@@ -50,7 +48,6 @@ public class GdprService {
         this.dashboard = dashboard;
         this.charts = charts;
         this.sixMonths = sixMonths;
-        this.yearRecap = yearRecap;
         this.storage = storage;
         this.passwordEncoder = passwordEncoder;
         this.inOneTransaction = new TransactionTemplate(transactions);
@@ -216,6 +213,5 @@ public class GdprService {
         charts.forget(userId);
         dashboard.invalidate(userId);
         sixMonths.forget(userId);
-        yearRecap.forget(userId);
     }
 }

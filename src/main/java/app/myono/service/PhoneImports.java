@@ -50,12 +50,11 @@ public class PhoneImports {
     private final FitFileStorage files;
     private final DashboardService dashboard;
     private final SixMonths sixMonths;
-    private final YearRecapService yearRecap;
 
     public PhoneImports(HealthConsentRepository consents, ImportJobRepository jobs, AccountResetRepository gates,
             ActivityService activities, HealthStepsService steps, HealthSleepService sleep, HealthHeartService heart,
             TrashRepository trash, TelemetryIntake series, FitFileStorage files,
-            DashboardService dashboard, SixMonths sixMonths, YearRecapService yearRecap) {
+            DashboardService dashboard, SixMonths sixMonths) {
         this.consents = consents;
         this.jobs = jobs;
         this.gates = gates;
@@ -68,7 +67,6 @@ public class PhoneImports {
         this.files = files;
         this.dashboard = dashboard;
         this.sixMonths = sixMonths;
-        this.yearRecap = yearRecap;
     }
 
     /**
@@ -97,7 +95,6 @@ public class PhoneImports {
         AfterCommit.run(() -> {
             dashboard.invalidate(userId);
             sixMonths.forget(userId);
-            yearRecap.forget(userId);
             forgetTheFiles(userId);
         });
     }

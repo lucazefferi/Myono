@@ -122,10 +122,10 @@ class HealthConsentAndCeilingTest {
         var heart = mock(HealthHeartService.class);
         var series = mock(TelemetryIntake.class);
 
-        YearRecapService yearRecap = mock(YearRecapService.class);
+        DashboardService dashboard = mock(DashboardService.class);
         new PhoneImports(consents, jobs, mock(app.myono.repository.AccountResetRepository.class), activities, steps, sleep,
                 heart, mock(app.myono.repository.TrashRepository.class), series, mock(FitFileStorage.class),
-                mock(DashboardService.class), mock(SixMonths.class), yearRecap).eraseAll(USER);
+                dashboard, mock(SixMonths.class)).eraseAll(USER);
 
         var order = org.mockito.Mockito.inOrder(consents, jobs, series, activities, steps, sleep, heart);
         order.verify(consents).revokeAll(USER);
@@ -135,7 +135,7 @@ class HealthConsentAndCeilingTest {
         order.verify(steps).delete(USER);
         order.verify(sleep).delete(USER);
         order.verify(heart).forget(USER);
-        org.mockito.Mockito.verify(yearRecap).forget(USER);
+        org.mockito.Mockito.verify(dashboard).invalidate(USER);
     }
 
     @Test
