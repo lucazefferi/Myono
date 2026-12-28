@@ -24,6 +24,16 @@
   var BOTTOM = 1720;
   /** The photograph has at least this much to itself, under the logo or under what stands there. */
   var AIR = 64;
+  /** The year of a poster: how far from the edges its figures go, and where their feet stand on the picture. */
+  var YEAR = { side: 64, foot: 692, words: 80 };
+  /** A poster has one line at its foot, and it stands a little lower to leave the photograph alone. */
+  var LOW = 1768;
+  /** Where the athlete's own photograph starts on a poster: under the first half of the figures, so that a face is under them. */
+  var UNDER_THE_YEAR = 400;
+  var FADE = 240;
+  /** How many times larger than its place it can be made, and the longest side it is kept at. */
+  var LARGEST = 4;
+  var KEPT = 1920;
   /** The story is drawn once it has been looked at for a moment: who runs through them does not wait for eight pictures. */
   var LOOKED_AT = 350;
 
@@ -39,11 +49,12 @@
    * Where a story of this size goes on the picture: on the margins, its body down to the last free line and what it has on top
    * under the logo, both smaller if together they are too tall.
    */
-  function placeFor(width, bodyHeight, topHeight) {
+  function placeFor(width, bodyHeight, topHeight, foot) {
+    var bottom = foot || BOTTOM;
     var under = TOP + LOGO_W * LOGO_RATIO + AIR;
-    var room = BOTTOM - under - (topHeight ? AIR : 0);
+    var room = bottom - under - (topHeight ? AIR : 0);
     var scale = Math.min((W - 2 * MARGIN) / width, room / (bodyHeight + topHeight));
-    return { scale: scale, x: MARGIN, body: BOTTOM - bodyHeight * scale, top: under };
+    return { scale: scale, x: MARGIN, body: bottom - bodyHeight * scale, top: under };
   }
 
   /**
@@ -65,8 +76,58 @@
     return parts ? "rgba(" + parts[1].split(",").slice(0, 3).join(",") + ", " + alpha + ")" : colour;
   }
 
+  function between(low, value, high) {
+    return Math.max(low, Math.min(high, value));
+  }
+
+  /**
+   * Where a photograph of this size goes: over the whole picture from {@code start} down, whatever the finger asks for. Without
+   * a pose it stands in the middle, from its own top.
+   */
+  function photoBox(width, height, pose, start) {
+    var fill = Math.max(W / width, (H - start) / height);
+    var s = between(1, pose ? pose.s : 1, LARGEST);
+    var w = width * fill * s;
+    var h = height * fill * s;
+    return {
+      s: s, w: w, h: h,
+      x: between(W - w, pose ? pose.x : (W - w) / 2, 0),
+      y: between(H - h, pose ? pose.y : start, start)
+    };
+  }
+
+  /** The pose after two fingers: what was under the middle of them stays under it, larger or smaller. */
+  function posed(from, fingers, now) {
+    var s = between(1, from.s * now.apart / fingers.apart, LARGEST);
+    var by = s / from.s;
+    return { s: s, x: now.x - (fingers.x - from.x) * by, y: now.y - (fingers.y - from.y) * by };
+  }
+
+  /**
+   * The light of any photograph brought to the one of ours, from how many pixels it has of each of the 256 greys: a snowfield
+   * gets darker, or the white words on it are not read.
+   */
+  function toneOf(counts) {
+    var all = counts.reduce(function (sum, n) { return sum + n; }, 0);
+    function greyAt(share) {
+      var seen = 0;
+      for (var grey = 0; grey < 256; grey++) {
+        seen += counts[grey];
+        if (seen >= all * share) {
+          return grey;
+        }
+      }
+      return 255;
+    }
+    var dark = greyAt(0.02);
+    var span = Math.max(48, greyAt(0.98) - dark);
+    var middle = between(0.02, (greyAt(0.5) - dark) / span, 0.98);
+    var bend = between(1, Math.log(0.36) / Math.log(middle), 4);
+    return counts.map(function (n, grey) { return Math.round(Math.pow(between(0, (grey - dark) / span, 1), bend) * 219); });
+  }
+
   if (typeof module === "object" && module.exports) {
-    module.exports = { swipe: swipe, placeFor: placeFor, plain: plain, through: through, W: W, MARGIN: MARGIN, TOP: TOP, BOTTOM: BOTTOM };
+    module.exports = { swipe: swipe, placeFor: placeFor, plain: plain, through: through, photoBox: photoBox, posed: posed, toneOf: toneOf, W: W, H: H, MARGIN: MARGIN, TOP: TOP, BOTTOM: BOTTOM };
     return;
   }
 
@@ -83,6 +144,8 @@
   var next = root.querySelector("[data-yr-next]");
   var at = 0;
   var looking = 0;
+  var field = root.querySelector("[data-yr-photo-field]");
+  var tip = root.querySelector("[data-yr-tip]");
 
   /** The stories out of sight are inert: they are still in the page, and a screen reader or the Tab key would walk into them. */
   function show(index) {
@@ -102,6 +165,14 @@
       next.hidden = at === stories.length - 1;
     }
     wakeThePhoto(at + 1);
+    if (tip) {
+      tip.hidden = true;
+    }
+    drawSoon();
+  }
+
+  /** The picture of the story in view, once nothing has changed for a moment. */
+  function drawSoon() {
     clearTimeout(looking);
     looking = setTimeout(function () {
       if (window.myonoImmagine) {
@@ -112,9 +183,8 @@
 
   /** The photograph of the story to come is asked for before it is seen, or the page would turn on an empty ground. */
   function wakeThePhoto(index) {
-    var photo = stories[index] && stories[index].querySelector(".yr-photo");
-    if (photo) {
-      photo.loading = "eager";
+    if (stories[index]) {
+      stories[index].querySelectorAll(".yr-photo, .yr-ahead").forEach(function (photo) { photo.loading = "eager"; });
     }
   }
 
@@ -343,28 +413,63 @@
     c.fillRect(0, from, W, to - from);
   }
 
-  /** The photograph as .yr-scene has it, dark at the top for the logo, under the words, and behind what stands on top. */
-  function drawScene(c, photo, colours, body, top) {
-    if (photo) {
-      c.globalAlpha = 0.9;
-      c.drawImage(photo, 0, 0, W, H);
-      var tint = c.createLinearGradient(0, 0, W, 0);
-      tint.addColorStop(0, colours.detail);
-      tint.addColorStop(1, colours.accent);
-      c.globalAlpha = 0.5;
-      c.globalCompositeOperation = "color";
-      c.fillStyle = tint;
-      c.fillRect(0, 0, W, H);
-      c.globalCompositeOperation = "source-over";
-      c.globalAlpha = 1;
+  /** What the photograph is lit with, over everything it has on: the detail from the left, the accent from the right. */
+  function tint(c, colours) {
+    var light = c.createLinearGradient(0, 0, W, 0);
+    light.addColorStop(0, colours.detail);
+    light.addColorStop(1, colours.accent);
+    c.globalAlpha = 0.62;
+    c.globalCompositeOperation = "color";
+    c.fillStyle = light;
+    c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = "source-over";
+    c.globalAlpha = 1;
+  }
+
+  /** «Il mio 2026», the figures as wide as the picture whatever the year is. */
+  function drawYear(c, year, colours) {
+    var figures = year.querySelector("b").textContent;
+    c.fillStyle = colours.ink;
+    if ("letterSpacing" in c) {
+      c.letterSpacing = "-24px";
     }
+    c.font = "500 400px " + colours.face;
+    var size = 400 * (W - 2 * YEAR.side) / c.measureText(figures).width;
+    c.font = "500 " + size + "px " + colours.face;
+    c.fillText(figures, YEAR.side - 16, YEAR.foot);
+    if ("letterSpacing" in c) {
+      c.letterSpacing = "0px";
+    }
+    c.font = "500 " + YEAR.words + "px " + colours.face;
+    c.fillText(year.querySelector("span").textContent, MARGIN, YEAR.foot - size * 0.7 - 28);
+  }
+
+  /** The photograph as .yr-scene has it, dark at the top for the logo, under the words, and behind what stands on top. */
+  function drawScene(c, scene, colours, body, top) {
+    if (scene.photo) {
+      c.globalCompositeOperation = "screen";
+      c.drawImage(scene.photo, 0, 0, W, H);
+      c.globalCompositeOperation = "source-over";
+    }
+    if (scene.year && scene.own) {
+      shade(c, 200, YEAR.foot + 90, [[0, through(colours.ground, 0)], [0.4, through(colours.ground, 0.4)], [0.7, through(colours.ground, 0.4)],
+        [1, through(colours.ground, 0)]]);
+    }
+    if (scene.year) {
+      drawYear(c, scene.year, colours);
+    }
+    if (scene.ahead) {
+      c.drawImage(scene.ahead, 0, 0, W, H);
+    }
+    tint(c, colours);
     var ground = colours.ground;
-    shade(c, 0, 400, [[0, through(ground, 0.8)], [1, through(ground, 0)]]);
+    shade(c, 0, 280, [[0, through(ground, 0.8)], [1, through(ground, 0)]]);
     if (top) {
       shade(c, top.y - 130, top.y + top.h + 130, [[0, through(ground, 0)], [0.25, through(ground, 0.64)],
         [0.75, through(ground, 0.64)], [1, through(ground, 0)]]);
     }
-    shade(c, body - 340, H, [[0, through(ground, 0)], [360 / (H - body + 340), through(ground, 0.72)], [0.75, through(ground, 0.92)], [1, ground]]);
+    var over = scene.year ? 150 : 340;
+    shade(c, body - over, H, [[0, through(ground, 0)], [(over + 20) / (H - body + over), through(ground, 0.72)], [0.75, through(ground, 0.92)], [1, ground]]);
   }
 
   function drawWord(c, word, place, colours) {
@@ -395,22 +500,24 @@
   }
 
   /** The ground is painted first and all over: a JPEG has no transparency, and what is left empty comes out black. */
-  function draw(logo, photo, body, top, colours) {
+  function draw(logo, scene, body, top, colours) {
     var canvas = document.createElement("canvas");
     canvas.width = W;
     canvas.height = H;
     var c = canvas.getContext("2d");
     c.fillStyle = colours.ground;
     c.fillRect(0, 0, W, H);
-    var place = placeFor(body.w, body.h, top ? top.h : 0);
-    drawScene(c, photo, colours, place.body, top && { y: place.top, h: top.h * place.scale });
+    var place = placeFor(body.w, body.h, top ? top.h : 0, scene.year && LOW);
+    drawScene(c, scene, colours, place.body, top && { y: place.top, h: top.h * place.scale });
     c.drawImage(logo, MARGIN, TOP, LOGO_W, LOGO_W * LOGO_RATIO);
 
-    c.font = "500 40px " + colours.face;
-    c.fillStyle = colours.ink;
-    c.textAlign = "right";
-    c.fillText(root.dataset.yrTitle || "", W - MARGIN, TOP + LOGO_W * LOGO_RATIO / 2 + 14);
-    c.textAlign = "left";
+    if (!scene.year) {
+      c.font = "500 40px " + colours.face;
+      c.fillStyle = colours.ink;
+      c.textAlign = "right";
+      c.fillText(root.dataset.yrTitle || "", W - MARGIN, TOP + LOGO_W * LOGO_RATIO / 2 + 14);
+      c.textAlign = "left";
+    }
 
     if (top) {
       drawPart(c, top, { x: place.x, y: place.top, scale: place.scale }, colours);
@@ -420,13 +527,22 @@
   }
 
   /** The photograph once it is there; a story without it is still worth sharing. */
-  function photoOf(story) {
-    var photo = story.querySelector(".yr-photo");
+  function ready(photo) {
     if (!photo) {
       return Promise.resolve(null);
     }
+    if (!photo.decode) {
+      return Promise.resolve(photo);
+    }
     photo.loading = "eager";
     return photo.decode().then(function () { return photo; }, function () { return null; });
+  }
+
+  /** What a story has behind its words: the photograph, and on a poster the year and who stands in front of it. */
+  function sceneOf(story) {
+    return Promise.all([ready(story.querySelector(".yr-photo:not([hidden])")), ready(story.querySelector(".yr-ahead:not([hidden])"))]).then(function (photos) {
+      return { photo: photos[0], ahead: photos[1], year: story.querySelector(".yr-year"), own: story.classList.contains("is-own") };
+    });
   }
 
   /** The part with its drawings ready. */
@@ -436,7 +552,7 @@
 
   function makePicture(index) {
     var story = stories[index];
-    return Promise.all([logoReady(), lettersReady(), photoOf(story)]).then(function (ready) {
+    return Promise.all([logoReady(), lettersReady(), sceneOf(story)]).then(function (whatItNeeds) {
       var parts = [".yr-body", ".yr-top"].map(function (name) {
         var part = story.querySelector(name);
         return part && measured(part);
@@ -446,14 +562,14 @@
       }
       return Promise.all(parts.map(drawn)).then(function (whole) {
         return new Promise(function (resolve, reject) {
-          draw(ready[0], ready[2], whole[0], whole[1], palette()).toBlob(function (blob) {
+          draw(whatItNeeds[0], whatItNeeds[2], whole[0], whole[1], palette()).toBlob(function (blob) {
             if (blob) {
               var name = (root.dataset.yrFile || "myono.jpg").replace(".jpg", "-" + (index + 1) + ".jpg");
               resolve(new File([blob], name, { type: "image/jpeg" }));
             } else {
               reject(new Error("no picture"));
             }
-          }, "image/jpeg", 0.92);
+          }, "image/jpeg", 0.95);
         });
       });
     });
@@ -467,8 +583,13 @@
    */
   function picture(index) {
     if (!made[index]) {
-      made[index] = makePicture(index);
-      made[index].catch(function () { made[index] = null; });
+      var mine = makePicture(index);
+      made[index] = mine;
+      mine.catch(function () {
+        if (made[index] === mine) {
+          made[index] = null;
+        }
+      });
     }
     return made[index];
   }
@@ -499,8 +620,172 @@
     });
   }
 
+  /* ---- the athlete's own photograph ---- */
+
+  /** One per story: the photograph in grey, and where it stands. It never leaves the phone, and goes with the page. */
+  var own = [];
+  var pickedFor = 0;
+  var hold = null;
+
+  /** Read as a data: address, the only one the page may load an image from (see story.js). */
+  function readPhoto(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.addEventListener("load", function () { resolve(reader.result); });
+      reader.addEventListener("error", reject);
+      reader.readAsDataURL(file);
+    }).then(loaded);
+  }
+
+  /** The photograph in grey and with our light: the colours are the ones every story is lit with. */
+  function greyed(image) {
+    var by = Math.min(1, KEPT / Math.max(image.naturalWidth, image.naturalHeight));
+    var canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * by));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * by));
+    var c = canvas.getContext("2d");
+    c.fillStyle = "#fff";
+    c.fillRect(0, 0, canvas.width, canvas.height);
+    c.drawImage(image, 0, 0, canvas.width, canvas.height);
+    var pixels = c.getImageData(0, 0, canvas.width, canvas.height);
+    var data = pixels.data;
+    var counts = new Array(256).fill(0);
+    var i;
+    for (i = 0; i < data.length; i += 4) {
+      data[i] = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+      counts[data[i]]++;
+    }
+    var tone = toneOf(counts);
+    for (i = 0; i < data.length; i += 4) {
+      data[i] = data[i + 1] = data[i + 2] = tone[data[i]];
+    }
+    c.putImageData(pixels, 0, 0);
+    return canvas;
+  }
+
+  /** The photograph in its place on the canvas of the story; from a poster's year it comes out of the light of the others. */
+  function paintOwn(index) {
+    var mine = own[index];
+    var canvas = stories[index].querySelector("[data-yr-own]");
+    var c = canvas.getContext("2d");
+    mine.pose = photoBox(mine.image.width, mine.image.height, mine.pose, mine.start);
+    c.clearRect(0, 0, W, H);
+    c.drawImage(mine.image, mine.pose.x, mine.pose.y, mine.pose.w, mine.pose.h);
+    if (mine.pose.y > 0) {
+      c.globalCompositeOperation = "destination-out";
+      var fade = c.createLinearGradient(0, mine.pose.y, 0, mine.pose.y + FADE);
+      fade.addColorStop(0, "#000");
+      fade.addColorStop(1, "rgba(0, 0, 0, 0)");
+      c.fillStyle = fade;
+      c.fillRect(0, mine.pose.y, W, FADE);
+    }
+    c.globalCompositeOperation = "destination-over";
+    var light = c.createRadialGradient(W / 2, 900, 0, W / 2, 900, 900);
+    light.addColorStop(0, "#4a4a4a");
+    light.addColorStop(1, "#0a0a0a");
+    c.fillStyle = light;
+    c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = "source-over";
+  }
+
+  function putOwn(index, image) {
+    var story = stories[index];
+    own[index] = { image: greyed(image), pose: null, start: story.querySelector(".yr-year") ? UNDER_THE_YEAR : 0 };
+    paintOwn(index);
+    story.querySelectorAll(".yr-scene > img").forEach(function (photo) { photo.hidden = true; });
+    story.querySelector("[data-yr-own]").hidden = false;
+    story.classList.add("is-own");
+    made[index] = null;
+    if (index === at) {
+      tip.hidden = false;
+      drawSoon();
+    }
+  }
+
+  /** The two fingers in the pixels of the picture: the scene covers the screen from its top, its sides may be out of it. */
+  function fingersOf(touches) {
+    var scene = stories[at].querySelector(".yr-scene").getBoundingClientRect();
+    var shown = Math.max(scene.width / W, scene.height / H);
+    var left = scene.left + (scene.width - W * shown) / 2;
+    var a = touches[0];
+    var b = touches[1];
+    return {
+      x: ((a.clientX + b.clientX) / 2 - left) / shown,
+      y: ((a.clientY + b.clientY) / 2 - scene.top) / shown,
+      apart: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY))
+    };
+  }
+
+  /** One finger turns the stories, photograph or not: two are the photograph's. */
+  function moveOwn(event) {
+    if (!own[at] || event.touches.length !== 2) {
+      hold = null;
+      return;
+    }
+    event.preventDefault();
+    var fingers = fingersOf(event.touches);
+    if (!hold) {
+      hold = { fingers: fingers, pose: own[at].pose };
+      tip.hidden = true;
+      return;
+    }
+    own[at].pose = posed(hold.pose, hold.fingers, fingers);
+    if (!hold.waiting) {
+      hold.waiting = true;
+      var index = at;
+      requestAnimationFrame(function () {
+        paintOwn(index);
+        made[index] = null;
+        if (hold) {
+          hold.waiting = false;
+        }
+        drawSoon();
+      });
+    }
+  }
+
+  function photographs() {
+    var asked = null;
+    var listening = false;
+    root.querySelectorAll("[data-yr-pick]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        asked = button;
+        pickedFor = at;
+        field.click();
+      });
+    });
+    field.addEventListener("change", function () {
+      var file = field.files[0];
+      var index = pickedFor;
+      var button = asked;
+      if (!file) {
+        return;
+      }
+      readPhoto(file).then(function (image) {
+        putOwn(index, image);
+        if (!listening) {
+          listening = true;
+          root.classList.add("has-own");
+          root.addEventListener("touchmove", moveOwn, { passive: false });
+          root.addEventListener("touchend", function () { hold = null; }, { passive: true });
+        }
+      }).catch(function () { refused(button); });
+      field.value = "";
+    });
+  }
+
+  /** A photograph this phone cannot read: the button says so for a moment. */
+  function refused(button) {
+    var words = button.querySelector("span:last-child");
+    var before = button.dataset.yrWords || words.textContent;
+    button.dataset.yrWords = before;
+    words.textContent = button.dataset.yrFailed;
+    setTimeout(function () { words.textContent = before; }, 3000);
+  }
+
   if (stories.length) {
     listen();
+    photographs();
     shareTheStories();
     root.classList.add("is-live");
     show(0);

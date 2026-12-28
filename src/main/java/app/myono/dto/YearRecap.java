@@ -5,6 +5,8 @@ import java.time.Year;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 /**
  * «Il tuo 2026»: the year of one athlete, as the stories of {@code recap/year} tell it (27/12).
@@ -19,9 +21,18 @@ import java.util.List;
  * @param longest the longest outing, or null without kilometres
  * @param gym null without a gym workout
  * @param heart null without enough workouts with a heart series
+ * @param fitness null when no run of the year says it
  */
 public record YearRecap(int year, int daysElapsed, List<Month> months, List<Discipline> disciplines, List<Distance> distances,
-        Longest longest, Gym gym, Heart heart, Records records) {
+        Longest longest, Gym gym, Heart heart, Records records, Totals totals, Fitness fitness) {
+
+    private static final double MARATHON_METRES = 42_195;
+
+    /** The minutes a week the World Health Organization asks an adult for: 31% of the world's adults do not reach them (2022). */
+    private static final int MINUTES_THE_WORLD_IS_ASKED = 150;
+
+    /** Under two a row of weeks is not a row. */
+    private static final int A_ROW = 2;
 
     /** A month: the days with at least one workout, and the workouts. */
     public record Month(int month, int days, int workouts) {
@@ -68,6 +79,14 @@ public record YearRecap(int year, int daysElapsed, List<Month> months, List<Disc
      * @param muscles null when no set can be placed on a muscle
      */
     public record Gym(int sessions, int sessionsWithSets, long kilos, int sets, Integer averageMinutes, MuscleMap muscles) {
+
+        /** An adult male African elephant, about six tonnes. */
+        private static final long ELEPHANT_KILOS = 6000;
+
+        /** How many whole elephants were lifted; zero under the first. */
+        public long elephants() {
+            return kilos / ELEPHANT_KILOS;
+        }
     }
 
     /**
@@ -83,6 +102,12 @@ public record YearRecap(int year, int daysElapsed, List<Month> months, List<Disc
             zones = List.copyOf(zones);
             resting = List.copyOf(resting);
         }
+
+        /** How high the column of a zone stands, out of {@code full}: the zone with most time takes it all, and a short one is still seen. */
+        public long column(HeartRateZone zone, int full) {
+            double most = zones.stream().mapToDouble(HeartRateZone::percentage).max().orElse(0);
+            return zone.percentage() < 0.5 ? 0 : Math.max(4, Math.round(zone.percentage() * full / most));
+        }
     }
 
     /** The records beaten in the year: how many, and the ones shown. */
@@ -91,6 +116,41 @@ public record YearRecap(int year, int daysElapsed, List<Month> months, List<Disc
         public Records {
             shown = List.copyOf(shown);
         }
+    }
+
+    /**
+     * The figures of the cover.
+     *
+     * @param weeksInARow the longest row of weeks with at least one workout each
+     * @param races the races done, not the ones only marked
+     * @param sports how many sports have a workout
+     * @param weeklyMinutes the time of training a week, over all the year told
+     */
+    public record Totals(int weeksInARow, int races, int sports, int weeklyMinutes) {
+
+        public boolean row() {
+            return weeksInARow >= A_ROW;
+        }
+    }
+
+    /**
+     * The aerobic fitness, from the run of the year which is worth most.
+     *
+     * @param years the age whose middle person has the same fitness
+     * @param younger how many years that is under the athlete's own; zero or more
+     * @param betterThan the share of people of their sex and age with less, 50 to 90
+     */
+    public record Fitness(int years, int younger, int betterThan, boolean woman, double metres, int seconds) {
+
+        /** «Top 12%», from three quarters up; under it the share is said the other way. */
+        public boolean top() {
+            return betterThan >= 75;
+        }
+    }
+
+    /** Whether the athlete trains as long as an adult is asked to: then they are over the share of the world which does not. */
+    public boolean overTheWorld() {
+        return totals.weeklyMinutes() >= MINUTES_THE_WORLD_IS_ASKED;
     }
 
     public YearRecap {
@@ -119,10 +179,37 @@ public record YearRecap(int year, int daysElapsed, List<Month> months, List<Disc
         return distances.stream().mapToDouble(Distance::metres).sum();
     }
 
+    /** How many whole marathons the kilometres make; zero under the first. */
+    public long marathons() {
+        return (long) (metres() / MARATHON_METRES);
+    }
+
     /** The month with most active days; on a tie the one with more workouts, then the earlier. */
     public Month bestMonth() {
         return months.stream().max(Comparator.comparingInt(Month::days).thenComparingInt(Month::workouts)
                 .thenComparing(Comparator.comparingInt(Month::month).reversed())).orElseThrow();
+    }
+
+    /**
+     * The photograph of each story, a name of {@code /img/anno/atleta-*.webp}. The two posters are the athlete's own year: the
+     * last one, which people share, is the discipline trained most, and the cover is the next one with another photograph. A
+     * swimmer who sees a runner, or a runner who sees a barbell, has somebody else's year in their hands (28/12).
+     */
+    public Map<String, String> photos() {
+        List<String> own = disciplines.stream().map(Discipline::sport).filter(Objects::nonNull).map(YearRecap::photoOf)
+                .distinct().toList();
+        String last = own.isEmpty() ? "corsa" : own.getFirst();
+        boolean swum = !distances.isEmpty() && "SWIMMING".equals(distances.getFirst().sport());
+        return Map.of("intro", own.size() > 1 ? own.get(1) : last, "days", "scarpa", "distance", swum ? "vasca" : "vivo",
+                "gym", "squat", "heart", "trail", "records", "front", "rank", "presa", "fitness", "busto", "end", last);
+    }
+
+    private static String photoOf(String sport) {
+        return switch (sport) {
+            case "STRENGTH", "CROSSFIT", "HYROX", "TRAINING" -> "stacco";
+            case "SWIMMING" -> "nuoto";
+            default -> "corsa";
+        };
     }
 
     /** The stories to draw, in order: the page, its «1 di N» and the script all count this list. */
@@ -139,6 +226,12 @@ public record YearRecap(int year, int daysElapsed, List<Month> months, List<Disc
         }
         if (records.beaten() > 0) {
             stories.add("records");
+        }
+        if (fitness != null || overTheWorld()) {
+            stories.add("rank");
+        }
+        if (fitness != null) {
+            stories.add("fitness");
         }
         stories.add("end");
         return List.copyOf(stories);

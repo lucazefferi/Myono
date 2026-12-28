@@ -34,6 +34,45 @@ test('a tall story gets smaller instead of climbing over the logo, and what stan
   }
 });
 
+test('a poster may end lower than a story', () => {
+  assert.ok(Math.abs(recap.placeFor(342, 100, 0, 1768).body + 100 * recap.placeFor(342, 100, 0, 1768).scale - 1768) < 0.001);
+});
+
+test("the athlete's photograph covers the picture from where it starts, whatever its shape and wherever the fingers take it", () => {
+  for (const start of [0, 400]) {
+    for (const [w, h] of [[1440, 1920], [1920, 1080], [1080, 1920], [900, 900], [600, 1900]]) {
+      for (const pose of [null, { s: 1, x: 5000, y: 5000 }, { s: 3, x: -9000, y: -9000 }, { s: 0.1, x: 0, y: 0 }, { s: 99, x: 0, y: 0 }]) {
+        const box = recap.photoBox(w, h, pose, start);
+        const where = `${w}x${h} from ${start}`;
+        assert.ok(box.x <= 0.001 && box.x + box.w >= recap.W - 0.001, `${where}: a side is bare`);
+        assert.ok(box.y <= start + 0.001 && box.y + box.h >= recap.H - 0.001, `${where}: the foot is bare`);
+        assert.ok(Math.abs(box.w / box.h - w / h) < 0.001, `${where}: it is stretched`);
+        assert.ok(box.s >= 1 && box.s <= 4);
+      }
+    }
+  }
+});
+
+test('two fingers keep what is between them, and do not go past the largest', () => {
+  const from = { s: 1, x: -100, y: 0 };
+  const now = recap.posed(from, { x: 500, y: 800, apart: 100 }, { x: 520, y: 760, apart: 200 });
+  assert.equal(now.s, 2);
+  assert.equal(now.x + (500 + 100) * 2, 520);
+  assert.equal(now.y + 800 * 2, 760);
+  assert.equal(recap.posed(from, { x: 0, y: 0, apart: 10 }, { x: 0, y: 0, apart: 900 }).s, 4);
+});
+
+test('a photograph full of light gets as dark as ours, and a dark one is not made darker', () => {
+  const counts = (from, to) => Array.from({ length: 256 }, (_, grey) => (grey >= from && grey <= to ? 10 : 0));
+  const snow = counts(0, 255).map((n, grey) => (grey > 200 ? 200 : n));
+  const tone = recap.toneOf(snow);
+  assert.ok(tone[225] < 135, `the sky stays at ${tone[225]}`);
+  assert.ok(Math.max(...tone) <= 219);
+  tone.forEach((value, grey) => assert.ok(grey === 0 || value >= tone[grey - 1], 'the greys change places'));
+  assert.ok(recap.toneOf(counts(0, 80))[40] >= 40);
+  assert.ok(recap.toneOf(counts(128, 128)).every(Number.isFinite), 'one colour alone');
+});
+
 test('a colour mixed by the browser is written as every canvas reads it', () => {
   assert.equal(recap.plain('color(srgb 1 0 0.5 / 0.25)'), 'rgba(255, 0, 128, 0.25)');
   assert.equal(recap.plain('color(srgb 0.2 0.4 1)'), 'rgba(51, 102, 255, 1)');

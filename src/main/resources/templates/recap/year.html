@@ -14,7 +14,10 @@
   than half of the days, the kilos say how many sessions they come from, the resting heart rate needs three months.
 
   Every story has its photograph and its «Condividi»: the script draws the story as it stands here (.yr-top and .yr-body) on
-  the picture, so what is written in them is what is shared. The commands stay out of it.
+  the picture, so what is written in them is what is shared. The commands stay out of it, and so does what has data-yr-out.
+
+  The first and the last are posters: «Il mio 2026» as wide as the picture, with the runner in front of the figures. The last
+  one is the one people share, so it has the numbers of the year and no goodbye, and its photograph is the sport most done.
 */-->
 <main class="app-shell yr-shell">
 <div class="yr" data-yr
@@ -23,8 +26,8 @@
               lifted=${recap.gym() != null and recap.gym().kilos() > 0},
               full=${T(java.time.format.TextStyle).FULL_STANDALONE},
               topSport=${#lists.isEmpty(recap.distances()) or recap.distances().get(0).sport() == null ? 'running' : recap.distances().get(0).sport().toLowerCase()},
-              photos=${ {'intro': 'corsa', 'days': 'scarpa', 'distance': 'pista', 'gym': 'squat', 'heart': 'trail', 'records': 'stacco', 'end': 'fine'} }"
-     th:attr="data-yr-title=#{yearRecap.title(${year})}, data-yr-file='myono-' + ${year} + '.jpg'">
+              photos=${recap.photos()}, fitness=${recap.fitness()}"
+     th:attr="data-yr-title=#{yearRecap.mine(${year})}, data-yr-file='myono-' + ${year} + '.jpg'">
 
     <div class="dash-progress yr-progress" aria-hidden="true">
         <span data-yr-seg th:each="name : ${stories}"></span>
@@ -33,21 +36,38 @@
     <button type="button" class="yr-side is-back" data-yr-back th:attr="aria-label=#{yearRecap.back}"></button>
     <button type="button" class="yr-side is-next" data-yr-next th:attr="aria-label=#{yearRecap.next}"></button>
 
+    <!--/* The athlete's own photograph behind a story (28/12, Luca), one per story: read and drawn on the phone and never
+         sent, so the field has no name. The canvas takes the place of the photograph of the house. */-->
+    <input type="file" accept="image/*" data-yr-photo-field hidden>
+    <p class="yr-tip" data-yr-tip role="status" hidden th:text="#{yearRecap.background.move}">Move and enlarge it with two fingers</p>
+
     <section class="yr-story" th:each="name, at : ${stories}" th:attr="data-yr-story=${name}">
-        <div class="yr-scene" aria-hidden="true">
-            <img class="yr-photo" alt="" width="810" height="1440" loading="lazy" th:src="@{'/img/anno/' + ${photos.get(name)} + '.webp'}">
+        <div class="yr-scene" aria-hidden="true" th:with="poster=${name == 'intro' or name == 'end'}">
+            <img class="yr-photo" alt="" width="1080" height="1920" loading="lazy" th:src="@{'/img/anno/atleta-' + ${photos.get(name)} + '.webp'}">
+            <canvas class="yr-photo" width="1080" height="1920" data-yr-own hidden></canvas>
+            <p class="yr-year" th:if="${poster}"><span th:text="#{yearRecap.intro.words}">My</span><b th:text="${year}">2026</b></p>
+            <img class="yr-ahead" alt="" width="1080" height="1920" loading="lazy" th:if="${poster and photos.get(name) == 'corsa'}" th:src="@{/img/anno/atleta-corsa-davanti.webp}">
         </div>
         <p class="yr-place">
             <span class="yr-brand" th:text="#{yearRecap.title(${year})}">Your 2026</span>
             <span th:text="#{yearRecap.place(${at.count}, ${at.size})}">1 of 7</span>
         </p>
 
-        <div class="yr-body" th:if="${name == 'intro'}">
-            <h1 class="yr-cover">
-                <span class="yr-cover-words" th:text="#{yearRecap.intro.words}">Your</span>
-                <span class="yr-cover-year" th:text="${year}">2026</span>
-            </h1>
-            <p class="yr-lede" th:text="#{yearRecap.intro.lede(${at.size})}">A year of workouts in 7 stories.</p>
+        <div class="yr-body is-low" th:if="${name == 'intro'}">
+            <h1 class="sr-only" th:text="#{yearRecap.mine(${year})}">My 2026</h1>
+            <!--/* Four figures (28/12, Luca): the races, and without one the records beaten. A row of weeks is two at least. */-->
+            <ul class="yr-line is-four"
+                th:with="totals=${recap.totals()}, raced=${recap.totals().races() > 0}, beaten=${recap.records().beaten()},
+                         allLabel=#{yearRecap.sports.all(${recap.workouts()})}, rowLabel=#{yearRecap.figure.row},
+                         racesLabel=#{yearRecap.figure.races(${recap.totals().races()})}, recordsLabel=#{yearRecap.figure.records(${recap.records().beaten()})},
+                         sportsLabel=#{yearRecap.figure.sports(${recap.totals().sports()})}">
+                <li><span th:replace="~{fragments/icons :: icon('session')}">x</span><b th:text="${recap.workouts()}">187</b><span th:text="${allLabel}">workouts</span></li>
+                <li th:if="${totals.row()}"><span th:replace="~{fragments/icons :: icon('flame')}">x</span><b th:text="${totals.weeksInARow()}">31</b><span th:text="${rowLabel}">weeks in a row</span></li>
+                <li th:if="${raced}"><span th:replace="~{fragments/icons :: icon('race-flag')}">x</span><b th:text="${totals.races()}">4</b><span th:text="${racesLabel}">races</span></li>
+                <li th:if="${!raced and beaten > 0}"><span th:replace="~{fragments/icons :: icon('record')}">x</span><b th:text="${beaten}">9</b><span th:text="${recordsLabel}">records</span></li>
+                <li><span th:replace="~{fragments/icons :: icon('sport-other')}">x</span><b th:text="${totals.sports()}">4</b><span th:text="${sportsLabel}">sports</span></li>
+            </ul>
+            <p class="yr-lede" data-yr-out th:text="#{yearRecap.intro.lede(${at.size})}">The year in 7 stories.</p>
             <p class="yr-hint" data-yr-out th:text="#{yearRecap.intro.hint}">Tap on the right to go on</p>
         </div>
 
@@ -108,7 +128,8 @@
                 <span th:text="${#numbers.formatDecimal(metres / 1000, 1, 'DEFAULT', metres < 10000 ? 1 : 0, 'DEFAULT')}">1,284</span>
                 <small>km</small>
             </p>
-            <p class="yr-lede" th:text="${#lists.size(recap.distances()) == 1} ? #{yearRecap.distance.one} : #{yearRecap.distance.all}">The sum of your sports.</p>
+            <p class="yr-like" th:if="${recap.marathons() > 0}" th:text="#{yearRecap.distance.marathons(${recap.marathons()})}">As long as 30 marathons.</p>
+            <p class="yr-lede" th:unless="${recap.marathons() > 0}" th:text="${#lists.size(recap.distances()) == 1} ? #{yearRecap.distance.one} : #{yearRecap.distance.all}">The sum of your sports.</p>
             <ul class="yr-rows">
                 <li class="yr-row" th:each="row : ${recap.distances()}"
                     th:with="sport=${row.sport() != null ? row.sport().toLowerCase() : 'other'}">
@@ -133,6 +154,7 @@
                                : ${#numbers.formatDecimal(gym.kilos() / 1000.0, 1, 'DEFAULT', gym.kilos() < 10000 ? 1 : 0, 'DEFAULT')}">312</span>
                 <small th:text="${gym.kilos() < 1000} ? 'kg' : #{yearRecap.unit.tonnes}">tonnes</small>
             </p>
+            <p class="yr-like" th:if="${lifted and gym.elephants() > 0}" th:text="#{yearRecap.gym.elephants(${gym.elephants()})}">As heavy as 52 African elephants.</p>
             <p class="yr-lede" th:if="${lifted}"
                th:text="${gym.sessionsWithSets() == gym.sessions()} ? #{yearRecap.gym.lifted(${gym.sessions()})}
                         : #{yearRecap.gym.logged(${gym.sessionsWithSets()}, ${gym.sessions()})}">The weight lifted in 94 sessions.</p>
@@ -166,11 +188,13 @@
                 <small th:text="${hours > 0} ? #{yearRecap.unit.hours(${hours})} : #{yearRecap.unit.minutes}">hours</small>
             </p>
             <p class="yr-lede" th:text="#{yearRecap.heart.lede(${heart.workouts()})}">With your heart rate recorded, over 140 workouts.</p>
+            <!--/* The five zones as five columns: as high as the time spent in them, the whole height being the longest one. */-->
             <ul class="yr-zones">
-                <li class="yr-zone" th:each="zone : ${heart.zones()}" th:classappend="'is-' + ${zone.number()}">
-                    <span th:text="#{'zone.' + ${zone.number()}}">Zone 1</span>
+                <li class="yr-zone" th:each="zone : ${heart.zones()}" th:classappend="'is-' + ${zone.number()}"
+                    th:with="high=${heart.column(zone, 96)}, name=#{'zone.' + ${zone.number()}}">
                     <span class="yr-zone-share" th:text="${#numbers.formatDecimal(zone.percentage(), 1, 0)} + '%'">22%</span>
-                    <svg class="yr-bar" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect class="yr-track" width="100%" height="8" rx="4"/><rect height="8" rx="4" th:if="${zone.percentage() >= 0.5}" th:attr="width=${zone.percentage() < 3 ? 3 : #numbers.formatDecimal(zone.percentage(), 1, 'NONE', 0, 'POINT')} + '%'"/></svg>
+                    <svg class="yr-column" viewBox="0 0 48 96" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect class="yr-track" x="8" width="32" height="96" rx="6"/><rect x="8" width="32" rx="6" th:if="${high > 0}" th:attr="y=${96 - high}, height=${high}"/></svg>
+                    <span class="yr-zone-name" th:text="${#strings.substringAfter(name, ' - ')} ?: ${name}">Easy</span>
                 </li>
             </ul>
             <p class="yr-note" th:if="${#lists.size(heart.resting()) >= 3}"
@@ -199,10 +223,34 @@
             </ul>
         </div>
 
-        <div class="yr-body" th:if="${name == 'end'}">
-            <!--/* From the last day of the year the year to come is here, or is about to: «ci vediamo nel 2027», read in January 2027, says nothing. */-->
-            <h2 class="yr-goodbye" th:text="${over} ? #{yearRecap.end.happy(${year + 1})} : #{yearRecap.end.seeYou(${year + 1})}">See you in 2027.</h2>
-            <ul class="yr-tiles is-pairs"
+        <!--/* Two comparisons and no third (28/12): people of the athlete's sex and age, from the treadmill tests of a registry, and
+             the world, of which only one thing is measured, who moves as long as the WHO asks. */-->
+        <div class="yr-body" th:if="${name == 'rank'}">
+            <h2 class="yr-kicker"><span th:replace="~{fragments/icons :: icon('globe')}"></span><span th:text="#{yearRecap.rank.kicker}">Rank</span></h2>
+            <th:block th:if="${fitness != null}">
+                <p class="yr-like" th:text="${fitness.top()} ? #{yearRecap.rank.top} : #{yearRecap.rank.better}">Top</p>
+                <p class="yr-number" th:text="${fitness.top() ? 100 - fitness.betterThan() : fitness.betterThan()} + '%'">12%</p>
+                <p class="yr-like" th:text="#{${'yearRecap.rank.' + (fitness.woman() ? 'women' : 'men')}}">of the men of your age, by fitness.</p>
+                <p class="yr-lede" th:if="${recap.overTheWorld()}" th:text="#{yearRecap.rank.world.too}">And you move more than 31% of the world's adults.</p>
+            </th:block>
+            <th:block th:if="${fitness == null}">
+                <p class="yr-like" th:text="#{yearRecap.rank.world}">More active than</p>
+                <p class="yr-number">31%</p>
+                <p class="yr-like" th:text="#{yearRecap.rank.world.who}">of the adults in the world.</p>
+            </th:block>
+        </div>
+
+        <div class="yr-body" th:if="${name == 'fitness'}">
+            <h2 class="yr-kicker"><span th:replace="~{fragments/icons :: icon('person')}"></span><span th:text="#{yearRecap.fitness.kicker}">Fitness age</span></h2>
+            <p class="yr-number"><span th:text="${fitness.years()}">29</span> <small th:text="#{yearRecap.fitness.years}">years</small></p>
+            <p class="yr-like" th:text="${fitness.younger() > 0} ? #{yearRecap.fitness.younger(${fitness.younger()})} : #{yearRecap.fitness.same}">9 years younger than you.</p>
+            <p class="yr-lede" th:with="run=${#numbers.formatDecimal(fitness.metres() / 1000, 1, 'DEFAULT', 1, 'DEFAULT')} + ' km'"
+               th:text="#{yearRecap.fitness.from(${run}, ${T(app.myono.service.Durations).asWritten(fitness.seconds())})}">Estimated from your best run: 10.0 km in 45:12.</p>
+        </div>
+
+        <div class="yr-body is-low" th:if="${name == 'end'}">
+            <h2 class="sr-only" th:text="#{yearRecap.mine(${year})}">My 2026</h2>
+            <ul class="yr-line"
                 th:with="days=${recap.activeDays()}, beaten=${recap.records().beaten()},
                          kmShown=${#numbers.formatDecimal(metres / 1000, 1, 'DEFAULT', metres < 10000 ? 1 : 0, 'DEFAULT')},
                          weight=${lifted ? (gym.kilos() < 1000 ? '' + gym.kilos()
@@ -211,19 +259,21 @@
                          kmLabel=#{yearRecap.figure.km},
                          weightLabel=#{'yearRecap.figure.' + ${lifted and gym.kilos() < 1000 ? 'kg' : 't'}},
                          recordsLabel=#{yearRecap.figure.records(${recap.records().beaten()})}">
-                <li class="yr-tile">
+                <li>
                     <span th:replace="~{fragments/icons :: icon('calendar')}">x</span>
                     <b th:text="${days}">187</b><span th:text="${daysLabel}">active days</span>
                 </li>
-                <li class="yr-tile" th:if="${metres > 0}" th:with="kmGlyph=${'sport-' + topSport}">
+                <!--/* One total and one sign, the sport with most kilometres (28/12, Luca: more signs over one figure «rompono la
+                     coerenza grafica»): which sports make it up is said by their own story. */-->
+                <li th:if="${metres > 0}" th:with="kmGlyph=${'sport-' + topSport}">
                     <span th:replace="~{fragments/icons :: icon(${kmGlyph})}">x</span>
                     <b th:text="${kmShown}">1,284</b><span th:text="${kmLabel}">km</span>
                 </li>
-                <li class="yr-tile" th:if="${lifted}">
+                <li th:if="${lifted}">
                     <span th:replace="~{fragments/icons :: icon('sport-strength')}">x</span>
                     <b th:text="${weight}">312</b><span th:text="${weightLabel}">tonnes lifted</span>
                 </li>
-                <li class="yr-tile" th:if="${beaten > 0}">
+                <li th:if="${beaten > 0}">
                     <span th:replace="~{fragments/icons :: icon('record')}">x</span>
                     <b th:text="${beaten}">9</b><span th:text="${recordsLabel}">records beaten</span>
                 </li>
@@ -238,7 +288,10 @@
                 <span th:replace="~{fragments/icons :: icon('share')}">x</span>
                 <span th:text="#{yearRecap.share}">Share</span>
             </button>
-            <a class="btn btn-secondary" th:if="${name == 'end'}" th:href="@{/dashboard}" th:text="#{story.close}">Close</a>
+            <button type="button" class="btn btn-secondary yr-share" data-yr-pick th:attr="data-yr-failed=#{story.failed}">
+                <span th:replace="~{fragments/icons :: icon('camera')}">x</span>
+                <span th:text="#{yearRecap.background}">Replace the background picture</span>
+            </button>
         </div>
     </section>
 </div>
