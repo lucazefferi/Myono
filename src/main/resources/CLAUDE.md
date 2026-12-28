@@ -339,8 +339,9 @@ l'obiettivo (01/12) è uscito il 24/12 con ogni alone degli anelli (Luca: *«Tog
 parlano i numeri arancioni. Un alone è fermo, mai su qualcosa che si ridisegna a ogni fotogramma.
 **In Vetro una tessera dentro una carta è vetro scuro** (`--glass-tile`, 24/12, Luca: *«falle di vetro scuro anziché chiaro»*), e una
 carta, una pastiglia, un bottone e una tessera del menu sono vetro chiaro: una tessera nuova legge quel vetro e non ne scrive uno
-suo (`TheTilesAreDarkGlassTest`). **Il box scuro con il bordo che sfuma** (`--dark-box`, `--dark-box-lit`) è di «Myono dice» e del
-box del pasto, e sta scritto lì una volta (`TheFoodBoxOfVetroTest`). L'anello acceso è una tela disegnata
+suo (`TheTilesAreDarkGlassTest`). **Il box scuro con il bordo che sfuma** (`--dark-box`, `--dark-box-lit`) è di dove
+parla Myono: «Myono dice», il box del pasto e il riepilogo del coach di una seduta finita (28/12), una regola sola per i tre
+(`TheFoodBoxOfVetroTest`, `TheCoachsSummaryIsTheDarkCardTest`). L'anello acceso è una tela disegnata
 una volta da `app.js` («L'anello di Galassia»). Una superficie nuova che in Galassia deve accendersi aggiunge le sue regole in quel
 blocco, non un alone suo altrove.
 **Dal 15/12 Bento è il Galassia dei mock** (Luca: *«galassia rimane uguale a ora, bento diventa il galassia di questo

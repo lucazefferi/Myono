@@ -743,6 +743,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (16) — «Nuovo piano» non si apriva a chi ha schede di palestra: un frammento con un argomento in meno
 - 2026-12-28 (10) — Un esercizio della seduta si apre sempre in cima, subito sotto la carta «In esecuzione»
 - 2026-12-28 (12) — «Braccio singolo»: il recupero resta, e la spunta è una sola, tagliata in due
+- 2026-12-28 (13) — Il riepilogo del coach è la carta nera con il bordo colorato, come «Myono dice»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -66432,3 +66433,17 @@ spunta, e ogni metà ne disegna un pezzo; nell'altro verso il segno ci correva s
 
 Prove: `OneTickCutInTwoTest`, `OneArmOrOneLegTest`, `AConcludedExerciseIsReadOnlyTest.halfATickAtATime`,
 `TheWorkoutIsTheMockBTest.aSetAtOneSideIsThePillToo`.
+
+## 2026-12-28 (13) — Il riepilogo del coach è la carta nera con il bordo colorato, come «Myono dice»
+
+Davide, cerchiando «Riepilogo del coach» su una seduta finita in Vetro: *«Scheda nera con bordo colorato»*. Era una tessera di vetro
+come quella dei muscoli e quella della durata, e in mezzo a loro il commento non si distingueva dai numeri.
+
+**Dove parla Myono, la carta è la stessa.** In Vetro è il box scuro di «Myono dice» (23/12) e del pasto (24/12), con il bordo che va
+dall'accento al dettaglio: una regola sola per i tre, prima erano due copie. In Bento ha la faccia di «Myono dice» di quello stile,
+scura con il bordo sfumato, ma senza l'alone, che dal 15/12 è solo della Home; «Leggi tutto» ci si legge in bianco, perché l'accento
+sopra i due colori non ci stava. Dentro resta «Quanto hai spinto?», finché non lo si dice.
+
+**L'attesa non cambia**: mentre il coach scrive la carta è ancora la schermata intera del 21/12, la sua regola pesa di più.
+
+Prova: `TheCoachsSummaryIsTheDarkCardTest`.
