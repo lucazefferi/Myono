@@ -66092,4 +66092,8 @@ hanno conferma due valori, il nono decimo delle donne di 50-59 e 60-69 anni (32,
 
 Prove: `AthletePortraitsTest` (ogni divisione possibile del tempo, a passi di 5%), `TheFitnessAgeTest`, `TheYearRecapRendersTest` (anche le quattro misure), `TheYearIsCountedOnTheAthletesDaysIT` (settimane, gare, corse),
 `year-recap.test.mjs` (la foto copre sempre lo sfondo, le due dita, il tono); e le pagine servite dall'app nei due stili, a 390 e a 360, con
-tre foto scelte. Un telefono vero non è provato.
+tre foto scelte.
+
+**Sull'iPhone di Luca, lo stesso giorno, la condivisione funziona** e in fondo a ogni storia restava una striscia di foto chiara: il buio
+sotto le parole scendeva di una misura fissa, e le parole stanno più su di quanto è alta la barra dell'iPhone. Ora la conta anche il buio.
+Le catture non l'avevano visto perché Chromium non ha quella barra: si prova con `Emulation.setSafeAreaInsetsOverride`.

@@ -332,6 +332,17 @@ class TheYearRecapRendersTest {
         assertThat(sizes).containsExactly("var(--yr-figure)", "var(--yr-label)", "var(--yr-second)", "var(--yr-text)");
     }
 
+    /** 28/12, Luca, on an iPhone: the words leave room for the bar at the foot, so the dark behind them reaches down as much. */
+    @Test
+    @DisplayName("il buio sotto le parole arriva in fondo anche dove c'è la barra dell'iPhone")
+    void theDarkReachesTheEdgeOfTheGlass() throws java.io.IOException {
+        String sheet = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/year-recap.css"))
+                .replaceAll("(?s)/\\*.*?\\*/", "");
+        java.util.regex.Matcher dark = java.util.regex.Pattern.compile("\\.yr-body::before \\{[^}]*?inset: ([^;]+);").matcher(sheet);
+        assertThat(dark.find()).isTrue();
+        assertThat(dark.group(1)).endsWith("- env(safe-area-inset-bottom, 0px))");
+    }
+
     /** 28/12, Luca: «le icone multiple sulla distanza rompono la coerenza grafica». The sport with most kilometres speaks for all. */
     @Test
     @DisplayName("sopra ogni cifra c'è una sola icona, quella dei chilometri dello sport con più strada")
