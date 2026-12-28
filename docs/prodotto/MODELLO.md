@@ -150,9 +150,12 @@ dillo» sotto la proposta: una chiamata per ogni «Cambia», e nessuna per un pi
 chiusi. **Le regole della settimana** (`PlanWishes`): giorni in cui non ci si allena o senza sedute dure, una disciplina in un giorno,
 mai in un giorno, mai due sedute uguali di fila, si parte dalla prossima settimana. **Cosa cambia del piano** (`PlanChange`, dal 28/12):
 giorni in più (`on`), quante sedute in tutto (`total`) o di una disciplina (`times`), minuti di palestra (`minutes`), settimane
-(`weeks`), dove ci si allena (`place`), e se c'è una richiesta sugli esercizi (`gym`), che va a chi scrive le schede. Un giorno, una
-disciplina o un numero fuori elenco si buttano. **`left` dice che ha chiesto anche altro**, che nessuna di quelle chiavi sa dire, e la
-pagina lo scrive: una parola non si perde in silenzio. Le settimane le dispone Java (`MixedWeeks`, e per maratona, mezza e Hyrox
+(`weeks`), quanti chilometri corre già a settimana (`km`, da 3 a 150), dove ci si allena (`place`), e se c'è una richiesta sugli esercizi
+(`gym`), che va a chi scrive le schede. Un giorno, una disciplina o un numero fuori elenco si buttano. **`left` dice che ha chiesto anche
+altro**, che nessuna di quelle chiavi sa dire, e la pagina lo scrive: una parola non si perde in silenzio. **Lo accende anche il server**,
+quando un valore c'è ma è fuori elenco, e quando il piano che c'è non può tenerlo (`PlanFromAnswers.takenBy`: un blocco verso una
+maratona conta da sé le sue sedute): il modello legge le parole, Java decide cosa ne resta. Dove quel piano non può cambiare niente la
+chiamata non parte. Le settimane le dispone Java (`MixedWeeks`, e per maratona, mezza e Hyrox
 `ProgrammeWriter.wished`), e l'atleta legge solo le righe che ne scrive Java (`docs/DECISIONI.md`, 2026-11-05 (8) e (13),
 2026-12-28 (17)). **Dal 20/12, per un
 piano con corsa o trail, le parole si leggono con la guida dell'allenamento**: il prompt di sistema comincia con il nucleo e il

@@ -66491,8 +66491,9 @@ diciassette di «Nuovo piano», in circa venticinque minuti, e le schede e il pi
 
 **L'ingresso chiede chi sei e cosa ti piace fare.** «Chi sei?» sono sesso, peso e altezza, con il nome e la nascita solo se mancano;
 «Cosa ti piace fare?» sono le tessere delle discipline e un livello solo per tutte: «Sto iniziando», «Mi alleno già», «Da anni».
-Escono dall'ingresso il passo, i chilometri, la vita di tutti i giorni, l'obiettivo di peso e le note libere: si scrivono nel profilo,
-e nessuno le chiede più per partire.
+Escono dall'ingresso il passo, i chilometri, la vita di tutti i giorni, l'obiettivo di peso e le note libere: nessuno li chiede più per
+partire. Chi rifà l'ingresso ritrova quello che aveva detto prima: un livello per disciplina non diventa uno solo per tutte, una
+disciplina scritta a mano resta, e chi toglie il consenso alle letture del telefono lo toglie davvero, anche a quelle già accese.
 
 **La Home fa una cosa alla volta, in fila** (`UserAccount.homeAsk`): dentro l'app «Collega il telefono», un consenso solo per tutte le
 letture, con «Scegli» per chi le vuole una a una; poi la guida, che accende «Piano» e porta a crearne uno. La prima volta non si salta;
@@ -66503,8 +66504,20 @@ settimana.
 da quello che sa (`PlanFromAnswers`, `WeekShare`), e chi non è d'accordo cambia la settimana che vede invece della domanda che non
 capiva. La proposta è «Ecco la tua settimana»: una riga al giorno, riposi compresi, che si apre sulla scheda o sui blocchi, e sotto
 «Cambia qualcosa: scrivilo o dillo». Le parole le legge il modello solo se qualcuno le scrive (`PlanNoteReader`): il piano dalle due
-risposte non gli costa niente. Capisce anche quali giorni, quante volte, quanti minuti, quante settimane e dove, e **quello che non sa
-fare lo dice** invece di lasciarlo cadere.
+risposte non gli costa niente. Capisce anche quali giorni, quante volte, quanti minuti, quante settimane, da quanti chilometri si parte e
+dove, e **quello che non sa fare lo dice** invece di lasciarlo cadere.
+
+**Una spunta sopra la settimana è sempre vera** (la revisione del 28/12 ne ha trovate di false: «4 allenamenti a settimana» sopra un
+piano verso una maratona che ne aveva tre). `PlanFromAnswers.takenBy` tiene delle parole solo quello che quel piano può tenere - un
+blocco verso maratona, mezza o Hyrox conta da sé le sue sedute e le sue settimane - e i numeri delle spunte sono quelli della settimana
+scritta. Quello che resta fuori si dice, e se resta fuori tutto la risposta è «Questo non si cambia da qui». L'ultima parola vince:
+nominare uno sport uscito dalla settimana lo riporta. Con pochi giorni e molti sport la proposta nomina quelli che non ci stanno, e
+«ne hai chiesti di più» quando i giorni non bastano. Dove le parole non cambiano niente (un piano unito a quello aperto, una gara tolta
+dal calendario) la casella non c'è, e una lettura non si paga.
+
+**Il blocco di una gara parte dai chilometri veri**: quelli del profilo, o la media delle ultime quattro settimane quando è più alta del
+punto di partenza del livello (`RecentRuns`). Partiva sempre da quello, venti chilometri: una maratona si fermava a un lungo di tredici,
+e la guida ne chiede da 28 a 35. La proposta dice da quanti parte, e «corro già 40 km» lo cambia.
 
 **La settimana mostrata è la più piena di quelle intere, senza test né scarico.** Se in altri giorni ci sono già allenamenti, la prima
 settimana può averne una sola: mostrata per prima diceva che il piano era quello. E l'avviso delle sedute che non ci stanno porta
@@ -66518,13 +66531,19 @@ dentro il suo comando, «Mettile lo stesso», senza una spiegazione sotto.
 inizia e 60 per gli altri; sei sedute a settimana al massimo, cinque per chi inizia, e della stessa disciplina 3, 3, 4, 5 e 6
 dal primo livello all'ultimo; come si dividono (`WeekShare`: con quattro giorni due corse e due palestre, chi vuole forza tre palestre
 e una corsa); i tre livelli
-dell'ingresso sui cinque di prima; il passo da cui parte chi non ha mai corso con l'app.
+dell'ingresso sui cinque di prima; il passo da cui parte chi non ha mai corso con l'app; con un giorno solo la palestra, e la corsa se
+la gara si corre; una palestra ogni due schede scelte dall'atleta, quando con le altre non ci starebbero.
 
 **Non fatto apposta**: minuti, luogo e divisione non hanno una domanda nemmeno in una piega, perché da lì il modulo di prima era arrivato
 a diciassette passi. E le schede dell'atleta si scelgono ancora, da «Usa le mie schede»: è l'unica cosa che Java non può indovinare.
 
+**E due cose restano da decidere con Davide**, perché cambiano le calorie: la vita di tutti i giorni, che senza domanda vale «attivo» per
+tutti, si potrebbe ricavare dalle sedute del piano; e «Dimagrire» come ragione del piano oggi cambia gli allenamenti, non l'obiettivo di
+peso.
+
 Prove: `TheNewPlanPagesRenderTest`, `TheProposalIsTheWeekTest`, `TheProposalShowsTheWeekItRepeatsTest`,
-`TheFirstHomeLeadsToThePlanTest`, `TheAthletesCardsInAPlanIT`.
+`TheFirstHomeLeadsToThePlanTest`, `TheAthletesCardsInAPlanIT`, `ThePlanOfTwoAnswersTest`, `TheAthletesWordsChangeThePlanTest`,
+`TheSetupIsTwoScreensTest`.
 
 ## 2026-12-28 (18) — «Indietro» torna al passo di prima, con le risposte già scritte
 
@@ -66537,7 +66556,9 @@ scheda» usciva dalla pagina da qualunque passo e non teneva niente; l'ingresso 
 **Adesso la regola è una sola, in `steps.js`**: un passo è una voce della storia del browser, quindi la freccia, il gesto e il tasto del
 telefono tornano al passo di prima; le risposte si tengono a ogni cambio e tornano comunque si arrivi alla pagina. Vince quello che ha
 scritto il server, dopo un rifiuto. Stanno nella scheda del browser, un giorno al massimo, non partono mai, e finito il giro si buttano.
-Le pagine di «Nuovo piano» le tiene il server, nella sessione.
+Le pagine di «Nuovo piano» le tiene il server, nella sessione, e ognuna dice con quali risposte è stata disegnata
+(`data-steps-version`): quelle del browser valgono solo su quelle. Senza, un giorno aggiunto con «Cambia» spariva tornando indietro,
+perché il browser rimetteva i giorni di prima. «Ricomincia da capo» butta anche le risposte e la proposta di un piano.
 
 **E la freccia fa un passo indietro nella storia del telefono**, invece di aggiungerne uno in avanti: su Android, dopo la freccia, il
 tasto «indietro» riportava alla pagina appena lasciata. Vale in tutta l'app (`indietro.js`). Il browser non dice gli indirizzi delle

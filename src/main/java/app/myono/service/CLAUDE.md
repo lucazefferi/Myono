@@ -552,7 +552,8 @@ palestra dell'atleta** spuntate nel modulo (V193, `macro_cycle_cards`) prendono 
 `MixedWeeks.withCards`, lette da `SessionLoads.ofCards`: una scheda non si divide e non si riscrive mai. **E quello che l'atleta ha
 scritto per cambiare il piano** (05/11, dal 28/12 sotto la proposta) lo tiene il piano come `PlanWishes` (V205) e lo paga `MixedWeeks.wishCost`: una
 regola nuova che viene dalle parole è un costo lì (nei blocchi verso una gara uno scambio di giorni in `ProgrammeWriter.wished`), e le
-parole le legge solo `PlanNoteReader`, una volta. **E un test vale come la seduta del suo giorno** (05/11): un piano non scrive sul giorno
+parole le legge solo `PlanNoteReader`, una volta. Una chiave nuova delle parole passa da `PlanFromAnswers.takenBy`, che dice quali piani
+la tengono: senza, la pagina scrive una spunta su qualcosa che non è cambiato (28/12). **E un test vale come la seduta del suo giorno** (05/11): un piano non scrive sul giorno
 di un test o di una gara che non sono suoi (`PlanTests.ofOthers`), un test della sua disciplina è una seduta fissata, e il
 riorganizzatore sul giorno di un test lascia solo la sua seduta (`WeekRearranger.Ask#tests`). **E il test di forza apre la sua
 scheda** (06/11): una per atleta, `StrengthTestCard`, riconosciuta dal segno di V211 e mai dal nome, scritta da
