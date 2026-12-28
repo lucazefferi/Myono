@@ -3,6 +3,7 @@ package app.myono.service;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.MonthDay;
+import java.time.Period;
 import java.time.Year;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -32,6 +33,7 @@ import app.myono.model.SportType;
 import app.myono.repository.TelemetryQueryRepository;
 import app.myono.repository.TelemetryQueryRepository.HeartSeconds;
 import app.myono.repository.YearRecapRepository;
+import app.myono.repository.YearRecapRepository.RunRow;
 import app.myono.repository.YearRecapRepository.SportRow;
 
 /**
@@ -125,7 +127,8 @@ public class YearRecapService {
         return new YearRecap(told, daysElapsed(told, now.today()), months(userId, now.zone(), from, to),
                 disciplines(sports), distances(sports), longest(userId, now.zone(), from, to),
                 gym(userId, sports.get(SportType.STRENGTH), profile, from, to),
-                heart(userId, told, profile, from, to), beaten(userId, now.zone(), told));
+                heart(userId, told, profile, from, to), beaten(userId, now.zone(), told),
+                totals(userId, told, now, sports, from, to), fitness(userId, told, now, profile));
     }
 
     /** Drops what is kept for this athlete: their workouts changed, or they erased them. */
@@ -296,6 +299,49 @@ public class YearRecapService {
         List<HeartRateZone> zones = heartRateZones.toZones(seconds, profileMaxHr);
         return zones.isEmpty() ? null
                 : new YearRecap.Heart(Math.round(all), rows.get(0).workouts(), zones, resting(userId, told));
+    }
+
+    private YearRecap.Totals totals(UUID userId, int told, AthleteNow now, Map<SportType, SportRow> sports, Instant from, Instant to) {
+        long seconds = sports.values().stream().mapToLong(SportRow::seconds).sum();
+        LocalDate first = LocalDate.of(told, 1, 1);
+        return new YearRecap.Totals(longestRow(year.weeks(userId, now.zone(), from, to)),
+                year.races(userId, now.zone(), first, first.plusYears(1)), sports.size(),
+                (int) (seconds / 60 * 7 / daysElapsed(told, now.today())));
+    }
+
+    /** The longest row of Mondays seven days apart. */
+    static int longestRow(List<LocalDate> mondays) {
+        int longest = 0;
+        int row = 0;
+        LocalDate before = null;
+        for (LocalDate monday : mondays) {
+            row = before != null && before.plusWeeks(1).equals(monday) ? row + 1 : 1;
+            longest = Math.max(longest, row);
+            before = monday;
+        }
+        return longest;
+    }
+
+    /** The run which is worth most says it: the others were easier. The age is the one of the last day told. */
+    private YearRecap.Fitness fitness(UUID userId, int told, AthleteNow now, AthleteProfile profile) {
+        if (profile.birthDate() == null || profile.sex() == null) {
+            return null;
+        }
+        LocalDate first = LocalDate.of(told, 1, 1);
+        RunRow best = null;
+        double oxygen = 0;
+        for (RunRow run : year.fastestRuns(userId, now.zone(), first, first.plusYears(1), FitnessAge.SHORTEST_METRES,
+                FitnessAge.LONGEST_METRES)) {
+            double worth = FitnessAge.oxygenOf(run.metres(), run.seconds());
+            if (worth > oxygen) {
+                oxygen = worth;
+                best = run;
+            }
+        }
+        int age = Period.between(profile.birthDate(), first.plusDays(daysElapsed(told, now.today()) - 1L)).getYears();
+        FitnessAge.Result result = best == null ? null : FitnessAge.of(oxygen, age, profile.sex());
+        return result == null ? null : new YearRecap.Fitness(result.years(), age - result.years(), result.betterThan(),
+                profile.sex() == Sex.FEMALE, best.metres(), best.seconds());
     }
 
     /** Who waits for its turn holds no connection: there is no transaction around it. */

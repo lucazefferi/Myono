@@ -43,14 +43,21 @@
 /* The photograph fills the story, lit by the detail from the left and by the accent from the right, and nothing on it sits in
    a box: the words lie on the dark that rises under them. year-recap.js paints the same on the picture to share. */
 .yr-scene { position: absolute; inset: 0; overflow: hidden; background: var(--bg); isolation: isolate; }
-.yr-photo { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; opacity: .9; }
+.yr-photo, .yr-ahead { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.yr-ahead { position: absolute; inset: 0; }
+/* The black of a photograph is the ground of the page: two different darks, one on the other, are a stain. */
+.yr-photo { mix-blend-mode: screen; }
+/* The year of the two posters, behind the runner: as wide as the screen, high as the photograph wants it (year-recap.js, YEAR). */
+.yr-year { position: absolute; top: 15%; inset-inline: 24px; margin: 0; font-weight: 500; line-height: 1; color: var(--ink); }
+.yr-year > span { display: block; font-size: 32px; letter-spacing: -.5px; }
+.yr-year > b { display: block; margin: -8px 0 0 -8px; font-size: min(40vw, 184px); font-weight: 500; letter-spacing: -.055em; line-height: .95; white-space: nowrap; }
 .yr-scene::after {
   content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(90deg, var(--accent-2), var(--accent));
   mix-blend-mode: color;
-  opacity: .5;
+  opacity: .62;
 }
 .yr-place::before {
   content: "";
@@ -67,6 +74,8 @@
   inset: -128px -24px -160px;
   background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 72%, transparent) 136px, color-mix(in srgb, var(--bg) 92%, transparent) 60%, var(--bg));
 }
+/* A poster has a few words at the foot, and what is over them is what it is for. */
+.yr-body.is-low::before { top: -56px; background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 72%, transparent) 72px, var(--bg)); }
 /* Both over the dark of the words, which reaches them on a short phone, and neither takes the finger from the two sides. */
 .yr-top { position: relative; z-index: 1; margin-bottom: 24px; pointer-events: none; }
 .yr-top::before {
@@ -77,10 +86,7 @@
   background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 64%, transparent) 25% 75%, transparent);
 }
 
-.yr-cover { font-weight: 500; line-height: 1; }
-.yr-cover-words { display: block; font-size: 56px; letter-spacing: -1px; }
-.yr-cover-year { display: block; margin-left: -8px; font-size: clamp(120px, 40vw, 176px); letter-spacing: -8px; color: var(--accent-text); }
-.yr-story h2.yr-kicker { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 400; letter-spacing: 2px; line-height: 1.5; text-transform: uppercase; color: var(--ink); }
+.yr-story h2.yr-kicker { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 400; letter-spacing: 0; line-height: 1.4; color: var(--ink); }
 .yr-kicker > .ico { display: block; flex: none; width: 24px; height: 24px; color: var(--accent-text); }
 .yr-number {
   display: flex;
@@ -99,11 +105,13 @@
 .yr-beside { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; }
 .yr-beside > p { margin: 0; }
 .yr-beside > .yr-lede { font-size: 16px; line-height: 1.35; color: var(--ink-2); text-wrap: balance; }
-.yr-story h2.yr-goodbye { font-size: clamp(40px, 13vw, 48px); font-weight: 500; letter-spacing: -1px; line-height: 1.1; text-wrap: balance; }
 .yr-body > .yr-lede { max-width: 32ch; margin-top: 8px; font-size: 17px; line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
+/* The number told with something everybody has seen. */
+.yr-body > .yr-like { margin-top: 8px; font-size: 24px; letter-spacing: -.2px; line-height: 1.25; color: var(--ink); text-wrap: balance; }
+.yr-body > .yr-like + .yr-lede { font-size: 15px; }
 .yr-body > .yr-note { margin-top: 24px; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
 .yr-note b { color: var(--ink); }
-.yr-body > .yr-hint { margin-top: 32px; font-size: 14px; color: var(--mut); }
+.yr-body > .yr-hint { margin-top: 8px; font-size: 14px; color: var(--mut); }
 
 /* The months: a dot a day, lit when there was a workout. How many, not which: they fill from the bottom. */
 .yr-body > .yr-months {
@@ -156,11 +164,10 @@
   .yr-top + .yr-body > .yr-note { margin-top: 8px; }
   .yr-top + .yr-body > .yr-months { margin-top: 8px; }
   .yr-top ~ .yr-commands { margin-top: 16px; }
-  .yr-story .yr-record { min-height: 56px; }
 }
 
 /* A row with a bar: a discipline, a zone. The bar compares the rows, it is not a progress. */
-.yr-body > :is(.yr-rows, .yr-zones, .yr-records) { display: grid; gap: 16px; margin-top: 24px; padding: 0; list-style: none; }
+.yr-body > .yr-rows { display: grid; gap: 16px; margin-top: 24px; padding: 0; list-style: none; }
 .yr-row { display: grid; grid-template-columns: 24px minmax(0, 88px) minmax(0, 1fr) minmax(64px, auto); align-items: center; gap: 8px; font-size: 16px; }
 .yr-row-sign { color: var(--accent-2-text); }
 .yr-row-sign .ico { display: block; width: 24px; height: 24px; }
@@ -168,15 +175,18 @@
 .yr-row-figure { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .yr-bar { display: block; width: 100%; height: 8px; }
 .yr-bar > rect { fill: var(--accent); }
-/* From the detail to the accent, as the effort rises. */
-.yr-zone.is-1 rect { fill: var(--accent-2); }
-.yr-zone.is-2 rect { fill: color-mix(in srgb, var(--accent) 25%, var(--accent-2)); }
-.yr-zone.is-3 rect { fill: color-mix(in srgb, var(--accent) 50%, var(--accent-2)); }
-.yr-zone.is-4 rect { fill: color-mix(in srgb, var(--accent) 75%, var(--accent-2)); }
-.yr-bar > rect.yr-track { fill: color-mix(in srgb, var(--ink) 16%, transparent); }
-.yr-zone { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; font-size: 15px; }
-.yr-zone > .yr-bar { grid-column: 1 / -1; }
-.yr-zone-share { font-variant-numeric: tabular-nums; }
+.yr-bar > rect.yr-track, .yr-column > rect.yr-track { fill: color-mix(in srgb, var(--ink) 12%, transparent); }
+/* The zones side by side: from the detail to the accent, as the effort rises. */
+.yr-body > .yr-zones { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 24px; padding: 0; list-style: none; }
+.yr-zone { display: grid; align-content: start; gap: 8px; min-width: 0; text-align: center; }
+.yr-column { display: block; width: 100%; height: auto; }
+.yr-column > rect:not(.yr-track) { fill: var(--accent); }
+.yr-zone.is-1 rect:not(.yr-track) { fill: var(--accent-2); }
+.yr-zone.is-2 rect:not(.yr-track) { fill: color-mix(in srgb, var(--accent) 25%, var(--accent-2)); }
+.yr-zone.is-3 rect:not(.yr-track) { fill: color-mix(in srgb, var(--accent) 50%, var(--accent-2)); }
+.yr-zone.is-4 rect:not(.yr-track) { fill: color-mix(in srgb, var(--accent) 75%, var(--accent-2)); }
+.yr-zone-share { font-size: 20px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.yr-zone-name { font-size: 12px; line-height: 1.25; color: var(--ink-2); }
 
 /* The gym: the two figures and what they say beside them. */
 .yr-gym { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 24px; margin-top: 24px; }
@@ -194,33 +204,44 @@
 .yr-tile > b { font-size: 24px; font-weight: 500; line-height: 1.2; overflow-wrap: anywhere; }
 .yr-tile > span { font-size: 14px; line-height: 1.35; color: var(--ink-2); }
 
-.yr-body > .yr-records { gap: 0; }
-.yr-record {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 16px;
-  min-height: 64px;
-  padding: 8px 0;
-  border-top: 1px solid color-mix(in srgb, var(--ink) 24%, transparent);
-}
-.yr-record-what { display: grid; min-width: 0; line-height: 1.35; }
-.yr-record-what > b { font-size: 17px; font-weight: 400; overflow-wrap: anywhere; }
+/* The records two a row, the figure first: it is what people look for. */
+.yr-body > .yr-records { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px; padding: 0; list-style: none; }
+.yr-record { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; min-width: 0; padding-top: 8px; border-top: 1px solid color-mix(in srgb, var(--ink) 24%, transparent); }
+.yr-record-what { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; min-width: 0; line-height: 1.35; }
+.yr-record-what > b { font-size: 15px; font-weight: 400; overflow-wrap: anywhere; }
 .yr-record-what > span { font-size: 13px; color: var(--ink-2); }
-.yr-record-value { font-size: 28px; font-weight: 500; letter-spacing: -.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.yr-record-value { font-size: 32px; font-weight: 500; letter-spacing: -.5px; line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-/* The closing story: two numbers a row, and a last one alone takes the row. */
-.yr-body > .yr-tiles.is-pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
-.yr-tiles.is-pairs > .yr-tile { grid-template-columns: 24px minmax(0, 1fr); align-items: center; gap: 0 8px; padding: 16px 0 0; }
-.yr-tiles.is-pairs > .yr-tile > span { font-size: 13px; }
-.yr-tiles.is-pairs > .yr-tile > .ico { display: block; width: 24px; height: 24px; color: var(--accent-text); }
-.yr-tiles.is-pairs > .yr-tile > b { grid-area: 2 / 1 / auto / -1; margin-top: 8px; font-size: clamp(44px, 14vw, 56px); letter-spacing: -1.5px; line-height: 1; }
-.yr-tiles.is-pairs > .yr-tile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* The poster to share: the numbers of the year on one line, each as wide as it is. */
+.yr-body > .yr-line { display: flex; justify-content: space-between; gap: 8px; padding: 0; list-style: none; }
+.yr-line > li { display: grid; justify-items: start; }
+.yr-line .ico { display: block; width: 24px; height: 24px; margin-bottom: 4px; color: var(--accent-text); }
+.yr-line b { font-size: clamp(32px, 10vw, 42px); font-weight: 500; letter-spacing: -1px; line-height: 1.1; white-space: nowrap; }
+.yr-line span { font-size: 14px; line-height: 1.35; color: var(--ink-2); }
+/* The cover: four columns of the same width, or the longest label («settimane di fila») takes the room of the others. */
+.yr-body > .yr-line.is-four { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin-bottom: 8px; }
+.yr-line.is-four > li { align-content: start; }
+.yr-line.is-four span { text-wrap: balance; }
+/* The rank reads as one sentence, with its figure in the middle. */
+.yr-body > .yr-like + .yr-number { margin-top: 0; }
+
 .yr-commands { position: relative; z-index: 2; display: grid; gap: 8px; margin-top: 24px; }
 .yr-commands > .btn { min-height: 48px; margin: 0; }
 .yr-share .ico { display: block; width: 20px; height: 20px; }
 .yr:not(.is-live) .yr-share { display: none; }
+/* On a short phone the two commands are side by side, the long one on two lines. */
+@media (max-height: 700px) {
+  .yr-commands { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .yr-commands > .btn { padding-inline: 8px; }
+  .yr-commands > .btn[data-yr-pick] { font-size: 14px; line-height: 1.2; }
+}
 
-:root[data-style="galassia"] .yr-cover-year,
+/* The athlete's photograph: two fingers are its own, so the browser does not enlarge the page. Any photograph can be behind the
+   words, so the dark under them is a little deeper. */
+.yr.has-own { touch-action: pan-y; }
+.is-own .yr-year { isolation: isolate; }
+.is-own .yr-year::before { content: ""; position: absolute; z-index: -1; inset: -96px -24px -32px; background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 40%, transparent) 40% 70%, transparent); }
+.yr-tip { position: absolute; z-index: 2; inset: calc(56px + var(--safe-top)) 24px auto; margin: 0; padding: 8px 16px; border-radius: 12px; background: color-mix(in srgb, var(--bg) 80%, transparent); font-size: 14px; line-height: 1.35; text-align: center; color: var(--ink); pointer-events: none; }
+
 :root[data-style="galassia"] .yr-number { text-shadow: 0 0 24px color-mix(in srgb, var(--accent) 45%, transparent); }
 :root[data-style="galassia"] .yr-number > small { text-shadow: none; }

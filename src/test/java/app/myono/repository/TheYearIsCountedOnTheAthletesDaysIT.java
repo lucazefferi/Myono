@@ -122,6 +122,63 @@ class TheYearIsCountedOnTheAthletesDaysIT extends DatabaseIntegrationTestBase {
         assertThat(year.bySport(athlete, FROM, TO)).containsExactly(new SportRow("STRENGTH", 3, 0, 4800, 2));
     }
 
+    @Test
+    @DisplayName("le settimane sono quelle dell'atleta, dal lunedì: la domenica sera a Roma è già lunedì")
+    void theWeeks() {
+        run(athlete, "2026-03-01T22:30:00Z", 5000);     // Sunday 23:30
+        run(athlete, "2026-03-01T23:30:00Z", 5000);     // 00:30 on Monday 2 March
+        run(athlete, "2026-03-05T08:00:00Z", 5000);
+        run(stranger, "2026-03-10T08:00:00Z", 5000);
+
+        assertThat(year.weeks(athlete, ROME, FROM, TO)).containsExactly(LocalDate.of(2026, 2, 23), LocalDate.of(2026, 3, 2));
+    }
+
+    @Test
+    @DisplayName("una gara conta se ha un risultato o un allenamento quel giorno, non se è solo segnata")
+    void theRacesDone() {
+        LocalDate first = LocalDate.of(2026, 1, 1);
+        race(athlete, LocalDate.of(2026, 4, 12), "RACE", true);
+        race(athlete, LocalDate.of(2026, 5, 10), "RACE", false);
+        run(athlete, "2026-05-09T22:30:00Z", 10_000);   // 00:30 on the 10th in Rome
+        race(athlete, LocalDate.of(2026, 6, 14), "RACE", false);
+        race(athlete, LocalDate.of(2026, 7, 5), "TEST", true);
+        race(athlete, LocalDate.of(2025, 7, 5), "RACE", true);
+        race(stranger, LocalDate.of(2026, 8, 5), "RACE", true);
+
+        assertThat(year.races(athlete, ROME, first, first.plusYears(1))).isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("di ogni lunghezza la corsa più veloce, gare comprese; non quelle scritte a mano, né un'altra disciplina")
+    void theFastestRuns() {
+        LocalDate first = LocalDate.of(2026, 1, 1);
+        activity(athlete, "2026-02-10T08:00:00Z", "RUNNING", 10_050, 3300);
+        activity(athlete, "2026-02-12T08:00:00Z", "RUNNING", 10_000, 3000);
+        activity(athlete, "2026-02-14T08:00:00Z", "RUNNING", 5_000, 1500);
+        activity(athlete, "2026-02-15T08:00:00Z", "RUNNING", 3_000, 700);
+        activity(athlete, "2026-02-16T08:00:00Z", "CYCLING", 20_000, 2400);
+        activity(stranger, "2026-02-16T08:00:00Z", "RUNNING", 21_100, 5000);
+        UUID typed = activity(athlete, "2026-02-17T08:00:00Z", "RUNNING", 5_000, 1000);
+        jdbc.update("UPDATE activities SET source = 'MANUAL' WHERE id = ?", typed);
+        UUID race = race(athlete, LocalDate.of(2026, 4, 12), "RACE", true);
+        jdbc.update("UPDATE athlete_results SET sport = 'RUNNING', distance_m = 21097, duration_s = 6300 WHERE event_id = ?", race);
+
+        assertThat(year.fastestRuns(athlete, ROME, first, first.plusYears(1), 4950, 43_500)).containsExactly(
+                new YearRecapRepository.RunRow(5000, 1500), new YearRecapRepository.RunRow(10_000, 3000),
+                new YearRecapRepository.RunRow(21_097, 6300));
+    }
+
+    private UUID race(UUID user, LocalDate day, String kind, boolean result) {
+        UUID id = UUID.randomUUID();
+        jdbc.update("INSERT INTO athlete_events (id, user_id, event_on, kind, title, created_at) VALUES (?, ?, ?, ?, 'x', now())",
+                id, user, day, kind);
+        if (result) {
+            jdbc.update("INSERT INTO athlete_results (id, user_id, event_id, happened_on, created_at) VALUES (?, ?, ?, ?, now())",
+                    UUID.randomUUID(), user, id, day);
+        }
+        return id;
+    }
+
     /** The watch's row keeps its own source: read from there, a session merged into it would lose its kilos. */
     @Test
     @DisplayName("una seduta unita alla riga dell'orologio si trova; una aperta, un CrossFit e un id che non è suo no")

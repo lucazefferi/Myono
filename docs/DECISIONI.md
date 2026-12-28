@@ -734,6 +734,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-27 (4) — Gli avvisi della home subito sotto la condizione, sopra «Chiedi a Myono»
 - 2026-12-27 (8) — «Il tuo 2026» per ora solo agli admin
 - 2026-12-27 (9) — «Il tuo 2026» ridisegnato: una foto per storia, la torta delle discipline, ogni storia da condividere, e la voce nel menu
+- 2026-12-28 (1) — «Il tuo 2026» si condivide con la propria foto, e dice le settimane di fila, le gare, la classifica e l'età di fitness
 
 ### Nutrizione, peso, check-up e salute
 
@@ -66011,3 +66012,48 @@ dentro la risposta è in memoria.
 Prove: `TheYearRecapRendersTest` (la foto e il bottone di ogni storia, la torta, i punti), `TheYearRecapHidesWhatItDoesNotHaveTest.theSlicesAddUp`,
 `TheYearRecapIsReopenedFromTheMenuTest`, `TheYearPictureGoesThroughOneRoadTest`, `year-recap.test.mjs`; e le pagine servite dall'app con
 un anno di prova, guardate nei due stili a 390 e a 360, con le sette immagini aperte. Su un telefono vero la condivisione non è provata.
+
+## 2026-12-28 (1) — «Il tuo 2026» si condivide con la propria foto, e dice le settimane di fila, le gare, la classifica e l'età di fitness
+
+Luca, sul telefono, il giorno dopo: *«Immagini sono quasi tutte sgranate, alcune non si legge il testo perché l'immagine di sfondo è
+chiara. La scheda finale nessuno la condivide con scritto ci vediamo nel 2027. Deve essere pensata per essere condivisa»*.
+
+**Le foto sono rifatte da capo.** Quelle del 27/12 erano ritagli piccoli delle carte, ingranditi dal telefono. Ora sono 1080 per
+1920, ricostruite a quattro volte la misura, con l'atleta staccato dal suo sfondo su una luce sola, e scure dove cadono le parole e il marchio.
+I nomi dei file sono nuovi (`atleta-*`), perché le immagini si tengono in memoria un anno.
+
+**La copertina e l'ultima storia sono due manifesti**: «Il mio 2026» grande, con l'atleta davanti. La foto dell'ultima è lo sport più
+allenato, quella della copertina il secondo (`YearRecap.photos`): chi nuota si trovava un corridore. Per bici e camminata non abbiamo una foto, e resta il corridore; e
+sono tutti uomini.
+
+**Quattro cifre e una sola icona per cifra.** *«Nel caso ce ne siano 5 o 6 se un utente fa più sport?»*: i chilometri sono un totale
+solo, quanti che siano gli sport. Il primo giro ci metteva sopra le icone di tutti, il secondo le prime tre, e *«rompono la coerenza
+grafica»*: ne resta una, lo sport con più chilometri. Quali sono gli altri lo dice la storia «Chilometri».
+
+**Sotto ogni storia due bottoni, «Condividi» e «Sostituisci immagine di sfondo»**: la foto dell'atleta prende il colore, il buio sotto le parole
+e il posto della nostra, una per storia; due dita la spostano e la ingrandiscono, uno solo cambia storia. Una foto molto chiara si
+scurisce da sé (`toneOf`), o la neve cancella le parole. **La foto non parte dal telefono**: il campo non ha nome, la pagina la
+disegna e basta, e ricaricando non c'è più. L'informativa non cambia.
+
+**La copertina conta** (*«N allenamenti, N settimane consecutive, N gare, sport praticati»*): le settimane di fila sono da
+lunedì a domenica, dentro l'anno, e si dicono da due in su; una gara conta se ha un risultato o un allenamento quel giorno, perché una
+solo segnata può non essere stata corsa. Senza gare ci sono i record battuti.
+
+**L'età di fitness viene da una corsa e da una tabella pubblicata** (`FitnessAge`). Fra le corse dell'anno da 5 km alla maratona, gare
+comprese e quelle scritte a mano no, si prende quella che vale di più con la formula di Daniels e Gilbert (1979); l'età è quella in cui la persona di
+mezzo, dello stesso sesso, ha lo stesso ossigeno, nel registro FRIEND (Kaminsky, *Mayo Clinic Proceedings* 2015). **Sotto la metà della sua
+età non si dice niente**: una corsa facile vale meno dell'atleta, mai di più, e dirgli che è più vecchio sarebbe un'accusa senza
+prova. Mai sotto i 20 anni, e solo fra i 18 e i 69. **Chi non corre non ce l'ha**: la stima dal battito a riposo è provata solo su uomini
+molto allenati, e non la usiamo.
+
+**La classifica non dice «mondiale» dove il mondo non è misurato.** Luca: *«tipo "meglio del 68% della popolazione mondiale"»*. Nessuno ha
+misurato la forma del mondo: FRIEND sono test da sforzo fatti negli Stati Uniti, quindi la frase è «Top 12% degli uomini della tua età», e
+si ferma a «Top 10%». Del mondo si sa una cosa: il 31% degli adulti non arriva ai 150 minuti a settimana chiesti dall'OMS (*Lancet Global
+Health* 2024). Chi in media ci arriva legge «ti muovi più del 31% degli adulti del mondo», e per chi non corre è la classifica.
+
+**Da ricontrollare prima di riaprire a tutti**: le riviste non si aprono da qui, e la tabella è stata confrontata con chi la cita. Non
+hanno conferma due valori, il nono decimo delle donne di 50-59 e 60-69 anni (32,0 e 27,0).
+
+Prove: `TheFitnessAgeTest`, `TheYearRecapRendersTest`, `TheYearIsCountedOnTheAthletesDaysIT` (settimane, gare, corse),
+`year-recap.test.mjs` (la foto copre sempre lo sfondo, le due dita, il tono); e le pagine servite dall'app nei due stili, a 390 e a 360, con
+tre foto scelte. Un telefono vero non è provato.

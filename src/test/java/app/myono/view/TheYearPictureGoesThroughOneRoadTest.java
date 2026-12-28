@@ -46,7 +46,7 @@ class TheYearPictureGoesThroughOneRoadTest {
         assertThat(ScriptSource.function(recap, "logoReady")).contains("/img/myono-story.png");
         assertThat(ScriptSource.function(recap, "loaded")).contains("addEventListener(\"error\", reject)");
         String make = ScriptSource.function(recap, "makePicture");
-        assertThat(make).as("si disegna dopo il marchio e i caratteri").contains("Promise.all([logoReady(), lettersReady(), photoOf(story)])");
+        assertThat(make).as("si disegna dopo il marchio e i caratteri").contains("Promise.all([logoReady(), lettersReady(), sceneOf(story)])");
         assertThat(make.indexOf("draw(")).isGreaterThan(make.indexOf("logoReady()"));
         assertThat(ScriptSource.function(recap, "draw")).contains("c.drawImage(logo");
         assertThat(Path.of("src/main/resources/static/img/myono-story.png")).exists();
@@ -57,7 +57,7 @@ class TheYearPictureGoesThroughOneRoadTest {
     void theGroundIsPaintedFirst() throws IOException {
         String recap = ScriptSource.code(RECAP);
         assertThat(recap).contains("var W = 1080;").contains("var H = 1920;");
-        assertThat(ScriptSource.function(recap, "makePicture")).contains("toBlob(").contains("\"image/jpeg\", 0.92");
+        assertThat(ScriptSource.function(recap, "makePicture")).contains("toBlob(").contains("\"image/jpeg\", 0.95");
         String draw = ScriptSource.function(recap, "draw");
         int ground = draw.indexOf("c.fillRect(0, 0, W, H)");
         assertThat(ground).isPositive().isLessThan(draw.indexOf("drawScene(")).isLessThan(draw.indexOf("drawImage("))

@@ -78,6 +78,39 @@ public class YearRecapRepository {
              WHERE session IS NOT NULL
             """;
 
+    private static final String WEEKS = """
+            SELECT DISTINCT CAST(date_trunc('week', start_time AT TIME ZONE ?) AS date) AS monday
+              FROM activities
+             WHERE user_id = ? AND start_time >= ? AND start_time < ?
+             ORDER BY monday
+            """;
+
+    /** The runs an easy hour does not hide: of the ones as long to the kilometre, the fastest. A hand-written one is not measured. */
+    private static final String FASTEST_RUNS = """
+            SELECT DISTINCT ON (round(distance_m / 1000)) distance_m, duration_s
+              FROM (SELECT distance_m, duration_s
+                      FROM activities
+                     WHERE user_id = ? AND start_time >= ? AND start_time < ?
+                       AND sport_type = 'RUNNING' AND source <> 'MANUAL'
+                    UNION ALL
+                    SELECT distance_m, duration_s
+                      FROM athlete_results
+                     WHERE user_id = ? AND happened_on >= ? AND happened_on < ? AND sport = 'RUNNING') AS runs
+             WHERE distance_m BETWEEN ? AND ? AND duration_s > 0
+             ORDER BY round(distance_m / 1000), duration_s / distance_m
+            """;
+
+    private static final String RACES = """
+            SELECT count(*) AS n
+              FROM athlete_events e
+             WHERE e.user_id = ? AND e.kind = 'RACE' AND e.event_on >= ? AND e.event_on < ?
+               AND (EXISTS (SELECT 1 FROM athlete_results r WHERE r.event_id = e.id AND r.user_id = e.user_id)
+                    OR EXISTS (SELECT 1 FROM activities a
+                                WHERE a.user_id = e.user_id
+                                  AND a.start_time >= CAST(e.event_on AS timestamp) AT TIME ZONE ?
+                                  AND a.start_time < CAST(e.event_on + 1 AS timestamp) AT TIME ZONE ?))
+            """;
+
     private final JdbcTemplate jdbc;
 
     public YearRecapRepository(JdbcTemplate jdbc) {
@@ -99,6 +132,10 @@ public class YearRecapRepository {
 
     /** The longest outing, on the athlete's day. */
     public record OutingRow(String sport, double metres, LocalDate day) {
+    }
+
+    /** A run by its distance and its time. */
+    public record RunRow(double metres, int seconds) {
     }
 
     /** How many workouts, and it stops counting at {@code limit}: the Home only asks whether there are enough. */
@@ -130,6 +167,29 @@ public class YearRecapRepository {
                                 rs.getBigDecimal("distance_m").doubleValue(), rs.getObject("day", LocalDate.class)),
                         zone.getId(), userId, Timestamp.from(from), Timestamp.from(to))
                 .stream().findFirst();
+    }
+
+    /** The Mondays of the weeks with at least one workout, oldest first: fifty-three at most. */
+    public List<LocalDate> weeks(UUID userId, ZoneId zone, Instant from, Instant to) {
+        return jdbc.query(WEEKS, (rs, row) -> rs.getObject("monday", LocalDate.class),
+                zone.getId(), userId, Timestamp.from(from), Timestamp.from(to));
+    }
+
+    /** The fastest run of each length to the kilometre, a race's own time included. */
+    public List<RunRow> fastestRuns(UUID userId, ZoneId zone, LocalDate from, LocalDate to, double shortest, double longest) {
+        return jdbc.query(FASTEST_RUNS,
+                (rs, row) -> new RunRow(rs.getBigDecimal("distance_m").doubleValue(), rs.getInt("duration_s")),
+                userId, Timestamp.from(from.atStartOfDay(zone).toInstant()), Timestamp.from(to.atStartOfDay(zone).toInstant()),
+                userId, from, to, shortest, longest);
+    }
+
+    /**
+     * The races done between two days, the second excluded: with a result, or with a workout on their day. One that was only
+     * marked on the calendar may never have been run.
+     */
+    public int races(UUID userId, ZoneId zone, LocalDate from, LocalDate to) {
+        Integer count = jdbc.queryForObject(RACES, Integer.class, userId, from, to, zone.getId(), zone.getId());
+        return count == null ? 0 : count;
     }
 
     /**

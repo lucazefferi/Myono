@@ -86,7 +86,8 @@ class TheYearRecapPageTest {
     void theStories() {
         AthleteNow now = itIs("2027-01-15T22:00:00Z");
         YearRecap recap = new YearRecap(2026, 365, List.of(new YearRecap.Month(1, 12, 14)), List.of(), List.of(), null,
-                new YearRecap.Gym(14, 0, 0, 0, 50, null), null, new YearRecap.Records(0, List.of()));
+                new YearRecap.Gym(14, 0, 0, 0, 50, null), null, new YearRecap.Records(0, List.of()),
+                new YearRecap.Totals(1, 0, 1, 40), null);
         when(recaps.enough(ATHLETE, 2026, ROME)).thenReturn(true);
         when(recaps.of(ATHLETE, now)).thenReturn(recap);
 
