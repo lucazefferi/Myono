@@ -19,9 +19,10 @@ public enum GymMethod {
             + " before the load."),
 
     /** Another endurance sport: concurrent training. */
-    CONCURRENT("CONCURRENT - they train an endurance sport too: few heavy fundamentals, 3-4 x 4-6, far from failure"
-            + " (2-4 in reserve), and what that sport needs. The legs are in at most two cards of the week: the others train"
-            + " the upper body and the core. Arm isolation only when they ask for the arms or for complete cards."),
+    CONCURRENT("CONCURRENT - they train an endurance sport too. The legs, in at most two cards of the week: few heavy"
+            + " fundamentals, 3-4 x 4-6, far from failure (2-4 in reserve), and what that sport needs, the quadriceps as much as"
+            + " the glutes and the hamstrings. The upper body as for who only trains in the gym, by the goal they chose: chest,"
+            + " back, shoulders and arms, at least as many exercises in the week as the legs."),
 
     /** Short sessions: antagonist supersets. */
     SUPERSETS("ANTAGONIST SUPERSETS - the session is short: pair a push with a pull (bench and row), one after the other,"

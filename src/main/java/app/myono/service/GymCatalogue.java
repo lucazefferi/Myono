@@ -150,6 +150,11 @@ public class GymCatalogue {
         return catalog.namedIn(words);
     }
 
+    /** The exercises they wrote they do not want ({@link ExerciseCatalog#refusedIn}). */
+    List<List<String>> refusedIn(String words) {
+        return catalog.refusedIn(words);
+    }
+
     /** Gli esercizi che questo atleta può fare in questo luogo, con i dolori e gli infortuni che ha adesso. */
     public Allowed allowedFor(UUID userId, GymPlace place) {
         return allowedFor(userId, place, Set.of());
@@ -365,7 +370,7 @@ public class GymCatalogue {
                 muscles(exercise.primaryMuscles()), muscles(exercise.secondaryMuscles()));
     }
 
-    private static String muscles(List<CatalogExercise.Muscle> muscles) {
+    static String muscles(List<CatalogExercise.Muscle> muscles) {
         return muscles.isEmpty() ? "-" : muscles.stream().map(GymCatalogue::lower).collect(Collectors.joining(","));
     }
 

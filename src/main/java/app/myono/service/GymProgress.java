@@ -24,15 +24,17 @@ import java.util.function.Supplier;
  */
 public final class GymProgress {
 
-    /** I passi di una proposta, nell'ordine. */
-    public enum Step { PROFILE, PLAN, WRITE, CHECK }
+    /** I passi di una proposta, nell'ordine. The last, since 28/12, only for a plan the coach reads again ({@link PlanReviewer}). */
+    public enum Step { PROFILE, PLAN, WRITE, CHECK, REVIEW }
 
     /**
      * Quanto dura un passo, in secondi: la partenza dai tempi dei log del 05/12 (una scheda in una chiamata, 63 secondi), poi la
-     * media delle proposte vere. Sei chiavi fisse (la sesta, dal 12/12, la scrittura di una scheda di corsa): la mappa non cresce.
+     * media delle proposte vere. Sette chiavi fisse (la sesta, dal 12/12, la scrittura di una scheda di corsa; la settima, dal
+     * 28/12, il piano riletto): la mappa non cresce.
      */
     static final Map<String, Double> STARTING_SECONDS = Map.of(
-            "PROFILE", 1.0, "PLAN", 20.0, "WRITE_ONE", 60.0, "WRITE_PARTS", 35.0, "CHECK", 10.0, "RUN_WRITE", 25.0);
+            "PROFILE", 1.0, "PLAN", 20.0, "WRITE_ONE", 60.0, "WRITE_PARTS", 35.0, "CHECK", 10.0, "RUN_WRITE", 25.0,
+            "REVIEW", 20.0);
 
     private static final Map<String, Double> SECONDS = new ConcurrentHashMap<>(STARTING_SECONDS);
 
@@ -52,6 +54,9 @@ public final class GymProgress {
     private final LongSupplier nanos;
     private final boolean counts;
     private final boolean run;
+    /** Whether the job writes cards, and whether the coach reads the plan after it: the steps the bar counts. */
+    private boolean writes = true;
+    private boolean reviews;
     private Step step = Step.PROFILE;
     private long stepStarted;
     private boolean planned;
@@ -86,6 +91,21 @@ public final class GymProgress {
      */
     public static GymProgress forARunJob() {
         return new GymProgress(System::nanoTime, true, true);
+    }
+
+    /**
+     * The bar of a new plan's job ({@link PlanCardDrafts}, 28/12): its gym cards, when it needs some, and the coach reading the
+     * whole plan.
+     */
+    public static GymProgress forAPlan(boolean writesCards, boolean readAfter) {
+        return forAPlan(System::nanoTime, writesCards, readAfter);
+    }
+
+    static GymProgress forAPlan(LongSupplier nanos, boolean writesCards, boolean readAfter) {
+        GymProgress progress = new GymProgress(nanos, true);
+        progress.writes = writesCards;
+        progress.reviews = readAfter;
+        return progress;
     }
 
     /** La barra del lavoro in corso su questo thread, o una che nessuno legge. */
@@ -162,7 +182,7 @@ public final class GymProgress {
 
     /**
      * A sentence of the work really being done (18/12, Luca: «leggo il tuo profilo, verifico i tuoi infortuni, leggo le tue
-     * indicazioni [...] l'attesa è motivata»): a message key of {@code plan.wait.say.*}, and the body areas it names
+     * indicazioni [...] l'attesa è motivata»): a message key of {@code plan.wait.say.*} or a step's, and the body areas it names
      * ({@code pain.area.*} suffixes) when it names some. Said by {@link GymDesigner} as it does the thing, never on a timer.
      */
     public record Said(String key, java.util.List<String> areas) {
@@ -224,11 +244,22 @@ public final class GymProgress {
         }
     }
 
+    /** The coach reads the whole plan; the sentence is the step's own. */
+    public void reviewing() {
+        lock.lock();
+        try {
+            moveTo(Step.REVIEW);
+        } finally {
+            lock.unlock();
+        }
+        say("plan.wait.step.REVIEW");
+    }
+
     private void finish() {
         lock.lock();
         try {
-            if (!finished && step == Step.CHECK) {
-                record(keyOf(Step.CHECK), seconds(nanos.getAsLong() - stepStarted));
+            if (!finished && (step == Step.CHECK || step == Step.REVIEW)) {
+                record(keyOf(step), seconds(nanos.getAsLong() - stepStarted));
             }
             finished = true;
         } finally {
@@ -238,7 +269,7 @@ public final class GymProgress {
 
     private void moveTo(Step next) {
         long now = nanos.getAsLong();
-        if (next.ordinal() > step.ordinal()) {
+        if (next.ordinal() > step.ordinal() && writes) {
             record(keyOf(step), seconds(now - stepStarted));
         }
         step = next;
@@ -305,7 +336,7 @@ public final class GymProgress {
             double total = 0;
             double current = 0;
             for (Step one : Step.values()) {
-                if (one == Step.PLAN && !planned) {
+                if (one == Step.PLAN && !planned || one == Step.REVIEW && !reviews || one != Step.REVIEW && !writes) {
                     continue;
                 }
                 double length = expected(keyOf(one));

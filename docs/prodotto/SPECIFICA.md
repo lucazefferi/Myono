@@ -1832,6 +1832,15 @@ informativo senza vendor lock-in.
 > carta (`docs/DECISIONI.md`, 2026-11-06 (15)).
 > **[v4.458] (2026-11-06)** **Con «Mai» o «Quando approvo io» due palestre uguali in giorni di fila restano solo quando non c'è
 > un'altra disposizione**, anche fra la domenica e il lunedì (`docs/DECISIONI.md`, 2026-11-06 (14)).
+> **[v4.910] (2026-12-28)** **Un piano nuovo ha regole in ordine su ogni settimana, e il coach lo rilegge prima dell'atleta.** Niente
+> lavoro di gambe in palestra, nemmeno un richiamo, il giorno prima di una corsa dura o lunga; mai le due corse di fila; mai le gambe in
+> palestra due giorni di fila, se la settimana ha un altro ordine, anche fra la domenica e il lunedì. **Le corse cambiano**: il lungo sale
+> di un km a settimana di carico, uno su due finisce più svelto, nello scarico scende al 70%; chi corre una volta a settimana alterna il
+> lungo e una seduta dura. **La palestra di chi corre** ha la parte alta almeno quanto le gambe, e sempre qualcosa per i quadricipiti.
+> **Nella proposta** ci sono anche le schede scelte dall'atleta, con il loro giorno; ogni corsa dice i km o le ripetute, e una settimana
+> di scarico dice «più leggera». **Al passo «Quali schede usi?»** le schede sono divise in create da te, create da Myono e importate da
+> una foto, dicono la data e si aprono sugli esercizi. L'attesa ha un passo in più, «Rileggo tutto il piano»
+> (`docs/DECISIONI.md`, 2026-12-28 (6); `docs/prodotto/MODELLO.md` §6).
 > **[v4.660] (2026-12-01)** **«No, cambio qualcosa» sotto la proposta del piano riporta al modulo**, com'era scritto e
 > sull'ultimo passo, dove il riquadro delle parole dice cosa cambiare; non apre più una casella sotto la proposta
 > (`docs/DECISIONI.md`, 2026-12-01).

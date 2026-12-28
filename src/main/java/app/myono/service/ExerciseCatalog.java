@@ -340,13 +340,22 @@ public final class ExerciseCatalog {
      * is a run on the plan, not a treadmill in the card.
      */
     public List<List<String>> namedIn(String words) {
+        return namedIn(words, false);
+    }
+
+    /** The exercises in the clauses with a refusal, «niente leg extension»: what a correction must not bring back (28/12). */
+    public List<List<String>> refusedIn(String words) {
+        return namedIn(words, true);
+    }
+
+    private List<List<String>> namedIn(String words, boolean refused) {
         if (words == null || words.isBlank()) {
             return List.of();
         }
         List<List<String>> named = new ArrayList<>();
         for (String clause : words.split("[,;:.!?()\\n]+")) {
             List<String> plain = java.util.Arrays.asList(normalize(clause).split(" "));
-            if (plain.stream().anyMatch(REFUSALS::contains)) {
+            if (plain.stream().anyMatch(REFUSALS::contains) != refused) {
                 continue;
             }
             for (String item : normalize(clause).split(" (?:e|ed|and|poi|oppure|o|or|piu|plus) ")) {

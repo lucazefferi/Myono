@@ -739,6 +739,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (3) — Il marchio bianco in alto a destra su ogni storia del 2026
 - 2026-12-28 (4) — Una musica nostra sotto le storie del 2026
 - 2026-12-28 (5) — L'immagine del 2026 si legge intera anche in un post
+- 2026-12-28 (6) — Un piano nuovo lo rilegge il coach, e le sue regole valgono su ogni settimana: gambe fresche, corse che cambiano, palestra equilibrata
 
 ### Nutrizione, peso, check-up e salute
 
@@ -66203,3 +66204,86 @@ storie e post, e non due bottoni. La storia dei giorni, la più alta, viene per 
 
 **La distanza più lunga è un numero e basta**: «Distanza più lunga: 16,6 km». Diceva anche la disciplina e il giorno, e un vanto con scritto
 «camminata» non lo era più (Luca: *«metti solo la distanza maggiore coperta, fine»*).
+
+## 2026-12-28 (6) — Un piano nuovo lo rilegge il coach, e le sue regole valgono su ogni settimana: gambe fresche, corse che cambiano, palestra equilibrata
+
+Nella notte del 28/12 sono arrivate insieme le lamentele dei tester e quelle di Davide sulla stessa cosa: il piano non sembrava di un
+allenatore.
+
+- I tester, su corsa e palestra: *«pochissimo upper e quasi tutti esercizi di catena cinetica posteriore»*, uno senza un solo
+  esercizio per i quadricipiti; e chi corre una volta a settimana riceveva quasi sempre salite o ripetute.
+- Davide, su una proposta con le gambe il martedì, un richiamo dei quadricipiti il giovedì e il lungo il venerdì: *«gambe, richiamo il
+  giorno dopo e quello dopo ancora il lungo»*. E sulle sue otto settimane: *«Tutte le settimane sono identiche»*.
+- *«Scelte io le schede palestra e non me le mostra»*, e al passo «Quali schede usi?»: *«è un casino capire cosa c'è dentro […] devo
+  vedere data di creazione e chi le ha create»*.
+
+E su come correggere: *«non devi sistemare le singole istanze, devono esserci delle regole che le disciplinano»*, e *«faglielo leggere al
+modello visto che il nostro codice fa cazzate»*. Quindi due cose insieme: regole in Java che valgono su ogni incrocio di sedute, e il
+coach che rilegge il piano intero prima che l'atleta lo veda.
+
+**Perché succedeva.** Le regole della settimana avevano pesi vicini, e due preferenze piccole compravano il lungo il giorno dopo la
+palestra; contava solo una scheda *pesante* per le gambe, quindi tre serie di leg extension il giorno prima non costavano niente; il
+lungo non era una seduta «dura»; e con cinque sedute si provavano solo gli ordini dentro i giorni di `ProgrammeWriter.chooseDays`, dove
+spesso non ce n'era uno buono. Il lungo seguiva solo il volume (a 20 km a settimana 9 km per tre settimane), e una corsa sola a
+settimana teneva la prima della lista, quella dura. La scheda delle gambe di chi corre era quasi tutta femorali e glutei, e niente
+chiedeva la parte alta. E dal 09/10, quando le settimane sono passate a Java, **nessuno rileggeva il piano**: il modello vedeva solo le
+schede.
+
+**La settimana ha regole in ordine** (`MixedWeeks`, «THE RULES OF THE WEEK, IN ORDER»). Quattro gruppi, e ognuno pesa più di tutti
+quelli sotto messi insieme: una regola cede solo quando nessun ordine dei giorni la tiene.
+
+1. Quello che ha detto l'atleta: un giorno mai per uno sport, mai due uguali di fila; e due sedute dure nello stesso giorno.
+2. Il test per primo, i giorni chiesti, i giorni senza niente di duro.
+3. Gambe e braccia fresche: niente lavoro di gambe in palestra, nemmeno un richiamo, il giorno prima di una corsa dura o lunga; una
+   corsa dura e il lungo mai di fila; niente schiena pesante prima di un WOD o di un nuoto intenso. Anche fra la domenica e il lunedì.
+4. Il resto, a peso: gli stessi muscoli due giorni di fila, due dure vicine, il lungo nel fine settimana, il riposo in mezzo. **Qui sta
+   anche «gambe in palestra il giorno dopo le gambe in palestra»**, pesante la prima o la seconda, **e la stessa scheda due giorni di
+   fila**: valgono pure per chi ha detto sì a due palestre di fila, e fra la domenica e il lunedì, dove una settimana chiudeva con la
+   scheda del petto e la dopo apriva con la stessa.
+
+Si provano tutti gli ordini su tutti i giorni liberi, e la settimana tiene la sua forma: dopo la prima, le stesse discipline negli
+stessi giorni, anche nello scarico, e il lungo nel fine settimana quando è libero. Quello che cambia sta dentro le sedute. **Il test
+di forza prende il posto della scheda più pesante
+per le gambe**, non dell'ultima spuntata: è squat e stacchi, e accanto a quella le gambe in palestra diventavano tre volte in una
+settimana.
+
+**Le corse cambiano ogni settimana** (`PlanWriter`, con i numeri della guida). Il lungo sale di un km a settimana di carico, scende al
+70% in uno scarico e riparte da dov'era, al più il 110% del più lungo delle ultime quattro e i minuti del livello (75, 100, 120, 150);
+uno su due finisce più svelto nell'ultimo quarto, dal livello L2. Salite e fartlek partono da 8 ripetizioni dal livello L2. **Chi corre
+una volta a settimana** alterna il lungo e una seduta dura, e nello scarico corre facile; se non dice i km, si contano dalle sue corse e
+non da 20. Con una sola seduta dura a settimana entrano nel giro anche le salite.
+
+**La palestra di chi fa anche uno sport di gambe è equilibrata** (`GymCardCheck.outOfBalance`, `MODULO-PALESTRA.md` §3): su due schede o
+più, la parte alta ha almeno tanti esercizi quanti le gambe, c'è sempre qualcosa per i quadricipiti, e glutei, femorali e hinge sono al
+più metà del lavoro di gambe. Prima lo si richiede al coach, con le altre correzioni; quello che resta lo cambia il server, mai il primo
+esercizio di una scheda né uno chiesto. Non vale per chi ha chiesto schede per le gambe, o più glutei e femorali, e **mai sulle schede
+dell'atleta**.
+
+**Il coach rilegge ogni piano nuovo** (`PlanReviewer`, una chiamata per proposta, dentro l'attesa: «Rileggo tutto il piano»). Legge la
+guida, le settimane, le schede con gli esercizi e quello che l'atleta ha detto, e risponde con tre elenchi chiusi: i giorni della
+settimana, il giro delle corse dure, al più cinque esercizi da cambiare. **Lui corregge, Java scrive**: i giorni valgono se sono le
+stesse sedute su giorni dell'atleta e se non rompono una regola dei primi tre gruppi che il nostro ordine teneva, né mettono gli stessi
+muscoli o le gambe due giorni di fila dove non c'erano; un esercizio entra se l'atleta può farlo, se nessuna scheda ce l'ha e se la
+settimana non peggiora. Quello che ha cambiato resta sul piano (`coach_review`, V307), così una riscrittura non lo perde. Senza modello,
+senza budget o con una risposta che non si legge il piano resta quello di Java: la proposta arriva sempre. Costa 0,3-0,4 centesimi di
+dollaro a piano (stima dai token del prompt), e circa 15-20 secondi in più di attesa; si spegne con `APP_AI_PLAN_REVIEW=false`.
+
+**Le schede si vedono.** Nella proposta ci sono anche quelle scelte dall'atleta, con i loro esercizi e il giorno in cui tornano quasi
+sempre (la prima settimana il test di forza sposta le altre, e due schede dicevano «Giovedì»). Ogni corsa dice il suo numero («Lungo», 9
+km e poi 10), e una settimana di scarico dice «più leggera». In «Quali schede usi?» le schede sono divise in create da te, create da
+Myono e importate da una foto; ognuna dice la data e si apre sugli esercizi.
+
+**Numeri scelti da Claude, da confermare con Davide**: i pesi del gruppo 4, il km in più a settimana e il 70% del lungo, i minuti
+per livello, l'alternanza di chi corre una volta, «almeno quanti» e «al più metà» della palestra.
+
+**Deliberatamente così.**
+- **Un blocco verso una gara non si rilegge**: ha le sue fasi (`ProgrammeWriter`), e un ordine nuovo dei giorni le romperebbe.
+- **Un piano già in calendario non cambia da solo**: prende le regole nuove alla prima riscrittura, dalle settimane che restano.
+- **Il coach vero non si è potuto provare da qui**: provati il prompt, i controlli e la strada intera con un modello finto. Quanto spesso
+  corregge, e in quanto tempo, lo dice il registro dopo il rilascio (`OPERAZIONI.md` §6.1tervicies).
+- **La configurazione iniziale troppo lunga**, segnalata dagli stessi tester, è un'altra cosa: si decide con un mock.
+
+Prove, viste fallire con 52 mutazioni: `TheWeekKeepsItsRulesTest` (tutti gli ordini di ogni settimana, su sette incroci e 29 combinazioni di
+giorni «no»), `TheCoachsDaysAreFollowedTest`, `ThePlansRunsChangeEveryWeekTest`, `AWeekOfARunnersGymIsBalancedTest` (mille settimane a
+caso), `TheCoachReadsThePlanTest`, `TheCoachReadsThePlanBeforeTheProposalTest`, `GymProgressTest`, `ASavedCardInAProposalTest`,
+`TheProposalSaysWhatEachDayIsTest`, `ThePlansPagesRenderTest`; e su PostgreSQL `TheAthletesCardsInAPlanIT` e `TheCoachsWeekStaysOnThePlanIT`.

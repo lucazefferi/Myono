@@ -77,6 +77,7 @@ Forza relativa = 1RM / peso corporeo (U uomini · D donne). La tecnica di ogni e
 
 **Con un altro sport** (lavoro sulle gambe = ogni lavoro caricato per quadricipiti, femorali, glutei o polpacci):
 - **Chi fa anche uno sport delle gambe (corsa, trail, bici, Hyrox, OCR) in palestra le allena in al più due schede a settimana**, quante che siano le schede: le sue gambe lavorano già in ogni uscita. Le altre schede sono parte alta e core, complete.
+- **E la sua settimana di palestra è equilibrata**: la parte alta (petto, schiena, spalle, braccia) ha almeno tanti esercizi quanti le gambe; e delle gambe al più metà sono per glutei e femorali, con sempre un esercizio per i quadricipiti (squat, pressa, split squat o leg extension). Solo se chiede lui glutei o femorali questa seconda parte cede.
 - Il giorno prima di una seduta dura di quello sport (ripetute, un lungo, una gara, una partita, una simulazione), niente per i muscoli che usa: prima di corsa o bici niente gambe né polpacci; prima di una simulazione di Hyrox niente spalle pesanti, slitta ed ergometri. E la presa non arriva sfinita.
 - Una scheda va su un giorno libero prima che su un giorno che ha già una seduta; se deve dividerlo, il `why` lo dice.
 - La scheda più pesante per le gambe va sul giorno libero ad almeno 2 giorni da una seduta dura o da una partita e ad almeno 3 dalla prossima partita, gara o seduta più lunga, mai il giorno dopo. Se la settimana non ha quel giorno, il più lontano, e più leggera.
@@ -101,7 +102,7 @@ Forza relativa = 1RM / peso corporeo (U uomini · D donne). La tecnica di ogni e
 | Lower | Squat o pressa · hinge · monolaterale · secondo esercizio per i quadricipiti · femorali o polpacci · core | L1 |
 | Push / Pull / Legs | Due multiarticolari dello schema, poi complementari e isolamento | L2 |
 | Una zona | 2 multiarticolari + 2-3 isolamenti della stessa zona | L3 |
-| Per chi corre (la scheda delle gambe) | Salti progressivi a inizio scheda · 1-2 fondamentali · forza su una gamba · un esercizio per i femorali (stacco rumeno o leg curl) · polpacci a ginocchio teso e piegato (non di fila) · anche (glutei e abduttori) · core. La parte alta va nelle altre schede | L1 |
+| Per chi corre (la scheda delle gambe) | Salti progressivi a inizio scheda · uno squat o una pressa · un hinge (stacco rumeno o hip thrust) · forza su una gamba (split squat, affondi, step-up) · polpacci a ginocchio teso e piegato (non di fila) · anche (abduttori) · core. Al più metà per glutei e femorali. La parte alta va nelle altre schede, completa | L1 |
 | Hyrox / OCR | 1-2 fondamentali · gli schemi della gara: spinta e traino della slitta, trasporti, affondi caricati camminando, wall ball, vogatore, SkiErg · gambe e presa sotto fatica | L2 |
 | Over 60 | Hinge o ponte a due gambe · squat guidato · spinta · trazione · trasporto · un equilibrio facile e sorretto in ogni scheda | L0 |
 

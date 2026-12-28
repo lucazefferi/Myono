@@ -39,4 +39,16 @@ class TheProposalSaysTheGymsInARowTest {
                 Locale.ITALIAN);
         assertThat(pairs).containsExactly("mer 11 – gio 12 nov", "lun 30 nov – mar 1 dic");
     }
+
+    /** The strength test of week one takes the back card's Monday, and that card starts on another card's Thursday (28/12). */
+    @Test
+    @DisplayName("il giorno di una scheda è quello di quasi tutte le settimane, non quello della prima")
+    void aCardSaysItsUsualDay() {
+        LocalDate thursday = LocalDate.of(2026, 12, 31);
+        assertThat(PlanProposals.usualDayOf(List.of(thursday, LocalDate.of(2027, 1, 4), LocalDate.of(2027, 1, 11))))
+                .as("due lunedì contro un giovedì").isEqualTo(LocalDate.of(2027, 1, 4));
+        assertThat(PlanProposals.usualDayOf(List.of(LocalDate.of(2027, 1, 4), thursday))).as("alla pari, il primo")
+                .isEqualTo(thursday);
+        assertThat(PlanProposals.usualDayOf(List.of())).as("non è in calendario").isNull();
+    }
 }

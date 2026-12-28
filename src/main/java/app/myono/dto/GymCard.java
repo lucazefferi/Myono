@@ -30,6 +30,21 @@ public record GymCard(String name, DayOfWeek day, String summary, List<ScannedEx
         exercises = exercises == null ? null : Collections.unmodifiableList(new ArrayList<>(exercises));
     }
 
+    /**
+     * A saved card as a proposal shows it (28/12): the ones the athlete chose for a plan, next to those Myono writes for it.
+     * The name carries the variant, because here it is only read.
+     */
+    public static GymCard of(TrainingPlanView plan) {
+        List<ScannedExercise> exercises = new ArrayList<>();
+        for (PlanExerciseView line : plan.exercises() == null ? List.<PlanExerciseView>of() : plan.exercises()) {
+            exercises.add(new ScannedExercise(line.named(), line.sets() == null ? List.of() : line.sets().stream()
+                    .map(set -> new ScannedSchedule.ScannedSet(set.reps(), set.weightKg(), set.restSeconds(),
+                            set.restUpToSeconds())).toList(),
+                    line.notes(), line.catalogId(), line.muscle(), line.singleLimb(), line.effort()));
+        }
+        return new GymCard(plan.name(), null, exercises);
+    }
+
     /** Una scheda senza un giorno suo. */
     public GymCard(String name, String summary, List<ScannedExercise> exercises) {
         this(name, null, summary, exercises);
