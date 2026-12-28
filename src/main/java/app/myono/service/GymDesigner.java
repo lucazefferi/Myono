@@ -312,7 +312,7 @@ public class GymDesigner {
             if (!brief.onlyPicked()) {
                 reading = check.withNamed(reading, named, allowed);
             }
-            reading = reading.in(new GymCardCheck.WeekRules(sports.stream().anyMatch(GymMethod.OF_THE_LEGS::contains)));
+            reading = reading.in(GymCardCheck.WeekRules.of(sports, brief.words()));
         }
         // Meno schede di quelle chieste non sono una proposta: quattro sedute con tre schede lasciano un giorno vuoto.
         if (reading == null || reading.sheets().size() != brief.cards()) {
@@ -365,7 +365,7 @@ public class GymDesigner {
             }
             reading = check.withEveryAsked(reading, allowed);
         }
-        reading = check.opened(check.withoutRepeats(reading, allowed), allowed);
+        reading = check.opened(check.balanced(check.withoutRepeats(reading, allowed), allowed), allowed);
         List<GymCard> cards = check.finish(reading, allowed, brief, written);
         if (cards.isEmpty()) {
             return GymDraft.problem("plan.write.error.notUsable");
@@ -434,7 +434,7 @@ public class GymDesigner {
         Set<String> named = new java.util.LinkedHashSet<>(wanted);
         catalogue.refusedIn(brief.words()).forEach(named::addAll);
         return new Hands(catalogue.allowedFor(userId, brief.place(), wanted), named, brief.words(),
-                new GymCardCheck.WeekRules(sportsBeside(userId, brief).stream().anyMatch(GymMethod.OF_THE_LEGS::contains)));
+                GymCardCheck.WeekRules.of(sportsBeside(userId, brief), brief.words()));
     }
 
     /**

@@ -271,7 +271,7 @@ class TheProposalSaysWhatEachDayIsTest {
         String page = TemplatePages.main("training/plan-proposal", model);
         assertThat(page).contains("Cosa ho capito")
                 .contains("Corsa: polarizzato 80/20, quasi tutto facile e come sedute dure solo ripetute e salite")
-                .contains("Palestra: allenamento concorrente, pochi fondamentali pesanti lontano dal cedimento");
+                .contains("Palestra: allenamento concorrente, pochi esercizi pesanti per le gambe e la parte alta completa");
         assertThat(page.indexOf("Corsa: polarizzato")).isLessThan(page.indexOf("Domenica: mai Palestra"));
         assertThat(page()).as("senza metodo e senza riquadro, niente «Cosa ho capito»").doesNotContain("Cosa ho capito");
     }

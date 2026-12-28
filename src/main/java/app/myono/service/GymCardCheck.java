@@ -104,6 +104,24 @@ public class GymCardCheck {
     /** «Gambe»: the legs and the glutes, the parts of the catalogue's filter. */
     private static final Set<Zone> LEG_ZONES = Set.of(Zone.LEGS, Zone.GLUTES);
 
+    /**
+     * The work of the upper body, by movement and by part - back, chest, shoulders, arms, in the order a week misses them: a row
+     * before a curl - and the work of the legs. The abs, the carries, the jumps and the engines are neither.
+     */
+    private static final List<Set<CatalogExercise.Pattern>> UPPER_PARTS = List.of(
+            Set.of(CatalogExercise.Pattern.HORIZONTAL_PULL, CatalogExercise.Pattern.VERTICAL_PULL),
+            Set.of(CatalogExercise.Pattern.HORIZONTAL_PUSH, CatalogExercise.Pattern.CHEST_ISOLATION),
+            Set.of(CatalogExercise.Pattern.VERTICAL_PUSH, CatalogExercise.Pattern.SHOULDER_ISOLATION),
+            Set.of(CatalogExercise.Pattern.BICEPS, CatalogExercise.Pattern.TRICEPS));
+    private static final Set<CatalogExercise.Pattern> LEG_WORK = Set.of(CatalogExercise.Pattern.SQUAT,
+            CatalogExercise.Pattern.HINGE, CatalogExercise.Pattern.SINGLE_LEG, CatalogExercise.Pattern.KNEE_ISOLATION,
+            CatalogExercise.Pattern.CALVES);
+
+    /** «Più glutei», «rinforzare i femorali»: who asks for the back of the legs gets it, whatever their other sport. */
+    private static final Pattern ASKS_FOR_THE_BACK_OF_THE_LEGS = Pattern.compile("(?iu)\\b(pi[uù]|soprattutto|focus|solo|"
+            + "concentr\\w*|migliorare|rinforzare|rassodare|sviluppare|more|mainly|bigger|stronger|build|grow)\\s+(?:\\S+\\s+){0,3}"
+            + "(glute|femoral|posterior|hamstring|sedere)");
+
     /** Le serie di un esercizio a cui la risposta non le ha date. */
     static final int DEFAULT_SETS = 3;
     private static final int MOST_REPS = 30;
@@ -158,6 +176,12 @@ public class GymCardCheck {
         /** The legs in one card too many: a third for who also runs or rides (23/12, Luca: «Gambe ogni giorno per uno che fa anche corsa»). */
         LEGS_AGAIN("the legs are already in as many cards of the week as this athlete should have - use one for the upper body"
                 + " or the core"),
+        /** Most of the leg work for the glutes and the hamstrings (28/12, testers who run: «quadricipiti zero»). */
+        BACK_OF_THE_LEGS_AGAIN("most of the leg work of the week is for the glutes and the hamstrings - use one for the"
+                + " quadriceps: a squat, a leg press, a split squat, a leg extension"),
+        /** Fewer exercises for the upper body than for the legs (28/12, testers who run: «pochissimo upper»). */
+        TOO_LITTLE_UPPER("the week has fewer exercises for the upper body than for the legs - use one for the part of the upper"
+                + " body the week trains least: back, chest, shoulders or arms"),
         /** The same exercise in two cards (23/12): it is asked to change, and never costs the card an exercise. */
         IN_ANOTHER_CARD("another card of this week has it - use a different exercise for the same job, one that no card has");
 
@@ -169,7 +193,12 @@ public class GymCardCheck {
 
         /** Whether the exercise can still be used as it is: it is better changed, and it stays when nothing takes its place. */
         boolean mayStay() {
-            return this == IN_ANOTHER_CARD;
+            return this == IN_ANOTHER_CARD || balance();
+        }
+
+        /** Whether it is about the week as a whole, and not about the exercise ({@link #balanced}). */
+        boolean balance() {
+            return this == BACK_OF_THE_LEGS_AGAIN || this == TOO_LITTLE_UPPER;
         }
 
         public String said() {
@@ -301,11 +330,18 @@ public class GymCardCheck {
      * What Java knows of the week the cards go in.
      *
      * @param legSport the athlete also trains a sport of the legs: they are in at most {@link #MOST_LEG_CARDS} cards
+     * @param balanced the week is also balanced for them (28/12, {@link #outOfBalance}): not when they ask for the back of the legs
      */
-    public record WeekRules(boolean legSport) {
+    public record WeekRules(boolean legSport, boolean balanced) {
 
         /** Who trains only in the gym, and one card. */
-        public static final WeekRules NONE = new WeekRules(false);
+        public static final WeekRules NONE = new WeekRules(false, false);
+
+        /** From the other sports of the athlete and from what they wrote. */
+        static WeekRules of(java.util.Collection<app.myono.model.SportType> sports, String words) {
+            boolean legs = sports.stream().anyMatch(GymMethod.OF_THE_LEGS::contains);
+            return new WeekRules(legs, legs && (words == null || !ASKS_FOR_THE_BACK_OF_THE_LEGS.matcher(words).find()));
+        }
     }
 
     /**
@@ -572,7 +608,124 @@ public class GymCardCheck {
                 }
             }
         }
+        if (!trainsAny(closed, LEG_ZONES)) {
+            faults.addAll(outOfBalance(reading, known, faults, legCards));
+            faults.sort(Comparator.comparingInt(Fault::card).thenComparingInt(Fault::position));
+        }
         return faults;
+    }
+
+    /** An exercise in its place, for the balance of the week. */
+    private record Place(int card, int position, CatalogExercise exercise) {
+
+        Fault fault(Reason reason) {
+            return new Fault(card, position, exercise.id(), reason);
+        }
+    }
+
+    /**
+     * What puts the week out of balance for who also trains a sport of the legs (28/12). Testers who run and go to the gym:
+     * <i>«solo in palestra pochissimo upper e quasi tutti esercizi di catena cinetica posteriore»</i>, no quadriceps at all.
+     * On the exercises of a week not already at fault: some leg work is for the quadriceps, the upper body has at least as many
+     * exercises as the legs, and at most half of the leg work is for the glutes and the hamstrings. The last ones of a card go
+     * first, never its first exercise nor one the athlete asked for; the legs stay in their cards ({@code legCards}).
+     */
+    private static List<Fault> outOfBalance(Reading reading, Map<String, CatalogExercise> known, List<Fault> faults,
+            Set<Integer> legCards) {
+        if (!reading.rules().balanced() || reading.sheets().size() < 2 || askedForLegs(reading)) {
+            return List.of();
+        }
+        Set<Map.Entry<Integer, Integer>> atFault = faults.stream().map(fault -> Map.entry(fault.card(), fault.position()))
+                .collect(java.util.stream.Collectors.toSet());
+        List<Place> legs = new ArrayList<>();
+        int upper = 0;
+        for (int card = 0; card < reading.sheets().size(); card++) {
+            List<Line> lines = reading.sheets().get(card).lines();
+            for (int position = 0; position < lines.size(); position++) {
+                CatalogExercise exercise = known.get(lines.get(position).id());
+                if (exercise == null || atFault.contains(Map.entry(card, position))) {
+                    continue;
+                }
+                if (isLegWork(exercise)) {
+                    legs.add(new Place(card, position, exercise));
+                } else if (UPPER_PARTS.stream().anyMatch(part -> part.contains(exercise.pattern()))) {
+                    upper++;
+                }
+            }
+        }
+        // What leaves first: outside the leg cards, then the back of the legs, the quadriceps last, from the end of the cards.
+        List<Place> may = legs.stream()
+                .filter(place -> place.position() > 0 && !reading.wanted().contains(place.exercise().id()))
+                .sorted(Comparator.comparing((Place place) -> legCards.contains(place.card()))
+                        .thenComparing(place -> isQuads(place.exercise()) ? 2 : isBackOfTheLegs(place.exercise()) ? 0 : 1)
+                        .thenComparing(Comparator.comparingInt(Place::position).reversed()))
+                .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
+        int left = legs.size();
+        int back = (int) legs.stream().filter(place -> isBackOfTheLegs(place.exercise())).count();
+        int quads = (int) legs.stream().filter(place -> isQuads(place.exercise())).count();
+        boolean canQuads = known.values().stream().anyMatch(GymCardCheck::isQuads);
+        List<Fault> found = new ArrayList<>();
+        Optional<Place> forQuads = quads > 0 || !canQuads ? Optional.empty() : backIn(may, legCards);
+        if (forQuads.isPresent()) {
+            may.remove(forQuads.get());
+            found.add(forQuads.get().fault(Reason.BACK_OF_THE_LEGS_AGAIN));
+            back--;
+            quads++;
+        }
+        for (Place place : List.copyOf(may)) {
+            if (upper >= left || isQuads(place.exercise()) && quads <= 1) {
+                break;
+            }
+            may.remove(place);
+            found.add(place.fault(Reason.TOO_LITTLE_UPPER));
+            back -= isBackOfTheLegs(place.exercise()) ? 1 : 0;
+            quads -= isQuads(place.exercise()) ? 1 : 0;
+            left--;
+            upper++;
+        }
+        while (back > (left + 1) / 2) {
+            Optional<Place> inTheirCards = canQuads ? backIn(may, legCards) : Optional.empty();
+            Optional<Place> place = inTheirCards.or(() -> may.stream().filter(one -> isBackOfTheLegs(one.exercise())).findFirst());
+            if (place.isEmpty()) {
+                break;
+            }
+            may.remove(place.get());
+            found.add(place.get().fault(inTheirCards.isPresent() ? Reason.BACK_OF_THE_LEGS_AGAIN : Reason.TOO_LITTLE_UPPER));
+            left -= inTheirCards.isPresent() ? 0 : 1;
+            back--;
+        }
+        return found;
+    }
+
+    /** The place for the quadriceps: the highest in a leg card held by the back of the legs, so a squat is not after the calves. */
+    private static Optional<Place> backIn(List<Place> places, Set<Integer> legCards) {
+        return places.stream().filter(place -> legCards.contains(place.card()) && isBackOfTheLegs(place.exercise()))
+                .min(Comparator.comparingInt(Place::position));
+    }
+
+    private static boolean isLegWork(CatalogExercise exercise) {
+        return LEG_WORK.contains(exercise.pattern()) || exercise.pattern() == null && trains(exercise, LEG_ZONES);
+    }
+
+    private static boolean isQuads(CatalogExercise exercise) {
+        return isLegWork(exercise) && exercise.primaryMuscles().contains(CatalogExercise.Muscle.QUADRICEPS);
+    }
+
+    /** The glutes, the hamstrings and every hinge, the deadlift included, whose main muscle for the catalogue is the low back. */
+    private static boolean isBackOfTheLegs(CatalogExercise exercise) {
+        return isLegWork(exercise) && !isQuads(exercise) && (exercise.pattern() == CatalogExercise.Pattern.HINGE
+                || exercise.primaryMuscles().contains(CatalogExercise.Muscle.GLUTES)
+                || exercise.primaryMuscles().contains(CatalogExercise.Muscle.HAMSTRINGS));
+    }
+
+    /** Whether the cards are for the legs because the athlete said so: the parts they named, or the only exercises picked. */
+    private static boolean askedForLegs(Reading reading) {
+        return !reading.only().isEmpty()
+                || LEG_ZONES.stream().anyMatch(part -> reading.zones().contains(part) || reading.week().opens().contains(part));
+    }
+
+    private static boolean trainsAny(Set<Zone> parts, Set<Zone> of) {
+        return parts.stream().anyMatch(of::contains);
     }
 
     /**
@@ -632,10 +785,8 @@ public class GymCardCheck {
         for (int card = 0; card < reading.sheets().size(); card++) {
             cards.add(card);
         }
-        boolean askedForLegs = !reading.only().isEmpty()
-                || LEG_ZONES.stream().anyMatch(part -> reading.zones().contains(part) || reading.week().opens().contains(part));
         Integer said = reading.week().legs();
-        int most = said != null ? said : reading.rules().legSport() && !askedForLegs ? MOST_LEG_CARDS : cards.size();
+        int most = said != null ? said : reading.rules().legSport() && !askedForLegs(reading) ? MOST_LEG_CARDS : cards.size();
         if (cards.size() <= most) {
             return Set.copyOf(cards);
         }
@@ -792,6 +943,56 @@ public class GymCardCheck {
         return changed;
     }
 
+    /** How many exercises the server changes at most to balance a week: more than any week needs, and an end to the loop. */
+    private static final int MOST_BALANCED = 24;
+
+    /**
+     * The week balanced by the server, after the coach was asked to do it ({@link #outOfBalance}): in the place of each exercise
+     * too many, one for the quadriceps, or for the part of the upper body the week trains least, by the movement it trains
+     * least. Easy to do, with what their gym has (a leg press before a squat on a chair), in no other card. With nothing to put
+     * there the exercise stays.
+     */
+    public Reading balanced(Reading reading, GymCatalogue.Allowed allowed) {
+        Map<String, CatalogExercise> known = allowed.byId();
+        Reading now = reading;
+        for (int change = 0; change < MOST_BALANCED; change++) {
+            Reading before = now;
+            Optional<Reading> next = faults(before, allowed).stream().filter(fault -> fault.reason().balance())
+                    .map(fault -> inItsPlace(before, fault, known, allowed)).flatMap(Optional::stream).findFirst();
+            if (next.isEmpty()) {
+                return now;
+            }
+            now = next.get();
+        }
+        return now;
+    }
+
+    private Optional<Reading> inItsPlace(Reading reading, Fault fault, Map<String, CatalogExercise> known,
+            GymCatalogue.Allowed allowed) {
+        Map<CatalogExercise.Pattern, Long> done = reading.sheets().stream().flatMap(sheet -> sheet.lines().stream())
+                .map(line -> known.get(line.id())).filter(one -> one != null && one.pattern() != null)
+                .collect(java.util.stream.Collectors.groupingBy(CatalogExercise::pattern, java.util.stream.Collectors.counting()));
+        Set<CatalogExercise.Pattern> least = UPPER_PARTS.stream().min(Comparator.comparingLong(part -> part.stream()
+                .mapToLong(pattern -> done.getOrDefault(pattern, 0L)).sum())).orElseThrow();
+        return allowed.exercises().stream()
+                .filter(one -> fault.reason() == Reason.BACK_OF_THE_LEGS_AGAIN ? isQuads(one)
+                        : one.pattern() != null && least.contains(one.pattern()))
+                .filter(one -> one.dose() == Dose.REPS && one.technique() <= 2 && !reading.has(one.id()))
+                .sorted(Comparator.comparingLong((CatalogExercise one) -> done.getOrDefault(one.pattern(), 0L))
+                        .thenComparing(CatalogExercise::technique)
+                        .thenComparing(one -> !GYM_TOOLS.contains(one.equipment().tool()))
+                        .thenComparing(CatalogExercise::minPlace)
+                        .thenComparing(one -> one.role() != CatalogExercise.Role.MAIN))
+                .map(one -> reading.with(fault.card(), fault.position(), byTheServer(one)))
+                .filter(next -> faults(next, allowed).stream()
+                        .noneMatch(other -> other.card() == fault.card() && other.position() == fault.position()))
+                .findFirst().map(next -> {
+                    log.info("Gym card: the week balanced by the server ({}): {} -> {}", fault.reason(), fault.id(),
+                            next.sheets().get(fault.card()).lines().get(fault.position()).id());
+                    return next;
+                });
+    }
+
     /** The head of the shoulder it trains, its place in {@link #SHOULDER_HEADS}; -1 for every other exercise. */
     private static int shoulderHead(CatalogExercise exercise) {
         return java.util.stream.IntStream.range(0, SHOULDER_HEADS.size())
@@ -917,7 +1118,7 @@ public class GymCardCheck {
     /**
      * The finished cards with an exercise changed by the coach that reads the whole plan ({@link PlanReviewer}, 28/12), or null
      * when the change does not hold: the exercise that comes in is one this athlete may do and no card has, the one that goes
-     * out is in that card, and the week has no fault it did not have. The sets stay; the numbers too for the same role counted
+     * out is in that card, and the week has no more faults than it had. The sets stay; the numbers too for the same role counted
      * the same way, and the server's own otherwise - a leg extension does not take the six heavy reps of a hip thrust.
      */
     public List<GymCard> swapped(List<GymCard> cards, PlanReviewer.Swap swap, GymCatalogue.Allowed allowed, WeekRules rules,
@@ -940,9 +1141,9 @@ public class GymCardCheck {
         Line numbers = alike ? line : byTheServer(in);
         Line changed = new Line(in.id(), line.sets(), numbers.amount(), numbers.upTo(), numbers.rest(), null,
                 alike ? line.effort() : null);
-        List<Fault> faults = new ArrayList<>(faults(before.with(swap.card(), position, changed), allowed));
-        faults.removeAll(faults(before, allowed));
-        if (!faults.isEmpty()) {
+        Map<Reason, Long> had = byReason(faults(before, allowed));
+        if (byReason(faults(before.with(swap.card(), position, changed), allowed)).entrySet().stream()
+                .anyMatch(fault -> fault.getValue() > had.getOrDefault(fault.getKey(), 0L))) {
             return null;
         }
         List<GymCard> after = new ArrayList<>(cards);
@@ -951,6 +1152,11 @@ public class GymCardCheck {
         exercises.set(position, exercise(in, changed, changed.sets(), changed.rest(), language));
         after.set(swap.card(), new GymCard(card.name(), card.day(), card.summary(), exercises));
         return after;
+    }
+
+    private static Map<Reason, Long> byReason(List<Fault> faults) {
+        return faults.stream().collect(java.util.stream.Collectors.groupingBy(Fault::reason,
+                java.util.stream.Collectors.counting()));
     }
 
     /** Finished cards read again as a coach's answer: only what {@link #faults} needs. */
