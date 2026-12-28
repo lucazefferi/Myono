@@ -1,0 +1,89 @@
+package app.myono.dto;
+
+import app.myono.model.PlanRace;
+import app.myono.model.PlanReason;
+import app.myono.model.SportType;
+import java.io.Serializable;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.UUID;
+
+/**
+ * The answers of «Nuovo piano» (28/12), kept in the session as each one is given: «Indietro» finds them, and so does who comes
+ * back from the proposal to change a day. Nothing here is saved until the plan is.
+ *
+ * @param userId    whose answers they are: a session never hands them to another athlete
+ * @param reason    «Perché ti alleni?», or null before the first answer
+ * @param race      «Quale gara?», or null for a race already marked and for a plan without one
+ * @param raceName  the name written for a race that is none of ours
+ * @param months    «Fra quanto?», when the day is not known
+ * @param raceOn    the day of the race, when it is known
+ * @param eventId   the date of the calendar the plan is for: a race already marked, or the return it was opened from
+ * @param days      «Che giorni puoi?», in the order of the week
+ * @param sports    the sports of this plan, when the athlete changed them here; empty for the ones of the profile
+ * @param sportName the name of a sport the app does not have, beside {@link SportType#OTHER} in {@code sports}
+ * @param cards     the athlete's own gym cards, or empty when Myono writes them
+ * @param said      what the athlete asked to change under the proposal, in their words
+ * @param wishes    the rules of the week understood in them
+ * @param change    what they change of the answers above
+ */
+public record PlanAnswers(UUID userId, PlanReason reason, PlanRace race, String raceName, Integer months, LocalDate raceOn,
+        UUID eventId, List<DayOfWeek> days, List<SportType> sports, String sportName, List<UUID> cards, String said,
+        PlanWishes wishes, PlanChange change) implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    /** The choices of «Fra quanto?», in months. */
+    public static final List<Integer> MONTHS = List.of(2, 3, 6);
+
+    public PlanAnswers {
+        days = days == null ? List.of() : days.stream().distinct().sorted().toList();
+        sports = sports == null ? List.of() : List.copyOf(new LinkedHashSet<>(sports));
+        cards = cards == null ? List.of() : List.copyOf(new LinkedHashSet<>(cards));
+        wishes = wishes == null ? PlanWishes.NONE : wishes;
+        change = change == null ? PlanChange.NONE : change;
+    }
+
+    /** Nothing answered yet. */
+    public static PlanAnswers none(UUID userId) {
+        return new PlanAnswers(userId, null, null, null, null, null, null, null, null, null, null, null, null, null);
+    }
+
+    /** The first answer: a plan that is not for a race has no race left from before. */
+    public PlanAnswers because(PlanReason why) {
+        boolean race = why == PlanReason.RACE;
+        return new PlanAnswers(userId, why, race ? this.race : null, race ? raceName : null, race ? months : null,
+                race ? raceOn : null, null, days, sports, sportName, cards, said, wishes, change);
+    }
+
+    /** A race that is not in the calendar yet: its day, or in how many months. */
+    public PlanAnswers towards(PlanRace chosen, String name, Integer inMonths, LocalDate on) {
+        return new PlanAnswers(userId, PlanReason.RACE, chosen, chosen == PlanRace.OTHER ? name : null,
+                on == null ? inMonths : null, on, null, days, sports, sportName, cards, said, wishes, change);
+    }
+
+    /** A date of the calendar: the race the plan ends on, or the return it starts from. */
+    public PlanAnswers forTheDate(PlanReason why, UUID event) {
+        return new PlanAnswers(userId, why, null, null, null, null, event, days, sports, sportName, cards, said, wishes, change);
+    }
+
+    /** The second answer, with what can be changed on its page. */
+    public PlanAnswers on(List<DayOfWeek> chosen, List<SportType> trained, String written, List<UUID> mine) {
+        return new PlanAnswers(userId, reason, race, raceName, months, raceOn, eventId, chosen, trained, written, mine, said,
+                wishes, change);
+    }
+
+    /** The same answers with what the athlete asked under the proposal, and what of it was understood. */
+    public PlanAnswers changed(String words, PlanWishes rules, PlanChange asked) {
+        return new PlanAnswers(userId, reason, race, raceName, months, raceOn, eventId, days, sports, sportName, cards, words,
+                rules, asked);
+    }
+
+    /** Whether the race page has its answer. */
+    public boolean raceKnown() {
+        return eventId != null || race != null && (months != null || raceOn != null)
+                && (race != PlanRace.OTHER || raceName != null && !raceName.isBlank());
+    }
+}

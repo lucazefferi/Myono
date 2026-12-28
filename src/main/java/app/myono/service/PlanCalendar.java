@@ -1701,9 +1701,8 @@ public class PlanCalendar {
                     : PlanWriter.kmIfUnsaid(levelsOf(mine).running(), runsOf(plan.disciplineMix(), discipline, perWeek));
         }
         // Il passo scritto nel modulo, poi quello dell'atleta - detto per la corsa, o ricavato dal tempo di Hyrox: la regola
-        // dei modelli e delle schede del catalogo (ScheduleTemplates.flatPaceOf), perché piano e scheda dicano lo stesso.
-        Integer pace = plan.getBaselinePaceSecPerKm() != null ? Integer.valueOf(plan.getBaselinePaceSecPerKm())
-                : ScheduleTemplates.flatPaceOf(mine);
+        // dei modelli e delle schede del catalogo (ScheduleTemplates.paceFor), perché piano e scheda dicano lo stesso.
+        int pace = plan.getBaselinePaceSecPerKm() != null ? plan.getBaselinePaceSecPerKm() : ScheduleTemplates.paceFor(mine);
         boolean novice = row != null && row.level() != null && Integer.valueOf(0).equals(row.level().yearsTraining());
         PlanPurpose purpose = leading(plan.getPurposes());
         int sessions = Math.max(2, Math.min(7, perWeek));
@@ -1713,7 +1712,7 @@ public class PlanCalendar {
                 // I giorni «no» del piano, e solo loro (13/11): la regola di raceBlock.
                 ProgrammeService.readDays(plan.getUnavailableDays()),
                 taken, weeklyKm,
-                pace == null ? 300 : pace, novice, Map.of(), levelsOf(mine),
+                pace, novice, Map.of(), levelsOf(mine),
                 // The hard runs named in the box (20/12), or the turn the coach gave them (28/12): at every rewrite.
                 PlanWriter.hardRunsOf(plan.wishes().runs().isEmpty() ? plan.review().runs() : plan.wishes().runs()));
     }
