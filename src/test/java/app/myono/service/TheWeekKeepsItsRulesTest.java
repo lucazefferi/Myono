@@ -61,11 +61,16 @@ class TheWeekKeepsItsRulesTest {
     }
 
     private static List<MixedWeeks.Week> plan(String mix, Set<DayOfWeek> off, List<MixedWeeks.Card> cards, boolean saidNo) {
+        return plan(mix, off, cards, saidNo, false);
+    }
+
+    private static List<MixedWeeks.Week> plan(String mix, Set<DayOfWeek> off, List<MixedWeeks.Card> cards, boolean saidNo,
+            boolean saidYes) {
         PlanWriter.Spec spec = new PlanWriter.Spec(PlanPurpose.IMPROVE_SPORT, SportType.RUNNING, null, MONDAY, MONDAY,
                 MONDAY.plusWeeks(6).minusDays(1), null, 5, off, Set.of(), new BigDecimal("20"), 330, false, Map.of(),
                 new PlanWriter.Levels(null, null, null, Experience.TWO_TO_FOUR), List.of());
         return MixedWeeks.write(spec, DisciplineMix.read(mix),
-                new MixedWeeks.Extras(List.of(), false, cards, PlanWishes.NONE, saidNo));
+                new MixedWeeks.Extras(List.of(), saidYes, cards, PlanWishes.NONE, saidNo));
     }
 
     private static List<Set<DayOfWeek>> daysOff() {
@@ -190,6 +195,34 @@ class TheWeekKeepsItsRulesTest {
     @DisplayName("e lo stesso per chi non vuole due sedute uguali di fila")
     void soDoTheWeeksWithoutTwoAlikeInARow() {
         check(OWN_CARDS, true);
+    }
+
+    /**
+     * <i>«Ti sembra normale mettere gambe, richiamo il giorno dopo e quello dopo ancora il lungo»</i>: after the first rules the
+     * recall was still on the Monday after the leg day, for who said that two gyms may be in a row. Not the weeks with
+     * the strength test: it takes the place of the back card, and with three gyms for the legs no order is left.
+     */
+    @Test
+    @DisplayName("gambe in palestra e il giorno dopo un richiamo: mai, nemmeno fra domenica e lunedì, con il sì a due palestre di fila")
+    void theGymDoesNotTrainTheLegsTwoDaysRunning() {
+        for (String mix : List.of("RUNNING:2,STRENGTH:3", "RUNNING:2,STRENGTH:2", "RUNNING:1,STRENGTH:3", "RUNNING:3,STRENGTH:3")) {
+            for (Set<DayOfWeek> off : List.of(Set.<DayOfWeek>of(), Set.of(DayOfWeek.SUNDAY))) {
+                Session yesterday = null;
+                List<MixedWeeks.Week> weeks = plan(mix, off, OWN_CARDS, false, true).stream().filter(week -> week.sessions()
+                        .stream().noneMatch(one -> one.session().workout() == Workout.GYM_TEST)).toList();
+                assertThat(weeks).as(mix).hasSizeGreaterThanOrEqualTo(4);
+                for (MixedWeeks.Week week : weeks) {
+                    for (MixedWeeks.Placed one : week.sessions()) {
+                        Session today = one.session();
+                        assertThat(yesterday != null && yesterday.day().plusDays(1).equals(today.day()) && legWork(yesterday)
+                                && legWork(today)).as("%s, no %s, settimana %d: %s", mix, off, week.number(), week.sessions()
+                                        .stream().map(at -> at.session().day().getDayOfWeek() + " " + at.session().workout()
+                                                + (legWork(at.session()) ? "*" : "")).toList()).isFalse();
+                        yesterday = today;
+                    }
+                }
+            }
+        }
     }
 
     @Test

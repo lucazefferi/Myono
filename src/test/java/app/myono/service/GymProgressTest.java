@@ -58,7 +58,9 @@ class GymProgressTest {
         GymProgress alone = GymProgress.forAPlan(now::get, false, true);
         assertThat(alone.shown().percent()).isZero();
         alone.reviewing();
-        after(20);
+        after(1);
+        assertThat(alone.shown().percent()).as("nessuna scheda da scrivere: la barra parte da zero").isLessThan(20);
+        after(19);
         assertThat(alone.shown().step()).isEqualTo(GymProgress.Step.REVIEW);
         assertThat(alone.shown().percent()).as("il passo è tutta la barra").isGreaterThan(60).isLessThan(100);
         assertThat(alone.shown().said().key()).isEqualTo("plan.wait.step.REVIEW");
@@ -74,7 +76,15 @@ class GymProgressTest {
         both.reviewing();
         after(20);
         assertThat(both.shown().percent()).isGreaterThan(85);
-        assertThat(GymProgress.forAPlan(now::get, true, false).shown().percent()).isZero();
+
+        GymProgress unread = GymProgress.forAPlan(now::get, true, false);
+        unread.shape(true, true);
+        unread.writing(2);
+        unread.partDone();
+        unread.partDone();
+        unread.checking();
+        after(60);
+        assertThat(unread.shown().percent()).as("nessuno la rilegge: le schede sono tutta la barra").isGreaterThan(90);
     }
 
     /**

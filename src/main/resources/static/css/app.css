@@ -21041,6 +21041,8 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
    creazione e chi le ha create»): the line under the tick, whose tap opens the exercises. */
 .plan-gym-group { margin: 24px 0 8px; list-style: none; }
 .plan-gym-group:first-child { margin-top: 0; }
+/* A long name on two lines: it is how they tell one card from the other. */
+.plan-gym-pick .record-what { white-space: normal; overflow: visible; }
 .plan-gym-look { border-top: 1px solid var(--line-soft); }
 .plan-gym-look > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; font-size: 13px;
   line-height: 1.3; color: var(--mut); list-style: none; cursor: pointer; }

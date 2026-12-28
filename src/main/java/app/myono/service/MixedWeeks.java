@@ -245,6 +245,13 @@ final class MixedWeeks {
     static final double HEAVY_LEGS_AFTER_A_LONG_RUN = 8;
     /** Some leg work in the gym the day after a hard or a long run: it may stay, another day is better (28/12). */
     static final double SOME_LEGS_AFTER_A_KEY_RUN = 3;
+    /**
+     * Leg work in the gym the day after leg work in the gym, one of the two heavy (28/12: <i>«gambe, richiamo il giorno
+     * dopo»</i>): the same muscles two days running. It counts also for who said that two gyms may be in a row, where {@link
+     * #ALIKE_REGION_AGAIN} is zero and a quads recall on the Monday after a leg day cost nothing. As {@link
+     * #HARD_TWO_DAYS_APART}, so between one week and the next it counts whole ({@link #acrossTheWeek}).
+     */
+    static final double LEGS_IN_THE_GYM_AGAIN = 12;
     /** A hard run and a long one with a single day between them (28/12). */
     static final double KEY_RUNS_TWO_DAYS_APART = 3;
     /**
@@ -1106,7 +1113,8 @@ final class MixedWeeks {
 
     /**
      * What one session costs the day after another, for the rules that clash whatever the sport: fresh legs after a session
-     * heavy on the legs, an intense swim or a WOD after one heavy on the upper body, and a hard one after a hard one. The
+     * heavy on the legs, an intense swim or a WOD after one heavy on the upper body, leg work in the gym after leg work in
+     * the gym, and a hard one after a hard one. The
      * week's cost ({@link #cost}) adds it day by day, and a test put back in the plan ({@code TestPlacement}) goes only where
      * it is zero, before and after.
      */
@@ -1117,6 +1125,9 @@ final class MixedWeeks {
         }
         if (upperHeavy(before) && WANTS_FRESH_UPPER.contains(today.workout())) {
             cost += FRESH_UPPER_AFTER_HEAVY;
+        }
+        if (someLegs(before) && someLegs(today) && (legsHeavy(before) || legsHeavy(today))) {
+            cost += LEGS_IN_THE_GYM_AGAIN;
         }
         if (hard(before) && hard(today)) {
             cost += legsAndArms(before, today) || legsAndArms(today, before) ? HARD_AFTER_HARD_ELSEWHERE : HARD_AFTER_HARD;
