@@ -694,7 +694,12 @@ public class UserAccount {
      * the news sheet until «I tuoi consensi» is opened (09/12).
      */
     public boolean hasNewPhoneReadsToSee() {
-        return onboardingDoneAt != null && phoneReadsSeen < PHONE_READS_NOW;
+        return onboardingDoneAt != null && !phoneNeverAsked() && phoneReadsSeen < PHONE_READS_NOW;
+    }
+
+    /** A newcomer who has not answered «Collega il telefono» yet: every reading is new to them, and none is news. */
+    private boolean phoneNeverAsked() {
+        return planGuide != null && phoneReadsChosenAt == null;
     }
 
     /** «I tuoi consensi» opened: the athlete has seen every phone reading there is now. True if it was news. */
@@ -723,14 +728,13 @@ public class UserAccount {
         if (onboardingDoneAt == null) {
             return HomeAsk.NONE;
         }
-        boolean phoneNeverAsked = planGuide != null && phoneReadsChosenAt == null;
-        if (phoneNeverAsked && phoneHere) {
+        if (phoneNeverAsked() && phoneHere) {
             return HomeAsk.PHONE_CHOICE;
         }
         if (planGuide == PlanGuide.FIRST || planGuide == PlanGuide.AGAIN) {
             return planGuide == PlanGuide.FIRST ? HomeAsk.PLAN_GUIDE : HomeAsk.PLAN_GUIDE_AGAIN;
         }
-        if (!phoneNeverAsked && hasNewPhoneReadsToSee()) {
+        if (hasNewPhoneReadsToSee()) {
             return HomeAsk.PHONE_READS;
         }
         boolean firstWeek = planGuide != null && now.isBefore(onboardingDoneAt.plus(FIRST_WEEK));

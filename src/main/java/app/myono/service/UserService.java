@@ -481,6 +481,17 @@ public class UserService {
         return null;
     }
 
+    /**
+     * Saves the disciplines alone, for a page that shows nothing else of {@link GoalsForm} (28/12, «Cosa ti piace fare?»): a
+     * target weight of before, no longer valid beside a corrected height, was a refusal with no field to answer it in.
+     */
+    @Transactional
+    public void updateDisciplines(UUID userId, GoalsForm form, AthleteDiscipline.Asked asked) {
+        require(userId);
+        disciplines.replaceAll(userId, form.selectedDisciplines(), thisMonday(userId), asked);
+        dashboard.invalidate(userId);
+    }
+
     /** One source of truth for both the confirmation preview and the committed write. */
     private String goalsRefusal(UserAccount account, GoalsForm form) {
         /*

@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.LocaleResolver;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import app.myono.dto.AthleteDiscipline;
 import app.myono.dto.DisciplineChoice;
@@ -106,6 +107,15 @@ public class OnboardingController {
     }
 
     /**
+     * The commands of the setup of before 28/12 (goals, notes, the plan, the phone): a page still open during the deploy goes on
+     * from the first question without an answer, instead of an error.
+     */
+    @PostMapping({"/welcome/{step}", "/welcome/{step}/**"})
+    public String before(RedirectAttributes redirect, HttpServletRequest request, HttpServletResponse response) {
+        return HtmxRedirect.answer("redirect:/welcome", redirect, request, response);
+    }
+
+    /**
      * The body figures, through the same reading and the same service as the profile page.
      *
      * <p>Four are refused when empty: the birth date, the weight, the height and the sex. The numbers arrive as text and
@@ -143,7 +153,8 @@ public class OnboardingController {
 
     /**
      * The disciplines, at least one because every plan is drawn from them, and for how long: one answer for all of them, among
-     * the three the page offers. A field written by hand that does not read saves nothing.
+     * the three the page offers. Left as the page showed it, it is for the disciplines that had none: a level said one by one in
+     * «Obiettivi» stays. A field written by hand that does not read saves nothing.
      */
     @PostMapping("/welcome/sports")
     public String saveSports(@ModelAttribute("goalsForm") GoalsForm form, BindingResult binding,
@@ -154,10 +165,11 @@ public class OnboardingController {
                 : form.selectedDisciplines().isEmpty() ? "onboarding.sports.error.none"
                 : said == null || !Experience.AT_THE_DOOR.contains(said) ? "onboarding.sports.error.level" : null;
         if (refusal == null) {
-            form.getDisciplines().stream().filter(DisciplineChoice::isSelected).forEach(one -> one.setExperience(said.name()));
-            refusal = users.updateGoals(userId, form, AthleteDiscipline.Asked.LEVEL);
-        }
-        if (refusal == null) {
+            boolean asShown = said == levelShown(goalsForm());
+            form.getDisciplines().stream().filter(DisciplineChoice::isSelected)
+                    .filter(one -> !asShown || Experience.fromForm(one.getExperience()) == null)
+                    .forEach(one -> one.setExperience(said.name()));
+            users.updateDisciplines(userId, form, AthleteDiscipline.Asked.LEVEL);
             return forward(userId, OnboardingStep.SPORTS);
         }
         // Rebuilt, because Spring grows a posted list with holes in it.
@@ -232,19 +244,28 @@ public class OnboardingController {
                 model.addAttribute("tileOrder", tileOrder(form));
                 model.addAttribute("levels", Experience.AT_THE_DOOR);
                 if (!model.containsAttribute("level")) {
-                    model.addAttribute("level", form.selectedDisciplines().stream()
-                            .map(AthleteDiscipline::level).filter(Objects::nonNull)
-                            .map(AthleteDiscipline.Level::experience).filter(Objects::nonNull).findFirst().orElse(null));
+                    model.addAttribute("level", levelShown(form));
                 }
             }
         }
         return "onboarding/" + step.id();
     }
 
-    /** The rows of the form this screen draws, in its order, with the discipline written by hand last. */
+    /** The answer already given to «for how long», among the three of this screen; null when there is none. */
+    private static Experience levelShown(GoalsForm form) {
+        return form.selectedDisciplines().stream().map(AthleteDiscipline::level).filter(Objects::nonNull)
+                .map(AthleteDiscipline.Level::band).filter(Objects::nonNull).findFirst().map(Experience::atTheDoor).orElse(null);
+    }
+
+    /**
+     * The rows of the form this screen draws, in its order: the ones of the door, the others the athlete already has - a trail
+     * ticked in the setup of before stayed in the plan with no tile to take it away - and the one written by hand last.
+     */
     private static List<Integer> tileOrder(GoalsForm form) {
         List<SportType> sports = form.getDisciplines().stream()
                 .map(DisciplineChoice::getSport).map(SportType::normalize).toList();
-        return Stream.concat(DisciplineChoice.AT_THE_DOOR.stream(), Stream.of(SportType.OTHER)).map(sports::indexOf).toList();
+        Stream<SportType> theirs = form.selectedDisciplines().stream().map(AthleteDiscipline::sport);
+        return Stream.of(DisciplineChoice.AT_THE_DOOR.stream(), theirs.filter(one -> one != SportType.OTHER),
+                Stream.of(SportType.OTHER)).flatMap(one -> one).distinct().map(sports::indexOf).filter(at -> at >= 0).toList();
     }
 }

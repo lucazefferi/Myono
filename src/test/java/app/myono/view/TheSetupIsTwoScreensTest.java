@@ -4,14 +4,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -112,7 +115,7 @@ class TheSetupIsTwoScreensTest {
             assertThat(page).as(level).contains("Scegli anche da quanto ti alleni.")
                     .containsPattern("name=\"disciplines\\[0\\]\\.selected\"[^>]* checked");
         }
-        verify(pages.users, never()).updateGoals(any(), any(), any());
+        verify(pages.users, never()).updateDisciplines(any(), any(), any());
         verify(pages.onboarding, never()).close(any());
     }
 
@@ -124,7 +127,7 @@ class TheSetupIsTwoScreensTest {
         pages.post("/welcome/sports", "disciplines[0].selected", "true", "disciplines[" + gym + "].selected", "true",
                 "level", "TWO_TO_FOUR");
         ArgumentCaptor<GoalsForm> sent = ArgumentCaptor.forClass(GoalsForm.class);
-        verify(pages.users).updateGoals(eq(OnboardingPages.ATHLETE), sent.capture(), eq(AthleteDiscipline.Asked.LEVEL));
+        verify(pages.users).updateDisciplines(eq(OnboardingPages.ATHLETE), sent.capture(), eq(AthleteDiscipline.Asked.LEVEL));
         assertThat(sent.getValue().selectedDisciplines()).extracting(AthleteDiscipline::sport)
                 .containsExactly(SportType.RUNNING, SportType.STRENGTH);
         assertThat(sent.getValue().selectedDisciplines()).allSatisfy(one ->
@@ -147,11 +150,11 @@ class TheSetupIsTwoScreensTest {
     }
 
     /**
-     * An account in the middle of the setup of before, with trail running ticked, its kilometres and a weight goal: this screen
-     * draws none of them, and a post without a field leaves it as it is stored (the form is seeded before it binds).
+     * An account in the middle of the setup of before, with its kilometres and a weight goal: this screen
+     * asks for none of the figures, and a post without a field leaves it as it is stored (the form is seeded before it binds).
      */
     @Test
-    @DisplayName("quello che la schermata non chiede resta com'era: il trail, i km, i massimali, gli obiettivi, il peso target")
+    @DisplayName("quello che la schermata non chiede resta com'era: i km, i massimali, gli obiettivi, il peso target")
     void whatIsNotAskedStays() {
         GoalsForm stored = GoalsForm.of(List.of(new SelectedGoal(AthleteGoal.WEIGHT_LOSS, null, null, null)),
                 new BigDecimal("58.5"),
@@ -168,7 +171,7 @@ class TheSetupIsTwoScreensTest {
         pages.post("/welcome/sports", fieldsOf(page.substring(page.indexOf("<form"), page.indexOf("</form>"))));
 
         ArgumentCaptor<GoalsForm> sent = ArgumentCaptor.forClass(GoalsForm.class);
-        verify(pages.users).updateGoals(eq(OnboardingPages.ATHLETE), sent.capture(), any());
+        verify(pages.users).updateDisciplines(eq(OnboardingPages.ATHLETE), sent.capture(), any());
         assertThat(sent.getValue().selected()).isEqualTo(stored.selected());
         assertThat(sent.getValue().getTargetWeightKg()).isEqualByComparingTo("58.5");
         List<AthleteDiscipline> back = sent.getValue().selectedDisciplines();
@@ -178,6 +181,54 @@ class TheSetupIsTwoScreensTest {
         assertThat(running.weeklyKm()).isEqualByComparingTo("35.5");
         assertThat(running.weeklySessions()).isEqualTo(4);
         assertThat(running.level().paceOneKm()).isEqualTo(285);
+    }
+
+    @Test
+    @DisplayName("il livello detto disciplina per disciplina resta, se la risposta è quella che la pagina mostrava; una nuova vale per tutte")
+    void aLevelOfBeforeStays() {
+        OnboardingPages pages = new OnboardingPages();
+        // A new form at every read, as the service gives: the one of a request is written over by what is posted.
+        when(pages.users.getGoalsForm(OnboardingPages.ATHLETE)).thenAnswer(read -> GoalsForm.of(List.of(), null, List.of(
+                new AthleteDiscipline(SportType.RUNNING, null, 4, new AthleteDiscipline.Level(7, null, null, null, null)),
+                new AthleteDiscipline(SportType.STRENGTH, null, 3, new AthleteDiscipline.Level(0, null, null, null, null)))));
+        assertThat(LayoutPages.main(pages.page(OnboardingStep.SPORTS))).as("«più di 5 anni» si vede come «Da anni»")
+                .containsPattern("value=\"TWO_TO_FOUR\"[^>]* checked");
+        int walk = SportType.declarable().indexOf(SportType.WALKING);
+
+        pages.post("/welcome/sports", "disciplines[" + walk + "].selected", "true", "level", "TWO_TO_FOUR");
+        pages.post("/welcome/sports", "level", "JUST_STARTED");
+
+        ArgumentCaptor<GoalsForm> sent = ArgumentCaptor.forClass(GoalsForm.class);
+        verify(pages.users, times(2)).updateDisciplines(eq(OnboardingPages.ATHLETE), sent.capture(), any());
+        assertThat(bands(sent.getAllValues().get(0))).containsEntry(SportType.RUNNING, Experience.OVER_FIVE)
+                .containsEntry(SportType.STRENGTH, Experience.UNDER_A_YEAR).containsEntry(SportType.WALKING, Experience.TWO_TO_FOUR);
+        assertThat(bands(sent.getAllValues().get(1)).values()).as("cambiata").containsOnly(Experience.JUST_STARTED);
+    }
+
+    private static Map<SportType, Experience> bands(GoalsForm form) {
+        return form.selectedDisciplines().stream()
+                .collect(Collectors.toMap(AthleteDiscipline::sport, one -> one.level().experience()));
+    }
+
+    @Test
+    @DisplayName("una disciplina già scelta che non è fra le cinque ha la sua tessera, accesa: si può togliere")
+    void aDisciplineOfBeforeHasItsTile() {
+        OnboardingPages pages = new OnboardingPages();
+        int trail = SportType.declarable().indexOf(SportType.TRAIL);
+        assertThat(LayoutPages.main(pages.page(OnboardingStep.SPORTS))).doesNotContain("disciplines[" + trail + "].selected");
+        when(pages.users.getGoalsForm(OnboardingPages.ATHLETE)).thenReturn(GoalsForm.of(List.of(), null,
+                List.of(new AthleteDiscipline(SportType.TRAIL, null, 1))));
+        assertThat(LayoutPages.main(pages.page(OnboardingStep.SPORTS)))
+                .containsPattern("name=\"disciplines\\[" + trail + "\\]\\.selected\"[^>]* checked");
+    }
+
+    @Test
+    @DisplayName("un comando dell'ingresso di prima, da una pagina rimasta aperta, riporta alla porta e non a un errore")
+    void aCommandOfBeforeGoesToTheDoor() {
+        OnboardingPages pages = new OnboardingPages();
+        for (String before : List.of("goals", "goals/read", "notes", "plan/ai", "sync", "sync/lettura/passi", "notes/skip", "close")) {
+            assertThat(to(pages.post("/welcome/" + before))).as(before).isEqualTo("/welcome");
+        }
     }
 
     private static String form(String main) {

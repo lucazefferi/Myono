@@ -8,6 +8,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import java.time.Instant;
@@ -183,7 +184,8 @@ class TheConsentsPageTest {
         var current = mock(CurrentUserProvider.class);
         UUID athlete = UUID.randomUUID();
         when(current.get()).thenReturn(new CurrentUser(athlete, "a@example.com", "A", app.myono.model.Role.USER));
-        var controller = new ConsentsController(consents, mock(UserService.class), current, mock(app.myono.service.LabService.class));
+        var users = mock(UserService.class);
+        var controller = new ConsentsController(consents, users, current, mock(app.myono.service.LabService.class));
 
         assertThatThrownBy(() -> controller.switchTo("pressione", "false", new MockHttpServletRequest(),
                 new ExtendedModelMap(), new RedirectAttributesModelMap())).isInstanceOf(ResponseStatusException.class);
@@ -196,12 +198,14 @@ class TheConsentsPageTest {
                 .as("senza script si torna alla pagina").isEqualTo("redirect:/consensi");
         verify(consents).switchTo(eq(athlete), eq(PhoneRead.ENERGY), eq(false), any());
         assertThat(redirect.getFlashAttributes().get("changed")).isEqualTo(PhoneRead.ENERGY);
+        verify(users).choosePhoneReads(athlete);
 
         var htmx = new MockHttpServletRequest();
         htmx.addHeader("HX-Request", "true");
         assertThat(controller.switchTo("gps", "true", htmx, new ExtendedModelMap(), new RedirectAttributesModelMap()))
                 .as("con lo script la carta, mai un redirect").isEqualTo("user/consents :: phone");
         verify(consents).switchTo(eq(athlete), eq(PhoneRead.LOCATION), eq(true), any());
+        verifyNoMoreInteractions(users);
     }
 
     /**

@@ -7,7 +7,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -94,7 +94,7 @@ class TheFirstHomeLeadsToThePlanTest {
     }
 
     @Test
-    @DisplayName("«Collega» concede tutto e fa partire subito la lettura; «Non ora» niente; tutte e due sono una risposta")
+    @DisplayName("«Collega» concede tutto e fa partire subito la lettura; «Non ora» niente, e spegne quelle di prima; sono una risposta")
     void theAnswersAboutThePhone() throws Exception {
         HomePages home = new HomePages();
         HealthConsentService consents = mock(HealthConsentService.class);
@@ -102,7 +102,8 @@ class TheFirstHomeLeadsToThePlanTest {
                 mock(LabService.class))).build();
         mvc.perform(post("/consensi/tutti").param("risposta", "no")).andExpect(redirectedUrl("/dashboard"))
                 .andExpect(flash().attributeCount(0));
-        verifyNoInteractions(consents);
+        verify(consents).switchAllOff(eq(BodyPages.ATHLETE), any());
+        verifyNoMoreInteractions(consents);
         verify(home.users).choosePhoneReads(BodyPages.ATHLETE);
 
         mvc.perform(post("/consensi/tutti").param("risposta", "si")).andExpect(redirectedUrl("/dashboard"))
@@ -125,6 +126,7 @@ class TheFirstHomeLeadsToThePlanTest {
         Instant entered = newcomer.getOnboardingDoneAt();
         assertThat(newcomer.homeAsk(true, entered)).isEqualTo(HomeAsk.PHONE_CHOICE);
         assertThat(newcomer.homeAsk(false, entered)).as("nel browser non c'è un telefono da leggere").isEqualTo(HomeAsk.PLAN_GUIDE);
+        assertThat(newcomer.seeThePhoneReads()).as("«I tuoi consensi» prima della domanda: per lui non è una novità").isFalse();
         newcomer.choosePhoneReads(entered);
         assertThat(newcomer.homeAsk(true, entered)).isEqualTo(HomeAsk.PLAN_GUIDE);
         newcomer.followThePlanGuide();

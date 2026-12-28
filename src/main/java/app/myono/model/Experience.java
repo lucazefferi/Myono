@@ -21,6 +21,15 @@ public enum Experience {
 
     private final int years;
 
+    /** The answer at the door nearest to this band: it is the one the page shows ticked. */
+    public Experience atTheDoor() {
+        return switch (this) {
+            case JUST_STARTED, UNDER_A_YEAR -> JUST_STARTED;
+            case ONE_TO_TWO -> ONE_TO_TWO;
+            case TWO_TO_FOUR, OVER_FIVE -> TWO_TO_FOUR;
+        };
+    }
+
     Experience(int years) {
         this.years = years;
     }

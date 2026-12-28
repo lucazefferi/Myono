@@ -149,6 +149,16 @@ public class HealthConsentService {
         return true;
     }
 
+    /**
+     * «No» on the first Home (28/12): the readings agreed to before - on the old setup, or in «I tuoi consensi» - stop too.
+     * The consents and what has arrived stay, as for every switch.
+     */
+    @Transactional
+    public void switchAllOff(UUID userId, Instant when) {
+        phoneRows(userId).stream().filter(row -> row.read().consentScope() != null && row.state() != ConsentRow.State.NOT_GIVEN)
+                .forEach(row -> consents.switchTo(userId, row.read(), false, when));
+    }
+
     /** «Collega» on the first Home (28/12): one yes for every reading, each under its own consent and its own switch. */
     @Transactional
     public void grantAll(UUID userId, Instant when) {

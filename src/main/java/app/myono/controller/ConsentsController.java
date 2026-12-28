@@ -116,6 +116,7 @@ public class ConsentsController {
         }
         UUID userId = currentUser.get().id();
         consents.switchTo(userId, read, Boolean.parseBoolean(on), Instant.now());
+        answeredFor(userId, read);
         if (request.getHeader("HX-Request") == null) {
             redirect.addFlashAttribute("changed", read);
             return "redirect:/consensi";
@@ -126,8 +127,9 @@ public class ConsentsController {
     }
 
     /**
-     * «Collega il telefono» on the first Home (28/12): {@code si} agrees to every reading at once, {@code no} to none, and both
-     * are an answer, given once; «I tuoi consensi» changes it. After a yes the Home asks the phone for its own permission.
+     * «Collega il telefono» on the first Home (28/12): {@code si} agrees to every reading at once, {@code no} to none - the ones
+     * agreed to before stop - and both are an answer, given once; «I tuoi consensi» changes it. After a yes the Home asks the
+     * phone for its own permission.
      */
     @PostMapping("/consensi/tutti")
     public String all(@RequestParam("risposta") String answer, RedirectAttributes redirect) {
@@ -138,6 +140,8 @@ public class ConsentsController {
         if ("si".equals(answer)) {
             consents.grantAll(userId, Instant.now());
             redirect.addFlashAttribute("askPhone", Boolean.TRUE);
+        } else {
+            consents.switchAllOff(userId, Instant.now());
         }
         users.choosePhoneReads(userId);
         return "redirect:/dashboard";
@@ -181,10 +185,19 @@ public class ConsentsController {
     @PostMapping("/consensi/{read}/consenso")
     public String grantFrom(@PathVariable("read") String slug, RedirectAttributes redirect) {
         PhoneRead read = PhoneRead.ofSlug(slug).orElseThrow(() -> new app.myono.exception.NotFoundException("lettura"));
-        if (!consents.grantFrom(currentUser.get().id(), read, Instant.now())) {
+        UUID userId = currentUser.get().id();
+        if (!consents.grantFrom(userId, read, Instant.now())) {
             throw new app.myono.exception.NotFoundException("lettura senza consenso");
         }
+        answeredFor(userId, read);
         redirect.addFlashAttribute("changed", read);
         return "redirect:/consensi";
+    }
+
+    /** A reading of the phone chosen on this page is the answer to «Collega il telefono» too: the Home does not ask it again. */
+    private void answeredFor(UUID userId, PhoneRead read) {
+        if (read.consentScope() != null) {
+            users.choosePhoneReads(userId);
+        }
     }
 }
