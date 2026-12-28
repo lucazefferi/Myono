@@ -738,6 +738,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (2) — «Il tuo 2026» per tutti
 - 2026-12-28 (3) — Il marchio bianco in alto a destra su ogni storia del 2026
 - 2026-12-28 (4) — Una musica nostra sotto le storie del 2026
+- 2026-12-28 (5) — L'immagine del 2026 si legge intera anche in un post
 
 ### Nutrizione, peso, check-up e salute
 
@@ -66192,3 +66193,10 @@ melodia né gli accordi.
 **Dove una pagina non può suonare prima di un tocco parte al primo tocco.** Il volume è già basso nel file, perché su iPhone una pagina non lo può
 abbassare. Su iPhone sta sotto la musica dell'atleta e tace con la levetta del silenzioso (`navigator.audioSession`); su Android la musica
 dell'atleta si può fermare. La scelta di toglierla vale finché la pagina è aperta.
+
+## 2026-12-28 (5) — L'immagine del 2026 si legge intera anche in un post
+
+Luca, con tre schermate di Instagram: *«FORMATO VERTICALE LEGGIBILE ANCHE NEI POST»*. L'immagine è alta 9:16, e un post ne tiene solo il centro: il
+marchio e le ultime righe restavano fuori, e per questo il marchio sembrava mancare ovunque. Ora tutto quello che è scritto sta nel centro
+4:5 (`TOP`, `BOTTOM` in `year-recap.js`, con 24 pixel d'aria), che è il taglio più stretto dei post; la foto riempie il resto. Un file solo per
+storie e post, e non due bottoni. La storia dei giorni, la più alta, viene per questo un po' più piccola. Un post quadrato la taglia ancora.

@@ -19,15 +19,16 @@
   var MARGIN = 72;
   var LOGO_W = 248;
   var LOGO_RATIO = 312 / 1800;
-  /** Other apps put their own commands over the first and the last strip of a story: nothing is written there. */
-  var TOP = 184;
-  var BOTTOM = 1720;
+  /**
+   * What is written stands in the middle, 4 by 5: a post keeps only that of a vertical picture (28/12, Luca, whose logo and
+   * last lines were cut away), and a story covers the rest with the commands of its app. The photograph goes to the edges.
+   */
+  var TOP = 312;
+  var BOTTOM = 1608;
   /** The photograph has at least this much to itself, under the logo or under what stands there. */
   var AIR = 64;
   /** The year of a poster: how far from the edges its figures go, and where their feet stand on the picture. */
   var YEAR = { side: 64, foot: 692, words: 80 };
-  /** A poster has one line at its foot, and it stands a little lower to leave the photograph alone. */
-  var LOW = 1768;
   /** Where the athlete's own photograph starts on a poster: under the first half of the figures, so that a face is under them. */
   var UNDER_THE_YEAR = 400;
   /** Where the head of who is cut out stands instead: over the lower half of the figures, so that they are still read. */
@@ -54,12 +55,11 @@
    * Where a story of this size goes on the picture: on the margins, its body down to the last free line and what it has on top
    * under the logo, both smaller if together they are too tall.
    */
-  function placeFor(width, bodyHeight, topHeight, foot) {
-    var bottom = foot || BOTTOM;
+  function placeFor(width, bodyHeight, topHeight) {
     var under = TOP + LOGO_W * LOGO_RATIO + AIR;
-    var room = bottom - under - (topHeight ? AIR : 0);
+    var room = BOTTOM - under - (topHeight ? AIR : 0);
     var scale = Math.min((W - 2 * MARGIN) / width, room / (bodyHeight + topHeight));
-    return { scale: scale, x: MARGIN, body: bottom - bodyHeight * scale, top: under };
+    return { scale: scale, x: MARGIN, body: BOTTOM - bodyHeight * scale, top: under };
   }
 
   /**
@@ -509,7 +509,7 @@
     }
     tint(c, colours);
     var ground = colours.ground;
-    shade(c, 0, 280, [[0, through(ground, 0.8)], [1, through(ground, 0)]]);
+    shade(c, 0, scene.year ? 280 : 460, [[0, through(ground, 0.8)], [1, through(ground, 0)]]);
     if (top) {
       shade(c, top.y - 130, top.y + top.h + 130, [[0, through(ground, 0)], [0.25, through(ground, 0.64)],
         [0.75, through(ground, 0.64)], [1, through(ground, 0)]]);
@@ -553,7 +553,7 @@
     var c = canvas.getContext("2d");
     c.fillStyle = colours.ground;
     c.fillRect(0, 0, W, H);
-    var place = placeFor(body.w, body.h, top ? top.h : 0, scene.year && LOW);
+    var place = placeFor(body.w, body.h, top ? top.h : 0);
     drawScene(c, scene, colours, place.body, top && { y: place.top, h: top.h * place.scale });
     c.drawImage(logo, W - MARGIN - LOGO_W, TOP, LOGO_W, LOGO_W * LOGO_RATIO);
 
