@@ -6,6 +6,7 @@ import app.myono.dto.CatalogExercise;
 import app.myono.dto.CatalogExercise.Muscle;
 import app.myono.dto.CatalogExercise.Pattern;
 import app.myono.dto.GymBrief;
+import app.myono.dto.GymCard;
 import app.myono.model.GymPlace;
 import app.myono.model.BodyArea;
 import app.myono.model.SportType;
@@ -46,6 +47,9 @@ class AWeekOfARunnersGymIsBalancedTest {
     private static final String[] TESTER = {card("Romanian_Deadlift", "smith-machine-hip-thrust", "Seated_Leg_Curl",
             "Hyperextensions_Back_Extensions", "Standing_Calf_Raises", "Plank"),
             card("Barbell_Bench_Press_-_Medium_Grip", "Seated_Cable_Rows", "glute-bridge", "Pull_Through")};
+
+    private static final String UPPER_CARD = card("Barbell_Bench_Press_-_Medium_Grip", "Seated_Cable_Rows",
+            "Dumbbell_Shoulder_Press", "Wide-Grip_Lat_Pulldown", "Barbell_Curl", "Triceps_Pushdown");
 
     private static String card(String... ids) {
         return "{\"name\":\"-\",\"exercises\":[" + Arrays.stream(ids).map(id -> "{\"id\":\"" + id
@@ -101,6 +105,9 @@ class AWeekOfARunnersGymIsBalancedTest {
         assertThat(cards.get(0).get(0).id()).as("il primo di ogni scheda resta").isEqualTo("Romanian_Deadlift");
         assertThat(quads(cards.get(0).get(1))).as("i quadricipiti subito dopo, non in fondo").isTrue();
         assertThat(week).extracting(CatalogExercise::id).doesNotHaveDuplicates();
+        assertThat(week.stream().filter(one -> of(reading).stream().noneMatch(had -> had.id().equals(one.id()))))
+                .as("quello che mette il server si fa in palestra: una pressa, non lo squat sulla sedia")
+                .isNotEmpty().allSatisfy(one -> assertThat(one.minPlace()).isIn(GymPlace.FULL_GYM, GymPlace.BASIC_GYM));
     }
 
     @Test
@@ -121,6 +128,47 @@ class AWeekOfARunnersGymIsBalancedTest {
         String all = "\"wanted\":[" + legsOf(week(RUNNER, "", TESTER)).stream().map(one -> "\"" + one.id() + "\"")
                 .collect(Collectors.joining(",")) + "]";
         assertThat(balance(week(RUNNER, all, TESTER))).as("gli esercizi che ha chiesto restano tutti").isEmpty();
+    }
+
+    @Test
+    @DisplayName("la parte alta c'è, ma niente per i quadricipiti: se ne chiede uno")
+    void theQuadricepsAreAsked() {
+        Reading reading = week(RUNNER, "", card("Plank", "Romanian_Deadlift", "Standing_Calf_Raises", "Seated_Calf_Raise"), UPPER_CARD);
+        assertThat(CHECK.faults(reading, ALLOWED)).extracting(Fault::id, Fault::reason)
+                .containsExactly(org.assertj.core.groups.Tuple.tuple("Romanian_Deadlift", Reason.BACK_OF_THE_LEGS_AGAIN));
+    }
+
+    @Test
+    @DisplayName("glutei e femorali più di metà del lavoro di gambe: se ne cambia uno, anche con lo squat in scheda")
+    void theBackOfTheLegsIsHalfAtMost() {
+        String legs = card("Barbell_Squat", "Romanian_Deadlift", "smith-machine-hip-thrust", "Seated_Leg_Curl",
+                "Standing_Calf_Raises");
+        assertThat(balance(week(RUNNER, "", legs, UPPER_CARD))).as("tre su cinque").isEmpty();
+        assertThat(balance(week(RUNNER, "", legs, UPPER_CARD.replace("]}", ",{\"id\":\"Pull_Through\",\"sets\":3,"
+                + "\"reps\":\"8-10\",\"rest\":90,\"note\":\"\"}]}")))).as("quattro su sei")
+                .containsExactly(Reason.BACK_OF_THE_LEGS_AGAIN);
+    }
+
+    @Test
+    @DisplayName("il coach che rilegge il piano non può sbilanciarla: un cambio che la peggiora resta fuori, uno che la aggiusta entra")
+    void theCoachCannotUnbalanceIt() {
+        List<GymCard> balanced = finished(week(RUNNER, "", card("Barbell_Squat", "Romanian_Deadlift", "Leg_Extensions",
+                "Seated_Leg_Curl"), UPPER_CARD));
+        assertThat(swapped(balanced, new PlanReviewer.Swap(0, "Leg_Extensions", "smith-machine-hip-thrust")))
+                .as("tre su quattro dietro").isNull();
+        assertThat(swapped(balanced, new PlanReviewer.Swap(0, "Leg_Extensions", "Leg_Press"))).isNotNull();
+
+        List<GymCard> tester = finished(week(WeekRules.NONE, "", TESTER));
+        assertThat(swapped(tester, new PlanReviewer.Swap(0, "Seated_Leg_Curl", "Leg_Extensions")))
+                .as("ancora sbilanciata, ma meno di prima").isNotNull();
+    }
+
+    private static List<GymCard> finished(Reading reading) {
+        return CHECK.finish(reading, ALLOWED, TWO, app.myono.model.SupportedLanguage.ITALIAN);
+    }
+
+    private static List<GymCard> swapped(List<GymCard> cards, PlanReviewer.Swap swap) {
+        return CHECK.swapped(cards, swap, ALLOWED, RUNNER, app.myono.model.SupportedLanguage.ITALIAN);
     }
 
     @Test
