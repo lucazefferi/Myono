@@ -22,7 +22,6 @@ import org.springframework.ui.ExtendedModelMap;
 import app.myono.dto.AthleteNow;
 import app.myono.dto.YearRecap;
 import app.myono.model.Role;
-import app.myono.security.AdminAccounts;
 import app.myono.security.CurrentUser;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.YearRecapService;
@@ -36,24 +35,12 @@ class TheYearRecapPageTest {
     private final YearRecapService recaps = mock(YearRecapService.class);
     private final CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
     private final CurrentAthlete athlete = mock(CurrentAthlete.class);
-    private final AdminAccounts admins = mock(AdminAccounts.class);
-    private final YearRecapController controller = new YearRecapController(recaps, currentUser, athlete, admins);
+    private final YearRecapController controller = new YearRecapController(recaps, currentUser, athlete);
     private final ExtendedModelMap model = new ExtendedModelMap();
 
     @BeforeEach
     void signedIn() {
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "a@example.com", "Luca", Role.USER));
-        when(admins.isAdmin(ATHLETE)).thenReturn(true);
-    }
-
-    @Test
-    @DisplayName("per ora solo gli admin: a chi non lo è l'indirizzo porta alla Home, senza leggere niente")
-    void onlyTheAdmins() {
-        itIs("2026-12-28T10:00:00Z");
-        when(admins.isAdmin(ATHLETE)).thenReturn(false);
-
-        assertThat(controller.year(model)).isEqualTo("redirect:/dashboard");
-        verifyNoInteractions(recaps);
     }
 
     private AthleteNow itIs(String instant) {

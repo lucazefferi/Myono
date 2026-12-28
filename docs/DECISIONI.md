@@ -735,6 +735,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-27 (8) — «Il tuo 2026» per ora solo agli admin
 - 2026-12-27 (9) — «Il tuo 2026» ridisegnato: una foto per storia, la torta delle discipline, ogni storia da condividere, e la voce nel menu
 - 2026-12-28 (1) — «Il tuo 2026» parla a frasi, dice che sportivo sei, e si condivide con la propria foto
+- 2026-12-28 (2) — «Il tuo 2026» per tutti
 
 ### Nutrizione, peso, check-up e salute
 
@@ -66101,8 +66102,9 @@ adulti nel mondo? Impossibile, c'è qualcosa che non torna»*. Aveva ragione: er
 Europa e non mondo perché quanto spesso ci si allena nel mondo non l'ha misurato nessuno. Chi non ha nessuno dei tre non ha la storia.
 Le pagine di Eurostat e dell'Eurobarometro da qui non si aprono: i numeri vengono da chi le riporta.
 
-**Da ricontrollare prima di riaprire a tutti**: le riviste non si aprono da qui, e la tabella è stata confrontata con chi la cita. Non
-hanno conferma due valori, il nono decimo delle donne di 50-59 e 60-69 anni (32,0 e 27,0).
+**La tabella è confrontata con chi la cita**, perché le riviste non si aprono da qui. Gli ultimi due valori, il nono decimo delle donne di 50-59
+e 60-69 anni (32,0 e 27,0), hanno trovato conferma il 28/12 in altri siti che riportano lo studio del 2015. Il registro ne ha una versione
+del 2022 con valori un po' più bassi: le due non si mescolano.
 
 Prove: `AthletePortraitsTest` (ogni divisione possibile del tempo, a passi di 5%), `TheFitnessAgeTest`, `TheYearRecapRendersTest` (anche le quattro misure), `TheYearIsCountedOnTheAthletesDaysIT` (settimane, gare, corse),
 `year-recap.test.mjs` (la foto copre sempre lo sfondo, le due dita, il tono); e le pagine servite dall'app nei due stili, a 390 e a 360, con
@@ -66154,3 +66156,16 @@ gara segnata o il suo risultato ci mettevano fino a un quarto d'ora. Ora la sua 
 Prove di questo giro: `noNumberExplainsItself`, `theRank`, `everyRankHasItsWords`, `theAnswerIsKeptUntilTheWorkoutsChange`,
 `person-cutout.test.mjs` e `year-recap.test.mjs`; e in Chromium con un dito vero, a 390 e a 360: un dito, due dita, il tocco sui lati, il
 cestino anche mentre la persona si sta ancora ritagliando.
+
+## 2026-12-28 (2) — «Il tuo 2026» per tutti
+
+Luca, finito il giro sulla grafica: *«Andiamo a tutti in app»*. Escono le due domande agli admin, quella di `YearRecapController.year` e
+quella di `YearRecapAdvice`, messe la sera prima (2026-12-27 (8)): la carta sulla Home, la voce nel menu e la pagina ci sono per chi ha almeno
+dieci allenamenti nell'anno, fino al 15 gennaio.
+
+**Quello che resta com'è, sapendolo.** Le soglie dei nove tipi di sportivo aspettano ancora la conferma di Davide: cambiano una parola, non
+un dato. Le foto dietro le storie sono tutte di uomini; chi vuole mette la propria.
+
+**Quanto costa.** Sulla Home la domanda «ne ha abbastanza?» si legge alla prima apertura e poi sta in memoria: la seconda non legge niente di più,
+e la Home con la carta torna sotto il suo tetto (`TheHomeCountsItsQueriesIT.theYearRecapCardAddsNothing`, con un'atleta qualunque). La pagina legge un anno
+di battito, due atleti alla volta.
