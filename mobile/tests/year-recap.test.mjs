@@ -34,8 +34,11 @@ test('a tall story gets smaller instead of climbing over the logo, and what stan
   }
 });
 
-test('a poster may end lower than a story', () => {
-  assert.ok(Math.abs(recap.placeFor(342, 100, 0, 1768).body + 100 * recap.placeFor(342, 100, 0, 1768).scale - 1768) < 0.001);
+// 28/12, Luca, with three posts cut above and below: «formato verticale leggibile anche nei post».
+test('a post keeps the middle of the picture, four by five at the least: the logo and the last line are in it', () => {
+  const cut = (recap.H - recap.W * 5 / 4) / 2;
+  assert.ok(recap.TOP >= cut + 24, `the logo starts at ${recap.TOP}`);
+  assert.ok(recap.BOTTOM <= recap.H - cut - 24, `the last line ends at ${recap.BOTTOM}`);
 });
 
 test("the athlete's photograph covers the picture from where it starts, whatever its shape and wherever the fingers take it", () => {
