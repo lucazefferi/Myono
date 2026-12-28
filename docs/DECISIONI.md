@@ -66537,6 +66537,9 @@ la gara si corre; una palestra ogni due schede scelte dall'atleta, quando con le
 **Non fatto apposta**: minuti, luogo e divisione non hanno una domanda nemmeno in una piega, perché da lì il modulo di prima era arrivato
 a diciassette passi. E le schede dell'atleta si scelgono ancora, da «Usa le mie schede»: è l'unica cosa che Java non può indovinare.
 
+**Quello che manca ancora**: una gara «fra 3 mesi» nasce su un giorno stimato, e spostarla dal calendario non sposta le settimane del suo
+piano. Era così anche prima, ma prima il giorno si chiedeva sempre. Chi lo sa già tocca «So già il giorno».
+
 **E due cose restano da decidere con Davide**, perché cambiano le calorie: la vita di tutti i giorni, che senza domanda vale «attivo» per
 tutti, si potrebbe ricavare dalle sedute del piano; e «Dimagrire» come ragione del piano oggi cambia gli allenamenti, non l'obiettivo di
 peso.

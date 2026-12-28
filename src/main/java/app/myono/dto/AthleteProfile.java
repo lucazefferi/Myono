@@ -115,8 +115,8 @@ public record AthleteProfile(
      * that a fresh account can import workouts and get a dashboard that explains nothing, with no
      * hint that the fix is two fields away. This is what the setup banner keys off.
      *
-     * <p>How active the athlete is does not count since 28/12: no figure reads it, only the coach, and the setup no longer
-     * asks for it - the first Home nagged about it at once.
+     * <p>How active the athlete is does not count since 28/12: the setup no longer asks for it, and the first Home nagged about
+     * it at once. Unsaid it is {@link Lifestyle#DEFAULT}, and the calories of the day are reckoned on that.
      */
     public boolean isIncomplete() {
         return effectiveMaxHr() == null

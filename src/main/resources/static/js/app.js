@@ -13977,6 +13977,8 @@ document.addEventListener('toggle', function (event) {
       write(TRIES_KEY, null);
       return;
     }
+    // The setup and the plan's questions: the phone's dialog waits for the page after them (28/12).
+    if (!force && document.querySelector('[data-quiet]')) return;
     if (registering || (!force && read(DONE_KEY) === today())) return;
     registering = true;
     var settled = false;
