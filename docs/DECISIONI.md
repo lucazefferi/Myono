@@ -66123,7 +66123,7 @@ all'icona, e il bordo faceva uno scalino (Luca, con la riga arancione su «La tu
 altri (Luca: *«col colore della palette come quella nella carta in home, anziché gradiente giallo rosso»*, e la figura 2D, non l'anatomica).
 La mappa di un allenamento e le schede restano dalla salvia al rosso.
 
-**Accanto alla sagoma il muscolo è l'ultimo**: «626 serie totali», «81 min in media a seduta», «Spalle, il gruppo più allenato». Con le spalle in
+**Accanto alla sagoma il muscolo è l'ultimo**: «626 serie totali», «81 min in media ad allenamento», «Spalle, il gruppo più allenato». Con le spalle in
 cima, i numeri sotto si leggevano come i loro (Luca: *«Che vuol dire 81min a seduta? Sembra riferito alle spalle»*). I totali in una riga
 sopra la sagoma sono stati provati e tolti: *«era meglio prima, sposta solo il muscolo più allenato sotto»*.
 

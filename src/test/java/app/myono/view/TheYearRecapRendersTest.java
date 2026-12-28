@@ -127,7 +127,7 @@ class TheYearRecapRendersTest {
                 .contains("L'uscita più lunga: 24,3 km (corsa, 12 ottobre).");
         assertThat(story(page, "distance")).as("la distanza e la sua unità restano sulla stessa riga").contains("24,3\u00A0km (corsa");
         assertThat(words(story(page, "gym"))).contains("Hai sollevato 312 tonnellate Pari a 52 elefanti africani × 52").contains("Quadricipiti")
-                .contains("2.140 serie totali").contains("52 min in media a seduta");
+                .contains("2.140 serie totali").contains("52 min in media ad allenamento");
         assertThat(words(story(page, "records"))).contains("Hai superato 9 record Eccone 3:")
                 .contains("22:41").contains("14 SET").contains("120,5 kg");
         assertThat(words(story(page, "intro"))).contains("Il mio 2026").contains("201 allenamenti");
@@ -310,7 +310,7 @@ class TheYearRecapRendersTest {
     void theMuscleIsReadLast() {
         String gym = words(story(page(full(), Locale.ITALIAN), "gym"));
 
-        assertThat(gym).containsSubsequence("tonnellate", "2.140 serie totali", "52 min in media a seduta", "Quadricipiti il gruppo più allenato");
+        assertThat(gym).containsSubsequence("tonnellate", "2.140 serie totali", "52 min in media ad allenamento", "Quadricipiti il gruppo più allenato");
         assertThat(gym.substring(gym.indexOf("Quadricipiti"))).startsWith("Quadricipiti il gruppo più allenato").doesNotContain("serie").doesNotContain("min ");
     }
 
