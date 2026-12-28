@@ -521,7 +521,14 @@ dell'anteprima (`AdaptedWeekService.gymAdvice`); il lungo e le ripetute vanno do
 un giorno di riposo fra due sedute dove ci sta** (Luca, 31/10): una regola sola per tutti i piani. **Un piano di più
 discipline** (V189, `DisciplineMix`) prende le sedute di ognuna da `PlanWriter.writeFor` e le incastra in `MixedWeeks`: una
 regola di carico nuova fra discipline è un costo lì, con il perché e una chiave `mixedPlan.why.*` se va detta, e una riga in
-`AMixedPlanFitsTogetherTest`. Un piano nuovo non scrive sui giorni che hanno già una
+`AMixedPlanFitsTogetherTest`. **I costi stanno in quattro gruppi, e ognuno pesa più di tutti quelli sotto insieme** (28/12, «THE RULES OF
+THE WEEK, IN ORDER»): con pesi vicini due preferenze piccole compravano il lungo il giorno dopo le gambe. Una regola nuova entra nel suo
+gruppo, mai con un peso in mezzo, e `TheWeekKeepsItsRulesTest` la prova su ogni ordine possibile, non sul caso segnalato: *«non devi
+sistemare le singole istanze, devono esserci delle regole»*. **E il coach rilegge ogni piano nuovo** (28/12, `PlanReviewer`, dentro
+`PlanCardDrafts`): risponde con tre elenchi chiusi - giorni, giro delle corse dure, esercizi - e Java tiene quello che regge
+(`MixedWeeks.COACH_MAY_COST`, `GymCardCheck.swapped`). I suoi giorni stanno sul piano (`PlanReview`, `coach_review`, V307): chi scrive le
+settimane da una strada nuova li passa in `MixedWeeks.Extras`, o la prima riscrittura torna all'ordine di prima. Una regola nuova dei
+piani va anche nel suo elenco di controlli (`PlanReviewer.CONTRACT`), o correggerebbe quello che Java ha appena fatto. Un piano nuovo non scrive sui giorni che hanno già una
 seduta da fare che non è sua - di un altro piano, scritta a mano o una scheda messa in calendario dalla creazione guidata
 (30/10: contavano solo quelle di un altro piano, e la corsa finiva sopra la palestra delle schede). **Tranne se l'atleta sceglie
 «Mettile lo stesso»** sotto la proposta (30/11, V264, `macro_cycles.beside_others`): allora le sedute d'altri non chiudono il
@@ -656,7 +663,10 @@ legge la foto di una scheda ragiona a `app.ai.reasoning.cards`, alto; chi proget
 (`GymBuilder.saveForAPlan`): una strada nuova che le scrive alla conferma le paga due volte. **E la proposta della creazione guidata è un lavoro sul server** (05/12, `GymProposals`): la richiesta la avvia e la pagina la riprende; una strada nuova che chiede una proposta lunga dalla pagina passa da lì, non aspetta nella richiesta. Il modello non scrive mai un carico, e il riscaldamento lo scrive Java (`plan.fixed.warmUp`). Il testo
 del catalogo per il coach è lo stesso, byte per byte, per chi è nello stesso luogo senza dolori: è quello che il fornitore
 tiene in cache, quindi niente dell'atleta va in `GymCatalogue.Allowed.promptBlock`. Le regole si provano con atleti tipo
-letti da un personal trainer, non con una prova che fissa gli esercizi (DECISIONI 2026-11-28 (9)).
+letti da un personal trainer, non con una prova che fissa gli esercizi (DECISIONI 2026-11-28 (9)). **E la settimana di palestra di chi
+fa anche uno sport di gambe è equilibrata** (28/12, i tester: *«pochissimo upper e quasi tutti esercizi di catena cinetica posteriore»*;
+`GymCardCheck.outOfBalance`): la parte alta almeno quanto le gambe, sempre qualcosa per i quadricipiti, glutei e femorali al più metà. Una
+regola così si chiede prima al coach (`Reason.balance`) e poi la tiene il server (`balanced`), mai sulle schede dell'atleta.
 
 **Quanto è recuperato un muscolo lo dice `MuscleRecovery`, in Java** (22/12, la sagoma della Home di Vetro): le serie fatte per gruppo
 (`MuscleWork.sets`, gli stessi esercizi e gli stessi pesi della mappa dei muscoli), che scendono a zero in 48 ore sui gruppi grandi e in

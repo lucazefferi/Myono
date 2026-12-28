@@ -159,19 +159,29 @@ public class PlanBookController {
     /**
      * Quello che la conferma scrive: la richiesta già letta - il riquadro compreso, così il modello non lo legge due volte -,
      * il modulo com'era scritto per «Modifica», e chi l'ha chiesta.
+     *
+     * @param drafted Myono's gym cards, or null when the plan needs none or they are not written yet
+     * @param ready   nothing more to wait for: the cards are written and the coach has read the plan (28/12)
      */
     record PendingPlan(UUID userId, PlanBookService.Request request, PlanDraft draft,
             app.myono.service.PlanNoteReader.Read note, List<UUID> cards, UUID fromEvent,
-            app.myono.dto.GymDraft drafted) implements Serializable {
+            app.myono.dto.GymDraft drafted, boolean ready) implements Serializable {
 
         PendingPlan(UUID userId, PlanBookService.Request request, PlanDraft draft,
                 app.myono.service.PlanNoteReader.Read note, List<UUID> cards, UUID fromEvent) {
-            this(userId, request, draft, note, cards, fromEvent, null);
+            this(userId, request, draft, note, cards, fromEvent, null, false);
         }
 
-        /** The same proposal with Myono's gym cards, written while the athlete waited (16/12). */
-        PendingPlan withDrafted(app.myono.dto.GymDraft cards) {
-            return new PendingPlan(userId, request, draft, note, this.cards, fromEvent, cards);
+        /** The proposal as the job left it: Myono's gym cards (16/12), and what the coach changed in the weeks (28/12). */
+        PendingPlan with(app.myono.service.ProposalJobs.Job<app.myono.service.PlanCardDrafts.Ask,
+                app.myono.service.PlanReviewer.Prepared> job) {
+            return new PendingPlan(userId, request.withReview(job.draft().review()), draft, note, cards, fromEvent,
+                    job.brief().count() > 0 ? job.draft().cards() : null, true);
+        }
+
+        /** The same proposal with another request, already read: its cards and its corrections stay. */
+        PendingPlan withRequest(PlanBookService.Request other) {
+            return new PendingPlan(userId, other, draft, note, cards, fromEvent, drafted, ready);
         }
     }
 
@@ -185,6 +195,17 @@ public class PlanBookController {
     }
 
     private app.myono.service.PlanCardDrafts cardDrafts;
+
+    /**
+     * The coach that reads the whole plan before the athlete (28/12, {@link app.myono.service.PlanReviewer}); absent in the tests
+     * that build this controller by hand, where a plan is as Java wrote it.
+     */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void readPlansWith(app.myono.service.PlanReviewer reviewer) {
+        this.reviewer = reviewer;
+    }
+
+    private app.myono.service.PlanReviewer reviewer;
 
     /**
      * Chi conta le aperture di «Nuovo piano» per la pagina «App» degli admin, senza chi (V246, {@link app.myono.service.FeatureUses}). Dal
@@ -626,14 +647,14 @@ public class PlanBookController {
         if (pending == null) {
             return "redirect:/piani/nuovo";
         }
-        // Myono's gym cards come with the proposal (16/12): while they are written the page is the waiting screen of the plan.
-        // The ones already written are taken before it, because its calendar says them (23/12); a job starts only after it,
-        // once the plan can be created.
-        var cards = pending.drafted() != null ? java.util.Optional.<app.myono.service.ProposalJobs.Job<
-                app.myono.service.PlanCardDrafts.Ask, app.myono.dto.GymDraft>>empty()
+        // Myono's gym cards come with the proposal (16/12), and the coach reads the whole plan (28/12): meanwhile the page is the
+        // waiting screen of the plan. A finished job is taken before it, because its calendar says the cards and the days
+        // (23/12); a job starts only after it, once the plan can be created.
+        var cards = pending.ready() ? java.util.Optional.<app.myono.service.ProposalJobs.Job<
+                app.myono.service.PlanCardDrafts.Ask, app.myono.service.PlanReviewer.Prepared>>empty()
                 : cardsOf(userId, pending.request(), pending.cards(), false);
         if (cards.isPresent() && cards.get().done()) {
-            pending = pending.withDrafted(cards.get().draft());
+            pending = pending.with(cards.get());
             session.setAttribute(PENDING, pending);
         }
         var proposal = proposals.propose(userId, pending.request(), pending.drafted(), locale);
@@ -641,12 +662,12 @@ public class PlanBookController {
             session.removeAttribute(PENDING);
             return refusedPending(proposal.outcome().error(), pending.request(), pending.draft(), redirect);
         }
-        if (pending.drafted() == null) {
+        if (!pending.ready()) {
             cards = cardsOf(userId, pending.request(), pending.cards());
         }
-        if (cards.isPresent() && cards.get().done() && pending.drafted() == null) {
+        if (cards.isPresent() && cards.get().done() && !pending.ready()) {
             // Written at once, with nothing to wait for: the proposal again, with them in its calendar.
-            pending = pending.withDrafted(cards.get().draft());
+            pending = pending.with(cards.get());
             session.setAttribute(PENDING, pending);
             proposal = proposals.propose(userId, pending.request(), pending.drafted(), locale);
         }
@@ -689,9 +710,9 @@ public class PlanBookController {
             jakarta.servlet.http.HttpSession session, Model model, jakarta.servlet.http.HttpServletResponse response) {
         UUID userId = currentUser.get().id();
         PendingPlan pending = proposals == null ? null : pendingOf(session, userId);
-        var job = pending == null || pending.drafted() != null || cardDrafts == null || last != null
+        var job = pending == null || pending.ready() || cardDrafts == null || last != null
                 ? java.util.Optional.<app.myono.service.ProposalJobs.Job<app.myono.service.PlanCardDrafts.Ask,
-                        app.myono.dto.GymDraft>>empty()
+                        app.myono.service.PlanReviewer.Prepared>>empty()
                 : cardDrafts.peek(userId);
         if (job.isPresent()) {
             model.addAttribute("planWait", true);
@@ -745,10 +766,10 @@ public class PlanBookController {
                 ? List.of() : pending.drafted().cards();
         String said = words;
         cardDrafts.take(userId);
-        cardDrafts.start(userId, new app.myono.service.PlanCardDrafts.Ask(missing, pending.cards(), asked),
-                () -> shown.isEmpty() || said.isEmpty()
-                        ? gymBuilder.draftForAPlan(userId, missing, pending.cards(), asked)
-                        : gymBuilder.revise(userId, asked.forThePlan(missing), shown, said));
+        var ask = new app.myono.service.PlanCardDrafts.Ask(missing, pending.cards(), asked, request);
+        cardDrafts.start(userId, ask, reads(request), () -> readBy(userId, ask, shown.isEmpty() || said.isEmpty()
+                ? gymBuilder.draftForAPlan(userId, missing, pending.cards(), asked)
+                : gymBuilder.revise(userId, asked.forThePlan(missing), shown, said)));
         session.setAttribute(PENDING, new PendingPlan(pending.userId(), request, pending.draft(), pending.note(),
                 pending.cards(), pending.fromEvent()));
         return "redirect:/piani/proposta";
@@ -780,23 +801,36 @@ public class PlanBookController {
         return Math.min(cards, shown.partsDone() * cards / shown.parts() + 1);
     }
 
+    /** Whether the coach will read this plan. */
+    private boolean reads(PlanBookService.Request request) {
+        return reviewer != null && reviewer.reads(request);
+    }
+
+    /** The cards just written, or null for a plan with none, and the whole plan read by the coach (28/12). */
+    private app.myono.service.PlanReviewer.Prepared readBy(UUID userId, app.myono.service.PlanCardDrafts.Ask ask,
+            app.myono.dto.GymDraft drafted) {
+        return reviewer == null ? new app.myono.service.PlanReviewer.Prepared(drafted, app.myono.dto.PlanReview.NONE)
+                : reviewer.review(userId, ask.plan(), drafted, ask.brief());
+    }
+
     /**
-     * The job writing Myono's gym cards for this proposal: started if there is none, or if the finished one was asked for
-     * something else; empty when the plan needs none, the generator is off, or nothing writes them here.
+     * The job of this proposal, which writes Myono's gym cards and has the coach read the plan: started if there is none, or if
+     * the finished one was asked for something else; empty when there is no card to write and nobody to read it.
      */
-    private java.util.Optional<app.myono.service.ProposalJobs.Job<app.myono.service.PlanCardDrafts.Ask, app.myono.dto.GymDraft>>
-            cardsOf(UUID userId, PlanBookService.Request request, List<UUID> cards) {
+    private java.util.Optional<app.myono.service.ProposalJobs.Job<app.myono.service.PlanCardDrafts.Ask,
+            app.myono.service.PlanReviewer.Prepared>> cardsOf(UUID userId, PlanBookService.Request request, List<UUID> cards) {
         return cardsOf(userId, request, cards, true);
     }
 
     /** The same, starting a job only when {@code start}: without it, the one that is there for this proposal or nothing. */
-    private java.util.Optional<app.myono.service.ProposalJobs.Job<app.myono.service.PlanCardDrafts.Ask, app.myono.dto.GymDraft>>
-            cardsOf(UUID userId, PlanBookService.Request request, List<UUID> cards, boolean start) {
-        int missing = PlanBookService.myonoCardsOf(request, cards);
-        if (cardDrafts == null || missing <= 0 || !programme.isAvailable()) {
+    private java.util.Optional<app.myono.service.ProposalJobs.Job<app.myono.service.PlanCardDrafts.Ask,
+            app.myono.service.PlanReviewer.Prepared>> cardsOf(UUID userId, PlanBookService.Request request, List<UUID> cards,
+                    boolean start) {
+        int missing = programme.isAvailable() ? PlanBookService.myonoCardsOf(request, cards) : 0;
+        if (cardDrafts == null || missing <= 0 && !reads(request)) {
             return java.util.Optional.empty();
         }
-        var ask = new app.myono.service.PlanCardDrafts.Ask(missing, cards, PlanBookService.gymAskedOf(request));
+        var ask = new app.myono.service.PlanCardDrafts.Ask(missing, cards, PlanBookService.gymAskedOf(request), request);
         var job = cardDrafts.take(userId);
         if (job.isPresent() && (!job.get().done() || ask.equals(job.get().brief()))) {
             return job;
@@ -804,8 +838,12 @@ public class PlanBookController {
         if (!start) {
             return java.util.Optional.empty();
         }
-        return java.util.Optional.of(cardDrafts.start(userId, ask,
-                () -> gymBuilder.draftForAPlan(userId, ask.count(), ask.alongside(), ask.asked())));
+        // The plan changed and its gym cards did not: the ones just written are read in the new plan, not written again.
+        app.myono.dto.GymDraft written = job.filter(one -> ask.sameCards(one.brief())).map(one -> one.draft().cards())
+                .filter(one -> !one.failed()).orElse(null);
+        return java.util.Optional.of(cardDrafts.start(userId, ask, reads(request), () -> readBy(userId, ask,
+                ask.count() <= 0 ? null : written != null ? written
+                        : gymBuilder.draftForAPlan(userId, ask.count(), ask.alongside(), ask.asked()))));
     }
 
     /** «Conferma e metti a calendario»: la richiesta della proposta, scritta davvero (06/11). */
@@ -842,8 +880,7 @@ public class PlanBookController {
             session.removeAttribute(PENDING);
             return refusedPending(outcome.error(), remade, pending.draft(), redirect);
         }
-        session.setAttribute(PENDING, new PendingPlan(userId, remade, pending.draft(), pending.note(), pending.cards(),
-                pending.fromEvent(), pending.drafted()));
+        session.setAttribute(PENDING, pending.withRequest(remade));
         return "redirect:/piani/proposta";
     }
 

@@ -28,14 +28,15 @@
 
     <!--/*
       THE CARDS FIRST (23/12, Luca: «Troppo carica e disordinata questa schermata, le cose principali sono le schede che ora sono
-      in basso, all'inizio togli la spiegazione sotto "per ora ho fatto così"»): Myono's gym cards, written while the athlete
-      waited (PlanCardDrafts) and saved at the yes as they are seen, each with the muscles it works; then one per kind of
+      in basso, all'inizio togli la spiegazione sotto "per ora ho fatto così"»): the gym cards, Myono's written while the athlete
+      waited (PlanCardDrafts) and saved at the yes as they are seen, and since 28/12 the ones the athlete chose («Scelte io le
+      schede palestra e non me le mostra»), each with the muscles it works; then one per kind of
       session of the other sports, with the blocks the first «Inizia» will write (PlanProposals.runCards). A row each, the first
       one open; until then they stood below the calendar, all open.
     */-->
     <section class="plan-cards-preview" th:if="${!proposal.gymCards().isEmpty() or !proposal.runCards().isEmpty() or myonoCards > 0}">
         <h2 class="eyebrow plan-cards-preview-h" th:text="#{trainingPlan.proposal.cards}">The plan's cards</h2>
-        <p class="muted" th:if="${myonoCards > 0 and proposal.gymCards().isEmpty()}"
+        <p class="muted" th:if="${myonoCards > 0 and !proposal.hasMyonoCards()}"
            th:text="#{trainingPlan.proposal.myonoCards(${myonoCards})}">The gym sessions become cards written by Myono.</p>
         <div class="card plan-cards-list" th:unless="${proposal.gymCards().isEmpty()}">
             <details class="plan-card-preview" th:each="gym, at : ${proposal.gymCards()}" th:attr="open=${at.first} ? 'open' : null">
@@ -48,15 +49,16 @@
                     <span class="plan-card-preview-copy" th:with="day=${gym.dayName(#locale)}">
                         <strong class="plan-card-preview-title" th:text="${gym.card().name()} ?: #{sport.strength}">Legs A</strong>
                         <span class="plan-card-preview-when"
-                              th:text="${day == null} ? #{trainingPlan.proposal.cards.gym(${gym.card().exercises().size()})}
-                                       : #{trainingPlan.proposal.cards.gymOn(${day}, ${gym.card().exercises().size()})}">Gym · Monday · 8 exercises</span>
+                              th:with="whose=${gym.ours()} ? 'gym' : 'own'"
+                              th:text="${day == null} ? ${#messages.msg('trainingPlan.proposal.cards.' + whose, gym.card().exercises().size())}
+                                       : ${#messages.msg('trainingPlan.proposal.cards.' + whose + 'On', day, gym.card().exercises().size())}">Gym · Monday · 8 exercises</span>
                     </span>
                 </summary>
                 <th:block th:replace="~{fragments/plan-create :: gymCardRows(${gym.card()})}"></th:block>
             </details>
             <!--/* «Rifai solo le schede palestra» (18/12, Luca: «io volevo solo rifare le schede»): the gym cards again, from these
                  and the words, and the rest of the proposal as it is (PlanBookController.redoCards). Folded since 23/12. */-->
-            <details class="plan-redo">
+            <details class="plan-redo" th:if="${proposal.hasMyonoCards()}">
                 <summary class="plan-redo-top"><span class="ai-mark" aria-hidden="true"><span
                         th:replace="~{fragments/icons :: icon('ai')}"></span></span><span
                         th:text="#{trainingPlan.proposal.redo}">Redo only the gym cards</span></summary>
@@ -198,15 +200,18 @@
     <!--/* WEEK BY WEEK, ONE CARD THAT SCROLLS SIDEWAYS (12/12, Luca: «Elenco sotto», then «un solo blocco per ognuno, scorribile
          come carosello»): a slide per week and a row per session, those of «Le prossime settimane» (coming-*). A tap opens what
          the session is. Until 23/12 each was a tile with all its words, under a line that summed the week up and between the
-         days of rest, which the calendar above already shows. */-->
+         days of rest, which the calendar above already shows. Since 28/12 a run says its number («Lungo», 9 km then 10) and a
+         deload week is named: Davide, «Tutte le settimane sono identiche». */-->
     <section class="card plan-carousel plan-weeks-carousel" data-carousel th:unless="${proposal.weekSlides().isEmpty()}"
-             th:with="total=${proposal.weekSlides().size()}, first=${proposal.weekSlides()[0]}"
+             th:with="total=${proposal.weekSlides().size()}, first=${proposal.weekSlides()[0]},
+                      kicker='trainingPlan.proposal.week.kicker', lighter='trainingPlan.proposal.week.lighter'"
              th:attr="aria-roledescription=#{trainingPlan.proposal.carousel}, aria-label=#{trainingPlan.proposal.weeks.title}">
         <div class="plan-carousel-head">
             <button class="orb-x plan-carousel-arrow is-off" type="button" data-carousel-prev
                     th:attr="aria-label=#{trainingPlan.proposal.week.prev}">‹</button>
             <div class="plan-carousel-title">
-                <h2 class="card-h" data-carousel-title th:text="#{trainingPlan.proposal.week.kicker(${first.number()})}">Week 1</h2>
+                <h2 class="card-h" data-carousel-title
+                    th:text="${#messages.msg(first.lighter() ? lighter : kicker, first.number())}">Week 1</h2>
                 <span class="plan-carousel-count" data-carousel-count
                       th:text="#{trainingPlan.proposal.week.count(${first.fromLabel() + ' – ' + first.toLabel()}, 1, ${total})}">14 Dec
                     – 20 Dec · 1 of 8</span>
@@ -216,11 +221,11 @@
         </div>
         <div class="plan-carousel-track" data-carousel-track>
             <div class="plan-carousel-slide" th:each="w, at : ${proposal.weekSlides()}"
-                 th:with="dates=${w.fromLabel() + ' – ' + w.toLabel()}"
-                 th:attr="data-title=#{trainingPlan.proposal.week.kicker(${w.number()})},
+                 th:with="dates=${w.fromLabel() + ' – ' + w.toLabel()}, said=${#messages.msg(w.lighter() ? lighter : kicker, w.number())}"
+                 th:attr="data-title=${said},
                           data-count=#{trainingPlan.proposal.week.count(${dates}, ${at.count}, ${total})}">
                 <h3 class="plan-carousel-slide-h">
-                    <th:block th:text="#{trainingPlan.proposal.week.kicker(${w.number()})}">Week 1</th:block>
+                    <th:block th:text="${said}">Week 1</th:block>
                     <span class="plan-carousel-count" th:text="${dates}">14 Dec – 20 Dec</span>
                 </h3>
                 <ul class="coming-week-days">
@@ -238,6 +243,7 @@
                                     <span class="coming-day-when" th:text="${row.day()}">Tue 15</span>
                                     <span class="coming-day-name" th:text="${row.name()}">Changes of pace</span>
                                 </span>
+                                <span class="plan-week-amount" th:if="${row.amount() != null}" th:text="${row.amount()}">9 km</span>
                             </summary>
                             <p class="plan-week-how" th:text="${#strings.isEmpty(row.how())} ? ${row.name()} : ${row.how()}">35′ of running</p>
                         </details>

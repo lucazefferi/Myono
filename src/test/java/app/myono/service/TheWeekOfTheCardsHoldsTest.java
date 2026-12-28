@@ -35,9 +35,9 @@ class TheWeekOfTheCardsHoldsTest {
     private static final GymCardCheck CHECK = new GymCardCheck(app.myono.TestJson.mapper());
     private static final GymBrief THREE = GymBrief.fromChat(3, 60, GymPlace.FULL_GYM, null);
 
-    /** Who also runs, and who does not. */
-    private static final WeekRules RUNNER = new WeekRules(true);
-    private static final WeekRules ONLY_GYM = new WeekRules(false);
+    /** Who also runs, without the balance of the week ({@link AWeekOfARunnersGymIsBalancedTest}), and who does not. */
+    private static final WeekRules RUNNER = new WeekRules(true, false);
+    private static final WeekRules ONLY_GYM = WeekRules.NONE;
 
     private static final String BENCH = "Barbell_Bench_Press_-_Medium_Grip";
     private static final String INCLINE = "Incline_Dumbbell_Press";

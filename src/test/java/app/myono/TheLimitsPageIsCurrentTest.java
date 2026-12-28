@@ -131,6 +131,29 @@ class TheLimitsPageIsCurrentTest {
         assertThat(missing).as("funzioni del modello da scrivere in docs/prodotto/LIMITI.md").isEmpty();
     }
 
+    /** The readers that keep the name of their lane in a constant: until 28/12 the test above did not see them. */
+    @Test
+    @DisplayName("e anche quelle che il nome nel registro lo tengono in una costante FEATURE")
+    void everyLaneInAConstantIsOnThePage() throws IOException {
+        String page = read(PAGE);
+        Pattern lane = Pattern.compile("static final String FEATURE = \"([a-z-]+)\"");
+        List<String> missing = new ArrayList<>();
+        int found = 0;
+        try (Stream<Path> files = Files.walk(MAIN)) {
+            for (Path file : files.filter(f -> f.toString().endsWith(".java")).toList()) {
+                Matcher constant = lane.matcher(read(file));
+                while (constant.find()) {
+                    found++;
+                    if (!Pattern.compile("`(?:[a-z]+:)?" + constant.group(1) + "`").matcher(page).find()) {
+                        missing.add(constant.group(1) + " (" + file.getFileName() + ")");
+                    }
+                }
+            }
+        }
+        assertThat(found).as("le costanti si trovano davvero").isGreaterThanOrEqualTo(5);
+        assertThat(missing).as("funzioni del modello da scrivere in docs/prodotto/LIMITI.md").isEmpty();
+    }
+
     @Test
     @DisplayName("ogni classe che conta richieste ha il suo limite nella pagina")
     void everyCounterIsOnThePage() throws IOException {

@@ -34,6 +34,9 @@ class AGeneralPlanReadsLikeACoachsTest {
     private static final List<Workout> HARD = List.of(Workout.RUN_THRESHOLD, Workout.RUN_INTERVALS, Workout.RUN_FARTLEK,
             Workout.RUN_HILLS);
 
+    /** The long run, steady or with a quicker end (28/12). */
+    private static final Workout[] LONGS = {Workout.RUN_LONG, Workout.RUN_LONG_BUILD};
+
     private static List<Week> plan(PlanPurpose purpose, SportType sport, int perWeek, int weeks, String km) {
         LocalDate end = MONDAY.plusWeeks(weeks).minusDays(2);
         LocalDate race = purpose == PlanPurpose.RACE ? end : null;
@@ -158,7 +161,7 @@ class AGeneralPlanReadsLikeACoachsTest {
                         List<Week> weeks = plan(purpose, sport, perWeek, 16, km);
                         List<BigDecimal> longs = new ArrayList<>();
                         for (Week week : weeks) {
-                            BigDecimal now = of(week, Workout.RUN_LONG).stream().map(Session::km).findFirst()
+                            BigDecimal now = of(week, LONGS).stream().map(Session::km).findFirst()
                                     .orElse(null);
                             if (now != null) {
                                 String said = "%s %s %d corse %s km, settimana %d".formatted(purpose, sport, perWeek,
@@ -188,7 +191,7 @@ class AGeneralPlanReadsLikeACoachsTest {
         double week = 20 * PlanWriter.IMPROVE_CAP;
         for (int perWeek = 3; perWeek <= 6; perWeek++) {
             for (Week one : plan(PlanPurpose.IMPROVE_SPORT, SportType.RUNNING, perWeek, 16, "20")) {
-                BigDecimal longRun = of(one, Workout.RUN_LONG).stream().map(Session::km).findFirst().orElse(null);
+                BigDecimal longRun = of(one, LONGS).stream().map(Session::km).findFirst().orElse(null);
                 for (Session hard : of(one, HARD.toArray(Workout[]::new))) {
                     String said = "%d corse, settimana %d, %s".formatted(perWeek, one.number(), hard.workout());
                     boolean fewest = reps(hard) == fewest(hard.workout());
@@ -224,7 +227,7 @@ class AGeneralPlanReadsLikeACoachsTest {
                         assertThat(of(week, Workout.RUN_EASY, Workout.RUN_STRIDES, Workout.RUN_MEDIUM)).as(said)
                                 .allSatisfy(easy -> assertThat(easy.day()).isAfter(recovery.day()));
                     }
-                    BigDecimal longRun = of(week, Workout.RUN_LONG).stream().map(Session::km).findFirst().orElse(null);
+                    BigDecimal longRun = of(week, LONGS).stream().map(Session::km).findFirst().orElse(null);
                     for (Session medium : of(week, Workout.RUN_MEDIUM)) {
                         mediums++;
                         assertThat(week.load()).as(said).isEqualTo(Load.LOAD);
@@ -232,7 +235,7 @@ class AGeneralPlanReadsLikeACoachsTest {
                         assertThat(medium.km()).as(said).isLessThan(longRun);
                         assertThat(of(week, Workout.RUN_EASY)).as(said)
                                 .allSatisfy(easy -> assertThat(easy.km()).isLessThan(medium.km()));
-                        LocalDate longDay = of(week, Workout.RUN_LONG).get(0).day();
+                        LocalDate longDay = of(week, LONGS).get(0).day();
                         assertThat(medium.day()).as(said + ": mai la vigilia del lungo").isNotEqualTo(longDay.minusDays(1));
                     }
                 }

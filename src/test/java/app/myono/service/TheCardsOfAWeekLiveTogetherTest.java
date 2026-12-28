@@ -135,13 +135,17 @@ class TheCardsOfAWeekLiveTogetherTest {
 
     /** The model of 23/12: this skeleton, its three cards, and nothing useful when it is called again. */
     private void answering(String skeleton) {
+        answering(skeleton, CARDS);
+    }
+
+    private void answering(String skeleton, Map<String, String> cards) {
         ChatClient client = mock(ChatClient.class, RETURNS_DEEP_STUBS);
         when(coach.withoutTools()).thenReturn(Optional.of(client));
         when(client.prompt().options(any()).system(anyString()).user(anyString())).thenAnswer(invocation -> {
             String user = invocation.getArgument(0);
             asked.add(user);
             String reply = user.contains("FIRST STEP - PLAN THE WEEK") ? skeleton
-                    : CARDS.entrySet().stream().filter(one -> user.contains(one.getKey())).map(Map.Entry::getValue)
+                    : cards.entrySet().stream().filter(one -> user.contains(one.getKey())).map(Map.Entry::getValue)
                             .findFirst().orElse("non lo so");
             ChatClient.ChatClientRequestSpec spec = mock(ChatClient.ChatClientRequestSpec.class, RETURNS_DEEP_STUBS);
             when(spec.call().chatResponse())
@@ -244,5 +248,32 @@ class TheCardsOfAWeekLiveTogetherTest {
                 .contains("Exercises: " + DEADLIFT + ", " + BENCH).contains("Exercises: " + INCLINE)
                 .contains("one that NO card of the plan has");
         assertThat(Set.copyOf(asked)).hasSizeGreaterThanOrEqualTo(4);
+    }
+
+    /**
+     * Davide, 28/12, from the testers: <i>«per corsa e palestra gli mette solo in palestra pochissimo upper e quasi tutti
+     * esercizi di catena cinetica posteriore»</i>. The coach is asked to change them, and here changes nothing.
+     */
+    @Test
+    @DisplayName("28/12, two gym days and three runs: the upper body is at least half of the work, and the quadriceps are there")
+    void theGymOfARunnerIsBalanced() {
+        String two = "{\"cards\":[{\"name\":\"Forza corsa\",\"trains\":\"gambe\",\"exercises\":[],\"wanted\":[]},"
+                + "{\"name\":\"Parte alta\",\"trains\":\"parte alta\",\"exercises\":[],\"wanted\":[]}],\"unwanted\":[],\"wanted\":[]}";
+        answering(two, Map.of(
+                "NOW DESIGN ONLY CARD 1,", card("Romanian_Deadlift", "smith-machine-hip-thrust", LEG_CURL, "hip-abduction",
+                        "Standing_Calf_Raises", "Plank"),
+                "NOW DESIGN ONLY CARD 2,", card("Machine_Bench_Press", ROW, "glute-bridge", "Dead_Bug")));
+        GymBrief brief = GymBriefForm.from(Map.of("gymFocus", "coach_decides")).readForAPlan().forThePlan(2)
+                .withBeside(List.of(new Part(SportType.RUNNING, 3)));
+
+        List<CatalogExercise> week = cardsOf(designer.design(ATHLETE, brief, List.of(), List.of())).stream()
+                .flatMap(List::stream).toList();
+
+        assertThat(asked).as("asked to the coach first").anyMatch(one -> one.contains("fewer exercises for the upper body than"))
+                .anyMatch(one -> one.contains("most of the leg work of the week is for the glutes"));
+        assertThat(week.stream().filter(one -> trains(one, Zone.CHEST, Zone.BACK, Zone.SHOULDERS, Zone.ARMS))).as("upper body")
+                .hasSizeGreaterThanOrEqualTo((int) week.stream().filter(one -> trains(one, Zone.LEGS, Zone.GLUTES)).count());
+        assertThat(week).as("«quadricipiti zero»")
+                .anyMatch(one -> one.primaryMuscles().contains(CatalogExercise.Muscle.QUADRICEPS));
     }
 }

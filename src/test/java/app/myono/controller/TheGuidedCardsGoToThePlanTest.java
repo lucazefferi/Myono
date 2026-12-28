@@ -139,8 +139,8 @@ class TheGuidedCardsGoToThePlanTest {
         UUID mine = UUID.randomUUID();
         UUID other = UUID.randomUUID();
         when(service.gymCards(eq(ATHLETE), any())).thenReturn(List.of(
-                new app.myono.dto.PlanGymCard(mine, "Spinta", "Spinta · Massa", "6 esercizi", 0),
-                new app.myono.dto.PlanGymCard(other, "Gambe", "Gambe · Forza", "5 esercizi", 0)));
+                new app.myono.dto.PlanGymCard(mine, "Spinta", "Spinta · Massa", "6 esercizi", 0, app.myono.dto.PlanGymCard.Origin.MINE, null, List.of(), null),
+                new app.myono.dto.PlanGymCard(other, "Gambe", "Gambe · Forza", "5 esercizi", 0, app.myono.dto.PlanGymCard.Origin.MINE, null, List.of(), null)));
         CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "d@example.com", "Davide", Role.USER));
         CurrentAthlete athlete = mock(CurrentAthlete.class);

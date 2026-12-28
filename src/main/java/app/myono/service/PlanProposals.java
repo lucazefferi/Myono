@@ -61,7 +61,8 @@ public class PlanProposals {
      *                spente (29/11, Luca: «non c'è il rischio che confondi quelle sedute che già ci sono con le sedute che
      *                avrebbe dovuto inserire il piano?»)
      * @param runMethod the method its runs follow (21/12, {@link RunMethod}), said in «Cosa ho capito»; null without running
-     * @param gymCards the gym cards Myono wrote for it (23/12, {@link GymOnPlan}), the first thing the page shows
+     * @param gymCards its gym cards (23/12, {@link GymOnPlan}), the first thing the page shows: Myono's, and since 28/12 the
+     *                 athlete's own
      */
     public record Proposal(PlanBookService.Outcome outcome, PlanCard plan, List<PlanWeekView> weeks,
             List<String> gymsInARow, List<PlannedSessionService.MonthGrid> months, int laterMonths,
@@ -76,6 +77,11 @@ public class PlanProposals {
             gymsInARow = gymsInARow == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(gymsInARow));
             months = months == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(months));
             weeks = weeks == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(weeks));
+        }
+
+        /** Whether some of its gym cards are Myono's, the ones «Rifai solo le schede palestra» writes again. */
+        public boolean hasMyonoCards() {
+            return gymCards.stream().anyMatch(GymOnPlan::ours);
         }
 
         /** Without the running method (before 21/12). */
@@ -299,38 +305,67 @@ public class PlanProposals {
     }
 
     /**
-     * A gym card Myono wrote for the plan (23/12, Luca on the proposal: «le cose principali sono le schede che ora sono in
-     * basso»): saved at the yes as it is seen.
+     * A gym card of the plan (23/12, Luca on the proposal: «le cose principali sono le schede che ora sono in basso»): one
+     * Myono wrote, saved at the yes as it is seen, or one the athlete chose among theirs (28/12, Davide: «Scelte io le schede
+     * palestra e non me le mostra»).
      *
-     * @param on      the first day the plan runs it, or null when it is not on the calendar
+     * @param on      a day of the weekday the plan runs it on ({@link #usualDayOf(List)}), or null when it is not on the calendar
      * @param muscles the muscles it works done whole, the silhouettes of «Scegli la scheda»; null when nothing can be drawn
+     * @param ours    whether Myono wrote it for this plan: only those can be written again from the page
      */
-    public record GymOnPlan(app.myono.dto.GymCard card, java.time.LocalDate on, app.myono.dto.MuscleMap muscles) {
+    public record GymOnPlan(app.myono.dto.GymCard card, java.time.LocalDate on, app.myono.dto.MuscleMap muscles, boolean ours) {
 
         public String dayName(Locale locale) {
             return on == null ? null : nameOf(on, locale);
         }
     }
 
-    /** The drafted cards with their first day and their muscles; saved in the transaction that is rolled back. */
-    private List<GymOnPlan> gymCards(UUID userId, app.myono.dto.GymDraft drafted, List<UUID> saved,
+    /**
+     * The cards of the plan's gyms with their weekday and their muscles: the drafted ones, saved in the transaction that is
+     * rolled back, and the athlete's own.
+     */
+    private List<GymOnPlan> gymCards(UUID userId, app.myono.dto.GymDraft drafted, List<UUID> saved, List<UUID> own,
             List<app.myono.model.PlannedSession> rows) {
-        if (drafted == null || drafted.failed()) {
-            return List.of();
-        }
-        Map<UUID, app.myono.dto.MuscleMap> drawn = saved.size() == drafted.cards().size() && muscles != null
-                ? muscles.ofPlans(userId, plans.withIds(userId, saved)) : Map.of();
+        List<app.myono.dto.GymCard> written = drafted == null || drafted.failed() ? List.of() : drafted.cards();
+        List<UUID> all = new ArrayList<>(own);
+        all.addAll(written.size() == saved.size() ? saved : List.of());
+        List<app.myono.dto.TrainingPlanView> cards = all.isEmpty() || plans == null ? List.of() : plans.withIds(userId, all);
+        Map<UUID, app.myono.dto.MuscleMap> drawn = cards.isEmpty() || muscles == null ? Map.of()
+                : muscles.ofPlans(userId, cards);
         List<GymOnPlan> shown = new ArrayList<>();
-        for (int i = 0; i < drafted.cards().size(); i++) {
+        cards.stream().filter(card -> own.contains(card.id())).forEach(card -> shown.add(new GymOnPlan(
+                app.myono.dto.GymCard.of(card), usualDayOf(card.id(), rows), drawn.get(card.id()), false)));
+        for (int i = 0; i < written.size(); i++) {
             UUID id = i < saved.size() ? saved.get(i) : null;
-            java.time.LocalDate on = rows.stream().filter(row -> id != null && id.equals(row.getPlanId()))
-                    .map(app.myono.model.PlannedSession::getPlannedOn).filter(java.util.Objects::nonNull)
-                    .min(java.util.Comparator.naturalOrder()).orElse(null);
-            shown.add(new GymOnPlan(drafted.cards().get(i), on, id == null ? null : drawn.get(id)));
+            shown.add(new GymOnPlan(written.get(i), usualDayOf(id, rows), id == null ? null : drawn.get(id), true));
         }
         shown.sort(java.util.Comparator.comparing(GymOnPlan::on, java.util.Comparator.nullsLast(
                 java.util.Comparator.comparing(java.time.LocalDate::getDayOfWeek))));
         return List.copyOf(shown);
+    }
+
+    /** Whether the plan wrote a deload in this week of the calendar: a Monday in common with one of its deload weeks. */
+    private static boolean isLighter(PlanWeekView week, List<MixedWeeks.Week> written) {
+        java.util.Set<java.time.LocalDate> days = week.rows().stream().map(PlanWeekView.Row::on).filter(java.util.Objects::nonNull)
+                .map(on -> on.with(java.time.DayOfWeek.MONDAY)).collect(java.util.stream.Collectors.toSet());
+        return written.stream().filter(MixedWeeks.Week::deload).flatMap(one -> one.sessions().stream())
+                .anyMatch(one -> days.contains(one.session().day().with(java.time.DayOfWeek.MONDAY)));
+    }
+
+    private static java.time.LocalDate usualDayOf(UUID card, List<app.myono.model.PlannedSession> rows) {
+        return usualDayOf(rows.stream().filter(row -> card != null && card.equals(row.getPlanId()))
+                .map(app.myono.model.PlannedSession::getPlannedOn).filter(java.util.Objects::nonNull).toList());
+    }
+
+    /**
+     * The first of a card's days that falls on its usual weekday, null without days. Not simply the first day (28/12): in week
+     * one the strength test takes the place of a card and the others move, so two cards of the same plan said «Thursday».
+     */
+    static java.time.LocalDate usualDayOf(List<java.time.LocalDate> days) {
+        java.util.Map<java.time.DayOfWeek, Long> often = days.stream().collect(java.util.stream.Collectors.groupingBy(
+                java.time.LocalDate::getDayOfWeek, java.util.stream.Collectors.counting()));
+        return days.stream().min(java.util.Comparator.comparing((java.time.LocalDate day) -> -often.get(day.getDayOfWeek()))
+                .thenComparing(java.util.Comparator.naturalOrder())).orElse(null);
     }
 
     /**
@@ -464,6 +499,36 @@ public class PlanProposals {
     }
 
     /**
+     * A plan for the coach that reads it before the athlete ({@link PlanReviewer}, 28/12).
+     *
+     * @param weeks its weeks, with Myono's gym cards on their days; empty for a race block
+     * @param saved the ids those cards have in the weeks, in the order of the draft
+     */
+    public record ToReview(List<MixedWeeks.Week> weeks, List<UUID> saved) {
+        /** The lists received, copied (DECISIONI 2026-11-13 (17)). */
+        public ToReview {
+            weeks = List.copyOf(weeks);
+            saved = List.copyOf(saved);
+        }
+    }
+
+    /** The plan of this request as the yes would write it, in a transaction that is rolled back; null when it is not created. */
+    ToReview toReview(UUID userId, PlanBookService.Request request, app.myono.dto.GymDraft drafted) {
+        return transactions.execute(status -> {
+            status.setRollbackOnly();
+            PlanBookService.Outcome planned = book.create(userId, request);
+            if (!planned.created()) {
+                return null;
+            }
+            List<UUID> saved = gym == null || drafted == null ? List.of() : gym.saveForAPlan(userId, drafted);
+            entities.flush();
+            PlanBookService.Outcome outcome = saved.isEmpty() ? planned
+                    : book.attachMyonoCards(userId, planned.planId(), saved).map(planned::with).orElse(planned);
+            return new ToReview(outcome.weeks(), saved);
+        });
+    }
+
+    /**
      * Il piano di questa richiesta, scritto e letto in una transazione che si annulla. With Myono's gym cards ({@code drafted},
      * null while they are being written) saved and put on the plan as the yes does (23/12), so that the months and the weeks
      * say the cards and not the planner's own words for a gym day.
@@ -488,6 +553,7 @@ public class PlanProposals {
             for (int n = 2; n <= Math.min(total, MOST_WEEKS); n++) {
                 calendar.week(userId, outcome.planId(), n, locale).ifPresent(weeks::add);
             }
+            weeks.replaceAll(week -> week.lighter(isLighter(week, outcome.weeks())));
             List<app.myono.model.PlannedSession> rows = sessions.findByUserIdAndMacroCycleIdAndPlannedOnGreaterThanEqual(
                     userId, outcome.planId(), java.time.LocalDate.of(2000, 1, 1));
             // I mesi del piano, letti anche loro prima di annullare: il calendario di «Attività programmate» con le sedute
@@ -521,7 +587,7 @@ public class PlanProposals {
             return new Proposal(outcome, book.card(userId, outcome.planId(), locale).orElse(null), List.copyOf(weeks),
                     gymsInARow(rows, locale), List.copyOf(months), later, java.util.Set.copyOf(days), beside,
                     runCards(userId, rows, starts, locale), calendar.runMethodOf(userId, outcome.planId()),
-                    gymCards(userId, drafted, saved, rows));
+                    gymCards(userId, drafted, saved, request.gym() == null ? List.of() : request.gym().cards(), rows));
         });
     }
 

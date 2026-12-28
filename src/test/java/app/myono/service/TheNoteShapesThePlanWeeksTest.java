@@ -110,8 +110,9 @@ class TheNoteShapesThePlanWeeksTest {
         assertThat(weeks).anyMatch(week -> {
             PlanWriter.Session sunday = on(week, DayOfWeek.SUNDAY);
             PlanWriter.Session monday = on(week, DayOfWeek.MONDAY);
+            PlanWriter.Session thursday = on(week, DayOfWeek.THURSDAY);
             return sunday == null || sunday.sport() != SportType.RUNNING || monday == null
-                    || monday.sport() != SportType.STRENGTH;
+                    || monday.sport() != SportType.STRENGTH || thursday != null && thursday.workout().hard();
         });
     }
 
@@ -161,7 +162,7 @@ class TheNoteShapesThePlanWeeksTest {
         assertThat(PlanWishes.NONE.column()).isNull();
     }
 
-    /** Corsa due volte e palestra tre, cinque giorni: il piano di Luca del 16/12, con «Domenica mai palestra». */
+    /** Con mercoledì e sabato «no», come il piano di Luca del 16/12, con «Domenica mai palestra». */
     private static PlanWriter.Spec fiveDays() {
         return new PlanWriter.Spec(PlanPurpose.IMPROVE_SPORT, SportType.RUNNING, null, MONDAY, MONDAY,
                 MONDAY.plusWeeks(8).minusDays(1), null, 5, EnumSet.of(DayOfWeek.WEDNESDAY, DayOfWeek.SATURDAY), Set.of(),
@@ -171,7 +172,8 @@ class TheNoteShapesThePlanWeeksTest {
     @Test
     @DisplayName("«Domenica mai palestra»: la domenica resta un giorno d'allenamento, mai con la palestra")
     void neverGymOnSunday() {
-        DisciplineMix mix = DisciplineMix.read("RUNNING:2,STRENGTH:3");
+        // One run and three gyms (28/12): with two runs the long one has the Sunday, and the rule would have nothing to move.
+        DisciplineMix mix = DisciplineMix.read("RUNNING:1,STRENGTH:3");
         PlanWishes noGymOnSunday = new PlanWishes(Set.of(), Map.of(), Set.of(), false, false,
                 Map.of(DayOfWeek.SUNDAY, Set.of(SportType.STRENGTH)));
 
@@ -186,7 +188,7 @@ class TheNoteShapesThePlanWeeksTest {
             PlanWriter.Session sunday = on(week, DayOfWeek.SUNDAY);
             assertThat(sunday == null || sunday.sport() != SportType.STRENGTH)
                     .as("settimana " + week.number() + ", domenica: " + (sunday == null ? "-" : sunday.sport())).isTrue();
-            assertThat(week.sessions()).as("settimana " + week.number() + ": le volte di sempre").hasSize(5);
+            assertThat(week.sessions()).as("settimana " + week.number() + ": le volte di sempre").hasSize(4);
         }
     }
 

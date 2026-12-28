@@ -45,7 +45,9 @@ class EveryCoachKeepsTheHealthBoundaryTest {
                     + " elenco chiuso, in JSON",
             "InjuryCadenceReader.java", "dice ogni quanti giorni chiedere com'e' adesso un infortunio (un intero da 2 a 30),"
                     + " che cos'e' e dove sta sul corpo (elenchi chiusi), in JSON: decide quando si chiede, per quanti"
-                    + " giorni limita e dove si disegna, non cosa fare");
+                    + " giorni limita e dove si disegna, non cosa fare",
+            "PlanReviewer.java", "rilegge il piano e risponde con giorni, tipi di corsa ed esercizi del catalogo, in JSON:"
+                    + " ogni correzione la controlla e la scrive Java (28/12)");
 
     @Test
     @DisplayName("le regole della chat finiscono con il confine sulla salute, e dopo viene solo il tono")
@@ -133,7 +135,9 @@ class EveryCoachKeepsTheHealthBoundaryTest {
             "InjuryCadenceReader.java", "risponde con un intero e valori di elenchi chiusi, in JSON: fuori da 2-30 o"
                     + " dall'elenco si butta, e l'atleta non lo legge mai (la domanda della carta la scrive Java)",
             "SecondCheck.java", "e' il controllo: risponde con una parola, OK o il motivo per"
-                    + " trattenere, che l'atleta non legge mai (SecondCheckTest)");
+                    + " trattenere, che l'atleta non legge mai (SecondCheckTest)",
+            "PlanReviewer.java", "risponde con giorni, tipi di corsa ed esercizi per il loro id, in JSON: quello che non e'"
+                    + " in un elenco chiuso si butta, e i nomi vengono dal catalogo (TheCoachReadsThePlanTest)");
 
     /**
      * Chi controlla la risposta, ma non nel metodo che fa la chiamata: dove, e la prova che lo esegue.

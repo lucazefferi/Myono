@@ -88,6 +88,17 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
         assertThat(proposal.created()).isTrue();
         assertThat(proposal.plan()).isNotNull();
         assertThat(proposal.weeks()).hasSize(6);
+        assertThat(proposal.gymCards()).as("«Scelte io le schede palestra e non me le mostra» (Davide, 28/12)").singleElement()
+                .satisfies(card -> {
+                    assertThat(card.card().name()).isEqualTo("Gambe");
+                    assertThat(card.on()).as("il suo giorno").isNotNull();
+                    assertThat(card.ours()).as("è dell'atleta").isFalse();
+                });
+        assertThat(proposal.hasMyonoCards()).isFalse();
+        assertThat(proposal.weeks()).as("una settimana di scarico c'è, e non lo sono tutte")
+                .anyMatch(app.myono.dto.PlanWeekView::lighter).anyMatch(week -> !week.lighter());
+        assertThat(proposal.weeks().get(0).rows()).filteredOn(row -> "running".equals(row.sportKey()))
+                .as("ogni corsa dice il suo numero").isNotEmpty().allMatch(row -> row.amount() != null);
         assertThat(jdbc.queryForObject(counts, String.class, athlete, athlete, athlete))
                 .as("piani, sedute e schede come prima").isEqualTo(before);
 
@@ -139,10 +150,11 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
         var confirmed = book.create(athlete, runAndGym(List.of(), null));
         book.attachMyonoCards(athlete, confirmed.planId(), builder.saveForAPlan(athlete, draft));
         for (PlanProposals.GymOnPlan gym : proposal.gymCards()) {
-            assertThat(jdbc.queryForObject("""
-                    SELECT min(s.planned_on) FROM planned_sessions s JOIN training_plans c ON c.id = s.plan_id
-                     WHERE s.macro_cycle_id = ? AND c.name = ?
-                    """, LocalDate.class, confirmed.planId(), gym.card().name())).as(gym.card().name()).isEqualTo(gym.on());
+            List<LocalDate> days = jdbc.queryForList("""
+                    SELECT s.planned_on FROM planned_sessions s JOIN training_plans c ON c.id = s.plan_id
+                     WHERE s.macro_cycle_id = ? AND c.name = ? ORDER BY s.planned_on
+                    """, LocalDate.class, confirmed.planId(), gym.card().name());
+            assertThat(gym.on()).as(gym.card().name()).isEqualTo(PlanProposals.usualDayOf(days));
         }
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
     }
@@ -178,6 +190,28 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
         assertThat(jdbc.queryForObject("""
                 SELECT count(*) FROM planned_sessions WHERE macro_cycle_id = ? AND plan_id = ? AND note NOT LIKE 'Test ·%'
                 """, Long.class, outcome.planId(), test)).as("la scheda del test solo nel giorno del test").isZero();
+        jdbc.update("DELETE FROM users WHERE id = ?", athlete);
+    }
+
+    /** Davide, 28/12: <i>«devo vedere data di creazione e chi le ha create»</i>, on the cards of «Nuovo piano». */
+    @Test
+    @DisplayName("le schede del modulo dicono chi le ha create e quando, le sue prima di quelle di Myono e delle importate")
+    void theFormsCardsSayWhoMadeThem() {
+        UUID athlete = ItUsers.insert(jdbc, "plan-cards-origin");
+        UUID photo = aGym(athlete, "Da una foto");
+        UUID myono = aGym(athlete, "Di Myono");
+        UUID mine = aGym(athlete, "Mia");
+        jdbc.update("UPDATE training_plans SET imported = TRUE WHERE id = ?", photo);
+        jdbc.update("UPDATE training_plans SET myono_wrote = TRUE, created_at = '2026-12-12T23:30:00Z' WHERE id = ?", myono);
+        jdbc.update("INSERT INTO training_plan_exercises (id, plan_id, name, position) VALUES (?, ?, 'Squat', 0)",
+                UUID.randomUUID(), myono);
+
+        var cards = book.gymCards(athlete, java.util.Locale.ITALIAN);
+        assertThat(cards).extracting(app.myono.dto.PlanGymCard::id).containsExactly(mine, myono, photo);
+        assertThat(cards).extracting(app.myono.dto.PlanGymCard::origin).containsExactly(app.myono.dto.PlanGymCard.Origin.MINE,
+                app.myono.dto.PlanGymCard.Origin.APP, app.myono.dto.PlanGymCard.Origin.IMPORTED);
+        assertThat(cards.get(1).born()).as("il giorno dell'atleta, non quello del server").isEqualTo("13 dic 2026");
+        assertThat(cards.get(1).lines()).extracting(app.myono.dto.PlanGymCard.Line::name).containsExactly("Squat");
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
     }
 
