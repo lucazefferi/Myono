@@ -173,6 +173,19 @@ class TheYearRecapHidesWhatItDoesNotHaveTest {
         assertThat(recap().totals().weeklyMinutes()).isEqualTo(75);
     }
 
+    /** 28/12: «Sei nel top 9% degli europei» is for five whole days a week over all the year told, not for five workouts. */
+    @Test
+    @DisplayName("i giorni a settimana sono quelli con un allenamento, interi, su tutto il tempo raccontato")
+    void theDaysOfAWeekAreWhole() {
+        sports(new SportRow("RUNNING", 90, 0, 90 * 3_600, 90));
+        when(year.firstWorkout(ATHLETE, ROME)).thenReturn(Optional.of(LocalDate.of(2026, 9, 23)));
+
+        when(year.months(ATHLETE, ROME, FROM, TO)).thenReturn(List.of(new MonthRow(10, 30, 45), new MonthRow(11, 38, 45)));
+        assertThat(recap().totals().weeklyDays()).as("68 giorni su 96").isEqualTo(4);
+        when(year.months(ATHLETE, ROME, FROM, TO)).thenReturn(List.of(new MonthRow(10, 31, 45), new MonthRow(11, 38, 45)));
+        assertThat(recap().totals().weeklyDays()).as("69 giorni su 96").isEqualTo(5);
+    }
+
     @Test
     @DisplayName("il mese migliore ha più giorni; a pari giorni più allenamenti; poi il primo")
     void theBestMonth() {

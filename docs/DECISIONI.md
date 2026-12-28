@@ -66116,10 +66116,12 @@ Le catture non l'avevano visto perché Chromium non ha quella barra: si prova co
 nell'app, su 31 in tutto», «Su 3 ore con il battito registrato, palestra esclusa», «stimata dalla tua corsa migliore», «La somma delle tue
 discipline» e «I tuoi record personali del 2026». Le avevo messe perché il numero fosse onesto: se un numero ha bisogno di una scusa si
 cambia il numero. È una regola di `src/main/resources/CLAUDE.md`. E «Il tuo fitness ha 35 anni» (*«non vuol dire niente»*) ora è «La tua età
-di fitness».
+di fitness è», e sotto il numero. **Un titolo che va a capo torna al margine**, a filo con il numero: rientrava accanto
+all'icona, e il bordo faceva uno scalino (Luca, con la riga arancione su «La tua età di fitness / è»).
 
-**Gli elefanti sono un disegno grande con «×36» nell'accento** (*«metti gli elefanti più grandi»*). Il disegno l'ha scelto Luca fra due: è di
-IconPark, licenza Apache 2.0.
+**Gli elefanti**: «Pari a 36 elefanti africani», e sotto il disegno con «×36» nell'accento, nella misura della frase (*«sotto e di fianco icona ×36,
+stessa dimensione della scritta»*, poi *«font più piccolo»*). Il disegno l'ha scelto Luca fra due: è di IconPark, licenza
+Apache 2.0.
 
 **La persona sta davanti al numero.** Con la foto dell'atleta su un manifesto, «2026» gli finiva sulla fronte. Ora il telefono ritaglia chi c'è
 nella foto e lo ridisegna sopra le cifre, con la testa sulla loro metà bassa (`person-cutout.js`, `standing`), uguale su iPhone e su

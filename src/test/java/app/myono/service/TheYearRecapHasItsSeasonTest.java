@@ -20,6 +20,8 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.annotation.Bean;
@@ -118,7 +120,13 @@ class TheYearRecapHasItsSeasonTest {
             verify(YEAR, times(1)).workoutsUpTo(eq(ATHLETE), any(), any(), anyInt());
 
             when(YEAR.workoutsUpTo(any(), any(), any(), anyInt())).thenReturn(0);
+            Cache pages = context.getBean(CacheManager.class).getCache(CacheConfig.YEAR_RECAP);
+            pages.put(ATHLETE, "the page of before");
+            pages.put(ANOTHER, "the page of before");
             context.getBean(DashboardService.class).invalidate(ATHLETE);
+
+            assertThat(pages.get(ATHLETE)).as("anche la pagina si rifà").isNull();
+            assertThat(pages.get(ANOTHER)).isNotNull();
 
             assertThat(recaps.enough(ATHLETE, 2026, ROME)).as("dopo «Ricomincia da zero»").isFalse();
             assertThat(recaps.enough(ANOTHER, 2026, ROME)).as("l'altro atleta resta in memoria").isTrue();

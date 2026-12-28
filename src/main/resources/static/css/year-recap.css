@@ -92,8 +92,9 @@
 
 /* A story says a sentence (28/12, Luca: «Ti sei allenato 200 giorni»): how it begins, the number, and its unit as large as the
    beginning. What explains it comes under. */
-.yr-story h2.yr-kicker { display: flex; align-items: flex-start; gap: 8px; font-size: var(--yr-second); font-weight: 400; letter-spacing: -.5px; line-height: 1.2; color: var(--ink); }
-.yr-kicker > .ico { display: block; flex: none; width: 32px; height: 32px; margin-top: 4px; color: var(--accent-text); }
+.yr-story h2.yr-kicker { font-size: var(--yr-second); font-weight: 400; letter-spacing: -.5px; line-height: 1.2; color: var(--ink); text-wrap: balance; }
+/* In the line of the words: a second line begins at the margin, as the number under it does. */
+.yr-kicker > .ico { display: inline-block; width: 32px; height: 32px; vertical-align: -6px; color: var(--accent-text); }
 .yr-number {
   display: flex;
   flex-wrap: wrap;
@@ -110,11 +111,11 @@
 /* The number told with something everybody has seen. */
 .yr-body > .yr-like { margin-top: 8px; font-size: var(--yr-text); line-height: 1.45; color: var(--ink); text-wrap: balance; }
 .yr-body > .yr-like + .yr-lede { margin-top: 0; }
-/* The kilos in elephants (28/12, Luca: «metti gli elefanti più grandi»). */
-.yr-body > .yr-elephants { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; align-items: center; column-gap: 16px; margin-top: 16px; font-size: var(--yr-text); line-height: 1.2; }
-.yr-elephants .ico { display: block; grid-row: 1 / 3; width: 72px; height: 72px; color: var(--accent-text); }
-.yr-elephants > b { align-self: end; font-size: var(--yr-second); font-weight: 500; letter-spacing: -.5px; line-height: 1.1; color: var(--accent-text); }
-.yr-elephants > span { align-self: start; }
+/* The kilos in elephants (28/12, Luca): the words, and under them the elephant and its number, in the size of the words. */
+.yr-body > .yr-equal { margin-top: 8px; font-size: var(--yr-text); line-height: 1.45; color: var(--ink); }
+.yr-body > .yr-elephants { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: var(--yr-text); line-height: 1.2; color: var(--accent-text); }
+.yr-elephants .ico { display: block; flex: none; width: 24px; height: 24px; color: inherit; }
+.yr-elephants > b { font-weight: 500; }
 .yr-body > .yr-note { margin-top: 24px; font-size: var(--yr-text); line-height: 1.45; color: var(--ink-2); text-wrap: balance; }
 .yr-note b { color: var(--ink); }
 .yr-body > .yr-hint { margin-top: 8px; font-size: var(--yr-label); color: var(--mut); }
