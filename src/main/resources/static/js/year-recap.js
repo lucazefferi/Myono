@@ -959,8 +959,69 @@
     setTimeout(function () { words.textContent = before; }, 3000);
   }
 
+  /* ---- the song ---- */
+
+  /**
+   * It starts with the stories, or at the first touch where a page may not play before one, and stops with the page. The
+   * button tells what is heard, not what was asked. "ambient" is the iPhone's: under the athlete's own music, and silent with
+   * the switch at the side of the phone.
+   */
+  function sing() {
+    var song = root.querySelector("[data-yr-song]");
+    var button = root.querySelector("[data-yr-sound]");
+    if (!song || !button) {
+      return;
+    }
+    var wanted = true;
+    function session(type) {
+      if (navigator.audioSession) {
+        navigator.audioSession.type = type;
+      }
+    }
+    function start() {
+      if (wanted && song.paused && !document.hidden) {
+        session("ambient");
+        song.play().catch(function () {});
+      }
+    }
+    function stop() {
+      song.pause();
+      session("auto");
+    }
+    function touched(event) {
+      if (!button.contains(event.target)) {
+        start();
+      }
+    }
+    ["play", "pause"].forEach(function (name) {
+      song.addEventListener(name, function () { button.setAttribute("aria-pressed", String(!song.paused)); });
+    });
+    button.addEventListener("click", function () {
+      wanted = song.paused;
+      if (wanted) {
+        start();
+      } else {
+        stop();
+      }
+    });
+    root.addEventListener("touchend", touched, { passive: true });
+    root.addEventListener("click", touched);
+    root.querySelector(".yr-close").addEventListener("click", function () { wanted = false; stop(); });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) {
+        stop();
+      } else if (root.isConnected) {
+        start();
+      }
+    });
+    window.addEventListener("pagehide", stop);
+    button.hidden = false;
+    start();
+  }
+
   if (stories.length) {
     listen();
+    sing();
     photographs();
     shareTheStories();
     root.classList.add("is-live");

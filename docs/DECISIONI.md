@@ -737,6 +737,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (1) — «Il tuo 2026» parla a frasi, dice che sportivo sei, e si condivide con la propria foto
 - 2026-12-28 (2) — «Il tuo 2026» per tutti
 - 2026-12-28 (3) — Il marchio bianco in alto a destra su ogni storia del 2026
+- 2026-12-28 (4) — Una musica nostra sotto le storie del 2026
 
 ### Nutrizione, peso, check-up e salute
 
@@ -66177,3 +66178,17 @@ Luca: *«Manca logo myono ovunque, mettilo in bianco in alto a dx»*. Sulle stor
 a sinistra e nei colori dell'app. Chi fa uno screenshot, che è il gesto più facile, mandava in giro una schermata senza nome. Ora è bianco
 accanto alla X su ogni storia, e bianco in alto a destra anche nell'immagine, con «Il mio 2026» passato a sinistra. Bianco e non nei colori
 della tavolozza perché dietro c'è una foto, e può essere quella dell'atleta. Il primo giro era un terzo più grande (*«Logo più piccolo»*).
+
+## 2026-12-28 (4) — Una musica nostra sotto le storie del 2026
+
+Luca: *«metti una canzone di sottofondo mentre utente scorre carosello»*, *«solo in app ovviamente non nelle condivise»*. Suona sotto tutte le
+storie, in giro continuo, e si ferma uscendo o spegnendo lo schermo. Il bottone accanto alla X la toglie, e barrato dice che non si sente niente.
+
+**La musica è scritta da noi**, nota per nota (`tools/make_recap_song.py`): 100 secondi di synth scuro in re minore. Le tre mandate da Luca non
+si potevano pubblicare: una canzone comprata su Beatport, che è un acquisto per ascoltarla o suonarla, e due anteprime, di cui quella scelta
+con la voce della demo ogni dieci secondi. Poi Luca: *«Usa una musica fatta da te come questa»*. Dal genere prende il passo e i timbri, non la
+melodia né gli accordi.
+
+**Dove una pagina non può suonare prima di un tocco parte al primo tocco.** Il volume è già basso nel file, perché su iPhone una pagina non lo può
+abbassare. Su iPhone sta sotto la musica dell'atleta e tace con la levetta del silenzioso (`navigator.audioSession`); su Android la musica
+dell'atleta si può fermare. La scelta di toglierla vale finché la pagina è aperta.

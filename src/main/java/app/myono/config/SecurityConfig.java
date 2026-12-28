@@ -141,7 +141,7 @@ public class SecurityConfig {
      * so that the order of two static initialisers cannot leave {@link #PUBLIC_PAGES} without them.
      */
     public static List<String> staticFiles() {
-        return List.of("/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**", "/manifest*.json", "/favicon.ico");
+        return List.of("/css/**", "/js/**", "/vendor/**", "/fonts/**", "/img/**", "/audio/**", "/manifest*.json", "/favicon.ico");
     }
 
     /** {@link #PUBLIC_PAGES} as a matcher, for {@link StaleVisit}. */

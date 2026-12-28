@@ -32,7 +32,7 @@ class NoPageIsPublishedFromTheStaticFolderTest {
      * {@code bin}: il corpo in 3D della sagoma del recupero, una superficie con licenza CC BY, che il browser non apre come
      * pagina (parte come {@code application/octet-stream}).
      */
-    private static final Set<String> SERVED = Set.of("css", "js", "png", "webp", "svg", "woff2", "ico", "json", "bin");
+    private static final Set<String> SERVED = Set.of("css", "js", "png", "webp", "svg", "woff2", "ico", "json", "bin", "mp3");
 
     /** Un SVG che fa qualcosa da solo: uno script, un gestore di evento, un pezzo di HTML dentro. */
     private static final Pattern ACTIVE_SVG = Pattern.compile("<script|\\son[a-z]+\\s*=|<foreignObject",

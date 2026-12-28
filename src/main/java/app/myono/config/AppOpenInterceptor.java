@@ -29,7 +29,7 @@ public class AppOpenInterceptor implements HandlerInterceptor {
 
     /** I percorsi che non passano di qui, registrati in {@link LocaleConfig}. */
     static final List<String> NOT_AN_OPENING = List.of("/api/**", "/admin/**", "/error/**", "/css/**", "/js/**",
-            "/vendor/**", "/fonts/**", "/img/**", "/manifest*.json", "/favicon.ico", "/actuator/**");
+            "/vendor/**", "/fonts/**", "/img/**", "/audio/**", "/manifest*.json", "/favicon.ico", "/actuator/**");
 
     private static final Pattern APPLE = Pattern.compile("iPhone|iPad|iPod");
 
