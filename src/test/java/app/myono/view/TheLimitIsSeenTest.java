@@ -157,12 +157,12 @@ class TheLimitIsSeenTest {
     /**
      * Ogni campo che manda una foto al modello si spegne con le foto del piano, e porta la frase: un campo nuovo che se ne
      * dimentica resterebbe acceso fino al rifiuto del server. Non il caricamento dei {@code .FIT} (non chiama il modello),
-     * né la foto del profilo e la cartolina, che restano sul telefono o nel profilo.
+     * né la foto del profilo, la cartolina e lo sfondo di «Il tuo 2026», che restano sul telefono o nel profilo.
      */
     @Test
     @DisplayName("ogni campo che manda una foto al modello si spegne con il piano, e dice perché")
     void everyPhotoFieldGoesOff() throws IOException {
-        List<String> notTheModel = List.of("user/profile.html", "fragments/story.html");
+        List<String> notTheModel = List.of("user/profile.html", "fragments/story.html", "recap/year.html");
         Path root = Path.of("src/main/resources/templates");
         List<Path> pages;
         try (var walk = Files.walk(root)) {
