@@ -22,13 +22,13 @@ import app.myono.model.Sex;
  * @param months the ones from {@code since} to December, with zeros where nothing happened
  * @param disciplines the slices of the pie, most trained first; the ones after the fourth are one slice without a sport
  * @param distances the disciplines with kilometres, most first; the ones after the fourth are one row without a sport
- * @param longest the longest outing, or null without kilometres
+ * @param longest the longest distance, in metres, or null without kilometres
  * @param gym null without a gym workout
  * @param portrait what kind of athlete the year says; null when it says none
  * @param fitness null when no run of the year says it
  */
 public record YearRecap(int year, Sex sex, LocalDate since, int daysElapsed, List<Month> months,
-        List<Discipline> disciplines, List<Distance> distances, Longest longest, Gym gym, Records records,
+        List<Discipline> disciplines, List<Distance> distances, Double longest, Gym gym, Records records,
         Totals totals, Portrait portrait, Fitness fitness) {
 
     private static final double MARATHON_METRES = 42_195;
@@ -82,10 +82,6 @@ public record YearRecap(int year, Sex sex, LocalDate since, int daysElapsed, Lis
      * @param sharePercent against the longest row, for its bar
      */
     public record Distance(String sport, double metres, int sharePercent) {
-    }
-
-    /** The longest outing of the year, on the athlete's day. */
-    public record Longest(String sport, double metres, LocalDate day) {
     }
 
     /**

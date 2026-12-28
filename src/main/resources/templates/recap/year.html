@@ -143,11 +143,7 @@
                 </li>
             </ul>
             <p class="yr-note" th:if="${recap.longest() != null}"
-               th:with="long=${recap.longest()},
-                        length=${#numbers.formatDecimal(recap.longest().metres() / 1000, 1, 'DEFAULT', 1, 'DEFAULT')} + '&#160;km',
-                        what=#{'sport.short.' + ${recap.longest().sport() != null ? recap.longest().sport().toLowerCase() : 'other'}},
-                        monthName=${T(java.time.Month).of(recap.longest().day().getMonthValue()).getDisplayName(full, #locale)}"
-               th:text="#{yearRecap.distance.longest(${length}, ${#strings.toLowerCase(what)}, ${long.day().getDayOfMonth()}, ${monthName})}">The longest one: 24.3 km.</p>
+               th:text="#{yearRecap.distance.longest(${#numbers.formatDecimal(recap.longest() / 1000, 1, 'DEFAULT', 1, 'DEFAULT') + '&#160;km'})}">Longest distance: 24.3 km</p>
         </div>
 
         <div class="yr-body" th:if="${name == 'gym'}">

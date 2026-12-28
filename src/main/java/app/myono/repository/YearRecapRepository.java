@@ -62,14 +62,12 @@ public class YearRecapRepository {
             """;
 
     private static final String LONGEST = """
-            SELECT sport_type, distance_m, CAST(start_time AT TIME ZONE ? AS date) AS day
+            SELECT MAX(distance_m)
               FROM activities
              WHERE user_id = ? AND start_time >= ? AND start_time < ?
                AND distance_m > 0
                AND sport_type IN (""" + DISTANCE_SPORTS + """
              )
-             ORDER BY distance_m DESC, start_time DESC, id DESC
-             LIMIT 1
             """;
 
     private static final String GYM_SESSIONS = """
@@ -134,10 +132,6 @@ public class YearRecapRepository {
     public record SportRow(String sport, int workouts, double metres, long seconds, int timed) {
     }
 
-    /** The longest outing, on the athlete's day. */
-    public record OutingRow(String sport, double metres, LocalDate day) {
-    }
-
     /** A run by its distance and its time. */
     public record RunRow(double metres, int seconds) {
     }
@@ -169,13 +163,9 @@ public class YearRecapRepository {
                 userId, Timestamp.from(from), Timestamp.from(to));
     }
 
-    /** The longest outing among {@link #DISTANCE_SPORTS}; of two as long, the newest. */
-    public Optional<OutingRow> longest(UUID userId, ZoneId zone, Instant from, Instant to) {
-        return jdbc.query(LONGEST,
-                        (rs, row) -> new OutingRow(rs.getString("sport_type"),
-                                rs.getBigDecimal("distance_m").doubleValue(), rs.getObject("day", LocalDate.class)),
-                        zone.getId(), userId, Timestamp.from(from), Timestamp.from(to))
-                .stream().findFirst();
+    /** The longest distance among {@link #DISTANCE_SPORTS}, in metres, or empty without one. */
+    public Optional<Double> longest(UUID userId, Instant from, Instant to) {
+        return Optional.ofNullable(jdbc.queryForObject(LONGEST, Double.class, userId, Timestamp.from(from), Timestamp.from(to)));
     }
 
     /** The Mondays of the weeks with at least one workout, oldest first: fifty-three at most. */

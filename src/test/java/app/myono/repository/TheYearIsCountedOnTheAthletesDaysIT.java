@@ -19,7 +19,6 @@ import app.myono.DatabaseIntegrationTestBase;
 import app.myono.ItUsers;
 import app.myono.RequiresDocker;
 import app.myono.repository.YearRecapRepository.MonthRow;
-import app.myono.repository.YearRecapRepository.OutingRow;
 import app.myono.repository.YearRecapRepository.SportRow;
 
 /**
@@ -81,17 +80,16 @@ class TheYearIsCountedOnTheAthletesDaysIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("l'uscita più lunga non è un giro in moto, e di due uguali è la più nuova, nel giorno dell'atleta")
+    @DisplayName("la distanza più lunga non è un giro in moto, né di un altro anno, né di un altro atleta")
     void theLongestOutingIsOneOnFootOrByBikeOrInWater() {
         run(athlete, "2026-02-10T08:00:00Z", 10_000);
         activity(athlete, "2026-04-10T08:00:00Z", "TRAIL", 21_500, 9000);
-        run(athlete, "2026-06-10T22:30:00Z", 21_500);    // 00:30 on the 11th in Rome
+        run(athlete, "2026-06-10T22:30:00Z", 21_500);
         activity(athlete, "2026-07-10T08:00:00Z", "OTHER", 90_000, 5400);
         run(athlete, "2027-01-10T08:00:00Z", 42_195);
         run(stranger, "2026-08-10T08:00:00Z", 30_000);
 
-        assertThat(year.longest(athlete, ROME, FROM, TO))
-                .contains(new OutingRow("RUNNING", 21_500, LocalDate.of(2026, 6, 11)));
+        assertThat(year.longest(athlete, FROM, TO)).contains(21_500.0);
         assertThat(year.bySport(athlete, FROM, TO))
                 .extracting(SportRow::sport, SportRow::workouts, SportRow::metres)
                 .containsExactlyInAnyOrder(
@@ -101,12 +99,12 @@ class TheYearIsCountedOnTheAthletesDaysIT extends DatabaseIntegrationTestBase {
     }
 
     @Test
-    @DisplayName("senza chilometri non c'è un'uscita più lunga")
+    @DisplayName("senza chilometri non c'è una distanza più lunga")
     void withoutKilometresThereIsNoLongestOuting() {
         activity(athlete, "2026-02-10T08:00:00Z", "STRENGTH", null, 3600);
         run(athlete, "2026-02-11T08:00:00Z", null);
 
-        assertThat(year.longest(athlete, ROME, FROM, TO)).isEmpty();
+        assertThat(year.longest(athlete, FROM, TO)).isEmpty();
         assertThat(year.bySport(athlete, FROM, TO)).extracting(SportRow::metres).containsExactlyInAnyOrder(0.0, 0.0);
     }
 
