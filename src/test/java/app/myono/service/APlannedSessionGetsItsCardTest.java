@@ -133,6 +133,27 @@ class APlannedSessionGetsItsCardTest {
         assertThat(reader.rows(read, SportType.RUNNING, Locale.ITALIAN)).singleElement();
     }
 
+    /** Davide, 28/12, on seven weeks of proposal: <i>«Tutte le settimane sono identiche»</i>. The row says the number. */
+    @Test
+    @DisplayName("la riga di una settimana dice il numero della seduta: 9 km, 3 × 5′, 7 × 400 m")
+    void theRowSaysTheNumber() {
+        for (Locale locale : List.of(Locale.ITALIAN, Locale.ENGLISH)) {
+            assertThat(PlannedSessionCards.amount(MESSAGES, note(PlanWriter.Workout.RUN_LONG, locale, new BigDecimal("9"), "6:10")))
+                    .contains("9 km");
+            assertThat(PlannedSessionCards.amount(MESSAGES, note(PlanWriter.Workout.RUN_LONG_BUILD, locale, new BigDecimal("12"),
+                    "6:10", new BigDecimal("3"), "5:30"))).contains("12 km");
+            assertThat(PlannedSessionCards.amount(MESSAGES, note(PlanWriter.Workout.RUN_THRESHOLD, locale, 3, 5, "5:00", 90)))
+                    .contains("3 × 5′");
+            assertThat(PlannedSessionCards.amount(MESSAGES, note(PlanWriter.Workout.RUN_INTERVALS, locale, 7, "400", "4:40", 90)))
+                    .contains("7 × 400 m");
+            assertThat(PlannedSessionCards.amount(MESSAGES, note(PlanWriter.Workout.RUN_HILLS, locale, 9))).contains("9 × 60″");
+            assertThat(PlannedSessionCards.amount(MESSAGES, note(PlanWriter.Workout.GYM_HEAVY, locale, 60, 4)))
+                    .as("una palestra ha la sua scheda").isEmpty();
+        }
+        assertThat(PlannedSessionCards.amount(MESSAGES, "Lungo con gli amici")).as("parole dell'atleta").isEmpty();
+        assertThat(PlannedSessionCards.amount(MESSAGES, null)).isEmpty();
+    }
+
     @Test
     @DisplayName("la soglia: 15' facili, 3×8' a 4:38/km con 60\" di corsa lenta, 10' di defaticamento")
     void theThresholdIsWhatItSays() {

@@ -88,6 +88,17 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
         assertThat(proposal.created()).isTrue();
         assertThat(proposal.plan()).isNotNull();
         assertThat(proposal.weeks()).hasSize(6);
+        assertThat(proposal.gymCards()).as("«Scelte io le schede palestra e non me le mostra» (Davide, 28/12)").singleElement()
+                .satisfies(card -> {
+                    assertThat(card.card().name()).isEqualTo("Gambe");
+                    assertThat(card.on()).as("il suo primo giorno").isNotNull();
+                    assertThat(card.myono()).as("è dell'atleta").isFalse();
+                });
+        assertThat(proposal.hasMyonoCards()).isFalse();
+        assertThat(proposal.weeks()).as("una settimana di scarico c'è, e non lo sono tutte")
+                .anyMatch(app.myono.dto.PlanWeekView::lighter).anyMatch(week -> !week.lighter());
+        assertThat(proposal.weeks().get(0).rows()).filteredOn(row -> "running".equals(row.sportKey()))
+                .as("ogni corsa dice il suo numero").isNotEmpty().allMatch(row -> row.amount() != null);
         assertThat(jdbc.queryForObject(counts, String.class, athlete, athlete, athlete))
                 .as("piani, sedute e schede come prima").isEqualTo(before);
 

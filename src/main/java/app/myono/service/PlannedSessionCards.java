@@ -7,6 +7,7 @@ import java.text.ParsePosition;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -168,6 +169,10 @@ public class PlannedSessionCards {
      * ({@link PlanCalendar#MOST_NOTE}), e oltre i numeri non serve.
      */
     public Optional<Read> read(String note) {
+        return read(messages, note);
+    }
+
+    private static Optional<Read> read(MessageSource messages, String note) {
         if (note == null || note.isBlank()) {
             return Optional.empty();
         }
@@ -177,7 +182,7 @@ public class PlannedSessionCards {
                 for (String key : List.of("planWorkout." + workout.messageSuffix(),
                         "planWorkout." + workout.messageSuffix() + ".before")) {
                     String pattern = messages.getMessage(key, null, null, locale);
-                    if (pattern == null) {
+                    if (pattern == null || isAnother(pattern, note)) {
                         continue;
                     }
                     Optional<List<String>> args = parse(head(pattern), note, locale);
@@ -188,6 +193,42 @@ public class PlannedSessionCards {
             }
         }
         return Optional.empty();
+    }
+
+    /** Whether the title alone says it is another session's text, read before the costlier parse; a title with an apostrophe
+     *  (doubled in the pattern) or a placeholder is left to the parse. */
+    private static boolean isAnother(String pattern, String note) {
+        int cut = pattern.indexOf(" · ");
+        String title = cut < 0 ? "" : pattern.substring(0, cut + 3);
+        return !title.isEmpty() && title.indexOf('{') < 0 && title.indexOf('\'') < 0 && !note.startsWith(title);
+    }
+
+    /**
+     * The one number a coach says of a session in a list of weeks, with the arguments of its text in place (28/12). Davide, on
+     * a proposal of seven weeks: <i>«Tutte le settimane sono identiche»</i> - the rows said «Lungo» seven times, and only a tap
+     * said that the kilometres grew. Units only, the same in every language.
+     */
+    private static final Map<PlanWriter.Workout, String> AMOUNTS = Map.ofEntries(
+            Map.entry(PlanWriter.Workout.RUN_EASY, "{0} km"), Map.entry(PlanWriter.Workout.RUN_LONG, "{0} km"),
+            Map.entry(PlanWriter.Workout.RUN_PROGRESSIVE, "{0} km"), Map.entry(PlanWriter.Workout.RUN_STRIDES, "{0} km"),
+            Map.entry(PlanWriter.Workout.RUN_RECOVERY, "{0} km"), Map.entry(PlanWriter.Workout.RUN_MEDIUM, "{0} km"),
+            Map.entry(PlanWriter.Workout.RUN_LONG_FINISH, "{0} km"), Map.entry(PlanWriter.Workout.RUN_LONG_BUILD, "{0} km"),
+            Map.entry(PlanWriter.Workout.RUN_TEST, "{0} km"), Map.entry(PlanWriter.Workout.RUN_THRESHOLD, "{0} × {1}′"),
+            Map.entry(PlanWriter.Workout.RUN_INTERVALS, "{0} × {1} m"), Map.entry(PlanWriter.Workout.RUN_FARTLEK, "{0} × 1′"),
+            Map.entry(PlanWriter.Workout.RUN_HILLS, "{0} × 60″"), Map.entry(PlanWriter.Workout.RUN_WALK, "{0} × {1}′"),
+            Map.entry(PlanWriter.Workout.SWIM_EASY, "{0} m"), Map.entry(PlanWriter.Workout.SWIM_LONG, "{0} m"),
+            Map.entry(PlanWriter.Workout.SWIM_TECHNIQUE, "{0} m"), Map.entry(PlanWriter.Workout.SWIM_PACE, "{0} × 100 m"),
+            Map.entry(PlanWriter.Workout.SWIM_SPEED, "{0} × 50 m"));
+
+    /** The number of a session's text ({@link #AMOUNTS}): empty for a gym, which has its card, and for words of the athlete. */
+    static Optional<String> amount(MessageSource messages, String note) {
+        return read(messages, note).filter(one -> AMOUNTS.containsKey(one.workout())).map(one -> {
+            String said = AMOUNTS.get(one.workout());
+            for (int i = 0; i < one.args().size(); i++) {
+                said = said.replace("{" + i + "}", one.args().get(i));
+            }
+            return said;
+        }).filter(said -> said.indexOf('{') < 0);
     }
 
     /** Il modello fino alla parola dopo l'ultimo segnaposto: «… recupero di {3}"» e non il resto. */

@@ -12,9 +12,21 @@ import java.util.UUID;
  * «·»: la stessa frase che il calendario mostra aprendo la seduta.
  *
  * @param current la settimana di oggi, per il comando che ci riporta
+ * @param lighter a deload week, said on the proposal's slide (28/12): known while the plan is being written, false after
  */
 public record PlanWeekView(int number, int total, int current, String fromLabel, String toLabel,
-        List<Row> rows) {
+        List<Row> rows, boolean lighter) {
+
+    /** A week read from the calendar, which does not know whether it is a deload. */
+    public PlanWeekView(int number, int total, int current, String fromLabel, String toLabel, List<Row> rows) {
+        this(number, total, current, fromLabel, toLabel, rows, false);
+    }
+
+    /** The same week, a deload or not. */
+    public PlanWeekView lighter(boolean lighter) {
+        return new PlanWeekView(number, total, current, fromLabel, toLabel, rows, lighter);
+    }
+
     /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
     public PlanWeekView {
         rows = rows == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(rows));
@@ -32,9 +44,16 @@ public record PlanWeekView(int number, int total, int current, String fromLabel,
      *     ({@code /plans/{id}}, 03/11), da dove si cambia e si esegue
      * @param sportName the name of a sport the athlete wrote, said in place of «Altro» (12/12), or null
      * @param on the session's day, for the bubble of the proposal's month (12/12), or null
+     * @param amount the one number that changes from week to week, «9 km» or «3 × 5′» (28/12), or null
      */
     public record Row(UUID id, String day, String sportKey, String icon, String title, String how,
-            boolean done, boolean skipped, String tag, UUID card, String sportName, java.time.LocalDate on) {
+            boolean done, boolean skipped, String tag, UUID card, String sportName, java.time.LocalDate on, String amount) {
+
+        /** A row whose session says no number. */
+        public Row(UUID id, String day, String sportKey, String icon, String title, String how,
+                boolean done, boolean skipped, String tag, UUID card, String sportName, java.time.LocalDate on) {
+            this(id, day, sportKey, icon, title, how, done, skipped, tag, card, sportName, on, null);
+        }
 
         /** A row of one of our sports, without a written name. */
         public Row(UUID id, String day, String sportKey, String icon, String title, String how,

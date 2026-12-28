@@ -154,7 +154,8 @@ class TheProposalSaysWhatEachDayIsTest {
         var base = proposal();
         var withRuns = new PlanProposals.Proposal(base.outcome(), null, base.weeks(), List.of(), base.months(), 0,
                 base.ownDays(), PlanProposals.Beside.NONE, List.of(run), app.myono.service.RunMethod.DANIELS,
-                List.of(new PlanProposals.GymOnPlan(gym, LocalDate.of(2026, 12, 14), null), new PlanProposals.GymOnPlan(push, null, null)));
+                List.of(new PlanProposals.GymOnPlan(gym, LocalDate.of(2026, 12, 14), null, true),
+                        new PlanProposals.GymOnPlan(push, null, null, true)));
         Map<String, Object> model = new HashMap<>();
         model.put("proposal", withRuns);
         model.put("myonoCards", 1);
@@ -200,6 +201,57 @@ class TheProposalSaysWhatEachDayIsTest {
         assertThat(page).containsPattern("(?s)<details class=\"plan-card-preview\" open=\"open\">(?:(?!</summary>).)*Gambe A<")
                 .containsPattern("(?s)<details class=\"plan-card-preview\">(?:(?!</summary>).)*Spinta<")
                 .containsPattern("(?s)<details class=\"plan-card-preview\">(?:(?!</summary>).)*Soglia 3 × 8′<");
+    }
+
+    /** Davide, 28/12: <i>«Tutte le settimane sono identiche»</i>: the number of a run and the deload week are on the rows. */
+    @Test
+    @DisplayName("la riga di una corsa dice il suo numero, e la settimana di scarico si chiama «più leggera»")
+    void theWeeksSayWhatChanges() {
+        var base = proposal();
+        var run = new PlanWeekView.Row(UUID.randomUUID(), "gio", "running", "running", "Lungo", "9 km a 6:10/km", false, false,
+                null, null, null, THU, "9 km");
+        var gym = row(SAT, "strength", "sport-strength", "Gambe", "Squat e altri 5 esercizi.", null);
+        var week = new PlanWeekView(3, 8, 1, "28 dic", "3 gen", List.of(run, gym));
+        Map<String, Object> model = new HashMap<>();
+        model.put("proposal", new PlanProposals.Proposal(base.outcome(), null, List.of(week, week.lighter(true)), List.of(),
+                base.months(), 0, base.ownDays()));
+        model.put("myonoCards", 0);
+        model.put("generatorOn", true);
+        String page = TemplatePages.main("training/plan-proposal", model);
+
+        assertThat(page).containsPattern("(?s)coming-day-name\">Lungo</span>\\s*</span>\\s*<span class=\"plan-week-amount\">9 km</span>")
+                .containsPattern("data-title=\"Settimana 3\"").containsPattern("data-title=\"Settimana 3 · più leggera\"")
+                .containsPattern("(?s)plan-carousel-slide-h\">\\s*Settimana 3 · più leggera");
+        assertThat(page.split("plan-week-amount", -1)).as("solo le due corse, la palestra no").hasSize(3);
+    }
+
+    /** Davide, 28/12: <i>«Scelte io le schede palestra e non me le mostra»</i>. */
+    @Test
+    @DisplayName("le schede di palestra scelte dall'atleta sono fra quelle del piano, dette sue, senza «Rifai solo le schede palestra»")
+    void theAthletesOwnCardsAreThereToo() {
+        var row = new app.myono.dto.ScannedSchedule.ScannedExercise("Leg press",
+                List.of(new app.myono.dto.ScannedSchedule.ScannedSet("8", null, null, null)), null, null, null, false);
+        var legs = new app.myono.dto.GymCard("Gambe forza", null, List.of(row));
+        var push = new app.myono.dto.GymCard("Spinta", null, List.of(row));
+        var base = proposal();
+        java.util.function.Function<List<PlanProposals.GymOnPlan>, String> page = cards -> {
+            Map<String, Object> model = new HashMap<>();
+            model.put("proposal", new PlanProposals.Proposal(base.outcome(), null, base.weeks(), List.of(), base.months(), 0,
+                    base.ownDays(), PlanProposals.Beside.NONE, List.of(), null, cards));
+            model.put("myonoCards", 0);
+            model.put("generatorOn", true);
+            return TemplatePages.main("training/plan-proposal", model);
+        };
+        var monday = new PlanProposals.GymOnPlan(legs, LocalDate.of(2026, 12, 14), null, false);
+
+        assertThat(page.apply(List.of(monday, new PlanProposals.GymOnPlan(push, null, null, false))))
+                .contains("Le schede del piano")
+                .containsPattern("(?s)plan-card-preview-title\">Gambe forza<.*?plan-card-preview-when\">La tua scheda · Lunedì · 1 esercizio<"
+                        + ".*?plan-read-list is-glance.*?Leg press")
+                .containsPattern("(?s)plan-card-preview-title\">Spinta<.*?plan-card-preview-when\">La tua scheda · 1 esercizio<")
+                .as("si rifanno solo le schede di Myono").doesNotContain("/piani/proposta/schede/rifai");
+        assertThat(page.apply(List.of(monday, new PlanProposals.GymOnPlan(push, null, null, true))))
+                .as("con una di Myono, quella si rifà").contains("/piani/proposta/schede/rifai");
     }
 
     /** Luca, 21/12: «Metodo nel piano», said in «Cosa ho capito» before the box's rules. */

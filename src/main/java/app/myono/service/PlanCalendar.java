@@ -1908,7 +1908,8 @@ public class PlanCalendar {
         }
         return new PlanWeekView.Row(one.getId(), day, sport, SportType.iconFor(sport, one.getSportName()), title, how,
                 one.getStatus() == PlannedStatus.DONE, one.getStatus() == PlannedStatus.SKIPPED, tag,
-                card == null ? null : card.id(), one.getSportName(), one.getPlannedOn());
+                card == null ? null : card.id(), one.getSportName(), one.getPlannedOn(),
+                ours ? PlannedSessionCards.amount(messages, note).orElse(null) : null);
     }
 
 }

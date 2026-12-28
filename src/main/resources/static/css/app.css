@@ -23856,6 +23856,7 @@ html.is-typing .actions-bar { visibility: hidden; }
 .plan-weeks-carousel .coming-day-open { padding: 8px 0; min-height: 56px; }
 .plan-weeks-carousel .coming-day-ring { border-style: solid; }
 .plan-weeks-carousel .coming-day-name { font-size: 16px; }
+.plan-week-amount { flex: none; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
 .plan-week-how { margin: 0 0 0 -4px; padding: 0 0 16px 56px; font-size: 13px; line-height: 1.45; color: var(--mut); }
 
 /* «Follower» (13/12): follow with follow-back. The rows are the house rows; the face is a round initial, the command at the
