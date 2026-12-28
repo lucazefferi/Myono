@@ -66414,6 +66414,10 @@ spunta, e ogni metà ne disegna un pezzo; nell'altro verso il segno ci correva s
 (V280) restano e vogliono dire «un lato» e «l'altro». La pillola del recupero parte a ogni metà come prima, e dopo la prima dice
 *«poi l'altro braccio»* invece di *«poi braccio Dx»*, che adesso sarebbe un'invenzione.
 
+**Un'eccezione di SpotBugs in meno.** Senza il lato, `saveExercise` ha cambiato firma, e l'eccezione sul suo log
+(`CRLF_INJECTION_LOGS`, 13/11 (18)) non lo prendeva più: SpotBugs è diventato rosso. Invece di spostarla è uscita: il log dice due
+valori, l'esercizio e l'atleta, e con due la segnalazione non nasce. La seduta si trova dall'esercizio.
+
 Prove: `OneTickCutInTwoTest`, `OneArmOrOneLegTest`, `AConcludedExerciseIsReadOnlyTest.halfATickAtATime`,
 `TheWorkoutIsTheMockBTest.aSetAtOneSideIsThePillToo`.
 

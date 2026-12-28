@@ -871,8 +871,7 @@ public class WorkoutSessionService {
             return ExerciseSave.NOT_OPEN;
         }
         if (SetFields.anyUnreadable(fields)) {
-            log.info("Exercise {} of workout {} not saved for user {}: a figure out of shape",
-                    exerciseLogId, sessionId, userId);
+            log.info("Exercise {} not saved for user {}: a figure out of shape", exerciseLogId, userId);
             return ExerciseSave.REFUSED;
         }
         WorkoutExerciseLog exercise = open.get();
