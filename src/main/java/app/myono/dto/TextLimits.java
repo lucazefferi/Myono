@@ -225,8 +225,6 @@ public final class TextLimits {
     public static final int PLANNED_DISTANCE_KM = 6;
     /** I minuti di una seduta programmata. */
     public static final int PLANNED_DURATION_MIN = 3;
-    /** I km settimanali di partenza di un programma. */
-    public static final int BASELINE_KM = 6;
     /**
      * La nota del feedback su una settimana del programma; {@code macro_cycle_feedback.note
      * VARCHAR(600)}.
@@ -248,13 +246,6 @@ public final class TextLimits {
      * ({@code ProfileController.MAX_HR_PATTERN}).
      */
     public static final int HEART_RATE = 3;
-    /**
-     * Le sedute a settimana e gli anni d'allenamento dell'iscrizione come si scrivono: due cifre, un numero intero.
-     * Campi di testo dal 27/09 (taglio 10, D6): un campo numerico ha sempre uno step, e dentro una riga che il foglio
-     * di stile nasconde «2,5» anni fermava «Avanti» senza una parola ({@code OnboardingController.wholeUpTo}).
-     */
-    public static final int WHOLE_COUNT = 2;
-
     /**
      * Una data scritta come la si dice, «14/05/1994»: dieci caratteri. La nascita nella piega del nome della
      * configurazione, di testo dal 03/10 (verifiche del taglio 10, regole 2.6): un campo data scritto a meta' fermava

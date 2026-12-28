@@ -217,8 +217,8 @@ class TheBuilderShowsEveryCardFirstTest {
         MockHttpSession session = proposedFor(server, 2);
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
         assertThat(server.controller.createProposed(calendar, session, redirect))
-                .as("nessun piano con la palestra: «Nuovo piano», con le schede e le volte dei passi")
-                .isEqualTo("redirect:/piani/nuovo?sedute=2&scheda=" + push + "&scheda=" + pull);
+                .as("nessun piano con la palestra: «Nuovo piano», con le schede")
+                .isEqualTo("redirect:/piani/nuovo?scheda=" + push + "&scheda=" + pull);
         verify(server.builder).createAll(eq(GymPages.ATHLETE), eq(List.of(card("Spinta"), card("Trazione"))));
         verify(server.book).takeTheGymDays(GymPages.ATHLETE, List.of(push, pull));
         assertThat(redirect.getFlashAttributes().get("successKey")).isEqualTo("saved.plans.toAPlan");

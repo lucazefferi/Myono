@@ -19,8 +19,6 @@ public record PlanNoteSaid(String key, String day, String sportKey, List<String>
 
     private static final long serialVersionUID = 1L;
 
-    private static final String RULE = "trainingPlan.note.rule.";
-
     public PlanNoteSaid {
         kinds = kinds == null ? List.of() : List.copyOf(kinds);
     }
@@ -34,54 +32,58 @@ public record PlanNoteSaid(String key, String day, String sportKey, List<String>
         List<PlanNoteSaid> said = new ArrayList<>();
         for (DayOfWeek day : DayOfWeek.values()) {
             if (change.on().contains(day)) {
-                said.add(new PlanNoteSaid(RULE + "on", dayName(day, locale), null));
+                said.add(new PlanNoteSaid(rule("on"), dayName(day, locale), null));
             }
         }
         if (change.total() != null) {
-            said.add(new PlanNoteSaid(RULE + "total", null, null, null, change.total()));
+            said.add(new PlanNoteSaid(rule("total"), null, null, null, change.total()));
         }
         for (SportType sport : SportType.values()) {
             if (change.times().containsKey(sport)) {
-                said.add(new PlanNoteSaid(RULE + "times", null, sportKey(sport), null, change.times().get(sport)));
+                said.add(new PlanNoteSaid(rule("times"), null, sportKey(sport), null, change.times().get(sport)));
             }
         }
         if (change.minutes() != null) {
-            said.add(new PlanNoteSaid(RULE + "minutes", null, null, null, change.minutes()));
+            said.add(new PlanNoteSaid(rule("minutes"), null, null, null, change.minutes()));
         }
         if (change.weeks() != null) {
-            said.add(new PlanNoteSaid(RULE + "weeks", null, null, null, change.weeks()));
+            said.add(new PlanNoteSaid(rule("weeks"), null, null, null, change.weeks()));
         }
         if (change.place() != null) {
-            said.add(new PlanNoteSaid(RULE + "place", null, "gym.place." + change.place().id()));
+            said.add(new PlanNoteSaid(rule("place"), null, "gym.place." + change.place().id()));
         }
         if (change.gym()) {
-            said.add(new PlanNoteSaid(RULE + "gym", null, null));
+            said.add(new PlanNoteSaid(rule("gym"), null, null));
         }
         if (wishes.nextWeek()) {
-            said.add(new PlanNoteSaid(RULE + "nextWeek", null, null));
+            said.add(new PlanNoteSaid(rule("nextWeek"), null, null));
         }
         for (DayOfWeek day : DayOfWeek.values()) {
             if (wishes.off().contains(day)) {
-                said.add(new PlanNoteSaid(RULE + "off", dayName(day, locale), null));
+                said.add(new PlanNoteSaid(rule("off"), dayName(day, locale), null));
             }
             if (wishes.sports().containsKey(day)) {
-                said.add(new PlanNoteSaid(RULE + "sport", dayName(day, locale), sportKey(wishes.sports().get(day))));
+                said.add(new PlanNoteSaid(rule("sport"), dayName(day, locale), sportKey(wishes.sports().get(day))));
             }
             if (wishes.easy().contains(day)) {
-                said.add(new PlanNoteSaid(RULE + "easy", dayName(day, locale), null));
+                said.add(new PlanNoteSaid(rule("easy"), dayName(day, locale), null));
             }
             for (SportType sport : EnumSet.copyOf(wishes.never().getOrDefault(day, EnumSet.noneOf(SportType.class)))) {
-                said.add(new PlanNoteSaid(RULE + "never", dayName(day, locale), sportKey(sport)));
+                said.add(new PlanNoteSaid(rule("never"), dayName(day, locale), sportKey(sport)));
             }
         }
         if (wishes.apart()) {
-            said.add(new PlanNoteSaid(RULE + "apart", null, null));
+            said.add(new PlanNoteSaid(rule("apart"), null, null));
         }
         if (!wishes.runs().isEmpty()) {
-            said.add(new PlanNoteSaid(RULE + "runs", null, null,
+            said.add(new PlanNoteSaid(rule("runs"), null, null,
                     wishes.runs().stream().map(run -> "run.write.kind." + run.name()).toList(), null));
         }
         return List.copyOf(said);
+    }
+
+    private static String rule(String name) {
+        return "trainingPlan.note.rule." + name;
     }
 
     private static String sportKey(SportType sport) {

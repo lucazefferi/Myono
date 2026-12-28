@@ -25,8 +25,8 @@ import jakarta.persistence.EntityManager;
  * settimane si leggono con {@link PlanCalendar#week} come le mostra la pagina del piano, e la transazione si annulla: niente
  * resta nel calendario, nella Home o nel prompt, e la proposta è la stessa disposizione che la conferma scriverà - un conto
  * di Java, uguale ogni volta - invece di una seconda copia delle regole che un giorno direbbe un'altra settimana. Nessuna
- * chiamata al modello: le schede che Myono scrive per le palestre che mancano arrivano alla conferma, e il riquadro di testo
- * libero lo legge il modulo una volta sola.
+ * chiamata al modello parte da qui: le schede e la rilettura del coach le chiede la pagina dell'attesa (PendingPlans), e «Cambia
+ * qualcosa» lo legge la sua pagina una volta sola.
  *
  * <p>Gli ascolti che una creazione accende non escono dalla transazione: la lettura degli esercizi parte solo dopo un commit
  * ({@code ExerciseReader}), e qui il commit non c'è. What Java knows of a new exercise is written with it, so the week is
@@ -243,8 +243,8 @@ public class PlanProposals {
     }
 
     /**
-     * Solo la risposta della creazione, provata e annullata: il nuovo modulo e «No, cambio qualcosa» vogliono sapere se il piano
-     * nasce, chiede o è rifiutato, e non leggono le settimane né i mesi (revisione del 29/11: con tutti i mesi erano fino a 28
+     * Solo la risposta della creazione, provata e annullata: «Che giorni puoi?», «Cambia» e «Mettile lo stesso» vogliono sapere
+     * se il piano nasce, chiede o è rifiutato, e non leggono le settimane (revisione del 29/11: con tutti i mesi erano fino a 28
      * letture buttate a ogni invio). La proposta intera la legge la sua pagina ({@link #propose}).
      */
     public PlanBookService.Outcome outcomeOf(UUID userId, PlanBookService.Request request) {

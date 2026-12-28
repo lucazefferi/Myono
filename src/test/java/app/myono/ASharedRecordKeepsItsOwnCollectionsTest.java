@@ -30,7 +30,6 @@ class ASharedRecordKeepsItsOwnCollectionsTest {
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {
-        "app.myono.controller.PlanBookController$PlanDraft",
         "app.myono.controller.SchedulePlanController$Draft",
         "app.myono.dto.DashboardSummary",
         "app.myono.dto.DashboardSummary$DayPoint",
@@ -57,7 +56,7 @@ class ASharedRecordKeepsItsOwnCollectionsTest {
             }
         }
         assertThat(collections).as("%s ha almeno una collezione", name).isNotEmpty();
-        // Un elemento null prima di costruire: la copia lo deve tenere (PlanDraft.cards, i buchi di TelemetrySeries).
+        // Un elemento null prima di costruire: la copia lo deve tenere (i buchi di TelemetrySeries).
         // Non dove il record lo rifiuta per scelta: gli scopi in un EnumSet, e i costi già copiati con List.copyOf.
         for (int i : collections) {
             if (!REFUSES_NULL.contains(type.getSimpleName() + "." + components[i].getName())) {

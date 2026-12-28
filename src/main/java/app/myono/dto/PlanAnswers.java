@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.TreeSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -41,7 +42,7 @@ public record PlanAnswers(UUID userId, PlanReason reason, PlanRace race, String 
     public static final List<Integer> MONTHS = List.of(2, 3, 6);
 
     public PlanAnswers {
-        days = days == null ? List.of() : days.stream().distinct().sorted().toList();
+        days = days == null ? List.of() : List.copyOf(new TreeSet<>(days));
         sports = sports == null ? List.of() : List.copyOf(new LinkedHashSet<>(sports));
         cards = cards == null ? List.of() : List.copyOf(new LinkedHashSet<>(cards));
         wishes = wishes == null ? PlanWishes.NONE : wishes;

@@ -99,8 +99,8 @@ class TheNewPlanPagesRenderTest {
         String page = page("training/plan-race", model);
 
         String known = TemplatePages.element(page, "<form class=\"race-marked\"");
-        assertThat(known).containsPattern("<button class=\"race-row\" type=\"submit\" name=\"segnata\" value=\"" + RACE + "\"")
-                .contains("Mezza di Firenze").contains(">28 mar 2027<");
+        assertThat(known).containsPattern("<button class=\"race-pick\" type=\"submit\" name=\"segnata\" value=\"" + RACE + "\"")
+                .contains("Mezza di Firenze").contains(">28 MAR 2027<");
         String fresh = page.substring(page.indexOf(known) + known.length());
         assertThat(all("(?s)name=\"gara\" value=\"[A-Z0-9]+\"[^>]*>\\s*<span>([^<]+)</span>", fresh))
                 .containsExactly("5 km", "10 km", "Mezza", "Maratona", "Hyrox", "Un&#39;altra");
@@ -259,7 +259,7 @@ class TheNewPlanPagesRenderTest {
     void everyAnswerTakesAFinger() throws IOException {
         for (String style : List.of("html[data-style=bento]", "html[data-style=galassia]")) {
             assertThat(tall(style, "form.why-tiles", "button.why-tile")).as("un motivo").isGreaterThanOrEqualTo(104);
-            assertThat(tall(style, "form.race-marked", "button.race-row")).as("una gara segnata").isGreaterThanOrEqualTo(48);
+            assertThat(tall(style, "form.race-marked", "button.race-pick")).as("una gara segnata").isGreaterThanOrEqualTo(48);
             assertThat(tall(style, "form", "fieldset.day-keys", "label.day-key")).as("un giorno").isGreaterThanOrEqualTo(56);
             assertThat(tall(style, "form", "p.day-with", "button.day-change")).as("«Cambia»").isGreaterThanOrEqualTo(44);
         }

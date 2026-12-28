@@ -55,8 +55,8 @@ public class NewPlanController {
     static final String ANSWERS = "myono.planAnswers";
 
     static final String WHY = "/piani/nuovo";
-    static final String RACE = WHY + "/gara";
-    static final String DAYS = WHY + "/giorni";
+    static final String RACE = "/piani/nuovo/gara";
+    static final String DAYS = "/piani/nuovo/giorni";
 
     /** «So già il giorno», beside the months of «Fra quanto?». */
     static final String ON_A_DAY = "giorno";
@@ -97,7 +97,7 @@ public class NewPlanController {
      * («Crea un piano per questa gara»), and {@code ?scheda=}, with the gym cards just made by the guided creation. A date or
      * a card that is not the athlete's counts as none.
      */
-    @GetMapping(WHY)
+    @GetMapping("/piani/nuovo")
     public String why(@RequestParam(required = false) String evento, @RequestParam(required = false) List<String> scheda,
             Locale locale, HttpSession session, Model model, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
@@ -120,7 +120,7 @@ public class NewPlanController {
         return page("training/plan-why", 1, answers, null, model);
     }
 
-    @PostMapping(WHY)
+    @PostMapping("/piani/nuovo")
     public String because(@RequestParam(required = false) String perche, HttpSession session, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         PlanAnswers answers = answersOf(session, userId);
@@ -137,7 +137,7 @@ public class NewPlanController {
     }
 
     /** «Quale gara?»: the ones of the calendar first, then the six of {@link PlanRace}. */
-    @GetMapping(RACE)
+    @GetMapping("/piani/nuovo/gara")
     public String race(HttpSession session, Model model) {
         UUID userId = currentUser.get().id();
         PlanAnswers answers = answersOf(session, userId);
@@ -156,7 +156,7 @@ public class NewPlanController {
     }
 
     /** One tap on a race of the calendar, or a new one and when. What was typed is kept even when it is refused. */
-    @PostMapping(RACE)
+    @PostMapping("/piani/nuovo/gara")
     public String towards(@RequestParam(required = false) String segnata, @RequestParam(required = false) String gara,
             @RequestParam(required = false) String nome, @RequestParam(required = false) String fra,
             @RequestParam(required = false) String giorno, HttpSession session, RedirectAttributes redirect) {
@@ -187,7 +187,7 @@ public class NewPlanController {
     }
 
     /** «Che giorni puoi?», with the sports the plan will have: they are the profile's, and one tap changes them. */
-    @GetMapping(DAYS)
+    @GetMapping("/piani/nuovo/giorni")
     public String days(Locale locale, HttpSession session, Model model, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         PlanAnswers answers = answersOf(session, userId);
@@ -222,7 +222,7 @@ public class NewPlanController {
      *
      * @param conflitto the answer to «Hai già un piano verso una gara»: {@code unisci} or {@code sostituisci}
      */
-    @PostMapping(DAYS)
+    @PostMapping("/piani/nuovo/giorni")
     public String on(@RequestParam(required = false) List<String> giorni, @RequestParam(required = false) List<String> sport,
             @RequestParam(required = false) String altro, @RequestParam(required = false) List<String> scheda,
             @RequestParam(required = false) String conflitto, HttpSession session, RedirectAttributes redirect) {

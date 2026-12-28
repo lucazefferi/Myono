@@ -1,8 +1,5 @@
 package app.myono.controller;
 
-import app.myono.dto.TextLimits;
-
-import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.util.List;
 import java.util.Set;
@@ -290,66 +287,4 @@ public class ProgrammeController {
         redirect.addFlashAttribute("successKey", "programme.closed");
         return "redirect:/programma";
     }
-
-    /**
-     * I chilometri, da quello che l'atleta ha battuto.
-     *
-     * <p>La virgola vale come il punto: su un telefono italiano la tastiera numerica offre la virgola,
-     * e rifiutare "28,5" vorrebbe dire rifiutare il modo in cui metà delle persone scrive un numero.
-     */
-    static BigDecimal number(String typed) {
-        // Piu' lungo di quanto la pagina lascia scrivere non e' un numero da leggere (TextLimits).
-        if (typed == null || typed.isBlank() || !TextLimits.fits(typed, TextLimits.BASELINE_KM)) {
-            return null;
-        }
-        try {
-            BigDecimal km = app.myono.dto.Decimals.parse(typed);
-            // Una settimana che qualcuno corre, e che la colonna tiene: «12500» sono i metri al posto
-            // dei km, e arrivava al database come un 500 con la gara gia' segnata (scan, giro 3,
-            // S-187). Fuori scala e' «non detto», come il passo.
-            return km.signum() >= 0 && km.compareTo(MOST_KM_A_WEEK) <= 0 ? km : null;
-        } catch (NumberFormatException notANumber) {
-            return null;
-        }
-    }
-
-    /** Oltre ogni settimana di corsa possibile, e dentro {@code NUMERIC(5,1)}. */
-    private static final BigDecimal MOST_KM_A_WEEK = BigDecimal.valueOf(400);
-
-    /**
-     * Il passo sul chilometro secco, da due campi a dei secondi.
-     *
-     * <p>DUE CAMPI E NON UNO, ed è la correzione di un difetto vero. Il campo unico aveva
-     * {@code inputmode="numeric"} e il segnaposto {@code 4:45}: il tastierino che il telefono apre
-     * <b>non ha i due punti</b>, quindi l'atleta ha scritto {@code 430} intendendo 4:30 e questo
-     * metodo leggeva 430 secondi, cioè 7:10 al chilometro. Non un errore visibile — un programma
-     * intero scritto su un passo sbagliato di due minuti e mezzo, e nessuna riga che lo dicesse.
-     *
-     * <p>Con due campi la forma ambigua non esiste più: non c'è niente da interpretare, quindi non
-     * c'è niente da sbagliare. È il passo successivo rispetto ai chilometri con la virgola, dove si
-     * accetta una seconda forma perché tutte e due si scrivono con lo stesso tastierino.
-     *
-     * <p>Fuori scala vale come non detto: un passo di venti minuti al chilometro o di trenta secondi
-     * non è un atleta che si prepara a una gara, è un dito scivolato, e il ripiego del generatore è
-     * più onesto di un programma costruito su quel numero.
-     *
-     * <p>Sixty seconds and more are off the scale too (23/12, a tester's «5:90»): it was read as 6:30 and the plan was
-     * written on it without a word. The page stops «Avanti» on it; here it is not a pace.
-     */
-    static Short pace(Integer minutes, Integer seconds) {
-        if (minutes == null && seconds == null) {
-            return null;
-        }
-        if (seconds != null && (seconds < 0 || seconds > 59)) {
-            return null;
-        }
-        int total = (minutes == null ? 0 : minutes) * 60 + (seconds == null ? 0 : seconds);
-        return total >= SHORTEST_PACE && total <= LONGEST_PACE ? (short) total : null;
-    }
-
-    /** Due minuti al chilometro è il record del mondo sui 1500. Sotto, è un dito scivolato. */
-    private static final int SHORTEST_PACE = 120;
-
-    /** E oltre i dodici minuti si cammina, il che è legittimo ma non è un passo di gara. */
-    private static final int LONGEST_PACE = 720;
 }

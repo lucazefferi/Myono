@@ -87,7 +87,7 @@
 
             <p class="typical-said" th:with="many=${proposal.plan() == null ? 0 : proposal.plan().weeks()}">
                 <th:block th:if="${planRace != null}"
-                          th:text="#{plan.week.race(${planRace.title()}, ${#temporals.format(planRace.eventOn(), 'EEEE d MMMM', #locale)})}">Until Rome Half, Sunday 28 March.</th:block>
+                          th:text="#{plan.week.race(${planRace.title()}, ${planRace.dayInWords(#locale)})}">Until Rome Half, Sunday 28 March.</th:block>
                 <th:block th:if="${planRace == null and many > 0}"
                           th:text="#{plan.week.length(${many})}">12 weeks, a little more each time.</th:block>
                 <th:block th:if="${daysUsed > 0 and daysUsed < daysGiven}"
@@ -115,7 +115,9 @@
                         </svg>
                     </button>
                 </span>
-                <button class="btn btn-secondary plan-change-send" type="submit" th:text="#{plan.change.send}">Change</button>
+                <button class="btn btn-secondary plan-change-send" type="submit"><span class="ai-mark" aria-hidden="true"><span
+                        th:replace="~{fragments/icons :: icon('ai')}"></span></span><span
+                        th:text="#{plan.change.send}">Change</span></button>
                 <div id="plan-change-wait" class="waiting-wrap" role="status" hidden><th:block
                         th:replace="~{fragments/waiting :: wait('sheet', #{plan.change.reading})}"></th:block></div>
             </form>

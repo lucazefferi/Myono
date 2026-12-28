@@ -20,12 +20,12 @@
         <div class="step-body">
             <th:block th:replace="~{fragments/onboarding-shell :: refused}"></th:block>
             <form class="race-marked" th:unless="${races.isEmpty()}" th:action="@{/piani/nuovo/gara}" method="post" data-send-once>
-                <button class="race-row" type="submit" name="segnata" th:each="race : ${races}" th:value="${race.id()}"
+                <button class="race-pick" type="submit" name="segnata" th:each="race : ${races}" th:value="${race.id()}"
                         th:attr="aria-current=${race.id() == answers.eventId()} ? 'true' : null">
-                    <span class="race-row-ico" aria-hidden="true"><span
+                    <span class="race-pick-ico" aria-hidden="true"><span
                             th:replace="~{fragments/icons :: icon('race-flag')}"></span></span>
-                    <span class="race-row-what" th:text="${race.title()}">Rome Half</span>
-                    <span class="race-row-when" th:text="${#temporals.format(race.eventOn(), 'd MMM yyyy', #locale)}">16 Nov 2026</span>
+                    <span class="race-pick-what" th:text="${race.title()}">Rome Half</span>
+                    <span class="race-pick-when" th:text="${race.dayLabel(#locale)}">16 NOV 2026</span>
                 </button>
             </form>
 

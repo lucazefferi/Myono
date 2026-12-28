@@ -708,7 +708,7 @@ class TheReplanSheetRendersTest {
                 .doesNotContain("type=\"submit\"");
 
         String css = java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/app.css"));
-        int rule = css.indexOf(".replan-field .replan-mic {");
+        int rule = css.indexOf("\n.replan-field .replan-mic {");
         assertThat(rule).as("il microfono si tiene premuto: niente scorrimento sotto al dito").isPositive();
         assertThat(css.substring(rule, css.indexOf('}', rule))).contains("touch-action: none");
 

@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -69,8 +70,10 @@ class TheAccessibilityReviewHoldsTest {
     @DisplayName("«Nuovo piano» ha il suo titolo per chi legge, e i collegamenti delle pagine legali sono sottolineati")
     void titlesAndLinksAreThere() throws IOException {
         String css = read("src/main/resources/static/css/app.css");
-        assertThat(rule(css, ".plan-steps-page.is-stepped-page > .page-top {"))
-                .as("nascosto alla vista, non ai lettori di schermo").doesNotContain("display: none").contains("clip-path");
+        for (String page : List.of("plan-why", "plan-race", "plan-days", "plan-proposal")) {
+            assertThat(read("src/main/resources/templates/training/" + page + ".html"))
+                    .as("il titolo della pagina è la domanda, e lo leggono tutti").contains("<h1 class=\"page-title\"");
+        }
         assertThat(read("src/main/resources/static/css/landing.css"))
                 .contains(".lp-legal p a, .lp-legal li a, .lp-legal td a { text-decoration: underline;");
         assertThat(rule(css, ".chat-form:focus-within,")).as("il fuoco della chat, all'accento pieno")

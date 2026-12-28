@@ -490,10 +490,8 @@ public class AthleteEventController {
      * <p>Vuota, assente o non riconosciuta significano "nessuna", non un errore: il menu ha una voce
      * vuota - ci sono tipi che una disciplina non ce l'hanno - e un nome inventato da chi scrive
      * l'indirizzo a mano non deve rifiutare il modulo, deve semplicemente non attaccare niente.
-     *
-     * <p>Lo usa anche {@code PlanBookController.save}: la disciplina si legge in un modo solo.
      */
-    static SportType discipline(String raw) {
+    private static SportType discipline(String raw) {
         if (raw == null || raw.isBlank()) {
             return null;
         }

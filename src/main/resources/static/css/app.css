@@ -1637,10 +1637,9 @@ dialog > p.muted,
 .onboarding .programme-kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .onboarding .onboarding-level { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 24px; }
 .onboarding .goals-parts { margin-bottom: 24px; }
-.onboarding .plan-tiles { gap: 12px; }
 .onboarding .programme-kinds > .programme-pill { min-height: 52px; border-radius: 16px; font-size: 16px; }
 .onboarding .onboarding-level > .programme-pill { font-size: 15px; }
-.onboarding .programme-pill:focus-within { outline-color: var(--accent-text); }
+.onboarding .programme-pill:has(input:focus-visible) { outline-color: var(--accent-text); }
 
 /* Peso e altezza: il nome, il numero grande con l'unità, e − e + ai lati (li mette lo script). */
 .onboarding .onboarding-figure { margin-top: 24px; text-align: center; }
@@ -1675,61 +1674,11 @@ dialog > p.muted,
   touch-action: manipulation;
 }
 
-/* «Perché ti alleni?»: four answers with their photo, one under the other; the answer is the command. The veil is behind the
-   words and over the photo, darker where they are read. */
-.onboarding form.why-tiles { display: grid; align-content: start; gap: 12px; }
-.onboarding .why-tile {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  align-items: flex-end;
-  min-height: 128px;
-  padding: 16px;
-  border-radius: 16px;
-  background: center 30% / cover no-repeat;
-  overflow: hidden;
-  font-family: var(--sans);
-  font-size: 22px;
-  font-weight: 500;
-  line-height: 28px;
-  text-align: left;
-  color: #fff;
-}
-.onboarding .why-tile::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(90deg, rgb(8 8 20 / .78), rgb(8 8 20 / .2));
-}
-.onboarding .why-tile[data-why="fit"] { background-image: url('/img/home/camminata-tapis.webp'); background-position: center 15%; }
-.onboarding .why-tile[data-why="leaner"] { background-image: url('/img/home/crossfit-donna.webp'); }
-.onboarding .why-tile[data-why="stronger"] { background-image: url('/img/home/palestra-squat-bilanciere.webp'); }
-.onboarding .why-tile[data-why="race"] { background-image: url('/img/home/gara-corsa-pista.webp'); }
-.onboarding .why-tile[aria-current] { box-shadow: inset 0 0 0 3px var(--accent); }
-
-/* «Quale gara?»: the ones of the calendar, a row each, then the pills. A name and a day are asked only when they are needed. */
+/* «Perché ti alleni?»: four answers one under the other (.why-tile, below the entrance); the answer is the command. */
+.onboarding form.why-tiles { display: grid; align-content: start; gap: 16px; }
+/* «Quale gara?»: the ones of the calendar, a row each (.race-pick), then the pills. A name and a day are asked only when they
+   are needed. */
 .onboarding form.race-marked { flex: none; display: grid; gap: 8px; margin-bottom: 24px; }
-.onboarding .race-row {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  min-height: 56px;
-  padding: 8px 16px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--field);
-  font-family: var(--sans);
-  font-size: 16px;
-  line-height: 20px;
-  text-align: left;
-  color: var(--ink);
-}
-.onboarding .race-row[aria-current] { border-color: var(--accent); }
-.onboarding .race-row-ico { display: grid; color: var(--accent-text); }
-.onboarding .race-row-ico .ico { width: 20px; height: 20px; }
-.onboarding .race-row-when { color: var(--mut); }
 .onboarding .step-ask { margin: 0; padding: 24px 0 8px; font-size: 18px; font-weight: 500; line-height: 24px; letter-spacing: 0;
   text-transform: none; color: var(--ink); }
 .onboarding .race-when { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1740,28 +1689,8 @@ dialog > p.muted,
 .onboarding form:has(input[value="giorno"]:checked) .race-asked.is-day,
 .onboarding .plan-sports:has(input[value="OTHER"]:checked) .plan-other-name { display: block; }
 
-/* «Che giorni puoi?»: seven keys, as tall as a thumb, and what they add up to under them. */
+/* «Che giorni puoi?»: seven keys (.day-key), and what they add up to under them. */
 .onboarding .day-keys { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; border: 0; }
-.onboarding .day-key {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 64px;
-  margin: 0;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--field);
-  font-family: var(--sans);
-  font-size: 20px;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--ink);
-  cursor: pointer;
-  user-select: none;
-}
-.onboarding .day-key input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-.onboarding .day-key:has(input:checked) { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
-.onboarding .day-key:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 @media (min-width: 400px) { .onboarding .day-keys { gap: 8px; } }
 .onboarding .day-said { margin: 24px 0 8px; font-size: 20px; font-weight: 500; line-height: 26px; color: var(--ink); }
 .onboarding .day-with { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; min-height: 44px; margin: 0; font-size: 16px;
@@ -1841,15 +1770,92 @@ dialog > p.muted,
 /* Uno schermo basso: tessere meno alte, e la domanda sta tutta senza scorrere. */
 @media (max-height: 800px) {
   .onboarding .plan-tile { height: 88px; }
-  .onboarding .plan-tiles { gap: 8px; }
-  .onboarding .why-tile { min-height: 104px; }
-  .onboarding form.why-tiles { gap: 8px; }
-  .onboarding .day-key { min-height: 56px; }
+  .onboarding .plan-tiles, .onboarding form.why-tiles { gap: 8px; }
 }
 
 /* ---------- fine dell'ingresso ----------
    Fin qui le regole dell'accesso, della registrazione e della configurazione: tutte sotto .auth o .onboarding, e tutte qui
    (TheEntranceTakesAFingerTest). */
+
+/* ---------- the answers of «Nuovo piano» (28/12) ----------
+   A photo, a race of the calendar, a day: components like a discipline's tile, with the colours the entrance does not write. The
+   veil of a photo is behind the words, darker where they are read; the chosen one has the accent on its edge, and a day is
+   filled with it. */
+.why-tile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: 128px;
+  padding: 16px;
+  border-radius: 16px;
+  background: center 30% / cover no-repeat;
+  overflow: hidden;
+  font-family: var(--sans);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 28px;
+  text-align: left;
+  color: #fff;
+}
+.why-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgb(8 8 20 / .78), rgb(8 8 20 / .2));
+}
+.why-tile[data-why="fit"] { background-image: url('/img/home/camminata-tapis.webp'); background-position: center 15%; }
+.why-tile[data-why="leaner"] { background-image: url('/img/home/crossfit-donna.webp'); }
+.why-tile[data-why="stronger"] { background-image: url('/img/home/palestra-squat-bilanciere.webp'); }
+.why-tile[data-why="race"] { background-image: url('/img/home/gara-corsa-pista.webp'); }
+.why-tile[aria-current] { box-shadow: inset 0 0 0 3px var(--accent); }
+
+.race-pick {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--field);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 20px;
+  text-align: left;
+  color: var(--ink);
+}
+.race-pick[aria-current] { border-color: var(--accent); }
+.race-pick-ico { display: grid; color: var(--accent-text); }
+.race-pick-ico .ico { width: 20px; height: 20px; }
+.race-pick-when { color: var(--mut); }
+
+.day-key {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 64px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--field);
+  font-family: var(--sans);
+  font-size: 20px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+  cursor: pointer;
+  user-select: none;
+}
+.day-key input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.day-key:has(input:checked) { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.day-key:has(input:focus-visible) { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+@media (max-height: 800px) {
+  .why-tile { min-height: 104px; }
+  .day-key { min-height: 56px; }
+}
 
 /*
   LE BARRE DI AVANZAMENTO, TUTTE A TRATTINI (04/10, Luca: «le barre di avanzamento devono essere tutte a
@@ -3400,14 +3406,6 @@ body button.keyboard-done.is-android:active { background: #4a5151; }
   color: var(--accent-text);
   font-weight: 400;
   margin-left: 4px;
-}
-.field-optional {
-  margin-left: 4px;
-  font-family: var(--cond);
-  font-size: 11.5px;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  color: var(--mut2);
 }
 
 /*
@@ -10851,14 +10849,6 @@ body.is-dragging-session * {
 /* Un giorno con qualcosa dentro, e quante cose. Il numero sta in basso a destra e non al centro:
    al centro c'e' gia' il giorno, e due cifre sovrapposte non si leggono ne' l'una ne' l'altra. */
 .agenda-month-busy > * { background: var(--accent-soft); color: var(--ink); }
-/* Nella proposta di un piano, le sedute che c'erano già (29/11): spente, senza il riempimento e con la sagoma grigia, così
-   non si leggono come sedute del piano nuovo. Il filo solo dove non c'è già un anello: oggi e una data segnata tengono il
-   loro (revisione del 29/11: con lo stesso box-shadow e più peso, il test di un altro piano perdeva la sua cornice). */
-.plan-proposal-month .plan-proposal-theirs > * { background: none; color: var(--mut2); }
-.plan-proposal-month .plan-proposal-theirs:not(.agenda-month-today):not(.agenda-month-event) > * {
-  box-shadow: inset 0 0 0 1px var(--line-soft);
-}
-.plan-proposal-month .plan-proposal-theirs .agenda-month-sport { color: var(--mut2); opacity: .55; }
 /* ---------- la casella con una gara, un test, un rientro, un intervento ----------
 
    "Anche li' evidenzia dove ho fissato un evento". Un calendario del mese senza la gara e' un
@@ -14578,13 +14568,10 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
 @media (scripting: none) {
   .event-step + .event-step { margin-top: 24px; }
 }
-.programme-goals { border: 0; padding: 0; margin: 0; }
 
 /* Il tipo, a pastiglie larghe un terzo di riga: cinque fanno tre piu' due, e le due arrivando da una
    gara (solo Gara e Test) fanno meta' riga ciascuna. Il margine a zero batte `.programme-setup
-   label`, che e' piu' specifico di `.programme-pill` e le spingeva giu' di dieci punti. Il flex lo
-   prende dal gruppo delle pastiglie, piu' sotto. */
-.programme-kinds { border: 0; padding: 0; margin: 0; }
+   label`, che e' piu' specifico di `.programme-pill` e le spingeva giu' di dieci punti. */
 .programme-kinds .programme-pill { flex: 1 1 calc((100% - 16px) / 3); min-width: 0; margin: 0; padding: 8px 4px; }
 
 /* ---------- la gara, in cima e in una scatola sua ----------
@@ -14696,30 +14683,14 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
   color: var(--mut);
 }
 
-/* I due campi del passo, con i due punti disegnati in mezzo: il tastierino del telefono non li ha,
-   ed e' il motivo per cui il campo unico non si poteva compilare. */
-.programme-pace {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.programme-pace input { width: 82px; text-align: center; }
-.programme-pace-sep {
-  font-size: 19px;
-  font-weight: 400;
-  color: var(--mut);
-}
 
-/* Le quattro pastiglie dei giorni. Un tocco invece di una tastiera che copre meta' schermo per
-   scegliere fra quattro valori. */
-.programme-days-choice { border: 0; padding: 0; margin: 0; }
 
 .programme-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin: 8px 8px 0 0;
+  margin: 0;
   min-width: 56px;
   min-height: 44px;
   padding: 8px 16px;
@@ -14736,39 +14707,16 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
-/* I numeri stanno più stretti delle parole: sei pastiglie da 56 andavano a capo e lasciavano il 7
-   da solo sulla riga sotto, che su una scala da 2 a 7 fa sembrare il 7 un'altra domanda. Un numero
-   non ha bisogno della larghezza di "mezza maratona". */
-.programme-days-choice .programme-pill {
-  min-width: 44px;
-  padding: 8px 8px;
-}
-/* Il numero scelto pieno nell'accento (04/11, Luca, sui giorni a settimana di «Nuovo piano»: «Evidenzia maggiormente i giorni
-   selezionati non capivo pensavo non funzionasse»): il bordo e la cifra nell'accento, su una pastiglia rotonda da 44, non si
-   distinguevano dalle altre. Come i giorni e le settimane di «Programma una settimana». */
-.programme-days-choice .programme-pill:has(input:checked) {
-  --solid: var(--accent);
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
-}
 
-/* I TRE GRUPPI DI PASTIGLIE SONO CONTENITORI FLEX, e il margine destro sparisce.
-
-   Erano inline-flex con un margine: a capo fra un'etichetta e l'altra il browser ci mette uno
-   spazio bianco vero, largo quattro pixel, e sei pastiglie ne accumulano venti - quanto basta a far
-   traboccare il 7 sulla riga sotto pur avendo lo spazio per stare in fila. Con gap lo spazio lo
-   decide il foglio e non l'indentazione del template.
-
-   La legenda tiene la riga tutta per se': in un fieldset flex Chromium la tira fuori dal flusso, ma
-   dichiararlo e' cio' che la tiene sopra anche dove non lo fa. */
-.programme-goals,
-.programme-kinds,
-.programme-days-choice,
-.programme-start {
+/* A row of pills is a flex box with a gap, not inline boxes with a margin: the browser put a real space, four pixels wide,
+   between two of them, and the last one went down a line with room to spare. */
+.programme-kinds {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 /* Le tre legende erano tre blocchi identici copiati. Quando la domanda dei giorni e' cambiata ne ho
    riscritta una e le altre due sono rimaste indietro - visibilmente, in uno screenshot. Una regola
@@ -14802,24 +14750,20 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
   text-transform: uppercase;
   color: var(--mut);
 }
-.programme-goal,
-.programme-pill { margin: 0; }
 .programme-pill:has(input:checked) {
   border-color: var(--accent-line);
   color: var(--accent-text);
 }
 /* Il pallino del radio sparisce: la pastiglia accesa E' la risposta, e un pallino accanto a una
    pastiglia gia' evidenziata dice la stessa cosa due volte. Resta raggiungibile da tastiera. */
-.programme-pill input,
-.programme-goal input {
+.programme-pill input {
   position: absolute;
   width: 1px;
   height: 1px;
   opacity: 0;
   pointer-events: none;
 }
-.programme-pill:focus-within,
-.programme-goal:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.programme-pill:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* LE DISCIPLINE IN UNA FILA DI PASTIGLIE: «Scegli la scheda» (23/10, radio) e lo storico (24/10, collegamenti a ?sport=;
    Luca: «deve essere come la pagina schede, quindi pillole in alto per filtrare»). Una fila che scorre di lato, larga
@@ -14964,37 +14908,6 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
   text-transform: uppercase; color: var(--mut); }
 .replace-dialog .catalog-section + .replace-copy { margin-top: 0; }
 
-.programme-goals legend {
-  padding: 0;
-  font-family: var(--cond);
-  font-size: 11.5px;
-  font-weight: 400;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  color: var(--mut);
-}
-/* Le tre gare in fila, a pastiglia. Si toccano con il pollice e si leggono senza aprire niente: sono
-   tre, e un menu a tendina per tre voci nasconde due terzi della domanda. */
-.programme-goal {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 8px 8px 0 0;
-  padding: 8px 16px;
-  min-height: 44px;
-  box-sizing: border-box;
-  --solid: var(--field);
-  background: var(--plain-face);
-  border: 1px solid var(--line-soft);
-  border-radius: 999px;
-  /* Il fianco da due delle pastiglie di scelta (27/09), come .programme-pill. */
-  box-shadow: var(--edge-lit), var(--lift-edge), var(--shadow-tile);
-  cursor: pointer;
-}
-.programme-goal:has(input:checked) {
-  border-color: var(--accent-line);
-  color: var(--accent-text);
-}
 
 /* ---------- la testa, e la striscia delle dodici ---------- */
 .programme-race {
@@ -15259,21 +15172,6 @@ details.card-fold.event-fold:not(.card)[open] > summary { margin-left: -12px; pa
   color: var(--accent-text);
 }
 
-/* La scelta fra riscrivere la settimana in corso e cominciare lunedi'. Le stesse pastiglie delle
-   altre due domande del modulo: erano due righe impilate con dentro due frasi intere, e la seconda
-   andava a capo su un telefono. "Riscrivila o parti da lunedi'" - la domanda sta nella legenda, le
-   risposte dicono solo cio' che le distingue.
-
-   La legenda e' dell'accento e le altre due no: e' l'unica delle tre che compare a sorpresa, solo
-   quando c'e' davvero qualcosa in calendario da perdere, e va letta invece che saltata. */
-.programme-start { border: 0; padding: 0; margin: 4px 0 0; }
-/* L'unica accesa delle tre: e' la sola domanda che compare a sorpresa, solo quando c'e' davvero
-   qualcosa in calendario da perdere, e va letta invece che saltata. */
-.programme-start legend { color: var(--accent-text); }
-/* «Due attività uguali di fila» ha tre risposte dal 05/11, «Quando approvo io» compresa, e Luca l'ha cerchiata accanto a «Mai»:
-   in fila tutte e tre anche a 360, con le pillole strette ai lati (8 punti invece di 16) e senza andare a capo dentro. */
-.plan-alike-choice { flex-wrap: nowrap; }
-.plan-alike-choice .programme-pill { padding: 8px; white-space: nowrap; }
 /* Le date che se ne andrebbero con il piano, nel foglio «Eliminare il piano?» (05/11): le righe del foglio «Collega», senza la
    casella e senza il rientro che il browser dà a un elenco. */
 
@@ -19082,10 +18980,6 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 /* Il benvenuto (07/11): i due comandi uno sotto l'altro, a tutta riga («Crea il primo piano» a mezza riga andava a capo), e
    «Lo faccio dopo» da solo a tutta riga quando «L'ho già fatto» non c'è. */
 .plan-adapts .plan-adapts-ways.welcome-one { grid-template-columns: minmax(0, 1fr); }
-.plan-adapts .plan-adapts-now { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
-.plan-adapts .plan-adapts-sub { margin: 4px 0 8px; font-size: 19px; font-weight: 500; }
-.plan-adapts .plan-adapts-now .avail-week { margin-top: 16px; }
-.plan-adapts .plan-adapts-now form.plan-adapts-ways { grid-template-columns: minmax(0, 1fr); }
 .plan-adapts .avail-day.is-past { opacity: .35; }
 
 /* «ALIMENTAZIONE» IN UNA CARTA SOLA, SOLO SULLA HOME (04/11, Luca: «Anche alimentazione rendilo una card unica che racchiude le
@@ -20466,16 +20360,6 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 
 /* Il modulo: una colonna, le parti che lo script nasconde spariscono davvero (una parte flex con
    [hidden] resterebbe un buco). */
-.plan-form { display: flex; flex-direction: column; gap: 4px; }
-.plan-form label { margin-top: 8px; }
-.plan-form .programme-pill,
-.plan-form .programme-goal { margin-top: 0; }
-.plan-part { display: flex; flex-direction: column; gap: 4px; }
-.plan-form [hidden] { display: none; }
-.plan-part > fieldset + label,
-.plan-part > fieldset + fieldset { margin-top: 16px; }
-.plan-form-foot { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
-.plan-form-foot .btn { width: 100%; text-align: center; }
 /* Le due risposte del foglio «collegali o sostituisci?», a tutta larghezza, ognuna con la sua riga sotto. */
 .plan-choice { width: 100%; margin-top: 16px; }
 /* La riga sotto ciascuna: fuori dai quattro punti del fianco del bottone (src/main/resources/CLAUDE.md). */
@@ -20528,9 +20412,6 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 }
 .plan-gym-list { margin: 8px 0; }
 .plan-gym-unread { margin: 0 0 4px; }
-/* Il conto: quello che il piano fara' con le scelte fatte. Una frase intera, nel colore del testo e non dell'aiuto. */
-.plan-gym-count { margin: 8px 0 4px; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
-.plan-gym-count strong { font-weight: 400; color: var(--accent-text); }
 /* WHO WROTE IT, WHEN, AND WHAT IS INSIDE (28/12, Davide: «Devo poterle aprire e vedere cosa c'è dentro, devo vedere data di
    creazione e chi le ha create»): the line under the tick, whose tap opens the exercises. */
 .plan-gym-group { margin: 24px 0 8px; list-style: none; }
@@ -21834,18 +21715,6 @@ details.plan-create-exercise-card[data-block-kind][open] {
 /* Lo scheletro detto in cima alla carta del piano (31/10): una frase, nel testo secondario, sopra «Comincia il…». */
 .plan-skeleton-note { margin: 0 0 16px; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
 
-/* ---------- Più discipline in «Nuovo piano» (01/11, il mock approvato da Luca, DA-FARE §55) ----------
-   Sotto «Quale sport» un menu per ogni altra disciplina, con la X accanto, e «Aggiungi un'altra disciplina»; nella
-   settimana una fila di pastiglie per disciplina, come la domanda di sempre, e il totale. Senza script il «+» e le X
-   non fanno niente, e non si vedono. */
-.plan-mix-other { display: grid; grid-template-columns: minmax(0, 1fr) 44px; column-gap: 8px; align-items: center;
-  margin: 8px 0 0; }
-.plan-mix-other select { width: 100%; margin: 0; }
-.plan-mix-add { margin: 8px 0 0; }
-.plan-mix-days .programme-days-choice { margin: 0 0 16px; }
-.plan-mix-total.is-too-many { color: var(--danger); }
-@media (scripting: none) { .plan-mix-add, .plan-mix-other .orb-x { display: none; } }
-
 /* Le regole che uno spostamento a mano rompe (M2, 01/11): la frase e una riga per regola, nell'avviso di sempre. */
 .move-warnings p { margin: 0; }
 .move-warnings ul { margin: 8px 0 0; padding-left: 16px; }
@@ -21990,12 +21859,10 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .trash-kept > .trash-dismiss, .trash-kept form .btn { flex: none; width: auto; margin: 0; }
 
 /*
-  «Nuovo piano» a passi (30/11, Luca sui mock: «più interattivo e mobile»). Senza script i passi stanno uno sotto l'altro;
-  con lo script (plan-new.js, .is-stepped) uno alla volta, con i trattini in cima e i comandi fermi in fondo. Le scelte sono
-  righe, tessere e cerchi da toccare, con la casella nascosta dentro alla sua etichetta: il segno della scelta è il bordo
-  nell'accento. Le foto delle tessere sono quelle delle carte della Home.
+  Le scelte a tessere, a cerchi e a pastiglie (30/11, nate con «Nuovo piano» a passi, che dal 28/12 è due domande): la casella sta
+  nascosta dentro alla sua etichetta, e il segno della scelta è il bordo nell'accento. Le usano la creazione di una scheda, i fogli
+  delle sedute e l'ingresso; la testata con i trattini è quella del foglio «Riorganizza».
 */
-.plan-steps-page .plan-steps { display: flex; flex-direction: column; gap: 24px; padding-bottom: 96px; }
 .plan-steps-head { display: flex; align-items: center; gap: 16px; margin: 0 0 16px; }
 .plan-steps-dashes { flex: 1; display: flex; gap: 4px; }
 .plan-steps-dashes span { flex: 1; height: 4px; border-radius: 2px; background: var(--line-soft); }
@@ -22003,9 +21870,6 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .plan-steps-count { margin: 0; font-family: var(--cond); font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase;
   color: var(--mut2); }
 .plan-step { border: 0; margin: 0; padding: 0; min-width: 0; }
-.plan-steps.is-stepped .plan-step.is-away { display: none; }
-.plan-step > .plan-step-title { padding: 0; margin: 0 0 8px; font-size: 28px; line-height: 1.15; }
-.plan-step-help { margin: 0 0 16px; color: var(--mut2); font-size: 15px; }
 .plan-step .plan-q { display: block; margin: 24px 0 8px; padding: 0; font-family: var(--cond); font-size: 13px;
   letter-spacing: 1.5px; text-transform: uppercase; color: var(--mut2); }
 .plan-step legend.plan-q { margin-top: 24px; }
@@ -22013,26 +21877,18 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .plan-step fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 .plan-step label { margin: 0; }
 /* Le caselle delle scelte stanno dentro alla loro etichetta, fuori dalla vista ma raggiungibili dalla tastiera. */
-.plan-purpose-row input, .plan-tile input, .plan-chip input, .plan-goal-tile input, .plan-segment input, .plan-day input {
+.plan-tile input,
+.plan-chip input,
+.plan-goal-tile input,
+.plan-segment input {
   position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
-.plan-purpose-rows { display: flex; flex-direction: column; gap: 8px; }
-.plan-purpose-row { position: relative; display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 16px;
-  border-radius: 16px; border: 1px solid var(--line-soft); background: var(--solid); text-transform: none; letter-spacing: 0;
-  cursor: pointer; }
-.plan-purpose-ico { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
-  background: var(--surface-2); color: var(--accent-text); }
-.plan-purpose-ico .ico { width: 24px; height: 24px; display: block; }
-.plan-purpose-words { display: flex; flex-direction: column; min-width: 0; }
-.plan-purpose-name { font-size: 17px; color: var(--ink); }
-.plan-purpose-copy { font-size: 13px; color: var(--mut2); }
-.plan-purpose-row:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.plan-purpose-row:has(input:checked) .plan-purpose-ico { background: var(--accent); color: var(--on-accent); }
-.plan-purpose-row:has(input:focus-visible), .plan-tile:has(input:focus-visible), .plan-chip:has(input:focus-visible),
-.plan-goal-tile:has(input:focus-visible), .plan-segment label:has(input:focus-visible), .plan-day:has(input:focus-visible) {
+.plan-tile:has(input:focus-visible),
+.plan-chip:has(input:focus-visible),
+.plan-goal-tile:has(input:focus-visible),
+.plan-segment label:has(input:focus-visible) {
   outline: 2px solid var(--accent-text); outline-offset: 2px; }
-/* La tessera di una disciplina (04/12, Luca: «uguali ovunque, solo con nome disciplina», «con un po' di margine per
-   differenziare le tessere»): questa, di «Nuovo piano», è il modello - anche in «Crea nuova scheda», dove è un collegamento - e
-   l'ingresso la ricopia nella sua sezione, con le stesse foto (TheDisciplinesAreTilesTest). */
+/* La tessera di una disciplina, una sola in tutta l'app (04/12, Luca: «uguali ovunque, solo con nome disciplina», «con un po' di
+   margine per differenziare le tessere»); in «Crea nuova scheda» è un collegamento (TheDisciplinesAreTilesTest). */
 .plan-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .plan-tile-cell { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 /* «Crea nuova scheda» (04/12): le tessere sono collegamenti, in un elenco. */
@@ -22061,57 +21917,14 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .plan-tile:has(input:checked) .plan-tile-check { background: var(--accent); border-color: var(--accent); }
 .plan-tile:has(input:checked) .plan-tile-check::after { content: "✓"; position: absolute; inset: 0; display: grid;
   place-items: center; color: var(--on-accent); font-size: 16px; line-height: 1; }
-.plan-times { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 4px; border-radius: 999px;
-  background: var(--surface-2); }
-.plan-steps:not(.is-stepped) .plan-times { justify-content: flex-start; }
-.plan-step .plan-times-step { width: 44px; height: 44px; min-height: 44px; border-radius: 50%; padding: 0; font-size: 20px;
-  line-height: 1; color: var(--accent-text); background: var(--solid); border: 1px solid var(--line-soft); box-shadow: none; }
-.plan-times input.plan-times-n { width: 40px; min-width: 0; height: 36px; padding: 0; text-align: center; font-size: 16px;
-  border: 0; background: transparent; box-shadow: none; color: var(--ink); }
-.plan-times-x { font-size: 15px; color: var(--mut2); }
 .plan-segment { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 16px;
   background: var(--surface-2); }
 .plan-segment label { position: relative; display: grid; place-items: center; min-height: 44px; padding: 0 8px;
   border-radius: 12px; font-size: 15px; color: var(--mut2); text-transform: none; letter-spacing: 0; text-align: center;
   cursor: pointer; }
-/* Con lo script la testata della pagina lascia il posto a quella dei passi: il mock non ha «Nuovo piano» sopra la domanda. Nascosta
-   solo alla vista, come .sr-only, e non con display: none (08/12, revisione di accessibilita'): era l'h1 della pagina, e un
-   lettore di schermo arrivava su una pagina senza titolo. */
-.plan-steps-page.is-stepped-page > .page-top {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-/* Le volte stanno dentro alla tessera spuntata, in fondo, con il nome sopra (il mock): sotto, le file erano a scalini. */
-.plan-steps.is-stepped .plan-tile-cell { position: relative; }
-.plan-steps.is-stepped .plan-tile-cell .plan-times { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 2;
-  background: rgba(0, 0, 0, .55); }
-/* Tutte alte uguale, con o senza le volte: una tessera che cresce spuntandola sposta tutte quelle sotto. */
-.plan-steps.is-stepped .plan-tile { height: 136px; }
-/* A ticked tile asks its question in place of its name (12/12, Luca: «non si capisce a cosa si riferisce il numero»): the name
-   stays for a screen reader, which reads the label, and the times beat once as they come in (Luca: «al selettore dei numeri»). */
-.plan-tile-ask { display: none; }
-.plan-steps.is-stepped .plan-tile-cell:has(input:checked) .plan-tile-name { position: absolute; width: 1px; height: 1px;
-  margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.plan-steps.is-stepped .plan-tile-cell:has(input:checked) .plan-tile-ask { display: block; position: absolute; left: 16px;
-  right: 40px; bottom: 64px; z-index: 1; font-size: 16px; line-height: 1.2; color: #fff; }
-.plan-steps.is-stepped .plan-tile-cell:has(input:checked) .plan-times { animation: plan-times-beat var(--motion-big) var(--ease-snap); }
-@keyframes plan-times-beat { 0% { scale: .9; } 45% { scale: 1.08; } 100% { scale: 1; } }
-@media (prefers-reduced-motion: reduce) {
-  .plan-steps.is-stepped .plan-tile-cell:has(input:checked) .plan-times { animation: none; }
-}
-.plan-steps.is-stepped .plan-tile-cell .plan-times-step { background: transparent; border-color: rgba(255, 255, 255, .35); }
-.plan-steps.is-stepped .plan-tile-cell .plan-times input.plan-times-n, .plan-steps.is-stepped .plan-tile-cell .plan-times-x {
-  color: #fff; }
 /* Il margine di una legend non allontana il riquadro dalla riga sopra: lo porta il riquadro. */
 .plan-step .plan-segment-field, .plan-step fieldset.plan-choices { margin-top: 24px; }
 .plan-step .plan-segment-field > legend.plan-q, .plan-step fieldset.plan-choices > legend.plan-q { margin-top: 0; }
-.plan-weeks-range { margin: 16px 0 0; }
 /* Le tre domande già risposte (mock B, 30/11): una carta con le tre risposte, una riga per domanda che apre il foglio. */
 .plan-intake-card { border-radius: 16px; border: 1px solid var(--line-soft); background: var(--solid); padding: 16px; }
 .plan-intake-ok { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-family: var(--cond); font-size: 13px;
@@ -22149,23 +21962,8 @@ details.plan-create-exercise-card[data-block-kind][open] {
 /* La frase di una scelta che manca sta sopra un elenco o sotto una fila (app.js, data-invalid-above / -below): con un respiro. */
 .plan-step .field-error-live { margin: 8px 0; }
 .plan-segment label:has(input:checked) { background: var(--solid); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }
-.plan-big { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 24px 0 0; }
-.plan-step .plan-big-step { flex: none; width: 56px; height: 56px; border-radius: 50%; padding: 0; font-size: 28px;
-  line-height: 1; color: var(--accent-text); background: var(--solid); border: 1px solid var(--line-soft); }
-.plan-big-n { display: flex; flex-direction: column; align-items: center; min-width: 0; }
-.plan-big-n input#plan-weeks { width: 120px; height: 72px; padding: 0; border: 0; background: transparent; box-shadow: none;
-  text-align: center; font-size: 64px; line-height: 1; color: var(--ink); }
-.plan-big-unit, .plan-big-until { font-family: var(--cond); font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase;
-  color: var(--mut2); }
 .plan-step .plan-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
 .plan-days > legend { grid-column: 1 / -1; }
-.plan-day { position: relative; display: grid; place-items: center; aspect-ratio: 1; min-height: 44px; border-radius: 50%;
-  border: 1px solid var(--frame); background: var(--solid); font-size: 15px; color: var(--ink); cursor: pointer;
-  text-transform: uppercase; letter-spacing: 0; }
-.plan-day:has(input:checked) { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-/* Una fila che scorre sfuma a destra: la pastiglia tagliata dice che ce n'è un'altra. */
-.plan-chips-row { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none;
-  mask-image: linear-gradient(90deg, #000 85%, transparent); }
 .plan-choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .plan-choices > legend, .plan-choices > .plan-help { flex-basis: 100%; }
 .plan-chip { position: relative; flex: none; display: flex; align-items: center; min-height: 44px; padding: 0 16px;
@@ -22185,30 +21983,7 @@ details.plan-create-exercise-card[data-block-kind][open] {
 .plan-range-value { font-family: inherit; color: var(--ink); text-transform: none; }
 .plan-range input[type="range"] { width: 100%; margin: 8px 0 0; accent-color: var(--accent); }
 .plan-range-ticks { display: flex; justify-content: space-between; margin: 4px 0 0; font-size: 13px; color: var(--mut2); }
-/* Senza script i passi delle domande della palestra stanno uno sotto l'altro, con il passo delle domande. */
-.plan-gym-steps, .plan-gym-brief { display: flex; flex-direction: column; gap: 24px; }
 .plan-summary { display: flex; flex-direction: column; gap: 8px; margin: 0 0 8px; }
-.plan-summary-row { display: flex; align-items: center; gap: 16px; min-height: 60px; padding: 16px; border-radius: 16px;
-  border: 1px solid var(--line-soft); background: var(--solid); color: var(--ink); text-decoration: none; }
-.plan-summary-words { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.plan-summary-go { flex: none; font-size: 24px; line-height: 1; color: var(--accent-text); }
-.plan-summary-name { font-size: 15px; }
-.plan-summary-what { font-size: 13px; color: var(--mut2); }
-.plan-steps-foot { display: flex; gap: 8px; }
-/* Ferma sopra la barra in basso, con un velo del fondo dietro: quello che scorre sotto non si legge fra i due bottoni. */
-.plan-steps.is-stepped .plan-steps-foot { position: sticky; bottom: 96px; z-index: 2; margin: 0 -16px; padding: 16px 16px 8px;
-  background: linear-gradient(180deg, transparent, var(--bg) 16px); }
-/* Il velo scende fino alla barra in basso: fra i due, quello che scorre passava sotto a metà. */
-/* Con la tastiera aperta i comandi tornano nel flusso (plan-new.js, is-typing): fermi sopra la barra coprivano il campo. */
-.plan-steps.is-stepped.is-typing .plan-steps-foot { position: static; }
-.plan-steps.is-stepped.is-typing .plan-steps-foot::after { content: none; }
-.plan-steps.is-stepped .plan-steps-foot::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 96px;
-  background: var(--bg); pointer-events: none; }
-/* «Indietro» a sinistra anche quando il primo bottone del modulo è l'invio (Invio in un campo manda quello). */
-.plan-steps-foot .plan-steps-back { order: -1; flex: none; width: auto; min-height: 56px; padding: 0 24px; }
-.plan-steps-foot .plan-steps-go { flex: 1 1 0; min-width: 0; width: auto; min-height: 56px; }
-.plan-steps-foot .plan-steps-go[hidden], .plan-steps-foot .plan-steps-back[hidden] { display: none; }
-.plan-cancel { align-self: stretch; }
 
 /*
   ========== GALASSIA ==========
@@ -22759,9 +22534,7 @@ body:has(.ai-summary-box.is-asking) :is(.bottom-bar, .bar-glass) { visibility: h
 }
 @media (prefers-reduced-motion: reduce) { .more-below { transition: none; } .more-below-mark { animation: none; } }
 
-/* «Nuovo piano» a passi come l'ingresso (04/12): la freccia in cima al posto di «Indietro», e «Avanti» a tutta larghezza. */
 .plan-steps-head .plan-steps-arrow { flex: none; }
-.plan-steps.is-stepped .plan-steps-foot .plan-steps-back { display: none; }
 
 /* ---------- «Crea un nuovo allenamento» come l'ingresso (04/12, il mock dei moduli a passi) ----------
    La freccia in cima, accanto a «Passo N di M», al posto di «Indietro» di ogni passo; «Avanti» fermo sopra la barra in basso a
@@ -22987,7 +22760,6 @@ details.session-exercise:not([open]) .session-rename-open { display: none; }
 html:is(.keyboard-open, .is-typing) .plan-create-wizard.is-stepped .plan-create-nav,
 html:is(.keyboard-open, .is-typing) .plan-create-wizard-ready .gym-brief > .plan-create-nav,
 html:is(.keyboard-open, .is-typing) .plan-create-wizard-ready .gym-proposal > .plan-create-nav,
-html:is(.keyboard-open, .is-typing) .plan-steps.is-stepped .plan-steps-foot,
 html:is(.keyboard-open, .is-typing) .onboarding :is(.onboarding-go, form.plan-go) { position: static; }
 html:is(.keyboard-open, .is-typing) .more-below,
 html:is(.keyboard-open, .is-typing) .save-float,
@@ -23289,37 +23061,10 @@ html.is-typing .actions-bar { visibility: hidden; }
 .ai-mark-corner { position: absolute; top: -8px; right: -8px; color: var(--accent-text); pointer-events: none; }
 .ai-mark-corner .ico { width: 16px; height: 16px; }
 
-/* THE PROPOSAL'S LEGEND, BUBBLE AND WEEKS (12/12, Luca, on the «Calcio» proposal: «Leggenda sopra con le icone che appaiono e
-   spiegazione», «Toccando icone appare fumetto che dice cosa è previsto quel giorno», «Elenco sotto»; the mock approved the
-   same evening). The legend is the month's glyphs with a word each, in the months' card since 23/12; the bubble is a solid
-   card framed in the accent under the grid; the weeks have the rows of «Le prossime settimane» (coming-*), without the links. */
-.plan-key-list { list-style: none; margin: 16px 16px 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; }
-.plan-key-row { display: flex; gap: 8px; align-items: center; min-width: 0; }
-.plan-key-ico { position: relative; flex: none; width: 18px; height: 18px; display: grid; place-items: center; color: #fff; }
-.plan-key-ico .ico { width: 18px; height: 18px; }
-.plan-key-ico.is-test .ico { color: var(--corner-test, #ffd24a); }
-.plan-key-ico:has(> .agenda-month-sign) { margin-right: 4px; }
-.plan-key-ico .agenda-month-sign { position: absolute; top: -4px; right: -6px; }
-.plan-key-ico.is-theirs { opacity: .45; }
-.plan-key-box { width: 16px; height: 16px; border-radius: 4px; border: 1.5px dashed var(--mut); }
-.plan-key-name { font-size: 13px; line-height: 1.3; color: var(--mut); overflow-wrap: anywhere; }
-.plan-proposal-month .agenda-month { position: relative; }
-.plan-proposal-month [data-proposal-day] { cursor: pointer; }
-.plan-proposal-month [data-proposal-day].is-asked > span { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 10px; }
-.plan-day-tips { list-style: none; margin: 0; padding: 0; }
-.plan-day-tip { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; padding: 16px; border-radius: 16px;
-  background: var(--solid); border: 1px solid var(--accent); box-shadow: var(--shadow-card); }
-.plan-day-tip[hidden] { display: none; }
-.plan-day-tip-when { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--mut); }
-.plan-day-tip-name { font-size: 16px; color: var(--ink); }
-.plan-day-tip-how { font-size: 13px; line-height: 1.45; color: var(--mut); }
 
-/* THE PROPOSAL'S TWO CAROUSELS (12/12, Luca: «Il calendario mensile e settimana spiegata un solo blocco per ognuno, scorribile
-   come carosello, reso ben comprensibile», and «I vari allenamenti devono stare in tessere ben visibili che li suddivide»; the
-   mock approved the same evening). One card each, a track that snaps a slide at a time, the name between the arrows and the
-   dots below; the arrows, the head and the dots follow the slide in view (carousel.js). Without script the head goes
-   and each slide says its own name. In the weeks every session is a tile with the face, the frame and the short shadow of a
-   tile: the written exception to «a tile inside a card has a thread», like the blocks of «Ultima sessione». */
+/* A CAROUSEL IN A CARD (12/12, born with a plan's proposal; since 28/12 only the muscles' sheet has one): a track that snaps a
+   slide at a time, the name between the arrows and the dots below, which follow the slide in view (carousel.js). Without
+   script the head goes and each slide says its own name. */
 .plan-carousel { padding-left: 0; padding-right: 0; }
 .plan-carousel-head { display: flex; align-items: center; gap: 8px; padding: 0 8px; }
 .plan-carousel-title { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; text-align: center; }
@@ -23344,12 +23089,6 @@ html.is-typing .actions-bar { visibility: hidden; }
   .plan-carousel-head,
   .plan-carousel-dots { display: none; }
 }
-.plan-weeks-carousel .coming-week-days { margin: 0; padding: 0; }
-.plan-weeks-carousel .coming-day-open { padding: 8px 0; min-height: 56px; }
-.plan-weeks-carousel .coming-day-ring { border-style: solid; }
-.plan-weeks-carousel .coming-day-name { font-size: 16px; }
-.plan-week-amount { flex: none; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
-.plan-week-how { margin: 0 0 0 -4px; padding: 0 0 16px 56px; font-size: 13px; line-height: 1.45; color: var(--mut); }
 
 /* «Follower» (13/12): follow with follow-back. The rows are the house rows; the face is a round initial, the command at the
    right has a floor so the names line up, and «Nuovo» under a follower who came since the last visit is in the accent. */
@@ -24160,63 +23899,23 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .goals-year label { margin: 0; overflow: hidden; font-size: 15px; letter-spacing: 0; text-overflow: ellipsis;
   text-transform: none; white-space: nowrap; color: var(--ink); }
 
-/* ---------- A PLAN'S PROPOSAL (16/12; lighter since 23/12) ----------
-   Luca, 23/12: «Troppo carica e disordinata questa schermata, le cose principali sono le schede che ora sono in basso». The
-   cards come first, a row each in one card: the muscles they work (or the discipline), the name, the day; a tap opens the
-   narrow rows of the saved card in place (16/12: «Le schede devono essere mostrate così!»), with no frame of their own. */
-.plan-proposal-ask { margin: 16px 0 0; font-size: 17px; line-height: 1.4; color: var(--ink); }
+/* ---------- A PLAN'S PROPOSAL (28/12: «Ecco la tua settimana», the rest of it is under .onboarding) ----------
+   What the plan took from the athlete's words, a tick each; the days next to other workouts, folded; and the muscles of a gym
+   card beside its name, in «Usa le mie schede». */
 .plan-understood-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
 .plan-understood-list li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; align-items: start; font-size: 15px; line-height: 20px; }
 .plan-understood-tick { display: grid; place-items: center; height: 20px; color: var(--accent-text); }
 .plan-understood-tick .ico { width: 16px; height: 16px; }
-.plan-cards-preview { margin: 32px 0 24px; }
-.plan-cards-preview-h { margin: 0 0 8px; color: var(--accent); font-size: 14px; line-height: 1.4; text-transform: uppercase;
-  letter-spacing: .12em; }
-.plan-cards-list { padding-block: 4px; }
-.plan-cards-list + .plan-cards-list { margin-top: 16px; }
-.plan-cards-list > details + details { border-top: 1px solid var(--line-soft); }
-.plan-card-preview-top,
-.plan-redo-top { display: grid; grid-template-columns: 56px minmax(0, 1fr) 16px; gap: 16px; align-items: center; min-height: 56px;
-  list-style: none; cursor: pointer; }
-.plan-card-preview-top:has(> .is-muscles) { min-height: 80px; }
-.plan-card-preview-top::-webkit-details-marker,
-.plan-redo-top::-webkit-details-marker,
-.plan-week-fold > summary::-webkit-details-marker,
 .plan-proposal-alike > summary::-webkit-details-marker { display: none; }
-.plan-card-preview-top::after,
-.plan-redo-top::after,
-.plan-week-fold > summary::after,
 .plan-proposal-alike > summary::after { content: ""; flex: none; justify-self: center; width: 8px; height: 8px; border-right: 2px solid var(--ink-2);
   border-bottom: 2px solid var(--ink-2); transform: rotate(45deg) translate(-2px, -2px); transition: transform .16s ease; }
-.plan-card-preview[open] > .plan-card-preview-top::after,
-.plan-redo[open] > .plan-redo-top::after,
-.plan-week-fold[open] > summary::after,
 .plan-proposal-alike[open] > summary::after { transform: rotate(225deg) translate(-1px, -1px); }
-.plan-week-fold > summary { list-style: none; cursor: pointer; }
-.plan-proposal-alike.is-fold { padding-block: 0; }
-.plan-proposal-alike.is-fold[open] { padding-bottom: 16px; }
 .plan-proposal-alike > summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; margin: 0; list-style: none; cursor: pointer; }
-.plan-week-fold > summary::after { margin-right: 4px; }
 .plan-card-preview-ico { display: grid; place-items: center; width: 40px; height: 40px; justify-self: center; border: 1px solid var(--frame);
   border-radius: 50%; }
 .plan-card-preview-ico .ico { display: block; width: 20px; height: 20px; }
 .plan-card-preview-ico.is-muscles { display: flex; justify-content: center; gap: 4px; width: 56px; height: 60px; border: 0; border-radius: 0; }
 .plan-card-preview-ico.is-muscles svg { display: block; width: auto; height: 60px; }
-.plan-card-preview-copy { display: grid; gap: 4px; min-width: 0; }
-/* The whole name, on two lines when it is long: it is how the athlete tells a card of theirs from the others. */
-.plan-card-preview-title { font-size: 18px; line-height: 1.2; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
-.plan-card-preview-when { overflow: hidden; font-size: 13px; line-height: 1.3; color: var(--mut); text-overflow: ellipsis; white-space: nowrap; }
-.plan-card-preview .gym-card-list.is-glance,
-.plan-card-preview .plan-card-preview-blocks.is-glance { margin-bottom: 16px; padding: 0; border: 0; border-top: 1px solid var(--line-soft);
-  border-radius: 0; background: none; }
-/* A preview row does not open: there is nothing more to read in it. */
-.plan-card-preview-blocks > details > summary { pointer-events: none; }
-/* «Rifai solo le schede palestra» under the gym cards (18/12): folded, then the words and the command. */
-.plan-redo-top { font-size: 15px; color: var(--accent-text); }
-.plan-redo-top .ai-mark { justify-self: center; }
-.plan-redo form { display: grid; gap: 8px; margin: 0 0 16px; }
-.plan-redo label { margin: 0; }
-.plan-redo-go { width: 100%; }
 
 /* ---------- THE CONDITION AND «BRUCIATE OGGI» WITHOUT A BOX (20/12) ----------
    Luca, on the two cards at the top of the Home: «Rimuovi l'effetto neon di sfondo di questi due campi», then «Rimuovi box di

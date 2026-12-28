@@ -74,7 +74,7 @@ public class PlanProposalController {
      * before the plan is counted, because its week says the cards and the days (23/12); a job starts only after it, once the
      * plan can be created.
      */
-    @GetMapping(PROPOSAL)
+    @GetMapping("/piani/proposta")
     public String proposal(HttpSession session, Locale locale, Model model, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         Pending plan = pendings.of(session, userId).orElse(null);
@@ -155,7 +155,7 @@ public class PlanProposalController {
      * @param before how many notebooks the page has already (18/12)
      * @param others how many of the page's notebooks are of the other sports
      */
-    @GetMapping(PROPOSAL + "/schede")
+    @GetMapping("/piani/proposta/schede")
     public String cards(@RequestParam(name = "fine", required = false) String last,
             @RequestParam(name = "pronte", required = false) Integer before,
             @RequestParam(name = "altre", required = false) Integer others,
@@ -189,7 +189,7 @@ public class PlanProposalController {
      * asked before, and the week is made again. A change that is not understood, or that no plan can take, leaves the week as
      * it is and gives the words back.
      */
-    @PostMapping(PROPOSAL + "/cambia")
+    @PostMapping("/piani/proposta/cambia")
     public String change(@RequestParam(required = false) String parole, HttpSession session, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         Pending plan = pendings.of(session, userId).orElse(null);
@@ -244,7 +244,7 @@ public class PlanProposalController {
      * «Mettile lo stesso», «Saltale» and «Non metterle» (30/11, Luca: «più che un vietare metterei un alert»): the same request
      * with the sessions on the days that already have other workouts, or not. Anything but a {@link BesideChoice} is a 404.
      */
-    @PostMapping(PROPOSAL + "/accanto")
+    @PostMapping("/piani/proposta/accanto")
     public String beside(@RequestParam("si") String yes, HttpSession session, RedirectAttributes redirect) {
         BesideChoice choice = BesideChoice.of(yes).orElseThrow(() -> new NotFoundException("scelta"));
         UUID userId = currentUser.get().id();

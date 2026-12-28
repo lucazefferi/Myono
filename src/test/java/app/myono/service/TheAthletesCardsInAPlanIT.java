@@ -113,8 +113,8 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
                     .isEqualTo(jdbc.queryForList("SELECT sport_type FROM planned_sessions WHERE macro_cycle_id = ? AND planned_on = ? "
                             + "ORDER BY sport_type", String.class, confirmed.planId(), day.on()));
         }
-        assertThat(proposal.week().sessions()).filteredOn(one -> one.sport() == SportType.RUNNING).as("una corsa si apre sui suoi blocchi")
-                .isNotEmpty().allSatisfy(one -> assertThat(one.blocks()).isNotEmpty())
+        assertThat(proposal.week().sessions()).filteredOn(one -> one.sport() == SportType.RUNNING).as("una corsa si apre: sui suoi blocchi, o su come si fa")
+                .isNotEmpty().allSatisfy(one -> assertThat(one.opens()).isTrue())
                 .allSatisfy(one -> assertThat(one.amount()).isNotNull());
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
     }

@@ -29,9 +29,10 @@ class WhatGoesInTheSessionIsSerializableTest {
     @ValueSource(strings = {
         "app.myono.controller.HealthSyncController$Ticket",
         "app.myono.controller.TrainingPlanController$BuilderProposal",
-        // La proposta di un piano in attesa del sì (30/11): lo diceva, e la richiesta e il mix dentro non lo erano.
-        "app.myono.controller.PlanBookController$PendingPlan",
-        "app.myono.controller.PlanBookController$PlanDraft"})
+        // La proposta di un piano in attesa del sì (30/11): lo diceva, e la richiesta e il mix dentro non lo erano. Con le
+        // risposte di «Nuovo piano» (28/12), che stanno in sessione anche da sole.
+        "app.myono.controller.PendingPlans$Pending",
+        "app.myono.dto.PlanAnswers"})
     void everythingInsideIsSerializable(String name) throws Exception {
         List<String> notSerializable = new ArrayList<>();
         walk(Class.forName(name), new HashSet<>(), notSerializable);

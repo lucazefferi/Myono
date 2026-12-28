@@ -34,12 +34,12 @@ import app.myono.service.SchedulePlanService.Entry;
  *
  * <p><b>Funziona senza script.</b> La settimana che si sta componendo viaggia nel modulo (un campo nascosto per scheda,
  * {@code MONDAY:id}) e dopo ogni comando - «Aggiungi», «togli», un rifiuto - torna nel flash ({@link Draft}), con ogni
- * campo tagliato alla sua misura: il PRG di «Nuovo piano». Lo script apre il foglio e aggiorna la riga «Dal … al …»,
+ * campo tagliato alla sua misura: il giro dopo un invio di «Nuovo piano». Lo script apre il foglio e aggiorna la riga «Dal … al …»,
  * e basta.
  *
  * <p>Ogni id che arriva dalla pagina - una scheda, una gara - vale solo se e' dell'atleta: lo decide il servizio, che
  * li cerca con l'atleta dentro. «Metti in calendario» conta nel secchio di {@code /events}, come ogni piano nuovo
- * ({@code PlanBookController.save}).
+ * ({@code NewPlanController.on}).
  */
 @Controller
 public class SchedulePlanController {

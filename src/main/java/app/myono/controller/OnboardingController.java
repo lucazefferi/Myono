@@ -228,7 +228,7 @@ public class OnboardingController {
                 model.addAttribute("sexes", List.of(Sex.FEMALE, Sex.MALE));
             }
             case SPORTS -> {
-                GoalsForm form = (GoalsForm) model.getAttribute("goalsForm");
+                GoalsForm form = Objects.requireNonNull((GoalsForm) model.getAttribute("goalsForm"));
                 model.addAttribute("tileOrder", tileOrder(form));
                 model.addAttribute("levels", Experience.AT_THE_DOOR);
                 if (!model.containsAttribute("level")) {

@@ -122,7 +122,9 @@
                     </div>
                 </dialog>
 
-                <button class="btn btn-primary btn-block onboarding-go" type="submit" th:text="#{plan.days.go}">Write my plan</button>
+                <button class="btn btn-primary btn-block onboarding-go" type="submit"><span class="ai-mark" aria-hidden="true"><span
+                        th:replace="~{fragments/icons :: icon('ai')}"></span></span><span
+                        th:text="#{plan.days.go}">Write my plan</span></button>
             </form>
             <!--/* The page of the wait, at once: the same one the proposal shows until the plan is ready. */-->
             <div id="plan-days-wait" hidden th:with="planWait=true"><th:block

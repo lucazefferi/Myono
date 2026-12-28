@@ -213,28 +213,11 @@ public class PlanBookService {
                     baselineKm, pace, fromNextWeek, daysOff, choice, mix, gym, wishes, besideOthers, hardBesideOk, null);
         }
 
-        /**
-         * La stessa richiesta con le sedute nei giorni occupati o no (30/11, «Mettile lo stesso» e «Saltale» sotto la
-         * proposta): tutto il resto com'era. Accanto, due dure nello stesso giorno si mettono dove serve, e la proposta le
-         * chiede ({@link BesideChoice#ON}).
-         */
-        public Request besideOthers(boolean beside) {
-            return beside(beside ? BesideChoice.ON : BesideChoice.OFF);
-        }
-
         /** La stessa richiesta con questa scelta per i giorni con altri allenamenti; tutto il resto com'era. */
         public Request beside(BesideChoice beside) {
             return new Request(purposes, title, discipline, sportName, weeks, until, eventId, raceName, raceOn, goal,
                     daysPerWeek, baselineKm, pace, fromNextWeek, daysOff, choice, mix, gym, wishes, beside.beside(),
                     beside.hardOk(), review);
-        }
-
-        /** The same request with these answers for Myono's gym cards (18/12, «Rifai solo le schede palestra»); the rest as it was. */
-        public Request withGymAsked(app.myono.dto.GymBrief asked) {
-            Gym kept = gym == null ? Gym.NONE : gym;
-            return new Request(purposes, title, discipline, sportName, weeks, until, eventId, raceName, raceOn, goal,
-                    daysPerWeek, baselineKm, pace, fromNextWeek, daysOff, choice, mix, new Gym(kept.cards(), kept.alike(), asked),
-                    wishes, besideOthers, hardBesideOk, review);
         }
 
         /** Senza «Mettile lo stesso» (30/11): i giorni con altri allenamenti restano fuori, come fino ad allora. */

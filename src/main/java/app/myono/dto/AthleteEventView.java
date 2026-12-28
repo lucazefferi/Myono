@@ -110,6 +110,11 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
         return DAY.withLocale(locale).format(eventOn).replace(".", "").toUpperCase(locale);
     }
 
+    /** The day inside a sentence: «domenica 28 marzo» (the race a plan runs up to, 28/12). */
+    public String dayInWords(Locale locale) {
+        return DateTimeFormatter.ofPattern("EEEE d MMMM", locale).format(eventOn);
+    }
+
     /**
      * Il giorno del mese, «12»: il numero grande della casella a sinistra della riga (mock 01).
      *
