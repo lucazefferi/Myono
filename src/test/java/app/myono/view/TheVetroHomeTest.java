@@ -378,6 +378,31 @@ class TheVetroHomeTest {
         assertThat(pages.render(VETRO)).contains("has-no-figure").doesNotContain("recovery-figures");
     }
 
+    /** Davide, 28/12, over a gym done at 17:35 that was in no programme: «Perché dice oggi riposo?». */
+    @Test
+    @DisplayName("un allenamento fatto oggi non è un riposo: la carta dice lo sport e i minuti, e lo apre; uno di ieri non conta")
+    void aWorkoutOfTodayIsNotRest() throws Exception {
+        java.util.UUID session = java.util.UUID.randomUUID();
+        var noon = BodyPages.NOW.today().atTime(12, 0).atZone(BodyPages.NOW.zone());
+        when(pages.dashboard.summaryFor(BodyPages.ATHLETE)).thenReturn(summaryWith(gym(noon.toInstant(), session)));
+        assertThat(TemplatePages.element(pages.render(VETRO), "class=\"vetro-today\"")).doesNotContain("Riposo")
+                .contains("href=\"/sessions/" + session + "\"").contains("oggi · Fatta").contains("<b>Palestra</b>")
+                .contains("<small>55 min</small>");
+
+        when(pages.dashboard.summaryFor(BodyPages.ATHLETE)).thenReturn(summaryWith(gym(noon.minusDays(1).toInstant(), session)));
+        assertThat(TemplatePages.element(pages.render(VETRO), "class=\"vetro-today\"")).contains("Riposo");
+    }
+
+    private static app.myono.dto.DashboardSummary summaryWith(app.myono.dto.ActivitySummary workout) {
+        return new app.myono.dto.DashboardSummary(0, null, List.of(), List.of(workout), List.of(),
+                app.myono.dto.DashboardSummary.PlannedWeek.none(), app.myono.dto.ConditionToday.none());
+    }
+
+    private static app.myono.dto.ActivitySummary gym(java.time.Instant at, java.util.UUID session) {
+        return new app.myono.dto.ActivitySummary(java.util.UUID.randomUUID(), at, "STRENGTH", "Parte alta", 3300, null, null, null,
+                null, null, null, null, null, "IN_APP", session, null, null, null);
+    }
+
     /** «Chiedi a myono sopra al box myono dice» (Luca, 23/12), whatever the box holds: a comment, a wait, nothing before the check-up. */
     @Test
     @DisplayName("la riga per chiedere è una sola: in Vetro sopra a quello che dice Myono, in Bento sotto")

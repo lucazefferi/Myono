@@ -800,6 +800,9 @@ informativo senza vendor lock-in.
   > **[v4.816] (2026-12-17)** **Finché il check-up di oggi non è fatto, «Oggi» in Bento apre con lui**: «Check-up» con la foto
   > dei fogli e un «+1» o «+2» per le attività in programma oggi, e toccandolo si apre il foglio; fatto, torna la prima attività
   > del giorno, e sotto resta «Check-up fatto alle HH:MM» (`docs/DECISIONI.md`, 2026-12-17 (5)).
+  > **[v4.920] (2026-12-28)** **Un allenamento fatto oggi non è un riposo**: senza niente in programma, «Oggi» dice lo sport, «Fatta» e
+  > i minuti, e apre quell'allenamento; «Riposo» resta quando non c'è niente né in programma né di fatto.
+  >
   > **[v4.818] (2026-12-18)** **Una gara segnata oggi è «Oggi»**, con la bandierina e «Gara corsa», e non «Riposo»; nella settimana,
   > in un giorno senza sedute, la sagoma della gara sta nel cerchio al posto del numero, in rosso (`docs/DECISIONI.md`, 2026-12-18 (2)).
   > **[v4.819] (2026-12-18)** **Sotto le palestre della proposta del piano «Rifai solo le schede palestra»**, con una casella per dire

@@ -235,6 +235,34 @@ class TodayCarouselTest {
                 .contains("<span class=\"today-slide-name\">Gara corsa</span>");
     }
 
+    /** Davide, 28/12, with the gym of 17:35 first in «Attività recenti» and nothing in the programme: «Perché dice oggi riposo?». */
+    @Test
+    @DisplayName("un allenamento fatto oggi senza niente in programma prende il posto del riposo, e apre quell'allenamento")
+    void aWorkoutDoneIsNotRest() {
+        app.myono.dto.ActivitySummary gym = workout("STRENGTH", UUID.randomUUID());
+        app.myono.dto.ActivitySummary walk = workout("WALKING", null);
+        DayPlan nothing = new DayPlan(TODAY, List.of(session(SportType.RUNNING, TODAY, null, PlannedStatus.SKIPPED)));
+        List<DayPlan.Slide> slides = DayPlan.slides(List.of(nothing), TODAY, List.of(), List.of(gym, walk));
+
+        assertThat(slides).extracting(DayPlan.Slide::workout).containsExactly(gym, walk);
+        assertThat(slides).noneMatch(DayPlan.Slide::isRest);
+        assertThat(DayPlan.sessionsToday(slides, TODAY)).as("già fatti: niente «+N» accanto al check-up").isZero();
+        assertThat(carousel(slides)).doesNotContain("Riposo")
+                .contains("<a class=\"today-slide is-done\" href=\"/sessions/" + gym.inAppSessionId() + "\" data-photo=\"gym\"")
+                .contains("<a class=\"today-slide is-done\" href=\"/activities/" + walk.id() + "\" data-photo=\"walk\"")
+                .contains("oggi · Fatta").contains("<span class=\"today-slide-name\">Palestra</span>");
+
+        PlannedSessionView evening = session(SportType.RUNNING, TODAY, null, PlannedStatus.PLANNED);
+        assertThat(DayPlan.slides(List.of(new DayPlan(TODAY, List.of(evening))), TODAY, List.of(), List.of(gym)))
+                .as("con una seduta in programma la carta è lei").extracting(DayPlan.Slide::session).containsExactly(evening);
+    }
+
+    private static app.myono.dto.ActivitySummary workout(String sport, UUID doneHere) {
+        return new app.myono.dto.ActivitySummary(UUID.randomUUID(), java.time.Instant.parse("2026-12-06T16:35:00Z"), sport, null,
+                3300, null, null, null, null, null, null, null, null, doneHere == null ? "HEALTHKIT" : "IN_APP", doneHere, null,
+                null, null);
+    }
+
     private static String bentoToday(Map<String, Object> model) {
         return TemplatePages.element(TemplatePages.view("fragments/readiness-hero :: hero", model), "class=\"readiness-today");
     }

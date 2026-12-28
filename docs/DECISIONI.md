@@ -1248,6 +1248,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-15 (15) — Il battito in dodici colonne da due ore al posto dell'HRV, il sonno a gradini, «Oggi» e il check-up dentro la carta della condizione, e la fiamma che si accende solo sul bordo
 - 2026-12-16 (4) — Il sonno con le fasi superava il tetto di 4 KiB dei passi: ogni sincronizzazione si fermava lì; il sonno e il battito hanno un tetto loro
 - 2026-12-17 (5) — In Bento «Oggi» apre con il check-up finché non è fatto, con «+N» per le attività del giorno
+- 2026-12-28 (19) — Un allenamento fatto oggi non è un «Riposo»
 - 2026-12-18 (2) — Una gara segnata oggi è «Oggi» e non «Riposo», e nella settimana la sua sagoma sta nel cerchio al posto del giorno
 - 2026-12-18 (8) — Nella Home «Allenamenti» viene prima di «Piano»: la riga dei cartigli la dice una lista sola
 - 2026-12-18 (9) — La cartolina può portare le sagome dei muscoli, fronte e retro o una sola, spostabili e ridimensionabili come le scritte
@@ -66544,3 +66545,20 @@ pagine di prima, perché la nostra politica del referrer li nasconde anche a noi
 il browser non dice nemmeno la chiave la freccia fa com'era.
 
 Prove: `mobile/tests/steps.test.mjs`, `mobile/tests/indietro.test.mjs`, `EveryPageHasAWayBackTest`.
+
+## 2026-12-28 (19) — Un allenamento fatto oggi non è un «Riposo»
+
+Davide, 28/12, con la palestra delle 17:35 in cima ad «Attività recenti» e «Oggi · Riposo» sulla Home: *«Perché dice oggi riposo?»*.
+
+**Com'era.** La carta «Oggi» leggeva solo le sedute in programma e, dal 18/12, le gare. Un allenamento fatto senza una seduta in
+calendario per quel giorno non lo vedeva, e il giorno restava un riposo anche dopo averlo finito.
+
+**Adesso.** Senza niente in programma, gli allenamenti di oggi prendono il posto del riposo, l'ultimo per primo: «Oggi · Fatta», lo sport
+e i minuti, e un tocco apre quell'allenamento. Vale nei due stili, da dove viene viene: fatto in Myono, dall'orologio, a mano.
+«Riposo» resta quando oggi non c'è niente in programma e niente di fatto.
+
+**Cosa non fa.** Con una seduta in programma la carta è lei, anche se quel giorno si è fatto altro: è quello che manca da fare. E un
+allenamento già fatto non conta nel «+N» accanto al check-up, che dice cosa viene dopo. Nessuna lettura in più: sono gli allenamenti
+che la Home ha già.
+
+Prove: `TodayCarouselTest.aWorkoutDoneIsNotRest`, `TheVetroHomeTest.aWorkoutOfTodayIsNotRest`.

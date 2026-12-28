@@ -623,7 +623,8 @@ public class DashboardController {
         model.addAttribute("programmeDay", queue.leadDay());
         model.addAttribute("nextDay", queue.nextDay());
         // Il carosello di «Oggi» (06/12): la gara di oggi (18/12), le sedute di oggi, o il riposo, e poi le prossime da fare, dai giorni già letti qui sopra.
-        List<app.myono.dto.DayPlan.Slide> todaySlides = app.myono.dto.DayPlan.slides(weekPlans, athlete.now().today(), marked);
+        List<app.myono.dto.DayPlan.Slide> todaySlides = app.myono.dto.DayPlan.slides(weekPlans, athlete.now().today(), marked,
+                workoutsOf(summary.recentActivities(), athlete.now().zone(), athlete.now().today()));
         model.addAttribute("todaySlides", todaySlides);
         // How many of them are today: the «+N» beside «Check-up» in Bento until it is done (17/12).
         model.addAttribute("todaySessions", app.myono.dto.DayPlan.sessionsToday(todaySlides, athlete.now().today()));
@@ -1089,15 +1090,20 @@ public class DashboardController {
      */
     public static List<app.myono.dto.PlannedSessionView> completedToday(List<app.myono.dto.PlannedSessionView> today,
             List<app.myono.dto.ActivitySummary> recent, java.time.ZoneId zone, java.time.LocalDate day) {
-        List<app.myono.dto.ActivitySummary> doneHere = recent == null ? List.of() : recent.stream()
-                .filter(activity -> app.myono.model.Activity.SOURCE_IN_APP.equals(activity.source())
-                        && activity.startTime() != null && activity.startTime().atZone(zone).toLocalDate().equals(day))
-                .toList();
+        List<app.myono.dto.ActivitySummary> doneHere = workoutsOf(recent, zone, day).stream()
+                .filter(activity -> app.myono.model.Activity.SOURCE_IN_APP.equals(activity.source())).toList();
         return today.stream()
                 .filter(app.myono.dto.PlannedSessionView::isDone)
                 .filter(session -> doneHere.stream().noneMatch(activity -> app.myono.model.SportType
                         .normalize(activity.sportType()).closes(session.sport())))
                 .toList();
+    }
+
+    /** The workouts of a day, among the ones the home has read already. */
+    private static List<app.myono.dto.ActivitySummary> workoutsOf(List<app.myono.dto.ActivitySummary> recent,
+            java.time.ZoneId zone, java.time.LocalDate day) {
+        return recent == null ? List.of() : recent.stream().filter(activity -> activity.startTime() != null
+                && activity.startTime().atZone(zone).toLocalDate().equals(day)).toList();
     }
 
     /** Gli esercizi di una scheda, zero se non ne ha (13/11, SpotBugs: la lista di una vista può arrivare nulla). */

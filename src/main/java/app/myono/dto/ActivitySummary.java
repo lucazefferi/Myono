@@ -136,6 +136,21 @@ public record ActivitySummary(
         return brand != null && phoneProvider.equalsIgnoreCase(source) ? "source.brand." + brand : own;
     }
 
+    /** The page of this workout: the sets of a session done here, the telemetry of an imported one (Luca, 25/09). */
+    public String detailsHref() {
+        return inAppSessionId != null ? "/sessions/" + inAppSessionId : "/activities/" + id;
+    }
+
+    /** The sign of its sport. */
+    public String iconName() {
+        return app.myono.model.SportType.iconFor(sportType);
+    }
+
+    /** The name the athlete wrote for a sport the app does not have, or null: then the pages say the sport. */
+    public String writtenName() {
+        return ownName == null || ownName.isBlank() ? null : ownName.strip();
+    }
+
     /**
      * Which heart-rate zone the average sat in, 1 to 5, or null when it cannot be said.
      *
