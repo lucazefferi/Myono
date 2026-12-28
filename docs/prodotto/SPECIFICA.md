@@ -3415,6 +3415,9 @@ informativo senza vendor lock-in.
   > **[v4.914] (2026-12-28)** **Un lato alla volta, la riga resta intera**: con «Braccio singolo» o «Gamba singola» il recupero c'è
   > come in ogni serie, e la spunta è una sola, tagliata a 45 gradi in due metà. Ogni tocco ne riempie una; con due la serie è
   > fatta, il terzo la svuota. Dopo la prima metà il recupero dice «poi l'altro braccio». `docs/DECISIONI.md`, 2026-12-28 (12).
+  > **[v4.915] (2026-12-28)** **«Riepilogo del coach» sulla carta di «Myono dice»**: a seduta finita la carta del commento, con
+  > «Quanto hai spinto?» finché non lo si dice, è scura con il bordo dall'accento al dettaglio, in Vetro e in Bento.
+  > `docs/DECISIONI.md`, 2026-12-28 (13).
 - **[v3.12] (2026-09-23) Il menu laterale ha in testata la foto del profilo e il nome** (solo il
   primo, al posto di «MENU»), con l'iniziale quando la foto non c'è; la foto si carica solo quando
   il menu si apre. Le voci di primo livello hanno la loro icona, bianca o nera secondo il tema.

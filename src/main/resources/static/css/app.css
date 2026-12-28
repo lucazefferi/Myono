@@ -22904,7 +22904,8 @@ details.plan-create-exercise-card[data-block-kind][open] {
    (border-box sotto la faccia in padding-box): una sfumatura sola, senza giunture. Fuori, un alone contenuto («un po' meno glow
    attorno al box»), nei due colori dei due angoli. */
 :root[data-style="galassia"] .ai-feedback-box,
-:root[data-style="bento"] .ai-feedback-box {
+:root[data-style="bento"] .ai-feedback-box,
+:root[data-style="bento"] .session-comment-card {
   border: 1.5px solid transparent;
   background:
     radial-gradient(120% 70% at 12% 0%, rgb(255 255 255 / .08), transparent 55%) padding-box,
@@ -22917,12 +22918,16 @@ details.plan-create-exercise-card[data-block-kind][open] {
   /* L'alone del Feed sotto, come la carta della condizione (Luca, 15/12): il neon dei due angoli non c'è più, il bordo sfumato resta. */
   box-shadow: var(--neon-under), inset 0 1px 0 rgb(255 255 255 / .16);
 }
+/* Il riepilogo del coach di una seduta finita ha la faccia di «Myono dice» (28/12, Davide: «Scheda nera con bordo colorato»), non
+   l'alone, che è della Home (Luca, 15/12). */
+:root[data-style="bento"] .session-comment-card { box-shadow: inset 0 1px 0 rgb(255 255 255 / .16); }
 :root[data-style="galassia"] .ai-feedback-box .advice-more > summary,
 :root[data-style="galassia"] .ai-feedback-box .advice-more > summary:hover,
 :root[data-style="galassia"] .ai-feedback-box a,
 :root[data-style="bento"] .ai-feedback-box .advice-more > summary,
 :root[data-style="bento"] .ai-feedback-box .advice-more > summary:hover,
-:root[data-style="bento"] .ai-feedback-box a { color: #fff; }
+:root[data-style="bento"] .ai-feedback-box a,
+:root[data-style="bento"] .session-comment-card .advice-more > summary { color: #fff; }
 :root[data-style="galassia"] .ai-feedback-box .box-advice-when,
 :root[data-style="bento"] .ai-feedback-box .box-advice-when { color: rgb(255 255 255 / .62); }
 /* Aperto il consiglio, in Bento la riga per rispondere entra nel riquadro pieno; qui il riquadro resta intero, con il suo bordo, e
@@ -23640,7 +23645,7 @@ html.is-typing .actions-bar { visibility: hidden; }
   .ai-summary.advice-fold .ai-feedback-body > :first-child { margin-top: 0; }
 }
 .ai-summary .ai-feedback-foot { margin-top: 8px; }
-.session-comment-card .ai-summary-box { padding: 0; border: 0; background: none; box-shadow: none; }
+.session-comment-card .ai-summary-box { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
 .session-comment-card .ai-summary .ai-feedback-body { padding: 0; border: 0; background: none; box-shadow: none; font-size: 15px; line-height: 1.5; }
 .session-comment-card .ai-summary .ai-feedback-foot { margin-top: 4px; padding: 0; }
 .session-comment-card .ai-summary .advice-more > summary { min-height: 44px; }
@@ -25648,21 +25653,15 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
 .vetro-tiles .sleep-steps line { stroke: #8b6cff; stroke-width: 1.8; }
 .vetro-tiles .heart-bars line.is-now { stroke: #ff4d5e; }
 
-/* The line to ask, and under it what Myono says (Luca, 23/12): a dark card whose edge runs from the accent to the detail. */
+/* The line to ask, and under it what Myono says (Luca, 23/12), on the dark card with the lit edge (below, with the box of the
+   meal). */
 :root[data-style="galassia"] #sezione-oggi .box-chat-ask { padding: 0 8px 0 0; border-radius: 28px; }
 :root[data-style="galassia"] #sezione-oggi .box-chat-ask-input { min-height: 52px; padding-left: 16px; border: 0; background: none; box-shadow: none; }
 /* Nothing written, nothing to send: only the microphone, as in the mock. */
 :root[data-style="galassia"] #sezione-oggi .box-chat-ask:has(.box-chat-ask-input:placeholder-shown) .box-chat-ask-send { display: none; }
 :root[data-style="galassia"] #sezione-oggi .box-chat-ask > .field-error-live { padding: 0 8px 16px 16px; }
 :root[data-style="galassia"] #comment-load { margin-top: 16px; }
-:root[data-style="galassia"] #comment-load .ai-feedback {
-  margin: 0;
-  padding: 16px;
-  border: 1.5px solid transparent;
-  border-radius: 28px;
-  background: var(--dark-box) padding-box, var(--dark-box-lit) border-box;
-  box-shadow: 0 0 22px -8px color-mix(in srgb, var(--accent) 50%, transparent);
-}
+:root[data-style="galassia"] #comment-load .ai-feedback { margin: 0; padding: 16px; }
 :root[data-style="galassia"] #comment-load .set-label { margin: 0 0 8px; color: var(--accent-2-text); }
 :root[data-style="galassia"] #comment-load .ai-feedback-box,
 :root[data-style="galassia"] #comment-load.is-advice-open .ai-feedback-box { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
@@ -25868,6 +25867,12 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
   --line-soft: inherit;
   --field: inherit;
   padding: 8px;
+}
+/* THE DARK CARD WITH THE LIT EDGE, where Myono speaks: «Myono dice» (23/12), the box of the meal (24/12) and the coach's summary
+   of a finished workout (28/12, Davide: «Scheda nera con bordo colorato»). One rule: three copies would drift. */
+:root[data-style="galassia"] #comment-load .ai-feedback,
+:root[data-style="galassia"] .nutrition-actions > .meal-log,
+:root[data-style="galassia"] .session-comment-card {
   border: 1.5px solid transparent;
   border-radius: 28px;
   background: var(--dark-box) padding-box, var(--dark-box-lit) border-box;
