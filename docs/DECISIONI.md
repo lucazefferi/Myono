@@ -736,6 +736,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-27 (9) — «Il tuo 2026» ridisegnato: una foto per storia, la torta delle discipline, ogni storia da condividere, e la voce nel menu
 - 2026-12-28 (1) — «Il tuo 2026» parla a frasi, dice che sportivo sei, e si condivide con la propria foto
 - 2026-12-28 (2) — «Il tuo 2026» per tutti
+- 2026-12-28 (3) — Il marchio bianco in alto a destra su ogni storia del 2026
 
 ### Nutrizione, peso, check-up e salute
 
@@ -66169,3 +66170,10 @@ un dato. Le foto dietro le storie sono tutte di uomini; chi vuole mette la propr
 **Quanto costa.** Sulla Home la domanda «ne ha abbastanza?» si legge alla prima apertura e poi sta in memoria: la seconda non legge niente di più,
 e la Home con la carta torna sotto il suo tetto (`TheHomeCountsItsQueriesIT.theYearRecapCardAddsNothing`, con un'atleta qualunque). La pagina legge un anno
 di battito, due atleti alla volta.
+
+## 2026-12-28 (3) — Il marchio bianco in alto a destra su ogni storia del 2026
+
+Luca: *«Manca logo myono ovunque, mettilo in bianco in alto a dx»*. Sulle storie il marchio non c'era: stava solo nell'immagine di «Condividi»,
+a sinistra e nei colori dell'app. Chi fa uno screenshot, che è il gesto più facile, mandava in giro una schermata senza nome. Ora è bianco
+accanto alla X su ogni storia, e bianco in alto a destra anche nell'immagine, con «Il mio 2026» passato a sinistra. Bianco e non nei colori
+della tavolozza perché dietro c'è una foto, e può essere quella dell'atleta.

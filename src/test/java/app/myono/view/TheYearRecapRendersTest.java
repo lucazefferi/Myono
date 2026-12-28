@@ -315,6 +315,18 @@ class TheYearRecapRendersTest {
         assertThat(gym.substring(gym.indexOf("Quadricipiti"))).startsWith("Quadricipiti il gruppo più allenato").doesNotContain("volume").doesNotContain("esercizio");
     }
 
+    /** 28/12, Luca: «Manca logo myono ovunque, mettilo in bianco in alto a dx». */
+    @Test
+    @DisplayName("ogni storia ha il marchio in alto, bianco")
+    void everyStoryHasTheLogo() throws java.io.IOException {
+        String page = page(full(), Locale.ITALIAN);
+        for (String name : full().stories()) {
+            assertThat(story(page, name)).as(name).containsOnlyOnce("class=\"logo-mark\"");
+        }
+        assertThat(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/static/css/year-recap.css")))
+                .contains(".yr-place > .logo-mark::before { background: #fff; }");
+    }
+
     /** 28/12, Luca: «col colore della palette come quella nella carta in home, anziché gradiente giallo rosso». */
     @Test
     @DisplayName("i muscoli hanno i colori della tavolozza, come nella carta della Home")

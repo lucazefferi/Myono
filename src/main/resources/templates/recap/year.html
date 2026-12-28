@@ -52,6 +52,7 @@
         <p class="yr-place">
             <span class="yr-brand" th:text="#{yearRecap.title(${year})}">Your 2026</span>
             <span th:text="#{yearRecap.place(${at.count}, ${at.size})}">1 of 7</span>
+            <th:block th:replace="~{fragments/brand :: mark}"></th:block>
         </p>
 
         <div class="yr-body is-low" th:if="${name == 'intro'}">
