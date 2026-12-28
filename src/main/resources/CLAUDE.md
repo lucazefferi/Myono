@@ -108,15 +108,15 @@ importati)»*, poi *«prendi una regola anche per grafici futuri»*). Un grafico
   blocchi con il dito, e il fumetto da `fragments/chart-touch :: bubble`; l'allenamento (Chart.js) con il dito di lato e il valore
   sopra al punto (DECISIONI 2026-11-22 (9)). Un grafico nuovo nasce con tutto questo.
 
-**Una barra di avanzamento è un'onda fin dove è carica** (01/12, Luca: *«le barre falle così»*, *«7 e 7»*): la scatola che si
-riempie è `.macro-fill` o `.ai-left-fill` con la classe `fill-N`, e dice il suo colore in `--bar`, mai in `background`; l'onda e
-la pista le disegna la regola «LE BARRE A ONDA» in `app.css` (`TheBarsAreWavesTest`). Una barra nuova usa quelle scatole, non
-una sua. Piena è dritta. Gli anelli no. **La barra delle calorie effettive no: dal 24/12 è a lineette** (Luca: *«una serie di
-lineette verticali inclinate»*), una maschera sulla stessa scatola (`--ticks`, `TheCalorieBarIsTicksTest`); è l'unica, e una barra nuova
-resta un'onda. **Nel box del cibo «deficit» e «surplus» sono del quadrante** (28/12, `CalorieDial`: mangiato contro bruciato, solo con un
-dispositivo che somma la giornata): la distanza dall'obiettivo, accanto a lui, si dice «Ne restano». **E all'ingresso l'onda si scopre, ferma, fino al suo punto** (02/12, Luca: *«deve essere
-come una barra unica già curvata che si riempie gradualmente»*): `wave-fill` sul `::before`, mai uno `scaleX` sulla scatola, che stira le
-gobbe; e la pista (`wave-rail` sull'`::after`) parte dalla punta, con la fine ferma (`TheBarsAreWavesTest`).
+**Una barra di avanzamento è a tacche inclinate, accese fin dove è carica** (le calorie dal 24/12, tutte dal 28/12, Davide: *«Togli
+tutte le barre ondulate dall'app, queste falle a tacche come calorie»*): la pista è `.macro-track`, `.week-cycle-bar`, `.ai-left-track`
+o `.nutrition-progress-track`, la scatola che si riempie è `.macro-fill` o `.ai-left-fill` con la classe `fill-N`, e le tacche le
+disegna una regola sola, «THE PROGRESS BARS ARE TICKS» in `app.css` (`TheProgressBarsAreTicksTest`). Una barra nuova usa quelle scatole,
+non una sua. Vanno dal colore di dettaglio all'accento, misurati sulla pista intera; chi avvisa (la riserva del coach che finisce) dice
+i suoi due colori in `--bar-from` e `--bar-to`, mai in `background`. Gli anelli no. **All'ingresso le tacche si scoprono, ferme**
+(`ticks-fill`, un ritaglio): mai uno `scaleX`, che le stira. **Nel box del cibo «deficit» e «surplus» sono del quadrante** (28/12,
+`CalorieDial`: mangiato contro bruciato, solo con un dispositivo che somma la giornata): la distanza dall'obiettivo, accanto a lui, si
+dice «Ne restano».
 
 **Una foto sfumata in una carta e' piena dal 60% della larghezza della carta** (Luca, 03/11: *«tutte le immagini sfumate nelle
 card dell'applicazione devono avere le sfumature che ricadono nello stesso punto orizzontalmente e, dove possibile, anche

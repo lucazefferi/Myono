@@ -576,7 +576,7 @@ un 503 dopo una scrittura lo sa. Il banco è `docs/lavoro/mock-mobile/rifiuti/ba
 il posto di sé stesso, e quello che cambia arriva fuori banda (`hx-swap-oob`, la barra di `proposal-wait :: progress`). La
 schermata intera tornava ogni due secondi e le sue animazioni ripartivano da capo: le frasi da tre secondi dicevano sempre la
 prima (*«Dice solo "leggo il tuo profilo"»*). Una barra che cresce fra due risposte ha l'id anche sulla scatola che si riempie,
-così htmx rimette la classe di prima e la larghezza scivola; e non parte da `fill-0`, che nelle barre a onda è la pista intera.
+così htmx rimette la classe di prima e la larghezza scivola; e non parte da `fill-0`: senza una tacca accesa sembra ferma.
 
 **Un passo che cambia non sposta la pagina** (05/12, Luca con un video: *«devono rimanere ferme, costanti le visualizzazioni
 delle schede, non deve spostarle a caso»*): il passo nuovo compare dove c'era il vecchio, senza `scrollIntoView` e senza fuoco

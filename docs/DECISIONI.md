@@ -744,6 +744,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (10) — Un esercizio della seduta si apre sempre in cima, subito sotto la carta «In esecuzione»
 - 2026-12-28 (12) — «Braccio singolo»: il recupero resta, e la spunta è una sola, tagliata in due
 - 2026-12-28 (13) — Il riepilogo del coach è la carta nera con il bordo colorato, come «Myono dice»
+- 2026-12-28 (14) — Le barre ondulate escono: ogni barra di avanzamento è a tacche, come le calorie
 
 ### Nutrizione, peso, check-up e salute
 
@@ -66451,3 +66452,20 @@ sopra i due colori non ci stava. Dentro resta «Quanto hai spinto?», finché no
 **L'attesa non cambia**: mentre il coach scrive la carta è ancora la schermata intera del 21/12, la sua regola pesa di più.
 
 Prova: `TheCoachsSummaryIsTheDarkCardTest`.
+
+## 2026-12-28 (14) — Le barre ondulate escono: ogni barra di avanzamento è a tacche, come le calorie
+
+Davide, su «Cosa ho considerato» in Vetro: *«Togli tutte le barre ondulate dall'app, queste falle a tacche come calorie»*. Il
+24/12 erano diventate a lineette solo le calorie, e l'onda era rimasta su tutte le altre: nello stesso foglio un recupero a zero era
+una riga sottile, uno a metà un'onda e uno pieno una barra dritta, tre disegni per la stessa cosa.
+
+**Una regola sola per tutte**: il recupero di un allenamento, il blocco del piano, la riserva del coach, l'attesa di una proposta, le
+barre degli amministratori e le calorie. Le tacche sono grigie sulla pista e vanno dal colore di dettaglio all'accento fin dove la barra
+è carica; a zero sono tutte grigie, piena sono tutte accese. Le altre sono alte 14 punti, com'erano le onde, quella delle calorie 18.
+
+**La riserva del coach che finisce resta gialla e rossa**, tutte le tacche di quel colore: lì il colore è l'avviso.
+
+**Resta la linea della barra in basso di Bento**, che è un ornamento del bordo e non dice quanto manca.
+
+Escono `--wave`, «LE BARRE A ONDA» e `TheBarsAreWavesTest`. Prova: `TheProgressBarsAreTicksTest`, che guarda ogni pista nei due stili e
+che nessun template disegni una barra fuori da quelle.
