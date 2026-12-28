@@ -48,7 +48,8 @@ class TheYearPictureGoesThroughOneRoadTest {
         String make = ScriptSource.function(recap, "makePicture");
         assertThat(make).as("si disegna dopo il marchio e i caratteri").contains("Promise.all([logoReady(), lettersReady(), sceneOf(story)])");
         assertThat(make.indexOf("draw(")).isGreaterThan(make.indexOf("logoReady()"));
-        assertThat(ScriptSource.function(recap, "draw")).contains("c.drawImage(logo");
+        assertThat(ScriptSource.function(recap, "draw")).as("in alto a destra").contains("c.drawImage(logo, W - MARGIN - LOGO_W, TOP");
+        assertThat(ScriptSource.function(recap, "logoReady")).as("bianco, su ogni foto").contains("tint(logo, \"255, 255, 255\")");
         assertThat(Path.of("src/main/resources/static/img/myono-story.png")).exists();
     }
 

@@ -27,10 +27,10 @@
 
   /*
    * The way out of a picture for another page (27/12, «Il tuo 2026»): its script draws the picture and passes `make`, a
-   * function that promises the blob, and this file shares it as it does the card's. Above the guard below, because that page
+   * function that promises the blob, and this file shares it as it does the card's; `tint` gives the logo in one colour. Above the guard below, because that page
    * has no #story-slot.
    */
-  window.myonoImmagine = { can: canShareImage, share: shareMade, save: downloadMade, rename: rename };
+  window.myonoImmagine = { can: canShareImage, share: shareMade, save: downloadMade, rename: rename, tint: tingi };
 
   var slot = document.getElementById("story-slot");
   // Una volta sola per documento. Dal 01/10 la Home arriva anche senza ricaricare (app.js, myonoPagina), e

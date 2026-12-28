@@ -331,9 +331,9 @@
     return colours;
   }
 
-  /** The logo is what says whose picture this is, in somebody else's story: without it there is no picture. */
+  /** The logo, white: it says whose picture this is, in somebody else's story, and without it there is no picture. */
   function logoReady() {
-    return loaded("/img/myono-story.png");
+    return loaded("/img/myono-story.png").then(function (logo) { return window.myonoImmagine.tint(logo, "255, 255, 255"); });
   }
 
   /** Without the two weights loaded the canvas would write with the system's font, and nothing would say so. */
@@ -555,14 +555,12 @@
     c.fillRect(0, 0, W, H);
     var place = placeFor(body.w, body.h, top ? top.h : 0, scene.year && LOW);
     drawScene(c, scene, colours, place.body, top && { y: place.top, h: top.h * place.scale });
-    c.drawImage(logo, MARGIN, TOP, LOGO_W, LOGO_W * LOGO_RATIO);
+    c.drawImage(logo, W - MARGIN - LOGO_W, TOP, LOGO_W, LOGO_W * LOGO_RATIO);
 
     if (!scene.year) {
       c.font = "500 40px " + colours.face;
       c.fillStyle = colours.ink;
-      c.textAlign = "right";
-      c.fillText(root.dataset.yrTitle || "", W - MARGIN, TOP + LOGO_W * LOGO_RATIO / 2 + 14);
-      c.textAlign = "left";
+      c.fillText(root.dataset.yrTitle || "", MARGIN, TOP + LOGO_W * LOGO_RATIO / 2 + 14);
     }
 
     if (top) {
