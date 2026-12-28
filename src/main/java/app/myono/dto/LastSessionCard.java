@@ -136,9 +136,7 @@ public record LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRat
      * ({@link HistoryRow#href()}).
      */
     public String detailsHref() {
-        return activity.inAppSessionId() != null
-                ? "/sessions/" + activity.inAppSessionId()
-                : "/activities/" + activity.id();
+        return activity.detailsHref();
     }
 
     /**
@@ -152,7 +150,7 @@ public record LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRat
      * copie restano uguali solo finché nessuno tocca la prima.
      */
     public String iconName() {
-        return app.myono.model.SportType.iconFor(activity.sportType());
+        return activity.iconName();
     }
 
     /** La disciplina in minuscolo, che è anche il nome del colore con cui l'icona si accende. */
@@ -204,8 +202,7 @@ public record LastSessionCard(ActivitySummary activity, Integer zone, WorkoutRat
      * arrivato prima la fonte è sua, e il nome deve restare quello scritto.
      */
     public String ownName() {
-        String name = activity.ownName();
-        return name == null || name.isBlank() ? null : name.strip();
+        return activity.writtenName();
     }
 
     /**

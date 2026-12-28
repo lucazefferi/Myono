@@ -65,18 +65,19 @@
     </dialog>
 </th:block>
 
-<!--/* What today asks: the session, the race or the rest, with the next session under a day of rest. The whole card opens it, as
-     the pill of today does in Bento. */-->
+<!--/* What today asks: the session, the race or the rest, with the next session under a day of rest; and with nothing in the
+     programme, the workout done (28/12). The whole card opens it, as the pill of today does in Bento. */-->
 <a th:fragment="today(slides)" class="vetro-today"
-   th:with="slide=${slides[0]}, booked=${slide.session()}, race=${slide.race()}, next=${slides.size() > 1 ? slides[1] : null},
+   th:with="slide=${slides[0]}, booked=${slide.session()}, race=${slide.race()}, trained=${slide.workout()}, next=${slides.size() > 1 ? slides[1] : null},
             sport=${booked == null} ? null : (${booked.ownName()} ?: #{'sport.' + ${booked.sportSuffix()}})"
    th:href="${booked != null and booked.hasPlan()} ? @{/plans/{id}(id=${booked.planId()})}
-            : (${booked != null} ? @{/planned(seduta=${booked.id()})} + '#settimana' : @{/planned} + '#settimana')">
+            : (${booked != null} ? @{/planned(seduta=${booked.id()})} + '#settimana'
+            : (${trained != null} ? @{${trained.detailsHref()}} : @{/planned} + '#settimana'))">
     <span class="vetro-today-when" th:text="#{planned.today} + (${booked != null and booked.hasTime()} ? ' · ' + ${booked.timeLabel()} : '')
-              + (${booked != null and booked.isDone()} ? ' · ' + #{next.planned.done} : '')">today · 18:30</span>
+              + (${trained != null or (booked != null and booked.isDone())} ? ' · ' + #{next.planned.done} : '')">today · 18:30</span>
     <span class="vetro-today-go" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('chev-right')}"></span></span>
     <span class="vetro-today-sign" aria-hidden="true"><span
-          th:replace="~{fragments/icons :: icon(${booked != null ? booked.iconName() : (race != null ? 'race-flag' : 'rest')})}"></span></span>
+          th:replace="~{fragments/icons :: icon(${booked != null ? booked.iconName() : (trained != null ? trained.iconName() : (race != null ? 'race-flag' : 'rest'))})}"></span></span>
     <span class="vetro-today-words">
         <th:block th:if="${booked != null}">
             <b th:text="${booked.hasPlan()} ? ${booked.planName()} : ${sport}">Upper body</b>
@@ -88,6 +89,10 @@
         <th:block th:if="${race != null}">
             <b th:text="${race.sportSuffix() != null} ? #{'race.card.name.' + ${race.sportSuffix()}} : #{race.card.name}">Race</b>
             <small th:text="${race.title()}">Half marathon</small>
+        </th:block>
+        <th:block th:if="${trained != null}">
+            <b th:text="${trained.writtenName()} ?: #{'sport.' + ${#strings.toLowerCase(trained.sportType())}}">Gym</b>
+            <small th:if="${slide.workoutMinutes() != null}" th:text="#{planned.minutes(${slide.workoutMinutes()})}">50 min</small>
         </th:block>
         <th:block th:if="${slide.isRest()}">
             <b th:text="#{dashboard.days.rest}">Rest</b>
