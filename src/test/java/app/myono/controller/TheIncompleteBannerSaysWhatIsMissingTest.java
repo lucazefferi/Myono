@@ -34,14 +34,16 @@ class TheIncompleteBannerSaysWhatIsMissingTest {
     }
 
     @Test
-    @DisplayName("manca solo quanto ti muovi: la frase dice quello, e non il peso né l'altezza")
+    @DisplayName("manca solo l'altezza: la frase dice quella; quanto ti muovi non lo chiede nessuno")
     void onlyWhatIsMissing() {
-        AthleteProfile giulia = withoutLifestyle(AccountPages.Profile.giulia());
+        AthleteProfile g = AccountPages.Profile.giulia();
+        AthleteProfile noHeight = with(g, g.birthDate(), g.weightKg(), null, g.declaredMaxHr(), g.sex(), null);
 
-        assertThat(banner(giulia, Locale.ITALIAN)).contains("Aggiungi quanto ti muovi.")
-                .doesNotContain("peso").doesNotContain("altezza").doesNotContain("obiettivi");
-        assertThat(banner(giulia, Locale.ENGLISH)).contains("Add how active you are.")
+        assertThat(banner(noHeight, Locale.ITALIAN)).contains("Aggiungi l'altezza.")
+                .doesNotContain("peso").doesNotContain("muovi").doesNotContain("obiettivi");
+        assertThat(banner(noHeight, Locale.ENGLISH)).contains("Add your height.")
                 .doesNotContain("weight").doesNotContain("goals");
+        assertThat(banners(withoutLifestyle(g))).as("quanto ti muovi non tiene incompleto un profilo (28/12)").isEmpty();
     }
 
     @Test
@@ -49,12 +51,12 @@ class TheIncompleteBannerSaysWhatIsMissingTest {
     void aListOfThree() {
         AthleteProfile giulia = AccountPages.Profile.giulia();
         AthleteProfile missing = new AthleteProfile(giulia.displayName(), giulia.email(), giulia.birthDate(), null,
-                null, giulia.declaredMaxHr(), giulia.preferredLanguage(), giulia.preferredTheme(), giulia.preferredAccent(), giulia.sex(), null,
+                null, giulia.declaredMaxHr(), giulia.preferredLanguage(), giulia.preferredTheme(), giulia.preferredAccent(), null, null,
                 giulia.athleteType(), giulia.waistCm(), giulia.neckCm(), giulia.hipCm(), giulia.timeZone(),
                 app.myono.model.LookStyle.BENTO, false);
 
-        assertThat(banner(missing, Locale.ITALIAN)).contains("Aggiungi il peso, l'altezza e quanto ti muovi.");
-        assertThat(banner(missing, Locale.ENGLISH)).contains("Add your weight, your height and how active you are.");
+        assertThat(banner(missing, Locale.ITALIAN)).contains("Aggiungi il peso, l'altezza e il sesso.");
+        assertThat(banner(missing, Locale.ENGLISH)).contains("Add your weight, your height and your sex.");
     }
 
     /**
@@ -67,9 +69,8 @@ class TheIncompleteBannerSaysWhatIsMissingTest {
     @DisplayName("ogni avviso del profilo apre il foglio di quello che manca")
     void eachBannerOpensItsSheet() {
         AthleteProfile g = AccountPages.Profile.giulia();
-        assertThat(only(withoutLifestyle(g)).href()).as("quanto ti muovi").isEqualTo("/profile?attivita=true#attivita");
-        assertThat(only(with(g, g.birthDate(), null, g.heightCm(), g.declaredMaxHr(), g.sex(), null)).href())
-                .as("il peso e quanto ti muovi: il primo, il peso").isEqualTo("/profile?corpo=true#corpo");
+        assertThat(only(with(g, g.birthDate(), null, g.heightCm(), g.declaredMaxHr(), null, null)).href())
+                .as("il peso e il sesso: il primo, il peso").isEqualTo("/profile?corpo=true#corpo");
         assertThat(only(with(g, g.birthDate(), g.weightKg(), null, g.declaredMaxHr(), g.sex(), g.lifestyle())).href())
                 .as("l'altezza").isEqualTo("/profile?corpo=true#corpo");
         assertThat(only(with(g, g.birthDate(), g.weightKg(), g.heightCm(), g.declaredMaxHr(), null, g.lifestyle())).href())
@@ -81,14 +82,18 @@ class TheIncompleteBannerSaysWhatIsMissingTest {
 
     /** L'unico avviso del profilo per questo atleta, su una pagina qualunque che non sia il profilo. */
     private static SetupBanner only(AthleteProfile profile) {
+        var banners = banners(profile);
+        assertThat(banners).hasSize(1);
+        return banners.get(0);
+    }
+
+    private static java.util.List<SetupBanner> banners(AthleteProfile profile) {
         CurrentAthlete athlete = mock(CurrentAthlete.class);
         when(athlete.profile()).thenReturn(Optional.of(profile));
         ResourceBundleMessageSource messages = new ResourceBundleMessageSource();
         messages.setBasename("messages");
         messages.setDefaultEncoding("UTF-8");
-        var banners = new ProfileSetupAdvice(athlete, messages).setupBanners(new MockHttpServletRequest("GET", "/dashboard"));
-        assertThat(banners).hasSize(1);
-        return banners.get(0);
+        return new ProfileSetupAdvice(athlete, messages).setupBanners(new MockHttpServletRequest("GET", "/dashboard"));
     }
 
     private static AthleteProfile with(AthleteProfile p, java.time.LocalDate birthDate, java.math.BigDecimal weightKg,

@@ -710,23 +710,31 @@ public class UserAccount {
      * The one pop-up the home holds: an athlete past the setup is never asked two things at once. On the first day the phone's
      * consents, then the guide to the first plan (28/12); then the news about the phone, and the research consent.
      */
-    public enum HomeAsk { NONE, PHONE_CHOICE, PLAN_GUIDE, PHONE_READS, RESEARCH }
+    public enum HomeAsk { NONE, PHONE_CHOICE, PLAN_GUIDE, PLAN_GUIDE_AGAIN, PHONE_READS, RESEARCH }
 
-    /** What the home asks this athlete now (25/12). */
-    public HomeAsk homeAsk() {
+    private static final java.time.Duration FIRST_WEEK = java.time.Duration.ofDays(7);
+
+    /**
+     * What the home asks this athlete now (25/12). The phone's consents only where there is a phone to read ({@code phoneHere}):
+     * in a browser they wait for the app, and nothing newer about the phone is told to who has not chosen yet. The research
+     * question leaves a newcomer's first week alone.
+     */
+    public HomeAsk homeAsk(boolean phoneHere, Instant now) {
         if (onboardingDoneAt == null) {
             return HomeAsk.NONE;
         }
-        if (planGuide != null && phoneReadsChosenAt == null) {
+        boolean phoneNeverAsked = planGuide != null && phoneReadsChosenAt == null;
+        if (phoneNeverAsked && phoneHere) {
             return HomeAsk.PHONE_CHOICE;
         }
         if (planGuide == PlanGuide.FIRST || planGuide == PlanGuide.AGAIN) {
-            return HomeAsk.PLAN_GUIDE;
+            return planGuide == PlanGuide.FIRST ? HomeAsk.PLAN_GUIDE : HomeAsk.PLAN_GUIDE_AGAIN;
         }
-        if (hasNewPhoneReadsToSee()) {
+        if (!phoneNeverAsked && hasNewPhoneReadsToSee()) {
             return HomeAsk.PHONE_READS;
         }
-        return researchAnsweredAt == null ? HomeAsk.RESEARCH : HomeAsk.NONE;
+        boolean firstWeek = planGuide != null && now.isBefore(onboardingDoneAt.plus(FIRST_WEEK));
+        return researchAnsweredAt == null && !firstWeek ? HomeAsk.RESEARCH : HomeAsk.NONE;
     }
 
     /** The research answer: yes keeps the first date it was given on, no takes it away. */

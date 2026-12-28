@@ -155,15 +155,15 @@ class OnboardingTest {
         theyTrain(SportType.RUNNING);
         onboarding.close(ATHLETE);
         assertThat(account.getPlanGuide()).isEqualTo(PlanGuide.FIRST);
-        assertThat(account.homeAsk()).isEqualTo(UserAccount.HomeAsk.PHONE_CHOICE);
+        assertThat(account.homeAsk(true, Instant.now())).isEqualTo(UserAccount.HomeAsk.PHONE_CHOICE);
         account.choosePhoneReads(Instant.now());
-        assertThat(account.homeAsk()).isEqualTo(UserAccount.HomeAsk.PLAN_GUIDE);
+        assertThat(account.homeAsk(true, Instant.now())).isEqualTo(UserAccount.HomeAsk.PLAN_GUIDE);
 
         UserAccount planned = new UserAccount(ATHLETE, "b@example.com", "hash", "Marta", Instant.now());
         planned.finishOnboarding(true);
         planned.choosePhoneReads(Instant.now());
         assertThat(planned.getPlanGuide()).isEqualTo(PlanGuide.DONE);
-        assertThat(planned.homeAsk()).isNotEqualTo(UserAccount.HomeAsk.PLAN_GUIDE);
+        assertThat(planned.homeAsk(true, Instant.now())).isNotEqualTo(UserAccount.HomeAsk.PLAN_GUIDE);
         verify(macroCycles).countByUserIdAndStatus(ATHLETE, CycleStatus.ACTIVE);
     }
 

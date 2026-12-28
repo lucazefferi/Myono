@@ -115,20 +115,14 @@ public record AthleteProfile(
      * that a fresh account can import workouts and get a dashboard that explains nothing, with no
      * hint that the fix is two fields away. This is what the setup banner keys off.
      *
-     * <p>Goals count, and are not padding: they are the difference between a coach that answers
-     * about training and one that answers about your training.
+     * <p>How active the athlete is does not count since 28/12: no figure reads it, only the coach, and the setup no longer
+     * asks for it - the first Home nagged about it at once.
      */
     public boolean isIncomplete() {
         return effectiveMaxHr() == null
                 || weightKg == null
                 || heightCm == null
-                || sex == null
-                // No goals in this list any more. They are not part of the profile: they live on
-                // /goals, they are a structured set rather than a paragraph, and a profile is
-                // complete when it can support the estimates - weight, height, sex, lifestyle,
-                // heart rate. Nagging about goals from the profile banner sent athletes to a page
-                // that no longer had a goals field on it.
-                || lifestyle == null;
+                || sex == null;
     }
 
     /**

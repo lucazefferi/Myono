@@ -220,10 +220,28 @@ public class UserService {
         });
     }
 
-    /** The pop-up the home holds for this athlete, if any: the new phone reading (09/12) or the research question (25/12). */
+    /** The pop-up the home holds for this athlete, if any ({@link UserAccount#homeAsk}). */
     @Transactional(readOnly = true)
-    public UserAccount.HomeAsk homeAskOf(UUID userId) {
-        return users.findById(userId).map(UserAccount::homeAsk).orElse(UserAccount.HomeAsk.NONE);
+    public UserAccount.HomeAsk homeAskOf(UUID userId, boolean phoneHere) {
+        return users.findById(userId).map(account -> account.homeAsk(phoneHere, Instant.now())).orElse(UserAccount.HomeAsk.NONE);
+    }
+
+    /** The first answer about the phone's readings, whatever it was (28/12): the home asks it once. */
+    @Transactional
+    public void choosePhoneReads(UUID userId) {
+        users.findById(userId).ifPresent(account -> account.choosePhoneReads(Instant.now()));
+    }
+
+    /** The guide's button: the athlete is on their way to «Nuovo piano». Back without a plan, they find it with «Più tardi». */
+    @Transactional
+    public void followThePlanGuide(UUID userId) {
+        users.findById(userId).ifPresent(UserAccount::followThePlanGuide);
+    }
+
+    /** The guide is over: a plan is there, or the athlete put it off the second time. */
+    @Transactional
+    public void endThePlanGuide(UUID userId) {
+        users.findById(userId).ifPresent(UserAccount::endThePlanGuide);
     }
 
     /** «I tuoi consensi» opened: the news sheet stops opening on the home. True if the athlete had it. */

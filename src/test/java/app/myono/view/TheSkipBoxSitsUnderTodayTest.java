@@ -62,8 +62,8 @@ class TheSkipBoxSitsUnderTodayTest {
         when(home.planned.missed(any())).thenReturn(List.of(new PlannedSessionView(UUID.randomUUID(), SportType.STRENGTH,
                 LocalDate.of(2026, 11, 12), null, null, null, null, null, null, PlannedStatus.PLANNED, null, null)));
         when(home.planNudge.showsFor(org.mockito.ArgumentMatchers.eq(BodyPages.ATHLETE), any())).thenReturn(true);
-        Map<String, Object> flash = Map.of("setupBanners", List.of(new app.myono.dto.SetupBanner("dashboard.noGoals.title",
-                "dashboard.noGoals", "dashboard.noGoals.action", "/goals#disciplines")));
+        Map<String, Object> flash = Map.of("setupBanners", List.of(new app.myono.dto.SetupBanner("dashboard.weightReminder.title",
+                "dashboard.weightReminder", "dashboard.weightReminder.action", "/weight?pesa=true#pesa")));
 
         String page = home.render(flash);
 

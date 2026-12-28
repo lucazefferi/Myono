@@ -327,3 +327,31 @@
     window.myonoPagina.quando(start);
   }
 })();
+
+/* ---------------------------------------------------------------------------
+ * The guide to the first plan (28/12, fragments/home-notices #guida-piano): finds «Piano» on this screen - a cell of the bar in
+ * Vetro, a tab in Bento - and tells the sheet where it is, so that the veil opens there and the words point at it.
+ * ------------------------------------------------------------------------- */
+(function () {
+  "use strict";
+  if (typeof document !== 'object') return;
+
+  function place() {
+    var guide = document.querySelector('dialog[data-plan-guide]');
+    if (!guide || !guide.open) return;
+    var spot = Array.prototype.find.call(
+      document.querySelectorAll('.bottom-bar [data-home-part="piano"], .home-tabs [data-tab="piano"]'),
+      function (one) { return one.getClientRects().length > 0; });
+    guide.classList.toggle('has-spot', !!spot);
+    if (!spot) return;
+    var box = spot.getBoundingClientRect();
+    guide.style.setProperty('--spot-x', (box.left + box.width / 2) + 'px');
+    guide.style.setProperty('--spot-y', (box.top + box.height / 2) + 'px');
+    guide.classList.toggle('is-low', box.top > window.innerHeight / 2);
+  }
+
+  window.addEventListener('resize', place);
+  window.addEventListener('load', place);
+  if (window.myonoPagina) window.myonoPagina.quando(place);
+  place();
+})();

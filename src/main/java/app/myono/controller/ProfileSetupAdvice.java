@@ -102,32 +102,25 @@ public class ProfileSetupAdvice {
 
     /**
      * Il foglio del primo che manca fra quelli che la frase nomina, nel suo ordine ({@link #missing}): il peso e l'altezza
-     * sono «Corpo», il sesso «Età e sesso», quanto ti muovi «Attività». Chiamato solo con il profilo incompleto e la
-     * frequenza massima calcolabile, quindi uno dei quattro manca.
+     * sono «Corpo», il sesso «Età e sesso». Chiamato solo con il profilo incompleto e la frequenza massima calcolabile,
+     * quindi uno dei tre manca.
      */
     private static ProfileSheet firstMissing(AthleteProfile profile) {
-        if (profile.weightKg() == null || profile.heightCm() == null) {
-            return ProfileSheet.CORPO;
-        }
-        if (profile.sex() == null) {
-            return ProfileSheet.ETA;
-        }
-        return ProfileSheet.ATTIVITA;
+        return profile.weightKg() == null || profile.heightCm() == null ? ProfileSheet.CORPO : ProfileSheet.ETA;
     }
 
     /**
-     * What the profile still lacks for the estimates, in the athlete's words: «quanto ti muovi», «il peso,
-     * l'altezza e quanto ti muovi».
+     * What the profile still lacks for the estimates, in the athlete's words: «il sesso», «il peso, l'altezza e il sesso».
      *
      * <p>The banner said «Aggiungi peso, altezza e obiettivi» to everybody with an incomplete profile: to an athlete
      * who had weight and height and lacked only how active she is, on every page, the error pages included - and
      * goals are not even part of what makes a profile incomplete, they have their own reminder on the home
-     * (verifiche del taglio 9, 27/09). The four fields of {@link AthleteProfile#isIncomplete} other than the heart
+     * (verifiche del taglio 9, 27/09). The three fields of {@link AthleteProfile#isIncomplete} other than the heart
      * rate, which has its own banner.
      */
     private String missing(AthleteProfile profile) {
         Locale locale = LocaleContextHolder.getLocale();
-        List<String> words = new ArrayList<>(4);
+        List<String> words = new ArrayList<>(3);
         if (profile.weightKg() == null) {
             words.add(messages.getMessage("setup.missing.weight", null, locale));
         }
@@ -136,9 +129,6 @@ public class ProfileSetupAdvice {
         }
         if (profile.sex() == null) {
             words.add(messages.getMessage("setup.missing.sex", null, locale));
-        }
-        if (profile.lifestyle() == null) {
-            words.add(messages.getMessage("setup.missing.lifestyle", null, locale));
         }
         if (words.size() <= 1) {
             return words.isEmpty() ? "" : words.get(0);

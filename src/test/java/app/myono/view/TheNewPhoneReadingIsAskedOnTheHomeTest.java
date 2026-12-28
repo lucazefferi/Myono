@@ -1,6 +1,8 @@
 package app.myono.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -33,7 +35,7 @@ class TheNewPhoneReadingIsAskedOnTheHomeTest {
     @DisplayName("sulla Home un pop-up che si apre da solo, senza X, con un comando solo verso «I tuoi consensi»")
     void theHomeHoldsTheNews() throws Exception {
         HomePages home = new HomePages();
-        when(home.users.homeAskOf(BodyPages.ATHLETE)).thenReturn(UserAccount.HomeAsk.PHONE_READS);
+        when(home.users.homeAskOf(eq(BodyPages.ATHLETE), anyBoolean())).thenReturn(UserAccount.HomeAsk.PHONE_READS);
 
         String page = home.render(Map.of());
 
@@ -59,7 +61,7 @@ class TheNewPhoneReadingIsAskedOnTheHomeTest {
                 .as("Chrome su Android è la web app").isEqualTo("web");
 
         HomePages home = new HomePages();
-        when(home.users.homeAskOf(BodyPages.ATHLETE)).thenReturn(UserAccount.HomeAsk.PHONE_READS);
+        when(home.users.homeAskOf(eq(BodyPages.ATHLETE), anyBoolean())).thenReturn(UserAccount.HomeAsk.PHONE_READS);
         for (String store : new String[] {"ios", "android"}) {
             var model = home.model(Map.of());
             model.addAttribute("phoneNewsStore", store);
@@ -79,7 +81,7 @@ class TheNewPhoneReadingIsAskedOnTheHomeTest {
     @DisplayName("senza novità da vedere il pop-up non c'è")
     void noNewsNoSheet() throws Exception {
         HomePages home = new HomePages();
-        when(home.users.homeAskOf(BodyPages.ATHLETE)).thenReturn(UserAccount.HomeAsk.NONE);
+        when(home.users.homeAskOf(eq(BodyPages.ATHLETE), anyBoolean())).thenReturn(UserAccount.HomeAsk.NONE);
 
         assertThat(home.render(Map.of())).doesNotContain("novita-letture");
     }
@@ -111,7 +113,7 @@ class TheNewPhoneReadingIsAskedOnTheHomeTest {
 
         UserAccount newcomer = new UserAccount(UUID.randomUUID(), "nuovo@example.com", "x", "Nuovo", Instant.now());
         newcomer.finishOnboarding(false);
-        assertThat(newcomer.homeAsk()).as("entrando la scelta è la prima cosa").isEqualTo(UserAccount.HomeAsk.PHONE_CHOICE);
+        assertThat(newcomer.homeAsk(true, Instant.now())).as("entrando la scelta è la prima cosa").isEqualTo(UserAccount.HomeAsk.PHONE_CHOICE);
         newcomer.choosePhoneReads(Instant.now());
         assertThat(newcomer.hasNewPhoneReadsToSee()).as("scelto entrando, con il battito").isFalse();
     }

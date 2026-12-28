@@ -1,6 +1,8 @@
 package app.myono.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 import java.time.Instant;
@@ -29,7 +31,7 @@ class TheResearchConsentIsAskedTest {
     @DisplayName("sulla Home un pop-up che non si chiude, con «Sì» e «No» che rispondono lì, e l'informativa")
     void theHomeAsksOnce() throws Exception {
         HomePages home = new HomePages();
-        when(home.users.homeAskOf(BodyPages.ATHLETE)).thenReturn(UserAccount.HomeAsk.RESEARCH);
+        when(home.users.homeAskOf(eq(BodyPages.ATHLETE), anyBoolean())).thenReturn(UserAccount.HomeAsk.RESEARCH);
 
         String page = home.render(Map.of());
 
@@ -51,12 +53,12 @@ class TheResearchConsentIsAskedTest {
     @DisplayName("con la novità del telefono c'è lei sola, e senza domande niente")
     void onePopUpAtATime() throws Exception {
         HomePages home = new HomePages();
-        when(home.users.homeAskOf(BodyPages.ATHLETE)).thenReturn(UserAccount.HomeAsk.PHONE_READS);
+        when(home.users.homeAskOf(eq(BodyPages.ATHLETE), anyBoolean())).thenReturn(UserAccount.HomeAsk.PHONE_READS);
         String withPhone = home.render(Map.of());
         assertThat(withPhone).contains("id=\"novita-letture\"").doesNotContain("consenso-ricerca-chiedi");
 
         HomePages quiet = new HomePages();
-        when(quiet.users.homeAskOf(BodyPages.ATHLETE)).thenReturn(UserAccount.HomeAsk.NONE);
+        when(quiet.users.homeAskOf(eq(BodyPages.ATHLETE), anyBoolean())).thenReturn(UserAccount.HomeAsk.NONE);
         assertThat(quiet.render(Map.of())).doesNotContain("consenso-ricerca-chiedi").doesNotContain("novita-letture");
     }
 
@@ -65,13 +67,13 @@ class TheResearchConsentIsAskedTest {
     void theAccountKnowsWhatItAnswered() {
         UserAccount athlete = new UserAccount(UUID.randomUUID(), "a@example.com", "x", "A", Instant.now());
         athlete.choosePhoneReads(Instant.now());
-        assertThat(athlete.homeAsk()).as("ingresso aperto").isEqualTo(UserAccount.HomeAsk.NONE);
+        assertThat(athlete.homeAsk(true, Instant.now())).as("ingresso aperto").isEqualTo(UserAccount.HomeAsk.NONE);
         ReflectionTestUtils.setField(athlete, "onboardingDoneAt", Instant.now());
-        assertThat(athlete.homeAsk()).isEqualTo(UserAccount.HomeAsk.RESEARCH);
+        assertThat(athlete.homeAsk(true, Instant.now())).isEqualTo(UserAccount.HomeAsk.RESEARCH);
         assertThat(athlete.getResearchConsentAt()).as("spento finché non lo accende").isNull();
 
         athlete.answerResearch(true, GIVEN);
-        assertThat(athlete.homeAsk()).isEqualTo(UserAccount.HomeAsk.NONE);
+        assertThat(athlete.homeAsk(true, Instant.now())).isEqualTo(UserAccount.HomeAsk.NONE);
         assertThat(athlete.getResearchConsentAt()).isEqualTo(GIVEN);
         athlete.answerResearch(true, GIVEN.plusSeconds(60));
         assertThat(athlete.getResearchConsentAt()).as("un sì ripetuto non sposta la data").isEqualTo(GIVEN);
@@ -81,9 +83,9 @@ class TheResearchConsentIsAskedTest {
 
         UserAccount before = new UserAccount(UUID.randomUUID(), "b@example.com", "x", "B", Instant.now());
         ReflectionTestUtils.setField(before, "onboardingDoneAt", Instant.now());
-        assertThat(before.homeAsk()).as("la novità del telefono prima").isEqualTo(UserAccount.HomeAsk.PHONE_READS);
+        assertThat(before.homeAsk(true, Instant.now())).as("la novità del telefono prima").isEqualTo(UserAccount.HomeAsk.PHONE_READS);
         before.seeThePhoneReads();
-        assertThat(before.homeAsk()).as("poi la domanda").isEqualTo(UserAccount.HomeAsk.RESEARCH);
+        assertThat(before.homeAsk(true, Instant.now())).as("poi la domanda").isEqualTo(UserAccount.HomeAsk.RESEARCH);
     }
 
 }

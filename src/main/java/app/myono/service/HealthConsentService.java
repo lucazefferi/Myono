@@ -148,4 +148,10 @@ public class HealthConsentService {
         }
         return true;
     }
+
+    /** «Collega» on the first Home (28/12): one yes for every reading, each under its own consent and its own switch. */
+    @Transactional
+    public void grantAll(UUID userId, Instant when) {
+        PhoneRead.CONSENTED.forEach(read -> grantFrom(userId, read, when));
+    }
 }

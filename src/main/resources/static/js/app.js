@@ -14120,20 +14120,6 @@ document.addEventListener('toggle', function (event) {
   else onPage();
 })();
 
-/*
- * Il permesso del telefono dopo «Accendi tutti» (29/11), nel passo «Sincronizza» dell'ingresso: il consenso di Myono è
- * dato, e il permesso di Salute lo chiede il telefono, con il suo foglio. Solo dentro all'app con il ponte, e una volta per
- * pagina: la frase sopra le righe dice che cosa sta succedendo. Un «no» del telefono è una risposta, non un guasto.
- */
-(function () {
-  'use strict';
-  var note = document.querySelector('[data-ask-phone-permission]');
-  var plugins = window.Capacitor && window.Capacitor.Plugins;
-  var health = plugins && plugins.MyonoHealth;
-  if (!note || !health || typeof health.requestWorkoutAccess !== 'function') return;
-  health.requestWorkoutAccess().catch(function () { /* il telefono ha risposto no, o non sa chiedere: si va avanti */ });
-})();
-
 /* ---------------------------------------------------------------------------
  * «C'è altro sotto» (04/12, il mock approvato dei moduli a passi; dal 05/12 una sfumatura e una «V», senza parole). Il
  * segno (fragments/more-below) è fermo sopra «Avanti»; si accende finché la fine del passo, subito prima di lui nel flusso,

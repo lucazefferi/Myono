@@ -64,7 +64,8 @@ public class ConsentsController {
 
     /**
      * The page. Back goes to the Salute card of Sincronizzazioni; opened with the Home's news pending, it marks the news
-     * seen, says it this once and goes back to the Home (09/12).
+     * seen, says it this once and goes back to the Home (09/12). Opened from the first Home's «Scegli» it is the answer to
+     * «Collega il telefono», with what is on when they leave.
      *
      * <p>{@code ?consenso=passi} la disegna con il pop-up di quella lettura aperto: è dove porta l'interruttore di una
      * lettura mai concessa senza script (25/10); con lo script il tocco lo apre sulla pagina. Così anche {@code analisi} e
@@ -72,7 +73,8 @@ public class ConsentsController {
      * apre niente.
      */
     @GetMapping("/consensi")
-    public String page(@RequestParam(value = "consenso", required = false) String asking, Model model) {
+    public String page(@RequestParam(value = "consenso", required = false) String asking,
+            @RequestParam(value = "da", required = false) String from, Model model) {
         UUID userId = currentUser.get().id();
         model.addAttribute("back", "/connections#salute");
         putRows(userId, model);
@@ -85,9 +87,13 @@ public class ConsentsController {
         model.addAttribute("reportConsent", medicalReports == null ? null : medicalReports.consent(userId).orElse(null));
         // Le notifiche dei messaggi del coach (27/11): l'interruttore, acceso di default.
         model.addAttribute("pushOn", pushDevices == null || pushDevices.switchedOn(userId));
+        boolean first = from != null && from.equals("home");
+        if (first) {
+            users.choosePhoneReads(userId);
+        }
         boolean news = users.seeThePhoneReads(userId);
         model.addAttribute("phoneReadsNews", news);
-        if (news) {
+        if (news || first) {
             model.addAttribute("back", "/dashboard");
         }
         return "user/consents";
@@ -117,6 +123,24 @@ public class ConsentsController {
         putRows(userId, model);
         model.addAttribute("changed", read);
         return "user/consents :: phone";
+    }
+
+    /**
+     * «Collega il telefono» on the first Home (28/12): {@code si} agrees to every reading at once, {@code no} to none, and both
+     * are an answer, given once; «I tuoi consensi» changes it. After a yes the Home asks the phone for its own permission.
+     */
+    @PostMapping("/consensi/tutti")
+    public String all(@RequestParam("risposta") String answer, RedirectAttributes redirect) {
+        if (!"si".equals(answer) && !"no".equals(answer)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+        UUID userId = currentUser.get().id();
+        if ("si".equals(answer)) {
+            consents.grantAll(userId, Instant.now());
+            redirect.addFlashAttribute("askPhone", Boolean.TRUE);
+        }
+        users.choosePhoneReads(userId);
+        return "redirect:/dashboard";
     }
 
     /**
