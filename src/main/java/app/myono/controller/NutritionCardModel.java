@@ -208,6 +208,7 @@ public class NutritionCardModel {
         // come era sparito il bottone della foto, ed è il motivo per cui questa classe esiste.
         model.addAttribute("nutritionBalance",
                 new CalorieBalance(today.totalKcal(), energy.trainedKcal(), energy.wholeDay()));
+        model.addAttribute("nutritionDial", app.myono.dto.CalorieDial.of(today.totalKcal(), energy));
         recordTheDay(userId, today, energy);
         model.addAttribute("foodPage", page);
         if (HOME.equals(page)) {
