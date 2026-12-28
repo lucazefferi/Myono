@@ -4634,6 +4634,9 @@ informativo senza vendor lock-in.
 > pagine d'errore, e gli account in Bento passano a Vetro una volta (V299). Bento si rimette da «Colori e stile», e la scelta resta
 > sull'account, su ogni dispositivo (`docs/DECISIONI.md`, 2026-12-23 (1)). Dalle altre pagine le icone della barra aprono la parte
 > della Home che nominano, e «Indietro» torna sulla parte lasciata (2026-12-23 (2)).
+> **[v4.911] (2026-12-28)** **Le due capsule della barra di Vetro sono di vetro**: quello che scorre dietro si intravede, e su
+> Android e Chrome si piega sul bordo; sull'iPhone, dove Safari non sa disegnarlo, è una sfocatura leggera
+> (`docs/DECISIONI.md`, 2026-12-28 (9)).
 > **[v4.853] (2026-12-22)** *(sostituisce Galassia, da [v4.540] in poi)* **I due stili sono Bento e Vetro.** Vetro ha preso il posto
 > di Galassia per chi l'aveva scelta (il valore salvato resta `galassia`). Le carte di ogni pagina sono un vetro scuro solo, con le
 > luci dei due colori della tavolozza dietro. La barra in basso porta le parti della Home in due capsule - Oggi, Feed, Allenamenti,
