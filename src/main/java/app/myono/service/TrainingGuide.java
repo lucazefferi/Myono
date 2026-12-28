@@ -13,7 +13,8 @@ import app.myono.model.SportType;
  * The training guide the model reads: {@code docs/prodotto/allenamento/CORE.md} with {@code MODULO-CORSA.md} when it reads
  * the plan's box (20/12, Luca: «il nucleo (CORE.md) e il modulo della corsa (MODULO-CORSA.md) devono entrare nel suo
  * prompt»), with {@code MODULO-PALESTRA.md} when it designs gym cards (21/12: the module took the place of the rules
- * written in Java), and the running module again when it writes a run card ({@link RunDesigner}, 21/12). Put in the jar
+ * written in Java), and the running module again when it writes a run card ({@link RunDesigner}, 21/12). Since 28/12 with
+ * the modules of its disciplines when it reads a whole new plan ({@link PlanReviewer}). Put in the jar
  * by the build ({@code pom.xml}, under {@code guida/}) and never copied, so the text the team edits is the text the model
  * reads.
  *
@@ -89,6 +90,21 @@ public final class TrainingGuide {
                 warnings, three forms of intensity, an alternative) is not for you: your answer is only the JSON above.
 
                 """ + CORE.strip() + "\n\n" + GYM.strip() + "\n\nEND OF THE RULES.\n";
+    }
+
+    /**
+     * The core with the modules of the plan's disciplines, framed for the coach that reads a whole new plan ({@link PlanReviewer},
+     * 28/12): the rules it is checked by, with the answer left to the task after it.
+     */
+    static String review(boolean runs, boolean gym) {
+        return """
+                MYONO'S TRAINING GUIDE - the head coach's rules, the ones a plan of Myono is checked by. The core is common to
+                every discipline; a module says what changes in its own and wins on numbers, while the core's safety section
+                always applies. The sections on the output (a JSON plan, rules_applied, warnings, the tone) are not for you:
+                your answer is only the JSON asked after the guide.
+
+                """ + CORE.strip() + (runs ? "\n\n" + RUNNING.strip() : "") + (gym ? "\n\n" + GYM.strip() : "")
+                + "\n\nEND OF THE GUIDE.\n";
     }
 
     private static String load(String name) {

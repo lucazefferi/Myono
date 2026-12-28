@@ -160,13 +160,14 @@ public class PlanBookService {
      * @param raceName il nome di una gara nuova, quando la gara non e' ancora sul calendario
      * @param raceOn il giorno di quella gara nuova
      * @param goal la gara che il generatore sa contare, o null: allora niente blocco
+     * @param review what the coach changed after reading the proposal ({@link PlanReviewer}); nothing before that
      */
     public record Request(Set<PlanPurpose> purposes, String title, SportType discipline,
             String sportName, Integer weeks, LocalDate until, UUID eventId, String raceName,
             LocalDate raceOn, RaceGoal goal, Short daysPerWeek, BigDecimal baselineKm, Short pace,
             boolean fromNextWeek, Set<DayOfWeek> daysOff, Choice choice, app.myono.dto.DisciplineMix mix,
-            Gym gym, app.myono.dto.PlanWishes wishes, boolean besideOthers, boolean hardBesideOk)
-            implements java.io.Serializable {
+            Gym gym, app.myono.dto.PlanWishes wishes, boolean besideOthers, boolean hardBesideOk,
+            app.myono.dto.PlanReview review) implements java.io.Serializable {
 
         /** Gli scopi in un EnumSet nuovo, nell'ordine dell'enum. */
         private static java.util.EnumSet<app.myono.model.PlanPurpose> inEnumOrder(Set<PlanPurpose> purposes) {
@@ -185,6 +186,24 @@ public class PlanBookService {
             // solo dopo aver controllato che non sia vuoto (come fanno oggi create e MacroCycle.describe). In una riga
             // sola, non dentro un if: con un if SpotBugs non vedeva la copia (13/11).
             purposes = purposes == null ? null : java.util.Collections.unmodifiableSet(inEnumOrder(purposes));
+            review = review == null ? app.myono.dto.PlanReview.NONE : review;
+        }
+
+        /** The same request with what the coach changed after reading the plan ({@link PlanReviewer}, 28/12). */
+        public Request withReview(app.myono.dto.PlanReview changed) {
+            return new Request(purposes, title, discipline, sportName, weeks, until, eventId, raceName, raceOn, goal,
+                    daysPerWeek, baselineKm, pace, fromNextWeek, daysOff, choice, mix, gym, wishes, besideOthers,
+                    hardBesideOk, changed);
+        }
+
+        /** Before the coach has read it. */
+        public Request(Set<PlanPurpose> purposes, String title, SportType discipline, String sportName, Integer weeks,
+                LocalDate until, UUID eventId, String raceName, LocalDate raceOn, RaceGoal goal, Short daysPerWeek,
+                BigDecimal baselineKm, Short pace, boolean fromNextWeek, Set<DayOfWeek> daysOff, Choice choice,
+                app.myono.dto.DisciplineMix mix, Gym gym, app.myono.dto.PlanWishes wishes, boolean besideOthers,
+                boolean hardBesideOk) {
+            this(purposes, title, discipline, sportName, weeks, until, eventId, raceName, raceOn, goal, daysPerWeek,
+                    baselineKm, pace, fromNextWeek, daysOff, choice, mix, gym, wishes, besideOthers, hardBesideOk, null);
         }
 
         /**
@@ -200,7 +219,7 @@ public class PlanBookService {
         public Request beside(BesideChoice beside) {
             return new Request(purposes, title, discipline, sportName, weeks, until, eventId, raceName, raceOn, goal,
                     daysPerWeek, baselineKm, pace, fromNextWeek, daysOff, choice, mix, gym, wishes, beside.beside(),
-                    beside.hardOk());
+                    beside.hardOk(), review);
         }
 
         /** The same request with these answers for Myono's gym cards (18/12, «Rifai solo le schede palestra»); the rest as it was. */
@@ -208,7 +227,7 @@ public class PlanBookService {
             Gym kept = gym == null ? Gym.NONE : gym;
             return new Request(purposes, title, discipline, sportName, weeks, until, eventId, raceName, raceOn, goal,
                     daysPerWeek, baselineKm, pace, fromNextWeek, daysOff, choice, mix, new Gym(kept.cards(), kept.alike(), asked),
-                    wishes, besideOthers, hardBesideOk);
+                    wishes, besideOthers, hardBesideOk, review);
         }
 
         /** Senza «Mettile lo stesso» (30/11): i giorni con altri allenamenti restano fuori, come fino ad allora. */
@@ -280,9 +299,16 @@ public class PlanBookService {
      * @param counted le sedute scritte a mano dall'atleta che il piano conta fra le sue (DA-FARE §65)
      * @param alongside per un piano accanto agli altri (30/11), quante sedute stanno nei loro giorni e dove due dure sono
      *     insieme o sono saltate
+     * @param weeks     the weeks as they were written, for the coach that reads them ({@link PlanReviewer}); empty for a race block
      */
     public record Outcome(UUID planId, String error, PlanCard conflict, int written, int dropped, int counted,
-            PlanCalendar.Alongside alongside) {
+            PlanCalendar.Alongside alongside, List<MixedWeeks.Week> weeks) {
+
+        /** Without its weeks: for who only wants to know how it went. */
+        public Outcome(UUID planId, String error, PlanCard conflict, int written, int dropped, int counted,
+                PlanCalendar.Alongside alongside) {
+            this(planId, error, conflict, written, dropped, counted, alongside, List.of());
+        }
 
         public Outcome(UUID planId, String error, PlanCard conflict) {
             this(planId, error, conflict, 0, 0, 0);
@@ -294,6 +320,7 @@ public class PlanBookService {
 
         public Outcome {
             alongside = alongside == null ? PlanCalendar.Alongside.NONE : alongside;
+            weeks = weeks == null ? List.of() : List.copyOf(weeks);
         }
 
         static Outcome refused(String key) {
@@ -302,7 +329,8 @@ public class PlanBookService {
 
         /** The same plan, with the numbers of its weeks written again. */
         Outcome with(PlanCalendar.Written weeks) {
-            return new Outcome(planId, error, conflict, weeks.written(), weeks.dropped(), weeks.counted(), weeks.alongside());
+            return new Outcome(planId, error, conflict, weeks.written(), weeks.dropped(), weeks.counted(), weeks.alongside(),
+                    weeks.weeks());
         }
 
         public boolean created() {
@@ -463,6 +491,8 @@ public class PlanBookService {
             // Il riquadro di «Nuovo piano» (05/11): una disciplina in un giorno e i giorni senza sedute dure, che le settimane
             // rileggono a ogni riscrittura (MixedWeeks). I giorni «no» sono già fra quelli in cui non può (il controller).
             plan.setWishes(request.wishes());
+            // What the coach changed when it read the proposal (28/12), read back at every rewriting like the wishes.
+            plan.setReview(request.review());
             // «Mettile lo stesso» (30/11): le sedute anche nei giorni con altri allenamenti, per ogni piano, i blocchi verso
             // una gara compresi (PlanCalendar.raceBlock); e se due dure nello stesso giorno si mettono, chieste col sì.
             plan.setBesideOthers(request.besideOthers());
@@ -492,7 +522,7 @@ public class PlanBookService {
         }
         PlanCalendar.Written written = calendar.write(userId, plan.getId(), LocaleHolder.current());
         return new Outcome(plan.getId(), null, null, written.written(), written.dropped(), written.counted(),
-                written.alongside());
+                written.alongside(), written.weeks());
     }
 
     /**

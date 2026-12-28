@@ -914,6 +914,63 @@ public class GymCardCheck {
         return withTheirOwnNames(cards);
     }
 
+    /**
+     * The finished cards with an exercise changed by the coach that reads the whole plan ({@link PlanReviewer}, 28/12), or null
+     * when the change does not hold: the exercise that comes in is one this athlete may do and no card has, the one that goes
+     * out is in that card, and the week has no fault it did not have. The sets stay; the numbers too for the same role counted
+     * the same way, and the server's own otherwise - a leg extension does not take the six heavy reps of a hip thrust.
+     */
+    public List<GymCard> swapped(List<GymCard> cards, PlanReviewer.Swap swap, GymCatalogue.Allowed allowed, WeekRules rules,
+            SupportedLanguage language) {
+        Map<String, CatalogExercise> known = allowed.byId();
+        CatalogExercise in = known.get(swap.in());
+        if (in == null || swap.card() < 0 || swap.card() >= cards.size()) {
+            return null;
+        }
+        Reading before = readingOf(cards, rules);
+        List<Line> lines = before.sheets().get(swap.card()).lines();
+        int position = java.util.stream.IntStream.range(0, lines.size())
+                .filter(at -> lines.get(at).id().equals(swap.out())).findFirst().orElse(-1);
+        if (position < 0 || before.has(in.id())) {
+            return null;
+        }
+        Line line = lines.get(position);
+        CatalogExercise out = known.get(swap.out());
+        boolean alike = out != null && out.role() == in.role() && out.dose() == in.dose();
+        Line numbers = alike ? line : byTheServer(in);
+        Line changed = new Line(in.id(), line.sets(), numbers.amount(), numbers.upTo(), numbers.rest(), null,
+                alike ? line.effort() : null);
+        List<Fault> faults = new ArrayList<>(faults(before.with(swap.card(), position, changed), allowed));
+        faults.removeAll(faults(before, allowed));
+        if (!faults.isEmpty()) {
+            return null;
+        }
+        List<GymCard> after = new ArrayList<>(cards);
+        GymCard card = cards.get(swap.card());
+        List<ScannedExercise> exercises = new ArrayList<>(card.exercises());
+        exercises.set(position, exercise(in, changed, changed.sets(), changed.rest(), language));
+        after.set(swap.card(), new GymCard(card.name(), card.day(), card.summary(), exercises));
+        return after;
+    }
+
+    /** Finished cards read again as a coach's answer: only what {@link #faults} needs. */
+    private static Reading readingOf(List<GymCard> cards, WeekRules rules) {
+        List<Sheet> sheets = cards.stream().map(card -> new Sheet(card.name(), card.day(), card.summary(),
+                card.exercises().stream().map(GymCardCheck::lineOf).toList())).toList();
+        return new Reading(sheets, Set.of(), Set.of()).in(rules);
+    }
+
+    /** A finished exercise as the coach would write it: «8-12», «40"» and «25 m» are the numbers they start with. */
+    private static Line lineOf(ScannedExercise exercise) {
+        ScannedSet first = exercise.sets().isEmpty() ? null : exercise.sets().get(0);
+        String reps = first == null || first.reps() == null ? "" : first.reps();
+        java.util.regex.Matcher number = FIRST_NUMBER.matcher(reps);
+        java.util.regex.Matcher range = RANGE.matcher(reps);
+        return new Line(exercise.catalogId() == null ? "" : exercise.catalogId(), exercise.sets().size(),
+                number.find() ? Integer.parseInt(number.group()) : 0, range.find() ? Integer.parseInt(range.group(2)) : 0,
+                first == null || first.restSeconds() == null ? DEFAULT_REST : first.restSeconds(), null, exercise.effort());
+    }
+
     /** No two cards with the same name: the ones that share it take a letter, in their order (23/12: two «Parte alta»). */
     private static List<GymCard> withTheirOwnNames(List<GymCard> cards) {
         Map<String, Integer> letters = new HashMap<>();

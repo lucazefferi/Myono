@@ -140,10 +140,18 @@ public class PlanCalendar {
     /**
      * Quante sedute sono entrate, quante sono rimaste fuori perche' i giorni erano di un altro piano, e quante scritte a
      * mano dall'atleta il piano ha contato fra le sue; e, per un piano accanto agli altri, cosa è successo nei loro giorni.
+     *
+     * @param weeks the weeks as they were written, for the coach that reads a new plan ({@link PlanReviewer}, 28/12); empty for
+     *              a race block, which follows its own phases
      */
-    public record Written(int written, int dropped, int counted, Alongside alongside) {
+    public record Written(int written, int dropped, int counted, Alongside alongside, List<MixedWeeks.Week> weeks) {
 
         static final Written NOTHING = new Written(0, 0, 0);
+
+        /** Without its weeks: for who only wants the numbers. */
+        public Written(int written, int dropped, int counted, Alongside alongside) {
+            this(written, dropped, counted, alongside, List.of());
+        }
 
         public Written(int written, int dropped, int counted) {
             this(written, dropped, counted, Alongside.NONE);
@@ -155,6 +163,7 @@ public class PlanCalendar {
 
         public Written {
             alongside = alongside == null ? Alongside.NONE : alongside;
+            weeks = weeks == null ? List.of() : List.copyOf(weeks);
         }
     }
 
@@ -432,6 +441,7 @@ public class PlanCalendar {
         }
         int dropped;
         int counted = 0;
+        List<MixedWeeks.Week> asWritten = new ArrayList<>();
         // Le sedute di Hyrox e di CrossFit dal catalogo degli allenamenti (lotto 4): chi le sceglie e ne tiene le schede.
         CatalogCards.Writing catalog = catalogCards == null ? null : catalogCards.writing(userId, locale);
         if (plan.isRaceBlock()) {
@@ -468,6 +478,8 @@ public class PlanCalendar {
             List<MixedWeeks.Card> cards = cardsOf(userId, plan.getId(), names);
             // Quello che l'atleta ha scritto nel riquadro di «Nuovo piano» (05/11): l'incastro di MixedWeeks lo sa tenere.
             app.myono.dto.PlanWishes wishes = plan.wishes();
+            // And what the coach changed when it read the plan (28/12).
+            app.myono.dto.PlanReview review = plan.review();
             List<PlanWriter.Session> keptRead = sessionsOf(userId, kept);
             List<MixedWeeks.Kept> keptSessions = new ArrayList<>();
             for (int i = 0; i < kept.size(); i++) {
@@ -475,13 +487,14 @@ public class PlanCalendar {
             }
             // A written sport has no part for MixedWeeks, which would write nothing for it: it keeps the plain weeks.
             if (!mix.parts().isEmpty() && (plan.disciplineMix().isMixed() || !pinned.isEmpty() || !cards.isEmpty()
-                    || !wishes.isEmpty() || !aside.isEmpty() || !keptSessions.isEmpty())) {
+                    || !wishes.isEmpty() || !aside.isEmpty() || !keptSessions.isEmpty() || !review.days().isEmpty())) {
                 // Più discipline (31/10, DA-FARE §55): l'incastro di MixedWeeks, e in coda alla nota il perché del giorno -
                 // in coda, perché la riga del piano prende il titolo da quello che sta prima del primo « · » (rowOf).
                 MixedWeeks.Extras extras = new MixedWeeks.Extras(pinned, alikeInARow(userId), cards, wishes,
-                        alikeSaidNo(userId), aside, others.hardOk(), keptSessions);
+                        alikeSaidNo(userId), aside, others.hardOk(), keptSessions, review);
                 int keptCounted = 0;
                 for (MixedWeeks.Week week : MixedWeeks.write(spec, mix, extras)) {
+                    asWritten.add(week);
                     counted += week.counted();
                     keptCounted += week.kept();
                     hardSkipped.addAll(week.hardSkipped());
@@ -521,6 +534,8 @@ public class PlanCalendar {
             } else {
                 for (PlanWriter.Week week : PlanWriter.write(spec)) {
                     boolean easyWeek = week.load() != PlanWriter.Load.LOAD && week.load() != PlanWriter.Load.START_TEST;
+                    asWritten.add(new MixedWeeks.Week(week.number(), week.total(), week.sessions().stream()
+                            .map(one -> new MixedWeeks.Placed(one, null)).toList(), 0, easyWeek, List.of(), 0));
                     for (PlanWriter.Session one : week.sessions()) {
                         Optional<CatalogCards.Chosen> fromCatalog = catalog == null ? Optional.empty()
                                 : catalog.sessionFor(one.sport(), one.workout(), week.number(), week.total(), easyWeek);
@@ -563,7 +578,7 @@ public class PlanCalendar {
                     .filter(row -> busy.contains(row.getPlannedOn())).count(), hardTogether, hardSkipped);
         }
         // Le spostate a mano sono del piano e stanno nel calendario: contano fra le sue.
-        return new Written(rows.size() + kept.size(), dropped, counted, alongside);
+        return new Written(rows.size() + kept.size(), dropped, counted, alongside, asWritten);
     }
 
     /**
@@ -1699,8 +1714,8 @@ public class PlanCalendar {
                 ProgrammeService.readDays(plan.getUnavailableDays()),
                 taken, weeklyKm,
                 pace == null ? 300 : pace, novice, Map.of(), levelsOf(mine),
-                // The hard runs named in the box (20/12): the plan's turn follows them at every rewrite.
-                PlanWriter.hardRunsOf(plan.wishes().runs()));
+                // The hard runs named in the box (20/12), or the turn the coach gave them (28/12): at every rewrite.
+                PlanWriter.hardRunsOf(plan.wishes().runs().isEmpty() ? plan.review().runs() : plan.wishes().runs()));
     }
 
     /**
@@ -1827,6 +1842,18 @@ public class PlanCalendar {
                 words.toArray(), workout.messageSuffix(), locale), workout.messageSuffix());
         return note.length() > MOST_NOTE ? note.substring(0, MOST_NOTE - 1) + "…" : note;
     }
+
+    /** The title and the numbers of a session, in English, for the coach that reads the plan: «Long run · 12 km at 6:00/km». */
+    String inShort(PlanWriter.Session one) {
+        String note = note(one.workout(), one.args(), Locale.ENGLISH);
+        int title = note.indexOf(" · ");
+        int numbers = title < 0 ? -1 : note.indexOf(" · ", title + 3);
+        String said = numbers < 0 ? note : note.substring(0, numbers);
+        return said.length() > MOST_IN_SHORT ? said.substring(0, MOST_IN_SHORT) : said;
+    }
+
+    /** As long as a session's title and numbers need, for {@link #inShort}. */
+    private static final int MOST_IN_SHORT = 170;
 
     private String say(String key, Locale locale) {
         return messages.getMessage(key, null, key, locale);

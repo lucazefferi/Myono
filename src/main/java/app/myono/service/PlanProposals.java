@@ -464,6 +464,36 @@ public class PlanProposals {
     }
 
     /**
+     * A plan for the coach that reads it before the athlete ({@link PlanReviewer}, 28/12).
+     *
+     * @param weeks its weeks, with Myono's gym cards on their days; empty for a race block
+     * @param saved the ids those cards have in the weeks, in the order of the draft
+     */
+    public record ToReview(List<MixedWeeks.Week> weeks, List<UUID> saved) {
+        /** The lists received, copied (DECISIONI 2026-11-13 (17)). */
+        public ToReview {
+            weeks = List.copyOf(weeks);
+            saved = List.copyOf(saved);
+        }
+    }
+
+    /** The plan of this request as the yes would write it, in a transaction that is rolled back; null when it is not created. */
+    ToReview toReview(UUID userId, PlanBookService.Request request, app.myono.dto.GymDraft drafted) {
+        return transactions.execute(status -> {
+            status.setRollbackOnly();
+            PlanBookService.Outcome planned = book.create(userId, request);
+            if (!planned.created()) {
+                return null;
+            }
+            List<UUID> saved = gym == null || drafted == null ? List.of() : gym.saveForAPlan(userId, drafted);
+            entities.flush();
+            PlanBookService.Outcome outcome = saved.isEmpty() ? planned
+                    : book.attachMyonoCards(userId, planned.planId(), saved).map(planned::with).orElse(planned);
+            return new ToReview(outcome.weeks(), saved);
+        });
+    }
+
+    /**
      * Il piano di questa richiesta, scritto e letto in una transazione che si annulla. With Myono's gym cards ({@code drafted},
      * null while they are being written) saved and put on the plan as the yes does (23/12), so that the months and the weeks
      * say the cards and not the planner's own words for a gym day.

@@ -19,7 +19,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  * info, abitudini e dati strutturati»</i>. Due superfici scrivevano qualcosa che resta per settimane, e
  * ognuna assemblava il suo contesto da sola: la scheda senza carichi né storico, la settimana senza
  * record, peso, recupero. La settimana proposta e' andata il 09/10 (L7), e dal 28/11 le schede le progetta
- * una classe sola ({@link GymDesigner}; prima erano due). Un fatto sul sorgente, come
+ * una classe sola ({@link GymDesigner}; prima erano due). Dal 28/12 chi rilegge il piano intero e lo corregge
+ * ({@link PlanReviewer}) lo legge anche lui. Un fatto sul sorgente, come
  * {@code EveryCoachReadsEveryNoteTest}: chi scrive una scheda chiama
  * {@link AthletePortrait}, e il ritratto chiama a sua volta i blocchi che quelle due
  * prove accettano per suo tramite - altrimenti «legge le note attraverso il ritratto» sarebbe una
@@ -35,7 +36,7 @@ class EveryPlanWriterSeesTheWholePortraitTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"GymDesigner"})
+    @ValueSource(strings = {"GymDesigner", "PlanReviewer"})
     @DisplayName("chi scrive un piano o una scheda chiama il ritratto, e non ricopia i suoi pezzi")
     void everyPlanWriterCallsThePortrait(String writer) throws IOException {
         String source = source(writer);

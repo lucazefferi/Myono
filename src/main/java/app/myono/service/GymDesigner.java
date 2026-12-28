@@ -393,6 +393,76 @@ public class GymDesigner {
         return new GymCard(card.name(), card.day(), why, card.exercises());
     }
 
+    // ---------- the cards corrected by the coach that reads the plan (28/12) ----------
+
+    /**
+     * What a correction of finished cards may use ({@link PlanReviewer}).
+     *
+     * @param allowed what this athlete may do, here and today
+     * @param named   the exercises they picked or named, wanted or not: a correction never touches them
+     * @param words   what they wrote for the cards, for the coach to read
+     * @param rules   the week the cards go in
+     */
+    public record Hands(GymCatalogue.Allowed allowed, Set<String> named, String words, GymCardCheck.WeekRules rules) {
+        /** The set received, copied (DECISIONI 2026-11-13 (17)). */
+        public Hands {
+            named = named == null ? Set.of() : Set.copyOf(named);
+        }
+
+        /** The exercises that can come in, by movement: the id, its role and its main muscles, enough to choose one by. */
+        String promptBlock() {
+            StringBuilder text = new StringBuilder("\nTHE EXERCISES YOU MAY USE in a swap, by movement: id (role, main"
+                    + " muscles).\n");
+            allowed.exercises().stream()
+                    .filter(exercise -> !named.contains(exercise.id()))
+                    .collect(Collectors.groupingBy(CatalogExercise::pattern, java.util.TreeMap::new, Collectors.toList()))
+                    .forEach((pattern, exercises) -> text.append(pattern.name()).append(": ").append(exercises.stream()
+                            .map(exercise -> exercise.id() + " (" + exercise.role().name().toLowerCase(Locale.ROOT) + ", "
+                                    + GymCatalogue.muscles(exercise.primaryMuscles()) + ")")
+                            .collect(Collectors.joining("; "))).append('\n'));
+            return text.toString();
+        }
+    }
+
+    /** The hands for these cards, or null when they are made only of the exercises the athlete picked: nothing to correct. */
+    Hands handsFor(UUID userId, GymBrief brief) {
+        if (brief.onlyPicked()) {
+            return null;
+        }
+        Set<String> wanted = new java.util.LinkedHashSet<>(brief.picked() == null ? List.of() : brief.picked());
+        catalogue.namedIn(brief.words()).forEach(wanted::addAll);
+        Set<String> named = new java.util.LinkedHashSet<>(wanted);
+        catalogue.refusedIn(brief.words()).forEach(named::addAll);
+        return new Hands(catalogue.allowedFor(userId, brief.place(), wanted), named, brief.words(),
+                new GymCardCheck.WeekRules(sportsBeside(userId, brief).stream().anyMatch(GymMethod.OF_THE_LEGS::contains)));
+    }
+
+    /**
+     * The cards with the changes that hold, each on the ones before it. A card that changed loses the coach's why, which was
+     * about the exercises it had, and keeps the warm-up with the main lift it has now.
+     */
+    List<GymCard> swapped(UUID userId, Hands hands, List<GymCard> cards, List<PlanReviewer.Swap> swaps) {
+        SupportedLanguage written = language.of(userId);
+        List<GymCard> now = cards;
+        Set<Integer> changed = new java.util.TreeSet<>();
+        for (PlanReviewer.Swap swap : swaps) {
+            if (hands.named().contains(swap.out()) || hands.named().contains(swap.in())) {
+                continue;
+            }
+            List<GymCard> next = check.swapped(now, swap, hands.allowed(), hands.rules(), written);
+            if (next != null) {
+                now = next;
+                changed.add(swap.card());
+            }
+        }
+        List<GymCard> after = new ArrayList<>(now);
+        changed.forEach(card -> {
+            GymCard one = after.get(card);
+            after.set(card, withWarmUp(new GymCard(one.name(), one.day(), null, one.exercises()), hands.allowed(), written));
+        });
+        return after;
+    }
+
     /** Tutto quello che il coach ha scritto a parole in una scheda: il nome, il perché, le note. */
     private static String wordsOf(GymCard card) {
         StringBuilder text = new StringBuilder();
@@ -456,7 +526,7 @@ public class GymDesigner {
                     .call()
                     .chatResponse();
             budget.recordSpend(reservation.callId(), response);
-            logTheCall(userId, step, effort, began, response);
+            logTheCall(userId, "Gym call " + step, effort, began, response);
             return new Answer(ModelReply.text(response), null);
         } catch (RuntimeException e) {
             log.warn("Designing the gym cards failed for user {}: {}", userId, e.toString());
@@ -469,11 +539,11 @@ public class GymDesigner {
     /**
      * Il tempo e i token di una chiamata nel registro (05/12, Luca: «misura i token»): una scheda sola chiedeva 63 secondi, e il
      * registro diceva solo il totale. Quanto è ragionamento e quanto è risposta lo dice il fornitore; una riga per chiamata,
-     * senza niente dell'atleta oltre al suo id.
+     * senza niente dell'atleta oltre al suo id. La usa anche chi rilegge il piano ({@link PlanReviewer}).
      */
-    private static void logTheCall(UUID userId, String step, String effort, long began, ChatResponse response) {
+    static void logTheCall(UUID userId, String call, String effort, long began, ChatResponse response) {
         var usage = response == null || response.getMetadata() == null ? null : response.getMetadata().getUsage();
-        log.info("Gym call {} ({}) for user {}: {} ms, {} tokens in ({} cached), {} out ({} reasoning)", step, effort,
+        log.info("{} ({}) for user {}: {} ms, {} tokens in ({} cached), {} out ({} reasoning)", call, effort,
                 userId,
                 (System.nanoTime() - began) / 1_000_000, usage == null ? null : usage.getPromptTokens(),
                 AiBudgetGuard.cachedTokensOf(usage), usage == null ? null : usage.getCompletionTokens(),
