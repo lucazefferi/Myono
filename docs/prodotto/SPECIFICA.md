@@ -1558,6 +1558,10 @@ informativo senza vendor lock-in.
 > ora), e sotto la barra Assunte, Basali e Attive. Solo se un dispositivo somma la giornata con le basali; altrimenti il box è
 > quello di prima. Con il quadrante la riga sotto la barra dice «Ne restano» o «Oltre di», non «Deficit calorico»
 > (`docs/DECISIONI.md`, 2026-12-28 (11)).
+> **[v4.916] (2026-12-28)** **Tutte le barre di avanzamento sono a tacche come quella delle calorie**: il recupero di un allenamento in
+> «Cosa ho considerato», il blocco del piano, la riserva del coach, l'attesa di una proposta e le barre degli amministratori. Le tacche
+> sono grigie sulla pista e vanno dal dettaglio all'accento fin dove la barra è carica; la riserva del coach resta gialla dal 70% e
+> rossa dal 90%. L'onda della [v4.677] e della [v4.678] non c'è più (`docs/DECISIONI.md`, 2026-12-28 (14)).
 > **[v4.677] (2026-12-02)** **Le barre a onda si riempiono scoprendosi**: l'onda è già disegnata alla sua misura e si scopre da
 > sinistra fino al suo punto, come una curva sola; prima la barra intera si allargava da zero e le gobbe si stiravano. La linea
 > sottile a destra parte sempre dalla punta dell'onda e finisce ferma in fondo. E a ogni ripetizione dell'onda non c'è più la tacca.

@@ -158,7 +158,7 @@ public record DashboardSummary(
      * @param end       when it ended
      * @param weight    how much it weighed when it ended
      * @param left      how much of it the athlete has recovered by now
-     * @param recovered the share recovered, 0 to 100 in steps of 5: the width of its wave bar, never written as a number
+     * @param recovered the share recovered, 0 to 100 in steps of 5: the width of its bar of ticks, never written as a number
      */
     public record CountedWorkout(String title, String sport, Instant end, Weight weight, Left left, int recovered) {
 

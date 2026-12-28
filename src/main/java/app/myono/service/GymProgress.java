@@ -310,9 +310,8 @@ public final class GymProgress {
         }
 
         /**
-         * La classe della larghezza, a passi di 5 come {@code .fill-N} nel foglio (la CSP non lascia uno stile in linea), e mai
-         * {@code fill-0}: a zero la barra delle onde è la pista intera, e da lì al primo passo l'onda attraversava tutta la
-         * barra tornando indietro. Il primo tratto d'onda dice «è partita».
+         * The class of the width, in steps of 5 like {@code .fill-N} in the sheet (the CSP allows no inline style), and never
+         * {@code fill-0}: with no lit tick the bar looks stopped, and the first one says «è partita».
          */
         public int fill() {
             return Math.max(5, percent / 5 * 5);
