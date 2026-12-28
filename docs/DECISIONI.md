@@ -66121,7 +66121,8 @@ all'icona, e il bordo faceva uno scalino (Luca, con la riga arancione su «La tu
 
 **I muscoli hanno i colori della tavolozza**, come nella carta della Home: l'accento per il gruppo più allenato, verso il dettaglio per gli
 altri (Luca: *«col colore della palette come quella nella carta in home, anziché gradiente giallo rosso»*, e la figura 2D, non l'anatomica).
-La mappa di un allenamento e le schede restano dalla salvia al rosso.
+La mappa di un allenamento e le schede restano dalla salvia al rosso. Accanto, «serie **totali**» e «**in media** a seduta»: sotto il nome
+del gruppo, «626 serie» e «81 min a seduta» sembravano i numeri delle spalle.
 
 **Gli elefanti**: «Pari a 36 elefanti africani», e sotto il disegno con «×36» nell'accento, nella misura della frase (*«sotto e di fianco icona ×36,
 stessa dimensione della scritta»*, poi *«font più piccolo»*). Il disegno l'ha scelto Luca fra due: è di IconPark, licenza
