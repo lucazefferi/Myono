@@ -66121,11 +66121,18 @@ all'icona, e il bordo faceva uno scalino (Luca, con la riga arancione su «La tu
 
 **I muscoli hanno i colori della tavolozza**, come nella carta della Home: l'accento per il gruppo più allenato, verso il dettaglio per gli
 altri (Luca: *«col colore della palette come quella nella carta in home, anziché gradiente giallo rosso»*, e la figura 2D, non l'anatomica).
-La mappa di un allenamento e le schede restano dalla salvia al rosso. Accanto, «serie **totali**» e «**in media** a seduta»: sotto il nome
-del gruppo, «626 serie» e «81 min a seduta» sembravano i numeri delle spalle.
+La mappa di un allenamento e le schede restano dalla salvia al rosso.
+
+**Serie e minuti stanno sotto le tonnellate, e accanto alla sagoma c'è solo il muscolo.** In colonna sotto «Spalle», «626 serie» e «81 min a
+seduta» si leggevano come i numeri delle spalle (Luca: *«Che vuol dire 81min a seduta? Sembra riferito alle spalle»*). «Serie **totali**» e
+«**in media** a seduta» da sole non bastavano: *«continuano a sembrare dati riferiti al solo muscolo citato»*. Era il posto, non la parola.
+
+**Le maratone sono intere, e la frase lo dice**: «Più di 5 maratone», non «Come 5», che per 250 km ne toglieva quasi una (Luca: *«Sono più di
+5 maratone»*).
 
 **Gli elefanti**: «Pari a 36 elefanti africani», e sotto il disegno con «×36» nell'accento, nella misura della frase (*«sotto e di fianco icona ×36,
-stessa dimensione della scritta»*, poi *«font più piccolo»*). Il disegno l'ha scelto Luca fra due: è di IconPark, licenza
+stessa dimensione della scritta»*, poi *«font più piccolo»*). Le due righe
+stanno sulle stesse colonne: il «×» sotto la «a», il numero sotto il numero, con qualsiasi cifra. Il disegno l'ha scelto Luca fra due: è di IconPark, licenza
 Apache 2.0.
 
 **La persona sta davanti al numero.** Con la foto dell'atleta su un manifesto, «2026» gli finiva sulla fronte. Ora il telefono ritaglia chi c'è

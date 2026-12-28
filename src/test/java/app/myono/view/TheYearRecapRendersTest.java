@@ -123,10 +123,10 @@ class TheYearRecapRendersTest {
                 .doesNotContain("??").endsWith("</main>");
         assertThat(words(story(page, "days"))).contains("2 di 9").contains("Ti sei allenato 187 giorni Su 361 giorni dell'anno finora. Più di uno su due.")
                 .contains("Ottobre è il mese più costante: 22 giorni.");
-        assertThat(words(story(page, "distance"))).contains("Hai percorso 1.284 km Come 30 maratone.").contains("Corsa 812 km").contains("Altro 6,0 km")
+        assertThat(words(story(page, "distance"))).contains("Hai percorso 1.284 km Più di 30 maratone.").contains("Corsa 812 km").contains("Altro 6,0 km")
                 .contains("L'uscita più lunga: 24,3 km (corsa, 12 ottobre).");
         assertThat(story(page, "distance")).as("la distanza e la sua unità restano sulla stessa riga").contains("24,3\u00A0km (corsa");
-        assertThat(words(story(page, "gym"))).contains("Hai sollevato 312 tonnellate Pari a 52 elefanti africani ×52").contains("Quadricipiti")
+        assertThat(words(story(page, "gym"))).contains("Hai sollevato 312 tonnellate Pari a 52 elefanti africani × 52").contains("Quadricipiti")
                 .contains("2.140 serie totali").contains("52 min in media a seduta");
         assertThat(words(story(page, "records"))).contains("Hai superato 9 record Eccone 3:")
                 .contains("22:41").contains("14 SET").contains("120,5 kg");
@@ -304,6 +304,16 @@ class TheYearRecapRendersTest {
         }
     }
 
+    /** 28/12, Luca: «continuano a sembrare dati riferiti al solo muscolo citato». */
+    @Test
+    @DisplayName("serie e minuti stanno sotto le tonnellate, e accanto alla sagoma c'è solo il muscolo")
+    void theTotalsAreNotTheMuscles() {
+        String gym = words(story(page(full(), Locale.ITALIAN), "gym"));
+
+        assertThat(gym).containsSubsequence("tonnellate", "2.140 serie totali", "52 min in media a seduta", "Quadricipiti il gruppo più allenato");
+        assertThat(gym.substring(gym.indexOf("Quadricipiti"))).startsWith("Quadricipiti il gruppo più allenato").doesNotContain("serie").doesNotContain("min ");
+    }
+
     /** 28/12, Luca: «col colore della palette come quella nella carta in home, anziché gradiente giallo rosso». */
     @Test
     @DisplayName("i muscoli hanno i colori della tavolozza, come nella carta della Home")
@@ -462,7 +472,7 @@ class TheYearRecapRendersTest {
     void aComparisonNeedsAWholeOne() {
         assertThat(of("SWIMMING").marathons()).isEqualTo(2);
         assertThat(gym(1, 5_999).elephants()).isZero();
-        assertThat(words(story(page(full(361, gym(1, 6_000)), Locale.ITALIAN), "gym"))).contains("Pari a un elefante africano ×1");
+        assertThat(words(story(page(full(361, gym(1, 6_000)), Locale.ITALIAN), "gym"))).contains("Pari a un elefante africano × 1");
         assertThat(words(story(page(full(361, gym(1, 850)), Locale.ITALIAN), "gym"))).doesNotContain("elefant");
     }
 
