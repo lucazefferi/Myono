@@ -39,7 +39,6 @@ class AMixedPlanIsReadFromTheFormTest {
     private static final UUID ATHLETE = UUID.randomUUID();
 
     private final PlanBookService book = mock(PlanBookService.class);
-    private final app.myono.service.OnboardingService onboarding = mock(app.myono.service.OnboardingService.class);
     private final PlanBookController controller;
 
     AMixedPlanIsReadFromTheFormTest() {
@@ -47,7 +46,7 @@ class AMixedPlanIsReadFromTheFormTest {
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "d@example.com", "Davide", Role.USER));
         controller = new PlanBookController(book, mock(ProgrammeService.class), mock(AthleteEventService.class),
                 mock(PlannedSessionService.class), currentUser, mock(CurrentAthlete.class), new RateLimiter(), 30,
-                onboarding, mock(app.myono.service.GymBuilder.class), mock(app.myono.service.WeekAvailabilityService.class));
+                mock(app.myono.service.GymBuilder.class), mock(app.myono.service.WeekAvailabilityService.class));
         when(book.create(any(), any())).thenReturn(new PlanBookService.Outcome(UUID.randomUUID(), null, null, 20, 0, 0));
     }
 
@@ -105,22 +104,6 @@ class AMixedPlanIsReadFromTheFormTest {
                 org.mockito.ArgumentCaptor.forClass(PlanBookService.Request.class);
         org.mockito.Mockito.verify(book).create(any(), request.capture());
         assertThat(request.getValue().daysOff()).isEmpty();
-    }
-
-    /**
-     * Dalla configurazione ancora aperta (31/10, «Il tuo allenamento»), il piano creato riporta alla sua sezione; a
-     * configurazione chiusa, alla pagina del piano come sempre.
-     */
-    @Test
-    @DisplayName("un piano creato con la configurazione aperta torna alla sezione del piano")
-    void aPlanFromTheSetupGoesBackToIt() {
-        when(onboarding.isOpen(ATHLETE)).thenReturn(true);
-        assertThat(sent(List.of("RUNNING", "STRENGTH"), Map.of("volte_RUNNING", "2", "volte_STRENGTH", "2"),
-                new RedirectAttributesModelMap())).isEqualTo("redirect:/welcome/plan#piano");
-
-        when(onboarding.isOpen(ATHLETE)).thenReturn(false);
-        assertThat(sent(List.of("RUNNING", "STRENGTH"), Map.of("volte_RUNNING", "2", "volte_STRENGTH", "2"),
-                new RedirectAttributesModelMap())).startsWith("redirect:/piani/");
     }
 
     @Test

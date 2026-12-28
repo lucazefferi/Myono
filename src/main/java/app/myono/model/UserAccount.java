@@ -223,15 +223,19 @@ public class UserAccount {
     /**
      * When the guided setup was finished or waved away; null while it is still open.
      *
-     * <p>A date rather than a step number: see V40 and {@code OnboardingService} for why the step
-     * itself is derived from the account's contents on every visit instead of being stored here.
+     * <p>What has been answered is never stored: it is read from the account's own contents ({@code OnboardingService}).
      */
     @Column(name = "onboarding_done_at")
     private Instant onboardingDoneAt;
 
+    /** The guide from the first Home to «Nuovo piano» (V308); null for who entered before it existed. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "plan_guide", length = 16)
+    private PlanGuide planGuide;
+
     /**
-     * Quando l'atleta ha scelto i consensi delle letture del telefono nel passo «Sincronizza» dell'ingresso (V263, 29/11):
-     * accesi tutti, alcuni o nessuno. Nullo finché non è passato da lì.
+     * When the athlete chose the consents of the phone's readings - all, some or none (V263, 29/11): on their first Home since
+     * 28/12, in the setup before. Null until then.
      */
     @Column(name = "phone_reads_chosen_at")
     private Instant phoneReadsChosenAt;
@@ -646,9 +650,31 @@ public class UserAccount {
         return onboardingDoneAt;
     }
 
-    /** Closes the guided setup. Only ever set from {@code OnboardingService}, which keeps it idempotent. */
-    public void markOnboardingDone() {
+    /**
+     * Closes the guided setup, and opens the guide to the first plan unless there is one already. Only ever called by
+     * {@code OnboardingService}, which keeps it idempotent.
+     */
+    public void finishOnboarding(boolean hasAPlan) {
         this.onboardingDoneAt = Instant.now();
+        this.planGuide = hasAPlan ? PlanGuide.DONE : PlanGuide.FIRST;
+    }
+
+    public PlanGuide getPlanGuide() {
+        return planGuide;
+    }
+
+    /** The guide took the athlete to «Nuovo piano»: until a plan exists it comes back, and can be put off. */
+    public void followThePlanGuide() {
+        if (planGuide == PlanGuide.FIRST) {
+            planGuide = PlanGuide.AGAIN;
+        }
+    }
+
+    /** The guide is over: a plan exists, or it was put off after the first time. Nothing for who never had it. */
+    public void endThePlanGuide() {
+        if (planGuide != null) {
+            planGuide = PlanGuide.DONE;
+        }
     }
 
     public Instant getPhoneReadsChosenAt() {
@@ -680,15 +706,27 @@ public class UserAccount {
         return true;
     }
 
-    /** The one pop-up the home holds, phone news first: an athlete past the setup is never asked two things at once. */
-    public enum HomeAsk { NONE, PHONE_READS, RESEARCH }
+    /**
+     * The one pop-up the home holds: an athlete past the setup is never asked two things at once. On the first day the phone's
+     * consents, then the guide to the first plan (28/12); then the news about the phone, and the research consent.
+     */
+    public enum HomeAsk { NONE, PHONE_CHOICE, PLAN_GUIDE, PHONE_READS, RESEARCH }
 
     /** What the home asks this athlete now (25/12). */
     public HomeAsk homeAsk() {
+        if (onboardingDoneAt == null) {
+            return HomeAsk.NONE;
+        }
+        if (planGuide != null && phoneReadsChosenAt == null) {
+            return HomeAsk.PHONE_CHOICE;
+        }
+        if (planGuide == PlanGuide.FIRST || planGuide == PlanGuide.AGAIN) {
+            return HomeAsk.PLAN_GUIDE;
+        }
         if (hasNewPhoneReadsToSee()) {
             return HomeAsk.PHONE_READS;
         }
-        return onboardingDoneAt != null && researchAnsweredAt == null ? HomeAsk.RESEARCH : HomeAsk.NONE;
+        return researchAnsweredAt == null ? HomeAsk.RESEARCH : HomeAsk.NONE;
     }
 
     /** The research answer: yes keeps the first date it was given on, no takes it away. */
@@ -703,11 +741,6 @@ public class UserAccount {
 
     public Instant getResearchAnsweredAt() {
         return researchAnsweredAt;
-    }
-
-    /** Opens it again, for an athlete who asks to be walked through a second time. */
-    public void reopenOnboarding() {
-        this.onboardingDoneAt = null;
     }
 
     /**

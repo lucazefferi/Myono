@@ -190,7 +190,7 @@ class ACardOfAnotherSportTest {
         MockHttpServletResponse doneResponse = new MockHttpServletResponse();
         assertThat(controller.ready("MMA", new ExtendedModelMap(), done, htmx("GET", "/plans/new/other/ready"),
                 doneResponse)).isNull();
-        assertThat(doneResponse.getHeader("HX-Redirect")).isEqualTo("/plans/new?sport=OTHER&nome=MMA#blocchi");
+        assertThat(doneResponse.getHeader("HX-Redirect")).isEqualTo("/plans/new?sport=OTHER&nome=MMA&scritta=1#blocchi");
         assertThat((Map<String, Object>) done.getFlashAttributes()).containsEntry("sportCardWritten", true)
                 .containsEntry("sportCardWhy", "Perché.").containsKey("blocksTyped");
 

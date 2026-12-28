@@ -97,6 +97,8 @@
     <link rel="stylesheet" th:href="@{/css/app.css}">
     <link rel="stylesheet" th:href="@{/css/checkin.css}">
     <link rel="stylesheet" th:href="@{/css/footer.css}">
+    <!--/* The forms asked a step at a time (28/12): in the head, because the pages' own scripts and app.js use it. */-->
+    <script th:src="@{/js/steps.js}" defer></script>
 </head>
 <!--/*
   data-zone is the zone the server used to decide what "today" means on this page. app.js compares
@@ -152,23 +154,7 @@
       drawn here inline and, separately, as a plain gradient word on the sign-in page: two logos for
       one brand, and the page every visitor sees first had the one without the ring.
     */-->
-    <!--/*
-      SULLA FINE DELLA CONFIGURAZIONE il marchio e il profilo sono bottoni del modulo che la chiude
-      (form="onboarding-close", la meta in «to»), come ogni altra uscita di quella schermata: da collegamenti portavano
-      alla home e al profilo con la configurazione aperta, la home diceva «La configurazione e' a meta'» sotto «Tutto
-      pronto», e il prossimo accesso tornava su /welcome (verifiche del taglio 10, D-3; Luca: «1 si»). Lo stesso
-      aspetto: il foglio di stile toglie la materia dei bottoni (nav.top button.logo, nav.top button.rbtn). Sulle
-      domande restano collegamenti: li' la configurazione non si chiude, e il cancello riporta alla domanda aperta.
-    */-->
-    <button th:if="${stepId == 'done'}" class="logo" type="submit" form="onboarding-close" name="to"
-            value="/dashboard">
-        <span th:replace="~{fragments/brand :: mark}"></span>
-        <span class="brand-tags">
-            <span th:replace="~{fragments/brand :: beta}"></span>
-            <span th:replace="~{fragments/brand :: version}"></span>
-        </span>
-    </button>
-    <a th:unless="${stepId == 'done'}" class="logo" th:href="@{/dashboard}">
+    <a class="logo" th:href="@{/dashboard}">
         <span th:replace="~{fragments/brand :: mark}"></span>
         <span class="brand-tags">
             <span th:replace="~{fragments/brand :: beta}"></span>
@@ -177,7 +163,9 @@
     </a>
 
     <!--/* The look (palette and style) left the header for the menu on 24/12 (Luca: «Icona colore palette via da home e dentro menu
-         laterale»): layout, «menu-head». Here stay the sync, the chat of Vetro and the flame. */-->
+         laterale»): layout, «menu-head». Here stay the sync, the chat of Vetro and the flame. None of them during the setup
+         (28/12): the gate sends every other page back to the question, and a command that goes nowhere is a broken command. */-->
+    <th:block th:if="${duringSetup == null}">
     <!--/* Sync with the phone's health store (10/12, Luca: «Aggiungi un bottone così in alto a dx che sincronizza con stessa
          animazione»): only in the app, the first command of the header since the palette went to the menu (24/12). While a read runs the
          arrows turn and the ring fills, then the ring closes and the tick shows (health-sync.js, markTop); a tap away from
@@ -206,23 +194,18 @@
     */-->
     <!--/* The flame holds the notifications (14/12, Luca: «sull'icona del profilo, che diventa icona fiammella, che racchiude
          le notifiche»): flames given to the athlete's workouts and new followers, with a red dot and a bubble of the two
-         counts while something is new. The profile moved to the head of the drawer. On the end of the setup it is a button
-         that closes it, like the brand above. */-->
+         counts while something is new. The profile moved to the head of the drawer. */-->
     <!--/* Vetro (24/12, Luca: «Aggiungi in alto a dx comando con icona chat e pallino quando c'è un nuovo messaggio in
          chat»): the chat is a command of the header, between the sync and the flame, with the dot of CoachUnreadAdvice; the
          swap between pages takes the dot from the new page (app.js, data-top-chat). Bento keeps its bubble in the bar. */-->
-    <a class="rbtn top-chat only-vetro" th:href="@{/chat}" th:unless="${stepId == 'done'}" data-top-chat
+    <a class="rbtn top-chat only-vetro" th:href="@{/chat}" data-top-chat
        th:attr="aria-label=${coachUnread == true} ? #{nav.chat.unread} : #{nav.chat},title=#{nav.chat},
                 aria-current=${currentPath == '/chat' or (currentPath != null and #strings.startsWith(currentPath, '/chat/'))} ? 'page' : null">
         <span th:replace="~{fragments/icons :: icon('chat')}"></span>
         <span class="bar-dot" th:if="${coachUnread == true}" aria-hidden="true"></span>
     </a>
     <th:block th:with="noticesNew=${notices != null ? notices.total() : 0}">
-    <button th:if="${stepId == 'done'}" class="rbtn notif-btn" type="submit" form="onboarding-close" name="to"
-            value="/notifiche" th:attr="aria-label=#{notices.open}">
-        <span th:replace="~{fragments/icons :: icon('flame')}"></span>
-    </button>
-    <a class="rbtn notif-btn" th:href="@{/notifiche}" th:unless="${stepId == 'done'}"
+    <a class="rbtn notif-btn" th:href="@{/notifiche}"
        th:classappend="${noticesNew > 0} ? 'is-lit'"
        th:attr="aria-label=${noticesNew > 0} ? #{notices.openNew(${noticesNew})} : #{notices.open},
                 aria-current=${currentPath == '/notifiche'} ? 'page' : null">
@@ -234,6 +217,7 @@
                   th:replace="~{fragments/icons :: icon('people')}"></span><span th:text="${notices.followers()}">2</span></span>
         </span>
     </a>
+    </th:block>
     </th:block>
 </nav>
 
@@ -392,14 +376,6 @@
     <!--/* E sotto, per gli admin (ADMIN_ACCOUNTS), quanto ha speso il modello (04/10). */-->
     <div th:replace="~{fragments/ai-spend :: meter}"></div>
 
-    <!--/*
-      The way back into the guided setup, and only while it is open. An athlete who pressed "later" on
-      question two has no other route back to question two, and the setup banners point at the pages
-      rather than at the walk-through. It disappears for good once the setup is closed, which is why
-      this is the first entry rather than a permanent thirteenth one.
-    */-->
-    <a class="menu-onboarding" th:if="${athlete != null and athlete.onboardingPending()}"
-       th:href="@{/welcome}" th:text="#{menu.onboarding}">Finish setting up</a>
     <!--/*
       Quasi niente di cio' che e' gia' nelle due barre: la home e le schede stanno in basso, a un
       pollice di distanza, e un menu che ripete la barra e' un menu da leggere per intero prima di
@@ -924,7 +900,7 @@
 
   E NON DURANTE LA CONFIGURAZIONE GUIDATA. Chiesto cosi': "la bar centrale deve apparire solo dopo
   onboarding, non ha senso ci sia anche durante onboarding". Ha ragione, e non e' solo estetica: le
-  undici schermate dell'iscrizione sono una strada sola, con avanti, indietro e "lo inserisco dopo",
+  schermate dell'iscrizione sono una strada sola, con avanti, indietro e "salta",
   e una barra che offre cinque destinazioni in mezzo allo schermo e' un invito ad abbandonarla -
   proprio mentre si stanno raccogliendo le risposte senza le quali il resto dell'applicazione non
   puo' dire niente. La configurazione si attraversa, che e' come la si e' voluta: "lo user deve

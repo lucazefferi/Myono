@@ -15,6 +15,7 @@ import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import app.myono.controller.ConsentsController;
@@ -98,19 +99,20 @@ class TheNewPhoneReadingIsAskedOnTheHomeTest {
     }
 
     @Test
-    @DisplayName("chi ha chiuso l'ingresso prima la vede, chi sceglie nell'ingresso o apre i consensi no")
+    @DisplayName("chi ha chiuso l'ingresso prima la vede; chi sceglie entrando o apre i consensi no")
     void whoSeesIt() {
         UserAccount before = new UserAccount(UUID.randomUUID(), "prima@example.com", "x", "Prima", Instant.now());
         assertThat(before.hasNewPhoneReadsToSee()).as("ingresso ancora aperto").isFalse();
-        before.markOnboardingDone();
+        ReflectionTestUtils.setField(before, "onboardingDoneAt", Instant.now());
         assertThat(before.hasNewPhoneReadsToSee()).as("ingresso chiuso prima del battito").isTrue();
         assertThat(before.seeThePhoneReads()).as("la prima apertura dei consensi").isTrue();
         assertThat(before.hasNewPhoneReadsToSee()).as("dopo i consensi").isFalse();
         assertThat(before.seeThePhoneReads()).as("la seconda non è più una novità").isFalse();
 
         UserAccount newcomer = new UserAccount(UUID.randomUUID(), "nuovo@example.com", "x", "Nuovo", Instant.now());
+        newcomer.finishOnboarding(false);
+        assertThat(newcomer.homeAsk()).as("entrando la scelta è la prima cosa").isEqualTo(UserAccount.HomeAsk.PHONE_CHOICE);
         newcomer.choosePhoneReads(Instant.now());
-        newcomer.markOnboardingDone();
-        assertThat(newcomer.hasNewPhoneReadsToSee()).as("scelto nell'ingresso, con il battito").isFalse();
+        assertThat(newcomer.hasNewPhoneReadsToSee()).as("scelto entrando, con il battito").isFalse();
     }
 }

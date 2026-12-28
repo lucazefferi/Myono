@@ -49,12 +49,11 @@ class SixteenIsSaidUnderTheDateTest {
 
     /**
      * Il campo della data dice fino a quando: il selettore del telefono non lascia scegliere un rifiuto (D14). Sulla
-     * registrazione, dove la data e' un campo in vista; nella configurazione la data sta nella piega della riga del
-     * nome (mock 41), e li' non porta vincoli del browser - un max rifiutato in una piega chiusa ferma «Avanti»
-     * senza una parola - e la frase la dice il server, sotto il campo (la prova qui sopra).
+     * registrazione; nella configurazione la data si chiede solo a chi non l'ha (28/12), di testo, e la frase la dice il
+     * server, sotto il campo (la prova qui sopra).
      */
     @Test
-    @DisplayName("il campo della data ha il max dei sedici anni, e la frase sua; nella piega nessun vincolo")
+    @DisplayName("il campo della data ha il max dei sedici anni, e la frase sua; nella configurazione è di testo")
     void theDateFieldHasItsMax() {
         String field = OnboardingPages.field(new AuthPages().register(java.util.Map.of()), "birthDate");
         assertThat(field).contains("max=\"2010-09-27\"")
@@ -62,7 +61,8 @@ class SixteenIsSaidUnderTheDateTest {
                 // Vuota, la data dice che serve: diceva «almeno 16 anni» (verifiche del taglio 10, regole 2.3).
                 .contains("data-missing-message=\"Inserisci la data di nascita: da qui viene la tua età.\"");
 
-        String folded = OnboardingPages.field(new OnboardingPages().page(OnboardingStep.BODY), "birthDate");
-        assertThat(folded).doesNotContain("max=").doesNotContain("required");
+        String typed = OnboardingPages.field(
+                new OnboardingPages(OnboardingPages.withoutABirthDate()).page(OnboardingStep.BODY), "birthDate");
+        assertThat(typed).contains("type=\"text\"").doesNotContain("max=");
     }
 }

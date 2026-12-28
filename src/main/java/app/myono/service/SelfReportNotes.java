@@ -121,26 +121,6 @@ public class SelfReportNotes {
     }
 
     /**
-     * Reads the lines the athlete wrote on purpose, each however short, one after the other.
-     *
-     * <p>The setup's «Altro che dovrei sapere?» asks for one thing per line and suggests «Celiaco»:
-     * seven characters, and a fact for life. The floor of {@link #readAndRemember} is for the chat,
-     * where a short message is «ok» or «grazie»; a line typed into that box is an answer, and until
-     * 03/10 one shorter than twenty characters was thrown away without a word (analisi del 03/10). The
-     * note-reading lane keeps its daily ceiling, and the screen its ten lines.
-     *
-     * <p>All the lines in one background job, not one job per line (14/11): the queue takes at most three jobs of a
-     * kind per athlete ({@code ImportExecutorConfig.ASYNC_QUEUED_PER_ATHLETE}), and ten lines sent as ten jobs lost every
-     * one past the third while the page said they had been kept (revisione del lotto B).
-     */
-    @Async
-    public void readEveryLine(UUID userId, List<String> lines, String where) {
-        for (String line : lines) {
-            read(userId, line, where, 0);
-        }
-    }
-
-    /**
      * Una nota che nomina un dolore appena passato insieme ad altre zone (27/11): divisa in una nota per argomento, e chiuso
      * il pezzo sul dolore passato ({@link MemoryService#splitAndClose}). Qui perché qui c'è il modello, e la corsia è quella
      * delle note, come la divisione di una nota nuova; dopo il commit della chiusura, su un altro filo. Un no del budget o

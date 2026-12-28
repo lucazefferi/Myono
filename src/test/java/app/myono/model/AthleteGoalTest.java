@@ -38,16 +38,6 @@ class AthleteGoalTest {
                 .containsKey("goals.goal." + goal.messageSuffix());
     }
 
-    @ParameterizedTest
-    @DisplayName("every category has a heading in both languages")
-    @EnumSource(AthleteGoal.Category.class)
-    void hasCategoryHeading(AthleteGoal.Category category) {
-        assertThat(bundle("/messages.properties"))
-                .containsKey("goals.category." + category.messageSuffix());
-        assertThat(bundle("/messages_it.properties"))
-                .containsKey("goals.category." + category.messageSuffix());
-    }
-
     @Test
     @DisplayName("every goal belongs to exactly one category, and no category is empty")
     void categoriesPartitionTheGoals() {

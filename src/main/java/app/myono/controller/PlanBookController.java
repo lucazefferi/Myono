@@ -81,9 +81,6 @@ public class PlanBookController {
     private final app.myono.util.RateLimiter rateLimiter;
     private final long eventsPerHour;
 
-    /** La configurazione: un piano creato mentre è aperta torna alla sua sezione del piano (31/10). */
-    private final app.myono.service.OnboardingService onboarding;
-
     /** Le schede che mancano a un piano con la palestra (02/11): le scrive il builder, fuori dalla transazione del piano. */
     private final app.myono.service.GymBuilder gymBuilder;
 
@@ -234,9 +231,9 @@ public class PlanBookController {
             AthleteEventService events, PlannedSessionService planned,
             CurrentUserProvider currentUser, CurrentAthlete athlete,
             app.myono.util.RateLimiter rateLimiter, long eventsPerHour,
-            app.myono.service.OnboardingService onboarding, app.myono.service.GymBuilder gymBuilder,
+            app.myono.service.GymBuilder gymBuilder,
             app.myono.service.WeekAvailabilityService weekDays) {
-        this(book, programme, events, planned, currentUser, athlete, rateLimiter, eventsPerHour, onboarding, gymBuilder,
+        this(book, programme, events, planned, currentUser, athlete, rateLimiter, eventsPerHour, gymBuilder,
                 weekDays, null);
     }
 
@@ -245,9 +242,9 @@ public class PlanBookController {
             AthleteEventService events, PlannedSessionService planned,
             CurrentUserProvider currentUser, CurrentAthlete athlete,
             app.myono.util.RateLimiter rateLimiter, long eventsPerHour,
-            app.myono.service.OnboardingService onboarding, app.myono.service.GymBuilder gymBuilder,
+            app.myono.service.GymBuilder gymBuilder,
             app.myono.service.WeekAvailabilityService weekDays, app.myono.service.PlanNoteReader noteReader) {
-        this(book, programme, events, planned, currentUser, athlete, rateLimiter, eventsPerHour, onboarding, gymBuilder,
+        this(book, programme, events, planned, currentUser, athlete, rateLimiter, eventsPerHour, gymBuilder,
                 weekDays, noteReader, null);
     }
 
@@ -256,10 +253,10 @@ public class PlanBookController {
             AthleteEventService events, PlannedSessionService planned,
             CurrentUserProvider currentUser, CurrentAthlete athlete,
             app.myono.util.RateLimiter rateLimiter, long eventsPerHour,
-            app.myono.service.OnboardingService onboarding, app.myono.service.GymBuilder gymBuilder,
+            app.myono.service.GymBuilder gymBuilder,
             app.myono.service.WeekAvailabilityService weekDays, app.myono.service.PlanNoteReader noteReader,
             app.myono.service.PlanProposals proposals) {
-        this(book, programme, events, planned, currentUser, athlete, rateLimiter, eventsPerHour, onboarding, gymBuilder,
+        this(book, programme, events, planned, currentUser, athlete, rateLimiter, eventsPerHour, gymBuilder,
                 weekDays, noteReader, proposals, null);
     }
 
@@ -269,14 +266,13 @@ public class PlanBookController {
             CurrentUserProvider currentUser, CurrentAthlete athlete,
             app.myono.util.RateLimiter rateLimiter,
             @Value("${app.ratelimit.events-per-hour:30}") long eventsPerHour,
-            app.myono.service.OnboardingService onboarding, app.myono.service.GymBuilder gymBuilder,
+            app.myono.service.GymBuilder gymBuilder,
             app.myono.service.WeekAvailabilityService weekDays, app.myono.service.PlanNoteReader noteReader,
             app.myono.service.PlanProposals proposals, app.myono.service.UserService users) {
         this.users = users;
         this.proposals = proposals;
         this.noteReader = noteReader;
         this.weekDays = weekDays;
-        this.onboarding = onboarding;
         this.gymBuilder = gymBuilder;
         this.book = book;
         this.programme = programme;
@@ -977,11 +973,6 @@ public class PlanBookController {
                     ? gymBuilder.saveForAPlan(userId, drafted)
                     : gymBuilder.writeForAPlan(userId, missing, cards, PlanBookService.gymAskedOf(request));
             written = book.attachMyonoCards(userId, outcome.planId(), saved).orElse(written);
-        }
-        // Dalla configurazione ancora aperta (31/10, la sezione «Il tuo allenamento»): il piano nasce e si torna lì, a
-        // finirla. Senza, l'atleta restava sulla pagina del piano con la configurazione aperta alle spalle.
-        if (onboarding.isOpen(userId)) {
-            return "redirect:/welcome/" + app.myono.model.OnboardingStep.PLAN.id() + "#piano";
         }
         // Quante sedute sono entrate nel calendario, e quante no: a generatore spento non ne entra nessuna
         // per scelta, e la frase «i giorni erano di un altro piano» direbbe il falso.

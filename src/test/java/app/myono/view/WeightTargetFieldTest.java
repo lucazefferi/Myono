@@ -48,8 +48,10 @@ class WeightTargetFieldTest {
                 .as("and one id, because two elements sharing an id is what makes the label"
                         + " ambiguous as well")
                 .isEqualTo(1);
-        // Without its comments: the one in the row explains, by name, why the field is not there.
-        String row = Files.readString(ROW, StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", "");
+        // Without its comments: the one in the row explains, by name, why the field is not there. The file holds the field
+        // too, in a fragment of its own under the row (28/12).
+        String file = Files.readString(ROW, StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", "");
+        String row = file.substring(file.indexOf("th:fragment=\"row(row, index)\""), file.indexOf("th:fragment=\"target(weightKg)\""));
         assertThat(row)
                 .as("the field cannot live in the row: the row is drawn once per goal")
                 .doesNotContain("targetWeightKg");

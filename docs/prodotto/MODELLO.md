@@ -2119,21 +2119,12 @@ centomila token - e ora è tagliata alla lunghezza di una nota, come la chat tag
 scritto: la domanda rimessa nella casella dopo un errore di rete si può pagare due volte, se il server l'aveva già
 tenuta (DA-FARE §23).
 
-**La configurazione guidata (27/09, taglio 10).** Quattro cose ci pagavano, e dal 09/10 tre: «Analizza» degli obiettivi (una lettura
-del modello, una delle 25), ~~la settimana proposta (`/welcome/plan`, più sotto)~~ (tolta con L7), la scheda di palestra scritta dal coach
-(`/welcome/gym/ai`) e le note del passo «C'è qualcosa che devo sapere?» - **ogni riga è una nota, e ogni nota
-è un embedding**: un'interazione delle 25 e un gettone dei 10 al minuto, per riga. Diceva «Due cose»: la settimana e
-la scheda c'erano già, e pagano come sulle loro pagine (verifica del 27/09, corretto il 02/10). Tre difetti lo facevano pagare
-senza che l'atleta l'avesse chiesto: il tasto Invio nel peso target partiva da «Analizza», che era il primo bottone
-del modulo (ora il primo è «Avanti»); un doppio tocco su «Analizza» o su «Avanti» delle note mandava due volte (ora
-partono una volta, con lo script); e una pagina delle note resa dopo un salvataggio parziale, ricaricata, salvava e
-ripagava le righe già salvate (ora un redirect). Il tetto delle dieci righe di una schermata e i dieci al minuto del
-limitatore si incontrano: una settimana chiesta nel minuto prima lascia posto a nove righe, e la decima torna nella
-casella con «Una alla volta»; l'undicesima riga di una schermata torna nella casella con «Riprova tra un minuto» (dal 02/10: prima diceva di premere di nuovo «Avanti», che nello stesso minuto incontrava il limite). Senza script il doppio tocco resta (DA-FARE §23, con la proposta di una guardia sulle
-note doppie). ~~**E la settimana**: con una settimana già proposta il comando pieno del passo è «Avanti», che non chiede
-niente; «Chiedine un'altra» resta, secondario, e costa un'interazione come sulla pagina del piano (T10-D15). Il
-benvenuto promette la settimana solo dove il passo c'è, cioè dove il modello è configurato.~~ Il passo della settimana
-non c'è più dal 09/10, e il benvenuto non la promette (L7).
+**La configurazione guidata.** Dal 28/12 ci paga una cosa sola: le note di «C'è qualcosa che devo sapere?» - **ogni riga è una nota, e
+ogni nota è un embedding**: un'interazione delle 25 e un gettone dei 10 al minuto, per riga, lette dopo la pagina come le note del
+check-up (`SelfReportNotes.readEveryLine`, superficie `notes:self-report`). Le dieci righe di una schermata sono il tetto: l'undicesima
+torna nella casella con la sua frase. Fino al 28/12 pagavano anche «Analizza» degli obiettivi (`goal-text`, uscito con la lettura
+che faceva: le tessere del peso dicono la stessa cosa con un tocco), le foto delle schede e le schede di palestra, che ora si
+chiedono da «Nuovo piano»; e fino al 09/10 la settimana proposta (L7).
 
 **Il secondo controllo (25/09)** è una chiamata in più per ogni consiglio, un decimo della risposta o
 meno: le regole e la risposta in ingresso, una parola in uscita. Sta nel registro come

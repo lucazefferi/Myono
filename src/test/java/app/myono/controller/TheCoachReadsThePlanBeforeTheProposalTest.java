@@ -82,7 +82,7 @@ class TheCoachReadsThePlanBeforeTheProposalTest {
                 java.time.LocalDate.of(2026, 12, 28), java.time.LocalTime.NOON));
         controller = new PlanBookController(book, programme, mock(AthleteEventService.class),
                 mock(PlannedSessionService.class, org.mockito.Mockito.RETURNS_DEEP_STUBS), currentUser, athlete,
-                new RateLimiter(), 30, mock(app.myono.service.OnboardingService.class), gymBuilder,
+                new RateLimiter(), 30, gymBuilder,
                 mock(app.myono.service.WeekAvailabilityService.class), null, proposals);
         controller.draftCardsWith(new PlanCardDrafts(queued::add));
         controller.readPlansWith(reviewer);

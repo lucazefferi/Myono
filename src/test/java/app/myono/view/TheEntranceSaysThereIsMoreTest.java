@@ -15,9 +15,9 @@ import app.myono.model.OnboardingStep;
 class TheEntranceSaysThereIsMoreTest {
 
     @ParameterizedTest
-    @EnumSource(value = OnboardingStep.class, names = {"BODY", "SPORTS", "GOALS"})
-    @DisplayName("i passi lunghi dell'ingresso hanno la pastiglia prima di «Avanti»")
-    void theLongStepsSayThereIsMore(OnboardingStep step) {
+    @EnumSource(OnboardingStep.class)
+    @DisplayName("le due schermate dell'ingresso hanno il segno «c'è altro sotto» prima del comando")
+    void bothScreensSayThereIsMore(OnboardingStep step) {
         String page = new OnboardingPages().page(step);
         int pill = page.indexOf("data-more-below");
         assertThat(pill).as(step.name()).isPositive().isLessThan(page.indexOf("onboarding-go"));

@@ -11,42 +11,32 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * The target weight typed during setup is the one the weight page reads, or the athlete is told why
- * not.
+ * The target weight typed in «Obiettivi» is the one the weight page reads, or the athlete is told why not.
  *
- * <p>There is one place a target weight lives — {@code users.target_weight_kg} — and both screens
- * reach it through the same service, so "the number I typed in the setup should reach the weight
- * page" is already true whenever it is stored at all. The hole was the "at all": the input is drawn
- * for the whole weight area, {@code updateGoals} keeps the number only when a goal that uses it is
- * ticked, and between those two facts an athlete could type 70, press Continue, and find "no target
- * weight" on the weight page with nothing having said a word.
+ * <p>There is one place a target weight lives, {@code users.target_weight_kg}, and every page reaches it through the same
+ * service. The hole was that {@code updateGoals} keeps the number only when a goal that uses it is ticked: an athlete could
+ * type 70, save, and find «no target weight» with nothing having said a word. Clearing the number is right - a target nothing
+ * points at would keep entering the coach's context - and being silent about it was the defect.
  *
- * <p>Clearing the number is right and stays — a target nothing points at would keep entering the
- * coach's context long after the athlete stopped aiming at it. Being silent about it was the defect.
- *
- * <p>The refusal fires only when none of the three directions is ticked. Maintenance still clears
- * the number, because there the athlete has said the weight they are aiming at is today's, and
- * moving from "lose weight, 70" to "maintain" has to stay one tick rather than a tick plus a manual
- * deletion.
+ * <p>The refusal fires only when none of the three directions is ticked. Maintenance still clears the number, because there the
+ * weight aimed at is today's, and moving from «lose weight, 70» to «maintain» has to stay one tick. The setup asked it too, on
+ * a screen that is gone since 28/12.
  */
-class OnboardingTargetWeightTest {
+class TheTargetWeightIsOneNumberTest {
 
     private static final Path SERVICE = Path.of("src/main/java/app/myono/service/UserService.java");
-    private static final Path STEP =
-            Path.of("src/main/resources/templates/onboarding/goals.html");
+    private static final Path GOALS =
+            Path.of("src/main/resources/templates/user/goals.html");
     private static final Path WEIGHT_PAGE =
             Path.of("src/main/resources/templates/weight/index.html");
     private static final Path WEIGHT_CONTROLLER =
             Path.of("src/main/java/app/myono/controller/WeightController.java");
 
     @Test
-    @DisplayName("the setup writes the target the weight page reads")
+    @DisplayName("«Obiettivi» writes the target the weight page reads")
     void oneNumberOnePlace() throws IOException {
-        assertThat(read(STEP))
-                .as("the setup screen sends the same property the goals page does (a text field since taglio 10)")
-                .contains("name=\"targetWeightKg\"")
-                .as("and posts it to the handler that saves goals")
-                .contains("@{/welcome/goals}");
+        assertThat(read(GOALS)).contains("fragments/goal-row :: target(");
+        assertThat(read(Path.of("src/main/resources/templates/fragments/goal-row.html"))).contains("name=\"targetWeightKg\"");
         assertThat(read(WEIGHT_CONTROLLER))
                 .as("the weight page reads it back off the account, not from a copy of its own")
                 .contains("users.getGoalsForm(userId).getTargetWeightKg()");

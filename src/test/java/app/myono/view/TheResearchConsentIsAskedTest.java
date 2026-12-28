@@ -12,6 +12,7 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import org.springframework.test.util.ReflectionTestUtils;
 import app.myono.model.UserAccount;
 
 /**
@@ -65,7 +66,7 @@ class TheResearchConsentIsAskedTest {
         UserAccount athlete = new UserAccount(UUID.randomUUID(), "a@example.com", "x", "A", Instant.now());
         athlete.choosePhoneReads(Instant.now());
         assertThat(athlete.homeAsk()).as("ingresso aperto").isEqualTo(UserAccount.HomeAsk.NONE);
-        athlete.markOnboardingDone();
+        ReflectionTestUtils.setField(athlete, "onboardingDoneAt", Instant.now());
         assertThat(athlete.homeAsk()).isEqualTo(UserAccount.HomeAsk.RESEARCH);
         assertThat(athlete.getResearchConsentAt()).as("spento finché non lo accende").isNull();
 
@@ -79,7 +80,7 @@ class TheResearchConsentIsAskedTest {
         assertThat(athlete.getResearchAnsweredAt()).isEqualTo(GIVEN.plusSeconds(120));
 
         UserAccount before = new UserAccount(UUID.randomUUID(), "b@example.com", "x", "B", Instant.now());
-        before.markOnboardingDone();
+        ReflectionTestUtils.setField(before, "onboardingDoneAt", Instant.now());
         assertThat(before.homeAsk()).as("la novità del telefono prima").isEqualTo(UserAccount.HomeAsk.PHONE_READS);
         before.seeThePhoneReads();
         assertThat(before.homeAsk()).as("poi la domanda").isEqualTo(UserAccount.HomeAsk.RESEARCH);

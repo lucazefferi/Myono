@@ -51,7 +51,7 @@ class TheNewPlanSpeaksTheAthletesLanguageTest {
         when(planned.thisWeek(athlete)).thenReturn(new WeekAtAGlance(List.of()));
         PlanBookController controller = new PlanBookController(mock(PlanBookService.class),
                 mock(ProgrammeService.class), events, planned, users, now, new app.myono.util.RateLimiter(), 30,
-                mock(app.myono.service.OnboardingService.class), mock(app.myono.service.GymBuilder.class), mock(app.myono.service.WeekAvailabilityService.class));
+                mock(app.myono.service.GymBuilder.class), mock(app.myono.service.WeekAvailabilityService.class));
 
         ExtendedModelMap model = new ExtendedModelMap();
         controller.create(null, null, null, Locale.ITALIAN, model);

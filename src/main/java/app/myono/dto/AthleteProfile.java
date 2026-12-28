@@ -57,16 +57,6 @@ public record AthleteProfile(
         String timeZone,
 
         /**
-         * Whether the guided setup is still open for this athlete.
-         *
-         * <p>Here rather than fetched separately because every page already reads this row once, and
-         * the side menu offers the way back into the setup on every page while it is open. A second
-         * lookup for one boolean would have undone the work that got a page render down to one read of
-         * the users table.
-         */
-        boolean onboardingPending,
-
-        /**
          * Bento or Vetro (V226), the axis beside the palette: here for the same reason as the accent - every page writes it
          * into {@code <html data-style="…">}, and the row is already read once per page.
          */
@@ -96,7 +86,6 @@ public record AthleteProfile(
                 account.getNeckCm(),
                 account.getHipCm(),
                 account.getTimeZone(),
-                account.getOnboardingDoneAt() == null,
                 account.getPreferredStyle(),
                 account.isAnatomicalFigure());
     }

@@ -7,7 +7,11 @@
 <body>
 <main class="app-shell">
     <th:block th:with="backTo=${scheduleSport.name() == 'OTHER'} ? @{/plans/new(sport='OTHER')} : @{/allenamento(sport=${scheduleSport.id()})}">
-    <div th:replace="~{fragments/back-link :: back(${backTo})}">Back.</div>
+    <div class="steps-top">
+        <div th:replace="~{fragments/back-link :: back(${backTo})}">Back.</div>
+        <!--/* «Ricomincia da capo» (28/12): c'è solo dove le risposte di prima sono tornate, fino al passo dopo (steps.js). */-->
+        <button class="steps-restart" type="button" data-steps-restart hidden th:text="#{steps.restart}">Start again</button>
+    </div>
     </th:block>
 
     <!--/*
@@ -46,10 +50,14 @@
     <section class="card plan-create" th:if="${scheduleSport.usesBlocks()}"
              th:with="noun=${scheduleSport.planNoun()}">
         <form class="plan-create-wizard" data-plan-create-wizard data-step="1" th:action="@{/plans/new/blocks}" method="post"
-              th:attr="data-plan-create-start=${blocksStart == true} ? '2' : (${runError != null} ? '4' : (${sportCardError != null} ? '5' : null))">
+              data-steps-ends="/plans/new"
+              th:attr="data-plan-create-start=${blocksStart == true} ? '2' : (${runError != null} ? '4' : (${sportCardError != null} ? '5' : null)),
+                       data-steps-fresh=${runWritten == true or sportCardWritten == true or blocksScanned == true} ? 'true' : null">
             <input type="hidden" name="sport" th:value="${scheduleSport.id()}">
             <!--/* «Altro» (12/12): la disciplina scritta a mano viaggia con ogni invio, la scheda e «Me la scrive Myono». */-->
             <input type="hidden" name="sportName" th:if="${sportName != null}" th:value="${sportName}">
+            <!--/* La scheda scritta da Myono ha un indirizzo suo (28/12): un rifiuto torna qui, e non alle domande. */-->
+            <input type="hidden" name="scritta" value="1" th:if="${param.scritta != null}">
             <!--/* La freccia in cima (04/12, il mock dei moduli a passi): «Indietro» del passo, dal secondo; lo script la mostra. */-->
             <button class="orb-x plan-create-arrow" type="button" data-plan-create-back data-plan-create-arrow hidden
                     th:attr="aria-label=#{plan.add.back}"><span th:replace="~{fragments/icons :: icon('chev-left')}"></span></button>
@@ -418,15 +426,13 @@
         <!--/* Una foto letta (19/10) riapre la creazione sul passo «Nome ed esercizi» gia' riempito (data-plan-create-start),
              con il nome da scrivere: come «La scrivo io», niente e' salvato finche' non si preme «Crea scheda». */-->
         <form class="plan-create-wizard" data-plan-create-wizard data-step="1"
-              data-plan-create-max-exercises="12" data-plan-create-max-sets="12"
+              data-plan-create-max-exercises="12" data-plan-create-max-sets="12" data-steps-ends="/plans/new"
               th:attr="data-plan-create-start=${gymStart},
+                       data-steps-fresh=${gymImported == true} ? 'true' : null,
                        data-plan-create-exercise-label=#{plan.field.exercise},
                        data-plan-create-set-one=#{plan.createWizard.oneSet},
                        data-plan-create-set-many=#{plan.createWizard.manySets('{count}')}"
               th:action="@{/plans/new}" method="post">
-            <!--/* Dalle foto di un giorno della configurazione (31/10): «Crea scheda» torna a quel passo. */-->
-            <input type="hidden" name="ritornoGiorni" th:if="${welcomeReturn != null}" th:value="${welcomeReturn}">
-
             <!--/* La barra dei passi a trattini, quella di tutta l'app (04/10, Luca: «le barre di avanzamento devono
                  essere tutte a trattini»). Sopra, «Passo 2 di 4 · Giorni»: lo scrive lo script da data-step-label,
                  con il nome della tappa in corso. I due passi del builder sono solo della strada di Myono
@@ -659,8 +665,8 @@
                     <p class="plan-q" th:text="#{plan.brief.picked}">Exercises from the catalogue</p>
                     <ul class="gym-picked" data-catalog-picked>
                         <li th:each="row : ${gymForm.pickedRows()}">
-                            <input type="hidden" name="gymPicked" th:value="${row[0]}">
-                            <input type="hidden" name="gymPickedNames" th:value="${row[1]}">
+                            <input type="hidden" name="gymPicked" data-steps-kept th:value="${row[0]}">
+                            <input type="hidden" name="gymPickedNames" data-steps-kept th:value="${row[1]}">
                             <span class="gym-picked-name" th:text="${row[1]}">Bench press</span>
                             <button class="orb-x" type="button" data-catalog-picked-remove
                                     th:attr="aria-label=#{plan.brief.picked.remove}"><span
@@ -670,8 +676,8 @@
                     <!--/* Lo stampo di una riga, che lo script copia per ogni scelta: la X è l'icona della casa. */-->
                     <template data-catalog-picked-row>
                         <li>
-                            <input type="hidden" name="gymPicked">
-                            <input type="hidden" name="gymPickedNames">
+                            <input type="hidden" name="gymPicked" data-steps-kept>
+                            <input type="hidden" name="gymPickedNames" data-steps-kept>
                             <span class="gym-picked-name"></span>
                             <button class="orb-x" type="button" data-catalog-picked-remove
                                     th:attr="aria-label=#{plan.brief.picked.remove}"><span

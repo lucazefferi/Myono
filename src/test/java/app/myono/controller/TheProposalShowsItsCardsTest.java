@@ -70,7 +70,7 @@ class TheProposalShowsItsCardsTest {
                 java.time.LocalDate.of(2026, 12, 1), java.time.LocalTime.NOON));
         controller = new PlanBookController(book, programme, mock(AthleteEventService.class),
                 mock(PlannedSessionService.class, org.mockito.Mockito.RETURNS_DEEP_STUBS), currentUser, athlete,
-                new RateLimiter(), 30, mock(app.myono.service.OnboardingService.class), gymBuilder,
+                new RateLimiter(), 30, gymBuilder,
                 mock(app.myono.service.WeekAvailabilityService.class), null, proposals);
         controller.draftCardsWith(new PlanCardDrafts(queued::add));
         PlanBookService.Outcome created = new PlanBookService.Outcome(PLAN, null, null, 16, 0, 0);

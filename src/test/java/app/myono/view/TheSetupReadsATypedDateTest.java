@@ -28,20 +28,21 @@ import app.myono.model.OnboardingStep;
  * «An invalid form control with name='birthDate' is not focusable». Ora la data si scrive come la si dice,
  * «14/05/1994», e la legge il server; la data salvata si mostra nella stessa forma.
  */
-class TheFoldedBirthDateIsTextTest {
+class TheSetupReadsATypedDateTest {
 
     @Test
-    @DisplayName("nella piega la data è di testo, senza vincoli del browser, e la salvata si legge «12/04/1993»")
-    void theFoldedDateIsText() {
-        String field = OnboardingPages.field(LayoutPages.main(new OnboardingPages().page(OnboardingStep.BODY)),
-                "birthDate");
-        assertThat(field).contains("type=\"text\"").contains("value=\"12/04/1993\"").contains("placeholder=\"gg/mm/aaaa\"")
-                .doesNotContain("type=\"date\"").doesNotContain("required").doesNotContain("max=")
+    @DisplayName("il nome e la data si chiedono solo a chi non li ha, e la data è di testo, senza vincoli di forma del browser")
+    void theDateIsAskedOnlyWhenMissing() {
+        String known = LayoutPages.main(new OnboardingPages().page(OnboardingStep.BODY));
+        assertThat(known).doesNotContain("id=\"birthDate\"").doesNotContain("id=\"displayName\"");
+        String missing = LayoutPages.main(new OnboardingPages(OnboardingPages.withoutABirthDate()).page(OnboardingStep.BODY));
+        assertThat(OnboardingPages.field(missing, "birthDate")).contains("type=\"text\"")
+                .contains("placeholder=\"gg/mm/aaaa\"").doesNotContain("type=\"date\"").doesNotContain("max=")
                 .doesNotContain("pattern=");
     }
 
     @Test
-    @DisplayName("«14/05/1994» scritto nella piega si salva come il 14 maggio 1994")
+    @DisplayName("«14/05/1994» si salva come il 14 maggio 1994")
     void aDateAsPeopleWriteItIsSaved() {
         OnboardingPages pages = new OnboardingPages();
         pages.post("/welcome/body", "displayName", "Giulia Rossi", "birthDate", "14/05/1994",

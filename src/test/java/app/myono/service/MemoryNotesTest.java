@@ -71,35 +71,8 @@ class MemoryNotesTest {
     }
 
     /**
-     * The sentence about their goals is one note, the latest (scan, giro 5).
-     *
-     * <p>Each «Analizza» with a different sentence added one more, outside every count; and one that
-     * a coach's observation already resembled was not kept at all, then lost when the observation was
-     * pruned. Now it replaces the one before, and is never judged a duplicate of somebody else's note.
-     */
-    @Test
-    @DisplayName("the goals sentence replaces the previous one and is never a duplicate")
-    void theGoalsAreOneNote() throws Exception {
-        assertThat(service.rememberGoals(athlete, "  Maratona di Roma a marzo  "))
-                .isEqualTo(MemoryService.Remembered.STORED);
-
-        verify(memories).replaceTheOne(any(), eq(athlete), eq("Maratona di Roma a marzo"), any(),
-                eq(MemorySource.PROFILE));
-        verify(memories, never()).findSimilar(any(), any(), anyDouble(), anyInt());
-        // The embedding is a call to the provider: no pooled connection waits on it (giro 6). The
-        // delete and the insert are one transaction in the repository, after the call.
-        assertThat(MemoryService.class.getMethod("rememberGoals", UUID.class, String.class)
-                .isAnnotationPresent(org.springframework.transaction.annotation.Transactional.class))
-                .isFalse();
-        assertThat(AiMemoryRepository.class.getMethod("replaceTheOne", UUID.class, UUID.class,
-                String.class, float[].class, MemorySource.class)
-                .isAnnotationPresent(org.springframework.transaction.annotation.Transactional.class))
-                .isTrue();
-    }
-
-    /**
-     * And no note at all is a duplicate of the goals sentence: what the athlete said in the check-up
-     * is written by the application, and it went with the goals at the next «Analizza» too (giro 8).
+     * No note is a duplicate of the sentence about the goals (written until 28/12): what the athlete said in the check-up
+     * used to be lost behind it (giro 8).
      */
     @Test
     @DisplayName("what the athlete said elsewhere is kept even when the goals sentence says the same")

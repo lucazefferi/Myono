@@ -57,10 +57,6 @@ public final class TextLimits {
     public static final int QUICK_QUESTION = 500;
     /** Una nota del coach, scritta dall'atleta o corretta da lui. */
     public static final int MEMORY_NOTE = 500;
-    /** L'obiettivo raccontato a parole nell'iscrizione: diventa una nota, quindi quanto una nota. */
-    public static final int GOAL_TEXT = MEMORY_NOTE;
-    /** Le note dell'iscrizione, una per riga: fino a dieci note intere, con i loro a capo. */
-    public static final int ONBOARDING_NOTES = 10 * (MEMORY_NOTE + 1);
     /** Il dettaglio di un obiettivo («maratona sotto le 3:30»). */
     public static final int GOAL_DETAIL = 300;
     /** Ciascuna delle tre risposte libere del profilo: intenzione, limiti, condizioni alimentari. */
@@ -236,17 +232,6 @@ public final class TextLimits {
      * VARCHAR(600)}.
      */
     public static final int PROGRAMME_FEEDBACK = 600;
-    /**
-     * Un numero delle discipline nell'iscrizione e negli obiettivi: sedute e km a settimana, i due
-     * massimali.
-     */
-    public static final int DISCIPLINE_NUMBER = 5;
-    /**
-     * I km a settimana di una disciplina sulla pagina degli obiettivi, come si scrivono: «1999,5».
-     * Un campo di testo dal 26/09 (taglio 6): in un campo numerico «12,5» diventava 125, valido, e si
-     * salvava in silenzio ({@code DisciplineChoice.KM_PATTERN}).
-     */
-    public static final int WEEKLY_KM = 7;
     /**
      * Il peso del corpo come si scrive, la pesata e il peso target: «400,00» al massimo. Un campo di
      * testo dal 26/09 (taglio 6): in un campo numerico «62,5» diventava 625 ({@code BodyWeightField}).

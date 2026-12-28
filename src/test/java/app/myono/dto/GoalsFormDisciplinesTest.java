@@ -79,11 +79,12 @@ class GoalsFormDisciplinesTest {
         });
     }
 
-    /** Uno sport in declarable() e non nella griglia non partirebbe dall'ingresso, e il suo salva lo cancellerebbe. */
+    /** A tile of the entrance that has no row in the form would be drawn on nothing. */
     @Test
-    @DisplayName("the entrance grid has exactly the declarable sports")
-    void theGridHasEverySport() {
-        assertThat(DisciplineChoice.ONBOARDING_GRID).containsExactlyInAnyOrderElementsOf(SportType.declarable());
+    @DisplayName("the entrance's five tiles are declarable sports")
+    void theEntranceShowsSportsWeHave() {
+        assertThat(DisciplineChoice.AT_THE_DOOR).hasSize(5).doesNotHaveDuplicates();
+        assertThat(SportType.declarable()).containsAll(DisciplineChoice.AT_THE_DOOR);
     }
 
     /** Due righe dello stesso sport in una richiesta scritta a mano: la prima vince, come in of(), e non due INSERT. */

@@ -33,9 +33,12 @@ import app.myono.service.RunProposals;
 @Controller
 public class RunCardController {
 
-    /** Where a written card, or its refusal, is shown: the creation page of the sport. */
+    /**
+     * Where a written card is shown: the creation page of the sport, at an address of its own ({@code scritta}). The page of
+     * the questions keeps its address and its answers, so «Indietro» from the card goes back to the last question (28/12).
+     */
     static String pageOf(SportType sport) {
-        return "redirect:/plans/new?sport=" + sport.id() + "#blocchi";
+        return "redirect:/plans/new?sport=" + sport.id() + "&scritta=1#blocchi";
     }
 
     private final RunDesigner designer;

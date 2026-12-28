@@ -204,20 +204,6 @@ class SelfReportNotesTest {
     }
 
     /**
-     * Una riga della configurazione e' una risposta, non una chiacchiera: «Celiaco» sono sette caratteri e
-     * un fatto per la vita, e la soglia della chat la buttava via senza una parola (analisi del 03/10).
-     */
-    @Test
-    @DisplayName("a line typed on purpose is read however short")
-    void aLineTypedOnPurposeIsReadHoweverShort() {
-        modelAnswers("Soffre di celiachia.");
-
-        notes.readEveryLine(ATHLETE, List.of("Celiaco"), "onboarding");
-
-        verify(memory).rememberIfNew(eq(ATHLETE), eq("Soffre di celiachia."), eq(MemorySource.SELF_REPORT), any());
-    }
-
-    /**
      * <b>Listening to the athlete is a completion, and a completion is counted.</b>
      *
      * <p>This test used to assert the opposite — that the call went under the uncapped prefix so
@@ -304,10 +290,6 @@ class SelfReportNotesTest {
         assertThat(sourceOf("WorkoutSessionService"))
                 .as("the session note and every exercise note, once, when the workout ends")
                 .contains("selfReports.readAndRemember(userId, written.get(), \"workout\")");
-        assertThat(Files.readString(Path.of("src/main/java/app/myono/controller/OnboardingController.java"),
-                        StandardCharsets.UTF_8))
-                .as("and the setup's «anything I should know?», every line however short (03/10), in one job (14/11)")
-                .contains("selfReports.readEveryLine(userId, read, \"onboarding\")");
     }
 
     /**

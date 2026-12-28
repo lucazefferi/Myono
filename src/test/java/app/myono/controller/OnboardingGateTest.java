@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
-import app.myono.model.OnboardingStep;
 import app.myono.model.Role;
 import app.myono.security.CurrentUser;
 import app.myono.security.CurrentUserProvider;
@@ -50,7 +49,6 @@ class OnboardingGateTest {
 
         signedIn();
         when(onboarding.isOpen(ATHLETE)).thenReturn(true);
-        when(onboarding.firstMissingRequired(ATHLETE)).thenReturn(Optional.of(OnboardingStep.BODY));
     }
 
     private void signedIn() {
@@ -72,23 +70,6 @@ class OnboardingGateTest {
         return gate.preHandle(request, new MockHttpServletResponse(), new Object());
     }
 
-    /**
-     * Il piano è obbligatorio dal 17/12, e si fa sulle pagine dei piani e delle schede: mentre manca solo lui sono aperte, o
-     * l'ingresso che ci manda sarebbe un giro chiuso. Il resto resta chiuso.
-     */
-    @Test
-    @DisplayName("con il solo piano da fare, le pagine dei piani e delle schede sono aperte, e nient'altro")
-    void thePlanPagesOpenForThePlan() throws Exception {
-        assertThat(allowed("/piani/nuovo")).as("con un'altra domanda aperta").isFalse();
-        when(onboarding.firstMissingRequired(ATHLETE)).thenReturn(Optional.of(OnboardingStep.PLAN));
-        assertThat(allowed("/piani/nuovo")).isTrue();
-        assertThat(allowed("/piani/proposta")).isTrue();
-        assertThat(allowed("/plans/new")).isTrue();
-        assertThat(allowed("/esercizi/scegli")).isTrue();
-        assertThat(allowed("/dashboard")).isFalse();
-        assertThat(allowed("/pianificazione")).as("un nome che comincia uguale").isFalse();
-    }
-
     @Test
     @DisplayName("a new account cannot reach the rest of the application")
     void theRestOfTheApplicationIsClosed() throws Exception {
@@ -99,12 +80,12 @@ class OnboardingGateTest {
     }
 
     @Test
-    @DisplayName("and is sent to the question it still owes")
-    void itSendsThemBackToTheQuestion() throws Exception {
+    @DisplayName("and is sent to the door of the setup, which opens on the screen they got to")
+    void itSendsThemBackToTheDoor() throws Exception {
         MockHttpServletResponse response = visit("/dashboard");
 
         assertThat(response.getStatus()).isEqualTo(302);
-        assertThat(response.getHeader("Location")).isEqualTo("/welcome/body");
+        assertThat(response.getHeader("Location")).isEqualTo("/welcome");
     }
 
     /** A gate in front of the door out is not a gate, it is a lock. */
@@ -164,12 +145,12 @@ class OnboardingGateTest {
                 .isTrue();
     }
 
+    /** Until the setup is closed: answers given elsewhere do not open the app by themselves. */
     @Test
-    @DisplayName("an athlete who has answered everything required walks straight through")
-    void answeringOpensIt() throws Exception {
-        when(onboarding.firstMissingRequired(ATHLETE)).thenReturn(Optional.empty());
-
-        assertThat(allowed("/dashboard")).isTrue();
+    @DisplayName("the gate stands until the setup is closed, on the page of the plan too")
+    void itStandsUntilTheSetupIsClosed() throws Exception {
+        assertThat(allowed("/dashboard")).isFalse();
+        assertThat(allowed("/piani/nuovo")).as("the plan is made in the app, after the setup").isFalse();
     }
 
     /** The sign-in page is not behind the setup, and asking who is signed in there would throw. */
@@ -194,7 +175,7 @@ class OnboardingGateTest {
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         assertThat(gate.preHandle(request, response, new Object())).isFalse();
-        assertThat(response.getHeader("HX-Redirect")).isEqualTo("/welcome/body");
+        assertThat(response.getHeader("HX-Redirect")).isEqualTo("/welcome");
         assertThat(response.getStatus()).isEqualTo(204);
     }
 

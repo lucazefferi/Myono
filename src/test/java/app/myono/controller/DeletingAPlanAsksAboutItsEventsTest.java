@@ -48,7 +48,7 @@ class DeletingAPlanAsksAboutItsEventsTest {
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "d@example.com", "Davide", Role.USER));
         controller = new PlanBookController(mock(PlanBookService.class), programme, events, mock(PlannedSessionService.class),
                 currentUser, mock(CurrentAthlete.class), new RateLimiter(), 30,
-                mock(app.myono.service.OnboardingService.class), mock(GymBuilder.class),
+                mock(GymBuilder.class),
                 mock(app.myono.service.WeekAvailabilityService.class));
         when(programme.deletePlan(ATHLETE, PLAN)).thenReturn(4);
     }

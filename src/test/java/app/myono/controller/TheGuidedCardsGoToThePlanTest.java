@@ -149,8 +149,7 @@ class TheGuidedCardsGoToThePlanTest {
         PlanBookController controller = new PlanBookController(service, mock(ProgrammeService.class),
                 mock(AthleteEventService.class), mock(PlannedSessionService.class, org.mockito.Mockito.RETURNS_DEEP_STUBS),
                 currentUser, athlete,
-                new app.myono.util.RateLimiter(), 30, mock(app.myono.service.OnboardingService.class),
-                mock(app.myono.service.GymBuilder.class), mock(app.myono.service.WeekAvailabilityService.class));
+                new app.myono.util.RateLimiter(), 30, mock(app.myono.service.GymBuilder.class), mock(app.myono.service.WeekAvailabilityService.class));
 
         ExtendedModelMap model = new ExtendedModelMap();
         controller.create(null, List.of(mine.toString(), UUID.randomUUID().toString()), "3", Locale.ITALIAN, model);
