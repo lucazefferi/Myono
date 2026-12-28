@@ -1,7 +1,6 @@
 package app.myono.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.within;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -27,9 +26,7 @@ import org.springframework.cache.annotation.Cacheable;
 import app.myono.dto.AthleteNow;
 import app.myono.dto.AthleteProfile;
 import app.myono.dto.BeatenRecord;
-import app.myono.dto.HeartRateZone;
 import app.myono.dto.PersonalRecord;
-import app.myono.dto.PhoneHistoryView.Point;
 import app.myono.dto.RecordRow;
 import app.myono.dto.YearRecap;
 import app.myono.model.Accent;
@@ -39,12 +36,12 @@ import app.myono.model.RecordMeasure;
 import app.myono.model.Sex;
 import app.myono.model.SupportedLanguage;
 import app.myono.model.Theme;
-import app.myono.repository.TelemetryQueryRepository;
 import app.myono.repository.TelemetryQueryRepository.HeartSeconds;
-import app.myono.repository.YearRecapRepository;
+import app.myono.repository.TelemetryQueryRepository;
 import app.myono.repository.YearRecapRepository.MonthRow;
 import app.myono.repository.YearRecapRepository.OutingRow;
 import app.myono.repository.YearRecapRepository.SportRow;
+import app.myono.repository.YearRecapRepository;
 
 /** «Il tuo 2026» (27/12): a story exists only when the year has something to put in it, and says only what it can count. */
 class TheYearRecapHidesWhatItDoesNotHaveTest {
@@ -61,9 +58,8 @@ class TheYearRecapHidesWhatItDoesNotHaveTest {
     private final UserService users = mock(UserService.class);
     private final MuscleWork muscles = mock(MuscleWork.class);
     private final HistoryAndRecordsService records = mock(HistoryAndRecordsService.class);
-    private final PhoneHistoryService phone = mock(PhoneHistoryService.class);
     private final YearRecapService recaps = new YearRecapService(year, telemetry, users, new HeartRateZoneCalculator(),
-            muscles, records, phone);
+            muscles, records);
 
     @BeforeEach
     void theAthlete() {
@@ -85,18 +81,17 @@ class TheYearRecapHidesWhatItDoesNotHaveTest {
     }
 
     @Test
-    @DisplayName("con i soli giorni restano l'inizio, i giorni e la fine")
+    @DisplayName("con i soli giorni restano l'inizio, i giorni, che sportivo sei e la fine")
     void onlyTheDays() {
         sports(new SportRow("CROSSFIT", 12, 0, 40_000, 12));
         when(year.months(ATHLETE, ROME, FROM, TO)).thenReturn(List.of(new MonthRow(3, 9, 12)));
 
         YearRecap recap = recap();
 
-        assertThat(recap.stories()).containsExactly("intro", "days", "end");
+        assertThat(recap.stories()).containsExactly("intro", "days", "portrait", "end");
         assertThat(recap.distances()).isEmpty();
         assertThat(recap.longest()).isNull();
         assertThat(recap.gym()).isNull();
-        assertThat(recap.heart()).isNull();
         assertThat(recap.records().beaten()).isZero();
         assertThat(recap.activeDays()).isEqualTo(9);
     }
@@ -109,12 +104,11 @@ class TheYearRecapHidesWhatItDoesNotHaveTest {
                 .thenReturn(Optional.of(new OutingRow("RUNNING", 21_100, LocalDate.of(2026, 10, 4))));
         when(muscles.ofAll(eq(ATHLETE), any(), any(), eq(true)))
                 .thenReturn(new MuscleWork.YearOfLifting(null, 50_000, 300, 18));
-        heart(new HeartSeconds(MAX_HR, 140, 3_600, 5));
         when(records.recordsBeaten(ATHLETE, ROME, 2026)).thenReturn(List.of(run("5k", 0.04)));
 
         YearRecap recap = recap();
 
-        assertThat(recap.stories()).containsExactly("intro", "days", "distance", "gym", "heart", "records", "end");
+        assertThat(recap.stories()).containsExactly("intro", "days", "distance", "gym", "records", "portrait", "end");
         assertThat(recap.longest()).isEqualTo(new YearRecap.Longest("RUNNING", 21_100, LocalDate.of(2026, 10, 4)));
     }
 
@@ -144,6 +138,39 @@ class TheYearRecapHidesWhatItDoesNotHaveTest {
         assertThat(months.get(0)).isEqualTo(new YearRecap.Month(1, 0, 0));
         assertThat(months.get(1)).isEqualTo(new YearRecap.Month(2, 5, 6));
         assertThat(months.get(11)).isEqualTo(new YearRecap.Month(12, 3, 3));
+    }
+
+    /** 28/12, Luca: from the first workout, imported or logged. Who already trained the year before is told all of it. */
+    @Test
+    @DisplayName("l'anno parte dal primo allenamento: i mesi, i giorni e i minuti a settimana")
+    void theYearBeginsWithTheFirstWorkout() {
+        sports(new SportRow("RUNNING", 40, 0, 96 * 3_600 / 2, 40));
+        when(year.months(ATHLETE, ROME, FROM, TO)).thenReturn(List.of(new MonthRow(9, 3, 3), new MonthRow(12, 9, 9)));
+        assertThat(recap().overTheWorld()).as("su tutto l'anno sono 55 minuti a settimana").isFalse();
+
+        when(year.firstWorkout(ATHLETE, ROME)).thenReturn(Optional.of(LocalDate.of(2026, 9, 23)));
+        YearRecap recap = recap();
+        assertThat(recap.months()).containsExactly(new YearRecap.Month(9, 3, 3), new YearRecap.Month(10, 0, 0), new YearRecap.Month(11, 0, 0),
+                new YearRecap.Month(12, 9, 9));
+        assertThat(recap.daysElapsed()).isEqualTo(96);
+        assertThat(recap.whole()).isFalse();
+        assertThat(recap.totals().weeklyMinutes()).isEqualTo(210);
+        assertThat(on("2027-01-10T10:00:00Z").daysElapsed()).isEqualTo(100);
+        assertThat(on("2027-01-10T10:00:00Z").over()).isTrue();
+
+        when(year.firstWorkout(ATHLETE, ROME)).thenReturn(Optional.of(LocalDate.of(2025, 11, 2)));
+        assertThat(recap().whole()).isTrue();
+        assertThat(recap().daysElapsed()).isEqualTo(361);
+        assertThat(recap().months()).hasSize(12);
+    }
+
+    @Test
+    @DisplayName("una settimana sola non dice quanto uno si allena")
+    void oneGoodWeekIsNotAnAverage() {
+        sports(new SportRow("RUNNING", 10, 0, 5 * 3_600, 10));
+        when(year.firstWorkout(ATHLETE, ROME)).thenReturn(Optional.of(LocalDate.of(2026, 12, 21)));
+
+        assertThat(recap().totals().weeklyMinutes()).isEqualTo(75);
     }
 
     @Test
@@ -224,31 +251,37 @@ class TheYearRecapHidesWhatItDoesNotHaveTest {
     }
 
     @Test
-    @DisplayName("il cuore si racconta da cinque allenamenti con la serie, e dice quanti sono")
+    @DisplayName("il battito dice il tipo di sportivo da cinque allenamenti con la serie")
     void theHeartNeedsFiveWorkouts() {
         heart(new HeartSeconds(MAX_HR, 140, 3_600, 4));
-        assertThat(recap().heart()).isNull();
+        assertThat(recap().portrait()).isNull();
 
         heart(new HeartSeconds(MAX_HR, 140, 3_600, 5));
-        assertThat(recap().heart().workouts()).isEqualTo(5);
+        assertThat(recap().portrait().kind()).isEqualTo(YearRecap.Kind.RHYTHM);
     }
 
     /** 190 cuts the zones at 95, 114, 133, 152 and 171; 200 at 100, 120, 140, 160 and 180: 171 is zone 5 there and 4 here. */
     @Test
     @DisplayName("ogni allenamento ha le zone della sua massima; sotto la prima il tempo conta nelle ore e in nessuna zona")
     void theZones() {
-        heart(new HeartSeconds(MAX_HR, 90, 600, 6), new HeartSeconds(MAX_HR, 95, 1_800, 6),
+        heart(new HeartSeconds(MAX_HR, 90, 7_200, 6), new HeartSeconds(MAX_HR, 95, 1_800, 6),
                 new HeartSeconds(MAX_HR, 171, 600, 6), new HeartSeconds(200, 171, 1_200, 6));
 
-        YearRecap.Heart heart = recap().heart();
+        YearRecap.Effort effort = recap().portrait().effort();
 
-        assertThat(heart.seconds()).isEqualTo(4_200);
-        assertThat(heart.zones()).extracting(HeartRateZone::number).containsExactly(1, 2, 3, 4, 5);
-        assertThat(heart.zones().get(0).percentage()).isCloseTo(50.0, within(0.01));
-        assertThat(heart.zones().get(1).percentage()).isZero();
-        assertThat(heart.zones().get(2).percentage()).isZero();
-        assertThat(heart.zones().get(3).percentage()).isCloseTo(33.33, within(0.01));
-        assertThat(heart.zones().get(4).percentage()).isCloseTo(16.67, within(0.01));
+        assertThat(effort.zones()).containsExactly(50, 0, 0, 33, 17);
+        assertThat(effort.hard()).isEqualTo(50);
+        assertThat(effort.hours()).isEqualTo(3);
+    }
+
+    @Test
+    @DisplayName("con ogni lettura sotto la prima zona il tipo lo dicono gli sport")
+    void noTimeInAnyZone() {
+        sports(new SportRow("RUNNING", 12, 0, 40_000, 12));
+        heart(new HeartSeconds(MAX_HR, 80, 3_600, 8));
+
+        assertThat(recap().portrait().kind()).isEqualTo(YearRecap.Kind.LOYAL);
+        assertThat(recap().portrait().effort()).isNull();
     }
 
     /** The pool has ten connections for every page: ten recaps opened together would take them all for seconds. */
@@ -281,32 +314,6 @@ class TheYearRecapHidesWhatItDoesNotHaveTest {
     void theYearIsNotComputedUnderTheLockOfTheCache() throws Exception {
         assertThat(YearRecapService.class.getMethod("of", UUID.class, AthleteNow.class).getAnnotation(Cacheable.class).sync())
                 .isFalse();
-    }
-
-    @Test
-    @DisplayName("con ogni lettura sotto la prima zona la storia del cuore non c'è")
-    void noTimeInAnyZone() {
-        heart(new HeartSeconds(MAX_HR, 80, 3_600, 8));
-
-        assertThat(recap().heart()).isNull();
-    }
-
-    @Test
-    @DisplayName("il battito a riposo si dice da tre mesi letti in su, con i mesi veri")
-    void theRestingHeart() {
-        heart(new HeartSeconds(MAX_HR, 140, 3_600, 5));
-        Point march = resting(3, "58");
-        Point april = resting(4, "56");
-        Point june = resting(6, "52");
-        when(phone.restingByMonth(ATHLETE, 2026)).thenReturn(List.of(march, april));
-        assertThat(recap().heart().resting()).isEmpty();
-
-        when(phone.restingByMonth(ATHLETE, 2026)).thenReturn(List.of(march, april, june));
-        assertThat(recap().heart().resting()).containsExactly(march, april, june);
-    }
-
-    private static Point resting(int month, String beats) {
-        return new Point(LocalDate.of(2026, month, 1), 20, new BigDecimal(beats), null);
     }
 
     @Test

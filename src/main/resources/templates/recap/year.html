@@ -11,7 +11,7 @@
   story). The closing story holds the four numbers of the year.
 
   A story without data is not in `stories`, and a sentence is only there when it is true: «più di uno su due» needs more
-  than half of the days, the kilos say how many sessions they come from, the resting heart rate needs three months.
+  than half of the days, the kilos say how many sessions they come from.
 
   Every story has its photograph and its «Condividi»: the script draws the story as it stands here (.yr-top and .yr-body) on
   the picture, so what is written in them is what is shared. The commands stay out of it, and so does what has data-yr-out.
@@ -21,12 +21,12 @@
 */-->
 <main class="app-shell yr-shell">
 <div class="yr" data-yr
-     th:with="year=${recap.year()}, gym=${recap.gym()}, heart=${recap.heart()}, best=${recap.bestMonth()},
+     th:with="year=${recap.year()}, gym=${recap.gym()}, best=${recap.bestMonth()},
               over=${recap.over()}, metres=${recap.metres()},
               lifted=${recap.gym() != null and recap.gym().kilos() > 0},
               full=${T(java.time.format.TextStyle).FULL_STANDALONE},
               topSport=${#lists.isEmpty(recap.distances()) or recap.distances().get(0).sport() == null ? 'running' : recap.distances().get(0).sport().toLowerCase()},
-              photos=${recap.photos()}, fitness=${recap.fitness()}"
+              photos=${recap.photos()}, fitness=${recap.fitness()}, portrait=${recap.portrait()}"
      th:attr="data-yr-title=#{yearRecap.mine(${year})}, data-yr-file='myono-' + ${year} + '.jpg'">
 
     <div class="dash-progress yr-progress" aria-hidden="true">
@@ -95,19 +95,18 @@
             </div>
         </div>
         <div class="yr-body" th:if="${name == 'days'}">
-            <h2 class="yr-kicker"><span th:replace="~{fragments/icons :: icon('calendar')}"></span><span th:text="#{yearRecap.days.kicker}">Active days</span></h2>
-            <div class="yr-beside">
-            <p class="yr-number" th:text="${recap.activeDays()}">187</p>
+            <h2 class="yr-kicker"><span th:replace="~{fragments/icons :: icon('calendar')}"></span><span th:text="#{${'yearRecap.days.did.' + (recap.sex() == null ? 'any' : recap.sex().name() == 'FEMALE' ? 'woman' : 'man')}}">You trained</span></h2>
+            <p class="yr-number"><span th:text="${recap.activeDays()}">187</span> <small th:text="#{yearRecap.figure.days(${recap.activeDays()})}">days</small></p>
             <p class="yr-lede">
-                <span th:text="${over} ? #{yearRecap.days.of(${recap.daysElapsed()})} : #{yearRecap.days.sofar(${recap.daysElapsed()})}">Out of 361 days.</span>
+                <span th:text="${!recap.whole()} ? #{yearRecap.days.since(${recap.daysElapsed()}, ${T(java.time.Month).of(recap.since().getMonthValue()).getDisplayName(full, #locale)})}
+                               : (${over} ? #{yearRecap.days.of(${recap.daysElapsed()})} : #{yearRecap.days.sofar(${recap.daysElapsed()})})">Out of 361 days.</span>
                 <span th:if="${recap.activeDays() * 2 > recap.daysElapsed()}" th:text="#{yearRecap.days.half}">More than one in two.</span>
             </p>
-            </div>
-            <ol class="yr-months">
+            <ol class="yr-months" th:with="across=${recap.dotsAcross()}, tall=${T(app.myono.dto.YearRecap.Month).height(recap.dotsAcross())}">
                 <li th:each="one : ${recap.months()}" th:classappend="${one.month() == best.month() ? 'is-best' : ''}"
                     th:with="length=${T(java.time.YearMonth).of(year, one.month()).lengthOfMonth()}">
-                    <svg class="yr-dots" viewBox="0 0 24 88" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"
-                         th:with="lit=${T(app.myono.dto.YearRecap.Month).dots(1, one.days())}, rest=${T(app.myono.dto.YearRecap.Month).dots(one.days() + 1, length)}">
+                    <svg class="yr-dots" th:attr="viewBox='0 0 ' + ${across * 8} + ' ' + ${tall}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"
+                         th:with="lit=${T(app.myono.dto.YearRecap.Month).dots(1, one.days(), across)}, rest=${T(app.myono.dto.YearRecap.Month).dots(one.days() + 1, length, across)}">
                         <path class="yr-dots-rest" fill="none" stroke-width="3" stroke-linecap="round" th:attr="d=${rest}"/>
                         <path class="yr-dots-lit" fill="none" stroke-width="6" stroke-linecap="round" th:attr="d=${lit}"/>
                     </svg>
@@ -116,15 +115,15 @@
                     <span aria-hidden="true" th:text="${T(java.time.Month).of(one.month()).getDisplayName(T(java.time.format.TextStyle).NARROW_STANDALONE, #locale)}">O</span>
                 </li>
             </ol>
-            <p class="yr-note">
+            <p class="yr-note" th:if="${#lists.size(recap.months()) > 1}">
                 <b th:text="${#strings.capitalize(T(java.time.Month).of(best.month()).getDisplayName(full, #locale))}">October</b>
                 <span th:text="#{yearRecap.days.best(${best.days()})}">is your steadiest month: 22 days.</span>
             </p>
         </div>
 
         <div class="yr-body" th:if="${name == 'distance'}">
-            <h2 class="yr-kicker" th:with="distanceGlyph=${'sport-' + topSport}"><span th:replace="~{fragments/icons :: icon(${distanceGlyph})}"></span><span th:text="#{yearRecap.distance.kicker}">Kilometres</span></h2>
-            <p class="yr-number" th:classappend="${metres >= 1000000 ? 'is-long' : ''}">
+            <h2 class="yr-kicker" th:with="distanceGlyph=${'sport-' + topSport}"><span th:replace="~{fragments/icons :: icon(${distanceGlyph})}"></span><span th:text="#{yearRecap.distance.did}">You covered</span></h2>
+            <p class="yr-number">
                 <span th:text="${#numbers.formatDecimal(metres / 1000, 1, 'DEFAULT', metres < 10000 ? 1 : 0, 'DEFAULT')}">1,284</span>
                 <small>km</small>
             </p>
@@ -136,20 +135,20 @@
                     <span class="yr-row-sign" th:with="glyph=${'sport-' + sport}"><span th:replace="~{fragments/icons :: icon(${glyph})}">x</span></span>
                     <span class="yr-row-name" th:text="#{'sport.short.' + ${sport}}">Run</span>
                     <svg class="yr-bar" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect class="yr-track" width="100%" height="8" rx="4"/><rect height="8" rx="4" th:attr="width=${row.sharePercent() < 3 ? 3 : row.sharePercent()} + '%'"/></svg>
-                    <span class="yr-row-figure" th:text="${#numbers.formatDecimal(row.metres() / 1000, 1, 'DEFAULT', row.metres() < 10000 ? 1 : 0, 'DEFAULT')} + ' km'">812 km</span>
+                    <span class="yr-row-figure" th:text="${#numbers.formatDecimal(row.metres() / 1000, 1, 'DEFAULT', row.metres() < 10000 ? 1 : 0, 'DEFAULT')} + '&#160;km'">812 km</span>
                 </li>
             </ul>
             <p class="yr-note" th:if="${recap.longest() != null}"
                th:with="long=${recap.longest()},
-                        length=${#numbers.formatDecimal(recap.longest().metres() / 1000, 1, 'DEFAULT', 1, 'DEFAULT')} + ' km',
+                        length=${#numbers.formatDecimal(recap.longest().metres() / 1000, 1, 'DEFAULT', 1, 'DEFAULT')} + '&#160;km',
                         what=#{'sport.short.' + ${recap.longest().sport() != null ? recap.longest().sport().toLowerCase() : 'other'}},
                         monthName=${T(java.time.Month).of(recap.longest().day().getMonthValue()).getDisplayName(full, #locale)}"
                th:text="#{yearRecap.distance.longest(${length}, ${#strings.toLowerCase(what)}, ${long.day().getDayOfMonth()}, ${monthName})}">The longest one: 24.3 km.</p>
         </div>
 
         <div class="yr-body" th:if="${name == 'gym'}">
-            <h2 class="yr-kicker"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span><span th:text="#{yearRecap.gym.kicker}">Gym</span></h2>
-            <p class="yr-number" th:if="${lifted}" th:classappend="${gym.kilos() >= 1000000 ? 'is-long' : ''}">
+            <h2 class="yr-kicker"><span th:replace="~{fragments/icons :: icon('sport-strength')}"></span><span th:text="${lifted} ? #{yearRecap.gym.did} : #{yearRecap.gym.did.sessions}">You lifted</span></h2>
+            <p class="yr-number" th:if="${lifted}">
                 <span th:text="${gym.kilos() < 1000} ? ${#numbers.formatInteger(gym.kilos(), 1, 'DEFAULT')}
                                : ${#numbers.formatDecimal(gym.kilos() / 1000.0, 1, 'DEFAULT', gym.kilos() < 10000 ? 1 : 0, 'DEFAULT')}">312</span>
                 <small th:text="${gym.kilos() < 1000} ? 'kg' : #{yearRecap.unit.tonnes}">tonnes</small>
@@ -157,9 +156,9 @@
             <p class="yr-like" th:if="${lifted and gym.elephants() > 0}" th:text="#{yearRecap.gym.elephants(${gym.elephants()})}">As heavy as 52 African elephants.</p>
             <p class="yr-lede" th:if="${lifted}"
                th:text="${gym.sessionsWithSets() == gym.sessions()} ? #{yearRecap.gym.lifted(${gym.sessions()})}
-                        : #{yearRecap.gym.logged(${gym.sessionsWithSets()}, ${gym.sessions()})}">The weight lifted in 94 sessions.</p>
-            <p class="yr-number" th:unless="${lifted}" th:text="${gym.sessions()}">94</p>
-            <p class="yr-lede" th:unless="${lifted}" th:text="#{yearRecap.gym.sessions(${gym.sessions()})}">Sessions at the gym.</p>
+                        : #{yearRecap.gym.logged(${gym.sessionsWithSets()}, ${gym.sessions()})}">In 94 sessions.</p>
+            <p class="yr-number" th:unless="${lifted}"><span th:text="${gym.sessions()}">94</span> <small th:text="#{yearRecap.gym.sessions(${gym.sessions()})}">sessions</small></p>
+            <p class="yr-like" th:unless="${lifted}" th:text="#{yearRecap.gym.there}">at the gym.</p>
             <div class="yr-gym" th:if="${gym.muscles() != null or gym.sets() > 0 or gym.averageMinutes() != null}">
                 <div class="yr-figures" aria-hidden="true" th:if="${gym.muscles() != null}">
                     <th:block th:replace="~{fragments/muscle-map :: mini(${gym.muscles()})}"></th:block>
@@ -181,35 +180,11 @@
             </div>
         </div>
 
-        <div class="yr-body" th:if="${name == 'heart'}">
-            <h2 class="yr-kicker"><span th:replace="~{fragments/icons :: icon('heart')}"></span><span th:text="#{yearRecap.heart.kicker}">Heart rate</span></h2>
-            <p class="yr-number" th:with="hours=${heart.seconds() / 3600}">
-                <span th:text="${hours > 0 ? hours : heart.seconds() / 60}">212</span>
-                <small th:text="${hours > 0} ? #{yearRecap.unit.hours(${hours})} : #{yearRecap.unit.minutes}">hours</small>
-            </p>
-            <p class="yr-lede" th:text="#{yearRecap.heart.lede(${heart.workouts()})}">With your heart rate recorded, over 140 workouts.</p>
-            <!--/* The five zones as five columns: as high as the time spent in them, the whole height being the longest one. */-->
-            <ul class="yr-zones">
-                <li class="yr-zone" th:each="zone : ${heart.zones()}" th:classappend="'is-' + ${zone.number()}"
-                    th:with="high=${heart.column(zone, 96)}, name=#{'zone.' + ${zone.number()}}">
-                    <span class="yr-zone-share" th:text="${#numbers.formatDecimal(zone.percentage(), 1, 0)} + '%'">22%</span>
-                    <svg class="yr-column" viewBox="0 0 48 96" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect class="yr-track" x="8" width="32" height="96" rx="6"/><rect x="8" width="32" rx="6" th:if="${high > 0}" th:attr="y=${96 - high}, height=${high}"/></svg>
-                    <span class="yr-zone-name" th:text="${#strings.substringAfter(name, ' - ')} ?: ${name}">Easy</span>
-                </li>
-            </ul>
-            <p class="yr-note" th:if="${#lists.size(heart.resting()) >= 3}"
-               th:with="from=${heart.resting().get(0)}, to=${heart.resting().get(heart.resting().size() - 1)}"
-               th:text="#{yearRecap.heart.rest(${#numbers.formatDecimal(from.value(), 1, 0)},
-                        ${T(java.time.Month).of(from.from().getMonthValue()).getDisplayName(full, #locale)},
-                        ${#numbers.formatDecimal(to.value(), 1, 0)},
-                        ${T(java.time.Month).of(to.from().getMonthValue()).getDisplayName(full, #locale)})}">Resting heart rate: 58 in January, 52 in December.</p>
-        </div>
-
         <div class="yr-body" th:if="${name == 'records'}">
-            <h2 class="yr-kicker"><span th:replace="~{fragments/icons :: icon('record')}"></span><span th:text="#{yearRecap.records.kicker}">Records</span></h2>
-            <p class="yr-number" th:text="${recap.records().beaten()}">9</p>
+            <h2 class="yr-kicker"><span th:replace="~{fragments/icons :: icon('record')}"></span><span th:text="#{yearRecap.records.did}">You beat</span></h2>
+            <p class="yr-number"><span th:text="${recap.records().beaten()}">9</span> <small th:text="#{yearRecap.figure.records(${recap.records().beaten()})}">records</small></p>
             <p class="yr-lede" th:with="shown=${#lists.size(recap.records().shown())}">
-                <span th:text="#{yearRecap.records.lede(${recap.records().beaten()}, ${year})}">Personal records beaten in 2026.</span>
+                <span th:text="#{yearRecap.records.lede(${recap.records().beaten()}, ${year})}">Your personal records of 2026.</span>
                 <span th:if="${shown > 0 and shown < recap.records().beaten()}" th:text="#{yearRecap.records.some(${shown})}">Here are 4 of them:</span>
             </p>
             <ul class="yr-records">
@@ -226,26 +201,51 @@
         <!--/* Two comparisons and no third (28/12): people of the athlete's sex and age, from the treadmill tests of a registry, and
              the world, of which only one thing is measured, who moves as long as the WHO asks. */-->
         <div class="yr-body" th:if="${name == 'rank'}">
-            <h2 class="yr-kicker"><span th:replace="~{fragments/icons :: icon('globe')}"></span><span th:text="#{yearRecap.rank.kicker}">Rank</span></h2>
+            <h2 class="yr-kicker"><span th:replace="~{fragments/icons :: icon('globe')}"></span><span th:text="${fitness == null} ? #{yearRecap.rank.world} : (${fitness.top()} ? #{yearRecap.rank.top} : #{yearRecap.rank.better})">You are in the top</span></h2>
             <th:block th:if="${fitness != null}">
-                <p class="yr-like" th:text="${fitness.top()} ? #{yearRecap.rank.top} : #{yearRecap.rank.better}">Top</p>
                 <p class="yr-number" th:text="${fitness.top() ? 100 - fitness.betterThan() : fitness.betterThan()} + '%'">12%</p>
-                <p class="yr-like" th:text="#{${'yearRecap.rank.' + (fitness.woman() ? 'women' : 'men')}}">of the men of your age, by fitness.</p>
+                <p class="yr-like" th:text="#{${'yearRecap.rank.' + (recap.sex().name() == 'FEMALE' ? 'women' : 'men')}}">of the men of your age, by fitness.</p>
                 <p class="yr-lede" th:if="${recap.overTheWorld()}" th:text="#{yearRecap.rank.world.too}">And you move more than 31% of the world's adults.</p>
             </th:block>
             <th:block th:if="${fitness == null}">
-                <p class="yr-like" th:text="#{yearRecap.rank.world}">More active than</p>
                 <p class="yr-number">31%</p>
                 <p class="yr-like" th:text="#{yearRecap.rank.world.who}">of the adults in the world.</p>
             </th:block>
         </div>
 
         <div class="yr-body" th:if="${name == 'fitness'}">
-            <h2 class="yr-kicker"><span th:replace="~{fragments/icons :: icon('person')}"></span><span th:text="#{yearRecap.fitness.kicker}">Fitness age</span></h2>
-            <p class="yr-number"><span th:text="${fitness.years()}">29</span> <small th:text="#{yearRecap.fitness.years}">years</small></p>
+            <h2 class="yr-kicker"><span th:replace="~{fragments/icons :: icon('person')}"></span><span th:text="#{yearRecap.fitness.did}">Your fitness is</span></h2>
+            <p class="yr-number"><span th:text="${fitness.years()}">29</span> <small th:text="#{yearRecap.fitness.years}">years old</small></p>
             <p class="yr-like" th:text="${fitness.younger() > 0} ? #{yearRecap.fitness.younger(${fitness.younger()})} : #{yearRecap.fitness.same}">9 years younger than you.</p>
-            <p class="yr-lede" th:with="run=${#numbers.formatDecimal(fitness.metres() / 1000, 1, 'DEFAULT', 1, 'DEFAULT')} + ' km'"
-               th:text="#{yearRecap.fitness.from(${run}, ${T(app.myono.service.Durations).asWritten(fitness.seconds())})}">Estimated from your best run: 10.0 km in 45:12.</p>
+            <p class="yr-lede" th:with="run=${#numbers.formatDecimal(fitness.metres() / 1000, 1, 'DEFAULT', 1, 'DEFAULT')} + '&#160;km'"
+               th:text="#{yearRecap.fitness.from(${run}, ${T(app.myono.service.Durations).asWritten(fitness.seconds())})}">Your fitness age, estimated from your best run: 10.0 km in 45:12.</p>
+        </div>
+
+        <!--/* What kind of athlete the year says (28/12, Luca). The columns are the five zones, as high as the time spent in them, the
+             whole height being the longest one; without a heart rate the kind comes from the weeks or the sports, and has none. */-->
+        <div class="yr-body" th:if="${name == 'portrait'}"
+             th:with="kind=${portrait.kind().key()}, effort=${portrait.effort()}, who=${recap.sex() == null ? 'any' : recap.sex().name() == 'FEMALE' ? 'woman' : 'man'},
+                      sign=${portrait.effort() != null ? 'heart' : 'flame'},
+                      firstSport=${portrait.sport() == null ? '' : #strings.toLowerCase(#messages.msg('sport.' + portrait.sport().toLowerCase()))},
+                      otherSport=${portrait.other() == null ? '' : #strings.toLowerCase(#messages.msg('sport.' + portrait.other().toLowerCase()))}">
+            <h2 class="yr-kicker"><span th:replace="~{fragments/icons :: icon(${sign})}"></span><span><span th:text="#{${'yearRecap.portrait.' + who}}">You are</span>
+                <span th:text="#{${'yearRecap.portrait.' + kind}(${who == 'woman' ? 1 : 0})}">a careful athlete</span></span></h2>
+            <p class="yr-number" th:if="${portrait.kind().counted()}"><span th:text="${portrait.number()}">31</span> <small th:text="#{${'yearRecap.portrait.' + kind + '.unit'}}">weeks</small></p>
+            <p class="yr-number" th:unless="${portrait.kind().counted()}" th:text="${portrait.number()} + '%'">77%</p>
+            <p class="yr-like" th:if="${effort != null}"
+               th:text="${kind == 'complete'} ? #{yearRecap.portrait.most(${portrait.from()})}
+                        : (${portrait.from() == portrait.to()} ? #{yearRecap.portrait.zone(${portrait.from()})} : #{yearRecap.portrait.zones(${portrait.from()}, ${portrait.to()})})">of your training in zone 2.</p>
+            <p class="yr-like" th:if="${effort == null}" th:text="#{${'yearRecap.portrait.' + kind + '.of'}(${firstSport}, ${otherSport})}">of your workouts is running.</p>
+            <p class="yr-lede" th:text="#{${'yearRecap.portrait.' + kind + '.why'}(${effort == null ? 0 : effort.hard()})}">Champions spend most of their time like this too.</p>
+            <ul class="yr-zones" th:if="${effort != null}">
+                <li class="yr-zone" th:each="zone : ${#numbers.sequence(1, 5)}" th:classappend="'is-' + ${zone}"
+                    th:with="high=${effort.column(zone, 96)}, name=#{'zone.' + ${zone}}">
+                    <span class="yr-zone-share" th:text="${effort.zones().get(zone - 1)} + '%'">22%</span>
+                    <svg class="yr-column" viewBox="0 0 48 96" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect class="yr-track" x="8" width="32" height="96" rx="6"/><rect x="8" width="32" rx="6" th:if="${high > 0}" th:attr="y=${96 - high}, height=${high}"/></svg>
+                    <span class="yr-zone-name"><span th:text="${zone}">2</span> <span th:text="${#strings.substringAfter(name, ' - ')} ?: ${name}">Easy</span></span>
+                </li>
+            </ul>
+            <p class="yr-note is-small" th:if="${effort != null}" th:text="${gym != null} ? #{yearRecap.portrait.from.gym(${effort.hours()})} : #{yearRecap.portrait.from(${effort.hours()})}">Over 40 hours with your heart rate, the gym left out.</p>
         </div>
 
         <div class="yr-body is-low" th:if="${name == 'end'}">

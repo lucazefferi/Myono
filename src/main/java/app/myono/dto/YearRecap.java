@@ -1,12 +1,14 @@
 package app.myono.dto;
 
 import java.time.LocalDate;
-import java.time.Year;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+
+import app.myono.model.Sex;
 
 /**
  * «Il tuo 2026»: the year of one athlete, as the stories of {@code recap/year} tell it (27/12).
@@ -14,17 +16,20 @@ import java.util.Objects;
  * <p>Every part is counted on the athlete's own days, and a part without data is null or empty: its story is not drawn
  * ({@link #stories}), and the page never says a number it cannot stand behind.
  *
- * @param daysElapsed the days of the year up to today, or all of them once it is over
- * @param months always twelve, January first, with zeros where nothing happened
+ * @param sex who the sentences are said to, or null when the athlete did not say it
+ * @param since the first day told: the first workout, or the first of January for who already trained before
+ * @param daysElapsed the days from {@code since} to today, or to the end of the year once it is over
+ * @param months the ones from {@code since} to December, with zeros where nothing happened
  * @param disciplines the slices of the pie, most trained first; the ones after the fourth are one slice without a sport
  * @param distances the disciplines with kilometres, most first; the ones after the fourth are one row without a sport
  * @param longest the longest outing, or null without kilometres
  * @param gym null without a gym workout
- * @param heart null without enough workouts with a heart series
+ * @param portrait what kind of athlete the year says; null when it says none
  * @param fitness null when no run of the year says it
  */
-public record YearRecap(int year, int daysElapsed, List<Month> months, List<Discipline> disciplines, List<Distance> distances,
-        Longest longest, Gym gym, Heart heart, Records records, Totals totals, Fitness fitness) {
+public record YearRecap(int year, Sex sex, LocalDate since, int daysElapsed, List<Month> months,
+        List<Discipline> disciplines, List<Distance> distances, Longest longest, Gym gym, Records records,
+        Totals totals, Portrait portrait, Fitness fitness) {
 
     private static final double MARATHON_METRES = 42_195;
 
@@ -37,13 +42,19 @@ public record YearRecap(int year, int daysElapsed, List<Month> months, List<Disc
     /** A month: the days with at least one workout, and the workouts. */
     public record Month(int month, int days, int workouts) {
 
-        /** A dot a day, three in a row from the bottom up: the path of the ones from {@code first} to {@code last}, counted from 1. */
-        public static String dots(int first, int last) {
+        /** A dot a day, {@code across} in a row from the bottom up: the path of the ones from {@code first} to {@code last}, from 1. */
+        public static String dots(int first, int last, int across) {
+            int floor = height(across) - 4;
             StringBuilder path = new StringBuilder();
             for (int day = first - 1; day < last; day++) {
-                path.append('M').append(4 + day % 3 * 8).append(' ').append(84 - day / 3 * 8).append("h.01");
+                path.append('M').append(4 + day % across * 8).append(' ').append(floor - day / across * 8).append("h.01");
             }
             return path.toString();
+        }
+
+        /** How tall the dots of the longest month stand, {@code across} in a row: every month has the same floor and roof. */
+        public static int height(int across) {
+            return (31 + across - 1) / across * 8;
         }
     }
 
@@ -89,27 +100,6 @@ public record YearRecap(int year, int daysElapsed, List<Month> months, List<Disc
         }
     }
 
-    /**
-     * The heart.
-     *
-     * @param workouts how many workouts have a heart series: the page says it, because it is not all of them
-     * @param zones the five zones, as the page of a workout shares them
-     * @param resting the average resting heart rate of the months which have one, oldest first; may be empty
-     */
-    public record Heart(long seconds, int workouts, List<HeartRateZone> zones, List<PhoneHistoryView.Point> resting) {
-
-        public Heart {
-            zones = List.copyOf(zones);
-            resting = List.copyOf(resting);
-        }
-
-        /** How high the column of a zone stands, out of {@code full}: the zone with most time takes it all, and a short one is still seen. */
-        public long column(HeartRateZone zone, int full) {
-            double most = zones.stream().mapToDouble(HeartRateZone::percentage).max().orElse(0);
-            return zone.percentage() < 0.5 ? 0 : Math.max(4, Math.round(zone.percentage() * full / most));
-        }
-    }
-
     /** The records beaten in the year: how many, and the ones shown. */
     public record Records(int beaten, List<BeatenRecord> shown) {
 
@@ -140,11 +130,59 @@ public record YearRecap(int year, int daysElapsed, List<Month> months, List<Disc
      * @param younger how many years that is under the athlete's own; zero or more
      * @param betterThan the share of people of their sex and age with less, 50 to 90
      */
-    public record Fitness(int years, int younger, int betterThan, boolean woman, double metres, int seconds) {
+    public record Fitness(int years, int younger, int betterThan, double metres, int seconds) {
 
         /** «Top 12%», from three quarters up; under it the share is said the other way. */
         public boolean top() {
             return betterThan >= 75;
+        }
+    }
+
+    /** The kinds of athlete, the first nine by the zones of the heart rate and the last four without one. */
+    public enum Kind {
+        FEARLESS, ALL_OUT, GRITTY, RHYTHM, STRATEGIC, CAREFUL, RELAXED, PATIENT, COMPLETE,
+        UNSHAKEABLE, LOYAL, HYBRID, CURIOUS;
+
+        /** The suffix of its message keys. */
+        public String key() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+
+        /** Whether its number counts something, weeks or sports, instead of being a share. */
+        public boolean counted() {
+            return this == UNSHAKEABLE || this == CURIOUS;
+        }
+    }
+
+    /**
+     * What kind of athlete the year says.
+     *
+     * @param number the share of the time or of the workouts, or how many
+     * @param from the first of the zones the share is of, 1 to 5, and {@code to} the last; 0 without a heart rate
+     * @param sport the sport the kind is about, and {@code other} the second one; null when it is about none
+     * @param effort null without enough workouts with a heart rate
+     */
+    public record Portrait(Kind kind, int number, int from, int to, String sport, String other, Effort effort) {
+    }
+
+    /**
+     * The time in the zones of the heart rate, the gym left out.
+     *
+     * @param hours the time with a heart rate, rounded
+     * @param hard the whole percent over the threshold, zones 4 and 5
+     * @param zones the whole percents of the five, lightest first
+     */
+    public record Effort(long hours, int hard, List<Integer> zones) {
+
+        public Effort {
+            zones = List.copyOf(zones);
+        }
+
+        /** How high the column of a zone stands, out of {@code full}: the longest takes it all, and a short one is still seen. */
+        public long column(int zone, int full) {
+            int most = zones.stream().mapToInt(Integer::intValue).max().orElse(0);
+            int share = zones.get(zone - 1);
+            return share == 0 ? 0 : Math.max(4, Math.round((double) share * full / most));
         }
     }
 
@@ -164,9 +202,20 @@ public record YearRecap(int year, int daysElapsed, List<Month> months, List<Disc
         return months.stream().mapToInt(Month::days).sum();
     }
 
-    /** Whether the year is at its last day or past it: a leap year has one more. */
+    /** Whether the year is at its last day or past it. */
     public boolean over() {
-        return daysElapsed >= Year.of(year).length();
+        return since.plusDays(daysElapsed).getYear() > year;
+    }
+
+    /** Whether all the year is told: who began on the way is told from there (28/12). */
+    public boolean whole() {
+        return since.getDayOfYear() == 1;
+    }
+
+    /** The dots in a row of a month: with fewer months each is wider, and as tall as the twelve are. */
+    public int dotsAcross() {
+        int shown = months.size();
+        return shown > 10 ? 3 : shown > 6 ? 4 : shown > 3 ? 6 : 7;
     }
 
     /** The workouts of the year, of every discipline. */
@@ -201,7 +250,7 @@ public record YearRecap(int year, int daysElapsed, List<Month> months, List<Disc
         String last = own.isEmpty() ? "corsa" : own.getFirst();
         boolean swum = !distances.isEmpty() && "SWIMMING".equals(distances.getFirst().sport());
         return Map.of("intro", own.size() > 1 ? own.get(1) : last, "days", "scarpa", "distance", swum ? "vasca" : "vivo",
-                "gym", "squat", "heart", "trail", "records", "front", "rank", "presa", "fitness", "busto", "end", last);
+                "gym", "squat", "records", "front", "rank", "presa", "fitness", "busto", "portrait", "trail", "end", last);
     }
 
     private static String photoOf(String sport) {
@@ -221,9 +270,6 @@ public record YearRecap(int year, int daysElapsed, List<Month> months, List<Disc
         if (gym != null) {
             stories.add("gym");
         }
-        if (heart != null) {
-            stories.add("heart");
-        }
         if (records.beaten() > 0) {
             stories.add("records");
         }
@@ -232,6 +278,9 @@ public record YearRecap(int year, int daysElapsed, List<Month> months, List<Disc
         }
         if (fitness != null) {
             stories.add("fitness");
+        }
+        if (portrait != null) {
+            stories.add("portrait");
         }
         stories.add("end");
         return List.copyOf(stories);

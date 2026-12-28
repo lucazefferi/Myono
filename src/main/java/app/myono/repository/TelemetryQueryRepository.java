@@ -294,6 +294,7 @@ public class TelemetryQueryRepository {
      * The time at every heart rate of the workouts started in a stretch of time, {@code to} excluded, counted as
      * {@link #secondsPerHeartRateZone} counts one of them (27/12). A few thousand rows for a year instead of a million
      * readings, but the database walks them all: seconds of work, so never on the Home and always behind a cache.
+     * The gym is left out (28/12): between two sets the heart is slow however heavy they are, and it would pass for a walk.
      *
      * <p>The bounds on {@code t.time} only spare the chunks of the other years; the start of the workout decides.
      */
@@ -308,7 +309,7 @@ public class TelemetryQueryRepository {
                                AS seconds
                       FROM activities a
                       JOIN telemetry_samples t ON t.activity_id = a.id AND t.user_id = a.user_id
-                     WHERE a.user_id = ? AND a.start_time >= ? AND a.start_time < ?
+                     WHERE a.user_id = ? AND a.sport_type <> 'STRENGTH' AND a.start_time >= ? AND a.start_time < ?
                        AND t.time >= ? AND t.time < ?
                        AND t.hr IS NOT NULL
                 ), per_workout AS (

@@ -734,7 +734,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-27 (4) — Gli avvisi della home subito sotto la condizione, sopra «Chiedi a Myono»
 - 2026-12-27 (8) — «Il tuo 2026» per ora solo agli admin
 - 2026-12-27 (9) — «Il tuo 2026» ridisegnato: una foto per storia, la torta delle discipline, ogni storia da condividere, e la voce nel menu
-- 2026-12-28 (1) — «Il tuo 2026» si condivide con la propria foto, e dice le settimane di fila, le gare, la classifica e l'età di fitness
+- 2026-12-28 (1) — «Il tuo 2026» parla a frasi, dice che sportivo sei, e si condivide con la propria foto
 
 ### Nutrizione, peso, check-up e salute
 
@@ -66013,7 +66013,7 @@ Prove: `TheYearRecapRendersTest` (la foto e il bottone di ogni storia, la torta,
 `TheYearRecapIsReopenedFromTheMenuTest`, `TheYearPictureGoesThroughOneRoadTest`, `year-recap.test.mjs`; e le pagine servite dall'app con
 un anno di prova, guardate nei due stili a 390 e a 360, con le sette immagini aperte. Su un telefono vero la condivisione non è provata.
 
-## 2026-12-28 (1) — «Il tuo 2026» si condivide con la propria foto, e dice le settimane di fila, le gare, la classifica e l'età di fitness
+## 2026-12-28 (1) — «Il tuo 2026» parla a frasi, dice che sportivo sei, e si condivide con la propria foto
 
 Luca, sul telefono, il giorno dopo: *«Immagini sono quasi tutte sgranate, alcune non si legge il testo perché l'immagine di sfondo è
 chiara. La scheda finale nessuno la condivide con scritto ci vediamo nel 2027. Deve essere pensata per essere condivisa»*.
@@ -66029,6 +66029,42 @@ sono tutti uomini.
 **Quattro cifre e una sola icona per cifra.** *«Nel caso ce ne siano 5 o 6 se un utente fa più sport?»*: i chilometri sono un totale
 solo, quanti che siano gli sport. Il primo giro ci metteva sopra le icone di tutti, il secondo le prime tre, e *«rompono la coerenza
 grafica»*: ne resta una, lo sport con più chilometri. Quali sono gli altri lo dice la storia «Chilometri».
+
+**Quattro misure di carattere in tutto.** *«Troppe misure diverse di font, crea disordine»*: ce n'erano dodici, più il numero. Ora il
+numero della storia, le cifre (32), quello che si legge (18) e le etichette (13), nei gettoni `--yr-*`; quello che viene dopo è più grigio,
+non più piccolo. Fuori restano solo l'anno dei manifesti e il bottone stretto. **E le
+cifre in fila stanno al centro del loro posto** (*«Non sono centrati i dati»*).
+
+**Ogni storia è una frase.** *«Come Wrapped di Spotify: "ti sei allenato 200 giorni", "hai percorso 1400 km"»*: prima c'era un'etichetta
+(«Chilometri») e un numero. Ora si legge «Hai percorso 1.345 km», con sotto la spiegazione, che resta (*«"come 49 maratone", "come 18
+elefanti"»*). «Allenato» segue il sesso del profilo; senza, «Hai fatto sport per».
+
+**L'anno parte dal primo allenamento**, importato o registrato (*«per non mostrare mesi vuoti nel grafico e per stimare la percentuale»*):
+chi comincia a settembre ha quattro mesi e «Su 97 giorni, da settembre», e i minuti a settimana della classifica si contano da lì, su
+quattro settimane almeno (`ENOUGH_DAYS`): una settimana buona non dice quanto uno si allena. Chi si allenava già l'anno prima parte dal primo
+gennaio. La data dell'iscrizione non conta: chi importa ha un anno più lungo del suo account.
+
+**La storia del battito dice che sportivo sei.** Luca prima l'ha tolta, poi: *«rientri, e usala per dire che tipo di sportivo è: "sei uno
+sportivo prudente, sei rimasto in zona 2 per il 77%"»*, *«fai varie varianti per ogni situazione possibile»*. Le ore di battito e basta non
+dicevano niente a nessuno. Nove tipi dalle cinque zone (`AthletePortraits`), in quest'ordine:
+
+| Tipo | Quando |
+|---|---|
+| senza freni | zona 5 da 25% |
+| senza mezze misure | zone 4 e 5 da metà |
+| di ritmo | zona 3 da metà |
+| strategico | zone 1 e 2 da 60%, 4 e 5 da 12% e più della 3 |
+| rilassato | zona 1 da metà |
+| prudente | zona 2 da metà, o 1 e 2 da 60%, con meno di 20% sopra |
+| paziente | meno di 10% nelle zone 4 e 5 |
+| grintoso | meno di 25% nelle zone 1 e 2 |
+| completo | tutti gli altri |
+
+Il numero è sempre quello su cui si è deciso. **La palestra non entra**: fra una serie e l'altra il cuore è lento quanto pesante che sia il
+carico, e chi solleva risultava «prudente». **Con meno di cinque allenamenti con il battito** lo dicono le settimane di fila (incrollabile, da
+dodici e almeno metà del tempo) o gli sport: fedele (uno da 75%), ibrido (due insieme da 75%), curioso (gli altri). Le soglie e i commenti sono di
+Claude e **li conferma Davide**. Il battito a riposo da un mese all'altro è uscito: il telefono lo manda dal 3 dicembre, e quest'anno
+non lo vedeva nessuno.
 
 **Sotto ogni storia due bottoni, «Condividi» e «Sostituisci immagine di sfondo»**: la foto dell'atleta prende il colore, il buio sotto le parole
 e il posto della nostra, una per storia; due dita la spostano e la ingrandiscono, uno solo cambia storia. Una foto molto chiara si
@@ -66047,13 +66083,13 @@ prova. Mai sotto i 20 anni, e solo fra i 18 e i 69. **Chi non corre non ce l'ha*
 molto allenati, e non la usiamo.
 
 **La classifica non dice «mondiale» dove il mondo non è misurato.** Luca: *«tipo "meglio del 68% della popolazione mondiale"»*. Nessuno ha
-misurato la forma del mondo: FRIEND sono test da sforzo fatti negli Stati Uniti, quindi la frase è «Top 12% degli uomini della tua età», e
+misurato la forma del mondo: FRIEND sono test da sforzo fatti negli Stati Uniti, quindi la frase è «Sei nel top 12% degli uomini della tua età», e
 si ferma a «Top 10%». Del mondo si sa una cosa: il 31% degli adulti non arriva ai 150 minuti a settimana chiesti dall'OMS (*Lancet Global
 Health* 2024). Chi in media ci arriva legge «ti muovi più del 31% degli adulti del mondo», e per chi non corre è la classifica.
 
 **Da ricontrollare prima di riaprire a tutti**: le riviste non si aprono da qui, e la tabella è stata confrontata con chi la cita. Non
 hanno conferma due valori, il nono decimo delle donne di 50-59 e 60-69 anni (32,0 e 27,0).
 
-Prove: `TheFitnessAgeTest`, `TheYearRecapRendersTest`, `TheYearIsCountedOnTheAthletesDaysIT` (settimane, gare, corse),
+Prove: `AthletePortraitsTest` (ogni divisione possibile del tempo, a passi di 5%), `TheFitnessAgeTest`, `TheYearRecapRendersTest` (anche le quattro misure), `TheYearIsCountedOnTheAthletesDaysIT` (settimane, gare, corse),
 `year-recap.test.mjs` (la foto copre sempre lo sfondo, le due dita, il tono); e le pagine servite dall'app nei due stili, a 390 e a 360, con
 tre foto scelte. Un telefono vero non è provato.

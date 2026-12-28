@@ -52,8 +52,7 @@ class TheYearRecapHasItsSeasonTest {
 
     private static YearRecapService service() {
         return new YearRecapService(YEAR, mock(TelemetryQueryRepository.class), mock(UserService.class),
-                mock(HeartRateZoneCalculator.class), mock(MuscleWork.class), mock(HistoryAndRecordsService.class),
-                mock(PhoneHistoryService.class));
+                mock(HeartRateZoneCalculator.class), mock(MuscleWork.class), mock(HistoryAndRecordsService.class));
     }
 
     @BeforeEach
