@@ -9483,6 +9483,79 @@ button.metric-ask.htmx-request .box-ask-title { display: none; }
   font-size: 13px;
   color: var(--mut);
 }
+/* ---------- THE DIAL OF THE BALANCE (28/12) ----------
+   In the place of the two small rows, when a device sums the whole day (CalorieDial). Eighty-eight points wide (Davide: «più
+   piccolo»): at 360 the title and «di 2600 kcal» keep their line beside it. Green around even, red at the two ends: the shade
+   is a class from the server, and the ticks, the edge and the light behind the needle take it as their colour. */
+.nutrition-head-split.has-dial { grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; }
+.nutrition-dial { display: block; justify-self: end; width: 88px; }
+.nutrition-dial svg { display: block; width: 100%; height: auto; overflow: visible; }
+.nutrition-dial .is-off { color: color-mix(in srgb, var(--ink) 20%, transparent); }
+.nutrition-dial .is-0 { color: var(--ok); }
+.nutrition-dial .is-1 { color: color-mix(in oklch, var(--warn) 25%, var(--ok)); }
+.nutrition-dial .is-2 { color: color-mix(in oklch, var(--warn) 50%, var(--ok)); }
+.nutrition-dial .is-3 { color: color-mix(in oklch, var(--warn) 75%, var(--ok)); }
+.nutrition-dial .is-4 { color: var(--warn); }
+.nutrition-dial .is-5 { color: color-mix(in oklch, var(--danger) 25%, var(--warn)); }
+.nutrition-dial .is-6 { color: color-mix(in oklch, var(--danger) 50%, var(--warn)); }
+.nutrition-dial .is-7 { color: color-mix(in oklch, var(--danger) 75%, var(--warn)); }
+.nutrition-dial .is-8 { color: var(--danger); }
+.nutrition-dial-ticks line { stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; }
+.nutrition-dial path { fill: none; stroke-linecap: round; }
+.nutrition-dial-rail { stroke: color-mix(in srgb, var(--ink) 10%, transparent); stroke-width: 3.6; }
+.nutrition-dial-edge { stroke: currentColor; stroke-width: 2.4; }
+.nutrition-dial .nutrition-dial-sweep { stroke-width: 15.5; stroke-linecap: butt; }
+.nutrition-dial-dim { stop-color: currentColor; stop-opacity: 0; }
+.nutrition-dial-lit { stop-color: currentColor; stop-opacity: .55; }
+.nutrition-dial-base { stop-color: var(--ink); stop-opacity: .5; }
+.nutrition-dial-tip { stop-color: var(--ink); }
+.nutrition-dial-needle { transform-box: view-box; transform-origin: 64px 63px; }
+.nutrition-dial-disc { fill: rgb(0 0 0 / .28); stroke-width: 1.2; }
+.nutrition-dial-rim-top { stop-color: var(--ink); stop-opacity: .5; }
+.nutrition-dial-rim-foot { stop-color: var(--ink); stop-opacity: .1; }
+.nutrition-dial text {
+  fill: var(--ink);
+  font-family: var(--sans);
+  font-size: 22.5px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.4px;
+  text-anchor: middle;
+}
+.nutrition-dial text.is-long { font-size: 19px; }
+.nutrition-dial-side {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 8px;
+  font-family: var(--cond);
+  font-size: 10.5px;
+  letter-spacing: .6px;
+  line-height: 16px;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+.nutrition-dial-side b { font-weight: 400; color: var(--ink); }
+.nutrition-dial-side i { font-style: normal; }
+/* The needle settles onto its value, with its light coming up behind it. */
+@media (prefers-reduced-motion: no-preference) {
+  .nutrition-dial.is-visible .nutrition-dial-needle { animation: dial-settle calc(var(--motion-big) * 2) var(--ease-snap) both; }
+  .nutrition-dial.is-visible .nutrition-dial-trail { animation: dial-light var(--motion-big) linear var(--motion-big) both; }
+}
+.nutrition-dial-needle.is-left { --from: 30deg; }
+.nutrition-dial-needle.is-right { --from: -30deg; }
+@keyframes dial-settle { from { transform: rotate(var(--from)); } }
+@keyframes dial-light { from { opacity: 0; } }
+/* What it is made of: eaten, resting, active. */
+.nutrition-spent {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 16px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-soft);
+}
+.nutrition-spent > div { padding: 0 16px; border-left: 1px solid var(--line-soft); }
+.nutrition-spent > :first-child { padding-left: 0; border-left: 0; }
+.nutrition-spent dt { font-family: var(--cond); font-size: 10.5px; letter-spacing: .6px; line-height: 16px; text-transform: uppercase; color: var(--mut); }
+.nutrition-spent dd { margin: 0; font-size: 17px; line-height: 24px; font-variant-numeric: tabular-nums; color: var(--ink); }
 .nutrition-gap.is-deficit .nutrition-gap-kcal { color: var(--accent-2-text); }
 .nutrition-gap.is-surplus .nutrition-gap-kcal { color: var(--over); }
 /* Tre caselle in fila, una per macro: l'anello con la percentuale dentro, il nome con la sua icona, «150 / 185 g». */

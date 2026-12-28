@@ -831,6 +831,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-10 (12) — Una foto che non mostra un pasto non si stima: il modello dice cosa vede, e il server rifiuta schermate, menu ed elenchi
 - 2026-12-14 (8) — Lo scontrino di un ordine torna a essere un pasto, e si stima
 - 2026-11-30 (9) — L'indolenzimento e il posto di un dolore già detto non sono una diagnosi: il commento di «Oggi» non viene più scartato
+- 2026-12-28 (11) — Le calorie bruciate, basali e attive, tornano nel box del cibo, con il quadrante del deficit e del surplus
 
 ### Interfaccia e marchio
 
@@ -66379,3 +66380,34 @@ schede di palestra e per quelle a blocchi, che usano la stessa carta.
 **Non cambia l'arrivo sulla pagina**: si apre dall'alto, con l'elenco e l'esercizio in corso aperto al suo posto.
 
 Prove: `AnExerciseOpensAtTheTopTest`.
+
+## 2026-12-28 (11) — Le calorie bruciate, basali e attive, tornano nel box del cibo, con il quadrante del deficit e del surplus
+
+Davide: *«da nessuna parte c'è più modo di vedere le calorie consumate oggi, attive e basali [...] deve esserci solo se i
+dispositivi lo rilevano»*. Era vero: la casella «Bruciate» è di Bento, e da quando lo stile di partenza è Vetro (23/12) le basali
+non le diceva nessuno; le attive stavano in una riga piccola del box del cibo.
+
+**Cosa c'è ora** (`CalorieDial`, `nutrition-card :: dial`), nel box del cibo della Home e di «Alimentazione»:
+- accanto alla cifra grande un quadrante: quello che si è mangiato contro quello che si è bruciato fino a ora, basali più attive.
+  In alto si è in pari, a sinistra in deficit, a destra in surplus; la lancetta si ferma a 1000 kcal. Le tacche in cima sono
+  verdi, poi gialle verso le 450, rosse da 750; entro 100 kcal dallo zero la parola è «In pari»;
+- sotto la barra, le tre cifre di cui è fatto: Assunte, Basali, Attive.
+
+**Solo con un dispositivo che somma la giornata, basali comprese** (`CalorieDial.of`): un telefono che manda le sole attive, o
+niente, vede il box di prima, con «Assunte» e «Attive» accanto alla cifra. Mezza misura darebbe un surplus falso.
+
+**«Deficit» nel box è del quadrante.** Dal 01/12 la riga sotto la barra chiamava così la distanza dall'obiettivo: con il quadrante
+sarebbero due cifre diverse con lo stesso nome, e lì dice «Ne restano 1477 kcal» o «Oltre di 120 kcal». Senza quadrante resta
+«Deficit calorico», come l'ha voluta Luca.
+
+**Come ci si è arrivati.** Due disegni di Davide: una barra con lo zero al centro e un contachilometri. Ha scelto il secondo, poi
+*«più carino»*, *«più piccolo»* (da 136 a 88 punti: a 360 il titolo e «di 2600 kcal» stanno sulla loro riga) e *«la lancetta un
+po' più moderna e futuristica»*: il cuneo bianco è diventato un filo di luce con la scia dietro, come nei cruscotti digitali. Le
+parole «deficit» e «surplus» ai due capi, a quella misura, si toccavano: ai capi ci sono il meno e il più, e in mezzo la parola di
+adesso.
+
+**Cosa resta fuori.** Il grafico «Deficit e surplus» dello storico misura ancora la distanza dall'obiettivo. E la zona verde è
+sullo zero anche per chi vuole perdere peso, che un deficit lo cerca: spostarla sul suo obiettivo è una regola di nutrizione, da
+decidere con Davide.
+
+Prove: `TheCalorieDialTest`.

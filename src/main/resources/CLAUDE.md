@@ -113,7 +113,8 @@ riempie è `.macro-fill` o `.ai-left-fill` con la classe `fill-N`, e dice il suo
 la pista le disegna la regola «LE BARRE A ONDA» in `app.css` (`TheBarsAreWavesTest`). Una barra nuova usa quelle scatole, non
 una sua. Piena è dritta. Gli anelli no. **La barra delle calorie effettive no: dal 24/12 è a lineette** (Luca: *«una serie di
 lineette verticali inclinate»*), una maschera sulla stessa scatola (`--ticks`, `TheCalorieBarIsTicksTest`); è l'unica, e una barra nuova
-resta un'onda. **E all'ingresso l'onda si scopre, ferma, fino al suo punto** (02/12, Luca: *«deve essere
+resta un'onda. **Nel box del cibo «deficit» e «surplus» sono del quadrante** (28/12, `CalorieDial`: mangiato contro bruciato, solo con un
+dispositivo che somma la giornata): la distanza dall'obiettivo, accanto a lui, si dice «Ne restano». **E all'ingresso l'onda si scopre, ferma, fino al suo punto** (02/12, Luca: *«deve essere
 come una barra unica già curvata che si riempie gradualmente»*): `wave-fill` sul `::before`, mai uno `scaleX` sulla scatola, che stira le
 gobbe; e la pista (`wave-rail` sull'`::after`) parte dalla punta, con la fine ferma (`TheBarsAreWavesTest`).
 
