@@ -24962,7 +24962,7 @@ nav.top .top-chat .ico { width: 20px; height: 20px; }
 }
 :root[data-style="galassia"] .bottom-bar::after { inset: 0 0 0 auto; }
 /* The pane behind each capsule (28/12: «Rimetti effetto vetro con distorsione dietro»; lost on 22/12, when the bar became two
-   capsules). Beside the bar in the layout: inside it a blur sees nothing (static/CLAUDE.md, the root of the backdrop). Same
+   capsules). Beside the bar in the layout: inside it a blur sees nothing (src/main/resources/static/CLAUDE.md, the root of the backdrop). Same
    measures as the capsules, which the bar draws. The lens where the browser draws an SVG filter behind an element (Chromium,
    the Android app); WebKit does not, and there it is a light blur. A written exception of NothingBlursWhatIsBehindItTest. */
 .bar-glass {
