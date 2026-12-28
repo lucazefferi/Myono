@@ -444,7 +444,7 @@ class TheYearRecapRendersTest {
                 .contains("850 kg In 1 seduta.");
 
         String fromTheWatch = page(full(361, new YearRecap.Gym(12, 0, 0, 0, null, null)), Locale.ITALIAN);
-        assertThat(words(story(fromTheWatch, "gym"))).contains("12 Sedute in palestra.").doesNotContain("serie").doesNotContain("0 kg");
+        assertThat(words(story(fromTheWatch, "gym"))).contains("Hai fatto 12 sedute in palestra.").doesNotContain("serie").doesNotContain("0 kg");
         assertThat(figures(fromTheWatch)).as("niente chili da condividere").hasSize(3).noneMatch(one -> one.contains("tonnellate"));
     }
 

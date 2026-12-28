@@ -197,6 +197,9 @@
 .yr-zone-name > span:first-child { display: block; color: var(--ink); }
 .yr-body > .yr-note.is-small { margin-top: 16px; font-size: var(--yr-label); }
 
+/* The kind has a line of its own, or «senza» and «freni» part. */
+.yr-kind { display: block; }
+
 /* The gym: the two figures and what they say beside them. */
 .yr-gym { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 24px; margin-top: 24px; }
 .yr-figures { display: flex; gap: 4px; }

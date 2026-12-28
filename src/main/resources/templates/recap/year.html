@@ -229,7 +229,7 @@
                       firstSport=${portrait.sport() == null ? '' : #strings.toLowerCase(#messages.msg('sport.' + portrait.sport().toLowerCase()))},
                       otherSport=${portrait.other() == null ? '' : #strings.toLowerCase(#messages.msg('sport.' + portrait.other().toLowerCase()))}">
             <h2 class="yr-kicker"><span th:replace="~{fragments/icons :: icon(${sign})}"></span><span><span th:text="#{${'yearRecap.portrait.' + who}}">You are</span>
-                <span th:text="#{${'yearRecap.portrait.' + kind}(${who == 'woman' ? 1 : 0})}">a careful athlete</span></span></h2>
+                <span class="yr-kind" th:text="#{${'yearRecap.portrait.' + kind}(${who == 'woman' ? 1 : 0})}">a careful athlete</span></span></h2>
             <p class="yr-number" th:if="${portrait.kind().counted()}"><span th:text="${portrait.number()}">31</span> <small th:text="#{${'yearRecap.portrait.' + kind + '.unit'}}">weeks</small></p>
             <p class="yr-number" th:unless="${portrait.kind().counted()}" th:text="${portrait.number()} + '%'">77%</p>
             <p class="yr-like" th:if="${effort != null}"
