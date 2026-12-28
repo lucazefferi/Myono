@@ -21019,7 +21019,7 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 /* «Vuoi usare le tue schede o crearne di nuove?» (02/11, mock «piano con le tue schede»). La riga e' l'etichetta della
    casella, e l'etichetta e' la riga: il margine interno sta su di lei, non sulla tessera (il bersaglio e' la tessera
    intera). La regola dei moduli fa le etichette maiuscole e spaziate: la riga lo annulla. */
-.record-tile.plan-gym-row { padding: 0; }
+.record-tile.plan-gym-row { display: block; padding: 0; }
 .record-tile.plan-gym-row:has(input:checked) { border-color: var(--accent-line); }
 .record-tile.plan-gym-row > .plan-gym-pick {
   position: relative;
@@ -21037,10 +21037,23 @@ label.plan-conflict-option { display: flex; align-items: center; gap: 16px; min-
 /* Il conto: quello che il piano fara' con le scelte fatte. Una frase intera, nel colore del testo e non dell'aiuto. */
 .plan-gym-count { margin: 8px 0 4px; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
 .plan-gym-count strong { font-weight: 400; color: var(--accent-text); }
-/* La riga piccola di una scheda in due pezzi che non cedono (.event-row-bits): che scheda e', poi quanti esercizi. Il
-   conto viene dopo, e se a 360 non ci sta non c'e', con il suo punto: e' il pezzo che conta meno. */
-.plan-gym-kind, .plan-gym-n { flex: none; }
-.plan-gym-kind + .plan-gym-n::before { content: "\00b7\00a0"; }
+/* WHO WROTE IT, WHEN, AND WHAT IS INSIDE (28/12, Davide: «Devo poterle aprire e vedere cosa c'è dentro, devo vedere data di
+   creazione e chi le ha create»): the line under the tick, whose tap opens the exercises. */
+.plan-gym-group { margin: 24px 0 8px; list-style: none; }
+.plan-gym-group:first-child { margin-top: 0; }
+.plan-gym-look { border-top: 1px solid var(--line-soft); }
+.plan-gym-look > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; font-size: 13px;
+  line-height: 1.3; color: var(--mut); list-style: none; cursor: pointer; }
+.plan-gym-look > summary::-webkit-details-marker { display: none; }
+.plan-gym-look > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: 0 8px; border-right: 2px solid var(--ink-2);
+  border-bottom: 2px solid var(--ink-2); transform: rotate(45deg) translate(-2px, -2px); transition: transform .16s ease; }
+.plan-gym-look[open] > summary::after { transform: rotate(225deg) translate(-1px, -1px); }
+.plan-gym-born { flex: 1 1 0; min-width: 0; }
+.plan-gym-n { flex: none; color: var(--ink); }
+.plan-gym-lines { margin: 0; padding: 0 16px 16px; list-style: none; }
+.plan-gym-lines > li { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; font-size: 14px; line-height: 1.4;
+  color: var(--ink-2); }
+.plan-gym-sets { flex: none; font-variant-numeric: tabular-nums; color: var(--ink); }
 
 /* Chi ha scritto la seduta, al posto della disciplina (02/11, mock «piano con le tue schede»): nell'accento del testo. */
 .plan-session-row .plan-session-tag { color: var(--accent-text); }

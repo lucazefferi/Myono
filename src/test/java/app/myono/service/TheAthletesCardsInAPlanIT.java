@@ -192,6 +192,28 @@ class TheAthletesCardsInAPlanIT extends DatabaseIntegrationTestBase {
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
     }
 
+    /** Davide, 28/12: <i>«devo vedere data di creazione e chi le ha create»</i>, on the cards of «Nuovo piano». */
+    @Test
+    @DisplayName("le schede del modulo dicono chi le ha create e quando, le sue prima di quelle di Myono e delle importate")
+    void theFormsCardsSayWhoMadeThem() {
+        UUID athlete = ItUsers.insert(jdbc, "plan-cards-origin");
+        UUID photo = aGym(athlete, "Da una foto");
+        UUID myono = aGym(athlete, "Di Myono");
+        UUID mine = aGym(athlete, "Mia");
+        jdbc.update("UPDATE training_plans SET imported = TRUE WHERE id = ?", photo);
+        jdbc.update("UPDATE training_plans SET myono_wrote = TRUE, created_at = '2026-12-12T23:30:00Z' WHERE id = ?", myono);
+        jdbc.update("INSERT INTO training_plan_exercises (id, plan_id, name, position) VALUES (?, ?, 'Squat', 0)",
+                UUID.randomUUID(), myono);
+
+        var cards = book.gymCards(athlete, java.util.Locale.ITALIAN);
+        assertThat(cards).extracting(app.myono.dto.PlanGymCard::id).containsExactly(mine, myono, photo);
+        assertThat(cards).extracting(app.myono.dto.PlanGymCard::origin).containsExactly(app.myono.dto.PlanGymCard.Origin.MINE,
+                app.myono.dto.PlanGymCard.Origin.APP, app.myono.dto.PlanGymCard.Origin.IMPORTED);
+        assertThat(cards.get(1).born()).as("il giorno dell'atleta, non quello del server").isEqualTo("13 dic 2026");
+        assertThat(cards.get(1).lines()).extracting(app.myono.dto.PlanGymCard.Line::name).containsExactly("Squat");
+        jdbc.update("DELETE FROM users WHERE id = ?", athlete);
+    }
+
     @Test
     @DisplayName("due schede per due palestre: le righe in ordine, le sedute con scheda e piano, il «Si può» scritto, la scheda tenuta")
     void theCardsLandWithThePlan() {

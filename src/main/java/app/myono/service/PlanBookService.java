@@ -102,6 +102,7 @@ public class PlanBookService {
     private final TrainingPlanService library;
     private final SessionLoads loads;
     private final UserAccountRepository users;
+    private MuscleWork muscles;
 
     /** Cosa può il piano dell'atleta (22/11, lotto 6); tutto aperto nelle prove che costruiscono la classe a mano. */
     private PlanFeatures features = PlanFeatures.everything();
@@ -130,6 +131,12 @@ public class PlanBookService {
         this.calendar = calendar;
         this.clock = clock;
         this.messages = messages;
+    }
+
+    /** The figures of the athlete's cards in the plan's form (28/12); without them a card has only its words. */
+    @org.springframework.beans.factory.annotation.Autowired
+    void drawWith(MuscleWork muscles) {
+        this.muscles = muscles;
     }
 
     /** Cosa fare quando c'e' gia' un blocco verso una gara e se ne chiede un secondo. */
@@ -701,7 +708,8 @@ public class PlanBookService {
      * Le schede di palestra dell'atleta per la domanda del modulo «Vuoi usare le tue schede o crearne di nuove?», con la
      * riga che dice che scheda è («Gambe · Forza», e quanti esercizi): la libreria e una lettura sola degli esercizi di
      * tutte ({@link SessionLoads#ofCards}). Nessuna soglia arriva a chi legge: solo i nomi della forma e dello scopo. La
-     * scheda del test di forza non c'è: un test non si ripete ogni settimana.
+     * scheda del test di forza non c'è: un test non si ripete ogni settimana. Since 28/12 grouped by who wrote them, each
+     * with its day and its exercises ({@link app.myono.dto.PlanGymCard}).
      */
     @Transactional(readOnly = true)
     public List<app.myono.dto.PlanGymCard> gymCards(UUID userId, Locale locale) {
@@ -712,12 +720,16 @@ public class PlanBookService {
         UUID testCard = schedules.findFirstByUserIdAndStrengthTestTrue(userId).map(app.myono.model.TrainingPlan::getId)
                 .orElse(null);
         List<app.myono.dto.TrainingPlanView> gym = library.library(userId).stream()
-                .filter(view -> view.sport() == SportType.STRENGTH && !view.id().equals(testCard)).toList();
+                .filter(view -> view.sport() == SportType.STRENGTH && !view.id().equals(testCard))
+                .sorted(java.util.Comparator.comparing(app.myono.dto.PlanGymCard.Origin::of)).toList();
         if (gym.isEmpty()) {
             return List.of();
         }
         Map<UUID, SessionLoads.Card> read = loads.ofCards(userId,
                 gym.stream().map(app.myono.dto.TrainingPlanView::id).toList());
+        Map<UUID, app.myono.dto.MuscleMap> drawn = muscles == null ? Map.of() : muscles.ofPlans(userId, gym);
+        java.time.ZoneId zone = clock.now(userId).zone();
+        DateTimeFormatter day = DateTimeFormatter.ofPattern("d MMM yyyy", locale);
         return gym.stream().map(view -> {
             SessionLoads.Card card = read.get(view.id());
             List<String> kind = new ArrayList<>();
@@ -729,7 +741,16 @@ public class PlanBookService {
             }
             return new app.myono.dto.PlanGymCard(view.id(), view.name(), String.join(" · ", kind),
                     messages.getMessage("plan.exerciseCount", new Object[] {card.exercises()}, "", locale),
-                    card.load().notYetRead().size());
+                    card.load().notYetRead().size(), app.myono.dto.PlanGymCard.Origin.of(view),
+                    view.createdAt() == null ? null : day.format(view.createdAt().atZone(zone)), linesOf(view),
+                    drawn.get(view.id()));
+        }).toList();
+    }
+
+    private static List<app.myono.dto.PlanGymCard.Line> linesOf(app.myono.dto.TrainingPlanView card) {
+        return card.exercises() == null ? List.of() : card.exercises().stream().map(one -> {
+            List<app.myono.dto.PlanSetView> sets = one.sets() == null ? List.of() : one.sets();
+            return new app.myono.dto.PlanGymCard.Line(one.named(), sets.size(), sets.isEmpty() ? null : sets.get(0).reps());
         }).toList();
     }
 

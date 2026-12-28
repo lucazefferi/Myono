@@ -327,9 +327,9 @@ class ThePlansPagesRenderTest {
             model.setVariable("mostWeeks", PlanBookService.MOST_WEEKS);
             model.setVariable("races", List.of());
             model.setVariable("gymCards", List.of(
-                    new app.myono.dto.PlanGymCard(legs, "Gambe", "Gambe · Forza", "6 esercizi", 3),
-                    new app.myono.dto.PlanGymCard(arms, "Braccia", "", "5 esercizi", 0),
-                    new app.myono.dto.PlanGymCard(pull, "Trazione", "Trazione · Massa", "6 esercizi", 0)));
+                    new app.myono.dto.PlanGymCard(legs, "Gambe", "Gambe · Forza", "6 esercizi", 3, app.myono.dto.PlanGymCard.Origin.MINE, null, List.of(), null),
+                    new app.myono.dto.PlanGymCard(arms, "Braccia", "", "5 esercizi", 0, app.myono.dto.PlanGymCard.Origin.MINE, null, List.of(), null),
+                    new app.myono.dto.PlanGymCard(pull, "Trazione", "Trazione · Massa", "6 esercizi", 0, app.myono.dto.PlanGymCard.Origin.MINE, null, List.of(), null)));
             model.setVariable("alikeAnswer", "mai");
         });
 
@@ -343,9 +343,9 @@ class ThePlansPagesRenderTest {
                 .containsPattern("value=\"" + legs + "\"\\s+checked")
                 .containsPattern("value=\"" + arms + "\"\\s+checked")
                 .doesNotContainPattern("value=\"" + pull + "\"\\s+checked")
-                .contains("<span class=\"plan-gym-kind\">Gambe · Forza</span><span class=\"plan-gym-n\">6 esercizi</span>")
-                .as("senza forma e scopo, il conto da solo")
-                .contains("<span class=\"record-sub\"><span class=\"event-row-bits plan-gym-bits\"><span class=\"plan-gym-n\">5 esercizi")
+                .contains("<span class=\"record-sub plan-gym-kind\">Gambe · Forza</span>")
+                .contains("<span class=\"plan-gym-n\">6 esercizi</span>").contains("<span class=\"plan-gym-n\">5 esercizi</span>")
+                .as("tutte dell'atleta: nessun gruppo").doesNotContain("plan-gym-group")
                 .contains("data-plan-gym-unread=\"" + legs + "\"")
                 .contains("Gambe · 3 esercizi non ancora letti: per ora li considero pesanti.")
                 .contains("data-week-many=\"%N% palestre a settimana\"").contains("data-rotate-head=\"%K% schede per %G%\"")
@@ -378,6 +378,43 @@ class ThePlansPagesRenderTest {
                 .contains("name=\"limitations\"").contains("name=\"dietConditions\"");
         assertThat(brief).as("«Una sola» scheda resta nel builder: in un piano ogni palestra ha la sua")
                 .doesNotContain("gymSingle").doesNotContain("Una sola");
+    }
+
+    /**
+     * Davide, 28/12: <i>«Quando ho tante schede già caricate è un casino capire cosa c'è dentro, e non capisco le mie, quelle di
+     * Myono o altro. Devo poterle aprire e vedere cosa c'è dentro, devo vedere data di creazione e chi le ha create»</i>.
+     */
+    @Test
+    @DisplayName("«Quali schede usi?»: le schede per chi le ha create, con la data, e ognuna si apre sui suoi esercizi")
+    void theCardsSayWhoMadeThemAndOpen() {
+        java.util.function.BiFunction<String, app.myono.dto.PlanGymCard.Origin, app.myono.dto.PlanGymCard> card =
+                (name, origin) -> new app.myono.dto.PlanGymCard(UUID.randomUUID(), name, "Gambe · Forza", "2 esercizi", 0, origin,
+                        origin == app.myono.dto.PlanGymCard.Origin.IMPORTED ? null : "12 dic 2026",
+                        List.of(new app.myono.dto.PlanGymCard.Line("Squat con bilanciere", 4, "6-8"),
+                                new app.myono.dto.PlanGymCard.Line("Plank", 3, null)), null);
+        String html = render("training/plan-new", model -> {
+            newPlanPage(model);
+            model.setVariable("draft", PlanBookController.PlanDraft.fresh(null));
+            model.setVariable("generatorOn", true);
+            model.setVariable("weekAlreadyPlanned", false);
+            model.setVariable("gymCards", List.of(card.apply("Gambe", app.myono.dto.PlanGymCard.Origin.MINE),
+                    card.apply("Spinta", app.myono.dto.PlanGymCard.Origin.APP),
+                    card.apply("Tirata", app.myono.dto.PlanGymCard.Origin.APP),
+                    card.apply("Vecchia", app.myono.dto.PlanGymCard.Origin.IMPORTED)));
+        });
+        assertThat(html).doesNotContain("??").endsWith("</main>");
+        String list = TemplatePages.element(html, "<ul class=\"record-list plan-gym-list\"");
+        assertThat(list).as("un gruppo per chi l'ha scritta, una volta sola")
+                .containsPattern("(?s)plan-gym-group\">Create da te<.*>Gambe<.*plan-gym-group\">Create da Myono<.*>Spinta<.*>Tirata<"
+                        + ".*plan-gym-group\">Importate da una foto<.*>Vecchia<")
+                .containsOnlyOnce(">Create da Myono<")
+                .contains(">Creata da te · 12 dic 2026<").contains(">Creata da Myono · 12 dic 2026<").contains(">Importata<")
+                .as("e si apre sui suoi esercizi")
+                .containsPattern("(?s)<details class=\"plan-gym-look\">.*?<summary>.*?2 esercizi.*?</summary>.*?"
+                        + "Squat con bilanciere</span>\\s*<span class=\"plan-gym-sets\">4 × 6-8<.*?Plank</span>\\s*"
+                        + "<span class=\"plan-gym-sets\">3 serie<");
+        assertThat(list.split("data-plan-gym-card", -1)).as("una spunta per scheda, fuori dalla parte che si apre").hasSize(5);
+        assertThat(list).doesNotContainPattern("(?s)<details class=\"plan-gym-look\">(?:(?!</details>).)*<input");
     }
 
     /**
@@ -488,8 +525,8 @@ class ThePlansPagesRenderTest {
             model.setVariable("mostWeeks", PlanBookService.MOST_WEEKS);
             model.setVariable("races", List.of());
             model.setVariable("gymCards", List.of(
-                    new app.myono.dto.PlanGymCard(legs, "Gambe", "Gambe · Forza", "6 esercizi", 0),
-                    new app.myono.dto.PlanGymCard(push, "Spinta", "Spinta · Massa", "5 esercizi", 0)));
+                    new app.myono.dto.PlanGymCard(legs, "Gambe", "Gambe · Forza", "6 esercizi", 0, app.myono.dto.PlanGymCard.Origin.MINE, null, List.of(), null),
+                    new app.myono.dto.PlanGymCard(push, "Spinta", "Spinta · Massa", "5 esercizi", 0, app.myono.dto.PlanGymCard.Origin.MINE, null, List.of(), null)));
         });
 
         assertThat(html).doesNotContain("??").endsWith("</main>");

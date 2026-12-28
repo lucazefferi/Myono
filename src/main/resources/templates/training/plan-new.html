@@ -412,18 +412,44 @@
                       th:unless="${gymCards.isEmpty()}">
                 <legend class="plan-step-title" th:text="#{trainingPlan.step.gymCards.title}">Which cards?</legend>
                 <p class="plan-step-help" th:text="#{trainingPlan.form.gym.help}">Tick the ones to use.</p>
-                <ul class="record-list plan-gym-list">
-                    <li class="record-tile plan-gym-row" th:each="card, row : ${gymCards}">
+                <!--/* BY WHO WROTE THEM, AND THEY OPEN (28/12, Davide: «è un casino capire cosa c'è dentro [...] Devo poterle
+                     aprire e vedere cosa c'è dentro, devo vedere data di creazione e chi le ha create»). The top of a card is the
+                     tick, as before; the line under it says who and when, and opens the exercises. The groups are those of
+                     «Scegli la scheda», and only when there is more than one. */-->
+                <ul class="record-list plan-gym-list" th:with="first=${gymCards[0].origin()}, last=${gymCards[gymCards.size() - 1].origin()}">
+                    <th:block th:each="card, row : ${gymCards}">
+                    <li class="eyebrow plan-gym-group"
+                        th:if="${first != last and (row.first or gymCards[row.index - 1].origin() != card.origin())}"
+                        th:text="#{'trainingPlan.form.gym.group.' + ${card.origin().key()}}">Written by you</li>
+                    <li class="record-tile plan-gym-row">
                         <label class="record-open plan-gym-pick">
                             <input type="checkbox" name="scheda" data-plan-gym-card th:value="${card.id()}"
                                    th:checked="${draft.ticked(card.id(), row.index)}">
+                            <span class="plan-card-preview-ico is-muscles" aria-hidden="true" th:if="${card.muscles() != null}"
+                                  th:with="map=${card.muscles()}"><th:block
+                                    th:insert="~{fragments/muscle-map :: mini(${map})}"></th:block></span>
                             <span class="record-head">
                                 <span class="record-what" th:text="${card.name()}">Legs</span>
-                                <span class="record-sub"><span class="event-row-bits plan-gym-bits"><span class="plan-gym-kind" th:unless="${#strings.isEmpty(card.kind())}" th:text="${card.kind()}">Legs · Strength</span><span class="plan-gym-n" th:text="${card.exercises()}">6 exercises</span></span></span>
+                                <span class="record-sub plan-gym-kind" th:unless="${#strings.isEmpty(card.kind())}" th:text="${card.kind()}">Legs · Strength</span>
                             </span>
                             <span class="plan-gym-tick" aria-hidden="true"></span>
                         </label>
+                        <details class="plan-gym-look" th:with="who=#{'trainingPlan.form.gym.by.' + ${card.origin().key()}}">
+                            <summary>
+                                <span class="plan-gym-born" th:text="${card.born() == null ? who : who + ' · ' + card.born()}">Made by Myono · 12 Dec 2026</span>
+                                <span class="plan-gym-n" th:text="${card.exercises()}">6 exercises</span>
+                            </summary>
+                            <ol class="plan-gym-lines">
+                                <li th:each="line : ${card.lines()}">
+                                    <span th:text="${line.name()}">Squat</span>
+                                    <span class="plan-gym-sets" th:if="${line.sets() > 0}"
+                                          th:text="${#strings.isEmpty(line.reps())} ? #{plan.brief.setsOnly(${line.sets()})}
+                                                   : #{plan.brief.sets(${line.sets()}, ${line.reps()})}">4 × 8</span>
+                                </li>
+                            </ol>
+                        </details>
                     </li>
+                    </th:block>
                 </ul>
                 <th:block th:each="card : ${gymCards}">
                     <p class="plan-help plan-gym-unread" th:if="${card.unread() > 0}"
