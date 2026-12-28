@@ -69,12 +69,13 @@
   inset: calc(-24px - var(--safe-top)) -64px -48px -16px;
   background: linear-gradient(var(--bg), transparent);
 }
-/* The dark starts a little over the words, however tall the story is. */
+/* The dark starts a little over the words, however tall the story is, and goes down to the edge of the glass: without the bar of
+   the iPhone in the sum, a strip of bright photograph was left under the commands (28/12). */
 .yr-body::before {
   content: "";
   position: absolute;
   z-index: -1;
-  inset: -128px -24px -160px;
+  inset: -128px -24px calc(-160px - env(safe-area-inset-bottom, 0px));
   background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 72%, transparent) 136px, color-mix(in srgb, var(--bg) 92%, transparent) 60%, var(--bg));
 }
 /* A poster has a few words at the foot, and what is over them is what it is for. */
