@@ -1,6 +1,6 @@
 SET LOCAL lock_timeout = '5s';
 
--- Quello che il coach ha cambiato in un piano nuovo dopo averlo riletto intero (28/12, docs/DECISIONI.md 2026-12-28 (1)): il
+-- Quello che il coach ha cambiato in un piano nuovo dopo averlo riletto intero (28/12, docs/DECISIONI.md 2026-12-28 (2)): il
 -- tipo di seduta di ogni giorno della settimana e il turno delle corse dure, in un elenco chiuso
 -- («MONDAY=strength-legs;SUNDAY=running-long;RUNS=HILLS,THRESHOLD», app.myono.dto.PlanReview).
 --

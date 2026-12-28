@@ -824,7 +824,7 @@ lasciato fuori, e le ripetute salvate lo stesso.
 ### 6.1tervicies Il coach che rilegge i piani (V307, dal 28/12/2026)
 
 V307 aggiunge a `macro_cycles` la colonna vuota `coach_review` (300 caratteri): i giorni e il giro delle corse dure che il coach ha
-corretto in un piano nuovo (DECISIONI 2026-12-28 (1)). Un `ALTER TABLE` senza riscrittura, niente da fare su Railway; un piano di prima
+corretto in un piano nuovo (DECISIONI 2026-12-28 (2)). Un `ALTER TABLE` senza riscrittura, niente da fare su Railway; un piano di prima
 resta vuoto e si riscrive come sempre. Tornare alla versione di prima dopo V307 regge: la colonna non la mappa nessuno, e i piani
 corretti tornano ai giorni di Java alla prima riscrittura.
 

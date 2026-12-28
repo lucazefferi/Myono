@@ -39,10 +39,15 @@ class TheCoachsDaysAreFollowedTest {
     private static final Slot UPPER = new Slot(SportType.STRENGTH, Role.UPPER);
 
     private static List<MixedWeeks.Week> plan(String mix, Set<DayOfWeek> off, PlanReview review) {
+        return plan(mix, off, review, List.of(), false);
+    }
+
+    private static List<MixedWeeks.Week> plan(String mix, Set<DayOfWeek> off, PlanReview review, List<MixedWeeks.Card> cards,
+            boolean saidYes) {
         PlanWriter.Spec spec = new PlanWriter.Spec(PlanPurpose.IMPROVE_SPORT, SportType.RUNNING, null, MONDAY, MONDAY,
                 MONDAY.plusWeeks(6).minusDays(1), null, 5, off, Set.of(), new BigDecimal("25"), 330, false, Map.of(),
                 new PlanWriter.Levels(null, null, null, Experience.TWO_TO_FOUR), List.of());
-        return MixedWeeks.write(spec, DisciplineMix.read(mix), new MixedWeeks.Extras(List.of(), false, List.of(),
+        return MixedWeeks.write(spec, DisciplineMix.read(mix), new MixedWeeks.Extras(List.of(), saidYes, cards,
                 PlanWishes.NONE, false, List.of(), false, List.of(), review));
     }
 
@@ -160,5 +165,26 @@ class TheCoachsDaysAreFollowedTest {
             }
         }
         assertThat(tried).as("gli ordini provati").isGreaterThan(500);
+    }
+
+    /** The reported week, with the athlete's own cards and their yes to two gyms in a row: the recall next to the leg day. */
+    @Test
+    @DisplayName("nemmeno con il sì a due palestre di fila il coach rimette il richiamo delle gambe accanto alle gambe")
+    void theCoachDoesNotPutTheRecallNextToTheLegs() {
+        Slot recall = new Slot(SportType.STRENGTH, Role.WHOLE);
+        for (Map<DayOfWeek, Slot> order : List.of(
+                Map.of(DayOfWeek.MONDAY, recall, DayOfWeek.WEDNESDAY, HARD, DayOfWeek.THURSDAY, UPPER, DayOfWeek.SATURDAY, LONG,
+                        DayOfWeek.SUNDAY, LEGS),
+                Map.of(DayOfWeek.MONDAY, HARD, DayOfWeek.TUESDAY, LEGS, DayOfWeek.WEDNESDAY, recall, DayOfWeek.THURSDAY, UPPER,
+                        DayOfWeek.SATURDAY, LONG))) {
+            List<MixedWeeks.Week> weeks = plan("RUNNING:2,STRENGTH:3", Set.of(), new PlanReview(order, List.of()),
+                    TheWeekKeepsItsRulesTest.OWN_CARDS, true);
+            for (int w = 2; w < weeks.size() - 1; w++) {
+                List<Session> two = new ArrayList<>(weeks.get(w - 1).sessions().stream().map(MixedWeeks.Placed::session).toList());
+                two.addAll(weeks.get(w).sessions().stream().map(MixedWeeks.Placed::session).toList());
+                assertThat(two).as("%s, settimana %d: %s", order, w + 1, days(weeks.get(w))).noneMatch(one -> two.stream()
+                        .anyMatch(next -> next.day().equals(one.day().plusDays(1)) && MixedWeeks.legsInTheGymAgain(one, next)));
+            }
+        }
     }
 }

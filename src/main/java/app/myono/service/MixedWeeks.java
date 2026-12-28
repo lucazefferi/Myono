@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiPredicate;
 
 import app.myono.dto.DisciplineMix;
 import app.myono.dto.PlanReview;
@@ -365,7 +366,8 @@ final class MixedWeeks {
      * How much more than our best order the coach's may cost (28/12, «faglielo leggere al modello visto che il nostro codice fa
      * cazzate»): three or four of the small rules, a tenth of the least of the others. So the coach decides on the small ones -
      * the heavy legs after the hard run, the rest days, the long run at the weekend, which card comes first - and never breaks
-     * one of the first three groups that our order keeps, nor puts two gyms on the same muscles in a row where ours does not.
+     * one of the first three groups that our order keeps. Nor does it put two gyms on the same muscles in a row where ours does
+     * not, or leg work in the gym the day after leg work in the gym, even for who said two gyms may be in a row.
      */
     static final double COACH_MAY_COST = 60;
 
@@ -784,8 +786,8 @@ final class MixedWeeks {
             if (limit < 0) {
                 return cost < bestCost;
             }
-            if (cost >= limit || alike > 0 && (alikeInARow(seen, false) > alikeInARow(ours, false)
-                    || alikeInARow(seen, true) > alikeInARow(ours, true))) {
+            if (cost >= limit || alike > 0 && moreInARow(seen, MixedWeeks::alikeAgain)
+                    || moreInARow(seen, MixedWeeks::legsInTheGymAgain)) {
                 return false;
             }
             double away = away(onDay, fixed, review);
@@ -794,6 +796,11 @@ final class MixedWeeks {
                 return true;
             }
             return false;
+        }
+
+        /** Whether more of these pairs are on consecutive days than in our order, with the Monday after a Sunday or without. */
+        private boolean moreInARow(PlanWriter.Session[] seen, BiPredicate<PlanWriter.Session, PlanWriter.Session> pair) {
+            return inARow(seen, false, pair) > inARow(ours, false, pair) || inARow(seen, true, pair) > inARow(ours, true, pair);
         }
 
         /** How far these days are from the spread {@link ProgrammeWriter#chooseDays} gives; the pinned weeks have their own. */
@@ -1068,12 +1075,13 @@ final class MixedWeeks {
         return new PlanReview.Slot(one.sport(), role);
     }
 
-    /** How many times two gyms on the same muscles are on consecutive days, with the Monday after a Sunday or without. */
-    static int alikeInARow(PlanWriter.Session[] onDay, boolean intoMonday) {
+    /** How many of these pairs are on consecutive days, with the Monday after a Sunday or without. */
+    private static int inARow(PlanWriter.Session[] onDay, boolean intoMonday,
+            BiPredicate<PlanWriter.Session, PlanWriter.Session> pair) {
         int pairs = 0;
         for (int d = intoMonday ? 1 : 2; d <= 7; d++) {
             PlanWriter.Session before = d == 1 ? onDay[7] : onDay[d - 1];
-            pairs += before != null && onDay[d] != null && alikeAgain(before, onDay[d]) ? 1 : 0;
+            pairs += before != null && onDay[d] != null && pair.test(before, onDay[d]) ? 1 : 0;
         }
         return pairs;
     }
@@ -1114,9 +1122,8 @@ final class MixedWeeks {
     /**
      * What one session costs the day after another, for the rules that clash whatever the sport: fresh legs after a session
      * heavy on the legs, an intense swim or a WOD after one heavy on the upper body, leg work in the gym after leg work in
-     * the gym, and a hard one after a hard one. The
-     * week's cost ({@link #cost}) adds it day by day, and a test put back in the plan ({@code TestPlacement}) goes only where
-     * it is zero, before and after.
+     * the gym, and a hard one after a hard one. The week's cost ({@link #cost}) adds it day by day, and a test put back in the
+     * plan ({@code TestPlacement}) goes only where it is zero, before and after.
      */
     static double clashCost(PlanWriter.Session before, PlanWriter.Session today) {
         double cost = legsCost(before, today);
@@ -1126,13 +1133,18 @@ final class MixedWeeks {
         if (upperHeavy(before) && WANTS_FRESH_UPPER.contains(today.workout())) {
             cost += FRESH_UPPER_AFTER_HEAVY;
         }
-        if (someLegs(before) && someLegs(today) && (legsHeavy(before) || legsHeavy(today))) {
+        if (legsInTheGymAgain(before, today)) {
             cost += LEGS_IN_THE_GYM_AGAIN;
         }
         if (hard(before) && hard(today)) {
             cost += legsAndArms(before, today) || legsAndArms(today, before) ? HARD_AFTER_HARD_ELSEWHERE : HARD_AFTER_HARD;
         }
         return cost;
+    }
+
+    /** {@link #LEGS_IN_THE_GYM_AGAIN}: two gyms with leg work in both, one of the two heavy. */
+    static boolean legsInTheGymAgain(PlanWriter.Session before, PlanWriter.Session today) {
+        return someLegs(before) && someLegs(today) && (legsHeavy(before) || legsHeavy(today));
     }
 
     /**

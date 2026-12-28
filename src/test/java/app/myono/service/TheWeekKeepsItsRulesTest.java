@@ -48,7 +48,7 @@ class TheWeekKeepsItsRulesTest {
             "RUNNING:3,STRENGTH:2", "RUNNING:3,STRENGTH:3", "RUNNING:4,STRENGTH:2", "RUNNING:2,STRENGTH:2,SWIMMING:1");
 
     /** The reported cards: legs, back with a quads recall, back. */
-    private static final List<MixedWeeks.Card> OWN_CARDS = List.of(
+    static final List<MixedWeeks.Card> OWN_CARDS = List.of(
             card(SessionLoads.Intensity.HEAVY, SessionLoads.Intensity.LIGHT),
             card(SessionLoads.Intensity.MODERATE, SessionLoads.Intensity.HEAVY),
             card(SessionLoads.Intensity.LIGHT, SessionLoads.Intensity.HEAVY));
