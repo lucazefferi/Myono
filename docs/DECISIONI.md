@@ -740,6 +740,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (4) — Una musica nostra sotto le storie del 2026
 - 2026-12-28 (5) — L'immagine del 2026 si legge intera anche in un post
 - 2026-12-28 (6) — Un piano nuovo lo rilegge il coach, e le sue regole valgono su ogni settimana: gambe fresche, corse che cambiano, palestra equilibrata
+- 2026-12-28 (10) — Un esercizio della seduta si apre sempre in cima, subito sotto la carta «In esecuzione»
 
 ### Nutrizione, peso, check-up e salute
 
@@ -66342,3 +66343,22 @@ con la sfocatura, 1,0 senza. È il mezzo millisecondo del 02/12, e se su Android
 
 Prove: `TheBarIsBlackGlassTest.eachCapsuleOfVetroHasItsGlass`, `NothingBlursWhatIsBehindItTest` (l'eccezione resta scritta: la barra,
 o le due capsule al suo posto).
+
+## 2026-12-28 (10) — Un esercizio della seduta si apre sempre in cima, subito sotto la carta «In esecuzione»
+
+Davide, con la cattura giusta e un video di quella sbagliata: *«Ogni esercizio deve aprirsi con questa vista, non casuale come nel
+video»*. Dal 10/12 si apre un esercizio alla volta, e aprirne uno chiude quello di prima. La pagina seguiva la regola di tutte le
+pieghe (2026-10-19 (2)): allinearsi sotto la testata dell'app se quello che si apre non ci sta, e mai tornare verso l'alto. Ma la
+testata non è l'unica cosa ferma: sotto c'è la carta «In esecuzione», e il nome dell'esercizio ci finiva dietro. E quando
+l'esercizio chiuso stava sopra, la pagina si accorciava di mezzo schermo senza seguirlo: si arrivava sulle ultime serie o sugli
+appunti. Provato col dito in Chromium, sette aperture di fila: sette volte il nome coperto, da 95 a 582 punti sotto la carta.
+
+**Adesso un esercizio ha un posto solo**, la sua carta sotto «In esecuzione» con lo stacco che le carte hanno fra loro (16 punti):
+`window.myonoExerciseOnTop` in `app.js`, per un esercizio toccato e per quello che si apre da solo quando se ne conclude uno, che
+prima aveva un conto suo. Di colpo e non scorrendo, come ogni passo che cambia. La regola delle pieghe non tocca più quelle carte,
+e per il resto della seduta (una variante, «Come si fa») conta anche la carta ferma e il recupero in sovrimpressione. Vale per le
+schede di palestra e per quelle a blocchi, che usano la stessa carta.
+
+**Non cambia l'arrivo sulla pagina**: si apre dall'alto, con l'elenco e l'esercizio in corso aperto al suo posto.
+
+Prove: `AnExerciseOpensAtTheTopTest`.

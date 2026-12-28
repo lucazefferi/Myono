@@ -9641,10 +9641,7 @@ window.myonoDito = (function () {
     }
     var prossima = tracker.querySelector('.session-exercise[data-next-exercise]');
     if (prossima && prossima.getClientRects().length) {
-      var barra = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--altezza-barra')) || 69;
-      var tempo = tracker.querySelector('.session-top.is-running');
-      var sopra = barra + (tempo ? tempo.offsetHeight : 0) + 12;
-      window.scrollTo({ top: prossima.getBoundingClientRect().top + window.scrollY - sopra, behavior: 'instant' });
+      window.myonoExerciseOnTop(prossima);
     }
   });
 })();
@@ -12371,6 +12368,7 @@ document.addEventListener('toggle', function (event) {
 
   var GESTO_MS = 700;
   var ARIA = 12;
+  var GAP = 16;
   var ultimoGesto = -Infinity;
   var dove = null;
 
@@ -12429,10 +12427,30 @@ document.addEventListener('toggle', function (event) {
     }
     var testata = document.querySelector('nav.top');
     var barra = document.querySelector('.bottom-bar');
-    var sopra = testata ? testata.getBoundingClientRect().bottom : 0;
-    var sotto = barra ? barra.getBoundingClientRect().top : window.innerHeight;
+    // During a workout two more things stand still: the running card under the top bar and the rest above the bottom one.
+    var running = document.querySelector('.session-top.is-running');
+    var rest = document.querySelector('[data-rest-timer]:not([hidden])');
+    var sopra = (testata ? testata.getBoundingClientRect().bottom : 0) + (running ? running.offsetHeight : 0);
+    var sotto = Math.min(barra ? barra.getBoundingClientRect().top : window.innerHeight,
+      rest ? rest.getBoundingClientRect().top : window.innerHeight);
     return { sopra: sopra + ARIA, sotto: sotto - ARIA };
   }
+
+  /*
+   * An exercise of the workout opens in one place only: at the top, right under the running card, with the gap the cards have
+   * between them (28/12, Davide, with a video: «Ogni esercizio deve aprirsi con questa vista, non casuale»). The rule below
+   * looked at the bottom and never went back up, so a card opened with its name under the running card, or halfway through
+   * when the one above it folded. At once and not by scrolling; again on the next frame, for a browser that moves the page
+   * by itself when something above it folds.
+   */
+  window.myonoExerciseOnTop = function (card) {
+    function place() {
+      var top = card.getBoundingClientRect().top - limiti(null).sopra + ARIA - GAP;
+      if (Math.abs(top) > 1) window.scrollTo({ top: window.scrollY + top, left: 0, behavior: 'instant' });
+    }
+    place();
+    window.requestAnimationFrame(place);
+  };
 
   /* Di quanto deve scorrere (positivo: verso il basso) perche' il fondo della scatola sia in vista; mai verso l'alto. */
   function scarto(scatola, l) {
@@ -12487,7 +12505,7 @@ document.addEventListener('toggle', function (event) {
 
   document.addEventListener('toggle', function (event) {
     var piega = event.target;
-    if (!piega || piega.tagName !== 'DETAILS' || !piega.open || esclusa(piega)) {
+    if (!piega || piega.tagName !== 'DETAILS' || !piega.open || esclusa(piega) || piega.matches('.session-exercise')) {
       return;
     }
     // Un tocco dentro alla piega, di poco prima: un tocco altrove - la barra che porta alla home, dove una piega ricordata si
@@ -14258,7 +14276,8 @@ document.addEventListener('toggle', function (event) {
 /* ---------------------------------------------------------------------------
  * One exercise open at a time on the tracker (10/12, Davide, variant A of the mock: «così decide utente se vuole fare
  * prima un esercizio piuttosto che un altro»). Opening a card closes the others, so the page is the list of exercises
- * with the one being done open; any card can be opened, in any order. Without a script every card opens on its own.
+ * with the one being done open; any card can be opened, in any order, and it opens at the top (myonoExerciseOnTop).
+ * Without a script every card opens on its own.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
@@ -14268,6 +14287,7 @@ document.addEventListener('toggle', function (event) {
     document.querySelectorAll('details.session-exercise[open]').forEach(function (other) {
       if (other !== card) other.open = false;
     });
+    window.myonoExerciseOnTop(card);
   }, true);
 })();
 
