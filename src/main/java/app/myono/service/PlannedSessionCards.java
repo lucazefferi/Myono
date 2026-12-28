@@ -271,8 +271,8 @@ public class PlannedSessionCards {
                 rows.add(hills);
                 rows.add(cool(10 * 60));
             }
-            // The long run's two parts (20/12): the first kilometres at the long-run pace, the last ones at race pace.
-            case RUN_LONG_FINISH -> {
+            // The long run's two parts (20/12): the first kilometres at the long-run pace, the last ones quicker.
+            case RUN_LONG_FINISH, RUN_LONG_BUILD -> {
                 int metres = kilometres(a.get(0)).multiply(BigDecimal.valueOf(1000)).intValue();
                 int finish = kilometres(a.get(2)).multiply(BigDecimal.valueOf(1000)).intValue();
                 rows.add(BlockRow.uniform(Kind.WORK, 1, round(Math.max(0, metres - finish)), null, a.get(1) + "/km", null,

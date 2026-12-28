@@ -67,6 +67,7 @@ class APlannedSessionGetsItsCardTest {
             Map.entry(PlanWriter.Workout.RUN_HILLS, new Object[] {8}),
             Map.entry(PlanWriter.Workout.RUN_STRIDES, new Object[] {new BigDecimal("7.5"), "5:55", 6}),
             Map.entry(PlanWriter.Workout.RUN_LONG_FINISH, new Object[] {new BigDecimal("24"), "6:10", 8, "5:25"}),
+            Map.entry(PlanWriter.Workout.RUN_LONG_BUILD, new Object[] {new BigDecimal("12"), "6:55", 3, "6:25"}),
             Map.entry(PlanWriter.Workout.SWIM_EASY, new Object[] {"1.500", "2:05"}),
             Map.entry(PlanWriter.Workout.SWIM_LONG, new Object[] {"2.000", "2:10"}),
             Map.entry(PlanWriter.Workout.SWIM_TECHNIQUE, new Object[] {"1.200"}),

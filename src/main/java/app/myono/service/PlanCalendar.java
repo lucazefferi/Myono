@@ -1682,7 +1682,8 @@ public class PlanCalendar {
         if (weeklyKm == null) {
             AthleteDiscipline kmRow = discipline == SportType.HIKING ? row : running;
             weeklyKm = kmRow != null && kmRow.weeklyKm() != null && kmRow.weeklyKm().signum() > 0 ? kmRow.weeklyKm()
-                    : BigDecimal.valueOf(discipline == SportType.HIKING ? 15 : 20);
+                    : discipline == SportType.HIKING ? BigDecimal.valueOf(15)
+                    : PlanWriter.kmIfUnsaid(levelsOf(mine).running(), runsOf(plan.disciplineMix(), discipline, perWeek));
         }
         // Il passo scritto nel modulo, poi quello dell'atleta - detto per la corsa, o ricavato dal tempo di Hyrox: la regola
         // dei modelli e delle schede del catalogo (ScheduleTemplates.flatPaceOf), perché piano e scheda dicano lo stesso.
@@ -1746,6 +1747,13 @@ public class PlanCalendar {
 
     private static AthleteDiscipline rowFor(List<AthleteDiscipline> mine, SportType sport) {
         return sport == null ? null : mine.stream().filter(one -> one.sport() == sport).findFirst().orElse(null);
+    }
+
+    /** The runs of a week of this plan: the mix's running and trail, or every session of a plan of one of them; else three. */
+    private static int runsOf(app.myono.dto.DisciplineMix mix, SportType discipline, int perWeek) {
+        int mixed = mix.parts().stream().filter(part -> part.sport() == SportType.RUNNING || part.sport() == SportType.TRAIL)
+                .mapToInt(app.myono.dto.DisciplineMix.Part::times).sum();
+        return mixed > 0 ? mixed : discipline == SportType.RUNNING || discipline == SportType.TRAIL ? perWeek : 3;
     }
 
     private static PlanWriter.Spec withoutTaken(PlanWriter.Spec spec) {
