@@ -829,6 +829,15 @@
             <span class="today-slide-name"
                   th:text="${race.sportSuffix() != null} ? #{'race.card.name.' + ${race.sportSuffix()}} : #{race.card.name}">Gara corsa</span>
         </a>
+        <!--/* A workout done with nothing in the programme (28/12): it opens the workout, and the day is not a rest. */-->
+        <a class="today-slide is-done" th:if="${slide.workout() != null}" th:with="trained=${slide.workout()}, photo=${slide.workoutPhoto()}"
+           th:href="@{${trained.detailsHref()}}" th:attr="data-photo=${photo},data-variant=${photoDeck?.next(photo)}">
+            <span class="today-slide-when"><span class="today-slide-sign only-bento" aria-hidden="true"><span
+                  th:replace="~{fragments/icons :: icon(${trained.iconName()})}"></span></span><th:block
+                  th:text="#{planned.today} + ' · ' + #{next.planned.done}">oggi · Fatta</th:block></span>
+            <span class="today-slide-name"
+                  th:text="${trained.writtenName()} ?: #{'sport.' + ${#strings.toLowerCase(trained.sportType())}}">Palestra</span>
+        </a>
         <a class="today-slide" th:if="${slide.session() != null}"
            th:with="booked=${slide.session()}, photo=${booked.photo(trainingPhoto)}"
            th:classappend="${booked.isDone()} ? 'is-done'"
