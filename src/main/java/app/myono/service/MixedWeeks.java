@@ -226,8 +226,8 @@ final class MixedWeeks {
      *   2. the test first, the days they asked for, the days with nothing hard
      *   3. fresh legs and fresh arms: no leg work the day before a hard or a long run, heavy or not, and no two of them in a
      *      row; no heavy back the day before a WOD or an intense swim
-     *   4. all the rest, by weight: the same muscles two days in a row, hard after hard, heavy legs next to a run, the long
-     *      run at the weekend, a rest in between
+     *   4. all the rest, by weight: the same card or the same muscles two days in a row, hard after hard, heavy legs next to
+     *      a run, the long run at the weekend, the days of the week before, a rest in between
      */
 
     /** Le ripetute o il lungo il giorno dopo gambe pesanti: la regola di Luca, la più cara del gruppo 3. */
@@ -286,6 +286,12 @@ final class MixedWeeks {
      */
     static final double SAME_REGION_HEAVY_AGAIN = 20;
     /**
+     * The same card two days running (28/12), on top of its muscles: it can only fall between a Sunday and the Monday after,
+     * and a plan with one run and three gyms had the chest card on both. The two together are {@link #COACH_MAY_COST}, so the
+     * coach's days do not bring it back.
+     */
+    static final double SAME_CARD_AGAIN = 40;
+    /**
      * Due palestre almeno medie sullo stesso distretto (gambe o busto) in giorni di fila, quando l'atleta non ha detto di sì
      * (Luca, 02/11: *«Due sedute medie sullo stesso distretto possono stare in giorni vicini? Sì, ma solo se in fase di
      * creazione di piano di allenamento l'utente ha scelto che due discipline uguali possono stare in due giorni
@@ -322,10 +328,13 @@ final class MixedWeeks {
      */
     static final double ONCE = 0.3;
     /**
-     * A session on a weekday that had another kind of session the week before (28/12): the week keeps its shape, and what
-     * changes from one to the next is inside it. It decides only between orders that treat the load the same.
+     * A session on a weekday that had another discipline, or nothing, the week before (28/12): the week keeps its shape, and
+     * what changes from one to the next is inside it. Less than the same muscles again or two hard sessions in a row, more
+     * than how the rest days fall: for that alone who runs once a week ran on a Saturday, then on a Wednesday, then on a Sunday.
      */
-    static final double MOVED_FROM_LAST_WEEK = 1;
+    static final double MOVED_FROM_LAST_WEEK = 3;
+    /** The same discipline as last week on that weekday, but another kind: a long run for a hard one, legs for the back. */
+    static final double ANOTHER_KIND_THAN_LAST_WEEK = 1;
     /**
      * Una seduta che nella prima settimana viene prima del test della sua disciplina ({@link #testsLate}): più di ogni regola
      * di carico, perché il test misura da dove si parte, e una seduta prima corre con i passi ancora da misurare.
@@ -512,6 +521,8 @@ final class MixedWeeks {
      * schede ruotano, settimana A e settimana B»; al più il doppio, lo controlla {@code PlanBookService}). Una settimana con
      * meno palestre (le sedute a mano, lo scarico, la gara) usa le prime della sua. <b>Il test di forza resta</b> (03/11): una
      * scheda prendeva il suo posto per prima, e chi usava le sue schede non faceva mai il test che ricalibra i carichi.
+     * <b>And it takes the place of the card heaviest on the legs</b> (28/12), not of the last one ticked: it is squats and
+     * deadlifts, and with the leg card beside it that week had the legs in the gym two days running.
      */
     static List<PlanWriter.Session> withCards(List<PlanWriter.Session> sessions, List<Card> cards, int times, int w) {
         if (cards.isEmpty() || times <= 0) {
@@ -524,7 +535,11 @@ final class MixedWeeks {
                 .sorted(java.util.Comparator.comparingInt(one -> one.workout() == Workout.GYM_HEAVY ? 0
                         : one.workout() == Workout.GYM_VOLUME ? 1 : 2))
                 .toList();
-        List<Card> used = new ArrayList<>(week.subList(0, Math.min(gym.size(), week.size())));
+        List<Card> used = new ArrayList<>(week);
+        if (used.size() > gym.size() && sessions.stream().anyMatch(one -> one.workout() == Workout.GYM_TEST)) {
+            used.remove(used.stream().max(java.util.Comparator.comparingInt(MixedWeeks::onTheLegs)).orElseThrow());
+        }
+        used = new ArrayList<>(used.subList(0, Math.min(gym.size(), used.size())));
         used.sort(java.util.Comparator.comparing(Card::heavy).thenComparingInt(Card::heavyAreas)
                 .thenComparingInt(Card::sets).reversed());
         Map<PlanWriter.Session, PlanWriter.Session> instead = new java.util.IdentityHashMap<>();
@@ -532,6 +547,12 @@ final class MixedWeeks {
             instead.put(gym.get(i), used.get(i).instead(gym.get(i)));
         }
         return sessions.stream().map(one -> instead.getOrDefault(one, one)).toList();
+    }
+
+    /** How much a card loads the legs, 0 for not at all; one that has not been read may load them. */
+    private static int onTheLegs(Card card) {
+        Intensity legs = card.load().of(Region.LOWER);
+        return legs != null ? legs.ordinal() + 1 : card.load().known() ? 0 : Intensity.HEAVY.ordinal() + 1;
     }
 
     /** Le schede della settimana {@code w}: tutte quando bastano, se no la A o la B. */
@@ -602,7 +623,8 @@ final class MixedWeeks {
 
     /**
      * La settimana con i test rimasti indietro al posto della prima seduta della loro disciplina: la più dura, se ce n'è una,
-     * così la settimana resta con una seduta dura sola, come il test d'inizio dei blocchi verso una gara.
+     * così la settimana resta con una seduta dura sola, come il test d'inizio dei blocchi verso una gara. The strength test in
+     * the place of the gym heaviest on the legs, as in {@link #withCards}.
      */
     static List<PlanWriter.Session> withTests(List<PlanWriter.Session> sessions, List<PlanWriter.Session> tests) {
         List<PlanWriter.Session> out = new ArrayList<>(sessions);
@@ -612,7 +634,7 @@ final class MixedWeeks {
             }
             int at = -1;
             for (int i = 0; i < out.size(); i++) {
-                if (out.get(i).sport() == test.sport() && (at < 0 || (hard(out.get(i)) && !hard(out.get(at))))) {
+                if (out.get(i).sport() == test.sport() && (at < 0 || likeATest(out.get(i)) > likeATest(out.get(at)))) {
                     at = i;
                 }
             }
@@ -621,6 +643,11 @@ final class MixedWeeks {
             }
         }
         return out;
+    }
+
+    /** How like a test a session is: hard, and in the gym heavy on the legs. */
+    private static int likeATest(PlanWriter.Session one) {
+        return !hard(one) ? 0 : one.sport() == SportType.STRENGTH && legsHeavy(one) ? 2 : 1;
     }
 
     /**
@@ -941,14 +968,7 @@ final class MixedWeeks {
             if (before == null || today == null) {
                 continue;
             }
-            cost += clashCost(before, today);
-            // Senza il sì dell'atleta prima la sua regola (06/11): anche fra due palestre pesanti, dove fino ad allora
-            // contava solo lo stesso distretto pesante, e con il suo no quel costo perdeva contro le gambe fresche.
-            if (alike > 0 && alikeAgain(before, today, alike)) {
-                cost += alike;
-            } else if ((legsHeavy(before) && legsHeavy(today)) || (upperHeavy(before) && upperHeavy(today))) {
-                cost += SAME_REGION_HEAVY_AGAIN;
-            }
+            cost += clashCost(before, today) + sameAgain(before, today, alike);
             if (before.sport() == today.sport()) {
                 cost += SAME_SPORT_IN_A_ROW;
             }
@@ -959,16 +979,40 @@ final class MixedWeeks {
         // La domenica e il lunedì dopo (06/11 le due palestre, 28/12 ogni regola): le settimane si dispongono una alla volta e
         // si somigliano, quindi la domenica si guarda contro il lunedì della stessa settimana. Senza, ogni settimana chiudeva
         // con le gambe pesanti la domenica e apriva con il lungo il lunedì. Un test non c'è la settimana dopo, e non conta.
-        if (onDay[7] != null && onDay[1] != null && alike >= ALIKE_SAID_NO && alikeAgain(onDay[7], onDay[1], alike)) {
-            cost += alike;
-        }
         PlanWriter.Session saturday = nextWeekToo(onDay[6]);
         PlanWriter.Session sunday = nextWeekToo(onDay[7]);
         PlanWriter.Session monday = nextWeekToo(onDay[1]);
         if (sunday != null && monday != null) {
-            cost += clashCost(sunday, monday);
+            cost += clashCost(sunday, monday) + sameAgain(sunday, monday, alike);
+        } else if (onDay[7] != null && onDay[1] != null && alike >= ALIKE_SAID_NO
+                && alikeAgain(onDay[7], onDay[1], alike)) {
+            cost += alike;
         }
         return cost + twoDaysApart(saturday, monday) + twoDaysApart(sunday, nextWeekToo(onDay[2]));
+    }
+
+    /**
+     * What two days running on the same thing cost: the athlete's rule first when they have not said yes (06/11), also between
+     * two heavy gyms, or the same muscles heavy again. Counted from Sunday to Monday too (28/12): with a yes the plan closed a
+     * week with the chest card and opened the next with the same one.
+     */
+    private static double sameAgain(PlanWriter.Session before, PlanWriter.Session today, double alike) {
+        double card = sameCard(before, today) ? SAME_CARD_AGAIN : 0;
+        if (alike > 0 && alikeAgain(before, today, alike)) {
+            return card + alike;
+        }
+        return (legsHeavy(before) && legsHeavy(today)) || (upperHeavy(before) && upperHeavy(today))
+                ? card + SAME_REGION_HEAVY_AGAIN : card;
+    }
+
+    /** The same gym: the athlete's same card, or the same of Myono's, which writes one card for each kind. */
+    static boolean sameCard(PlanWriter.Session before, PlanWriter.Session today) {
+        if (before.sport() != SportType.STRENGTH || today.sport() != SportType.STRENGTH) {
+            return false;
+        }
+        return before.scheduleId() != null ? before.scheduleId().equals(today.scheduleId())
+                : today.scheduleId() == null && before.load() == null && today.load() == null
+                        && before.workout() == today.workout();
     }
 
     /** A session the week after will have too, or null: a test comes back weeks later. */
@@ -1035,10 +1079,7 @@ final class MixedWeeks {
         PlanWriter.Session tuesday = onDay[2];
         double cost = twoDaysApart(saturday, monday) + twoDaysApart(sunday, tuesday);
         if (sunday != null && monday != null) {
-            cost += clashCost(sunday, monday);
-            if (alike > 0 && alikeAgain(sunday, monday, alike)) {
-                cost += alike;
-            }
+            cost += clashCost(sunday, monday) + sameAgain(sunday, monday, alike);
         }
         return cost < HARD_TWO_DAYS_APART ? cost * ONCE : cost;
     }
@@ -1086,7 +1127,10 @@ final class MixedWeeks {
         return pairs;
     }
 
-    /** {@link #MOVED_FROM_LAST_WEEK} for each session on a weekday that had another kind last week; a test counts for none. */
+    /**
+     * {@link #MOVED_FROM_LAST_WEEK} for each session on a weekday that had another discipline last week, {@link
+     * #ANOTHER_KIND_THAN_LAST_WEEK} when only the kind changed; a test counts for none.
+     */
     static double movedFromLastWeek(PlanWriter.Session[] before, PlanWriter.Session[] onDay) {
         if (before == null) {
             return 0;
@@ -1095,9 +1139,12 @@ final class MixedWeeks {
         for (int d = 1; d <= 7; d++) {
             PlanWriter.Session was = nextWeekToo(before[d]);
             PlanWriter.Session now = nextWeekToo(onDay[d]);
-            boolean same = was != null && now != null && was.sport() == now.sport() && legsHeavy(was) == legsHeavy(now)
+            if (now == null) {
+                continue;
+            }
+            boolean sameKind = was != null && legsHeavy(was) == legsHeavy(now)
                     && LONG_ONES.contains(was.workout()) == LONG_ONES.contains(now.workout());
-            cost += now != null && !same ? MOVED_FROM_LAST_WEEK : 0;
+            cost += was == null || was.sport() != now.sport() ? MOVED_FROM_LAST_WEEK : sameKind ? 0 : ANOTHER_KIND_THAN_LAST_WEEK;
         }
         return cost;
     }

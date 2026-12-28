@@ -24726,7 +24726,8 @@ main[data-home-tab] .home-slide > #nutrition > .nutrition-today > .nutrition-det
 .plan-card-preview-ico.is-muscles { display: flex; justify-content: center; gap: 4px; width: 56px; height: 60px; border: 0; border-radius: 0; }
 .plan-card-preview-ico.is-muscles svg { display: block; width: auto; height: 60px; }
 .plan-card-preview-copy { display: grid; gap: 4px; min-width: 0; }
-.plan-card-preview-title { overflow: hidden; font-size: 18px; line-height: 1.2; font-weight: 500; color: var(--ink); text-overflow: ellipsis; white-space: nowrap; }
+/* The whole name, on two lines when it is long: it is how the athlete tells a card of theirs from the others. */
+.plan-card-preview-title { font-size: 18px; line-height: 1.2; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
 .plan-card-preview-when { overflow: hidden; font-size: 13px; line-height: 1.3; color: var(--mut); text-overflow: ellipsis; white-space: nowrap; }
 .plan-card-preview .gym-card-list.is-glance,
 .plan-card-preview .plan-card-preview-blocks.is-glance { margin-bottom: 16px; padding: 0; border: 0; border-top: 1px solid var(--line-soft);

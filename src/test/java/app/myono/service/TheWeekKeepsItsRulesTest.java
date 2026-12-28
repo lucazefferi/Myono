@@ -10,6 +10,7 @@ import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -17,6 +18,7 @@ import app.myono.dto.DisciplineMix;
 import app.myono.dto.PlanWishes;
 import app.myono.model.Experience;
 import app.myono.model.PlanPurpose;
+import app.myono.model.SessionKind;
 import app.myono.model.SportType;
 import app.myono.service.PlanWriter.Session;
 import app.myono.service.PlanWriter.Workout;
@@ -199,8 +201,8 @@ class TheWeekKeepsItsRulesTest {
 
     /**
      * <i>«Ti sembra normale mettere gambe, richiamo il giorno dopo e quello dopo ancora il lungo»</i>: after the first rules the
-     * recall was still on the Monday after the leg day, for who said that two gyms may be in a row. Not the weeks with
-     * the strength test: it takes the place of the back card, and with three gyms for the legs no order is left.
+     * recall was still on the Monday after the leg day, for who said that two gyms may be in a row. The strength test
+     * takes the place of the leg card: beside it, the weeks with a test had three gyms for the legs and no order was left.
      */
     @Test
     @DisplayName("gambe in palestra e il giorno dopo un richiamo: mai, nemmeno fra domenica e lunedì, con il sì a due palestre di fila")
@@ -208,10 +210,7 @@ class TheWeekKeepsItsRulesTest {
         for (String mix : List.of("RUNNING:2,STRENGTH:3", "RUNNING:2,STRENGTH:2", "RUNNING:1,STRENGTH:3", "RUNNING:3,STRENGTH:3")) {
             for (Set<DayOfWeek> off : List.of(Set.<DayOfWeek>of(), Set.of(DayOfWeek.SUNDAY))) {
                 Session yesterday = null;
-                List<MixedWeeks.Week> weeks = plan(mix, off, OWN_CARDS, false, true).stream().filter(week -> week.sessions()
-                        .stream().noneMatch(one -> one.session().workout() == Workout.GYM_TEST)).toList();
-                assertThat(weeks).as(mix).hasSizeGreaterThanOrEqualTo(4);
-                for (MixedWeeks.Week week : weeks) {
+                for (MixedWeeks.Week week : plan(mix, off, OWN_CARDS, false, true)) {
                     for (MixedWeeks.Placed one : week.sessions()) {
                         Session today = one.session();
                         assertThat(yesterday != null && yesterday.day().plusDays(1).equals(today.day()) && legWork(yesterday)
@@ -225,18 +224,73 @@ class TheWeekKeepsItsRulesTest {
         }
     }
 
+    /** One run and three gyms, with a yes to two gyms in a row: week 7 closed with the chest card and week 8 opened with it. */
     @Test
-    @DisplayName("la settimana tiene la sua forma: dopo la prima, le stesse discipline negli stessi giorni")
-    void theWeekKeepsItsShape() {
-        for (String mix : List.of("RUNNING:2,STRENGTH:3", "RUNNING:3,STRENGTH:3", "RUNNING:3,STRENGTH:2")) {
-            List<MixedWeeks.Week> weeks = plan(mix, Set.of(), List.of(), false);
-            Map<DayOfWeek, SportType> shape = null;
-            for (MixedWeeks.Week week : weeks.subList(1, weeks.size() - 1)) {
-                Map<DayOfWeek, SportType> now = new EnumMap<>(DayOfWeek.class);
-                week.sessions().forEach(one -> now.put(one.session().day().getDayOfWeek(), one.session().sport()));
-                assertThat(now).as("%s, settimana %d", mix, week.number()).isEqualTo(shape == null ? now : shape);
-                shape = now;
+    @DisplayName("la stessa scheda non torna il giorno dopo, nemmeno fra domenica e lunedì, con il sì a due palestre di fila")
+    void aCardNeverComesBackTheDayAfter() {
+        for (String mix : MIXES) {
+            for (Set<DayOfWeek> off : daysOff()) {
+                for (List<MixedWeeks.Card> cards : List.of(OWN_CARDS, List.<MixedWeeks.Card>of())) {
+                    Session yesterday = null;
+                    for (MixedWeeks.Week week : plan(mix, off, cards, false, true)) {
+                        for (MixedWeeks.Placed one : week.sessions()) {
+                            Session today = one.session();
+                            assertThat(yesterday != null && yesterday.day().plusDays(1).equals(today.day())
+                                    && yesterday.sport() == SportType.STRENGTH && yesterday.sport() == today.sport()
+                                    && yesterday.workout() == today.workout()
+                                    && Objects.equals(yesterday.scheduleId(), today.scheduleId()))
+                                    .as("%s, no %s, settimana %d, %s", mix, off, week.number(), today.day().getDayOfWeek())
+                                    .isFalse();
+                            yesterday = today;
+                        }
+                    }
+                }
             }
         }
+    }
+
+    /** Who runs once a week ran on a Saturday, then on a Wednesday, then on a Sunday: the days are the athlete's habit. */
+    @Test
+    @DisplayName("la settimana tiene la sua forma: dopo la prima, le stesse discipline negli stessi giorni, anche nello scarico")
+    void theWeekKeepsItsShape() {
+        for (String mix : MIXES) {
+            for (List<MixedWeeks.Card> cards : List.of(OWN_CARDS, List.<MixedWeeks.Card>of())) {
+                for (boolean saidYes : new boolean[] {true, false}) {
+                    List<MixedWeeks.Week> weeks = plan(mix, Set.of(), cards, false, saidYes);
+                    Map<DayOfWeek, SportType> shape = null;
+                    for (MixedWeeks.Week week : weeks.subList(1, weeks.size() - 1)) {
+                        Map<DayOfWeek, SportType> now = new EnumMap<>(DayOfWeek.class);
+                        week.sessions().forEach(one -> now.put(one.session().day().getDayOfWeek(), one.session().sport()));
+                        assertThat(now).as("%s, settimana %d", mix, week.number()).isEqualTo(shape == null ? now : shape);
+                        shape = now;
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("il test di forza prende il posto della scheda più pesante per le gambe, non dell'ultima spuntata")
+    void theStrengthTestTakesTheLegCard() {
+        UUID legs = OWN_CARDS.get(0).id();
+        for (boolean lastTicked : new boolean[] {true, false}) {
+            List<MixedWeeks.Card> cards = lastTicked ? List.of(OWN_CARDS.get(1), OWN_CARDS.get(2), OWN_CARDS.get(0)) : OWN_CARDS;
+            List<MixedWeeks.Week> tests = plan("RUNNING:2,STRENGTH:3", Set.of(), cards, false).stream().filter(week -> week
+                    .sessions().stream().anyMatch(one -> one.session().workout() == Workout.GYM_TEST)).toList();
+            assertThat(tests).as("la prima e l'ultima").hasSize(2);
+            assertThat(tests).allSatisfy(week -> assertThat(week.sessions()).extracting(one -> one.session().scheduleId())
+                    .doesNotContain(legs).contains(OWN_CARDS.get(1).id(), OWN_CARDS.get(2).id()));
+        }
+    }
+
+    @Test
+    @DisplayName("e lo stesso un test di forza rimasto indietro, messo in una settimana già scritta")
+    void aPendingStrengthTestTakesTheLegCardToo() {
+        Session gym = new Session(MONDAY, SportType.STRENGTH, SessionKind.STRENGTH, Workout.GYM_HEAVY, null, 60, List.of());
+        Session test = new Session(MONDAY, SportType.STRENGTH, SessionKind.STRENGTH, Workout.GYM_TEST, null, 60, List.of());
+        List<Session> week = List.of(OWN_CARDS.get(1).instead(gym), OWN_CARDS.get(2).instead(gym), OWN_CARDS.get(0).instead(gym));
+
+        assertThat(MixedWeeks.withTests(week, List.of(test))).extracting(Session::scheduleId)
+                .containsExactly(OWN_CARDS.get(1).id(), OWN_CARDS.get(2).id(), null);
     }
 }
