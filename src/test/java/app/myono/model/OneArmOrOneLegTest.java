@@ -13,9 +13,8 @@ import app.myono.dto.WorkoutExerciseLogView;
 import app.myono.dto.WorkoutSetLogView;
 
 /**
- * «Braccio singolo» / «Gamba singola» (10/12, Davide: «le due spunte devono uscire solo se uno spunta braccio/gamba
- * singola»): a set of a single-limb exercise is done when both sides are, and switching the box never changes which sets
- * are done.
+ * «Braccio singolo» / «Gamba singola» (10/12, and since 28/12 one tick, half a tap: «ogni tocco ne riempe mezza»): a set of a
+ * single-limb exercise is done when both sides are, and switching the box never changes which sets are done.
  */
 class OneArmOrOneLegTest {
 
@@ -28,22 +27,26 @@ class OneArmOrOneLegTest {
     }
 
     @Test
-    @DisplayName("una serie a un lato è fatta solo con tutte e due le spunte, e togliere un lato la riapre")
+    @DisplayName("ogni tocco riempie mezza spunta: la serie è fatta con due, e il terzo la svuota")
     void aSetIsDoneWithBothSides() {
         WorkoutSetLog set = lunges().getSets().get(0);
 
-        set.toggle(WorkoutSetLog.Side.LEFT);
+        set.toggleHalf();
         assertThat(set.isLeftDone()).isTrue();
+        assertThat(set.isRightDone()).isFalse();
         assertThat(set.isCompleted()).isFalse();
+        assertThat(set.getCompletedAt()).isNull();
 
-        set.toggle(WorkoutSetLog.Side.RIGHT);
+        set.toggleHalf();
+        assertThat(set.isRightDone()).isTrue();
         assertThat(set.isCompleted()).isTrue();
         assertThat(set.getCompletedAt()).isNotNull();
 
-        set.toggle(WorkoutSetLog.Side.LEFT);
+        set.toggleHalf();
+        assertThat(set.isLeftDone()).isFalse();
+        assertThat(set.isRightDone()).isFalse();
         assertThat(set.isCompleted()).isFalse();
         assertThat(set.getCompletedAt()).isNull();
-        assertThat(set.isRightDone()).isTrue();
     }
 
     @Test
@@ -59,7 +62,7 @@ class OneArmOrOneLegTest {
         assertThat(done.isRightDone()).isTrue();
         assertThat(left.isLeftDone()).isFalse();
 
-        left.toggle(WorkoutSetLog.Side.LEFT);
+        left.toggleHalf();
         lunges.singleLimb(false);
         assertThat(done.isCompleted()).isTrue();
         assertThat(left.isCompleted()).isFalse();

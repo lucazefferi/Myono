@@ -3065,7 +3065,7 @@ informativo senza vendor lock-in.
   > **[v4.759] (2026-12-10)** Non più una voce sotto le serie: «Trend» è il terzo comando sotto il nome, accanto a «Come si
   > fa» e «Sostituisci» (Davide: *«Trend carichi spostalo lì così accorciamo le card degli esercizi»*), anche a seduta finita.
   > Nella stessa carta, sopra le serie, la casella «Gamba singola» o «Braccio singolo» (dalla [v4.874] la scheda la ricorda; dalla [v4.876] accanto c'è «Imposta una variante»; dall'etichetta del catalogo; «Lato
-  > singolo» su un nome scritto a mano che il catalogo non riconosce; niente su un esercizio del catalogo neutro): spuntata, ogni serie ha due spunte, Sx e Dx, le ripetizioni sono per lato e il totale dei kg conta tutti e
+  > singolo» su un nome scritto a mano che il catalogo non riconosce; niente su un esercizio del catalogo neutro): spuntata, la spunta di ogni serie è in due metà, una per lato (dalla [v4.914]; prima erano due, Sx e Dx, al posto del recupero), le ripetizioni sono per lato e il totale dei kg conta tutti e
   > due. Sotto, il campo «Appunti» con «Memorizza appunto», che lo riporta nelle prossime sedute della scheda. Un esercizio
   > aperto alla volta: aprirne uno chiude gli altri (`docs/DECISIONI.md`, 2026-12-10 (7)).
   > **[v4.760] (2026-12-10)** A seduta finita, fra il riepilogo del coach e «Cosa hai fatto», e sulla pagina della sua attività,
@@ -3412,6 +3412,9 @@ informativo senza vendor lock-in.
   > **[v4.912] (2026-12-28)** **Un esercizio si apre sempre in cima**, la sua carta subito sotto «In esecuzione»: toccato
   > nell'elenco o aperto da solo quando si conclude quello di prima. Fino ad allora la pagina restava dov'era, e il nome finiva
   > coperto (`docs/DECISIONI.md`, 2026-12-28 (10)).
+  > **[v4.914] (2026-12-28)** **Un lato alla volta, la riga resta intera**: con «Braccio singolo» o «Gamba singola» il recupero c'è
+  > come in ogni serie, e la spunta è una sola, tagliata a 45 gradi in due metà. Ogni tocco ne riempie una; con due la serie è
+  > fatta, il terzo la svuota. Dopo la prima metà il recupero dice «poi l'altro braccio». `docs/DECISIONI.md`, 2026-12-28 (12).
 - **[v3.12] (2026-09-23) Il menu laterale ha in testata la foto del profilo e il nome** (solo il
   primo, al posto di «MENU»), con l'iniziale quando la foto non c'è; la foto si carica solo quando
   il menu si apre. Le voci di primo livello hanno la loro icona, bianca o nera secondo il tema.

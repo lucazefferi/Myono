@@ -180,6 +180,26 @@ class AConcludedExerciseIsReadOnlyTest {
         assertThat(first.isCompleted()).isTrue();
     }
 
+    /** 28/12, Davide, on «Braccio singolo»: <i>«una sola spunta divisa in due [...] ogni tocco ne riempe mezza»</i>. */
+    @Test
+    @DisplayName("un lato alla volta: mezza spunta non conclude, la seconda metà sì, e un tocco in più svuota e riapre")
+    void halfATickAtATime() {
+        WorkoutExerciseLog curl = planned("Curl", 1);
+        service.singleLimb(athlete, sessionId, curl.getId(), true);
+        WorkoutSetLog only = curl.getSets().get(0);
+
+        assertThat(tick(curl, 0)).isEqualTo(WorkoutSessionService.ExerciseSave.SAVED);
+        assertThat(only.isCompleted()).as("un braccio solo non fa la serie").isFalse();
+        assertThat(only.isLeftDone()).isTrue();
+
+        assertThat(tick(curl, 0)).isEqualTo(WorkoutSessionService.ExerciseSave.CONCLUDED);
+        assertThat(only.isCompleted()).isTrue();
+
+        assertThat(tick(curl, 0)).isEqualTo(WorkoutSessionService.ExerciseSave.SAVED);
+        assertThat(only.isLeftDone() || only.isRightDone()).as("vuota tutta, non metà").isFalse();
+        assertThat(curl.isConcluded()).isFalse();
+    }
+
     @Test
     @DisplayName("una riga aggiunta vuota e spuntata e' fatta, e resta; concluso non si toglie")
     void aTickedBlankRowStays() {
