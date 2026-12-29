@@ -1706,8 +1706,8 @@ dialog > p.muted,
   color: var(--accent-2-text); }
 /* Without script nothing opens a sheet: its choices stand under the days, and its commands have nothing to do. */
 @media (scripting: none) {
-  #plan-days > .checkin-dialog:not([open]) { display: block; position: static; width: 100%; max-width: none; margin: 16px 0 0; }
-  .onboarding .day-change, #plan-days > .checkin-dialog:not([open]) [data-sheet-close] { display: none; }
+  .onboarding #plan-days > .checkin-dialog:not([open]) { display: block; position: static; width: 100%; max-width: none; margin: 16px 0 0; }
+  .onboarding .day-change, .onboarding #plan-days > .checkin-dialog:not([open]) [data-sheet-close] { display: none; }
 }
 
 /* «Ecco la tua settimana»: a row a day, and a tap opens what the session is. */
