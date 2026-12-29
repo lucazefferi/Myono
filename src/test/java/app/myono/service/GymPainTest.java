@@ -572,6 +572,27 @@ class GymPainTest {
                 .contains("abbassare il carico a 50\u00a0kg");
     }
 
+    /**
+     * Davide, 29/12, under a curl: <i>«il gomito non c'entra un cazzo con abductor e adductor machine»</i>. The zones came from the
+     * whole day, and the words from its first two exercises.
+     */
+    @Test
+    @DisplayName("ieri gambe e tirate: sotto un curl si nomina la tirata, non le macchine delle gambe né la corsa")
+    void onlyWhatLoadedTheZoneIsNamed() {
+        when(summary.readiness()).thenReturn(45);
+        when(recent.workouts(eq(ATHLETE), any(), any(), any())).thenReturn(List.of(
+                new app.myono.repository.RecentTrainingRepository.Done("RUNNING", YESTERDAY)));
+        when(recent.gymExercises(eq(ATHLETE), any(), any(), any())).thenReturn(List.of(
+                new app.myono.repository.RecentTrainingRepository.Exercise("hip-abduction", "Abductor machine", YESTERDAY),
+                new app.myono.repository.RecentTrainingRepository.Exercise("hip-adduction", "Adductor machine", YESTERDAY),
+                new app.myono.repository.RecentTrainingRepository.Exercise("Seated_Cable_Rows", "Pulley basso", YESTERDAY)));
+
+        assertThat(adviceFor(exercise("Barbell_Curl", null, set("30", "30", false))).text())
+                .startsWith("Ieri hai allenato bicipite e gomito con pulley basso, e questo esercizio torna su quelle zone");
+        assertThat(adviceFor(exercise("Barbell_Squat", null, set("62.5", "62.5", false))).text())
+                .startsWith("Ieri hai allenato gambe con abductor machine e adductor machine, e");
+    }
+
     @Test
     @DisplayName("la gara dell'altro ieri con la condizione da 50 in su vale 1: niente; sotto 50 vale 3, il 20% in meno")
     void theDayBeforeCountsOnlyWhenTheConditionIsLow() {

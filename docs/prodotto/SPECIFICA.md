@@ -1869,7 +1869,8 @@ informativo senza vendor lock-in.
 > **[v4.930] (2026-12-29)** **In seduta la spunta si accende al tocco** e la pagina non si muove; con un lato alla volta il recupero
 > parte dopo il secondo lato. **La testata dell'esercizio in corso**: foto, nome, variante e «Al posto di…», poi «Come si fa»,
 > «Sostituisci», «Variante» e «Trend» in una riga di quattro, poi le serie da fare con il RIR e la casella «Gamba singola». Sotto le
-> serie «Copia serie» e «Aggiungi serie» stanno affiancati (`docs/DECISIONI.md`, 2026-12-29 (11)).
+> serie «Copia serie» e «Aggiungi serie» stanno affiancati (`docs/DECISIONI.md`, 2026-12-29 (11)). **L'avviso «Ieri hai allenato…»** nomina solo
+> gli esercizi, la gara o la disciplina che hanno caricato quella zona (`docs/DECISIONI.md`, 2026-12-29 (12)).
 > **[v4.929] (2026-12-29)** **Una seduta in programma è un giorno, senza un'ora**: nessun modulo la chiede, nessuna pagina la mostra e il
 > coach non la propone né la legge. La colonna resta nel database, non letta (`docs/DECISIONI.md`, 2026-12-29 (9)). **Un piano che non
 > parte di lunedì ha una corsa dura sola nella seconda settimana**, dopo il test, e il lungo torna nel weekend (`docs/DECISIONI.md`,
