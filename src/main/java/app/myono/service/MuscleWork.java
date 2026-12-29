@@ -34,12 +34,12 @@ import app.myono.repository.WorkoutSessionRepository;
  * «Muscoli al lavoro» of a gym workout (10/12, Davide: «una silhouette umana [...] con evidenziati i gruppi muscolari che hanno
  * lavorato»).
  *
- * <p>The share and the colour of a group are its sets over the workout's sets, each set worth from a half to one by how close
+ * <p>The share and the colour of a group come from its sets, each worth from a half to one by how close
  * it came to the athlete's best in that exercise ({@link SetEffort}; 23/12, Luca: «trovare un modo algoritmico per mettere in
  * correlazione ripetizioni, serie e carico»). By reps alone (16/12) a leg extension with many reps at a very low weight made
  * the quadriceps 30% of a workout of arms; by tonnage (until 16/12) heavy presses made the chest red and the rest idle. A set
- * done one side at a time is one set. The sets go to the exercise's muscles in the catalogue, the main ones full and the
- * helping ones half, so the shares add up to the whole; red is the group with most. The kg of each group and the volume stay
+ * done one side at a time is one set. The sets go to the exercise's muscles in the catalogue, whole on every main one and half
+ * on the helping ones, and the share of a group is its sets over those of all the groups; red is the group with most. The kg of each group and the volume stay
  * beside it: reps × kg, twice one side at a time, the body weight without a load. An hand-written exercise works the group the
  * athlete chose for it from the list of the card, full; without a choice on the exercise of the catalogue its name is
  * ({@link ExerciseCatalog#recognised}); with neither it works nothing. Java only, no model. One counted in seconds or metres
@@ -227,8 +227,7 @@ public class MuscleWork {
     Map<CatalogExercise.Muscle, Double> sets(app.myono.model.WorkoutSession session, Map<String, Double> bests) {
         Map<CatalogExercise.Muscle, Double> sets = new EnumMap<>(CatalogExercise.Muscle.class);
         work(session.getExercises(), this::exerciseOf, MuscleWork::chosen, session.getBlocks(), this::blockExercise, bests,
-                null, (weights, done, lifted) -> weights.forEach((muscle, weight) -> sets.merge(muscle, weight * done, Double::sum)));
-        sets.values().removeIf(count -> count <= 0);
+                null, (weights, done, lifted) -> count(sets, weights, done));
         return sets;
     }
 
@@ -434,7 +433,7 @@ public class MuscleWork {
         Tally tally = new Tally();
         work(exercises, lookup, unknown, blocks, blockLookup, bests, bodyKg, (weights, done, lifted) -> {
             place(tally.kg, weights, lifted);
-            place(tally.sets, weights, done);
+            count(tally.sets, weights, done);
             tally.lifted += lifted;
         });
         return tally;
@@ -484,7 +483,7 @@ public class MuscleWork {
                 lifted += set.weightKg() == null ? 0 : set.weightKg().doubleValue() * count * sides;
             }
             place(kg, weights, lifted);
-            place(sets, weights, done);
+            count(sets, weights, done);
         }
         return mapOf(kg, sets, female);
     }
@@ -514,7 +513,19 @@ public class MuscleWork {
         return Optional.of(new MuscleMap(female, Math.round(sum), groups));
     }
 
-    /** Shares what was lifted among the muscles by their weights, so the shares add up to the whole. */
+    /**
+     * Counts these sets on the muscles they work: whole on every main one, half on the helping ones, as {@link #sets} does for
+     * the recovery figure. They were shared among them (until 29/12), so a set of rows gave the back 40% of one and a set of
+     * crunches gave the abdominals all of it: after a workout of back the back was among the least worked.
+     */
+    private static void count(Map<CatalogExercise.Muscle, Double> sets, Map<CatalogExercise.Muscle, Double> weights,
+            double done) {
+        if (done > 0) {
+            weights.forEach((muscle, weight) -> sets.merge(muscle, weight * done, Double::sum));
+        }
+    }
+
+    /** Shares the kg lifted among the muscles by their weights, so those of the groups add up to the workout's volume. */
     private static void place(Map<CatalogExercise.Muscle, Double> kg, Map<CatalogExercise.Muscle, Double> weights,
             double lifted) {
         double total = weights.values().stream().mapToDouble(Double::doubleValue).sum();

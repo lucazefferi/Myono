@@ -475,7 +475,9 @@ storico diverso per le varianti»*): la chiave porta la variante davanti (`Exerc
 una storia passa dalla chiave, mai dal solo `catalog_id` o dal nome, o rimette un braccio solo sulla linea delle due braccia
 (`AVariantHasItsOwnHistoryIT`). **E una serie non vale sempre una** (24/12): nelle quote di «Cosa hai allenato» e nella sagoma
 del recupero vale da mezza a una contro il meglio dell'atleta nello stesso modo di farla (`SetEffort`, `ExerciseKey.slot`); chi
-conta serie per i muscoli passa da `MuscleWork.work`, non le conta da sé. **E nemmeno il consiglio di salire di carico** (02/11): la storia
+conta serie per i muscoli passa da `MuscleWork.work`, non le conta da sé. **E una serie vale intera per ogni
+muscolo principale e mezza per chi aiuta** (29/12), mai divisa fra loro (`count`): divisa, un rematore dava al dorso il 40% di quello che un crunch
+dà agli addominali. Si dividono solo i chili (`place`), che sommati fanno il volume. **E nemmeno il consiglio di salire di carico** (02/11): la storia
 dell'esercizio da ogni scheda, l'attrezzo dal catalogo e il verdetto di `ExerciseTrends`, quello del coach, non una copia;
 il quando e il quanto stanno tutti in `LoadProgression`, con la tabella nel javadoc.
 

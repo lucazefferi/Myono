@@ -757,6 +757,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-29 (12) — «Ieri hai allenato il gomito con abductor machine»: la frase nomina solo quello che ha caricato quella zona
 - 2026-12-29 (13) — Seduta: una mano che scrive al posto di «Modificato rispetto al piano», e il fumetto con prima → dopo
 - 2026-12-29 (14) — Una seduta aperta durante un rilascio si ricarica da sola al primo salvataggio
+- 2026-12-29 (15) — «Cosa hai allenato»: una serie vale intera per il muscolo principale, non divisa con chi aiuta
 - 2026-12-29 (16) — La spunta di «Gamba singola» ha l'anello scuro delle altre, e un esercizio concluso non ha una fascia vuota
 - 2026-12-29 (11) — In seduta la spunta risponde al dito, il recupero aspetta il secondo lato, e la testata dell'esercizio è bassa
 - 2026-12-28 (13) — Il riepilogo del coach è la carta nera con il bordo colorato, come «Myono dice»
@@ -66975,6 +66976,20 @@ più una volta per rilascio.
 lo script: vale dal rilascio successivo.
 
 Prove: `released-meanwhile.test.mjs`, `PageFilesInterceptorTest`, `TheStyleSheetsTravelWithoutCommentsIT`.
+
+## 2026-12-29 (15) — «Cosa hai allenato»: una serie vale intera per il muscolo principale, non divisa con chi aiuta
+
+Davide: *«Perché dorso e quad sono così bassi pur avendo così tanto volume??»*. A serie quasi pari il dorso usciva sotto gli addominali. La
+regola approvata il 10/12 è «principali 1, chi aiuta ½», ma ogni serie veniva poi **divisa** fra i muscoli dell'esercizio: una di crunch andava intera agli addominali, una di rematore dava al dorso 1 su 2,5, cioè il 40%.
+Più un esercizio era completo, meno contava per il muscolo che allena.
+
+Ora una serie vale intera per ogni muscolo principale e mezza per chi aiuta, e la percentuale di un gruppo sono le sue serie su quelle di tutti.
+La sagoma del recupero in Home contava già così (`MuscleWork.sets`). Quanto vale una serie leggera non cambia (2026-12-24 (6)). Cambiano le
+quote e i colori anche degli allenamenti passati, delle schede salvate e del riepilogo dell'anno, che si calcolano quando si aprono.
+
+**I chili restano divisi fra i gruppi**, così la loro somma è il volume dell'allenamento scritto sopra.
+
+Prova: `MuscleWorkTest.aSetCountsWholeOnItsMainMuscle`.
 
 ## 2026-12-29 (16) — La spunta di «Gamba singola» ha l'anello scuro delle altre, e un esercizio concluso non ha una fascia vuota
 
