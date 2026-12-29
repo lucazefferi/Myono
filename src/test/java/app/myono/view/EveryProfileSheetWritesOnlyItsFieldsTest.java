@@ -137,47 +137,6 @@ class EveryProfileSheetWritesOnlyItsFieldsTest {
         verify(page.users).getPreferredLanguage(AccountPages.ATHLETE);
     }
 
-    /**
-     * Riempire il profilo da /profile continua la configurazione invece di fermarsi lì (Davide: «dopo aver
-     * salvato il profilo deve automaticamente portare alla sezione obiettivi»), solo mentre la configurazione
-     * è aperta: chi usa l'app da mesi e corregge il peso non entra in un percorso guidato.
-     *
-     * <p>Con i fogli (T9-D3, 27/09) si va avanti dal foglio che completa l'ultimo dato richiesto, non da
-     * ogni foglio salvato: «Lingua» durante la configurazione resta sul profilo. Era una lettura del sorgente
-     * in {@code OnboardingTest}; qui si chiama il controller.
-     */
-    @Test
-    @DisplayName("il foglio che completa i dati richiesti porta al passo dopo; gli altri restano sul profilo")
-    void theSetupGoesOnFromTheSheetThatCompletesIt() {
-        var page = new AccountPages.Profile();
-        when(page.onboarding.isOpen(AccountPages.ATHLETE)).thenReturn(true);
-        when(page.onboarding.firstMissingRequired(AccountPages.ATHLETE))
-                .thenReturn(java.util.Optional.of(app.myono.model.OnboardingStep.BODY),
-                        java.util.Optional.empty());
-        when(page.onboarding.nextAfter(AccountPages.ATHLETE, app.myono.model.OnboardingStep.SPORTS))
-                .thenReturn(app.myono.model.OnboardingStep.GOALS);
-
-        MvcResult body = page.post("/profile/corpo", "weightKg", "62,5", "heightCm", "168");
-
-        assertThat(body.getResponse().getRedirectedUrl()).isEqualTo("/welcome/" + app.myono.model.OnboardingStep.GOALS.id());
-
-        var language = new AccountPages.Profile();
-        when(language.onboarding.isOpen(AccountPages.ATHLETE)).thenReturn(true);
-        when(language.onboarding.firstMissingRequired(AccountPages.ATHLETE))
-                .thenReturn(java.util.Optional.of(app.myono.model.OnboardingStep.BODY));
-        assertThat(language.post("/profile/lingua", "preferredLanguage", "it").getResponse().getRedirectedUrl())
-                .as("la lingua non completa niente").isEqualTo("/profile");
-        // E non chiede niente alla configurazione: un foglio senza dati richiesti non può completarla, e le due
-        // letture dello stato sarebbero spese per niente a ogni lingua, tipo o attività salvati.
-        verify(language.onboarding, never()).isOpen(AccountPages.ATHLETE);
-        verify(language.onboarding, never()).firstMissingRequired(AccountPages.ATHLETE);
-
-        var done = new AccountPages.Profile();
-        when(done.onboarding.isOpen(AccountPages.ATHLETE)).thenReturn(false);
-        assertThat(done.post("/profile/corpo", "weightKg", "63", "heightCm", "168").getResponse().getRedirectedUrl())
-                .as("a configurazione finita si resta sul profilo").isEqualTo("/profile");
-    }
-
     /** Il modulo lungo di prima, tutto: quello che una scheda vecchia manderebbe. */
     private static String[] everything() {
         return new String[] {"displayName", "Giulia Rossi", "birthDate", "1993-04-12", "weightKg", "63",

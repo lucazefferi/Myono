@@ -20,8 +20,7 @@ class ComingUpOrderTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 11, 2);
 
     private static AthleteEventView test(long inDays, String name, SportType sport) {
-        return new AthleteEventView(UUID.randomUUID(), TODAY.plusDays(inDays), EventKind.TEST, name, null, sport, inDays,
-                null, null, null, false);
+        return new AthleteEventView(UUID.randomUUID(), TODAY.plusDays(inDays), EventKind.TEST, name, null, sport, inDays, null, false);
     }
 
     private static PlannedSessionView session(LocalDate day, SportType sport) {

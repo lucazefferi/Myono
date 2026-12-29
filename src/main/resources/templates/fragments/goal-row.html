@@ -78,10 +78,63 @@
       che ti compariva sotto, salvavi, e l'obiettivo veniva registrato mentre il numero spariva.
       Riprodotto e misurato: obiettivo WEIGHT_GAIN salvato, target_weight_kg nullo.
 
-      Il peso target e' una proprieta' sola dell'atleta, quindi il campo e' uno solo, sotto le due
-      caselle, in user/goals.html.
+      Il peso target e' una proprieta' sola dell'atleta, quindi il campo e' uno solo, sotto le
+      caselle (target, qui sotto).
     */-->
 </li>
+
+<!--/*
+  The target weight, once and under the goals it belongs to, for «Obiettivi» and for the setup (28/12). Always in the document:
+  the server clears it when none of those goals is ticked (GoalsForm#wantsWeightTarget). Text with a comma, like the weigh-in
+  (BodyWeightField): in a number field «60,5» became 605. No pattern: the page hides it with its part, and a hidden field that
+  is wrong stops the send without a word; the server says what is wrong. − and + move it by half a kilo from today's weight
+  when it is empty (app.js, «Il peso target con − e +»).
+*/-->
+<span th:fragment="target(weightKg)" class="goal-target goal-target-weight">
+    <label for="targetWeightKg" th:text="#{goals.targetWeight}">Target weight</label>
+    <span class="goal-stepper" data-step-round="0.5" th:attr="data-step-from=${targetStepFrom}">
+        <button class="orb-x goal-step" type="button" data-goal-step="-0.5"
+                th:attr="aria-label=#{goals.targetWeight.less}">
+            <span th:replace="~{fragments/icons :: icon('minus')}"></span>
+        </button>
+        <span class="goal-step-value">
+            <input type="text" id="targetWeightKg" name="targetWeightKg" inputmode="decimal"
+                   autocomplete="off"
+                   th:maxlength="${T(app.myono.dto.TextLimits).BODY_WEIGHT}"
+                   th:value="${goalsTyped != null and goalsTyped.containsKey('targetWeightKg')
+                             ? goalsTyped.get('targetWeightKg')
+                             : T(app.myono.dto.BodyWeightField).forInput(weightKg, #locale)}"
+                   th:attr="placeholder=#{goals.targetWeight.placeholder}">
+            <span class="goal-unit">kg</span>
+        </span>
+        <button class="orb-x goal-step" type="button" data-goal-step="0.5"
+                th:attr="aria-label=#{goals.targetWeight.more}">
+            <span th:replace="~{fragments/icons :: icon('plus')}"></span>
+        </button>
+    </span>
+    <!--/* The floor, stated up front. A guardrail the athlete can see coming is one they can work with; one that only speaks
+         when refusing is not. */-->
+    <span class="muted goal-hint" th:if="${minimumSafeWeightKg != null}"
+          th:text="#{goals.targetWeight.floor(${minimumSafeWeightKg})}">
+        Not below 58.4 kg for your height.
+    </span>
+    <!--/* Not a sentence but the way there: the sheet «Peso e altezza» of the profile, opened by the server. */-->
+    <a class="muted goal-hint" th:if="${minimumSafeWeightKg == null}"
+       th:href="@{/profile(corpo=true)} + '#corpo'" th:text="#{goals.targetWeight.noHeight}">
+        Add your height so the safe range can be worked out.
+    </a>
+</span>
+
+<!--/* The goals a page does not ask, hidden: a post without them would erase them. Without a category, all of them. */-->
+<th:block th:fragment="kept(but)">
+    <th:block th:each="goal, g : *{goals}" th:unless="${but != null and goal.category == but}">
+        <input type="hidden" th:field="*{goals[__${g.index}__].goal}">
+        <input type="hidden" th:field="*{goals[__${g.index}__].selected}">
+        <input type="hidden" th:field="*{goals[__${g.index}__].detailText}">
+        <input type="hidden" th:field="*{goals[__${g.index}__].obstacles}">
+        <input type="hidden" th:field="*{goals[__${g.index}__].distanceKm}">
+    </th:block>
+</th:block>
 
 </body>
 </html>

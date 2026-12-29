@@ -8,11 +8,11 @@
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
 <head>
-    <title th:text="#{trainingPlan.proposal.eyebrow}">Plan proposal</title>
+    <title th:text="#{plan.wait.plan.title}">Myono is preparing your plan</title>
 </head>
 <body>
 <main class="app-shell plans-page plan-proposal-waiting">
-    <div th:replace="~{fragments/back-link :: backExact(@{/piani/nuovo(riprendi='')})}">Back.</div>
+    <div th:replace="~{fragments/back-link :: backExact(@{/piani/nuovo/giorni})}">Back.</div>
     <h1 class="sr-only" th:text="#{plan.wait.plan.title}">Myono is preparing your plan</h1>
     <div class="plan-create-pending">
         <th:block th:replace="~{fragments/proposal-wait :: screen(null)}"></th:block>

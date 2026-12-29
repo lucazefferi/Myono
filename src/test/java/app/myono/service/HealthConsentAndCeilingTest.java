@@ -169,6 +169,17 @@ class HealthConsentAndCeilingTest {
         verify(consents).readUnderConsent(eq(USER), eq(HealthConsentRepository.WORKOUTS), any());
     }
 
+    @Test
+    @DisplayName("«No» sulla prima Home spegne le letture già concesse, e non scrive niente per quelle mai date")
+    void aNoStopsWhatWasOn() {
+        when(consents.grantedAt(USER)).thenReturn(java.util.Map.of(app.myono.model.PhoneRead.STEPS.consentScope(), NOW));
+        when(consents.switchedOff(USER)).thenReturn(java.util.Map.of());
+        new HealthConsentService(consents, true).switchAllOff(USER, NOW);
+        verify(consents).switchTo(USER, app.myono.model.PhoneRead.STEPS, false, NOW);
+        verify(consents, never()).switchTo(eq(USER), org.mockito.ArgumentMatchers.argThat(read -> read != app.myono.model.PhoneRead.STEPS),
+                org.mockito.ArgumentMatchers.anyBoolean(), any());
+    }
+
     private HealthWorkoutService workoutService(long alreadyStored) {
         var activities = mock(ActivityService.class);
         var load = mock(TrainingLoadCalculator.class);
@@ -200,6 +211,6 @@ class HealthConsentAndCeilingTest {
         return new AthleteProfile("Athlete", "a@b.c", LocalDate.of(1990, 5, 1),
                 new BigDecimal("80"), new BigDecimal("180"), (short) 190,
                 SupportedLanguage.ENGLISH, Theme.DARK, Accent.ATOMIC,
-                Sex.MALE, Lifestyle.ACTIVE, null, null, null, null, null, false, app.myono.model.LookStyle.BENTO, false);
+                Sex.MALE, Lifestyle.ACTIVE, null, null, null, null, null, app.myono.model.LookStyle.BENTO, false);
     }
 }

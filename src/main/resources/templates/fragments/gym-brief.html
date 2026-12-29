@@ -4,11 +4,10 @@
   crea schede quando selezioni Myono mi deve creare le schede nella sezione del piano. Devono essere uguali»). Le usano il builder
   (plan/new.html), una schermata per gruppo come l'ingresso dal 05/12 - l'obiettivo a tessere (goal), la durata a slider con la
   divisione e il luogo in due menu a tendina (session), gli esercizi sì o no (wishes), e la carta delle tre domande
-  (fragments/intake :: card) -, e «Nuovo piano» (training/plan-new.html), che dal 12/12 le mette una per passo (Luca: «OGNI STEP
-  DEVE AVERE UN SOLO BLOCCO»): per questo ogni domanda è anche un frammento suo, con `quiet` che lascia la domanda al solo
-  lettore di schermo quando il titolo del passo la dice già. Dal 05/12 non si chiede più da quanto si allena (Luca: «Togli la
+  (fragments/intake :: card). «Nuovo piano» le ha chieste fino al 28/12: adesso le ricava dalle sue due domande, e chi vuole
+  scegliere da sé crea le schede qui e le usa nel piano. Dal 05/12 non si chiede più da quanto si allena (Luca: «Togli la
   richiesta da quanti anni ti alleni») e il luogo è uno di tre (GymPlace.offered()). I nomi dei campi sono quelli che
-  GymBriefForm legge in tutte e due le pagine. Lo script è gym-brief.js, che si aggancia a ogni [data-gym-brief] una volta per
+  legge GymBriefForm. Lo script è gym-brief.js, che si aggancia a ogni [data-gym-brief] una volta per
   modulo.
 
   Il modello che chiede: gymFocuses, gymMinutes, gymSplits, gymPlaces, gymForm e intake.
@@ -16,10 +15,8 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="en">
 <body>
 
-<th:block th:fragment="goal"><th:block th:replace="~{fragments/gym-brief :: goalTiles(false)}"></th:block></th:block>
-
-<fieldset th:fragment="goalTiles(quiet)" class="plan-choices plan-goal-tiles gym-group">
-    <legend th:class="${quiet} ? 'sr-only' : 'plan-q'" th:text="#{plan.brief.focus}">Goal</legend>
+<fieldset th:fragment="goal" class="plan-choices plan-goal-tiles gym-group">
+    <legend class="plan-q" th:text="#{plan.brief.focus}">Goal</legend>
     <label class="plan-goal-tile" th:each="choice : ${gymFocuses}"
            th:with="icon=${choice.id() == 'coach_decides' ? 'magic' : choice.id() == 'hypertrophy' ? 'load'
                     : choice.id() == 'strength' ? 'sport-strength' : choice.id() == 'fat_loss' ? 'pulse'
@@ -38,17 +35,17 @@
 </fieldset>
 
 <th:block th:fragment="session">
-    <th:block th:replace="~{fragments/gym-brief :: minutes(false)}"></th:block>
-    <th:block th:replace="~{fragments/gym-brief :: split(false)}"></th:block>
-    <th:block th:replace="~{fragments/gym-brief :: place(false)}"></th:block>
+    <th:block th:replace="~{fragments/gym-brief :: minutes}"></th:block>
+    <th:block th:replace="~{fragments/gym-brief :: split}"></th:block>
+    <th:block th:replace="~{fragments/gym-brief :: place}"></th:block>
 </th:block>
 
 <!--/* La durata è uno slider vero: un <input type="range"> ha sempre un valore valido, e senza script si sposta lo stesso. I passi
-     sono quelli del builder (GymBrief.MINUTES). Il valore accanto alla domanda resta anche quando la domanda è del passo. */-->
-<div th:fragment="minutes(quiet)" class="plan-range" th:with="first=${gymMinutes[0]}, last=${gymMinutes[gymMinutes.size() - 1]},
+     sono quelli del builder (GymBrief.MINUTES). */-->
+<div th:fragment="minutes" class="plan-range" th:with="first=${gymMinutes[0]}, last=${gymMinutes[gymMinutes.size() - 1]},
         stepBy=${gymMinutes[1] - gymMinutes[0]}">
     <label class="plan-q" for="plan-gym-minutes">
-        <span th:class="${quiet} ? 'sr-only'" th:text="#{plan.brief.minutes}">How long a session lasts</span>
+        <span th:text="#{plan.brief.minutes}">How long a session lasts</span>
         <output class="plan-range-value" for="plan-gym-minutes" data-plan-range-out
                 th:text="#{plan.brief.minutes.value(${gymForm.gymMinutes ?: '60'})}">60'</output>
     </label>
@@ -65,8 +62,8 @@
      così a scorrimento»): fino ad allora pastiglie in fila. La freccia è quella di ogni tendina (app.css, `select`). Sotto, la
      frase della scelta (app.css, .gym-group:has(option:checked)). Con «Una sola» scheda la divisione non si chiede (app.css,
      .gym-split). */-->
-<div th:fragment="split(quiet)" class="gym-group gym-split gym-pick">
-    <label for="plan-gym-split" th:class="${quiet} ? 'sr-only' : 'plan-q'" th:text="#{plan.brief.split}">How to split them</label>
+<div th:fragment="split" class="gym-group gym-split gym-pick">
+    <label for="plan-gym-split" class="plan-q" th:text="#{plan.brief.split}">How to split them</label>
     <select id="plan-gym-split" name="gymSplit">
         <option th:each="choice : ${gymSplits}" th:value="${choice.id()}"
                 th:selected="${(gymForm.gymSplit ?: 'coach_decides') == choice.id()}"
@@ -76,8 +73,8 @@
        th:text="#{${'gym.split.what.' + choice.id()}}">What it means.</p>
 </div>
 
-<div th:fragment="place(quiet)" class="gym-group gym-pick">
-    <label for="plan-gym-place" th:class="${quiet} ? 'sr-only' : 'plan-q'" th:text="#{plan.brief.place}">Where you train</label>
+<div th:fragment="place" class="gym-group gym-pick">
+    <label for="plan-gym-place" class="plan-q" th:text="#{plan.brief.place}">Where you train</label>
     <select id="plan-gym-place" name="gymPlace">
         <option th:each="choice : ${gymPlaces}" th:value="${choice.id()}"
                 th:selected="${(gymForm.gymPlace ?: 'full_gym') == choice.id()}"
@@ -87,10 +84,8 @@
        th:text="#{${'gym.place.what.' + choice.id()}}">What it means.</p>
 </div>
 
-<th:block th:fragment="wishes"><th:block th:replace="~{fragments/gym-brief :: preferences(false)}"></th:block></th:block>
-
-<th:block th:fragment="preferences(quiet)">
-    <label for="plan-gym-preferences" th:class="${quiet} ? 'sr-only' : 'plan-q'" th:text="#{plan.brief.preferences}">Exercises you
+<th:block th:fragment="wishes">
+    <label for="plan-gym-preferences" class="plan-q" th:text="#{plan.brief.preferences}">Exercises you
         want or do not want</label>
     <!--/* Con il microfono, come la nota del piano (16/12, Luca: «Il box che chiede se ci sono esercizi che voglio non ha il
          microfono per poter inserire voce»). */-->

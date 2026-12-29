@@ -278,8 +278,8 @@
 <!--/*
   LA CARTA DELLA GARA (Luca, 03/10, variante B del mock: «Card B e deve essere mostrata a partire da 7 giorni prima della
   gara»). Sopra «In programma», dai sette giorni prima fino al giorno stesso (AthleteEventView.raceCardOf): la casella del
-  giorno a sinistra come nella riga della gara, la bandiera, «Gara · fra N giorni», il nome, e sotto disciplina, ora e
-  durata prevista. Nella piega la nota e «Modifica la gara». La foto e' quella della disciplina, come per una seduta.
+  giorno a sinistra come nella riga della gara, la bandiera, «Gara · fra N giorni», il nome, e sotto chilometri,
+  dislivello e luogo. L'ora e la durata non si chiedono più (29/12). Nella piega la nota e «Modifica la gara». La foto e' quella della disciplina, come per una seduta.
   Prima la home la saltava: la carta apriva il primo giorno con una SEDUTA, e una gara e' una data segnata.
 */-->
 <th:block th:fragment="raceCard">
@@ -287,13 +287,13 @@
      inserimento risultati»): la stessa per ogni gara, di qualunque disciplina, e per la carta «Risultati» qui sotto. Era la
      foto della disciplina, come una seduta. */-->
 <div class="card next-planned week-plan race-card" th:if="${raceCard != null}" th:attr="data-photo=${raceCard.cardPhoto()},data-fold-face='.next-planned-more summary'">
-    <div class="card-head">
+    <div class="card-head" th:with="what=${raceCard.sportSuffix() != null} ? #{'race.card.name.' + ${raceCard.sportSuffix()}} : #{race.card.name}">
         <span class="card-eyebrow next-planned-head">
             <span class="next-planned-eyebrow"><span class="race-card-flag"
                   th:insert="~{fragments/icons :: icon('race-flag')}"></span><th:block
                   th:text="#{race.card.eyebrow}">Race</th:block></span>
             <!--/* Le parole delle sedute (09/11): «oggi», «domani», il giorno della settimana; «fra N giorni» solo oltre. */-->
-            <span class="next-planned-when">
+            <span class="next-planned-when" th:hidden="${raceCard.eventOn() == null}">
                 <span th:if="${raceCard.isToday()}" th:text="#{event.away.today}">today</span>
                 <span th:if="${raceCard.days() == 1 and !raceCard.isPast()}" th:text="#{planned.tomorrow}">tomorrow</span>
                 <span th:if="${raceCard.days() > 1 and raceCard.isThisWeek()}" th:text="${raceCard.dayName(#locale)}">thursday</span>
@@ -306,20 +306,19 @@
              inglese l'ordine cambia («Running race»). Il nome della gara scende dove la seduta ha la sua scheda. */-->
         <!--/* La casella del giorno davanti al nome, grande come la sagoma della disciplina in una seduta (09/11, Luca: «bastava
              farla grande come l'icona dello sport nella card»): il contenuto parte dal bordo, e il giorno resta un segno. */-->
-        <h3 class="next-planned-title is-big"><span class="race-card-day" aria-hidden="true"><b th:text="${raceCard.dayNumber()}">4</b><span
-                  th:text="${raceCard.monthLabel(#locale)}">OTT</span></span><span
-            th:text="${raceCard.sportSuffix() != null} ? #{'race.card.name.' + ${raceCard.sportSuffix()}} : #{race.card.name}">Gara corsa</span></h3>
-        <span class="race-card-name" th:text="${raceCard.title()}">10k Sestri Levante</span>
-        <!--/* Ora e durata prevista: quello che c'e', separati dal punto che scrive il foglio di stile. La disciplina e' nel
-             titolo dal 09/11. */-->
-        <span class="race-card-facts">
-            <span th:if="${raceCard.startsAt() != null}"
-                  th:text="#{next.planned.at(${raceCard.startsAtLabel()})}">at 9:30</span>
-            <span th:if="${raceCard.expectedMinutes() != null}"
-                  th:text="'~' + #{planned.minutes(${raceCard.expectedMinutes()})}">~55 min</span>
+        <h3 class="next-planned-title is-big"><span class="race-card-day" aria-hidden="true"><b th:text="${raceCard.eventOn() != null ? raceCard.dayNumber() : '?'}">4</b><span
+                  th:text="${raceCard.eventOn() != null ? raceCard.monthLabel(#locale) : null}">OTT</span></span><span
+            th:text="${what}">Gara corsa</span></h3>
+        <!--/* A race without a name is called what it is, and that is said once (29/12). */-->
+        <span class="race-card-name" th:if="${racePreview == true or raceCard.title() != what}" th:hidden="${raceCard.title() == what}" th:text="${raceCard.title()}">10k Sestri Levante</span>
+        <span class="race-card-course" th:with="course=${raceCard.course()}" th:if="${racePreview == true or !raceCard.course().isEmpty()}">
+            <span th:if="${course.km() != null}" th:text="#{race.card.km(${course.kmAsWritten(#locale)})}">21.1 km</span>
+            <span th:if="${course.climb() != null}" th:text="#{race.card.climb(${course.climb()})}">300 m up</span>
+            <span class="race-card-place" th:if="${racePreview == true or course.place() != null}" th:hidden="${course.place() == null}" th:text="${course.place()}">Sestri Levante</span>
         </span>
     </div>
-    <details class="next-planned-more">
+    <!--/* «Quando e dove?» of a new plan shows this card while it is written (29/12): there is nothing to open or to change. */-->
+    <details class="next-planned-more" th:unless="${racePreview == true}">
         <summary th:attr="aria-label=#{next.planned.details}">
             <span class="session-detail-mark" aria-hidden="true"></span>
         </summary>
@@ -335,7 +334,7 @@
   LA CARTA DEL TEST (03/11, Luca: «Per le giornate in cui sono presenti test, crea una card apposita in "in programma" con
   triangolo giallo con stessa foto della disciplina del test e trattalo come fosse una gara»; mock A approvato). La carta della
   gara con tre differenze: il cronometro al posto della bandiera, la foto della disciplina (AthleteEventView.cardPhoto) e il
-  triangolo giallo (test-card). Senza la durata: a 360 la riga piccola la tagliava. Nella piega cosa fare, la nota del piano.
+  triangolo giallo (test-card). Nella piega cosa fare, la nota del piano.
 */-->
 <th:block th:fragment="testCard">
 <div class="card next-planned week-plan race-card test-card" th:if="${testCard != null}" th:attr="data-photo=${testCard.cardPhoto()},data-fold-face='.next-planned-more summary'">
@@ -357,10 +356,6 @@
                   th:text="${testCard.monthLabel(#locale)}">NOV</span></span><span
             th:text="${testCard.sportSuffix() != null} ? #{'test.card.name.' + ${testCard.sportSuffix()}} : #{test.card.name}">Test corsa</span></h3>
         <span class="race-card-name" th:text="${testCard.title()}">5 km test</span>
-        <span class="race-card-facts">
-            <span th:if="${testCard.startsAt() != null}"
-                  th:text="#{next.planned.at(${testCard.startsAtLabel()})}">at 18:30</span>
-        </span>
     </div>
     <details class="next-planned-more">
         <summary th:attr="aria-label=#{next.planned.details}">

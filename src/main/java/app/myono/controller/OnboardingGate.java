@@ -9,7 +9,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 
-import app.myono.model.OnboardingStep;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.OnboardingService;
 import app.myono.service.TesterAgreements;
@@ -23,10 +22,10 @@ import jakarta.servlet.http.HttpServletResponse;
  *
  * <p>Reported: <i>"se mi iscrivo con un profilo nuovo mi fa fare l'onboarding ma me lo fa skippare,
  * questo non deve succedere: finché non completo non posso accedere ad altre sezioni o pagine"</i>.
- * The walk already refused to jump <em>forward</em> past its required questions (two, three since 29/11); what nothing
- * refused was walking out of it. "Più tardi" wrote the done-date, and the done-date was all that
- * stood between a new account and a dashboard with no weight and no declared discipline behind every
- * figure on it.
+ * The walk already refused to jump <em>forward</em> past its two required questions; what nothing refused was walking out of
+ * it. "Più tardi" wrote the done-date, and the done-date was all that stood between a new account and a dashboard with no
+ * weight and no declared discipline behind every figure on it. Since 28/12 it holds until the setup is closed, which its last
+ * screen does with one tap: the first Home comes after it, and with it the guide to the first plan.
  *
  * <p><b>It stops applying the moment the setup is closed</b>, and that is the other half of what was
  * asked: <i>"se dopo aver fatto l'onboarding cancello qualcosa di necessario ovviamente deve apparire
@@ -167,15 +166,8 @@ public class OnboardingGate implements HandlerInterceptor {
                 session.setAttribute(SETUP_FINISHED, Boolean.TRUE);
                 return true;
             }
-            java.util.Optional<OnboardingStep> missing = onboarding.firstMissingRequired(user.get().id());
-            if (missing.isPresent() && missing.get() == OnboardingStep.PLAN && makesThePlan(path)) {
-                return true;
-            }
-            if (missing.isPresent()) {
-                redirect(response, request, missing.get());
-                return false;
-            }
-            return true;
+            send(response, request, "/welcome");
+            return false;
         } catch (RuntimeException e) {
             // An account that is not there any more - a remembered device whose account was deleted -
             // must not turn every page into an error page. Signing out is what fixes that state, and
@@ -183,16 +175,6 @@ public class OnboardingGate implements HandlerInterceptor {
             log.warn("Onboarding gate skipped: could not read the setup state", e);
             return true;
         }
-    }
-
-    /**
-     * The pages that make the plan and the schedules, open while the plan is the one question left (17/12): the setup sends
-     * the athlete there, and a gate that sent them back would be a loop.
-     */
-    static final List<String> PLAN_PAGES = List.of("/piani", "/plans", "/esercizi");
-
-    static boolean makesThePlan(String path) {
-        return PLAN_PAGES.stream().anyMatch(open -> path.equals(open) || path.startsWith(open + "/"));
     }
 
     private static boolean isAlwaysOpen(String path) {
@@ -208,19 +190,11 @@ public class OnboardingGate implements HandlerInterceptor {
     private static final java.util.regex.Pattern MANIFEST = java.util.regex.Pattern.compile("/manifest(?:-[0-9a-f]{1,64})?\\.json");
 
     /**
-     * Back to the question, and it has to answer an HTMX request in HTMX's own terms.
+     * To a page of this application: {@code target} is its path, without the application's in front.
      *
-     * <p>A 302 to a swapping request is followed by the browser and the resulting page is pasted into
-     * whatever fragment asked — so a card would end up holding a whole document. {@code HX-Redirect}
-     * is how HTMX is told to navigate instead, and it is the only reason this method is longer than
-     * one line.
+     * <p>An HTMX request is answered in HTMX's own terms: a 302 would be followed by the browser and the whole page pasted
+     * into whatever fragment asked, while {@code HX-Redirect} makes HTMX navigate.
      */
-    private void redirect(HttpServletResponse response, HttpServletRequest request,
-            OnboardingStep step) throws java.io.IOException {
-        send(response, request, "/welcome/" + step.id());
-    }
-
-    /** To a page of this application: {@code target} is its path, without the application's in front. */
     private static void send(HttpServletResponse response, HttpServletRequest request, String target)
             throws java.io.IOException {
         if (request.getHeader("HX-Request") != null) {

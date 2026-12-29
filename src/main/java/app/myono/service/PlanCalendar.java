@@ -476,7 +476,7 @@ public class PlanCalendar {
                     .filter(one -> one.getMacroCycleId() != null || !mine.contains(one.getSport())).toList());
             Map<UUID, String> names = new java.util.HashMap<>();
             List<MixedWeeks.Card> cards = cardsOf(userId, plan.getId(), names);
-            // Quello che l'atleta ha scritto nel riquadro di «Nuovo piano» (05/11): l'incastro di MixedWeeks lo sa tenere.
+            // Quello che l'atleta ha scritto sotto la proposta del piano (05/11): l'incastro di MixedWeeks lo sa tenere.
             app.myono.dto.PlanWishes wishes = plan.wishes();
             // And what the coach changed when it read the plan (28/12).
             app.myono.dto.PlanReview review = plan.review();
@@ -517,8 +517,7 @@ public class PlanCalendar {
                         }
                         String note = note(one.workout(), one.args(), locale, plan.getSportName());
                         if (PlanTests.Test.is(one.workout())) {
-                            testDays.add(new PlanTests.Test(one.day(), one.sport(), one.workout(), one.args(), note,
-                                    one.minutes()));
+                            testDays.add(new PlanTests.Test(one.day(), one.sport(), one.workout(), one.args(), note));
                         }
                         if (placed.why() != null) {
                             note = note + " " + say(placed.why(), locale);
@@ -547,8 +546,7 @@ public class PlanCalendar {
                         }
                         String note = note(one.workout(), one.args(), locale, plan.getSportName());
                         if (PlanTests.Test.is(one.workout())) {
-                            testDays.add(new PlanTests.Test(one.day(), one.sport(), one.workout(), one.args(), note,
-                                    one.minutes()));
+                            testDays.add(new PlanTests.Test(one.day(), one.sport(), one.workout(), one.args(), note));
                         }
                         rows.add(marked(MixedWeeks.hard(one), row(userId, plan.getId(), one.day(), one.sport(), one.kind(), one.km(),
                                 one.minutes(), note)));
@@ -1278,8 +1276,8 @@ public class PlanCalendar {
         var setup = ProgrammeService.setupOf(plan);
         var weeks = ProgrammeWriter.write(plan.getGoal(),
                 Periodisation.of(plan.getGoal(), plan.periodisedFrom(), plan.getRaceOn()), plan.getRaceOn(), setup,
-                plan.wishes());
-        // I giorni senza sedute dure del riquadro di «Nuovo piano» (05/11): né il test né una dura spostata ci vanno.
+                plan.wishes(), plan.review().runs());
+        // I giorni senza sedute dure chiesti sotto la proposta (05/11): né il test né una dura spostata ci vanno.
         Set<DayOfWeek> easy = plan.wishes().easy();
         Set<LocalDate> closedToHard = beside.closedToHard(taken);
         // Il test è una seduta dura: non è la prima del piano in un giorno che una dura evita.
@@ -1340,8 +1338,7 @@ public class PlanCalendar {
                     }
                     used.add(on);
                     String note = note(start.workout(), start.args(), locale);
-                    testDays.add(new PlanTests.Test(on, start.sport(), start.workout(), start.args(), note,
-                            start.minutes()));
+                    testDays.add(new PlanTests.Test(on, start.sport(), start.workout(), start.args(), note));
                     rows.add(marked(true, row(userId, plan.getId(), on, start.sport(), start.workout().kind(), start.km(),
                             start.minutes(), note)));
                     continue;
@@ -1414,7 +1411,7 @@ public class PlanCalendar {
         }
 
         /**
-         * Lo stesso, senza mettere il test su un giorno che l'atleta ha voluto senza sedute dure nel riquadro di «Nuovo piano»
+         * Lo stesso, senza mettere il test su un giorno che l'atleta ha voluto senza sedute dure sotto la proposta del piano
          * (05/11, {@code easy}): il test è una seduta dura, e va sulla prima seduta della settimana in un altro giorno; solo
          * se non ce n'è nessuna, sulla prima come prima.
          */
@@ -1480,7 +1477,7 @@ public class PlanCalendar {
      * Un giorno libero per una seduta dura: come {@link #freeDayNear}, e prima a non meno di {@link
      * ProgrammeWriter#HARD_DAYS_APART} giorni dalle altre dure del blocco (05/11, Luca: «Non ha senso mettere ripetute così
      * vicine tra loro»); se non ce n'è uno, il più vicino che c'è, come prima. Il giorno preso diventa duro anche lui.
-     * <b>E non un giorno che l'atleta ha voluto senza sedute dure</b> ({@code easy}, il riquadro di «Nuovo piano», 05/11:
+     * <b>E non un giorno che l'atleta ha voluto senza sedute dure</b> ({@code easy}, le parole sotto la proposta, 05/11:
      * «Risolvi anche blocchi di gara»): fra i due, vince il giorno detto dall'atleta - una dura vicina a un'altra è il prezzo
      * dei giorni, una dura nel giorno in cui ha detto che arriva distrutto no. Solo senza nessun altro giorno ci va lo stesso.
      */
@@ -1701,19 +1698,19 @@ public class PlanCalendar {
                     : PlanWriter.kmIfUnsaid(levelsOf(mine).running(), runsOf(plan.disciplineMix(), discipline, perWeek));
         }
         // Il passo scritto nel modulo, poi quello dell'atleta - detto per la corsa, o ricavato dal tempo di Hyrox: la regola
-        // dei modelli e delle schede del catalogo (ScheduleTemplates.flatPaceOf), perché piano e scheda dicano lo stesso.
-        Integer pace = plan.getBaselinePaceSecPerKm() != null ? Integer.valueOf(plan.getBaselinePaceSecPerKm())
-                : ScheduleTemplates.flatPaceOf(mine);
+        // dei modelli e delle schede del catalogo (ScheduleTemplates.paceFor), perché piano e scheda dicano lo stesso.
+        int pace = plan.getBaselinePaceSecPerKm() != null ? plan.getBaselinePaceSecPerKm() : ScheduleTemplates.paceFor(mine);
         boolean novice = row != null && row.level() != null && Integer.valueOf(0).equals(row.level().yearsTraining());
         PlanPurpose purpose = leading(plan.getPurposes());
-        int sessions = Math.max(2, Math.min(7, perWeek));
+        // A written sport is there once a week too: the gym and the run beside it fill the other days.
+        int sessions = Math.max(plan.getSportName() == null ? 2 : 1, Math.min(7, perWeek));
         return new PlanWriter.Spec(purpose, discipline, family, plan.periodisedFrom(),
                 plan.getStartedOn().isAfter(today) ? plan.getStartedOn() : today, plan.getRaceOn(),
                 purpose == PlanPurpose.RACE ? plan.getRaceOn() : null, sessions,
                 // I giorni «no» del piano, e solo loro (13/11): la regola di raceBlock.
                 ProgrammeService.readDays(plan.getUnavailableDays()),
                 taken, weeklyKm,
-                pace == null ? 300 : pace, novice, Map.of(), levelsOf(mine),
+                pace, novice, Map.of(), levelsOf(mine),
                 // The hard runs named in the box (20/12), or the turn the coach gave them (28/12): at every rewrite.
                 PlanWriter.hardRunsOf(plan.wishes().runs().isEmpty() ? plan.review().runs() : plan.wishes().runs()));
     }

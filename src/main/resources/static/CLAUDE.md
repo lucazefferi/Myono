@@ -463,7 +463,7 @@ pagine della scheda in `sessionStorage`. Una pagina nuova con «Indietro» usa `
 scrive un suo `history.back()`; un foglio che si apre da un parametro porta `data-sheet-autoopen-drop`, o tornando si
 riapre. Fino al 26/10 il collegamento al padre era tutto, e la pagina di un esame tornava all'elenco e non alla voce. Un
 collegamento che scorre fra pagine sorelle (l'esame prima e quello dopo) porta `data-back-replaces`: sostituisce la pagina,
-nella pila e nella storia, e «Indietro» torna al padre comune. **Un collegamento che deve portare a un indirizzo preciso, anche dalla pila, porta `data-back-exact`** (16/12, `fragments/back-link :: backExact`): al tocco la sua destinazione prende il posto della pagina sotto nella pila (`tornaA`), e la navigazione prosegue. La proposta di un piano tornava a `/piani/nuovo` nudo, al passo 1, invece che a `?riprendi`. **E un indirizzo riscritto con `replaceState` lo dice alla pila** (16/12, `window.myonoBackRename(prima)`): il cartiglio della Home riscrive l'indirizzo, e la pila teneva `/dashboard?pasto`, così «Indietro» da un allenamento tornava al foglio del pasto. Il cartiglio toglie anche le parole dei fogli dall'indirizzo (`home-tabs.js`, `addressOf`).
+nella pila e nella storia, e «Indietro» torna al padre comune. **Un collegamento che deve portare a un indirizzo preciso, anche dalla pila, porta `data-back-exact`** (16/12, `fragments/back-link :: backExact`): al tocco la sua destinazione prende il posto della pagina sotto nella pila (`tornaA`), e la navigazione prosegue. La proposta di un piano tornava alla prima domanda invece che a «Che giorni puoi?». **E un indirizzo riscritto con `replaceState` lo dice alla pila** (16/12, `window.myonoBackRename(prima)`): il cartiglio della Home riscrive l'indirizzo, e la pila teneva `/dashboard?pasto`, così «Indietro» da un allenamento tornava al foglio del pasto. Il cartiglio toglie anche le parole dei fogli dall'indirizzo (`home-tabs.js`, `addressOf`).
 
 **Sopra ogni tastiera c'è il suo tasto, «Fatto»** (03/12 per i numeri, dal 05/12 ovunque: `[data-keyboard-done]` nel guscio, il
 modulo in `app.js`): un campo nuovo in cui si scrive è coperto da sé se è uno di `TYPED` (testi, aree di testo, numeri; non date e
@@ -528,13 +528,9 @@ rimanere in italiano, il codice in inglese»*). In `app.js` molti nomi di prima 
 nomi vecchi restano finché non si decide di rinominarli, e non si rinominano di passaggio (le prove li cercano per nome).
 La chat vocale e il suo ponte sono stati rinominati lo stesso giorno (DECISIONI 2026-11-25 (4)).
 
-**La proposta di un piano ha uno script suo, `plan-proposal.js`** (12/12): il fumetto di un giorno del mese. Mostra e nasconde
-le carte che il server ha scritto (`[data-proposal-day]` sulla casella, `[data-tip-day]` sulla carta, nello stesso
-`.agenda-month`), una alla volta; un secondo tocco, un tocco fuori o Escape la chiudono. Non scrive una parola sua. **E i due
-caroselli** (12/12 sera): lo scorrimento è del browser (scroll-snap), lo script tiene testata, frecce e pallini sulla pagina in
-vista, con le parole che la pagina porta, e chiude il fumetto quando la pagina cambia. **Dal 13/12 il carosello è uno script
-suo, `carousel.js`**, perché lo usa anche la vista grande della mappa dei muscoli: imposta ogni `[data-carousel]` una volta
-(anche quando arriva con HTMX) e manda `carousel-change` quando la pagina cambia; `plan-proposal.js` lo ascolta per il fumetto.
+**I caroselli sono di `carousel.js`** (13/12): lo scorrimento è del browser (scroll-snap), lo script tiene testata, frecce e pallini
+sulla pagina in vista, con le parole che la pagina porta, imposta ogni `[data-carousel]` una volta (anche quando arriva con HTMX) e
+manda `carousel-change` quando la pagina cambia.
 
 **La mappa dei muscoli ha uno script suo, `muscle-map.js`** (13/12): nella vista grande un tocco su un muscolo lo borda e
 scrive sotto nome, quota e chili, presi dagli attributi che il server ha messo sul tracciato. Non scrive una parola sua.
@@ -549,18 +545,19 @@ che non tutti aprono (`TheVetroHomeTest`). **Chi cambia quello che la Home mostr
 sta sotto le fibre, che gli fanno da maschera e gli stanno sopra moltiplicate, come nella vista grande della mappa. Un segno nuovo
 della sagoma si scrive una volta nel frammento: i due disegni escono dallo stesso giro.
 
-**«Nuovo piano» ha uno script suo, `plan-new.js`** (30/11), con i nomi in inglese: il modulo di prima in `app.js` è tolto. Una
-pagina sola, non una delle tre della barra: si carica intera. I passi, le parti da spegnere, le tessere che stanno da sole, le
-volte con − e +, i controlli di «Avanti», il riepilogo, l'avanti al tocco, la storia di un passo per voce e le risposte tenute in
-sessionStorage (12/12) stanno lì (lo slider e le tre domande in `gym-brief.js`, sotto); la validazione è quella di casa (`myonoShowInvalid`), un
-passo alla volta, e `data-plan-need` porta la frase di una scelta che manca. Le prove che guardano lo script lo leggono da lì
-(`TheDurationIsReadFromItsChoiceTest`).
+**Chi chiede una cosa alla volta usa `steps.js`, e «Indietro» è di `indietro.js`** (28/12, dai tester: *«premendo indietro si viene
+rimandati all'inizio»*). Ogni modulo a passi aveva la sua risposta, o nessuna. Adesso: un passo è una voce della storia del browser,
+quindi freccia, gesto e tasto del telefono tornano tutti al passo prima; le risposte si tengono a ogni cambio (`data-steps-keep`, in
+sessionStorage, per indirizzo, un giorno al massimo) e tornano comunque si arrivi alla pagina, tranne dove il modulo lo ha riscritto
+il server; finito il giro si buttano (`data-steps-ends`). Un modulo a passi nuovo prende i segni e non scrive una pila sua. La
+freccia di quelle pagine è `a[data-back]`. Un modulo con `data-steps-version` ha anche
+`autocomplete="off"`, o tornando con il tasto del telefono il browser rimette le spunte di prima. **Chi porta indietro da uno script passa da `goBackTo`** (`indietro.js`): un
+`location.assign` aggiunge una voce, e il tasto di Android dopo la freccia riportava avanti. **«Che giorni puoi?» ha `plan-days.js`**: dice quanti giorni e quante schede, con le parole
+già scritte nella pagina dal server.
 
 **Le domande della palestra hanno uno script loro, `gym-brief.js`** (30/11): la durata a slider e la carta delle tre domande con
-i suoi tre fogli, per «Nuovo piano» e per il builder. Il builder include `goal`, `session` e `wishes`; «Nuovo piano», una
-domanda per passo dal 12/12, i pezzi uno a uno (`goalTiles`, `minutes`, `split`, `place`, `preferences`, con `quiet` a vero:
-la domanda la fa il titolo del passo) e la carta `fragments/intake :: card` in un passo suo. Una pagina nuova con
-quelle domande include il frammento e carica lo script; non ricopia le funzioni.
+i suoi tre fogli, per la creazione di una scheda, che include `goal`, `session` e `wishes` (fino al 28/12 anche per «Nuovo piano»).
+Una pagina nuova con quelle domande include il frammento e carica lo script; non ricopia le funzioni.
 
 **Chi ascolta o legge ad alta voce non chiede al browser: prende quello che il modulo del microfono ha in mano** (25/11,
 DECISIONI 2026-11-25 (3)). Nell'app Android la WebView non ha il riconoscimento della voce, e lo fa il pezzo nativo:

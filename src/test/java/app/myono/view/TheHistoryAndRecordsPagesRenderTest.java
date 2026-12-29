@@ -101,32 +101,28 @@ class TheHistoryAndRecordsPagesRenderTest {
     }
 
     /**
-     * Il modulo che corregge una gara porta l'ora e la durata che la gara ha.
-     *
-     * <p>Non le aveva: il server le leggeva lo stesso e le riscriveva vuote, quindi correggere il
-     * titolo cancellava la partenza e la durata, e «com'è andata?» arrivava a mezzanotte invece che
-     * dopo l'arrivo (scan S-147). Qui la resa vera, con i valori al loro posto. Dal 04/11 lo storico non
-     * corregge più (una gara passata ha solo com'è andata): la correzione è il foglio di «Gare, eventi e
-     * obiettivi», su una gara che deve ancora arrivare, e lo storico non ha più campi da svuotare.
+     * <b>Una gara dice luogo, distanza e dislivello, e mai l'ora né la durata</b> (29/12: <i>«dalla card della gara togli orario e
+     * durata. Non li dobbiamo chiedere più da nessuna parte»</i>). Il foglio che la corregge riporta quello che c'è scritto (scan
+     * S-147: correggere il titolo svuotava il resto), e quello di una gara corsa ha solo com'è andata.
      */
     @Test
-    @DisplayName("il modulo di modifica di una gara ha la sua ora e la sua durata, già scritte; lo storico non corregge")
-    void theEditSheetCarriesTheTiming() {
+    @DisplayName("il foglio di una gara: luogo, chilometri e dislivello già scritti; l'ora e la durata in nessuno dei due fogli")
+    void theEditSheetCarriesTheCourse() {
         AthleteEvent verona = new AthleteEvent(UUID.randomUUID(), OGGI.plusDays(21),
                 EventKind.RACE, "Mezza di Verona", null, null);
-        verona.planTiming(java.time.LocalTime.of(8, 30), (short) 105);
+        verona.describeCourse(app.myono.dto.RaceCourse.typed("21,1", "120", "Verona"));
         AthleteEventView ahead = AthleteEventView.of(verona, OGGI);
         String sheet = TemplatePages.element(TheProgrammePageRendersTest.renderWith(Map.of("races", List.of(ahead),
                 "eventEditing", ahead.id())), "id=\"event-edit-" + ahead.id() + "\"");
 
         assertThat(sheet)
-                .containsPattern("name=\"startsAt\" type=\"time\"[^>]*value=\"08:30\"")
-                .containsPattern("name=\"expectedHours\"[^>]*value=\"1\"")
-                .containsPattern("name=\"expectedMinutes\"[^>]*value=\"45\"");
+                .containsPattern("name=\"place\"[^>]*value=\"Verona\"")
+                .containsPattern("name=\"raceKm\"[^>]*value=\"21,1\"")
+                .containsPattern("name=\"raceClimb\"[^>]*value=\"120\"")
+                .doesNotContain("type=\"time\"").doesNotContain("startsAt").doesNotContain("expected");
 
         AthleteEvent ran = new AthleteEvent(UUID.randomUUID(), OGGI.minusDays(21), EventKind.RACE, "Mezza di Ferrara",
                 null, null);
-        ran.planTiming(java.time.LocalTime.of(8, 30), (short) 105);
         String main = render("history/races", context -> {
             context.setVariable("races", List.of(AthleteEventView.of(ran, OGGI)));
             context.setVariable("results", Map.of());
@@ -135,7 +131,8 @@ class TheHistoryAndRecordsPagesRenderTest {
         finishes(main);
         // Il foglio di quella gara: la pagina ha anche «Fissa una gara o un evento», con i suoi campi.
         assertThat(TemplatePages.element(main, "id=\"race-" + ran.getId() + "\""))
-                .doesNotContain("name=\"startsAt\"").doesNotContain("name=\"expectedMinutes\"");
+                .doesNotContain("name=\"place\"").doesNotContain("name=\"raceKm\"");
+        assertThat(main).doesNotContain("startsAt").doesNotContain("expectedMinutes");
     }
 
     /**

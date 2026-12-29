@@ -44,7 +44,7 @@ class ATestResultHasItsFieldsTest {
     }
 
     private static AthleteEventView test(SportType sport) {
-        return new AthleteEventView(UUID.randomUUID(), DAY, EventKind.TEST, "Test", null, sport, 0, null, null, null, false);
+        return new AthleteEventView(UUID.randomUUID(), DAY, EventKind.TEST, "Test", null, sport, 0, null, false);
     }
 
     private static String fields(SportType sport) {

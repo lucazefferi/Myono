@@ -710,29 +710,6 @@ class TheDatesTheyMarkedTest {
     }
 
     /**
-     * <b>La fine di una data segnata si conta in un posto solo</b>: la vista la chiede al conto
-     * dell'entita' ({@code AthleteEvent.endOf}), e non se ne scrive un secondo.
-     */
-    @Test
-    @DisplayName("una gara e' finita dopo l'ora e la durata; senza durata, a mezzanotte; un intervento mai")
-    void aDateEndsWhereItsEntitySays() {
-        AthleteEvent timed = new AthleteEvent(UUID.randomUUID(), TODAY, EventKind.RACE, "5k", null,
-                app.myono.model.SportType.RUNNING);
-        timed.planTiming(java.time.LocalTime.of(9, 0), (short) 30);
-        AthleteEventView race = AthleteEventView.of(timed, TODAY);
-        assertThat(race.hasEndedBy(TODAY.atTime(9, 29))).isFalse();
-        assertThat(race.hasEndedBy(TODAY.atTime(9, 30))).isTrue();
-        assertThat(race.hasEndedBy(null)).isFalse();
-
-        assertThat(event(TODAY, EventKind.RACE, "Senza ora").hasEndedBy(TODAY.atTime(23, 59)))
-                .as("senza ora ne' durata finisce a mezzanotte: l'avviso arriva tardi, non sbagliato")
-                .isFalse();
-        assertThat(event(TODAY, EventKind.SURGERY, "Intervento").hasEndedBy(TODAY.plusDays(1).atTime(12, 0)))
-                .as("un intervento non finisce con un risultato")
-                .isFalse();
-    }
-
-    /**
      * La carta intera: il carosello con dentro la settimana, e il promemoria sotto.
      *
      * <p>Una settimana sola nella finestra e non tre: qui si guarda cosa succede a una colonna e a

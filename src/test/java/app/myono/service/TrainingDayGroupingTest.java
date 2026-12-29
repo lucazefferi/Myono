@@ -142,7 +142,7 @@ class TrainingDayGroupingTest {
         ActivitySummary bare = at("2026-08-14T18:00", "RUNNING");
         ActivitySummary gymWithHeart = at("2026-08-13T18:00", "STRENGTH");
         ActivitySummary gymBare = at("2026-08-12T18:00", "STRENGTH");
-        AthleteEventView half = marked(EventKind.RACE, "2026-08-11", "09:30", 120);
+        AthleteEventView half = marked(EventKind.RACE, "2026-08-11");
         when(results.byEvent(eq(ATHLETE), any())).thenReturn(java.util.Map.of());
         when(telemetry.heartSlicesOf(eq(ATHLETE), any())).thenReturn(
                 java.util.Map.of(withHeart.id(), beats(), gymWithHeart.id(), beats()));
@@ -261,12 +261,10 @@ class TrainingDayGroupingTest {
     // ---------- le gare finite (04/10) ----------
 
     /** A marked date, as the dashboard reads it. */
-    private static AthleteEventView marked(EventKind kind, String day, String startsAt, Integer minutes) {
+    private static AthleteEventView marked(EventKind kind, String day) {
         LocalDate on = LocalDate.parse(day);
         return new AthleteEventView(UUID.randomUUID(), on, kind, "Mezza di Verona", null, SportType.RUNNING,
-                java.time.temporal.ChronoUnit.DAYS.between(NOW.today(), on),
-                startsAt == null ? null : java.time.LocalTime.parse(startsAt),
-                minutes == null ? null : minutes.shortValue(), null, false);
+                java.time.temporal.ChronoUnit.DAYS.between(NOW.today(), on), null, false);
     }
 
     /**
@@ -276,7 +274,7 @@ class TrainingDayGroupingTest {
     @Test
     @DisplayName("a finished race is a day of the card, with its result, even with no workout on it")
     void aFinishedRaceIsADayOfTheCard() {
-        AthleteEventView half = marked(EventKind.RACE, "2026-08-15", "09:30", 120);
+        AthleteEventView half = marked(EventKind.RACE, "2026-08-15");
         when(results.byEvent(eq(ATHLETE), any())).thenReturn(java.util.Map.of(half.id(),
                 new ResultView("1:42:07", new java.math.BigDecimal("21.1"), (short) 168, null, null)));
 
@@ -302,7 +300,7 @@ class TrainingDayGroupingTest {
     @Test
     @DisplayName("the race and the run its watch recorded are one row, with the run's figures")
     void aRaceAndItsRunAreOneRow() {
-        AthleteEventView half = marked(EventKind.RACE, "2026-08-15", "09:30", 120);
+        AthleteEventView half = marked(EventKind.RACE, "2026-08-15");
         when(results.byEvent(eq(ATHLETE), any())).thenReturn(java.util.Map.of());
         ActivitySummary watch = at("2026-08-15T09:31", "RUNNING");
 
@@ -324,7 +322,7 @@ class TrainingDayGroupingTest {
     @Test
     @DisplayName("a written figure wins over the watch, and an empty one comes from it")
     void theWrittenFigureWins() {
-        AthleteEventView half = marked(EventKind.RACE, "2026-08-15", "09:30", 120);
+        AthleteEventView half = marked(EventKind.RACE, "2026-08-15");
         when(results.byEvent(eq(ATHLETE), any())).thenReturn(java.util.Map.of(half.id(),
                 new ResultView("1:42:07", null, null, null, null)));
 
@@ -336,17 +334,17 @@ class TrainingDayGroupingTest {
     }
 
     /**
-     * Only what has ended, by the hour: tonight's race at nine is still ahead at eight. Neither a date
+     * Only what is over: today's race with neither its run nor its result is still ahead. Neither a date
      * that is not a race or a test, nor a race older than the card's window.
      */
     @Test
     @DisplayName("a race still ahead, a date that is not a race and an old race are not on the card")
     void onlyFinishedRacesAndTests() {
         when(results.byEvent(eq(ATHLETE), any())).thenReturn(java.util.Map.of());
-        AthleteEventView tonight = marked(EventKind.RACE, "2026-08-16", "21:00", 60);
-        AthleteEventView comingBack = marked(EventKind.RETURN, "2026-08-14", null, null);
-        AthleteEventView longAgo = marked(EventKind.RACE, "2026-04-10", "09:00", 60);
-        AthleteEventView test = marked(EventKind.TEST, "2026-08-12", "07:00", 30);
+        AthleteEventView tonight = marked(EventKind.RACE, "2026-08-16");
+        AthleteEventView comingBack = marked(EventKind.RETURN, "2026-08-14");
+        AthleteEventView longAgo = marked(EventKind.RACE, "2026-04-10");
+        AthleteEventView test = marked(EventKind.TEST, "2026-08-12");
 
         List<TrainingDay> days = serviceReading().forAthlete(ATHLETE, NOW,
                 List.of(tonight, comingBack, longAgo, test));
@@ -356,12 +354,30 @@ class TrainingDayGroupingTest {
         assertThat(days.get(0).races()).extracting(race -> race.event().id()).containsExactly(test.id());
     }
 
+    /** Today's race is over once its run has arrived, or its result is written (29/12): the start time is no longer asked. */
+    @Test
+    @DisplayName("today's race is on the card with its run, or with its result")
+    void todaysRaceIsOverWithItsRun() {
+        AthleteEventView today = marked(EventKind.RACE, "2026-08-16");
+        when(results.byEvent(eq(ATHLETE), any())).thenReturn(java.util.Map.of());
+
+        List<TrainingDay> withItsRun = serviceReading(at("2026-08-16T09:31", "RUNNING")).forAthlete(ATHLETE, NOW, List.of(today));
+        assertThat(withItsRun.get(0).races()).extracting(race -> race.event().id()).containsExactly(today.id());
+        assertThat(withItsRun.get(0).sessions()).as("the run is the race, not one more activity").isEmpty();
+
+        assertThat(serviceReading(at("2026-08-16T09:31", "STRENGTH")).forAthlete(ATHLETE, NOW, List.of(today)).get(0).races())
+                .as("a gym session is not a running race").isEmpty();
+        when(results.byEvent(eq(ATHLETE), any())).thenReturn(java.util.Map.of(today.id(),
+                new ResultView("1:42:07", null, null, null, null)));
+        assertThat(serviceReading().forAthlete(ATHLETE, NOW, List.of(today)).get(0).races()).hasSize(1);
+    }
+
     /** The results are read once, and only for the races drawn: a race older than the window costs nothing. */
     @Test
     @DisplayName("the results are read in one query, for the races on the card only")
     void theResultsAreReadOnceForTheRacesDrawn() {
-        AthleteEventView drawn = marked(EventKind.RACE, "2026-08-15", "09:30", 120);
-        AthleteEventView behind = marked(EventKind.RACE, "2026-04-01", "09:30", 120);
+        AthleteEventView drawn = marked(EventKind.RACE, "2026-08-15");
+        AthleteEventView behind = marked(EventKind.RACE, "2026-04-01");
         when(results.byEvent(eq(ATHLETE), any())).thenReturn(java.util.Map.of());
 
         serviceReading(at("2026-08-14T18:00", "RUNNING")).forAthlete(ATHLETE, NOW, List.of(drawn, behind));
@@ -376,7 +392,7 @@ class TrainingDayGroupingTest {
         ActivitySummary watch = new ActivitySummary(UUID.randomUUID(), Instant.parse("2026-08-15T07:31:00Z"),
                 "RUNNING", null, 6127, 21_150.0, null, null, null, null, null, null, null, "WATCH", null, null,
                 null, null);
-        FinishedRace race = new FinishedRace(marked(EventKind.RACE, "2026-08-15", "09:30", 120), null, null,
+        FinishedRace race = new FinishedRace(marked(EventKind.RACE, "2026-08-15"), null, null,
                 new app.myono.dto.LastSessionCard(watch, null, app.myono.dto.WorkoutRating.none(), null));
 
         assertThat(race.distance(java.util.Locale.ITALIAN)).isEqualTo("21,1");
@@ -392,7 +408,7 @@ class TrainingDayGroupingTest {
     @Test
     @DisplayName("a test called off with its session is not a day of the card, unless its workout is there")
     void aTestCalledOffIsNotADayOfTheCard() {
-        AthleteEventView test = marked(EventKind.TEST, "2026-08-12", "07:00", 30);
+        AthleteEventView test = marked(EventKind.TEST, "2026-08-12");
         when(results.byEvent(eq(ATHLETE), any())).thenReturn(java.util.Map.of());
         when(planned.between(eq(ATHLETE), any(), any()))
                 .thenReturn(List.of(plannedOn("2026-08-12", SportType.RUNNING, true)));
@@ -429,7 +445,7 @@ class TrainingDayGroupingTest {
     @Test
     @DisplayName("a test called off but with its result written stays on the card")
     void aTestWithItsResultStays() {
-        AthleteEventView test = marked(EventKind.TEST, "2026-08-12", "07:00", 30);
+        AthleteEventView test = marked(EventKind.TEST, "2026-08-12");
         when(results.byEvent(eq(ATHLETE), any())).thenReturn(java.util.Map.of(test.id(),
                 new ResultView("0:22:10", new java.math.BigDecimal("5"), null, null, null)));
         when(planned.between(eq(ATHLETE), any(), any()))
@@ -447,7 +463,7 @@ class TrainingDayGroupingTest {
     void withoutATestTheCalendarIsNotRead() {
         when(results.byEvent(eq(ATHLETE), any())).thenReturn(java.util.Map.of());
         serviceReading(at("2026-08-13T18:00", "STRENGTH"))
-                .forAthlete(ATHLETE, NOW, List.of(marked(EventKind.RACE, "2026-08-15", "09:30", 120)));
+                .forAthlete(ATHLETE, NOW, List.of(marked(EventKind.RACE, "2026-08-15")));
         org.mockito.Mockito.verify(planned, org.mockito.Mockito.never()).between(any(), any(), any());
     }
 }

@@ -3,7 +3,6 @@ package app.myono.controller;
 import app.myono.dto.BodyWeightField;
 import app.myono.dto.DisciplineChoice;
 import app.myono.dto.GoalsForm;
-import app.myono.dto.TextLimits;
 import app.myono.model.AthleteGoal;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.UserService;
@@ -107,8 +106,8 @@ public class GoalsController {
                 // La disciplina della riga che il binder legge: l'indice senza gli zeri davanti.
                 String sport = typed.getOrDefault("disciplines[" + km.group(1) + "].sport", "");
                 String value = field.getValue();
-                unreadable.put(sport, value.length() > TextLimits.WEEKLY_KM + 1
-                        ? value.substring(0, TextLimits.WEEKLY_KM + 1) : value);
+                unreadable.put(sport, value.length() > DisciplineChoice.LONGEST_KM + 1
+                        ? value.substring(0, DisciplineChoice.LONGEST_KM + 1) : value);
                 refusal = refusal == null ? "goals.error.kmInvalid" : refusal;
             }
         }

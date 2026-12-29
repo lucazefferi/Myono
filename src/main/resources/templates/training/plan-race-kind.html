@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!--
+  «Che gara è?» (29/12, Davide: «una sola schermata per disciplina ed eventuali distanze + box per scrivere dettagli sulla gara
+  che usa modello per fare piano»): the sport on the tiles of every choice of a sport, how long only where the sport has a
+  length to say, and the details in the athlete's words, written or dictated. What a sport does not need is hidden by the
+  sheet (app.css, «Che gara è?»), with no constraint of the browser: the server says what is missing.
+
+  race        what was said so far (RaceAnswer); a race of the calendar arrives with what its date says
+  otherSport  the sport of that date, when it is none of the tiles
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{plan.race.kind.heading}">What race is it?</title>
+</head>
+<body>
+<main class="app-shell">
+    <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
+        <th:block class="step-heading">
+            <h1 class="page-title" id="race-kind" th:text="#{plan.race.kind.heading}">What race is it?</h1>
+        </th:block>
+
+        <div class="step-body">
+            <th:block th:replace="~{fragments/onboarding-shell :: refused}"></th:block>
+            <form class="race-kind" th:action="@{/piani/nuovo/gara/tipo}" method="post" autocomplete="off" data-send-once data-steps-keep
+                  data-steps-ends="" th:attr="data-steps-version=${version}"
+                  th:with="chosen=${race.sport() == null} ? null : ${race.sport().id()}">
+                <th:block th:replace="~{fragments/sport-tiles :: tiles(${raceSports}, ${chosen}, ${otherSport}, true, null, false,
+                        'race-kind')}"></th:block>
+                <label class="race-asked is-name"><span th:text="#{plan.race.sportName}">What sport is it?</span>
+                    <input type="text" name="altro" th:value="${race.sportName()}" autocomplete="off"
+                           th:maxlength="${T(app.myono.dto.TextLimits).TRAINING_PLAN_SPORT}"></label>
+
+                <fieldset class="programme-kinds race-asked is-distance">
+                    <legend class="step-ask" th:text="#{plan.race.distance}">How long is it?</legend>
+                    <label class="programme-pill" th:each="length : ${distances}">
+                        <input type="radio" name="distanza" th:value="${length.name()}" th:checked="${length == race.distance()}">
+                        <span th:text="#{'plan.race.' + ${length.messageSuffix()}}">Half</span>
+                    </label>
+                </fieldset>
+                <div class="race-numbers">
+                    <label class="race-asked is-km"><span th:text="#{plan.race.km}">Kilometres</span>
+                        <input type="text" name="km" inputmode="decimal" autocomplete="off" th:value="${race.course().kmAsWritten(#locale)}"
+                               th:maxlength="${T(app.myono.dto.TextLimits).RESULT_DISTANCE_KM}"></label>
+                    <label class="race-asked is-climb"><span th:text="#{plan.race.climb}">Climb, in metres</span>
+                        <input type="text" name="salita" inputmode="numeric" autocomplete="off" th:value="${race.climb()}"
+                               th:maxlength="${T(app.myono.dto.TextLimits).EVENT_CLIMB}"></label>
+                </div>
+
+                <label class="step-ask" for="race-details" th:text="#{plan.race.details}">Details of the race</label>
+                <span class="replan-field replan-field-solo plan-change-field">
+                    <textarea id="race-details" name="dettagli" rows="2" th:text="${race.details()}"
+                              th:maxlength="${T(app.myono.dto.TextLimits).EVENT_NOTE}"
+                              th:placeholder="#{plan.race.details.hint}"></textarea>
+                    <button type="button" class="replan-mic" data-dictate hidden
+                            th:attr="aria-label=#{replan.dictate},data-listening-label=#{replan.dictateStop}">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                             stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="9" y="3" width="6" height="11" rx="3"/>
+                            <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
+                        </svg>
+                    </button>
+                </span>
+
+                <button class="btn btn-primary btn-block onboarding-go" type="submit" th:text="#{plan.race.go}">Next</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -206,8 +206,8 @@ public class AccountResetRepository {
         "intake_intent", "intake_limitations", "intake_diet_conditions", "intake_no_diet_conditions", "intake_updated_at",
         "separate_run_and_gym", "alike_days_apart", "alike_asks", "never_train_days", "weight_reminder_days_mask",
         "coach_tone", "nutrition_tone",
-        // Null opens the onboarding, asks for the phone's consents again and shows the home's welcome card.
-        "onboarding_done_at", "phone_reads_chosen_at", "phone_reads_seen", "welcome_done_at",
+        // Null opens the onboarding from its first screen, asks for the phone's consents again and shows the home's welcome.
+        "onboarding_done_at", "plan_guide", "phone_reads_chosen_at", "phone_reads_seen", "welcome_done_at",
     };
 
     /**

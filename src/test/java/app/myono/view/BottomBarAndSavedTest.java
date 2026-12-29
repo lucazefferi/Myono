@@ -242,7 +242,7 @@ class BottomBarAndSavedTest {
         assertThat(css.substring(reduced, css.indexOf("\n}", reduced)))
                 .contains(".alert-success,")
                 .contains(".note-saved,")
-                .contains(".saved-flash,")
+                .contains(".saved-flash {")
                 .contains("animation: none;");
     }
 }

@@ -27,7 +27,6 @@ import app.myono.dto.HealthSleepView;
 import app.myono.dto.HealthStepsView;
 import app.myono.dto.PhoneBehind;
 import app.myono.dto.MemoryEntry;
-import app.myono.model.AthleteGoal;
 import app.myono.security.CurrentUser;
 import app.myono.util.RenderTrace;
 import app.myono.security.CurrentUserProvider;
@@ -346,9 +345,22 @@ public class DashboardController {
         // a chi non ha risposto né dato il consenso. Una query sulla riga dell'account.
         model.addAttribute("reportNotice", welcomeCard == null && medicalReports != null
                 && medicalReports.noticeDue(user.id()));
-        model.addAttribute("planNudge", welcomeCard == null && planNudge.showsFor(user.id(), athlete.now()));
-        // One pop-up at a time, from one read of the account: the new phone reading, then the research question (25/12).
-        app.myono.model.UserAccount.HomeAsk homeAsk = users.homeAskOf(user.id());
+        // One pop-up at a time, from one read of the account: on the first day the phone and the guide to the first plan (28/12),
+        // then the new phone reading and the research question (25/12).
+        boolean phoneHere = healthEnabled && NativeAppAdvice.isNative(request.getHeader("User-Agent"));
+        app.myono.model.UserAccount.HomeAsk homeAsk = users.homeAskOf(user.id(), phoneHere);
+        if (homeAsk == app.myono.model.UserAccount.HomeAsk.PLAN_GUIDE
+                || homeAsk == app.myono.model.UserAccount.HomeAsk.PLAN_GUIDE_AGAIN) {
+            if (planNudge.hasAPlan(user.id(), athlete.now())) {
+                users.endThePlanGuide(user.id());
+                homeAsk = users.homeAskOf(user.id(), phoneHere);
+            }
+        }
+        boolean firstDay = homeAsk == app.myono.model.UserAccount.HomeAsk.PHONE_CHOICE
+                || homeAsk == app.myono.model.UserAccount.HomeAsk.PLAN_GUIDE
+                || homeAsk == app.myono.model.UserAccount.HomeAsk.PLAN_GUIDE_AGAIN;
+        model.addAttribute("firstDay", firstDay ? homeAsk.name() : null);
+        model.addAttribute("planNudge", !firstDay && welcomeCard == null && planNudge.showsFor(user.id(), athlete.now()));
         boolean phoneReadsNews = homeAsk == app.myono.model.UserAccount.HomeAsk.PHONE_READS;
         model.addAttribute("phoneReadsNews", phoneReadsNews);
         model.addAttribute("researchAsk", homeAsk == app.myono.model.UserAccount.HomeAsk.RESEARCH);
@@ -464,9 +476,8 @@ public class DashboardController {
           questa pagina - la piu' aperta dell'applicazione - una query per riga sarebbe la forma che
           arriva in produzione sembrando a posto.
 
-          E il MOMENTO, non la data: la stessa gara non va chiesta alle nove del mattino del giorno
-          in cui si corre, e va chiesta alle nove di sera. Lo stesso AthleteNow che stampa la data
-          in cima alla pagina, letto una volta sola per richiesta.
+          Quella di oggi si chiede quando e' arrivata la sua corsa, se no da domani (29/12): l'ora di
+          partenza non si chiede piu'.
         */
         List<app.myono.dto.ResultPrompt> waiting = racesWaiting.waitingFor(user.id(), athlete.now());
         model.addAttribute("racesWaiting", waiting);
@@ -478,16 +489,15 @@ public class DashboardController {
           prossima - e fino al 26/09 finiva due volte sulla stessa schermata; scritto il tempo, poi,
           tornava fra le prossime con «oggi · Modifica», come se dovesse ancora cominciare
           (verifiche del 26/09). Una gara finita non e' "la prossima": o aspetta il suo risultato, e
-          lo chiede «Oggi», o l'ha avuto, e sulla home non ha piu' niente da dire. Il momento e' lo
-          stesso AthleteNow di tutta la pagina; la fine la conta AthleteEvent.endOf. Tolta dalle
+          lo chiede «Oggi», o l'ha avuto, e sulla home non ha piu' niente da dire. Tolta dalle
           prossime e non dalle colonne della settimana: la gara di oggi resta segnata sul suo giorno.
         */
         java.util.Set<java.util.UUID> asked = waiting.stream()
                 .map(app.myono.dto.ResultPrompt::eventId)
                 .collect(Collectors.toSet());
-        java.time.LocalDateTime moment = athlete.now().moment().toLocalDateTime();
+        java.util.Set<java.util.UUID> over = athleteEvents.overToday(user.id(), marked);
         List<AthleteEventView> ahead = marked.stream()
-                .filter(event -> !asked.contains(event.id()) && !event.hasEndedBy(moment))
+                .filter(event -> !asked.contains(event.id()) && !over.contains(event.id()))
                 .toList();
         // Quella verso cui si sta andando, o null. "Oggi" conta come prossima: il giorno della gara
         // e' il giorno in cui la riga serve di piu'.
@@ -784,23 +794,9 @@ public class DashboardController {
         model.addAttribute("painAdded", painFollowUp.addedFor(user.id(), openPains, athlete.now(),
                 org.springframework.context.i18n.LocaleContextHolder.getLocale()).orElse(null));
 
-        // Whether the athlete has chosen any goal at all. It used to decide which areas of the home
-        // were switched on - ticking "bodybuilding" drew the gym card, an empty weight group hid the
-        // nutrition monitor - and none of that is left: every card is drawn for everybody, and "nothing
-        // already in use is ever hidden" stayed the rule. What remains is the one thing the page does
-        // with the answer: a banner that asks for goals when there are none (26/09, taglio 6, D10 -
-        // this comment, and the sentence on the goals page, still promised the sections).
-        var declaredGoals = users.getGoals(user.id());
-        Set<AthleteGoal.Category> chosen = declaredGoals.stream()
-                .map(AthleteGoal::category)
-                .collect(Collectors.toCollection(() -> EnumSet.noneOf(AthleteGoal.Category.class)));
-        boolean nothingChosenYet = chosen.isEmpty();
         // Dal 03/10 Hyrox, OCR e CrossFit sono discipline, e una loro seduta ha la sua foto (PlannedSessionView.photo).
         // Resta aperta la strada di `trainingPhoto` ("hyrox" | "crossfit"), che darebbe quelle foto anche a una seduta
         // di palestra di chi ha l'obiettivo: oggi nessuno la mette, e la palestra ha la sua.
-        // Said on the page (gatherBanners): it is the one answer the coach cannot work around, so the
-        // home asks for it rather than leaving the coach to guess.
-        model.addAttribute("nothingChosenYet", nothingChosenYet);
         // La foto delle carte, diversa da una carta all'altra e da un giorno all'altro, non da un'apertura all'altra
         // (Luca, 03/10).
         model.addAttribute("photoDeck", new app.myono.dto.PhotoDeck(user.id(), athlete.now().today(),
@@ -839,7 +835,7 @@ public class DashboardController {
         // every sheet the server sends open, and ?pasto the fold where a meal is logged here (27/09); a
         // refusal comes back to its own.
         trace.mark("plans");
-        cardModel.putOnTheHome(model, user.id(), energy, declaredGoals);
+        cardModel.putOnTheHome(model, user.id(), energy, users.getGoals(user.id()));
         java.util.Map<String, String> address = new java.util.HashMap<>();
         request.getParameterMap().forEach((name, values) -> address.put(name, values.length == 0 ? "" : values[0]));
         String nutritionSheet = NutritionCardModel.sheetToOpen(model, address);
@@ -898,7 +894,7 @@ public class DashboardController {
 
         gatherBanners(model);
         // The notices that ask for something open over the Home until settled, or until the X of today (23/12).
-        model.addAttribute("noticesPop", homeNotices != null && app.myono.service.HomeNotices.asks(model)
+        model.addAttribute("noticesPop", !firstDay && homeNotices != null && app.myono.service.HomeNotices.asks(model)
                 && !homeNotices.closedToday(user.id(), athlete.now().today()));
         return "dashboard/index";
     }
@@ -929,11 +925,6 @@ public class DashboardController {
             banners.add(new SetupBanner("dashboard.weightReminder.title", "dashboard.weightReminder",
                     "dashboard.weightReminder.action", "/weight?pesa=true#pesa"));
         }
-        // Straight to the disciplines of «Obiettivi» (02/11; nothing there folds since 16/12).
-        if (Boolean.TRUE.equals(model.getAttribute("nothingChosenYet"))) {
-            banners.add(new SetupBanner("dashboard.noGoals.title", "dashboard.noGoals", "dashboard.noGoals.action",
-                    "/goals#disciplines"));
-        }
         // «Attenzione alle gambe» non è più un avviso di questa fila: è una carta sua, con «Va bene» (dashboard/index.html,
         // `gymNoticeToday`), perché si chiude invece di portare altrove (Davide, 20/11).
         model.addAttribute("setupBanners", List.copyOf(banners));
@@ -955,6 +946,23 @@ public class DashboardController {
     public String planNudgeTapped() {
         planNudge.tapped(currentUserProvider.get().id(), athlete.now());
         return "redirect:" + PLAN_EDITOR;
+    }
+
+    /**
+     * The guide to the first plan (28/12, V308): {@code piano} goes to «Nuovo piano», {@code dopo} puts it off, which the page
+     * offers only from the second time on. A plain form; the athlete is the session's.
+     */
+    @PostMapping("/dashboard/guida-piano")
+    public String planGuideAnswered(@RequestParam(name = "vai", required = false) String go) {
+        UUID userId = currentUserProvider.get().id();
+        if ("piano".equals(go)) {
+            users.followThePlanGuide(userId);
+            return "redirect:" + PLAN_EDITOR;
+        }
+        if ("dopo".equals(go) && users.homeAskOf(userId, false) == app.myono.model.UserAccount.HomeAsk.PLAN_GUIDE_AGAIN) {
+            users.endThePlanGuide(userId);
+        }
+        return "redirect:/dashboard";
     }
 
     /**

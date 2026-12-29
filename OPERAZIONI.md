@@ -821,6 +821,14 @@ più: il lettore, il record, la riga e il caso «quello senza il passo» di `The
 `Live workout … pace of N points, WRITTEN` anche dopo `Live intervals … saved`; `its trail did not hold` vuol dire un passo
 lasciato fuori, e le ripetute salvate lo stesso.
 
+### 6.1quatervicies La guida alla prima Home (V308)
+
+V308 aggiunge a `users` la colonna vuota `plan_guide` con il suo controllo: un `ALTER TABLE` senza riscrittura, niente da fare su
+Railway. Chi era già entrato resta vuoto e non vede la guida; tornare alla versione di prima regge, la colonna non la legge nessuno.
+
+Quanti arrivano al piano, e in quanto tempo, si conta: `SELECT plan_guide, count(*) FROM users WHERE plan_guide IS NOT NULL GROUP BY 1;`
+(`FIRST` non ha ancora aperto la guida, `AGAIN` l'ha aperta e il piano non è nato, `DONE` è finita).
+
 ### 6.1tervicies Il coach che rilegge i piani (V307, dal 28/12/2026)
 
 V307 aggiunge a `macro_cycles` la colonna vuota `coach_review` (300 caratteri): i giorni e il giro delle corse dure che il coach ha

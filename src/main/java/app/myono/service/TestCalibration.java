@@ -4,11 +4,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,8 +48,7 @@ public class TestCalibration {
     static final int RETEST_FROM_DAYS = 3;
     /** L'esponente di Riegel, uno solo per i test e per il livello ({@link AthleteDiscipline.Level#RIEGEL}). */
     static final double RIEGEL = AthleteDiscipline.Level.RIEGEL;
-    /** Il passo di chi non l'ha dichiarato, come i piani e i modelli. */
-    static final int RUN_IF_UNSAID = ScheduleTemplates.PACE_IF_UNSAID;
+    /** The swimming pace of who never declared one, as in the plans; for running it is {@link ScheduleTemplates#paceFor}. */
     static final int SWIM_IF_UNSAID = PlanWriter.SWIM_PACE_IF_UNSAID;
 
     /** Cosa propone. */
@@ -226,12 +222,13 @@ public class TestCalibration {
     }
 
     private int currentPace(UUID userId, boolean swim) {
-        Map<SportType, AthleteDiscipline> mine = disciplines.findFor(userId).stream()
-                .collect(Collectors.toMap(AthleteDiscipline::sport, Function.identity(), (a, b) -> a));
-        AthleteDiscipline row = mine.get(swim ? SportType.SWIMMING : SportType.RUNNING);
-        Integer pace = row == null || row.level() == null ? null
-                : swim ? row.level().paceHundredM() : row.level().flatKilometre();
-        return pace != null && pace > 0 ? pace : swim ? SWIM_IF_UNSAID : RUN_IF_UNSAID;
+        List<AthleteDiscipline> mine = disciplines.findFor(userId);
+        if (!swim) {
+            return ScheduleTemplates.paceFor(mine);
+        }
+        return mine.stream().filter(row -> row.sport() == SportType.SWIMMING && row.level() != null
+                        && row.level().paceHundredM() != null && row.level().paceHundredM() > 0)
+                .map(row -> row.level().paceHundredM()).findFirst().orElse(SWIM_IF_UNSAID);
     }
 
     /**

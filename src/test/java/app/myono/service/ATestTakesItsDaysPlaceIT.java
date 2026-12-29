@@ -68,8 +68,7 @@ class ATestTakesItsDaysPlaceIT extends DatabaseIntegrationTestBase {
         assertThat(events.wouldReplace(athlete, SportType.RUNNING, friday, saturday))
                 .as("la domanda della chat dice prima quale seduta se ne va").extracting(PlannedSession::getId)
                 .containsExactly(longRun);
-        assertThat(events.change(athlete, test, saturday, EventKind.TEST, "Test dei 5 km", null, SportType.RUNNING, null,
-                null)).isEqualTo(AthleteEventService.Change.CHANGED);
+        assertThat(events.change(athlete, test, saturday, EventKind.TEST, "Test dei 5 km", null, SportType.RUNNING)).isEqualTo(AthleteEventService.Change.CHANGED);
 
         assertThat(dayOf(own)).as("la seduta del test va con lui").isEqualTo(saturday);
         assertThat(dayOf(longRun)).as("la corsa del giorno nuovo se ne va").isNull();
@@ -126,7 +125,7 @@ class ATestTakesItsDaysPlaceIT extends DatabaseIntegrationTestBase {
         LocalDate to = from.plusDays(1);
         UUID gym = session(athlete, SportType.STRENGTH, to, "Busto");
         UUID open = marked.save(new AthleteEvent(athlete, from, EventKind.TEST, "Test Cooper", null, null)).getId();
-        events.change(athlete, open, to, EventKind.TEST, "Test Cooper", null, null, null, null);
+        events.change(athlete, open, to, EventKind.TEST, "Test Cooper", null, null);
         assertThat(dayOf(gym)).as("un test senza disciplina").isEqualTo(to);
 
         PlannedSession race = new PlannedSession(athlete);
@@ -134,7 +133,7 @@ class ATestTakesItsDaysPlaceIT extends DatabaseIntegrationTestBase {
         race.classify(app.myono.model.SessionKind.RACE);
         UUID raceId = sessions.save(race).getId();
         UUID test = runTest(athlete, to.plusDays(2));
-        events.change(athlete, test, to.plusDays(3), EventKind.TEST, "Test dei 5 km", null, SportType.RUNNING, null, null);
+        events.change(athlete, test, to.plusDays(3), EventKind.TEST, "Test dei 5 km", null, SportType.RUNNING);
         assertThat(dayOf(raceId)).as("la seduta di gara resta").isEqualTo(to.plusDays(3));
         jdbc.update("DELETE FROM users WHERE id = ?", athlete);
     }

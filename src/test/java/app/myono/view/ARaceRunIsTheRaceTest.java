@@ -3,7 +3,6 @@ package app.myono.view;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -35,7 +34,6 @@ class ARaceRunIsTheRaceTest {
     private static AthleteEventView race() {
         AthleteEvent event = new AthleteEvent(UUID.randomUUID(), SUNDAY, EventKind.RACE, "10k Chiavari", null,
                 SportType.RUNNING);
-        event.planTiming(LocalTime.of(9, 30), null);
         return AthleteEventView.of(event, SUNDAY);
     }
 

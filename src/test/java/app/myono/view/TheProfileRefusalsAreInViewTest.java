@@ -90,7 +90,7 @@ class TheProfileRefusalsAreInViewTest {
 
         MvcResult result = page.post("/profile/reset", "password", "giusta");
 
-        assertThat(result.getResponse().getRedirectedUrl()).isEqualTo("/welcome");
+        assertThat(result.getResponse().getRedirectedUrl()).isEqualTo("/welcome/body");
         assertThat(result.getFlashMap().get("successKey")).isEqualTo("reset.done");
     }
 

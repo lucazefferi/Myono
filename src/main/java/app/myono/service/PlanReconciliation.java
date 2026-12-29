@@ -71,7 +71,7 @@ final class PlanReconciliation {
 
     /** I chilometri di corsa di un elenco di sedute: il volume della settimana come lo conta un piano di corsa. */
     static BigDecimal runKm(List<Session> sessions) {
-        return sessions.stream().filter(s -> s.sport() == SportType.RUNNING && s.km() != null).map(Session::km)
+        return sessions.stream().filter(s -> s.sport() != null && s.sport().isRun() && s.km() != null).map(Session::km)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 

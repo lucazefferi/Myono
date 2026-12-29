@@ -12,18 +12,18 @@ import java.util.Set;
 import app.myono.model.SportType;
 
 /**
- * Quello che il riquadro di «Nuovo piano» ha detto della settimana, in un elenco chiuso (05/11, Luca: <i>«deve essere proprio
- * solo un riquadro in cui l'utente può scrivere cose e la creazione del piano le tiene in considerazione»</i>, con gli esempi
- * «domenica sempre corsa, lunedì sempre palestra, mai attività pesanti al giovedì»). Le parole le legge il modello una volta,
- * alla creazione ({@code PlanNoteReader}); il piano tiene solo questo, e lo rispetta a ogni settimana che riscrive.
+ * The rules of the week an athlete asked for in their words, in a closed form (05/11, Luca: <i>«domenica sempre corsa, lunedì
+ * sempre palestra, mai attività pesanti al giovedì»</i>): since 28/12 under the proposal, «Cambia qualcosa: scrivilo o dillo».
+ * The model reads the words once for every change ({@code PlanNoteReader}); the plan keeps only this, and keeps to it at every
+ * week it writes again. What a change asks of the plan itself is {@link PlanChange}.
  *
- * @param off    i giorni in cui ha detto che non si allena: vanno con quelli spuntati in «I giorni in cui non puoi
- *               allenarti», e si salvano lì
+ * @param off    i giorni in cui ha detto che non si allena: si tolgono da quelli di «Che giorni puoi?», e il piano li salva con
+ *               i giorni in cui non può
  * @param sports la disciplina che vuole in un giorno, fra quelle del piano
  * @param easy   i giorni senza sedute dure
  * @param apart  «mai due sedute uguali di fila» (07/11): la stessa disciplina mai in due giorni consecutivi, come il «Mai» di
  *               «Due attività uguali di fila»; si salva con il piano
- * @param nextWeek «parto dalla prossima settimana» (07/11): il piano comincia il lunedì dopo, come «Inizia lunedì» del modulo;
+ * @param nextWeek «parto dalla prossima settimana» (07/11): il piano comincia il lunedì dopo;
  *               vale alla creazione e non si salva
  * @param never  the disciplines a weekday must never have (16/12, «Domenica mai palestra» got a gym every Sunday: the reader
  *               could only say «gym on Sunday» or «no training on Sunday»)
@@ -65,9 +65,37 @@ public record PlanWishes(Set<DayOfWeek> off, Map<DayOfWeek, SportType> sports, S
         this(off, sports, easy, apart, nextWeek, never, List.of());
     }
 
-    /** The same wishes without the hard runs: a race block keeps its own sessions, phase by phase. */
-    public PlanWishes withoutRuns() {
-        return new PlanWishes(off, sports, easy, apart, nextWeek, never, List.of());
+    /**
+     * These rules and then others, the ones of a second «Cambia qualcosa» (28/12): where they disagree the last word wins.
+     *
+     * @param on the days the last words gave back («anzi, il giovedì posso»)
+     */
+    public PlanWishes then(PlanWishes later, Set<DayOfWeek> on) {
+        Set<DayOfWeek> no = EnumSet.noneOf(DayOfWeek.class);
+        no.addAll(off);
+        no.removeAll(on);
+        no.removeAll(later.sports.keySet());
+        no.addAll(later.off);
+        Map<DayOfWeek, SportType> wanted = new EnumMap<>(DayOfWeek.class);
+        sports.forEach((day, sport) -> {
+            if (!later.never(day, sport)) {
+                wanted.put(day, sport);
+            }
+        });
+        wanted.putAll(later.sports);
+        Map<DayOfWeek, Set<SportType>> not = new EnumMap<>(DayOfWeek.class);
+        for (PlanWishes said : List.of(this, later)) {
+            said.never.forEach((day, some) -> not.computeIfAbsent(day, any -> EnumSet.noneOf(SportType.class)).addAll(some));
+        }
+        later.sports.forEach((day, sport) -> not.getOrDefault(day, EnumSet.noneOf(SportType.class)).remove(sport));
+        Set<DayOfWeek> light = EnumSet.noneOf(DayOfWeek.class);
+        light.addAll(easy);
+        light.addAll(later.easy);
+        wanted.keySet().removeAll(no);
+        not.keySet().removeAll(no);
+        light.removeAll(no);
+        return new PlanWishes(no, wanted, light, apart || later.apart, nextWeek || later.nextWeek, not,
+                later.runs.isEmpty() ? runs : later.runs);
     }
 
     /** Whether the athlete said this weekday must never have this discipline. */
@@ -109,6 +137,20 @@ public record PlanWishes(Set<DayOfWeek> off, Map<DayOfWeek, SportType> sports, S
     /** Senza i giorni «no», che stanno nella colonna di sempre: quello che le settimane rileggono dal piano. */
     public PlanWishes withoutOff() {
         return new PlanWishes(Set.of(), sports, easy, apart, nextWeek, never, runs);
+    }
+
+    /** The same rules for these days only, all of them days of training. */
+    public PlanWishes within(java.util.Collection<DayOfWeek> days) {
+        Map<DayOfWeek, SportType> wanted = new EnumMap<>(DayOfWeek.class);
+        wanted.putAll(sports);
+        wanted.keySet().retainAll(days);
+        Map<DayOfWeek, Set<SportType>> not = new EnumMap<>(DayOfWeek.class);
+        not.putAll(never);
+        not.keySet().retainAll(days);
+        Set<DayOfWeek> light = EnumSet.noneOf(DayOfWeek.class);
+        light.addAll(easy);
+        light.retainAll(days);
+        return new PlanWishes(Set.of(), wanted, light, apart, nextWeek, not, runs);
     }
 
     /** La forma della colonna: «SUNDAY=RUNNING;THURSDAY=EASY», nell'ordine dei giorni; null quando non c'è niente. */

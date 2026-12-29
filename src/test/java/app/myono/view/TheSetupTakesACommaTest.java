@@ -6,7 +6,6 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
@@ -17,7 +16,6 @@ import org.springframework.test.web.servlet.MvcResult;
 import app.myono.dto.AthleteDiscipline;
 import app.myono.dto.BodyMeasureField;
 import app.myono.dto.BodyWeightField;
-import app.myono.dto.GoalsForm;
 import app.myono.dto.ProfileForm;
 import app.myono.model.OnboardingStep;
 import app.myono.model.SportType;
@@ -77,108 +75,5 @@ class TheSetupTakesACommaTest {
             assertThat(page).as(typed).doesNotContain("Failed to convert").contains("Scrivi un numero come 62,5");
             assertThat(OnboardingPages.field(page, "weightKg")).as(typed).contains("value=\"" + typed + "\"");
         }
-    }
-
-    @Test
-    @DisplayName("lo sport: «12,5» km su Corsa spuntata si salvano 12,5, per disciplina")
-    void theKilometresTakeTheComma() {
-        OnboardingPages pages = new OnboardingPages();
-        // Il passo sul chilometro secco, obbligatorio per la corsa dal 26/11.
-        pages.post("/welcome/sports", "disciplines[0].sport", "RUNNING", "disciplines[0].selected", "true",
-                "disciplines[0].oneKmM", "5", "disciplines[0].oneKmS", "30", "disciplines[0].weeklySessions", "3", "disciplines[0].weeklyKm", "12,5");
-
-        ArgumentCaptor<GoalsForm> form = ArgumentCaptor.forClass(GoalsForm.class);
-        verify(pages.users).updateGoals(eq(OnboardingPages.ATHLETE), form.capture(), any());
-        AthleteDiscipline running = form.getValue().selectedDisciplines().get(0);
-        assertThat(running.sport()).isEqualTo(SportType.RUNNING);
-        assertThat(running.weeklyKm()).isEqualByComparingTo("12.5");
-    }
-
-    /**
-     * I campi della disciplina stanno in una riga che si può nascondere: di testo, senza vincoli del browser. Sedute e km
-     * dal 31/10 non si chiedono qui (li chiede il piano): viaggiano nascosti, così il salva non li cancella.
-     */
-    @Test
-    @DisplayName("lo sport: anni di testo, senza pattern, min, max o step; sedute e km nascosti")
-    void theDisciplineFieldsCarryNoBrowserConstraint() {
-        String page = new OnboardingPages().page(OnboardingStep.SPORTS);
-        String list = TemplatePages.element(page, "class=\"discipline-list\"");
-
-        assertThat(list).doesNotContain("type=\"number\"")
-                .doesNotContainPattern("<input[^>]*\\spattern=")
-                .doesNotContainPattern("<input[^>]*\\s(min|max|step)=");
-        assertThat(OnboardingPages.field(page, "disciplines0.weeklySessions")).contains("type=\"hidden\"");
-        assertThat(OnboardingPages.field(page, "disciplines0.weeklyKm")).contains("type=\"hidden\"");
-    }
-
-    /** Ventidue sedute su una disciplina spuntata: prima diventavano null in silenzio ({@code within}). */
-    @Test
-    @DisplayName("lo sport: 22 sedute su Corsa spuntata tornano con la frase, non spariscono")
-    void tooManySessionsAreRefusedNotDropped() {
-        OnboardingPages pages = new OnboardingPages();
-        MvcResult result = pages.post("/welcome/sports", "disciplines[0].sport", "RUNNING",
-                "disciplines[0].selected", "true", "disciplines[0].weeklySessions", "22");
-
-        verify(pages.users, never()).updateGoals(any(), any(), any());
-        String page = OnboardingPages.render(result);
-        assertThat(OnboardingPages.field(page, "disciplines0.weeklySessions")).contains("value=\"22\"");
-        assertThat(page).contains("Scrivi quante sedute a settimana");
-    }
-
-    /**
-     * La spunta scritta a mano come la legge il binder (verifica del server del taglio 10, F4): {@code on},
-     * {@code 1} e {@code yes} spuntano la disciplina quanto {@code true}, e il controllo delle sedute guardava solo
-     * {@code "true"} - la riga si salvava spuntata, con le ventidue sedute diventate null in silenzio.
-     */
-    @org.junit.jupiter.params.ParameterizedTest(name = "selected={0}")
-    @org.junit.jupiter.params.provider.ValueSource(strings = {"on", "1", "yes"})
-    @DisplayName("lo sport: 22 sedute con una spunta scritta a mano tornano con la frase anche loro")
-    void aTickWrittenByHandIsReadAsTheBinderReadsIt(String tick) {
-        OnboardingPages pages = new OnboardingPages();
-        MvcResult result = pages.post("/welcome/sports", "disciplines[0].sport", "RUNNING",
-                "disciplines[0].selected", tick, "disciplines[0].weeklySessions", "22");
-
-        verify(pages.users, never()).updateGoals(any(), any(), any());
-        assertThat(OnboardingPages.render(result)).contains("Scrivi quante sedute a settimana");
-    }
-
-    /** Un km illeggibile su una disciplina non spuntata non rifiuta il passo: non si salva e non si vede (E3). */
-    @Test
-    @DisplayName("lo sport: «abc» nei km di una disciplina non spuntata non ferma niente")
-    void anUntickedRowIsIgnored() {
-        OnboardingPages pages = new OnboardingPages();
-        MvcResult result = pages.post("/welcome/sports",
-                "disciplines[0].sport", "RUNNING", "disciplines[0].selected", "true",
-                "disciplines[0].weeklySessions", "3", "disciplines[0].oneKmM", "5", "disciplines[0].oneKmS", "30", 
-                "disciplines[2].sport", "WALKING", "disciplines[2].weeklyKm", "abc",
-                "disciplines[2].weeklySessions", "3,5");
-
-        verify(pages.users).updateGoals(eq(OnboardingPages.ATHLETE), any(), any());
-        assertThat(result.getResponse().getRedirectedUrl()).startsWith("/welcome/");
-    }
-
-    @Test
-    @DisplayName("gli obiettivi: il peso target di testo, senza vincoli (sta nell'area che si chiude)")
-    void theTargetWeightIsText() {
-        String page = new OnboardingPages().page(OnboardingStep.GOALS);
-        String target = OnboardingPages.field(page, "targetWeightKg");
-        assertThat(target).contains("type=\"text\"").contains("inputmode=\"decimal\"")
-                .doesNotContainPattern("\\s(pattern|min|max|step|required)=");
-    }
-
-    @Test
-    @DisplayName("gli obiettivi: «70,5» si salva; «70,5kg» torna scritto con l'area del peso aperta")
-    void theTargetWeightTakesTheComma() {
-        OnboardingPages pages = new OnboardingPages();
-        pages.post("/welcome/goals", "targetWeightKg", "70,5");
-        ArgumentCaptor<GoalsForm> form = ArgumentCaptor.forClass(GoalsForm.class);
-        verify(pages.users).updateGoals(eq(OnboardingPages.ATHLETE), form.capture(), any());
-        assertThat(form.getValue().getTargetWeightKg()).isEqualByComparingTo(new BigDecimal("70.5"));
-
-        OnboardingPages again = new OnboardingPages();
-        String page = OnboardingPages.render(again.post("/welcome/goals", "targetWeightKg", "70,5kg"));
-        verify(again.users, never()).updateGoals(any(), any(), any());
-        assertThat(OnboardingPages.field(page, "targetWeightKg")).contains("value=\"70,5kg\"");
-        assertThat(OnboardingPages.field(page, "group-weight")).as("l'area del peso si riapre").contains("checked");
     }
 }

@@ -40,8 +40,8 @@ class TheNoticesSitUnderTodayTest {
     void theStackAndTheCardsAreUnderToday() throws Exception {
         HomePages home = new HomePages();
         when(home.planNudge.showsFor(eq(BodyPages.ATHLETE), any())).thenReturn(true);
-        Map<String, Object> flash = Map.of("setupBanners", List.of(new SetupBanner("dashboard.noGoals.title",
-                "dashboard.noGoals", "dashboard.noGoals.action", "/goals#disciplines")));
+        Map<String, Object> flash = Map.of("setupBanners", List.of(new SetupBanner("dashboard.weightReminder.title",
+                "dashboard.weightReminder", "dashboard.weightReminder.action", "/weight?pesa=true#pesa")));
 
         String page = home.render(flash);
 
@@ -68,8 +68,8 @@ class TheNoticesSitUnderTodayTest {
         HomePages home = new HomePages();
         when(home.planNudge.showsFor(eq(BodyPages.ATHLETE), any())).thenReturn(true);
         Map<String, Object> flash = Map.of("style", style, "yearRecap", 2026, "setupBanners",
-                List.of(new SetupBanner("dashboard.noGoals.title", "dashboard.noGoals", "dashboard.noGoals.action",
-                        "/goals#disciplines")));
+                List.of(new SetupBanner("dashboard.weightReminder.title", "dashboard.weightReminder", "dashboard.weightReminder.action",
+                        "/weight?pesa=true#pesa")));
 
         String page = home.render(flash);
 
@@ -88,8 +88,8 @@ class TheNoticesSitUnderTodayTest {
     @DisplayName("il telaio salta la pila sulla home, dove la disegna la pagina; altrove la disegna lui")
     void theFrameSkipsItOnTheHome() {
         Map<String, Object> model = new java.util.HashMap<>();
-        model.put("setupBanners", List.of(new SetupBanner("dashboard.noGoals.title", "dashboard.noGoals",
-                "dashboard.noGoals.action", "/goals#disciplines")));
+        model.put("setupBanners", List.of(new SetupBanner("dashboard.weightReminder.title", "dashboard.weightReminder",
+                "dashboard.weightReminder.action", "/weight?pesa=true#pesa")));
         assertThat(TemplatePages.view("layout :: div.setup-banners", model)).as("altrove, nel telaio")
                 .contains("class=\"setup-banners\"");
 

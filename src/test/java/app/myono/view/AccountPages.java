@@ -109,8 +109,6 @@ public final class AccountPages {
     public static final class Profile {
         public final app.myono.service.UserService users = mock(app.myono.service.UserService.class);
         public final app.myono.service.GdprService gdpr = mock(app.myono.service.GdprService.class);
-        public final app.myono.service.OnboardingService onboarding =
-                mock(app.myono.service.OnboardingService.class);
         public final app.myono.controller.ProfileController controller;
         private final MockMvc mvc;
 
@@ -133,7 +131,7 @@ public final class AccountPages {
                     new app.myono.security.PasswordPolicy(),
                     mock(org.springframework.web.servlet.LocaleResolver.class), athlete,
                     new app.myono.service.BodyComposition(), mock(app.myono.service.ProfilePhotoService.class),
-                    gdpr, onboarding, new app.myono.security.PasswordAttempts(new RateLimiter()),
+                    gdpr, new app.myono.security.PasswordAttempts(new RateLimiter()),
                     mock(app.myono.security.SessionTerminator.class),
                     jakarta.validation.Validation.buildDefaultValidatorFactory().getValidator());
             mvc = MockMvcBuilders.standaloneSetup(controller)
@@ -149,7 +147,7 @@ public final class AccountPages {
                     new java.math.BigDecimal("168.00"), null, app.myono.model.SupportedLanguage.ITALIAN,
                     app.myono.model.Theme.DARK, app.myono.model.Accent.CHROME, app.myono.model.Sex.FEMALE,
                     app.myono.model.Lifestyle.ACTIVE, app.myono.model.AthleteType.HYBRID,
-                    null, null, null, "Europe/Rome", false, app.myono.model.LookStyle.BENTO, false);
+                    null, null, null, "Europe/Rome", app.myono.model.LookStyle.BENTO, false);
         }
 
         /** Un invio, con i campi a coppie come li manda il browser. */

@@ -57,10 +57,6 @@ public final class TextLimits {
     public static final int QUICK_QUESTION = 500;
     /** Una nota del coach, scritta dall'atleta o corretta da lui. */
     public static final int MEMORY_NOTE = 500;
-    /** L'obiettivo raccontato a parole nell'iscrizione: diventa una nota, quindi quanto una nota. */
-    public static final int GOAL_TEXT = MEMORY_NOTE;
-    /** Le note dell'iscrizione, una per riga: fino a dieci note intere, con i loro a capo. */
-    public static final int ONBOARDING_NOTES = 10 * (MEMORY_NOTE + 1);
     /** Il dettaglio di un obiettivo («maratona sotto le 3:30»). */
     public static final int GOAL_DETAIL = 300;
     /** Ciascuna delle tre risposte libere del profilo: intenzione, limiti, condizioni alimentari. */
@@ -76,8 +72,8 @@ public final class TextLimits {
     /** «Ripianifica la settimana»: perché e come, a parole (30/10). Poche righe: è una domanda, non un diario. */
     public static final int WEEK_REQUEST = 400;
     /**
-     * Il riquadro di «Nuovo piano» (05/11): quello che l'atleta vuole che il piano tenga in conto. Dettato come le schede di
-     * palestra, due passi prima, e lungo uguale (23/12: erano 400).
+     * «Cambia qualcosa: scrivilo o dillo», sotto la proposta di un piano: dettato come la richiesta di una scheda di palestra, e
+     * lungo uguale (23/12: erano 400).
      */
     public static final int PLAN_NOTE = GYM_PREFERENCES;
 
@@ -149,6 +145,10 @@ public final class TextLimits {
     public static final int EVENT_TITLE = 120;
     /** La nota di una data segnata. */
     public static final int EVENT_NOTE = 300;
+    /** Where a race is: {@code athlete_events.place} (V309). */
+    public static final int EVENT_PLACE = 120;
+    /** The metres uphill of a race, up to 30000. */
+    public static final int EVENT_CLIMB = 5;
 
     // ---------- allenamento ----------
 
@@ -212,11 +212,6 @@ public final class TextLimits {
      * non il server, e la pagina rispondeva 404 ({@code EffectiveTimeForm}).
      */
     public static final int TIME_BOX = 2;
-    /**
-     * I minuti della durata stimata di una gara: fino a 1440, quattro cifre. Una casella di testo dal
-     * 27/09: in una numerica «1.0» nelle ore era una pagina 404 ({@code EventDuration}).
-     */
-    public static final int EVENT_MINUTES = 4;
     /** La nota dell'atleta su un esercizio, durante la seduta. */
     public static final int EXERCISE_NOTE = 500;
     /** Le note di tutta la seduta. */
@@ -229,24 +224,11 @@ public final class TextLimits {
     public static final int PLANNED_DISTANCE_KM = 6;
     /** I minuti di una seduta programmata. */
     public static final int PLANNED_DURATION_MIN = 3;
-    /** I km settimanali di partenza di un programma. */
-    public static final int BASELINE_KM = 6;
     /**
      * La nota del feedback su una settimana del programma; {@code macro_cycle_feedback.note
      * VARCHAR(600)}.
      */
     public static final int PROGRAMME_FEEDBACK = 600;
-    /**
-     * Un numero delle discipline nell'iscrizione e negli obiettivi: sedute e km a settimana, i due
-     * massimali.
-     */
-    public static final int DISCIPLINE_NUMBER = 5;
-    /**
-     * I km a settimana di una disciplina sulla pagina degli obiettivi, come si scrivono: «1999,5».
-     * Un campo di testo dal 26/09 (taglio 6): in un campo numerico «12,5» diventava 125, valido, e si
-     * salvava in silenzio ({@code DisciplineChoice.KM_PATTERN}).
-     */
-    public static final int WEEKLY_KM = 7;
     /**
      * Il peso del corpo come si scrive, la pesata e il peso target: «400,00» al massimo. Un campo di
      * testo dal 26/09 (taglio 6): in un campo numerico «62,5» diventava 625 ({@code BodyWeightField}).
@@ -263,13 +245,6 @@ public final class TextLimits {
      * ({@code ProfileController.MAX_HR_PATTERN}).
      */
     public static final int HEART_RATE = 3;
-    /**
-     * Le sedute a settimana e gli anni d'allenamento dell'iscrizione come si scrivono: due cifre, un numero intero.
-     * Campi di testo dal 27/09 (taglio 10, D6): un campo numerico ha sempre uno step, e dentro una riga che il foglio
-     * di stile nasconde «2,5» anni fermava «Avanti» senza una parola ({@code OnboardingController.wholeUpTo}).
-     */
-    public static final int WHOLE_COUNT = 2;
-
     /**
      * Una data scritta come la si dice, «14/05/1994»: dieci caratteri. La nascita nella piega del nome della
      * configurazione, di testo dal 03/10 (verifiche del taglio 10, regole 2.6): un campo data scritto a meta' fermava

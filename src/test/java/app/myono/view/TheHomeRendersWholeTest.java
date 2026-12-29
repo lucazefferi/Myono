@@ -213,12 +213,12 @@ public class TheHomeRendersWholeTest {
         // c'e'. Non e' piu' "la prossima" (verifiche del 26/09: scritto il tempo, tornava li').
         AthleteEvent sprint = new AthleteEvent(ATHLETE, SATURDAY, EventKind.RACE, "Sprint del mattino",
                 null, SportType.RUNNING);
-        sprint.planTiming(LocalTime.of(8, 0), (short) 60);
         AthleteEventView morning = AthleteEventView.of(sprint, SATURDAY);
         AthleteEventView soon = event(SATURDAY.plusDays(10), "10k Milano");
         AthleteEventView later = event(SATURDAY.plusDays(40), "Maratona di Firenze");
         when(events.forTheDashboard(ATHLETE)).thenReturn(List.of(morning, today, soon, later));
         when(waiting.waitingFor(any(), any())).thenReturn(List.of(new ResultPrompt(today.id(), today.title())));
+        when(events.overToday(eq(ATHLETE), any())).thenReturn(java.util.Set.of(morning.id()));
         when(steps.forTheHome(eq(ATHLETE), any())).thenReturn(Optional.of(new HealthStepsView("HEALTH_CONNECT",
                 SATURDAY, "Europe/Rome", 8432)));
         when(workouts.inProgress(ATHLETE)).thenReturn(Optional.of(

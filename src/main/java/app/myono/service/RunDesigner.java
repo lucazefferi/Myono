@@ -224,7 +224,7 @@ public class RunDesigner {
         List<AthleteDiscipline> mine = disciplines.findFor(userId);
         app.myono.dto.AthleteProfile profile = users.getProfile(userId);
         Integer max = profile.effectiveMaxHr();
-        return Zones.of(ScheduleTemplates.flatPaceOf(mine),
+        return Zones.of(ScheduleTemplates.paceFor(mine),
                 max != null ? max : heartRates.estimateMaxHeartRate(profile.birthDate()));
     }
 

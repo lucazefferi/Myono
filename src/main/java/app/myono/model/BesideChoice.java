@@ -26,8 +26,7 @@ public enum BesideChoice {
     }
 
     /**
-     * La scelta che dice una richiesta già fatta (01/12): per riportarla nel modulo quando l'atleta torna indietro dalla
-     * proposta con «No, cambio qualcosa», o la proposta rifatta la perderebbe.
+     * The choice a request already has: a proposal made again by «Cambia qualcosa» keeps it.
      */
     public static BesideChoice of(boolean beside, boolean hardOk) {
         return !beside ? OFF : hardOk ? ON : WITHOUT_HARD;

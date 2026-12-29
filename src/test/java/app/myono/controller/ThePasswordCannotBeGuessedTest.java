@@ -37,7 +37,6 @@ import app.myono.security.PasswordPolicy;
 import app.myono.security.SessionTerminator;
 import app.myono.service.BodyComposition;
 import app.myono.service.GdprService;
-import app.myono.service.OnboardingService;
 import app.myono.service.ProfilePhotoService;
 import app.myono.service.UserService;
 import app.myono.util.RateLimiter;
@@ -117,6 +116,22 @@ class ThePasswordCannotBeGuessedTest {
         assertThat(last.getFlashAttributes().get("resetErrorKey")).isEqualTo("password.tooManyAttempts");
     }
 
+    @Test
+    @DisplayName("«Ricomincia da capo» porta via anche le risposte di un piano e la sua proposta; una password sbagliata no")
+    void startingAgainForgetsThePlanInTheMaking() {
+        Profile page = new Profile();
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.getSession().setAttribute(NewPlanController.ANSWERS, "risposte");
+        request.getSession().setAttribute(PendingPlans.PENDING, "proposta");
+        page.controller.resetData("sbagliata", request, new RedirectAttributesModelMap());
+        assertThat(request.getSession().getAttribute(NewPlanController.ANSWERS)).isNotNull();
+
+        when(page.gdpr.resetRecordedData(eq(page.athlete), anyString())).thenReturn(true);
+        assertThat(page.controller.resetData("giusta", request, new RedirectAttributesModelMap())).isEqualTo("redirect:/welcome/body");
+        assertThat(request.getSession().getAttribute(NewPlanController.ANSWERS)).isNull();
+        assertThat(request.getSession().getAttribute(PendingPlans.PENDING)).isNull();
+    }
+
     /**
      * Scan S-024, sul controller: la prova delle sessioni chiamava il terminatore da sé, e togliere
      * la chiamata da {@code changePassword} non la faceva diventare rossa.
@@ -152,10 +167,10 @@ class ThePasswordCannotBeGuessedTest {
             when(users.getProfile(athlete)).thenReturn(new AthleteProfile("Athlete", "a@b.c",
                     LocalDate.of(1990, 5, 1), new BigDecimal("70"), new BigDecimal("180"), null,
                     SupportedLanguage.ITALIAN, Theme.DARK, Accent.ATOMIC, Sex.MALE, Lifestyle.ACTIVE,
-                    null, null, null, null, null, false, app.myono.model.LookStyle.BENTO, false));
+                    null, null, null, null, null, app.myono.model.LookStyle.BENTO, false));
             controller = new ProfileController(users, current, new PasswordPolicy(),
                     mock(LocaleResolver.class), mock(CurrentAthlete.class), mock(BodyComposition.class),
-                    mock(ProfilePhotoService.class), gdpr, mock(OnboardingService.class),
+                    mock(ProfilePhotoService.class), gdpr,
                     new PasswordAttempts(new RateLimiter()), terminator,
                     jakarta.validation.Validation.buildDefaultValidatorFactory().getValidator());
         }

@@ -38,7 +38,7 @@ import app.myono.service.GymCardCheck.Reading;
  * dei giorni ({@code GymPlanWriter}). Le schede uscivano peggio di quelle che lo stesso modello scrive se glielo si chiede
  * e basta: Luca aveva chiesto «niente petto», e sotto a un perché che diceva «non li inserisco» c'era la panca, messa da
  * Java al posto di una scelta rifiutata. Luca, 28/11: <i>«è il modello che deve progettare la scheda»</i>. Ora la strada è
- * una, per ogni ingresso - la creazione guidata, la chat, le palestre di un piano, la configurazione iniziale:
+ * una, per ogni ingresso - la creazione guidata, la chat, le palestre di un piano:
  * <ol>
  *   <li>Java toglie dal catalogo solo quello che è impossibile ({@link GymCatalogue}: il luogo, un dolore forte, la
  *       spalla);</li>

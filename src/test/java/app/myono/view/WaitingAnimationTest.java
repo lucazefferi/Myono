@@ -151,7 +151,7 @@ class WaitingAnimationTest {
                 .contains("wait('sheet'");
         assertThat(read(Path.of("src/main/resources/templates/fragments/nutrition-card.html")))
                 .contains("wait('wok'");
-        assertThat(read(Path.of("src/main/resources/templates/onboarding/goals.html")))
+        assertThat(read(Path.of("src/main/resources/templates/fragments/last-session.html")))
                 .contains("wait('runner'");
         // Era il tracker, con «Chiedi al coach» sotto ogni esercizio (tolto il 02/11), poi il foglio di quando Myono
         // scrive la scheda nuova: dal 05/12 quella attesa è una schermata sua, con la scheda che si scrive da sola

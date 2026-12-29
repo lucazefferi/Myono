@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<!--
+  «Cosa vuoi allenare?»: the sports of this plan (29/12, NewPlanController), asked every time. The ticks start from the ones of the
+  profile; the race's own sport is ticked and stays. The name of a sport the app does not have shows only with «Altro» (app.css),
+  with no constraint of the browser: the server says what is missing.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
+<head>
+    <title th:text="#{plan.sports.heading}">What do you want to train?</title>
+</head>
+<body>
+<main class="app-shell">
+    <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
+        <th:block class="step-heading">
+            <h1 class="page-title" th:text="#{plan.sports.heading}">What do you want to train?</h1>
+            <p class="page-top-meta" th:text="${ofTheRace == null} ? #{plan.sports.line} : #{plan.sports.line.race}">Only for this plan.</p>
+        </th:block>
+
+        <div class="step-body">
+            <th:block th:replace="~{fragments/onboarding-shell :: refused}"></th:block>
+            <!--/* From the guided creation with «Mettila anche in calendario»: the cards are made, and this plan uses them. */-->
+            <div class="alert alert-notice" role="status" data-arrive-here th:if="${successKey}" th:text="#{${successKey}}">Cards created.</div>
+
+            <form class="plan-sports" th:action="@{/piani/nuovo/discipline}" method="post" autocomplete="off" data-send-once data-steps-keep
+                  data-steps-ends="" th:attr="data-steps-version=${version}">
+                <fieldset class="plan-tiles sport-tiles">
+                    <legend class="sr-only" th:text="#{plan.sports.heading}">What do you want to train?</legend>
+                    <div class="plan-tile-cell" th:each="sport : ${sportChoices}">
+                        <label class="plan-tile" th:attr="data-sport=${sport.name().toLowerCase()}">
+                            <input type="checkbox" name="sport" th:value="${sport.name()}" th:checked="${ticked.contains(sport)}"
+                                   th:disabled="${sport == ofTheRace}">
+                            <span class="plan-tile-name" th:text="#{'sport.' + ${sport.name().toLowerCase()}}">Running</span>
+                            <span class="plan-tile-check" aria-hidden="true"></span>
+                        </label>
+                    </div>
+                    <div class="plan-tile-cell" th:if="${canWriteSport}">
+                        <label class="plan-tile" data-sport="other">
+                            <input type="checkbox" name="sport" value="OTHER" th:checked="${written != null}">
+                            <span class="plan-tile-name" th:text="#{sport.other}">Other</span>
+                            <span class="plan-tile-check" aria-hidden="true"></span>
+                        </label>
+                    </div>
+                </fieldset>
+                <label class="plan-other-name" th:if="${canWriteSport}"><span th:text="#{plan.sports.name}">What is it called?</span>
+                    <input type="text" name="altro" th:value="${written}" autocomplete="off"
+                           th:maxlength="${T(app.myono.dto.TextLimits).TRAINING_PLAN_SPORT}"></label>
+
+                <button class="btn btn-primary btn-block onboarding-go" type="submit" th:text="#{plan.race.go}">Next</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

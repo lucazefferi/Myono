@@ -83,7 +83,7 @@ class ARaceTappedOnTheHomeOpensOnItsPageTest {
     void aPastRaceIsNotAskedForAPlan() {
         java.time.LocalDate today = java.time.LocalDate.of(2026, 9, 26);
         AthleteEventService events = mock(AthleteEventService.class);
-        when(events.add(any(), any(), any(), any(), any(), any(), any(), any()))
+        when(events.add(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(java.util.Optional.of(race));
         CurrentUserProvider users = mock(CurrentUserProvider.class);
         when(users.get()).thenReturn(new CurrentUser(athlete, "a@example.com", "Giulia", Role.USER));

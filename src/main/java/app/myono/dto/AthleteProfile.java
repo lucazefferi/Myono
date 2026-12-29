@@ -57,16 +57,6 @@ public record AthleteProfile(
         String timeZone,
 
         /**
-         * Whether the guided setup is still open for this athlete.
-         *
-         * <p>Here rather than fetched separately because every page already reads this row once, and
-         * the side menu offers the way back into the setup on every page while it is open. A second
-         * lookup for one boolean would have undone the work that got a page render down to one read of
-         * the users table.
-         */
-        boolean onboardingPending,
-
-        /**
          * Bento or Vetro (V226), the axis beside the palette: here for the same reason as the accent - every page writes it
          * into {@code <html data-style="…">}, and the row is already read once per page.
          */
@@ -96,7 +86,6 @@ public record AthleteProfile(
                 account.getNeckCm(),
                 account.getHipCm(),
                 account.getTimeZone(),
-                account.getOnboardingDoneAt() == null,
                 account.getPreferredStyle(),
                 account.isAnatomicalFigure());
     }
@@ -126,20 +115,14 @@ public record AthleteProfile(
      * that a fresh account can import workouts and get a dashboard that explains nothing, with no
      * hint that the fix is two fields away. This is what the setup banner keys off.
      *
-     * <p>Goals count, and are not padding: they are the difference between a coach that answers
-     * about training and one that answers about your training.
+     * <p>How active the athlete is does not count since 28/12: the setup no longer asks for it, and the first Home nagged about
+     * it at once. Unsaid it is {@link Lifestyle#DEFAULT}, and the calories of the day are reckoned on that.
      */
     public boolean isIncomplete() {
         return effectiveMaxHr() == null
                 || weightKg == null
                 || heightCm == null
-                || sex == null
-                // No goals in this list any more. They are not part of the profile: they live on
-                // /goals, they are a structured set rather than a paragraph, and a profile is
-                // complete when it can support the estimates - weight, height, sex, lifestyle,
-                // heart rate. Nagging about goals from the profile banner sent athletes to a page
-                // that no longer had a goals field on it.
-                || lifestyle == null;
+                || sex == null;
     }
 
     /**

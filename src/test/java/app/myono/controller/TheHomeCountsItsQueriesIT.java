@@ -24,6 +24,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -366,7 +367,7 @@ class TheHomeCountsItsQueriesIT extends DatabaseIntegrationTestBase {
         UserAccount account = new UserAccount(id, email, "unused-test-hash", "Test athlete", Instant.now());
         account.setBirthDate(LocalDate.of(1990, 1, 1));
         account.setAccountStatus(AccountStatus.ACTIVE);
-        account.markOnboardingDone();
+        ReflectionTestUtils.setField(account, "onboardingDoneAt", Instant.now());
         account.setTimeZone("Europe/Rome");
         users.saveAndFlush(account);
         for (String sql : A_YEAR) {

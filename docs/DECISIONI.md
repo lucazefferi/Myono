@@ -740,6 +740,12 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (4) — Una musica nostra sotto le storie del 2026
 - 2026-12-28 (5) — L'immagine del 2026 si legge intera anche in un post
 - 2026-12-28 (6) — Un piano nuovo lo rilegge il coach, e le sue regole valgono su ogni settimana: gambe fresche, corse che cambiano, palestra equilibrata
+- 2026-12-29 (3) — Una gara non ha più l'ora né la durata
+- 2026-12-29 (4) — «Quando e dove?» a riquadri, con la carta della gara in cima
+- 2026-12-29 (5) — «Alimentazione» in un'inquadratura, e la casella del pasto sopra la tastiera
+- 2026-12-29 (2) — La gara di un piano si chiede per intero
+- 2026-12-29 (1) — Un piano dice per quali sport è, e il trail resta trail
+- 2026-12-28 (17) — Entrare e avere un piano: due schermate e due domande
 - 2026-12-28 (16) — «Nuovo piano» non si apriva a chi ha schede di palestra: un frammento con un argomento in meno
 - 2026-12-28 (15) — La conferma di un piano mette le schede nei giorni che la proposta ha mostrato
 - 2026-12-28 (10) — Un esercizio della seduta si apre sempre in cima, subito sotto la carta «In esecuzione»
@@ -1508,8 +1514,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-25 (7) — «Ricomincia da zero» cancella anche il profilo e riparte dall'onboarding
 - 2026-12-25 (8) — I dodici punti piccoli dell'audit, uno per uno
 - 2026-12-25 (9) — I dati degli atleti entrano nelle analisi del team, solo con un consenso loro; il coach continua a parlare di uno solo
+- 2026-12-28 (18) — «Indietro» torna al passo di prima, con le risposte già scritte
 - 2026-12-28 (7) — In un elenco ogni riga apre il suo foglio: «Utenti» riapriva sempre quello della prima persona
-- 2026-12-29 (5) — «Alimentazione» in un'inquadratura, e la casella del pasto sopra la tastiera
 
 ### Dalla specifica (agosto): le deviazioni e le decisioni di allora
 
@@ -60957,7 +60963,8 @@ grigio»*. La foto c'era già (`ScheduleVisionService.readBlocks`); «Me la scri
 - **Trovato strada facendo**: con la casella dei desideri vuota il server rispondeva 500 (`TextLimits.clip` di una stringa vuota
   è null); e la striscia del colore della carta sotto «Avanti» (alta 96 punti, per quando il bottone sta fermo sopra la barra in
   basso) sbordava di 72 punti sulla carta dopo e ne copriva la testata, anche quella di «Fotografa un'attività»: le carte sorelle
-  sotto la creazione le stanno sopra (`.card.plan-create ~ .plan-create-photo`).
+  sotto la creazione le stanno sopra (`.card.plan-create ~ .plan-create-photo`). **Dal 29/12 la striscia finisce con la carta**
+  (`overflow: clip` su `.card.plan-create`): disegnava anche un fondo squadrato sotto gli angoli tondi, e quella regola non serve più.
 - **Non fatto, di proposito**: camminata, escursione e nuoto restano «A breve» (il nuoto esce dall'app); le sedute di corsa del
   piano restano quelle del conto di Java (`PlanWriter`, `PlannedSessionCards`), senza costi.
 
@@ -66497,6 +66504,113 @@ modello.
 Prove: `TheAthletesCardsInAPlanIT.theReadingOfTheExercisesMovesNoCard`, che fa vincere ogni volta la lettura; `TheYesWritesTheCardsInOneGoTest`;
 `AWrittenNameLinksToTheCatalogueTest.anExerciseJavaKnowsIsBornWithItsLoad`.
 
+## 2026-12-28 (17) — Entrare e avere un piano: due schermate e due domande
+
+Chiesto il 28/12, dopo i messaggi dei tester: *«dobbiamo snellire al massimo tutta la fruizione e l'esperienza in app [...] anche se si
+perde di profondità»*, e prima *«L'onboarding di adesso togli il piano di allenamento. Il piano di allenamento lo lasciamo solo in app.
+Dopo l'onboarding l'utente entra in applicazione e deve esserci un'animazione obbligatoria tipo tutorial, tipo guida, che gli fa vedere
+dove creare un piano di allenamento e glielo fa creare»*. Un account nuovo arrivava al piano dopo otto schermate di ingresso e
+diciassette di «Nuovo piano», in circa venticinque minuti, e le schede e il piano gli chiedevano due volte le stesse cose. Il progetto è
+`docs/lavoro/SNELLIRE.md`; questo è il suo primo lotto.
+
+**L'ingresso chiede chi sei e cosa ti piace fare.** «Chi sei?» sono sesso, peso e altezza, con il nome e la nascita solo se mancano;
+«Cosa ti piace fare?» sono le tessere delle discipline e un livello solo per tutte: «Sto iniziando», «Mi alleno già», «Da anni».
+Escono dall'ingresso il passo, i chilometri, la vita di tutti i giorni, l'obiettivo di peso e le note libere: nessuno li chiede più per
+partire. Chi rifà l'ingresso ritrova quello che aveva detto prima: un livello per disciplina non diventa uno solo per tutte, una
+disciplina scritta a mano resta, e chi toglie il consenso alle letture del telefono lo toglie davvero, anche a quelle già accese.
+
+**La Home fa una cosa alla volta, in fila** (`UserAccount.homeAsk`): dentro l'app «Collega il telefono», un consenso solo per tutte le
+letture, con «Scegli» per chi le vuole una a una (informativa 1.48, senza riaccettazione: le letture sono le stesse, cambia dove si
+chiedono); poi la guida, che accende «Piano» e porta a crearne uno. La prima volta non si salta;
+se il piano non nasce torna, e da lì ha «Più tardi». Chi era già entrato non la vede mai (V308). La domanda sulla ricerca aspetta una
+settimana.
+
+**«Nuovo piano» è «Perché ti alleni?» e «Che giorni puoi?»**, con «Quale gara?» in mezzo per chi ne prepara una. Il resto lo decide Java
+da quello che sa (`PlanFromAnswers`, `WeekShare`), e chi non è d'accordo cambia la settimana che vede invece della domanda che non
+capiva. La proposta è «Ecco la tua settimana»: una riga al giorno, riposi compresi, che si apre sulla scheda o sui blocchi, e sotto
+«Cambia qualcosa: scrivilo o dillo». Le parole le legge il modello solo se qualcuno le scrive (`PlanNoteReader`): alle due risposte non
+serve una lettura, e il piano paga solo le schede di palestra e la rilettura del coach, come prima; ogni «Cambia» le rifà pagare se
+cambia la richiesta. Capisce anche quali giorni, quante volte, quanti minuti, quante settimane, da quanti chilometri si parte e
+dove, e **quello che non sa fare lo dice** invece di lasciarlo cadere.
+
+**Una spunta sopra la settimana è sempre vera** (la revisione del 28/12 ne ha trovate di false: «4 allenamenti a settimana» sopra un
+piano verso una maratona che ne aveva tre). `PlanFromAnswers.takenBy` tiene delle parole solo quello che quel piano può tenere - un
+blocco verso maratona, mezza o Hyrox conta da sé le sue sedute e le sue settimane. **E la spunta la decide la settimana che si vede**
+(`PlanNoteSaid.of`, dalla seconda revisione): il giorno in più ha una seduta, lo sport chiesto è in quel giorno, «mai» non c'è, e i numeri
+sono quelli delle righe sotto. «Sabato: ti alleni» aveva la spunta sopra un sabato di riposo. Una regola capita che la settimana non
+tiene resta nell'elenco con un trattino e «non ci sta in questo piano»: né una spunta falsa, né un silenzio. Uno sport chiesto per nome,
+o in un giorno, ha il suo posto prima degli altri anche quando i giorni sono pochi; un giorno senza nessuno degli sport del piano è un
+giorno libero; «una volta a settimana» è una, dove il piano di uno sport solo ne scriveva due; e con le sole schede dell'atleta le parole
+sulla palestra non cambiano niente, e si dice. Rifatti i giorni, una regola su un giorno che non c'è più se ne va con lui.
+Quello che non si può cambiare da qui si dice, e se resta fuori tutto la risposta è «Questo non si cambia da qui». L'ultima parola vince:
+nominare uno sport uscito dalla settimana lo riporta. Con pochi giorni e molti sport la proposta nomina quelli che non ci stanno, e
+«ne hai chiesti di più» quando i giorni non bastano. Dove le parole non cambiano niente (un piano unito a quello aperto, una gara tolta
+dal calendario) la casella non c'è, e una lettura non si paga.
+
+**Il blocco di una gara parte dai chilometri veri**: quelli del profilo, o la media delle ultime quattro settimane quando è più alta del
+punto di partenza del livello (`RecentRuns`). Partiva sempre da quello, venti chilometri: una maratona si fermava a un lungo di tredici,
+e la guida ne chiede da 28 a 35. La proposta dice da quanti parte, e «corro già 40 km» lo cambia.
+
+**La settimana mostrata è la più piena di quelle intere, senza test né scarico.** Se in altri giorni ci sono già allenamenti, la prima
+settimana può averne una sola: mostrata per prima diceva che il piano era quello. E l'avviso delle sedute che non ci stanno porta
+dentro il suo comando, «Mettile lo stesso», senza una spiegazione sotto.
+
+**Cosa si perde**: la scelta fine del piano, i mesi, la legenda e i caroselli della proposta, «Rifai solo le schede palestra», la carta
+«Il tuo piano si adatta a te» e il foglio che chiedeva di collegare due piani. In Home, per tutti, gli avvisi «Scegli un obiettivo» e
+«Aggiungi quanto ti muovi». Il modulo di prima esce dal codice, con i suoi due script, undici classi di prove e 169 testi per lingua.
+
+**Regole di allenamento scelte da Claude, da confermare con Davide**: dodici settimane senza una gara; «Diventare più
+forte» mette la palestra anche a chi nel profilo ha solo la corsa (prima uscivano tre corse), e si toglie con «Cambia»; 45 minuti di palestra per chi
+inizia e 60 per gli altri; sei sedute a settimana al massimo, cinque per chi inizia, e della stessa disciplina 3, 3, 4, 5 e 6
+dal primo livello all'ultimo; come si dividono (`WeekShare`: con quattro giorni due corse e due palestre, chi vuole forza tre palestre
+e una corsa); i tre livelli
+dell'ingresso sui cinque di prima; il passo da cui parte chi non ha mai corso con l'app; con un giorno solo la palestra, e la corsa se
+la gara si corre; una palestra ogni due schede scelte dall'atleta, quando con le altre non ci starebbero.
+
+**Non fatto apposta**: minuti, luogo e divisione non hanno una domanda nemmeno in una piega, perché da lì il modulo di prima era arrivato
+a diciassette passi. E le schede dell'atleta si scelgono ancora, da «Usa le mie schede»: è l'unica cosa che Java non può indovinare.
+
+**Quello che manca ancora**: una gara «fra 3 mesi» nasce su un giorno stimato, e spostarla dal calendario non sposta le settimane del suo
+piano. Era così anche prima, ma prima il giorno si chiedeva sempre. Chi lo sa già tocca «So già il giorno».
+
+**E due cose restano da decidere con Davide**, perché cambiano le calorie: la vita di tutti i giorni, che senza domanda vale «attivo» per
+tutti, si potrebbe ricavare dalle sedute del piano; e «Dimagrire» come ragione del piano oggi cambia gli allenamenti, non l'obiettivo di
+peso.
+
+Prove: `TheNewPlanPagesRenderTest`, `TheProposalIsTheWeekTest`, `TheProposalShowsTheWeekItRepeatsTest`,
+`TheFirstHomeLeadsToThePlanTest`, `TheAthletesCardsInAPlanIT`, `ThePlanOfTwoAnswersTest`, `TheAthletesWordsChangeThePlanTest`,
+`TheProposalTicksWhatItWritesIT` (il generatore vero),
+`TheSetupIsTwoScreensTest`.
+
+## 2026-12-28 (18) — «Indietro» torna al passo di prima, con le risposte già scritte
+
+Dai tester, il 28/12: *«in creazione piano e in onboarding in tutte le sezioni a step, premendo indietro si viene rimandati all'inizio e
+non alla sezione precedente. Invece deve rimandare alla sezione precedente con salvato già quello che aveva scritto prima l'utente»*.
+
+**La causa era una per modulo.** «Nuovo piano» rimetteva le risposte solo dopo un ricaricamento o l'«indietro» del telefono; «Crea
+scheda» usciva dalla pagina da qualunque passo e non teneva niente; l'ingresso perdeva quello che era scritto e non ancora inviato.
+
+**Adesso la regola è una sola, in `steps.js`**: un passo è una voce della storia del browser, quindi la freccia, il gesto e il tasto del
+telefono tornano al passo di prima; le risposte si tengono a ogni cambio e tornano comunque si arrivi alla pagina. Vince quello che ha
+scritto il server, dopo un rifiuto. Stanno nella scheda del browser, un giorno al massimo, non partono mai, e finito il giro si buttano.
+Le pagine di «Nuovo piano» le tiene il server, nella sessione, e ognuna dice con quali risposte è stata disegnata
+(`data-steps-version`): quelle del browser valgono solo su quelle. Senza, un giorno aggiunto con «Cambia» spariva tornando indietro,
+perché il browser rimetteva i giorni di prima. Conta quello che la pagina **mostra**, sport compresi: le spunte di una 10 km tornavano
+sul piano di chi fa solo palestra. E il browser ha anche una memoria sua, che rimette i campi di una pagina a cui si torna con il tasto
+del telefono: quei moduli la spengono (`autocomplete="off"`). «Ricomincia da capo» butta anche le risposte e la proposta di un piano.
+
+**E la freccia fa un passo indietro nella storia del telefono**, invece di aggiungerne uno in avanti: su Android, dopo la freccia, il
+tasto «indietro» riportava alla pagina appena lasciata. Vale in tutta l'app (`indietro.js`). Il browser non dice gli indirizzi delle
+pagine di prima, perché la nostra politica del referrer li nasconde anche a noi, ma dà una chiave a ognuna: il nome lo teniamo noi. Dove
+il browser non dice nemmeno la chiave la freccia fa com'era. Una pagina inviata e tornata su sé stessa («Cambia qualcosa», un rifiuto)
+sono due voci: la freccia le passa tutte e due.
+
+**E una pagina mai vista non prende il posto di quella da cui si arriva.** «Che giorni puoi?» si apre anche dal calendario, con la gara
+già scelta: la freccia scriveva «Quale gara?» sopra il calendario, e poi girava fra due domande senza più tornarci (revisione del
+28/12, provato nel browser). Ora scende fino alla pagina, se c'è; se no lascia il suo posto e basta.
+
+Prove: `mobile/tests/steps.test.mjs`, `mobile/tests/indietro.test.mjs`, `EveryPageHasAWayBackTest`.
+
 ## 2026-12-28 (19) — Un allenamento fatto oggi non è un «Riposo»
 
 Davide, 28/12, con la palestra delle 17:35 in cima ad «Attività recenti» e «Oggi · Riposo» sulla Home: *«Perché dice oggi riposo?»*.
@@ -66513,6 +66627,123 @@ allenamento già fatto non conta nel «+N» accanto al check-up, che dice cosa v
 che la Home ha già.
 
 Prove: `TodayCarouselTest.aWorkoutDoneIsNotRest`, `TheVetroHomeTest.aWorkoutOfTodayIsNotRest`.
+
+## 2026-12-29 (1) — Un piano dice per quali sport è, e il trail resta trail
+
+Davide, 29/12, davanti a «Nuovo piano» in due domande: *«Piano devo sempre mettere le discipline che voglio fare»*, e poi, più chiaro: negli
+obiettivi si dice che sport si fanno, nel piano per quali sport è quel piano. Chi fa palestra, corsa e trail può volere un piano solo per
+corsa e trail, o solo palestra e trail.
+
+**Com'era.** Dal 28/12 gli sport del profilo valevano per ogni piano, e si cambiavano da «Cambia», una parola sotto i giorni che non
+diceva abbastanza. E un piano di trail con altro non c'era: il trail diventava corsa su strada.
+
+**Adesso «Cosa vuoi allenare?» è una domanda sua**, sempre, fra il motivo (o la gara) e i giorni: `/piani/nuovo/discipline`, con le tessere
+di ogni altra scelta di uno sport. Gli sport del profilo arrivano spuntati, quindi chi vuole quelli tocca «Avanti»; quello che si cambia
+vale per quel piano e non tocca il profilo. Senza nessuna spunta si dice: prima valevano in silenzio quelli del profilo. È un'eccezione
+decisa alla regola «una domanda nuova non si aggiunge» (`docs/lavoro/SNELLIRE.md`): cosa allenare in un piano Java non lo può indovinare.
+
+**Verso una gara si chiede quello che ci può stare.** Una gara che si corre ha le due corse e la palestra, con la sua spuntata e ferma; vale
+anche per un trail, che fino a ieri aveva un piano di solo trail. Maratona, mezza, Hyrox e una gara di un altro sport hanno le loro
+sedute, e la domanda non c'è.
+
+**Il trail è una disciplina come le altre in un piano** (`DisciplineMix.MIXABLE`), e le sue sedute sono trail: anche un piano di solo trail
+le scriveva come corsa. I piani di trail già aperti le prendono dalla prossima riscrittura.
+
+**Ma corsa e trail sono le stesse gambe** (`SportType.isRun`), e insieme fanno la settimana di chi corre: un lungo solo, un giro solo di
+sedute dure, e le corse che il livello regge, non quelle di due sport. Scritte ognuna per conto suo erano due lunghi e due dure a
+settimana. Vanno sul trail prima il lungo, poi le salite, poi le facili; soglia, ripetute e il test restano sulla strada, dove un passo si
+può tenere. *Come si dividono è una regola di allenamento: scelta da Claude, da confermare con Davide.*
+
+**E le regole scritte per «corsa» valgono per tutte e due**: le gambe fresche prima di una dura, i chilometri della settimana, una corsa
+saltata da riprendere, le corse in due giorni di fila (`HeavyLegs`, `PlanReconciliation`, `WeekRearranger` e chi li chiama). Con il trail
+trasformato in strada non serviva; senza questo, un piano di palestra e trail avrebbe perso le sue protezioni. E «domenica corsa», detto
+sotto un piano di palestra e trail, è il suo trail.
+
+**Non fatto apposta**: i passi scritti accanto alle sedute di trail sono quelli della strada, com'era già. Su un sentiero dicono poco, e
+la guida preferisce il tempo: cambiarli è una regola per Davide.
+
+Prove: `TheTrailIsARunOfItsOwnTest`, `ANewPlanAsksWhyAndWhenTest`, `TheNewPlanPagesRenderTest`, `ThePlanOfTwoAnswersTest`,
+`mobile/tests/plan-days.test.mjs`.
+
+## 2026-12-29 (2) — La gara di un piano si chiede per intero
+
+Davide, 29/12: *«Se scelgo piano per gara deve chiedermi espressamente che tipo di gara è, sport, eventuale distanza, data, luogo ecc. per
+il piano e per la card in app. Sempre a step per schermate, quello che non sta in una schermata si suddivide con logica: una sola
+schermata per disciplina ed eventuali distanze più un box per scrivere dettagli sulla gara che usa il modello per fare il piano, una
+schermata per nome, data e luogo»*.
+
+**Com'era.** Una schermata sola, «Quale gara?», con sei distanze (5 km, 10 km, mezza, maratona, Hyrox, trail) e quando. Una gara OCR, di
+CrossFit o di uno sport scritto a mano non si poteva dire; un trail non aveva chilometri né dislivello; il luogo e i dettagli non
+c'erano da nessuna parte. E una Hyrox finiva in calendario come una corsa.
+
+**Adesso sono due schermate.** «Che gara è?» (`/piani/nuovo/gara/tipo`): lo sport con le tessere di sempre - Corsa, Trail, Hyrox, OCR,
+CrossFit, Altro scritto a mano -, la distanza sulla strada o i chilometri e il dislivello altrove, e «Dettagli della gara», scritti o
+dettati. «Quando e dove?» (`/piani/nuovo/gara/quando`): il giorno, o fra 2, 3 o 6 mesi per chi non lo sa, il nome e il luogo. Chi ha già
+una gara in calendario la sceglie da un elenco (`/piani/nuovo/gara`), e gli si chiede solo che gara è, con quello che la data dice già
+scritto. **Obbligatorio è quello senza cui il piano non si scrive**: lo sport, la distanza sulla strada, il giorno. Un numero che non si legge si
+dice, non si perde. È la seconda eccezione decisa alla regola «una domanda nuova non si aggiunge»: che gara è Java non lo indovina.
+
+**Quello che si dice resta sulla data della gara** (V309: `place`, `distance_km`, `climb_m` su `athlete_events`), quindi vale anche fuori dal
+piano: la carta della gara mostra luogo, chilometri e dislivello, il foglio della data li fa correggere, il coach li legge con le date.
+I dettagli sono la nota della data. Una parte lasciata vuota nel piano non cancella quella scritta prima. Senza un nome la gara si chiama
+per quello che è: «10 km», «Gara trail».
+
+**I dettagli li legge il coach, non Java.** Un piano senza blocchi suoi aveva già la sua rilettura: ora ci trova anche la gara. Mezza e
+maratona no, perché le loro settimane sono della guida: con un dislivello o dei dettagli il coach le legge e sceglie **solo il giro delle
+corse dure** di costruzione e picco (`PlanReviewer.RACE_CONTRACT`) - salite per una mezza in salita -, e un giro senza soglia né ripetute
+non si prende. Le parole dell'atleta gli arrivano tra virgolette, come un dato. **La proposta dice cosa ne è stato**: «Nelle settimane centrali le
+corse dure per questa gara sono: salite, soglia», o che i dettagli vanno nella nota della gara.
+
+**Non fatto apposta.** Hyrox ha una sola seduta dura e il suo blocco: i dettagli restano nella nota. Il dislivello non cambia da solo i
+chilometri né il lungo: quanto, è una regola per Davide. Spostare la gara in calendario non sposta il piano, com'era già.
+
+Prove: `ANewPlanAsksWhyAndWhenTest`, `TheNewPlanPagesRenderTest`, `ARaceSaysWhatItIsTest`, `TheCoachReadsThePlanTest`,
+`ARaceBlockReadsLikeACoachsTest`, `APlanMarksItsRaceTest`, `ARaceSaysItsSportTest`, `TheRaceHasItsCardTest`,
+`ThePlanIsProposedBeforeItIsWrittenTest`, `ARaceSaysWhereAndHowFarIT`.
+
+## 2026-12-29 (3) — Una gara non ha più l'ora né la durata
+
+Davide, 29/12: *«dalla card della gara togli orario e durata. Non li dobbiamo chiedere più da nessuna parte, non li dobbiamo considerare
+più. In teoria l'orario era tolto da tutta l'app»*.
+
+**Com'era.** Gli orari delle sedute erano usciti il 13/11 (2026-11-13 (25)), ma il foglio di una data chiedeva ancora «A che ora parti» e
+«Quanto pensi che duri», la carta della gara li mostrava e quella del test diceva l'ora. Servivano a due cose nascoste: sapere quando la
+gara è finita, per chiedere il risultato, e riconoscere la corsa dell'orologio, che era quella partita più vicino all'ora detta.
+
+**Adesso non si chiedono, non si mostrano e non si leggono.** Le due cose nascoste hanno una regola senza ora:
+
+- **una gara di oggi è finita quando arriva la sua corsa, o quando il risultato è scritto** (`RaceRuns.runToday`,
+  `AthleteEventService.overToday`); se no quando finisce il giorno, e si chiede dal mattino dopo. Era già la regola dei test dal 03/11.
+  Una corsa più corta di metà della gara è il riscaldamento e non la chiude, quando la gara dice i suoi chilometri;
+- **la corsa della gara è la più lunga del giorno** dello sport giusto, che l'atleta può cambiare nel foglio del risultato.
+
+**Le colonne restano** (`starts_at`, `expected_minutes`, V98): nessuno le legge né le scrive. Toglierle cancella quello che gli atleti avevano
+scritto, e durante un rilascio la versione vecchia le legge ancora: lo decide Luca.
+
+**Non toccato apposta.** L'ora facoltativa di una seduta messa a mano («Programma una seduta» e «Quando») è di un allenamento, non di una
+gara. Il tempo fatto, nel risultato, resta: è com'è andata, non una previsione.
+
+Prove: `ARaceOfTodayIsOverTest`, `OnlyAFinishedRaceIsAskedAboutTest`, `ARaceFindsItsRunTest`, `TrainingDayGroupingTest`,
+`TheRaceHasItsCardTest`, `TheHistoryAndRecordsPagesRenderTest`, `AnEventWithoutAResultHasNoCourseTest`.
+
+## 2026-12-29 (4) — «Quando e dove?» a riquadri, con la carta della gara in cima
+
+Davide, 29/12, della prima versione della schermata: *«falla un po' più carina, un po' più bella, con dei box … non così tutto testo»*.
+
+**Com'era.** Quattro pastiglie («So il giorno», «Fra 2 mesi»…), un campo che compariva sotto e due campi di testo: nessun segno, e niente che
+dicesse cosa si stava scrivendo.
+
+**Adesso** ogni cosa chiesta ha il suo riquadro con il suo segno: il giorno, il nome, il luogo. I mesi stanno nel riquadro del giorno, sotto «Non lo
+sai ancora?»: un giorno e «Fra 3 mesi» sono una risposta sola, e vale l'ultima toccata. In cima c'è **la carta della gara come starà in app**, che si
+riempie mentre si scrive (`race-date.js`): con «Fra 3 mesi» dice già la domenica su cui il piano la segna.
+
+**È la carta che c'è, non una rifatta.** Davide, della cattura: *«la card gara di adesso va già bene, perché devi modificarla?»*. La pagina include lo
+stesso frammento della Home (`week-strip :: raceCard`) senza la parte che si apre. L'unica differenza in app è una gara senza nome: «Gara trail»
+si legge una volta, non due.
+
+Senza JavaScript la carta non si mostra: resterebbe com'era all'inizio.
+
+Prove: `TheNewPlanPagesRenderTest`, `ANewPlanAsksWhyAndWhenTest`, `TheRaceHasItsCardTest`, `mobile/tests/race-date.test.mjs`.
 
 ## 2026-12-29 (5) — «Alimentazione» in un'inquadratura, e la casella del pasto sopra la tastiera
 

@@ -43,8 +43,8 @@ import org.springframework.web.bind.annotation.RequestParam;
  *
  * <p><b>E il verso opposto.</b> Dal 25/09 al 03/10 il foglio «Fissa una gara o un evento» mandava lo
  * stesso modulo a due indirizzi, e i passi del programma ne leggevano una parte sola; dal 03/10 il
- * foglio va solo a {@code POST /events} e le domande del programma stanno in «Nuovo piano»
- * ({@code POST /piani}). Qui si guarda anche che ogni campo che parte lo legga chi lo riceve: un campo
+ * foglio va solo a {@code POST /events} e le domande del piano stanno in «Nuovo piano», una pagina
+ * per domanda dal 28/12. Qui si guarda anche che ogni campo che parte lo legga chi lo riceve: un campo
  * che nessuno legge e' una domanda la cui risposta si butta.
  */
 class AFormSendsWhatItsHandlerReadsTest {
@@ -87,7 +87,14 @@ class AFormSendsWhatItsHandlerReadsTest {
                 // 24/10: la correzione su «Gare, eventi e obiettivi» e' il foglio dal basso, con i campi del foglio d'aggiunta.
                 new Pair("fragments/athlete-events.html", "th:id=\"${formId}\"",
                         AthleteEventController.class, "edit"),
-                new Pair("training/plan-new.html", "id=\"plan-form\"", PlanBookController.class, "save"),
+                // «Nuovo piano» in due domande (28/12): la gara, i giorni e quello che si scrive sotto la proposta.
+                new Pair("training/plan-why.html", null, NewPlanController.class, "because"),
+                new Pair("training/plan-race.html", null, NewPlanController.class, "which"),
+                new Pair("training/plan-race-kind.html", null, NewPlanController.class, "isOf"),
+                new Pair("training/plan-race-date.html", null, NewPlanController.class, "dated"),
+                new Pair("training/plan-sports.html", null, NewPlanController.class, "training"),
+                new Pair("training/plan-days.html", null, NewPlanController.class, "on"),
+                new Pair("training/plan-proposal.html", "id=\"cambia\"", PlanProposalController.class, "change"),
                 new Pair("training/plan.html", "th:action=\"@{'/piani/' + ${plan.id()} + '/collega'}\"",
                         PlanBookController.class, "link"),
                 // Taglio 3, dopo le verifiche del 26/09: il foglio «Nuova seduta», sull'agenda dal 09/10. «Modifica» di
@@ -155,11 +162,6 @@ class AFormSendsWhatItsHandlerReadsTest {
         if (pair.handler().equals("finish") && !sent.contains("keep")) {
             read.removeAll(Set.of("keep", "name"));
         }
-        // «Nuovo piano» a passi (30/11): lo sport si sceglie con le tessere (altra), e il server fa della prima la disciplina.
-        // «disciplina» la legge ancora per una pagina aperta prima del rilascio, che la manda: la sua assenza non toglie niente.
-        if (pair.handler().equals("save") && pair.controller() == PlanBookController.class) {
-            read.remove("disciplina");
-        }
         assertThat(read)
                 .as("%s: ogni parametro che legge è un campo del modulo", pair)
                 .isSubsetOf(sent);
@@ -170,9 +172,8 @@ class AFormSendsWhatItsHandlerReadsTest {
             "distanceKm", "heartRate", "elevation", "resultNote", "run");
 
     /**
-     * Il verso opposto: ogni campo che il foglio delle date e il modulo «Nuovo piano» mandano lo legge
-     * chi li riceve, e le domande del programma - per quale gara, i giorni, il passo, la settimana piu'
-     * alta - partono dal modulo del piano e non piu' dal foglio della data.
+     * Il verso opposto: ogni campo che il foglio delle date e le pagine di «Nuovo piano» mandano lo legge chi li riceve, e le
+     * domande del piano non partono dal foglio della data.
      */
     @Test
     @DisplayName("ogni campo del foglio delle date e di «Nuovo piano» lo legge l'indirizzo a cui va")
@@ -186,23 +187,16 @@ class AFormSendsWhatItsHandlerReadsTest {
                 .isSubsetOf(readBy(AthleteEventController.class, "add"))
                 .doesNotContain("goal", "daysPerWeek", "paceMin");
 
-        String plan = formAround(Files.readString(
-                Path.of("src/main/resources/templates/training/plan-new.html"),
-                StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", ""), "id=\"plan-form\"");
-        assertThat(sentIn(plan))
-                .as("le domande del programma le legge «Nuovo piano»")
-                .as("i giorni in cui non puoi allenarti tornano nel modulo il 03/11 (dal 01/11 non c'erano, F2b)")
-                .contains("scopo", "goal", "daysPerWeek", "giorni", "paceMin", "paceSec", "baselineKm", "paceFiveMin",
-                        "paceFiveSec")
-                .isSubsetOf(readWithTheMap(readBy(PlanBookController.class, "save"), "paceFiveMin", "paceFiveSec",
-                        // La scheda chiesta per il piano (30/11) la legge GymBriefForm.from dalla stessa mappa, e le volte di
-                        // uno sport il controllo del mix, «volte_» più lo sport.
-                        "gymFocus", "gymMinutes", "gymSplit", "gymPlace", "gymPreferences",
-                        // La scelta sui giorni con altri allenamenti, riportata da «No, cambio qualcosa» (01/12).
-                        "accanto",
-                        "volte_OTHER",
-                        // Le tre domande di Davide, nei fogli della carta (30/11): le legge la stessa mappa.
-                        "intent", "limitations", "dietConditions", "noDietConditions"));
+        for (Pair pair : pairs()) {
+            if (pair.controller() == NewPlanController.class || pair.controller() == PlanProposalController.class) {
+                String page = Files.readString(Path.of("src/main/resources/templates", pair.template()),
+                        StandardCharsets.UTF_8).replaceAll("(?s)<!--.*?-->", "");
+                assertThat(sentIn(pair.formTag() == null ? page : formAround(page, pair.formTag())))
+                        .as("%s: ogni risposta che parte la legge l'indirizzo a cui va", pair)
+                        .isNotEmpty()
+                        .isSubsetOf(readBy(pair.controller(), pair.handler()));
+            }
+        }
     }
 
     /**
@@ -340,16 +334,6 @@ class AFormSendsWhatItsHandlerReadsTest {
                 .filter(parameter -> !java.util.Map.class.isAssignableFrom(parameter.getType()))
                 .map(AFormSendsWhatItsHandlerReadsTest::nameOf)
                 .collect(Collectors.toSet());
-    }
-
-    /**
-     * I campi che un handler legge dalla mappa di tutti i parametri per nome (26/11, il passo sui 5 km di «Nuovo piano»,
-     * letto con {@code all.get("paceFiveMin")}): sono letti anche se non sono un parametro, e si scrivono qui per nome.
-     */
-    private static Set<String> readWithTheMap(Set<String> params, String... fromTheMap) {
-        Set<String> read = new java.util.HashSet<>(params);
-        read.addAll(Arrays.asList(fromTheMap));
-        return read;
     }
 
     private static String nameOf(Parameter parameter) {

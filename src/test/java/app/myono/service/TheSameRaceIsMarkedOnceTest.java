@@ -12,7 +12,6 @@ import app.myono.model.EventKind;
 import app.myono.model.SportType;
 import app.myono.repository.AthleteEventRepository;
 
-import java.time.LocalTime;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -66,7 +65,7 @@ class TheSameRaceIsMarkedOnceTest {
         alreadyMarked();
 
         Optional<UUID> id = service.markOnce(ATHLETE, RACE_DAY, EventKind.RACE, "HYROX Milano",
-                null, SportType.RUNNING, null, null);
+                null, SportType.RUNNING);
 
         assertThat(id).isPresent();
         verify(events).save(any(AthleteEvent.class));
@@ -79,7 +78,7 @@ class TheSameRaceIsMarkedOnceTest {
         alreadyMarked(already);
 
         Optional<UUID> id = service.markOnce(ATHLETE, RACE_DAY, EventKind.RACE, "HYROX Milano",
-                null, SportType.RUNNING, null, null);
+                null, SportType.RUNNING);
 
         assertThat(id).contains(already.getId());
         verify(events, never()).save(any(AthleteEvent.class));
@@ -97,7 +96,7 @@ class TheSameRaceIsMarkedOnceTest {
         alreadyMarked(already);
 
         assertThat(service.markOnce(ATHLETE, RACE_DAY, EventKind.RACE, "  hyrox milano ",
-                null, SportType.RUNNING, null, null)).contains(already.getId());
+                null, SportType.RUNNING)).contains(already.getId());
         verify(events, never()).save(any(AthleteEvent.class));
     }
 
@@ -112,7 +111,7 @@ class TheSameRaceIsMarkedOnceTest {
         alreadyMarked(race("10k Milano"));
 
         assertThat(service.markOnce(ATHLETE, RACE_DAY, EventKind.RACE, "HYROX Milano",
-                null, SportType.RUNNING, null, null)).isPresent();
+                null, SportType.RUNNING)).isPresent();
         verify(events).save(any(AthleteEvent.class));
     }
 
@@ -124,7 +123,7 @@ class TheSameRaceIsMarkedOnceTest {
         alreadyMarked(test);
 
         assertThat(service.markOnce(ATHLETE, RACE_DAY, EventKind.RACE, "HYROX Milano",
-                null, SportType.RUNNING, null, null)).isPresent();
+                null, SportType.RUNNING)).isPresent();
         verify(events).save(any(AthleteEvent.class));
     }
 
@@ -135,19 +134,17 @@ class TheSameRaceIsMarkedOnceTest {
      * data», e una riga nuova li tiene tutti.
      */
     @Test
-    @DisplayName("una riga nuova tiene nota, disciplina, ora e durata")
+    @DisplayName("una riga nuova tiene nota e disciplina")
     void aNewRowKeepsTheDetails() {
         alreadyMarked();
 
         service.markOnce(ATHLETE, RACE_DAY, EventKind.RACE, "Granfondo", "partenza in griglia 3",
-                SportType.CYCLING, LocalTime.of(9, 30), (short) 95);
+                SportType.CYCLING);
 
         ArgumentCaptor<AthleteEvent> saved = ArgumentCaptor.forClass(AthleteEvent.class);
         verify(events).save(saved.capture());
         assertThat(saved.getValue().getNote()).isEqualTo("partenza in griglia 3");
         assertThat(saved.getValue().getSport()).isEqualTo(SportType.CYCLING);
-        assertThat(saved.getValue().getStartsAt()).isEqualTo(LocalTime.of(9, 30));
-        assertThat(saved.getValue().getExpectedMinutes()).isEqualTo((short) 95);
     }
 
     /**
@@ -164,11 +161,10 @@ class TheSameRaceIsMarkedOnceTest {
         alreadyMarked(already);
 
         assertThat(service.markOnce(ATHLETE, RACE_DAY, EventKind.RACE, "HYROX Milano", "nota nuova",
-                SportType.CYCLING, LocalTime.of(8, 0), (short) 80)).contains(already.getId());
+                SportType.CYCLING)).contains(already.getId());
         verify(events, never()).save(any(AthleteEvent.class));
         assertThat(already.getNote()).isNull();
         assertThat(already.getSport()).isEqualTo(SportType.RUNNING);
-        assertThat(already.getStartsAt()).isNull();
     }
 
     /** Senza nome non si scrive niente: una riga che dice solo "GARA" fra un mese non si riconosce. */
@@ -176,7 +172,7 @@ class TheSameRaceIsMarkedOnceTest {
     @DisplayName("senza un nome non si segna niente")
     void nothingIsWrittenWithoutAName() {
         assertThat(service.markOnce(ATHLETE, RACE_DAY, EventKind.RACE, "  ", null,
-                SportType.RUNNING, null, null))
+                SportType.RUNNING))
                 .isEmpty();
         verify(events, never()).save(any(AthleteEvent.class));
     }

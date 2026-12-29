@@ -4,14 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import app.myono.dto.GymBriefForm;
 
 /**
  * Lo scopo della scheda, a schermate (05/12). Luca: «schemata dopo più semplice e quella schermata lì deve essere suddivisa in
@@ -81,14 +79,6 @@ class TheGoalComesInScreensTest {
         assertThat(places).containsExactly("full_gym=Palestra", "home_dumbbells=Casa con manubri",
                 "bodyweight=Corpo libero", "calisthenics=Calisthenics");
         assertThat(place).containsPattern("<option value=\"full_gym\"[^>]*selected");
-    }
-
-    @Test
-    @DisplayName("l'esperienza non si legge: una pagina di prima che la manda chiede la stessa scheda")
-    void theExperienceIsNotRead() {
-        GymBriefForm old = GymBriefForm.from(Map.of("gymFocus", "strength", "gymExperience", "beginner"));
-        GymBriefForm now = GymBriefForm.from(Map.of("gymFocus", "strength"));
-        assertThat(old.readForAPlan()).isEqualTo(now.readForAPlan());
     }
 
     private static int count(String text, String what) {

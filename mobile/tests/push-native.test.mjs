@@ -143,7 +143,7 @@ function storage() {
 
 /* Loads a page with the module; the phone's 30 seconds pass in 5 ms. */
 async function openAPage(localStorage, { phone, signedIn = true, consentsJustOn = false, switchOn = true,
-  path = '/dashboard', visibility = 'visible' }) {
+  path = '/dashboard', visibility = 'visible', quiet = false }) {
   const sent = [];
   const window = {
     Capacitor: { isNativePlatform: () => true, Plugins: { MyonoHealth: phone } },
@@ -163,6 +163,7 @@ async function openAPage(localStorage, { phone, signedIn = true, consentsJustOn 
       if (selector === 'meta[name="_csrf"]') return { content: 'token' };
       if (selector === 'meta[name="_csrf_header"]') return { content: 'X-CSRF-TOKEN' };
       if (selector === '[data-push-section]') return section;
+      if (selector === '[data-quiet]') return quiet ? {} : null;
       return null;
     },
   };
@@ -221,6 +222,13 @@ test('page: the phone registered ends the day and the tries; the switch off ends
   const quiet = await openAPage(off, { phone: refusing('FAILED'), switchOn: false });
   assert.deepEqual(quiet.map((r) => r.url), ['/api/notifiche']);
   assert.equal(off.getItem('myono-push-day'), today);
+});
+
+test('page: the setup and the questions of a plan do not ask for the notifications, the page after them does', async () => {
+  const memory = storage();
+  assert.deepEqual(await openAPage(memory, { phone: giving, quiet: true, path: '/welcome/body' }), []);
+  assert.equal(memory.getItem('myono-push-day'), null, 'and the day is not used up');
+  assert.deepEqual((await openAPage(memory, { phone: giving })).map((r) => r.url), ['/api/notifiche', '/api/notifiche/dispositivo']);
 });
 
 test('page: one round at a time, and the sign-in page clears the day and the tries', async () => {

@@ -1,266 +1,47 @@
 <!DOCTYPE html>
 <!--
-  Question two: what they train, and how much of it they mean to do in a week.
-
-  This is the denominator of nearly every figure the application prints - the weekly percentage, the
-  bars on the dashboard, the line across them, "what is left this week". Without it there are no
-  percentages at all, only kilometres, and the athlete is left to judge their own week.
-
-  The same rows, the same field names and the same form object as /goals. Only the surroundings are
-  shorter: the goals half of that page is question three, and asking both at once is the wall of form
-  this setup exists to avoid.
+  «Cosa ti piace fare?»: the tiles of «Obiettivi» (fragments/disciplines), and one answer for how long. The last screen: its
+  command opens the Home. Nothing else is asked here (28/12): a tester who did not know their weekly kilometres stopped on
+  this page, and what the plan needs it asks, or finds out by itself.
 -->
 <html xmlns:th="http://www.thymeleaf.org"
       th:replace="~{layout :: page(~{::title}, ~{::main})}" lang="en">
 <head>
-    <title th:text="#{onboarding.sports.title}">Your disciplines</title>
+    <title th:text="#{onboarding.sports.heading}">What do you like doing?</title>
 </head>
 <body>
 <main class="app-shell">
     <div th:replace="~{fragments/onboarding-shell :: shell(~{::.step-heading}, ~{::.step-body})}">
-        <h1 class="page-title step-heading" th:text="#{onboarding.sports.heading}">Your disciplines</h1>
+        <th:block class="step-heading">
+            <h1 class="page-title" th:text="#{onboarding.sports.heading}">What do you like doing?</h1>
+            <p class="page-top-meta" th:text="#{onboarding.sports.line}">More than one is fine.</p>
+        </th:block>
 
         <div class="step-body">
-            <!--/* Il rifiuto detto una volta: quello di una disciplina sta sotto il suo campo, nella sua carta, e dice
-                 quale (piu' giu'); qui in cima solo quello che non ha un campo - nessuno sport scelto. Prima la frase
-                 delle sedute era anche qui, senza la disciplina: due volte la stessa cosa, e quella in cima non diceva
-                 dove guardare (verifiche del taglio 10, D-7). */-->
-            <div class="alert alert-error" th:if="${errorKey != null and goalsErrors.isEmpty()}" data-arrive-here
-                 th:text="#{${errorKey}}">Not allowed.</div>
+            <div class="alert alert-error" th:if="${errorKey}" th:text="#{${errorKey}}" data-arrive-here>
+                Choose at least one.
+            </div>
 
-            <!--/* La domanda obbligatoria di questa schermata, detta prima di rifiutarla e non dopo:
-                 almeno una disciplina, altrimenti la procedura non va avanti. Stessa marcatura della
-                 pagina /goals, che chiede la stessa cosa. */-->
-            <p class="required-legend">
-                <span class="field-req" aria-hidden="true">*</span>
-                <span th:text="#{goals.disciplines.required}">Pick at least one to continue.</span>
-            </p>
+            <form id="goals-form" th:action="@{/welcome/sports}" th:object="${goalsForm}" method="post"
+                  data-send-once data-steps-keep data-steps-ends=""
+                  th:attr="data-steps-fresh=${refused == true} ? 'true' : null">
+                <section class="goals-parts">
+                    <th:block th:replace="~{fragments/disciplines :: tiles(${tileOrder})}"></th:block>
+                </section>
 
-            <form th:action="@{/welcome/sports}" th:object="${goalsForm}" method="post" data-send-once>
-                <!--/*
-                  Every goal row travels as a hidden field even though this screen shows none of them.
-                  The two halves live in one form object because they are stored together, and a post
-                  that carried only the disciplines would arrive with an empty goals list - which the
-                  service would read as "all goals unticked" and write, silently clearing question
-                  three for anybody who came back to change a weekly target.
-                */-->
-                <th:block th:each="row, i : *{goals}">
-                    <input type="hidden" th:field="*{goals[__${i.index}__].goal}">
-                    <input type="hidden" th:field="*{goals[__${i.index}__].selected}">
-                    <input type="hidden" th:field="*{goals[__${i.index}__].detailText}">
-                    <input type="hidden" th:field="*{goals[__${i.index}__].obstacles}">
-                    <input type="hidden" th:field="*{goals[__${i.index}__].distanceKm}">
-                </th:block>
-                <input type="hidden" th:field="*{targetWeightKg}">
-
-                <!--/*
-                  LE NOVE TESSERE IN TRE RIGHE DA TRE, nell'ordine di Davide (28/11, DisciplineChoice.ONBOARDING_GRID: l'ordine
-                  della pagina e della tastiera insieme), e sotto la carta di UNA disciplina per volta (app.js, «Le tessere di Cosa
-                  alleni»): toccata una tessera si sceglie e si apre la sua carta, l'altra si chiude; ritoccata una scelta si riapre
-                  com'era; si toglie solo dalla spunta in alto a destra, e allora non si apre un'altra carta ma il riepilogo di
-                  quelle scelte, così chi l'ha tolta per sbaglio lo vede. I campi restano nella pagina anche a carta chiusa, e
-                  partono tutti con «Avanti». Senza script, le carte di tutte le scelte sotto alla griglia, come prima.
-                */-->
-                <ul class="discipline-list onboarding-disciplines" data-discipline-tiles
-                    th:attr="data-recap-chosen=#{onboarding.sports.recap.chosen},
-                             data-recap-removed=#{onboarding.sports.recap.removed},
-                             data-recap-none=#{onboarding.sports.recap.none}">
-                    <th:block th:each="sport : ${T(app.myono.dto.DisciplineChoice).ONBOARDING_GRID}">
-                    <li class="discipline" th:each="row, i : *{disciplines}" th:if="${row.sport == sport.id()}">
-                        <!--/* L'icona accanto al nome, come sulla pagina obiettivi: e' la stessa
-                             domanda fatta due volte nella vita di un account, e due risposte con
-                             due aspetti diversi sono due schermate da imparare. */-->
-                        <!--/*
-                          LA DISCIPLINA COME TESSERA: l'etichetta intera, con l'icona, il nome e la spunta - un segno
-                          nell'accento del testo, senza bollo (con volt nel chiaro un bollo pieno non si vede). La casella
-                          c'e' ancora, fuori dalla vista e non dall'accessibilita'; senza script funziona. Dal 28/11 tre
-                          colonne (fino ad allora una, T10-D23) e la carta sotto alla griglia, una per volta: il foglio
-                          di stile toglie il contenitore (`display: contents`) e manda le carte dopo le tessere.
-                        */-->
-                        <!--/* La foto della disciplina, piena (04/12, Luca: «metti le foto delle attività [...] in bianco e nero, come
-                             sfondi delle box, intero»): la chiave delle carte della Home, e la stessa immagine (app.css). */-->
-                        <label class="discipline-pick" th:with="photo=${T(app.myono.dto.PlannedSessionView).photoOf(sport)}"
-                               th:attr="data-photo=${photo}">
-                            <input type="checkbox" th:field="*{disciplines[__${i.index}__].selected}">
-                            <input type="hidden" th:field="*{disciplines[__${i.index}__].sport}">
-                            <th:block th:replace="~{fragments/icons :: icon('sport-' + ${row.messageSuffix})}"></th:block>
-                            <span class="discipline-pick-name" th:text="#{'sport.' + ${row.messageSuffix}}">Running</span>
-                            <span class="discipline-pick-tick" aria-hidden="true"><span th:replace="~{fragments/icons :: icon('check')}"></span></span>
-                        </label>
-
-                        <!--/* Le sedute a settimana non si chiedono qui (le chiede il piano), e i km solo a camminata e trekking:
-                             viaggiano nascosti, come gli obiettivi, cosi' un ingresso rifatto non cancella quelli scritti in
-                             «Obiettivi». Dopo un rifiuto tornano come sono arrivati (goalsTyped): vuoti, il salva dopo li
-                             cancellerebbe. */-->
-                        <input type="hidden" th:id="|disciplines${i.index}.weeklySessions|"
-                               th:name="|disciplines[${i.index}].weeklySessions|"
-                               th:value="${goalsTyped.containsKey(row.sport + '.weeklySessions')}
-                                         ? ${goalsTyped.get(row.sport + '.weeklySessions')} : ${row.weeklySessions}">
-                        <input type="hidden" th:unless="${row.kmAsked}" th:id="|disciplines${i.index}.weeklyKm|"
-                               th:name="|disciplines[${i.index}].weeklyKm|"
-                               th:value="${goalsTyped.containsKey(row.sport + '.weeklyKm')}
-                                         ? ${goalsTyped.get(row.sport + '.weeklyKm')} : ${row.weeklyKm}">
-                        <th:block th:each="field : ${ {'weeklySessions', 'weeklyKm', 'yearsTraining', 'paceOneKm'} }">
-                            <th:block th:if="${goalsErrors.get(row.sport + '.' + field) != null}"
-                                      th:with="sentence=#{${goalsErrors.get(row.sport + '.' + field)}},
-                                               sport=#{'sport.' + ${row.messageSuffix}}">
-                                <p class="field-error" data-arrive-here
-                                   th:text="#{onboarding.sports.error.of(${sport}, ${sentence})}">Running - write a number.</p>
-                            </th:block>
-                        </th:block>
-
-                        <!--/*
-                          IL LIVELLO DI OGNI DISCIPLINA, con le domande che le servono (31/10, Luca: «passo sul km e sui 5 per
-                          corsa, le informazioni più appropriate anche per gli altri sport ... il tempo per Hyrox ... livello
-                          principiante intermedio e avanzato per CrossFit ... tutti da quanti anni si praticano, km medi a
-                          settimana per camminata e trekking, trail running come per corsa»). Quale campo a quale disciplina lo
-                          dice DisciplineChoice (isPaceAsked e compagni), e il server tiene solo quello (DisciplineChoice.level).
-
-                          TUTTO FACOLTATIVO tranne un passo di corsa e trail, il km secco o i 5 km (26/11, Luca: «Chilometro secco
-                          obbligatorio»: tutti i passi dei piani escono da lui), e non per prudenza: un massimale o un tempo il giorno
-                          dell'iscrizione non lo sa nessuno a memoria, e un campo obbligatorio che non si sa compilare e' una procedura
-                          che si chiude. Il km secco lo rifiuta il server (OnboardingController.readTheNumbers), mai un required:
-                          la riga si nasconde quando la disciplina non e' spuntata.
-
-                          CAMPI DI TESTO, SENZA VINCOLI DEL BROWSER: la carta la nasconde il foglio di stile quando la tessera
-                          non e' spuntata, e un controllo nascosto che il browser vuole segnalare non lo puo' nemmeno mettere a
-                          fuoco (verifiche del taglio 10, regole 2.11). Illeggibile vuol dire «non l'ha detto», e lo decide il
-                          server.
-
-                          DUE PASSI E NON UNO per la corsa: un 3:40 sul chilometro secco e un 3:40 sui cinque sono due atleti
-                          diversi, e la distanza fra i due numeri dice se uno e' veloce o resistente.
-                        */-->
-                        <div class="discipline-body card">
-                        <div class="discipline-level">
-                            <p class="discipline-level-head"
-                               th:text="#{onboarding.sports.level(#{'sport.' + ${row.messageSuffix}})}">
-                                Your level — running
-                            </p>
-
-                            <!--/* Gli anni in quattro tessere, due righe da due (28/11, Davide, sul mock del ridisegno): ogni
-                                 tessera manda il numero in mezzo alla sua fascia (DisciplineChoice.YEARS_BANDS), e il server
-                                 lo legge come prima. Radio veri: senza script si sceglie lo stesso. */-->
-                            <fieldset class="discipline-target onboarding-years"
-                                      th:with="typedYears=${goalsTyped.get(row.sport + '.yearsTraining')},
-                                               band=${T(app.myono.dto.DisciplineChoice).yearsBand(typedYears != null ? typedYears : row.yearsTraining)},
-                                               bands=${T(app.myono.dto.DisciplineChoice).YEARS_BANDS}">
-                                <legend class="discipline-unit" th:text="#{field.yearsTraining}">Years training</legend>
-                                <label class="onboarding-year" th:each="value : ${bands}">
-                                    <input type="radio" th:name="${'disciplines[' + i.index + '].yearsTraining'}"
-                                           th:value="${value}" th:checked="${band == value}">
-                                    <span th:text="#{'onboarding.years.' + ${value}}">1-3</span>
-                                </label>
-                            </fieldset>
-
-                            <th:block th:if="${row.paceAsked}">
-                                <th:block th:with="oneKm=#{field.paceOneKm}, fiveKm=#{field.paceFiveKm}, example=#{field.pace.placeholder}">
-                                    <span th:replace="~{fragments/time-boxes :: boxes(${i.index}, ${row}, 'fiveKm', ${fiveKm}, ${example})}"></span>
-                                    <span th:replace="~{fragments/time-boxes :: boxes(${i.index}, ${row}, 'oneKm', ${oneKm}, ${example})}"></span>
-                                </th:block>
-                            </th:block>
-
-                            <span class="discipline-target" th:if="${row.kmAsked}"
-                                  th:with="typedKm=${goalsTyped.get(row.sport + '.weeklyKm')}">
-                                <input type="text" inputmode="decimal" autocomplete="off"
-                                       th:maxlength="${T(app.myono.dto.TextLimits).WEEKLY_KM}"
-                                       th:id="${'disciplines' + i.index + '.weeklyKm'}"
-                                       th:name="${'disciplines[' + i.index + '].weeklyKm'}"
-                                       th:value="${typedKm != null ? typedKm : T(app.myono.dto.DisciplineChoice).kmForInput(row.weeklyKm, #locale)}"
-                                       th:attr="aria-label=#{field.weeklyKmAverage}">
-                                <label class="discipline-unit" th:for="${'disciplines' + i.index + '.weeklyKm'}"
-                                       th:text="#{field.weeklyKmAverage}">Average km a week</label>
-                            </span>
-
-                            <th:block th:if="${row.swimPaceAsked}"
-                                      th:with="hundred=#{field.paceHundredM}, example=#{field.paceHundredM.placeholder}">
-                                <span th:replace="~{fragments/time-boxes :: boxes(${i.index}, ${row}, 'hundred', ${hundred}, ${example})}"></span>
-                            </th:block>
-
-                            <th:block th:if="${row.maximalsAsked}">
-                                <span class="discipline-target">
-                                    <input type="text" inputmode="decimal" th:maxlength="${T(app.myono.dto.TextLimits).DISCIPLINE_NUMBER}"
-                                           th:field="*{disciplines[__${i.index}__].bestSquatKg}"
-                                           th:attr="aria-label=#{field.bestSquat}">
-                                    <label class="discipline-unit" th:for="${'disciplines' + i.index + '.bestSquatKg'}"
-                                           th:text="#{field.bestSquat}">Best squat</label>
-                                </span>
-                                <span class="discipline-target">
-                                    <input type="text" inputmode="decimal" th:maxlength="${T(app.myono.dto.TextLimits).DISCIPLINE_NUMBER}"
-                                           th:field="*{disciplines[__${i.index}__].bestBenchKg}"
-                                           th:attr="aria-label=#{field.bestBench}">
-                                    <label class="discipline-unit" th:for="${'disciplines' + i.index + '.bestBenchKg'}"
-                                           th:text="#{field.bestBench}">Best bench</label>
-                                </span>
-                            </th:block>
-
-                            <th:block th:if="${row.hyroxTimesAsked}">
-<th:block th:with="full=#{field.hyroxFull}, half=#{field.hyroxHalf},
-                                                  fullExample=#{field.hyroxFull.placeholder}, halfExample=#{field.hyroxHalf.placeholder}">
-                                    <span th:replace="~{fragments/time-boxes :: boxes(${i.index}, ${row}, 'full', ${full}, ${fullExample})}"></span>
-                                    <span th:replace="~{fragments/time-boxes :: boxes(${i.index}, ${row}, 'half', ${half}, ${halfExample})}"></span>
-                                </th:block>
-                            </th:block>
-
-                            <span class="discipline-target" th:if="${row.skillAsked}">
-                                <select th:field="*{disciplines[__${i.index}__].skillLevel}"
-                                        th:attr="aria-label=#{field.skillLevel}">
-                                    <option value="" th:text="#{skill.unset}">I don't know</option>
-                                    <option th:each="skill : ${T(app.myono.model.SkillLevel).values()}"
-                                            th:value="${skill.name()}" th:text="#{'skill.' + ${skill.name()}}">Beginner</option>
-                                </select>
-                                <label class="discipline-unit" th:for="${'disciplines' + i.index + '.skillLevel'}"
-                                       th:text="#{field.skillLevel}">Level</label>
-                            </span>
-                        </div>
-                        </div>
-                    </li>
-                    </th:block>
-                </ul>
-                <p class="onboarding-recap muted" data-discipline-recap hidden aria-live="polite"></p>
-
-                <!--/*
-                  LA DISCIPLINA CHE L'APP NON HA (28/11, Davide: «un campo di testo però carino dentro un bottone con scritto la tua
-                  disciplina non è tra queste, inseriscila qua», e «il coach deve già registrare che fa quella disciplina»): una
-                  piega, così si apre anche senza script, aperta quando un nome c'è già. Il nome è la riga OTHER del modulo (V261),
-                  con i suoi anni; vuoto, la riga non si tiene. Al coach arriva fra le discipline, con il nome (CoachPrompt.trains).
-                */-->
-                <th:block th:each="row, i : *{disciplines}" th:if="${row.ownDiscipline}">
-                    <details class="onboarding-other" th:open="${row.sportName != null and !#strings.isEmpty(row.sportName)}">
-                        <summary class="onboarding-other-btn">
-                            <th:block th:replace="~{fragments/icons :: icon('sport-other')}"></th:block>
-                            <span th:text="#{onboarding.sports.other.button}">Your discipline is not here? Add it</span>
-                            <th:block th:replace="~{fragments/icons :: icon('chev-right')}"></th:block>
-                        </summary>
-                        <div class="onboarding-other-body card">
-                            <input type="hidden" th:field="*{disciplines[__${i.index}__].sport}">
-                            <input type="hidden" th:field="*{disciplines[__${i.index}__].selected}">
-                            <label class="discipline-unit" th:for="${'disciplines' + i.index + '.sportName'}"
-                                   th:text="#{onboarding.sports.other.label}">Which discipline</label>
-                            <input type="text" autocomplete="off"
-                                   th:maxlength="${T(app.myono.dto.TextLimits).OTHER_SPORT_NAME}"
-                                   th:field="*{disciplines[__${i.index}__].sportName}"
-                                   th:placeholder="#{onboarding.sports.other.placeholder}">
-                            <fieldset class="discipline-target onboarding-years"
-                                      th:with="typedYears=${goalsTyped.get(row.sport + '.yearsTraining')},
-                                               band=${T(app.myono.dto.DisciplineChoice).yearsBand(typedYears != null ? typedYears : row.yearsTraining)},
-                                               bands=${T(app.myono.dto.DisciplineChoice).YEARS_BANDS}">
-                                <legend class="discipline-unit" th:text="#{field.yearsTraining}">Years training</legend>
-                                <label class="onboarding-year" th:each="value : ${bands}">
-                                    <input type="radio" th:name="${'disciplines[' + i.index + '].yearsTraining'}"
-                                           th:value="${value}" th:checked="${band == value}">
-                                    <span th:text="#{'onboarding.years.' + ${value}}">1-3</span>
-                                </label>
-                            </fieldset>
-                        </div>
-                    </details>
-                </th:block>
+                <fieldset class="programme-kinds onboarding-level">
+                    <legend class="sr-only" th:text="#{onboarding.level.ask}">How long have you been training?</legend>
+                    <label class="programme-pill" th:each="band : ${levels}">
+                        <input type="radio" name="level" th:value="${band.name()}" th:checked="${band == level}" required>
+                        <span th:text="#{'onboarding.level.' + ${band.messageSuffix()}}">Just starting</span>
+                    </label>
+                </fieldset>
 
                 <th:block th:replace="~{fragments/more-below :: pill}"></th:block>
                 <button class="btn btn-primary btn-block onboarding-go" type="submit"
-                        th:text="#{onboarding.next}">Continue</button>
+                        th:text="#{onboarding.finish}">Enter</button>
             </form>
-            <!--/* Indietro, senza un modo di saltare: questa domanda regge quello che viene dopo. */-->
-            <div th:replace="~{fragments/onboarding-shell :: nav(${stepId}, false)}"></div>
+            <script th:src="@{/js/goals.js}" defer></script>
         </div>
     </div>
 </main>

@@ -3400,23 +3400,6 @@ window.myonoDito = (function () {
     });
   });
 
-  /* The same wait for one button of a form rather than for the form: «Analizza» of the goals reads with the model
-     and takes seconds, «Avanti» beside it does not, and the whole form saying «sto leggendo» on «Avanti» would be
-     false (taglio 10, critica della pagina E11). Only the wait: the form's data-send-once keeps the second tap. */
-  document.addEventListener('submit', function (event) {
-    var button = event.submitter;
-    if (!button || !button.hasAttribute || !button.hasAttribute('data-waiting')) {
-      return;
-    }
-    if (window.myonoRefuses(event.target, button)) {
-      return;
-    }
-    var waiting = document.getElementById(button.getAttribute('data-waiting'));
-    if (waiting) {
-      waiting.hidden = false;
-    }
-  });
-
   /* -------------------------------------------------------------------------
    * A form that is sent once.
    *
@@ -3450,12 +3433,6 @@ window.myonoDito = (function () {
     }
     document.querySelectorAll('form[data-send-once]').forEach(function (form) {
       delete form.dataset.sent;
-    });
-    document.querySelectorAll('button[data-waiting]').forEach(function (button) {
-      var waiting = document.getElementById(button.getAttribute('data-waiting'));
-      if (waiting) {
-        waiting.hidden = true;
-      }
     });
     document.querySelectorAll('form[data-waiting]').forEach(function (form) {
       var waiting = document.getElementById(form.getAttribute('data-waiting'));
@@ -6726,56 +6703,6 @@ window.myonoDito = (function () {
 })();
 
 /* --------------------------------------------------------------------------
- * The count on a goal area follows what is ticked inside it.
- *
- * The four areas on the guided setup's goals screen open and close in CSS
- * alone, so the question is four rows instead of eighteen checkboxes. That
- * leaves one thing CSS cannot do: an area that is closed again with two goals
- * ticked in it would look exactly like an empty one, and the athlete would
- * submit answers they can no longer see.
- *
- * The first version cleared the ticks instead. That was worse - it destroyed an
- * answer with one tap on a control whose whole job is to hide and show - so the
- * ticks stay and the row says how many there are.
- *
- * The server renders the same figure on load, so with scripting off the count is
- * right until the athlete changes something, and the ticks are never lost either
- * way.
- * ------------------------------------------------------------------------ */
-(function () {
-  function recount(group) {
-    var label = group.querySelector('.goal-group-count');
-    if (!label) {
-      return;
-    }
-    var chosen = group.querySelectorAll('.goal-pick input[type="checkbox"]:checked').length;
-    if (chosen === 0) {
-      label.hidden = true;
-      return;
-    }
-    // The wording comes from the server, once, in the athlete's language: one string for a single
-    // goal and one with a placeholder for the rest. Writing "3 scelti" here would mean a second
-    // translation living in JavaScript.
-    var many = label.getAttribute('data-many') || '{0}';
-    label.textContent = chosen === 1
-      ? (label.getAttribute('data-one') || '1')
-      : many.replace('{0}', String(chosen));
-    label.hidden = false;
-  }
-
-  document.addEventListener('change', function (event) {
-    var field = event.target;
-    if (!field || !field.closest) {
-      return;
-    }
-    var group = field.closest('.goal-group');
-    if (group && field.matches('.goal-pick input[type="checkbox"]')) {
-      recount(group);
-    }
-  });
-})();
-
-/* --------------------------------------------------------------------------
  * The bottom bar stays on the bottom of the screen, not on the bottom of the page.
  *
  * Reported from production: "quando scrollo in basso la barra rimane bloccata a
@@ -7563,7 +7490,7 @@ window.myonoDito = (function () {
   'use strict';
 
   var CON_DISCIPLINA = ['RACE', 'TEST', 'RETURN'];
-  var CON_ORARIO = ['RACE', 'TEST'];
+  var WITH_A_COURSE = ['RACE', 'TEST'];
 
   function tipoDi(modulo) {
     var scelto = modulo.querySelector('input[data-event-kind]:checked');
@@ -7595,8 +7522,8 @@ window.myonoDito = (function () {
         if (campo.dataset.missingMessage) tile.dataset.missingMessage = campo.dataset.missingMessage;
       });
     }
-    var orario = modulo.querySelector('[data-event-timing]');
-    if (orario) orario.hidden = CON_ORARIO.indexOf(tipo) < 0;
+    var course = modulo.querySelector('[data-event-course]');
+    if (course) course.hidden = WITH_A_COURSE.indexOf(tipo) < 0;
   }
 
   function prepara() {
@@ -8176,7 +8103,7 @@ window.myonoDito = (function () {
     reindex(form);
   }
 
-  function addExercise(form) {
+  function addExercise(form, quiet) {
     var exercises = exerciseRows(form);
     var max = parseInt(form.getAttribute('data-plan-create-max-exercises') || '30', 10);
     if (exercises.length >= max) return null;
@@ -8192,9 +8119,25 @@ window.myonoDito = (function () {
     updateControls(form);
 
     var input = row.querySelector('.plan-create-exercise-name input');
-    if (input) input.focus();
+    if (input && !quiet) input.focus();
     return row;
   }
+
+  /* The rows of a card left halfway (28/12, steps.js): as many exercises and sets as it had, before their values are given. */
+  document.addEventListener('steps:rows', function (event) {
+    var form = event.target;
+    var wanted = event.detail.exercises;
+    if (!form.matches('[data-plan-create-wizard]') || !wanted.length
+        || !form.querySelector('[data-plan-create-exercise-list]')) return;
+    while (exerciseRows(form).length < wanted.length && addExercise(form, true)) { /* one more */ }
+    exerciseRows(form).forEach(function (exercise, n) {
+      if (n >= wanted.length) { exercise.remove(); return; }
+      while (setRows(exercise).length < wanted[n] && laySet(form, exercise)) { /* one more */ }
+      setRows(exercise).slice(Math.max(1, wanted[n])).forEach(function (set) { set.remove(); });
+      exercise.open = wanted.length === 1;
+    });
+    updateControls(form);
+  });
 
   /* Le carte delle scelte fatte nel catalogo con i filtri (25/11, catalogo.js): una per esercizio, con il nome e l'id
      scritti come una scelta del menu a tendina, cosi' il riassunto e la miniatura seguono. Fino al tetto delle carte. */
@@ -8235,21 +8178,23 @@ window.myonoDito = (function () {
     }
   }
 
-  function addSet(form, button) {
-    var exercise = button.closest('[data-plan-create-exercise-row]');
-    if (!exercise) return;
+  /* An empty set at the end of the exercise, or null when it has as many as it can. */
+  function laySet(form, exercise) {
     var sets = setRows(exercise);
     var max = parseInt(form.getAttribute('data-plan-create-max-sets') || '12', 10);
-    if (sets.length >= max) return;
-
     var template = form.querySelector('[data-plan-create-set-template]');
     var list = exercise.querySelector('[data-plan-create-set-list]');
-    if (!template || !list || !template.content.firstElementChild) return;
-
+    if (sets.length >= max || !template || !list || !template.content.firstElementChild) return null;
     var row = template.content.firstElementChild.cloneNode(true);
     list.appendChild(row);
-    updateControls(form);
+    return row;
+  }
 
+  function addSet(form, button) {
+    var exercise = button.closest('[data-plan-create-exercise-row]');
+    var row = exercise && laySet(form, exercise);
+    if (!row) return;
+    updateControls(form);
     var input = row.querySelector('input');
     if (input) input.focus();
   }
@@ -8347,8 +8292,7 @@ window.myonoDito = (function () {
   }
 
   function validStep(form) {
-    var step = parseInt(form.dataset.step || '1', 10);
-    var active = stepsOf(form)[step - 1];
+    var active = stepsOf(form)[stepOf(form) - 1];
     var invalid = active && active.querySelector(':invalid');
     if (!invalid) return true;
 
@@ -8402,6 +8346,110 @@ window.myonoDito = (function () {
     var catalog = form.querySelector('[data-plan-create-catalog]');
     if (catalog) catalog.hidden = way !== 'catalog';
   }
+
+  function stepOf(form) { return parseInt(form.dataset.step || '1', 10); }
+
+  /*
+   * THE STEPS ARE ENTRIES OF THE HISTORY AND THE ANSWERS ARE KEPT (28/12, steps.js). Until then every «back» that was not the
+   * arrow - the page's link, the phone's gesture, its button - left the creation from any step and kept nothing, and the
+   * testers started again from the first question. Not a saved card being changed (data-draft): it has no steps.
+   */
+  function stepOn(form, wanted) {
+    go(form, wanted, true);
+    window.myonoSteps.forward(stepOf(form));
+    window.myonoSteps.keep(form, stepOf(form));
+  }
+
+  /* A card Myono has written is a page of its own after its questions (scritta): only its step is there. */
+  function firstStep(form) { return new URLSearchParams(window.location.search).has('scritta') ? lastStep(form) : 1; }
+
+  /* The step before, or false on the first one: there «Indietro» leaves the page. */
+  function stepBack(form) {
+    if (stepOf(form) <= firstStep(form)) return false;
+    if (!window.myonoSteps.back(1)) {
+      go(form, stepOf(form) - 1, true);
+      window.myonoSteps.stay(stepOf(form));
+      window.myonoSteps.keep(form, stepOf(form));
+    }
+    return true;
+  }
+
+  /*
+   * Where the creation opens: where it was left, with its answers; on the step the server asks for when it wrote the form
+   * itself (a photo read, a template, a refusal); on the way the address asks for («Fotografa una scheda»), whatever was being
+   * written. Once every script of the page has run, so that each follows the answers. The cards of Myono are not answers: from
+   * the last question they are asked again, if the session still has them.
+   */
+  function openWhereItWas(form) {
+    if (form.hasAttribute('data-draft')) return;
+    var own = parseInt(form.getAttribute('data-plan-create-start') || '', 10) || 0;
+    var asked = window.myonoSteps.at() === null && new URLSearchParams(window.location.search).has('strada')
+        ? chosenWay(form) : null;
+    var step = window.myonoSteps.open(form, own);
+    if (asked && asked !== chosenWay(form)) {
+      form.querySelector('[data-plan-create-how][value="' + asked + '"]').checked = true;
+      step = 1;
+    }
+    updateControls(form);
+    showTheWay(form);
+    step = Math.max(firstStep(form), Math.min(step, lastStep(form)));
+    var cards = !own && chosenWay(form) === 'coach' && step === lastStep(form);
+    if (cards) step--;
+    go(form, step, false);
+    if (!cards || window.myonoSteps.at() === null) {
+      var walked = [];
+      for (var n = firstStep(form); n <= step; n++) walked.push(n);
+      window.myonoSteps.lay(walked);
+    }
+    if (cards) askTheCards(form);
+    else window.myonoSteps.keep(form, step);
+    ['input', 'change'].forEach(function (type) {
+      form.addEventListener(type, function () { window.myonoSteps.keep(form, stepOf(form)); });
+    });
+    // «Indietro» of the page, and the iPhone's edge that taps it (indietro.js): the step before.
+    var leave = document.querySelector('a.back-link');
+    if (leave) leave.addEventListener('click', function (event) { if (stepBack(form)) event.preventDefault(); });
+  }
+
+  function askTheCards(form) {
+    form.dataset.planCreateAsked = '1';
+    window.htmx.ajax('GET', '/plans/new/proposal', { target: '#plan-create-steps', swap: 'outerHTML' }).then(function () {
+      if (!form.dataset.planCreateAsked) return;
+      // The session has none any more: the last question, with its answers.
+      delete form.dataset.planCreateAsked;
+      if (window.myonoSteps.at() !== stepOf(form)) window.myonoSteps.back(1);
+    });
+  }
+
+  /* One card of the proposal open in the editor: «Indietro» goes back to the cards, with the command the page has for it. */
+  function toTheCards(form) { return form.querySelector('[data-plan-create-to-cards]'); }
+
+  /*
+   * The cards have arrived: an entry after the last question, and one more for a card open in the editor, which goes away with
+   * it. Asked again by a page reopened, they get back what had been changed in them.
+   */
+  function theCardsAreHere(form) {
+    var here = stepOf(form) + (toTheCards(form) ? 1 : 0);
+    var at = window.myonoSteps.at();
+    if (form.dataset.planCreateAsked) {
+      delete form.dataset.planCreateAsked;
+      window.myonoSteps.again(form);
+      updateControls(form);
+    }
+    if (at > here) window.myonoSteps.back(1);
+    else if (at !== here) window.myonoSteps.forward(here);
+    window.myonoSteps.keep(form, stepOf(form));
+  }
+
+  window.addEventListener('popstate', function () {
+    var form = document.querySelector('[data-plan-create-wizard]:not([data-draft])');
+    var step = window.myonoSteps.at();
+    if (!form || step === null) return;
+    var cards = toTheCards(form);
+    if (cards && step === lastStep(form)) { cards.click(); return; }
+    go(form, step, true);
+    window.myonoSteps.keep(form, stepOf(form));
+  });
 
   function prepare(form) {
     if (!form || form.dataset.planCreateReady) return;
@@ -8457,6 +8505,7 @@ window.myonoDito = (function () {
 
     updateControls(form);
     go(form, lastStep(form), true);
+    if (!form.hasAttribute('data-draft')) theCardsAreHere(form);
   });
 
   document.addEventListener('input', function (event) {
@@ -8530,12 +8579,12 @@ window.myonoDito = (function () {
     if (!next && !back) return;
     event.preventDefault();
 
-    var step = parseInt(form.dataset.step || '1', 10);
     if (next) {
-      if (!validStep(form)) return;
-      go(form, step + 1, true);
-    } else {
-      go(form, step - 1, true);
+      if (validStep(form)) stepOn(form, stepOf(form) + 1);
+    } else if (!stepBack(form)) {
+      // A card Myono has written is the page after its questions: the step before is there.
+      var leave = document.querySelector('a.back-link');
+      if (leave) leave.click();
     }
   });
 
@@ -8547,6 +8596,9 @@ window.myonoDito = (function () {
   }, true);
 
   document.addEventListener('DOMContentLoaded', prepareAll);
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('[data-plan-create-wizard]').forEach(openWhereItWas);
+  });
   document.body.addEventListener('htmx:afterSwap', prepareAll);
   prepareAll();
 })();
@@ -8599,6 +8651,33 @@ window.myonoDito = (function () {
       return cells;
     });
   }
+
+  /* One more set of a block, a copy of its last one. */
+  function laySet(grid) {
+    var all = setRows(grid);
+    all[all.length - 1].map(function (cell) { return cell.cloneNode(true); }).forEach(function (copy) {
+      grid.appendChild(copy);
+    });
+  }
+
+  /* The blocks of a card left halfway (28/12, steps.js): as many blocks and sets as it had, before their values are given. */
+  document.addEventListener('steps:rows', function (event) {
+    var list = event.target.querySelector('[data-plan-create-block-list]');
+    var stamp = event.target.querySelector('[data-plan-create-block-template]');
+    var wanted = event.detail.blocks;
+    if (!list || !stamp || !wanted.length) return;
+    while (rows(list).length < wanted.length) list.appendChild(stamp.content.firstElementChild.cloneNode(true));
+    rows(list).forEach(function (row, n) {
+      if (n >= wanted.length) { row.remove(); return; }
+      var grid = row.querySelector('[data-block-set-list]');
+      while (setRows(grid).length < wanted[n]) laySet(grid);
+      setRows(grid).slice(Math.max(1, wanted[n])).forEach(function (cells) {
+        cells.forEach(function (cell) { cell.remove(); });
+      });
+      row.open = wanted.length === 1;
+    });
+    renumber(list);
+  });
 
   function renumberSets(grid, base) {
     var all = setRows(grid);
@@ -9001,10 +9080,7 @@ window.myonoDito = (function () {
       } else {
         var most = parseInt(addSet.getAttribute('data-most') || '50', 10);
         if (all.length >= most) return;
-        var last = all[all.length - 1];
-        last.map(function (cell) { return cell.cloneNode(true); }).forEach(function (copy) {
-          grid.appendChild(copy);
-        });
+        laySet(grid);
       }
       var row = grid.closest('[data-plan-create-block-row]');
       var list = row && row.parentElement;
@@ -13887,6 +13963,8 @@ document.addEventListener('toggle', function (event) {
       write(TRIES_KEY, null);
       return;
     }
+    // The setup and the plan's questions: the phone's dialog waits for the page after them (28/12).
+    if (!force && document.querySelector('[data-quiet]')) return;
     if (registering || (!force && read(DONE_KEY) === today())) return;
     registering = true;
     var settled = false;
@@ -14003,184 +14081,43 @@ document.addEventListener('toggle', function (event) {
 })();
 
 /*
- * Le tessere di «Cosa alleni» nell'ingresso (28/11, Davide, sul mock del ridisegno): una carta aperta alla volta. Toccata
- * una tessera spenta si sceglie e si apre la sua carta, quella di prima si chiude con un'uscita breve; ritoccata una scelta
- * si riapre con i suoi campi com'erano (non sono mai usciti dalla pagina: partono tutti con «Avanti»); si toglie solo dalla
- * spunta in alto a destra, e allora non si apre un'altra carta: compare il riepilogo di quelle scelte, con quella tolta,
- * così chi l'ha tolta per sbaglio lo vede. La carta si apre e si chiude con `hidden`, così il modulo che fa vedere quello che
- * si apre la porta sullo schermo. Senza script la pagina mostra le carte di tutte le scelte, com'era.
- */
-(function () {
-  'use strict';
-
-  // Il ripiego se `animationend` non arriva (una scheda in sottofondo): la durata vera è --motion-tap, nel foglio.
-  var LEAVE_LATEST_MS = 400;
-
-  function setUp(list) {
-    if (list.dataset.tilesReady) return;
-    list.dataset.tilesReady = 'true';
-    var recap = list.parentElement.querySelector('[data-discipline-recap]');
-    var rows = Array.prototype.slice.call(list.querySelectorAll('.discipline'));
-    var open = null;
-
-    function box(row) { return row.querySelector('.discipline-pick input[type="checkbox"]'); }
-    function body(row) { return row.querySelector('.discipline-body'); }
-    function name(row) { return (row.querySelector('.discipline-pick-name') || {}).textContent || ''; }
-
-    // Una carta che esce si nasconde alla fine della sua animazione, ma solo se nel frattempo non è tornata la carta
-    // aperta: A, B e di nuovo A in un attimo lasciava la carta di A nascosta con la tessera aperta (la revisione del 28/11).
-    function close(row, then) {
-      var card = body(row);
-      if (!card || card.hidden) { if (then) then(); return; }
-      var quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (quiet) { card.hidden = true; if (then) then(); return; }
-      var done = false;
-      function finish() {
-        if (done) return;
-        done = true;
-        card.removeEventListener('animationend', finish);
-        card.classList.remove('is-leaving');
-        if (open !== row) card.hidden = true;
-        if (then) then();
-      }
-      card.classList.add('is-leaving');
-      card.addEventListener('animationend', finish);
-      window.setTimeout(finish, LEAVE_LATEST_MS);
-    }
-
-    function show(row) {
-      if (recap) recap.hidden = true;
-      if (open === row) return;
-      var before = open;
-      open = row;
-      var card = body(row);
-      if (card) card.classList.remove('is-leaving');
-      close(before && before !== row ? before : row, function () {
-        if (open !== row) return;
-        if (card) card.hidden = false;
-      });
-    }
-
-    function removed(row) {
-      if (open === row) open = null;
-      close(row);
-      if (!recap) return;
-      var chosen = rows.filter(function (one) { return box(one).checked; }).map(name);
-      var own = list.parentElement.querySelector('.onboarding-other input[type="text"]');
-      if (own && own.value.trim()) chosen.push(own.value.trim());
-      var sentence = chosen.length
-          ? list.dataset.recapChosen.replace('%LIST%', chosen.join(', '))
-          : list.dataset.recapNone;
-      recap.textContent = sentence + ' ' + list.dataset.recapRemoved.replace('%NAME%', name(row));
-      recap.hidden = false;
-    }
-
-    rows.forEach(function (row) {
-      var card = body(row);
-      if (card) card.hidden = true;
-    });
-    // Tornata da un rifiuto, la pagina apre la carta che lo dice.
-    var refused = rows.filter(function (row) { return row.querySelector('.field-error'); })[0];
-    if (refused) show(refused);
-
-    list.addEventListener('click', function (event) {
-      var pick = event.target.closest('.discipline-pick');
-      if (!pick) return;
-      var row = pick.closest('.discipline');
-      var tick = box(row);
-      // Il clic che arriva sulla casella (la tastiera, uno screen reader) lo segue il change qui sotto.
-      if (event.target === tick) return;
-      event.preventDefault();
-      if (tick.checked && event.target.closest('.discipline-pick-tick')) {
-        tick.checked = false;
-        removed(row);
-        return;
-      }
-      tick.checked = true;
-      show(row);
-    });
-    list.addEventListener('change', function (event) {
-      var row = event.target.closest('.discipline');
-      if (!row || event.target !== box(row)) return;
-      if (event.target.checked) show(row);
-      else removed(row);
-    });
-  }
-
-  function onPage() {
-    var list = document.querySelector('[data-discipline-tiles]');
-    if (list) setUp(list);
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onPage);
-  else onPage();
-})();
-
-/*
- * I cursori dell'ingresso (28/11, il ridisegno): peso, altezza e peso target portano `data-dial="min,max,passo,partenza"`, e
- * qui prendono − e + accanto al numero e un cursore sotto. Il campo di testo resta quello che parte con il modulo: i bottoni
- * e il cursore lo scrivono, con la virgola della lingua della pagina, e un numero scritto a mano sposta il cursore. Il cursore
- * non ha un nome, quindi non parte. Senza script resta il campo di prima.
+ * «Peso» and «Altezza» of the setup (28/12): a − and a + at the sides of the number, `data-dial="min,max,step"`. The text field
+ * is the one the form sends: the buttons write it with the comma of the page's language, and a number can still be typed. On an
+ * empty field the first tap writes the number it shows in grey; held down, a button keeps going. Without the script the field is
+ * there on its own.
  */
 (function () {
   'use strict';
 
   function setUp(dial) {
-    if (dial.classList.contains('is-dial')) return;
-    var field = dial.querySelector('input[type="text"]');
-    var spec = (dial.dataset.dial || '').split(',').map(Number);
-    if (!field || spec.length < 3 || spec.some(isNaN)) return;
-    var min = spec[0], max = spec[1], step = spec[2], start = spec.length > 3 ? spec[3] : (min + max) / 2;
+    var field = dial.querySelector('input');
+    var spec = dial.dataset.dial.split(',').map(Number);
     var comma = (0.5).toLocaleString(document.documentElement.lang || undefined).charAt(1) === ',';
-    var decimals = String(step).indexOf('.') < 0 ? 0 : String(step).split('.')[1].length;
 
-    function read() {
-      var value = parseFloat(String(field.value).replace(',', '.'));
-      return isNaN(value) ? null : value;
-    }
-    function write(value) {
-      var kept = Math.min(max, Math.max(min, Math.round(value / step) * step));
-      var text = kept.toFixed(decimals);
-      if (decimals && /\.0+$/.test(text)) text = String(Math.round(kept));
-      field.value = comma ? text.replace('.', ',') : text;
-      range.value = String(kept);
+    function move(by) {
+      var now = parseFloat(field.value.replace(',', '.'));
+      var next = String(isNaN(now) ? Number(field.placeholder) : Math.min(spec[1], Math.max(spec[0], now + by)));
+      field.value = comma ? next.replace('.', ',') : next;
       field.dispatchEvent(new Event('input', { bubbles: true }));
     }
-    function button(sign, label) {
+
+    function button(sign, by) {
       var press = document.createElement('button');
+      var timer = 0, held = false;
+      function again() { held = true; move(by); timer = setTimeout(again, 80); }
+      function letGo() { clearTimeout(timer); }
       press.type = 'button';
       press.className = 'onboarding-dial-step';
       press.textContent = sign;
-      press.setAttribute('aria-label', label);
-      press.addEventListener('click', function () {
-        var now = read();
-        // Sul campo vuoto il primo tocco scrive il numero che il cursore mostra, non quello accanto.
-        write(now === null ? start : now + (sign === '+' ? step : -step));
-      });
+      press.setAttribute('aria-label', (field.labels[0] ? field.labels[0].textContent + ' ' : '') + sign + Math.abs(by));
+      press.addEventListener('pointerdown', function () { held = false; timer = setTimeout(again, 400); });
+      ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (name) { press.addEventListener(name, letGo); });
+      press.addEventListener('click', function () { if (!held) move(by); held = false; });
       return press;
     }
 
-    var steps = document.createElement('span');
-    steps.className = 'onboarding-dial-steps';
-    steps.appendChild(button('−', '−' + String(step)));
-    steps.appendChild(button('+', '+' + String(step)));
-    var range = document.createElement('input');
-    range.type = 'range';
-    range.className = 'onboarding-dial-range';
-    range.min = String(min);
-    range.max = String(max);
-    range.step = String(step);
-    range.value = String(read() === null ? start : read());
-    range.setAttribute('aria-label', field.getAttribute('aria-label') || '');
-    range.addEventListener('input', function () { write(parseFloat(range.value)); });
-    field.addEventListener('input', function (event) {
-      if (event.target !== field || !event.isTrusted) return;
-      var now = read();
-      if (now !== null) range.value = String(Math.min(max, Math.max(min, now)));
-    });
-    dial.appendChild(steps);
-    dial.appendChild(range);
-    dial.classList.add('is-dial');
+    dial.prepend(button('−', -spec[2]));
+    dial.append(button('+', spec[2]));
   }
 
   function onPage() {
@@ -14189,20 +14126,6 @@ document.addEventListener('toggle', function (event) {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', onPage);
   else onPage();
-})();
-
-/*
- * Il permesso del telefono dopo «Accendi tutti» (29/11), nel passo «Sincronizza» dell'ingresso: il consenso di Myono è
- * dato, e il permesso di Salute lo chiede il telefono, con il suo foglio. Solo dentro all'app con il ponte, e una volta per
- * pagina: la frase sopra le righe dice che cosa sta succedendo. Un «no» del telefono è una risposta, non un guasto.
- */
-(function () {
-  'use strict';
-  var note = document.querySelector('[data-ask-phone-permission]');
-  var plugins = window.Capacitor && window.Capacitor.Plugins;
-  var health = plugins && plugins.MyonoHealth;
-  if (!note || !health || typeof health.requestWorkoutAccess !== 'function') return;
-  health.requestWorkoutAccess().catch(function () { /* il telefono ha risposto no, o non sa chiedere: si va avanti */ });
 })();
 
 /* ---------------------------------------------------------------------------

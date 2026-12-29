@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { browserTab } from './browser-tab.mjs';
 const require = createRequire(import.meta.url);
 const indietro = require('../../src/main/resources/static/js/indietro.js');
 
@@ -110,8 +111,24 @@ test('a link that knows its way back takes the place of the page below, and the 
   assert.equal(indietro.precedente(dopo, '/piani/nuovo?riprendi='), '/piani', 'and back from the form goes to the plans');
 });
 
-test('with nothing below, the link is followed and the pile is left as it is', () => {
-  assert.deepEqual(indietro.tornaA(['/piani/proposta'], '/piani/proposta', '/piani/nuovo?riprendi='), ['/piani/proposta']);
+test('a page never opened takes the place of the one in view only, and the arrow comes back to where it was opened from', () => {
+  // «Che giorni puoi?» opened from the calendar with its race: the arrow went round between two questions, for ever.
+  let pila = ['/dashboard', '/programma', '/piani/nuovo/giorni'];
+  pila = indietro.arriva(indietro.tornaA(pila, '/piani/nuovo/giorni', '/piani/nuovo/gara'), '/piani/nuovo/gara');
+  assert.deepEqual(pila, ['/dashboard', '/programma', '/piani/nuovo/gara']);
+  pila = indietro.arriva(indietro.tornaA(pila, '/piani/nuovo/gara', '/piani/nuovo'), '/piani/nuovo');
+  assert.deepEqual(pila, ['/dashboard', '/programma', '/piani/nuovo']);
+  assert.equal(indietro.precedente(pila, '/piani/nuovo'), '/programma');
+
+  assert.deepEqual(indietro.tornaA(['/piani/proposta'], '/piani/proposta', '/piani/nuovo?riprendi='), ['/piani/nuovo?riprendi='],
+    'with nothing below too');
+  assert.deepEqual(indietro.tornaA(['/chat'], '/piani/proposta', '/piani/nuovo'), ['/chat'], 'a stack that does not know this page stays');
+});
+
+test('a link back to a page further down goes down to it: the ones in between were after it', () => {
+  // «Va bene, si parte» refused brings to the race: its arrow is «Perché ti alleni?», not the days it was sent from.
+  const pila = ['/piani', '/piani/nuovo', '/piani/nuovo/gara', '/piani/nuovo/giorni', '/piani/proposta', '/piani/nuovo/gara'];
+  assert.deepEqual(indietro.tornaA(pila, '/piani/nuovo/gara', '/piani/nuovo'), ['/piani', '/piani/nuovo']);
 });
 
 test('a page that changes its address in place takes the top of the stack with it', () => {
@@ -127,5 +144,95 @@ test('the way back is always an address of this site', () => {
   for (const [address, kept] of [['//example.org/x', '/example.org/x'], ['///example.org/x', '/example.org/x'],
     ['/\\example.org/x', '/example.org/x'], ['/', '/'], ['/chat?da=//x', '/chat?da=//x']]) {
     assert.equal(indietro.chiave('https://myono.test' + address), kept);
+  }
+});
+
+test('back goes through the browser history down to the page to go to, over the entries of the page in view only', () => {
+  const entries = [{ key: 'a' }, { key: 'b' }, { key: 'c' }];
+  const names = { a: '/piani', b: '/piani/nuovo' };
+  assert.equal(indietro.entriesDown(entries, 2, names, '/piani/nuovo'), 1);
+  assert.equal(indietro.entriesDown(entries, 1, names, '/piani'), 1);
+  assert.equal(indietro.entriesDown(entries, 0, names, '/piani'), 0, 'nothing below');
+  assert.equal(indietro.entriesDown([{ key: 'z' }, { key: 'c' }], 1, names, '/piani'), 0, 'an entry nobody named: a step inside a page');
+  assert.equal(indietro.entriesDown(entries, 2, names, '/piani'), 0, 'another page is in between: the athlete was there after it');
+  // «Cambia qualcosa» comes back to the proposal: two entries of the same page.
+  const changed = [{ key: 'a' }, { key: 'b' }, { key: 'c' }, { key: 'd' }];
+  const twice = { a: '/piani', b: '/piani/nuovo/giorni', c: '/piani/proposta', d: '/piani/proposta' };
+  assert.equal(indietro.entriesDown(changed, 3, twice, '/piani/nuovo/giorni'), 2);
+});
+
+test('the names follow the history: this page is written, the entries that are gone are dropped', () => {
+  assert.deepEqual(indietro.named([{ key: 'a' }, { key: 'c' }], 1, { a: '/piani', b: '/piani/nuovo' }, '/chat'), { a: '/piani', c: '/chat' });
+});
+
+/*
+ * The whole file on its pages (29/12): the functions above were right while the arrow brought up again, with Android's «back»,
+ * the page just left, and the edge of the iPhone led from the first screen of the setup to the sign-in.
+ */
+const ARROW = '.arrow';
+const arrow = (inside) => `<body><div class="edge-back"></div><main class="app-shell">${inside}</main></body>`;
+/** An inner page, whose link is a fixed parent; the first question of a path, opened from anywhere; a question after another. */
+const inner = arrow('<a class="back-link arrow" href="/analisi">Indietro</a>');
+const first = arrow('<a class="arrow" data-back href="/piani">Indietro</a>');
+const after = (before) => arrow(`<a class="arrow" data-back data-back-exact="true" href="${before}">Indietro</a>`);
+const PAGES = { '/dashboard': arrow(''), '/programma': arrow(''), '/piani': arrow(''), '/login': arrow(''), '/analisi': inner,
+  '/analisi/referto/r1': inner, '/analisi/ferritin': inner, '/piani/nuovo': first, '/piani/nuovo/giorni': after('/piani/nuovo'),
+  '/welcome/body': arrow('<div class="onboarding" data-back-ends="true"></div>'), '/welcome/sports': after('/welcome/body') };
+
+function walked(pages, options) {
+  const tab = browserTab(PAGES, ['indietro.js'], options);
+  pages.forEach((page) => tab.visit(page));
+  return tab;
+}
+
+test('after the arrow the phone goes on back, and does not bring up again the page just left', () => {
+  for (const [pages, before, andBefore] of [
+    [['/dashboard', '/analisi/referto/r1', '/analisi/ferritin'], '/analisi/referto/r1', '/dashboard'],
+    [['/piani', '/piani/nuovo', '/piani/nuovo/giorni'], '/piani/nuovo', '/piani']]) {
+    const tab = walked(pages);
+    tab.click(ARROW);
+    assert.equal(tab.path, before);
+    tab.back();
+    assert.equal(tab.path, andBefore);
+  }
+});
+
+test('the arrow of a question is the question before, and that one leads to where the path was opened from', () => {
+  const tab = walked(['/programma', '/piani/nuovo/giorni']);
+  tab.click(ARROW);
+  assert.equal(tab.path, '/piani/nuovo', 'never opened: as the link says, not the page below');
+  tab.click(ARROW);
+  assert.equal(tab.path, '/programma', 'and not round between the two questions');
+});
+
+test('the arrow goes back where the browser does not tell its history, from a page it had in memory, and from a bookmark', () => {
+  const exams = ['/dashboard', '/analisi/referto/r1', '/analisi/ferritin'];
+  const untold = walked(exams, { tellsHistory: false });
+  untold.click(ARROW);
+  assert.equal(untold.path, '/analisi/referto/r1');
+
+  const remembered = walked(exams);
+  remembered.back({ inMemory: true });
+  remembered.click(ARROW);
+  assert.equal(remembered.path, '/dashboard');
+
+  const bookmark = walked(['/analisi/ferritin']);
+  bookmark.click(ARROW);
+  assert.equal(bookmark.path, '/analisi', 'nothing before: its own link');
+});
+
+test('from the edge the iPhone goes where the arrow goes, and nowhere from the first screen of the setup', () => {
+  const phone = (platform) => ({ capacitor: { isNativePlatform: () => true, getPlatform: () => platform } });
+  for (const [what, pages, platform, reach, lands] of [
+    ['the arrow of the page', ['/programma', '/piani/nuovo/giorni'], 'ios', 140, '/piani/nuovo'],
+    ['without an arrow, the page before', ['/dashboard', '/programma'], 'ios', 140, '/dashboard'],
+    ['the first screen of the setup, not the sign-in', ['/login', '/welcome/body'], 'ios', 140, '/welcome/body'],
+    ['let go too early', ['/dashboard', '/programma'], 'ios', 60, '/programma'],
+    ['Android has its own', ['/dashboard', '/programma'], 'android', 140, '/programma']]) {
+    const tab = walked(pages, phone(platform));
+    tab.fire('main', 'touchstart', { touches: [{ clientX: 6, clientY: 300 }] });
+    tab.fire('main', 'touchmove', { touches: [{ clientX: reach, clientY: 304 }] });
+    tab.fire('main', 'touchend', { changedTouches: [{ clientX: reach, clientY: 304 }] });
+    assert.equal(tab.path, lands, what);
   }
 });

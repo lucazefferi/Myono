@@ -99,8 +99,8 @@ class TheStrengthTestHasItsCardTest {
         PlannedSession otherGym = new PlannedSession(ATHLETE);
         otherGym.describe(SportType.STRENGTH, monday.plusDays(4), null, null, (short) 60, null, "Forza");
         List<PlanTests.Test> tests = List.of(
-                new PlanTests.Test(monday, SportType.STRENGTH, PlanWriter.Workout.GYM_TEST, List.of(60), "Test", 60),
-                new PlanTests.Test(monday.plusDays(2), SportType.RUNNING, PlanWriter.Workout.RUN_TEST, List.of(5), "Test", 45));
+                new PlanTests.Test(monday, SportType.STRENGTH, PlanWriter.Workout.GYM_TEST, List.of(60), "Test"),
+                new PlanTests.Test(monday.plusDays(2), SportType.RUNNING, PlanWriter.Workout.RUN_TEST, List.of(5), "Test"));
         UUID card = UUID.randomUUID();
 
         PlanCalendar.giveTheTestItsCard(new ArrayList<>(List.of(gym, run, otherGym)), tests, card);

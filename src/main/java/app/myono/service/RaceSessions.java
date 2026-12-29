@@ -1,8 +1,10 @@
 package app.myono.service;
 
+import app.myono.dto.PlanWishes.HardRun;
 import app.myono.model.CyclePhase;
 import app.myono.model.RaceGoal;
 import app.myono.model.RunSession;
+import java.util.List;
 
 /**
  * Which running sessions a marathon or half week holds, and how each one grows from week to week: the session library
@@ -100,10 +102,30 @@ final class RaceSessions {
         }
     }
 
-    /** The main quality session of the week. {@code loads} is how many loading weeks of the phase came before it. */
+    /** The same, with the turn of the guide: hills and fartlek in the base, threshold and intervals after it. */
     static Quality quality(CyclePhase phase, boolean deload, int loads, Climb climb, int flat, int easyPace) {
+        return quality(phase, deload, loads, climb, flat, easyPace, List.of());
+    }
+
+    /**
+     * The main quality session of the week. {@code loads} is how many loading weeks of the phase came before it.
+     *
+     * @param turn the hard runs the coach chose for this race, in their order, for the build and the peak (29/12: a hilly half
+     *             keeps its hills); empty for the guide's. The base and the taper are the same for every race.
+     */
+    static Quality quality(CyclePhase phase, boolean deload, int loads, Climb climb, int flat, int easyPace, List<HardRun> turn) {
         // A deload repeats the last loading week's kind at its rung; a loading week takes turns.
-        boolean first = Math.max(0, deload ? loads - 1 : loads) % 2 == 0;
+        int week = Math.max(0, deload ? loads - 1 : loads);
+        boolean first = week % 2 == 0;
+        if (!turn.isEmpty() && (phase == CyclePhase.BUILD || phase == CyclePhase.PEAK)) {
+            Quality chosen = switch (turn.get(week % turn.size())) {
+                case THRESHOLD -> threshold(climb, climb.threshold - (deload ? 1 : 0), flat, easyPace, !deload);
+                case INTERVALS -> intervals(climb, climb.intervals - (deload ? 1 : 0), flat, easyPace, !deload);
+                case HILLS -> hills(climb, !deload, flat, easyPace);
+                case FARTLEK -> fartlek(climb, !deload, flat, easyPace);
+            };
+            return deload ? chosen.eased() : chosen;
+        }
         Quality quality = switch (phase) {
             case BASE -> first ? hills(climb, !deload, flat, easyPace) : fartlek(climb, !deload, flat, easyPace);
             case BUILD, PEAK -> first ? threshold(climb, climb.threshold - (deload ? 1 : 0), flat, easyPace, !deload)

@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 
 import app.myono.dto.DisciplineMix;
 import app.myono.dto.PlanReview;
@@ -117,7 +118,7 @@ final class MixedWeeks {
      * @param alikeSaidNo vero quando ha detto «Mai» o «Quando approvo io» ({@code users.alike_days_apart} vero): la sua
      *                    regola, che pesa {@link #ALIKE_SAID_NO}
      * @param cards       le schede di palestra dell'atleta che il piano usa, nell'ordine in cui le ha spuntate
-     * @param wishes      quello che ha scritto nel riquadro di «Nuovo piano» (05/11): una disciplina in un giorno, i giorni
+     * @param wishes      quello che ha scritto sotto la proposta del piano (05/11): una disciplina in un giorno, i giorni
      *                    senza sedute dure ({@link #wishCost}); i giorni «no» stanno già fra quelli in cui non può
      * @param beside      le sedute degli altri piani, e quelle scritte a mano d'altre discipline, quando l'atleta ha scelto
      *                    «Mettile lo stesso» (30/11, {@code macro_cycles.beside_others}): non chiudono il giorno e non
@@ -343,7 +344,7 @@ final class MixedWeeks {
 
     /**
      * Un giorno in cui l'atleta ha chiesto una disciplina («domenica sempre corsa») senza quella disciplina, in una settimana
-     * che ce l'ha (05/11, il riquadro di «Nuovo piano»): più di ogni regola di carico, meno del test della prima settimana.
+     * che ce l'ha (05/11, le parole sotto la proposta): più di ogni regola di carico, meno del test della prima settimana.
      */
     static final double WISHED_DAY = 20_000;
 
@@ -428,14 +429,16 @@ final class MixedWeeks {
             int w = (int) ChronoUnit.WEEKS.between(firstMonday, one.day().with(DayOfWeek.MONDAY));
             besideByWeek.computeIfAbsent(w, key -> new ArrayList<>()).add(one);
         }
+        List<DisciplineMix.Part> parts = runsTogether(mix.parts());
+        int onTheTrail = parts.size() == mix.parts().size() ? 0 : timesOf(mix, SportType.TRAIL);
         List<Map<Integer, List<PlanWriter.Week>>> byDiscipline = new ArrayList<>();
         int count = Integer.MAX_VALUE;
-        for (DisciplineMix.Part part : mix.parts()) {
+        for (DisciplineMix.Part part : parts) {
             Map<Integer, List<PlanWriter.Week>> byTimes = new HashMap<>();
             byDiscipline.add(byTimes);
             count = Math.min(count, weeksOf(base, part, part.times(), byTimes).size());
         }
-        List<PlanWriter.Week> lead = byDiscipline.get(0).get(mix.parts().get(0).times());
+        List<PlanWriter.Week> lead = byDiscipline.get(0).get(parts.get(0).times());
         List<Week> weeks = new ArrayList<>();
         // I test della prima settimana che non hanno trovato un giorno (05/11, Luca: «il primo allenamento nei piani deve
         // sempre essere un test»): passano alla settimana dopo, al posto della prima seduta della loro disciplina.
@@ -449,10 +452,13 @@ final class MixedWeeks {
             List<PlanWriter.Session> sessions = new ArrayList<>();
             int counted = 0;
             int kept = 0;
-            for (int p = 0; p < mix.parts().size(); p++) {
-                DisciplineMix.Part part = mix.parts().get(p);
-                long written = handWritten.stream().filter(one -> one.sport() == part.sport()).count();
-                long ours = keptHere.stream().filter(one -> one.sport() == part.sport()).count();
+            for (int p = 0; p < parts.size(); p++) {
+                DisciplineMix.Part part = parts.get(p);
+                boolean bothRuns = onTheTrail > 0 && part.sport() == SportType.RUNNING;
+                Predicate<PlanWriter.Session> ofPart = one -> one.sport() == part.sport() || bothRuns && one.sport() == SportType.TRAIL;
+                long written = handWritten.stream().filter(ofPart).count();
+                // A run of the plan is a run, whichever way it was written: the test of a trail plan is on the road.
+                long ours = keptHere.stream().filter(ofPart.or(one -> part.sport().isRun() && one.sport() != null && one.sport().isRun())).count();
                 int theirs = (int) Math.min(part.times(), written + ours);
                 int keptOfPart = (int) Math.min(theirs, ours);
                 kept += keptOfPart;
@@ -460,12 +466,14 @@ final class MixedWeeks {
                 if (part.times() > theirs) {
                     List<PlanWriter.Week> fewer = weeksOf(base, part, part.times() - theirs, byDiscipline.get(p));
                     if (w < fewer.size()) {
-                        sessions.addAll(fewer.get(w).sessions());
+                        long there = java.util.stream.Stream.concat(handWritten.stream(), keptHere.stream())
+                                .filter(one -> one.sport() == SportType.TRAIL).count();
+                        sessions.addAll(!bothRuns ? fewer.get(w).sessions()
+                                : withTrail(fewer.get(w).sessions(), (int) Math.max(0, onTheTrail - there)));
                     }
                 }
             }
-            int gymTimes = mix.parts().stream().filter(part -> part.sport() == SportType.STRENGTH)
-                    .mapToInt(DisciplineMix.Part::times).findFirst().orElse(0);
+            int gymTimes = timesOf(mix, SportType.STRENGTH);
             sessions = withCards(sessions, extras.cards(), gymTimes, w);
             if (mix.isMixed()) {
                 sessions = split(sessions);
@@ -501,6 +509,50 @@ final class MixedWeeks {
         return List.copyOf(weeks);
     }
 
+    private static int timesOf(DisciplineMix mix, SportType sport) {
+        return mix.parts().stream().filter(part -> part.sport() == sport).mapToInt(DisciplineMix.Part::times).findFirst().orElse(0);
+    }
+
+    /**
+     * Running and trail as one part (29/12): the week of a runner, with one long run and one round of hard ones. Written each on
+     * its own they gave the same legs two long runs and two hard runs a week.
+     */
+    private static List<DisciplineMix.Part> runsTogether(List<DisciplineMix.Part> parts) {
+        int runs = parts.stream().filter(part -> part.sport().isRun()).mapToInt(DisciplineMix.Part::times).sum();
+        if (parts.stream().filter(part -> part.sport().isRun()).count() < 2) {
+            return parts;
+        }
+        List<DisciplineMix.Part> together = new ArrayList<>();
+        for (DisciplineMix.Part part : parts) {
+            if (!part.sport().isRun()) {
+                together.add(part);
+            } else if (together.stream().noneMatch(one -> one.sport().isRun())) {
+                together.add(new DisciplineMix.Part(SportType.RUNNING, runs));
+            }
+        }
+        return List.copyOf(together);
+    }
+
+    /** What goes on the trail first: the long run, the hills, then the easy ones. The paces of the hard runs want the road. */
+    private static final List<Workout> TRAIL_FIRST = List.of(Workout.RUN_LONG, Workout.RUN_LONG_FINISH, Workout.RUN_LONG_BUILD,
+            Workout.RUN_HILLS, Workout.RUN_MEDIUM, Workout.RUN_EASY, Workout.RUN_WALK, Workout.RUN_STRIDES, Workout.RUN_RECOVERY,
+            Workout.RUN_FARTLEK, Workout.RUN_PROGRESSIVE, Workout.RUN_THRESHOLD, Workout.RUN_INTERVALS);
+
+    /** The runs of a week with {@code times} of them on the trail: one stays on the road, and so does the test. */
+    static List<PlanWriter.Session> withTrail(List<PlanWriter.Session> runs, int times) {
+        Set<PlanWriter.Session> trail = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        runs.stream().filter(one -> TRAIL_FIRST.contains(one.workout()))
+                .sorted(java.util.Comparator.comparingInt(one -> TRAIL_FIRST.indexOf(one.workout())))
+                .limit(runs.size() == 1 ? times : Math.min(times, runs.size() - 1)).forEach(trail::add);
+        return runs.stream().map(one -> !trail.contains(one) ? one : new PlanWriter.Session(one.day(), SportType.TRAIL, one.kind(),
+                one.workout(), one.km(), one.minutes(), one.args(), one.load(), one.scheduleId())).toList();
+    }
+
+    /** The same activity for the rules between two days: the road and the trail are the same legs. */
+    private static boolean alikeSports(PlanWriter.Session one, PlanWriter.Session other) {
+        return one.sport() == other.sport() || one.sport() != null && one.sport().isRun() && other.sport() != null && other.sport().isRun();
+    }
+
     /**
      * Le settimane di una disciplina con {@code times} sedute: {@link PlanWriter#writeFor} sceglie quali restano con
      * l'ordine di sempre, così una settimana con una corsa scritta a mano perde la seduta che il piano terrebbe per ultima.
@@ -509,7 +561,7 @@ final class MixedWeeks {
             Map<Integer, List<PlanWriter.Week>> byTimes) {
         return byTimes.computeIfAbsent(times, n -> PlanWriter.writeFor(new PlanWriter.Spec(base.purpose(), part.sport(),
                 null, base.planStart(), base.writeFrom(), base.end(), base.raceDay(),
-                Math.max(part.sport() == SportType.RUNNING || part.sport() == SportType.TRAIL ? 1 : 2, part.times()), Set.of(),
+                Math.max(part.sport().isRun() ? 1 : 2, part.times()), Set.of(),
                 Set.of(), base.weeklyKm(), base.flatPace(), base.novice(), base.tested(), base.levels(), base.hardRuns()), n));
     }
 
@@ -629,12 +681,12 @@ final class MixedWeeks {
     static List<PlanWriter.Session> withTests(List<PlanWriter.Session> sessions, List<PlanWriter.Session> tests) {
         List<PlanWriter.Session> out = new ArrayList<>(sessions);
         for (PlanWriter.Session test : tests) {
-            if (out.stream().anyMatch(one -> one.sport() == test.sport() && PlanTests.Test.is(one.workout()))) {
+            if (out.stream().anyMatch(one -> alikeSports(one, test) && PlanTests.Test.is(one.workout()))) {
                 continue;
             }
             int at = -1;
             for (int i = 0; i < out.size(); i++) {
-                if (out.get(i).sport() == test.sport() && (at < 0 || likeATest(out.get(i)) > likeATest(out.get(at)))) {
+                if (alikeSports(out.get(i), test) && (at < 0 || likeATest(out.get(i)) > likeATest(out.get(at)))) {
                     at = i;
                 }
             }
@@ -724,7 +776,7 @@ final class MixedWeeks {
             PlanWriter.Session drop = null;
             long most = -1;
             for (PlanWriter.Session one : kept) {
-                long same = kept.stream().filter(other -> other.sport() == one.sport()).count();
+                long same = kept.stream().filter(other -> alikeSports(other, one)).count();
                 if (same >= most) {
                     most = same;
                     drop = one;
@@ -901,7 +953,7 @@ final class MixedWeeks {
                 continue;
             }
             cost += BESIDE_SAME_DAY;
-            if (onDay[d].sport() == aside[d].sport()) {
+            if (alikeSports(onDay[d], aside[d])) {
                 cost += BESIDE_SAME_SPORT;
             }
             if (hard(onDay[d]) && hard(aside[d])) {
@@ -926,7 +978,7 @@ final class MixedWeeks {
             }
             int testDay = days.get(dayIndex[t]).getValue();
             for (int k = 0; k < sessions.size(); k++) {
-                if (k != t && sessions.get(k).sport() == test.sport() && days.get(dayIndex[k]).getValue() < testDay) {
+                if (k != t && alikeSports(sessions.get(k), test) && days.get(dayIndex[k]).getValue() < testDay) {
                     cost += TEST_NOT_FIRST;
                 }
             }
@@ -969,7 +1021,7 @@ final class MixedWeeks {
                 continue;
             }
             cost += clashCost(before, today) + sameAgain(before, today, alike);
-            if (before.sport() == today.sport()) {
+            if (alikeSports(before, today)) {
                 cost += SAME_SPORT_IN_A_ROW;
             }
             if (spread) {
@@ -1021,7 +1073,7 @@ final class MixedWeeks {
     }
 
     /**
-     * Quanto una settimana si allontana da quello che l'atleta ha scritto nel riquadro di «Nuovo piano» (05/11): {@link
+     * Quanto una settimana si allontana da quello che l'atleta ha scritto sotto la proposta del piano (05/11): {@link
      * #WISHED_DAY} per ogni giorno chiesto per una disciplina che quel giorno non ce l'ha, quando la settimana ne ha almeno una
      * (una settimana senza nuoto non ha un nuoto da mettere di domenica); {@link #HARD_ON_AN_EASY_DAY} per ogni seduta dura in
      * un giorno senza sedute dure.
@@ -1232,7 +1284,7 @@ final class MixedWeeks {
         if (twoBefore == null || today == null) {
             return 0;
         }
-        if (hard(twoBefore) && hard(today) && twoBefore.sport() == today.sport()) {
+        if (hard(twoBefore) && hard(today) && alikeSports(twoBefore, today)) {
             return HARD_TWO_DAYS_APART;
         }
         if (!keyRun(today)) {
@@ -1285,7 +1337,7 @@ final class MixedWeeks {
      * palestra, e due corse di fila costavano {@link #SAME_SPORT_IN_A_ROW}, meno di quasi ogni altra regola.
      */
     static boolean alikeAgain(PlanWriter.Session before, PlanWriter.Session today, double alike) {
-        if (alike >= ALIKE_SAID_NO && before.sport() == today.sport()) {
+        if (alike >= ALIKE_SAID_NO && alikeSports(before, today)) {
             return true;
         }
         return alikeAgain(before, today);

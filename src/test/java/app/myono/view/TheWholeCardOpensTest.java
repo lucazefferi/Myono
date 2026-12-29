@@ -45,7 +45,7 @@ class TheWholeCardOpensTest {
                 named++;
             }
         }
-        int folds = strip.split("<details class=\"next-planned-more\">", -1).length - 1;
+        int folds = strip.split("<details class=\"next-planned-more\"", -1).length - 1;
         assertThat(named).as("one named V per card with a fold: the session, the race, the test").isEqualTo(folds).isEqualTo(3);
     }
 

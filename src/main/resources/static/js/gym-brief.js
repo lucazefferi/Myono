@@ -1,6 +1,5 @@
 /*
- * Le domande della palestra (fragments/gym-brief :: questions), in «Nuovo piano» e nel builder delle schede (30/11, Luca: «Devono
- * essere uguali»): la durata a slider, che scrive il suo valore accanto, e la carta delle tre domande con i suoi tre fogli
+ * Le domande della palestra (fragments/gym-brief :: questions), nel builder delle schede (30/11): la durata a slider, che scrive il suo valore accanto, e la carta delle tre domande con i suoi tre fogli
  * (fragments/intake :: card). Una pagina sola, caricata intera: lo script si prepara una volta, al caricamento. Nomi in inglese.
  */
 (function () {
@@ -33,6 +32,7 @@
       var sent = document.createElement('input');
       sent.type = 'hidden';
       sent.name = box.name;
+      sent.setAttribute('data-steps-kept', '');
       box.removeAttribute('name');
       sheet.appendChild(sent);
       sheet.intake = { box: box, sent: sent, noneWord: noneWord, saved: false };
@@ -72,6 +72,25 @@
     all(form, '[data-plan-intake-help]').forEach(function (help) { help.hidden = false; });
     intakeCard(form, card);
   }
+
+  /* The three answers of a form left halfway (28/12, steps.js): the choices, the words and «No / Sì», from what was sent. */
+  document.addEventListener('steps:rows', function (event) {
+    var values = event.detail.values;
+    var card = event.target.querySelector('[data-plan-intake-card]');
+    all(event.target, '[data-plan-intake-sheet]').forEach(function (sheet) {
+      var said = sheet.intake && values[sheet.intake.sent.name];
+      if (!said) return;
+      var none = sheet.querySelector('[data-intake-none]');
+      var nothing = none ? (values[none.name] || []).length > 0 : said[0] === sheet.intake.noneWord;
+      if (none) none.checked = nothing;
+      all(sheet, '[data-intake-segment] input').forEach(function (choice) {
+        choice.checked = choice.value === 'no' ? nothing : !nothing && !!said[0];
+      });
+      readInto(sheet, said[0]);
+      compose(sheet);
+    });
+    if (card) intakeCard(event.target, card);
+  });
 
   /* Il testo salvato diviso in scelte (in testa, separate da virgole, solo se sono scelte esatte) e testo libero. */
   function readInto(sheet, text) {

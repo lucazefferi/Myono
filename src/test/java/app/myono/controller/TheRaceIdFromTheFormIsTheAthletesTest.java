@@ -76,7 +76,7 @@ class TheRaceIdFromTheFormIsTheAthletesTest {
         assertThat(outcome.error()).isEqualTo("trainingPlan.error.event");
         verify(events).view(eq(ATHLETE), eq(somebodyElses), any());
         verify(cycles, never()).openBlock(any(), any(), any(), any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyBoolean());
-        verify(events, never()).markOnce(any(), any(), any(), any(), any(), any(), any(), any());
+        verify(events, never()).markOnce(any(), any(), any(), any(), any(), any());
         verifyNoInteractions(links);
     }
 }

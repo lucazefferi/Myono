@@ -119,28 +119,12 @@ class TheEntranceHoldsItsRulesTest {
         }
     }
 
-    /** O1: la frase dice «da 0 a 80», e il server lo fa. */
-    @Test
-    @DisplayName("gli anni d'allenamento: 80 passa, 81 torna con la frase")
-    void eightyYearsIsTheCeiling() {
-        OnboardingPages ok = new OnboardingPages();
-        // Il passo sul chilometro secco, obbligatorio per la corsa dal 26/11.
-        ok.post("/welcome/sports", "disciplines[0].sport", "RUNNING", "disciplines[0].selected", "true",
-                "disciplines[0].oneKmM", "5", "disciplines[0].oneKmS", "30", "disciplines[0].yearsTraining", "80");
-        verify(ok.users).updateGoals(any(), any(), any());
-        OnboardingPages over = new OnboardingPages();
-        String page = OnboardingPages.render(over.post("/welcome/sports", "disciplines[0].sport", "RUNNING",
-                "disciplines[0].selected", "true", "disciplines[0].yearsTraining", "81"));
-        verify(over.users, never()).updateGoals(any(), any(), any());
-        assertThat(page).contains("da 0 a 80");
-    }
-
     /** O2: un campo nascosto scritto a mano che non si legge rifiuta il modulo invece di scriverne metà. */
     @Test
-    @DisplayName("un numero nascosto illeggibile rifiuta gli obiettivi, niente scritto")
+    @DisplayName("un numero illeggibile, scritto a mano, rifiuta le discipline: niente scritto")
     void anUnreadableHiddenFieldRefuses() {
         OnboardingPages pages = new OnboardingPages();
-        String page = OnboardingPages.render(pages.post("/welcome/goals", "goals[0].obstacles", "abc"));
+        String page = OnboardingPages.render(pages.post("/welcome/sports", "goals[0].obstacles", "abc"));
         verify(pages.users, never()).updateGoals(any(), any(), any());
         assertThat(page).contains("Un numero di questa pagina non si legge");
     }

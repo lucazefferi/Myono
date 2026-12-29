@@ -239,7 +239,7 @@ class AProposalIsACardTest {
     }
 
     private AthleteEventView race(UUID id, String title, LocalDate day) {
-        return new AthleteEventView(id, day, EventKind.RACE, title, null, SportType.RUNNING, 0, null, null, null, false);
+        return new AthleteEventView(id, day, EventKind.RACE, title, null, SportType.RUNNING, 0, null, false);
     }
 
     @Test
@@ -263,8 +263,7 @@ class AProposalIsACardTest {
         UUID first = UUID.randomUUID();
         UUID second = UUID.randomUUID();
         when(events.byIds(eq(athlete), any())).thenReturn(List.of(
-                new AthleteEventView(first, MONDAY.plusDays(2), EventKind.TEST, "Test 5 km", null, SportType.RUNNING, 2, null,
-                        null, null, false)));
+                new AthleteEventView(first, MONDAY.plusDays(2), EventKind.TEST, "Test 5 km", null, SportType.RUNNING, 2, null, false)));
         var proposal = new CoachPendingActions.Pending(CoachGestures.TEST_REPLACE, "Al posto dei test le sedute normali.",
                 Instant.now(), json.writeValueAsString(new CoachGestures.TestReplacePayload(List.of(first, second))));
 

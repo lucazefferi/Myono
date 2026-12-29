@@ -73,6 +73,9 @@ final class Cascade {
     }
 
     /** Dove si guarda: la larghezza, lo script, il dito appoggiato o no. */
+    /** The height of the smallest phone, 360 by 720: a rule for a low screen takes there. */
+    private static final int PHONE_HEIGHT = 720;
+
     record Context(int width, boolean script, boolean hover) {
         static final Context PHONE = new Context(360, true, false);
         static final Context PHONE_WITHOUT_SCRIPT = new Context(360, false, false);
@@ -343,6 +346,8 @@ final class Cascade {
             case "scripting" -> value.equals("none") ? !context.script() : context.script();
             case "max-width" -> value.endsWith("px") ? context.width() <= Double.parseDouble(value.replace("px", "")) : null;
             case "min-width" -> value.endsWith("px") ? context.width() >= Double.parseDouble(value.replace("px", "")) : null;
+            case "max-height" -> value.endsWith("px") ? PHONE_HEIGHT <= Double.parseDouble(value.replace("px", "")) : null;
+            case "min-height" -> value.endsWith("px") ? PHONE_HEIGHT >= Double.parseDouble(value.replace("px", "")) : null;
             case "hover" -> value.equals("none");
             case "pointer" -> value.equals("coarse");
             case "any-hover" -> value.equals("none");

@@ -390,6 +390,14 @@
     showOnly(box);
   }
 
+  /** The picks of a brief left halfway come back as rows (28/12, steps.js). */
+  document.addEventListener('steps:rows', function (event) {
+    var box = event.target.querySelector('[data-catalog-picked-box]');
+    var ids = event.detail.values.gymPicked || [];
+    var names = event.detail.values.gymPickedNames || [];
+    if (box) addPicked(box, ids.map(function (id, n) { return { id: id, it: names[n], en: names[n] }; }));
+  });
+
   function showOnly(box) {
     var only = box.querySelector('[data-catalog-picked-only]');
     if (only) only.hidden = !box.querySelector('[data-catalog-picked] li');

@@ -54,6 +54,46 @@
         <button type="submit" class="btn btn-primary nudge-card-go" id="gambe-pesanti-go" th:text="#{dashboard.heavyLegs.ok}">OK</button>
     </form>
 
+    <!--/* THE FIRST DAY (28/12). The testers: «una volta che hai finito tutto l'onboarding e accedi alla home», one yes for the
+         phone. Davide: «deve esserci un'animazione obbligatoria tipo tutorial, tipo guida, che gli fa vedere dove creare un
+         piano di allenamento e glielo fa creare». One at a time, from UserAccount.homeAsk; neither closes without an answer. */-->
+    <dialog class="confirm-dialog phone-news phone-choice" id="collega-telefono" th:if="${firstDay == 'PHONE_CHOICE'}" open
+            data-sheet-autoopen="1" data-sheet-locked aria-labelledby="collega-telefono-h">
+        <form class="confirm-form" method="post" th:action="@{/consensi/tutti}" data-send-once>
+            <p class="phone-choice-reads" aria-hidden="true">
+                <span th:each="read : ${T(app.myono.model.PhoneRead).CONSENTED}"><span th:replace="~{fragments/icons :: icon(${read.icon()})}"></span></span>
+            </p>
+            <h2 class="phone-news-h" tabindex="-1" autofocus id="collega-telefono-h" th:text="#{home.phone.title}">Connect your phone</h2>
+            <p class="phone-news-p" th:text="#{home.phone.text}">Steps, sleep, heart, calories and workouts come in by themselves.</p>
+            <details class="phone-choice-more">
+                <summary th:text="#{home.phone.more}">Who reads them</summary>
+                <p class="phone-news-p muted"><th:block th:text="#{consents.ask.all}">Read your steps, energy, sleep and workouts?</th:block>
+                    <a th:href="@{/privacy-policy}" th:text="#{labs.consent.policy}">Privacy notice</a></p>
+            </details>
+            <button class="btn btn-primary btn-block" type="submit" name="risposta" value="si" th:text="#{home.phone.yes}">Connect</button>
+            <div class="phone-choice-ways">
+                <button class="phone-choice-way" type="submit" name="risposta" value="no" th:text="#{home.phone.no}">Not now</button>
+                <a class="phone-choice-way" th:href="@{/consensi(da='home')}" th:text="#{home.phone.choose}">Choose what</a>
+            </div>
+        </form>
+    </dialog>
+
+    <!--/* The guide: the rest of the Home goes dark, «Piano» stays lit where it is (home-tabs.js finds it: the bar in Vetro, the
+         tabs in Bento), and the card makes the plan. No way out the first time; «Più tardi» from the second. */-->
+    <dialog class="plan-guide" id="guida-piano" th:if="${firstDay != null and #strings.startsWith(firstDay, 'PLAN_GUIDE')}" open
+            data-sheet-autoopen="1" data-sheet-locked data-plan-guide aria-labelledby="guida-piano-h">
+        <form class="plan-guide-card" method="post" th:action="@{/dashboard/guida-piano}">
+            <p class="plan-guide-kicker" th:text="#{home.guide.kicker}">Your plan</p>
+            <h2 class="plan-guide-h" tabindex="-1" autofocus id="guida-piano-h" th:text="#{home.guide.title}">Let's start here</h2>
+            <p class="plan-guide-p" th:text="#{home.guide.text}">Two questions, and Myono writes your weeks.</p>
+            <button class="btn btn-primary btn-block" id="guida-piano-go" type="submit" name="vai" value="piano" th:text="#{home.guide.go}">Create my plan</button>
+            <button class="plan-guide-later" type="submit" name="vai" value="dopo" th:if="${firstDay == 'PLAN_GUIDE_AGAIN'}"
+                    th:text="#{home.guide.later}">Later</button>
+        </form>
+        <label class="plan-guide-ring" for="guida-piano-go" aria-hidden="true" data-plan-guide-ring></label>
+        <p class="plan-guide-where" data-plan-guide-where><span th:text="#{home.guide.where}">You will always find it here</span></p>
+    </dialog>
+
     <!--/* A new phone reading (09/12, V279): a pop-up that cannot be closed, until «Fatto» on «I tuoi consensi».
          Newcomers choose in the setup and never see it. */-->
     <dialog class="confirm-dialog phone-news" id="novita-letture" th:if="${phoneReadsNews == true}" open

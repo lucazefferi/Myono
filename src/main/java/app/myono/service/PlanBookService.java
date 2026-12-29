@@ -24,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import app.myono.dto.AthleteEventView;
 import app.myono.dto.PlanCard;
+import app.myono.dto.RaceCourse;
 import app.myono.dto.TextLimits;
 import app.myono.model.BesideChoice;
 import app.myono.model.CycleStatus;
@@ -160,7 +161,7 @@ public class PlanBookService {
     }
 
     /**
-     * Un piano chiesto dal modulo «Nuovo piano», gia' letto ma non ancora controllato.
+     * Un piano chiesto con le due domande di «Nuovo piano» ({@link PlanFromAnswers}), non ancora controllato.
      *
      * @param eventId la gara gia' segnata che il piano prepara (da «Crea un piano per questa gara», o
      *     scelta nel modulo), o null
@@ -168,13 +169,14 @@ public class PlanBookService {
      * @param raceOn il giorno di quella gara nuova
      * @param goal la gara che il generatore sa contare, o null: allora niente blocco
      * @param review what the coach changed after reading the proposal ({@link PlanReviewer}); nothing before that
+     * @param race   what the athlete said of the race, beside its name and its day (29/12)
      */
     public record Request(Set<PlanPurpose> purposes, String title, SportType discipline,
             String sportName, Integer weeks, LocalDate until, UUID eventId, String raceName,
             LocalDate raceOn, RaceGoal goal, Short daysPerWeek, BigDecimal baselineKm, Short pace,
             boolean fromNextWeek, Set<DayOfWeek> daysOff, Choice choice, app.myono.dto.DisciplineMix mix,
             Gym gym, app.myono.dto.PlanWishes wishes, boolean besideOthers, boolean hardBesideOk,
-            app.myono.dto.PlanReview review) implements java.io.Serializable {
+            app.myono.dto.PlanReview review, app.myono.dto.RaceBrief race) implements java.io.Serializable {
 
         /** Gli scopi in un EnumSet nuovo, nell'ordine dell'enum. */
         private static java.util.EnumSet<app.myono.model.PlanPurpose> inEnumOrder(Set<PlanPurpose> purposes) {
@@ -194,13 +196,21 @@ public class PlanBookService {
             // sola, non dentro un if: con un if SpotBugs non vedeva la copia (13/11).
             purposes = purposes == null ? null : java.util.Collections.unmodifiableSet(inEnumOrder(purposes));
             review = review == null ? app.myono.dto.PlanReview.NONE : review;
+            race = race == null ? app.myono.dto.RaceBrief.NONE : race;
         }
 
         /** The same request with what the coach changed after reading the plan ({@link PlanReviewer}, 28/12). */
         public Request withReview(app.myono.dto.PlanReview changed) {
             return new Request(purposes, title, discipline, sportName, weeks, until, eventId, raceName, raceOn, goal,
                     daysPerWeek, baselineKm, pace, fromNextWeek, daysOff, choice, mix, gym, wishes, besideOthers,
-                    hardBesideOk, changed);
+                    hardBesideOk, changed, race);
+        }
+
+        /** The same request, with what was said of its race. */
+        public Request towards(app.myono.dto.RaceBrief said) {
+            return new Request(purposes, title, discipline, sportName, weeks, until, eventId, raceName, raceOn, goal,
+                    daysPerWeek, baselineKm, pace, fromNextWeek, daysOff, choice, mix, gym, wishes, besideOthers,
+                    hardBesideOk, review, said);
         }
 
         /** Before the coach has read it. */
@@ -210,31 +220,14 @@ public class PlanBookService {
                 app.myono.dto.DisciplineMix mix, Gym gym, app.myono.dto.PlanWishes wishes, boolean besideOthers,
                 boolean hardBesideOk) {
             this(purposes, title, discipline, sportName, weeks, until, eventId, raceName, raceOn, goal, daysPerWeek,
-                    baselineKm, pace, fromNextWeek, daysOff, choice, mix, gym, wishes, besideOthers, hardBesideOk, null);
-        }
-
-        /**
-         * La stessa richiesta con le sedute nei giorni occupati o no (30/11, «Mettile lo stesso» e «Saltale» sotto la
-         * proposta): tutto il resto com'era. Accanto, due dure nello stesso giorno si mettono dove serve, e la proposta le
-         * chiede ({@link BesideChoice#ON}).
-         */
-        public Request besideOthers(boolean beside) {
-            return beside(beside ? BesideChoice.ON : BesideChoice.OFF);
+                    baselineKm, pace, fromNextWeek, daysOff, choice, mix, gym, wishes, besideOthers, hardBesideOk, null, null);
         }
 
         /** La stessa richiesta con questa scelta per i giorni con altri allenamenti; tutto il resto com'era. */
         public Request beside(BesideChoice beside) {
             return new Request(purposes, title, discipline, sportName, weeks, until, eventId, raceName, raceOn, goal,
                     daysPerWeek, baselineKm, pace, fromNextWeek, daysOff, choice, mix, gym, wishes, beside.beside(),
-                    beside.hardOk(), review);
-        }
-
-        /** The same request with these answers for Myono's gym cards (18/12, «Rifai solo le schede palestra»); the rest as it was. */
-        public Request withGymAsked(app.myono.dto.GymBrief asked) {
-            Gym kept = gym == null ? Gym.NONE : gym;
-            return new Request(purposes, title, discipline, sportName, weeks, until, eventId, raceName, raceOn, goal,
-                    daysPerWeek, baselineKm, pace, fromNextWeek, daysOff, choice, mix, new Gym(kept.cards(), kept.alike(), asked),
-                    wishes, besideOthers, hardBesideOk, review);
+                    beside.hardOk(), review, race);
         }
 
         /** Senza «Mettile lo stesso» (30/11): i giorni con altri allenamenti restano fuori, come fino ad allora. */
@@ -246,7 +239,7 @@ public class PlanBookService {
                     baselineKm, pace, fromNextWeek, daysOff, choice, mix, gym, wishes, false, false);
         }
 
-        /** Senza il riquadro di «Nuovo piano» (05/11): com'era la richiesta fino ad allora. */
+        /** Without the rules of the week an athlete asks for in their words. */
         public Request(Set<PlanPurpose> purposes, String title, SportType discipline, String sportName, Integer weeks,
                 LocalDate until, UUID eventId, String raceName, LocalDate raceOn, RaceGoal goal, Short daysPerWeek,
                 BigDecimal baselineKm, Short pace, boolean fromNextWeek, Set<DayOfWeek> daysOff, Choice choice,
@@ -294,7 +287,7 @@ public class PlanBookService {
     public static final int MOST_CARDS_PER_GYM_DAY = 2;
 
     /** Le righe di un piano al più: il doppio di sette palestre (il {@code CHECK} di V193, da 0 a 13). */
-    static final int MOST_CARD_ROWS = 14;
+    public static final int MOST_CARD_ROWS = 14;
 
     /**
      * Com'e' andata.
@@ -342,6 +335,11 @@ public class PlanBookService {
 
         public boolean created() {
             return planId != null;
+        }
+
+        /** Created with nothing in it, and nothing on those days either: no day of the plan comes before its race. */
+        public boolean empty() {
+            return created() && written == 0 && dropped == 0 && counted == 0;
         }
 
         public boolean asks() {
@@ -495,7 +493,7 @@ public class PlanBookService {
                 }
             }
             plan.describe(purposes, title, request.discipline(), sport);
-            // Il riquadro di «Nuovo piano» (05/11): una disciplina in un giorno e i giorni senza sedute dure, che le settimane
+            // Quello che ha detto sotto la proposta (05/11): una disciplina in un giorno e i giorni senza sedute dure, che le settimane
             // rileggono a ogni riscrittura (MixedWeeks). I giorni «no» sono già fra quelli in cui non può (il controller).
             plan.setWishes(request.wishes());
             // What the coach changed when it read the proposal (28/12), read back at every rewriting like the wishes.
@@ -509,9 +507,12 @@ public class PlanBookService {
         UUID raceId = null;
         if (forARace && !raceAlreadyMarked) {
             raceId = events.markOnce(userId, end, EventKind.RACE,
-                    raceNameFor(request.raceName(), goal), null,
-                    goal != null ? SportType.RUNNING : request.discipline(), null, null)
+                    raceNameFor(request, goal), null, sportOfTheRace(request, goal))
                     .orElse(null);
+        }
+        if (forARace) {
+            events.tell(userId, race == null ? raceId : race.id(), request.race().sport(), request.race().course(),
+                    request.race().details());
         }
         // La data da cui si e' partiti («Crea un piano per questo rientro») e la gara segnata qui
         // sono le date del piano: la risposta «collegali» e' gia' data.
@@ -1156,14 +1157,26 @@ public class PlanBookService {
      * <i>«quello e' il nome che prendera' il piano di allenamento e sara' indipendente dal nome della
      * gara»</i> (Luca, 03/10), e un piano «Primavera» non deve mettere una gara «Primavera» sul calendario.
      */
-    private String raceNameFor(String raceName, RaceGoal goal) {
-        String written = TextLimits.clip(raceName, TextLimits.EVENT_TITLE);
-        if (written != null) {
-            return written;
-        }
+    private String raceNameFor(Request request, RaceGoal goal) {
+        String written = TextLimits.clip(request.raceName(), TextLimits.EVENT_TITLE);
+        return written != null ? written : unnamedRace(goal, request.race().sport(), request.race().course());
+    }
+
+    /** What a race without a name is called, which is what it is: «Mezza maratona», «10 km», «Gara trail», «Gara OCR». */
+    public String unnamedRace(RaceGoal goal, SportType sport, RaceCourse course) {
         Locale locale = LocaleHolder.current();
-        return goal != null ? say("programme.goal." + goal.messageSuffix(), locale)
-                : say("event.kind.race", locale);
+        if (goal != null) {
+            return say("programme.goal." + goal.messageSuffix(), locale);
+        }
+        String km = course.kmAsWritten(locale);
+        return sport == SportType.RUNNING && km != null ? km + " km"
+                : say(sport == null ? "event.kind.race" : "race.card.name." + sport.name().toLowerCase(Locale.ROOT), locale);
+    }
+
+    /** The race's own sport: until 29/12 a Hyrox was marked as a run, and a race beside the gym as whatever came first. */
+    private static SportType sportOfTheRace(Request request, RaceGoal goal) {
+        return request.race().sport() != null ? request.race().sport()
+                : goal == RaceGoal.HYROX ? SportType.HYROX : goal != null ? SportType.RUNNING : request.discipline();
     }
 
     private String say(String key, Locale locale) {

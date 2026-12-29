@@ -1,7 +1,6 @@
 package app.myono.service;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -52,29 +51,20 @@ public class RacesWaitingForAResult {
     /**
      * Quelle finite e ancora senza risposta, la più recente per prima.
      *
-     * <p>Prende il momento e non la data, ed è la trappola che questo progetto ha già pagato: un
-     * blocco che riceve una data non sa l'ora, e qui l'ora è tutto. La stessa gara, alle nove del
-     * mattino del giorno in cui si corre, non va chiesta; alle nove di sera sì.
-     *
-     * <p>Il giorno lo filtra il database — è quello che l'indice sa fare — e l'orario lo decide
-     * qui, su al massimo quattro righe. Nessuna query per riga.
+     * <p>Over is the day after, or the same day once its workout has arrived ({@link RaceRuns#runToday}): the start time and
+     * the length are no longer asked (29/12), and who is still on the start line is not asked how it went.
      *
      * <p>Senza i test annullati con la loro seduta (13/11): detto «non fatto», non c'è un risultato da chiedere. Le sedute si
      * leggono una volta, e solo se fra quelli da chiedere c'è un test.
      */
     @Transactional(readOnly = true)
     public List<ResultPrompt> waitingFor(UUID userId, AthleteNow now) {
-        LocalDateTime moment = now.moment().toLocalDateTime();
         List<app.myono.model.AthleteEvent> found = results.finishedWithoutAResult(userId,
                 now.today().minusDays(DAYS_TO_ASK), now.today());
-        // Un test si chiede anche prima della sua fine, quando è arrivato il suo allenamento (03/11).
-        java.util.Set<UUID> alreadyRun = runs.testsAlreadyRun(userId, found.stream()
-                .map(event -> app.myono.dto.AthleteEventView.of(event, now.today())).toList(), moment);
+        java.util.Set<UUID> alreadyRun = runs.runToday(userId, found.stream()
+                .map(event -> app.myono.dto.AthleteEventView.of(event, now.today())).toList());
         List<ResultPrompt> waiting = found.stream()
-                .filter(event -> {
-                    LocalDateTime ended = event.endsAt();
-                    return alreadyRun.contains(event.getId()) || (ended != null && !ended.isAfter(moment));
-                })
+                .filter(event -> event.getEventOn().isBefore(now.today()) || alreadyRun.contains(event.getId()))
                 .map(event -> ResultPrompt.of(event, now.today()))
                 .toList();
         // Un test annullato con la sua seduta non ha un risultato da chiedere (13/11, Luca: «se utente inserisce di non
