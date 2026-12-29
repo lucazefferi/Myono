@@ -1,7 +1,7 @@
 # Fenicottero, colonna sonora rifatta da capo: musica sintetizzata dalla nostra partitura, effetti, voce. Nessun pezzo di musica preso dal video
 import json,os,subprocess,numpy as np,scipy.signal as sg,soundfile as sf
 from piano7 import *
-from piano10 import E as EV,N as NT
+from piano10 import E as EV,N as NT,D
 json.dump(dict(T={},W={},FINE=FINE),open('/tmp/tempi-vuoto.json','w')); src=open('../tre/musica.py').read().split("g=lambda k:T[k][0]; X=")[0].replace('web/dati/tempi.json','/tmp/tempi-vuoto.json'); BT_=BT; ns={}; exec(src,ns); pieno,filtra,rg,SR,N,B,TAMB=[ns[k] for k in ('pieno','filtra','rg','SR','N','B','TAMB')]
 s=lambda t:int(round(t*SR)); ts=lambda d:np.arange(int(d*SR))/SR; X=sf.read('src.wav',always_2d=True)[0]; GU=.5*10**(7.5/20)   # quanto il video finito e' piu' forte del mix di partenza
 # --- voce: le frasi buone del doppiaggio originale (isolate) e quelle ridoppiate. Fuori dalle frasi e' muta davvero
@@ -16,7 +16,7 @@ for f,a,b,t in (('h3-48.wav',.09,3.64,H3+.09),('l1-48.wav',2.40,4.44,L1+.04),('p
     x=sf.read(f)[0]; y=x[s(a):s(b)]; frase(x,a,b,t,pre=.03,g=VR*.96/np.percentile(np.abs(y),97))
 # --- musica: una traccia sola, sempre sulla stessa griglia di battiti da quando cade (3,39) alla fine
 q=lambda x:3.39+round((x-3.39)/BT_)*BT_; TZ=L1+.26; ap=NT(41.355); fv=NT(41.0)
-for a,b,g,c in ((3.39,q(TZ-.40),1.0,True),(q(TZ),q(EV['q1']),.95,True),(q(EV['q1']),q(EV['nu']),.80,False),(q(EV['nu']),q(NT(17.895)),1.0,True),(q(NT(17.895)),q(TN),.80,False),(q(TN),q(FB),.98,True),(q(FB),q(46.0),.82,False),(q(46.0),q(fv),.98,True),(q(ap),FINE+.1,1.0,True)): pieno(a,b,g,camp=c,bpm=138); print('musica %.2f-%.2f'%(a,b),'con melodia' if c else '')
+for a,b,g,c in ((3.39,q(TZ-.40),1.0,True),(q(TZ),q(EV['q1']),.95,True),(q(EV['q1']),q(EV['nu']),.80,False),(q(EV['nu']),q(NT(17.895)),1.0,True),(q(NT(17.895)),q(TN),.80,False),(q(TN),q(FB),.98,True),(q(FB),q(D(46.0)),.82,False),(q(D(46.0)),q(fv),.98,True),(q(ap),FINE+.1,1.0,True)): pieno(a,b,g,camp=c,bpm=138); print('musica %.2f-%.2f'%(a,b),'con melodia' if c else '')
 M=B+TAMB*.92; M=np.tanh(M*.75)/.75; M/=np.abs(M).max()/.8
 # --- effetti
 E=np.zeros((N,2)); MEM={}
@@ -36,8 +36,8 @@ passa(EV['curl']); giro(EV['curl']+.14,.8,-20); eff(ferro(460),EV['curl']+.95,-2
 s1=NT(15.375); passa(EV['seg']); cresce(s1+.06); eff(clic(),NT(16.04)+.02,-14); ding(NT(16.04)+.06,1.15,-20); plop(NT(16.42),1.,-19)
 passa(EV['polp']); eff(ferro(),EV['cu']+.05,-21); passa(EV['nosed']); croce(EV['no2']+.10)
 passa(EV['gem']); giro(P3+.16,1.0); eff(sub(80,38,.5),P3+3.24,-14); passa(EV['calf']); botto(TN,-3)
-passa(FB); passa(39.671); croce(40.03); giro(40.89,.95); eff(camp('impatto-1'),41.81,-13,.7,.4); eff(sub(100,40,.5),41.81,-13); giro(44.14,.5); eff(ferro(440),45.8,-21)
-passa(47.92); eff(sale(.5),50.03,-20); eff(camp('impatto-1'),50.55,-12,.8,.4); eff(sub(100,38,.7),50.55,-12)
+passa(FB); passa(EV['ext']); croce(EV['leg']); giro(EV['sc'],.95); eff(camp('impatto-1'),EV['sc']+.92,-13,.7,.4); eff(sub(100,40,.5),EV['sc']+.92,-13); giro(EV['eal']-.05,.5); eff(ferro(440),EV['cr']+.9,-21)
+passa(EV['trucco']); eff(sale(.5),EV['colpo']-.52,-20); eff(camp('impatto-1'),EV['colpo'],-12,.8,.4); eff(sub(100,38,.7),EV['colpo'],-12)
 fe=EV['fine']; passa(fe); cresce(fe+.18); [eff(passo(),fe+.62+.17*j,-18-j,pan=.35-.08*j) for j in range(4)]; plop(ap+.12,.9,-17); ding(NT(42.2),1.,-15)
 # --- insieme: la musica si abbassa sotto la voce e torna su nelle pause
 d=np.clip(np.sqrt(sg.fftconvolve(V**2,np.ones(2400)/2400,'same').clip(0))/.05,0,1); d=sg.fftconvolve(d,np.hanning(9600)/np.hanning(9600).sum(),'same').clip(0,1)

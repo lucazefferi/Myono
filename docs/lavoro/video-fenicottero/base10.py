@@ -2,7 +2,7 @@
 import sys,os,cv2,numpy as np
 import video8 as v
 from piano10 import E
-v.scritte=lambda a,t:a; W,H=1080,1920; OUT='../tre/web/base/'
+v.scritte=lambda a,t:a; v.TRF=-1; W,H=1080,1920; OUT='../tre/web/base/'
 def grande(a):
     b=cv2.resize(a,(W,H),interpolation=cv2.INTER_LANCZOS4); return np.clip(b.astype(np.float32)*1.45-cv2.GaussianBlur(b,(0,0),1.5).astype(np.float32)*.45,0,255).astype(np.uint8)
 def casa(t):   # la Home disegnata direttamente a 1080
