@@ -352,7 +352,7 @@ public class AdaptedWeekService {
         List<WeekRearranger.Session> given = new ArrayList<>();
         for (Change change : changes.stream().sorted(Comparator.comparing(c -> c.session().day())).toList()) {
             WeekRearranger.Session was = change.session();
-            boolean run = was.sport() == app.myono.model.SportType.RUNNING && was.km() != null;
+            boolean run = was.isRun() && was.km() != null;
             switch (change.op()) {
                 case MOVE -> after.computeIfPresent(was.id(), (id, s) -> with(s, change.to(), s.km(), s.minutes()));
                 case SHORTEN -> {

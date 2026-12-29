@@ -26,7 +26,7 @@ import java.util.UUID;
  * @param raceOn    the day of the race, when it is known
  * @param eventId   the date of the calendar the plan is for: a race already marked, or the return it was opened from
  * @param days      «Che giorni puoi?», in the order of the week
- * @param sports    the sports of this plan, when the athlete changed them here; empty for the ones of the profile
+ * @param sports    «Cosa vuoi allenare?», the sports of this plan; empty for the ones of the profile, as they were found there
  * @param sportName the name of a sport the app does not have, beside {@link SportType#OTHER} in {@code sports}
  * @param cards     the athlete's own gym cards, or empty when Myono writes them
  * @param gymWords  what the athlete asked of the gym sessions under the proposal, in their words, or null
@@ -80,8 +80,14 @@ public record PlanAnswers(UUID userId, PlanReason reason, PlanRace race, String 
                 one.wishes, one.change);
     }
 
+    /** The sports of this plan. Others than before are another week: the days stay, how many sessions were asked for does not. */
+    public PlanAnswers training(List<SportType> trained, String written) {
+        return Set.copyOf(trained).equals(Set.copyOf(sports)) && Objects.equals(written, sportName) ? this
+                : on(List.copyOf(trainable()), trained, written, cards);
+    }
+
     /**
-     * The second answer, with what can be changed on its page: the days ticked there are all the days there are, and a rule
+     * The days, with what can be changed on their page: the days ticked there are all the days there are, and a rule
      * about another day goes with it. How many sessions were asked for stays only when the page is sent as it was found.
      */
     public PlanAnswers on(List<DayOfWeek> chosen, List<SportType> trained, String written, List<UUID> mine) {

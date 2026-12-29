@@ -97,12 +97,16 @@ class ThePlanOfTwoAnswersTest {
     }
 
     @Test
-    @DisplayName("«Cambia» offre solo gli sport che quel piano può tenere: per una gara di corsa due, per una con il suo sport nessuno")
+    @DisplayName("si possono scegliere solo gli sport che quel piano può tenere: per una gara che si corre tre, per una con il suo sport nessuno")
     void onlyTheSportsThePlanCanTake() {
+        List<SportType> runsAndGym = List.of(SportType.RUNNING, SportType.TRAIL, SportType.STRENGTH);
         AthleteEventView trail = race("Trail del Conero", SportType.TRAIL);
-        assertThat(PlanFromAnswers.choicesFor(PlanAnswers.none(ATHLETE).forTheDate(PlanReason.RACE, trail.id()), trail)).isEmpty();
+        assertThat(PlanFromAnswers.choicesFor(PlanAnswers.none(ATHLETE).forTheDate(PlanReason.RACE, trail.id()), trail))
+                .as("un trail si corre: le corse e la palestra").isEqualTo(runsAndGym);
+        AthleteEventView crossfit = race("Open", SportType.CROSSFIT);
+        assertThat(PlanFromAnswers.choicesFor(PlanAnswers.none(ATHLETE).forTheDate(PlanReason.RACE, crossfit.id()), crossfit)).isEmpty();
         assertThat(PlanFromAnswers.choicesFor(towards(PlanRace.HALF, null), null)).isEmpty();
-        assertThat(PlanFromAnswers.choicesFor(towards(PlanRace.KM5, null), null)).containsExactly(SportType.RUNNING, SportType.STRENGTH);
+        assertThat(PlanFromAnswers.choicesFor(towards(PlanRace.KM5, null), null)).isEqualTo(runsAndGym);
         assertThat(PlanFromAnswers.choicesFor(PlanAnswers.none(ATHLETE).because(PlanReason.FIT), null)).isEqualTo(SportType.declarable());
     }
 
@@ -330,16 +334,16 @@ class ThePlanOfTwoAnswersTest {
     }
 
     @Test
-    @DisplayName("cosa allena un piano: lo sport della gara, quello scritto a mano nel profilo, l'OCR da solo, il trail corso su strada accanto ad altri")
+    @DisplayName("cosa allena un piano: lo sport della gara, quello scritto a mano nel profilo, l'OCR da solo, il trail anche accanto ad altri")
     void whatEachPlanTrains() {
         AthleteEventView trail = race("Trail del Conero", SportType.TRAIL);
         assertThat(PlanFromAnswers.trainedFor(PlanAnswers.none(ATHLETE).forTheDate(PlanReason.RACE, trail.id()), BOTH, trail).sports())
-                .containsExactly(SportType.TRAIL);
+                .as("il trail della gara, con la palestra e la corsa del profilo").containsExactly(SportType.TRAIL, SportType.RUNNING, SportType.STRENGTH);
         List<AthleteDiscipline> football = List.of(BOTH.get(0), new AthleteDiscipline(SportType.OTHER, null, null, null, "Calcio"));
         assertThat(PlanFromAnswers.trainedFor(fit(3), football, null)).isEqualTo(new PlanFromAnswers.Trained(List.of(), "Calcio"));
         assertThat(PlanFromAnswers.trainedFor(chosen(SportType.RUNNING, SportType.OCR), BOTH, null).sports()).containsExactly(SportType.OCR);
         assertThat(PlanFromAnswers.trainedFor(chosen(SportType.TRAIL, SportType.STRENGTH), BOTH, null).sports())
-                .containsExactlyInAnyOrder(SportType.RUNNING, SportType.STRENGTH);
+                .containsExactly(SportType.TRAIL, SportType.STRENGTH);
         assertThat(PlanFromAnswers.trainedFor(chosen(SportType.TRAIL), BOTH, null).sports()).containsExactly(SportType.TRAIL);
         PlanAnswers marathon = towards(PlanRace.MARATHON, null).on(days(3), List.of(), null, null);
         assertThat(PlanFromAnswers.leftOut(PlanFromAnswers.trainedFor(marathon, BOTH, null), request(marathon, null, null)))

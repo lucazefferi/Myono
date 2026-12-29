@@ -702,9 +702,9 @@ public class WeekRearrangementService {
         List<WeekRearranger.Session> skipped = rows.stream()
                 .filter(s -> s.getStatus() == PlannedStatus.SKIPPED && !back.contains(s.getId())
                         && s.getMacroCycleId() != null && !s.isVolumeRecovered()
-                        && s.getSport() == SportType.RUNNING && s.getDistanceKm() != null
+                        && s.getSport() != null && s.getSport().isRun() && s.getDistanceKm() != null
                         && !s.getPlannedOn().isBefore(week.monday()) && !s.getPlannedOn().isAfter(week.sunday()))
-                .map(s -> new WeekRearranger.Session(s.getId(), SportType.RUNNING, s.getSessionKind(), s.getPlannedOn(),
+                .map(s -> new WeekRearranger.Session(s.getId(), s.getSport(), s.getSessionKind(), s.getPlannedOn(),
                         s.getDistanceKm(), false))
                 .toList();
         return new ForTheWeek(around.stream().filter(s -> !s.getPlannedOn().isBefore(week.monday())).toList(),
@@ -1090,7 +1090,7 @@ public class WeekRearrangementService {
         List<WeekRearranger.Session> out = new ArrayList<>();
         for (PlannedSession row : rows) {
             BigDecimal longestOther = rows.stream()
-                    .filter(other -> other != row && other.getSport() == SportType.RUNNING
+                    .filter(other -> other != row && other.getSport() != null && other.getSport().isRun()
                             && other.getDistanceKm() != null
                             && TrainingWeek.containing(other.getPlannedOn()).monday()
                                     .equals(TrainingWeek.containing(row.getPlannedOn()).monday()))

@@ -33,7 +33,7 @@ import app.myono.model.SportType;
 import app.myono.view.Cascade.Context;
 
 /**
- * The pages of «Nuovo piano», rendered whole: «Perché ti alleni?», «Quale gara?» and «Che giorni puoi?» (28/12). They took the
+ * The pages of «Nuovo piano», rendered whole: «Perché ti alleni?», «Quale gara?», «Cosa vuoi allenare?» (29/12) and «Che giorni puoi?» (28/12). They took the
  * place of a form of up to sixteen steps, where testers got lost (<i>«troppo macchinoso»</i>).
  */
 class TheNewPlanPagesRenderTest {
@@ -148,11 +148,6 @@ class TheNewPlanPagesRenderTest {
         model.put("weekdays", WeekdayChoice.week(Locale.ITALIAN));
         model.put("trained", trained);
         model.put("trainedKeys", keysOf(trained));
-        model.put("profile", trained);
-        model.put("profileKeys", keysOf(trained));
-        model.put("ownBlock", false);
-        model.put("sportChoices", SportType.declarable());
-        model.put("canWriteSport", true);
         model.put("version", "a1");
         model.put("gymCards", cards);
         return model;
@@ -175,8 +170,8 @@ class TheNewPlanPagesRenderTest {
         String said = TemplatePages.element(page, "<p class=\"day-said\"");
         assertThat(all("<span data-days=\"\\d\">([^<]+)</span>", said)).as("una frase sola in vista").containsExactly("Tocca i giorni");
         assertThat(all("data-days=\"\\d\" hidden=\"hidden\">([^<]+)<", said)).contains("Un giorno a settimana", "Quattro giorni a settimana");
-        assertThat(page).containsPattern("(?s)data-sports-said[^>]*>Corsa · Palestra</span>\\s*<button class=\"day-change\"[^>]*"
-                + "data-sheet-open=\"cosa-alleni\"[^>]*>Cambia</button>").contains(">Scrivi il mio piano<")
+        assertThat(page).as("gli sport si scelgono sulla pagina prima").contains("<p class=\"day-with\">Corsa · Palestra</p>")
+                .doesNotContain("name=\"sport\"").contains(">Scrivi il mio piano<")
                 .as("senza schede sue niente da scegliere: le scrive Myono").doesNotContain("mie-schede").doesNotContain("data-cards-line");
         assertThat(page).as("l'attesa compare al tocco, con le parole del piano").containsPattern("data-waiting=\"plan-days-wait\"")
                 .containsPattern("(?s)<div id=\"plan-days-wait\" hidden>.*?Myono sta preparando il tuo piano");
@@ -187,42 +182,43 @@ class TheNewPlanPagesRenderTest {
         assertThat(all("<span data-days=\"\\d\">([^<]+)</span>", chosen)).containsExactly("Due giorni a settimana");
     }
 
-    @Test
-    @DisplayName("il foglio «Cosa alleni?» sta dentro al modulo: le nostre discipline a tessere, e «Altro» con il suo nome")
-    void theSportsOfThisPlan() {
-        String page = page("training/plan-days", days(fit(), new PlanFromAnswers.Trained(List.of(), "Calcio"), List.of()));
-        String sheet = TemplatePages.element(page, "id=\"cosa-alleni\"");
-        assertThat(page.indexOf("id=\"cosa-alleni\"")).isGreaterThan(page.indexOf("id=\"plan-days\"")).isLessThan(page.indexOf("</form>"));
-        assertThat(all("name=\"sport\" value=\"([A-Z]+)\"", sheet)).hasSize(SportType.declarable().size() + 1).endsWith("OTHER");
-        assertThat(all("name=\"sport\" value=\"([A-Z]+)\"[^>]*checked", sheet)).containsExactly("OTHER");
-        assertThat(sheet).containsPattern("name=\"altro\" value=\"Calcio\"[^>]*maxlength=\"60\"").doesNotContain("required");
-        assertThat(page).containsPattern("data-sports-said[^>]*>Calcio<");
-
-        Map<String, Object> marathon = days(fit(), new PlanFromAnswers.Trained(List.of(SportType.RUNNING), null), List.of());
-        marathon.put("ownBlock", true);
-        assertThat(page("training/plan-days", marathon)).as("il blocco di una maratona ha i suoi sport: niente da cambiare")
-                .doesNotContain("cosa-alleni").contains(">Corsa<");
-
-        Map<String, Object> tenKm = days(fit(), BOTH, List.of());
-        tenKm.put("sportChoices", List.of(SportType.RUNNING, SportType.STRENGTH));
-        tenKm.put("canWriteSport", false);
-        assertThat(all("name=\"sport\" value=\"([A-Z]+)\"", page("training/plan-days", tenKm)))
-                .as("verso 10 km la settimana ha la corsa e la palestra: gli altri si spuntavano per niente").containsExactly("RUNNING", "STRENGTH");
+    private static Map<String, Object> sports(List<SportType> ticked, String written, List<SportType> choices, SportType ofTheRace) {
+        Map<String, Object> model = shell(fit(), "/piani/nuovo");
+        model.put("sportChoices", choices);
+        model.put("ticked", ticked);
+        model.put("written", written);
+        model.put("ofTheRace", ofTheRace);
+        model.put("canWriteSport", choices.equals(SportType.declarable()));
+        model.put("version", "c3");
+        return model;
     }
 
-    /** With nothing ticked in «Cosa alleni?» the plan has the sports of the profile: the page says those, not the ones just taken off. */
+    /** Davide, 29/12: <i>«negli obiettivi dici che sport fai, nel piano dici per quali sport è quel piano»</i>. */
     @Test
-    @DisplayName("tolte tutte le spunte valgono gli sport del profilo, e le sue schede solo se fra quelli c'è la palestra")
-    void theSportsOfTheProfile() {
-        PlanFromAnswers.Trained runs = new PlanFromAnswers.Trained(List.of(SportType.RUNNING), null);
-        List<PlanGymCard> cards = List.of(card("Gambe", PlanGymCard.Origin.IMPORTED, 0));
-        Map<String, Object> chosen = days(fit(), runs, cards);
-        chosen.put("profile", BOTH);
-        chosen.put("profileKeys", keysOf(BOTH));
-        assertThat(page("training/plan-days", chosen)).containsPattern("data-mine=\"Corsa · Palestra\"[^>]*>Corsa<")
-                .containsPattern("<p class=\"day-with\" data-cards-line[^>]*data-lifts");
-        assertThat(page("training/plan-days", days(fit(), runs, cards))).containsPattern("data-cards-line[^>]*hidden")
-                .doesNotContain("data-lifts");
+    @DisplayName("«Cosa vuoi allenare?»: le nostre discipline a tessere, spuntate quelle del profilo, e «Altro» con il suo nome")
+    void theSportsOfThisPlan() {
+        String page = page("training/plan-sports", sports(List.of(SportType.RUNNING, SportType.TRAIL), null, SportType.declarable(), null));
+        assertThat(page).contains("Cosa vuoi allenare?").contains("Vale per questo piano.").contains(">Avanti<");
+        assertThat(all("name=\"sport\" value=\"([A-Z]+)\"", page)).hasSize(SportType.declarable().size() + 1).endsWith("OTHER");
+        assertThat(all("name=\"sport\" value=\"([A-Z]+)\"[^>]*checked", page)).containsExactly("RUNNING", "TRAIL");
+        assertThat(page).doesNotContain("disabled").doesNotContain("required")
+                .as("le risposte tenute dal browser valgono solo su queste, e non le rimette da sé")
+                .containsPattern("<form[^>]*autocomplete=\"off\"[^>]*data-steps-keep[^>]*data-steps-version=\"c3\"");
+
+        String theirs = page("training/plan-sports", sports(List.of(SportType.OTHER), "Calcio", SportType.declarable(), null));
+        assertThat(all("name=\"sport\" value=\"([A-Z]+)\"[^>]*checked", theirs)).containsExactly("OTHER");
+        assertThat(theirs).containsPattern("name=\"altro\" value=\"Calcio\"[^>]*maxlength=\"60\"");
+    }
+
+    @Test
+    @DisplayName("verso una gara che si corre: le corse e la palestra, e quella della gara è spuntata e ferma")
+    void theSportOfTheRaceStays() {
+        String page = page("training/plan-sports", sports(List.of(SportType.TRAIL, SportType.STRENGTH), null,
+                List.of(SportType.RUNNING, SportType.TRAIL, SportType.STRENGTH), SportType.TRAIL));
+        assertThat(all("name=\"sport\" value=\"([A-Z]+)\"", page)).containsExactly("RUNNING", "TRAIL", "STRENGTH");
+        assertThat(all("name=\"sport\" value=\"([A-Z]+)\"[^>]*disabled", page)).containsExactly("TRAIL");
+        assertThat(all("name=\"sport\" value=\"([A-Z]+)\"[^>]*checked", page)).containsExactly("TRAIL", "STRENGTH");
+        assertThat(page).contains("Lo sport della gara c&#39;è già.").doesNotContain("name=\"altro\"");
     }
 
     private static PlanGymCard card(String name, PlanGymCard.Origin origin, int unread) {
@@ -257,10 +253,7 @@ class TheNewPlanPagesRenderTest {
         assertThat(all("name=\"scheda\" value=\"([^\"]+)\"[^>]*checked", list)).containsExactly(legs.id().toString());
         assertThat(list).doesNotContainPattern("(?s)<details class=\"plan-gym-look\">(?:(?!</details>).)*<input");
         assertThat(page).contains("Gambe · 3 esercizi non ancora letti: per ora li considero pesanti.")
-                .containsPattern("(?s)data-cards-line data-lifts=\"true\">.*?Usa le mie schede.*?data-cards-said[^>]*>1 scelta<");
-
-        String runs = page("training/plan-days", days(fit(), new PlanFromAnswers.Trained(List.of(SportType.RUNNING), null), cards));
-        assertThat(runs).as("un piano senza palestra non le chiede").containsPattern("class=\"day-with\" data-cards-line hidden=\"hidden\"");
+                .containsPattern("(?s)data-cards-line>.*?Usa le mie schede.*?data-cards-said[^>]*>1 scelta<");
     }
 
     @Test
@@ -286,9 +279,9 @@ class TheNewPlanPagesRenderTest {
                 .as("le risposte tenute dal browser valgono solo su queste (steps.js)")
                 .containsPattern("<form id=\"plan-days\"[^>]*data-steps-version=\"a1\"")
                 .as("e il browser non rimette le spunte di prima").containsPattern("<form id=\"plan-days\"[^>]*autocomplete=\"off\"");
-        Map<String, Object> cards = days(fit(), BOTH, List.of());
+        Map<String, Object> cards = sports(List.of(SportType.STRENGTH), null, SportType.declarable(), null);
         cards.put("successKey", "saved.plan.toAPlan");
-        assertThat(TemplatePages.element(page("training/plan-days", cards), "class=\"alert alert-notice\"")).contains("role=\"status\"")
+        assertThat(TemplatePages.element(page("training/plan-sports", cards), "class=\"alert alert-notice\"")).contains("role=\"status\"")
                 .contains("Scheda creata. Per metterla in calendario serve un piano");
     }
 
@@ -300,7 +293,7 @@ class TheNewPlanPagesRenderTest {
             assertThat(tall(style, "form.why-tiles", "button.why-tile")).as("un motivo").isGreaterThanOrEqualTo(104);
             assertThat(tall(style, "form.race-marked", "button.race-pick")).as("una gara segnata").isGreaterThanOrEqualTo(48);
             assertThat(tall(style, "form", "fieldset.day-keys", "label.day-key")).as("un giorno").isGreaterThanOrEqualTo(56);
-            assertThat(tall(style, "form", "p.day-with", "button.day-change")).as("«Cambia»").isGreaterThanOrEqualTo(44);
+            assertThat(tall(style, "form", "p.day-with", "button.day-change")).as("«Usa le mie schede»").isGreaterThanOrEqualTo(44);
         }
     }
 

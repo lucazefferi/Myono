@@ -373,7 +373,7 @@ public final class WeekRearranger {
         }
 
         boolean isRun() {
-            return sport == SportType.RUNNING;
+            return sport != null && sport.isRun();
         }
 
         boolean isGym() {

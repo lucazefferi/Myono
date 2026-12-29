@@ -25,6 +25,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -41,10 +42,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
- * «Nuovo piano» in two questions (28/12, Davide: «dobbiamo snellire al massimo»): why the athlete trains, and the days they
- * have; for a race, which one and when, in between. It took the place of a form of seventeen steps that testers did not
- * finish. The rest comes from the profile and from the guides ({@link PlanFromAnswers}), and the athlete corrects the week they
- * see ({@link PlanProposalController}).
+ * «Nuovo piano» in three questions (28/12, Davide: «dobbiamo snellire al massimo»): why the athlete trains, what this plan
+ * trains and the days they have; for a race, which one and when, after the first. It took the place of a form of seventeen
+ * steps that testers did not finish. The rest comes from the profile and from the guides ({@link PlanFromAnswers}), and the
+ * athlete corrects the week they see ({@link PlanProposalController}).
+ *
+ * <p>What it trains is asked every time (29/12, Davide: «negli obiettivi dici che sport fai, nel piano dici per quali sport è
+ * quel piano»): the sports of the profile are the ticks it starts from, and no more than that.
  *
  * <p>Every question is a page of its own, and its answer is kept in the session as it is given: «Indietro» is always the
  * question before, answered.
@@ -57,6 +61,7 @@ public class NewPlanController {
 
     static final String WHY = "/piani/nuovo";
     static final String RACE = "/piani/nuovo/gara";
+    static final String SPORTS = "/piani/nuovo/discipline";
     static final String DAYS = "/piani/nuovo/giorni";
 
     /** «So già il giorno», beside the months of «Fra quanto?». */
@@ -94,7 +99,7 @@ public class NewPlanController {
     }
 
     /**
-     * «Perché ti alleni?». Two ways in have already answered it, and open the days: {@code ?evento=}, from a date of the calendar
+     * «Perché ti alleni?». Two ways in have already answered it, and open the question after: {@code ?evento=}, from a date of the calendar
      * («Crea un piano per questa gara»), and {@code ?scheda=}, with the gym cards just made by the guided creation. A date or
      * a card that is not the athlete's counts as none.
      */
@@ -118,7 +123,7 @@ public class NewPlanController {
             if (model.getAttribute("successKey") != null) {
                 redirect.addFlashAttribute("successKey", model.getAttribute("successKey"));
             }
-            return "redirect:" + DAYS;
+            return "redirect:" + afterTheReason(known.get());
         }
         model.addAttribute("reasons", PlanReason.ASKED);
         model.addAttribute("answers", answers);
@@ -138,7 +143,7 @@ public class NewPlanController {
             return refused(PlanFeatures.Feature.RACE_PLANS.messageKey(), answers, redirect);
         }
         session.setAttribute(ANSWERS, answers.because(why));
-        return "redirect:" + (why == PlanReason.RACE ? RACE : DAYS);
+        return "redirect:" + (why == PlanReason.RACE ? RACE : SPORTS);
     }
 
     /** «Quale gara?»: the ones of the calendar first, then the six of {@link PlanRace}. */
@@ -177,7 +182,7 @@ public class NewPlanController {
                 return refused("trainingPlan.error.event", answers, redirect);
             }
             session.setAttribute(ANSWERS, marked);
-            return "redirect:" + DAYS;
+            return "redirect:" + afterTheReason(marked);
         }
         PlanRace chosen = PlanRace.fromForm(gara);
         LocalDate on = ON_A_DAY.equals(fra) ? date(giorno) : null;
@@ -189,51 +194,120 @@ public class NewPlanController {
                 : ON_A_DAY.equals(fra) && (on == null || !on.isAfter(today) || on.isAfter(today.plusDays(MOST_DAYS_AHEAD)))
                         ? "plan.race.error.day"
                 : !said.raceKnown() ? "plan.race.error.when" : null;
-        return refusal == null ? "redirect:" + DAYS : refused(refusal, said, redirect);
+        return refusal == null ? "redirect:" + afterTheReason(said) : refused(refusal, said, redirect);
     }
 
-    /** «Che giorni puoi?», with the sports the plan will have: they are the profile's, and one tap changes them. */
+    /** What the plan trains, or the days where the race has already said it: a marathon has a block of its own. */
+    private String afterTheReason(PlanAnswers answers) {
+        return PlanFromAnswers.choicesFor(answers, pending.dateOf(answers, athlete.now().today()).orElse(null)).isEmpty() ? DAYS : SPORTS;
+    }
+
+    /** The question before this one, when it has no answer yet or its date is gone; null when this one can be asked. */
+    private String toAnswerFirst(PlanAnswers answers, AthleteEventView date, RedirectAttributes redirect) {
+        return answers.reason() == null ? "redirect:" + WHY
+                : answers.reason() == PlanReason.RACE && !answers.raceKnown() ? "redirect:" + RACE
+                : answers.eventId() != null && date == null ? refused("trainingPlan.error.event", answers, redirect) : null;
+    }
+
+    /** «Cosa vuoi allenare?»: the sports of this plan, from the ones of the profile. The race's own is ticked and stays. */
+    @GetMapping("/piani/nuovo/discipline")
+    public String sports(HttpSession session, Model model, RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        PlanAnswers answers = answersOf(session, userId);
+        AthleteEventView date = pending.dateOf(answers, athlete.now().today()).orElse(null);
+        String first = toAnswerFirst(answers, date, redirect);
+        if (first != null) {
+            return first;
+        }
+        List<SportType> choices = PlanFromAnswers.choicesFor(answers, date);
+        if (choices.isEmpty()) {
+            return "redirect:" + DAYS;
+        }
+        PlanFromAnswers.Trained trained = PlanFromAnswers.trainedFor(answers, users.getDisciplines(userId), date);
+        List<SportType> ticked = tickedOf(answers, trained, choices);
+        model.addAttribute("answers", answers);
+        model.addAttribute("sportChoices", choices);
+        model.addAttribute("ticked", ticked);
+        model.addAttribute("written", ticked.contains(SportType.OTHER) ? writtenIn(answers, trained) : null);
+        model.addAttribute("ofTheRace", PlanFromAnswers.runOf(answers, date));
+        model.addAttribute("canWriteSport", choices.equals(SportType.declarable()));
+        model.addAttribute("version", version(ticked, trained.written(), choices));
+        return page("training/plan-sports", answers.reason() == PlanReason.RACE ? 3 : 2, answers,
+                answers.reason() == PlanReason.RACE ? RACE : WHY, model);
+    }
+
+    /** The sports the page ticks: the ones chosen, also when the plan makes one of them, or the ones the plan would train. */
+    private static List<SportType> tickedOf(PlanAnswers answers, PlanFromAnswers.Trained trained, List<SportType> choices) {
+        return !answers.sports().isEmpty() && choices.equals(SportType.declarable()) ? answers.sports()
+                : trained.written() != null ? List.of(SportType.OTHER) : trained.sports();
+    }
+
+    private static String writtenIn(PlanAnswers answers, PlanFromAnswers.Trained trained) {
+        return answers.sports().isEmpty() ? trained.written() : answers.sportName();
+    }
+
+    /** The sports of this plan. None is no answer, and «Altro» without a name is no sport: in silence it was left out. */
+    @PostMapping("/piani/nuovo/discipline")
+    public String training(@RequestParam(required = false) List<String> sport, @RequestParam(required = false) String altro,
+            HttpSession session, RedirectAttributes redirect) {
+        UUID userId = currentUser.get().id();
+        PlanAnswers before = answersOf(session, userId);
+        AthleteEventView date = pending.dateOf(before, athlete.now().today()).orElse(null);
+        String first = toAnswerFirst(before, date, redirect);
+        if (first != null) {
+            return first;
+        }
+        List<SportType> choices = PlanFromAnswers.choicesFor(before, date);
+        if (choices.isEmpty()) {
+            return "redirect:" + DAYS;
+        }
+        boolean ours = choices.equals(SportType.declarable());
+        String written = TextLimits.clip(altro, TextLimits.TRAINING_PLAN_SPORT);
+        if (ours && sport != null && sport.contains(SportType.OTHER.name()) && (written == null || written.isBlank())) {
+            return refused("plan.sports.error.name", before, redirect);
+        }
+        Set<SportType> chosen = new LinkedHashSet<>(sportsOf(sport, written));
+        chosen.removeIf(one -> !choices.contains(one) && !(ours && one == SportType.OTHER));
+        SportType ofTheRace = PlanFromAnswers.runOf(before, date);
+        if (ofTheRace != null) {
+            chosen.add(ofTheRace);
+        }
+        if (chosen.isEmpty()) {
+            return refused("plan.sports.error.none", before, redirect);
+        }
+        // Sent as it was found it is no change: a 10 km shows two sports of three, and the third is there for the next plan.
+        PlanFromAnswers.Trained shown = PlanFromAnswers.trainedFor(before, users.getDisciplines(userId), date);
+        String name = chosen.contains(SportType.OTHER) ? written : null;
+        boolean asFound = chosen.equals(Set.copyOf(tickedOf(before, shown, choices)))
+                && (name == null || name.equals(writtenIn(before, shown)));
+        session.setAttribute(ANSWERS, asFound ? before : before.training(List.copyOf(chosen), name));
+        return "redirect:" + DAYS;
+    }
+
+    /** «Che giorni puoi?», with what the plan will train in one line, and the athlete's gym cards when it lifts. */
     @GetMapping("/piani/nuovo/giorni")
     public String days(Locale locale, HttpSession session, Model model, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         PlanAnswers answers = answersOf(session, userId);
-        if (answers.reason() == null) {
-            return "redirect:" + WHY;
-        }
-        if (answers.reason() == PlanReason.RACE && !answers.raceKnown()) {
-            return "redirect:" + RACE;
-        }
         AthleteEventView date = pending.dateOf(answers, athlete.now().today()).orElse(null);
-        if (answers.eventId() != null && date == null) {
-            return refused("trainingPlan.error.event", answers, redirect);
+        String first = toAnswerFirst(answers, date, redirect);
+        if (first != null) {
+            return first;
         }
-        List<AthleteDiscipline> mine = users.getDisciplines(userId);
-        PlanFromAnswers.Trained trained = PlanFromAnswers.trainedFor(answers, mine, date);
-        // What the plan trains when nothing is ticked in «Cosa alleni?», as the server reads it.
-        PlanFromAnswers.Trained profile = PlanFromAnswers.trainedFor(
-                answers.on(List.copyOf(answers.trainable()), List.of(), null, answers.cards()), mine, date);
-        // A race with a block of its own has its own sports: there is nothing to change, and no card of the athlete in it.
-        // So has a race of a sport of its own; and a race that is run trains running, with the gym or without.
-        List<SportType> choices = PlanFromAnswers.choicesFor(answers, date);
+        PlanFromAnswers.Trained trained = PlanFromAnswers.trainedFor(answers, users.getDisciplines(userId), date);
+        // A race with a block of its own has its own sports: nothing was asked before this page, and no card of the athlete is in it.
+        boolean asked = !PlanFromAnswers.choicesFor(answers, date).isEmpty();
         model.addAttribute("answers", answers);
-        // The sports as they are drawn, not only as they were answered: a race draws others, and its ticks are not a plan's.
-        model.addAttribute("version", version(answers.trainable(), trained.sports(), trained.written(), choices, answers.cards()));
+        // The sports as they are drawn, not only as they were answered: a race draws others, and its cards are not a plan's.
+        model.addAttribute("version", version(answers.trainable(), trained.sports(), trained.written(), asked, answers.cards()));
         model.addAttribute("chosenDays", answers.trainable().stream().map(DayOfWeek::name).toList());
         model.addAttribute("weekdays", WeekdayChoice.week(locale));
         model.addAttribute("trained", trained);
-        model.addAttribute("trainedKeys", keysOf(trained));
-        model.addAttribute("profile", profile);
-        model.addAttribute("profileKeys", keysOf(profile));
-        model.addAttribute("ownBlock", choices.isEmpty());
-        model.addAttribute("sportChoices", choices);
-        model.addAttribute("canWriteSport", choices.equals(SportType.declarable()));
-        model.addAttribute("gymCards", choices.contains(SportType.STRENGTH) ? book.gymCards(userId, locale) : List.of());
-        return page("training/plan-days", answers.reason() == PlanReason.RACE ? 3 : 2, answers,
-                answers.reason() == PlanReason.RACE ? RACE : WHY, model);
-    }
-
-    private static List<String> keysOf(PlanFromAnswers.Trained trained) {
-        return trained.sports().stream().map(sport -> "sport." + sport.name().toLowerCase(Locale.ROOT)).toList();
+        model.addAttribute("trainedKeys", trained.sports().stream()
+                .map(sport -> "sport." + sport.name().toLowerCase(Locale.ROOT)).toList());
+        model.addAttribute("gymCards", asked && trained.sports().contains(SportType.STRENGTH) ? book.gymCards(userId, locale) : List.of());
+        return page("training/plan-days", answers.reason() == PlanReason.RACE ? 4 : 3, answers,
+                asked ? SPORTS : answers.reason() == PlanReason.RACE ? RACE : WHY, model);
     }
 
     /**
@@ -243,32 +317,17 @@ public class NewPlanController {
      * @param conflitto the answer to «Hai già un piano verso una gara»: {@code unisci} or {@code sostituisci}
      */
     @PostMapping("/piani/nuovo/giorni")
-    public String on(@RequestParam(required = false) List<String> giorni, @RequestParam(required = false) List<String> sport,
-            @RequestParam(required = false) String altro, @RequestParam(required = false) List<String> scheda,
+    public String on(@RequestParam(required = false) List<String> giorni, @RequestParam(required = false) List<String> scheda,
             @RequestParam(required = false) String conflitto, HttpSession session, RedirectAttributes redirect) {
         UUID userId = currentUser.get().id();
         PlanAnswers before = answersOf(session, userId);
         if (before.reason() == null || before.reason() == PlanReason.RACE && !before.raceKnown()) {
             return "redirect:" + DAYS;
         }
-        String written = TextLimits.clip(altro, TextLimits.TRAINING_PLAN_SPORT);
-        List<SportType> chosen = sportsOf(sport, written);
-        PlanFromAnswers.Trained shown = pending.trains(before, athlete.now().today()).trained();
-        List<SportType> theirs = users.getDisciplines(userId).stream().map(AthleteDiscipline::sport).toList();
-        // Sent as it was found, the line of the sports is no choice: a 10 km shows two of three, and the third stays for the
-        // next plan. The same sports as the profile's are the profile's: a sport added there later is in the next plan too.
-        boolean asFound = sport == null || (chosen.contains(SportType.OTHER) ? written.equals(shown.written())
-                : Set.copyOf(chosen).equals(Set.copyOf(shown.sports())));
-        boolean same = !chosen.contains(SportType.OTHER) && Set.copyOf(chosen).equals(Set.copyOf(theirs));
-        PlanAnswers answers = before.on(daysOf(giorni), asFound ? before.sports() : same ? List.of() : chosen,
-                asFound ? before.sportName() : chosen.contains(SportType.OTHER) ? written : null, uuids(scheda));
+        PlanAnswers answers = before.on(daysOf(giorni), before.sports(), before.sportName(), uuids(scheda));
         session.setAttribute(ANSWERS, answers);
         if (answers.days().isEmpty()) {
             return refused("trainingPlan.error.noDays", answers, redirect);
-        }
-        // «Altro» without a name is no sport: left out in silence, the plan had the ones the athlete had just taken away.
-        if (sport != null && sport.contains(SportType.OTHER.name()) && (written == null || written.isBlank())) {
-            return refused("plan.days.error.name", answers, redirect);
         }
         if (!rateLimiter.tryConsumeFor(userId, "events", eventsPerHour, Duration.ofHours(1))) {
             return refused("event.error.tooFast", answers, redirect);
@@ -317,11 +376,14 @@ public class NewPlanController {
                         ? Integer.valueOf(PlanBookService.MOST_CARDS_PER_GYM_DAY * PlanBookService.gymDaysOf(plan)) : null;
     }
 
-    /** The page of a refusal of {@link PlanBookService#create}: the reason, the race with its day, or the days. */
+    /** The page of a refusal: the reason, the race with its day, the sports, or the days. */
     static String pageOf(String why, PlanAnswers answers) {
         if ("trainingPlan.error.purpose".equals(why) || PlanFeatures.Feature.RACE_PLANS.messageKey().equals(why)
                 || answers.reason() == null) {
             return WHY;
+        }
+        if (why.startsWith("plan.sports.error.")) {
+            return SPORTS;
         }
         boolean aboutTheRace = why.startsWith("plan.race.error.") || Set.of("trainingPlan.error.event",
                 "trainingPlan.error.raceDate", "trainingPlan.error.notOpened", "trainingPlan.error.duration").contains(why);
@@ -355,7 +417,7 @@ public class NewPlanController {
     /** The frame of the questions ({@code fragments/onboarding-shell}): without the two bars, the command is at the bottom. */
     private static String page(String view, int step, PlanAnswers answers, String back, Model model) {
         model.addAttribute("stepNumber", step);
-        model.addAttribute("stepCount", answers.reason() == PlanReason.RACE ? 3 : 2);
+        model.addAttribute("stepCount", answers.reason() == PlanReason.RACE ? 4 : 3);
         model.addAttribute("backTo", back == null ? "/piani" : back);
         // The first page was opened from many places: its «Indietro» is the page the athlete came from.
         model.addAttribute("backExact", back != null);

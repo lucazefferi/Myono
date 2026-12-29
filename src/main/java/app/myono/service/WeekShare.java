@@ -16,7 +16,8 @@ import java.util.function.Function;
  *
  * <p>Every sport has its day first, then the days left go one at a time to the sport that has least. Running wins a tie, and
  * the gym with «Diventare più forte». Never every day: the guide keeps a day of rest, two for who is starting ({@code
- * CORE.md}, «Giorni di riposo»); and never more sessions of a sport than its level carries.
+ * CORE.md}, «Giorni di riposo»); and never more sessions of a sport than its level carries. Running and trail are the same
+ * legs: together they have the sessions of one.
  */
 public final class WeekShare {
 
@@ -55,10 +56,10 @@ public final class WeekShare {
                 left -= first;
             }
         }
-        boolean alone = times.size() == 1;
+        boolean alone = times.size() == 1 || times.keySet().stream().allMatch(SportType::isRun);
         while (left > 0) {
             SportType least = times.keySet().stream().filter(sport -> !asked.containsKey(sport)
-                            && times.get(sport) < carries(sport, years.apply(sport), alone))
+                            && onItsLegs(sport, times) < carries(sport, years.apply(sport), alone))
                     .min(Comparator.comparingDouble((SportType sport) -> times.get(sport) / weight(sport, lean))
                             .thenComparingInt(order::indexOf))
                     .orElse(null);
@@ -69,6 +70,12 @@ public final class WeekShare {
             left--;
         }
         return order.stream().filter(times::containsKey).map(sport -> new DisciplineMix.Part(sport, times.get(sport))).toList();
+    }
+
+    /** The sessions of a sport so far; of every run, for the road and the trail. */
+    private static int onItsLegs(SportType sport, Map<SportType, Integer> times) {
+        return !sport.isRun() ? times.get(sport)
+                : times.entrySet().stream().filter(one -> one.getKey().isRun()).mapToInt(Map.Entry::getValue).sum();
     }
 
     /** The sessions a week of these sports carries on that many days. */
@@ -82,12 +89,12 @@ public final class WeekShare {
     private static List<SportType> inOrder(List<SportType> sports, int days, Lean lean) {
         List<SportType> order = new ArrayList<>(sports);
         boolean gymFirst = lean == Lean.GYM || days <= 1 && lean != Lean.RUN;
-        order.sort(Comparator.comparingInt(sport -> runs(sport) ? 1 : sport == SportType.STRENGTH ? gymFirst ? 0 : 2 : 3));
+        order.sort(Comparator.comparingInt(sport -> sport.isRun() ? 1 : sport == SportType.STRENGTH ? gymFirst ? 0 : 2 : 3));
         return order;
     }
 
     private static double weight(SportType sport, Lean lean) {
-        return lean == Lean.RUN && runs(sport) || lean == Lean.GYM && sport == SportType.STRENGTH ? 2 : 1;
+        return lean == Lean.RUN && sport.isRun() || lean == Lean.GYM && sport == SportType.STRENGTH ? 2 : 1;
     }
 
     /**
@@ -102,9 +109,5 @@ public final class WeekShare {
             case OVER_FIVE -> 6;
         };
         return alone ? most : Math.min(most, DisciplineMix.MOST_PER_DISCIPLINE);
-    }
-
-    private static boolean runs(SportType sport) {
-        return sport == SportType.RUNNING || sport == SportType.TRAIL;
     }
 }

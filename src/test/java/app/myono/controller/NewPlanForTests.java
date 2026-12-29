@@ -46,7 +46,7 @@ import app.myono.service.Welcome;
 import app.myono.util.RateLimiter;
 
 /**
- * «Nuovo piano» for the tests of its pages: the two questions, the proposal and the yes over mocks, in one athlete's session.
+ * «Nuovo piano» for the tests of its pages: the questions, the proposal and the yes over mocks, in one athlete's session.
  * The jobs that write the cards and read the plan wait in {@link #queued} until {@link #runTheJobs()}, as the model is slow.
  */
 class NewPlanForTests {
@@ -156,8 +156,20 @@ class NewPlanForTests {
         return on(List.of(days), null, null, null, new RedirectAttributesModelMap());
     }
 
+    /** The same with the sports of this plan first, when they are not left as the profile has them. */
     String on(List<String> days, List<String> sports, String written, List<String> cards, RedirectAttributesModelMap redirect) {
-        return questions.on(days, sports, written, cards, null, session, redirect);
+        String next = sports == null ? NewPlanController.DAYS : training(sports, written, redirect);
+        return next.endsWith(NewPlanController.DAYS) ? questions.on(days, cards, null, session, redirect) : next;
+    }
+
+    /** «Cosa vuoi allenare?». */
+    String training(List<String> sports, String written, RedirectAttributesModelMap redirect) {
+        return questions.training(sports, written, session, redirect);
+    }
+
+    /** The page of «Cosa vuoi allenare?», or where it sends. */
+    String sports(ExtendedModelMap model) {
+        return questions.sports(session, model, new RedirectAttributesModelMap());
     }
 
     /** A plan to stay in shape on Monday, Wednesday, Friday and Sunday: two runs and two gyms. */

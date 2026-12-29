@@ -30,8 +30,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * The plan that two answers ask for (28/12). The form of before asked the athlete the sessions of each sport, the kilometres,
@@ -109,11 +111,12 @@ public final class PlanFromAnswers {
      * <li>a day with never any of its sports is a day off.
      * </ul>
      */
-    public static PlanNoteReader.Read takenBy(PlanNoteReader.Read read, Trained trained, RaceGoal goal, boolean race) {
+    public static PlanNoteReader.Read takenBy(PlanNoteReader.Read said, Trained trained, RaceGoal goal, boolean race) {
+        PlanNoteReader.Read read = onTheRunItHas(said, trained);
         boolean written = trained.written() != null;
         boolean block = goal != null;
         boolean gym = !block && !written && trained.sports().contains(SportType.STRENGTH);
-        boolean runs = !written && trained.sports().stream().anyMatch(one -> one == SportType.RUNNING || one == SportType.TRAIL);
+        boolean runs = !written && trained.sports().stream().anyMatch(SportType::isRun);
         PlanWishes rules = read.wishes();
         Map<DayOfWeek, SportType> wanted = new EnumMap<>(DayOfWeek.class);
         rules.sports().forEach((day, sport) -> {
@@ -283,21 +286,22 @@ public final class PlanFromAnswers {
     }
 
     /**
-     * What this plan trains: the sports changed here, or the profile's; the race's own sport where it has one. A name that is
-     * one of our sports is that sport («trail running»), and trail runs in a plan with other sports, which has the runs of the
-     * road. An obstacle race has a plan of its own, that already runs and lifts. Who trains to get stronger lifts, also when the
-     * profile only runs: «Diventare più forte» wrote three runs a week. A choice made here is kept as it is.
+     * What this plan trains: the sports chosen for it, or the profile's until they are; the race's own sport where it has one. A
+     * name that is one of our sports is that sport («trail running»). An obstacle race has a plan of its own, that already runs
+     * and lifts. Who trains to get stronger lifts, also when the profile only runs: «Diventare più forte» wrote three runs a
+     * week. A choice made here is kept as it is.
      */
     public static Trained trainedFor(PlanAnswers answers, List<AthleteDiscipline> mine, AthleteEventView date) {
         RaceGoal goal = goalOf(answers, date);
         if (goal != null) {
             return new Trained(sportsOf(goal), null);
         }
+        SportType run = runOf(answers, date);
         SportType own = ownSport(answers, date);
-        if (own != null && SportType.declarable().contains(own) && own != SportType.RUNNING) {
+        if (run == null && own != null && SportType.declarable().contains(own) && own != SportType.RUNNING
+                && (answers.reason() == PlanReason.RACE || answers.sports().isEmpty())) {
             return new Trained(List.of(own), null);
         }
-        boolean running = runs(answers, date);
         List<SportType> chosen = answers.sports().isEmpty()
                 ? mine.stream().map(AthleteDiscipline::sport).toList() : answers.sports();
         if (chosen.contains(SportType.OTHER)) {
@@ -307,7 +311,7 @@ public final class PlanFromAnswers {
             SportType ours = SportCardBrief.ours(written).map(SportCardBrief.Ours::sport)
                     .filter(SportType.declarable()::contains).orElse(null);
             // Not for a race that is run: a 10 km was prepared with football, and without a run.
-            if (!running && ours == null && written != null && !written.isBlank()) {
+            if (run == null && ours == null && written != null && !written.isBlank()) {
                 // Its plan already runs and lifts on the other days: the other sports ticked beside it are in there.
                 return new Trained(List.of(), written);
             }
@@ -320,22 +324,17 @@ public final class PlanFromAnswers {
         }
         LinkedHashSet<SportType> sports = new LinkedHashSet<>(chosen);
         sports.retainAll(SportType.declarable());
-        // A 5 or a 10 km is run, whatever the profile says; so is a race written by hand that is a running race.
-        if (running) {
-            return new Trained(sports.contains(SportType.STRENGTH) ? List.of(SportType.RUNNING, SportType.STRENGTH)
-                    : List.of(SportType.RUNNING), null);
+        // A 5 or a 10 km is run, whatever was chosen; so is a race written by hand that is a running race, and a trail.
+        if (run != null) {
+            sports.add(run);
+            return new Trained(Stream.concat(Stream.of(run), TOWARDS_A_RUN.stream().filter(one -> one != run && sports.contains(one))).toList(), null);
         }
         if (answers.reason() == PlanReason.STRONGER && answers.sports().isEmpty() && !sports.isEmpty()
                 && Collections.disjoint(sports, LIFTS)) {
             sports.add(SportType.STRENGTH);
         }
-        if (sports.size() > 1) {
-            if (sports.contains(SportType.OCR)) {
-                return new Trained(List.of(SportType.OCR), null);
-            }
-            if (sports.remove(SportType.TRAIL)) {
-                sports.add(SportType.RUNNING);
-            }
+        if (sports.contains(SportType.OCR)) {
+            return new Trained(List.of(SportType.OCR), null);
         }
         return new Trained(sports.isEmpty() ? List.of(SportType.STRENGTH) : List.copyOf(sports), null);
     }
@@ -343,28 +342,59 @@ public final class PlanFromAnswers {
     /** The sports whose plans lift weights on their own. */
     private static final Set<SportType> LIFTS = EnumSet.of(SportType.STRENGTH, SportType.HYROX, SportType.CROSSFIT, SportType.OCR);
 
-    /** Whether the plan leads to a race that is run and has no block of its own: a 5 or a 10 km, or one the date or its name says. */
-    private static boolean runs(PlanAnswers answers, AthleteEventView date) {
-        if (answers.reason() != PlanReason.RACE || goalOf(answers, date) != null) {
-            return false;
+    /**
+     * «Domenica corsa» in a plan of trail and the gym is its trail, and the trail in one that only has the road is its run: the
+     * athlete said when they run, and it was left out.
+     */
+    private static PlanNoteReader.Read onTheRunItHas(PlanNoteReader.Read said, Trained trained) {
+        SportType run = trained.sports().stream().filter(SportType::isRun).findFirst().orElse(null);
+        if (run == null || trained.sports().stream().filter(SportType::isRun).count() > 1) {
+            return said;
         }
-        return ownSport(answers, date) == SportType.RUNNING
-                || date == null && answers.race() != null && answers.race().distance() != null;
+        UnaryOperator<SportType> here = sport -> sport != null && sport.isRun() ? run : sport;
+        PlanWishes rules = said.wishes();
+        Map<DayOfWeek, SportType> days = new EnumMap<>(DayOfWeek.class);
+        rules.sports().forEach((day, sport) -> days.put(day, here.apply(sport)));
+        Map<DayOfWeek, Set<SportType>> never = new EnumMap<>(DayOfWeek.class);
+        rules.never().forEach((day, no) -> never.put(day, no.stream().map(here).collect(Collectors.toSet())));
+        PlanChange asked = said.change();
+        Map<SportType, Integer> times = new EnumMap<>(SportType.class);
+        asked.times().forEach((sport, n) -> times.merge(here.apply(sport), n, Math::max));
+        return new PlanNoteReader.Read(new PlanWishes(rules.off(), days, rules.easy(), rules.apart(), rules.nextWeek(), never,
+                rules.runs()), new PlanChange(asked.on(), asked.total(), times, asked.minutes(), asked.weeks(), asked.place(),
+                asked.gym(), asked.km()), said.left(), said.errorKey());
+    }
+
+    /** What goes beside a race that is run. */
+    private static final List<SportType> TOWARDS_A_RUN = List.of(SportType.RUNNING, SportType.TRAIL, SportType.STRENGTH);
+
+    /**
+     * How the race of these answers is run, road or trail, when it has no block of its own: a 5 or a 10 km, or one the date or
+     * its name says. Null for every other plan. Its plan always trains it, whatever is ticked.
+     */
+    public static SportType runOf(PlanAnswers answers, AthleteEventView date) {
+        if (answers.reason() != PlanReason.RACE || goalOf(answers, date) != null) {
+            return null;
+        }
+        SportType own = ownSport(answers, date);
+        return own == SportType.RUNNING || own == SportType.TRAIL ? own
+                : date == null && answers.race() != null && answers.race().distance() != null ? SportType.RUNNING : null;
     }
 
     /**
-     * The sports «Cambia» offers for this plan: all of ours, only running and the gym towards a race that is run, none where the
-     * race has its own - they could be ticked, with the athlete's cards, and nothing of it reached the plan.
+     * The sports «Cosa vuoi allenare?» offers for this plan: all of ours; the runs and the gym towards a race that is run; none
+     * where the race has its own - they could be ticked, with the athlete's cards, and nothing of it reached the plan.
      */
     public static List<SportType> choicesFor(PlanAnswers answers, AthleteEventView date) {
         if (goalOf(answers, date) != null) {
             return List.of();
         }
-        if (runs(answers, date)) {
-            return List.of(SportType.RUNNING, SportType.STRENGTH);
+        if (runOf(answers, date) != null) {
+            return TOWARDS_A_RUN;
         }
         SportType own = ownSport(answers, date);
-        return own != null && SportType.declarable().contains(own) ? List.of() : SportType.declarable();
+        return answers.reason() == PlanReason.RACE && own != null && SportType.declarable().contains(own) ? List.of()
+                : SportType.declarable();
     }
 
     /** The sport of the race itself: the one of the date, or of the name written by hand; null for none of ours. */
@@ -414,7 +444,7 @@ public final class PlanFromAnswers {
 
     private static WeekShare.Lean leanOf(PlanAnswers answers, AthleteEventView date) {
         return answers.reason() == PlanReason.STRONGER ? WeekShare.Lean.GYM
-                : runs(answers, date) ? WeekShare.Lean.RUN : WeekShare.Lean.EVEN;
+                : runOf(answers, date) != null ? WeekShare.Lean.RUN : WeekShare.Lean.EVEN;
     }
 
     /**

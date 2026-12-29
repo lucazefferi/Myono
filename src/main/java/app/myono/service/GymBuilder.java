@@ -152,7 +152,7 @@ public class GymBuilder {
     private static BigDecimal longestOtherRun(List<PlannedSessionView> week, PlannedSessionView session) {
         TrainingWeek itsWeek = TrainingWeek.containing(session.plannedOn());
         return week.stream()
-                .filter(other -> other != session && other.sport() == SportType.RUNNING && other.distanceKm() != null
+                .filter(other -> other != session && other.sport() != null && other.sport().isRun() && other.distanceKm() != null
                         && TrainingWeek.containing(other.plannedOn()).equals(itsWeek))
                 .map(PlannedSessionView::distanceKm)
                 .max(BigDecimal::compareTo).orElse(null);
