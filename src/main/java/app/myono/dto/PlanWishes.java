@@ -12,18 +12,18 @@ import java.util.Set;
 import app.myono.model.SportType;
 
 /**
- * Quello che il riquadro di «Nuovo piano» ha detto della settimana, in un elenco chiuso (05/11, Luca: <i>«deve essere proprio
- * solo un riquadro in cui l'utente può scrivere cose e la creazione del piano le tiene in considerazione»</i>, con gli esempi
- * «domenica sempre corsa, lunedì sempre palestra, mai attività pesanti al giovedì»). Le parole le legge il modello una volta,
- * alla creazione ({@code PlanNoteReader}); il piano tiene solo questo, e lo rispetta a ogni settimana che riscrive.
+ * The rules of the week an athlete asked for in their words, in a closed form (05/11, Luca: <i>«domenica sempre corsa, lunedì
+ * sempre palestra, mai attività pesanti al giovedì»</i>): since 28/12 under the proposal, «Cambia qualcosa: scrivilo o dillo».
+ * The model reads the words once for every change ({@code PlanNoteReader}); the plan keeps only this, and keeps to it at every
+ * week it writes again. What a change asks of the plan itself is {@link PlanChange}.
  *
- * @param off    i giorni in cui ha detto che non si allena: vanno con quelli spuntati in «I giorni in cui non puoi
- *               allenarti», e si salvano lì
+ * @param off    i giorni in cui ha detto che non si allena: si tolgono da quelli di «Che giorni puoi?», e il piano li salva con
+ *               i giorni in cui non può
  * @param sports la disciplina che vuole in un giorno, fra quelle del piano
  * @param easy   i giorni senza sedute dure
  * @param apart  «mai due sedute uguali di fila» (07/11): la stessa disciplina mai in due giorni consecutivi, come il «Mai» di
  *               «Due attività uguali di fila»; si salva con il piano
- * @param nextWeek «parto dalla prossima settimana» (07/11): il piano comincia il lunedì dopo, come «Inizia lunedì» del modulo;
+ * @param nextWeek «parto dalla prossima settimana» (07/11): il piano comincia il lunedì dopo;
  *               vale alla creazione e non si salva
  * @param never  the disciplines a weekday must never have (16/12, «Domenica mai palestra» got a gym every Sunday: the reader
  *               could only say «gym on Sunday» or «no training on Sunday»)
@@ -96,11 +96,6 @@ public record PlanWishes(Set<DayOfWeek> off, Map<DayOfWeek, SportType> sports, S
         light.removeAll(no);
         return new PlanWishes(no, wanted, light, apart || later.apart, nextWeek || later.nextWeek, not,
                 later.runs.isEmpty() ? runs : later.runs);
-    }
-
-    /** The same wishes without the hard runs: a race block keeps its own sessions, phase by phase. */
-    public PlanWishes withoutRuns() {
-        return new PlanWishes(off, sports, easy, apart, nextWeek, never, List.of());
     }
 
     /** Whether the athlete said this weekday must never have this discipline. */

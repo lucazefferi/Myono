@@ -164,7 +164,7 @@ public class MacroCycle {
     private String disciplineMix;
 
     /**
-     * Quello che l'atleta ha scritto nel riquadro di «Nuovo piano», letto in un elenco chiuso (V205, 05/11): una disciplina in
+     * Quello che l'atleta ha scritto sotto la proposta del piano, letto in un elenco chiuso (V205, 05/11): una disciplina in
      * un giorno, i giorni senza sedute dure. La forma la scrive e la legge {@link app.myono.dto.PlanWishes}; le parole no, non
      * si tengono. Null quando non ha scritto niente, o niente che si sia letto.
      */
@@ -529,7 +529,7 @@ public class MacroCycle {
         return app.myono.dto.DisciplineMix.read(disciplineMix);
     }
 
-    /** Quello che il riquadro di «Nuovo piano» ha chiesto alle settimane; vuoto quando niente. */
+    /** Quello che l'atleta ha chiesto alle settimane; vuoto quando niente. */
     public app.myono.dto.PlanWishes wishes() {
         return app.myono.dto.PlanWishes.read(athleteWishes);
     }

@@ -1,6 +1,5 @@
 /*
- * Le domande della palestra (fragments/gym-brief :: questions), in «Nuovo piano» e nel builder delle schede (30/11, Luca: «Devono
- * essere uguali»): la durata a slider, che scrive il suo valore accanto, e la carta delle tre domande con i suoi tre fogli
+ * Le domande della palestra (fragments/gym-brief :: questions), nel builder delle schede (30/11): la durata a slider, che scrive il suo valore accanto, e la carta delle tre domande con i suoi tre fogli
  * (fragments/intake :: card). Una pagina sola, caricata intera: lo script si prepara una volta, al caricamento. Nomi in inglese.
  */
 (function () {

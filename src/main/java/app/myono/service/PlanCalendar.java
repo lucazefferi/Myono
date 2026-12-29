@@ -476,7 +476,7 @@ public class PlanCalendar {
                     .filter(one -> one.getMacroCycleId() != null || !mine.contains(one.getSport())).toList());
             Map<UUID, String> names = new java.util.HashMap<>();
             List<MixedWeeks.Card> cards = cardsOf(userId, plan.getId(), names);
-            // Quello che l'atleta ha scritto nel riquadro di «Nuovo piano» (05/11): l'incastro di MixedWeeks lo sa tenere.
+            // Quello che l'atleta ha scritto sotto la proposta del piano (05/11): l'incastro di MixedWeeks lo sa tenere.
             app.myono.dto.PlanWishes wishes = plan.wishes();
             // And what the coach changed when it read the plan (28/12).
             app.myono.dto.PlanReview review = plan.review();
@@ -1279,7 +1279,7 @@ public class PlanCalendar {
         var weeks = ProgrammeWriter.write(plan.getGoal(),
                 Periodisation.of(plan.getGoal(), plan.periodisedFrom(), plan.getRaceOn()), plan.getRaceOn(), setup,
                 plan.wishes());
-        // I giorni senza sedute dure del riquadro di «Nuovo piano» (05/11): né il test né una dura spostata ci vanno.
+        // I giorni senza sedute dure chiesti sotto la proposta (05/11): né il test né una dura spostata ci vanno.
         Set<DayOfWeek> easy = plan.wishes().easy();
         Set<LocalDate> closedToHard = beside.closedToHard(taken);
         // Il test è una seduta dura: non è la prima del piano in un giorno che una dura evita.
@@ -1414,7 +1414,7 @@ public class PlanCalendar {
         }
 
         /**
-         * Lo stesso, senza mettere il test su un giorno che l'atleta ha voluto senza sedute dure nel riquadro di «Nuovo piano»
+         * Lo stesso, senza mettere il test su un giorno che l'atleta ha voluto senza sedute dure sotto la proposta del piano
          * (05/11, {@code easy}): il test è una seduta dura, e va sulla prima seduta della settimana in un altro giorno; solo
          * se non ce n'è nessuna, sulla prima come prima.
          */
@@ -1480,7 +1480,7 @@ public class PlanCalendar {
      * Un giorno libero per una seduta dura: come {@link #freeDayNear}, e prima a non meno di {@link
      * ProgrammeWriter#HARD_DAYS_APART} giorni dalle altre dure del blocco (05/11, Luca: «Non ha senso mettere ripetute così
      * vicine tra loro»); se non ce n'è uno, il più vicino che c'è, come prima. Il giorno preso diventa duro anche lui.
-     * <b>E non un giorno che l'atleta ha voluto senza sedute dure</b> ({@code easy}, il riquadro di «Nuovo piano», 05/11:
+     * <b>E non un giorno che l'atleta ha voluto senza sedute dure</b> ({@code easy}, le parole sotto la proposta, 05/11:
      * «Risolvi anche blocchi di gara»): fra i due, vince il giorno detto dall'atleta - una dura vicina a un'altra è il prezzo
      * dei giorni, una dura nel giorno in cui ha detto che arriva distrutto no. Solo senza nessun altro giorno ci va lo stesso.
      */

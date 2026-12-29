@@ -78,7 +78,7 @@
         </form>
     </dialog>
 
-    <!--/* The guide: the rest of the Home goes dark, «Piano» stays lit where it is (plan-guide.js finds it: the bar in Vetro, the
+    <!--/* The guide: the rest of the Home goes dark, «Piano» stays lit where it is (home-tabs.js finds it: the bar in Vetro, the
          tabs in Bento), and the card makes the plan. No way out the first time; «Più tardi» from the second. */-->
     <dialog class="plan-guide" id="guida-piano" th:if="${firstDay != null and #strings.startsWith(firstDay, 'PLAN_GUIDE')}" open
             data-sheet-autoopen="1" data-sheet-locked data-plan-guide aria-labelledby="guida-piano-h">

@@ -66496,15 +66496,17 @@ partire. Chi rifà l'ingresso ritrova quello che aveva detto prima: un livello p
 disciplina scritta a mano resta, e chi toglie il consenso alle letture del telefono lo toglie davvero, anche a quelle già accese.
 
 **La Home fa una cosa alla volta, in fila** (`UserAccount.homeAsk`): dentro l'app «Collega il telefono», un consenso solo per tutte le
-letture, con «Scegli» per chi le vuole una a una; poi la guida, che accende «Piano» e porta a crearne uno. La prima volta non si salta;
+letture, con «Scegli» per chi le vuole una a una (informativa 1.48, senza riaccettazione: le letture sono le stesse, cambia dove si
+chiedono); poi la guida, che accende «Piano» e porta a crearne uno. La prima volta non si salta;
 se il piano non nasce torna, e da lì ha «Più tardi». Chi era già entrato non la vede mai (V308). La domanda sulla ricerca aspetta una
 settimana.
 
 **«Nuovo piano» è «Perché ti alleni?» e «Che giorni puoi?»**, con «Quale gara?» in mezzo per chi ne prepara una. Il resto lo decide Java
 da quello che sa (`PlanFromAnswers`, `WeekShare`), e chi non è d'accordo cambia la settimana che vede invece della domanda che non
 capiva. La proposta è «Ecco la tua settimana»: una riga al giorno, riposi compresi, che si apre sulla scheda o sui blocchi, e sotto
-«Cambia qualcosa: scrivilo o dillo». Le parole le legge il modello solo se qualcuno le scrive (`PlanNoteReader`): il piano dalle due
-risposte non gli costa niente. Capisce anche quali giorni, quante volte, quanti minuti, quante settimane, da quanti chilometri si parte e
+«Cambia qualcosa: scrivilo o dillo». Le parole le legge il modello solo se qualcuno le scrive (`PlanNoteReader`): alle due risposte non
+serve una lettura, e il piano paga solo le schede di palestra e la rilettura del coach, come prima; ogni «Cambia» le rifà pagare se
+cambia la richiesta. Capisce anche quali giorni, quante volte, quanti minuti, quante settimane, da quanti chilometri si parte e
 dove, e **quello che non sa fare lo dice** invece di lasciarlo cadere.
 
 **Una spunta sopra la settimana è sempre vera** (la revisione del 28/12 ne ha trovate di false: «4 allenamenti a settimana» sopra un

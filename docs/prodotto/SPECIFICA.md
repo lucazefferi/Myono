@@ -346,19 +346,28 @@ informativo senza vendor lock-in.
 > E un infortunio con cui convivi (un'ernia nota, la spalla di sempre) lo dici a Myono in chat: da lì non alleggerisce più niente e
 > non porta cautele; in palestra resta fuori solo il lavoro pesante su quella zona, e un dolore nuovo lì riapre la regola.
 
-> **[v4.656] (2026-11-30)** **Il builder delle schede di palestra fa le domande del passo palestra di «Nuovo piano»**, con lo
+> **[v4.656] (2026-11-30)** *(dalla v4.918, 28/12, quel passo c'è solo nel builder)* **Il builder delle schede di palestra fa le domande del passo palestra di «Nuovo piano»**, con lo
 > stesso disegno: le volte a pastiglie, «Quante schede?», l'obiettivo a tessere, la durata a slider, la divisione, l'esperienza e
 > il luogo con la frase di ogni scelta, e la carta delle tre domande, che ora c'è anche per chi non ha ancora risposto («Non
 > l'hai detto»), con un foglio per domanda - *fino alla v4.655 pastiglie in griglia, un menu per le volte e tre caselle aperte*
 > (`docs/DECISIONI.md`, 2026-11-30 (6)). La tessera dell'obiettivo scrive la sua scelta nella prima domanda quando è vuota.
 
-> **[v4.655] (2026-11-30)** **In «Nuovo piano» le tre domande già risposte sono una carta** («Le tue risposte di sempre»): una
+> **[v4.655] (2026-11-30)** *(dalla v4.918, 28/12, «Nuovo piano» sono due domande)* **In «Nuovo piano» le tre domande già risposte sono una carta** («Le tue risposte di sempre»): una
 > riga per domanda con la risposta, e toccandola si cambiano nel foglio dal basso. Chi non ha ancora risposto le trova aperte
 > come prima - *fino alla v4.654 erano sempre tre caselle aperte* (`docs/DECISIONI.md`, 2026-11-30 (5)). **E «Avanti» non va
 > oltre un passo a cui manca qualcosa che il server chiede** (le settimane, il giorno di fine, il giorno della gara nuova), con
 > la frase sopra o sotto il gruppo e mai dentro (2026-11-30 (4)).
 
-> **[v4.813] (2026-12-17)** **Il piano è obbligatorio nell'ingresso**: l'ultimo passo non si chiude senza un piano, e mostra
+> **[v4.919] (2026-12-28)** **L'ingresso sono due schermate**: «Chi sei?» (sesso, peso e altezza; nome e data di nascita solo se
+> mancano) e «Cosa ti piace fare?» (le tessere delle discipline e un livello solo: «Sto iniziando», «Mi alleno già», «Da anni»). **Il
+> resto lo fa la prima Home, una cosa alla volta**: dentro l'app «Collega il telefono», con un consenso solo per tutte le letture,
+> «Scegli cosa» o «Non ora»; poi la guida, che accende «Piano» e porta a creare il primo piano. La prima volta la guida non si salta,
+> dalla seconda ha «Più tardi». Non si chiedono più il passo, i chilometri, la vita di tutti i giorni, l'obiettivo di peso e le note
+> libere: si dicono nel profilo, in «Obiettivi» e in chat. **«Indietro» torna al passo di prima con le risposte già scritte**, qui, in
+> «Nuovo piano» e in «Nuova scheda». Informativa 1.48. *Fino alla v4.918 erano otto schermate, con i consensi e il piano dentro*
+> (`docs/DECISIONI.md`, 2026-12-28 (17) e (18)).
+
+> **[v4.813] (2026-12-17)** *(dalla v4.919, 28/12, il piano lo chiede la Home)* **Il piano è obbligatorio nell'ingresso**: l'ultimo passo non si chiude senza un piano, e mostra
 > «Le tue schede» per ogni disciplina dichiarata (il calisthenics a chi fa palestra) e «Altro», la disciplina scritta a mano
 > (DECISIONI 2026-12-17 (2)). *Fino alla v4.812 il passo del piano si saltava.*
 > **[v4.800] (2026-12-16)** **I bottoni pieni sono vetro lucido e liscio**, con il riflesso netto sulla metà alta, in Bento e in
@@ -389,13 +398,13 @@ informativo senza vendor lock-in.
 > - *fino alla v4.798 la prima dura era sempre la soglia e le ripetute arrivavano solo da quattro corse*. **E il WOD non sta il giorno dopo la palestra pesante di busto**, come le
 > ripetute non stanno dopo quella di gambe (`docs/DECISIONI.md`, 2026-12-16 (2)).
 
-> **[v4.798] (2026-12-16)** **In «Nuovo piano» i km della settimana più carica sono un passo loro**, con la domanda come titolo,
+> **[v4.798] (2026-12-16)** *(dalla v4.918, 28/12, «Nuovo piano» sono due domande)* **In «Nuovo piano» i km della settimana più carica sono un passo loro**, con la domanda come titolo,
 > dopo i due passi al km; **«Indietro» dalla proposta e «No, cambio qualcosa» tornano all'ultimo passo con le risposte**, anche dal
 > gesto del telefono; **«Visiona proposta del piano» mostra l'attesa animata delle schede**, con le frasi del piano; e la casella
 > degli esercizi preferiti ha il microfono - *fino alla v4.797 i km stavano sotto i passi al km, fuori dallo schermo, e Indietro
 > dalla proposta riportava al passo 1* (`docs/DECISIONI.md`, 2026-12-16 (1)).
 
-> **[v4.654] (2026-11-30)** **«Nuovo piano» è a passi, uno per schermata**: cosa vuoi fare (una riga per scopo, un tocco va
+> **[v4.654] (2026-11-30)** *(dalla v4.918, 28/12, «Nuovo piano» sono due domande)* **«Nuovo piano» è a passi, uno per schermata**: cosa vuoi fare (una riga per scopo, un tocco va
 > avanti), quali sport (una tessera con la foto per ogni sport e «Un altro sport», con − e + per le volte a settimana; per una
 > gara «Che gara?»), per quanto (le settimane con il numero grande e uno slider, o fino a un giorno, e i giorni in cui puoi allenarti), la
 > palestra se il piano ce l'ha, e il riepilogo con una riga per passo, che riporta lì. **Con «Nuove» la palestra chiede quello
@@ -414,7 +423,7 @@ informativo senza vendor lock-in.
 
 > **[v4.649] (2026-11-29)** **«Sì, metti a calendario» mostra un'attesa**: con le schede che Myono deve scrivere, «Myono sta scrivendo le tue N schede: ci vuole circa un minuto.», e sotto «Se la pagina non va avanti, il piano lo trovi comunque in «Piani»», con il collegamento; altrimenti «Metto il piano in calendario…» - *fino alla v4.647 la pagina restava ferma senza un segno per tutta la scrittura delle schede* (`docs/DECISIONI.md`, 2026-11-29 (4)).
 
-> **[v4.648] (2026-11-29)** **Nell'ingresso i consensi del telefono si scelgono, e il passo non si salta**: il passo «Scegli i
+> **[v4.648] (2026-11-29)** *(dalla v4.919, 28/12, il telefono si collega dalla prima Home: «Collega», «Scegli cosa», «Non ora»)* **Nell'ingresso i consensi del telefono si scelgono, e il passo non si salta**: il passo «Scegli i
 > tuoi consensi» ha le righe di «I tuoi consensi» e «Accendi tutti», con un pop-up che nomina le quattro letture, e nell'app il
 > permesso di Salute subito dopo; «Avanti» registra la scelta, anche tutto spento (V263). Gli interruttori stanno sotto `/welcome/sync`:
 > dall'ingresso non si esce più, e finché la scelta non c'è ogni pagina riporta al passo. Informativa 1.41. *Fino alla v4.647 il passo era facoltativo e «Salute di Apple» portava a
@@ -431,11 +440,11 @@ informativo senza vendor lock-in.
 
 > **[v4.646] (2026-11-29)** **Il foglio per caricare dice solo la sua pagina**: «Carica le analisi» dalle analisi, «Carica i referti» dai referti - *fino alla v4.644 «Carica referti o analisi» da tutte e due*. La lettura resta una, e una parte dell'altra sezione va al suo foglio come prima. Con il consenso già dato, al posto della casella una riga dice il giorno e porta a «I tuoi consensi» (`docs/DECISIONI.md` 2026-11-29).
 > **[v4.645] (2026-11-28)** **La proposta di un piano mostra i mesi di tutte le settimane chieste**, con le sedute che c'erano già spente e quelle del piano accese, e una riga che lo dice; e prima del «Sì» quante sedute sono entrate e perché le altre no («Ho inserito 1 seduta su 8: negli altri giorni hai già altri allenamenti», la stessa frase dopo il sì). *Fino alla v4.643 i mesi arrivavano all'ultima seduta scritta, le sedute erano disegnate uguali e la frase arrivava dopo il sì* (`docs/DECISIONI.md` 2026-11-28 (15)).
-> **[v4.644] (2026-11-28)** **Dimagrire, prendere peso e mantenerlo si escludono anche nell'ingresso**: spuntata una, le altre due si spengono (la ricomposizione resta), come in «Obiettivi»; prima, nell'ingresso, le fermava solo il rifiuto del server dopo «Avanti». **La spunta che toglie una disciplina sta in un cerchio**, e la schermata delle discipline si chiama «Le tue discipline»: sotto il titolo resta solo «Scegli almeno una disciplina», senza l'icona del passo (`docs/DECISIONI.md` 2026-11-28 (13)).
+> **[v4.644] (2026-11-28)** *(dalla v4.919, 28/12, l'ingresso non chiede più obiettivi, e il livello è uno per tutte le discipline)* **Dimagrire, prendere peso e mantenerlo si escludono anche nell'ingresso**: spuntata una, le altre due si spengono (la ricomposizione resta), come in «Obiettivi»; prima, nell'ingresso, le fermava solo il rifiuto del server dopo «Avanti». **La spunta che toglie una disciplina sta in un cerchio**, e la schermata delle discipline si chiama «Le tue discipline»: sotto il titolo resta solo «Scegli almeno una disciplina», senza l'icona del passo (`docs/DECISIONI.md` 2026-11-28 (13)).
 > **[v4.643] (2026-11-28)** **Sotto il commento dell'ultima seduta non c'è più la richiesta degli screenshot**: la tessera del caricamento dice **«Carica screen o file .FIT del tuo allenamento»** - *fino alla v4.641 «Carica foto, screen o file .FIT», con sotto al commento «Carica gli screenshot del tuo dispositivo di rilevamento…»* (`docs/DECISIONI.md` 2026-11-28 (14)).
-> **[v4.642] (2026-11-28)** **L'ingresso ridisegnato**: ogni passo ha in cima «indietro» e le barre, l'icona del passo e il titolo grande, e «Avanti» resta in fondo allo schermo. In «Cosa alleni» le nove discipline sono tre righe da tre (corsa, palestra, Hyrox / trail, CrossFit, OCR / camminata, trekking, nuoto) con **una carta alla volta**: toccata una tessera si apre la sua, ritoccata si riapre, si toglie solo dalla spunta e allora compare il riepilogo delle scelte. Gli anni sono quattro tessere (meno di 1, 1–3, 3–5, più di 5). **Una disciplina che l'app non ha** si scrive sotto la griglia («La tua disciplina non è tra queste? Inseriscila qui»), con i suoi anni: si tiene come «Altro» con il nome (V261), conta per andare avanti e il coach la legge con il nome. Peso, altezza e peso target hanno − e + e un cursore (`docs/DECISIONI.md` 2026-11-28 (13)).
+> **[v4.642] (2026-11-28)** *(dalla v4.919, 28/12, l'ingresso sono due schermate)* **L'ingresso ridisegnato**: ogni passo ha in cima «indietro» e le barre, l'icona del passo e il titolo grande, e «Avanti» resta in fondo allo schermo. In «Cosa alleni» le nove discipline sono tre righe da tre (corsa, palestra, Hyrox / trail, CrossFit, OCR / camminata, trekking, nuoto) con **una carta alla volta**: toccata una tessera si apre la sua, ritoccata si riapre, si toglie solo dalla spunta e allora compare il riepilogo delle scelte. Gli anni sono quattro tessere (meno di 1, 1–3, 3–5, più di 5). **Una disciplina che l'app non ha** si scrive sotto la griglia («La tua disciplina non è tra queste? Inseriscila qui»), con i suoi anni: si tiene come «Altro» con il nome (V261), conta per andare avanti e il coach la legge con il nome. Peso, altezza e peso target hanno − e + e un cursore (`docs/DECISIONI.md` 2026-11-28 (13)).
 > **[v4.641] (2026-11-28)** **In chat, gli allenamenti di un periodo elencati uno per uno sono i più recenti**: a «com'è andata la corsa negli ultimi tre mesi?» il coach legge le sedute di questo mese, non quelle di tre mesi fa; per «com'era la mia cadenza quando ho iniziato?» legge ancora le prime. *Fino alla v4.640 erano sempre i più vecchi.* I totali del periodo contano sempre tutto (`docs/DECISIONI.md` 2026-11-28 (12)).
-> **[v4.640] (2026-11-28)** **Nell'ingresso la ricomposizione corporea vale come obiettivo di peso**: con lei spuntata il peso target si salva, come per dimagrire e prendere peso; prima la pagina rispondeva «non hai detto cosa vuoi farne». **E nel livello di una disciplina i campi stanno uno sotto l'altro**: da quanti anni, poi il passo sul chilometro secco, poi quello sui 5 km (`docs/DECISIONI.md` 2026-11-28 (10)).
+> **[v4.640] (2026-11-28)** *(dalla v4.919, 28/12, vale solo in «Obiettivi»)* **Nell'ingresso la ricomposizione corporea vale come obiettivo di peso**: con lei spuntata il peso target si salva, come per dimagrire e prendere peso; prima la pagina rispondeva «non hai detto cosa vuoi farne». **E nel livello di una disciplina i campi stanno uno sotto l'altro**: da quanti anni, poi il passo sul chilometro secco, poi quello sui 5 km (`docs/DECISIONI.md` 2026-11-28 (10)).
 > **[v4.637] (2026-11-28)** **Un riquadro della Home fermato dal tetto per oggi richiede una volta**, dopo venti secondi, con il
 > commento di prima sopra se la chat risponde - *fino alla v4.636 restava fermo fino al giorno in cui tornava*. E un commento ancora in volo pesa sul tetto
 > quello che un commento costa di solito, 0,28 centesimi - *fino alla v4.636 la sua stima intera al prezzo dell'uscita, 0,75*.
@@ -805,7 +814,7 @@ informativo senza vendor lock-in.
   >
   > **[v4.818] (2026-12-18)** **Una gara segnata oggi è «Oggi»**, con la bandierina e «Gara corsa», e non «Riposo»; nella settimana,
   > in un giorno senza sedute, la sagoma della gara sta nel cerchio al posto del numero, in rosso (`docs/DECISIONI.md`, 2026-12-18 (2)).
-  > **[v4.819] (2026-12-18)** **Sotto le palestre della proposta del piano «Rifai solo le schede palestra»**, con una casella per dire
+  > **[v4.819] (2026-12-18)** *(dalla v4.918, 28/12, si scrive in «Cambia qualcosa»)* **Sotto le palestre della proposta del piano «Rifai solo le schede palestra»**, con una casella per dire
   > cosa cambiare: le schede si riscrivono e il resto del piano resta; e la foto di un esercizio si apre nel suo foglio
   > (`docs/DECISIONI.md`, 2026-12-18 (4)).
   > **[v4.820] (2026-12-18)** **Nell'attesa del piano un taccuino per ogni scheda pronta**, «Scheda N pronta», e alla fine «Piano
@@ -2235,7 +2244,7 @@ informativo senza vendor lock-in.
 > gambe», i referti nuovi, gli accordi cambiati e la disponibilità della settimana. In cima restano il saluto e le frasi di un
 > invio appena fatto (salvato, non riuscito). Sulle altre pagine gli avvisi stanno dove stavano (`docs/DECISIONI.md`,
 > 2026-12-06 (7)).
-> **[v4.366] (2026-11-02)** **Gli avvisi in cima alle pagine sono carte come «Imposta il tuo piano»**, e portano dritti al
+> **[v4.366] (2026-11-02)** *(dalla v4.919, 28/12, «Scegli un obiettivo» e quanto ti muovi non hanno più un avviso)* **Gli avvisi in cima alle pagine sono carte come «Imposta il tuo piano»**, e portano dritti al
 > posto giusto (Luca: *«Gli avvisi rendili delle carte come quella del piano con link diretto alla sezione appropriata»*). Erano
 > scatolette con la frase e «Apri il profilo ›»; ora ognuno ha un titolo («Finisci la configurazione», «Aggiungi la data di
 > nascita», «Completa il profilo», «Pesati oggi», «Scegli un obiettivo», «Attenzione alle gambe»), la frase di prima e il bottone
@@ -4003,7 +4012,7 @@ informativo senza vendor lock-in.
 > foglio aperto. Prima il foglio stava su `/programmazione`, e ci portavano quei collegamenti. **E «Programma una settimana» non
 > c'è più** (decisione 13, *«si fa tutto tramite piani»*): via la pagina `/programmazione` con la settimana proposta dal coach
 > (`/planned/propose*`), la voce del cassetto, la richiesta della settimana in chat, il passo «La tua prima settimana» della
-> configurazione (`/welcome/plan`), l'avviso della domenica e del lunedì sulla home e, su un piano a generatore spento,
+> configurazione, l'avviso della domenica e del lunedì sulla home e, su un piano a generatore spento,
 > «Proponi la settimana». Le settimane le scrivono i piani; una seduta sola si scrive nel foglio, o la propone il coach. Le
 > tabelle delle proposte restano, non lette, finché Luca non decide (`docs/DECISIONI.md`, 2026-10-09 (7)).
 > **[v4.174] (2026-10-09)** **«Nuova scheda» comincia dallo sport.** `/plans/new` è il passo 1 («Che sport è?», «Passo 1 di 3

@@ -13,7 +13,7 @@ dove se ne discostano, il perché sta in `docs/DECISIONI.md`. Le regole di allen
 | [`MODULO-PALESTRA.md`](MODULO-PALESTRA.md) | le regole delle schede di palestra, da aggiungere al nucleo (dal 21/12 tutte le regole di Davide con le risposte di Luca: circa 7.500 token, 10.000 con il nucleo): zone, livelli, sedute, dosi, recuperi, dolore, limiti | il modello che progetta le schede, insieme al nucleo |
 | [`TEMPLATE-MODULO.md`](TEMPLATE-MODULO.md) | come si scrive il modulo di un'altra disciplina (ciclismo, nuoto, forza…) | il team |
 
-**Dal 20/12 `CORE.md` e `MODULO-CORSA.md` sono nel prompt del modello** che legge il riquadro di «Nuovo piano»
+**Dal 20/12 `CORE.md` e `MODULO-CORSA.md` sono nel prompt del modello** che legge «Cambia qualcosa», sotto la proposta di un piano
 (`PlanNoteReader`, con `TrainingGuide`), per i piani con corsa o trail: il `pom.xml` li copia nel classpath
 (`guida/`) e il `Dockerfile` li porta nell'immagine. Quindi:
 

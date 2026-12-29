@@ -160,7 +160,7 @@ public class PlanBookService {
     }
 
     /**
-     * Un piano chiesto dal modulo «Nuovo piano», gia' letto ma non ancora controllato.
+     * Un piano chiesto con le due domande di «Nuovo piano» ({@link PlanFromAnswers}), non ancora controllato.
      *
      * @param eventId la gara gia' segnata che il piano prepara (da «Crea un piano per questa gara», o
      *     scelta nel modulo), o null
@@ -229,7 +229,7 @@ public class PlanBookService {
                     baselineKm, pace, fromNextWeek, daysOff, choice, mix, gym, wishes, false, false);
         }
 
-        /** Senza il riquadro di «Nuovo piano» (05/11): com'era la richiesta fino ad allora. */
+        /** Without the rules of the week an athlete asks for in their words. */
         public Request(Set<PlanPurpose> purposes, String title, SportType discipline, String sportName, Integer weeks,
                 LocalDate until, UUID eventId, String raceName, LocalDate raceOn, RaceGoal goal, Short daysPerWeek,
                 BigDecimal baselineKm, Short pace, boolean fromNextWeek, Set<DayOfWeek> daysOff, Choice choice,
@@ -483,7 +483,7 @@ public class PlanBookService {
                 }
             }
             plan.describe(purposes, title, request.discipline(), sport);
-            // Il riquadro di «Nuovo piano» (05/11): una disciplina in un giorno e i giorni senza sedute dure, che le settimane
+            // Quello che ha detto sotto la proposta (05/11): una disciplina in un giorno e i giorni senza sedute dure, che le settimane
             // rileggono a ogni riscrittura (MixedWeeks). I giorni «no» sono già fra quelli in cui non può (il controller).
             plan.setWishes(request.wishes());
             // What the coach changed when it read the proposal (28/12), read back at every rewriting like the wishes.

@@ -255,7 +255,6 @@ class TheNoteShapesThePlanWeeksTest {
         assertThat(PlanWishes.read(asked.column())).isEqualTo(asked);
         assertThat(PlanWishes.read("RUNS=THRESHOLD,GONE;SUNDAY=RUNNING").runs())
                 .as("a kind no longer there goes, the rest of the turn stays").containsExactly(PlanWishes.HardRun.THRESHOLD);
-        assertThat(asked.withoutRuns().runs()).as("a race block keeps its own phases").isEmpty();
     }
 
     /** The hard runs of a week, by day. */

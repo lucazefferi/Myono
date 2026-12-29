@@ -8,7 +8,7 @@ import app.myono.model.GymSplit;
 
 /**
  * Quello che l'atleta chiede a una scheda di palestra, da qualunque parte lo chieda: il modulo della creazione guidata,
- * la chat, un piano che ha bisogno delle sue palestre, la configurazione iniziale (04/10, Luca: <i>«Myono prima di creare
+ * la chat, un piano che ha bisogno delle sue palestre (04/10, Luca: <i>«Myono prima di creare
  * la scheda deve raccogliere più dati»</i>; 28/11: <i>«che siano nel form, che siano dalla chat, non cambia nulla»</i>).
  *
  * @param times         quante volte a settimana in palestra, da 1 a {@link #MOST_DAYS}

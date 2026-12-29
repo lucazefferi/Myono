@@ -304,7 +304,7 @@ reason, and that the value is derived from those texts rather than written down.
 **Le regole di un piano di corsa seguono la guida** (20/12): `docs/prodotto/allenamento/GUIDA-CORSA.md` dice progressioni,
 scale delle sedute, scarico e rientri. Chi cambia `PlanWriter`, `RaceSessions`, `ProgrammeWriter` o `Periodisation` la legge
 prima; dove il codice se ne discosta, il perché va in `docs/DECISIONI.md`, e le regole le decide Davide. **E il nucleo e il modulo
-della corsa sono nel prompt del riquadro di «Nuovo piano»** (`TrainingGuide`, solo per corsa e trail): una superficie nuova che
+della corsa sono nel prompt di «Cambia qualcosa», sotto la proposta di un piano** (`TrainingGuide`, solo per corsa e trail): una superficie nuova che
 li vuole li prende da lì, mai da una copia nel codice, e mette in conto i circa 8.000 token in `LIMITI.md`. **E il nucleo e il modulo
 della palestra sono le regole delle schede** (21/12, `TrainingGuide.gym` nel prompt di `GymDesigner`, circa 10.000 token in
 `LIMITI.md`): una regola o una dose di Davide si scrive in `MODULO-PALESTRA.md`, mai in una copia nel codice; dove la guida
@@ -641,10 +641,10 @@ allenamento nuovo di `PlanWriter.Workout` che si esegue a blocchi ha il suo caso
 **Una scheda di palestra la progetta il coach, e Java controlla i fatti** (28/11; fino ad allora la impostava Java -
 `GymSkeleton`, quattro candidati per spazio - e il modello sceglieva: il goblet squat come fondamentale di un intermedio, i
 piegamenti al posto della panca per chi corre. Luca: *«è il modello che deve progettare la scheda»*). Una strada sola,
-`GymDesigner`, per la creazione guidata, la chat, le schede dentro un piano e la configurazione iniziale: chi apre un
+`GymDesigner`, per la creazione guidata, la chat e le schede dentro un piano: chi apre un
 ingresso nuovo costruisce un `GymBrief` e chiama `GymBuilder.propose`, non un secondo scrittore. **Le schede dentro un piano hanno
-il loro `GymBrief` dal 30/11**: con «Nuove» «Nuovo piano» chiede le domande del builder (`GymBriefForm.from` sulla mappa del
-modulo, `readForAPlan`), il brief viaggia nella richiesta (`PlanBookService.Gym.asked`) e `GymBuilder.writeForAPlan` lo
+il loro `GymBrief` dal 30/11**: dal 28/12 lo scrive `PlanFromAnswers.gymOf` dalla ragione del piano, dal livello, dal luogo del profilo
+e dalle parole dette sotto la proposta, il brief viaggia nella richiesta (`PlanBookService.Gym.asked`) e `GymBuilder.writeForAPlan` lo
 adatta con `GymBrief.forThePlan(count)` - le volte e i giorni sono quelli del piano, e «Una sola» non c'è; senza risposte
 resta `GymBrief.forAPlan`. **Le regole di
 allenamento stanno in `MODULO-PALESTRA.md`** (dal 21/12; fino ad allora in `GymRules.TEXT`), date al coach come contesto con il

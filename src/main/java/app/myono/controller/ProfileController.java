@@ -288,7 +288,7 @@ public class ProfileController {
      * These fields of the profile, read from what was typed onto the form, and the refusals by field as message
      * keys - the numbers by their shape first ({@link ProfileNumbers}), then each constraint of
      * {@link ProfileForm} named in {@code validated}. The one reading of the profile's fields as text: the
-     * sheets of this page and the body and measures steps of the guided setup ({@code OnboardingController},
+     * sheets of this page and the body screen of the setup ({@code OnboardingController},
      * taglio 10, D6) go through it. A field not in {@code fields} is not read, so it is not written either.
      */
     static Map<String, String> readFields(java.util.Collection<String> fields, java.util.Collection<String> validated,

@@ -727,9 +727,8 @@ porta la classe; quello che scriveresti tu sarebbe un terzo di quel comportament
   27/09): il peso target dentro l'area chiusa della configurazione, e sedute, anni e km in una riga che il foglio di
   stile nasconde - un campo numerico ha sempre uno step, e «2,5» anni in una riga nascosta fermavano «Avanti» senza
   una parola. Di testo con `inputmode`, solo `maxlength`; il server rifiuta con la frase, e solo le righe che
-  salva (una disciplina non spuntata non rifiuta niente). **E la configurazione guidata** prende la virgola dal
-  taglio 10 (D6): peso, altezza e circonferenze con la lettura del profilo (`ProfileController.readFields`), peso
-  target e km con la forma di `/goals`.
+  salva (una disciplina non spuntata non rifiuta niente). **E «Chi sei?» dell'ingresso** prende la virgola: peso e
+  altezza con la lettura del profilo (`ProfileController.readFields`).
 
 **Un foglio a passi e' un foglio solo, completo nel markup.** Oggi e' «Nuova seduta» (`training/planned.html`, due
 `fieldset.event-step`, `data-event-steps-all`); «Fissa una gara o un evento» (`fragments/athlete-events :: eventSheet`)
@@ -773,7 +772,7 @@ lo e' stato dal 25/09 al 03/10, con i passi del programma e un secondo indirizzo
 - **La frase di una scelta che manca sta fuori dal gruppo** (Luca, 30/11): sopra un elenco lungo (`data-invalid-above`), sotto una
   fila sola (`data-invalid-below`); senza il segno `app.js` la scrive dopo la casella, che è nascosta dentro alla riga. I passi e
   «Indietro» di chi chiede una cosa alla volta li tiene `steps.js` (`static/CLAUDE.md`).
-- **Una pagina che nasconde parti secondo una scelta** («Nuovo piano», `[data-plan-for]`) **spegne** i campi
+- **Una pagina che nasconde parti secondo una scelta** **spegne** i campi
   delle parti che nasconde (`disabled`): un campo spento non ferma l'invio e non parte. Cosi' le date possono
   essere il calendario del telefono (`type="date"`, chiesto da Luca il 03/10), che scritto a meta' in una parte
   nascosta fermerebbe l'invio senza una parola. I numeri restano di testo con `inputmode` e un limite di

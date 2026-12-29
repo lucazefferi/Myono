@@ -117,7 +117,7 @@ final class MixedWeeks {
      * @param alikeSaidNo vero quando ha detto «Mai» o «Quando approvo io» ({@code users.alike_days_apart} vero): la sua
      *                    regola, che pesa {@link #ALIKE_SAID_NO}
      * @param cards       le schede di palestra dell'atleta che il piano usa, nell'ordine in cui le ha spuntate
-     * @param wishes      quello che ha scritto nel riquadro di «Nuovo piano» (05/11): una disciplina in un giorno, i giorni
+     * @param wishes      quello che ha scritto sotto la proposta del piano (05/11): una disciplina in un giorno, i giorni
      *                    senza sedute dure ({@link #wishCost}); i giorni «no» stanno già fra quelli in cui non può
      * @param beside      le sedute degli altri piani, e quelle scritte a mano d'altre discipline, quando l'atleta ha scelto
      *                    «Mettile lo stesso» (30/11, {@code macro_cycles.beside_others}): non chiudono il giorno e non
@@ -343,7 +343,7 @@ final class MixedWeeks {
 
     /**
      * Un giorno in cui l'atleta ha chiesto una disciplina («domenica sempre corsa») senza quella disciplina, in una settimana
-     * che ce l'ha (05/11, il riquadro di «Nuovo piano»): più di ogni regola di carico, meno del test della prima settimana.
+     * che ce l'ha (05/11, le parole sotto la proposta): più di ogni regola di carico, meno del test della prima settimana.
      */
     static final double WISHED_DAY = 20_000;
 
@@ -1021,7 +1021,7 @@ final class MixedWeeks {
     }
 
     /**
-     * Quanto una settimana si allontana da quello che l'atleta ha scritto nel riquadro di «Nuovo piano» (05/11): {@link
+     * Quanto una settimana si allontana da quello che l'atleta ha scritto sotto la proposta del piano (05/11): {@link
      * #WISHED_DAY} per ogni giorno chiesto per una disciplina che quel giorno non ce l'ha, quando la settimana ne ha almeno una
      * (una settimana senza nuoto non ha un nuoto da mettere di domenica); {@link #HARD_ON_AN_EASY_DAY} per ogni seduta dura in
      * un giorno senza sedute dure.

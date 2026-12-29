@@ -7,6 +7,7 @@ import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
@@ -30,10 +31,13 @@ import app.myono.dto.CatalogExercise;
 import app.myono.dto.CatalogExercise.Zone;
 import app.myono.dto.DisciplineMix.Part;
 import app.myono.dto.GymBrief;
-import app.myono.dto.GymBriefForm;
 import app.myono.dto.GymCard;
 import app.myono.dto.GymDraft;
+import app.myono.dto.PlanAnswers;
+import app.myono.dto.PlanChange;
+import app.myono.dto.PlanWishes;
 import app.myono.dto.ScannedSchedule.ScannedExercise;
+import app.myono.model.PlanReason;
 import app.myono.model.SportType;
 import app.myono.model.SupportedLanguage;
 import app.myono.repository.PainReportRepository;
@@ -154,10 +158,11 @@ class TheCardsOfAWeekLiveTogetherTest {
         });
     }
 
-    /** «Nuovo piano» with three gym days and these runs, and what they dictated, through the form that reads it. */
+    /** «Nuovo piano» with three gym days and these runs, and what they dictated under the proposal: the road the words take. */
     private static GymBrief asking(int runs) {
-        GymBrief read = GymBriefForm.from(Map.of("gymFocus", "coach_decides", "gymPreferences", SAID)).readForAPlan();
-        return read.forThePlan(3).withBeside(runs == 0 ? List.of() : List.of(new Part(SportType.RUNNING, runs)));
+        PlanAnswers answers = PlanAnswers.none(ATHLETE).because(PlanReason.FIT).on(List.of(DayOfWeek.MONDAY), List.of(SportType.STRENGTH), null, null)
+                .then(SAID, PlanWishes.NONE, new PlanChange(null, null, null, null, null, null, true, null));
+        return PlanFromAnswers.requestOf(answers, List.of(), null, null, null, LocalDate.of(2026, 12, 28), null).gym().asked().forThePlan(3).withBeside(runs == 0 ? List.of() : List.of(new Part(SportType.RUNNING, runs)));
     }
 
     private List<List<CatalogExercise>> cardsOf(GymDraft draft) {
@@ -263,7 +268,7 @@ class TheCardsOfAWeekLiveTogetherTest {
                 "NOW DESIGN ONLY CARD 1,", card("Romanian_Deadlift", "smith-machine-hip-thrust", LEG_CURL, "hip-abduction",
                         "Standing_Calf_Raises", "Plank"),
                 "NOW DESIGN ONLY CARD 2,", card("Machine_Bench_Press", ROW, "glute-bridge", "Dead_Bug")));
-        GymBrief brief = GymBriefForm.from(Map.of("gymFocus", "coach_decides")).readForAPlan().forThePlan(2)
+        GymBrief brief = GymBrief.forAPlan(2)
                 .withBeside(List.of(new Part(SportType.RUNNING, 3)));
 
         List<CatalogExercise> week = cardsOf(designer.design(ATHLETE, brief, List.of(), List.of())).stream()

@@ -188,7 +188,7 @@ public final class ProgrammeWriter {
     }
 
     /**
-     * Le settimane, con quello che l'atleta ha scritto nel riquadro di «Nuovo piano» (05/11, Luca: «Il nuovo piano deve
+     * Le settimane, con quello che l'atleta ha scritto sotto la proposta del piano (05/11, Luca: «Il nuovo piano deve
      * tenere conto dei giorni no per qualsiasi disciplina»): i giorni «no» sono già fra quelli in cui non può, la disciplina
      * chiesta in un giorno e i giorni senza sedute dure li sistema {@link #wished}. La stessa per il calendario e per la
      * pagina del programma.
@@ -272,7 +272,7 @@ public final class ProgrammeWriter {
     }
 
     /**
-     * La settimana con quello che l'atleta ha chiesto nel riquadro di «Nuovo piano» ({@link PlanWishes}): prima la disciplina
+     * La settimana con quello che l'atleta ha chiesto sotto la proposta del piano ({@link PlanWishes}): prima la disciplina
      * chiesta in un giorno - la sua ultima seduta della settimana, il lungo per la corsa, si scambia con quel giorno - poi i
      * giorni senza sedute dure, dove una dura si scambia con una facile, o con un riposo in un giorno in cui può, che stia
      * lontana dalle altre dure. La settimana della gara resta com'è, e un giorno in cui non può non riceve niente. Quando uno

@@ -2096,7 +2096,7 @@ fa». Le correzioni sono in DECISIONI 2026-09-27 (5).
   come 399. Il rilascio non tocca i dati: `OPERAZIONI.md` §1.1 ha le query in lettura, **non eseguite in produzione**.
   *Da decidere*: correggere a mano o chiederlo all'atleta. *Se non si fa:* un peso di 395 kg resta nel profilo, nel
   grafico e nel prompt del coach, e le percentuali della settimana contano 125 km.
-- **Una guardia nel server per le note doppie** (**Luca**, proposta della critica del server, E17): con lo script le
+- *(Superata dal 28/12: l'ingresso non chiede più note.)* **Una guardia nel server per le note doppie** (**Luca**, proposta della critica del server, E17): con lo script le
   note partono una volta (`data-send-once`); senza script un doppio tocco, e dopo il PRG di D10 niente più il
   ricarica, le salva due volte, e ogni riga costa un'interazione. La proposta: in `saveNotes` una riga uguale (senza
   spazi e maiuscole) a una nota scritta dall'atleta, o ripetuta nello stesso invio, si salta - una query per indice
@@ -2121,13 +2121,13 @@ piano e le cinque aggiunte dalla critica della pagina. Tutte di **Luca**, salvo 
   una schermata in meno da cui uscire.
 - **T10-D3, niente − e + su peso, altezza e km**: il campo di testo con la virgola (taglio 6). *Se non si fa:* nessuna
   differenza; i segni sarebbero un componente nuovo.
-- **T10-D4, le sedute come numero 0-21** e non pastiglie 1-7 (**Davide**): un valore salvato oltre 7 si perderebbe al
+- *(Superata dal 28/12, DECISIONI 2026-12-28 (17).)* **T10-D4, le sedute come numero 0-21** e non pastiglie 1-7 (**Davide**): un valore salvato oltre 7 si perderebbe al
   primo salvataggio. *Se non si fa:* resta il numero.
-- **T10-D5, il livello in vista** sotto la disciplina scelta e non dietro a un foglio (**Davide**; la richiesta del
+- *(Superata dal 28/12, DECISIONI 2026-12-28 (17).)* **T10-D5, il livello in vista** sotto la disciplina scelta e non dietro a un foglio (**Davide**; la richiesta del
   22/09, «una domanda che non si vede è una domanda che non è stata fatta»). *Se non si fa:* resta in vista.
 - **T10-D6, «Indietro» e «Avanti» in colonna e nel flusso**, non affiancati e fermi in fondo (DECISIONI 30/08). *Se non
   si fa:* resta la colonna.
-- **T10-D7, il benvenuto a tre righe** con i titoli fissi e i nomi dei passi veri. *Se non si fa:* resta così.
+- *(Superata dal 28/12, DECISIONI 2026-12-28 (17).)* **T10-D7, il benvenuto a tre righe** con i titoli fissi e i nomi dei passi veri. *Se non si fa:* resta così.
 - **T10-D8, «Cosa hai impostato» con i valori che il modello ha già** (corpo, allenamento, obiettivi) e «Fatto» per gli
   altri; le schede per nome e la prima nota costerebbero una lettura in più. *Se non si fa:* resta «Fatto».
 - **T10-D9, «Mantieni l'accesso» spento**, con la casella di sempre (il mock: interruttore acceso). *Se non si fa:*
@@ -2152,7 +2152,7 @@ piano e le cinque aggiunte dalla critica della pagina. Tutte di **Luca**, salvo 
 - **T10-D18, chi è già dentro e apre `/login`** vede la pagina di accesso invece della home: non in questo taglio. *Se
   non si fa:* un accesso in più, senza danno.
 - **T10-D19, `?error` resta nell'indirizzo**, e ricaricando si rilegge l'avviso. *Se non si fa:* nessuna differenza.
-- **T10-D20, le note oltre la decima** tornano nella casella con la frase del tetto (**Davide** per il numero, Luca); dal 02/10 la frase dice di riprovare tra un minuto (Luca: *«riprova tra un minuto»*, D-2 delle verifiche). *Se
+- *(Superata dal 28/12, DECISIONI 2026-12-28 (17).)* **T10-D20, le note oltre la decima** tornano nella casella con la frase del tetto (**Davide** per il numero, Luca); dal 02/10 la frase dice di riprovare tra un minuto (Luca: *«riprova tra un minuto»*, D-2 delle verifiche). *Se
   non si fa:* resta.
 - **T10-D21, «Nel tuo profilo» chiude la configurazione** come ogni uscita della fine (era un collegamento che la
   lasciava aperta). *Se non si fa:* resta così; tornare indietro sarebbe riaprire il difetto.
@@ -2165,9 +2165,9 @@ vero, il tema segue la tavolozza dal 29/09). Resta in lista:
   *Se non si fa:* senza script il colore si sceglie con un bersaglio un po' stretto.
 - **T10-D23, le tessere delle discipline in una colonna**, con la carta sotto la tessera scelta (il mock: 3+2 con le
   carte dopo). *Se non si fa:* resta la colonna; il 3+2 chiede un ordine a schermo diverso da quello della tastiera.
-- **T10-D24, «Analizza» accanto alla sua casella**, con un «Avanti» invisibile primo nel modulo (per Invio). *Se non si
+- *(Superata dal 28/12, DECISIONI 2026-12-28 (17).)* **T10-D24, «Analizza» accanto alla sua casella**, con un «Avanti» invisibile primo nel modulo (per Invio). *Se non si
   fa:* resta.
-- **T10-D25, il pieno della fine è «Vai alla home»** anche con una settimana proposta, che è la prima riga in evidenza.
+- *(Superata dal 28/12, DECISIONI 2026-12-28 (17).)* **T10-D25, il pieno della fine è «Vai alla home»** anche con una settimana proposta, che è la prima riga in evidenza.
   *Alternativa*: il pieno porta alla settimana. *Se non si fa:* resta come il mock.
 - **Un nome e una data di nascita rifiutati nella piega del corpo** riaprono la piega; un campo della piega scritto e
   poi richiuso parte lo stesso con «Avanti». *Se non si fa:* nessuna differenza; è voluto.
@@ -3581,7 +3581,10 @@ prova che ogni coach lo chiama» (`src/main/java/app/myono/service/CLAUDE.md`), 
 della cache che cambia quando cambiano la scheda o le sue note. **Se non si fa:** la home può consigliare le ripetute di
 domani senza sapere che la scheda di oggi è di gambe pesanti, mentre la chat lo sa.
 
-## 59. Le rifiniture dell'ingresso: il telefono per sistema, il benvenuto — *seguito del 31/10, da fare (Davide, 06/11: in un'altra sessione)*
+## 59. Le rifiniture dell'ingresso: il telefono per sistema, il benvenuto — *superata il 28/12*
+
+**Superata dal 28/12** (DECISIONI 2026-12-28 (17)): l'ingresso sono due schermate, senza benvenuto e senza telefono; il telefono si
+collega dalla prima Home, solo dentro l'app. Il testo sotto è la richiesta com'era.
 
 Lasciate fuori di proposito dall'ingresso rifatto (DECISIONI 2026-10-31 (9)):
 1. **Le righe del telefono per sistema**: oggi «Collega il telefono» mostra sia Salute di Apple sia Health Connect. Luca: *«per
@@ -5431,7 +5434,7 @@ ragione va in `docs/DECISIONI.md`. Il dettaglio di ogni sessione è nella §6, s
 | ~~**§56**~~ | Una nota per ogni dolore | fatta: una nota per zona e lato, la chiusura di una sola proposta dal coach, le note di prima divise | — | chiuso il 13/11 |
 | **§57** | L'andamento delle schede a blocchi | passi e tempi di corsa e nuoto contro il previsto, una riga per il coach come per la palestra | — | in lista (31/10) |
 | ~~**§58**~~ | I riquadri della home leggono la scheda del giorno | fatta: lo stesso blocco della chat nel prompt dei riquadri, nell'impronta e nella chiave della cache | — | fatta il 13/11 |
-| **§59** | Le rifiniture dell'ingresso | le righe del telefono per sistema (dentro all'app solo la sua), il benvenuto unito a «Tu» | Luca: il benvenuto | in lista (31/10) |
+| **§59** | Le rifiniture dell'ingresso | le righe del telefono per sistema (dentro all'app solo la sua), il benvenuto unito a «Tu» | — | superata (28/12) |
 | ~~**§60**~~ | I piani leggono il livello nuovo | fatta: nuoto dal passo sui 100 m, Hyrox dal tempo, CrossFit e OCR dal livello: costanti in `PlanWriter` | Davide: conferma i numeri | fatta il 24/11 |
 | **§61** | ~~La CI di GitHub non parte~~ | ripartita: verde su ogni commit di `main` dal 01/11 | — | risolta |
 | **§64** | Il workflow `mobile` per l'app nuova | iPhone su TestFlight il 02/11 (build 55); la build nuova (il permesso delle Foto, 16/11) aspetta il rinnovo dei minuti di Actions; Android aspetta i segreti della firma su GitHub | Luca: il rinnovo dei minuti, i segreti Android | in lista (16/11) |

@@ -32,7 +32,7 @@ import app.myono.model.SportType;
  * per creare la/le schede; [...] deve tener conto di stile di vita e orari e ovviamente del profilo dello user»</i>.
  *
  * <p><b>Raccoglie e passa.</b> Dal 28/11 le schede le progetta il coach ({@link GymDesigner}), da ogni ingresso - la
- * creazione guidata, la chat, le palestre di un piano, la configurazione iniziale - e passano tutte di qui: questa classe
+ * creazione guidata, la chat, le palestre di un piano - e passano tutte di qui: questa classe
  * legge la settimana in cui cadono (le altre sedute e i riposi, {@link #week}) e la forma delle schede che l'atleta ha
  * già, e le scrive quando lui conferma. Fino ad allora sceglieva anche i giorni e raccoglieva i «bisogni» per le tabelle
  * di Java ({@code GymSkeleton}), che non ci sono più: i giorni li sceglie il coach guardando la settimana.
@@ -257,8 +257,8 @@ public class GymBuilder {
     }
 
     /**
-     * Lo stesso, con quello che l'atleta ha chiesto nel modulo di «Nuovo piano» (30/11): l'obiettivo, la durata, la
-     * divisione, l'esperienza, dove e gli esercizi, come nel builder. Null, decide Myono.
+     * Lo stesso, con quello che quel piano chiede alle schede ({@code PlanFromAnswers}): l'obiettivo, la durata, dove, e le parole
+     * dette sotto la proposta. Null, decide Myono.
      */
     public List<UUID> writeForAPlan(UUID userId, int count, List<UUID> alongside, GymBrief asked) {
         if (userId == null || count <= 0) {

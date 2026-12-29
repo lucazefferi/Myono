@@ -20177,7 +20177,7 @@ fieldset.effort-rating { display: block; border: 0; padding: 0; margin: 0; min-w
   font-size: 15px;
   white-space: nowrap;
 }
-/* Il riquadro di «Nuovo piano» (05/11) e, dall'11/12, la prima casella di «Riorganizza»: il microfono senza l'invio, quindi
+/* «Cambia qualcosa» sotto la proposta di un piano (28/12) e, dall'11/12, la prima casella di «Riorganizza»: il microfono senza l'invio, quindi
    nell'angolo; si manda con il bottone grande sotto. */
 .plan-note-field textarea,
 .replan-field-solo textarea { padding-bottom: 48px; }
