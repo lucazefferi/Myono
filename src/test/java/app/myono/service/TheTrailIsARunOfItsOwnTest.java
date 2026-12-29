@@ -72,6 +72,19 @@ class TheTrailIsARunOfItsOwnTest {
         }
     }
 
+    /** The rules between two days were written for the road: the trail beside the gym has the same week, session by session. */
+    @Test
+    @DisplayName("palestra e trail hanno gli stessi giorni e le stesse sedute di palestra e corsa")
+    void theTrailBesideTheGymIsPlacedLikeTheRoad() {
+        for (String gym : List.of("STRENGTH:2", "STRENGTH:3")) {
+            assertThat(shape(weeks("TRAIL:3," + gym, List.of()))).isEqualTo(shape(weeks("RUNNING:3," + gym, List.of())));
+        }
+    }
+
+    private static List<String> shape(List<List<PlanWriter.Session>> weeks) {
+        return weeks.stream().map(week -> week.stream().map(one -> one.day() + " " + one.workout()).toList().toString()).toList();
+    }
+
     @Test
     @DisplayName("un trail scritto a mano nella settimana conta fra i trail, e uno in meno lo scrive il piano")
     void theOneWrittenByHandCounts() {
