@@ -51,8 +51,9 @@ class TheTargetsAreSetUnderTheBarsTest {
                     .isLessThan(monitor.indexOf("class=\"nutrition-actions\""));
             int row = monitor.lastIndexOf("<div class=\"nutrition-more\"", opener);
             assertThat(row).as("%s: la riga degli obiettivi", foodPage).isBetween(barsEnd, opener);
-            assertThat(monitor.substring(barsEnd, row).replaceAll("(?s)<!--.*?-->", ""))
-                    .as("%s: subito sotto, senza niente in mezzo", foodPage).isBlank();
+            // The view of the figures ends with the rings here: the box of the meal that closes it is the Home's (29/12).
+            assertThat(monitor.substring(barsEnd, row).replaceAll("(?s)<!--.*?-->", "").strip())
+                    .as("%s: subito sotto, senza niente in mezzo", foodPage).isEqualTo("</div>");
 
             String before = monitor.substring(0, opener);
             assertThat(count(before, "<details")).as("%s: in vista, non dentro a una piega", foodPage)

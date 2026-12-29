@@ -161,7 +161,7 @@ class EveryWayOutLetsGoOfTheMicTest {
                 .contains("field.closest('.has-dictate')").contains("(spoken !== field.form && spoken)");
         assertThat(Files.readString(Path.of("src/main/resources/static/css/app.css"), StandardCharsets.UTF_8))
                 .as("nella tessera del pasto, piena nell'accento, il rosso non si legge")
-                .contains(".nutrition-actions > .meal-log .field-error { color: var(--ink); }");
+                .contains(".meal-slot > .meal-log .field-error { color: var(--ink); }");
     }
 
     @Test
