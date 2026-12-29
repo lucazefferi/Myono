@@ -60956,7 +60956,8 @@ grigio»*. La foto c'era già (`ScheduleVisionService.readBlocks`); «Me la scri
 - **Trovato strada facendo**: con la casella dei desideri vuota il server rispondeva 500 (`TextLimits.clip` di una stringa vuota
   è null); e la striscia del colore della carta sotto «Avanti» (alta 96 punti, per quando il bottone sta fermo sopra la barra in
   basso) sbordava di 72 punti sulla carta dopo e ne copriva la testata, anche quella di «Fotografa un'attività»: le carte sorelle
-  sotto la creazione le stanno sopra (`.card.plan-create ~ .plan-create-photo`).
+  sotto la creazione le stanno sopra (`.card.plan-create ~ .plan-create-photo`). **Dal 29/12 la striscia finisce con la carta**
+  (`overflow: clip` su `.card.plan-create`): disegnava anche un fondo squadrato sotto gli angoli tondi, e quella regola non serve più.
 - **Non fatto, di proposito**: camminata, escursione e nuoto restano «A breve» (il nuoto esce dall'app); le sedute di corsa del
   piano restano quelle del conto di Java (`PlanWriter`, `PlannedSessionCards`), senza costi.
 
