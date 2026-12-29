@@ -83,7 +83,7 @@ class TheNameWrapsWhereItIsWrittenTest {
                 .contains("[data-plan-autogrow]")
                 .as("prima a zero, altrimenti puo' solo crescere e cancellando una riga resta alto")
                 .contains("field.style.height = 'auto';")
-                .contains("field.style.height = field.scrollHeight + 'px';")
+                .contains("field.style.height = field.scrollHeight + field.offsetHeight - field.clientHeight + 'px';")
                 .as("un campo appena inserito non ha ancora ricevuto nessun evento")
                 .contains("htmx:afterSwap")
                 .as("il nome standard del catalogo arriva fuori banda dopo un salvataggio")
@@ -116,7 +116,7 @@ class TheNameWrapsWhereItIsWrittenTest {
     @DisplayName("nel valore non entra un a capo, ne' dal tasto ne' da un incolla")
     void noNewlineSurvivesInTheName() throws IOException {
         assertThat(read(JS))
-                .contains("if (event.key !== 'Enter') return;");
+                .contains("if (event.key !== 'Enter' || event.isComposing) return;");
         assertThat(read(SERVICE))
                 .as("gli spazi bianchi si incollano in uno solo, a capo compresi")
                 .contains("value.replaceAll(\"\\\\s+\", \" \")");

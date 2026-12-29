@@ -115,7 +115,7 @@ class TheFoodPageHoldsTheMonitorTest {
         String sheet = TheWeightSheetComesBackAsTypedTest.sheet(page, "pasto");
         assertThat(TheWeightSheetComesBackAsTypedTest.opening(sheet)).contains("open").contains("data-sheet-autoopen");
         assertThat(sheet).contains("È più lungo di quanto serva");
-        assertThat(TheBodyWeightTakesACommaTest.field(sheet, "meal")).contains("value=\"pasta al pomodoro\"");
+        assertThat(TheBodyWeightTakesACommaTest.mealIn(sheet)).isEqualTo("pasta al pomodoro");
     }
 
     @Test

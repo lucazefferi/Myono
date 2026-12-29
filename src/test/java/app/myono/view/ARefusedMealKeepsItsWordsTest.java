@@ -65,8 +65,8 @@ class ARefusedMealKeepsItsWordsTest {
                 BodyPages.render("diet/index", new BodyPages.Diet().get(refused.flash(), "pasto", "true").model()), "pasto");
         assertThat(TheWeightSheetComesBackAsTypedTest.opening(sheet)).contains("open");
         assertThat(sheet).containsPattern("<p class=\"alert alert-error\" data-arrive-here>È più lungo");
-        assertThat(TheBodyWeightTakesACommaTest.field(sheet, "meal"))
-                .contains("value=\"" + TOO_LONG.substring(0, TextLimits.MEAL_TEXT + 1) + "\"");
+        assertThat(TheBodyWeightTakesACommaTest.mealIn(sheet))
+                .isEqualTo(TOO_LONG.substring(0, TextLimits.MEAL_TEXT + 1));
     }
 
     @Test

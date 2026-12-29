@@ -6063,7 +6063,7 @@ window.myonoDito = (function () {
  * Trascinare i blocchi e gli esercizi mentre si scrive una scheda (04/12, Luca: «metti ovunque la logica di trascinare
  * blocchi per spostarli durante la creazione e modifica»).
  *
- * Gli elenchi a righe strette della creazione e della scheda a blocchi salvata ([data-plan-create-block-list],
+ * Gli elenchi a una riga per voce della creazione e della scheda a blocchi salvata ([data-plan-create-block-list],
  * [data-plan-create-exercise-list]): ogni riga ha la presa a sinistra nel suo sommario ([data-row-grip]). Lo stesso gesto
  * di «Riordina» - la presa, il sollevamento (myonoLift), sopra la metà del vicino va prima, sotto va dopo - e lo stesso
  * patto: niente va al server. Spostata la riga, l'elenco riceve «plan-rows-moved», e il modulo che lo conosce rinumera i
@@ -8152,7 +8152,7 @@ window.myonoDito = (function () {
 
   function updateControls(form) {
     var exercises = exerciseRows(form);
-    var maxExercises = parseInt(form.getAttribute('data-plan-create-max-exercises') || '12', 10);
+    var maxExercises = parseInt(form.getAttribute('data-plan-create-max-exercises') || '30', 10);
 
     exercises.forEach(function (exercise) {
       var removeExercise = exercise.querySelector('[data-plan-create-remove-exercise]');
@@ -8171,12 +8171,14 @@ window.myonoDito = (function () {
 
     var addExercise = form.querySelector('[data-plan-create-add-exercise]');
     if (addExercise) addExercise.disabled = exercises.length >= maxExercises;
+    var most = form.querySelector('[data-plan-create-most]');
+    if (most) most.hidden = exercises.length < maxExercises;
     reindex(form);
   }
 
   function addExercise(form) {
     var exercises = exerciseRows(form);
-    var max = parseInt(form.getAttribute('data-plan-create-max-exercises') || '12', 10);
+    var max = parseInt(form.getAttribute('data-plan-create-max-exercises') || '30', 10);
     if (exercises.length >= max) return null;
 
     var template = form.querySelector('[data-plan-create-exercise-template]');
