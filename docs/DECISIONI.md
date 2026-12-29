@@ -266,6 +266,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 
 ### Allenamenti, schede, programmi, calendario e percorso dell'atleta
 
+- 2026-12-29 (8) — «Nuovo piano»: chi divide la settimana, una scheda sul suo giorno, e pagine a riquadri colorati
 - 2026-08-29 — Le schede palestra hanno un giorno, e la colonna del giorno ha uno sforzo
 - 2026-08-30 — La configurazione guidata si attraversa, non si aggira
 - 2026-09-03 (5) — Una corsa scritta a mano non e' una seconda corsa
@@ -66826,3 +66827,35 @@ Non deciso: se un piano nuovo debba chiudere quello vecchio che occupa gli stess
 
 Prove: `TheMealBoxIsAlwaysInViewTest`, `TheFoodBoxOfVetroTest`, `ThePlanIsProposedBeforeItIsWrittenTest`, `TheProposalIsTheWeekTest`,
 `AProposalSurvivesTheBackgroundTest`, `mobile/tests/meal-box.test.mjs`, `mobile/tests/keep-asking.test.mjs`.
+
+## 2026-12-29 (8) — «Nuovo piano»: chi divide la settimana, una scheda sul suo giorno, e pagine a riquadri colorati
+
+Davide, sulla pagina dei giorni e sul suo mock: *«buttato lì un collegamento piccolo su una schermata enorme»*, *«le carte nere fanno
+schifo […] facciamo tutto con i bordini colorati, con i box colorati»*, e soprattutto *«deve esserci anche l'opzione decide Myono,
+perché sennò diventa tutto manuale […] L'utente che non ne ha voglia gli dice Myono fai te, e deve farlo bene. Quello che vuole
+invece se le sceglie da solo»*. E un tester: tre schede assegnate a parole a lunedì, mercoledì e venerdì, finite in altri giorni.
+
+**La domanda nuova.** Dopo «Che giorni puoi?» c'è «Chi divide la settimana?», con tre risposte che si toccano: «Fai tu, Myono»
+scrive subito il piano; «Te lo dico io» apre una casella da scrivere o dettare; «Uso le mie schede» mette una scheda su ogni giorno, e
+un giorno senza scheda resta «Decide Myono». La terza c'è solo per chi ha schede e per un piano con la palestra. È un'eccezione alla
+regola «una domanda nuova non si aggiunge» (28/12): qui la risposta la sa solo l'atleta, e chi non vuole pensarci fa un tocco.
+
+**Una scheda ha il suo giorno.** Il piano sapeva quali schede usare e non quando: `macro_cycle_cards` ha il giorno della settimana
+(V310), e la stessa scheda può stare in due giorni. Chi dispone la settimana (`MixedWeeks`) paga una scheda fuori dal suo giorno più di
+qualunque regola fra due giorni, tranne due sedute dure insieme. In una settimana che comincia dopo quel giorno la scheda va dove c'è
+posto. Vale anche per quella che scrive Myono: «lunedì petto e tricipiti» dice di che giorno è la scheda e che cosa allena.
+
+**Le parole si leggono prima della proposta**, con la stessa lettura di «Cambia qualcosa» (`PlanWords`): una chiamata, solo per chi
+sceglie «Te lo dico io». Le stesse parole non si rileggono, tranne quando cambiano i giorni. Se non si riescono a leggere si torna
+alla casella con dentro quello che si era scritto: un piano fatto senza quelle parole sarebbe un altro piano.
+
+**Le pagine.** I giorni sono righe con il nome intero, grandi quanto lo schermo permette; le risposte sono riquadri con il bordo e il fondo di
+un colore, rosa per quello che fa Myono e azzurro per quello che fa l'atleta. Anche «Ecco la tua settimana» ha un riquadro per ogni giorno
+di allenamento e scritte più grandi. Le pagine a passi non scorrono più di trenta punti quando ci stanno: l'altezza contava una
+testata più bassa di quella vera.
+
+**Limiti detti.** Con una scheda su ogni giorno, un piano di corsa e palestra diventa di sola palestra: è quello che l'atleta ha scelto, e la
+proposta lo mostra. Una settimana di scarico o di test ha meno palestre, e può saltare una delle schede.
+
+Prove: `ACardOfAPlanStaysOnItsDayIT`, `ANewPlanAsksWhyAndWhenTest`, `TheNewPlanPagesRenderTest`, `TheNoteShapesThePlanWeeksTest`,
+`ThePlanOfTwoAnswersTest`, `TheAskedExercisesAreInTheCardTest`.

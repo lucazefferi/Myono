@@ -821,6 +821,11 @@ più: il lettore, il record, la riga e il caso «quello senza il passo» di `The
 `Live workout … pace of N points, WRITTEN` anche dopo `Live intervals … saved`; `its trail did not hold` vuol dire un passo
 lasciato fuori, e le ripetute salvate lo stesso.
 
+### 6.1quinvicies Una scheda di un piano ha il suo giorno (V310)
+
+V310 aggiunge a `macro_cycle_cards` la colonna vuota `weekday` con il suo controllo, e cambia l'indice che impedisce i doppioni: tabella di
+poche righe per atleta, niente da fare. Durante il deploy l'istanza di prima continua a funzionare: scrive righe senza giorno.
+
 ### 6.1quatervicies La guida alla prima Home (V308)
 
 V308 aggiunge a `users` la colonna vuota `plan_guide` con il suo controllo: un `ALTER TABLE` senza riscrittura, niente da fare su

@@ -753,16 +753,19 @@ lo e' stato dal 25/09 al 03/10, con i passi del programma e un secondo indirizzo
   decide il server**: con la proposta è il 2, perché la proposta arriva da una lettura del server («Vedi proposta», «Nuova
   proposta»). Il passo 1 resta nel markup con `is-away`, nascosto solo sotto `@media (scripting: enabled)`: la freccia lo
   riporta senza una richiesta (`data-replan-back`, `app.js`), e senza script si vedono tutti e due.
-- **«Nuovo piano» sono tre domande** (28/12, *«dobbiamo snellire al massimo»*; `docs/lavoro/SNELLIRE.md`): «Perché ti alleni?»,
-  «Cosa vuoi allenare?» (29/12: il profilo dice che sport fai, il piano per quali è) e «Che giorni puoi?» (`training/plan-why.html`,
-  `plan-sports.html`, `plan-days.html`). **Chi prepara una gara ne ha due in più** (29/12, `docs/DECISIONI.md` (2)): «Che gara è?»
+- **«Nuovo piano» sono quattro domande** (28/12, *«dobbiamo snellire al massimo»*; `docs/lavoro/SNELLIRE.md`): «Perché ti alleni?»,
+  «Cosa vuoi allenare?» (29/12: il profilo dice che sport fai, il piano per quali è), «Che giorni puoi?» (`training/plan-why.html`,
+  `plan-sports.html`, `plan-days.html`) e «Chi divide la settimana?» (29/12, `plan-who.html`): «Fai tu, Myono», e il piano si scrive;
+  «Te lo dico io» (`plan-words.html`); «Uso le mie schede» (`plan-cards.html`). **«Decide Myono» c'è sempre**, anche giorno per giorno: una scelta non
+  diventa mai tutta a mano. **Una risposta è un riquadro grande con il bordo e il fondo di un colore** (`.who-box`, `.card-day`, `.day-row`): rosa quello che fa
+  Myono, azzurro quello che fa l'atleta; mai carte in bianco e nero, né una scelta vera in un collegamento piccolo. **Chi prepara una gara ne ha due in più** (29/12, `docs/DECISIONI.md` (2)): «Che gara è?»
   (`plan-race-kind.html`) e «Quando e dove?» (`plan-race-date.html`), con l'elenco `plan-race.html` prima, solo se in calendario ce n'è una. La gara che si sta scrivendo si vede con la **sua carta**, il
   frammento della Home (`week-strip :: raceCard`, `racePreview`), mai con un disegno rifatto per la pagina. Ognuna è una pagina del server nel guscio dell'ingresso (`fragments/onboarding-shell`), non un passo dentro un
   modulo lungo: le risposte stanno nella sessione (`PlanAnswers`), quindi «Indietro» è la pagina prima, già risposta. **Una domanda
   nuova non si aggiunge: si decide in Java** (`PlanFromAnswers`, `WeekShare`) e si lascia cambiare a parole sotto la proposta. Una
-  sigla o un segno di una risposta (`.day-key`, `.why-tile`, `.race-pick`) ha le sue regole dopo «fine dell'ingresso» in `app.css`.
+  sigla o un segno di una risposta (`.day-row`, `.why-tile`, `.race-pick`) ha le sue regole dopo «fine dell'ingresso» in `app.css`.
 - **La proposta di un piano è la sua settimana** (28/12, `training/plan-proposal.html`, `ProposedWeek`): una riga al giorno, riposi
-  compresi, e un tocco apre la scheda o i blocchi con i disegni di sempre (`plan-create :: gymCardRows`, `plan-blocks ::
+  compresi, un riquadro colorato per quelli con una seduta, e un tocco apre la scheda o i blocchi con i disegni di sempre (`plan-create :: gymCardRows`, `plan-blocks ::
   blockSummary`), mai uno loro. La settimana mostrata è quella che il piano ripete (`PlanProposals.typicalWeek`): intera, senza
   test né scarico, e la più piena. Le altre stanno in una piega in fondo. Sopra la settimana solo quello che l'atleta deve sapere
   prima del sì (le sedute che non ci stanno, cosa ha capito Myono), sotto «Cambia qualcosa: scrivilo o dillo». **Quello che le

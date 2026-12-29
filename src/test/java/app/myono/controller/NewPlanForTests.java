@@ -94,9 +94,10 @@ class NewPlanForTests {
         answers(new PlanBookService.Outcome(PLAN, null, null, 16, 0, 0));
         pending = new PendingPlans(new PlanCardDrafts(queued::add), reviewer, gymBuilder, programme, users, events, runs);
         doCallRealMethod().when(proposals).tried(any(), any());
-        questions = new NewPlanController(book, proposals, pending, features, events, users, mock(FeatureUses.class),
+        PlanWords words = new PlanWords(reader, pending, book, athlete);
+        questions = new NewPlanController(book, proposals, pending, words, features, events, users, mock(FeatureUses.class),
                 currentUser, athlete, limiter, eventsPerHour);
-        proposal = new PlanProposalController(book, proposals, pending, reader, gymBuilder, welcome, currentUser, athlete);
+        proposal = new PlanProposalController(book, proposals, pending, words, gymBuilder, welcome, currentUser, athlete);
     }
 
     void signedIn(UUID who) {
@@ -174,15 +175,32 @@ class NewPlanForTests {
         return questions.dated(name, place, when, day, session, redirect);
     }
 
-    /** «Che giorni puoi?», with the sports of the profile and no card of the athlete's. */
+    /** «Che giorni puoi?», with the sports of the profile, and «Fai tu, Myono». */
     String on(String... days) {
         return on(List.of(days), null, null, null, new RedirectAttributesModelMap());
     }
 
-    /** The same with the sports of this plan first, when they are not left as the profile has them. */
+    /**
+     * The same with the sports of this plan first, when they are not left as the profile has them. With cards the athlete divides
+     * the week: the first card on the first day, and so on.
+     */
     String on(List<String> days, List<String> sports, String written, List<String> cards, RedirectAttributesModelMap redirect) {
         String next = sports == null ? NewPlanController.DAYS : training(sports, written, redirect);
-        return next.endsWith(NewPlanController.DAYS) ? questions.on(days, cards, null, session, redirect) : next;
+        if (!next.endsWith(NewPlanController.DAYS)) {
+            return next;
+        }
+        String then = questions.on(days, session, redirect);
+        if (then.endsWith(NewPlanController.DAYS)) {
+            return then;
+        }
+        return cards == null ? questions.myonoDoes(session, redirect)
+                : questions.onTheirDays(java.util.stream.IntStream.range(0, Math.min(days.size(), cards.size()))
+                        .mapToObj(i -> days.get(i) + ":" + cards.get(i)).toList(), session, redirect);
+    }
+
+    /** «Te lo dico io», after the days. */
+    String said(String words, RedirectAttributesModelMap redirect) {
+        return questions.asSaid(words, session, redirect);
     }
 
     /** «Cosa vuoi allenare?». */

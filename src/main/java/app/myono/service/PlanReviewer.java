@@ -434,7 +434,7 @@ public class PlanReviewer {
                                 + (hands != null && hands.named().contains(one.catalogId()) ? " asked" : "")).toList()));
             }
         }
-        List<UUID> own = request.gym() == null ? List.of() : request.gym().cards();
+        List<UUID> own = request.gym() == null ? List.of() : request.gym().days().theirs().stream().distinct().toList();
         for (TrainingPlanView card : plans.withIds(userId, own)) {
             cards.add(new Shown(card.id(), card.name(), false, card.exercises().stream().map(this::line).toList()));
         }

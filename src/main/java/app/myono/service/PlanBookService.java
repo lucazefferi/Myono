@@ -261,25 +261,20 @@ public class PlanBookService {
     /**
      * Quello che il modulo chiede quando il piano ha la palestra (02/11, DA-FARE §65 passo 3).
      *
-     * @param cards       le schede di palestra dell'atleta da usare, nell'ordine spuntato: vuoto per «Nuove, me le scrive
-     *                    Myono» o per chi non ne ha
      * @param alike       la risposta a «Due attività uguali di fila», con la parola del modulo: {@code si}, {@code mai},
      *                    {@code chiedi} («Quando approvo io», 05/11), o null non risposto (la scelta di prima resta)
+     * @param days        what the athlete decided of the gym (29/12): their cards, with a day or without, and what Myono's are about
      * @param asked       quello che l'atleta ha chiesto alle schede che scrive Myono (30/11, il modulo a passi): l'obiettivo,
      *                    la durata, la divisione, l'esperienza, dove, gli esercizi; null, decide Myono
      */
-    public record Gym(List<UUID> cards, String alike, app.myono.dto.GymBrief asked) implements java.io.Serializable {
+    public record Gym(String alike, app.myono.dto.GymBrief asked, app.myono.dto.GymDays days) implements java.io.Serializable {
 
         private static final long serialVersionUID = 1L;
 
-        public static final Gym NONE = new Gym(List.of(), null);
-
-        public Gym(List<UUID> cards, String alike) {
-            this(cards, alike, null);
-        }
+        public static final Gym NONE = new Gym(null, null, app.myono.dto.GymDays.NONE);
 
         public Gym {
-            cards = cards == null ? List.of() : List.copyOf(new LinkedHashSet<>(cards));
+            days = days == null ? app.myono.dto.GymDays.NONE : days;
         }
     }
 
@@ -433,7 +428,7 @@ public class PlanBookService {
         // Le schede spuntate valgono per un piano del generatore che ha la palestra: senza script le righe si vedono anche
         // per un piano di corsa, o verso una maratona, e lì il server le ignora come il mix (DA-FARE §65).
         Gym gym = request.gym() == null ? Gym.NONE : request.gym();
-        List<UUID> cards = goal == null && gymDaysOf(request) > 0 ? gym.cards() : List.of();
+        List<UUID> cards = goal == null && gymDaysOf(request) > 0 ? gym.days().theirs() : List.of();
         if (!cards.isEmpty()) {
             String refusal = refuseCards(userId, request, cards);
             if (refusal != null) {
@@ -488,8 +483,9 @@ public class PlanBookService {
                     plan.setDisciplineMix(request.mix());
                 }
                 // Le schede dell'atleta al posto delle palestre del piano (V193), nell'ordine spuntato.
+                List<DayOfWeek> on = List.copyOf(gym.days().cards().keySet());
                 for (int i = 0; i < cards.size(); i++) {
-                    planCards.save(new MacroCycleCard(userId, plan.getId(), cards.get(i), i, false));
+                    planCards.save(new MacroCycleCard(userId, plan.getId(), cards.get(i), i, false, i < on.size() ? on.get(i) : null));
                 }
             }
             plan.describe(purposes, title, request.discipline(), sport);
@@ -539,22 +535,24 @@ public class PlanBookService {
      * ({@code myono_wrote}), e le settimane si riscrivono: le palestre che erano del generatore diventano quelle schede. Solo un
      * piano aperto dell'atleta, del generatore e non verso una gara contata, e solo schede sue di palestra.
      *
+     * @param on the weekdays of the first cards, in their order ({@link app.myono.dto.GymBrief#days}); the others go where the week has room
      * @return le sedute riscritte, o niente quando non si attacca niente
      */
     @Transactional
-    public Optional<PlanCalendar.Written> attachMyonoCards(UUID userId, UUID planId, List<UUID> written) {
+    public Optional<PlanCalendar.Written> attachMyonoCards(UUID userId, UUID planId, List<UUID> written, List<DayOfWeek> on) {
         Optional<MacroCycle> plan = openPlan(userId, planId).filter(one -> !one.isOfSchedules() && !one.isRaceBlock());
         if (plan.isEmpty() || written == null || written.isEmpty()) {
             return Optional.empty();
         }
         List<UUID> mine = schedules.findByUserIdAndIdIn(userId, written).stream()
                 .filter(card -> card.getSport() == SportType.STRENGTH).map(app.myono.model.TrainingPlan::getId).toList();
-        Set<UUID> already = planCards.ofPlan(userId, planId).stream().map(MacroCycleCard::getPlanId)
-                .collect(Collectors.toCollection(java.util.HashSet::new));
-        int position = already.size();
-        for (UUID id : written) {
+        List<MacroCycleCard> there = planCards.ofPlan(userId, planId);
+        Set<UUID> already = there.stream().map(MacroCycleCard::getPlanId).collect(Collectors.toCollection(java.util.HashSet::new));
+        int position = there.size();
+        for (int i = 0; i < written.size(); i++) {
+            UUID id = written.get(i);
             if (mine.contains(id) && position < MOST_CARD_ROWS && already.add(id)) {
-                planCards.save(new MacroCycleCard(userId, planId, id, position++, true));
+                planCards.save(new MacroCycleCard(userId, planId, id, position++, true, i < on.size() ? on.get(i) : null));
             }
         }
         return Optional.of(calendar.write(userId, planId, LocaleHolder.current()));
@@ -647,9 +645,10 @@ public class PlanBookService {
         if (cards.size() > MOST_CARDS_PER_GYM_DAY * gymDaysOf(request)) {
             return "trainingPlan.error.cards.tooMany";
         }
-        long mine = schedules.findByUserIdAndIdIn(userId, cards).stream()
+        Set<UUID> each = Set.copyOf(cards);
+        long mine = schedules.findByUserIdAndIdIn(userId, each).stream()
                 .filter(card -> card.getSport() == SportType.STRENGTH && !card.isStrengthTest()).count();
-        return mine == cards.size() ? null : "trainingPlan.error.cards";
+        return mine == each.size() ? null : "trainingPlan.error.cards";
     }
 
     /**
@@ -674,6 +673,11 @@ public class PlanBookService {
             return asked;
         }
         return (asked == null ? app.myono.dto.GymBrief.forAPlan(gymDaysOf(request)) : asked).withBeside(others);
+    }
+
+    /** The weekdays of the first cards Myono writes for this request, in their order: the days the athlete said what to train on. */
+    public static List<DayOfWeek> daysOfMyonosCards(Request request) {
+        return request.gym() == null ? List.of() : List.copyOf(request.gym().days().asked().keySet());
     }
 
     /**
@@ -714,14 +718,7 @@ public class PlanBookService {
      */
     @Transactional(readOnly = true)
     public List<app.myono.dto.PlanGymCard> gymCards(UUID userId, Locale locale) {
-        if (userId == null) {
-            return List.of();
-        }
-        // La scheda del test di forza no (06/11): si esegue da sola, una volta, e il piano la mette solo nel giorno del test.
-        UUID testCard = schedules.findFirstByUserIdAndStrengthTestTrue(userId).map(app.myono.model.TrainingPlan::getId)
-                .orElse(null);
-        List<app.myono.dto.TrainingPlanView> gym = library.library(userId).stream()
-                .filter(view -> view.sport() == SportType.STRENGTH && !view.id().equals(testCard))
+        List<app.myono.dto.TrainingPlanView> gym = gymOf(userId).stream()
                 .sorted(java.util.Comparator.comparing(app.myono.dto.PlanGymCard.Origin::of)).toList();
         if (gym.isEmpty()) {
             return List.of();
@@ -746,6 +743,22 @@ public class PlanBookService {
                     view.createdAt() == null ? null : day.format(view.createdAt().atZone(zone)), linesOf(view),
                     drawn.get(view.id()));
         }).toList();
+    }
+
+    /** The athlete's gym cards by their name, for who reads «lunedì la scheda A» ({@link PlanNoteReader}). */
+    @Transactional(readOnly = true)
+    public Map<String, UUID> gymCardNames(UUID userId) {
+        Map<String, UUID> names = new java.util.LinkedHashMap<>();
+        gymOf(userId).forEach(card -> names.putIfAbsent(card.name(), card.id()));
+        return names;
+    }
+
+    /** La scheda del test di forza no (06/11): si esegue da sola, una volta, e il piano la mette solo nel giorno del test. */
+    private List<app.myono.dto.TrainingPlanView> gymOf(UUID userId) {
+        UUID testCard = schedules.findFirstByUserIdAndStrengthTestTrue(userId).map(app.myono.model.TrainingPlan::getId)
+                .orElse(null);
+        return library.library(userId).stream()
+                .filter(view -> view.sport() == SportType.STRENGTH && !view.id().equals(testCard)).toList();
     }
 
     private static List<app.myono.dto.PlanGymCard.Line> linesOf(app.myono.dto.TrainingPlanView card) {

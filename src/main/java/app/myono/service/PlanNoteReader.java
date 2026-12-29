@@ -22,8 +22,10 @@ import tools.jackson.databind.ObjectMapper;
 
 import app.myono.dto.DisciplineMix;
 import app.myono.dto.GymBrief;
+import app.myono.dto.GymDays;
 import app.myono.dto.PlanChange;
 import app.myono.dto.PlanWishes;
+import app.myono.dto.TextLimits;
 import app.myono.model.GymPlace;
 import app.myono.model.SportType;
 
@@ -60,6 +62,12 @@ public class PlanNoteReader {
 
     /** What a plan can last when the athlete says it, in weeks. */
     private static final int FEWEST_WEEKS = 2;
+
+    /** How many of their cards the words are read with: the newest, and beyond them a name would cost more than it finds. */
+    private static final int MOST_CARDS = 30;
+
+    /** What one day's card is about, in characters: a few words, that go in the prompt of who writes it. */
+    private static final int MOST_ASKED = 120;
 
     /** The kilometres of a week an athlete can say: beyond, it is a number read wrong. */
     private static final int FEWEST_KM = 3;
@@ -111,11 +119,18 @@ public class PlanNoteReader {
      * @param days    the days they train on
      * @param minutes how long a gym session is
      * @param weeks   how many weeks, or null towards a race
+     * @param cards   the athlete's own gym cards by their name, that a day can be given (29/12); empty for a plan without the gym
      */
     public record Now(List<SportType> sports, List<DisciplineMix.Part> week, String written, Set<DayOfWeek> days,
-            int minutes, Integer weeks) {
+            int minutes, Integer weeks, Map<String, UUID> cards) {
+
+        public Now(List<SportType> sports, List<DisciplineMix.Part> week, String written, Set<DayOfWeek> days, int minutes,
+                Integer weeks) {
+            this(sports, week, written, days, minutes, weeks, Map.of());
+        }
 
         public Now {
+            cards = java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(cards));
             sports = List.copyOf(sports);
             week = List.copyOf(week);
             days = java.util.Collections.unmodifiableSet(days.isEmpty() ? EnumSet.noneOf(DayOfWeek.class) : EnumSet.copyOf(days));
@@ -155,7 +170,7 @@ public class PlanNoteReader {
         } finally {
             budget.releaseCallSlot(userId);
         }
-        return parse(reply, now.sports());
+        return parse(reply, now.sports(), now.cards());
     }
 
     /** The plan as it is, in the words the answer may use: its sports by their English name, the days, the numbers. */
@@ -179,6 +194,11 @@ public class PlanNoteReader {
         text.append("; gym sessions of ").append(now.minutes()).append(" minutes");
         if (now.weeks() != null) {
             text.append("; ").append(now.weeks()).append(" weeks long");
+        }
+        if (!now.cards().isEmpty()) {
+            text.append("\nTHEIR CARDS, the gym workouts they already have:");
+            now.cards().keySet().stream().limit(MOST_CARDS).forEach(name -> text.append(" \"")
+                    .append(name.replace('"', '\'').replace('\n', ' ')).append('"'));
         }
         return text.append('\n').toString();
     }
@@ -209,7 +229,7 @@ public class PlanNoteReader {
 
                 ANSWER WITH JSON AND NOTHING ELSE. No prose, no code fences. Every key, and only these:
 
-                {"off":["monday"],"on":["saturday"],"sports":[{"day":"sunday","sport":"running"}],"never":[{"day":"saturday","sport":"strength"}],"easy":["thursday"],"apart":false,"nextWeek":false{runs},"total":null,"times":[{"sport":"running","times":3}],"minutes":null,"weeks":null,"km":null,"place":null,"gym":false,"left":false}
+                {"off":["monday"],"on":["saturday"],"sports":[{"day":"sunday","sport":"running"}],"never":[{"day":"saturday","sport":"strength"}],"easy":["thursday"],"cards":[{"day":"monday","what":"petto e tricipiti"}],"apart":false,"nextWeek":false{runs},"total":null,"times":[{"sport":"running","times":3}],"minutes":null,"weeks":null,"km":null,"place":null,"gym":false,"left":false}
 
                 - "off": the weekdays they say they never train. "I can't on Mondays" is monday. Taking a day out of the
                   plan ("togli il giovedì") is that day here.
@@ -256,6 +276,11 @@ public class PlanNoteReader {
             - "gym": true when they ask something about what is inside the gym sessions: an exercise to have or to leave
               out, a muscle to train more or less, how the days are split. Their words are then given to who writes those
               sessions.
+            - "cards": what the gym session of a given weekday is, when they say it for that day: one of THEIR CARDS, with
+              its name copied exactly ("lunedì la scheda A" is monday with that card's name), or in at most eight words what
+              it trains ("il lunedì petto e tricipiti" is monday with "petto e tricipiti"). A weekday is in here once, and
+              not in "sports" too. Never guess a day: one of THEIR CARDS named with no weekday has "day" null, and anything
+              else about the gym with no weekday is "gym".
             - "left": true when they ask to change something none of the other keys can say, like the length of a run.
             """;
 
@@ -269,6 +294,11 @@ public class PlanNoteReader {
 
     /** The answer, kept inside the vocabulary: days of the week, sports of the plan, numbers in range. */
     Read parse(String reply, List<SportType> sports) {
+        return parse(reply, sports, Map.of());
+    }
+
+    /** @param cards the athlete's own cards by their name: a day given one of them has it, and not another one Myono writes */
+    Read parse(String reply, List<SportType> sports, Map<String, UUID> cards) {
         JsonNode root;
         try {
             root = json.readTree(reply == null ? "" : reply.strip().replaceAll("^```(json)?|```$", "").strip());
@@ -279,7 +309,7 @@ public class PlanNoteReader {
             return Read.problem("trainingPlan.note.unread");
         }
         PlanWishes wishes = wishes(root, sports);
-        PlanChange change = change(root, sports, wishes);
+        PlanChange change = change(root, sports, wishes, cards);
         return new Read(wishes, change, root.path("left").asBoolean(false) || refused(root, sports, change), null);
     }
 
@@ -347,10 +377,12 @@ public class PlanNoteReader {
     }
 
     /** What changes of the plan itself; a day in both lists stays out of the plan. */
-    private static PlanChange change(JsonNode root, List<SportType> sports, PlanWishes wishes) {
+    private static PlanChange change(JsonNode root, List<SportType> sports, PlanWishes wishes, Map<String, UUID> cards) {
+        GymDays gym = sports.contains(SportType.STRENGTH) ? gymDays(root.path("cards"), wishes.off(), cards) : GymDays.NONE;
         Set<DayOfWeek> on = days(root.path("on"), wishes.off());
         // A day asked for by its sport is a day they can train, whether or not they said it twice.
         on.addAll(wishes.sports().keySet());
+        on.addAll(gym.days());
         Map<SportType, Integer> times = new EnumMap<>(SportType.class);
         for (JsonNode entry : root.path("times")) {
             SportType sport = sport(entry.path("sport").asString(""), sports);
@@ -364,7 +396,39 @@ public class PlanNoteReader {
                 GymBrief.MINUTES.contains(minutes) ? minutes : null,
                 within(root.path("weeks").asInt(0), FEWEST_WEEKS, PlanBookService.MOST_WEEKS),
                 place(root.path("place").asString("")), root.path("gym").asBoolean(false),
-                within(root.path("km").asInt(0), FEWEST_KM, MOST_KM));
+                within(root.path("km").asInt(0), FEWEST_KM, MOST_KM), gym);
+    }
+
+    /** What the gym has on the days they named: their card where the name is one of theirs, and otherwise what Myono's is about. */
+    private static GymDays gymDays(JsonNode list, Set<DayOfWeek> off, Map<String, UUID> cards) {
+        Map<String, UUID> named = new java.util.HashMap<>();
+        cards.forEach((name, id) -> named.putIfAbsent(plain(name), id));
+        Map<DayOfWeek, UUID> theirs = new EnumMap<>(DayOfWeek.class);
+        Map<DayOfWeek, String> asked = new EnumMap<>(DayOfWeek.class);
+        List<UUID> anyDay = new ArrayList<>();
+        for (JsonNode entry : list) {
+            DayOfWeek day = day(entry.path("day").asString(""));
+            String what = entry.path("what").asString("").strip();
+            UUID card = named.get(plain(what));
+            if (day == null && card != null) {
+                anyDay.add(card);
+            }
+            if (day == null || what.isEmpty() || off.contains(day) || theirs.containsKey(day) || asked.containsKey(day)) {
+                continue;
+            }
+            if (card != null) {
+                theirs.put(day, card);
+            } else {
+                asked.put(day, TextLimits.clip(what.replaceAll("\\s+", " "), MOST_ASKED));
+            }
+        }
+        return new GymDays(theirs, asked, anyDay);
+    }
+
+    /** A name without what a reply can change of it: capitals, accents, spaces, quotes. */
+    private static String plain(String name) {
+        return java.text.Normalizer.normalize(name, java.text.Normalizer.Form.NFD).replaceAll("[^\\p{L}\\p{N}]+", "")
+                .toLowerCase(Locale.ROOT);
     }
 
     private static Integer within(int number, int least, int most) {

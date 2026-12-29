@@ -150,6 +150,30 @@ class TheNoteShapesThePlanWeeksTest {
         assertThat(reader.parse("non è JSON", List.of(SportType.RUNNING)).failed()).as("una risposta rotta si dice, non è «niente»").isTrue();
     }
 
+    /** A tester, 29/12: three cards said on their weekdays were in the calendar on others. */
+    @Test
+    @DisplayName("«lunedì la scheda A»: la scheda dell'atleta con quel nome, comunque sia scritto; quello che non è una sua è il tema di quella di Myono")
+    void theCardOfADayIsRead() {
+        PlanNoteReader reader = new PlanNoteReader(mock(CoachClient.class), mock(AiBudgetGuard.class), TestJson.mapper());
+        java.util.UUID legs = java.util.UUID.randomUUID();
+        java.util.UUID push = java.util.UUID.randomUUID();
+        Map<String, java.util.UUID> theirs = Map.of("Scheda A – Gambe", legs, "Spinta più", push);
+        String reply = """
+                {"off":["sunday"],"cards":[{"day":"monday","what":"scheda a - gambe"},{"day":"monday","what":"petto"},
+                 {"day":"wednesday","what":"  schiena\\n e bicipiti "},{"day":"sunday","what":"Spinta più"},{"day":"someday","what":"gambe"},
+                 {"day":null,"what":"SPINTA PIU"},{"day":"friday","what":""}]}""";
+
+        PlanNoteReader.Read read = reader.parse(reply, List.of(SportType.RUNNING, SportType.STRENGTH), theirs);
+
+        app.myono.dto.GymDays gym = read.change().gymDays();
+        assertThat(gym.cards()).as("la prima parola su un giorno vale, e un giorno «no» non ha una scheda").isEqualTo(Map.of(DayOfWeek.MONDAY, legs));
+        assertThat(gym.asked()).isEqualTo(Map.of(DayOfWeek.WEDNESDAY, "schiena e bicipiti"));
+        assertThat(gym.anyDay()).as("nominata senza un giorno").containsExactly(push);
+        assertThat(read.change().on()).as("il giorno detto c'è, anche se non era spuntato").contains(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY);
+        assertThat(reader.parse(reply, List.of(SportType.RUNNING), theirs).change().gymDays())
+                .as("un piano senza palestra non ha schede").isEqualTo(app.myono.dto.GymDays.NONE);
+    }
+
     @Test
     @DisplayName("«mai due sedute uguali di fila» e «parto dalla prossima settimana» si leggono anche loro")
     void apartAndNextWeekAreRead() {

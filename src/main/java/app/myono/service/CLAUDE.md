@@ -550,7 +550,9 @@ accanto più vecchio sì, o chi spegne l'interruttore resta dov'era (`APlanSitsB
 mano della sua disciplina le conta fra le sue** (02/11): le passa a `MixedWeeks` come fissate (`MixedWeeks.Extras`), ne scrive
 di meno, e non le adotta né le cancella mai - nessuna riga con `macro_cycle_id` vuoto si tocca da un piano. **E le schede di
 palestra dell'atleta** spuntate nel modulo (V193, `macro_cycle_cards`) prendono il posto delle sue palestre in
-`MixedWeeks.withCards`, lette da `SessionLoads.ofCards`: una scheda non si divide e non si riscrive mai. **E quello che l'atleta ha
+`MixedWeeks.withCards`, lette da `SessionLoads.ofCards`: una scheda non si divide e non si riscrive mai. **Una scheda può avere il
+suo giorno** (29/12, `GymDays`, V310): le righe di un piano possono avere due volte la stessa scheda, quindi si contano le righe e non le schede, e
+chi scrive o sposta le settimane le rilegge con il loro giorno (`MixedWeeks.offItsDay`, `NextCard`). **E quello che l'atleta ha
 scritto per cambiare il piano** (05/11, dal 28/12 sotto la proposta) lo tiene il piano come `PlanWishes` (V205) e lo paga `MixedWeeks.wishCost`: una
 regola nuova che viene dalle parole è un costo lì (nei blocchi verso una gara uno scambio di giorni in `ProgrammeWriter.wished`), e le
 parole le legge solo `PlanNoteReader`, una volta. Una chiave nuova delle parole passa da `PlanFromAnswers.takenBy`, che dice quali piani

@@ -119,7 +119,7 @@ class TheProposalIsTheWeekTest {
     @DisplayName("sette righe da lunedì a domenica: cosa si fa, quanto, e «Riposo»; un tocco apre gli esercizi o i blocchi")
     void aRowADay() {
         String page = page();
-        String week = TemplatePages.element(page, "<ul class=\"card typical-week\"");
+        String week = TemplatePages.element(page, "<ul class=\"typical-week\"");
         List<String> days = java.util.regex.Pattern.compile("<abbr title=\"([^\"]+)\">([^<]+)</abbr>").matcher(week).results()
                 .map(found -> found.group(1) + "/" + found.group(2)).toList();
         assertThat(days).containsExactly("Lunedì/Lun", "Martedì/Mar", "Mercoledì/Mer", "Giovedì/Gio", "Venerdì/Ven", "Sabato/Sab",
@@ -143,7 +143,7 @@ class TheProposalIsTheWeekTest {
         var bare = new ProposedWeek.Session(SportType.STRENGTH, "sport-strength", null, null, null, null, null, List.of(), null, false);
         Map<String, Object> model = model(new PlanProposals.Proposal(new PlanBookService.Outcome(UUID.randomUUID(), null, null, 3, 0, 0),
                 card(12), week(Map.of(1, List.of(bare))), List.of(), null, null));
-        String week = TemplatePages.element(page(model), "<ul class=\"card typical-week\"");
+        String week = TemplatePages.element(page(model), "<ul class=\"typical-week\"");
         assertThat(week).contains("Palestra").doesNotContain("<details").doesNotContain("<summary");
     }
 
@@ -152,7 +152,7 @@ class TheProposalIsTheWeekTest {
     void twoSessionsOnADay() {
         Map<String, Object> model = model(new PlanProposals.Proposal(new PlanBookService.Outcome(UUID.randomUUID(), null, null, 3, 0, 0),
                 card(12), week(Map.of(1, List.of(run(), gym("Gambe", 45)))), List.of(), null, null));
-        String week = TemplatePages.element(page(model), "<ul class=\"card typical-week\"");
+        String week = TemplatePages.element(page(model), "<ul class=\"typical-week\"");
         assertThat(week.split("<abbr title=\"Martedì\">", -1)).hasSize(2);
         assertThat(week.split("<details class=\"typical-session\">", -1)).hasSize(3);
     }

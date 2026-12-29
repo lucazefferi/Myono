@@ -2,7 +2,6 @@ package app.myono.controller;
 
 import app.myono.controller.PendingPlans.Pending;
 import app.myono.dto.AthleteEventView;
-import app.myono.dto.DisciplineMix;
 import app.myono.dto.PlanAnswers;
 import app.myono.dto.PlanChange;
 import app.myono.dto.PlanNoteSaid;
@@ -13,7 +12,6 @@ import app.myono.exception.NotFoundException;
 import app.myono.model.BesideChoice;
 import app.myono.model.EventKind;
 import app.myono.model.PlanReason;
-import app.myono.model.RaceGoal;
 import app.myono.model.SportType;
 import app.myono.security.CurrentUserProvider;
 import app.myono.service.GymBuilder;
@@ -54,18 +52,18 @@ public class PlanProposalController {
     private final PlanBookService book;
     private final PlanProposals proposals;
     private final PendingPlans pendings;
-    private final PlanNoteReader reader;
+    private final PlanWords words;
     private final GymBuilder gymBuilder;
     private final Welcome welcome;
     private final CurrentUserProvider currentUser;
     private final CurrentAthlete athlete;
 
-    public PlanProposalController(PlanBookService book, PlanProposals proposals, PendingPlans pendings, PlanNoteReader reader,
+    public PlanProposalController(PlanBookService book, PlanProposals proposals, PendingPlans pendings, PlanWords words,
             GymBuilder gymBuilder, Welcome welcome, CurrentUserProvider currentUser, CurrentAthlete athlete) {
         this.book = book;
         this.proposals = proposals;
         this.pendings = pendings;
-        this.reader = reader;
+        this.words = words;
         this.gymBuilder = gymBuilder;
         this.welcome = welcome;
         this.currentUser = currentUser;
@@ -155,7 +153,7 @@ public class PlanProposalController {
         model.addAttribute("daysUsed", joined || proposal.dropped() > 0 ? 0
                 : proposal.week().days().stream().filter(day -> !day.sessions().isEmpty()).count());
         model.addAttribute("daysGiven", PlanFromAnswers.daysOf(answers, taken.wishes()).size());
-        return shell("training/plan-proposal", model);
+        return shell("training/plan-proposal", answers, model);
     }
 
     /** The race the plan ends on: the date of the calendar it was made for, or the one it marks. */
@@ -166,9 +164,9 @@ public class PlanProposalController {
                         .max(Comparator.comparing(AthleteEventView::eventOn)).orElse(null);
     }
 
-    /** The page of the questions, with nothing to count: «Indietro» is the days, answered. */
-    private static String shell(String view, Model model) {
-        model.addAttribute("backTo", NewPlanController.DAYS);
+    /** The page of the questions, with nothing to count: «Indietro» is the last one, answered. */
+    private static String shell(String view, PlanAnswers answers, Model model) {
+        model.addAttribute("backTo", NewPlanController.lastOf(answers));
         model.addAttribute("backExact", true);
         return view;
     }
@@ -235,25 +233,13 @@ public class PlanProposalController {
         if (plan.answers().eventId() != null && pendings.dateOf(plan.answers(), today).isEmpty()) {
             return notChanged("trainingPlan.error.event", words, redirect);
         }
-        PendingPlans.Trains trains = pendings.trains(plan.answers(), today);
-        PlanNoteReader.Read said = reader.read(userId, nowOf(plan, trains), words);
-        if (said.failed()) {
-            return notChanged(said.errorKey(), words, redirect);
+        PlanWords.Heard heard = this.words.hear(plan.answers(), plan.request(), words, plan.request());
+        if (heard.errorKey() != null) {
+            return notChanged(heard.errorKey(), words, redirect);
         }
-        PlanNoteReader.Read read = PlanFromAnswers.takenBy(said, trains.trained(), trains.goal(),
-                plan.answers().reason() == PlanReason.RACE);
-        if (read.nothing()) {
-            return notChanged(read.left() ? "plan.change.notHere" : "plan.change.notUnderstood", words, redirect);
-        }
-        PlanAnswers answers = plan.answers().then(words, read.wishes(), read.change());
-        if (answers.trainable().isEmpty()) {
-            return notChanged("trainingPlan.error.noDays", words, redirect);
-        }
-        PlanBookService.Request request = pendings.requestOf(answers, athlete.now(), null, plan.request());
-        read = PlanFromAnswers.withoutTheGym(read, request);
-        if (read.nothing()) {
-            return notChanged("plan.change.notHere", words, redirect);
-        }
+        PlanAnswers answers = heard.answers();
+        PlanNoteReader.Read read = heard.read();
+        PlanBookService.Request request = heard.request();
         PlanProposals.Tried tried = proposals.tried(userId, request);
         request = tried.request();
         PlanBookService.Outcome outcome = tried.outcome();
@@ -273,21 +259,6 @@ public class PlanProposalController {
         redirect.addFlashAttribute("changeError", why);
         redirect.addFlashAttribute("changeWords", words);
         return "redirect:" + PROPOSAL + "#cambia";
-    }
-
-    /** The plan the athlete is looking at, for who reads their words. */
-    static PlanNoteReader.Now nowOf(Pending plan, PendingPlans.Trains trains) {
-        PlanBookService.Request request = plan.request();
-        RaceGoal goal = request.goal();
-        List<DisciplineMix.Part> week = goal != null ? List.of()
-                : request.mix().isMixed() ? request.mix().parts()
-                : List.of(new DisciplineMix.Part(request.discipline() == null ? SportType.OTHER : request.discipline(),
-                        request.daysPerWeek()));
-        // Every sport they train, also the one the days had no room for: naming it brings it back. Beside a sport of their
-        // own the plan puts a run and a gym by itself, and no word changes them.
-        List<SportType> sports = request.sportName() != null ? List.of(SportType.OTHER) : trains.trained().sports();
-        return new PlanNoteReader.Now(sports, week, request.sportName(), plan.answers().trainable(),
-                request.gym().asked().minutes(), request.weeks());
     }
 
     /**
@@ -332,10 +303,10 @@ public class PlanProposalController {
         welcome.done(userId);
         int missing = pendings.toWrite(plan);
         if (!plan.shown().isEmpty()) {
-            proposals.writeCards(userId, outcome.planId(), plan.drafted());
+            proposals.writeCards(userId, outcome.planId(), plan.request(), plan.drafted());
         } else if (missing > 0) {
             book.attachMyonoCards(userId, outcome.planId(), gymBuilder.writeForAPlan(userId, missing, plan.cards(),
-                    PlanBookService.gymAskedOf(plan.request())));
+                    PlanBookService.gymAskedOf(plan.request())), PlanBookService.daysOfMyonosCards(plan.request()));
         }
         session.removeAttribute(NewPlanController.ANSWERS);
         redirect.addFlashAttribute("successKey", "plan.started");

@@ -277,7 +277,7 @@ class TheAthletesWordsChangeThePlanTest {
         assertThat(plan.request().eventId()).as("la creazione la rifiuta da sé").isEqualTo(race.id());
 
         when(plan.events.view(any(), eq(race.id()), any())).thenReturn(java.util.Optional.of(race));
-        plan.questions.on(List.of("MONDAY"), null, "unisci", plan.session, new RedirectAttributesModelMap());
+        plan.questions.withTheOther("unisci", plan.session, new RedirectAttributesModelMap());
         plan.runTheJobs();
         ExtendedModelMap joined = page();
         assertThat(joined.get("canChange")).isEqualTo(false);
@@ -292,8 +292,7 @@ class TheAthletesWordsChangeThePlanTest {
     @Test
     @DisplayName("«Sostituisci», «Mettile lo stesso» e «Non metterle» restano anche dopo «Cambia qualcosa»")
     void theChoicesGivenOnTheWayStay() {
-        plan.questions.on(List.of("MONDAY", "WEDNESDAY", "FRIDAY", "SUNDAY"), null, "sostituisci", plan.session,
-                new RedirectAttributesModelMap());
+        plan.questions.withTheOther("sostituisci", plan.session, new RedirectAttributesModelMap());
         reads(off(DayOfWeek.WEDNESDAY), PlanChange.NONE, false);
         assertThat(say("mercoledì no")).isEmpty();
         assertThat(plan.request().daysOff()).as("la settimana è un'altra").contains(DayOfWeek.WEDNESDAY);

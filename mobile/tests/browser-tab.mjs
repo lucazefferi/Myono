@@ -67,6 +67,16 @@ class Element extends Target {
 
   hasAttribute(name) { return name in this.attributes; }
   getAttribute(name) { return this.attributes[name] ?? null; }
+  setAttribute(name, value) { this.attributes[name] = String(value); }
+  /** A copy with what is inside it, as `cloneNode(true)`. */
+  cloneNode() {
+    const copy = new Element(this.tag, { ...this.attributes });
+    copy.nodes = this.nodes.map((node) => (node instanceof Element ? node.cloneNode() : node));
+    copy.nodes.forEach((node) => { if (node instanceof Element) node.above = copy; });
+    return copy;
+  }
+  get childNodes() { return this.nodes.map((node) => (node instanceof Element ? node : { cloneNode: () => node })); }
+  replaceChildren(...nodes) { this.nodes = nodes; }
   matches(selector) { return selector.split(',').some((one) => fits(this, one.trim().replace(/\s*>\s*/g, ' >').split(/\s+/))); }
   closest(selector) { return this.matches(selector) ? this : this.parentElement?.closest(selector) ?? null; }
   querySelector(selector) { return this.querySelectorAll(selector)[0] ?? null; }

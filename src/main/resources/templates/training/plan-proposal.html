@@ -52,9 +52,9 @@
                 </li>
             </ul>
 
-            <ul class="card typical-week" th:unless="${proposal.week().days().isEmpty()}">
-                <li class="typical-day" th:each="day : ${proposal.week().days()}">
-                    <div class="typical-row is-rest" th:if="${day.sessions().isEmpty()}">
+            <ul class="typical-week" th:unless="${proposal.week().days().isEmpty()}">
+                <li class="typical-day" th:each="day : ${proposal.week().days()}" th:classappend="${day.sessions().isEmpty()} ? 'is-rest'">
+                    <div class="typical-row" th:if="${day.sessions().isEmpty()}">
                         <span class="typical-when"><abbr th:title="${day.name(#locale)}" th:text="${day.shortName(#locale)}">Mon</abbr></span>
                         <span class="typical-what" th:text="#{plan.week.rest}">Rest</span>
                     </div>
@@ -118,13 +118,8 @@
                               th:maxlength="${T(app.myono.dto.TextLimits).PLAN_NOTE}"
                               th:placeholder="#{plan.change.label}"></textarea>
                     <button type="button" class="replan-mic" data-dictate hidden
-                            th:attr="aria-label=#{replan.dictate},data-listening-label=#{replan.dictateStop}">
-                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
-                             stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="9" y="3" width="6" height="11" rx="3"/>
-                            <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>
-                        </svg>
-                    </button>
+                            th:attr="aria-label=#{replan.dictate},data-listening-label=#{replan.dictateStop}"><span
+                            th:replace="~{fragments/icons :: icon('mic')}"></span></button>
                 </span>
                 <button class="btn btn-secondary plan-change-send" type="submit"><span class="ai-mark" aria-hidden="true"><span
                         th:replace="~{fragments/icons :: icon('ai')}"></span></span><span

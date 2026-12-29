@@ -310,3 +310,4 @@ V306__a_plan_leaves_its_outcome.sql -2045505154
 V307__a_plan_keeps_what_the_coach_changed.sql 952866828
 V308__the_setup_leaves_the_plan_to_the_home.sql -555483436
 V309__a_race_says_where_and_how_far.sql 681121533
+V310__a_card_of_a_plan_has_its_day.sql -1603816550

@@ -33,6 +33,9 @@ class TheYesWritesTheCardsInOneGoTest {
     private static final UUID ATHLETE = UUID.randomUUID();
     private static final UUID PLAN = UUID.randomUUID();
 
+    /** A plan that says nothing of its gym days: Myono's cards go where the week has room. */
+    private static final PlanBookService.Request REQUEST = mock(PlanBookService.Request.class);
+
     private final PlanBookService book = mock(PlanBookService.class);
     private final GymBuilder gym = mock(GymBuilder.class);
     private final PlatformTransactionManager transactions = mock(PlatformTransactionManager.class);
@@ -52,14 +55,14 @@ class TheYesWritesTheCardsInOneGoTest {
         List<UUID> saved = List.of(UUID.randomUUID(), UUID.randomUUID());
         PlanCalendar.Written written = new PlanCalendar.Written(16, 0, 0);
         when(gym.saveForAPlan(ATHLETE, drafted)).thenReturn(saved);
-        when(book.attachMyonoCards(ATHLETE, PLAN, saved)).thenReturn(Optional.of(written));
+        when(book.attachMyonoCards(ATHLETE, PLAN, saved, List.of())).thenReturn(Optional.of(written));
 
-        assertThat(proposals.writeCards(ATHLETE, PLAN, drafted)).contains(written);
+        assertThat(proposals.writeCards(ATHLETE, PLAN, REQUEST, drafted)).contains(written);
 
         InOrder one = inOrder(transactions, gym, book);
         one.verify(transactions).getTransaction(any());
         one.verify(gym).saveForAPlan(ATHLETE, drafted);
-        one.verify(book).attachMyonoCards(ATHLETE, PLAN, saved);
+        one.verify(book).attachMyonoCards(ATHLETE, PLAN, saved, List.of());
         one.verify(transactions).commit(any());
         verify(transactions, never()).rollback(any());
     }
@@ -69,7 +72,7 @@ class TheYesWritesTheCardsInOneGoTest {
     void nothingSavedNothingPlaced() {
         when(gym.saveForAPlan(ATHLETE, drafted)).thenReturn(List.of());
 
-        assertThat(proposals.writeCards(ATHLETE, PLAN, drafted)).isEmpty();
-        verify(book, never()).attachMyonoCards(any(), any(), any());
+        assertThat(proposals.writeCards(ATHLETE, PLAN, REQUEST, drafted)).isEmpty();
+        verify(book, never()).attachMyonoCards(any(), any(), any(), any());
     }
 }

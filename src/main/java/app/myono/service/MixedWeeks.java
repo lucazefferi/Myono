@@ -99,7 +99,12 @@ final class MixedWeeks {
      * @param heavyAreas quanti distretti hanno due esercizi o più: a parità di pesante, la scheda che ne ha di più prende il
      *                   giorno pesante, e poi quella con più serie (Luca, 02/11)
      */
-    record Card(java.util.UUID id, SessionLoads.Load load, boolean heavy, int heavyAreas, int sets) {
+    record Card(java.util.UUID id, SessionLoads.Load load, boolean heavy, int heavyAreas, int sets, DayOfWeek on) {
+
+        /** A card on whichever day the week has for it. */
+        Card(java.util.UUID id, SessionLoads.Load load, boolean heavy, int heavyAreas, int sets) {
+            this(id, load, heavy, heavyAreas, sets, null);
+        }
 
         /** La seduta della scheda nel giorno di {@code instead}, la seduta del generatore di cui prende il posto. */
         PlanWriter.Session instead(PlanWriter.Session instead) {
@@ -474,7 +479,7 @@ final class MixedWeeks {
                 }
             }
             int gymTimes = timesOf(mix, SportType.STRENGTH);
-            sessions = withCards(sessions, extras.cards(), gymTimes, w);
+            sessions = withCards(sessions, extras.cards(), gymTimes, w, w == 0 ? base.planStart().getDayOfWeek() : DayOfWeek.MONDAY);
             if (mix.isMixed()) {
                 sessions = split(sessions);
             }
@@ -489,7 +494,7 @@ final class MixedWeeks {
             List<PlanWriter.Session> aside = besideByWeek.getOrDefault(w, List.of());
             List<LocalDate> hardSkipped = new ArrayList<>();
             List<Placed> placed = place(base, firstMonday.plusWeeks(w), sessions, pinned, extras.alikeWeight(), testsHere,
-                    extras.wishes(), extras.review(), last, aside, extras.hardBesideOk(), hardSkipped);
+                    extras.wishes(), extras.review(), daysOf(extras.cards()), last, aside, extras.hardBesideOk(), hardSkipped);
             List<PlanWriter.Session> testsAsked = sessions.stream().filter(one -> PlanTests.Test.is(one.workout())).toList();
             pendingTests = new ArrayList<>(testsAsked.stream().filter(test -> placed.stream()
                     .noneMatch(one -> one.session().sport() == test.sport() && PlanTests.Test.is(one.session().workout())))
@@ -577,10 +582,16 @@ final class MixedWeeks {
      * deadlifts, and with the leg card beside it that week had the legs in the gym two days running.
      */
     static List<PlanWriter.Session> withCards(List<PlanWriter.Session> sessions, List<Card> cards, int times, int w) {
+        return withCards(sessions, cards, times, w, DayOfWeek.MONDAY);
+    }
+
+    /** @param starts the first day the week can use: a plan begun on Wednesday has no Monday for the card of Monday */
+    private static List<PlanWriter.Session> withCards(List<PlanWriter.Session> sessions, List<Card> cards, int times, int w,
+            DayOfWeek starts) {
         if (cards.isEmpty() || times <= 0) {
             return sessions;
         }
-        List<Card> week = rotation(cards, times, w);
+        List<Card> week = ofTheWeek(cards, times, w, starts);
         List<PlanWriter.Session> gym = sessions.stream()
                 .filter(one -> one.sport() == SportType.STRENGTH && one.scheduleId() == null
                         && one.workout() != Workout.GYM_TEST)
@@ -605,6 +616,47 @@ final class MixedWeeks {
     private static int onTheLegs(Card card) {
         Intensity legs = card.load().of(Region.LOWER);
         return legs != null ? legs.ordinal() + 1 : card.load().known() ? 0 : Intensity.HEAVY.ordinal() + 1;
+    }
+
+    /**
+     * The cards of a week: the ones with a day of their own, every week, then the others in turn on what is left. In a week
+     * that begins after its day, a card comes last: there if nothing else fills the session.
+     */
+    static List<Card> ofTheWeek(List<Card> cards, int times, int w, DayOfWeek starts) {
+        List<Card> theirDay = cards.stream().filter(one -> one.on() != null).toList();
+        if (theirDay.isEmpty()) {
+            return rotation(cards, times, w);
+        }
+        List<Card> week = new ArrayList<>(theirDay.stream().filter(one -> one.on().compareTo(starts) >= 0).toList());
+        List<Card> others = cards.stream().filter(one -> one.on() == null).toList();
+        if (!others.isEmpty() && times > theirDay.size()) {
+            week.addAll(rotation(others, times - theirDay.size(), w));
+        }
+        theirDay.stream().filter(one -> !week.contains(one)).forEach(week::add);
+        return week;
+    }
+
+    /** The day each card has, for {@link #offItsDay}. */
+    private static Map<DayOfWeek, java.util.UUID> daysOf(List<Card> cards) {
+        Map<DayOfWeek, java.util.UUID> days = new java.util.EnumMap<>(DayOfWeek.class);
+        cards.stream().filter(one -> one.on() != null).forEach(one -> days.put(one.on(), one.id()));
+        return days;
+    }
+
+    /** A card away from the day the athlete gave it: worse than any rule between two days, except two hard sessions in one. */
+    static final double CARD_OFF_ITS_DAY = 5_000_000;
+
+    /** {@link #CARD_OFF_ITS_DAY} for every day whose card is in the week, and not there. */
+    static double offItsDay(PlanWriter.Session[] onDay, Map<DayOfWeek, java.util.UUID> days) {
+        double cost = 0;
+        for (var day : days.entrySet()) {
+            PlanWriter.Session there = onDay[day.getKey().getValue()];
+            boolean here = there != null && day.getValue().equals(there.scheduleId());
+            if (!here && java.util.Arrays.stream(onDay).anyMatch(one -> one != null && day.getValue().equals(one.scheduleId()))) {
+                cost += CARD_OFF_ITS_DAY;
+            }
+        }
+        return cost;
     }
 
     /** Le schede della settimana {@code w}: tutte quando bastano, se no la A o la B. */
@@ -713,7 +765,7 @@ final class MixedWeeks {
      */
     private static List<Placed> place(PlanWriter.Spec base, LocalDate monday, List<PlanWriter.Session> sessions,
             List<PlanWriter.Session> pinned, double alike, boolean firstWeek, PlanWishes wishes, PlanReview review,
-            LastWeek last, List<PlanWriter.Session> beside, boolean hardOk, List<LocalDate> hardSkipped) {
+            Map<DayOfWeek, java.util.UUID> cardDays, LastWeek last, List<PlanWriter.Session> beside, boolean hardOk, List<LocalDate> hardSkipped) {
         PlanWriter.Session[] aside = asideOf(beside);
         Set<DayOfWeek> blocked = EnumSet.noneOf(DayOfWeek.class);
         blocked.addAll(base.unavailable() == null ? Set.of() : base.unavailable());
@@ -734,7 +786,7 @@ final class MixedWeeks {
                 fixed[d] = one;
             }
         }
-        boolean spread = !pinned.isEmpty() || !wishes.isEmpty() || !beside.isEmpty();
+        boolean spread = !pinned.isEmpty() || !wishes.isEmpty() || !beside.isEmpty() || !cardDays.isEmpty();
         List<DayOfWeek> days = new ArrayList<>();
         for (DayOfWeek day : DayOfWeek.values()) {
             if (!blocked.contains(day) && fixed[day.getValue()] == null) {
@@ -746,7 +798,7 @@ final class MixedWeeks {
         List<PlanWriter.Session> kept = trimmed(sessions, days.size());
         double chosenDays = spread || kept.isEmpty() ? 0 : ProgrammeWriter.cost(ProgrammeWriter.chooseDays(kept.size(), blocked)
                 .stream().map(DayOfWeek::getValue).toList());
-        int[] order = new Search(kept, days, fixed, alike, spread, chosenDays, firstWeek, wishes, review, last, aside).best();
+        int[] order = new Search(kept, days, fixed, alike, spread, chosenDays, firstWeek, wishes, review, cardDays, last, aside).best();
         PlanWriter.Session[] onDay = fixed.clone();
         for (int i = 0; i < kept.size(); i++) {
             onDay[days.get(order[i]).getValue()] = kept.get(i);
@@ -804,6 +856,7 @@ final class MixedWeeks {
         private final boolean firstWeek;
         private final PlanWishes wishes;
         private final PlanReview review;
+        private final Map<DayOfWeek, java.util.UUID> cardDays;
         private final LastWeek last;
         private final PlanWriter.Session[] aside;
         private final int[] current;
@@ -820,11 +873,12 @@ final class MixedWeeks {
 
         Search(List<PlanWriter.Session> sessions, List<DayOfWeek> days, PlanWriter.Session[] fixed,
                 double alike, boolean spread, double chosenDays, boolean firstWeek, PlanWishes wishes, PlanReview review,
-                LastWeek last, PlanWriter.Session[] aside) {
+                Map<DayOfWeek, java.util.UUID> cardDays, LastWeek last, PlanWriter.Session[] aside) {
             this.sessions = sessions;
             this.aside = aside;
             this.wishes = wishes;
             this.review = review;
+            this.cardDays = cardDays;
             this.last = last;
             this.days = days;
             this.fixed = fixed;
@@ -897,7 +951,7 @@ final class MixedWeeks {
                 // Le regole fra i giorni sulla settimana con le sedute accanto (30/11): la più dura di ogni giorno.
                 PlanWriter.Session[] seen = besides(onDay, aside);
                 double cost = cost(seen, alike, spread) + (firstWeek ? testsLate(sessions, current, days) : 0)
-                        + wishCost(onDay, wishes) + acrossTheWeek(last.seen(), seen, alike) + sameDay(onDay, fixed, aside)
+                        + wishCost(onDay, wishes) + offItsDay(onDay, cardDays) + acrossTheWeek(last.seen(), seen, alike) + sameDay(onDay, fixed, aside)
                         + offTheChosenDays() + movedFromLastWeek(last.own(), onDay);
                 if (better(onDay, seen, cost)) {
                     bestCost = cost;

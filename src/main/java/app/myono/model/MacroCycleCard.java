@@ -37,21 +37,36 @@ public class MacroCycleCard {
     @Column(name = "myono_wrote", nullable = false, updatable = false)
     private boolean myonoWrote;
 
+    /** The weekday it is always on, 1 to 7, or null: Myono chooses (29/12, V310). */
+    @Column(name = "weekday", updatable = false)
+    private Short weekday;
+
     protected MacroCycleCard() {
         // for JPA
     }
 
     public MacroCycleCard(UUID userId, UUID cycleId, UUID planId, int position, boolean myonoWrote) {
+        this(userId, cycleId, planId, position, myonoWrote, null);
+    }
+
+    /** @param on the weekday the athlete gave it, or null */
+    public MacroCycleCard(UUID userId, UUID cycleId, UUID planId, int position, boolean myonoWrote, java.time.DayOfWeek on) {
         this.id = UUID.randomUUID();
         this.userId = userId;
         this.cycleId = cycleId;
         this.planId = planId;
         this.position = (short) position;
         this.myonoWrote = myonoWrote;
+        this.weekday = on == null ? null : (short) on.getValue();
     }
 
     public UUID getPlanId() {
         return planId;
+    }
+
+    /** The weekday the athlete gave it, or null. */
+    public java.time.DayOfWeek getWeekday() {
+        return weekday == null ? null : java.time.DayOfWeek.of(weekday);
     }
 
     public boolean isMyonoWrote() {

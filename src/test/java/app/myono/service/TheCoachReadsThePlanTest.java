@@ -116,7 +116,7 @@ class TheCoachReadsThePlanTest {
         return new PlanBookService.Request(EnumSet.of(goal == null ? PlanPurpose.IMPROVE_SPORT : PlanPurpose.RACE), null,
                 SportType.RUNNING, null, 6, null, null, null, null, goal, (short) 4, new BigDecimal("25"), null, false, off,
                 PlanBookService.Choice.ASK, DisciplineMix.read("RUNNING:2,STRENGTH:2"),
-                new PlanBookService.Gym(List.of(), null, asked), wishes, false, false);
+                new PlanBookService.Gym(null, asked, null), wishes, false, false);
     }
 
     private static PlanBookService.Request request() {

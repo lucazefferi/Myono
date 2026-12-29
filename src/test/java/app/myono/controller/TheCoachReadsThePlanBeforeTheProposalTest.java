@@ -78,7 +78,7 @@ class TheCoachReadsThePlanBeforeTheProposalTest {
 
         assertThat(plan.yes()).isEqualTo("redirect:/dashboard");
         assertThat(plan.written().review()).isEqualTo(COACHS);
-        verify(plan.proposals).writeCards(NewPlanForTests.ATHLETE, NewPlanForTests.PLAN, corrected);
+        verify(plan.proposals).writeCards(eq(NewPlanForTests.ATHLETE), eq(NewPlanForTests.PLAN), any(), eq(corrected));
         verify(plan.reviewer, times(1)).review(any(), any(), any(), any());
     }
 
@@ -101,7 +101,7 @@ class TheCoachReadsThePlanBeforeTheProposalTest {
         assertThat(plan.page(new ExtendedModelMap())).isEqualTo("training/plan-proposal");
         plan.yes();
         assertThat(plan.written().review()).isEqualTo(COACHS);
-        verify(plan.proposals, never()).writeCards(any(), any(), any());
+        verify(plan.proposals, never()).writeCards(any(), any(), any(), any());
     }
 
     @Test
