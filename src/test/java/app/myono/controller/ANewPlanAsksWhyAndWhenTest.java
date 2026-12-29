@@ -187,7 +187,8 @@ class ANewPlanAsksWhyAndWhenTest {
         plan.because("RACE");
         Set<String> races = new HashSet<>();
         races.add(raceVersion());
-        for (List<String> said : List.of(List.of("KM10", "", "3", ""), List.of("OTHER", "Corsa dei tre laghi", "3", ""),
+        for (List<String> said : List.of(List.of("KM10", "", "3", ""), List.of("HALF", "", "3", ""),
+                List.of("OTHER", "Corsa dei tre laghi", "3", ""),
                 List.of("OTHER", "Corsa di Natale", "3", ""), List.of("OTHER", "Corsa di Natale", "6", ""),
                 List.of("OTHER", "Corsa di Natale", "giorno", "2027-04-11"), List.of("OTHER", "Corsa di Natale", "giorno", "2027-04-18"))) {
             plan.questions.towards(null, said.get(0), said.get(1), said.get(2), said.get(3), plan.session, new RedirectAttributesModelMap());
@@ -293,7 +294,7 @@ class ANewPlanAsksWhyAndWhenTest {
         assertThat(tapped(UUID.randomUUID().toString())).as("un id che non è suo").isEqualTo("redirect:/piani/nuovo/gara");
     }
 
-    /** «Indietro» and another answer: the plan ended on the race of before, or a gym plan stayed bound to it. */
+    /** «Indietro» and another answer: without it the plan would end on the race of before, or a gym plan stay bound to it. */
     @Test
     @DisplayName("tornati indietro, un'altra gara o un'altra ragione lascia quella toccata prima; e una gara passata non si prepara più")
     void anotherAnswerLeavesTheRaceOfBefore() {

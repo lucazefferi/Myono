@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -344,5 +345,25 @@ class PlanCreateWizardTest {
                 .as("e il recupero, anche come intervallo «90/120» (01/11)")
                 .contains("planRestOrNone(set.getRestSeconds())")
                 .contains("clean(row.getNotes(), null, TextLimits.EXERCISE_NOTES)");
+    }
+
+    /**
+     * «Ricomincia da capo» is a word at the end of the line: the face of every button[class] won and drew it as a square box. And
+     * the strip under «Avanti» ends with the card, instead of drawing a square foot under its round corners.
+     */
+    @Test
+    @DisplayName("«Ricomincia da capo» è una scritta, non una scatola; e la carta della creazione finisce con i suoi angoli")
+    void theTopAndTheFootOfTheCard() throws IOException {
+        Cascade app = Cascade.app();
+        for (String style : List.of("bento", "galassia")) {
+            List<Cascade.El> restart = Cascade.chain("html[data-style=" + style + "]", "body", "main.app-shell", "div.steps-top",
+                    "button.steps-restart");
+            assertThat(app.winner(restart, "background", Cascade.Context.PHONE).value()).as(style).isEqualTo("none");
+            assertThat(app.winner(restart, "box-shadow", Cascade.Context.PHONE).value()).as(style).isEqualTo("none");
+            List<Cascade.El> card = Cascade.chain("html[data-style=" + style + "]", "body", "main.app-shell",
+                    "section.card.plan-create");
+            assertThat(app.winner(card, "overflow", Cascade.Context.PHONE).value())
+                    .as("«hidden» fermerebbe «Avanti», che resta sopra la barra").isEqualTo("clip");
+        }
     }
 }

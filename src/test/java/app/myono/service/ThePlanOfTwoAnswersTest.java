@@ -229,7 +229,7 @@ class ThePlanOfTwoAnswersTest {
                 eq(TODAY.minusWeeks(4).atStartOfDay(rome).toInstant()), eq(rome));
     }
 
-    /** A second «Cambia qualcosa» undid a part of the first, and the proposal said nothing: the last word wins only where they disagree. */
+    /** A second «Cambia qualcosa» must not undo the first in silence: the last word wins only where they disagree. */
     @Test
     @DisplayName("una seconda richiesta tiene tutto quello che chiedeva la prima: le regole, i numeri, il posto e le parole sulla palestra")
     void theSecondWordsJoinTheFirst() {

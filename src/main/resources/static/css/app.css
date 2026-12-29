@@ -997,9 +997,9 @@ nav.top button:hover { border-color: var(--accent-line); color: var(--accent-tex
   text-decoration: none;
 }
 /* The top of a form asked in steps (28/12): «Indietro», and at the end of the same line «Ricomincia da capo», so nothing under
-   it moves when the command goes away. */
+   it moves when the command goes away. The [class] is what wins over the face every button[class] takes further down. */
 .steps-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-button.steps-restart {
+button.steps-restart[class] {
   flex: none;
   min-height: 44px;
   margin: -8px 0 4px;
@@ -22556,7 +22556,11 @@ body:has(.ai-summary-box.is-asking) :is(.bottom-bar, .bar-glass) { visibility: h
    La freccia in cima, accanto a «Passo N di M», al posto di «Indietro» di ogni passo; «Avanti» fermo sopra la barra in basso a
    tutta larghezza; «C'è altro sotto» sopra di lui. Senza script tutto com'era: i passi si vedono tutti. */
 .plan-create-wizard { position: relative; }
-.plan-create-wizard .plan-create-arrow { position: absolute; top: -12px; left: -8px; z-index: 1; justify-content: center; align-items: center; }
+/* The strip under «Avanti» ends with the card: past it, it drew a square foot under the round corners and
+   covered the head of the card that follows (12/12, 29/12). `clip` and not
+   `hidden`, which would make a box that scrolls and stop the sticky «Avanti». */
+.card.plan-create { overflow: clip; }
+.plan-create-wizard .plan-create-arrow { position: absolute; top: -16px; left: -8px; z-index: 1; justify-content: center; align-items: center; }
 .plan-create-wizard.is-stepped .plan-create-nav [data-plan-create-back]:not(.plan-create-arrow) { display: none; }
 .plan-create-wizard.is-stepped .plan-create-nav { position: sticky; bottom: 96px; z-index: 3; margin-inline: -16px;
   padding: 16px 16px 8px; background: linear-gradient(180deg, transparent, var(--solid) 16px); }
@@ -22570,9 +22574,6 @@ body:has(.ai-summary-box.is-asking) :is(.bottom-bar, .bar-glass) { visibility: h
 /* Fra «Avanti» e la barra in basso il colore della carta: quello che scorre sotto non si legge fra i due (come «Nuovo piano»). */
 .plan-create-wizard.is-stepped .plan-create-nav::after { content: ""; position: absolute; left: 0; right: 0; top: 100%;
   height: 96px; background: var(--solid); pointer-events: none; }
-/* Con «Avanti» al suo posto, in fondo alla carta, quella striscia sborda di 72 punti sulla carta che viene dopo e ne copriva la
-   testata («Fotografa un'attività», «Me la scrive Myono»: 12/12). Le carte sorelle sotto la creazione le stanno sopra. */
-.card.plan-create ~ .plan-create-photo { z-index: 4; }
 
 /* ---------------------------------------------------------------------------
    Le carte chiuse dell'esecuzione sono righe basse (10/12, Davide, la variante A del mock: «Scheda esecuzione così»):

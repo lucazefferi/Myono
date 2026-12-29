@@ -289,7 +289,7 @@ class TheAthletesWordsChangeThePlanTest {
         verify(plan.reader, never()).read(any(), any(), any());
     }
 
-    /** Every «Cambia» was refused after «Sostituisci», because the question about the other plan came back. */
+    /** Were the choice lost, every «Cambia» after «Sostituisci» would be refused: the question about the other plan comes back. */
     @Test
     @DisplayName("«Sostituisci», «Mettile lo stesso» e «Non metterle» restano anche dopo «Cambia qualcosa»")
     void theChoicesGivenOnTheWayStay() {
@@ -334,7 +334,7 @@ class TheAthletesWordsChangeThePlanTest {
         assertThat(page().get("understood")).asList().extracting("sportKey").contains("gym.place.bodyweight");
     }
 
-    /** «Uso 4 giorni su 5» was wrong after a day was added, and said beside a week emptied by another workout. */
+    /** «Uso 4 giorni su 5» counts the days added too; it was said beside a week emptied by another workout. */
     @Test
     @DisplayName("i giorni che usa contano quelli aggiunti; con sedute saltate per altri allenamenti la frase dei giorni e quella delle volte non ci sono")
     void theDaysUsedAreTheOnesOfTheWeek() {
