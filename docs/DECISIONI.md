@@ -740,6 +740,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (4) — Una musica nostra sotto le storie del 2026
 - 2026-12-28 (5) — L'immagine del 2026 si legge intera anche in un post
 - 2026-12-28 (6) — Un piano nuovo lo rilegge il coach, e le sue regole valgono su ogni settimana: gambe fresche, corse che cambiano, palestra equilibrata
+- 2026-12-29 (1) — Un piano dice per quali sport è, e il trail resta trail
 - 2026-12-28 (17) — Entrare e avere un piano: due schermate e due domande
 - 2026-12-28 (15) — La conferma di un piano mette le schede nei giorni che la proposta ha mostrato
 - 2026-12-28 (10) — Un esercizio della seduta si apre sempre in cima, subito sotto la carta «In esecuzione»
@@ -66604,3 +66605,40 @@ allenamento già fatto non conta nel «+N» accanto al check-up, che dice cosa v
 che la Home ha già.
 
 Prove: `TodayCarouselTest.aWorkoutDoneIsNotRest`, `TheVetroHomeTest.aWorkoutOfTodayIsNotRest`.
+
+## 2026-12-29 (1) — Un piano dice per quali sport è, e il trail resta trail
+
+Davide, 29/12, davanti a «Nuovo piano» in due domande: *«Piano devo sempre mettere le discipline che voglio fare»*, e poi, più chiaro: negli
+obiettivi si dice che sport si fanno, nel piano per quali sport è quel piano. Chi fa palestra, corsa e trail può volere un piano solo per
+corsa e trail, o solo palestra e trail.
+
+**Com'era.** Dal 28/12 gli sport del profilo valevano per ogni piano, e si cambiavano da «Cambia», una parola sotto i giorni che non
+diceva abbastanza. E un piano di trail con altro non c'era: il trail diventava corsa su strada.
+
+**Adesso «Cosa vuoi allenare?» è una domanda sua**, sempre, fra il motivo (o la gara) e i giorni: `/piani/nuovo/discipline`, con le tessere
+di ogni altra scelta di uno sport. Gli sport del profilo arrivano spuntati, quindi chi vuole quelli tocca «Avanti»; quello che si cambia
+vale per quel piano e non tocca il profilo. Senza nessuna spunta si dice: prima valevano in silenzio quelli del profilo. È un'eccezione
+decisa alla regola «una domanda nuova non si aggiunge» (`docs/lavoro/SNELLIRE.md`): cosa allenare in un piano Java non lo può indovinare.
+
+**Verso una gara si chiede quello che ci può stare.** Una gara che si corre ha le due corse e la palestra, con la sua spuntata e ferma; vale
+anche per un trail, che fino a ieri aveva un piano di solo trail. Maratona, mezza, Hyrox e una gara di un altro sport hanno le loro
+sedute, e la domanda non c'è.
+
+**Il trail è una disciplina come le altre in un piano** (`DisciplineMix.MIXABLE`), e le sue sedute sono trail: anche un piano di solo trail
+le scriveva come corsa. I piani di trail già aperti le prendono dalla prossima riscrittura.
+
+**Ma corsa e trail sono le stesse gambe** (`SportType.isRun`), e insieme fanno la settimana di chi corre: un lungo solo, un giro solo di
+sedute dure, e le corse che il livello regge, non quelle di due sport. Scritte ognuna per conto suo erano due lunghi e due dure a
+settimana. Vanno sul trail prima il lungo, poi le salite, poi le facili; soglia, ripetute e il test restano sulla strada, dove un passo si
+può tenere. *Come si dividono è una regola di allenamento: scelta da Claude, da confermare con Davide.*
+
+**E le regole scritte per «corsa» valgono per tutte e due**: le gambe fresche prima di una dura, i chilometri della settimana, una corsa
+saltata da riprendere, le corse in due giorni di fila (`HeavyLegs`, `PlanReconciliation`, `WeekRearranger` e chi li chiama). Con il trail
+trasformato in strada non serviva; senza questo, un piano di palestra e trail avrebbe perso le sue protezioni. E «domenica corsa», detto
+sotto un piano di palestra e trail, è il suo trail.
+
+**Non fatto apposta**: i passi scritti accanto alle sedute di trail sono quelli della strada, com'era già. Su un sentiero dicono poco, e
+la guida preferisce il tempo: cambiarli è una regola per Davide.
+
+Prove: `TheTrailIsARunOfItsOwnTest`, `ANewPlanAsksWhyAndWhenTest`, `TheNewPlanPagesRenderTest`, `ThePlanOfTwoAnswersTest`,
+`mobile/tests/plan-days.test.mjs`.

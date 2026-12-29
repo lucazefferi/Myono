@@ -579,7 +579,8 @@ fatti per un piano nuovo non li filtra sul piano. Una regola nuova di allenament
 perché accanto e una riga in `APlanWritesEveryWeekTest`, che prova le regole su ogni scopo, disciplina e
 numero di sedute; la progressione della corsa e del trail (scale delle sedute dure, scarico, lungo, recupero, medio,
 cammina-corri: `PlanWriter.coached`, 20/12) ha le sue in `AGeneralPlanReadsLikeACoachsTest`, come i blocchi gara in
-`ARaceBlockReadsLikeACoachsTest`; una seduta nuova è una voce di `PlanWriter.Workout` con la sua chiave nelle due lingue
+`ARaceBlockReadsLikeACoachsTest`; **corsa e trail nello stesso piano sono una settimana di corsa sola** (`MixedWeeks.runsTogether`,
+29/12), e una regola sulle corse chiede `SportType.isRun()`, mai `== RUNNING`; una seduta nuova è una voce di `PlanWriter.Workout` con la sua chiave nelle due lingue
 (la prova rifiuta una voce che nessun piano scrive). **Un piano fatto di schede** (V150; dal 02/11 non se ne crea uno nuovo, una strada sola: restano quelli che ci sono) non ha generatore: le sue righe le scrive
 `PlanCalendar.writeSchedules` dalla settimana tipo, i giorni con una seduta da fare d'altro - scritta a mano compresa - si
 saltano e si contano (`ScheduleWeeks`), e la gara scarica con `LoadGrowth`. Un piano di schede non passa mai da `PlanWriter`

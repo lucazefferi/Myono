@@ -1695,6 +1695,9 @@ dialog > p.muted,
 .onboarding form:has(input[value="giorno"]:checked) .race-asked.is-day,
 .onboarding .plan-sports:has(input[value="OTHER"]:checked) .plan-other-name { display: block; }
 
+/* «Cosa vuoi allenare?»: the tiles of every other choice of a sport (.plan-tile), without the browser's frame of a group. */
+.onboarding .plan-sports > .sport-tiles { margin: 0 0 24px; padding: 0; border: 0; }
+
 /* «Che giorni puoi?»: seven keys (.day-key), and what they add up to under them. */
 .onboarding .day-keys { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0 -4px; padding: 0; border: 0; }
 @media (min-width: 400px) { .onboarding .day-keys { gap: 8px; margin: 0; } }
