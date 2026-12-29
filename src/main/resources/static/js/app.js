@@ -9406,6 +9406,138 @@ window.myonoDito = (function () {
 })();
 
 /* ---------------------------------------------------------------------------
+ * A tick answers the finger, not the network.
+ *
+ * Davide, 29/12, with a video of an exercise done one leg at a time: «non deve ricaricare con le esecuzioni unilaterali». Every
+ * tick sends the form and gets the whole card back, half a second later in the gym and three on a bad day: in the meantime the
+ * card faded, and a second tap was lost. So the tick (and its row, when the set is done) is painted at the tap, as the server
+ * will send it back; the card does not fade (`is-ticking`, app.css); and a tick tapped while the card is on its way waits and
+ * leaves right after it, which is how «left, right» is tapped. In flight a tap only completes: a double tap on a whole tick
+ * must not empty it. A request that fails puts everything back as it was.
+ *
+ * What the tap did - `half`, `done` or `undone` - is told with `set-ticked` on the button: the rest listens to that. It comes
+ * before the rest in this file because it stops a tap that does nothing. A tick that the validation refuses does not leave, and
+ * is not painted either (26/09, J2: the rest started over a refused tick).
+ * ------------------------------------------------------------------------ */
+(function () {
+  "use strict";
+
+  var painted = [];   // the ticks in flight, with what they looked like before
+  var waiting = [];   // the ticks tapped while the card was on its way: { value, tick }
+
+  /* The cells of the set, from its number to the tick; only the tick itself in a workout of blocks. */
+  function rowOf(tick) {
+    var row = [tick];
+    if (!tick.closest('.session-grid-kg')) return row;
+    for (var cell = tick.previousElementSibling; cell && !cell.matches('.plan-tick, .session-grid-h'); cell = cell.previousElementSibling) {
+      row.push(cell);
+    }
+    return row;
+  }
+
+  function paint(tick) {
+    var was = tick.getAttribute('aria-pressed');
+    var halves = Array.prototype.slice.call(tick.querySelectorAll('.plan-tick-half'));
+    var row = rowOf(tick);
+    painted.push({
+      tick: tick,
+      was: was,
+      classes: row.concat(halves).map(function (one) { return [one, one.getAttribute('class')]; })
+    });
+    var outcome = was === 'true' ? 'undone' : (halves.length && was === 'false' ? 'half' : 'done');
+    var full = outcome === 'undone' ? 0 : (outcome === 'half' ? 1 : halves.length);
+    tick.setAttribute('aria-pressed', outcome === 'half' ? 'mixed' : String(outcome === 'done'));
+    halves.forEach(function (half, n) { half.classList.toggle('is-full', n < full); });
+    if (outcome !== 'half' && row.length > 1) {
+      row.forEach(function (cell) {
+        cell.classList.toggle('is-done', outcome === 'done');
+        cell.classList.remove('is-later');
+        cell.classList.toggle('is-now', outcome === 'undone');
+      });
+    }
+    return outcome;
+  }
+
+  function putBack() {
+    painted.reverse().forEach(function (one) {
+      one.tick.setAttribute('aria-pressed', one.was);
+      one.classes.forEach(function (pair) { pair[0].setAttribute('class', pair[1]); });
+    });
+    painted = [];
+    waiting = [];
+  }
+
+  function answer(tick) {
+    var outcome = paint(tick);
+    if (outcome !== 'undone') {
+      tick.classList.add('is-just-ticked');
+      window.setTimeout(function () { tick.classList.remove('is-just-ticked'); }, 600);
+    }
+    tick.dispatchEvent(new CustomEvent('set-ticked', { bubbles: true, detail: { outcome: outcome } }));
+  }
+
+  // In capture, and only looking: the submit goes on to htmx, which sends it.
+  document.addEventListener('submit', function (event) {
+    var tick = event.submitter;
+    if (!tick || !tick.matches || !tick.matches('button[name="toggle"]') || !tick.form) return;
+    if (window.myonoRefuses && window.myonoRefuses(tick.form, tick)) return;
+    if (tick.form.classList.contains('htmx-request')) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (tick.getAttribute('aria-pressed') === 'true') return;
+      waiting.push({ value: tick.value, tick: tick });
+      answer(tick);
+      return;
+    }
+    tick.form.classList.add('is-ticking');
+    // One that waited was painted and told at its tap.
+    if (tick.hasAttribute('data-tick-waited')) return;
+    answer(tick);
+  }, true);
+
+  // The card is back, without the taps that came after it left: they are painted on the new one before it is seen.
+  document.addEventListener('htmx:afterSwap', function () {
+    painted = painted.filter(function (one) { return one.tick.isConnected; });
+    waiting = waiting.filter(function (one) {
+      if (one.tick.isConnected) return true;
+      one.tick = Array.prototype.find.call(document.querySelectorAll('button[name="toggle"]'), function (tick) {
+        return tick.value === one.value;
+      });
+      if (!one.tick || one.tick.disabled || one.tick.getAttribute('aria-pressed') === 'true') return false;
+      paint(one.tick);
+      return true;
+    });
+  });
+
+  // And they leave when htmx has taken the new card in.
+  document.addEventListener('htmx:afterSettle', function () {
+    var next = waiting[0];
+    if (!next || !next.tick.isConnected || next.tick.form.classList.contains('htmx-request')) return;
+    waiting.shift();
+    next.tick.setAttribute('data-tick-waited', '');
+    next.tick.form.requestSubmit(next.tick);
+  });
+
+  // htmx names the button of a click, and nobody clicked this one: without its name the save would tick nothing.
+  document.addEventListener('htmx:configRequest', function (event) {
+    var form = event.detail.elt;
+    var tick = form.matches && form.matches('form') ? form.querySelector('[data-tick-waited]') : null;
+    if (!tick) return;
+    tick.removeAttribute('data-tick-waited');
+    event.detail.parameters[tick.name] = tick.value;
+  });
+
+  document.addEventListener('htmx:afterRequest', function (event) {
+    var form = event.detail && event.detail.elt;
+    // Also the other buttons of the form («Aggiungi serie»), when a tick waits for them.
+    if (!form || !form.classList || !(form.classList.contains('is-ticking')
+        || waiting.some(function (one) { return one.tick.form === form; }))) return;
+    form.classList.remove('is-ticking');
+    if (!event.detail.successful) putBack();
+  });
+})();
+
+/* ---------------------------------------------------------------------------
  * Il recupero parte da solo quando spunti la serie.
  *
  * "Farei partire un mini timer quando spunti la check, dopo 3/5 secondi, con tempo di recupero
@@ -9539,7 +9671,7 @@ window.myonoDito = (function () {
     }
   }
 
-  function parti(secondi, quantesima, nome, schemaSuo, poi, seguente) {
+  function parti(secondi, quantesima, nome, schemaSuo, seguente) {
     if (!(secondi > 0)) {
       return;
     }
@@ -9553,17 +9685,13 @@ window.myonoDito = (function () {
     // resta la parola generica: una pillola con l'occhiello vuoto si legge come un difetto.
     // «Recupero» over what comes next, when the next set is known (21/12); otherwise the exercise's name over its set.
     if (quale) {
-      quale.textContent = seguente && !poi ? etichetta : (nome || etichetta);
+      quale.textContent = seguente ? etichetta : (nome || etichetta);
     }
     if (serie) {
       var forma = schemaSuo || schema;
       serie.textContent = (quantesima && forma) ? forma.replace('{0}', quantesima) : '';
       if (seguente) {
         serie.textContent = seguente;
-      }
-      // One arm or one leg at a time (10/12): after the first side the pill says which side comes next.
-      if (poi) {
-        serie.textContent = poi;
       }
     }
     pillola.hidden = false;
@@ -9574,25 +9702,15 @@ window.myonoDito = (function () {
     battito = window.setInterval(disegna, 250);
   }
 
-  // In CATTURA e senza fermare niente: l'invio e' quello che HTMX intercetta per spuntare la serie,
-  // e questo listener deve solo guardarlo passare.
-  document.addEventListener('submit', function (event) {
-    var premuto = event.submitter;
-    if (!premuto || !premuto.matches || !premuto.matches('button[name="toggle"]')) {
-      return;
-    }
-    // Una spunta che la validazione ferma non parte, e il recupero nemmeno. La validazione sta sullo
-    // stesso nodo, in cattura, registrata prima: il suo stopPropagation non ferma gli ascolti dello
-    // stesso nodo, e il recupero partiva sopra a una spunta rifiutata (26/09, J2). La domanda e'
-    // quella di casa, la stessa del salva e dell'attesa.
-    if (window.myonoRefuses && premuto.form && window.myonoRefuses(premuto.form, premuto)) {
-      return;
-    }
-    // aria-pressed e' lo stato PRIMA della spunta: "false" vuol dire che la si sta accendendo, "mixed" che ne manca meta'
-    // (un lato alla volta, 28/12). Chi
-    // toglie una spunta sta correggendo un errore, e il recupero di una serie che non ha fatto non
-    // ha ragione di scorrere.
-    if (premuto.getAttribute('aria-pressed') === 'true') {
+  /*
+   * The rest starts when a set is done (set-ticked, above). With one arm or one leg at a time that is the second half of the
+   * tick, not the first (29/12, Davide: «il rest deve partire dopo aver spuntato la seconda, non la prima»; since 28/12 it
+   * started at both). The first half, and a tick taken off, end the rest that was running: the next set has begun, or the set
+   * was not done.
+   */
+  document.addEventListener('set-ticked', function (event) {
+    var premuto = event.target;
+    if (event.detail.outcome !== 'done') {
       spegni();
       return;
     }
@@ -9609,8 +9727,8 @@ window.myonoDito = (function () {
       return;
     }
     parti(secondi, premuto.dataset.setN, modulo ? modulo.dataset.exerciseName : null,
-      modulo ? modulo.dataset.restPattern : null, premuto.dataset.restThen, dopo(modulo, premuto));
-  }, true);
+      modulo ? modulo.dataset.restPattern : null, dopo(modulo, premuto));
+  });
 
   /*
    * «1:30» in secondi, «90» in secondi; NaN per quello che non si legge. Si chiamava orologio, come la funzione che scrive
@@ -10661,34 +10779,6 @@ window.myonoDito = (function () {
 
   inizia(document);
   window.myonoPagina.quando(inizia);
-})();
-
-/* ---------------------------------------------------------------------------
- * La spunta di una serie scatta (Luca, 02/10, le micro-interazioni dei mock «Myono in movimento»).
- *
- * Il server ridisegna la carta dell'esercizio a ogni spunta, quindi la spunta che si vede dopo e' un elemento nuovo: si ricorda
- * quale e' stata toccata (il suo valore e' l'id della serie) e, arrivata la carta, la si accende con `is-just-ticked` se adesso e'
- * spuntata, o ne ha mezza accesa (un lato alla volta). Il foglio di stile fa lo scatto e l'anello. Senza script, o con
- * «riduci movimento», niente.
- * ------------------------------------------------------------------------- */
-(function () {
-  "use strict";
-  var toccata = null;
-  document.addEventListener('click', function (event) {
-    var spunta = event.target.closest && event.target.closest('.plan-tick');
-    toccata = spunta ? spunta.value : null;
-  }, true);
-  document.addEventListener('htmx:afterSwap', function () {
-    if (!toccata) return;
-    var id = toccata;
-    toccata = null;
-    var nuova = Array.prototype.find.call(document.querySelectorAll('.plan-tick'), function (una) {
-      return una.value === id;
-    });
-    if (!nuova || nuova.getAttribute('aria-pressed') === 'false') return;
-    nuova.classList.add('is-just-ticked');
-    window.setTimeout(function () { nuova.classList.remove('is-just-ticked'); }, 600);
-  });
 })();
 
 /* ---------------------------------------------------------------------------
@@ -14188,15 +14278,27 @@ document.addEventListener('toggle', function (event) {
  * prima un esercizio piuttosto che un altro»). Opening a card closes the others, so the page is the list of exercises
  * with the one being done open; any card can be opened, in any order, and it opens at the top (myonoExerciseOnTop).
  * Without a script every card opens on its own.
+ *
+ * The card a tick brings back is a new <details open>, and for the browser it has just opened: since 28/12 every tick sent the
+ * page to the top of the exercise, away from the finger (29/12, Davide, with a video). The exercise already open does not open
+ * again, so its card stays where it is.
  * ------------------------------------------------------------------------- */
 (function () {
   "use strict";
+  var atLoad = document.querySelector('details.session-exercise[open]');
+  var openOne = atLoad ? atLoad.id : null;
   document.addEventListener('toggle', function (event) {
     var card = event.target;
-    if (!card.matches || !card.matches('details.session-exercise') || !card.open) return;
+    if (!card.matches || !card.matches('details.session-exercise')) return;
+    if (!card.open) {
+      if (card.id === openOne) openOne = null;
+      return;
+    }
     document.querySelectorAll('details.session-exercise[open]').forEach(function (other) {
       if (other !== card) other.open = false;
     });
+    if (card.id === openOne) return;
+    openOne = card.id;
     window.myonoExerciseOnTop(card);
   }, true);
 })();

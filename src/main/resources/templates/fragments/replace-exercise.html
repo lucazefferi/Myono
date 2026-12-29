@@ -159,8 +159,16 @@
           flex alta al massimo quanto il foglio - schiacciava i suoi pezzi per starci: la carta «Non è nell'elenco?» perdeva
           altezza e il campo usciva sulla carta sotto, e la nota dei numeri e il bottone finivano sotto il bordo. */-->
         <div class="replace-scroll">
-        <p class="muted replace-copy" th:unless="${#lists.isEmpty(todaySwap.swap().options())}"
-           th:text="#{session.swap.copy}">Solo per oggi.</p>
+        <!--/* With the «?» that was beside the command (06/11, Davide: «Metti ? affianco a sostituisci per oggi»; here since
+             29/12, when the commands of the exercise became one row of tiles). */-->
+        <details class="explain replace-copy" th:unless="${#lists.isEmpty(todaySwap.swap().options())}">
+            <summary>
+                <span class="muted" th:text="#{session.swap.copy}">Solo per oggi.</span>
+                <span class="explain-mark" aria-hidden="true">?</span>
+                <span class="sr-only" th:text="#{session.swap.explain}">Cosa fa «Sostituisci per oggi»</span>
+            </summary>
+            <p class="explain-body" th:text="#{session.swap.help}">Solo per questa volta.</p>
+        </details>
         <p class="empty-note replace-copy" th:if="${#lists.isEmpty(todaySwap.swap().options())}"
            th:text="#{session.swap.none}">Nessuna alternativa.</p>
 

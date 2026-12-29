@@ -1408,11 +1408,8 @@ fermarsi, il perché e il «se non si fa».
   (DECISIONI 2026-09-26 (6)). La creazione guidata, l'ultima che scriveva il punto, dal 05/10 (la voce sopra).
 
 **In lista dopo le verifiche del tracker (4b, 26/09)**, con il perché e il «se non si fa»:
-- **Un secondo tocco sulla stessa spunta mentre la prima richiesta viaggia parte, e la rigira.**
-  `hx-disabled-elt="find button"`, dichiarato una volta sul tracker, si legge dal modulo che invia: nel
-  modulo dell'esercizio disabilita la spunta della serie 1, non quella premuta. La correzione è un
-  disabilitare legato al bottone premuto (una riga di `app.js` sull'invio) e va provata col dito. *Se non si
-  fa:* un doppio tocco lascia la serie spenta, e la carta che torna lo mostra: niente di perso in silenzio.
+- ~~**Un secondo tocco sulla stessa spunta mentre la prima richiesta viaggia parte, e la rigira**~~: fatto il 29/12
+  (DECISIONI 2026-12-29 (11)). In volo un tocco può solo completare, e aspetta la carta.
 - **Con due schede aperte i numeri li scrive l'ultima.** La scheda che non ha visto il carico scritto
   nell'altra, spuntando o uscendo da un campo, rimanda il suo (2 volte su 10 nella prova del 26/09; la
   spunta mai, dalla (7)). Lo chiude un controllo di versione sulla serie: una colonna, una migrazione, il

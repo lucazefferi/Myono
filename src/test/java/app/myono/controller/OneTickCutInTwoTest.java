@@ -67,22 +67,24 @@ class OneTickCutInTwoTest {
         assertThat(ticks.get(1)).as("una metà non fa la serie").contains("is-now").doesNotContain("is-done");
     }
 
+    /** 29/12: «per gamba» is said by what there is to do, and the box is beside it, over the sets; it was a row of its own. */
     @Test
-    @DisplayName("dopo la prima metà il recupero dice «poi l'altro braccio», e «poi l'altra gamba» per le gambe")
-    void theRestSaysWhatComesNext() {
-        List<String> arms = all(form(exercise("Curl con manubri", true)), "<button class=\"plan-tick[ \"].*?>");
-        assertThat(arms.get(2)).contains("data-rest-then=\"poi l&#39;altro braccio\"");
-        assertThat(arms.get(1)).as("la seconda metà chiude la serie: dopo viene la prossima").doesNotContain("data-rest-then");
-        assertThat(all(form(exercise("Affondi bulgari", true)), "<button class=\"plan-tick[ \"].*?>").get(2))
-                .contains("data-rest-then=\"poi l&#39;altra gamba\"");
+    @DisplayName("la casella sta nella riga delle serie da fare, che dice «per braccio» o «per gamba»")
+    void theBoxSitsBesideWhatThereIsToDo() {
+        for (String[] one : new String[][] {{"Curl con manubri", "Braccio singolo", "per braccio"},
+                {"Affondi bulgari", "Gamba singola", "per gamba"}}) {
+            String row = TemplatePages.element(form(exercise(one[0], true)), "class=\"session-ex-chips\"");
+            assertThat(row).contains("name=\"singleLimbAsked\"").contains(">" + one[1] + "</span>").contains(">" + one[2] + "</small>");
+            assertThat(TemplatePages.element(form(exercise(one[0], false)), "class=\"session-ex-chips\""))
+                    .contains(">" + one[1] + "</span>").doesNotContain(one[2]);
+        }
     }
 
     @Test
     @DisplayName("senza la casella la spunta è intera, come prima")
     void aSetOnBothSidesKeepsItsTick() {
         List<String> ticks = all(form(exercise("Curl con manubri", false)), "<button class=\"plan-tick[ \"].*?</button>");
-        assertThat(ticks).hasSize(3).allSatisfy(tick -> assertThat(tick).doesNotContain("is-halves").doesNotContain("<svg")
-                .doesNotContain("data-rest-then"));
+        assertThat(ticks).hasSize(3).allSatisfy(tick -> assertThat(tick).doesNotContain("is-halves").doesNotContain("<svg"));
         assertThat(ticks).extracting(tick -> all(tick, "aria-pressed=\"[^\"]*").get(0).substring(14))
                 .containsExactly("true", "false", "false");
     }

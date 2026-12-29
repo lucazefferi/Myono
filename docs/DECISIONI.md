@@ -754,6 +754,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (15) — La conferma di un piano mette le schede nei giorni che la proposta ha mostrato
 - 2026-12-28 (10) — Un esercizio della seduta si apre sempre in cima, subito sotto la carta «In esecuzione»
 - 2026-12-28 (12) — «Braccio singolo»: il recupero resta, e la spunta è una sola, tagliata in due
+- 2026-12-29 (11) — In seduta la spunta risponde al dito, il recupero aspetta il secondo lato, e la testata dell'esercizio è bassa
 - 2026-12-28 (13) — Il riepilogo del coach è la carta nera con il bordo colorato, come «Myono dice»
 - 2026-12-28 (14) — Le barre ondulate escono: ogni barra di avanzamento è a tacche, come le calorie
 - 2026-12-29 (6) — Una scheda letta dalle foto tiene tutti i suoi esercizi, se ne aggiungono altri, e le righe sono larghe come nella scheda salvata
@@ -66893,3 +66894,36 @@ I tre casi che restano sono giorni quasi tutti di fila: lì fra due dure e il lu
 corre fino a tre volte ha già una dura sola, e per loro non cambia niente.
 
 Prova: `TheLongRunIsOnTheWeekendTest`.
+
+## 2026-12-29 (11) — In seduta la spunta risponde al dito, il recupero aspetta il secondo lato, e la testata dell'esercizio è bassa
+
+Davide, con un video di un esercizio fatto a una gamba: *«non deve ricaricare con le esecuzioni unilaterali»*, *«il rest deve partire
+dopo aver spuntato la seconda, non la prima»*, *«veramente troppo alta e dispersiva questa zona, sistema un po' meglio le varie voci, e
+dopo variante appare sotto a nome esercizio»*; e, disegnando due metà sopra «Copia serie precedente»: *«Questi due affiancati con icona
+bold e testo normale»*.
+
+**La spunta.** Ogni tocco manda il modulo e rimette la carta intera: da 0,3 a 0,8 secondi in palestra, quasi tre subito dopo un rilascio.
+Intanto la carta sbiadiva, e tornata portava la pagina in cima all'esercizio: una carta rimessa è un `<details open>` nuovo, e per il
+browser si è appena aperto, quindi dal 28/12 (la regola «ogni esercizio si apre in cima») valeva a ogni spunta, non solo a un lato alla
+volta. Ora la spunta e la sua riga si colorano al tocco, la carta non sbiadisce e la pagina non si muove. Spento quel salto ne è uscito
+un altro, solo su Chromium: il browser ancorava la vista alla carta che se ne va e scendeva di 1079 punti. L'ancora è spenta su tutta la
+seduta.
+
+Due tocchi di fila, sinistra e destra, erano uno solo: il secondo andava perso con la carta di prima. Ora aspetta la carta nuova e parte
+da solo. Finché una spunta viaggia un tocco può solo completare, così un doppio tocco su una spunta intera non la spegne. Se la rete non
+risponde, tutto torna com'era.
+
+**Il recupero** parte quando la serie è fatta: con «Braccio singolo» o «Gamba singola», al secondo lato. Dal 28/12 partiva a tutti e due e
+diceva «poi l'altra gamba». Il primo lato ferma il recupero che correva ancora, perché la serie nuova è cominciata.
+
+**La testata.** Da 305 a 233 punti prima delle serie: foto più piccola, e accanto nome, variante e «Al posto di…», uno sotto l'altro;
+sotto, quattro comandi uguali in una riga, «Variante» compreso; poi una riga sola con quello che c'è da fare («4 × 6-8 per gamba», RIR) e
+la casella del lato singolo. I «?» di «Sostituisci» e di «Variante» non sono spariti: stanno dove si sceglie, nel foglio e nella casella.
+
+**Sotto le serie** «Copia serie» e «Aggiungi serie» stanno affiancati. La scritta è più corta perché «Copia serie precedente» in mezzo
+telefono va su due righe (per questo il 21/12 erano uno sotto l'altro); chi usa un lettore di schermo la sente intera.
+
+Trovato per strada: una serie aggiunta quando le altre erano tutte fatte aveva una fascia vuota in cima alla riga, senza «Prossima».
+
+Prove: `ticks.test.mjs`, `AnExerciseOpensAtTheTopTest`, `OneTickCutInTwoTest`, `TheRestStopsWhenTheWorkoutEndsTest`,
+`AnAddedSetByMistakeCanBeRemovedTest`, `AVariantIsSetOnTheCardTest`, `TheWorkoutIsTheMockBTest`.

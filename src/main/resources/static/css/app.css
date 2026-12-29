@@ -2790,12 +2790,12 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   color: var(--on-accent-2);
 }
 .session-exercise .session-grid-kg > .plan-tick.is-done { border-color: transparent; background: rgb(255 255 255 / .35); color: var(--on-accent-2); }
-.session-exercise .session-grid-kg > .session-row-n.is-now::before { border: 2px solid var(--accent); }
+.session-exercise .session-grid-kg > :is(.session-row-n, .session-row-x).is-now::before { border: 2px solid var(--accent); }
 /* A gap with «Prossima» between the sets done and the one to do (21/12, Luca: «Metti un distacco tra serie conclusa e
    prossima serie con in mezzo una scritta "prossima"»; then «più grande, stampatello, in grigio», the same space above and
    below): every cell of that row moves down, the word sits in the middle of the gap. */
 .session-exercise .session-grid-kg > .is-gap { margin-top: 48px; }
-.session-exercise .session-grid-kg > .session-row-n[data-next]::after {
+.session-exercise .session-grid-kg > :is(.session-row-n, .session-row-x)[data-next]::after {
   content: attr(data-next);
   position: absolute;
   top: -46px;
@@ -2863,7 +2863,7 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
 .session-rename-open .ico { width: 16px; height: 16px; }
 .session-rename { display: grid; gap: 8px; }
 /* «4 × 4-6» and «RIR 2 ?» under the head of the open card, «3 × 8-12 · RIR 2» and the dots on the closed one. */
-.session-ex-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 16px; }
+.session-ex-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-height: 44px; margin: 0 0 8px; }
 .session-ex-chip {
   display: inline-flex;
   align-items: center;
@@ -2876,6 +2876,8 @@ input.session-box[aria-invalid="true"] { border-color: var(--danger); }
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
+/* «per gamba», with one side at a time: the reps of the chip are of one side. */
+.session-ex-chip > small { margin-left: 4px; color: var(--mut); font-size: 12.5px; }
 .session-ex-chip.is-effort { border-color: var(--accent-line); color: var(--accent-text); }
 .session-ex-effort > summary { display: inline-flex; align-items: center; gap: 8px; }
 .session-ex-sub {
@@ -5365,14 +5367,15 @@ fieldset.pain-rating {
    as a dead button, so the athlete pressed another one - and the first swap landing a
    moment later looked like the second press had caused it. The row was never late;
    there was simply nothing on screen saying anything was happening. */
-form.htmx-request { opacity: .55; }
-form.htmx-request button,
+/* Not the tick of a set (29/12): it is painted at the tap (app.js), and a card that fades at every set reads as a reload. */
+form.htmx-request:not(.is-ticking) { opacity: .55; }
+form.htmx-request:not(.is-ticking) button,
 button.htmx-request { cursor: progress; }
 /* Pressed and waiting: the button keeps its size (no layout jump) and pulses. */
-form.htmx-request button, button.htmx-request { animation: pending 1s ease-in-out infinite; }
+form.htmx-request:not(.is-ticking) button, button.htmx-request { animation: pending 1s ease-in-out infinite; }
 @keyframes pending { 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) {
-  form.htmx-request button, button.htmx-request { animation: none; }
+  form.htmx-request:not(.is-ticking) button, button.htmx-request { animation: none; }
 }
 
 /* ---------- coach memory (taglio 7, mock 24) ----------
@@ -7505,80 +7508,54 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
 .plan-read-how > summary > .ico { width: 13px; height: 13px; }
 .plan-read-how > summary::-webkit-details-marker { display: none; }
 .plan-read-how > summary::marker { content: ""; }
-/* «Come si esegue» e «Sostituisci per oggi» nell'esecuzione, due comandi in una riga sotto la testa della carta (26/10,
-   Luca: «Sposta come si esegue sotto il nome e compatta la sezione cerchiata», dai mock la B). Erano due scritte nell'accento
-   centrate una sopra l'altra, con il loro vuoto. Due pastiglie con il filo e non la faccia dei bottoni - sono scelte di
-   una carta, come le tessere-riga di un foglio. La piega di «Come si esegue» prende tutta la riga, con il suo comando
-   nella meta' sinistra: aperta, il testo della scheda va sotto i due, a tutta larghezza. «Sostituisci per oggi» sta
-   nella meta' destra della stessa riga, in cima; da solo (nessun testo da leggere), a sinistra. Il selettore porta
-   l'antenato e anche :active: button[class] da' a ogni bottone con una classe la faccia metallica, e pesa quanto
-   button.session-tool. */
-/* Dal 10/12 tre comandi, con «Trend» (Davide: «Trend carichi spostalo lì così accorciamo le card degli esercizi»): tre
-   colonne, la centrale più larga per «Sostituisci» e il suo «?». Le classi has-how e has-swap dicono quali ci sono, e
-   ciascuno prende la colonna dopo quelli che ha davanti: a seduta finita restano «Come si fa» e «Trend». */
+/* The commands of an exercise in the workout: one row of equal tiles under the head of its card, the sign over the word (29/12,
+   Davide: «Veramente troppo alta e dispersiva questa zona, sistema un po' meglio le varie voci»). As many columns as there are
+   commands: `has-how` and `has-swap` (which brings the variant with it) say which ones. Tiles with the line and not the face of
+   the buttons: they are choices of a card (26/10). «Come si fa» and «Variante» are folds, and what they open is read under the
+   row, on the whole card: the fold is a row of its own and its summary is laid on the first one, in its column. The selectors
+   carry the ancestor and :active too: button[class] gives every button with a class the metal face. */
 .session-exercise > .session-tools {
+  --cols: 1;
+  --tool: calc((100% - (var(--cols) - 1) * 8px) / var(--cols));
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 10fr) minmax(0, 13fr) minmax(0, 9fr);
-  gap: 8px;
-  margin: 4px 0 16px;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: 52px;
+  column-gap: 8px;
+  margin: 0 0 8px;
 }
-.session-tools > .session-how { grid-column: 1 / -1; grid-row: 1; min-width: 0; }
-.session-tools > .session-how > summary { width: calc((100% - 16px) * 10 / 32); list-style: none; }
-.session-tools > .session-how > summary::-webkit-details-marker { display: none; }
-.session-tools > .session-how > summary::marker { content: ""; }
-.session-tools > .session-swap { grid-column: 1; grid-row: 1; align-self: start; display: flex; align-items: center; gap: 4px;
-  min-width: 0; }
-.session-tools.has-how > .session-swap { grid-column: 2; }
-/* Senza «Come si fa» (un esercizio scritto a mano, che lo ha sopra le serie) le due colonne sono uguali: in 10/32 della riga
-   «Sostituisci» con il suo «?» diventava «Sostit…». */
-.session-exercise > .session-tools:not(.has-how) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.session-tools > .session-trend-entry { grid-column: 1; grid-row: 1; align-self: start; }
-.session-tools.has-how > .session-trend-entry,
-.session-tools.has-swap > .session-trend-entry { grid-column: 2; }
-.session-tools.has-how.has-swap > .session-trend-entry { grid-column: 3; }
-.session-tools > .session-trend-entry > .trend-badge { flex: none; overflow: visible; }
-/* «Braccio singolo» / «Gamba singola» (10/12): una riga-casella sotto i comandi, accesa quando è spuntata. */
+.session-exercise:not(.is-current) > .session-tools { margin-top: 8px; }
+.session-exercise > .session-tools.has-how { --cols: 2; }
+.session-exercise > .session-tools.has-swap { --cols: 3; }
+.session-exercise > .session-tools.has-how.has-swap { --cols: 4; }
+.session-tools > .session-swap-open { grid-row: 1; grid-column: 1; }
+.session-tools.has-how > .session-swap-open { grid-column: 2; }
+.session-tools > .session-trend-entry { grid-row: 1; grid-column: -2 / -1; }
+.session-tools > .session-trend-entry > .trend-badge { position: absolute; top: 4px; right: 4px; overflow: visible; }
+.session-tools > details { grid-column: 1 / -1; min-width: 0; }
+.session-tools > details > summary { position: absolute; top: 0; left: 0; width: var(--tool); height: 52px; list-style: none; }
+.session-tools > .session-variant-set > summary { left: calc(var(--tool) + 8px); }
+.session-tools.has-how > .session-variant-set > summary { left: calc((var(--tool) + 8px) * 2); }
+.session-tools > details > summary::-webkit-details-marker { display: none; }
+.session-tools > details > summary::marker { content: ""; }
+.session-exercise > .session-tools > .session-variant-set > summary.is-on,
+.session-exercise > .session-tools > details[open] > summary { border-color: var(--accent); }
+/* «Braccio singolo» / «Gamba singola» (10/12): the box at the right end of the row over the sets, beside what there is to do
+   (29/12); until then a framed row of its own. */
 .session-single {
   display: flex;
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  margin: 0 0 4px;
-  padding: 0 16px;
-  border: 1px solid var(--line-soft);
-  border-radius: 12px;
-  font-size: 15px;
+  margin: 0 0 0 auto;
   cursor: pointer;
 }
-.session-single.is-on { border-color: var(--accent); }
 .session-single > .session-single-box { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--accent); }
-.session-single > small { margin-left: auto; color: var(--mut); font-size: 12.5px; white-space: nowrap; }
-/* «Imposta una variante» (23/12): the command is a row like «Braccio singolo», with the «?» at its right. The «?» is laid
-   over the corner of the row and not beside it, so the box that opens under the command is as wide as the card. */
-.session-variant { position: relative; margin: 0 0 16px; }
-.session-variant-open {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  margin-right: 40px;
-  padding: 0 16px;
-  border: 1px solid var(--line-soft);
-  border-radius: 12px;
-  font-size: 15px;
-  list-style: none;
-  cursor: pointer;
-}
-.session-variant-open::-webkit-details-marker { display: none; }
-.session-variant-open.is-on,
-.session-variant-set[open] > .session-variant-open { border-color: var(--accent); }
-.session-variant-open > .ico { width: 16px; height: 16px; flex: none; color: var(--accent-text); }
-.session-variant-open > span { min-width: 0; overflow-wrap: anywhere; }
-.session-variant-open > small { margin-left: auto; color: var(--mut); font-size: 12.5px; white-space: nowrap; }
-.session-variant-why { position: absolute; top: 0; right: 0; flex: none; }
-.session-variant-why > summary { justify-content: center; width: 32px; min-height: 44px; }
+/* The variant (23/12): what the tile opens, under the row. */
 .session-variant-box { margin-top: 8px; padding: 16px; border: 1px solid var(--accent-line); border-radius: 16px; }
-.session-variant-label { display: block; margin: 0 0 8px; }
+.session-variant-name { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.session-variant-name > .session-variant-label { margin: 0; }
+.session-variant-why { flex: none; }
 .session-variant-field { display: flex; align-items: center; gap: 8px; }
 .session-variant-field > input { flex: 1 1 0; min-width: 0; }
 .session-variant-field > .btn { flex: none; width: auto; min-height: 48px; padding: 0 16px; }
@@ -7614,9 +7591,6 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
 .session-keep-note { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; color: var(--mut);
   cursor: pointer; }
 .session-keep-note > input { width: 20px; height: 20px; margin: 0 4px 0 0; accent-color: var(--accent); }
-/* Il «?» accanto a «Sostituisci per oggi» (06/11): il bottone cede, il «?» no. */
-.session-swap > .session-swap-open { flex: 1 1 0; min-width: 0; }
-.session-swap > .explain { flex: none; margin: 0; }
 .session-exercise > .session-tools .session-tool,
 .session-exercise > .session-tools button.session-tool,
 .session-exercise > .session-tools button.session-tool:active,
@@ -7644,9 +7618,20 @@ nav.top .logo-mark { height: clamp(19px, 5.6vw, 22px); }
   white-space: nowrap;
   cursor: pointer;
 }
-.session-tools .session-tool > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.session-tools .session-tool > .ico { flex: none; width: 15px; height: 15px; }
-.session-tools > .session-how > .session-how-text { margin: 16px 4px 4px; }
+/* The sign over the word: four words do not fit beside their signs at 360. */
+.session-exercise > .session-tools .session-tool,
+.session-exercise > .session-tools button.session-tool,
+.session-exercise > .session-tools button.session-tool:active {
+  position: relative;
+  flex-direction: column;
+  height: 52px;
+  padding: 0;
+  font-size: 12px;
+}
+.session-exercise > .session-tools > details > summary.session-tool { position: absolute; }
+.session-tools .session-tool > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.session-tools .session-tool > .ico { flex: none; width: 16px; height: 16px; }
+.session-tools > .session-how > .session-how-text { margin: 8px 4px; }
 .session-how-text {
   margin: 0 0 8px;
   font-size: 15px;
@@ -14342,23 +14327,23 @@ h3.session-exercise-name {
   letter-spacing: .06em;
   text-transform: uppercase;
 }
-/* «Copia serie precedente» and «Aggiungi serie» side by side in the workout (21/12, Luca: «Bottoni un po' più belli e
-   intuitivi»): two tiles of the same height, each with its sign in the accent and the words in plain case, not shouted. */
-/* One under the other (21/12): side by side «Copia serie precedente» broke on two lines on a phone. */
-.session-add-row { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 16px; }
+/* «Copia serie» and «Aggiungi serie» in the workout, two halves of a row (29/12, Davide: «Questi due affiancati con icona bold e
+   testo normale»): the sign heavy and in the accent, the words in plain case and plain weight. From 21/12 they were one under
+   the other, because «Copia serie precedente» broke on two lines. */
+.session-add-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
 .session-add-row > button.session-add-set {
   margin: 0;
   min-height: 52px;
+  padding: 0 8px;
   border-radius: 16px;
   border-color: var(--accent-line);
   background: var(--field);
   font-family: inherit;
-  font-size: 14px;
+  font-size: 15px;
   letter-spacing: 0;
   text-transform: none;
 }
-.session-add-row > button.session-add-set > .ico { width: 18px; height: 18px; color: var(--accent-text); }
-.session-add-row > button.session-add-set > .session-add-plus { color: var(--accent-text); }
+.session-add-row > button.session-add-set > .ico { flex: none; width: 20px; height: 20px; stroke-width: 3; color: var(--accent-text); }
 .session-exercise-form button.session-add-set > span[aria-hidden],
 .plan-line button.session-add-set > span[aria-hidden],
 .plan-block-fields button.session-add-set > span[aria-hidden],
@@ -17565,6 +17550,9 @@ button.plan-create-remove-exercise.badge-delete {
 /* Durante lo scambio della carta dell'alimentazione il browser non aggancia la vista a quello che se ne va (09/11, app.js in coda
    al modulo di «Pasto»): «Conferma» su un pasto tolto mandava giù la Home di 1010 punti. */
 html.scambio-fermo { overflow-anchor: none; }
+/* The workout being done, always (29/12): every tick swaps the card under the finger, and Chromium moved the page by a whole card
+   (1079 points measured) once the script no longer sent it to the top of the exercise. */
+#workout-tracker { overflow-anchor: none; }
 /* I giorni, quattro e tre come .programme-days-off, in due righe: il giorno corto e il numero.
    minmax(0, 1fr) e non 1fr: con due righe per pastiglia la parola piu' larga terrebbe larghe tutte
    le colonne. */
@@ -22793,49 +22781,37 @@ details.session-exercise:not([open]) > summary > .session-source > .badge-conclu
    the mock has none, the head opens and closes the card. */
 .session-exercise > summary > .session-detail-mark { display: none; }
 details.session-exercise[open] > summary > .exercise-thumb { flex-basis: 48px; width: 48px; height: 48px; border-radius: 12px; }
-details.session-exercise.is-current[open] > summary > .exercise-thumb { flex-basis: 96px; width: 96px; height: 96px; border-radius: 16px; }
-details.session-exercise.is-current[open] .session-exercise-label { font-size: 24px; line-height: 1.15; }
-/* THE THREE COMMANDS UNDER THE NAME, BESIDE THE PHOTO (23/12, Luca: «I tre comandi in alto sotto nome esercizio, entrambi
-   alzato e allineato a immagine»). On the card being done the name goes up to the top of the photo and «Come si fa»,
-   «Sostituisci» and «Trend» sit under it, down to the foot of the photo; from 21/12 they were at the foot of the card, under
-   the sets. They stay outside the summary (a tap on them must not fold the card): the head keeps a row of their height in
-   the column of the name, under the name and its badges, and the row of the commands is pulled up into it. So a name on two
-   lines, or a badge, pushes them down and nothing overlaps. Icon over word, or three words do not fit beside the photo at
-   360. On a card opened by hand they are a row under its short head. */
-details.session-exercise.is-current[open] > summary { row-gap: 0; align-items: start; }
-details.session-exercise.is-current[open] > summary > .exercise-thumb { grid-row: 1 / span 3; align-self: start; }
+/* The head of the card being done (29/12, Davide: «troppo alta e dispersiva»): the photo, and beside it all that says which
+   exercise this is - the order, the name, the variant, what it stands in for - one under the other. The commands are the row
+   below (.session-tools): from 23/12 they were beside a photo of 96, with the variant and the side under them. */
+details.session-exercise.is-current[open] > summary { row-gap: 0; margin-bottom: 16px; }
+details.session-exercise.is-current[open] > summary > .exercise-thumb {
+  grid-row: 1 / span 2;
+  flex-basis: 72px;
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+}
+details.session-exercise.is-current[open] > summary > .session-exercise-name { row-gap: 4px; align-self: end; }
+details.session-exercise.is-current[open] > summary > .session-exercise-name > .exercise-order { margin-bottom: 0; }
+details.session-exercise.is-current[open] .session-exercise-label { font-size: 22px; line-height: 1.15; }
+details.session-exercise.is-current[open] > summary > .session-source { align-self: start; }
 details.session-exercise.is-current[open] > summary > .session-source > * { margin-top: 4px; }
-details.session-exercise.is-current[open] > summary::after {
-  content: "";
-  grid-column: 2 / -1;
-  grid-row: 3;
-  height: 44px;
-  margin-top: 4px;
-}
-details.session-exercise.is-current[open] > .session-tools {
-  position: relative;
-  z-index: 1;
-  grid-template-columns: minmax(0, 10fr) minmax(0, 13fr) minmax(0, 6fr);
-  gap: 4px;
-  margin: -44px 0 16px 104px;
-}
-details.session-exercise.is-current[open] > .session-tools:not(.has-how) { grid-template-columns: minmax(0, 13fr) minmax(0, 6fr); }
-details.session-exercise.is-current[open] > .session-tools > .session-how > summary { width: calc((100% - 8px) * 10 / 29); }
-details.session-exercise.is-current[open] > .session-tools .session-tool,
-details.session-exercise.is-current[open] > .session-tools button.session-tool,
-details.session-exercise.is-current[open] > .session-tools button.session-tool:active {
-  flex-wrap: wrap;
-  align-content: center;
-  gap: 4px;
+/* «Al posto di Leg extension» is a line under the name, not a pill beside it. */
+details.session-exercise[open] > summary > .session-source > .badge-from {
   padding: 0;
-  font-size: 11.5px;
+  border: 0;
+  font-family: var(--sans);
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: normal;
+  color: var(--mut);
 }
-details.session-exercise.is-current[open] > .session-tools .session-tool > .ico { flex: 0 0 100%; }
-/* What a command opens is read on the whole card, from under the photo. */
-details.session-exercise.is-current[open] > .session-tools > .session-how > .session-how-text { margin-left: -104px; }
 details.session-exercise[open]:not(.is-current) .session-ex-sub { display: flex; }
 details.session-exercise[open]:not(.is-current) .session-ex-sub > .session-ex-dots { margin-left: auto; }
-details.session-exercise[open]:not(.is-current) > .session-ex-chips,
+details.session-exercise[open]:not(.is-current) .session-ex-chip,
+details.session-exercise[open]:not(.is-current) .session-ex-effort,
 details.session-exercise[open]:not(.is-current) .exercise-order { display: none; }
 details.session-exercise:not([open]) > summary > h3 {
   display: grid;

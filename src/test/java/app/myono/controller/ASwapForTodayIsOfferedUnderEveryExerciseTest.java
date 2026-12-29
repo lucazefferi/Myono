@@ -75,9 +75,9 @@ class ASwapForTodayIsOfferedUnderEveryExerciseTest {
         // Dal 10/12 «Sostituisci», uno dei tre comandi in una riga con «Come si fa» e «Trend» (Davide: «Trend carichi spostalo
         // lì così accorciamo le card degli esercizi»): il «?» accanto dice ancora che vale solo per oggi.
         assertThat(page).contains("hx-target=\"#trend-slot\"").contains(">Sostituisci</span>");
-        String swap = TemplatePages.element(page, "class=\"session-swap\"");
-        assertThat(swap).contains("session-swap-open").contains("class=\"explain\"")
-                .contains("Serve a cambiare l&#39;esercizio solo per questa volta");
+        // Since 29/12 the «?» is in the sheet, beside «Solo per oggi»: the commands are one row of tiles (Davide: «troppo alta e
+        // dispersiva questa zona»).
+        assertThat(page).doesNotContain("Serve a cambiare l&#39;esercizio solo per questa volta");
         String head = page.substring(page.indexOf("<summary class=\"card-top session-exercise-head\">"),
                 page.indexOf("</summary>"));
         assertThat(head).doesNotContain("session-swap");
@@ -101,6 +101,7 @@ class ASwapForTodayIsOfferedUnderEveryExerciseTest {
                 .contains("action=\"/sessions/" + session + "/exercises/" + exercise + "/swap\"")
                 .contains("data-sheet-closes-after")
                 .contains("Solo per oggi: la scheda non cambia")
+                .contains("explain-mark").contains("Serve a cambiare l&#39;esercizio solo per questa volta")
                 .doesNotContain("/plans/")
                 .doesNotContain("name=\"undo\"");
         // Le alternative e, ultima, «Un altro esercizio» con il nome da scrivere: una scelta in più dello stesso elenco.

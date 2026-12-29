@@ -94,7 +94,7 @@
           th:id="'block-form-' + ${block.id()}"
           th:action="@{'/sessions/' + ${workout.id()} + '/blocks/' + ${block.id()} + '/save'}" method="post"
           th:hx-post="@{'/sessions/' + ${workout.id()} + '/blocks/' + ${block.id()} + '/save'}"
-          th:hx-target="'#session-block-' + ${block.id()}" hx-swap="outerHTML"
+          th:hx-target="'#session-block-' + ${block.id()}" hx-swap="outerHTML" hx-disabled-elt="unset"
           th:attr="data-exercise-name=${heading},
                    data-rest-pattern=#{session.blocks.restPattern},
                    data-refused=#{session.blocks.refused}">
