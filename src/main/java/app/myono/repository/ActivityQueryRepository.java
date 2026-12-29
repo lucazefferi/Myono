@@ -141,7 +141,8 @@ public class ActivityQueryRepository {
             return lifted;
         }
         jdbc.query("""
-                SELECT s.id, COALESCE(SUM(CAST(substring(l.reps from '^[0-9]{1,4}') AS integer) * l.weight_kg), 0) AS kg
+                SELECT s.id, COALESCE(SUM(CAST(substring(l.reps from '^[0-9]{1,4}') AS integer) * l.weight_kg
+                                         * CASE WHEN n.single_limb THEN 2 ELSE 1 END), 0) AS kg
                   FROM unnest(CAST(? AS uuid[]), CAST(? AS uuid[])) AS w(session_id, owner_id)
                   JOIN workout_sessions s ON s.id = w.session_id AND s.user_id = w.owner_id
                   LEFT JOIN workout_exercise_notes n ON n.session_id = s.id

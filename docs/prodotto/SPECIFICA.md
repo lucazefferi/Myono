@@ -1866,6 +1866,11 @@ informativo senza vendor lock-in.
 > **[v4.917] (2026-12-28)** **La conferma mette le schede di palestra nei giorni che la proposta ha mostrato.** Cosa carica un esercizio
 > del catalogo si sa da quando la scheda è scritta, e la proposta dispone la settimana su quello: prima lo sapeva solo la conferma, a
 > volte, e la scheda di gambe poteva finire un giorno più in là (`docs/DECISIONI.md`, 2026-12-28 (15)).
+> **[v4.932] (2026-12-29)** **«Cosa hai allenato»**: la quota di un gruppo è per metà le sue serie (di più su un muscolo grande) e per metà i
+> chili, ogni serie per quanto era vicina al meglio dell'atleta; «Dorso» comprende i dorsali. Sostituisce la regola delle sole serie
+> (`docs/DECISIONI.md`, 2026-12-29 (17)). Un esercizio che batte il suo record del 10% o più conta di più, di altrettanto, fino al 30%. **A
+> braccio o gamba singola i chili contano per due** in ogni volume dell'app, e gli esercizi del catalogo «a una gamba» o «a un braccio» partono
+> con la casella accesa (`docs/DECISIONI.md`, 2026-12-29 (18)).
 > **[v4.931] (2026-12-29)** **In seduta, un esercizio fatto diversamente dalla scheda ha una mano che scrive** in alto a destra, al posto della
 > scritta «Modificato rispetto al piano»: toccata, un fumetto dice cosa chiedeva la scheda → cosa è stato fatto, e in quali serie. Dentro
 > l'intervallo («10-15», «90-120») la scheda è seguita, anche per il coach (`docs/DECISIONI.md`, 2026-12-29 (13)). Una seduta aperta

@@ -390,7 +390,8 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
      * <p>La proprietà è dentro la query: si passa dalla seduta e dal suo {@code user_id}.
      */
     @Query(value = """
-            SELECT COALESCE(SUM(CAST(substring(l.reps from '^[0-9]{1,4}') AS integer) * l.weight_kg), 0)
+            SELECT COALESCE(SUM(CAST(substring(l.reps from '^[0-9]{1,4}') AS integer) * l.weight_kg
+                                * CASE WHEN n.single_limb THEN 2 ELSE 1 END), 0)
               FROM workout_set_logs l
               JOIN workout_exercise_notes n ON n.id = l.exercise_note_id
               JOIN workout_sessions s ON s.id = n.session_id
@@ -408,7 +409,8 @@ public interface WorkoutSessionRepository extends JpaRepository<WorkoutSession, 
      * a ticked set with a load, {@code [session id, kilos]}; a session without one is not in the answer, and reads as zero.
      */
     @Query(value = """
-            SELECT s.id, SUM(CAST(substring(l.reps from '^[0-9]{1,4}') AS integer) * l.weight_kg)
+            SELECT s.id, SUM(CAST(substring(l.reps from '^[0-9]{1,4}') AS integer) * l.weight_kg
+                                * CASE WHEN n.single_limb THEN 2 ELSE 1 END)
               FROM workout_set_logs l
               JOIN workout_exercise_notes n ON n.id = l.exercise_note_id
               JOIN workout_sessions s ON s.id = n.session_id

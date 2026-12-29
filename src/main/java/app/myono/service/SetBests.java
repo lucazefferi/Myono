@@ -37,4 +37,29 @@ public final class SetBests {
         }
         return best;
     }
+
+    /** What a workout that started then is measured against in «Cosa hai allenato»: its bests, and the records it can beat. */
+    Measure of(Instant start) {
+        Map<String, Double> records = new HashMap<>();
+        for (SetBest set : sets) {
+            if (start != null && set.at().isBefore(start)) {
+                records.merge(set.slot(), set.top(), Math::max);
+            }
+        }
+        return new Measure(until(start), records);
+    }
+
+    /**
+     * @param best    the strongest set of every slot in the 180 days up to the workout, itself included
+     * @param records the heaviest kg, or the most reps without a load, of every slot in all the history before the workout
+     */
+    record Measure(Map<String, Double> best, Map<String, Double> records) {
+
+        static final Measure NONE = new Measure(Map.of(), Map.of());
+
+        Measure {
+            best = Map.copyOf(best);
+            records = Map.copyOf(records);
+        }
+    }
 }

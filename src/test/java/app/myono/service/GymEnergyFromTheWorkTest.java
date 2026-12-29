@@ -60,6 +60,16 @@ class GymEnergyFromTheWorkTest {
     }
 
     @Test
+    @DisplayName("a braccio o gamba singola il lavoro è di due lati: più calorie delle stesse serie a due")
+    void oneSideAtATimeIsTwiceTheWork() {
+        WorkoutSession both = session(10, "10", "40", (short) 90);
+        WorkoutSession oneSide = session(10, "10", "40", (short) 90);
+        oneSide.getExercises().forEach(exercise -> exercise.singleLimb(true));
+        assertThat(estimate.estimateGymKcal(oneSide, 4980, null, LUCA))
+                .isGreaterThan(estimate.estimateGymKcal(both, 4980, null, LUCA));
+    }
+
+    @Test
     @DisplayName("il battito misurato vince sulla stima; senza, il 45% del massimo")
     void theHeartRateDecidesTheIntensity() {
         WorkoutSession session = session(19, "10", "40", (short) 90);

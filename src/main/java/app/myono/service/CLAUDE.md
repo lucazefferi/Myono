@@ -475,9 +475,12 @@ storico diverso per le varianti»*): la chiave porta la variante davanti (`Exerc
 una storia passa dalla chiave, mai dal solo `catalog_id` o dal nome, o rimette un braccio solo sulla linea delle due braccia
 (`AVariantHasItsOwnHistoryIT`). **E una serie non vale sempre una** (24/12): nelle quote di «Cosa hai allenato» e nella sagoma
 del recupero vale da mezza a una contro il meglio dell'atleta nello stesso modo di farla (`SetEffort`, `ExerciseKey.slot`); chi
-conta serie per i muscoli passa da `MuscleWork.work`, non le conta da sé. **E una serie vale intera per ogni
-muscolo principale e mezza per chi aiuta** (29/12), mai divisa fra loro (`count`): divisa, un rematore dava al dorso il 40% di quello che un crunch
-dà agli addominali. Si dividono solo i chili (`place`), che sommati fanno il volume. **E nemmeno il consiglio di salire di carico** (02/11): la storia
+conta serie per i muscoli passa da `MuscleWork.work`, non le conta da sé. **E la quota di un gruppo è una regola sola, `MuscleShare`**
+(29/12): metà le serie (intere per ogni muscolo principale, mezze per chi aiuta, di più su un muscolo grande: `MuscleRecovery.size`), metà i chili,
+ognuno per quanto la serie era vicina al meglio. Solo i chili lasciavano acceso il petto e basta (16/12), solo le serie il dorso in fondo. Una serie
+senza carico conta per le serie, mai con il peso del corpo; «Dorso» comprende i dorsali (`MuscleMap.listed`), e un record battuto del 10% alza l'esercizio
+(`SetEffort.bonus`). **Chi somma chili raddoppia un arto alla volta** (29/12): `CASE WHEN n.single_limb` in SQL, `isSingleLimb` in Java; quattro query non
+lo facevano, e la stessa seduta diceva due volumi. **E nemmeno il consiglio di salire di carico** (02/11): la storia
 dell'esercizio da ogni scheda, l'attrezzo dal catalogo e il verdetto di `ExerciseTrends`, quello del coach, non una copia;
 il quando e il quanto stanno tutti in `LoadProgression`, con la tabella nel javadoc.
 

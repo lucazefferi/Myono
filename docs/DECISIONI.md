@@ -758,6 +758,8 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-29 (13) — Seduta: una mano che scrive al posto di «Modificato rispetto al piano», e il fumetto con prima → dopo
 - 2026-12-29 (14) — Una seduta aperta durante un rilascio si ricarica da sola al primo salvataggio
 - 2026-12-29 (15) — «Cosa hai allenato»: una serie vale intera per il muscolo principale, non divisa con chi aiuta
+- 2026-12-29 (17) — «Cosa hai allenato»: serie, ripetizioni, volume e grandezza del muscolo insieme, e il dorso in una riga
+- 2026-12-29 (18) — Un record battuto del 10% alza la quota del suo gruppo, e un arto alla volta conta i chili di tutti e due i lati
 - 2026-12-29 (16) — La spunta di «Gamba singola» ha l'anello scuro delle altre, e un esercizio concluso non ha una fascia vuota
 - 2026-12-29 (11) — In seduta la spunta risponde al dito, il recupero aspetta il secondo lato, e la testata dell'esercizio è bassa
 - 2026-12-28 (13) — Il riepilogo del coach è la carta nera con il bordo colorato, come «Myono dice»
@@ -66989,6 +66991,8 @@ quote e i colori anche degli allenamenti passati, delle schede salvate e del rie
 
 **I chili restano divisi fra i gruppi**, così la loro somma è il volume dell'allenamento scritto sopra.
 
+**Non bastava**: contava le serie e non i chili. La regola di adesso è la voce (17).
+
 Prova: `MuscleWorkTest.aSetCountsWholeOnItsMainMuscle`.
 
 ## 2026-12-29 (16) — La spunta di «Gamba singola» ha l'anello scuro delle altre, e un esercizio concluso non ha una fascia vuota
@@ -67000,3 +67004,59 @@ Nella stessa cattura, sotto i comandi di un esercizio concluso c'erano 68 punti 
 già, teneva il suo posto. Ora la riga c'è solo se ha la casella del lato singolo.
 
 Prova: `TheWorkoutIsTheMockBTest`.
+
+## 2026-12-29 (17) — «Cosa hai allenato»: serie, ripetizioni, volume e grandezza del muscolo insieme, e il dorso in una riga
+
+Con la voce (15) il dorso saliva di poco: tre serie pesanti di rematore valevano quanto tre di crunch, con sei volte i chili. Davide: *«Il
+calcolo deve considerare numero di serie, rep, volume, dimensione del muscolo»*, e *«Un qualsiasi palestrato serio capisce subito che è
+sbagliato»*. In più la schiena era divisa in due righe, «Dorso» e «Dorsali», e nessuna delle due sembrava allenata.
+
+**La regola** (`MuscleShare`). La quota di un gruppo è fatta di due metà:
+
+- **le serie**, ognuna per quanto era vicina al meglio dell'atleta (carico e ripetizioni, `SetEffort`), intera per i muscoli principali e mezza per
+  chi aiuta, e di più su un muscolo grande: quattro terzi, il rapporto fra le 48 e le 36 ore di recupero già decise (`MuscleRecovery.size`);
+- **i chili**, divisi fra i muscoli dell'esercizio, ognuno per quanto la serie era vicina al meglio.
+
+Così le spalle ai cavi, poco carico e tante serie, restano in cima, e un rematore pesante sta subito dopo. **Dorso e dorsali sono una riga**, «Dorso»,
+e nella figura si accendono insieme.
+
+**Perché non una metà sola.** I soli chili sono stati la regola fino al 16/12: una panca pesante lasciava acceso solo il petto. Le sole serie, fino
+a oggi, mettevano il dorso in fondo. E i chili senza la vicinanza al meglio rimettevano in alto una leg extension leggera con tante ripetizioni
+in un allenamento di braccia (23/12).
+
+**Una serie senza carico scritto** conta per le serie in tutte e due le metà: con il peso del corpo tre serie di crunch alzerebbero più di un
+rematore. Il volume in chili scritto accanto non cambia.
+
+Vale per la pagina dell'allenamento, le righe di «Attività recenti», le schede salvate (con i carichi previsti, se ci sono) e il riepilogo
+dell'anno, anche per il passato: si calcola quando si apre. **Non cambia** la sagoma del recupero in Home, che conta le serie e tiene dorso e dorsali
+separati.
+
+**Scelte di Claude sui criteri di Davide**, da confermare con lui: le due metà pari e i quattro terzi.
+
+Prove: `MuscleWorkTest.aHeavyRowIsNotABackAtTheBottom`, `theBackIsOneRowAndBigger`, `aHeavyBenchDoesNotHideTheArms`,
+`aLightSetAgainstTheBestIsWorthLess`.
+
+## 2026-12-29 (18) — Un record battuto del 10% alza la quota del suo gruppo, e un arto alla volta conta i chili di tutti e due i lati
+
+Davide: *«assegna un bonus di % su un gruppo muscolare quando si supera il massimo a storico di almeno il 10%, sotto il 10% niente bonus»*, e
+*«verifica che il peso venga calcolato per due negli esercizi ad arto singolo»*.
+
+**Il bonus** (`SetEffort.bonus`). Un esercizio che batte il suo record del 10% o più conta di più in «Cosa hai allenato», per i muscoli su cui lavora:
+tanto quanto il record è stato battuto (+20% di carico, +20%), fino al 30%. Il record è il carico più alto di tutto lo storico prima
+dell'allenamento, come nella pagina dei record, e a corpo libero le ripetizioni; un arto alla volta e una variante hanno il loro. Un esercizio nuovo non
+ha niente da battere. I chili mostrati non cambiano, e nemmeno la sagoma del recupero in Home. **Scelte di Claude, da confermare con Davide**:
+il bonus uguale al miglioramento, e il tetto del 30%, perché chi la prima volta ha provato con un carico leggero raddoppia alla seconda.
+
+**Un arto alla volta.** Con la casella «Braccio singolo» / «Gamba singola» la sagoma contava già i chili due volte. Non lo facevano:
+
+- il volume scritto altrove: «Attività recenti» senza sagoma, il feed, la carta da condividere, il Cestino, e la stima delle calorie. Ora sì, in ogni
+  query che somma i chili (`CASE WHEN n.single_limb`);
+- **«Leg extension a una gamba» e gli altri esercizi del catalogo che lo dicono nel nome** (`CatalogExercise.oneLimb`): partivano con la casella
+  spenta. Ora partono con la casella accesa, dalla scheda, dal «+» della seduta e da «Sostituisci». Affondi, bulgari e cavi no: lì le ripetizioni si
+  scrivono in tutti e due i modi, e lo dice l'atleta;
+- un allenamento registrato dopo con «Registra un allenamento», e un esercizio aggiunto e memorizzato: perdevano la casella, la variante e il gruppo scelto.
+
+**Non si riscrive il passato**: una seduta fatta con la casella spenta resta com'è, perché non si sa se le ripetizioni erano per lato.
+
+Prove: `SetEffortTest.aBeatenRecordIsWorthABonus`, `nothingToBeat`, `SetBestsTest.theRecordBeforeAWorkout`, `MuscleWorkTest.aBeatenRecordRaisesItsGroup`,
+`AnExerciseOnOneLimbCountsBothSidesTest`, `TheVolumeLiftedIsRealSqlIT.oneSideAtATimeCountsTwice`, `TheBestSetsOfAnAthleteIT`.

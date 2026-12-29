@@ -379,12 +379,9 @@ public class WorkoutSessionService {
                 exerciseLog.updateNote(exercise.getKeptNote());
                 exerciseLog.noteKept(true);
             }
-            exerciseLog.muscle(exercise.getMuscle());
             exercise.getSets().forEach(set -> exerciseLog.addSet(ids.newId(), set.getReps(), set.getWeightKg(),
                     set.getRestSeconds(), set.getRestUpToSeconds()));
-            // One arm or one leg, as the schedule says (V282, 11/12): after the sets, so they follow the tick.
-            exerciseLog.singleLimb(exercise.isSingleLimb());
-            exerciseLog.variant(exercise.getVariant());
+            doneAsInTheSchedule(exerciseLog, exercise);
             // The suggestion the last finished workout left ready: apply the increase now, mark the
             // exercise so the tracker draws the raise arrow, and leave it awaiting the athlete's
             // confirmation. Nothing is computed here - the verdict was worked out on finishing, so
@@ -444,6 +441,7 @@ public class WorkoutSessionService {
             exercise.getSets().forEach(set -> done.addSet(ids.newId(), set.getReps(), set.getWeightKg(),
                     set.getRestSeconds(), set.getRestUpToSeconds()));
             done.getSets().forEach(WorkoutSetLog::toggle);
+            doneAsInTheSchedule(done, exercise);
             done.conclude(now);
         });
         session.moveTo(from);
@@ -1098,6 +1096,7 @@ public class WorkoutSessionService {
         exercise.addEmptySet(ids.newId());
         exercise.rename(TrainingPlanService.exerciseName(name));
         links.follow(exercise, TrainingPlanService.NEW_EXERCISE_NAME, catalogId, userId);
+        exercise.singleLimb(oneLimb(exercise.getCatalogId()));
         return exercise;
     }
 
@@ -2273,9 +2272,24 @@ public class WorkoutSessionService {
      * quello dell'esercizio che ha preso il posto, ritrovato quando l'atleta lo rifà; mai quello dell'esercizio sostituito,
      * di cui non porta più né l'id né il nome. Non entra nella scheda ({@link WorkoutExerciseLog#countsForThePlan}).
      */
-    private static void putInPlace(WorkoutExerciseLog exercise, String name, String catalogId) {
+    private void putInPlace(WorkoutExerciseLog exercise, String name, String catalogId) {
         exercise.replaceWith(name);
         exercise.linkToCatalog(catalogId);
+        if (oneLimb(catalogId)) {
+            exercise.singleLimb(true);
+        }
+    }
+
+    /** How the schedule does an exercise: its group, one arm or one leg, its variant. After the sets, which follow the box. */
+    private void doneAsInTheSchedule(WorkoutExerciseLog exercise, app.myono.model.TrainingPlanExercise planned) {
+        exercise.muscle(planned.getMuscle());
+        exercise.singleLimb(planned.isSingleLimb() || oneLimb(planned.getCatalogId()));
+        exercise.variant(planned.getVariant());
+    }
+
+    /** An exercise whose name says one arm or one leg starts with its box ticked, or its kg count for one side only (29/12). */
+    private boolean oneLimb(String catalogId) {
+        return catalog != null && catalog.find(catalogId).filter(app.myono.dto.CatalogExercise::oneLimb).isPresent();
     }
 
     /**
@@ -2287,6 +2301,10 @@ public class WorkoutSessionService {
             return;
         }
         String original = originalCatalogId(userId, exercise);
+        if (oneLimb(exercise.getCatalogId())) {
+            exercise.singleLimb(oneLimb(original) || planExercise(userId, exercise.getSession(), exercise)
+                    .filter(app.myono.model.TrainingPlanExercise::isSingleLimb).isPresent());
+        }
         exercise.undoReplace();
         exercise.linkToCatalog(original);
     }
@@ -3011,6 +3029,9 @@ public class WorkoutSessionService {
             // scelta, un nome che e' un sinonimo resta collegato.
             CatalogLink.Link link = links.of(planExercise.getName(), exercise.getCatalogId());
             planExercise.linkToCatalog(link.catalogId(), link.by());
+            planExercise.muscle(exercise.getMuscle());
+            planExercise.singleLimb(exercise.isSingleLimb());
+            planExercise.variant(exercise.getVariant());
             exercise.getSets().stream().filter(WorkoutSetLog::isCompleted).forEach(set ->
                     planExercise.addSet(ids.newId(), set.getReps(), set.getWeightKg(), set.getRestSeconds()));
             exercise.linkToPlanExercise(planExercise.getId());

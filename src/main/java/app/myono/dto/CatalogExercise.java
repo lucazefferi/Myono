@@ -70,6 +70,17 @@ public record CatalogExercise(String id, String source, String nameIt, String na
         return "en".equals(language) ? nameEn : nameIt;
     }
 
+    private static final java.util.regex.Pattern ONE_LIMB = java.util.regex.Pattern.compile(
+            "\\b(una gamba|un braccio|one[- ]arm|one[- ]leg|single[- ]arm|single[- ]leg)\\b", java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    /**
+     * Its own name says one arm or one leg («Pressa a una gamba»): a workout starts it with the box ticked, so its kg count for
+     * both sides (29/12, Davide). A lunge or a cable raise does not: there the athlete says.
+     */
+    public boolean oneLimb() {
+        return unilateral && limb != app.myono.model.Limb.NEUTRAL && ONE_LIMB.matcher(nameIt + " | " + nameEn).find();
+    }
+
     /** Come si esegue, nella lingua dell'atleta, con la stessa regola del nome. */
     public String cue(String language) {
         return "en".equals(language) ? cueEn : cueIt;

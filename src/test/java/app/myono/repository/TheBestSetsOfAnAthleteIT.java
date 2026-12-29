@@ -54,12 +54,13 @@ class TheBestSetsOfAnAthleteIT extends DatabaseIntegrationTestBase {
         UUID variant = exercise(athlete, null, "push down", "Con Sbarra", false, "2026-09-13T17:00:00Z");
         set(variant, 1, "10", "30", true);
         set(exercise(athlete, BENCH, "Panca piana", null, false, "2026-08-20T17:00:00Z"), 1, "10", "200", true);
+        set(exercise(athlete, BENCH, "Panca piana", null, false, "2025-02-20T17:00:00Z"), 1, "1", "210", true);
         set(exercise(athlete, BENCH, "Panca piana", null, false, "2026-10-01T00:00:00Z"), 1, "10", "200", true);
         set(exercise(other, BENCH, "Panca piana", null, false, "2026-09-11T17:00:00Z"), 1, "10", "300", true);
 
         java.util.List<app.myono.dto.SetBest> rows = records.bestSets(athlete, FROM, UNTIL);
         Map<String, Double> best = new java.util.HashMap<>();
-        rows.forEach(row -> best.merge(row.slot(), row.strength(), Math::max));
+        rows.stream().filter(row -> !row.at().isBefore(FROM)).forEach(row -> best.merge(row.slot(), row.strength(), Math::max));
 
         String benchKey = ExerciseKey.ofLine(BENCH, "x", null).value();
         String pushDown = ExerciseKey.ofLine(null, "Push down", null).value();
@@ -75,7 +76,11 @@ class TheBestSetsOfAnAthleteIT extends DatabaseIntegrationTestBase {
         assertThat(rows).filteredOn(row -> row.slot().equals(ExerciseKey.slot(benchKey, false, true)))
                 .as("una riga per allenamento, con il suo inizio: ognuno si misura su quelli prima")
                 .extracting(row -> row.at() + " " + Math.round(row.strength()))
-                .containsExactlyInAnyOrder("2026-09-10T17:00:00Z 89", "2026-09-17T17:00:00Z 90");
+                .containsExactlyInAnyOrder("2026-09-10T17:00:00Z 89", "2026-09-17T17:00:00Z 90", "2026-08-20T17:00:00Z 267");
+        assertThat(rows).filteredOn(row -> row.at().isBefore(FROM)).as("prima del periodo una riga sola per esercizio: il record di tutto lo storico")
+                .singleElement().satisfies(row -> assertThat(row.top()).isEqualTo(210));
+        assertThat(rows).filteredOn(row -> row.at().toString().startsWith("2026-09-17")).extracting(app.myono.dto.SetBest::top)
+                .as("il record è il carico, non la forza").containsExactly(75.0);
         assertThat(records.bestSets(other, FROM, UNTIL)).hasSize(1);
     }
 

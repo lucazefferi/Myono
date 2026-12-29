@@ -55,6 +55,11 @@ public class MuscleRecovery {
     private static final Set<Muscle> BIG_GROUPS = EnumSet.of(Muscle.QUADRICEPS, Muscle.HAMSTRINGS, Muscle.GLUTES, Muscle.LATS,
             Muscle.MIDDLE_BACK, Muscle.LOWER_BACK, Muscle.CHEST);
 
+    /** How big a group is beside a small one, by the hours it takes to recover: what {@link MuscleShare} counts (29/12). */
+    static double size(Muscle muscle) {
+        return BIG_GROUPS.contains(muscle) ? (double) BIG.toHours() / SMALL.toHours() : 1;
+    }
+
     /** What a group the athlete says is sore keeps at least. */
     static final double SORE = .7;
 
