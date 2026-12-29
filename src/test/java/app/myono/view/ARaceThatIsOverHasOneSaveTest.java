@@ -49,7 +49,7 @@ class ARaceThatIsOverHasOneSaveTest {
     @DisplayName("il foglio: i campi del risultato dentro al modulo della data, un bottone solo, «Salva»")
     void theSheetHasOneSave() {
         AthleteEventView verona = new AthleteEventView(UUID.randomUUID(), HistoryPages.TODAY.minusDays(2),
-                EventKind.RACE, "Mezza di Verona", "partenza alle 9", SportType.RUNNING, -2, null, null, null, false);
+                EventKind.RACE, "Mezza di Verona", "partenza alle 9", SportType.RUNNING, -2, null, false);
         String page = TheProgrammePageRendersTest.renderWith(Map.of("races", List.of(verona),
                 "eventEditing", verona.id()));
         String sheet = TemplatePages.element(page, "id=\"event-edit-" + verona.id() + "\"");

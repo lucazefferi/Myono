@@ -24,7 +24,6 @@ import app.myono.model.EventKind;
  */
 public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, String title,
         String note, app.myono.model.SportType sport, long daysAway,
-        java.time.LocalTime startsAt, Short expectedMinutes,
         /** La corsa scelta dall'atleta per questa gara, o null (V133). */
         UUID activityId,
         /** Vero quando l'ha scelta l'atleta, anche «nessuna»; falso quando vale la regola automatica. */
@@ -38,9 +37,8 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
 
     /** A date that says neither its place nor its length. */
     public AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, String title, String note,
-            app.myono.model.SportType sport, long daysAway, java.time.LocalTime startsAt, Short expectedMinutes,
-            UUID activityId, boolean activityChosen) {
-        this(id, eventOn, kind, title, note, sport, daysAway, startsAt, expectedMinutes, activityId, activityChosen, null);
+            app.myono.model.SportType sport, long daysAway, UUID activityId, boolean activityChosen) {
+        this(id, eventOn, kind, title, note, sport, daysAway, activityId, activityChosen, null);
     }
 
     /**
@@ -63,24 +61,7 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
         return new AthleteEventView(event.getId(), event.getEventOn(), event.getKind(),
                 event.getTitle(), event.getNote(), event.getSport(),
                 ChronoUnit.DAYS.between(today, event.getEventOn()),
-                event.getStartsAt(), event.getExpectedMinutes(),
                 event.getActivityId(), event.isActivityChosen(), event.course());
-    }
-
-    /**
-     * Le ore intere della durata prevista, per la casella delle ore del modulo che la corregge.
-     *
-     * <p>Il modulo chiede ore e minuti, e la colonna tiene minuti: il modulo di modifica li deve
-     * rimettere dove l'atleta li aveva scritti, o correggere il titolo di una gara cancellava ora e
-     * durata (scan S-147).
-     */
-    public Integer expectedHoursPart() {
-        return expectedMinutes == null ? null : expectedMinutes / 60;
-    }
-
-    /** I minuti che restano oltre le ore intere, per la casella dei minuti dello stesso modulo. */
-    public Integer expectedMinutesPart() {
-        return expectedMinutes == null ? null : expectedMinutes % 60;
     }
 
     /**
@@ -174,25 +155,6 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
     }
 
     /**
-     * E' gia' finita in questo momento: l'ora e la durata sono passate.
-     *
-     * <p>Serve alla gara di OGGI, l'unica per cui la data non basta a dirlo. La sera della gara la
-     * home chiede «Com'e' andata?» ({@code RacesWaitingForAResult}, dalla fine della gara), e fino al
-     * 26/09 la stessa gara, con il tempo gia' scritto, tornava fra le prossime con «oggi · Modifica»;
-     * su {@code /programma} la sua riga non chiedeva il risultato finche' non diventava ieri.
-     *
-     * <p>Il conto e' quello dell'entita' ({@link AthleteEvent#endOf}), non un secondo: una fine
-     * contata in due posti e' una fine che un giorno cade in due momenti diversi.
-     *
-     * @param moment il momento dell'atleta, nel suo fuso ({@code AthleteNow.moment()}); null vuol
-     *     dire che non si sa, e allora non e' finita
-     */
-    public boolean hasEndedBy(java.time.LocalDateTime moment) {
-        java.time.LocalDateTime end = AthleteEvent.endOf(kind, eventOn, startsAt, expectedMinutes);
-        return end != null && moment != null && !end.isAfter(moment);
-    }
-
-    /**
      * Il giorno della settimana, in minuscolo come lo scrivono le carte delle sedute («giovedì»): in «In programma» un test o
      * una gara della settimana dicono «oggi», «domani» o il giorno, come la seduta accanto (09/11, Luca: «una diceva tra 1
      * giorni e l'altra domani, non va bene»).
@@ -217,7 +179,7 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
      * <p>Sta qui e non nel controller perche' e' la stessa scelta in tre posti - la riga sotto la
      * striscia sulla home, la striscia stessa, il calendario del mese - e "la prossima" scritta tre
      * volte e' "la prossima" che un giorno vuol dire tre cose diverse. La home la chiede su una lista
-     * gia' senza le gare di oggi finite ({@link #hasEndedBy}): quelle chiedono il risultato.
+     * gia' senza le gare di oggi finite ({@code AthleteEventService.overToday}): quelle chiedono il risultato.
      *
      * <p>Oggi conta come prossima: il giorno della gara e' il giorno in cui il promemoria serve di
      * piu', e farlo sparire la mattina stessa sarebbe la stessa perdita del verso del tempo che
@@ -296,10 +258,4 @@ public record AthleteEventView(UUID id, LocalDate eventOn, EventKind kind, Strin
 
     /** Le carte dei test, al più: una settimana con piu' di tre test non ha bisogno di una carta per ognuno. */
     static final int MOST_TEST_CARDS = 3;
-
-    /** «9:30»: l'ora della partenza come si legge, o null. In Java e non con {@code #temporals}, come {@link #dayLabel}. */
-    public String startsAtLabel() {
-        return startsAt == null ? null : startsAt.getHour() + ":" + String.format(Locale.ROOT, "%02d", startsAt.getMinute());
-    }
-
 }

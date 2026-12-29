@@ -45,7 +45,7 @@ class MarkingDatesHasAPaceTest {
     @DisplayName("oltre il limite dell'ora la data non si salva, e l'atleta legge perché")
     void pastTheHourlyPaceNothingIsSaved() {
         AthleteEventService events = mock(AthleteEventService.class);
-        when(events.add(any(), any(), any(), any(), any(), any(), any(), any(), any())).thenReturn(Optional.empty());
+        when(events.add(any(), any(), any(), any(), any(), any(), any())).thenReturn(Optional.empty());
         CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
         when(currentUser.get()).thenReturn(new CurrentUser(ATHLETE, "d@example.com", "Davide", Role.USER));
         AthleteEventController controller = new AthleteEventController(events, mock(AthleteResultService.class),
@@ -54,10 +54,10 @@ class MarkingDatesHasAPaceTest {
         RedirectAttributesModelMap last = new RedirectAttributesModelMap();
         for (int i = 0; i <= PER_HOUR; i++) {
             last = new RedirectAttributesModelMap();
-            controller.add(LocalDate.of(2026, 10, 4), "RACE", "Gara " + i, null, "RUNNING", null, null, null, null, null, null, null, last);
+            controller.add(LocalDate.of(2026, 10, 4), "RACE", "Gara " + i, null, "RUNNING", null, null, null, null, last);
         }
 
-        verify(events, times((int) PER_HOUR)).add(any(), any(), any(), any(), any(), any(), any(), any(), any());
+        verify(events, times((int) PER_HOUR)).add(any(), any(), any(), any(), any(), any(), any());
         assertThat(last.getFlashAttributes().get("eventError")).isEqualTo("event.error.tooFast");
     }
 
@@ -84,10 +84,10 @@ class MarkingDatesHasAPaceTest {
                 mock(AthleteResultService.class), mock(app.myono.service.RaceRuns.class), plan.currentUser, plan.athlete, plan.limiter,
                 PER_HOUR);
         RedirectAttributesModelMap after = new RedirectAttributesModelMap();
-        marking.add(LocalDate.of(2026, 10, 5), "RACE", "Gara", null, "RUNNING", null, null, null, null, null, null, null, after);
+        marking.add(LocalDate.of(2026, 10, 5), "RACE", "Gara", null, "RUNNING", null, null, null, null, after);
         assertThat(after.getFlashAttributes().get("eventError"))
                 .as("e /events trova il secchio gia' pieno")
                 .isEqualTo("event.error.tooFast");
-        verify(plan.events, never()).add(any(), any(), any(), any(), any(), any(), any(), any(), any());
+        verify(plan.events, never()).add(any(), any(), any(), any(), any(), any(), any());
     }
 }

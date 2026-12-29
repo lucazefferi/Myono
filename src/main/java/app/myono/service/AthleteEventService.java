@@ -220,28 +220,13 @@ public class AthleteEventService {
     @Transactional
     public java.util.Optional<UUID> add(UUID userId, LocalDate when, EventKind kind,
             String title, String note, SportType sport) {
-        return add(userId, when, kind, title, note, sport, null, null);
-    }
-
-    /**
-     * La stessa, con l'ora di partenza e la durata prevista.
-     *
-     * <p>Tutte e due facoltative, e la data resta l'unica cosa che manca puo' fermare il
-     * salvataggio: chi segna una gara a sei mesi non sa ancora a che ora parte. Servono a sapere
-     * quando la gara e' <b>finita</b>, per chiedere il risultato dopo e non mentre si corre.
-     */
-    @Transactional
-    public java.util.Optional<UUID> add(UUID userId, LocalDate when, EventKind kind,
-            String title, String note, SportType sport,
-            java.time.LocalTime startsAt, Short expectedMinutes) {
-        return add(userId, when, kind, title, note, sport, startsAt, expectedMinutes, null);
+        return add(userId, when, kind, title, note, sport, null);
     }
 
     /** The same, with where the race is and how long (29/12). */
     @Transactional
     public java.util.Optional<UUID> add(UUID userId, LocalDate when, EventKind kind,
-            String title, String note, SportType sport, java.time.LocalTime startsAt, Short expectedMinutes,
-            RaceCourse course) {
+            String title, String note, SportType sport, RaceCourse course) {
         if (when == null || title == null || title.isBlank()) {
             return java.util.Optional.empty();
         }
@@ -251,7 +236,6 @@ public class AthleteEventService {
         // restituisce sarebbe la stessa cosa in produzione e un NullPointerException sotto un
         // repository finto, che è esattamente come si è rotto un test la prima volta.
         AthleteEvent event = new AthleteEvent(userId, when, kind, name, extra, sport);
-        event.planTiming(startsAt, minutesWithin(expectedMinutes));
         event.describeCourse(course);
         events.save(event);
         giveTheTestItsSession(userId, event);
@@ -318,17 +302,6 @@ public class AthleteEventService {
     }
 
     /**
-     * La durata, stretta fra un minuto e ventiquattro ore, oppure nulla.
-     *
-     * <p>Gli stessi estremi del vincolo sulla colonna, e stretti <b>qui</b> e non lasciati al
-     * database: un valore fuori intervallo che arriva fin la' torna indietro come un errore che
-     * nessuna schermata sa spiegare. Fuori scala vuol dire "non l'ha detto", come ovunque qui.
-     */
-    private static Short minutesWithin(Short minutes) {
-        return minutes == null || minutes < 1 || minutes > 1440 ? null : minutes;
-    }
-
-    /**
      * Segna una data, ma una volta sola.
      *
      * <p><b>Segnalato così:</b> <i>"quando creo un programma di allenamenti per una gara si deve
@@ -358,7 +331,7 @@ public class AthleteEventService {
      * ammette, perche' la riga la scrive l'applicazione aprendo il piano, e un doppione scritto da
      * lei l'atleta non se lo spiega.
      *
-     * <p>Una riga nuova prende tutto quello che il foglio manda - nota, disciplina, ora e durata -
+     * <p>Una riga nuova prende tutto quello che il foglio manda - nota e disciplina -
      * e la nota passa da {@code remember} come ogni altra, cioe' dal tetto delle note da un modulo.
      * <b>Una riga riusata no</b>: si riusa com'e', e quello che si e' scritto in «Altri dettagli»
      * non arriva. E' un limite scritto (DECISIONI, 25/09; DA-FARE §23): fonderli sarebbe una
@@ -368,8 +341,7 @@ public class AthleteEventService {
      */
     @Transactional
     public java.util.Optional<UUID> markOnce(UUID userId, LocalDate when, EventKind kind,
-            String title, String note, SportType sport, java.time.LocalTime startsAt,
-            Short expectedMinutes) {
+            String title, String note, SportType sport) {
         if (userId == null || when == null || title == null || title.isBlank()) {
             return java.util.Optional.empty();
         }
@@ -382,7 +354,7 @@ public class AthleteEventService {
                 .findFirst()
                 .map(AthleteEvent::getId);
         return already.isPresent() ? already
-                : add(userId, when, kind, wanted, note, sport, startsAt, expectedMinutes);
+                : add(userId, when, kind, wanted, note, sport);
     }
 
     // Fino al 03/10 segnare una data scriveva anche una nota, «Ha in programma una gara il
@@ -433,16 +405,14 @@ public class AthleteEventService {
     /** The correction of a date that says nothing of its place and its length: they stay as they were. */
     @Transactional
     public Change change(UUID userId, UUID eventId, LocalDate when, EventKind kind,
-            String title, String note, SportType sport,
-            java.time.LocalTime startsAt, Short expectedMinutes) {
-        return change(userId, eventId, when, kind, title, note, sport, startsAt, expectedMinutes, null);
+            String title, String note, SportType sport) {
+        return change(userId, eventId, when, kind, title, note, sport, null);
     }
 
     /** @param course where it is and how long, as its sheet says them; null when the caller does not speak of them */
     @Transactional
     public Change change(UUID userId, UUID eventId, LocalDate when, EventKind kind,
-            String title, String note, SportType sport,
-            java.time.LocalTime startsAt, Short expectedMinutes, RaceCourse course) {
+            String title, String note, SportType sport, RaceCourse course) {
         LocalDate today = clock.today(userId);
         return events.findByIdAndUserId(eventId, userId).map(event -> {
             // Prima di tutto il resto: una data passata non si corregge, nemmeno con un modulo incompleto (04/11).
@@ -471,7 +441,6 @@ public class AthleteEventService {
                 moveTheTestSession(userId, kept, before, when);
             }
             giveTheTestItsSession(userId, event);
-            event.planTiming(startsAt, minutesWithin(expectedMinutes));
             event.describeCourse(course == null ? event.course() : course);
             dashboard.invalidate(userId);
             return Change.CHANGED;
@@ -582,7 +551,7 @@ public class AthleteEventService {
 
     /**
      * Le gare e i test che una corsa registrata ha già corso: quelli di oggi o passati fra le date date, con l'attività che
-     * {@link RaceRuns} collega (scelta dall'atleta o trovata dalla regola, entro tre ore dalla partenza). La settimana
+     * {@link RaceRuns} collega (scelta dall'atleta o trovata dalla regola). La settimana
      * della home li disegna fatti, e la corsa è la gara e non un'attività in più (01/11, Luca: <i>«nonostante abbia
      * registrato attività di corsa nell'orario previsto per la gara, anziché contarla come gara e dare conclusa la gara segna
      * una nuova attività di corsa chiusa e lascia la gara come non completata nella settimana»</i>). Una query, e nessuna
@@ -603,6 +572,24 @@ public class AthleteEventService {
                 .filter(race -> race.getValue().linked() != null)
                 .map(Map.Entry::getKey)
                 .collect(java.util.stream.Collectors.toUnmodifiableSet());
+    }
+
+    /**
+     * Today's races and tests that are over before the day is: their workout has arrived, or their result is written. They are
+     * no longer «next» on the Home, and their row on the page of the races says how it went. Two queries, and none without a
+     * race today.
+     */
+    @Transactional(readOnly = true)
+    public Set<UUID> overToday(UUID userId, List<AthleteEventView> marked) {
+        List<UUID> today = marked == null ? List.of() : marked.stream()
+                .filter(event -> event.isToday() && event.kind() != null && event.kind().canHaveAResult())
+                .map(AthleteEventView::id).toList();
+        if (today.isEmpty()) {
+            return Set.of();
+        }
+        Set<UUID> over = new java.util.HashSet<>(raceRuns.runToday(userId, marked));
+        over.addAll(results.byEvent(userId, today).keySet());
+        return Set.copyOf(over);
     }
 
     /**

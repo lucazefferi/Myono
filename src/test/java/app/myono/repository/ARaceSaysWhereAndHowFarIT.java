@@ -53,7 +53,7 @@ class ARaceSaysWhereAndHowFarIT extends DatabaseIntegrationTestBase {
         assertThat(kept.getNote()).isEqualTo("Discesa ripida");
         assertThat(service.view(athlete, race, LocalDate.now()).orElseThrow().course()).as("e la carta li legge").isEqualTo(conero);
 
-        UUID half = service.add(athlete, LocalDate.now().plusDays(90), EventKind.RACE, "Mezza di Genova", null, SportType.RUNNING, null, null,
+        UUID half = service.add(athlete, LocalDate.now().plusDays(90), EventKind.RACE, "Mezza di Genova", null, SportType.RUNNING,
                 new RaceCourse(new BigDecimal("21.097"), null, "Genova")).orElseThrow();
         assertThat(events.findByIdAndUserId(half, athlete).orElseThrow().course().km()).isEqualByComparingTo("21.097");
         assertThatThrownBy(() -> jdbc.update("UPDATE athlete_events SET distance_km = -1 WHERE id = ?", half))

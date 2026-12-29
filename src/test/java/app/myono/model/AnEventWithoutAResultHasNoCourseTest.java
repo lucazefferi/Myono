@@ -7,7 +7,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.UUID;
 import java.util.regex.Matcher;
@@ -17,31 +16,23 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 /**
- * L'ora e la durata di una data segnata valgono solo per una gara e un test.
- *
- * <p>Il commento del modulo diceva che lo script le nascondeva sugli altri tipi e che il server le
- * ignorava: lo script non le guardava, quindi un intervento mostrava «ora di partenza» e «durata», e
- * il server le salvava (scan, giro 3, S-179). Ora il modello non le tiene su un tipo senza risultato,
- * e lo script le nasconde sugli stessi tipi di {@link EventKind#canHaveAResult()} - due elenchi, uno
- * per lato, che questa prova tiene uguali come quello della disciplina.
+ * Il luogo, la distanza e il dislivello di una data segnata valgono solo per una gara e un test: su un intervento il server non
+ * li tiene (scan, giro 3, S-179, quando i campi erano l'ora e la durata), e lo script nasconde i campi sugli stessi tipi di
+ * {@link EventKind#canHaveAResult()} - due elenchi, uno per lato, che questa prova tiene uguali come quello della disciplina.
  */
-class AnEventWithoutAResultHasNoTimeTest {
+class AnEventWithoutAResultHasNoCourseTest {
 
     private static final Path SCRIPT = Path.of("src/main/resources/static/js/app.js");
 
     @Test
-    void anEventWithoutAResultDoesNotKeepATime() {
+    void anEventWithoutAResultKeepsNoCourse() {
+        app.myono.dto.RaceCourse course = app.myono.dto.RaceCourse.typed("21,1", "300", "Genova");
         for (EventKind kind : EventKind.values()) {
             AthleteEvent event = new AthleteEvent(
                     UUID.randomUUID(), LocalDate.of(2026, 10, 4), kind, "x", null, null);
-            event.planTiming(LocalTime.of(8, 30), (short) 105);
-            if (kind.canHaveAResult()) {
-                assertThat(event.getStartsAt()).as(kind.name()).isEqualTo(LocalTime.of(8, 30));
-                assertThat(event.getExpectedMinutes()).as(kind.name()).isEqualTo((short) 105);
-            } else {
-                assertThat(event.getStartsAt()).as(kind.name()).isNull();
-                assertThat(event.getExpectedMinutes()).as(kind.name()).isNull();
-            }
+            event.describeCourse(course);
+            assertThat(event.course()).as(kind.name())
+                    .isEqualTo(kind.canHaveAResult() ? course : app.myono.dto.RaceCourse.NONE);
         }
     }
 
@@ -50,7 +41,7 @@ class AnEventWithoutAResultHasNoTimeTest {
         String script = Files.readString(SCRIPT, StandardCharsets.UTF_8);
         assertThat(listIn(script, "CON_DISCIPLINA")).as("CON_DISCIPLINA in app.js")
                 .isEqualTo(kindsWhere(EventKind::hasDiscipline));
-        assertThat(listIn(script, "CON_ORARIO")).as("CON_ORARIO in app.js")
+        assertThat(listIn(script, "WITH_A_COURSE")).as("WITH_A_COURSE in app.js")
                 .isEqualTo(kindsWhere(EventKind::canHaveAResult));
     }
 

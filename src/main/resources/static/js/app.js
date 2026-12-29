@@ -7481,7 +7481,7 @@ window.myonoDito = (function () {
   'use strict';
 
   var CON_DISCIPLINA = ['RACE', 'TEST', 'RETURN'];
-  var CON_ORARIO = ['RACE', 'TEST'];
+  var WITH_A_COURSE = ['RACE', 'TEST'];
 
   function tipoDi(modulo) {
     var scelto = modulo.querySelector('input[data-event-kind]:checked');
@@ -7513,8 +7513,8 @@ window.myonoDito = (function () {
         if (campo.dataset.missingMessage) tile.dataset.missingMessage = campo.dataset.missingMessage;
       });
     }
-    var orario = modulo.querySelector('[data-event-timing]');
-    if (orario) orario.hidden = CON_ORARIO.indexOf(tipo) < 0;
+    var course = modulo.querySelector('[data-event-course]');
+    if (course) course.hidden = WITH_A_COURSE.indexOf(tipo) < 0;
   }
 
   function prepara() {

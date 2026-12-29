@@ -29,7 +29,7 @@ class TheRaceHasItsCardTest {
 
     private static AthleteEventView event(EventKind kind, int daysAway) {
         return new AthleteEventView(UUID.randomUUID(), TODAY.plusDays(daysAway), kind, "10k Sestri Levante", null,
-                SportType.RUNNING, daysAway, LocalTime.of(9, 30), (short) 55, null, false);
+                SportType.RUNNING, daysAway, null, false);
     }
 
     @Test
@@ -47,7 +47,7 @@ class TheRaceHasItsCardTest {
     }
 
     @Test
-    @DisplayName("la carta B: la casella del giorno, la bandiera, «Gara · domani», il nome, ora e durata, «Modifica la gara»")
+    @DisplayName("la carta B: la casella del giorno, la bandiera, «Gara · domani», il nome, mai l'ora né la durata (29/12), «Modifica la gara»")
     void theCardSaysIt() {
         AthleteEventView race = event(EventKind.RACE, 1);
         Map<String, Object> model = new HashMap<>();
@@ -59,12 +59,12 @@ class TheRaceHasItsCardTest {
                 .as("la casella del giorno davanti al nome, come la sagoma di una seduta (09/11)")
                 .containsPattern("class=\"next-planned-title is-big\"><span class=\"race-card-day\" aria-hidden=\"true\"><b>4</b><span>OTT</span></span><span>Gara corsa</span></h3>")
                 .contains("race-card-flag").contains(">Gara<").contains(">domani<").doesNotContain("fra 1 giorno")
-                .contains("<span class=\"race-card-name\">10k Sestri Levante</span>").contains("alle 9:30").contains("~55 min")
+                .contains("<span class=\"race-card-name\">10k Sestri Levante</span>")
                 .contains("href=\"/events?edit=" + race.id() + "&amp;from=dashboard#evento\"").contains("Modifica la gara");
 
-        assertThat(card).as("di una gara di cui non si sa altro non si scrive altro").doesNotContain("race-card-course");
-        model.put("raceCard", new AthleteEventView(race.id(), race.eventOn(), EventKind.RACE, "Trail del Conero", null, SportType.TRAIL, 1,
-                null, null, null, false, new RaceCourse(new java.math.BigDecimal("21.5"), 900, "Sirolo")));
+        assertThat(card).as("di una gara di cui non si sa altro non si scrive altro").doesNotContain("race-card-course")
+                .doesNotContain("race-card-facts").doesNotContain("alle ").doesNotContain("min<");
+        model.put("raceCard", new AthleteEventView(race.id(), race.eventOn(), EventKind.RACE, "Trail del Conero", null, SportType.TRAIL, 1, null, false, new RaceCourse(new java.math.BigDecimal("21.5"), 900, "Sirolo")));
         assertThat(TemplatePages.view("fragments/week-strip :: raceCard", model)).as("e quello che si è detto c'è (29/12)")
                 .containsPattern("(?s)class=\"race-card-course\">\\s*<span>21,5 km</span>\\s*<span>900 m di salita</span>\\s*<span>Sirolo</span>");
 

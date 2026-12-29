@@ -52,7 +52,7 @@ class ThePlansPagesRenderTest {
 
     private static AthleteEventView race() {
         return new AthleteEventView(RACE, TODAY.plusDays(44), EventKind.RACE, "Mezza di Firenze", null,
-                SportType.RUNNING, 44, null, null, null, false);
+                SportType.RUNNING, 44, null, false);
     }
 
     private static PlanCard marathon() {
@@ -173,7 +173,7 @@ class ThePlansPagesRenderTest {
         // Luca, 05/11, con il «Test di forza» rimasto da un piano eliminato: «eliminando un piano si deve chiedere se eliminare
         // anche gli eventi correlati o tenerli per integrarli in piani futuri».
         AthleteEventView test = new AthleteEventView(UUID.randomUUID(), TODAY, EventKind.TEST, "Test di forza", null,
-                SportType.STRENGTH, 0, null, null, null, false);
+                SportType.STRENGTH, 0, null, false);
         String asking = render("training/plan", model -> {
             model.setVariable("plan", swim());
             model.setVariable("candidates", new PlanBookService.Candidates(List.of(), List.of()));

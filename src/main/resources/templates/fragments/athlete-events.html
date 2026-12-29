@@ -132,13 +132,13 @@
   ---------- il foglio: una data nuova ----------
 
   UN FOGLIO, UN PASSO, UN INDIRIZZO (dal 03/10). Cosa e quando: il tipo, il giorno, il nome, e nella piega «Altri
-  dettagli» disciplina, ora, durata e nota, verso /events. Fino al 03/10 c'erano i passi 2 e 3 del programma verso una
+  dettagli» sport, luogo, distanza e nota, verso /events. Fino al 03/10 c'erano i passi 2 e 3 del programma verso una
   gara, con un secondo indirizzo: un evento adesso si salva da solo, e il piano nasce dal modulo «Nuovo piano».
   Il passo resta un fieldset.event-step: lo script dei fogli a passi (app.js) e' lo stesso di «Nuova seduta», e con un
   passo solo mostra «Fissa la data».
 
-  SENZA SCRIPT FUNZIONA: la piega nasce aperta (la chiude lo script), perche' la durata ha un tetto, e un campo con un
-  tetto dentro una piega chiusa blocca l'invio senza dire niente (src/main/resources/templates/CLAUDE.md).
+  SENZA SCRIPT FUNZIONA: la piega nasce aperta (la chiude lo script), perche' la distanza ha una forma, e un campo con una
+  forma dentro una piega chiusa blocca l'invio senza dire niente (src/main/resources/templates/CLAUDE.md).
 
   SI APRE DA SOLO in due casi, decisi dal server: quando l'invio e' stato rifiutato (l'errore sta dentro, e un errore
   dentro a un foglio chiuso non lo legge nessuno), e quando si arriva con ?aggiungi, dove il comando e' gia' stato
@@ -238,9 +238,7 @@
 */-->
 <th:block th:fragment="eventFields(idPrefix, event)"
           th:with="chosenSport=${event != null ? event.sport() : null},
-                   course=${event != null ? event.course() : T(app.myono.dto.RaceCourse).NONE},
-                   hoursPart=${event != null ? event.expectedHoursPart() : null},
-                   minutesPart=${event != null ? event.expectedMinutesPart() : null}">
+                   course=${event != null ? event.course() : T(app.myono.dto.RaceCourse).NONE}">
     <!--/* Cinque tipi e non una casella di testo: il tipo cambia cosa se ne fa il coach -
          i giorni prima di una gara si scaricano, quelli prima di un intervento no - e
          un intervento no. Per questo e' la prima domanda.
@@ -294,7 +292,7 @@
       ---------- «Altri dettagli» ----------
 
       Tutti facoltativi, ed e' la ragione per cui possono stare in una piega. APERTA NEL
-      MARKUP e la chiude lo script: la durata ha un tetto, e senza script una piega
+      MARKUP e la chiude lo script: la distanza ha una forma, e senza script una piega
       chiusa con dentro un campo rifiutato bloccherebbe l'invio senza dire niente. Con lo
       script la validazione e' sua, e apre la piega che contiene il campo sbagliato.
     */-->
@@ -336,27 +334,7 @@
                     false, ${sportLabel})}"></th:block>
         </div>
 
-        <!--/*
-          L'ORA E LA DURATA, e solo dove il tipo ne ha una: una gara e un test finiscono con
-          un numero, un intervento no. Stesso "solo" della disciplina: lo script le nasconde
-          (data-event-timing), e senza script restano visibili e il server non le salva su
-          un tipo che non le prevede (AthleteEvent.planTiming).
-
-          SERVONO A SAPERE QUANDO E' FINITA, non quando comincia: e' l'unico modo di
-          chiedere "com'e' andata" dopo l'arrivo e non mentre si corre. Facoltative tutte e
-          due, perche' chi segna una gara a sei mesi non sa ancora a che ora parte.
-
-          UNA DURATA E NON UN'ORA DI ARRIVO: e' quello che l'atleta sa stimare, e non va
-          corretta se la partenza slitta. Ore e minuti, non "quanti minuti": per una
-          maratona bisognava fare una moltiplicazione a mente. I secondi no - questa e' una
-          STIMA, e la colonna che la tiene sono minuti interi.
-
-          CASELLE DI TESTO con la forma del server (EventDuration): in una numerica «1.0»
-          nelle ore passava il browser e il server rispondeva con la pagina non trovata
-          (taglio 8, D11). I minuti fino a 1440, come prima: stringerli a 59 sarebbe un
-          rifiuto nuovo che nessuno ha deciso.
-        */-->
-        <div data-event-timing>
+        <div data-event-course>
             <!--/* Where it is and how long (29/12, Davide: «sport, eventuale distanza, data, luogo … per la card in app»): the same
                  a new plan asks for its race, to be corrected here. Text boxes with the shape the server reads. */-->
             <label th:for="${idPrefix} + 'place'" th:text="#{event.field.place}">Where is it</label>
@@ -370,19 +348,6 @@
             <input th:id="${idPrefix} + 'climb'" name="raceClimb" type="text" inputmode="numeric" autocomplete="off"
                    th:value="${course.climb()}" th:maxlength="${T(app.myono.dto.TextLimits).EVENT_CLIMB}"
                    th:pattern="${T(app.myono.dto.RaceCourse).CLIMB_PATTERN}" th:title="#{event.field.climb.shape}">
-
-            <label th:for="${idPrefix} + 'start'" th:text="#{event.field.startsAt}">Start time</label>
-            <input th:id="${idPrefix} + 'start'" name="startsAt" type="time" th:value="${event != null ? event.startsAt() : null}">
-
-            <label th:for="${idPrefix} + 'minutes'" th:text="#{event.field.expectedMinutes}">How long</label>
-            <div class="record-hms" th:with="hoursMax=${T(app.myono.dto.TextLimits).TIME_BOX},
-                    minutesMax=${T(app.myono.dto.TextLimits).EVENT_MINUTES},
-                    hoursForm=${T(app.myono.dto.EffectiveTimeForm).HOURS_PATTERN},
-                    minutesForm=${T(app.myono.dto.EventDuration).MINUTES_PATTERN},
-                    boxSays=#{event.duration.boxes}">
-                <span th:replace="~{fragments/time-box :: formBox('expectedHours', ${idPrefix} + 'hours', #{unit.hours}, ${hoursPart}, #{records.field.hours}, ${hoursMax}, ${hoursForm}, ${boxSays})}"></span>
-                <span th:replace="~{fragments/time-box :: formBox('expectedMinutes', ${idPrefix} + 'minutes', #{unit.minutes}, ${minutesPart}, #{records.field.minutes}, ${minutesMax}, ${minutesForm}, ${boxSays})}"></span>
-            </div>
         </div>
 
         <label th:for="${idPrefix} + 'note'" th:text="#{event.field.note}">Anything to add? Optional.</label>

@@ -46,7 +46,7 @@ class TheResultSheetOffersTheRunTest {
 
     private static final ZoneId ROME = ZoneId.of("Europe/Rome");
     private static final AthleteEventView HALF = new AthleteEventView(UUID.randomUUID(), LocalDate.of(2026, 9, 27),
-            EventKind.RACE, "Mezza di Verona", null, SportType.RUNNING, -7, LocalTime.of(9, 30), (short) 120,
+            EventKind.RACE, "Mezza di Verona", null, SportType.RUNNING, -7,
             null, false);
 
     @AfterEach
@@ -115,7 +115,7 @@ class TheResultSheetOffersTheRunTest {
     void aTestIsNotFilledFromTheWholeSession() {
         LocaleContextHolder.setLocale(Locale.ITALIAN);
         AthleteEventView test = new AthleteEventView(UUID.randomUUID(), LocalDate.of(2026, 11, 4), EventKind.TEST,
-                "Test dei 5 km", null, SportType.RUNNING, 0, null, null, null, false);
+                "Test dei 5 km", null, SportType.RUNNING, 0, null, false);
         ActivitySummary session = activity("2026-11-04T17:00:00Z", "RUNNING", 52 * 60, 9_300.0);
 
         String html = TheGymCardAlwaysHasFourTilesTest.process("fragments/athlete-events", "resultForm", context -> {
@@ -141,7 +141,7 @@ class TheResultSheetOffersTheRunTest {
     void aStrengthTestIsFilledFromItsCard() {
         LocaleContextHolder.setLocale(Locale.ITALIAN);
         AthleteEventView test = new AthleteEventView(UUID.randomUUID(), LocalDate.of(2026, 11, 9), EventKind.TEST,
-                "Test di forza", null, SportType.STRENGTH, 0, null, null, null, false);
+                "Test di forza", null, SportType.STRENGTH, 0, null, false);
         ResultView.Test lifts = new ResultView.Test(null, new BigDecimal("85"), (short) 5, new BigDecimal("62.5"), (short) 4,
                 null, null);
         RaceRun run = new RaceRun(List.of(), null, lifts);

@@ -86,8 +86,8 @@ class ARaceKeepsItsRunIT extends DatabaseIntegrationTestBase {
     private UUID race(UUID athlete) {
         UUID id = UUID.randomUUID();
         jdbc.update("""
-                INSERT INTO athlete_events (id, user_id, event_on, kind, title, starts_at)
-                VALUES (?, ?, ?, 'RACE', 'Mezza di Verona', '09:30')""",
+                INSERT INTO athlete_events (id, user_id, event_on, kind, title)
+                VALUES (?, ?, ?, 'RACE', 'Mezza di Verona')""",
                 id, athlete, java.sql.Date.valueOf(SUNDAY));
         return id;
     }

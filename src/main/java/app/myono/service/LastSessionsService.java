@@ -195,7 +195,7 @@ public class LastSessionsService {
 
         // The races and tests that have ended inside the same window, by their day.
         Map<LocalDate, List<AthleteEventView>> racesByDay = new LinkedHashMap<>();
-        for (AthleteEventView race : withoutCalledOffTests(userId, finishedRaces(marked, now), byDay, zone)) {
+        for (AthleteEventView race : withoutCalledOffTests(userId, finishedRaces(marked, now, overToday(userId, marked, byDay, zone)), byDay, zone)) {
             racesByDay.computeIfAbsent(race.eventOn(), key -> new ArrayList<>()).add(race);
         }
 
@@ -249,23 +249,36 @@ public class LastSessionsService {
         return kept;
     }
 
+    /** Today's races with their run among the workouts already read, or with a result: a query only with a race today. */
+    private java.util.Set<UUID> overToday(UUID userId, List<AthleteEventView> marked, Map<LocalDate, List<LastSessionCard>> byDay,
+            ZoneId zone) {
+        List<AthleteEventView> today = marked == null ? List.of() : marked.stream()
+                .filter(event -> event.isToday() && event.kind() != null && event.kind().canHaveAResult()).toList();
+        if (today.isEmpty()) {
+            return java.util.Set.of();
+        }
+        java.util.Set<UUID> over = new java.util.HashSet<>(
+                results.byEvent(userId, today.stream().map(AthleteEventView::id).toList()).keySet());
+        today.stream().filter(race -> RaceRuns.hasBeenRun(race, byDay.getOrDefault(race.eventOn(), List.of()).stream()
+                .map(LastSessionCard::activity).toList(), zone)).map(AthleteEventView::id).forEach(over::add);
+        return over;
+    }
+
     /**
      * The races and tests among the marked dates that have ended by now, inside the card's window.
      *
-     * <p>Ended by the hour and not by the date, as everywhere a race is "over" on this page
-     * ({@link AthleteEventView#hasEndedBy}): at nine in the morning of race day the half marathon is
-     * still ahead, and at nine in the evening it is what the athlete did today.
+     * <p>At nine in the morning of race day the half marathon is still ahead; it is what the athlete did today once its run
+     * has arrived or its result is written ({@code overToday}).
      */
-    static List<AthleteEventView> finishedRaces(List<AthleteEventView> marked, AthleteNow now) {
+    static List<AthleteEventView> finishedRaces(List<AthleteEventView> marked, AthleteNow now, java.util.Set<UUID> overToday) {
         if (marked == null || now == null) {
             return List.of();
         }
         LocalDate oldest = now.today().minusDays(WINDOW_DAYS);
-        java.time.LocalDateTime moment = now.moment().toLocalDateTime();
         return marked.stream()
                 .filter(event -> event.kind() != null && event.kind().canHaveAResult())
                 .filter(event -> event.eventOn() != null && !event.eventOn().isBefore(oldest))
-                .filter(event -> event.hasEndedBy(moment))
+                .filter(event -> event.isPast() || overToday.contains(event.id()))
                 .toList();
     }
 

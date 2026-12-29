@@ -110,17 +110,17 @@ class APlanMarksItsTestsTest {
         UUID plan = UUID.randomUUID();
         UUID date = UUID.randomUUID();
         when(events.markOnce(eq(ATHLETE), eq(MONDAY.plusWeeks(3)), eq(EventKind.TEST), eq("Test dei 5 km"),
-                eq("Test · 5 km cronometrati"), eq(SportType.RUNNING), eq(null), eq((short) 40)))
+                eq("Test · 5 km cronometrati"), eq(SportType.RUNNING)))
                 .thenReturn(Optional.of(date));
 
         real.mark(ATHLETE, plan, MONDAY.plusDays(1), List.of(
                 new PlanTests.Test(MONDAY, SportType.RUNNING, PlanWriter.Workout.RUN_TEST, List.of(5),
-                        "Test · 5 km cronometrati", 40),
+                        "Test · 5 km cronometrati"),
                 new PlanTests.Test(MONDAY.plusWeeks(3), SportType.RUNNING, PlanWriter.Workout.RUN_TEST, List.of(5),
-                        "Test · 5 km cronometrati", 40)), Locale.ITALIAN);
+                        "Test · 5 km cronometrati")), Locale.ITALIAN);
 
         verify(dates).forgetPlanTestsFrom(ATHLETE, plan, MONDAY.plusDays(1));
-        verify(events, never()).markOnce(eq(ATHLETE), eq(MONDAY), any(), any(), any(), any(), any(), any());
+        verify(events, never()).markOnce(eq(ATHLETE), eq(MONDAY), any(), any(), any(), any());
         ArgumentCaptor<PlanEvent> link = ArgumentCaptor.forClass(PlanEvent.class);
         verify(links).save(link.capture());
         assertThat(link.getValue().getEventId()).isEqualTo(date);

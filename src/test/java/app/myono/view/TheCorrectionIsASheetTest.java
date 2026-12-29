@@ -24,7 +24,7 @@ class TheCorrectionIsASheetTest {
 
     private static final AthleteEventView MILANO = new AthleteEventView(UUID.randomUUID(),
             java.time.LocalDate.of(2026, 11, 15), EventKind.RACE, "10k Milano", "partenza in piazza",
-            SportType.RUNNING, 22, null, null, null, false);
+            SportType.RUNNING, 22, null, false);
 
     @Test
     @DisplayName("«Modifica» apre il foglio della data, con le tessere, i valori e «Togli»; il foglio d'aggiunta resta chiuso")
@@ -47,7 +47,7 @@ class TheCorrectionIsASheetTest {
                 .contains("event-drop-row").contains(">Non si può annullare<");
         // «Altri dettagli» e «Com'e' andata?» sono tessere a forma di riga: il segno, il nome e la riga piccola (25/10, mock A).
         assertThat(TemplatePages.element(sheet, "data-event-more")).contains("class=\"record-ico\"")
-                .contains(">Altri dettagli<").contains(">Disciplina, ora, durata, nota<");
+                .contains(">Altri dettagli<").contains(">Sport, luogo, distanza<");
         assertThat(page).as("niente piu' piega della correzione dentro alla riga")
                 .doesNotContainPattern("class=\"[^\"]*(?<![-\\w])event-edit(?![-\\w])");
     }
@@ -62,7 +62,7 @@ class TheCorrectionIsASheetTest {
     @DisplayName("il foglio di una data passata: niente giorno né nome; il risultato su una gara, solo la frase su un evento")
     void aPastDateShowsOnlyItsResult() {
         AthleteEventView run = new AthleteEventView(UUID.randomUUID(), java.time.LocalDate.of(2026, 10, 20),
-                EventKind.RACE, "Mezza di Verona", null, SportType.RUNNING, -15, null, null, null, false);
+                EventKind.RACE, "Mezza di Verona", null, SportType.RUNNING, -15, null, false);
         String sheet = TemplatePages.element(TheProgrammePageRendersTest.renderWith(Map.of("races", List.of(run),
                 "eventEditing", run.id())), "id=\"event-edit-" + run.id() + "\"");
         assertThat(sheet).doesNotContainPattern("name=\"(eventOn|title|kind|sport)\"")
@@ -70,7 +70,7 @@ class TheCorrectionIsASheetTest {
                 .contains("data-sheet-save");
 
         AthleteEventView wedding = new AthleteEventView(UUID.randomUUID(), java.time.LocalDate.of(2026, 10, 20),
-                EventKind.OTHER, "Matrimonio", null, null, -15, null, null, null, false);
+                EventKind.OTHER, "Matrimonio", null, null, -15, null, false);
         String itsSheet = TemplatePages.element(TheProgrammePageRendersTest.renderWith(Map.of("races", List.of(wedding),
                 "eventEditing", wedding.id())), "id=\"event-edit-" + wedding.id() + "\"");
         assertThat(itsSheet).doesNotContainPattern("name=\"(eventOn|title|kind|sport)\"")
@@ -93,7 +93,7 @@ class TheCorrectionIsASheetTest {
         assertThat(verona.getTitle()).isEqualTo("Mezza di Verona");
 
         AthleteEventView race = new AthleteEventView(verona.getId(), HistoryPages.TODAY.plusDays(20), EventKind.RACE,
-                "Mezza di Verona", null, null, 20, null, null, null, false);
+                "Mezza di Verona", null, null, 20, null, false);
         String page = TheProgrammePageRendersTest.renderWith(Map.of("races", List.of(race),
                 "eventEditing", race.id(), "raceError", "event.error.incomplete"));
         assertThat(TemplatePages.element(page, "id=\"event-edit-" + race.id() + "\""))

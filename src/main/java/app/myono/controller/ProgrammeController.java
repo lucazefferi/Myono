@@ -158,28 +158,16 @@ public class ProgrammeController {
         // forma che arriva in produzione sembrando a posto.
         model.addAttribute("results", results.byEvent(user.id(),
                 races.stream().map(app.myono.dto.AthleteEventView::id).toList()));
-        /*
-          LE GARE DI OGGI GIA' FINITE, che la riga tratta come passate: il tempo o «senza tempo» e il
-          modulo del risultato al tocco. Fino al 26/09 decideva il giorno, e la sera della gara la
-          riga diceva «Modifica», il tempo appena scritto non si vedeva, e ?risultato= apriva il
-          modulo anche alle nove del mattino, prima della partenza (verifiche del 26/09). Il momento
-          e' quello di tutta la richiesta, e la fine la conta AthleteEvent.endOf - lo stesso conto
-          con cui la home comincia a chiedere «Com'e' andata?».
-        */
-        java.time.LocalDateTime moment = athlete.now().moment().toLocalDateTime();
-        // E i test di oggi con l'allenamento già arrivato (03/11): si chiedono come finiti, come sulla home.
-        java.util.Set<java.util.UUID> alreadyRun = raceRuns.testsAlreadyRun(user.id(), races, moment);
-        java.util.Set<java.util.UUID> ended = races.stream()
-                .filter(race -> race.isToday() && (race.hasEndedBy(moment) || alreadyRun.contains(race.id())))
-                .map(app.myono.dto.AthleteEventView::id)
-                .collect(java.util.stream.Collectors.toSet());
+        // Today's races already over (26/09: the evening of the race its row still said «Modifica»): their workout has arrived,
+        // or their result is written. The row then says the time, and opens the result.
+        java.util.Set<java.util.UUID> ended = events.overToday(user.id(), races);
         model.addAttribute("endedToday", ended);
         // E la corsa dell'orologio di ogni gara finita, per il suo foglio (04/10, «bisogna che siano
         // collegate»): quale e' collegata, le altre del giorno fra cui sceglierla, e il risultato
         // precompilato. Una query per la pagina.
         model.addAttribute("raceRuns", raceRuns.forRaces(user.id(), races.stream()
                 .filter(race -> race.kind() != null && race.kind().canHaveAResult()
-                        && (race.hasEndedBy(moment) || ended.contains(race.id())))
+                        && (race.isPast() || ended.contains(race.id())))
                 .toList()));
 
         if (open.isEmpty()) {

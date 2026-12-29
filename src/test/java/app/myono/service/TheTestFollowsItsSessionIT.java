@@ -113,7 +113,7 @@ class TheTestFollowsItsSessionIT extends DatabaseIntegrationTestBase {
         assertThat(runsOn(athlete, day)).as("segnato a mano").isEqualTo(1);
 
         LocalDate later = day.plusDays(2);
-        events.change(athlete, test, later, EventKind.TEST, "Test dei 5 km", null, SportType.RUNNING, null, null);
+        events.change(athlete, test, later, EventKind.TEST, "Test dei 5 km", null, SportType.RUNNING);
         assertThat(runsOn(athlete, later)).as("spostato: la sua seduta va con lui").isEqualTo(1);
         assertThat(runsOn(athlete, day)).isZero();
 

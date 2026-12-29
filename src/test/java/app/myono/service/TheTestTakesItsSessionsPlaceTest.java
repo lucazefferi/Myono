@@ -82,7 +82,7 @@ class TheTestTakesItsSessionsPlaceTest {
         DayPlan day = new DayPlan(SATURDAY, List.of(run, gym));
         for (SportType sport : new SportType[] {SportType.RUNNING, SportType.STRENGTH, null}) {
             AthleteEventView onThePage = new AthleteEventView(UUID.randomUUID(), SATURDAY, EventKind.TEST, "Test dei 5 km",
-                    "Test", sport, 1, null, (short) 40, null, false);
+                    "Test", sport, 1, null, false);
             List<PlannedSessionView> shown = day.withoutTests(List.of(onThePage)).sessions();
             for (PlannedSessionView session : day.sessions()) {
                 assertThat(MarkedDates.testOn(List.of(test(sport)), SATURDAY, session.sport()).isPresent())

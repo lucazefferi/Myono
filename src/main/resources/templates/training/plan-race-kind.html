@@ -33,9 +33,9 @@
 
                 <fieldset class="programme-kinds race-asked is-distance">
                     <legend class="step-ask" th:text="#{plan.race.distance}">How long is it?</legend>
-                    <label class="programme-pill" th:each="one : ${distances}">
-                        <input type="radio" name="distanza" th:value="${one.name()}" th:checked="${one == race.distance()}">
-                        <span th:text="#{'plan.race.' + ${one.messageSuffix()}}">Half</span>
+                    <label class="programme-pill" th:each="length : ${distances}">
+                        <input type="radio" name="distanza" th:value="${length.name()}" th:checked="${length == race.distance()}">
+                        <span th:text="#{'plan.race.' + ${length.messageSuffix()}}">Half</span>
                     </label>
                 </fieldset>
                 <div class="race-numbers">

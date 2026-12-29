@@ -164,7 +164,7 @@ class TheProposalIsTheWeekTest {
                 .doesNotContain("''").as("usa tutti i giorni dati: niente da dire").doesNotContain("Uso");
         Map<String, Object> race = model(proposal(36, 0, PlanProposals.Beside.NONE, List.of()));
         race.put("planRace", new AthleteEventView(UUID.randomUUID(), LocalDate.of(2027, 3, 28), EventKind.RACE, "Mezza maratona", null,
-                SportType.RUNNING, 90, null, null, null, false));
+                SportType.RUNNING, 90, null, false));
         race.put("daysGiven", 5);
         assertThat(TemplatePages.element(page(race), "<p class=\"typical-said\""))
                 .as("per «fra 3 mesi» la domenica la sceglie Myono: la proposta la dice")

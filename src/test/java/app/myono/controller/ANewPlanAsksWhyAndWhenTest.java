@@ -60,8 +60,7 @@ class ANewPlanAsksWhyAndWhenTest {
     }
 
     private static AthleteEventView date(EventKind kind, String title, SportType sport, int daysAway) {
-        return new AthleteEventView(UUID.randomUUID(), NewPlanForTests.TODAY.plusDays(daysAway), kind, title, null, sport, daysAway,
-                null, null, null, false);
+        return new AthleteEventView(UUID.randomUUID(), NewPlanForTests.TODAY.plusDays(daysAway), kind, title, null, sport, daysAway, null, false);
     }
 
     /** «Indietro» is the page before, with its answer: every page is an address of its own (28/12, from the testers). */

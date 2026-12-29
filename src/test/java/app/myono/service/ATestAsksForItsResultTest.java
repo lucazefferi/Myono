@@ -27,7 +27,7 @@ import app.myono.repository.AthleteResultRepository;
 import app.myono.view.TemplatePages;
 
 /**
- * <b>Il risultato di un test si chiede dopo l'ora prevista, o appena arriva l'allenamento</b> (Luca, 03/11: *«dopo l'orario
+ * <b>Il risultato si chiede appena arriva l'allenamento, se no il giorno dopo</b> (Luca, 03/11: *«dopo l'orario
  * previsto o quando entra un allenamento della stessa disciplina deve apparire un form come quello attuale per registrare
  * risultati di una gara»*). E la carta del risultato di un test è gialla, con la foto della sua disciplina (mock B).
  */
@@ -38,36 +38,24 @@ class ATestAsksForItsResultTest {
 
     private static final java.util.UUID ATHLETE = java.util.UUID.randomUUID();
 
-    private static AthleteEvent test(LocalTime startsAt) {
-        AthleteEvent test = new AthleteEvent(ATHLETE, TODAY, EventKind.TEST, "Test dei 5 km", null,
-                SportType.RUNNING);
-        test.planTiming(startsAt, (short) 40);
-        return test;
-    }
-
-    @Test
-    @DisplayName("un test senza ora finisce a fine giornata, non a mezzanotte più la durata; una gara resta com'era")
-    void withoutATimeItEndsWithTheDay() {
-        assertThat(AthleteEvent.endOf(EventKind.TEST, TODAY, null, (short) 40)).isEqualTo(TODAY.plusDays(1).atStartOfDay());
-        assertThat(AthleteEvent.endOf(EventKind.TEST, TODAY, LocalTime.of(18, 30), (short) 40))
-                .isEqualTo(TODAY.atTime(19, 10));
-        assertThat(AthleteEvent.endOf(EventKind.RACE, TODAY, null, (short) 55)).isEqualTo(TODAY.atTime(0, 55));
+    private static AthleteEvent test() {
+        return new AthleteEvent(ATHLETE, TODAY, EventKind.TEST, "Test dei 5 km", null, SportType.RUNNING);
     }
 
     @Test
     @DisplayName("un test di oggi non ancora finito si chiede se è arrivato l'allenamento della sua disciplina")
     void theWorkoutArrivedFirst() {
-        AthleteEvent test = test(null);
+        AthleteEvent test = test();
         AthleteResultRepository results = mock(AthleteResultRepository.class);
         when(results.finishedWithoutAResult(any(), any(), any())).thenReturn(List.of(test));
         RaceRuns runs = mock(RaceRuns.class);
-        when(runs.testsAlreadyRun(eq(ATHLETE), anyList(), any())).thenReturn(Set.of(test.getId()));
+        when(runs.runToday(eq(ATHLETE), anyList())).thenReturn(Set.of(test.getId()));
         AthleteNow morning = new AthleteNow(ROME, TODAY, LocalTime.of(10, 0));
 
         List<ResultPrompt> waiting = new RacesWaitingForAResult(results, runs, mock(app.myono.repository.PlannedSessionRepository.class)).waitingFor(ATHLETE, morning);
 
         assertThat(waiting).extracting(ResultPrompt::eventId).containsExactly(test.getId());
-        when(runs.testsAlreadyRun(eq(ATHLETE), anyList(), any())).thenReturn(Set.of());
+        when(runs.runToday(eq(ATHLETE), anyList())).thenReturn(Set.of());
         assertThat(new RacesWaitingForAResult(results, runs, mock(app.myono.repository.PlannedSessionRepository.class)).waitingFor(ATHLETE, morning))
                 .as("senza l'allenamento, si aspetta la fine del giorno").isEmpty();
     }
@@ -128,7 +116,7 @@ class ATestAsksForItsResultTest {
     @Test
     @DisplayName("la carta del risultato di un test: gialla, la foto della corsa, il cronometro, «Risultato»")
     void theCardOfATestResult() {
-        ResultPrompt prompt = ResultPrompt.of(test(null), TODAY);
+        ResultPrompt prompt = ResultPrompt.of(test(), TODAY);
         assertThat(prompt.isTest()).isTrue();
         assertThat(prompt.cardPhoto()).isEqualTo("run");
         Map<String, Object> model = new HashMap<>();

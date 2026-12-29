@@ -331,8 +331,7 @@ class ThePlanOfTwoAnswersTest {
         assertThat(leaner.weeks()).isPositive();
         assertThat(leaner.fromNextWeek()).isTrue();
         assertThat(tenKm.fromNextWeek()).isFalse();
-        AthleteEventView healed = new AthleteEventView(UUID.randomUUID(), TODAY.plusDays(20), EventKind.SURGERY, "Operazione", null, null, 20,
-                null, null, null, false);
+        AthleteEventView healed = new AthleteEventView(UUID.randomUUID(), TODAY.plusDays(20), EventKind.SURGERY, "Operazione", null, null, 20, null, false);
         assertThat(request(fit(3).forTheDate(PlanReason.HEALED, healed.id(), null), healed, null).purposes()).containsExactly(PlanPurpose.INJURY_RETURN);
     }
 
@@ -409,7 +408,7 @@ class ThePlanOfTwoAnswersTest {
     }
 
     private static AthleteEventView race(String title, SportType sport) {
-        return new AthleteEventView(UUID.randomUUID(), TODAY.plusDays(90), EventKind.RACE, title, null, sport, 90, null, null, null, false);
+        return new AthleteEventView(UUID.randomUUID(), TODAY.plusDays(90), EventKind.RACE, title, null, sport, 90, null, false);
     }
 
     private static List<DayOfWeek> days(int many) {

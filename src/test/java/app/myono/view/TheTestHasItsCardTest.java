@@ -32,7 +32,7 @@ class TheTestHasItsCardTest {
 
     private static AthleteEventView event(EventKind kind, int daysAway, SportType sport) {
         return new AthleteEventView(UUID.randomUUID(), TODAY.plusDays(daysAway), kind, "Test dei 5 km",
-                "Test · 5 km cronometrati", sport, daysAway, null, (short) 40, null, false);
+                "Test · 5 km cronometrati", sport, daysAway, null, false);
     }
 
     @Test

@@ -18997,7 +18997,6 @@ label.error-page-menu {
   white-space: nowrap;
   color: var(--mut);
 }
-.race-card-facts > span + span::before,
 .race-card-course > span + span::before { content: "\00a0\00b7\00a0"; }
 /* LA CARTA DEL CHECK-UP (08/10): quella di una seduta, ma un collegamento intero - niente piega, niente V. Il colore del testo e'
    quello della carta (un `a` prende l'accento), e «Da fare» nell'accento accanto all'occhiello, come lo stato di una riga: e' la cosa

@@ -476,9 +476,8 @@ public class DashboardController {
           questa pagina - la piu' aperta dell'applicazione - una query per riga sarebbe la forma che
           arriva in produzione sembrando a posto.
 
-          E il MOMENTO, non la data: la stessa gara non va chiesta alle nove del mattino del giorno
-          in cui si corre, e va chiesta alle nove di sera. Lo stesso AthleteNow che stampa la data
-          in cima alla pagina, letto una volta sola per richiesta.
+          Quella di oggi si chiede quando e' arrivata la sua corsa, se no da domani (29/12): l'ora di
+          partenza non si chiede piu'.
         */
         List<app.myono.dto.ResultPrompt> waiting = racesWaiting.waitingFor(user.id(), athlete.now());
         model.addAttribute("racesWaiting", waiting);
@@ -490,16 +489,15 @@ public class DashboardController {
           prossima - e fino al 26/09 finiva due volte sulla stessa schermata; scritto il tempo, poi,
           tornava fra le prossime con «oggi · Modifica», come se dovesse ancora cominciare
           (verifiche del 26/09). Una gara finita non e' "la prossima": o aspetta il suo risultato, e
-          lo chiede «Oggi», o l'ha avuto, e sulla home non ha piu' niente da dire. Il momento e' lo
-          stesso AthleteNow di tutta la pagina; la fine la conta AthleteEvent.endOf. Tolta dalle
+          lo chiede «Oggi», o l'ha avuto, e sulla home non ha piu' niente da dire. Tolta dalle
           prossime e non dalle colonne della settimana: la gara di oggi resta segnata sul suo giorno.
         */
         java.util.Set<java.util.UUID> asked = waiting.stream()
                 .map(app.myono.dto.ResultPrompt::eventId)
                 .collect(Collectors.toSet());
-        java.time.LocalDateTime moment = athlete.now().moment().toLocalDateTime();
+        java.util.Set<java.util.UUID> over = athleteEvents.overToday(user.id(), marked);
         List<AthleteEventView> ahead = marked.stream()
-                .filter(event -> !asked.contains(event.id()) && !event.hasEndedBy(moment))
+                .filter(event -> !asked.contains(event.id()) && !over.contains(event.id()))
                 .toList();
         // Quella verso cui si sta andando, o null. "Oggi" conta come prossima: il giorno della gara
         // e' il giorno in cui la riga serve di piu'.

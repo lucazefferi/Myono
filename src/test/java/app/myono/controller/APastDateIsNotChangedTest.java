@@ -62,21 +62,21 @@ class APastDateIsNotChangedTest {
         AthleteEvent today = race("Corsa del parco", TODAY);
 
         assertThat(service.change(ATHLETE, run.getId(), TODAY.plusDays(3), EventKind.RACE, "Mezza di Vicenza", null,
-                SportType.RUNNING, null, null)).isEqualTo(AthleteEventService.Change.PAST);
+                SportType.RUNNING)).isEqualTo(AthleteEventService.Change.PAST);
         assertThat(run.getEventOn()).isEqualTo(TODAY.minusDays(10));
         assertThat(run.getTitle()).isEqualTo("Mezza di Verona");
-        assertThat(service.change(ATHLETE, run.getId(), null, EventKind.RACE, "  ", null, null, null, null))
+        assertThat(service.change(ATHLETE, run.getId(), null, EventKind.RACE, "  ", null, null))
                 .as("anche un modulo incompleto: la frase che conta è quella del passato")
                 .isEqualTo(AthleteEventService.Change.PAST);
 
         assertThat(service.change(ATHLETE, next.getId(), TODAY.minusDays(1), EventKind.RACE, "Maratona di Firenze", null,
-                SportType.RUNNING, null, null)).isEqualTo(AthleteEventService.Change.PAST);
+                SportType.RUNNING)).isEqualTo(AthleteEventService.Change.PAST);
         assertThat(next.getEventOn()).isEqualTo(TODAY.plusDays(25));
 
         assertThat(service.change(ATHLETE, next.getId(), TODAY.plusDays(30), EventKind.RACE, "Maratona di Firenze", null,
-                SportType.RUNNING, null, null)).isEqualTo(AthleteEventService.Change.CHANGED);
+                SportType.RUNNING)).isEqualTo(AthleteEventService.Change.CHANGED);
         assertThat(service.change(ATHLETE, today.getId(), TODAY, EventKind.RACE, "Corsa del parco 10 km", null,
-                SportType.RUNNING, null, null)).isEqualTo(AthleteEventService.Change.CHANGED);
+                SportType.RUNNING)).isEqualTo(AthleteEventService.Change.CHANGED);
     }
 
     @Test
@@ -85,7 +85,7 @@ class APastDateIsNotChangedTest {
         AthleteEventService events = mock(AthleteEventService.class);
         AthleteResultService results = mock(AthleteResultService.class);
         UUID run = UUID.randomUUID();
-        when(events.change(eq(ATHLETE), eq(run), any(), any(), any(), any(), any(), any(), any(), any()))
+        when(events.change(eq(ATHLETE), eq(run), any(), any(), any(), any(), any(), any()))
                 .thenReturn(AthleteEventService.Change.PAST);
         when(results.record(eq(ATHLETE), eq(run), any(), any())).thenReturn(AthleteResultService.Outcome.WRITTEN);
         CurrentUserProvider currentUser = mock(CurrentUserProvider.class);
@@ -94,7 +94,7 @@ class APastDateIsNotChangedTest {
                 currentUser, mock(CurrentAthlete.class), new RateLimiter(), 30);
 
         RedirectAttributesModelMap onlyTheResult = new RedirectAttributesModelMap();
-        String back = controller.edit(run, null, null, null, null, null, null, null, null, null, null, null, "storico", "0", "1",
+        String back = controller.edit(run, null, null, null, null, null, null, null, null, "storico", "0", "1",
                 "1", "47", "10", "21,1", null, null, null, null, null, null, null, null, null, null, null, null,
                 onlyTheResult);
         assertThat(back).isEqualTo("redirect:/storico/gare#elenco");
@@ -102,7 +102,7 @@ class APastDateIsNotChangedTest {
         verify(results).record(eq(ATHLETE), eq(run), any(), any());
 
         RedirectAttributesModelMap theDate = new RedirectAttributesModelMap();
-        controller.edit(run, TODAY.plusDays(2), "RACE", "Mezza", null, "RUNNING", null, null, null, null, null, null, "programma", null,
+        controller.edit(run, TODAY.plusDays(2), "RACE", "Mezza", null, "RUNNING", null, null, null, "programma", null,
                 null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
                 theDate);
         assertThat(theDate.getFlashAttributes().get("raceError")).isEqualTo("event.error.past");

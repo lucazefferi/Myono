@@ -506,7 +506,7 @@ public class PlanBookService {
         UUID raceId = null;
         if (forARace && !raceAlreadyMarked) {
             raceId = events.markOnce(userId, end, EventKind.RACE,
-                    raceNameFor(request, goal), null, sportOfTheRace(request, goal), null, null)
+                    raceNameFor(request, goal), null, sportOfTheRace(request, goal))
                     .orElse(null);
         }
         if (forARace) {

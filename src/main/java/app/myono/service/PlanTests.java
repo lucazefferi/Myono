@@ -56,10 +56,8 @@ public class PlanTests {
      *
      * @param args    gli argomenti della seduta: la distanza del test per corsa e nuoto
      * @param note    la nota della seduta, che diventa quella della data: cosa fare
-     * @param minutes la durata prevista, o null
      */
-    public record Test(LocalDate day, SportType sport, PlanWriter.Workout workout, List<Object> args, String note,
-            Integer minutes) {
+    public record Test(LocalDate day, SportType sport, PlanWriter.Workout workout, List<Object> args, String note) {
         /** Le collezioni ricevute, copiate: il record non cambia con chi le ha passate (DECISIONI 2026-11-13 (17)). */
         public Test {
             args = args == null ? null : java.util.Collections.unmodifiableList(new java.util.ArrayList<>(args));
@@ -99,9 +97,7 @@ public class PlanTests {
             if (test.day().isBefore(from)) {
                 continue;
             }
-            Short minutes = test.minutes() == null ? null : (short) Math.min(Short.MAX_VALUE, test.minutes());
-            events.markOnce(userId, test.day(), EventKind.TEST, titleOf(test, locale), clip(test.note()), test.sport(),
-                    null, minutes)
+            events.markOnce(userId, test.day(), EventKind.TEST, titleOf(test, locale), clip(test.note()), test.sport())
                     .filter(id -> !links.existsByUserIdAndCycleIdAndEventId(userId, planId, id))
                     .ifPresent(id -> links.save(new PlanEvent(userId, planId, id)));
         }

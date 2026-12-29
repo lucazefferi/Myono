@@ -137,7 +137,7 @@ class APlanStandsOnItsOwnIT extends DatabaseIntegrationTestBase {
     void linkingTwoPlansMergesThem() {
         UUID athlete = ItUsers.pro(jdbc, "plan-merge-plans");
         UUID rientro = events.add(athlete, TODAY.plusWeeks(2), EventKind.RETURN, "Rientro", null,
-                SportType.RUNNING, null, null).orElseThrow();
+                SportType.RUNNING).orElseThrow();
         var swim = book.create(athlete, swimming(8));
         book.link(athlete, swim.planId(), List.of(rientro), List.of());
         var marathon = book.create(athlete, race(RaceGoal.MARATHON, TODAY.plusWeeks(16), "Roma",
@@ -161,7 +161,7 @@ class APlanStandsOnItsOwnIT extends DatabaseIntegrationTestBase {
         UUID mine = ItUsers.pro(jdbc, "plan-owner");
         UUID theirs = ItUsers.pro(jdbc, "plan-other");
         UUID theirRace = events.add(theirs, TODAY.plusWeeks(3), EventKind.RACE, "Loro", null,
-                SportType.RUNNING, null, null).orElseThrow();
+                SportType.RUNNING).orElseThrow();
         var theirPlan = book.create(theirs, swimming(4));
         var myPlan = book.create(mine, swimming(4));
 
@@ -180,7 +180,7 @@ class APlanStandsOnItsOwnIT extends DatabaseIntegrationTestBase {
     void deletingTheDateDropsTheLink() {
         UUID athlete = ItUsers.pro(jdbc, "plan-cascade");
         UUID test = events.add(athlete, TODAY.plusWeeks(3), EventKind.TEST, "Test 5 km", null,
-                SportType.RUNNING, null, null).orElseThrow();
+                SportType.RUNNING).orElseThrow();
         var plan = book.create(athlete, swimming(6));
         book.link(athlete, plan.planId(), List.of(test), List.of());
 

@@ -9,10 +9,10 @@ import java.util.Locale;
  */
 public enum RaceDistance {
 
-    KM5(null, "5"),
-    KM10(null, "10"),
-    HALF(RaceGoal.HALF_MARATHON, "21.097"),
-    MARATHON(RaceGoal.MARATHON, "42.195"),
+    KM5(null, new BigDecimal("5")),
+    KM10(null, new BigDecimal("10")),
+    HALF(RaceGoal.HALF_MARATHON, new BigDecimal("21.097")),
+    MARATHON(RaceGoal.MARATHON, new BigDecimal("42.195")),
     OTHER(null, null);
 
     /** How far from its distance a written one can be, in kilometres: «21» and «21,1» are a half, «42,2» is a marathon. */
@@ -21,9 +21,9 @@ public enum RaceDistance {
     private final RaceGoal goal;
     private final BigDecimal km;
 
-    RaceDistance(RaceGoal goal, String km) {
+    RaceDistance(RaceGoal goal, BigDecimal km) {
         this.goal = goal;
-        this.km = km == null ? null : new BigDecimal(km);
+        this.km = km;
     }
 
     /** The race the generator counts back from, or null. */

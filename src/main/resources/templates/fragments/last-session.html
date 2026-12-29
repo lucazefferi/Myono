@@ -152,9 +152,7 @@
         <span class="last-session-mini-name" th:text="${raced.event().title()}">Mezza di Verona</span>
         <span class="last-session-mini-sub">
             <span><th:block th:text="${when.formatDate(raced.event().eventOn(), 'd MMM')}">27 set</th:block><span
-                  class="last-session-mini-time" th:if="${raced.time() != null}" th:text="' · ' + ${raced.time()}"> · 1:42:07</span><th:block
-                  th:if="${raced.time() == null and raced.event().startsAt() != null}"
-                  th:text="' · ' + ${raced.startsAtLabel()}"> · 09:30</th:block></span>
+                  class="last-session-mini-time" th:if="${raced.time() != null}" th:text="' · ' + ${raced.time()}"> · 1:42:07</span></span>
             <span class="last-session-mini-src"
                   th:text="#{'event.kind.' + ${raced.event().kind().messageSuffix()}}">Gara</span>
         </span>
@@ -640,15 +638,11 @@
             </span>
             <span class="record-head">
                 <span class="record-what" th:text="${raced.event().title()}">Mezza di Verona</span>
-                <!--/* Quando, e che cos'era: «09:30 · GARA», e nella piega «27 set 09:30 · GARA», con l'ora
-                     scritta come quella degli allenamenti accanto. Il punto lo scrive il foglio sul pezzo
-                     che separa, quindi senza un'ora il tipo è il primo. */-->
-                <span class="record-sub last-session-sub"
-                      th:with="timed=${withDate or raced.event().startsAt() != null}">
-                    <span th:if="${timed}"><th:block th:if="${withDate}"
-                          th:text="${when.formatDate(raced.event().eventOn(), 'EEE d MMM')} + (${raced.event().startsAt() != null} ? ' · ' : '')">sab 27 set · </th:block><th:block
-                          th:if="${raced.event().startsAt() != null}" th:text="${raced.startsAtLabel()}">09:30</th:block></span>
-                    <span th:classappend="${timed} ? 'last-session-source' : ''"
+                <!--/* «GARA», e nella piega «27 set · GARA». Il punto lo scrive il foglio sul pezzo che separa, quindi
+                     senza il giorno il tipo è il primo. */-->
+                <span class="record-sub last-session-sub">
+                    <span th:if="${withDate}" th:text="${when.formatDate(raced.event().eventOn(), 'EEE d MMM')}">sab 27 set</span>
+                    <span th:classappend="${withDate} ? 'last-session-source' : ''"
                           th:text="#{'event.kind.' + ${raced.event().kind().messageSuffix()}}">Gara</span>
                     <span class="last-session-source" th:if="${raced.run() != null}"
                           th:text="#{${raced.run().activity().sourceKey()}}">Salute</span>

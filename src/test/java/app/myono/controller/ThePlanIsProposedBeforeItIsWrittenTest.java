@@ -114,8 +114,7 @@ class ThePlanIsProposedBeforeItIsWrittenTest {
     }
 
     private static AthleteEventView date(EventKind kind, String title, int daysAway) {
-        return new AthleteEventView(UUID.randomUUID(), NewPlanForTests.TODAY.plusDays(daysAway), kind, title, null, SportType.RUNNING, daysAway,
-                null, null, null, false);
+        return new AthleteEventView(UUID.randomUUID(), NewPlanForTests.TODAY.plusDays(daysAway), kind, title, null, SportType.RUNNING, daysAway, null, false);
     }
 
     /** 29/12: the words on the race are read by the coach, and the proposal says what became of them. */

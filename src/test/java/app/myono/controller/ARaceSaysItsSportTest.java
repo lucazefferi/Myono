@@ -51,19 +51,19 @@ class ARaceSaysItsSportTest {
     @DisplayName("segnare una gara senza sport: niente si scrive, e il foglio dice di sceglierlo; un evento senza va bene")
     void aNewRaceWithoutItsSportIsRefused() {
         AthleteEventService events = mock(AthleteEventService.class);
-        when(events.add(any(), any(), any(), any(), any(), any(), any(), any(), any())).thenReturn(Optional.of(UUID.randomUUID()));
+        when(events.add(any(), any(), any(), any(), any(), any(), any())).thenReturn(Optional.of(UUID.randomUUID()));
         AthleteEventController controller = controller(events);
 
         RedirectAttributesModelMap refused = new RedirectAttributesModelMap();
-        controller.add(DAY, "RACE", "Gara del parco", null, "", null, null, null, null, null, null, null, refused);
+        controller.add(DAY, "RACE", "Gara del parco", null, "", null, null, null, null, refused);
         assertThat(refused.getFlashAttributes().get("eventError")).isEqualTo("event.error.sport");
-        verify(events, never()).add(any(), any(), any(), any(), any(), any(), any(), any(), any());
+        verify(events, never()).add(any(), any(), any(), any(), any(), any(), any());
 
-        controller.add(DAY, "OTHER", "Matrimonio", null, "", null, null, null, null, null, null, "piano", new RedirectAttributesModelMap());
-        controller.add(DAY, "RACE", "Gara del parco", null, "SWIMMING", null, null, null, null, null, null, "piano",
+        controller.add(DAY, "OTHER", "Matrimonio", null, "", null, null, null, "piano", new RedirectAttributesModelMap());
+        controller.add(DAY, "RACE", "Gara del parco", null, "SWIMMING", null, null, null, "piano",
                 new RedirectAttributesModelMap());
-        verify(events).add(ATHLETE, DAY, EventKind.OTHER, "Matrimonio", null, null, null, null, RaceCourse.NONE);
-        verify(events).add(ATHLETE, DAY, EventKind.RACE, "Gara del parco", null, SportType.SWIMMING, null, null, RaceCourse.NONE);
+        verify(events).add(ATHLETE, DAY, EventKind.OTHER, "Matrimonio", null, null, RaceCourse.NONE);
+        verify(events).add(ATHLETE, DAY, EventKind.RACE, "Gara del parco", null, SportType.SWIMMING, RaceCourse.NONE);
     }
 
     @Test
@@ -80,15 +80,14 @@ class ARaceSaysItsSportTest {
         when(rows.findByIdAndUserId(old.getId(), ATHLETE)).thenReturn(Optional.of(old));
 
         assertThat(service.change(ATHLETE, swim.getId(), DAY.plusDays(1), EventKind.RACE, "Traversata del lago", null,
-                null, null, null)).isEqualTo(AthleteEventService.Change.CHANGED);
+                null)).isEqualTo(AthleteEventService.Change.CHANGED);
         assertThat(swim.getSport()).isEqualTo(SportType.SWIMMING);
         assertThat(swim.getTitle()).isEqualTo("Traversata del lago");
 
-        assertThat(service.change(ATHLETE, old.getId(), DAY, EventKind.RACE, "Gara di prima", null, null, null, null))
+        assertThat(service.change(ATHLETE, old.getId(), DAY, EventKind.RACE, "Gara di prima", null, null))
                 .as("segnata prima del 01/11 senza sport: lo prende alla prima correzione")
                 .isEqualTo(AthleteEventService.Change.NO_SPORT);
-        assertThat(service.change(ATHLETE, old.getId(), DAY, EventKind.RACE, "Gara di prima", null, SportType.TRAIL,
-                null, null)).isEqualTo(AthleteEventService.Change.CHANGED);
+        assertThat(service.change(ATHLETE, old.getId(), DAY, EventKind.RACE, "Gara di prima", null, SportType.TRAIL)).isEqualTo(AthleteEventService.Change.CHANGED);
         assertThat(old.getSport()).isEqualTo(SportType.TRAIL);
     }
 
@@ -98,13 +97,13 @@ class ARaceSaysItsSportTest {
     void whereItIsAndHowLong() {
         AthleteEventService events = mock(AthleteEventService.class);
         RedirectAttributesModelMap refused = new RedirectAttributesModelMap();
-        controller(events).add(DAY, "RACE", "Trail del Conero", null, "TRAIL", null, null, null, "ventuno", "900", "Sirolo", null, refused);
+        controller(events).add(DAY, "RACE", "Trail del Conero", null, "TRAIL", "ventuno", "900", "Sirolo", null, refused);
         assertThat(refused.getFlashAttributes().get("eventError")).isEqualTo("event.error.course");
-        verify(events, never()).add(any(), any(), any(), any(), any(), any(), any(), any(), any());
-        controller(events).add(DAY, "RACE", "Trail del Conero", null, "TRAIL", null, null, null, "21,5", "900", "Sirolo", null,
+        verify(events, never()).add(any(), any(), any(), any(), any(), any(), any());
+        controller(events).add(DAY, "RACE", "Trail del Conero", null, "TRAIL", "21,5", "900", "Sirolo", null,
                 new RedirectAttributesModelMap());
         RaceCourse conero = new RaceCourse(new java.math.BigDecimal("21.5"), 900, "Sirolo");
-        verify(events).add(ATHLETE, DAY, EventKind.RACE, "Trail del Conero", null, SportType.TRAIL, null, null, conero);
+        verify(events).add(ATHLETE, DAY, EventKind.RACE, "Trail del Conero", null, SportType.TRAIL, conero);
 
         AthleteEventRepository rows = mock(AthleteEventRepository.class);
         AthleteClock clock = mock(AthleteClock.class);
@@ -121,9 +120,9 @@ class ARaceSaysItsSportTest {
         assertThat(race.getNote()).isEqualTo("Partenza alle 8");
         assertThat(race.getSport()).isEqualTo(SportType.TRAIL);
 
-        service.change(ATHLETE, race.getId(), DAY, EventKind.RACE, "Conero", null, null, null, null);
+        service.change(ATHLETE, race.getId(), DAY, EventKind.RACE, "Conero", null, null);
         assertThat(race.course().climb()).as("il coach in chat non parla del percorso").isEqualTo(1100);
-        service.change(ATHLETE, race.getId(), DAY, EventKind.RACE, "Conero", null, null, null, null, RaceCourse.NONE);
+        service.change(ATHLETE, race.getId(), DAY, EventKind.RACE, "Conero", null, null, RaceCourse.NONE);
         assertThat(race.course().isEmpty()).as("svuotato sul foglio").isTrue();
     }
 }

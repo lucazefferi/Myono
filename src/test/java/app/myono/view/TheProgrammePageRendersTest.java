@@ -290,7 +290,7 @@ class TheProgrammePageRendersTest {
         context.setVariable("races", List.of(
                 new app.myono.dto.AthleteEventView(UUID.randomUUID(), MONDAY.plusDays(8),
                         app.myono.model.EventKind.RACE, "10k Milano", null,
-                        app.myono.model.SportType.RUNNING, 8, null, null, null, false)));
+                        app.myono.model.SportType.RUNNING, 8, null, false)));
         context.setVariable("unavailable", Set.of(DayOfWeek.SATURDAY));
         context.setVariable("weekdays", DayOfWeek.values());
         extra.forEach(context::setVariable);

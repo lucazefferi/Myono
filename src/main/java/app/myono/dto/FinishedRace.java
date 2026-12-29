@@ -94,16 +94,6 @@ public record FinishedRace(AthleteEventView event, ResultView result, Integer zo
     }
 
     /**
-     * L'ora della partenza come la scrive la carta, «09:30», con le due cifre dell'ora degli allenamenti
-     * accanto («09:31 · FILE .FIT»); null senza un'ora. In Java e non con {@code #temporals}, che i template
-     * di questo progetto non usano ({@code TemplateTimeZoneTest}).
-     */
-    public String startsAtLabel() {
-        java.time.LocalTime at = event.startsAt();
-        return at == null ? null : String.format(java.util.Locale.ROOT, "%02d:%02d", at.getHour(), at.getMinute());
-    }
-
-    /**
      * Il passo medio, «4:49»: dal tempo e dai chilometri scritti quando ci sono tutti e due, se no quello
      * dell'orologio; null quando non c'è. Contato qui, come il passo di un allenamento: diviso nel template
      * sarebbe un calcolo che vive nella vista.

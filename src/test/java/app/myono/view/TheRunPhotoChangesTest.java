@@ -159,7 +159,7 @@ class TheRunPhotoChangesTest {
 
     private static app.myono.dto.AthleteEventView race(app.myono.model.SportType sport, int daysAway) {
         return new app.myono.dto.AthleteEventView(UUID.randomUUID(), DAY.plusDays(daysAway), app.myono.model.EventKind.RACE,
-                "10k", null, sport, daysAway, null, null, null, false);
+                "10k", null, sport, daysAway, null, false);
     }
 
     /**

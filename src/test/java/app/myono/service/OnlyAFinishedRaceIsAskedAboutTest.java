@@ -44,22 +44,21 @@ class OnlyAFinishedRaceIsAskedAboutTest {
     private static final ZoneId ROMA = ZoneId.of("Europe/Rome");
 
     @Test
-    @DisplayName("la mattina della gara non si chiede niente, la sera sì")
-    void theMorningOfTheRaceIsNotTheTimeToAsk() {
+    @DisplayName("il giorno della gara si chiede solo quando è arrivata la sua corsa; il giorno dopo si chiede comunque")
+    void theDayOfTheRaceWaitsForItsRun() {
         AthleteEvent maratona = race();
-        maratona.planTiming(LocalTime.of(9, 0), (short) 240);
-        RacesWaitingForAResult waiting = serviceReturning(maratona);
+        RaceRuns runs = mock(RaceRuns.class);
+        RacesWaitingForAResult waiting = serviceReturning(runs, maratona);
+        AthleteNow evening = new AthleteNow(ROMA, DOMENICA, LocalTime.of(21, 0));
 
-        assertThat(waiting.waitingFor(ATLETA, new AthleteNow(ROMA, DOMENICA, LocalTime.of(9, 30))))
-                .as("alle 9:30 è in gara: è la cosa più fuori luogo che si possa chiedere")
-                .isEmpty();
-        assertThat(waiting.waitingFor(ATLETA, new AthleteNow(ROMA, DOMENICA, LocalTime.of(12, 59))))
-                .as("un minuto prima della fine prevista, ancora no")
-                .isEmpty();
-        assertThat(waiting.waitingFor(ATLETA, new AthleteNow(ROMA, DOMENICA, LocalTime.of(13, 0))))
-                .as("finita")
-                .extracting(app.myono.dto.ResultPrompt::eventId)
-                .containsExactly(maratona.getId());
+        assertThat(waiting.waitingFor(ATLETA, evening))
+                .as("nessuna corsa arrivata: potrebbe non essere ancora partita, e l'ora non si chiede più").isEmpty();
+        when(runs.runToday(eq(ATLETA), any())).thenReturn(java.util.Set.of(maratona.getId()));
+        assertThat(waiting.waitingFor(ATLETA, evening)).as("la corsa è arrivata")
+                .extracting(app.myono.dto.ResultPrompt::eventId).containsExactly(maratona.getId());
+        when(runs.runToday(eq(ATLETA), any())).thenReturn(java.util.Set.of());
+        assertThat(waiting.waitingFor(ATLETA, new AthleteNow(ROMA, DOMENICA.plusDays(1), LocalTime.of(7, 0))))
+                .as("il giorno dopo, anche senza una corsa").hasSize(1);
     }
 
     @Test
@@ -80,11 +79,10 @@ class OnlyAFinishedRaceIsAskedAboutTest {
                 .isBetween(1, 7);
     }
 
-    private static RacesWaitingForAResult serviceReturning(AthleteEvent... events) {
+    private static RacesWaitingForAResult serviceReturning(RaceRuns runs, AthleteEvent... events) {
         AthleteResultRepository results = mock(AthleteResultRepository.class);
         when(results.finishedWithoutAResult(any(), any(), any())).thenReturn(List.of(events));
-        return new RacesWaitingForAResult(results, org.mockito.Mockito.mock(RaceRuns.class),
-                org.mockito.Mockito.mock(app.myono.repository.PlannedSessionRepository.class));
+        return new RacesWaitingForAResult(results, runs, mock(app.myono.repository.PlannedSessionRepository.class));
     }
 
     private static AthleteEvent race() {

@@ -90,8 +90,7 @@ class TheNewPlanPagesRenderTest {
     @Test
     @DisplayName("«Quale gara?»: quelle in calendario sono un tocco, e l'ultima riga è un'altra gara")
     void whichRace() {
-        var marked = new AthleteEventView(RACE, LocalDate.of(2027, 3, 28), EventKind.RACE, "Mezza di Firenze", null, SportType.RUNNING, 90,
-                null, null, null, false);
+        var marked = new AthleteEventView(RACE, LocalDate.of(2027, 3, 28), EventKind.RACE, "Mezza di Firenze", null, SportType.RUNNING, 90, null, false);
         Map<String, Object> model = shell(PlanAnswers.none(ATHLETE).forTheDate(PlanReason.RACE, RACE, null), "/piani/nuovo");
         model.put("races", List.of(marked));
         String page = page("training/plan-race", model);

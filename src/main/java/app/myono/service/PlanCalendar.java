@@ -517,8 +517,7 @@ public class PlanCalendar {
                         }
                         String note = note(one.workout(), one.args(), locale, plan.getSportName());
                         if (PlanTests.Test.is(one.workout())) {
-                            testDays.add(new PlanTests.Test(one.day(), one.sport(), one.workout(), one.args(), note,
-                                    one.minutes()));
+                            testDays.add(new PlanTests.Test(one.day(), one.sport(), one.workout(), one.args(), note));
                         }
                         if (placed.why() != null) {
                             note = note + " " + say(placed.why(), locale);
@@ -547,8 +546,7 @@ public class PlanCalendar {
                         }
                         String note = note(one.workout(), one.args(), locale, plan.getSportName());
                         if (PlanTests.Test.is(one.workout())) {
-                            testDays.add(new PlanTests.Test(one.day(), one.sport(), one.workout(), one.args(), note,
-                                    one.minutes()));
+                            testDays.add(new PlanTests.Test(one.day(), one.sport(), one.workout(), one.args(), note));
                         }
                         rows.add(marked(MixedWeeks.hard(one), row(userId, plan.getId(), one.day(), one.sport(), one.kind(), one.km(),
                                 one.minutes(), note)));
@@ -1340,8 +1338,7 @@ public class PlanCalendar {
                     }
                     used.add(on);
                     String note = note(start.workout(), start.args(), locale);
-                    testDays.add(new PlanTests.Test(on, start.sport(), start.workout(), start.args(), note,
-                            start.minutes()));
+                    testDays.add(new PlanTests.Test(on, start.sport(), start.workout(), start.args(), note));
                     rows.add(marked(true, row(userId, plan.getId(), on, start.sport(), start.workout().kind(), start.km(),
                             start.minutes(), note)));
                     continue;

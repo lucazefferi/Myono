@@ -740,6 +740,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (4) — Una musica nostra sotto le storie del 2026
 - 2026-12-28 (5) — L'immagine del 2026 si legge intera anche in un post
 - 2026-12-28 (6) — Un piano nuovo lo rilegge il coach, e le sue regole valgono su ogni settimana: gambe fresche, corse che cambiano, palestra equilibrata
+- 2026-12-29 (3) — Una gara non ha più l'ora né la durata
 - 2026-12-29 (2) — La gara di un piano si chiede per intero
 - 2026-12-29 (1) — Un piano dice per quali sport è, e il trail resta trail
 - 2026-12-28 (17) — Entrare e avere un piano: due schermate e due domande
@@ -66696,3 +66697,28 @@ chilometri né il lungo: quanto, è una regola per Davide. Spostare la gara in c
 Prove: `ANewPlanAsksWhyAndWhenTest`, `TheNewPlanPagesRenderTest`, `ARaceSaysWhatItIsTest`, `TheCoachReadsThePlanTest`,
 `ARaceBlockReadsLikeACoachsTest`, `APlanMarksItsRaceTest`, `ARaceSaysItsSportTest`, `TheRaceHasItsCardTest`,
 `ThePlanIsProposedBeforeItIsWrittenTest`, `ARaceSaysWhereAndHowFarIT`.
+
+## 2026-12-29 (3) — Una gara non ha più l'ora né la durata
+
+Davide, 29/12: *«dalla card della gara togli orario e durata. Non li dobbiamo chiedere più da nessuna parte, non li dobbiamo considerare
+più. In teoria l'orario era tolto da tutta l'app»*.
+
+**Com'era.** Gli orari delle sedute erano usciti il 13/11 (2026-11-13 (25)), ma il foglio di una data chiedeva ancora «A che ora parti» e
+«Quanto pensi che duri», la carta della gara li mostrava e quella del test diceva l'ora. Servivano a due cose nascoste: sapere quando la
+gara è finita, per chiedere il risultato, e riconoscere la corsa dell'orologio, che era quella partita più vicino all'ora detta.
+
+**Adesso non si chiedono, non si mostrano e non si leggono.** Le due cose nascoste hanno una regola senza ora:
+
+- **una gara di oggi è finita quando arriva la sua corsa, o quando il risultato è scritto** (`RaceRuns.runToday`,
+  `AthleteEventService.overToday`); se no quando finisce il giorno, e si chiede dal mattino dopo. Era già la regola dei test dal 03/11.
+  Una corsa più corta di metà della gara è il riscaldamento e non la chiude, quando la gara dice i suoi chilometri;
+- **la corsa della gara è la più lunga del giorno** dello sport giusto, che l'atleta può cambiare nel foglio del risultato.
+
+**Le colonne restano** (`starts_at`, `expected_minutes`, V98): nessuno le legge né le scrive. Toglierle cancella quello che gli atleti avevano
+scritto, e durante un rilascio la versione vecchia le legge ancora: lo decide Luca.
+
+**Non toccato apposta.** L'ora facoltativa di una seduta messa a mano («Programma una seduta» e «Quando») è di un allenamento, non di una
+gara. Il tempo fatto, nel risultato, resta: è com'è andata, non una previsione.
+
+Prove: `ARaceOfTodayIsOverTest`, `OnlyAFinishedRaceIsAskedAboutTest`, `ARaceFindsItsRunTest`, `TrainingDayGroupingTest`,
+`TheRaceHasItsCardTest`, `TheHistoryAndRecordsPagesRenderTest`, `AnEventWithoutAResultHasNoCourseTest`.

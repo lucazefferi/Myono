@@ -2081,10 +2081,10 @@ class CoachOperationsTest {
         UUID run = UUID.randomUUID();
         when(events.view(athlete, strength, LocalDate.of(2026, 8, 26))).thenReturn(java.util.Optional.of(
                 new app.myono.dto.AthleteEventView(strength, LocalDate.of(2026, 8, 31), app.myono.model.EventKind.TEST,
-                        "Test di forza", null, SportType.STRENGTH, 5, null, null, null, false)));
+                        "Test di forza", null, SportType.STRENGTH, 5, null, false)));
         when(events.view(athlete, run, LocalDate.of(2026, 8, 26))).thenReturn(java.util.Optional.of(
                 new app.myono.dto.AthleteEventView(run, LocalDate.of(2026, 9, 1), app.myono.model.EventKind.TEST,
-                        "Test dei 5 km", null, SportType.RUNNING, 6, null, null, null, false)));
+                        "Test dei 5 km", null, SportType.RUNNING, 6, null, false)));
         when(calendar.replaceTests(eq(athlete), eq(List.of(strength, run)), any())).thenReturn(2);
 
         Map<String, Object> proposed = gestures.proposeTestReplacement(List.of(strength.toString(), run.toString()),
@@ -2110,10 +2110,9 @@ class CoachOperationsTest {
     void aDateMovesKeepingWhatItHad() {
         UUID eventId = UUID.randomUUID();
         app.myono.dto.AthleteEventView race = new app.myono.dto.AthleteEventView(eventId, LocalDate.of(2026, 10, 11),
-                app.myono.model.EventKind.RACE, "Mezza di Verona", "con Marco", SportType.RUNNING, 46,
-                java.time.LocalTime.of(9, 30), (short) 110, null, false);
+                app.myono.model.EventKind.RACE, "Mezza di Verona", "con Marco", SportType.RUNNING, 46, null, false);
         when(events.view(athlete, eventId, LocalDate.of(2026, 8, 26))).thenReturn(java.util.Optional.of(race));
-        when(events.change(any(), any(), any(), any(), any(), any(), any(), any(), any()))
+        when(events.change(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(AthleteEventService.Change.CHANGED);
 
         assertThat(gestures.proposeEventChange(eventId.toString(), "2026-08-01", null, null, context("spostala")))
@@ -2121,17 +2120,17 @@ class CoachOperationsTest {
         Map<String, Object> proposed = gestures.proposeEventChange(eventId.toString(), "2026-10-18", null, null,
                 context("la mezza è slittata al 18 ottobre"));
         assertThat(proposed.get("summary").toString()).contains("Mezza di Verona", "11 ottobre 2026", "18 ottobre 2026");
-        verify(events, never()).change(any(), any(), any(), any(), any(), any(), any(), any(), any());
+        verify(events, never()).change(any(), any(), any(), any(), any(), any(), any());
 
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("action", "event_changed")
                 .as("con l'id, per il bottone che apre il foglio della data").containsEntry("eventId", eventId);
         verify(events).change(athlete, eventId, LocalDate.of(2026, 10, 18), app.myono.model.EventKind.RACE,
-                "Mezza di Verona", "con Marco", SportType.RUNNING, java.time.LocalTime.of(9, 30), (short) 110);
+                "Mezza di Verona", "con Marco", SportType.RUNNING);
 
         gestures.proposeEventChange(eventId.toString(), null, "Mezza di Verona 2026", null, context("chiamala così"));
         when(events.view(athlete, eventId, LocalDate.of(2026, 8, 26))).thenReturn(java.util.Optional.of(
                 new app.myono.dto.AthleteEventView(eventId, LocalDate.of(2026, 10, 25), race.kind(), race.title(),
-                        race.note(), race.sport(), 60, race.startsAt(), race.expectedMinutes(), null, false)));
+                        race.note(), race.sport(), 60, null, false)));
         assertThat(operations.confirmPendingChange(context("Sì"))).containsEntry("reason", "date_changed");
     }
 
@@ -2145,7 +2144,7 @@ class CoachOperationsTest {
     void aDateIsRemovedAfterTheYes() {
         UUID eventId = UUID.randomUUID();
         app.myono.dto.AthleteEventView race = new app.myono.dto.AthleteEventView(eventId, LocalDate.of(2026, 8, 26),
-                app.myono.model.EventKind.RACE, "Mezza di Verona", null, SportType.RUNNING, 0, null, null, null, false);
+                app.myono.model.EventKind.RACE, "Mezza di Verona", null, SportType.RUNNING, 0, null, false);
         when(events.view(athlete, eventId, LocalDate.of(2026, 8, 26))).thenReturn(java.util.Optional.of(race));
         when(events.remove(athlete, eventId)).thenReturn(true);
 
@@ -2166,7 +2165,7 @@ class CoachOperationsTest {
         UUID ran = UUID.randomUUID();
         when(events.view(athlete, ran, LocalDate.of(2026, 8, 26))).thenReturn(java.util.Optional.of(
                 new app.myono.dto.AthleteEventView(ran, LocalDate.of(2026, 8, 23), app.myono.model.EventKind.RACE,
-                        "Dieci di Bra", null, SportType.RUNNING, -3, null, null, null, false)));
+                        "Dieci di Bra", null, SportType.RUNNING, -3, null, false)));
         assertThat(gestures.proposeEventChange(ran.toString(), null, null, true, context("toglila")))
                 .containsEntry("reason", "date_already_past");
         assertThat(gestures.proposeEventChange(ran.toString(), "2026-09-01", null, null, context("spostala")))

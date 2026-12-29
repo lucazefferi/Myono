@@ -163,7 +163,7 @@ public class PlanReviewer {
                     (System.nanoTime() - began) / 1_000_000);
             return corrected.cards() == null ? new Prepared(drafted, corrected.review()) : corrected;
         } catch (RuntimeException e) {
-            log.warn("The plan review failed for user {}: {}", userId, e.toString());
+            log.warn("The plan review failed for user {}: {}", userId, e.getClass().getSimpleName());
             return asItWas;
         }
     }
@@ -175,12 +175,12 @@ public class PlanReviewer {
             raceOf(request, race);
             race.append("The plan towards it is a ").append(request.goal().name().toLowerCase(Locale.ROOT).replace('_', ' '))
                     .append(" block, on ").append(request.daysPerWeek()).append(" sessions a week.\n");
-            String reply = ask(userId, TrainingGuide.review(true, false) + RACE_CONTRACT, race.toString());
+            String reply = ask(userId, TrainingGuide.review(true, false) + RACE_CONTRACT, race.getClass().getSimpleName());
             List<HardRun> turn = reply == null ? List.of() : turnOf(json.readTree(AiPhotoRules.stripFences(reply)).path("runs"));
             log.info("Race review for user {}: runs {}", userId, turn.isEmpty() ? "kept" : "changed");
             return turn;
         } catch (RuntimeException e) {
-            log.warn("The race review failed for user {}: {}", userId, e.toString());
+            log.warn("The race review failed for user {}: {}", userId, e.getClass().getSimpleName());
             return List.of();
         }
     }
@@ -231,7 +231,7 @@ public class PlanReviewer {
             GymDesigner.logTheCall(userId, "Plan review call", reasoningEffort, began, response);
             return ModelReply.text(response);
         } catch (RuntimeException e) {
-            log.warn("The plan review call failed for user {}: {}", userId, e.toString());
+            log.warn("The plan review call failed for user {}: {}", userId, e.getClass().getSimpleName());
             return null;
         } finally {
             budget.releaseCallSlot(userId);

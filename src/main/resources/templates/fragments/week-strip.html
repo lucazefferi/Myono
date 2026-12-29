@@ -278,8 +278,8 @@
 <!--/*
   LA CARTA DELLA GARA (Luca, 03/10, variante B del mock: «Card B e deve essere mostrata a partire da 7 giorni prima della
   gara»). Sopra «In programma», dai sette giorni prima fino al giorno stesso (AthleteEventView.raceCardOf): la casella del
-  giorno a sinistra come nella riga della gara, la bandiera, «Gara · fra N giorni», il nome, e sotto disciplina, ora e
-  durata prevista. Nella piega la nota e «Modifica la gara». La foto e' quella della disciplina, come per una seduta.
+  giorno a sinistra come nella riga della gara, la bandiera, «Gara · fra N giorni», il nome, e sotto chilometri,
+  dislivello e luogo. L'ora e la durata non si chiedono più (29/12). Nella piega la nota e «Modifica la gara». La foto e' quella della disciplina, come per una seduta.
   Prima la home la saltava: la carta apriva il primo giorno con una SEDUTA, e una gara e' una data segnata.
 */-->
 <th:block th:fragment="raceCard">
@@ -315,14 +315,6 @@
             <span th:if="${course.climb() != null}" th:text="#{race.card.climb(${course.climb()})}">300 m up</span>
             <span th:if="${course.place() != null}" th:text="${course.place()}">Sestri Levante</span>
         </span>
-        <!--/* Ora e durata prevista: quello che c'e', separati dal punto che scrive il foglio di stile. La disciplina e' nel
-             titolo dal 09/11. */-->
-        <span class="race-card-facts">
-            <span th:if="${raceCard.startsAt() != null}"
-                  th:text="#{next.planned.at(${raceCard.startsAtLabel()})}">at 9:30</span>
-            <span th:if="${raceCard.expectedMinutes() != null}"
-                  th:text="'~' + #{planned.minutes(${raceCard.expectedMinutes()})}">~55 min</span>
-        </span>
     </div>
     <details class="next-planned-more">
         <summary th:attr="aria-label=#{next.planned.details}">
@@ -340,7 +332,7 @@
   LA CARTA DEL TEST (03/11, Luca: «Per le giornate in cui sono presenti test, crea una card apposita in "in programma" con
   triangolo giallo con stessa foto della disciplina del test e trattalo come fosse una gara»; mock A approvato). La carta della
   gara con tre differenze: il cronometro al posto della bandiera, la foto della disciplina (AthleteEventView.cardPhoto) e il
-  triangolo giallo (test-card). Senza la durata: a 360 la riga piccola la tagliava. Nella piega cosa fare, la nota del piano.
+  triangolo giallo (test-card). Nella piega cosa fare, la nota del piano.
 */-->
 <th:block th:fragment="testCard">
 <div class="card next-planned week-plan race-card test-card" th:if="${testCard != null}" th:attr="data-photo=${testCard.cardPhoto()},data-fold-face='.next-planned-more summary'">
@@ -362,10 +354,6 @@
                   th:text="${testCard.monthLabel(#locale)}">NOV</span></span><span
             th:text="${testCard.sportSuffix() != null} ? #{'test.card.name.' + ${testCard.sportSuffix()}} : #{test.card.name}">Test corsa</span></h3>
         <span class="race-card-name" th:text="${testCard.title()}">5 km test</span>
-        <span class="race-card-facts">
-            <span th:if="${testCard.startsAt() != null}"
-                  th:text="#{next.planned.at(${testCard.startsAtLabel()})}">at 18:30</span>
-        </span>
     </div>
     <details class="next-planned-more">
         <summary th:attr="aria-label=#{next.planned.details}">

@@ -265,8 +265,7 @@ class TheAthletesWordsChangeThePlanTest {
     @DisplayName("dove le parole non cambiano niente non si paga la lettura: un piano unito a quello aperto, una gara tolta dal calendario")
     void nothingIsPaidForNothing() {
         app.myono.dto.AthleteEventView race = new app.myono.dto.AthleteEventView(java.util.UUID.randomUUID(),
-                NewPlanForTests.TODAY.plusDays(60), app.myono.model.EventKind.RACE, "Maratonina di Prato", null, SportType.RUNNING, 60,
-                null, null, null, false);
+                NewPlanForTests.TODAY.plusDays(60), app.myono.model.EventKind.RACE, "Maratonina di Prato", null, SportType.RUNNING, 60, null, false);
         when(plan.events.view(any(), eq(race.id()), any())).thenReturn(java.util.Optional.of(race));
         plan.questions.why(race.id().toString(), null, java.util.Locale.ITALIAN, plan.session, new ExtendedModelMap(),
                 new RedirectAttributesModelMap());

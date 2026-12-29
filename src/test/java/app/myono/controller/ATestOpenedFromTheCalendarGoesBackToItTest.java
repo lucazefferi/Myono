@@ -67,7 +67,7 @@ class ATestOpenedFromTheCalendarGoesBackToItTest {
     void aRefusalKeepsTheWayBack() {
         RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
 
-        String where = controller().edit(test, null, null, null, null, null, null, "abc", null, null, null, null, "calendario:1", null, null,
+        String where = controller().edit(test, null, null, null, null, null, "abc", null, null, "calendario:1", null, null,
                 null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, redirect);
 
         assertThat(where).isEqualTo("redirect:/programma#gare");

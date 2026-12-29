@@ -91,13 +91,12 @@ class APlanMarksItsRaceTest {
     void aNewRaceIsMarkedWithItsName() {
         UUID marked = UUID.randomUUID();
         LocalDate day = TODAY.plusWeeks(10);
-        when(events.markOnce(any(), any(), any(), any(), any(), any(), any(), any())).thenReturn(Optional.of(marked));
+        when(events.markOnce(any(), any(), any(), any(), any(), any())).thenReturn(Optional.of(marked));
 
         var outcome = book.create(ATHLETE, race(null, "Mezza di Firenze", day, RaceGoal.HALF_MARATHON));
 
         assertThat(outcome.created()).isTrue();
-        verify(events).markOnce(ATHLETE, day, EventKind.RACE, "Mezza di Firenze", null, SportType.RUNNING,
-                null, null);
+        verify(events).markOnce(ATHLETE, day, EventKind.RACE, "Mezza di Firenze", null, SportType.RUNNING);
         ArgumentCaptor<PlanEvent> link = ArgumentCaptor.forClass(PlanEvent.class);
         verify(links).save(link.capture());
         assertThat(link.getValue().getEventId()).isEqualTo(marked);
@@ -107,13 +106,12 @@ class APlanMarksItsRaceTest {
     @Test
     @DisplayName("senza un nome la gara prende quello del tipo di gara: una data senza nome non si scrive")
     void withoutANameTheGoalNamesIt() {
-        when(events.markOnce(any(), any(), any(), any(), any(), any(), any(), any()))
+        when(events.markOnce(any(), any(), any(), any(), any(), any()))
                 .thenReturn(Optional.of(UUID.randomUUID()));
 
         book.create(ATHLETE, race(null, "  ", TODAY.plusWeeks(16), RaceGoal.MARATHON));
 
-        verify(events).markOnce(eq(ATHLETE), any(), eq(EventKind.RACE), eq("Maratona"), any(), any(), any(),
-                any());
+        verify(events).markOnce(eq(ATHLETE), any(), eq(EventKind.RACE), eq("Maratona"), any(), any());
     }
 
     /** Davide, 29/12: <i>«sport, eventuale distanza, data, luogo … per il piano e per la card in app»</i>. */
@@ -121,33 +119,32 @@ class APlanMarksItsRaceTest {
     @DisplayName("la gara di un piano porta in calendario il suo sport, dove si corre, quanto è lunga e i dettagli; senza un nome è la sua distanza")
     void whatWasSaidOfTheRaceIsOnItsDate() {
         UUID marked = UUID.randomUUID();
-        when(events.markOnce(any(), any(), any(), any(), any(), any(), any(), any())).thenReturn(Optional.of(marked));
+        when(events.markOnce(any(), any(), any(), any(), any(), any())).thenReturn(Optional.of(marked));
         when(messages.getMessage(eq("race.card.name.trail"), any(), any(), any())).thenReturn("Gara trail");
         RaceCourse ten = new RaceCourse(BigDecimal.TEN, null, "Genova");
         book.create(ATHLETE, race(null, null, TODAY.plusWeeks(10), null).towards(new RaceBrief(SportType.RUNNING, null, ten, "Veloce")));
-        verify(events).markOnce(any(), any(), any(), eq("10 km"), any(), eq(SportType.RUNNING), any(), any());
+        verify(events).markOnce(any(), any(), any(), eq("10 km"), any(), eq(SportType.RUNNING));
         verify(events).tell(ATHLETE, marked, SportType.RUNNING, ten, "Veloce");
 
         RaceCourse conero = new RaceCourse(new BigDecimal("21"), 900, "Sirolo");
         book.create(ATHLETE, race(null, null, TODAY.plusWeeks(10), null).towards(new RaceBrief(SportType.TRAIL, null, conero, null)));
-        verify(events).markOnce(any(), any(), any(), eq("Gara trail"), any(), eq(SportType.TRAIL), any(), any());
+        verify(events).markOnce(any(), any(), any(), eq("Gara trail"), any(), eq(SportType.TRAIL));
         book.create(ATHLETE, race(null, "Hyrox Milano", TODAY.plusWeeks(16), RaceGoal.HYROX)
                 .towards(new RaceBrief(SportType.HYROX, null, RaceCourse.NONE, null)));
-        verify(events).markOnce(any(), any(), any(), eq("Hyrox Milano"), any(), eq(SportType.HYROX), any(), any());
+        verify(events).markOnce(any(), any(), any(), eq("Hyrox Milano"), any(), eq(SportType.HYROX));
     }
 
     @Test
     @DisplayName("il nome del piano non diventa il nome della gara: sono indipendenti")
     void thePlanNameIsNotTheRaceName() {
-        when(events.markOnce(any(), any(), any(), any(), any(), any(), any(), any()))
+        when(events.markOnce(any(), any(), any(), any(), any(), any()))
                 .thenReturn(Optional.of(UUID.randomUUID()));
 
         book.create(ATHLETE, new PlanBookService.Request(EnumSet.of(PlanPurpose.RACE), "Primavera", null, null,
                 null, null, null, null, TODAY.plusWeeks(16), RaceGoal.MARATHON, (short) 5, null, null, false,
                 Set.of(), PlanBookService.Choice.ASK));
 
-        verify(events).markOnce(eq(ATHLETE), any(), eq(EventKind.RACE), eq("Maratona"), any(), any(), any(),
-                any());
+        verify(events).markOnce(eq(ATHLETE), any(), eq(EventKind.RACE), eq("Maratona"), any(), any());
     }
 
     @Test
@@ -156,14 +153,14 @@ class APlanMarksItsRaceTest {
         UUID race = UUID.randomUUID();
         LocalDate day = TODAY.plusWeeks(8);
         when(events.view(ATHLETE, race, TODAY)).thenReturn(Optional.of(new AthleteEventView(race, day,
-                EventKind.RACE, "Hyrox Milano", null, SportType.RUNNING, 56, null, null, null, false)));
+                EventKind.RACE, "Hyrox Milano", null, SportType.RUNNING, 56, null, false)));
 
         var outcome = book.create(ATHLETE, race(race, null, null, RaceGoal.HYROX));
 
         assertThat(outcome.created()).isTrue();
         verify(cycles).openBlock(eq(ATHLETE), eq(RaceGoal.HYROX), eq(day), any(), any(), any(), any(),
                 anyBoolean());
-        verify(events, never()).markOnce(any(), any(), any(), any(), any(), any(), any(), any());
+        verify(events, never()).markOnce(any(), any(), any(), any(), any(), any());
         ArgumentCaptor<PlanEvent> link = ArgumentCaptor.forClass(PlanEvent.class);
         verify(links).save(link.capture());
         assertThat(link.getValue().getEventId()).isEqualTo(race);
@@ -172,7 +169,7 @@ class APlanMarksItsRaceTest {
     @Test
     @DisplayName("il piano si apre anche se la gara non si scrive")
     void thePlanOpensEvenIfTheRaceCannotBeWritten() {
-        when(events.markOnce(any(), any(), any(), any(), any(), any(), any(), any())).thenReturn(Optional.empty());
+        when(events.markOnce(any(), any(), any(), any(), any(), any())).thenReturn(Optional.empty());
 
         var outcome = book.create(ATHLETE, race(null, "Gara", TODAY.plusWeeks(6), RaceGoal.HALF_MARATHON));
 
@@ -194,7 +191,7 @@ class APlanMarksItsRaceTest {
                 .as("la settimana di oggi e' la prima: sabato 3 ottobre, e l'ottava finisce domenica 22 novembre")
                 .isEqualTo(LocalDate.of(2026, 11, 22));
         assertThat(saved.getValue().isRaceBlock()).isFalse();
-        verify(events, never()).markOnce(any(), any(), any(), any(), any(), any(), any(), any());
+        verify(events, never()).markOnce(any(), any(), any(), any(), any(), any());
         verify(cycles, never()).openBlock(any(), any(), any(), any(), any(), any(), any(), anyBoolean());
     }
 
@@ -222,10 +219,10 @@ class APlanMarksItsRaceTest {
         book.setPlanFeatures(TestPlans.on(app.myono.model.PlanInForce.FREE));
         assertThat(book.create(ATHLETE, race(null, "Mezza di Firenze", TODAY.plusWeeks(10), RaceGoal.HALF_MARATHON))
                 .error()).isEqualTo("plan.feature.racePlans");
-        verify(events, never()).markOnce(any(), any(), any(), any(), any(), any(), any(), any());
+        verify(events, never()).markOnce(any(), any(), any(), any(), any(), any());
         verify(links, never()).save(any());
 
-        when(events.markOnce(any(), any(), any(), any(), any(), any(), any(), any())).thenReturn(Optional.of(UUID.randomUUID()));
+        when(events.markOnce(any(), any(), any(), any(), any(), any())).thenReturn(Optional.of(UUID.randomUUID()));
         for (app.myono.model.PlanInForce plan : TestPlans.FROM_PRO) {
             book.setPlanFeatures(TestPlans.on(plan));
             assertThat(book.create(ATHLETE, race(null, "Mezza di Firenze", TODAY.plusWeeks(10), RaceGoal.HALF_MARATHON))
