@@ -164,3 +164,8 @@ proposta di Myono si leggeva «COUNT serie» (05/10). Un segnaposto per uno scri
 **Lo stile si chiede al contrario, `'galassia' == style`** (22/12): `NoTemplateCarriesInlineCodeTest` legge `style ==` dentro a un
 attributo come uno stile in linea. E `style` manca nelle prove che costruiscono un controller a mano: con il valore scritto prima, il
 confronto con un nullo è falso invece di fermare la pagina.
+
+**Un argomento in più a un frammento rompe chi lo chiama, e git non lo vede.** `muscle-map :: mini` ne ha preso un secondo su un ramo
+mentre un altro ne scriveva una chiamata con uno: due rami verdi, nessun conflitto, e in produzione «Nuovo piano» si fermava a metà per
+chi aveva schede di palestra (28/12). `EveryFragmentGetsItsArgumentsTest` conta gli argomenti di ogni inclusione; e la prova di una
+pagina le dà tutti i pezzi che ha una pagina vera, la sagoma compresa.

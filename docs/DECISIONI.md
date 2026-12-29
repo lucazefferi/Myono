@@ -743,6 +743,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-29 (2) — La gara di un piano si chiede per intero
 - 2026-12-29 (1) — Un piano dice per quali sport è, e il trail resta trail
 - 2026-12-28 (17) — Entrare e avere un piano: due schermate e due domande
+- 2026-12-28 (16) — «Nuovo piano» non si apriva a chi ha schede di palestra: un frammento con un argomento in meno
 - 2026-12-28 (15) — La conferma di un piano mette le schede nei giorni che la proposta ha mostrato
 - 2026-12-28 (10) — Un esercizio della seduta si apre sempre in cima, subito sotto la carta «In esecuzione»
 - 2026-12-28 (12) — «Braccio singolo»: il recupero resta, e la spunta è una sola, tagliata in due
@@ -66302,6 +66303,22 @@ Prove, viste fallire con 52 mutazioni: `TheWeekKeepsItsRulesTest` (tutti gli ord
 giorni «no»), `TheCoachsDaysAreFollowedTest`, `ThePlansRunsChangeEveryWeekTest`, `AWeekOfARunnersGymIsBalancedTest` (mille settimane a
 caso), `TheCoachReadsThePlanTest`, `TheCoachReadsThePlanBeforeTheProposalTest`, `GymProgressTest`, `ASavedCardInAProposalTest`,
 `TheProposalSaysWhatEachDayIsTest`, `ThePlansPagesRenderTest`; e su PostgreSQL `TheAthletesCardsInAPlanIT` e `TheCoachsWeekStaysOnThePlanIT`.
+
+## 2026-12-28 (16) — «Nuovo piano» non si apriva a chi ha schede di palestra: un frammento con un argomento in meno
+
+Dalla 1.35.20 (28/12, 16:17 ora di Roma) la pagina «Nuovo piano» si fermava a metà per chi ha almeno una scheda di palestra con la sua
+sagoma: il registro del server dice `Cannot resolve fragment. Signature "mini (map,themed)" declares 2 parameters, but fragment selection
+specifies 1`. La causa sono due rami uniti lo stesso giorno. «Il tuo 2026» ha dato a `muscle-map :: mini` un secondo argomento
+(`themed`, i colori della tavolozza), e il lotto dei piani (6) aveva scritto una chiamata nuova con uno solo: nessuno dei due file è
+cambiato in tutti e due i rami, quindi git non ha visto un conflitto, e la suite era verde perché la prova della pagina dava schede senza
+sagoma.
+
+- La chiamata passa anche il secondo argomento.
+- La prova della pagina (`ThePlansPagesRenderTest`) ha la sagoma su ogni scheda, come nell'app.
+- **Una regola nuova, con la sua prova**: ogni inclusione dà al frammento quanti argomenti dichiara (`EveryFragmentGetsItsArgumentsTest`,
+  tutti i template, i due lati). È il legame fra due file che un'unione può rompere senza che nessuno dei due sia sbagliato.
+
+Viste fallire tutte e due rimettendo la chiamata con un argomento solo.
 
 ## 2026-12-28 (7) — In un elenco ogni riga apre il suo foglio: «Utenti» riapriva sempre quello della prima persona
 
