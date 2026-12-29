@@ -34,7 +34,7 @@
             </div>
             <th:block th:if="${proposal.beside().on()}">
                 <th:block th:replace="~{training/plan-proposal :: besideLines(${proposal.beside()}, 'trainingPlan.proposal',
-                        ${proposal.dropped()}, '/piani/proposta/accanto', ${proposal.beside().possible()},
+                        ${proposal.dropped()}, '/piani/proposta/accanto', ${proposal.offersSkip()},
                         ${proposal.beside().possible()})}"></th:block>
             </th:block>
 

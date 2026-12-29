@@ -62,6 +62,11 @@ public class PlanProposals {
             return beside.possible() && !beside.on() && dropped() > 0;
         }
 
+        /** «Saltale» to offer: some sessions are on free days, and skipping the others leaves a plan. */
+        public boolean offersSkip() {
+            return beside.possible() && beside.sessions() < written();
+        }
+
         /** The weeks with sessions. */
         public List<PlanWeekView> writtenWeeks() {
             return weeks.stream().filter(one -> !one.isEmpty()).toList();
@@ -261,6 +266,29 @@ public class PlanProposals {
             status.setRollbackOnly();
             return book.create(userId, request);
         });
+    }
+
+    /**
+     * A request and what the creation answered it.
+     *
+     * @param request the one asked, or the same with its sessions beside the other workouts
+     */
+    public record Tried(PlanBookService.Request request, PlanBookService.Outcome outcome) {
+    }
+
+    /**
+     * {@link #outcomeOf}, for a plan the athlete is about to see: when every session falls on a day with another workout, they go
+     * beside those workouts instead of being skipped (29/12). Skipped, the proposal was a week with nothing in it: «Non posso
+     * mettere nessuna delle 8 sedute» over an empty page.
+     */
+    public Tried tried(UUID userId, PlanBookService.Request request) {
+        PlanBookService.Outcome outcome = outcomeOf(userId, request);
+        if (!outcome.created() || request.besideOthers() || outcome.dropped() == 0 || outcome.written() + outcome.counted() > 0) {
+            return new Tried(request, outcome);
+        }
+        PlanBookService.Request beside = request.beside(app.myono.model.BesideChoice.ON);
+        PlanBookService.Outcome placed = outcomeOf(userId, beside);
+        return placed.created() && placed.written() > 0 ? new Tried(beside, placed) : new Tried(request, outcome);
     }
 
     /**

@@ -743,6 +743,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-29 (3) — Una gara non ha più l'ora né la durata
 - 2026-12-29 (4) — «Quando e dove?» a riquadri, con la carta della gara in cima
 - 2026-12-29 (5) — «Alimentazione» in un'inquadratura, e la casella del pasto sopra la tastiera
+- 2026-12-29 (7) — Scrivere un pasto, l'attesa e la proposta del piano: tre difetti della 1.36.0, e gli anelli su iPhone
 - 2026-12-29 (2) — La gara di un piano si chiede per intero
 - 2026-12-29 (1) — Un piano dice per quali sport è, e il trail resta trail
 - 2026-12-28 (17) — Entrare e avere un piano: due schermate e due domande
@@ -66798,3 +66799,30 @@ di esercizi o di blocchi, e le due copie delle righe larghe sono uscite dal fogl
 di finire nei puntini.
 
 Non cambiano le serie: 12 per esercizio, come prima.
+
+## 2026-12-29 (7) — Scrivere un pasto, l'attesa e la proposta del piano: tre difetti della 1.36.0, e gli anelli su iPhone
+
+Quattro segnalazioni in un'ora, dai telefoni di chi la usa, tutte su cose unite il giorno stesso.
+
+**Scrivere un pasto.** La casella saliva sopra i tasti sospesa sulla pagina ((5)), ma sta dentro il fascicolo della Home, che ha un
+taglio: la pagina le scorreva sotto, copriva gli anelli, lasciava un buco al suo posto e spariva oltre il bordo. Ora non sale niente:
+mentre si scrive il riquadro prende l'altezza che i tasti lasciano, la pagina sta ferma in cima, e calorie, macro e casella si vedono
+insieme. Su uno schermo basso, o con tre righe di testo, cedono prima il titolo e i dettagli, poi i quadranti dei macro, poi i macro.
+
+**Gli anelli dei macro storti.** *«Non oso immaginare quante altre cose hai rotto»*: su ogni iPhone l'anello stava 10 punti fuori dalla sua
+scala. La misura era lasciata al browser (`width: auto`), e Safari e Chromium la leggono in due modi; qui si guardava solo Chromium.
+Ora è scritta, e la skill `controllo-ui` chiede uno sguardo anche sul motore di Safari.
+
+**L'attesa ferma al 71%.** *«Ho dovuto fare swipe per far ricaricare la pagina»*: il piano era pronto da tre minuti. Ogni risposta del
+server porta la domanda dopo, e bastava perderne una, per la rete o per l'app messa dietro un'altra, perché non se ne facessero più. Ora
+una domanda senza risposta si rifà dopo 10 secondi, e subito quando si torna nell'app. Vale per tutte le attese: piano, schede di
+palestra, di corsa e degli altri sport.
+
+**La proposta vuota.** *«Non posso mettere nessuna delle 8 sedute: in quei giorni hai già altri allenamenti»*, e sotto niente. Quando
+nessuna seduta trova un giorno libero vanno accanto agli allenamenti che ci sono, e la pagina lo dice. «Saltale» resta solo se saltandole
+resta un piano. Con almeno un giorno libero non cambia niente: le altre si saltano, come prima, e si sceglie.
+
+Non deciso: se un piano nuovo debba chiudere quello vecchio che occupa gli stessi giorni. È una cosa che non si annulla, e si chiede.
+
+Prove: `TheMealBoxIsAlwaysInViewTest`, `TheFoodBoxOfVetroTest`, `ThePlanIsProposedBeforeItIsWrittenTest`, `TheProposalIsTheWeekTest`,
+`AProposalSurvivesTheBackgroundTest`, `mobile/tests/meal-box.test.mjs`, `mobile/tests/keep-asking.test.mjs`.

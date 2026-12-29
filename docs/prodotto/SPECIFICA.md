@@ -1866,6 +1866,10 @@ informativo senza vendor lock-in.
 > **[v4.917] (2026-12-28)** **La conferma mette le schede di palestra nei giorni che la proposta ha mostrato.** Cosa carica un esercizio
 > del catalogo si sa da quando la scheda è scritta, e la proposta dispone la settimana su quello: prima lo sapeva solo la conferma, a
 > volte, e la scheda di gambe poteva finire un giorno più in là (`docs/DECISIONI.md`, 2026-12-28 (15)).
+> **[v4.927] (2026-12-29)** **La proposta di un piano non è mai vuota**: se ogni seduta cade in un giorno con altri allenamenti, vanno
+> accanto a quelli, e «Saltale» c'è solo se saltandole resta un piano. **Un'attesa che perde una risposta la richiede da sé.** **Mentre si
+> scrive un pasto il riquadro prende l'altezza che i tasti lasciano**, e la pagina non scorre (sostituisce la casella che sale sopra la
+> tastiera della [v4.925]; `docs/DECISIONI.md`, 2026-12-29 (7)).
 > **[v4.926] (2026-12-29)** **Una scheda di palestra tiene 30 esercizi su ogni strada**: scritta, letta dalle foto, ritoccata dopo
 > la proposta. Erano 12, e gli altri si perdevano senza dirlo; al trentesimo «Aggiungi esercizio» si spegne e la pagina dice
 > perché. Le righe di ogni elenco di esercizi e di blocchi sono da 64 punti con la miniatura da 40, e un nome lungo va su due righe

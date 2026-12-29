@@ -19120,8 +19120,7 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
    inquadratura … il box di testo subito sopra barra azioni rapide». The frame is as tall as what is left between the title and the
    bar: `--food-above` is what stands over it on the Home, `--food-bar` the bar. Every measure inside starts from the smallest phone
    (360 by 740, with the dial and the plan) and grows with `--air`; what is still left goes to the figures and to the rings, so the
-   box always ends just above the bar. `--screen` and not the unit itself: the keyboard shortens the page in the apps, and meal-box.js
-   holds the height while somebody writes, or the whole card would shrink under the finger. */
+   box always ends just above the bar. While somebody writes the frame has another height, the one the keys leave (WRITING A MEAL). */
 #nutrition[data-on-home] { --food-above: 152px; --food-bar: 62px; scroll-margin-top: calc(var(--food-above) + var(--safe-top)); }
 :root[data-style="galassia"] #nutrition[data-on-home] { --food-above: 74px; --food-bar: 58px; }
 #nutrition[data-on-home] > .nutrition-today > .nutrition-frame {
@@ -19151,16 +19150,26 @@ a.card.week-plan.checkup-card { color: inherit; text-decoration: none; }
 #nutrition[data-on-home] .nutrition-next-eyebrow { font-size: 10.5px; letter-spacing: .6px; }
 #nutrition[data-on-home] .nutrition-next:not([open]) .nutrition-next-dishes { -webkit-line-clamp: 1; line-clamp: 1; }
 #nutrition[data-on-home] .meal-slot { margin-inline: 16px; }
-/* The box above the keys while somebody writes in it (meal-box.js says where), and the bars of the foot give way: under the keys in
-   the app for iPhone already, above them on a phone that shortens the page. */
-.meal-log.is-raised {
-  position: fixed;
-  z-index: 60;
-  left: var(--raised-left);
-  bottom: var(--raised-foot);
-  width: var(--raised-width);
+/* WRITING A MEAL (29/12, meal-box.js): the frame is as tall as what the keys leave, what is under it goes, and the page has nothing
+   to scroll. What gives way, a step at a time until it fits: 0 the figures closer together, 1 the title, 2 the rings as a line of
+   figures, 3 the rings. */
+html[data-writing-meal],
+html[data-writing-meal] body { overflow: hidden; }
+html[data-writing-meal] :is(.bottom-bar, .bar-glass, .actions-bar) { visibility: hidden; }
+html[data-writing-meal] :is(.site-footer, .nutrition-actions, .meal-past, .nutrition-next, .nutrition-spent) { display: none; }
+html[data-writing-meal] body > main.app-shell { min-height: 0; padding-bottom: 0; }
+html[data-writing-meal] .home-track { overflow: hidden; }
+html[data-writing-meal] #nutrition[data-on-home] > .nutrition-today { padding-bottom: 0; }
+html[data-writing-meal] #nutrition[data-on-home] > .nutrition-today > .nutrition-frame { --air: 0px; --ring: 48px; gap: 8px; min-height: var(--writing, 0px); }
+html[data-writing-meal] #nutrition[data-on-home] .macro-ring { padding-block: 4px; gap: 0; }
+html[data-writing-meal]:not([data-writing-meal="0"]) :is(.home-date, .home-tabs, .home-tab-frame, .home-slide-ico, .nutrition-details) { display: none; }
+html[data-writing-meal]:not([data-writing-meal="0"]) #nutrition[data-on-home] > .nutrition-today { clip-path: none; background: none; box-shadow: none; }
+html:is([data-writing-meal="2"], [data-writing-meal="3"]) .macro-ring-dial,
+html[data-writing-meal="3"] .macro-rings { display: none; }
+/* A meal left half written is one line again under the bar's height, or the frame would not fit any more. */
+@media (pointer: coarse) {
+  html:not([data-writing-meal]) .meal-slot .meal-form textarea[name="meal"] { max-height: calc(24px + 2 * var(--meal-pad)); }
 }
-html:has(.meal-log.is-raised) :is(.bottom-bar, .bar-glass, .actions-bar) { visibility: hidden; }
 /* With two lines and three the camera, the microphone and the arrow stay on the last one. */
 .meal-slot .meal-row-fields { align-items: flex-end; }
 .meal-slot .meal-field .meal-mic { bottom: 2px; }
@@ -25011,7 +25020,7 @@ body:has(.notices-pop.is-pop) main.app-shell.is-arriving { animation: none; }
    variante c1 ma vanno adattati anche il bottone come sto andando e gli altri». A ring sits inside a scale of forty notches,
    lit up to its percentage; the meal box is the dark box of «Myono dice»; the commands beside it are dark too. */
 :root[data-style="galassia"] .macro-ring-dial { --ring-side: var(--ring, 76px); }
-:root[data-style="galassia"] .macro-ring-dial > svg:not(.macro-ring-scale) { position: absolute; inset: calc(var(--ring-side) / 9.5); width: auto; height: auto; }
+:root[data-style="galassia"] .macro-ring-dial > svg:not(.macro-ring-scale) { position: absolute; inset: calc(var(--ring-side) / 9.5); width: calc(var(--ring-side) * 7.5 / 9.5); height: calc(var(--ring-side) * 7.5 / 9.5); }
 /* A dash is a quarter of its step: the turn puts the first notch upright at the top. */
 :root[data-style="galassia"] .macro-ring-dial > .macro-ring-scale { display: block; position: absolute; inset: 0; rotate: -91.125deg; }
 :root[data-style="galassia"] .macro-ring-dial :is(.macro-ring-track, .macro-ring-arc) { stroke-width: 3.2; }
