@@ -352,7 +352,7 @@ public class TheHomeRendersWholeTest {
         String fold = TemplatePages.element(main, "<div class=\"meal-log\" id=\"pasto\"");
         assertThat(fold).as("con la frase dentro, dove si guarda")
                 .containsPattern("<p class=\"alert alert-error\"[^>]*data-arrive-here");
-        assertThat(fold).contains("value=\"un piatto di qualcosa\"");
+        assertThat(TheBodyWeightTakesACommaTest.mealIn(fold)).isEqualTo("un piatto di qualcosa");
         String today = TemplatePages.element(main, "<section class=\"nutrition-today\"");
         assertThat(today.replace(fold, ""))
                 .as("e la frase una volta sola: non anche in cima al monitor (sulla home dal 27/09)")
@@ -371,7 +371,8 @@ public class TheHomeRendersWholeTest {
         String main = home(java.util.Map.of("nutritionAdvice", "Buon piatto: tante proteine."));
 
         String fold = TemplatePages.element(main, "<div class=\"meal-log\" id=\"pasto\"");
-        assertThat(fold).isNotEmpty().doesNotContain("alert-error").doesNotContainPattern("name=\"meal\"[^>]*value=\"[^\"]");
+        assertThat(fold).isNotEmpty().doesNotContain("alert-error");
+        assertThat(TheBodyWeightTakesACommaTest.mealIn(fold)).isEmpty();
         assertThat(main).doesNotContain("Buon piatto: tante proteine.");
     }
 

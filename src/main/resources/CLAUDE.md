@@ -582,16 +582,12 @@ mandare a capo.
   (L7): un bottone-riga nuovo la rimette (`.onboarding .record-tile > button.record-open` e il suo `:active`). E **una classe che sembra giusta può non
   avere nessuna regola**: `<p class="field-label">` non ne ha (l'etichetta della casa è `label`), e «Il tuo colore»
   si leggeva come testo; si cerca la regola prima di usare il nome.
-- **Le righe strette dei blocchi** (`[data-plan-create-block-list].is-glance`, 04/12): l'eccezione scritta alla misura
-  delle righe e ai 44 punti - una riga da 28 per blocco, perché una scheda si legga in una schermata (Luca: *«vedere tutto in
-  una singola schermata di cell»*, poi *«questa stessa visualizzazione per tutte le schede in app»*). È l'editor dei blocchi
-  (`plan-blocks :: blocksEditor`), nella creazione e nella scheda salvata: un tocco apre quel blocco e chiude quello aperto. **E
-  dal 04/12 gli esercizi della palestra** (*«E scheda palestra a righe strette»*): nella creazione con le stesse regole
-  (`[data-plan-create-exercise-list].is-glance`), sulla scheda salvata con una piega per carta (`[data-plan-read-fold]`, lo stato
-  aperto in `is-open` sul `<li>`). **Tranne la scheda di palestra salvata in lettura** (21/12, Luca: *«troppo compressa
-  verticalmente ingrandisci icone font e dai più aria al tutto»*): lì le righe sono da 64 punti con la miniatura da 40
-  (`.plan-gym-draft`), anche in «Modifica» (21/12, un tester: *«dovrebbe rimanere tutto come la visualizzazione»*), e le
-  strette restano nella creazione. Non è un elenco da usare altrove, e un elenco nuovo non la prende come modello; **l'eccezione scritta è la proposta di più schede** (06/12, Luca: *«come nella singola con disegni degli esercizi e blocchi espandibili»*), che prende le righe della scheda salvata in sola lettura, con le scatole fatte di testo (`.gym-card-box`) e senza `data-plan-create-exercise-list` (DECISIONI 2026-12-06 (2)). **E le righe
+- **Le righe di una scheda** (`.is-glance` su `[data-plan-create-block-list]` e `[data-plan-create-exercise-list]`, 04/12): un
+  riquadro solo, una riga per esercizio o per blocco, un tocco apre quella e chiude l'altra. **Una misura sola, 64 punti con la
+  miniatura da 40, il nome a 17 su due righe al massimo** (29/12, un tester sulla scheda letta dalle foto: *«Qui sono troppo
+  piccoli. Allarghiamo»*): nella creazione, sulla scheda salvata, in «Modifica» e nelle proposte (`[data-plan-read-fold]`, lo stato
+  aperto in `is-open` sul `<li>`). Erano da 28 (*«vedere tutto in una singola schermata di cell»*, 04/12), e allargate solo sulla
+  scheda salvata il 21/12: chi cambia la misura la cambia lì, in un posto. Un elenco nuovo non le prende come modello; **l'eccezione scritta è la proposta di più schede** (06/12, Luca: *«come nella singola con disegni degli esercizi e blocchi espandibili»*), che prende le righe della scheda salvata in sola lettura, con le scatole fatte di testo (`.gym-card-box`) e senza `data-plan-create-exercise-list` (DECISIONI 2026-12-06 (2)). **E le righe
   si trascinano** (04/12), **solo nella creazione** (09/12, Luca: *«Le schede spostabili devono essere solo nella sezione di
   creazione e modifica schede»*: sulla scheda salvata si riordina con «Riordina», e chi include l'editor lì passa
   `rowsStill=true`, che toglie la presa e mette `data-rows-still` sull'elenco; dal 21/12 la scheda di palestra in «Modifica»

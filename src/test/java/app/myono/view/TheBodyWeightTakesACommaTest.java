@@ -280,6 +280,13 @@ class TheBodyWeightTakesACommaTest {
         }
     }
 
+    /** What is written in the box of the meal: a text that grows since 29/12, so its words are between the tags. */
+    static String mealIn(String page) {
+        Matcher box = Pattern.compile("<textarea\\b[^>]*\\bname=\"meal\"[^>]*>([^<]*)</textarea>").matcher(page);
+        assertThat(box.find()).as("la casella del pasto c'è").isTrue();
+        return box.group(1);
+    }
+
     /** Il tag d'apertura del campo con questo {@code name}. */
     static String field(String page, String name) {
         Matcher tag = Pattern.compile("<input\\b[^>]*\\bname=\"" + Pattern.quote(name) + "\"[^>]*>").matcher(page);

@@ -39,5 +39,7 @@ class TheConnectorHasItsLimitsIT extends DatabaseIntegrationTestBase {
         assertThat(protocol.getKeepAliveTimeout()).as("keep-alive-timeout, in ms").isEqualTo(20_000);
         assertThat(protocol.getMaxConnections()).as("max-connections: alto, di proposito").isEqualTo(8192);
         assertThat(connector.getMaxPartCount()).as("max-part-count").isEqualTo(30);
+        assertThat(connector.getMaxParameterCount()).as("i campi di una scheda di 30 esercizi da 12 serie")
+                .isEqualTo(2000).isGreaterThan(30 * (8 + 12 * 4));
     }
 }

@@ -1866,6 +1866,10 @@ informativo senza vendor lock-in.
 > **[v4.917] (2026-12-28)** **La conferma mette le schede di palestra nei giorni che la proposta ha mostrato.** Cosa carica un esercizio
 > del catalogo si sa da quando la scheda è scritta, e la proposta dispone la settimana su quello: prima lo sapeva solo la conferma, a
 > volte, e la scheda di gambe poteva finire un giorno più in là (`docs/DECISIONI.md`, 2026-12-28 (15)).
+> **[v4.926] (2026-12-29)** **Una scheda di palestra tiene 30 esercizi su ogni strada**: scritta, letta dalle foto, ritoccata dopo
+> la proposta. Erano 12, e gli altri si perdevano senza dirlo; al trentesimo «Aggiungi esercizio» si spegne e la pagina dice
+> perché. Le righe di ogni elenco di esercizi e di blocchi sono da 64 punti con la miniatura da 40, e un nome lungo va su due righe
+> (sostituisce le righe da 28 della [v4.694] e della [v4.697]; `docs/DECISIONI.md`, 2026-12-29 (6)).
 > **[v4.925] (2026-12-29)** **«Alimentazione» sulla Home sta in un'inquadratura**, dal titolo alla casella del pasto subito sopra la barra.
 > Mentre si scrive la casella sta sopra la tastiera e la pagina non si muove; cresce fino a tre righe e Invio manda. Sostituisce [v4.548]
 > (`docs/DECISIONI.md`, 2026-12-29 (5)).

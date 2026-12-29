@@ -88,17 +88,19 @@ class TheRowsAreDraggedTest {
 
     /**
      * «Modifica» of a saved gym card keeps the rows of the reading view (21/12, a tester: «quando vai in modifica [...] diventa
-     * tutto più piccolo invece dovrebbe rimanere tutto come la visualizzazione»), with room on the left for the grip.
+     * tutto più piccolo invece dovrebbe rimanere tutto come la visualizzazione»), with room on the left for the grip. And since
+     * 29/12 the creation too, where a card read from photos kept rows of 28 («Qui sono troppo piccoli. Allarghiamo»).
      */
     @Test
-    @DisplayName("in «Modifica» e nei blocchi delle altre schede le righe sono alte come in lettura, con lo spazio per la presa")
+    @DisplayName("in creazione, in «Modifica» e nei blocchi le righe sono alte come in lettura, con lo spazio per la presa")
     void theEditedRowsReadLikeTheReadOnes() throws java.io.IOException {
-        for (String mode : List.of("is-reading", "is-writing", "blocks")) {
+        for (String mode : List.of("is-reading", "is-writing", "blocks", "creation")) {
             var specs = new java.util.ArrayList<>(SHELL);
             specs.addAll("blocks".equals(mode)
                     ? List.of("form.plan-blocks", "div.plan-create-exercise-list.is-glance[data-plan-create-block-list]",
                             "details.plan-create-exercise-card", "summary.plan-create-exercise-summary.has-thumb")
-                    : List.of("form.plan-create-wizard.plan-gym-draft." + mode, "div.plan-create-exercise-list.is-glance"
+                    : List.of("creation".equals(mode) ? "form.plan-create-wizard" : "form.plan-create-wizard.plan-gym-draft." + mode,
+                            "div.plan-create-exercise-list.is-glance"
                     + "[data-plan-create-exercise-list]", "details.plan-create-exercise-card",
                     "summary.plan-create-exercise-summary.has-thumb"));
             var chain = new java.util.ArrayList<>(Cascade.chain(specs.toArray(String[]::new)));
@@ -106,6 +108,14 @@ class TheRowsAreDraggedTest {
             chain.set(row, chain.get(row).at(true, false));
             var won = Cascade.app().winner(chain, "min-height", Cascade.Context.PHONE);
             assertThat(won == null ? null : won.value()).as(mode).isEqualTo("64px");
+            chain.addAll(Cascade.chain("span.exercise-thumb"));
+            assertThat(Cascade.app().winner(chain, "width", Cascade.Context.PHONE).value()).as("la miniatura, " + mode)
+                    .isEqualTo("40px");
+            chain.remove(chain.size() - 1);
+            chain.addAll(Cascade.chain("span.plan-create-exercise-summary-copy", "strong.plan-create-exercise-summary-name"));
+            assertThat(Cascade.app().winner(chain, "white-space", Cascade.Context.PHONE).value()).as("un nome lungo va a capo, " + mode)
+                    .isEqualTo("normal");
+            chain.subList(chain.size() - 2, chain.size()).clear();
             if (!"is-reading".equals(mode)) {
                 var pad = Cascade.app().winner(chain, "padding-left", Cascade.Context.PHONE);
                 assertThat(pad == null ? null : pad.value()).as("lo spazio della presa").isEqualTo("32px");

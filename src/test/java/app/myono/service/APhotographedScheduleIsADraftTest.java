@@ -73,12 +73,51 @@ class APhotographedScheduleIsADraftTest {
                 .mapToObj(n -> new ScannedExercise("Esercizio " + n, manySets, null)).toList();
 
         PlanDraftView draft = service(plans).scannedDraft(ATHLETE, many).orElseThrow();
-        assertThat(draft.exercises().size()).isLessThan(60);
+        assertThat(draft.exercises()).as("quanti ne tiene una seduta (29/12)").hasSize(WorkoutSessionService.MAX_EXERCISES_PER_SESSION);
         assertThat(draft.exercises().get(0).sets().size()).isLessThan(40);
 
         assertThat(service(plans).scannedDraft(ATHLETE, List.of(new ScannedExercise("", List.of(), null)))).isEmpty();
         when(plans.countByUserIdAndFromWorkoutIsNull(ATHLETE)).thenReturn(50L);
         assertThat(service(plans).isFull(ATHLETE)).isTrue();
         assertThat(service(plans).scannedDraft(ATHLETE, many)).as("al tetto delle schede").isEmpty();
+    }
+
+    /**
+     * 29/12, a tester on a card read from photos: «Poi non ti fa aggiungere esercizi». The creation stopped at 12 exercises, the
+     * session at 30: a card of 12 came with the button already off, and what was past the twelfth was dropped in silence, from
+     * the photo and from the form. One ceiling now, and the pages say the server's.
+     */
+    @Test
+    @DisplayName("una scheda lunga resta intera dalla foto a «Crea scheda», e i moduli hanno il tetto del server")
+    void aLongCardStaysWhole() throws java.io.IOException {
+        TrainingPlanRepository plans = mock(TrainingPlanRepository.class);
+        List<ScannedExercise> fourteen = IntStream.rangeClosed(1, 14)
+                .mapToObj(n -> new ScannedExercise("Esercizio " + n, List.of(new ScannedSet("8", null, null)), null)).toList();
+        PlanDraftView draft = service(plans).scannedDraft(ATHLETE, fourteen).orElseThrow();
+        assertThat(draft.exercises()).hasSize(14);
+
+        app.myono.dto.PlanSaveForm form = new app.myono.dto.PlanSaveForm();
+        form.setName("Upper");
+        form.setExercises(draft.exercises().stream().map(exercise -> {
+            var row = new app.myono.dto.PlanSaveForm.ExerciseRow();
+            row.setName(exercise.name());
+            return row;
+        }).toList());
+        assertThat(service(plans).createStarted(ATHLETE, form)).isPresent();
+        var saved = org.mockito.ArgumentCaptor.forClass(app.myono.model.TrainingPlan.class);
+        verify(plans).save(saved.capture());
+        assertThat(saved.getValue().getExercises()).hasSize(14);
+        assertThat(TrainingPlanService.editedCard(form).exercises()).as("la scheda di Myono ritoccata").hasSize(14);
+
+        String most = "data-plan-create-max-exercises=\"" + WorkoutSessionService.MAX_EXERCISES_PER_SESSION + "\"";
+        for (String page : List.of("plan/new.html", "fragments/plan-builder.html")) {
+            assertThat(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources/templates", page.split("/"))))
+                    .as(page).contains(most);
+        }
+        for (String words : List.of("messages.properties", "messages_it.properties")) {
+            assertThat(java.nio.file.Files.readString(java.nio.file.Path.of("src/main/resources", words)).lines()
+                    .filter(line -> line.startsWith("plan.exercise.most=")).findFirst().orElseThrow())
+                    .contains(" " + WorkoutSessionService.MAX_EXERCISES_PER_SESSION + " ");
+        }
     }
 }

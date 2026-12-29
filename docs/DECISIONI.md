@@ -752,6 +752,7 @@ nel file. Una sezione nuova si aggiunge anche qui (`TheDecisionsHaveASummaryTest
 - 2026-12-28 (12) — «Braccio singolo»: il recupero resta, e la spunta è una sola, tagliata in due
 - 2026-12-28 (13) — Il riepilogo del coach è la carta nera con il bordo colorato, come «Myono dice»
 - 2026-12-28 (14) — Le barre ondulate escono: ogni barra di avanzamento è a tacche, come le calorie
+- 2026-12-29 (6) — Una scheda letta dalle foto tiene tutti i suoi esercizi, se ne aggiungono altri, e le righe sono larghe come nella scheda salvata
 
 ### Nutrizione, peso, check-up e salute
 
@@ -66773,3 +66774,27 @@ pagina si ferma sulla frase.
 Provato con un telefono simulato, tastiera compresa. Su un iPhone vero lo prova Davide.
 
 Prove: `TheMealBoxIsAlwaysInViewTest`, `TheMealArrivesAndWaitsInTheOpenTest`, `TheMealLogIsInTheMonitorTest`, `mobile/tests/meal-box.test.mjs`.
+
+## 2026-12-29 (6) — Una scheda letta dalle foto tiene tutti i suoi esercizi, se ne aggiungono altri, e le righe sono larghe come nella scheda salvata
+
+Un tester, con la foto di una scheda appena importata: *«Qui sono troppo piccoli. Allarghiamo. Poi non ti fa aggiungere
+esercizi»*; e Davide: *«andavano tutte ste cose prima, perché ora non vanno più bene?»*.
+
+**Il bottone spento.** La creazione si fermava a 12 esercizi, la seduta e la scheda salvata a 30: due numeri per la stessa cosa,
+almeno dal 20/11. Non si era rotto adesso: si vede solo con una scheda di 12 esercizi o più. Quella della foto ne aveva 12, quindi
+«Aggiungi esercizio» arrivava già spento, senza dire perché. E peggio:
+di una scheda più lunga gli esercizi oltre il dodicesimo sparivano in silenzio, letti dalla foto e buttati, e lo stesso a «Crea
+scheda». Adesso il numero è uno, `WorkoutSessionService.MAX_EXERCISES_PER_SESSION`: 30 per una scheda scritta, letta da una foto o
+ritoccata dopo la proposta di Myono. Quanti ne scrive il coach non cambia: lo dice `GymCardCheck`. Al trentesimo il bottone si
+spegne e sotto c'è scritto perché.
+
+Con 30 esercizi cambiano altri due limiti: la lettura della foto può rispondere fino a 5.000 token (erano 2.500, che
+troncavano una scheda di una ventina di esercizi, e una risposta troncata si leggeva come «foto non leggibile»), e un modulo può
+avere 2.000 campi (il default di Boot è 1.000, e Tomcat oltre rifiuta tutto).
+
+**Le righe.** Il 04/12 le righe erano da 28 punti, perché la scheda si leggesse in una schermata; il 21/12 la scheda salvata è
+passata a 64 con la miniatura da 40, e la creazione e le proposte erano rimaste strette. Ora la misura è una sola per ogni elenco
+di esercizi o di blocchi, e le due copie delle righe larghe sono uscite dal foglio di stile. Un nome lungo va su due righe invece
+di finire nei puntini.
+
+Non cambiano le serie: 12 per esercizio, come prima.

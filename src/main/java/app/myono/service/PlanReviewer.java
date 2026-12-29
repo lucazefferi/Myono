@@ -175,7 +175,7 @@ public class PlanReviewer {
             raceOf(request, race);
             race.append("The plan towards it is a ").append(request.goal().name().toLowerCase(Locale.ROOT).replace('_', ' '))
                     .append(" block, on ").append(request.daysPerWeek()).append(" sessions a week.\n");
-            String reply = ask(userId, TrainingGuide.review(true, false) + RACE_CONTRACT, race.getClass().getSimpleName());
+            String reply = ask(userId, TrainingGuide.review(true, false) + RACE_CONTRACT, race.toString());
             List<HardRun> turn = reply == null ? List.of() : turnOf(json.readTree(AiPhotoRules.stripFences(reply)).path("runs"));
             log.info("Race review for user {}: runs {}", userId, turn.isEmpty() ? "kept" : "changed");
             return turn;
